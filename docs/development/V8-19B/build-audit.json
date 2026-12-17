@@ -1,0 +1,200 @@
+{
+  "pinnedBase": "38f8556dffcb7fc8a81efb3e5e3ebfa0ab8e528f",
+  "node": "v24.24.0",
+  "violations": [],
+  "source": [
+    "src/components/panels/CavePanel.tsx",
+    "src/components/panels/cave/Campaign.css",
+    "src/components/panels/cave/Campaign.tsx",
+    "src/components/panels/cave/FormationBoard.tsx",
+    "src/components/panels/cave/FormationCanvas.tsx",
+    "src/components/panels/cave/FormationJournal.tsx",
+    "src/components/panels/cave/LivingFormation.tsx",
+    "src/components/panels/cave/ValleyBattle.tsx",
+    "src/components/panels/cave/ValleyLesson.tsx",
+    "src/components/panels/cave/ValleyLotus.tsx",
+    "src/components/panels/cave/ValleyRest.tsx",
+    "src/components/panels/cave/ValleySeals.tsx",
+    "src/components/panels/cave/formationLandscape.ts",
+    "src/components/panels/cave/formationRelics.ts",
+    "src/components/panels/cave/formationStorm.ts",
+    "src/components/panels/cave/useValleyClock.ts",
+    "src/components/panels/cave/valleyBattle.css",
+    "src/components/panels/cave/valleyCanvas.ts",
+    "src/components/panels/cave/valleyEffects.ts",
+    "src/components/panels/cave/valleyHands.test.ts",
+    "src/components/panels/cave/valleyHands.ts",
+    "src/components/panels/cave/valleyLandscape.ts",
+    "src/components/panels/cave/valleyMiniatures.ts",
+    "src/components/panels/cave/valleyView.test.ts",
+    "src/components/panels/cave/valleyView.ts",
+    "src/data/caveDao/defenseData.ts",
+    "src/data/caveDao/story.ts",
+    "src/data/caveDao/valleys.test.ts",
+    "src/data/caveDao/valleys.ts",
+    "src/engine/caveDao/archive.ts",
+    "src/engine/caveDao/campaignBook.test.ts",
+    "src/engine/caveDao/campaignBook.ts",
+    "src/engine/caveDao/campaignRecord.ts",
+    "src/engine/caveDao/defense.test.ts",
+    "src/engine/caveDao/defense.ts",
+    "src/engine/caveDao/defenseCombat.test.ts",
+    "src/engine/caveDao/defenseDamage.ts",
+    "src/engine/caveDao/defenseEnemies.ts",
+    "src/engine/caveDao/defenseField.ts",
+    "src/engine/caveDao/defenseMelee.ts",
+    "src/engine/caveDao/defenseTowers.ts",
+    "src/engine/caveDao/defenseTypes.ts",
+    "src/engine/caveDao/defenseWaves.ts",
+    "src/styles/scene-cave.css"
+  ],
+  "base": {
+    "htmlSha256": "b56c4c89d49fb3a7d5f39380fbedf2083a6d2711a9ee3edb8a4e5b4c3b504a78",
+    "distManifestSha256": "d49e3999160ca96e70b2c51de405ec559ef9c4fd7650cc3f95b536f34e8c3e1d",
+    "distFiles": 239,
+    "initial": {
+      "js": {
+        "raw": 983273,
+        "gzip": 350469
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": 6087,
+      "htmlGzip": 2557,
+      "files": [
+        {
+          "file": "assets/index-DCSELl1i.js",
+          "raw": 2191,
+          "gzip": 1234
+        },
+        {
+          "file": "assets/mount-BSQpAsrK.js",
+          "raw": 142448,
+          "gzip": 49679
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30572
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-CIrEjJFx.js",
+          "raw": 234545,
+          "gzip": 87108
+        },
+        {
+          "file": "assets/world-rules-DODV3e8p.js",
+          "raw": 376391,
+          "gzip": 141361
+        }
+      ]
+    },
+    "eagerCave": [
+      "src/styles/scene-cave.css?transform-only",
+      "src/styles/scene-cave.css?url"
+    ],
+    "lazyCave": [
+      "assets/CavePanel-DCamf9hc.js",
+      "assets/LivingFormation-tYHkMfzL.js"
+    ],
+    "touchedEager": [],
+    "largestJs": {
+      "file": "assets/world-rules-DODV3e8p.js",
+      "raw": 376391
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "candidate": {
+    "htmlSha256": "ece0e824f6e1e5773deb34b9c37e0ee5c4326d5ec3921b6005e52a4d7df0c034",
+    "distManifestSha256": "66ee4d359a210d7bfa5ec6f1a718e652fde506c643fd19b331bacd8fa08cbaaa",
+    "distFiles": 240,
+    "initial": {
+      "js": {
+        "raw": 983273,
+        "gzip": 350470
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": 6087,
+      "htmlGzip": 2561,
+      "files": [
+        {
+          "file": "assets/index-BOWzMR9R.js",
+          "raw": 2191,
+          "gzip": 1235
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30572
+        },
+        {
+          "file": "assets/mount-sDjZr43K.js",
+          "raw": 142448,
+          "gzip": 49679
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-CIrEjJFx.js",
+          "raw": 234545,
+          "gzip": 87108
+        },
+        {
+          "file": "assets/world-rules-DODV3e8p.js",
+          "raw": 376391,
+          "gzip": 141361
+        }
+      ]
+    },
+    "eagerCave": [
+      "src/styles/scene-cave.css?transform-only",
+      "src/styles/scene-cave.css?url"
+    ],
+    "lazyCave": [
+      "assets/CavePanel-CGCsLHZS.js",
+      "assets/LivingFormation-BiyBU9ud.js"
+    ],
+    "touchedEager": [],
+    "largestJs": {
+      "file": "assets/world-rules-DODV3e8p.js",
+      "raw": 376391
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "delta": {
+    "jsRaw": 0,
+    "cssRaw": 0,
+    "htmlRaw": 0,
+    "jsGzip": 1,
+    "cssGzip": 0,
+    "htmlGzip": 4,
+    "totalGzip": 5
+  },
+  "newEager": [],
+  "passed": true
+}

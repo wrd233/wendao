@@ -1,0 +1,1655 @@
+{
+  "seeds": [
+    1,
+    80
+  ],
+  "games": 4640,
+  "controlGames": 2240,
+  "activeGames": 2400,
+  "branches": [
+    "玄甲不动营",
+    "九霄引雷塔",
+    "缩地传送阵",
+    "贯月狙妖亭",
+    "万剑青藤阁",
+    "斩妖剑奴营",
+    "焚林炼狱炉",
+    "化妖咒印塔"
+  ],
+  "links": [
+    "blade",
+    "blaze",
+    "tide",
+    "frost"
+  ],
+  "mechanics": {
+    "kills": 434165,
+    "leaks": 50,
+    "blocks": 202861,
+    "shots": 758711,
+    "airKills": 85646,
+    "armorHits": 270578,
+    "warps": 12008,
+    "heroMoves": 26162,
+    "slashes": 31392,
+    "clones": 20320,
+    "meteors": 8581,
+    "early": 7174,
+    "bonus": 220167,
+    "links": 6118,
+    "rallies": 2265,
+    "seals": 1885,
+    "summons": 32476,
+    "burns": 572343,
+    "chains": 78821,
+    "hexes": 8043,
+    "resurrections": 25797,
+    "branches": 10287,
+    "cloneBlocks": 90239,
+    "guardContactGames": 1445
+  },
+  "matrix": [
+    {
+      "mode": "rich",
+      "speed": 1,
+      "fps": 60,
+      "paints": 36753,
+      "ticks": 12651,
+      "commands": 241,
+      "stages": [
+        [
+          6,
+          3,
+          20
+        ],
+        [
+          6,
+          3,
+          20
+        ],
+        [
+          7,
+          3,
+          20
+        ],
+        [
+          7,
+          3,
+          20
+        ],
+        [
+          8,
+          3,
+          20
+        ]
+      ],
+      "sha256": "94e447de388092875f21774042d786117ce2ebed3e633b8f1f14823e8b02cf80"
+    },
+    {
+      "mode": "rich",
+      "speed": 2,
+      "fps": 60,
+      "paints": 18377,
+      "ticks": 12651,
+      "commands": 241,
+      "stages": [
+        [
+          6,
+          3,
+          20
+        ],
+        [
+          6,
+          3,
+          20
+        ],
+        [
+          7,
+          3,
+          20
+        ],
+        [
+          7,
+          3,
+          20
+        ],
+        [
+          8,
+          3,
+          20
+        ]
+      ],
+      "sha256": "94e447de388092875f21774042d786117ce2ebed3e633b8f1f14823e8b02cf80"
+    },
+    {
+      "mode": "eco",
+      "speed": 1,
+      "fps": 30,
+      "paints": 18681,
+      "ticks": 12651,
+      "commands": 241,
+      "stages": [
+        [
+          6,
+          3,
+          20
+        ],
+        [
+          6,
+          3,
+          20
+        ],
+        [
+          7,
+          3,
+          20
+        ],
+        [
+          7,
+          3,
+          20
+        ],
+        [
+          8,
+          3,
+          20
+        ]
+      ],
+      "sha256": "94e447de388092875f21774042d786117ce2ebed3e633b8f1f14823e8b02cf80"
+    },
+    {
+      "mode": "eco",
+      "speed": 2,
+      "fps": 30,
+      "paints": 9341,
+      "ticks": 12651,
+      "commands": 241,
+      "stages": [
+        [
+          6,
+          3,
+          20
+        ],
+        [
+          6,
+          3,
+          20
+        ],
+        [
+          7,
+          3,
+          20
+        ],
+        [
+          7,
+          3,
+          20
+        ],
+        [
+          8,
+          3,
+          20
+        ]
+      ],
+      "sha256": "94e447de388092875f21774042d786117ce2ebed3e633b8f1f14823e8b02cf80"
+    },
+    {
+      "mode": "still",
+      "speed": 1,
+      "fps": 30,
+      "paints": 18681,
+      "ticks": 12651,
+      "commands": 241,
+      "stages": [
+        [
+          6,
+          3,
+          20
+        ],
+        [
+          6,
+          3,
+          20
+        ],
+        [
+          7,
+          3,
+          20
+        ],
+        [
+          7,
+          3,
+          20
+        ],
+        [
+          8,
+          3,
+          20
+        ]
+      ],
+      "sha256": "94e447de388092875f21774042d786117ce2ebed3e633b8f1f14823e8b02cf80"
+    },
+    {
+      "mode": "still",
+      "speed": 2,
+      "fps": 30,
+      "paints": 9341,
+      "ticks": 12651,
+      "commands": 241,
+      "stages": [
+        [
+          6,
+          3,
+          20
+        ],
+        [
+          6,
+          3,
+          20
+        ],
+        [
+          7,
+          3,
+          20
+        ],
+        [
+          7,
+          3,
+          20
+        ],
+        [
+          8,
+          3,
+          20
+        ]
+      ],
+      "sha256": "94e447de388092875f21774042d786117ce2ebed3e633b8f1f14823e8b02cf80"
+    }
+  ],
+  "results": [
+    {
+      "stage": 1,
+      "plan": "idle",
+      "early": false,
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 40
+    },
+    {
+      "stage": 1,
+      "plan": "blind",
+      "early": false,
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 51
+    },
+    {
+      "stage": 1,
+      "plan": "noTower",
+      "early": false,
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 48
+    },
+    {
+      "stage": 1,
+      "plan": "blind",
+      "early": false,
+      "challenge": "veteran",
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 52
+    },
+    {
+      "stage": 1,
+      "plan": "noTower",
+      "early": false,
+      "challenge": "veteran",
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 43
+    },
+    {
+      "stage": 1,
+      "plan": "剑营引雷",
+      "early": false,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 21,
+      "opening": [
+        [
+          0,
+          "camp"
+        ],
+        [
+          1,
+          "sword"
+        ],
+        [
+          3,
+          "cannon"
+        ],
+        [
+          4,
+          "rune"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 0,
+      "avgBonus": 0,
+      "seconds": [
+        208.65,
+        210.57,
+        212.1
+      ]
+    },
+    {
+      "stage": 1,
+      "plan": "剑营引雷",
+      "early": true,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 27,
+      "opening": [
+        [
+          0,
+          "camp"
+        ],
+        [
+          1,
+          "sword"
+        ],
+        [
+          3,
+          "cannon"
+        ],
+        [
+          4,
+          "rune"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 6,
+      "avgBonus": 192,
+      "seconds": [
+        118,
+        119.14,
+        121.25
+      ]
+    },
+    {
+      "stage": 1,
+      "plan": "金水逆行",
+      "early": false,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 23,
+      "opening": [
+        [
+          4,
+          "rune"
+        ],
+        [
+          3,
+          "sword"
+        ],
+        [
+          1,
+          "sword"
+        ],
+        [
+          0,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 0,
+      "avgBonus": 0,
+      "seconds": [
+        214.7,
+        218,
+        221.3
+      ]
+    },
+    {
+      "stage": 1,
+      "plan": "金水逆行",
+      "early": true,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 38,
+      "opening": [
+        [
+          4,
+          "rune"
+        ],
+        [
+          3,
+          "sword"
+        ],
+        [
+          1,
+          "sword"
+        ],
+        [
+          0,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 6,
+      "avgBonus": 192,
+      "seconds": [
+        130.1,
+        132.51,
+        136.05
+      ]
+    },
+    {
+      "stage": 1,
+      "plan": "青藤焚野",
+      "early": false,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 24,
+      "opening": [
+        [
+          3,
+          "sword"
+        ],
+        [
+          4,
+          "rune"
+        ],
+        [
+          0,
+          "cannon"
+        ],
+        [
+          1,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 0,
+      "avgBonus": 0,
+      "seconds": [
+        223.05,
+        225.87,
+        236.5
+      ]
+    },
+    {
+      "stage": 1,
+      "plan": "青藤焚野",
+      "early": true,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 38,
+      "opening": [
+        [
+          3,
+          "sword"
+        ],
+        [
+          4,
+          "rune"
+        ],
+        [
+          0,
+          "cannon"
+        ],
+        [
+          1,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 6,
+      "avgBonus": 192,
+      "seconds": [
+        130.85,
+        133.9,
+        138.1
+      ]
+    },
+    {
+      "stage": 2,
+      "plan": "idle",
+      "early": false,
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 24
+    },
+    {
+      "stage": 2,
+      "plan": "blind",
+      "early": false,
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 26
+    },
+    {
+      "stage": 2,
+      "plan": "noTower",
+      "early": false,
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 25
+    },
+    {
+      "stage": 2,
+      "plan": "blind",
+      "early": false,
+      "challenge": "veteran",
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 39
+    },
+    {
+      "stage": 2,
+      "plan": "noTower",
+      "early": false,
+      "challenge": "veteran",
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 25
+    },
+    {
+      "stage": 2,
+      "plan": "剑营引雷",
+      "early": false,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 31,
+      "opening": [
+        [
+          0,
+          "camp"
+        ],
+        [
+          1,
+          "sword"
+        ],
+        [
+          2,
+          "cannon"
+        ],
+        [
+          3,
+          "rune"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 0,
+      "avgBonus": 0,
+      "seconds": [
+        214.65,
+        220.71,
+        233.05
+      ]
+    },
+    {
+      "stage": 2,
+      "plan": "剑营引雷",
+      "early": true,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 31,
+      "opening": [
+        [
+          0,
+          "camp"
+        ],
+        [
+          1,
+          "sword"
+        ],
+        [
+          2,
+          "cannon"
+        ],
+        [
+          3,
+          "rune"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 6,
+      "avgBonus": 192,
+      "seconds": [
+        122.05,
+        126.28,
+        129.15
+      ]
+    },
+    {
+      "stage": 2,
+      "plan": "金水逆行",
+      "early": false,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 28,
+      "opening": [
+        [
+          1,
+          "rune"
+        ],
+        [
+          0,
+          "sword"
+        ],
+        [
+          2,
+          "sword"
+        ],
+        [
+          3,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 0,
+      "avgBonus": 0,
+      "seconds": [
+        210.5,
+        213.86,
+        217.9
+      ]
+    },
+    {
+      "stage": 2,
+      "plan": "金水逆行",
+      "early": true,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 31,
+      "opening": [
+        [
+          1,
+          "rune"
+        ],
+        [
+          0,
+          "sword"
+        ],
+        [
+          2,
+          "sword"
+        ],
+        [
+          3,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 6,
+      "avgBonus": 192,
+      "seconds": [
+        119.7,
+        122.13,
+        125.8
+      ]
+    },
+    {
+      "stage": 2,
+      "plan": "青藤焚野",
+      "early": false,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 28,
+      "opening": [
+        [
+          1,
+          "sword"
+        ],
+        [
+          2,
+          "rune"
+        ],
+        [
+          0,
+          "cannon"
+        ],
+        [
+          3,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 0,
+      "avgBonus": 0,
+      "seconds": [
+        209.6,
+        210.82,
+        212.5
+      ]
+    },
+    {
+      "stage": 2,
+      "plan": "青藤焚野",
+      "early": true,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 30,
+      "opening": [
+        [
+          1,
+          "sword"
+        ],
+        [
+          2,
+          "rune"
+        ],
+        [
+          0,
+          "cannon"
+        ],
+        [
+          3,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 6,
+      "avgBonus": 192,
+      "seconds": [
+        118.25,
+        120.28,
+        122.95
+      ]
+    },
+    {
+      "stage": 3,
+      "plan": "idle",
+      "early": false,
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 22
+    },
+    {
+      "stage": 3,
+      "plan": "blind",
+      "early": false,
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 25
+    },
+    {
+      "stage": 3,
+      "plan": "noTower",
+      "early": false,
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 21
+    },
+    {
+      "stage": 3,
+      "plan": "blind",
+      "early": false,
+      "challenge": "veteran",
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 26
+    },
+    {
+      "stage": 3,
+      "plan": "noTower",
+      "early": false,
+      "challenge": "veteran",
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 21
+    },
+    {
+      "stage": 3,
+      "plan": "剑营引雷",
+      "early": false,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 29,
+      "opening": [
+        [
+          1,
+          "rune"
+        ],
+        [
+          6,
+          "camp"
+        ],
+        [
+          10,
+          "sword"
+        ],
+        [
+          7,
+          "cannon"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 0,
+      "avgBonus": 0,
+      "seconds": [
+        220.55,
+        225.1,
+        230.55
+      ]
+    },
+    {
+      "stage": 3,
+      "plan": "剑营引雷",
+      "early": true,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 32,
+      "opening": [
+        [
+          1,
+          "rune"
+        ],
+        [
+          6,
+          "camp"
+        ],
+        [
+          10,
+          "sword"
+        ],
+        [
+          7,
+          "cannon"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 7,
+      "avgBonus": 224,
+      "seconds": [
+        118.15,
+        121.29,
+        124.1
+      ]
+    },
+    {
+      "stage": 3,
+      "plan": "金水逆行",
+      "early": false,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 19,
+      "opening": [
+        [
+          1,
+          "rune"
+        ],
+        [
+          0,
+          "sword"
+        ],
+        [
+          7,
+          "sword"
+        ],
+        [
+          3,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 0,
+      "avgBonus": 0,
+      "seconds": [
+        215.5,
+        218.14,
+        222
+      ]
+    },
+    {
+      "stage": 3,
+      "plan": "金水逆行",
+      "early": true,
+      "games": 80,
+      "wins": 80,
+      "three": 78,
+      "full": 74,
+      "peak": 41,
+      "opening": [
+        [
+          1,
+          "rune"
+        ],
+        [
+          0,
+          "sword"
+        ],
+        [
+          7,
+          "sword"
+        ],
+        [
+          3,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 19.7,
+      "avgCalls": 7,
+      "avgBonus": 224,
+      "seconds": [
+        115.2,
+        119.33,
+        125
+      ]
+    },
+    {
+      "stage": 3,
+      "plan": "青藤焚野",
+      "early": false,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 29,
+      "opening": [
+        [
+          10,
+          "sword"
+        ],
+        [
+          3,
+          "rune"
+        ],
+        [
+          7,
+          "cannon"
+        ],
+        [
+          6,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 0,
+      "avgBonus": 0,
+      "seconds": [
+        219.6,
+        221.83,
+        224.4
+      ]
+    },
+    {
+      "stage": 3,
+      "plan": "青藤焚野",
+      "early": true,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 35,
+      "opening": [
+        [
+          10,
+          "sword"
+        ],
+        [
+          3,
+          "rune"
+        ],
+        [
+          7,
+          "cannon"
+        ],
+        [
+          6,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 7,
+      "avgBonus": 224,
+      "seconds": [
+        116.75,
+        120.89,
+        127.9
+      ]
+    },
+    {
+      "stage": 4,
+      "plan": "idle",
+      "early": false,
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 23
+    },
+    {
+      "stage": 4,
+      "plan": "blind",
+      "early": false,
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 33
+    },
+    {
+      "stage": 4,
+      "plan": "noTower",
+      "early": false,
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 25
+    },
+    {
+      "stage": 4,
+      "plan": "blind",
+      "early": false,
+      "challenge": "veteran",
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 34
+    },
+    {
+      "stage": 4,
+      "plan": "noTower",
+      "early": false,
+      "challenge": "veteran",
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 33
+    },
+    {
+      "stage": 4,
+      "plan": "剑营引雷",
+      "early": false,
+      "challenge": "noBranch",
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 41
+    },
+    {
+      "stage": 4,
+      "plan": "剑营引雷",
+      "early": false,
+      "games": 80,
+      "wins": 80,
+      "three": 79,
+      "full": 79,
+      "peak": 40,
+      "opening": [
+        [
+          7,
+          "camp"
+        ],
+        [
+          4,
+          "sword"
+        ],
+        [
+          0,
+          "cannon"
+        ],
+        [
+          5,
+          "rune"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 19.93,
+      "avgCalls": 0,
+      "avgBonus": 0,
+      "seconds": [
+        229.3,
+        235.63,
+        239.85
+      ]
+    },
+    {
+      "stage": 4,
+      "plan": "剑营引雷",
+      "early": true,
+      "games": 80,
+      "wins": 80,
+      "three": 78,
+      "full": 74,
+      "peak": 52,
+      "opening": [
+        [
+          7,
+          "camp"
+        ],
+        [
+          4,
+          "sword"
+        ],
+        [
+          0,
+          "cannon"
+        ],
+        [
+          5,
+          "rune"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 19.76,
+      "avgCalls": 7,
+      "avgBonus": 224,
+      "seconds": [
+        128.65,
+        132.77,
+        136.7
+      ]
+    },
+    {
+      "stage": 4,
+      "plan": "金水逆行",
+      "early": false,
+      "challenge": "noBranch",
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 41
+    },
+    {
+      "stage": 4,
+      "plan": "金水逆行",
+      "early": false,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 42,
+      "opening": [
+        [
+          5,
+          "rune"
+        ],
+        [
+          4,
+          "sword"
+        ],
+        [
+          1,
+          "sword"
+        ],
+        [
+          0,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 0,
+      "avgBonus": 0,
+      "seconds": [
+        231.1,
+        233.66,
+        235.8
+      ]
+    },
+    {
+      "stage": 4,
+      "plan": "金水逆行",
+      "early": true,
+      "games": 80,
+      "wins": 72,
+      "three": 46,
+      "full": 40,
+      "peak": 53,
+      "opening": [
+        [
+          5,
+          "rune"
+        ],
+        [
+          4,
+          "sword"
+        ],
+        [
+          1,
+          "sword"
+        ],
+        [
+          0,
+          "camp"
+        ]
+      ],
+      "firstThree": 2,
+      "avgHearts": 17.32,
+      "avgCalls": 7,
+      "avgBonus": 224,
+      "seconds": [
+        124.95,
+        129.26,
+        134.5
+      ]
+    },
+    {
+      "stage": 4,
+      "plan": "青藤焚野",
+      "early": false,
+      "challenge": "noBranch",
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 39
+    },
+    {
+      "stage": 4,
+      "plan": "青藤焚野",
+      "early": false,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 37,
+      "opening": [
+        [
+          4,
+          "sword"
+        ],
+        [
+          2,
+          "rune"
+        ],
+        [
+          1,
+          "cannon"
+        ],
+        [
+          10,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 0,
+      "avgBonus": 0,
+      "seconds": [
+        225.3,
+        227.91,
+        230.95
+      ]
+    },
+    {
+      "stage": 4,
+      "plan": "青藤焚野",
+      "early": true,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 35,
+      "opening": [
+        [
+          4,
+          "sword"
+        ],
+        [
+          2,
+          "rune"
+        ],
+        [
+          1,
+          "cannon"
+        ],
+        [
+          10,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 7,
+      "avgBonus": 224,
+      "seconds": [
+        124.6,
+        126.51,
+        128.05
+      ]
+    },
+    {
+      "stage": 5,
+      "plan": "idle",
+      "early": false,
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 20
+    },
+    {
+      "stage": 5,
+      "plan": "blind",
+      "early": false,
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 46
+    },
+    {
+      "stage": 5,
+      "plan": "noTower",
+      "early": false,
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 44
+    },
+    {
+      "stage": 5,
+      "plan": "blind",
+      "early": false,
+      "challenge": "veteran",
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 46
+    },
+    {
+      "stage": 5,
+      "plan": "noTower",
+      "early": false,
+      "challenge": "veteran",
+      "games": 80,
+      "wins": 0,
+      "three": 0,
+      "full": 0,
+      "peak": 42
+    },
+    {
+      "stage": 5,
+      "plan": "剑营引雷",
+      "early": false,
+      "games": 80,
+      "wins": 80,
+      "three": 76,
+      "full": 61,
+      "peak": 25,
+      "opening": [
+        [
+          0,
+          "camp"
+        ],
+        [
+          1,
+          "sword"
+        ],
+        [
+          2,
+          "cannon"
+        ],
+        [
+          3,
+          "rune"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 19.43,
+      "avgCalls": 0,
+      "avgBonus": 0,
+      "seconds": [
+        211.4,
+        219.77,
+        228.95
+      ]
+    },
+    {
+      "stage": 5,
+      "plan": "剑营引雷",
+      "early": true,
+      "games": 80,
+      "wins": 80,
+      "three": 70,
+      "full": 53,
+      "peak": 38,
+      "opening": [
+        [
+          0,
+          "camp"
+        ],
+        [
+          1,
+          "sword"
+        ],
+        [
+          2,
+          "cannon"
+        ],
+        [
+          3,
+          "rune"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 18.95,
+      "avgCalls": 8,
+      "avgBonus": 193.58,
+      "seconds": [
+        126.9,
+        142.18,
+        151.45
+      ]
+    },
+    {
+      "stage": 5,
+      "plan": "金水逆行",
+      "early": false,
+      "games": 80,
+      "wins": 80,
+      "three": 78,
+      "full": 75,
+      "peak": 32,
+      "opening": [
+        [
+          0,
+          "rune"
+        ],
+        [
+          1,
+          "sword"
+        ],
+        [
+          3,
+          "sword"
+        ],
+        [
+          2,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 19.84,
+      "avgCalls": 0,
+      "avgBonus": 0,
+      "seconds": [
+        209.15,
+        222.75,
+        236.95
+      ]
+    },
+    {
+      "stage": 5,
+      "plan": "金水逆行",
+      "early": true,
+      "games": 80,
+      "wins": 6,
+      "three": 0,
+      "full": 0,
+      "peak": 64,
+      "avgHearts": 3.5,
+      "avgCalls": 8,
+      "avgBonus": 193.5,
+      "seconds": [
+        127.45,
+        138.05,
+        150
+      ]
+    },
+    {
+      "stage": 5,
+      "plan": "青藤焚野",
+      "early": false,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 24,
+      "opening": [
+        [
+          3,
+          "sword"
+        ],
+        [
+          1,
+          "rune"
+        ],
+        [
+          2,
+          "cannon"
+        ],
+        [
+          0,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 0,
+      "avgBonus": 0,
+      "seconds": [
+        200,
+        207.1,
+        218.3
+      ]
+    },
+    {
+      "stage": 5,
+      "plan": "青藤焚野",
+      "early": true,
+      "games": 80,
+      "wins": 80,
+      "three": 80,
+      "full": 80,
+      "peak": 35,
+      "opening": [
+        [
+          3,
+          "sword"
+        ],
+        [
+          1,
+          "rune"
+        ],
+        [
+          2,
+          "cannon"
+        ],
+        [
+          0,
+          "camp"
+        ]
+      ],
+      "firstThree": 1,
+      "avgHearts": 20,
+      "avgCalls": 8,
+      "avgBonus": 193.1,
+      "seconds": [
+        122.45,
+        130.65,
+        138.15
+      ]
+    }
+  ]
+}

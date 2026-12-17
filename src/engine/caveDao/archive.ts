@@ -9,25 +9,27 @@ import { caveExpansionUnlocked } from '../progressionUnlocks'
 import { serializeSave } from '../saveEngine'
 import { isValidBoard, makePiece, topology } from './board'
 import { verifiedFinish } from './formation'
+import { earnedMarks, validProgress, type CampaignRecord } from './campaignRecord'
 import type { CaveBook, FormationBonus, FormationState, Piece, Settlement } from './types'
 
 export const caveBookKey = 'wendao:cave-book:v1'
 export const RANKS = ['识石', '听泉', '辨脉', '点阵', '御雷', '封界', '化界阵祖']
 export const RANK_THRESHOLDS = [0, 4, 10, 18, 30, 48, 72]
 const maxBook = 16_384
-const lifetimeMarks = 999_999
+export const lifetimeMarks = 999_999
 const unavailable = '此处暂难落墨，阵谱与洞府未动。'
 const stale = '卷中已是另一刻，请回洞府重新开阵。'
 const stained = '旧阵谱字迹漫漶，此次不再添笔。'
-type World = GameState & { saveStatus?: string; saveEpoch?: number }
+export type World = GameState & { saveStatus?: string; saveEpoch?: number }
 type Claim = { raw: string | null; owner: string; epoch?: number; bonus: FormationBonus }
 const claims = new WeakMap<CaveBook, Claim>()
 const sealed = new WeakSet<FormationState>()
 
 /** Compact immutable diagram; never trust names, prices, power or combat
  * objects from an old page. Rebuild the preview from today's catalogue. */
-interface Page {
-  version: 1
+export interface Page {
+  version: 1 | 2
+  campaign?: CampaignRecord
   owner: string
   marks: number
   attempts: number
@@ -49,18 +51,18 @@ export function formationBonus(s: GameState): FormationBonus {
   }
 }
 
-function stamp(text: string) {
+export function stamp(text: string) {
   let value = 2166136261
   for (let i = 0; i < text.length; ++i) value = Math.imul(value ^ text.charCodeAt(i), 16777619)
   return value >>> 0
 }
 
-function identity(s: GameState) {
+export function identity(s: GameState) {
   return [s.reincarnationCount + 1, s.lives?.start ?? 1, s.ascensionCount,
     s.idleClock?.seed ?? s.lastSavedAt >>> 0, stamp(localStorage.getItem(SAVE_KEY + ':beforeReplace') ?? '')].join(':')
 }
 
-function blank(owner: string): Page {
+export function blank(owner: string): Page {
   return { version: 1, owner, marks: 0, wins: 0, attempts: 0, act: 0, bestWave: 0, score: 0, bestSize: 5, layout: [] }
 }
 
@@ -79,19 +81,22 @@ function unpack(p: Page): Piece[] | undefined {
   if (isValidBoard({ size: p.bestSize, pieces })) return pieces
 }
 
-function recover(raw: string | null, owner: string): Page | null {
+export function recover(raw: string | null, owner: string): Page | null {
   if (raw === null) return blank(owner)
   if (!raw || raw.length > maxBook) return null
   const { check, ...p } = JSON.parse(raw) as Page & { check: number }
-  if (check !== stamp(JSON.stringify(p)) || p.version !== 1 || typeof p.owner !== 'string'
+  if (check !== stamp(JSON.stringify(p)) || (p.version !== 1 && p.version !== 2) || typeof p.owner !== 'string'
     || !/^\d+:\d+:\d+:\d+:\d+$/.test(p.owner) || !natural(p.attempts)
-    || !natural(p.wins, p.attempts) || !natural(p.marks, Math.min(lifetimeMarks, p.attempts * 4))
+    || !natural(p.wins, p.attempts)
+    || (p.version === 1 ? p.campaign !== undefined : !validProgress(p.campaign, p.wins, p.act))
+    || !natural(p.marks, Math.min(lifetimeMarks, p.attempts * 4 + (p.campaign ? earnedMarks(p.campaign) : 0)))
+    || (p.campaign && p.marks < earnedMarks(p.campaign))
     || !natural(p.act, 3) || !natural(p.bestWave, 6) || !natural(p.score)
     || (p.act > 1 && p.wins === 0) || !unpack(p)) return null
   return p.owner === owner ? p : blank(owner)
 }
 
-function visible(page: Page, error = ''): CaveBook {
+export function visible(page: Page, error = ''): CaveBook {
   const { marks, attempts, wins, bestSize, bestWave, act } = page
   return { marks, rank: RANK_THRESHOLDS.filter(n => n <= marks).length, attempts, wins, best: unpack(page) ?? [],
     bestSize, bestWave, acts: [1, 2, 3].slice(0, act), error }
