@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { REALMS } from '../data/realms';
 import { calculateOfflineProgress } from './offlineEngine';
 import { diagnoseOfflineReturn, offlineReturnFacts } from './offlineReturnEngine';
+import { nextAction } from './nextAction';
 import { computeDerivedStats } from './modifierEngine';
 import { createInitialState, resumeCultivation } from './saveEngine';
 
@@ -62,5 +63,43 @@ describe('return receipt ≠ lifetime record or gross production', () => {
     expect(r.furnace?.stopped).toBeTruthy();
     expect(r.furnace?.stopped).toBe(summary.garden?.stopped);
     expect(r.ledger?.crafted).toEqual([]);
+  });
+});
+
+describe('identity of the paired snapshots', () => {
+  it('does not invent 900 consumed herbs from another same-wallet snapshot, including through nextAction', () => {
+    const before = createInitialState(1_800_000_000_000);
+    const after = resumeCultivation(before, before.lastSavedAt + 600_000);
+    const receipt = after.pendingOfflineSummary!;
+    const wrong = { ...before, herbs: { ...before.herbs, green_spirit_grass: 904 } };
+    const facts = offlineReturnFacts(after, receipt, wrong);
+    expect(facts.ledger?.inventoryNet).toBeNull();
+    expect(facts.ledger?.harvested).toEqual([]);
+    expect(nextAction(after, { source: 'offline', summary: receipt, before: wrong }).offline?.ledger?.inventoryNet).toBeNull();
+    expect(offlineReturnFacts(after, receipt, { ...before, lastSavedAt: after.lastSavedAt + 1 }).ledger?.inventoryNet).toBeNull();
+    expect(offlineReturnFacts(after, receipt, before).ledger?.inventoryNet?.herbs).toEqual([]);
+  });
+  it('uses recorded consumption as an upper bound, not an inventory equation filled with guessed zeroes', () => {
+    const before = createInitialState(1_800_000_000_000);
+    before.realmIndex = 4; before.unlockedSystems = [...REALMS[4].unlocksSystems];
+    before.herbs = { green_spirit_grass: 55 };
+    const after = resumeCultivation(before, before.lastSavedAt + 2 * 3600_000);
+    const receipt = after.pendingOfflineSummary!;
+    expect(receipt.garden!.used).toBeGreaterThan(0);
+    expect(offlineReturnFacts(after, receipt, before).ledger?.inventoryNet).not.toBeNull();
+    expect(offlineReturnFacts(after, receipt, { ...before, herbs: { green_spirit_grass: 955 } }).ledger?.inventoryNet).toBeNull();
+    // An old receipt can omit the furnace bill while the two supplied snapshotted
+    // inventories are still comparable. Unknown consumption is not zero.
+    expect(offlineReturnFacts(after, { elapsedSec: 7200 }, before).ledger?.inventoryNet).not.toBeNull();
+  });
+  it('ignores another life or wallet rather than publishing a fictional herb inventory delta', () => {
+    const s = createInitialState(2_000_000);
+    const { nextState, summary } = calculateOfflineProgress(s, 600);
+    const after = { ...s, ...nextState };
+    for (const wrong of [
+      { ...s, herbs: { green_spirit_grass: 900 }, reincarnationCount: 1 },
+      { ...s, herbs: { green_spirit_grass: 900 }, spiritStones: s.spiritStones + 55 },
+    ]) expect(offlineReturnFacts(after, summary, wrong).ledger?.inventoryNet).toBeNull();
+    expect(offlineReturnFacts(after, summary, s).ledger?.inventoryNet).not.toBeNull();
   });
 });

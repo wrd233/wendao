@@ -117,3 +117,38 @@ describe('one pursuit shared by the three entrances', () => {
     expect(nextAction(s,{source:'offline',summary:{relicDrops:['not-owned']}}).primary?.reason).not.toBe('return-relic');
   });
 });
+
+describe('target survives a live prerequisite', () => {
+  it('earned founding proofs lead to the stele, not a still-disabled name field', () => {
+    const s = atRealm(6);
+    s.daoEvidence = { ...s.daoEvidence, journeyChoice: true, cloneService: true };
+    s.spiritStones = 50_000;
+    const d = nextAction(s, { source: 'chapter', target: {kind:'dao', id:'sect_court'} }).primary;
+    expect(d).toMatchObject({ status:'ready', sheet:'shell:dao:sect_court' });
+    for (const id of ['puppet_master','vein_survey'] as const)
+      expect(nextAction(s,{source:'chapter',target:{kind:'side',id}}).primary).toMatchObject({
+        target:{kind:'side',id},reason:'needs-sect-proof',sheet:'shell:dao:sect_court',anchor:null });
+    for (const id of ['found_sect','recruit_disciple','first_vein'] as const) {
+      expect(nextAction(s, direct(id)).primary).toMatchObject({target:{kind:'goal',id}, reason:'needs-sect-proof',
+        sheet:'shell:dao:sect_court', anchor:null, system:d!.system});
+    }
+  });
+  it('a named realm milestone must not send a player already in a rite back to the start button', () => {
+    const s = atRealm(1);
+    s.qi = 10_000; s.spirit = 140; s.spiritStones = 300; s.bestTowerWave = 10;
+    s.unlockedMeridians.push('small_cycle');
+    s.realmCelebration = {before:0,after:1};
+    const v = nextAction(s,direct('foundation')).primary;
+    expect(v).toMatchObject({ target:{kind:'goal',id:'foundation'}, status:'continue', reason:'pending-ritual', anchor:null });
+  });
+  it('a full bottle cannot preempt an actionable breakthrough; direct and pending still preserve the fixed award', () => {
+    const s = atRealm(1);
+    for (const x of MAIN_QUEST.slice(0,3)) s.mainQuest[x.id] = 'claimed';
+    s.mainQuest.small_cycle = 'complete'; s.timeDew = 120;
+    s.qi = 10_000; s.spirit = 140; s.spiritStones = 300; s.bestTowerWave = 10;
+    s.unlockedMeridians.push('small_cycle');
+    expect(nextAction(s,{source:'home',tracking:'gates'}).primary?.status).toBe('ready');
+    expect(nextAction(s,direct('small_cycle')).primary?.reason).toBe('reward-capacity');
+    expect(nextAction(s,{source:'home'})).toMatchObject({pending:{fixed:'small_cycle'},primary:{target:{kind:'cultivation'},status:'ready'}});
+  });
+});

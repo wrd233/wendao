@@ -1,0 +1,10 @@
+{
+  "base": "619534ce44add5ab9bba6cecfd4fa71db82fb5f4",
+  "seed": 2204,
+  "clock": 1780000000000,
+  "baselineRows": "2d2f3208693486e66adfbc17fd87051834a6e95edea5da539228413f3770ff39",
+  "candidateRows": "c5ed632f2d40a3e20b569fef7f92c8ccfef721f337493de9b465b9bee6b9e273",
+  "gates": "df2a4774bb826abdf3577460642f9db311b68c181b6688b702329eef05c0b9c9",
+  "report": "cef2139b71b074aa8916ad0d4f0848f0207d3837fe489fdee69b6ed001e5c355",
+  "cloneCandidateReport": "e88ba7f1aa3fcd7817ce576d2df419fe659ca952cecaa98b0215f413c171aa3a"
+}

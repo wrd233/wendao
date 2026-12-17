@@ -1,0 +1,1739 @@
+{
+  "schema": 2,
+  "tests": [
+    {
+      "id": "alchemy_sage",
+      "variant": "direct",
+      "origin": "controlled-entry-before-first-proof",
+      "actions": [
+        "fierce:craft",
+        "suppress:gold-window",
+        "advance:alchemy_sage"
+      ],
+      "simSeconds": 3.04,
+      "realm": 4,
+      "tier": 1,
+      "identity": null,
+      "stones": 75,
+      "next": "dao-proof",
+      "nextClosed": [
+        "recipeClue",
+        "experiment"
+      ]
+    },
+    {
+      "id": "alchemy_sage",
+      "variant": "detour",
+      "origin": "controlled-entry-before-first-proof",
+      "actions": [
+        "fierce:craft",
+        "suppress:too-early",
+        "suppress:gold-window",
+        "advance:alchemy_sage"
+      ],
+      "simSeconds": 3.04,
+      "realm": 4,
+      "tier": 1,
+      "identity": null,
+      "stones": 75,
+      "next": "dao-proof",
+      "nextClosed": [
+        "recipeClue",
+        "experiment"
+      ]
+    },
+    {
+      "id": "market_tycoon",
+      "variant": "direct",
+      "origin": "controlled-entry-before-first-proof",
+      "actions": [
+        "reroll:open-oddity",
+        "lock:oddity",
+        "buy:locked-oddity",
+        "advance:market_tycoon"
+      ],
+      "simSeconds": 0,
+      "realm": 3,
+      "tier": 1,
+      "identity": null,
+      "stones": 963520,
+      "next": "dao-proof",
+      "nextClosed": [
+        "appraisal"
+      ]
+    },
+    {
+      "id": "market_tycoon",
+      "variant": "detour",
+      "origin": "controlled-entry-before-first-proof",
+      "actions": [
+        "reroll:open-oddity",
+        "ordinary:locked-not-proof",
+        "lock:oddity",
+        "buy:locked-oddity",
+        "advance:market_tycoon"
+      ],
+      "simSeconds": 0,
+      "realm": 3,
+      "tier": 1,
+      "identity": null,
+      "stones": 963020,
+      "next": "dao-proof",
+      "nextClosed": [
+        "appraisal"
+      ]
+    },
+    {
+      "id": "gear_soul",
+      "variant": "direct",
+      "origin": "controlled-entry-before-first-proof",
+      "actions": [
+        "tower:sword:1",
+        "tower:sword:2",
+        "tower:sword:3",
+        "tower:sword:4",
+        "tower:sword:5",
+        "tower:blade:1",
+        "bind:owned-wood",
+        "forge:tier1:pay",
+        "advance:gear_soul"
+      ],
+      "simSeconds": 22.56,
+      "realm": 2,
+      "tier": 1,
+      "identity": "relic_wooden_sword",
+      "stones": 596,
+      "next": "dao-realm",
+      "nextClosed": [
+        "mastery",
+        "mastery",
+        "mastery"
+      ]
+    },
+    {
+      "id": "gear_soul",
+      "variant": "detour",
+      "origin": "controlled-entry-before-first-proof",
+      "actions": [
+        "tower:sword:1",
+        "tower:sword:2",
+        "tower:sword:3",
+        "tower:sword:4",
+        "tower:sword:5",
+        "repeat:sword:1",
+        "tower:blade:1",
+        "bind:owned-wood",
+        "forge:tier1:pay",
+        "advance:gear_soul"
+      ],
+      "simSeconds": 26.71,
+      "realm": 2,
+      "tier": 1,
+      "identity": "relic_wooden_sword",
+      "stones": 596,
+      "next": "dao-realm",
+      "nextClosed": [
+        "mastery",
+        "mastery",
+        "mastery"
+      ]
+    },
+    {
+      "id": "cave_world",
+      "variant": "direct",
+      "origin": "controlled-entry-before-first-proof",
+      "actions": [
+        "build:1:1:spirit_spring",
+        "build:0:1:herb_plot",
+        "build:1:2:herb_plot",
+        "build:0:2:pill_furnace_node",
+        "advance:cave_world"
+      ],
+      "simSeconds": 0,
+      "realm": 2,
+      "tier": 1,
+      "identity": null,
+      "stones": 2195,
+      "next": "dao-proof",
+      "nextClosed": [
+        "wonder",
+        "wonder"
+      ]
+    },
+    {
+      "id": "cave_world",
+      "variant": "detour",
+      "origin": "controlled-entry-before-first-proof",
+      "actions": [
+        "temple-outside-grid:refused",
+        "build:1:1:spirit_spring",
+        "build:0:1:herb_plot",
+        "build:1:2:herb_plot",
+        "build:0:2:pill_furnace_node",
+        "advance:cave_world"
+      ],
+      "simSeconds": 0,
+      "realm": 2,
+      "tier": 1,
+      "identity": null,
+      "stones": 2195,
+      "next": "dao-proof",
+      "nextClosed": [
+        "wonder",
+        "wonder"
+      ]
+    },
+    {
+      "id": "meridian_innate",
+      "variant": "direct",
+      "origin": "controlled-entry-before-first-proof",
+      "actions": [
+        "open:qi_1",
+        "open:qi_2",
+        "open:sword_1",
+        "open:sword_2",
+        "open:spirit_1",
+        "open:spirit_2",
+        "open:small_cycle",
+        "advance:meridian_innate"
+      ],
+      "simSeconds": 0,
+      "realm": 1,
+      "tier": 1,
+      "identity": null,
+      "stones": 75,
+      "next": "dao-realm",
+      "nextClosed": [
+        "regular",
+        "temper"
+      ]
+    },
+    {
+      "id": "meridian_innate",
+      "variant": "detour",
+      "origin": "controlled-entry-before-first-proof",
+      "actions": [
+        "try:small-cycle-without-parents",
+        "open:qi_1",
+        "open:qi_2",
+        "open:sword_1",
+        "open:sword_2",
+        "open:spirit_1",
+        "open:spirit_2",
+        "open:small_cycle",
+        "advance:meridian_innate"
+      ],
+      "simSeconds": 0,
+      "realm": 1,
+      "tier": 1,
+      "identity": null,
+      "stones": 75,
+      "next": "dao-realm",
+      "nextClosed": [
+        "regular",
+        "temper"
+      ]
+    },
+    {
+      "id": "talent_sovereign",
+      "variant": "direct",
+      "origin": "controlled-entry-before-first-proof",
+      "actions": [
+        "point:path_breath",
+        "point:sword_pair",
+        "point:sword_warmth",
+        "point:sword_break",
+        "point:sword_many",
+        "point:sword_streak",
+        "point:sword_infinite",
+        "advance:talent_sovereign"
+      ],
+      "simSeconds": 0,
+      "realm": 5,
+      "tier": 1,
+      "identity": null,
+      "stones": 75,
+      "next": "dao-proof",
+      "nextClosed": [
+        "core",
+        "core",
+        "constellation"
+      ]
+    },
+    {
+      "id": "talent_sovereign",
+      "variant": "detour",
+      "origin": "controlled-entry-before-first-proof",
+      "actions": [
+        "point:independent-path-foundation",
+        "point:sword_pair",
+        "point:sword_warmth",
+        "point:sword_break",
+        "point:sword_many",
+        "point:sword_streak",
+        "point:sword_infinite",
+        "advance:talent_sovereign"
+      ],
+      "simSeconds": 0,
+      "realm": 5,
+      "tier": 1,
+      "identity": null,
+      "stones": 75,
+      "next": "dao-proof",
+      "nextClosed": [
+        "core",
+        "core",
+        "constellation"
+      ]
+    },
+    {
+      "id": "sect_court",
+      "variant": "direct",
+      "origin": "controlled-entry-before-first-proof",
+      "actions": [
+        "assign:travel",
+        "assign:tower",
+        "wait:720s",
+        "reply:escort",
+        "advance:sect_court"
+      ],
+      "simSeconds": 720,
+      "realm": 5,
+      "tier": 1,
+      "identity": null,
+      "stones": 1725,
+      "next": "dao-realm",
+      "nextClosed": [
+        "disciple",
+        "teach",
+        "practice"
+      ]
+    },
+    {
+      "id": "sect_court",
+      "variant": "detour",
+      "origin": "controlled-entry-before-first-proof",
+      "actions": [
+        "switch-back-to-idle",
+        "assign:travel",
+        "assign:tower",
+        "wait:720s",
+        "reply:escort",
+        "advance:sect_court"
+      ],
+      "simSeconds": 720,
+      "realm": 5,
+      "tier": 1,
+      "identity": null,
+      "stones": 1725,
+      "next": "dao-realm",
+      "nextClosed": [
+        "disciple",
+        "teach",
+        "practice"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "id": "alchemy_sage",
+      "checks": [
+        {
+          "target": 1,
+          "min": 4,
+          "nominal": 4,
+          "atMinExam": false,
+          "checklist": [
+            "practice"
+          ],
+          "knownLifeWaived": true
+        },
+        {
+          "target": 2,
+          "min": 4,
+          "nominal": 4,
+          "atMinExam": false,
+          "checklist": [
+            "recipeClue",
+            "experiment"
+          ],
+          "knownLifeWaived": true
+        },
+        {
+          "target": 3,
+          "min": 4,
+          "nominal": 5,
+          "atMinExam": true,
+          "checklist": [
+            "fire"
+          ],
+          "knownLifeWaived": false
+        },
+        {
+          "target": 4,
+          "min": 5,
+          "nominal": 6,
+          "atMinExam": true,
+          "checklist": [
+            "experiment",
+            "practice"
+          ],
+          "knownLifeWaived": false
+        }
+      ]
+    },
+    {
+      "id": "market_tycoon",
+      "checks": [
+        {
+          "target": 1,
+          "min": 3,
+          "nominal": 3,
+          "atMinExam": false,
+          "checklist": [
+            "practice",
+            "synergy"
+          ],
+          "knownLifeWaived": true
+        },
+        {
+          "target": 2,
+          "min": 3,
+          "nominal": 4,
+          "atMinExam": true,
+          "checklist": [
+            "appraisal"
+          ],
+          "knownLifeWaived": true
+        },
+        {
+          "target": 3,
+          "min": 5,
+          "nominal": 5,
+          "atMinExam": false,
+          "checklist": [
+            "synthesis",
+            "display",
+            "display"
+          ],
+          "knownLifeWaived": false
+        },
+        {
+          "target": 4,
+          "min": 5,
+          "nominal": 6,
+          "atMinExam": true,
+          "checklist": [
+            "display",
+            "collection",
+            "appraisal"
+          ],
+          "knownLifeWaived": false
+        }
+      ]
+    },
+    {
+      "id": "gear_soul",
+      "checks": [
+        {
+          "target": 1,
+          "min": 2,
+          "nominal": 2,
+          "atMinExam": false,
+          "checklist": [
+            "practice",
+            "practice"
+          ],
+          "knownLifeWaived": true
+        },
+        {
+          "target": 2,
+          "min": 3,
+          "nominal": 4,
+          "atMinExam": true,
+          "checklist": [
+            "mastery",
+            "mastery",
+            "mastery"
+          ],
+          "knownLifeWaived": true
+        },
+        {
+          "target": 3,
+          "min": 3,
+          "nominal": 5,
+          "atMinExam": true,
+          "checklist": [
+            "mastery"
+          ],
+          "knownLifeWaived": false
+        },
+        {
+          "target": 4,
+          "min": 4,
+          "nominal": 6,
+          "atMinExam": true,
+          "checklist": [
+            "practice",
+            "mastery",
+            "mastery",
+            "mastery"
+          ],
+          "knownLifeWaived": false
+        },
+        {
+          "target": 5,
+          "min": 6,
+          "nominal": 8,
+          "atMinExam": true,
+          "checklist": [
+            "tomb",
+            "scrolls"
+          ],
+          "knownLifeWaived": false
+        },
+        {
+          "target": 6,
+          "min": 7,
+          "nominal": 9,
+          "atMinExam": true,
+          "checklist": [
+            "practice",
+            "paths"
+          ],
+          "knownLifeWaived": false
+        },
+        {
+          "target": 7,
+          "min": 8,
+          "nominal": 10,
+          "atMinExam": true,
+          "checklist": [
+            "mastery",
+            "mastery",
+            "mastery",
+            "mastery"
+          ],
+          "knownLifeWaived": false
+        }
+      ]
+    },
+    {
+      "id": "cave_world",
+      "checks": [
+        {
+          "target": 1,
+          "min": 2,
+          "nominal": 2,
+          "atMinExam": false,
+          "checklist": [
+            "formation"
+          ],
+          "knownLifeWaived": true
+        },
+        {
+          "target": 2,
+          "min": 2,
+          "nominal": 4,
+          "atMinExam": true,
+          "checklist": [
+            "wonder",
+            "wonder"
+          ],
+          "knownLifeWaived": true
+        },
+        {
+          "target": 3,
+          "min": 8,
+          "nominal": 8,
+          "atMinExam": false,
+          "checklist": [
+            "pocket",
+            "pocket"
+          ],
+          "knownLifeWaived": false
+        },
+        {
+          "target": 4,
+          "min": 8,
+          "nominal": 8,
+          "atMinExam": false,
+          "checklist": [
+            "practice",
+            "formation",
+            "formation",
+            "display"
+          ],
+          "knownLifeWaived": false
+        }
+      ]
+    },
+    {
+      "id": "meridian_innate",
+      "checks": [
+        {
+          "target": 1,
+          "min": 1,
+          "nominal": 1,
+          "atMinExam": false,
+          "checklist": [
+            "practice"
+          ],
+          "knownLifeWaived": true
+        },
+        {
+          "target": 2,
+          "min": 2,
+          "nominal": 2,
+          "atMinExam": false,
+          "checklist": [
+            "regular",
+            "temper"
+          ],
+          "knownLifeWaived": true
+        },
+        {
+          "target": 3,
+          "min": 5,
+          "nominal": 5,
+          "atMinExam": false,
+          "checklist": [
+            "extra",
+            "routes"
+          ],
+          "knownLifeWaived": false
+        },
+        {
+          "target": 4,
+          "min": 5,
+          "nominal": 6,
+          "atMinExam": true,
+          "checklist": [
+            "extra",
+            "overclock",
+            "temper",
+            "trace"
+          ],
+          "knownLifeWaived": false
+        }
+      ]
+    },
+    {
+      "id": "talent_sovereign",
+      "checks": [
+        {
+          "target": 1,
+          "min": 5,
+          "nominal": 4,
+          "atMinExam": false,
+          "checklist": [
+            "practice"
+          ],
+          "knownLifeWaived": true
+        },
+        {
+          "target": 2,
+          "min": 5,
+          "nominal": 4,
+          "atMinExam": false,
+          "checklist": [
+            "core",
+            "core",
+            "constellation"
+          ],
+          "knownLifeWaived": true
+        },
+        {
+          "target": 3,
+          "min": 5,
+          "nominal": 5,
+          "atMinExam": false,
+          "checklist": [
+            "fusion"
+          ],
+          "knownLifeWaived": false
+        },
+        {
+          "target": 4,
+          "min": 9,
+          "nominal": 9,
+          "atMinExam": false,
+          "checklist": [
+            "practice",
+            "practice",
+            "core",
+            "constellation",
+            "practice"
+          ],
+          "knownLifeWaived": false
+        }
+      ]
+    },
+    {
+      "id": "sect_court",
+      "checks": [
+        {
+          "target": 1,
+          "min": 5,
+          "nominal": 5,
+          "atMinExam": false,
+          "checklist": [
+            "letter",
+            "defense"
+          ],
+          "knownLifeWaived": true
+        },
+        {
+          "target": 2,
+          "min": 6,
+          "nominal": 6,
+          "atMinExam": false,
+          "checklist": [
+            "disciple",
+            "teach",
+            "practice"
+          ],
+          "knownLifeWaived": false
+        },
+        {
+          "target": 3,
+          "min": 6,
+          "nominal": 7,
+          "atMinExam": true,
+          "checklist": [
+            "defense",
+            "letter",
+            "teach"
+          ],
+          "knownLifeWaived": false
+        },
+        {
+          "target": 4,
+          "min": 6,
+          "nominal": 7,
+          "atMinExam": true,
+          "checklist": [
+            "practice",
+            "tournament"
+          ],
+          "knownLifeWaived": false
+        },
+        {
+          "target": 5,
+          "min": 7,
+          "nominal": 8,
+          "atMinExam": true,
+          "checklist": [
+            "practice",
+            "practice",
+            "stele"
+          ],
+          "knownLifeWaived": false
+        },
+        {
+          "target": 6,
+          "min": 8,
+          "nominal": 9,
+          "atMinExam": true,
+          "checklist": [
+            "disciple",
+            "disciple",
+            "practice",
+            "stele",
+            "defense"
+          ],
+          "knownLifeWaived": false
+        },
+        {
+          "target": 7,
+          "min": 8,
+          "nominal": 10,
+          "atMinExam": true,
+          "checklist": [
+            "practice",
+            "tournament",
+            "stele"
+          ],
+          "knownLifeWaived": false
+        }
+      ]
+    }
+  ],
+  "high": [
+    {
+      "id": "alchemy_sage",
+      "variant": "direct",
+      "origin": "constructed-domain-entry-with-declared-prior-receipts",
+      "stage": 4,
+      "missing": [
+        {
+          "do": "experiment",
+          "have": 4,
+          "need": 5
+        }
+      ],
+      "steps": [
+        "fierce",
+        "try-fifth-real-hidden-recipe",
+        "manual-window",
+        "commit-tier"
+      ],
+      "next": null,
+      "nextProofs": []
+    },
+    {
+      "id": "alchemy_sage",
+      "variant": "detour",
+      "origin": "constructed-domain-entry-with-declared-prior-receipts",
+      "stage": 4,
+      "missing": [
+        {
+          "do": "experiment",
+          "have": 4,
+          "need": 5
+        }
+      ],
+      "steps": [
+        "try-before-earned",
+        "try-unowned-materials",
+        "fierce",
+        "try-fifth-real-hidden-recipe",
+        "manual-window",
+        "commit-tier"
+      ],
+      "next": null,
+      "nextProofs": []
+    },
+    {
+      "id": "market_tycoon",
+      "variant": "direct",
+      "origin": "constructed-domain-entry-with-declared-prior-receipts",
+      "stage": 4,
+      "missing": [
+        {
+          "do": "display",
+          "have": 2,
+          "need": 3
+        }
+      ],
+      "steps": [
+        "display-fifth-owned-curio",
+        "commit-tier"
+      ],
+      "next": null,
+      "nextProofs": []
+    },
+    {
+      "id": "market_tycoon",
+      "variant": "detour",
+      "origin": "constructed-domain-entry-with-declared-prior-receipts",
+      "stage": 4,
+      "missing": [
+        {
+          "do": "display",
+          "have": 2,
+          "need": 3
+        }
+      ],
+      "steps": [
+        "try-before-earned",
+        "show-again-already-on-rack",
+        "display-fifth-owned-curio",
+        "commit-tier"
+      ],
+      "next": null,
+      "nextProofs": []
+    },
+    {
+      "id": "gear_soul",
+      "variant": "direct",
+      "origin": "constructed-domain-entry-with-declared-prior-receipts",
+      "stage": 5,
+      "missing": [
+        {
+          "do": "tomb",
+          "have": 0,
+          "need": 6
+        },
+        {
+          "do": "scrolls",
+          "have": 0,
+          "need": 2
+        }
+      ],
+      "steps": [
+        "real-sword-deck-win:1:9-actions",
+        "real-sword-deck-win:2:6-actions",
+        "real-sword-deck-win:3:10-actions",
+        "real-sword-deck-win:4:10-actions",
+        "real-sword-deck-win:5:13-actions",
+        "real-sword-deck-win:6:19-actions",
+        "commit-tier"
+      ],
+      "next": 6,
+      "nextProofs": [
+        "practice",
+        "paths"
+      ]
+    },
+    {
+      "id": "gear_soul",
+      "variant": "detour",
+      "origin": "constructed-domain-entry-with-declared-prior-receipts",
+      "stage": 5,
+      "missing": [
+        {
+          "do": "tomb",
+          "have": 0,
+          "need": 6
+        },
+        {
+          "do": "scrolls",
+          "have": 0,
+          "need": 2
+        }
+      ],
+      "steps": [
+        "try-before-earned",
+        "deep-tomb-still-locked",
+        "real-sword-deck-win:1:9-actions",
+        "real-sword-deck-win:2:6-actions",
+        "real-sword-deck-win:3:10-actions",
+        "real-sword-deck-win:4:10-actions",
+        "real-sword-deck-win:5:13-actions",
+        "real-sword-deck-win:6:19-actions",
+        "commit-tier"
+      ],
+      "next": 6,
+      "nextProofs": [
+        "practice",
+        "paths"
+      ]
+    },
+    {
+      "id": "cave_world",
+      "variant": "direct",
+      "origin": "constructed-domain-entry-with-declared-prior-receipts",
+      "stage": 3,
+      "missing": [
+        {
+          "do": "pocket",
+          "have": 0,
+          "need": 1
+        }
+      ],
+      "steps": [
+        "install-earned-core-at-loop-gap",
+        "commit-tier"
+      ],
+      "next": 4,
+      "nextProofs": [
+        "practice",
+        "formation",
+        "formation",
+        "display"
+      ]
+    },
+    {
+      "id": "cave_world",
+      "variant": "detour",
+      "origin": "constructed-domain-entry-with-declared-prior-receipts",
+      "stage": 3,
+      "missing": [
+        {
+          "do": "pocket",
+          "have": 0,
+          "need": 1
+        }
+      ],
+      "steps": [
+        "try-before-earned",
+        "unused-slot",
+        "lift-not-destroy-core",
+        "install-earned-core-at-loop-gap",
+        "commit-tier"
+      ],
+      "next": 4,
+      "nextProofs": [
+        "practice",
+        "formation",
+        "formation",
+        "display"
+      ]
+    },
+    {
+      "id": "meridian_innate",
+      "variant": "direct",
+      "origin": "constructed-domain-entry-with-declared-prior-receipts",
+      "stage": 4,
+      "missing": [
+        {
+          "do": "overclock",
+          "have": 11,
+          "need": 12
+        }
+      ],
+      "steps": [
+        "purchase-last-overclock-with-existing-reserve",
+        "commit-tier"
+      ],
+      "next": null,
+      "nextProofs": []
+    },
+    {
+      "id": "meridian_innate",
+      "variant": "detour",
+      "origin": "constructed-domain-entry-with-declared-prior-receipts",
+      "stage": 4,
+      "missing": [
+        {
+          "do": "overclock",
+          "have": 11,
+          "need": 12
+        }
+      ],
+      "steps": [
+        "try-before-earned",
+        "change-flow-without-leveling",
+        "purchase-last-overclock-with-existing-reserve",
+        "commit-tier"
+      ],
+      "next": null,
+      "nextProofs": []
+    },
+    {
+      "id": "talent_sovereign",
+      "variant": "direct",
+      "origin": "constructed-domain-entry-with-declared-prior-receipts",
+      "stage": 3,
+      "missing": [
+        {
+          "do": "fusion",
+          "have": 0,
+          "need": 1
+        }
+      ],
+      "steps": [
+        "actual-inverted-elements-water-fire-600s",
+        "commit-tier"
+      ],
+      "next": 4,
+      "nextProofs": [
+        "practice",
+        "practice",
+        "core",
+        "constellation",
+        "practice"
+      ]
+    },
+    {
+      "id": "talent_sovereign",
+      "variant": "detour",
+      "origin": "constructed-domain-entry-with-declared-prior-receipts",
+      "stage": 3,
+      "missing": [
+        {
+          "do": "fusion",
+          "have": 0,
+          "need": 1
+        }
+      ],
+      "steps": [
+        "try-before-earned",
+        "temporarily-unweave",
+        "without-weaving-600s",
+        "weave-back",
+        "actual-inverted-elements-water-fire-600s",
+        "commit-tier"
+      ],
+      "next": 4,
+      "nextProofs": [
+        "practice",
+        "practice",
+        "core",
+        "constellation",
+        "practice"
+      ]
+    },
+    {
+      "id": "sect_court",
+      "variant": "direct",
+      "origin": "constructed-domain-entry-with-declared-prior-receipts",
+      "stage": 4,
+      "missing": [
+        {
+          "do": "tournament",
+          "have": 0,
+          "need": 1
+        }
+      ],
+      "steps": [
+        "open-tournament-no-stake",
+        "counter:0:guard",
+        "counter:0:press",
+        "counter:0:feint",
+        "counter:0:guard",
+        "counter:1:feint",
+        "counter:1:guard",
+        "counter:1:press",
+        "counter:1:feint",
+        "counter:2:press",
+        "counter:2:feint",
+        "counter:2:guard",
+        "counter:2:press",
+        "commit-tier"
+      ],
+      "next": 5,
+      "nextProofs": [
+        "practice",
+        "practice",
+        "stele"
+      ]
+    },
+    {
+      "id": "sect_court",
+      "variant": "detour",
+      "origin": "constructed-domain-entry-with-declared-prior-receipts",
+      "stage": 4,
+      "missing": [
+        {
+          "do": "tournament",
+          "have": 0,
+          "need": 1
+        }
+      ],
+      "steps": [
+        "try-before-earned",
+        "enter-and-forfeit-no-stake",
+        "open-tournament-no-stake",
+        "counter:0:guard",
+        "counter:0:press",
+        "counter:0:feint",
+        "counter:0:guard",
+        "counter:1:feint",
+        "counter:1:guard",
+        "counter:1:press",
+        "counter:1:feint",
+        "counter:2:press",
+        "counter:2:feint",
+        "counter:2:guard",
+        "counter:2:press",
+        "commit-tier"
+      ],
+      "next": 5,
+      "nextProofs": [
+        "practice",
+        "practice",
+        "stele"
+      ]
+    }
+  ],
+  "end": {
+    "origin": "constructed-mahayana-final-gate-not-a-first-life-duration",
+    "gates": {
+      "tower": "tower",
+      "core": "pocket",
+      "law": "laws",
+      "spirit": "spirit",
+      "stones": "stones"
+    },
+    "mirror": {
+      "result": "victory",
+      "ticks": 1242,
+      "hp": 314,
+      "enemyHp": 0
+    },
+    "recoveryCandidate": {
+      "actions": [
+        {
+          "kind": "install-earned-core",
+          "system": "cave",
+          "id": 2,
+          "row": 0,
+          "col": 0,
+          "before": 0,
+          "after": 2,
+          "needsConfirmation": true
+        },
+        {
+          "kind": "equip-earned-law",
+          "system": "laws",
+          "id": "double_pupil",
+          "before": 1,
+          "after": 2,
+          "needsConfirmation": true
+        }
+      ],
+      "idle600": "unavailable",
+      "candidate": "mirror",
+      "blockedIfGridFull": true,
+      "resourcesSpent": 0
+    },
+    "postMirrorCheckpointUsed": false,
+    "noGuard": [
+      {
+        "hp": 115,
+        "result": "struck"
+      },
+      {
+        "hp": 96,
+        "result": "struck"
+      },
+      {
+        "hp": 75,
+        "result": "struck"
+      },
+      {
+        "hp": 51,
+        "result": "struck"
+      },
+      {
+        "hp": 25,
+        "result": "struck"
+      },
+      {
+        "hp": 0,
+        "result": "failed"
+      }
+    ],
+    "strikes": [
+      {
+        "n": 1,
+        "guard": "law",
+        "hp": 131,
+        "region": "mahayana"
+      },
+      {
+        "n": 2,
+        "guard": "spirit",
+        "hp": 125,
+        "region": "mahayana"
+      },
+      {
+        "n": 3,
+        "guard": "spirit",
+        "hp": 119,
+        "region": "mahayana"
+      },
+      {
+        "n": 4,
+        "guard": "spirit",
+        "hp": 112,
+        "region": "mahayana"
+      },
+      {
+        "n": 5,
+        "guard": "spirit",
+        "hp": 104,
+        "region": "mahayana"
+      },
+      {
+        "n": 6,
+        "guard": "spirit",
+        "hp": 95,
+        "region": "mahayana"
+      },
+      {
+        "n": 7,
+        "guard": "spirit",
+        "hp": 85,
+        "region": "mahayana"
+      },
+      {
+        "n": 8,
+        "guard": "spirit",
+        "hp": 73,
+        "region": "mahayana"
+      },
+      {
+        "n": 9,
+        "guard": "spirit",
+        "hp": null,
+        "region": "upper"
+      }
+    ],
+    "pendingResultReturnable": false,
+    "afterReloadMayReturn": true,
+    "firstUpper": {
+      "realm": 11,
+      "epoch": 1,
+      "firstRank": 0,
+      "sourceImmediately": 98,
+      "floor": 101,
+      "reason": "won",
+      "seconds": 4.07,
+      "seen": true
+    },
+    "restart": {
+      "realm": 0,
+      "life": 2,
+      "epoch": 1,
+      "source": 101,
+      "choices": 3,
+      "firstTower": 0
+    }
+  },
+  "factor": [
+    {
+      "policy": "existing",
+      "schedule": "sequential",
+      "seed": 17,
+      "jobs": [
+        [
+          0,
+          0,
+          "travel"
+        ],
+        [
+          720,
+          1,
+          "tower"
+        ]
+      ],
+      "cloneSeconds": 870,
+      "combat": {
+        "result": "victory",
+        "ticks": 936,
+        "hp": 187,
+        "enemyHp": 0
+      },
+      "receipt": {
+        "masterId": "lu_qingsong",
+        "extra": "unchanged",
+        "drawCount": 3,
+        "granted": null
+      },
+      "masters": [
+        "lu_qingsong"
+      ],
+      "tier": 1,
+      "pending": true,
+      "queued": 0,
+      "essence": 71,
+      "stones": 2342,
+      "owned": [
+        "relic_wooden_sword"
+      ]
+    },
+    {
+      "policy": "existing",
+      "schedule": "spare-seat",
+      "seed": 17,
+      "jobs": [
+        [
+          0,
+          0,
+          "travel"
+        ],
+        [
+          0,
+          1,
+          "tower"
+        ]
+      ],
+      "cloneSeconds": 720,
+      "combat": {
+        "result": "victory",
+        "ticks": 936,
+        "hp": 187,
+        "enemyHp": 0
+      },
+      "receipt": {
+        "masterId": "lu_qingsong",
+        "extra": "unchanged",
+        "drawCount": 3,
+        "granted": null
+      },
+      "masters": [
+        "lu_qingsong"
+      ],
+      "tier": 1,
+      "pending": true,
+      "queued": 0,
+      "essence": 54,
+      "stones": 2254,
+      "owned": [
+        "relic_wooden_sword"
+      ]
+    },
+    {
+      "policy": "direct",
+      "schedule": "sequential",
+      "seed": 17,
+      "jobs": [
+        [
+          0,
+          0,
+          "travel"
+        ],
+        [
+          720,
+          1,
+          "tower"
+        ]
+      ],
+      "cloneSeconds": 870,
+      "combat": {
+        "result": "victory",
+        "ticks": 936,
+        "hp": 187,
+        "enemyHp": 0
+      },
+      "receipt": {
+        "masterId": "lu_qingsong",
+        "extra": "direct-grant",
+        "drawCount": 2,
+        "granted": "relic_wood_token"
+      },
+      "masters": [
+        "lu_qingsong"
+      ],
+      "tier": 1,
+      "pending": false,
+      "queued": 0,
+      "essence": 71,
+      "stones": 2342,
+      "owned": [
+        "relic_wooden_sword",
+        "relic_wood_token"
+      ]
+    },
+    {
+      "policy": "direct",
+      "schedule": "spare-seat",
+      "seed": 17,
+      "jobs": [
+        [
+          0,
+          0,
+          "travel"
+        ],
+        [
+          0,
+          1,
+          "tower"
+        ]
+      ],
+      "cloneSeconds": 720,
+      "combat": {
+        "result": "victory",
+        "ticks": 936,
+        "hp": 187,
+        "enemyHp": 0
+      },
+      "receipt": {
+        "masterId": "lu_qingsong",
+        "extra": "direct-grant",
+        "drawCount": 2,
+        "granted": "relic_wood_token"
+      },
+      "masters": [
+        "lu_qingsong"
+      ],
+      "tier": 1,
+      "pending": false,
+      "queued": 0,
+      "essence": 54,
+      "stones": 2254,
+      "owned": [
+        "relic_wooden_sword",
+        "relic_wood_token"
+      ]
+    },
+    {
+      "policy": "encounter",
+      "schedule": "sequential",
+      "seed": 17,
+      "jobs": [
+        [
+          0,
+          0,
+          "travel"
+        ],
+        [
+          720,
+          1,
+          "tower"
+        ]
+      ],
+      "cloneSeconds": 870,
+      "combat": {
+        "result": "victory",
+        "ticks": 936,
+        "hp": 187,
+        "enemyHp": 0
+      },
+      "receipt": {
+        "masterId": "lu_qingsong",
+        "extra": "materials",
+        "drawCount": 0,
+        "granted": null
+      },
+      "masters": [
+        "lu_qingsong"
+      ],
+      "tier": 1,
+      "pending": false,
+      "queued": 0,
+      "essence": 87,
+      "stones": 2342,
+      "owned": [
+        "relic_wooden_sword"
+      ]
+    },
+    {
+      "policy": "encounter",
+      "schedule": "spare-seat",
+      "seed": 17,
+      "jobs": [
+        [
+          0,
+          0,
+          "travel"
+        ],
+        [
+          0,
+          1,
+          "tower"
+        ]
+      ],
+      "cloneSeconds": 720,
+      "combat": {
+        "result": "victory",
+        "ticks": 936,
+        "hp": 187,
+        "enemyHp": 0
+      },
+      "receipt": {
+        "masterId": "lu_qingsong",
+        "extra": "materials",
+        "drawCount": 0,
+        "granted": null
+      },
+      "masters": [
+        "lu_qingsong"
+      ],
+      "tier": 1,
+      "pending": false,
+      "queued": 0,
+      "essence": 70,
+      "stones": 2254,
+      "owned": [
+        "relic_wooden_sword"
+      ]
+    }
+  ],
+  "protect": {
+    "elapsedBefore": 710,
+    "observedNext": 10,
+    "keepOriginalLetter": 1,
+    "reassignSameSeatLetter": 0
+  },
+  "recovery": {
+    "openingRealm": 0,
+    "manualNoInput": [
+      [
+        1,
+        "won",
+        618
+      ],
+      [
+        2,
+        "won",
+        738
+      ],
+      [
+        3,
+        "won",
+        1218
+      ],
+      [
+        4,
+        "won",
+        978
+      ],
+      [
+        5,
+        "slain",
+        784
+      ]
+    ],
+    "observed": {
+      "reason": "slain",
+      "ticks": 784,
+      "manual": false,
+      "casts": 0,
+      "counters": 0,
+      "interrupts": 0,
+      "enemyHp": 308.0126,
+      "hp": 0
+    },
+    "cause": null,
+    "advice": {
+      "system": "combat",
+      "floor": 5,
+      "anchor": "tower-enter",
+      "expected": "retry-same-floor",
+      "confirmationRequired": true,
+      "requiresHostAvailabilityCheck": true,
+      "previousPlan": {
+        "form": "sword",
+        "stance": "A",
+        "auto": false
+      },
+      "doseOnLaunch": []
+    },
+    "savedTracking": {
+      "target": {
+        "kind": "dao",
+        "id": "gear_soul"
+      },
+      "tracking": "main",
+      "trackedDao": null,
+      "saveSession": 131,
+      "life": 1,
+      "epoch": 0,
+      "when": "after-retry-or-dismiss"
+    },
+    "repeatUsingOwnedAuto": {
+      "reason": "won",
+      "ticks": 1014
+    },
+    "queryMutation": false,
+    "invalidated": [
+      "unknown-after-load",
+      "rejected-report",
+      "save-epoch",
+      "host-blocks-battle",
+      "next-bout"
+    ]
+  },
+  "alternatives": {
+    "atRealm": 4,
+    "rankOnly": [
+      {
+        "id": "alchemy_sage",
+        "grantsMortalSeal": false
+      },
+      {
+        "id": "market_tycoon",
+        "grantsMortalSeal": false
+      },
+      {
+        "id": "gear_soul",
+        "grantsMortalSeal": false
+      },
+      {
+        "id": "cave_world",
+        "grantsMortalSeal": false
+      },
+      {
+        "id": "meridian_innate",
+        "grantsMortalSeal": false
+      },
+      {
+        "id": "talent_sovereign",
+        "grantsMortalSeal": false
+      },
+      {
+        "id": "sect_court",
+        "grantsMortalSeal": false
+      }
+    ],
+    "bare": {
+      "seal": null,
+      "legacy": false,
+      "remainingCommon": [
+        "qi",
+        "spirit",
+        "stones"
+      ],
+      "progress": [
+        [
+          "sword",
+          0
+        ],
+        [
+          "alchemy",
+          0
+        ],
+        [
+          "formation",
+          0
+        ]
+      ]
+    },
+    "sword": {
+      "origin": "constructed-prior-tower-receipt",
+      "seal": "剑道",
+      "legacy": true,
+      "remainingCommon": [
+        "qi",
+        "spirit",
+        "stones"
+      ],
+      "progress": [
+        [
+          "sword",
+          1
+        ],
+        [
+          "alchemy",
+          0
+        ],
+        [
+          "formation",
+          0
+        ]
+      ]
+    },
+    "alchemy": {
+      "origin": "real-hand-brew",
+      "seal": "丹道",
+      "legacy": false,
+      "remainingCommon": [
+        "qi",
+        "spirit",
+        "stones"
+      ],
+      "progress": [
+        [
+          "sword",
+          0
+        ],
+        [
+          "alchemy",
+          1
+        ],
+        [
+          "formation",
+          0
+        ]
+      ]
+    },
+    "cave": {
+      "origin": "constructed-proven-output-layout",
+      "seal": "阵宗",
+      "legacy": false,
+      "remainingCommon": [
+        "qi",
+        "spirit",
+        "stones"
+      ],
+      "progress": [
+        [
+          "sword",
+          0
+        ],
+        [
+          "alchemy",
+          0
+        ],
+        [
+          "formation",
+          1
+        ]
+      ]
+    }
+  }
+}

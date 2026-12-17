@@ -193,6 +193,18 @@ export function offlineReturnFacts(state: GameState, receipt: OfflineReceipt | n
     blockRecorded: receipt?.towerAutoBlockedWave !== undefined, blockedAt: n(receipt?.towerAutoBlockedWave ?? undefined), autoRetried: receipt?.towerAutoAutoRetried ?? null };
   const life = { realm: state.realmIndex, rebirths: state.reincarnationCount, ascensions: state.ascensionCount };
   if (!receipt) return { source: 'unrecorded' as const, tower, life, ledger: null, events: null, duration: null, furnace: null, conditions: null };
+  // The raw production API leaves both timestamps equal; the closed resume API never reverses them.
+  // Only the furnace consumes herbs during settlement. Each item's observed loss is a lower bound
+  // on consumption, even when it was also harvested. Missing bills for an open kiln are unknown.
+  let inventoryNet = null;
+  if (before && before.lastSavedAt <= state.lastSavedAt && before.reincarnationCount === state.reincarnationCount &&
+      before.ascensionCount === state.ascensionCount &&
+      (receipt.spiritStonesGained === undefined || state.spiritStones - before.spiritStones === receipt.spiritStonesGained)) {
+    const herbs = changes(before.herbs, state.herbs);
+    const used = receipt.garden?.used ?? (state.unlockedSystems.includes('alchemy') ? Infinity : 0);
+    if (herbs.reduce((loss, { delta }) => loss - Math.min(0, delta), 0) <= used)
+      inventoryNet = { herbs, pills: changes(before.pills, state.pills) };
+  }
   const events: OfflineEvent[] = [];
   if (tower.from !== null && tower.to !== null && tower.to > tower.from)
     events.push({ kind: 'tower-record', from: tower.from, to: tower.to, origin: 'offline' });
@@ -227,7 +239,7 @@ export function offlineReturnFacts(state: GameState, receipt: OfflineReceipt | n
       harvested: receipt.herbsHarvested ? entries(receipt.herbsHarvested) : null,
       mutated: receipt.mutatedHerbs ? entries(receipt.mutatedHerbs) : null,
       crafted: receipt.pillsCrafted ? entries(receipt.pillsCrafted) : null,
-      inventoryNet: before ? { herbs: changes(before.herbs, state.herbs), pills: changes(before.pills, state.pills) } : null,
+      inventoryNet,
       growthRecorded: receipt.relicGrowth !== undefined, dropsRecorded: receipt.relicDrops !== undefined,
       retreatIntent: receipt.retreatIntentApplied ?? null,
     },

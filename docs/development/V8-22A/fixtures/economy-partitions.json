@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "pairedScreen": {"start": 218101, "count": 12000},
+  "tuning": {"start": 27181, "count": 160, "revisions": ["draft", "refit"]},
+  "frozenEvaluation": {"start": 83671001, "count": 400, "revision": "holdout"},
+  "independentCombat": {"start": 781291, "count": 12},
+  "conditionalVictories": ["lu_qingsong","tang_luoyi","shi_wulei","gu_yinpo","mo_xuanji"],
+  "towerCheckpoints": [5,10,25,39,45],
+  "isolatedWaitSeconds": [60,600,28800]
+}

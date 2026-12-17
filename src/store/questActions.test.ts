@@ -159,3 +159,95 @@ describe('production quest writer', () => {
     expect(get().spiritStones).toBe(paid.spiritStones);
   });
 });
+
+describe('V8-22A end-to-end reward and new-life boundaries', () => {
+  it('spends actual dew before claiming; a previous preview never spends or reserves it', async () => {
+    vi.spyOn(inkSynth, 'playChime').mockImplementation(() => {});
+    store.setState(state(119));
+    const before = get();
+    expect(await before.settleQuestReward(mercy)).toMatchObject({ reason: 'capacity' });
+    expect(memory.has(SAVE_KEY)).toBe(false);
+    before.useTimeDewWarp(); get().useTimeDewWarp();
+    expect(get().timeDew).toBe(117);
+    const claim = await get().settleQuestReward(mercy);
+    expect(claim).toMatchObject({ ok:true,entries:[{receivable:120},{receivable:3}] });
+    const old = get();
+    expect(old.timeDew).toBe(120);
+    expect(old.timeWarpRemainingSec).toBeGreaterThan(0);
+    expect(old.createStoryDuel('awakening')).not.toBeNull();
+    expect(old.storyBossVictories).toEqual([]);
+    store.setState(parseSave(memory.get(SAVE_KEY)!, T)!);
+    expect(await get().settleQuestReward(mercy)).toMatchObject({ reason:'already-claimed' });
+    expect(get().spiritStones).toBe(before.spiritStones + 120);
+  });
+  it('rejects a real throwing writer then pays once after storage recovery (including a double confirm)', async () => {
+    store.setState(state(117));
+    const s = get(), original = memory.get(SAVE_KEY);
+    vi.spyOn(localStorage,'setItem').mockImplementationOnce(() => { throw new Error('test storage unavailable'); });
+    expect(await s.settleQuestReward(mercy)).toMatchObject({reason:'save-failed', entries:[{receivable:0},{receivable:0}]});
+    expect(memory.get(SAVE_KEY)).toBe(original);
+    expect(get().storyChoices).toEqual({}); expect(get().createStoryDuel('awakening')).toBeNull();
+    const [a,b] = await Promise.all([get().settleQuestReward(mercy),get().settleQuestReward(mercy)]);
+    expect([a.ok,b.ok]).toEqual([true,false]); expect(b.reason).toBe('already-claimed');
+    expect(parseSave(memory.get(SAVE_KEY)!,T)).toMatchObject({timeDew:120,spiritStones:s.spiritStones+120,storyChoices:{awakening:'mercy'}});
+  });
+  it('does not invent a new core when the unique piece was already owned, even after changing lives', async () => {
+    const s = state(119); s.realmIndex=5;s.unlockedSystems=[...REALMS[5].unlocksSystems];s.ownedStarCores=['dual_core'];
+    const { STORY_CHAPTER_MAP } = await import('../data/mainQuest');
+    const { MAIN_QUEST } = await import('../data/mainQuest');
+    const goal = STORY_CHAPTER_MAP.wandering_soul;
+    for (const id of goal.goals) {
+      const fixed = MAIN_QUEST.find(q=>q.id === id);
+      if (fixed) s.mainQuest[fixed.id]='claimed';
+      else s.storyMarks.push(id);
+    }
+    store.setState(s);
+    const req = {kind:'chapter',id:'wandering_soul',choice:'resolve'} as const;
+    const before = get(), result = await before.settleQuestReward(req);
+    expect(result).toMatchObject({ok:true, entries:[{id:'dual_core',nominal:1,receivable:0}]});
+    expect(get().ownedStarCores.filter(id=>id==='dual_core')).toHaveLength(1);
+    expect(get().createStoryDuel('wandering_soul')).not.toBeNull();
+    expect(get().storyBossVictories).not.toContain('wandering_soul');
+    expect(get().performReincarnation()).toBe(true);
+    expect(get().reincarnationCount).toBe(1);
+    expect((await get().settleQuestReward(req,before.saveEpoch)).reason).toBe('session-changed');
+    expect((await get().settleQuestReward(req)).reason).toBe('already-claimed');
+    expect(parseSave(memory.get(SAVE_KEY)!,T)!.storyChoices.wandering_soul).toBe('resolve');
+  });
+  it('silent time, loading and closing a receipt do not auto-pay the optional eight stones', async () => {
+    const s=state(0);delete s.mainQuest.meditate;
+    store.setState(s); get().simulateOfflineHours(1/6);
+    expect(get().mainQuest.meditate).toBeUndefined();
+    get().dismissOfflineSummary(); get().saveNow();
+    store.setState(parseSave(memory.get(SAVE_KEY)!,T)!);
+    const stones=get().spiritStones;
+    expect(get().mainQuest.meditate).toBeUndefined();
+    expect(get().claimMainQuest('meditate')).toBe(false);
+    const result=await get().settleQuestReward({kind:'mastered-meditation'});
+    expect(result).toMatchObject({ok:true,entries:[{nominal:8,receivable:8}]});
+    expect(get().spiritStones).toBe(stones+8);
+    expect(get().mainQuest.meditate).toBe('archived');
+  });
+});
+
+it('rechecks a real successful small breakthrough rather than offering the old realm again after return', async () => {
+  vi.spyOn(inkSynth, 'playChime').mockImplementation(() => {});
+  const seed = createInitialState(T); seed.qi=151; seed.bestTowerWave=1; seed.towerAuto.enabled=false;
+  store.setState(seed);
+  const before=get();
+  const { nextAction } = await import('../engine/nextAction');
+  const { settleReturnForReview } = await import('../engine/returnLedger');
+  expect(nextAction(before,{source:'home',target:{kind:'cultivation'}}).primary?.status).toBe('ready');
+  get().attemptBreakthrough();
+  expect(get().realmIndex).toBe(1);
+  get().dismissRealmCelebration();
+  const start=get(), after=settleReturnForReview(start,start.lastSavedAt+600_000);
+  expect(after.state.realmIndex).toBe(1);
+  expect(after.ledger.life.realm).toBe(1);
+  expect(after.ledger.settlementDiagnosis?.primaryAction.kind).toBe('breakthrough_ready');
+  // Same generic caption; the next real action is realm 1's minor pass, NOT the old crossing.
+  expect(nextAction(after.state,{source:'offline',target:{kind:'cultivation'}}).primary).toMatchObject({status:'ready',reason:'minor-pass'});
+  store.setState(after.state); get().attemptBreakthrough();
+  expect(get()).toMatchObject({realmIndex:1,realmSubStage:1});
+  expect(get().qi).toBeLessThan(after.state.qi);
+});

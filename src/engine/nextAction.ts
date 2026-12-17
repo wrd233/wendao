@@ -156,6 +156,10 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
     if (!p.gap) return action(t, 'complete', 'goal-reached', p);
     if (id === 'meditate' && pending.meditationCandidate) return action(t, 'wait', 'mastered-no-record', p);
     const way = storyProgressRoute(state, id);
+    if (way.anchor === 'breakthrough' || way.anchor === 'ascend-start') {
+      const gate = cultivation();
+      if (gate.reason === 'pending-ritual') return { ...gate, target: t, progress: p };
+    }
     const needsRealm = fixedStep && state.realmIndex < fixedStep.realm;
     if (needsRealm) {
       const gate = cultivation();
@@ -170,10 +174,7 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
         return { ...action(t, 'continue', 'needs-tower-record', p, way), requirement: { id: 'tower', progress: progress(state.bestTowerWave, required) } };
       return action(t, 'locate', 'needs-imprint', p, way);
     }
-    if (id === 'found_sect' && !sectFoundingUnlocked(state)) {
-      const d = direct({ kind: 'dao', id: 'sect_court' });
-      return { ...action(t, 'locate', 'needs-sect-proof', p, way, 'sect_court'), requirement: d.requirement };
-    }
+    if (system === 'sect' && !state.sect.name && !sectFoundingUnlocked(state)) return beforeFounding(t, p);
     if (id === 'first_meridian' && !state.unlockedMeridians.includes('qi_1')) {
       const node = MERIDIAN_NODES.find(n => n.id === 'qi_1')!;
       if (state.qi < node.qiCost) return { ...action(t, 'continue', 'resource-gap', p, way, node.id),
@@ -204,6 +205,12 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
     const d = goalStep(step.id);
     return { ...d, target: t, progress: p, step: step.id, stepProgress: progress(step.current, step.target) };
   }
+  function beforeFounding(target: NextTarget, p: Progress): NextDecision {
+    const d = direct({ kind: 'dao', id: 'sect_court' });
+    return { ...d, target, status: d.status === 'ready' ? 'locate' : d.status, reason: 'needs-sect-proof',
+      progress: p, entityId: 'sect_court', needsConfirmation: false,
+      requirement: d.requirement ?? { id: 'sect_court', progress: progress(state.daoTiers.sect_court ?? 0, 1) } };
+  }
   function direct(t: NextTarget): NextDecision {
     switch (t.kind) {
       case 'cultivation': return cultivation();
@@ -226,6 +233,7 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
         if (finished) return action(t, 'complete', 'side-finished', p);
         if (!sideVisibleInScroll(state,s)) return action(t, 'wait', 'system-locked', p, { system: SIDE_SYSTEM[s.metric] });
         if (s.ready) return action(t, 'claim', 'side-stage', p);
+        if (SIDE_SYSTEM[s.metric] === 'sect' && !state.sect.name && !sectFoundingUnlocked(state)) return beforeFounding(t, p);
         const way = sideProgressRoute(state, s.metric);
         return state.unlockedSystems.includes(way.system) ? action(t, 'locate', 'side-progress', p, way) :
           action(t, 'wait', 'system-locked', p, { system: way.system });
@@ -275,13 +283,16 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
     if (tracking === 'gates') return cultivation();
     if (tracking === 'dao') return state.trackedDaoId ? direct({ kind: 'dao', id: state.trackedDaoId }) : null;
     if (tracking !== 'main') return direct({ kind: 'system', id: tracking });
-    if (pending.fixed && (activeFixed?.ok || !pending.chapters.length)) return goalStep(pending.fixed);
+    if (pending.fixed && activeFixed?.ok) return goalStep(pending.fixed);
     if (pending.chapters.length) return chapter(pending.chapters[0].id);
-    if (pending.fixed) return goalStep(pending.fixed);
     const c = cultivation();
     if (c.status === 'ready') return c;
     const r = recordedReturn();
     if (r) return r;
+    if (pending.fixed) {
+      const side = pending.sides.find(s => s.visibleInScroll);
+      return side ? direct({ kind: 'side', id: side.id }) : goalStep(pending.fixed);
+    }
     if (query.source !== 'chapter') {
       const opening = onboardingProgress(state, query.onboarding);
       if (opening.next) {
