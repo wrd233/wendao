@@ -1,13 +1,12 @@
 import { DAO_LADDER } from '../../data/daoLadder';
 import { PILL_MAP } from '../../data/pills';
 import { SINGULARITIES } from '../../data/singularities';
-import { STAR_CORE_MAP } from '../../data/starCores';
 import { daoClueText, daoPity } from '../../engine/daoLadderEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { DaoClue } from '../../types/game';
 import { cluePlainText, daoClueRoute } from '../layout/sceneRouting';
 import { useSceneUi } from '../layout/SceneUi';
-import { CueText } from '../visuals/CueText';
+import { RichRuleText } from '../glossary/RichRuleText';
 
 export function DaoClueRow({ clue, showPity = true }: { clue: DaoClue; showPity?: boolean }) {
   const state = useGameStore();
@@ -20,21 +19,27 @@ export function DaoClueRow({ clue, showPity = true }: { clue: DaoClue; showPity?
     : clue.recipeId ? PILL_MAP[clue.recipeId].hidden?.hint ?? text[1] : text[1];
   const plain = cluePlainText(state, clue);
 
+  const open = !clue.verified || (clue.dao === 'market_tycoon' && !clue.purchased);
   return (
-    <li className="dao-scroll-row">
+    <li className="dao-scroll-row" style={{ border: 0, background: 'none' }}>
       <div>
         <strong className={`dao-tone-${DAO_LADDER[clue.dao].tone}`}>{DAO_LADDER[clue.dao].name} · {text[0]}</strong>
-        <p>
-          <CueText text={rumor} />
-          {clue.starCoreId && ` 星核所指 · ${STAR_CORE_MAP[clue.starCoreId].name}。`}
-          {clue.anchor && ` 第 ${clue.anchor.row + 1} 行第 ${clue.anchor.col + 1} 列。`}
-        </p>
-        {plain && <p className="dao-clue-plain">解签：<CueText text={plain} /></p>}
-        <small>{clue.purchased ? '已成交' : clue.verified ? '已印证' : '待印证'}{showPity && ` · 气机 ${daoPity(state, clue.dao)}/3`}</small>
+        {open && <p className="dao-clue-plain" style={{ color: '#e3ddcf', lineHeight: 1.7 }}>
+          <RichRuleText text={choosingPalace ? '先选一座星宫，点亮星印后再找星核。' : plain || rumor} />
+        </p>}
+        <details className="practice-note">
+          <summary style={{ minHeight: 44, color: '#a8bfb8', paddingBlock: '.75rem', fontSize: '.81rem' }}>
+            {clue.purchased ? '已买下' : clue.verified ? '已查明' : '看原签'}
+            {showPity && open && ` · 已找过 ${daoPity(state, clue.dao)}/3 次`}
+          </summary>
+          <p style={{ color: '#a8bfb8', fontFamily: 'var(--font-display)' }}>{rumor}</p>
+          {!open && plain && <RichRuleText text={plain} />}
+        </details>
       </div>
-      {state.unlockedSystems.includes(route.system) && (!clue.verified || (clue.dao === 'market_tycoon' && !clue.purchased)) && (
-        <button type="button" className="ink-action" title={SINGULARITIES[clue.dao].systemName} onClick={() => followGuide(route)}>
-          {clue.verified ? '回坊成交' : choosingPalace ? '前往择宫' : '前往印证'}
+      {open && state.unlockedSystems.includes(route.system) && (
+        <button type="button" className="ink-action" title={SINGULARITIES[clue.dao].systemName}
+          style={{ minHeight: 44, padding: '.55rem', border: 0 }} onClick={() => followGuide(route)}>
+          {clue.verified ? '回坊购买' : choosingPalace ? '去选星宫' : '前往查证'}
         </button>
       )}
     </li>

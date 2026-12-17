@@ -1,8 +1,10 @@
 import { ChevronRight } from 'lucide-react';
-import { COMBAT_FORMS, resolveCombatForm } from '../../engine/combat/combatForm';
+import { COMBAT_FORMS } from '../../engine/combat/combatForm';
 import { MAX_RELIC_LEVEL, relicSpiritLevel } from '../../engine/progressionEngine';
 import { phantomStage } from '../../engine/phantomEngine';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
+import { GearReadings } from './BuildChanges';
+import { computeDerivedStats } from '../../engine/modifierEngine';
 import { inkSynth } from '../../audio/inkSynth';
 import { equipRelicSlot } from '../../engine/gearSetEngine';
 import { equipmentTraining } from '../../engine/equipmentCollection';
@@ -49,7 +51,10 @@ export function WeaponHall({ inspect, climb, form }: {
   const item = RELIC_MAP[id];
   const worn = current === id;
   const swap = worn ? null : equipRelicSlot(state,'weapon',id);
-  const next = swap && resolveCombatForm({ ...state, ...swap }).id;
+  // Only derive the two outfits while actually trying another weapon.
+  const currentStats = swap && computeDerivedStats(state);
+  const previewStats = swap && computeDerivedStats({ ...state, ...swap });
+  const next = previewStats?.combatForm.id;
   const natal = state.natalWeaponId === id;
   const spirit = relicSpiritLevel(state.relicSpiritExp[id] ?? 0);
   const phase = phantomStage(state,id);
@@ -66,22 +71,23 @@ export function WeaponHall({ inspect, climb, form }: {
       <span className="sword-dais" aria-hidden="true">
         {Array.from({length:5},(_,i)=><i key={i} data-lit={i<training.stars}/>)}
       </span>
-      <span className="hall-scroll">{worn ? '已佩' : '试换'}{natal && ' · 本命'}</span>
+      <span className="hall-scroll">{worn ? '已佩' : '试换后'}{natal && ' · 本命'}</span>
     </button>
     <section key={id} className="weapon-reading" data-local-scroll tabIndex={0} aria-label="主兵与得失">
       <h3 aria-live="polite"><span className="grade-seal">{rank}{phase < 4 && ' · 虚影'}</span>{item.name}</h3>
-      <RelicSignature state={state} id={id} where="hall"/>
+      {!swap && <RelicSignature state={state} id={id} where="hall"/>}
+      {previewStats && currentStats && <GearReadings current={currentStats} preview={previewStats}/>}
       <div className="hall-change">
         {swap ? <>
           {state.equippedBySlot.natal === id && <span className="loss">空出本命位</span>}
-          {next && next !== form && <span className="hall-turn">换 · {COMBAT_FORMS[next].name}</span>}
+          {next && next !== form && <span className="hall-turn">换成{COMBAT_FORMS[next].name}</span>}
           <MechanismChange state={state} patch={swap} brief/>
         </> : !worn && <small>暂不可佩</small>}
       </div>
     </section>
     <div className="hall-actions">
-      <button className="ink-action" data-guide="gear-inspect" onClick={()=>inspect(id)}>鉴兵<ChevronRight size={15} aria-hidden="true"/></button>
-      {!worn && current && <button className="ink-action" data-gear="return" onClick={()=>choose(current)}>撤选</button>}
+      <button className="ink-action" data-guide="gear-inspect" onClick={()=>inspect(id)}>{worn ? '查看与祭炼' : '看详情'}<ChevronRight size={15} aria-hidden="true"/></button>
+      {!worn && current && <button className="ink-action" data-gear="return" onClick={()=>choose(current)}>撤回</button>}
       {worn ? state.unlockedSystems.includes('combat') && <button className="ink-primary" data-gear="climb" onClick={climb}>入塔试剑</button>
         : <button className="ink-primary" disabled={!swap} onClick={() => {
             if (state.equipRelicSlot('weapon', id)) inkSynth.play({ kind: 'draw' });
@@ -90,7 +96,7 @@ export function WeaponHall({ inspect, climb, form }: {
     {weapons.length>1 && <div className="weapon-rack" ref={horizontalWheelRef} data-local-scroll role="group" aria-label="主兵架">
       {weapons.map(key => <button key={key} data-weapon={key} aria-pressed={id === key}
         ref={id === key ? revealChoice : undefined} onClick={() => choose(key)}>
-        <Armament item={RELIC_MAP[key]}/>{current === key ? '佩 · ' : ''}{RELIC_MAP[key].name}
+        <Armament item={RELIC_MAP[key]}/>{current === key && <span className="gf-worn">佩</span>}{RELIC_MAP[key].name}
       </button>)}
     </div>}
   </div>;

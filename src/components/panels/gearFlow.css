@@ -143,7 +143,7 @@
 }
 .gf-scene .weapon-reading .gf-line { color:#b5e4d8; font:500 clamp(.94rem,1.5cqw,1.14rem)/1.6 var(--font-display); }
 .gf-scene .weapon-reading h3 { display:flex; align-items:center; gap:.55em; letter-spacing:.17em; }
-.gf-scene .grade-seal { margin:0; color:#e7c993; background:#392220a3; border-color:#c09262b3; }
+.gf-scene .grade-seal { margin:0; color:#f0c475; background:linear-gradient(115deg,#763f36,#412421); border:0; padding:.28em .32em; }
 .gf-scene .hall-actions .ink-action,.gf-scene .hall-actions .ink-primary { min-width:5.4rem; }
 .gf-scene .weapon-rack {
   position:relative; overflow-y:hidden; scroll-padding-inline:.65rem; overscroll-behavior-x:contain;
@@ -156,10 +156,11 @@
 .gf-scene .hall-change,.gf-scene .weapon-reading .gf-forecast {
   display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .8rem; margin:0;
 }
-.gf-scene .hall-change { min-height:1.65rem; font-size:.84rem; }
+.gf-scene .hall-change { font-size:.84rem; }
+.gf-scene .hall-change:empty { display:none; }
 .gf-scene .hall-turn { color:#ecd59e; }
 .game-scene[data-scene="gear"] .scene-tools .ink-action:not(.guide-spotlight) {
-  border-color:transparent; background:transparent; box-shadow:none; border-radius:.26rem;
+  border:0; background:transparent; box-shadow:none; border-radius:.26rem;
 }
 .game-scene[data-scene="gear"] .scene-tools .ink-action:is(:hover,:focus-visible,[aria-pressed=true]) {
   border-color:#d3b07955; background:#b28f4b16;
@@ -175,21 +176,48 @@
 .gf-scene .gear-library-bar [aria-pressed="true"] {
   color:#f1d199; box-shadow:inset 0 -1px #c7a165; background:linear-gradient(0deg,#bd97531a,transparent);
 }
-.gf-scene .gear-stage .gear-v6-rack .item-tile {
-  border-color:#d2b57e6b; background:radial-gradient(ellipse at 45% 22%,#957a462a,transparent 84%),#0b17219e;
-  box-shadow:none;
+/* The rack rests in a wash; the objects, not a stack of cards, carry rank. */
+.gf-scene .gear-stage :is(.item-tile,.empty-slot):not(.guide-spotlight) {
+  border:0; border-radius:0; box-shadow:none;
+  background:radial-gradient(ellipse closest-side at 50% 47%,#61828123,transparent);
 }
-.gf-scene .gear-stage .scene-library .item-tile:not([data-mark]):not(.is-tracked-set) {
-  border-color:#8eafa446; box-shadow:none;
+.gf-scene .gear-stage .empty-slot:not(.guide-spotlight) {
+  color:#b9b29d;
+  background:radial-gradient(circle closest-side,#111e25 52%,#a28c5d70 55%,transparent 59%);
 }
-.gf-scene .gear-stage .scene-library .item-tile:is(:hover,:focus-visible) { border-color:#d1b580; }
+.gf-scene .gear-stage .item-tile[data-mark=active]:not(.guide-spotlight) {
+  color:#f5d99a;
+  background:radial-gradient(ellipse closest-side at 50% 44%,#caac6233,transparent);
+}
+.gf-scene .gear-stage .scene-library .item-tile[data-mark=active]::after,
+.gf-scene .gear-stage .is-tracked-set::after {
+  content:""; position:absolute; bottom:0; left:14%; right:14%; height:2px;
+  background:linear-gradient(90deg,transparent,#f1c983,transparent);
+}
+.gf-scene .gear-stage .item-tile[data-mark=ready] { color:#9bdfc8; }
+.gf-scene .gear-stage .item-badge { background:none; color:#ccbb98; text-shadow:0 1px 3px #0c1318; }
+.gf-scene .gear-stage :is(.item-tile,.empty-slot):is(:hover,:focus-visible) {
+  color:#ffe6af; background:radial-gradient(ellipse,#6daaa13b,transparent 75%);
+}
+.gf-scene .gear-stage :is(.item-tile,.empty-slot):focus-visible { outline:2px solid #9fead7; outline-offset:-2px; }
+.gf-scene .gear-stage .item-tile[data-mark=locked] { color:#aaa99e; }
+.gf-scene .gear-stage .item-tile[data-mark=locked] .armament { opacity:.57; }
+.gf-scene .gf-forecast b,[data-sheet^="gear:"] .gf-forecast b { border:0; padding:0; font-weight:600; }
+.gf-scene .gf-forecast .gf-loss,[data-sheet^="gear:"] .gf-forecast .gf-loss { color:#f19888; }
+.gf-scene .gf-forecast .gf-gain,[data-sheet^="gear:"] .gf-forecast .gf-gain { color:#6fd8b4; }
+.gf-sword-shelf { display:contents; }
+/* The two optional archives are the only title + plain-action rows.
+   Never target a game entry, a nested screen or a direct spotlight route. */
+.gf-sword-shelf[data-archives=false] [data-guide="sword-arts"] > li:has(> strong + button:not([data-sword])) {
+  display:none !important; /* Overrides the row’s own inline flex only. */
+}
 [data-sheet="gear:seals"] .gear-aura-strip { justify-content:start; gap:.35rem; }
 .gf-loan > summary {
   width:max-content; min-height:44px; display:flex; align-items:center; gap:.28rem;
   color:#a4dfca; cursor:pointer; font-size:.81rem; list-style:none;
 }
 .gf-loan > summary::-webkit-details-marker { display:none; }
-.gf-loan > summary span { border:1px solid #7ac9b474; background:#1c493e47; border-radius:.22rem; padding:.1rem .38rem; }
+.gf-loan > summary span { color:#89d7c0; }
 .gf-loan[open] > summary svg { transform:rotate(180deg); }
 .gf-loan[open] > p { margin:.12rem 0; color:#abe4d1; }
 .gf-scene .gear-stage .scene-library .item-tile {

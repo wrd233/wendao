@@ -1,0 +1,230 @@
+{
+  "pinnedBase": "e3e0b2ba61b1450a9144c4093c91240fef9ef2a3",
+  "node": "v24.24.0",
+  "violations": [],
+  "source": [
+    "src/components/glossary/GlossaryPopover.tsx",
+    "src/components/glossary/RichRuleText.test.tsx",
+    "src/components/glossary/RichRuleText.tsx",
+    "src/components/glossary/TermText.tsx",
+    "src/components/glossary/glossaryPopover.css",
+    "src/components/glossary/richRuleText.css",
+    "src/components/hub/HubMountain.tsx",
+    "src/components/layout/DaoLadderSheet.tsx",
+    "src/components/layout/GoalCompass.tsx",
+    "src/components/layout/SingularityEntry.tsx",
+    "src/components/modals/DaoClueRow.tsx",
+    "src/components/modals/QuestScrollSheet.tsx",
+    "src/components/modals/SceneIntroSheet.tsx",
+    "src/components/panels/BuildChanges.tsx",
+    "src/components/panels/GearPanel.tsx",
+    "src/components/panels/LawsPanel.tsx",
+    "src/components/panels/MeridianPanel.tsx",
+    "src/components/panels/TalentsPanel.tsx",
+    "src/components/panels/WeaponHall.tsx",
+    "src/components/panels/gearFlow.css",
+    "src/components/panels/meridian/MeridianPanel.test.tsx",
+    "src/components/panels/star/ChartCompass.tsx",
+    "src/components/panels/star/chartGeometry.ts",
+    "src/components/panels/star/lawsProjection.ts",
+    "src/components/panels/star/starReading.test.tsx",
+    "src/components/panels/star/starReading.ts",
+    "src/data/daoLadder.ts",
+    "src/data/glossary.ts",
+    "src/engine/cultivationDisclosure.test.ts",
+    "src/engine/cultivationDisclosure.ts",
+    "src/engine/glossaryEngine.test.ts",
+    "src/engine/glossaryEngine.ts",
+    "src/styles/scene-gear.css",
+    "src/styles/scene-laws.css",
+    "src/styles/scene-meridian.css",
+    "src/styles/scene-talents.css"
+  ],
+  "base": {
+    "htmlSha256": "0cf3ec3580d5b292348c5f5e102cfe8f7dfdc44a6dc8404ccf234ab1a6c40ee6",
+    "distManifestSha256": "e0980fad2cee6aed2f6ed32f6635e1d9404d8c6b586d089796a8f9a9ec77d858",
+    "distFiles": 240,
+    "initial": {
+      "js": {
+        "raw": 983273,
+        "gzip": 350485
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": 6087,
+      "htmlGzip": 2555,
+      "files": [
+        {
+          "file": "assets/index-BNveMoAj.js",
+          "raw": 2191,
+          "gzip": 1234
+        },
+        {
+          "file": "assets/mount-B2Fu7Yij.js",
+          "raw": 142448,
+          "gzip": 49695
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30572
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-CIrEjJFx.js",
+          "raw": 234545,
+          "gzip": 87108
+        },
+        {
+          "file": "assets/world-rules-DODV3e8p.js",
+          "raw": 376391,
+          "gzip": 141361
+        }
+      ]
+    },
+    "eagerCultivation": [],
+    "lazyCultivation": [
+      "assets/BuildChanges-Fs7zWhTY.js",
+      "assets/GearPanel-Cu7Ups0V.js",
+      "assets/LawsPanel-BbMYOSYl.js",
+      "assets/MeridianJournal-DEl1KiZC.js",
+      "assets/MeridianPanel-DFnQUez9.js",
+      "assets/MeridianTheatre-Dt_Jzac7.js",
+      "assets/MeridianTrial-VEX65Tbp.js",
+      "assets/StarObservatory-D5nMpCVp.js",
+      "assets/StarTheatre-CElsF-Kw.js",
+      "assets/TalentsPanel-DLXg7jiT.js",
+      "assets/useTurningSky-br-gdMrT.js"
+    ],
+    "touchedEager": [
+      "src/components/hub/HubMountain.tsx",
+      "src/components/layout/SingularityEntry.tsx",
+      "src/data/daoLadder.ts",
+      "src/styles/scene-gear.css?transform-only",
+      "src/styles/scene-gear.css?url",
+      "src/styles/scene-laws.css?transform-only",
+      "src/styles/scene-laws.css?url",
+      "src/styles/scene-meridian.css?transform-only",
+      "src/styles/scene-meridian.css?url",
+      "src/styles/scene-talents.css?transform-only",
+      "src/styles/scene-talents.css?url"
+    ],
+    "largestJs": {
+      "file": "assets/world-rules-DODV3e8p.js",
+      "raw": 376391
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "candidate": {
+    "htmlSha256": "ebf00a950bcd8326deb4bf498261a280b19422950c4d27016e26bf9335bcca41",
+    "distManifestSha256": "d9c63d1dfc0b7d5a6a89b307670de55ec07828c20f134ef3c20885e55b8793e5",
+    "distFiles": 243,
+    "initial": {
+      "js": {
+        "raw": 982702,
+        "gzip": 350517
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": 6466,
+      "htmlGzip": 2604,
+      "files": [
+        {
+          "file": "assets/index-CvBjsB3R.js",
+          "raw": 2191,
+          "gzip": 1234
+        },
+        {
+          "file": "assets/mount-7MUYoLNG.js",
+          "raw": 143206,
+          "gzip": 50055
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30572
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-Cug7_U81.js",
+          "raw": 233266,
+          "gzip": 86809
+        },
+        {
+          "file": "assets/world-rules-CKupwfOt.js",
+          "raw": 376341,
+          "gzip": 141332
+        }
+      ]
+    },
+    "eagerCultivation": [],
+    "lazyCultivation": [
+      "assets/BuildChanges-Duhju6lV.js",
+      "assets/GearPanel-BT5PrF7R.js",
+      "assets/LawsPanel-Cjxu-1Yl.js",
+      "assets/MeridianJournal-BgpgeyN_.js",
+      "assets/MeridianPanel-DHRSoLvF.js",
+      "assets/MeridianTheatre-Ce6Fa5Ab.js",
+      "assets/MeridianTrial-C5l93nvX.js",
+      "assets/StarObservatory-BxI-6uJu.js",
+      "assets/StarTheatre-DkrGn1cp.js",
+      "assets/TalentsPanel-BIvMGD8f.js",
+      "assets/cultivationDisclosure-Ba8LkHk5.js",
+      "assets/useTurningSky-DADX6kMD.js"
+    ],
+    "touchedEager": [
+      "src/components/hub/HubMountain.tsx",
+      "src/components/layout/SingularityEntry.tsx",
+      "src/data/daoLadder.ts",
+      "src/styles/scene-gear.css?transform-only",
+      "src/styles/scene-gear.css?url",
+      "src/styles/scene-laws.css?transform-only",
+      "src/styles/scene-laws.css?url",
+      "src/styles/scene-meridian.css?transform-only",
+      "src/styles/scene-meridian.css?url",
+      "src/styles/scene-talents.css?transform-only",
+      "src/styles/scene-talents.css?url"
+    ],
+    "largestJs": {
+      "file": "assets/world-rules-CKupwfOt.js",
+      "raw": 376341
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "delta": {
+    "jsRaw": -571,
+    "cssRaw": 0,
+    "htmlRaw": 379,
+    "jsGzip": 32,
+    "cssGzip": 0,
+    "htmlGzip": 49,
+    "totalGzip": 81,
+    "totalRaw": -192
+  },
+  "newEager": [],
+  "passed": true
+}

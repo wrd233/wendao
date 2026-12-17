@@ -1,0 +1,24 @@
+span.ink-rule[data-rule="number"] {
+  color: #f0c475;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+span.ink-rule[data-rule="gain"] { color: #6fd8b4; }
+span.ink-rule[data-rule="cost"] { color: #e57368; }
+span.ink-rule[data-rule="action"] {
+  padding: .07em .24em;
+  border-radius: .45em;
+  background: #c8e7df15;
+  color: #deeee8;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Size the word index only; inline terms in a sentence keep their line height. */
+.sheet-body .term-book > [data-local-scroll] { gap: 0 .65rem; }
+.sheet-body .term-book button.glossary-term {
+  min-width: 44px;
+  min-height: 44px;
+  border-bottom: 0;
+  color: #cbe9df;
+}

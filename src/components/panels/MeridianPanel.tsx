@@ -1,13 +1,13 @@
 import type { QuestRoute } from '../../engine/questEngine';
 import { DaoGate } from '../layout/SingularityEntry';
+import { RichRuleText } from '../glossary/RichRuleText';
+import { meridianDisclosure } from '../../engine/cultivationDisclosure';
 import { extraordinaryMeridiansUnlocked, regularMeridiansUnlocked } from '../../engine/progressionUnlocks';
-import { hasGreaterMeridianRoute } from '../../engine/meridianEngine';
 import { singularityActive } from '../../data/singularities';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Droplets, Sparkles, Swords, Wind } from 'lucide-react';
+import { BookOpen, ChevronRight, Droplets, Moon, Sparkles, Swords, Wind } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { ATTRIBUTE_LABELS } from '../../data/attributes';
-import { REALM_VERSES } from '../../data/lore';
 import {
   ALL_MERIDIANS,
   EXTRAORDINARY_MERIDIANS,
@@ -19,8 +19,8 @@ import {
 import { getRealmByIndex, REALMS } from '../../data/realms';
 import { computeSixAttributes } from '../../engine/attributeEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
-import { overflowQiAmount } from '../../engine/glossaryEngine';
-import { canUnlockMeridian, meridianOverclockAttributes, meridianOverclockCost } from '../../engine/meridianEngine';
+import { overflowQiAmount } from '../../engine/glossaryCounters';
+import { canUnlockMeridian, hasGreaterMeridianRoute, meridianOverclockAttributes, meridianOverclockCost } from '../../engine/meridianEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { meditationGain, nextSecondQi, temperBody as previewTemper } from '../../engine/progressionEngine';
 import { cultivationGoal, pathRealm } from '../../engine/attentionEngine';
@@ -70,19 +70,29 @@ function useCover(epoch: number, life: number) {
 type MeridianLayer = 'small' | 'regular' | 'extraordinary';
 
 const STAT_LABELS: Partial<Record<StatId, string>> = {
-  qiPerSec: '吐纳灵气',
+  qiPerSec: '聚气',
   swordDamage: '飞剑伤害',
   swordCount: '飞剑数量',
   swordAttackSpeed: '飞剑攻速',
   critChance: '暴击率',
   spiritPerSec: '神识恢复',
-  spiritMax: '神识底蕴',
-  alchemyQualityBonus: '成丹率',
+  spiritMax: '神识上限',
+  alchemyQualityBonus: '丹药品质',
   thunderDamageMultiplier: '落雷伤害',
   dropRateMultiplier: '寻珍掉率',
 };
 
-const ROUTE_ORDER: readonly GreaterMeridianRoute[] = ['sword', 'gathering', 'body', 'thunder'];
+const LAYERS = [
+  ['small', '小周天'],
+  ['regular', '十二正经'],
+  ['extraordinary', '奇经八脉'],
+] as const;
+const ROUTES = [
+  ['sword', '飞剑更快，能穿甲'],
+  ['gathering', '灵气、神识回得快'],
+  ['body', '气血更多，少受伤'],
+  ['thunder', '雷更强，神通蓄得快'],
+] as const;
 
 function describeModifier({ stat, bucket, value }: StatModifier): string {
   const percentage = bucket === 'additive' || stat === 'critChance' || stat === 'alchemyQualityBonus';
@@ -112,9 +122,10 @@ export function MeridianPanel({
   const overview = () => openSheet(pathRealm(state.realmIndex) ? 'shell:dao-paths' : 'shell:gates');
   const canBreakthrough = goal.ready;
   const overflowQi = overflowQiAmount(state);
-  const showTemper = state.qi >= realm.qiCap || state.bodyTemperExp > 0 || guide?.anchor === 'meridian-temper';
+  const reveal = meridianDisclosure(state);
+  const showTemper = reveal.temper || guide?.anchor === 'meridian-temper';
 
-  const [layer, setLayer] = useViewSelection<MeridianLayer>('pulse-layer', 'small');
+  const [activeLayer, setLayer] = useViewSelection<MeridianLayer>('pulse-layer', 'small');
   const [lastOpening, setLastOpening] = useState('');
   const [opening, setOpening] = useState('');
   const [breath, inhale] = useState(0);
@@ -142,31 +153,39 @@ export function MeridianPanel({
     return ripple.point === point && <i key={ripple.turn} className="inner-ripple" aria-hidden="true" />;
   }
 
-  const showRegularTab = regularMeridiansUnlocked(state);
-  const showExtraTab = extraordinaryMeridiansUnlocked(state);
+  // 阶位只管初见。冲穴仍由原引擎判断；道阶碑引路和周天图都能提前翻到下一卷，
+  // 否则会出现“先通任督才到三阶，先到三阶才看得见任督”的死结。
+  const regularAllowed = regularMeridiansUnlocked(state);
+  const extraAllowed = extraordinaryMeridiansUnlocked(state);
+  const target = ALL_MERIDIANS.find(n => 'meridian-' + n.id === guide?.anchor);
+  const guidedLayer = target?.group ?? (target || guide?.anchor === 'meridian-map' ? 'small'
+    : guide?.anchor === 'meridian-regular' ? 'regular'
+    : guide?.anchor === 'meridian-extraordinary' ? 'extraordinary' : null);
+  useEffect(() => {
+    if (!guidedLayer) return;
+    setLayer(guidedLayer);
+    setFocused(target?.id ?? null);
+    setLastOpening('');
+  }, [guide, guidedLayer, target]);
 
-  useEffect(() => {
-    if (guide?.anchor === 'meridian-map') {
-      setLayer('small');
-      setFocused(null);
-    } else if (
-      (guide?.anchor === 'meridian-regular' && !showRegularTab) ||
-      (guide?.anchor === 'meridian-extraordinary' && !showExtraTab)
-    )
-      openSheet('meridian:map');
-    else if (guide?.anchor === 'meridian-regular' && showRegularTab) setLayer('regular');
-    else if ((guide?.anchor === 'meridian-extraordinary' || guide?.anchor === 'meridian-great_cycle') && showExtraTab)
-      setLayer('extraordinary');
-  }, [guide, showRegularTab, showExtraTab]);
-  useEffect(() => {
-    const target = ALL_MERIDIANS.find((n) => 'meridian-' + n.id === guide?.anchor);
-    if (target) {
-      setLayer(target.group ?? 'small');
-      setFocused(target.id);
-    }
-  }, [guide]);
-  const activeLayer =
-    (layer === 'regular' && !showRegularTab) || (layer === 'extraordinary' && !showExtraTab) ? 'small' : layer;
+  const showExtraTab = reveal.extraordinary || activeLayer === 'extraordinary';
+  const showRegularTab = reveal.regular || showExtraTab || activeLayer === 'regular';
+  const layerAllowed = activeLayer === 'small' || (activeLayer === 'regular' ? regularAllowed : extraAllowed);
+  const layerButtons = (details: boolean) => LAYERS.map(([id, label]) => {
+    if (id === 'regular' && !showRegularTab && !(details && regularAllowed)) return null;
+    if (id === 'extraordinary' && !showExtraTab && !(details && extraAllowed)) return null;
+    return (
+      <button key={id} type="button" data-inner-layer={details ? undefined : id} data-inner-switch={details ? id : undefined} aria-pressed={activeLayer === id} onClick={() => {
+        inkSynth.playChime(1);
+        setLayer(id);
+        setFocused(null);
+        setLastOpening('');
+        if (details) closeSheet();
+      }}>
+        {label}
+      </button>
+    );
+  });
   const visibleNodes =
     activeLayer === 'regular'
       ? REGULAR_MERIDIANS
@@ -190,16 +209,17 @@ export function MeridianPanel({
   const blocker = firstBlock;
   const cycleOpen = unlocked.has('small_cycle');
   const greatCycleOpen = unlocked.has('great_cycle');
-  const canPrepareRoute = showExtraTab && state.carriedProofId === 'meridian_innate';
-  const showRoutes = state.realmIndex >= 5;
-
-  const overclockUnlocked = showExtraTab;
+  const canPrepareRoute = extraAllowed && state.carriedProofId === 'meridian_innate';
+  const showRoutes = reveal.routes || guide?.anchor === 'meridian-routes';
+  const routeAllowed = state.realmIndex >= 5 && extraAllowed;
+  const allRoutes = singularityActive(state, 'meridian_innate');
+  const showOverclock = extraAllowed || reveal.extraordinary || guide?.anchor === 'meridian-overclock';
   const overclockLevel = state.meridianOverclockLevel;
   const overclockCost = meridianOverclockCost(overclockLevel, state);
   const currOverclock = meridianOverclockAttributes(state);
   const nextOverclock = meridianOverclockAttributes({ ...state, meridianOverclockLevel: overclockLevel + 1 });
   const canOverclock =
-    overclockUnlocked && cycleOpen && state.qi >= overclockCost.qi && state.spirit >= overclockCost.spirit;
+    extraAllowed && cycleOpen && state.qi >= overclockCost.qi && state.spirit >= overclockCost.spirit;
   const focusAttrKey =
     state.meridianFlowFocus === 'qi' ? 'qiPower' : state.meridianFlowFocus === 'sword' ? 'swordDao' : 'spiritSense';
   const focusAttrLabel = ATTRIBUTE_LABELS[focusAttrKey];
@@ -211,9 +231,15 @@ export function MeridianPanel({
     }
   }
 
+  function flashTemper(note: string) {
+    window.clearTimeout(temperNoteTimeout.current);
+    setTemperNote(note);
+    temperNoteTimeout.current = window.setTimeout(() => setTemperNote(null), 1800);
+  }
+
   function handleDirectTemper() {
     const next = previewTemper(state, 1);
-    if (!next) return;
+    if (!next) return flashTemper('灵气装满后，多出的才能淬体');
     const before = computeSixAttributes(state, cave);
     const after = computeSixAttributes({ ...state, ...next }, cave);
     if (!state.temperBody(1)) return;
@@ -221,17 +247,16 @@ export function MeridianPanel({
     inkSynth.playChime(4);
     const dq = after.qiPower.value - before.qiPower.value;
     const dp = after.physique.value - before.physique.value;
-    setTemperNote(
+    flashTemper(
       `灵力 +${dq < 10 ? dq.toFixed(1) : formatNumber(dq)} · 根骨 +${dp < 10 ? dp.toFixed(1) : formatNumber(dp)}`,
     );
-    window.clearTimeout(temperNoteTimeout.current);
-    temperNoteTimeout.current = window.setTimeout(() => setTemperNote(null), 1600);
   }
 
   function handleSelectRoute(routeId: GreaterMeridianRoute) {
-    if (!showExtraTab) return;
+    if (!routeAllowed || allRoutes) return;
     if (!greatCycleOpen && !canPrepareRoute) {
       setLayer('extraordinary');
+      setFocused(null);
       closeSheet();
       return;
     }
@@ -253,32 +278,45 @@ export function MeridianPanel({
     touch(inspected.id);
     setFocused(null);
     setOpening(inspected.id);
-    setLastOpening(inspected.name + '已通 · −' + inspected.qiCost + ' 灵气');
+    setLastOpening(inspected.name + '已通 · 花费 ' + formatNumber(inspected.qiCost) + ' 灵气');
     if (inspected.id.endsWith('_cycle')) inkSynth.playBreakthrough();
   }
 
+  const alreadyOpen = unlocked.has(inspected.id);
+  // 命门只有根骨加成，取真实属性出处，不把旧说明当成数值。
+  const physique = inspected.id === 'mingmen' && layerAllowed
+    ? (alreadyOpen ? stats : projected && computeDerivedStats(projected, cave))?.attributes.physique.sources
+      .find(source => source.label === inspected.name)?.value
+    : undefined;
+  const benefit = physique ? `根骨 +${formatNumber(physique)}`
+    : inspected.modifiers.map(describeModifier).join(' · ') ||
+      (inspected.id === 'mingmen' ? '增强根骨' : inspected.description);
+  const nextLayer = !focused && alreadyOpen && activeLayer === 'regular' && extraAllowed && !greatCycleOpen;
+  const gateTier = activeLayer === 'regular' ? 1 : 2;
+  const layerNeeds = gateTier === 1 ? '炼气圆满、脉道一阶' : '筑基、脉道二阶';
+  const layerHint = alreadyOpen ? '已通 · ' + layerNeeds + '生效' : layerNeeds + '可冲';
   const points = {
     small: [
       [50, 74],
       [22, 62],
-      [34, 35],
+      [30, 35],
       [50, 52],
-      [50, 29],
+      [50, 30],
       [78, 62],
-      [66, 35],
+      [70, 35],
       [50, 10],
       [79, 18],
     ],
     regular: [
       [19, 61],
-      [32, 38],
+      [30, 38],
       [81, 61],
-      [68, 38],
-      [50, 29],
+      [70, 38],
+      [50, 30],
       [50, 10],
     ],
     extraordinary: [
-      [50, 56],
+      [50, 51],
       [30, 38],
       [70, 38],
       [50, 10],
@@ -288,7 +326,9 @@ export function MeridianPanel({
     activeLayer === 'small' ? cycleOpen : activeLayer === 'regular' ? unlocked.has('jueyin') : greatCycleOpen;
   const gain = meditationGain(state, stats.qiPerSec);
   const map = (
-    <div className="pulse-space" key={activeLayer} data-guide={activeLayer === 'small' ? 'meridian-map' : 'meridian-' + activeLayer}>
+    <div className="pulse-space" data-layer={activeLayer} key={activeLayer}
+      data-guide={activeLayer === 'small' ? 'meridian-map'
+        : activeLayer === 'regular' ? 'meridian-regular' : 'meridian-extraordinary'}>
       <div
         className="body-art"
         data-flow={state.meridianFlowFocus}
@@ -368,8 +408,9 @@ export function MeridianPanel({
               style={{ left: points[i][0] + '%', top: points[i][1] + '%' }}
               aria-pressed={node === inspected}
               data-open={unlocked.has(node.id)}
+              data-root={node.parents.includes('dantian')}
               data-ready={canUnlockMeridian(state, node)}
-              aria-label={node.name + (unlocked.has(node.id) ? ' 已通' : ` 需 ${node.qiCost} 灵气`)}
+              aria-label={node.name + (unlocked.has(node.id) ? ' 已通' : layerAllowed ? ` 需 ${node.qiCost} 灵气` : ' ' + layerNeeds + '可冲')}
               onClick={() => {
                 if (node === inspected && projected) openPoint();
                 else {
@@ -421,7 +462,7 @@ export function MeridianPanel({
             >
               <Icon size={15} aria-hidden="true" />
               {label}
-              <b>{bonus}</b>
+              <RichRuleText tone="number">{bonus}</RichRuleText>
             </button>
           ))}
         </div>
@@ -430,30 +471,84 @@ export function MeridianPanel({
       <div className="inner-sea">
         <div className="inner-poem" aria-hidden="true">
           <strong>内经图</strong>
-          <span>{cover ? cover.heart + ' · ' + cover.name : '一身山水，百脉归元'}</span>
+          <span>{cover ? cover.heart + ' · ' + cover.name : '一身山水'}</span>
           <i>观</i>
         </div>
-        <div className="inner-layers" role="group" aria-label="内景三卷">
-          {([['small', '小周天', '初醒', true], ['regular', '十二正经', '百川', showRegularTab],
-            ['extraordinary', '奇经八脉', '任督', showExtraTab]] as const).map(([id, label, verse, lit]) =>
-            <button key={id} type="button" data-inner-layer={id} aria-pressed={activeLayer === id} onClick={() => {
-              inkSynth.playChime(1);
-              if (!lit) { openSheet('shell:dao:meridian_innate'); return; }
-              setLayer(id); setFocused(null); setLastOpening('');
-            }}>{label}<small>{lit ? verse : id === 'regular' ? '炼气圆满 · 一阶' : '筑基 · 二阶'}</small></button>)}
-          <div className="inner-key">
-            <span>未通</span><span>可冲</span><span>已通</span>
+        {showRegularTab && (
+          <div className="inner-layers" role="group" aria-label="切换经脉图">
+            {layerButtons(false)}
+          </div>
+        )}
+        {map}
+        <div className="pulse-read">
+          <span role="status">
+            {temperNote || lastOpening ? <RichRuleText text={temperNote ?? lastOpening} />
+              : !layerAllowed ? layerHint
+              : nextLayer ? '十二正经已通'
+              : <RichRuleText tone="gain"><RichRuleText text={benefit} /></RichRuleText>}
+          </span>
+          <div className="pulse-choices">
+            {!layerAllowed ? (
+              <DaoGate id="meridian_innate" tier={gateTier} />
+            ) : nextLayer ? (
+              <button onClick={() => { setLayer('extraordinary'); setLastOpening(''); }}>
+                去冲奇经八脉<ChevronRight size={14} aria-hidden="true" />
+              </button>
+            ) : blocker ? (
+              <button
+                onClick={() => {
+                  setLayer(blocker.group ?? 'small');
+                  setFocused(blocker.id);
+                  setLastOpening('');
+                }}
+              >
+                先通{blocker.name}
+              </button>
+            ) : (
+              <button data-inner-act="unseal" disabled={!projected} onClick={openPoint}>
+                {alreadyOpen ? inspected.name + '已通' : projected ? (
+                  <>冲开{inspected.name} <RichRuleText tone="cost">−{formatNumber(inspected.qiCost)} 灵气</RichRuleText></>
+                ) : (
+                  <>{inspected.name} · 还差 <RichRuleText tone="number">{formatNumber(Math.ceil(inspected.qiCost - state.qi))}</RichRuleText> 灵气</>
+                )}
+              </button>
+            )}
+            <button data-inner-open="map" onClick={() => openSheet('meridian:map')}>
+              {showRoutes ? '经脉 · 行气' : '细看'}<ChevronRight size={14} aria-hidden="true" />
+            </button>
+            {state.realmIndex === 0 && state.bestTowerWave < 2 && unlocked.has('qi_1') && (
+              <button onClick={() => onGuide({ system: 'combat', anchor: 'tower-enter', hint: '闯过第 2 层' })}>
+                闯塔
+              </button>
+            )}
           </div>
         </div>
-        <div className="pulse-choices">
-          <button onClick={() => openSheet('shell:daobody')}>道体</button>
-          <button data-inner-open="map" onClick={() => openSheet('meridian:map')}>
-            经脉 · 行气
+        <div className="inner-books" data-signed={!!cover}>
+          <button data-inner-open="trials" aria-label="绝境六试" onClick={() => {
+            inkSynth.play({ kind: 'unroll' });
+            setEntry('trials');
+          }}>
+            <Moon size={17} aria-hidden="true" />
+            绝境六试
+            <small>{cover ? '已过 ' + cover.count + ' / 6' : '首试 · 寒潭初寂'}</small>
           </button>
-          {overclockUnlocked && <button data-inner-open="overclock" onClick={() => openSheet('meridian:overclock')}>灵纹 {overclockLevel}</button>}
+          <button data-inner-open="journal" aria-label={cover ? `脉修手记，${cover.heart}《${cover.name}》` : '脉修手记'} onClick={() => {
+            inkSynth.play({ kind: 'unroll' });
+            setEntry('journal');
+          }}>
+            <BookOpen size={17} aria-hidden="true" />
+            脉修手记
+            {cover && <small>{cover.heart} · 《{cover.name}》</small>}
+          </button>
+          {showRoutes && <button onClick={() => openSheet('shell:daobody')}>道体</button>}
+          {showOverclock && (
+            <button data-inner-open="overclock" onClick={() => openSheet('meridian:overclock')}>
+              灵纹{overclockLevel > 0 && <small>{overclockLevel} 重</small>}
+            </button>
+          )}
           {showTemper && (
-            <button data-guide="meridian-temper" disabled={!overflowQi} onClick={handleDirectTemper}
-              title={overflowQi ? '将溢出的 ' + formatNumber(overflowQi) + ' 灵气尽数淬体' : '气海满溢后可淬体'}>
+            <button data-guide="meridian-temper" aria-disabled={!overflowQi} onClick={handleDirectTemper}
+              title={overflowQi ? '用多出的 ' + formatNumber(overflowQi) + ' 灵气淬体' : '灵气装满后，多出的能用来淬体'}>
               {rippleAt('temper')}淬体
             </button>
           )}
@@ -461,66 +556,12 @@ export function MeridianPanel({
             <button
               data-guide="breakthrough"
               title={goal.title}
-              aria-pressed={canBreakthrough}
+              data-ready={canBreakthrough}
               onClick={canBreakthrough && !goal.paths ? onBreakthrough : overview}
             >
               {canBreakthrough && goal.minor ? '冲关' : '破境'}
             </button>
           )}
-        </div>
-        {map}
-        <div className="inner-books">
-          <div className="inner-thought">
-            <strong>{cover ? '《' + cover.name + '》' : '寒潭初寂'}</strong>
-            <p>{cover ? cover.verse : '若有一日，旧路尽断，如何守住眉心一点明？'}</p>
-          </div>
-          <button data-inner-open="trials" aria-label="绝境试炼" onClick={() => {
-            inkSynth.play({ kind: 'unroll' });
-            setEntry('trials');
-          }}>
-            绝境试炼
-            <small>{cover ? '已证 ' + cover.count + ' / 6' : '改道守神 · 六试'}</small>
-          </button>
-          <button data-inner-open="journal" aria-label="脉修手记" onClick={() => {
-            inkSynth.play({ kind: 'unroll' });
-            setEntry('journal');
-          }}>
-            脉修手记
-            <small>{cover ? cover.heart + ' · 《' + cover.name + '》' : '自创脉法 · 旧事'}</small>
-          </button>
-        </div>
-        <div className="pulse-read">
-          {automatic && !cycleOpen && <small>前世道忆 · 自动冲穴中</small>}
-          <span role="status">
-            {temperNote ??
-              (lastOpening || inspected.modifiers.map(describeModifier).join(' · ') || inspected.description)}
-          </span>
-          <div className="pulse-choices">
-            {blocker ? (
-              <button
-                onClick={() => {
-                  setLayer(blocker.group ?? 'small');
-                  setFocused(blocker.id);
-                }}
-              >
-                先通 {blocker.name}
-              </button>
-            ) : (
-              <button data-inner-act="unseal" aria-pressed={!!projected} disabled={!projected} onClick={openPoint}>
-                {unlocked.has(inspected.id)
-                  ? inspected.name + '已通'
-                  : projected
-                    ? `冲开${inspected.name} · ${inspected.qiCost} 灵气`
-                    : `${inspected.name} · 差 ${Math.ceil(inspected.qiCost - state.qi)} 灵气`}
-              </button>
-            )}
-            <button onClick={() => openSheet('meridian:map')}>细看</button>
-            {state.realmIndex === 0 && state.bestTowerWave < 2 && unlocked.has('qi_1') && (
-              <button onClick={() => onGuide({ system: 'combat', anchor: 'tower-enter', hint: '闯过第 2 层' })}>
-                闯塔
-              </button>
-            )}
-          </div>
         </div>
       </div>
       <Suspense fallback={<p className="inner-fog" role="status">凝神入境…</p>}>
@@ -533,186 +574,97 @@ export function MeridianPanel({
           title="经脉周天图"
           eyebrow={greatCycleOpen ? '大周天已成' : cycleOpen ? '小周天已通' : '三脉汇百会'}
         >
-          {state.realmIndex >= 1 && (
+          <div id="meridian-detail" className="meridian-reading">
+            <div>
+              <strong>{inspected.name}</strong>
+              {alreadyOpen ? '已通' : <>花费 <RichRuleText tone="cost">{formatNumber(inspected.qiCost)} 灵气</RichRuleText></>}
+            </div>
+            <div><RichRuleText tone={layerAllowed ? 'gain' : 'plain'}><RichRuleText text={benefit} /></RichRuleText></div>
+            {!layerAllowed ? <div>{layerNeeds}{alreadyOpen ? '生效' : '可冲'}</div>
+              : blocker ? <div>先通{blocker.name}</div>
+              : !alreadyOpen && inspected.qiCost > state.qi && (
+                <div>还差 <RichRuleText tone="number">{formatNumber(Math.ceil(inspected.qiCost - state.qi))}</RichRuleText> 灵气</div>
+              )}
+            <div className="meridian-breath">
+              <span>每秒聚气 <RichRuleText tone="number">{income.toFixed(1)}</RichRuleText>
+                {preview !== null && preview.toFixed(1) !== income.toFixed(1) && (
+                  <RichRuleText tone="gain"> → {preview.toFixed(1)}</RichRuleText>
+                )}</span>
+              <span>吐纳 <RichRuleText tone="number">+{formatNumber(gain)}</RichRuleText></span>
+              <span>气海 <RichRuleText tone="number">{formatNumber(state.qi)} / {formatNumber(realm.qiCap)}</RichRuleText></span>
+            </div>
+          </div>
+          {projected && (
+            <details className="meridian-diff">
+              <summary>看冲穴前后的变化</summary>
+              <Suspense fallback={<p>推演中…</p>}>
+                <BuildChanges state={state} patch={projected} />
+              </Suspense>
+            </details>
+          )}
+          {(showRegularTab || regularAllowed) && (
             <div className="pulse-choices" role="group" aria-label="切换经脉图谱">
-              <button
-                type="button"
-                className="ink-action"
-                aria-pressed={activeLayer === 'small'}
-                onClick={() => {
-                  closeSheet();
-                  setFocused(null);
-                  setLayer('small');
-                }}
-              >
-                小周天
-              </button>
-              {showRegularTab && (
-                <button
-                  type="button"
-                  className="ink-action"
-                  aria-pressed={activeLayer === 'regular'}
-                  onClick={() => {
-                    closeSheet();
-                    setFocused(null);
-                    setLayer('regular');
-                  }}
-                >
-                  十二正经
-                </button>
-              )}
-              {showExtraTab && (
-                <button
-                  type="button"
-                  className="ink-action"
-                  aria-pressed={activeLayer === 'extraordinary'}
-                  onClick={() => {
-                    closeSheet();
-                    setFocused(null);
-                    setLayer('extraordinary');
-                  }}
-                >
-                  奇经八脉
-                </button>
-              )}
-              {!showRegularTab ? (
-                <span data-guide="meridian-regular">
-                  <DaoGate id="meridian_innate" tier={1} />
-                </span>
-              ) : !showExtraTab && state.realmIndex >= 2 ? (
-                <span data-guide="meridian-extraordinary">
-                  <DaoGate id="meridian_innate" tier={2} />
-                </span>
-              ) : null}
+              {layerButtons(true)}
             </div>
           )}
           <div className="inner-key">
             <span>未通</span><span>可冲</span><span>已通</span>
           </div>
-          <p>
-            聚气 {income.toFixed(2)}/秒 · 吐纳 +{formatNumber(gain)} · 气海 {Math.floor(state.qi).toLocaleString()} /{' '}
-            {realm.qiCap.toLocaleString()}
-          </p>
+          {automatic && <p>自动冲穴到小周天，命门往后自己选。</p>}
+          {showRoutes && (
+            <div className="meridian-route-bar" data-guide="meridian-routes" role="group" aria-label="大周天行气路线">
+              <strong>大周天行气</strong>
+              {allRoutes ? <span>四路同时生效</span>
+                : !extraAllowed ? <DaoGate id="meridian_innate" tier={2} />
+                : !routeAllowed ? <span>元婴后可换路</span>
+                : !greatCycleOpen ? <span>{canPrepareRoute ? '先选一路，打通任督后生效' : '先打通任督，再选一路'}</span>
+                : null}
+              <div className="meridian-route-list">
+                {ROUTES.map(([id, effect]) => {
+                  const info = GREATER_MERIDIAN_ROUTES[id];
+                  const active = hasGreaterMeridianRoute(state, id);
+                  const prepared = !greatCycleOpen && canPrepareRoute && state.daoEvidence.selectedMeridianRoute === id;
+                  const proven = state.daoEvidence.usedMeridianRoutes?.includes(id);
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={active || prepared}
+                      disabled={allRoutes || !routeAllowed}
+                      className="meridian-route-pill" title={info.name}
+                      onClick={() => handleSelectRoute(id)}
+                    >
+                      {info.name.replace(/行气$/, '')}
+                      {prepared ? ' · 已选' : proven ? ' ✓' : ''}
+                      <small><RichRuleText tone="gain">{effect}</RichRuleText></small>
+                    </button>
+                  );
+                })}
+              </div>
+              {routeAllowed && canPrepareRoute && state.daoEvidence.previousMeridianRoute && !allRoutes && (
+                <button type="button" onClick={() => handleSelectRoute(state.daoEvidence.previousMeridianRoute!)}>
+                  换回上一路
+                </button>
+              )}
+            </div>
+          )}
           {cover && (
             <div className="inner-inscription">
               <strong>《{cover.name}》 · {cover.heart}</strong>
               <p>{cover.verse}</p>
             </div>
           )}
-          {projected && (
-            <Suspense fallback={<p>推演冲穴所变…</p>}>
-              <BuildChanges state={state} patch={projected} />
-            </Suspense>
-          )}
-          {automatic && <p>自动冲基础穴位至小周天，命门与进阶经脉须亲自打通。</p>}
-          {showRoutes && !showExtraTab && (
-            <p data-guide="meridian-routes">脉道二阶开启奇经八脉，贯通任督后可择行气路线。</p>
-          )}
-          {showRoutes && showExtraTab && !greatCycleOpen && (
-            <p>{canPrepareRoute ? '可预选路线，大周天贯通后生效。' : '先贯通奇经八脉的任督大周天，再择行气。'}</p>
-          )}
-          <div className="sheet-actions">
-            <button className="ink-action" onClick={() => openSheet('meridian:ledger')}>
-              战力明细
-            </button>
-            <button className="ink-action" onClick={overview}>
-              破境条件
-            </button>
-          </div>
-          {showRoutes && showExtraTab && (
-            <div className="meridian-route-bar" data-guide="meridian-routes" role="group" aria-label="大周天行气路线">
-              {ROUTE_ORDER.map((id) => {
-                const info = GREATER_MERIDIAN_ROUTES[id];
-                const active = hasGreaterMeridianRoute(state, id);
-                const prepared = !greatCycleOpen && canPrepareRoute && state.daoEvidence.selectedMeridianRoute === id;
-                const proven = state.daoEvidence.usedMeridianRoutes?.includes(id);
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={active || prepared}
-                    disabled={singularityActive(state, 'meridian_innate')}
-                    className={`ink-action meridian-route-pill ${active || prepared ? 'is-active' : ''} ${!greatCycleOpen && !canPrepareRoute ? 'is-locked' : ''}`}
-                    title={
-                      greatCycleOpen
-                        ? info.description
-                        : canPrepareRoute
-                          ? '开通大周天后自动行气'
-                          : '需先贯通奇经八脉「任督·大周天」'
-                    }
-                    onClick={() => handleSelectRoute(id)}
-                  >
-                    {info.name}
-                    {prepared ? ' · 已预选' : proven ? ' ✓' : ''}
-                  </button>
-                );
-              })}
-              {canPrepareRoute &&
-                state.daoEvidence.previousMeridianRoute &&
-                !singularityActive(state, 'meridian_innate') && (
-                  <button
-                    type="button"
-                    className="ink-action"
-                    onClick={() => handleSelectRoute(state.daoEvidence.previousMeridianRoute!)}
-                  >
-                    换回上一路
-                  </button>
-                )}
-            </div>
-          )}
-
-          <p className="realm-verse">
-            {temperNote ??
-              (state.greaterMeridianRoute
-                ? GREATER_MERIDIAN_ROUTES[state.greaterMeridianRoute].description
-                : REALM_VERSES[state.realmIndex])}
-          </p>
-          <div id="meridian-detail" className="meridian-reading">
-            {preview !== null && preview.toFixed(1) !== income.toFixed(1) && (
-              <span>
-                聚气 {income.toFixed(1)} → {preview.toFixed(1)}/秒
-              </span>
-            )}
-            {inspected && !unlocked.has(inspected.id) && inspected.qiCost > state.qi && (
-              <span>
-                还差 {formatNumber(Math.ceil(inspected.qiCost - state.qi))} 灵气 · 每秒聚气 {formatNumber(income)}
-              </span>
-            )}
-            {inspected ? (
-              <>
-                <strong>{inspected.name}</strong>
-                <span>
-                  {inspected.modifiers.length > 0
-                    ? inspected.modifiers.map(describeModifier).join('、')
-                    : inspected.description}
-                </span>
-                <span>
-                  {unlocked.has(inspected.id) ? '已贯通' : `需 ${formatNumber(inspected.qiCost)} 灵气`}
-                  {inspected.parents.length > 0 &&
-                    ` · 前置 ${inspected.parents
-                      .map((id) => {
-                        const parent = ALL_MERIDIANS.find((node) => node.id === id);
-                        return `${parent?.name ?? id}${unlocked.has(id) ? ' ✓' : ''}`;
-                      })
-                      .join('、')}`}
-                </span>
-              </>
-            ) : (
-              <span>
-                {activeLayer === 'small'
-                  ? '点亮穴位；小周天吐纳 ×1.6。'
-                  : activeLayer === 'regular'
-                    ? '筑基起贯通十二正经，壮大六维与经脉流转。'
-                    : '金丹起冲开奇经八脉，成「任督·大周天」后于元婴开启行气路线。'}
-              </span>
-            )}
+          <div className="pulse-choices">
+            {!showRoutes && <button onClick={() => openSheet('shell:daobody')}>道体</button>}
+            <button onClick={() => openSheet('meridian:ledger')}>战力明细</button>
+            <button onClick={overview}>破境条件</button>
           </div>
         </InkSheet>
       )}
 
-      {sheet === 'meridian:overclock' && overclockUnlocked && (
-        <InkSheet id="meridian:overclock" title="经脉灵纹" eyebrow={`灵纹${overclockLevel}重 · 主脉【${focusAttrLabel}】`}>
-          <p>注能灵气与神识入纹，主脉满额增益、两辅脉共振。</p>
+      {sheet === 'meridian:overclock' && (
+        <InkSheet id="meridian:overclock" title="经脉灵纹" eyebrow={`灵纹 ${overclockLevel} 重 · 主脉${focusAttrLabel}`}>
+          <p>主脉涨得多，另两脉也跟着涨。</p>
           <div className="overclock-attr-grid">
             {(
               [
@@ -723,7 +675,7 @@ export function MeridianPanel({
             ).map(({ key, focus, label }) => {
               const activeFocus = state.meridianFlowFocus === focus;
               const curr = currOverclock[key];
-              const delta = nextOverclock[key] - curr;
+              const next = nextOverclock[key];
               return (
                 <div key={key} className={`overclock-attr-card ${activeFocus ? 'is-focus' : ''}`}>
                   <header>
@@ -732,14 +684,19 @@ export function MeridianPanel({
                   </header>
                   <div className="overclock-attr-val">
                     <b>+{Math.round(curr)}</b>
-                    <em>+{Math.round(delta)}</em>
+                    <em>→ +{Math.round(next)}</em>
                   </div>
                 </div>
               );
             })}
           </div>
+          {extraAllowed && cycleOpen && (
+            <p>升一重花费 <RichRuleText tone="cost">{overclockCost.qi.toLocaleString('zh-CN')} 灵气 · {overclockCost.spirit.toLocaleString('zh-CN')} 神识</RichRuleText></p>
+          )}
           <div className="sheet-actions">
-            {cycleOpen ? (
+            {!extraAllowed ? (
+              <span data-guide="meridian-overclock"><DaoGate id="meridian_innate" tier={2} /></span>
+            ) : cycleOpen ? (
               <button
                 type="button"
                 className="ink-primary"
@@ -748,18 +705,20 @@ export function MeridianPanel({
                 onClick={handleOverclock}
               >
                 {rippleAt('rune')}
-                注能至{overclockLevel + 1}重（{formatNumber(overclockCost.qi)}气 / {overclockCost.spirit}神）
+                注能至{overclockLevel + 1}重
               </button>
             ) : (
               <button
                 type="button"
                 className="ink-primary"
+                data-guide="meridian-overclock"
                 onClick={() => {
                   setLayer('small');
+                  setFocused(null);
                   closeSheet();
                 }}
               >
-                先贯小周天
+                先通小周天
               </button>
             )}
           </div>

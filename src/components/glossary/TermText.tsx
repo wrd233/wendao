@@ -1,8 +1,9 @@
-import { Fragment, type KeyboardEvent, type MouseEvent } from 'react';
+import { type KeyboardEvent, type MouseEvent } from 'react';
 import type { GlossaryId } from '../../data/glossary';
 import { tokenizeGlossaryText } from '../../engine/glossaryEngine';
 import { GlossaryButton } from './GlossaryButton';
 import { useGlossary } from './GlossaryContext';
+import { RichRuleText } from './RichRuleText';
 
 export function TermText({
   text,
@@ -20,11 +21,11 @@ export function TermText({
 }) {
   const glossary = useGlossary();
   if (!text) return null;
-  if (!glossary) return <>{text}</>;
+  if (!glossary) return <RichRuleText text={text} />;
 
   const tokens = tokenizeGlossaryText(text, exclude);
   if (tokens.length === 1 && !tokens[0].entry) {
-    return <>{text}</>;
+    return <RichRuleText text={text} />;
   }
 
   const triggerTerm = (id: GlossaryId, target: HTMLElement) => {
@@ -36,7 +37,7 @@ export function TermText({
     <>
       {tokens.map((token, index) => {
         const entry = token.entry;
-        if (!entry) return <Fragment key={index}>{token.text}</Fragment>;
+        if (!entry) return <RichRuleText key={index} text={token.text} />;
         const id = entry.id as GlossaryId;
         const termClass = className ? `glossary-term ${className}` : 'glossary-term';
 
