@@ -16,6 +16,12 @@ export const GatheringPortrait = memo(function GatheringPortrait({ host }: { hos
       <linearGradient id={id + 'face'} x1="0" y1=".72" x2="1" y2=".18">
         <stop stopColor="#3e3934"/><stop offset=".6" stopColor="#ad8159"/><stop offset="1" stopColor="#f2d59b"/>
       </linearGradient>
+      <pattern id={id + 'silk'} width="31" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-15)">
+        <path d="M-6 15q8-13 16-5 2-10 10-6 8 5 0 9-5 1-3-4m1 5q11 3 16-6M-3 5q5-4 11 0" fill="none" stroke="#f1dba0" strokeWidth=".55"/>
+      </pattern>
+      <linearGradient id={id + 'mist'} x1="0" x2="0" y1="0" y2="1">
+        <stop stopColor="#d8e9d1" stopOpacity="0"/><stop offset="1" stopColor="#dcebc7" stopOpacity=".37"/>
+      </linearGradient>
       <linearGradient id={id + 'table'} x1="0" y1="0" x2="0" y2="1">
         <stop stopColor="#392b20"/><stop offset=".58" stopColor="#735d41"/><stop offset="1" stopColor="#423828"/>
       </linearGradient>
@@ -73,6 +79,8 @@ export const GatheringPortrait = memo(function GatheringPortrait({ host }: { hos
       </>}
       {smith && <path d="M104 59q32 9 81-3l6 18-85 5-34-23 32 12Z" fill="#94392d" stroke="#b48157"/>}
       <path d="M117 122q17 19 40 29l22-18 44 26 38 67H28l37-74Z" fill={`url(#${id})`}/>
+      <path d="M117 122q17 19 40 29l22-18 44 26 38 67H28l37-74Z" fill={'url(#' + id + 'silk)'} opacity=".25" stroke="none"/>
+      <path d="m36 217 28-50 38-23-27 37 17-3-8 18 11 27Zm160-59 20 7 34 54-30-13 4-27-38 23Z" fill="#112428" opacity=".35" stroke="none"/>
       <path d="M119 113q12 27 61 52l-14 18-55-49ZM180 127l19 12-66 87h-20Z" fill={taoist ? '#bfd0b9' : '#223331'} stroke="#d5ab6c"/>
       <path d="M102 137q-15 28 21 67M65 166l37-16-52 51m125-24 21-17-16 29m39-10-8 33-31-14" fill="none" stroke={robe} strokeWidth="3"/>
       <path d="M93 148q-2 22 27 50M63 167l21-10-34 40m184-7-9 17m-119-11-16-16 10 17" stroke="#152927" fill="none" opacity=".55" strokeWidth="1.5"/>
@@ -91,6 +99,10 @@ export const GatheringPortrait = memo(function GatheringPortrait({ host }: { hos
       <path d="M55 206c-32-18-33 19 3 16v-4c-26 2-30-23-3-7Zm45 1 20-7-16 21Z"/>
       <path d="M55 228q-13-28 26-29 34 1 26 28-17 8-52 1ZM64 201q16-14 30 0ZM74 193h10"/>
       <path d="M54 209q23-5 52 0M61 226q30 5 42-1M77 224q4-10 14-11-1 6-14 11Z" stroke="#91b3a1" strokeWidth="1" fill="none"/>
+      <g stroke={'url(#' + id + 'mist)'} fill="none">
+        <path d="M109 201q18-8-5-23t10-34m107 68c14-20-22-19-11-46s35-39 13-61" strokeWidth="2.4"/>
+        <path d="M110 197q10-5-2-17T98 155m119 40q-14-12 4-31c14-16 31-30 10-56" strokeWidth=".9"/>
+      </g>
       <use href={'#' + id + 'cup'} x="148" y="232"/>
       <use href={'#' + id + 'cup'} x="222" y="230"/>
     </g>

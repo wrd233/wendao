@@ -10,6 +10,7 @@ import { useSceneUi } from '../../layout/SceneUi';
 import { GachaRevealModal } from '../../modals/GachaRevealModal';
 import { archetypeTones, InkGlyph, relicGlyph, type GlyphSpec } from '../../visuals/InkGlyph';
 import { RANK_NAMES } from '../../visuals/ItemTile';
+import { CraftCueText } from '../crafts/CraftCueText';
 import { ShardExchange } from './ShardExchange';
 import { TargetPicker, UP_LABEL } from './TargetPicker';
 import { WishSeal } from './WishSeal';
@@ -51,7 +52,7 @@ function Calling({ kind }: { kind: TreasureKind }) {
             {guaranteed ? <span className="gacha-up-guarantee-pill">下次同阶必得</span> :
               <small>同阶 {Math.round(TREASURE_UP_RATE * 100)}% · 两次必得</small>}
           </span>
-        ) : <small className="gacha-up-empty num-tabular">历世器谱 · {poolCount} 可择</small>}
+        ) : <small className="gacha-up-empty num-tabular">可择 {poolCount} 件</small>}
       </span>
     </button>
   );
@@ -87,7 +88,7 @@ export default function SeekingMarket() {
         <header className="hall-stall">
           <div>
             <h3>问剑 · {formatNumber(gacha.totalDraws)} 回</h3>
-            <p>气运 +{Math.round(marketFortune(state) * 100)}% · 重逢旧宝可升星</p>
+            <p><CraftCueText kind="benefit">气运 +{Math.round(marketFortune(state) * 100)}%</CraftCueText></p>
           </div>
           <WishSeal />
         </header>
@@ -103,7 +104,6 @@ export default function SeekingMarket() {
             <div key={name} className="gacha-pity-card">
               <div className="gacha-pity-label num-tabular">
                 <span>{name}保底 · 余 <strong>{Math.max(1, limit - current)}</strong> 抽</span>
-                <small>{current}/{limit}</small>
               </div>
               <div className="ink-meter" role="progressbar" aria-label={`${name}保底`} aria-valuenow={current} aria-valuemax={limit}>
                 <div className={tone} style={{ width: `${(current / limit) * 100}%` }} />
@@ -136,7 +136,7 @@ export default function SeekingMarket() {
           })}
         </div>
         <button type="button" className="hall-exchange" data-ready={canExchange} onClick={() => openSheet('market:exchange')}>
-          <Gift size={15} aria-hidden />天机碎片兑换 · {gacha.heavenShards} / {HEAVEN_EXCHANGE_COST}
+          <Gift size={15} aria-hidden />碎片兑换 · <CraftCueText kind="number">{gacha.heavenShards}/{HEAVEN_EXCHANGE_COST}</CraftCueText>
         </button>
       </section>
       {upKind && <TargetPicker upKind={upKind} />}

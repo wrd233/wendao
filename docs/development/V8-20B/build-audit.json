@@ -1,0 +1,306 @@
+{
+  "pinned": "e3e0b2ba61b1450a9144c4093c91240fef9ef2a3",
+  "node": "v24.24.0",
+  "violations": [],
+  "source": [
+    "src/components/panels/AlchemyPanel.tsx",
+    "src/components/panels/CavePanel.tsx",
+    "src/components/panels/MarketPanel.tsx",
+    "src/components/panels/PocketCosmosSheet.tsx",
+    "src/components/panels/alchemyCraft.css",
+    "src/components/panels/caveCraft.css",
+    "src/components/panels/crafts/CharacterWhisper.css",
+    "src/components/panels/crafts/CharacterWhisper.test.tsx",
+    "src/components/panels/crafts/CharacterWhisper.tsx",
+    "src/components/panels/crafts/CraftCueText.test.tsx",
+    "src/components/panels/crafts/CraftCueText.tsx",
+    "src/components/panels/crafts/whisper.ts",
+    "src/components/panels/market/CommonMarket.tsx",
+    "src/components/panels/market/Gathering.tsx",
+    "src/components/panels/market/GatheringPortrait.tsx",
+    "src/components/panels/market/NightMarket.tsx",
+    "src/components/panels/market/SeekingMarket.tsx",
+    "src/components/panels/market/ShardExchange.tsx",
+    "src/components/panels/market/TargetPicker.tsx",
+    "src/components/panels/market/WishSeal.tsx",
+    "src/components/panels/market/marketHall.css",
+    "src/components/panels/market/marketStage.css",
+    "src/engine/craftDisclosure.test.ts",
+    "src/engine/craftDisclosure.ts",
+    "src/styles/scene-alchemy.css",
+    "src/styles/scene-cave.css"
+  ],
+  "sourceSha256": "722569d3b38eccd880836656ab79338936ac1eca9cebb425ed35d4f590130b93",
+  "base": {
+    "dist": {
+      "files": 240,
+      "sha256": "e0980fad2cee6aed2f6ed32f6635e1d9404d8c6b586d089796a8f9a9ec77d858",
+      "analysis": {}
+    },
+    "initial": {
+      "entry": {
+        "file": "assets/index-BNveMoAj.js",
+        "raw": 2191,
+        "gzip": 1234
+      },
+      "js": {
+        "raw": 983273,
+        "gzip": 350871
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30701
+      },
+      "html": {
+        "raw": 6087,
+        "gzip": 2557
+      },
+      "hintBytes": 2169,
+      "list": [
+        {
+          "file": "assets/index-BNveMoAj.js",
+          "raw": 2191,
+          "gzip": 1234
+        },
+        {
+          "file": "assets/mount-B2Fu7Yij.js",
+          "raw": 142448,
+          "gzip": 49772
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30701
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70575
+        },
+        {
+          "file": "assets/world-data-CIrEjJFx.js",
+          "raw": 234545,
+          "gzip": 87167
+        },
+        {
+          "file": "assets/world-rules-DODV3e8p.js",
+          "raw": 376391,
+          "gzip": 141460
+        }
+      ]
+    },
+    "eager": [],
+    "lazy": [
+      {
+        "file": "assets/AlchemyPanel-CNMBh7DE.js",
+        "modules": [
+          "src/components/panels/AlchemyPanel.tsx",
+          "src/components/panels/alchemyCraft.css"
+        ]
+      },
+      {
+        "file": "assets/CavePanel-B0hLMbuL.js",
+        "modules": [
+          "src/components/panels/CavePanel.tsx",
+          "src/components/panels/PocketCosmosSheet.tsx",
+          "src/components/panels/caveCraft.css"
+        ]
+      },
+      {
+        "file": "assets/Gathering-DqgjCU60.js",
+        "modules": [
+          "src/components/panels/market/Gathering.tsx",
+          "src/components/panels/market/GatheringPortrait.tsx"
+        ]
+      },
+      {
+        "file": "assets/MarketPanel-DmhBpxcc.js",
+        "modules": [
+          "src/components/panels/MarketPanel.tsx",
+          "src/components/panels/market/CommonMarket.tsx",
+          "src/components/panels/market/WishSeal.tsx",
+          "src/components/panels/market/marketHall.css"
+        ]
+      },
+      {
+        "file": "assets/marketStage-McGK8ZWI.js",
+        "modules": [
+          "src/components/panels/market/marketStage.css"
+        ]
+      },
+      {
+        "file": "assets/NightMarket-BDGnRhKB.js",
+        "modules": [
+          "src/components/panels/market/NightMarket.tsx"
+        ]
+      },
+      {
+        "file": "assets/SeekingMarket-DKteqHCT.js",
+        "modules": [
+          "src/components/panels/market/SeekingMarket.tsx",
+          "src/components/panels/market/ShardExchange.tsx",
+          "src/components/panels/market/TargetPicker.tsx"
+        ]
+      }
+    ],
+    "largestJs": {
+      "file": "assets/world-rules-DODV3e8p.js",
+      "size": 376391
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "candidate": {
+    "dist": {
+      "files": 240,
+      "sha256": "50e848a5992d8558134e66c6f17a3389bfb644c82d1a3ef635f66e91f799fac8",
+      "analysis": {}
+    },
+    "initial": {
+      "entry": {
+        "file": "assets/index-D1U2UPNP.js",
+        "raw": 2191,
+        "gzip": 1237
+      },
+      "js": {
+        "raw": 983265,
+        "gzip": 350861
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30701
+      },
+      "html": {
+        "raw": 6012,
+        "gzip": 2541
+      },
+      "hintBytes": 2094,
+      "list": [
+        {
+          "file": "assets/index-D1U2UPNP.js",
+          "raw": 2191,
+          "gzip": 1237
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30701
+        },
+        {
+          "file": "assets/mount-Dt58jAc8.js",
+          "raw": 142440,
+          "gzip": 49759
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70575
+        },
+        {
+          "file": "assets/world-data-CIrEjJFx.js",
+          "raw": 234545,
+          "gzip": 87167
+        },
+        {
+          "file": "assets/world-rules-CG7W1mAd.js",
+          "raw": 376391,
+          "gzip": 141460
+        }
+      ]
+    },
+    "eager": [],
+    "lazy": [
+      {
+        "file": "assets/AlchemyPanel-CMfqLo7K.js",
+        "modules": [
+          "src/components/panels/AlchemyPanel.tsx",
+          "src/components/panels/alchemyCraft.css"
+        ]
+      },
+      {
+        "file": "assets/CavePanel-tmcUckL8.js",
+        "modules": [
+          "src/components/panels/CavePanel.tsx",
+          "src/components/panels/PocketCosmosSheet.tsx",
+          "src/components/panels/caveCraft.css"
+        ]
+      },
+      {
+        "file": "assets/CraftCueText-CgbmzSiy.js",
+        "modules": [
+          "src/components/panels/crafts/CraftCueText.tsx",
+          "src/engine/craftDisclosure.ts"
+        ]
+      },
+      {
+        "file": "assets/Gathering-Chs8XWDb.js",
+        "modules": [
+          "src/components/panels/market/Gathering.tsx",
+          "src/components/panels/market/GatheringPortrait.tsx"
+        ]
+      },
+      {
+        "file": "assets/MarketPanel-BQO7Gknb.js",
+        "modules": [
+          "src/components/panels/MarketPanel.tsx",
+          "src/components/panels/crafts/CharacterWhisper.css",
+          "src/components/panels/crafts/CharacterWhisper.tsx",
+          "src/components/panels/crafts/whisper.ts",
+          "src/components/panels/market/CommonMarket.tsx",
+          "src/components/panels/market/WishSeal.tsx",
+          "src/components/panels/market/marketHall.css"
+        ]
+      },
+      {
+        "file": "assets/marketStage-DGjEeHTq.js",
+        "modules": [
+          "src/components/panels/market/marketStage.css"
+        ]
+      },
+      {
+        "file": "assets/NightMarket-BYkWIgkF.js",
+        "modules": [
+          "src/components/panels/market/NightMarket.tsx"
+        ]
+      },
+      {
+        "file": "assets/SeekingMarket-mUzv74GE.js",
+        "modules": [
+          "src/components/panels/market/SeekingMarket.tsx",
+          "src/components/panels/market/ShardExchange.tsx",
+          "src/components/panels/market/TargetPicker.tsx"
+        ]
+      }
+    ],
+    "largestJs": {
+      "file": "assets/world-rules-CG7W1mAd.js",
+      "size": 376391
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "delta": {
+    "hintBytes": -75,
+    "entryRaw": 0,
+    "entryGzip": 3,
+    "jsRaw": -8,
+    "jsGzip": -10,
+    "cssRaw": 0,
+    "cssGzip": 0,
+    "htmlRaw": -75,
+    "htmlGzip": -16,
+    "totalGzip": -26,
+    "totalRaw": -83
+  },
+  "passed": true
+}

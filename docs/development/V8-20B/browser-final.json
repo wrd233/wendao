@@ -1,0 +1,3036 @@
+{
+  "phase": "final",
+  "lanes": [
+    "desktop-foundation",
+    "desktop-gold",
+    "desktop-veteran",
+    "desktop-heir",
+    "phone-foundation",
+    "phone-gold",
+    "phone-veteran",
+    "phone-heir"
+  ],
+  "pinned": "e3e0b2ba61b1450a9144c4093c91240fef9ef2a3",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "fixture": "a32052292ab9c1c1d89a52940545ad5371f8f976c7ba06da56647b47ae55f046",
+  "observer": "e52197e464fbe704500389c04f7668ce70e29205c1b09e8c2d9f078ef76859b0",
+  "fixedDate": 1798471800000,
+  "build": {
+    "files": 240,
+    "sha256": "50e848a5992d8558134e66c6f17a3389bfb644c82d1a3ef635f66e91f799fac8",
+    "analysis": {}
+  },
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "schema": 21,
+          "realm": 3,
+          "tiers": [
+            0,
+            0,
+            0
+          ],
+          "grid": 5,
+          "power": "rich",
+          "tokens": 0,
+          "priorFavor": 0,
+          "recipe": "qi_gathering_pill",
+          "shelf": "116b6fdcbbb6268570638537c2593ee6377c949bf10c3691f234b21557b7f2af",
+          "profileSha256": "36940a0e6bb1b4b3e624f128e5895d563f58220285cab5bc98a609bca003ac61",
+          "cold": []
+        },
+        {
+          "id": "market",
+          "tabs": [
+            "common"
+          ],
+          "ferry": "渡\n掌眼乘局"
+        },
+        {
+          "id": "appraisal-open-return"
+        },
+        {
+          "id": "stele-guide",
+          "anchor": "market-bazaar",
+          "x": 96,
+          "y": 364,
+          "visible": true,
+          "sheet": null,
+          "focus": true
+        },
+        {
+          "id": "cave",
+          "cells": 25,
+          "visible": 25,
+          "entrance": true
+        },
+        {
+          "id": "cave-tools",
+          "row": [
+            {
+              "key": "build",
+              "x": 380.875,
+              "y": 728,
+              "w": 60,
+              "h": 60,
+              "hit": true
+            },
+            {
+              "key": "study",
+              "x": 470.3125,
+              "y": 728,
+              "w": 60,
+              "h": 60,
+              "hit": true
+            },
+            {
+              "key": "campaign",
+              "x": 559.75,
+              "y": 731,
+              "w": 160.5,
+              "h": 54,
+              "hit": true
+            },
+            {
+              "key": "layout",
+              "x": 749.6875,
+              "y": 728,
+              "w": 60,
+              "h": 60,
+              "hit": true
+            },
+            {
+              "key": "archive",
+              "x": 839.125,
+              "y": 728,
+              "w": 60,
+              "h": 60,
+              "hit": true
+            }
+          ],
+          "gaps": [
+            29.4375,
+            29.4375,
+            29.4375,
+            29.4375
+          ],
+          "offered": [
+            "地脉温养",
+            "陈设小景"
+          ]
+        },
+        {
+          "id": "campaign-open-return"
+        },
+        {
+          "id": "stele-guide",
+          "anchor": "cave-wonders",
+          "x": 361,
+          "y": 401,
+          "visible": true,
+          "sheet": "cave:wonders",
+          "focus": true
+        }
+      ],
+      "screens": [
+        {
+          "id": "common",
+          "name": "desktop-foundation-common.jpg",
+          "sha256": "ff47e5e48da3d57e60018c5059e12f0d9e4a2c856452bd7c1d2489d87ff9ac0a",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "market",
+          "text": "归山万宝仙坊750灵石商道·未入道◇◇◇◇?仙坊常市渡掌眼乘局留货0/2点物细看道心·随缘顿悟凝神仙丹神识+3808折256听松剑诀残卷已藏0/355寻仙令小包寻宝×1260碧玉凝露兰定向匣三选一8折140聚宝铜盆图纸建奇观165免费刷新",
+          "chars": 119,
+          "charsInFlow": 119,
+          "per100k": 11.62,
+          "panels": 4,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "ink-primary"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 6,
+            "benefit": 5
+          },
+          "checked": 22,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "cave",
+          "name": "desktop-foundation-cave.jpg",
+          "sha256": "433390ff827567f8c753e0c5c39597ca2aa47df810af0bc7ace5245212c3282b",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "cave",
+          "text": "归山五方洞府750+15.4/秒阵道·未入道◇◇◇◇?灵田·选种自动归仓关已长86%拖动换位·点灵田留养营造观阵护山大阵阵谱府藏",
+          "chars": 64,
+          "charsInFlow": 64,
+          "per100k": 6.25,
+          "panels": 1,
+          "boxes": [],
+          "cards": [
+            "scene-topbar"
+          ],
+          "cells": 25,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 2,
+            "benefit": 1
+          },
+          "checked": 35,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        }
+      ],
+      "gestures": 27,
+      "lane": "desktop-foundation",
+      "details": [
+        {
+          "id": "archive",
+          "name": "desktop-foundation-archive.jpg",
+          "sha256": "78b2891c3a0ee3f7ccfd46f33926d8b436d12ab5213a422c234b5cf75e3495b3"
+        },
+        {
+          "id": "guide-cave-wonders",
+          "name": "desktop-foundation-guide-cave-wonders.jpg",
+          "sha256": "4e5a542ed961ded276dfbf0144d6e3d7bb5792da6b3eae0a483b637d379e1700"
+        }
+      ],
+      "completed": true
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "schema": 21,
+          "realm": 4,
+          "tiers": [
+            0,
+            0,
+            0
+          ],
+          "grid": 5,
+          "power": "rich",
+          "tokens": 0,
+          "priorFavor": 0,
+          "recipe": "qi_gathering_pill",
+          "shelf": "116b6fdcbbb6268570638537c2593ee6377c949bf10c3691f234b21557b7f2af",
+          "profileSha256": "d561faea36b4ee252881ea47e0d6be0bcc87f48df1f655aad5a0942fef5e01ab",
+          "cold": []
+        },
+        {
+          "id": "kiln-tools",
+          "advanced": false
+        },
+        {
+          "id": "stele-guide",
+          "anchor": "alchemy-clues",
+          "x": 361,
+          "y": 399,
+          "visible": true,
+          "sheet": "alchemy:clues",
+          "focus": true
+        },
+        {
+          "id": "suppress",
+          "result": "已出炉 · 上品·聚气丹 ×2"
+        }
+      ],
+      "screens": [
+        {
+          "id": "alchemy",
+          "name": "desktop-gold-alchemy.jpg",
+          "sha256": "5981ebcf932a74815b1cc2f052d6faa677bfd90687f0c05bb890eae64ee4a962",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "alchemy",
+          "text": "归山控火丹房神识242丹毒0丹道·未入道◇◇◇◇?聚气丹灵气+2.48万丹毒+12投药开炉文火武火魔火压炉耗20神识金窗74–100青灵草×2存72丹方玉瓶炉务",
+          "chars": 80,
+          "charsInFlow": 80,
+          "per100k": 7.81,
+          "panels": 2,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar"
+          ],
+          "cells": 0,
+          "cycling": [
+            [
+              "kiln-breathe",
+              "hearth",
+              "hearth"
+            ]
+          ],
+          "actionLoops": [
+            "投药开炉"
+          ],
+          "cues": {
+            "number": 4,
+            "benefit": 1,
+            "risk": 2
+          },
+          "checked": 12,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "gold-window",
+          "name": "desktop-gold-gold-window.jpg",
+          "sha256": "cd3bbbf53ffae319fb06028038b685d9c8838dac349f1fc81bc5aada7df21e2a",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "alchemy",
+          "text": "归山控火丹房神识246丹毒0丹道·未入道◇◇◇◇?↩返回阶碑聚气丹武火·余2.7秒神识压炉金窗已开·点炉心耗20神识炉温77.1金窗74–100上品每枚灵气+86.57万丹毒+12丹方玉瓶炉务",
+          "chars": 96,
+          "charsInFlow": 96,
+          "per100k": 9.38,
+          "panels": 2,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar"
+          ],
+          "cells": 0,
+          "cycling": [
+            [
+              "lick",
+              "path",
+              ""
+            ],
+            [
+              "lick",
+              "path",
+              ""
+            ],
+            [
+              "lick",
+              "path",
+              ""
+            ],
+            [
+              "lick",
+              "path",
+              ""
+            ],
+            [
+              "lick",
+              "path",
+              ""
+            ],
+            [
+              "plume",
+              "path",
+              ""
+            ],
+            [
+              "plume",
+              "path",
+              ""
+            ],
+            [
+              "kiln-breathe",
+              "hearth",
+              "hearth"
+            ]
+          ],
+          "actionLoops": [
+            "神识压炉 · 20 神识"
+          ],
+          "cues": {
+            "number": 6,
+            "risk": 2,
+            "benefit": 1
+          },
+          "checked": 9,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        }
+      ],
+      "gestures": 16,
+      "lane": "desktop-gold",
+      "details": [
+        {
+          "id": "guide-alchemy-clues",
+          "name": "desktop-gold-guide-alchemy-clues.jpg",
+          "sha256": "25a6829abf21feab6ff17cebd328f211001312de256883ebaf794f9b9aa3ce00"
+        }
+      ],
+      "completed": true
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "schema": 21,
+          "realm": 8,
+          "tiers": [
+            4,
+            4,
+            4
+          ],
+          "grid": 6,
+          "power": "rich",
+          "tokens": 20,
+          "priorFavor": 0,
+          "recipe": "qi_gathering_pill",
+          "shelf": "116b6fdcbbb6268570638537c2593ee6377c949bf10c3691f234b21557b7f2af",
+          "profileSha256": "0b927977c8fbb7a29d046a84a2d00207cf1c105d8446ecbcb5e6c8bcc00eafce",
+          "cold": []
+        },
+        {
+          "id": "market",
+          "tabs": [
+            "common",
+            "night",
+            "gathering",
+            "seeking"
+          ],
+          "ferry": "渡\n掌眼乘局"
+        },
+        {
+          "id": "drawer",
+          "sheet": "market:slot:0",
+          "anchor": "[data-market-buy=\"0\"]"
+        },
+        {
+          "id": "fast-lock",
+          "undone": true
+        },
+        {
+          "id": "night-reading",
+          "rect": [
+            943,
+            152,
+            326.78125,
+            178.90625
+          ],
+          "inside": true,
+          "scroll": [
+            0,
+            0
+          ],
+          "actions": [
+            {
+              "key": "detail",
+              "overlap": 0,
+              "hit": true
+            },
+            {
+              "key": "haggle",
+              "overlap": 0,
+              "hit": true
+            },
+            {
+              "key": "buy",
+              "overlap": 0,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "id": "night-inspect",
+          "loreOnRequest": true
+        },
+        {
+          "id": "gathering-idle",
+          "hits": 0,
+          "rumors": 0,
+          "expectedConversation": "first",
+          "domLength": 57
+        },
+        {
+          "id": "whisper",
+          "line": "first",
+          "safe": true,
+          "rect": {
+            "x": 597,
+            "y": 199,
+            "width": 256,
+            "height": 101.515625
+          },
+          "overflow": [
+            0,
+            0
+          ],
+          "goodsUnchanged": true,
+          "dismissed": [
+            "toggle",
+            "Escape",
+            "outside"
+          ]
+        },
+        {
+          "id": "four-guests",
+          "defaultLines": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "drawer",
+          "sheet": "market:up:relic",
+          "anchor": null
+        },
+        {
+          "id": "drawer",
+          "sheet": "market:exchange",
+          "anchor": null
+        },
+        {
+          "id": "cave",
+          "cells": 33,
+          "visible": 33,
+          "entrance": true
+        },
+        {
+          "id": "cave-tools",
+          "row": [
+            {
+              "key": "build",
+              "x": 380.875,
+              "y": 728,
+              "w": 60,
+              "h": 60,
+              "hit": true
+            },
+            {
+              "key": "study",
+              "x": 470.3125,
+              "y": 728,
+              "w": 60,
+              "h": 60,
+              "hit": true
+            },
+            {
+              "key": "campaign",
+              "x": 559.75,
+              "y": 731,
+              "w": 160.5,
+              "h": 54,
+              "hit": true
+            },
+            {
+              "key": "layout",
+              "x": 749.6875,
+              "y": 728,
+              "w": 60,
+              "h": 60,
+              "hit": true
+            },
+            {
+              "key": "archive",
+              "x": 839.125,
+              "y": 728,
+              "w": 60,
+              "h": 60,
+              "hit": true
+            }
+          ],
+          "gaps": [
+            29.4375,
+            29.4375,
+            29.4375,
+            29.4375
+          ],
+          "offered": [
+            "地脉温养",
+            "陈设小景",
+            "奇观建造",
+            "阵图铭心",
+            "六方拓府",
+            "掌中洞天"
+          ]
+        },
+        {
+          "id": "campaign-open-return"
+        },
+        {
+          "id": "drawer",
+          "sheet": "cave:cell",
+          "anchor": "[data-v8-cave=move]"
+        },
+        {
+          "id": "kiln-tools",
+          "advanced": true
+        },
+        {
+          "id": "drawer",
+          "sheet": "alchemy:experiment",
+          "anchor": "[data-guide=alchemy-experiment]"
+        },
+        {
+          "id": "drawer",
+          "sheet": "alchemy:fires",
+          "anchor": "[data-guide=alchemy-fires]"
+        },
+        {
+          "id": "drawer",
+          "sheet": "alchemy:battle:0",
+          "anchor": "[data-guide=alchemy-battle-0]"
+        },
+        {
+          "id": "suppress",
+          "result": "已出炉 · 上品·聚气丹 ×2"
+        },
+        {
+          "id": "exchange",
+          "spent": 24,
+          "gained": 1,
+          "favor": 1
+        },
+        {
+          "id": "whisper",
+          "line": "thanks",
+          "safe": true,
+          "rect": {
+            "x": 597,
+            "y": 199,
+            "width": 256,
+            "height": 101.515625
+          },
+          "overflow": [
+            0,
+            0
+          ],
+          "goodsUnchanged": true,
+          "dismissed": [
+            "toggle",
+            "Escape",
+            "outside"
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "id": "common",
+          "name": "desktop-veteran-common.jpg",
+          "sha256": "90acecbaf3de6a0474a683ad8c5e155d2ba7f70360ed86e6979d3abd533d9c21",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "market",
+          "text": "归山万宝仙坊100.00万灵石寻仙令20商道·宗师◆◆◆◆?仙坊常市夜渡鬼市雅集换宝问剑寻宝渡掌眼乘局留货0/2点物细看道心·随缘顿悟凝神仙丹神识+3808折256听松剑诀残卷已藏0/355寻仙令小包寻宝×1260碧玉凝露兰定向匣三选一8折140聚宝铜盆图纸建奇观165免费刷新缺物预约",
+          "chars": 143,
+          "charsInFlow": 143,
+          "per100k": 13.96,
+          "panels": 4,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "ink-primary"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 6,
+            "benefit": 5
+          },
+          "checked": 26,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "night",
+          "name": "desktop-veteran-night.jpg",
+          "sha256": "ef0b4cb27f40da299a6aaac8cbf92800c22fa88093b4c7d196ef092efd0a2b21",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "market",
+          "text": "归山万宝仙坊100.00万灵石寻仙令20商道·宗师◆◆◆◆?仙坊常市夜渡鬼市雅集换宝问剑寻宝渡掌眼乘局距收灯1时30分灯下辨宝听雨残锋2078石问潮玉简3481石无桥残图2576石隔岁莲子秘拍壹柳听潮2078石听雨残锋听闻真伪未明·鉴照不耗神识神识鉴照",
+          "chars": 126,
+          "charsInFlow": 126,
+          "per100k": 12.3,
+          "panels": 4,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "nm-button"
+          ],
+          "cells": 0,
+          "cycling": [
+            [
+              "nm-tide",
+              "nm-mist",
+              ""
+            ],
+            [
+              "nm-sway",
+              "nm-lantern",
+              ""
+            ]
+          ],
+          "actionLoops": [],
+          "cues": {
+            "number": 1,
+            "benefit": 1
+          },
+          "checked": 14,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "gathering",
+          "name": "desktop-veteran-gathering.jpg",
+          "sha256": "22485495f3c370c1bdf69cb5dea8299f187a32e80c9c590ff4ea7bca8d308c7f",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "market",
+          "text": "归山万宝仙坊100.00万灵石寻仙令20商道·宗师◆◆◆◆?仙坊常市夜渡鬼市雅集换宝问剑寻宝渡掌眼乘局距散席1时30分闲话陆青禾云岫沈照雪铁九陆青禾青眼0细看我出青灵草×24→换得听风剑阁图纸×1换青灵草千年珍株赠急",
+          "chars": 108,
+          "charsInFlow": 108,
+          "per100k": 10.55,
+          "panels": 4,
+          "boxes": [
+            "singularity-stamp",
+            "nm-seal"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing"
+          ],
+          "cells": 0,
+          "cycling": [
+            [
+              "nm-tide",
+              "nm-mist",
+              ""
+            ],
+            [
+              "nm-sway",
+              "nm-lantern",
+              ""
+            ]
+          ],
+          "actionLoops": [],
+          "cues": {
+            "number": 2,
+            "benefit": 1
+          },
+          "checked": 18,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "whisper",
+          "name": "desktop-veteran-whisper.jpg",
+          "sha256": "d7d47f8047a1254c0ec3bd6c5801dbee3dc6db076beec4920464d4b1ff76da09",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "market",
+          "text": "归山万宝仙坊100.00万灵石寻仙令20商道·宗师◆◆◆◆?仙坊常市夜渡鬼市雅集换宝问剑寻宝渡掌眼乘局距散席1时30分闲话陆青禾云岫沈照雪铁九陆青禾青眼0细看我出青灵草×24→换得听风剑阁图纸×1换青灵草千年珍株赠急",
+          "chars": 108,
+          "charsInFlow": 108,
+          "per100k": 10.55,
+          "panels": 4,
+          "boxes": [
+            "singularity-stamp",
+            "nm-seal"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing"
+          ],
+          "cells": 0,
+          "cycling": [
+            [
+              "nm-tide",
+              "nm-mist",
+              ""
+            ],
+            [
+              "nm-sway",
+              "nm-lantern",
+              ""
+            ]
+          ],
+          "actionLoops": [],
+          "cues": {
+            "number": 2,
+            "benefit": 1
+          },
+          "checked": 18,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "seeking",
+          "name": "desktop-veteran-seeking.jpg",
+          "sha256": "4144afb7da7dc37d449d7f9049f9ca355b4ca01fd4fb83be2cb7b95cf57eb6b1",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "market",
+          "text": "归山万宝仙坊100.00万灵石寻仙令20商道·宗师◆◆◆◆?仙坊常市夜渡鬼市雅集换宝问剑寻宝渡掌眼乘局问剑·0回气运+3%道心·随缘法宝定轨择定前世法宝可择1件功法定轨择定前世功法可择1件玄品保底·余10抽天品保底·余50抽寻仙令20灵石100.00万单抽问剑1寻仙令十连寻宝10寻仙令·至少玄品碎片兑换·105/12",
+          "chars": 159,
+          "charsInFlow": 159,
+          "per100k": 15.53,
+          "panels": 5,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "gacha-altar",
+            "gacha-draw-btn"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "benefit": 1,
+            "number": 1
+          },
+          "checked": 16,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "cave",
+          "name": "desktop-veteran-cave.jpg",
+          "sha256": "da5df1cbe765905d02df30c43f28252aef131f3629038ab76a2d0d5abd132aa4",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "cave",
+          "text": "归山六方洞府100.00万+720.9/秒阵道·宗师◆◆◆◆?灵田·选种自动归仓关采收1田拖动换位·点灵田留养2代营造观阵护山大阵阵谱府藏",
+          "chars": 69,
+          "charsInFlow": 69,
+          "per100k": 6.74,
+          "panels": 1,
+          "boxes": [],
+          "cards": [
+            "scene-topbar"
+          ],
+          "cells": 33,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 2,
+            "benefit": 1
+          },
+          "checked": 44,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "alchemy",
+          "name": "desktop-veteran-alchemy.jpg",
+          "sha256": "ea2f85356c0002b3c63ed128439b76a7ddd95e072e1a378661b044e00363ff8f",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "alchemy",
+          "text": "归山控火丹房神识3.47万丹毒0丹道·宗师◆◆◆◆?聚气丹灵气+38.25万丹毒+12投药开炉异火凌波×3丹位2文火武火魔火压炉耗20神识金窗74–100青灵草×2存72丹方试药玉瓶18炉务",
+          "chars": 95,
+          "charsInFlow": 95,
+          "per100k": 9.28,
+          "panels": 2,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar"
+          ],
+          "cells": 0,
+          "cycling": [
+            [
+              "kiln-breathe",
+              "hearth",
+              "hearth"
+            ]
+          ],
+          "actionLoops": [
+            "投药开炉"
+          ],
+          "cues": {
+            "number": 4,
+            "benefit": 1,
+            "risk": 2
+          },
+          "checked": 16,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "gold-window",
+          "name": "desktop-veteran-gold-window.jpg",
+          "sha256": "be994e229a1b18b43ec56fe7829d1503882ef81b2494a2c425ce298e55c72c90",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "alchemy",
+          "text": "归山控火丹房神识3.83万丹毒0丹道·宗师◆◆◆◆?聚气丹武火·余2.6秒神识压炉异火凌波×3丹位2金窗已开·点炉心耗20神识炉温80.1金窗74–100上品每枚灵气+1426.13万丹毒+12丹方试药玉瓶18炉务",
+          "chars": 107,
+          "charsInFlow": 107,
+          "per100k": 10.45,
+          "panels": 2,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar"
+          ],
+          "cells": 0,
+          "cycling": [
+            [
+              "lick",
+              "path",
+              ""
+            ],
+            [
+              "lick",
+              "path",
+              ""
+            ],
+            [
+              "lick",
+              "path",
+              ""
+            ],
+            [
+              "lick",
+              "path",
+              ""
+            ],
+            [
+              "lick",
+              "path",
+              ""
+            ],
+            [
+              "plume",
+              "path",
+              ""
+            ],
+            [
+              "plume",
+              "path",
+              ""
+            ],
+            [
+              "kiln-breathe",
+              "hearth",
+              "hearth"
+            ]
+          ],
+          "actionLoops": [
+            "神识压炉 · 20 神识"
+          ],
+          "cues": {
+            "number": 6,
+            "risk": 2,
+            "benefit": 1
+          },
+          "checked": 12,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        }
+      ],
+      "gestures": 66,
+      "lane": "desktop-veteran",
+      "details": [
+        {
+          "id": "inspected",
+          "name": "desktop-veteran-inspected.jpg",
+          "sha256": "90b32dcc21b059a417acde346340471a214429fded71511e910fc271a005f43c"
+        },
+        {
+          "id": "night-reading",
+          "name": "desktop-veteran-night-reading.jpg",
+          "sha256": "43246675299f4d9daaef98bce11f7565f227fe994053fa7b4f2e2c824099b443"
+        },
+        {
+          "id": "archive",
+          "name": "desktop-veteran-archive.jpg",
+          "sha256": "8fe82c8d10deafd6ea0be36503d6834a5a1f59426d7ad08f23f08f28102af774"
+        },
+        {
+          "id": "thanks",
+          "name": "desktop-veteran-thanks.jpg",
+          "sha256": "2d36c81058b19a2092a6134ee5725aae8791fff7c2c2c2e0aa005eae05f010f4"
+        }
+      ],
+      "completed": true
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "schema": 21,
+          "realm": 4,
+          "tiers": [
+            0,
+            0,
+            0
+          ],
+          "grid": 5,
+          "power": "rich",
+          "tokens": 1,
+          "priorFavor": 1,
+          "recipe": "qi_gathering_pill",
+          "shelf": "116b6fdcbbb6268570638537c2593ee6377c949bf10c3691f234b21557b7f2af",
+          "profileSha256": "f26430d1ed3f05415cf394e47fbc5be276a7bdf3771aac880b6cc156359e7329",
+          "cold": []
+        },
+        {
+          "id": "market",
+          "tabs": [
+            "common",
+            "night",
+            "gathering",
+            "seeking"
+          ],
+          "ferry": "渡\n掌眼乘局"
+        },
+        {
+          "id": "gathering-idle",
+          "hits": 0,
+          "rumors": 0,
+          "expectedConversation": "familiar",
+          "domLength": 57
+        },
+        {
+          "id": "whisper",
+          "line": "familiar",
+          "safe": true,
+          "rect": {
+            "x": 597,
+            "y": 199,
+            "width": 256,
+            "height": 101.515625
+          },
+          "overflow": [
+            0,
+            0
+          ],
+          "goodsUnchanged": true,
+          "dismissed": [
+            "toggle",
+            "Escape",
+            "outside"
+          ]
+        },
+        {
+          "id": "cave",
+          "cells": 25,
+          "visible": 25,
+          "entrance": true
+        },
+        {
+          "id": "cave-tools",
+          "row": [
+            {
+              "key": "build",
+              "x": 380.875,
+              "y": 728,
+              "w": 60,
+              "h": 60,
+              "hit": true
+            },
+            {
+              "key": "study",
+              "x": 470.3125,
+              "y": 728,
+              "w": 60,
+              "h": 60,
+              "hit": true
+            },
+            {
+              "key": "campaign",
+              "x": 559.75,
+              "y": 731,
+              "w": 160.5,
+              "h": 54,
+              "hit": true
+            },
+            {
+              "key": "layout",
+              "x": 749.6875,
+              "y": 728,
+              "w": 60,
+              "h": 60,
+              "hit": true
+            },
+            {
+              "key": "archive",
+              "x": 839.125,
+              "y": 728,
+              "w": 60,
+              "h": 60,
+              "hit": true
+            }
+          ],
+          "gaps": [
+            29.4375,
+            29.4375,
+            29.4375,
+            29.4375
+          ],
+          "offered": [
+            "地脉温养",
+            "陈设小景",
+            "奇观建造",
+            "阵图铭心"
+          ]
+        },
+        {
+          "id": "kiln-tools",
+          "advanced": true
+        },
+        {
+          "id": "drawer",
+          "sheet": "alchemy:experiment",
+          "anchor": "[data-guide=alchemy-experiment]"
+        },
+        {
+          "id": "drawer",
+          "sheet": "alchemy:fires",
+          "anchor": "[data-guide=alchemy-fires]"
+        },
+        {
+          "id": "drawer",
+          "sheet": "alchemy:battle:0",
+          "anchor": "[data-guide=alchemy-battle-0]"
+        }
+      ],
+      "screens": [
+        {
+          "id": "common",
+          "name": "desktop-heir-common.jpg",
+          "sha256": "86240ebc3f5a874d6ee83b11e80c61d1efa59d87dfb2602a4d0e225732ec0cfa",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "market",
+          "text": "归山万宝仙坊750灵石寻仙令1商道·未入道◇◇◇◇?仙坊常市夜渡鬼市雅集换宝问剑寻宝渡掌眼乘局留货0/2点物细看道心·随缘顿悟凝神仙丹神识+3808折256听松剑诀残卷已藏0/355寻仙令小包寻宝×1260碧玉凝露兰定向匣三选一8折140聚宝铜盆图纸建奇观165免费刷新破商道精通·蒙尘鉴真启",
+          "chars": 146,
+          "charsInFlow": 146,
+          "per100k": 14.26,
+          "panels": 4,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "ink-primary"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 6,
+            "benefit": 5
+          },
+          "checked": 26,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "night",
+          "name": "desktop-heir-night.jpg",
+          "sha256": "a0f86985605fd8e72ed7d19fb73e51a3d3b8a5718753130d9fd88b0d36636234",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "market",
+          "text": "归山万宝仙坊750灵石寻仙令1商道·未入道◇◇◇◇?仙坊常市夜渡鬼市雅集换宝问剑寻宝渡掌眼乘局距收灯1时30分灯下辨宝听雨残锋551石问潮玉简922石无桥残图683石隔岁莲子秘拍壹柳听潮551石听雨残锋听闻真伪未明·鉴照不耗神识神识鉴照",
+          "chars": 118,
+          "charsInFlow": 118,
+          "per100k": 11.52,
+          "panels": 4,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "nm-button"
+          ],
+          "cells": 0,
+          "cycling": [
+            [
+              "nm-tide",
+              "nm-mist",
+              ""
+            ],
+            [
+              "nm-sway",
+              "nm-lantern",
+              ""
+            ]
+          ],
+          "actionLoops": [],
+          "cues": {
+            "number": 1,
+            "benefit": 1
+          },
+          "checked": 14,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "gathering",
+          "name": "desktop-heir-gathering.jpg",
+          "sha256": "f888ace2979306a1a3257c6f859cc46e8e26514cb3cc2fbdf3193152a88d54fe",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "market",
+          "text": "归山万宝仙坊750灵石寻仙令1商道·未入道◇◇◇◇?仙坊常市夜渡鬼市雅集换宝问剑寻宝渡掌眼乘局距散席1时30分闲话陆青禾云岫沈照雪铁九陆青禾青眼1细看我出青灵草×24→换得听风剑阁图纸×1换青灵草千年珍株赠急",
+          "chars": 104,
+          "charsInFlow": 104,
+          "per100k": 10.16,
+          "panels": 4,
+          "boxes": [
+            "singularity-stamp",
+            "nm-seal"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing"
+          ],
+          "cells": 0,
+          "cycling": [
+            [
+              "nm-tide",
+              "nm-mist",
+              ""
+            ],
+            [
+              "nm-sway",
+              "nm-lantern",
+              ""
+            ]
+          ],
+          "actionLoops": [],
+          "cues": {
+            "number": 2,
+            "benefit": 1
+          },
+          "checked": 18,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "whisper",
+          "name": "desktop-heir-whisper.jpg",
+          "sha256": "ea67fe750afd2718c3d6d933341d1015199a58b9d8188b114fda5517a1f1a407",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "market",
+          "text": "归山万宝仙坊750灵石寻仙令1商道·未入道◇◇◇◇?仙坊常市夜渡鬼市雅集换宝问剑寻宝渡掌眼乘局距散席1时30分闲话陆青禾云岫沈照雪铁九陆青禾青眼1细看我出青灵草×24→换得听风剑阁图纸×1换青灵草千年珍株赠急",
+          "chars": 104,
+          "charsInFlow": 104,
+          "per100k": 10.16,
+          "panels": 4,
+          "boxes": [
+            "singularity-stamp",
+            "nm-seal"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing"
+          ],
+          "cells": 0,
+          "cycling": [
+            [
+              "nm-tide",
+              "nm-mist",
+              ""
+            ],
+            [
+              "nm-sway",
+              "nm-lantern",
+              ""
+            ]
+          ],
+          "actionLoops": [],
+          "cues": {
+            "number": 2,
+            "benefit": 1
+          },
+          "checked": 18,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "seeking",
+          "name": "desktop-heir-seeking.jpg",
+          "sha256": "2718f17bfc251d03254c524bca43b2a2da196e0bbea18d971ad5128ec92c028e",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "market",
+          "text": "归山万宝仙坊750灵石寻仙令1商道·未入道◇◇◇◇?仙坊常市夜渡鬼市雅集换宝问剑寻宝渡掌眼乘局问剑·0回气运+2%道心·随缘法宝定轨择定前世法宝可择1件功法定轨择定前世功法可择1件玄品保底·余10抽天品保底·余50抽寻仙令1灵石750单抽问剑1寻仙令十连寻宝10寻仙令·至少玄品碎片兑换·1/12",
+          "chars": 148,
+          "charsInFlow": 148,
+          "per100k": 14.45,
+          "panels": 5,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "gacha-altar",
+            "gacha-draw-btn"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "benefit": 1,
+            "number": 1
+          },
+          "checked": 15,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "cave",
+          "name": "desktop-heir-cave.jpg",
+          "sha256": "55284d49c5cf546efdc0f2a10485668eef363ff934c48d42e802916ee930e64f",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "cave",
+          "text": "归山五方洞府750+15.4/秒阵道·未入道◇◇◇◇?灵田·选种自动归仓关已长88%拖动换位·点灵田留养营造观阵护山大阵阵谱府藏",
+          "chars": 64,
+          "charsInFlow": 64,
+          "per100k": 6.25,
+          "panels": 1,
+          "boxes": [],
+          "cards": [
+            "scene-topbar"
+          ],
+          "cells": 25,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 2,
+            "benefit": 1
+          },
+          "checked": 35,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "alchemy",
+          "name": "desktop-heir-alchemy.jpg",
+          "sha256": "aa2361a6abd2382e29f6c0ee5e4a493764f128b1f7abc41b002091c2ad80ce03",
+          "viewport": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "scene": "alchemy",
+          "text": "归山控火丹房神识253丹毒0丹道·未入道◇◇◇◇?聚气丹灵气+2.48万丹毒+12投药开炉异火丹位1丹位2文火武火魔火压炉耗20神识金窗74–100青灵草×2存72丹方试药玉瓶18炉务",
+          "chars": 92,
+          "charsInFlow": 92,
+          "per100k": 8.98,
+          "panels": 2,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar"
+          ],
+          "cells": 0,
+          "cycling": [
+            [
+              "kiln-breathe",
+              "hearth",
+              "hearth"
+            ]
+          ],
+          "actionLoops": [
+            "投药开炉"
+          ],
+          "cues": {
+            "number": 4,
+            "benefit": 1,
+            "risk": 2
+          },
+          "checked": 16,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        }
+      ],
+      "gestures": 31,
+      "lane": "desktop-heir",
+      "details": [
+        {
+          "id": "archive",
+          "name": "desktop-heir-archive.jpg",
+          "sha256": "34429dbf757b1ce1a7a58cc06536138cbf828a0d07a73de9314852e65ffaea29"
+        }
+      ],
+      "completed": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "schema": 21,
+          "realm": 3,
+          "tiers": [
+            0,
+            0,
+            0
+          ],
+          "grid": 5,
+          "power": "eco",
+          "tokens": 0,
+          "priorFavor": 0,
+          "recipe": "qi_gathering_pill",
+          "shelf": "116b6fdcbbb6268570638537c2593ee6377c949bf10c3691f234b21557b7f2af",
+          "profileSha256": "36940a0e6bb1b4b3e624f128e5895d563f58220285cab5bc98a609bca003ac61",
+          "cold": []
+        },
+        {
+          "id": "market",
+          "tabs": [
+            "common"
+          ],
+          "ferry": "掌眼乘局"
+        },
+        {
+          "id": "appraisal-open-return"
+        },
+        {
+          "id": "stele-guide",
+          "anchor": "market-bazaar",
+          "x": 9,
+          "y": 339,
+          "visible": true,
+          "sheet": null,
+          "focus": true
+        },
+        {
+          "id": "cave",
+          "cells": 25,
+          "visible": 25,
+          "entrance": true
+        },
+        {
+          "id": "cave-tools",
+          "row": [
+            {
+              "key": "build",
+              "x": 25,
+              "y": 782,
+              "w": 46,
+              "h": 46,
+              "hit": true
+            },
+            {
+              "key": "study",
+              "x": 79.96875,
+              "y": 782,
+              "w": 46,
+              "h": 46,
+              "hit": true
+            },
+            {
+              "key": "campaign",
+              "x": 134.9375,
+              "y": 778,
+              "w": 120.125,
+              "h": 54,
+              "hit": true
+            },
+            {
+              "key": "layout",
+              "x": 264.03125,
+              "y": 782,
+              "w": 46,
+              "h": 46,
+              "hit": true
+            },
+            {
+              "key": "archive",
+              "x": 319,
+              "y": 782,
+              "w": 46,
+              "h": 46,
+              "hit": true
+            }
+          ],
+          "gaps": [
+            8.96875,
+            8.96875,
+            8.96875,
+            8.96875
+          ],
+          "offered": [
+            "地脉温养",
+            "陈设小景"
+          ]
+        },
+        {
+          "id": "campaign-open-return"
+        },
+        {
+          "id": "stele-guide",
+          "anchor": "cave-wonders",
+          "x": 14,
+          "y": 705,
+          "visible": true,
+          "sheet": "cave:wonders",
+          "focus": true
+        }
+      ],
+      "screens": [
+        {
+          "id": "common",
+          "name": "phone-foundation-common.jpg",
+          "sha256": "e0fc488563b7f6dd7c84d714d931f3d18538a0b756d2376bb1d86955424dd5bc",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "market",
+          "text": "归山万宝仙坊750灵石商道·初?仙坊常市掌眼乘局留货0/2点物细看道心·随缘顿悟凝神仙丹神识+3808折256听松剑诀残卷已藏0/355寻仙令小包寻宝×1260碧玉凝露兰定向匣三选一8折140聚宝铜盆图纸建奇观165免费刷新",
+          "chars": 112,
+          "charsInFlow": 112,
+          "per100k": 34.03,
+          "panels": 4,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "ink-primary"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 6,
+            "benefit": 5
+          },
+          "checked": 22,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "cave",
+          "name": "phone-foundation-cave.jpg",
+          "sha256": "e05e98b65232994bed502e06c8510583055a8d6d069ea1851a88bd7679ecddee",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "cave",
+          "text": "归山五方洞府750+15.4/秒阵道·初?灵田·选种自动归仓关已长87%拖动换位·点灵田留养营造观阵护山大阵阵谱府藏",
+          "chars": 58,
+          "charsInFlow": 58,
+          "per100k": 17.62,
+          "panels": 1,
+          "boxes": [],
+          "cards": [
+            "scene-topbar"
+          ],
+          "cells": 25,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 2,
+            "benefit": 1
+          },
+          "checked": 35,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        }
+      ],
+      "gestures": 27,
+      "lane": "phone-foundation",
+      "details": [
+        {
+          "id": "archive",
+          "name": "phone-foundation-archive.jpg",
+          "sha256": "3346152190d5a8bd14e3f02641c71c972f01c1b9d3649e99779eb615389a8573"
+        },
+        {
+          "id": "guide-cave-wonders",
+          "name": "phone-foundation-guide-cave-wonders.jpg",
+          "sha256": "4e06aae1d924d78fa9a0f21f2da928eda72dcfcac65a9be3f169cc23ffb119be"
+        }
+      ],
+      "completed": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "schema": 21,
+          "realm": 4,
+          "tiers": [
+            0,
+            0,
+            0
+          ],
+          "grid": 5,
+          "power": "eco",
+          "tokens": 0,
+          "priorFavor": 0,
+          "recipe": "qi_gathering_pill",
+          "shelf": "116b6fdcbbb6268570638537c2593ee6377c949bf10c3691f234b21557b7f2af",
+          "profileSha256": "d561faea36b4ee252881ea47e0d6be0bcc87f48df1f655aad5a0942fef5e01ab",
+          "cold": []
+        },
+        {
+          "id": "kiln-tools",
+          "advanced": false
+        },
+        {
+          "id": "stele-guide",
+          "anchor": "alchemy-clues",
+          "x": 14,
+          "y": 672,
+          "visible": true,
+          "sheet": "alchemy:clues",
+          "focus": true
+        },
+        {
+          "id": "suppress",
+          "result": "已出炉 · 上品·聚气丹 ×2"
+        }
+      ],
+      "screens": [
+        {
+          "id": "alchemy",
+          "name": "phone-gold-alchemy.jpg",
+          "sha256": "247205048be9639dae5bca067286da5fe91aed978ed5e1b56992eb56853f3dad",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "alchemy",
+          "text": "归山控火丹房神识240丹毒0丹道·初?聚气丹灵气+2.48万丹毒+12投药开炉文火武火魔火压炉耗20神识金窗74–100青灵草×2存72丹方玉瓶炉务",
+          "chars": 74,
+          "charsInFlow": 74,
+          "per100k": 22.48,
+          "panels": 2,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 4,
+            "benefit": 1,
+            "risk": 2
+          },
+          "checked": 12,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "gold-window",
+          "name": "phone-gold-gold-window.jpg",
+          "sha256": "811b4e63ae2c101642d5d30a8c3b4760d882011572ebdeae1d1a8d7564aae4c3",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "alchemy",
+          "text": "归山控火丹房神识244丹毒0丹道·初?↩返回阶碑聚气丹武火·余2.7秒神识压炉金窗已开·点炉心耗20神识炉温78.0金窗74–100上品每枚灵气+86.57万丹毒+12丹方玉瓶炉务",
+          "chars": 90,
+          "charsInFlow": 90,
+          "per100k": 27.34,
+          "panels": 2,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 6,
+            "risk": 2,
+            "benefit": 1
+          },
+          "checked": 9,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        }
+      ],
+      "gestures": 16,
+      "lane": "phone-gold",
+      "details": [
+        {
+          "id": "guide-alchemy-clues",
+          "name": "phone-gold-guide-alchemy-clues.jpg",
+          "sha256": "a99be1d9dd709ac159f4a11971c870e8af37bdda28c37c7d17c5c3b64dab37d9"
+        }
+      ],
+      "completed": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "schema": 21,
+          "realm": 8,
+          "tiers": [
+            4,
+            4,
+            4
+          ],
+          "grid": 6,
+          "power": "eco",
+          "tokens": 20,
+          "priorFavor": 0,
+          "recipe": "qi_gathering_pill",
+          "shelf": "116b6fdcbbb6268570638537c2593ee6377c949bf10c3691f234b21557b7f2af",
+          "profileSha256": "0b927977c8fbb7a29d046a84a2d00207cf1c105d8446ecbcb5e6c8bcc00eafce",
+          "cold": []
+        },
+        {
+          "id": "market",
+          "tabs": [
+            "common",
+            "night",
+            "gathering",
+            "seeking"
+          ],
+          "ferry": "掌眼乘局"
+        },
+        {
+          "id": "drawer",
+          "sheet": "market:slot:0",
+          "anchor": "[data-market-buy=\"0\"]"
+        },
+        {
+          "id": "fast-lock",
+          "undone": true
+        },
+        {
+          "id": "night-reading",
+          "rect": [
+            58,
+            427,
+            322,
+            157.75
+          ],
+          "inside": true,
+          "scroll": [
+            0,
+            0
+          ],
+          "actions": [
+            {
+              "key": "detail",
+              "overlap": 0,
+              "hit": true
+            },
+            {
+              "key": "haggle",
+              "overlap": 0,
+              "hit": true
+            },
+            {
+              "key": "buy",
+              "overlap": 0,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "id": "night-inspect",
+          "loreOnRequest": true
+        },
+        {
+          "id": "gathering-idle",
+          "hits": 0,
+          "rumors": 0,
+          "expectedConversation": "first",
+          "domLength": 57
+        },
+        {
+          "id": "whisper",
+          "line": "first",
+          "safe": true,
+          "rect": {
+            "x": 54,
+            "y": 343,
+            "width": 256,
+            "height": 88.984375
+          },
+          "overflow": [
+            0,
+            0
+          ],
+          "goodsUnchanged": true,
+          "dismissed": [
+            "toggle",
+            "Escape",
+            "outside"
+          ]
+        },
+        {
+          "id": "four-guests",
+          "defaultLines": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "drawer",
+          "sheet": "market:up:relic",
+          "anchor": null
+        },
+        {
+          "id": "drawer",
+          "sheet": "market:exchange",
+          "anchor": null
+        },
+        {
+          "id": "cave",
+          "cells": 33,
+          "visible": 33,
+          "entrance": true
+        },
+        {
+          "id": "cave-tools",
+          "row": [
+            {
+              "key": "build",
+              "x": 25,
+              "y": 782,
+              "w": 46,
+              "h": 46,
+              "hit": true
+            },
+            {
+              "key": "study",
+              "x": 79.96875,
+              "y": 782,
+              "w": 46,
+              "h": 46,
+              "hit": true
+            },
+            {
+              "key": "campaign",
+              "x": 134.9375,
+              "y": 778,
+              "w": 120.125,
+              "h": 54,
+              "hit": true
+            },
+            {
+              "key": "layout",
+              "x": 264.03125,
+              "y": 782,
+              "w": 46,
+              "h": 46,
+              "hit": true
+            },
+            {
+              "key": "archive",
+              "x": 319,
+              "y": 782,
+              "w": 46,
+              "h": 46,
+              "hit": true
+            }
+          ],
+          "gaps": [
+            8.96875,
+            8.96875,
+            8.96875,
+            8.96875
+          ],
+          "offered": [
+            "地脉温养",
+            "陈设小景",
+            "奇观建造",
+            "阵图铭心",
+            "六方拓府",
+            "掌中洞天"
+          ]
+        },
+        {
+          "id": "campaign-open-return"
+        },
+        {
+          "id": "drawer",
+          "sheet": "cave:cell",
+          "anchor": "[data-v8-cave=move]"
+        },
+        {
+          "id": "kiln-tools",
+          "advanced": true
+        },
+        {
+          "id": "drawer",
+          "sheet": "alchemy:experiment",
+          "anchor": "[data-guide=alchemy-experiment]"
+        },
+        {
+          "id": "drawer",
+          "sheet": "alchemy:fires",
+          "anchor": "[data-guide=alchemy-fires]"
+        },
+        {
+          "id": "drawer",
+          "sheet": "alchemy:battle:0",
+          "anchor": "[data-guide=alchemy-battle-0]"
+        },
+        {
+          "id": "suppress",
+          "result": "已出炉 · 上品·聚气丹 ×2"
+        },
+        {
+          "id": "exchange",
+          "spent": 24,
+          "gained": 1,
+          "favor": 1
+        },
+        {
+          "id": "whisper",
+          "line": "thanks",
+          "safe": true,
+          "rect": {
+            "x": 54,
+            "y": 343,
+            "width": 256,
+            "height": 88.984375
+          },
+          "overflow": [
+            0,
+            0
+          ],
+          "goodsUnchanged": true,
+          "dismissed": [
+            "toggle",
+            "Escape",
+            "outside"
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "id": "common",
+          "name": "phone-veteran-common.jpg",
+          "sha256": "9a0561ad9c6c09cb698e763271cbb980d3f372fbf8637a07a93e9b4afc6e68b4",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "market",
+          "text": "归山万宝仙坊100.00万灵石商道·四?仙坊常市夜渡鬼市雅集换宝问剑寻宝掌眼乘局留货0/2点物细看道心·随缘顿悟凝神仙丹神识+3808折256听松剑诀残卷已藏0/355寻仙令小包寻宝×1260碧玉凝露兰定向匣三选一8折140聚宝铜盆图纸建奇观165免费刷新缺物预约",
+          "chars": 132,
+          "charsInFlow": 132,
+          "per100k": 40.1,
+          "panels": 4,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "ink-primary"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 6,
+            "benefit": 5
+          },
+          "checked": 26,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "night",
+          "name": "phone-veteran-night.jpg",
+          "sha256": "b0617a60712ec3b683c4c9fa2b1d82a7936d744598795dd925f7237abda1a265",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "market",
+          "text": "归山万宝仙坊100.00万灵石商道·四?仙坊常市夜渡鬼市雅集换宝问剑寻宝掌眼乘局距收灯1时30分灯下辨宝听雨残锋2078石问潮玉简3481石无桥残图2576石隔岁莲子秘拍壹柳听潮2078石听雨残锋听闻真伪未明·鉴照不耗神识神识鉴照",
+          "chars": 115,
+          "charsInFlow": 115,
+          "per100k": 34.94,
+          "panels": 5,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "nm-shelf",
+            "nm-button"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 1,
+            "benefit": 1
+          },
+          "checked": 14,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "gathering",
+          "name": "phone-veteran-gathering.jpg",
+          "sha256": "a07a67d48fc3cdf18f7e6b80084e6c85ab8e38c2358ed59a8119d3e8ad97c6c4",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "market",
+          "text": "归山万宝仙坊100.00万灵石商道·四?仙坊常市夜渡鬼市雅集换宝问剑寻宝掌眼乘局距散席1时30分闲话陆青禾云岫沈照雪铁九陆青禾青眼0细看我出青灵草×24→换得听风剑阁图纸×1换青灵草千年珍株赠急",
+          "chars": 97,
+          "charsInFlow": 97,
+          "per100k": 29.47,
+          "panels": 5,
+          "boxes": [
+            "singularity-stamp",
+            "nm-seal"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "nm-shelf"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 2,
+            "benefit": 1
+          },
+          "checked": 18,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "whisper",
+          "name": "phone-veteran-whisper.jpg",
+          "sha256": "df4755bb3c70b9921314a49b658ef3fe5f6f87ff850c6fb989f554154d0cc55f",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "market",
+          "text": "归山万宝仙坊100.00万灵石商道·四?仙坊常市夜渡鬼市雅集换宝问剑寻宝掌眼乘局距散席1时30分闲话陆青禾云岫沈照雪铁九陆青禾青眼0细看我出青灵草×24→换得听风剑阁图纸×1换青灵草千年珍株赠急",
+          "chars": 97,
+          "charsInFlow": 97,
+          "per100k": 29.47,
+          "panels": 5,
+          "boxes": [
+            "singularity-stamp",
+            "nm-seal"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "nm-shelf"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 2,
+            "benefit": 1
+          },
+          "checked": 18,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "seeking",
+          "name": "phone-veteran-seeking.jpg",
+          "sha256": "2944682337dbeabc6035da867204201ba8e83a093e998e51ea0eebffbe58d531",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "market",
+          "text": "归山万宝仙坊100.00万灵石商道·四?仙坊常市夜渡鬼市雅集换宝问剑寻宝掌眼乘局问剑·0回气运+3%道心·随缘法宝定轨择定前世法宝可择1件功法定轨择定前世功法可择1件玄品保底·余10抽天品保底·余50抽寻仙令20灵石100.00万单抽问剑1寻仙令十连寻宝10寻仙令·至少玄品碎片兑换·105/12",
+          "chars": 148,
+          "charsInFlow": 148,
+          "per100k": 44.96,
+          "panels": 4,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "gacha-draw-btn"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "benefit": 1,
+            "number": 1
+          },
+          "checked": 16,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "cave",
+          "name": "phone-veteran-cave.jpg",
+          "sha256": "8e8d7b4df691cbae544247a7c9ffca2be2352fde1ed7c2e83fddee0da0221adb",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "cave",
+          "text": "归山六方洞府100.00万+720.9/秒阵道·四?灵田·选种自动归仓关已长95%拖动换位·点灵田留养2代营造观阵护山大阵阵谱府藏",
+          "chars": 65,
+          "charsInFlow": 65,
+          "per100k": 19.75,
+          "panels": 1,
+          "boxes": [],
+          "cards": [
+            "scene-topbar"
+          ],
+          "cells": 33,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 2,
+            "benefit": 1
+          },
+          "checked": 43,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "alchemy",
+          "name": "phone-veteran-alchemy.jpg",
+          "sha256": "485eab2079a09446c2e91b9b406c923c776f3223b183d451a0fab44ceeaa485f",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "alchemy",
+          "text": "归山控火丹房神识2.18万丹毒0丹道·四?聚气丹灵气+38.25万丹毒+12投药开炉异火凌波×3丹位2文火武火魔火压炉耗20神识金窗74–100青灵草×2存72丹方试药玉瓶18炉务",
+          "chars": 90,
+          "charsInFlow": 90,
+          "per100k": 27.34,
+          "panels": 2,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 4,
+            "benefit": 1,
+            "risk": 2
+          },
+          "checked": 16,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "gold-window",
+          "name": "phone-veteran-gold-window.jpg",
+          "sha256": "affc18ad743684d8ada9e002ab13df4c3216696720f2c65fa58850096e5b2149",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "alchemy",
+          "text": "归山控火丹房神识2.45万丹毒0丹道·四?聚气丹武火·余2.4秒神识压炉异火凌波×3丹位2金窗已开·点炉心耗20神识炉温88.4金窗74–100上品每枚灵气+1426.13万丹毒+12丹方试药玉瓶18炉务",
+          "chars": 102,
+          "charsInFlow": 102,
+          "per100k": 30.99,
+          "panels": 2,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 6,
+            "risk": 2,
+            "benefit": 1
+          },
+          "checked": 12,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        }
+      ],
+      "gestures": 66,
+      "lane": "phone-veteran",
+      "details": [
+        {
+          "id": "inspected",
+          "name": "phone-veteran-inspected.jpg",
+          "sha256": "723b2c9c262f0904f7c589f9750bd45e74703955f83b02a92624d7ec8bbe80a1"
+        },
+        {
+          "id": "night-reading",
+          "name": "phone-veteran-night-reading.jpg",
+          "sha256": "c51d165360ed7452c292b4fe3e34aa25807f3b07b8c9abcb762fb1e0707587fe"
+        },
+        {
+          "id": "archive",
+          "name": "phone-veteran-archive.jpg",
+          "sha256": "41944dc72e18eb3f151a16a8e974357bd6fd0f41122d58be12cd6e70a26126c1"
+        },
+        {
+          "id": "thanks",
+          "name": "phone-veteran-thanks.jpg",
+          "sha256": "e23352065e4b92241a2d9c2212c9d2181f3b086797180b9ab53c86f5224f4c78"
+        }
+      ],
+      "completed": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "schema": 21,
+          "realm": 4,
+          "tiers": [
+            0,
+            0,
+            0
+          ],
+          "grid": 5,
+          "power": "eco",
+          "tokens": 1,
+          "priorFavor": 1,
+          "recipe": "qi_gathering_pill",
+          "shelf": "116b6fdcbbb6268570638537c2593ee6377c949bf10c3691f234b21557b7f2af",
+          "profileSha256": "f26430d1ed3f05415cf394e47fbc5be276a7bdf3771aac880b6cc156359e7329",
+          "cold": []
+        },
+        {
+          "id": "market",
+          "tabs": [
+            "common",
+            "night",
+            "gathering",
+            "seeking"
+          ],
+          "ferry": "掌眼乘局"
+        },
+        {
+          "id": "gathering-idle",
+          "hits": 0,
+          "rumors": 0,
+          "expectedConversation": "familiar",
+          "domLength": 57
+        },
+        {
+          "id": "whisper",
+          "line": "familiar",
+          "safe": true,
+          "rect": {
+            "x": 54,
+            "y": 343,
+            "width": 256,
+            "height": 88.984375
+          },
+          "overflow": [
+            0,
+            0
+          ],
+          "goodsUnchanged": true,
+          "dismissed": [
+            "toggle",
+            "Escape",
+            "outside"
+          ]
+        },
+        {
+          "id": "cave",
+          "cells": 25,
+          "visible": 25,
+          "entrance": true
+        },
+        {
+          "id": "cave-tools",
+          "row": [
+            {
+              "key": "build",
+              "x": 25,
+              "y": 782,
+              "w": 46,
+              "h": 46,
+              "hit": true
+            },
+            {
+              "key": "study",
+              "x": 79.96875,
+              "y": 782,
+              "w": 46,
+              "h": 46,
+              "hit": true
+            },
+            {
+              "key": "campaign",
+              "x": 134.9375,
+              "y": 778,
+              "w": 120.125,
+              "h": 54,
+              "hit": true
+            },
+            {
+              "key": "layout",
+              "x": 264.03125,
+              "y": 782,
+              "w": 46,
+              "h": 46,
+              "hit": true
+            },
+            {
+              "key": "archive",
+              "x": 319,
+              "y": 782,
+              "w": 46,
+              "h": 46,
+              "hit": true
+            }
+          ],
+          "gaps": [
+            8.96875,
+            8.96875,
+            8.96875,
+            8.96875
+          ],
+          "offered": [
+            "地脉温养",
+            "陈设小景",
+            "奇观建造",
+            "阵图铭心"
+          ]
+        },
+        {
+          "id": "kiln-tools",
+          "advanced": true
+        },
+        {
+          "id": "drawer",
+          "sheet": "alchemy:experiment",
+          "anchor": "[data-guide=alchemy-experiment]"
+        },
+        {
+          "id": "drawer",
+          "sheet": "alchemy:fires",
+          "anchor": "[data-guide=alchemy-fires]"
+        },
+        {
+          "id": "drawer",
+          "sheet": "alchemy:battle:0",
+          "anchor": "[data-guide=alchemy-battle-0]"
+        }
+      ],
+      "screens": [
+        {
+          "id": "common",
+          "name": "phone-heir-common.jpg",
+          "sha256": "7bda045445bdcfd4af8e9f2d8b3f9bc8aed42911c016b6356072bbcbaec594a2",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "market",
+          "text": "归山万宝仙坊750灵石商道·初?仙坊常市夜渡鬼市雅集换宝问剑寻宝掌眼乘局留货0/2点物细看道心·随缘顿悟凝神仙丹神识+3808折256听松剑诀残卷已藏0/355寻仙令小包寻宝×1260碧玉凝露兰定向匣三选一8折140聚宝铜盆图纸建奇观165免费刷新破商道精通·蒙尘鉴真启",
+          "chars": 135,
+          "charsInFlow": 135,
+          "per100k": 41.01,
+          "panels": 4,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "ink-primary"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 6,
+            "benefit": 5
+          },
+          "checked": 26,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "night",
+          "name": "phone-heir-night.jpg",
+          "sha256": "4811c7caae6644e8345dcbd6763b9311fceb4f96d74e2440b98f1a68511293d9",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "market",
+          "text": "归山万宝仙坊750灵石商道·初?仙坊常市夜渡鬼市雅集换宝问剑寻宝掌眼乘局距收灯1时30分灯下辨宝听雨残锋551石问潮玉简922石无桥残图683石隔岁莲子秘拍壹柳听潮551石听雨残锋听闻真伪未明·鉴照不耗神识神识鉴照",
+          "chars": 107,
+          "charsInFlow": 107,
+          "per100k": 32.51,
+          "panels": 5,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "nm-shelf",
+            "nm-button"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 1,
+            "benefit": 1
+          },
+          "checked": 14,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "gathering",
+          "name": "phone-heir-gathering.jpg",
+          "sha256": "dbbdaee9c1afa09197263322e7491f3f467b835253eb7da8dbead9e1dbe88924",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "market",
+          "text": "归山万宝仙坊750灵石商道·初?仙坊常市夜渡鬼市雅集换宝问剑寻宝掌眼乘局距散席1时30分闲话陆青禾云岫沈照雪铁九陆青禾青眼1细看我出青灵草×24→换得听风剑阁图纸×1换青灵草千年珍株赠急",
+          "chars": 93,
+          "charsInFlow": 93,
+          "per100k": 28.25,
+          "panels": 5,
+          "boxes": [
+            "singularity-stamp",
+            "nm-seal"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "nm-shelf"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 2,
+            "benefit": 1
+          },
+          "checked": 18,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "whisper",
+          "name": "phone-heir-whisper.jpg",
+          "sha256": "9f7090593dae02cf7d5d1cd25167d2f06e03c16976fd050c65e9dc4669fd203a",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "market",
+          "text": "归山万宝仙坊750灵石商道·初?仙坊常市夜渡鬼市雅集换宝问剑寻宝掌眼乘局距散席1时30分闲话陆青禾云岫沈照雪铁九陆青禾青眼1细看我出青灵草×24→换得听风剑阁图纸×1换青灵草千年珍株赠急",
+          "chars": 93,
+          "charsInFlow": 93,
+          "per100k": 28.25,
+          "panels": 5,
+          "boxes": [
+            "singularity-stamp",
+            "nm-seal"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "nm-shelf"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 2,
+            "benefit": 1
+          },
+          "checked": 18,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "seeking",
+          "name": "phone-heir-seeking.jpg",
+          "sha256": "456e8b07256aecb5807e212526ffe70852cdc630c4797e4ecadcd811c2a311e0",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "market",
+          "text": "归山万宝仙坊750灵石商道·初?仙坊常市夜渡鬼市雅集换宝问剑寻宝掌眼乘局问剑·0回气运+2%道心·随缘法宝定轨择定前世法宝可择1件功法定轨择定前世功法可择1件玄品保底·余10抽天品保底·余50抽寻仙令1灵石750单抽问剑1寻仙令十连寻宝10寻仙令·至少玄品碎片兑换·1/12",
+          "chars": 137,
+          "charsInFlow": 137,
+          "per100k": 41.62,
+          "panels": 4,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar",
+            "hall-crossing",
+            "gacha-draw-btn"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "benefit": 1,
+            "number": 1
+          },
+          "checked": 15,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "cave",
+          "name": "phone-heir-cave.jpg",
+          "sha256": "388c91801edb483dfad567d44314ec3a49df2cf1c0ee18e55826613e20d8d130",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "cave",
+          "text": "归山五方洞府750+15.4/秒阵道·初?灵田·选种自动归仓关已长86%拖动换位·点灵田留养营造观阵护山大阵阵谱府藏",
+          "chars": 58,
+          "charsInFlow": 58,
+          "per100k": 17.62,
+          "panels": 1,
+          "boxes": [],
+          "cards": [
+            "scene-topbar"
+          ],
+          "cells": 25,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 2,
+            "benefit": 1
+          },
+          "checked": 35,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        },
+        {
+          "id": "alchemy",
+          "name": "phone-heir-alchemy.jpg",
+          "sha256": "464841041496c8fe1ea5bd27267f31e3064fd7777d312deeb09c94ef744e058e",
+          "viewport": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "scene": "alchemy",
+          "text": "归山控火丹房神识250丹毒0丹道·初?聚气丹灵气+2.48万丹毒+12投药开炉异火丹位1丹位2文火武火魔火压炉耗20神识金窗74–100青灵草×2存72丹方试药玉瓶18炉务",
+          "chars": 86,
+          "charsInFlow": 86,
+          "per100k": 26.13,
+          "panels": 2,
+          "boxes": [
+            "singularity-stamp"
+          ],
+          "cards": [
+            "scene-topbar"
+          ],
+          "cells": 0,
+          "cycling": [],
+          "actionLoops": [],
+          "cues": {
+            "number": 4,
+            "benefit": 1,
+            "risk": 2
+          },
+          "checked": 16,
+          "minTouch": 44,
+          "small": [],
+          "clipped": [],
+          "misses": [],
+          "overflow": [
+            0,
+            0
+          ],
+          "jargon": []
+        }
+      ],
+      "gestures": 31,
+      "lane": "phone-heir",
+      "details": [
+        {
+          "id": "archive",
+          "name": "phone-heir-archive.jpg",
+          "sha256": "aad15248493ebb082761d75c060fb3c893899ea10c6874f63bc336ca271eec5c"
+        }
+      ],
+      "completed": true
+    }
+  ],
+  "chromium": "143.0.7499.0",
+  "completed": true
+}

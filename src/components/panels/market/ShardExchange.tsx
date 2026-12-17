@@ -26,7 +26,8 @@ export function ShardExchange({ handleExchange }: { handleExchange: (kind: Treas
           const isRelic = entry.kind === 'relic';
           const relic = isRelic ? RELIC_MAP[entry.itemId] : undefined;
           const tech = !isRelic ? TECHNIQUE_MAP[entry.itemId] : undefined;
-          const name = relic?.name ?? tech?.name ?? entry.itemId;
+          const name = relic?.name ?? tech?.name;
+          if (!name) return null;
           const description = relic?.description ?? tech?.description ?? '';
           const owned = isRelic
             ? state.ownedRelics.includes(entry.itemId)
@@ -52,7 +53,7 @@ export function ShardExchange({ handleExchange }: { handleExchange: (kind: Treas
               </div>
               <button
                 type="button"
-                className={canExchange && !maxed ? 'ink-primary' : 'ink-action'}
+                className="ink-action"
                 disabled={!canExchange || maxed}
                 onClick={() => handleExchange(entry.kind, entry.itemId)}
               >

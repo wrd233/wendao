@@ -5,6 +5,7 @@ import { ARCHETYPE_LABEL } from '../../../data/roguelike';
 import { useWorldStore } from '../../../store/worldStore';
 import type { ArchetypeTag } from '../../../types/game';
 import { formatNumber } from '../../../utils/format';
+import { CraftCueText } from '../crafts/CraftCueText';
 import { InkSheet } from '../../modals/InkSheet';
 import { useSceneUi } from '../../layout/SceneUi';
 
@@ -36,7 +37,7 @@ export function WishSeal() {
           eyebrow={state.wishArchetype ? `当前：${wishLabel} · 更换需 ${WISH_CHANGE_SPIRIT} 神识` : '择定本世机缘偏向'}
         >
           <p className="up-picker-rule">
-            道心所向，常市、择宝与问剑更易遇见同道之物。首次择定免费，后续更换消耗 {WISH_CHANGE_SPIRIT} 神识（持有 {formatNumber(state.spirit)}）。
+            更易遇见同道之物。<CraftCueText kind="benefit">首次免费</CraftCueText>，此后每次消耗 <CraftCueText kind="risk">{WISH_CHANGE_SPIRIT} 神识</CraftCueText>（现有 {formatNumber(state.spirit)}）。
           </p>
           <div className="wish-pills wish-sheet-pills" role="group" aria-label="选择道心流派">
             {WISH_OPTIONS.map((option) => {

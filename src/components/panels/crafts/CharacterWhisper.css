@@ -1,0 +1,80 @@
+/* A single brushed slip, isolated from the scene's item and dialog styles. */
+span.craft-whisper[data-character-whisper] {
+  --craft-gold: #86500b;
+  --craft-jade: #166052;
+  --craft-red: #9a3329;
+  position: fixed;
+  z-index: 90;
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  width: max-content;
+  max-width: min(16rem, 100vw - 20px);
+  max-height: calc(100dvh - 20px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: .72rem 1rem .85rem;
+  border: 0;
+  border-radius: 8px 3px 11px 6px / 4px 8px 5px 10px;
+  background:
+    radial-gradient(ellipse at 98% 12%, #5174612e, transparent 53%),
+    repeating-linear-gradient(112deg, #98794809, transparent 2px, transparent 5px),
+    linear-gradient(120deg, #f3ebd4, #e6ddc3 78%, #ddd3b7);
+  box-shadow: 0 8px 26px #010c10a6, inset 0 0 15px #6f57221a;
+  color: #202f2d;
+  font: 500 .96rem/1.68 var(--font-display);
+  text-align: left;
+  letter-spacing: .035em;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  text-shadow: none;
+  animation: craft-note-in .16s ease-out;
+}
+.craft-whisper[data-character-whisper] > strong {
+  display: block;
+  margin-bottom: .18rem;
+  font-size: .85em;
+  color: var(--craft-red);
+  letter-spacing: .09em;
+}
+.craft-whisper[data-character-whisper] > strong::before {
+  content: '';
+  display: inline-block;
+  width: .54em;
+  height: .6em;
+  margin-right: .48em;
+  background: currentColor;
+  transform: rotate(-7deg);
+  border-radius: 17%;
+}
+@media (max-width: 45rem), (max-height: 38rem) {
+  span.craft-whisper[data-character-whisper] {
+    font-size: .925rem;
+    line-height: 1.55;
+    padding: .58rem .8rem .72rem;
+  }
+  span.craft-whisper[data-whisper-anchor=portrait] {
+    max-width: min(16rem, 100vw - 7rem);
+  }
+  .craft-whisper[data-whisper-anchor=detail] > strong {
+    display: inline;
+    margin-right: .65em;
+  }
+}
+@media (max-height: 42rem) {
+  .craft-whisper[data-whisper-anchor=portrait] > strong {
+    display: inline;
+    margin-right: .65em;
+  }
+}
+span.craft-whisper[data-character-whisper][aria-hidden=true] {
+  pointer-events: none;
+  animation: craft-note-out .1s ease-in forwards;
+}
+button[data-whisper-trigger]:focus-visible { outline: 2px solid #a1dfca; outline-offset: 2px; }
+@keyframes craft-note-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes craft-note-out { to { opacity: 0; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) {
+  span.craft-whisper[data-character-whisper] { animation: none; }
+}

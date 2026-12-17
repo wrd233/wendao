@@ -1,15 +1,15 @@
 import { SINK_CURVES } from '../../data/balance';
 import { sinkLevelCost } from '../../engine/sinkEngine';
-import { LevelSinkSheet } from '../layout/RetreatActions';
 import { carriesUnusedProof } from '../../engine/daoInheritanceEngine';
 import { DaoGate } from '../layout/SingularityEntry';
-import { caveExpansionUnlocked, caveWondersUnlocked, pocketCoresUnlocked } from '../../engine/progressionUnlocks';
+import { caveDisclosure } from '../../engine/craftDisclosure';
+import { caveExpansionUnlocked, caveWondersUnlocked } from '../../engine/progressionUnlocks';
 import { CAVE_EXPANSION, canExpandCave, caveOccupants, cavePositionKey, footprintAt, moveCaveFootprint, withPlacement } from '../../engine/caveFootprint';
 import { buildCaveCell } from '../../engine/caveBlueprint';
 import { caveBuildPayment, caveDemolitionRefund, caveUpgradeCost } from '../../engine/caveGrid';
 import { useShallow } from 'zustand/react/shallow';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { ArrowUpCircle, Droplets, Gem, Grid2X2, Orbit, Plus, Sparkles, Sprout, Trash2 } from 'lucide-react';
+import { ArrowUpCircle, Droplets, Gem, Plus, Sprout, Trash2 } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { ATTRIBUTE_LABELS } from '../../data/attributes';
 import {
@@ -27,22 +27,28 @@ import {
 import { caveBestPlacements, CAVE_TEMPLATES, planCaveTemplate, type CaveTemplateId } from '../../engine/caveAdvisor';
 import { infusionCost, canPlantHerb, herbSeedPrice, caveCareOf, herbRings, agedHerbYield, GARDEN_YEAR_SEC } from '../../engine/farmEngine';
 import { caveInfusionRate } from '../../engine/mathCurves';
-import { inspectPocketSeal, placePocketCore, preserveFormationCost } from '../../engine/pocketCosmosEngine';
+import { placePocketCore } from '../../engine/pocketCosmosEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { AttributeId } from '../../types/attributes';
 import type { CaveBuildingConfig, CaveCellState, CaveLeyline, ElementType, HerbConfig } from '../../types/game';
 import { formatDuration, formatNumber } from '../../utils/format';
-import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { horizontalWheelRef } from '../layout/horizontalWheelRef';
 import { InkSheet } from '../modals/InkSheet';
 import { Garden, Courtyard } from '../visuals/Garden';
 import { buildingGlyph, herbGlyph, InkGlyph } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
+import { CraftCueText } from './crafts/CraftCueText';
 import { PocketCosmosSheet } from './PocketCosmosSheet';
 import './caveCraft.css';
 
 const LivingFormation = lazy(() => import('./cave/LivingFormation'));
+
+const LevelSinkSheet = lazy(() => import('../layout/RetreatActions').then(m => ({ default: m.LevelSinkSheet })));
+const LazyTerm = lazy(() => import('../glossary/TermText').then(m => ({ default: m.TermText })));
+function TermText({ text }: { text: string }) {
+  return <Suspense fallback={text}><LazyTerm text={text} /></Suspense>;
+}
 
 const ORNAMENTS = [
   { id: 'pine', name: '松石泉景', verse: '一窗松影，满院泉声。' },
@@ -103,11 +109,38 @@ const FORMATION_SHORT: Record<CaveFormationId, string> = {
   reverse_bane: '聚煞', five_element_cycle: '周天', celestial_palace: '天枢',
 };
 
-// 青灵草旧词条的固定时长已过期；两个入口都以真实生长周期为准。
+// 数量只着金，得失保留文字和正负号，弱视或关色后仍能判断。
+function CaveCue({ text, tone }: { text: string; tone?: 'benefit' | 'risk' }) {
+  const value = text.split(/(\d[\d,]*(?:\.\d+)?(?:%|万|亿|兆)?)/g).map((part, i) => i % 2
+    ? <CraftCueText key={i} kind="number">{part}</CraftCueText> : part);
+  return tone ? <CraftCueText kind={tone}>{value}</CraftCueText> : <>{value}</>;
+}
+
+// 用图谱里的短名与真实生长时间说明用途，不把旧词条的固定时长带到田里。
+const BUILDING_CUES: Record<string, string> = {
+  spirit_spring: '贴着灵田摆，灵草长得快；和丹台相克。',
+  herb_plot: '近灵泉早熟，挨着丹台可助炼丹。',
+  pill_furnace_node: '木能助火，丹药品质更高；遇水多出废丹。',
+  meditation_mat: '温养神识，也能滋养旁边的金行建筑。',
+  sword_pool: '温养本命法宝，邻近的灵泉也会受益。',
+  wind_bell_pavilion: '养剑道、温法宝，也能布两仪剑阵。',
+  thunder_pavilion: '提升雷伤，可与两座剑池成阵。',
+  celestial_observatory: '同时提升气运和神识。',
+  treasure_basin: '产出灵石，也能提升气运。',
+  soul_stele: '提升根骨和神识。',
+  aura_monolith: '上下左右的建筑等效等级 +2。',
+  bane_banner: '克制四邻，聚煞入阵。',
+  jade_temper_pool: '让全府的法宝温养得更快。',
+  taiyin_pool: '水木兼备，可居九宫阵心。',
+  bagua_furnace: '火土兼备，既能炼丹，也能居九宫阵心。',
+  sword_tomb: '金火兼备，能作两仪阵翼或九宫阵心。',
+  sword_corridor: '横占 2 格，温养法宝、加强相生。',
+  thunder_hall: '竖占 2 格，提升雷伤。',
+  taiji_pool: '占 2×2 格，五行俱全，滋养四邻。',
+};
 function herbStory(herb: HerbConfig) {
-  return herb.id === 'green_spirit_grass'
-    ? '聚气丹主药。基础生长期 ' + formatDuration(herb.growthSec) + '，与灵泉相邻可早熟。'
-    : herb.description;
+  const next = herb.mutatesIntoId && HERB_MAP[herb.mutatesIntoId];
+  return `基础生长期 ${formatDuration(herb.growthSec)}${next ? '，有机会长出' + next.name : ''}。`;
 }
 
 function rate(value: number) {
@@ -133,17 +166,9 @@ const LEYLINE_META: Record<CaveLeyline['kind'], { label: string; short: string; 
 
 const ATTRIBUTE_ORDER: AttributeId[] = ['qiPower', 'physique', 'swordDao', 'spiritSense', 'fortune', 'karmaBane'];
 
-interface FormationGuideSpec {
-  id: CaveFormationId;
-  cols: 3 | 4;
-  diagram: Array<{ label: string; element?: ElementType; accent?: 'core' | 'sword' | 'bane' | 'dim' }>;
-  condition: string;
-  effect: string;
-}
-
 type DragSource =
   | { kind: 'palette'; buildingId: string }
-  | { kind: 'cell'; row: number; col: number; buildingId: string; level?: number; pocketCoreId?: number };
+  | { kind: 'cell'; row: number; col: number; buildingId: string; level?: number };
 
 interface ActiveDrag {
   pointerId: number;
@@ -167,84 +192,21 @@ function samePos(a: GridPosition | null | undefined, b: GridPosition | null | un
   return !!a && !!b && a.row === b.row && a.col === b.col;
 }
 
-function formationGuides(order: readonly ElementType[], cycleMultiplier: number): FormationGuideSpec[] {
-  const cyclePattern = [order[0], order[1], order[2], order[3], order[4], 'none', 'none', order[4], order[3], order[2], order[1], order[0]] as const;
+// 逐格写法保留可照摆的方位，生克顺序跟随本世试炼。
+function formationGuides(order: readonly ElementType[], multiplier: number, pocket: boolean) {
+  const elements = order.map(e => ELEMENT_META[e].label);
+  const cycle = [...elements, '·', '·', ...[...elements].reverse()];
+  const make = (id: CaveFormationId, diagram: string[], condition: string, effect: string) =>
+    ({ id, diagram, condition, effect, cols: diagram.length === 12 ? 4 : 3 });
   return [
-    {
-      id: 'water_wood',
-      cols: 3,
-      diagram: [
-        { label: '·', accent: 'dim' }, { label: '木', element: 'wood' }, { label: '·', accent: 'dim' },
-        { label: '木', element: 'wood' }, { label: '水', element: 'water' }, { label: '·', accent: 'dim' },
-        { label: '·', accent: 'dim' }, { label: '·', accent: 'dim' }, { label: '·', accent: 'dim' },
-      ],
-      condition: '水系建筑正交相邻至少 2 座木系建筑。',
-      effect: '灵力 +20，灵草生长 ×1.5，灵田变异率 +12%。',
-    },
-    {
-      id: 'yin_yang_swords',
-      cols: 3,
-      diagram: [
-        { label: '·', accent: 'dim' }, { label: '剑', element: 'metal', accent: 'sword' }, { label: '·', accent: 'dim' },
-        { label: '·', accent: 'dim' }, { label: '水', element: 'water' }, { label: '剑', element: 'metal', accent: 'sword' },
-        { label: '·', accent: 'dim' }, { label: '·', accent: 'dim' }, { label: '·', accent: 'dim' },
-      ],
-      condition: '两座剑类建筑（庚金剑池/听风剑阁/太古剑冢）正交夹住水系建筑或引雷阁。',
-      effect: '两仪剑阵：剑道 +65，飞剑暴击 +12%。',
-    },
-    {
-      id: 'samadhi_fire',
-      cols: 3,
-      diagram: [
-        { label: '·', accent: 'dim' }, { label: '木', element: 'wood' }, { label: '·', accent: 'dim' },
-        { label: '木', element: 'wood' }, { label: '丹', element: 'fire' }, { label: '·', accent: 'dim' },
-        { label: '·', accent: 'dim' }, { label: '·', accent: 'dim' }, { label: '·', accent: 'dim' },
-      ],
-      condition: '丹台类建筑（赤炎丹台/兜率八卦炉）正交相邻至少 2 座木系建筑。',
-      effect: '神识 +35，炼丹品质 +15%，双倍成丹概率 +35%。',
-    },
-    {
-      id: 'four_symbols',
-      cols: 3,
-      diagram: [
-        { label: '金', element: 'metal' }, { label: '·', accent: 'dim' }, { label: '水', element: 'water' },
-        { label: '·', accent: 'dim' }, { label: '·', accent: 'dim' }, { label: '·', accent: 'dim' },
-        { label: '火', element: 'fire' }, { label: '·', accent: 'dim' }, { label: '木', element: 'wood' },
-      ],
-      condition: '棋盘四角均落有建筑，且含至少 3 种五行（或四角皆达 7 级以上）。',
-      effect: '全洞府六维属性贡献 ×1.45。',
-    },
-    {
-      id: 'reverse_bane',
-      cols: 3,
-      diagram: [
-        { label: '·', accent: 'dim' }, { label: '水', element: 'water' }, { label: '·', accent: 'dim' },
-        { label: '水', element: 'water' }, { label: '丹', element: 'fire' }, { label: '·', accent: 'dim' },
-        { label: '·', accent: 'dim' }, { label: '幡', element: 'fire', accent: 'bane' }, { label: '·', accent: 'dim' },
-      ],
-      condition: '令任一建筑承受至少 2 处相克，或直接落位聚煞魔幡。',
-      effect: '逆行聚煞阵：异煞 +60，废丹毒性 +60%，额外废丹 +2，废丹药效与毒爆 ×1.5。',
-    },
-    {
-      id: 'five_element_cycle',
-      cols: 4,
-      diagram: cyclePattern.map((el) => (
-        el === 'none' ? { label: '·', accent: 'dim' } : { label: ELEMENT_META[el].label, element: el }
-      )),
-      condition: `沿外圈顺时针按 ${order.map((el) => ELEMENT_META[el].label).join('→')} 循环两轮首尾相生。`,
-      effect: `全洞府灵气、神识与灵石产出 ×${cycleMultiplier.toFixed(1)}。`,
-    },
-    {
-      id: 'celestial_palace',
-      cols: 3,
-      diagram: [
-        { label: '阵' }, { label: '阵' }, { label: '阵' },
-        { label: '阵' }, { label: '枢', accent: 'core' }, { label: '阵' },
-        { label: '阵' }, { label: '阵' }, { label: '阵' },
-      ],
-      condition: '填满任意 3×3 方阵，且中心为传功道石、双属性奇观或掌中洞天核。',
-      effect: '天枢九宫阵：九宫内建筑六维属性贡献 ×1.8。',
-    },
+    make('water_wood', [...'·木·木水····'], '让 2 座木行建筑紧邻一处水源。', '灵力 +20，生长 ×1.5，异变率 +12%'),
+    make('yin_yang_swords', [...'·剑··水剑···'], '水源或引雷阁旁摆 2 座剑类建筑。', '剑道 +65，飞剑暴击 +12%'),
+    make('samadhi_fire', [...'·木·木丹····'], '一座丹台紧邻 2 座木行建筑。', '神识 +35，品质 +15%，双丹 +35%'),
+    make('four_symbols', [...'金·水···火·木'], '四角凑齐 3 种五行，或四角都升到 7 级。', '全府六维贡献 ×1.45'),
+    make('reverse_bane', [...'·水·水丹··幡·'], '一处受克 2 次，或摆下聚煞魔幡。', '异煞 +60，废丹 +2，毒性 +60%，药效与毒爆 ×1.5'),
+    make('five_element_cycle', cycle, `按${elements.join('→')}相邻绕满 2 圈，首尾相接。`,
+      `全府灵气、神识与灵石 ×${rate(multiplier)}`),
+    make('celestial_palace', [...'阵阵阵阵枢阵阵阵阵'], `布满 3×3 格，以传功道石、双行奇观${pocket ? '或洞天核' : ''}为阵心。`, '阵内六维贡献 ×1.8'),
   ];
 }
 
@@ -265,6 +227,7 @@ export function CavePanel() {
   const [planting, setPlanting] = useState(false);
   const [pocketPlacement, setPocketPlacement] = useState<number | null>(null);
   const [buildingGroup, setBuildingGroup] = useState<CaveBuildingConfig['category']>('base');
+  const [draftBuilding, setDraftBuilding] = useState<string | null>(null);
   const [templatePreview, setTemplatePreview] = useState<CaveTemplateId | null>(null);
   const [moving, setMoving] = useState<GridPosition | null>(null);
   const [pinned, setPinned] = useState<GridPosition | null>(null);
@@ -298,10 +261,12 @@ export function CavePanel() {
   const cave = useMemo(() => evaluateCaveGrid(state.caveGrid, rules), [state.caveGrid, rules]);
   const boardSize = state.caveGrid.length;
   const care = caveCareOf(state);
-  const gardens = state.caveGrid.flat().filter(c => c.buildingId === 'herb_plot' && c.farm?.herbId);
-  const kept = gardens.filter(c => c.farm?.keptSec !== undefined);
-  const ripe = !care.autoGather && gardens.filter(({ farm }) => farm?.herbId && farm.keptSec === undefined &&
-    farm.progressSec >= HERB_MAP[farm.herbId]?.growthSec).length;
+  const plots = state.caveGrid.flat().filter(cell => cell.buildingId === 'herb_plot');
+  const kept = plots.filter(c => c.farm?.keptSec !== undefined);
+  const growth = plots.flatMap(({ farm }) => farm?.herbId && HERB_MAP[farm.herbId] && farm.keptSec === undefined
+    ? [farm.progressSec / HERB_MAP[farm.herbId].growthSec] : []);
+  const ripe = growth.filter(progress => progress >= 1).length;
+  const unplanted = plots.some(cell => !cell.farm?.herbId);
   const inverse = useMemo(() => lastMove && reverseCaveMove(state.caveGrid, lastMove), [state.caveGrid, lastMove]);
   useEffect(() => {
     if (lastMove && !inverse) setLastMove(null);
@@ -314,7 +279,7 @@ export function CavePanel() {
   const [mode, setMode] = useState<'garden' | 'build' | 'study'>('garden');
   const [pending, setPending] = useState<GridPosition | null>(null);
   const resting = mode === 'garden' && drag?.source.kind !== 'palette' && !templatePreview && !planting && pocketPlacement === null;
-  const buildSelection = mode === 'build' && !planting && pocketPlacement === null ? state.selectedBuildingId : null;
+  const buildSelection = mode === 'build' && !planting && pocketPlacement === null ? draftBuilding ?? state.selectedBuildingId : null;
   const placements = useMemo(() => buildSelection && !templatePreview
     ? caveBestPlacements(state.caveGrid, buildSelection, rules, boardSize ** 2) : [],
     [buildSelection, templatePreview, state.caveGrid, rules, boardSize]);
@@ -328,11 +293,7 @@ export function CavePanel() {
   const caveTitle = boardSize === 6 ? '六方洞府' : '五方洞府';
   const roomTitle = boardSize === 6 ? '六方阵盘' : '拓宽洞府';
   const order = generationOrder(rules.reversed);
-  const leylines = state.caveLeylines ?? [];
-  const leylineMap = useMemo(
-    () => new Map(leylines.map((line) => [`${line.row}:${line.col}`, line])),
-    [leylines],
-  );
+  const leylineMap = useMemo(() => new Map(state.caveLeylines?.map(line => [cavePositionKey(line), line])), [state.caveLeylines]);
   const formationTileSet = useMemo(() => {
     const map = new Map<string, CaveFormationId[]>();
     for (const formation of cave.formations) {
@@ -349,20 +310,15 @@ export function CavePanel() {
   }, [cave.formations]);
 
   const freeWonder = carriesUnusedProof(state, 'cave_world');
+  const visible = caveDisclosure(state, { guide: guide?.anchor, sheet });
   const buildingPrice = (id: string) => caveBuildPayment(state, id, freeWonder && !!CAVE_BUILDING_MAP[id].footprint).stones;
   const canChooseBuilding = (id: string) => canBuildCaveBuilding(state, id) || freeWonder && !!CAVE_BUILDING_MAP[id].footprint;
-  const dockBuildings = useMemo(
-    () => CAVE_BUILDINGS.filter((b) => !b.blueprint || caveWondersUnlocked(state) &&
-      (canBuildCaveBuilding(state, b.id) || freeWonder && !!b.footprint)),
-    [freeWonder, state.bazaar.blueprints, state.daoTiers, state.awakenedSingularities, state.realmIndex],
-  );
-
+  const dockBuildings = CAVE_BUILDINGS.filter(b => !b.blueprint ||
+    visible.wonders && caveWondersUnlocked(state) && canChooseBuilding(b.id));
   const groups = (Object.keys(BUILDING_GROUPS) as CaveBuildingConfig['category'][])
-    .filter((group) => dockBuildings.some((building) => building.category === group));
+    .filter(group => dockBuildings.some(b => b.category === group));
   const activeGroup = groups.includes(buildingGroup) ? buildingGroup : 'base';
-  const visibleBuildings = dockBuildings.filter((building) => building.category === activeGroup);
-
-  const canSeePocket = pocketCoresUnlocked(state);
+  const visibleBuildings = dockBuildings.filter(b => b.category === activeGroup);
   const seed = HERB_MAP[state.selectedSeedId];
   const selectedCell = selected && state.caveGrid[selected.row][selected.col];
   const cellBuilding = CAVE_BUILDING_MAP[selectedCell?.buildingId ?? ''];
@@ -372,7 +328,7 @@ export function CavePanel() {
   const seedDetail = sheet?.startsWith('cave:seed:') ? HERB_MAP[sheet.slice('cave:seed:'.length)] : undefined;
   const restoration = sheet === 'cave:blueprint' && canUseCaveBlueprint(state) ? planCaveRestoration(state) : null;
 
-  // Keep latest state actions accessible to window pointer listeners without re-binding mid-drag.
+  // 窗口级手势只绑定一次，落位以最新阵盘为准。
   const latestRef = useRef({ state, chooseBuildingSilent, moveBuilding, openSheet });
   function moveBuilding(source: GridPosition, target: GridPosition, undo = false) {
     const live = useGameStore.getState();
@@ -388,7 +344,11 @@ export function CavePanel() {
     setMoving(null);
     setPinned(null);
     setTemplatePreview(null);
+    if (!canChooseBuilding(id) || CAVE_BUILDING_MAP[id].blueprint && !caveWondersUnlocked(state)) id = 'spirit_spring';
     setMode('build');
+    // 未用的真证可以免图建造；仅把试摆保留在当前面板，实付仍由引擎裁定。
+    setDraftBuilding(id);
+    setBuildingGroup(CAVE_BUILDING_MAP[id].category);
     lastBuilding.current = id;
     setPlanting(false);
     setPocketPlacement(null);
@@ -396,221 +356,129 @@ export function CavePanel() {
   }
   latestRef.current = { state, chooseBuildingSilent, moveBuilding, openSheet };
 
-  function computeHit(clientX: number, clientY: number, source: DragSource) {
-    const boardRect = boardRef.current?.getBoundingClientRect();
-    let target: GridPosition | null = null;
-    if (boardRect && clientX >= boardRect.left && clientX <= boardRect.right && clientY >= boardRect.top && clientY <= boardRect.bottom) {
-      const size = latestRef.current.state.caveGrid.length;
-      const col = Math.max(0, Math.min(size - 1, Math.floor(((clientX - boardRect.left) / boardRect.width) * size)));
-      const row = Math.max(0, Math.min(size - 1, Math.floor(((clientY - boardRect.top) / boardRect.height) * size)));
-      target = { row, col };
-    }
-    let overRecycle = false;
-    if (source.kind === 'cell') {
-      const recycleRect = recycleRef.current?.getBoundingClientRect();
-      const inRecycle = !!recycleRect &&
-        clientX >= recycleRect.left && clientX <= recycleRect.right &&
-        clientY >= recycleRect.top && clientY <= recycleRect.bottom;
-      overRecycle = inRecycle;
-    }
-    return { target, overRecycle };
+  function computeHit({ clientX: x, clientY: y }: PointerEvent, source: DragSource) {
+    const within = (element: HTMLElement | null) => {
+      const rect = element?.getBoundingClientRect();
+      return rect && x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom ? rect : null;
+    };
+    const board = within(boardRef.current);
+    const size = latestRef.current.state.caveGrid.length;
+    const target = board ? {
+      col: Math.floor(((x - board.left) / board.width) * size),
+      row: Math.floor(((y - board.top) / board.height) * size),
+    } : null;
+    return { target, overRecycle: source.kind === 'cell' && !!within(recycleRef.current) };
   }
 
   useEffect(() => {
     function handleMove(event: PointerEvent) {
-      const activeDrag = dragRef.current;
-      if (activeDrag) {
-        if (event.pointerId !== activeDrag.pointerId) return;
-        const { target, overRecycle } = computeHit(event.clientX, event.clientY, activeDrag.source);
-        const next: ActiveDrag = {
-          ...activeDrag,
-          x: event.clientX,
-          y: event.clientY,
-          target,
-          overRecycle,
-        };
-        dragRef.current = next;
-        setDrag(next);
-        return;
+      const pointer = dragRef.current ?? pendingRef.current;
+      if (!pointer || event.pointerId !== pointer.pointerId) return;
+      const { pointerId, source } = pointer;
+      const { clientX: x, clientY: y } = event;
+      if ('startX' in pointer) {
+        const dx = Math.abs(x - pointer.startX), dy = Math.abs(y - pointer.startY);
+        if (source.kind === 'palette' && pointer.pointerType !== 'mouse') {
+          // 横滑浏览画签，往上提才拿起；不要抢走横向滚动。
+          const top = pointer.dockTop ?? 0;
+          if (dx > 12 && dx > dy * 1.35 && y >= top - 4) {
+            pendingRef.current = null;
+            return;
+          }
+          if (y >= top + 6 && (dy < 8 || dy < dx * .7)) return;
+        } else if (Math.hypot(dx, dy) < (pointer.pointerType === 'mouse' ? 6 : 7)) return;
+        pendingRef.current = null;
+        suppressClickRef.current = true;
+        setHovered(null);
       }
-
-      const pending = pendingRef.current;
-      if (!pending || event.pointerId !== pending.pointerId) return;
-      const dx = event.clientX - pending.startX;
-      const dy = event.clientY - pending.startY;
-      const dist = Math.hypot(dx, dy);
-
-      if (pending.source.kind === 'palette' && pending.pointerType !== 'mouse') {
-        // Allow smooth horizontal swipe in wonder dock without hijacking into drag.
-        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.35 && event.clientY >= (pending.dockTop ?? 0) - 4) {
-          pendingRef.current = null;
-          return;
-        }
-        const draggedOutUp = pending.dockTop !== undefined && event.clientY < pending.dockTop + 6;
-        const verticalDrag = Math.abs(dy) >= 8 && Math.abs(dy) >= Math.abs(dx) * 0.7;
-        if (!draggedOutUp && !verticalDrag) return;
-      } else {
-        const threshold = pending.pointerType === 'mouse' ? 6 : 7;
-        if (dist < threshold) return;
-      }
-
-      pendingRef.current = null;
-      suppressClickRef.current = true;
-      const { target, overRecycle } = computeHit(event.clientX, event.clientY, pending.source);
-      const started: ActiveDrag = {
-        pointerId: pending.pointerId,
-        source: pending.source,
-        x: event.clientX,
-        y: event.clientY,
-        target,
-        overRecycle,
-      };
-      dragRef.current = started;
-      setDrag(started);
-      setHovered(null);
+      const next = { pointerId, source, x, y, ...computeHit(event, source) };
+      dragRef.current = next;
+      setDrag(next);
     }
 
-    function finishDrag(event: PointerEvent, cancelled: boolean) {
-      const activeDrag = dragRef.current;
-      if (pendingRef.current?.pointerId === event.pointerId) {
-        pendingRef.current = null;
-      }
-      if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
-
+    function clearDrag() {
+      pendingRef.current = null;
       dragRef.current = null;
       setDrag(null);
-      window.setTimeout(() => {
-        suppressClickRef.current = false;
-      }, 0);
+      window.setTimeout(() => { suppressClickRef.current = false; }, 0);
+    }
 
-      if (cancelled) return;
-
-      const { state: s, chooseBuildingSilent: selectB, moveBuilding: swap } = latestRef.current;
-      const { source } = activeDrag;
-      const { target, overRecycle } = computeHit(event.clientX, event.clientY, source);
-
+    function finishDrag(event: PointerEvent) {
+      if (pendingRef.current?.pointerId === event.pointerId) pendingRef.current = null;
+      const active = dragRef.current;
+      if (!active || event.pointerId !== active.pointerId) return;
+      clearDrag();
+      if (event.type === 'pointercancel') return;
+      const { state: s, chooseBuildingSilent: select, moveBuilding: swap, openSheet: show } = latestRef.current;
+      const { source } = active;
+      const { target, overRecycle } = computeHit(event, source);
       if (source.kind === 'palette') {
         if (target && !s.caveGrid[target.row][target.col].buildingId) {
-          selectB(source.buildingId);
+          select(source.buildingId);
           setPending(target);
           setSelected(target);
         }
       } else if (overRecycle) {
         if (source.buildingId === POCKET_CORE_BUILDING) {
-          if (s.stowPocket(source.row, source.col)) {
-            s.saveNow();
-            setSelected(null);
-          }
+          if (s.stowPocket(source.row, source.col)) { s.saveNow(); setSelected(null); }
         } else {
-          // 拖出阵盘不是拆除授权，松手只进入二次确认。
+          // 拖离阵盘不可直接拆除；仅拖入回收区才显示二次确认。
           setSelected({ row: source.row, col: source.col });
-          latestRef.current.openSheet('cave:reclaim');
+          show('cave:reclaim');
         }
-      } else if (target && (target.row !== source.row || target.col !== source.col)) {
-        swap(source, target);
-      }
+      } else if (target && !samePos(target, source)) swap(source, target);
     }
 
-    const onUp = (event: PointerEvent) => finishDrag(event, false);
-    const onCancel = (event: PointerEvent) => finishDrag(event, true);
-
     window.addEventListener('pointermove', handleMove, { passive: true });
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onCancel);
+    window.addEventListener('pointerup', finishDrag);
+    window.addEventListener('pointercancel', finishDrag);
+    window.addEventListener('blur', clearDrag);
     return () => {
       window.removeEventListener('pointermove', handleMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onCancel);
+      window.removeEventListener('pointerup', finishDrag);
+      window.removeEventListener('pointercancel', finishDrag);
+      window.removeEventListener('blur', clearDrag);
     };
   }, []);
 
-  function startPalettePointer(event: ReactPointerEvent, buildingId: string) {
-    if (event.button !== 0 && event.pointerType === 'mouse') return;
+  function startPointer(event: ReactPointerEvent, source: DragSource) {
+    if (moving || templatePreview || dragRef.current || pendingRef.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
     pendingRef.current = {
-      pointerId: event.pointerId,
-      pointerType: event.pointerType,
-      startX: event.clientX,
-      startY: event.clientY,
-      source: { kind: 'palette', buildingId },
-      dockTop: dockRef.current?.getBoundingClientRect().top,
+      pointerId: event.pointerId, pointerType: event.pointerType, source,
+      startX: event.clientX, startY: event.clientY,
+      dockTop: source.kind === 'palette' ? dockRef.current?.getBoundingClientRect().top : undefined,
     };
   }
 
-  function startCellPointer(event: ReactPointerEvent, cell: CaveCellState) {
-    if (moving || !cell.buildingId || templatePreview) return;
-    if (event.button !== 0 && event.pointerType === 'mouse') return;
-    pendingRef.current = {
-      pointerId: event.pointerId,
-      pointerType: event.pointerType,
-      startX: event.clientX,
-      startY: event.clientY,
-      source: {
-        kind: 'cell',
-        row: cell.row,
-        col: cell.col,
-        buildingId: cell.buildingId,
-        level: cell.level,
-        pocketCoreId: cell.pocketCoreId,
-      },
-    };
-  }
-
-  // Live preview calculation (supports drag placement, drag swap, and keyboard/hover preview)
+  // 点击、拖动和键盘共用一次推演，永远不写回存档。
   const previewState = useMemo(() => {
-    const active = (drag || moving) ? landing : (pending ?? hovered ?? selected);
-    const emptyResult = {
-      summary: cave,
-      focusPositions: active ? [active] : [] as GridPosition[],
-      newlyActivated: [] as CaveFormationId[],
-      brokenFormations: [] as CaveFormationId[],
-      isSimulated: false,
+    const active = drag || moving ? landing : pending ?? hovered ?? selected;
+    const idle = {
+      summary: cave, focusPositions: active && !drag?.overRecycle ? [active] : [],
+      newlyActivated: [] as CaveFormationId[], brokenFormations: [] as CaveFormationId[], isSimulated: false,
     };
-
-    const currentIds = new Set(cave.formations.map((f) => f.id));
-
-    if (drag || moving) {
-      if (!landing || drag?.overRecycle) return { ...emptyResult, focusPositions: [] };
-      const { row, col } = landing;
-      if (drag?.source.kind === 'palette') {
-        const simGrid = withPlacement(state.caveGrid, buildCaveCell(row, col, drag.source.buildingId, state.lastSavedAt));
-        if (!simGrid) return emptyResult;
-        const sim = evaluateCaveGrid(simGrid, rules);
-        const newlyActivated = sim.formations.map((f) => f.id).filter((id) => !currentIds.has(id));
-        return { summary: sim, focusPositions: [landing], newlyActivated, brokenFormations: [], isSimulated: true };
-      }
-
-      // 拖动、点选、键盘推演必须与实际换位使用同一个阵盘。
-      if (!origin || samePos(origin, landing)) return emptyResult;
-      const toCell = occupied.get(cavePositionKey(landing));
-      const simGrid = moveCaveFootprint(state.caveGrid, origin, landing);
-      if (!simGrid) return emptyResult;
-      const sim = evaluateCaveGrid(simGrid, rules);
-      const simIds = new Set(sim.formations.map((f) => f.id));
-      const newlyActivated = sim.formations.map((f) => f.id).filter((id) => !currentIds.has(id));
-      const brokenFormations = cave.formations.map((f) => f.id).filter((id) => !simIds.has(id));
-      const focusPositions = [toCell && !samePos(toCell, origin) ? toCell : landing, origin];
-      return { summary: sim, focusPositions, newlyActivated, brokenFormations, isSimulated: true };
+    if (!active || drag?.overRecycle) return idle;
+    let grid: CaveCellState[][] | null;
+    let focusPositions: GridPosition[] = [active];
+    if (origin) {
+      if (samePos(origin, active)) return idle;
+      grid = moveCaveFootprint(state.caveGrid, origin, active);
+      const owner = occupied.get(cavePositionKey(active));
+      focusPositions = [owner && !samePos(owner, origin) ? owner : active, origin];
+    } else if (pocketPlacement !== null) {
+      grid = placePocketCore(state, pocketPlacement, active.row, active.col);
+    } else {
+      const id = drag?.source.kind === 'palette' ? drag.source.buildingId : buildSelection;
+      if (!id || templatePreview) return idle;
+      grid = withPlacement(state.caveGrid, buildCaveCell(active.row, active.col, id, state.lastSavedAt));
+      focusPositions = footprintAt(id, active);
     }
-
-    if (!active || (!buildSelection && pocketPlacement === null)) return emptyResult;
-    const activeCell = state.caveGrid[active.row][active.col];
-    if (pocketPlacement !== null) {
-      const corePreview = placePocketCore(state, pocketPlacement, active.row, active.col);
-      if (corePreview) {
-        const sim = evaluateCaveGrid(corePreview, rules);
-        const newlyActivated = sim.formations.map((f) => f.id).filter((id) => !currentIds.has(id));
-        return { summary: sim, focusPositions: [active], newlyActivated, brokenFormations: [], isSimulated: true };
-      }
-    }
-    if (!activeCell.buildingId && state.selectedBuildingId && !planting && pocketPlacement === null) {
-      const simGrid = withPlacement(state.caveGrid, buildCaveCell(active.row, active.col, state.selectedBuildingId, state.lastSavedAt));
-      if (!simGrid) return emptyResult;
-      const sim = evaluateCaveGrid(simGrid, rules);
-      const newlyActivated = sim.formations.map((f) => f.id).filter((id) => !currentIds.has(id));
-      return { summary: sim, focusPositions: footprintAt(state.selectedBuildingId, active), newlyActivated, brokenFormations: [], isSimulated: true };
-    }
-    return emptyResult;
-  }, [cave, buildSelection, pending, drag, hovered, occupied, pocketPlacement, planting, rules, selected, state, moving, origin, landing]);
+    if (!grid) return idle;
+    const summary = evaluateCaveGrid(grid, rules);
+    const added = (a: CaveEvalSummary, b: CaveEvalSummary) => a.formations
+      .filter(({ id }) => !b.formations.some(other => other.id === id)).map(({ id }) => id);
+    return { summary, focusPositions, newlyActivated: added(summary, cave), brokenFormations: added(cave, summary), isSimulated: true };
+  }, [cave, buildSelection, pending, drag, hovered, occupied, pocketPlacement, rules, selected, state, moving, origin, landing, templatePreview]);
 
   const isFocusPos = (pos: GridPosition) => previewState.focusPositions.some((p) => samePos(p, pos));
   const baseRelationKeys = useMemo(
@@ -625,13 +493,13 @@ export function CavePanel() {
   const canUpgradeLeyline = state.realmIndex >= SINK_CURVES.leyline.realm &&
     Number.isSafeInteger(leylineCost) && state.spiritStones >= leylineCost;
 
-  // Next-level upgrade preview for currently open cell detail sheet
+  // 仅打开详情时推演升阶，避免每次拖动都多算一遍。
   const cellUpgradePreview = useMemo(() => {
     if (sheet !== 'cave:cell' || !selectedCell?.buildingId || selectedCell.buildingId === POCKET_CORE_BUILDING) return null;
     const level = selectedCell.level ?? 1;
     const currEval = cave.cells[selectedCell.row][selectedCell.col];
     if (level >= MAX_BUILDING_LEVEL) {
-      return { level, maxed: true as const, currEval };
+      return { maxed: true as const };
     }
     const cost = caveUpgradeCost(state, selectedCell.buildingId, level);
     const simGrid = state.caveGrid.map((line, r) => line.map((c, ci) => (
@@ -642,17 +510,13 @@ export function CavePanel() {
       .map((attr) => ({
         id: attr,
         label: ATTRIBUTE_LABELS[attr],
-        curr: currEval.attributes[attr] ?? 0,
         delta: (nextEval.attributes[attr] ?? 0) - (currEval.attributes[attr] ?? 0),
       }))
       .filter((item) => item.delta > 0.05);
     return {
-      level,
       maxed: false as const,
       cost,
       canAfford: state.qi >= cost.qi && state.spiritStones >= cost.stones,
-      currEval,
-      nextEval,
       qiDelta: nextEval.qiPerSec - currEval.qiPerSec,
       spiritDelta: nextEval.spiritPerSec - currEval.spiritPerSec,
       stonesDelta: nextEval.stonesPerSec - currEval.stonesPerSec,
@@ -667,20 +531,33 @@ export function CavePanel() {
 
   function handleDockTileClick(buildingId: string) {
     if (suppressClickRef.current) return;
-    const isAlreadySelected = mode === 'build' && !templatePreview && !planting && pocketPlacement === null && state.selectedBuildingId === buildingId;
+    const isAlreadySelected = !templatePreview && buildSelection === buildingId;
     if (isAlreadySelected) openSheet(`cave:building:${buildingId}`);
     else chooseBuildingSilent(buildingId);
   }
 
   function chooseSeed(id: string) {
     setTemplatePreview(null);
-    if (!state.selectedBuildingId) state.selectBuilding(lastBuilding.current);
     state.selectSeed(id);
+    setMoving(null);
+    setPinned(null);
+    setDraftBuilding(null);
     setPending(null);
     setMode('garden');
     setPlanting(true);
     setPocketPlacement(null);
     closeSheet();
+  }
+
+  function sowingCost(herb: HerbConfig) {
+    if (herb.id === 'green_spirit_grass' && state.sectLegacySupplies.grass > 0) return '传承种子 1 枚';
+    return state.bazaar.seeds[herb.id] > 0 ? '种子 1 枚' : `${herbSeedPrice(herb, state)} 灵石`;
+  }
+
+  function sow(row: number, col: number) {
+    // 旧档可停在拆除态；播种前务必选回一座实际可选的基础建筑。
+    if (!useGameStore.getState().selectedBuildingId) state.selectBuilding('herb_plot');
+    state.clickCaveCell(row, col);
   }
 
   function canSow(cell: CaveCellState) {
@@ -708,15 +585,13 @@ export function CavePanel() {
     if (!cell.buildingId) {
       if (mode === 'study' && !guided) return;
       if (!planting || guided) {
-        const buildId = state.selectedBuildingId ?? lastBuilding.current;
-        if (mode !== 'build' || !state.selectedBuildingId) chooseBuildingSilent(buildId);
+        if (!buildSelection) chooseBuildingSilent(state.selectedBuildingId ?? lastBuilding.current);
         setPending(cell);
       }
       return;
     }
     if ((planting || guided) && canSow(cell)) {
-      if (!state.selectedBuildingId) state.selectBuilding(lastBuilding.current);
-      state.clickCaveCell(row, col);
+      sow(row, col);
       leaveTools();
       return;
     }
@@ -731,9 +606,23 @@ export function CavePanel() {
     setPocketPlacement(null);
     setPlanting(false);
     setMode(next);
+    setDraftBuilding(null);
     setSelected(null);
     setHovered(null);
   }
+
+  useEffect(() => {
+    // 同一存档可连续从主线回到阵盘，原来的试摆或换位不能盖住这次的引路目标。
+    if (guide && !guide.sheet) leaveTools();
+  }, [guide]);
+
+  // 满盘时，先照亮一座未播种的普通建筑。轻点只打开详情，仍由玩家择位、再确认。
+  const reclaimTarget = (() => {
+    if (guide?.anchor !== 'cave-remove' || sheet) return;
+    const buildings = state.caveGrid.flat().filter(c => c.buildingId && c.pocketCoreId === undefined);
+    return buildings.find(c => c.buildingId && !c.farm?.herbId && CAVE_BUILDING_MAP[c.buildingId].category === 'base')
+      ?? buildings.find(c => c.farm?.keptSec === undefined) ?? buildings[0];
+  })();
 
   useEffect(() => {
     if (formationOpen || (!pending && !moving) || sheet || drag) return;
@@ -762,131 +651,72 @@ export function CavePanel() {
     }
   }
 
+  const qiDelta = previewState.summary.totalQiPerSec - cave.totalQiPerSec;
   const stageBanner = (() => {
-    const qiDelta = previewState.summary.totalQiPerSec - cave.totalQiPerSec;
-    if (origin && !drag?.overRecycle) {
-      if (!landing || samePos(landing, origin)) return { tone: 'neutral' as const, text: dragged ? '拖到阵盘内试摆 · 松手换位' : '点一格试摆 · 换位不耗灵石' };
-      if (!previewState.isSimulated) return { tone: 'warn' as const, text: '此处放不下，请换一格' };
+    const hint = (text: string, tone = 'neutral') => ({ text, tone });
+    if (dragged && drag?.overRecycle) {
+      if (cherished) return hint('田里留着珍株，不能拆', 'warn');
+      const refund = caveDemolitionRefund(state.caveGrid[dragged.row][dragged.col]);
+      return hint(dragged.buildingId === POCKET_CORE_BUILDING ? '松手收起洞天核' : `松手后确认拆除，返 ${formatNumber(refund)} 灵石`, 'danger');
+    }
+    if (origin) {
+      if (!landing || samePos(landing, origin)) return hint(dragged ? '拖到阵盘内，松手换位' : '点另一格试摆，换位免费');
+      if (!previewState.isSimulated) return hint('这里放不下，请换一处', 'warn');
       const changes = [...previewState.newlyActivated.map(id => '成' + FORMATION_SHORT[id]),
         ...previewState.brokenFormations.map(id => '散' + FORMATION_SHORT[id])];
-      return { tone: (qiDelta < 0 || previewState.brokenFormations.length) ? 'warn' as const : 'ready' as const,
-        text: '全阵 ' + rate(cave.totalQiPerSec) + ' → ' + rate(previewState.summary.totalQiPerSec) + '/秒' +
-          (changes.length ? ' · ' + changes.join('、') : '') };
+      return hint(changes.join('、') || '换位后', qiDelta < 0 || previewState.brokenFormations.length ? 'warn' : 'ready');
     }
-    if (drag) {
-      const b = CAVE_BUILDING_MAP[drag.source.buildingId];
-      if (drag.source.kind === 'cell' && drag.overRecycle) {
-        if (cherished) return { tone: 'warn' as const, text: '此田留有珍株，不可拆除' };
-        const refund = caveDemolitionRefund(state.caveGrid[drag.source.row][drag.source.col]);
-        return {
-          tone: 'danger' as const,
-          text: drag.source.buildingId === POCKET_CORE_BUILDING
-            ? '松手收起洞天核'
-            : `松手进入拆除确认 · 可返 ${formatNumber(refund)} 灵石`,
-        };
-      }
-      if (previewState.brokenFormations.length > 0) {
-        return { tone: 'warn' as const, text: '将散 · ' + previewState.brokenFormations.map(id => CAVE_FORMATIONS[id].name).join('、') };
-      }
-      if (previewState.newlyActivated.length > 0) {
-        return {
-          tone: 'formation' as const,
-          text: `✦ 成【${CAVE_FORMATIONS[previewState.newlyActivated[0]].name}】${Math.abs(qiDelta) >= 0.05 ? ` · 聚灵 ${signedGain(qiDelta)}/秒` : ''}`,
-        };
-      }
-      if (drag.source.kind === 'palette' && drag.target) {
-        if (!previewState.isSimulated) return { tone: 'warn' as const, text: '此处余地不足' };
-        if (b && state.spiritStones < buildingPrice(b.id)) return { tone: 'warn' as const, text: `灵石不足（需 ${buildingPrice(b.id)}）` };
-        return {
-          tone: 'ready' as const,
-          text: `落此格 · 聚灵 ${signedGain(qiDelta)}/秒`,
-        };
-      }
-      return { tone: 'neutral' as const, text: '拖往阵盘空地' };
-    }
-    if (dropRipple && !pending) return { tone: 'ready' as const, text: '阵脉已通 · 全阵聚灵 ' + rate(cave.totalQiPerSec) + '/秒' };
-    if (previewTemplate) return { tone: 'formation' as const, text: `预览 · ${previewTemplate.name}` };
-    if (pending && buildSelection && !candidate) return { tone: 'warn' as const, text: '此处余地不足，请另选空地' };
-    if (buildSelection && (previewState.isSimulated || placementHints.length > 0)) {
-      const best = placementHints[0];
-      const qi = previewState.isSimulated ? qiDelta : best.qiDelta;
-      const formation = previewState.isSimulated ? previewState.newlyActivated[0] : best.formations[0];
-      return {
-        tone: formation ? 'formation' as const : 'ready' as const,
-        text: previewState.isSimulated
-          ? (formation ? `✦ 成【${CAVE_FORMATIONS[formation].name}】 · 聚灵 ${signedGain(qi)}/秒` : `落此格 · 聚灵 ${signedGain(qi)}/秒`)
-          : `推荐位 · 聚灵 ${signedGain(qi)}/秒${formation ? ` · ✦ 成【${CAVE_FORMATIONS[formation].name}】` : ''}`,
-      };
-    }
-    if (previewState.newlyActivated.length > 0) {
-      return {
-        tone: 'formation' as const,
-        text: `✦ 成【${CAVE_FORMATIONS[previewState.newlyActivated[0]].name}】`,
-      };
-    }
-    if (pocketPlacement !== null) return { tone: 'ready' as const, text: '点选空地嵌入掌中洞天核' };
-    if (planting) return { tone: 'ready' as const, text: `待播 · ${seed.name}` };
-    const chosen = CAVE_BUILDING_MAP[state.selectedBuildingId ?? lastBuilding.current];
-    return { tone: 'neutral' as const, text: `布阵 · ${BUILDING_SHORT_NAMES[chosen?.id ?? ''] ?? chosen?.name ?? '灵泉'}` };
+    if (previewTemplate) return hint('预览 · ' + previewTemplate.name, 'formation');
+    if (pocketPlacement !== null) return hint('点空地，嵌入掌中洞天核', 'ready');
+    if (planting) return hint(`点灵田播下${seed.name}，替换原作物`, 'ready');
+    if (dropRipple && !pending && !drag) return hint(`聚灵 ${rate(cave.totalQiPerSec)}/秒`, 'ready');
+    if (drag && !drag.target) return hint('拖到一处空地');
+    if (pending && !candidate || drag?.target && !previewState.isSimulated) return hint('这里放不下，请换一处', 'warn');
+    const id = drag?.source.kind === 'palette' ? drag.source.buildingId : buildSelection;
+    if (!id) return hint('');
+    if (drag?.target && state.spiritStones < buildingPrice(id)) return hint(`灵石不足，需 ${buildingPrice(id)} 灵石`, 'warn');
+    const best = placementHints[0];
+    if (!previewState.isSimulated && !best) return hint(`选一处空地放${BUILDING_SHORT_NAMES[id]}`);
+    const formation = previewState.isSimulated ? previewState.newlyActivated[0] : best.formations[0];
+    const qi = previewState.isSimulated ? qiDelta : best.qiDelta;
+    const label = formation ? '成' + CAVE_FORMATIONS[formation].name : previewState.isSimulated ? '此处' : '推荐位';
+    return hint(`${label} · 聚灵 ${signedGain(qi)}/秒`, qi < 0 ? 'warn' : formation ? 'formation' : 'ready');
   })();
 
   const ghostBuilding = drag ? CAVE_BUILDING_MAP[drag.source.buildingId] : null;
   const activeFormationSet = useMemo(() => new Set(cave.formations.map((f) => f.id)), [cave.formations]);
   const clueAnchor = state.daoClues.find(({ dao }) => dao === 'cave_world')?.anchor;
-  const guides = useMemo(() => formationGuides(order, cave.cycleMultiplier), [order, cave.cycleMultiplier]);
+  const guides = sheet === 'cave:layout' ? formationGuides(order, cave.cycleMultiplier, visible.pocket)
+    .filter(({ id }) => activeFormationSet.has(id) ||
+      (id !== 'reverse_bane' || rules.reverseBane) && (id !== 'celestial_palace' || visible.wonders)) : [];
 
   return (
     <SceneFrame variant="cave" title={caveTitle} status={<>
-      <span className="ink-tag num-tabular"><Gem size={13} aria-hidden="true" />{formatNumber(state.spiritStones)}</span>
-      <span className="ink-tag num-tabular"><Droplets size={13} aria-hidden="true" />+{rate(cave.totalQiPerSec)}/秒</span>
-      {cave.formations.length > 0 && (
-        <button type="button" className="ink-tag ink-tag-gold cave-formation-tag"
-          onClick={() => openSheet('cave:layout')} title="打开阵法参谋">
-          <Sparkles size={12} aria-hidden="true" />{cave.formations.length} 阵
-        </button>
-      )}
+      <span className="cave-tally" title="灵石"><Gem size={14} aria-hidden="true"/><CraftCueText kind="number">{formatNumber(state.spiritStones)}</CraftCueText></span>
+      <span className="cave-tally" title="洞府聚灵"><Droplets size={14} aria-hidden="true"/><CraftCueText kind="benefit">+{rate(cave.totalQiPerSec)}/秒</CraftCueText></span>
     </>} tools={
       <div className="cave-toolset" ref={dockRef}>
-        <div className="cave-dock-bar">
-          <div className="cave-dock-actions">
-            <button type="button" className="ink-action wfl-entry" data-cave-entry="" aria-haspopup="dialog"
-              title="护山大阵 · 守过五关，点亮五脉" onClick={() => setFormationOpen(true)}>
-              <svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor">
-                <circle cx="13" cy="13" r="11" strokeDasharray="11.5 2.3" />
-                <path d="m13 4 8.5 6-3.2 10.2H7.7L4.5 10Z M13 4l5.3 16.2L4.5 10h17L7.7 20.2Z" />
-              </svg>
-              演阵御潮
-            </button>
-            <button className="ink-action" aria-pressed={!resting && mode === 'build'} onClick={() => resting ? chooseBuildingSilent(lastBuilding.current) : leaveTools()}>{resting ? '营造' : '收起'}</button>
-            <button className="ink-action" aria-pressed={mode === 'study'} onClick={() => leaveTools(mode === 'study' ? 'garden' : 'study')}>观阵</button>
-            <button
-              type="button"
-              className={`ink-action sink-level-btn ${canUpgradeLeyline ? 'has-upgrade-dot' : ''}`}
-              data-guide="leyline-sink"
-              aria-label={leylineLevel > 0 ? `地脉温养，当前第 ${leylineLevel} 重${canUpgradeLeyline ? '，可升级' : ''}` : `地脉温养${canUpgradeLeyline ? '，可升级' : ''}`}
-              onClick={() => openSheet('cave:leyline')}
-            >
-              {leylineLevel > 0 ? `地脉 · ${leylineLevel}重` : '地脉温养'}
-              {canUpgradeLeyline && <span className="sink-ready-dot is-jade" aria-hidden="true" />}
-            </button>
-            {caveExpansionUnlocked(state) && <button className="ink-action" onClick={() => openSheet('cave:expansion')}>{boardSize === 6 ? '六方' : '拓府'}</button>}
-            {caveWondersUnlocked(state) && <button className="ink-action" onClick={() => openSheet('cave:wonders')}>奇观</button>}
-            <button type="button" className="ink-action" data-guide="cave-seed" aria-pressed={planting} onClick={() => openSheet('cave:seeds')}>
-              <Sprout size={14} aria-hidden="true" />种子
-            </button>
-            <button type="button" className="ink-action" onClick={() => openSheet('cave:layout')}>
-              <Grid2X2 size={14} aria-hidden="true" />阵法参谋{cave.formations.length > 0 ? ` ${cave.formations.length}` : ''}
-            </button>
-            {canUseCaveBlueprint(state) && (
-              <button type="button" className="ink-action" onClick={() => openSheet('cave:blueprint')}>阵图</button>
-            )}
-            {canSeePocket && (
-              <button type="button" className="ink-action" aria-label="掌中洞天" aria-pressed={pocketPlacement !== null}
-                onClick={() => openSheet('cave:pocket')}><Orbit size={14} aria-hidden="true" />洞天核</button>
-            )}
-          </div>
-          {state.realmIndex >= 7 && !canSeePocket && <span className="progression-whisper">炼虚启掌中洞天</span>}
-        </div>
+        <nav className="cave-tools" aria-label="洞府">
+          <button type="button" data-cave-tool="build" aria-pressed={!!buildSelection}
+            onClick={() => resting ? chooseBuildingSilent(lastBuilding.current) : leaveTools()}>{resting ? '营造' : '收起'}</button>
+          <button type="button" data-cave-tool="study" aria-pressed={mode === 'study'}
+            onClick={() => leaveTools(mode === 'study' ? 'garden' : 'study')}>观阵</button>
+          <button type="button" className="wfl-entry" data-cave-entry="" aria-haspopup="dialog"
+            title="护山大阵 · 守过五关，点亮五脉" aria-label="护山大阵 · 演阵御潮" onClick={() => setFormationOpen(true)}>
+            <svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor">
+              <circle cx="13" cy="13" r="11" strokeDasharray="11.5 2.3" />
+              <path d="m13 4 8.5 6-3.2 10.2H7.7L4.5 10Z M13 4l5.3 16.2L4.5 10h17L7.7 20.2Z" />
+            </svg>
+            护山大阵
+          </button>
+          <button type="button" data-cave-tool="layout" aria-haspopup="dialog"
+            aria-label={`阵谱 · 阵法参谋，已成 ${cave.formations.length} 阵`} onClick={() => openSheet('cave:layout')}>阵谱</button>
+          {guide?.anchor === 'leyline-sink' && !sheet
+            ? <button type="button" data-cave-tool="leyline" data-guide="leyline-sink" aria-label="地脉温养"
+                onClick={() => openSheet('cave:leyline')}>地脉</button>
+            : <button type="button" data-cave-tool="archive" aria-haspopup="dialog"
+                onClick={() => openSheet('cave:archive')}>府藏</button>}
+        </nav>
 
         {drag?.source.kind === 'cell' && (
           <div className="cave-drag-guide">
@@ -898,31 +728,30 @@ export function CavePanel() {
             </div>}
           </div>
         )}
-        {buildSelection && <><div className="cave-building-tabs" role="group" aria-label="建筑用途">
+        {buildSelection && <>{groups.length > 1 && <div className="cave-building-tabs" role="group" aria-label="建筑用途">
           {groups.map((group) => (
             <button key={group} type="button" aria-pressed={activeGroup === group}
               onClick={() => setBuildingGroup(group)}>{BUILDING_GROUPS[group]}</button>
           ))}
-        </div>
+        </div>}
         <div className="cave-dock-stage">
             <div ref={horizontalWheelRef} className={`cave-tools-strip ${activeGroup === 'base' ? 'is-basic' : 'is-wonder'}`} data-local-scroll aria-label="洞府建筑">
               {visibleBuildings.map((building) => {
                 const copies = state.bazaar.blueprints[building.id] ?? 0;
                 const cost = buildingPrice(building.id);
                 const affordable = state.spiritStones >= cost;
-                const selectedNow = !planting && pocketPlacement === null && state.selectedBuildingId === building.id;
+                const selectedNow = buildSelection === building.id;
                 return (
                   <ItemTile
                     key={building.id}
-                    glyph={buildingGlyph(building)} artwork={<Garden id={building.id} stage={-1}/>}
+                    glyph={buildingGlyph(building)} artwork={<Garden id={building.id} stage={building.id === 'herb_plot' ? 3 : -1}/>}
                     name={`${building.name}（${cost}灵石）`}
                     short={BUILDING_SHORT_NAMES[building.id] ?? building.name}
-                    roleLabel={building.shortRole}
-                    badge={cost}
+                    badge={<CraftCueText kind={affordable ? 'number' : 'risk'}>{cost}</CraftCueText>}
                     rank={building.secondaryElement ? 'mythic' : building.blueprint ? 'epic' : undefined}
                     marked={selectedNow ? 'active' : !affordable ? 'locked' : undefined}
                     className={`cave-dock-tile ${drag?.source.kind === 'palette' && drag.source.buildingId === building.id ? 'is-dragging' : ''}`}
-                    onPointerDown={(event) => startPalettePointer(event, building.id)}
+                    onPointerDown={(event) => startPointer(event, { kind: 'palette', buildingId: building.id })}
                     onClick={() => handleDockTileClick(building.id)}
                     title={`${building.name}${copies > 1 ? ` · 图纸×${copies}` : ''} · 拖拽落位或点选`}
                   />
@@ -936,10 +765,12 @@ export function CavePanel() {
         <LivingFormation onClose={closeFormation} />
       </Suspense>}
       <div className={`cave-stage ${resting ? 'garden-view' : 'garden-plan'}`}>
-        <div className={`cave-mode-banner is-${stageBanner.tone}`} role="status" aria-live="polite">
-          {origin ? <div className="cave-craft-rail">
-            <span>{stageBanner.text}</span>
-            {previewState.isSimulated && <strong className="cave-net" data-v8-cave="net">净 {signedGain(previewState.summary.totalQiPerSec - cave.totalQiPerSec)}/秒</strong>}
+        <div className={`cave-mode-banner is-${stageBanner.tone}`}>
+          {origin ? <div className="cave-craft-rail" role="status">
+            <CaveCue text={stageBanner.text} tone={stageBanner.tone === 'warn' || stageBanner.tone === 'danger' ? 'risk' : undefined} />
+            {previewState.isSimulated && <strong data-v8-cave="net">
+              <CaveCue text={`净 ${signedGain(qiDelta)}/秒`} tone={qiDelta < 0 ? 'risk' : 'benefit'} />
+            </strong>}
             {moving && <>
               <button type="button" className="ink-action" onClick={() => leaveTools()}>取消</button>
               <button type="button" className="ink-primary" data-v8-cave="confirm" disabled={!pinned || !previewState.isSimulated}
@@ -947,30 +778,44 @@ export function CavePanel() {
             </>}
           </div> : resting && !drag ? <>
             <div className="cave-craft-rail">
+              <button type="button" data-guide="cave-seed" className="cave-home-action" aria-label="灵田选种"
+                onClick={() => openSheet('cave:seeds')}>
+                <Sprout size={17} aria-hidden="true"/>灵田 · 选种
+              </button>
               <button type="button" className="cave-home-action" data-v8-cave="auto" aria-pressed={care.autoGather}
                 onClick={() => state.tendCave({ type: 'auto' })}>
-                <Sprout size={15} aria-hidden="true"/>成熟自动归仓 <b>{care.autoGather ? '开' : '关'}</b>
+                自动归仓 <b>{care.autoGather ? '开' : '关'}</b>
               </button>
-              {!care.autoGather && <button type="button" className="cave-home-action" data-v8-cave="gather" disabled={!ripe}
-                onClick={() => state.tendCave({ type: 'gather' })}>{ripe ? '采收 ' + ripe + ' 田' : '待成熟'}</button>}
-              <button type="button" className="cave-home-action" data-v8-cave="decor"
-                onClick={() => openSheet('cave:decor')}>添景 <b>{care.decor.length}/2</b></button>
+              {!care.autoGather && growth.length > 0 && <button type="button" className="cave-home-action" data-v8-cave="gather"
+                disabled={!ripe} title={ripe ? '采收成熟灵草' : '长得最快的一畦'} onClick={() => state.tendCave({ type: 'gather' })}>
+                {ripe ? <CaveCue text={`采收 ${ripe} 田`} /> : <CaveCue text={`已长 ${Math.floor(Math.max(...growth) * 100)}%`} />}
+              </button>}
               {inverse && <button type="button" className="cave-home-action" data-v8-cave="undo" aria-label="撤回上次换位"
                 onClick={() => moveBuilding(inverse.from, inverse.to, true)}>↶ 撤回</button>}
             </div>
-            <div className="cave-home-whisper">{dropRipple ? stageBanner.text : receipt && care.autoGather ? '新收入仓 · ' + receipt
-              : kept.length ? '留养 ' + kept.length + ' 株 · 采收不动珍株'
-              : '拖动换位 · 点灵田可留养珍株'}</div>
-          </> : mode === 'study' && !drag ? order.map(e => ELEMENT_META[e].label).join(' → ') + ' · 实线生 · 虚线克 · 金线共鸣'
-            : stageBanner.text}
+            <div className="cave-home-whisper" role="status">{dropRipple ? <CaveCue text={stageBanner.text} tone="benefit" />
+              : receipt ? <CaveCue text={`入仓 · ${receipt}`} tone="benefit" />
+              : reclaimTarget ? '点建筑看返还 · 拆前需确认'
+              : kept.length ? <CaveCue text={`留养 ${kept.length} 株，采收不伤根`} />
+              : unplanted ? '选好种子，点空田播种' : plots.length ? '拖动换位 · 点灵田留养'
+              : occupied.size === boardSize ** 2 ? '点建筑，腾一格建灵田' : '点空地，建一畦灵田'}</div>
+          </> : mode === 'study' && !drag ? <div className="cave-craft-rail">
+            <CraftCueText kind="benefit">实线相生</CraftCueText>
+            <CraftCueText kind="risk">虚线相克</CraftCueText>
+            <span>金线共鸣</span>
+          </div> : <span role="status">
+            <CaveCue text={stageBanner.text} tone={stageBanner.tone === 'ready' || stageBanner.tone === 'formation' ? 'benefit'
+              : stageBanner.tone === 'neutral' ? undefined : 'risk'} />
+          </span>}
           {!drag && candidate && proposal && <div className="plot-details" data-local-scroll>
             {focusedRelations.map(({from,to,kind,delta}) => {
               const name = (pos: GridPosition) => BUILDING_SHORT_NAMES[coverage.some(point => samePos(pos,point)) ? proposal.id : occupied.get(cavePositionKey(pos))?.buildingId ?? ''];
-              return <span key={cavePositionKey(from)+kind+cavePositionKey(to)}>{name(from)}{kind==='generate'?'生':kind==='counter'?'克':'应'}{name(to)} {signedGain(delta*100)}%</span>;
+              return <CaveCue key={cavePositionKey(from)+kind+cavePositionKey(to)} tone={kind === 'counter' ? 'risk' : 'benefit'}
+                text={`${name(from)}${kind === 'generate' ? '生' : kind === 'counter' ? '克' : '应'}${name(to)} ${signedGain(delta*100)}%`} />;
             })}
-            <span>全阵 {rate(cave.totalQiPerSec)} → {rate(previewState.summary.totalQiPerSec)}/秒</span>
-            {!!candidate.spiritDelta && <span>神识 {signedGain(candidate.spiritDelta)}/秒</span>}
-            {!!candidate.warmthDelta && <span>温养 {signedGain(candidate.warmthDelta)}/秒</span>}
+            <span><CaveCue text={`全阵 ${rate(cave.totalQiPerSec)} → ${rate(previewState.summary.totalQiPerSec)}/秒`} /></span>
+            {!!candidate.spiritDelta && <CaveCue text={`神识 ${signedGain(candidate.spiritDelta)}/秒`} tone={candidate.spiritDelta < 0 ? 'risk' : 'benefit'} />}
+            {!!candidate.warmthDelta && <CaveCue text={`温养 ${signedGain(candidate.warmthDelta)}/秒`} tone={candidate.warmthDelta < 0 ? 'risk' : 'benefit'} />}
           </div>}
           {previewTemplate && <button type="button" className="ink-action" onClick={() => setTemplatePreview(null)}>结束预览</button>}
         </div>
@@ -998,7 +843,8 @@ export function CavePanel() {
               const progress = farm && cell.farm ? Math.min(1, cell.farm.progressSec / farm.growthSec) : 0;
               const rings = cell.farm?.keptSec === undefined ? null : herbRings(cell.farm.keptSec);
               const inCycle = previewState.summary.cycle.some((member) => member.row === row && member.col === col);
-              const leyline = leylineMap.get(`${row}:${col}`);
+              const leyline = footprint ? footprintAt(building.id, cell).map(pos => leylineMap.get(cavePositionKey(pos))).find(Boolean)
+                : leylineMap.get(`${row}:${col}`);
               const leyMeta = leyline ? LEYLINE_META[leyline.kind] : null;
               const cellEval = cave.cells[row][col];
               const level = building && !core ? (cell.level ?? 1) : 0;
@@ -1011,18 +857,8 @@ export function CavePanel() {
               const ghost = previewState.isSimulated && origin && landing && (isDragTarget || isDragOrigin)
                 ? (isDragTarget ? state.caveGrid[origin.row][origin.col] : occupied.get(cavePositionKey(landing))) : null;
               const hasRipple = !!dropRipple && dropRipple.row === row && dropRipple.col === col;
-              const relation = focusedRelations.find(({ from, to }) => !isFocusPos(cell) &&
-                ((from.row === row && from.col === col) || (to.row === row && to.col === col)));
-              const tileBg = building
-                ? (element && secondaryElement
-                  ? `linear-gradient(145deg, ${element.bg} 0%, ${secondaryElement.bg} 55%, rgba(14, 23, 28, 0.88) 100%)`
-                  : element
-                    ? `linear-gradient(155deg, ${element.bg} 0%, rgba(14, 23, 28, 0.88) 100%)`
-                    : undefined)
-                : leyMeta
-                  ? `radial-gradient(circle at 50% 50%, ${leyMeta.bg} 0%, rgba(12, 21, 25, 0.42) 82%)`
-                  : undefined;
-
+              const tileBg = element || leyMeta
+                ? `radial-gradient(closest-side, ${element?.bg ?? leyMeta?.bg}, ${secondaryElement?.bg ?? 'transparent'})` : undefined;
               const yieldHere = placements.find(entry => samePos(entry, cell));
               const hint = placementHints.find((entry) => samePos(entry, cell));
               const formationHint = hint?.formations[0];
@@ -1030,6 +866,8 @@ export function CavePanel() {
               return (
                 <div
                   key={`${row}-${col}`}
+                  data-guide={reclaimTarget === cell ? 'cave-remove' : footprint && guide?.anchor && footprintAt(building.id, cell).some(part =>
+                    !samePos(part, cell) && guide.anchor === `cave-cell-${part.row}-${part.col}`) ? guide.anchor : undefined}
                   data-tier={tier}
                   data-plant={rings?.tier}
                   data-placement={formationHint ? 'formation' : hint ? 'generate' : undefined}
@@ -1040,8 +878,6 @@ export function CavePanel() {
                     coverage.some(pos => samePos(pos,cell)) ? 'plot-span' : '',
                     building ? 'has-building' : leyMeta ? 'is-leyline-empty' : 'is-empty',
                     footprint ? 'cave-wonder-tile' : '',
-                    isFocusPos(cell) ? 'is-active' : '',
-                    relation?.kind ?? '',
                     inCycle ? 'in-cycle' : '',
                     inFormation ? 'in-formation' : '',
                     core ? 'pocket-cell' : '',
@@ -1068,10 +904,10 @@ export function CavePanel() {
                   )}
                   <button
                     type="button"
-                    onPointerDown={(event) => startCellPointer(event, cell)}
+                    onPointerDown={(event) => cell.buildingId && startPointer(event, { kind: 'cell', row, col, buildingId: cell.buildingId, level: cell.level })}
                     onFocus={() => setSelected(cell)}
                     onClick={() => actOnTile(cell)}
-                    aria-label={`第 ${row + 1} 行第 ${col + 1} 列，${building ? `${building.name}${level ? ` Lv.${level}` : ''}` : '空地'}${leyMeta ? `，${leyMeta.label}` : ''}${farm ? `，${farm.name}生长 ${Math.floor(progress * 100)}%` : ''}${rings ? '，' + rings.tier + '珍株，' + rings.years + ' 年' : ''}${inCycle ? '，大周天阵位' : ''}${hint ? `，建议落位：${hintLabel}` : ''}${row === clueAnchor?.row && col === clueAnchor.col ? '，寻龙交汇位' : ''}`}
+                    aria-label={`第 ${row + 1} 行第 ${col + 1} 列，${building ? `${building.name}${level ? ` ${level} 级` : ''}` : '空地'}${leyMeta ? `，${leyMeta.label}` : ''}${farm ? `，${farm.name}生长 ${Math.floor(progress * 100)}%` : ''}${rings ? '，' + rings.tier + '珍株，' + rings.years + ' 年' : ''}${inCycle ? '，大周天阵位' : ''}${hint ? `，建议落位：${hintLabel}` : ''}${row === clueAnchor?.row && col === clueAnchor.col ? '，寻龙交汇位' : ''}`}
                     data-guide={`cave-cell-${row}-${col}`}
                     className={`cave-tile-action ${building ? 'is-draggable' : ''}`}
                   >
@@ -1082,13 +918,14 @@ export function CavePanel() {
                     {building || resting ? <>
                       <Garden id={building?.id ?? ''} level={level || 1} stage={farm ? Math.floor(progress*4) : -1}/>
                       {resting && core && <span className="plot-name">{core.generation}代</span>}
+                      {building?.id === 'herb_plot' && !farm && <span className="plot-name is-bare">待播</span>}
                       {farm && <span className="ink-meter cave-farm-meter"><span style={{width: progress*100+'%'}}/></span>}
                     </> : !leyMeta ? (
                       <Plus size={16} className="cave-empty-mark" aria-hidden="true" />
                     ) : null}
 
                     {rings && <span className="cave-kept" title={rings.aroma + ' · ' + rings.years + ' 年'}>{rings.tier}</span>}
-                    {yieldHere && !building && <span className="placement-rate">{signedGain(yieldHere.qiDelta)}</span>}
+                    {yieldHere && !building && (hint || isFocusPos(cell)) && <span className="placement-rate">{signedGain(yieldHere.qiDelta)}</span>}
                     {hint && <span className="cave-placement-hint" aria-hidden="true">{hintLabel}</span>}
                     {element && (
                       <span className="cave-element" style={{ color: element.color }}>
@@ -1099,7 +936,7 @@ export function CavePanel() {
                     {core && <span className="cave-element pocket-generation">{core.generation}代</span>}
                     {level > 0 && (
                       <span className={`cave-level-badge ${auraBoosted ? 'is-aura' : ''}`} data-tier={tier}>
-                        Lv.{level}{auraBoosted ? '⁺' : ''}
+                        {level}级{auraBoosted ? '⁺' : ''}
                       </span>
                     )}
                     {leyMeta && building && (
@@ -1111,7 +948,7 @@ export function CavePanel() {
             })}
             {!drag && candidate && proposal && <div className="proposed-plot" aria-hidden="true"
               style={{gridRow: `${candidate.row+1} / span ${proposal.footprint?.rows ?? 1}`, gridColumn: `${candidate.col+1} / span ${proposal.footprint?.cols ?? 1}`}}>
-              <Garden id={proposal.id} stage={-1}/>
+              <Garden id={proposal.id} stage={proposal.id === 'herb_plot' ? 3 : -1}/>
             </div>}
             {previewTemplate && [
               ...Array.from(previewTemplate.plan.recommended, ([key, buildingId]) => {
@@ -1159,7 +996,7 @@ export function CavePanel() {
         </div>
       </div>
 
-      {/* Floating ink ghost during pointer drag */}
+      {/* 走出阵盘时，浮起手中所持的建筑。 */}
       {drag && ghostBuilding && !(dragged && previewState.isSimulated) && (
         <div
           className={`cave-drag-ghost ${drag.overRecycle ? 'is-recycle' : previewState.newlyActivated.length > 0 ? 'is-formation' : ''}`}
@@ -1172,15 +1009,16 @@ export function CavePanel() {
             {drag.overRecycle
               ? (drag.source.buildingId === POCKET_CORE_BUILDING ? '收起' : '待确认')
               : drag.source.kind === 'cell' && drag.source.level
-                ? `Lv.${drag.source.level}`
+                ? `${drag.source.level}级`
                 : `${buildingPrice(ghostBuilding.id)}石`}
           </span>
         </div>
       )}
 
       {sheet === 'cave:reclaim' && selectedCell && cellBuilding && <InkSheet id={sheet} title={'拆除' + cellBuilding.name + '？'} eyebrow="收回阵位">
-        <p>拆除后可收回 {formatNumber(caveDemolitionRefund(selectedCell))} 灵石。{(selectedCell.level ?? 1) > 1 && '建筑等级会清除。'}
-          {cellHerb && '田里这株' + cellHerb.name + '也将消失。'}拆除不能撤回。</p>
+        <CaveCue tone="benefit" text={`收回 ${formatNumber(caveDemolitionRefund(selectedCell))} 灵石`} />
+        <CraftCueText kind="risk">{(selectedCell.level ?? 1) > 1 && '建筑等级清除。'}
+          {cellHerb && '田里的' + cellHerb.name + '也将消失。'}拆除不能撤回。</CraftCueText>
         <div className="sheet-actions">
           <button type="button" className="ink-primary" onClick={closeSheet}>留在原处</button>
           <button type="button" className="ink-action" disabled={selectedCell.farm?.keptSec !== undefined} onClick={() => {
@@ -1193,6 +1031,29 @@ export function CavePanel() {
           }}>确认拆除</button>
         </div>
       </InkSheet>}
+      {sheet === 'cave:archive' && <InkSheet id={sheet} title="洞府藏卷" eyebrow={caveTitle}>
+        <nav className="cave-archive" aria-label="府藏">
+          <button type="button" data-guide="leyline-sink" onClick={() => openSheet('cave:leyline')}>
+            <i aria-hidden="true">脉</i>地脉温养<small>{canUpgradeLeyline ? '可温养' : leylineLevel ? `第 ${leylineLevel} 重` : '未温养'}</small>
+          </button>
+          <button type="button" data-v8-cave="decor" onClick={() => openSheet('cave:decor')}>
+            <i aria-hidden="true">景</i>陈设小景<small>已置 {care.decor.length}/2</small>
+          </button>
+          {visible.wonders && <button type="button" onClick={() => openSheet('cave:wonders')}>
+            <i aria-hidden="true">奇</i>奇观建造<small>{freeWonder ? '真证免灵石' : `图纸 ${WONDER_IDS.filter(canChooseBuilding).length}/${WONDER_IDS.length}`}</small>
+          </button>}
+          {visible.blueprints && <button type="button" onClick={() => openSheet('cave:blueprint')}>
+            <i aria-hidden="true">图</i>阵图铭心<small>{state.caveBlueprint ? '复原或更新' : '保存阵图'}</small>
+          </button>}
+          {visible.expansion && <button type="button" onClick={() => openSheet('cave:expansion')}>
+            <i aria-hidden="true">拓</i>六方拓府<small>{boardSize === 6 ? '已拓至 6×6' : '5×5 → 6×6'}</small>
+          </button>}
+          {visible.pocket && <button type="button" aria-label="掌中洞天" onClick={() => openSheet('cave:pocket')}>
+            <i aria-hidden="true">天</i>掌中洞天<small>{state.pocketCores.length ? `藏核 ${state.pocketCores.length} 枚` : '洞天封核'}</small>
+          </button>}
+        </nav>
+      </InkSheet>}
+
       {sheet === 'cave:decor' && <InkSheet id={sheet} eyebrow="小院闲趣" title="庭前添景">
         <p>院边可安放两件小景。不占阵位，不费灵石。</p>
         <div className="cave-decor-book">
@@ -1210,8 +1071,8 @@ export function CavePanel() {
       </InkSheet>}
 
       {sheet === 'cave:pluck' && selectedCell && yieldList && <InkSheet id={sheet} eyebrow={cellHerb.name} title="采珍留根">
-        <p>可得 {yieldList.map(({ id, count }) => HERB_MAP[id].name + ' ×' + count).join('、')}。</p>
-        <p>这次采下药材与药韵，根还留在院里，仍受保护。花叶和年轮将重新生长。</p>
+        <CaveCue tone="benefit" text={'可得 ' + yieldList.map(({ id, count }) => HERB_MAP[id].name + ' ×' + count).join('、')} />
+        <CraftCueText kind="risk">根仍受保护，花叶与年轮从头生长。</CraftCueText>
         <div className="sheet-actions">
           <button className="ink-action" onClick={() => openSheet('cave:cell')}>再养些时日</button>
           <button className="ink-primary" onClick={() => {
@@ -1224,7 +1085,7 @@ export function CavePanel() {
       </InkSheet>}
 
       {sheet === 'cave:release' && selectedCell && cellHerb && <InkSheet id={sheet} eyebrow={cellHerb.name} title="不再留养？">
-        <p>这株草将回到普通灵田，年轮与药韵散去。{care.autoGather ? '成熟后就会自动采收。' : '成熟后可与别的草一同采收。'}</p>
+        <CraftCueText kind="risk">年轮与药韵散去。{care.autoGather ? '成熟后自动采收。' : '成熟后可以手采。'}</CraftCueText>
         <div className="sheet-actions">
           <button className="ink-action" onClick={() => openSheet('cave:cell')}>继续留养</button>
           <button className="ink-primary" onClick={() => {
@@ -1234,15 +1095,19 @@ export function CavePanel() {
         </div>
       </InkSheet>}
 
-      {sheet === 'cave:leyline' && <LevelSinkSheet id="leyline" sheet={sheet} />}
-      {sheet === 'cave:expansion' && caveExpansionUnlocked(state) && <InkSheet id="cave:expansion" title={roomTitle} eyebrow={caveTitle}>
+      {sheet === 'cave:leyline' && <Suspense fallback={<p role="status">地脉初显…</p>}>
+        <LevelSinkSheet id="leyline" sheet={sheet} />
+      </Suspense>}
+      {sheet === 'cave:expansion' && <InkSheet id={sheet} title={roomTitle} eyebrow={caveTitle}>
         {boardSize < CAVE_EXPANSION.size ? <>
-          <p>向东开一列，向南开一行。原有阵位仍在原处。</p>
-          <p>金丹大道 · {formatNumber(CAVE_EXPANSION.stones)} 灵石 · {formatNumber(CAVE_EXPANSION.qi)} 灵气</p>
-          <button className="ink-primary" data-guide="cave-expansion" disabled={!canExpandCave(state)} onClick={() => { if (state.expandCave()) closeSheet(); }}>拓为六方阵盘</button>
-        </> : <p>六方阵盘已成。</p>}
+          <p>东、南各添一排，原阵不动。</p>
+          <CaveCue tone="risk" text={`消耗 ${formatNumber(CAVE_EXPANSION.stones)} 灵石 · ${formatNumber(CAVE_EXPANSION.qi)} 灵气`} />
+          {!caveExpansionUnlocked(state) && <DaoGate id="cave_world" tier={2} />}
+          <button className="ink-primary" data-guide="cave-expansion" disabled={!canExpandCave(state)}
+            onClick={() => { if (state.expandCave()) closeSheet(); }}>拓为六方阵盘</button>
+        </> : <p data-guide="cave-expansion" tabIndex={-1}>已是六方阵盘。</p>}
       </InkSheet>}
-      {sheet === 'cave:wonders' && caveWondersUnlocked(state) && <InkSheet id="cave:wonders" title="洞府奇观">
+      {sheet === 'cave:wonders' && <InkSheet id={sheet} title="洞府奇观">
         <div className="tile-grid" data-guide="cave-wonders">
           {WONDER_IDS.map((id) => {
             const building = CAVE_BUILDING_MAP[id];
@@ -1252,38 +1117,35 @@ export function CavePanel() {
               onClick={() => openSheet(`cave:building:${id}`)} />;
           })}
         </div>
+        {!caveWondersUnlocked(state) && <DaoGate id="cave_world" tier={1} />}
       </InkSheet>}
+
       {sheet && buildingDetail && (
-        <InkSheet
-          id={sheet}
-          title={buildingDetail.name}
-          eyebrow={`${ELEMENT_META[buildingDetail.element].label}${buildingDetail.secondaryElement ? `·${ELEMENT_META[buildingDetail.secondaryElement].label}` : ''}行${buildingDetail.blueprint ? '奇观' : '建筑'}`}
-        >
+        <InkSheet id={sheet} title={buildingDetail.name}
+          eyebrow={`${ELEMENT_META[buildingDetail.element].label}${buildingDetail.secondaryElement ? '·' + ELEMENT_META[buildingDetail.secondaryElement].label : ''}行${buildingDetail.footprint ? '奇观' : '建筑'}`}>
           <SheetItem glyph={buildingGlyph(buildingDetail)}>
-            <p>{buildingDetail.description}</p>
+            <CaveCue text={BUILDING_CUES[buildingDetail.id] ?? buildingDetail.shortRole} tone="benefit" />
             {buildingDetail.footprint && <p>图纸见于{WONDER_SOURCES[buildingDetail.id as keyof typeof WONDER_SOURCES]}。</p>}
           </SheetItem>
-          <dl className="sheet-metrics">
-            <div><dt>造价</dt><dd>{freeWonder && buildingDetail.footprint ? '真证免灵石' : `${buildingPrice(buildingDetail.id)} 灵石实付`}</dd></div>
-            <div><dt>聚灵</dt><dd>+{buildingDetail.baseQiPerSec}/秒</dd></div>
-            <div><dt>温养神识</dt><dd>+{buildingDetail.baseSpiritPerSec}/秒</dd></div>
-            {buildingDetail.baseStonesPerSec && <div><dt>产灵石</dt><dd>+{buildingDetail.baseStonesPerSec}/秒</dd></div>}
-            {Object.entries(buildingDetail.attributes ?? {}).map(([attr, pts]) => (
-              <div key={attr}><dt>{ATTRIBUTE_LABELS[attr as AttributeId]}</dt><dd>+{pts}</dd></div>
-            ))}
-            {(state.bazaar.blueprints[buildingDetail.id] ?? 0) > 0 && (
-              <div><dt>图纸复本</dt><dd>×{state.bazaar.blueprints[buildingDetail.id]} (×{buildingBlueprintMultiplier(state.bazaar.blueprints[buildingDetail.id]).toFixed(2)})</dd></div>
-            )}
-          </dl>
-          <div className="sheet-actions">
-            <button className="ink-primary" data-guide={`cave-building-${buildingDetail.id}`} disabled={!canChooseBuilding(buildingDetail.id)}
-              onClick={() => chooseBuilding(buildingDetail.id)}>{canChooseBuilding(buildingDetail.id) ? '选此建筑' : '需先得图纸'}</button>
+          <div className="cave-ledger">
+            <CaveCue tone="benefit" text={`聚灵 +${rate(buildingDetail.baseQiPerSec)}/秒`}/>
+            {!!buildingDetail.baseSpiritPerSec && <CaveCue tone="benefit" text={`神识 +${rate(buildingDetail.baseSpiritPerSec)}/秒`}/>}
+            {!!buildingDetail.baseStonesPerSec && <CaveCue tone="benefit" text={`灵石 +${rate(buildingDetail.baseStonesPerSec)}/秒`}/>}
+            {Object.entries(buildingDetail.attributes ?? {}).map(([attr, pts]) =>
+              <CaveCue key={attr} tone="benefit" text={`${ATTRIBUTE_LABELS[attr as AttributeId]} +${pts}`} />)}
+            {(state.bazaar.blueprints[buildingDetail.id] ?? 0) > 0 &&
+              <CaveCue tone="benefit" text={`图纸 ${state.bazaar.blueprints[buildingDetail.id]} 份 · 产出 ×${rate(buildingBlueprintMultiplier(state.bazaar.blueprints[buildingDetail.id]))}`} />}
           </div>
+          <CaveCue text={freeWonder && buildingDetail.footprint ? '真证免灵石' : `需 ${buildingPrice(buildingDetail.id)} 灵石`} tone="risk" />
+          {buildingDetail.blueprint && !caveWondersUnlocked(state) && <DaoGate id="cave_world" tier={1} />}
+          <button className="ink-primary" data-guide={`cave-building-${buildingDetail.id}`}
+            disabled={!canChooseBuilding(buildingDetail.id) || !!buildingDetail.blueprint && !caveWondersUnlocked(state)}
+            onClick={() => chooseBuilding(buildingDetail.id)}>{canChooseBuilding(buildingDetail.id) ? '选此建筑' : '需先得图纸'}</button>
         </InkSheet>
       )}
 
       {sheet === 'cave:seeds' && (
-        <InkSheet id="cave:seeds" title="灵田种子">
+        <InkSheet id={sheet} title="灵田选种" eyebrow="种子">
           <div className="tile-grid">
             {HERBS.filter((herb) => canPlantHerb(herb, state)).map((herb) => (
               <ItemTile key={herb.id} name={herb.name} glyph={herbGlyph(herb)} rank={herb.rarity}
@@ -1293,309 +1155,209 @@ export function CavePanel() {
           </div>
         </InkSheet>
       )}
-
       {sheet && seedDetail && (
         <InkSheet id={sheet} title={seedDetail.name} eyebrow="灵田种子">
-          <SheetItem glyph={herbGlyph(seedDetail)}><p><TermText text={herbStory(seedDetail)} /></p></SheetItem>
-          <dl className="sheet-metrics">
-            <div><dt>播种费用</dt><dd>{state.bazaar.seeds[seedDetail.id] > 0 ? '1 枚库存种子' : `${seedDetail.seedCostStones} 灵石`}</dd></div>
-            <div><dt>成熟</dt><dd>{formatDuration(seedDetail.growthSec)}</dd></div>
-            <div><dt>灵草库存</dt><dd>{state.herbs[seedDetail.id] ?? 0}</dd></div>
-          </dl>
+          <SheetItem glyph={herbGlyph(seedDetail)}><CaveCue text={herbStory(seedDetail)} tone="benefit" /></SheetItem>
+          <div className="cave-ledger">
+            <CaveCue tone="risk" text={`每畦用 ${sowingCost(seedDetail)}`} />
+            <CaveCue tone="benefit" text={`已有灵草 ${state.herbs[seedDetail.id] ?? 0} 株`} />
+          </div>
           <div className="sheet-actions">
             <button className="ink-primary" data-guide={`cave-seed-${seedDetail.id}`}
               disabled={!canPlantHerb(seedDetail, state)} onClick={() => chooseSeed(seedDetail.id)}>选择种子</button>
-            <button className="ink-action" onClick={() => openSheet('cave:seeds')}>种子列表</button>
+            <button className="ink-action" onClick={() => openSheet('cave:seeds')}>换一种</button>
           </div>
         </InkSheet>
       )}
 
-      {/* Enhanced Cell Detail Sheet: Upgrade + Next-Level 6-Dim Gains + Leyline + Formations + Farm + Demolish */}
       {sheet === 'cave:cell' && selectedCell && cellBuilding && (() => {
-        const cellEval = cave.cells[selectedCell.row][selectedCell.col];
-        const level = selectedCell.level ?? 1;
-        const tier = buildingTier(level);
-        const leyline = leylineMap.get(`${selectedCell.row}:${selectedCell.col}`);
-        const leyMeta = leyline ? LEYLINE_META[leyline.kind] : null;
-        const leyInfo = leyline ? CAVE_LEYLINES[leyline.kind] : null;
-        const cellFormations = formationTileSet.get(`${selectedCell.row}:${selectedCell.col}`) ?? [];
-        const neighbor = (pos: GridPosition) => {
-          const id = occupied.get(cavePositionKey(pos))?.buildingId;
-          return (id ? BUILDING_SHORT_NAMES[id] ?? CAVE_BUILDING_MAP[id].name : '') + `（${pos.row+1},${pos.col+1}）`;
-        };
-        const cellRelations = cave.relations.filter(({ from, to }) => samePos(from, selectedCell) || samePos(to, selectedCell));
-        const refund = caveDemolitionRefund(selectedCell);
-        const rings = selectedCell.farm?.keptSec === undefined ? null : herbRings(selectedCell.farm.keptSec);
+        const { row, col, farm, level = 1 } = selectedCell;
+        const cellEval = cave.cells[row][col];
+        const covered = footprintAt(cellBuilding.id, selectedCell);
+        const leyline = covered.map(pos => leylineMap.get(cavePositionKey(pos))).find(Boolean);
+        const cellFormations = [...new Set(covered.flatMap(pos => formationTileSet.get(cavePositionKey(pos)) ?? []))];
+        const onPlot = (pos: GridPosition) => samePos(occupied.get(cavePositionKey(pos)), selectedCell);
+        const cellRelations = cave.relations.filter(({ from, to }) => onPlot(from) || onPlot(to));
+        const neighbor = (pos: GridPosition) => BUILDING_SHORT_NAMES[occupied.get(cavePositionKey(pos))?.buildingId ?? ''];
+        const rings = farm?.keptSec === undefined ? null : herbRings(farm.keptSec);
         const copies = state.bazaar.blueprints[cellBuilding.id] ?? 0;
-
+        const upgrade = cellUpgradePreview;
+        const effect = cellEval.effectiveLevel > level ? ` · 传功至 ${cellEval.effectiveLevel} 级` : '';
         return (
-          <InkSheet
-            id="cave:cell"
-            title={cellHerb ? `${cellBuilding.name} · ${cellHerb.name}` : cellBuilding.name}
-            eyebrow={`${tier}品 Lv.${level}${cellEval.effectiveLevel > level ? ` (传功等效 Lv.${cellEval.effectiveLevel})` : ''} · 第 ${selectedCell.row + 1} 行第 ${selectedCell.col + 1} 列`}
-          >
+          <InkSheet id={sheet} title={cellHerb ? `${cellBuilding.name} · ${cellHerb.name}` : cellBuilding.name}
+            eyebrow={`${buildingTier(level)}品 ${level} 级${effect} · 第 ${row + 1} 行第 ${col + 1} 列`}>
             <SheetItem glyph={cellHerb ? herbGlyph(cellHerb) : buildingGlyph(cellBuilding)}>
-              <p><TermText text={cellHerb ? herbStory(cellHerb) : cellBuilding.description} /></p>
+              <CaveCue tone="benefit" text={cellHerb ? herbStory(cellHerb) : BUILDING_CUES[cellBuilding.id] ?? cellBuilding.shortRole} />
+              <div className="cave-ledger">
+                {cellHerb && <CaveCue tone="benefit" text={`已长成 ${Math.min(100, Math.floor((farm?.progressSec ?? 0) / cellHerb.growthSec * 100))}%`} />}
+                <CaveCue tone="benefit" text={`聚灵 +${rate(cellEval.qiPerSec)}/秒`} />
+                {cellEval.spiritPerSec > 0 && <CaveCue tone="benefit" text={`神识 +${rate(cellEval.spiritPerSec)}/秒`} />}
+                {cellEval.stonesPerSec > 0 && <CaveCue tone="benefit" text={`灵石 +${rate(cellEval.stonesPerSec)}/秒`} />}
+              </div>
             </SheetItem>
+            {selectedCell.buildingId === 'herb_plot' && !rings && <>
+              {cellHerb && <div className="cave-cue-line">
+                <CaveCue tone="benefit" text="灌注催熟 +35%" />
+                <CaveCue tone="risk" text={`耗 ${formatNumber(infusionCost(state.qi))} 灵气`} />
+              </div>}
+              <div className="sheet-actions">
+                {cellHerb && <button className="ink-action" disabled={state.qi < infusionCost(state.qi)}
+                  onClick={() => state.infuseQiIntoFarm(row, col)}>灌注灵气</button>}
+                <button className="ink-action" onClick={() => openSheet('cave:seeds')}>换种子</button>
+                {cellHerb?.id !== seed.id && <button className="ink-action" disabled={!canSow(selectedCell)} onClick={() => {
+                  sow(row, col); closeSheet();
+                }}>{cellHerb ? '替换为' : '播种'}{seed.name} · {sowingCost(seed)}</button>}
+              </div>
+            </>}
             <div className="cave-cell-craft">
               <button type="button" className="ink-action" data-v8-cave="move" onClick={() => {
-                leaveTools();
-                setMoving({ row: selectedCell.row, col: selectedCell.col });
-                closeSheet();
+                leaveTools(); setMoving({ row, col }); closeSheet();
               }}>免费换位</button>
               {cellHerb && <button type="button" className="ink-action" data-v8-cave="keep" aria-pressed={!!rings}
                 disabled={!rings && kept.length >= 2}
-                onClick={() => rings ? openSheet('cave:release') : state.tendCave({ type: 'keep', row: selectedCell.row, col: selectedCell.col })}>
-                {rings ? '已留养 · 解除' : kept.length >= 2 ? '已留满两株' : '留养珍株'}
+                onClick={() => rings ? openSheet('cave:release') : state.tendCave({ type: 'keep', row, col })}>
+                {rings ? '解除留养' : kept.length >= 2 ? '已留满两株' : '留养珍株'}
               </button>}
             </div>
-            {cellHerb && <div className="cave-age-scroll">
-              {rings ? <><strong>{rings.aroma} · {rings.years ? rings.years + ' 年' : '初留'}</strong>
-                <span>每 {GARDEN_YEAR_SEC / 60} 分钟长一圈年轮，百年凝髓，千年回香。换位不伤根，成熟不自动采。</span>
-                {yieldList ? <button className="ink-primary" data-v8-cave="pluck" onClick={() => openSheet('cave:pluck')}>采珍留根</button>
-                  : <span>成熟且满百年后，可手采药韵。</span>}</>
-                : <span>留养的草不采收，日久会长出百年、千年药韵。已留 {kept.length}/2 株。</span>}
+            {rings && <div className="cave-age-scroll">
+              <CaveCue tone="benefit" text={`${rings.aroma} · ${rings.years} 年，每 ${GARDEN_YEAR_SEC / 60} 分钟长一岁。`} />
+              {yieldList ? <button className="ink-action" data-v8-cave="pluck" onClick={() => openSheet('cave:pluck')}>采珍留根</button>
+                : <span>不会自动采收。满百年且成熟后可采珍。</span>}
             </div>}
-
-            <dl className="sheet-metrics">
-              <div><dt>阵位效率</dt><dd>×{cellEval.efficiencyMult.toFixed(2)}</dd></div>
-              <div><dt>当前聚灵</dt><dd>+{rate(cellEval.qiPerSec)}/秒</dd></div>
-              {cellEval.spiritPerSec > 0 && <div><dt>当前神识</dt><dd>+{cellEval.spiritPerSec.toFixed(1)}/秒</dd></div>}
-              {cellEval.stonesPerSec > 0 && <div><dt>当前灵石</dt><dd>+{cellEval.stonesPerSec.toFixed(2)}/秒</dd></div>}
-              {copies > 1 && <div><dt>图纸复本</dt><dd>×{copies} (+{Math.round((buildingBlueprintMultiplier(copies) - 1) * 100)}%)</dd></div>}
-              {!!cellHerb && (
-                <div><dt>生长 · {rings ? '留养' : care.autoGather ? '自动归仓' : '手采'}</dt><dd>{Math.min(100, Math.floor((selectedCell.farm?.progressSec ?? 0) / cellHerb.growthSec * 100))}%</dd></div>
-              )}
-            </dl>
-
-            {/* Current 6-dim contribution & One-click Upgrade */}
-            {cellUpgradePreview && (
-              <section className="cave-upgrade-card">
-                <header className="cave-upgrade-head">
-                  <strong>
-                    <ArrowUpCircle size={15} aria-hidden="true" />
-                    <TermText text="建筑升阶" /> · {tier}品 Lv.{level}/{MAX_BUILDING_LEVEL}
-                  </strong>
-                  {!cellUpgradePreview.maxed && (
-                    <span className="cave-upgrade-cost">
-                      需 {formatNumber(cellUpgradePreview.cost.qi)} 灵气 · {formatNumber(cellUpgradePreview.cost.stones)} 灵石
-                    </span>
-                  )}
-                </header>
-                {cellUpgradePreview.maxed ? (
-                  <p className="cave-upgrade-max">已臻天品圆满，阵位威能全开。</p>
-                ) : (
-                  <>
-                    <div className="cave-upgrade-gains">
-                      <span>下一级 ({buildingTier(level + 1)}品 Lv.{level + 1}) 增益：</span>
-                      {cellUpgradePreview.qiDelta > 0.05 && <b>聚灵 +{formatNumber(cellUpgradePreview.qiDelta)}/秒</b>}
-                      {cellUpgradePreview.spiritDelta > 0.01 && <b>神识 +{cellUpgradePreview.spiritDelta.toFixed(2)}/秒</b>}
-                      {cellUpgradePreview.stonesDelta > 0.005 && <b>灵石 +{cellUpgradePreview.stonesDelta.toFixed(2)}/秒</b>}
-                      {cellUpgradePreview.attrDeltas.map((item) => (
-                        <b key={item.id} className="is-attr">{item.label} +{item.delta.toFixed(1)}</b>
-                      ))}
-                    </div>
-                    <div className="sheet-actions">
-                      <button type="button" className="ink-primary" disabled={!cellUpgradePreview.canAfford} onClick={() => {
-                        if (state.upgradeCaveCell(selectedCell.row, selectedCell.col)) inkSynth.playChime(5);
-                      }}>
-                        一键升阶至 Lv.{level + 1}
-                      </button>
-                    </div>
-                  </>
-                )}
-              </section>
-            )}
-
-            {/* Leyline & Active Formations for this cell */}
-            {(leyMeta || cellFormations.length > 0) && (
-              <div className="cave-cell-bonuses">
-                {leyMeta && leyInfo && (
-                  <div className="cave-bonus-pill is-leyline" style={{ borderColor: leyMeta.color }}>
-                    <b style={{ color: leyMeta.color }}>{leyMeta.label}</b>
-                    <span><TermText text={`先天灵脉地眼：产出 ×${LEYLINE_OUTPUT_MULTIPLIER}，${ATTRIBUTE_LABELS[leyInfo.attribute]} +${Math.round(cellEval.attributes[leyInfo.attribute] ?? leyInfo.points)}`} /></span>
-                  </div>
-                )}
-                {cellFormations.length > 0 && (
-                  <div className="cave-bonus-pill is-formation">
-                    <b>归属阵法</b>
-                    <span><TermText text={cellFormations.map((id) => CAVE_FORMATIONS[id].name).join(' · ')} /></span>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {selectedCell.buildingId === 'herb_plot' && !rings && (
-              <div className="sheet-actions">
-                {cellHerb && (
-                  <button className="ink-action" disabled={state.qi < 80}
-                    onClick={() => state.infuseQiIntoFarm(selectedCell.row, selectedCell.col)}>灌注 +35%（{formatNumber(infusionCost(state.qi))} 灵气）</button>
-                )}
-                <button className="ink-primary" disabled={!canSow(selectedCell)} onClick={() => {
-                  if (!state.selectedBuildingId) state.selectBuilding(lastBuilding.current);
-                  state.clickCaveCell(selectedCell.row, selectedCell.col);
-                  closeSheet();
-                }}>播种 · {seed.name} · {herbSeedPrice(seed,state)} 灵石{cellHerb && ' · 替换原作物'}</button>
-                <button className="ink-action" onClick={() => openSheet('cave:seeds')}>换种子</button>
-              </div>
-            )}
-
-            {cellRelations.length > 0 && (
-              <ul className="sheet-list" aria-label="相邻生克">
-                {cellRelations.map(({ from, to, kind, delta }) => (
-                  <li key={`${from.row}-${from.col}-${to.row}-${to.col}-${kind}`}>
-                    {neighbor(from)} → {neighbor(to)} · {kind === 'generate' ? '相生 +' : kind === 'resonate' ? '共鸣 +' : '相克 −'}{Math.round(Math.abs(delta) * 100)}%
+            {upgrade && <section className="cave-upgrade">
+              <strong><ArrowUpCircle size={16} aria-hidden="true"/><TermText text="建筑升阶" /> · {level}/{MAX_BUILDING_LEVEL} 级</strong>
+              {upgrade.maxed ? <span>已达天品圆满</span> : <>
+                <div className="cave-ledger">
+                  {upgrade.qiDelta > .005 && <CaveCue tone="benefit" text={`聚灵 +${rate(upgrade.qiDelta)}/秒`} />}
+                  {upgrade.spiritDelta > .005 && <CaveCue tone="benefit" text={`神识 +${rate(upgrade.spiritDelta)}/秒`} />}
+                  {upgrade.stonesDelta > .005 && <CaveCue tone="benefit" text={`灵石 +${rate(upgrade.stonesDelta)}/秒`} />}
+                  {upgrade.attrDeltas.map(item => <CaveCue key={item.id} tone="benefit" text={`${item.label} +${rate(item.delta)}`} />)}
+                </div>
+                <CaveCue tone="risk" text={`需 ${formatNumber(upgrade.cost.qi)} 灵气 · ${formatNumber(upgrade.cost.stones)} 灵石`} />
+                <button type="button" className="ink-primary" disabled={!upgrade.canAfford}
+                  onClick={() => { if (state.upgradeCaveCell(row, col)) inkSynth.playChime(5); }}>一键升阶至 {level+1} 级</button>
+              </>}
+            </section>}
+            <details className="cave-school">
+              <summary>阵位生克 · 效率 ×{rate(cellEval.efficiencyMult)}</summary>
+              <ul className="cave-cell-notes">
+                {copies > 1 && <li><CaveCue tone="benefit" text={`图纸 ${copies} 份 · 产出 ×${rate(buildingBlueprintMultiplier(copies))}`}/></li>}
+                {leyline && <li><CaveCue tone="benefit"
+                  text={`${LEYLINE_META[leyline.kind].label} · 产出 ×${rate(1 + (LEYLINE_OUTPUT_MULTIPLIER - 1) * (rules.leylineAmplification ?? 1))} · ${ATTRIBUTE_LABELS[CAVE_LEYLINES[leyline.kind].attribute]} ${rate(cellEval.attributes[CAVE_LEYLINES[leyline.kind].attribute] ?? 0)}`} /></li>}
+                {!!cellFormations.length && <li><TermText text={cellFormations.map(id => CAVE_FORMATIONS[id].name).join(' · ')} /></li>}
+                {cellRelations.map(({from, to, kind, delta}) => (
+                  <li key={cavePositionKey(from)+kind+cavePositionKey(to)}>
+                    <CaveCue tone={kind === 'counter' ? 'risk' : 'benefit'}
+                      text={`${neighbor(from)} → ${neighbor(to)} · ${kind === 'generate' ? '相生' : kind === 'counter' ? '相克' : '共鸣'} ${signedGain(delta * 100)}%`} />
                   </li>
                 ))}
+                {!cellRelations.length && <li>周围暂无相生相克。</li>}
               </ul>
-            )}
-
+            </details>
             <div className="sheet-actions cave-cell-footer">
               <button type="button" className="ink-action cave-demolish-btn" disabled={!!rings} data-guide="cave-remove"
                 onClick={() => openSheet('cave:reclaim')}>
-                {rings ? '留有珍株，不可拆除' : <><Trash2 size={14} aria-hidden="true" />拆除返石 (+{formatNumber(refund)}){level > 1 && ' · 等级清除'}{cellHerb && ' · 作物消失'}</>}
+                {rings ? '留有珍株，不可拆除' : <><Trash2 size={14} aria-hidden="true"/>拆除 · 返 {formatNumber(caveDemolitionRefund(selectedCell))} 灵石</>}
               </button>
             </div>
           </InkSheet>
         );
       })()}
 
-      {/* 7 Major Formations Compendium Sheet */}
       {sheet === 'cave:layout' && (
-        <InkSheet id="cave:layout" title="阵法参谋" eyebrow={`已激活 ${cave.formations.length} / 7 阵`} wide>
-          {!caveWondersUnlocked(state) ? <DaoGate id="cave_world" tier={1} />
-            : state.realmIndex >= 4 && !caveExpansionUnlocked(state) ? <DaoGate id="cave_world" tier={2} /> : null}
+        <InkSheet id={sheet} title="阵法参谋" eyebrow={`已成 ${cave.formations.length} 阵`} wide>
           <div className="cave-advisor-list" data-guide="cave-layout">
-            {templates.map(({ id, name, purpose, plan }) => {
-              const gain = plan.gain;
+            {templates.map(({ id, name, plan }) => {
               const missing = new Map<string, number>();
               for (const { buildingId } of plan.missing) missing.set(buildingId, (missing.get(buildingId) ?? 0) + 1);
+              const gainText = templateGainText(id, plan.gain);
               return (
                 <section key={id} className="cave-advisor-plan">
                   <h3>{name}</h3>
-                  <p>{purpose}</p>
-                  <p>按已有建筑 · {templateGainText(id, gain)}</p>
-                  {gain.formations.length > 0 && <small>{gain.formations.map((formation) => CAVE_FORMATIONS[formation].name).join(' · ')}</small>}
-                  {missing.size > 0 && <p>待补 {Array.from(missing, ([buildingId, count]) => BUILDING_SHORT_NAMES[buildingId] + (count > 1 ? '×' + count : '')).join('、')}
-                    {plan.cost > 0 && ` · 可补建需 ${formatNumber(plan.cost)} 灵石`}
-                    {plan.missing.some(({ canAdd }) => !canAdd) && ' · 部分阵位须腾空'}</p>}
-                  {plan.cost > 0 && <p>补建后 · {templateGainText(id, plan.builtGain)}</p>}
+                  <CaveCue text={`现有建筑 · ${gainText}`} tone={gainText.includes('−') ? 'risk' : 'benefit'} />
+                  {!!plan.gain.formations.length && <p>{plan.gain.formations.map(fid => CAVE_FORMATIONS[fid].name).join(' · ')}</p>}
+                  {!!missing.size && <CaveCue tone="risk" text={`缺 ${Array.from(missing, ([key, n]) => BUILDING_SHORT_NAMES[key] + (n > 1 ? '×' + n : '')).join('、')}${plan.missing.some(m => !m.canAdd) ? ' · 请先腾位' : ''}`} />}
+                  {plan.cost > 0 && <div className="cave-ledger">
+                    <CaveCue tone="risk" text={`补建需 ${formatNumber(plan.cost)} 灵石`} />
+                    <CaveCue tone="benefit" text={`补建后 · ${templateGainText(id, plan.builtGain)}`} />
+                  </div>}
                   <div className="cave-advisor-actions">
                     <button type="button" className="ink-action" onClick={() => {
                       leaveTools(); setTemplatePreview(id); closeSheet();
-                    }}>在阵盘标出推荐位</button>
+                    }}>预览</button>
                     <button type="button" className="ink-action" disabled={!plan.changed} onClick={() => {
-                      if (state.arrangeCaveTemplate(id)) { setTemplatePreview(null); closeSheet(); }
-                    }}>按已有建筑一键排布</button>
+                      if (state.arrangeCaveTemplate(id)) { leaveTools(); closeSheet(); }
+                    }}>只排已有</button>
                     {plan.cost > 0 && <button type="button" className="ink-action" disabled={state.spiritStones < plan.cost}
-                      onClick={() => { if (state.arrangeCaveTemplate(id, true)) { setTemplatePreview(null); closeSheet(); } }}>
-                      补建并排布
-                    </button>}
+                      onClick={() => { if (state.arrangeCaveTemplate(id, true)) { leaveTools(); closeSheet(); } }}>补建并排布</button>}
                   </div>
                 </section>
               );
             })}
           </div>
           <details className="cave-formation-reference">
-            <summary>七大阵谱</summary>
+            <summary>阵谱 · {guides.length} 式</summary>
             <div className="formation-codex-grid">
               {guides.map((spec) => {
                 const activeNow = activeFormationSet.has(spec.id);
                 return (
-                  <article key={spec.id} className={`formation-card ${activeNow ? 'is-active' : ''}`}>
+                  <article key={spec.id} className="formation-card">
                     <div className={`formation-mini-grid cols-${spec.cols}`} aria-hidden="true">
-                      {spec.diagram.map((cell, idx) => {
-                        const meta = cell.element ? ELEMENT_META[cell.element] : null;
-                        return (
-                          <span
-                            key={idx}
-                            className={`formation-mini-cell ${cell.accent ? `is-${cell.accent}` : ''}`}
-                            style={meta ? { color: meta.color, background: meta.bg } : undefined}
-                          >
-                            {cell.label}
-                          </span>
-                        );
+                      {spec.diagram.map((label, idx) => {
+                        const meta = Object.values(ELEMENT_META).find(entry => entry.label === label);
+                        return <span key={idx} className={`formation-mini-cell ${label === '·' ? 'is-dim' : label === '枢' ? 'is-core' : ''}`}
+                          style={meta ? { color: meta.color, background: meta.bg } : undefined}>{label}</span>;
                       })}
                     </div>
                     <div className="formation-card-body">
                       <header className="formation-card-head">
                         <strong><TermText text={CAVE_FORMATIONS[spec.id].name} /></strong>
-                        <span className={`formation-state ${activeNow ? 'is-active' : ''}`}>
-                          {activeNow ? '已激活' : '未成阵'}
-                        </span>
+                        <span className={`formation-state ${activeNow ? 'is-active' : ''}`}>{activeNow ? '已成阵' : '未成阵'}</span>
                       </header>
-                      <p className="formation-cond"><TermText text={spec.condition} /></p>
-                      <p className="formation-eff"><TermText text={spec.effect} /></p>
+                      <p className="formation-cond"><CaveCue text={spec.condition} /></p>
+                      <p className="formation-eff"><CaveCue text={spec.effect} tone="benefit" /></p>
                     </div>
                   </article>
                 );
               })}
             </div>
           </details>
-          <dl className="sheet-metrics">
-            <div><dt>相生</dt><dd>+{Math.round(elementGenerationBonus(rules.boosted) * 100)}%</dd></div>
-            <div><dt>相克</dt><dd>{rules.counterResonance ? `共鸣 +${Math.round(rules.counterResonance * 100)}%` : '−35%'}</dd></div>
-            <div><dt>阵法聚灵</dt><dd>{rate(cave.totalQiPerSec)}/秒</dd></div>
-            <div><dt>纳入吐纳</dt><dd>{formatNumber(caveInfusionRate(cave.totalQiPerSec))}/秒</dd></div>
-            <div><dt>神识温养</dt><dd>+{formatNumber(cave.totalSpiritPerSec)}/秒</dd></div>
-            {cave.totalStonesPerSec > 0 && <div><dt>阵法灵石</dt><dd>+{cave.totalStonesPerSec.toFixed(2)}/秒</dd></div>}
-            <div><dt>相克废丹</dt><dd>+{Math.round(cave.wastePillToxicityBonus * 100)}%</dd></div>
-          </dl>
-          {rules.reversed && <p>本世逆行五行试炼生效。</p>}
+          <details className="cave-school">
+            <summary>生克与产出</summary>
+            <p>{order.map(e => ELEMENT_META[e].label).join(' → ')}{rules.reversed ? ' · 本世逆行' : ''}</p>
+            <div className="cave-ledger">
+              <CaveCue tone="benefit" text={`相生 +${rate((elementGenerationBonus(rules.boosted) + (rules.leylineAdjacency ?? 0)) * 100)}%`} />
+              {rules.counterResonance ? <CaveCue tone="benefit" text={`共鸣 +${rate(rules.counterResonance * 100)}%`} />
+                : <CaveCue tone="risk" text="相克 −35%" />}
+              <CaveCue tone="benefit" text={`聚灵 ${rate(cave.totalQiPerSec)}/秒 · 吐纳 ${formatNumber(caveInfusionRate(cave.totalQiPerSec))}/秒`} />
+              <CaveCue tone="benefit" text={`神识 +${rate(cave.totalSpiritPerSec)}/秒`} />
+              {cave.totalStonesPerSec > 0 && <CaveCue tone="benefit" text={`灵石 +${rate(cave.totalStonesPerSec)}/秒`} />}
+              {cave.wastePillToxicityBonus > 0 && <CaveCue tone="risk" text={`废丹毒性 +${rate(cave.wastePillToxicityBonus * 100)}%`} />}
+            </div>
+          </details>
         </InkSheet>
       )}
 
-      {restoration && (
-        <InkSheet id="cave:blueprint" title="阵图铭心">
-          <p>阵图跨世保留。复原按原价落于空地，已有建筑和灵草照常生长。</p>
-          {state.caveBlueprint && (
-            <p>待建 {restoration.missing} 格 · 共 {restoration.totalCost} 灵石
-              {restoration.conflicts > 0 && ` · ${restoration.conflicts} 格已占`}</p>
-          )}
+      {sheet === 'cave:blueprint' && <InkSheet id={sheet} title="阵图铭心">
+        <p>只补空位，原有建筑和灵草不动。阵图可带入来世。</p>
+        {state.caveBlueprint && <CaveCue text={`已记 ${state.caveBlueprint.flat().filter(Boolean).length} 座建筑`} tone="benefit" />}
+        {restoration ? <>
+          {state.caveBlueprint && <CaveCue tone="risk" text={`待建 ${restoration.missing} 格 · 共 ${formatNumber(restoration.totalCost)} 灵石${restoration.conflicts > 0 ? ` · ${restoration.conflicts} 格已占` : ''}`} />}
           <div className="sheet-actions">
             <button className="ink-action" disabled={!captureCaveBlueprint(state)}
               onClick={state.saveCaveBlueprint}>{state.caveBlueprint ? '更新阵图' : '保存当前阵图'}</button>
             <button className="ink-primary" disabled={!restoration.placements.length} onClick={state.rebuildCaveBlueprint}>
-              一键复原{restoration.placements.length > 0 && ` ${restoration.placements.length} 格 · ${restoration.cost} 灵石`}
+              一键复原{restoration.placements.length > 0 && ` ${restoration.placements.length} 格 · ${formatNumber(restoration.cost)} 灵石`}
             </button>
           </div>
-        </InkSheet>
-      )}
+        </> : <p>点亮道果「阵图铭心」或仙才「不灭阵图」后可保存。炼虚且阵道三阶也能用。</p>}
+        {!visible.expansion && caveExpansionUnlocked(state) && <button type="button" className="ink-action"
+          onClick={() => openSheet('cave:expansion')}>六方拓府 · 查看所需</button>}
+      </InkSheet>}
 
-      {canSeePocket && sheet === 'cave:pocket-confirm' ? (() => {
-        const draft = inspectPocketSeal(state, cave);
-        const cost = preserveFormationCost(state);
-        return <InkSheet id={sheet} title="封装掌中洞天" eyebrow={'第 ' + draft.yield.generation + ' 代'}>
-          <dl className="sheet-metrics">
-            <div><dt>聚灵 / 秒</dt><dd>{formatNumber(draft.yield.qiPerSec)}</dd></div>
-            <div><dt>神识 / 秒</dt><dd>{formatNumber(draft.yield.spiritPerSec)}</dd></div>
-            <div><dt>灵性 / 分</dt><dd>{formatNumber(draft.yield.relicExpPerSec * 60)}</dd></div>
-          </dl>
-          {!!draft.absorbed.length && <p>{draft.absorbed.length} 枚已嵌洞天核将融入新核，原处留空。</p>}
-          <div className="cave-age-scroll">
-            <strong>留住原阵，另结新天</strong>
-            <span>等级、灵田和珍株都还在原处。{cost ? '护阵按重建所需灵石计。' : '头一回护阵免费，往后收取重建所需的灵石。'}</span>
-          </div>
-          <button type="button" className="ink-primary" data-v8-cave="gentle"
-            disabled={!!draft.reason || state.spiritStones < cost}
-            onClick={() => { if (state.sealPocket(undefined, true)) openSheet('cave:pocket'); }}>
-            原阵升华 · {cost ? formatNumber(cost) + ' 灵石' + (state.spiritStones < cost ? '不足' : '') : '免费'}
-          </button>
-          <p>{kept.length ? '清阵前请先解除留养，或选原阵升华。' : '若选清阵，建筑和灵田都会消失，不返还灵石。'}</p>
-          <div className="sheet-actions">
-            <button type="button" className="ink-action" disabled={!!draft.reason || !!kept.length}
-              onClick={() => { if (state.sealPocket()) openSheet('cave:pocket'); }}>封装并清空阵盘</button>
-            <button type="button" className="ink-action" onClick={() => openSheet('cave:pocket')}>回洞天匣</button>
-          </div>
-        </InkSheet>;
-      })() : canSeePocket && sheet?.startsWith('cave:pocket') && (
-        <PocketCosmosSheet cave={cave} onChooseCore={(id) => {
-          if (!state.selectedBuildingId) state.selectBuilding(lastBuilding.current);
-          setPlanting(false);
-          leaveTools(); setPocketPlacement(id);
-          closeSheet();
-        }} />
-      )}
+      {sheet?.startsWith('cave:pocket') && <PocketCosmosSheet cave={cave} onChooseCore={(id) => {
+        leaveTools(); setPocketPlacement(id); closeSheet();
+      }} />}
     </SceneFrame>
   );
 }

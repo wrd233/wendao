@@ -1,63 +1,31 @@
-/* 松阴小院：小景在阵盘外，印记随植株走，不替换原阵盘与流光。 */
-.cave-stage.garden-view .cave-mode-banner {
-  background: linear-gradient(90deg, #0a2220bd, #0b2524f5 18% 82%, #0a2220bd);
-  border-inline-color: transparent;
-  padding: 3px 8px;
-  min-height: 62px;
-  display: grid;
-  align-content: center;
-  margin-bottom: 12px;
-}
-.cave-craft-rail,
-.cave-cell-craft {
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-}
-.cave-craft-rail {
-  font-size: .86rem;
-  color: #f2e1b6;
-}
+.cave-craft-rail, .cave-cell-craft { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; }
+.cave-craft-rail { color: #f4e5c2; font-family: var(--font-display); }
 .cave-craft-rail .cave-home-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  min-height: 36px;
-  color: #ecd3a0;
-  font: inherit;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 3px;
-  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 3px 6px;
+  color: #e7e6cf; border: 0; background: none; font: 500 .96rem/1.35 var(--font-display); cursor: pointer; text-shadow: inherit;
 }
-.cave-craft-rail .cave-home-action[aria-pressed=true] { color: #b0e6cf; }
-.cave-craft-rail .cave-home-action b {
-  background: #b1c6971e;
-  font-size: .78rem;
-  padding: 2px 4px;
-  font-weight: 500;
-  border-radius: 2px;
+.cave-craft-rail .cave-home-action[aria-pressed=true], .cave-home-action > svg { color: #b4eed0; }
+.cave-home-action b { font-weight: 500; color: #e8ce9d; }
+.cave-craft-rail .cave-home-action:is(:hover,:focus-visible):not(:disabled) { text-decoration: underline; text-underline-offset: 6px; }
+.cave-craft-rail .cave-home-action:disabled { color: #c3d6c8; background: none; border: none; cursor: default; }
+.cave-craft-rail [data-v8-cave=gather]:enabled { color: #f4dc9a; text-decoration: underline; text-underline-offset: 5px; }
+.cave-craft-rail [data-v8-cave=gather] { font-variant-numeric: tabular-nums; }
+.cave-craft-rail [data-v8-cave=undo] { color: #c8eddf; }
+.cave-stage .cave-craft-rail :is(.ink-action,.ink-primary) { min-height: 42px; margin: 0; font-size: .84rem; }
+.cave-home-whisper { min-height: 22px; color: #c7d5c7; font: .81rem/1.5 var(--font-ui); }
+.cave-craft-rail > strong { font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) {
+  .cave-craft-rail { gap: 3px 7px; }
+  .cave-craft-rail .cave-home-action { gap: 4px; padding-inline: 4px; font-size: .87rem; }
+  .cave-stage .cave-kept { top: 27%; right: 2px; padding: 1px 2px; }
 }
-.cave-craft-rail .cave-home-action:hover:not(:disabled),
-.cave-craft-rail .cave-home-action:focus-visible { border-color: #cfaa6e88; background: #fadb7d12; }
-.cave-craft-rail .cave-home-action:disabled { opacity: .6; cursor: default; }
-.cave-stage .cave-craft-rail :is(.ink-action,.ink-primary) { min-height: 36px; margin: 0; font-size: .82rem; }
-.cave-home-whisper { font-size: .77rem; color: #c5cebb; padding: 0 5px 3px; }
-.cave-net { color: #98f0cd; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-.is-warn .cave-net { color: #ffb491; }
+@media (max-width: 360px), (max-height: 580px) {
+  .cave-craft-rail { gap: 2px 5px; }
+  .cave-craft-rail .cave-home-action { gap: 3px; padding-inline: 1px; font-size: .8rem; }
+}
 .garden-view .cave-links[data-predict=true] .cave-vein.is-focused { opacity: 1; }
-.garden-view .cave-links[data-predict=true] :is(.cave-vein-flow,.cave-cycle-flow) { display: block; }
 .cave-stage .cave-links[data-predict=true] .is-focused .cave-vein-base { stroke-width: 3px; filter: drop-shadow(0 0 3px #8adabd); }
 .cave-stage .cave-links[data-predict=true] .is-focused .cave-vein-base.counter { filter: drop-shadow(0 0 3px #ee8965); }
-.cave-stage.garden-view .cave-grid .cave-tile.is-drop-target {
-  outline: 2px solid #b0eacb;
-  background: radial-gradient(ellipse, #98dec970, transparent);
-}
-.cave-stage.garden-view .cave-grid .cave-tile.is-drop-invalid { outline: 2px dashed #f09483; }
-.cave-stage.garden-view .cave-grid .cave-tile.is-drag-origin { outline: 1px dashed #f2da9d; }
 .cave-stage .cave-tile[data-plant] .garden-plot { filter: drop-shadow(0 0 6px #7cea9f9c); }
 .cave-stage .cave-tile[data-plant="百年"] .garden-plot { filter: drop-shadow(0 0 8px #dfb455); }
 .cave-stage .cave-tile[data-plant="千年"] .garden-plot { filter: drop-shadow(0 0 9px #c3b8ff); }
@@ -86,9 +54,9 @@
 }
 .cave-ornament + .cave-ornament { left: auto; right: -22%; }
 @container (aspect-ratio < 1.55) {
-  .cave-ornament { bottom: -11%; left: -3%; }
+  .cave-ornament { bottom: -10%; left: -3%; }
   .cave-ornament + .cave-ornament { right: -3%; }
-  .garden-view .cave-board:has(.cave-ornament) { width: min(89cqw, calc(87cqh - 85px), 38rem); }
+  .cave-stage.garden-view:has(.cave-ornament) { --plate-size: min(90cqw,calc(89cqh - 86px),37rem); }
 }
 .home-vignette { display: block; width: 100%; filter: drop-shadow(0 2px 4px #001214bf); }
 .cave-decor-book { display: grid; gap: 8px; }
@@ -99,13 +67,12 @@
   gap: 10px;
   text-align: left;
   padding: 10px;
-  border: 1px solid #b397674d;
-  border-radius: 3px;
-  background: linear-gradient(100deg, #183536ab, #26373555);
+  border: none;
+  background: radial-gradient(ellipse,#29473645,transparent);
   color: #e3d3b1;
   cursor: pointer;
 }
-.cave-decor-book button[aria-pressed=true] { border-color: #7db99c; background: #1b403be0; }
+.cave-decor-book button[aria-pressed=true] { background: linear-gradient(90deg,#36735f57,transparent); }
 .cave-decor-book button:disabled { opacity: .6; cursor: default; }
 .cave-decor-book button > b { font-size: .82rem; font-weight: 500; color: #f3d393; }
 .cave-decor-book small { display: block; margin-top: 5px; color: #bccec4; font-size: .78rem; }
@@ -120,14 +87,6 @@
   line-height: 1.6;
 }
 .cave-age-scroll strong { color: #ecd397; display: block; }
-@media (max-width: 560px) {
-  .cave-craft-rail { gap: 3px; font-size: .8rem; }
-  .cave-craft-rail .cave-home-action { gap: 3px; padding-inline: 4px; min-height: 38px; }
-  .cave-craft-rail .cave-home-action b { font-size: .73rem; }
-  .cave-stage.garden-view .cave-mode-banner { padding-inline: 4px; }
-  .cave-stage .cave-kept { top: 27%; right: 2px; padding: 1px 2px; }
-}
-.cave-age-scroll span { display: block; }
 .cave-age-scroll button { margin-top: 6px; }
 
 /* 保留正向落位舞台；只有侧边这一小段能进入拆除确认。 */
@@ -140,11 +99,11 @@
   justify-content: space-between;
   background: #0b211fde;
   color: #bbebd3;
-  border: 1px solid #89b7874f;
+  border: none;
   padding-left: 14px;
   font-size: .82rem;
   border-radius: 4px;
-  backdrop-filter: blur(6px);
+  box-shadow: inset 0 1px 0 #d6f2d222;
 }
 .cave-drag-guide > div {
   display: flex;
