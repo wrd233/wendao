@@ -1,0 +1,953 @@
+{
+  "pinned": "e3e0b2ba61b1450a9144c4093c91240fef9ef2a3",
+  "evidence": {
+    "base": {
+      "sha256": "e0980fad2cee6aed2f6ed32f6635e1d9404d8c6b586d089796a8f9a9ec77d858",
+      "captures": 46,
+      "gestures": 202,
+      "checked": 770,
+      "hits": 770,
+      "maxLoopingActions": 1,
+      "guideTargets": 6,
+      "guidesVisible": 2,
+      "whispers": 0,
+      "staticLines": 8,
+      "guests": 8,
+      "pressed": 4,
+      "minTarget": 30,
+      "under44": 114,
+      "clipped": 0,
+      "maxJargon": 0,
+      "minToolGap": {
+        "desktop": null,
+        "phone": null
+      },
+      "cues": {}
+    },
+    "round1": {
+      "sha256": "614c91a1f3167627ef65988bdac0044701c3a89ca8dfc782b893bc171d1068f2",
+      "captures": 52,
+      "gestures": 280,
+      "checked": 771,
+      "hits": 771,
+      "maxLoopingActions": 1,
+      "guideTargets": 6,
+      "guidesVisible": 6,
+      "whispers": 6,
+      "staticLines": 0,
+      "guests": 8,
+      "pressed": 4,
+      "minTarget": 36,
+      "under44": 30,
+      "clipped": 0,
+      "maxJargon": 0,
+      "minToolGap": {
+        "desktop": 29.4375,
+        "phone": 8.96875
+      },
+      "cues": {
+        "benefit": 58,
+        "number": 108,
+        "risk": 26
+      }
+    },
+    "final": {
+      "sha256": "50e848a5992d8558134e66c6f17a3389bfb644c82d1a3ef635f66e91f799fac8",
+      "captures": 54,
+      "gestures": 280,
+      "checked": 767,
+      "hits": 767,
+      "maxLoopingActions": 1,
+      "guideTargets": 6,
+      "guidesVisible": 6,
+      "whispers": 6,
+      "staticLines": 0,
+      "guests": 8,
+      "pressed": 4,
+      "minTarget": 44,
+      "under44": 0,
+      "clipped": 0,
+      "maxJargon": 0,
+      "minToolGap": {
+        "desktop": 29.4375,
+        "phone": 8.96875
+      },
+      "cues": {
+        "number": 120,
+        "benefit": 62,
+        "risk": 20
+      }
+    }
+  },
+  "nightChecks": {
+    "r2b": {
+      "sha256": "b1512ad7740014b58fbf17168419133ad2225c52841866d110146684980f6451",
+      "captures": 1,
+      "overlaps": [
+        [
+          0,
+          4409.4091796875,
+          3314.103515625
+        ]
+      ]
+    },
+    "r2c": {
+      "sha256": "50e848a5992d8558134e66c6f17a3389bfb644c82d1a3ef635f66e91f799fac8",
+      "captures": 2,
+      "overlaps": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "summary": {
+    "all": {
+      "screens": 18,
+      "boxes": {
+        "base": 156,
+        "round1": 23,
+        "final": 16,
+        "lessPct": 89.7
+      },
+      "cards": {
+        "base": 51,
+        "round1": 56,
+        "final": 39,
+        "lessPct": 23.5
+      },
+      "panels": {
+        "base": 207,
+        "round1": 79,
+        "final": 55,
+        "lessPct": 73.4
+      },
+      "chars": {
+        "base": 2289,
+        "round1": 1904,
+        "final": 1854,
+        "lessPct": 19
+      },
+      "charsInFlow": {
+        "base": 2289,
+        "round1": 1904,
+        "final": 1854,
+        "lessPct": 19
+      }
+    },
+    "market": {
+      "screens": 10,
+      "boxes": {
+        "base": 76,
+        "round1": 12,
+        "final": 12,
+        "lessPct": 84.2
+      },
+      "cards": {
+        "base": 31,
+        "round1": 31,
+        "final": 31,
+        "lessPct": 0
+      },
+      "panels": {
+        "base": 107,
+        "round1": 43,
+        "final": 43,
+        "lessPct": 59.8
+      },
+      "chars": {
+        "base": 1591,
+        "round1": 1319,
+        "final": 1259,
+        "lessPct": 20.9
+      },
+      "charsInFlow": {
+        "base": 1591,
+        "round1": 1319,
+        "final": 1259,
+        "lessPct": 20.9
+      }
+    },
+    "cave": {
+      "screens": 4,
+      "boxes": {
+        "base": 44,
+        "round1": 7,
+        "final": 0,
+        "lessPct": 100
+      },
+      "cards": {
+        "base": 12,
+        "round1": 21,
+        "final": 4,
+        "lessPct": 66.7
+      },
+      "panels": {
+        "base": 56,
+        "round1": 28,
+        "final": 4,
+        "lessPct": 92.9
+      },
+      "chars": {
+        "base": 317,
+        "round1": 250,
+        "final": 256,
+        "lessPct": 19.2
+      },
+      "charsInFlow": {
+        "base": 317,
+        "round1": 250,
+        "final": 256,
+        "lessPct": 19.2
+      }
+    },
+    "alchemy": {
+      "screens": 4,
+      "boxes": {
+        "base": 36,
+        "round1": 4,
+        "final": 4,
+        "lessPct": 88.9
+      },
+      "cards": {
+        "base": 8,
+        "round1": 4,
+        "final": 4,
+        "lessPct": 50
+      },
+      "panels": {
+        "base": 44,
+        "round1": 8,
+        "final": 8,
+        "lessPct": 81.8
+      },
+      "chars": {
+        "base": 381,
+        "round1": 335,
+        "final": 339,
+        "lessPct": 11
+      },
+      "charsInFlow": {
+        "base": 381,
+        "round1": 335,
+        "final": 339,
+        "lessPct": 11
+      }
+    },
+    "desktop": {
+      "screens": 9,
+      "boxes": {
+        "base": 78,
+        "round1": 11,
+        "final": 8,
+        "lessPct": 89.7
+      },
+      "cards": {
+        "base": 28,
+        "round1": 32,
+        "final": 19,
+        "lessPct": 32.1
+      },
+      "panels": {
+        "base": 106,
+        "round1": 43,
+        "final": 27,
+        "lessPct": 74.5
+      },
+      "chars": {
+        "base": 1197,
+        "round1": 989,
+        "final": 963,
+        "lessPct": 19.5
+      },
+      "charsInFlow": {
+        "base": 1197,
+        "round1": 989,
+        "final": 963,
+        "lessPct": 19.5
+      }
+    },
+    "phone": {
+      "screens": 9,
+      "boxes": {
+        "base": 78,
+        "round1": 12,
+        "final": 8,
+        "lessPct": 89.7
+      },
+      "cards": {
+        "base": 23,
+        "round1": 24,
+        "final": 20,
+        "lessPct": 13
+      },
+      "panels": {
+        "base": 101,
+        "round1": 36,
+        "final": 28,
+        "lessPct": 72.3
+      },
+      "chars": {
+        "base": 1092,
+        "round1": 915,
+        "final": 891,
+        "lessPct": 18.4
+      },
+      "charsInFlow": {
+        "base": 1092,
+        "round1": 915,
+        "final": 891,
+        "lessPct": 18.4
+      }
+    },
+    "novice": {
+      "screens": 6,
+      "boxes": {
+        "base": 46,
+        "round1": 8,
+        "final": 4,
+        "lessPct": 91.3
+      },
+      "cards": {
+        "base": 17,
+        "round1": 16,
+        "final": 10,
+        "lessPct": 41.2
+      },
+      "panels": {
+        "base": 63,
+        "round1": 24,
+        "final": 14,
+        "lessPct": 77.8
+      },
+      "chars": {
+        "base": 589,
+        "round1": 531,
+        "final": 507,
+        "lessPct": 13.9
+      },
+      "charsInFlow": {
+        "base": 589,
+        "round1": 531,
+        "final": 507,
+        "lessPct": 13.9
+      }
+    },
+    "veteran": {
+      "screens": 12,
+      "boxes": {
+        "base": 110,
+        "round1": 15,
+        "final": 12,
+        "lessPct": 89.1
+      },
+      "cards": {
+        "base": 34,
+        "round1": 40,
+        "final": 29,
+        "lessPct": 14.7
+      },
+      "panels": {
+        "base": 144,
+        "round1": 55,
+        "final": 41,
+        "lessPct": 71.5
+      },
+      "chars": {
+        "base": 1700,
+        "round1": 1373,
+        "final": 1347,
+        "lessPct": 20.8
+      },
+      "charsInFlow": {
+        "base": 1700,
+        "round1": 1373,
+        "final": 1347,
+        "lessPct": 20.8
+      }
+    },
+    "gathering": {
+      "screens": 2,
+      "boxes": {
+        "base": 20,
+        "round1": 4,
+        "final": 4,
+        "lessPct": 80
+      },
+      "cards": {
+        "base": 5,
+        "round1": 5,
+        "final": 5,
+        "lessPct": 0
+      },
+      "panels": {
+        "base": 25,
+        "round1": 9,
+        "final": 9,
+        "lessPct": 64
+      },
+      "chars": {
+        "base": 407,
+        "round1": 205,
+        "final": 205,
+        "lessPct": 49.6
+      },
+      "charsInFlow": {
+        "base": 407,
+        "round1": 205,
+        "final": 205,
+        "lessPct": 49.6
+      }
+    }
+  },
+  "rows": [
+    {
+      "device": "desktop",
+      "regime": "foundation",
+      "surface": "market",
+      "id": "common",
+      "base": {
+        "boxes": 7,
+        "cards": 4,
+        "panels": 11,
+        "chars": 149,
+        "density": 14.55,
+        "charsInFlow": 149
+      },
+      "round1": {
+        "boxes": 1,
+        "cards": 3,
+        "panels": 4,
+        "chars": 134,
+        "density": 13.09,
+        "charsInFlow": 134
+      },
+      "final": {
+        "boxes": 1,
+        "cards": 3,
+        "panels": 4,
+        "chars": 119,
+        "density": 11.62,
+        "charsInFlow": 119
+      }
+    },
+    {
+      "device": "desktop",
+      "regime": "foundation",
+      "surface": "cave",
+      "id": "cave",
+      "base": {
+        "boxes": 9,
+        "cards": 3,
+        "panels": 12,
+        "chars": 73,
+        "density": 7.13,
+        "charsInFlow": 73
+      },
+      "round1": {
+        "boxes": 2,
+        "cards": 5,
+        "panels": 7,
+        "chars": 62,
+        "density": 6.05,
+        "charsInFlow": 62
+      },
+      "final": {
+        "boxes": 0,
+        "cards": 1,
+        "panels": 1,
+        "chars": 64,
+        "density": 6.25,
+        "charsInFlow": 64
+      }
+    },
+    {
+      "device": "desktop",
+      "regime": "gold",
+      "surface": "alchemy",
+      "id": "alchemy",
+      "base": {
+        "boxes": 7,
+        "cards": 2,
+        "panels": 9,
+        "chars": 91,
+        "density": 8.89,
+        "charsInFlow": 91
+      },
+      "round1": {
+        "boxes": 1,
+        "cards": 1,
+        "panels": 2,
+        "chars": 79,
+        "density": 7.71,
+        "charsInFlow": 79
+      },
+      "final": {
+        "boxes": 1,
+        "cards": 1,
+        "panels": 2,
+        "chars": 80,
+        "density": 7.81,
+        "charsInFlow": 80
+      }
+    },
+    {
+      "device": "desktop",
+      "regime": "veteran",
+      "surface": "market",
+      "id": "common",
+      "base": {
+        "boxes": 8,
+        "cards": 4,
+        "panels": 12,
+        "chars": 157,
+        "density": 15.33,
+        "charsInFlow": 157
+      },
+      "round1": {
+        "boxes": 1,
+        "cards": 3,
+        "panels": 4,
+        "chars": 158,
+        "density": 15.43,
+        "charsInFlow": 158
+      },
+      "final": {
+        "boxes": 1,
+        "cards": 3,
+        "panels": 4,
+        "chars": 143,
+        "density": 13.96,
+        "charsInFlow": 143
+      }
+    },
+    {
+      "device": "desktop",
+      "regime": "veteran",
+      "surface": "market",
+      "id": "night",
+      "base": {
+        "boxes": 7,
+        "cards": 3,
+        "panels": 10,
+        "chars": 137,
+        "density": 13.38,
+        "charsInFlow": 137
+      },
+      "round1": {
+        "boxes": 1,
+        "cards": 3,
+        "panels": 4,
+        "chars": 126,
+        "density": 12.3,
+        "charsInFlow": 126
+      },
+      "final": {
+        "boxes": 1,
+        "cards": 3,
+        "panels": 4,
+        "chars": 126,
+        "density": 12.3,
+        "charsInFlow": 126
+      }
+    },
+    {
+      "device": "desktop",
+      "regime": "veteran",
+      "surface": "market",
+      "id": "gathering",
+      "base": {
+        "boxes": 10,
+        "cards": 3,
+        "panels": 13,
+        "chars": 209,
+        "density": 20.41,
+        "charsInFlow": 209
+      },
+      "round1": {
+        "boxes": 2,
+        "cards": 2,
+        "panels": 4,
+        "chars": 108,
+        "density": 10.55,
+        "charsInFlow": 108
+      },
+      "final": {
+        "boxes": 2,
+        "cards": 2,
+        "panels": 4,
+        "chars": 108,
+        "density": 10.55,
+        "charsInFlow": 108
+      }
+    },
+    {
+      "device": "desktop",
+      "regime": "veteran",
+      "surface": "market",
+      "id": "seeking",
+      "base": {
+        "boxes": 6,
+        "cards": 4,
+        "panels": 10,
+        "chars": 185,
+        "density": 18.07,
+        "charsInFlow": 185
+      },
+      "round1": {
+        "boxes": 1,
+        "cards": 4,
+        "panels": 5,
+        "chars": 159,
+        "density": 15.53,
+        "charsInFlow": 159
+      },
+      "final": {
+        "boxes": 1,
+        "cards": 4,
+        "panels": 5,
+        "chars": 159,
+        "density": 15.53,
+        "charsInFlow": 159
+      }
+    },
+    {
+      "device": "desktop",
+      "regime": "veteran",
+      "surface": "cave",
+      "id": "cave",
+      "base": {
+        "boxes": 13,
+        "cards": 3,
+        "panels": 16,
+        "chars": 91,
+        "density": 8.89,
+        "charsInFlow": 91
+      },
+      "round1": {
+        "boxes": 1,
+        "cards": 10,
+        "panels": 11,
+        "chars": 69,
+        "density": 6.74,
+        "charsInFlow": 69
+      },
+      "final": {
+        "boxes": 0,
+        "cards": 1,
+        "panels": 1,
+        "chars": 69,
+        "density": 6.74,
+        "charsInFlow": 69
+      }
+    },
+    {
+      "device": "desktop",
+      "regime": "veteran",
+      "surface": "alchemy",
+      "id": "alchemy",
+      "base": {
+        "boxes": 11,
+        "cards": 2,
+        "panels": 13,
+        "chars": 105,
+        "density": 10.25,
+        "charsInFlow": 105
+      },
+      "round1": {
+        "boxes": 1,
+        "cards": 1,
+        "panels": 2,
+        "chars": 94,
+        "density": 9.18,
+        "charsInFlow": 94
+      },
+      "final": {
+        "boxes": 1,
+        "cards": 1,
+        "panels": 2,
+        "chars": 95,
+        "density": 9.28,
+        "charsInFlow": 95
+      }
+    },
+    {
+      "device": "phone",
+      "regime": "foundation",
+      "surface": "market",
+      "id": "common",
+      "base": {
+        "boxes": 7,
+        "cards": 3,
+        "panels": 10,
+        "chars": 124,
+        "density": 37.67,
+        "charsInFlow": 124
+      },
+      "round1": {
+        "boxes": 1,
+        "cards": 3,
+        "panels": 4,
+        "chars": 127,
+        "density": 38.58,
+        "charsInFlow": 127
+      },
+      "final": {
+        "boxes": 1,
+        "cards": 3,
+        "panels": 4,
+        "chars": 112,
+        "density": 34.03,
+        "charsInFlow": 112
+      }
+    },
+    {
+      "device": "phone",
+      "regime": "foundation",
+      "surface": "cave",
+      "id": "cave",
+      "base": {
+        "boxes": 9,
+        "cards": 3,
+        "panels": 12,
+        "chars": 67,
+        "density": 20.35,
+        "charsInFlow": 67
+      },
+      "round1": {
+        "boxes": 2,
+        "cards": 3,
+        "panels": 5,
+        "chars": 56,
+        "density": 17.01,
+        "charsInFlow": 56
+      },
+      "final": {
+        "boxes": 0,
+        "cards": 1,
+        "panels": 1,
+        "chars": 58,
+        "density": 17.62,
+        "charsInFlow": 58
+      }
+    },
+    {
+      "device": "phone",
+      "regime": "gold",
+      "surface": "alchemy",
+      "id": "alchemy",
+      "base": {
+        "boxes": 7,
+        "cards": 2,
+        "panels": 9,
+        "chars": 85,
+        "density": 25.82,
+        "charsInFlow": 85
+      },
+      "round1": {
+        "boxes": 1,
+        "cards": 1,
+        "panels": 2,
+        "chars": 73,
+        "density": 22.18,
+        "charsInFlow": 73
+      },
+      "final": {
+        "boxes": 1,
+        "cards": 1,
+        "panels": 2,
+        "chars": 74,
+        "density": 22.48,
+        "charsInFlow": 74
+      }
+    },
+    {
+      "device": "phone",
+      "regime": "veteran",
+      "surface": "market",
+      "id": "common",
+      "base": {
+        "boxes": 8,
+        "cards": 3,
+        "panels": 11,
+        "chars": 132,
+        "density": 40.1,
+        "charsInFlow": 132
+      },
+      "round1": {
+        "boxes": 1,
+        "cards": 3,
+        "panels": 4,
+        "chars": 147,
+        "density": 44.66,
+        "charsInFlow": 147
+      },
+      "final": {
+        "boxes": 1,
+        "cards": 3,
+        "panels": 4,
+        "chars": 132,
+        "density": 40.1,
+        "charsInFlow": 132
+      }
+    },
+    {
+      "device": "phone",
+      "regime": "veteran",
+      "surface": "market",
+      "id": "night",
+      "base": {
+        "boxes": 7,
+        "cards": 2,
+        "panels": 9,
+        "chars": 126,
+        "density": 38.28,
+        "charsInFlow": 126
+      },
+      "round1": {
+        "boxes": 1,
+        "cards": 4,
+        "panels": 5,
+        "chars": 115,
+        "density": 34.94,
+        "charsInFlow": 115
+      },
+      "final": {
+        "boxes": 1,
+        "cards": 4,
+        "panels": 5,
+        "chars": 115,
+        "density": 34.94,
+        "charsInFlow": 115
+      }
+    },
+    {
+      "device": "phone",
+      "regime": "veteran",
+      "surface": "market",
+      "id": "gathering",
+      "base": {
+        "boxes": 10,
+        "cards": 2,
+        "panels": 12,
+        "chars": 198,
+        "density": 60.15,
+        "charsInFlow": 198
+      },
+      "round1": {
+        "boxes": 2,
+        "cards": 3,
+        "panels": 5,
+        "chars": 97,
+        "density": 29.47,
+        "charsInFlow": 97
+      },
+      "final": {
+        "boxes": 2,
+        "cards": 3,
+        "panels": 5,
+        "chars": 97,
+        "density": 29.47,
+        "charsInFlow": 97
+      }
+    },
+    {
+      "device": "phone",
+      "regime": "veteran",
+      "surface": "market",
+      "id": "seeking",
+      "base": {
+        "boxes": 6,
+        "cards": 3,
+        "panels": 9,
+        "chars": 174,
+        "density": 52.86,
+        "charsInFlow": 174
+      },
+      "round1": {
+        "boxes": 1,
+        "cards": 3,
+        "panels": 4,
+        "chars": 148,
+        "density": 44.96,
+        "charsInFlow": 148
+      },
+      "final": {
+        "boxes": 1,
+        "cards": 3,
+        "panels": 4,
+        "chars": 148,
+        "density": 44.96,
+        "charsInFlow": 148
+      }
+    },
+    {
+      "device": "phone",
+      "regime": "veteran",
+      "surface": "cave",
+      "id": "cave",
+      "base": {
+        "boxes": 13,
+        "cards": 3,
+        "panels": 16,
+        "chars": 86,
+        "density": 26.13,
+        "charsInFlow": 86
+      },
+      "round1": {
+        "boxes": 2,
+        "cards": 3,
+        "panels": 5,
+        "chars": 63,
+        "density": 19.14,
+        "charsInFlow": 63
+      },
+      "final": {
+        "boxes": 0,
+        "cards": 1,
+        "panels": 1,
+        "chars": 65,
+        "density": 19.75,
+        "charsInFlow": 65
+      }
+    },
+    {
+      "device": "phone",
+      "regime": "veteran",
+      "surface": "alchemy",
+      "id": "alchemy",
+      "base": {
+        "boxes": 11,
+        "cards": 2,
+        "panels": 13,
+        "chars": 100,
+        "density": 30.38,
+        "charsInFlow": 100
+      },
+      "round1": {
+        "boxes": 1,
+        "cards": 1,
+        "panels": 2,
+        "chars": 89,
+        "density": 27.04,
+        "charsInFlow": 89
+      },
+      "final": {
+        "boxes": 1,
+        "cards": 1,
+        "panels": 2,
+        "chars": 90,
+        "density": 27.34,
+        "charsInFlow": 90
+      }
+    }
+  ],
+  "passed": true
+}

@@ -1,101 +1,131 @@
-/* Scoped to the bronze kiln and the formula / reserve ink sheets. */
-.kiln .kiln-formula {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* 丹方、试药与炉务都在独立的册页上；行间分色，不再给每一味药套框。 */
+[data-sheet^="alchemy:"] {
+  --kiln-ink: #f0d5a6;
+  --kiln-rule: #d6b97a3b;
+}
+[data-sheet^="alchemy:"] .sheet-body { row-gap: 13px; }
+[data-sheet^="alchemy:"] .ink-close { border: none; background: transparent; }
+[data-sheet^="alchemy:"] .tile-grid > .ink-action { grid-column: 1 / -1; }
+[data-sheet^="alchemy:"] .sheet-actions:empty { display: none; }
+[data-sheet^="alchemy:"] :is(.item-tile, .ink-action, .sheet-item) {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+[data-sheet^="alchemy:"] .ink-action { color: #ecd3a5; min-height: 44px; padding-inline: .58em; }
+[data-sheet^="alchemy:"] :is(.item-tile[data-mark=active], .ink-action[aria-pressed=true]) {
+  background: radial-gradient(ellipse, #35695e61, transparent 78%);
+  color: #abecd7;
+  box-shadow: inset 0 -2px #81c9b07a;
+}
+[data-sheet^="alchemy:"] :is(.item-tile, .ink-action):not(:disabled):hover { color: #ffedc1; background-color: #ffe2a512; }
+[data-sheet^="alchemy:"] .item-badge { background: #121e24; border: none; }
+[data-sheet^="alchemy:"] .sheet-item { align-items: center; padding: 0; }
+[data-sheet^="alchemy:"] .sheet-list li {
+  border: none;
+  border-bottom: 1px solid var(--kiln-rule);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+}
+[data-sheet^="alchemy:"] .sheet-list li:last-child { border-bottom: none; }
+[data-sheet^="alchemy:"] .ink-primary { min-height: 44px; }
+.recipe-material { display: flex; justify-content: space-between; align-items: center; gap: .45rem; }
+.recipe-material > span { display: grid; gap: .12rem; }
+.recipe-material > span:last-child { white-space: nowrap; }
+.kiln-docket, .kiln-reserves, .kiln-blends {
+  display: grid; grid-template-columns: 1.2fr 1fr .82fr; gap: 6px;
+}
+.kiln-docket button, .kiln-slip :is(.kiln-reserves,.kiln-blends) button {
   min-height: 44px;
-  gap: 10px;
-  letter-spacing: .08em;
+  color: var(--kiln-ink);
+  border-bottom: 1px solid var(--kiln-rule);
+  font: 600 14px/1.4 var(--font-display);
 }
-.kiln .kiln-formula small { font: 13px var(--font-ui); color: #f0ddb8; }
-.kiln .kiln-formula small::after { content: ' 〉'; color: #eeb967; }
-.kiln .kiln-seal, .kiln-ledger .kiln-seal {
-  border: 1px solid #e3b673;
-  color: #f7d296;
-  background: #362616c4;
-  padding: 3px;
-  border-radius: 4px 2px 5px 3px;
-  font: 600 12px/1 var(--font-display);
-  letter-spacing: .08em;
-}
-.kiln .kiln-docket, .kiln-slip .kiln-reserves, .kiln-slip .kiln-blends {
-  width: min(100%, 390px);
-  display: grid;
-  grid-template-columns: 1.2fr 1fr .82fr;
-  gap: 6px;
-}
-.kiln .kiln-docket button, .kiln-slip :is(.kiln-reserves, .kiln-blends) button {
-  min-height: 44px;
-  border: 1px solid #cba76a72;
-  background: linear-gradient(#29221bd9,#13191bf2);
-  color: #efdfc2;
-  border-radius: 5px 10px;
-  padding: 4px;
-  font: 500 14px/1.4 var(--font-display);
-}
-.kiln .kiln-docket button[data-kiln=entrust] { border-color: #eed091bc; color: #f4d397; }
-.kiln .kiln-docket button[aria-pressed=true], .kiln-slip :is(.kiln-reserves, .kiln-blends) button[aria-pressed=true] {
-  background: linear-gradient(#123534e6,#102622e6);
+.kiln-docket button[aria-pressed=true], .kiln-slip :is(.kiln-reserves, .kiln-blends) button[aria-pressed=true] {
   color: #b1f0d8;
   border-color: #7bceac;
+  background: linear-gradient(transparent, #2554494d);
 }
-.kiln .kiln-hint {
-  min-height: 30px;
-  padding-inline: 8px;
-  color: #e0d3bb;
-  text-shadow: 0 1px 4px black;
-  font-size: 13px;
-}
-.kiln .kiln-foot output { pointer-events: none; }
 .kiln-slip { display: grid; gap: 14px; color: var(--ink-soft); }
-.kiln-slip .kiln-reserves { width: 100%; grid-template-columns: repeat(4, minmax(0,1fr)); }
-.kiln-slip .kiln-blends { width: 100%; grid-template-columns: 1fr 1fr; }
+.kiln-slip .kiln-reserves { grid-template-columns: repeat(4, minmax(0,1fr)); }
+.kiln-slip .kiln-blends { grid-template-columns: 1fr 1fr; }
 .kiln-slip .kiln-blends button { display: grid; gap: 5px; padding: 12px 5px; }
 .kiln-slip .kiln-blends button[data-note=warm][aria-pressed=true] {
-  color: #ffdb99;
-  border-color: #ddad70;
-  background: linear-gradient(120deg,#482c20,#2c2119);
+  color: #ffdb99; border-color: #ddad70; background: linear-gradient(transparent,#88491d44);
 }
-.kiln-slip .kiln-blends small { font: 13px var(--font-ui); }
 .kiln-slip .kiln-calligraphy { display: flex; align-items: center; gap: 12px; }
 .kiln-slip .kiln-calligraphy label { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; }
 .kiln-slip .kiln-calligraphy input {
-  min-width: 0;
-  min-height: 44px;
-  width: 0;
-  flex: 1;
+  min-width: 0; min-height: 44px; width: 0; flex: 1;
   border-bottom: 1px solid #cda7629e;
   color: #ffe2ae;
   font: 600 18px var(--font-display);
-  text-align: center;
-  letter-spacing: .14em;
+  text-align: center; letter-spacing: .14em;
 }
 .kiln-slip .kiln-wait { color: #ffc483; }
 .kiln-ledger { display: grid; gap: 4px; }
 .kiln-ledger button {
   min-height: 46px;
-  display: flex;
-  gap: 6px 10px;
-  align-items: center;
-  flex-wrap: wrap;
-  border-bottom: 1px solid #9f7b464f;
-  padding-block: 7px;
-  text-align: left;
+  display: flex; gap: 6px 10px; align-items: center; flex-wrap: wrap;
+  border-bottom: 1px solid var(--kiln-rule);
+  padding-block: 7px; text-align: left;
 }
 .kiln-ledger b { color: #ffe2ae; font: 600 16px var(--font-display); }
 .kiln-ledger small { color: #ddceb1; font-size: 13px; }
-@media (max-width: 358px), (max-height: 510px) {
-  .kiln .kiln-docket button { font-size: 13px; padding: 2px; }
-  .kiln .kiln-hint { min-height: 24px; font-size: 12px; }
+.kiln-ledger .kiln-seal { color: #f7b9a1; font: 600 12px/1 var(--font-display); }
+.kiln-rule { color: var(--ink-soft); font-size: .85rem; }
+.kiln-rule summary { color: var(--kiln-ink); cursor: pointer; min-height: 44px; padding: .8em 0; }
+.kiln-rule p { margin-top: .4em; }
+.experiment-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.experiment-slot-card {
+  display: grid; gap: 6px;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--kiln-rule);
+  color: #ebe4d5;
+  text-align: center; cursor: pointer;
 }
-/* Hold the hearth in place as the management row gives way to the heat scale. */
-.kiln .kiln-inkline {
-  min-height: 62px;
-  display: grid;
-  align-content: center;
-  gap: 4px;
+.experiment-slot-card.is-active-slot { border-color: #91e5c4; background: linear-gradient(transparent, #2554494d); }
+.experiment-slot-head, .pill-group-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 5px;
+  font-size: 13px; color: #d4c7af;
 }
-.kiln .kiln-inkline strong { color: #ffe3a4; font: 600 16px var(--font-display); letter-spacing: .08em; }
-@media (min-height: 620px) {
-  .kiln .kiln-foot { min-height: 154px; }
+.experiment-slot-head em, .pill-group-head em {
+  font-style: normal; font-size: 12px; color: #91e5c4;
+}
+.experiment-slot-body { display: grid; justify-items: center; gap: 4px; }
+.experiment-slot-body .ink-glyph { width: 40px; height: 40px; }
+.experiment-slot-body strong { font-size: 14px; color: #f4e6ca; }
+.experiment-slot-stock { font-size: 12px; font-weight: 500; color: #91e5c4; }
+.herb-picker-strip {
+  display: flex; gap: 7px; overflow-x: auto; overscroll-behavior-x: contain; padding: 3px 3px 7px;
+  scrollbar-width: thin;
+}
+.herb-picker-card {
+  position: relative; flex: 0 0 78px; width: 78px; min-height: 78px;
+  display: grid; justify-items: center; align-content: center; gap: 5px;
+  padding: 13px 3px 5px;
+  color: #e4dcc8; cursor: pointer;
+}
+.herb-picker-card:is(:hover, .is-current) {
+  background: radial-gradient(ellipse, #91e5c428, transparent 80%);
+  box-shadow: inset 0 -2px #91e5c4;
+}
+.herb-picker-card.is-used { box-shadow: inset 0 -1px var(--kiln-rule); }
+.herb-picker-card .ink-glyph { width: 32px; height: 32px; }
+.herb-picker-badge { position: absolute; right: 2px; top: 2px; color: #91e5c4; font-size: 12px; }
+.herb-picker-name { font-size: 12px; line-height: 1.25; }
+.pill-surplus-group { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--kiln-rule); }
+.pill-surplus-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 7px; }
+.pill-surplus-btn {
+  display: grid; justify-items: center; align-content: center; gap: 2px;
+  min-height: 46px; padding: 6px 4px;
+  text-align: center;
+}
+.pill-surplus-btn strong { font-size: 13px; color: #f0e4cc; }
+.pill-surplus-btn small { font-size: 12px; color: #91e5c4; }
+@media (prefers-reduced-motion:no-preference) {
+  .experiment-slot-body.is-pulsing { animation: kiln-herb-in 160ms ease-out; }
+  @keyframes kiln-herb-in { from { transform: translateY(4px); opacity: .6; } }
 }

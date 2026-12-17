@@ -7,6 +7,7 @@ import { treasureUpStatus } from '../../../engine/gachaEngine';
 import { useWorldStore } from '../../../store/worldStore';
 import type { TreasureKind } from '../../../types/market';
 import { useSceneUi } from '../../layout/SceneUi';
+import { CraftCueText } from '../crafts/CraftCueText';
 import { InkSheet } from '../../modals/InkSheet';
 import { archetypeTones, relicGlyph } from '../../visuals/InkGlyph';
 import { ItemTile, RANK_NAMES } from '../../visuals/ItemTile';
@@ -53,7 +54,8 @@ export function TargetPicker({ upKind }: { upKind: TreasureKind }) {
   return (
     <InkSheet id={`market:up:${upKind}`} title={`${UP_LABEL[upKind]} · 天命定轨`} eyebrow={`前世器谱 · 共 ${rawIds.length} 录`} wide>
       <p className="up-picker-rule">
-        遇同阶，定轨之物有 {Math.round(TREASURE_UP_RATE * 100)}% 应召。若失之，下次同阶<strong>必得</strong>。更换或清空便重计，旧物召回时星阶、淬锋如故。
+        同阶 <CraftCueText kind="number">{Math.round(TREASURE_UP_RATE * 100)}%</CraftCueText> 应召。若错过，<CraftCueText kind="benefit">下次同阶必得</CraftCueText>。
+        <CraftCueText kind="risk">更换或清空后重计</CraftCueText>。旧物保留星阶与淬锋。
       </p>
 
       {upTarget && (

@@ -1,14 +1,18 @@
 import { Coins, RefreshCw, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../../audio/inkSynth';
-import { BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_COUNT, CURIO_RESERVATIONS, ODDITY_SLOT_INDEX } from '../../../data/bazaar';
+import { BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_COUNT, CURIO_RESERVATIONS, ODDITY_SLOT_INDEX, TECHNIQUE_SCROLLS_REQUIRED, type BazaarProduct } from '../../../data/bazaar';
 import type { CurioId } from '../../../data/curios';
+import { MAX_ITEM_STARS } from '../../../data/gacha';
+import { PILL_MAP } from '../../../data/pills';
 import { ARCHETYPE_LABEL } from '../../../data/roguelike';
 import { SCHOOLS } from '../../../data/schools';
 import { singularityActive } from '../../../data/singularities';
 import { bazaarClue, bazaarLockLimit, bazaarRerollCost, lockedBazaarSlots, marketSlot } from '../../../engine/bazaarEngine';
+import { equipmentTraining } from '../../../engine/equipmentCollection';
 import { curioSynthesisUnlocked } from '../../../engine/progressionUnlocks';
 import { useWorldStore } from '../../../store/worldStore';
-import type { BazaarPayment } from '../../../types/market';
+import type { GameState } from '../../../types/game';
+import type { BazaarPayment, BazaarSlot } from '../../../types/market';
 import { formatDuration, formatNumber } from '../../../utils/format';
 import { useSceneUi } from '../../layout/SceneUi';
 import { DaoGate } from '../../layout/SingularityEntry';
@@ -16,10 +20,41 @@ import { DaoClueRow } from '../../modals/DaoClueRow';
 import { InkSheet } from '../../modals/InkSheet';
 import { InkGlyph } from '../../visuals/InkGlyph';
 import { RANK_NAMES, SheetItem } from '../../visuals/ItemTile';
+import { CharacterWhisper } from '../crafts/CharacterWhisper';
+import { CraftCueText } from '../crafts/CraftCueText';
 import { CATEGORY_LABEL, productGlyph, productSummary, slotOriginPrice } from './marketProduct';
 import { WishSeal } from './WishSeal';
 
 const veiled = { kind: 'sigil', tone: 'violet' } as const;
+
+// The short verdict is derived from the offer, not a second price or reward table.
+// Full provenance and exact holdings are available on the object, away from the till.
+function shelfEffect(product: BazaarProduct, slot: BazaarSlot, state: GameState) {
+  const count = product.amount * (slot.bonusCopy ? 2 : 1);
+  switch (product.category) {
+    case 'seed': return count > 1 ? '免费播种 ×' + count : '免费播种';
+    case 'pill': {
+      const effects = PILL_MAP[product.targetId]?.effects;
+      const cue = effects?.spiritGain ? '神识 +' + effects.spiritGain
+        : effects?.toxicityDelta ? '丹毒 +' + effects.toxicityDelta : '服用增益';
+      return count > 1 ? cue + ' ×' + count : cue;
+    }
+    case 'token': return '寻宝 ×' + count;
+    case 'scroll': {
+      const have = state.bazaar.scrolls[product.targetId] ?? 0;
+      return have + count >= TECHNIQUE_SCROLLS_REQUIRED ? '即合卷' : '已藏 ' + have + '/' + TECHNIQUE_SCROLLS_REQUIRED;
+    }
+    case 'technique': return !state.unlockedTechniques.includes(product.targetId) ? '参悟 1 星'
+      : equipmentTraining(state, 'technique', product.targetId).stars >= MAX_ITEM_STARS ? '转天机碎片' : '功法升星';
+    case 'codex': case 'curated': return '三选一';
+    case 'blueprint': return '建奇观';
+    case 'spirit-fire': return product.targetId === 'nether' ? '废丹翻倍' : '可引丹劫';
+    case 'reforge-stone': return '洗练 ×' + count;
+    case 'relic-blank': return '双天品铭';
+    case 'curio': return '博古陈列';
+    case 'star-core': return '可嵌星盘';
+  }
+}
 
 function BrassLock({ closed }: { closed: boolean }) {
   return (
@@ -60,6 +95,16 @@ export function CommonMarket() {
   const activeProduct = activeSlot ? BAZAAR_PRODUCT_MAP[activeSlot.productId] : undefined;
   const activeSummary = activeSlot && activeProduct ? productSummary(activeProduct, activeSlot, state) : null;
 
+  // A spent or expired offer still needs a keyboard destination for the guide.
+  const buyBlocked = !activeSlot || !activeSummary || activeSlot.sold || state.spiritStones < activeSlot.price ||
+    (isSpecial && activeBox ? !clue.verified : activeSummary.blocked);
+  const showTower = activeSlot && !activeSlot.sold && state.spiritStones < activeSlot.price && state.unlockedSystems.includes('combat');
+  const showLock = activeSlot && !(isSpecial && clue) && (!activeSlot.sold || activeSlot.locked);
+  const lockBlocked = !activeSlot?.locked && lockLimitReached;
+  const reserved = sheet === 'market:reserve'
+    ? CURIO_RESERVATIONS.filter(({ targetId }) => !state.ownedCurios.includes(targetId as CurioId)) : [];
+  const reserveBlocked = !!activeBox || !!bazaar.oddity?.slot.locked || lockLimitReached || state.spiritStones < stoneRerollCost;
+
   function reroll(payment: BazaarPayment) {
     if (state.rerollBazaar(payment)) inkSynth.playChime(payment === 'spirit' ? 4 : 2);
   }
@@ -81,8 +126,8 @@ export function CommonMarket() {
         <div className="hall-offers">
           <header className="hall-stall">
             <div>
-              <h3>檐下新到</h3>
-              <p aria-live="polite">{locked} / {limit} 已锁 · 闭关也留货</p>
+              <h3 aria-live="polite">留货 <CraftCueText kind="number">{locked}/{limit}</CraftCueText></h3>
+              <p>点物细看</p>
             </div>
             <WishSeal />
           </header>
@@ -98,26 +143,28 @@ export function CommonMarket() {
               const seal = isOddity ? '黑市奇货' : school ? SCHOOLS[school].name.slice(0, 2) + '特供' : CATEGORY_LABEL[product.category];
               const discount = Math.round((1 - slot.discount) * 100) / 10;
               const short = state.spiritStones < slot.price;
+              const effect = masked ? '待查证' : info.blocked && !(isOddity && activeBox) ? '已珍藏' : shelfEffect(product, slot, state);
+              const details = masked ? '匣封蒙尘，需按传闻去处查证。' :
+                [seal, info.tag, slot.bonusCopy ? '双份' : '', state.wishArchetype === product.archetype ? '合意' : '',
+                  isOddity ? oddityTime : ''].filter(Boolean).join(' · ') + '\n' + info.desc + info.note;
               return (
                 <article key={index} className="hall-lot" data-rank={slot.rarity}
                   data-locked={slot.locked} data-sold={slot.sold} data-oddity={isOddity}>
-                  <button type="button" className="hall-item" data-market-slot={index}
-                    aria-label={`${name}，${RANK_NAMES[slot.rarity]}，${slot.sold ? '已入囊' : slot.price + ' 灵石'}`}
+                  <CharacterWhisper anchor="item" key={slot.productId} name={name} label={'细看' + name} text={details}
+                    className="hall-observe" triggerClassName="hall-figure">
+                    <InkGlyph {...(masked ? veiled : productGlyph(product))} />
+                  </CharacterWhisper>
+                  <button type="button" className="hall-item" data-market-slot={index} aria-haspopup="dialog"
+                    aria-label={name + '，' + RANK_NAMES[slot.rarity] + '，' + (slot.sold ? '已入囊' : slot.price + ' 灵石')}
                     onClick={() => openSheet(`market:slot:${index}`)}>
-                    <span className="hall-figure"><InkGlyph {...(masked ? veiled : productGlyph(product))} /></span>
                     <span className="hall-label">
                       <strong>{name}</strong>
-                      <span className="hall-tags">
-                        <span>{seal}</span>
-                        {!slot.sold && slot.discount > 0 && <em>{discount}折</em>}
-                        {!slot.sold && slot.bonusCopy && <b>双份</b>}
-                        {!masked && state.wishArchetype === product.archetype && <b>合意</b>}
-                      </span>
-                      <small>{isOddity ? oddityTime : info.tag}</small>
+                      <small><CraftCueText kind={effect.startsWith('丹毒') || masked ? 'risk' : 'benefit'}>{effect}</CraftCueText></small>
                     </span>
                     {slot.sold ? <span className="hall-stamp">已入囊</span> :
                       <span className="hall-price num-tabular" data-short={short}>
-                        <Coins size={14} aria-hidden />{formatNumber(slot.price)}
+                        {slot.discount > 0 && <em>{discount}折</em>}
+                        <Coins size={14} aria-hidden /><CraftCueText kind="number">{formatNumber(slot.price)}</CraftCueText>
                       </span>}
                   </button>
                   {!(isOddity && clue) && (!slot.sold || slot.locked) && (
@@ -135,7 +182,8 @@ export function CommonMarket() {
           <footer className="hall-dock">
             <button type="button" data-market-reroll="stones" className="ink-primary"
               disabled={allLocked || state.spiritStones < stoneRerollCost} onClick={() => reroll('stones')}>
-              <RefreshCw size={15} aria-hidden />{stoneRerollCost === 0 ? `免费刷新 ×${bazaar.freeRerolls}` : `灵石刷新 · ${formatNumber(stoneRerollCost)}`}
+              <RefreshCw size={15} aria-hidden />{stoneRerollCost > 0 ? `灵石刷新 · ${formatNumber(stoneRerollCost)}`
+                : bazaar.freeRerolls > 1 ? `免费刷新 ×${bazaar.freeRerolls}` : '免费刷新'}
             </button>
             {spiritRerollCost > 0 && (
               <button type="button" data-market-reroll="spirit" className="ink-action"
@@ -149,23 +197,28 @@ export function CommonMarket() {
           </footer>
         </div>
       </div>
+      {sheet === 'market:reserve' && !curioSynthesisUnlocked(state) && (
+        <InkSheet id={sheet} title="黑市缺物预约">
+          <div data-guide="market-reserve"><DaoGate id="market_tycoon" tier={2} /></div>
+        </InkSheet>
+      )}
       {sheet === 'market:reserve' && curioSynthesisUnlocked(state) && (
         <InkSheet id={sheet} title="黑市缺物预约">
           <p>任选一件未藏奇珍，{stoneRerollCost ? `花 ${stoneRerollCost} 灵石` : '用一次免费机会'}刷新常市，黑市为你留货。</p>
           {(activeBox || bazaar.oddity?.slot.locked || lockLimitReached) && <p>
             {activeBox ? '先了却蒙尘奇匣的传闻。' : bazaar.oddity?.slot.locked ? '请先解锁黑市奇货。' : '已锁满，请先解锁一件。'}
           </p>}
-          <ul className="sheet-list" data-guide="market-reserve">
-            {CURIO_RESERVATIONS.filter(({ targetId }) => !state.ownedCurios.includes(targetId as CurioId)).map(({ targetId, name }) => (
-              <li key={targetId}><button className="ink-action" disabled={!!activeBox || !!bazaar.oddity?.slot.locked || lockLimitReached || state.spiritStones < stoneRerollCost}
+          <ul className="sheet-list" data-guide="market-reserve" tabIndex={reserveBlocked || !reserved.length ? -1 : undefined}>
+            {reserved.map(({ targetId, name }) => (
+              <li key={targetId}><button className="ink-action" disabled={reserveBlocked}
                 onClick={() => { if (state.rerollBazaar('stones', targetId as CurioId)) openSheet(`market:slot:${ODDITY_SLOT_INDEX}`); }}>{name}</button></li>
             ))}
-            {CURIO_RESERVATIONS.every(({ targetId }) => state.ownedCurios.includes(targetId as CurioId)) && <li>此间奇珍，已尽在君囊。</li>}
+            {!reserved.length && <li>此间奇珍，已尽在君囊。</li>}
           </ul>
         </InkSheet>
       )}
       {sheet && isSpecial && !activeSlot && (
-        <InkSheet id={sheet} title="黑市已散"><p>这件奇货已随船去。下回遇见，可先锁定留宝。</p></InkSheet>
+        <InkSheet id={sheet} title="黑市已散"><p data-guide="market-oddity" tabIndex={-1}>这件奇货已随船去。下回可先锁定留宝。</p></InkSheet>
       )}
       {sheet && activeSlot && activeProduct && activeSummary && (
         <InkSheet id={sheet} title={hidden ? '蒙尘奇匣' : activeProduct.name}
@@ -177,28 +230,30 @@ export function CommonMarket() {
             <div>
               <dt>售价</dt>
               <dd className="num-tabular">
-                {activeSlot.price.toLocaleString('zh-CN')} 灵石
+                <CraftCueText kind="number">{activeSlot.price.toLocaleString('zh-CN')} 灵石</CraftCueText>
                 {activeSlot.discount > 0 && `（原 ${formatNumber(slotOriginPrice(activeProduct, activeSlot, state.realmIndex))}）`}
               </dd>
             </div>
             {!hidden && <div><dt>持有</dt><dd>{activeSummary.tag}</dd></div>}
             {!activeSlot.sold && <div><dt>{state.spiritStones >= activeSlot.price ? '购后余石' : '尚缺灵石'}</dt>
-              <dd>{Math.abs(Math.floor(state.spiritStones) - activeSlot.price).toLocaleString('zh-CN')}</dd></div>}
+              <dd><CraftCueText kind={state.spiritStones >= activeSlot.price ? 'benefit' : 'risk'}>
+                {Math.abs(Math.floor(state.spiritStones) - activeSlot.price).toLocaleString('zh-CN')}
+              </CraftCueText></dd></div>}
             {activeSlot.bonusCopy && <div><dt>气运</dt><dd>双份</dd></div>}
           </dl>
           {isSpecial && activeBox ? <ul className="sheet-list"><DaoClueRow clue={clue} /></ul> : <p>{activeSummary.note}</p>}
-          <div className="sheet-actions" data-guide={isSpecial ? 'market-oddity' : undefined}>
+          <div className="sheet-actions" data-guide={isSpecial ? 'market-oddity' : undefined}
+            tabIndex={isSpecial && buyBlocked && !showTower && (!showLock || lockBlocked) ? -1 : undefined}>
             <button type="button" className="ink-primary" data-market-buy={activeSlotIndex}
-              disabled={activeSlot.sold || (isSpecial && activeBox ? !clue.verified : activeSummary.blocked) || state.spiritStones < activeSlot.price}
-              onClick={buy}>
+              disabled={buyBlocked} onClick={buy}>
               {activeSlot.sold ? '已入囊' : hidden ? '待印证' : activeSummary.blocked && !(isSpecial && activeBox) ? '已珍藏' :
                 state.spiritStones < activeSlot.price ? '灵石不足' : `购入 · ${activeSlot.price.toLocaleString('zh-CN')} 灵石`}
             </button>
-            {!activeSlot.sold && state.spiritStones < activeSlot.price && state.unlockedSystems.includes('combat') &&
+            {showTower &&
               <button className="ink-action" onClick={() => navigateTo('combat')}>入塔赚灵石</button>}
-            {!(isSpecial && clue) && (!activeSlot.sold || activeSlot.locked) && (
+            {showLock && (
               <button type="button" className="ink-action" data-market-lock={activeSlotIndex}
-                disabled={!activeSlot.locked && lockLimitReached} onClick={() => toggle(activeSlotIndex)}>
+                disabled={lockBlocked} onClick={() => toggle(activeSlotIndex)}>
                 <BrassLock closed={!activeSlot.locked} />
                 {activeSlot.locked ? '解锁' : lockLimitReached ? '已锁满' : isSpecial ? '锁定留宝' : '锁定'}
               </button>

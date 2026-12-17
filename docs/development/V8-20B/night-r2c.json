@@ -1,0 +1,181 @@
+{
+  "phase": "r2c",
+  "profiles": [
+    {
+      "label": "phone",
+      "width": 320,
+      "height": 568,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "schema": 21,
+          "realm": 8,
+          "tiers": [
+            4,
+            4,
+            4
+          ],
+          "grid": 6,
+          "power": "eco",
+          "tokens": 20,
+          "priorFavor": 0,
+          "recipe": "qi_gathering_pill",
+          "shelf": "116b6fdcbbb6268570638537c2593ee6377c949bf10c3691f234b21557b7f2af",
+          "profileSha256": "0b927977c8fbb7a29d046a84a2d00207cf1c105d8446ecbcb5e6c8bcc00eafce",
+          "cold": []
+        },
+        {
+          "id": "fast-lock",
+          "undone": true
+        },
+        {
+          "id": "night-reading",
+          "rect": [
+            10,
+            214,
+            300,
+            180.671875
+          ],
+          "item": "听雨残锋",
+          "inside": true,
+          "scroll": [
+            0,
+            0
+          ],
+          "actions": [
+            {
+              "key": "detail",
+              "overlap": 0,
+              "hit": true,
+              "rect": [
+                228.921875,
+                404.328125,
+                67.015625,
+                44
+              ]
+            },
+            {
+              "key": "haggle",
+              "overlap": 0,
+              "hit": true,
+              "rect": [
+                24.0625,
+                491.453125,
+                121.171875,
+                44
+              ]
+            },
+            {
+              "key": "buy",
+              "overlap": 0,
+              "hit": true,
+              "rect": [
+                151.953125,
+                489.453125,
+                143.984375,
+                48
+              ]
+            }
+          ]
+        },
+        {
+          "id": "closed",
+          "toggle": true,
+          "escape": true,
+          "focusKept": true,
+          "lot": 0
+        },
+        {
+          "id": "night-reading-auction",
+          "rect": [
+            10,
+            168,
+            300,
+            226.515625
+          ],
+          "item": "隔岁莲子",
+          "inside": true,
+          "scroll": [
+            0,
+            0
+          ],
+          "actions": [
+            {
+              "key": "detail",
+              "overlap": 0,
+              "hit": true,
+              "rect": [
+                228.921875,
+                404.328125,
+                67.015625,
+                44
+              ]
+            },
+            {
+              "key": "pressure",
+              "overlap": 0,
+              "hit": true,
+              "rect": [
+                24.0625,
+                491.453125,
+                121.171875,
+                44
+              ]
+            },
+            {
+              "key": "bid",
+              "overlap": 0,
+              "hit": true,
+              "rect": [
+                151.953125,
+                489.453125,
+                143.984375,
+                48
+              ]
+            }
+          ]
+        },
+        {
+          "id": "closed",
+          "toggle": true,
+          "escape": true,
+          "focusKept": true,
+          "lot": 3
+        },
+        {
+          "id": "unchanged",
+          "stones": 1000000
+        }
+      ],
+      "screens": [],
+      "gestures": 28,
+      "details": [
+        {
+          "id": "veteran-night-reading",
+          "name": "phone-320-veteran-night-reading.jpg",
+          "sha256": "d42841ba12d01397dbd4ba0490949b3080ec4b15f7230c8b052d8bf986bbe5de"
+        },
+        {
+          "id": "veteran-night-reading-auction",
+          "name": "phone-320-veteran-night-reading-auction.jpg",
+          "sha256": "b21b16a8fb1b8317c54793f547ce0a85ada5c3723b11e0008363672d6574fa33"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "fixture": "veteran",
+  "browser": "143.0.7499.0",
+  "build": {
+    "files": 240,
+    "sha256": "50e848a5992d8558134e66c6f17a3389bfb644c82d1a3ef635f66e91f799fac8",
+    "analysis": {}
+  },
+  "base": "e3e0b2ba61b1450a9144c4093c91240fef9ef2a3",
+  "passed": true
+}

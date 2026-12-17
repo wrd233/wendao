@@ -6,6 +6,8 @@ import {
 import { actGhost } from '../../../store/marketActions';
 import { useWorldStore } from '../../../store/worldStore';
 import { formatDuration } from '../../../utils/format';
+import { CharacterWhisper } from '../crafts/CharacterWhisper';
+import { CraftCueText } from '../crafts/CraftCueText';
 import { NightArtifact, NightRiver } from './NightArt';
 import './marketStage.css';
 
@@ -32,26 +34,42 @@ function Opening({ enter }: { enter: () => void }) {
 
 function Clues({ lot }: { lot: GhostLotView }) {
   return <ol className="nm-clues" data-night="clues" aria-label="鉴照所得">
-    {lot.clues.map(({ tone, source, text }, i) => (
-      <li key={i} data-tone={tone}>
-        <i>{marks[tone]}</i>
-        <span><b>{source}</b>{text}</span>
-      </li>
+    {lot.clues.map(({ tone, source }, i) => (
+      <li key={i} data-tone={tone}><i>{marks[tone]}</i>{source}</li>
     ))}
   </ol>;
+}
+
+// Before inspection, never infer a real quality or outcome from the masked shape.
+function Aside({ lot }: { lot: GhostLotView }) {
+  const clues = lot.inspected && !lot.closed;
+  // A long appraisal belongs above the object, never over the bid or buy seal.
+  return <CharacterWhisper anchor="item" name={lot.name} label={(clues ? '细看' : '听闻') + lot.name}
+    triggerClassName={clues ? 'nm-reading-note' : 'nm-rumor'}
+    text={<>
+      {lot.rumor}
+      {clues && lot.clues.map(({ tone, source, text }, i) => <span key={i}>
+        {'\n'}{source} · {tone === 'grey' ? text : <CraftCueText kind={tone === 'jade' ? 'benefit' : 'risk'}>{text}</CraftCueText>}
+      </span>)}
+      {'\n'}<span data-night="dialogue">{lot.seller}：「{lot.dialogue}」</span>
+      {lot.auction && lot.inspected && lot.rivals.map(r => <span key={r.name}>{'\n'}{r.name}：「{r.quote}」</span>)}
+    </>}>{clues ? '细看' : '听闻'}</CharacterWhisper>;
 }
 
 function Unveil({ lot, receipt, next }: { lot: GhostLotView; receipt: GhostReceipt; next: () => void }) {
   return <div className="nm-unveil" data-night="reveal" role="status">
     <p className="nm-label"><span className="nm-seal">{quality[receipt.quality]}</span>
-      {receipt.method === 'pressure' ? '威压截拍' : receipt.method === 'bid' ? '落槌得宝' : '拭尘显真'} · 花去 {receipt.paid} 石</p>
-    <h3>{receipt.name}</h3>
-    <p className="nm-poem">{receipt.poem}</p>
-    <p className="nm-reward">入囊 · {receipt.reward}</p>
-    <p className="nm-speech">{receipt.dialogue}</p>
-    {receipt.method === 'pressure' && <p className="nm-warning">心魔 +{PRESSURE_DEMON} · 鬼市结怨，已记入江湖旧事</p>}
-    {receipt.method === 'bid' && <p className="nm-minor">{lot.rivals.map(r => `${r.name} ${r.bid} 石`).join(' · ')}</p>}
-    <button type="button" className="nm-button nm-main" data-night="close" onClick={next}>收好来历笺 · 另看他物</button>
+      {receipt.method === 'pressure' ? '威压截拍' : receipt.method === 'bid' ? '落槌得宝' : '拭尘显真'}
+      <span className="nm-price"><CraftCueText kind="number">{receipt.paid} 石</CraftCueText></span></p>
+    <div className="nm-host">
+      <h3>{receipt.name}</h3>
+      <CharacterWhisper anchor="item" name={receipt.name} label="细看来历笺" triggerClassName="nm-reading-note"
+        text={<span data-night="poem">{receipt.poem + '\n「' + receipt.dialogue + '」'}</span>}>细看</CharacterWhisper>
+    </div>
+    <p className="nm-reward"><CraftCueText kind="benefit">入囊 · {receipt.reward}</CraftCueText></p>
+    {receipt.method === 'pressure' && <p className="nm-warning"><CraftCueText kind="risk">心魔 +{PRESSURE_DEMON} · 鬼市结怨</CraftCueText></p>}
+    {receipt.method === 'bid' && <p className="nm-minor">{lot.rivals.map(r => r.name + ' ' + r.bid + ' 石').join(' · ')}</p>}
+    <button type="button" className="nm-button nm-main" data-night="close" onClick={next}>另看他物</button>
   </div>;
 }
 
@@ -85,7 +103,7 @@ function UnderTheLamp({ view, stones, now }: { view: View; stones: number; now: 
   useEffect(() => {
     if (!opening && choice === 'browse' && !flare) return;
     function cancel(e: KeyboardEvent) {
-      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open], [data-character-whisper]')) return;
       setOpening(false);
       setChoice('browse');
       setFlare(false);
@@ -175,25 +193,30 @@ function UnderTheLamp({ view, stones, now }: { view: View; stones: number; now: 
               <div className="nm-label">
                 <span className="nm-seal">{numerals[index]}</span>
                 {lot.auction ? '压轴秘拍' : lot.seller}
-                {lot.auction && !lot.closed && <span className="nm-price">底价 {lot.price} 石</span>}
-                {!lot.auction && lot.inspected && !lot.closed && short > 0 && <span className="nm-price">叫价 {lot.price} 石</span>}
+                {!lot.closed && <span className="nm-price">
+                  {lot.auction && '底价 '}<CraftCueText kind="number">{lot.price} 石</CraftCueText>
+                </span>}
               </div>
-              <h3>{lot.name}</h3>
+              <div className="nm-host">
+                <h3>{lot.name}</h3>
+                <Aside key={lot.inspected + ':' + lot.round + ':' + lot.closed} lot={lot} />
+              </div>
               <div className="nm-flow" aria-live="polite">
                 {lot.closed ? <>
-                  <p className="nm-speech">{lot.dialogue}</p>
-                  <p className="nm-minor">{lot.auction ? lot.rivals.map(r => `${r.name} ${r.bid} 石`).join(' · ') : '摊主收了包袱，转身隐入人潮。'}</p>
+                  <p className="nm-warning">{lot.auction ? '未拍得' : '摊主已撤席'} · 未扣灵石</p>
+                  {lot.auction && <p className="nm-minor">{lot.rivals.map(r => r.name + ' ' + r.bid + ' 石').join(' · ')}</p>}
                   <button type="button" className="nm-button nm-main" data-night="next" onClick={next}>另看他物</button>
                 </> : !lot.inspected ? <>
-                  <p className="nm-poem">{lot.rumor}</p>
+                  <p className="nm-verdict">真伪未明 · <CraftCueText kind="benefit">鉴照不耗神识</CraftCueText></p>
                   <button type="button" className="nm-button nm-main" data-night="inspect" onClick={() => act('inspect')}>神识鉴照</button>
-                  <p className="nm-minor">凭平生所学辨真伪，不耗神识。</p>
                 </> : pending ? <>
                   {pressing ? <>
-                    <p className="nm-speech">你若以势压人，席上诸客只得退让。</p>
-                    <p className="nm-warning">花 {lot.pressurePrice} 石，心魔 +{PRESSURE_DEMON}，留下「鬼市结怨」。</p>
+                    <p className="nm-warning">
+                      花 <CraftCueText kind="number">{lot.pressurePrice} 石</CraftCueText>
+                      {' · '}<CraftCueText kind="risk">心魔 +{PRESSURE_DEMON} · 鬼市结怨</CraftCueText>
+                    </p>
                   </> : <>
-                    <p>封入一口价，胜过诸客才付灵石。落槌后不再出价。</p>
+                    <p>只出一次价，<CraftCueText kind="benefit">拍得才付钱</CraftCueText>。</p>
                     <div className="nm-actions">{lot.bids.map((b, i) =>
                       <button type="button" key={b} className="nm-button" data-bid-index={i} aria-pressed={i === bidIndex}
                         onClick={() => setBidIndex(i)}>{b} 石</button>)}</div>
@@ -201,27 +224,27 @@ function UnderTheLamp({ view, stones, now }: { view: View; stones: number; now: 
                   <div className="nm-actions">
                     <button type="button" className="nm-button" onClick={() => setChoice('browse')}>暂且收手</button>
                     <button type="button" className="nm-button nm-main" data-night="confirm" disabled={short > 0}
-                      onClick={() => act(pressing ? 'pressure' : 'bid')}>{short ? `还缺 ${short} 石` : pressing ? '执意截拍' : `落槌 · ${bid} 石`}</button>
+                      onClick={() => act(pressing ? 'pressure' : 'bid')}>{short ? '还缺 ' + short + ' 石' : pressing ? '执意截拍' : '落槌 · ' + bid + ' 石'}</button>
                   </div>
                 </> : <>
                   <Clues lot={lot} />
                   {lot.auction ? <>
-                    <div className="nm-rivals">{lot.rivals.map(r => <p key={r.name}><b>{r.name}</b>{r.quote}</p>)}</div>
                     <div className="nm-actions">
                       <button type="button" className="nm-button" data-night="pressure" disabled={!view.canPressure}
                         onClick={() => setChoice('pressure')}>威压截拍</button>
                       <button type="button" className="nm-button nm-main" data-night="bid" onClick={() => setChoice('bid')}>秘拍出价</button>
                     </div>
-                    <p className="nm-minor">{view.canPressure ? '截拍只付半价，却要招来心魔，与人结怨。' : view.pressureReason}</p>
+                    <p className="nm-minor">{view.canPressure ? <CraftCueText kind="risk">截拍半价，招心魔、结旧怨</CraftCueText> : view.pressureReason}</p>
                   </> : <>
-                    <p className="nm-speech" data-night="dialogue">{lot.dialogue}</p>
                     <div className="nm-actions">
                       <button type="button" className="nm-button" data-night="haggle" disabled={!lot.canHaggle}
                         onClick={() => act('haggle')}>{lot.round ? '再压一价' : '识破议价'}</button>
                       <button type="button" className="nm-button nm-main" data-night="buy" disabled={short > 0} onClick={() => act('buy')}>
-                        {short ? `还缺 ${short} 石` : `买断 · ${lot.price} 石`}</button>
+                        {short ? '还缺 ' + short + ' 石' : '买断 · ' + lot.price + ' 石'}</button>
                     </div>
-                    {(!lot.canHaggle || lot.round > 0) && <p className="nm-minor">{lot.canHaggle ? '再压一价，摊主或会收摊。' : lot.haggleReason}</p>}
+                    {lot.haggleReason && <p className="nm-minor">
+                      <CraftCueText kind="risk">{lot.haggleReason}</CraftCueText>
+                    </p>}
                   </>}
                   <button type="button" className="nm-other" data-night="next" onClick={next}>另看他物 ›</button>
                 </>}
