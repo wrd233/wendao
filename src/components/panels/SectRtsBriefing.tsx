@@ -81,7 +81,7 @@ export function EnemyIntelCard({
   return (
     <section className="sect-intel-card" aria-label="敌宗军情简报" data-mode={mode}>
       <div className="sect-brief-land">
-        <VeinBattleSketch mapId={mapId} />
+        {mode === 'rival' && <VeinBattleSketch mapId={mapId} />}
         <span>{mode === 'defense' ? '守山' : mode === 'rival' ? '破阵' : '夺脉'} · {launch?.duration ?? rtsMap(mapId).duration} 秒</span>
       </div>
       <div className="sect-intel-row-head">

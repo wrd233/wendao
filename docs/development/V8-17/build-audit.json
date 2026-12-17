@@ -1,0 +1,181 @@
+{
+  "pinnedBase": "7439fdd3e7099cbaa8518e01f854e14d8f8d23c6",
+  "node": "v24.24.0",
+  "base": {
+    "htmlSha256": "a5adf5e34c63936e04d2bf3d6b960e5ca2d96ebbe78667c72689db5b16616ac9",
+    "distManifestSha256": "ae3218da5486eeebf6a41b413ab8bebef25b1a10150fa3e34e556a89daacb064",
+    "distFiles": 227,
+    "initial": {
+      "js": {
+        "raw": 983280,
+        "gzip": 350454
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": 6087,
+      "htmlGzip": 2549,
+      "files": [
+        {
+          "file": "assets/index-CBSgdwr-.js",
+          "raw": 2191,
+          "gzip": 1232
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30572
+        },
+        {
+          "file": "assets/mount-BzPA4B87.js",
+          "raw": 142455,
+          "gzip": 49667
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-BrcfED5b.js",
+          "raw": 234545,
+          "gzip": 87108
+        },
+        {
+          "file": "assets/world-rules-2InIsfYp.js",
+          "raw": 376391,
+          "gzip": 141360
+        }
+      ]
+    },
+    "eagerSect": [
+      "src/components/world/worldVisit.ts",
+      "src/data/sectRts.ts",
+      "src/data/sectRtsDrills.ts",
+      "src/data/sectRtsMaps.ts",
+      "src/data/sectRtsRelics.ts",
+      "src/engine/sectRtsBridge.ts",
+      "src/styles/scene-sect.css?transform-only",
+      "src/styles/scene-sect.css?url"
+    ],
+    "lazySect": [
+      "assets/SectRtsStage-CA0cC81k.js",
+      "assets/MountainRoutes-Czb88s_h.js",
+      "assets/WorldMapStage-C6EF5bzP.js",
+      "assets/SectPanel-cOJldvXE.js",
+      "assets/sectRtsBuild-CKAma8rS.js",
+      "assets/SectLegacySheet-Ca749Ljd.js",
+      "assets/sectRtsPresentation-B9gVeMxU.js",
+      "assets/JourneyVignette-CTBqOB-V.js",
+      "assets/journeyLeg-DXz9B4rn.js",
+      "assets/WorldScroll-B0uUxpNY.js"
+    ],
+    "touchedEager": [],
+    "largestJs": {
+      "file": "assets/world-rules-2InIsfYp.js",
+      "raw": 376391
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "candidate": {
+    "htmlSha256": "9d2b59ad68490b42b373dc111bb037e81aeea95d4d8b8d108909f8d1ef0c14dd",
+    "distManifestSha256": "5fa88d1733e07c124d42801e008ea651931772d832ba1c02f1dc22e1fe8dd33a",
+    "distFiles": 229,
+    "initial": {
+      "js": {
+        "raw": 983273,
+        "gzip": 350477
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": 6087,
+      "htmlGzip": 2555,
+      "files": [
+        {
+          "file": "assets/index-Bvs6mp-R.js",
+          "raw": 2191,
+          "gzip": 1234
+        },
+        {
+          "file": "assets/mount-B778i0KE.js",
+          "raw": 142448,
+          "gzip": 49687
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30572
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-CIrEjJFx.js",
+          "raw": 234545,
+          "gzip": 87108
+        },
+        {
+          "file": "assets/world-rules-DODV3e8p.js",
+          "raw": 376391,
+          "gzip": 141361
+        }
+      ]
+    },
+    "eagerSect": [
+      "src/components/world/worldVisit.ts",
+      "src/data/sectRts.ts",
+      "src/data/sectRtsDrills.ts",
+      "src/data/sectRtsMaps.ts",
+      "src/data/sectRtsRelics.ts",
+      "src/engine/sectRtsBridge.ts",
+      "src/styles/scene-sect.css?transform-only",
+      "src/styles/scene-sect.css?url"
+    ],
+    "lazySect": [
+      "assets/SectRtsStage-Bg8PP3cw.js",
+      "assets/MountainRoutes-CKyiBDqI.js",
+      "assets/WorldMapStage-C6IEjcCN.js",
+      "assets/SectPanel-DN8RQ-B3.js",
+      "assets/sectRtsCanvas-DVV5m49H.js",
+      "assets/SectLegacySheet-CI6JL_TD.js",
+      "assets/sectRtsPresentation-C9lViK84.js",
+      "assets/JourneyVignette-CTBqOB-V.js",
+      "assets/journeyLeg-BDHsnggE.js",
+      "assets/WorldScroll-CdGN5g1w.js"
+    ],
+    "touchedEager": [],
+    "largestJs": {
+      "file": "assets/world-rules-DODV3e8p.js",
+      "raw": 376391
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "delta": {
+    "jsRaw": -7,
+    "cssRaw": 0,
+    "jsGzip": 23,
+    "cssGzip": 0,
+    "htmlRaw": 0,
+    "htmlGzip": 6,
+    "totalGzip": 29
+  },
+  "newEagerSect": [],
+  "passed": true
+}

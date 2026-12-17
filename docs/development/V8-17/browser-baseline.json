@@ -1,0 +1,150 @@
+{
+  "phase": "baseline",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "dateNow": 1798471800000,
+  "html": "a5adf5e34c63936e04d2bf3d6b960e5ca2d96ebbe78667c72689db5b16616ac9",
+  "assets": "d5e54ddc979a98812c77e5e52d3953fe46f1bc8008789764753c6fafa0a5b0dd",
+  "chunks": {
+    "SectLegacySheet-Ca749Ljd.js": "f0d6076891831feedc6996b5a3dda94695b8168a1f38a74acc024eb4be67eab8",
+    "SectPanel-cOJldvXE.js": "12bead19931c68436e4cf0ac67bd038799e6cfa1c932294d9062592651c2acc4",
+    "SectRtsStage-CA0cC81k.js": "183e2249b01c1b78bfa5142f87b42036ec75349b6fc3ddc85d1a7fc0d70308cd",
+    "SectRtsStage-zoxnTmHR.css": "38fec9c6f6be4ad19b4041913c8bb1c239f2c6a30e2a3a5ccd918a83c45bc19d",
+    "WorldMapStage-C6EF5bzP.js": "23f71019edefb7a9d666d4b29fa0ffe83aca0e3188c5f2ec590d2ff0c791957d",
+    "WorldScroll-B0uUxpNY.js": "85ab60be6a193b3287924302093059ebde89ca2a437c35720e657563e4c3b9ad",
+    "sectRtsBuild-CKAma8rS.js": "8ee190d61993fa03f887997981eab93d95cfa7651903c0cc3c2928da4ed9fae7",
+    "sectRtsPresentation-B9gVeMxU.js": "b93297878c07181b4c6948b9dab457df8c67614d3c62f99e73ace83c7312b783"
+  },
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "rich",
+          "sha256": "10474b925feae77df270bb04b16fa2926a3446b0d512820c8b04f8fbfc7a767c"
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-briefing.jpg",
+          "sha256": "e69209fc7bfc502c41008532d8c622f46919b8daa117c37d24efb90a358f1e49",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 12,
+          "hits": 12,
+          "clipped": 1,
+          "min": 44
+        },
+        {
+          "name": "desktop-ready.jpg",
+          "sha256": "9dc54439535c19b6d213ba054e2a989ec2f338345af8f8a112e0ab98e16df593",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 32,
+          "hits": 32,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "desktop-fight.jpg",
+          "sha256": "5de0928db09c125e23875a707c1d5e52cf0f82ef5987ae989edd0dc4994efb96",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44
+        }
+      ],
+      "gestures": 10,
+      "lane": "battle"
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "eco",
+          "sha256": "1f24f864394cc5cbe179df41f5445c4943d1d82217aad886d88bdba409318056"
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-briefing.jpg",
+          "sha256": "ac9a999c8f652972839722cd7d7c2af3db9f3376d68bae0fbbe29069ab5b1644",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 10,
+          "hits": 10,
+          "clipped": 3,
+          "min": 44
+        },
+        {
+          "name": "phone-ready.jpg",
+          "sha256": "61fdfd92258e096c47118bbcf5cdbdf5bcb8515c15181395fdb10748e2a24162",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 32,
+          "hits": 32,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "phone-fight.jpg",
+          "sha256": "785bca2719fb45c1743e3d881fc487377fd33215b5c149cf4ddde984df35320c",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44
+        }
+      ],
+      "gestures": 10,
+      "lane": "battle"
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "completed": true
+}

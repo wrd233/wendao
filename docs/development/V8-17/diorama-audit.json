@@ -1,0 +1,149 @@
+{
+  "base": "7439fdd3e7099cbaa8518e01f854e14d8f8d23c6",
+  "node": "v24.24.0",
+  "checks": {
+    "src/data/sectRtsMaps.ts": "aee397a24639981e23c9c935d4445f6de2e4463f139a46b5049d9aa95ecdac40",
+    "src/data/sectRts.ts": "0d177473906de50167405445fd27a9d0e156d2d9e1d7d2dc6b1c9683f7a67d43",
+    "src/data/sectRtsRelics.ts": "83738ed093519628a5e01b91a11e04491b111355c0cc9c881861779cb8e3b93c",
+    "src/engine/sectRtsEngine.ts": "f8bd09df00dd822268d05ef7c51680611c20f5c776aa9b443f717610dcfdea2c",
+    "src/engine/sectRtsBridge.ts": "c92034148ff51eb00f02e871b0a0eb5f3b0b6967f7979b5eb1fabf3ba592a5a3",
+    "src/engine/sectRtsTutorial.ts": "e4c1548ba3051568e6c4e732acfeb9f4e93ab7658334fec5382d080a36e592cb",
+    "src/engine/saveEngine.ts": "53dd12eebf8c760ca26583bc237691d20ffd893ad5081a644ba78e2f2da79cd1",
+    "src/types/game.ts": "484c1f7580a47f719e63c8d1859bc79cc8ff9600e1927a5d2dd41b39dcc19722",
+    "src/utils/powerProfile.ts": "3c69fa3f63993b04340bf8978e1856994b84e2bd33933e065bf7995c4559f4ef",
+    "package.json": "2f81e67967b7f6ab764be68f8ab0f855ed22d4e0b029167c752d25ae9c5704b0",
+    "package-lock.json": "5a3191d66b715b543bd338bedf8fb0222b6fdefbb87a2706e2dc3d1d8f6e0684"
+  },
+  "boards": [
+    {
+      "width": 1280,
+      "height": 800,
+      "maps": 42,
+      "peaks": 916,
+      "hitChecks": 4580,
+      "roads": 1556,
+      "samples": 157156,
+      "flowers": 3664,
+      "petals": 9160,
+      "minGap": 110.175336,
+      "minEdge": 128.664365,
+      "minRoadToOtherPeak": 55.137381,
+      "minBend": 1.429808,
+      "minPetalEdge": 44.572546,
+      "minPetalGap": 68,
+      "maxInverseError": 0,
+      "maxRoadError": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "maps": 42,
+      "peaks": 916,
+      "hitChecks": 4580,
+      "roads": 1556,
+      "samples": 157156,
+      "flowers": 3664,
+      "petals": 9160,
+      "minGap": 66.224141,
+      "minEdge": 35.47,
+      "minRoadToOtherPeak": 33.1401,
+      "minBend": 0.859467,
+      "minPetalEdge": 28.010037,
+      "minPetalGap": 58,
+      "maxInverseError": 0,
+      "maxRoadError": 0
+    }
+  ],
+  "power": [
+    {
+      "mode": "rich",
+      "speed": 1,
+      "dprCeiling": 2,
+      "wallMs": 12000,
+      "frames": 1441,
+      "paints": 721,
+      "hiddenPending": 0,
+      "stateSha256": "c782eec63d3b4f39d15c6c60732e83fed46eeec06c0ac25d4ec3f4c8c630f02d"
+    },
+    {
+      "mode": "rich",
+      "speed": 1.5,
+      "dprCeiling": 2,
+      "wallMs": 8000,
+      "frames": 961,
+      "paints": 481,
+      "hiddenPending": 0,
+      "stateSha256": "c782eec63d3b4f39d15c6c60732e83fed46eeec06c0ac25d4ec3f4c8c630f02d"
+    },
+    {
+      "mode": "rich",
+      "speed": 0.75,
+      "dprCeiling": 2,
+      "wallMs": 16000,
+      "frames": 1921,
+      "paints": 961,
+      "hiddenPending": 0,
+      "stateSha256": "c782eec63d3b4f39d15c6c60732e83fed46eeec06c0ac25d4ec3f4c8c630f02d"
+    },
+    {
+      "mode": "eco",
+      "speed": 1,
+      "dprCeiling": 1.25,
+      "wallMs": 12000,
+      "frames": 1441,
+      "paints": 361,
+      "hiddenPending": 0,
+      "stateSha256": "c782eec63d3b4f39d15c6c60732e83fed46eeec06c0ac25d4ec3f4c8c630f02d"
+    },
+    {
+      "mode": "eco",
+      "speed": 1.5,
+      "dprCeiling": 1.25,
+      "wallMs": 8000,
+      "frames": 961,
+      "paints": 241,
+      "hiddenPending": 0,
+      "stateSha256": "c782eec63d3b4f39d15c6c60732e83fed46eeec06c0ac25d4ec3f4c8c630f02d"
+    },
+    {
+      "mode": "eco",
+      "speed": 0.75,
+      "dprCeiling": 1.25,
+      "wallMs": 16000,
+      "frames": 1921,
+      "paints": 481,
+      "hiddenPending": 0,
+      "stateSha256": "c782eec63d3b4f39d15c6c60732e83fed46eeec06c0ac25d4ec3f4c8c630f02d"
+    },
+    {
+      "mode": "still",
+      "speed": 1,
+      "dprCeiling": 1,
+      "wallMs": 12000,
+      "frames": 1441,
+      "paints": 361,
+      "hiddenPending": 0,
+      "stateSha256": "c782eec63d3b4f39d15c6c60732e83fed46eeec06c0ac25d4ec3f4c8c630f02d"
+    },
+    {
+      "mode": "still",
+      "speed": 1.5,
+      "dprCeiling": 1,
+      "wallMs": 8000,
+      "frames": 961,
+      "paints": 241,
+      "hiddenPending": 0,
+      "stateSha256": "c782eec63d3b4f39d15c6c60732e83fed46eeec06c0ac25d4ec3f4c8c630f02d"
+    },
+    {
+      "mode": "still",
+      "speed": 0.75,
+      "dprCeiling": 1,
+      "wallMs": 16000,
+      "frames": 1921,
+      "paints": 481,
+      "hiddenPending": 0,
+      "stateSha256": "c782eec63d3b4f39d15c6c60732e83fed46eeec06c0ac25d4ec3f4c8c630f02d"
+    }
+  ]
+}

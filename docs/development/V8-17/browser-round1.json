@@ -1,0 +1,4190 @@
+{
+  "phase": "round1",
+  "lanes": [
+    "muster",
+    "tower",
+    "campaign",
+    "rush",
+    "power",
+    "economy",
+    "rehearsal",
+    "held",
+    "supply"
+  ],
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "dateNow": 1798471800000,
+  "html": "4b1a0ea3df150527bb5cdc664306d3542072a45182e432eede3c109e9ee246eb",
+  "assets": "eed11c241a068e413a52900e1b6dee73cf6d895deee8b28cdd7ea004b49aca08",
+  "chunks": {
+    "SectLegacySheet-BfC79bP-.js": "79fb2e5880dfef200043f1660a9204276a5e3fddcf4e57a65d9590d60890afa4",
+    "SectPanel-kIl5FIXZ.js": "1eb5b55ed7bd789899abbf1ae53c6e0ed0042d142602b83153763e3c1fb358b0",
+    "SectRtsStage-CKBuaotD.css": "c559152177618fe070613d0aa1e9b2193334f2d3ef9d64182761b16ab162d940",
+    "SectRtsStage-Uni1XFY_.js": "ab1940e142de6d2d1d3438a9275232665007e33ee4e6fe90bae2680563688230",
+    "WorldMapStage-BS8xAhYT.js": "f27646ae5c323b19b42c3e09d99c4ddf742adbf1ec64d9baee7d5aff22403256",
+    "WorldScroll-C19e3_JS.js": "2d4dba2281fd635911de6c09ea2229f7a412029e34248eecaaeb5952f6247ec6",
+    "scene-sect-G65TI_im.css": "1e7441ae3a91b3573a08a7ff3ffd35b4749d863ecad4494795fce3243a3059ce",
+    "sectRtsBanners-CL-uWzbN.webp": "f18afb8d2a27cf0f9834a6dfdbabb65862a16eec76d80b1ff07327de1ea28d97",
+    "sectRtsBannersWide-nYdAbXdv.webp": "c03df3b045602e1b45a95fbc0bb31320aa82cae16fa6f13b43237d758735fc22",
+    "sectRtsCanvas-BEKOrFwD.js": "4ba1d3ab9712cca17d0c84e29aaab5f927b4aa8a47e2409b8987f68ce3af901e",
+    "sectRtsPresentation-C9lViK84.js": "3ef915fdda1cbc94f815eb3d5a8388befb6044e056573027d021e8aaba0a9c4a"
+  },
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "rich",
+          "sha256": "92a7c012adbc4e9f87092c7c62c6996d71f6a0d193c0ef7d1d4a9d942f754a6d"
+        },
+        {
+          "id": 1,
+          "seconds": 2.62,
+          "initial": {
+            "side": "player",
+            "army": 38,
+            "level": 1,
+            "kind": "camp"
+          },
+          "points": 16
+        },
+        {
+          "id": "handoff",
+          "samples": 21,
+          "first": 924,
+          "blank": [],
+          "reconfirm": 0
+        },
+        {
+          "id": "rich",
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "wall": 20925,
+          "seconds": 2.96,
+          "field": 133,
+          "terrain": 2,
+          "sprites": 2128,
+          "hidden": 0
+        },
+        {
+          "id": "permanent-chrome",
+          "total": 1024000,
+          "inkPx": 48525,
+          "freePercent": 95.26,
+          "touchPx": 34031,
+          "outsideButtonPercent": 96.68,
+          "parts": {
+            "ribbon": 27984,
+            "nav": 3770,
+            "ratio": 7575,
+            "skills": 8261,
+            "faith": 935
+          }
+        },
+        {
+          "id": "battle-rehearsal",
+          "paused": true,
+          "seconds": 3.14,
+          "extraFrames": 0,
+          "unchanged": true
+        },
+        {
+          "id": "reduced",
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "still",
+          "wall": 22912,
+          "seconds": 3.14,
+          "field": 161,
+          "terrain": 4,
+          "sprites": 2576,
+          "hidden": 0
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-briefing.jpg",
+          "sha256": "577ea82ee71da9978222d5d85afd6d39f72e6bd34e2f0edaf6cb5ee8a5ad037d",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 12,
+          "checked": 12,
+          "min": 44
+        },
+        {
+          "name": "desktop-change.jpg",
+          "sha256": "2caf4a7440c5ae174d679bdfab4409fa27d2cd25ad2911da706f18334912d671",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 12,
+          "checked": 12,
+          "min": 44
+        },
+        {
+          "name": "desktop-roster.jpg",
+          "sha256": "8897c5753b045871917ec9bc1e48e8811ba46d9853d5c5a8d8fd37fc2be75d8d",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 7,
+          "checked": 7,
+          "min": 44,
+          "clipped": 2
+        },
+        {
+          "name": "desktop-fight.jpg",
+          "sha256": "e32374326da97f3d2ecf3f49740dca2c8b9a65771b1dcfa96b10dfff4deadf13",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        }
+      ],
+      "gestures": 18,
+      "lane": "muster",
+      "completed": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "rich",
+          "sha256": "62c512a797a4f0e663b40248de1417e8fdbe089af1f6840e56d22262fe0ce0d7"
+        },
+        {
+          "id": 1,
+          "seconds": 2.64,
+          "initial": {
+            "side": "player",
+            "army": 38,
+            "level": 1,
+            "kind": "camp"
+          },
+          "points": 16
+        },
+        {
+          "id": "handoff",
+          "samples": 28,
+          "first": 500,
+          "blank": [],
+          "reconfirm": 0
+        },
+        {
+          "id": "rich",
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            780,
+            1688
+          ],
+          "dpr": 2,
+          "power": "rich",
+          "wall": 22285,
+          "seconds": 3.02,
+          "field": 149,
+          "terrain": 2,
+          "sprites": 2384,
+          "hidden": 0
+        },
+        {
+          "id": "permanent-chrome",
+          "total": 329160,
+          "inkPx": 25566,
+          "freePercent": 92.23,
+          "touchPx": 24936,
+          "outsideButtonPercent": 92.42,
+          "parts": {
+            "ribbon": 10384,
+            "nav": 2724,
+            "ratio": 5537,
+            "skills": 6036,
+            "faith": 886
+          }
+        },
+        {
+          "id": "battle-rehearsal",
+          "paused": true,
+          "seconds": 3.22,
+          "extraFrames": 0,
+          "unchanged": true
+        },
+        {
+          "id": "reduced",
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "still",
+          "wall": 24569,
+          "seconds": 3.24,
+          "field": 188,
+          "terrain": 4,
+          "sprites": 3008,
+          "hidden": 0
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-briefing.jpg",
+          "sha256": "05298048edd4a1c45a9b818a42d68ad4de169af48cf242a618be717b5860604a",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 12,
+          "checked": 12,
+          "min": 44
+        },
+        {
+          "name": "phone-change.jpg",
+          "sha256": "1833201bc0c81400ff882558872a21ef35ab202e1495f6561f93d65e531ead3e",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 12,
+          "checked": 12,
+          "min": 44
+        },
+        {
+          "name": "phone-roster.jpg",
+          "sha256": "73c0baa62482d14cf769b99b545349b0f9957dfec007d6622add155de26e8e0c",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 6,
+          "checked": 6,
+          "min": 44,
+          "clipped": 3
+        },
+        {
+          "name": "phone-fight.jpg",
+          "sha256": "ffdfc0f88448d46e3eb19c4e3be42cbec332a239a5551b4f69bf8bb41c489d04",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        }
+      ],
+      "gestures": 18,
+      "lane": "muster",
+      "completed": true
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "rich",
+          "sha256": "176a933fe037a46bd2975b3c3619d5c2831d73eb1b942d0fad5d709d7b72b0a4"
+        },
+        {
+          "id": 3,
+          "seconds": 0.18,
+          "initial": {
+            "side": "player",
+            "army": 38,
+            "level": 1,
+            "kind": "camp"
+          },
+          "points": 16
+        },
+        {
+          "id": "sweep",
+          "dest": "25",
+          "sources": 1,
+          "units": [
+            [
+              "home",
+              38,
+              32
+            ]
+          ],
+          "seconds": 0.18,
+          "ratio": 1,
+          "tier": 0
+        },
+        {
+          "id": "reforge-tower",
+          "options": [
+            "tower",
+            "forge",
+            "back"
+          ],
+          "before": {
+            "side": "player",
+            "army": 23,
+            "level": 1,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 7,
+            "level": 1,
+            "kind": "camp",
+            "building": "tower"
+          },
+          "price": 16
+        },
+        {
+          "id": "tower-shot",
+          "hit": {
+            "side": "player",
+            "army": 7,
+            "level": 1,
+            "kind": "tower",
+            "shots": 1
+          },
+          "shot": [
+            {
+              "at": 24997,
+              "text": "截击 −1",
+              "frame": 864
+            },
+            {
+              "at": 26105,
+              "text": "截击 −1",
+              "frame": 912
+            }
+          ],
+          "at": 15.74
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-lotus.jpg",
+          "sha256": "19eaabd8b74ad8eeb2f667387291354dc289ffc6032ddcec4b1320725b50ae5b",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 31,
+          "checked": 31,
+          "min": 44,
+          "nodes": 16,
+          "petals": 3
+        },
+        {
+          "name": "desktop-reforge.jpg",
+          "sha256": "01b9a4d4ca4f8cab042aff2865c2904fa251c5979fdaa4046e5dd2e67472b111",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 31,
+          "checked": 31,
+          "min": 44,
+          "nodes": 16,
+          "petals": 3
+        },
+        {
+          "name": "desktop-flight.jpg",
+          "sha256": "24bdf854e427d478bd99c3deabb57e4df5d37a2bf039b04361525ea9b3384fb9",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "desktop-intercept.jpg",
+          "sha256": "295f69e30e434194e5686b3a9d3587d35373fbc55ac12873077a70b826224f97",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        }
+      ],
+      "gestures": 20,
+      "lane": "tower",
+      "completed": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "rich",
+          "sha256": "edcf55e8767b54c091639374c2c64e8a62682abafa7f2e5de0077215819241ad"
+        },
+        {
+          "id": 3,
+          "seconds": 0.38,
+          "initial": {
+            "side": "player",
+            "army": 38,
+            "level": 1,
+            "kind": "camp"
+          },
+          "points": 16
+        },
+        {
+          "id": "sweep",
+          "dest": "25",
+          "sources": 1,
+          "units": [
+            [
+              "home",
+              38,
+              32
+            ]
+          ],
+          "seconds": 0.38,
+          "ratio": 1,
+          "tier": 0
+        },
+        {
+          "id": "reforge-tower",
+          "options": [
+            "tower",
+            "forge",
+            "back"
+          ],
+          "before": {
+            "side": "player",
+            "army": 23,
+            "level": 1,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 7,
+            "level": 1,
+            "kind": "camp",
+            "building": "tower"
+          },
+          "price": 16
+        },
+        {
+          "id": "tower-shot",
+          "hit": {
+            "side": "player",
+            "army": 7,
+            "level": 1,
+            "kind": "tower",
+            "shots": 1
+          },
+          "shot": [
+            {
+              "at": 26182,
+              "text": "截击 −1",
+              "frame": 877
+            },
+            {
+              "at": 27315,
+              "text": "截击 −1",
+              "frame": 942
+            }
+          ],
+          "at": 15.76
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-lotus.jpg",
+          "sha256": "5a29d5652adbd597bd8ce3cafd0b25adef7f6dfce89fccbf56e4e394c491639e",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 31,
+          "checked": 31,
+          "min": 44,
+          "nodes": 16,
+          "petals": 3
+        },
+        {
+          "name": "phone-reforge.jpg",
+          "sha256": "9ea0a40c88a24f333f7470179041372301acd3b825929fd0c0836dd71aa7ffcf",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 31,
+          "checked": 31,
+          "min": 44,
+          "nodes": 16,
+          "petals": 3
+        },
+        {
+          "name": "phone-flight.jpg",
+          "sha256": "c7c3e0c1589392268686c6791835d5e8fd64570c5f070a1f761cea182a96d36c",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "phone-intercept.jpg",
+          "sha256": "aa917a49fd5576d47cfe683495d4d7b14c049211fc4d156cd14f7899cb0f3683",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        }
+      ],
+      "gestures": 20,
+      "lane": "tower",
+      "completed": true
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "rich",
+          "sha256": "4f486a850f698e992940a0914903ad45f6e57016f9a5559e72ac7fc5ca8ded41"
+        },
+        {
+          "id": 3,
+          "seconds": 0.3,
+          "initial": {
+            "side": "player",
+            "army": 38,
+            "level": 1,
+            "kind": "camp"
+          },
+          "points": 16
+        },
+        {
+          "id": "sweep",
+          "dest": "west",
+          "sources": 1,
+          "units": [
+            [
+              "home",
+              38,
+              32
+            ]
+          ],
+          "seconds": 0.3,
+          "ratio": 0.5,
+          "tier": 0
+        },
+        {
+          "id": "promotion",
+          "node": "home",
+          "cost": 10,
+          "before": {
+            "side": "player",
+            "army": 24,
+            "level": 1,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 14,
+            "level": 2,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "promotion",
+          "node": "west",
+          "cost": 10,
+          "before": {
+            "side": "player",
+            "army": 14,
+            "level": 1,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 4,
+            "level": 2,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "sweep",
+          "dest": "10",
+          "sources": 1,
+          "units": [
+            [
+              "home",
+              23,
+              17
+            ]
+          ],
+          "seconds": 10.12,
+          "ratio": 1,
+          "tier": 1
+        },
+        {
+          "id": "sweep",
+          "dest": "31",
+          "sources": 1,
+          "units": [
+            [
+              "west",
+              13,
+              7
+            ]
+          ],
+          "seconds": 10.12,
+          "ratio": 1,
+          "tier": 1
+        },
+        {
+          "id": "earth-major",
+          "post": {
+            "side": "player",
+            "army": 8,
+            "level": 2,
+            "kind": "camp"
+          },
+          "tier": 2
+        },
+        {
+          "id": "promotion",
+          "node": "10",
+          "cost": 10,
+          "before": {
+            "side": "player",
+            "army": 13,
+            "level": 1,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 3,
+            "level": 2,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "sweep",
+          "dest": "40",
+          "sources": 1,
+          "units": [
+            [
+              "31",
+              17,
+              11
+            ]
+          ],
+          "seconds": 19.14,
+          "ratio": 1,
+          "tier": 3
+        },
+        {
+          "id": "promotion",
+          "node": "west",
+          "cost": 19,
+          "before": {
+            "side": "player",
+            "army": 25,
+            "level": 2,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 6,
+            "level": 3,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "promotion",
+          "node": "home",
+          "cost": 19,
+          "before": {
+            "side": "player",
+            "army": 23,
+            "level": 2,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 4,
+            "level": 3,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "promotion",
+          "node": "40",
+          "cost": 10,
+          "before": {
+            "side": "player",
+            "army": 13,
+            "level": 1,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 3,
+            "level": 2,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "promotion",
+          "node": "31",
+          "cost": 19,
+          "before": {
+            "side": "player",
+            "army": 23,
+            "level": 2,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 4,
+            "level": 3,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "promotion",
+          "node": "10",
+          "cost": 19,
+          "before": {
+            "side": "player",
+            "army": 27,
+            "level": 2,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 8,
+            "level": 3,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "promotion",
+          "node": "40",
+          "cost": 19,
+          "before": {
+            "side": "player",
+            "army": 25,
+            "level": 2,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 6,
+            "level": 3,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "holy",
+          "price": 36,
+          "paid": {
+            "side": "player",
+            "army": 13,
+            "level": 3,
+            "kind": "camp",
+            "building": "imperial_camp"
+          },
+          "shrine": {
+            "side": "player",
+            "army": 25,
+            "level": 3,
+            "kind": "camp",
+            "holy": "imperial_camp"
+          }
+        },
+        {
+          "id": "sweep",
+          "dest": "shrine",
+          "sources": 3,
+          "units": [
+            [
+              "west",
+              52,
+              46
+            ],
+            [
+              "31",
+              41,
+              35
+            ],
+            [
+              "40",
+              33,
+              27
+            ]
+          ],
+          "seconds": 47.08,
+          "ratio": 1,
+          "tier": 5
+        },
+        {
+          "id": "capture-shrine",
+          "won": {
+            "side": "player",
+            "army": 67,
+            "level": 1,
+            "kind": "shrine"
+          }
+        },
+        {
+          "id": "conversion",
+          "forge": {
+            "side": "player",
+            "army": 40,
+            "level": 1,
+            "kind": "forge"
+          }
+        },
+        {
+          "id": "sect-seal",
+          "name": "宗印 山河镇岳，宗气 100/100，山河镇岳：选定己点及相邻一跳己点张开 4.5 秒 护盾并各回 6 兵",
+          "after": "宗印 山河镇岳，宗气 0/100，山河镇岳：选定己点及相邻一跳己点张开 4.5 秒 护盾并各回 6 兵"
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-border-lotus.jpg",
+          "sha256": "24caa1d27ffd41779a15e3ab075e990ff965139e2a06ccb0e309e4990897fb76",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 31,
+          "checked": 31,
+          "min": 44,
+          "nodes": 16,
+          "petals": 3
+        },
+        {
+          "name": "desktop-border-raised.jpg",
+          "sha256": "d84c3d5e233b730a71b0c1fc6672a7660495790846dbe3a5aef9b5de1e1b4830",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "desktop-holy.jpg",
+          "sha256": "21b31818903357d210985a935860cccd21e4412b28eda49c660c8bafcf4fe115",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 31,
+          "checked": 31,
+          "min": 44,
+          "nodes": 16,
+          "petals": 3
+        },
+        {
+          "name": "desktop-sweep.jpg",
+          "sha256": "77c38c60c6d0f186ccfdd86e0ecbd55dd2003b1e0f316a77167b66bea610cffb",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "desktop-morale.jpg",
+          "sha256": "d54885f5259b919d7351a712871c11b5c010cff0004a59b7cc9918fe2c872e1d",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "desktop-shrine.jpg",
+          "sha256": "623c20c67dc8c708f8f40eff4e93d7e89975df4f4855bbb02d4589505db96a80",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 29,
+          "checked": 29,
+          "min": 44,
+          "nodes": 16,
+          "petals": 1
+        },
+        {
+          "name": "desktop-forge.jpg",
+          "sha256": "5a70f0eead319dc3485136af4f0dd0186b38c76509037cfdab405fde9a2a5389",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "desktop-seal.jpg",
+          "sha256": "1bba95da2777d9329cb9504ceda86534db6c95797dfb23744dbbc866054a10de",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        }
+      ],
+      "gestures": 80,
+      "lane": "campaign",
+      "completed": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "rich",
+          "sha256": "da642c5497459a232aa7199063c5df910e7d41834f1c1a7fb564464432ccd9f9"
+        },
+        {
+          "id": 3,
+          "seconds": 0.8,
+          "initial": {
+            "side": "player",
+            "army": 38,
+            "level": 1,
+            "kind": "camp"
+          },
+          "points": 16
+        },
+        {
+          "id": "sweep",
+          "dest": "west",
+          "sources": 1,
+          "units": [
+            [
+              "home",
+              38,
+              32
+            ]
+          ],
+          "seconds": 0.8,
+          "ratio": 0.5,
+          "tier": 0
+        },
+        {
+          "id": "promotion",
+          "node": "home",
+          "cost": 10,
+          "before": {
+            "side": "player",
+            "army": 23,
+            "level": 1,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 13,
+            "level": 2,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "promotion",
+          "node": "west",
+          "cost": 10,
+          "before": {
+            "side": "player",
+            "army": 13,
+            "level": 1,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 3,
+            "level": 2,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "sweep",
+          "dest": "10",
+          "sources": 1,
+          "units": [
+            [
+              "home",
+              23,
+              17
+            ]
+          ],
+          "seconds": 10.2,
+          "ratio": 1,
+          "tier": 1
+        },
+        {
+          "id": "sweep",
+          "dest": "31",
+          "sources": 1,
+          "units": [
+            [
+              "west",
+              13,
+              7
+            ]
+          ],
+          "seconds": 10.2,
+          "ratio": 1,
+          "tier": 1
+        },
+        {
+          "id": "earth-major",
+          "post": {
+            "side": "player",
+            "army": 8,
+            "level": 2,
+            "kind": "camp"
+          },
+          "tier": 2
+        },
+        {
+          "id": "promotion",
+          "node": "10",
+          "cost": 10,
+          "before": {
+            "side": "player",
+            "army": 13,
+            "level": 1,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 3,
+            "level": 2,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "sweep",
+          "dest": "40",
+          "sources": 1,
+          "units": [
+            [
+              "31",
+              17,
+              11
+            ]
+          ],
+          "seconds": 19.18,
+          "ratio": 1,
+          "tier": 3
+        },
+        {
+          "id": "promotion",
+          "node": "west",
+          "cost": 19,
+          "before": {
+            "side": "player",
+            "army": 26,
+            "level": 2,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 7,
+            "level": 3,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "promotion",
+          "node": "home",
+          "cost": 19,
+          "before": {
+            "side": "player",
+            "army": 24,
+            "level": 2,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 5,
+            "level": 3,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "promotion",
+          "node": "40",
+          "cost": 10,
+          "before": {
+            "side": "player",
+            "army": 14,
+            "level": 1,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 4,
+            "level": 2,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "promotion",
+          "node": "31",
+          "cost": 19,
+          "before": {
+            "side": "player",
+            "army": 23,
+            "level": 2,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 4,
+            "level": 3,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "promotion",
+          "node": "10",
+          "cost": 19,
+          "before": {
+            "side": "player",
+            "army": 27,
+            "level": 2,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 8,
+            "level": 3,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "promotion",
+          "node": "40",
+          "cost": 19,
+          "before": {
+            "side": "player",
+            "army": 25,
+            "level": 2,
+            "kind": "camp"
+          },
+          "after": {
+            "side": "player",
+            "army": 6,
+            "level": 3,
+            "kind": "camp"
+          }
+        },
+        {
+          "id": "holy",
+          "price": 36,
+          "paid": {
+            "side": "player",
+            "army": 12,
+            "level": 3,
+            "kind": "camp",
+            "building": "imperial_camp"
+          },
+          "shrine": {
+            "side": "player",
+            "army": 25,
+            "level": 3,
+            "kind": "camp",
+            "holy": "imperial_camp"
+          }
+        },
+        {
+          "id": "sweep",
+          "dest": "shrine",
+          "sources": 3,
+          "units": [
+            [
+              "west",
+              52,
+              46
+            ],
+            [
+              "31",
+              41,
+              35
+            ],
+            [
+              "40",
+              32,
+              26
+            ]
+          ],
+          "seconds": 47.12,
+          "ratio": 1,
+          "tier": 5
+        },
+        {
+          "id": "capture-shrine",
+          "won": {
+            "side": "player",
+            "army": 73,
+            "level": 1,
+            "kind": "shrine"
+          }
+        },
+        {
+          "id": "conversion",
+          "forge": {
+            "side": "player",
+            "army": 40,
+            "level": 1,
+            "kind": "forge"
+          }
+        },
+        {
+          "id": "sect-seal",
+          "name": "宗印 山河镇岳，宗气 100/100，山河镇岳：选定己点及相邻一跳己点张开 4.5 秒 护盾并各回 6 兵",
+          "after": "宗印 山河镇岳，宗气 0/100，山河镇岳：选定己点及相邻一跳己点张开 4.5 秒 护盾并各回 6 兵"
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-border-lotus.jpg",
+          "sha256": "28282f05ed0cdc5385d9eaa6bc28a7d3c2134c99a9745032b203478b171b87c6",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 31,
+          "checked": 31,
+          "min": 44,
+          "nodes": 16,
+          "petals": 3
+        },
+        {
+          "name": "phone-border-raised.jpg",
+          "sha256": "3074eb3ac2be37cdd328673d57c67345621671d6f1d70bfbd031f09f65855c25",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "phone-holy.jpg",
+          "sha256": "ad26245f86eb9e27f7742408fce9cc9fd6b67b54c542aaa6b703b005ce5c69bf",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 31,
+          "checked": 31,
+          "min": 44,
+          "nodes": 16,
+          "petals": 3
+        },
+        {
+          "name": "phone-sweep.jpg",
+          "sha256": "19bfa660fb32833051c195728a99d1daa586eb5cc99544d2e6221f10d9445fed",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "phone-morale.jpg",
+          "sha256": "f87ab709c20f985a977dfbcdcc8a53a3ca537137638c89d303a3cf74b42456a0",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "phone-shrine.jpg",
+          "sha256": "d306ef49ad84f0eebcdeafcc000497d76c615e0b3baf0c6be2bff09161da04f6",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 29,
+          "checked": 29,
+          "min": 44,
+          "nodes": 16,
+          "petals": 1
+        },
+        {
+          "name": "phone-forge.jpg",
+          "sha256": "8354429356a207fe08dc60c696c3256fb42b15e5d6fee7016ee9fd7a8f2cf40c",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "phone-seal.jpg",
+          "sha256": "7ff9a957b66de6d815ad46027a10bfbf298e8c2635129f55f78919b344600ddf",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        }
+      ],
+      "gestures": 80,
+      "lane": "campaign",
+      "completed": true
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "rich",
+          "sha256": "8cc5aa4fc24e5b61338700ea4b66577cec46bccc51db500ff6cadde595a12038"
+        },
+        {
+          "id": 1,
+          "seconds": 0.9,
+          "initial": {
+            "side": "player",
+            "army": 38,
+            "level": 1,
+            "kind": "camp"
+          },
+          "points": 16
+        },
+        {
+          "id": "sweep",
+          "dest": "west",
+          "sources": 1,
+          "units": [
+            [
+              "home",
+              38,
+              32
+            ]
+          ],
+          "seconds": 0.9,
+          "ratio": 0.5,
+          "tier": 0
+        },
+        {
+          "id": "rally",
+          "origin": "home",
+          "to": "west",
+          "cleared": true
+        },
+        {
+          "id": "sweep",
+          "dest": "enemy",
+          "sources": 2,
+          "units": [
+            [
+              "home",
+              21,
+              15
+            ],
+            [
+              "west",
+              11,
+              5
+            ]
+          ],
+          "seconds": 3.38,
+          "ratio": 1,
+          "tier": 0
+        },
+        {
+          "id": "fast-start",
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "wall": 14138,
+          "seconds": 3.38,
+          "field": 261,
+          "terrain": 2,
+          "sprites": 4176,
+          "hidden": 0
+        },
+        {
+          "id": "fast-end",
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "rich",
+          "wall": 15740,
+          "seconds": 5.62,
+          "field": 297,
+          "terrain": 2,
+          "sprites": 4752,
+          "hidden": 0
+        },
+        {
+          "id": "fast-rate",
+          "ratio": 1.3982521847690388
+        },
+        {
+          "id": "sweep",
+          "dest": "ford",
+          "sources": 2,
+          "units": [
+            [
+              "home",
+              8,
+              2
+            ],
+            [
+              "west",
+              8,
+              2
+            ]
+          ],
+          "seconds": 9.74,
+          "ratio": 1,
+          "tier": 0
+        },
+        {
+          "id": "result",
+          "result": "夺脉告捷 · 已纳入山门\n\n实战 · 18.3 秒 · 合围 1 · 护脉 0\n\n战局简评\n\n调度有度，历时 18.3 秒收复此脉，山门威名更盛。\n\n亲征首胜 · 香火 +120\n灵石 +400\n\n灵脉供奉 · 香火 +3/分 · 灵石 +21.6/分\n\n凯旋归山",
+          "telemetry": {
+            "clearSec": 18.34,
+            "daoGap": -5,
+            "flankCount": 1,
+            "recaptureCount": 0,
+            "defenseMoraleCount": 0,
+            "maxForges": 0,
+            "enemyMaxForges": 0,
+            "skillsCast": 1,
+            "sectSealCast": 0,
+            "holyBuiltCount": 0,
+            "lamentFaithGained": 52.483471788679296,
+            "earlyCampUpgradesPunished": 0,
+            "enemyDoctrine": "blitz",
+            "playerDoctrine": "arcane"
+          },
+          "ink": [
+            "−7",
+            "易主！",
+            "−6",
+            "相",
+            "−10",
+            "合围破防",
+            "−14"
+          ]
+        },
+        {
+          "id": "conquest",
+          "held": [
+            "jade_spring"
+          ],
+          "first": [
+            "jade_spring"
+          ],
+          "wins": 1,
+          "faith": 8120.133856319999,
+          "stones": 600400
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-rally.jpg",
+          "sha256": "88a6beeb67ecb97b2f29c0fc7da3d86bf2ab8c485b82b7f18139fe2d662406bc",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "desktop-flank.jpg",
+          "sha256": "611d810d60467e55a37b397ac989682e7510b45ec4abac8da297cbab0d48a01f",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "desktop-avatar.jpg",
+          "sha256": "25ff9bdbf31cca8cba70b049e65b1bfe0666eed44fc3aa8ca898494fed5e41d9",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "desktop-battle.jpg",
+          "sha256": "81d066bb9d79e4aa4b2a7e383c89ddaa138a6f517d6f20fcd946212a67a04613",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "desktop-won.jpg",
+          "sha256": "2d4cb05184c064c75dd080b2191504cf70c2f25ece055ff425918c0883eff1ef",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 1,
+          "checked": 1,
+          "min": 44
+        }
+      ],
+      "gestures": 28,
+      "lane": "rush",
+      "completed": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "rich",
+          "sha256": "8941af72bcfbe07f9e6da629e85d976aa4981cb31e301183d64c06dc471fb552"
+        },
+        {
+          "id": 1,
+          "seconds": 0.5,
+          "initial": {
+            "side": "player",
+            "army": 38,
+            "level": 1,
+            "kind": "camp"
+          },
+          "points": 16
+        },
+        {
+          "id": "sweep",
+          "dest": "west",
+          "sources": 1,
+          "units": [
+            [
+              "home",
+              38,
+              32
+            ]
+          ],
+          "seconds": 0.5,
+          "ratio": 0.5,
+          "tier": 0
+        },
+        {
+          "id": "rally",
+          "origin": "home",
+          "to": "west",
+          "cleared": true
+        },
+        {
+          "id": "sweep",
+          "dest": "enemy",
+          "sources": 2,
+          "units": [
+            [
+              "home",
+              21,
+              15
+            ],
+            [
+              "west",
+              11,
+              5
+            ]
+          ],
+          "seconds": 2.96,
+          "ratio": 1,
+          "tier": 0
+        },
+        {
+          "id": "fast-start",
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            780,
+            1688
+          ],
+          "dpr": 2,
+          "power": "rich",
+          "wall": 16764,
+          "seconds": 2.96,
+          "field": 315,
+          "terrain": 2,
+          "sprites": 5040,
+          "hidden": 0
+        },
+        {
+          "id": "fast-end",
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            780,
+            1688
+          ],
+          "dpr": 2,
+          "power": "rich",
+          "wall": 18457,
+          "seconds": 5.22,
+          "field": 385,
+          "terrain": 2,
+          "sprites": 6160,
+          "hidden": 0
+        },
+        {
+          "id": "fast-rate",
+          "ratio": 1.3349084465445953
+        },
+        {
+          "id": "sweep",
+          "dest": "ford",
+          "sources": 2,
+          "units": [
+            [
+              "home",
+              9,
+              3
+            ],
+            [
+              "west",
+              9,
+              3
+            ]
+          ],
+          "seconds": 10.36,
+          "ratio": 1,
+          "tier": 0
+        },
+        {
+          "id": "result",
+          "result": "夺脉告捷 · 已纳入山门\n\n实战 · 18.9 秒 · 合围 1 · 护脉 0\n\n战局简评\n\n调度有度，历时 18.9 秒收复此脉，山门威名更盛。\n\n亲征首胜 · 香火 +120\n灵石 +400\n\n灵脉供奉 · 香火 +3/分 · 灵石 +21.6/分\n\n凯旋归山",
+          "telemetry": {
+            "clearSec": 18.86,
+            "daoGap": -5,
+            "flankCount": 1,
+            "recaptureCount": 0,
+            "defenseMoraleCount": 0,
+            "maxForges": 0,
+            "enemyMaxForges": 0,
+            "skillsCast": 1,
+            "sectSealCast": 0,
+            "holyBuiltCount": 0,
+            "lamentFaithGained": 49.25872355869882,
+            "earlyCampUpgradesPunished": 0,
+            "enemyDoctrine": "blitz",
+            "playerDoctrine": "arcane"
+          },
+          "ink": [
+            "−7",
+            "易主！",
+            "相",
+            "−4",
+            "−3",
+            "−5",
+            "−10",
+            "−8",
+            "合围破防",
+            "−16"
+          ]
+        },
+        {
+          "id": "conquest",
+          "held": [
+            "jade_spring"
+          ],
+          "first": [
+            "jade_spring"
+          ],
+          "wins": 1,
+          "faith": 8120.078679760001,
+          "stones": 600400
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-rally.jpg",
+          "sha256": "3f07ff0ff9ab37bb6cc1c6c6e656abc22e5eda00153aa971aaba89c0dfa42921",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "phone-flank.jpg",
+          "sha256": "d825ed12a343bbf24220f0073f2157657563f5b775b0a889be8060133a6f3283",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "phone-avatar.jpg",
+          "sha256": "1c5d55f3121bf7032fb6643259a38b34e2c5932fb85969d078997d3ffdd3fc02",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "phone-battle.jpg",
+          "sha256": "2612a52927d147d8f0420e2033adae9720ce4eab41f9d4328d55fe7630a69dbe",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "phone-won.jpg",
+          "sha256": "2605a1055ba9e85f13c6fad948b503b99e8883c3a9a91e21f7f132e5ea5ac762",
+          "size": [
+            390,
+            844
+          ],
+          "power": "rich",
+          "hits": 1,
+          "checked": 1,
+          "min": 44
+        }
+      ],
+      "gestures": 28,
+      "lane": "rush",
+      "completed": true
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "still",
+          "sha256": "2df8d7f754009b1a252513f1166416a3c04fa88946fb0814824a6af13d93c8a4"
+        },
+        {
+          "id": 1,
+          "seconds": 0.2,
+          "initial": {
+            "side": "player",
+            "army": 38,
+            "level": 1,
+            "kind": "camp"
+          },
+          "points": 16
+        },
+        {
+          "id": "still-start",
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "still",
+          "wall": 9161,
+          "seconds": 0.42,
+          "field": 16,
+          "terrain": 2,
+          "sprites": 256,
+          "hidden": 0
+        },
+        {
+          "id": "still-end",
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "still",
+          "wall": 10717,
+          "seconds": 2.02,
+          "field": 57,
+          "terrain": 2,
+          "sprites": 912,
+          "hidden": 0
+        },
+        {
+          "id": "paint",
+          "mode": "still",
+          "rate": 26.34961439588689,
+          "seconds": 1.6
+        },
+        {
+          "id": "hidden",
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "still",
+          "wall": 11065,
+          "seconds": 2.34,
+          "field": 67,
+          "terrain": 2,
+          "sprites": 1072,
+          "hidden": 0
+        },
+        {
+          "id": "suspended",
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "still",
+          "wall": 12274,
+          "seconds": 2.34,
+          "field": 67,
+          "terrain": 2,
+          "sprites": 1072,
+          "hidden": 0
+        },
+        {
+          "id": "returned",
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "still",
+          "wall": 12929,
+          "seconds": 2.94,
+          "field": 85,
+          "terrain": 3,
+          "sprites": 1360,
+          "hidden": 0
+        },
+        {
+          "id": "immediate-tap",
+          "ms": 16,
+          "speed": 1.5,
+          "units": [
+            38,
+            32
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-still.jpg",
+          "sha256": "8ccd1b9c3056438499b578cd6c9b1044b50f53023e0c691d1dac5afec1fe5bbe",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "still",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        }
+      ],
+      "gestures": 17,
+      "lane": "power",
+      "completed": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "still",
+          "sha256": "b9555ca0fdf0954b864a1a839d0c2f1dc38299730702faf3440474863006f35d"
+        },
+        {
+          "id": 1,
+          "seconds": 0.08,
+          "initial": {
+            "side": "player",
+            "army": 38,
+            "level": 1,
+            "kind": "camp"
+          },
+          "points": 16
+        },
+        {
+          "id": "still-start",
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "still",
+          "wall": 8684,
+          "seconds": 0.3,
+          "field": 12,
+          "terrain": 2,
+          "sprites": 192,
+          "hidden": 0
+        },
+        {
+          "id": "still-end",
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "still",
+          "wall": 10257,
+          "seconds": 1.88,
+          "field": 52,
+          "terrain": 2,
+          "sprites": 832,
+          "hidden": 0
+        },
+        {
+          "id": "paint",
+          "mode": "still",
+          "rate": 25.429116338207248,
+          "seconds": 1.5799999999999998
+        },
+        {
+          "id": "hidden",
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "still",
+          "wall": 10585,
+          "seconds": 2.22,
+          "field": 62,
+          "terrain": 2,
+          "sprites": 992,
+          "hidden": 0
+        },
+        {
+          "id": "suspended",
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "still",
+          "wall": 11795,
+          "seconds": 2.22,
+          "field": 62,
+          "terrain": 2,
+          "sprites": 992,
+          "hidden": 0
+        },
+        {
+          "id": "returned",
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            390,
+            844
+          ],
+          "dpr": 2,
+          "power": "still",
+          "wall": 12445,
+          "seconds": 2.82,
+          "field": 80,
+          "terrain": 3,
+          "sprites": 1280,
+          "hidden": 0
+        },
+        {
+          "id": "immediate-tap",
+          "ms": 27,
+          "speed": 1.5,
+          "units": [
+            38,
+            32
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-still.jpg",
+          "sha256": "dcfaf57b03da7d54cc70550ab39da4fe93febe35e8689fd639785557b64c9d02",
+          "size": [
+            390,
+            844
+          ],
+          "power": "still",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        }
+      ],
+      "gestures": 17,
+      "lane": "power",
+      "completed": true
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "eco",
+          "sha256": "1a4e4253ca44fd6d0557f39a655884d1d5d17507519360d4198665b5ead3b028"
+        },
+        {
+          "id": 1,
+          "seconds": 0.2,
+          "initial": {
+            "side": "player",
+            "army": 38,
+            "level": 1,
+            "kind": "camp"
+          },
+          "points": 16
+        },
+        {
+          "id": "eco-start",
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "eco",
+          "wall": 12526,
+          "seconds": 0.48,
+          "field": 17,
+          "terrain": 2,
+          "sprites": 272,
+          "hidden": 0
+        },
+        {
+          "id": "eco-end",
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "eco",
+          "wall": 14129,
+          "seconds": 2.1,
+          "field": 64,
+          "terrain": 2,
+          "sprites": 1024,
+          "hidden": 0
+        },
+        {
+          "id": "paint",
+          "mode": "eco",
+          "rate": 29.320024953212727,
+          "seconds": 1.62
+        },
+        {
+          "id": "hidden",
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "eco",
+          "wall": 14581,
+          "seconds": 2.54,
+          "field": 76,
+          "terrain": 2,
+          "sprites": 1216,
+          "hidden": 0
+        },
+        {
+          "id": "suspended",
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "eco",
+          "wall": 15784,
+          "seconds": 2.54,
+          "field": 76,
+          "terrain": 2,
+          "sprites": 1216,
+          "hidden": 0
+        },
+        {
+          "id": "returned",
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "dpr": 1,
+          "power": "eco",
+          "wall": 16518,
+          "seconds": 3.14,
+          "field": 96,
+          "terrain": 3,
+          "sprites": 1536,
+          "hidden": 0
+        },
+        {
+          "id": "immediate-tap",
+          "ms": 65,
+          "speed": 1.5,
+          "units": [
+            38,
+            32
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-eco.jpg",
+          "sha256": "a880772c6c574aed95f9ce781507533a2f0989fed48036df05949e4495902c10",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "eco",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        }
+      ],
+      "gestures": 17,
+      "lane": "economy",
+      "completed": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "eco",
+          "sha256": "daf3279a3fb1628888cc2316e0e9183012eb840cf16870d00ef497e550dbc31d"
+        },
+        {
+          "id": 1,
+          "seconds": 0.2,
+          "initial": {
+            "side": "player",
+            "army": 38,
+            "level": 1,
+            "kind": "camp"
+          },
+          "points": 16
+        },
+        {
+          "id": "eco-start",
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            488,
+            1055
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "wall": 13264,
+          "seconds": 0.46,
+          "field": 17,
+          "terrain": 2,
+          "sprites": 272,
+          "hidden": 0
+        },
+        {
+          "id": "eco-end",
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            488,
+            1055
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "wall": 14859,
+          "seconds": 2,
+          "field": 62,
+          "terrain": 2,
+          "sprites": 992,
+          "hidden": 0
+        },
+        {
+          "id": "paint",
+          "mode": "eco",
+          "rate": 28.213166144200628,
+          "seconds": 1.54
+        },
+        {
+          "id": "hidden",
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            488,
+            1055
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "wall": 15224,
+          "seconds": 2.44,
+          "field": 70,
+          "terrain": 2,
+          "sprites": 1120,
+          "hidden": 0
+        },
+        {
+          "id": "suspended",
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            488,
+            1055
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "wall": 16433,
+          "seconds": 2.44,
+          "field": 70,
+          "terrain": 2,
+          "sprites": 1120,
+          "hidden": 0
+        },
+        {
+          "id": "returned",
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            488,
+            1055
+          ],
+          "dpr": 2,
+          "power": "eco",
+          "wall": 17079,
+          "seconds": 3.04,
+          "field": 87,
+          "terrain": 3,
+          "sprites": 1392,
+          "hidden": 0
+        },
+        {
+          "id": "immediate-tap",
+          "ms": 18,
+          "speed": 1.5,
+          "units": [
+            38,
+            32
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-eco.jpg",
+          "sha256": "c1376c3e821f714e1f87dcda88e5b93d67d37e3466b935c5b896446fc7ecccb0",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        }
+      ],
+      "gestures": 17,
+      "lane": "economy",
+      "completed": true
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "novice",
+          "realm": 6,
+          "tier": 1,
+          "held": 0,
+          "roster": 1,
+          "power": "rich",
+          "sha256": "31d7088e13e631725d2303dd64a1975aae4d85e63697f6943db4b51337be50ce"
+        },
+        {
+          "id": "lesson-home",
+          "step": "home",
+          "lights": [
+            {
+              "id": "home",
+              "x": 300.38,
+              "y": 563.72,
+              "w": 114,
+              "h": 146,
+              "error": 0.03,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-center",
+          "step": "center",
+          "lights": [
+            {
+              "id": "center",
+              "x": 563.88,
+              "y": 159.69,
+              "w": 114,
+              "h": 146,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-enemy",
+          "step": "enemy",
+          "lights": [
+            {
+              "id": "enemy",
+              "x": 979.62,
+              "y": 552.01,
+              "w": 114,
+              "h": 146,
+              "error": 0.03,
+              "inside": true
+            },
+            {
+              "id": "balance",
+              "x": 640,
+              "y": 40.34,
+              "w": 502.59,
+              "h": 56.69,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-dispatch",
+          "step": "dispatch",
+          "lights": [
+            {
+              "id": "home",
+              "x": 300.38,
+              "y": 563.72,
+              "w": 114,
+              "h": 146,
+              "error": 0.03,
+              "inside": true
+            },
+            {
+              "id": "center",
+              "x": 563.88,
+              "y": 159.69,
+              "w": 114,
+              "h": 146,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-capture",
+          "step": "capture",
+          "lights": []
+        },
+        {
+          "id": "lesson-openRally",
+          "step": "openRally",
+          "lights": [
+            {
+              "id": "home",
+              "x": 300.38,
+              "y": 563.72,
+              "w": 114,
+              "h": 146,
+              "error": 0.03,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-rally",
+          "step": "rally",
+          "lights": [
+            {
+              "id": "rally",
+              "x": 363.45,
+              "y": 498.13,
+              "w": 60,
+              "h": 60,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-rallyTarget",
+          "step": "rallyTarget",
+          "lights": [
+            {
+              "id": "center",
+              "x": 563.88,
+              "y": 159.69,
+              "w": 114,
+              "h": 146,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-counter",
+          "step": "counter",
+          "lights": []
+        },
+        {
+          "id": "lesson-openUpgrade",
+          "step": "openUpgrade",
+          "lights": [
+            {
+              "id": "home",
+              "x": 300.38,
+              "y": 563.72,
+              "w": 114,
+              "h": 146,
+              "error": 0.03,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-upgrade",
+          "step": "upgrade",
+          "lights": [
+            {
+              "id": "upgrade",
+              "x": 237.3,
+              "y": 498.13,
+              "w": 60,
+              "h": 60,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-skill",
+          "step": "skill",
+          "lights": [
+            {
+              "id": "skill",
+              "x": 924,
+              "y": 717.36,
+              "w": 162,
+              "h": 60,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-repel",
+          "step": "repel",
+          "lights": []
+        },
+        {
+          "id": "lesson-surround",
+          "step": "surround",
+          "lights": [
+            {
+              "id": "home",
+              "x": 300.38,
+              "y": 563.72,
+              "w": 114,
+              "h": 146,
+              "error": 0.03,
+              "inside": true
+            },
+            {
+              "id": "center",
+              "x": 563.88,
+              "y": 159.69,
+              "w": 114,
+              "h": 146,
+              "error": 0,
+              "inside": true
+            },
+            {
+              "id": "enemy",
+              "x": 979.62,
+              "y": 552.01,
+              "w": 114,
+              "h": 146,
+              "error": 0.03,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-siege",
+          "step": "siege",
+          "lights": []
+        },
+        {
+          "id": "lesson-victory",
+          "step": "victory",
+          "lights": [
+            {
+              "id": "reward",
+              "x": 639.99,
+              "y": 615.72,
+              "w": 366.55,
+              "h": 60,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "save-proof",
+          "freeze": false,
+          "elapsedMs": 34573,
+          "gesture": "sweep",
+          "keys": [
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1",
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1",
+            "wendao:sect-lesson:v1",
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1"
+          ],
+          "changed": [
+            "lives",
+            "activeTab",
+            "qi",
+            "spirit",
+            "starIdleProgressSec",
+            "idleClock",
+            "herbs",
+            "alchemy",
+            "sect",
+            "ownedCurios",
+            "discoveredCodex"
+          ],
+          "before": "31d7088e13e631725d2303dd64a1975aae4d85e63697f6943db4b51337be50ce",
+          "after": "60e7a729c86c2ccb0e01057408fb08b1cf0a495612bd551d9e5a9ca89f0494a2",
+          "rightsBefore": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+          "rightsAfter": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+          "exact": false
+        },
+        {
+          "id": "reopen-skip"
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-learn-home.jpg",
+          "sha256": "cc09ce111b3852ff9b702bf8e33130b2f50c213f7afb23d5030f4e8cd746a523",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        },
+        {
+          "name": "desktop-learn-dispatch.jpg",
+          "sha256": "2b2805b47c332e347231988e8f78450cfd44bbfd323f431d48bfe315d6b137b6",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        },
+        {
+          "name": "desktop-learn-rally.jpg",
+          "sha256": "085dffb26a4be48e758f9ac2b490241f1e0904ebf4e1dcd54041a7ed7baf0d28",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 4,
+          "checked": 4,
+          "min": 44,
+          "petals": 3
+        },
+        {
+          "name": "desktop-learn-upgrade.jpg",
+          "sha256": "3d3f2c8ada0198788064980722d4cfbadaa310697f7fd8861244d21675e65242",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 4,
+          "checked": 4,
+          "min": 44,
+          "petals": 3
+        },
+        {
+          "name": "desktop-learn-skill.jpg",
+          "sha256": "e98c0f3a0c330a2f0b375163443ea75ac285847b34888287b735e40c0fce4092",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        },
+        {
+          "name": "desktop-learn-sweep.jpg",
+          "sha256": "fac5bf073e7b057994e90814d067bdea46fadb8b3a59768169192003bd4dd9fe",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        },
+        {
+          "name": "desktop-learn-reward.jpg",
+          "sha256": "64d3e6629920c1a6d28e349625b35357b68ae2d045e94dfdea57e6dc0417ddbb",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        }
+      ],
+      "gestures": 26,
+      "lane": "rehearsal",
+      "completed": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "novice",
+          "realm": 6,
+          "tier": 1,
+          "held": 0,
+          "roster": 1,
+          "power": "eco",
+          "sha256": "2dc04e5365c102fa0820fe264b1be6c77a8b5a2a46ffbebacf6c024f27b2a63a"
+        },
+        {
+          "id": "lesson-home",
+          "step": "home",
+          "lights": [
+            {
+              "id": "home",
+              "x": 65,
+              "y": 457.17,
+              "w": 90,
+              "h": 114,
+              "error": 0.21,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-center",
+          "step": "center",
+          "lights": [
+            {
+              "id": "center",
+              "x": 165.86,
+              "y": 302.52,
+              "w": 90,
+              "h": 114,
+              "error": 0.2,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-enemy",
+          "step": "enemy",
+          "lights": [
+            {
+              "id": "enemy",
+              "x": 325,
+              "y": 452.69,
+              "w": 90,
+              "h": 114,
+              "error": 0.39,
+              "inside": true
+            },
+            {
+              "id": "balance",
+              "x": 195,
+              "y": 84.84,
+              "w": 366,
+              "h": 53.69,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-dispatch",
+          "step": "dispatch",
+          "lights": [
+            {
+              "id": "home",
+              "x": 65,
+              "y": 457.17,
+              "w": 90,
+              "h": 114,
+              "error": 0.21,
+              "inside": true
+            },
+            {
+              "id": "center",
+              "x": 165.86,
+              "y": 302.52,
+              "w": 90,
+              "h": 114,
+              "error": 0.2,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-capture",
+          "step": "capture",
+          "lights": []
+        },
+        {
+          "id": "lesson-openRally",
+          "step": "openRally",
+          "lights": [
+            {
+              "id": "home",
+              "x": 65,
+              "y": 457.17,
+              "w": 90,
+              "h": 114,
+              "error": 0.21,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-rally",
+          "step": "rally",
+          "lights": [
+            {
+              "id": "rally",
+              "x": 136.06,
+              "y": 440.52,
+              "w": 60,
+              "h": 60,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-rallyTarget",
+          "step": "rallyTarget",
+          "lights": [
+            {
+              "id": "center",
+              "x": 165.86,
+              "y": 302.52,
+              "w": 90,
+              "h": 114,
+              "error": 0.2,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-counter",
+          "step": "counter",
+          "lights": []
+        },
+        {
+          "id": "lesson-openUpgrade",
+          "step": "openUpgrade",
+          "lights": [
+            {
+              "id": "home",
+              "x": 65,
+              "y": 457.17,
+              "w": 90,
+              "h": 114,
+              "error": 0.21,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-upgrade",
+          "step": "upgrade",
+          "lights": [
+            {
+              "id": "upgrade",
+              "x": 43.88,
+              "y": 387.28,
+              "w": 60,
+              "h": 60,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-skill",
+          "step": "skill",
+          "lights": [
+            {
+              "id": "skill",
+              "x": 195,
+              "y": 799,
+              "w": 258,
+              "h": 60,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-repel",
+          "step": "repel",
+          "lights": []
+        },
+        {
+          "id": "lesson-surround",
+          "step": "surround",
+          "lights": [
+            {
+              "id": "home",
+              "x": 65,
+              "y": 457.17,
+              "w": 90,
+              "h": 114,
+              "error": 0.21,
+              "inside": true
+            },
+            {
+              "id": "center",
+              "x": 165.86,
+              "y": 302.52,
+              "w": 90,
+              "h": 114,
+              "error": 0.2,
+              "inside": true
+            },
+            {
+              "id": "enemy",
+              "x": 325,
+              "y": 452.69,
+              "w": 90,
+              "h": 114,
+              "error": 0.39,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-siege",
+          "step": "siege",
+          "lights": []
+        },
+        {
+          "id": "lesson-victory",
+          "step": "victory",
+          "lights": [
+            {
+              "id": "reward",
+              "x": 195,
+              "y": 617.16,
+              "w": 274.16,
+              "h": 55.69,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "save-proof",
+          "freeze": false,
+          "elapsedMs": 34328,
+          "gesture": "sweep",
+          "keys": [
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1",
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1",
+            "wendao:sect-lesson:v1",
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1"
+          ],
+          "changed": [
+            "lives",
+            "activeTab",
+            "qi",
+            "spirit",
+            "starIdleProgressSec",
+            "idleClock",
+            "herbs",
+            "alchemy",
+            "sect",
+            "ownedCurios",
+            "discoveredCodex"
+          ],
+          "before": "2dc04e5365c102fa0820fe264b1be6c77a8b5a2a46ffbebacf6c024f27b2a63a",
+          "after": "9e0ea804dc46adfc655b23a090c8c9ca435dabd31004c52ec2fb95fe4e9752ff",
+          "rightsBefore": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+          "rightsAfter": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+          "exact": false
+        },
+        {
+          "id": "reopen-skip"
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-learn-home.jpg",
+          "sha256": "1ac4c04cd8312179c1005a13cfe183c6320a565e8d36de5f425d291352c4483d",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        },
+        {
+          "name": "phone-learn-dispatch.jpg",
+          "sha256": "ff1a07e7de28eab7ec39d510b65729beab5a471bb6bb20e2571418cbf847dc5e",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        },
+        {
+          "name": "phone-learn-rally.jpg",
+          "sha256": "03a559575a95484eb991372a057edd5a9476960f18e41cb7238412225013d35f",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 4,
+          "checked": 4,
+          "min": 44,
+          "petals": 3
+        },
+        {
+          "name": "phone-learn-upgrade.jpg",
+          "sha256": "723419e28003544c22b7833e33353606da305d37d931793029a6ff025a9c52a8",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 4,
+          "checked": 4,
+          "min": 44,
+          "petals": 3
+        },
+        {
+          "name": "phone-learn-skill.jpg",
+          "sha256": "96f09ca9ea51eb44dbf6ba4f394978c412f6c0e48552932ae69c598c4b6cc562",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        },
+        {
+          "name": "phone-learn-sweep.jpg",
+          "sha256": "0e98e67118d12ab989bb84b6cc0e045dbece645af46b112377237e1520b847f7",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        },
+        {
+          "name": "phone-learn-reward.jpg",
+          "sha256": "3d88df3b06d698a720e1e162cc9c6facaa5230b39cb20938fda08bf3b1c6cfbe",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        }
+      ],
+      "gestures": 26,
+      "lane": "rehearsal",
+      "completed": true
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "novice",
+          "realm": 6,
+          "tier": 1,
+          "held": 0,
+          "roster": 1,
+          "power": "rich",
+          "sha256": "4781c548ff3951c680e8486e31e957eea7e80e63d7794bfa8ea2fa35f9ef8523"
+        },
+        {
+          "id": "lesson-home",
+          "step": "home",
+          "lights": [
+            {
+              "id": "home",
+              "x": 300.38,
+              "y": 563.72,
+              "w": 114,
+              "h": 146,
+              "error": 0.03,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-center",
+          "step": "center",
+          "lights": [
+            {
+              "id": "center",
+              "x": 563.88,
+              "y": 159.69,
+              "w": 114,
+              "h": 146,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-enemy",
+          "step": "enemy",
+          "lights": [
+            {
+              "id": "enemy",
+              "x": 979.62,
+              "y": 552.01,
+              "w": 114,
+              "h": 146,
+              "error": 0.03,
+              "inside": true
+            },
+            {
+              "id": "balance",
+              "x": 640,
+              "y": 40.34,
+              "w": 502.59,
+              "h": 56.69,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-dispatch",
+          "step": "dispatch",
+          "lights": [
+            {
+              "id": "home",
+              "x": 300.38,
+              "y": 563.72,
+              "w": 114,
+              "h": 146,
+              "error": 0.03,
+              "inside": true
+            },
+            {
+              "id": "center",
+              "x": 563.88,
+              "y": 159.69,
+              "w": 114,
+              "h": 146,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-capture",
+          "step": "capture",
+          "lights": []
+        },
+        {
+          "id": "lesson-openRally",
+          "step": "openRally",
+          "lights": [
+            {
+              "id": "home",
+              "x": 300.38,
+              "y": 563.72,
+              "w": 114,
+              "h": 146,
+              "error": 0.03,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-rally",
+          "step": "rally",
+          "lights": [
+            {
+              "id": "rally",
+              "x": 363.45,
+              "y": 498.13,
+              "w": 60,
+              "h": 60,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-rallyTarget",
+          "step": "rallyTarget",
+          "lights": [
+            {
+              "id": "center",
+              "x": 563.88,
+              "y": 159.69,
+              "w": 114,
+              "h": 146,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-counter",
+          "step": "counter",
+          "lights": []
+        },
+        {
+          "id": "lesson-openUpgrade",
+          "step": "openUpgrade",
+          "lights": [
+            {
+              "id": "home",
+              "x": 300.38,
+              "y": 563.72,
+              "w": 114,
+              "h": 146,
+              "error": 0.03,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-upgrade",
+          "step": "upgrade",
+          "lights": [
+            {
+              "id": "upgrade",
+              "x": 237.3,
+              "y": 498.13,
+              "w": 60,
+              "h": 60,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-skill",
+          "step": "skill",
+          "lights": [
+            {
+              "id": "skill",
+              "x": 924,
+              "y": 717.36,
+              "w": 162,
+              "h": 60,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-repel",
+          "step": "repel",
+          "lights": []
+        },
+        {
+          "id": "lesson-surround",
+          "step": "surround",
+          "lights": [
+            {
+              "id": "home",
+              "x": 300.38,
+              "y": 563.72,
+              "w": 114,
+              "h": 146,
+              "error": 0.03,
+              "inside": true
+            },
+            {
+              "id": "center",
+              "x": 563.88,
+              "y": 159.69,
+              "w": 114,
+              "h": 146,
+              "error": 0,
+              "inside": true
+            },
+            {
+              "id": "enemy",
+              "x": 979.62,
+              "y": 552.01,
+              "w": 114,
+              "h": 146,
+              "error": 0.03,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-siege",
+          "step": "siege",
+          "lights": []
+        },
+        {
+          "id": "lesson-victory",
+          "step": "victory",
+          "lights": [
+            {
+              "id": "reward",
+              "x": 639.99,
+              "y": 615.72,
+              "w": 366.55,
+              "h": 60,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "save-proof",
+          "freeze": true,
+          "elapsedMs": 33921,
+          "gesture": "tap",
+          "keys": [
+            "wendao:sect-lesson:v1",
+            "wendao_changsheng_save_v1:previous"
+          ],
+          "changed": [],
+          "before": "31172dc5c257b4453d43ff0d39330fce1ae545fc740ad517a55f3359fb165019",
+          "after": "31172dc5c257b4453d43ff0d39330fce1ae545fc740ad517a55f3359fb165019",
+          "rightsBefore": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+          "rightsAfter": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+          "exact": true
+        },
+        {
+          "id": "reopen-skip"
+        }
+      ],
+      "screens": [],
+      "gestures": 30,
+      "lane": "held",
+      "completed": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "novice",
+          "realm": 6,
+          "tier": 1,
+          "held": 0,
+          "roster": 1,
+          "power": "eco",
+          "sha256": "6d5adf78d03628107e786f336d7da0538306438a17681faa37778b4ab0fc7321"
+        },
+        {
+          "id": "lesson-home",
+          "step": "home",
+          "lights": [
+            {
+              "id": "home",
+              "x": 65,
+              "y": 457.17,
+              "w": 90,
+              "h": 114,
+              "error": 0.21,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-center",
+          "step": "center",
+          "lights": [
+            {
+              "id": "center",
+              "x": 165.86,
+              "y": 302.52,
+              "w": 90,
+              "h": 114,
+              "error": 0.2,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-enemy",
+          "step": "enemy",
+          "lights": [
+            {
+              "id": "enemy",
+              "x": 325,
+              "y": 452.69,
+              "w": 90,
+              "h": 114,
+              "error": 0.39,
+              "inside": true
+            },
+            {
+              "id": "balance",
+              "x": 195,
+              "y": 84.84,
+              "w": 366,
+              "h": 53.69,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-dispatch",
+          "step": "dispatch",
+          "lights": [
+            {
+              "id": "home",
+              "x": 65,
+              "y": 457.17,
+              "w": 90,
+              "h": 114,
+              "error": 0.21,
+              "inside": true
+            },
+            {
+              "id": "center",
+              "x": 165.86,
+              "y": 302.52,
+              "w": 90,
+              "h": 114,
+              "error": 0.2,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-capture",
+          "step": "capture",
+          "lights": []
+        },
+        {
+          "id": "lesson-openRally",
+          "step": "openRally",
+          "lights": [
+            {
+              "id": "home",
+              "x": 65,
+              "y": 457.17,
+              "w": 90,
+              "h": 114,
+              "error": 0.21,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-rally",
+          "step": "rally",
+          "lights": [
+            {
+              "id": "rally",
+              "x": 136.06,
+              "y": 440.52,
+              "w": 60,
+              "h": 60,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-rallyTarget",
+          "step": "rallyTarget",
+          "lights": [
+            {
+              "id": "center",
+              "x": 165.86,
+              "y": 302.52,
+              "w": 90,
+              "h": 114,
+              "error": 0.2,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-counter",
+          "step": "counter",
+          "lights": []
+        },
+        {
+          "id": "lesson-openUpgrade",
+          "step": "openUpgrade",
+          "lights": [
+            {
+              "id": "home",
+              "x": 65,
+              "y": 457.17,
+              "w": 90,
+              "h": 114,
+              "error": 0.21,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-upgrade",
+          "step": "upgrade",
+          "lights": [
+            {
+              "id": "upgrade",
+              "x": 43.88,
+              "y": 387.28,
+              "w": 60,
+              "h": 60,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-skill",
+          "step": "skill",
+          "lights": [
+            {
+              "id": "skill",
+              "x": 195,
+              "y": 799,
+              "w": 258,
+              "h": 60,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-repel",
+          "step": "repel",
+          "lights": []
+        },
+        {
+          "id": "lesson-surround",
+          "step": "surround",
+          "lights": [
+            {
+              "id": "home",
+              "x": 65,
+              "y": 457.17,
+              "w": 90,
+              "h": 114,
+              "error": 0.21,
+              "inside": true
+            },
+            {
+              "id": "center",
+              "x": 165.86,
+              "y": 302.52,
+              "w": 90,
+              "h": 114,
+              "error": 0.2,
+              "inside": true
+            },
+            {
+              "id": "enemy",
+              "x": 325,
+              "y": 452.69,
+              "w": 90,
+              "h": 114,
+              "error": 0.39,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "lesson-siege",
+          "step": "siege",
+          "lights": []
+        },
+        {
+          "id": "lesson-victory",
+          "step": "victory",
+          "lights": [
+            {
+              "id": "reward",
+              "x": 195,
+              "y": 617.16,
+              "w": 274.16,
+              "h": 55.69,
+              "error": 0,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "id": "save-proof",
+          "freeze": true,
+          "elapsedMs": 33128,
+          "gesture": "tap",
+          "keys": [
+            "wendao:sect-lesson:v1",
+            "wendao_changsheng_save_v1:previous"
+          ],
+          "changed": [],
+          "before": "3121ca106419e1c83e4e688cc544391b116e7df8340240c179e590a7750b0ee5",
+          "after": "3121ca106419e1c83e4e688cc544391b116e7df8340240c179e590a7750b0ee5",
+          "rightsBefore": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+          "rightsAfter": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+          "exact": true
+        },
+        {
+          "id": "reopen-skip"
+        }
+      ],
+      "screens": [],
+      "gestures": 30,
+      "lane": "held",
+      "completed": true
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "eco",
+          "sha256": "5b8ceecd6d9aabfdb81a582db5a510dadd6761ad81a71406a6c12821bb98199c"
+        },
+        {
+          "id": 1,
+          "seconds": 0.4,
+          "initial": {
+            "side": "player",
+            "army": 38,
+            "level": 1,
+            "kind": "camp"
+          },
+          "points": 16
+        },
+        {
+          "id": "sweep",
+          "dest": "west",
+          "sources": 1,
+          "units": [
+            [
+              "home",
+              38,
+              32
+            ]
+          ],
+          "seconds": 0.4,
+          "ratio": 0.5,
+          "tier": 0
+        },
+        {
+          "id": "reinforcements",
+          "from": [
+            4.46,
+            23,
+            13
+          ],
+          "drops": [
+            [
+              7.48,
+              25,
+              17
+            ],
+            [
+              10.5,
+              24,
+              22
+            ],
+            [
+              10.88,
+              17,
+              23
+            ]
+          ],
+          "to": [
+            12.76,
+            19,
+            29
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-reach.jpg",
+          "sha256": "b8a3a150f7eb6b3ac3936ab78f3090541b0ecf869c283e475ae5c17ce7a4d893",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "eco",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "desktop-supply.jpg",
+          "sha256": "9a06c55af37880d2121c06e02e3f76af98b3d69e8200153b17566a18b92e5e79",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "eco",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        }
+      ],
+      "gestures": 25,
+      "lane": "supply",
+      "completed": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "eco",
+          "sha256": "492855d8f77287507563d4e71239eb99ecbeb492c92c4b54806cc45bc5cd7681"
+        },
+        {
+          "id": 1,
+          "seconds": 0.34,
+          "initial": {
+            "side": "player",
+            "army": 38,
+            "level": 1,
+            "kind": "camp"
+          },
+          "points": 16
+        },
+        {
+          "id": "sweep",
+          "dest": "west",
+          "sources": 1,
+          "units": [
+            [
+              "home",
+              38,
+              32
+            ]
+          ],
+          "seconds": 0.34,
+          "ratio": 0.5,
+          "tier": 0
+        },
+        {
+          "id": "cancelled-rally",
+          "to": "west"
+        },
+        {
+          "id": "pinched-rally",
+          "to": "west"
+        },
+        {
+          "id": "reinforcements",
+          "from": [
+            4.36,
+            23,
+            13
+          ],
+          "drops": [
+            [
+              7.36,
+              25,
+              17
+            ],
+            [
+              10.38,
+              24,
+              22
+            ],
+            [
+              10.82,
+              17,
+              23
+            ]
+          ],
+          "to": [
+            12.64,
+            19,
+            29
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-reach.jpg",
+          "sha256": "69903c05f871f785fa85480f953884509ea71b61b3de2cf3e05765e2898bf56a",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        },
+        {
+          "name": "phone-supply.jpg",
+          "sha256": "0270d3d4d1feae89c752e45612c1c926293d340210445e8695abe38a10c0bdf2",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 28,
+          "checked": 28,
+          "min": 44,
+          "nodes": 16
+        }
+      ],
+      "gestures": 37,
+      "lane": "supply",
+      "completed": true
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "retest": {
+    "initialIssue": "locator.waitFor: Timeout 4900ms exceeded.",
+    "originalCommander": "陆清溪，水灵根；双端触发改建，手机未在 4.9 秒内观测到开火。见复测说明。",
+    "replacement": "同构建双端重走。林澜，土灵根；中路营改建实扣 16 兵，驻军足够稳定观测两次拦截。所有测试仍经 UI 驱动。",
+    "source": "同一生产包的首轮对照、改建复跑和误触专项；下列统计只含九条对应复跑路线。"
+  },
+  "summary": {
+    "gestures": 534,
+    "contexts": 18,
+    "captures": 64,
+    "hits": 1301,
+    "checked": 1301,
+    "min": 44,
+    "issues": [],
+    "cancelledRally": [
+      {
+        "id": "cancelled-rally",
+        "to": "west"
+      },
+      {
+        "id": "pinched-rally",
+        "to": "west"
+      }
+    ]
+  },
+  "completed": true
+}

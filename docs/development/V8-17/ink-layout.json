@@ -1,0 +1,56 @@
+{
+  "scope": "开战时动态层兵印与题签，不含地形注字、操作玉印及后续战况跳字",
+  "rule": "实绘文字宽度各向外合计留三像素，横向相交时中心纵距至少十五像素；上下边界留八像素",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "chromium": "143.0.7499.0",
+  "boards": [
+    {
+      "width": 1280,
+      "height": 800,
+      "layouts": 42,
+      "seals": 916,
+      "totalLabels": 1020,
+      "garrisonMismatch": 0,
+      "outOfBounds": 0,
+      "digitCollisions": 0,
+      "closestAlignedGap": 21.833
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "layouts": 42,
+      "seals": 916,
+      "totalLabels": 1015,
+      "garrisonMismatch": 0,
+      "outOfBounds": 0,
+      "digitCollisions": 0,
+      "closestAlignedGap": 19.166
+    },
+    {
+      "width": 320,
+      "height": 600,
+      "layouts": 42,
+      "seals": 916,
+      "totalLabels": 1002,
+      "garrisonMismatch": 0,
+      "outOfBounds": 0,
+      "digitCollisions": 0,
+      "closestAlignedGap": 17
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "layouts": 42,
+      "seals": 916,
+      "totalLabels": 983,
+      "garrisonMismatch": 0,
+      "outOfBounds": 0,
+      "digitCollisions": 0,
+      "closestAlignedGap": 17
+    }
+  ],
+  "layouts": 168,
+  "seals": 3664,
+  "failures": []
+}
