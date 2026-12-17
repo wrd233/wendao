@@ -1,0 +1,143 @@
+{
+  "renderer": "librsvg/cairo; actual native target pixels (not thumbnails scaled from a sheet)",
+  "stageRGB": [
+    11,
+    23,
+    25
+  ],
+  "count": 64,
+  "portraitCount": 49,
+  "markCount": 15,
+  "bytes": 272311,
+  "maxBytes": 14033,
+  "missing": [],
+  "checkedAgainstIndex": "art-index.json",
+  "negativeControls": {
+    "sha256": "duplicate sha256: category:blueprint / category:codex",
+    "rgba320": "duplicate rgba320: category:blueprint / category:codex",
+    "alpha48": "duplicate alpha48: category:blueprint / category:codex"
+  },
+  "closestAlpha48": [
+    {
+      "iou": 0.8655,
+      "a": "category:pill",
+      "b": "relic:relic_star_palace"
+    },
+    {
+      "iou": 0.8548,
+      "a": "resource:spiritStones",
+      "b": "relic:relic_star_palace"
+    },
+    {
+      "iou": 0.8449,
+      "a": "relic:relic_jiuxiao_armor",
+      "b": "relic:relic_mingwang_armor"
+    },
+    {
+      "iou": 0.8276,
+      "a": "category:pill",
+      "b": "category:technique"
+    },
+    {
+      "iou": 0.8144,
+      "a": "category:codex",
+      "b": "relic:relic_star_palace"
+    },
+    {
+      "iou": 0.8126,
+      "a": "relic:relic_earth_seal",
+      "b": "relic:relic_wandering_seal"
+    },
+    {
+      "iou": 0.8086,
+      "a": "category:codex",
+      "b": "category:pill"
+    },
+    {
+      "iou": 0.8081,
+      "a": "relic:relic_shennian_armor",
+      "b": "relic:relic_star_palace"
+    },
+    {
+      "iou": 0.8066,
+      "a": "category:codex",
+      "b": "relic:relic_heaven_drum"
+    },
+    {
+      "iou": 0.8042,
+      "a": "resource:timeDew",
+      "b": "relic:relic_venom_gourd"
+    },
+    {
+      "iou": 0.7998,
+      "a": "resource:timeDew",
+      "b": "relic:relic_wandering_seal"
+    },
+    {
+      "iou": 0.7964,
+      "a": "relic:relic_mingwang_armor",
+      "b": "relic:relic_zhoutian_robe"
+    }
+  ],
+  "families": {
+    "relic": {
+      "count": 49,
+      "bytes": 252222,
+      "minTransparentMargin320": 29,
+      "minContrastPixelCount16": 15
+    },
+    "resource": {
+      "count": 9,
+      "bytes": 10844,
+      "minTransparentMargin320": 26,
+      "minContrastPixelCount16": 41
+    },
+    "category": {
+      "count": 6,
+      "bytes": 9245,
+      "minTransparentMargin320": 26,
+      "minContrastPixelCount16": 52
+    }
+  },
+  "duplicateCounts": {
+    "sha256": 0,
+    "rgba320": 0,
+    "alpha48": 0
+  },
+  "browser": {
+    "scope": "Blank text document; real Vite URL resolution and Chromium network/decode. No production screen wired.",
+    "node": "v24.24.0",
+    "chromium": "143.0.7499.0",
+    "plates": 64,
+    "profiles": [
+      {
+        "width": 1280,
+        "height": 800,
+        "touch": false,
+        "svgAfterMetadata": 0,
+        "svgAfterUrl": 0,
+        "svgAfterFirstDecode": 1,
+        "distinctRequestedSvg": 64,
+        "decoded": 64,
+        "firstDimensions": [
+          320,
+          320
+        ]
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "touch": true,
+        "svgAfterMetadata": 0,
+        "svgAfterUrl": 0,
+        "svgAfterFirstDecode": 1,
+        "distinctRequestedSvg": 64,
+        "decoded": 64,
+        "firstDimensions": [
+          320,
+          320
+        ]
+      }
+    ]
+  }
+}

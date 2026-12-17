@@ -1,0 +1,220 @@
+{
+  "pinnedBase": "87c32321d17026593ebbfd51e6aaaccc77696480",
+  "node": "v24.24.0",
+  "violations": [],
+  "source": [
+    "src/assets/v8-21b-items/marks/blueprint.svg",
+    "src/assets/v8-21b-items/marks/codex.svg",
+    "src/assets/v8-21b-items/marks/daoEssence.svg",
+    "src/assets/v8-21b-items/marks/heavenShards.svg",
+    "src/assets/v8-21b-items/marks/herb.svg",
+    "src/assets/v8-21b-items/marks/immortalSeekTokens.svg",
+    "src/assets/v8-21b-items/marks/pill.svg",
+    "src/assets/v8-21b-items/marks/qi.svg",
+    "src/assets/v8-21b-items/marks/relicEssence.svg",
+    "src/assets/v8-21b-items/marks/seed.svg",
+    "src/assets/v8-21b-items/marks/spirit.svg",
+    "src/assets/v8-21b-items/marks/spiritStones.svg",
+    "src/assets/v8-21b-items/marks/talentPoints.svg",
+    "src/assets/v8-21b-items/marks/technique.svg",
+    "src/assets/v8-21b-items/marks/timeDew.svg",
+    "src/assets/v8-21b-items/portraits/relic_cloud_sword.svg",
+    "src/assets/v8-21b-items/portraits/relic_danhuo_beads.svg",
+    "src/assets/v8-21b-items/portraits/relic_danhuo_fan.svg",
+    "src/assets/v8-21b-items/portraits/relic_danhuo_robe.svg",
+    "src/assets/v8-21b-items/portraits/relic_dusk_brocade.svg",
+    "src/assets/v8-21b-items/portraits/relic_earth_seal.svg",
+    "src/assets/v8-21b-items/portraits/relic_heaven_drum.svg",
+    "src/assets/v8-21b-items/portraits/relic_hidden_jade.svg",
+    "src/assets/v8-21b-items/portraits/relic_ink_lantern.svg",
+    "src/assets/v8-21b-items/portraits/relic_iron_cleaver.svg",
+    "src/assets/v8-21b-items/portraits/relic_jade_thunder_chime.svg",
+    "src/assets/v8-21b-items/portraits/relic_jiuxiao_armor.svg",
+    "src/assets/v8-21b-items/portraits/relic_jiuxiao_spear.svg",
+    "src/assets/v8-21b-items/portraits/relic_jiuyou_blade.svg",
+    "src/assets/v8-21b-items/portraits/relic_jiuyou_robe.svg",
+    "src/assets/v8-21b-items/portraits/relic_lucent_vessel.svg",
+    "src/assets/v8-21b-items/portraits/relic_mingwang_armor.svg",
+    "src/assets/v8-21b-items/portraits/relic_mingwang_pagoda.svg",
+    "src/assets/v8-21b-items/portraits/relic_mingwang_staff.svg",
+    "src/assets/v8-21b-items/portraits/relic_moon_bell.svg",
+    "src/assets/v8-21b-items/portraits/relic_primordial_gourd.svg",
+    "src/assets/v8-21b-items/portraits/relic_qingming_case.svg",
+    "src/assets/v8-21b-items/portraits/relic_qingming_mark.svg",
+    "src/assets/v8-21b-items/portraits/relic_qingming_robe.svg",
+    "src/assets/v8-21b-items/portraits/relic_roaring_sword.svg",
+    "src/assets/v8-21b-items/portraits/relic_shennian_armor.svg",
+    "src/assets/v8-21b-items/portraits/relic_shennian_mask.svg",
+    "src/assets/v8-21b-items/portraits/relic_shennian_sword.svg",
+    "src/assets/v8-21b-items/portraits/relic_silk_sword.svg",
+    "src/assets/v8-21b-items/portraits/relic_spider_ring.svg",
+    "src/assets/v8-21b-items/portraits/relic_star_cannon.svg",
+    "src/assets/v8-21b-items/portraits/relic_star_palace.svg",
+    "src/assets/v8-21b-items/portraits/relic_star_sail.svg",
+    "src/assets/v8-21b-items/portraits/relic_sun_furnace.svg",
+    "src/assets/v8-21b-items/portraits/relic_taichu_edge.svg",
+    "src/assets/v8-21b-items/portraits/relic_taixu_blade.svg",
+    "src/assets/v8-21b-items/portraits/relic_taixu_orbit.svg",
+    "src/assets/v8-21b-items/portraits/relic_thunder_box.svg",
+    "src/assets/v8-21b-items/portraits/relic_tianji_coin.svg",
+    "src/assets/v8-21b-items/portraits/relic_tianji_robe.svg",
+    "src/assets/v8-21b-items/portraits/relic_tianji_sword.svg",
+    "src/assets/v8-21b-items/portraits/relic_venom_gourd.svg",
+    "src/assets/v8-21b-items/portraits/relic_wandering_seal.svg",
+    "src/assets/v8-21b-items/portraits/relic_water_mirror.svg",
+    "src/assets/v8-21b-items/portraits/relic_wood_token.svg",
+    "src/assets/v8-21b-items/portraits/relic_wooden_sword.svg",
+    "src/assets/v8-21b-items/portraits/relic_zhoutian_beads.svg",
+    "src/assets/v8-21b-items/portraits/relic_zhoutian_robe.svg",
+    "src/assets/v8-21b-items/portraits/relic_zhoutian_ruler.svg",
+    "src/data/itemArt.ts",
+    "src/engine/itemAvailability.test.ts",
+    "src/engine/itemAvailability.ts",
+    "src/engine/itemCatalog.test.ts",
+    "src/engine/itemCatalog.ts",
+    "src/engine/loadoutPreview.test.ts",
+    "src/engine/loadoutPreview.ts",
+    "src/engine/lootReceipt.test.ts",
+    "src/engine/lootReceipt.ts",
+    "src/engine/treasurePreview.test.ts",
+    "src/engine/treasurePreview.ts"
+  ],
+  "base": {
+    "htmlSha256": "4c82aac58330a26ff410832e6e8db1a82104bf78dbef2a51da3101cbd459a51c",
+    "distManifestSha256": "1a25b6741cfd706643f4c09f3f3890f1e42a35f32d9cc1718dea3416045e3509",
+    "distFiles": 243,
+    "initial": {
+      "js": {
+        "raw": 982680,
+        "gzip": 350518
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": 6320,
+      "htmlGzip": 2595,
+      "files": [
+        {
+          "file": "assets/index-DU5BFwCd.js",
+          "raw": 2191,
+          "gzip": 1234
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30572
+        },
+        {
+          "file": "assets/mount-SteX1Vc7.js",
+          "raw": 143184,
+          "gzip": 50054
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-Cug7_U81.js",
+          "raw": 233266,
+          "gzip": 86809
+        },
+        {
+          "file": "assets/world-rules-eYI57I8q.js",
+          "raw": 376341,
+          "gzip": 141334
+        }
+      ]
+    },
+    "eagerItem": [],
+    "lazyItem": [],
+    "touchedEager": [],
+    "largestJs": {
+      "file": "assets/world-rules-eYI57I8q.js",
+      "raw": 376341
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "candidate": {
+    "htmlSha256": "4c82aac58330a26ff410832e6e8db1a82104bf78dbef2a51da3101cbd459a51c",
+    "distManifestSha256": "1a25b6741cfd706643f4c09f3f3890f1e42a35f32d9cc1718dea3416045e3509",
+    "distFiles": 243,
+    "initial": {
+      "js": {
+        "raw": 982680,
+        "gzip": 350518
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": 6320,
+      "htmlGzip": 2595,
+      "files": [
+        {
+          "file": "assets/index-DU5BFwCd.js",
+          "raw": 2191,
+          "gzip": 1234
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30572
+        },
+        {
+          "file": "assets/mount-SteX1Vc7.js",
+          "raw": 143184,
+          "gzip": 50054
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-Cug7_U81.js",
+          "raw": 233266,
+          "gzip": 86809
+        },
+        {
+          "file": "assets/world-rules-eYI57I8q.js",
+          "raw": 376341,
+          "gzip": 141334
+        }
+      ]
+    },
+    "eagerItem": [],
+    "lazyItem": [],
+    "touchedEager": [],
+    "largestJs": {
+      "file": "assets/world-rules-eYI57I8q.js",
+      "raw": 376341
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "delta": {
+    "jsRaw": 0,
+    "cssRaw": 0,
+    "htmlRaw": 0,
+    "jsGzip": 0,
+    "cssGzip": 0,
+    "htmlGzip": 0,
+    "totalGzip": 0,
+    "totalRaw": 0
+  },
+  "newEager": [],
+  "passed": true
+}
