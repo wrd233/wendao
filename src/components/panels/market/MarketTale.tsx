@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { inkSynth } from '../../../audio/inkSynth'
 import { marketScenes } from '../../../data/marketDao/story'
-import { marketTitles, type MarketAct, type MarketBook, type MarketChoice } from '../../../engine/marketDao/world'
+import { marketTitles, type MarketAct, type MarketBook, type MarketChoice } from '../../../engine/marketDao/pokerWorld'
 import { InkAvgTheatre } from '../../chronicle/InkAvgTheatre'
 
 interface Props {

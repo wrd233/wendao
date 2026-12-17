@@ -1,10 +1,10 @@
-import { lazy, Suspense, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useInkScene } from '../../../audio/useInkScene'
 import { getPowerMode, subscribePower } from '../../../utils/powerProfile'
-import { openLesson, tryLesson, type Lesson } from '../../../engine/marketDao/lesson'
-import { appraise } from '../../../engine/marketDao/score'
-import type { Action } from '../../../engine/marketDao/types'
-import { readMarketBook, writeMarketBook, type MarketAct, type MarketAction } from '../../../engine/marketDao/world'
+import { openLesson, tryLesson, type Lesson } from '../../../engine/marketDao/pokerLesson'
+import { appraise } from '../../../engine/marketDao/pokerScore'
+import type { Action } from '../../../engine/marketDao/pokerTypes'
+import { readMarketBook, writeMarketBook, type MarketAct, type MarketAction } from '../../../engine/marketDao/pokerWorld'
 import { AntiqueScene } from './AntiqueArt'
 import { AppraisalTable } from './AppraisalTable'
 import { AppraisalHall, FieldGuide, LastFerry } from './AppraisalHall'
@@ -17,7 +17,7 @@ import './appraisal.css'
 import './appraisalRooms.css'
 
 const MarketTale = lazy(() => import('./MarketTale'))
-const practiceMark = 'wendao:market-lesson:v1'
+const practiceMark = 'wendao:market-lesson:v2'
 function isNew(owner: string) {
   try { return localStorage.getItem(practiceMark) !== owner } catch { return true }
 }
@@ -31,14 +31,14 @@ export default function AppraisalStage({ close }: { close: () => void }) {
   const rest = useRef<string[]>([])
   const [page, show] = useState<'exit' | 'guide' | null>(null)
   const [story, tell] = useState<MarketAct | null>(null)
-  const [notice, warn] = useState('')
+  const [notice, warn] = useState(book.legacy ? '旧夜续局，原更重理灵牌，已得渡礼照旧。' : '')
   const [fast, hasten] = useState(false)
   const [waiting, wait] = useState(false)
   const mutex = useRef(false)
   const power = useSyncExternalStore(subscribePower, getPowerMode)
   const { play, active, beat, sequence, locked, cancel } = useInkReplay(power, fast)
   const run = lesson?.table ?? book.run
-  const preview = run && appraise(run, picked)
+  const preview = useMemo(() => run && appraise(run, picked), [run, picked])
   const blocked = waiting || active
 
   function enterLesson() {
@@ -58,7 +58,7 @@ export default function AppraisalStage({ close }: { close: () => void }) {
     if (mutex.current || locked()) return
     if (lesson) {
       if (lesson.step !== 1 || ids.some(id => !lesson.pair.includes(id))) return
-      if (ids.length === 2) teach({ ...lesson, step: 2 })
+      if (ids.length === lesson.pair.length) teach({ ...lesson, step: 2, pair: ids })
     }
     select(ids)
   }
@@ -87,13 +87,16 @@ export default function AppraisalStage({ close }: { close: () => void }) {
       }
       const reveal = () => {
         publish(result.book)
-        if (action.type !== 'move') select([])
+        // Order matters on the shelf. Changing the fan must never change the
+        // first card to ring; a spell should keep everything it did not burn.
+        if (action.type === 'cast') select(ids => ids.filter(id => result.book.run?.hand.some(c => c.id === id)))
+        else if (action.type !== 'move' && action.type !== 'sort') select([])
         show(null)
       }
       const last = result.book.run?.last
       if (action.type !== 'hammer' || !last || !play(last, reveal)) reveal()
-      if (action.type === 'move' || action.type === 'swap') sound('switch', 0)
-      if (action.type === 'buy' || action.type === 'craft' || action.type === 'raise' || action.type === 'box') sound('buy', 0)
+      if (action.type === 'move' || action.type === 'swap' || action.type === 'sort') sound('switch', 0)
+      if (action.type === 'buy' || action.type === 'buySpell' || action.type === 'cast' || action.type === 'craft' || action.type === 'raise' || action.type === 'box') sound('buy', 0)
       return true
     } finally {
       mutex.current = false
@@ -109,6 +112,9 @@ export default function AppraisalStage({ close }: { close: () => void }) {
     else {
       teach(result)
       sound(action.type === 'move' ? 'switch' : 'buy', 0)
+      // Reprise the same five physical cards, without dispatching a second
+      // hammer. The copy beam and the winning price are part of the lesson.
+      if (action.type === 'move' && result.improved) play(appraise(result.table, picked), () => {})
     }
   }
 
@@ -116,6 +122,10 @@ export default function AppraisalStage({ close }: { close: () => void }) {
   return <dialog ref={panel} className="ad-stage" data-appraisal data-phase={run?.phase ?? 'hall'}
     data-watch={run?.watch} data-score={run?.score} data-tutorial={lesson?.step}
     data-sequence={sequence} data-ids={picked.join(' ')} data-preview={preview?.total} data-beat={beat && beat.kind + '-' + beat.index}
+    data-beat-kind={beat?.kind} data-beat-card={beat?.kind === 'good' ? picked[beat.index] :
+      beat?.kind === 'held' ? run?.hand[beat.index]?.id : undefined}
+    data-beat-seat={beat?.kind === 'relic' ? beat.index : undefined} data-beat-target={beat?.echo}
+    data-pattern={picked.length ? preview?.pattern : undefined}
     data-power={power} data-fast={fast} aria-label="夜渡鬼市 · 掌眼乘局"
     onCancel={e => { e.preventDefault(); leave() }}>
     <AntiqueScene power={power} />
@@ -129,8 +139,11 @@ export default function AppraisalStage({ close }: { close: () => void }) {
     {run?.phase === 'shop' && <NightShop {...controls} run={run} send={send} reward={book.reward?.note} />}
     {run && (run.phase === 'won' || run.phase === 'lost') &&
       <LastFerry {...controls} run={run} book={book} tell={tell} leave={() => void commit({ type: 'leave' })} />}
-    {lesson && <AppraisalLesson lesson={lesson} count={picked.length} active={active} done={finishLesson}
-      next={() => teach({ ...lesson, step: 4 })} gild={() => send({ type: 'craft', id: lesson.pair[0], craft: '点翠贴金' })} />}
+    {lesson && preview && <AppraisalLesson lesson={lesson} count={picked.length} active={active}
+      preview={preview} done={finishLesson} next={() => {
+        select(lesson.straight)
+        teach({ ...lesson, step: 4 })
+      }} />}
     {story && <Suspense fallback={<p className="ad-notice">展卷中…</p>}>
       <MarketTale book={book} act={story} key={story} onChoice={(act, choice) => commit({ type: 'choose', act, choice })}
         onClose={() => tell(null)} />

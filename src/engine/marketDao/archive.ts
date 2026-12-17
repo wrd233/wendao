@@ -1,6 +1,8 @@
-import { patterns, relics, schools } from '../../data/marketDao/catalog'
+import { patterns, relics, schools } from '../../data/marketDao/catalog.ts'
+import { schools as spiritSchools } from '../../data/marketDao/poker.ts'
+import type { Action as SpiritAction, Order, School as SpiritSchool } from './pokerTypes.ts'
 import type { GameState } from '../../types/game'
-import { act, newSession } from './session'
+import { act, newSession } from './session.ts'
 import type { Action, Difficulty, School, Session } from './types'
 
 export const marketKey = 'wendao:market-book:v1'
@@ -25,12 +27,24 @@ interface Earnings {
   uncertain: boolean
 }
 type Entry = Exclude<Action, { type: 'move' }> | { type: 'order'; ids: string[] }
-interface Night {
+export interface Night {
+  edition?: undefined
   difficulty: Difficulty
   school?: School
   unlocked: string[]
   moves: Entry[]
   reward: Earnings
+}
+export type SpiritEntry = Exclude<SpiritAction, { type: 'move' | 'sort' }> | { type: 'order'; ids: string[]; by?: Order }
+export interface SpiritNight {
+  edition: 'spirit'
+  difficulty: Difficulty
+  school?: SpiritSchool
+  unlocked: string[]
+  moves: SpiritEntry[]
+  reward: Earnings
+  /** A V8-18A continuation retains old intentions, not an untrusted snapshot. */
+  prior?: Pick<Night, 'school' | 'moves'>
 }
 export interface Page {
   version: 1
@@ -40,12 +54,12 @@ export interface Page {
   wins: number
   marks: number
   best: number
-  school: School | null
+  school: School | SpiritSchool | null
   collected: string[]
   choices: MarketChoices
   // Per realm and venue: three victory purses and one real box, never time-reset.
   paid: Record<number, { wins: number; box: boolean }>
-  night: Night | null
+  night: Night | SpiritNight | null
   pending?: Gift & { imprint: number }
 }
 
@@ -74,6 +88,7 @@ const legends = new Set(relics.filter(r => r.legendary).map(r => r.id))
 const validLegends = (ids: unknown) => unique(ids, legends.size) && ids.every(id => typeof id === 'string' && legends.has(id))
 const school = (value: unknown) => schools.some(name => name === value)
 const maxMoves = 256
+export const maxSpiritMoves = 512
 const maxLength = 65536
 
 export function matchesMain(owner: Owner, raw: string | null) {
@@ -92,9 +107,15 @@ function validReward(v: unknown) {
     typeof v.capped === 'boolean' && typeof v.uncertain === 'boolean'
 }
 
+function validOldMoves(v: unknown) {
+  return row(v) && (v.school === undefined || school(v.school)) && Array.isArray(v.moves) && v.moves.length <= maxMoves
+}
+
 function validNight(v: unknown) {
-  return row(v) && acts.some(d => d === v.difficulty) && (v.school === undefined || school(v.school)) &&
-    validLegends(v.unlocked) && Array.isArray(v.moves) && v.moves.length <= maxMoves && validReward(v.reward)
+  if (!row(v) || !acts.some(d => d === v.difficulty) || !validLegends(v.unlocked) || !validReward(v.reward)) return false
+  if (v.edition === undefined) return validOldMoves(v)
+  return v.edition === 'spirit' && (v.school === undefined || spiritSchools.some(name => name === v.school)) &&
+    Array.isArray(v.moves) && v.moves.length <= maxSpiritMoves && (v.prior === undefined || validOldMoves(v.prior))
 }
 
 function validPage(p: Record<string, unknown>): p is Record<string, unknown> & Page {
@@ -102,7 +123,7 @@ function validPage(p: Record<string, unknown>): p is Record<string, unknown> & P
   return p.version === 1 && row(owner) && positive(owner.life) && positive(owner.start) && nat(owner.era) &&
     nat(owner.seed, 0xffffffff) && nat(owner.replaced, 0xffffffff) && nat(p.revision) && nat(p.nights, p.revision) &&
     nat(p.wins, p.nights) && nat(p.marks, 27) && nat(p.best) && validLegends(p.collected) &&
-    (p.wins ? school(p.school) && p.best > 0 : p.school === null && p.best === 0) &&
+    (p.wins ? (school(p.school) || spiritSchools.some(name => name === p.school)) && p.best > 0 : p.school === null && p.best === 0) &&
     row(choices) && Object.entries(choices).every(([k, v]) =>
       acts.some(a => String(a) === k && a <= Number(p.wins) && isReply(a, v))) &&
     row(p.paid) && Object.entries(p.paid).every(([k, v]) =>
@@ -166,6 +187,7 @@ function validEntry(item: unknown): item is Entry {
 export function replay(p: Page): Session | null {
   const n = p.night
   if (!n) return null
+  if (n.edition) throw new Error('此夜已换灵牌。')
   const seed = (p.owner.seed + Math.imul(p.nights - 1, 0x9e3779b9)) >>> 0
   let run = newSession(seed, n.difficulty, [...n.unlocked], n.school)
   for (const move of n.moves) {

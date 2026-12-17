@@ -1,0 +1,1020 @@
+{
+  "catalogue": {
+    "cards": 52,
+    "relics": 40,
+    "spells": 16,
+    "rules": 12,
+    "patterns": 11
+  },
+  "summary": {
+    "games": 12288,
+    "builds": 9216,
+    "wins": 6496,
+    "controls": 3072,
+    "controlsPerPolicy": 1536,
+    "blindWins": 0,
+    "oppositeEndWins": 0,
+    "strikes": 87917,
+    "million": 1897,
+    "peak": 601332022,
+    "longest": 44
+  },
+  "lanes": [
+    {
+      "difficulty": 1,
+      "targets": [
+        640,
+        2100,
+        6600,
+        18000,
+        52000
+      ],
+      "firstSeed": 1,
+      "lastSeed": 512,
+      "games": 4096,
+      "wins": 2658,
+      "winnersPerSeed": [
+        0,
+        0,
+        0,
+        16,
+        90,
+        186,
+        220
+      ],
+      "unbeatenSeeds": [],
+      "coverage": {
+        "rules": [
+          "court",
+          "empty",
+          "first",
+          "mute",
+          "narrow",
+          "odd",
+          "red",
+          "redseal",
+          "single",
+          "steel",
+          "tithe",
+          "variety"
+        ],
+        "patterns": [
+          "散牌",
+          "对子",
+          "两对",
+          "三条",
+          "顺子",
+          "同花",
+          "葫芦",
+          "四条",
+          "同花顺",
+          "同花葫芦"
+        ]
+      },
+      "copies": {
+        "plan": "同花改色",
+        "seed": 1,
+        "watch": 3,
+        "turn": 15,
+        "orders": 120,
+        "mutual": 6,
+        "self": 24,
+        "dangling": 24,
+        "longest": 9
+      },
+      "stats": [
+        {
+          "plan": "同花改色",
+          "wins": 417,
+          "losses": [
+            0,
+            1,
+            38,
+            0,
+            56
+          ],
+          "recognized": 417,
+          "signatureWins": 407,
+          "signatureSeed": 2,
+          "signatureHits": 1291,
+          "strikes": 3102,
+          "moves": 942,
+          "swaps": 778,
+          "buys": 2060,
+          "spellsBought": 482,
+          "casts": 1471,
+          "crafts": 1431,
+          "raises": 176,
+          "opened": 0,
+          "cursed": 0,
+          "best": {
+            "median": 141120,
+            "p95": 613824,
+            "peak": 1879372,
+            "peakSeed": 225,
+            "million": 5,
+            "longest": 13
+          }
+        },
+        {
+          "plan": "顺子跳空",
+          "wins": 428,
+          "losses": [
+            0,
+            6,
+            21,
+            4,
+            53
+          ],
+          "recognized": 428,
+          "signatureWins": 428,
+          "signatureSeed": 1,
+          "signatureHits": 2286,
+          "strikes": 3842,
+          "moves": 1169,
+          "swaps": 1621,
+          "buys": 2096,
+          "spellsBought": 583,
+          "casts": 1570,
+          "crafts": 1207,
+          "raises": 100,
+          "opened": 0,
+          "cursed": 0,
+          "best": {
+            "median": 115700,
+            "p95": 381000,
+            "peak": 860625,
+            "peakSeed": 44,
+            "million": 0,
+            "longest": 24
+          }
+        },
+        {
+          "plan": "尊阶复判",
+          "wins": 492,
+          "losses": [
+            0,
+            1,
+            6,
+            3,
+            10
+          ],
+          "recognized": 492,
+          "signatureWins": 492,
+          "signatureSeed": 1,
+          "signatureHits": 2216,
+          "strikes": 3481,
+          "moves": 1989,
+          "swaps": 792,
+          "buys": 1795,
+          "spellsBought": 619,
+          "casts": 1640,
+          "crafts": 2219,
+          "raises": 548,
+          "opened": 0,
+          "cursed": 0,
+          "best": {
+            "median": 3232685,
+            "p95": 123023989,
+            "peak": 601332022,
+            "peakSeed": 225,
+            "million": 629,
+            "longest": 44
+          }
+        },
+        {
+          "plan": "吞噬精简",
+          "wins": 512,
+          "losses": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "recognized": 512,
+          "signatureWins": 512,
+          "signatureSeed": 1,
+          "signatureHits": 2560,
+          "strikes": 2885,
+          "moves": 1761,
+          "swaps": 1568,
+          "buys": 2095,
+          "spellsBought": 550,
+          "casts": 1542,
+          "crafts": 2576,
+          "raises": 219,
+          "opened": 0,
+          "cursed": 0,
+          "best": {
+            "median": 164169,
+            "p95": 499183,
+            "peak": 1117314,
+            "peakSeed": 118,
+            "million": 1,
+            "longest": 13
+          }
+        },
+        {
+          "plan": "玄铁留手",
+          "wins": 400,
+          "losses": [
+            0,
+            1,
+            13,
+            45,
+            53
+          ],
+          "recognized": 400,
+          "signatureWins": 400,
+          "signatureSeed": 1,
+          "signatureHits": 2900,
+          "strikes": 4756,
+          "moves": 1136,
+          "swaps": 1194,
+          "buys": 2087,
+          "spellsBought": 358,
+          "casts": 1381,
+          "crafts": 2089,
+          "raises": 43,
+          "opened": 0,
+          "cursed": 0,
+          "best": {
+            "median": 51322,
+            "p95": 235373,
+            "peak": 2038714,
+            "peakSeed": 324,
+            "million": 4,
+            "longest": 16
+          }
+        },
+        {
+          "plan": "血契豪赌",
+          "wins": 409,
+          "losses": [
+            0,
+            56,
+            42,
+            3,
+            2
+          ],
+          "recognized": 409,
+          "signatureWins": 362,
+          "signatureSeed": 3,
+          "signatureHits": 1272,
+          "strikes": 3562,
+          "moves": 776,
+          "swaps": 717,
+          "buys": 1974,
+          "spellsBought": 341,
+          "casts": 1318,
+          "crafts": 1334,
+          "raises": 167,
+          "opened": 1732,
+          "cursed": 697,
+          "best": {
+            "median": 112896,
+            "p95": 1045440,
+            "peak": 6644736,
+            "peakSeed": 468,
+            "million": 32,
+            "longest": 18
+          }
+        },
+        {
+          "plan": "盲打",
+          "wins": 0,
+          "losses": [
+            372,
+            113,
+            24,
+            2,
+            1
+          ],
+          "recognized": 0,
+          "signatureWins": 0,
+          "signatureSeed": 0,
+          "signatureHits": 0,
+          "strikes": 2536,
+          "moves": 0,
+          "swaps": 683,
+          "buys": 336,
+          "spellsBought": 143,
+          "casts": 1166,
+          "crafts": 0,
+          "raises": 0,
+          "opened": 118,
+          "cursed": 53,
+          "best": {
+            "median": 189,
+            "p95": 2160,
+            "peak": 31140,
+            "peakSeed": 358,
+            "million": 0,
+            "longest": 14
+          }
+        },
+        {
+          "plan": "留色对照",
+          "wins": 0,
+          "losses": [
+            279,
+            172,
+            47,
+            14,
+            0
+          ],
+          "recognized": 0,
+          "signatureWins": 0,
+          "signatureSeed": 0,
+          "signatureHits": 0,
+          "strikes": 2827,
+          "moves": 0,
+          "swaps": 820,
+          "buys": 559,
+          "spellsBought": 290,
+          "casts": 1311,
+          "crafts": 0,
+          "raises": 0,
+          "opened": 245,
+          "cursed": 115,
+          "best": {
+            "median": 284,
+            "p95": 7800,
+            "peak": 75107,
+            "peakSeed": 40,
+            "million": 0,
+            "longest": 14
+          }
+        }
+      ],
+      "sha256": "b35d004dc869fb0f6b656611f42b02bae8607bf05bdc4b4b71393c7af9d8c55d"
+    },
+    {
+      "difficulty": 2,
+      "targets": [
+        960,
+        3300,
+        10500,
+        32000,
+        88000
+      ],
+      "firstSeed": 1,
+      "lastSeed": 512,
+      "games": 4096,
+      "wins": 2262,
+      "winnersPerSeed": [
+        0,
+        0,
+        20,
+        72,
+        172,
+        170,
+        78
+      ],
+      "unbeatenSeeds": [],
+      "coverage": {
+        "rules": [
+          "court",
+          "empty",
+          "first",
+          "mute",
+          "narrow",
+          "odd",
+          "red",
+          "redseal",
+          "single",
+          "steel",
+          "tithe",
+          "variety"
+        ],
+        "patterns": [
+          "散牌",
+          "对子",
+          "两对",
+          "三条",
+          "顺子",
+          "同花",
+          "葫芦",
+          "四条",
+          "同花顺",
+          "同花葫芦"
+        ]
+      },
+      "copies": {
+        "plan": "同花改色",
+        "seed": 1,
+        "watch": 3,
+        "turn": 15,
+        "orders": 120,
+        "mutual": 6,
+        "self": 24,
+        "dangling": 24,
+        "longest": 9
+      },
+      "stats": [
+        {
+          "plan": "同花改色",
+          "wins": 397,
+          "losses": [
+            0,
+            17,
+            38,
+            0,
+            60
+          ],
+          "recognized": 397,
+          "signatureWins": 387,
+          "signatureSeed": 2,
+          "signatureHits": 1355,
+          "strikes": 3638,
+          "moves": 970,
+          "swaps": 985,
+          "buys": 2015,
+          "spellsBought": 463,
+          "casts": 1457,
+          "crafts": 1396,
+          "raises": 174,
+          "opened": 0,
+          "cursed": 0,
+          "best": {
+            "median": 142810,
+            "p95": 572544,
+            "peak": 1879372,
+            "peakSeed": 225,
+            "million": 3,
+            "longest": 13
+          }
+        },
+        {
+          "plan": "顺子跳空",
+          "wins": 346,
+          "losses": [
+            0,
+            31,
+            24,
+            19,
+            92
+          ],
+          "recognized": 346,
+          "signatureWins": 346,
+          "signatureSeed": 2,
+          "signatureHits": 2632,
+          "strikes": 4283,
+          "moves": 1266,
+          "swaps": 2064,
+          "buys": 2031,
+          "spellsBought": 554,
+          "casts": 1553,
+          "crafts": 1123,
+          "raises": 92,
+          "opened": 0,
+          "cursed": 0,
+          "best": {
+            "median": 130000,
+            "p95": 381000,
+            "peak": 976000,
+            "peakSeed": 237,
+            "million": 0,
+            "longest": 24
+          }
+        },
+        {
+          "plan": "尊阶复判",
+          "wins": 457,
+          "losses": [
+            0,
+            5,
+            19,
+            17,
+            14
+          ],
+          "recognized": 457,
+          "signatureWins": 457,
+          "signatureSeed": 1,
+          "signatureHits": 2375,
+          "strikes": 3816,
+          "moves": 2073,
+          "swaps": 1219,
+          "buys": 1782,
+          "spellsBought": 599,
+          "casts": 1620,
+          "crafts": 2133,
+          "raises": 525,
+          "opened": 0,
+          "cursed": 0,
+          "best": {
+            "median": 3211167,
+            "p95": 117569576,
+            "peak": 601332022,
+            "peakSeed": 225,
+            "million": 616,
+            "longest": 44
+          }
+        },
+        {
+          "plan": "吞噬精简",
+          "wins": 497,
+          "losses": [
+            0,
+            0,
+            0,
+            5,
+            10
+          ],
+          "recognized": 497,
+          "signatureWins": 497,
+          "signatureSeed": 2,
+          "signatureHits": 2555,
+          "strikes": 3498,
+          "moves": 1792,
+          "swaps": 1684,
+          "buys": 2095,
+          "spellsBought": 550,
+          "casts": 1545,
+          "crafts": 2566,
+          "raises": 219,
+          "opened": 0,
+          "cursed": 0,
+          "best": {
+            "median": 165564,
+            "p95": 499183,
+            "peak": 1117314,
+            "peakSeed": 118,
+            "million": 1,
+            "longest": 13
+          }
+        },
+        {
+          "plan": "玄铁留手",
+          "wins": 264,
+          "losses": [
+            0,
+            17,
+            50,
+            118,
+            63
+          ],
+          "recognized": 264,
+          "signatureWins": 264,
+          "signatureSeed": 1,
+          "signatureHits": 3093,
+          "strikes": 5380,
+          "moves": 1131,
+          "swaps": 1889,
+          "buys": 2034,
+          "spellsBought": 322,
+          "casts": 1343,
+          "crafts": 1680,
+          "raises": 43,
+          "opened": 0,
+          "cursed": 0,
+          "best": {
+            "median": 46923,
+            "p95": 292406,
+            "peak": 1698928,
+            "peakSeed": 324,
+            "million": 5,
+            "longest": 16
+          }
+        },
+        {
+          "plan": "血契豪赌",
+          "wins": 301,
+          "losses": [
+            0,
+            140,
+            51,
+            14,
+            6
+          ],
+          "recognized": 301,
+          "signatureWins": 269,
+          "signatureSeed": 3,
+          "signatureHits": 1152,
+          "strikes": 4327,
+          "moves": 677,
+          "swaps": 1194,
+          "buys": 1760,
+          "spellsBought": 294,
+          "casts": 1288,
+          "crafts": 1112,
+          "raises": 137,
+          "opened": 1398,
+          "cursed": 558,
+          "best": {
+            "median": 85276,
+            "p95": 854016,
+            "peak": 6644736,
+            "peakSeed": 468,
+            "million": 23,
+            "longest": 19
+          }
+        },
+        {
+          "plan": "盲打",
+          "wins": 0,
+          "losses": [
+            470,
+            36,
+            5,
+            0,
+            1
+          ],
+          "recognized": 0,
+          "signatureWins": 0,
+          "signatureSeed": 0,
+          "signatureHits": 0,
+          "strikes": 2193,
+          "moves": 0,
+          "swaps": 562,
+          "buys": 104,
+          "spellsBought": 36,
+          "casts": 1060,
+          "crafts": 0,
+          "raises": 0,
+          "opened": 29,
+          "cursed": 12,
+          "best": {
+            "median": 189,
+            "p95": 700,
+            "peak": 29760,
+            "peakSeed": 215,
+            "million": 0,
+            "longest": 13
+          }
+        },
+        {
+          "plan": "留色对照",
+          "wins": 0,
+          "losses": [
+            416,
+            82,
+            11,
+            3,
+            0
+          ],
+          "recognized": 0,
+          "signatureWins": 0,
+          "signatureSeed": 0,
+          "signatureHits": 0,
+          "strikes": 2332,
+          "moves": 0,
+          "swaps": 625,
+          "buys": 222,
+          "spellsBought": 91,
+          "casts": 1115,
+          "crafts": 0,
+          "raises": 0,
+          "opened": 84,
+          "cursed": 39,
+          "best": {
+            "median": 284,
+            "p95": 2295,
+            "peak": 29526,
+            "peakSeed": 283,
+            "million": 0,
+            "longest": 14
+          }
+        }
+      ],
+      "sha256": "a2424c127018c299934e772905bac668304b2d24f0f81b0ae9112dcc78142d56"
+    },
+    {
+      "difficulty": 3,
+      "targets": [
+        1350,
+        5000,
+        18500,
+        60000,
+        166000
+      ],
+      "firstSeed": 1,
+      "lastSeed": 512,
+      "games": 4096,
+      "wins": 1576,
+      "winnersPerSeed": [
+        5,
+        28,
+        118,
+        192,
+        116,
+        46,
+        7
+      ],
+      "unbeatenSeeds": [
+        59,
+        200,
+        383,
+        438,
+        504
+      ],
+      "coverage": {
+        "rules": [
+          "court",
+          "empty",
+          "first",
+          "mute",
+          "narrow",
+          "odd",
+          "red",
+          "redseal",
+          "single",
+          "steel",
+          "tithe",
+          "variety"
+        ],
+        "patterns": [
+          "散牌",
+          "对子",
+          "两对",
+          "三条",
+          "顺子",
+          "同花",
+          "葫芦",
+          "四条",
+          "同花顺",
+          "同花葫芦"
+        ]
+      },
+      "copies": {
+        "plan": "同花改色",
+        "seed": 1,
+        "watch": 3,
+        "turn": 15,
+        "orders": 120,
+        "mutual": 6,
+        "self": 24,
+        "dangling": 24,
+        "longest": 9
+      },
+      "stats": [
+        {
+          "plan": "同花改色",
+          "wins": 365,
+          "losses": [
+            0,
+            22,
+            38,
+            2,
+            85
+          ],
+          "recognized": 365,
+          "signatureWins": 360,
+          "signatureSeed": 2,
+          "signatureHits": 1540,
+          "strikes": 4410,
+          "moves": 1045,
+          "swaps": 1420,
+          "buys": 2003,
+          "spellsBought": 461,
+          "casts": 1465,
+          "crafts": 1378,
+          "raises": 174,
+          "opened": 0,
+          "cursed": 0,
+          "best": {
+            "median": 146880,
+            "p95": 613824,
+            "peak": 1879372,
+            "peakSeed": 225,
+            "million": 4,
+            "longest": 13
+          }
+        },
+        {
+          "plan": "顺子跳空",
+          "wins": 229,
+          "losses": [
+            0,
+            54,
+            32,
+            51,
+            146
+          ],
+          "recognized": 229,
+          "signatureWins": 229,
+          "signatureSeed": 3,
+          "signatureHits": 2827,
+          "strikes": 4706,
+          "moves": 1433,
+          "swaps": 2669,
+          "buys": 1959,
+          "spellsBought": 524,
+          "casts": 1542,
+          "crafts": 1001,
+          "raises": 85,
+          "opened": 0,
+          "cursed": 0,
+          "best": {
+            "median": 135200,
+            "p95": 458000,
+            "peak": 976000,
+            "peakSeed": 395,
+            "million": 0,
+            "longest": 24
+          }
+        },
+        {
+          "plan": "尊阶复判",
+          "wins": 368,
+          "losses": [
+            0,
+            20,
+            59,
+            34,
+            31
+          ],
+          "recognized": 368,
+          "signatureWins": 368,
+          "signatureSeed": 1,
+          "signatureHits": 2445,
+          "strikes": 4064,
+          "moves": 2051,
+          "swaps": 1704,
+          "buys": 1748,
+          "spellsBought": 540,
+          "casts": 1563,
+          "crafts": 1893,
+          "raises": 466,
+          "opened": 0,
+          "cursed": 0,
+          "best": {
+            "median": 2309060,
+            "p95": 115218184,
+            "peak": 601332022,
+            "peakSeed": 225,
+            "million": 555,
+            "longest": 44
+          }
+        },
+        {
+          "plan": "吞噬精简",
+          "wins": 373,
+          "losses": [
+            0,
+            0,
+            1,
+            113,
+            25
+          ],
+          "recognized": 373,
+          "signatureWins": 373,
+          "signatureSeed": 2,
+          "signatureHits": 2445,
+          "strikes": 4216,
+          "moves": 1776,
+          "swaps": 2142,
+          "buys": 2088,
+          "spellsBought": 522,
+          "casts": 1524,
+          "crafts": 2377,
+          "raises": 214,
+          "opened": 0,
+          "cursed": 0,
+          "best": {
+            "median": 148501,
+            "p95": 468547,
+            "peak": 1117314,
+            "peakSeed": 118,
+            "million": 1,
+            "longest": 13
+          }
+        },
+        {
+          "plan": "玄铁留手",
+          "wins": 106,
+          "losses": [
+            0,
+            54,
+            109,
+            189,
+            54
+          ],
+          "recognized": 106,
+          "signatureWins": 106,
+          "signatureSeed": 1,
+          "signatureHits": 2804,
+          "strikes": 5375,
+          "moves": 975,
+          "swaps": 2342,
+          "buys": 1916,
+          "spellsBought": 268,
+          "casts": 1289,
+          "crafts": 1137,
+          "raises": 43,
+          "opened": 0,
+          "cursed": 0,
+          "best": {
+            "median": 15606,
+            "p95": 295715,
+            "peak": 1698928,
+            "peakSeed": 324,
+            "million": 4,
+            "longest": 16
+          }
+        },
+        {
+          "plan": "血契豪赌",
+          "wins": 135,
+          "losses": [
+            12,
+            225,
+            104,
+            22,
+            14
+          ],
+          "recognized": 135,
+          "signatureWins": 131,
+          "signatureSeed": 3,
+          "signatureHits": 740,
+          "strikes": 4462,
+          "moves": 521,
+          "swaps": 1982,
+          "buys": 1456,
+          "spellsBought": 216,
+          "casts": 1229,
+          "crafts": 755,
+          "raises": 100,
+          "opened": 855,
+          "cursed": 354,
+          "best": {
+            "median": 3024,
+            "p95": 443957,
+            "peak": 4478976,
+            "peakSeed": 314,
+            "million": 14,
+            "longest": 21
+          }
+        },
+        {
+          "plan": "盲打",
+          "wins": 0,
+          "losses": [
+            498,
+            14,
+            0,
+            0,
+            0
+          ],
+          "recognized": 0,
+          "signatureWins": 0,
+          "signatureSeed": 0,
+          "signatureHits": 0,
+          "strikes": 2090,
+          "moves": 0,
+          "swaps": 526,
+          "buys": 32,
+          "spellsBought": 10,
+          "casts": 1034,
+          "crafts": 0,
+          "raises": 0,
+          "opened": 9,
+          "cursed": 4,
+          "best": {
+            "median": 189,
+            "p95": 655,
+            "peak": 3468,
+            "peakSeed": 456,
+            "million": 0,
+            "longest": 12
+          }
+        },
+        {
+          "plan": "留色对照",
+          "wins": 0,
+          "losses": [
+            479,
+            28,
+            4,
+            1,
+            0
+          ],
+          "recognized": 0,
+          "signatureWins": 0,
+          "signatureSeed": 0,
+          "signatureHits": 0,
+          "strikes": 2136,
+          "moves": 0,
+          "swaps": 551,
+          "buys": 76,
+          "spellsBought": 39,
+          "casts": 1063,
+          "crafts": 0,
+          "raises": 0,
+          "opened": 30,
+          "cursed": 15,
+          "best": {
+            "median": 284,
+            "p95": 1106,
+            "peak": 27840,
+            "peakSeed": 208,
+            "million": 0,
+            "longest": 14
+          }
+        }
+      ],
+      "sha256": "0087e6b972e1d7fe853ef928751f7958871ce25ce8f57418c6981c6232216862"
+    }
+  ]
+}

@@ -22,7 +22,7 @@ export interface MarketBook {
   next: number | null
   wins: number
   best: number
-  school: School | null
+  school: Page['school']
   collected: string[]
   reward: { stones: number; marks: number; curio: string; note: string } | null
   acts: MarketAct[]
@@ -35,7 +35,7 @@ const legends = relics.filter(r => r.legendary)
 
 // The seven ranks are memories of these nights. They never confer the four
 // cultivation tiers nor their permanent powers or unlock requirements.
-function access(s: GameState, wins: number) {
+export function access(s: GameState, wins: number) {
   const tier = s.daoTiers.market_tycoon ?? 0
   const levels: Difficulty[] = [1]
   if (s.realmIndex >= 3 || tier >= 2 || wins >= 1) levels.push(2)
@@ -74,7 +74,7 @@ export function describeBook(s: GameState, p: Page, run: Session | null, error =
     acts: acts.filter(a => wins >= a), choices }
 }
 
-function earn(s: GameState, p: Page, run: Session, won: boolean): Gift | undefined {
+function earn(s: GameState, p: Page, run: Pick<Session, 'difficulty'>, won: boolean): Gift | undefined {
   const { difficulty } = run
   const reward = p.night!.reward
   const marks = Math.min(27 - p.marks, won ? difficulty + 1 : 1)
@@ -115,7 +115,7 @@ export function progress(s: GameState, p: Page, action: MarketAction): { run: Se
     p.choices[act] = choice
     return { run }
   }
-  if (!p.night || !run) return null
+  if (!p.night || p.night.edition || !run) return null
   if (action.type === 'leave') {
     p.night = null
     return { run: null }
@@ -123,15 +123,27 @@ export function progress(s: GameState, p: Page, action: MarketAction): { run: Se
   if (run.phase === 'lost' || run.phase === 'won') return null
   const next = play(p.night, run, action)
   if (!next) return null
+  return { run: next, gift: settlement(s, p, run.treasures, next, schoolOf(next)) }
+}
+
+interface Finish {
+  difficulty: Difficulty
+  phase: Session['phase']
+  treasures: number
+  best: number
+  relics: { id: string; legendary?: boolean }[]
+}
+
+/** Both editions share one ledger. There is no second purse for a new ruleset. */
+export function settlement(s: GameState, p: Page, treasures: number, next: Finish, school: NonNullable<Page['school']>) {
   if (next.phase === 'won') {
     p.wins++
     if (next.best > p.best) {
       p.best = next.best
-      p.school = schoolOf(next)
+      p.school = school
     }
     for (const r of next.relics) if (r.legendary && !p.collected.includes(r.id)) p.collected.push(r.id)
-    return { run: next, gift: earn(s, p, next, true) }
+    return earn(s, p, next, true)
   }
-  if (next.treasures > run.treasures) return { run: next, gift: earn(s, p, next, false) }
-  return { run: next }
+  if (next.treasures > treasures) return earn(s, p, next, false)
 }

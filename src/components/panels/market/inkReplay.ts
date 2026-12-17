@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Beat, Score } from '../../../engine/marketDao/types'
+import type { Beat } from '../../../engine/marketDao/pokerTypes'
 import type { PowerMode } from '../../../utils/powerProfile'
 import { sound } from './inkSound'
 
@@ -27,7 +27,7 @@ export function useInkReplay(power: PowerMode, fast: boolean) {
     current.current = null
     setFrame(null)
   }, [])
-  const play = useCallback((score: Score, finish: () => void) => {
+  const play = useCallback((score: Pick<Recital, 'beats'>, finish: () => void) => {
     if (current.current || score.beats.at(-1)?.kind !== 'total') return false
     const take = { beats: score.beats, finish, heard: -1 }
     current.current = take

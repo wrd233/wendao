@@ -1,0 +1,209 @@
+{
+  "pinnedBase": "38f8556dffcb7fc8a81efb3e5e3ebfa0ab8e528f",
+  "node": "v24.24.0",
+  "violations": [],
+  "source": [
+    "src/components/panels/market/AntiqueArt.tsx",
+    "src/components/panels/market/AntiqueSeats.tsx",
+    "src/components/panels/market/AppraisalHall.tsx",
+    "src/components/panels/market/AppraisalLesson.tsx",
+    "src/components/panels/market/AppraisalStage.tsx",
+    "src/components/panels/market/AppraisalTable.tsx",
+    "src/components/panels/market/AppraisalTrade.tsx",
+    "src/components/panels/market/MagicSeats.tsx",
+    "src/components/panels/market/MarketTale.tsx",
+    "src/components/panels/market/SpiritCard.tsx",
+    "src/components/panels/market/SpiritDeck.tsx",
+    "src/components/panels/market/appraisal.css",
+    "src/components/panels/market/appraisalRooms.css",
+    "src/components/panels/market/inkReplay.test.ts",
+    "src/components/panels/market/inkReplay.ts",
+    "src/components/panels/market/spiritCards.css",
+    "src/components/panels/market/useDirectTouch.ts",
+    "src/data/marketDao/artifacts.ts",
+    "src/data/marketDao/legacyTreasures.ts",
+    "src/data/marketDao/magic.ts",
+    "src/data/marketDao/poker.ts",
+    "src/engine/marketDao/archive.ts",
+    "src/engine/marketDao/artifacts.test.ts",
+    "src/engine/marketDao/magic.test.ts",
+    "src/engine/marketDao/magic.ts",
+    "src/engine/marketDao/pokerArchive.ts",
+    "src/engine/marketDao/pokerAudit.ts",
+    "src/engine/marketDao/pokerEffects.ts",
+    "src/engine/marketDao/pokerLegacy.ts",
+    "src/engine/marketDao/pokerLesson.ts",
+    "src/engine/marketDao/pokerRank.ts",
+    "src/engine/marketDao/pokerScore.test.ts",
+    "src/engine/marketDao/pokerScore.ts",
+    "src/engine/marketDao/pokerSession.test.ts",
+    "src/engine/marketDao/pokerSession.ts",
+    "src/engine/marketDao/pokerSweep.test.ts",
+    "src/engine/marketDao/pokerSweep.ts",
+    "src/engine/marketDao/pokerTypes.ts",
+    "src/engine/marketDao/pokerWorld.test.ts",
+    "src/engine/marketDao/pokerWorld.ts",
+    "src/engine/marketDao/world.ts",
+    "src/engine/marketDao/worldPort.ts",
+    "src/engine/marketDao/worldRules.ts"
+  ],
+  "base": {
+    "htmlSha256": "b56c4c89d49fb3a7d5f39380fbedf2083a6d2711a9ee3edb8a4e5b4c3b504a78",
+    "distManifestSha256": "d49e3999160ca96e70b2c51de405ec559ef9c4fd7650cc3f95b536f34e8c3e1d",
+    "distFiles": 239,
+    "initial": {
+      "js": {
+        "raw": 983273,
+        "gzip": 350469
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": 6087,
+      "htmlGzip": 2557,
+      "files": [
+        {
+          "file": "assets/index-DCSELl1i.js",
+          "raw": 2191,
+          "gzip": 1234
+        },
+        {
+          "file": "assets/mount-BSQpAsrK.js",
+          "raw": 142448,
+          "gzip": 49679
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30572
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-CIrEjJFx.js",
+          "raw": 234545,
+          "gzip": 87108
+        },
+        {
+          "file": "assets/world-rules-DODV3e8p.js",
+          "raw": 376391,
+          "gzip": 141361
+        }
+      ]
+    },
+    "eagerMarket": [
+      "src/styles/scene-market.css?transform-only",
+      "src/styles/scene-market.css?url"
+    ],
+    "lazyMarket": [
+      "assets/AppraisalStage-vRcFdqvV.js",
+      "assets/Gathering-Cc05IFN4.js",
+      "assets/MarketPanel-DGQZcVEe.js",
+      "assets/MarketTale-OP777NgA.js",
+      "assets/NightMarket-DUW7oAFw.js",
+      "assets/SeekingMarket-GcJHdaA-.js",
+      "assets/marketStage-C82xbng4.js"
+    ],
+    "touchedEager": [],
+    "largestJs": {
+      "file": "assets/world-rules-DODV3e8p.js",
+      "raw": 376391
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "candidate": {
+    "htmlSha256": "7c5377cf6bfc9d790d0606401b43f3afb5e52c79ef921f26ab21c497e6ee9512",
+    "distManifestSha256": "bedb92b36cd326680e3ab07834b751384b42690ed75aa3bc968d26f9b0786a87",
+    "distFiles": 239,
+    "initial": {
+      "js": {
+        "raw": 983273,
+        "gzip": 350461
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": 6087,
+      "htmlGzip": 2555,
+      "files": [
+        {
+          "file": "assets/index-CSX09svo.js",
+          "raw": 2191,
+          "gzip": 1234
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30572
+        },
+        {
+          "file": "assets/mount-Fwhw-fgG.js",
+          "raw": 142448,
+          "gzip": 49671
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-CIrEjJFx.js",
+          "raw": 234545,
+          "gzip": 87108
+        },
+        {
+          "file": "assets/world-rules-DODV3e8p.js",
+          "raw": 376391,
+          "gzip": 141361
+        }
+      ]
+    },
+    "eagerMarket": [
+      "src/styles/scene-market.css?transform-only",
+      "src/styles/scene-market.css?url"
+    ],
+    "lazyMarket": [
+      "assets/AppraisalStage-DXH6qIZO.js",
+      "assets/Gathering-CjzAHrv8.js",
+      "assets/MarketPanel-BMYTnILF.js",
+      "assets/MarketTale-BiqYK7I9.js",
+      "assets/NightMarket-M4ms45nv.js",
+      "assets/SeekingMarket-ppzKZspN.js",
+      "assets/marketStage-BPVlqg-K.js"
+    ],
+    "touchedEager": [],
+    "largestJs": {
+      "file": "assets/world-rules-DODV3e8p.js",
+      "raw": 376391
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "delta": {
+    "jsRaw": 0,
+    "cssRaw": 0,
+    "htmlRaw": 0,
+    "jsGzip": -8,
+    "cssGzip": 0,
+    "htmlGzip": -2,
+    "totalGzip": -10
+  },
+  "newEager": [],
+  "passed": true
+}

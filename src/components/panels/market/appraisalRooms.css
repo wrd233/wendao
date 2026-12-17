@@ -81,7 +81,7 @@
 .ad-pick { width:100%; height:90%; display:grid; grid-template-columns:auto 1fr auto; align-items:center; }
 .ad-pick > button:not(.ad-anvil) { font-size:2.2rem; color:var(--ad-gold); }
 .ad-anvil { display:grid; grid-template-rows:minmax(0,1fr) auto auto; height:100%; justify-items:center; }
-.ad-anvil span { width: 100%; height:100%; min-height:0; }
+
 .ad-anvil small { color:#b4e7d2; }
 .ad-crafts, .ad-raises > div {
   display:grid; gap:clamp(.45rem, 1.4dvh, 1rem); grid-template-columns:repeat(2,minmax(0,1fr)); width:100%;
@@ -124,17 +124,13 @@ dialog.ad-sheet {
 .ad-ranks b[data-set=true] { color:#f3d18d; background:#724b2838; }
 .ad-index { display:flex; gap:1rem; align-items:center; }
 .ad-index > div { width:3.2rem; height:3.2rem; flex-shrink:0; }
-.ad-inventory { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; }
-.ad-inventory button { display:grid; justify-items:center; }
-.ad-inventory span { width:80%; aspect-ratio:1; }
-.ad-inventory b { font-size:.95rem; }
-.ad-inventory button small { font-size:.7rem; }
 .ad-notice {
   position:fixed; z-index:31; bottom:6%; left:50%; transform:translateX(-50%); padding:.65rem 1rem; text-align:center;
   width:min(94%,26rem); border:1px solid #f9cb8170; color:#ffdcb1; background:#271812;
 }
 .ad-notice button { padding-inline:.5rem; color:var(--ad-jade); }
 
+.ad-stage[data-tutorial] .ad-taps button { visibility:hidden; }
 .ad-coach { position:fixed; inset:0; z-index:22; pointer-events:none; }
 .ad-halo {
   position:absolute; border-radius:.63rem; border:2px solid #ffe8a8;
@@ -153,11 +149,6 @@ dialog.ad-sheet {
   position:absolute; right:max(1rem,env(safe-area-inset-right)); top:max(.7rem,env(safe-area-inset-top));
   background:#081611; border:1px solid #d9af6175; border-radius: 55px; color:#e1cfaa; font-size:.9rem;
 }
-.ad-practice {
-  position:fixed; top:16%; z-index:18; left:50%; transform:translateX(-50%); display:grid;
-  width:min(72vw,17rem); padding:.8rem; justify-items:center; gap:1rem; background:#181710;
-}
-.ad-practice > div { width:min(14dvh,8rem); aspect-ratio:1; }
 @media (max-width:760px) {
   .ad-stage .ad-landing-edge > strong { font-size:.85rem; letter-spacing:0; }
   .ad-landing { grid-template-rows: 12% 25% 28% 35%; }
@@ -194,4 +185,133 @@ dialog.ad-sheet {
   .ad-stage .ad-trade { grid-template-rows:10% 16% 10% 52% 12%; }
   .ad-shopword h2 { font-size:1.41rem; } .ad-shopword p { margin-top:.2rem; }
   .ad-landing { grid-template-rows:12% 22% 27% 39%; }
+}
+/* The invitation shows the same paper and copper as the table, not another
+   thumbnail or an anachronistic panel. */
+.ad-fan { position:relative; z-index:1; }
+.ad-fan > div {
+  position:absolute; top:50%; left:50%; height:min(79%,13vw,12rem); aspect-ratio:.72;
+  box-shadow:0 8px 12px #080908d1;
+}
+.ad-fan > div:first-child { transform:translate(-155%,-40%) rotate(-18deg); }
+.ad-fan > div:nth-child(2) { transform:translate(-85%,-53%) rotate(-6deg); z-index:1; }
+.ad-fan > div:nth-child(3) { transform:translate(-15%,-53%) rotate(6deg); z-index:2; }
+.ad-fan > div:last-child { transform:translate(55%,-40%) rotate(18deg); }
+/* The invitation is decorative: shift the three ink marks together onto
+   the exposed leaf, without changing any playable card or its hit area. */
+.ad-fan > div:nth-child(-n+2) { --leaf:38%; }
+.ad-fan > div:last-child { --leaf:64%; }
+.ad-fan .lp-corner { display:none; }
+.ad-fan :is(.lp-title,.lp-number,.lp-sigil) { left:var(--leaf,50%); }
+.ad-fan .lp-title { right:auto; transform:translateX(-50%); white-space:nowrap; }
+.ad-curios:has(.ad-fan) > div:not(.ad-fan) { width:min(22%,13rem); height:64%; }
+.ad-curios > .ad-fan:nth-child(2) { width:min(43%,22rem); }
+.ad-stage .ad-forge-face { position:relative; width:auto; height:94%; aspect-ratio:.72; }
+.ad-stage .ad-anvil { grid-template-rows:minmax(0,1fr) auto auto; justify-items:center; align-items:center; }
+.ad-anvil .lp-card > span { min-height:0; }
+.ad-crafts { grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(.4rem,1vw,.8rem); }
+.ad-crafts button { padding:.6rem .1rem; }
+.ad-crafts b { white-space:nowrap; }
+.ad-offers button { width:min(30%,13rem); grid-template-rows:minmax(0,1fr) auto 6rem; }
+.ad-charms { grid-template-rows:minmax(0,1fr) auto 5.2rem; }
+.ad-charms p { font-size:.9rem; color:#d2cead; }
+.ad-pocket { display:flex; align-items:center; justify-content:space-evenly; width:min(100%,28rem); height:100%; }
+.ad-pocket .ad-spell {
+  width:43%; height:100%; grid-template-columns:1fr 1fr; grid-template-rows:100%; padding-inline:.4rem;
+}
+.ad-pocket .ad-spell i { width:54%; }
+.ad-raises > div { max-height:100%; overflow-y:auto; overscroll-behavior:contain; }
+.ad-targets {
+  --columns:4; display:grid; grid-template-columns:repeat(var(--columns), minmax(0,1fr));
+  align-items:start; justify-items:center; gap:.5rem; width:100%; padding:.35rem;
+}
+.ad-targets[data-full=true] {
+  max-height:38dvh; overflow-y:auto; overscroll-behavior:contain;
+  mask-image:linear-gradient(transparent,black .32rem calc(100% - .32rem),transparent);
+}
+.ad-paper > .ad-targets[data-full=true] { max-height:60dvh; }
+.ad-stage .ad-targets button {
+  display:block; position:relative; width:100%; min-width:0; height:auto; aspect-ratio:.74;
+  background:none; border:none;
+}
+.ad-stage .ad-targets button[aria-pressed=true] .lp-card {
+  outline:2px solid #ffe196; outline-offset:1px; box-shadow:0 0 12px #f8c57187;
+}
+.ad-targets button[aria-pressed=true]::after {
+  content:'✓'; position:absolute; top:-6px; left:50%; transform:translateX(-50%); width:1.3rem; height:1.3rem;
+  border-radius:50%; color:#ffe0a7; background:#174539; border:1px solid #ccffe7;
+  font:700 .88rem/1.3 system-ui;
+}
+.ad-targets [data-practice-target=true][aria-pressed=false]::after {
+  content:'选我'; position:absolute; left:50%; transform:translateX(-50%); bottom:1px;
+  padding:.05rem .43rem; color:#b8ffe0; background:#0a312b; border:1px solid #7bdcbd;
+  font:600 .78rem/1.35 var(--ad-serif); white-space:nowrap; border-radius:1rem;
+}
+.ad-stage .ad-targets button:disabled .lp-card { opacity:.8; }
+.ad-targets [data-practice-target=true] .lp-card { box-shadow:0 0 12px #83ffcb72; }
+.ad-stage .ad-deck button { display:grid; grid-template-rows:1fr 1.45rem; aspect-ratio:.62; }
+.ad-stage .ad-deck[data-full] { max-height:50dvh; }
+.ad-cast,.ad-loupe { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; justify-items:center; gap:.9rem; }
+.ad-cast .ad-index { width:100%; gap:.62rem; color:#ead9bb; }
+.ad-cast p,.ad-loupe p { text-align:center; line-height:1.55; }
+.ad-cast .ad-index p { text-align:start; }
+.ad-cast .ad-index small { display:block; color:#d4bd8e; }
+.ad-whisper p { width:100%; text-align:center; text-wrap:pretty; }
+.ad-cast p[role=status],.ad-loupe b { color:var(--ad-jade); }
+.ad-loupe > div { height:min(34dvh,16rem); aspect-ratio:.72; }
+.ad-choices { display:flex; align-items:center; justify-content:center; gap:.3rem; width:100%; }
+.ad-choices .lp-sigil { position:static; transform:none; width:1.3rem; height:1.3rem; margin:auto; }
+.ad-choices button {
+  flex:1; color:var(--suit,#e3c891); font-weight:600; font-size:.96rem; padding:.25rem .12rem;
+  border:1px solid color-mix(in srgb,currentColor 45%,transparent); border-radius:.28rem;
+  background:color-mix(in srgb,currentColor 4%,transparent);
+}
+.ad-choices button[aria-pressed=true] { background:color-mix(in srgb,currentColor 21%,transparent); border-color:currentColor; }
+.ad-stage .ad-choices button:disabled { opacity:.45; color:var(--suit); border:0; background:transparent; }
+.ad-choices button small { font-weight:400; font-size:.78rem; color:#e0d9bd; }
+.ad-cast .ad-row button { padding-inline:.91rem; letter-spacing:.04em; }
+.ad-cast .ad-row button:disabled { color:#c8b28f; }
+.ad-cast .ad-row [data-cast]:enabled { color:#241205; box-shadow:0 0 12px #efb44c38,inset 0 0 0 2px #774620b8; }
+@media (max-width:760px) {
+  .ad-fan > div { height:min(83%,20vw); }
+  .ad-curios:has(.ad-fan) { width:100%; }
+  .ad-curios:has(.ad-fan) > div:not(.ad-fan) { width:24%; height:55%; }
+  .ad-trade nav { width:99%; gap:.3rem; }
+  .ad-trade nav button { padding-inline:.3rem; font-size:clamp(.78rem,3.73vw,.98rem); letter-spacing:.02em; }
+  .ad-trade .ad-offers {
+    display:flex; flex-direction:column; justify-content:flex-start; height:100%; width:100%;
+    gap:.16rem; padding-block:.25rem; overflow-y:auto; overscroll-behavior:contain;
+  }
+  .ad-trade .ad-offers button {
+    flex:0 0 auto; display:grid; grid-template-columns:minmax(3rem,20%) minmax(0,1fr);
+    grid-template-rows:auto auto; justify-items:start; gap:.15rem .53rem; text-align:start;
+    height:max(4.5rem,18%); width:100%; border-block:1px solid #cca95725;
+    background:linear-gradient(90deg,transparent,#12100878,transparent);
+  }
+  .ad-trade .ad-offers button:disabled { border-block:1px solid #cca95725; }
+  .ad-trade .ad-offers button > span { grid-column:1; grid-row:1/3; }
+  .ad-trade .ad-offers button b { align-self:end; font-size:.93rem; }
+  .ad-trade .ad-offers button small { font-size:.79rem; max-width:none; line-height:1.48; }
+  .ad-trade .ad-charms .ad-offers button { height:max(5.2rem,30%); }
+  .ad-charms { grid-template-rows:minmax(0,1fr) auto 4.4rem; }
+  .ad-raises button { padding:.38rem .12rem; }
+  .ad-crafts { gap:.35rem; }
+  .ad-crafts button { padding:.45rem .06rem; }
+  .ad-crafts b { font-size:clamp(.71rem,3.3vw,.91rem); }
+  .ad-crafts button small { font-size:.74rem; }
+  .ad-forge { row-gap:.5rem; }
+  .ad-stage .ad-forge-face { height:min(96%,40vw); }
+  .ad-paper { padding:.8rem 1rem 1.1rem; }
+  .ad-cast { font-size:.92rem; gap:.72rem; }
+  .ad-cast .ad-row button { font-size:.9rem; padding-inline:.66rem; }
+  .ad-targets { gap:.4rem; }
+  .ad-choices button { font-size:.82rem; }
+  .ad-stage .ad-pocket .ad-spell { grid-template-columns:1fr auto; width:47%; }
+}
+@media (max-height:670px) {
+  .ad-charms { grid-template-rows:minmax(0,1fr) auto 3.45rem; }
+  .ad-crafts button { padding:.22rem .04rem; }
+  .ad-cast { gap:.42rem; }
+  .ad-cast .ad-targets { max-height:31dvh; overflow:auto; }
+  .ad-stage .ad-forge-face { height:min(96%,22dvh); }
 }

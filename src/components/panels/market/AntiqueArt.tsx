@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from 'react'
-import type { Beat, Good, Relic } from '../../../engine/marketDao/types'
+import type { Beat, Relic, Spell } from '../../../engine/marketDao/pokerTypes'
 import type { PowerMode } from '../../../utils/powerProfile'
 import { sound } from './inkSound'
 import './antique.css'
@@ -37,12 +37,12 @@ const gutters: Partial<Record<number, [number, number, number, number]>> = {
   78: [473, 480, 158, 160], 79: [631, 477, 169, 163],
 }
 
-function Portrait({ cell, finish, compact, grade }: {
-  cell: number; finish?: Good['finish']; compact?: boolean; grade?: Relic['rarity']
+function Portrait({ cell, grade }: {
+  cell: number; grade?: Relic['rarity']
 }) {
   const [x, y, w, h] = gutters[cell] ?? [160 * (cell % 5), 160 * Math.floor(cell % 20 / 5), 160, 160]
   const scale = 100 / Math.max(w, h)
-  return <svg viewBox="0 0 100 100" className="aq-object" aria-hidden="true" data-finish={finish} data-compact={compact}>
+  return <svg viewBox="0 0 100 100" className="aq-object" aria-hidden="true">
     {grade && <g className="aq-halo" fill="none" stroke="currentColor">
       <circle cx="50" cy="50" r="47" opacity=".54" />
       <circle cx="50" cy="50" r="43" opacity=".64" strokeDasharray="1 5" />
@@ -57,20 +57,22 @@ function Portrait({ cell, finish, compact, grade }: {
       {Array.from({ length: grade }, (_, i) =>
         <path key={i} transform={'rotate(' + (i - (grade - 1) / 2) * 14 + ' 50 50)'} d="M50 89l4 5-4 5-4-5Z" />)}
     </g>}
-    {finish === '点翠贴金' && <path fill="#fff4b1" d="M77 7L79 17 88 20 79 22 77 32 75 22 66 20 75 17ZM23 58L25 63 30 65 25 67 23 72 21 67 16 65 21 63Z" />}
-    {finish === '裂纹赝品' && <path stroke="#261220" strokeWidth="2" fill="none" d="M58 22L43 42 53 47 37 67 42 71 32 81M52 48L65 48 73 41" />}
   </svg>
 }
 
-export const AntiqueObject = memo(function AntiqueObject({ good, hidden, compact }:
-    { good: Good; hidden?: boolean; compact?: boolean }) {
-  const cell = hidden ? -1 : goods.indexOf(good.id)
-  return <Portrait cell={cell < 0 ? 76 : cell} compact={compact} finish={cell < 0 ? undefined : good.finish} />
+function atlasCell(art: string) {
+  const i = goods.indexOf(art)
+  if (i !== -1) return i
+  const j = tools.indexOf(art)
+  return j === -1 ? 76 : j + 40
+}
+
+export const AntiqueSpell = memo(function AntiqueSpell({ spell }: { spell: Spell }) {
+  return <Portrait cell={atlasCell(spell.art)} />
 })
 
 export const AntiqueSeal = memo(function AntiqueSeal({ relic }: { relic: Relic }) {
-  const i = tools.indexOf(relic.id)
-  return <Portrait cell={i < 0 ? 76 : i + 40} grade={relic.rarity} />
+  return <Portrait cell={atlasCell(relic.art)} grade={relic.rarity} />
 })
 
 export function AntiqueCoffer({ state }: { state: 'sealed' | 'won' | 'lost' }) {
@@ -104,7 +106,11 @@ export function AntiqueGauge({ score, target, burst }: { score: number; target: 
 }
 
 export function AntiqueRise({ beat, power, fast }: { beat: Beat; power: PowerMode; fast: boolean }) {
+  // Show only the striking number near its source. The entire receipt is
+  // printed below the abacus, so long mirror and shatter labels never clip.
+  const bumps = beat.label.match(/[+×][.\d]+[眼底]?/g)
+  const label = bumps?.join(' · ') ?? beat.label.split(' · ').at(-1) ?? ''
   return <output className="aq-rise" data-times={beat.label.includes('×')} data-power={power} data-fast={fast}>
-    {beat.label.split(' · ').map(s => <span key={s}>{s}</span>)}
+    {label.split(' · ').map((s, i) => <span key={i}>{s}</span>)}
   </output>
 }

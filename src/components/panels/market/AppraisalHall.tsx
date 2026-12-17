@@ -1,9 +1,12 @@
 import { useState } from 'react'
-import { goods, relics, schools } from '../../../data/marketDao/catalog'
-import { marketTitles, type MarketAct, type MarketBook } from '../../../engine/marketDao/world'
-import type { Difficulty, Pattern, School, Session } from '../../../engine/marketDao/types'
-import { schoolOf, isHidden, maxShelf } from '../../../engine/marketDao/score'
-import { AntiqueObject, AntiqueSeal } from './AntiqueArt'
+import { baseValues, cards, patterns, schools } from '../../../data/marketDao/poker'
+import { relics } from '../../../data/marketDao/artifacts'
+import { spells } from '../../../data/marketDao/magic'
+import { marks, SpiritCard } from './SpiritCard'
+import { marketTitles, type MarketAct, type MarketBook } from '../../../engine/marketDao/pokerWorld'
+import type { Difficulty, Pattern, School, Session } from '../../../engine/marketDao/pokerTypes'
+import { schoolOf, maxShelf } from '../../../engine/marketDao/pokerScore'
+import { AntiqueSpell, AntiqueSeal } from './AntiqueArt'
 import { AppraisalSheet } from './AppraisalSheet'
 import { valueOf } from './AppraisalTable'
 
@@ -11,23 +14,18 @@ const names = ['凡间小集', '九州鬼市', '仙界秘拍']
 const ranks = ['初', '二', '三', '四', '五', '六', '七']
 const acts: MarketAct[] = [1, 2, 3]
 const style: Record<School, string> = {
-  玉瓷清供: '玉瓷同席，越纯越贵。',
-  浑水摸鱼: '不避假货，凑双翻身。',
-  聚宝生息: '把银子留在手里，钱也能生钱。',
-  孤品独绝: '熔去杂货，一件贴金打天下。',
-  连环复判: '请首席再响，让邻席跟着响。',
-  血契豪赌: '开匣取宝，煞印也能助你。',
+  同花改色: '并蒂璧将四色并作两色。',
+  顺子跳空: '藏星骰许你跳过一点成顺。',
+  尊阶复判: '玄鸟罐请杰、凰、尊再响。',
+  吞噬精简: '吞月琮吞牌养器，越养越贵。',
+  玄铁留手: '不夜珠让留在手里的牌也值钱。',
+  血契豪赌: '鬼市黑灯让陪衬的牌也计价。',
 }
 
 export const phrases: Record<Pattern, string> = {
-  浑水摸鱼: '两件以上赝品',
-  五德镇堂: '五种器类齐全',
-  四象同朝: '四件或更多同一来历',
-  同窑三绝: '至少三件同类',
-  三才清供: '玉、铜、瓷齐集',
-  两两相映: '两种器类各成一双',
-  成双成对: '任意两件同类',
-  孤品单鉴: '其余都按单鉴算',
+  散牌: '取最大的一张', 对子: '两张同点', 两对: '两副对子', 三条: '三张同点',
+  顺子: '五张连号', 同花: '五张同色', 葫芦: '三条带一对', 四条: '四张同点',
+  同花顺: '同色五连', 五条: '五张同点', 同花葫芦: '同色葫芦',
 }
 
 export function FieldGuide({ run, close }: { run: Session; close: () => void }) {
@@ -37,17 +35,19 @@ export function FieldGuide({ run, close }: { run: Session; close: () => void }) 
       {run.watch === 5 && <h3>五更 · 压轴名门夜拍</h3>}
       {run.opened > 0 && <p>今夜开过 {run.opened} 匣，留有 {run.curses} 道煞印。每道只添下一更暗规，印仍可助秘器。</p>}
       {run.rules.map(r => <p key={r.id}><strong>{r.name}</strong>　{r.text}</p>)}
-      <p>这一更只要总价凑足 {valueOf(run.target)}。挑一到{maxShelf(run) === 3 ? '三' : '五'}件，落槌后架上换新，没挑的留在手边。槌用完还不够，便散场。</p>
-      <p>货底乘眼力就是槌价。秘器从左往右响，试试让点睛笔先加，再让定音钟翻倍。</p>
-      <h3>成套行话 · 撞上多套只认最前一套</h3>
-      <dl>{(Object.keys(phrases) as Pattern[]).map(name =>
-        <div key={name}><dt>{name}{run.levels[name] && ' · ' + run.levels[name] + ' 签'}</dt><dd>{phrases[name]}</dd></div>)}</dl>
-      <h3>奇货品相</h3>
-      <p>古：货底添三十。金：眼力乘一点五。赝：本身不值钱。契：眼力添二。没有小印的是素坯。</p>
-      <div className="ad-details">
-        {run.hand.map(g => isHidden(run, g) ? <p key={g.id}>蒙尘奇货 · 未见真容</p> :
-          <p key={g.id}>{g.name} · {g.finish} · 本价 {g.finish === '裂纹赝品' ? 0 : g.value}</p>)}
-      </div>
+      <p>这一更，凑足 {valueOf(run.target)} 便能过关。点一到{maxShelf(run) === 4 ? '四' : '五'}张灵牌上架，亮牌计价，暗牌陪衬。再点便能撤下。</p>
+      <p>案中先列牌面货底与眼力。右边估总价，已算上留手、秘器与暗规。</p>
+      <p>落槌后按上架顺序计价，接着算留手，再让秘器从左往右响。最后货底乘眼力就是槌价。按住秘器拖动换位，长按灵牌细看。</p>
+      <p>太初按十四点计价，既能接二至五，也能接十至十三。杰、凰、尊合称尊阶。</p>
+      <h3>牌型 · 今夜货底与眼力</h3>
+      <dl>{patterns.map(name => {
+        const level = run.levels[name] ?? 0
+        const [base, eye] = baseValues[name]
+        return <div key={name}><dt>{name}{!!level && ' · ' + level + '签'}</dt>
+          <dd>{phrases[name]}　{base + level * 25} × {eye + level * 2}</dd></div>
+      })}</dl>
+      <h3>镀层与印记</h3>
+      {Object.entries(marks).map(([name, text]) => <p key={name}><strong>{name}</strong>　{text}</p>)}
       {run.last && <><h3>上槌 · {run.last.pattern} · {valueOf(run.last.total)}</h3>
         <dl>{run.last.beats.map((b, i) => <div key={i}><dt>{b.label}</dt><dd>{valueOf(b.base)} × {b.eye}</dd></div>)}</dl></>}
     </section>
@@ -75,6 +75,9 @@ function Book({ book, close, tell }: {
       <button onClick={() => flip(!browse)}>{browse ? '收起图鉴' : '看掌眼秘器图鉴'}</button>
       {browse && schools.map(s => <section key={s}><h3>{s}</h3>{relics.filter(t => t.school === s).map(t =>
         <div key={t.id} className="ad-index"><div><AntiqueSeal relic={t} /></div><p><b>{t.name}</b>　{t.text}</p></div>)}</section>)}
+      {browse && <section><h3>奇术法宝</h3>{spells.map(spell =>
+        <div key={spell.id} className="ad-index"><div><AntiqueSpell spell={spell} /></div>
+          <p><b>{spell.name}</b>　{spell.text}</p></div>)}</section>}
     </div>
   </AppraisalSheet>
 }
@@ -100,26 +103,27 @@ export function AppraisalHall({ book, start, exit, again, tell, blocked }: Retur
     <section className="ad-inscription">
       <p>夜　渡　鬼　市</p>
       <h1>掌眼乘局</h1>
-      <p>看得出一件的价，<wbr />可看得出一桌的缘？</p>
+      <p>四色灵牌藏天机，一镜借来两重价。</p>
     </section>
     <div className="ad-curios" aria-hidden>
       <div><AntiqueSeal relic={relics[1]} /></div>
-      <div><AntiqueObject good={goods[21]} /></div>
-      <div><AntiqueSeal relic={relics[0]} /></div>
+      <div className="ad-fan">
+        {[7, 20, 33, 46].map(i => <div key={i}><SpiritCard card={cards[i]} /></div>)}
+      </div>
+      <div><AntiqueSeal relic={relics.find(r => r.id === 'mirror')!} /></div>
     </div>
     <div className="ad-start">
-      <p>五更前凑足每更的压舱价，带灵石与商印回山。</p>
+      <p>连过五更，凑足压舱价，带灵石与商印回山。</p>
       <div className="ad-row">{book.levels.map(d => <button className={d === 1 ? 'ad-gilded' : ''} key={d}
         disabled={blocked || !!book.error} onClick={() => start(d, route)}>{names[d - 1]}</button>)}</div>
       <div className="ad-row">
-        <button onClick={() => open('route')}>{route ?? '随缘'} · 挑门路</button>
+        <button onClick={() => open('route')}>{route ?? '同花改色'} · 挑门路</button>
         <button onClick={() => open('book')}>夜渡三约 · {book.acts.length}／3</button>
       </div>
     </div>
     {drawer === 'route' && <AppraisalSheet title="与暗摊打声招呼" close={() => open(null)}>
       <div className="ad-folio">
-        <p>想走哪条路？每到暗摊，掌柜会先替你留意这一路的秘器。</p>
-        <button onClick={() => { setRoute(undefined); open(null) }}>随缘 · 见什么挑什么</button>
+        <p>挑件秘器开局，另赠一面照妖铜镜。每到暗摊，掌柜会先替你留意这一路的秘器。</p>
         {schools.map(s => <button key={s} onClick={() => { setRoute(s); open(null) }}><strong>{s}</strong>　{style[s]}</button>)}
       </div>
     </AppraisalSheet>}
