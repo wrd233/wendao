@@ -1,0 +1,349 @@
+{
+  "kind": "curated derived summary, the external package preserves raw player-facing and experimental actions separately",
+  "counts": {
+    "accepted": 33,
+    "acceptedScreens": 104,
+    "acceptedTrueInputs": 502,
+    "publishedCleanV21s": 81,
+    "rejectedOrUnstarted": 5,
+    "macSupplementScreens": 6,
+    "artGalleryScreens": 24
+  },
+  "binaryStages": [
+    {
+      "name": "base-natural",
+      "dist": "8c9f0775f7197a19fd8ddc9080d670366d29ac5a8ceac3bd35ff859f80ab4d0c",
+      "cases": 0,
+      "rejected": 3
+    },
+    {
+      "name": "base-probes",
+      "dist": "8c9f0775f7197a19fd8ddc9080d670366d29ac5a8ceac3bd35ff859f80ab4d0c",
+      "cases": 4,
+      "rejected": 0
+    },
+    {
+      "name": "r1",
+      "dist": "33e2cfa770ec9a43e75f19a95fe329e12c415bb85769a90ab8da58d2d247095e",
+      "cases": 5,
+      "rejected": 1
+    },
+    {
+      "name": "r1-window",
+      "dist": "33e2cfa770ec9a43e75f19a95fe329e12c415bb85769a90ab8da58d2d247095e",
+      "cases": 1,
+      "rejected": 0
+    },
+    {
+      "name": "r1-withdrawal",
+      "dist": "33e2cfa770ec9a43e75f19a95fe329e12c415bb85769a90ab8da58d2d247095e",
+      "cases": 1,
+      "rejected": 0
+    },
+    {
+      "name": "r2",
+      "dist": null,
+      "cases": 0,
+      "rejected": 1
+    },
+    {
+      "name": "r2-formal",
+      "dist": "5cc58e6be406b227fa1e2045a3297267e1055175c852d2b5aeda9ea43ae415a6",
+      "cases": 16,
+      "rejected": 0
+    },
+    {
+      "name": "release-cues",
+      "dist": "d40b11e902d2aa6a49f69bbf82cb78bc25d16c694dfb2a7b16274df2ebe37e60",
+      "cases": 3,
+      "rejected": 0
+    },
+    {
+      "name": "release-final",
+      "dist": "d40b11e902d2aa6a49f69bbf82cb78bc25d16c694dfb2a7b16274df2ebe37e60",
+      "cases": 3,
+      "rejected": 0
+    }
+  ],
+  "freshSeeds": [
+    17,
+    42,
+    73
+  ],
+  "coldSameMachine": {
+    "baseline": {
+      "req": 10,
+      "raw": 1093635,
+      "wire": 1095454
+    },
+    "first": {
+      "req": 10,
+      "raw": 1096707,
+      "wire": 1098526
+    },
+    "second": {
+      "req": 10,
+      "raw": 1091733,
+      "wire": 1093552
+    },
+    "releaseDesktop": {
+      "req": 10,
+      "raw": 1091795,
+      "wire": 1093614
+    },
+    "releaseTouch": {
+      "req": 10,
+      "raw": 1091795,
+      "wire": 1093614
+    }
+  },
+  "fiftySameOpponent": [
+    {
+      "lane": "wood",
+      "who": "old:relic_wooden_sword",
+      "voluntary": 0,
+      "tape": "same formal F50 / auto / no extra inputs",
+      "ticks": 4847,
+      "hp": 0,
+      "foe": 73891.0194,
+      "result": "loss",
+      "nativeOrThunderHits": 16,
+      "effectiveOwnedLightningHits": 0,
+      "effectiveOwnedLightningDamage": 0,
+      "intercepted": 6
+    },
+    {
+      "lane": "three",
+      "who": "old:relic_wooden_sword",
+      "voluntary": 7,
+      "tape": "same formal F50 / auto / no extra inputs",
+      "ticks": 3413,
+      "hp": 0,
+      "foe": 74980.0676,
+      "result": "loss",
+      "nativeOrThunderHits": 28,
+      "effectiveOwnedLightningHits": 28,
+      "effectiveOwnedLightningDamage": 1849.1522,
+      "intercepted": 0
+    },
+    {
+      "lane": "nine",
+      "who": "old:relic_wooden_sword",
+      "voluntary": 511,
+      "tape": "same formal F50 / auto / no extra inputs",
+      "ticks": 3413,
+      "hp": 0,
+      "foe": 74955.4555,
+      "result": "loss",
+      "nativeOrThunderHits": 29,
+      "effectiveOwnedLightningHits": 29,
+      "effectiveOwnedLightningDamage": 1886.1206,
+      "intercepted": 0
+    }
+  ],
+  "additionalReleaseBattleScreens": [
+    {
+      "scenario": "desktop-17-cue-wood",
+      "route": "wood",
+      "count": 2,
+      "source": "dc6ca752b94ed62ccfb22f27691c0b9a36207fc860311b8b97a63928f78829d7"
+    },
+    {
+      "scenario": "phone-42-cue-three",
+      "route": "three",
+      "count": 2,
+      "source": "2af16d7df70d2d07eeecc4958d6ca260a7801a65a77a8bdd30912d383774143b"
+    },
+    {
+      "scenario": "phone-73-cue-nine",
+      "route": "nine",
+      "count": 2,
+      "source": "378d6e30331c128d94313a90b74dbbec4b3427b1e6c7d20fb466c5059e3f0f08"
+    }
+  ],
+  "afterWithdrawal": {
+    "reason": "not-confirmed",
+    "openingEqual": true,
+    "unchanged": true
+  },
+  "nativeEquipmentFocus": {
+    "k": "formal-gear-summary",
+    "ready": true,
+    "line": "单兵流\n套装流\n绝学流\n\n请从已穿戴法宝立本命道兵"
+  },
+  "realOffline": [
+    {
+      "device": "desktop",
+      "mode": "rich",
+      "ticks": [
+        1014,
+        1014
+      ],
+      "hp": [
+        75.0149,
+        75.0149
+      ],
+      "fromWorker": 145
+    },
+    {
+      "device": "phone",
+      "mode": "eco",
+      "ticks": [
+        1014,
+        1014
+      ],
+      "hp": [
+        75.0149,
+        75.0149
+      ],
+      "fromWorker": 150
+    },
+    {
+      "device": "desktop",
+      "mode": "still",
+      "ticks": [
+        1014,
+        1014
+      ],
+      "hp": [
+        75.0149,
+        75.0149
+      ],
+      "fromWorker": 165
+    }
+  ],
+  "cloudWindows": [
+    {
+      "device": "desktop",
+      "mode": "rich",
+      "frames": 58,
+      "maxVisibleEnemies": 24,
+      "firstBlitToRafReturnMs": {
+        "p50": 3,
+        "p95": 10,
+        "max": 23
+      },
+      "fullCallbackMs": {
+        "p50": 7,
+        "p95": 24,
+        "max": 32
+      },
+      "hiddenDraws": 0,
+      "nativeMinimize": "native window minimize: trusted window blur, visibility remains visible in headless shell",
+      "scope": "r2-formal"
+    },
+    {
+      "device": "phone",
+      "mode": "eco",
+      "frames": 64,
+      "maxVisibleEnemies": 24,
+      "firstBlitToRafReturnMs": {
+        "p50": 3,
+        "p95": 25,
+        "max": 63
+      },
+      "fullCallbackMs": {
+        "p50": 5,
+        "p95": 39,
+        "max": 71
+      },
+      "hiddenDraws": 0,
+      "nativeMinimize": "native window minimize: trusted window blur, visibility remains visible in headless shell",
+      "scope": "r2-formal"
+    },
+    {
+      "device": "desktop",
+      "mode": "still",
+      "frames": 78,
+      "maxVisibleEnemies": 24,
+      "firstBlitToRafReturnMs": {
+        "p50": 2,
+        "p95": 7,
+        "max": 62
+      },
+      "fullCallbackMs": {
+        "p50": 2,
+        "p95": 16,
+        "max": 118
+      },
+      "hiddenDraws": 0,
+      "nativeMinimize": "native window minimize: trusted window blur, visibility remains visible in headless shell",
+      "scope": "r2-formal"
+    },
+    {
+      "device": "desktop",
+      "mode": "rich",
+      "frames": 71,
+      "maxVisibleEnemies": 24,
+      "firstBlitToRafReturnMs": {
+        "p50": 3,
+        "p95": 9,
+        "max": 11
+      },
+      "fullCallbackMs": {
+        "p50": 5,
+        "p95": 22,
+        "max": 35
+      },
+      "hiddenDraws": 0,
+      "nativeMinimize": "native window minimize: trusted window blur, visibility remains visible in headless shell",
+      "scope": "release-final"
+    }
+  ],
+  "headedMacTab": [
+    {
+      "mode": "rich",
+      "hiddenMs": 1665,
+      "ticks": [
+        72,
+        72,
+        82
+      ],
+      "realPaints": [
+        30,
+        30,
+        36
+      ],
+      "hiddenDraws": 0
+    },
+    {
+      "mode": "eco",
+      "hiddenMs": 1654,
+      "ticks": [
+        72,
+        72,
+        77
+      ],
+      "realPaints": [
+        23,
+        23,
+        26
+      ],
+      "hiddenDraws": 0
+    },
+    {
+      "mode": "still",
+      "hiddenMs": 1653,
+      "ticks": [
+        78,
+        78,
+        79
+      ],
+      "realPaints": [
+        25,
+        25,
+        27
+      ],
+      "hiddenDraws": 0
+    }
+  ],
+  "rawLocations": [
+    "gallery.html",
+    "verified.json",
+    "r2-formal/",
+    "release-final/",
+    "mac-native/",
+    "negatives.json",
+    "fixture-provenance.json"
+  ]
+}

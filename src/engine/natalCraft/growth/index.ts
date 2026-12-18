@@ -5,14 +5,24 @@ import type { GameState } from '../../../types/game'
 import { currentSmith,forgeRoll,hashFurnace } from './smith'
 import { body23,newOriginal,projectLifetime,readLifetime,resolveOriginal } from '../lifetime/core'
 import type { Original23,Lifetime23 } from '../lifetime/types'
-import { natalUpgradeCost,natalUpgradeUnlocked } from '../../gearDepthEngine'
+import { trainingPrice24, qualityWays24, smithPrice24 } from './training'
+import { gearReforgeUnlocked } from '../../progressionUnlocks'
+import { bindSwordSpirit } from '../../swordDaoEngine'
+import { SWORD_SPIRITS,type SwordSpiritId } from '../../../data/swordDao'
+import { daoTier } from '../../daoLadderEngine'
+import { seededRandom } from '../../../utils/random'
+import { rememberOriginal24 } from '../lifetime/journal'
+import { natalUpgradeCost,natalUpgradeUnlocked,startRelicReforge,namedReforgePricing24,canLockAffix } from '../../gearDepthEngine'
 import { startRefining } from '../../refiningEngine'
 
 export type GrowthCommand =
  | {kind:'smith';species:string;method:'plain'|'field'|'directed';target?:string;keep:'all'|'special'}
  | {kind:'enhance'|'star'|'refine'|'quality'|'allocate-star'|'allocate-refine'|'consecrate';objectId:string;donor?:string}
+ | {kind:'lock-affix';objectId:string;index:0|1|null}
+ | {kind:'attune';objectId:string;spirit:SwordSpiritId|null}
+ | {kind:'wash';objectId:string;boosted:boolean|'immortal'}
  | {kind:'inscribe';objectId:string;tier:'silver'|'violet'|'karmic';payment:'stones'|'karma'}
-export interface GrowthReceipt {action:GrowthCommand['kind'];target:string|null;species:string;cost:{stones:number;essence:number;karma?:number;fragments?:number;herbs:Record<string,number>};
+export interface GrowthReceipt {action:GrowthCommand['kind'];target:string|null;species:string;cost:{stones:number;essence:number;spirit?:number;reforgeStones?:number;karma?:number;fragments?:number;herbs:Record<string,number>};
  trait?:string;source?:string;serial?:number;forfeited?:Original23;essenceReturned?:number;before?:number;after?:number}
 type Result={ok:true;patch:Partial<GameState>;receipt:GrowthReceipt}|{ok:false;reason:string}
 const reject=(reason:string):Result=>({ok:false,reason})
@@ -34,7 +44,7 @@ function getSmith(s:GameState,b:Lifetime23,cmd:Extract<GrowthCommand,{kind:'smit
  if(s.pendingRelicRoll?.relicId===species)return reject('unsettled-reforge')
  if(method==='directed'&&s.realmIndex<2)return reject('realm')
  const cost=zero()
- cost.stones={plain:12,field:40,directed:80}[method];cost.herbs[ore[species]]=method==='directed'?2:1
+ const price=smithPrice24(method);cost.stones=price.stones;cost.herbs[ore[species]]=price.units
  if(!wallet(s,cost))return reject('materials')
  const f=currentSmith(s,b)
  if(f.n>=1_000_000_000)return reject('smith-limit')
@@ -47,7 +57,7 @@ function getSmith(s:GameState,b:Lifetime23,cmd:Extract<GrowthCommand,{kind:'smit
  if(kept&&(b.items.length>=384||b.seq>=1_000_000_000))return reject('collection-full')
  const source='smith:'+method+':'+state.n
  const o=kept?newOriginal(b,species,source,trait):null
- if(o){b.seq++;b.items.push(o)}
+ if(o){rememberOriginal24(o,s,'acquire',o.source);b.seq++;b.items.push(o)}
  b.smith=state
  const rebate=kept?0:2, patch={...projectLifetime(s,b),...paid(s,cost),relicEssence:s.relicEssence+rebate}
  if(kept){
@@ -84,6 +94,41 @@ export function applyGrowth(s:GameState,cmd:GrowthCommand):Result {
  if(!body23(o)||o.form!==o.species)return reject('not-your-current-body')
  if(s.pendingRelicRoll?.relicId===o.species)return reject('unsettled-reforge')
  const cost=zero(),r:GrowthReceipt={action:cmd.kind,target:o.id,species:o.species,cost}
+ if(cmd.kind==='lock-affix'){
+  if(cmd.index!==null&&cmd.index!==0&&cmd.index!==1)return reject('invalid-command')
+  if((o.lockedAffix??null)===cmd.index)return reject('unchanged')
+  if(cmd.index!==null&&!canLockAffix(namedReforgePricing24(s,o,b.contract),o.species))return reject('affix-lock-unavailable')
+  if(cmd.index===null)delete o.lockedAffix;else o.lockedAffix=cmd.index
+  return {ok:true,patch:projectLifetime(s,b),receipt:r}
+ }
+ if(cmd.kind==='attune'){
+  const spirit=cmd.spirit
+  if(spirit!==null&&!Object.hasOwn(SWORD_SPIRITS,spirit))return reject('invalid-command')
+  if((o.swordSpirit??null)===spirit)return reject('unchanged')
+  if(spirit!==null){
+   if(!Object.values(b.slots).includes(o.id))return reject('unworn')
+   const other=b.items.filter(x=>x.id!==o.id&&x.swordSpirit&&x.owner==='self'&&x.phase!=='absent')
+   if(other.some(x=>x.swordSpirit===spirit)||other.length>=(daoTier(s,'gear_soul')>=6?2:1))return reject('spirit-occupied')
+  }
+  if(!bindSwordSpirit(s,o.species,spirit))return reject('spirit-unavailable')
+  if(spirit)o.swordSpirit=spirit;else delete o.swordSpirit
+  return {ok:true,patch:{...projectLifetime(s,b),...(spirit&&!s.tamedSwordSpirits.includes(spirit)&&{tamedSwordSpirits:[...s.tamedSwordSpirits,spirit]})},receipt:r}
+ }
+ if(cmd.kind==='wash'){
+  if(typeof cmd.boosted!=='boolean'&&cmd.boosted!=='immortal')return reject('invalid-command')
+  if(!gearReforgeUnlocked({...s,natalWeaponId:b.contract===o.id?o.species:null},o.species))return reject('realm')
+  const f=currentSmith(s,b)
+  if(f.n>=1_000_000_000)return reject('smith-limit')
+  // The paid furnace serial, not a ticket, rename, or clock, determines the native roll.
+  // Ordinary recipe / directed misses stay untouched. Nothing already in inventory can be consumed.
+  const p=startRelicReforge(s,o.species,cmd.boosted,seededRandom(hashFurnace(f.seed,f.n+1,'wash:'+o.id)),cmd.boosted==='immortal'?Date.now():0,o.id)
+  if(!p)return reject('wash-unavailable')
+  b.smith={...f,n:f.n+1}
+  cost.stones=s.spiritStones-p.spiritStones;cost.spirit=s.spirit-p.spirit
+  if(cmd.boosted)cost.reforgeStones=1
+  // The native pending roll names the recipient, and is revealed only by commit; accepting or discarding is free.
+  return {ok:true,patch:{...p,...projectLifetime(s,b)},receipt:r}
+ }
  if(cmd.kind==='inscribe'){
   if(!['silver','violet','karmic'].includes(cmd.tier)||!['karma','stones'].includes(cmd.payment))return reject('invalid-command')
   const f=currentSmith(s,b),serial=b.rites+1
@@ -103,14 +148,14 @@ export function applyGrowth(s:GameState,cmd:GrowthCommand):Result {
   case 'enhance':
    field='enhance';value=(o.enhance??0)+1
    if(value>5)return reject('enhance-cap')
-   cost.stones=12*value;break
+   Object.assign(cost,trainingPrice24('enhance',value));break
   case 'star':case 'allocate-star':
    field='stars';value=o.stars+1
    if(value>MAX_ITEM_STARS)return reject('star-cap')
    if(cmd.kind==='allocate-star'){
     const n=b.legacyStars?.[o.species]??0;if(n<=0)return reject('no-credit')
     b.legacyStars={...b.legacyStars,[o.species]:n-1}
-   }else {cost.stones=12*value;cost.essence=3*value}break
+   }else Object.assign(cost,trainingPrice24('star',value));break
   case 'refine':case 'allocate-refine':
    if(o.stars!==MAX_ITEM_STARS)return reject('requires-five-stars')
    field='refine';value=o.refine+1
@@ -118,13 +163,13 @@ export function applyGrowth(s:GameState,cmd:GrowthCommand):Result {
    if(cmd.kind==='allocate-refine'){
     const n=b.legacyRefine?.[o.species]??0;if(n<=0)return reject('no-credit')
     b.legacyRefine={...b.legacyRefine,[o.species]:n-1}
-   }else {cost.stones=5+4*value;cost.essence=4+2*value}break
+   }else Object.assign(cost,trainingPrice24('refine',value));break
   case 'quality':
    field='quality';value=(o.quality??0)+1
    if(originalGrade(o)>=3)return reject('grade-cap')
    // Grade expresses acquired mastery, not a rewrite of catalogue rarity, material, source, stars or name.
-   if(o.stars<3||!o.used||(o.enhance??0)<2||s.realmIndex<2)return reject('grade-not-ready')
-   cost.stones=320*value;cost.essence=16*value;break
+   if(!o.used||s.realmIndex<2||!qualityWays24(o).length)return reject('grade-not-ready')
+   Object.assign(cost,trainingPrice24('quality',value));break
   case 'consecrate': {
    if(b.contract!==o.id||s.realmIndex<2)return reject('no-active-contract')
    const v=natalUpgradeCost({...s,weaponForgeTier:{[o.species]:o.forge as 0|1|2|3}},o.species)

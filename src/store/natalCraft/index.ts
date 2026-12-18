@@ -11,6 +11,9 @@ import { confirmForge23, previewForge23, quoteForge23, type QuoteForge23 } from 
 import type { Shape } from '../../engine/natalCraft/combat/shaping';
 import { useWorldStore } from '../worldStore';
 import { hasIssuedTower23 } from '../towerActions';
+import type { InkResult } from '../../engine/towerFusion';
+import { settledResourceChanges24, type DebitLine24 } from './debits';
+import { canIssueRematch24, matchVerifiedFight24, type ExpectedFight24 } from './rematch';
 import { createOriginalTickets23, type OriginalTicket23 } from './tickets';
 
 export type { OriginalTicket23, OriginalTrialInput23, GrowthCommand, LifeAction23 };
@@ -65,13 +68,24 @@ function semanticKey(state: GameState, view: ReturnType<typeof previewPatch>, re
 
 type GrowthReceipt = Extract<ReturnType<typeof applyGrowth>, { ok: true }>['receipt'];
 type HeldQuote23 = { request: OriginalAction23; key: string; forge: QuoteForge23 | undefined };
-type HeldTrial23 = { ctx: OriginalTrialInput23; keys: { before: string; after: string } };
+type TrialSide24 = 'before' | 'after';
+type HeldTrial23 = { quote: OriginalTicket23; ctx: OriginalTrialInput23; keys: Record<TrialSide24, string>; expected: Record<TrialSide24, ExpectedFight24> };
+export interface CraftDebit24 {
+  action: string;
+  objectId: string | null;
+  life: number;
+  episode: number;
+  revisionBefore: number;
+  revisionAfter: number;
+  changes: DebitLine24[];
+}
 type Consent23 = { deliberate: true };
 
 /** Pure dependency boundary for isolated Store tests. Production uses the existing writer below. */
 export function createOriginalApi23(read: () => OriginalSession23, battleActive = isBattleActive) {
   const tickets = createOriginalTickets23<HeldQuote23>();
   const trials = createOriginalTickets23<HeldTrial23>(undefined, 300_000, 8);
+  const settled24 = new WeakMap<OriginalTicket23, { epoch: number; value: CraftDebit24 }>();
   let sequence = 0;
 
   const blocked = (s: OriginalSession23) => choiceOption(s) ?? (battleActive() ? 'battle-active' : null);
@@ -146,6 +160,7 @@ export function createOriginalApi23(read: () => OriginalSession23, battleActive 
       let error = 'write-not-committed';
       let committed = false;
       let receipt: GrowthReceipt | undefined;
+      let debit: CraftDebit24 | undefined;
       try {
         committed = s.chronicleAction(live => {
           const current = read();
@@ -157,12 +172,27 @@ export function createOriginalApi23(read: () => OriginalSession23, battleActive 
           if (checked.key !== q.payload.key) { error = 'requote'; return null; }
           if (!validLifetime23({ ...current, ...checked.verdict.patch })) { error = 'invalid-original-book'; return null; }
           receipt = checked.verdict.receipt;
+          const after = { ...current, ...checked.verdict.patch };
+          const request = q.payload.request;
+          debit = {
+            action: request.type === 'forge' ? 'forge' : request.action.kind,
+            objectId: receipt?.target ?? checked.view.next?.id ?? checked.view.prior?.id ?? null,
+            life: current.reincarnationCount + 1, episode: current.ascensionCount,
+            revisionBefore: current.relicLifetime?.rev ?? 0, revisionAfter: after.relicLifetime?.rev ?? 0,
+            changes: settledResourceChanges24(current, after),
+          };
           return checked.verdict.patch;
         });
       } catch { return deny('write-not-committed'); }
       if (!committed) return deny(error);
       tickets.finish(ticket);
+      if (debit) settled24.set(ticket, { epoch: s.saveEpoch, value: debit });
       return { ok: true, duplicate: false, receipt: receipt && structuredClone(receipt) } as const;
+    },
+    /** Separate exact-ticket receipt. No quote, cancelled consent or failed save can produce one. */
+    readOriginalDebit24(ticket: OriginalTicket23) {
+      const entry = settled24.get(ticket);
+      return entry?.epoch === read().saveEpoch ? structuredClone(entry.value) : null;
     },
     cancelOriginalAction23(ticket: OriginalTicket23) { return tickets.cancel(ticket); },
     beginOriginalTrial23(input: OriginalTrialInput23, ticket: OriginalTicket23) {
@@ -179,7 +209,13 @@ export function createOriginalApi23(read: () => OriginalSession23, battleActive 
         if (p.key !== q.payload.key) return deny('requote');
         const ctx = structuredClone(input);
         const compared = compareOriginalTrial23(s, { ...s, ...p.verdict.patch }, ctx);
-        return compared.ok ? { ...compared, trial: trials.issue(s.saveEpoch, { ctx, keys: compared.keys }) } : compared;
+        if (!compared.ok) return compared;
+        const expected = (side: TrialSide24) => {
+          const { result, unusedInputs } = compared[side];
+          return { result, unusedInputs };
+        };
+        return { ...compared, trial: trials.issue(s.saveEpoch, { quote: ticket, ctx, keys: { ...compared.keys },
+          expected: structuredClone({ before: expected('before'), after: expected('after') }) }) };
       } catch { return deny('invalid-scenario'); }
     },
     recheckOriginalTrial23(trial: OriginalTicket23, side: 'before' | 'after') {
@@ -188,6 +224,57 @@ export function createOriginalApi23(read: () => OriginalSession23, battleActive 
       const key = originalOpeningKey23(s, trialOpening23(s, q.payload.ctx));
       return key === q.payload.keys[side] ? { ok: true } as const : deny('different-opening');
     },
+    /** Optional C integration. Attestation uses an actual issued, paid and accepted tower turn. */
+    prepareOriginalRematch24(trial: OriginalTicket23, side: TrialSide24) {
+      const s = read(), reason = blocked(s);
+      if (reason) return deny(reason);
+      const q = trials.find(trial, s.saveEpoch, true);
+      if (!q.ok) return q;
+      if (q.done) return deny('closed');
+      if ((side !== 'before' && side !== 'after') || !canIssueRematch24(s)) return deny('invalid-scenario');
+      const { ctx, keys, expected } = q.payload;
+      if (side === 'after' && settled24.get(q.payload.quote)?.epoch !== s.saveEpoch) return deny('not-confirmed');
+      const setup = s.beginInk(ctx.plan, ctx.floor, 'chosen');
+      if (!setup) return deny('store-rejected');
+      if (originalOpeningKey23(s, setup) !== keys[side]) {
+        s.leaveInk(setup);
+        return deny('different-opening');
+      }
+      let phase: 'issued' | 'live' | 'closed' = 'issued';
+      const current = () => {
+        const state = read();
+        return canIssueRematch24(state) && state.saveEpoch === s.saveEpoch ? state : null;
+      };
+      // The renderer uses the actual setup, not a projected trial copy.
+      return { ok: true, setup,
+        launch: () => {
+          if (phase !== 'issued') return false;
+          const live = current();
+          const consent = live && trials.find(trial, live.saveEpoch, true);
+          if (!live || !consent?.ok || consent.done ||
+              originalOpeningKey23(live, trialOpening23(live, ctx)) !== keys[side] || !live.launchInk(setup)) {
+            live?.leaveInk(setup); phase = 'closed';
+            return false;
+          }
+          trials.finish(trial);
+          phase = 'live';
+          return true;
+        },
+        cancel: () => {
+          if (phase === 'closed') return false;
+          current()?.leaveInk(setup); phase = 'closed';
+          return true;
+        },
+        settle: (result: InkResult) => {
+          if (phase !== 'live') return deny('closed');
+          const live = current();
+          if (!live) { phase = 'closed'; return deny('save-changed'); }
+          if (!live.settleInk(setup, result)) return deny('store-rejected');
+          phase = 'closed';
+          return { ok: true, comparison: matchVerifiedFight24(expected[side], result) } as const;
+        },
+      } as const;
+    },
     cancelOriginalTrial23(trial: OriginalTicket23) { return trials.cancel(trial); },
   };
 }
@@ -195,4 +282,5 @@ export function createOriginalApi23(read: () => OriginalSession23, battleActive 
 export const {
   listOriginals23, previewOriginalAction23, previewOriginalForge23, forecastOriginalForgeTrial23, commitOriginalAction23,
   cancelOriginalAction23, beginOriginalTrial23, recheckOriginalTrial23, cancelOriginalTrial23,
+  prepareOriginalRematch24, readOriginalDebit24,
 } = createOriginalApi23(useWorldStore.getState, () => isBattleActive() || hasIssuedTower23(useWorldStore.getState()));

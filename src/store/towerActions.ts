@@ -226,7 +226,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       const credited={...state,...king}
       const clear = won && frontier ? witnessedPrize(credited,progress(credited,floor,spoils(state, setup, ticket.dropRate),manual),floor,'frontier') : {};
       // An item first present after the payout cannot inherit the preceding fight.
-      const use=verified[K_lastHit]?recordBattleUse(ticket[K_start],{...credited,...clear},ticket[K_participants]):{}
+      const use=verified[K_lastHit]?recordBattleUse(ticket[K_start],{...credited,...clear},ticket[K_participants],won?floor:undefined):{}
 
       // All threshold rewards and the frontier move together, before any save or evidence callbacks.
       const combatPatch={ ...king, ...clear,...use, [K_towerInk]: towerInk, ...(won ? { [K_towerStartWave]: null } : {}), ...(manual && setup[K_intentStacks] ? {

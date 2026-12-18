@@ -1,5 +1,6 @@
 import { Array_isArray, JSON_stringify, Number_MAX_SAFE_INTEGER, Number_isFinite, Number_isSafeInteger, Object_entries, Object_hasOwn, Object_values } from '../../../data/natalCraft/builtinRules';
 import { K_affixes, K_ascensionCount, K_ascensionTrial, K_awardReceipts, K_carryWitness, K_companion23, K_contract, K_epochOriginal, K_equippedBySlot, K_every, K_flatMap, K_history, K_holder, K_includes, K_innate, K_inscription, K_items, K_legacyRank, K_legacyRefine, K_length, K_lives, K_methods, K_mythic, K_objects, K_original23, K_originalId, K_owner, K_pendingRelicRoll, K_phase, K_rarity, K_refiningTrial, K_reincarnationCount, K_relicId, K_relicLifetime, K_shape, K_slice, K_slots, K_source, K_sources, K_species, K_spirit, K_split, K_stars, K_startsWith, K_students, K_swordSpirit, K_target, K_targetRealmIndex, K_tribulation, V_absent, V_ascension, V_breakthrough, V_inscription, V_object, V_projection, V_refinery } from '../../../data/natalCraft/compactKeys';
+import { validJournal24 } from './journal'
 import {stocks,isStock} from '../../../data/natalCraft/lifetimeGrowth/templates'
 import { forgeGeometry23 } from '../combat/fitted'
 import { readLifetime } from './core'
@@ -45,15 +46,16 @@ export function validLifetime23(s:GameState){
     (o[K_owner]!=='self'&&o[K_holder]!==null&&o[K_owner]!==o[K_holder])||o[K_owner][K_startsWith]('pupil:')&&!pupils.some(p=>'pupil:'+p.id===o[K_owner]&&p.gift?.id===o[K_species]&&(p.gift[K_originalId]??'gift:'+p.gift.uid)===o.id)||
     !nat(o.used)||!nat(o[K_stars],1,5)||!nat(o.refine,0,10)||!nat(o.forge,0,3)||!Number_isFinite(o[K_spirit])||o[K_spirit]<0||
     !optionalNat(o.enhance,5)||!optionalNat(o.quality,({rare:3,epic:2,[K_mythic]:1})[RELIC_MAP[o[K_species]][K_rarity]])||!optionalNat(o.lockedAffix,1)||
-    [o.bonded,o.locked,o[K_carryWitness]].some(v=>v!==undefined&&v!==true)||(o.name!==undefined&&!str(o.name,64))||
+    [o.bonded,o.locked,o.guardedNine,o[K_carryWitness]].some(v=>v!==undefined&&v!==true)||(o.name!==undefined&&!str(o.name,64))||
     (o[K_inscription]&&(!Object_hasOwn(INSCRIPTION_MAP,o[K_inscription].id)||!Object_hasOwn(REFINING_TIER_MAP,o[K_inscription].tierId)))||
     (o[K_swordSpirit]&&!Object_hasOwn(SWORD_SPIRITS,o[K_swordSpirit]))||
     (o[K_affixes]&&(!Array_isArray(o[K_affixes])||o[K_affixes][K_length]!==2||o[K_affixes].some(a=>!Object_hasOwn(REFORGE_AFFIXES,a.id)||!nat(a.grade,0,2))))||
     !Array_isArray(o.scars)||o.scars[K_length]>16384||o.scars.some(x=>!obj(x))||!set(o.scars.map(x=>x.id))||
     o.scars.some(x=>!nativeScar(x,s[K_reincarnationCount]+1,s[K_ascensionCount],b.rites))||
-    !validInstall(o))return false
+    !validJournal24(o,s)||!validInstall(o))return false
   if(/^r\d+$/.test(o.id)&&!nat(Number(o.id[K_slice](1)),1,b.seq))return false
  }
+ if(b.unassignedNine!==undefined&&(!Array.isArray(b.unassignedNine)||!set(b.unassignedNine)||b.unassignedNine.some(k=>!species(k))))return false
  if(!obj(b[K_slots])||!set(Object_values(b[K_slots])))return false
  for(const [k,id] of Object_entries(b[K_slots])){
   const o=b[K_items].find(i=>i.id===id)

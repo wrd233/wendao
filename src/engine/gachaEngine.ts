@@ -1,5 +1,5 @@
 import { Math_ceil, Math_max, Math_min } from '../data/natalCraft/builtinRules';
-import { K_activeSchoolId, K_archetype, K_ascensionCount, K_awardReceipts, K_filter, K_gacha, K_heavenShards, K_history, K_includes, K_items, K_legacyRank, K_legacyRefine, K_mythic, K_nextState, K_ownedRelics, K_phantomRelicIds, K_rarity, K_relic, K_relicEssence, K_relicLifetime, K_result, K_schoolRank, K_slice, K_starterReplicaIds, K_stones, K_target, K_unlockedSystems, K_unlockedTechniques, K_upperRealm, K_value, V_equippedBySlot, V_historicalRelics, V_historicalTechniques, V_mythic, V_reincarnationCount, V_relic, V_relicRefineLevels, V_relicStars, V_sectTeaching, V_spiritStones, V_stones, V_sword, V_techniqueRefineLevels, V_techniqueStars } from '../data/natalCraft/compactKeys';
+import { K_activeSchoolId, K_archetype, K_ascensionCount, K_awardReceipts, K_filter, K_gacha, K_heavenShards, K_history, K_includes, K_items, K_legacyRank, K_legacyRefine, K_mythic, K_nextState, K_ownedRelics, K_rarity, K_relic, K_relicEssence, K_relicLifetime, K_result, K_schoolRank, K_slice, K_starterReplicaIds, K_stones, K_target, K_unlockedSystems, K_unlockedTechniques, K_upperRealm, K_value, V_equippedBySlot, V_historicalRelics, V_historicalTechniques, V_mythic, V_reincarnationCount, V_relic, V_relicRefineLevels, V_relicStars, V_sectTeaching, V_spiritStones, V_stones, V_sword, V_techniqueRefineLevels, V_techniqueStars } from '../data/natalCraft/compactKeys';
 import { daoTier } from './daoLadderEngine';
 import { doctrineCost } from '../data/singularities';
 import { schoolRankScale } from '../data/schools';
@@ -16,7 +16,7 @@ import type { DrawResultItem, GachaState, MarketRarity, TreasureCurrency, Treasu
 import { hasTalent } from './talentEngine';
 import { computeSixAttributes } from './attributeEngine';
 import { awardKey23, collectRelics, collectTechniques, receivedAward23, type AwardOrigin23 } from './equipmentCollection';
-import { ambiguous23, readLifetime } from './natalCraft/lifetime/core';
+import { ambiguous23, awaitingOriginal24, readLifetime } from './natalCraft/lifetime/core';
 
 export const createGachaState = (): GachaState => ({
   pityEpic: 0, pityMythic: 0, totalDraws: 0, [K_heavenShards]: 0, upRelicId: null, upTechniqueId: null, upMissRelic: 0, upMissTechnique: 0,
@@ -76,7 +76,7 @@ export function grantTreasure(state: TreasureInventory, { itemId, kind, [K_rarit
   const stars = state[starsKey];
   const isNew = !owned[K_includes](itemId) || state[K_starterReplicaIds][K_includes](itemId);
   const recalled = isNew && state[UP_FIELDS[kind][K_history]][K_includes](itemId);
-  const brokePhantom = relic && state[K_phantomRelicIds][K_includes](itemId);
+  const waiting = relic ? awaitingOriginal24(state.relicLifetime,itemId) : undefined;
   // A legacy duplicate pays the old entitlement, not a newly guessed original.
   const book = relic && !isNew && ambiguous23(state, itemId) ? state[K_relicLifetime] : undefined;
   const track = book?.[K_legacyRank]?.[itemId];
@@ -92,11 +92,16 @@ export function grantTreasure(state: TreasureInventory, { itemId, kind, [K_rarit
   const essenceGained = relic && !isNew ? OVERFLOW_RELIC_ESSENCE[rarity as keyof typeof OVERFLOW_RELIC_ESSENCE] * (shardsGained ? 2 : 1) : 0;
   const fromRefine = track?.[1] ?? state[refineKey][itemId] ?? 0;
   const toRefine = shardsGained ? Math_min(MAX_ITEM_REFINE, fromRefine + 1) : fromRefine;
-  const result = { itemId, kind, [K_rarity]: rarity, isNew, fromStar, toStar, shardsGained, recalled, brokePhantom, fromRefine, toRefine };
   const collected = relic ? collectRelics(state, [itemId], origin) : collectTechniques(state, [itemId]);
+  const credited = 'relicLifetime' in collected ? collected.relicLifetime : undefined;
+  const brokePhantom = relic && (waiting ? !!credited?.items.some(o=>o.id===waiting.id&&o.phase==='body')
+    : waiting!==null&&state.phantomRelicIds.includes(itemId));
+  const result = { itemId, kind, [K_rarity]: rarity, isNew, fromStar, toStar, shardsGained, recalled, brokePhantom, fromRefine, toRefine };
   let nextState: Partial<TreasureInventory> = {
       ...collected,
-      ...(book ? { [K_relicLifetime]: { ...book, rev: book.rev + 1,
+      // Merge the original just rematerialized by collectRelics with the one
+      // ordinary duplicate entitlement; never overwrite one transaction with the pre-award book.
+      ...(book ? { [K_relicLifetime]: { ...(credited??book), rev: (credited??book).rev + 1,
         [K_legacyRank]: { ...book[K_legacyRank], [itemId]: [toStar, toRefine] as [number, number] },
         ...(toStar > fromStar ? { legacyStars: { ...book.legacyStars, [itemId]: (book.legacyStars?.[itemId] ?? 0) + 1 } } : {}),
         ...(toRefine > fromRefine ? { [K_legacyRefine]: { ...book[K_legacyRefine], [itemId]: (book[K_legacyRefine]?.[itemId] ?? 0) + 1 } } : {}),

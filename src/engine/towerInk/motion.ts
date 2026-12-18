@@ -1,4 +1,4 @@
-import { Math_abs, Math_ceil, Math_floor, Math_max, Math_min, Math_round, Math_sqrt, Object_assign } from '../../data/natalCraft/builtinRules';
+import { Math_abs, Math_ceil, Math_floor, Math_max, Math_min, Math_round, Object_assign } from '../../data/natalCraft/builtinRules';
 import { K_attack, K_config, K_damage, K_dashUntil, K_destination, K_enemy, K_facing, K_filter, K_floor, K_guard, K_guardUntil, K_hazards, K_lastMove, K_length, K_manual, K_momentum, K_nextCast, K_nextDecision, K_openUntil, K_perfectSpent, K_player, K_poise, K_radius, K_ready, K_setup, K_shape, K_source, K_spawnTick, K_stars, K_start, K_tally, K_target, V_guard, V_manual } from '../../data/natalCraft/compactKeys';
 import {
   active, boundary, bounded, clamp, clockwise, delta, distance, EPS, inside, nearest, norm,
@@ -236,31 +236,32 @@ export function moveEnemies(s: ArenaState) {
 // Keep feet apart with a small tangential slide, never a .6-step teleport.
 // Use scalars here: in a dense tide this path runs 36 × 120 times a second.
 function tideStep(s: ArenaState, e: ArenaEnemy, live: ArenaEnemy[], age: number, speed: number) {
-  const { x, y } = e
-  const dx = s[K_player].x - x, dy = s[K_player].y - y
-  const d = Math_sqrt(dx * dx + dy * dy) || 1
+  const { x, y, id, radius } = e
+  const dx = s.player.x - x, dy = s.player.y - y
+  const d = Math.sqrt(dx * dx + dy * dy) || 1
   const gait = e.role === '追' ? (age < 96 ? 5.6 : 3.9) : e.role === '挡' ? 2.75 : 3.3
   const pace = gait * speed / 120
-  const reach = e.role === '追' ? .9 + .08 * (e.id % 5) : e.role === '挡' ? 1.87 : 3.05
+  const reach = e.role === '追' ? .9 + .08 * (id % 5) : e.role === '挡' ? 1.87 : 3.05
   const drive = clamp(d - reach, pace) / d
   let u = dx * drive, v = dy * drive
-  for (const peer of live) {
-    if (peer.id === e.id) continue
+  const turn = (id % 2 ? 1 : -1) * .36 * pace / d
+  for (let i=0, n=live.length;i<n;i++) {
+    const peer = live[i]
+    if (peer.id === id) continue
     const ax = x - peer.x, ay = y - peer.y
-    const r = e[K_radius] + peer[K_radius] + .23
+    const r = radius + peer.radius + .23
     const span = ax * ax + ay * ay
     if (span >= r * r) continue
-    const n = Math_sqrt(span) || .0001
-    const pressure = .065 * (r - n) / n
+    const distance = Math.sqrt(span) || .0001
+    const pressure = .065 * (r - distance) / distance
     u += ax * pressure
     v += ay * pressure
-    if (peer.id < e.id) {
-      const turn = (e.id % 2 ? 1 : -1) * .36 * pace / d
+    if (peer.id < id) {
       u -= dy * turn
       v += dx * turn
     }
   }
-  const k = Math_min(1, pace * 1.2 / (Math_sqrt(u * u + v * v) || 1))
+  const k = Math.min(1, pace * 1.2 / (Math.sqrt(u * u + v * v) || 1))
   e.x = clamp(x + u * k, 9.15)
   e.y = clamp(y + v * k, 5.2)
 }
