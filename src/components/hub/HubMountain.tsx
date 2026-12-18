@@ -442,7 +442,7 @@ export function HubMountain({
             <span className="hub-landmark-name">经脉气海</span>
             {meridianSignal && <i className="hub-landmark-dot is-focus" aria-hidden="true" />}
           </button>}
-        {peaks.map(([id, label, x, y]) => (!early || primary?.system === id) && state.unlockedSystems.includes(id) &&
+        {peaks.map(([id, label, x, y]) => early && primary?.system === id && state.unlockedSystems.includes(id) &&
           <button key={id} data-hub-entry={id} className={`hub-landmark peak-${id}`} style={{'--lx': x+'%', '--ly': y+'%'} as CSSProperties}
             onClick={() => onEnterScene(id)}><Peak kind={id}/><span>{label}</span></button>)}
       </nav>

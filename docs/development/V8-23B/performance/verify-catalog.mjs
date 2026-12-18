@@ -11,9 +11,9 @@ const catalog = join(root, 'src/data/natalCraft/catalog');
 const out = mkdtempSync(join(tmpdir(), 'wendao-catalog-'));
 try {
   const p = spawnSync(process.execPath, [join(here, 'catalog-generate.mjs'), root, catalog,
-    join(here, 'inflate-template.ts'), out], { encoding: 'utf8', maxBuffer: 2_000_000 });
+    join(here, 'inflate-template.ts'), out, '--verify-existing'], { encoding: 'utf8', maxBuffer: 2_000_000 });
   assert.equal(p.status, 0, p.stderr);
-  for (const name of ['packet.ts','inflate.ts'])
+  for (const name of ['inflate.ts'])
     assert.deepEqual(readFileSync(join(out,name)), readFileSync(join(catalog,name)), name + ': drift');
   console.log(p.stdout);
 } finally {

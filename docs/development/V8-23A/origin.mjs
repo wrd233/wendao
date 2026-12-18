@@ -65,7 +65,7 @@ assert.deepEqual([...new Set(rows.map(r=>r.origin.source))].sort(),['arena','swe
 assert.equal(new Set(rows.map(r=>r.origin.eventKey)).size,rows.length,'batch keys collide');
 if(rest.length) rows[0].after.spiritStones+=1;
 for(const [i,{before,origin,after,grant}] of rows.entries()){
- const predicted=grant.method==='collectRelics'?e.collectRelics(before,grant.ids):e.grantTreasure(before,grant.item).nextState;
+ const predicted=grant.method==='collectRelics'?e.collectRelics(before,grant.ids,origin):e.grantTreasure(before,grant.item,origin).nextState;
  assert.deepEqual(snapshot({...before,...predicted},before.lastSavedAt),after,'origin.row['+i+'].native-grant-delta');
  assert(typeof origin.eventKey==='string'&&origin.eventKey.length && origin.sourceId.length,'source');}
 await mkdir(dirname(file),{recursive:true});await writeFile(file,JSON.stringify(rows)+'\n',{flag:'wx'});

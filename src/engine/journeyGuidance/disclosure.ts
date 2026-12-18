@@ -108,9 +108,9 @@ const playerBusy = (s: GameState) => !!(s.tribulation || s.tribulationResult || 
 /** For loading/scene changes, post-action and actual host observations; not an animation-frame hook.
  * The 21A evaluator is authoritative. No log, timer, save mutation or player text. */
 export function assessTeaching(s: GameState & { saveEpoch?: number }, v: TeachingVisit,
-  query: Omit<NextQuery, 'onboarding'> = { source: 'home' }, selected?:NextDecision | null) {
+  query: Omit<NextQuery, 'onboarding'> = { source: 'home' }, selected?:NextDecision | null, observed?:NextQuery['onboarding']) {
   const current = matchesTeachingVisit(v, s);
-  const observations = current ? teachingObservations(v, s) : { dismissed: true };
+  const observations = current ? observed ?? teachingObservations(v, s) : { dismissed: true };
   const opening = onboardingProgress(s, observations);
   const decision = selected === undefined ? nextAction(s, { ...query, onboarding: observations }).primary : selected;
   const tracking = query.tracking ?? s.tracking;

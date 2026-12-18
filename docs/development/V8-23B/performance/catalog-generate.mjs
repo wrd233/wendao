@@ -136,5 +136,11 @@ function same(a,b){
  }
 }
 same(source,live.catalogue);
+// Node builds may emit different valid DEFLATE streams. Check the shipped values too.
+if (process.argv.includes('--verify-existing')) {
+  mapped.clear();
+  back.clear();
+  same(source,(await runtime(masterDir)).catalogue);
+}
 const result={tables:source.length,rows:refs.size,orderedShapes:shapes.length,sharedReferences:refCount,explicitUndefined:undCount,rawUtf8:Buffer.byteLength(raw),gb18030:gb.length,deflateBytes:data.length,base91Chars:packed.length,miniRuntimeAndPacket:live.bytes,masterValueFingerprint:createHash('sha256').update(raw).digest('hex'),passed:true};
 console.log(JSON.stringify(result,null,2));writeFileSync(join(outDir,'roundtrip.json'),JSON.stringify(result,null,2)+'\n');

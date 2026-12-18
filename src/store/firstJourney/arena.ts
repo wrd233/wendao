@@ -1,5 +1,5 @@
 // Lazy receipt-capable arena host. It cannot provide a result, seed, policy, custom stats
-// or award callback. The old ArenaPanel continues to start its old fullReward duel.
+// or award callback.
 import { ARENA_MASTER_MAP, type ArenaPactId, type MasterId } from '../../data/arena';
 import { activeArenaPacts, applyArenaPacts, duelPlayerStats } from '../../engine/arenaRules';
 import { previewArenaEncounter, settleArenaEncounter, encounterReceipt } from '../../engine/battleRewards/encounter23';

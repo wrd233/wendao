@@ -1,7 +1,8 @@
 import './offlineBriefing.css';
 import { useState, type CSSProperties } from 'react';
 import { ArrowUpRight, ChevronDown, Gift } from 'lucide-react';
-import { nextAction } from '../../engine/nextAction';
+import { readReturnLedger } from '../../engine/returnLedger';
+import { currentReturn, dismissSeenReturn } from '../../store/firstJourney/returned';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { useOpening } from '../opening';
 import { useSceneUi } from '../layout/SceneUi';
@@ -31,9 +32,17 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
 }) {
   const state = useGameStore();
   const {openSheet,tracking,followGuide} = useSceneUi();
-  const {primary,offline} = nextAction(state,{source:'offline',summary,tracking,onboarding:useOpening()});
+  const {journal:live, ticket} = currentReturn({tracking,onboarding:useOpening()});
+  const replay = ticket.receipt !== summary;
+  const journal = replay ? readReturnLedger(state, summary) : live;
+  const primary = live.action;
+  function closeReceipt() {
+    if (replay ? useGameStore.getState().saveEpoch !== ticket.epoch : !dismissSeenReturn(ticket).ok) return false;
+    dismiss();
+    return true;
+  }
   const chests = state.longevityChests;
-  const events = offline?.events ?? [];
+  const events = journal.important ?? [];
   const tower = events.find(e=>e.kind==='tower-record');
   const treasure = events.find(e=>e.kind==='relic-drop');
   const openChests = useGameStore((state) => state.openLongevityChest);
@@ -49,7 +58,7 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
   const count = totalLongevityChests(chests);
   const choices = CHEST_FOCUS.filter(([id]) => id !== 'dao' || Object.entries(chests).some(([realm, amount]) => Number(realm) >= 8 && !!amount));
   function resume() {
-    dismiss();
+    if (!closeReceipt()) return;
     if (!primary || primary.status==='complete') return;
     if (primary.sheet) openSheet(primary.sheet);
     else if (!primary.system || primary.status==='wait') openSheet('shell:story');
@@ -74,7 +83,7 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
     ['分身与宗门', income.clones + income.sect, cloneSectParts],
   ] as const).filter(([, stones]) => stones > 0);
 
-  const delta = diagnosis?.goalDelta && diagnosis.goalDelta.beforePct !== diagnosis.goalDelta.afterPct
+  const delta = primary?.status !== 'claim' && primary?.target.kind !== 'chapter' && diagnosis?.goalDelta && diagnosis.goalDelta.beforePct !== diagnosis.goalDelta.afterPct
     ? diagnosis.goalDelta
     : null;
   const deltaExceeded = !!delta && delta.afterPct >= 100;
@@ -86,7 +95,7 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
   const markPosition = Math.max(12, Math.min(100, (100 / deltaScale) * 100));
 
   return (
-    <InkSheet id="shell:offline" title="出关简报" eyebrow={offline?.duration?.elapsed == null ? '闭关' : '离开了 '+duration} onClose={dismiss}>
+    <InkSheet id="shell:offline" title="出关简报" eyebrow={journal.duration?.elapsed == null ? '闭关' : '离开了 '+duration} onClose={closeReceipt}>
       <div className="return-briefing mountain-letter">
         <section className="letter-landscape" aria-label="闭关所得">
           <svg viewBox="0 0 340 100" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
@@ -185,7 +194,7 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
           </button>
           {ledgerOpen && (
             <div id="return-ledger-rows" className="return-ledger-rows">
-              {offline?.ledger?.net.map(({field,delta})=><div key={field}>
+              {journal.net?.map(({field,delta})=><div key={field}>
                 <span>{{qiGained:'灵气',spiritGained:'神识',spiritStonesGained:'灵石',relicEssenceGained:'器魄',timeDewGained:'凝露',daoEssenceGained:'道韵',immortalSeekTokensGained:'寻仙令',bodyTemperGained:'淬体',starDustGained:'星辉'}[field]}净变动</span>
                 <strong>{delta>0 && '+'}{formatNumber(delta)}</strong></div>)}
               {tower && <div>托管登塔 {tower.from} → {tower.to} 层</div>}

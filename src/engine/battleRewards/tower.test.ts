@@ -1,3 +1,5 @@
+import { actLives } from '../chronicle/lives';
+import { applyLifetime } from '../natalCraft/lifetime/actions';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RELIC_MAP, RELICS } from '../../data/relicsAndTechniques';
 import { REALMS } from '../../data/realms';
@@ -70,8 +72,23 @@ describe('first-frontier provenance and the right not to equip or melt an item',
     useGameStore.setState({...s,saveEpoch:1,saveStatus:'ready'});const p=live().beginInk({form:'sword',stance:'A',auto:true},23)!;
     expect(live().launchInk(p)).toBe(true);const fight=runInkDuel(p);expect(fight.won).toBe(true);expect(live().settleInk(p,fight)).toBe(true);
     const received=live();expect(received.ownedRelics).toContain(id);expect(received.clearedSpecialFloors).toContain(23);
-    const sale=dissolveIdleRelic(received,id);expect(sale).not.toBeNull();
-    const sold={...received,...afterDissolution(received,sale!)};
+    expect(dissolveIdleRelic(received,id)).toBeNull();
+    const pupil = (life+1)+':qingxuan';
+    const taught={...received,...actLives(received,{type:'admit',id:pupil})};
+    const original=received.relicLifetime!.items.find(o=>o.species===id)!;
+    const gift=applyLifetime(taught,{kind:'gift',id:original.id,to:pupil});
+    expect(gift).toMatchObject({ok:true});
+    if (!gift.ok) throw Error('gift failed');
+    const transferred=parseSave(serializeSave({...taught,...gift.patch},t),t)!;
+    expect(transferred.ownedRelics).not.toContain(id);
+    expect(transferred.lives!.students[0].gift?.originalId).toBe(original.id);
+    const due=towerRelicFloor(id)!;
+    const later={...transferred,bestTowerWave:due-1};
+    expect(towerFrontierLoot(later,due,excludedTowerRelics(later)).items).not.toContain(id);
+    // A pre-identity V21 file could have sold this gift. Preserve the floor proof across import.
+    const legacy={...received,relicLifetime:undefined};
+    const sale={ownedRelics:legacy.ownedRelics.filter(x=>x!==id)};
+    const sold={...legacy,...afterDissolution(legacy,sale)};
     expect(sold.ownedRelics).not.toContain(id);expect(sold.lives?.finds?.[id]).toBeUndefined();
     const next={...parseSave(serializeSave(sold,t),t)!,bestTowerWave:towerRelicFloor(id)!-1};
     expect(towerFrontierLoot(next,next.bestTowerWave+1,excludedTowerRelics(next)).items).not.toContain(id);

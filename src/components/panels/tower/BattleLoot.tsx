@@ -17,6 +17,8 @@ function Trial({ row, floor, retry, close }: { row: Row; floor:number; retry:()=
   const {id,preview} = row;
   const view = preview.status === 'ready' ? preview : null;
   const original = view?.displaced;
+  const natal = useWorldStore(s=>s.natalWeaponId);
+  const originalName = original === 'relic_wooden_sword' && natal !== original ? '青竹剑' : original && RELIC_MAP[original].name;
   const undo = answer === '已换上' && original && view ? trialFor(original, view.slot, floor) : null;
   const {act,message} = useTrial(answer ? null : view);
   const restore = useTrial(undo, false);
@@ -27,12 +29,13 @@ function Trial({ row, floor, retry, close }: { row: Row; floor:number; retry:()=
     return () => patchOpening({pendingConfirmation:false});
   }, []);
   const showing = answer === '已换回' && original ? original : id;
+  const title = showing === original && originalName ? originalName : RELIC_MAP[showing].name;
   return <dialog className="trial-battle" ref={dialog} data-local-scroll onClose={e => { if (e.target === e.currentTarget) close(); }} aria-label="同层试装">
     <p>第 {floor} 层 · {answer || '试装，不会消耗原物'}</p>
-    <ItemMark id={showing} size={96} interactive/>
-    <h3>{RELIC_MAP[showing].name}</h3>
+    <ItemMark id={showing} name={title} size={96} interactive/>
+    <h3>{title}</h3>
     {view && !answer && <>
-      {original && <p>试替下{RELIC_MAP[original].name}</p>}
+      {original && <p>试替下{originalName}</p>}
       <TrialReading view={view}/>
       <button className="ink-primary" data-trial="equip" onClick={() => act('confirm') && setAnswer('已换上')}>换上{RELIC_MAP[id].name}</button>
       <button className="ink-action" data-trial="keep" onClick={() => act('keep') && setAnswer('保留原装')}>保留原装</button>
@@ -41,7 +44,7 @@ function Trial({ row, floor, retry, close }: { row: Row; floor:number; retry:()=
       <p>{answer === '已换上' ? '新装已生效' : '新物仍在行囊'} · 兵形不变</p>
       <button className="ink-primary" data-trial="retry" onClick={retry}>再战第 {floor} 层{pills ? ' · 用丹 ' + pills + ' 枚' : ''}</button>
       {undo?.action && original && <button className="ink-action" data-trial="undo"
-        onClick={() => restore.act('confirm', true) && setAnswer('已换回')}>换回{RELIC_MAP[original].name}</button>}
+        onClick={() => restore.act('confirm', true) && setAnswer('已换回')}>换回{originalName}</button>}
     </>}
     {(message || restore.message) && <p role="alert">{message || restore.message}</p>}
     <button className="ink-action" onClick={() => dialog.current?.close()}>回战果</button>
@@ -71,7 +74,7 @@ export function BattleLoot({ step, retry }: {step:Stopped; retry:()=>void}) {
         onClick={()=> select(row)}><ItemMark id={row.id} size={52}/>{name}<small>{recommended===row.id ? '试试新招 ›' : '看得失 ›'}</small></button>
         : <span key={row.id}><ItemMark id={row.id} size={42} interactive/>{name}</span>;
     })}</div> : null}
-    {receipt.bouts.some(b=>b.receipt.frontier.paidThroughAfter>b.receipt.frontier.paidThroughBefore) &&
+    {choices?.rows.length === 2 ? <small>两件均已入袋</small> : receipt.bouts.some(b=>b.receipt.frontier.paidThroughAfter>b.receipt.frontier.paidThroughBefore) &&
       <small>镇妖碑首通赏已入袋</small>}
     {!!(gains.length || items.length) && <details className="trial-gains"><summary>本段已入袋 · 查看明细</summary>
       <div className="tf-gains">{[...gains,...items].map(({kind,id,...rest}) => <span key={kind+id}>

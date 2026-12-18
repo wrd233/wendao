@@ -1,3 +1,4 @@
+import { readArenaChoice, claimArenaChoice } from '../../store/firstJourney/arena';
 import { useState } from 'react';
 import { inkSynth } from '../../audio/inkSynth';
 import { CAVE_BUILDING_MAP } from '../../data/buildings';
@@ -57,6 +58,7 @@ export function CuratedPickModal() {
   const { closeSheet } = useSceneUi();
   const [warning,setWarning]=useState('');
   const pick=state.pendingCuratedPick;
+  const ticket=readArenaChoice();
   if(!pick) return null;
   const {options}=previewCuratedPick(state);
   const origin=headOrigin.get(pick);
@@ -64,7 +66,7 @@ export function CuratedPickModal() {
     const now=useWorldStore.getState();
     const fresh=previewCuratedOption(now,c.optionId);
     if(now.saveEpoch!==state.saveEpoch || now.pendingCuratedPick!==pick || !fresh ||
-      gain(fresh)!==gain(c) || usability(fresh)!==usability(c) || !now.resolveCuratedPick(c.optionId)) {
+      gain(fresh)!==gain(c) || usability(fresh)!==usability(c) || !ticket || !claimArenaChoice(ticket,c.optionId).ok) {
       setWarning('宝匣已有变化，请再看一眼。'); return;
     }
     if(c.rarity==='mythic') inkSynth.playBreakthrough();

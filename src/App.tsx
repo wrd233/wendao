@@ -564,7 +564,7 @@ function GameApp() {
           {unsafe && !showSave && <button className="save-warning" onClick={() => openSheet('shell:save')}>暂停存档 · 导出或恢复</button>}
           {showSave && !ritual && <SaveModal onClose={closeSheet} />}
           {briefing && !showSave && !ritual && <OfflineBriefingModal onGuide={followGuide} summary={briefing}
-            dismiss={() => { useGameStore.getState().dismissOfflineSummary(); closeSheet(); }} onNavigate={(system, anchor, wave) => {
+            dismiss={closeSheet} onNavigate={(system, anchor, wave) => {
             if (wave && !anchor) setTowerChallenge(wave);
             if (anchor) followGuide({ system, anchor, hint: '' });
             else navigateToGoal(system);

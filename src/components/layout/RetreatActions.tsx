@@ -94,7 +94,7 @@ export function RetreatSealCase({
         onClick={() => setOpen((prev) => !prev)}
       >
         <span className="retreat-case-sigil" aria-hidden="true">◈</span>
-        <span className="retreat-case-name">{RETREAT_INTENTS[activeIntent].name}</span>
+        <span className="retreat-case-name">闭关意向</span>
         {hasGap && <i className="retreat-case-dot" data-tone={readiness.tone} aria-hidden="true" />}
       </button>
 

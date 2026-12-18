@@ -1,8 +1,8 @@
-import { useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Flame, Gem, Heart, Lock, ShieldAlert, Sparkles, Swords, Trophy } from 'lucide-react';
-import { arenaVictoryReceipt, previewArenaVictory } from '../../engine/treasurePreview';
-import { headOrigin, rewardLines, type Receipt } from '../arenaRewards';
+import { readArenaEntry, startArenaEncounter } from '../../store/firstJourney/arena';
+import { headOrigin, creditedLines, rewardLines, type Receipt } from '../arenaRewards';
 import './arenaInk.css';
 import {
   ARENA_GAUNTLET,
@@ -152,26 +152,20 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
   const pactPreview = pactRewardPreview(selectedMaster.id, activePacts.length, karma.calamityLevel, activePacts.length > pactBest);
 
   const selectedRank = rankById[selectedMaster.id];
-  const forecast = activeDuel ? null : previewArenaVictory(useGameStore.getState(), selectedMaster.id, activePacts);
+  const forecast = activeDuel ? null : readArenaEntry(selectedMaster.id, activePacts);
   const [receipt,setReceipt] = useState<Receipt|null>(null);
-  const release = useRef<(()=>void) | null>(null);
-  useLayoutEffect(() => {
-    if(!activeDuel) return;
-    const epoch = useGameStore.getState().saveEpoch;
-    const unsubscribe = useGameStore.subscribe((after,before) => {
-      if(after.saveEpoch!==epoch || before.saveEpoch!==epoch) { unsubscribe(); return; }
-      if(after.daoEvidence.arenaWinStreak!==(before.daoEvidence.arenaWinStreak ?? 0)+1) return;
-      const paid = arenaVictoryReceipt(before,after,activeDuel.masterId,activeDuel.pacts);
-      if(!paid) return;
-      if(paid.newBox?.position==='head' && after.pendingCuratedPick) {
-        headOrigin.set(after.pendingCuratedPick, '胜过'+ARENA_MASTER_MAP[paid.masterId].name+' · 本场新匣');
-      }
-      setReceipt(paid);
-      unsubscribe();
-    });
-    release.current=unsubscribe;
-    return unsubscribe;
-  },[activeDuel]);
+  const encounter = useRef<ReturnType<typeof startArenaEncounter>>(null);
+  useEffect(() => () => encounter.current?.close(), []);
+  function readResult() {
+    const result = encounter.current?.read();
+    if (result?.state !== 'credited') return;
+    const paid = result.receipt;
+    const head = useGameStore.getState().pendingCuratedPick;
+    if (paid.entry.openNewChoice && head) {
+      headOrigin.set(head, '胜过'+ARENA_MASTER_MAP[paid.detail.source].name+' · 本场新匣');
+    }
+    setReceipt(paid);
+  }
   const selectedPressure = daoPressure(selectedMaster.daoPressureTier ?? 0, karma);
   const selectedRealm = getRealmByIndex(selectedMaster.realmIndex);
   const isOverRealm = selectedMaster.realmIndex > realmIndex;
@@ -211,6 +205,8 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
   }
 
   function exitDuel() {
+    encounter.current?.close();
+    encounter.current = null;
     setActiveDuel(null);
   }
 
@@ -373,15 +369,13 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
     const masterRealm = getRealmByIndex(master.realmIndex);
     const { firstWin, crownRequired, fullReward, newCrown } = activeDuel.terms;
     const victoryBadges = receipt ? [
-      ...rewardLines(receipt.credited),
+      ...creditedLines(receipt),
       ...(newCrown ? ['问鼎称雄印'] : []),
-      receipt.newBox ? (receipt.newBox.position==='head' ? '新得择宝匣' : '新匣排在旧匣后') : '本场未添新匣',
-      ...(receipt.wasPending.headOptionIds ? ['旧匣保留'] : []),
     ] : [];
 
     const afterRank = standings.playerRank;
     const rankJumped = (firstWin || newCrown) && afterRank < activeDuel.rankBefore;
-    const hasCuratedReady = pendingPicks > 0;
+    const hasCuratedReady = receipt?.entry.openNewChoice;
     const nextAfterWin = ARENA_MASTERS.find((m) => arenaMasterUnlocked(useGameStore.getState(), m.id) && !defeatedSet.has(m.id) && m.id !== master.id);
 
     const awaitingCrown = crownRequired && !activeDuel.pacts.length && !daoEvidence.crownedMasters?.includes(master.id);
@@ -397,7 +391,10 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
       <SceneFrame variant="arena" title="天骄论道台" status={statusBar}>
         <DuelStage
           battleKey={`${activeDuel.masterId}:${activeDuel.pacts.join(',')}:${activeDuel.runKey}`}
-          createEngine={(options) => useGameStore.getState().createMasterDuel(activeDuel.masterId, options, activeDuel.pacts)}
+          createEngine={(options) => {
+            encounter.current = startArenaEncounter(activeDuel.masterId, {...options, receipts:true}, activeDuel.pacts);
+            return encounter.current?.duel ?? null;
+          }}
           opponentName={master.name}
           opponentTitle={master.title}
           opponentTag={activeDuel.pacts.length > 0 ? `${masterRealm.name} · ${activeDuel.pacts.length}血契` : masterRealm.name}
@@ -417,8 +414,8 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
                   : fullReward ? '本世胜赏已入囊。' : '可携论道血契再战，另取破契加赏。'
           }
           victoryBadges={victoryBadges}
-          newCuratedBoxes={receipt ? Number(!!receipt.newBox) : undefined}
-          onResult={()=>release.current?.()}
+          newCuratedBoxes={receipt?.newBoxes}
+          onResult={readResult}
           defeatTip={defeatAdvice(master, realmIndex)}
           primaryVictoryAction={primaryVictoryAction}
           allowRematchOnVictory={crownRequired || !firstWin || activeDuel.pacts.length > 0}
@@ -577,7 +574,8 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
                 <div className="arena-prize-grid num-tabular">
                   <b>{forecast.terms.newCrown ? '问鼎封赏' : forecast.terms.fullReward ? '首胜可得' : '破契可得'}</b>
                   {rewardLines(forecast.fixed).map(line=><span key={line}>{line}</span>)}
-                  {forecast.newBox && <span>择宝一匣</span>}
+                  {forecast.opportunity !== 'none' && <span>{forecast.opportunity === 'material' ? '器魄' :
+                    forecast.newBoxes === null ? '有机会择宝' : '有机会获得对手流派法宝'}</span>}
                 </div>
               ) : <p className="arena-replay-note">胜赏已领，切磋不再给匣。{pendingPicks>0 && '旧匣仍在。'}</p>)}
 

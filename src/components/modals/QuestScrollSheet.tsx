@@ -1,3 +1,4 @@
+import { createJourneyGuide } from '../../engine/journeyGuidance/guide';
 import { practiceStatus } from '../../engine/practice';
 import { TermText } from '../glossary/TermText';
 import { ABYSS_START } from '../../data/abyss';
@@ -92,7 +93,8 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
   const clues = state.daoClues.filter(({ dao }) => visibleDaos.includes(dao));
 
   const opening = useOpening();
-  const home = nextAction(state,{source:'home',tracking,onboarding:opening});
+  const [guide] = useState(() => createJourneyGuide(useGameStore.getState));
+  const home = guide.read({source:'home',tracking,opening});
   const [tab,setTab] = useState<'now'|'main'|'dao'|'side'>('now');
   const [selectedId,setSelectedId] = useState<StoryChapterId>();
   const [notice,setNotice] = useState('');
@@ -227,7 +229,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
             <p>{chapter.epigraph}</p>
             {chapter.steps.map(step=><div className={step.completed?'quest-step is-done':'quest-step'} key={step.id}>
               <span>{step.title}</span>
-              {step.completed ? <Check size={15}/> : step.id==='meditate' && home.pending.meditationCandidate ?
+              {step.completed ? <Check size={15}/> : step.id==='meditate' && decision?.reason==='mastered-no-record' ? <small>待吐纳</small> : step.id==='meditate' && home.pending.meditationCandidate ?
                 <button className="ink-action" onClick={()=>followGuide({system:'meridian',anchor:'dantian',hint:'亲手吐纳'})}>亲手吐纳</button> : action(explicit({kind:'goal',id:step.id}))}
             </div>)}
           </details>}
@@ -236,8 +238,8 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
             {action(trial)}
           </details>}
           {home.pending.meditationCandidate && <details>
-            <summary>已掌握吐纳 · 补领 8 灵石</summary>
-            <p>本世未记下亲手吐纳。仅结清这笔任务奖，章赏仍由你另选。</p>
+            <summary>旧档补领 · 8 灵石</summary>
+            <p>只补发未领的任务奖，章赏仍可另选。</p>
             <button className="ink-action" disabled={busy} onClick={()=>settle({kind:'mastered-meditation'})}>确认补领 8 灵石</button>
           </details>}
         </div>

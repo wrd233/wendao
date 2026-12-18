@@ -10,6 +10,8 @@ import { advanceTeachingVisit, matchesTeachingVisit, startTeachingVisit, teachin
 type Live = GameState & {saveEpoch:number};
 export type JourneyGesture = TeachingEvent extends infer E ? E extends TeachingEvent ? Omit<E, 'key'|'seq'> : never : never;
 export interface GuideQuery extends Omit<NextQuery,'onboarding'|'mounted'> {
+  /** The existing tower UI observes attempts and equipment decisions as they happen. */
+  opening?: NextQuery['onboarding'];
   host?: TaskHost;
   reducedMotion?: boolean;
   /** Existing gameAttention from the same snapshot: do not recalculate it per badge. */
@@ -61,12 +63,12 @@ export function createJourneyGuide(getState:()=>Live) {
     bind()({ type:'pursuit-selected' });
     return true;
   }
-  function read({host = {}, reducedMotion = false, availability, ...query}:GuideQuery = {source:'home'}) {
+  function read({opening, host = {}, reducedMotion = false, availability, ...query}:GuideQuery = {source:'home'}) {
     const s = live();
     const target = query.target ?? pursuit?.target;
     // Opening a passive tab must not silently select a different goal.
     const q = {...query, target, source: !target && query.source === 'chapter' ? 'home' as const : query.source};
-    const observation = teachingObservations(visit,s);
+    const observation = opening ?? teachingObservations(visit,s);
     const evaluated = {...q,onboarding:observation};
     const resumed = pursuit && !query.target ? resumeTaskPursuit(s, s.saveEpoch, pursuit, host, evaluated) : null;
     let tasks = resumed?.ok ? resumed.result : readJourneyTasks(s, evaluated, host);
@@ -84,7 +86,7 @@ export function createJourneyGuide(getState:()=>Live) {
         postponed = false;
       }
     }
-    const teaching = assessTeaching(s,visit,q,postponed ? null : tasks.primary);
+    const teaching = assessTeaching(s,visit,q,postponed ? null : tasks.primary, observation);
     const busy = host.busy ?? (visit.native ? 'local-lesson' : visit.confirmation !== null ? 'confirmation' :
       visit.attempt?.outcome === null ? 'battle' : teaching.quiet === 'confirmation' ? 'confirmation' : null);
     // A host-owned transition suppresses both global and specialist invitations.
@@ -95,7 +97,7 @@ export function createJourneyGuide(getState:()=>Live) {
     const primary = busy || postponed || asked ? null : tasks.primary;
     // All surfaces render this ONE primary. The complete inventories below are pull-only.
     const accent = journeyAttentionFocus(primary, asked);
-    return {primary, route: primary ? tasks.route : null, attention:accent, badges:availability ? projectJourneyBadges(availability,primary,accent) : null,
+    return {primary, pending:tasks.pending, route: primary ? tasks.route : null, attention:accent, badges:availability ? projectJourneyBadges(availability,primary,accent) : null,
       readiness: busy ?? (postponed ? 'deferred' : asked ? 'local-help' : primary ? tasks.route.step : 'quiet'),
       pursuit, offers, teaching:exposed,
       // Required local owners remain addressable while a global lesson is silent.

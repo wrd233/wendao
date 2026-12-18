@@ -83,7 +83,7 @@ export function CloudSeat({ state, fill, gain, onMeditate, buttonRef, breath }: 
 }) {
   const rank = state.realmIndex;
   const robe = rank < 4 ? 'linen' : rank < 8 ? 'crane' : rank < 11 ? 'crown' : 'snow';
-  const percent = fill > 0 && fill < .01 ? '<1' : formatNumber(Math.floor(fill*100));
+  const percent = fill > 0 && fill < .01 ? '<1' : formatNumber(Math.floor(Math.min(1,fill)*100));
   return <button className="cloud-seat" ref={buttonRef} data-guide="dantian"
     aria-label={`吐纳引气，增加 ${formatNumber(gain)} 灵气，气海 ${percent}%`}
     onClick={onMeditate}>

@@ -17,7 +17,7 @@ const actions: Partial<Record<NextReason,string>> = {
   'chapter-boss':'挑战宿敌','chapter-choice':'选一份章赏',
   'chapter-won':'宿敌已败','chapter-realm':'先提升境界',
   'fixed-reward':'领取任务奖','reward-capacity':'为凝露留出位置','reward-system':'奖励所需的修行尚未开启',
-  'mastered-no-record':'已掌握吐纳，可补领任务奖',
+  'mastered-no-record':'本世还未亲手吐纳',
   'needs-tower-record':'先登塔，再拓印','needs-imprint':'留下塔层拓印',
   'needs-sect-proof':'先修宗道，再为宗门取名',
   'resource-gap':'先蓄灵气','system-locked':'尚未开启',
@@ -71,7 +71,7 @@ export function detailFor(d: NextDecision) {
 export function destination(d: NextDecision) {
   if (d.sheet?.startsWith('shell:dao:')) return '看阶碑';
   if (d.anchor==='breakthrough') return '看破境印';
-  if (d.anchor==='dantian') return '找到丹田';
+  if (d.anchor==='dantian') return d.reason==='mastered-no-record' ? '去吐纳一次' : '找到丹田';
   if (d.anchor==='tower-enter') return '去塔门';
   return d.system && d.status !== 'wait' ? '去'+SYSTEM_LABELS[d.system] : '查看仙途录';
 }

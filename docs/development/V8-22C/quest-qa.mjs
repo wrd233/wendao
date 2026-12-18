@@ -27,7 +27,9 @@ if(!['baseline','probe'].includes(phase)){
     await $('.quest-leaf select').selectOption({index});
     await use($('.quest-leaf summary').first(),'inspect journey');
 `+walk.slice(last);
-  walk = walk.replaceAll('.story-goal-list li','.quest-step').replaceAll('.story-goal-list','.quest-leaf')
+  walk = walk.replace("await use($('.story-goal-list li').nth(ix).locator('button'),",
+    "await use(target === 'meditate' && await $('.quest-leaf section button').first().innerText() === '去吐纳一次' ? $('.quest-leaf section button').first() : $('.story-goal-list li').nth(ix).locator('button'),")
+    .replaceAll('.story-goal-list li','.quest-step').replaceAll('.story-goal-list','.quest-leaf')
     .replace('.story-goal-title','span').replace('.story-chapter-card summary','.quest-leaf summary:first-of-type')
     .replace("await use('.quest-leaf summary:first-of-type'", "await use($('.quest-leaf summary').first()")
     .replace("const actChoice = async which => use(",`const actChoice = async which => {

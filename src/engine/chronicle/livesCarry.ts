@@ -1,5 +1,5 @@
 import { Object_entries, Object_fromEntries, Object_hasOwn } from '../../data/natalCraft/builtinRules';
-import { K_affixes, K_alchemy, K_boundSwordSpirits, K_caveGrid, K_epochInheritance, K_epochOriginal, K_filter, K_flatMap, K_floor, K_history, K_includes, K_inheritedRelicIds, K_inscription, K_items, K_length, K_lifeDoctrine, K_lifeManualTowerWave, K_lives, K_origin, K_originalId, K_ownedRelics, K_pendingRelicRoll, K_realmIndex, K_refinement, K_refiningTrial, K_reincarnationCount, K_relicAffixes, K_relicId, K_relicInscriptions, K_relicLifetime, K_relicRefineLevels, K_relicSpiritExp, K_relicStars, K_signatures, K_slice, K_source, K_species, K_spirit, K_stars, K_start, K_starterReplicaIds, K_students, K_swordSpirit, K_weaponForgeTier, V_relic } from '../../data/natalCraft/compactKeys';
+import { K_affixes, K_alchemy, K_boundSwordSpirits, K_caveGrid, K_epochInheritance, K_epochOriginal, K_filter, K_flatMap, K_floor, K_history, K_includes, K_inheritedRelicIds, K_inscription, K_items, K_length, K_lifeDoctrine, K_lifeManualTowerWave, K_lives, K_origin, K_originalId, K_ownedRelics, K_pendingRelicRoll, K_realmIndex, K_refinement, K_refiningTrial, K_reincarnationCount, K_relicAffixes, K_relicId, K_relicInscriptions, K_relicLifetime, K_relicRefineLevels, K_relicSpiritExp, K_relicStars, K_signatures, K_source, K_species, K_spirit, K_stars, K_start, K_starterReplicaIds, K_students, K_swordSpirit, K_weaponForgeTier, V_relic } from '../../data/natalCraft/compactKeys';
 import {ambiguous23,body23,readLifetime,resolveOriginal} from '../natalCraft/lifetime/core';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { IMMORTAL_REALM_INDEX } from '../../data/realms';
@@ -48,11 +48,19 @@ export function keepsake(s: GameState, p: Pupil, id: string, originalId?:string)
   const selected=s[K_relicLifetime]?resolveOriginal(readLifetime(s),originalId??id):null;
   const provenance=selected?.[K_source];
   const find = s[K_lives]?.finds?.[id];
+  const tower = provenance?.match(/^(tower|sweep):(\d+):/);
+  let origin = '早年所得，来处未记';
+  if (tower || (!selected && find)) {
+    const floor = tower ? Number(tower[2]) : find!.floor;
+    const year = find?.floor === floor && (!selected || s.relicLifetime?.items.filter(o=>o.species===id).length===1)
+      ? '天地' + find.year + '年，' : '';
+    origin = year + (tower?.[1] === 'sweep' ? '扫荡' : '') + '锁妖塔第' + floor + '层所得';
+  } else if (provenance?.startsWith('arena:')) origin = '擂台论道所得';
   const inscription = selected?selected[K_inscription]:s[K_relicInscriptions][id];
   const affixes = selected?selected[K_affixes]:s[K_relicAffixes][id];
   return {
     uid: p.id + ':' + id, ...(selected&&{[K_originalId]:selected.id}), id, name: RELIC_MAP[id].name, year: worldYear(s),
-    [K_origin]: provenance&&provenance!=='unknown'?provenance[K_slice](0,64):!selected&&find ? '天地' + find.year + '年，锁妖塔第' + find[K_floor] + '层所得' : '早年所得，来处未记',
+    [K_origin]: origin,
     [K_stars]: selected?.[K_stars]??s[K_relicStars][id] ?? 1, [K_refinement]: selected?.refine??s[K_relicRefineLevels][id] ?? 0,
     [K_spirit]: selected?.[K_spirit]??s[K_relicSpiritExp][id] ?? 0, forge: selected?.forge??s[K_weaponForgeTier][id] ?? 0,
     ...(inscription && { [K_inscription]: { ...inscription } }),

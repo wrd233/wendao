@@ -10,8 +10,9 @@ import { equipmentPatch } from '../gearSetEngine';
 import { advanceIdleProduction, calculateOfflineProgress } from '../offlineEngine';
 import { prestigeBreakdown, resetMortalLife } from '../prestigeEngine';
 import { createInitialState, parseSave, serializeSave } from '../saveEngine';
+import { readLifetime } from '../natalCraft/lifetime/core';
 import { actLives, readLives, type LivesAction } from './lives';
-import { afterDissolution, markSignatures } from './livesCarry';
+import { afterDissolution, keepsake, markSignatures } from './livesCarry';
 import { elapseLives, hasLivesMail, worldYear, YEAR_SEC } from './livesClock';
 import { answerTiandao, pendingTiandao } from './tiandaoProtocol';
 
@@ -339,6 +340,21 @@ describe('故山再访、习得与历史核验', () => {
 });
 
 describe('原生世界入口', () => {
+  it.each([
+    ['tower:11:0:0:tower:11:legacy-due:0','锁妖塔第11层所得'],
+    ['sweep:23:0:0:sweep:23:1','扫荡锁妖塔第23层所得'],
+    ['arena:lu_qingsong:0:0:arena:lu_qingsong:full:linked','擂台论道所得'],
+    ['unknown','早年所得，来处未记'],
+  ])('礼物只显示对应原物的中文来历 %s', (source, expected) => {
+    const s=step(senior(),admit);
+    const relicLifetime=readLifetime(s);
+    const item=relicLifetime.items.find(o=>o.species===sword)!;
+    item.source=source;
+    relicLifetime.items.push({...item,id:'r999',source:'tower:99:year:1'});
+    const gift=keepsake({...s,relicLifetime},s.lives!.students[0],sword,item.id);
+    expect(gift.origin).toBe(expected);
+    expect(gift.originalId).toBe(item.id);
+  });
   it('塔获才记来处；已赠保底不重发；亲传经正常兵解、择命、学习与重读', () => {
     const get = store.getState;
     store.setState({ ...fresh(), realmIndex: 6 });
