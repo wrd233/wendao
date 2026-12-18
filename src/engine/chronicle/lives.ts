@@ -1,3 +1,4 @@
+import {rememberOriginal24} from '../natalCraft/lifetime/journal';
 import {readLifetime,projectLifetime,resolveOriginal} from '../natalCraft/lifetime/core';
 import { EQUIPMENT_SLOTS } from '../../data/gearSets';
 import { TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
@@ -105,7 +106,18 @@ export function actLives(s: GameState, a: LivesAction): Partial<GameState> | nul
     if (!echo || (a.type === 'visit' ? !!echo.met : !echo.met || !!echo.learned)) return null;
     const visit = a.type === 'visit' ? { met: year, metLife: life } :
       { ...book.visits[a.id], learned: year, learnedLife: life };
-    return {
+    // Only a recorded in-person meeting with this pupil and this signed gift.
+    // Reading the echo, meeting another pupil, or opening the later letter is not a reunion.
+    let reunion: Partial<GameState> = {};
+    if (a.type==='visit' && !echo.dead && echo.student.gift && s.relicLifetime) {
+      const gift=echo.student.gift, b=readLifetime(s);
+      const o=b.items.find(i=>i.id===(gift.originalId??'gift:'+gift.uid)&&i.species===gift.id&&i.owner==='pupil:'+echo.student.id);
+      if(o) {
+        rememberOriginal24(o,s,'reunion',echo.id);
+        reunion={relicLifetime:{...b,rev:b.rev+1}};
+      }
+    }
+    return { ...reunion,
       lives: { ...book, visits: { ...book.visits, [a.id]: visit } },
       ...(a.type === 'learn' && lesson(s, echo.student)),
     };
@@ -128,6 +140,7 @@ export function actLives(s: GameState, a: LivesAction): Partial<GameState> | nul
         const b=readLifetime(s),o=resolveOriginal(b,a.originalId??a.item);
         if(!o||o.species!==a.item||o.locked||o.holder!=='self'||o.owner!=='self'||o.phase!=='body')return null;
         p.gift.originalId=o.id;o.owner=o.holder='pupil:'+p.id;
+        rememberOriginal24(o,s,'gift',p.gift.uid);
         if(b.contract===o.id)b.contract=null;
         for(const slot of EQUIPMENT_SLOTS)if(b.slots[slot]===o.id)delete b.slots[slot];
         if(b.focus?.[o.species]===o.id)delete b.focus[o.species];

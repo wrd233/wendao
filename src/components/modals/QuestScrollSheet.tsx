@@ -1,4 +1,4 @@
-import { createJourneyGuide } from '../../engine/journeyGuidance/guide';
+import { journey as guide } from '../journeySession';
 import { practiceStatus } from '../../engine/practice';
 import { TermText } from '../glossary/TermText';
 import { ABYSS_START } from '../../data/abyss';
@@ -8,7 +8,7 @@ import { DAO_CLUE_TIERS, DAO_IDS, DAO_LADDER, DAO_ORDINALS } from '../../data/da
 import { daoPity, daoTier, daoTierStatus } from '../../engine/daoLadderEngine';
 import { daoSheetId } from '../layout/SingularityEntry';
 import { useState } from 'react';
-import { nextAction, type NextTarget, type NextDecision } from '../../engine/nextAction';
+import { type NextTarget, type NextDecision } from '../../engine/nextAction';
 import { previewChapterReward, type RewardRequest } from '../../engine/chapterRewards';
 import { useOpening } from '../opening';
 import { destination, titleFor, detailFor, guideFor, rewardProblem } from '../nextStep';
@@ -93,17 +93,20 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
   const clues = state.daoClues.filter(({ dao }) => visibleDaos.includes(dao));
 
   const opening = useOpening();
-  const [guide] = useState(() => createJourneyGuide(useGameStore.getState));
+
   const home = guide.read({source:'home',tracking,opening});
   const [tab,setTab] = useState<'now'|'main'|'dao'|'side'>('now');
   const [selectedId,setSelectedId] = useState<StoryChapterId>();
   const [notice,setNotice] = useState('');
   const [busy,setBusy] = useState(false);
   const primary = home.primary;
+  const later = primary && (primary.status==='claim'||primary.reason==='chapter-boss') &&
+    home.offers.available.find(({target})=>target.kind===primary.target.kind &&
+      'id' in target && 'id' in primary.target && target.id===primary.target.id);
   const currentId = primary?.target.kind === 'chapter' ? primary.target.id : undefined;
   const chapter = chapters.find(c=>c.id === (tab==='main' ? selectedId ?? currentId : currentId))
     ?? chapters.find(c=>!c.won) ?? chapters[chapters.length-1];
-  const explicit = (target: NextTarget) => nextAction(state,{source:'chapter',target}).primary;
+  const explicit = (target: NextTarget) => guide.read({source:'chapter',target,opening}).primary;
   const decision = tab === 'main' ? explicit({kind:'chapter',id:chapter.id}) : primary;
   const trial = tab==='main' ? explicit({kind:'trial'}) : null;
   const showReward = tab === 'main' || (tab === 'now' && currentId === chapter.id);
@@ -220,6 +223,9 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
                 ? '条件已齐，回仙山点破境印。' : '')}</small>
             </>}
             {action(decision)}
+            {tab==='now' && later && <button className="ink-action" onClick={()=>{
+              if(guide.defer(later.key))setNotice('本次暂缓，仍可在分卷查看。');
+            }}>稍后再看</button>}
             <div role="status">{notice}</div>
 
             {showReward && chapter.ready && chapterEnd()}

@@ -1,5 +1,6 @@
 import { Array_isArray, Object_assign, Object_entries, Object_hasOwn, Object_values } from '../../../data/natalCraft/builtinRules';
 import { K_affixes, K_awardReceipts, K_boundSwordSpirits, K_carryWitness, K_contract, K_entries, K_equippedBySlot, K_equippedRelics, K_eventKey, K_every, K_filter, K_flatMap, K_floor, K_history, K_holder, K_includes, K_innate, K_inscription, K_items, K_length, K_lives, K_methods, K_natalWeaponId, K_ownedRelics, K_owner, K_phantomRelicIds, K_phase, K_refinement, K_relicAffixes, K_relicId, K_relicInscriptions, K_relicLifetime, K_relicLockedAffix, K_relicRefineLevels, K_relicSpiritExp, K_relicStars, K_sectTeaching, K_slice, K_slots, K_source, K_sourceId, K_species, K_spirit, K_stars, K_starterReplicaIds, K_startsWith, K_students, K_swordSpirit, K_weaponForgeTier, V_absent, V_affixes, V_boundSwordSpirits, V_inscription, V_projection, V_relicAffixes, V_relicInscriptions, V_relicLockedAffix, V_relicRefineLevels, V_relicSpiritExp, V_relicStars, V_spirit, V_stars, V_string, V_swordSpirit, V_weaponForgeTier } from '../../../data/natalCraft/compactKeys';
+import { rememberOriginal24 } from './journal'
 import { EQUIPMENT_SLOTS } from '../../../data/gearSets'
 import { RELIC_MAP } from '../../../data/relicsAndTechniques'
 import type { GameState } from '../../../types/game'
@@ -10,6 +11,15 @@ export const inHand=(o:Original23)=>o[K_owner]===self&&o[K_holder]===self&&o[K_p
 export const body23=(o:Original23)=>inHand(o)&&o[K_phase]==='body'
 export const wearable23=(o:Original23)=>inHand(o)&&o.form===o[K_species]
 const own=(b:Lifetime23,k:string)=>b[K_items][K_filter](o=>o[K_species]===k&&inHand(o))
+// undefined: no proved carry. null: more than one candidate, never pick a sibling.
+export function awaitingOriginal24(b:Lifetime23|undefined,k:string) {
+ let match:Original23|undefined
+ for(const o of b?.items??[])if(o.species===k&&inHand(o)&&o.phase==='projection'&&o.carryWitness){
+  if(match)return null
+  match=o
+ }
+ return match
+}
 export const ambiguous23=(s:{relicLifetime?:Lifetime23},k:string)=>
  !!s[K_relicLifetime]&&own(s[K_relicLifetime],k)[K_length]>1
 export function resolveOriginal(b:Lifetime23,id:string){
@@ -85,8 +95,34 @@ export function readLifetime(s:GameState):Lifetime23 {
   if(k){const unique=resolveOriginal(b,k);if(unique&&wearable23(unique)&&!Object_values(b[K_slots])[K_includes](unique.id))b[K_slots][slot]=unique.id}
  }
  if(initial&&s[K_natalWeaponId])b[K_contract]=resolveOriginal(b,s[K_natalWeaponId])?.id??null
+ // The old sword art kept a species flag. Only a single identifiable body may
+ // inherit it: a different twin/gift/replica must not become a nine-guard blade.
+ for(const k of s.swordTrials?.nineThunderRelics??[]){
+  const rows=b.items.filter(o=>o.species===k)
+  if(rows.some(o=>o.guardedNine)||b.unassignedNine?.includes(k))continue
+  if(rows.length===1&&(rows[0].phase==='body'||rows[0].carryWitness&&rows[0].phase==='projection'))rows[0].guardedNine=true
+  else if(Object.hasOwn(RELIC_MAP,k))(b.unassignedNine??=[]).push(k)
+ }
  const oath=b[K_contract]&&b[K_items].find(o=>o.id===b[K_contract]);if(oath)oath.bonded=true
  return b
+}
+// Project only the exact represented object to the unchanged species-keyed sword
+// battle/ladder API. The receipt on the original survives every change of seats.
+function guardProjection(s:GameState,b:Lifetime23){
+ const prior=s.swordTrials?.nineThunderRelics
+ if(!prior)return
+ const slots=Object.values(b.slots)
+ const present=[...new Set(b.items.filter(o=>o.guardedNine).map(o=>o.species))].filter(k=>{
+  const actual=b.items.find(o=>o.species===k&&slots.includes(o.id))??
+    b.items.find(o=>o.species===k&&o.id===b.contract)??represented(b,k)
+  return actual?.guardedNine&&wearable23(actual)&&(actual.phase==='body'||actual.carryWitness)
+ })
+ if(prior.length!==present.length||prior.some(k=>!present.includes(k)))return {...s.swordTrials,nineThunderRelics:present}
+}
+export function reconcileGuardView24(s:GameState):GameState{
+ if(!s.relicLifetime||(!s.swordTrials?.nineThunderRelics?.length&&!s.relicLifetime.items.some(o=>o.guardedNine)))return s
+ const b=readLifetime(s),trials=guardProjection(s,b)
+ return trials?{...s,relicLifetime:b,swordTrials:trials}:s
 }
 export function projectLifetime(s:GameState,b:Lifetime23):Partial<GameState>{
  const still=new Set(b[K_items][K_filter](o=>o[K_owner]===self&&o[K_phase]!==V_absent&&(o[K_holder]===self||o[K_holder]?.[K_startsWith]('sect:'))).map(o=>o[K_species]))
@@ -96,6 +132,7 @@ export function projectLifetime(s:GameState,b:Lifetime23):Partial<GameState>{
    [K_natalWeaponId]:b[K_items].find(o=>o.id===b[K_contract]&&wearable23(o)&&(o[K_phase]==='body'||o[K_phase]===V_projection&&o[K_carryWitness])&&!b[K_items].some(i=>i.id!==o.id&&i[K_species]===o[K_species]&&Object_values(b[K_slots])[K_includes](i.id)))?.[K_species]??null,
    [K_phantomRelicIds]:[...still][K_filter](k=>own(b,k)[K_every](o=>o[K_phase]===V_projection)&&own(b,k)[K_length]>0),
    [K_starterReplicaIds]:[...s[K_starterReplicaIds][K_filter](k=>!Object_hasOwn(RELIC_MAP,k)),...[...still][K_filter](k=>own(b,k)[K_length]>0&&own(b,k)[K_every](o=>o[K_phase]==='replica'))]}
+ const guards=guardProjection(s,b);if(guards)patch.swordTrials=guards
  for(const [field,key] of [[V_relicStars,V_stars],[V_relicRefineLevels,'refine'],[V_relicSpiritExp,V_spirit],[V_weaponForgeTier,'forge'],[V_relicInscriptions,V_inscription],[V_relicLockedAffix,'lockedAffix'],[V_boundSwordSpirits,V_swordSpirit],[V_relicAffixes,V_affixes]] as const){
   const table:Record<string,unknown>={...s[field]}
   for(const k of new Set([...s[K_ownedRelics],...still])){
@@ -117,19 +154,22 @@ export function noteAward23(before:GameState,patch:Partial<GameState>,ids:readon
  for(const [i,k] of ids[K_entries]()){
   if(!Object_hasOwn(RELIC_MAP,k)||!after[K_ownedRelics][K_includes](k))continue
   const a=own(b,k)
-  if(a.some(o=>o[K_phase]==='body'))continue
-  const old=a[K_length]===1?a[0]:undefined
-  if(old?.[K_phase]===V_projection&&old[K_carryWitness]){
-   old[K_phase]='body';delete old[K_carryWitness]
+  const waiting=awaitingOriginal24(b,k)
+  if(waiting){
+   waiting.phase='body';delete waiting.carryWitness
+   rememberOriginal24(waiting,before,'redeem',origin?origin.source+':'+origin.sourceId+':'+origin.eventKey:'unknown')
    if(origin){
     const key=[origin[K_source],origin[K_sourceId],origin[K_eventKey]].join(':')
     if(key[K_length]<=160&&new TextEncoder().encode(key).byteLength<=160&&!b[K_awardReceipts]?.[K_includes](key))b[K_awardReceipts]=[...(b[K_awardReceipts]??[])[K_slice](-255),key]
    }
    changed=true;continue
   }
+  if(a.some(o=>o[K_phase]==='body'))continue
+  const old=a[K_length]===1?a[0]:undefined
   const source=origin&&['tower','arena','sweep'][K_includes](origin[K_source])&&typeof origin[K_sourceId]===V_string&&origin[K_sourceId][K_length]<=80&&typeof origin[K_eventKey]===V_string&&origin[K_eventKey][K_length]<=160?origin[K_source]+':'+origin[K_sourceId]+':'+origin[K_eventKey]+':'+i:'unknown'
   if(source!=='unknown'&&b[K_items].some(o=>o[K_source]===source))continue
   const o=newOriginal(b,k,source);b.seq++
+  rememberOriginal24(o,before,'acquire',source)
   if(old){old[K_phase]=V_absent;old[K_holder]=null
     for(const slot of EQUIPMENT_SLOTS)if(b[K_slots][slot]===old.id)b[K_slots][slot]=o.id
     if(b[K_contract]===old.id)b[K_contract]=null
@@ -137,5 +177,7 @@ export function noteAward23(before:GameState,patch:Partial<GameState>,ids:readon
   if(!old||old[K_phase]===V_absent)withLegacy(after,o)
   b[K_items].push(o);changed=true
  }
- return changed?{[K_relicLifetime]:{...b,rev:b.rev+1}}:{}
+ if(!changed)return {}
+ const guards=guardProjection(after,b)
+ return {[K_relicLifetime]:{...b,rev:b.rev+1},...(guards&&{swordTrials:guards})}
 }

@@ -1,7 +1,7 @@
 import { Array_from, Array_isArray, JSON_parse, JSON_stringify, Math_max, Math_min, Number_isFinite, Number_isInteger, Number_isSafeInteger, Object_entries, Object_fromEntries, Object_hasOwn, Object_keys } from '../data/natalCraft/builtinRules';
 import { K_abyssBestWave, K_activeDestinyId, K_activeSchoolId, K_activeSingularities, K_alchemy, K_ascensionCount, K_ascensionResult, K_ascensionTrial, K_awakenedSingularities, K_battlePillSlots, K_bestTowerWave, K_blockedBossWave, K_bodyTemperExp, K_bossBreakStacks, K_boundSwordSpirits, K_caveGrid, K_charCodeAt, K_clearedRivalSects, K_clearedRivalStages, K_clones, K_completed, K_crossRealmRecords, K_daoEssence, K_daoEvidence, K_daoFruits, K_daoTiers, K_deductionPoints, K_deductionPointsEarned, K_discoveredCodex, K_epochInheritance, K_equippedGrimoire, K_equippedRelics, K_equippedTechniques, K_everAwakenedSingularities, K_everDaoTiers, K_every, K_filter, K_firstClearedVeins, K_gacha, K_gear_soul, K_heartDemon, K_hereditaryVeinId, K_historicalRelics, K_historicalTechniques, K_immortalRank, K_immortalReforge, K_immortalSource, K_imprintedSweepWave, K_includes, K_inheritedRelicIds, K_inheritedSpiritFire, K_lastSavedAt, K_legacyV20Privileges, K_length, K_lifeDoctrine, K_lifeManualTowerWave, K_lifeNumber, K_lifeStartCodexCount, K_lives, K_mainTechniqueId, K_natalWeaponId, K_nextState, K_nineThunderRelics, K_ownedRelics, K_pendingDestinyChoices, K_pendingOfflineSummary, K_pendingRelicRoll, K_phantomRelicIds, K_pocketCores, K_realmIndex, K_realmSubStage, K_refiningResult, K_refiningTrial, K_reforgeStones, K_reincarnationChronicle, K_reincarnationCount, K_relicAffixes, K_relicEssence, K_relicId, K_relicInscriptions, K_relicLifetime, K_relicLockedAffix, K_relicRefineLevels, K_relicSpiritExp, K_relicStars, K_relic_wooden_sword, K_round, K_schemaVersion, K_schoolRank, K_screenShakeEnabled, K_sectCauldronLife, K_sectLegacyElders, K_sectLegacyPending, K_sectLegacySupplies, K_sectRts, K_sectSteles, K_sectTeaching, K_sect_court, K_slice, K_spirit, K_spiritStones, K_starterReplicaIds, K_status, K_stones, K_swordGrimoire, K_swordTrials, K_tamedSwordSpirits, K_tech_qingyun_sword, K_techniqueBranch, K_techniqueManuals, K_techniqueMasteryExp, K_techniqueRefineLevels, K_techniqueStars, K_thunderProof, K_tombCleared, K_towerAuto, K_towerInk, K_towerStartWave, K_trials, K_tribulation, K_tribulationFoundation, K_tribulationResult, K_unlockedMeridians, K_unlockedSystems, K_unlockedTalents, K_unlockedTechniques, K_weaponForgeTier, V_boolean, V_breakthrough, V_object, V_relic_wooden_sword, V_string, V_sword, V_tech_qingyun_sword } from '../data/natalCraft/compactKeys';
 import {validLifetime23,validRites23} from './natalCraft/lifetime/validate';
-import {readLifetime} from './natalCraft/lifetime/core';
+import {readLifetime,reconcileGuardView24} from './natalCraft/lifetime/core';
 import { checkLives } from './chronicle/livesRead';
 import { readTiandao } from './chronicle/tiandaoRead';
 import { initialTowerInk, readSavedTower } from './towerInkState';
@@ -305,7 +305,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
         return !Number_isInteger(tier) || tier < 0 || tier > DAO_LADDER[id].maxTier;
       })) return null;
     }
-    return loaded;
+    return reconcileGuardView24(loaded);
   } catch {
     return null;
   }

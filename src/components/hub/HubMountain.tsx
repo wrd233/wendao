@@ -7,7 +7,7 @@ import '../chronicle/StoryLamp.css';
 import { greaterBreakthroughGates } from '../../engine/tribulationEngine';
 import { meditationMastered } from '../../engine/questProgressFacts';
 import { useEffect } from 'react';
-import { useOpening } from '../opening';
+import { patchOpening, useOpening } from '../opening';
 import { lazy, Suspense, useCallback, useRef, useState, type CSSProperties } from 'react';
 import {
   Activity, Eye, ArrowRight, BookMarked, Backpack, Flame, Gem, Gift, Grid2X2, Hourglass,
@@ -44,6 +44,7 @@ const OpeningPrologue = lazy<React.ComponentType<OpeningProps>>(() =>
 const StoryHub = lazy(() => import('../chronicle/StoryHub'));
 const ChronicleBook = lazy(() => import('../chronicle/ChronicleBook'));
 const DaoPathSheet = lazy(() => import('../modals/DaoBodySheet').then(m => ({ default: m.DaoPathSheet })));
+const FirstGate = lazy(()=>import('../swordDeck/SpotlightCoach').then(m=>({default:m.SpotlightCoach})));
 const RetreatSealCase = lazy(() => import('../layout/RetreatActions').then(m => ({ default: m.RetreatSealCase })));
 
 const MountainRoutes = lazy(() => import('../world/MountainRoutes'));
@@ -152,11 +153,11 @@ export function HubMountain({
   useEffect(() => {
     if (firstBreath || reader || failed) return;
     let live = true;
-    import('./mountainGuide').then(module => { if (live) setReader(module); },
+    import('./mountainGuide').then(module => { if (live) { module.journey.beginNavigation()('hub','chosen'); setReader(module); } },
       () => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [firstBreath, reader, failed]);
-  const {primary, pending} = reader?.nextAction(state, {source:'home', tracking, onboarding}) ?? {};
+  const {primary, pending} = reader?.journey.read({source:'home', tracking, opening:onboarding}) ?? {};
   const early = !state.reincarnationCount && !state.ascensionCount && state.realmIndex <= 2 &&
     tracking === 'main' && !onboarding.dismissed && !onboarding.gear?.retriedTower;
   const questSignal = !!(pending && (pending.chapters.length || pending.fixed || pending.meditationCandidate ||
@@ -236,7 +237,7 @@ export function HubMountain({
 
   return (
     <>
-    <section className="hub-mountain" onLoadCapture={event => {
+    <section data-coach-scope="" className="hub-mountain" onLoadCapture={event => {
       const layer = event.target;
       if (!(layer instanceof HTMLImageElement)) return;
       if (layer.matches('.summit-stone, .summit-robe')) layer.dataset.arrived = '';
@@ -361,6 +362,10 @@ export function HubMountain({
         {(sheet === 'shell:letters' || sheet === 'shell:tiandao-letter') && <StoryHub openLetter={sheet === 'shell:tiandao-letter'} />}
       </Suspense>
 
+      {guide && tracking==='main' && !onboarding.dismissed && !state.realmIndex && !state.reincarnationCount &&
+        !state.ascensionCount && onboarding.gear?.retriedTower && goal.ready && !pursuit &&
+        <Suspense fallback={null}><FirstGate passive step="first-gate" title="灵气已满" selector=".hub-breakthrough-seal"
+          hint="轻点破境印，迈入下一重境界。" onSkip={()=>patchOpening({dismissed:true})}/></Suspense>}
       <div className="hub-dantian-anchor">
         {nextRealm && (goal.ready ? (
           <button
@@ -394,7 +399,7 @@ export function HubMountain({
             else onOpenSheet('shell:gates');
           }}>上界仙阶</button>
         )}
-        <div className="hub-dantian-core">
+        <div className="hub-dantian-core" data-first={firstBreath && !onboarding.dismissed || undefined}>
           {temperPulse > 0 && <span key={temperPulse} className="hub-temper-shockwave" aria-hidden="true" />}
 
           <CloudSeat state={state} breath={breath}

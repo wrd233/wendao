@@ -116,17 +116,20 @@ export function advanceRefining(state: GameState, elapsedSec: number): { nextSta
       const proof = inscription ? verifyWeaponClue({ ...state, ...clue }, 'refining') : {};
       const history=finishRite23(state,initial[K_companion23],!!inscription);
       let etched:Partial<GameState>={...history,[K_relicInscriptions]:inscription?{...state[K_relicInscriptions],[trial[K_relicId]]:inscription}:state[K_relicInscriptions]};
-      if(trial[K_original23]&&inscription){
-        const book=readLifetime({...state,...history}),subject=book[K_items].find(o=>o.id===trial[K_original23]&&o[K_species]===trial[K_relicId]&&body23(o));
+      // New or old single-body starts can carry an exact witness even without
+      // original23. Never give its fully hand-guarded inscription to a sibling.
+      const original=trial.original23??initial.companion23?.objects[0];
+      if(original&&inscription){
+        const book=readLifetime({...state,...history}),subject=book[K_items].find(o=>o.id===original&&o[K_species]===trial[K_relicId]&&body23(o));
         if(!subject)return {[K_nextState]:{[K_refiningTrial]:null},[K_result]:{[K_relicId]:trial[K_relicId],[K_inscription]:null},struck};
-        subject[K_inscription]=inscription;etched=projectLifetime(state,book);
+        subject[K_inscription]=inscription;if(completeNine)subject.guardedNine=true;etched=projectLifetime(state,book);
       }
       return {
         [K_nextState]: {
           ...clue, ...proof, ...etched,
           ...(inscription && trial.guardedByPlayer ? { [K_daoEvidence]: { ...state[K_daoEvidence], thunderInscribed: true } } : {}),
           [K_refiningTrial]: null,
-          ...(completeNine ? { [K_swordTrials]: { ...state[K_swordTrials],
+          ...(completeNine&&!original ? { [K_swordTrials]: { ...state[K_swordTrials],
             [K_nineThunderRelics]: [...new Set([...state[K_swordTrials][K_nineThunderRelics], trial[K_relicId]])],
           } } : {}),
         },

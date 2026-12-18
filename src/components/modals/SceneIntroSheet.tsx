@@ -1,3 +1,4 @@
+import {useEffect,useState} from 'react';
 import {
   Compass, Flame, Gem, Grid2X2, Landmark, Leaf, Mountain, RotateCcw, ScrollText,
   Shield, Sparkles, Star, Sword, UsersRound, Wind, Zap, type LucideIcon,
@@ -21,11 +22,11 @@ const STEP_NUMS = ['壹', '贰', '叁'] as const;
 type Lesson = readonly [first: string, second: string, third: string, ...tips: string[]];
 const LESSONS: Record<SceneIntroId, Lesson> = {
   gear: [
-    '点月下的兵器，看看它强在哪。',
-    '有第 2 把时，点剑架试换。绿字是变强，红字是变弱。',
-    '满意再点【换上主兵】，不换就保留原样。',
-    '点【查看与祭炼】看身上这把。其他装备和招式在【换装与功法】里。',
-    '亮星是星级，月边的光是器灵等级。品级从低到高是凡、灵、玄、天。',
+    '点【温养】，看强化一重需要多少灵石。',
+    '按印记选另一件，点【试穿】看谁会被换下。',
+    '先同敌试战，满意再确认。',
+    '点【器传】可题名。其他装备和招式在【换装与功法】里。',
+    '筑基后，带它实战，再点【立契】。同渡后回阁看雷痕。',
     '闲置兵器可炼成器魄，用来养本命。图鉴记录还在。'
   ],
   meridian: [
@@ -130,20 +131,21 @@ const LESSONS: Record<SceneIntroId, Lesson> = {
 
 // Select only a currently visible control. Some panels replace the stage while fighting.
 const practice: Partial<Record<SceneIntroId, [string, string]>> = {
-  gear: ['.moon-window, [data-guide="gear-inspect"]', '点开手中兵器，看看招式和当前加成。'],
+  gear: ['.zz .main:enabled, [data-guide="gear-inspect"]', '看清这件器物的用途与花费，确认前都可以收手。'],
+  prestige: ['[data-guide=prestige-rebirth], [data-guide=ascend-start], .ferry-stage button:enabled', '先看此世能留下什么，再决定去留。'],
   meridian: ['[data-inner-act=unseal]:enabled, .sea-core', '灵气够就冲开一穴，差一点就点丹田吐纳。'],
   combat: ['.vt-enter, [data-try-relic], [data-tower=rematch]', '看清对手再登塔。打完能试装，也能再战。'],
   arena: ['.arena-challenge-btn', '看过对手和加约风险，再决定要不要出战。'],
   school: ['[data-school-id], [data-seal]', '先看门规与所长，再决定拜入哪一门。'],
   talents: ['[data-guide=talents-palace]', '选一宫，看星位怎样相连。'],
-  cave: ['[data-guide=cave-grid]', '点一格看它与邻格如何相生。'],
+  cave: ['[data-guide=cave-grid] .cave-tile-action:enabled', '点一格看它与邻格如何相生。'],
   alchemy: ['.hearth', '看好火候，炉心转金时压炉。'],
   sect: ['[data-guide=sect-found], [data-guide=sect-map], [data-guide=sect-disciples]', '从山门看立宗条件，已有宗门可点灵脉查看归属。'],
   clones: ['.clone-tile, [data-guide=journey-wait]', '点开分身看差事，信札里能查去向。'],
   market: ['.hall-wish, [data-market-slot]', '看中哪一类宝物？点道心定偏好，或点货物看价钱。'],
   refining: ['.altar-relic', '点法宝可更换承雷之物，确认后才开炼。'],
   laws: ['[data-law-open]', '点开法则，看看织入要多少道韵。'],
-  codex: ['[data-guide=codex-collection]', '点一件藏品，看看从哪里寻来。'],
+  codex: ['[data-guide=codex-collection] .tile-grid button:enabled, .codex-volume-pill', '点一件藏品，看看从哪里寻来。'],
 };
 
 export function SceneIntroSheet({ scene, firstVisit = false, onClose }: {
@@ -153,9 +155,18 @@ export function SceneIntroSheet({ scene, firstVisit = false, onClose }: {
 }) {
   const { followGuide } = useSceneUi();
   const lessonTarget = practice[scene];
-  const canShow = lessonTarget && Array.from(document.querySelectorAll<HTMLElement>(
-    `.game-scene[data-scene="${scene}"] :is(${lessonTarget[0]})`
-  )).some(el => el.offsetWidth && !el.closest('dialog') && !el.matches(':disabled'));
+  const [canShow,enable]=useState(false);
+  useEffect(()=>{
+    if (!lessonTarget) return;
+    const root=document.querySelector<HTMLElement>(`.game-scene[data-scene="${scene}"]`);
+    if (!root) return;
+    const update=()=>enable(Array.from(root.querySelectorAll<HTMLElement>(lessonTarget[0]))
+      .some(el=>!!el.offsetWidth&&!el.closest('dialog')&&!el.matches(':disabled')));
+    const watch=new MutationObserver(update);
+    watch.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','hidden']});
+    update();
+    return ()=>watch.disconnect();
+  },[scene,lessonTarget]);
   const lore = SCENE_LORE[scene];
   const lesson = LESSONS[scene];
   const paper = { border: 0, background: 'none', boxShadow: 'none' };
@@ -192,7 +203,7 @@ export function SceneIntroSheet({ scene, firstVisit = false, onClose }: {
           </ul>
         </details>
       )}
-      {canShow && <button type="button" className="ink-primary scene-intro-enter" onClick={() => {
+      {canShow && lessonTarget && <button type="button" className="ink-primary scene-intro-enter" onClick={() => {
         onClose();
         const route = { system: scene, anchor: 'practice', selector: lessonTarget[0], hint: lessonTarget[1] };
         followGuide(route);

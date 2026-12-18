@@ -13,10 +13,15 @@ export const PHANTOM_STAGES = {
   4: { name: '真身', baseScale: 1 },
 } as const;
 
-export function phantomStage(state: PhantomState, relicId: string): PhantomStage {
-  if (!state[K_phantomRelicIds][K_includes](relicId)) return 4;
+export function phantomStage(state: PhantomState & Partial<Pick<GameState,'relicLifetime'|'equippedBySlot'>>, relicId: string, originalId?:string): PhantomStage {
+  // The inventory aggregate answers whether a species has any body. It cannot
+  // answer how real the other copy currently worn (or explicitly named) is.
+  const b=state.relicLifetime, by=state.equippedBySlot;
+  const uid=originalId??(b&&by&&Object.entries(b.slots).find(([seat])=>by[seat as keyof typeof by]===relicId)?.[1]);
+  const item=uid?b?.items.find(o=>o.id===uid&&o.species===relicId&&o.owner==='self'&&o.holder==='self'):undefined;
+  if (item?item.phase!=='projection':!state[K_phantomRelicIds][K_includes](relicId)) return 4;
   const realmStage = state[K_realmIndex] < 2 ? 1 : state[K_realmIndex] < 4 ? 2 : state[K_realmIndex] < 5 ? 3 : 4;
-  const refine = state[K_relicStars][relicId] === 5 ? state[K_relicRefineLevels][relicId] ?? 0 : 0;
+  const refine = (item?.stars??state[K_relicStars][relicId]) === 5 ? item?.refine??state[K_relicRefineLevels][relicId]??0 : 0;
   return Math_min(4, realmStage + Number(refine >= 3) + Number(refine >= 6) + Number(refine >= 10)) as PhantomStage;
 }
 

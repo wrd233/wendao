@@ -1,3 +1,4 @@
+import './dispatch.css';
 import type { LogEntry } from '../../types/game';
 import { InkSheet } from '../modals/InkSheet';
 

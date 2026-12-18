@@ -21,11 +21,11 @@ export interface TrailEvent {
 }
 interface Flight {
   id:number; root:number; bend:number; target:number|null; start:number; arrives:number
-  from:Point; via:Point; to:Point; radius:number; pct:number; poise:number; mechanism:string; crossed?:number
+  from:Point; via:Point; to:Point; radius:number; pct:number; poise:number; mechanism:string; crossed?:number; returning?:boolean; answersThreat?:boolean
 }
 export interface Channel {
   flights:Flight[]; log:TrailEvent[]; counter:number; last:number; reservoir:number
-  peak:number; overflow:number; lastSeen:number; knots:number; defused:number
+  peak:number; overflow:number; lastSeen:number; knots:number; defused:number; armedAt?:number; expiredWindows?:number
 }
 export const newChannel=():Channel=>({[K_flights]:[],log:[],counter:0,last:-10000,reservoir:0,peak:0,overflow:0,lastSeen:-1,knots:0,defused:0})
 const freezePoint=(p:Point):Readonly<Point>=>Object_freeze(point(p))
@@ -76,6 +76,11 @@ function choose(s:ArenaState,b:ChannelBuild, ev:InputBeat) {
   const living=active(s)
   const aim=b[K_shape].aim
   if(aim===V_origin)return ev[K_target]
+  if(aim==='relay'){
+    // Needs a real starting body and a *different* present body within the learned strand's reach.
+    const pivot=ev.target
+    return pivot&&ev.matched&&pivot.hp>0 ? nearest(pivot,living.filter(e=>e.id!==pivot.id&&inRange(pivot,e,4.7)))[0] : undefined
+  }
   if(aim==='threat'){
     const h=earliest(s)
     if(h)return living.find(e=>e.id===h[K_source])
@@ -86,10 +91,13 @@ function choose(s:ArenaState,b:ChannelBuild, ev:InputBeat) {
   return ordered.map(e=>({e,n:living[K_filter](o=>distance(o,e)<=2.65)[K_length]})).sort((a,d)=>d.n-a.n)[0]?.e
 }
 const names={bamboo:'竹折',iron:'玄铁复响',[K_filament]:'丝牵',mirror:'鉴返',vessel:'葫藏',seal:'镇印',robe:'衣纹'} as const
+function ready(s:ArenaState,c:Channel,b:ChannelBuild){
+  const t=b.trait,cadence=t==='swift'||t==='near'?-.20:t==='field'||t==='anvil'?.18:0
+  return s.tick-c.last>=CARRIERS[b.species].cd*(1+cadence)+b.shape.hold*30
+}
 function launch(s:ArenaState,c:Channel,b:ChannelBuild,ev:InputBeat,room:number){
-  const a=b[K_shape],{body,cd,reach}=CARRIERS[b[K_species]],t=b.trait
-  const cadence=t==='swift'||t==='near'?-.20:t==='field'||t==='anvil'?.18:0
-  if(s.tick-c.last<cd*(1+cadence)+a.hold*30)return
+  const a=b[K_shape],{body,reach}=CARRIERS[b[K_species]],t=b.trait
+  if(!ready(s,c,b))return
   c.last=s.tick
   const root=++c.counter,first=choose(s,b,ev)
   const beside=first&&a[K_branches]?nearest(first,active(s))[K_filter](e=>e.id!==first.id&&inRange(first,e,a.tether?4.7:2.8))[K_slice](0,a[K_branches]):[]
@@ -109,13 +117,16 @@ function launch(s:ArenaState,c:Channel,b:ChannelBuild,ev:InputBeat,room:number){
     const via={x:(from.x+to.x)*.5-u.y*curve,y:(from.y+to.y)*.5+u.x*curve}
     const n=1+beside[K_length]
     const share=n===1?1:i===0?.57:.43/(n-1)
+    // The hold was already banked before the warning. Do not wait another hold after release.
+    const delay=a.timing==='counterbeat'?0:a.hold*47
     const f:Flight={id:i,root,[K_target]:target?.id??null,bend:i,from:point(from),via,to,
-      [K_start]:s.tick,arrives:s.tick+span+i*9+a.hold*47,[K_radius]: radius,
+      [K_start]:s.tick,arrives:s.tick+span+i*9+delay,[K_radius]: radius,
       pct:pct*share,[K_poise]:(a[K_payload]==='native'?(body==='iron'||body==='seal'?3.5:2.35):.45)*share,
       mechanism:b.link==='storm-redirect'?'共鸣回引':b.link==='wood-ward'?'共鸣护持':b.link==='ground-seal'?'共鸣落印':names[body]+(b[K_source]===V_innate?'先天':a[K_payload]===V_thunder?'留雷':'原性')}
+    if(a.timing==='counterbeat'&&i===0&&target&&target.id===ev.target?.id)f.answersThreat=true
     emit(c,s,b,f,'launch',ev.why,f.from,target)
     if(!target||!ev.matched&&a.aim===V_origin){
-      emit(c,s,b,f,'miss',!target?'no-verified-target':'native-missed',f.to,target)
+      emit(c,s,b,f,'miss',!target?(a.aim==='relay'?'no-neighbour':'no-verified-target'):'native-missed',f.to,target)
       emit(c,s,b,f,'end','no-flight',f.to);continue
     }
     if(c[K_flights][K_length]>=room){ c.overflow++;emit(c,s,b,f,'end','flight-cap',from);continue}
@@ -129,7 +140,7 @@ function collide(s:ArenaState,e:ArenaEnemy,f:Flight,at:Point,share=1) {
   return impact(s, e, f.mechanism, f.pct*share, f[K_poise]*share, {at, [K_derived]: true})
 }
 function cross(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight) {
-  if(b[K_shape].route!==V_crossing||f.crossed!==undefined)return
+  if((!f.returning&&b[K_shape].route!==V_crossing)||f.crossed!==undefined)return
   const duration=f.arrives-f[K_start],t=(s.tick-f[K_start])/duration
   const from=bezier(f.from,f.via,f.to,Math_max(0,t-1/duration)),to=bezier(f.from,f.via,f.to,Math_min(1,t))
   const v=delta(from,to),n=dot(v,v)
@@ -139,12 +150,13 @@ function cross(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight) {
     return {e,u,at,d:distance(e,at)}
   })[K_filter](x=>x.d<=x.e[K_radius]+.19).sort((a,b)=>a.u-b.u||a.d-b.d||a.e.id-b.e.id)
   const first=candidates[0];if(!first)return
-  const hit=collide(s,first.e,f,first.at,.3)
+  const hit=collide(s,first.e,f,first.at,f.returning?1:.3)
   if(!hit)return
-  f.crossed=first.e.id;f.pct*=.7;f[K_poise]*=.7
-  emit(c,s,b,{...f,[K_target]:first.e.id},'hit','crossed-trajectory',first.at,first.e,hit[K_actual])
+  f.crossed=first.e.id
+  if(!f.returning){f.pct*=.7;f[K_poise]*=.7}
+  emit(c,s,b,{...f,[K_target]:first.e.id},'hit',f.returning?'folded-sweep':'crossed-trajectory',first.at,first.e,hit[K_actual])
 }
-function contact(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight){
+function contact(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight,continues=false){
   const target=s[K_enemies].find(e=>e.id===f[K_target])
   const body=CARRIERS[b[K_species]].body
   // A learned tether attenuates lateral error, never resurrects or follows another body for free.
@@ -160,7 +172,7 @@ function contact(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight){
       const h=collide(s,e,f,anchor,coeff)
       if(h)emit(c,s,b,{...f,[K_target]:e.id},'hit',e.id===f[K_target]?'released-at-seal':'inside-sealed-area',anchor,e,h[K_actual])
     }
-    emit(c,s,b,f,'end','vessel-spent',anchor);return
+    emit(c,s,b,f,'end','vessel-spent',anchor);return anchor
   }
   const reason=!target?'no-target':target.hp<=0?'target-died':s.tick<target[K_spawnTick]?'not-spawned':
     !inRange(anchor,target,f[K_radius])?'left-impact-area':null
@@ -175,24 +187,59 @@ function contact(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight){
         native&&['bamboo',V_filament,'seal'][K_includes](body)?(body===V_filament||b[K_shape].tether?-.72:1.12):0
       if(push){Object_assign(target,bounded(offset(target,toward(s[K_player],target),push)));c.knots++}
     }
-    if(target.hp>0&&native&&b[K_shape].trigger==='ward'){
-        const h=s[K_hazards].find(h=>h[K_source]===target.id && (h.white||target.role!=='王') && !h.barrage &&
-          h.end-s.tick<=60 && touches(h,s[K_player]))
+    if(target.hp>0&&(f.answersThreat||native&&b[K_shape].trigger==='ward')){
+        // One prepared main strand may spoil its *own*, still open, parryable telegraph;
+        // it cannot cancel another enemy's attack, an unavoidable barrage or the boss's red cast.
+        const h=s[K_hazards].find(h=>(!f.answersThreat||h.start===f.start)&&h[K_source]===target.id && (h.white||target.role!=='王') && !h.barrage &&
+          (f.answersThreat?h.end>=s.tick:h.end-s.tick<=60) && touches(h,s[K_player]))
         if(h){s[K_hazards]=s[K_hazards][K_filter](hh=>hh!==h);c.defused++;emit(c,s,b,f,'pass','intercepted-locked-threat',h.to,target)}
     }
   }
-  emit(c,s,b,f,'end','discharged',anchor,target)
+  if(!continues)emit(c,s,b,f,'end','discharged',anchor,target)
+  return anchor
+}
+// Same physical strand, no child trigger. The crease spends 55% on the sealed endpoint,
+// then its other 45% may contact one separate body on a mirrored sweep back to the launch
+// position. Both portions burn on a miss; no homing to an empty point or refund.
+function foldBack(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight):Flight {
+  const turn=contact(s,c,b,{...f,pct:f.pct*.55,poise:f.poise*.55},true)
+  const back={...f,returning:true,from:turn,to:f.from,
+    via:{x:f.from.x+turn.x-f.via.x,y:f.from.y+turn.y-f.via.y},
+    start:s.tick,arrives:s.tick+Math.max(1,f.arrives-f.start-(b.shape.timing==='counterbeat'?0:b.shape.hold*47)),pct:f.pct*.45,poise:f.poise*.45}
+  emit(c,s,b,back,'pass','fold-at-seal',back.from)
+  return back
+}
+// Store one verified native contact, not a queue. Only a later newly opened threat touching
+// the player releases it. While armed, further hits do not refresh the clock or build energy.
+function counterbeat(s:ArenaState,c:Channel,b:ChannelBuild,hits:readonly ArenaHit[]):InputBeat|undefined {
+  if(c.armedAt!==undefined){
+    if(s.tick<=c.armedAt)return
+    if(s.tick-c.armedAt>54+b.shape.hold*36){
+      delete c.armedAt;c.expiredWindows=(c.expiredWindows??0)+1;return
+    }
+    const h=s.hazards.find(h=>h.start===s.tick&&!h.barrage&&touches(h,s.player))
+    const target=h&&s.enemies.find(e=>e.id===h.source&&e.hp>0&&e.spawnTick<=s.tick)
+    if(target){delete c.armedAt;return {target,from:point(s.player),at:point(target),why:'stored-beat-met-threat',matched:true}}
+  }else if(hits.length&&ready(s,c,b)){
+    const ev=beat(s,c,b,hits.filter(h=>h.actual>0&&h.target>0))
+    if(ev?.matched&&ev.target&&ev.target.hp>0)c.armedAt=s.tick
+  }
 }
 /** The hook runs AFTER one real 120 Hz step, only while both sides are alive. No posthumous rescue/hit. */
 export function stepChannel(s:ArenaState,c:Channel,b:ChannelBuild,hits:readonly ArenaHit[],room=FLIGHT_CAP){
   if(s[K_status]!=='running'){
     for(const f of c[K_flights])emit(c,s,b,f,'end','arena-closed',point(s[K_player]))
-    c[K_flights]=[];return
+    c[K_flights]=[];delete c.armedAt;return
   }
   const kept:Flight[]=[]
   for(const f of c[K_flights]){
     cross(s,c,b,f)
-    if(s.tick===f.arrives){contact(s,c,b,f);continue}
+    if(s.tick===f.arrives){
+      if(f.returning)emit(c,s,b,f,'end',f.crossed===undefined?'empty-return':'fold-spent',f.to)
+      else if(b.shape.route==='fold')kept.push(foldBack(s,c,b,f))
+      else contact(s,c,b,f)
+      continue
+    }
     if(s.tick===f[K_start]+Math_floor((f.arrives-f[K_start])/2)){
       const at=bezier(f.from,f.via,f.to,.5)
       emit(c,s,b,f,'pass','in-transit',at)
@@ -201,6 +248,6 @@ export function stepChannel(s:ArenaState,c:Channel,b:ChannelBuild,hits:readonly 
   }
   c[K_flights]=kept
   if(s[K_enemies][K_every](e=>!e.hp))return
-  const ev=beat(s,c,b,hits)
+  const ev=b.shape.timing==='counterbeat'?counterbeat(s,c,b,hits):beat(s,c,b,hits)
   if(ev)launch(s,c,b,ev,room)
 }

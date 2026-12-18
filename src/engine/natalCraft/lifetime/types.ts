@@ -1,5 +1,6 @@
 import type { EquipmentSlot } from '../../../data/gearSets'
 import type { GameState } from '../../../types/game'
+import type { Memory24 } from './journal'
 import type { Shape } from '../combat/shaping'
 
 export type Rite23 = 'breakthrough'|'refinery'|'ascension'
@@ -9,9 +10,9 @@ export interface Original23 {
  source:string; innate:string;form:string;name?:string;locked?:true;bonded?:true; used:number;stars:number;refine:number;spirit:number;forge:number;
  enhance?:number;quality?:number; inscription?:GameState['relicInscriptions'][string]; affixes?:GameState['relicAffixes'][string]; lockedAffix?:0|1;
  swordSpirit?:GameState['boundSwordSpirits'][string];scars:Scar23[];
- installed?:{shape:Shape;sources:string[]}; carryWitness?:true;
+ guardedNine?:true; journal?:Memory24[]; installed?:{shape:Shape;sources:string[]}; carryWitness?:true;
 }
 export interface Lifetime23 {v:1;seq:number;rites:number;rev:number;items:Original23[];
- epochOriginal?:string; awardReceipts?:string[]; legacyRefine?:Record<string,number>; legacyRank?:Record<string,[number,number]>; legacyStars?:Record<string,number>; focus?:Record<string,string>; carry?:Record<string,string>; smith?:{seed:number;n:number;species?:string;target?:string;misses?:number};
+ unassignedNine?:string[]; epochOriginal?:string; awardReceipts?:string[]; legacyRefine?:Record<string,number>; legacyRank?:Record<string,[number,number]>; legacyStars?:Record<string,number>; focus?:Record<string,string>; carry?:Record<string,string>; smith?:{seed:number;n:number;species?:string;target?:string;misses?:number};
  slots:Partial<Record<EquipmentSlot,string>>;contract:string|null;methods:string[]}
 export interface Witness23 {id:string;kind:Rite23;target:string;life:number;objects:string[];seq:number}

@@ -64,8 +64,8 @@ export function collectRelics(state: RelicCollection, ids: readonly string[], or
   };
   const trustedMetadata = key ? origin : undefined;
   if (ids[K_length] && (trustedMetadata || state[K_relicLifetime]) && hasAwardContext(state)) {
-    const { [K_relicLifetime]: relicLifetime } = noteAward23(state, patch, ids, trustedMetadata);
-    if (relicLifetime) return { ...patch, [K_relicLifetime]: relicLifetime };
+    const recorded = noteAward23(state, patch, ids, trustedMetadata);
+    if (recorded.relicLifetime) return { ...patch, ...recorded };
   }
   return patch;
 }

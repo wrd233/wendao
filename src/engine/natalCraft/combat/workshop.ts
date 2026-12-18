@@ -19,13 +19,13 @@ export function openWorkshop(s:GameState,l:Ledger):Workshop {
   for(const id of herbs){const n=s.herbs[id]??0;if(!Number.isSafeInteger(n)||n<0)throw Error('材料数有误');budget[id]=n}
   return {schema:'natal-shapes/1',scope:l.header.scope,budget,spent:{},items:{},log:[]}
 }
-export function shapeFromLedger(s:GameState,l:Ledger,who:string,object:string,shape:Shape){
-  return previewShape(s,participantForBattle(l,s,object,who)?readCraftFacts(l,object):null,who,readPersonMethods(l,who),shape)
+export function shapeFromLedger(s:GameState,l:Ledger,who:string,object:string,shape:Shape,prior?:CraftBuild){
+  return previewShape(s,participantForBattle(l,s,object,who)?readCraftFacts(l,object):null,who,readPersonMethods(l,who),shape,prior)
 }
 export interface ShapeProposal {id:string;who:string;object:string;shape:Shape;fingerprint:string;prior:CraftBuild|null; cost:Amounts; gain:CraftBuild|null; issues:readonly string[]}
 export function quoteShape(s:GameState,l:Ledger,w:Workshop,who:string,object:string,choice:Shape,id:string):ShapeProposal {
-  const v=shapeFromLedger(s,l,who,object,choice)
   const prior=(Object.hasOwn(w.items,object)?w.items[object]?.build:null)??null
+  const v=shapeFromLedger(s,l,who,object,choice,prior??undefined)
   const rights=readCraftFacts(l,object)?.activeThunderSources??[]
   // A shape already installed is not a purchase, even when its last herb has been used.
   const same=!!(prior && (v.ok || v.issues.every(x=>x==='material')) &&
@@ -41,7 +41,7 @@ export function quoteShape(s:GameState,l:Ledger,w:Workshop,who:string,object:str
   // confuse a transaction reordering with a changed material, source right, target, or transaction.
   const workshopHead=w.log.map(entry=>[entry.id,entry.who,entry.object,forgeKey23(entry.after.build),entry.after.debited])
   const fingerprint=JSON.stringify([w.scope,workshopHead,headOf(l),who,object,id,
-    choice ? [choice.payload,choice.trigger,choice.aim,choice.hold,choice.branches,choice.tether,choice.route??'sealed'] : null,
+    choice ? [choice.payload,choice.trigger,choice.aim,choice.hold,choice.branches,choice.tether,choice.route??'sealed',choice.timing??'steady'] : null,
     prior&&forgeKey23(prior),v.ok?[v.build.signature,forgeKey23(v.build)]:null,
     cost,herbs.map(k=>[s.herbs[k]??0,w.budget[k],w.spent[k]??0]),issues])
   return {id,who,object,shape:v.ok?canonicalShape23(choice):structuredClone(choice),fingerprint,prior,cost:{...cost},gain:v.ok?v.build:null,issues}

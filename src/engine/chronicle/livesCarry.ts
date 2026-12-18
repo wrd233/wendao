@@ -11,7 +11,7 @@ import type { Farewell, Garden, Keepsake, LivesState, Pupil, SavedLeaf, Signatur
 
 export const canGive = (s: GameState, id: string,originalId?:string) =>
   (!s[K_relicLifetime] || (originalId ? s[K_relicLifetime][K_items].some(o=>o.id===originalId&&o[K_species]===id&&body23(o)&&!o.locked) : !ambiguous23(s,id))) && Object_hasOwn(RELIC_MAP, id) && s[K_ownedRelics][K_includes](id) && !s[K_starterReplicaIds][K_includes](id)
-  && !isSectRelicGifted(s, id) && phantomStage(s, id) === 4 && (!s[K_inheritedRelicIds][K_includes](id)||(!!originalId&&!!s[K_relicLifetime]?.carry?.[id]&&s[K_relicLifetime].carry[id]!==originalId))
+  && !isSectRelicGifted(s, id) && phantomStage(s, id,originalId) === 4 && (!s[K_inheritedRelicIds][K_includes](id)||(!!originalId&&!!s[K_relicLifetime]?.carry?.[id]&&s[K_relicLifetime].carry[id]!==originalId))
   && !(s[K_epochInheritance]?.kind === V_relic && s[K_epochInheritance].id === id&&(!originalId||!s[K_relicLifetime]?.[K_epochOriginal]||s[K_relicLifetime][K_epochOriginal]===originalId))
   && s[K_pendingRelicRoll]?.[K_relicId] !== id && s[K_refiningTrial]?.[K_relicId] !== id;
 
