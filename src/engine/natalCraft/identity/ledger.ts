@@ -149,7 +149,8 @@ export function applyEvidence(l:Ledger,e:Event):Update {
          !['observed-now','acquisition','starter','restored-body'].includes(o.from))return rejected(l,'invalid-origin');
       const old=l.objects.find(x=>x.id===o.id||x.anchor===o.anchor);
       if(old)return same(l.journal.find(v=>v.t==='object'&&v.original.id===old.id),e)?unchanged(l):rejected(l,'origin-collision');
-      if(l.objects.some(x=>x.species===o.species&&x.holder===o.holder&&x.phase!=='absent'))return rejected(l,'ambiguous-live-species');
+      if(o.verifiedOriginal!==undefined&&o.verifiedOriginal!==o.id)return rejected(l,'bad-instance-witness');
+      if(l.objects.some(x=>x.species===o.species&&x.holder===o.holder&&x.phase!=='absent'&&(!o.verifiedOriginal||!x.verifiedOriginal)))return rejected(l,'ambiguous-live-species');
       return updated(note(l,e,{objects:[...l.objects,{...o}]}));
     }
     case 'veil':{

@@ -71,6 +71,7 @@ export type InkFlow = {
   shield: number; shieldUntil: number; leechAt: number
 }
 export type ArenaState = {
+  living?:import('./lifetime').LiveLane[];livePeak?:number
   flow: InkFlow
   config: ArenaLoadout
   setup: InkSetup; floor: { domain: number }; forecast: TowerForecast

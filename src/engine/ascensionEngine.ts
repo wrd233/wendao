@@ -1,3 +1,9 @@
+import { Math_ceil, Math_floor, Math_max, Math_min, Math_sqrt, Number_MAX_SAFE_INTEGER, Number_isFinite, Object_entries, Object_fromEntries, Object_hasOwn } from '../data/natalCraft/builtinRules';
+import { K_abyssBestWave, K_activeSchoolId, K_ascensionCount, K_ascensionResult, K_ascensionTrial, K_bestTowerWave, K_boundSwordSpirits, K_companion23, K_completed, K_daoEssence, K_daoEvidence, K_daoTiers, K_discoveredCodex, K_epochInheritance, K_epochOriginal, K_equippedRelics, K_filter, K_guard, K_heartDemon, K_holder, K_immortalRank, K_immortalSource, K_imprintedSweepWave, K_includes, K_inheritedRelicIds, K_inscription, K_items, K_legacyV20Privileges, K_length, K_lifeDoctrine, K_lightning, K_maxHp, K_ownedRelics, K_owner, K_pendingDestinyChoices, K_phantomRelicIds, K_phase, K_pocketCores, K_qiPerSec, K_rarity, K_realmIndex, K_realmSubStage, K_reincarnationChronicle, K_relicInscriptions, K_relicLifetime, K_remainingSec, K_sectTeaching, K_sect_court, K_source, K_species, K_spirit, K_spiritPerSec, K_spiritStones, K_starterReplicaIds, K_strikeTimeLeft, K_sweepMinWave, K_targetRealmIndex, K_trials, K_tribulationFoundation, K_unlockedSystems, K_unlockedTalents, K_upperRealm, V_ascension, V_relic } from '../data/natalCraft/compactKeys';
+import { retainFields } from './natalCraft/lifetime/retention';
+import {ambiguous23} from './natalCraft/lifetime/core';
+import {crossLife23} from './natalCraft/lifetime/carry';
+import {startRite23,finishRite23} from './natalCraft/lifetime/rites';
 import { hyperbolic, softcap } from './mathCurves';
 import { startingEquipment } from './gearSetEngine';
 import { goldenPill, realmTalentMilestones, talentPointGrant, towerTalentMilestones } from './talentEngine';
@@ -18,190 +24,180 @@ import { canSelectCalamity } from './karmaEngine';
 import { isSectRelicGifted } from './sectLegacyEngine';
 
 export function validEpochInheritance(state: Pick<GameState, 'ownedRelics' | 'relicInscriptions' | 'pocketCores'> &
-  Partial<Pick<GameState, 'sectTeaching'>>, choice: EpochInheritance | null) {
+  Partial<Pick<GameState, 'sectTeaching'|'relicLifetime'>>, choice: EpochInheritance | null, originalId?: string) {
   if (!choice) return null;
-  if (choice.kind === 'core') return state.pocketCores.some((core) => core.id === choice.id) ? choice : null;
+  if (choice.kind === 'core') return state[K_pocketCores].some((core) => core.id === choice.id) ? choice : null;
   const relic = RELIC_MAP[choice.id];
-  return relic && relic.rarity !== 'rare' && state.ownedRelics.includes(choice.id) &&
-    !!state.relicInscriptions[choice.id] && !isSectRelicGifted(state, choice.id) ? choice : null;
+  const selected = originalId && state[K_relicLifetime]?.[K_items].find(o=>o.id===originalId&&o[K_species]===choice.id&&o[K_owner]==='self'&&o[K_holder]==='self'&&o[K_phase]==='body');
+  if(ambiguous23(state,choice.id)&&!selected)return null;
+  return relic && relic[K_rarity] !== 'rare' && state[K_ownedRelics][K_includes](choice.id) &&
+    !!(selected?selected[K_inscription]:state[K_relicInscriptions][choice.id]) && !isSectRelicGifted(state, choice.id) ? choice : null;
 }
 
 export function inheritanceLabel(state: Pick<GameState, 'pocketCores'>, choice: EpochInheritance | null) {
   if (!choice) return null;
-  if (choice.kind === 'relic') return RELIC_MAP[choice.id]?.name ?? null;
-  const core = state.pocketCores.find((entry) => entry.id === choice.id);
+  if (choice.kind === V_relic) return RELIC_MAP[choice.id]?.name ?? null;
+  const core = state[K_pocketCores].find((entry) => entry.id === choice.id);
   return core ? `第 ${core.generation} 代洞天核` : null;
 }
 
 export function canStartAscension(state: GameState) {
-  return state.realmIndex === MAHAYANA_REALM_INDEX && state.realmSubStage === 2 && !state.pendingDestinyChoices.length && meetsBreakthroughRequirements(state);
+  return state[K_realmIndex] === MAHAYANA_REALM_INDEX && state[K_realmSubStage] === 2 && !state[K_pendingDestinyChoices][K_length] && meetsBreakthroughRequirements(state);
 }
 
 export function startAscension(state: GameState): AscensionTrial | null {
   if (!canStartAscension(state) || !state.ascensionMirrorCleared) return null;
-  const foundation = Math.min(24, Math.floor(state.tribulationFoundation * .6));
+  const foundation = Math_min(24, Math_floor(state[K_tribulationFoundation] * .6));
   const maxHp = ASCENSION_RITE.baseHp + foundation;
-  const { targetRealmIndex: _target, ...trial } = startTribulation(state);
+  const { [K_targetRealmIndex]: _target, [K_companion23]: _deferred, ...trial } = startTribulation(state);
   return {
-    ...trial, hp: maxHp, maxHp,
-    lawCharges: verifiedActiveLaws(state).length,
-    strain: state.activeSchoolId === 'jiuyou' || goldenPill(state) ? 0 : Math.max(0, Math.min(6, Math.floor(state.pillToxicity / 600 + state.heartDemon / 200)) - Math.floor(foundation / 6)),
-    inheritance: validEpochInheritance(state, state.epochInheritance),
+    ...trial, ...startRite23(state,V_ascension,String(state[K_ascensionCount]+1)), hp: maxHp, [K_maxHp]: maxHp,
+    lawCharges: verifiedActiveLaws(state)[K_length],
+    strain: state[K_activeSchoolId] === 'jiuyou' || goldenPill(state) ? 0 : Math_max(0, Math_min(6, Math_floor(state.pillToxicity / 600 + state[K_heartDemon] / 200)) - Math_floor(foundation / 6)),
+    inheritance: validEpochInheritance(state,state[K_epochInheritance],state[K_relicLifetime]?.[K_epochOriginal]),
   };
 }
 
 export const ascensionSpiritCost = (state: Pick<GameState, 'unlockedTalents'>) =>
-  Math.ceil(ASCENSION_RITE.spiritCost * (state.unlockedTalents.includes('thunder_ward') ? .65 : 1));
+  Math_ceil(ASCENSION_RITE.spiritCost * (state[K_unlockedTalents][K_includes]('thunder_ward') ? .65 : 1));
 
 export function guardAscension(state: GameState, guard: 'spirit' | 'relic' | 'law'): Pick<GameState, 'ascensionTrial' | 'spirit'> | null {
-  const trial = state.ascensionTrial;
-  if (!trial || trial.guard || trial.strikeTimeLeft > TRIBULATION_GUARD_WINDOW) return null;
+  const trial = state[K_ascensionTrial];
+  if (!trial || trial[K_guard] || trial[K_strikeTimeLeft] > TRIBULATION_GUARD_WINDOW) return null;
   if (guard === 'law') {
     if (trial.lawCharges < 1) return null;
-    return { ascensionTrial: { ...trial, guard, lawCharges: trial.lawCharges - 1 }, spirit: state.spirit };
+    return { [K_ascensionTrial]: { ...trial, [K_guard]: guard, lawCharges: trial.lawCharges - 1 }, [K_spirit]: state[K_spirit] };
   }
-  const defense = lightningGuard(trial, guard, state.spirit, ascensionSpiritCost(state));
-  return defense ? { ascensionTrial: defense.trial, spirit: defense.spirit } : null;
+  const defense = lightningGuard(trial, guard, state[K_spirit], ascensionSpiritCost(state));
+  return defense ? { [K_ascensionTrial]: defense.trial, [K_spirit]: defense[K_spirit] } : null;
 }
 
 export function advanceAscension(trial: AscensionTrial, seconds: number) {
-  const result = advanceLightning(trial, ASCENSION_RITE.lightning, seconds, trial.strain);
-  return { ...result, trial: { ...result.trial, strikeTimeLeft: Math.max(0, result.trial.strikeTimeLeft - result.remainingSec) } };
+  const result = advanceLightning(trial, ASCENSION_RITE[K_lightning], seconds, trial.strain);
+  return { ...result, trial: { ...result.trial, [K_strikeTimeLeft]: Math_max(0, result.trial[K_strikeTimeLeft] - result[K_remainingSec]) } };
 }
 
 export function ascensionReward(state: GameState, insight = 0) {
-  return Math.floor(34 + 4 * Math.sqrt(effectiveSweepWave(state.bestTowerWave)) +
-    3 * effectiveSweepWave(highestPocketGeneration(state)) + state.learnedLaws.length * 3 + insight * .75);
+  return Math_floor(34 + 4 * Math_sqrt(effectiveSweepWave(state[K_bestTowerWave])) +
+    3 * effectiveSweepWave(highestPocketGeneration(state)) + state.learnedLaws[K_length] * 3 + insight * .75);
 }
 
 export const UPPER_START_STONES = 30_000;
 export const CORE_RETENTION = .62;
 
 export function keepsAscendedSect(state: GameState) {
-  return (state.daoTiers.sect_court ?? 0) >= 5 || !!state.daoEvidence.sectTournamentWon;
+  return (state[K_daoTiers][K_sect_court] ?? 0) >= 5 || !!state[K_daoEvidence].sectTournamentWon;
 }
 
 function enterUpperRealm(state: GameState, base: GameState, choice: EpochInheritance | null): GameState {
-  const carriedRelics = choice?.kind === 'relic' ? [choice.id] : [];
-  const core = choice?.kind === 'core' ? state.pocketCores.find((entry) => entry.id === choice.id) : undefined;
-  const trials = { activeId: null, completed: state.trials.completed };
-  const ownedRelics = [...new Set([...base.ownedRelics, ...carriedRelics])];
+  const carriedRelics = choice?.kind === V_relic ? [choice.id] : [];
+  const core = choice?.kind === 'core' ? state[K_pocketCores].find((entry) => entry.id === choice.id) : undefined;
+  const trials = { activeId: null, [K_completed]: state[K_trials][K_completed] };
+  const ownedRelics = [...new Set([...base[K_ownedRelics], ...carriedRelics])];
   return {
     ...base,
     ...rebirthLegacy(state, base),
     ...talentPointGrant(base, realmTalentMilestones(IMMORTAL_REALM_INDEX) + towerTalentMilestones(ABYSS_START - 1)),
     ...retainRelicTraits(state, carriedRelics),
-    ...startingEquipment({ ...base, realmIndex: IMMORTAL_REALM_INDEX, trials, daoTiers: state.daoTiers, legacyV20Privileges: state.legacyV20Privileges }, [...base.equippedRelics, ...carriedRelics]),
-    realmIndex: IMMORTAL_REALM_INDEX,
-    unlockedSystems: [...REALMS[IMMORTAL_REALM_INDEX].unlocksSystems],
+    ...startingEquipment({ ...base, [K_realmIndex]: IMMORTAL_REALM_INDEX, [K_trials]: trials, [K_daoTiers]: state[K_daoTiers], [K_legacyV20Privileges]: state[K_legacyV20Privileges] }, [...base[K_equippedRelics], ...carriedRelics]),
+    [K_realmIndex]: IMMORTAL_REALM_INDEX,
+    [K_unlockedSystems]: [...REALMS[IMMORTAL_REALM_INDEX].unlocksSystems],
     activeTab: 'prestige',
-    qi: 42_000_000, spirit: 9500, spiritStones: UPPER_START_STONES, bestTowerWave: ABYSS_START - 1, imprintedSweepWave: ABYSS_START - 1,
-    ownedRelics, phantomRelicIds: carriedRelics.filter((id) => state.phantomRelicIds.includes(id)),
-    starterReplicaIds: starterReplicas(base, carriedRelics),
-    inheritedRelicIds: state.inheritedRelicIds.filter((id) => ownedRelics.includes(id)),
-    inheritedStarCores: state.inheritedStarCores, inheritedCurios: state.inheritedCurios, inheritedSpiritFire: state.inheritedSpiritFire,
-    spiritFires: state.spiritFires, spiritFire: state.spiritFire,
-    ownedStarCores: state.ownedStarCores, ownedCurios: state.ownedCurios,
-    pocketCores: core ? [{
-      ...core, generation: 1, qiPerSec: core.qiPerSec * CORE_RETENTION, spiritPerSec: core.spiritPerSec * CORE_RETENTION, relicExpPerSec: core.relicExpPerSec * CORE_RETENTION,
+    qi: 42_000_000, [K_spirit]: 9500, [K_spiritStones]: UPPER_START_STONES, [K_bestTowerWave]: ABYSS_START - 1, [K_imprintedSweepWave]: ABYSS_START - 1,
+    [K_ownedRelics]: ownedRelics, [K_phantomRelicIds]: carriedRelics[K_filter]((id) => state[K_phantomRelicIds][K_includes](id)),
+    [K_starterReplicaIds]: starterReplicas(base, carriedRelics),
+    [K_inheritedRelicIds]: state[K_inheritedRelicIds][K_filter]((id) => ownedRelics[K_includes](id)),
+    ...retainFields(state, 'inheritedStarCores inheritedCurios inheritedSpiritFire spiritFires spiritFire ownedStarCores ownedCurios'),
+    [K_pocketCores]: core ? [{
+      ...core, generation: 1, [K_qiPerSec]: core[K_qiPerSec] * CORE_RETENTION, [K_spiritPerSec]: core[K_spiritPerSec] * CORE_RETENTION, relicExpPerSec: core.relicExpPerSec * CORE_RETENTION,
     }] : [],
-    epochInheritance: choice,
-    sectSteles: state.sectSteles, sectLegacyPending: state.sectLegacyPending, sectLegacySupplies: state.sectLegacySupplies,
-    sectLegacyElders: state.sectLegacyElders, sectCauldronLife: state.sectCauldronLife, hereditaryVeinId: state.hereditaryVeinId,
+    [K_epochInheritance]: choice,
+    ...retainFields(state, 'sectSteles sectLegacyPending sectLegacySupplies sectLegacyElders sectCauldronLife hereditaryVeinId'),
     ...(keepsAscendedSect(state) ? {
-      sect: state.sect, sectRts: state.sectRts, sectInvasion: state.sectInvasion,
-      sectDefenseWins: state.sectDefenseWins, chiefDiscipleId: state.chiefDiscipleId, discipleTraining: state.discipleTraining,
-      sectTournament: state.sectTournament,
-      sectTeaching: Object.fromEntries(Object.entries(state.sectTeaching).map(([id, { art, practiceSec, studiedStele }]) =>
+      ...retainFields(state, 'sect sectRts sectInvasion sectDefenseWins chiefDiscipleId discipleTraining sectTournament'),
+      [K_sectTeaching]: Object_fromEntries(Object_entries(state[K_sectTeaching]).map(([id, { art, practiceSec, studiedStele }]) =>
         [id, { art, practiceSec, studiedStele }])),
     } : {}),
     equippedLaws: activeLaws(state).map((law) => law.id),
-    crossRealmRecords: state.crossRealmRecords, swordTrials: state.swordTrials,
-    swordGrimoire: state.swordGrimoire, equippedGrimoire: state.equippedGrimoire, tamedSwordSpirits: state.tamedSwordSpirits,
-    boundSwordSpirits: Object.fromEntries(Object.entries(state.boundSwordSpirits).filter(([id]) => ownedRelics.includes(id))),
-    legacyV20Privileges: state.legacyV20Privileges, swordBreakerStance: state.swordBreakerStance,
-    daoEvidence: state.daoEvidence, daoTiers: state.daoTiers, daoClues: state.daoClues, daoPity: state.daoPity,
-    trackedDaoId: state.trackedDaoId, carriedProofId: state.carriedProofId,
-    awakenedSingularities: state.awakenedSingularities, activeSingularities: state.activeSingularities,
-    trials,
-    reincarnationCount: state.reincarnationCount,
-    calamityLevel: state.calamityLevel,
-    activeDestinyId: state.activeDestinyId,
-    lifeDoctrine: state.lifeDoctrine, everDaoTiers: state.everDaoTiers, everAwakenedSingularities: state.everAwakenedSingularities,
-    lifeDefeatedMasters: state.lifeDefeatedMasters, lifeGauntletWins: state.lifeGauntletWins,
+    ...retainFields(state, 'crossRealmRecords swordTrials swordGrimoire equippedGrimoire tamedSwordSpirits'),
+    [K_boundSwordSpirits]: Object_fromEntries(Object_entries(state[K_boundSwordSpirits])[K_filter](([id]) => ownedRelics[K_includes](id))),
+    ...retainFields(state, 'legacyV20Privileges swordBreakerStance daoEvidence daoTiers daoClues daoPity trackedDaoId carriedProofId awakenedSingularities activeSingularities'),
+    [K_trials]: trials,
+    ...retainFields(state, 'reincarnationCount calamityLevel activeDestinyId lifeDoctrine everDaoTiers everAwakenedSingularities lifeDefeatedMasters lifeGauntletWins'),
   };
 }
 
 export function completeAscension(state: GameState, trial: AscensionTrial, base: GameState): GameState | null {
-  if (!state.ascensionTrial || state.realmIndex !== MAHAYANA_REALM_INDEX || trial.strike !== ASCENSION_RITE.lightning.length || trial.hp <= 0) return null;
-  const inheritance = validEpochInheritance(state, trial.inheritance);
-  const next = enterUpperRealm(state, base, inheritance);
-  const era = Math.min(Number.MAX_SAFE_INTEGER, state.ascensionCount + 1);
+  if (!state[K_ascensionTrial] || state[K_realmIndex] !== MAHAYANA_REALM_INDEX || trial.strike !== ASCENSION_RITE[K_lightning][K_length] || trial.hp <= 0) return null;
+  const inheritance = validEpochInheritance(state,trial.inheritance,state[K_relicLifetime]?.[K_epochOriginal]);
+  const awarded={...state,...finishRite23(state,trial[K_companion23],true)};
+  const next = crossLife23(awarded,enterUpperRealm(awarded, base, inheritance),inheritance?.kind===V_relic?[inheritance.id]:[],V_ascension);
+  const era = Math_min(Number_MAX_SAFE_INTEGER, state[K_ascensionCount] + 1);
   const source = ascensionReward(state, trial.insight);
   return {
-    ...next, ascensionCount: era, immortalSource: Math.min(Number.MAX_SAFE_INTEGER, next.immortalSource + source),
-    reincarnationChronicle: inscribeLife(state, 'ascension'),
-    discoveredCodex: [...new Set([...next.discoveredCodex, ASCENSION_CODEX_ID])],
-    ascensionResult: { success: true, era, source, inheritance: inheritanceLabel(next, inheritance) },
+    ...next, [K_ascensionCount]: era, [K_immortalSource]: Math_min(Number_MAX_SAFE_INTEGER, next[K_immortalSource] + source),
+    [K_reincarnationChronicle]: inscribeLife(state, V_ascension),
+    [K_discoveredCodex]: [...new Set([...next[K_discoveredCodex], ASCENSION_CODEX_ID])],
+    [K_ascensionResult]: { success: true, era, [K_source]: source, inheritance: inheritanceLabel(next, inheritance) },
   };
 }
 
-export function returnToMortalRealm(state: GameState, base: GameState, trialId: string | null = null, calamityLevel = 0, lifeDoctrine = state.lifeDoctrine, selected: GameState['carriedProofId'] = null): GameState | null {
+export function returnToMortalRealm(state: GameState, base: GameState, trialId: string | null = null, calamityLevel = 0, lifeDoctrine = state[K_lifeDoctrine], selected: GameState['carriedProofId'] = null): GameState | null {
   if (!canReturnToMortalRealm(state) || !canSelectCalamity(state, calamityLevel) ||
-      (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return null;
+      (trialId && !Object_hasOwn(PRACTICE_TRIAL_MAP, trialId))) return null;
   return resetMortalLife(state, base, trialId, calamityLevel, lifeDoctrine, selected);
 }
 
 export function immortalTalentCost(talent: ImmortalTalentConfig, rank: number) {
-  return Math.floor(talent.baseCost * (1 + rank * .8));
+  return Math_floor(talent.baseCost * (1 + rank * .8));
 }
 
 export function buyImmortalTalent(state: GameState, id: string): Pick<GameState, 'immortalSource' | 'immortalTalents'> | null {
-  const talent = Object.hasOwn(IMMORTAL_TALENT_MAP, id) ? IMMORTAL_TALENT_MAP[id] : undefined;
-  if (!state.ascensionCount || !talent) return null;
+  const talent = Object_hasOwn(IMMORTAL_TALENT_MAP, id) ? IMMORTAL_TALENT_MAP[id] : undefined;
+  if (!state[K_ascensionCount] || !talent) return null;
   const rank = immortalTalentRank(state, id);
   const cost = immortalTalentCost(talent, rank);
-  return rank < talent.maxRank && state.immortalSource >= cost
-    ? { immortalSource: state.immortalSource - cost, immortalTalents: { ...state.immortalTalents, [id]: rank + 1 } } : null;
+  return rank < talent.maxRank && state[K_immortalSource] >= cost
+    ? { [K_immortalSource]: state[K_immortalSource] - cost, immortalTalents: { ...state.immortalTalents, [id]: rank + 1 } } : null;
 }
 
 export function divinedEssence(state: GameState, seconds: number) {
-  return state.ascensionCount ? creditDaoEssence(state.daoEssence, seconds * .002 * immortalTalentRank(state, 'dao_divination')) : state.daoEssence;
+  return state[K_ascensionCount] ? creditDaoEssence(state[K_daoEssence], seconds * .002 * immortalTalentRank(state, 'dao_divination')) : state[K_daoEssence];
 }
 
 export function abyssRewardBand(state: Pick<GameState, 'abyssBestWave'>) {
-  return 1 + Math.floor(Math.max(0, state.abyssBestWave - (ABYSS_START - 1)) / ABYSS_BAND_SIZE);
+  return 1 + Math_floor(Math_max(0, state[K_abyssBestWave] - (ABYSS_START - 1)) / ABYSS_BAND_SIZE);
 }
 
 export function astralPower(state: GameState): number {
-  return 1 + .65 * hyperbolic(state.immortalRank, 3) + .45 * hyperbolic(abyssRewardBand(state) - 1, 4) +
-    .25 * hyperbolic(Math.max(0, state.ascensionCount - 1), 6);
+  return 1 + .65 * hyperbolic(state[K_immortalRank], 3) + .45 * hyperbolic(abyssRewardBand(state) - 1, 4) +
+    .25 * hyperbolic(Math_max(0, state[K_ascensionCount] - 1), 6);
 }
 
 export function immortalProtection(state: GameState) {
-  const vigor = scaleBonus(1 + .12 * immortalTalentRank(state, 'immortal_vigor'), legacyUnsealScale(state.realmIndex));
-  return vigor * (state.realmIndex === IMMORTAL_REALM_INDEX ? 2.25 + (astralPower(state) - 1) * .07 : 1);
+  const vigor = scaleBonus(1 + .12 * immortalTalentRank(state, 'immortal_vigor'), legacyUnsealScale(state[K_realmIndex]));
+  return vigor * (state[K_realmIndex] === IMMORTAL_REALM_INDEX ? 2.25 + (astralPower(state) - 1) * .07 : 1);
 }
 
 export function recordAbyssProgress(state: GameState, clearedWave: number): Pick<GameState, 'abyssBestWave' | 'immortalSource'> {
-  const best = Math.floor(Math.min(Number.MAX_SAFE_INTEGER, clearedWave));
-  if (!state.ascensionCount || !Number.isFinite(clearedWave) || best < ABYSS_START || best <= state.abyssBestWave) {
-    return { abyssBestWave: state.abyssBestWave, immortalSource: state.immortalSource };
+  const best = Math_floor(Math_min(Number_MAX_SAFE_INTEGER, clearedWave));
+  if (!state[K_ascensionCount] || !Number_isFinite(clearedWave) || best < ABYSS_START || best <= state[K_abyssBestWave]) {
+    return { [K_abyssBestWave]: state[K_abyssBestWave], [K_immortalSource]: state[K_immortalSource] };
   }
   const from = abyssRewardBand(state) - 1;
-  const to = abyssRewardBand({ abyssBestWave: best }) - 1;
+  const to = abyssRewardBand({ [K_abyssBestWave]: best }) - 1;
   const advanced = to - from;
-  const domainSource = Math.max(advanced, Math.floor(8 * (softcap(to, 16, .54) - softcap(from, 16, .54))));
-  const source = Math.floor((domainSource + (state.abyssBestWave < ABYSS_START ? 3 : 0)) * (1 + .15 * state.immortalRank));
-  return { abyssBestWave: best, immortalSource: Math.min(Number.MAX_SAFE_INTEGER, state.immortalSource + source) };
+  const domainSource = Math_max(advanced, Math_floor(8 * (softcap(to, 16, .54) - softcap(from, 16, .54))));
+  const source = Math_floor((domainSource + (state[K_abyssBestWave] < ABYSS_START ? 3 : 0)) * (1 + .15 * state[K_immortalRank]));
+  return { [K_abyssBestWave]: best, [K_immortalSource]: Math_min(Number_MAX_SAFE_INTEGER, state[K_immortalSource] + source) };
 }
 
 export function rollUpperRelic(
   state: Pick<GameState, 'ascensionCount' | 'immortalTalents'>, wave: number, owned: ReadonlySet<string>,
   baseChance: number, random = Math.random,
 ) {
-  if (!state.ascensionCount || wave < ABYSS_START) return;
-  const available = RELICS.filter((relic) => relic.upperRealm && relic.sweepMinWave && wave >= relic.sweepMinWave && !owned.has(relic.id));
-  const chance = Math.min(.92, baseChance + .08 * immortalTalentRank(state, 'treasure_luck'));
-  if (available.length && random() < chance) return available[Math.floor(random() * available.length)];
+  if (!state[K_ascensionCount] || wave < ABYSS_START) return;
+  const available = RELICS[K_filter]((relic) => relic[K_upperRealm] && relic[K_sweepMinWave] && wave >= relic[K_sweepMinWave] && !owned.has(relic.id));
+  const chance = Math_min(.92, baseChance + .08 * immortalTalentRank(state, 'treasure_luck'));
+  if (available[K_length] && random() < chance) return available[Math_floor(random() * available[K_length])];
 }

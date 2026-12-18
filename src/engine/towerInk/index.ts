@@ -1,4 +1,7 @@
+import { Math_abs, Math_max, Math_min, Math_round, Number_isFinite, Number_isSafeInteger, Object_hasOwn } from '../../data/natalCraft/builtinRules';
+import { K_attack, K_carryCharge, K_carryMomentum, K_charge, K_charge12, K_config, K_dashUntil, K_domainId, K_effects, K_enemies, K_enemy, K_every, K_facing, K_floor, K_guard, K_guardUntil, K_hazards, K_includes, K_lastHit, K_lastMove, K_length, K_manual, K_maxHp, K_mechanisms, K_moments, K_momentum, K_nextDecision, K_orbit, K_pendingQ, K_perfectSpent, K_player, K_poisonBurst, K_radius, K_ready, K_setup, K_shield, K_stance, K_status, K_sword, K_tally, K_thunder, K_witnesses, V_boolean, V_guard, V_manual } from '../../data/natalCraft/compactKeys';
 import type { InkResult, InkSetup } from '../towerFusion'
+import {driveRelics,newLanes} from './lifetime'
 import { muster } from './encounters'
 import { deployTide, gather, newFlow, waveCleared } from './tide'
 import { stepSeals } from './seals'
@@ -14,48 +17,49 @@ export { nextMove } from './forms'
 export const ARENA_HZ = 120
 export const ARENA_LIMIT = 120 * ARENA_HZ
 const forms: Record<InkSetup['form'], ArenaForm> = {
-  sword: '御剑', blade: '斩岳', thunder: '引雷', gu: '千蛊', star: '周天',
+  [K_sword]: '御剑', blade: '斩岳', [K_thunder]: '引雷', gu: '千蛊', star: '周天',
 }
 
 /** The same pure fight is used on the mountain, in an authorized retry, and to verify a terminal outcome.
  *  Time, storage, equipment, real consumptions and reward authority stay with the caller. */
 export function createArena(setup: InkSetup): ArenaState {
-  const { floor, player, enemy } = setup
-  if (!Number.isSafeInteger(floor) || floor < 1 ||
-    !Number.isSafeInteger(enemy.domainId) || enemy.domainId < 1 || enemy.domainId > 14 ||
-    !Object.hasOwn(forms, setup.form) || !['A', 'B'].includes(setup.stance)) throw new RangeError('此阵无从寻起')
-  for (const n of [player.hp, player.attack, player.speed, enemy.hp, enemy.attack, enemy.speed]) {
-    if (!Number.isFinite(n) || n <= 0) throw new RangeError('此阵真元有异')
+  const { [K_floor]: floor, [K_player]: player, [K_enemy]: enemy } = setup
+  if (!Number_isSafeInteger(floor) || floor < 1 ||
+    !Number_isSafeInteger(enemy[K_domainId]) || enemy[K_domainId] < 1 || enemy[K_domainId] > 14 ||
+    !Object_hasOwn(forms, setup.form) || !['A', 'B'][K_includes](setup[K_stance])) throw new RangeError('此阵无从寻起')
+  for (const n of [player.hp, player[K_attack], player.speed, enemy.hp, enemy[K_attack], enemy.speed]) {
+    if (!Number_isFinite(n) || n <= 0) throw new RangeError('此阵真元有异')
   }
   // Preserve original DPS. At high speed condense the remaining strikes into a heavier hit,
   // instead of scheduling several indivisible move beats onto the same frame.
-  const frequency = Math.max(60, Math.min(200, Math.round(100 * player.speed)))
-  const attack = player.attack * player.speed * 100 / frequency
+  const frequency = Math_max(60, Math_min(200, Math_round(100 * player.speed)))
+  const attack = player[K_attack] * player.speed * 100 / frequency
   const flow = newFlow(setup)
-  const carry = setup.mechanisms && floor % 5 !== 1 ? setup.carryCharge : undefined
+  const carry = setup[K_mechanisms] && floor % 5 !== 1 ? setup[K_carryCharge] : undefined
   const charge = setup.focus ? 100 : (carry ?? 71)
-  const mode = setup.auto ? 'auto' : 'manual'
+  const mode = setup.auto ? 'auto' : V_manual
   return {
-    setup, config: {
-      floor, form: forms[setup.form], stance: setup.stance === 'A' ? '甲' : '乙',
-      frequency, attack, magicPower: attack * setup.ultimate,
+    ...(setup.living?.[K_length] && {living:newLanes(setup.living)}),
+    [K_setup]: setup, [K_config]: {
+      [K_floor]: floor, form: forms[setup.form], [K_stance]: setup[K_stance] === 'A' ? '甲' : '乙',
+      frequency, [K_attack]: attack, magicPower: attack * setup.ultimate,
     },
-    floor: { domain: enemy.domainId }, forecast: QUIET, tick: 0, status: 'running', mode, hold: false,
-    player: {
-      x: enemy.boss ? -1.6 : 0, y: 0, radius: .28, hp: player.hp, maxHp: player.hp,
-      charge, charge12: charge * 12, shield: player.shield, shieldUntil: ARENA_LIMIT + 1,
-      dashUntil: 0, guardUntil: 0, dashDir: { x: 1, y: 0 },
-      perfectSpent: false, lastMove: 0, blows: 0, facing: { x: 1, y: 0 }, move: { x: 0, y: 0 },
-      ready: { dash: 0, guard: 0, q: 0, art: 0 },
+    [K_floor]: { domain: enemy[K_domainId] }, forecast: QUIET, tick: 0, [K_status]: 'running', mode, hold: false,
+    [K_player]: {
+      x: enemy.boss ? -1.6 : 0, y: 0, [K_radius]: .28, hp: player.hp, [K_maxHp]: player.hp,
+      [K_charge]: charge, [K_charge12]: charge * 12, [K_shield]: player[K_shield], shieldUntil: ARENA_LIMIT + 1,
+      [K_dashUntil]: 0, [K_guardUntil]: 0, dashDir: { x: 1, y: 0 },
+      [K_perfectSpent]: false, [K_lastMove]: 0, blows: 0, [K_facing]: { x: 1, y: 0 }, move: { x: 0, y: 0 },
+      [K_ready]: { dash: 0, [K_guard]: 0, q: 0, art: 0 },
     },
-    flow, enemies: deployTide(setup, muster(setup)), hazards: [], effects: [], shots: [], log: [], inputs: [], cursor: 0,
-    decisions: [], nextDecision: 1, rings: 0, relay: false, pendingQ: [], nextPart: 0,
+    flow, [K_enemies]: deployTide(setup, muster(setup)), [K_hazards]: [], [K_effects]: [], shots: [], log: [], inputs: [], cursor: 0,
+    decisions: [], [K_nextDecision]: 1, rings: 0, relay: false, [K_pendingQ]: [], nextPart: 0,
     artHits: 0, manualBreaks: 0, bloodHealed: false, echo: 0, dragonUntil: 0, voidCrits: 0, thunderCount: 0,
-    witnesses: new Set(), moments: new Set(), poisonBurst: false, guardUsed: false, revived: false, frozenUntil: 0, redDash: false,
+    [K_witnesses]: new Set(), [K_moments]: new Set(), [K_poisonBurst]: false, guardUsed: false, revived: false, frozenUntil: 0, redDash: false,
     fractions: { crit: 0, dodge: 0, incense: 0, red: 0, nova: 0 },
-    tally: {
+    [K_tally]: {
       dodges: 0, counters: 0, interrupts: 0, casts: 0, breaks: 0, guards: 0, dashes: 0, q: 0,
-      enraged: false, manual: false, lastMove: '', lastHit: '',
+      enraged: false, [K_manual]: false, [K_lastMove]: '', [K_lastHit]: '',
     },
   }
 }
@@ -64,43 +68,44 @@ function clean(input: ArenaInput): ArenaInput {
   switch (input.type) {
     case 'move': case 'point': case 'aim': {
       const { x, y } = input
-      if (!Number.isFinite(x) || !Number.isFinite(y) || Math.max(Math.abs(x), Math.abs(y)) > 20) break
+      if (!Number_isFinite(x) || !Number_isFinite(y) || Math_max(Math_abs(x), Math_abs(y)) > 20) break
       return { type: input.type, x: x || 0, y: y || 0 }
     }
-    case 'mode': if (input.mode === 'auto' || input.mode === 'manual') return { type: 'mode', mode: input.mode }; break
-    case 'hold': if (typeof input.hold === 'boolean') return { type: 'hold', hold: input.hold }; break
-    case 'dash': case 'guard': case 'q': case 'art': return { type: input.type }
+    case 'mode': if (input.mode === 'auto' || input.mode === V_manual) return { type: 'mode', mode: input.mode }; break
+    case 'hold': if (typeof input.hold === V_boolean) return { type: 'hold', hold: input.hold }; break
+    case 'dash': case V_guard: case 'q': case 'art': return { type: input.type }
   }
   throw new RangeError('出招无效')
 }
 
 function append(s: ArenaState, tick: number, input: ArenaInput) {
-  if (!Number.isSafeInteger(tick) || tick <= 0 || tick > ARENA_LIMIT ||
-    s.inputs.length >= 200000 || (s.inputs.at(-1)?.tick ?? 0) > tick) throw new RangeError('出招次序有误')
+  if (!Number_isSafeInteger(tick) || tick <= 0 || tick > ARENA_LIMIT ||
+    s.inputs[K_length] >= 200000 || (s.inputs.at(-1)?.tick ?? 0) > tick) throw new RangeError('出招次序有误')
   s.inputs.push({ tick, input: clean(input) })
 }
 
 export function queueInput(s: ArenaState, input: ArenaInput) {
-  if (s.status === 'running') append(s, s.tick + 1, input)
+  if (s[K_status] === 'running') append(s, s.tick + 1, input)
 }
 
 function advance(s: ArenaState) {
-  const p = s.player
+  const p = s[K_player]
+  const openingLog=s.log[K_length]
   s.tick++
-  if (s.setup.enemy.boss && s.setup.floor !== 5) s.forecast = domainForecast(s.floor.domain, s.tick)
-  if (s.orbit && s.orbit.until <= s.tick) s.orbit = undefined
-  if (s.effects.length) {
+  if (s[K_setup][K_enemy].boss && s[K_setup][K_floor] !== 5) s.forecast = domainForecast(s[K_floor].domain, s.tick)
+  if (s[K_orbit] && s[K_orbit].until <= s.tick) s[K_orbit] = undefined
+  if (s[K_effects][K_length]) {
     let keep = 0
-    for (const f of s.effects) if (f.end > s.tick) s.effects[keep++] = f
-    s.effects.length = keep
+    for (const f of s[K_effects]) if (f.end > s.tick) s[K_effects][keep++] = f
+    s[K_effects][K_length] = keep
   }
-  if (s.flow.shield && s.tick >= s.flow.shieldUntil) {
-    p.shield = Math.max(0, p.shield - s.flow.shield)
-    s.flow.shield = 0
+  if (s.flow[K_shield] && s.tick >= s.flow.shieldUntil) {
+    p[K_shield] = Math_max(0, p[K_shield] - s.flow[K_shield])
+    s.flow[K_shield] = 0
   }
-  p.charge12 = Math.min(1200, p.charge12 + 1 + s.setup.player.cdr)
-  p.charge = p.charge12 / 12
-  p.hp = Math.min(p.maxHp, p.hp + s.setup.player.regen / ARENA_HZ)
+  p[K_charge12] = Math_min(1200, p[K_charge12] + 1 + s[K_setup][K_player].cdr)
+  p[K_charge] = p[K_charge12] / 12
+  p.hp = Math_min(p[K_maxHp], p.hp + s[K_setup][K_player].regen / ARENA_HZ)
   let q = false, art = false
   while (s.inputs[s.cursor]?.tick === s.tick) {
     const { input } = s.inputs[s.cursor++]
@@ -116,35 +121,42 @@ function advance(s: ArenaState) {
   executeQ(s)
   castArt(s, art)
   advanceSupport(s)
-  if (s.setup.mechanisms) stepSeals(s, previous)
+  if (s[K_setup][K_mechanisms]) stepSeals(s, previous)
   receive(s, previous)
-  if (p.hp > 0 && s.flow.roots.length) stepSeals(s, previous, true)
+  if (p.hp > 0 && s.flow.roots[K_length]) stepSeals(s, previous, true)
   // The player resolves before the locked strike; an owner who fell cannot deal a final ghost blow.
   const clear = waveCleared(s)
   if (s.flow.waves > 1) gather(s, clear)
-  if (clear) s.status = 'win'
-  else if (p.hp <= 0) s.status = 'lose'
-  else if (s.tick >= ARENA_LIMIT) s.status = 'timeout'
+  if (clear) s[K_status] = 'win'
+  else if (p.hp <= 0) s[K_status] = 'lose'
+  else if (s.tick >= ARENA_LIMIT) s[K_status] = 'timeout'
+  if(s.living){
+    driveRelics(s,openingLog)
+    if(s[K_status]==='running' && s[K_enemies][K_every](e=>!e.hp)){
+      if(s.flow.waves>1)gather(s,true)
+      s[K_status]='win';driveRelics(s,s.log[K_length])
+    }
+  }
 }
 
 export function stepArena(s: ArenaState, ticks = 1) {
-  if (!Number.isSafeInteger(ticks) || ticks < 0 || ticks > ARENA_LIMIT) throw new RangeError('时辰有误')
-  for (let i = 0; i < ticks && s.status === 'running'; i++) advance(s)
+  if (!Number_isSafeInteger(ticks) || ticks < 0 || ticks > ARENA_LIMIT) throw new RangeError('时辰有误')
+  for (let i = 0; i < ticks && s[K_status] === 'running'; i++) advance(s)
   return s
 }
 
 export function inkResult(s: ArenaState): InkResult {
-  if (s.status === 'running' || s.cursor !== s.inputs.length) throw new Error('胜负未分或出招已过终局')
-  const carry = s.status === 'win' && s.flow.waves > 1
-  const { dodges, counters, interrupts, casts, breaks, enraged, manual, lastMove, lastHit } = s.tally
+  if (s[K_status] === 'running' || s.cursor !== s.inputs[K_length]) throw new Error('胜负未分或出招已过终局')
+  const carry = s[K_status] === 'win' && s.flow.waves > 1
+  const { dodges, counters, interrupts, casts, breaks, enraged, [K_manual]: manual, [K_lastMove]: lastMove, [K_lastHit]: lastHit } = s[K_tally]
   return {
-    won: s.status === 'win', ticks: s.tick, hp: s.player.hp, enemyHp: s.enemies.reduce((n, e) => n + e.hp, 0),
-    dodges, counters, interrupts, casts, breaks, enraged, manual, lastMove, lastHit,
-    reason: s.status === 'win' ? 'won' : s.status === 'lose' ? 'slain' : 'timeout',
-    lawWitnesses: [...s.witnesses], combatMoments: [...s.moments], poisonBurst: s.poisonBurst, combo: s.artHits > 0,
+    won: s[K_status] === 'win', ticks: s.tick, hp: s[K_player].hp, enemyHp: s[K_enemies].reduce((n, e) => n + e.hp, 0),
+    dodges, counters, interrupts, casts, breaks, enraged, [K_manual]: manual, [K_lastMove]: lastMove, [K_lastHit]: lastHit,
+    reason: s[K_status] === 'win' ? 'won' : s[K_status] === 'lose' ? 'slain' : 'timeout',
+    lawWitnesses: [...s[K_witnesses]], combatMoments: [...s[K_moments]], [K_poisonBurst]: s[K_poisonBurst], combo: s.artHits > 0,
     doubleBreak: s.manualBreaks === 3,
-    ...(s.setup.mechanisms ? {
-      carryMomentum: carry ? s.flow.momentum : 0, carryCharge: carry ? s.player.charge : 0,
+    ...(s[K_setup][K_mechanisms] ? {
+      [K_carryMomentum]: carry ? s.flow[K_momentum] : 0, [K_carryCharge]: carry ? s[K_player][K_charge] : 0,
     } : {}),
     tape: s.inputs.map(({tick, input}) => ({ tick, input: { ...input } })),
   }

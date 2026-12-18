@@ -1,3 +1,5 @@
+import { Math_min } from '../data/natalCraft/builtinRules';
+import { K_bestTowerWave, K_codexId, K_completed, K_discoveredCodex, K_equippedRelics, K_includes, K_length, K_maxEquippedRelics, K_nextState, K_realmIndex, K_target, K_trials } from '../data/natalCraft/compactKeys';
 import { alchemyTrialUnlocked } from './progressionUnlocks';
 import { activeSealRelease } from './daoLadderEngine';
 import { gearSlots } from './gearSetEngine';
@@ -8,15 +10,15 @@ import type { GameState } from '../types/game';
 type TrialHistory = Pick<GameState, 'trials'>;
 
 export function activePracticeTrial(state: TrialHistory) {
-  return state.trials.activeId ? PRACTICE_TRIAL_MAP[state.trials.activeId] : undefined;
+  return state[K_trials].activeId ? PRACTICE_TRIAL_MAP[state[K_trials].activeId] : undefined;
 }
 
 function permanentBonus(state: TrialHistory, key: keyof (typeof PRACTICE_TRIALS)[number]['reward']) {
-  return PRACTICE_TRIALS.reduce((sum, trial) => state.trials.completed.includes(trial.id) ? sum + (trial.reward[key] ?? 0) : sum, 0);
+  return PRACTICE_TRIALS.reduce((sum, trial) => state[K_trials][K_completed][K_includes](trial.id) ? sum + (trial.reward[key] ?? 0) : sum, 0);
 }
 
 export const relicSlots = (state: TrialHistory & Pick<GameState, 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>) =>
-  Math.min(gearSlots(state, state.trials.completed).length, activePracticeTrial(state)?.rules.maxEquippedRelics ?? Infinity);
+  Math_min(gearSlots(state, state[K_trials][K_completed])[K_length], activePracticeTrial(state)?.rules[K_maxEquippedRelics] ?? Infinity);
 export const techniqueSlots = (state: TrialHistory) => 3 + permanentBonus(state, 'techniqueSlots');
 export const inheritanceSlots = (state: TrialHistory) => 1 + permanentBonus(state, 'inheritanceSlots');
 export const pillMultiplier = (state: TrialHistory & Pick<GameState, 'unlockedTalents' | 'activeSingularities' | 'lifeDoctrine' | 'legacyV20Privileges' | 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>) =>
@@ -26,21 +28,21 @@ export const cycleBonus = (state: TrialHistory) => permanentBonus(state, 'cycleB
 
 export function practiceTrialProgress(state: GameState, trial = activePracticeTrial(state)) {
   if (!trial) return null;
-  const target = 'realm' in trial.target ? trial.target.realm : trial.target.tower;
-  const progress = 'realm' in trial.target ? state.realmIndex : state.bestTowerWave;
-  return { target, progress: Math.min(target, progress) };
+  const target = 'realm' in trial[K_target] ? trial[K_target].realm : trial[K_target].tower;
+  const progress = 'realm' in trial[K_target] ? state[K_realmIndex] : state[K_bestTowerWave];
+  return { [K_target]: target, progress: Math_min(target, progress) };
 }
 
 export function completePracticeTrial(state: GameState) {
   const trial = activePracticeTrial(state);
-  if (!trial || state.trials.completed.includes(trial.id) || state.equippedRelics.length > relicSlots(state)) return null;
+  if (!trial || state[K_trials][K_completed][K_includes](trial.id) || state[K_equippedRelics][K_length] > relicSlots(state)) return null;
   const progress = practiceTrialProgress(state, trial);
-  if (!progress || progress.progress < progress.target) return null;
+  if (!progress || progress.progress < progress[K_target]) return null;
   return {
     trial,
-    nextState: {
-      trials: { ...state.trials, completed: [...state.trials.completed, trial.id] },
-      discoveredCodex: [...new Set([...state.discoveredCodex, trial.codexId])],
+    [K_nextState]: {
+      [K_trials]: { ...state[K_trials], [K_completed]: [...state[K_trials][K_completed], trial.id] },
+      [K_discoveredCodex]: [...new Set([...state[K_discoveredCodex], trial[K_codexId]])],
     },
   };
 }

@@ -2,6 +2,7 @@ import type { GameState } from '../../../types/game'
 import type { PowerMode } from '../../../utils/powerProfile'
 import { makeHordeSetup,openInkFloor,type InkCarry,type InkResult,type TowerPlan } from '../../towerFusion'
 import { ARENA_LIMIT,createArena,inkResult,queueInput,stepArena,type ArenaHit,type ArenaState,type RecordedInput } from '../../towerInk'
+import { relicTrail, type LivingChannel } from '../../towerInk/lifetime'
 import { gather } from '../../towerInk/tide'
 import { checkBuild,type CraftBuild } from './shaping'
 import { newChannel,stepChannel,type Channel,type TrailEvent } from './trajectory'
@@ -34,11 +35,16 @@ export function startReplay(s:GameState, request:ReplayRequest):ReplaySession {
     if(!Number.isInteger(e.tick)||e.tick<1||e.tick>ARENA_LIMIT||e.tick<lastTick)throw RangeError('输入时序不合法')
     lastTick=e.tick
   }
-  const setup=makeHordeSetup(s,{...plan},floor,undefined,carry)
+  const shipped=makeHordeSetup(s,{...plan},floor,undefined,carry)
+  const formal=build?.signature==='trial:'+build?.objectId || build?.signature==='fitted:'+build?.objectId
+  // One fitted lane per duel. An explicit proposed replacement cannot stack with the existing real installation.
+  const proposed:LivingChannel|undefined=build&&formal?{objectId:build.objectId,species:build.species,shape:build.shape,sources:build.sources}:undefined
+  const setup=build?{...shipped,living:[...(proposed?[proposed]:[]),
+    ...(shipped.living?.filter(x=>x.source)||[])]}:shipped
   const arena=createArena(setup)
   // Equality of the serialized header, not a collision-prone numerical digest. Excludes device preferences and clocks.
   const key=JSON.stringify({schema:1,setup,build:build??null,tape})
-  return {arena,build,channel:newChannel(),tape:structuredClone(tape),key,deaths:new Map(),
+  return {arena,build:formal?undefined:build,channel:newChannel(),tape:structuredClone(tape),key,deaths:new Map(),
     nextInput:0,peakEffects:arena.effects.length,peakEnemies:arena.enemies.filter(e=>e.hp>0&&e.spawnTick===0).length,enterable:openInkFloor(s,floor)}
 }
 /** Exposes a caller-owned simulation cursor, NOT a live store / renderer or a loot-settlement authority. */
@@ -94,11 +100,11 @@ export function readMetrics(r:ReplaySession):ReplayMetrics {
   }
   for(const k of Object.keys(damageByKind))damageByKind[k]=round(damageByKind[k])
   const dead=[...r.deaths.values()]
-  return {damageByKind,hits,misses:misses+r.channel.log.filter(e=>e.phase==='miss').length,
+  return {damageByKind,hits,misses:misses+(a.living?.reduce((n,l)=>n+l.channel.log.filter(e=>e.phase==='miss').length,0)??0)+r.channel.log.filter(e=>e.phase==='miss').length,
     criticals,breaks:a.tally.breaks,damageTaken:round(damageTaken),incomingHits,incomingAvoided,
     kills:dead.length,firstKillTick:dead[0]??null,lastKillTick:dead.at(-1)??null,deadTicks:Object.fromEntries(r.deaths),
-    contactedEnemies:seen.size,peakEffects:r.peakEffects,peakFlights:r.channel.peak,peakEnemies:r.peakEnemies,
-    branchesDisplaced:r.channel.knots,interceptedThreats:r.channel.defused,endHP:a.player.hp,seconds:a.tick/120}
+    contactedEnemies:seen.size,peakEffects:r.peakEffects,peakFlights:Math.max(r.channel.peak,a.livePeak??0),peakEnemies:r.peakEnemies,
+    branchesDisplaced:r.channel.knots+(a.living?.reduce((n,l)=>n+l.channel.knots,0)??0),interceptedThreats:r.channel.defused+(a.living?.reduce((n,l)=>n+l.channel.defused,0)??0),endHP:a.player.hp,seconds:a.tick/120}
 }
 /** Sampling the sealed logical trace never feeds back into tick order, collision or targeting. */
 export function traceView(events:readonly TrailEvent[],mode:PowerMode='rich'){
@@ -117,7 +123,7 @@ export function finishReplay(r:ReplaySession, mode:PowerMode='rich'){
   if(r.arena.status==='running')throw Error('复演尚未结束')
   const result:InkResult=inkResult(r.arena)
   const log:readonly Readonly<ArenaHit>[]=Object.freeze(r.arena.log.map(h=>Object.freeze({...h})))
-  const trace:readonly TrailEvent[]=Object.freeze([...r.channel.log])
+  const trace:readonly TrailEvent[]=Object.freeze(r.arena.living?.length?[...r.channel.log,...relicTrail(r.arena)].sort((a,b)=>a.tick-b.tick):[...r.channel.log])
   return {result,metrics:readMetrics(r),trace,log,view:traceView(trace,mode),unconsumedTail:r.tape.length-r.nextInput,
     contract:{mapSeed:812,medicineFingerprint:r.arena.setup.fingerprint,floor:r.arena.setup.floor,
       couldEnterFromThisV21:r.enterable,enemy:r.arena.setup.enemy.name,roster:r.arena.enemies.map(e=>({id:e.id,name:e.name,role:e.role,maxHp:e.maxHp})),

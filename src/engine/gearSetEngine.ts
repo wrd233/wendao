@@ -1,3 +1,6 @@
+import { Object_assign } from '../data/natalCraft/builtinRules';
+import { K_companion23, K_completed, K_equippedBySlot, K_equippedRelics, K_execution, K_filter, K_flatMap, K_freeze, K_includes, K_items, K_legendaryEffect, K_length, K_maxEquippedRelics, K_natalWeaponId, K_objects, K_ownedRelics, K_realmIndex, K_relicLifetime, K_retaliation, K_shield, K_slots, K_species, K_spirit, K_trials, K_weaponForgeTier, V_ascensionTrial, V_execution, V_kill_shield, V_retaliation, V_stone_rain, V_sword_echo, V_thunder_echo, V_toxin_focus, V_tribulation } from '../data/natalCraft/compactKeys';
+import {resolveOriginal,wearable23} from './natalCraft/lifetime/core';
 import { gearFourPiecesUnlocked, gearRefiningUnlocked, natalSlotUnlocked } from './progressionUnlocks';
 import { EQUIPMENT_SLOTS, GEAR_SETS, type EquippedBySlot, type EquipmentSlot, type GearSetId,
   type LegendaryEffect } from '../data/gearSets';
@@ -13,38 +16,38 @@ const SLOT_REALMS: Record<EquipmentSlot, number> = { weapon: 0, artifact: 0, arm
 type SlotProgress = Pick<GameState, 'realmIndex' | 'daoTiers' | 'awakenedSingularities'> &
   Partial<Pick<GameState, 'legacyV20Privileges'>>;
 type GearState = SlotProgress & Pick<GameState, 'trials' | 'ownedRelics' | 'equippedBySlot' | 'natalWeaponId'> &
-  Partial<Pick<GameState, 'sectTeaching'>>;
+  Partial<Pick<GameState, 'sectTeaching'|'relicLifetime'|'tribulation'|'refiningTrial'|'ascensionTrial'>>;
 
 export const gearSlots = (state: SlotProgress, completedTrials: readonly string[] = []) => EQUIPMENT_SLOTS
-  .filter((slot) => slot === 'natal' ? natalSlotUnlocked(state) : state.realmIndex >= SLOT_REALMS[slot] || (slot === 'armor' && state.realmIndex >= 2 && completedTrials.includes('lone_sword')));
+  [K_filter]((slot) => slot === 'natal' ? natalSlotUnlocked(state) : state[K_realmIndex] >= SLOT_REALMS[slot] || (slot === 'armor' && state[K_realmIndex] >= 2 && completedTrials[K_includes]('lone_sword')));
 
 type ActiveRelicState = SlotProgress & Pick<GameState, 'equippedRelics' | 'equippedBySlot'>;
 
 export function effectiveRelics(state: ActiveRelicState) {
-  const natal = state.equippedBySlot.natal;
-  return natal && !natalSlotUnlocked(state) ? state.equippedRelics.filter((id) => id !== natal) : state.equippedRelics;
+  const natal = state[K_equippedBySlot].natal;
+  return natal && !natalSlotUnlocked(state) ? state[K_equippedRelics][K_filter]((id) => id !== natal) : state[K_equippedRelics];
 }
 
 export const natalRelicBonus = (state: ActiveRelicState & Pick<GameState, 'clearedKarmaRealms'>, id: string) =>
-  natalSlotUnlocked(state) && state.equippedBySlot.natal === id && hasKarmaClear(state, 'sword_abyss');
+  natalSlotUnlocked(state) && state[K_equippedBySlot].natal === id && hasKarmaClear(state, 'sword_abyss');
 
 const emptyEquipment = (): EquippedBySlot => ({ weapon: null, armor: null, artifact: null, ornament: null, natal: null });
 
 export function equipmentPatch(equippedBySlot: EquippedBySlot) {
-  const equippedRelics = EQUIPMENT_SLOTS.flatMap((slot) => equippedBySlot[slot] ? [equippedBySlot[slot]] : []);
-  return { equippedBySlot, equippedRelics };
+  const equippedRelics = EQUIPMENT_SLOTS[K_flatMap]((slot) => equippedBySlot[slot] ? [equippedBySlot[slot]] : []);
+  return { [K_equippedBySlot]: equippedBySlot, [K_equippedRelics]: equippedRelics };
 }
 
 export function startingEquipment(state: SlotProgress & Pick<GameState, 'trials'>, relics: readonly string[]) {
   const bySlot = emptyEquipment();
-  const slots = gearSlots(state, state.trials.completed);
-  const limit = activePracticeTrial(state)?.rules.maxEquippedRelics ?? slots.length;
+  const slots = gearSlots(state, state[K_trials][K_completed]);
+  const limit = activePracticeTrial(state)?.rules[K_maxEquippedRelics] ?? slots[K_length];
   let count = 0;
   for (const id of new Set(relics)) {
     if (count === limit) break;
     const native = RELIC_MAP[id].slot;
-    const slot = slots.includes(native) && !bySlot[native] ? native : 'natal';
-    if (!slots.includes(slot) || bySlot[slot] || (slot === 'natal' && state.realmIndex < 6)) continue;
+    const slot = slots[K_includes](native) && !bySlot[native] ? native : 'natal';
+    if (!slots[K_includes](slot) || bySlot[slot] || (slot === 'natal' && state[K_realmIndex] < 6)) continue;
     bySlot[slot] = id;
     count++;
   }
@@ -52,33 +55,46 @@ export function startingEquipment(state: SlotProgress & Pick<GameState, 'trials'
 }
 
 export function equipRelicSlot(state: GearState, slot: EquipmentSlot, id: string | null) {
-  const slots = gearSlots(state, state.trials.completed);
-  if (id && (!slots.includes(slot) || !state.ownedRelics.includes(id) || isSectRelicGifted(state, id) ||
-    (slot !== 'natal' ? RELIC_MAP[id].slot !== slot : state.realmIndex < 6 && id !== state.natalWeaponId))) return null;
-  const current = { ...state.equippedBySlot };
+  if(id&&state[K_relicLifetime]?.[K_items].some(o=>o[K_species]===id)){
+    const o=resolveOriginal(state[K_relicLifetime],id);if(!o||!wearable23(o))return null;
+  }
+  const slots = gearSlots(state, state[K_trials][K_completed]);
+  if (id && (!slots[K_includes](slot) || !state[K_ownedRelics][K_includes](id) || isSectRelicGifted(state, id) ||
+    (slot !== 'natal' ? RELIC_MAP[id].slot !== slot : state[K_realmIndex] < 6 && id !== state[K_natalWeaponId]))) return null;
+  const current = { ...state[K_equippedBySlot] };
   for (const position of EQUIPMENT_SLOTS) if (id && current[position] === id) current[position] = null;
   current[slot] = id;
   const patch = equipmentPatch(current);
-  const limit = activePracticeTrial(state)?.rules.maxEquippedRelics;
-  return id && limit !== undefined && effectiveRelics({ ...state, ...patch }).length > limit ? null : patch;
+  const limit = activePracticeTrial(state)?.rules[K_maxEquippedRelics];
+  if(id && limit !== undefined && effectiveRelics({ ...state, ...patch })[K_length] > limit)return null;
+  // A legacy slot may change mid-trial. Remove the lost witness immediately; changing back cannot recreate it.
+  const gone=state[K_equippedBySlot][slot];
+  if(gone&&gone!==id){
+    const x=state[K_relicLifetime]?.[K_slots][slot]??'old:'+gone;
+    for(const key of [V_tribulation,V_ascensionTrial] as const){
+      const tr=state[key],w=tr?.[K_companion23];
+      if(w?.[K_objects][K_includes](x))Object_assign(patch,{[key]:{...tr,[K_companion23]:{...w,[K_objects]:w[K_objects][K_filter](i=>i!==x)}}});
+    }
+  }
+  return patch;
 }
 
 type WornRelics = PhantomState & ActiveRelicState;
 type SetState = WornRelics & Pick<GameState, 'relicInscriptions' | 'trials'>;
 
 export function activeGearSets(state: SetState) {
-  const equipped = [...new Set(effectiveRelics(state))].filter((id) => phantomStage(state, id) >= 3);
+  const equipped = [...new Set(effectiveRelics(state))][K_filter]((id) => phantomStage(state, id) >= 3);
   const threshold = equipped.some((id) => activeRelicInscription(state, id)?.id === 'set_wildcard') ? 3 : 4;
-  const virtual = state.realmIndex < 5 && state.trials.completed.includes('lone_sword') && gearFourPiecesUnlocked(state);
+  const virtual = state[K_realmIndex] < 5 && state[K_trials][K_completed][K_includes]('lone_sword') && gearFourPiecesUnlocked(state);
   const ordinary = gearRefiningUnlocked(state);
   if (!ordinary && !virtual) return [];
   return GEAR_SETS.map((set) => {
-    const pieces = equipped.filter((id) => RELIC_MAP[id]?.gearSet === set.id);
-    const count = pieces.length;
-    const virtualFour = virtual && pieces.filter((id) => phantomStage(state, id) === 4).length >= 3;
+    const pieces = equipped[K_filter]((id) => RELIC_MAP[id]?.gearSet === set.id);
+    const count = pieces[K_length];
+    const virtualFour = virtual && pieces[K_filter]((id) => phantomStage(state, id) === 4)[K_length] >= 3;
     return { ...set, count, two: count >= 2 && (ordinary || virtualFour),
       four: virtualFour || ordinary && gearFourPiecesUnlocked(state) && count >= threshold };
-  }).filter(({ count, four }) => count > 0 && (ordinary || four));
+  })[K_filter](({ count, four }) => count > 0 && (ordinary || four));
 }
 
 export function hasSetBonus(state: SetState, id: GearSetId, pieces: 2 | 4) {
@@ -87,8 +103,8 @@ export function hasSetBonus(state: SetState, id: GearSetId, pieces: 2 | 4) {
 }
 
 export function legendaryEffects(state: WornRelics): ReadonlySet<LegendaryEffect> {
-  return new Set(effectiveRelics(state).flatMap((id) => {
-    const effect = RELIC_MAP[id]?.legendaryEffect;
+  return new Set(effectiveRelics(state)[K_flatMap]((id) => {
+    const effect = RELIC_MAP[id]?.[K_legendaryEffect];
     return effect && phantomStage(state, id) >= 3 ? [effect] : [];
   }));
 }
@@ -97,9 +113,9 @@ export function gearCombat(state: GameState, sets = activeGearSets(state)) {
   const has = (id: GearSetId, count: 2 | 4) => sets.some((set) => set.id === id && (count === 2 ? set.two : set.four));
   const effects = legendaryEffects(state);
   const fire = has('danhuo', 2) ? state.spiritFire : null;
-  const natalAncient = state.natalWeaponId && state.equippedRelics.includes(state.natalWeaponId) &&
-    (state.weaponForgeTier?.[state.natalWeaponId] ?? 0) >= 2 && phantomStage(state, state.natalWeaponId) >= 3
-    ? RELIC_MAP[state.natalWeaponId]?.legendaryEffect ?? null : null;
+  const natalAncient = state[K_natalWeaponId] && state[K_equippedRelics][K_includes](state[K_natalWeaponId]) &&
+    (state[K_weaponForgeTier]?.[state[K_natalWeaponId]] ?? 0) >= 2 && phantomStage(state, state[K_natalWeaponId]) >= 3
+    ? RELIC_MAP[state[K_natalWeaponId]]?.[K_legendaryEffect] ?? null : null;
   const boost = (effect: LegendaryEffect) => natalAncient === effect ? 1.55 : 1;
   return {
     echoCrit: has('qingming', 2),
@@ -109,26 +125,26 @@ export function gearCombat(state: GameState, sets = activeGearSets(state)) {
     starChain: has('zhoutian', 4) || effects.has('chain'),
     dashThunder: has('jiuxiao', 2),
     thunderTribulation: has('jiuxiao', 4),
-    shield: has('mingwang', 2) ? .25 : effects.has('pulse') ? .12 * boost('pulse') : 0,
+    [K_shield]: has('mingwang', 2) ? .25 : effects.has('pulse') ? .12 * boost('pulse') : 0,
     shieldBurst: has('mingwang', 4),
     fireLotus: has('danhuo', 4),
     burn: (effects.has('ember') ? .25 * boost('ember') : 0) + (fire && fire !== 'moon' && fire !== 'nether' ? .35 : 0),
     toxin: (effects.has('toxin') ? .15 * boost('toxin') : 0) + (fire === 'nether' ? .35 : 0),
     spiritOnHit: fire === 'moon',
-    stoneRain: has('tianji', 4) || effects.has('stone_rain'),
-    spiritHunter: has('shennian', 2) ? .35 * state.spirit / (state.spirit + 1200) : 0,
+    stoneRain: has('tianji', 4) || effects.has(V_stone_rain),
+    spiritHunter: has('shennian', 2) ? .35 * state[K_spirit] / (state[K_spirit] + 1200) : 0,
     puppet: has('shennian', 4) || effects.has('puppet'),
     rageRate: 1 + .25 * Number(has('taixu', 2)) + .12 * Number(effects.has('rage')) * boost('rage'),
     starPower: has('taixu', 2) ? 1.35 : 1,
-    freeze: has('taixu', 4) || effects.has('frost'),
+    [K_freeze]: has('taixu', 4) || effects.has('frost'),
     executeUltimate: has('taixu', 4) ? .18 : 0,
-    execution: effects.has('execution') ? .10 * boost('execution') : 0,
-    retaliation: effects.has('retaliation') ? .45 * boost('retaliation') : 0,
+    [K_execution]: effects.has(V_execution) ? .10 * boost(V_execution) : 0,
+    [K_retaliation]: effects.has(V_retaliation) ? .45 * boost(V_retaliation) : 0,
     redDash: effects.has('red_dash'),
-    killShield: effects.has('kill_shield'),
-    toxinFocus: effects.has('toxin_focus'),
+    killShield: effects.has(V_kill_shield),
+    toxinFocus: effects.has(V_toxin_focus),
     siphon: effects.has('siphon') ? .035 * boost('siphon') : 0,
-    thunderEcho: effects.has('thunder_echo'),
-    openingEcho: effects.has('sword_echo') ? .45 * boost('sword_echo') : 0,
+    thunderEcho: effects.has(V_thunder_echo),
+    openingEcho: effects.has(V_sword_echo) ? .45 * boost(V_sword_echo) : 0,
   };
 }

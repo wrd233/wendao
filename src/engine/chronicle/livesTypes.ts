@@ -11,6 +11,7 @@ export interface SignatureGift extends RecipeSignature {
 export interface Keepsake {
   /** A gift is not its catalogue id. A new drop of the same model is a different object. */
   uid: string;
+  originalId?: string;
   origin?: string;
   id: string;
   name: string;
@@ -120,6 +121,6 @@ export interface LivesState {
 }
 export type LivesAction =
   | {type: 'admit' | 'visit' | 'learn' | 'reply'; id: string}
-  | {type: 'teach' | 'gift' | 'recipe'; id: string; item: string}
+  | {type: 'teach' | 'gift' | 'recipe'; id: string; item: string; originalId?:string}
   | {type: 'choose'; id: string; choice: Counsel}
   | {type: 'plan'; plan: Farewell};

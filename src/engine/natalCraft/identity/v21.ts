@@ -52,18 +52,23 @@ export function registerV21Object(l:Ledger,before:GameState|null,s:GameState,arg
   const {objectId,speciesId,receipt,from}=args;
   if(!Object.hasOwn(RELIC_MAP,speciesId)||!matchesNativeLifetime(l,s)||!s.ownedRelics.includes(speciesId)||s.starterReplicaIds.includes(speciesId)||
     isSectRelicGifted(s,speciesId))return rejected(l,'no-local-possession-evidence');
-  if(from==='acquisition'&&(!before||before.schemaVersion!==21||before.reincarnationCount!==s.reincarnationCount||
+  const verified=s.relicLifetime?.items.find(o=>o.id===objectId&&o.species===speciesId&&o.owner==='self'&&o.holder==='self'&&o.phase==='body');
+  if(!verified&&(s.relicLifetime?.items.filter(o=>o.species===speciesId&&o.owner==='self'&&o.holder==='self'&&o.phase==='body').length??0)>1)return rejected(l,'ambiguous-live-species');
+  const acquired=!!verified&&!!before?.relicLifetime&&!before.relicLifetime.items.some(o=>o.id===objectId);
+  if(from==='acquisition'&&!acquired&&(!before||before.schemaVersion!==21||before.reincarnationCount!==s.reincarnationCount||
     before.ascensionCount!==s.ascensionCount||(before.ownedRelics.includes(speciesId)&&!before.starterReplicaIds.includes(speciesId))||!currentBody(s,speciesId)))return rejected(l,'not-a-fresh-acquisition-edge');
   if(from==='starter'&&(before!==null||speciesId!=='relic_wooden_sword'||s.reincarnationCount!==0||s.ascensionCount!==0||
     s.bestTowerWave!==0||s.realmIndex!==0||s.lives?.finds?.[speciesId]||s.phantomRelicIds.includes(speciesId)))return rejected(l,'not-a-clean-fresh-start');
   const o:Original={id:objectId,species:speciesId,anchor:receipt,from,name:args.name??RELIC_MAP[speciesId].name,
-    form:speciesId,owner:l.header.hero,holder:l.header.hero,contract:null,phase:s.phantomRelicIds.includes(speciesId)?'projection':'body'};
+    ...(verified&&{verifiedOriginal:verified.id}), form:speciesId,owner:l.header.hero,holder:l.header.hero,contract:null,phase:s.phantomRelicIds.includes(speciesId)?'projection':'body'};
   return applyEvidence(l,{t:'object',original:o});
 }
 export function participantForBattle(l:Ledger,s:GameState,objectId:string,personId:string){
   const o=objectOf(l,objectId);
   if(personId!==l.header.hero || !o || o.holder!==personId || o.phase!=='body'||!currentBody(s,o.species))return false;
-  // A V21 slot cannot disambiguate two live originals of the same kind.
+  if(o.verifiedOriginal)return !!s.relicLifetime&&gearSlots(s,s.trials.completed).some(k=>s.relicLifetime?.slots[k]===o.verifiedOriginal&&s.equippedBySlot[k]===o.species)&&effectiveRelics(s).includes(o.species);
+  if((s.relicLifetime?.items.filter(i=>i.species===o.species&&i.owner==='self'&&i.holder==='self'&&i.phase==='body').length??0)>1)return false;
+  // A legacy V21 slot alone cannot disambiguate two live originals of the same kind.
   return l.objects.filter(x=>x.holder===personId&&x.phase==='body'&&x.species===o.species).length===1&&
     gearSlots(s,s.trials.completed).some(k=>s.equippedBySlot[k]===o.species)&&effectiveRelics(s).includes(o.species);
 }

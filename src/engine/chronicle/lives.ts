@@ -1,3 +1,4 @@
+import {readLifetime,projectLifetime,resolveOriginal} from '../natalCraft/lifetime/core';
 import { EQUIPMENT_SLOTS } from '../../data/gearSets';
 import { TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
 import { TECHNIQUE_MASTERY_RANKS } from '../../data/gearDepth';
@@ -121,9 +122,18 @@ export function actLives(s: GameState, a: LivesAction): Partial<GameState> | nul
       p.taught = year;
       break;
     case 'gift':
-      if (p.gift || !canGive(s, a.item)) return null;
-      p.gift = keepsake(s, p, a.item);
-      patch = relinquish(s, a.item);
+      if (p.gift || !canGive(s, a.item,a.originalId)) return null;
+      p.gift = keepsake(s, p, a.item,a.originalId);
+      if(s.relicLifetime||a.originalId){
+        const b=readLifetime(s),o=resolveOriginal(b,a.originalId??a.item);
+        if(!o||o.species!==a.item||o.locked||o.holder!=='self'||o.owner!=='self'||o.phase!=='body')return null;
+        p.gift.originalId=o.id;o.owner=o.holder='pupil:'+p.id;
+        if(b.contract===o.id)b.contract=null;
+        for(const slot of EQUIPMENT_SLOTS)if(b.slots[slot]===o.id)delete b.slots[slot];
+        if(b.focus?.[o.species]===o.id)delete b.focus[o.species];
+        if(b.carry?.[o.species]===o.id)delete b.carry[o.species];
+        patch=projectLifetime(s,b);
+      } else patch = relinquish(s, a.item);
       if (plan.gift?.id === p.id || plan.gift?.item === a.item) delete plan.gift;
       break;
     case 'recipe': {

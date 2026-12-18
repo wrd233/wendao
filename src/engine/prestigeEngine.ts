@@ -1,3 +1,8 @@
+import { Math_floor, Math_max, Math_min, Object_entries, Object_fromEntries, Object_hasOwn, Object_keys } from '../data/natalCraft/builtinRules';
+import { K_activeDestinyId, K_ascensionCount, K_ascensionResult, K_ascensionTrial, K_awakenedSingularities, K_bestTowerWave, K_bodyTemperExp, K_boundSwordSpirits, K_carriedProofName, K_clearedKarmaCount, K_daoEssence, K_daoFruits, K_discoveredCodex, K_equippedRelics, K_everAwakenedSingularities, K_everDaoTiers, K_filter, K_firstClearedVeins, K_holder, K_includes, K_inheritedRelicIds, K_inheritedSpiritFire, K_items, K_length, K_lifeDoctrine, K_lifeManualTowerWave, K_lifeNumber, K_lifeStartCodexCount, K_lives, K_natalWeaponId, K_ownedRelics, K_owner, K_peakTowerWave, K_pendingDestinyChoices, K_phantomRelicIds, K_phase, K_realmIndex, K_refiningResult, K_refiningTrial, K_reincarnationChronicle, K_reincarnationCount, K_relicAffixes, K_relicInscriptions, K_relicLifetime, K_relicLockedAffix, K_relicRefineLevels, K_relicSpiritExp, K_relicStars, K_screenShakeEnabled, K_sectRts, K_slice, K_species, K_starterReplicaIds, K_towerInk, K_trials, K_tribulation, K_unlockedSystems, K_unlockedTechniques, K_weaponForgeTier, V_ascension } from '../data/natalCraft/compactKeys';
+import { retainFields } from './natalCraft/lifetime/retention';
+import {ambiguous23} from './natalCraft/lifetime/core';
+import {crossLife23} from './natalCraft/lifetime/carry';
 import { departingItem, nextLives } from './chronicle/livesCarry';
 import { initialTowerInk } from './towerInkState';
 import { crossRealmDaoFruits } from './daoLadderEngine';
@@ -10,7 +15,6 @@ import type { GameState, ReincarnationEntry } from '../types/game';
 import { startingEquipment } from './gearSetEngine';
 import { rememberBeforeRebirth, rememberStoryAchievements } from './questEngine';
 import { schoolLegacy } from './schoolEngine';
-import { towerHistory } from './towerProgress';
 import { inheritanceSlots } from './trialEngine';
 import { clearedCalamityLevel } from './karmaEngine';
 import { isSectRelicGifted, sectLegacyAtRebirth } from './sectLegacyEngine';
@@ -19,13 +23,13 @@ export const DESTINY_REROLL_COST = 5;
 export const DESTINY_DESIGNATION_COST = 15;
 
 export function canReincarnate(state: GameState): boolean {
-  return state.realmIndex >= 5 && state.realmIndex < IMMORTAL_REALM_INDEX && state.pendingDestinyChoices.length === 0 &&
-    !state.tribulation && !state.refiningTrial && !state.ascensionTrial && !state.ascensionResult;
+  return state[K_realmIndex] >= 5 && state[K_realmIndex] < IMMORTAL_REALM_INDEX && state[K_pendingDestinyChoices][K_length] === 0 &&
+    !state[K_tribulation] && !state[K_refiningTrial] && !state[K_ascensionTrial] && !state[K_ascensionResult];
 }
 
 export function canReturnToMortalRealm(state: GameState) {
-  return state.realmIndex === IMMORTAL_REALM_INDEX && state.ascensionCount > 0 &&
-    !state.ascensionResult && !state.refiningTrial && !state.refiningResult;
+  return state[K_realmIndex] === IMMORTAL_REALM_INDEX && state[K_ascensionCount] > 0 &&
+    !state[K_ascensionResult] && !state[K_refiningTrial] && !state[K_refiningResult];
 }
 
 export function reincarnationBagLimits(state: Pick<GameState, 'daoUpgrades' | 'trials'>) {
@@ -37,27 +41,27 @@ export function reincarnationBagLimits(state: Pick<GameState, 'daoUpgrades' | 't
   };
 }
 
-export const canInheritRelic = (state: Pick<GameState, 'ownedRelics' | 'starterReplicaIds'> & Partial<Pick<GameState, 'sectTeaching'>>, id: string) =>
-  state.ownedRelics.includes(id) && !state.starterReplicaIds.includes(id) && !isSectRelicGifted(state, id);
+export const canInheritRelic = (state: Pick<GameState, 'ownedRelics' | 'starterReplicaIds'> & Partial<Pick<GameState, 'sectTeaching'|'relicLifetime'>>, id: string, originalId?:string) =>
+  (!ambiguous23(state,id)||!!originalId&&state[K_relicLifetime]?.[K_items].some(o=>o.id===originalId&&o[K_species]===id&&o[K_owner]==='self'&&o[K_holder]==='self'&&o[K_phase]==='body'))&&state[K_ownedRelics][K_includes](id) && !state[K_starterReplicaIds][K_includes](id) && !isSectRelicGifted(state, id);
 
 export function prestigeBreakdown(state: GameState) {
-  const realmScore = [0, 0, 0, 0, 0, 28, 39, 48, 56, 63, 70, 78][state.realmIndex];
-  const towerScore = 28 * hyperbolic(state.lifeManualTowerWave, 48);
-  const codexScore = 16 * hyperbolic(Math.max(0, new Set(state.discoveredCodex).size - state.lifeStartCodexCount), 18);
-  const veinScore = 18 * hyperbolic(state.sectRts.firstClearedVeins.length, 1.5);
+  const realmScore = [0, 0, 0, 0, 0, 28, 39, 48, 56, 63, 70, 78][state[K_realmIndex]];
+  const towerScore = 28 * hyperbolic(state[K_lifeManualTowerWave], 48);
+  const codexScore = 16 * hyperbolic(Math_max(0, new Set(state[K_discoveredCodex]).size - state[K_lifeStartCodexCount]), 18);
+  const veinScore = 18 * hyperbolic(state[K_sectRts][K_firstClearedVeins][K_length], 1.5);
   const leaving = departingItem(state);
-  const inscriptionScore = 12 * hyperbolic(Object.keys(state.relicInscriptions)
-    .filter((id) => id !== leaving && activeRelicInscription(state, id)).length, 1.5);
-  const leylineScore = 12 * hyperbolic(Math.floor(state.leylineLevel / 5), 2);
-  const vaultScore = 12 * hyperbolic(Math.floor(state.swordVaultLevel / 5), 2);
-  const temperScore = 6 * hyperbolic(state.bodyTemperExp, 84_000);
+  const inscriptionScore = 12 * hyperbolic(Object_keys(state[K_relicInscriptions])
+    [K_filter]((id) => id !== leaving && activeRelicInscription(state, id))[K_length], 1.5);
+  const leylineScore = 12 * hyperbolic(Math_floor(state.leylineLevel / 5), 2);
+  const vaultScore = 12 * hyperbolic(Math_floor(state.swordVaultLevel / 5), 2);
+  const temperScore = 6 * hyperbolic(state[K_bodyTemperExp], 84_000);
   const coreMult = state.goldenCoreGrade > 0 ? 1 + (9 - state.goldenCoreGrade) * .015 : 1;
   const calamityMult = 1 + .10 * clearedCalamityLevel(state);
   const eligible = canReincarnate(state) || canReturnToMortalRealm(state);
   const score = realmScore + towerScore + codexScore + veinScore + inscriptionScore + leylineScore + vaultScore + temperScore;
   const crossRealmFruits = eligible ? crossRealmDaoFruits(state) : 0;
   return { realmScore, towerScore, codexScore, veinScore, inscriptionScore, leylineScore, vaultScore, temperScore, coreMult, calamityMult,
-    crossRealmFruits, fruits: eligible ? Math.floor(score * coreMult * calamityMult) + crossRealmFruits : 0 };
+    crossRealmFruits, fruits: eligible ? Math_floor(score * coreMult * calamityMult) + crossRealmFruits : 0 };
 }
 
 export function calculatePrestigeDaoFruits(state: GameState): number {
@@ -67,174 +71,131 @@ export function calculatePrestigeDaoFruits(state: GameState): number {
 export function rollDestinyChoices(count = 3, random = Math.random): string[] {
   const pool = [...DESTINIES];
   const picked: string[] = [];
-  while (picked.length < count && pool.length > 0) {
-    const idx = Math.floor(random() * pool.length);
+  while (picked[K_length] < count && pool[K_length] > 0) {
+    const idx = Math_floor(random() * pool[K_length]);
     picked.push(pool.splice(idx, 1)[0].id);
   }
   return picked;
 }
 
 export function rerollDestinyChoices(state: GameState, random = Math.random) {
-  if (!state.pendingDestinyChoices.length || state.daoFruits < DESTINY_REROLL_COST) return null;
-  return { daoFruits: state.daoFruits - DESTINY_REROLL_COST, pendingDestinyChoices: rollDestinyChoices(3, random) };
+  if (!state[K_pendingDestinyChoices][K_length] || state[K_daoFruits] < DESTINY_REROLL_COST) return null;
+  return { [K_daoFruits]: state[K_daoFruits] - DESTINY_REROLL_COST, [K_pendingDestinyChoices]: rollDestinyChoices(3, random) };
 }
 
 export function designateDestiny(state: GameState, id: string) {
-  if (!state.pendingDestinyChoices.length || state.daoFruits < DESTINY_DESIGNATION_COST || !Object.hasOwn(DESTINY_MAP, id)) return null;
-  return { daoFruits: state.daoFruits - DESTINY_DESIGNATION_COST, activeDestinyId: id, pendingDestinyChoices: [] };
+  if (!state[K_pendingDestinyChoices][K_length] || state[K_daoFruits] < DESTINY_DESIGNATION_COST || !Object_hasOwn(DESTINY_MAP, id)) return null;
+  return { [K_daoFruits]: state[K_daoFruits] - DESTINY_DESIGNATION_COST, [K_activeDestinyId]: id, [K_pendingDestinyChoices]: [] };
 }
 
 export function rebirthLegacy(state: GameState, base: GameState) {
   return {
     ...schoolLegacy(state, base),
     // Ascension stays in this life. Only a mortal reset closes the leaf.
-    lives: state.lives && { ...state.lives, finds: undefined, plan: {} }, tiandao: state.tiandao,
-    retreatIntent: state.retreatIntent, sweepRelicPity: state.sweepRelicPity, sweepSerial: state.sweepSerial,
-    towerManualFirstClears: state.towerManualFirstClears,
+    [K_lives]: state[K_lives] && { ...state[K_lives], finds: undefined, plan: {} }, ...retainFields(state, 'tiandao retreatIntent sweepRelicPity sweepSerial towerManualFirstClears'),
     ...rememberStoryAchievements(state),
-    soundEnabled: state.soundEnabled, screenShakeEnabled: state.screenShakeEnabled,
-    mainQuest: rememberBeforeRebirth(state), storyChoices: state.storyChoices, storyBossVictories: state.storyBossVictories,
-    sideQuestProgress: state.sideQuestProgress,
-    discoveredCodex: state.discoveredCodex, lifeStartCodexCount: state.discoveredCodex.length,
-    claimedCodexMilestones: state.claimedCodexMilestones, farmMutationRecords: state.farmMutationRecords,
-    learnedRecipes: state.learnedRecipes, discoveredSpiritFires: state.discoveredSpiritFires, learnedLaws: state.learnedLaws, daoEssence: state.daoEssence + Math.min(6, Math.floor(state.starDust / 16)),
-    daoFruits: state.daoFruits, daoUpgrades: state.daoUpgrades,
-    ascensionCount: state.ascensionCount, immortalSource: state.immortalSource, immortalTalents: state.immortalTalents,
-    immortalRank: state.immortalRank, abyssBestWave: state.abyssBestWave,
-    towerInk: initialTowerInk(state.towerInk),
-    towerPeakWave: state.towerPeakWave, towerRewardWave: state.towerRewardWave, towerTokenWave: state.towerTokenWave,
-    clearedSpecialFloors: state.clearedSpecialFloors, starCoreShards: state.starCoreShards, reforgeStones: state.reforgeStones,
-    immortalReforge: state.immortalReforge,
-    gacha: state.gacha, immortalSeekTokens: state.immortalSeekTokens, longevityChests: state.longevityChests,
-    longevityChestProgressSec: state.longevityChestProgressSec, longevityEssenceOpens: state.longevityEssenceOpens,
-    defeatedMasters: state.defeatedMasters, arenaGauntletWins: state.arenaGauntletWins,
-    arenaPactClears: state.arenaPactClears,
-    pendingCuratedPick: state.pendingCuratedPick, queuedCuratedPicks: state.queuedCuratedPicks,
-    sceneIntrosSeen: state.sceneIntrosSeen, caveBlueprint: state.caveBlueprint,
-    historicalRelics: state.historicalRelics, historicalTechniques: state.historicalTechniques,
-    relicStars: state.relicStars, techniqueStars: state.techniqueStars,
-    relicRefineLevels: state.relicRefineLevels, techniqueRefineLevels: state.techniqueRefineLevels,
-    techniqueManuals: state.techniqueManuals, gearFocusPath: state.gearFocusPath,
-    clearedKarmaRealms: state.clearedKarmaRealms, maxCalamityCleared: state.maxCalamityCleared,
+    soundEnabled: state.soundEnabled, [K_screenShakeEnabled]: state[K_screenShakeEnabled],
+    mainQuest: rememberBeforeRebirth(state), ...retainFields(state, 'storyChoices storyBossVictories sideQuestProgress discoveredCodex'), [K_lifeStartCodexCount]: state[K_discoveredCodex][K_length],
+    ...retainFields(state, 'claimedCodexMilestones farmMutationRecords learnedRecipes discoveredSpiritFires learnedLaws'), [K_daoEssence]: state[K_daoEssence] + Math_min(6, Math_floor(state.starDust / 16)),
+    ...retainFields(state, 'daoFruits daoUpgrades ascensionCount immortalSource immortalTalents immortalRank abyssBestWave'),
+    [K_towerInk]: initialTowerInk(state[K_towerInk]),
+    ...retainFields(state, 'towerPeakWave towerRewardWave towerTokenWave clearedSpecialFloors starCoreShards reforgeStones immortalReforge gacha immortalSeekTokens longevityChests longevityChestProgressSec longevityEssenceOpens defeatedMasters arenaGauntletWins arenaPactClears pendingCuratedPick queuedCuratedPicks sceneIntrosSeen caveBlueprint historicalRelics historicalTechniques relicStars techniqueStars relicRefineLevels techniqueRefineLevels techniqueManuals gearFocusPath clearedKarmaRealms maxCalamityCleared'),
   };
 }
 
 export function retainRelicTraits(state: GameState, ids: readonly string[]) {
   return {
-    relicSpiritExp: Object.fromEntries(ids.map((id) => [id, state.relicSpiritExp[id] ?? 0])),
-    relicAffixes: Object.fromEntries(ids.filter((id) => state.relicAffixes[id]).map((id) => [id, state.relicAffixes[id]])),
-    relicInscriptions: Object.fromEntries(ids.filter((id) => state.relicInscriptions[id]).map((id) => [id, state.relicInscriptions[id]])),
-    weaponForgeTier: Object.fromEntries(ids.filter((id) => state.weaponForgeTier[id]).map((id) => [id, state.weaponForgeTier[id]])),
-    relicLockedAffix: Object.fromEntries(ids.filter((id) => state.relicLockedAffix[id] !== undefined).map((id) => [id, state.relicLockedAffix[id]])),
-    natalWeaponId: state.natalWeaponId && ids.includes(state.natalWeaponId) ? state.natalWeaponId : null,
+    [K_relicSpiritExp]: Object_fromEntries(ids.map((id) => [id, state[K_relicSpiritExp][id] ?? 0])),
+    [K_relicAffixes]: Object_fromEntries(ids[K_filter]((id) => state[K_relicAffixes][id]).map((id) => [id, state[K_relicAffixes][id]])),
+    [K_relicInscriptions]: Object_fromEntries(ids[K_filter]((id) => state[K_relicInscriptions][id]).map((id) => [id, state[K_relicInscriptions][id]])),
+    [K_weaponForgeTier]: Object_fromEntries(ids[K_filter]((id) => state[K_weaponForgeTier][id]).map((id) => [id, state[K_weaponForgeTier][id]])),
+    [K_relicLockedAffix]: Object_fromEntries(ids[K_filter]((id) => state[K_relicLockedAffix][id] !== undefined).map((id) => [id, state[K_relicLockedAffix][id]])),
+    [K_natalWeaponId]: state[K_natalWeaponId] && ids[K_includes](state[K_natalWeaponId]) ? state[K_natalWeaponId] : null,
   };
 }
 
 export function starterReplicas(base: GameState, carriedRelics: readonly string[]) {
-  return [...base.ownedRelics.filter((id) => !carriedRelics.includes(id)), ...base.unlockedTechniques];
+  return [...base[K_ownedRelics][K_filter]((id) => !carriedRelics[K_includes](id)), ...base[K_unlockedTechniques]];
 }
 
-const LIFE_EPITHETS = {
-  free: '云游', polymath: '万象', sword: '青锋', alchemy: '丹霞', formation: '五行',
-  body: '金身', star: '星垣', sect: '开宗', merchant: '聚宝',
-} satisfies Record<ReincarnationEntry['doctrine'], string>;
-
-export function lifeEpithet(entry: ReincarnationEntry) {
-  const awakens = entry.awakenedSingularities.length;
-  const grade = entry.natalForgeTier;
-  const suffix = entry.ending === 'ascension' ? (awakens > 0 || grade >= 3 ? '仙尊' : '真仙')
-    : awakens > 0 ? (grade >= 3 ? '圣君' : '道君')
-      : grade >= 3 ? '真人' : grade > 0 ? '居士' : '散人';
-  return LIFE_EPITHETS[entry.doctrine] + suffix;
-}
-
-export function chronicleTotals(state: GameState) {
-  const entries = state.reincarnationChronicle;
-  return {
-    reincarnations: state.reincarnationCount,
-    ascensions: state.ascensionCount,
-    peakTower: Math.max(towerHistory(state), ...entries.map(({ peakTowerWave }) => peakTowerWave)),
-    awakenings: new Set([...state.everAwakenedSingularities, ...state.awakenedSingularities, ...entries.flatMap(({ awakenedSingularities }) => awakenedSingularities)]).size,
-  };
-}
+export {chronicleTotals,lifeEpithet} from './natalCraft/growth/relicViews.ts?scene'
 
 export function inscribeLife(state: GameState, ending: ReincarnationEntry['ending'], selected: GameState['carriedProofId'] = null): ReincarnationEntry[] {
-  const lifeNumber = state.reincarnationCount + 1;
-  const previous = state.reincarnationChronicle.at(-1);
+  const lifeNumber = state[K_reincarnationCount] + 1;
+  const previous = state[K_reincarnationChronicle].at(-1);
   const best = availableDaoProofs(state)[0];
   const entry: ReincarnationEntry = {
-    lifeNumber, ending,
+    [K_lifeNumber]: lifeNumber, ending,
     ...(best ? { proofName: daoProofName(state, best) } : {}),
-    ...(selected ? { carriedProofName: daoProofName(state, selected) } : {}),
-    doctrine: state.lifeDoctrine, destinyId: state.activeDestinyId,
-    peakRealmIndex: ending === 'ascension' ? IMMORTAL_REALM_INDEX : state.realmIndex,
-    peakTowerWave: state.bestTowerWave, natalWeaponId: state.natalWeaponId,
-    natalForgeTier: state.natalWeaponId ? state.weaponForgeTier[state.natalWeaponId] ?? 0 : 0,
-    awakenedSingularities: [...state.awakenedSingularities],
-    clearedKarmaCount: state.clearedKarmaRealms.length,
+    ...(selected ? { [K_carriedProofName]: daoProofName(state, selected) } : {}),
+    doctrine: state[K_lifeDoctrine], destinyId: state[K_activeDestinyId],
+    peakRealmIndex: ending === V_ascension ? IMMORTAL_REALM_INDEX : state[K_realmIndex],
+    [K_peakTowerWave]: state[K_bestTowerWave], [K_natalWeaponId]: state[K_natalWeaponId],
+    natalForgeTier: state[K_natalWeaponId] ? state[K_weaponForgeTier][state[K_natalWeaponId]] ?? 0 : 0,
+    [K_awakenedSingularities]: [...state[K_awakenedSingularities]],
+    [K_clearedKarmaCount]: state.clearedKarmaRealms[K_length],
     timestamp: Date.now(),
   };
-  if (previous?.lifeNumber === lifeNumber) {
-    return [...state.reincarnationChronicle.slice(0, -1), {
+  if (previous?.[K_lifeNumber] === lifeNumber) {
+    return [...state[K_reincarnationChronicle][K_slice](0, -1), {
       ...previous,
-      peakTowerWave: Math.max(previous.peakTowerWave, entry.peakTowerWave),
-      awakenedSingularities: [...new Set([...previous.awakenedSingularities, ...entry.awakenedSingularities])],
-      clearedKarmaCount: entry.clearedKarmaCount,
+      [K_peakTowerWave]: Math_max(previous[K_peakTowerWave], entry[K_peakTowerWave]),
+      [K_awakenedSingularities]: [...new Set([...previous[K_awakenedSingularities], ...entry[K_awakenedSingularities]])],
+      [K_clearedKarmaCount]: entry[K_clearedKarmaCount],
       ...(entry.proofName ? { proofName: entry.proofName } : {}),
-      ...(entry.carriedProofName ? { carriedProofName: entry.carriedProofName } : {}),
+      ...(entry[K_carriedProofName] ? { [K_carriedProofName]: entry[K_carriedProofName] } : {}),
     }];
   }
-  return [...state.reincarnationChronicle.slice(-19), entry];
+  return [...state[K_reincarnationChronicle][K_slice](-19), entry];
 }
 
 export function packedInheritance(state: GameState) {
   const limits = reincarnationBagLimits(state);
-  const inheritedRelicIds = state.inheritedRelicIds.filter((id) => canInheritRelic(state, id)).slice(0, limits.relics);
-  const inheritedStarCores = state.inheritedStarCores.filter((id) => state.ownedStarCores.includes(id)).slice(0, limits.cores);
-  const inheritedCurios = state.inheritedCurios.filter((id) => state.ownedCurios.includes(id)).slice(0, limits.curios);
-  const inheritedSpiritFire = state.inheritedSpiritFire && state.spiritFires.includes(state.inheritedSpiritFire)
-    ? state.inheritedSpiritFire : null;
-  return { inheritedRelicIds, inheritedStarCores, inheritedCurios, inheritedSpiritFire };
+  const inheritedRelicIds = state[K_inheritedRelicIds][K_filter]((id) => canInheritRelic(state,id,state[K_relicLifetime]?.carry?.[id]))[K_slice](0, limits.relics);
+  const inheritedStarCores = state.inheritedStarCores[K_filter]((id) => state.ownedStarCores[K_includes](id))[K_slice](0, limits.cores);
+  const inheritedCurios = state.inheritedCurios[K_filter]((id) => state.ownedCurios[K_includes](id))[K_slice](0, limits.curios);
+  const inheritedSpiritFire = state[K_inheritedSpiritFire] && state.spiritFires[K_includes](state[K_inheritedSpiritFire])
+    ? state[K_inheritedSpiritFire] : null;
+  return { [K_inheritedRelicIds]: inheritedRelicIds, inheritedStarCores, inheritedCurios, [K_inheritedSpiritFire]: inheritedSpiritFire };
 }
 
-export function resetMortalLife(state: GameState, base: GameState, trialId: string | null, calamityLevel: number, lifeDoctrine = state.lifeDoctrine, selected: GameState['carriedProofId'] = null): GameState {
-  const { inheritedRelicIds, inheritedStarCores, inheritedCurios, inheritedSpiritFire } = packedInheritance(state);
-  const trials = { ...state.trials, activeId: trialId };
+export function resetMortalLife(state: GameState, base: GameState, trialId: string | null, calamityLevel: number, lifeDoctrine = state[K_lifeDoctrine], selected: GameState['carriedProofId'] = null): GameState {
+  const { [K_inheritedRelicIds]: inheritedRelicIds, inheritedStarCores, inheritedCurios, [K_inheritedSpiritFire]: inheritedSpiritFire } = packedInheritance(state);
+  const trials = { ...state[K_trials], activeId: trialId };
   const leaving = departingItem(state);
   const legacy = rebirthLegacy(state, base);
   if (leaving) {
     // A new drop of the same catalogue item must not recreate the old sword.
-    legacy.relicStars = { ...legacy.relicStars };
-    legacy.relicRefineLevels = { ...legacy.relicRefineLevels };
-    delete legacy.relicStars[leaving];
-    delete legacy.relicRefineLevels[leaving];
+    legacy[K_relicStars] = { ...legacy[K_relicStars] };
+    legacy[K_relicRefineLevels] = { ...legacy[K_relicRefineLevels] };
+    delete legacy[K_relicStars][leaving];
+    delete legacy[K_relicRefineLevels][leaving];
   }
   const traits = retainRelicTraits(state, inheritedRelicIds);
-  const carriedProofId = selected && availableDaoProofs(state).includes(selected) ? selected : null;
+  const carriedProofId = selected && availableDaoProofs(state)[K_includes](selected) ? selected : null;
   const next: GameState = {
     ...base, carriedProofId,
     ...sectLegacyAtRebirth(state),
-    sectRts: { ...state.sectRts, firstClearedVeins: [] },
-    ...legacy, lives: nextLives(state),
-    ...traits, relicSpiritExp: { ...base.relicSpiritExp, ...traits.relicSpiritExp },
-    ...startingEquipment({ ...base, realmIndex: base.realmIndex, trials }, [...inheritedRelicIds, ...base.equippedRelics]),
-    ownedRelics: [...new Set([...base.ownedRelics, ...inheritedRelicIds])],
-    starterReplicaIds: starterReplicas(base, inheritedRelicIds),
-    phantomRelicIds: inheritedRelicIds, inheritedRelicIds, inheritedStarCores, inheritedCurios, inheritedSpiritFire,
+    [K_sectRts]: { ...state[K_sectRts], [K_firstClearedVeins]: [] },
+    ...legacy, [K_lives]: nextLives(state),
+    ...traits, [K_relicSpiritExp]: { ...base[K_relicSpiritExp], ...traits[K_relicSpiritExp] },
+    ...startingEquipment({ ...base, [K_realmIndex]: base[K_realmIndex], [K_trials]: trials }, [...inheritedRelicIds, ...base[K_equippedRelics]]),
+    [K_ownedRelics]: [...new Set([...base[K_ownedRelics], ...inheritedRelicIds])],
+    [K_starterReplicaIds]: starterReplicas(base, inheritedRelicIds),
+    [K_phantomRelicIds]: inheritedRelicIds, [K_inheritedRelicIds]: inheritedRelicIds, inheritedStarCores, inheritedCurios, [K_inheritedSpiritFire]: inheritedSpiritFire,
     ownedStarCores: inheritedStarCores, ownedCurios: inheritedCurios,
     spiritFires: inheritedSpiritFire ? [inheritedSpiritFire] : [],
-    crossRealmRecords: state.crossRealmRecords,
-    tamedSwordSpirits: state.tamedSwordSpirits, swordGrimoire: state.swordGrimoire,
-    boundSwordSpirits: Object.fromEntries(Object.entries(state.boundSwordSpirits).filter(([id]) => inheritedRelicIds.includes(id))),
-    lifeDoctrine, everDaoTiers: state.everDaoTiers, everAwakenedSingularities: state.everAwakenedSingularities,
-    reincarnationChronicle: inscribeLife(state, 'rebirth', carriedProofId),
-    reincarnationCount: state.reincarnationCount + 1,
-    daoFruits: state.daoFruits + calculatePrestigeDaoFruits(state),
+    ...retainFields(state, 'crossRealmRecords tamedSwordSpirits swordGrimoire'),
+    [K_boundSwordSpirits]: Object_fromEntries(Object_entries(state[K_boundSwordSpirits])[K_filter](([id]) => inheritedRelicIds[K_includes](id))),
+    [K_lifeDoctrine]: lifeDoctrine, [K_everDaoTiers]: state[K_everDaoTiers], [K_everAwakenedSingularities]: state[K_everAwakenedSingularities],
+    [K_reincarnationChronicle]: inscribeLife(state, 'rebirth', carriedProofId),
+    [K_reincarnationCount]: state[K_reincarnationCount] + 1,
+    [K_daoFruits]: state[K_daoFruits] + calculatePrestigeDaoFruits(state),
     calamityLevel, maxCalamityCleared: clearedCalamityLevel(state),
-    trials,
-    unlockedSystems: [...base.unlockedSystems, 'prestige'],
+    [K_trials]: trials,
+    [K_unlockedSystems]: [...base[K_unlockedSystems], 'prestige'],
     activeTab: 'prestige',
-    pendingDestinyChoices: rollDestinyChoices(),
+    [K_pendingDestinyChoices]: rollDestinyChoices(),
   };
-  return { ...next, ...unlockCarriedProof(next) };
+  return crossLife23(state,{ ...next, ...unlockCarriedProof(next) },inheritedRelicIds);
 }

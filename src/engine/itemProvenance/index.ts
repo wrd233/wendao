@@ -10,6 +10,8 @@ import { previewCuratedOption } from '../treasurePreview';
 import { itemRoutes, codexFacts, keyOf, ref } from './routes';
 import { shopQuotes, options, type Move, type UseContext } from './options';
 import { genuineRelicOwners } from './owners';
+import { listOriginalProvenance23 } from './original';
+export { listOriginalProvenance23, readOriginalProvenance23 } from './original';
 import { gatheringMoves } from './gathering';
 import { isInspectionFor, type SettlementInspection } from '../natalCraft/receipts/inspect';
 export { auditItemRoutes, itemRoutes, keyOf } from './routes';
@@ -148,6 +150,7 @@ function report(s:GameState,r:ItemRef,c:QueryContext,tea:ReturnType<typeof gathe
   if(noDirect&&!(v.quantity??0)&&!v.condition.pendingChoice&&!route.sources.length)notes.push('unknown-acquisition');
   if(kind==='relic' && gearReforgeUnlocked(s,id) && has)notes.push('reforge-uses-a-separate-confirmation');
   const body={item:ref(kind,id),identity:v.identity,classification:classify,quantity:v.quantity,
+    originals:kind==='relic' ? listOriginalProvenance23(s,id) : null,
     legalUses:usable,legalAcquisition:obtain,shortestUse,nextObtain,blocked:all.filter(x=>!x.ready),
     blockers:[...new Set([...(!sessionWritable?['save-unavailable']:[]),...v.blockers,...(!all.length&&noDirect&&!has&&!sku?['not-held']:[]),...(!all.length&&noDirect&&v.sceneOpen===false?['system-closed']:[]),...all.filter(x=>!x.ready).flatMap(x=>x.blockers)])],
     prerequisites,access:v,physicalOwners:kind==='relic'?genuineRelicOwners(s,id):null,codex:codexFacts(v.identity,s),

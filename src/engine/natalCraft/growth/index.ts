@@ -1,0 +1,160 @@
+import { MAX_ITEM_REFINE,MAX_ITEM_STARS } from '../../../data/gacha'
+import { matrix,ore,stocks,isStock } from '../../../data/natalCraft/lifetimeGrowth/templates'
+import { RELICS,RELIC_MAP } from '../../../data/relicsAndTechniques'
+import type { GameState } from '../../../types/game'
+import { currentSmith,forgeRoll,hashFurnace } from './smith'
+import { body23,newOriginal,projectLifetime,readLifetime,resolveOriginal } from '../lifetime/core'
+import type { Original23,Lifetime23 } from '../lifetime/types'
+import { natalUpgradeCost,natalUpgradeUnlocked } from '../../gearDepthEngine'
+import { startRefining } from '../../refiningEngine'
+
+export type GrowthCommand =
+ | {kind:'smith';species:string;method:'plain'|'field'|'directed';target?:string;keep:'all'|'special'}
+ | {kind:'enhance'|'star'|'refine'|'quality'|'allocate-star'|'allocate-refine'|'consecrate';objectId:string;donor?:string}
+ | {kind:'inscribe';objectId:string;tier:'silver'|'violet'|'karmic';payment:'stones'|'karma'}
+export interface GrowthReceipt {action:GrowthCommand['kind'];target:string|null;species:string;cost:{stones:number;essence:number;karma?:number;fragments?:number;herbs:Record<string,number>};
+ trait?:string;source?:string;serial?:number;forfeited?:Original23;essenceReturned?:number;before?:number;after?:number}
+type Result={ok:true;patch:Partial<GameState>;receipt:GrowthReceipt}|{ok:false;reason:string}
+const reject=(reason:string):Result=>({ok:false,reason})
+const zero=():GrowthReceipt['cost']=>({stones:0,essence:0,herbs:{} as Record<string,number>})
+function wallet(s:GameState,c:GrowthReceipt['cost']){
+ return c.stones<=s.spiritStones&&c.essence<=s.relicEssence&&Object.entries(c.herbs).every(([k,n])=>(s.herbs[k]??0)>=n)
+}
+function paid(s:GameState,c:GrowthReceipt['cost']):Partial<GameState>{
+ const herbs={...s.herbs}
+ for(const [k,n] of Object.entries(c.herbs)) herbs[k]-=n
+ return {spiritStones:s.spiritStones-c.stones,relicEssence:s.relicEssence-c.essence,...(Object.keys(c.herbs).length?{herbs}:{})}
+}
+function getSmith(s:GameState,b:Lifetime23,cmd:Extract<GrowthCommand,{kind:'smith'}>):Result{
+ const {species,method,target,keep}=cmd
+ if(!isStock(species)||!['plain','field','directed'].includes(method)||!['all','special'].includes(keep)||
+    (method==='directed'?!(stocks[species] as readonly string[]).includes(target??''):target!==undefined))return reject('invalid-recipe')
+ // A bamboo stock needs no catalogue yet. Other patterns require actual past ownership, not a lookup table entry.
+ if(species!=='relic_wooden_sword'&&!s.historicalRelics.includes(species)&&!s.ownedRelics.includes(species))return reject('unknown-pattern')
+ if(s.pendingRelicRoll?.relicId===species)return reject('unsettled-reforge')
+ if(method==='directed'&&s.realmIndex<2)return reject('realm')
+ const cost=zero()
+ cost.stones={plain:12,field:40,directed:80}[method];cost.herbs[ore[species]]=method==='directed'?2:1
+ if(!wallet(s,cost))return reject('materials')
+ const f=currentSmith(s,b)
+ if(f.n>=1_000_000_000)return reject('smith-limit')
+ const {trait,state}=forgeRoll(f, species,method,target)
+ // "keep special" reserves a newly made blank as loose tempering material BEFORE it enters the inventory.
+ // It never searches, destroys, rolls, or substitutes an already-owned sword. Directed retains only one's target.
+ const unfamiliar=trait!=='ordinary'&&!b.items.some(o=>body23(o)&&o.species===species&&o.innate===trait)
+ const kept=method==='plain'||keep==='all'||(method==='directed'?trait===target:unfamiliar||trait==='twin')
+ // Reserve 128 physical rows for compulsory native awards, generational starters and inheritances.
+ if(kept&&(b.items.length>=384||b.seq>=1_000_000_000))return reject('collection-full')
+ const source='smith:'+method+':'+state.n
+ const o=kept?newOriginal(b,species,source,trait):null
+ if(o){b.seq++;b.items.push(o)}
+ b.smith=state
+ const rebate=kept?0:2, patch={...projectLifetime(s,b),...paid(s,cost),relicEssence:s.relicEssence+rebate}
+ if(kept){
+  patch.historicalRelics=[...new Set([...s.historicalRelics,species])]
+  patch.discoveredCodex=[...new Set([...s.discoveredCodex,RELIC_MAP[species].codexId])]
+ }
+ return {ok:true,patch,receipt:{action:'smith',target:o?.id??null,species,cost,trait,source,serial:state.n,essenceReturned:rebate}}
+}
+export function sacrificeBarriers(s:GameState,b:Lifetime23,o:Original23):string[]{
+ const reasons:string[]=[]
+ if(!body23(o))reasons.push('not-owned-body')
+ if(Object.values(b.slots).includes(o.id))reasons.push('worn')
+ if(b.contract===o.id||o.bonded)reasons.push('contract')
+ if(o.name||o.locked)reasons.push('named-or-locked')
+ if(o.used||o.scars.length||o.installed)reasons.push('history')
+ if(o.innate!=='ordinary'||RELIC_MAP[o.species]?.rarity!=='rare'||!o.source.startsWith('smith:plain:'))reasons.push('source')
+ if(o.stars!==1||o.refine||o.forge||o.spirit||o.enhance||o.quality||o.inscription||o.affixes||o.lockedAffix!==undefined||o.swordSpirit)reasons.push('invested')
+ if(b.epochOriginal===o.id||o.carryWitness||Object.values(b.carry??{}).includes(o.id)||s.inheritedRelicIds.includes(o.species))reasons.push('legacy')
+ if(s.trials.activeId||s.pendingRelicRoll?.relicId===o.species||s.refiningTrial?.relicId===o.species||s.epochInheritance?.id===o.species||
+    s.lives?.plan.gift?.item===o.species||Object.values(s.sectTeaching).some(x=>x.relicId===o.species))reasons.push('outstanding')
+ return reasons
+}
+export function originalGrade(o:Pick<Original23,'species'|'quality'>){
+ const source=RELIC_MAP[o.species]?.rarity
+ return ({rare:0,epic:1,mythic:2}[source]??0)+(o.quality??0)
+}
+export function applyGrowth(s:GameState,cmd:GrowthCommand):Result {
+ if(!cmd||typeof cmd!=='object')return reject('invalid-command')
+ if(s.pendingDestinyChoices.length||s.tribulation||s.refiningTrial||s.ascensionTrial||s.tribulationResult||s.refiningResult||s.ascensionResult)return reject('rite-in-progress')
+ const b=readLifetime(s)
+ if(cmd.kind==='smith')return getSmith(s,b,cmd)
+ const o=resolveOriginal(b,cmd.objectId)
+ if(!o)return reject('unknown-or-ambiguous')
+ if(!body23(o)||o.form!==o.species)return reject('not-your-current-body')
+ if(s.pendingRelicRoll?.relicId===o.species)return reject('unsettled-reforge')
+ const cost=zero(),r:GrowthReceipt={action:cmd.kind,target:o.id,species:o.species,cost}
+ if(cmd.kind==='inscribe'){
+  if(!['silver','violet','karmic'].includes(cmd.tier)||!['karma','stones'].includes(cmd.payment))return reject('invalid-command')
+  const f=currentSmith(s,b),serial=b.rites+1
+  // The native weighted affix stays tied to this actual world's rite and the original, not the confirmation nonce.
+  const seed=hashFurnace(f.seed,serial,o.id),rune=()=>seed/4294967296
+  const p=startRefining(s,o.species,cmd.tier,cmd.payment,rune,false,o.id)
+  if(!p)return reject('ritual-unavailable')
+  cost.stones=s.spiritStones-p.spiritStones
+  if(p.heartDemon!==s.heartDemon)cost.karma=s.heartDemon-p.heartDemon
+  return {ok:true,patch:{...projectLifetime(s,b),...p},receipt:r}
+ }
+ if(!['enhance','star','refine','quality','consecrate','allocate-star','allocate-refine'].includes(cmd.kind))return reject('invalid-command')
+ if(cmd.donor&&cmd.kind!=='star'&&cmd.kind!=='refine')return reject('unexpected-donor')
+ let extra:Partial<GameState>={}
+ let value:number,field:'enhance'|'stars'|'refine'|'quality'|'forge'
+ switch(cmd.kind){
+  case 'enhance':
+   field='enhance';value=(o.enhance??0)+1
+   if(value>5)return reject('enhance-cap')
+   cost.stones=12*value;break
+  case 'star':case 'allocate-star':
+   field='stars';value=o.stars+1
+   if(value>MAX_ITEM_STARS)return reject('star-cap')
+   if(cmd.kind==='allocate-star'){
+    const n=b.legacyStars?.[o.species]??0;if(n<=0)return reject('no-credit')
+    b.legacyStars={...b.legacyStars,[o.species]:n-1}
+   }else {cost.stones=12*value;cost.essence=3*value}break
+  case 'refine':case 'allocate-refine':
+   if(o.stars!==MAX_ITEM_STARS)return reject('requires-five-stars')
+   field='refine';value=o.refine+1
+   if(value>MAX_ITEM_REFINE)return reject('refine-cap')
+   if(cmd.kind==='allocate-refine'){
+    const n=b.legacyRefine?.[o.species]??0;if(n<=0)return reject('no-credit')
+    b.legacyRefine={...b.legacyRefine,[o.species]:n-1}
+   }else {cost.stones=5+4*value;cost.essence=4+2*value}break
+  case 'quality':
+   field='quality';value=(o.quality??0)+1
+   if(originalGrade(o)>=3)return reject('grade-cap')
+   // Grade expresses acquired mastery, not a rewrite of catalogue rarity, material, source, stars or name.
+   if(o.stars<3||!o.used||(o.enhance??0)<2||s.realmIndex<2)return reject('grade-not-ready')
+   cost.stones=320*value;cost.essence=16*value;break
+  case 'consecrate': {
+   if(b.contract!==o.id||s.realmIndex<2)return reject('no-active-contract')
+   const v=natalUpgradeCost({...s,weaponForgeTier:{[o.species]:o.forge as 0|1|2|3}},o.species)
+   if(!v||!natalUpgradeUnlocked(s,v.nextTier)||o.spirit<v.spiritExp)return reject('forge-not-ready')
+   field='forge';value=v.nextTier;cost.stones=v.stones;cost.essence=Math.max(0,v.essence)
+   if(v.boundFragments){cost.fragments=v.boundFragments;extra={sectLegacySupplies:{...s.sectLegacySupplies,fragments:s.sectLegacySupplies.fragments-v.boundFragments}}}
+   break
+  }
+ }
+ if(cmd.donor){
+  const d=b.items.find(i=>i.id===cmd.donor)
+  if(!d||d.id===o.id||d.species!==o.species||sacrificeBarriers(s,b,d).length)return reject('protected-donor')
+  cost.essence=Math.ceil(cost.essence/2);r.forfeited=structuredClone(d)
+  b.items=b.items.filter(i=>i!==d)
+  if(b.focus?.[d.species]===d.id)delete b.focus[d.species]
+ }
+ if(!wallet(s,cost))return reject('materials')
+ r.before=o[field]??0;r.after=value;o[field]=value
+ return {ok:true,patch:{...projectLifetime(s,b),...paid(s,cost),...extra},receipt:r}
+}
+export function catalogueFit(){
+ return RELICS.map(r=>({species:r.id,name:r.name,slot:r.slot,rarity:r.rarity,archetype:r.archetype,set:r.gearSet??null,
+  material:isStock(r.id)?matrix[r.id]:'catalogued-material-unknown',traits:isStock(r.id)?stocks[r.id]:[],
+  reuse:isStock(r.id)?'native-trajectory':r.slot==='armor'?'passive-protection':r.slot==='ornament'?'native-ornament':'native-effects-only',
+  reason:isStock(r.id)?'measured-carrier':r.slot==='armor'||r.slot==='ornament'?'no-independent-weapon-path':'no-validated-trajectory',
+  existing:r.legendaryEffect??r.archetype,mechanics:{rules:(r.triggers??[]).map(t=>t.effectKey),bridge:r.bridgeEffect??null,
+   modifiers:r.modifiers.map(m=>[m.stat,m.bucket,m.value]),legendary:r.legendaryEffect??null},
+  nativePartner:r.legendaryEffect==='thunder_echo'?'storm-send':r.legendaryEffect==='chain'?'storm-receive':
+    r.legendaryEffect==='kill_shield'||r.legendaryEffect==='pulse'?'ward-receive':r.legendaryEffect==='stone_rain'?'ground-receive':null,
+  // Its catalogue already supplies genuine rules, not a new moving weapon. Ward example is an ordinary armor's native rule.
+  plateStudy:r.legendaryEffect==='retaliation'?'native-retaliation-not-sword':null,
+  canDevelop:true}))
+}

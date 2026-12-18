@@ -1,3 +1,5 @@
+import { Array_from, Math_floor, Object_freeze } from '../../data/natalCraft/builtinRules';
+import { K_includes, K_length } from '../../data/natalCraft/compactKeys';
 // U2 and model/fight.py phase(). Every interval starts on a beat, ends
 // before the next boundary, and is looked up in 120 Hz ticks, not frames.
 const BEAT = 12
@@ -10,18 +12,18 @@ type Segment = {
   tag: string
   contact: (kind: string, power: number) => TowerPhase
 }
-export const NEUTRAL = Object.freeze({ name: '常', percent: 100 })
-export const QUIET = Object.freeze({ now: '常', next: '', inTicks: -1 })
+export const NEUTRAL = Object_freeze({ name: '常', percent: 100 })
+export const QUIET = Object_freeze({ now: '常', next: '', inTicks: -1 })
 
 // Named Qs, 神 and 返击 aren't substrings of ordinary move tags.
 function among(kinds: string): Test {
-  return kind => kind.length === 1 && kinds.includes(kind)
+  return kind => kind[K_length] === 1 && kinds[K_includes](kind)
 }
 
 function segment(beat: number, name: string, percent: number, test?: Test,
   other = '常', alternate = 100): Segment {
-  const matched = Object.freeze({ name, percent })
-  const unmatched = Object.freeze({ name: other, percent: alternate })
+  const matched = Object_freeze({ name, percent })
+  const unmatched = Object_freeze({ name: other, percent: alternate })
   return { beat, tag: name, contact: (k, c) => !test || test(k, c) ? matched : unmatched }
 }
 const clear = (beat: number) => segment(beat, '常', 100)
@@ -32,10 +34,10 @@ const ice = (start: number) => [segment(start, '冰', 24), segment(start + 8, '�
 // current terrain tag doesn't assert that this particular strike qualifies.
 function clock(period: number, ...windows: Segment[]) {
   const ticks = period * BEAT
-  const windowsByBeat = Array.from({ length: period }, (_, beat) =>
+  const windowsByBeat = Array_from({ [K_length]: period }, (_, beat) =>
     windows.reduce((current, s) => s.beat <= beat ? s : current))
-  const tells: TowerForecast[] = Array.from({ length: ticks }, (_, tick) => {
-    const now = windowsByBeat[Math.floor(tick / BEAT)].tag
+  const tells: TowerForecast[] = Array_from({ [K_length]: ticks }, (_, tick) => {
+    const now = windowsByBeat[Math_floor(tick / BEAT)].tag
     let next = ''
     let inTicks = -1
     for (const s of windows) {
@@ -46,13 +48,13 @@ function clock(period: number, ...windows: Segment[]) {
         inTicks = delay
       }
     }
-    return Object.freeze({ now, next, inTicks })
+    return Object_freeze({ now, next, inTicks })
   })
   return {
     period,
     forecast: (tick: number) => tells[tick % ticks],
     contact: (tick: number, kind: string, power: number) =>
-      windowsByBeat[Math.floor((tick % ticks) / BEAT)].contact(kind, power),
+      windowsByBeat[Math_floor((tick % ticks) / BEAT)].contact(kind, power),
   }
 }
 
@@ -78,7 +80,7 @@ const terrain = [
   clock(60, segment(0, '云', 55), segment(10, '露', 122),
     segment(20, '隙', 58, (_, c) => c >= 110, '透', 125), segment(40, '返', 162, among('爆束回余劈'), '落', 72)),
 ]
-const sun = Object.freeze({ name: '破', percent: 108 })
+const sun = Object_freeze({ name: '破', percent: 108 })
 
 export function domainPhase(domain: number, tick: number, kind: string, power: number): TowerPhase {
   // 烈原: the heavy-hit bonus is present for the entire cycle, including
