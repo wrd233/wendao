@@ -1,3 +1,5 @@
+import { useOpening, patchOpening } from '../opening';
+import { trialFor, TrialReading, useTrial } from './tower/Trial';
 import { inkSynth } from '../../audio/inkSynth';
 import { WeaponHall } from './WeaponHall';
 import { comboMechanism, mechanismSummary, relicKey, setMechanism } from '../../engine/gearMechanisms';
@@ -198,6 +200,19 @@ export function GearPanel() {
   const climb = () => back?.label === '挑战' ? back.restore() : navigateTo('combat');
   const [tab, setTab] = useState<'relic' | 'technique'>('relic');
   const [libraryOpen, setLibraryOpen] = useState(!!state.trackedGearSetId);
+  const incoming = useOpening().inspectId;
+  useEffect(() => {
+    if (!incoming) return;
+    if (state.ownedRelics.includes(incoming) && RELIC_MAP[incoming]?.slot === 'weapon') {
+      setLibraryOpen(false);
+      return;
+    }
+    patchOpening({inspectId:undefined});
+    if (state.ownedRelics.includes(incoming)) {
+      setLibraryOpen(true);
+      openSheet(`gear:relic:${incoming}`);
+    }
+  }, [incoming]);
   const hasWeapon = state.ownedRelics.some(id => RELIC_MAP[id].slot === 'weapon');
   const hall = !libraryOpen && hasWeapon;
   const trackedSetId = state.trackedGearSetId;
@@ -225,7 +240,7 @@ export function GearPanel() {
   const setsVisible = setAndRefineUnlocked || showFour || relicFilter === 'sets' || !!sheet?.startsWith('gear:set:');
 
   useEffect(() => {
-    if (guide && guide.anchor !== 'gear-inspect') setLibraryOpen(true);
+    if (guide && guide.anchor !== 'gear-inspect' && guide.anchor !== 'practice') setLibraryOpen(true);
     if (guide?.anchor === 'gear-sets') {
       setTab('relic');
       if (setsVisible) setRelicFilter('sets');
@@ -314,6 +329,10 @@ export function GearPanel() {
   const natalSwap = relic && owned && !loanedTo && !equippedSlot && natalUnlocked
     ? equipRelicSlot(state, 'natal', relic.id) : null;
   const swap = relic && owned && !loanedTo && equippedSlot !== relic.slot ? equipRelicSlot(state, relic.slot, relic.id) : null;
+  const battlePreview = swap && relic ? trialFor(relic.id) : null;
+  const trial = useTrial(battlePreview);
+  const natalTrial = useTrial(natalSwap && relic ? trialFor(relic.id,'natal') : null,false);
+
   const readings = relic && (swap || state.equippedBySlot.weapon === relic.id) ? computeDerivedStats(state, cave) : undefined;
   const preview = swap ? computeDerivedStats({ ...state, ...swap }, cave) : undefined;
   const hasAffixes = relic && !!state.relicAffixes[relic.id];
@@ -755,6 +774,8 @@ export function GearPanel() {
           </GearDisclosure>}
           {owned && !loanedTo && (
               <div className="sheet-actions">
+                {battlePreview?.status === 'ready' && <TrialReading view={battlePreview}/>}
+                {(trial.message || natalTrial.message) && <p role="alert">{trial.message || natalTrial.message}</p>}
                 {equippedSlot && canClimb && <button type="button" className="ink-primary" data-gear="from-relic" onClick={climb}>入塔试剑</button>}
                 {equippedSlot ? (
                   <button
@@ -772,7 +793,7 @@ export function GearPanel() {
                       data-gear="equip"
                       disabled={!swap}
                       onClick={() => {
-                        if (state.equipRelicSlot(relic.slot, relic.id)) {
+                        if (trial.act('confirm')) {
                           inkSynth.play({ kind: relic.slot === 'weapon' ? 'draw' : 'landmark' });
                         }
                       }}
@@ -784,7 +805,7 @@ export function GearPanel() {
                         label={'试装本命位 · 替下' + (RELIC_MAP[state.equippedBySlot.natal ?? '']?.name ?? '空位')}>
                         <MechanismChange state={state} patch={natalSwap}/>
                         <BuildChanges state={state} patch={natalSwap}/>
-                        <button className="ink-action" onClick={() => state.equipRelicSlot('natal', relic.id)}>装入本命位</button>
+                        <button className="ink-action" onClick={() => natalTrial.act('confirm')}>装入本命位</button>
                       </GearDisclosure>
                     )}
                   </>

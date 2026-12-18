@@ -404,7 +404,7 @@ export function MeridianPanel({
               key={node.id}
               className="acupoint"
               data-fresh={opening === node.id && !!lastOpening}
-              data-guide={'meridian-' + node.id}
+              data-guide={target?.id === node.id && inspected.id === node.id && projected ? undefined : 'meridian-' + node.id}
               style={{ left: points[i][0] + '%', top: points[i][1] + '%' }}
               aria-pressed={node === inspected}
               data-open={unlocked.has(node.id)}
@@ -468,7 +468,7 @@ export function MeridianPanel({
         </div>
       }
     >
-      <div className="inner-sea">
+      <div className="inner-sea" data-first-point={!!target && unlocked.size === 1}>
         <div className="inner-poem" aria-hidden="true">
           <strong>内经图</strong>
           <span>{cover ? cover.heart + ' · ' + cover.name : '一身山水'}</span>
@@ -505,7 +505,7 @@ export function MeridianPanel({
                 先通{blocker.name}
               </button>
             ) : (
-              <button data-inner-act="unseal" disabled={!projected} onClick={openPoint}>
+              <button data-inner-act="unseal" data-guide={target?.id === inspected.id && projected ? guide?.anchor : undefined} disabled={!projected} onClick={openPoint}>
                 {alreadyOpen ? inspected.name + '已通' : projected ? (
                   <>冲开{inspected.name} <RichRuleText tone="cost">−{formatNumber(inspected.qiCost)} 灵气</RichRuleText></>
                 ) : (

@@ -1,3 +1,6 @@
+import { useLayoutEffect } from 'react';
+import { useOpening, patchOpening } from '../opening';
+import { trialFor, TrialReading, useTrial } from './tower/Trial';
 import { ChevronRight } from 'lucide-react';
 import { COMBAT_FORMS } from '../../engine/combat/combatForm';
 import { MAX_RELIC_LEVEL, relicSpiritLevel } from '../../engine/progressionEngine';
@@ -42,6 +45,13 @@ export function WeaponHall({ inspect, climb, form }: {
   // A trial belongs to the outfit it compared against. If the player equips
   // a different blade in the library, return to that blade, not a stale trial.
   const [choice, select] = useViewSelection('hall-choice', { from: current, id: current });
+  const { inspectId } = useOpening();
+  useLayoutEffect(() => {
+    if (inspectId && weapons.includes(inspectId)) {
+      select({from:current,id:inspectId});
+      patchOpening({inspectId:undefined});
+    }
+  }, [inspectId]);
   const choose = (nextId: string) => {
     if (nextId !== id) inkSynth.play({ kind: 'draw' });
     select({ from: current, id: nextId });
@@ -51,6 +61,8 @@ export function WeaponHall({ inspect, climb, form }: {
   const item = RELIC_MAP[id];
   const worn = current === id;
   const swap = worn ? null : equipRelicSlot(state,'weapon',id);
+  const view = swap ? trialFor(id) : null;
+  const trial = useTrial(view);
   // Only derive the two outfits while actually trying another weapon.
   const currentStats = swap && computeDerivedStats(state);
   const previewStats = swap && computeDerivedStats({ ...state, ...swap });
@@ -76,21 +88,23 @@ export function WeaponHall({ inspect, climb, form }: {
     <section key={id} className="weapon-reading" data-local-scroll tabIndex={0} aria-label="主兵与得失">
       <h3 aria-live="polite"><span className="grade-seal">{rank}{phase < 4 && ' · 虚影'}</span>{item.name}</h3>
       {!swap && <RelicSignature state={state} id={id} where="hall"/>}
-      {previewStats && currentStats && <GearReadings current={currentStats} preview={previewStats}/>}
+      {view?.status === 'ready' && <TrialReading view={view}/>}
+      {trial.message && <p role="alert">{trial.message}</p>}
+      {previewStats && currentStats && <details><summary>常驻属性</summary><GearReadings current={currentStats} preview={previewStats}/></details>}
       <div className="hall-change">
         {swap ? <>
           {state.equippedBySlot.natal === id && <span className="loss">空出本命位</span>}
-          {next && next !== form && <span className="hall-turn">换成{COMBAT_FORMS[next].name}</span>}
+          {next && next !== form && <span className="hall-turn">器物契合{COMBAT_FORMS[next].name}</span>}
           <MechanismChange state={state} patch={swap} brief/>
         </> : !worn && <small>暂不可佩</small>}
       </div>
     </section>
     <div className="hall-actions">
       <button className="ink-action" data-guide="gear-inspect" onClick={()=>inspect(id)}>{worn ? '查看与祭炼' : '看详情'}<ChevronRight size={15} aria-hidden="true"/></button>
-      {!worn && current && <button className="ink-action" data-gear="return" onClick={()=>choose(current)}>撤回</button>}
+      {!worn && current && <button className="ink-action" data-gear="return" onClick={()=>{ trial.act("keep"); choose(current); }}>撤回</button>}
       {worn ? state.unlockedSystems.includes('combat') && <button className="ink-primary" data-gear="climb" onClick={climb}>入塔试剑</button>
         : <button className="ink-primary" disabled={!swap} onClick={() => {
-            if (state.equipRelicSlot('weapon', id)) inkSynth.play({ kind: 'draw' });
+            if (trial.act('confirm')) inkSynth.play({ kind: 'draw' });
           }}>换上主兵</button>}
     </div>
     {weapons.length>1 && <div className="weapon-rack" ref={horizontalWheelRef} data-local-scroll role="group" aria-label="主兵架">

@@ -1,224 +1,106 @@
-import { Sparkles } from 'lucide-react';
+import { useState } from 'react';
 import { inkSynth } from '../../audio/inkSynth';
 import { CAVE_BUILDING_MAP } from '../../data/buildings';
 import { CODEX_MAP } from '../../data/codex';
-import { DUPLICATE_SHARDS, MAX_ITEM_STARS } from '../../data/gacha';
 import { HERB_MAP } from '../../data/herbs';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
-import { itemStarMultiplier } from '../../engine/attributeEngine';
-import { CURATED_OPTION_MAP } from '../../engine/curatedPickEngine';
-import { primaryTalentWish } from '../../engine/talentEngine';
-import { useWorldStore as useGameStore } from '../../store/worldStore';
-import type { GameState } from '../../types/game';
+import { getRealmByIndex } from '../../data/realms';
+import { previewCuratedOption, previewCuratedPick } from '../../engine/treasurePreview';
+import { useWorldStore } from '../../store/worldStore';
 import { formatDuration } from '../../utils/format';
-import { TermText } from '../glossary/TermText';
 import { useSceneUi } from '../layout/SceneUi';
-import { archetypeTones, buildingGlyph, herbGlyph, InkGlyph, relicGlyph, type GlyphSpec } from '../visuals/InkGlyph';
-import { ItemStars, RANK_NAMES } from '../visuals/ItemTile';
+import { RANK_NAMES } from '../visuals/ItemTile';
 import { InkDialog } from './InkDialog';
+import { ItemMark } from '../ItemMark';
+import { headOrigin, type Choice } from '../arenaRewards';
+import './curated.css';
 
-interface CuratedCardMeta {
-  kindLabel: string;
-  title: string;
-  description: string;
-  statusTag: string;
-  statusTone: 'new' | 'star' | 'owned' | 'shard';
-  stars?: number;
-  glyph: GlyphSpec;
-}
+const slots = { armor:'防具', ornament:'饰品', weapon:'主兵', artifact:'法器' };
+const kinds = { codex:'图鉴', seed:'种子', blueprint:'图纸', relic:'法宝', technique:'功法' };
 
-function describeCuratedOption(optionId: string, state: GameState): CuratedCardMeta {
-  const option = CURATED_OPTION_MAP[optionId];
-  const tone = archetypeTones[option.archetype];
-
-  switch (option.kind) {
-    case 'relic': {
-      const relic = RELIC_MAP[option.targetId];
-      const owned = state.ownedRelics.includes(option.targetId);
-      const curStars = owned ? (state.relicStars[option.targetId] ?? 1) : 0;
-      const maxed = curStars >= MAX_ITEM_STARS;
-      const deltaPct = !maxed && owned
-        ? Math.round((itemStarMultiplier(curStars + 1) - itemStarMultiplier(curStars)) * 100)
-        : 0;
-      return {
-        kindLabel: '法宝秘藏',
-        title: relic.name,
-        description: relic.description,
-        statusTag: !owned
-          ? '未收录 · 直接解锁 ★1'
-          : maxed
-            ? `已满五星 · 转天机碎片 +${DUPLICATE_SHARDS[option.rarity]}`
-            : `★${curStars} → ★${curStars + 1}（+${deltaPct}%）`,
-        statusTone: !owned ? 'new' : maxed ? 'shard' : 'star',
-        stars: curStars,
-        glyph: relicGlyph(relic),
-      };
-    }
-    case 'technique': {
-      const tech = TECHNIQUE_MAP[option.targetId];
-      const owned = state.unlockedTechniques.includes(option.targetId);
-      const curStars = owned ? (state.techniqueStars[option.targetId] ?? 1) : 0;
-      const maxed = curStars >= MAX_ITEM_STARS;
-      const deltaPct = !maxed && owned
-        ? Math.round((itemStarMultiplier(curStars + 1) - itemStarMultiplier(curStars)) * 100)
-        : 0;
-      return {
-        kindLabel: '功法典籍',
-        title: tech.name,
-        description: tech.description,
-        statusTag: !owned
-          ? '未收录 · 直接参悟 ★1'
-          : maxed
-            ? `已满五星 · 转天机碎片 +${DUPLICATE_SHARDS[option.rarity]}`
-            : `★${curStars} → ★${curStars + 1}（+${deltaPct}%）`,
-        statusTone: !owned ? 'new' : maxed ? 'shard' : 'star',
-        stars: curStars,
-        glyph: { kind: 'book', tone },
-      };
-    }
-    case 'blueprint': {
-      const building = CAVE_BUILDING_MAP[option.targetId];
-      const count = state.bazaar.blueprints[option.targetId] ?? 0;
-      return {
-        kindLabel: '奇观图纸',
-        title: option.name,
-        description: building ? building.description : '洞府稀世奇观图纸，跨世永久保留。',
-        statusTag: count > 0 ? `已藏 ${count} 份 · 再添 1 份` : '未收录 · 跨世永久保留',
-        statusTone: count > 0 ? 'owned' : 'new',
-        glyph: building ? buildingGlyph(building) : { kind: 'peak', tone },
-      };
-    }
-    case 'seed': {
-      const herb = HERB_MAP[option.targetId];
-      const count = state.bazaar.seeds[option.targetId] ?? 0;
-      return {
-        kindLabel: '灵草奇种',
-        title: option.name,
-        description: herb
-          ? `在洞府灵田免灵石播下【${herb.name}】（成熟需 ${formatDuration(herb.growthSec)}）。`
-          : '洞府灵田稀有灵草种子，免灵石播种。',
-        statusTag: count > 0 ? `灵囊已有 ${count} 枚` : '初得奇种 · 灵囊 +1',
-        statusTone: count > 0 ? 'owned' : 'new',
-        glyph: herb ? herbGlyph(herb) : { kind: 'grass', tone: 'jade' },
-      };
-    }
-    case 'codex': {
-      const codex = CODEX_MAP[option.targetId];
-      const discovered = state.discoveredCodex.includes(option.targetId);
-      return {
-        kindLabel: '万象图鉴',
-        title: codex ? codex.name : option.name,
-        description: codex ? codex.description : '收录《万象仙录》，历世常驻被动增益。',
-        statusTag: discovered ? '已收录 · 转天机碎片 +3' : '未收录 · 永久启封图鉴',
-        statusTone: discovered ? 'shard' : 'new',
-        glyph: { kind: 'sigil', tone },
-      };
-    }
+function effect({kind,targetId:id}: Choice) {
+  switch (kind) {
+    case 'relic': return RELIC_MAP[id].description;
+    case 'technique': return TECHNIQUE_MAP[id].description;
+    case 'codex': return CODEX_MAP[id]?.description;
+    case 'blueprint': return CAVE_BUILDING_MAP[id]?.description;
+    case 'seed': return '灵田免灵石播种，'+formatDuration(HERB_MAP[id].growthSec)+'成熟。';
   }
+}
+function usability({availabilityIfClaimed:a,kind}:Choice) {
+  if (!a || kind==='codex') return '';
+  if (!a.equip) return a.canUseNow ? '可用' : a.canUseNow===false ? '暂存' : '';
+  if (a.equipped) return '已佩戴';
+  if (a.canEquipNow) return a.equip.native.canEquip ? '可穿戴' : '可入本命位';
+  if (a.equip.native.blockers.includes('disciple-held')) return '弟子持有';
+  const gate=a.unlock[0]?.ordinaryRealm;
+  return gate!=null && a.equip.native.blockers.includes('slot-closed')
+    ? getRealmByIndex(gate).name+'可戴' : '暂不可戴';
+}
+function gain(c:Choice) {
+  const g=c.equipmentGrant;
+  const parts:string[]=[];
+  if(g) {
+    if(c.convertedReplica || g.brokePhantom) parts.push('恢复真身');
+    parts.push(g.isNew ? '新得 '+g.toStar+' 星' : g.fromStar!==g.toStar ? g.fromStar+' → '+g.toStar+' 星'
+      : g.toRefine!==g.fromRefine ? '精炼 '+g.fromRefine+' → '+g.toRefine : '星炼已满');
+  } else if(c.kind==='codex') parts.push(c.stockBefore ? '已收录' : '启封图鉴');
+  else parts.push('库存 '+c.stockBefore+' → '+c.stockAfter);
+  if(c.resources.relicEssence) parts.push('器魄 +'+c.resources.relicEssence);
+  if(c.resources.heavenShards) parts.push('天机碎片 +'+c.resources.heavenShards);
+  return parts.join(' · ');
 }
 
 export function CuratedPickModal() {
-  const state = useGameStore();
+  const state = useWorldStore();
   const { closeSheet } = useSceneUi();
-  const pick = state.pendingCuratedPick;
-  if (!pick) return null;
-
-  const remaining = 1 + state.queuedCuratedPicks.length;
-  const activeDirection = state.wishArchetype ?? primaryTalentWish(state);
-  const directionLabel = state.wishArchetype
-    ? `本世道心牵引：${ARCHETYPE_LABEL[state.wishArchetype]}`
-    : activeDirection
-      ? `星盘主修感应：${ARCHETYPE_LABEL[activeDirection]}`
-      : '天机随缘显化';
-
-  function handleSelect(optionId: string) {
-    const option = CURATED_OPTION_MAP[optionId];
-    const ok = state.resolveCuratedPick(optionId);
-    if (!ok) return;
-    if (option.rarity === 'mythic') inkSynth.playBreakthrough();
+  const [warning,setWarning]=useState('');
+  const pick=state.pendingCuratedPick;
+  if(!pick) return null;
+  const {options}=previewCuratedPick(state);
+  const origin=headOrigin.get(pick);
+  function choose(c:Choice) {
+    const now=useWorldStore.getState();
+    const fresh=previewCuratedOption(now,c.optionId);
+    if(now.saveEpoch!==state.saveEpoch || now.pendingCuratedPick!==pick || !fresh ||
+      gain(fresh)!==gain(c) || usability(fresh)!==usability(c) || !now.resolveCuratedPick(c.optionId)) {
+      setWarning('宝匣已有变化，请再看一眼。'); return;
+    }
+    if(c.rarity==='mythic') inkSynth.playBreakthrough();
     else inkSynth.playChime(4);
-    if (!useGameStore.getState().pendingCuratedPick) closeSheet();
+    // Deliberately return control before the next box, even for identical draws.
+    closeSheet();
   }
-
-  return (
-    <InkDialog
-      title="天机择宝 · 三选一"
-      eyebrow={`${directionLabel} · 尚余 ${remaining} 匣待择`}
-      sheetId="shell:curated"
-      wide
-      onClose={closeSheet}
-    >
-      <div className="ink-dialog-body curated-modal-body">
-        <p className="curated-modal-lead">三枚秘宝齐现，择一入囊。</p>
-
-        <div className="curated-pick-grid" role="list" aria-label="天机择宝三枚候选秘宝">
-          {pick.optionIds.map((optionId) => {
-            const option = CURATED_OPTION_MAP[optionId];
-            if (!option) return null;
-            const meta = describeCuratedOption(optionId, state);
-            const matchedWish = activeDirection !== null && option.archetype === activeDirection;
-
-            return (
-              <article
-                key={optionId}
-                role="listitem"
-                className={`curated-card ${matchedWish ? 'is-wish-match' : ''}`}
-                data-rank={option.rarity}
-              >
-                <span className="curated-card-beam" aria-hidden="true" />
-                <div className="curated-card-top">
-                  <span className="curated-rank-badge">{RANK_NAMES[option.rarity]}</span>
-                  <span className="curated-arch-badge">{ARCHETYPE_LABEL[option.archetype]}</span>
-                  {matchedWish && (
-                    <span className="curated-wish-badge">
-                      <Sparkles size={11} aria-hidden="true" />心愿契合
-                    </span>
-                  )}
-                </div>
-
-                <div className="curated-glyph-seal">
-                  <InkGlyph {...meta.glyph} className="curated-glyph" />
-                </div>
-
-                <div className="curated-card-title">
-                  <h3>{meta.title}</h3>
-                  <span className="curated-kind-label">{meta.kindLabel}</span>
-                </div>
-
-                {meta.stars !== undefined && meta.stars > 0 && (
-                  <div className="curated-stars-row">
-                    <ItemStars stars={meta.stars} compact />
-                  </div>
-                )}
-
-                <span className={`curated-status-pill is-${meta.statusTone} num-tabular`}>
-                  {meta.statusTag}
-                </span>
-
-                <p className="curated-card-desc">
-                  <TermText text={meta.description} />
-                </p>
-
-                <button
-                  type="button"
-                  className={option.rarity === 'mythic' ? 'ink-primary curated-choose-btn glow-gold-ready' : 'ink-primary curated-choose-btn'}
-                  onClick={() => handleSelect(optionId)}
-                >
-                  择定此宝
-                </button>
-              </article>
-            );
-          })}
+  return <InkDialog title="天机择宝 · 三选一" sheetId="shell:curated" wide onClose={closeSheet}
+    eyebrow={(origin ?? '待领宝匣')+' · 共 '+(1+state.queuedCuratedPicks.length)+' 匣'}>
+    <div className="pick-tools">
+      <details><summary>如何选？</summary>
+        <p>选中一件，另外两件随匣消散。法宝入藏后可到藏剑阁穿戴。暂缓后从山顶「择宝」再开，仍是这三件。</p>
+        {!origin && <p>旧匣未记来处，擂台、市集等均可得匣。</p>}
+      </details>
+      <button className="ink-action" type="button" onClick={closeSheet}>暂缓择取</button>
+    </div>
+    {warning && <p role="alert">{warning}</p>}
+    <div className="pick-scroll" role="list">{options.map(c=>{
+      if(!c) return null;
+      const item=c.availability?.identity;
+      const label=item?.name ?? kinds[c.kind];
+      const use=usability(c);
+      return <article role="listitem" className="curated-card" key={c.optionId} data-item-id={c.targetId}
+        data-item-slot={item?.slot} data-can-wear-if-claimed={c.availabilityIfClaimed?.canEquipNow}>
+        <ItemMark kind={c.kind} id={c.targetId} size={116}/>
+        <div className="pick-copy">
+          <small>{RANK_NAMES[c.rarity]} · {item?.slot ? slots[item.slot] : kinds[c.kind]} · {ARCHETYPE_LABEL[c.archetype]}</small>
+          <h3 className="curated-card-title">{label}</h3>
+          <p>{effect(c)}</p>
+          <p className="pick-gain">{gain(c)}</p>
         </div>
-
-        <footer className="curated-modal-footer">
-          <span className="ink-caption">
-            可暂合玉卷查勘洞府与剑匣，稍后点击顶栏「择宝」印记再启。
-          </span>
-          <button type="button" className="ink-action" onClick={closeSheet}>暂缓择取</button>
-        </footer>
-      </div>
-    </InkDialog>
-  );
+        <div className="pick-action">
+          <small data-locked={c.availabilityIfClaimed?.canUseNow===false}>{use}</small>
+          <button type="button" className="ink-action curated-choose-btn" aria-label={'择定'+label} onClick={()=>choose(c)}>选这件</button>
+        </div>
+      </article>;
+    })}</div>
+  </InkDialog>;
 }

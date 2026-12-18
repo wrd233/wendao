@@ -2,7 +2,7 @@ import { useEffect, type RefObject } from 'react';
 import type { QuestRoute } from '../../engine/questEngine';
 import type { SceneSheet } from './sceneRouting';
 
-export type SpotlightRequest = QuestRoute & { sheet: SceneSheet | null; epoch: number };
+export type SpotlightRequest = QuestRoute & { sheet: SceneSheet | null; selector?: string; epoch: number };
 
 function revealInList(target: HTMLElement) {
   const region = target.parentElement?.closest<HTMLElement>('[data-local-scroll]');
@@ -32,7 +32,7 @@ export function useSpotlight(
     const afterClick = (event: MouseEvent) => {
       if (!(event.target instanceof Element && event.target.closest('input, select'))) afterAction();
     };
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape' && !request.sheet) dismiss(); };
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape' && !request.sheet && !root.querySelector('dialog[open]')) { event.preventDefault(); dismiss(); } };
     const dimRing = () => {
       if (!targetEl) return;
       targetEl.classList.remove('guide-spotlight');
@@ -42,9 +42,15 @@ export function useSpotlight(
       const surface = request.sheet
         ? root.querySelector(`dialog[open][data-sheet="${CSS.escape(request.sheet)}"]`)
         : stage.current;
-      const target = surface?.querySelector<HTMLElement>(`[data-guide="${CSS.escape(request.anchor)}"]`);
-      if (!target) return;
-      observer.disconnect();
+      if (!surface) return;
+      if (targetEl?.isConnected && targetEl.offsetWidth && !targetEl.matches(':disabled') &&
+          (request.selector || targetEl.dataset.guide === request.anchor)) return;
+      cleanup?.();
+      const selector = request.selector ?? `[data-guide="${CSS.escape(request.anchor)}"]`;
+      const target = Array.from(surface.querySelectorAll<HTMLElement>(selector))
+        .find(el => el.offsetWidth && el.offsetHeight && !el.matches(':disabled') &&
+          !el.closest('[inert], [aria-hidden=true], dialog:not([open])') && (request.sheet || !el.closest('dialog')));
+      if (!target || (!request.sheet && root.querySelector('dialog[open]'))) return;
       targetEl = target;
       target.classList.add('guide-spotlight');
       target.dataset.guideHint = request.hint;
@@ -53,24 +59,38 @@ export function useSpotlight(
       (target.matches(control) ? target : target.querySelector<HTMLElement>(control))?.focus({ preventScroll: true });
       target.addEventListener('click', afterClick);
       target.addEventListener('change', afterAction);
-      target.addEventListener('keydown', escape);
+
       cleanup = () => {
         dimRing();
         target.removeEventListener('click', afterClick);
         target.removeEventListener('change', afterAction);
-        target.removeEventListener('keydown', escape);
+
       };
     };
+    root.addEventListener('keydown', escape);
     const observer = new MutationObserver(reveal);
-    observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
+    observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['open','disabled','data-guide','hidden'] });
     reveal();
-    // After 12s only dim the visual spotlight ring; keep the top GuideBanner until user acts or dismisses.
+    // Keep the banner after the ring dims. A missing anchor must never look like a successful arrival.
     const timer = window.setTimeout(() => {
       observer.disconnect();
+      if (!targetEl?.isConnected) {
+        const place = root.querySelector<HTMLElement>('dialog[open] .ink-dialog-scroll') ?? stage.current;
+        if (place) {
+          const note = document.createElement('p');
+          note.className = 'quest-receipt';
+          note.role = 'status';
+          note.textContent = '此处暂不可用，可返回仙途录重新查看';
+          place.append(note);
+          window.setTimeout(() => note.remove(), 3200);
+        }
+        dismiss();
+      }
       dimRing();
-    }, 12000);
+    }, 6500);
     return () => {
       observer.disconnect();
+      root.removeEventListener('keydown', escape);
       window.clearTimeout(timer);
       cleanup?.();
     };

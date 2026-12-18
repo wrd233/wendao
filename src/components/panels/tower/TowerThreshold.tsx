@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useEffect, useRef } from 'react';
+import { lazy, useState, memo, Suspense, useEffect, useRef } from 'react';
 import './towerThreshold.css';
 import { ChevronRight, Compass, Feather, Gem, Hand, Mountain, ScrollText, Sparkles, Stamp, Swords, Wind } from 'lucide-react';
 import { ABYSS_START } from '../../../data/abyss';
@@ -154,6 +154,8 @@ export function TowerThreshold(props: ThresholdProps) {
   const encountered = useGameStore(s => s.towerInk.seen.includes(floor));
   const change = useGameStore(s => s.setPlan);
   const familiar = useGameStore(s => !report && s.towerInk.conquered.includes(floor));
+  const [expanded, toggle] = useState(false);
+  const show = expanded || guide?.anchor === 'tower-imprint';
   const heading = floor >= ABYSS_START ? '深渊' : region.gate && !encountered ? '初见' : floor <= best ? '旧地' : region.boss ? '王关' : '前路';
   return <div className="vt-gate ink-enter" data-tower-floor={floor} data-king={region.boss} data-return={!!report}>
     <TowerSky domain={region.domainId} />
@@ -175,25 +177,27 @@ export function TowerThreshold(props: ThresholdProps) {
           <Wind size={17} aria-hidden="true" />熟路速行
         </button>}
       </div>
-      <Discipline plan={plan} />
+      {show && <Discipline plan={plan} />}
       <div className="vt-actions">
-        <button type="button" className="vt-side" data-tower="auto" aria-pressed={plan.auto}
+        <button type="button" className="vt-side" data-tower="options" aria-expanded={show}
+          onClick={() => toggle(!expanded)}>{show ? '收起' : '备战'}</button>
+        {show && <button type="button" className="vt-side" data-tower="auto" aria-pressed={plan.auto}
           onClick={() => change({...plan, auto: !plan.auto})}>
           {plan.auto ? <Wind size={17} aria-hidden="true" /> : <Hand size={17} aria-hidden="true" />}
           {plan.auto ? '神识托管' : '本人亲控'}
-        </button>
+        </button>}
         <button type="button" className="vt-enter" data-guide={guide?.anchor === 'abyss-enter' ? 'abyss-enter' : 'tower-enter'}
           onClick={() => start(floor)}>
           <Swords size={17} aria-hidden="true" />
           <span>{floor <= best ? '再战此关' : floor === 1 ? '进入锁妖塔' : floor === ABYSS_START ? '踏入深渊' : '登第 ' + floor + ' 层'}
-            <Dose floor={floor} /></span>
+            <small>{plan.auto ? '托管' : '亲控'}</small><Dose floor={floor} /></span>
         </button>
-        <button type="button" className="vt-side" data-tower="prepare" onClick={openKit}>
-          <ScrollText size={17} aria-hidden="true" />备战
-        </button>
+        {show && <button type="button" className="vt-side" data-tower="prepare" onClick={openKit}>
+          <ScrollText size={17} aria-hidden="true" />调装
+        </button>}
       </div>
       {best >= limit && <span className="vt-limit">此境已至顶层</span>}
     </>}
-    <Footer {...props} />
+    {(report || show) && <Footer {...props} />}
   </div>;
 }

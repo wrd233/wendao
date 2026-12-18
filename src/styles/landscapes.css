@@ -84,14 +84,12 @@
 }
 .mountain-air { inset:0; z-index:-2; overflow:hidden; }
 /* Inline a tiny wash beneath the incoming valley, not a second network image. */
-.hub-mountain[data-sky=pine] .mountain-air { background:#11292c url(./pine-wash.webp) 50% 15% / cover; }
+.hub-mountain[data-sky=pine] .mountain-air { background:linear-gradient(#303737,#c4a97e 32%,#193838 65%,#11292c); }
 .summit-sky { inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 15%; }
 .hub-mountain .hub-vignette {
   background:linear-gradient(#06132299,transparent 17%,transparent 53%,#08141a77 73%,#06111cee),
     radial-gradient(ellipse at 50% 39%,transparent 40%,#03131c66);
 }
-.summit-stone:not([data-arrived]) { background:url(./stone-wash.webp) center / contain no-repeat; }
-.summit-figure[data-robe=linen] .summit-robe:not([data-arrived]) { background:url(./linen-wash.webp) center bottom / contain no-repeat; }
 .summit-stone {
   aspect-ratio:1176 / 662;
   left:50%; top:var(--ground); transform:translate(-50%,-49%);

@@ -6,6 +6,7 @@ import './sceneTransition.css';
 
 // URLs, not imports of applied styles. Vite fingerprints each sheet, so a new
 // build cannot silently reuse yesterday's CSS. No worker intercepts navigation.
+import sceneStamps from '../../styles/scene-stamps.css?url';
 import gear from '../../styles/scene-gear.css?url';
 import combat from '../../styles/scene-combat.css?url';
 import cave from '../../styles/scene-cave.css?url';
@@ -106,7 +107,7 @@ function surface<P extends object>(load: () => Promise<ComponentType<P>>, styles
   let pending: Promise<ComponentType<P> | null> | undefined;
   function start(priority: Priority) {
     if (pending) return pending;
-    const jobs = styles.map(url => paint(url, priority));
+    const jobs = [sceneStamps, ...styles].map(url => paint(url, priority));
     if (id) jobs.push(...resources(id, priority));
     pending = Promise.all([Promise.all(jobs), load()])
       .then(([, panel]) => ready = panel, () => null);
@@ -243,7 +244,7 @@ export function anticipate(id: Destination, progress: Progress) {
  * Visibility / data-saving are rechecked inside every actual idle callback. */
 export function idleScenes(root: HTMLElement, progress: Progress) {
   const net = connection();
-  const order: Destination[] = ['gear', 'combat', 'cave', 'world',
+  const order: Destination[] = !progress.sceneIntrosSeen.length ? [] : ['gear', 'combat', 'cave', 'world',
     progress.unlockedSystems.includes('alchemy') ? 'alchemy' : 'meridian', 'book'];
   const queue = order.filter(id => !isSceneIntroId(id) || progress.unlockedSystems.includes(id));
   let timer = 0;

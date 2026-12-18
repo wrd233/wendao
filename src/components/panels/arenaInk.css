@@ -1,0 +1,22 @@
+[data-scene=arena] .arena-hub-layout :is(.arena-invitation,.arena-roster-pane) { border:0; box-shadow:none; border-radius:0; background:transparent }
+.arena-hub-layout .arena-invitation .arena-focus-head { padding-right:42%; min-height:clamp(11rem,36cqh,17rem) }
+.arena-hub-layout .arena-invitation .river-vignette { width:68%; max-width:68%; top:0; right:0 }
+.arena-hub-layout .arena-invitation :is(.ink-tag,.arena-pattern-chip,.arena-rank-seal) { background:none; border:0; box-shadow:none; padding:0 .15rem; border-radius:0 }
+.arena-hub-layout .arena-invitation .arena-pattern-chip { color:#f2c3ae }
+.arena-hub-layout .arena-invitation .arena-prize-grid { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .95rem; color:#a8decd; font-size:.88rem; order:1; padding:.7rem 0; border-top:1px solid #a18b6266 }
+.arena-prize-grid b { color:#efd39d }
+.arena-speech { font-size:.85rem; color:#ded0ae }
+.arena-speech summary { cursor:pointer; padding:.4rem 0 }
+.arena-speech blockquote { margin:.5rem 0 }
+.arena-hub-layout .arena-roster-list .arena-roster-row { border:0; background:none; border-radius:0; box-shadow:none; border-bottom:1px solid #b0cbbb22 }
+.arena-hub-layout .arena-roster-list .arena-roster-row.is-selected { border-left:2px solid #dbbf7e; background:linear-gradient(90deg,#b4924533,transparent) }
+@media(min-width:950px) {
+ [data-scene=arena] .arena-hub-layout { grid-template-columns:minmax(0,1fr) 24rem }
+}
+@media(max-width:700px) {
+ [data-scene=arena] .arena-hub-layout { grid-template-rows:minmax(0,1fr) minmax(8rem,22%) }
+ .arena-hub-layout .arena-invitation .arena-focus-head { min-height:7.4rem; padding-right:39% }
+ .arena-hub-layout .arena-invitation .river-vignette { width:52%; max-width:52% }
+ .arena-hub-layout .arena-invitation-scroll { gap:.53rem }
+ .arena-hub-layout .arena-invitation .arena-prize-grid { font-size:.8rem; gap:.3rem .75rem }
+}

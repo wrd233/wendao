@@ -1,3 +1,4 @@
+import { patchOpening, resetOpening } from './components/opening';
 import './cloud/recovery';
 import { getPowerMode, mountPower } from './utils/powerProfile';
 import { useShallow } from 'zustand/react/shallow';
@@ -35,7 +36,7 @@ import { firstSceneIntro } from './engine/sceneIntroProgress';
 import { useWorldStore as useGameStore } from './store/worldStore';
 import type { OfflineSummary, SceneIntroId, SystemId } from './types/game';
 import {
-  anticipate, idleScenes, intent, panels, scenePaintings, type Destination,
+  anticipate, idleScenes, intent, panels, scenePaintings,
   OfflineBriefingModal, GlossaryPopover, BreakthroughGatesSheet, DaoLadderSheet, DaoBodySheet,
   LongevityChestSheet, QuestScrollSheet, CuratedPickModal, SceneIntroSheet, CultivationDuel, ClosedDaoDuel, StoryDuel,
 } from './components/layout/prefetch';
@@ -84,7 +85,7 @@ function GameApp() {
   }, []);
 
   const state = useGameStore(useShallow(s => ({
-    saveEpoch: s.saveEpoch, saveStatus: s.saveStatus, soundEnabled: s.soundEnabled,
+    pendingRoll: !!s.pendingRelicRoll, saveEpoch: s.saveEpoch, saveStatus: s.saveStatus, soundEnabled: s.soundEnabled,
     realmCelebration: s.realmCelebration, pendingDestinyChoices: s.pendingDestinyChoices,
     pendingOfflineSummary: s.pendingOfflineSummary, pendingCuratedPick: s.pendingCuratedPick,
     tribulation: s.tribulation, tribulationResult: s.tribulationResult,
@@ -95,7 +96,7 @@ function GameApp() {
     dismissRealmCelebration: s.dismissRealmCelebration, attemptBreakthrough: s.attemptBreakthrough,
   })));
   const tracking = useGameStore(s => s.tracking);
-  const track = useCallback((tracking: Tracking) => { useGameStore.setState({tracking}); useGameStore.getState().saveNow(); }, []);
+  const track = useCallback((tracking: Tracking) => { patchOpening({dismissed: tracking === 'off'}); useGameStore.setState({tracking}); useGameStore.getState().saveNow(); }, []);
   const [location, setActiveView] = useState<ActiveView>(() =>
     state.pendingDestinyChoices.length > 0 ? 'prestige' : 'hub',
   );
@@ -150,7 +151,7 @@ function GameApp() {
   });
   const canArrive = inScene && !blocking && !showSave && state.pendingDestinyChoices.length === 0;
   const firstIntro = canArrive ? firstSceneIntro({ activeTab: activeView, sceneIntrosSeen: state.sceneIntrosSeen }) : null;
-  const quietEntry = !!guideRequest || activeView === 'meridian' || activeView === 'combat';
+  const quietEntry = !!guideRequest || !!sheetRequest || ['meridian','combat','gear','arena','prestige'].includes(activeView);
   const duelKind = !blocking && (sheetRequest === 'shell:rank-duel' ? 'rank' : sheetRequest === 'shell:mirror-duel' ? 'mirror' : sheetRequest === 'shell:rescue-duel' ? 'rescue' : null);
   const closedDaoId = !blocking && sheetRequest?.startsWith('shell:closed-dao:')
     ? sheetRequest.slice('shell:closed-dao:'.length) : null;
@@ -173,7 +174,12 @@ function GameApp() {
     (!inScene && guideRequest.system === 'meridian' && (guideRequest.anchor === 'dantian' || guideRequest.anchor === 'breakthrough'))
   );
   const guide = !blocking && guideRequest?.epoch === state.saveEpoch && guideMatchesView ? guideRequest : null;
-  const spotlightGuide = guide && guide.sheet === sheet ? guide : null;
+  const pendingConfirmation = blocking || showSave || !!state.pendingDestinyChoices.length ||
+    state.pendingRoll || sheet === 'shell:curated' || !!storyDuelId || !!closedDaoId || !!duelKind;
+  const spotlightGuide = !pendingConfirmation && guide && guide.sheet === sheet ? guide : null;
+  useLayoutEffect(() => {
+    patchOpening({ pendingConfirmation, exploring: inScene ? activeView : undefined });
+  }, [pendingConfirmation, activeView, inScene, state.saveEpoch]);
 
   const { rememberSceneIntro, saveEpoch, setActiveTab, unlockedSystems, sceneIntrosSeen } = state;
   const onMountain = activeView === 'hub' && !blocking && !unsafe && !state.pendingDestinyChoices.length;
@@ -192,7 +198,7 @@ function GameApp() {
       if (!button || button.matches(':disabled,[aria-disabled="true"]')) return;
       if (event.type === 'pointerenter' ? event.pointerType === 'touch' || button !== event.target : event.button !== 0) return;
       const current = useGameStore.getState();
-      const id = intent(button, () => questDestination(current), pathRealm(current.realmIndex));
+      const id = intent(button, () => isSceneIntroId(button.dataset.next) ? button.dataset.next : undefined, pathRealm(current.realmIndex));
       if (id) anticipate(id, current);
     };
     root.addEventListener('pointerdown', warm, true);
@@ -239,6 +245,8 @@ function GameApp() {
   useEffect(() => {
     if (prevEpochRef.current === saveEpoch) return;
     prevEpochRef.current = saveEpoch;
+    resetOpening();
+    patchOpening({pendingConfirmation});
     forget();
     rememberReturn(useGameStore.getState().pendingOfflineSummary);
     setTowerChallenge(false);
@@ -255,7 +263,10 @@ function GameApp() {
     }
   }, [state.pendingDestinyChoices.length, activeView, setActiveTab]);
 
-  const dismissGuide = useCallback(() => setGuide(null), []);
+  const dismissGuide = useCallback(() => {
+    patchOpening({dismissed: true});
+    setGuide(null);
+  }, []);
 
   const closeSheet = useCallback(() => {
     setSheet(null);
@@ -268,6 +279,7 @@ function GameApp() {
   }, [focusMain]);
 
   const returnToHub = useCallback(() => {
+    patchOpening({ returnedHome: true, exploring: undefined, inspectId: undefined });
     forget();
     setSheet(null);
     setGuide(null);
@@ -316,8 +328,9 @@ function GameApp() {
   }, []);
 
   const followGuide = useCallback((target: QuestRoute) => {
+    setArriving(null);
     remember(target.system);
-    const stayOnHub = target.system === 'meridian' &&
+    const stayOnHub = target.anchor !== 'practice' && target.system === 'meridian' &&
       (target.anchor === 'dantian' || target.anchor === 'breakthrough');
     if (stayOnHub) {
       setActiveView('hub');
@@ -342,7 +355,7 @@ function GameApp() {
   useEffect(() => {
     const prev = prevCuratedRef.current;
     prevCuratedRef.current = state.pendingCuratedPick;
-    if (!prev && state.pendingCuratedPick && !blocking && !showSave && !autoIntro) {
+    if (!prev && state.pendingCuratedPick && !blocking && !showSave && !autoIntro && !sheetRequest) {
       setSheet('shell:curated');
     }
   }, [state.pendingCuratedPick, blocking, showSave, autoIntro]);
@@ -550,7 +563,7 @@ function GameApp() {
           )}
           {unsafe && !showSave && <button className="save-warning" onClick={() => openSheet('shell:save')}>暂停存档 · 导出或恢复</button>}
           {showSave && !ritual && <SaveModal onClose={closeSheet} />}
-          {briefing && !showSave && !ritual && <OfflineBriefingModal summary={briefing}
+          {briefing && !showSave && !ritual && <OfflineBriefingModal onGuide={followGuide} summary={briefing}
             dismiss={() => { useGameStore.getState().dismissOfflineSummary(); closeSheet(); }} onNavigate={(system, anchor, wave) => {
             if (wave && !anchor) setTowerChallenge(wave);
             if (anchor) followGuide({ system, anchor, hint: '' });
@@ -576,19 +589,6 @@ function GameApp() {
       </SceneUiContext.Provider>
     </GlossaryProvider>
   );
-}
-
-// Read the same route as the mountain slip, only on intent. Meditation,
-// collected rewards and on-mountain breakthroughs must not heat a wrong scene.
-function questDestination(state: ReturnType<typeof useGameStore.getState>): Destination | undefined {
-  const id = state.tracking;
-  if (id === 'gear' || id === 'combat' || id === 'sect' || id === 'prestige') return id;
-  if (id === 'gates') return pathRealm(state.realmIndex) ? 'body' : 'compass';
-  if (id !== 'main') return;
-  const cave = evaluateGameCave(state);
-  const goal = cultivationGoal(state, computeDerivedStats(state, cave).caveQiPerSec);
-  const quest = mainQuestView(state, cave, goal.gates);
-  if (quest && !quest.ready && quest.route && !['dantian', 'breakthrough'].includes(quest.route.anchor)) return quest.route.system;
 }
 
 function Mountain(props: Pick<React.ComponentProps<typeof HubMountain>,

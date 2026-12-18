@@ -1,3 +1,4 @@
+import { ItemMark } from '../ItemMark';
 import { useState } from 'react';
 import { Gift, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
@@ -16,13 +17,13 @@ export function LongevityRewardCard({ rewards }: { rewards: LongevityChestReward
     <section className="chest-reveal" role="status" aria-label="岁华匣开匣收获">
       <h4><Sparkles size={15} aria-hidden="true" />开启 {rewards.count} 匣 · 岁华凝礼入库</h4>
       <dl className="sheet-metrics num-tabular">
-        <div><dt>灵石</dt><dd>+{formatNumber(rewards.spiritStones)}</dd></div>
-        <div><dt>神识储备</dt><dd>+{formatNumber(rewards.spirit)}</dd></div>
-        <div><dt>岁月凝露</dt><dd>+{formatNumber(rewards.timeDew)} 滴</dd></div>
-        <div><dt>寻仙令</dt><dd>+{formatNumber(rewards.immortalSeekTokens)} 枚</dd></div>
-        {rewards.relicEssence > 0 && <div><dt>器魄</dt><dd>+{formatNumber(rewards.relicEssence)}</dd></div>}
+        <div><dt><ItemMark interactive id="spiritStones"/>灵石</dt><dd>+{formatNumber(rewards.spiritStones)}</dd></div>
+        <div><dt><ItemMark interactive id="spirit"/>神识储备</dt><dd>+{formatNumber(rewards.spirit)}</dd></div>
+        <div><dt><ItemMark interactive id="timeDew"/>岁月凝露</dt><dd>+{formatNumber(rewards.timeDew)} 滴</dd></div>
+        <div><dt><ItemMark interactive id="immortalSeekTokens"/>寻仙令</dt><dd>+{formatNumber(rewards.immortalSeekTokens)} 枚</dd></div>
+        {rewards.relicEssence > 0 && <div><dt><ItemMark interactive id="relicEssence"/>器魄</dt><dd>+{formatNumber(rewards.relicEssence)}</dd></div>}
         {rewards.reforgeStones > 0 && <div><dt>洗练石</dt><dd>+{rewards.reforgeStones}</dd></div>}
-        {rewards.daoEssence > 0 && <div><dt>道韵</dt><dd>+{formatNumber(rewards.daoEssence)}</dd></div>}
+        {rewards.daoEssence > 0 && <div><dt><ItemMark interactive id="daoEssence"/>道韵</dt><dd>+{formatNumber(rewards.daoEssence)}</dd></div>}
       </dl>
       {herbs.length > 0 && (
         <p className="chest-herbs">

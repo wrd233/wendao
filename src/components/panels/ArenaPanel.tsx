@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { Award, Flame, Gem, Heart, Lock, ShieldAlert, Sparkles, Swords, Trophy } from 'lucide-react';
-import { SPIRIT_FIRES } from '../../data/alchemyDepth';
+import { Flame, Gem, Heart, Lock, ShieldAlert, Sparkles, Swords, Trophy } from 'lucide-react';
+import { arenaVictoryReceipt, previewArenaVictory } from '../../engine/treasurePreview';
+import { headOrigin, rewardLines, type Receipt } from '../arenaRewards';
+import './arenaInk.css';
 import {
   ARENA_GAUNTLET,
   ARENA_MASTERS,
@@ -9,7 +11,6 @@ import {
   ARENA_PACTS,
   ARENA_TIERS,
   MORTAL_MASTERS,
-  PRESTIGE_PER_MASTER,
   arenaGauntletOpponents,
   type ArenaPactId,
   type ArenaTierId,
@@ -56,15 +57,6 @@ function prizeLabel(prize: ArenaMasterEntry['reward']['prize']): string | null {
   }
   const name = TECHNIQUE_MAP[prize.itemId]?.name ?? prize.itemId;
   return `功法「${name}」`;
-}
-
-function specialRewards({ reward }: ArenaMasterEntry, firstEver: boolean) {
-  const { prize, bonusBlueprint, spiritFire } = reward;
-  return [
-    firstEver || prize?.kind !== 'blueprint' ? prizeLabel(prize) : null,
-    firstEver && bonusBlueprint && `${CAVE_BUILDING_MAP[bonusBlueprint].name}图`,
-    firstEver && spiritFire && SPIRIT_FIRES[spiritFire].name,
-  ].filter((entry): entry is string => !!entry);
 }
 
 function defeatAdvice(master: ArenaMasterEntry, playerRealm: number): string {
@@ -152,7 +144,6 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
   const selectedTierInfo = ARENA_TIERS.find((t) => t.id === selectedMaster.tier)!;
   const selectedUnlocked = arenaMasterUnlocked(tierState, selectedMaster.id);
   const selectedDefeated = defeatedSet.has(selectedMaster.id);
-  const selectedHistoricalVictory = defeatedMasters.includes(selectedMaster.id);
   const crownRequired = requiresCrownPact(selectedMaster.id);
   const crowned = daoEvidence.crownedMasters?.includes(selectedMaster.id);
   const canUsePacts = canUseArenaPacts(tierState, selectedMaster.id);
@@ -160,9 +151,27 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
   const activePacts = activeArenaPacts(tierState, selectedMaster.id, selectedPacts);
   const pactPreview = pactRewardPreview(selectedMaster.id, activePacts.length, karma.calamityLevel, activePacts.length > pactBest);
 
-  const selectedTerms = useGameStore(useShallow((state) => arenaVictoryTerms(state, selectedMaster.id, activePacts.length)));
   const selectedRank = rankById[selectedMaster.id];
-  const selectedPrizes = selectedTerms.fullReward ? specialRewards(selectedMaster, selectedTerms.firstPrize) : [];
+  const forecast = activeDuel ? null : previewArenaVictory(useGameStore.getState(), selectedMaster.id, activePacts);
+  const [receipt,setReceipt] = useState<Receipt|null>(null);
+  const release = useRef<(()=>void) | null>(null);
+  useLayoutEffect(() => {
+    if(!activeDuel) return;
+    const epoch = useGameStore.getState().saveEpoch;
+    const unsubscribe = useGameStore.subscribe((after,before) => {
+      if(after.saveEpoch!==epoch || before.saveEpoch!==epoch) { unsubscribe(); return; }
+      if(after.daoEvidence.arenaWinStreak!==(before.daoEvidence.arenaWinStreak ?? 0)+1) return;
+      const paid = arenaVictoryReceipt(before,after,activeDuel.masterId,activeDuel.pacts);
+      if(!paid) return;
+      if(paid.newBox?.position==='head' && after.pendingCuratedPick) {
+        headOrigin.set(after.pendingCuratedPick, '胜过'+ARENA_MASTER_MAP[paid.masterId].name+' · 本场新匣');
+      }
+      setReceipt(paid);
+      unsubscribe();
+    });
+    release.current=unsubscribe;
+    return unsubscribe;
+  },[activeDuel]);
   const selectedPressure = daoPressure(selectedMaster.daoPressureTier ?? 0, karma);
   const selectedRealm = getRealmByIndex(selectedMaster.realmIndex);
   const isOverRealm = selectedMaster.realmIndex > realmIndex;
@@ -191,6 +200,7 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
     setSelectedId(masterId);
     setTierTab(ARENA_MASTER_MAP[masterId].tier);
     setSelectedPacts(signed);
+    setReceipt(null);
     setActiveDuel((prev) => ({
       terms: arenaVictoryTerms(state, masterId, signed.length),
       masterId,
@@ -361,15 +371,13 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
   if (activeDuel) {
     const master = ARENA_MASTER_MAP[activeDuel.masterId];
     const masterRealm = getRealmByIndex(master.realmIndex);
-    const { firstEver, firstPrize, firstWin, crownRequired, fullReward, newCrown, stones, tokens, reforgeStones } = activeDuel.terms;
-    const victoryBadges = [
-      ...(stones ? [`灵石 +${formatNumber(stones)}`] : []),
-      ...(tokens ? [`寻仙令 +${tokens}`] : []),
-      ...(reforgeStones ? [`洗练石 +${reforgeStones}`] : []),
-      ...(firstEver ? [`永久威望 +${PRESTIGE_PER_MASTER}`] : []),
+    const { firstWin, crownRequired, fullReward, newCrown } = activeDuel.terms;
+    const victoryBadges = receipt ? [
+      ...rewardLines(receipt.credited),
       ...(newCrown ? ['问鼎称雄印'] : []),
-      ...(fullReward ? ['天机择宝 ×1', ...specialRewards(master, firstPrize)] : []),
-    ];
+      receipt.newBox ? (receipt.newBox.position==='head' ? '新得择宝匣' : '新匣排在旧匣后') : '本场未添新匣',
+      ...(receipt.wasPending.headOptionIds ? ['旧匣保留'] : []),
+    ] : [];
 
     const afterRank = standings.playerRank;
     const rankJumped = (firstWin || newCrown) && afterRank < activeDuel.rankBefore;
@@ -402,13 +410,15 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
                 : `再胜 ${master.name}`
           }
           victorySubline={
-            awaitingCrown
+            !receipt ? '本场明细未能核对，请查看行囊。' : awaitingCrown
               ? '携至少一条论道血契再胜，即可夺印领厚赏。'
               : activeDuel.terms.newPactRecord ? '血契金印已点亮。'
                 : activeDuel.pacts.length ? '破契加赏已入囊。'
                   : fullReward ? '本世胜赏已入囊。' : '可携论道血契再战，另取破契加赏。'
           }
           victoryBadges={victoryBadges}
+          newCuratedBoxes={receipt ? Number(!!receipt.newBox) : undefined}
+          onResult={()=>release.current?.()}
           defeatTip={defeatAdvice(master, realmIndex)}
           primaryVictoryAction={primaryVictoryAction}
           allowRematchOnVictory={crownRequired || !firstWin || activeDuel.pacts.length > 0}
@@ -560,38 +570,16 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
                 </div>
               )}
 
-              <blockquote className="arena-taunt-quote">「{selectedPressure.taunt ?? selectedMaster.openingLine}」</blockquote>
-
-              {(selectedTerms.stones > 0 || selectedTerms.tokens > 0 || selectedTerms.reforgeStones > 0 || selectedPrizes.length > 0) ? (
-                <div className="arena-section-block arena-prize-block">
-                  <span className="arena-block-label">
-                    <Trophy size={13} aria-hidden="true" />
-                    {selectedTerms.newCrown ? '问鼎封赏' : selectedTerms.fullReward ? '本世首胜' : activePacts.length ? '破契加赏' : '切磋赏赐'}
-                  </span>
-                  <div className="arena-prize-grid num-tabular">
-                    {selectedTerms.stones > 0 && <span className="arena-prize-pill is-life-ready">
-                      <Gem size={13} aria-hidden="true" />灵石 +{formatNumber(selectedTerms.stones)}
-                    </span>}
-                    {selectedTerms.tokens > 0 && <span className="arena-prize-pill is-life-ready">
-                      <Sparkles size={13} aria-hidden="true" />寻仙令 +{selectedTerms.tokens}
-                    </span>}
-                    {selectedTerms.reforgeStones > 0 && <span className="arena-prize-pill is-life-ready">
-                      <Sparkles size={13} aria-hidden="true" />洗练石 +{selectedTerms.reforgeStones}
-                    </span>}
-                    <span className={`arena-prize-pill ${selectedHistoricalVictory ? 'is-archived' : ''}`}>
-                      <Award size={13} aria-hidden="true" />{selectedHistoricalVictory ? '历世威望已录' : `永久威望 +${PRESTIGE_PER_MASTER}`}
-                    </span>
-                    {selectedTerms.fullReward && <span className="arena-prize-pill is-featured">天机择宝</span>}
-                    {selectedPrizes.map((prize) => (
-                      <span key={prize} className="arena-prize-pill is-featured">
-                        <Sparkles size={13} aria-hidden="true" />{prize}
-                      </span>
-                    ))}
-                  </div>
+              <details className="arena-speech"><summary>听{selectedMaster.name}出言</summary>
+                <blockquote>「{selectedPressure.taunt ?? selectedMaster.openingLine}」</blockquote>
+              </details>
+              {forecast && (forecast.terms.fullReward || activePacts.length>0 ? (
+                <div className="arena-prize-grid num-tabular">
+                  <b>{forecast.terms.newCrown ? '问鼎封赏' : forecast.terms.fullReward ? '首胜可得' : '破契可得'}</b>
+                  {rewardLines(forecast.fixed).map(line=><span key={line}>{line}</span>)}
+                  {forecast.newBox && <span>择宝一匣</span>}
                 </div>
-              ) : (
-                <p className="arena-replay-note"><Award size={15} aria-hidden="true"/>本世胜赏已领 · 再战只论高下</p>
-              )}
+              ) : <p className="arena-replay-note">胜赏已领，切磋不再给匣。{pendingPicks>0 && '旧匣仍在。'}</p>)}
 
               <div className="arena-section-block">
                 <span className="arena-block-label"><ShieldAlert size={13} aria-hidden="true" />成名险招</span>
@@ -618,7 +606,7 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
                 type="button"
                 data-guide="arena-ladder"
                 disabled={!selectedUnlocked}
-                className={`ink-primary arena-challenge-btn ${selectedUnlocked && (!selectedDefeated || activePacts.length > 0) ? 'glow-gold-ready' : ''}`}
+                className="ink-primary arena-challenge-btn"
                 onClick={() => startDuel(selectedMaster.id, activePacts)}
               >
                 {selectedUnlocked ? <Swords size={17} aria-hidden="true" /> : <Lock size={15} aria-hidden="true" />}

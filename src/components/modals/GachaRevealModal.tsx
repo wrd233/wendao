@@ -46,7 +46,7 @@ function resolveTreasureMeta(item: DrawResultItem): {
       description: relic?.description ?? '',
       archetypeLabel: relic ? ARCHETYPE_LABEL[relic.archetype] : '通用',
       kindLabel: '法宝',
-      glyph: relic ? relicGlyph(relic) : { kind: 'sword', tone: 'gold' },
+      glyph: relic ? relicGlyph(relic) : { kind: 'charm', tone: 'gold' },
     };
   }
   const tech = TECHNIQUE_MAP[item.itemId];
@@ -55,7 +55,7 @@ function resolveTreasureMeta(item: DrawResultItem): {
     description: tech?.description ?? '',
     archetypeLabel: tech ? ARCHETYPE_LABEL[tech.archetype] : '通用',
     kindLabel: '功法',
-    glyph: { kind: 'book', tone: tech ? archetypeTones[tech.archetype] : 'gold' },
+    glyph: { item:{kind:'technique',id:item.itemId}, kind: 'book', tone: tech ? archetypeTones[tech.archetype] : 'gold' },
   };
 }
 

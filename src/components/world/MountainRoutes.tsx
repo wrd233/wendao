@@ -9,6 +9,7 @@ import { useSceneUi } from '../layout/SceneUi';
 type Stamp = [SystemId, string, LucideIcon];
 const gates: [string, Stamp[]][] = [
   ['修身', [
+    ['combat', '锁妖塔', Swords], ['gear', '藏剑阁', Swords], ['cave', '洞府', Landmark],
     ['meridian', '经脉气海', Activity], ['talents', '问道星盘', Sparkles],
     ['laws', '天道法则', Orbit], ['prestige', '轮回台', RotateCcw],
   ]],
@@ -38,7 +39,7 @@ export default function MountainRoutes({ visible, state, attention }: {
         const signal = tracking === 'main' && (attention.landmarks[id] ?? attention.systems[id]?.[0]);
         const rescue = state.rescueEvent?.source === id;
         return (
-          <button key={id} type="button" className={`hub-mountain-stamp${signal ? ' is-focus' : ''}${rescue ? ' is-rescue' : ''}`}
+          <button data-route={id} key={id} type="button" className={`hub-mountain-stamp${signal ? ' is-focus' : ''}${rescue ? ' is-rescue' : ''}`}
             onClick={() => rescue ? openSheet('shell:rescue-duel') : navigateTo(id)}
             title={signal ? `${label} · ${signal.label}` : label}>
             <span className="hub-landmark-icon" aria-hidden="true"><Icon size={16} /></span>

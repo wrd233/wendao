@@ -80,6 +80,7 @@ export interface DuelStageProps {
   victoryStamp: string;
   victoryHeadline: string;
   victorySubline?: string;
+  newCuratedBoxes?: number;
   victoryBadges: readonly string[];
   defeatTip: string;
   primaryVictoryAction?: { label: string; onClick: () => void };
@@ -102,6 +103,7 @@ export function DuelStage({
   victoryHeadline,
   victorySubline,
   victoryBadges,
+  newCuratedBoxes,
   defeatTip,
   primaryVictoryAction,
   allowRematchOnVictory = false,
@@ -303,7 +305,7 @@ export function DuelStage({
 
           {/* Victory / Defeat Settlement Card */}
           {result && (
-            <div className="duel-result-overlay" role="dialog" aria-label={result === 'victory' ? '论道大捷' : '惜败退台'}>
+            <div className="duel-result-overlay" data-new-curated-boxes={newCuratedBoxes} role="dialog" aria-label={result === 'victory' ? '论道大捷' : '惜败退台'}>
               <div className={`duel-result-card is-${result}`}>
                 <span className="duel-result-stamp" aria-hidden="true">
                   {result === 'victory' ? victoryStamp : '惜败'}
