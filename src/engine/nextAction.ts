@@ -97,6 +97,8 @@ export function daoVisibleInScroll(state: GameState, id: SingularityId) {
 
 export function nextAction(state: GameState, query: NextQuery = { source: 'home' }) {
   const tracking = query.tracking ?? state.tracking;
+  const observed=query.onboarding, young=!state.reincarnationCount && !state.ascensionCount;
+  const open=(id:SystemId)=>state.unlockedSystems.includes(id);
   const cave = evaluateGameCave(state);
   const chapters = storyChaptersView(state, cave);
   const sides = sideQuestView(state);
@@ -142,6 +144,11 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
       progress(goal.gates.length, goal.gates.length), way);
     return { ...action(target, 'locate', 'cultivation-gap', proof?.progress ?? null, way, blocked?.id), requirement: proof };
   }
+  function gateToward(t:NextTarget,p:Progress,realm:number):NextDecision {
+    const g=cultivation();
+    return {...action(t,g.status==='complete'?'wait':'locate','chapter-realm',p,g.system?{system:g.system,anchor:g.anchor??undefined}:null),
+      requirement:{id:'realm',progress:progress(state.realmIndex,realm)}};
+  }
   function goalStep(id: StoryGoal): NextDecision {
     const t = { kind: 'goal', id } as const;
     const [current, required] = storyGoalProgress(state, id, cave);
@@ -163,15 +170,10 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
       const gate = cultivation();
       if (gate.reason === 'pending-ritual') return { ...gate, target: t, progress: p };
     }
-    const needsRealm = fixedStep && state.realmIndex < fixedStep.realm;
-    if (needsRealm) {
-      const gate = cultivation();
-      return { ...action(t, gate.status === 'complete' ? 'wait' : 'locate', 'chapter-realm', p,
-        gate.system ? { system: gate.system, anchor: gate.anchor ?? undefined } : null), requirement: { id: 'realm', progress: progress(state.realmIndex, fixedStep.realm) } };
-    }
+    if(fixedStep && state.realmIndex<fixedStep.realm)return gateToward(t,p,fixedStep.realm);
     const system = fixedStep?.system ?? STORY_GOAL_DETAILS[id as keyof typeof STORY_GOAL_DETAILS].system;
-    if (!state.unlockedSystems.includes(system)) return action(t, 'locate', 'system-locked', p, way);
-    if (!state.unlockedSystems.includes(way.system)) return action(t, 'wait', 'system-locked', p, { system: way.system });
+    if (!open(system)) return action(t, 'locate', 'system-locked', p, way);
+    if (!open(way.system)) return action(t, 'wait', 'system-locked', p, { system: way.system });
     if (id === 'imprint_ten' || id === 'abyss_imprint') {
       if (state.bestTowerWave < required)
         return { ...action(t, 'continue', 'needs-tower-record', p, way), requirement: { id: 'tower', progress: progress(state.bestTowerWave, required) } };
@@ -197,11 +199,7 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
       return { ...action(t, any ? 'claim' : 'wait', any ? 'chapter-choice' :
         choices.some(x => x.preview.reason === 'capacity') ? 'reward-capacity' : 'reward-system', p), choices };
     }
-    if (state.realmIndex < c.realm) {
-      const g = cultivation();
-      return { ...action(t, 'locate', 'chapter-realm', p, g.system ? { system: g.system, anchor: g.anchor ?? undefined } : null),
-        requirement: { id: 'realm', progress: progress(state.realmIndex, c.realm) } };
-    }
+    if(state.realmIndex<c.realm)return gateToward(t,p,c.realm);
     const missing = c.steps.filter(s => !s.completed);
     const step = missing.find(s => !(s.id === 'meditate' && pending.meditationCandidate)) ?? missing[0];
     if (!step) return action(t, 'wait', 'goal-progress', p);
@@ -238,7 +236,7 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
         if (s.ready) return action(t, 'claim', 'side-stage', p);
         if (SIDE_SYSTEM[s.metric] === 'sect' && !state.sect.name && !sectFoundingUnlocked(state)) return beforeFounding(t, p);
         const way = sideProgressRoute(state, s.metric);
-        return state.unlockedSystems.includes(way.system) ? action(t, 'locate', 'side-progress', p, way) :
+        return open(way.system) ? action(t, 'locate', 'side-progress', p, way) :
           action(t, 'wait', 'system-locked', p, { system: way.system });
       }
       case 'dao': {
@@ -247,21 +245,21 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
         if (!d.detail) return action(t, 'complete', 'dao-finished', p);
         if (!d.detail.realmMet) return { ...action(t, 'locate', 'dao-realm', p, cultivationRoute(state)),
           requirement: { id: 'realm', progress: progress(state.realmIndex, DAO_MIN_REALMS[t.id][d.tier]) } };
-        if (!state.unlockedSystems.includes(d.system)) return action(t, 'wait', 'system-locked', p, { system: d.system });
+        if (!open(d.system)) return action(t, 'wait', 'system-locked', p, { system: d.system });
         if (d.ready || d.canExam) return action(t, 'ready', d.ready ? 'dao-tier' : 'dao-exam', p, { system: d.system });
         const need = d.detail.checklist.find(x => !x.met);
         if (!need) return action(t, 'wait', 'dao-proof', p, { system: d.system });
         const way = daoProgressRoute(state, t.id, need);
-        const open = state.unlockedSystems.includes(way.system);
-        return { ...action(t, open ? 'locate' : 'wait', open ? 'dao-proof' : 'system-locked', p,
-          open ? way : { system: way.system }), requirement: { id: need.action, progress: progress(need.current, need.required) } };
+        const reachable = open(way.system);
+        return { ...action(t, reachable ? 'locate' : 'wait', reachable ? 'dao-proof' : 'system-locked', p,
+          reachable ? way : { system: way.system }), requirement: { id: need.action, progress: progress(need.current, need.required) } };
       }
       case 'system': {
         if (t.id === 'sect' && !sectFoundingUnlocked(state) && !state.sect.name) {
           const d = direct({ kind: 'dao', id: 'sect_court' });
           return { ...d, target: t, reason: 'needs-sect-proof', entityId: 'sect_court' };
         }
-        if (!state.unlockedSystems.includes(t.id)) return action(t, 'wait', 'system-locked', null, { system: t.id });
+        if (!open(t.id)) return action(t, 'wait', 'system-locked', null, { system: t.id });
         const anchor = t.id === 'combat' ? 'tower-enter' : t.id === 'gear' && state.equippedRelics.length ? 'gear-inspect' : undefined;
         return action(t, 'locate', 'tracked-system', null, { system: t.id, anchor });
       }
@@ -270,15 +268,19 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
   function recordedReturn(): NextDecision | null {
     if (!offline || offline.source !== 'summary') return null;
     const report = offline.events;
-    if ((report.some(x => x.kind === 'dispatch') || receipt?.clones?.notices.length) && state.unlockedSystems.includes('clones') &&
+    if ((report.some(x => x.kind === 'dispatch') || receipt?.clones?.notices.length) && open('clones') &&
         (state.clones.urgentNotice || state.clones.notices.length))
       return action({ kind: 'return', id: 'dispatch' }, 'locate', 'return-dispatch', null, { system: 'clones', anchor: 'clone-notices' });
     const drop = report.find(x => x.kind === 'relic-drop' && state.ownedRelics.includes(x.id));
-    if (drop?.kind === 'relic-drop' && state.unlockedSystems.includes('gear'))
+    if (drop?.kind === 'relic-drop' && open('gear'))
       return action({ kind: 'return', id: 'relic' }, 'locate', 'return-relic', null, { system: 'gear', anchor: 'loot-relic-' + drop.id }, drop.id);
-    if (offline.furnace?.stopped && state.unlockedSystems.includes('alchemy'))
+    if (offline.furnace?.stopped && open('alchemy'))
       return action({ kind: 'return', id: 'furnace' }, 'locate', 'return-furnace', null, { system: 'alchemy' });
     return null;
+  }
+  function openingDecision(s: NonNullable<ReturnType<typeof onboardingProgress>['next']>) {
+    const d = action({kind:'opening',id:s.skill},'locate',s.reason,null,s,s.entityId);
+    return s.sheet ? {...d,sheet:s.sheet,control:s.control} : d;
   }
   function selected(): NextDecision | null {
     if (query.target) return direct(query.target); // direct inspection is allowed even with tracking off.
@@ -286,30 +288,34 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
     if (tracking === 'gates') return cultivation();
     if (tracking === 'dao') return state.trackedDaoId ? direct({ kind: 'dao', id: state.trackedDaoId }) : null;
     if (tracking !== 'main') return direct({ kind: 'system', id: tracking });
+    // Passive opening attention is not a second quest log. Explicit claims,
+    // compensation and every earned reward remain in pending/direct inspection.
+    const passive=query.source!=='chapter';
+    if (passive && (observed?.dismissed || observed?.exploring || observed?.pendingConfirmation && query.source==='home')) return null;
+    const opening=passive?onboardingProgress(state,observed):null;
+    if (observed && young && (observed.firstOpening || state.realmIndex<2) && opening?.invitationBlock==='opening-incomplete')
+      return opening.next ? openingDecision(opening.next) : null;
     if (pending.fixed && activeFixed?.ok) return goalStep(pending.fixed);
     if (pending.chapters.length) return chapter(pending.chapters[0].id);
     const c = cultivation();
     if (c.status === 'ready') return c;
     const r = recordedReturn();
     if (r) return r;
+    if (passive && observed?.pendingConfirmation) return null;
     if (pending.fixed) {
       const side = pending.sides.find(s => s.visibleInScroll);
       return side ? direct({ kind: 'side', id: side.id }) : goalStep(pending.fixed);
     }
-    if (query.source !== 'chapter') {
-      const opening = onboardingProgress(state, query.onboarding);
+    if (opening) {
       if (opening.next) {
-        const s = opening.next;
-        const d = action({ kind: 'opening', id: s.skill }, 'locate', s.reason, null, s, s.entityId);
-        return s.sheet ? {...d, sheet:s.sheet, control:s.control} : d;
+        return openingDecision(opening.next);
       }
-      if (query.onboarding?.dismissed || query.onboarding?.exploring || query.onboarding?.pendingConfirmation) return null;
       if (opening.nextSystem) {
         const n = opening.nextSystem;
         return action({ kind: 'invitation', id: 'cave' }, 'locate', 'cave-qi', null, n, 'qi');
       }
       // New returns with an unfinished equipment loop should not be hijacked by a fifth unsolicited lesson.
-      if (!state.reincarnationCount && !state.ascensionCount && (state.realmIndex <= 2 || query.onboarding?.firstOpening) &&
+      if (young && (state.realmIndex <= 2 || observed?.firstOpening) &&
           (!fixed || pending.meditationCandidate || !['meditate', 'first_meridian', 'tower_two', 'small_cycle', 'foundation', 'inspect_sword', 'tower_ten', 'imprint_ten'].some(id => id === fixed.id)))
         return null;
     }

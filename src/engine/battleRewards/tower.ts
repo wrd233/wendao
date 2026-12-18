@@ -1,6 +1,9 @@
 import { RELICS, RELIC_MAP } from '../../data/relicsAndTechniques';
 import type { GameState } from '../../types/game';
 import { seededRandom } from '../../utils/random';
+import { awardKey23, receivedAward23 } from '../equipmentCollection';
+import { awardOrigin23, collectWithOrigin } from './origin23';
+import { towerFinds } from '../chronicle/livesCarry';
 
 const delayed: Readonly<Record<string, number>> = {
   relic_venom_gourd: 23, relic_earth_seal: 26, relic_wood_token: 30, relic_water_mirror: 31,
@@ -55,4 +58,38 @@ export function towerFrontierLoot(s: GameState, floor: number, held: ReadonlySet
   }
   if (floor === 23 && advanced && !s.clearedSpecialFloors.includes(23) && !held.has(advanced)) items.push(advanced);
   return { items, essence: floor > 5 && !items.length ? Math.min(6, 1 + Math.floor(floor / 12)) : 0 };
+}
+
+/** One of the plants actually rolled for this first-clear can serve a known recipe.
+ * Don't touch a player's old stock, rare finds, the number of plants or an empty roll. */
+export const towerGatheringSites = {
+  corrosive_vine: [5, 15, 25], crimson_ginseng: [10, 20, 30, 40], scorpion_grass: [23, 53, 83],
+} as const;
+export function targetTowerGathering(floor:number, rolled:Record<string,number>) {
+  for (const [target, sites] of Object.entries(towerGatheringSites)) {
+    if (!(sites as readonly number[]).includes(floor)) continue;
+    const from = 'green_spirit_grass';
+    // Only redirect unremarkable green grass; never substitute a different recipe's rare ingredient.
+    if ((rolled[from] ?? 0) < 1) break;
+    const corrected = {...rolled, [target]:(rolled[target] ?? 0)+1};
+    if (--corrected[from] === 0) delete corrected[from];
+    return corrected;
+  }
+  return rolled;
+}
+
+/** Only a verified fifth-door win calls this. A passage in the background can have advanced
+ * the real frontier past four without yielding its silk. Never silently backfill other floors.
+ * An acknowledged frontier award remains paid after disposal; a fifth win is not a second roll. */
+export function eligibleMissedFourth(s:GameState):boolean {
+  const silk='relic_silk_sword';
+  return s.bestTowerWave>=4 && !s.towerInk.conquered.includes(5) && !s.lives?.finds?.[silk] &&
+    !excludedTowerRelics(s).has(silk) &&
+    !receivedAward23(s,awardKey23(awardOrigin23(s,'tower','4','frontier'))!);
+}
+export function recoverMissedFourth(s:GameState):Partial<GameState>|undefined {
+  if(!eligibleMissedFourth(s))return;
+  const silk='relic_silk_sword';
+  const ids=[silk];
+  return {...collectWithOrigin(s,ids,awardOrigin23(s,'tower','5','missed-fourth')),lives:towerFinds(s,5,ids)};
 }

@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "base": "4ca73f8ef74a70dbdc642601342ebc9c16c48a4a",
+  "verifiedSourceCommit": "9ef1bb8c02f2d5b22f3d31c6a5f89f8bd265192a",
+  "sourceTree": "9c4f8280fbc6af9f9c7b91d8a62b0e8714f773ed",
+  "node": "24.24.0",
+  "baseTests": {
+    "files": 231,
+    "passed": 2192
+  },
+  "tests": {
+    "files": 236,
+    "passed": 2236
+  },
+  "cold": {
+    "baseline": {
+      "bytes": 1093635,
+      "gzip": 405350,
+      "brotli": 337612
+    },
+    "candidate": {
+      "bytes": 1093474,
+      "gzip": 405584,
+      "brotli": 337867
+    },
+    "delta": {
+      "bytes": -161,
+      "gzip": 234,
+      "brotli": 255
+    },
+    "synchronousFiles": 10,
+    "maxJS": 393937,
+    "over500k": 0
+  },
+  "compiledAssets": {
+    "files": 389,
+    "sha256": "709e987e0ec06fda45013db72422211da158291a8bc30f14bcf59b8ba97ff085"
+  },
+  "commands": {
+    "build": 0,
+    "cold": 0,
+    "dist-index": 0,
+    "meridian": 0,
+    "paths": 0,
+    "smoke": 0,
+    "status": 0,
+    "sword-projection": 0,
+    "tests": 0,
+    "tiandao": 0,
+    "types": 0,
+    "white": 0
+  },
+  "journey": {
+    "paths": 108,
+    "activeAscended": 18,
+    "activeMedianWorldSeconds": {
+      "2": 198270,
+      "12": 435763
+    },
+    "naturalSecondLifeBranches": 6
+  },
+  "crossLineEconomy": {
+    "nativeSaves": 22,
+    "quotes": 475,
+    "currentlyExecutable": 315,
+    "disagreements": 0
+  },
+  "equivalentFinalSource": {
+    "sha256": "f8bcbc094d7253b6013fdf76361614d8dc3b8a7f7c86675bd33fbf7609807590",
+    "files": 1397
+  },
+  "chromium": {
+    "engine": "143.0.7499.0",
+    "viewports": [
+      [
+        1280,
+        800
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "phases": {
+      "baseline": {
+        "contexts": 26,
+        "pageErrors": 0,
+        "actions": 273,
+        "coldRequests": [
+          16,
+          16
+        ]
+      },
+      "round1": {
+        "contexts": 26,
+        "pageErrors": 0,
+        "actions": 273,
+        "coldRequests": [
+          16,
+          16
+        ]
+      },
+      "round2": {
+        "contexts": 26,
+        "pageErrors": 0,
+        "actions": 272,
+        "coldRequests": [
+          16,
+          16
+        ]
+      }
+    },
+    "includingSupplemental": {
+      "contexts": 90,
+      "actions": 878,
+      "successfulScreenshots": 297
+    },
+    "matchedCompiledTreeSha256": "709e987e0ec06fda45013db72422211da158291a8bc30f14bcf59b8ba97ff085"
+  }
+}

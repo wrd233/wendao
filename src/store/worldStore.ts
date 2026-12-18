@@ -50,7 +50,7 @@ import {
 } from '../engine/gearDepthEngine';
 import { collectTechniques } from '../engine/equipmentCollection';
 import { awardOrigin23, collectWithOrigin } from '../engine/battleRewards/origin23';
-import { excludedTowerRelics, towerFrontierLoot, towerRelicFloor, towerRoll } from '../engine/battleRewards/tower';
+import { excludedTowerRelics, recoverMissedFourth, targetTowerGathering, towerFrontierLoot, towerRelicFloor, towerRoll } from '../engine/battleRewards/tower';
 import { heartDemonChallenger, immortalRankChallenger, immortalRankName, isGreaterPass, rankGateWave, subStageCost } from '../data/heartDemon';
 import type { DuelEngine, DuelOptions } from '../engine/combat/DuelEngine';
 import { TALENT_MAP, TALENT_BRANCHES, WISH_CHANGE_SPIRIT } from '../data/talents';
@@ -231,7 +231,8 @@ function applyCombatProgress(state: GameState, waveReached: number, loot: Combat
   const herbs = { ...state.herbs };
   const discovered = new Set(state.discoveredCodex);
   for (const id of loot.newCodexIds) if (CODEX_MAP[id]) discovered.add(id);
-  for (const [id, count] of Object.entries(loot.herbs)) {
+  for (const [id, count] of Object.entries(ticket && waveReached === state.bestTowerWave + 1
+    ? targetTowerGathering(waveReached, loot.herbs) : loot.herbs)) {
     const herb = HERB_MAP[id];
     if (!herb || (herb.upperRealm && !state.ascensionCount)) continue;
     herbs[id] = (herbs[id] ?? 0) + count;
@@ -293,11 +294,13 @@ function applyCombatProgress(state: GameState, waveReached: number, loot: Combat
   return withPracticeTrial(state, { ...progress, ...reconcileCurios({ ...state, ...progress }, [], waveReached) });
 }
 
-function bossDefeat(state: GameState, wave: number, manual: boolean, doubleBreak: boolean): Partial<GameState> | undefined {
+function bossDefeat(state: GameState, wave: number, manual: boolean, doubleBreak: boolean, nativeTicket = false): Partial<GameState> | undefined {
   if (wave <= 0 || wave % TOWER_BOSS_INTERVAL !== 0 || wave > state.bestTowerWave + 1) return;
+  const catchup = wave === 5 && nativeTicket ? recoverMissedFourth(state) : undefined;
+  if (catchup) state = { ...state, ...catchup };
   const isNew = !state.towerManualFirstClears.includes(wave);
   const patch = towerMilestoneAt(wave) ? towerRewardUpdate(state, wave) : null;
-  if (isNew && !manual) return patch ?? undefined;
+  if (isNew && !manual) return catchup ? { ...catchup, ...patch } : patch ?? undefined;
   const firstBossDefeat = wave > state.towerTokenWave;
   const core = TOWER_STAR_CORES[wave];
   const rekindleLotus = wave === 15 && !state.spiritFires.includes('lotus');
@@ -310,9 +313,9 @@ function bossDefeat(state: GameState, wave: number, manual: boolean, doubleBreak
   const market = wave >= 10 ? verifyDaoClue({ ...state, ...verified }, 'market_tycoon', 'combat') : {};
   const newSets = getTowerSegment(wave + 1).minWave === wave + 1
     ? activeGearSets(state).filter(({ four }) => four).map(({ id }) => id) : [];
-  if (!manual && !isNew && !patch && !firstBossDefeat && !core && !rekindleLotus && !cleaver && !verified.daoClues && !market.daoClues && !newSets.length) return;
+  if (!manual && !isNew && !patch && !firstBossDefeat && !core && !rekindleLotus && !catchup && !cleaver && !verified.daoClues && !market.daoClues && !newSets.length) return;
   return {
-    ...patch, ...verified, ...market,
+    ...catchup, ...patch, ...verified, ...market,
     ...(manual || cleaver ? { lives: {
       ...towerFinds(state, wave, cleaver ? ['relic_iron_cleaver'] : []),
       ...(manual && { kingFloor: wave }),
@@ -570,7 +573,8 @@ function keepMoment(s: Session, patch: Partial<GameState & GameSession>, set: (v
     set(patch);
     return true;
   }
-  const lastSavedAt = Date.now();
+  // A successful write cannot rewind an already settled wake after a wall-clock correction.
+  const lastSavedAt = Math.max(Date.now(), s.lastSavedAt, patch.lastSavedAt ?? 0);
   const saveStatus = saveSession.write(serializeSave({ ...s, ...patch }, lastSavedAt));
   if (saveStatus !== 'ready') {
     set({ saveStatus });
@@ -603,10 +607,18 @@ function questRewardActions(get: () => Session, set: (patch: Partial<Session>) =
     },
   };
 }
-const store = create<Session>((set, get) => ({
+const store = create<Session>((set, get) => {
+  // Keep the existing set → attempt save order and action return semantics.
+  // This is not an atomic writer; consequential receipts still use keepMoment.
+  function persistPatch(patch: Partial<Session>): true {
+    set(patch);
+    persistWorld(get);
+    return true;
+  }
+  return {
   ...loaded.state,
   ...questRewardActions(get, set),
-  ...towerActions(get, set, combatProgress, bossDefeat),
+  ...towerActions(get, set, combatProgress, (s,w,m,b) => bossDefeat(s,w,m,b,true)),
   nextLifeDoctrine: 'free',
   nextProofId: null,
   saveStatus: loaded.saveStatus,
@@ -799,9 +811,7 @@ const store = create<Session>((set, get) => ({
     if (!offer || isBattleActive()) return false;
     const patch = startRefining(state, offer.relicId, 'silver', 'stones', Math.random, true);
     if (!patch) return false;
-    set(patch);
-    persistWorld(get);
-    return true;
+    return persistPatch(patch);
   },
 
   chooseSwordTombBoon: (id) => {
@@ -889,18 +899,14 @@ const store = create<Session>((set, get) => ({
   lightConstellation: (id) => {
     const next = lightConstellation(get(), id);
     if (!next) return false;
-    set(next);
-    persistWorld(get);
-    return true;
+    return persistPatch(next);
   },
 
   setConstellationActive: (id, active) => {
     if (isBattleActive()) return false;
     const next = setConstellationActive(get(), id, active);
     if (!next) return false;
-    set(next);
-    persistWorld(get);
-    return true;
+    return persistPatch(next);
   },
 
   socketStarCore: (slot, id) => {
@@ -908,25 +914,19 @@ const store = create<Session>((set, get) => ({
     if (isBattleActive()) return false;
     const next = socketStarCore(state, slot, id);
     if (!next || !validTalentConnections({ ...state, ...next })) return false;
-    set(next);
-    persistWorld(get);
-    return true;
+    return persistPatch(next);
   },
 
   saveTalentPreset: (slot, name) => {
     const next = saveTalentPreset(get(), slot, name);
     if (!next) return false;
-    set(next);
-    persistWorld(get);
-    return true;
+    return persistPatch(next);
   },
 
   renameTalentPreset: (slot, name) => {
     const next = renameTalentPreset(get(), slot, name);
     if (!next) return false;
-    set(next);
-    persistWorld(get);
-    return true;
+    return persistPatch(next);
   },
 
   applyTalentPreset: (slot) => {
@@ -942,17 +942,13 @@ const store = create<Session>((set, get) => ({
   respecTalents: () => {
     const next = respecTalents(get());
     if (!next) return false;
-    set(next);
-    persistWorld(get);
-    return true;
+    return persistPatch(next);
   },
 
   convertDeductionToTalentPoint: () => {
     const next = convertDeductionToTalentPoint(get());
     if (!next) return false;
-    set(next);
-    persistWorld(get);
-    return true;
+    return persistPatch(next);
   },
 
   createMasterDuel: (masterId, options, pacts = []) => {
@@ -1024,9 +1020,7 @@ const store = create<Session>((set, get) => ({
   promoteSchoolRank: (gateId) => {
     const next = promoteSchoolRank(get(), gateId);
     if (!next) return false;
-    set(next);
-    persistWorld(get);
-    return true;
+    return persistPatch(next);
   },
 
   joinSchool: (id) => {
@@ -1050,9 +1044,7 @@ const store = create<Session>((set, get) => ({
   resolveCuratedPick: (optionId) => {
     const next = resolveCuratedPick(get(), optionId);
     if (!next) return false;
-    set(next);
-    persistWorld(get);
-    return true;
+    return persistPatch(next);
   },
 
   setWishArchetype: (wishArchetype) => {
@@ -1067,17 +1059,13 @@ const store = create<Session>((set, get) => ({
   rerollBazaar: (payWith, reserved) => {
     const next = rerollBazaar(get(), payWith, Math.random, Date.now(), reserved);
     if (!next) return false;
-    set(next);
-    persistWorld(get);
-    return true;
+    return persistPatch(next);
   },
 
   toggleLockBazaarSlot: (index) => {
     const next = toggleLockBazaarSlot(get(), index);
     if (!next) return false;
-    set(next);
-    persistWorld(get);
-    return true;
+    return persistPatch(next);
   },
 
   buyBazaarSlot: (index) => {
@@ -1100,9 +1088,7 @@ const store = create<Session>((set, get) => ({
   setTreasureUp: (kind, id) => {
     const next = setTreasureUp(get(), kind, id);
     if (!next) return false;
-    set(next);
-    persistWorld(get);
-    return true;
+    return persistPatch(next);
   },
 
   exchangeHeavenShards: (kind, id) => {
@@ -1141,17 +1127,13 @@ const store = create<Session>((set, get) => ({
   temperBody: (fraction) => {
     const updates = temperBody(get(), fraction);
     if (!updates) return false;
-    set(updates);
-    persistWorld(get);
-    return true;
+    return persistPatch(updates);
   },
 
   myriadDeduce: (fraction) => {
     const updates = myriadDeduce(get(), fraction);
     if (!updates) return false;
-    set(updates);
-    persistWorld(get);
-    return true;
+    return persistPatch(updates);
   },
 
   openLongevityChest: (all = false, focus = 'balanced') => {
@@ -1171,9 +1153,7 @@ const store = create<Session>((set, get) => ({
     if (isBattleActive()) return false;
     const patch = setGreaterMeridianRoute(get(), route);
     if (!patch) return false;
-    set(patch);
-    persistWorld(get);
-    return true;
+    return persistPatch(patch);
   },
 
   createStoryDuel: (id, options) => {
@@ -1231,18 +1211,14 @@ const store = create<Session>((set, get) => ({
   claimSideQuestStage: (id) => {
     const patch = claimSideQuestStage(get(), id);
     if (!patch) return false;
-    set(patch);
-    persistWorld(get);
-    return true;
+    return persistPatch(patch);
   },
 
   appointChiefDisciple: (id) => {
     if (isBattleActive()) return false;
     const patch = appointChiefDisciple(get(), id);
     if (!patch) return false;
-    set(patch);
-    persistWorld(get);
-    return true;
+    return persistPatch(patch);
   },
 
   createSectDefenseDuel: (options) => {
@@ -1311,9 +1287,7 @@ const store = create<Session>((set, get) => ({
   overclockMeridian: () => {
     const updates = overclockMeridian(get());
     if (!updates) return false;
-    set(updates);
-    persistWorld(get);
-    return true;
+    return persistPatch(updates);
   },
 
   setMeridianFlowFocus: (focus) => {
@@ -1451,9 +1425,7 @@ const store = create<Session>((set, get) => ({
   expandCave: () => {
     const patch = expandCave(get());
     if (!patch) return false;
-    set(patch);
-    persistWorld(get);
-    return true;
+    return persistPatch(patch);
   },
 
   arrangeCaveTemplate: (id, supplement = false) => {
@@ -1559,9 +1531,7 @@ const store = create<Session>((set, get) => ({
     const state = get();
     const patch = tendCave(state, action, action.type === 'gather' ? computeDerivedStats(state).farmMutationBonus : undefined);
     if (!patch) return false;
-    set(patch);
-    persistWorld(get);
-    return true;
+    return persistPatch(patch);
   },
 
   sealPocket: (slot, gentle) => {
@@ -1689,9 +1659,7 @@ const store = create<Session>((set, get) => ({
   settleRelicReforge: (accept) => {
     const patch = chooseRelicReforge(get(), accept);
     if (!patch) return false;
-    set(patch);
-    persistWorld(get);
-    return true;
+    return persistPatch(patch);
   },
 
   setFireMode: (mode) => set((s) => ({ alchemy: { ...s.alchemy, fireMode: mode } })),
@@ -1865,9 +1833,7 @@ const store = create<Session>((set, get) => ({
   toggleLockAffix: (relicId, index) => {
     const patch = toggleLockAffix(get(), relicId, index);
     if (!patch) return false;
-    set(patch);
-    persistWorld(get);
-    return true;
+    return persistPatch(patch);
   },
 
   setMainTechnique: (techId) => {
@@ -1995,34 +1961,26 @@ const store = create<Session>((set, get) => ({
     if (isBattleActive()) return false;
     const patch = displayCurio(get(), id, active);
     if (!patch) return false;
-    set(patch);
-    persistWorld(get);
-    return true;
+    return persistPatch(patch);
   },
 
   synthesizeRecipe: (id) => {
     const patch = synthesizeRecipe(get(), id);
     if (!patch) return false;
-    set(patch);
-    persistWorld(get);
-    return true;
+    return persistPatch(patch);
   },
 
   claimCodexMilestone: (entries) => {
     const patch = claimCodexMilestone(get(), entries);
     if (!patch) return false;
-    set(patch);
-    persistWorld(get);
-    return true;
+    return persistPatch(patch);
   },
 
   equipRelicSlot: (slot, relicId) => {
     if (isBattleActive()) return false;
     const next = equipRelicSlot(get(), slot, relicId);
     if (!next) return false;
-    set(next);
-    persistWorld(get);
-    return true;
+    return persistPatch(next);
   },
 
   toggleEquipRelic: (relicId) => {
@@ -2268,9 +2226,7 @@ const store = create<Session>((set, get) => ({
   rerollDestinyChoices: () => {
     const next = rerollDestinyChoices(get());
     if (!next) return false;
-    set(next);
-    persistWorld(get);
-    return true;
+    return persistPatch(next);
   },
 
   designateDestiny: (id) => {
@@ -2504,9 +2460,7 @@ const store = create<Session>((set, get) => ({
   claimAncestralSupplies: () => {
     const patch = claimSectLegacy(get());
     if (!patch) return false;
-    set(patch);
-    persistWorld(get);
-    return true;
+    return persistPatch(patch);
   },
 
   toggleSectLegacyElder: (id) => {
@@ -2673,7 +2627,7 @@ const store = create<Session>((set, get) => ({
     if (collection.discoveredCodex !== current.discoveredCodex || collection.ownedCurios !== current.ownedCurios) set(collection);
     const state = get();
     if (typeof window === 'undefined' || state.saveStatus === 'stale') return;
-    const now = Date.now();
+    const now = Math.max(Date.now(), state.lastSavedAt);
     const saveStatus = saveSession.write(serializeSave(state, now));
     if (saveStatus === 'ready') set({ lastSavedAt: now, saveStatus });
     else if (saveStatus !== state.saveStatus) set({ saveStatus });
@@ -2703,7 +2657,8 @@ const store = create<Session>((set, get) => ({
     inkSynth.enabled = initial.soundEnabled;
     set({ ...initial, nextLifeDoctrine: 'free', nextProofId: null, lastHarvest: '', trackedGearSetId: null, saveStatus: 'ready', saveEpoch: get().saveEpoch + 1 });
   },
-}));
+  };
+});
 
 // Keep the startup/view contract incapable of calling a constructor before
 // its module is loaded. In particular, tower combat needs no arena/school duel.
