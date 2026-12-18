@@ -1,3 +1,4 @@
+import '../../styles/requirements.css';
 import { ItemMark } from '../ItemMark';
 import { getItemIdentity, ITEM_RESOURCES, type ItemResourceId } from '../../engine/itemCatalog';
 import { daoPaths, type cultivationGoal } from '../../engine/attentionEngine';

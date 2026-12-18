@@ -1,3 +1,4 @@
+import {journey} from '../../journeySession';
 import { useEffect, useState } from 'react';
 import type { EquipmentSlot } from '../../../data/gearSets';
 import { RELIC_MAP } from '../../../data/relicsAndTechniques';
@@ -28,6 +29,7 @@ export function useTrial(preview: ReturnType<typeof trialFor> | null, observe = 
   const id = preview?.status === 'ready' && preview.action ? preview.id : undefined;
   useEffect(() => {
     setMessage('');
+    if(observe && id)journey.bind()({type:'compare',id});
     if (observe && id && gear?.id !== id) patchOpening({ gear: { id, comparison: 'seen' } });
   }, [id]);
   const decide = preview?.action && equipDecision(preview.action, read);
@@ -38,6 +40,7 @@ export function useTrial(preview: ReturnType<typeof trialFor> | null, observe = 
       setMessage(result === 'save-unconfirmed' ? '存档未确认，请先检查存档。' : '装备或战况有变，请重新比较。');
       return false;
     }
+    journey.bind()({type:'decision',id:undo&&gear?gear.id:id,choice:undo?'reverted':result==='keep'?'kept':'equipped'});
     patchOpening({ gear: { id: undo && gear ? gear.id : id, comparison: undo ? 'reverted' : result === 'keep' ? 'kept' : 'equipped' } });
     return true;
   }};
@@ -45,6 +48,7 @@ export function useTrial(preview: ReturnType<typeof trialFor> | null, observe = 
 
 export function TrialReading({view}: {view:Preview}) {
   const {before, after, changes} = view;
+  const natal = useWorldStore(s=>s.natalWeaponId);
   const stats = gearDelta(before.tower, after.tower);
   const main = [stats.find(row => !row.down), stats.find(row => row.down)];
   return <div className="trial-reading" data-preview={view.id}>
@@ -58,7 +62,7 @@ export function TrialReading({view}: {view:Preview}) {
       {changes.reactions.gained.map(s => <p key={s}>新增 {s}</p>)}
       {changes.reactions.lost.map(s => <p key={s}>失去 {s}</p>)}
       {before.natal.boundActive && !after.natal.boundActive && <p>本命仍在，卸下后加成暂歇。</p>}
-      {view.displaced && <p>换下的{RELIC_MAP[view.displaced].name}仍在，可换回。</p>}
+      {view.displaced && <p>换下的{view.displaced==='relic_wooden_sword'&&natal!==view.displaced?'青竹剑':RELIC_MAP[view.displaced].name}仍在，可换回。</p>}
     </details>
   </div>;
 }

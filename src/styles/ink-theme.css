@@ -144,9 +144,6 @@ button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus
   border-radius: .45rem;
   box-shadow: 0 0 1.15rem #edbd5c6b;
 }
-.jade-dispatch-history { max-height: 10rem; overflow: auto; padding: .45rem .75rem .65rem; border-top: 1px solid #ccb99223; }
-.jade-dispatch-history li { padding: .15rem 0; color: #d3cabb; }
-.jade-dispatch-history time { margin-right: .6rem; color: #a69d8b; }
 
 .ink-dialog {
   color: var(--ink-text);

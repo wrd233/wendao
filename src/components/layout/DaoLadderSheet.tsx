@@ -1,3 +1,5 @@
+import {useState} from 'react';
+import {SpotlightCoach} from '../swordDeck/SpotlightCoach';
 import { DAO_LADDER, DAO_ORDINALS, type DaoTargetTier } from '../../data/daoLadder';
 import { SINGULARITIES, SINGULARITY_SEAT_LABELS, SINGULARITY_WEIGHTS } from '../../data/singularities';
 import { SYSTEM_LABELS } from '../../data/systems';
@@ -44,6 +46,7 @@ const count = ({ current, required }: Proof) => `${formatNumber(current)} / ${fo
 
 export function DaoLadderSheet({ id }: { id: SingularityId }) {
   const state = useGameStore();
+  const [learning, teach] = useState(false);
   const tracked = state.tracking === 'dao' && state.trackedDaoId === id;
   const definition = DAO_LADDER[id];
   const { followGuide, openSheet, navigateTo, closeSheet } = useSceneUi();
@@ -137,7 +140,16 @@ export function DaoLadderSheet({ id }: { id: SingularityId }) {
       </p>}
       {offer && <p><RichRuleText tone="cost">花 {formatNumber(offer.stones)} 灵石</RichRuleText>，
         需神识 <RichRuleText tone="number">{formatNumber(offer.minSpirit)}</RichRuleText></p>}
-      {action()}
+      <div data-coach-scope="" style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}>
+        <button type="button" style={wash} className="ink-action" aria-pressed={learning}
+          onClick={e=>{
+            teach(!learning);
+            e.currentTarget.parentElement?.querySelector<HTMLElement>('.dao-advance')?.scrollIntoView({block:'nearest'});
+          }}>{learning?'暂缓':'指点下一步'}</button>
+        {action()}
+        {learning&&<SpotlightCoach passive step={id+selected} selector=".dao-advance"
+          title={definition.name+' · 第'+selected+'阶'} hint={selected!==next?'先回到当前能修的一阶。':progress}/>}
+      </div>
       {detail.usesClues && isNext && (
         <details className="dao-clue-meter" key={`clues:${selected}`}>
           <summary style={fold}>线索 {clues.length} 条 · {pity >= 3 ? '下次遇到新线索必得' : `已找过 ${pity}/3 次`}</summary>

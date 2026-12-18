@@ -15,6 +15,7 @@ interface CoachProps {
   onNext?: () => void;
   /** A short introduction to newly unlocked arts must never block a live turn. */
   passive?: boolean;
+  onSkip?: () => void;
 }
 
 interface Layout {
@@ -23,7 +24,7 @@ interface Layout {
   tip: ReturnType<typeof placeTip>;
 }
 
-const counters = '[data-meter],[data-sword-intent],.wj-posture,.wj-slip-cost,.wj-slip-stats,.wj-energy,.wj-end';
+const counters = '.zz h2,.zz h2 + p,.zz nav,.trial-battle h3,[data-trial],.trial-reading,.tf-result h3,[data-meter],[data-sword-intent],.wj-posture,.wj-slip-cost,.wj-slip-stats,.wj-energy,.wj-end';
 const controls = 'button,a[href],summary,select,input,textarea,[tabindex],[role=button]';
 const bounds = (el: Element) => el.getBoundingClientRect();
 
@@ -78,7 +79,7 @@ function guardControls(scope: HTMLElement, selector: string, reading: boolean) {
   };
 }
 
-function Lantern({ scope, step, title, hint, selector, onNext, passive, reveal, slip }: CoachProps & { scope: HTMLElement }) {
+function Lantern({ scope, step, title, hint, selector, onNext, onSkip, passive, reveal, slip }: CoachProps & { scope: HTMLElement }) {
   const [layout, setLayout] = useState<Layout>();
   const tip = useRef<HTMLDivElement>(null);
   const cut = useId();
@@ -141,7 +142,7 @@ function Lantern({ scope, step, title, hint, selector, onNext, passive, reveal, 
     const changes = new MutationObserver(records => {
       if (records.some(r => !(r.target instanceof Element && r.target.closest('[data-coach]')))) enqueue();
     });
-    changes.observe(scope, { childList: true, subtree: true });
+    changes.observe(scope, { childList: true, subtree: true, attributes:true, attributeFilter:['data-guide-hint'] });
     const v = window.visualViewport;
     v?.addEventListener('resize', enqueue);
     v?.addEventListener('scroll', enqueue);
@@ -193,6 +194,7 @@ function Lantern({ scope, step, title, hint, selector, onNext, passive, reveal, 
       <div role="status" aria-live="polite" aria-atomic="true">
         <strong>{title}</strong><p>{hint}</p>
       </div>
+      {onSkip && <button type="button" onClick={onSkip} aria-label="关闭引路条">跳过</button>}
       {onNext && <SwordChoice data-sword="tutorial-next" onClick={onNext}>知道了</SwordChoice>}
     </div>
   </div>;
@@ -204,7 +206,7 @@ export function SpotlightCoach(props: CoachProps) {
   const origin = useRef<HTMLSpanElement>(null);
   const [scope, setScope] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
-    setScope(origin.current?.closest<HTMLElement>('[data-coach-scope], .sd-desk') ?? null);
+    setScope(origin.current?.closest<HTMLElement>('[data-coach-scope], .sd-desk, .game-scene, .trial-battle') ?? null);
   }, []);
   return <>
     <span hidden ref={origin} />

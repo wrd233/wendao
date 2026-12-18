@@ -27,3 +27,12 @@
 .tf-result .trial-battle button {display:block;margin:.45rem auto}
 .tf-result .trial-battle img {margin-inline:auto}
 .trial-reading span {display:inline-block;margin-inline:.22rem}
+
+.trial-battle:has(.duel) { padding-block: .6rem; }
+.trial-battle:has(.duel) > :is(h3,p) { margin:0; }
+.trial-battle:has(.duel) > :is(button,span):has(svg,img) { max-height:54px; overflow:hidden; }
+.trial-battle .duel .impact-map { display:block; width:100%; height:76px; background:radial-gradient(ellipse,#4c7b7738,transparent 70%); }
+.trial-battle .duel .impact-caption { font-size:.84rem; }
+.trial-battle .duel p { margin:.2rem; }
+.trial-battle .duel button[aria-pressed=true] { color:#9addca; border-bottom:1px solid; }
+.trial-battle .sd-spot-tip button { display:inline-block; margin:0; }

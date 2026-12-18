@@ -1,3 +1,4 @@
+import {journey as session} from '../../journeySession';
 import { getItemIdentity } from '../../../engine/itemCatalog';
 import { towerMilestoneAt } from '../../../engine/towerProgress';
 import { readTowerSettlement, type TowerLegReceipt } from '../../../engine/lootReceipt';
@@ -62,10 +63,13 @@ export class TowerRun {
   }
 
   launch(step: Running) {
-    return this.step === step && this.read().saveEpoch === this.epoch && this.read().launchInk(step.setup);
+    const ok = this.step === step && this.read().saveEpoch === this.epoch && this.read().launchInk(step.setup);
+    if (ok) session.bind()({type:'bout-start',bout:this.read().towerInk.bouts,floor:step.setup.floor,mode:step.auto?'auto':'manual'});
+    return ok;
   }
 
   private block(step: TowerStep, detail: string): Blocked {
+    if (this.read().saveEpoch===this.epoch) session.bind()({type:'bout-left',bout:this.read().towerInk.bouts});
     this.read().leaveInk(step.setup);
     setBattleActive(this, false);
     return this.step = { ...step, phase: 'blocked', detail };
@@ -86,6 +90,7 @@ export class TowerRun {
     const settled = readTowerSettlement(before, after, {floor: setup.floor, won: result.won}, leg.receipt);
     if (!settled) return this.block(step, '未能核实本场所得，请回塔前查看战绩。');
     const { receipt, leg: journey } = settled;
+    session.bind()({type:'bout-end',leg:journey});
     const frontier = receipt.frontier;
     const limit = towerWorldLimit(after.ascensionCount > 0, after.immortalRank);
     const end = setup.enemy.boss || setup.floor >= limit;
@@ -118,6 +123,7 @@ export class TowerRun {
   leave(step: TowerStep | null = this.step) {
     if (!step || step !== this.step) return false;
     this.step = null;
+    if (this.read().saveEpoch===this.epoch) session.bind()({type:'bout-left',bout:this.read().towerInk.bouts});
     this.read().leaveInk(step.setup);
     setBattleActive(this, false);
     holdTowerFrontier(this, false);

@@ -1,4 +1,5 @@
 import './offlineBriefing.css';
+import {journey} from '../journeySession';
 import { useState, type CSSProperties } from 'react';
 import { ArrowUpRight, ChevronDown, Gift } from 'lucide-react';
 import { readReturnLedger } from '../../engine/returnLedger';
@@ -32,10 +33,12 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
 }) {
   const state = useGameStore();
   const {openSheet,tracking,followGuide} = useSceneUi();
-  const {journal:live, ticket} = currentReturn({tracking,onboarding:useOpening()});
+  const opening=useOpening();
+  const {journal:live, ticket} = currentReturn({tracking,onboarding:opening});
   const replay = ticket.receipt !== summary;
   const journal = replay ? readReturnLedger(state, summary) : live;
-  const primary = live.action;
+  const advice=journey.read({source:'offline',tracking,opening,summary:ticket.receipt});
+  const primary = advice.nextAfterDismiss ?? advice.primary ?? live.action;
   function closeReceipt() {
     if (replay ? useGameStore.getState().saveEpoch !== ticket.epoch : !dismissSeenReturn(ticket).ok) return false;
     dismiss();

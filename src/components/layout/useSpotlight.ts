@@ -71,9 +71,8 @@ export function useSpotlight(
     const observer = new MutationObserver(reveal);
     observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['open','disabled','data-guide','hidden'] });
     reveal();
-    // Keep the banner after the ring dims. A missing anchor must never look like a successful arrival.
+    // Keep the marker on a real control until an action or explicit dismissal.
     const timer = window.setTimeout(() => {
-      observer.disconnect();
       if (!targetEl?.isConnected) {
         const place = root.querySelector<HTMLElement>('dialog[open] .ink-dialog-scroll') ?? stage.current;
         if (place) {
@@ -86,8 +85,7 @@ export function useSpotlight(
         }
         dismiss();
       }
-      dimRing();
-    }, 6500);
+    }, 12000);
     return () => {
       observer.disconnect();
       root.removeEventListener('keydown', escape);

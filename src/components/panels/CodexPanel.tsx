@@ -1,3 +1,4 @@
+import '../../styles/requirements.css';
 import { DaoGate } from '../layout/SingularityEntry';
 import { curioRackUnlocked, curioSynthesisUnlocked } from '../../engine/progressionUnlocks';
 import { useEffect, useState } from 'react';

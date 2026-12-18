@@ -1,0 +1,128 @@
+[
+  {
+    "device": "desktop",
+    "seed": 17,
+    "fifth": [
+      "old:relic_wooden_sword",
+      "r1",
+      "r2"
+    ],
+    "equipped": "r1",
+    "rematch": "r1",
+    "failed": true,
+    "retried": true,
+    "errors": 0,
+    "before": "old:relic_wooden_sword",
+    "after": "r2",
+    "restored": "old:relic_wooden_sword",
+    "delta": 36,
+    "storm": 1,
+    "zero": 0,
+    "tether": true
+  },
+  {
+    "device": "desktop",
+    "seed": 42,
+    "fifth": [
+      "old:relic_wooden_sword",
+      "r1",
+      "r2"
+    ],
+    "equipped": "old:relic_wooden_sword",
+    "rematch": "old:relic_wooden_sword",
+    "failed": true,
+    "retried": true,
+    "errors": 0,
+    "before": "old:relic_wooden_sword",
+    "after": "r2",
+    "restored": "old:relic_wooden_sword",
+    "delta": 36,
+    "storm": 1,
+    "zero": 0,
+    "tether": true
+  },
+  {
+    "device": "desktop",
+    "seed": 73,
+    "fifth": [
+      "old:relic_wooden_sword",
+      "r1",
+      "r2"
+    ],
+    "equipped": "r1",
+    "rematch": "old:relic_wooden_sword",
+    "failed": true,
+    "retried": true,
+    "errors": 0,
+    "before": "old:relic_wooden_sword",
+    "after": "r2",
+    "restored": "old:relic_wooden_sword",
+    "delta": 36,
+    "storm": 1,
+    "zero": 0,
+    "tether": true
+  },
+  {
+    "device": "phone",
+    "seed": 17,
+    "fifth": [
+      "old:relic_wooden_sword",
+      "r1",
+      "r2"
+    ],
+    "equipped": "r1",
+    "rematch": "r1",
+    "failed": true,
+    "retried": true,
+    "errors": 0,
+    "before": "old:relic_wooden_sword",
+    "after": "r2",
+    "restored": "old:relic_wooden_sword",
+    "delta": 36,
+    "storm": 1,
+    "zero": 0,
+    "tether": true
+  },
+  {
+    "device": "phone",
+    "seed": 42,
+    "fifth": [
+      "old:relic_wooden_sword",
+      "r1",
+      "r2"
+    ],
+    "equipped": "old:relic_wooden_sword",
+    "rematch": "old:relic_wooden_sword",
+    "failed": true,
+    "retried": true,
+    "errors": 0,
+    "before": "old:relic_wooden_sword",
+    "after": "r2",
+    "restored": "old:relic_wooden_sword",
+    "delta": 36,
+    "storm": 1,
+    "zero": 0,
+    "tether": true
+  },
+  {
+    "device": "phone",
+    "seed": 73,
+    "fifth": [
+      "old:relic_wooden_sword",
+      "r1",
+      "r2"
+    ],
+    "equipped": "r1",
+    "rematch": "old:relic_wooden_sword",
+    "failed": true,
+    "retried": true,
+    "errors": 0,
+    "before": "old:relic_wooden_sword",
+    "after": "r2",
+    "restored": "old:relic_wooden_sword",
+    "delta": 36,
+    "storm": 1,
+    "zero": 0,
+    "tether": true
+  }
+]

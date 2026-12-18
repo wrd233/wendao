@@ -1,3 +1,4 @@
+import {journey} from '../journeySession';
 import { useOpening, patchOpening } from '../opening';
 import { trialFor, TrialReading, useTrial } from './tower/Trial';
 import { inkSynth } from '../../audio/inkSynth';
@@ -21,7 +22,6 @@ import {
   CORE_TECHNIQUE_SECRETS,
   GEAR_FOCUS_PATHS,
   NATAL_FORGE_TIERS,
-  NATAL_UNLOCK_REALM,
   REFORGE_AFFIXES,
   REFORGE_GRADES,
   TECHNIQUE_COMBOS,
@@ -45,7 +45,6 @@ import { evaluateGameCave } from '../../engine/caveGrid';
 import {
   canDissolveRelic,
   canLockAffix,
-  canSetNatalWeapon,
   effectiveNatalForgeTier,
   gearFocusSummary,
   idleMinorRelics,
@@ -193,6 +192,7 @@ function GearDisclosure({ className, label, children, reveal = false }: {
 export function GearPanel() {
   const state = useGameStore();
   const { sheet, guide, openSheet, closeSheet, back, navigateTo } = useSceneUi();
+  useEffect(()=>{ journey.beginNavigation()('gear',guide?'guide':'chosen'); },[]);
   const disclosure = swordDisclosure(state);
   const seals = mechanismSummary(state);
   const suggestion = sheet === 'gear:seals' && !seals.stamps.length ? firstTry(state) : undefined;
@@ -203,7 +203,7 @@ export function GearPanel() {
   const incoming = useOpening().inspectId;
   useEffect(() => {
     if (!incoming) return;
-    if (state.ownedRelics.includes(incoming) && RELIC_MAP[incoming]?.slot === 'weapon') {
+    if (state.ownedRelics.includes(incoming) && state.ownedRelics.some(id=>RELIC_MAP[id]?.slot==='weapon')) {
       setLibraryOpen(false);
       return;
     }
@@ -258,6 +258,7 @@ export function GearPanel() {
   const selectedSet = sheet?.startsWith('gear:set:') ? GEAR_SET_MAP[sheet.slice('gear:set:'.length)] : undefined;
   const selectedCombo = TECHNIQUE_COMBOS.find(({ id }) => sheet === `gear:combo:${id}`);
   const relic = sheet?.startsWith('gear:relic:') ? RELIC_MAP[sheet.slice('gear:relic:'.length)] : undefined;
+  const sameKind = relic && (state.relicLifetime?.items.filter(x=>x.species===relic.id && x.owner==='self' && x.phase!=='absent').length ?? 0)>1;
   const relicForm = relic && relicCombatForm(relic.id);
   const origin = relic && (relic.acquisition ?? (relic.sweepMinWave ? `扫荡锁妖塔第 ${relic.sweepMinWave} 层`
     : relic.dropWave ? `锁妖塔第 ${relic.dropWave} 层` : relic.id === 'relic_wooden_sword' ? '初入仙山时所得' : '问剑寻宝'));
@@ -418,7 +419,7 @@ export function GearPanel() {
           }}/>
           {!hall && canClimb && <button type="button" className="ink-primary" data-gear="climb" onClick={climb}>入塔试剑</button>}
         </div>
-      {hall ? <WeaponHall inspect={inspect} climb={climb} form={form}/> : <div className="gear-stage">
+      {hall ? <WeaponHall inspect={inspect} climb={climb}/> : <div className="gear-stage">
         <div className="gear-loadout-zone">
           <div className="loadout-rack gear-v6-rack" aria-label="当前装配">
             <div
@@ -745,7 +746,7 @@ export function GearPanel() {
       {sheet && relic && (
         <InkSheet
           id={sheet}
-          title={relic.name}
+          title={relic.id==='relic_wooden_sword'&&state.natalWeaponId!==relic.id?'青竹剑':relic.name}
           eyebrow={`${RANK_NAMES[relic.rarity]} · ${SLOT_LABEL[relic.slot]} · ${ARCHETYPE_LABEL[relic.archetype]}`}
         >
           <div className="gf-item" data-guide={`loot-relic-${relic.id}`} tabIndex={-1}>
@@ -763,6 +764,11 @@ export function GearPanel() {
               )}
             </div>
           </div>
+          {sameKind ? <button className="ink-action" onClick={()=>{
+            closeSheet();
+            setLibraryOpen(false);
+            patchOpening({inspectId: relic.id});
+          }}>同名有多件，按印记选择</button> : <>
           {swap && <>
             <small className="gf-before">试换{SLOT_LABEL[relic.slot]} · {RELIC_MAP[state.equippedBySlot[relic.slot] ?? '']?.name ?? '空位'} → {relic.name}</small>
             {equippedSlot === 'natal' && <p className="loss">换回原位，本命位会空出。</p>}
@@ -871,9 +877,11 @@ export function GearPanel() {
                   : equippedSlot ? '在剑池里，器灵长得更快。' : '重新穿戴后生效。';
                 const nextCost = natalUpgradeCost(state, relic.id);
                 const forgeUnlocked = !!nextCost && natalUpgradeUnlocked(state, nextCost.nextTier);
-                const canForge = isNatal && !!nextCost && forgeUnlocked && (state.relicEssence ?? 0) >= nextCost.essence &&
-                  state.spiritStones >= nextCost.stones && exp >= nextCost.spiritExp;
-                const canDesignate = canSetNatalWeapon(state, relic.id);
+                const visitOriginal = () => {
+                  closeSheet();
+                  setLibraryOpen(false);
+                  patchOpening({inspectId:relic.id});
+                };
                 const canDissolve = canDissolveRelic(state, relic.id);
                 return (
                   <section className="v9-depth-card" aria-label="本命祭炼与炼魄">
@@ -894,19 +902,19 @@ export function GearPanel() {
                         <button
                           type="button"
                           className="ink-action"
-                          disabled={!canDesignate}
-                          onClick={() => state.setNatalWeapon(relic.id)}
+
+                          onClick={visitOriginal}
                         >
-                          {state.realmIndex < NATAL_UNLOCK_REALM ? '筑基可立本命' : equippedSlot ? '立为本命道兵' : '穿戴后可立本命'}
+                          到器前立契
                         </button>
                       )}
                       {isNatal && nextCost && !forgeUnlocked && <DaoGate id="gear_soul" tier={nextCost.nextTier === 3 ? 4 : nextCost.nextTier} />}
                       {isNatal && nextCost && forgeUnlocked && (
                         <button
                           type="button"
-                          className={canForge ? 'ink-primary glow-gold-ready' : 'ink-action'}
-                          disabled={!canForge}
-                          onClick={() => state.upgradeNatalWeapon(relic.id)}
+                          className="ink-action"
+
+                          onClick={visitOriginal}
                         >
                           祭炼至{nextCost.name}
                         </button>
@@ -996,6 +1004,7 @@ export function GearPanel() {
           ) : (
             <p><RichRuleText text={origin}/></p>
           )}
+          </>}
           {(noteInFold || owned) && <GearDisclosure className="gf-fold" label="法宝来历">
             {noteInFold && <p><RichRuleText text={relicNote}/></p>}
             {owned && <p><RichRuleText text={origin}/></p>}

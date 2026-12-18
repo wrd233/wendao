@@ -1,0 +1,44 @@
+.talent-curated-btn {
+  min-height: 1.78rem;
+  padding: .12rem .55rem;
+  font-size: .74rem;
+  border-color: #f2c76dc4;
+  color: #ffe8ab;
+}
+.talent-req-list {
+  display: grid;
+  gap: .34rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.talent-req-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .42rem .62rem;
+  border: 1px solid #a9946838;
+  border-radius: .42rem;
+  background: #111820;
+  font-size: .8rem;
+}
+.talent-req-list li span { color: #aba394; }
+.talent-req-list li.is-met {
+  border-color: #6cc9a85c;
+}
+.talent-req-list li.is-met strong { color: #b6f4db; }
+.talent-req-list li.is-short strong { color: #f0b1a1; }
+.school-gate-track {
+  height: .3rem;
+  border-radius: 999px;
+  background: #1b2530;
+  overflow: hidden;
+}
+.school-gate-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--school-pigment) 72%, #8c7b52), var(--school-pigment));
+  transition: width .22s ease;
+}

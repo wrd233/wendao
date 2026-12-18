@@ -1,3 +1,4 @@
+import '../../styles/requirements.css';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Award, Check, Compass, Crown, ScrollText, ShieldCheck, Sparkles, Store, Swords } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';

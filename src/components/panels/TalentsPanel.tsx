@@ -1,3 +1,4 @@
+import '../../styles/requirements.css';
 import { StarChart, BRANCH_STYLE } from '../visuals/StarChart';
 import { LevelSinkSheet } from '../layout/RetreatActions';
 import { DaoGate } from '../layout/SingularityEntry';
