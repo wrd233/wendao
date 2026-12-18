@@ -1,0 +1,17 @@
+{
+  "base": "619534ce44add5ab9bba6cecfd4fa71db82fb5f4",
+  "seed": 17,
+  "hostStartMs": 1790000000000,
+  "activeEarly": {
+    "first-drop": [20,0,0,4],
+    "first-comparable": [39,1,0,7],
+    "5min": [300,1,2,29],
+    "first-major": [482,2,0,29],
+    "15min": [900,2,0,34],
+    "30min": [1800,2,0,34],
+    "60min": [3600,2,0,34]
+  },
+  "reverted": ["relic_iron_cleaver","relic_wooden_sword","reverted"],
+  "towerRetry": [15,false,false,15,true,true],
+  "mutants": {"loseFrontier": "afterFloor","reuseOldLife":"life","autoAward":"fixedAfter"}
+}

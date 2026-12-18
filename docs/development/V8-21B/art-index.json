@@ -1,0 +1,520 @@
+{
+  "schema": 1,
+  "base": "src/assets/v8-21b-items/",
+  "source": "87c32321d17026593ebbfd51e6aaaccc77696480",
+  "items": [
+    {
+      "id": "category:blueprint",
+      "file": "marks/blueprint.svg",
+      "sha256": "c70db9be780f20cf75f664935cb488b76243815ca7a3d840593979e8092df69b",
+      "bytes": 1803,
+      "form": "折叠地样、斜线与朱色签带；非功法书。",
+      "review": "selected: 24px + 16px"
+    },
+    {
+      "id": "category:codex",
+      "file": "marks/codex.svg",
+      "sha256": "96f790111e1cfd5878f806c1d51d847f7a9bcc9f820c18d55ba9b1b2660a4012",
+      "bytes": 2790,
+      "form": "合上的图谱有锁脊与一枚兽形拓影；不作功法。",
+      "review": "selected: 24px + 16px"
+    },
+    {
+      "id": "resource:daoEssence",
+      "file": "marks/daoEssence.svg",
+      "sha256": "db8ff51566ce8d4bd22e0c68faeae3c52291df2f133e8f0f0c307348c5730c6b",
+      "bytes": 872,
+      "form": "一条开合同向的涡线与内芯，非货币圆环。",
+      "review": "selected: 24px + 16px"
+    },
+    {
+      "id": "resource:heavenShards",
+      "file": "marks/heavenShards.svg",
+      "sha256": "6815b59a9eef07d5629a4c5f3c8e230267f567cee1df26b8098340d55492ae0a",
+      "bytes": 1451,
+      "form": "三块相互分离的天外晶屑。",
+      "review": "selected: 24px + 16px"
+    },
+    {
+      "id": "category:herb",
+      "file": "marks/herb.svg",
+      "sha256": "646d78a165efeef803790f86e973b2d79c4d16825c6a062f6bf84a260ff01962",
+      "bytes": 883,
+      "form": "三片可在16像素见到的叶面和一根交叉主茎。",
+      "review": "selected: 24px + 16px"
+    },
+    {
+      "id": "resource:immortalSeekTokens",
+      "file": "marks/immortalSeekTokens.svg",
+      "sha256": "e337755f38cfc7933c54f0f35b92c96ad060e7f023c62909eafd5221a2913fd7",
+      "bytes": 1619,
+      "form": "六角令牌、上方挂孔与山印留白；不借钻石外形。",
+      "review": "selected: 24px + 16px"
+    },
+    {
+      "id": "category:pill",
+      "file": "marks/pill.svg",
+      "sha256": "0cef0b86a39e2be931525ce9547b49c4b8e3ae7535c7fc741637fcb1e1773739",
+      "bytes": 924,
+      "form": "一枚圆丹，折光与横斜磨痕，不冒充整瓶。",
+      "review": "selected: 24px + 16px"
+    },
+    {
+      "id": "resource:qi",
+      "file": "marks/qi.svg",
+      "sha256": "adaa09acde3548f19488ee861091d39bc039c18fca366ec1582c7c604e7bfc79",
+      "bytes": 1319,
+      "form": "前轻后重的两缕开口云气；与水滴、眼睛分开。",
+      "review": "selected: 24px + 16px"
+    },
+    {
+      "id": "resource:relicEssence",
+      "file": "marks/relicEssence.svg",
+      "sha256": "300ffabf0c553db4dff8b1aae814d7f9317ddd1f51e11a7a5023fc22f9bc891c",
+      "bytes": 1149,
+      "form": "炉焰里一粒带棱器芯，负形分开焰尖。",
+      "review": "selected: 24px + 16px"
+    },
+    {
+      "id": "category:seed",
+      "file": "marks/seed.svg",
+      "sha256": "4a2858d97cdf357767509de8937118f4e2cac61dc6fdd699ee14f496724ca21b",
+      "bytes": 1207,
+      "form": "单粒有芽的种子、饱满外壳；与成株灵草分开。",
+      "review": "selected: 24px + 16px"
+    },
+    {
+      "id": "resource:spirit",
+      "file": "marks/spirit.svg",
+      "sha256": "e2852565ed18abe3cb337f82829239c888cd7e191101dff18b94b047bd7d5a1d",
+      "bytes": 1355,
+      "form": "横张内视之眼，中间留有粗瞳。",
+      "review": "selected: 24px + 16px"
+    },
+    {
+      "id": "resource:spiritStones",
+      "file": "marks/spiritStones.svg",
+      "sha256": "bc3f69c819b5bef6d38c70d7b8bb17e1f36349d3b5ebaf7f670b4d2c4542d5ea",
+      "bytes": 1164,
+      "form": "单块倾斜多面晶石，三大片明暗剖面。",
+      "review": "selected: 24px + 16px"
+    },
+    {
+      "id": "resource:talentPoints",
+      "file": "marks/talentPoints.svg",
+      "sha256": "383229af3cd4454ea933771fd5eaeac60d9aa4fa354483b499b9e9fd0a637b6f",
+      "bytes": 1091,
+      "form": "八芒星印，长短交替，中心削出菱脊。",
+      "review": "selected: 24px + 16px"
+    },
+    {
+      "id": "category:technique",
+      "file": "marks/technique.svg",
+      "sha256": "908bdd04e6925f6f9dc47bd0ead6bef12bf48de5d84f6a31fb40d6a7c15266c4",
+      "bytes": 1638,
+      "form": "书脊、两页色差、无字页口；明指功法类别。",
+      "review": "selected: 24px + 16px"
+    },
+    {
+      "id": "resource:timeDew",
+      "file": "marks/timeDew.svg",
+      "sha256": "43e1ec7e5f4bc59b8cb38a520763aae80c962f2fdb1727ec0fe2a998ce319339",
+      "bytes": 824,
+      "form": "单滴凝露、宽底与偏置白月牙。",
+      "review": "selected: 24px + 16px"
+    },
+    {
+      "id": "relic:relic_cloud_sword",
+      "file": "portraits/relic_cloud_sword.svg",
+      "sha256": "68a1ccc18c2bb6371793c8a0bdd802b086453c102fe04e91b981946354992e73",
+      "bytes": 6040,
+      "form": "霜刃三折，双卷云镡与分岔流苏；刀镡与丝剑分开构形。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_danhuo_beads",
+      "file": "portraits/relic_danhuo_beads.svg",
+      "sha256": "95170f83e808de997f795b36e1ce10b5f77afae301acc8995d47f5f963b78cb9",
+      "bytes": 5283,
+      "form": "九粒火珠半串，末端三瓣铜莲包住一颗火种；不与列宿珠同圈。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_danhuo_fan",
+      "file": "portraits/relic_danhuo_fan.svg",
+      "sha256": "6ae8329078378f3e4c4563d4094bdea99a268bb3ca48aef5e95dfe755acb0ee1",
+      "bytes": 7790,
+      "form": "七枚长短不同羽片张开，末端古铜扇钉和木柄。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_danhuo_robe",
+      "file": "portraits/relic_danhuo_robe.svg",
+      "sha256": "af6e0cab3fc6b8f7878806bc74b17a0dd541c017f409b4b278d0b67438459d64",
+      "bytes": 7664,
+      "form": "朱砂大袖、深襟交领、绢带与向上卷的火舌裙边；衣褶先于纹样。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_dusk_brocade",
+      "file": "portraits/relic_dusk_brocade.svg",
+      "sha256": "2fff09bd76f2682448ca942337c7ef3b2e7bdcb0d7ea36d63dbeb670728d5a7f",
+      "bytes": 2926,
+      "form": "一条回旋的双色霞绫；无肩、袖、下摆，不能按防具读成甲。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_earth_seal",
+      "file": "portraits/relic_earth_seal.svg",
+      "sha256": "9012cd81fc7cc13bd3272ad785dcc95c7f9e942a4e199216d119e6564d52f49c",
+      "bytes": 4082,
+      "form": "方形厚印，山脊钮与凹下的两侧玉面。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_heaven_drum",
+      "file": "portraits/relic_heaven_drum.svg",
+      "sha256": "0b0afaebd6ba04e36c080d9a8b8557bd515ce96921a1790766b2c330278d03a3",
+      "bytes": 4872,
+      "form": "横悬牛皮鼓、两支斜鼓槌和朱漆绳扣；鼓面是椭圆。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_hidden_jade",
+      "file": "portraits/relic_hidden_jade.svg",
+      "sha256": "161116443d5ea917329faa2921ec2d341e25c82641d71a8ef0f2d1fee45f604a",
+      "bytes": 2516,
+      "form": "蜷成缺口的蟠螭佩，弧面玉肉、尖尾、上部穿绳。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_ink_lantern",
+      "file": "portraits/relic_ink_lantern.svg",
+      "sha256": "1482745580e395478306f4703d3d029aa67465b9175d1b621d800032f9fdd825",
+      "bytes": 5425,
+      "form": "长提梁、黑瓦帽与三片透火灯纱；看得见灯芯。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_iron_cleaver",
+      "file": "portraits/relic_iron_cleaver.svg",
+      "sha256": "01036cc418c7b2a89a43d6dbbc661cc65916ff425cadddb02aca1d06b2c5f2c3",
+      "bytes": 7460,
+      "form": "厚刀背断齿、阔肚银刃、三枚穿孔、柄尾铁环。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_jade_thunder_chime",
+      "file": "portraits/relic_jade_thunder_chime.svg",
+      "sha256": "7d9a9b338c1fc37aa50a78b5d62516f0e39905bd0027f8eb3e395fdab6afc355",
+      "bytes": 3065,
+      "form": "折角石磬、吊索与小槌；直角切面区别铃与鼓。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_jiuxiao_armor",
+      "file": "portraits/relic_jiuxiao_armor.svg",
+      "sha256": "527da8d609f4fc29b05dc8abe8b4c85bae71ebde2a553561bee96689811d9898",
+      "bytes": 14033,
+      "form": "阔肩雷兽吞口、浮铆、短叠甲和五尾挂叶；不画布袖。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_jiuxiao_spear",
+      "file": "portraits/relic_jiuxiao_spear.svg",
+      "sha256": "2894ecf59ffa851defa08aa21c8a0b6a692645bdee610d1c20b655e58a22d1c6",
+      "bytes": 5544,
+      "form": "三叉枪锋、短赤缨与真长杆，分离上下重心。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_jiuyou_blade",
+      "file": "portraits/relic_jiuyou_blade.svg",
+      "sha256": "36996f9456719b8120fa7a541469d015e1ccb4176392fdc96fef2d1fce11a6c9",
+      "bytes": 3743,
+      "form": "三爪弯锥与背手扣带；毒器不是换色剑。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_jiuyou_robe",
+      "file": "portraits/relic_jiuyou_robe.svg",
+      "sha256": "6b3faf56599233531f5a95a59bfc04222acce2e7c63a1acefb8f115262bc8214",
+      "bytes": 4437,
+      "form": "真实蝉蜕双网翅、空背开口、分节胸；不画又一件宽袖衣。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_lucent_vessel",
+      "file": "portraits/relic_lucent_vessel.svg",
+      "sha256": "a4460a6b0e4ebdaf4fba00859881fdb1e05b77367ba97d7bbc6848d3c16f70e9",
+      "bytes": 2953,
+      "form": "净水长颈白瓷瓶，侧翘注流、素釉大留白。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_mingwang_armor",
+      "file": "portraits/relic_mingwang_armor.svg",
+      "sha256": "6ec5693426bef090f4b1562308961a94f5fe1956faf38f38146996a8680fa4d9",
+      "bytes": 7262,
+      "form": "圆形胸甲、宽圆护肩、收窄的护腹，兽纹铜吞口而非层叠雷甲。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_mingwang_pagoda",
+      "file": "portraits/relic_mingwang_pagoda.svg",
+      "sha256": "5dcce867ea21b278b44cfc77d9cddbd0e29b6777aff6b6b8853023b9b7b6b2e3",
+      "bytes": 6367,
+      "form": "四层飞檐叠出琉璃小塔，真实塔身不添加展示台。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_mingwang_staff",
+      "file": "portraits/relic_mingwang_staff.svg",
+      "sha256": "4bc6cdb8421db84516ac1306201548d0818daa1c432a99ba733f08153108b014",
+      "bytes": 3818,
+      "form": "铜铎式空心禅头与四个垂动锡环，旧木长梗。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_moon_bell",
+      "file": "portraits/relic_moon_bell.svg",
+      "sha256": "e866732aeb24b0e74ff2d327abfc90269eae5bd16ddef8ac97472fc737774050",
+      "bytes": 4439,
+      "form": "霜银手铃的喇叭裙及突出的活动槌，月纹很小。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_primordial_gourd",
+      "file": "portraits/relic_primordial_gourd.svg",
+      "sha256": "035bab085e52a116be9a99916c2a25dfe5821fc0a8b59bd9a8438d16452f4041",
+      "bytes": 3823,
+      "form": "太虚壶是侧流提梁壶，明确区分双腹葫芦与净瓶。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_qingming_case",
+      "file": "portraits/relic_qingming_case.svg",
+      "sha256": "766ea681161e0c3bceb2f9b88ea9ed8ca7760e8d95d988a67305295c31a8b014",
+      "bytes": 5193,
+      "form": "三柄露穗的斜背木匣，中央青玉护面、有背带；异于封死的雷匣。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_qingming_mark",
+      "file": "portraits/relic_qingming_mark.svg",
+      "sha256": "e96db700af49491a82f5efe7ebe63075c928c61dd2d560a7d973ed89bfe8926b",
+      "bytes": 3996,
+      "form": "小佩刻成短剑，贯孔与双穗使它区别于实战长剑。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_qingming_robe",
+      "file": "portraits/relic_qingming_robe.svg",
+      "sha256": "3d6a90b72052a5314afcfd9903f92d9922e046a3a819d437da9ea5e9d98776fa",
+      "bytes": 3972,
+      "form": "短窄箭袖、利落分衩剑衣与青砂护腕。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_roaring_sword",
+      "file": "portraits/relic_roaring_sword.svg",
+      "sha256": "759b443526fb71544a725feea19733cfa7a77566c33cce5f29c648953b21475f",
+      "bytes": 6490,
+      "form": "山脊状厚刃、中空铁脊、双阙形铜格；刃背不与玄铁重刀共形。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_shennian_armor",
+      "file": "portraits/relic_shennian_armor.svg",
+      "sha256": "db54657df3f8ffc2c9ff945b7ff27df0d2e5eae62f1a37ec76f44301e5a61611",
+      "bytes": 6788,
+      "form": "有兜帽的浅布法衣，长披片错层，器物空置、不画脸。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_shennian_mask",
+      "file": "portraits/relic_shennian_mask.svg",
+      "sha256": "8613b611e15417bfe7e61527e1cd3ff8a3033fd0b00cb6fed094f9e4e78c40bc",
+      "bytes": 6627,
+      "form": "歪冠双颧、真镂空吊眼、眉心刀脊及偏侧朱漆修痕。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_shennian_sword",
+      "file": "portraits/relic_shennian_sword.svg",
+      "sha256": "a0ab687c9e9f7f42c0d74fa4b87e10fcf483233366761aa0b469d6a10c31602d",
+      "bytes": 4450,
+      "form": "无柄宽翼飞锋，身旁两枚独立的小御刃；非长剑翻色。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_silk_sword",
+      "file": "portraits/relic_silk_sword.svg",
+      "sha256": "6b1746b692dcb361f1474705a489c67080cdff7cee73fd3c107f891d4d8b546c",
+      "bytes": 8022,
+      "form": "一根回锋折成空心双曲丝；细刃作宽边，斜悬月牙镡。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_spider_ring",
+      "file": "portraits/relic_spider_ring.svg",
+      "sha256": "1652382d9fa53d3e641407ce9fd1b29085ed3c32b5fc9a59668d35b9fb545144",
+      "bytes": 3559,
+      "form": "蝎钳咬合与独立翘毒尾；戒环真空，外圈不完整。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_star_cannon",
+      "file": "portraits/relic_star_cannon.svg",
+      "sha256": "9aa610d5ca56eb60274c965cbd942501b6cf23dc62c916cc08ae262ee2f1bf2d",
+      "bytes": 4936,
+      "form": "倾斜八棱铜盘装有高起斜指针与可辨厚侧壁。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_star_palace",
+      "file": "portraits/relic_star_palace.svg",
+      "sha256": "d1a214efd1014a135910c6a08eb21de7353b0e5e002c4e9701410959089efb02",
+      "bytes": 6867,
+      "form": "正视十二边宿度盘，刻度与两条星图；无凸起指针。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_star_sail",
+      "file": "portraits/relic_star_sail.svg",
+      "sha256": "7b655102b7a836e73daac25011ef52b0d1b2dc0174b8c2efe47d7bffe75326ba",
+      "bytes": 4211,
+      "form": "星宿长幡：偏心斜杆、风揭的分齿布片与一条星线。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_sun_furnace",
+      "file": "portraits/relic_sun_furnace.svg",
+      "sha256": "f6fc4a687a6fe17661d9667c3bd4ea497e24c560bfb715c845481698bbbffe22",
+      "bytes": 5744,
+      "form": "赤陶三足鼎，两耳、铜覆莲盖和小焰钮；不是瓶罐。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_taichu_edge",
+      "file": "portraits/relic_taichu_edge.svg",
+      "sha256": "818d2973098974ad9b6cafd79fc8c9616f57a76c186c2226c0b6429c2b24ac90",
+      "bytes": 6232,
+      "form": "古玉裂出双峰天隙，宽额绿石与环首；不是另一把银钢直剑。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_taixu_blade",
+      "file": "portraits/relic_taixu_blade.svg",
+      "sha256": "f8edd8a01ae606c8b269a341c794ed83c63b272852abb5162a6717751908421d",
+      "bytes": 5390,
+      "form": "反钩月刃向后回折、星刻点、短握首，负空间与刀重心相反。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_taixu_orbit",
+      "file": "portraits/relic_taixu_orbit.svg",
+      "sha256": "208c8eea4c646d06969553da69d70ac0d7b8b8cb2523d84996f07deb9f0690b4",
+      "bytes": 2487,
+      "form": "两条不同倾角的空心天球环交叠，游珠偏心，不是实心盘。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_thunder_box",
+      "file": "portraits/relic_thunder_box.svg",
+      "sha256": "f5ad5a45e45419fc64e3ace6cc2e951f12fa8115241365127e5e7688876d889b",
+      "bytes": 4772,
+      "form": "封口方剑匣，两道横箍、牙口、折雷纹与微露的金属齿。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_tianji_coin",
+      "file": "portraits/relic_tianji_coin.svg",
+      "sha256": "947dc929ed5024ff515524a249bea20658097c9591a011e1309a054b815757d9",
+      "bytes": 2399,
+      "form": "一枚厚沿方孔古钱，正面不铸文字，可透见暗底。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_tianji_robe",
+      "file": "portraits/relic_tianji_robe.svg",
+      "sha256": "d8bdd1207f7a5e36150b056e3764e1ffa3a56efe0d87a9884a731f3b8823732a",
+      "bytes": 5380,
+      "form": "窄肩黑绢、金线曲水下摆；以线缕和宽襟区分火浣。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_tianji_sword",
+      "file": "portraits/relic_tianji_sword.svg",
+      "sha256": "1ac9d439fa310027f32d5cb96d301e6c5c4762b1d49c0127703eee00a7fdefa5",
+      "bytes": 7354,
+      "form": "叠钱与朱绳串出的剑身，方孔和外圆双层；与单枚通宝区别。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_venom_gourd",
+      "file": "portraits/relic_venom_gourd.svg",
+      "sha256": "bac6e8ab83ecd2135bdf52719b7f557990098591b5e9f9854dbfcea2a17ebccd",
+      "bytes": 3727,
+      "form": "天然双葫芦腰结、偏梗虬藤，墨绿釉刻缠枝。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_wandering_seal",
+      "file": "portraits/relic_wandering_seal.svg",
+      "sha256": "4ce14f2827cf77e819b8aebef46c349f286238faad473c224ee093b20c66ed47",
+      "bytes": 3045,
+      "form": "朱砂印壁、展翼巡天鸟钮；与坤元的低伏玉山钮区分。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_water_mirror",
+      "file": "portraits/relic_water_mirror.svg",
+      "sha256": "f4d6b07f2dc2e75306882d1c1c740de3c970201f346b866969df7ce8c8b612cc",
+      "bytes": 2914,
+      "form": "圆形手持铜鉴、完整镜面与短柄，反光留大空面。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_wood_token",
+      "file": "portraits/relic_wood_token.svg",
+      "sha256": "a96002fbf820d23c03fba04e0b455c23de2d394b0ce2c8fac4986c4d72006ac8",
+      "bytes": 2773,
+      "form": "非对称树皮木符、芽叶刻纹、短麻挂环。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_wooden_sword",
+      "file": "portraits/relic_wooden_sword.svg",
+      "sha256": "1cd6937e80ae25f7ba7da3dfce0ccd112fc36db6a374a43929479eaffcfd4b78",
+      "bytes": 6686,
+      "form": "竹节错脊、缺口叶护、短麻绳；上轻下实，器身不镶金。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_zhoutian_beads",
+      "file": "portraits/relic_zhoutian_beads.svg",
+      "sha256": "0c74155b3168300a08b90881da076b98c6b25c00b71f6c7fcd44779e28951ab6",
+      "bytes": 4768,
+      "form": "十二枚分色星石绕单圈，坠端一枚短锥。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_zhoutian_robe",
+      "file": "portraits/relic_zhoutian_robe.svg",
+      "sha256": "d3c1da573e0235f0de0025632ca1bfbafaed16793d0a6c8abc529a670f89229e",
+      "bytes": 5900,
+      "form": "星肩四极：挂角方袖、四片破幅、各幅一种简星路径。",
+      "review": "selected: detail + 48px"
+    },
+    {
+      "id": "relic:relic_zhoutian_ruler",
+      "file": "portraits/relic_zhoutian_ruler.svg",
+      "sha256": "b5cf6b8a463ec8dc4c314c9fe6f7b7c2b27319d217bcf6799575060875a2159a",
+      "bytes": 3998,
+      "form": "方尺两条长边与疏密标尺，不借剑格。",
+      "review": "selected: detail + 48px"
+    }
+  ],
+  "reviewScope": "Producer visual selection, not a blind human recognition trial; see ART_REVIEW.md and sheetOrder."
+}

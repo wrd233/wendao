@@ -18,6 +18,7 @@ import { schoolCombatPerks } from './schoolEngine';
 import { hasTalent, talentPointGrant } from './talentEngine';
 import { queueCuratedPick } from './curatedPickEngine';
 import { grantTreasure } from './gachaEngine';
+import { awardOrigin23, grantWithOrigin } from './battleRewards/origin23';
 import { calamityTokenReward } from './karmaEngine';
 import { collectSpiritFire } from './alchemyEngine';
 
@@ -113,17 +114,15 @@ export function pactRewardPreview(masterId: MasterId, pactCount: number, calamit
   };
 }
 
-export function recordMasterVictory(
-  state: GameState,
-  masterId: MasterId,
-  pactsOrRandom: readonly ArenaPactId[] | (() => number) = [],
-  randomArg = Math.random,
-): Partial<GameState> | null {
-  const pacts = typeof pactsOrRandom === 'function' ? [] : pactsOrRandom;
-  const random = typeof pactsOrRandom === 'function' ? pactsOrRandom : randomArg;
+/** Fixed claims are computed before the new, separable victory opportunity. Both entry
+ * paths share this function; no fake head, specimen rolls or pay-then-remove operation. */
+export function fixedMasterAward(
+  state: GameState, masterId: MasterId, pacts: readonly ArenaPactId[],
+  grant: (state: GameState, item: Parameters<typeof grantTreasure>[1]) => ReturnType<typeof grantTreasure> = grantTreasure,
+) {
   if (state.realmIndex < ARENA_UNLOCK_REALM || !arenaMasterUnlocked(state, masterId)) return null;
   const master = ARENA_MASTER_MAP[masterId];
-  const { style, reward: { prize, bonusBlueprint, spiritFire } } = master;
+  const { reward: { prize, bonusBlueprint, spiritFire } } = master;
   const pactCount = activeArenaPacts(state, masterId, pacts).length;
   const terms = arenaVictoryTerms(state, masterId, pactCount);
   if (!terms.firstWin && pactCount === 0) return null;
@@ -139,18 +138,32 @@ export function recordMasterVictory(
     immortalSeekTokens: state.immortalSeekTokens + terms.tokens,
     reforgeStones: state.reforgeStones + terms.reforgeStones,
   };
-  if (!terms.fullReward) return next;
-  if (!prize || (prize.kind === 'blueprint' && !terms.firstPrize)) return { ...next, ...queueCuratedPick({ ...state, ...next }, style, random) };
-  if (prize.kind === 'blueprint') {
-    const { bazaar } = state;
-    const blueprints = { ...bazaar.blueprints, [prize.itemId]: (bazaar.blueprints[prize.itemId] ?? 0) + 1 };
-    if (bonusBlueprint) blueprints[bonusBlueprint] = (blueprints[bonusBlueprint] ?? 0) + 1;
-    const updatedBazaar = { ...bazaar, blueprints };
-    return { ...next, bazaar: updatedBazaar, ...queueCuratedPick({ ...state, ...next, bazaar: updatedBazaar }, style, random) };
+  if (terms.fullReward && prize) {
+    if (prize.kind === 'blueprint') {
+      if (terms.firstPrize) {
+        const { bazaar } = state, blueprints = { ...bazaar.blueprints };
+        blueprints[prize.itemId] = (blueprints[prize.itemId] ?? 0) + 1;
+        if (bonusBlueprint) blueprints[bonusBlueprint] = (blueprints[bonusBlueprint] ?? 0) + 1;
+        next.bazaar = { ...bazaar, blueprints };
+      }
+    } else Object.assign(next, grant({ ...state, ...next }, prize).nextState);
   }
-  const rewarded = { ...state, ...next };
-  const item = grantTreasure(rewarded, prize).nextState;
-  return { ...next, ...item, ...queueCuratedPick({ ...rewarded, ...item }, style, random) };
+  return { patch: next, terms };
+}
+
+export function recordMasterVictory(
+  state: GameState,
+  masterId: MasterId,
+  pactsOrRandom: readonly ArenaPactId[] | (() => number) = [],
+  randomArg = Math.random,
+): Partial<GameState> | null {
+  const pacts = typeof pactsOrRandom === 'function' ? [] : pactsOrRandom;
+  const random = typeof pactsOrRandom === 'function' ? pactsOrRandom : randomArg;
+  const award = fixedMasterAward(state, masterId, pacts, (s, item) =>
+    grantWithOrigin(s, item, awardOrigin23(s, 'arena', masterId, 'full:fixed')));
+  return !award ? null : award.terms.fullReward
+    ? { ...award.patch, ...queueCuratedPick({ ...state, ...award.patch }, ARENA_MASTER_MAP[masterId].style, random) }
+    : award.patch;
 }
 
 export function battlePower(stats: DerivedStats): number {

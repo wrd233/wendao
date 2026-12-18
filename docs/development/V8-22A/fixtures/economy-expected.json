@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "baseline": "619534ce44add5ab9bba6cecfd4fa71db82fb5f4",
+  "pairedConditionalHistoryDigest": "111457877c51b940a19aa2961b8debd258c553b3cb3a8ab5ecad3492f89f54e4",
+  "researchBoxDigest": "520c9de97d647e7ed87197125b9e4174da2c0dd43cc649a52c5b3d36a1d33f93",
+  "firstLuStones": 520,
+  "firstPactStones": 312,
+  "ordinaryPactStones": 208,
+  "oldQueueFirstWins": [2, 1, 1],
+  "postRoundtripRematchStones": 0,
+  "conditionalFirstUsableGolden": [343,206,400],
+  "strictMechanismOfferGolden": [302,164,362],
+  "saturatedNewUsable": [0,0,0],
+  "towerTicksBeforeAndAfterLamp": [4353,5214]
+}

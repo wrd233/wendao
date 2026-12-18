@@ -1,14 +1,20 @@
+import { rankGateWave, subStageCost } from '../data/heartDemon';
+import { cultivationGoal, daoPaths, meetsPathRequirements } from './attentionEngine';
+import { createStarterCaveGrid } from './caveGrid';
+import { daoTierStatus } from './daoLadderEngine';
+import { foundSect, sectFoundingCost } from './sectEngine';
+import { breakthroughGates, meetsBreakthroughRequirements } from './tribulationEngine';
 import { describe, expect, it } from 'vitest';
 import { MAIN_QUEST, type MainQuestId } from '../data/mainQuest';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { PILL_MAP } from '../data/pills';
-import { CONCORD_REALM_INDEX, REALMS } from '../data/realms';
+import { CONCORD_REALM_INDEX, IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS } from '../data/realms';
 import type { GameState } from '../types/game';
 import { alchemyPlan } from './alchemyEngine';
 import { buildCaveCell } from './caveBlueprint';
 import { evaluateGameCave } from './caveGrid';
 import { calculateOfflineProgress } from './offlineEngine';
-import { fixedRewardReady, claimQuestReward, mainQuestView, rememberBeforeRebirth, rememberCaveGeneration, rememberQuest } from './questEngine';
+import { cultivationRoute, daoClueProgressRoute, daoProgressRoute, gateRoute, mainQuestStepRoute, sideProgressRoute, storyGoalProgress, storyProgressRoute, fixedRewardReady, claimQuestReward, mainQuestView, rememberBeforeRebirth, rememberCaveGeneration, rememberQuest } from './questEngine';
 import { TIME_DEW_CAP } from './progressionEngine';
 import { followImprint } from './towerAutoEngine';
 import { createInitialState } from './saveEngine';
@@ -179,4 +185,118 @@ it('只有首拓后且超越当世纪录才跟进拓印', () => {
   expect(followImprint({ ...progress, imprintedSweepWave: 0 }, 24)).toEqual({});
   expect(followImprint(progress, 23)).toEqual({});
   expect(followImprint(progress, 24)).toEqual({ imprintedSweepWave: 24 });
+});
+
+describe('V8-21A · shared legal route (a candidate, not a mounted control)', () => {
+  const foundation = (): GameState => ({
+    ...atRealm(3), realmSubStage: 2, qi: 20_000_000, spirit: 1000, spiritStones: 4000, bestTowerWave: 30,
+    caveGrid: createStarterCaveGrid(5, 1000), mainQuest: claimedBefore('golden_core'),
+  });
+
+  it('accepts the sword-only counterexample without any cave purchase in fixed, chapter and mountain views', () => {
+    const s = foundation();
+    expect(evaluateGameCave(s).totalQiPerSec).toBeLessThan(45);
+    expect(meetsBreakthroughRequirements(s, breakthroughGates(s))).toBe(false); // negative control
+    expect(daoPaths(s)?.proof).toBe('剑道');
+    expect(meetsPathRequirements(s)).toBe(true);
+    const cave = evaluateGameCave(s);
+    expect(mainQuestView(s, cave, breakthroughGates(s, cave.totalQiPerSec))).toMatchObject({
+      ready: false, progress: 1, route: { anchor: 'breakthrough' },
+    });
+    for (const r of [mainQuestView(s)?.route, mainQuestStepRoute(s, 'golden_core'), storyProgressRoute(s, 'golden_core'), cultivationRoute(s)]) {
+      expect(r).toMatchObject({ system: 'meridian', anchor: 'breakthrough' });
+    }
+    s.bestTowerWave = 24;
+    expect(meetsPathRequirements(s)).toBe(false);
+    expect(cultivationRoute(s).anchor).not.toBe('breakthrough');
+  });
+
+  it('reads kept herb proof separately from total cave output and does not turn a voluntary trial into a barrier', () => {
+    const s = foundation(); s.bestTowerWave = 5; s.trials.activeId = 'lone_sword';
+    const plot = s.caveGrid.flat().find(c => c.farm?.herbId)!;
+    plot.farm!.keptSec = 119;
+    expect(meetsPathRequirements(s)).toBe(false);
+    expect(cultivationRoute(s)).toMatchObject({ system: 'cave', anchor: `cave-cell-${plot.row}-${plot.col}` });
+    plot.farm!.keptSec = 120;
+    expect(daoPaths(s)?.proof).toBe('丹道');
+    expect(cultivationGoal(s)).toMatchObject({ ready: true, trialGate: { current: 5, required: 20 } });
+    expect(cultivationRoute(s).anchor).toBe('breakthrough');
+    expect(gateRoute(s, cultivationGoal(s).trialGate!).anchor).toBe('tower-enter');
+  });
+
+  it('keeps both the formation-only and all-legacy paths without manufacturing a sword certificate', () => {
+    const s = foundation(); s.bestTowerWave = 5;
+    for (const [r, c] of [[0, 0], [2, 0], [4, 0]]) {
+      s.caveGrid[r][c].buildingId = 'spirit_spring';
+      s.caveGrid[r][c + 1].buildingId = 'herb_plot';
+    }
+    expect(daoPaths(s)).toMatchObject({ proof: '阵宗', polymath: false });
+    expect(cultivationRoute(s).anchor).toBe('breakthrough');
+    s.bestTowerWave = 25;
+    expect(daoPaths(s)).toMatchObject({ proof: '阵宗', polymath: true });
+    expect(meetsBreakthroughRequirements(s, breakthroughGates(s))).toBe(true);
+    expect(storyProgressRoute(s, 'golden_core').anchor).toBe('breakthrough');
+  });
+
+  it('distinguishes the last two minor passes from the separate ascension rite, including a closing celebration', () => {
+    const s = atRealm(MAHAYANA_REALM_INDEX);
+    s.realmSubStage = 1; s.qi = subStageCost(s) - 1;
+    expect(cultivationRoute(s).anchor).toBe('dantian');
+    s.qi++;
+    expect(cultivationGoal(s)).toMatchObject({ ready: true, minor: true, requiresAscension: false });
+    expect(storyProgressRoute(s, 'ascend_immortal').anchor).toBe('breakthrough');
+    s.realmCelebration = { before: 200, after: 222 };
+    expect(meetsPathRequirements(s)).toBe(false);
+    s.realmCelebration = null; s.realmSubStage = 2;
+    expect(cultivationGoal(s)).toMatchObject({ ready: false, minor: false, requiresAscension: true });
+    expect(cultivationRoute(s).anchor).not.toBe('ascend-start');
+  });
+
+  it.each([[5, 5, 'tower-enter'], [9, 5, 'tower-enter'], [10, 5, 'tower-imprint'], [10, 10, 'tower-enter']] as const)(
+    'imprint10: best %i, imprint %i -> %s', (bestTowerWave, imprintedSweepWave, anchor) => {
+      const s = { ...atRealm(2), bestTowerWave, imprintedSweepWave, mainQuest: claimedBefore('imprint_ten') };
+      expect(mainQuestStepRoute(s, 'imprint_ten').anchor).toBe(anchor);
+      expect(storyProgressRoute(s, 'imprint_ten').anchor).toBe(anchor);
+      expect(mainQuestView(s)).toMatchObject({ ready: imprintedSweepWave >= 10 });
+      if (imprintedSweepWave >= 10) expect(mainQuestView(s)?.route).toBeNull();
+    });
+
+  it('cannot found a sect on money alone; follow missing clone evidence, the tier gate, cost, then actual naming', () => {
+    const s = atRealm(6); s.spiritStones = 1_000_000;
+    expect(foundSect(s, '青山')).toBeNull();
+    expect(mainQuestStepRoute(s, 'found_sect')).toMatchObject({ anchor: 'sect-found', hint: '证宗道一重，开启山门' });
+    expect(storyProgressRoute(s, 'found_sect')).toMatchObject({ system: 'clones', anchor: 'clone-job-0' });
+    expect(sideProgressRoute(s, 'disciples').system).toBe('clones');
+    s.daoEvidence = { ...s.daoEvidence, journeyChoice: true, cloneService: true };
+    expect(daoTierStatus(s, 'sect_court').ready).toBe(true);
+    expect(storyProgressRoute(s, 'found_sect').hint).not.toBe('给山门取名');
+    s.daoTiers.sect_court = 1; s.spiritStones = sectFoundingCost(s) - 1;
+    expect(foundSect(s, '青山')).toBeNull();
+    expect(storyProgressRoute(s, 'found_sect').anchor).toBe('tower-enter');
+    s.spiritStones++;
+    expect(foundSect(s, '青山')?.sect.name).toBe('青山');
+    expect(storyProgressRoute(s, 'found_sect')).toMatchObject({ anchor: 'sect-found', hint: '给山门取名' });
+  });
+
+  it('discloses the locked prerequisite of a chapter-only target without claiming its completion', () => {
+    const low = atRealm(0);
+    expect(storyProgressRoute(low, 'abyss_rank_one')).toEqual(cultivationRoute(low));
+    expect(storyGoalProgress(low, 'abyss_rank_one')).toEqual([0, 1]);
+    expect(low.unlockedSystems).toContain(sideProgressRoute(low, 'fires').system);
+    const s = { ...atRealm(IMMORTAL_REALM_INDEX), ascensionCount: 1, bestTowerWave: 100 };
+    expect(storyProgressRoute(s, 'abyss_rank_one').anchor).toBe('abyss-enter');
+    s.abyssBestWave = rankGateWave(1);
+    expect(storyProgressRoute(s, 'abyss_rank_one').anchor).toBe('ascend-ranks');
+  });
+
+  it('uses explicit evidence targets and a snapshot clock; locating a Dao never advances or purchases it', () => {
+    const s = atRealm(6);
+    const clue = { dao: 'market_tycoon', source: 'combat', verified: false } as GameState['daoClues'][number];
+    const before = structuredClone(s);
+    expect(daoClueProgressRoute(s, clue).anchor).toBe('tower-enter');
+    expect(daoClueProgressRoute(s, { ...clue, verified: true }).anchor).toBe('market-oddity');
+    const objective = { action: 'practice', label: '' } as const;
+    expect(daoProgressRoute(s, 'market_tycoon', objective)).toEqual(daoProgressRoute(s, 'market_tycoon', objective, s.lastSavedAt));
+    expect(s).toEqual(before);
+  });
 });
