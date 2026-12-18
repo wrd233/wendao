@@ -1,0 +1,24 @@
+.pick-tools { display:flex; justify-content:space-between; align-items:start; gap:1rem; padding:.6rem 1rem; color:#cfc6ac; font-size:.85rem }
+.pick-tools summary { cursor:pointer; padding:.65rem 0 }
+.pick-tools button { flex:none }
+.pick-scroll { display:grid; grid-template-columns:repeat(3,1fr); padding:0 1rem 1rem }
+.pick-scroll .curated-card { display:flex; flex-direction:column; align-items:center; background:radial-gradient(ellipse at 50% 12%,#65867e28,transparent 65%); border:0; border-radius:0; transform:none; box-shadow:none; padding:1rem; gap:.72rem; color:#e4ddcb; line-height:1.5; animation:none }
+.pick-scroll .curated-card + .curated-card { border-left:1px solid #c9a96945 }
+.pick-copy { font-size:.87rem }
+.pick-copy p { margin:.24rem 0 }
+.pick-copy small { color:#c0b69d }
+.pick-copy h3 { font:600 1.2rem var(--font-display); color:#f7dc9f; margin:.12rem 0 }
+.pick-copy .pick-gain,.pick-action { color:#a1e4ca }
+.pick-action { margin-top:auto; width:100%; font-size:.92rem }
+.pick-action small[data-locked=true] { color:#f1b69c }
+.pick-action button { color:#f7dc9f; border-color:#cead6a77 }
+@media(max-width:700px) {
+ .pick-scroll { grid-template-columns:1fr; padding:0 .65rem .65rem }
+ .pick-scroll .curated-card { display:grid; grid-template-columns:62px minmax(0,1fr) 78px; grid-template-rows:auto; background:none; text-align:left; gap:.4rem; padding:.75rem 0; border-top:1px solid #c9a96945 }
+ .pick-scroll .curated-card + .curated-card { border-left:0 }
+ .pick-scroll img { width:62px; height:72px }
+ .pick-copy { font-size:.8rem; justify-self:stretch }
+ .pick-copy h3 { font-size:1rem }
+ .pick-action { text-align:center; margin:auto; font-size:.83rem }
+ .pick-action button { padding:.25rem; min-height:44px }
+}

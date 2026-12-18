@@ -54,7 +54,7 @@ const VOLUMES: Record<CodexEntryConfig['category'], string> = {
 const ART_BY_CODEX: Record<string, GlyphSpec> = Object.fromEntries([
   ...HERBS.map((herb) => [herb.codexId, herbGlyph(herb)] as const),
   ...RELICS.map((relic) => [relic.codexId, relicGlyph(relic)] as const),
-  ...TECHNIQUES.map((technique) => [technique.codexId, { kind: 'book', tone: archetypeTones[technique.archetype] }] as const),
+  ...TECHNIQUES.map((technique) => [technique.codexId, { item:{kind:'technique',id:technique.id}, kind: 'book', tone: archetypeTones[technique.archetype] }] as const),
 ]);
 
 const CURIO_SLOT_HINTS = [
@@ -441,6 +441,9 @@ export function CodexPanel() {
           <SheetItem glyph={codexGlyph(selectedEntry)}>
             <p>{discoveredSet.has(selectedEntry.id) ? selectedEntry.description : selectedEntry.acquisition ?? '有缘可遇。'}</p>
           </SheetItem>
+          {ART_BY_CODEX[selectedEntry.id]?.item?.kind==='relic' && <p>
+            {holdsTrueRelic(state, ART_BY_CODEX[selectedEntry.id].item!.id) ? '本世持有真器' : '本世未持有真器'}
+          </p>}
           {discoveredSet.has(selectedEntry.id) && selectedEntry.acquisition && <p>出处 · {selectedEntry.acquisition}</p>}
           {destination && state.unlockedSystems.includes(destination) && <button className="ink-action"
             onClick={() => navigateTo(destination)}>前往{{ cave: '洞府', alchemy: '丹房', laws: '法则星盘', gear: '藏剑阁', prestige: '轮回飞升', clones: '分身' }[destination]}</button>}

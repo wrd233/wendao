@@ -12,7 +12,7 @@ import { formatNumber } from '../../../utils/format';
 type Form = TowerPlan['form'];
 export const FORMS = ['sword', 'blade', 'thunder', 'gu', 'star'] as const satisfies readonly Form[];
 export const ARTS = {
-  sword: { name: '御剑', A: '去重回轻，穿阵先伤', B: '回锋蓄力，趁隙重创', skill: '借剑' },
+  sword: { name: '御剑', A: '飞出时更痛，收剑较弱', B: '收剑更重，先让敌人靠近', skill: '借剑' },
   blade: { name: '斩岳', A: '横扫开路，重劈收势', B: '蓄力重劈，一击破定', skill: '收山' },
   thunder: { name: '引雷', A: '疾雷连落，追身即中', B: '雷云不散，余震两回', skill: '点雷' },
   gu: { name: '千蛊', A: '雾随身走，三叠成阵', B: '两叠相合，蛊毒骤发', skill: '移雾' },

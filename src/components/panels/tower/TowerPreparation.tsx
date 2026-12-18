@@ -1,3 +1,4 @@
+import { trialFor, TrialReading, useTrial } from './Trial';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Compass, Mountain, Sparkles } from 'lucide-react';
@@ -132,6 +133,8 @@ function Relics({ floor, plan }: Pick<PreparationProps, 'floor' | 'plan'>) {
   const item = RELIC_MAP[focus];
   const worn = gearSlots(state, state.trials.completed).find(slot => inventory.bySlot[slot] === focus);
   const slot = worn ?? item?.slot;
+  const view = item && !worn ? trialFor(focus, slot, floor) : null;
+  const trial = useTrial(view);
   const replacing = item && slot && equipRelicSlot(state, slot, worn ? null : focus);
   const current = makeHordeSetup(state, plan, floor);
   const future = replacing ? {...state, ...replacing} : null;
@@ -154,7 +157,8 @@ function Relics({ floor, plan }: Pick<PreparationProps, 'floor' | 'plan'>) {
       {replacing && <MechanismChange state={state} patch={replacing}/>}
       {!relicCombatForm(item.id) && <p>{item.description}</p>}
       {changed ? <>
-        <details className="gf-fold">
+        {trial.message && <p role="alert">{trial.message}</p>}
+        {view?.status === 'ready' ? <TrialReading view={view}/> : <details className="gf-fold">
           <summary>看气血与招式变化</summary>
           <p>{worn ? '卸下' : '换上'}后仍以{ARTS[plan.form].name} · {artName(plan)}出手。</p>
           {changes.length > 0
@@ -162,9 +166,9 @@ function Relics({ floor, plan }: Pick<PreparationProps, 'floor' | 'plan'>) {
               <span key={label} data-down={down}>{label} {before} → {after}</span>)}</div>
             : <p>气血与出招力道无明显变化。</p>}
           {alternate && <p className="vt-favor">届时若改用{ARTS[alternate.form].name}，一击 {formatNumber(alternate.player.attack)}。</p>}
-        </details>
+        </details>}
         <button type="button" className="ink-action" data-kit="change"
-          onClick={() => { if (state.equipRelicSlot(slot, worn ? null : focus)) setFocus(''); }}>
+          onClick={() => { if (worn ? state.equipRelicSlot(slot, null) : trial.act('confirm')) setFocus(''); }}>
           {worn ? '卸下' : inventory.bySlot[slot] ? '替下' + RELIC_MAP[inventory.bySlot[slot] ?? ''].name : '佩上'}{!inventory.bySlot[slot] || worn ? item.name : ''}
         </button>
       </> : <p>此身暂不可佩，可至藏剑处查缘由。</p>}

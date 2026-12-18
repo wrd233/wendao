@@ -1,10 +1,11 @@
+import { BattleLoot } from './BattleLoot';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronRight, Feather, Gem, RotateCcw, ScrollText } from 'lucide-react';
 import { towerWorldLimitHint } from '../../../engine/combat/runRules';
 import { inkMedicine, towerRegion } from '../../../engine/towerFusion';
 import { useWorldStore as useGameStore } from '../../../store/worldStore';
 import { useSceneUi } from '../../layout/SceneUi';
-import { ARTS, STANCES, artName, describeHaul, encounterNote, opposite } from './approach';
+import { ARTS, STANCES, artName, encounterNote, opposite } from './approach';
 import { PASS_MS, PassageClock, type Decision, type Stopped, type TowerStep } from './towerRun';
 import './towerFlow.css';
 
@@ -14,6 +15,7 @@ interface Props {
   limit: number;
   onAdvance: (action: Decision) => void;
   onLobby: (target: number | null) => void;
+  onRetry: () => void;
   onExplore: () => void;
 }
 
@@ -98,7 +100,7 @@ function Crossing({ step, suspended, onAdvance, onLobby }: Props & { step: Stopp
   </div>;
 }
 
-function DecisionView({ step, limit, onAdvance, onLobby, onExplore }: Props & { step: Stopped }) {
+function DecisionView({ step, limit, onAdvance, onLobby, onExplore, onRetry }: Props & { step: Stopped }) {
   const { openSheet, navigateTo } = useSceneUi();
   const { setup, result, leg, reward } = step;
   const { floor, enemy } = setup;
@@ -109,7 +111,7 @@ function DecisionView({ step, limit, onAdvance, onLobby, onExplore }: Props & { 
   const dose = useGameStore(s => s.battlePillSlots.some(Boolean) ?
     inkMedicine(s, boss ? floor + 1 : floor).spent.length : 0);
   const other = opposite(setup);
-  const loot = leg.loot && describeHaul(leg.loot);
+
   const title = boss ? enemy.name + (reward.newlyCleared ? '已伏' : '再伏') : '暂退半步';
   const foeLeft = Math.ceil(100 * result.enemyHp / enemy.hp);
   return <section className="vt-report tf-result ink-enter" data-outcome={boss ? 'win' : 'loss'}
@@ -119,10 +121,12 @@ function DecisionView({ step, limit, onAdvance, onLobby, onExplore }: Props & { 
       <p className="tf-kicker">{enemy.domain} · 第 {boss && leg.first !== floor && leg.first + ' 至 '}{floor} 层
         {!boss && '　' + enemy.name}</p>
       <h3>{title}</h3>
+      <BattleLoot key={leg.bouts} step={step} retry={onRetry}/>
       {boss ? <>
+        <details className="trial-gains"><summary>战况与去处</summary>
         <p className="tf-feat">{ARTS[setup.form].name} · {artName(setup)}　{leg.bouts > 1 && leg.bouts + ' 战共 '}{(leg.ticks / 120).toFixed(1)} 息
           {leg.doses > 0 && '　用丹 ' + leg.doses + ' 枚'}</p>
-        {loot && loot.length > 0 && <p className="tf-gains" aria-label="此段塔中所得">{loot.map(item => <span key={item}>{item}</span>)}</p>}
+
         {reward.milestone && <button type="button" data-tower="milestones" className="tf-discovery"
           onClick={() => openSheet('combat:milestones')}>
           <Gem size={16}/>镇妖碑新赏 · {reward.milestone.title}<ChevronRight size={16}/>
@@ -130,6 +134,7 @@ function DecisionView({ step, limit, onAdvance, onLobby, onExplore }: Props & { 
         {floor === 5 && <button type="button" className="tf-discovery" data-tower="explore" onClick={onExplore}>
           <Feather size={16}/>{reward.newlyCleared ? '返照潭已开 · 去探幽' : '重访返照潭'}<ChevronRight size={16}/>
         </button>}
+        </details>
         {atTop && <p>{towerWorldLimitHint(limit)}</p>}
       </> : <>
         <p className="tf-feat">{artName(setup)} · {step.auto ? '神识托管' : '本人亲控'} · 敌余 {foeLeft}% 气血</p>

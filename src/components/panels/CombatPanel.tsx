@@ -1,8 +1,10 @@
+import { swordForms } from '../../engine/swordDeck/equipment';
+import { noteAttempt } from '../opening';
 import { lazy, memo, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { ABYSS_START } from '../../data/abyss';
 import { checkpointUnlocked, towerWorldLimit } from '../../engine/combat/runRules';
-import { autoHordeSetup, inkMedicine, type TowerPlan } from '../../engine/towerFusion';
+import { autoHordeSetup, inkForms, inkMedicine, type TowerPlan } from '../../engine/towerFusion';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { SceneFrame, useSceneUi, useViewSelection } from '../layout/SceneUi';
 import { TowerMilestoneSheet } from '../modals/TowerMilestoneSheet';
@@ -37,6 +39,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
   const [run] = useState(() => new TowerRun(useGameStore.getState));
   const [step, setStep] = useState<TowerStep | null>(null);
   const duel = step?.setup;
+  const second = step?.phase === 'defeat' && swordForms(useGameStore.getState())[inkForms[step.setup.form]].second;
   const [notice, setNotice] = useState('');
   const guided = guide?.anchor === 'abyss-enter' && checkpointUnlocked(ABYSS_START, best, limit);
   const preferred = guided ? ABYSS_START : selected ?? requested ?? checkpoint;
@@ -125,12 +128,16 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
       <span className="ink-tag ink-tag-jade">{route === 'climb' ? ARTS[shown.form].name + ' · ' + (shown.stance === 'A' ? '甲' : '乙') :
         route === 'suppress' ? '镇妖' : '探幽'}</span>
     </>}>
-    <div className="vt-stage" data-live={!!duel || isDream} data-tower-flow={step?.phase} data-tower-floor={duel?.floor}>
+    <div className="vt-stage" data-second-stance={second} data-live={!!duel || isDream} data-tower-flow={step?.phase} data-tower-floor={duel?.floor}>
       {!duel && !isDream && <TowerWays current={route} onChoose={chooseRoute} />}
       <Suspense fallback={loading}>
         {step && <InkDuel setup={step.setup} suspended={suspended} stopped={step.phase !== 'running'}
           initialHold={step.hold}
-          onStart={() => step.phase === 'running' && run.launch(step)}
+          onStart={() => {
+            if (step.phase !== 'running' || !run.launch(step)) return false;
+            noteAttempt(step.auto ? 'auto' : 'manual');
+            return true;
+          }}
           onLeave={() => lobby(step.setup.floor)}
           onFinish={(result, mode) => {
             if (step.phase !== 'running') return;
@@ -140,6 +147,13 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
             setStep(end);
           }}>
           {step.phase !== 'running' && <TowerOverlay step={step} suspended={suspended} limit={limit}
+            onRetry={() => {
+              if (suspended || document.hidden || !run.leave(step)) return;
+              const next = run.enter(useGameStore.getState().towerInk, step.setup.floor);
+              setSelected(step.setup.floor);
+              setStep(next);
+              if (!next) setNotice('此关暂不可入，请回塔前重看。');
+            }}
             onAdvance={advance} onLobby={lobby} onExplore={() => { lobby(null); chooseRoute('explore'); }} />}
         </InkDuel>}
         {isDream && <TowerDream suspended={suspended} onLeave={() => chooseRoute('climb')} />}

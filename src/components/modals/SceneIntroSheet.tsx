@@ -4,7 +4,7 @@ import {
 } from 'lucide-react';
 import { SCENE_LORE, type LoreIcon } from '../../data/lore';
 import type { SceneIntroId } from '../../types/game';
-import { SCENE_ART } from '../layout/SceneUi';
+import { SCENE_ART, useSceneUi } from '../layout/SceneUi';
 import { RichRuleText } from '../glossary/RichRuleText';
 import { InkSheet } from './InkSheet';
 
@@ -51,7 +51,7 @@ const LESSONS: Record<SceneIntroId, Lesson> = {
     '合体时能装 2 道，大乘能装 3 道，飞升后能装 4 道。'
   ],
   combat: [
-    '选好兵器和招式，点【进入锁妖塔】。',
+    '点登塔开战。想改招式或托管，先展开塔前选项。',
     '红弧快合拢就闪，白尖快碰到你时化解。',
     '每过 5 层可歇脚，过 10 层得换命签。',
     '推左下摇杆亲自走位，点【交给神识】自动打。',
@@ -128,11 +128,34 @@ const LESSONS: Record<SceneIntroId, Lesson> = {
   ],
 };
 
+// Select only a currently visible control. Some panels replace the stage while fighting.
+const practice: Partial<Record<SceneIntroId, [string, string]>> = {
+  gear: ['.moon-window, [data-guide="gear-inspect"]', '点开手中兵器，看看招式和当前加成。'],
+  meridian: ['[data-inner-act=unseal]:enabled, .sea-core', '灵气够就冲开一穴，差一点就点丹田吐纳。'],
+  combat: ['.vt-enter, [data-try-relic], [data-tower=rematch]', '看清对手再登塔。打完能试装，也能再战。'],
+  arena: ['.arena-challenge-btn', '看过对手和加约风险，再决定要不要出战。'],
+  school: ['[data-school-id], [data-seal]', '先看门规与所长，再决定拜入哪一门。'],
+  talents: ['[data-guide=talents-palace]', '选一宫，看星位怎样相连。'],
+  cave: ['[data-guide=cave-grid]', '点一格看它与邻格如何相生。'],
+  alchemy: ['.hearth', '看好火候，炉心转金时压炉。'],
+  sect: ['[data-guide=sect-found], [data-guide=sect-map], [data-guide=sect-disciples]', '从山门看立宗条件，已有宗门可点灵脉查看归属。'],
+  clones: ['.clone-tile, [data-guide=journey-wait]', '点开分身看差事，信札里能查去向。'],
+  market: ['.hall-wish, [data-market-slot]', '看中哪一类宝物？点道心定偏好，或点货物看价钱。'],
+  refining: ['.altar-relic', '点法宝可更换承雷之物，确认后才开炼。'],
+  laws: ['[data-law-open]', '点开法则，看看织入要多少道韵。'],
+  codex: ['[data-guide=codex-collection]', '点一件藏品，看看从哪里寻来。'],
+};
+
 export function SceneIntroSheet({ scene, firstVisit = false, onClose }: {
   scene: SceneIntroId;
   firstVisit?: boolean;
   onClose: () => void;
 }) {
+  const { followGuide } = useSceneUi();
+  const lessonTarget = practice[scene];
+  const canShow = lessonTarget && Array.from(document.querySelectorAll<HTMLElement>(
+    `.game-scene[data-scene="${scene}"] :is(${lessonTarget[0]})`
+  )).some(el => el.offsetWidth && !el.closest('dialog') && !el.matches(':disabled'));
   const lore = SCENE_LORE[scene];
   const lesson = LESSONS[scene];
   const paper = { border: 0, background: 'none', boxShadow: 'none' };
@@ -169,7 +192,12 @@ export function SceneIntroSheet({ scene, firstVisit = false, onClose }: {
           </ul>
         </details>
       )}
-      <button type="button" className="ink-primary scene-intro-enter" style={{ minHeight: 44 }} onClick={onClose}>
+      {canShow && <button type="button" className="ink-primary scene-intro-enter" onClick={() => {
+        onClose();
+        const route = { system: scene, anchor: 'practice', selector: lessonTarget[0], hint: lessonTarget[1] };
+        followGuide(route);
+      }}>在画面上指给我看</button>}
+      <button type="button" className={canShow ? 'ink-action' : 'ink-primary scene-intro-enter'} style={{ minHeight: 44 }} onClick={onClose}>
         {firstVisit ? '踏入此境' : '收卷'}
       </button>
     </InkSheet>

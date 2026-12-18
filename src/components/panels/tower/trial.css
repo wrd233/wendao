@@ -1,0 +1,29 @@
+.trial-reading {font: .93rem/1.65 var(--font-ui); text-align:center; color:#d2dfd2}
+.trial-reading [data-loss=false] {color:#9fe4c6}
+.trial-reading [data-loss=true] {color:#ffa38c}
+.trial-reading summary,.trial-gains summary {color:#e5ce9b; cursor:pointer; padding:.42rem .25rem;}
+.trial-drops {display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem;}
+.trial-drops button,.trial-drops>span {display:grid; justify-items:center; gap:.2rem; color:#dddccc; padding:.4rem .62rem;}
+.trial-drops [data-pick=true] {background:radial-gradient(ellipse,#70532f80,transparent 70%); color:#ffde9e}
+.trial-drops small {color:#a2dfc7;}
+.trial-battle {width:min(24rem,94vw); max-height:85dvh; overflow:auto; margin:auto; padding:1.2rem; text-align:center; background:linear-gradient(160deg,#143236,#09191d); color:#d5e5d8; border:1px solid #a9925f80; line-height:1.7}
+.trial-battle::backdrop {background:#020b0de0}
+.trial-battle h3 {font:1.6rem var(--font-display);color:#f2dba2; margin:.4rem auto;}
+.trial-battle button {display:block; margin:.5rem auto; min-height:44px;}
+.trial-gains {text-align:center;}
+.vt-gate .vt-actions:has([data-tower=options]) {grid-template-columns:1fr 1.8fr 1fr; margin-bottom:.75rem}
+.vt-gate .vt-actions [data-tower=options] {grid-column:1;grid-row:1}
+.vt-gate .vt-actions [data-guide] {grid-column:2;grid-row:1}
+.vt-gate .vt-actions [data-tower=auto] {grid-column:3;grid-row:1}
+.vt-gate .vt-actions [data-tower=prepare] {grid-column:2;grid-row:2}
+.vt-gate:has([data-tower=options][aria-expanded=false]) {grid-template-rows:minmax(0,1fr) auto; padding-bottom:5cqh}
+.vt-gate:has([data-tower=options][aria-expanded=false]) .vt-halo {width:min(75cqw,52cqh);}
+
+.tf-result .trial-drops {flex-flow:row nowrap;align-items:stretch}
+.tf-result .trial-drops button {display:grid;gap:.18rem;min-width:7rem;justify-items:center;place-content:center;padding:.45rem}
+.tf-result .trial-drops [data-pick=true] {border-bottom:1px solid #d2b77f80}
+.tf-result:has([data-pick=true]) .tf-primary {background:transparent;color:#eacf95;box-shadow:none;border:1px solid #a98a554d}
+.tf-result:has([data-pick=true]) .tf-primary small {color:#accebe}
+.tf-result .trial-battle button {display:block;margin:.45rem auto}
+.tf-result .trial-battle img {margin-inline:auto}
+.trial-reading span {display:inline-block;margin-inline:.22rem}

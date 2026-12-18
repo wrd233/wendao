@@ -1,11 +1,23 @@
+import { getItemIdentity } from '../../../engine/itemCatalog';
+import { towerMilestoneAt } from '../../../engine/towerProgress';
+import { readTowerSettlement, type TowerLegReceipt } from '../../../engine/lootReceipt';
 import { holdTowerFrontier, setBattleActive } from '../../../engine/combat/battleActivity';
 import { towerWorldLimit } from '../../../engine/combat/runRules';
 import { inkMedicine, type InkResult, type InkSetup, type TowerPlan } from '../../../engine/towerFusion';
 import type { useWorldStore as useGameStore } from '../../../store/worldStore';
-import { haul, opposite, spoils, type Haul } from './approach';
+import { describeHaul, opposite, type Haul, type spoils } from './approach';
+
+function displayLoot(entries: TowerLegReceipt['totals'], ids: string[]): Haul {
+  const amounts: Record<string, number> = {};
+  for (const entry of entries) {
+    const item = getItemIdentity(entry.kind, entry.id);
+    if (item?.name && entry.delta > 0) amounts[item.name] = entry.delta;
+  }
+  return { amounts, treasures: ids.map(id => getItemIdentity('relic', id)?.name ?? '法宝') };
+}
 
 type Session = ReturnType<typeof useGameStore.getState>;
-type Leg = { first: number; bouts: number; ticks: number; doses: number; loot?: Haul };
+type Leg = { first: number; bouts: number; ticks: number; doses: number; loot?: Haul; receipt?: TowerLegReceipt };
 type Control = { auto: boolean; hold: boolean };
 type Scene = Control & { setup: InkSetup; leg: Leg };
 type Running = Scene & { phase: 'running' };
@@ -71,12 +83,21 @@ export class TowerRun {
       return this.block(step, '战果尚未存妥，先别离开。请到存档处查看。');
     }
     setBattleActive(this, false);
+    const settled = readTowerSettlement(before, after, {floor: setup.floor, won: result.won}, leg.receipt);
+    if (!settled) return this.block(step, '未能核实本场所得，请回塔前查看战绩。');
+    const { receipt, leg: journey } = settled;
+    const frontier = receipt.frontier;
     const limit = towerWorldLimit(after.ascensionCount > 0, after.immortalRank);
     const end = setup.enemy.boss || setup.floor >= limit;
     return this.step = {
       setup, auto: mode.auto, hold: mode.hold, phase: !result.won ? 'defeat' : end ? 'boss' : 'passing',
-      result, reward: spoils(before, after),
-      leg: { ...leg, bouts: leg.bouts + 1, ticks: leg.ticks + result.ticks, loot: haul(before, after, leg.loot) },
+      result, reward: {
+        gains: describeHaul(displayLoot(receipt.amounts, receipt.newRelicIds)),
+        newlyCleared: frontier.after > frontier.before,
+        milestone: frontier.paidThroughAfter > frontier.paidThroughBefore ? towerMilestoneAt(frontier.paidThroughAfter) : undefined,
+      },
+      leg: { ...leg, bouts: leg.bouts + 1, ticks: leg.ticks + result.ticks, loot: displayLoot(journey.totals, journey.newRelicIds),
+        receipt: journey },
     };
   }
 

@@ -1,3 +1,5 @@
+import { ItemMark } from '../ItemMark';
+import { getItemIdentity, ITEM_RESOURCES, type ItemResourceId } from '../../engine/itemCatalog';
 import { daoPaths, type cultivationGoal } from '../../engine/attentionEngine';
 import { gateRoute, type QuestRoute } from '../../engine/questEngine';
 import '../panels/daoPaths.css';
@@ -253,6 +255,25 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
           <input type="search" aria-label="查词" placeholder="输入名称或用途" value={query} onChange={e=>search(e.target.value)}/>
           <div data-local-scroll>{matches.map(e=><TermText key={e.id} text={e.term}/>)}{!matches.length && '已开卷中未找到相关词条'}</div>
         </details>
+        <div style={{display:'flex',flexWrap:'wrap',gap:12,alignItems:'center',fontSize:13}}>
+          {(['qi','spiritStones','spirit','timeDew','relicEssence','talentPoints','immortalSeekTokens','daoEssence','heavenShards'] satisfies ItemResourceId[]).map(id=>{
+            const amount=ITEM_RESOURCES[id].read(state);
+            const glossary=ITEM_RESOURCES[id].glossary;
+            return amount>0 && <span key={id}>
+              <ItemMark id={id} size={28} interactive/>{glossary ? GLOSSARY[glossary].term : '神识'} {formatNumber(amount)}
+            </span>;
+          })}
+        </div>
+        {(['herb','pill'] as const).map(kind=>{
+          const held=Object.entries(kind==='herb' ? state.herbs : state.pills).filter(([,n])=>n>0);
+          return held.length>0 && <details key={kind} className="practice-note">
+            <summary>{kind==='herb' ? '灵草' : '丹药'} · {held.length} 种</summary>
+            {held.map(([id,n])=><p key={id}>
+              <ItemMark kind={kind} id={id} interactive size={32}/>{getItemIdentity(kind,id)?.name} × {n}
+            </p>)}
+          </details>;
+        })}
+        <details className="practice-note"><summary>收支、去处与托管</summary>
         <div className="specialty-slip-grid">
           {specialtyInventory(state, stats, cave).map(({ name, count, source, usage, jump, rate }) => (
             <section key={name} className="specialty-slip">
@@ -274,7 +295,7 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
               )}
             </section>
           ))}
-        </div>
+        </div></details>
         </>
       ) : view === 'ledger' ? (
         <CombatLedger stats={stats} />

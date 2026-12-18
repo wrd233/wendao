@@ -1,3 +1,5 @@
+import { lazy, Suspense } from 'react';
+import type { ItemRef } from '../../engine/itemCatalog';
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import type { ArchetypeTag, CaveBuildingConfig, HerbConfig, RelicConfig } from '../../types/game';
 
@@ -122,7 +124,8 @@ const ART = {
 } satisfies Record<string, ReactNode>;
 
 export type GlyphKind = keyof typeof ART;
-export interface GlyphSpec { kind: GlyphKind; tone: InkTone }
+const ItemMark = lazy(()=>import('../ItemMark').then(m=>({default:m.ItemMark})));
+export interface GlyphSpec { item?: ItemRef; kind: GlyphKind; tone: InkTone }
 
 const herbKinds: Readonly<Record<string, GlyphKind>> = {
   corrosive_vine: 'vine', crimson_ginseng: 'root', scorpion_grass: 'vine', ancient_star_lotus: 'lotus',
@@ -152,10 +155,7 @@ export function herbGlyph(herb: HerbConfig): GlyphSpec {
 }
 
 export function relicGlyph(relic: RelicConfig): GlyphSpec {
-  const kind = /葫芦/.test(relic.name) ? 'gourd' : /阵盘|鉴|环/.test(relic.name) ? 'disc' :
-    /玉印|道印/.test(relic.name) ? 'seal' : /鼎/.test(relic.name) ? 'hearth' :
-      relic.archetype === 'sword' || /剑匣/.test(relic.name) ? 'sword' : 'charm';
-  return { kind, tone: archetypeTones[relic.archetype] };
+  return { item:{kind:'relic', id:relic.id}, kind:'charm', tone:archetypeTones[relic.archetype] };
 }
 
 export function buildingGlyph(building: CaveBuildingConfig): GlyphSpec {
@@ -165,8 +165,11 @@ export function buildingGlyph(building: CaveBuildingConfig): GlyphSpec {
   };
 }
 
-export function InkGlyph({ kind, tone, className = '' }: GlyphSpec & { className?: string }) {
+export function InkGlyph({ item, kind, tone, className = '' }: GlyphSpec & { className?: string }) {
   const id = useId();
+  if(item) return <Suspense fallback={<span className={'ink-glyph '+className}/>}>
+    <ItemMark {...item} size={48} className={'ink-glyph '+className}/>
+  </Suspense>;
   const [light, ink, shade] = PIGMENTS[tone];
   return (
     <svg viewBox="0 0 64 64" className={`ink-glyph ${className}`} aria-hidden="true" style={{ '--glyph-highlight': light } as CSSProperties}>

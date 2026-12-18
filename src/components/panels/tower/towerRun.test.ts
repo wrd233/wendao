@@ -58,6 +58,9 @@ describe('五层一程 · 真战先存，过场不冒领', () => {
       const end = fight(wave);
       paid += read().spiritStones - before;
       expect(end.leg.loot?.amounts['灵石']).toBe(paid);
+      expect(end.leg.receipt?.bouts).toHaveLength(floor);
+      expect(end.leg.receipt?.totals.find(v => v.id === 'spiritStones')?.delta).toBe(paid);
+      if (floor === 5) expect(end.leg.receipt?.newRelicIds).toEqual(['relic_silk_sword','relic_iron_cleaver']);
       expect(saved()).toMatchObject({ bestTowerWave: floor, towerStartWave: null,
         towerInk: { bouts: floor, conquered: Array.from({ length: floor }, (_, i) => i + 1) } });
       expect(isBattleActive()).toBe(false);
