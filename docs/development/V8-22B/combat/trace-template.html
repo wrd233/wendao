@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旧敌照影 · 器物轨迹验收</title>
+<style>
+:root{color-scheme:dark;--ink:#141915;--dim:#a3afa4;--paper:#e8e6d8;--gold:#c8ae77;--jade:#a3d3b8;--brush:#b59d74}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 15%,#202a24,transparent 60%),#131915;color:var(--paper);font:15px/1.5 system-ui,sans-serif}main{max-width:1040px;margin:26px auto 12px;padding:0 27px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #445145;padding-bottom:13px}.eyebrow,.fine,figcaption{color:var(--dim);font-size:12px;letter-spacing:.11em}.eyebrow{color:var(--gold)}h1{font:40px/1.3 'Noto Serif CJK SC',serif;margin:6px 0 0;letter-spacing:.1em}.seal{border:2px solid #b67662;color:#dfa594;padding:5px 8px;line-height:1.2;letter-spacing:.18em;font-family:serif}nav{display:flex;gap:7px;margin:13px 0;flex-wrap:wrap}button,select{font:inherit;color:var(--paper);background:#202a22;border:1px solid #39483b;padding:6px 12px;border-radius:4px;cursor:pointer}button[aria-pressed=true]{color:#18221a;background:#a9c9ad;border-color:#bacf9d}.board{position:relative;border-block:1px solid #405243;background:#111a17}canvas{width:100%;height:clamp(260px,44vh,440px);display:block}.ribbon{display:flex;justify-content:space-between;gap:2px;align-items:center;color:#b6c6b8;padding:8px 5px;font-size:13px}#legend{color:#c8b680}#camera{font-size:12px;padding:3px 8px;color:#d6eac9}#camera[aria-pressed=true]{background:#26392b;color:#e2f1dc;border-color:#688366}figure{margin:0}figcaption{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;padding:7px 0}.controls{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin:12px 0}input{width:100%;accent-color:#a2c5ac}#tick{font-variant-numeric:tabular-nums;color:var(--gold)}#event{min-height:2em;color:#d3dfcc}strong{color:var(--jade)}footer{border-top:1px solid #37423a;margin-top:8px;padding-top:8px}.tiny{font-size:12px;color:var(--dim)}@media(max-width:540px){main{margin:15px auto;padding:0 14px}nav{gap:4px;margin:8px 0}nav button{font-size:13px;padding:6px 9px}.ribbon{font-size:12px;flex-wrap:wrap}h1{font-size:29px}canvas{height:300px}.controls{gap:7px}#event{font-size:13px}.seal{font-size:12px}#camera{margin-left:auto}.fine{letter-spacing:0}}
+</style>
+<main><header><section><span class="eyebrow">器物实证录　／　锁妖塔</span><h1>旧敌照影</h1></section><span class="seal">验<br>录</span></header>
+<nav aria-label="实战片段"></nav>
+<figure><div class="ribbon"><span id="location"></span><span id="legend">◈ 持器者　●◇△ 敌身　⌁ 器势</span><button id="camera" aria-label="切换全场与近看">近看</button></div><div class="board"><canvas aria-label="真实敌位、预警与器物飞行轨迹"></canvas></div>
+<figcaption><span>固定步长一百二十分之一秒　·　每四拍录一帧位置</span><span id="hp"></span></figcaption></figure>
+<div class="controls"><button id="play">播放</button><input type="range" id="scrub" aria-label="复演进度"><output id="tick"></output></div>
+<div id="event"></div><footer class="fine">隔离验收画布，非正式界面。青白线为待落的雷势，暖红虚线为敌招；画面不决定命中。终局数据见同包对账表。</footer></main>
+<script id="data" type="application/json">__TRACE_DATA__</script>
+<script>
+const data=JSON.parse(document.querySelector('#data').textContent), labels={rapid:'一雷回锋',charged:'蓄雷失机',timber:'无雷守枝',net:'枝牵雷网',thread:'过锋传雷',singleNine:'九痕独鸣'};
+const reasons={'crossed-trajectory':'剑势掠过实际敌身','target-died':'锁定的敌人已死','left-impact-area':'敌人已离开落点','real-strike':'命中真实敌身','in-transit':'器势在途','broke-poise':'击破定势','intercepted-locked-threat':'截下一道来招','discharged':'器势散尽','arena-closed':'战局已止','guard-threat':'应敌招而起','locked-incoming':'照见来招','no-verified-target':'无可证目标','empty-reservoir-area':'器口空放'};
+const phases={launch:'起',pass:'经',hit:'中',miss:'空',end:'散'},$=s=>document.querySelector(s), canvas=$('canvas'),ctx=canvas.getContext('2d');let key='rapid',idx=0,playing=false,previous=0,renderMode='rich',follow=innerWidth<550;
+function scene(){return data[key]}function pos(){return scene().frames[idx]}
+function frameTick(reason){const trace=scene().trace;return (trace.find(e=>reason?e.why===reason:e.phase==='pass')??trace[0])?.tick??scene().from}
+function snap(t){const frames=scene().frames;const n=frames.findIndex(f=>f.tick>=t);idx=n<0?frames.length-1:n;paint()}
+function select(k){key=k;playing=false;$('#play').textContent='播放';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===key)));$('#scrub').max=scene().frames.length-1;snap(frameTick(k==='charged'?'left-impact-area':k==='timber'?'intercepted-locked-threat':k==='thread'?'crossed-trajectory':undefined))}
+Object.entries(labels).forEach(([k,title])=>{const b=document.createElement('button');b.textContent=title;b.dataset.k=k;b.id='take-'+k;b.onclick=()=>select(k);$('nav').append(b)});
+function bez(f,u){let v=1-u;return[v*v*f.from.x+2*v*u*f.via.x+u*u*f.to.x,v*v*f.from.y+2*v*u*f.via.y+u*u*f.to.y]}
+function paint(){
+ const f=pos(),hud=scene(),w=canvas.clientWidth,h=canvas.clientHeight,scale=Math.min(w/21,h/12.5)*(follow?2.0:1),dr=Math.min(devicePixelRatio||1,renderMode==='rich'?2:renderMode==='eco'?1.25:1);
+ if(canvas.width!==Math.round(w*dr)||canvas.height!==Math.round(h*dr)){canvas.width=Math.round(w*dr);canvas.height=Math.round(h*dr)}
+ ctx.setTransform(dr,0,0,dr,0,0);ctx.clearRect(0,0,w,h)
+ const cx=follow?Math.max(-11.05+w/(2*scale),Math.min(11.05-w/(2*scale),f.hero[0])):0,cy=follow?Math.max(-6.8+h/(2*scale),Math.min(6.8-h/(2*scale),f.hero[1])):0;
+ const X=x=>w/2+(x-cx)*scale,Y=y=>h/2+(y-cy)*scale,xy=(x,y)=>[X(x),Y(y)],rg=ctx.createRadialGradient(w/2,h/2,6,w/2,h*.6,w*.65);rg.addColorStop(0,'#24332a');rg.addColorStop(1,'#0d1512');ctx.fillStyle=rg;ctx.fillRect(0,0,w,h);
+ // Rulings correspond to actual arena units; no fabricated movement or seeded decorative enemies.
+ ctx.lineWidth=1;ctx.strokeStyle='#7d98782b';ctx.setLineDash([2,7]);for(let x=-9;x<=9;x+=3){ctx.beginPath();ctx.moveTo(...xy(x,-5.2));ctx.lineTo(...xy(x,5.2));ctx.stroke()}for(let y=-4;y<=4;y+=2){ctx.beginPath();ctx.moveTo(...xy(-9.15,y));ctx.lineTo(...xy(9.15,y));ctx.stroke()}ctx.setLineDash([]);
+ ctx.strokeStyle='#65786990';ctx.strokeRect(X(-9.15),Y(-5.2),18.3*scale,10.4*scale)
+ f.hazards.forEach(([kind,x,y,tx,ty,r,end,white,barrage])=>{ctx.save();ctx.strokeStyle=white?'#d9bf957a':'#ca826f77';ctx.lineWidth=Math.max(1,scale*.036);ctx.setLineDash([4,5]);ctx.beginPath();
+  if(kind==='circle'){ctx.arc(X(tx),Y(ty),r*scale,0,Math.PI*2)}else if(kind==='cone'){ctx.moveTo(...xy(x,y));const angle=Math.atan2(ty-y,tx-x);ctx.arc(X(x),Y(y),r*scale,angle-.78,angle+.78);ctx.closePath()}else{ctx.moveTo(...xy(x,y));ctx.lineTo(...xy(tx,ty))}ctx.stroke();ctx.restore()})
+ ctx.fillStyle='#cf9787';for(const [x,y] of f.shots){ctx.beginPath();ctx.arc(X(x),Y(y),2,0,7);ctx.fill()}
+ function sprite(x,y,role,health,poise,id){
+   let rr=role==='王'?.46:role==='人'?.34:.24, r=Math.max(4,rr*scale),sx=X(x),sy=Y(y);
+   ctx.save();ctx.translate(sx,sy);ctx.fillStyle=role==='人'?'#e6ddac':role==='王'?'#d49c82':role==='挡'?'#aaa58f':role==='射'?'#b59cad':'#a9b2a3';ctx.strokeStyle='#0a140e';ctx.lineWidth=1.4;ctx.beginPath();
+   if(role==='射'){ctx.moveTo(0,-r);ctx.lineTo(r,r*.85);ctx.lineTo(-r,r*.85);ctx.closePath()}
+   else if(role==='挡'){ctx.moveTo(-r,-r);ctx.lineTo(r,-r);ctx.lineTo(r*.8,r*.3);ctx.lineTo(0,r);ctx.lineTo(-r*.8,r*.3);ctx.closePath()}
+   else if(role==='人'||role==='王'){ctx.moveTo(0,-r*1.45);ctx.lineTo(r,0);ctx.lineTo(0,r*1.05);ctx.lineTo(-r,0);ctx.closePath()}
+   else{ctx.arc(0,0,r,0,Math.PI*2)}ctx.fill();ctx.stroke();
+   if(role==='人'||role==='王'){ctx.strokeStyle=role==='人'?'#b8b583':'#b98173';ctx.beginPath();ctx.arc(0,0,r*1.65,0,Math.PI*2);ctx.stroke()}
+   if(health<.999){ctx.fillStyle='#6b4c40';ctx.fillRect(-r,-r*1.8,2*r,2);ctx.fillStyle='#c5b78f';ctx.fillRect(-r,-r*1.8,2*r*health,2)}
+   if(poise>0){ctx.strokeStyle='#c4d8bb';ctx.beginPath();ctx.arc(0,0,r+2,0,Math.PI*1.5);ctx.stroke()}
+   ctx.restore()
+ }
+ for(const [id,role,x,y,hp,mx,open] of f.mobs)sprite(x,y,role,hp/mx,open,id)
+ for(const fl of f.flights){const frac=Math.min(1,Math.max(0,(f.tick-fl.start)/(fl.end-fl.start)));ctx.beginPath();ctx.moveTo(...xy(fl.from.x,fl.from.y));ctx.quadraticCurveTo(X(fl.via.x),Y(fl.via.y),X(fl.to.x),Y(fl.to.y));
+   const thunder=fl.kind.includes('雷');ctx.lineWidth=renderMode==='still'?1.4:2.4;ctx.strokeStyle=thunder?'#abd7d6':'#b6c98d';ctx.stroke();
+   const [x,y]=bez(fl,frac);ctx.fillStyle=thunder?'#f2f2d7':'#d1dc95';ctx.beginPath();ctx.arc(X(x),Y(y),3.4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ccdac680';ctx.beginPath();ctx.arc(X(fl.to.x),Y(fl.to.y),5,0,Math.PI*2);ctx.stroke()
+ }
+ sprite(...f.hero,'人',f.unit/f.max,0,0);
+ const recent=hud.trace.filter(e=>e.tick<=f.tick&&f.tick-e.tick<=36&&e.phase!=='end');
+ if(renderMode!=='still')for(const t of recent.filter(e=>e.phase==='hit'||e.phase==='miss').slice(-3)){ctx.save();ctx.globalAlpha=.85*(1-(f.tick-t.tick)/42);ctx.strokeStyle=t.phase==='hit'?'#d7c193':'#9da4a4';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(X(t.at.x),Y(t.at.y),5+(f.tick-t.tick)*.4,0,7);ctx.stroke();ctx.restore()}
+ const marked=[...recent].reverse().find(e=>e.phase==='miss'&&e.why==='left-impact-area'&&e.enemyAt)||[...recent].reverse().find(e=>e.phase==='hit');
+ if(marked&&marked.enemyAt){ctx.save();const m=marked;const xx=X(m.at.x), yy=Y(m.at.y), ax=X(m.enemyAt.x),ay=Y(m.enemyAt.y);
+   ctx.strokeStyle=m.phase==='miss'?'#e2a787':'#d4df99';ctx.lineWidth=1.6;
+   if(m.phase==='miss'){ctx.beginPath();ctx.fillStyle='#f1c4a4';ctx.font='12px system-ui';ctx.fillText('落点',xx+6,yy-8);ctx.moveTo(xx-4,yy-4);ctx.lineTo(xx+4,yy+4);ctx.moveTo(xx+4,yy-4);ctx.lineTo(xx-4,yy+4);ctx.stroke();ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(ax,ay);ctx.stroke();ctx.setLineDash([])}
+   ctx.beginPath();ctx.arc(ax,ay,9,0,7);ctx.stroke();ctx.fillStyle='#f1ddbc';ctx.font='12px system-ui';ctx.fillText('·'+m.target,ax+10,ay-6);ctx.restore()}
+ // The local camera changes only the projection. Keep the complete roster visible on a true-scale inset.
+ if(follow){const mw=Math.min(96,w*.25),mh=mw*.57,ox=w-mw-8,oy=8;ctx.save();ctx.fillStyle='#142018ed';ctx.strokeStyle='#62755e';ctx.fillRect(ox,oy,mw,mh);ctx.strokeRect(ox,oy,mw,mh);
+   const map=(x,y)=>[ox+mw*(x+9.15)/18.3,oy+mh*(y+5.2)/10.4];for(const m of f.mobs){ctx.fillStyle='#b6b3a2';const a=map(m[2],m[3]);ctx.fillRect(a[0]-1,a[1]-1,2,2)}ctx.fillStyle='#f3d99e';const a=map(...f.hero);ctx.fillRect(a[0]-2,a[1]-2,4,4);ctx.restore()}
+ $('#camera').textContent=follow?'看全场':'近看';$('#camera').setAttribute('aria-pressed',String(follow));
+ let event=[...recent].reverse().find(e=>e.phase==='hit'||e.phase==='miss'||e.why==='intercepted-locked-threat')||recent.at(-1);
+ $('#scrub').value=idx;$('#tick').textContent='第 '+f.tick+' 拍';$('#location').textContent='锁妖塔 '+hud.req.floor+' 层　'+(hud.req.plan.stance==='A'?'甲':'乙')+'式　'+(hud.req.plan.auto?'托管':'手动不追加指令');$('#hp').textContent='护体 '+f.unit.toFixed(1)+' / '+f.max;
+ $('#event').textContent=event?'〔'+phases[event.phase]+'〕 '+event.mechanism+' · '+(reasons[event.why]||event.why.replace('native-','原招 · '))+(event.target?'　目标 '+event.target:'')+(event.amount?'　实伤 '+event.amount.toFixed(2):''):'候势，当前没有实验击中。'
+}
+$('#camera').onclick=()=>{follow=!follow;paint()};$('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'暂停':'播放';if(playing)requestAnimationFrame(loop)}
+function loop(t){if(!playing)return;if(t-previous>=1000/30){idx=(idx+1)%scene().frames.length;paint();previous=t}requestAnimationFrame(loop)}
+$('#scrub').oninput=()=>{playing=false;$('#play').textContent='播放';idx=Number($('#scrub').value);paint()};window.addEventListener('resize',paint)
+window.audit={select,snap,paint,state:()=>({key,idx,tick:pos().tick,flights:pos().flights.length,events:scene().trace.length}),bench:(mode)=>{
+ renderMode=mode;const a=[];for(let n=0;n<120;n++){idx=n%scene().frames.length;const t=performance.now();paint();a.push(performance.now()-t)}
+ a.sort((a,b)=>a-b);return {mode,samples:a.length,median:a[60],p95:a[114],max:a.at(-1),buffer:[canvas.width,canvas.height]}}};select('rapid')
+</script></html>
