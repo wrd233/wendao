@@ -1,0 +1,101 @@
+import type { EquipmentSlot } from '../../../data/gearSets'
+import { RELIC_MAP } from '../../../data/relicsAndTechniques'
+import type { GameState } from '../../../types/game'
+import { equipRelicSlot } from '../../gearSetEngine'
+import {validEpochInheritance} from '../../ascensionEngine'
+import { reincarnationBagLimits } from '../../prestigeEngine'
+import { actLives } from '../../chronicle/lives'
+import { body23,inHand,projectLifetime,readLifetime,resolveOriginal } from './core'
+
+export type LifeAction23={kind:'rename';id:string;name:string}|{kind:'equip';id:string;slot?:EquipmentSlot}|
+ {kind:'bind'|'switch'|'release'|'renew'|'lock'|'unlock'|'carry'|'uncarry'|'epoch'|'unepoch'|'unwear'|'return'|'reshape';id:string}|
+ {kind:'gift'|'lend';id:string;to:string}|{kind:'take'|'defer'|'decline'|'undo';id:string;rite:string}
+type Result={ok:false;reason:string}|{ok:true;patch:Partial<GameState>}
+export const choiceCandidates23={bindRealm:2,stones:2,essence:1} as const
+export function applyLifetime(s:GameState,a:LifeAction23):Result{
+ const no=(reason:string):Result=>({ok:false,reason})
+ if(s.tribulation||s.refiningTrial||s.ascensionTrial||s.pendingDestinyChoices.length)return no('busy')
+ const b=readLifetime(s),o=resolveOriginal(b,a.id)
+ if(!o)return no(b.items.filter(o=>inHand(o)&&o.species===a.id).length>1?'ambiguous-original':'missing-original')
+ const k=o.species,active=Object.values(b.slots).includes(o.id)
+ if(a.kind==='return'){
+  if(o.owner!=='self'||!o.holder?.startsWith('pupil:')||!s.lives?.students.some(p=>'pupil:'+p.id===o.holder))return no('no-present-borrower')
+  o.holder='self';return {ok:true,patch:projectLifetime(s,b)}
+ }
+ if(!body23(o))return no('not-held-body')
+ if((s.pendingRelicRoll?.relicId===k||s.lives?.plan.gift?.item===k)&&a.kind!=='rename')return no('pending-operation')
+ let patch:Partial<GameState>={}
+ const takeOff=()=>{for(const slot of Object.keys(b.slots) as EquipmentSlot[])if(b.slots[slot]===o.id)delete b.slots[slot]}
+ switch(a.kind){
+ case 'rename':{
+   if(typeof a.name!=='string'||!a.name.trim()||a.name.trim()!==a.name||Array.from(a.name).length>20||/[\p{Cc}\p{Cf}<>]/u.test(a.name))return no('invalid-name')
+   if(a.name===o.name)return no('unchanged');o.name=a.name;break
+ }
+ case 'equip':{
+   const slot=a.slot??RELIC_MAP[k].slot
+   if(b.slots[slot]===o.id)return no('unchanged')
+   if(o.form!==k)return no('different-form')
+   if(slot==='natal'&&s.realmIndex<6&&b.contract!==o.id)return no('fifth-seat-original')
+   if(!equipRelicSlot({...s,relicLifetime:undefined},slot,k))return no('slot-or-trial')
+   // Legacy combat accepts species in a seat. No aura or second presence from an extra copy of that species.
+   for(const pos of Object.keys(b.slots) as EquipmentSlot[])if(b.items.some(x=>x.id===b.slots[pos]&&x.species===k))delete b.slots[pos]
+   b.slots[slot]=o.id;(b.focus??={})[k]=o.id;break
+ }
+ case 'unwear':if(!active)return no('unworn');takeOff();break
+ case 'bind':case 'renew':case 'switch':
+   if(a.kind==='renew'&&!o.bonded)return no('never-bound')
+   if(a.kind==='switch'&&!b.contract)return no('no-prior-oath')
+   if(s.realmIndex<choiceCandidates23.bindRealm||!o.used)return no('realm-or-unproven-use')
+   if(b.contract===o.id)return no('unchanged')
+   for(const item of b.items)for(const scar of item.scars)delete scar.undo
+   b.contract=o.id;o.bonded=true;break
+ case 'release':if(b.contract!==o.id)return no('not-bound');b.contract=null;break
+ case 'lock':case 'unlock':if(!!o.locked===(a.kind==='lock'))return no('unchanged')
+   if(a.kind==='lock')o.locked=true;else delete o.locked;break
+ case 'carry':{
+   if(!s.inheritedRelicIds.includes(k)&&s.inheritedRelicIds.length>=reincarnationBagLimits(s).relics)return no('bag-limit')
+   if(b.carry?.[k]===o.id&&s.inheritedRelicIds.includes(k))return no('unchanged')
+   ;(b.carry??={})[k]=o.id;patch.inheritedRelicIds=[...new Set([...s.inheritedRelicIds,k])];break
+ }
+ case 'uncarry':
+   if(!s.inheritedRelicIds.includes(k)||(b.carry?.[k]&&b.carry[k]!==o.id))return no('not-carried-selection')
+   if(b.carry)delete b.carry[k];patch.inheritedRelicIds=s.inheritedRelicIds.filter(id=>id!==k);break
+ case 'epoch':{
+   const choice={kind:'relic' as const,id:k}
+   if(!validEpochInheritance({...s,relicLifetime:b},choice,o.id))return no('epoch-eligibility')
+   if(b.epochOriginal===o.id&&s.epochInheritance?.kind==='relic'&&s.epochInheritance.id===k)return no('unchanged')
+   b.epochOriginal=o.id;patch.epochInheritance=choice;break
+ }
+ case 'unepoch':if(b.epochOriginal!==o.id||s.epochInheritance?.kind!=='relic'||s.epochInheritance.id!==k)return no('not-carried-selection');delete b.epochOriginal;patch.epochInheritance=null;break
+ case 'gift':{
+   const gift=actLives(s,{type:'gift',item:k,id:a.to,originalId:o.id})
+   return gift?{ok:true,patch:gift}:no('recipient-or-reservation')
+ }
+ case 'lend':
+   if(!s.lives?.students.some(p=>p.id===a.to)||o.locked||s.inheritedRelicIds.includes(k)||b.contract===o.id)return no('recipient-or-reservation')
+   takeOff();o.holder='pupil:'+a.to;break
+ case 'reshape':{
+   if(s.spiritStones<5||s.relicEssence<2)return no('materials')
+   const form=o.form===k?'crucible':k
+   takeOff();o.form=form;delete o.installed;patch={spiritStones:s.spiritStones-5,relicEssence:s.relicEssence-2};break
+ }
+ default:{
+   if(!('rite' in a))return no('unknown-action')
+   const scar=o.scars.find(x=>x.id===a.rite)
+   if(!scar)return no('no-witness')
+   if(a.kind==='undo'){
+     if(scar.undo!==b.rites||!['declined','taken'].includes(scar.choice)||o.installed?.sources.includes(scar.id))return no('sealed-or-installed')
+     if(scar.choice==='taken')patch={spiritStones:s.spiritStones+choiceCandidates23.stones,relicEssence:s.relicEssence+choiceCandidates23.essence}
+     scar.choice='open';delete scar.undo;break
+   }
+   if(scar.choice!=='open'&&scar.choice!=='later')return no('closed-choice')
+   if(a.kind==='take'){
+     if(o.form!==k||s.spiritStones<choiceCandidates23.stones||s.relicEssence<choiceCandidates23.essence)return no('materials-or-form')
+     scar.choice='taken';patch={spiritStones:s.spiritStones-choiceCandidates23.stones,relicEssence:s.relicEssence-choiceCandidates23.essence}
+   }else if(a.kind==='defer'){if(scar.choice==='later')return no('unchanged');scar.choice='later'}
+   else scar.choice='declined'
+   scar.undo=b.rites
+ }
+ }
+ return {ok:true,patch:{...projectLifetime(s,b),...patch}}
+}

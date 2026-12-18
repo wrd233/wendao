@@ -1,3 +1,5 @@
+import { Array_isArray, Number_isFinite, Number_isSafeInteger, Object_entries } from '../data/natalCraft/builtinRules';
+import { K_conquered, K_every, K_includes, K_length, K_momentum, K_requested, K_slice, K_stance, K_suppression, K_suppressionCarry, K_suppressionSeconds, K_towerInk, V_boolean, V_object, V_string, V_sword, V_thunder } from '../data/natalCraft/compactKeys';
 import type { GameState } from '../types/game';
 import { validPoolHistory } from './exploration/pool';
 import type { Scrolls } from './exploration/model';
@@ -30,46 +32,46 @@ export interface TowerInk extends TowerPlan {
 
 export function initialTowerInk(previous?: TowerInk): TowerInk {
   return {
-    form: previous?.form ?? 'sword', stance: previous?.stance ?? 'A', auto: previous?.auto ?? true,
-    seen: previous?.seen.slice() ?? [], conquered: previous?.conquered.slice() ?? [],
-    discoveries: previous?.discoveries.slice() ?? [], proofs: { ...previous?.proofs },
+    form: previous?.form ?? V_sword, [K_stance]: previous?.[K_stance] ?? 'A', auto: previous?.auto ?? true,
+    seen: previous?.seen[K_slice]() ?? [], [K_conquered]: previous?.[K_conquered][K_slice]() ?? [],
+    discoveries: previous?.discoveries[K_slice]() ?? [], proofs: { ...previous?.proofs },
     ...(previous?.scrolls && { scrolls: structuredClone(previous.scrolls) }),
-    started: previous?.started ?? false, bouts: previous?.bouts ?? 0, trusted: null, requested: null,
-    momentum: 0, suppression: null, suppressionSeconds: 0, suppressionCarry: {},
+    started: previous?.started ?? false, bouts: previous?.bouts ?? 0, trusted: null, [K_requested]: null,
+    [K_momentum]: 0, [K_suppression]: null, [K_suppressionSeconds]: 0, [K_suppressionCarry]: {},
   };
 }
 
-export const readTower = (state: Pick<GameState, 'towerInk'>) => state.towerInk;
+export const readTower = (state: Pick<GameState, 'towerInk'>) => state[K_towerInk];
 export const isTowerPlan = (plan: TowerPlan) =>
-  ['sword', 'blade', 'thunder', 'gu', 'star'].includes(plan.form) &&
-  (plan.stance === 'A' || plan.stance === 'B') && typeof plan.auto === 'boolean';
-export const isFloor = (n: number) => Number.isSafeInteger(n) && n > 0;
+  [V_sword, 'blade', V_thunder, 'gu', 'star'][K_includes](plan.form) &&
+  (plan[K_stance] === 'A' || plan[K_stance] === 'B') && typeof plan.auto === V_boolean;
+export const isFloor = (n: number) => Number_isSafeInteger(n) && n > 0;
 export const MOMENTUM_CAP = 1800;
 export const SUPPRESS_PERIOD = 300;
 export const validTarget = (wave: number, best: number) => isFloor(wave) && wave % 5 === 0 && wave <= best;
-const remainder = (n: number) => Number.isFinite(n) && n >= 0 && n < SUPPRESS_PERIOD;
+const remainder = (n: number) => Number_isFinite(n) && n >= 0 && n < SUPPRESS_PERIOD;
 const setOf = <T>(items: T[], valid: (item: T) => boolean) =>
-  Array.isArray(items) && new Set(items).size === items.length && items.every(valid);
+  Array_isArray(items) && new Set(items).size === items[K_length] && items[K_every](valid);
 
 /** Distinguish absent, old fields from damaged records. Never resurrect a grant from an invalid balance. */
 export function readSavedTower(value: TowerInk | undefined, best: number): TowerInk | null {
   if (value === undefined) return { ...initialTowerInk(), started: best > 0 };
-  if (!value || !isTowerPlan(value) || typeof value.started !== 'boolean' ||
-      !Number.isSafeInteger(value.bouts) || value.bouts < 0 || !Number.isFinite(value.momentum) ||
-      value.momentum < 0 || value.momentum > MOMENTUM_CAP || !setOf(value.seen, isFloor) ||
-      !setOf(value.conquered, (wave) => value.seen.includes(wave)) ||
+  if (!value || !isTowerPlan(value) || typeof value.started !== V_boolean ||
+      !Number_isSafeInteger(value.bouts) || value.bouts < 0 || !Number_isFinite(value[K_momentum]) ||
+      value[K_momentum] < 0 || value[K_momentum] > MOMENTUM_CAP || !setOf(value.seen, isFloor) ||
+      !setOf(value[K_conquered], (wave) => value.seen[K_includes](wave)) ||
       !validPoolHistory(value.discoveries) || !intact(value.scrolls)) return null;
-  if ((value.requested !== null && (value.requested !== best + 1 || !value.seen.includes(value.requested))) ||
-      (value.trusted !== null && value.trusted !== value.requested)) return null;
-  if ((value.suppression !== null && !validTarget(value.suppression, best)) ||
-      !remainder(value.suppressionSeconds) || (value.suppression === null && value.suppressionSeconds !== 0) ||
-      !value.suppressionCarry || typeof value.suppressionCarry !== 'object' || Array.isArray(value.suppressionCarry) ||
-      !value.proofs || typeof value.proofs !== 'object' || Array.isArray(value.proofs)) return null;
-  for (const [key, seconds] of Object.entries(value.suppressionCarry)) {
-    if (String(+key) !== key || !validTarget(+key, best) || +key === value.suppression || !remainder(seconds)) return null;
+  if ((value[K_requested] !== null && (value[K_requested] !== best + 1 || !value.seen[K_includes](value[K_requested]))) ||
+      (value.trusted !== null && value.trusted !== value[K_requested])) return null;
+  if ((value[K_suppression] !== null && !validTarget(value[K_suppression], best)) ||
+      !remainder(value[K_suppressionSeconds]) || (value[K_suppression] === null && value[K_suppressionSeconds] !== 0) ||
+      !value[K_suppressionCarry] || typeof value[K_suppressionCarry] !== V_object || Array_isArray(value[K_suppressionCarry]) ||
+      !value.proofs || typeof value.proofs !== V_object || Array_isArray(value.proofs)) return null;
+  for (const [key, seconds] of Object_entries(value[K_suppressionCarry])) {
+    if (String(+key) !== key || !validTarget(+key, best) || +key === value[K_suppression] || !remainder(seconds)) return null;
   }
-  for (const [key, proof] of Object.entries(value.proofs)) {
-    if (String(+key) !== key || !value.conquered.includes(+key) || typeof proof !== 'string' ||
+  for (const [key, proof] of Object_entries(value.proofs)) {
+    if (String(+key) !== key || !value[K_conquered][K_includes](+key) || typeof proof !== V_string ||
         !/^[a-z0-9]{1,16}$/.test(proof)) return null;
   }
   return value;

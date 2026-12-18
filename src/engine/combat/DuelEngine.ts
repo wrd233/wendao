@@ -105,11 +105,11 @@ type OrbitFlight = { origin: DuelPoint; apex: DuelPoint; age: number };
 type Shot = MotionPoint & {
   vx: number; vy: number; damage: number; kind: ShotKind; radius: number; tone: DuelHitTone;
   dragon: boolean; passedTurrets?: Set<Turret>; pastOpponent?: boolean;
-  homing?: boolean; formPierce?: number; crescent?: string;
+  rolledCritical?: boolean; homing?: boolean; formPierce?: number; crescent?: string;
   manual?: boolean;
   orbit?: OrbitFlight; art?: DuelVolleyPlan['art']; curve?: number;
 };
-type ShotAppearance = Partial<Pick<Shot, 'tone' | 'dragon' | 'orbit' | 'art' | 'curve' | 'homing' | 'formPierce' | 'crescent' | 'manual'>>;
+type ShotAppearance = Partial<Pick<Shot, 'tone' | 'dragon' | 'orbit' | 'art' | 'curve' | 'homing' | 'formPierce' | 'crescent' | 'manual' | 'rolledCritical'>>;
 type Turret = DuelPoint & { kind: 'turret' | 'clone' | 'node' | 'twin'; hp: number; maxHp: number; shotIn: number; timeLeft: number };
 type Glide = { origin: DuelPoint; target: DuelPoint; age: number };
 type TechniqueField = DuelPoint & { kind: 'poison' | 'formation'; radius: number; timeLeft: number; pulseIn: number; manual?: boolean };
@@ -349,6 +349,7 @@ export class DuelEngine {
   private formIntent = 0;
   private bossIntentPending = 0;
   private thunderCrits = 0;
+  private etchReady = 0;
   private formTribulation = -Infinity;
   private formCloudUntil = 0;
   private formCloudPulse = 0;
@@ -1612,7 +1613,7 @@ export class DuelEngine {
       const spread = i - (count - 1) / 2;
       this.fire(origin, aim + spread * (salvo ? .06 : .09), 680, damage, 'sword',
         (salvo ? 6 : dragon ? 9 : 4) + (this.arena.swordEyeTime > 0 ? 3 : 0),
-        { tone, dragon, homing: !salvo, formPierce: pierce });
+        { tone, dragon, rolledCritical: critical, homing: !salvo, formPierce: pierce });
     }
   }
 
@@ -1705,7 +1706,16 @@ export class DuelEngine {
       }
       if (this.opponent.hp > 0 && !shot.pastOpponent && shotContacts(shot, this.opponent, ENEMY_RADIUS)) {
         const source = { x: shot.prevX, y: shot.prevY };
-        if (shot.kind === 'sword') this.hitWithSword(shot, source, shot.crescent ? .026 : undefined);
+        if (shot.kind === 'sword') {
+          const before = this.opponent.hp;
+          this.hitWithSword(shot, source, shot.crescent ? .026 : undefined);
+          // An actual rolled sword projectile (not red paint, crescent or a derived bolt) pierced living flesh.
+          if (!shot.crescent && shot.rolledCritical && this.opponent.hp > 0 && this.opponent.hp < before &&
+              !this.result && this.elapsed >= this.etchReady && this.stats.activeTriggers?.some(t => t.effectKey === 'inscribed_thunder')) {
+            this.etchReady = this.elapsed + 1;
+            this.gearThunder(.32, false);
+          }
+        }
         else this.damageOpponent(shot.damage, {
           source, tone: shot.tone, manual: shot.manual, techniqueLink: shot.manual && shot.kind === 'skill',
           poise: shot.kind === 'parry' ? .30 : shot.kind === 'ancient_sword' ? .35 : shot.kind === 'counter' ? .24 :

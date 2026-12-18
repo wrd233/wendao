@@ -9,6 +9,8 @@ export interface Header {
 }
 export interface Original {
   id: string; species: string; name: string; form: string; owner: string; holder: string | null;
+  /** Set only by the adapter after finding this exact body in the production original table. */
+  verifiedOriginal?: string;
   anchor: string; from: 'observed-now' | 'acquisition' | 'starter' | 'restored-body';
   phase: 'body' | 'projection' | 'absent'; contract: string | null;
 }

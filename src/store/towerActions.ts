@@ -1,14 +1,21 @@
+import { JSON_stringify, Math_floor, Math_imul, Math_max, Math_min, Object_fromEntries, Object_keys } from '../data/natalCraft/builtinRules';
+import { K_ascensionCount, K_ascensionTrial, K_battlePillSlots, K_bestTowerWave, K_bossBreakStacks, K_carryCharge, K_carryMomentum, K_conquered, K_daoEssence, K_dropRateMultiplier, K_enemy, K_eventKey, K_filter, K_fingerprint, K_floor, K_includes, K_intentStacks, K_items, K_lastHit, K_length, K_manual, K_mechanisms, K_ownedRelics, K_participants, K_phantomRelicIds, K_poisonBurst, K_refiningTrial, K_reincarnationCount, K_relicLifetime, K_requested, K_saveEpoch, K_saveStatus, K_setup, K_slice, K_source, K_sourceId, K_species, K_spiritStones, K_stance, K_start, K_starterReplicaIds, K_startsWith, K_towerAuto, K_towerInk, K_towerStartWave, K_tribulation, V_alchemy, V_ready } from '../data/natalCraft/compactKeys';
 import { towerHerbs } from '../data/herbs';
 import { PILL_MAP } from '../data/pills';
 import { SPECIAL_TOWER_FLOORS, specialTowerFloor } from '../data/roguelike';
 import { isBattleActive } from '../engine/combat/battleActivity';
+import { validLifetime23 } from '../engine/natalCraft/lifetime/validate';
+import { noteAward23, readLifetime } from '../engine/natalCraft/lifetime/core';
+import { recordBattleUse, recordBattlePractice } from '../engine/natalCraft/lifetime/battle';
+import { readGrowthBattle } from '../engine/natalCraft/growth/battle';
 import { towerEssence } from '../engine/lawEngine';
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { applyTowerClue, type TowerClue } from '../engine/exploration/pool';
 import {
-  autoHordeSetup, inkForms, inkMedicine, makeHordeSetup, openInkFloor, type InkCarry, type InkSetup, type InkResult, type TowerPlan,
+  autoHordeSetup, autoSetup, inkForms, inkMedicine, makeHordeSetup, openInkFloor, type InkCarry, type InkSetup, type InkResult, type TowerPlan,
 } from '../engine/towerFusion';
 import { runInkDuel } from '../engine/towerInk';
+import { readLiveRelics } from '../engine/towerInk/lifetime';
 import { isTowerPlan, type TowerInk } from '../engine/towerInkState';
 import { dispatchSuppression } from '../engine/towerSuppression';
 import type { CombatLoot } from '../types/combat';
@@ -41,51 +48,82 @@ type Issued = {
   entry: 'chosen' | 'carry' | 'flow';
   dropRate: number;
   launched: boolean;
+  start: GameState;
+  participants: string[];
+
 };
 
-const planOf = ({ form, stance, auto }: TowerPlan): TowerPlan => ({ form, stance, auto });
-const remember = (list: number[], floor: number) => list.includes(floor) ? list : [...list, floor];
+// Only the actual current Store instance is reserved. A newly imported epoch does not inherit a fight.
+let ticketOwner:(()=>Session)|null=null, ticketEpoch=-1;
+export const hasIssuedTower23=(s:{saveEpoch:number})=>ticketOwner?.()===s&&s[K_saveEpoch]===ticketEpoch;
+function participants(s:GameState) {
+  return readGrowthBattle(s[K_relicLifetime]?s:{...s,[K_relicLifetime]:readLifetime(s)}).carriers.map(o=>o.id)
+}
+
+function witnessedPrize(before:GameState,patch:Partial<GameState>|undefined,floor:number,batch:string){
+  if(!patch?.[K_ownedRelics])return patch
+  const ids=patch[K_ownedRelics][K_filter](id=>!before[K_ownedRelics][K_includes](id)||
+    before[K_phantomRelicIds][K_includes](id)&&!(patch[K_phantomRelicIds]??before[K_phantomRelicIds])[K_includes](id)||
+    before[K_starterReplicaIds][K_includes](id)&&!(patch[K_starterReplicaIds]??before[K_starterReplicaIds])[K_includes](id))
+  if(!ids[K_length])return patch
+  const origin={[K_source]:'tower' as const,[K_sourceId]:String(floor),
+    [K_eventKey]:[before[K_reincarnationCount],before[K_ascensionCount],before[K_towerInk].bouts,floor,batch].join('/')}
+  const witnessed=noteAward23(before,patch,ids,origin)[K_relicLifetime]
+  if(!witnessed)return patch
+  if(!patch[K_relicLifetime])return {...patch,[K_relicLifetime]:witnessed}
+  // A may already have supplied a real event key inside its gain. Never replace it, nor resurrect an old copy.
+  const items=patch[K_relicLifetime][K_items].map(o=>{
+    const actual=witnessed[K_items].find(x=>x.id===o.id&&x[K_species]===o[K_species]&&x[K_source][K_startsWith]('tower:'))
+    return actual&&o[K_source]==='unknown'?{...o,[K_source]:actual[K_source]}:o
+  })
+  return {...patch,[K_relicLifetime]:{...patch[K_relicLifetime],[K_items]: items}}
+}
+
+const planOf = ({ form, [K_stance]: stance, auto }: TowerPlan): TowerPlan => ({ form, [K_stance]: stance, auto });
+const remember = (list: number[], floor: number) => list[K_includes](floor) ? list : [...list, floor];
 
 // Moving through the fog is not consent to take another dose. Empty slots
 // for this one encounter, both at preview and launch, without changing the kit.
 const outfit = (state: GameState, entry: Issued['entry']): GameState =>
-  entry === 'flow' ? { ...state, battlePillSlots: [null, null] } : state;
+  entry === 'flow' ? { ...state, [K_battlePillSlots]: [null, null] } : state;
 
 /** The same old orb model without a second roll when repainting the reward screen. */
 function spoils(state: GameState, setup: InkSetup, dropRate: number): CombatLoot {
-  const { floor, enemy } = setup;
+  const { [K_floor]: floor, [K_enemy]: enemy } = setup;
   const special = specialTowerFloor(floor);
-  const forage = towerHerbs(floor, state.ascensionCount > 0);
+  const forage = towerHerbs(floor, state[K_ascensionCount] > 0);
   const herbs: Record<string, number> = {};
-  const draw = seededRandom(Math.imul(floor, 0x9e3779b1) ^ state.reincarnationCount);
+  const draw = seededRandom(Math_imul(floor, 0x9e3779b1) ^ state[K_reincarnationCount]);
   const count = enemy.boss ? 1 : 6;
   for (let i = 0; i < count; i++) {
-    if (enemy.boss || draw() < Math.min(.75, .24 * dropRate)) {
-      const herb = forage[Math.floor(draw() * forage.length)];
+    if (enemy.boss || draw() < Math_min(.75, .24 * dropRate)) {
+      const herb = forage[Math_floor(draw() * forage[K_length])];
       if (herb) herbs[herb.id] = (herbs[herb.id] ?? 0) + 1;
     }
   }
-  const coins = Math.floor((enemy.boss ? 35 + floor * 9 : 5 + floor * 1.8) * dropRate);
-  const stones = count * (coins + (setup.gear?.stoneRain ? 2 + Math.floor(floor / 4) : 0));
+  const coins = Math_floor((enemy.boss ? 35 + floor * 9 : 5 + floor * 1.8) * dropRate);
+  const stones = count * (coins + (setup.gear?.stoneRain ? 2 + Math_floor(floor / 4) : 0));
   const essence = towerEssence(floor);
-  if (!special) return { herbs, spiritStones: stones, daoEssence: essence, newCodexIds: [] };
+  if (!special) return { herbs, [K_spiritStones]: stones, [K_daoEssence]: essence, newCodexIds: [] };
   return {
     herbs, newCodexIds: [], specialFloor: special,
-    spiritStones: Math.floor(stones * SPECIAL_TOWER_FLOORS[special].stonesMultiplier) + (special === 'treasure' ? floor * 18 : 0),
-    daoEssence: (essence || (special === 'twin_kings' ? 1 : 0)) * SPECIAL_TOWER_FLOORS[special].essenceMultiplier,
+    [K_spiritStones]: Math_floor(stones * SPECIAL_TOWER_FLOORS[special].stonesMultiplier) + (special === 'treasure' ? floor * 18 : 0),
+    [K_daoEssence]: (essence || (special === 'twin_kings' ? 1 : 0)) * SPECIAL_TOWER_FLOORS[special].essenceMultiplier,
   };
 }
 
-function encounter(tower: TowerInk, setup: InkSetup, result: InkResult, frontier: boolean): TowerInk {
-  const { floor } = setup;
+function encounter(state: GameState, setup: InkSetup, result: InkResult, frontier: boolean): TowerInk {
+  const tower=state[K_towerInk]
+  const { [K_floor]: floor } = setup;
   // The saved fingerprint is read by the untouched offline simulator. A
   // live horde victory unlocks the floor, but cannot attest to that other fight.
-  const proof = !setup.mechanisms && result.won && setup.auto && !setup.pills.length && !result.tape?.length;
+  const proof = result.won && setup.auto && !setup.pills[K_length] && !result.tape?.[K_length] &&
+    (!setup[K_mechanisms] || setup.living && setup[K_fingerprint]===autoSetup(state,setup,floor)[K_fingerprint]);
   return {
     ...tower, seen: remember(tower.seen, floor),
-    conquered: result.won ? remember(tower.conquered, floor) : tower.conquered,
-    ...(frontier ? { requested: result.won ? null : floor, trusted: null } : {}),
-    proofs: proof ? { ...tower.proofs, [floor]: setup.fingerprint } : tower.proofs,
+    [K_conquered]: result.won ? remember(tower[K_conquered], floor) : tower[K_conquered],
+    ...(frontier ? { [K_requested]: result.won ? null : floor, trusted: null } : {}),
+    proofs: proof ? { ...tower.proofs, [floor]: setup[K_fingerprint] } : tower.proofs,
   };
 }
 
@@ -95,102 +133,132 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
   // save, departed battle or forged victory cannot close somebody else's duel.
   let issued: Issued | null = null;
   let relay: { from: InkSetup; epoch: number; carry: InkCarry } | null = null;
-  const current = () => issued?.epoch === get().saveEpoch ? issued : null;
+  const current = () => issued?.epoch === get()[K_saveEpoch] ? issued : null;
   const commit = (patch: Partial<GameState>) => {
+    const prior=get();if(prior[K_saveStatus]!==V_ready)return false
     set(patch);
     get().saveNow();
-    return true;
+    if(get()[K_saveStatus]===V_ready)return true
+    set(Object_fromEntries(Object_keys(patch).map(k=>[k,prior[k as keyof GameState]])))
+    return false;
   };
 
   return {
     setPlan: (plan) => {
       if (!isTowerPlan(plan) || current()) return;
       relay = null;
-      commit({ towerInk: { ...get().towerInk, ...planOf(plan) } });
+      commit({ [K_towerInk]: { ...get()[K_towerInk], ...planOf(plan) } });
     },
 
     beginInk: (plan, floor, entry = 'chosen') => {
       const session = get();
-      if (session.saveStatus !== 'ready') return null;
+      if (session[K_saveStatus] !== V_ready) return null;
       const state = outfit(session, entry);
       if (current() || isBattleActive() || !isTowerPlan(plan) || !openInkFloor(state, floor) ||
-        state.tribulation || state.ascensionTrial || state.refiningTrial) return null;
+        state[K_tribulation] || state[K_ascensionTrial] || state[K_refiningTrial]) return null;
       const handoff = relay;
-      const matched = handoff && handoff.epoch === session.saveEpoch && handoff.from.floor + 1 === floor &&
-        handoff.from.form === plan.form && handoff.from.stance === plan.stance;
+      const matched = handoff && handoff.epoch === session[K_saveEpoch] && handoff.from[K_floor] + 1 === floor &&
+        handoff.from.form === plan.form && handoff.from[K_stance] === plan[K_stance];
       if (entry === 'flow' && !matched) return null;
       relay = null;
       const stats = computeDerivedStats(state);
       const setup = makeHordeSetup(state, plan, floor, stats, entry === 'flow' && matched ? handoff.carry : undefined);
       const { used, spent } = inkMedicine(state, floor);
-      issued = { setup, epoch: session.saveEpoch, entry, dropRate: stats.dropRateMultiplier,
-        original: JSON.stringify(setup), medicine: JSON.stringify([used, spent]), launched: false };
+      ticketOwner=get;ticketEpoch=session[K_saveEpoch];
+      issued = { [K_setup]: setup,[K_start]:state,[K_participants]:participants(state), epoch: session[K_saveEpoch], entry, dropRate: stats[K_dropRateMultiplier],
+        original: JSON_stringify(setup), medicine: JSON_stringify([used, spent]), launched: false };
       return setup;
     },
 
     launchInk: (setup) => {
       const ticket = current();
-      if (!ticket || ticket.setup !== setup || ticket.launched || ticket.original !== JSON.stringify(setup)) return false;
+      if (!ticket || ticket[K_setup] !== setup || ticket.launched || ticket.original !== JSON_stringify(setup)) return false;
       const state = get();
-      if (state.saveStatus !== 'ready') return false;
-      const { pills, spent, used } = inkMedicine(outfit(state, ticket.entry), setup.floor);
-      if (!openInkFloor(state, setup.floor) || ticket.medicine !== JSON.stringify([used, spent])) return false;
+      if (state[K_saveStatus] !== V_ready) return false;
+      const { pills, spent, used } = inkMedicine(outfit(state, ticket.entry), setup[K_floor]);
+      if (!openInkFloor(state, setup[K_floor]) || ticket.medicine !== JSON_stringify([used, spent])) return false;
+      const fresh=outfit(state,ticket.entry)
+      if(JSON_stringify(participants(fresh))!==JSON_stringify(ticket[K_participants]) ||
+        (state[K_relicLifetime]||ticket[K_start][K_relicLifetime]) &&
+        makeHordeSetup(fresh,setup,setup[K_floor],undefined,
+          setup[K_carryMomentum]!==undefined&&setup[K_carryCharge]!==undefined?
+          {[K_carryMomentum]:setup[K_carryMomentum],[K_carryCharge]:setup[K_carryCharge]}:undefined)[K_fingerprint]!==setup[K_fingerprint])return false
+      ticket[K_start]=fresh
       ticket.launched = true;
       // A nudge on the stick takes over this journey, not future visits.
-      const auto = ticket.entry === 'chosen' ? setup.auto : state.towerInk.auto;
-      const towerInk = { ...state.towerInk, ...planOf(setup), auto, started: true, bouts: state.towerInk.bouts + 1 };
-      commit({ towerInk, ...(spent.length ? {
-        pills, logs: [makeLog('alchemy', '入塔服下' + spent.map((id) => PILL_MAP[id].name).join('、') + '。'), ...state.logs].slice(0, 40),
+      const auto = ticket.entry === 'chosen' ? setup.auto : state[K_towerInk].auto;
+      const towerInk = { ...state[K_towerInk], ...planOf(setup), auto, started: true, bouts: state[K_towerInk].bouts + 1 };
+      commit({ [K_towerInk]: towerInk, ...(spent[K_length] ? {
+        pills, logs: [makeLog(V_alchemy, '入塔服下' + spent.map((id) => PILL_MAP[id].name).join('、') + '。'), ...state.logs][K_slice](0, 40),
       } : {}) });
-      if (get().saveStatus === 'ready') return true;
+      if (get()[K_saveStatus] === V_ready) return true;
       // A competing tab or a full disk stopped the opening. Nothing fought yet.
-      issued = null;
-      set({ towerInk: state.towerInk, pills: state.pills, logs: state.logs });
+      issued = null;ticketOwner=null;
+      set({ [K_towerInk]: state[K_towerInk], pills: state.pills, logs: state.logs });
       return false;
     },
 
     leaveInk: (setup) => {
-      if (issued?.setup === setup) issued = null;
+      if (issued?.[K_setup] === setup) {issued=null;ticketOwner=null}
       if (relay?.from === setup) relay = null;
     },
 
     settleInk: (setup, result) => {
       const ticket = current();
-      if (!ticket?.launched || ticket.setup !== setup) return false;
+      if (!ticket?.launched || ticket[K_setup] !== setup) return false;
       let verified: InkResult;
       try {
-        if (ticket.original !== JSON.stringify(setup)) return false;
+        if (ticket.original !== JSON_stringify(setup)) return false;
         verified = runInkDuel(setup, result.tape);
-        if (JSON.stringify(verified) !== JSON.stringify(result)) return false;
+        if (JSON_stringify(verified) !== JSON_stringify(result)) return false;
       } catch {
         return false;
       }
       const state = get();
-      const { floor } = setup;
-      const frontier = state.bestTowerWave + 1 === floor;
-      const { won, manual } = verified;
-      const towerInk = encounter(state.towerInk, setup, verified, frontier);
-      issued = null;
-      const king = won && setup.enemy.boss ? boss(state, floor, manual, verified.doubleBreak === true) : undefined;
-      const clear = won && frontier ? progress({ ...state, ...king }, floor, spoils(state, setup, ticket.dropRate), manual) : {};
+      const { [K_floor]: floor } = setup;
+      const frontier = state[K_bestTowerWave] + 1 === floor;
+      const { won, [K_manual]: manual } = verified;
+      const towerInk = encounter(state, setup, verified, frontier);
+      issued = null;ticketOwner=null;
+      if(state[K_saveStatus]!==V_ready||JSON_stringify(participants(state))!==JSON_stringify(ticket[K_participants])||
+        (setup.living||state[K_relicLifetime])&&JSON_stringify(readLiveRelics(state))!==JSON_stringify(setup.living))return false
+      const king = won && setup[K_enemy].boss ? witnessedPrize(state,boss(state, floor, manual, verified.doubleBreak === true),floor,'boss') : undefined;
+      const credited={...state,...king}
+      const clear = won && frontier ? witnessedPrize(credited,progress(credited,floor,spoils(state, setup, ticket.dropRate),manual),floor,'frontier') : {};
+      // An item first present after the payout cannot inherit the preceding fight.
+      const use=verified[K_lastHit]?recordBattleUse(ticket[K_start],{...credited,...clear},ticket[K_participants]):{}
+
       // All threshold rewards and the frontier move together, before any save or evidence callbacks.
-      set({ ...king, ...clear, towerInk, ...(won ? { towerStartWave: null } : {}), ...(manual && setup.intentStacks ? {
-        bossBreakStacks: Math.max(0, state.bossBreakStacks - setup.intentStacks),
-      } : {}) });
-      if (verified.lastHit) {
+      const combatPatch={ ...king, ...clear,...use, [K_towerInk]: towerInk, ...(won ? { [K_towerStartWave]: null } : {}), ...(manual && setup[K_intentStacks] ? {
+        [K_bossBreakStacks]: Math_max(0, state[K_bossBreakStacks] - setup[K_intentStacks]),
+      } : {}) }
+      // Protected pre-grant checkpoint: never publish a 513th original or a parcel too large to load.
+      // The already paid launch remains, but no change to the frontier, wallet, property or evidence callbacks.
+      if(combatPatch[K_relicLifetime]&&!validLifetime23({...state,...combatPatch})){relay=null;return false}
+      set(combatPatch);get().saveNow()
+      if(get()[K_saveStatus]!==V_ready){
+        // The opening and its paid pill already existed; leave those intact, never keep uncommitted prizes or use.
+        set(Object_fromEntries(Object_keys(combatPatch).map(k=>[k,state[k as keyof GameState]])))
+        relay=null;return false
+      }
+      if (verified[K_lastHit]) {
         get().recordWeaponForm(inkForms[setup.form], verified.combo);
         for (const moment of verified.combatMoments ?? []) get().recordDaoCombat(moment);
-        if (verified.poisonBurst) get().recordPoisonBurst();
-        if (frontier && won) get().gainTechniqueMastery(6 + Math.min(10, Math.floor(floor / 5)));
+        if (verified[K_poisonBurst]) get().recordPoisonBurst();
+        if (frontier && won) {
+          get().gainTechniqueMastery(6 + Math_min(10, Math_floor(floor / 5)));
+          const practice=recordBattlePractice(ticket[K_start],get(),ticket[K_participants]);
+          if(practice[K_relicLifetime])set(practice)
+        }
       }
       for (const id of verified.lawWitnesses ?? []) get().attestLaw(id);
       get().saveNow();
-      const { carryMomentum, carryCharge } = verified;
+      const { [K_carryMomentum]: carryMomentum, [K_carryCharge]: carryCharge } = verified;
       // The successor can inherit only this freshly verified, safely stored encounter.
       const after = get();
-      relay = won && !setup.enemy.boss && after.saveStatus === 'ready' && after.saveEpoch === ticket.epoch &&
+      relay = won && !setup[K_enemy].boss && after[K_saveStatus] === V_ready && after[K_saveEpoch] === ticket.epoch &&
         carryMomentum !== undefined && carryCharge !== undefined
-        ? { from: setup, epoch: ticket.epoch, carry: { carryMomentum, carryCharge } }
+        ? { from: setup, epoch: ticket.epoch, carry: { [K_carryMomentum]: carryMomentum, [K_carryCharge]: carryCharge } }
         : null;
       return true;
     },
@@ -198,29 +266,29 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
     sprintInk: (plan, floor) => {
       const state = get();
       if (current() || isBattleActive() || !isTowerPlan(plan) || !openInkFloor(state, floor) ||
-        !state.towerInk.conquered.includes(floor)) return false;
+        !state[K_towerInk][K_conquered][K_includes](floor)) return false;
       relay = null;
       const setup = autoHordeSetup(state, plan, floor);
       const result = runInkDuel(setup);
       if (!result.won) return false;
-      const frontier = floor > state.bestTowerWave;
-      const towerInk = encounter(state.towerInk, setup, result, frontier);
-      const patch = frontier ? progress(state, floor, { spiritStones: 0, herbs: {}, newCodexIds: [] }, false) : {};
-      return commit({ ...patch, towerInk });
+      const frontier = floor > state[K_bestTowerWave];
+      const towerInk = encounter(state, setup, result, frontier);
+      const patch = frontier ? progress(state, floor, { [K_spiritStones]: 0, herbs: {}, newCodexIds: [] }, false) : {};
+      return commit({ ...patch, [K_towerInk]: towerInk });
     },
 
     setTrust: (floor, enabled) => {
       const state = get();
-      const tower = state.towerInk;
-      if (current() || floor !== state.bestTowerWave + 1 || !openInkFloor(state, floor) ||
-          !tower.seen.includes(floor) || tower.requested !== floor || enabled === (tower.trusted === floor)) return false;
-      return commit({ towerInk: { ...tower, trusted: enabled ? floor : null },
-        ...(enabled ? { towerAuto: { ...state.towerAuto, enabled: true } } : {}) });
+      const tower = state[K_towerInk];
+      if (current() || floor !== state[K_bestTowerWave] + 1 || !openInkFloor(state, floor) ||
+          !tower.seen[K_includes](floor) || tower[K_requested] !== floor || enabled === (tower.trusted === floor)) return false;
+      return commit({ [K_towerInk]: { ...tower, trusted: enabled ? floor : null },
+        ...(enabled ? { [K_towerAuto]: { ...state[K_towerAuto], enabled: true } } : {}) });
     },
 
     setSuppression: (floor) => {
       const towerInk = dispatchSuppression(get(), floor);
-      return towerInk ? commit({ towerInk }) : false;
+      return towerInk ? commit({ [K_towerInk]: towerInk }) : false;
     },
 
     // Persist before publishing. A stale tab cannot show a flower it didn't take.

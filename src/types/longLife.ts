@@ -182,6 +182,7 @@ export interface RelicInscription {
 }
 
 export interface LightningState {
+  companion23?: import('../engine/natalCraft/lifetime/types').Witness23;
   strike: number;
   strikeTimeLeft: number;
   hp: number;
@@ -209,6 +210,7 @@ export interface AscensionResult {
 }
 
 export interface RefiningTrial extends LightningState {
+  original23?:string;
   guardedByPlayer?: true;
   manualGuards?: number;
   daoExam?: { guardCost: number; guardWindow: number; attack: number };

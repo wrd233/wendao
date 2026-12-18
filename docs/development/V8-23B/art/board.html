@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>万物有缘 · 器物留样台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ecdfc0;background:#15201f;font:15px/1.45 system-ui,serif}
+main{max-width:1030px;margin:auto;padding:16px 12px}header{display:flex;align-items:end;justify-content:space-between;padding-bottom:9px;border-bottom:1px solid #56635a}h1{font-family:serif;font-size:clamp(24px,4vw,38px);line-height:1.12;margin:0}p{margin:4px 0;color:#b8c2b1}nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:9px 0}button{border:1px solid #53655f;background:#22312d;color:#efe3c5;font:inherit;padding:5px 9px}button[aria-pressed=true]{background:#d3c19b;color:#19251f}#scene{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(245px,1fr))}.sheet{padding:7px 12px;background:#1a2925;border-left:2px solid #796a4f}.samples{display:flex;min-height:100px;align-items:end;gap:3px;}h2{font:600 15px/1.3 system-ui,sans-serif;margin:4px 0}.sizes{font:11px/1.35 monospace; color:#acc0b2}.low .samples{opacity:.53}.mono .samples{filter:var(--mono)}img{object-fit:contain;flex:none}
+@media(max-width:500px){main{padding:9px}.sheet{padding:5px 7px}.samples{display:grid;grid-template-columns:16px 24px 32px 48px;align-items:end;justify-content:center;gap:3px;min-height:151px}.samples img:last-child{grid-column:1/-1;justify-self:center}#scene{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}h2{font-size:12px}.samples{gap:0}.category{font-size:10px}nav{margin:6px 0;gap:4px}button{font-size:13px;padding:6px}.sizes{font-size:10px}}
+</style><main><header><div><p>万物有缘 · 审图台</p><h1>器物留样</h1></div><small>非正式界面</small></header><p>点样本切换；轮廓相似时务必同时展示物名与部位。</p>
+<nav><button id="begin">取样</button><button data-mode="dark">暗底</button><button data-mode="low">低亮</button><button data-mode="mono">去色</button></nav>
+<nav><button data-group="gear">三宝原形</button><button data-group="material">草种与丹</button><button data-group="innate">一器多相</button></nav>
+<section id="scene"></section></main>
+<script type="module">
+const qs=s=>document.querySelector(s),row=(kind,id,label,slot)=>({kind,id,label,slot})
+const samples={
+gear:[row('relic','relic_shennian_mask','神傀面','佩饰'),row('relic','relic_jiuxiao_armor','紫霄雷甲','法衣'),row('relic','relic_danhuo_robe','火浣霞衣','法衣'),row('relic','relic_mingwang_armor','明王金身甲','法衣'),row('relic','relic_qingming_robe','青冥剑衣','法衣'),row('relic','relic_zhoutian_robe','四象星衣','法衣')],
+material:[row('seed','corrosive_vine','蚀骨毒藤','种'),row('seed','nether_lotus','九幽冥毒莲','种'),row('seed','pearl_fern','星露蕨','种'),row('herb','thunder_fungus','雷纹赤芝','药材'),row('pill','qi_gathering_pill','聚气丹','母方'),row('pill','star_breakthrough_pill','太虚破境丹','母方')],
+innate:['ordinary','stout','swift','storm-knot','twin','study-spring'].map((t,i)=>({...row('relic','relic_wooden_sword',['原竹','坚节','轻节','雷痕先天','双生竹节','无雷长春候选'][i],'同形比较'),t}))}
+let api=null,group='gear',mode='dark',epoch=0
+const native=(r,size)=>api.getNatalPlate(r,size)
+const original=(r,size)=>api.getOriginalPlate({id:'optical:'+r.t,species:r.id,form:r.id,innate:r.t,phase:'body'},size)
+async function choice(r,size){
+ if(r.t==='study-spring'&&api.loadMatureBambooStudy)return api.loadMatureBambooStudy(size)
+ const p=api.getLifetimeItemPlate?(r.t?original(r,size):api.getLifetimeItemPlate(r,size)):native(r,size)
+ return api.getLifetimeItemPlate?api.loadLifetimePlate(p):api.loadNatalPlate(p)
+}
+async function render(){if(!api)return;const rev=++epoch,frag=document.createDocumentFragment()
+ for(const r of samples[group]){const box=document.createElement('article');box.className='sheet';const images=document.createElement('div');images.className='samples'
+  for(const n of [16,24,32,48,96]){const img=new Image(n,n);img.alt=r.label;img.src=await choice(r,n);await img.decode();images.append(img)}
+  const title=document.createElement('h2');title.textContent=r.label+' · '+r.slot
+  const line=document.createElement('div');line.className='sizes';line.textContent='16 / 24 / 32 / 48 / 96'
+  box.append(images,title,line);frag.append(box)}
+ if(rev!==epoch)return;qs('#scene').replaceChildren(frag);qs('#scene').className=mode
+ qs('#scene').style.setProperty('--mono','gray'+'scale(1)');document.body.dataset.render=String(rev)
+ for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
+ for(const b of document.querySelectorAll('[data-group]'))b.setAttribute('aria-pressed',String(b.dataset.group===group))
+}
+qs('#begin').onclick=async()=>{api=await import('__ENTRY__');window.optics=api;document.body.dataset.ready='yes'}
+for(const b of document.querySelectorAll('[data-group]'))b.onclick=()=>{group=b.dataset.group;render()}
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;render()}
+</script></html>

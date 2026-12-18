@@ -4,6 +4,7 @@ import { headOf,participantForBattle,readCraftFacts,readPersonMethods } from '..
 import type { Ledger } from '../identity/types'
 import { checkBuild,previewShape,type CraftBuild,type Shape } from './shaping'
 import { replayTower,type ReplayRequest } from './replay'
+import { canonicalShape23, forgeKey23, sameForge23 } from './forgeSemantic'
 
 const herbs=['green_spirit_grass','corrosive_vine'] as const
 type Amounts=Record<string,number>
@@ -25,25 +26,33 @@ export interface ShapeProposal {id:string;who:string;object:string;shape:Shape;f
 export function quoteShape(s:GameState,l:Ledger,w:Workshop,who:string,object:string,choice:Shape,id:string):ShapeProposal {
   const v=shapeFromLedger(s,l,who,object,choice)
   const prior=(Object.hasOwn(w.items,object)?w.items[object]?.build:null)??null
-  const issues:string[]=v.ok?[]:[...v.issues]
+  const rights=readCraftFacts(l,object)?.activeThunderSources??[]
+  // A shape already installed is not a purchase, even when its last herb has been used.
+  const same=!!(prior && (v.ok || v.issues.every(x=>x==='material')) &&
+    sameForge23(prior,{shape:choice,sources:choice.payload==='thunder'?rights:[]}))
+  const issues:string[]=same?['unchanged']:v.ok?[]:[...v.issues]
+  const cost=same?{}:v.required
   if(l.header.scope!==w.scope||!id.trim()||id.length>160)issues.push('scope-or-key')
   if(w.log.some(x=>x.id===id))issues.push('key-used')
-  for(const [herb,n] of Object.entries(v.required)){
+  for(const [herb,n] of Object.entries(cost)){
     if((w.budget[herb]??0)-(w.spent[herb]??0)<n)issues.push('spent:'+herb)
   }
-  if(v.ok && prior && JSON.stringify([prior.shape,prior.sources])===JSON.stringify([v.build.shape,v.build.sources]))issues.push('unchanged')
-  // Changing costs, ownership, life, branch, accepted sources, queued choices or binding invalidates this exact confirmation.
-  const workshopHead=w.log.map(entry=>[entry.id,entry.who,entry.object,entry.shape,entry.after.debited,entry.after.build])
-  const fingerprint=JSON.stringify([w.scope,workshopHead,headOf(l),who,object,id,choice,
-    prior,v.ok?v.build:null,v.required,herbs.map(k=>[s.herbs[k]??0,w.budget[k],w.spent[k]??0]),issues])
-  return {id,who,object,shape:structuredClone(choice),fingerprint,prior,cost:{...v.required},gain:v.ok?v.build:null,issues}
+  // Fingerprints also bind ownership, branch and live resources. A canonical material quote must not
+  // confuse a transaction reordering with a changed material, source right, target, or transaction.
+  const workshopHead=w.log.map(entry=>[entry.id,entry.who,entry.object,forgeKey23(entry.after.build),entry.after.debited])
+  const fingerprint=JSON.stringify([w.scope,workshopHead,headOf(l),who,object,id,
+    choice ? [choice.payload,choice.trigger,choice.aim,choice.hold,choice.branches,choice.tether,choice.route??'sealed'] : null,
+    prior&&forgeKey23(prior),v.ok?[v.build.signature,forgeKey23(v.build)]:null,
+    cost,herbs.map(k=>[s.herbs[k]??0,w.budget[k],w.spent[k]??0]),issues])
+  return {id,who,object,shape:v.ok?canonicalShape23(choice):structuredClone(choice),fingerprint,prior,cost:{...cost},gain:v.ok?v.build:null,issues}
 }
 export type BindResult={ok:true;workshop:Workshop;duplicate:boolean}|{ok:false;workshop:Workshop;reason:string}
 export function confirmShape(s:GameState,l:Ledger,w:Workshop,q:ShapeProposal,consent:{scope:string;who:string;deliberate:boolean},commit?:(before:Workshop,after:Workshop)=>boolean):BindResult{
   const no=(reason:string):BindResult=>({ok:false,workshop:w,reason})
   if(!consent.deliberate||consent.scope!==l.header.scope||w.scope!==l.header.scope||consent.who!==q.who)return no('not-confirmed')
   const done=w.log.find(x=>x.id===q.id)
-  if(done)return done.fingerprint===q.fingerprint?{ok:true,workshop:w,duplicate:true}:no('key-collision')
+  if(done)return done.fingerprint===q.fingerprint && done.who===q.who && done.object===q.object && q.shape &&
+    sameForge23(done.after.build,{shape:q.shape,sources:done.after.build.sources})?{ok:true,workshop:w,duplicate:true}:no('key-collision')
   const latest=quoteShape(s,l,w,q.who,q.object,q.shape,q.id)
   if(latest.fingerprint!==q.fingerprint||latest.issues.length||!latest.gain)return no(latest.issues[0]??'stale')
   const after:Binding={object:q.object,madeBy:q.who,build:latest.gain,debited:latest.cost}

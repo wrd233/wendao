@@ -1,3 +1,5 @@
+import { Math_floor, Object_keys } from '../../data/natalCraft/builtinRules';
+import { K_creatures, K_enemy, K_filter, K_floor, K_formation, K_includes, K_length, K_maxHp, K_nextCast, K_openUntil, K_poise, K_radius, K_slice, K_spawnTick, K_venomUntil } from '../../data/natalCraft/compactKeys';
 import type { InkSetup } from '../towerFusion'
 import { bounded } from './geometry'
 import { placementSeed } from './seed'
@@ -16,16 +18,16 @@ const points = {
 type Shape = keyof typeof points
 type Pattern = Readonly<{ formation: Shape; roles: string; arrival: '同至' | '后至' | '分流' }>
 const candidates: Pattern[] = []
-for (const formation of Object.keys(points) as Shape[]) {
+for (const formation of Object_keys(points) as Shape[]) {
   for (const roles of ['追挡射', '追追挡', '追射射', '挡挡射', '追挡挡']) {
     for (const arrival of ['同至', '后至', '分流'] as const) {
-      candidates.push({ formation, roles, arrival })
+      candidates.push({ [K_formation]: formation, roles, arrival })
     }
   }
 }
 
 function opening(formation: Shape, roles: string, arrival: Pattern['arrival']): Pattern {
-  const entry = candidates.find(c => c.formation === formation && c.roles === roles && c.arrival === arrival)
+  const entry = candidates.find(c => c[K_formation] === formation && c.roles === roles && c.arrival === arrival)
   if (!entry) throw new Error('首四层编排不在六阵中')
   return entry
 }
@@ -36,16 +38,16 @@ function placements() {
     opening('浮桥', '追射射', '后至'), opening('林隙', '挡挡射', '分流'),
   ]
   return (floor: number): Pattern => {
-    const index = floor - 1 - Math.floor(floor / 5)
+    const index = floor - 1 - Math_floor(floor / 5)
     // Advance only to the requested group. Never reset history on crossing a
     // domain: the previous 36 *groups* (not floors) are excluded globally.
-    while (placed.length <= index) {
-      const layer = placed.length + 1 + Math.floor(placed.length / 4)
-      const recent = placed.slice(-36)
-      const last = recent[recent.length - 1]
-      const pool = candidates.filter(c => c.formation !== last.formation &&
-        (c.roles !== last.roles || c.arrival !== last.arrival) && !recent.includes(c))
-      const at = Number(placementSeed(layer) % BigInt(pool.length))
+    while (placed[K_length] <= index) {
+      const layer = placed[K_length] + 1 + Math_floor(placed[K_length] / 4)
+      const recent = placed[K_slice](-36)
+      const last = recent[recent[K_length] - 1]
+      const pool = candidates[K_filter](c => c[K_formation] !== last[K_formation] &&
+        (c.roles !== last.roles || c.arrival !== last.arrival) && !recent[K_includes](c))
+      const at = Number(placementSeed(layer) % BigInt(pool[K_length]))
       placed.push(pool[at])
     }
     return placed[index]
@@ -55,24 +57,24 @@ function placements() {
 
 const patternFor = placements()
 export function muster(setup: InkSetup): ArenaEnemy[] {
-  const { floor, enemy } = setup
+  const { [K_floor]: floor, [K_enemy]: enemy } = setup
   // Above the atlas the first edition ascension road continues, cycling the final region.
   const arrangement = floor > 1000 ? 851 + (floor - 1001) % 150 : floor
   const assignment = enemy.boss ? undefined : patternFor(arrangement)
-  const line = assignment ? points[assignment.formation] : [[3, 0]]
+  const line = assignment ? points[assignment[K_formation]] : [[3, 0]]
   const poise = !enemy.boss ? 7 : floor === 5 ? 9 : floor % 50 === 0 ? 20 : 13
-  const share = Math.floor(enemy.hp * 10000 / line.length) / 10000
+  const share = Math_floor(enemy.hp * 10000 / line[K_length]) / 10000
   return line.map(([x, y], i) => {
     const role = assignment ? assignment.roles[i % 3] as '追' | '挡' | '射' : '王'
-    const name = role === '王' ? enemy.name : enemy.creatures?.[role === '追' ? 0 : role === '挡' ? 1 : 2] ??
+    const name = role === '王' ? enemy.name : enemy[K_creatures]?.[role === '追' ? 0 : role === '挡' ? 1 : 2] ??
       { 追: '疾影妖狼', 挡: '玄甲盾妖', 射: '朱焰妖师' }[role]
     const split = i >= 3 && assignment?.arrival === '分流'
     const spawnTick = split ? 96 : i >= 3 && assignment?.arrival === '后至' ? 192 : 0
-    const hp = i === 0 ? enemy.hp - share * (line.length - 1) : share
+    const hp = i === 0 ? enemy.hp - share * (line[K_length] - 1) : share
     return {
-      ...bounded({ x: split ? -x : x, y }), id: i + 1, role, name, spawnTick,
-      radius: role === '王' ? .58 : .3, hp, maxHp: hp, poise, maxPoise: poise,
-      openUntil: 0, venomUntil: 0, markUntil: 0, nextCast: spawnTick + (enemy.boss ? 216 : 138 + 23 * i), sequence: 0,
+      ...bounded({ x: split ? -x : x, y }), id: i + 1, role, name, [K_spawnTick]: spawnTick,
+      [K_radius]: role === '王' ? .58 : .3, hp, [K_maxHp]: hp, [K_poise]: poise, maxPoise: poise,
+      [K_openUntil]: 0, [K_venomUntil]: 0, markUntil: 0, [K_nextCast]: spawnTick + (enemy.boss ? 216 : 138 + 23 * i), sequence: 0,
     }
   })
 }

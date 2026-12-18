@@ -5,17 +5,11 @@ import type { GameState } from '../../../types/game'
 import { holdsTrueRelic } from '../../equipmentCollection'
 import { effectiveRelics, gearSlots } from '../../gearSetEngine'
 
-export const CARRIERS = {
-  relic_wooden_sword: { body: 'bamboo', capacity: 6, triggers: ['outward', 'return', 'ward'], reach: .95, cd: 104 },
-  relic_iron_cleaver: { body: 'iron', capacity: 7, triggers: ['impact'], reach: 1.55, cd: 128 },
-  relic_silk_sword: { body: 'filament', capacity: 6, triggers: ['outward', 'return', 'ward'], reach: .72, cd: 89 },
-  relic_water_mirror: { body: 'mirror', capacity: 4, triggers: ['reflection'], reach: .88, cd: 139 },
-  relic_venom_gourd: { body: 'vessel', capacity: 7, triggers: ['reservoir'], reach: 2.15, cd: 146 },
-  relic_earth_seal: { body: 'seal', capacity: 6, triggers: ['ward', 'impact'], reach: 1.44, cd: 123 },
-} as const
-
-export type Species = keyof typeof CARRIERS
-export type Trigger = 'outward'|'return'|'impact'|'reflection'|'reservoir'|'ward'|'child-impact'
+import { CARRIERS, type Species } from './carriers'
+import { forgeGeometry23,forgeOccupancy23,readFittedBuild } from './fitted'
+import { sameForge23 } from './forgeSemantic'
+export { CARRIERS, type Species } from './carriers'
+export type Trigger = 'outward'|'return'|'impact'|'reflection'|'reservoir'|'ward'|'child-impact'|'rebound'
 export interface Shape {
   payload: 'native'|'thunder'
   trigger: Trigger
@@ -105,6 +99,20 @@ export function previewShape(s:GameState, item:CarrierWitness|null, person:strin
   })}
 }
 export function checkBuild(s:GameState,b:CraftBuild) {
+  // Only the isolated replay endpoint accepts a named preview. A live tower setup *always*
+  // reconstructs its own build from the held original, never from a caller's supplied build.
+  if(b.signature==='fitted:'+b.objectId || b.signature==='trial:'+b.objectId) {
+    const o=s.relicLifetime?.items.find(x=>x.id===b.objectId)
+    if(!o||b.schema!=='isolated-tower-1'||b.person!=='self'||o.species!==b.species||o.owner!=='self'||o.holder!=='self'||
+      o.phase!=='body'||o.form!==o.species||forgeGeometry23(b.species,b.shape,b.sources)||
+      b.occupancy!==forgeOccupancy23(b.shape)||!b.sources.every(id=>o.scars.some(x=>x.id===id&&x.choice==='taken')))
+      throw Error('原物或来源不明')
+    if(b.signature.startsWith('fitted:')){
+      const actual=readFittedBuild(s)
+      if(!actual||actual.objectId!==b.objectId||!sameForge23(actual,b))throw Error('原物的持有或装配已改变，须重新试演')
+    }
+    return
+  }
   if(b.schema!=='isolated-tower-1'||!Object.hasOwn(CARRIERS,b.species)||!equippedOriginal(s,b.species)||
     b.signature!==stateSeal(s,b.species)) throw Error('原物的持有或装配已改变，须重新试演')
   const a=b.shape, carrier=CARRIERS[b.species]

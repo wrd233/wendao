@@ -1,3 +1,5 @@
+import { Math_min } from '../data/natalCraft/builtinRules';
+import { K_bucket, K_includes, K_phantomRelicIds, K_realmIndex, K_relicInscriptions, K_relicRefineLevels, K_relicStars, K_value } from '../data/natalCraft/compactKeys';
 import type { GameState } from '../types/game';
 import type { StatModifier } from '../types/modifiers';
 
@@ -12,16 +14,16 @@ export const PHANTOM_STAGES = {
 } as const;
 
 export function phantomStage(state: PhantomState, relicId: string): PhantomStage {
-  if (!state.phantomRelicIds.includes(relicId)) return 4;
-  const realmStage = state.realmIndex < 2 ? 1 : state.realmIndex < 4 ? 2 : state.realmIndex < 5 ? 3 : 4;
-  const refine = state.relicStars[relicId] === 5 ? state.relicRefineLevels[relicId] ?? 0 : 0;
-  return Math.min(4, realmStage + Number(refine >= 3) + Number(refine >= 6) + Number(refine >= 10)) as PhantomStage;
+  if (!state[K_phantomRelicIds][K_includes](relicId)) return 4;
+  const realmStage = state[K_realmIndex] < 2 ? 1 : state[K_realmIndex] < 4 ? 2 : state[K_realmIndex] < 5 ? 3 : 4;
+  const refine = state[K_relicStars][relicId] === 5 ? state[K_relicRefineLevels][relicId] ?? 0 : 0;
+  return Math_min(4, realmStage + Number(refine >= 3) + Number(refine >= 6) + Number(refine >= 10)) as PhantomStage;
 }
 
 export const refineMultiplier = (level = 0) => 1 + .08 * level;
 
 export function activeRelicInscription(state: PhantomState & Pick<GameState, 'relicInscriptions'>, relicId: string) {
-  return phantomStage(state, relicId) === 4 ? state.relicInscriptions[relicId] : undefined;
+  return phantomStage(state, relicId) === 4 ? state[K_relicInscriptions][relicId] : undefined;
 }
 
 export function legacyUnsealScale(realmIndex: number) {
@@ -32,6 +34,6 @@ export const scaleBonus = (multiplier: number, scale: number) => 1 + (multiplier
 
 export function scaleModifier(modifier: StatModifier, scale: number): StatModifier {
   return scale === 1 ? modifier : { ...modifier,
-    value: modifier.bucket === 'more' ? scaleBonus(modifier.value, scale) : modifier.value * scale,
+    [K_value]: modifier[K_bucket] === 'more' ? scaleBonus(modifier[K_value], scale) : modifier[K_value] * scale,
   };
 }

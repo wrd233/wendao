@@ -1,3 +1,5 @@
+import { JSON_stringify, Math_imul, Math_max, Math_min, Math_round, Number_isFinite } from '../data/natalCraft/builtinRules';
+import { K_ascensionCount, K_attack, K_battlePillSlots, K_bestTowerWave, K_blockedBossWave, K_bossBreakStacks, K_carryCharge, K_carryMomentum, K_caveLaserDps, K_charCodeAt, K_conquered, K_creatures, K_critChance, K_critMultiplier, K_domainId, K_effectKey, K_effects, K_enemy, K_equippedBySlot, K_equippedTechniques, K_fingerprint, K_floor, K_formTraits, K_immortalRank, K_includes, K_intentStacks, K_length, K_mechanisms, K_momentum, K_phase, K_player, K_poisonDamageMultiplier, K_realmIndex, K_setup, K_shield, K_spirit, K_stance, K_stars, K_start, K_style, K_sword, K_swordAttackSpeed, K_swordCount, K_swordDamage, K_swordTrueFraction, K_thunder, K_thunderDamageMultiplier, K_towerAuto, K_towerInk, K_ultimateDamageMultiplier, K_unlockedSystems, V_poison, V_sword, V_thunder } from '../data/natalCraft/compactKeys';
 import { ABYSS_START, abyssAffixes } from '../data/abyss';
 import { TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { PILL_MAP } from '../data/pills';
@@ -14,6 +16,7 @@ import { calamityModifiers } from './karmaEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { bossInsightBonuses } from './sinkEngine';
 import { runInkDuel } from './towerInk';
+import { readLiveRelics, type LiveRelics } from './towerInk/lifetime';
 import type { RecordedInput } from './towerInk/types';
 import { resolveGearMechanisms, towerTrainingState, type MechanismRanks } from './towerInk/attunement';
 import { isFloor, isTowerPlan, type TowerPlan } from './towerInkState';
@@ -31,6 +34,7 @@ export interface InkCarry {
 export interface InkSetup extends TowerPlan, Partial<InkCarry> {
   /** Absent in classic, offline and existing verified recordings. */
   mechanisms?: MechanismRanks;
+  living?: LiveRelics;
   floor: number
   /** 攻击为单击，攻速为击/秒，护盾为气血，回复为气血/秒，暴伤为倍率，其余为比例。 */
   player: {
@@ -127,7 +131,7 @@ const atlas = [
   [1000, '山外峰', '山外人', '山门三笔各有方向', ['追影客', '守门石', '问路人']],
 ] as const;
 export const INK_DOMAINS = atlas.map(([end, name, king, phase, creatures], index) => ({
-  id: index + 1, start: index ? atlas[index - 1][0] + 1 : 1, end, name, king, phase, creatures,
+  id: index + 1, [K_start]: index ? atlas[index - 1][0] + 1 : 1, end, name, king, [K_phase]: phase, [K_creatures]: creatures,
 }));
 
 const summitHints: Readonly<Record<number, string>> = {
@@ -135,7 +139,7 @@ const summitHints: Readonly<Record<number, string>> = {
 };
 
 export function towerRegion(floor: number) {
-  const domain = INK_DOMAINS.find(({ end }) => end >= floor) ?? INK_DOMAINS[INK_DOMAINS.length - 1];
+  const domain = INK_DOMAINS.find(({ end }) => end >= floor) ?? INK_DOMAINS[INK_DOMAINS[K_length] - 1];
   const boss = floor % TOWER_BOSS_INTERVAL === 0;
   const gate = floor === 5 || floor === 10 || floor === domain.end;
   const segment = getTowerSegment(floor);
@@ -145,28 +149,28 @@ export function towerRegion(floor: number) {
   const echo = floor >= 61 && floor < ABYSS_START ? abyssAffixes(ABYSS_START + floor - 61) : undefined;
   const aura = echo ?? segment.abyss;
   const affix = aura ? (echo ? '渊影 · ' : '') + aura.ward.name + ' · ' + aura.threat.name : segment.title;
-  return { domainId: domain.id, domain: domain.name, creatures: domain.creatures, phase: domain.phase, affix, enemy, boss, gate };
+  return { [K_domainId]: domain.id, domain: domain.name, [K_creatures]: domain[K_creatures], [K_phase]: domain[K_phase], affix, [K_enemy]: enemy, boss, gate };
 }
 
 /** Only a preview. A second call on actual entry pays for the identical prepared dose. */
 export const inkMedicine = (state: GameState, floor: number) =>
-  prepareBattleMedicine(state, seededRandom(Math.imul(state.towerInk.bouts + 1, 0x6d2b79f5) ^ floor));
+  prepareBattleMedicine(state, seededRandom(Math_imul(state[K_towerInk].bouts + 1, 0x6d2b79f5) ^ floor));
 
 export const openInkFloor = (state: GameState, floor: number) => isFloor(floor) &&
-  state.unlockedSystems.includes('combat') && floor <= state.bestTowerWave + 1 &&
-  floor <= towerWorldLimit(state.ascensionCount > 0, state.immortalRank);
+  state[K_unlockedSystems][K_includes]('combat') && floor <= state[K_bestTowerWave] + 1 &&
+  floor <= towerWorldLimit(state[K_ascensionCount] > 0, state[K_immortalRank]);
 
 export const steleProtection = (achieved: number) =>
-  Math.min(.15, Math.max(0, towerPressure(achieved).spirit - 1));
+  Math_min(.15, Math_max(0, towerPressure(achieved)[K_spirit] - 1));
 
 export const inkForms = {
-  sword: 'flying_sword', blade: 'heavy_melee', gu: 'venom_aura', thunder: 'thunder_cast', star: 'orbit_array',
+  [K_sword]: 'flying_sword', blade: 'heavy_melee', gu: 'venom_aura', [K_thunder]: 'thunder_cast', star: 'orbit_array',
 } as const;
 
 function fingerprint(value: object) {
-  const text = JSON.stringify(value);
+  const text = JSON_stringify(value);
   let code = 2166136261;
-  for (let i = 0; i < text.length; i++) code = Math.imul(code ^ text.charCodeAt(i), 16777619);
+  for (let i = 0; i < text[K_length]; i++) code = Math_imul(code ^ text[K_charCodeAt](i), 16777619);
   return (code >>> 0).toString(36);
 }
 
@@ -175,68 +179,68 @@ function fingerprint(value: object) {
 export function makeInkSetup(state: GameState, plan: TowerPlan, floor: number,
   stats: DerivedStats = computeDerivedStats(state)): InkSetup {
   const region = towerRegion(floor);
-  const { effects, used } = inkMedicine(state, floor);
-  const { form, stance, auto } = plan;
+  const { [K_effects]: effects, used } = inkMedicine(state, floor);
+  const { form, [K_stance]: stance, auto } = plan;
   const segment = getTowerSegment(floor);
   const affixes = segment.abyss?.threat;
   const calamity = calamityModifiers(state.calamityLevel);
   const insight = bossInsightBonuses(state.bossInsightLevels['tower:' + floor] ?? 0,
-    state.towerAuto.blockedBossWave === floor ? state.bossBreakStacks : 0);
+    state[K_towerAuto][K_blockedBossWave] === floor ? state[K_bossBreakStacks] : 0);
   const trials = region.boss ? (floor <= 15 ? 8 : floor <= 50 ? 9.5 : 11) * towerBossWeight(floor) : 2.9;
   // Six enemies share a wave's health. Let the opening warnings breathe without
   // making late-game groups into sponges or capping a powerful returner's damage.
   const opening = region.boss ? (floor === 5 ? 2.15 : floor === 10 ? 1.30 : 1) :
-    1 + 3.2 * Math.max(0, Math.min(1, (20 - floor) / 16));
-  const enemyHp = Math.round(towerWaveVitality(floor, segment, specialTowerFloor(floor)) *
+    1 + 3.2 * Math_max(0, Math_min(1, (20 - floor) / 16));
+  const enemyHp = Math_round(towerWaveVitality(floor, segment, specialTowerFloor(floor)) *
     opening * trials * calamity.enemyHp * (affixes?.vitality ?? 1));
-  const speed = stats.swordAttackSpeed;
+  const speed = stats[K_swordAttackSpeed];
   const match = stats.combatForm.id === inkForms[form];
-  const kind = form === 'gu' ? 'poison' : form === 'sword' || form === 'blade' ? 'sword' : 'true';
-  const count = stats.swordCount;
-  const base = stats.swordDamage * count ** (kind === 'sword' ? .87 : form === 'thunder' ? .72 : .65);
-  const output = form === 'gu' ? base * stats.poisonDamageMultiplier :
-    form === 'thunder' ? base * stats.thunderDamageMultiplier :
-    form === 'star' ? Math.max(base * .86, stats.caveLaserDps * .38) : base;
-  const hunter = region.boss ? 1 + (stats.style?.affixHunter ?? 0) + (stats.gear?.spiritHunter ?? 0) : 1;
+  const kind = form === 'gu' ? V_poison : form === V_sword || form === 'blade' ? V_sword : 'true';
+  const count = stats[K_swordCount];
+  const base = stats[K_swordDamage] * count ** (kind === V_sword ? .87 : form === V_thunder ? .72 : .65);
+  const output = form === 'gu' ? base * stats[K_poisonDamageMultiplier] :
+    form === V_thunder ? base * stats[K_thunderDamageMultiplier] :
+    form === 'star' ? Math_max(base * .86, stats[K_caveLaserDps] * .38) : base;
+  const hunter = region.boss ? 1 + (stats[K_style]?.affixHunter ?? 0) + (stats.gear?.spiritHunter ?? 0) : 1;
   const raw = hunter * output * (match ? 1.08 : 1);
-  const ward = (1 - (stats.style?.affixPierce ?? 0)) * (1 - effects.pierce) *
+  const ward = (1 - (stats[K_style]?.affixPierce ?? 0)) * (1 - effects.pierce) *
     (region.boss ? insight.resistance : 1) *
-    (kind === 'sword' ? (form === 'blade' && stats.style?.heavySword ? 0 : stats.talentCombat.redCrit ? .7 : 1) : 1);
-  const truePart = kind === 'sword' ? stats.swordTrueFraction : 0;
+    (kind === V_sword ? (form === 'blade' && stats[K_style]?.heavySword ? 0 : stats.talentCombat.redCrit ? .7 : 1) : 1);
+  const truePart = kind === V_sword ? stats[K_swordTrueFraction] : 0;
   const hit = (breakRate: number) => damageInSegment(segment, raw, enemyHp, kind, 1 - ward * (1 - breakRate));
   const pierced = hit(stats.lawRules?.towerWardBreak ?? 0);
   const attack = truePart * raw + (1 - truePart) * pierced +
-    (form === 'star' ? 0 : stats.caveLaserDps * .3 / speed);
-  const hp = Math.round((150 + state.realmIndex * 33) * immortalProtection(state) * stats.playerHealthMultiplier);
+    (form === 'star' ? 0 : stats[K_caveLaserDps] * .3 / speed);
+  const hp = Math_round((150 + state[K_realmIndex] * 33) * immortalProtection(state) * stats.playerHealthMultiplier);
   // A lit inscription protects its bearer, not just the growth timers. A
   // temporary frontier does not count; use the achieved hereditary milestone.
-  const steleShield = Math.round(hp * steleProtection(stats.tower.achieved));
-  const rage = (stats.style?.rageRate ?? 1) * (stats.gear?.rageRate ?? 1);
+  const steleShield = Math_round(hp * steleProtection(stats.tower.achieved));
+  const rage = (stats[K_style]?.rageRate ?? 1) * (stats.gear?.rageRate ?? 1);
   const setup = {
-    form, stance, auto, floor,
-    player: {
-      hp, attack, defense: stats.playerDamageReduction, crit: stats.critChance,
-      critDamage: stats.critMultiplier * (1 + effects.fury), speed, dodge: effects.wind * .4,
-      lifesteal: Math.min(.5, (stats.gear?.siphon ?? 0) + (stats.stars?.leech ?? 0) + (stats.style?.leech ? .013 : 0)),
-      shield: steleShield + hp * (stats.singularities?.toxinShield ?? 0), regen: 0, cdr: Math.min(.6, 1 - 1 / rage),
+    form, [K_stance]: stance, auto, [K_floor]: floor,
+    [K_player]: {
+      hp, [K_attack]: attack, defense: stats.playerDamageReduction, crit: stats[K_critChance],
+      critDamage: stats[K_critMultiplier] * (1 + effects.fury), speed, dodge: effects.wind * .4,
+      lifesteal: Math_min(.5, (stats.gear?.siphon ?? 0) + (stats[K_stars]?.leech ?? 0) + (stats[K_style]?.leech ? .013 : 0)),
+      [K_shield]: steleShield + hp * (stats.singularities?.toxinShield ?? 0), regen: 0, cdr: Math_min(.6, 1 - 1 / rage),
     },
-    enemy: {
-      name: region.enemy, hp: enemyHp, defense: 0, boss: region.boss,
-      attack: (region.boss ? 35 * (floor <= 10 ? 1.28 : 1) : 13) * (1 + Math.log1p(floor - 1) * .26) * calamity.enemyAttack * (affixes?.danger ?? 1),
-      speed: affixes?.speed ?? 1, domain: region.domain, domainId: region.domainId, creatures: region.creatures, phase: region.phase,
+    [K_enemy]: {
+      name: region[K_enemy], hp: enemyHp, defense: 0, boss: region.boss,
+      [K_attack]: (region.boss ? 35 * (floor <= 10 ? 1.28 : 1) : 13) * (1 + Math.log1p(floor - 1) * .26) * calamity.enemyAttack * (affixes?.danger ?? 1),
+      speed: affixes?.speed ?? 1, domain: region.domain, [K_domainId]: region[K_domainId], [K_creatures]: region[K_creatures], [K_phase]: region[K_phase],
     },
     pills: used.map((id) => PILL_MAP[id].name),
-    sect: Math.min(1, stats.sectFormationDps / attack), momentum: 0, revive: effects.revive,
-    focus: effects.focus, focusReserve: effects.focusReserve ?? 0, ultimate: stats.ultimateDamageMultiplier,
-    wind: (stats.style?.affixWind ?? 0) + effects.wind * .45, openingStrike: stats.style?.openingStrike ?? 1,
-    breakBonus: region.boss ? insight.insightBreakBonus : 0, intentStacks: region.boss ? insight.intentStacks : 0,
-    gear: stats.gear, stars: stats.stars, formTraits: stats.combatForm, lawRules: stats.lawRules, tech: stats.techCombat,
+    sect: Math_min(1, stats.sectFormationDps / attack), [K_momentum]: 0, revive: effects.revive,
+    focus: effects.focus, focusReserve: effects.focusReserve ?? 0, ultimate: stats[K_ultimateDamageMultiplier],
+    wind: (stats[K_style]?.affixWind ?? 0) + effects.wind * .45, openingStrike: stats[K_style]?.openingStrike ?? 1,
+    breakBonus: region.boss ? insight.insightBreakBonus : 0, [K_intentStacks]: region.boss ? insight[K_intentStacks] : 0,
+    gear: stats.gear, [K_stars]: stats[K_stars], [K_formTraits]: stats.combatForm, lawRules: stats.lawRules, tech: stats.techCombat,
     steleShield, warning: region.boss ? insight.warning : 0, toxicity: state.pillToxicity,
-    voidSword: stats.activeTriggers.some(({ effectKey }) => effectKey === 'crit_void_sword'),
+    voidSword: stats.activeTriggers.some(({ [K_effectKey]: effectKey }) => effectKey === 'crit_void_sword'),
     natalSpirit: stats.natalSpirit, swordDao: stats.swordDao, chief: stats.chief,
     wallPierced: pierced > hit(0),
   };
-  return { ...setup, fingerprint: fingerprint({ setup, equipment: state.equippedBySlot, arts: state.equippedTechniques }) };
+  return { ...setup, [K_fingerprint]: fingerprint({ [K_setup]: setup, equipment: state[K_equippedBySlot], arts: state[K_equippedTechniques] }) };
 }
 
 /** The live climb uses the same equipment snapshot as the tower preparation paper.
@@ -244,29 +248,33 @@ export function makeInkSetup(state: GameState, plan: TowerPlan, floor: number,
 export function makeHordeSetup(state: GameState, plan: TowerPlan, floor: number,
   stats?: DerivedStats, carry?: InkCarry): InkSetup {
   const trained = towerTrainingState(state);
-  const { fingerprint: legacy, ...snapshot } = makeInkSetup(trained, plan, floor, trained === state ? stats : undefined);
+  const { [K_fingerprint]: legacy, ...snapshot } = makeInkSetup(trained, plan, floor, trained === state ? stats : undefined);
   const opening = (floor - 1) % TOWER_BOSS_INTERVAL === 0;
+  const living=readLiveRelics(state);
   const setup = {
     ...snapshot,
-    mechanisms: resolveGearMechanisms(state),
-    ...(!opening && carry && Number.isFinite(carry.carryMomentum) && Number.isFinite(carry.carryCharge) ? {
-      carryMomentum: Math.min(100, Math.max(0, carry.carryMomentum)),
-      carryCharge: Math.min(100, Math.max(0, carry.carryCharge)),
+    [K_mechanisms]: resolveGearMechanisms(state),
+    ...(living && {living}),
+    ...(!opening && carry && Number_isFinite(carry[K_carryMomentum]) && Number_isFinite(carry[K_carryCharge]) ? {
+      [K_carryMomentum]: Math_min(100, Math_max(0, carry[K_carryMomentum])),
+      [K_carryCharge]: Math_min(100, Math_max(0, carry[K_carryCharge])),
     } : {}),
   };
-  return { ...setup, fingerprint: fingerprint({ version: 3, legacy, setup }) };
+  return { ...setup, [K_fingerprint]: fingerprint({ version: 3, legacy, [K_setup]: setup }) };
 }
 
 export function autoHordeSetup(state: GameState, plan: TowerPlan, floor: number, stats?: DerivedStats) {
-  return makeHordeSetup({ ...state, battlePillSlots: [null, null], bossBreakStacks: 0 }, { ...plan, auto: true }, floor, stats);
+  return makeHordeSetup({ ...state, [K_battlePillSlots]: [null, null], [K_bossBreakStacks]: 0 }, { ...plan, auto: true }, floor, stats);
 }
 
 export function autoSetup(state: GameState, plan: TowerPlan, floor: number, stats?: DerivedStats) {
-  return makeInkSetup({ ...state, battlePillSlots: [null, null], bossBreakStacks: 0 }, { ...plan, auto: true }, floor, stats);
+  // An entrusted shaped duel must use the exact live geometry + roster, never an old classic proof.
+  if (readLiveRelics(state)) return autoHordeSetup(state,plan,floor,stats);
+  return makeInkSetup({ ...state, [K_battlePillSlots]: [null, null], [K_bossBreakStacks]: 0 }, { ...plan, auto: true }, floor, stats);
 }
 
 export function canSprint(state: GameState, plan: TowerPlan, floor: number): boolean {
-  if (!isTowerPlan(plan) || !openInkFloor(state, floor) || !state.towerInk.conquered.includes(floor)) return false;
+  if (!isTowerPlan(plan) || !openInkFloor(state, floor) || !state[K_towerInk][K_conquered][K_includes](floor)) return false;
   const current = autoHordeSetup(state, plan, floor);
   // Stored records are not authority: even an unchanged loadout must defeat the current enemy again.
   return runInkDuel(current).won;

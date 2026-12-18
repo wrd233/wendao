@@ -522,6 +522,7 @@ export interface LegacyV20Privileges {
 }
 
 export interface GameState {
+  relicLifetime?: import('../engine/natalCraft/lifetime/types').Lifetime23;
   reincarnationChronicle: ReincarnationEntry[];
   daoTiers: Partial<Record<SingularityId, number>>;
   everDaoTiers: Partial<Record<SingularityId, number>>;
@@ -708,7 +709,7 @@ export interface GameState {
   relicStars: Record<string, number>;
   relicRefineLevels: Record<string, number>;
   relicAffixes: Record<string, RelicAffixes>;
-  pendingRelicRoll: { relicId: string; affixes: RelicAffixes; lockIndex?: 0 | 1 } | null;
+  pendingRelicRoll: { relicId: string; affixes: RelicAffixes; lockIndex?: 0 | 1; original23?: string } | null;
   reforgeStones: number;
   immortalReforge: { day: string; used: number };
   techniqueStars: Record<string, number>;

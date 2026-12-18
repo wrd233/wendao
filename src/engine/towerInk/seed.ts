@@ -1,3 +1,4 @@
+import { K_charCodeAt, K_length } from '../../data/natalCraft/compactKeys';
 // model/common.py seedkey(812, floor). BLAKE2b-64 is parameterized for
 // eight output bytes, NOT a truncated BLAKE2b-512. Only a single, final
 // block of ASCII decimal digits and JSON punctuation is needed (RFC 7693).
@@ -23,13 +24,13 @@ const rotate = (n: bigint, by: bigint) => (n >> by) | ((n << (64n - by)) & MASK)
 export function placementSeed(floor: number): bigint {
   const input = '[812,' + floor + ']'
   const words = Array<bigint>(16).fill(0n)
-  for (let i = 0; i < input.length; i++) {
-    words[i >> 3] |= BigInt(input.charCodeAt(i)) << BigInt((i % 8) * 8)
+  for (let i = 0; i < input[K_length]; i++) {
+    words[i >> 3] |= BigInt(input[K_charCodeAt](i)) << BigInt((i % 8) * 8)
   }
   const v = [...IV, ...IV]
   const first = IV[0] ^ 0x01010008n
   v[0] = first
-  v[12] ^= BigInt(input.length)
+  v[12] ^= BigInt(input[K_length])
   v[14] ^= MASK
   function mix(a: number, b: number, c: number, d: number, x: bigint, y: bigint) {
     v[a] = (v[a] + v[b] + x) & MASK

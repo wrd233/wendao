@@ -37,6 +37,19 @@ describe('旧卷续行', () => {
     expect(storage.get(SAVE_KEY)).toBe(old);
   });
 
+  it('用冻结的旧序列化器逐字段复核：169 项必需、3 项可缺，V21 增量不得伪装成旧权益', () => {
+    const earlier=new Set(['starIdleProgressSec','starIdlePointsEarned','towerAuto']);
+    for(const key of Object.keys(v19)){
+      const missing:Record<string,unknown>={...v19};
+      delete missing[key];
+      const outcome=readGameBackup(JSON.stringify(missing),now);
+      expect(!!outcome,key).toBe(earlier.has(key));
+    }
+    for(const key of Object.keys(createInitialState(now)).filter(k=>!Object.hasOwn(v19,k)))
+      expect(readGameBackup(JSON.stringify({...v19,[key]:null}),now),key).toBeNull();
+    expect(storage.get(SAVE_KEY)).toBe(old);
+  });
+
   it('首次写入前按字节留存旧卷，后续日常保存不覆盖它', () => {
     const session = createSaveSession();
     const { state, saveStatus } = session.load();
