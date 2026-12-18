@@ -25,7 +25,8 @@ describe('opening recommendation evidence', () => {
     s.unlockedMeridians.push('qi_1');
     expect(onboardingProgress(s).next?.reason).toBe('try-tower');
     s.ownedRelics.push(sword);
-    expect(onboardingProgress(s, { towerAttempt: 'auto', acquiredRelicId: sword }).next).toBeNull();
+    expect(onboardingProgress(s, { towerAttempt: 'auto', acquiredRelicId: sword }).next).toMatchObject({
+      skill:'gear', system:'combat', sheet:'combat:prepare', control:{attribute:'data-kit-relic',value:sword} });
     expect(s.unlockedSystems).not.toContain('gear');
     s.unlockedSystems.push('gear');
     expect(onboardingProgress(s, { towerAttempt: 'auto' }).next).toMatchObject({ skill: 'gear', entityId: sword });

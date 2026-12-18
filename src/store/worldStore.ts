@@ -7,7 +7,7 @@ import { SWORD_GRIMOIRE, SWORD_SPIRITS, type SwordGrimoireId, type SwordSpiritId
 import type { GauntletBoonId } from '../data/arena';
 import { bossInsightBonuses, buyBossInsight, buySinkLevels, canSetRetreatIntent, combinePills, refinePills, tributePills, type LevelSink } from '../engine/sinkEngine';
 import { meetsPathRequirements } from '../engine/attentionEngine';
-import { diagnoseOfflineReturn } from '../engine/offlineReturnEngine';
+import { noteChestRedemption } from '../engine/returnLedger/boundary';
 import { exchangeTravelMemoirs } from '../engine/cloneEngine';
 
 import { type ChestFocus, type RetreatIntentId } from '../types/game';
@@ -48,7 +48,9 @@ import {
   chooseRelicReforge, deduceTechniqueMastery, dissolveIdleMinorRelics, dissolveIdleRelic, grantCombatTechniqueMastery,
   selectTechniqueBranch, setMainTechnique, setNatalWeapon, startRelicReforge, toggleLockAffix, upgradeNatalWeapon,
 } from '../engine/gearDepthEngine';
-import { collectRelics, collectTechniques } from '../engine/equipmentCollection';
+import { collectTechniques } from '../engine/equipmentCollection';
+import { awardOrigin23, collectWithOrigin } from '../engine/battleRewards/origin23';
+import { excludedTowerRelics, towerFrontierLoot, towerRelicFloor, towerRoll } from '../engine/battleRewards/tower';
 import { heartDemonChallenger, immortalRankChallenger, immortalRankName, isGreaterPass, rankGateWave, subStageCost } from '../data/heartDemon';
 import type { DuelEngine, DuelOptions } from '../engine/combat/DuelEngine';
 import { TALENT_MAP, TALENT_BRANCHES, WISH_CHANGE_SPIRIT } from '../data/talents';
@@ -97,7 +99,7 @@ import { checkpointUnlocked, towerWorldLimit } from '../engine/combat/runRules';
 import { towerMilestoneAt } from '../engine/towerProgress';
 import { canLearnTechnique, breakthroughReserve, DEW_SECONDS, MAX_WARP_SECONDS, meditationSeconds, myriadDeduce, settleCultivation, temperBody, type InvestmentFraction } from '../engine/progressionEngine';
 import { placePocketCore, sealPocketCosmos, stowPocketCore } from '../engine/pocketCosmosEngine';
-import { chooseStoryPath, claimSideQuestStage, recordStoryVictory, storyChapterView, fixedRewardReady, fixedRewardPatch, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique } from '../engine/questEngine';
+import { chooseStoryPath, claimSideQuestStage, recordStoryVictory, storyChapterView, fixedRewardReady, fixedRewardPatch, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique, nascentCloneProgress } from '../engine/questEngine';
 import { advanceIdleProduction, calculateOfflineProgress, redeemLongevityChests } from '../engine/offlineEngine';
 import {
   appointChiefDisciple, applyDiscipleTraitReroll, autoAssignOuterDisciples, dismissDisciple,
@@ -112,7 +114,8 @@ import { claimSectLegacy, isSectRelicGifted, sectLegacyElderChoices } from '../e
 import { canInscribeSectStele, inscribeSectStele, sectGiftCandidates, sectSupplyChoices, sectSupplyUses, sectTeachingUnlocked,
   spendSectSupplies, teachableSectArts } from '../engine/sectTeachingEngine';
 import { canStartSectTournament, createSectTournament, finishMeet, prepareSectBout, sectEntrants, settleSectExchange } from '../engine/sectTournamentEngine';
-import { advanceRefining, guardRefining, startRefining, swordThunderExamOffer } from '../engine/refiningEngine';
+import { advancePaidRefining, openImportedClock } from '../engine/returnLedger/strike';
+import { guardRefining, startRefining, swordThunderExamOffer } from '../engine/refiningEngine';
 import type { RefiningPayment } from '../engine/refiningEngine';
 import { activePracticeTrial, completePracticeTrial, techniqueSlots } from '../engine/trialEngine';
 import { canInheritRelic, canReincarnate, canReturnToMortalRealm, designateDestiny, reincarnationBagLimits, rerollDestinyChoices,
@@ -221,6 +224,10 @@ export function cultivationOpponent(state: GameState, kind: CultivationDuelKind)
 }
 
 function combatProgress(state: GameState, waveReached: number, loot: CombatLoot, manual: boolean): Partial<GameState> {
+  return applyCombatProgress(state, waveReached, loot, manual, true);
+}
+
+function applyCombatProgress(state: GameState, waveReached: number, loot: CombatLoot, manual: boolean, ticket: boolean): Partial<GameState> {
   const herbs = { ...state.herbs };
   const discovered = new Set(state.discoveredCodex);
   for (const id of loot.newCodexIds) if (CODEX_MAP[id]) discovered.add(id);
@@ -230,17 +237,13 @@ function combatProgress(state: GameState, waveReached: number, loot: CombatLoot,
     herbs[id] = (herbs[id] ?? 0) + count;
     discovered.add(herb.codexId);
   }
-  const owned = new Set(state.ownedRelics.filter((id) => !state.phantomRelicIds.includes(id)));
-  // The guaranteed tower copy cannot be farmed by giving it away.
-  for (const p of state.lives?.students ?? []) if (p.gift) owned.add(p.gift.id);
-  const relicDrops: string[] = [];
+  const owned = excludedTowerRelics(state);
+  const settlement = ticket ? towerFrontierLoot(state, waveReached, owned) : { items: [], essence: 0 };
+  const relicDrops = settlement.items;
   const logs = [...state.logs];
-  for (const relic of RELICS) {
-    if (relic.dropWave === undefined || waveReached < relic.dropWave || owned.has(relic.id) ||
-      (relic.upperRealm && !state.ascensionCount)) continue;
-    owned.add(relic.id);
-    relicDrops.push(relic.id);
-    logs.unshift(makeLog('loot', `锁妖塔第 ${relic.dropWave} 层 · 斩获【${relic.name}】！`));
+  for (const id of relicDrops) {
+    owned.add(id);
+    logs.unshift(makeLog('loot', `锁妖塔第 ${waveReached} 层 · 斩获【${RELIC_MAP[id].name}】！`));
   }
   for (const milestone of TOWER_CODEX_MILESTONES) if (waveReached >= milestone.wave) discovered.add(milestone.id);
   if (state.ascensionCount && waveReached >= ABYSS_START) {
@@ -250,8 +253,8 @@ function combatProgress(state: GameState, waveReached: number, loot: CombatLoot,
       discovered.add(reed.codexId);
     }
     for (const milestone of ABYSS_CODEX_MILESTONES) if (waveReached >= milestone.wave) discovered.add(milestone.id);
-    if (waveReached % 5 === 0 && (loot.daoEssence ?? 0) > 0) {
-      const relic = rollUpperRelic(state, waveReached, owned, .15);
+    if (ticket && waveReached % 5 === 0 && (loot.daoEssence ?? 0) > 0) {
+      const relic = rollUpperRelic(state, waveReached, owned, .15, towerRoll(state, waveReached));
       if (relic) {
         owned.add(relic.id);
         relicDrops.push(relic.id);
@@ -259,7 +262,9 @@ function combatProgress(state: GameState, waveReached: number, loot: CombatLoot,
       }
     }
   }
-  const equipment = collectRelics({ ...state, discoveredCodex: [...discovered] }, relicDrops);
+  const pages = [...discovered];
+  const equipment = relicDrops.length ? collectWithOrigin({ ...state, discoveredCodex: pages }, relicDrops,
+    awardOrigin23(state, 'tower', String(waveReached), 'frontier')) : { discoveredCodex: pages };
   const floor = loot.specialFloor;
   const special = floor && floor === specialTowerFloor(waveReached) && !state.clearedSpecialFloors.includes(waveReached);
   const firstClear = special ? {
@@ -276,6 +281,7 @@ function combatProgress(state: GameState, waveReached: number, loot: CombatLoot,
     towerPeakWave: Math.max(state.towerPeakWave, waveReached),
     lifeManualTowerWave: manual ? Math.max(state.lifeManualTowerWave, waveReached) : state.lifeManualTowerWave,
     spiritStones: state.spiritStones + loot.spiritStones,
+    relicEssence: state.relicEssence + settlement.essence,
     immortalSeekTokens: state.immortalSeekTokens + (special && floor === 'twin_kings' ? calamityTokenReward(2 * marketTokenMultiplier(state), state.calamityLevel) : 0),
     daoEssence: creditDaoEssence(state.daoEssence, loot.daoEssence ?? 0),
     herbs,
@@ -295,10 +301,11 @@ function bossDefeat(state: GameState, wave: number, manual: boolean, doubleBreak
   const firstBossDefeat = wave > state.towerTokenWave;
   const core = TOWER_STAR_CORES[wave];
   const rekindleLotus = wave === 15 && !state.spiritFires.includes('lotus');
-  const cleaver = wave === 5 && !state.lives?.students.some(p => p.gift?.id === 'relic_iron_cleaver') &&
-    (!state.ownedRelics.includes('relic_iron_cleaver') ||
-    state.phantomRelicIds.includes('relic_iron_cleaver'))
-    ? collectRelics(state, ['relic_iron_cleaver']) : null;
+  // A manual first king can fall before the frontier closes. The following progress
+  // callback sees this entire patch: there cannot be two copies or a duplicate conversion.
+  const cleaver = wave === 5 && manual && isNew && !excludedTowerRelics(state).has('relic_iron_cleaver') &&
+    !(state.lives?.finds?.relic_iron_cleaver && !state.phantomRelicIds.includes('relic_iron_cleaver'))
+    ? collectWithOrigin(state, ['relic_iron_cleaver'], awardOrigin23(state, 'tower', '5', 'king')) : null;
   const verified = verifyWeaponClue(state, 'combat');
   const market = wave >= 10 ? verifyDaoClue({ ...state, ...verified }, 'market_tycoon', 'combat') : {};
   const newSets = getTowerSegment(wave + 1).minWave === wave + 1
@@ -530,6 +537,9 @@ export interface GameActions extends TowerActions {
 }
 
 const loaded = saveSession.load();
+// The handle is a consumed wake, not a general save timestamp: players can
+// autosave during a still-agreed absence. Never fence an unpaid/failed wake.
+let settledWake: { epoch: number; since: number; through: number } | undefined;
 
 // A single store, a single resume and a single writer. Only the synchronous
 // one-on-one constructors are optional here; useGameStore binds them before
@@ -546,6 +556,12 @@ export function withDuels(runtime: DuelRuntime) {
 }
 
 type Session = GameState & GameActions & GameSession;
+
+// Resolve the live snapshot at the same point as the action's original call.
+// A single trigger keeps repeated save call sites out of the cold bundle.
+function persistWorld(get: () => Session) {
+  get().saveNow();
+}
 
 // Materialize a consequential choice only after this tab still owns the save.
 // The lazy chronicle obtains exactly one snapshot; JSON never supplies code here.
@@ -607,47 +623,47 @@ const store = create<Session>((set, get) => ({
   setRetreatIntent: (retreatIntent) => {
     if (!canSetRetreatIntent(get(), retreatIntent)) return;
     set({ retreatIntent });
-    get().saveNow();
+    persistWorld(get);
   },
   investSink: (id, milestone) => {
     const patch = buySinkLevels(get(), id, milestone);
     if (!patch) return;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
   },
   combineBasePills: (id, battlePillId) => {
     const patch = combinePills(get(), id, battlePillId);
     if (!patch) return;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
   },
   refineBasePills: (id) => {
     const patch = refinePills(get(), id);
     if (!patch) return;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
   },
   tributeBasePills: (id, discipleId) => {
     const patch = tributePills(get(), id, discipleId);
     if (!patch) return;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
   },
   studyBoss: (target, index) => {
     const patch = buyBossInsight(get(), target, index);
     if (!patch) return;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
   },
   spendBossBreakStacks: (stacks) => {
     set((state) => ({ bossBreakStacks: Math.max(0, state.bossBreakStacks - stacks) }));
-    get().saveNow();
+    persistWorld(get);
   },
   exchangeMemoirs: (reward) => {
     const patch = exchangeTravelMemoirs(get(), reward);
     if (!patch) return;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
   },
 
   tick: (dtSec) => {
@@ -678,11 +694,11 @@ const store = create<Session>((set, get) => ({
         set({ ascensionTrial: trial });
         if (outcome === 'struck') inkSynth.playThunder();
       }
-      if (outcome !== 'waiting') get().saveNow();
+      if (outcome !== 'waiting') persistWorld(get);
       return;
     }
     if (state.refiningTrial) {
-      const { nextState, result, struck } = advanceRefining(state, dtSec);
+      const { nextState, result, struck } = advancePaidRefining(state, dtSec);
       if (result) {
         const affix = result.inscription ? INSCRIPTION_MAP[result.inscription.id].name : null;
         set({ ...nextState, refiningResult: result,
@@ -695,7 +711,7 @@ const store = create<Session>((set, get) => ({
         set(nextState);
         if (struck) inkSynth.playThunder();
       }
-      if (struck) get().saveNow();
+      if (struck) persistWorld(get);
       return;
     }
     if (!previousTrial) return;
@@ -724,12 +740,12 @@ const store = create<Session>((set, get) => ({
         set({ tribulation: trial });
       }
     }
-    get().saveNow();
+    persistWorld(get);
   },
 
   trackDao: (id) => {
     set({ trackedDaoId: id, tracking: id ? 'dao' : 'main' });
-    get().saveNow();
+    persistWorld(get);
   },
 
   advanceDaoTier: (id) => {
@@ -743,7 +759,7 @@ const store = create<Session>((set, get) => ({
       logs: [makeLog('breakthrough', `大道破壁【${DAO_LADDER[id].tiers[tier - 1][0]}】。`), ...state.logs].slice(0, 40) });
     if (tier === 4) inkSynth.playSingularityAwaken();
     else inkSynth.playBreakthrough();
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -769,7 +785,7 @@ const store = create<Session>((set, get) => ({
           const patch = settleClosedDaoTrial(current, trial, encounter, result);
           if (patch) {
             set(patch);
-            get().saveNow();
+            persistWorld(get);
           }
         }
         options?.onEnd?.(result, proof);
@@ -784,7 +800,7 @@ const store = create<Session>((set, get) => ({
     const patch = startRefining(state, offer.relicId, 'silver', 'stones', Math.random, true);
     if (!patch) return false;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -792,7 +808,7 @@ const store = create<Session>((set, get) => ({
     const state = get();
     if (isBattleActive() || !swordTombBoonChoices(state).includes(id)) return false;
     set({ swordTrials: { ...state.swordTrials, tombBoons: [...state.swordTrials.tombBoons, id] } });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -802,7 +818,7 @@ const store = create<Session>((set, get) => ({
     const boundSwordSpirits = bindSwordSpirit(state, relic, spirit);
     if (!boundSwordSpirits) return false;
     set({ boundSwordSpirits, ...(spirit ? { tamedSwordSpirits: [...new Set([...state.tamedSwordSpirits, spirit])] } : {}) });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -811,7 +827,7 @@ const store = create<Session>((set, get) => ({
     const equippedGrimoire = toggleGrimoire(get(), id);
     if (!equippedGrimoire) return false;
     set({ equippedGrimoire });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -820,7 +836,7 @@ const store = create<Session>((set, get) => ({
     if (isBattleActive() || (!state.swordBreakerStance &&
       !swordCombat({ ...state, swordBreakerStance: true }, activeGearSets(state)).breaker)) return false;
     set({ swordBreakerStance: !state.swordBreakerStance });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -831,7 +847,7 @@ const store = create<Session>((set, get) => ({
     if (!activeSingularities) return false;
     set({ activeSingularities, bazaar: id === 'market_tycoon'
       ? syncTycoonOddity({ ...state, activeSingularities }) : state.bazaar });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -846,7 +862,7 @@ const store = create<Session>((set, get) => ({
     const state = get();
     if (state.pendingDestinyChoices.length > 0) {
       set({ lifeDoctrine: doctrine });
-      get().saveNow();
+      persistWorld(get);
       return;
     }
     if (canReincarnate(state) || canReturnToMortalRealm(state)) set({ nextLifeDoctrine: doctrine });
@@ -866,7 +882,7 @@ const store = create<Session>((set, get) => ({
       set({ ...next, ...inheritance, rewardedTalentKeystones: [...state.rewardedTalentKeystones, nodeId],
         ...queueCuratedPick({ ...state, ...next, ...inheritance }, TALENT_BRANCHES[node.branch].archetype) });
     } else set({ ...next, ...inheritance });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -874,7 +890,7 @@ const store = create<Session>((set, get) => ({
     const next = lightConstellation(get(), id);
     if (!next) return false;
     set(next);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -883,7 +899,7 @@ const store = create<Session>((set, get) => ({
     const next = setConstellationActive(get(), id, active);
     if (!next) return false;
     set(next);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -893,7 +909,7 @@ const store = create<Session>((set, get) => ({
     const next = socketStarCore(state, slot, id);
     if (!next || !validTalentConnections({ ...state, ...next })) return false;
     set(next);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -901,7 +917,7 @@ const store = create<Session>((set, get) => ({
     const next = saveTalentPreset(get(), slot, name);
     if (!next) return false;
     set(next);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -909,7 +925,7 @@ const store = create<Session>((set, get) => ({
     const next = renameTalentPreset(get(), slot, name);
     if (!next) return false;
     set(next);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -919,7 +935,7 @@ const store = create<Session>((set, get) => ({
     const next = applyTalentPreset(state, slot);
     if (!next) return false;
     set({ ...next, ...unlockCarriedProof({ ...state, ...next }) });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -927,7 +943,7 @@ const store = create<Session>((set, get) => ({
     const next = respecTalents(get());
     if (!next) return false;
     set(next);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -935,7 +951,7 @@ const store = create<Session>((set, get) => ({
     const next = convertDeductionToTalentPoint(get());
     if (!next) return false;
     set(next);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -993,14 +1009,15 @@ const store = create<Session>((set, get) => ({
     if (state.realmIndex < ARENA_UNLOCK_REALM || !arenaMasterUnlocked(state, masterId)) return false;
     const signed = activeArenaPacts(state, masterId, pacts);
     const next = recordMasterVictory(state, masterId, signed);
-    const clue = signed.length ? recordDaoActivity(state, 'gear_soul', [{ source: 'arena' }]) : {};
-    const traced = signed.length ? verifyWeaponClue({ ...state, ...clue }, 'arena') : {};
-    let aftermath = { ...state, ...next, ...clue, ...traced };
+    const paid = { ...state, ...next };
+    const clue = signed.length ? recordDaoActivity(paid, 'gear_soul', [{ source: 'arena' }]) : {};
+    const traced = signed.length ? verifyWeaponClue({ ...paid, ...clue }, 'arena') : {};
+    let aftermath = { ...paid, ...clue, ...traced };
     const streak = (state.daoEvidence.arenaWinStreak ?? 0) + 1;
     if (streak >= 2) aftermath = { ...aftermath, ...fallingStarClue(aftermath, 'arena') };
     set({ ...next, relicEssence: aftermath.relicEssence, daoClues: aftermath.daoClues, daoPity: aftermath.daoPity, ownedStarCores: aftermath.ownedStarCores,
       daoEvidence: { ...aftermath.daoEvidence, arenaWinStreak: streak } });
-    get().saveNow();
+    persistWorld(get);
     return !!next;
   },
 
@@ -1008,7 +1025,7 @@ const store = create<Session>((set, get) => ({
     const next = promoteSchoolRank(get(), gateId);
     if (!next) return false;
     set(next);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1017,7 +1034,7 @@ const store = create<Session>((set, get) => ({
     const next = joinSchool(state, id);
     if (!next) return false;
     set({ ...next, bazaar: addSchoolBazaarSlot({ ...state, ...next }, next.activeSchoolId) });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1026,7 +1043,7 @@ const store = create<Session>((set, get) => ({
     const next = claimSchoolTrial(state, trialId);
     if (!next) return false;
     set({ ...next, ...queueCuratedPick(state, SCHOOLS[state.activeSchoolId!].archetype) });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1034,7 +1051,7 @@ const store = create<Session>((set, get) => ({
     const next = resolveCuratedPick(get(), optionId);
     if (!next) return false;
     set(next);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1043,7 +1060,7 @@ const store = create<Session>((set, get) => ({
     const cost = state.wishArchetype ? WISH_CHANGE_SPIRIT : 0;
     if (state.wishArchetype === wishArchetype || state.realmIndex < 1 || state.spirit < cost) return false;
     set({ wishArchetype, spirit: state.spirit - cost });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1051,7 +1068,7 @@ const store = create<Session>((set, get) => ({
     const next = rerollBazaar(get(), payWith, Math.random, Date.now(), reserved);
     if (!next) return false;
     set(next);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1059,7 +1076,7 @@ const store = create<Session>((set, get) => ({
     const next = toggleLockBazaarSlot(get(), index);
     if (!next) return false;
     set(next);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1068,7 +1085,7 @@ const store = create<Session>((set, get) => ({
     const next = buyBazaarSlot(state, index);
     if (!next) return false;
     set(singularityActive(state, 'market_tycoon') ? { ...next, bazaar: syncTycoonOddity({ ...state, ...next }) } : next);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1076,7 +1093,7 @@ const store = create<Session>((set, get) => ({
     const draw = drawTreasurePool(get(), count, currency);
     if (!draw) return [];
     set(draw.nextState);
-    get().saveNow();
+    persistWorld(get);
     return draw.items;
   },
 
@@ -1084,7 +1101,7 @@ const store = create<Session>((set, get) => ({
     const next = setTreasureUp(get(), kind, id);
     if (!next) return false;
     set(next);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1092,7 +1109,7 @@ const store = create<Session>((set, get) => ({
     const exchange = exchangeHeavenShards(get(), kind, id);
     if (!exchange) return null;
     set(exchange.nextState);
-    get().saveNow();
+    persistWorld(get);
     return exchange.result;
   },
 
@@ -1100,12 +1117,12 @@ const store = create<Session>((set, get) => ({
     const soundEnabled = !get().soundEnabled;
     inkSynth.enabled = soundEnabled;
     set({ soundEnabled });
-    get().saveNow();
+    persistWorld(get);
   },
 
   toggleScreenShake: () => {
     set((state) => ({ screenShakeEnabled: !state.screenShakeEnabled }));
-    get().saveNow();
+    persistWorld(get);
   },
 
   manualMeditate: () => {
@@ -1125,7 +1142,7 @@ const store = create<Session>((set, get) => ({
     const updates = temperBody(get(), fraction);
     if (!updates) return false;
     set(updates);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1133,7 +1150,7 @@ const store = create<Session>((set, get) => ({
     const updates = myriadDeduce(get(), fraction);
     if (!updates) return false;
     set(updates);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1141,15 +1158,12 @@ const store = create<Session>((set, get) => ({
     const state = get();
     const opened = redeemLongevityChests(state, all, focus);
     if (!opened) return null;
-    const after = { ...state, ...opened.nextState };
-    const summary = state.pendingOfflineSummary;
-    const refreshed = summary && { ...summary, spiritStonesGained: summary.spiritStonesGained + opened.rewards.spiritStones,
-      relicEssenceGained: summary.relicEssenceGained + opened.rewards.relicEssence,
-      mutatedHerbs: { ...summary.mutatedHerbs, ...opened.rewards.mutatedHerbs } };
-    set({ ...opened.nextState, pendingOfflineSummary: refreshed
-      ? { ...summary!, diagnosis: diagnoseOfflineReturn(state, after, refreshed, computeDerivedStats(after)) }
-      : null });
-    get().saveNow();
+    // Opening a chest after returning is a separate transaction, not part
+    // of last night's harvest, inventory deltas or tower income.
+    if (!keepMoment(state, opened.nextState, patch => {
+      if (patch.longevityChests) noteChestRedemption(state.pendingOfflineSummary, opened.rewards);
+      set(patch);
+    })) return null;
     return opened.rewards;
   },
 
@@ -1158,7 +1172,7 @@ const store = create<Session>((set, get) => ({
     const patch = setGreaterMeridianRoute(get(), route);
     if (!patch) return false;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1218,7 +1232,7 @@ const store = create<Session>((set, get) => ({
     const patch = claimSideQuestStage(get(), id);
     if (!patch) return false;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1227,7 +1241,7 @@ const store = create<Session>((set, get) => ({
     const patch = appointChiefDisciple(get(), id);
     if (!patch) return false;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1250,7 +1264,7 @@ const store = create<Session>((set, get) => ({
         const current = get();
         if (result === 'victory' && state.saveEpoch === current.saveEpoch) {
           const patch = recordSectDefense(current, serial);
-          if (patch) { set(patch); get().saveNow(); }
+          if (patch) { set(patch); persistWorld(get); }
         }
         options?.onEnd?.(result);
       },
@@ -1265,7 +1279,7 @@ const store = create<Session>((set, get) => ({
         const current = get();
         if (state.saveEpoch !== current.saveEpoch) return;
         set(gauntletReward(current, roundsCleared, victory));
-        get().saveNow();
+        persistWorld(get);
       }, () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined, karmaBattleProfile(state), mode, {
         onDaoMoment: (moment) => { if (get().saveEpoch === state.saveEpoch) get().recordDaoCombat(moment); },
         onLawWitness: (id) => { if (get().saveEpoch === state.saveEpoch) get().attestLaw(id); },
@@ -1275,7 +1289,7 @@ const store = create<Session>((set, get) => ({
         if (current.saveEpoch !== state.saveEpoch) return;
         const streak = won ? (current.daoEvidence.arenaWinStreak ?? 0) + 1 : 0;
         set({ ...(streak >= 2 ? fallingStarClue(current, 'arena') : {}), daoEvidence: { ...current.daoEvidence, arenaWinStreak: streak } });
-        get().saveNow();
+        persistWorld(get);
       });
   },
 
@@ -1298,7 +1312,7 @@ const store = create<Session>((set, get) => ({
     const updates = overclockMeridian(get());
     if (!updates) return false;
     set(updates);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1321,7 +1335,7 @@ const store = create<Session>((set, get) => ({
       set(finishRite(state));
       inkSynth.playChime(4);
     }
-    get().saveNow();
+    persistWorld(get);
     return;
   },
 
@@ -1363,7 +1377,7 @@ const store = create<Session>((set, get) => ({
             const quality = current.realmIndex === 3 && !!proof && proof.hpFraction >= .35 && proof.manualCounters >= 2;
             set({ ...finishRite(current), goldenCoreCombatProof: current.goldenCoreCombatProof || quality });
           }
-          get().saveNow();
+          persistWorld(get);
         }
         options?.onEnd?.(result, proof);
       },
@@ -1380,7 +1394,7 @@ const store = create<Session>((set, get) => ({
     if (!defense) return;
     set({ spirit: defense.spirit, tribulation: defense.trial });
     inkSynth.playChime(3);
-    get().saveNow();
+    persistWorld(get);
   },
 
   dismissTribulationResult: () => set({ tribulationResult: null }),
@@ -1438,7 +1452,7 @@ const store = create<Session>((set, get) => ({
     const patch = expandCave(get());
     if (!patch) return false;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1456,7 +1470,7 @@ const store = create<Session>((set, get) => ({
       CAVE_BUILDING_MAP[placed.buildingId].footprint ? anchor : undefined;
     set({ caveGrid, ...recordCaveProof(state, caveGrid, movedWonder), spiritStones: state.spiritStones - cost,
       mainQuest: rememberCaveGeneration(state, caveGrid) });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1479,7 +1493,7 @@ const store = create<Session>((set, get) => ({
     set({ caveGrid, ...proof, ...(freeWonder ? { daoEvidence: { ...proof.daoEvidence, carriedProofSpent: true } } : {}),
       ...(boundStones ? { sectLegacySupplies: { ...state.sectLegacySupplies, stones: state.sectLegacySupplies.stones - boundStones } } : {}),
       spiritStones: state.spiritStones - costStones, mainQuest: rememberCaveGeneration(state, caveGrid) });
-    if (freeWonder || boundStones) get().saveNow();
+    if (freeWonder || boundStones) persistWorld(get);
     return true;
   },
 
@@ -1494,7 +1508,7 @@ const store = create<Session>((set, get) => ({
       caveGrid[clue.anchor.row][clue.anchor.col].buildingId === moved.buildingId &&
       state.caveGrid[clue.anchor.row][clue.anchor.col] !== caveGrid[clue.anchor.row][clue.anchor.col] ? clue.anchor : undefined;
     set({ caveGrid, ...recordCaveProof(state, caveGrid, movedWonder), mainQuest: rememberCaveGeneration(state, caveGrid) });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1529,7 +1543,7 @@ const store = create<Session>((set, get) => ({
     const caveBlueprint = captureCaveBlueprint(state);
     if (!caveBlueprint) return;
     set({ caveBlueprint, logs: [makeLog('info', '已将当世洞府排布铭入跨世阵图。'), ...state.logs].slice(0, 40) });
-    get().saveNow();
+    persistWorld(get);
   },
 
   rebuildCaveBlueprint: () => {
@@ -1538,7 +1552,7 @@ const store = create<Session>((set, get) => ({
     if (!restored) return;
     const { restored: count, cost, ...updates } = restored;
     set({ ...updates, mainQuest: rememberCaveGeneration(state, updates.caveGrid), logs: [makeLog('info', `阵图复原 ${count} 格，耗用 ${cost} 灵石。`), ...state.logs].slice(0, 40) });
-    get().saveNow();
+    persistWorld(get);
   },
 
   tendCave: (action) => {
@@ -1546,7 +1560,7 @@ const store = create<Session>((set, get) => ({
     const patch = tendCave(state, action, action.type === 'gather' ? computeDerivedStats(state).farmMutationBonus : undefined);
     if (!patch) return false;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1564,7 +1578,7 @@ const store = create<Session>((set, get) => ({
       logs: [makeLog('breakthrough', `封装第 ${core.generation} 代掌中洞天，道韵 +${essence}。`), ...state.logs].slice(0, 40),
     });
     inkSynth.playBreakthrough();
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1574,7 +1588,7 @@ const store = create<Session>((set, get) => ({
     if (!caveGrid) return false;
     set({ caveGrid, ...recordCaveProof(state, caveGrid), mainQuest: rememberQuest(rememberCaveGeneration(state, caveGrid), 'place_pocket') });
     inkSynth.playChime(4);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1582,7 +1596,7 @@ const store = create<Session>((set, get) => ({
     const caveGrid = stowPocketCore(get(), row, col);
     if (!caveGrid) return false;
     set({ caveGrid });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1596,7 +1610,7 @@ const store = create<Session>((set, get) => ({
       logs: [makeLog('breakthrough', `领悟天道法则【${LAW_MAP[id].name}】。`), ...state.logs].slice(0, 40),
     });
     inkSynth.playBreakthrough();
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1606,7 +1620,7 @@ const store = create<Session>((set, get) => ({
     if (!updates) return false;
     set({ ...updates, mainQuest: updates.equippedLaws.includes(id) ? rememberQuest(state.mainQuest, 'weave_law') : state.mainQuest });
     inkSynth.playChime(4);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1638,7 +1652,7 @@ const store = create<Session>((set, get) => ({
     const state = get();
     if (id !== null && (!alchemyFireUnlocked(state) || !state.spiritFires.includes(id))) return false;
     set({ spiritFire: id });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1646,7 +1660,7 @@ const store = create<Session>((set, get) => ({
     const battlePillSlots = equipBattlePill(get(), slot, id);
     if (!battlePillSlots) return false;
     set({ battlePillSlots });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1655,7 +1669,7 @@ const store = create<Session>((set, get) => ({
     const { effects, pills, spent } = prepareBattleMedicine(state);
     if (spent.length) {
       set({ pills, logs: [makeLog('alchemy', `战前服下 ${spent.map((id) => PILL_MAP[id].name).join('、')}。`), ...state.logs].slice(0, 40) });
-      get().saveNow();
+      persistWorld(get);
     }
     return effects;
   },
@@ -1668,7 +1682,7 @@ const store = create<Session>((set, get) => ({
     if (!patch) return false;
     set(patch);
     inkSynth.playForge();
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1676,7 +1690,7 @@ const store = create<Session>((set, get) => ({
     const patch = chooseRelicReforge(get(), accept);
     if (!patch) return false;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1686,11 +1700,11 @@ const store = create<Session>((set, get) => ({
     set((s) => ({ alchemy: { ...s.alchemy, selectedRecipeId: pillId,
       ...(s.alchemy.entrusted && s.alchemy.selectedRecipeId !== pillId ? { entrusted: false, autoCraft: false } : {}),
     } }));
-    get().saveNow();
+    persistWorld(get);
   },
   toggleAutoCraft: () => {
     set((s) => ({ alchemy: { ...s.alchemy, autoCraft: !s.alchemy.autoCraft, entrusted: false } }));
-    get().saveNow();
+    persistWorld(get);
   },
 
   craftPillNow: (signature) => {
@@ -1705,7 +1719,7 @@ const store = create<Session>((set, get) => ({
       const warm = signature ? { ...state.alchemy.batch, fireMode, signature } : state.alchemy.batch;
       const batch = takeOverWarmBatch(warm, stats.alchemyQualityBonus, cave, stats.furnaceSpeed);
       set({ alchemy: { ...state.alchemy, batch, autoCraft: false, entrusted: false } });
-      get().saveNow();
+      persistWorld(get);
       return;
     }
     if (!state.unlockedSystems.includes('alchemy') || state.alchemy.batch || !isKnownRecipe(recipe, state.learnedRecipes)) return;
@@ -1724,7 +1738,7 @@ const store = create<Session>((set, get) => ({
       logs: [makeLog('alchemy', `投药入炉，开始炼制【${recipe.name}】。`), ...state.logs].slice(0, 40),
     });
     inkSynth.playChime(2);
-    get().saveNow();
+    persistWorld(get);
   },
 
   experimentPill: (first, second) => {
@@ -1739,7 +1753,7 @@ const store = create<Session>((set, get) => ({
     set({ ...(batch !== trial ? { daoEvidence: { ...state.daoEvidence, carriedProofSpent: true } } : {}),
       herbs: started.herbs, alchemy: { ...state.alchemy, batch } });
     inkSynth.playChime(2);
-    get().saveNow();
+    persistWorld(get);
   },
 
   suppressFurnaceWithSpirit: () => {
@@ -1775,7 +1789,7 @@ const store = create<Session>((set, get) => ({
       logs: [makeLog('alchemy', message), ...state.logs].slice(0, 40),
     });
     inkSynth.playBreakthrough();
-    get().saveNow();
+    persistWorld(get);
   },
 
   consumePill: (pillId, count = 1) => {
@@ -1801,14 +1815,14 @@ const store = create<Session>((set, get) => ({
         logs: [makeLog('alchemy', `吞服【${pill.name}】×${amount}${qiPart}${spiritPart}，当前丹毒 ${Math.floor(effect.nextToxicity)} 层。`), ...state.logs].slice(0, 40),
       };
     });
-    get().saveNow();
+    persistWorld(get);
   },
 
   trackGearSet: (trackedGearSetId) => set({ trackedGearSetId }),
 
   setGearFocusPath: (gearFocusPath) => {
     set({ gearFocusPath });
-    get().saveNow();
+    persistWorld(get);
   },
 
   setNatalWeapon: (relicId) => {
@@ -1816,7 +1830,7 @@ const store = create<Session>((set, get) => ({
     if (!patch) return false;
     set(patch);
     inkSynth.playChime(4);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1825,7 +1839,7 @@ const store = create<Session>((set, get) => ({
     if (!patch) return false;
     set(patch);
     inkSynth.playForge();
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1834,7 +1848,7 @@ const store = create<Session>((set, get) => ({
     if (!patch) return false;
     set(afterDissolution(get(), patch));
     inkSynth.playForge();
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1852,7 +1866,7 @@ const store = create<Session>((set, get) => ({
     const patch = toggleLockAffix(get(), relicId, index);
     if (!patch) return false;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1861,7 +1875,7 @@ const store = create<Session>((set, get) => ({
     if (!patch) return false;
     set(patch);
     inkSynth.playChime(3);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1870,7 +1884,7 @@ const store = create<Session>((set, get) => ({
     if (!patch) return false;
     set(patch);
     inkSynth.playChime(4);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1879,7 +1893,7 @@ const store = create<Session>((set, get) => ({
     if (!patch) return false;
     set(patch);
     inkSynth.playChime(5);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1897,14 +1911,14 @@ const store = create<Session>((set, get) => ({
     if (star || fusion) proof = { daoEvidence: { ...next, ...(star ? { constellationTriggered: true } : {}), ...(fusion ? { fusionTriggered: true } : {}) } };
     if (!proof.daoEvidence && !activity.daoClues && !activity.daoPity) return;
     set({ ...proof, ...activity });
-    get().saveNow();
+    persistWorld(get);
   },
 
   attestLaw: (id) => {
     const patch = recordLawProof(get(), [id]);
     if (!patch.daoEvidence) return;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
   },
 
   recordWeaponForm: (form, combo = false) => {
@@ -1920,7 +1934,7 @@ const store = create<Session>((set, get) => ({
     if (forms.includes(form) && !started) return undefined;
     set({ daoEvidence: { ...e, weaponForms: [...new Set([...forms, form])],
       combatCombos: key && started ? [...combos, key] : combos } });
-    get().saveNow();
+    persistWorld(get);
     return started ? link?.name : undefined;
   },
 
@@ -1944,7 +1958,7 @@ const store = create<Session>((set, get) => ({
     const state = get();
     if (!state.ownedRelics.includes(relicId) || state.mainQuest.inspect_sword) return;
     set({ mainQuest: rememberQuest(state.mainQuest, 'inspect_sword') });
-    get().saveNow();
+    persistWorld(get);
   },
 
   unlockTechnique: (techId) => {
@@ -1961,7 +1975,7 @@ const store = create<Session>((set, get) => ({
       mainQuest: rememberTechnique(state.mainQuest, equippedTechniques),
       logs: [makeLog('loot', `参悟功法【${tech.name}】并收录《万象仙录》！`), ...state.logs].slice(0, 40),
     });
-    get().saveNow();
+    persistWorld(get);
   },
 
   toggleEquipTechnique: (techId) => {
@@ -1982,7 +1996,7 @@ const store = create<Session>((set, get) => ({
     const patch = displayCurio(get(), id, active);
     if (!patch) return false;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1990,7 +2004,7 @@ const store = create<Session>((set, get) => ({
     const patch = synthesizeRecipe(get(), id);
     if (!patch) return false;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -1998,7 +2012,7 @@ const store = create<Session>((set, get) => ({
     const patch = claimCodexMilestone(get(), entries);
     if (!patch) return false;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2007,7 +2021,7 @@ const store = create<Session>((set, get) => ({
     const next = equipRelicSlot(get(), slot, relicId);
     if (!next) return false;
     set(next);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2023,7 +2037,7 @@ const store = create<Session>((set, get) => ({
 
   toggleTowerAuto: () => {
     set(({ towerAuto }) => ({ towerAuto: { ...towerAuto, enabled: !towerAuto.enabled } }));
-    get().saveNow();
+    persistWorld(get);
   },
 
   retryTowerAuto: () => {
@@ -2031,12 +2045,34 @@ const store = create<Session>((set, get) => ({
     const block = towerPowerBlock(towerAuto, bestTowerWave, towerWorldLimit(ascensionCount > 0, immortalRank));
     if (!block) return;
     set({ towerAuto: retryTowerPush(towerAuto, block.wave) });
-    get().saveNow();
+    persistWorld(get);
   },
 
+  // Old hosts reported up to one five-floor segment in one callback. Modern sessions
+  // use the verified towerActions closures exclusively. Never turn a reported jump into
+  // a new frontier grant or rebuild all thresholds at the destination.
   recordCombatProgress: (waveReached, loot, manual = false) => {
-    set(combatProgress(get(), waveReached, loot, manual));
-    get().saveNow();
+    const s = get();
+    if (s.towerInk.started || !Number.isSafeInteger(waveReached) || waveReached <= s.bestTowerWave ||
+      waveReached > towerWorldLimit(s.ascensionCount > 0, s.immortalRank)) return;
+    const historical = s.realmIndex > 0 ? (getRealmByIndex(s.realmIndex - 1).breakthroughReq.minTowerWave ?? 0) : 0;
+    if (!isBattleActive() && historical === 0 && !s.bestTowerWave && !s.towerPeakWave) return;
+    if (waveReached > Math.max(historical, s.bestTowerWave ? s.bestTowerWave + 5 : 1)) {
+      // Imported, previously owned echoes whose *old* threshold has independently been
+      // proved by the character's existing realm. No floor, purse or new identity is minted.
+      const restore = s.phantomRelicIds.filter(id => (RELIC_MAP[id]?.dropWave ?? Infinity) <= historical &&
+        (!RELIC_MAP[id].upperRealm || s.ascensionCount) && !excludedTowerRelics(s).has(id));
+      if (restore.length) { set(collectWithOrigin(s, restore, awardOrigin23(s, 'tower', String(historical), 'legacy-echo'))); s.saveNow(); }
+      return;
+    }
+    const old = manual && waveReached <= historical && waveReached > s.bestTowerWave + 1
+      ? RELICS.filter(r => towerRelicFloor(r.id) === waveReached && (!r.upperRealm || s.ascensionCount) &&
+        !excludedTowerRelics(s).has(r.id)).map(r => r.id) : [];
+    const correction = old.length ? collectWithOrigin(s, old, awardOrigin23(s, 'tower', String(waveReached), 'legacy-due')) : {};
+    const merged = { ...s, ...correction };
+    set({ ...correction, ...applyCombatProgress(merged, waveReached, loot, manual, false),
+      ...(old.length ? { lives: towerFinds(s, waveReached, old) } : {}) });
+    s.saveNow();
   },
 
   takeTowerEventReward: (reward, outcome, event) => {
@@ -2060,14 +2096,20 @@ const store = create<Session>((set, get) => ({
       } : {}),
       logs: [makeLog('loot', outcome), ...state.logs].slice(0, 40),
     });
-    get().saveNow();
+    persistWorld(get);
   },
 
   recordTowerBossDefeat: (wave, manual = false, doubleBreak = false) => {
-    const patch = bossDefeat(get(), wave, manual, doubleBreak);
+    const s = get();
+    if (s.towerInk.started || !Number.isSafeInteger(wave)) return;
+    // Having reached four is not evidence of defeating the fifth king. Older
+    // hosts may repair a fifth-floor right only when the attained realm proves it.
+    if (wave === 5 && !isBattleActive() && !s.towerManualFirstClears.includes(5) &&
+      (getRealmByIndex(s.realmIndex - 1).breakthroughReq.minTowerWave ?? 0) < 5) return;
+    const patch = bossDefeat(s, wave, manual, doubleBreak);
     if (!patch) return;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
   },
 
   claimLegacyTowerTreasures: () => {
@@ -2075,21 +2117,21 @@ const store = create<Session>((set, get) => ({
     const patch = towerRewardUpdate(state, state.towerPeakWave);
     if (!patch) return;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
   },
 
   chooseTowerStart: (wave) => {
     const state = get();
     if (wave === state.towerStartWave || (wave !== null && !checkpointUnlocked(wave, state.bestTowerWave, towerWorldLimit(state.ascensionCount > 0, state.immortalRank)))) return;
     set({ towerStartWave: wave });
-    get().saveNow();
+    persistWorld(get);
   },
 
   rememberSceneIntro: (scene) => {
     const state = get();
     if (scene !== state.activeTab || state.sceneIntrosSeen.includes(scene)) return;
     set({ sceneIntrosSeen: [...state.sceneIntrosSeen, scene] });
-    get().saveNow();
+    persistWorld(get);
   },
 
   spendEncounterStones: (cost) => {
@@ -2111,13 +2153,20 @@ const store = create<Session>((set, get) => ({
         ].slice(0, 40),
       };
     });
-    get().saveNow();
+    persistWorld(get);
   },
 
   resumeFromBackground: (hiddenSince) => {
     const state = get();
-    set(resumeCultivation({ ...state, lastSavedAt: hiddenSince }, Date.now(), state.pendingOfflineSummary, isTowerPaused()));
-    get().saveNow();
+    if (!Number.isFinite(hiddenSince)) return;
+    const prior = settledWake?.epoch === state.saveEpoch && state.lastSavedAt >= settledWake.through ? settledWake : null;
+    if (prior && hiddenSince <= prior.since) return;
+    const start = Math.max(hiddenSince, prior?.through ?? hiddenSince), end = Date.now();
+    if (end <= start) return;
+    keepMoment(state, resumeCultivation({ ...state, lastSavedAt: start }, end, state.pendingOfflineSummary, isTowerPaused()), patch => {
+      if (patch.lastSavedAt !== undefined) settledWake = { epoch: state.saveEpoch, since: hiddenSince, through: end };
+      set(patch);
+    });
   },
 
   dismissOfflineSummary: () => set({ pendingOfflineSummary: null }),
@@ -2143,7 +2192,7 @@ const store = create<Session>((set, get) => ({
         pendingOfflineSummary: summary,
       };
     });
-    get().saveNow();
+    persistWorld(get);
   },
 
   buyDaoUpgrade: (upgradeId) => {
@@ -2160,7 +2209,7 @@ const store = create<Session>((set, get) => ({
         daoUpgrades: { ...s.daoUpgrades, [upgradeId]: lv + 1 },
       };
     });
-    get().saveNow();
+    persistWorld(get);
   },
 
   toggleInheritedRelic: (id) => {
@@ -2169,7 +2218,7 @@ const store = create<Session>((set, get) => ({
     const selected = toggleBagSelection(state.inheritedRelicIds, state.ownedRelics, id, reincarnationBagLimits(state).relics);
     if (!selected) return;
     set({ inheritedRelicIds: selected, ...clearPlannedGift(state, id) });
-    get().saveNow();
+    persistWorld(get);
   },
 
   toggleInheritedStarCore: (id) => {
@@ -2177,7 +2226,7 @@ const store = create<Session>((set, get) => ({
     const selected = toggleBagSelection(state.inheritedStarCores, state.ownedStarCores, id, reincarnationBagLimits(state).cores);
     if (!selected) return;
     set({ inheritedStarCores: selected });
-    get().saveNow();
+    persistWorld(get);
   },
 
   toggleInheritedCurio: (id) => {
@@ -2185,14 +2234,14 @@ const store = create<Session>((set, get) => ({
     const selected = toggleBagSelection(state.inheritedCurios, state.ownedCurios, id, reincarnationBagLimits(state).curios);
     if (!selected) return;
     set({ inheritedCurios: selected });
-    get().saveNow();
+    persistWorld(get);
   },
 
   chooseInheritedSpiritFire: (id) => {
     const state = get();
     if (id && !state.spiritFires.includes(id)) return;
     set({ inheritedSpiritFire: id });
-    get().saveNow();
+    persistWorld(get);
   },
 
   performReincarnation: (trialId = null, calamityLevel = 0) => {
@@ -2213,14 +2262,14 @@ const store = create<Session>((set, get) => ({
       activeTab: 'meridian',
       logs: [makeLog('prestige', '先天命格已定，携前世图鉴与护道法宝重踏仙途！'), ...s.logs].slice(0, 40),
     }));
-    get().saveNow();
+    persistWorld(get);
   },
 
   rerollDestinyChoices: () => {
     const next = rerollDestinyChoices(get());
     if (!next) return false;
     set(next);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2230,7 +2279,7 @@ const store = create<Session>((set, get) => ({
     if (!next) return false;
     set({ ...next, activeTab: 'meridian',
       logs: [makeLog('prestige', `以历世道果钦定命格【${DESTINY_MAP[id].name}】。`), ...state.logs].slice(0, 40) });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2238,8 +2287,8 @@ const store = create<Session>((set, get) => ({
     const state = get();
     const clones = assignClone(state, slot, job);
     if (!clones) return;
-    set({ clones, ...(job !== 'idle' ? { mainQuest: rememberQuest(state.mainQuest, 'dispatch_clone') } : {}) });
-    get().saveNow();
+    keepMoment(state, { clones, mainQuest: nascentCloneProgress({ ...state, clones }) === 2
+      ? rememberQuest(state.mainQuest, 'dispatch_clone') : state.mainQuest }, set);
   },
 
   settleJourney: (serial, decision) => {
@@ -2254,7 +2303,7 @@ const store = create<Session>((set, get) => ({
     set({ ...result.nextState, ...market, ...trace,
       ...(chosen ? { daoEvidence: { ...state.daoEvidence, journeyChoice: true } } : {}), mainQuest: rememberQuest(state.mainQuest, 'journey_letter'), logs: [makeLog('loot', result.text), ...state.logs].slice(0, 40) });
     inkSynth.playChime(4);
-    get().saveNow();
+    persistWorld(get);
   },
 
   forgeAncientRelic: () => {
@@ -2262,7 +2311,7 @@ const store = create<Session>((set, get) => ({
     const forged = forgeFragmentRelic(state);
     if (!forged) return;
     set({ ...forged, logs: [makeLog('loot', '合成古宝【巡天道印】。'), ...state.logs].slice(0, 40) });
-    get().saveNow();
+    persistWorld(get);
   },
 
   establishSect: (name) => {
@@ -2271,7 +2320,7 @@ const store = create<Session>((set, get) => ({
     if (!updates) return;
     set({ ...updates, logs: [makeLog('breakthrough', `开山立宗，【${updates.sect.name}】告成。`), ...state.logs].slice(0, 40) });
     inkSynth.playBreakthrough();
-    get().saveNow();
+    persistWorld(get);
   },
 
   recruitSectDisciple: () => {
@@ -2279,7 +2328,7 @@ const store = create<Session>((set, get) => ({
     const entry = recruitDisciple(state);
     if (!entry) return;
     set({ ...entry.nextState, logs: [makeLog('info', `【${entry.disciple.name}】拜入宗门。`), ...state.logs].slice(0, 40) });
-    get().saveNow();
+    persistWorld(get);
   },
 
   ensureSectRecruitPool: () => {
@@ -2294,7 +2343,7 @@ const store = create<Session>((set, get) => ({
         freeRecruitRefreshes: state.sect.freeRecruitRefreshes ?? 1,
       },
     });
-    get().saveNow();
+    persistWorld(get);
   },
 
   refreshSectRecruitPool: (payment, biasRoot) => {
@@ -2303,7 +2352,7 @@ const store = create<Session>((set, get) => ({
     if (!updates) return false;
     set(updates);
     inkSynth.playChime(2);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2314,7 +2363,7 @@ const store = create<Session>((set, get) => ({
     const tag = (entry.disciple.tier ?? 'inner') === 'inner' ? '列为内门真传' : '入外门执事';
     set({ ...entry.nextState, logs: [makeLog('info', `【${entry.disciple.name}】拜入山门，${tag}。`), ...state.logs].slice(0, 40) });
     inkSynth.playChime(4);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2329,7 +2378,7 @@ const store = create<Session>((set, get) => ({
       logs: [makeLog('info', `【${target?.name ?? '弟子'}】${tier === 'inner' ? '晋升内门真传' : '退居外门执事'}。`), ...state.logs].slice(0, 40),
     });
     inkSynth.playChime(tier === 'inner' ? 4 : 2);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2346,7 +2395,7 @@ const store = create<Session>((set, get) => ({
       logs: [makeLog('info', `【${res.disciple.name}】拜别山门、放归红尘${giftNote}。`), ...state.logs].slice(0, 40),
     });
     inkSynth.playChime(1);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2356,7 +2405,7 @@ const store = create<Session>((set, get) => ({
     if (!sect) return false;
     set({ sect, logs: [makeLog('info', '已按灵根与天赋重新统筹外门四堂差事。'), ...state.logs].slice(0, 40) });
     inkSynth.playChime(3);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2369,7 +2418,7 @@ const store = create<Session>((set, get) => ({
     const note = newTrait ? `【${target?.name ?? '弟子'}】道心洗炼有成，重悟新天赋。` : `【${target?.name ?? '弟子'}】洗髓问心，仍守本心不变。`;
     set({ ...updates, logs: [makeLog('info', note), ...state.logs].slice(0, 40) });
     inkSynth.playChime(newTrait ? 5 : 2);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2377,7 +2426,7 @@ const store = create<Session>((set, get) => ({
     const sect = assignDisciple(get(), id, job);
     if (!sect) return;
     set({ sect });
-    get().saveNow();
+    persistWorld(get);
   },
 
   infuseSectDisciple: (id) => {
@@ -2385,7 +2434,7 @@ const store = create<Session>((set, get) => ({
     if (!updates) return;
     set(updates);
     inkSynth.playChime(5);
-    get().saveNow();
+    persistWorld(get);
   },
 
   dispatchVeinExpedition: (veinId, discipleId) => {
@@ -2394,7 +2443,7 @@ const store = create<Session>((set, get) => ({
     const sect = startExpedition(state, veinId, discipleId);
     if (!sect) return;
     set({ sect });
-    get().saveNow();
+    persistWorld(get);
   },
 
   setSectLesson: (id, choice) => {
@@ -2439,7 +2488,7 @@ const store = create<Session>((set, get) => ({
       lesson.supply = supply ?? undefined;
     }
     set({ ...patch, sectTeaching: { ...state.sectTeaching, [id]: lesson } });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2448,7 +2497,7 @@ const store = create<Session>((set, get) => ({
     const disciple = sectEntrants(state).find((member) => member.id === id);
     if (isBattleActive() || !disciple || !canInscribeSectStele(state, disciple)) return false;
     set({ sectSteles: [...state.sectSteles, inscribeSectStele(state, disciple)] });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2456,7 +2505,7 @@ const store = create<Session>((set, get) => ({
     const patch = claimSectLegacy(get());
     if (!patch) return false;
     set(patch);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2465,7 +2514,7 @@ const store = create<Session>((set, get) => ({
     const elders = state.sectLegacyElders;
     if (!sectLegacyElderChoices(state).some((stele) => stele.id === id) || (!elders.includes(id) && elders.length >= 2)) return false;
     set({ sectLegacyElders: elders.includes(id) ? elders.filter((elder) => elder !== id) : [...elders, id] });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2473,7 +2522,7 @@ const store = create<Session>((set, get) => ({
     const state = get();
     if (isBattleActive() || !['regular', 'champion', 'challenge'].includes(kind) || !canStartSectTournament(state, kind, veinId)) return false;
     set({ sectTournament: createSectTournament(kind, veinId) });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2487,7 +2536,7 @@ const store = create<Session>((set, get) => ({
       (meet.kind !== 'challenge' && meet.results.length === 0 && ids[0] !== state.chiefDiscipleId))) return false;
     const frozen = meet.bout ? { sectTournament: meet } : prepareSectBout(state, meet, lineup);
     set({ ...frozen, ...settleSectExchange({ ...state, ...frozen }, frozen.sectTournament, tactic, stratagem) });
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2495,7 +2544,7 @@ const store = create<Session>((set, get) => ({
     const state = get();
     if (state.sectTournament?.status !== 'active') return false;
     set(finishMeet(state, state.sectTournament, false));
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2506,7 +2555,7 @@ const store = create<Session>((set, get) => ({
     sectRtsTransactions.set(launch, state.saveEpoch);
     if (launch.supply) {
       set(spendSectSupplies(state, [launch.supply]));
-      get().saveNow();
+      persistWorld(get);
     }
     return true;
   },
@@ -2531,7 +2580,7 @@ const store = create<Session>((set, get) => ({
       updates.logs = [makeLog('loot', `${action}【${rtsMapName(launch.mapId)}】。${honor}`), ...state.logs].slice(0, 40);
     }
     set(updates);
-    get().saveNow();
+    persistWorld(get);
     return rewards;
   },
 
@@ -2541,14 +2590,14 @@ const store = create<Session>((set, get) => ({
     if (!updates) return;
     set({ ...updates, logs: [makeLog('loot', `法相降临，夺得【${VEIN_MAP[state.sect.expedition!.veinId].name}】。`), ...state.logs].slice(0, 40) });
     inkSynth.playBreakthrough();
-    get().saveNow();
+    persistWorld(get);
   },
 
   withdrawSectExpedition: () => {
     const state = get();
     if (!state.sect.expedition) return;
     set({ sect: { ...state.sect, expedition: null } });
-    get().saveNow();
+    persistWorld(get);
   },
 
   beginRefinement: (relicId, tierId, payment) => {
@@ -2558,7 +2607,7 @@ const store = create<Session>((set, get) => ({
     if (!updates) return;
     set(updates);
     inkSynth.playChime(1);
-    get().saveNow();
+    persistWorld(get);
   },
 
   defendRefinement: (guard) => {
@@ -2566,7 +2615,7 @@ const store = create<Session>((set, get) => ({
     if (!updates) return;
     set(updates);
     inkSynth.playChime(3);
-    get().saveNow();
+    persistWorld(get);
   },
 
   dismissRefinementResult: () => set({ refiningResult: null }),
@@ -2576,7 +2625,7 @@ const store = create<Session>((set, get) => ({
     if (state.ascensionTrial || (state.realmIndex < MAHAYANA_REALM_INDEX && !state.ascensionCount) ||
       (choice && !validEpochInheritance(state, choice))) return;
     set({ epochInheritance: choice, ...(choice?.kind === 'relic' && clearPlannedGift(state, choice.id)) });
-    get().saveNow();
+    persistWorld(get);
   },
 
   beginAscension: () => {
@@ -2585,7 +2634,7 @@ const store = create<Session>((set, get) => ({
     if (!trial) return false;
     set({ ascensionTrial: trial });
     inkSynth.playChime(1);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2594,7 +2643,7 @@ const store = create<Session>((set, get) => ({
     if (!defense) return;
     set(defense);
     inkSynth.playChime(3);
-    get().saveNow();
+    persistWorld(get);
   },
 
   dismissAscensionResult: () => set({ ascensionResult: null, realmCelebration: null }),
@@ -2614,7 +2663,7 @@ const store = create<Session>((set, get) => ({
     if (!upgrades) return false;
     set({ ...upgrades, logs: [makeLog('prestige', `铭入上界天赋【${IMMORTAL_TALENT_MAP[id].name}】。`), ...state.logs].slice(0, 40) });
     inkSynth.playChime(5);
-    get().saveNow();
+    persistWorld(get);
     return true;
   },
 
@@ -2635,7 +2684,7 @@ const store = create<Session>((set, get) => ({
   importSaveBase64: (code) => {
     const validated = readGameBackup(code)?.state;
     if (!validated) return false;
-    const next = resumeSnapshot(validated);
+    const next = openImportedClock(validated, code, resumeSnapshot);
     if (!next) return false;
     const saveStatus = saveSession.write(serializeSave(next, next.lastSavedAt), true);
     if (saveStatus !== 'ready') {

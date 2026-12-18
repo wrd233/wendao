@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { inkSynth } from '../audio/inkSynth';
+import { MAIN_QUEST, type MainQuestProgress } from '../data/mainQuest';
 import { REALMS } from '../data/realms';
 import { previewChapterReward } from '../engine/chapterRewards';
-import { recordStoryVictory } from '../engine/questEngine';
+import { mainQuestView, recordStoryVictory, storyGoalProgress } from '../engine/questEngine';
 import { createInitialState, parseSave, SAVE_KEY } from '../engine/saveEngine';
 import type { GameState } from '../types/game';
 import { saveSession } from './saveSession';
@@ -250,4 +251,75 @@ it('rechecks a real successful small breakthrough rather than offering the old r
   store.setState(after.state); get().attemptBreakthrough();
   expect(get()).toMatchObject({realmIndex:1,realmSubStage:1});
   expect(get().qi).toBeLessThan(after.state.qi);
+});
+
+
+describe('two witnessed clone roles', () => {
+  const target = { kind: 'fixed', id: 'dispatch_clone' } as const;
+  function start(status?: 'claimed' | 'complete') {
+    const prior: MainQuestProgress = {};
+    for (const { id } of MAIN_QUEST) {
+      if (id === 'dispatch_clone') break;
+      prior[id] = 'claimed';
+    }
+    if (status) prior.dispatch_clone = status;
+    store.setState({ ...createInitialState(T, () => 0.5), realmIndex: 5, unlockedSystems: REALMS[5].unlocksSystems, mainQuest: prior });
+  }
+
+  it('requires concurrent travel and support, saves the earned fact, and permits just one claim', async () => {
+    start();
+    get().assignCloneJob(0, 'travel');
+    expect(storyGoalProgress(get(), 'dispatch_clone')).toEqual([1, 2]);
+    expect(mainQuestView(get())).toMatchObject({ current: 1, required: 2, ready: false });
+    expect((await get().settleQuestReward(target)).ok).toBe(false);
+    get().assignCloneJob(1, 'travel');
+    expect(get().mainQuest.dispatch_clone).toBeUndefined();
+    get().assignCloneJob(0, 'idle');
+    get().assignCloneJob(1, 'idle');
+    expect(storyGoalProgress(get(), 'dispatch_clone')).toEqual([0, 2]);
+    get().assignCloneJob(0, 'furnace');
+    get().assignCloneJob(1, 'travel');
+    expect(get().mainQuest.dispatch_clone).toBe('complete');
+    get().assignCloneJob(1, 'idle');
+    const saved = parseSave(memory.get(SAVE_KEY)!, Date.now())!;
+    expect(saved.mainQuest.dispatch_clone).toBe('complete');
+    expect(saved.clones.slots.map(({ job }) => job)).toEqual(['furnace', 'idle', 'idle']);
+    store.setState(saved);
+    const stones = get().spiritStones;
+    expect((await get().settleQuestReward(target)).ok).toBe(true);
+    expect(get().spiritStones).toBe(stones + 100);
+    expect((await get().settleQuestReward(target)).reason).toBe('already-claimed');
+    expect(get().spiritStones).toBe(stones + 100);
+  });
+
+  it('only counts unlocked seats and accepts a legitimate third-seat assignment', () => {
+    start();
+    get().assignCloneJob(0, 'travel');
+    get().assignCloneJob(2, 'tower');
+    expect(get().clones.slots[2].job).toBe('idle');
+    expect(storyGoalProgress(get(), 'dispatch_clone')).toEqual([1, 2]);
+    store.setState({ daoUpgrades: { ...get().daoUpgrades, dao_clone_slot: 1 } });
+    get().assignCloneJob(2, 'tower');
+    expect(get().clones.slots[2].job).toBe('tower');
+    expect(get().mainQuest.dispatch_clone).toBe('complete');
+  });
+
+  it('does not award two-role credit or change the active job after losing the saved slot', () => {
+    start();
+    get().assignCloneJob(0, 'travel');
+    const before = get().clones;
+    memory.set(SAVE_KEY, 'newer save written by a different tab');
+    get().assignCloneJob(1, 'tower');
+    expect(get().saveStatus).toBe('stale');
+    expect(get().clones).toEqual(before);
+    expect(storyGoalProgress(get(), 'dispatch_clone')).toEqual([1, 2]);
+    expect(memory.get(SAVE_KEY)).toBe('newer save written by a different tab');
+  });
+
+  it.each(['complete', 'claimed'] as const)('does not revoke an existing %s right when jobs change', async (status) => {
+    start(status);
+    get().assignCloneJob(0, 'tower');
+    expect(get().mainQuest.dispatch_clone).toBe(status);
+    expect((await get().settleQuestReward(target)).ok).toBe(status === 'complete');
+  });
 });

@@ -7,6 +7,7 @@ import { VEIN_MAP } from '../data/sect';
 import { PILL_MAP } from '../data/pills';
 import { suppressionYield } from './towerSuppression';
 import { diagnoseOfflineReturn } from './offlineReturnEngine';
+import { closeReturn } from './returnLedger/boundary';
 import { canSetRetreatIntent, swordVaultBonuses } from './sinkEngine';
 import { advanceLivingTower, economySideRoutes, towerProbe } from './towerAutoEngine';
 import { advanceStarIdle } from './talentEngine';
@@ -39,11 +40,12 @@ import { effectiveDropRate, effectiveSweepWave, hyperbolic } from './mathCurves'
 import { recordMeridianUse, settleMeridianCultivation } from './meridianEngine';
 import { advanceSect, emptySectReport } from './sectEngine';
 import { sectElderSpeed } from './sectLegacyEngine';
-import { advanceRefining } from './refiningEngine';
+import { advancePaidRefining } from './returnLedger/strike';
 import { completePracticeTrial } from './trialEngine';
 import { overflowTemper, relicSpiritLevel, dewBonus, toxicityDecayPerSec, warmRelic } from './progressionEngine';
 import { rememberPillBrewed } from './questEngine';
-import { collectRelics } from './equipmentCollection';
+import { awardOrigin23, collectWithOrigin } from './battleRewards/origin23';
+import { excludedTowerRelics } from './battleRewards/tower';
 import { calamityTokenReward } from './karmaEngine';
 
 export const OFFLINE_NOTICE_SEC = 600;
@@ -261,7 +263,8 @@ function sweep(s: GameState, stats: Stats, dt: number, sides: number, clock: Idl
   const tokens = (n: number) => wave < SWEEP_TOKEN_MIN_WAVE ? 0 :
     Math.floor(calamityTokenReward(Math.floor(n / SWEEP_RUNS_PER_TOKEN) * marketTokenMultiplier(s), s.calamityLevel) * school);
   const forage = towerHerbs(wave, !!s.ascensionCount);
-  const owned = new Set(s.ownedRelics.filter(id => !s.phantomRelicIds.includes(id)));
+  const owned = excludedTowerRelics(s);
+  let dropSerial = 0;
   const drops: string[] = [];
   let pity = s.sweepRelicPity;
   let remnants = 0;
@@ -281,6 +284,7 @@ function sweep(s: GameState, stats: Stats, dt: number, sides: number, clock: Idl
       const picked = rollUpperRelic(s, wave, owned, guaranteed ? 1 : .14, trial) ?? candidates[Math.floor(trial() * candidates.length)];
       if (picked) {
         drops.push(picked.id);
+        dropSerial = serial; // at most one grant in this settlement: clock.drops fences later runs
         owned.add(picked.id);
         clock.drops++;
         continue;
@@ -302,7 +306,7 @@ function sweep(s: GameState, stats: Stats, dt: number, sides: number, clock: Idl
     daoEssence: creditDaoEssence(s.daoEssence, essence * stats.tower.offlineRate * school),
     relicEssence: s.relicEssence + remnants * (20 + Math.floor(.6 * effectiveSweepWave(wave))),
     reforgeStones: s.reforgeStones + remnants,
-    ...(drops.length ? collectRelics(s, drops) : {}),
+    ...(drops.length ? collectWithOrigin(s, drops, awardOrigin23(s, 'sweep', String(wave), dropSerial)) : {}),
   };
 }
 
@@ -569,8 +573,9 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
     if (securedVeinId) apply({ logs: [makeLog('loot', '弟子攻占【' + VEIN_MAP[securedVeinId].name + '】。'), ...s.logs].slice(0, 40) });
     if (contestedVeinId) apply({ logs: [makeLog('info', '【' + VEIN_MAP[contestedVeinId].name + '】遇强敌，等候法相降临。'), ...s.logs].slice(0, 40) });
   } else {
-    // The separate V20 lightning ritual still counts only whole unattended seconds.
-    const refining = advanceRefining(s, Math.floor(effectiveSec));
+    // The paid ritual already persists its fractional strike clock. Do not discard
+    // part of a strike at a save boundary or round other production clocks up.
+    const refining = advancePaidRefining(s, effectiveSec);
     summary.refining = refining.result;
     apply(refining.nextState);
     if (refining.result && summary.elapsedSec < OFFLINE_NOTICE_SEC) apply({ refiningResult: refining.result });
@@ -591,7 +596,8 @@ export function advanceIdleProduction(state: GameState, dtSec: number, towerPaus
 export function calculateOfflineProgress(state: GameState, rawElapsedSec: number, random?: () => number,
   towerPaused = false): OfflineApplyResult {
   const elapsedSec = Number.isFinite(rawElapsedSec) ? Math.max(0, rawElapsedSec) : 0;
-  const summary = report(state, elapsedSec, Math.min(elapsedSec, offlineEfficiencyCap(state)));
+  const cap = offlineEfficiencyCap(state);
+  const summary = report(state, elapsedSec, Math.min(elapsedSec, cap));
   const nextState = produce(state, summary, towerPaused, false, random);
   if (elapsedSec) {
     nextState.longevityChestProgressSec = summary.longevityChestProgressSec;
@@ -630,5 +636,7 @@ export function calculateOfflineProgress(state: GameState, rawElapsedSec: number
   summary.timeDewGained = after.timeDew - state.timeDew;
   summary.daoEssenceGained = after.daoEssence - state.daoEssence;
   summary.newCodexUnlocked = after.discoveredCodex.filter(id => !state.discoveredCodex.includes(id));
-  return { nextState, summary: { ...summary, diagnosis: diagnoseOfflineReturn(state, after, summary, computeDerivedStats(after)) } };
+  const receipt = { ...summary, diagnosis: diagnoseOfflineReturn(state, after, summary, computeDerivedStats(after)) };
+  if (elapsedSec >= OFFLINE_NOTICE_SEC) closeReturn(receipt, state, after, cap);
+  return { nextState, summary: receipt };
 }

@@ -9,11 +9,14 @@ import { mainQuestView, storyChaptersView } from './questEngine';
 
 /** Current visit only. A host supplies actual observations, never pre-populates them from a save. */
 export interface OnboardingEvents {
+  /** The host actually observed this life before its first bout. Never inferred on a high-level import. */
+  firstOpening?: boolean;
   dismissed?: boolean;
   exploring?: SystemId;
   returnedHome?: boolean;
   pendingConfirmation?: boolean;
   acquiredRelicId?: string;
+  gearSurface?: 'gear' | 'combat';
   towerAttempt?: 'manual' | 'auto';
   gear?: {
     id: string;
@@ -38,7 +41,9 @@ interface OpeningStep {
   skill: OpeningSkill;
   reason: OpeningReason;
   system: SystemId;
-  anchor: string;
+  anchor?: string;
+  sheet?: 'combat:prepare';
+  control?: {attribute:'data-kit-relic'; value:string} | {attribute:'data-kit';value:'change';forRelic:string};
   entityId: string | null;
 }
 export type InvitationBlock = 'dismissed' | 'exploring' | 'returning' | 'tracking-off' | 'confirmation' |
@@ -52,18 +57,22 @@ export function onboardingProgress(state: GameState, events: OnboardingEvents = 
   const canCompare = (id: string) => owns(id) && !state.equippedRelics.includes(id) &&
     !!equipRelicSlot(state, RELIC_MAP[id].slot, id);
   const gearOpen = state.unlockedSystems.includes('gear');
-  const comparison = events.gear && gearOpen && state.ownedRelics.length > 1 && owns(events.gear.id) &&
+  const kitOpen = gearOpen || state.unlockedSystems.includes('combat');
+  const compare = (reason: 'compare-gear' | 'decide-gear', id: string): OpeningStep => gearOpen && events.gearSurface !== 'combat'
+    ? step('gear', reason, 'gear', 'gear-inspect', id)
+    : {skill:'gear', reason, system:'combat', sheet:'combat:prepare', control:reason==='compare-gear' ? {attribute:'data-kit-relic',value:id} : {attribute:'data-kit',value:'change',forRelic:id}, entityId:id};
+  const comparison = events.gear && kitOpen && state.ownedRelics.length > 1 && owns(events.gear.id) &&
     (state.equippedRelics.includes(events.gear.id) || canCompare(events.gear.id)) ? events.gear : undefined;
   const decision = comparison && comparison.comparison !== 'seen' ? comparison : undefined;
   const acquired = events.acquiredRelicId;
-  const candidate = gearOpen
+  const candidate = kitOpen
     ? (acquired && canCompare(acquired) ? acquired : state.ownedRelics.find(canCompare)) : undefined;
   const meditation = meditationEvidence(state);
   const nodeOpen = state.unlockedMeridians.some(id => id !== 'dantian');
   // Records can spare veterans a repeated lesson, not prove a human fought or viewed gear.
   const manualFloor = state.lifeManualTowerWave;
   const towerKnown = !!events.towerAttempt || !!comparison?.retriedTower || manualFloor > 0 || state.bestTowerWave > 0;
-  const returning = state.reincarnationCount > 0 || state.ascensionCount > 0 || state.realmIndex > 2;
+  const returning = state.reincarnationCount > 0 || state.ascensionCount > 0 || (state.realmIndex > 2 && !events.firstOpening);
   const skipped: OpeningSkill[] = [];
   if (meditation.mastered || returning) skipped.push('meditate');
   if (nodeOpen || returning) skipped.push('meridian');
@@ -79,9 +88,9 @@ export function onboardingProgress(state: GameState, events: OnboardingEvents = 
       next = node ? step('meridian', 'open-node', 'meridian', 'meridian-' + node.id, node.id) :
         step('meridian', 'gather-for-node', 'meridian', 'dantian');
     } else if (!towerKnown) next = step('tower', 'try-tower', 'combat', 'tower-enter');
-    else if (comparison && !decision) next = step('gear', 'decide-gear', 'gear', 'gear-inspect', comparison.id);
+    else if (comparison && !decision) next = compare('decide-gear', comparison.id);
     else if (decision && !decision.retriedTower) next = step('tower', 'retry-tower', 'combat', 'tower-enter', decision.id);
-    else if (!decision && candidate) next = step('gear', 'compare-gear', 'gear', 'gear-inspect', candidate);
+    else if (!decision && candidate) next = compare('compare-gear', candidate);
   }
   let blocked: InvitationBlock | null = muted ?? (events.pendingConfirmation ? 'confirmation' :
     !meditation.mastered || !nodeOpen || !towerKnown || !decision?.retriedTower ? 'opening-incomplete' :

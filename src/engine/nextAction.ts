@@ -60,7 +60,8 @@ export interface NextDecision {
   anchor: string | null;
   entityId: string | null;
   visibleInScroll?: boolean;
-  sheet: 'shell:story' | `shell:dao:${SingularityId}` | null;
+  control?: {attribute:'data-kit-relic'; value:string} | {attribute:'data-kit';value:'change';forRelic:string};
+  sheet: 'combat:prepare' | 'shell:story' | `shell:dao:${SingularityId}` | null;
   needsInspection: boolean;
   needsConfirmation: boolean;
   /** A different immediate prerequisite, distinct from the requested target. */
@@ -154,7 +155,9 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
       if (reward.reason === 'capacity') return { ...action(t, 'wait', 'reward-capacity', p), reward };
     }
     if (!p.gap) return action(t, 'complete', 'goal-reached', p);
-    if (id === 'meditate' && pending.meditationCandidate) return action(t, 'wait', 'mastered-no-record', p);
+    if (id === 'meditate' && pending.meditationCandidate) return query.target
+      ? action(t, 'locate', 'mastered-no-record', p, {system:'meridian', anchor:'dantian'})
+      : action(t, 'wait', 'mastered-no-record', p);
     const way = storyProgressRoute(state, id);
     if (way.anchor === 'breakthrough' || way.anchor === 'ascend-start') {
       const gate = cultivation();
@@ -297,7 +300,8 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
       const opening = onboardingProgress(state, query.onboarding);
       if (opening.next) {
         const s = opening.next;
-        return action({ kind: 'opening', id: s.skill }, 'locate', s.reason, null, s, s.entityId);
+        const d = action({ kind: 'opening', id: s.skill }, 'locate', s.reason, null, s, s.entityId);
+        return s.sheet ? {...d, sheet:s.sheet, control:s.control} : d;
       }
       if (query.onboarding?.dismissed || query.onboarding?.exploring || query.onboarding?.pendingConfirmation) return null;
       if (opening.nextSystem) {
@@ -305,7 +309,7 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
         return action({ kind: 'invitation', id: 'cave' }, 'locate', 'cave-qi', null, n, 'qi');
       }
       // New returns with an unfinished equipment loop should not be hijacked by a fifth unsolicited lesson.
-      if (!state.reincarnationCount && !state.ascensionCount && state.realmIndex <= 2 &&
+      if (!state.reincarnationCount && !state.ascensionCount && (state.realmIndex <= 2 || query.onboarding?.firstOpening) &&
           (!fixed || pending.meditationCandidate || !['meditate', 'first_meridian', 'tower_two', 'small_cycle', 'foundation', 'inspect_sword', 'tower_ten', 'imprint_ten'].some(id => id === fixed.id)))
         return null;
     }

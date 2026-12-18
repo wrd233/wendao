@@ -88,7 +88,7 @@ describe('tower: synchronous settlement, not UI text or an elapsed wallet', () =
     expect(readTowerSettlement(loss.before, { ...loss.after, saveEpoch: 9 }, { floor: 5, won: false })).toBeNull();
     expect(readTowerSettlement(loss.before, loss.after, { floor: 5, won: true }, loss.leg)).toBeNull();
   });
-  it.each([[25, 21], [39, 29], [45, 32]])('frontier %i: same degree of progress is not an inventory', (floor, total) => {
+  it.each([[25, [], 3], [39, ['relic_danhuo_robe'], 0], [45, ['relic_roaring_sword'], 0]] as const)('frontier %i: same degree of progress is not an inventory', (floor, due, essence) => {
     // Controlled high damage for a background advance, not a human clear or a lottery of drops.
     useGameStore.setState({ ...at(4), bestTowerWave: floor - 1, towerPeakWave: floor - 1 });
     const before = read();
@@ -98,16 +98,22 @@ describe('tower: synchronous settlement, not UI text or an elapsed wallet', () =
     const autoReceipt = readLootReceipt(prepared, { ...prepared, ...auto }, { kind: 'background-tower' });
     expect(autoReceipt.frontier.after).toBe(floor);
     expect(autoReceipt.newRelicIds).toEqual([]);
-    // Native combatProgress grant: controlled single frontier reward, not a replay of the duel.
+    // A bare legacy report cannot mint any new-policy reward. Run the same floor via a
+    // real, deterministic, verified duel under a controlled high-realm test loadout.
     before.recordCombatProgress(floor, { herbs: {}, spiritStones: 7, newCodexIds: [] });
-    const after = read();
-    const r = readLootReceipt(before, after, { kind: 'tower', floor, won: true });
-    expect(after.ownedRelics).toHaveLength(total);
-    expect(r.newRelicIds).toHaveLength(total - 1);
-    expect(r.newRelicIds).toEqual(after.ownedRelics.filter(id => !before.ownedRelics.includes(id)));
+    expect(read().ownedRelics).toEqual(before.ownedRelics);
+    useGameStore.setState({ ...at(10), bestTowerWave: floor - 1, towerPeakWave: floor - 1,
+      daoUpgrades: { dao_sword_mult: 12 }, bodyTemperExp: 2_000_000 });
+    const p = live(floor, true);
+    expect(p.result.won).toBe(true);
+    const {receipt:r,after} = p;
+    expect(after.ownedRelics).toEqual([...p.before.ownedRelics, ...due]);
+    expect(r.newRelicIds).toEqual(due);
+    expect(after.relicEssence - p.before.relicEssence).toBe(essence);
+    expect(r.newRelicIds).toEqual(after.ownedRelics.filter(id => !p.before.ownedRelics.includes(id)));
     expect(r.curated.after.count).toBe(0);
     expect(r.equipment.every(e => e.starGain === 0)).toBe(true);
-    expect(delta(r, 'spiritStones')).toBe(7);
+    expect(delta(r, 'spiritStones')).toBe(after.spiritStones - p.before.spiritStones);
   });
 });
 

@@ -1,9 +1,8 @@
 // Read models only. None of the objects returned here is a Store patch.
 import { ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, type ArenaPactId, type MasterId } from '../data/arena';
 import type { GameState } from '../types/game';
-import type { CuratedPick } from '../types/market';
-import { activeArenaPacts, arenaMasterUnlocked, arenaPrestige, arenaVictoryTerms, recordMasterVictory } from './arenaRules';
-import { CURATED_OPTION_MAP, resolveCuratedPick } from './curatedPickEngine';
+import { activeArenaPacts, arenaMasterUnlocked, arenaPrestige, arenaVictoryTerms, fixedMasterAward } from './arenaRules';
+import { CURATED_OPTION_MAP, curatedDirection, resolveCuratedPick } from './curatedPickEngine';
 import { grantTreasure } from './gachaEngine';
 import { getItemAvailability } from './itemAvailability';
 
@@ -87,21 +86,16 @@ function inventory(before: GameState, after: GameState) {
   };
 }
 
-// A non-null head directs queueCuratedPick down its existing defer-without-roll branch.
-// Its contents are never inspected; this marker is never returned and cannot be claimed.
-const BLOCK_DRAW: CuratedPick = { optionIds: ['', '', ''] };
-
 /** Outcome IF the chosen master is defeated. Loss and abandoning do not execute this award. */
 export function previewArenaVictory(state: GameState, masterId: MasterId, requested: readonly ArenaPactId[] = []) {
   if (!Object.hasOwn(ARENA_MASTER_MAP, masterId) || state.realmIndex < ARENA_UNLOCK_REALM || !arenaMasterUnlocked(state, masterId)) return null;
   const pacts = activeArenaPacts(state, masterId, requested);
   const terms = arenaVictoryTerms(state, masterId, pacts.length);
-  const patch = recordMasterVictory({ ...state, pendingCuratedPick: state.pendingCuratedPick ?? BLOCK_DRAW }, masterId, pacts, noRoll);
+  const patch = fixedMasterAward(state, masterId, pacts)?.patch;
   const after = { ...state, ...patch };
-  const deferred = patch?.queuedCuratedPicks;
-  const newBox = deferred && deferred.length === state.queuedCuratedPicks.length + 1
+  const newBox = patch && terms.fullReward
     ? { position: state.pendingCuratedPick ? 'deferred' as const : 'head' as const,
-      direction: deferred[deferred.length - 1], optionIds: null }
+      direction: curatedDirection(after, ARENA_MASTER_MAP[masterId].style), optionIds: null }
     : null;
   const prize = ARENA_MASTER_MAP[masterId].reward.prize;
   const equipmentGrant = terms.fullReward && prize && prize.kind !== 'blueprint'

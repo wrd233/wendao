@@ -1,10 +1,23 @@
-import type { RealmConfig } from '../types/game';
+import type { RealmConfig, SystemId } from '../types/game';
 
 export const GOLDEN_CORE_REALM_INDEX = 4;
 export const VOID_REALM_INDEX = 8;
 export const CONCORD_REALM_INDEX = 9;
 export const MAHAYANA_REALM_INDEX = 10;
 export const IMMORTAL_REALM_INDEX = 11;
+
+// A single ordered registry keeps each stage a prefix, with a distinct array
+// per realm for the same V21 readers. Visibility and teaching are not listed here.
+const UNLOCK_ORDER: readonly SystemId[] = [
+  'meridian', 'combat', 'gear', 'cave', 'market', 'codex', 'alchemy', 'arena',
+  'talents', 'school', 'clones', 'prestige', 'sect', 'refining', 'laws',
+];
+const unlockThrough = (system: SystemId) => UNLOCK_ORDER.slice(0, UNLOCK_ORDER.indexOf(system) + 1);
+
+function gate(qi: number, spiritMin: number, minTowerWave: number, spiritStones: number,
+  extras?: Omit<RealmConfig['breakthroughReq'], 'qi' | 'spiritMin' | 'minTowerWave' | 'spiritStones'>) {
+  return { qi, spiritMin, minTowerWave, ...extras, spiritStones };
+}
 
 /** 境界的破境资源、试炼与系统解锁。 */
 export const REALMS: RealmConfig[] = [
@@ -16,8 +29,8 @@ export const REALMS: RealmConfig[] = [
     description: '初引天地灵气入体，点亮经脉、试剑林间。',
     qiCap: 220, cultivationMultiplier: 1,
     spiritCapBonus: 30,
-    breakthroughReq: { qi: 150, spiritMin: 0, minTowerWave: 1, spiritStones: 0 },
-    unlocksSystems: ['meridian', 'combat'],
+    breakthroughReq: gate(150, 0, 1, 0),
+    unlocksSystems: unlockThrough('combat'),
   },
   {
     id: 'qi_2',
@@ -27,13 +40,8 @@ export const REALMS: RealmConfig[] = [
     description: '灵气贯通任督小周天，可破壁筑基、开辟五方洞府。',
     qiCap: 11_200, cultivationMultiplier: 1,
     spiritCapBonus: 145,
-    breakthroughReq: {
-      qi: 9_000, spiritMin: 120,
-      minTowerWave: 5,
-      requireSmallCycle: true,
-      spiritStones: 270,
-    },
-    unlocksSystems: ['meridian', 'combat', 'gear'],
+    breakthroughReq: gate(9_000, 120, 5, 270, { requireSmallCycle: true }),
+    unlocksSystems: unlockThrough('gear'),
   },
   {
     id: 'foundation_1',
@@ -47,8 +55,8 @@ export const REALMS: RealmConfig[] = [
       lightning: [5, 6, 7, 8, 9, 10, 11, 13, 15],
       unlockHint: '五方洞府开启。灵泉与灵田相生，可聚灵、轮收青灵草。',
     },
-    breakthroughReq: { qi: 12_769_471, spiritMin: 330, minTowerWave: 15, spiritStones: 730 },
-    unlocksSystems: ['meridian', 'combat', 'gear', 'cave'],
+    breakthroughReq: gate(12_769_471, 330, 15, 730),
+    unlocksSystems: unlockThrough('cave'),
   },
   {
     id: 'foundation_2',
@@ -58,13 +66,8 @@ export const REALMS: RealmConfig[] = [
     description: '万宝仙坊与万象仙录开启。借相生阵聚灵，再破锁妖塔第二十五层。',
     qiCap: 21_514_702, cultivationMultiplier: 1.15,
     spiritCapBonus: 820,
-    breakthroughReq: {
-      qi: 16_678_063, spiritMin: 720,
-      minTowerWave: 25,
-      minCaveQi: 45,
-      spiritStones: 2_800,
-    },
-    unlocksSystems: ['meridian', 'combat', 'gear', 'cave', 'market', 'codex'],
+    breakthroughReq: gate(16_678_063, 720, 25, 2_800, { minCaveQi: 45 }),
+    unlocksSystems: unlockThrough('codex'),
   },
   {
     id: 'golden_core_1',
@@ -78,12 +81,8 @@ export const REALMS: RealmConfig[] = [
       lightning: [6, 7, 8, 9, 10, 11, 12, 14, 17],
       unlockHint: '控火丹房与论道台开启。可用文火温炉，也可登台试招。',
     },
-    breakthroughReq: {
-      qi: 57_572_245, spiritMin: 1_850,
-      minTowerWave: 40,
-      spiritStones: 36_000,
-    },
-    unlocksSystems: ['meridian', 'combat', 'gear', 'cave', 'market', 'codex', 'alchemy', 'arena'],
+    breakthroughReq: gate(57_572_245, 1_850, 40, 36_000),
+    unlocksSystems: unlockThrough('arena'),
   },
   {
     id: 'nascent_soul_1',
@@ -97,13 +96,8 @@ export const REALMS: RealmConfig[] = [
       lightning: [7, 8, 9, 9, 10, 11, 13, 14, 17],
       unlockHint: '问道星盘、天下名门、元婴分身与兵解重修开启。',
     },
-    breakthroughReq: {
-      qi: 147_028_169, spiritMin: 3_600,
-      minTowerWave: 55,
-      minCodexCount: 24,
-      spiritStones: 87_000,
-    },
-    unlocksSystems: ['meridian', 'combat', 'gear', 'cave', 'market', 'codex', 'alchemy', 'arena', 'talents', 'school', 'clones', 'prestige'],
+    breakthroughReq: gate(147_028_169, 3_600, 55, 87_000, { minCodexCount: 24 }),
+    unlocksSystems: unlockThrough('prestige'),
   },
   {
     id: 'deity_1',
@@ -117,18 +111,15 @@ export const REALMS: RealmConfig[] = [
       lightning: [7, 8, 9, 10, 11, 12, 13, 14, 18],
       unlockHint: '宗门与引雷台开启。第三具分身亦可受命。',
     },
-    breakthroughReq: { qi: 334_293_208, spiritMin: 6_250, minTowerWave: 70, minFaith: 480, minControlledVeins: 1, spiritStones: 145_000 },
-    unlocksSystems: ['meridian', 'combat', 'gear', 'cave', 'market', 'codex', 'alchemy', 'arena', 'talents', 'school', 'clones', 'prestige', 'sect', 'refining'],
+    breakthroughReq: gate(334_293_208, 6_250, 70, 145_000, { minFaith: 480, minControlledVeins: 1 }),
+    unlocksSystems: unlockThrough('refining'),
   },
   {
     id: 'deity_2', index: 7, name: '化神圆满', stageLabel: '天脉问道',
     description: '凝聚香火、稳固两处灵脉，并携天劫神兵登塔问道。',
     qiCap: 465_089_801, cultivationMultiplier: 3.1, spiritCapBonus: 11_370,
-    breakthroughReq: {
-      qi: 360_534_729, spiritMin: 9_600, minTowerWave: 80, minCodexCount: 32, minFaith: 4500,
-      minControlledVeins: 2, minInscribedRelics: 1, spiritStones: 240_000,
-    },
-    unlocksSystems: ['meridian', 'combat', 'gear', 'cave', 'market', 'codex', 'alchemy', 'arena', 'talents', 'school', 'clones', 'prestige', 'sect', 'refining'],
+    breakthroughReq: gate(360_534_729, 9_600, 80, 240_000, { minCodexCount: 32, minFaith: 4500, minControlledVeins: 2, minInscribedRelics: 1 }),
+    unlocksSystems: unlockThrough('refining'),
   },
   {
     id: 'void_refiner_1', index: VOID_REALM_INDEX, name: '炼虚初期', stageLabel: '掌中洞天',
@@ -138,8 +129,8 @@ export const REALMS: RealmConfig[] = [
       lightning: [11, 12, 13, 14, 15, 16, 17, 19, 24],
       unlockHint: '已晋炼虚。前往洞府封装第一枚掌中洞天核。',
     },
-    breakthroughReq: { qi: 950_572_797, spiritMin: 14_800, minTowerWave: 90, minPocketGeneration: 1, spiritStones: 400_000 },
-    unlocksSystems: ['meridian', 'combat', 'gear', 'cave', 'market', 'codex', 'alchemy', 'arena', 'talents', 'school', 'clones', 'prestige', 'sect', 'refining'],
+    breakthroughReq: gate(950_572_797, 14_800, 90, 400_000, { minPocketGeneration: 1 }),
+    unlocksSystems: unlockThrough('refining'),
   },
   {
     id: 'concord_1', index: CONCORD_REALM_INDEX, name: '合体初期', stageLabel: '身合法则',
@@ -149,8 +140,8 @@ export const REALMS: RealmConfig[] = [
       lightning: [13, 14, 15, 17, 18, 20, 22, 25, 31],
       unlockHint: '已晋合体。大道开启天道法则编织，初有两枚承载槽。',
     },
-    breakthroughReq: { qi: 2_096_087_458, spiritMin: 21_800, minTowerWave: 100, minPocketGeneration: 2, minEquippedLaws: 2, spiritStones: 670_000 },
-    unlocksSystems: ['meridian', 'combat', 'gear', 'cave', 'market', 'codex', 'alchemy', 'arena', 'talents', 'school', 'clones', 'prestige', 'sect', 'refining', 'laws'],
+    breakthroughReq: gate(2_096_087_458, 21_800, 100, 670_000, { minPocketGeneration: 2, minEquippedLaws: 2 }),
+    unlocksSystems: unlockThrough('laws'),
   },
   {
     id: 'mahayana', index: MAHAYANA_REALM_INDEX, name: '大乘圆满', stageLabel: '九霄叩关',
@@ -160,16 +151,15 @@ export const REALMS: RealmConfig[] = [
       lightning: [16, 18, 20, 23, 24, 26, 28, 32, 37],
       unlockHint: '已晋大乘。天道星盘开放第三枚承载槽。',
     },
-    breakthroughReq: { qi: 4_283_941_270, spiritMin: 32_400, minTowerWave: 100, minPocketGeneration: 2,
-      minEquippedLaws: 2, spiritStones: 830_000 },
-    unlocksSystems: ['meridian', 'combat', 'gear', 'cave', 'market', 'codex', 'alchemy', 'arena', 'talents', 'school', 'clones', 'prestige', 'sect', 'refining', 'laws'],
+    breakthroughReq: gate(4_283_941_270, 32_400, 100, 830_000, { minPocketGeneration: 2, minEquippedLaws: 2 }),
+    unlocksSystems: unlockThrough('laws'),
   },
   {
     id: 'primordial_immortal', index: IMMORTAL_REALM_INDEX, name: '太初真仙', stageLabel: '仙道无尽',
     description: '登临上界，深渊纪录推进仙阶。也可开新一轮下界修行。',
     qiCap: 10_508_940_345, cultivationMultiplier: 26, spiritCapBonus: 57_970,
-    breakthroughReq: { qi: 8_146_465_383, spiritMin: 0, minTowerWave: 175, spiritStones: 0 },
-    unlocksSystems: ['meridian', 'combat', 'gear', 'cave', 'market', 'codex', 'alchemy', 'arena', 'talents', 'school', 'clones', 'prestige', 'sect', 'refining', 'laws'],
+    breakthroughReq: gate(8_146_465_383, 0, 175, 0),
+    unlocksSystems: unlockThrough('laws'),
   },
 ];
 

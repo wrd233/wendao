@@ -137,3 +137,30 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
   }
   return { systems, shortcut, landmarks, daoReady };
 }
+
+/** Passive badges share the already-selected goal. Keep gameAttention's full
+ * inventory for explicit inspection: lack of an accent never locks an action. */
+export function journeyAttentionFocus(
+  primary: {status:string; system:SystemId|null} | null, requestedHelp:SystemId|null,
+) {
+  if (requestedHelp) return {owner:'help' as const, system:requestedHelp};
+  return primary && primary.status !== 'complete' && primary.status !== 'wait'
+    ? {owner:'task' as const, system:primary.system} : null;
+}
+
+/** Project the existing availability inventory onto one deliberate focus. A
+ * second menu may still show raw.systems after an explicit request. */
+export function projectJourneyBadges(raw:ReturnType<typeof gameAttention>, primary:{target:{kind:string};system:SystemId|null;reason:string;status:string}|null,
+  attention:ReturnType<typeof journeyAttentionFocus>) {
+  const system=attention?.system, reason=primary?.reason;
+  // Never attach "may open a meridian" to a first-breath recommendation just
+  // because both live in the same scene. Unknown label mappings stay quiet.
+  const label=reason==='open-node' ? '可冲穴' : reason==='minor-pass'||reason==='major-pass' ? '可破境' :
+    reason==='ascension' ? '可飞升' : reason==='destiny' ? '待选先天命格' : null;
+  const item=system && label ? raw.systems[system]?.find(i=>i.label===label) : null;
+  const mark=system ? raw.landmarks[system] : null;
+  const daoReady=primary?.target.kind==='dao' && reason==='dao-tier' && primary.status==='ready' && raw.daoReady;
+  const onLandmark=daoReady ? '道阶可破壁' : label==='可破境' ? '破境就绪' : label==='可飞升' ? label : null;
+  return {system:system??null,items:item?[item]:[],landmark:mark?.label===onLandmark?mark:null,
+    shortcut:item&&item===raw.shortcut?item:null,daoReady};
+}

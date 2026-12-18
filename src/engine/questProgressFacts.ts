@@ -1,3 +1,4 @@
+import { cloneCapacity } from './cloneEngine';
 import { PILL_MAP } from '../data/pills';
 import { GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS } from '../data/realms';
 import { isGreaterPass } from '../data/heartDemon';
@@ -12,7 +13,7 @@ export function meditationMastered(state: GameState) {
 }
 
 export function nascentCloneProgress(state: GameState) {
-  const jobs = state.clones.slots.slice(0, 2).map(({ job }) => job);
+  const jobs = state.clones.slots.slice(0, cloneCapacity(state)).map(({ job }) => job);
   return Number(jobs.includes('travel')) + Number(jobs.includes('tower') || jobs.includes('furnace'));
 }
 

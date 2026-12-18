@@ -156,6 +156,9 @@ export function diagnoseOfflineReturn(
   } : goal.gates.length && beforeGoal.gates.length ? {
     label: goal.title, beforePct: readyPct(beforeGoal.gates), afterPct: readyPct(goal.gates),
   } : undefined;
+  // A moving threshold is already named by the progress row. Do not print the same goal twice.
+  if (primaryAction.kind === 'breakthrough_ready' && goalDelta?.label === subline &&
+      goalDelta.beforePct !== goalDelta.afterPct) subline = primaryAction.label;
   return { headline, subline, primaryAction, secondaryActions, highlights: highlights.slice(0, 4), goalDelta };
 }
 

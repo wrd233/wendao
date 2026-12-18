@@ -225,12 +225,15 @@ export function cloneRoute(state: GameState, readLetter = false) {
     return route('clones', 'clone-rescue', '先解救被困分身', '点【老祖救场】解围，待下一封游历信札再裁定');
   }
   if (readLetter && (state.clones.notices.length || state.clones.urgentNotice)) return route('clones', 'journey-letter', '打开一封信札');
-  if (readLetter && state.clones.slots.some((slot) => slot.job === 'travel')) {
+  const slots = state.clones.slots.slice(0, cloneCapacity(state));
+  if (!slots.length) return cultivationRoute(state);
+  if (readLetter && slots.some(slot => slot.job === 'travel')) {
     return route('clones', 'journey-wait', '分身游历中，等候回信');
   }
-  const slots = state.clones.slots.slice(0, cloneCapacity(state));
   const travel = slots.findIndex(({ job }) => job === 'travel');
   const idle = slots.findIndex(({ job }) => job === 'idle');
+  // All other active jobs are tower/furnace: if no seat is empty, keep one
+  // of the already established role and suggest changing a different seat.
   const index = idle >= 0 ? idle : travel === 0 ? 1 : 0;
   return route('clones', `clone-job-${index}`, travel >= 0 ? '派另一具分身扫塔或守炉' : '将分身派去游历');
 }

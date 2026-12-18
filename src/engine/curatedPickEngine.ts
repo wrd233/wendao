@@ -57,20 +57,24 @@ function rollCuratedPick(state: GameState, direction: ArchetypeTag | null, rando
   return { optionIds: [draw(), draw(), draw()] };
 }
 
+export const curatedDirection = (state: GameState, fallback: ArchetypeTag | null) =>
+  state.wishArchetype ?? primaryTalentWish(state) ?? fallback;
+
 export function queueCuratedPick(state: GameState, fallback: ArchetypeTag | null = null, random = Math.random) {
-  const direction = state.wishArchetype ?? primaryTalentWish(state) ?? fallback;
+  const direction = curatedDirection(state, fallback);
   return state.pendingCuratedPick
     ? { queuedCuratedPicks: [...state.queuedCuratedPicks, direction] }
     : { pendingCuratedPick: rollCuratedPick(state, direction, random) };
 }
 
-export function resolveCuratedPick(state: GameState, optionId: string, random = Math.random) {
+export function resolveCuratedPick(state: GameState, optionId: string, random = Math.random,
+  grant: (s: GameState, item: Parameters<typeof grantTreasure>[1]) => ReturnType<typeof grantTreasure> = grantTreasure) {
   if (!state.pendingCuratedPick?.optionIds.includes(optionId)) return null;
   const option = CURATED_OPTION_MAP[optionId];
   const { targetId, kind, treasure } = option;
   let payout: Partial<GameState>;
   if (treasure) {
-    payout = grantTreasure(state, treasure).nextState;
+    payout = grant(state, treasure).nextState;
   } else if (kind === 'codex') {
     payout = state.discoveredCodex.includes(targetId)
       ? { gacha: { ...state.gacha, heavenShards: state.gacha.heavenShards + 3 } }

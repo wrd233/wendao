@@ -246,18 +246,20 @@ describe('existing entrances, seven paths and explicit review', () => {
     }
   });
   it('all 15 systems expose a genuinely inspectable opportunity on a controlled rich save; action flags are not tutorial completion', () => {
-    const h = harness(), state = get();
+    harness(); const state = get();
     const s = { ...state, realmIndex: 9, unlockedSystems: [...REALMS[9].unlocksSystems],
       ownedRelics: [wood, sword], discoveredCodex: [...state.discoveredCodex],
       bestTowerWave: 55, spiritStones: 1e7, spirit: 1e5, talentPoints: 99, daoTiers: { sect_court: 1 },
       learnedLaws: [LAWS[0].id], sceneIntrosSeen: [...teachingSystems] };
     s.caveGrid = s.caveGrid.map((r,i) => i ? r : r.map((c,j) => j ? c : { ...c, buildingId: 'spirit_spring' }));
-    for (const row of assessTeaching(s, h.read()).systems) {
+    // A loaded rich save, not a session originally witnessed at the starting summit.
+    const loaded = startTeachingVisit(10, s);
+    for (const row of assessTeaching(s, loaded).systems) {
       expect(row.opportunity, row.system).not.toBeNull();
       expect(row.introRegistered).toBe(true);
       expect(row.recommendNow, row.system).toBe(false);
     }
-    expect(assessTeaching(s, h.read()).opening.comparison).toBeNull();
+    expect(assessTeaching(s, loaded).opening.comparison).toBeNull();
   });
   it.each(DAO_IDS)('tracks only the requested path %s and keeps historical familiarity separate from this life', id => {
     const h = harness();

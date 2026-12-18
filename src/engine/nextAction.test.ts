@@ -69,9 +69,9 @@ describe('one pursuit shared by the three entrances', () => {
     const s = firstChapter(); delete s.mainQuest.meditate;
     const before = JSON.stringify(s); const home = nextAction(s,{source:'home'});
     expect(home.primary?.target).not.toEqual({kind:'goal',id:'meditate'}); expect(home.pending.meditationCandidate).toBe(true);
-    expect(nextAction(s,direct('meditate')).primary).toMatchObject({status:'wait',reason:'mastered-no-record',progress:{current:0}});
+    expect(nextAction(s,direct('meditate')).primary).toMatchObject({anchor:'dantian',status:'locate',reason:'mastered-no-record',progress:{current:0}});
     const c = nextAction(s,{source:'chapter',target:{kind:'chapter',id:chapterId}});
-    expect(c.primary).toMatchObject({status:'wait',reason:'mastered-no-record',progress:{current:4,required:5},stepProgress:{current:0,required:1}});
+    expect(c.primary).toMatchObject({anchor:'dantian',status:'locate',reason:'mastered-no-record',progress:{current:4,required:5},stepProgress:{current:0,required:1}});
     expect(c.journal?.remaining.map(x => x.id)).toEqual(['meditate']); expect(c.journal?.completed).toHaveLength(4);
     expect(nextAction(s,direct('plant_herb')).primary?.status).not.toBe('complete');
     expect(JSON.stringify(s)).toBe(before);

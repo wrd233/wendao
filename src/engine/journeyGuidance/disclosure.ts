@@ -14,7 +14,7 @@ import { cloneCapacity } from '../cloneEngine';
 import { daoTierStatus } from '../daoLadderEngine';
 import { equipRelicSlot } from '../gearSetEngine';
 import { nextWeavableLaw } from '../lawEngine';
-import { daoVisibleInScroll, nextAction, type NextQuery } from '../nextAction';
+import { daoVisibleInScroll, nextAction, type NextDecision, type NextQuery } from '../nextAction';
 import { onboardingProgress } from '../onboardingProgress';
 import { canReincarnate, canReturnToMortalRealm } from '../prestigeEngine';
 import { sectFoundingUnlocked } from '../progressionUnlocks';
@@ -108,11 +108,11 @@ const playerBusy = (s: GameState) => !!(s.tribulation || s.tribulationResult || 
 /** For loading/scene changes, post-action and actual host observations; not an animation-frame hook.
  * The 21A evaluator is authoritative. No log, timer, save mutation or player text. */
 export function assessTeaching(s: GameState & { saveEpoch?: number }, v: TeachingVisit,
-  query: Omit<NextQuery, 'onboarding'> = { source: 'home' }) {
+  query: Omit<NextQuery, 'onboarding'> = { source: 'home' }, selected?:NextDecision | null) {
   const current = matchesTeachingVisit(v, s);
   const observations = current ? teachingObservations(v, s) : { dismissed: true };
   const opening = onboardingProgress(s, observations);
-  const decision = nextAction(s, { ...query, onboarding: observations }).primary;
+  const decision = selected === undefined ? nextAction(s, { ...query, onboarding: observations }).primary : selected;
   const tracking = query.tracking ?? s.tracking;
   const pursuing = !!query.target || query.source !== 'home';
   const explicit = current && !pursuing ? v.help : null;

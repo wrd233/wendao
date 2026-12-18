@@ -1,0 +1,14 @@
+{
+  "base": "ba7ad3c705db2a4af04114c78490096149667cf3",
+  "seed": 2204,
+  "clock": 1780000000000,
+  "baselineRows": "c5ed632f2d40a3e20b569fef7f92c8ccfef721f337493de9b465b9bee6b9e273",
+  "candidateRows": "9708ea05029648c98c427e0b7c391531068e223f91f5df6be5c7db373665cdac",
+  "gates": "df2a4774bb826abdf3577460642f9db311b68c181b6688b702329eef05c0b9c9",
+  "cloneCandidateReport": "0ce0cbb642e9c1e4fcc4ec9ce7a60f7d4c448a64a97ef5bd654e12f52d9fb4c6",
+  "baselineFirstJobPatchedInIsolatedAuditOnly": "e88ba7f1aa3fcd7817ce576d2df419fe659ca952cecaa98b0215f413c171aa3a",
+  "changed": ["foundation","beforeGold","gold","nascent","deity","late","immortal","richLate"],
+  "firstDao": "141b26a5d5bc33e6fe4aa1d511e38b3aaba7e94408a9ae5feeafd04be42b9635",
+  "advancedDao": "1bc27b1c39eb9685dc2d3be6d456811774ced5a6621d5973cca45e9d5f1dcc94",
+  "tiers": "8337f0de8817b977332db9df008ca8b853902e974ef65d04b740ac414306638a"
+}

@@ -28,6 +28,7 @@ interface Compared {
   retried: Mode | null;
 }
 export interface TeachingVisit {
+  firstOpening: boolean;
   key: string; epoch: number; generation: number; seq: number;
   location: Location; exploring: SystemId | null;
   returnedHome: boolean; dismissed: boolean;
@@ -38,8 +39,8 @@ export interface TeachingVisit {
   acquired: { id: string; bout: number } | null; compared: Compared | null;
 }
 
-export function startTeachingVisit(epoch: number, s: Identity, generation = 0): TeachingVisit {
-  return { key: teachingVisitKey(epoch, s, generation), epoch, generation, seq: 0, location: 'hub', exploring: null,
+export function startTeachingVisit(epoch: number, s: Identity & Partial<Pick<GameState, 'realmIndex'|'bestTowerWave'>>, generation = 0): TeachingVisit {
+  return { firstOpening: !s.reincarnationCount && !s.ascensionCount && s.realmIndex === 0 && s.bestTowerWave === 0, key: teachingVisitKey(epoch, s, generation), epoch, generation, seq: 0, location: 'hub', exploring: null,
     returnedHome: false, dismissed: false, native: null, confirmation: null, help: null,
     attempt: null, acquired: null, compared: null, finished: [] };
 }
@@ -152,8 +153,9 @@ function comparisonMatches(s: GameState, c: Compared) {
 export function teachingObservations(v: TeachingVisit, state?: GameState & Boundary): OnboardingEvents {
   if (state && !matchesTeachingVisit(v, state)) return { dismissed: true };
   return {
-    dismissed: v.dismissed, exploring: v.exploring ?? undefined, returnedHome: v.returnedHome && v.location === 'hub',
+    firstOpening:v.firstOpening, dismissed: v.dismissed, exploring: v.exploring ?? undefined, returnedHome: v.returnedHome && v.location === 'hub',
     pendingConfirmation: v.confirmation !== null || !!v.native || v.attempt?.outcome === null,
+    gearSurface:v.location==='combat'||v.location==='gear' ? v.location : undefined,
     towerAttempt: v.attempt?.mode, acquiredRelicId: v.acquired?.id,
     gear: v.compared && (!state || comparisonMatches(state, v.compared)) ? { id: v.compared.id, comparison: v.compared.decision, retriedTower: v.compared.retried ?? undefined } : undefined,
   };

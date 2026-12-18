@@ -1,0 +1,49 @@
+{
+  "matrix": {
+    "goals": 49,
+    "profiles": 11,
+    "rows": 539,
+    "fixed": 34,
+    "chapters": 12,
+    "side": 12,
+    "dao": 7,
+    "typedRows": 539
+  },
+  "gates": 144,
+  "changed": [
+    "foundation/meditate",
+    "beforeGold/meditate",
+    "gold/meditate",
+    "nascent/meditate",
+    "deity/meditate",
+    "late/meditate",
+    "immortal/meditate",
+    "richLate/meditate"
+  ],
+  "invalidProjectedLandings": 0,
+  "actionRoutes": {
+    "realFixed": 15,
+    "controlledFixed": 19,
+    "chapterWins": 24,
+    "sideStages": 36,
+    "chapterConditions": 53,
+    "controlledMembers": 6,
+    "testedRouteHandoffs": 9,
+    "staleTicketsAccepted": 0,
+    "duplicateFixedPayments": 0
+  },
+  "firstDao": 14,
+  "advancedDao": 14,
+  "daoTierBoundaries": 34,
+  "firstLoss": [
+    5,
+    "slain",
+    784
+  ],
+  "retry": {
+    "reason": "won",
+    "ticks": 1014
+  },
+  "artificialBrowserEvents": 0,
+  "limitation": "539 projected controls are NOT 539 mounted browser controls; no global claim of zero physical route loops."
+}

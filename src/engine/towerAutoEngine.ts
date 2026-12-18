@@ -2,6 +2,9 @@ import { LAST_RANK_SEAL, passage, passed, RETRY_BUDGET, waitAtDoor } from './tow
 import { autoSetup } from './towerFusion';
 import { ARENA_HZ, ARENA_LIMIT } from './towerInk';
 import { advanceSuppression } from './towerSuppression';
+import { awardOrigin23, collectWithOrigin } from './battleRewards/origin23';
+import { excludedTowerRelics } from './battleRewards/tower';
+import { towerFinds } from './chronicle/livesCarry';
 import { makeLog } from '../utils/gameLog';
 import { ABYSS_START } from '../data/abyss';
 import { collectSpiritFire } from './alchemyEngine';
@@ -112,6 +115,7 @@ export function advanceTowerAuto(state: GameState, seconds: number, stats: Deriv
 
   const worldLimit = towerWorldLimit(state.ascensionCount > 0, state.immortalRank);
   let best = state.bestTowerWave;
+  let entrustedCleaver = false;
   let abyss = { abyssBestWave: state.abyssBestWave, immortalSource: state.immortalSource };
   let currentWave = Math.min(best, worldLimit) + 1;
   let progressSec = auto.mode === 'push' && auto.currentWave === currentWave ? auto.progressSec : 0;
@@ -163,6 +167,7 @@ export function advanceTowerAuto(state: GameState, seconds: number, stats: Deriv
     remaining -= spent;
     progressSec += spent + saved;
     if (spent < duration) break;
+    if (currentWave === 5 && path.entrusted && path.proof && !excludedTowerRelics(state).has('relic_iron_cleaver')) entrustedCleaver = true;
     towerInk = passed(towerInk, currentWave, path);
     best = currentWave++;
     if (state.ascensionCount > 0 && best >= ABYSS_START && best > abyss.abyssBestWave) {
@@ -191,6 +196,12 @@ export function advanceTowerAuto(state: GameState, seconds: number, stats: Deriv
       discoveredCodex: [...new Set([...state.discoveredCodex, HERB_MAP[HERB_ID].codexId])],
     } : {}),
   };
+  if (entrustedCleaver) {
+    const earned = { ...state, ...update };
+    const ids = ['relic_iron_cleaver'];
+    Object.assign(update, collectWithOrigin(earned, ids, awardOrigin23(state, 'tower', '5', 'entrusted')),
+      { lives: towerFinds(earned, 5, ids) });
+  }
   const reward = best > state.bestTowerWave ? towerRewardUpdate({ ...state, ...update }, best) : null;
   return { ...update, ...reward };
 }

@@ -22,6 +22,7 @@ import { advanceClones, resolveJourney } from './cloneEngine';
 import { evaluateGameCave } from './caveGrid';
 import { karmaBattleProfile } from './karmaEngine';
 import { CombatEngine } from './combat/CombatEngine';
+import { runInkDuel } from './towerInk';
 import { checkpointUnlocked, towerCheckpoints, towerDamage } from './combat/runRules';
 import { softcap } from './mathCurves';
 import { computeDerivedStats } from './modifierEngine';
@@ -336,7 +337,13 @@ describe('V2.5 数值体检', () => {
     expect(store().spiritStones).toBe(75);
     for (let step = 0; step < 1500 && (store().unlockedMeridians.length < 7 || store().qi < 150); step++) store().tick(.1);
     expect(store().unlockedMeridians).toEqual(['dantian', 'qi_1', 'spirit_1', 'sword_1', 'qi_2', 'spirit_2', 'sword_2']);
-    store().recordCombatProgress(1, { spiritStones: 0, herbs: {}, newCodexIds: [] }, true);
+    const play = (floor: number) => {
+      const setup = store().beginInk({ form:'sword', stance:'A', auto:true }, floor);
+      if (!setup || !store().launchInk(setup)) throw new Error('battle not admitted at '+floor);
+      const result = runInkDuel(setup);
+      expect(result.won).toBe(true); expect(store().settleInk(setup, result)).toBe(true);
+    };
+    play(1);
     store().attemptBreakthrough();
     expect(store().realmIndex).toBe(1);
 
@@ -345,8 +352,12 @@ describe('V2.5 数值体检', () => {
     expect(revived.pendingOfflineSummary?.openedMeridians).toEqual(['百会·小周天']);
     expect(revived.qi).toBeGreaterThanOrEqual(9000);
     useGameStore.setState({ ...revived, spiritStones: revived.spiritStones + 80 });
-    store().recordTowerBossDefeat(5, true);
-    store().recordCombatProgress(5, { spiritStones: 220, herbs: {}, newCodexIds: [] }, true);
+    for (let floor = store().bestTowerWave+1; floor <= 5; floor++) play(floor);
+    if (!store().towerManualFirstClears.includes(5)) {
+      const setup = store().beginInk({form:'sword',stance:'A',auto:false},5)!;
+      expect(store().launchInk(setup)).toBe(true);
+      const result = runInkDuel(setup); expect(result.won && store().settleInk(setup,result)).toBe(true);
+    }
     for (let pass = 0; pass < 3; pass++) store().attemptBreakthrough();
     for (let step = 0; step < 200 && store().tribulation; step++) {
       const trial = store().tribulation!;

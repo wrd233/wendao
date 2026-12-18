@@ -15,7 +15,9 @@ type Scene = { system: SystemId; anchor: string };
 /** The host can inject the existing sheet resolver. No DOM, routing component, save, or clock in the rules. */
 export interface TaskHost {
   sheetFor?: (scene: Scene) => string | null;
-  observed?: { system: SystemId; sheet: string | null; anchors: readonly string[]; disabled?: readonly string[] };
+  busy?: 'story' | 'confirmation' | 'battle' | 'transition';
+  observed?: { system: SystemId; sheet: string | null; anchors: readonly string[]; disabled?: readonly string[];
+    mounting?: boolean; controls?: readonly { attribute:string; value:string; forRelic?:string; disabled?:boolean }[] };
 }
 
 function locate(decision: NextDecision | null, host: TaskHost) {
@@ -25,10 +27,18 @@ function locate(decision: NextDecision | null, host: TaskHost) {
   const sheet = decision.sheet ?? (scene ? host.sheetFor?.(scene) ?? null : null);
   const anchor = decision.anchor;
   const obs = host.observed;
+  if (host.busy) return {step:'host-busy', sheet, anchor, busy:host.busy} as const;
   if (!obs) return { step: 'unobserved', sheet, anchor } as const;
   if (decision.system && obs.system !== decision.system && !sheet?.startsWith('shell:'))
     return { step: 'open-scene', sheet, anchor } as const;
   if (sheet && obs.sheet !== sheet) return { step: 'open-sheet', sheet, anchor } as const;
+  if (obs.mounting) return {step:'wait-for-mount', sheet, anchor} as const;
+  if (decision.control) {
+    const {attribute,value} = decision.control;
+    const selected = 'forRelic' in decision.control ? decision.control.forRelic : undefined;
+    const control = obs.controls?.find(c => c.attribute === attribute && c.value === value && (!selected || c.forRelic === selected));
+    return {step: !control ? 'missing-control' : control.disabled ? 'disabled-control' : 'inspect-control', sheet, anchor, control:decision.control} as const;
+  }
   if (anchor && !obs.anchors.includes(anchor)) return { step: 'missing-control', sheet, anchor } as const;
   if (anchor && obs.disabled?.includes(anchor)) return { step: 'disabled-control', sheet, anchor } as const;
   // A mounted anchor can be a label or a portal. No command or reward is implied.
@@ -91,9 +101,10 @@ export interface PursuitTicket {
 export const beginTaskPursuit = (epoch: number, target: NextTarget): PursuitTicket => ({ epoch, target:{...target} });
 
 /** Call again after a real click/settlement/read-back. The target is not replaced by the immediate prerequisite. */
-export function resumeTaskPursuit(state: GameState & { saveEpoch?: number }, epoch: number, ticket: PursuitTicket, host: TaskHost = {}) {
+export function resumeTaskPursuit(state: GameState & { saveEpoch?: number }, epoch: number, ticket: PursuitTicket, host: TaskHost = {},
+  query: Omit<NextQuery, 'target'> = {source:'chapter'}) {
   if (!Number.isSafeInteger(epoch) || epoch < 0 || epoch !== ticket.epoch || (state.saveEpoch !== undefined && state.saveEpoch !== epoch)) return { ok:false, reason:'session-changed' } as const;
-  return { ok:true, result:readJourneyTasks(state,{source:'chapter',target:ticket.target},host) } as const;
+  return { ok:true, result:readJourneyTasks(state,{...query,target:ticket.target},host) } as const;
 }
 
 /** An allowlist of existing IDs for a consumer deserializing a target; never cast untrusted saves or IDs. */
