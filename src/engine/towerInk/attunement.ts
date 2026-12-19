@@ -81,14 +81,28 @@ function worn(state: GameState) {
  * from this life's unequipped real treasures. No mutation, no saved copies,
  * no donated/phantom lender, no using the same donor twice via the natal slot.
  * This object is for combat calculations ONLY, never for save/forge/dissolve. */
-export function towerTrainingState(state: GameState): GameState {
-  if (state[K_ownedRelics][K_length] <= 1) return state;
+export function towerTrainingState(state: GameState, onLoan?: (recipient:string, donor:string,
+    stars:number, refinement:number, spiritExp:number, originalId?:string) => void): GameState {
+  const book = state.relicLifetime;
+  if (state[K_ownedRelics][K_length] <= 1 && (!book || book.items.length <= 1)) return state;
   const recipients = new Map<RelicSlot, string>();
   for (const id of worn(state)) {
     const slot = RELIC_MAP[id].slot;
     if (!state[K_phantomRelicIds][K_includes](id) && !recipients.has(slot)) recipients.set(slot, id);
   }
   let result = state;
+  const raise = (id: string, donor:string, stars: number, edge: number, spirit: number, originalId?:string) => {
+    onLoan?.(id,donor,stars,edge,spirit,originalId);
+    const raiseStar = Number_isInteger(stars) && stars <= MAX_ITEM_STARS && stars > (result[K_relicStars][id] ?? 1);
+    const raiseEdge = Number_isInteger(edge) && edge <= MAX_ITEM_REFINE && edge > (result[K_relicRefineLevels][id] ?? 0);
+    const raiseSpirit = spirit <= RELIC_MAX_EXP && spirit > (result[K_relicSpiritExp][id] ?? 0);
+    if (!raiseStar && !raiseEdge && !raiseSpirit) return;
+    if (result === state) result = { ...state, [K_relicStars]: { ...state[K_relicStars] },
+      [K_relicRefineLevels]: { ...state[K_relicRefineLevels] }, [K_relicSpiritExp]: { ...state[K_relicSpiritExp] } };
+    if (raiseStar) result[K_relicStars][id] = stars;
+    if (raiseEdge) result[K_relicRefineLevels][id] = edge;
+    if (raiseSpirit) result[K_relicSpiritExp][id] = spirit;
+  }
   const occupied = Object_values(state[K_equippedBySlot]);
   for (const donor of state[K_ownedRelics]) {
     if (!Object_hasOwn(RELIC_MAP, donor) || occupied[K_includes](donor) || state[K_equippedRelics][K_includes](donor) ||
@@ -96,17 +110,23 @@ export function towerTrainingState(state: GameState): GameState {
     const id = recipients.get(RELIC_MAP[donor].slot);
     if (!id) continue;
     const stars = state[K_relicStars][donor] ?? 1;
-    const edge = stars === MAX_ITEM_STARS ? state[K_relicRefineLevels][donor] ?? 0 : 0;
-    const spirit = state[K_relicSpiritExp][donor] ?? 0;
-    const raiseStar = Number_isInteger(stars) && stars <= MAX_ITEM_STARS && stars > (result[K_relicStars][id] ?? 1);
-    const raiseEdge = Number_isInteger(edge) && edge <= MAX_ITEM_REFINE && edge > (result[K_relicRefineLevels][id] ?? 0);
-    const raiseSpirit = spirit <= RELIC_MAX_EXP && spirit > (result[K_relicSpiritExp][id] ?? 0);
-    if (!raiseStar && !raiseEdge && !raiseSpirit) continue;
-    if (result === state) result = { ...state, [K_relicStars]: { ...state[K_relicStars] },
-      [K_relicRefineLevels]: { ...state[K_relicRefineLevels] }, [K_relicSpiritExp]: { ...state[K_relicSpiritExp] } };
-    if (raiseStar) result[K_relicStars][id] = stars;
-    if (raiseEdge) result[K_relicRefineLevels][id] = edge;
-    if (raiseSpirit) result[K_relicSpiritExp][id] = spirit;
+    raise(id, donor, stars, stars === MAX_ITEM_STARS ? state[K_relicRefineLevels][donor] ?? 0 : 0, state[K_relicSpiritExp][donor] ?? 0);
+  }
+  // A species entry can represent only the worn sibling. Its other real, self-held bodies
+  // may loan the same three existing slot channels as an unlike spare; nothing is transferred.
+  if (book && book.items.length > 1) {
+    const positions = Object.entries(book.slots) as [keyof typeof book.slots,string][];
+    const wornIds = new Set(positions.map(([,id])=>id));
+    const heldSpecies = new Set(book.items.filter(x => wornIds.has(x.id) && x.owner === 'self' && x.holder === 'self' &&
+      x.phase === 'body' && x.form === x.species &&
+      positions.some(([slot,id])=>id===x.id && state.equippedBySlot[slot]===x.species)).map(x => x.species));
+    for (const o of book.items) {
+      if (wornIds.has(o.id) || o.owner !== 'self' || o.holder !== 'self' || o.phase !== 'body' || o.form !== o.species ||
+          !Object.hasOwn(RELIC_MAP,o.species)) continue;
+      const id = recipients.get(RELIC_MAP[o.species].slot);
+      if (id !== o.species) continue;
+      if (heldSpecies.has(id)) raise(id, o.species, o.stars, o.stars === MAX_ITEM_STARS ? o.refine : 0, o.spirit, o.id);
+    }
   }
   return result;
 }

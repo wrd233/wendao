@@ -1,5 +1,5 @@
 import { Array_isArray, Object_assign, Object_entries, Object_hasOwn, Object_values } from '../../../data/natalCraft/builtinRules';
-import { K_affixes, K_awardReceipts, K_boundSwordSpirits, K_carryWitness, K_contract, K_entries, K_equippedBySlot, K_equippedRelics, K_eventKey, K_every, K_filter, K_flatMap, K_floor, K_history, K_holder, K_includes, K_innate, K_inscription, K_items, K_length, K_lives, K_methods, K_natalWeaponId, K_ownedRelics, K_owner, K_phantomRelicIds, K_phase, K_refinement, K_relicAffixes, K_relicId, K_relicInscriptions, K_relicLifetime, K_relicLockedAffix, K_relicRefineLevels, K_relicSpiritExp, K_relicStars, K_sectTeaching, K_slice, K_slots, K_source, K_sourceId, K_species, K_spirit, K_stars, K_starterReplicaIds, K_startsWith, K_students, K_swordSpirit, K_weaponForgeTier, V_absent, V_affixes, V_boundSwordSpirits, V_inscription, V_projection, V_relicAffixes, V_relicInscriptions, V_relicLockedAffix, V_relicRefineLevels, V_relicSpiritExp, V_relicStars, V_spirit, V_stars, V_string, V_swordSpirit, V_weaponForgeTier } from '../../../data/natalCraft/compactKeys';
+import { K_affixes, K_awardReceipts, K_carryWitness, K_contract, K_entries, K_equippedBySlot, K_equippedRelics, K_eventKey, K_every, K_filter, K_flatMap, K_floor, K_history, K_holder, K_includes, K_innate, K_inscription, K_items, K_length, K_lives, K_methods, K_natalWeaponId, K_ownedRelics, K_owner, K_phantomRelicIds, K_phase, K_refinement, K_relicId, K_relicLifetime, K_relicSpiritExp, K_sectTeaching, K_slice, K_slots, K_source, K_sourceId, K_species, K_spirit, K_stars, K_starterReplicaIds, K_startsWith, K_students, K_swordSpirit, V_absent, V_affixes, V_boundSwordSpirits, V_inscription, V_projection, V_relicAffixes, V_relicInscriptions, V_relicLockedAffix, V_relicRefineLevels, V_relicSpiritExp, V_relicStars, V_spirit, V_stars, V_string, V_swordSpirit, V_weaponForgeTier } from '../../../data/natalCraft/compactKeys';
 import { rememberOriginal24 } from './journal'
 import { EQUIPMENT_SLOTS } from '../../../data/gearSets'
 import { RELIC_MAP } from '../../../data/relicsAndTechniques'
@@ -31,11 +31,17 @@ export function resolveOriginal(b:Lifetime23,id:string){
 export function newOriginal(b:Lifetime23,species:string,source:string,innate='ordinary'):Original23 {
  return {id:'r'+(b.seq+1),[K_species]: species,[K_source]: source,[K_innate]: innate,form:species,[K_owner]:self,[K_holder]:self,[K_phase]:'body',used:0,[K_stars]:1,refine:0,forge:0,[K_spirit]:0,scars:[]}
 }
+// The same ordered projection serves legacy imports and outward species statistics.
+const trainingFields = [[V_relicStars,V_stars,1],[V_relicRefineLevels,'refine',0],
+ [V_relicSpiritExp,V_spirit,0],[V_weaponForgeTier,'forge',0],[V_relicInscriptions,V_inscription],
+ [V_relicLockedAffix,'lockedAffix'],[V_boundSwordSpirits,V_swordSpirit],[V_relicAffixes,V_affixes]] as const
 function withLegacy(s:GameState,o:Original23){
- const k=o[K_species]
  if(o[K_phase]==='replica')return
- o[K_stars]=s[K_relicStars][k]??1;o.refine=s[K_relicRefineLevels][k]??0;o.forge=s[K_weaponForgeTier][k]??0;o[K_spirit]=s[K_relicSpiritExp][k]??0
- o[K_inscription]=s[K_relicInscriptions][k];o.lockedAffix=s[K_relicLockedAffix][k];o[K_swordSpirit]=s[K_boundSwordSpirits][k];o[K_affixes]=s[K_relicAffixes][k]
+ const row=o as unknown as Partial<Record<keyof Original23,unknown>>, k=o[K_species]
+ for(const [field,key,defaultValue] of trainingFields){
+  const value=s[field][k]
+  row[key]=defaultValue===undefined?value:value??defaultValue
+ }
 }
 function legacy(s:GameState,b:Lifetime23,k:string,initial:boolean){
  const o=newOriginal(b,k,'unknown')
@@ -138,10 +144,10 @@ export function projectLifetime(s:GameState,b:Lifetime23):Partial<GameState>{
    [K_phantomRelicIds]:allOfPhase(V_projection),
    [K_starterReplicaIds]:[...s[K_starterReplicaIds][K_filter](k=>!Object_hasOwn(RELIC_MAP,k)),...allOfPhase('replica')]}
  const guards=guardProjection(s,b);if(guards)patch.swordTrials=guards
- for(const [field,key] of [[V_relicStars,V_stars],[V_relicRefineLevels,'refine'],[V_relicSpiritExp,V_spirit],[V_weaponForgeTier,'forge'],[V_relicInscriptions,V_inscription],[V_relicLockedAffix,'lockedAffix'],[V_boundSwordSpirits,V_swordSpirit],[V_relicAffixes,V_affixes]] as const){
+ const seats=new Map([...new Set([...s[K_ownedRelics],...still])].map(k=>[k,represented(b,k)]))
+ for(const [field,key] of trainingFields){
   const table:Record<string,unknown>={...s[field]}
-  for(const k of new Set([...s[K_ownedRelics],...still])){
-   const o=represented(b,k)
+  for(const [k,o] of seats){
    if(o?.[K_phase]==='replica')continue // stored historical progress under a replica is not its own investment
    const value=o?.[key]
    if(value===undefined||(!value&&key!=='lockedAffix'&&!Object_hasOwn(table,k)))delete table[k];else table[k]=value

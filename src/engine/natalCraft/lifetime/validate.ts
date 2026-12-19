@@ -1,6 +1,7 @@
 import { Array_isArray, JSON_stringify, Number_MAX_SAFE_INTEGER, Number_isFinite, Number_isSafeInteger, Object_entries, Object_hasOwn, Object_values } from '../../../data/natalCraft/builtinRules';
 import { K_affixes, K_ascensionCount, K_ascensionTrial, K_awardReceipts, K_carryWitness, K_companion23, K_contract, K_epochOriginal, K_equippedBySlot, K_every, K_flatMap, K_history, K_holder, K_includes, K_innate, K_inscription, K_items, K_legacyRank, K_legacyRefine, K_length, K_lives, K_methods, K_mythic, K_objects, K_original23, K_originalId, K_owner, K_pendingRelicRoll, K_phase, K_rarity, K_refiningTrial, K_reincarnationCount, K_relicId, K_relicLifetime, K_shape, K_slice, K_slots, K_source, K_sources, K_species, K_spirit, K_split, K_stars, K_startsWith, K_students, K_swordSpirit, K_target, K_targetRealmIndex, K_tribulation, V_absent, V_ascension, V_breakthrough, V_inscription, V_object, V_projection, V_refinery } from '../../../data/natalCraft/compactKeys';
 import { validJournal24 } from './journal'
+import { validStudy26 } from '../research/fitted26'
 import {stocks,isStock} from '../../../data/natalCraft/lifetimeGrowth/templates'
 import { forgeGeometry23 } from '../combat/fitted'
 import { body23, owned23, readLifetime, wearable23 } from './core'
@@ -52,7 +53,7 @@ export function validLifetime23(s:GameState){
     (o[K_affixes]&&(!Array_isArray(o[K_affixes])||o[K_affixes][K_length]!==2||o[K_affixes].some(a=>!Object_hasOwn(REFORGE_AFFIXES,a.id)||!nat(a.grade,0,2))))||
     !Array_isArray(o.scars)||o.scars[K_length]>16384||o.scars.some(x=>!obj(x))||!set(o.scars.map(x=>x.id))||
     o.scars.some(x=>!nativeScar(x,s[K_reincarnationCount]+1,s[K_ascensionCount],b.rites))||
-    !validJournal24(o,s)||!validInstall(o)||!validAfter(o,s[K_reincarnationCount]+1,s[K_ascensionCount],b.rites))return false
+    !validStudy26(o,s,str,nat)||!validJournal24(o,s)||!validInstall(o)||!validAfter(o,s[K_reincarnationCount]+1,s[K_ascensionCount],b.rites))return false
   if(/^r\d+$/.test(o.id)&&!nat(Number(o.id[K_slice](1)),1,b.seq))return false
  }
  if(b.unassignedNine!==undefined&&(!Array.isArray(b.unassignedNine)||!set(b.unassignedNine)||b.unassignedNine.some(k=>!species(k))))return false

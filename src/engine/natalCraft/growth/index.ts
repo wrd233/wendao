@@ -15,7 +15,10 @@ import { rememberOriginal24 } from '../lifetime/journal'
 import { natalUpgradeCost,natalUpgradeUnlocked,startRelicReforge,namedReforgePricing24,canLockAffix } from '../../gearDepthEngine'
 import { startRefining } from '../../refiningEngine'
 
+import { trainTo26, type TargetTraining26, type TargetStep26 } from './target26'
+
 export type GrowthCommand =
+ | TargetTraining26
  | {kind:'smith';species:string;method:'plain'|'field'|'directed';target?:string;keep:'all'|'special'}
  | {kind:'enhance'|'star'|'refine'|'quality'|'allocate-star'|'allocate-refine'|'consecrate';objectId:string;donor?:string}
  | {kind:'reclaim';objectId:string}
@@ -24,8 +27,10 @@ export type GrowthCommand =
  | {kind:'wash';objectId:string;boosted:boolean|'immortal'}
  | {kind:'inscribe';objectId:string;tier:'silver'|'violet'|'karmic';payment:'stones'|'karma'}
 export interface GrowthReceipt {action:GrowthCommand['kind'];target:string|null;species:string;cost:{stones:number;essence:number;spirit?:number;reforgeStones?:number;karma?:number;fragments?:number;herbs:Record<string,number>};
+ steps26?:TargetStep26[];channel26?:{goal:string;before:number;after:number};
  trait?:string;source?:string;serial?:number;forfeited?:Original23;essenceReturned?:number;before?:number;after?:number}
-type Result={ok:true;patch:Partial<GameState>;receipt:GrowthReceipt}|{ok:false;reason:string}
+export type GrowthResult26={ok:true;patch:Partial<GameState>;receipt:GrowthReceipt}|{ok:false;reason:string}
+type Result=GrowthResult26
 const reject=(reason:string):Result=>({ok:false,reason})
 const zero=():GrowthReceipt['cost']=>({stones:0,essence:0,herbs:{} as Record<string,number>})
 function wallet(s:GameState,c:GrowthReceipt['cost']){
@@ -89,6 +94,7 @@ export function originalGrade(o:Pick<Original23,'species'|'quality'>){
 export function applyGrowth(s:GameState,cmd:GrowthCommand):Result {
  if(!cmd||typeof cmd!=='object')return reject('invalid-command')
  if(s.pendingDestinyChoices.length||s.tribulation||s.refiningTrial||s.ascensionTrial||s.tribulationResult||s.refiningResult||s.ascensionResult)return reject('rite-in-progress')
+ if(cmd.kind==='train-to')return trainTo26(s,cmd,applyGrowth)
  const b=readLifetime(s)
  if(cmd.kind==='smith')return getSmith(s,b,cmd)
  const o=resolveOriginal(b,cmd.objectId)
@@ -124,7 +130,9 @@ export function applyGrowth(s:GameState,cmd:GrowthCommand):Result {
    const other=b.items.filter(x=>x.id!==o.id&&x.swordSpirit&&x.owner==='self'&&x.phase!=='absent')
    if(other.some(x=>x.swordSpirit===spirit)||other.length>=(daoTier(s,'gear_soul')>=6?2:1))return reject('spirit-occupied')
   }
-  if(!bindSwordSpirit(s,o.species,spirit))return reject('spirit-unavailable')
+  // Losing access to a high-tier Art does not trap an old spirit on this owned body.
+  // Unbinding grants no spirit, does not refund training, and never needs another body's right.
+  if(spirit!==null&&!bindSwordSpirit(s,o.species,spirit))return reject('spirit-unavailable')
   if(spirit)o.swordSpirit=spirit;else delete o.swordSpirit
   return {ok:true,patch:{...projectLifetime(s,b),...(spirit&&!s.tamedSwordSpirits.includes(spirit)&&{tamedSwordSpirits:[...s.tamedSwordSpirits,spirit]})},receipt:r}
  }

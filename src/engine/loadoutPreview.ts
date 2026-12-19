@@ -41,26 +41,24 @@ const training = (s: GameState, id: string) => ({
 });
 type Training = ReturnType<typeof training>;
 
-/** Isolate each idle donor in the *existing* resolver. With a tie, report
- * all independently sufficient sources, not a fictional transfer of experience. */
+/** List all equally sufficient lenders from the resolver that supplied the current loadout.
+ * Species are retained for old readers; twin-specific evidence is a separate physical ID. */
 function towerLoans(state: GameState, trained: GameState) {
-  const occupied = new Set([...state.equippedRelics, ...Object.values(state.equippedBySlot)]);
-  const rows: { recipient: string; field: keyof Training; own: number; effective: number; donorIds: string[] }[] = [];
+  const rows: { recipient:string; field:keyof Training; own:number; effective:number;
+    donorIds:string[]; donorOriginalIds?:string[] }[] = [];
   if (state === trained) return rows;
   for (const recipient of state.equippedRelics) {
-    const own = training(state, recipient), effective = training(trained, recipient);
-    for (const field of ['stars', 'refinement', 'spiritExp'] as const) {
-      if (effective[field] > own[field]) rows.push({ recipient, field, own: own[field], effective: effective[field], donorIds: [] });
+    const own = training(state,recipient), effective = training(trained,recipient);
+    for (const field of ['stars','refinement','spiritExp'] as const)
+      if (effective[field] > own[field]) rows.push({recipient,field,own:own[field],effective:effective[field],donorIds:[]});
+  }
+  if (rows.length) towerTrainingState(state,(recipient,donor,stars,refinement,spiritExp,originalId)=>{
+    const values={stars,refinement,spiritExp};
+    for(const row of rows)if(row.recipient===recipient && values[row.field]===row.effective){
+      if(!row.donorIds.includes(donor))row.donorIds.push(donor);
+      if(originalId)(row.donorOriginalIds??=[]).push(originalId);
     }
-  }
-  if (!rows.length) return rows;
-  const on = state.ownedRelics.filter(id => occupied.has(id));
-  for (const donor of new Set(state.ownedRelics)) {
-    if (occupied.has(donor) || !rows.some(row => RELIC_MAP[donor]?.slot === RELIC_MAP[row.recipient]?.slot &&
-      training(state, donor)[row.field] === row.effective)) continue;
-    const one = towerTrainingState({ ...state, ownedRelics: [...on, donor] });
-    for (const row of rows) if (training(one, row.recipient)[row.field] === row.effective) row.donorIds.push(donor);
-  }
+  });
   return rows;
 }
 
