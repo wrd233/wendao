@@ -157,7 +157,7 @@ it('a second tab wins inside staging: stale tab cannot erase the winner’s same
   const normal=localStorage.setItem.bind(localStorage);
   let raced=false;
   vi.spyOn(localStorage,'setItem').mockImplementation((k,v) => {
-    if(!raced && k.endsWith(A) && k!==SAVE_KEY) {
+    if(!raced && k.startsWith(SAVE_KEY+':paid:r:')) {
       raced=true; expect(b.session.write(B)).toBe('ready');
     }
     normal(k,v);
@@ -289,4 +289,152 @@ it('when bytes are equal, a failed primary probe must not publish a different pa
   point.mockRestore();
   for(const [k,v]of previous)if(k===SAVE_KEY||k.startsWith(SAVE_KEY+':paid:'))expect(disk.get(k)).toBe(v);
   now.mockReturnValue(T+H);expect(createSaveSession().load().state.sweepSerial).toBe(15);
+});
+
+const receiptFamily = SAVE_KEY + ':paid:r:';
+const hintKey = SAVE_KEY + ':paid-slots';
+function unpackReceipt(value: string) {
+  const proof = value.slice(value.indexOf('\n') + 1);
+  if (proof[0] === 'R') return proof.slice(1);
+  expect(proof[0]).toBe('P');
+  const phrases: string[] = [''];
+  let text = '';
+  for (let i = 1; i + 1 < proof.length; i += 2) {
+    const prefix = phrases[proof.charCodeAt(i)];
+    expect(prefix).toBeDefined();
+    const phrase = prefix + proof[i + 1];
+    text += phrase;
+    phrases.push(phrase);
+    if (phrases.length === 65536) phrases.length = 1;
+  }
+  return text + phrases[proof.charCodeAt(proof.length - 1)];
+}
+
+it('compact receipt proof is reversible UTF-16 data, not a digest or a raw save in a key', () => {
+  const { disk, open } = disk25();
+  const started = open(8);
+  started.state.logs = [{id:'v26',kind:'info',timestamp:T,text:'印、𠮷\u0000\ud812'.repeat(3000)}];
+  expect(started.save()).toBe('ready');
+  const receipt = [...disk].find(([key]) => key.startsWith(receiptFamily))!;
+  expect(receipt[0]).toMatch(/:paid:r:[a-f0-9]{32}$/);
+  expect(unpackReceipt(receipt[1])).toBe(disk.get(SAVE_KEY));
+  expect(receipt[1].length).toBeLessThan(disk.get(SAVE_KEY)!.length / 2);
+  const changed = disk.get(SAVE_KEY)!.replace('印、','云、');
+  expect(changed.length).toBe(disk.get(SAVE_KEY)!.length);
+  disk.set(SAVE_KEY,changed);
+  expect(open(7).state.lastSavedAt).toBe(T+7*H);
+});
+
+it('a 25A receipt survives failed migration, then migrates without dropping the primary or user backups', () => {
+  const {disk,open}=disk25();expect(open(8).save()).toBe('ready');
+  const raw=disk.get(SAVE_KEY)!;
+  for (const k of [...disk.keys()]) if(k.startsWith(receiptFamily)||k===hintKey) disk.delete(k);
+  const old=SAVE_KEY+':paid:'+raw;
+  disk.set(old,'0');
+  disk.set(SAVE_KEY+':beforeReplace','my backup');
+  const r=open(7);expect(r.state.lastSavedAt).toBe(T+8*H);
+  const normal=localStorage.setItem.bind(localStorage);
+  const fault=vi.spyOn(localStorage,'setItem').mockImplementation((k,v)=>{
+    if(k.startsWith(receiptFamily)) throw Error('interrupted migration');
+    normal(k,v);
+  });
+  expect(r.save()).toBe('unavailable');
+  expect(disk.get(old)).toBe('0'); expect(disk.get(SAVE_KEY)).toBe(raw);
+  expect(open(7).state.lastSavedAt).toBe(T+8*H);
+  fault.mockRestore();
+  expect(r.save()).toBe('ready');expect(disk.has(old)).toBe(false);
+  expect(disk.get(SAVE_KEY+':beforeReplace')).toBe('my backup');expect(open(9).state.sweepSerial).toBe(135);
+});
+
+it('two tabs with identical primary bytes still fence a changed settlement inside the receipt', () => {
+  const {disk,now,state}=disk25();const init=createSaveSession();init.load();init.pause(T);
+  now.mockReturnValue(T+H/2);const raw=serializeSave(state,T+H/2);
+  expect(init.write(raw)).toBe('ready');
+  const a=createSaveSession(), b=createSaveSession();a.load();b.load();
+  expect(b.write(raw,false,T+H/2)).toBe('ready');expect(disk.get(SAVE_KEY)).toBe(raw);
+  expect(a.write(raw,false,T+H/4)).toBe('stale');
+});
+
+it('failure at the directory, exact record, or published primary never replaces a confirmed snapshot', () => {
+  for(const fault of ['directory','record','primary']){
+    const {disk,open}=disk25();expect(open(8).save()).toBe('ready');const raw=disk.get(SAVE_KEY);
+    const normal=localStorage.setItem.bind(localStorage);
+    const stop=vi.spyOn(localStorage,'setItem').mockImplementation((k,v)=>{
+      if(fault==='directory'?k===hintKey:fault==='record'?k.startsWith(receiptFamily):k===SAVE_KEY)throw Error(fault);
+      normal(k,v);
+    });
+    expect(open(9).save(),fault).toBe('unavailable');expect(disk.get(SAVE_KEY)).toBe(raw);
+    expect(open(7).state.sweepSerial).toBe(120);stop.mockRestore();
+    expect(open(9).save(),fault).toBe('ready');expect(open(9).state.spiritStones).toBe(633);
+  }
+});
+
+it('a cleanup failure leaves an orphan, not a second reward; an explicit restore can retire that old proof', () => {
+  const {disk,open}=disk25();expect(open(8).save()).toBe('ready');const old=disk.get(SAVE_KEY)!;
+  const failure=vi.spyOn(localStorage,'removeItem').mockImplementation(()=>{throw Error('cannot clean');});
+  expect(open(9).save()).toBe('ready');expect(open(9).state.sweepSerial).toBe(135);
+  const back=open(7);
+  expect(back.session.write(old,true)).toBe('unavailable');
+  expect(open(8).state.sweepSerial).toBe(135);
+  failure.mockRestore();expect(back.session.write(old,true)).toBe('ready');
+  expect(open(7).state.lastSavedAt).toBe(T+7*H);
+});
+
+it.each([-1,0,1])('one millisecond around the 32-day wrong-clock cutoff (%i)', delta=>{
+  const {disk,now,state}=disk25();
+  const high=T+32*24*H+delta;now.mockReturnValue(high);
+  disk.set(SAVE_KEY,serializeSave(state,high-1));
+  const seed=createSaveSession(),loaded=seed.load();
+  expect(seed.write(serializeSave(loaded.state,high))).toBe('ready');
+  now.mockReturnValue(T);const reloaded=createSaveSession().load();
+  expect(reloaded.state.lastSavedAt).toBe(delta>0?T:high);
+  expect(reloaded.state.sweepSerial).toBe(0);
+});
+
+it('lookup-hint interruption can recover only the exact winner from its own slots', () => {
+  const {disk,open}=disk25();expect(open(8).save()).toBe('ready');
+  Object.defineProperties(localStorage,{
+    length:{get:()=>disk.size,configurable:true},
+    key:{value:(i:number)=>[...disk.keys()][i]??null,configurable:true},
+  });
+  disk.set(hintKey,'nonexistent');
+  expect(open(7).state.lastSavedAt).toBe(T+8*H);
+  const raw=disk.get(SAVE_KEY)!;disk.set(SAVE_KEY,raw.replace('"spiritStones":571','"spiritStones":572'));
+  expect(open(7).state.lastSavedAt).toBe(T+7*H);
+});
+
+it('explicitly restoring identical bytes gives a fresh clock only after the primary probe and marker retirement both succeed', () => {
+  const {open,disk}=disk25();expect(open(8).save()).toBe('ready');
+  const raw=disk.get(SAVE_KEY)!, r=open(7);
+  const write=localStorage.setItem.bind(localStorage);
+  const blocked=vi.spyOn(localStorage,'setItem').mockImplementation((k,v)=>{if(k===SAVE_KEY)throw Error('primary');write(k,v);});
+  expect(r.session.write(raw,true)).toBe('unavailable');expect(open(7).state.lastSavedAt).toBe(T+8*H);blocked.mockRestore();
+  const cleanup=vi.spyOn(localStorage,'removeItem').mockImplementation(()=>{throw Error('retire');});
+  expect(r.session.write(raw,true)).toBe('unavailable');expect(open(7).state.lastSavedAt).toBe(T+8*H);cleanup.mockRestore();
+  expect(r.session.write(raw,true)).toBe('ready');expect(disk.get(SAVE_KEY)).toBe(raw);
+  expect(open(7).state.lastSavedAt).toBe(T+7*H);
+});
+
+it('a stale tab cannot use an orphaned legacy proof after another tab migrated the same primary bytes', () => {
+  const {disk,open,now}=disk25();expect(open(8).save()).toBe('ready');
+  const raw=disk.get(SAVE_KEY)!;
+  for(const key of [...disk.keys()])if(key.startsWith(receiptFamily)||key===hintKey)disk.delete(key);
+  const legacy=SAVE_KEY+':paid:'+raw;disk.set(legacy,'0');
+  now.mockReturnValue(T+8*H);
+  const a=createSaveSession(),b=createSaveSession();a.load();b.load();
+  const cleanup=vi.spyOn(localStorage,'removeItem').mockImplementation(()=>{throw Error('blocked cleanup');});
+  expect(a.write(raw)).toBe('ready');expect(disk.has(legacy)).toBe(true);
+  expect(b.write(raw)).toBe('stale');
+  cleanup.mockRestore();expect(open(7).state.sweepSerial).toBe(120);
+});
+
+it('malformed marker numbers neither authorize a borrowed clock nor make an explicit restore stale forever', () => {
+  for(const bad of ['NaN','0,-1','0,1,2','',',','9007199254740992']){
+    const {disk,open}=disk25();expect(open(8).save()).toBe('ready');
+    const [key,value]=[...disk].find(([k])=>k.startsWith(receiptFamily))!;
+    const raw=disk.get(SAVE_KEY)!;disk.set(key,bad+value.slice(value.indexOf('\n')));
+    const fresh=open(7);expect(fresh.state.lastSavedAt,bad).toBe(T+7*H);
+    expect(fresh.session.write(raw,true),bad).toBe('ready');
+    expect(open(7).state.lastSavedAt,bad).toBe(T+7*H);
+  }
 });

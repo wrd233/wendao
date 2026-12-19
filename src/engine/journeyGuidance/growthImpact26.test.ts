@@ -1,0 +1,46 @@
+import {describe,expect,it} from 'vitest';
+import type {GameState} from '../../types/game';
+import {createInitialState} from '../saveEngine';
+import {newOriginal,readLifetime,projectLifetime} from '../natalCraft/lifetime/core';
+import {applyGrowth} from '../natalCraft/growth';
+import {deriveGrowthGoal25} from './growthGoals25';
+import {validGrowthPrice26} from './growthImpact26';
+
+const id='old:relic_wooden_sword';
+function buy(s:GameState,objectId:string,kind:'enhance'|'star'|'refine'){
+  const p=applyGrowth(s,{kind,objectId});if(!p.ok)throw Error(p.reason);
+  return {...s,...p.patch};
+}
+function prepared(){
+  let s:GameState={...createInitialState(1024,()=>.35),realmIndex:6,bestTowerWave:60,spiritStones:50000,relicEssence:3000};
+  const book=readLifetime(s),other=newOriginal(book,'relic_silk_sword','controlled');book.seq++;book.items.push(other);
+  s={...s,...projectLifetime(s,book)};
+  for(let i=0;i<4;i++)s=buy(s,other.id,'star');
+  for(let i=0;i<10;i++)s=buy(s,other.id,'refine');
+  for(let i=0;i<5;i++)s=buy(s,id,'enhance');
+  return s;
+}
+function reading(s:GameState,level:number,floor:number){
+  return deriveGrowthGoal25({...s,saveEpoch:1,saveStatus:'ready'},{kind:'train',method:'star',targetLevel:level,floor,objectId:id});
+}
+describe('V26 单件机制、全套实际与条件贡献分账',()=>{
+  it('成套面板不动也能认出四次不同首击，均不把重放观察变成胜负承诺',()=>{
+    let s=prepared();
+    for(let n=2;n<=5;n++){
+      const before=JSON.stringify(s),r=reading(s,n,55);
+      expect(r.primary?.evidence).toMatchObject({kind:'live-opening',deltas:[],impact:{objectId:id,channel:'opening-echo'}});
+      expect(JSON.stringify(s)).toBe(before);s=buy(s,id,'star');
+    }
+  });
+  it('缺钱只给真实来源；有系数却一击清空不推花钱',()=>{
+    const s=prepared();
+    expect(reading({...s,spiritStones:0},2,55).primary?.evidence).toMatchObject({kind:'quoted-opening',impact:{channel:'opening-echo'}});
+    expect(reading(s,2,1)).toMatchObject({primary:null,reason:'no-measurable-change'});
+  });
+  it('不以负价、怪数或小数存款作投资依据',()=>{
+    for(const n of [-1,NaN,Infinity,.5,Number.MAX_SAFE_INTEGER+1]) {
+      expect(validGrowthPrice26({stones:n,essence:0})).toBe(false);expect(validGrowthPrice26({stones:0,essence:n})).toBe(false);
+    }
+    expect(validGrowthPrice26({stones:0,essence:0})).toBe(true);
+  });
+});

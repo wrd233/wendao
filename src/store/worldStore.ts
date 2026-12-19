@@ -1916,9 +1916,15 @@ const store = create<Session>((set, get) => {
 
   equipRelicSlot: (slot, relicId) => {
     if (isBattleActive()) return false;
-    const next = equipRelicSlot(get(), slot, relicId);
+    const state = get();
+    if (state.saveStatus === 'stale') return false;
+    const next = equipRelicSlot(state, slot, relicId);
     if (!next) return false;
-    return persistPatch(next);
+    // Headless adapters serialize through their callback's Store read and
+    // have no browser disk to commit. Preserve that existing adapter order.
+    if (typeof window === 'undefined') return persistPatch(next) && get().saveStatus === 'ready';
+    // Publish the species and original seat only after a successful primary write.
+    return keepMoment(state, { ...next, ...reconcileCurios({ ...state, ...next }) }, set);
   },
 
   toggleEquipRelic: (relicId) => {

@@ -1,5 +1,6 @@
 // Pull-only detailed reader. Import when a player requests a goal, not from a frame callback.
 // No reward roll, settlement, equipment commit or persisted tutorial bit is reachable here.
+import { compareGrowthChannel26, validGrowthPrice26, type Impact26 } from './growthImpact26';
 import type { GameState } from '../../types/game';
 import type { NextDecision } from '../nextAction';
 import type { MainQuestId } from '../../data/mainQuest';
@@ -35,7 +36,7 @@ type GoalAction25 =
   | {kind:'seek-material';herb:string;floor:number;mode:'unpaid-frontier'|'active-patrol'|'select-patrol';count:number;seconds:number|null}
   | {kind:'material';goal:Extract<MaterialPursuit24,{kind:'smith'}>;step:ReturnType<typeof readMaterialPursuit24>['next']};
 type Evidence25 =
-  | {kind:'live-opening'|'quoted-opening';floor:number;deltas:{stat:keyof InkSetup['player'];before:number;after:number}[]}
+  | {kind:'live-opening'|'quoted-opening';floor:number;deltas:{stat:keyof InkSetup['player'];before:number;after:number}[]; impact?:Impact26}
   | {kind:'opens-quality';before:'grade-not-ready';after:'eligible';claimsImmediateStatChange:false;nextPrice:ReturnType<typeof trainingPrice24>}
   | {kind:'meridian';modifiers:{stat:string;bucket:string;value:number}[]}
   | {kind:'native-price'|'existing-route'|'native-material'};
@@ -96,6 +97,7 @@ function train(s:Live,x:Extract<GrowthIntent25,{kind:'train'}>):GrowthReading25 
   }
   if(!terms.ok&&terms.reason!=='materials')return stop('unavailable',terms.reason);
   const price=terms.ok?{stones:terms.receipt.cost.stones,essence:terms.receipt.cost.essence}:trainingPrice24(x.method,level+1);
+  if(!validGrowthPrice26(price))return stop('unavailable','invalid-native-quote');
   const gap={stones:Math.max(0,price.stones-s.spiritStones),essence:Math.max(0,price.essence-s.relicEssence)};
   const identity={objectId:o.id,species:o.species,threshold:{id:x.method,now:level,next:level+1,target:x.targetLevel},gap,price};
   const expiry=['wallet-or-original','slot-or-plan','enemy-or-effects'];
@@ -104,15 +106,20 @@ function train(s:Live,x:Extract<GrowthIntent25,{kind:'train'}>):GrowthReading25 
   // return this copy, its predicted new assets, a ticket, or permission to spend.
   const funded=terms.ok?s:{...s,spiritStones:s.spiritStones+gap.stones,relicEssence:s.relicEssence+gap.essence};
   const check=terms.ok?terms:applyGrowth(funded,request);if(!check.ok)return stop('unavailable',check.reason);
-  const a=makeHordeSetup(funded,s.towerInk,floor).player,b=makeHordeSetup({...funded,...check.patch},s.towerInk,floor).player;
-  const deltas=observables.flatMap(stat=>Number.isFinite(a[stat])&&Number.isFinite(b[stat])&&a[stat]!==b[stat]
-      ?[{stat,before:a[stat],after:b[stat]}]:[]);
-  if(!deltas.some(d=>d.after>d.before))return stop('no-measurable-change');
+  const after={...funded,...check.patch},a=makeHordeSetup(funded,s.towerInk,floor),b=makeHordeSetup(after,s.towerInk,floor);
+  const deltas=observables.flatMap(stat=>Number.isFinite(a.player[stat])&&Number.isFinite(b.player[stat])&&a.player[stat]!==b.player[stat]
+      ?[{stat,before:a.player[stat],after:b.player[stat]}]:[]);
+  const effect=compareGrowthChannel26(funded,after,o.id,a,b);
+  if(effect.kind==='unworn')return stop('not-held-and-worn');
+  if(effect.kind==='cost'||deltas.some(d=>d.after<d.before))return stop('no-measurable-change','tradeoff');
+  const impact=effect.kind==='observed'?effect.impact:null;
+  if(!deltas.length&&!impact)return stop('no-measurable-change',effect.kind);
+  const evidence={kind:terms.ok?'live-opening' as const:'quoted-opening' as const,floor,deltas,...(impact?{impact}:{})};
   if(!terms.ok){
     const resource=gap.essence?'essence':'stones',action=source(s,resource);
-    return action?show({...identity,evidence:{kind:'quoted-opening',floor,deltas},action},expiry):stop('no-source',resource);
+    return action?show({...identity,evidence,action},expiry):stop('no-source',resource);
   }
-  return show({...identity,evidence:{kind:'live-opening',floor,deltas},action:{kind:'preview-training',method:x.method,objectId:o.id}},expiry);
+  return show({...identity,evidence,action:{kind:'preview-training',method:x.method,objectId:o.id}},expiry);
 }
 function recover(s:Live,x:Extract<GrowthIntent25,{kind:'recover'}>):GrowthReading25 {
   if(!openInkFloor(s,x.floor)||!s.unlockedSystems.includes('meridian'))return stop('unavailable','floor-or-system');

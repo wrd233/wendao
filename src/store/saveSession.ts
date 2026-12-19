@@ -7,11 +7,62 @@ const backupKey = SAVE_KEY + ':previous';
 const restoreKey = SAVE_KEY + ':beforeReplace';
 const historicalKey = SAVE_KEY + ':v19-original';
 const damagedKey = SAVE_KEY + ':damaged';
-// The complete local V21 string is the receipt's address: two writers staging
-// different saves, even at the same millisecond, never overwrite one another's
-// witness. Do not rely on a truncated hash or duplicate a third-party save ID.
-// No receipt is exported. Only SAVE_KEY is authoritative for items and rights.
-const clockKey = (raw: string) => SAVE_KEY + ':paid:' + raw;
+// Only SAVE_KEY grants game rights. A receipt is private to this origin: its
+// short, per-publication address is *not* a save identity. Match the entire
+// reversible UTF-16 phrase stream, including lone surrogates and key order.
+const legacyPrefix = SAVE_KEY + ':paid:';
+const receiptPrefix = legacyPrefix + 'r:';
+const directory = SAVE_KEY + ':paid-slots';
+function proofOf(raw: string): string {
+  if (raw.length < 1024) return 'R' + raw;
+  // Each output pair is (already defined phrase, next literal code unit).
+  // One final phrase terminates the stream. Both ends reset the dictionary
+  // at the same size; no static game keys, locale or hash is involved.
+  const phrases = new Map<number, number>();
+  let phrase = 0, packed = '';
+  for (let i = 0; i < raw.length; i++) {
+    const unit = raw.charCodeAt(i), pair = phrase * 65536 + unit;
+    const next = phrases.get(pair);
+    if (next !== undefined) { phrase = next; continue; }
+    packed += String.fromCharCode(phrase, unit);
+    phrases.set(pair, phrases.size + 1);
+    if (phrases.size === 65535) phrases.clear();
+    phrase = 0;
+  }
+  packed += String.fromCharCode(phrase);
+  return packed.length < raw.length ? 'P' + packed : 'R' + raw;
+}
+function findReceipt(raw: string, proof?: string) {
+  const hints = localStorage.getItem(directory);
+  const read = (key: string, value: string, mark: string) => {
+    const coordinates = mark.split(',').map(Number);
+    if (/^-?\d+(?:,\d+)?$/.test(mark) && coordinates.every(Number.isSafeInteger))
+      return { key, value, coordinates };
+  };
+  const match = (key: string) => {
+    const value = localStorage.getItem(key);
+    const split = value?.indexOf('\n') ?? -1;
+    if (value && split > 0 && value.slice(split + 1) === (proof ??= proofOf(raw)))
+      return read(key, value, value.slice(0, split));
+  };
+  if (hints) {
+    for (const id of hints.split(',')) {
+      const found = match(receiptPrefix + id);
+      if (found) return found;
+    }
+    // Concurrent tabs can overwrite the two fast lookup hints, never each
+    // other's staging slot. Recover by looking only inside our receipt family.
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(receiptPrefix)) {
+        const found = match(key);
+        if (found) return found;
+      }
+    }
+  }
+  const key = legacyPrefix + raw, value = localStorage.getItem(key);
+  return value ? read(key, value, value) : undefined;
+}
 function discardWitness(key: string, bytes: string | null) {
   // A failed cleanup never turns an already published primary into a reported
   // failure. In particular do not remove the current winner's receipt.
@@ -29,7 +80,7 @@ export function resumeSnapshot(data: GameState) {
 
 export function createSaveSession() {
   let expected: string | null = null;
-  let witness = '';
+  let witness = '', witnessValue = '';
   let paid = 0, opened = 0;
   let otherClock = 0, hidden: number | null = null;
   // A time zone/DST rollback is not an epoch change. If a *known local*
@@ -43,19 +94,19 @@ export function createSaveSession() {
   let unreadable = false;
   function load(): { state: GameState; saveStatus: SaveStatus } {
     returned = historical = invalid = unreadable = false;
-    witness = '';
+    witness = witnessValue = '';
     paid = opened = otherClock = 0;
     hidden = null;
     const wall = Date.now();
     try {
       expected = typeof window === 'undefined' ? null : localStorage.getItem(SAVE_KEY);
       if (expected !== null) {
-        const key = clockKey(expected);
-        const mark = localStorage.getItem(key)?.split(',').map(Number);
-        if (mark && mark.every(Number.isSafeInteger) && (mark[1] ?? 0) >= 0) {
-          witness = key;
-          paid = JSON.parse(expected).lastSavedAt - (mark[1] ?? 0);
-          otherClock = mark[0];
+        const receipt = findReceipt(expected);
+        if (receipt) {
+          const [offset, gap = 0] = receipt.coordinates;
+          witness = receipt.key; witnessValue = receipt.value;
+          paid = JSON.parse(expected).lastSavedAt - gap;
+          otherClock = offset;
           if (otherClock && Math.abs(paid - wall) > discontinuity &&
               Math.abs(paid + otherClock - wall) < Math.abs(paid - wall)) {
             paid += otherClock;
@@ -83,9 +134,14 @@ export function createSaveSession() {
     if (unreadable) return 'unavailable';
     if (invalid && !replace) return 'invalid';
     let staged = '';
+    const priorProof = witness.startsWith(receiptPrefix) ? witnessValue.slice(witnessValue.indexOf('\n') + 1) : undefined;
+    const moved = () => {
+      const live = expected === null ? undefined : findReceipt(expected, priorProof);
+      return (live?.key ?? '') !== witness || (live?.value ?? '') !== witnessValue;
+    };
     try {
       // Compare the complete original, including V20 and equal-timestamp imports.
-      if (localStorage.getItem(SAVE_KEY) !== expected) return 'stale';
+      if (localStorage.getItem(SAVE_KEY) !== expected || moved()) return 'stale';
       if (historical && expected !== null) {
         localStorage.setItem(historicalKey, expected);
         if (localStorage.getItem(historicalKey) !== expected) return 'unavailable';
@@ -107,19 +163,38 @@ export function createSaveSession() {
         raw = JSON.stringify(data);
       }
       const trusted = Number.isFinite(data.lastSavedAt) && data.lastSavedAt <= Math.max(Date.now(), floor);
-      const next = track && trusted ? clockKey(raw) : '';
+      const reuse = raw === expected && witness.startsWith(receiptPrefix);
+      const next = track && trusted ? (reuse ? witness : receiptPrefix + Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, '0')).join('')) : '';
       const offset = replace ? 0 : otherClock;
       // A genuine visibility pause has no foreground ticks. Housekeeping (or
       // collecting an old entitlement) can save without producing this time.
       const through = replace ? data.lastSavedAt : Math.max(floor, settled ?? Math.min(data.lastSavedAt, hidden ?? data.lastSavedAt));
       const gap = Math.trunc(data.lastSavedAt - through), mark = gap ? offset + ',' + gap : String(offset);
-      const changedMark = next && localStorage.getItem(next) !== mark;
-      if (changedMark && raw !== expected) {
-        localStorage.setItem(next, mark);
-        staged = next;
-      }
+      const entry = next ? mark + '\n' + (reuse ? priorProof : proofOf(raw)) : '';
+      const publishReceipt = () => {
+        if (!next || (reuse && entry === witnessValue)) return;
+        if (!reuse) {
+          // Fully prepare both lookup routes before writing the new record.
+          // If either write fails, the old bytes and exact witness still agree.
+          if (localStorage.getItem(next) !== null) throw Error('occupied receipt');
+          const previousId = witness.startsWith(receiptPrefix) ? ',' + witness.slice(receiptPrefix.length) : '';
+          localStorage.setItem(directory, next.slice(receiptPrefix.length) + previousId);
+        }
+        localStorage.setItem(next, entry);
+        if (!reuse) staged = next;
+      };
+      const retireImport = () => {
+        if (!replace) return;
+        let old;
+        while ((old = findReceipt(raw))) {
+          if (localStorage.removeItem) localStorage.removeItem(old.key);
+          else localStorage.setItem(old.key, ''); // embedders with a read/write-only adapter
+          if (localStorage.getItem(old.key)) throw Error('receipt retained');
+        }
+      };
+      if (raw !== expected) { retireImport(); publishReceipt(); }
       const current = localStorage.getItem(SAVE_KEY);
-      if (current !== expected) {
+      if (current !== expected || moved()) {
         if (staged && current !== raw) discardWitness(staged, raw);
         return 'stale';
       }
@@ -128,14 +203,14 @@ export function createSaveSession() {
       localStorage.setItem(SAVE_KEY, raw);
       // Identical primary bytes cannot distinguish the two receipts: probe the
       // primary first. If either write fails, the old marker remains valid.
-      if (changedMark && raw === expected) {
-        if (localStorage.getItem(SAVE_KEY) !== raw) return 'stale';
-        localStorage.setItem(next, mark);
+      if (raw === expected && (next || replace)) {
+        if (localStorage.getItem(SAVE_KEY) !== raw || moved()) return 'stale';
+        retireImport(); publishReceipt();
       }
       // Cleanup after commit is non-authoritative. Never remove a witness
       // whose exact primary bytes another writer has just made current.
-      if (witness && witness !== next) discardWitness(witness, replace && expected === raw ? null : expected);
-      witness = next;
+      if (witness && witness !== next) discardWitness(witness, expected === raw ? null : expected);
+      witness = next; witnessValue = entry;
       otherClock = offset;
       if (replace || settled !== undefined) hidden = null;
       paid = trusted ? through : 0;
