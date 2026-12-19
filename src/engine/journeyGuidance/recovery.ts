@@ -88,3 +88,10 @@ export async function loadTowerCoach25(read:()=>Session, host?:()=>{canStartBatt
   const {createBattleCoach25}=await import('../firstJourney/battleCoach25');
   return createBattleCoach25(read,host);
 }
+
+/** V26's transferable cue, optional rehearsal and verified post-retry reading. Only import
+ * after an explicit loss inspection. The old synchronous and V25 interfaces stay unchanged. */
+export async function loadTowerCoach26(read:()=>Session,host?:()=>{canStartBattle:boolean;floor?:number}) {
+  const {createBattleCoach26}=await import('../firstJourney/battleCoach26');
+  return createBattleCoach26(read,host);
+}
