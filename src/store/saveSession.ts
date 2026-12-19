@@ -13,6 +13,7 @@ const damagedKey = SAVE_KEY + ':damaged';
 const legacyPrefix = SAVE_KEY + ':paid:';
 const receiptPrefix = legacyPrefix + 'r:';
 const directory = SAVE_KEY + ':paid-slots';
+const committedSlot = SAVE_KEY + ':paid-current';
 function proofOf(raw: string): string {
   if (raw.length < 1024) return 'R' + raw;
   // Each output pair is (already defined phrase, next literal code unit).
@@ -45,23 +46,30 @@ function findReceipt(raw: string, proof?: string) {
     if (value && split > 0 && value.slice(split + 1) === (proof ??= proofOf(raw)))
       return read(key, value, value.slice(0, split));
   };
+  const committed = localStorage.getItem(committedSlot);
+  if (committed) {
+    const winner = match(receiptPrefix + committed);
+    if (winner) return winner;
+  }
+  // A primary can outlive interruption before its fast committed pointer.
+  // One exact candidate suffices. Different proposed times for those *same*
+  // bytes without a published winner are ambiguous: preserve the save, stop.
+  let selected: ReturnType<typeof match>;
+  const consider = (key: string) => {
+    const candidate = match(key);
+    if (!candidate) return;
+    if (selected && selected.value !== candidate.value) throw Error('conflicting receipts');
+    selected ??= candidate;
+  };
   if (hints) {
-    for (const id of hints.split(',')) {
-      const found = match(receiptPrefix + id);
-      if (found) return found;
-    }
-    // Concurrent tabs can overwrite the two fast lookup hints, never each
-    // other's staging slot. Recover by looking only inside our receipt family.
+    for (const id of hints.split(',')) consider(receiptPrefix + id);
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key?.startsWith(receiptPrefix)) {
-        const found = match(key);
-        if (found) return found;
-      }
+      if (key?.startsWith(receiptPrefix)) consider(key);
     }
   }
   const key = legacyPrefix + raw, value = localStorage.getItem(key);
-  return value ? read(key, value, value) : undefined;
+  return selected ?? (value ? read(key, value, value) : undefined);
 }
 function discardWitness(key: string, bytes: string | null) {
   // A failed cleanup never turns an already published primary into a reported
@@ -192,10 +200,11 @@ export function createSaveSession() {
           if (localStorage.getItem(old.key)) throw Error('receipt retained');
         }
       };
+      const formerSlot = localStorage.getItem(committedSlot);
       if (raw !== expected) { retireImport(); publishReceipt(); }
       const current = localStorage.getItem(SAVE_KEY);
       if (current !== expected || moved()) {
-        if (staged && current !== raw) discardWitness(staged, raw);
+        if (staged) discardWitness(staged, null);
         return 'stale';
       }
       // Even an unchanged primary is an explicit durability probe (e.g. cloud import).
@@ -206,6 +215,14 @@ export function createSaveSession() {
       if (raw === expected && (next || replace)) {
         if (localStorage.getItem(SAVE_KEY) !== raw || moved()) return 'stale';
         retireImport(); publishReceipt();
+      }
+      if (next && !reuse) {
+        // A late stager cannot overwrite this winner merely by publishing
+        // lookup hints. Exact staged data remains durable without this fast path.
+        try {
+          if (localStorage.getItem(SAVE_KEY) === raw && localStorage.getItem(committedSlot) === formerSlot)
+            localStorage.setItem(committedSlot, next.slice(receiptPrefix.length));
+        } catch { /* recover from unambiguous staged evidence */ }
       }
       // Cleanup after commit is non-authoritative. Never remove a witness
       // whose exact primary bytes another writer has just made current.

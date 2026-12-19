@@ -438,3 +438,43 @@ it('malformed marker numbers neither authorize a borrowed clock nor make an expl
     expect(open(7).state.lastSavedAt,bad).toBe(T+7*H);
   }
 });
+
+it.each([false,true])('same candidate bytes with a different hidden horizon obey only the published winner (orphan=%s)', orphan=>{
+  const {disk,state,now}=disk25();const a=createSaveSession(),b=createSaveSession();a.load();b.load();
+  now.mockReturnValue(T+H);const raw=serializeSave(state,T+H);
+  if(orphan)vi.spyOn(localStorage,'removeItem').mockImplementation(()=>{throw Error('cleanup interrupted');});
+  const normal=localStorage.setItem.bind(localStorage);let nested=false;
+  vi.spyOn(localStorage,'setItem').mockImplementation((key,value)=>{
+    if(!nested&&key===hintKey){nested=true;expect(b.write(raw,false,T+H/2)).toBe('ready');}
+    normal(key,value);
+  });
+  expect(a.write(raw,false,T)).toBe('stale');expect(nested).toBe(true);
+  expect(disk.get(SAVE_KEY)).toBe(raw);
+  const fresh=createSaveSession().load();expect(fresh.saveStatus).toBe('ready');
+  expect(fresh.state.pendingOfflineSummary?.elapsedSec).toBe(1800);
+  expect(fresh.state.sweepSerial).toBe(7);
+});
+it('if the post-publication look-up hint cannot be stored, one exact staged witness still recovers',()=>{
+  const {open}=disk25();const normal=localStorage.setItem.bind(localStorage);
+  vi.spyOn(localStorage,'setItem').mockImplementation((k,v)=>{
+    if(k===SAVE_KEY+':paid-current')throw Error('hint interrupted');normal(k,v);
+  });
+  expect(open(8).save()).toBe('ready');expect(open(7).state.sweepSerial).toBe(120);
+  expect(open(8).save()).toBe('ready');expect(open(9).state.sweepSerial).toBe(135);
+});
+
+it('with both winner hint and cleanup interrupted, ambiguous equal primaries are preserved instead of paying a guessed time', () => {
+  const {disk,state,now}=disk25();
+  Object.defineProperties(localStorage,{length:{get:()=>disk.size,configurable:true},key:{value:(i:number)=>[...disk.keys()][i]??null,configurable:true}});
+  const a=createSaveSession(),b=createSaveSession();a.load();b.load();now.mockReturnValue(T+H);
+  const raw=serializeSave(state,T+H),normal=localStorage.setItem.bind(localStorage);let nested=false;
+  vi.spyOn(localStorage,'removeItem').mockImplementation(()=>{throw Error('cleanup');});
+  vi.spyOn(localStorage,'setItem').mockImplementation((key,value)=>{
+    if(key===SAVE_KEY+':paid-current')throw Error('lost last hint');
+    if(key===hintKey&&!nested){nested=true;expect(b.write(raw,false,T+H/2)).toBe('ready');}
+    normal(key,value);
+  });
+  expect(a.write(raw,false,T)).toBe('stale');
+  const reader=createSaveSession();expect(reader.load().saveStatus).toBe('unavailable');
+  expect(reader.original()).toBe(raw);expect(disk.get(SAVE_KEY)).toBe(raw);
+});

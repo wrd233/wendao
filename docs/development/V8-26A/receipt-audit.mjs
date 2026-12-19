@@ -70,7 +70,20 @@ function run(e,modern){
     const sess=e.createSaveSession(),v=sess.load();assert.equal(sess.write(e.serializeSave(v.state,high)),'ready');
     const reopened=h.open(0);threshold.push({deltaMs,lastSavedAt:reopened.state.lastSavedAt,sweeps:reopened.state.sweepSerial});
   }
-  return {curve,cost,faults,migration,threshold};
+  // Both writers submit identical V21 bytes at the same real time but disagree
+  // on whether the first or the first+second half-hour was already settled.
+  const c=diskModel(e),a=c.open(0),b=c.open(0);Date.now=()=>T+H;
+  const same=e.serializeSave(c.s,T+H);let raced=false,winner=null;
+  const originalSet=localStorage.setItem.bind(localStorage);
+  localStorage.setItem=(k,v)=>{
+    if(!raced&&(modern?k===c.key+':paid-slots':k.startsWith(c.key+':paid:'))){raced=true;winner=b.session.write(same,false,T+H/2);}
+    originalSet(k,v);
+  };
+  const loser=a.session.write(same,false,T);
+  const fresh=c.open(1);
+  const race={raced,winner,loser,primaryMatches:c.disk.get(c.key)===same,elapsed:fresh.state.pendingOfflineSummary?.elapsedSec,
+    sweeps:fresh.state.sweepSerial};
+  return {curve,cost,faults,migration,threshold,race};
  }finally{Date.now=now;Math.random=rng;}
 }
 function verify(r,modern) {
@@ -80,6 +93,7 @@ function verify(r,modern) {
  assert.equal(r.cost.witnessKeys,1,'receipt.storage.active-count');
  assert.deepEqual([r.cost.budget.blocked,r.cost.budget.unchanged,r.cost.budget.retried,r.cost.budget.reopened],['unavailable',true,'ready',203],'receipt.quota.retry');
  assert.equal(r.faults.length,modern?4:3);
+ assert.deepEqual(r.race,{raced:true,winner:'ready',loser:'stale',primaryMatches:true,elapsed:modern?1800:3600,sweeps:modern?7:15},'receipt.race.same-bytes.authoritative-horizon');
  for(const x of r.faults) {
   const clean=x.fail==='cleanup';
   assert.deepEqual([x.status,x.held,x.observed,x.retry,x.reopen,x.beforeReplaceIntact],[clean?'ready':'unavailable',!clean,clean?[135,633,9]:[120,571,8],'ready',[135,633,9],true],'receipt.fault.'+x.fail);
