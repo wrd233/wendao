@@ -1,0 +1,3124 @@
+{
+  "schema": 1,
+  "phases": {
+    "baseline": {
+      "groups": [
+        {
+          "device": "desktop",
+          "seed": 17,
+          "chromium": "143.0.7499.0",
+          "input": "bade25be46499354d3e45f4d1b1cd5f26042012b923b6fe7719a83ee1130a5b9",
+          "profileInput": "b28865240949cd4aabd8a9cda97116f14a1b664d2855ec30a8687781b8873200",
+          "html": "be44886870447d19c46c448145bb5427dae283081a87d825cbc5730a70156db9",
+          "photos": 16,
+          "actions": 16,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "r1",
+            "r1",
+            "r1"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 7709051,
+            "sha256": "2492d584cc6b590dba866e40d4feb663339f4a40021e8ee07c8de05ad6db86f1",
+            "durationS": 84.64,
+            "codec": "vp8",
+            "width": 640,
+            "height": 400,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        },
+        {
+          "device": "desktop",
+          "seed": 42,
+          "chromium": "143.0.7499.0",
+          "input": "af2fba8edf8d0dcaad5d81694744e58ad68d0dec20742514efced4da83dfd901",
+          "profileInput": "859e34cda16d912958d54b515f873d772d957f10818e6908c9147792770a1e4a",
+          "html": "be44886870447d19c46c448145bb5427dae283081a87d825cbc5730a70156db9",
+          "photos": 17,
+          "actions": 18,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 8091631,
+            "sha256": "b19c45d2d1032b1374afb9bc5e8d2a1e7dba18f72f32d10e9ec1c2e7fc24a9ae",
+            "durationS": 94.12,
+            "codec": "vp8",
+            "width": 640,
+            "height": 400,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        },
+        {
+          "device": "desktop",
+          "seed": 73,
+          "chromium": "143.0.7499.0",
+          "input": "00ec9bece9dffe67429658374723d9fd35e2e8b66ae99f38b1740cf34b4c5826",
+          "profileInput": "c912484ff41fd696c44abc88acfcd33ae92c3154fa3b45c5379f37f66e6d4f46",
+          "html": "be44886870447d19c46c448145bb5427dae283081a87d825cbc5730a70156db9",
+          "photos": 17,
+          "actions": 17,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "r1",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 7381229,
+            "sha256": "8fb55ea9aa88744227393d58f549682c583dc5a6024d1515328c6fef9d1608cf",
+            "durationS": 104.4,
+            "codec": "vp8",
+            "width": 640,
+            "height": 400,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        },
+        {
+          "device": "phone",
+          "seed": 17,
+          "chromium": "143.0.7499.0",
+          "input": "6c5717dbe4353246d2e298706abe08743d0461fed9e9c606c94e223cd8b90e99",
+          "profileInput": "b28865240949cd4aabd8a9cda97116f14a1b664d2855ec30a8687781b8873200",
+          "html": "be44886870447d19c46c448145bb5427dae283081a87d825cbc5730a70156db9",
+          "photos": 16,
+          "actions": 16,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "r1",
+            "r1",
+            "r1"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 4238494,
+            "sha256": "47231dc6ec740a0bfac5c988c326932c5dd82e4496b0e47074c40f639bc9328f",
+            "durationS": 84.56,
+            "codec": "vp8",
+            "width": 194,
+            "height": 422,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        },
+        {
+          "device": "phone",
+          "seed": 42,
+          "chromium": "143.0.7499.0",
+          "input": "c38c301bd62220b97e04684bde60c2f11e777449637d2adcb3b2191dc16c1b1c",
+          "profileInput": "859e34cda16d912958d54b515f873d772d957f10818e6908c9147792770a1e4a",
+          "html": "be44886870447d19c46c448145bb5427dae283081a87d825cbc5730a70156db9",
+          "photos": 17,
+          "actions": 18,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 4039041,
+            "sha256": "203df7ef305b1b6f215ef82a801d1ee8bad6cf0ac6b92121a284128dd0a73a17",
+            "durationS": 89.72,
+            "codec": "vp8",
+            "width": 194,
+            "height": 422,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        },
+        {
+          "device": "phone",
+          "seed": 73,
+          "chromium": "143.0.7499.0",
+          "input": "f75e13d10a92daabbee9e470b8533a70407af940e139de1262ea9a8420d1b9ce",
+          "profileInput": "c912484ff41fd696c44abc88acfcd33ae92c3154fa3b45c5379f37f66e6d4f46",
+          "html": "be44886870447d19c46c448145bb5427dae283081a87d825cbc5730a70156db9",
+          "photos": 17,
+          "actions": 17,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "r1",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 4187781,
+            "sha256": "4e35380193d51eda342ada6153b070bcdf42aa8be2221864e622cb45f8bd45a8",
+            "durationS": 89.08,
+            "codec": "vp8",
+            "width": 194,
+            "height": 422,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        }
+      ],
+      "restarts": [
+        {
+          "device": "desktop",
+          "steps": [
+            {
+              "hour": 8,
+              "anchor": 1800028800000,
+              "stones": 571,
+              "serial": 120,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 4,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 1
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 7,
+              "anchor": 1800025200000,
+              "stones": 571,
+              "serial": 120,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 4,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 1
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 8,
+              "anchor": 1800028800000,
+              "stones": 633,
+              "serial": 135,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 5,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 2
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 9,
+              "anchor": 1800032400000,
+              "stones": 695,
+              "serial": 150,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 4,
+                "snowbell": 5,
+                "crimson_ginseng": 10,
+                "scorpion_grass": 3
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            }
+          ],
+          "input": "e00f09f6d94e2405ce2094219753d54e75009d3ba9dcf59476c3b5a5fdf5dbf5",
+          "photos": 4
+        },
+        {
+          "device": "phone",
+          "steps": [
+            {
+              "hour": 8,
+              "anchor": 1800028800000,
+              "stones": 571,
+              "serial": 120,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 4,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 1
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 7,
+              "anchor": 1800025200000,
+              "stones": 571,
+              "serial": 120,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 4,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 1
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 8,
+              "anchor": 1800028800000,
+              "stones": 633,
+              "serial": 135,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 5,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 2
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 9,
+              "anchor": 1800032400000,
+              "stones": 695,
+              "serial": 150,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 4,
+                "snowbell": 5,
+                "crimson_ginseng": 10,
+                "scorpion_grass": 3
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            }
+          ],
+          "input": "c8a1932c2eac7dbfe3d2d3e117563f1e5a19df34e160e421a91e155ae60653d3",
+          "photos": 4
+        }
+      ],
+      "resilience": [
+        {
+          "device": "desktop",
+          "mode": "rich",
+          "input": "dce5eeb51d2758277c9685316f460199b893962b9cae3677688424b220aae37e",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        },
+        {
+          "device": "desktop",
+          "mode": "eco",
+          "input": "92d48cd24cccfab8fff0f6680e661fa1a0b6cfdf9302a8130a6e4f358ded10e2",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        },
+        {
+          "device": "desktop",
+          "mode": "still",
+          "input": "e46e06dfebab6f55d0a2f330cf5d613854bad6ae4eac83bde2fe60b49d523805",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        },
+        {
+          "device": "phone",
+          "mode": "rich",
+          "input": "88d1715b78b770b49837cc51b5d4b337914ce10bfce440eeef509d5f799dfc98",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        },
+        {
+          "device": "phone",
+          "mode": "eco",
+          "input": "015e309bcf3b05378a6f7f38eb4b250062fa8468dd9dc5bcf0228a16c9eb42b4",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        },
+        {
+          "device": "phone",
+          "mode": "still",
+          "input": "8d1333add3bb7d53e5e33b565503378ddc388282566f79d4e933cda952ae3d8a",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        }
+      ],
+      "sameTab": [
+        {
+          "device": "desktop",
+          "caseId": "same-tab",
+          "mode": "controlled",
+          "input": "e00f09f6d94e2405ce2094219753d54e75009d3ba9dcf59476c3b5a5fdf5dbf5",
+          "html": "be44886870447d19c46c448145bb5427dae283081a87d825cbc5730a70156db9",
+          "sameDocument": true,
+          "trustedFinalNavigation": true,
+          "steps": [
+            {
+              "name": "opened-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "left-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "paid-nine",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "saved-at-rolled-seven",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "returned-ten",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            }
+          ],
+          "photos": 3
+        },
+        {
+          "device": "desktop",
+          "caseId": "same-clock",
+          "mode": "controlled",
+          "input": "e00f09f6d94e2405ce2094219753d54e75009d3ba9dcf59476c3b5a5fdf5dbf5",
+          "html": "be44886870447d19c46c448145bb5427dae283081a87d825cbc5730a70156db9",
+          "sameDocument": true,
+          "trustedFinalNavigation": true,
+          "steps": [
+            {
+              "name": "opened-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "left-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "paid-nine",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "saved-at-repeat-eight",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "returned-ten",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            }
+          ],
+          "photos": 4
+        },
+        {
+          "device": "phone",
+          "caseId": "same-tab",
+          "mode": "controlled",
+          "input": "c8a1932c2eac7dbfe3d2d3e117563f1e5a19df34e160e421a91e155ae60653d3",
+          "html": "be44886870447d19c46c448145bb5427dae283081a87d825cbc5730a70156db9",
+          "sameDocument": true,
+          "trustedFinalNavigation": true,
+          "steps": [
+            {
+              "name": "opened-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "left-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "paid-nine",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "saved-at-rolled-seven",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "returned-ten",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            }
+          ],
+          "photos": 3
+        },
+        {
+          "device": "phone",
+          "caseId": "same-clock",
+          "mode": "controlled",
+          "input": "c8a1932c2eac7dbfe3d2d3e117563f1e5a19df34e160e421a91e155ae60653d3",
+          "html": "be44886870447d19c46c448145bb5427dae283081a87d825cbc5730a70156db9",
+          "sameDocument": true,
+          "trustedFinalNavigation": true,
+          "steps": [
+            {
+              "name": "opened-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "left-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "paid-nine",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "saved-at-repeat-eight",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "returned-ten",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            }
+          ],
+          "photos": 4
+        }
+      ],
+      "frontier": [
+        {
+          "device": "desktop",
+          "input": "842606147b835ac9e5f897d8b1add285cf2e786eaee991e0f75fbfb9c5f617d9",
+          "views": [
+            {
+              "name": "before-real-six",
+              "floor": 5,
+              "bouts": 5,
+              "stones": 405,
+              "grass": 8,
+              "vine": 4,
+              "red": 0
+            },
+            {
+              "name": "first-six",
+              "floor": 6,
+              "bouts": 6,
+              "stones": 495,
+              "grass": 9,
+              "vine": 5,
+              "red": 0
+            },
+            {
+              "name": "refresh",
+              "floor": 6,
+              "bouts": 6,
+              "stones": 495,
+              "grass": 9,
+              "vine": 5,
+              "red": 0
+            }
+          ],
+          "photos": 3
+        },
+        {
+          "device": "phone",
+          "input": "842606147b835ac9e5f897d8b1add285cf2e786eaee991e0f75fbfb9c5f617d9",
+          "views": [
+            {
+              "name": "before-real-six",
+              "floor": 5,
+              "bouts": 5,
+              "stones": 405,
+              "grass": 8,
+              "vine": 4,
+              "red": 0
+            },
+            {
+              "name": "first-six",
+              "floor": 6,
+              "bouts": 6,
+              "stones": 495,
+              "grass": 9,
+              "vine": 5,
+              "red": 0
+            },
+            {
+              "name": "refresh",
+              "floor": 6,
+              "bouts": 6,
+              "stones": 495,
+              "grass": 9,
+              "vine": 5,
+              "red": 0
+            }
+          ],
+          "photos": 3
+        }
+      ],
+      "paints": [
+        {
+          "view": 1280,
+          "mode": "rich",
+          "hiddenMs": 1072,
+          "hidden": 0,
+          "before": 3,
+          "after": 1598,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        },
+        {
+          "view": 390,
+          "mode": "rich",
+          "hiddenMs": 1058,
+          "hidden": 0,
+          "before": 3,
+          "after": 1168,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        },
+        {
+          "view": 1280,
+          "mode": "eco",
+          "hiddenMs": 1061,
+          "hidden": 0,
+          "before": 3,
+          "after": 846,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        },
+        {
+          "view": 390,
+          "mode": "eco",
+          "hiddenMs": 1076,
+          "hidden": 0,
+          "before": 3,
+          "after": 800,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        },
+        {
+          "view": 1280,
+          "mode": "still",
+          "hiddenMs": 1068,
+          "hidden": 0,
+          "before": 3,
+          "after": 814,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        },
+        {
+          "view": 390,
+          "mode": "still",
+          "hiddenMs": 1055,
+          "hidden": 0,
+          "before": 3,
+          "after": 792,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        }
+      ],
+      "cold": [
+        {
+          "width": 1280,
+          "requests": 16,
+          "faults": [],
+          "additions": []
+        },
+        {
+          "width": 390,
+          "requests": 16,
+          "faults": [],
+          "additions": []
+        }
+      ],
+      "production": "7823f248469981e08bc7e998ae62b17bfb1fd01e3d4e6ba204a8e4439b339ada"
+    },
+    "round1": {
+      "groups": [
+        {
+          "device": "desktop",
+          "seed": 17,
+          "chromium": "143.0.7499.0",
+          "input": "bade25be46499354d3e45f4d1b1cd5f26042012b923b6fe7719a83ee1130a5b9",
+          "profileInput": "b28865240949cd4aabd8a9cda97116f14a1b664d2855ec30a8687781b8873200",
+          "html": "eaa204f0875d4c5704a073f1191ff1b36cd6755f5a8715de3548827a02320582",
+          "photos": 16,
+          "actions": 16,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "r1",
+            "r1",
+            "r1"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 7165494,
+            "sha256": "167b0d1b8bc9a4819147418e89c422b73e6e7afb0886531f4e8f3ec2cc00c5d5",
+            "durationS": 95.36,
+            "codec": "vp8",
+            "width": 640,
+            "height": 400,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        },
+        {
+          "device": "desktop",
+          "seed": 42,
+          "chromium": "143.0.7499.0",
+          "input": "af2fba8edf8d0dcaad5d81694744e58ad68d0dec20742514efced4da83dfd901",
+          "profileInput": "859e34cda16d912958d54b515f873d772d957f10818e6908c9147792770a1e4a",
+          "html": "eaa204f0875d4c5704a073f1191ff1b36cd6755f5a8715de3548827a02320582",
+          "photos": 17,
+          "actions": 18,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 7333143,
+            "sha256": "c1a1107570d6b6f82c396997308833af7e94a5549e36c1b98fe81d8332832a84",
+            "durationS": 93,
+            "codec": "vp8",
+            "width": 640,
+            "height": 400,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        },
+        {
+          "device": "desktop",
+          "seed": 73,
+          "chromium": "143.0.7499.0",
+          "input": "00ec9bece9dffe67429658374723d9fd35e2e8b66ae99f38b1740cf34b4c5826",
+          "profileInput": "c912484ff41fd696c44abc88acfcd33ae92c3154fa3b45c5379f37f66e6d4f46",
+          "html": "eaa204f0875d4c5704a073f1191ff1b36cd6755f5a8715de3548827a02320582",
+          "photos": 17,
+          "actions": 17,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "r1",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 7787446,
+            "sha256": "29d697002d120ef424f3bbfa83ca515cb2d34e27028ad1fab48edd11ef10efe4",
+            "durationS": 89.6,
+            "codec": "vp8",
+            "width": 640,
+            "height": 400,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        },
+        {
+          "device": "phone",
+          "seed": 17,
+          "chromium": "143.0.7499.0",
+          "input": "6c5717dbe4353246d2e298706abe08743d0461fed9e9c606c94e223cd8b90e99",
+          "profileInput": "b28865240949cd4aabd8a9cda97116f14a1b664d2855ec30a8687781b8873200",
+          "html": "eaa204f0875d4c5704a073f1191ff1b36cd6755f5a8715de3548827a02320582",
+          "photos": 16,
+          "actions": 16,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "r1",
+            "r1",
+            "r1"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 3692816,
+            "sha256": "c897b9f6bc3344783a68a54cb0eb56e78e069c77ed8207756c92be27e49d1598",
+            "durationS": 94.84,
+            "codec": "vp8",
+            "width": 194,
+            "height": 422,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        },
+        {
+          "device": "phone",
+          "seed": 42,
+          "chromium": "143.0.7499.0",
+          "input": "c38c301bd62220b97e04684bde60c2f11e777449637d2adcb3b2191dc16c1b1c",
+          "profileInput": "859e34cda16d912958d54b515f873d772d957f10818e6908c9147792770a1e4a",
+          "html": "eaa204f0875d4c5704a073f1191ff1b36cd6755f5a8715de3548827a02320582",
+          "photos": 17,
+          "actions": 18,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 3603730,
+            "sha256": "4a9964d4bcc93fd0075d7158a20e8de6bd6738d8502112ca3c24376f3e72a528",
+            "durationS": 95.6,
+            "codec": "vp8",
+            "width": 194,
+            "height": 422,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        },
+        {
+          "device": "phone",
+          "seed": 73,
+          "chromium": "143.0.7499.0",
+          "input": "f75e13d10a92daabbee9e470b8533a70407af940e139de1262ea9a8420d1b9ce",
+          "profileInput": "c912484ff41fd696c44abc88acfcd33ae92c3154fa3b45c5379f37f66e6d4f46",
+          "html": "eaa204f0875d4c5704a073f1191ff1b36cd6755f5a8715de3548827a02320582",
+          "photos": 17,
+          "actions": 17,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "r1",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 3990523,
+            "sha256": "95a32165eb1e0e7343cb5baa7dddfa73ac9f5cd21a59f2d225e35efc88b1a5ed",
+            "durationS": 91.16,
+            "codec": "vp8",
+            "width": 194,
+            "height": 422,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        }
+      ],
+      "restarts": [
+        {
+          "device": "desktop",
+          "steps": [
+            {
+              "hour": 8,
+              "anchor": 1800028800000,
+              "stones": 571,
+              "serial": 120,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 4,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 1
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 7,
+              "anchor": 1800028800000,
+              "stones": 571,
+              "serial": 120,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 4,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 1
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 8,
+              "anchor": 1800028800000,
+              "stones": 571,
+              "serial": 120,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 4,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 1
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 9,
+              "anchor": 1800032400000,
+              "stones": 633,
+              "serial": 135,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 5,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 2
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            }
+          ],
+          "input": "e00f09f6d94e2405ce2094219753d54e75009d3ba9dcf59476c3b5a5fdf5dbf5",
+          "photos": 4
+        },
+        {
+          "device": "phone",
+          "steps": [
+            {
+              "hour": 8,
+              "anchor": 1800028800000,
+              "stones": 571,
+              "serial": 120,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 4,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 1
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 7,
+              "anchor": 1800028800000,
+              "stones": 571,
+              "serial": 120,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 4,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 1
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 8,
+              "anchor": 1800028800000,
+              "stones": 571,
+              "serial": 120,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 4,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 1
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 9,
+              "anchor": 1800032400000,
+              "stones": 633,
+              "serial": 135,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 5,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 2
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            }
+          ],
+          "input": "c8a1932c2eac7dbfe3d2d3e117563f1e5a19df34e160e421a91e155ae60653d3",
+          "photos": 4
+        }
+      ],
+      "resilience": [
+        {
+          "device": "desktop",
+          "mode": "rich",
+          "input": "dce5eeb51d2758277c9685316f460199b893962b9cae3677688424b220aae37e",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        },
+        {
+          "device": "desktop",
+          "mode": "eco",
+          "input": "92d48cd24cccfab8fff0f6680e661fa1a0b6cfdf9302a8130a6e4f358ded10e2",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        },
+        {
+          "device": "desktop",
+          "mode": "still",
+          "input": "e46e06dfebab6f55d0a2f330cf5d613854bad6ae4eac83bde2fe60b49d523805",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        },
+        {
+          "device": "phone",
+          "mode": "rich",
+          "input": "88d1715b78b770b49837cc51b5d4b337914ce10bfce440eeef509d5f799dfc98",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        },
+        {
+          "device": "phone",
+          "mode": "eco",
+          "input": "015e309bcf3b05378a6f7f38eb4b250062fa8468dd9dc5bcf0228a16c9eb42b4",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        },
+        {
+          "device": "phone",
+          "mode": "still",
+          "input": "8d1333add3bb7d53e5e33b565503378ddc388282566f79d4e933cda952ae3d8a",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        }
+      ],
+      "sameTab": [
+        {
+          "device": "desktop",
+          "caseId": "same-tab",
+          "mode": "controlled",
+          "input": "e00f09f6d94e2405ce2094219753d54e75009d3ba9dcf59476c3b5a5fdf5dbf5",
+          "html": "eaa204f0875d4c5704a073f1191ff1b36cd6755f5a8715de3548827a02320582",
+          "sameDocument": true,
+          "trustedFinalNavigation": true,
+          "steps": [
+            {
+              "name": "opened-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "left-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "paid-nine",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "saved-at-rolled-seven",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "returned-ten",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            }
+          ],
+          "photos": 3
+        },
+        {
+          "device": "desktop",
+          "caseId": "same-clock",
+          "mode": "controlled",
+          "input": "e00f09f6d94e2405ce2094219753d54e75009d3ba9dcf59476c3b5a5fdf5dbf5",
+          "html": "eaa204f0875d4c5704a073f1191ff1b36cd6755f5a8715de3548827a02320582",
+          "sameDocument": true,
+          "trustedFinalNavigation": true,
+          "steps": [
+            {
+              "name": "opened-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "left-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "paid-nine",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "saved-at-repeat-eight",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "returned-ten",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            }
+          ],
+          "photos": 4
+        },
+        {
+          "device": "phone",
+          "caseId": "same-tab",
+          "mode": "controlled",
+          "input": "c8a1932c2eac7dbfe3d2d3e117563f1e5a19df34e160e421a91e155ae60653d3",
+          "html": "eaa204f0875d4c5704a073f1191ff1b36cd6755f5a8715de3548827a02320582",
+          "sameDocument": true,
+          "trustedFinalNavigation": true,
+          "steps": [
+            {
+              "name": "opened-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "left-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "paid-nine",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "saved-at-rolled-seven",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "returned-ten",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            }
+          ],
+          "photos": 3
+        },
+        {
+          "device": "phone",
+          "caseId": "same-clock",
+          "mode": "controlled",
+          "input": "c8a1932c2eac7dbfe3d2d3e117563f1e5a19df34e160e421a91e155ae60653d3",
+          "html": "eaa204f0875d4c5704a073f1191ff1b36cd6755f5a8715de3548827a02320582",
+          "sameDocument": true,
+          "trustedFinalNavigation": true,
+          "steps": [
+            {
+              "name": "opened-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "left-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "paid-nine",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "saved-at-repeat-eight",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "returned-ten",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            }
+          ],
+          "photos": 4
+        }
+      ],
+      "frontier": [
+        {
+          "device": "desktop",
+          "input": "842606147b835ac9e5f897d8b1add285cf2e786eaee991e0f75fbfb9c5f617d9",
+          "views": [
+            {
+              "name": "before-real-six",
+              "floor": 5,
+              "bouts": 5,
+              "stones": 405,
+              "grass": 8,
+              "vine": 4,
+              "red": 0
+            },
+            {
+              "name": "first-six",
+              "floor": 6,
+              "bouts": 6,
+              "stones": 495,
+              "grass": 8,
+              "vine": 5,
+              "red": 1
+            },
+            {
+              "name": "refresh",
+              "floor": 6,
+              "bouts": 6,
+              "stones": 495,
+              "grass": 8,
+              "vine": 5,
+              "red": 1
+            }
+          ],
+          "photos": 3
+        },
+        {
+          "device": "phone",
+          "input": "842606147b835ac9e5f897d8b1add285cf2e786eaee991e0f75fbfb9c5f617d9",
+          "views": [
+            {
+              "name": "before-real-six",
+              "floor": 5,
+              "bouts": 5,
+              "stones": 405,
+              "grass": 8,
+              "vine": 4,
+              "red": 0
+            },
+            {
+              "name": "first-six",
+              "floor": 6,
+              "bouts": 6,
+              "stones": 495,
+              "grass": 8,
+              "vine": 5,
+              "red": 1
+            },
+            {
+              "name": "refresh",
+              "floor": 6,
+              "bouts": 6,
+              "stones": 495,
+              "grass": 8,
+              "vine": 5,
+              "red": 1
+            }
+          ],
+          "photos": 3
+        }
+      ],
+      "paints": [
+        {
+          "view": 1280,
+          "mode": "rich",
+          "hiddenMs": 1062,
+          "hidden": 0,
+          "before": 3,
+          "after": 1070,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        },
+        {
+          "view": 390,
+          "mode": "rich",
+          "hiddenMs": 1054,
+          "hidden": 0,
+          "before": 3,
+          "after": 810,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        },
+        {
+          "view": 1280,
+          "mode": "eco",
+          "hiddenMs": 1055,
+          "hidden": 0,
+          "before": 3,
+          "after": 724,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        },
+        {
+          "view": 390,
+          "mode": "eco",
+          "hiddenMs": 1214,
+          "hidden": 0,
+          "before": 3,
+          "after": 748,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        },
+        {
+          "view": 1280,
+          "mode": "still",
+          "hiddenMs": 1055,
+          "hidden": 0,
+          "before": 3,
+          "after": 777,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        },
+        {
+          "view": 390,
+          "mode": "still",
+          "hiddenMs": 1054,
+          "hidden": 0,
+          "before": 3,
+          "after": 816,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        }
+      ],
+      "cold": [
+        {
+          "width": 1280,
+          "requests": 16,
+          "faults": [],
+          "additions": []
+        },
+        {
+          "width": 390,
+          "requests": 16,
+          "faults": [],
+          "additions": []
+        }
+      ],
+      "production": "72fd46dd2f0f57d138c600adb868a7ffe40cdd13d708b7cb17f739e19b088238"
+    },
+    "round2": {
+      "groups": [
+        {
+          "device": "desktop",
+          "seed": 17,
+          "chromium": "143.0.7499.0",
+          "input": "bade25be46499354d3e45f4d1b1cd5f26042012b923b6fe7719a83ee1130a5b9",
+          "profileInput": "b28865240949cd4aabd8a9cda97116f14a1b664d2855ec30a8687781b8873200",
+          "html": "93c14b03770eb387537f795dbe4e59e23f0f915d2f8f26d79a77f18ecd0de9fb",
+          "photos": 16,
+          "actions": 16,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "r1",
+            "r1",
+            "r1"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 7287802,
+            "sha256": "7bfa4cc421ae92c3df0054c9f6090cf9392200b75273dee9fcf0d3f13a80302e",
+            "durationS": 94.8,
+            "codec": "vp8",
+            "width": 640,
+            "height": 400,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        },
+        {
+          "device": "desktop",
+          "seed": 42,
+          "chromium": "143.0.7499.0",
+          "input": "af2fba8edf8d0dcaad5d81694744e58ad68d0dec20742514efced4da83dfd901",
+          "profileInput": "859e34cda16d912958d54b515f873d772d957f10818e6908c9147792770a1e4a",
+          "html": "93c14b03770eb387537f795dbe4e59e23f0f915d2f8f26d79a77f18ecd0de9fb",
+          "photos": 17,
+          "actions": 18,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 8356142,
+            "sha256": "1649b3f75e1d6e3b0b5eb5fbf2ec21127efa7983c0119cad6f677b39b8af10bc",
+            "durationS": 89.76,
+            "codec": "vp8",
+            "width": 640,
+            "height": 400,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        },
+        {
+          "device": "desktop",
+          "seed": 73,
+          "chromium": "143.0.7499.0",
+          "input": "00ec9bece9dffe67429658374723d9fd35e2e8b66ae99f38b1740cf34b4c5826",
+          "profileInput": "c912484ff41fd696c44abc88acfcd33ae92c3154fa3b45c5379f37f66e6d4f46",
+          "html": "93c14b03770eb387537f795dbe4e59e23f0f915d2f8f26d79a77f18ecd0de9fb",
+          "photos": 17,
+          "actions": 17,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "r1",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 8381649,
+            "sha256": "f88c9007d3ad370c22b81c4c92fcd3a9ebf91f9563e1b2c54c8379f001e7d836",
+            "durationS": 86.6,
+            "codec": "vp8",
+            "width": 640,
+            "height": 400,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        },
+        {
+          "device": "phone",
+          "seed": 17,
+          "chromium": "143.0.7499.0",
+          "input": "6c5717dbe4353246d2e298706abe08743d0461fed9e9c606c94e223cd8b90e99",
+          "profileInput": "b28865240949cd4aabd8a9cda97116f14a1b664d2855ec30a8687781b8873200",
+          "html": "93c14b03770eb387537f795dbe4e59e23f0f915d2f8f26d79a77f18ecd0de9fb",
+          "photos": 16,
+          "actions": 16,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "r1",
+            "r1",
+            "r1"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 3646998,
+            "sha256": "f135ff7a8e3e06d51cbe8a00b881c6c805cda3fc6ab5ba8b8299ba657be432a5",
+            "durationS": 93.12,
+            "codec": "vp8",
+            "width": 194,
+            "height": 422,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        },
+        {
+          "device": "phone",
+          "seed": 42,
+          "chromium": "143.0.7499.0",
+          "input": "c38c301bd62220b97e04684bde60c2f11e777449637d2adcb3b2191dc16c1b1c",
+          "profileInput": "859e34cda16d912958d54b515f873d772d957f10818e6908c9147792770a1e4a",
+          "html": "93c14b03770eb387537f795dbe4e59e23f0f915d2f8f26d79a77f18ecd0de9fb",
+          "photos": 17,
+          "actions": 18,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 4395089,
+            "sha256": "89d9a88db852f0c509b4352aa8e8a4ab4f3e968adb522234169ced5c97ffea94",
+            "durationS": 89.52,
+            "codec": "vp8",
+            "width": 194,
+            "height": 422,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        },
+        {
+          "device": "phone",
+          "seed": 73,
+          "chromium": "143.0.7499.0",
+          "input": "f75e13d10a92daabbee9e470b8533a70407af940e139de1262ea9a8420d1b9ce",
+          "profileInput": "c912484ff41fd696c44abc88acfcd33ae92c3154fa3b45c5379f37f66e6d4f46",
+          "html": "93c14b03770eb387537f795dbe4e59e23f0f915d2f8f26d79a77f18ecd0de9fb",
+          "photos": 17,
+          "actions": 17,
+          "herbs": [
+            8,
+            4
+          ],
+          "originals": [
+            {
+              "id": "old:relic_wooden_sword",
+              "species": "relic_wooden_sword",
+              "source": "unknown"
+            },
+            {
+              "id": "r1",
+              "species": "relic_silk_sword",
+              "source": "tower:4:0:0:tower:4:frontier:0"
+            },
+            {
+              "id": "r2",
+              "species": "relic_iron_cleaver",
+              "source": "tower:5:0:0:tower:5:frontier:0"
+            }
+          ],
+          "slots": [
+            "old:relic_wooden_sword",
+            "r1",
+            "old:relic_wooden_sword",
+            "old:relic_wooden_sword"
+          ],
+          "bouts": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stones": 405,
+          "video": {
+            "bytes": 4705412,
+            "sha256": "72efefda96f488a903a5f698eec695e1c629242a5ceb38210da95e4f6c1ef213",
+            "durationS": 85.28,
+            "codec": "vp8",
+            "width": 194,
+            "height": 422,
+            "rate": "25/1"
+          },
+          "confirmed": true
+        }
+      ],
+      "restarts": [
+        {
+          "device": "desktop",
+          "steps": [
+            {
+              "hour": 8,
+              "anchor": 1800028800000,
+              "stones": 571,
+              "serial": 120,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 4,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 1
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 7,
+              "anchor": 1800028800000,
+              "stones": 571,
+              "serial": 120,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 4,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 1
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 8,
+              "anchor": 1800028800000,
+              "stones": 571,
+              "serial": 120,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 4,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 1
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 9,
+              "anchor": 1800032400000,
+              "stones": 633,
+              "serial": 135,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 5,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 2
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            }
+          ],
+          "input": "e00f09f6d94e2405ce2094219753d54e75009d3ba9dcf59476c3b5a5fdf5dbf5",
+          "photos": 4
+        },
+        {
+          "device": "phone",
+          "steps": [
+            {
+              "hour": 8,
+              "anchor": 1800028800000,
+              "stones": 571,
+              "serial": 120,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 4,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 1
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 7,
+              "anchor": 1800028800000,
+              "stones": 571,
+              "serial": 120,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 4,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 1
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 8,
+              "anchor": 1800028800000,
+              "stones": 571,
+              "serial": 120,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 4,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 1
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            },
+            {
+              "hour": 9,
+              "anchor": 1800032400000,
+              "stones": 633,
+              "serial": 135,
+              "herbs": {
+                "green_spirit_grass": 0,
+                "corrosive_vine": 3,
+                "snowbell": 5,
+                "crimson_ginseng": 9,
+                "scorpion_grass": 2
+              },
+              "pills": {
+                "qi_gathering_pill": 9
+              }
+            }
+          ],
+          "input": "c8a1932c2eac7dbfe3d2d3e117563f1e5a19df34e160e421a91e155ae60653d3",
+          "photos": 4
+        }
+      ],
+      "resilience": [
+        {
+          "device": "desktop",
+          "mode": "rich",
+          "input": "dce5eeb51d2758277c9685316f460199b893962b9cae3677688424b220aae37e",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        },
+        {
+          "device": "desktop",
+          "mode": "eco",
+          "input": "92d48cd24cccfab8fff0f6680e661fa1a0b6cfdf9302a8130a6e4f358ded10e2",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        },
+        {
+          "device": "desktop",
+          "mode": "still",
+          "input": "e46e06dfebab6f55d0a2f330cf5d613854bad6ae4eac83bde2fe60b49d523805",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        },
+        {
+          "device": "phone",
+          "mode": "rich",
+          "input": "88d1715b78b770b49837cc51b5d4b337914ce10bfce440eeef509d5f799dfc98",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        },
+        {
+          "device": "phone",
+          "mode": "eco",
+          "input": "015e309bcf3b05378a6f7f38eb4b250062fa8468dd9dc5bcf0228a16c9eb42b4",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        },
+        {
+          "device": "phone",
+          "mode": "still",
+          "input": "8d1333add3bb7d53e5e33b565503378ddc388282566f79d4e933cda952ae3d8a",
+          "offline": true,
+          "rejected": true,
+          "diagnosed": true,
+          "confirmed": "claimed",
+          "paid": {
+            "quest": {
+              "meditate": "claimed"
+            },
+            "owned": [
+              "relic_wooden_sword"
+            ],
+            "slots": {
+              "weapon": "relic_wooden_sword",
+              "armor": null,
+              "artifact": null,
+              "ornament": null,
+              "natal": null
+            },
+            "herbs": {
+              "green_spirit_grass": 4,
+              "corrosive_vine": 2
+            },
+            "stones": 83
+          },
+          "photos": 2
+        }
+      ],
+      "sameTab": [
+        {
+          "device": "desktop",
+          "caseId": "same-tab",
+          "mode": "controlled",
+          "input": "e00f09f6d94e2405ce2094219753d54e75009d3ba9dcf59476c3b5a5fdf5dbf5",
+          "html": "93c14b03770eb387537f795dbe4e59e23f0f915d2f8f26d79a77f18ecd0de9fb",
+          "sameDocument": true,
+          "trustedFinalNavigation": true,
+          "steps": [
+            {
+              "name": "opened-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "left-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "paid-nine",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "saved-at-rolled-seven",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "returned-ten",
+              "anchor": 1800036000000,
+              "serial": 150,
+              "stones": 695
+            }
+          ],
+          "photos": 3
+        },
+        {
+          "device": "desktop",
+          "caseId": "same-clock",
+          "mode": "controlled",
+          "input": "e00f09f6d94e2405ce2094219753d54e75009d3ba9dcf59476c3b5a5fdf5dbf5",
+          "html": "93c14b03770eb387537f795dbe4e59e23f0f915d2f8f26d79a77f18ecd0de9fb",
+          "sameDocument": true,
+          "trustedFinalNavigation": true,
+          "steps": [
+            {
+              "name": "opened-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "left-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "paid-nine",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "saved-at-repeat-eight",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "returned-ten",
+              "anchor": 1800036000000,
+              "serial": 150,
+              "stones": 695
+            }
+          ],
+          "photos": 4
+        },
+        {
+          "device": "phone",
+          "caseId": "same-tab",
+          "mode": "controlled",
+          "input": "c8a1932c2eac7dbfe3d2d3e117563f1e5a19df34e160e421a91e155ae60653d3",
+          "html": "93c14b03770eb387537f795dbe4e59e23f0f915d2f8f26d79a77f18ecd0de9fb",
+          "sameDocument": true,
+          "trustedFinalNavigation": true,
+          "steps": [
+            {
+              "name": "opened-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "left-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "paid-nine",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "saved-at-rolled-seven",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "returned-ten",
+              "anchor": 1800036000000,
+              "serial": 150,
+              "stones": 695
+            }
+          ],
+          "photos": 3
+        },
+        {
+          "device": "phone",
+          "caseId": "same-clock",
+          "mode": "controlled",
+          "input": "c8a1932c2eac7dbfe3d2d3e117563f1e5a19df34e160e421a91e155ae60653d3",
+          "html": "93c14b03770eb387537f795dbe4e59e23f0f915d2f8f26d79a77f18ecd0de9fb",
+          "sameDocument": true,
+          "trustedFinalNavigation": true,
+          "steps": [
+            {
+              "name": "opened-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "left-eight",
+              "anchor": 1800028800000,
+              "serial": 120,
+              "stones": 571
+            },
+            {
+              "name": "paid-nine",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "saved-at-repeat-eight",
+              "anchor": 1800032400000,
+              "serial": 135,
+              "stones": 633
+            },
+            {
+              "name": "returned-ten",
+              "anchor": 1800036000000,
+              "serial": 150,
+              "stones": 695
+            }
+          ],
+          "photos": 4
+        }
+      ],
+      "frontier": [
+        {
+          "device": "desktop",
+          "input": "842606147b835ac9e5f897d8b1add285cf2e786eaee991e0f75fbfb9c5f617d9",
+          "views": [
+            {
+              "name": "before-real-six",
+              "floor": 5,
+              "bouts": 5,
+              "stones": 405,
+              "grass": 8,
+              "vine": 4,
+              "red": 0
+            },
+            {
+              "name": "first-six",
+              "floor": 6,
+              "bouts": 6,
+              "stones": 495,
+              "grass": 8,
+              "vine": 5,
+              "red": 1
+            },
+            {
+              "name": "refresh",
+              "floor": 6,
+              "bouts": 6,
+              "stones": 495,
+              "grass": 8,
+              "vine": 5,
+              "red": 1
+            }
+          ],
+          "photos": 3
+        },
+        {
+          "device": "phone",
+          "input": "842606147b835ac9e5f897d8b1add285cf2e786eaee991e0f75fbfb9c5f617d9",
+          "views": [
+            {
+              "name": "before-real-six",
+              "floor": 5,
+              "bouts": 5,
+              "stones": 405,
+              "grass": 8,
+              "vine": 4,
+              "red": 0
+            },
+            {
+              "name": "first-six",
+              "floor": 6,
+              "bouts": 6,
+              "stones": 495,
+              "grass": 8,
+              "vine": 5,
+              "red": 1
+            },
+            {
+              "name": "refresh",
+              "floor": 6,
+              "bouts": 6,
+              "stones": 495,
+              "grass": 8,
+              "vine": 5,
+              "red": 1
+            }
+          ],
+          "photos": 3
+        }
+      ],
+      "paints": [
+        {
+          "view": 1280,
+          "mode": "rich",
+          "hiddenMs": 1076,
+          "hidden": 0,
+          "before": 3,
+          "after": 1012,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        },
+        {
+          "view": 390,
+          "mode": "rich",
+          "hiddenMs": 1058,
+          "hidden": 0,
+          "before": 4,
+          "after": 953,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        },
+        {
+          "view": 1280,
+          "mode": "eco",
+          "hiddenMs": 1083,
+          "hidden": 0,
+          "before": 3,
+          "after": 870,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        },
+        {
+          "view": 390,
+          "mode": "eco",
+          "hiddenMs": 1061,
+          "hidden": 0,
+          "before": 3,
+          "after": 823,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        },
+        {
+          "view": 1280,
+          "mode": "still",
+          "hiddenMs": 1058,
+          "hidden": 0,
+          "before": 3,
+          "after": 893,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        },
+        {
+          "view": 390,
+          "mode": "still",
+          "hiddenMs": 1058,
+          "hidden": 0,
+          "before": 3,
+          "after": 896,
+          "result": {
+            "result": "win",
+            "hp": 27.3549,
+            "enemyHp": 0,
+            "ticks": 1098,
+            "floor": "5"
+          },
+          "payoutHash": "3ce2eb076da53737d58eb54c1fdea919fd4c632bbe16e5bbf9727ce658f9b78d",
+          "photos": 1
+        }
+      ],
+      "cold": [
+        {
+          "width": 1280,
+          "requests": 16,
+          "faults": [],
+          "additions": []
+        },
+        {
+          "width": 390,
+          "requests": 16,
+          "faults": [],
+          "additions": []
+        }
+      ],
+      "production": "c731a82cdbf98dc7e2e1ba0634e357ce1665ab842fd7e1de8424ad4f59d6ed40"
+    }
+  },
+  "practice": [
+    {
+      "device": "desktop",
+      "input": "ff6f702df9d8cf855f301ef0262d258118df0b13e5718e12ce8dce14e12e4c8f",
+      "pointer": "mouse",
+      "gate": "截云扇斩",
+      "move": "art",
+      "cueTick": 521,
+      "start": 413,
+      "end": 641,
+      "without": {
+        "tick": 641,
+        "hp": 38.7933,
+        "shield": 0,
+        "enemyHp": 298.5778,
+        "hits": 2,
+        "taken": 111.2067,
+        "counters": 0,
+        "casts": 0,
+        "interrupts": 0,
+        "mode": "manual",
+        "status": "running"
+      },
+      "with": {
+        "tick": 641,
+        "hp": 86.4533,
+        "shield": 0,
+        "enemyHp": 145.9367,
+        "hits": 1,
+        "taken": 63.5467,
+        "counters": 0,
+        "casts": 1,
+        "interrupts": 1,
+        "mode": "manual",
+        "status": "running"
+      },
+      "sha": "f906580c9cd2e6f6b730278e7e9b34f5c3d13c5e4948c492722671f4b26b7773",
+      "unchanged": true,
+      "photos": 2
+    },
+    {
+      "device": "phone",
+      "input": "ff6f702df9d8cf855f301ef0262d258118df0b13e5718e12ce8dce14e12e4c8f",
+      "pointer": "touch",
+      "gate": "截云扇斩",
+      "move": "art",
+      "cueTick": 521,
+      "start": 413,
+      "end": 641,
+      "without": {
+        "tick": 641,
+        "hp": 38.7933,
+        "shield": 0,
+        "enemyHp": 298.5778,
+        "hits": 2,
+        "taken": 111.2067,
+        "counters": 0,
+        "casts": 0,
+        "interrupts": 0,
+        "mode": "manual",
+        "status": "running"
+      },
+      "with": {
+        "tick": 641,
+        "hp": 86.4533,
+        "shield": 0,
+        "enemyHp": 145.9367,
+        "hits": 1,
+        "taken": 63.5467,
+        "counters": 0,
+        "casts": 1,
+        "interrupts": 1,
+        "mode": "manual",
+        "status": "running"
+      },
+      "sha": "f906580c9cd2e6f6b730278e7e9b34f5c3d13c5e4948c492722671f4b26b7773",
+      "unchanged": true,
+      "photos": 2
+    }
+  ]
+}

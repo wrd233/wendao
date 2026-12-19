@@ -1,0 +1,208 @@
+{
+  "base": "2aa5b7a2642f356beebad39e4a5ac1768a948130",
+  "method": "12288 official life serial inputs per pool; 8 consecutive eligible frontiers; censor 8 = at least eight missed. Holdout 10000..12287.",
+  "hash": "b94ed33675c42560b703570b8ccd148a3fe0c82a3da0604654e2b70a0b3fdbce",
+  "transactionHash": "ccb686b3f6c649e3b636fef9bd698af34d81eed8404565ad6ee8c4e9765d7ea5",
+  "pools": {
+    "6": {
+      "all": {
+        "samples": 12288,
+        "id": "crimson_ginseng",
+        "base": {
+          "effectiveAtSite": 4812,
+          "unitsAtSite": 5879,
+          "firstWaitAdditionalFrontiers": {
+            "p50": 1,
+            "p95": 7
+          },
+          "censoredAtEight": 599,
+          "longestEmptyInEight": {
+            "p50": 3,
+            "p95": 7
+          }
+        },
+        "final": {
+          "effectiveAtSite": 12288,
+          "unitsAtSite": 13355,
+          "firstWaitAdditionalFrontiers": {
+            "p50": 0,
+            "p95": 0
+          },
+          "censoredAtEight": 0,
+          "longestEmptyInEight": {
+            "p50": 3,
+            "p95": 7
+          }
+        },
+        "greenRedirected": 3108,
+        "unitsAdded": 4368
+      },
+      "design": {
+        "samples": 10000,
+        "id": "crimson_ginseng",
+        "base": {
+          "effectiveAtSite": 3912,
+          "unitsAtSite": 4765,
+          "firstWaitAdditionalFrontiers": {
+            "p50": 1,
+            "p95": 7
+          },
+          "censoredAtEight": 481,
+          "longestEmptyInEight": {
+            "p50": 3,
+            "p95": 7
+          }
+        },
+        "final": {
+          "effectiveAtSite": 10000,
+          "unitsAtSite": 10853,
+          "firstWaitAdditionalFrontiers": {
+            "p50": 0,
+            "p95": 0
+          },
+          "censoredAtEight": 0,
+          "longestEmptyInEight": {
+            "p50": 3,
+            "p95": 7
+          }
+        },
+        "greenRedirected": 2546,
+        "unitsAdded": 3542
+      },
+      "holdout": {
+        "samples": 2288,
+        "id": "crimson_ginseng",
+        "base": {
+          "effectiveAtSite": 900,
+          "unitsAtSite": 1114,
+          "firstWaitAdditionalFrontiers": {
+            "p50": 1,
+            "p95": 8
+          },
+          "censoredAtEight": 118,
+          "longestEmptyInEight": {
+            "p50": 4,
+            "p95": 8
+          }
+        },
+        "final": {
+          "effectiveAtSite": 2288,
+          "unitsAtSite": 2502,
+          "firstWaitAdditionalFrontiers": {
+            "p50": 0,
+            "p95": 0
+          },
+          "censoredAtEight": 0,
+          "longestEmptyInEight": {
+            "p50": 3,
+            "p95": 7
+          }
+        },
+        "greenRedirected": 562,
+        "unitsAdded": 826
+      }
+    },
+    "26": {
+      "all": {
+        "samples": 12288,
+        "id": "scorpion_grass",
+        "base": {
+          "effectiveAtSite": 2386,
+          "unitsAtSite": 2619,
+          "firstWaitAdditionalFrontiers": {
+            "p50": 3,
+            "p95": 8
+          },
+          "censoredAtEight": 2467,
+          "longestEmptyInEight": {
+            "p50": 5,
+            "p95": 8
+          }
+        },
+        "final": {
+          "effectiveAtSite": 12288,
+          "unitsAtSite": 12521,
+          "firstWaitAdditionalFrontiers": {
+            "p50": 0,
+            "p95": 0
+          },
+          "censoredAtEight": 0,
+          "longestEmptyInEight": {
+            "p50": 5,
+            "p95": 7
+          }
+        },
+        "greenRedirected": 2042,
+        "unitsAdded": 7860
+      },
+      "design": {
+        "samples": 10000,
+        "id": "scorpion_grass",
+        "base": {
+          "effectiveAtSite": 1918,
+          "unitsAtSite": 2115,
+          "firstWaitAdditionalFrontiers": {
+            "p50": 3,
+            "p95": 8
+          },
+          "censoredAtEight": 1997,
+          "longestEmptyInEight": {
+            "p50": 5,
+            "p95": 8
+          }
+        },
+        "final": {
+          "effectiveAtSite": 10000,
+          "unitsAtSite": 10197,
+          "firstWaitAdditionalFrontiers": {
+            "p50": 0,
+            "p95": 0
+          },
+          "censoredAtEight": 0,
+          "longestEmptyInEight": {
+            "p50": 5,
+            "p95": 7
+          }
+        },
+        "greenRedirected": 1635,
+        "unitsAdded": 6447
+      },
+      "holdout": {
+        "samples": 2288,
+        "id": "scorpion_grass",
+        "base": {
+          "effectiveAtSite": 468,
+          "unitsAtSite": 504,
+          "firstWaitAdditionalFrontiers": {
+            "p50": 3,
+            "p95": 8
+          },
+          "censoredAtEight": 470,
+          "longestEmptyInEight": {
+            "p50": 5,
+            "p95": 8
+          }
+        },
+        "final": {
+          "effectiveAtSite": 2288,
+          "unitsAtSite": 2324,
+          "firstWaitAdditionalFrontiers": {
+            "p50": 0,
+            "p95": 0
+          },
+          "censoredAtEight": 0,
+          "longestEmptyInEight": {
+            "p50": 5,
+            "p95": 7
+          }
+        },
+        "greenRedirected": 407,
+        "unitsAdded": 1413
+      }
+    }
+  },
+  "fullStoreCases": {
+    "base": 22,
+    "final": 28
+  }
+}

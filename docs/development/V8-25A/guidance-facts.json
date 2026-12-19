@@ -1,0 +1,484 @@
+{
+  "version": 1,
+  "baseCommit": "2aa5b7a2642f356beebad39e4a5ac1768a948130",
+  "seeds": [
+    17,
+    42,
+    73
+  ],
+  "minutes": [
+    1,
+    3,
+    5,
+    10,
+    20,
+    30,
+    60
+  ],
+  "phases": {
+    "base": {
+      "routes": 21,
+      "actions": 360,
+      "checkpoints": 147,
+      "byPolicy": {
+        "equip": {
+          "maxSeconds": {
+            "noDecision": 170,
+            "closed": 0,
+            "stale": 0,
+            "noResource": 0,
+            "local": 20,
+            "priorBreath": 0
+          },
+          "firstFoundation": [
+            615,
+            615,
+            615
+          ],
+          "afterReturn": [
+            "fixed-reward",
+            "fixed-reward",
+            "fixed-reward"
+          ]
+        },
+        "keep": {
+          "maxSeconds": {
+            "noDecision": 170,
+            "closed": 0,
+            "stale": 0,
+            "noResource": 0,
+            "local": 20,
+            "priorBreath": 0
+          },
+          "firstFoundation": [
+            615,
+            615,
+            615
+          ],
+          "afterReturn": [
+            "fixed-reward",
+            "fixed-reward",
+            "fixed-reward"
+          ]
+        },
+        "revert": {
+          "maxSeconds": {
+            "noDecision": 170,
+            "closed": 0,
+            "stale": 0,
+            "noResource": 0,
+            "local": 20,
+            "priorBreath": 0
+          },
+          "firstFoundation": [
+            615,
+            615,
+            615
+          ],
+          "afterReturn": [
+            "fixed-reward",
+            "fixed-reward",
+            "fixed-reward"
+          ]
+        },
+        "paid-tracking": {
+          "maxSeconds": {
+            "noDecision": 0,
+            "closed": 0,
+            "stale": 2980,
+            "noResource": 0,
+            "local": 20,
+            "priorBreath": 0
+          },
+          "firstFoundation": [
+            615,
+            615,
+            615
+          ],
+          "afterReturn": [
+            "fixed-reward",
+            "fixed-reward",
+            "fixed-reward"
+          ]
+        },
+        "skipped-breath": {
+          "maxSeconds": {
+            "noDecision": 2950,
+            "closed": 0,
+            "stale": 0,
+            "noResource": 0,
+            "local": 20,
+            "priorBreath": 580
+          },
+          "firstFoundation": [
+            645,
+            645,
+            645
+          ],
+          "afterReturn": [
+            "compare-gear",
+            "compare-gear",
+            "compare-gear"
+          ]
+        },
+        "idle": {
+          "maxSeconds": {
+            "noDecision": 0,
+            "closed": 0,
+            "stale": 0,
+            "noResource": 0,
+            "local": 0,
+            "priorBreath": 0
+          },
+          "firstFoundation": [
+            null,
+            null,
+            null
+          ],
+          "afterReturn": [
+            "first-breath",
+            "first-breath",
+            "first-breath"
+          ]
+        },
+        "freedom": {
+          "maxSeconds": {
+            "noDecision": 0,
+            "closed": 3600,
+            "stale": 0,
+            "noResource": 0,
+            "local": 0,
+            "priorBreath": 0
+          },
+          "firstFoundation": [
+            null,
+            null,
+            null
+          ],
+          "afterReturn": [
+            "first-breath",
+            "first-breath",
+            "first-breath"
+          ]
+        }
+      },
+      "example": {
+        "cross": {
+          "breath": {
+            "can": 0,
+            "suggest": 0,
+            "did": 2
+          },
+          "meridian": {
+            "can": 20,
+            "suggest": 20,
+            "did": 20
+          },
+          "tower": {
+            "can": 0,
+            "suggest": 20,
+            "did": 50
+          },
+          "effective-drop": {
+            "can": 70,
+            "suggest": null,
+            "did": 220
+          },
+          "affordable-training": {
+            "can": 0,
+            "suggest": null,
+            "did": 200
+          },
+          "visible-loadout-change": {
+            "can": 220,
+            "suggest": 220,
+            "did": 240
+          },
+          "first-loss": {
+            "can": null,
+            "suggest": null,
+            "did": 180
+          },
+          "improvement": {
+            "can": 180,
+            "suggest": null,
+            "did": 200
+          },
+          "rematch": {
+            "can": 180,
+            "suggest": 240,
+            "did": 220
+          },
+          "foundation": {
+            "can": 600,
+            "suggest": 600,
+            "did": 615
+          },
+          "first-return": {
+            "can": 32400,
+            "suggest": null,
+            "did": 32400
+          }
+        },
+        "gear": {
+          "at": 240,
+          "event": "comparison",
+          "id": "relic_silk_sword",
+          "choice": "equipped",
+          "beforeAttack": 52.198484897185196,
+          "afterAttack": 53.65577824136863,
+          "worn": "relic_silk_sword"
+        },
+        "fifthWins": [
+          {
+            "herbs": {
+              "corrosive_vine": 1
+            },
+            "stones": 80,
+            "newIds": [
+              "relic_silk_sword",
+              "relic_iron_cleaver"
+            ]
+          },
+          {
+            "herbs": {},
+            "stones": 0,
+            "newIds": []
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "routes": 21,
+      "actions": 360,
+      "checkpoints": 147,
+      "byPolicy": {
+        "equip": {
+          "maxSeconds": {
+            "noDecision": 0,
+            "closed": 0,
+            "stale": 0,
+            "noResource": 0,
+            "local": 20,
+            "priorBreath": 0
+          },
+          "firstFoundation": [
+            615,
+            615,
+            615
+          ],
+          "afterReturn": [
+            "fixed-reward",
+            "fixed-reward",
+            "fixed-reward"
+          ]
+        },
+        "keep": {
+          "maxSeconds": {
+            "noDecision": 0,
+            "closed": 0,
+            "stale": 0,
+            "noResource": 0,
+            "local": 20,
+            "priorBreath": 0
+          },
+          "firstFoundation": [
+            615,
+            615,
+            615
+          ],
+          "afterReturn": [
+            "fixed-reward",
+            "fixed-reward",
+            "fixed-reward"
+          ]
+        },
+        "revert": {
+          "maxSeconds": {
+            "noDecision": 0,
+            "closed": 0,
+            "stale": 0,
+            "noResource": 0,
+            "local": 20,
+            "priorBreath": 0
+          },
+          "firstFoundation": [
+            615,
+            615,
+            615
+          ],
+          "afterReturn": [
+            "fixed-reward",
+            "fixed-reward",
+            "fixed-reward"
+          ]
+        },
+        "paid-tracking": {
+          "maxSeconds": {
+            "noDecision": 0,
+            "closed": 0,
+            "stale": 0,
+            "noResource": 0,
+            "local": 20,
+            "priorBreath": 0
+          },
+          "firstFoundation": [
+            615,
+            615,
+            615
+          ],
+          "afterReturn": [
+            "fixed-reward",
+            "fixed-reward",
+            "fixed-reward"
+          ]
+        },
+        "skipped-breath": {
+          "maxSeconds": {
+            "noDecision": 0,
+            "closed": 0,
+            "stale": 0,
+            "noResource": 0,
+            "local": 20,
+            "priorBreath": 0
+          },
+          "firstFoundation": [
+            645,
+            645,
+            645
+          ],
+          "afterReturn": [
+            null,
+            null,
+            null
+          ]
+        },
+        "idle": {
+          "maxSeconds": {
+            "noDecision": 0,
+            "closed": 0,
+            "stale": 0,
+            "noResource": 0,
+            "local": 0,
+            "priorBreath": 0
+          },
+          "firstFoundation": [
+            null,
+            null,
+            null
+          ],
+          "afterReturn": [
+            "first-breath",
+            "first-breath",
+            "first-breath"
+          ]
+        },
+        "freedom": {
+          "maxSeconds": {
+            "noDecision": 0,
+            "closed": 3600,
+            "stale": 0,
+            "noResource": 0,
+            "local": 0,
+            "priorBreath": 0
+          },
+          "firstFoundation": [
+            null,
+            null,
+            null
+          ],
+          "afterReturn": [
+            "first-breath",
+            "first-breath",
+            "first-breath"
+          ]
+        }
+      },
+      "example": {
+        "cross": {
+          "breath": {
+            "can": 0,
+            "suggest": 0,
+            "did": 2
+          },
+          "meridian": {
+            "can": 20,
+            "suggest": 20,
+            "did": 20
+          },
+          "tower": {
+            "can": 0,
+            "suggest": 20,
+            "did": 50
+          },
+          "effective-drop": {
+            "can": 70,
+            "suggest": null,
+            "did": 220
+          },
+          "affordable-training": {
+            "can": 0,
+            "suggest": null,
+            "did": 200
+          },
+          "visible-loadout-change": {
+            "can": 220,
+            "suggest": 220,
+            "did": 240
+          },
+          "first-loss": {
+            "can": null,
+            "suggest": null,
+            "did": 180
+          },
+          "improvement": {
+            "can": 180,
+            "suggest": 180,
+            "did": 200
+          },
+          "rematch": {
+            "can": 180,
+            "suggest": 240,
+            "did": 220
+          },
+          "foundation": {
+            "can": 600,
+            "suggest": 600,
+            "did": 615
+          },
+          "first-return": {
+            "can": 32400,
+            "suggest": null,
+            "did": 32400
+          }
+        },
+        "gear": {
+          "at": 240,
+          "event": "comparison",
+          "id": "relic_silk_sword",
+          "choice": "equipped",
+          "beforeAttack": 52.198484897185196,
+          "afterAttack": 53.65577824136863,
+          "worn": "relic_silk_sword"
+        },
+        "fifthWins": [
+          {
+            "herbs": {
+              "corrosive_vine": 1
+            },
+            "stones": 80,
+            "newIds": [
+              "relic_silk_sword",
+              "relic_iron_cleaver"
+            ]
+          },
+          {
+            "herbs": {},
+            "stones": 0,
+            "newIds": []
+          }
+        ]
+      }
+    }
+  }
+}

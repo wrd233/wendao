@@ -1,5 +1,7 @@
 import {describe, it, expect} from 'vitest';
 import {createInitialState,serializeSave,parseSave} from '../saveEngine';
+import {captureLongJourneyReturn,readLongJourneyPace} from './longJourneyPace';
+import {toggleLaw} from '../lawEngine';
 import {REALMS} from '../../data/realms';
 import {createEmptyCaveGrid} from '../caveGrid';
 import {readAscensionRecovery, crossingPlan} from './ascensionRecovery';
@@ -45,6 +47,27 @@ describe('late first life recovery reads, not entitlements',()=>{
     expect(readAscensionRecovery(s,time)?.step).toBeNull();
     const fresh=parseSave(serializeSave(s,time),time);expect(fresh).not.toBeNull();
     expect(readAscensionRecovery(fresh!,time)?.facts.verifiedEquipped).toHaveLength(2);
+  });
+  it('can seat a known law after returning without inventing the witness or evicting anyone',()=>{
+    const s=late();s.reincarnationCount=2;s.learnedLaws=['emerald_rebirth','mirror_imprint'];
+    s.equippedLaws=[];s.daoEvidence.verifiedLaws=[];
+    s.pocketCores=[{id:1,generation:2,qiPerSec:14,spiritPerSec:1,relicExpPerSec:0}];
+    s.caveGrid[0][0]={row:0,col:0,pocketCoreId:1,buildingId:'pocket_core',level:1};
+    const before=serializeSave(s,time), step=readAscensionRecovery(s,time)?.step;
+    const pace=()=>readLongJourneyPace([captureLongJourneyReturn({...s,saveEpoch:9},time,'ascend')]);
+    expect(pace()?.reason).toBe('specific-recovery');
+    expect(step).toMatchObject({action:'witness-active-laws',active:[],equipBeforeWitness:{
+      action:'changeLaw',id:'emerald_rebirth',requiresNewWitness:true}});
+    expect(serializeSave(s,time)).toBe(before);
+    const patch=toggleLaw(s,'emerald_rebirth');expect(patch?.equippedLaws).toEqual(['emerald_rebirth']);
+    expect(readAscensionRecovery({...s,...patch},time)?.facts.verifiedEquipped).toEqual([]);
+    s.learnedLaws.push('reverse_venom','inverted_elements','double_pupil');
+    s.equippedLaws=['reverse_venom','inverted_elements','double_pupil'];
+    expect(toggleLaw(s,'emerald_rebirth')).toBeNull();
+    expect(readAscensionRecovery(s,time)?.step).not.toHaveProperty('equipBeforeWitness');
+    s.daoEvidence.verifiedLaws=['emerald_rebirth'];
+    expect(readAscensionRecovery(s,time)?.step).toMatchObject({action:'equip-verified-law',requiresChosenReplacement:true});
+    expect(pace()).toMatchObject({reason:'recorded-gate',opportunity:null});
   });
   it('does not order a purchase or a battle in an active rite; a new first life has no late-game prompt',()=>{
     const s=createInitialState(time);expect(readAscensionRecovery(s,time)).toBeNull();

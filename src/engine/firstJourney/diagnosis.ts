@@ -10,7 +10,7 @@ import { canSuppress, suppressionCost } from '../alchemyEngine';
 import { computeDerivedStats } from '../modifierEngine';
 import { pathGates } from '../questProgressFacts';
 import { TRIBULATION_GUARD_WINDOW } from '../tribulationEngine';
-import { inkMedicine, openInkFloor, type InkResult, type InkSetup } from '../towerFusion';
+import { inkMedicine, makeHordeSetup, openInkFloor, type InkResult, type InkSetup } from '../towerFusion';
 
 /** What the current tier actually asks for, not a seven-path shopping list for crossing a realm. */
 export function readDaoFrontier(state: GameState, id: SingularityId) {
@@ -60,6 +60,8 @@ export function readLifeBoundary(state: GameState) {
 export interface DefeatWitness {
   life: number; epoch: number; saveSession: number; settledBout: number; floor: number;
   facts: Pick<InkResult,'reason'|'ticks'|'manual'|'casts'|'counters'|'interrupts'|'enemyHp'|'hp'>;
+  /** Post-settlement stats may differ from pre-fight stats. Historical V24 witnesses omit this. */
+  retryLoadout25?: { fingerprint:string; revision:number };
   setupFingerprint: string; played: Pick<InkSetup,'form'|'stance'|'auto'>;
 }
 export function witnessTowerDefeat(state: GameState, saveSession: number, setup: InkSetup, result: InkResult, accepted: boolean): DefeatWitness | null {
@@ -67,7 +69,8 @@ export function witnessTowerDefeat(state: GameState, saveSession: number, setup:
       !state.towerInk.seen.includes(setup.floor) || !state.towerInk.bouts) return null;
   const {reason,ticks,manual,casts,counters,interrupts,enemyHp,hp} = result;
   return {life:state.reincarnationCount+1,epoch:state.ascensionCount,saveSession,settledBout:state.towerInk.bouts,
-    floor:setup.floor,setupFingerprint:setup.fingerprint,played:{form:setup.form,stance:setup.stance,auto:setup.auto},facts:{reason,ticks,manual,casts,counters,interrupts,enemyHp,hp}};
+    floor:setup.floor,setupFingerprint:setup.fingerprint,
+    retryLoadout25:{fingerprint:makeHordeSetup(state,setup,setup.floor).fingerprint,revision:state.relicLifetime?.rev??0},played:{form:setup.form,stance:setup.stance,auto:setup.auto},facts:{reason,ticks,manual,casts,counters,interrupts,enemyHp,hp}};
 }
 
 export type RecoveryQuery = {host?: {canStartBattle: boolean}; target?: NextTarget; battle?: DefeatWitness | null; session?: number; subject?: 'target'|'tower-defeat'};

@@ -67,13 +67,28 @@ export function createJourneyGuide(getState:()=>Live) {
   }
   function read({opening, host = {}, reducedMotion = false, availability, ...query}:GuideQuery = {source:'home'}) {
     const s = live();
-    const target = query.target ?? pursuit?.target;
+    let target = query.target ?? pursuit?.target;
     // Opening a passive tab must not silently select a different goal.
     const q = {...query, target, source: !target && query.source === 'chapter' ? 'home' as const : query.source};
     const observation = opening ? {...teachingObservations(visit,s), ...opening, dismissed:visit.dismissed || opening.dismissed} : teachingObservations(visit,s);
     const evaluated = {...q,onboarding:observation};
     const resumed = pursuit && !query.target ? resumeTaskPursuit(s, s.saveEpoch, pursuit, host, evaluated) : null;
     let tasks = resumed?.ok ? resumed.result : readJourneyTasks(s, evaluated, host);
+    // A paid fixed task or a finished chapter must not hold the home card
+    // forever. Explicit history reads and unfinished/claimable stages remain addressable.
+    if (pursuit && !query.target && query.source !== 'chapter' && tasks.primary?.status === 'complete') {
+      pursuit = null; target = undefined;
+      delete q.target; delete evaluated.target;
+      tasks = readJourneyTasks(s, evaluated, host);
+    }
+    // The optional first-breath entitlement can remain open forever. A new
+    // visitor who finished the four-part loop on passive qi and genuinely
+    // returned after a settled rematch may follow cultivation, not an old debt.
+    if (!tasks.primary && !target && q.source === 'home' && (q.tracking ?? s.tracking) === 'main' &&
+        s.realmIndex === 2 && tasks.pending.meditationCandidate && visit.firstOpening &&
+        visit.compared?.retried && observation.returnedHome && !observation.dismissed &&
+        !observation.exploring && !observation.pendingConfirmation)
+      tasks = readJourneyTasks(s,{...evaluated,target:{kind:'cultivation'}},host);
     const offers = listTaskOffers(tasks,[...deferred]);
     const match = (item: typeof offers.available[number]) => {
       const p = tasks.primary;
@@ -115,4 +130,10 @@ export function createJourneyGuide(getState:()=>Live) {
     if (!available.some(item=>item.key===key)) return false;
     deferred.add(key); return true;
   }};
+}
+
+/** Optional detailed view over the *same* visit. Ordinary guide users do not load or compute it. */
+export async function attachGrowthGoals25(getState:()=>Live, guide:ReturnType<typeof createJourneyGuide>) {
+  const {createGrowthGoals25} = await import('./growthGoals25');
+  return createGrowthGoals25(getState,guide);
 }

@@ -42,7 +42,9 @@ export function readLongJourneyPace(history: readonly LongJourneyReturn[]) {
   const step = last.recovery;
   // Holding a blueprint does not fund the project, and elapsed wall time is not crop growth.
   // Leave broad research leads as facts, never mark them as executable player commands.
-  const executable = step && (step.action === 'challenge-for-fixed-plan' || step.action === 'equip-verified-law' ||
+  const executable = step && (step.action === 'challenge-for-fixed-plan' ||
+    (step.action === 'equip-verified-law' && !step.requiresChosenReplacement) ||
+    (step.action === 'witness-active-laws' && !!step.equipBeforeWitness) ||
     step.action === 'advance-dao' || step.action === 'review-rescue' || step.action === 'exchange-grown-herb' ||
     step.action === 'review-keep-plant' || step.action === 'review-pocket-seal' ||
     (step.action === 'review-visible-offer' && step.shortfall === 0) ||

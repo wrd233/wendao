@@ -65,17 +65,21 @@ export function towerFrontierLoot(s: GameState, floor: number, held: ReadonlySet
 export const towerGatheringSites = {
   corrosive_vine: [5, 15, 25], crimson_ginseng: [10, 20, 30, 40], scorpion_grass: [23, 53, 83],
 } as const;
-export function targetTowerGathering(floor:number, rolled:Record<string,number>) {
-  for (const [target, sites] of Object.entries(towerGatheringSites)) {
-    if (!(sites as readonly number[]).includes(floor)) continue;
-    const from = 'green_spirit_grass';
-    // Only redirect unremarkable green grass; never substitute a different recipe's rare ingredient.
-    if ((rolled[from] ?? 0) < 1) break;
-    const corrected = {...rolled, [target]:(rolled[target] ?? 0)+1};
-    if (--corrected[from] === 0) delete corrected[from];
-    return corrected;
-  }
-  return rolled;
+// Two finite field samples, not a repeatable bounty. A kit can be pursued on its own
+// route, without turning a rare roll into a lower-value herb. Old 5/10/23 pools keep
+// their original substitution semantics. An empty sprint does not carry real spoils.
+export const fieldSamples25: Readonly<Partial<Record<number, string>>> = {6:'crimson_ginseng',26:'scorpion_grass'};
+export function targetTowerGathering(floor:number, rolled:Record<string,number>, stock?:Readonly<Record<string,number>>) {
+  const sample = stock && fieldSamples25[floor];
+  // Preserve the original roll if a legacy balance cannot represent one more unit.
+  if (sample && !Number.isSafeInteger((stock[sample] ?? 0) + 1)) return rolled;
+  const target = sample || Object.entries(towerGatheringSites).find(([,sites]) =>
+    (sites as readonly number[]).includes(floor))?.[0];
+  const green = rolled.green_spirit_grass ?? 0;
+  if (!target || (sample ? rolled[target] > 0 : green < 1)) return rolled;
+  const out = {...rolled, [target]:(rolled[target] ?? 0)+1};
+  if (green > 0 && --out.green_spirit_grass === 0) delete out.green_spirit_grass;
+  return out;
 }
 
 /** Only a verified fifth-door win calls this. A passage in the background can have advanced

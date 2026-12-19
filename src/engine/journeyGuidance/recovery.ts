@@ -81,3 +81,10 @@ export function proveTowerRecovery(s:Session,episode:RecoveryEpisode|null,host:H
   const admitted=old.reason==='existing-input'||old.reason==='owned-weapon'||old.reason==='no-proven-improvement';
   return {...old,inspection:admitted&&episode?compareRecovery24(s,episode):null};
 }
+
+/** On explicit player request, load the short-practice coach. No chooser, fee, lesson proof or
+ * automatic retry. The V23/V24 synchronous result shape and default path are unchanged. */
+export async function loadTowerCoach25(read:()=>Session, host?:()=>{canStartBattle:boolean;floor?:number}) {
+  const {createBattleCoach25}=await import('../firstJourney/battleCoach25');
+  return createBattleCoach25(read,host);
+}
