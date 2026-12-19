@@ -33,6 +33,7 @@ import { canStartAscension, immortalTalentCost } from './ascensionEngine';
 import { nascentCloneProgress, firstNascentStarReady, daoPaths, pathGates } from './questProgressFacts';
 import { caveBuildPayment, caveRules, evaluateGameCave, generationOrder, type CaveEvalSummary, type GridPosition } from './caveGrid';
 import { checkpointUnlocked } from './combat/runRules';
+import { caveOccupants,cavePositionKey } from './caveFootprint';
 import { canPlantHerb, herbSeedPrice } from './farmEngine';
 import { affordableMeridians } from './meridianEngine';
 import { sectFoundingCost } from './sectEngine';
@@ -186,7 +187,8 @@ const adjacent = (a: GridPosition, b: GridPosition) => Math.abs(a.row - b.row) +
 
 function generationRoute(state: GameState) {
   const cells = state.caveGrid.flat();
-  const empty = cells.filter((cell) => !cell.buildingId);
+  const occupied=caveOccupants(state.caveGrid);
+  const empty = cells.filter(cell=>!occupied.has(cavePositionKey(cell)));
   const order = generationOrder(caveRules(state).reversed);
   for (const placed of cells) {
     if (!placed.buildingId) continue;
@@ -204,7 +206,8 @@ function generationRoute(state: GameState) {
 function plantRoute(state: GameState) {
   const cells = state.caveGrid.flat();
   const plots = cells.filter((cell) => cell.buildingId === 'herb_plot' && cell.farm?.keptSec === undefined);
-  const plot = plots.find((cell) => cell.farm?.herbId !== state.selectedSeedId) ?? plots[0];
+  // A free plot takes precedence over replacing an existing plant and its accrued work.
+  const plot = plots.find(cell=>!cell.farm?.herbId) ?? plots.find((cell) => cell.farm?.herbId !== state.selectedSeedId) ?? plots[0];
   if (plot) {
     if (state.selectedBuildingId === null) return route('cave', 'cave-building-herb_plot', '退出拆除，选灵田');
     const herb = HERB_MAP[state.selectedSeedId];
@@ -215,13 +218,14 @@ function plantRoute(state: GameState) {
       canPlantHerb(seed, state) && state.spiritStones >= herbSeedPrice(seed, state));
     return alternative ? route('cave', `cave-seed-${alternative.id}`, `选${alternative.name}种子`) : restoreStones();
   }
-  const empty = cells.find((cell) => !cell.buildingId);
+  const occupied=caveOccupants(state.caveGrid);
+  const empty = cells.find(cell=>!occupied.has(cavePositionKey(cell)));
   return empty ? placementRoute(state, 'herb_plot', empty, '在空地开一块灵田')
     : route('cave', 'cave-remove', '先腾一格建灵田');
 }
 
 export function cloneRoute(state: GameState, readLetter = false) {
-  if (readLetter && state.rescueEvent?.source === 'clones' && state.clones.notices.length === 1 && !state.clones.urgentNotice) {
+  if (readLetter && state.rescueEvent?.source === 'clones' && state.clones.notices.length === 1 && state.clones.notices[0].serial===state.rescueEvent.serial && !state.clones.urgentNotice) {
     return route('clones', 'clone-rescue', '先解救被困分身', '点【老祖救场】解围，待下一封游历信札再裁定');
   }
   if (readLetter && (state.clones.notices.length || state.clones.urgentNotice)) return route('clones', 'journey-letter', '打开一封信札');
@@ -316,7 +320,9 @@ export function gateRoute(state: GameState, gate: BreakthroughGate): QuestRoute 
     case 'inscription': return refineRoute();
     case 'pocket': return pocketSealRoute(state, gate.required >= 2);
     case 'laws': {
-      const pending = activeLaws(state).find(({ id }) => !state.daoEvidence.verifiedLaws?.includes(id));
+      const equipped=activeLaws(state),next=nextWeavableLaw(state);
+      if(equipped.length<gate.required&&next&&state.learnedLaws.includes(next.id))return lawRoute(state);
+      const pending = equipped.find(({ id }) => !state.daoEvidence.verifiedLaws?.includes(id));
       return pending ? route('laws', `law-weave-${pending.id}`, `查看《${pending.name}》的真法印证`) : lawRoute(state);
     }
     default: return route(gate.system, '', gate.label);

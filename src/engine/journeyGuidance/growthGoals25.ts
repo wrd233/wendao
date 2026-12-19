@@ -70,6 +70,7 @@ function source(s:GameState,resource:Stock):GoalAction25|null {
 const observables=['attack','defense','hp','speed','shield','crit','critDamage','cdr','dodge','regen','lifesteal'] as const;
 function train(s:Live,x:Extract<GrowthIntent25,{kind:'train'}>):GrowthReading25 {
   if(!Number.isSafeInteger(x.targetLevel)||x.targetLevel<1)return stop('invalid-goal');
+  if (![s.spiritStones,s.relicEssence].every(v=>Number.isFinite(v)&&v>=0))return stop('unavailable','invalid-wallet');
   const book=readLifetime(s),o=book.items.find(o=>o.id===x.objectId);
   if(!o)return stop('unknown-original');
   // Never substitute a sibling of the same species, or recommend changing a player's weapon.
@@ -89,9 +90,10 @@ function train(s:Live,x:Extract<GrowthIntent25,{kind:'train'}>):GrowthReading25 
       if(!prep.ok)continue;
       const after={...s,...prep.patch},q=applyGrowth(after,request);
       if(!q.ok && q.reason!=='materials')continue;
-      const price={stones:prep.receipt.cost.stones,essence:prep.receipt.cost.essence};
+      const price={stones:prep.receipt.cost.stones,essence:prep.receipt.cost.essence},nextPrice=trainingPrice24('quality',level+1);
+      if(!validGrowthPrice26(price)||!validGrowthPrice26(nextPrice))return stop('unavailable','invalid-native-quote');
       return show({objectId:o.id,species:o.species,threshold:{id:'quality',now:level,next:level+1,target:x.targetLevel},
-        gap:{},price,evidence:{kind:'opens-quality',before:'grade-not-ready',after:'eligible',claimsImmediateStatChange:false,nextPrice:trainingPrice24('quality',level+1)},
+        gap:{},price,evidence:{kind:'opens-quality',before:'grade-not-ready',after:'eligible',claimsImmediateStatChange:false,nextPrice},
         action:{kind:'preview-training',objectId:o.id,method}}, ['wallet-or-original','slot-or-plan','quality-prerequisites']);
     }
   }

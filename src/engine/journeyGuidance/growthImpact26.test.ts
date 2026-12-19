@@ -1,4 +1,6 @@
-import {describe,expect,it} from 'vitest';
+import {describe,expect,it,vi} from 'vitest';
+import * as milestones from '../natalCraft/growth/milestone';
+import {makeHordeSetup} from '../towerFusion';
 import type {GameState} from '../../types/game';
 import {createInitialState} from '../saveEngine';
 import {newOriginal,readLifetime,projectLifetime} from '../natalCraft/lifetime/core';
@@ -32,12 +34,29 @@ describe('V26 单件机制、全套实际与条件贡献分账',()=>{
       expect(JSON.stringify(s)).toBe(before);s=buy(s,id,'star');
     }
   });
+  it('适配器夹具：没有旧槽通道时按具名通道核对真战斗；旁物、重复行或虚报值不生效',()=>{
+    const actual=milestones.readTraditionalProgress25,s=prepared(),floor=55;
+    let mode:'explicit'|'foreign'|'duplicate'|'untrue'='explicit';
+    // ONLY replace metadata shape. Gear coefficients, actual growth costs and both actual
+    // native duels below still come from this frozen checkout. Not an A+B integration result.
+    const spy=vi.spyOn(milestones,'readTraditionalProgress25').mockImplementation((state,objectId)=>{
+      const p=actual(state,objectId);if(!p)return null;
+      const coefficient=makeHordeSetup(state,state.towerInk,floor).gear?.openingEcho??0;
+      const row={objectId:mode==='foreign'?'different-body':objectId,key:'opening-echo',personal:p.personal.value,
+        effective:mode==='untrue'?coefficient+1:coefficient,condition:'first-target-survives',state:'active' as const};
+      return {...p,personal:{...p.personal,channel:null},effects26:mode==='duplicate'?[row,row]:[row]};
+    });
+    try{
+      expect(reading(s,2,floor).primary?.evidence).toMatchObject({impact:{objectId:id,channel:'opening-echo'}});
+      for(const other of ['foreign','duplicate','untrue'] as const){mode=other;expect(reading(s,2,floor).primary).toBeNull()}
+    }finally{spy.mockRestore()}
+  });
   it('缺钱只给真实来源；有系数却一击清空不推花钱',()=>{
     const s=prepared();
     expect(reading({...s,spiritStones:0},2,55).primary?.evidence).toMatchObject({kind:'quoted-opening',impact:{channel:'opening-echo'}});
     expect(reading(s,2,1)).toMatchObject({primary:null,reason:'no-measurable-change'});
   });
-  it('不以负价、怪数或小数存款作投资依据',()=>{
+  it('不以负价、怪数或小数标价作投资依据',()=>{
     for(const n of [-1,NaN,Infinity,.5,Number.MAX_SAFE_INTEGER+1]) {
       expect(validGrowthPrice26({stones:n,essence:0})).toBe(false);expect(validGrowthPrice26({stones:0,essence:n})).toBe(false);
     }

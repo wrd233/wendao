@@ -84,9 +84,10 @@ export function createJourneyGuide(getState:()=>Live) {
     // The optional first-breath entitlement can remain open forever. A new
     // visitor who finished the four-part loop on passive qi and genuinely
     // returned after a settled rematch may follow cultivation, not an old debt.
-    if (!tasks.primary && !target && q.source === 'home' && (q.tracking ?? s.tracking) === 'main' &&
-        s.realmIndex === 2 && tasks.pending.meditationCandidate && visit.firstOpening &&
-        visit.compared?.retried && observation.returnedHome && !observation.dismissed &&
+    if (!tasks.primary && !target && (q.source === 'home' || q.source === 'offline' && !s.pendingOfflineSummary) && (q.tracking ?? s.tracking) === 'main' &&
+        s.realmIndex === 2 && tasks.pending.meditationCandidate &&
+        (visit.firstOpening ? visit.compared?.retried && observation.returnedHome :
+          s.towerInk.conquered.includes(5) && s.unlockedMeridians.includes('small_cycle')) && !observation.dismissed &&
         !observation.exploring && !observation.pendingConfirmation)
       tasks = readJourneyTasks(s,{...evaluated,target:{kind:'cultivation'}},host);
     const offers = listTaskOffers(tasks,[...deferred]);

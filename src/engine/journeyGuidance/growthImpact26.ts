@@ -18,10 +18,13 @@ export function validGrowthPrice26(p:{stones:number;essence:number}){
 }
 function effect(p:Progress,setup:InkSetup,key:Channel) {
   const effective=setup.gear?.[channels[key].gear]??0;
+  if(!Number.isFinite(effective)||effective<0)return null;
   // An optional B read never overrides the actual frozen combat channel. Unknown or
   // contradictory annotations produce no projection, rather than inventing a new mechanic.
-  const annotation=p.effects26?.find(e=>e.objectId===p.objectId&&e.key===key);
-  if(annotation)return annotation.effective===effective&&Number.isFinite(annotation.personal)?annotation:null;
+  const annotations=p.effects26?.filter(e=>e.objectId===p.objectId&&e.key===key)??[];
+  if(annotations.length>1)return null;
+  const annotation=annotations[0];
+  if(annotation)return annotation.effective===effective&&Number.isFinite(annotation.personal)&&annotation.personal>=0?annotation:null;
   if(p.personal.channel!==key)return null;
   return {objectId:p.objectId,key,personal:p.personal.value,effective,condition:channels[key].condition,
     state:!p.wearing?'unworn':effective>p.personal.value?'masked':'active'};
@@ -44,18 +47,29 @@ function firstImpact(setup:InkSetup,key:Channel){
 export function compareGrowthChannel26(before:GameState,after:GameState,id:string,a:InkSetup,b:InkSetup):
   |{kind:'observed';impact:Impact26}|{kind:'unchanged'|'unworn'|'cost'|'conditional'} {
   const p:Progress|null=readTraditionalProgress25(before,id),q:Progress|null=readTraditionalProgress25(after,id);
-  if(!p?.wearing||!q?.wearing||p.objectId!==q.objectId)return {kind:'unworn'};
-  const channel=q.personal.channel;
-  if(channel!=='opening-echo'&&channel!=='on-hit-answer')return {kind:'unchanged'};
-  const x=effect(p,a,channel),y=effect(q,b,channel);
-  if(!x||!y||x.condition!==y.condition)return {kind:'conditional'};
-  if(y.effective<x.effective||q.mechanism.kit<p.mechanism.kit)return {kind:'cost'};
-  if(y.state!=='active'||y.personal<=x.personal||y.effective<=x.effective)return {kind:'unchanged'};
-  const second=firstImpact(b,channel);
-  if(!second)return {kind:'conditional'};
-  const first=firstImpact(a,channel);
-  // Different contact/target or a saturated hit is not evidence of a marginal benefit.
-  if((!first&&x.effective!==0)||(first&&(first.tick!==second.tick||first.target!==second.target||second.value<=first.value)))return {kind:'conditional'};
-  return {kind:'observed',impact:{objectId:id,channel,condition:y.condition,before:x.effective,after:y.effective,
-    observedBefore:first?.value??null,observedAfter:second.value,target:second.target,tick:second.tick}};
+  if(!p?.wearing||!q?.wearing||p.objectId!==id||q.objectId!==id)return {kind:'unworn'};
+  if(q.mechanism.kit<p.mechanism.kit)return {kind:'cost'};
+  // On the shared base there is exactly one personal slot channel. A later B can
+  // describe both known channels explicitly; foreign IDs cannot activate either.
+  const known:readonly Channel[]=['opening-echo','on-hit-answer'];
+  const pairs=known.filter(key=>p.personal.channel===key||q.personal.channel===key||
+    [p,q].some(r=>r.effects26?.some(e=>e.objectId===id&&e.key===key)))
+    .map(key=>({key,x:effect(p,a,key),y:effect(q,b,key)}));
+  for(const {x,y} of pairs){
+    if(!x||!y||x.condition!==y.condition||x.state==='unavailable'||y.state==='unavailable')return {kind:'conditional'};
+    if(y.effective<x.effective)return {kind:'cost'};
+  }
+  let unmatched=false;
+  for(const {key,x,y} of pairs){
+    if(!x||!y||y.state!=='active'||y.personal<=x.personal||y.effective<=x.effective)continue;
+    const second=firstImpact(b,key);if(!second){unmatched=true;continue}
+    const first=firstImpact(a,key);
+    // A different contact/target or a saturated hit is not evidence of a marginal benefit.
+    if((!first&&x.effective!==0)||(first&&(first.tick!==second.tick||first.target!==second.target||second.value<=first.value))){
+      unmatched=true;continue;
+    }
+    return {kind:'observed',impact:{objectId:id,channel:key,condition:y.condition,before:x.effective,after:y.effective,
+      observedBefore:first?.value??null,observedAfter:second.value,target:second.target,tick:second.tick}};
+  }
+  return {kind:unmatched?'conditional':'unchanged'};
 }
