@@ -621,6 +621,29 @@ const store = create<Session>((set, get) => {
     set(patch);
     return persistWorld();
   }
+  // A rejected rule quote never publishes a patch or attempts a save.
+  function persistQuote(patch: Partial<Session> | null | undefined | false): boolean {
+    return !!patch && persistPatch(patch);
+  }
+  // A successful scene update keeps its existing set, chime, save order.
+  function persistChime(patch: Partial<Session>, note: number): true {
+    set(patch);
+    inkSynth.playChime(note);
+    return persistWorld();
+  }
+  // Duel scenes share the same live character check. After a new world is
+  // opened, a callback from the previous life can never spend or earn anything.
+  function duelWitnesses(state: Session): DuelOptions {
+    const sameLife = () => get()[K_saveEpoch] === state[K_saveEpoch];
+    return {
+      karma: karmaBattleProfile(state),
+      onStart: () => sameLife() ? get().consumeBattlePills() : undefined,
+      onDaoMoment: moment => { if (sameLife()) get().recordDaoCombat(moment); },
+      onLawWitness: law => { if (sameLife()) get().attestLaw(law); },
+      onDaoForm: (form, combo) => sameLife() ? get().recordWeaponForm(form, combo) : undefined,
+      onTechniqueMastery: exp => { if (sameLife()) get().gainTechniqueMastery(exp); },
+    };
+  }
   return {
   ...loaded.state,
   ...questRewardActions(get, set),
@@ -804,9 +827,7 @@ const store = create<Session>((set, get) => {
     const state = get();
     const offer = swordThunderExamOffer(state);
     if (!offer || isBattleActive()) return false;
-    const patch = startRefining(state, offer.relicId, 'silver', 'stones', Math.random, true);
-    if (!patch) return false;
-    return persistPatch(patch);
+    return persistQuote(startRefining(state, offer.relicId, 'silver', 'stones', Math.random, true));
   },
 
   chooseSwordTombBoon: (id) => {
@@ -881,16 +902,12 @@ const store = create<Session>((set, get) => {
   },
 
   lightConstellation: (id) => {
-    const next = lightConstellation(get(), id);
-    if (!next) return false;
-    return persistPatch(next);
+    return persistQuote(lightConstellation(get(), id));
   },
 
   setConstellationActive: (id, active) => {
     if (isBattleActive()) return false;
-    const next = setConstellationActive(get(), id, active);
-    if (!next) return false;
-    return persistPatch(next);
+    return persistQuote(setConstellationActive(get(), id, active));
   },
 
   socketStarCore: (slot, id) => {
@@ -902,15 +919,11 @@ const store = create<Session>((set, get) => {
   },
 
   saveTalentPreset: (slot, name) => {
-    const next = saveTalentPreset(get(), slot, name);
-    if (!next) return false;
-    return persistPatch(next);
+    return persistQuote(saveTalentPreset(get(), slot, name));
   },
 
   renameTalentPreset: (slot, name) => {
-    const next = renameTalentPreset(get(), slot, name);
-    if (!next) return false;
-    return persistPatch(next);
+    return persistQuote(renameTalentPreset(get(), slot, name));
   },
 
   applyTalentPreset: (slot) => {
@@ -922,15 +935,11 @@ const store = create<Session>((set, get) => {
   },
 
   respecTalents: () => {
-    const next = respecTalents(get());
-    if (!next) return false;
-    return persistPatch(next);
+    return persistQuote(respecTalents(get()));
   },
 
   convertDeductionToTalentPoint: () => {
-    const next = convertDeductionToTalentPoint(get());
-    if (!next) return false;
-    return persistPatch(next);
+    return persistQuote(convertDeductionToTalentPoint(get()));
   },
 
   createMasterDuel: (masterId, options, pacts = []) => {
@@ -941,14 +950,7 @@ const store = create<Session>((set, get) => {
     return new (duels().DuelEngine)(ARENA_MASTER_MAP[masterId], stats, {
       ...options,
       ...duelMods,
-      karma: karmaBattleProfile(state),
-      onStart: () => get()[K_saveEpoch] === state[K_saveEpoch] ? get().consumeBattlePills() : undefined,
-      onDaoMoment: (moment) => { if (get()[K_saveEpoch] === state[K_saveEpoch]) get().recordDaoCombat(moment); },
-      onLawWitness: (id) => { if (get()[K_saveEpoch] === state[K_saveEpoch]) get().attestLaw(id); },
-      onDaoForm: (form, combo) => get()[K_saveEpoch] === state[K_saveEpoch] ? get().recordWeaponForm(form, combo) : undefined,
-      onTechniqueMastery: (exp) => {
-        if (get()[K_saveEpoch] === state[K_saveEpoch]) get().gainTechniqueMastery(exp);
-      },
+      ...duelWitnesses(state),
       onEnd: (result) => {
         const current = get();
         if (current[K_saveEpoch] === state[K_saveEpoch]) {
@@ -966,14 +968,7 @@ const store = create<Session>((set, get) => {
     if (!gate) return null;
     return new (duels().DuelEngine)(gate, duelPlayerStats(state), {
       ...options,
-      karma: karmaBattleProfile(state),
-      onStart: () => get()[K_saveEpoch] === state[K_saveEpoch] ? get().consumeBattlePills() : undefined,
-      onDaoMoment: (moment) => { if (get()[K_saveEpoch] === state[K_saveEpoch]) get().recordDaoCombat(moment); },
-      onLawWitness: (id) => { if (get()[K_saveEpoch] === state[K_saveEpoch]) get().attestLaw(id); },
-      onDaoForm: (form, combo) => get()[K_saveEpoch] === state[K_saveEpoch] ? get().recordWeaponForm(form, combo) : undefined,
-      onTechniqueMastery: (exp) => {
-        if (get()[K_saveEpoch] === state[K_saveEpoch]) get().gainTechniqueMastery(exp);
-      },
+      ...duelWitnesses(state),
       onEnd: (result) => {
         const current = get();
         if (result === 'victory' && current[K_saveEpoch] === state[K_saveEpoch]) current.promoteSchoolRank(gate.id);
@@ -1000,9 +995,7 @@ const store = create<Session>((set, get) => {
   },
 
   promoteSchoolRank: (gateId) => {
-    const next = promoteSchoolRank(get(), gateId);
-    if (!next) return false;
-    return persistPatch(next);
+    return persistQuote(promoteSchoolRank(get(), gateId));
   },
 
   joinSchool: (id) => {
@@ -1020,9 +1013,7 @@ const store = create<Session>((set, get) => {
   },
 
   resolveCuratedPick: (optionId) => {
-    const next = resolveCuratedPick(get(), optionId);
-    if (!next) return false;
-    return persistPatch(next);
+    return persistQuote(resolveCuratedPick(get(), optionId));
   },
 
   setWishArchetype: (wishArchetype) => {
@@ -1033,15 +1024,11 @@ const store = create<Session>((set, get) => {
   },
 
   rerollBazaar: (payWith, reserved) => {
-    const next = rerollBazaar(get(), payWith, Math.random, Date.now(), reserved);
-    if (!next) return false;
-    return persistPatch(next);
+    return persistQuote(rerollBazaar(get(), payWith, Math.random, Date.now(), reserved));
   },
 
   toggleLockBazaarSlot: (index) => {
-    const next = toggleLockBazaarSlot(get(), index);
-    if (!next) return false;
-    return persistPatch(next);
+    return persistQuote(toggleLockBazaarSlot(get(), index));
   },
 
   buyBazaarSlot: (index) => {
@@ -1060,9 +1047,7 @@ const store = create<Session>((set, get) => {
   },
 
   setTreasureUp: (kind, id) => {
-    const next = setTreasureUp(get(), kind, id);
-    if (!next) return false;
-    return persistPatch(next);
+    return persistQuote(setTreasureUp(get(), kind, id));
   },
 
   exchangeHeavenShards: (kind, id) => {
@@ -1097,15 +1082,11 @@ const store = create<Session>((set, get) => {
   },
 
   temperBody: (fraction) => {
-    const updates = temperBody(get(), fraction);
-    if (!updates) return false;
-    return persistPatch(updates);
+    return persistQuote(temperBody(get(), fraction));
   },
 
   myriadDeduce: (fraction) => {
-    const updates = myriadDeduce(get(), fraction);
-    if (!updates) return false;
-    return persistPatch(updates);
+    return persistQuote(myriadDeduce(get(), fraction));
   },
 
   openLongevityChest: (all = false, focus = 'balanced') => {
@@ -1123,9 +1104,7 @@ const store = create<Session>((set, get) => {
 
   setGreaterMeridianRoute: (route) => {
     if (isBattleActive()) return false;
-    const patch = setGreaterMeridianRoute(get(), route);
-    if (!patch) return false;
-    return persistPatch(patch);
+    return persistQuote(setGreaterMeridianRoute(get(), route));
   },
 
   createStoryDuel: (id, options) => {
@@ -1135,12 +1114,7 @@ const store = create<Session>((set, get) => {
     const sameLife = () => get()[K_saveEpoch] === state[K_saveEpoch];
     return new (duels().DuelEngine)(chapter.opponent, duelPlayerStats(state), {
       ...options,
-      karma: karmaBattleProfile(state),
-      onStart: () => sameLife() ? get().consumeBattlePills() : undefined,
-      onDaoMoment: moment => { if (sameLife()) get().recordDaoCombat(moment); },
-      onLawWitness: law => { if (sameLife()) get().attestLaw(law); },
-      onDaoForm: (form, combo) => sameLife() ? get().recordWeaponForm(form, combo) : undefined,
-      onTechniqueMastery: exp => { if (sameLife()) get().gainTechniqueMastery(exp); },
+      ...duelWitnesses(state),
       onEnd: (result) => {
         if (result === 'victory' && sameLife()) {
           const current = get();
@@ -1158,14 +1132,7 @@ const store = create<Session>((set, get) => {
     const realm = KARMA_REALM_MAP[id];
     return new (duels().DuelEngine)(realm.opponent, duelPlayerStats(state), {
       ...options,
-      karma: karmaBattleProfile(state),
-      onStart: () => get()[K_saveEpoch] === state[K_saveEpoch] ? get().consumeBattlePills() : undefined,
-      onDaoMoment: (moment) => { if (get()[K_saveEpoch] === state[K_saveEpoch]) get().recordDaoCombat(moment); },
-      onLawWitness: (id) => { if (get()[K_saveEpoch] === state[K_saveEpoch]) get().attestLaw(id); },
-      onDaoForm: (form, combo) => get()[K_saveEpoch] === state[K_saveEpoch] ? get().recordWeaponForm(form, combo) : undefined,
-      onTechniqueMastery: (exp) => {
-        if (get()[K_saveEpoch] === state[K_saveEpoch]) get().gainTechniqueMastery(exp);
-      },
+      ...duelWitnesses(state),
       onEnd: (result) => {
         const current = get();
         if (result === 'victory' && current[K_saveEpoch] === state[K_saveEpoch]) {
@@ -1181,16 +1148,12 @@ const store = create<Session>((set, get) => {
   },
 
   claimSideQuestStage: (id) => {
-    const patch = claimSideQuestStage(get(), id);
-    if (!patch) return false;
-    return persistPatch(patch);
+    return persistQuote(claimSideQuestStage(get(), id));
   },
 
   appointChiefDisciple: (id) => {
     if (isBattleActive()) return false;
-    const patch = appointChiefDisciple(get(), id);
-    if (!patch) return false;
-    return persistPatch(patch);
+    return persistQuote(appointChiefDisciple(get(), id));
   },
 
   createSectDefenseDuel: (options) => {
@@ -1200,14 +1163,7 @@ const store = create<Session>((set, get) => {
     const serial = state.sectInvasion!.serial;
     return new (duels().DuelEngine)(opponent, duelPlayerStats(state), {
       ...options,
-      karma: karmaBattleProfile(state),
-      onStart: () => get()[K_saveEpoch] === state[K_saveEpoch] ? get().consumeBattlePills() : undefined,
-      onDaoMoment: (moment) => { if (get()[K_saveEpoch] === state[K_saveEpoch]) get().recordDaoCombat(moment); },
-      onLawWitness: (id) => { if (get()[K_saveEpoch] === state[K_saveEpoch]) get().attestLaw(id); },
-      onDaoForm: (form, combo) => get()[K_saveEpoch] === state[K_saveEpoch] ? get().recordWeaponForm(form, combo) : undefined,
-      onTechniqueMastery: (exp) => {
-        if (get()[K_saveEpoch] === state[K_saveEpoch]) get().gainTechniqueMastery(exp);
-      },
+      ...duelWitnesses(state),
       onEnd: (result) => {
         const current = get();
         if (result === 'victory' && state[K_saveEpoch] === current[K_saveEpoch]) {
@@ -1255,9 +1211,7 @@ const store = create<Session>((set, get) => {
   },
 
   overclockMeridian: () => {
-    const updates = overclockMeridian(get());
-    if (!updates) return false;
-    return persistPatch(updates);
+    return persistQuote(overclockMeridian(get()));
   },
 
   setMeridianFlowFocus: (focus) => {
@@ -1296,14 +1250,7 @@ const store = create<Session>((set, get) => {
       onSpendBossIntent: (stacks) => {
         if (get()[K_saveEpoch] === state[K_saveEpoch]) get().spendBossBreakStacks(stacks);
       },
-      karma: karmaBattleProfile(state),
-      onStart: () => get()[K_saveEpoch] === state[K_saveEpoch] ? get().consumeBattlePills() : undefined,
-      onDaoMoment: (moment) => { if (get()[K_saveEpoch] === state[K_saveEpoch]) get().recordDaoCombat(moment); },
-      onLawWitness: (id) => { if (get()[K_saveEpoch] === state[K_saveEpoch]) get().attestLaw(id); },
-      onDaoForm: (form, combo) => get()[K_saveEpoch] === state[K_saveEpoch] ? get().recordWeaponForm(form, combo) : undefined,
-      onTechniqueMastery: (exp) => {
-        if (get()[K_saveEpoch] === state[K_saveEpoch]) get().gainTechniqueMastery(exp);
-      },
+      ...duelWitnesses(state),
       onEnd: (result, proof) => {
         const current = get();
         if (result === 'victory' && current[K_saveEpoch] === state[K_saveEpoch] && cultivationOpponent(current, kind)?.id === opponent.id) {
@@ -1336,9 +1283,7 @@ const store = create<Session>((set, get) => {
     if (!trial) return;
     const defense = lightningGuard(trial, guard, state.spirit, spiritGuardCost(trial.targetRealmIndex, state));
     if (!defense) return;
-    set({ spirit: defense.spirit, tribulation: defense.trial });
-    inkSynth.playChime(3);
-    persistWorld();
+    persistChime({ spirit: defense.spirit, tribulation: defense.trial }, 3);
   },
 
   dismissTribulationResult: () => set({ tribulationResult: null }),
@@ -1393,9 +1338,7 @@ const store = create<Session>((set, get) => {
   },
 
   expandCave: () => {
-    const patch = expandCave(get());
-    if (!patch) return false;
-    return persistPatch(patch);
+    return persistQuote(expandCave(get()));
   },
 
   arrangeCaveTemplate: (id, supplement = false) => {
@@ -1493,9 +1436,7 @@ const store = create<Session>((set, get) => {
 
   tendCave: (action) => {
     const state = get();
-    const patch = tendCave(state, action, action.type === 'gather' ? computeDerivedStats(state).farmMutationBonus : undefined);
-    if (!patch) return false;
-    return persistPatch(patch);
+    return persistQuote(tendCave(state, action, action.type === 'gather' ? computeDerivedStats(state).farmMutationBonus : undefined));
   },
 
   sealPocket: (slot, gentle) => {
@@ -1519,9 +1460,7 @@ const store = create<Session>((set, get) => {
     const state = get();
     const caveGrid = placePocketCore(state, id, row, col);
     if (!caveGrid) return false;
-    set({ caveGrid, ...recordCaveProof(state, caveGrid), mainQuest: rememberQuest(rememberCaveGeneration(state, caveGrid), 'place_pocket') });
-    inkSynth.playChime(4);
-    return persistWorld();
+    return persistChime({ caveGrid, ...recordCaveProof(state, caveGrid), mainQuest: rememberQuest(rememberCaveGeneration(state, caveGrid), 'place_pocket') }, 4);
   },
 
   stowPocket: (row, col) => {
@@ -1547,9 +1486,7 @@ const store = create<Session>((set, get) => {
     const state = get();
     const updates = toggleLaw(state, id, replace);
     if (!updates) return false;
-    set({ ...updates, mainQuest: updates.equippedLaws.includes(id) ? rememberQuest(state.mainQuest, 'weave_law') : state.mainQuest });
-    inkSynth.playChime(4);
-    return persistWorld();
+    return persistChime({ ...updates, mainQuest: updates.equippedLaws.includes(id) ? rememberQuest(state.mainQuest, 'weave_law') : state.mainQuest }, 4);
   },
 
   infuseQiIntoFarm: (row, col) => {
@@ -1609,9 +1546,7 @@ const store = create<Session>((set, get) => {
   },
 
   settleRelicReforge: (accept) => {
-    const patch = chooseRelicReforge(get(), accept);
-    if (!patch) return false;
-    return persistPatch(patch);
+    return persistQuote(chooseRelicReforge(get(), accept));
   },
 
   setFireMode: (mode) => set((s) => ({ alchemy: { ...s.alchemy, fireMode: mode } })),
@@ -1649,14 +1584,12 @@ const store = create<Session>((set, get) => {
     const trial = mutationTrialBatch(state, started.batch, Object.keys(recipe.ingredients));
     const stable = stabilizeFirstFire(trial, carriesUnusedProof(state, 'alchemy_sage'));
     const batch = signature ? { ...stable, signature } : stable;
-    set({
+    persistChime({
       ...(stable !== trial ? { daoEvidence: { ...state.daoEvidence, carriedProofSpent: true } } : {}),
       herbs: started.herbs,
       alchemy: { ...state.alchemy, batch, ...(signature ? { autoCraft: false, entrusted: false } : {}) },
       logs: worldLog('alchemy', `投药入炉，开始炼制【${recipe.name}】。`, state),
-    });
-    inkSynth.playChime(2);
-    persistWorld();
+    }, 2);
   },
 
   experimentPill: (first, second) => {
@@ -1668,10 +1601,8 @@ const store = create<Session>((set, get) => {
     if (!started) return;
     const trial = mutationTrialBatch(state, started.batch, [first, second]);
     const batch = stabilizeFirstFire(trial, carriesUnusedProof(state, 'alchemy_sage'));
-    set({ ...(batch !== trial ? { daoEvidence: { ...state.daoEvidence, carriedProofSpent: true } } : {}),
-      herbs: started.herbs, alchemy: { ...state.alchemy, batch } });
-    inkSynth.playChime(2);
-    persistWorld();
+    persistChime({ ...(batch !== trial ? { daoEvidence: { ...state.daoEvidence, carriedProofSpent: true } } : {}),
+      herbs: started.herbs, alchemy: { ...state.alchemy, batch } }, 2);
   },
 
   suppressFurnaceWithSpirit: () => {
@@ -1744,9 +1675,7 @@ const store = create<Session>((set, get) => {
   setNatalWeapon: (relicId) => {
     const patch = setNatalWeapon(get(), relicId);
     if (!patch) return false;
-    set(patch);
-    inkSynth.playChime(4);
-    return persistWorld();
+    return persistChime(patch, 4);
   },
 
   upgradeNatalWeapon: (relicId) => {
@@ -1776,33 +1705,25 @@ const store = create<Session>((set, get) => {
   },
 
   toggleLockAffix: (relicId, index) => {
-    const patch = toggleLockAffix(get(), relicId, index);
-    if (!patch) return false;
-    return persistPatch(patch);
+    return persistQuote(toggleLockAffix(get(), relicId, index));
   },
 
   setMainTechnique: (techId) => {
     const patch = setMainTechnique(get(), techId);
     if (!patch) return false;
-    set(patch);
-    inkSynth.playChime(3);
-    return persistWorld();
+    return persistChime(patch, 3);
   },
 
   selectTechniqueBranch: (techId, branch) => {
     const patch = selectTechniqueBranch(get(), techId, branch);
     if (!patch) return false;
-    set(patch);
-    inkSynth.playChime(4);
-    return persistWorld();
+    return persistChime(patch, 4);
   },
 
   deduceTechniqueMastery: (techId, payWith) => {
     const patch = deduceTechniqueMastery(get(), techId, payWith);
     if (!patch) return false;
-    set(patch);
-    inkSynth.playChime(5);
-    return persistWorld();
+    return persistChime(patch, 5);
   },
 
   recordDaoCombat: (moment) => {
@@ -1897,21 +1818,15 @@ const store = create<Session>((set, get) => {
 
   displayCurio: (id, active) => {
     if (isBattleActive()) return false;
-    const patch = displayCurio(get(), id, active);
-    if (!patch) return false;
-    return persistPatch(patch);
+    return persistQuote(displayCurio(get(), id, active));
   },
 
   synthesizeRecipe: (id) => {
-    const patch = synthesizeRecipe(get(), id);
-    if (!patch) return false;
-    return persistPatch(patch);
+    return persistQuote(synthesizeRecipe(get(), id));
   },
 
   claimCodexMilestone: (entries) => {
-    const patch = claimCodexMilestone(get(), entries);
-    if (!patch) return false;
-    return persistPatch(patch);
+    return persistQuote(claimCodexMilestone(get(), entries));
   },
 
   equipRelicSlot: (slot, relicId) => {
@@ -2031,8 +1946,8 @@ const store = create<Session>((set, get) => {
 
   spendEncounterStones: (cost) => {
     const state = get();
-    if (state[K_spiritStones] < cost) return false;
-    set({ spiritStones: state[K_spiritStones] - cost });
+    if (!Number.isSafeInteger(cost) || cost < 0 || state[K_spiritStones] < cost) return false;
+    if (cost) set({ spiritStones: state[K_spiritStones] - cost });
     return true;
   },
 
@@ -2159,9 +2074,7 @@ const store = create<Session>((set, get) => {
   },
 
   rerollDestinyChoices: () => {
-    const next = rerollDestinyChoices(get());
-    if (!next) return false;
-    return persistPatch(next);
+    return persistQuote(rerollDestinyChoices(get()));
   },
 
   designateDestiny: (id) => {
@@ -2189,10 +2102,8 @@ const store = create<Session>((set, get) => {
     const rumor = state.daoClues.find(({ dao }) => dao === 'sect_court');
     const trace = chosen && rumor && serial > (rumor.afterTrip ?? 0)
       ? verifyDaoClue({ ...state, ...market }, 'sect_court', 'clones') : {};
-    set({ ...result.nextState, ...market, ...trace,
-      ...(chosen ? { daoEvidence: { ...state.daoEvidence, journeyChoice: true } } : {}), mainQuest: rememberQuest(state.mainQuest, 'journey_letter'), logs: worldLog('loot', result.text, state) });
-    inkSynth.playChime(4);
-    persistWorld();
+    persistChime({ ...result.nextState, ...market, ...trace,
+      ...(chosen ? { daoEvidence: { ...state.daoEvidence, journeyChoice: true } } : {}), mainQuest: rememberQuest(state.mainQuest, 'journey_letter'), logs: worldLog('loot', result.text, state) }, 4);
   },
 
   forgeAncientRelic: () => {
@@ -2236,9 +2147,7 @@ const store = create<Session>((set, get) => {
     const state = get();
     const updates = refreshRecruitPool(state, payment, biasRoot);
     if (!updates) return false;
-    set(updates);
-    inkSynth.playChime(2);
-    return persistWorld();
+    return persistChime(updates, 2);
   },
 
   recruitFromSectPool: (uid) => {
@@ -2246,9 +2155,7 @@ const store = create<Session>((set, get) => {
     const entry = recruitFromPool(state, uid);
     if (!entry) return false;
     const tag = (entry.disciple.tier ?? 'inner') === 'inner' ? '列为内门真传' : '入外门执事';
-    set({ ...entry.nextState, logs: worldLog('info', `【${entry.disciple.name}】拜入山门，${tag}。`, state) });
-    inkSynth.playChime(4);
-    return persistWorld();
+    return persistChime({ ...entry.nextState, logs: worldLog('info', `【${entry.disciple.name}】拜入山门，${tag}。`, state) }, 4);
   },
 
   setSectDiscipleTier: (id, tier) => {
@@ -2257,12 +2164,10 @@ const store = create<Session>((set, get) => {
     const updates = setDiscipleTier(state, id, tier);
     if (!updates) return false;
     const target = state.sect.disciples.find((d) => d.id === id);
-    set({
+    return persistChime({
       ...updates,
       logs: worldLog('info', `【${target?.name ?? '弟子'}】${tier === 'inner' ? '晋升内门真传' : '退居外门执事'}。`, state),
-    });
-    inkSynth.playChime(tier === 'inner' ? 4 : 2);
-    return persistWorld();
+    }, tier === 'inner' ? 4 : 2);
   },
 
   dismissSectDisciple: (id) => {
@@ -2273,21 +2178,17 @@ const store = create<Session>((set, get) => {
     const giftNote = res.refundFaith > 0 || res.refundStones > 0
       ? `，临行留奉${res.refundFaith > 0 ? `香火 +${res.refundFaith}` : ''}${res.refundFaith > 0 && res.refundStones > 0 ? '、' : ''}${res.refundStones > 0 ? `灵石 +${res.refundStones}` : ''}`
       : '';
-    set({
+    return persistChime({
       ...res.nextState,
       logs: worldLog('info', `【${res.disciple.name}】拜别山门、放归红尘${giftNote}。`, state),
-    });
-    inkSynth.playChime(1);
-    return persistWorld();
+    }, 1);
   },
 
   autoAssignSectOuter: () => {
     const state = get();
     const sect = autoAssignOuterDisciples(state);
     if (!sect) return false;
-    set({ sect, logs: worldLog('info', '已按灵根与天赋重新统筹外门四堂差事。', state) });
-    inkSynth.playChime(3);
-    return persistWorld();
+    return persistChime({ sect, logs: worldLog('info', '已按灵根与天赋重新统筹外门四堂差事。', state) }, 3);
   },
 
   rerollSectDiscipleTrait: (id, newTrait) => {
@@ -2297,9 +2198,7 @@ const store = create<Session>((set, get) => {
     if (!updates) return false;
     const target = state.sect.disciples.find((d) => d.id === id);
     const note = newTrait ? `【${target?.name ?? '弟子'}】道心洗炼有成，重悟新天赋。` : `【${target?.name ?? '弟子'}】洗髓问心，仍守本心不变。`;
-    set({ ...updates, logs: worldLog('info', note, state) });
-    inkSynth.playChime(newTrait ? 5 : 2);
-    return persistWorld();
+    return persistChime({ ...updates, logs: worldLog('info', note, state) }, newTrait ? 5 : 2);
   },
 
   assignDiscipleJob: (id, job) => {
@@ -2311,9 +2210,7 @@ const store = create<Session>((set, get) => {
   infuseSectDisciple: (id) => {
     const updates = infuseDisciple(get(), id);
     if (!updates) return;
-    set(updates);
-    inkSynth.playChime(5);
-    persistWorld();
+    persistChime(updates, 5);
   },
 
   dispatchVeinExpedition: (veinId, discipleId) => {
@@ -2376,9 +2273,7 @@ const store = create<Session>((set, get) => {
   },
 
   claimAncestralSupplies: () => {
-    const patch = claimSectLegacy(get());
-    if (!patch) return false;
-    return persistPatch(patch);
+    return persistQuote(claimSectLegacy(get()));
   },
 
   toggleSectLegacyElder: (id) => {
@@ -2467,17 +2362,13 @@ const store = create<Session>((set, get) => {
     if (isSectRelicGifted(state, relicId)) return;
     const updates = startRefining(state, relicId, tierId, payment);
     if (!updates) return;
-    set(updates);
-    inkSynth.playChime(1);
-    persistWorld();
+    persistChime(updates, 1);
   },
 
   defendRefinement: (guard) => {
     const updates = guardRefining(get(), guard);
     if (!updates) return;
-    set(updates);
-    inkSynth.playChime(3);
-    persistWorld();
+    persistChime(updates, 3);
   },
 
   dismissRefinementResult: () => set({ refiningResult: null }),
@@ -2493,17 +2384,13 @@ const store = create<Session>((set, get) => {
     const state = get();
     const trial = startAscension(state);
     if (!trial) return false;
-    set({ ascensionTrial: trial });
-    inkSynth.playChime(1);
-    return persistWorld();
+    return persistChime({ ascensionTrial: trial }, 1);
   },
 
   defendAscension: (guard) => {
     const defense = guardAscension(get(), guard);
     if (!defense) return;
-    set(defense);
-    inkSynth.playChime(3);
-    persistWorld();
+    persistChime(defense, 3);
   },
 
   dismissAscensionResult: () => set({ ascensionResult: null, realmCelebration: null }),
@@ -2521,9 +2408,7 @@ const store = create<Session>((set, get) => {
     const state = get();
     const upgrades = buyImmortalTalent(state, id);
     if (!upgrades) return false;
-    set({ ...upgrades, logs: worldLog('prestige', `铭入上界天赋【${IMMORTAL_TALENT_MAP[id].name}】。`, state) });
-    inkSynth.playChime(5);
-    return persistWorld();
+    return persistChime({ ...upgrades, logs: worldLog('prestige', `铭入上界天赋【${IMMORTAL_TALENT_MAP[id].name}】。`, state) }, 5);
   },
 
   saveNow: () => {
