@@ -7,6 +7,7 @@ import { JOURNEY_MAP } from '../../data/clones';
 import { type ArenaPactId, type MasterId } from '../../data/arena';
 import { specialTowerFloor } from '../../data/roguelike';
 import { openInkFloor, towerRegion } from '../towerFusion';
+import { validTarget } from '../towerInkState';
 import { availableTargets, suppressionYield } from '../towerSuppression';
 import { resolveJourney, rivalBid } from '../cloneEngine';
 import { previewArenaEncounter } from './encounter23';
@@ -21,6 +22,22 @@ function frontierRange(s:GameState, floor:number, id:string):readonly [number,nu
   const highs=forage.map(h=>value({[h.id]:n}));
   const lows=king&&forage.length?highs:[value({})];
   return [Math.min(...lows),Math.max(...highs,...lows)];
+}
+
+/** A voluntary targeted return substitutes for three quarters of one patrol. It never pays its stone/dao. */
+export function readHunt26(state:GameState, floor:number) {
+  if (!validTarget(floor,state.bestTowerWave) || !openInkFloor(state,floor)) return null;
+  const route=suppressionYield(floor), {material,count,stone,dao,seconds}=route;
+  if (HERB_MAP[material].upperRealm && !state.ascensionCount) return null;
+  const active=state.towerInk.suppression===floor;
+  const earned=active?state.towerInk.suppressionSeconds:state.towerInk.suppressionCarry[floor]??0;
+  const required=seconds*3/4, before=state.herbs[material]??0;
+  const reason=!Number.isFinite(earned)||earned<0||earned>=seconds?'invalid-progress':
+    !active?'inactive':earned<required?'not-ready':
+    !Number.isSafeInteger(before)||before<0||!Number.isSafeInteger(before+count)?'inventory-limit':
+    !Number.isSafeInteger(state.towerInk.bouts+1)?'encounter-limit':null;
+  return {floor,enemy:towerRegion(floor).enemy,material,count,active,earned,required,
+    automatic:{seconds,count,stone,dao},forgone:{stone,dao},ready:reason===null,reason};
 }
 
 /** Inspect the current candidate, not a copy of a Store. It is valid only until state changes.
@@ -48,7 +65,7 @@ export function readMaterialRoutes25(s:GameState,id:string) {
   }).map(floor=>{
     const {count,seconds,stone,dao}=suppressionYield(floor),active=s.towerInk.suppression===floor;
     return {floor,active,count,seconds,remaining:seconds-(active?s.towerInk.suppressionSeconds:s.towerInk.suppressionCarry[floor]??0),
-      stone,dao,action:'setSuppression' as const};
+      stone,dao,action:'setSuppression' as const,optionalHunt:readHunt26(s,floor)};
   });
   const imprint=Math.min(s.bestTowerWave,s.imprintedSweepWave),sweep=imprint>0&&Number.isSafeInteger((s.herbs[id]??0)+1)&&towerHerbs(imprint,s.ascensionCount>0).some(h=>h.id===id)?
     {imprint,eachNthRun:6,nextOpportunity:6-s.sweepSerial%6,guaranteedTarget:false as const}:null;
