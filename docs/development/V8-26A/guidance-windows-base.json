@@ -1,0 +1,168 @@
+{
+  "seed": 17,
+  "route": "traditional",
+  "events": 950,
+  "semantics": "observed logged decisions, not human idle time or a universal bound",
+  "facts": [
+    {
+      "lifeRealm": "1:0",
+      "firstWorldMs": 0,
+      "firstForegroundMs": 0,
+      "firstAction": "breath",
+      "firstActionMs": 0,
+      "actions": 5,
+      "maxClockGapMs": 6350,
+      "maxActiveGapMs": 6350
+    },
+    {
+      "lifeRealm": "1:1",
+      "firstWorldMs": 16100,
+      "firstForegroundMs": 16100,
+      "firstAction": "breakthrough",
+      "firstActionMs": 16100,
+      "actions": 30,
+      "maxClockGapMs": 7156950,
+      "maxActiveGapMs": 7350
+    },
+    {
+      "lifeRealm": "1:2",
+      "firstWorldMs": 7226900,
+      "firstForegroundMs": 71150,
+      "firstAction": "claim",
+      "firstActionMs": 7228100,
+      "actions": 20,
+      "maxClockGapMs": 7180700,
+      "maxActiveGapMs": 29642
+    },
+    {
+      "lifeRealm": "1:3",
+      "firstWorldMs": 28803600,
+      "firstForegroundMs": 168709,
+      "firstAction": "breakthrough",
+      "firstActionMs": 28803600,
+      "actions": 21,
+      "maxClockGapMs": 7181108,
+      "maxActiveGapMs": 32583
+    },
+    {
+      "lifeRealm": "1:4",
+      "firstWorldMs": 43217900,
+      "firstForegroundMs": 293426,
+      "firstAction": "breakthrough",
+      "firstActionMs": 43219100,
+      "actions": 21,
+      "maxClockGapMs": 7181392,
+      "maxActiveGapMs": 31417
+    },
+    {
+      "lifeRealm": "1:5",
+      "firstWorldMs": 64818900,
+      "firstForegroundMs": 411575,
+      "firstAction": "breakthrough",
+      "firstActionMs": 64820100,
+      "actions": 25,
+      "maxClockGapMs": 7180317,
+      "maxActiveGapMs": 42083
+    },
+    {
+      "lifeRealm": "1:6",
+      "firstWorldMs": 100818900,
+      "firstForegroundMs": 579590,
+      "firstAction": "confirm:inscribe",
+      "firstActionMs": 100820100,
+      "actions": 48,
+      "maxClockGapMs": 7078800,
+      "maxActiveGapMs": 121200
+    },
+    {
+      "lifeRealm": "1:7",
+      "firstWorldMs": 136800000,
+      "firstForegroundMs": 1357600,
+      "firstAction": "breakthrough",
+      "firstActionMs": 136800000,
+      "actions": 22,
+      "maxClockGapMs": 7200000,
+      "maxActiveGapMs": 121200
+    },
+    {
+      "lifeRealm": "1:8",
+      "firstWorldMs": 172817900,
+      "firstForegroundMs": 1678100,
+      "firstAction": "confirm:carry",
+      "firstActionMs": 172819100,
+      "actions": 32,
+      "maxClockGapMs": 7173692,
+      "maxActiveGapMs": 3608
+    },
+    {
+      "lifeRealm": "1:9",
+      "firstWorldMs": 180019100,
+      "firstForegroundMs": 1706808,
+      "firstAction": "breakthrough",
+      "firstActionMs": 180020300,
+      "actions": 15,
+      "maxClockGapMs": 7179700,
+      "maxActiveGapMs": 3208
+    },
+    {
+      "lifeRealm": "1:10",
+      "firstWorldMs": 187220300,
+      "firstForegroundMs": 1729508,
+      "firstAction": "breakthrough",
+      "firstActionMs": 187221500,
+      "actions": 14,
+      "maxClockGapMs": 7200000,
+      "maxActiveGapMs": 3208
+    },
+    {
+      "lifeRealm": "1:11",
+      "firstWorldMs": 201618108,
+      "firstForegroundMs": 1751216,
+      "firstAction": "chosen-earned-proof",
+      "firstActionMs": 208800000,
+      "actions": 1,
+      "maxClockGapMs": 7181892,
+      "maxActiveGapMs": 1200
+    },
+    {
+      "lifeRealm": "2:0",
+      "firstWorldMs": 208800000,
+      "firstForegroundMs": 1752416,
+      "firstAction": "mortal-return",
+      "firstActionMs": 208800000,
+      "actions": 8,
+      "maxClockGapMs": 7592,
+      "maxActiveGapMs": 7592
+    },
+    {
+      "lifeRealm": "2:1",
+      "firstWorldMs": 208829700,
+      "firstForegroundMs": 1782116,
+      "firstAction": "breakthrough",
+      "firstActionMs": 208829700,
+      "actions": 14,
+      "maxClockGapMs": 7163792,
+      "maxActiveGapMs": 6508
+    },
+    {
+      "lifeRealm": "2:2",
+      "firstWorldMs": 216017300,
+      "firstForegroundMs": 1807124,
+      "firstAction": "open-node",
+      "firstActionMs": 216018500,
+      "actions": 8,
+      "maxClockGapMs": 7170358,
+      "maxActiveGapMs": 29642
+    },
+    {
+      "lifeRealm": "2:3",
+      "firstWorldMs": 230400000,
+      "firstForegroundMs": 1868733,
+      "firstAction": "breakthrough",
+      "firstActionMs": 230400000,
+      "actions": 28,
+      "maxClockGapMs": 7036434,
+      "maxActiveGapMs": 66208
+    }
+  ]
+}

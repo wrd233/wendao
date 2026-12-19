@@ -1,0 +1,86 @@
+[
+  {
+    "id": "farm-keep-existing",
+    "anchor": "cave-cell-0-0",
+    "current": [
+      "green_spirit_grass",
+      null
+    ],
+    "retainedWorkSec": 0
+  },
+  {
+    "id": "multi-cell-road",
+    "anchor": "cave-cell-0-1",
+    "built": false
+  },
+  {
+    "id": "letter-not-for-rescue",
+    "anchor": "clone-rescue",
+    "requested": 9,
+    "rescue": 3
+  },
+  {
+    "id": "third-life-two-laws",
+    "anchor": "law-weave-astral_echo",
+    "before": [
+      "astral_echo"
+    ],
+    "after": [
+      "astral_echo"
+    ],
+    "verified": 0,
+    "cost": 0
+  },
+  {
+    "id": "reopen-without-breath",
+    "primary": null,
+    "receipt": null
+  },
+  {
+    "id": "clone-900",
+    "sec": 900,
+    "wave": 0,
+    "towerRuns": 0,
+    "trips": 1,
+    "cloneStones": 57,
+    "herbs": {
+      "crimson_ginseng": 1
+    },
+    "fragments": 0,
+    "source": "calculateOfflineProgress"
+  },
+  {
+    "id": "returning-third-life-900",
+    "sec": 900,
+    "door": "law-weave-inverted_elements",
+    "verified": [
+      "inverted_elements"
+    ],
+    "plotId": "green_spirit_grass",
+    "source": "calculateOfflineProgress"
+  },
+  {
+    "id": "clone-28800",
+    "sec": 28800,
+    "wave": 0,
+    "towerRuns": 0,
+    "trips": 40,
+    "cloneStones": 1849,
+    "herbs": {
+      "crimson_ginseng": 20,
+      "snowbell": 20
+    },
+    "fragments": 0,
+    "source": "calculateOfflineProgress"
+  },
+  {
+    "id": "returning-third-life-28800",
+    "sec": 28800,
+    "door": "law-weave-inverted_elements",
+    "verified": [
+      "inverted_elements"
+    ],
+    "plotId": "green_spirit_grass",
+    "source": "calculateOfflineProgress"
+  }
+]

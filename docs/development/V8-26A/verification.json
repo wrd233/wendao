@@ -1,0 +1,132 @@
+{
+  "source": "9975e4204c9ed1f9a54cfe1b1dcb541d40037b16",
+  "base": "5fadb47ad9464a3531b5d9e5db7e52b7a120a13c",
+  "qualifier": "frozen production files in fresh detached tree, not subsequent research-only commits",
+  "platform": "Linux/x86_64",
+  "node": "24.24.0",
+  "npm": "11.21.3",
+  "clean": "git status empty",
+  "tests": {
+    "files": 253,
+    "cases": 2388,
+    "workers": 2,
+    "seconds": 115.68
+  },
+  "proof": {
+    "states": 5425,
+    "arcs": 3,
+    "meridianActs": 6
+  },
+  "dist": {
+    "completeFiles": 403,
+    "allEqualToBrowser": true,
+    "filesSHA256": "833378323a025ea87cfc4aa45fdc53c999e7240c87161e2465e4f1135db926f7"
+  },
+  "cold": {
+    "bytes": 1090269,
+    "gzip": 406227,
+    "brotli": 339174,
+    "maxJS": 402627,
+    "oversize": [],
+    "change": {
+      "bytes": -207,
+      "gzip": 609,
+      "brotli": 746
+    }
+  },
+  "steps": {
+    "worktree": {
+      "startedUTC": "2026-12-19T06:55:45Z",
+      "finishedUTC": "2026-12-19T06:55:48Z",
+      "status": 0
+    },
+    "identity": {
+      "startedUTC": "2026-12-19T06:55:48Z",
+      "finishedUTC": "2026-12-19T06:55:48Z",
+      "status": 0
+    },
+    "ci": {
+      "startedUTC": "2026-12-19T06:55:48Z",
+      "finishedUTC": "2026-12-19T06:55:53Z",
+      "status": 0
+    },
+    "typecheck": {
+      "startedUTC": "2026-12-19T06:55:53Z",
+      "finishedUTC": "2026-12-19T06:56:31Z",
+      "status": 0
+    },
+    "test": {
+      "startedUTC": "2026-12-19T06:56:31Z",
+      "finishedUTC": "2026-12-19T06:58:27Z",
+      "status": 0
+    },
+    "tiandao": {
+      "startedUTC": "2026-12-19T06:58:27Z",
+      "finishedUTC": "2026-12-19T06:58:28Z",
+      "status": 0
+    },
+    "meridian": {
+      "startedUTC": "2026-12-19T06:58:28Z",
+      "finishedUTC": "2026-12-19T06:58:28Z",
+      "status": 0
+    },
+    "projection": {
+      "startedUTC": "2026-12-19T06:58:28Z",
+      "finishedUTC": "2026-12-19T06:58:30Z",
+      "status": 0
+    },
+    "build": {
+      "startedUTC": "2026-12-19T06:58:30Z",
+      "finishedUTC": "2026-12-19T06:59:18Z",
+      "status": 0
+    },
+    "cold": {
+      "startedUTC": "2026-12-19T06:59:18Z",
+      "finishedUTC": "2026-12-19T06:59:23Z",
+      "status": 0
+    },
+    "dist-compare": {
+      "startedUTC": "2026-12-19T06:59:23Z",
+      "finishedUTC": "2026-12-19T06:59:23Z",
+      "status": 0
+    },
+    "whitespace": {
+      "startedUTC": "2026-12-19T06:59:23Z",
+      "finishedUTC": "2026-12-19T06:59:23Z",
+      "status": 0
+    },
+    "patchlist": {
+      "startedUTC": "2026-12-19T06:59:23Z",
+      "finishedUTC": "2026-12-19T06:59:23Z",
+      "status": 0
+    },
+    "status": {
+      "startedUTC": "2026-12-19T06:59:23Z",
+      "finishedUTC": "2026-12-19T06:59:23Z",
+      "status": 0
+    }
+  },
+  "sideChecks": {
+    "receipt": {
+      "status": "ok",
+      "dictionaryResets": 4,
+      "sourceCodeUnits": 3152186,
+      "proofCodeUnits": 654422,
+      "exactUnits": true,
+      "reopened": true,
+      "differentSameLengthStore": "stale"
+    },
+    "decadeControl": {
+      "controlOnly": true,
+      "seed": 17,
+      "route": "traditional",
+      "returns": 1,
+      "qualifiedDissolutions": 8,
+      "verifiedV21": 18,
+      "ascensions": 1,
+      "life": 10,
+      "terminalRealm": 2,
+      "lastIncomingOriginal": "projection"
+    }
+  }
+}
