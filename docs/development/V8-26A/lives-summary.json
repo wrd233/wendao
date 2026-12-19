@@ -1,0 +1,400 @@
+{
+  "schema": 1,
+  "comparison": "70c8f245e16da49de29a2738747156c6ec624d9474041ccbc62ec5c80733bf3f",
+  "rawCases": {
+    "worlds": 120,
+    "held": 30,
+    "legacy": 153,
+    "commonPaired": 18,
+    "uniqueSeeds": 12,
+    "distinctFirstV21": 12,
+    "matchingBaseIgnoredEnd": 120
+  },
+  "holdout": {
+    "seeds": [
+      1301,
+      2903,
+      5501
+    ],
+    "wholeEnd": 6,
+    "milestone": 24,
+    "unique": 24,
+    "conservative": 24,
+    "examples": [
+      {
+        "id": "missed-1301",
+        "stage": 2,
+        "lowerAllDebits": true,
+        "worldMs": [
+          345619942,
+          172822392
+        ],
+        "delta": {
+          "realmSteps": 6,
+          "floor": 10,
+          "losses": 2,
+          "stones": 1915109,
+          "herbs": 10327,
+          "owned": 0,
+          "unusedMs": -72302,
+          "repeat": 2,
+          "encounters": 3
+        },
+        "raw": "cohort-adopt/missed-1301/route.jsonl"
+      },
+      {
+        "id": "traditional-2903",
+        "stage": 2,
+        "lowerAllDebits": true,
+        "worldMs": [
+          259218742,
+          86422392
+        ],
+        "delta": {
+          "realmSteps": 3,
+          "floor": 4,
+          "losses": 1,
+          "stones": 896150,
+          "herbs": -26025,
+          "owned": -6,
+          "unusedMs": 55242,
+          "repeat": 1,
+          "encounters": 1
+        },
+        "raw": "cohort-adopt/traditional-2903/route.jsonl"
+      },
+      {
+        "id": "bonded-5501",
+        "stage": 2,
+        "lowerAllDebits": true,
+        "worldMs": [
+          259218742,
+          86422392
+        ],
+        "delta": {
+          "realmSteps": 3,
+          "floor": 4,
+          "losses": 0,
+          "stones": 742026,
+          "herbs": -26127,
+          "owned": -6,
+          "unusedMs": 46410,
+          "repeat": 0,
+          "encounters": 0
+        },
+        "raw": "cohort-adopt/bonded-5501/route.jsonl"
+      },
+      {
+        "id": "expert-1301",
+        "stage": 3,
+        "lowerAllDebits": true,
+        "worldMs": [
+          86403600,
+          86400000
+        ],
+        "delta": {
+          "realmSteps": 0,
+          "floor": 0,
+          "losses": 0,
+          "stones": -1094481,
+          "herbs": -20,
+          "owned": 0,
+          "unusedMs": -5935,
+          "repeat": 0,
+          "encounters": 0
+        },
+        "raw": "cohort-adopt/expert-1301/route.jsonl"
+      },
+      {
+        "id": "builder-1301",
+        "stage": 2,
+        "lowerAllDebits": true,
+        "worldMs": [
+          201618742,
+          57621192
+        ],
+        "delta": {
+          "realmSteps": 0,
+          "floor": 0,
+          "losses": -2,
+          "stones": 5600016,
+          "herbs": 106,
+          "owned": 0,
+          "unusedMs": 76626,
+          "repeat": -2,
+          "encounters": 0
+        },
+        "raw": "cohort-adopt/builder-1301/route.jsonl"
+      },
+      {
+        "id": "collector-1301",
+        "stage": 2,
+        "lowerAllDebits": true,
+        "worldMs": [
+          259219942,
+          86422392
+        ],
+        "delta": {
+          "realmSteps": 7,
+          "floor": 4,
+          "losses": 0,
+          "stones": -1597975,
+          "herbs": -26388,
+          "owned": -6,
+          "unusedMs": 3542,
+          "repeat": 0,
+          "encounters": 0
+        },
+        "raw": "cohort-adopt/collector-1301/route.jsonl"
+      }
+    ]
+  },
+  "byArm": {
+    "base": {
+      "n": 120,
+      "losses": 536,
+      "retries": 524,
+      "ascended": 36,
+      "observedInvestments": 108,
+      "secondIntentActed": 108,
+      "voluntary": {
+        "suggested": 682,
+        "accepted": 0,
+        "completed": 0,
+        "failedOrUnchanged": 0,
+        "matchedImmediateReceipt": 0,
+        "contradictedImmediateReceipt": 0,
+        "delayedOrNoReceipt": 0
+      },
+      "regretReturns": 12
+    },
+    "adopt": {
+      "n": 120,
+      "losses": 565,
+      "retries": 553,
+      "ascended": 84,
+      "observedInvestments": 108,
+      "secondIntentActed": 108,
+      "voluntary": {
+        "suggested": 1103,
+        "accepted": 995,
+        "completed": 995,
+        "failedOrUnchanged": 0,
+        "matchedImmediateReceipt": 384,
+        "contradictedImmediateReceipt": 0,
+        "delayedOrNoReceipt": 611
+      },
+      "regretReturns": 12
+    },
+    "ignore": {
+      "n": 120,
+      "losses": 536,
+      "retries": 524,
+      "ascended": 36,
+      "observedInvestments": 108,
+      "secondIntentActed": 108,
+      "voluntary": {
+        "suggested": 1070,
+        "accepted": 0,
+        "completed": 0,
+        "failedOrUnchanged": 0,
+        "matchedImmediateReceipt": 0,
+        "contradictedImmediateReceipt": 0,
+        "delayedOrNoReceipt": 0
+      },
+      "regretReturns": 12
+    }
+  },
+  "formatProof": {
+    "cases": 5,
+    "replays": 10,
+    "allRawFiles": 40,
+    "tokens": 1798,
+    "compiledJS": "0b62ca75f1f43b3aee8038ec6971dcb1b548fb08d561494f81a503150ea4a12e",
+    "rejected": 6
+  },
+  "collectorsActualReceipt": {
+    "floor": 10,
+    "bout": 23,
+    "material": "crimson_ginseng",
+    "count": 1,
+    "stockBefore": 7,
+    "stockAfter": 8,
+    "secondsBefore": 225.009,
+    "secondsAfter": 0.00899999999998613,
+    "forgone": {
+      "stone": 9,
+      "dao": 0
+    }
+  },
+  "stake": {
+    "sourceSHA": "2f8bd7bff1263694eebd84bbbf4896c308b0b2577fb4c9a2454ab92921140793",
+    "engine": "a441cef85bbba77e733859adf2baf4fd54934a976d9cb02dbbb4a6e26ba07e5a",
+    "kept": [
+      {
+        "id": "old:relic_wooden_sword",
+        "phase": "projection",
+        "owner": "self",
+        "holder": "self",
+        "stars": 5,
+        "quality": 3,
+        "enhance": 5,
+        "used": 52,
+        "shownName": null
+      }
+    ],
+    "removed": [
+      {
+        "id": "old:relic_wooden_sword",
+        "phase": "absent",
+        "owner": "self",
+        "holder": null,
+        "stars": 5,
+        "quality": 3,
+        "enhance": 5,
+        "used": 52,
+        "shownName": null
+      },
+      {
+        "id": "r10",
+        "phase": "replica",
+        "owner": "self",
+        "holder": "self",
+        "stars": 1,
+        "quality": 0,
+        "enhance": 0,
+        "used": 0,
+        "shownName": null
+      }
+    ],
+    "terminalSHA": [
+      "e803c264ef2fcfdc4833b0c3a71254d4de2667dbb485672a703960cbd8ac6549",
+      "0017f083cf268c3d8a1ef855401021d30dda5e753f235ed5aafc9dca47fc8066"
+    ]
+  },
+  "thirdLife": {
+    "ignore": {
+      "inputSHA": "2236404476c7dd585c4c9204e418f61a1d8d59c73193282725e47b5aba380909",
+      "actions": [],
+      "hours": 8,
+      "verified": [],
+      "realm": 10,
+      "ascensions": 1,
+      "mirrorTicks": null,
+      "terminalSHA": "44a974337f026d0a2a3a5963cf8ca4f89a628cde0e20917212779fb125ff3aca"
+    },
+    "accept": {
+      "inputSHA": "2236404476c7dd585c4c9204e418f61a1d8d59c73193282725e47b5aba380909",
+      "actions": [
+        {
+          "id": "emerald_rebirth",
+          "from": "realm-reader-26"
+        },
+        {
+          "id": "mirror_imprint",
+          "from": "realm-reader-26"
+        }
+      ],
+      "hours": 8,
+      "verified": [
+        "emerald_rebirth",
+        "mirror_imprint"
+      ],
+      "realm": 11,
+      "ascensions": 2,
+      "mirrorTicks": 494,
+      "terminalSHA": "722b3f4f964b848da3ba22b0cfdff7216c37a62e8b2fa41217ea6980a71ba9c5"
+    }
+  },
+  "tenLives": {
+    "hours": 174,
+    "minutes": 144.66,
+    "changes": 9
+  },
+  "worst": [
+    {
+      "id": "builder-83",
+      "delta": {
+        "realmSteps": 0,
+        "floor": 0,
+        "losses": 1,
+        "stones": 5599980,
+        "herbs": 100,
+        "owned": 0,
+        "unusedMs": 141026,
+        "repeat": 1,
+        "encounters": -2
+      },
+      "verdict": "benefit-with-tradeoff",
+      "achievements": [
+        "earlier-matched-opponent-investment"
+      ]
+    },
+    {
+      "id": "expert-5501",
+      "delta": {
+        "realmSteps": 0,
+        "floor": 0,
+        "losses": 0,
+        "stones": -1094503,
+        "herbs": -16,
+        "owned": 0,
+        "unusedMs": -8135,
+        "repeat": 0,
+        "encounters": 0
+      },
+      "verdict": "regression-or-cost",
+      "achievements": []
+    },
+    {
+      "id": "expert-97",
+      "delta": {
+        "realmSteps": 0,
+        "floor": 0,
+        "losses": 0,
+        "stones": -1094503,
+        "herbs": -16,
+        "owned": 0,
+        "unusedMs": -8135,
+        "repeat": 0,
+        "encounters": 0
+      },
+      "verdict": "regression-or-cost",
+      "achievements": []
+    },
+    {
+      "id": "expert-17",
+      "delta": {
+        "realmSteps": 0,
+        "floor": 0,
+        "losses": 0,
+        "stones": -1094491,
+        "herbs": -22,
+        "owned": 0,
+        "unusedMs": -6735,
+        "repeat": 0,
+        "encounters": 0
+      },
+      "verdict": "regression-or-cost",
+      "achievements": []
+    }
+  ],
+  "archivePaths": [
+    "cohort-base",
+    "cohort-adopt",
+    "cohort-ignore",
+    "routes-base",
+    "routes-adopt",
+    "legacy-base",
+    "legacy-final",
+    "pilot",
+    "decade",
+    "path-switch",
+    "law-base",
+    "law-adopt",
+    "single-carry",
+    "omitted-bag",
+    "collector-continuation",
+    "format-proof"
+  ]
+}
