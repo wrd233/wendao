@@ -65,7 +65,7 @@ export function confirmForge23(s:GameState,q:QuoteForge23,deliberate:boolean):Fo
   for(const [k,n] of Object.entries(now.cost))herbs[k]=(herbs[k]??0)-n
   o.installed={shape:canonicalShape23(now.shape),sources:[...now.sources]}
   const shape=o.installed.shape
-  rememberOriginal24(o,s,'forge',[shape.trigger,shape.aim,shape.route??'sealed',shape.timing??'steady',now.sources.length].join(':'))
+  rememberOriginal24(o,s,'forge',[shape.trigger,shape.aim,shape.route??'sealed',shape.timing??'steady',now.sources.length,...(shape.edge?[shape.edge]:[])].join(':'))
   return {ok:true,duplicate:false,patch:{herbs,relicLifetime:{...b,rev:b.rev+1}}}
 }
 // The output is explicitly a simulator candidate, never a persisted fitted plan. Missing source

@@ -41,7 +41,7 @@ export function quoteShape(s:GameState,l:Ledger,w:Workshop,who:string,object:str
   // confuse a transaction reordering with a changed material, source right, target, or transaction.
   const workshopHead=w.log.map(entry=>[entry.id,entry.who,entry.object,forgeKey23(entry.after.build),entry.after.debited])
   const fingerprint=JSON.stringify([w.scope,workshopHead,headOf(l),who,object,id,
-    choice ? [choice.payload,choice.trigger,choice.aim,choice.hold,choice.branches,choice.tether,choice.route??'sealed',choice.timing??'steady'] : null,
+    choice ? [choice.payload,choice.trigger,choice.aim,choice.hold,choice.branches,choice.tether,choice.route??'sealed',choice.timing??'steady',...(choice.edge?[choice.edge]:[])] : null,
     prior&&forgeKey23(prior),v.ok?[v.build.signature,forgeKey23(v.build)]:null,
     cost,herbs.map(k=>[s.herbs[k]??0,w.budget[k],w.spent[k]??0]),issues])
   return {id,who,object,shape:v.ok?canonicalShape23(choice):structuredClone(choice),fingerprint,prior,cost:{...cost},gain:v.ok?v.build:null,issues}

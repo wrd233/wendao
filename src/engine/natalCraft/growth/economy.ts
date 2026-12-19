@@ -31,3 +31,6 @@ export function traditionalEconomy24(s: GameState, objectId: string) {
    inscriptions:REFINING_TIERS.map(t=>({tier:t.id,realm:t.realmIndex,...refiningCosts(s,t)}))}
  }
 }
+
+// Optional projection of the *next behaviour*, not a quote or an extra save field.
+export {readTraditionalProgress25} from './milestone'

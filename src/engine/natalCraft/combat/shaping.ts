@@ -21,6 +21,8 @@ export interface Shape {
   route?: 'sealed'|'crossing'|'fold'
   /** Reserve one measured beat for a new incoming wind-up; a missed window dissipates. */
   timing?: 'steady'|'counterbeat'
+  /** Divert a finite part of the strike from HP into the target's existing poise. Omitted in old plans. */
+  edge?: 'wedge'
   hold: 0|1|2
 }
 /** Hand-off from the separate history ledger, not facts inferred from scars / inventory. */

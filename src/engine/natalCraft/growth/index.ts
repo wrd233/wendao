@@ -18,6 +18,7 @@ import { startRefining } from '../../refiningEngine'
 export type GrowthCommand =
  | {kind:'smith';species:string;method:'plain'|'field'|'directed';target?:string;keep:'all'|'special'}
  | {kind:'enhance'|'star'|'refine'|'quality'|'allocate-star'|'allocate-refine'|'consecrate';objectId:string;donor?:string}
+ | {kind:'reclaim';objectId:string}
  | {kind:'lock-affix';objectId:string;index:0|1|null}
  | {kind:'attune';objectId:string;spirit:SwordSpiritId|null}
  | {kind:'wash';objectId:string;boosted:boolean|'immortal'}
@@ -75,8 +76,9 @@ export function sacrificeBarriers(s:GameState,b:Lifetime23,o:Original23):string[
  if(o.used||o.scars.length||o.installed)reasons.push('history')
  if(o.innate!=='ordinary'||RELIC_MAP[o.species]?.rarity!=='rare'||!o.source.startsWith('smith:plain:'))reasons.push('source')
  if(o.stars!==1||o.refine||o.forge||o.spirit||o.enhance||o.quality||o.inscription||o.affixes||o.lockedAffix!==undefined||o.swordSpirit)reasons.push('invested')
- if(b.epochOriginal===o.id||o.carryWitness||Object.values(b.carry??{}).includes(o.id)||s.inheritedRelicIds.includes(o.species))reasons.push('legacy')
- if(s.trials.activeId||s.pendingRelicRoll?.relicId===o.species||s.refiningTrial?.relicId===o.species||s.epochInheritance?.id===o.species||
+ const otherTag=(id:string|undefined)=>id!==o.id&&!!b.items.find(x=>x.id===id&&x.species===o.species&&body23(x))
+ if(b.epochOriginal===o.id||o.carryWitness||Object.values(b.carry??{}).includes(o.id)||s.inheritedRelicIds.includes(o.species)&&!otherTag(b.carry?.[o.species]))reasons.push('legacy')
+ if(s.trials.activeId||s.pendingRelicRoll?.relicId===o.species||s.refiningTrial?.relicId===o.species||s.epochInheritance?.id===o.species&&!otherTag(b.epochOriginal)||
     s.lives?.plan.gift?.item===o.species||Object.values(s.sectTeaching).some(x=>x.relicId===o.species))reasons.push('outstanding')
  return reasons
 }
@@ -94,6 +96,18 @@ export function applyGrowth(s:GameState,cmd:GrowthCommand):Result {
  if(!body23(o)||o.form!==o.species)return reject('not-your-current-body')
  if(s.pendingRelicRoll?.relicId===o.species)return reject('unsettled-reforge')
  const cost=zero(),r:GrowthReceipt={action:cmd.kind,target:o.id,species:o.species,cost}
+ if(cmd.kind==='reclaim'){
+  // Species aliases aren't consent to consume a body. Distinct unencumbered, identifiably plain
+  // spare only: never a one-off dungeon drop, projection, borrowed copy, or invested original.
+  if(o.id!==cmd.objectId||sacrificeBarriers(s,b,o).length||
+     !/^smith:plain:[1-9]\d*$/.test(o.source)||o.form!==o.species||o.guardedNine||o.journal?.some(row=>row[0]!=='acquire')||
+     !b.items.some(x=>x.id!==o.id&&x.species===o.species&&x.form===x.species&&body23(x)))
+   return reject('protected-original')
+  b.items=b.items.filter(x=>x.id!==o.id)
+  if(b.focus?.[o.species]===o.id)delete b.focus[o.species]
+  r.forfeited=structuredClone(o);r.essenceReturned=2
+  return {ok:true,patch:{...projectLifetime(s,b),relicEssence:s.relicEssence+r.essenceReturned},receipt:r}
+ }
  if(cmd.kind==='lock-affix'){
   if(cmd.index!==null&&cmd.index!==0&&cmd.index!==1)return reject('invalid-command')
   if((o.lockedAffix??null)===cmd.index)return reject('unchanged')

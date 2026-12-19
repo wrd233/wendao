@@ -27,7 +27,14 @@ export function finishRite23(s:GameState,w:Witness23|undefined,passed:boolean):P
   if(!w.objects.includes(id))continue
   const o=b[K_items].find(o=>o.id===id)
   if(!o||!body23(o)||!live[K_includes](id)||o.scars.some(x=>x.id===w.id))continue
-  o.scars.push({id:w.id,kind:w.kind,[K_target]:w[K_target],life:w.life,choice:'open'});o.used=Math_min(1_000_000,o.used+1)
+  // Every issued choice occupies its place, even deferred, declined, undone
+  // or unworn. A native old save can have more than nine: keep every right.
+  if(o.scars.length<9)o.scars.push({id:w.id,kind:w.kind,[K_target]:w[K_target],life:w.life,choice:'open'})
+  else{
+   const book=o.afterNinth??={},row=book[w.kind]
+   book[w.kind]=row?[row[0]+1,row[1],w.id]:[1,w.id,w.id]
+  }
+  o.used=Math_min(1_000_000,o.used+1)
  }
  return {[K_relicLifetime]:{...b,rites:w.seq,rev:b.rev+1}}
 }

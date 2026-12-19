@@ -1,5 +1,5 @@
 import { Math_max } from '../../data/natalCraft/builtinRules';
-import { K_branches, K_filter, K_flatMap, K_flights, K_includes, K_length, K_objectId, K_payload, K_relicLifetime, K_shape, K_slice, K_source, K_sources, K_species, K_triggers, V_crossing, V_innate, V_origin, V_relic_earth_seal, V_relic_silk_sword, V_relic_wooden_sword } from '../../data/natalCraft/compactKeys';
+import { K_branches, K_flights, K_includes, K_length, K_objectId, K_payload, K_relicLifetime, K_shape, K_slice, K_source, K_sources, K_species, K_triggers, V_crossing, V_innate, V_origin, V_relic_earth_seal, V_relic_silk_sword, V_relic_wooden_sword } from '../../data/natalCraft/compactKeys';
 // Projection only. No equilibrium experiments, Store writes or fee tables enter the live simulation.
 import type { GameState } from '../../types/game'
 import { isStock,stocks } from '../../data/natalCraft/lifetimeGrowth/templates'
@@ -56,9 +56,4 @@ export function driveRelics(s:ArenaState,index:number){
   }
 }
 export const newLanes=(entries:LiveRelics):LiveLane[]=>entries.map(spec=>({spec,channel:newChannel()}))
-/** Read-only event feed; event.root is local to the lane. Presentation may sample it without mutating the simulation. */
-export function relicTrail(s:ArenaState,since=0) {
-  return s.living?.[K_flatMap](({spec,channel},lane)=>channel.log[K_filter](e=>e.tick>=since)
-    .map(event=>({...event,lane,[K_source]:spec[K_source]??'forge',...(spec.parties&&{parties:[...spec.parties]})})))
-    .sort((a,b)=>a.tick-b.tick||a.lane-b.lane)??[]
-}
+export { relicTrail } from './relicTrailRead.ts?scene'

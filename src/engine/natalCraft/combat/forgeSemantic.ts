@@ -6,12 +6,12 @@ export interface FittedShape23 {readonly shape: Readonly<Shape>; readonly source
 export function canonicalShape23(s:Readonly<Shape>):Shape {
   return {payload:s.payload,trigger:s.trigger,aim:s.aim,hold:s.hold,branches:s.branches,tether:s.tether,
     ...(s.route==='crossing'||s.route==='fold'?{route:s.route}:{}),
-    ...(s.timing==='counterbeat'?{timing:s.timing}:{})}
+    ...(s.timing==='counterbeat'?{timing:s.timing}:{}),...(s.edge==='wedge'?{edge:s.edge}:{})}
 }
 export function forgeKey23(p:FittedShape23):string {
   const s=p.shape
   // Inputs must first pass shape validation; do not reduce repeated or unknown source IDs to real rights.
-  return JSON.stringify([s.payload,s.trigger,s.aim,s.hold,s.branches,s.tether,s.route??'sealed',[...p.sources].sort(),...(s.timing==='counterbeat'?[s.timing]:[])])
+  return JSON.stringify([s.payload,s.trigger,s.aim,s.hold,s.branches,s.tether,s.route??'sealed',[...p.sources].sort(),...(s.timing==='counterbeat'?[s.timing]:[]),...(s.edge==='wedge'?[s.edge]:[])])
 }
 export const sameForge23=(a:FittedShape23,b:FittedShape23)=>forgeKey23(a)===forgeKey23(b)
 
