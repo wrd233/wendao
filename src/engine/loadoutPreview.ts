@@ -119,7 +119,12 @@ function compare(before: Snapshot, after: Snapshot) {
   const formChanged = before.favoredForm !== after.favoredForm;
   const changesPlay = formChanged || mechanisms.some(m => m.to > m.from) || gained.length > 0 ||
     stats.some(s => ['speed', 'crit', 'critDamage', 'dodge', 'lifesteal', 'cdr'].includes(s.field) && s.delta > 0);
-  return { stats, mechanisms, gained, lost, reactions, formChanged, changesPlay };
+  // Values from the identical sealed tower setup used by trial and launch, not a DPS score.
+  const effects26=(['openingEcho','retaliation'] as const).flatMap((field,i)=>{
+    const old=before.tower.gear?.[field]??0, next=after.tower.gear?.[field]??0;
+    return old===next?[]:[{key:i?'on-hit-answer':'opening-echo',before:old,after:next}];
+  });
+  return { stats, mechanisms, gained, lost, reactions, formChanged, changesPlay:changesPlay||effects26.some(x=>!x.before&&x.after>0),effects26 };
 }
 function checkSlot(state: GameState, id: string, slot: EquipmentSlot): Block | null {
   if (!state.ownedRelics.includes(id)) return 'not-owned';
@@ -138,6 +143,8 @@ const sameEquipment = (a: GameState['equippedBySlot'], b: GameState['equippedByS
 // A UI can pass typed arguments, but cannot revive an old page's confirmation
 // by hydrating JSON (a fresh Store may reuse the same numeric saveEpoch).
 const liveIntent = Symbol('loadout-intent');
+// A second modal wrapper must not resurrect a closed or already used ticket.
+const closedIntents26 = new WeakSet<EquipIntent>();
 const selectedPlan = ({ form, stance, auto }: TowerPlan): TowerPlan => ({ form, stance, auto });
 const samePlan = (a: TowerPlan, b: TowerPlan) => a.form === b.form && a.stance === b.stance && a.auto === b.auto;
 
@@ -145,6 +152,7 @@ export interface EquipIntent {
   readonly [liveIntent]: true;
   readonly livePlan: TowerPlan;
   readonly originals?: readonly [target: string|null, seats: string];
+  readonly revision26?: number;
   readonly method: 'equipRelicSlot';
   readonly args: readonly [slot: EquipmentSlot, id: string];
   readonly saveEpoch: number;
@@ -184,7 +192,7 @@ export function previewLoadout(state: GameState, target: RelicTarget, ctx: Loado
     [liveIntent]: true, livePlan: selectedPlan(state.towerInk),
     method: 'equipRelicSlot', args: [slot, id], saveEpoch: ctx.saveEpoch,
     slots: { ...state.equippedBySlot }, identity: identity(state, id), ctx: structuredClone(ctx),
-    ...(state.relicLifetime && { originals: [resolveOriginal(state.relicLifetime,id)?.id??null, JSON.stringify(EQUIPMENT_SLOTS.map(s=>state.relicLifetime!.slots[s]))] as const }),
+    ...(state.relicLifetime && { revision26:state.relicLifetime.rev, originals: [resolveOriginal(state.relicLifetime,id)?.id??null, JSON.stringify(EQUIPMENT_SLOTS.map(s=>state.relicLifetime!.slots[s]))] as const }),
     beforeKey: comparisonKey(before), afterKey: comparisonKey(after),
   } : null;
   return { status: 'ready', possession: target.kind, id, slot, movedFrom: from, displaced,
@@ -224,11 +232,10 @@ type LiveStore = GameState & { saveEpoch: number; saveStatus: string; chronicleA
 /** Keep only in the live reader's component/session. No persistence or automatic action.
  * The sole write is the existing synchronous Store action after re-reading current authority. */
 export function equipDecision(intent: EquipIntent, read: () => LiveStore) {
-  let closed = false;
   return (decision: 'confirm' | 'keep' | 'cancel' | 'automatic') => {
-    if (closed) return 'closed';
+    if (closedIntents26.has(intent)) return 'closed';
     if (decision === 'automatic') return 'requires-player';
-    closed = true;
+    closedIntents26.add(intent);
     if (decision !== 'confirm') return decision;
     const live = read(), [slot, id] = intent.args;
     if (intent[liveIntent] !== true || live.saveStatus !== 'ready' || live.saveEpoch !== intent.saveEpoch ||
@@ -237,14 +244,13 @@ export function equipDecision(intent: EquipIntent, read: () => LiveStore) {
     if ((intent.originals?.[0]??null)!==(selected??null)) return 'stale';
     if (live.equippedBySlot[slot] === id && (!b||selected&&b.slots[slot]===selected) &&
         live.ownedRelics.includes(id) && !isSectRelicGifted(live,id)) return 'already-worn';
-    if (b&&intent.originals?.[1]!==JSON.stringify(EQUIPMENT_SLOTS.map(s=>b.slots[s])))return 'stale';
+    if (b&&(intent.revision26!==b.rev||intent.originals?.[1]!==JSON.stringify(EQUIPMENT_SLOTS.map(s=>b.slots[s]))))return 'stale';
     if (!sameEquipment(live.equippedBySlot, intent.slots) || identity(live, id) !== intent.identity) return 'stale';
     const checked = previewLoadout(live, { kind: 'owned', slot, id }, intent.ctx);
     if (checked.status !== 'ready' || comparisonKey(checked.before) !== intent.beforeKey || comparisonKey(checked.after) !== intent.afterKey) return 'stale';
     // The browser Store's consequential writer writes first, then publishes.
-    // A ritual has its own dismount/witness transaction in the legacy entry.
-    const durable=typeof window!=='undefined'&&live.chronicleAction&&!live.tribulation&&!live.ascensionTrial&&
-      !live.refiningTrial&&!live.pendingDestinyChoices.length;
+    // A ritual/battle refusal must not fall back to the unsafe old A writer.
+    const durable=typeof window!=='undefined'&&live.chronicleAction;
     const ok=durable?live.chronicleAction!(s=>equipRelicSlot(s,slot,id)):live.equipRelicSlot(slot,id);
     if (!ok) return read().saveStatus==='ready'?'store-rejected':'save-unconfirmed';
     return read().saveStatus === 'ready' ? 'equipped' : 'save-unconfirmed';
