@@ -207,9 +207,19 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       const ticket = current();
       if (!ticket?.launched || ticket[K_setup] !== setup) return false;
       let verified: InkResult;
+      const firstKills=new Map<string,string>();
       try {
         if (ticket.original !== JSON_stringify(setup)) return false;
-        verified = runInkDuel(setup, result.tape);
+        verified = runInkDuel(setup,result.tape,setup.living?arena=>{
+          // Different physical effects can share an original. Pick its earliest
+          // attributable lethal contact, not the party victory or a linked kill.
+          const named=new Map<string,readonly [number,number]>();
+          for(const {spec,channel} of arena.living??[]){
+            const k=channel.firstKill25,old=named.get(spec.objectId);
+            if(k&&(!old||k[0]<old[0]))named.set(spec.objectId,k);
+          }
+          for(const [id,[tick,target]] of named)firstKills.set(id,['tower',setup.floor,tick,target].join(':'));
+        }:undefined);
         if (JSON_stringify(verified) !== JSON_stringify(result)) return false;
       } catch {
         return false;
@@ -226,7 +236,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       const credited={...state,...king}
       const clear = won && frontier ? witnessedPrize(credited,progress(credited,floor,spoils(state, setup, ticket.dropRate),manual),floor,'frontier') : {};
       // An item first present after the payout cannot inherit the preceding fight.
-      const use=verified[K_lastHit]?recordBattleUse(ticket[K_start],{...credited,...clear},ticket[K_participants],won?floor:undefined):{}
+      const use=verified[K_lastHit]?recordBattleUse(ticket[K_start],{...credited,...clear},ticket[K_participants],won?floor:undefined,firstKills):{}
 
       // All threshold rewards and the frontier move together, before any save or evidence callbacks.
       const combatPatch={ ...king, ...clear,...use, [K_towerInk]: towerInk, ...(won ? { [K_towerStartWave]: null } : {}), ...(manual && setup[K_intentStacks] ? {

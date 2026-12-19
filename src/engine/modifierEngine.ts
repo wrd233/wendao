@@ -110,6 +110,8 @@ export function computeDerivedStats(
   const gear = gearCombat(state, sets);
   const maturity = originalMaturity(state);
   gear[K_shield] += maturity.ward;
+  gear.openingEcho = Math_max(gear.openingEcho,maturity.opening);
+  gear.retaliation = Math_max(gear.retaliation,maturity.answer);
   if (hasTalent(state, 'cave_apex')) gear.starChain = true;
   if (hasTalent(state, 'alchemy_apex')) gear.toxin += .2;
   if (alchemySage) gear.toxin += .6 * baneToxicity / (baneToxicity + 200) * alchemySage;

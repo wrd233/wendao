@@ -162,8 +162,12 @@ export function inkResult(s: ArenaState): InkResult {
   }
 }
 
-export function runInkDuel(setup: InkSetup, tape: readonly RecordedInput[] = []): InkResult {
+// Optional read-only observer after the complete replay passes inkResult's terminal/tape checks.
+// A caller-created simulation is not itself authority to grant anything; the Store compares its own ticket.
+export function runInkDuel(setup: InkSetup, tape: readonly RecordedInput[] = [], observe?: (s:ArenaState)=>void): InkResult {
   const s = createArena(setup)
   for (const { tick, input } of tape) append(s, tick, input)
-  return inkResult(stepArena(s, ARENA_LIMIT))
+  const result=inkResult(stepArena(s, ARENA_LIMIT))
+  observe?.(s)
+  return result
 }

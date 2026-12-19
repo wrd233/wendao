@@ -1,7 +1,7 @@
 import { Math_ceil, Math_floor, Math_max, Math_min, Math_sqrt, Number_MAX_SAFE_INTEGER, Number_isFinite, Object_entries, Object_fromEntries, Object_hasOwn } from '../data/natalCraft/builtinRules';
-import { K_abyssBestWave, K_activeSchoolId, K_ascensionCount, K_ascensionResult, K_ascensionTrial, K_bestTowerWave, K_boundSwordSpirits, K_companion23, K_completed, K_daoEssence, K_daoEvidence, K_daoTiers, K_discoveredCodex, K_epochInheritance, K_epochOriginal, K_equippedRelics, K_filter, K_guard, K_heartDemon, K_holder, K_immortalRank, K_immortalSource, K_imprintedSweepWave, K_includes, K_inheritedRelicIds, K_inscription, K_items, K_legacyV20Privileges, K_length, K_lifeDoctrine, K_lightning, K_maxHp, K_ownedRelics, K_owner, K_pendingDestinyChoices, K_phantomRelicIds, K_phase, K_pocketCores, K_qiPerSec, K_rarity, K_realmIndex, K_realmSubStage, K_reincarnationChronicle, K_relicInscriptions, K_relicLifetime, K_remainingSec, K_sectTeaching, K_sect_court, K_source, K_species, K_spirit, K_spiritPerSec, K_spiritStones, K_starterReplicaIds, K_strikeTimeLeft, K_sweepMinWave, K_targetRealmIndex, K_trials, K_tribulationFoundation, K_unlockedSystems, K_unlockedTalents, K_upperRealm, V_ascension, V_relic } from '../data/natalCraft/compactKeys';
+import { K_abyssBestWave, K_activeSchoolId, K_ascensionCount, K_ascensionResult, K_ascensionTrial, K_bestTowerWave, K_boundSwordSpirits, K_companion23, K_completed, K_daoEssence, K_daoEvidence, K_daoTiers, K_discoveredCodex, K_epochInheritance, K_epochOriginal, K_equippedRelics, K_filter, K_guard, K_heartDemon, K_immortalRank, K_immortalSource, K_imprintedSweepWave, K_includes, K_inheritedRelicIds, K_inscription, K_items, K_legacyV20Privileges, K_length, K_lifeDoctrine, K_lightning, K_maxHp, K_ownedRelics, K_pendingDestinyChoices, K_phantomRelicIds, K_pocketCores, K_qiPerSec, K_rarity, K_realmIndex, K_realmSubStage, K_reincarnationChronicle, K_relicInscriptions, K_relicLifetime, K_remainingSec, K_sectTeaching, K_sect_court, K_source, K_species, K_spirit, K_spiritPerSec, K_spiritStones, K_starterReplicaIds, K_strikeTimeLeft, K_sweepMinWave, K_targetRealmIndex, K_trials, K_tribulationFoundation, K_unlockedSystems, K_unlockedTalents, K_upperRealm, V_ascension, V_relic } from '../data/natalCraft/compactKeys';
 import { retainFields } from './natalCraft/lifetime/retention';
-import {ambiguous23} from './natalCraft/lifetime/core';
+import {ambiguous23,body23} from './natalCraft/lifetime/core';
 import {crossLife23} from './natalCraft/lifetime/carry';
 import {startRite23,finishRite23} from './natalCraft/lifetime/rites';
 import { hyperbolic, softcap } from './mathCurves';
@@ -24,13 +24,19 @@ import { canSelectCalamity } from './karmaEngine';
 import { isSectRelicGifted } from './sectLegacyEngine';
 
 export function validEpochInheritance(state: Pick<GameState, 'ownedRelics' | 'relicInscriptions' | 'pocketCores'> &
-  Partial<Pick<GameState, 'sectTeaching'|'relicLifetime'>>, choice: EpochInheritance | null, originalId?: string) {
+  Partial<Pick<GameState, 'sectTeaching'|'relicLifetime'|'equippedBySlot'|'equippedRelics'|'natalWeaponId'>>, choice: EpochInheritance | null, originalId?: string) {
   if (!choice) return null;
   if (choice.kind === 'core') return state[K_pocketCores].some((core) => core.id === choice.id) ? choice : null;
   const relic = RELIC_MAP[choice.id];
-  const selected = originalId && state[K_relicLifetime]?.[K_items].find(o=>o.id===originalId&&o[K_species]===choice.id&&o[K_owner]==='self'&&o[K_holder]==='self'&&o[K_phase]==='body');
-  if(ambiguous23(state,choice.id)&&!selected)return null;
-  return relic && relic[K_rarity] !== 'rare' && state[K_ownedRelics][K_includes](choice.id) &&
+  const selected = originalId && state[K_relicLifetime]?.[K_items].find(o=>o.id===originalId&&o[K_species]===choice.id&&body23(o));
+  if((originalId||ambiguous23(state,choice.id))&&!selected)return null;
+  // Grade is earned by this body. A preference/species alias, a phantom, an unworn twin or its
+  // catalogue rarity cannot grant an epoch seat. Old unnamed eligibility stays exactly as before.
+  const trained=selected&&selected.form===choice.id&&selected.used>0&&selected.bonded&&
+    (selected.quality??0)>0&&state.relicLifetime!.contract===selected.id&&state.natalWeaponId===choice.id&&
+    state.equippedRelics?.includes(choice.id)&&Object.entries(state.relicLifetime!.slots).some(
+      ([slot,id])=>id===selected.id&&state.equippedBySlot?.[slot as keyof NonNullable<typeof state.equippedBySlot>]===choice.id);
+  return relic && (relic[K_rarity] !== 'rare'||trained) && state[K_ownedRelics][K_includes](choice.id) &&
     !!(selected?selected[K_inscription]:state[K_relicInscriptions][choice.id]) && !isSectRelicGifted(state, choice.id) ? choice : null;
 }
 

@@ -2,7 +2,8 @@ import type { GameState } from '../../types/game';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { isBattleActive } from '../../engine/combat/battleActivity';
 import { gearSlots } from '../../engine/gearSetEngine';
-import { compareOriginalTrial23, originalOpeningKey23, trialOpening23, type OriginalTrialInput23 } from '../../engine/equipmentJourney/lifetime/trial';
+import { participants25 } from '../../engine/equipmentJourney/lifetime/fightFeed25';
+import { compareOriginalTrial23, originalOpeningKey23, snapshotTurnReader25, trialOpening23, type OriginalTrialInput23 } from '../../engine/equipmentJourney/lifetime/trial';
 import { applyGrowth, type GrowthCommand } from '../../engine/natalCraft/growth/index';
 import { body23, projectLifetime, readLifetime, resolveOriginal } from '../../engine/natalCraft/lifetime/core';
 import { applyLifetime, choiceCandidates23, type LifeAction23 } from '../../engine/natalCraft/lifetime/actions';
@@ -240,6 +241,7 @@ export function createOriginalApi23(read: () => OriginalSession23, battleActive 
         s.leaveInk(setup);
         return deny('different-opening');
       }
+      const observedPeople = ctx.recordEvents25 === true ? participants25(s) : undefined;
       let phase: 'issued' | 'live' | 'closed' = 'issued';
       const current = () => {
         const state = read();
@@ -271,7 +273,17 @@ export function createOriginalApi23(read: () => OriginalSession23, battleActive 
           if (!live) { phase = 'closed'; return deny('save-changed'); }
           if (!live.settleInk(setup, result)) return deny('store-rejected');
           phase = 'closed';
-          return { ok: true, comparison: matchVerifiedFight24(expected[side], result) } as const;
+          const comparison = matchVerifiedFight24(expected[side], result);
+          const replay = observedPeople && snapshotTurnReader25(setup, observedPeople, result);
+          return { ok: true, comparison, ...(replay && {
+            readAcceptedTurn25: () => {
+              const observed = replay();
+              return observed && { source: 'accepted-turn-replay' as const, ...observed };
+            },
+            // Issued only AFTER the Store independently replays and accepts the real turn.
+            attestation25: { floor: setup.floor, side, ticks: result.ticks, comparison,
+              sameTapeAndResult: comparison === 'matched' || comparison === 'matched-prefix' },
+          }) } as const;
         },
       } as const;
     },

@@ -1,4 +1,4 @@
-import { catalogue } from "./natalCraft/catalog/inflate.ts";
+import { catalogue } from "./natalCraft/catalog/runtime25.ts";
 type Data = typeof import("./natalCraft/catalog/gearDepth");
 export const REFORGE_AFFIXES = catalogue[0] as Data["REFORGE_AFFIXES"];
 export const REFORGE_GRADES = catalogue[1] as Data["REFORGE_GRADES"];

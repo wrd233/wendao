@@ -18,6 +18,8 @@ export interface TrailEvent {
   readonly phase:TracePhase; readonly mechanism:string; readonly target:number|null
   readonly from:Readonly<Point>; readonly via:Readonly<Point>; readonly to:Readonly<Point>
   readonly at:Readonly<Point>; readonly enemyAt?:Readonly<Point>; readonly amount:number; readonly why:string
+  /** Actual pressure and opening of this wedge contact, separate from its HP debit. A spent swing can read zero. */
+  readonly pressure25?: Readonly<{poise:number;broken:boolean}>
 }
 interface Flight {
   id:number; root:number; bend:number; target:number|null; start:number; arrives:number
@@ -26,6 +28,8 @@ interface Flight {
 export interface Channel {
   flights:Flight[]; log:TrailEvent[]; counter:number; last:number; reservoir:number
   peak:number; overflow:number; lastSeen:number; knots:number; defused:number; armedAt?:number; expiredWindows?:number
+  /** Direct terminal HP debit by this individual channel, not a shared resonance or its party winning. */
+  firstKill25?: readonly [tick:number,target:number]
 }
 export const newChannel=():Channel=>({[K_flights]:[],log:[],counter:0,last:-10000,reservoir:0,peak:0,overflow:0,lastSeen:-1,knots:0,defused:0})
 const freezePoint=(p:Point):Readonly<Point>=>Object_freeze(point(p))
@@ -33,10 +37,13 @@ export function bezier(from:Point,via:Point,to:Point,t:number):Point {
   const a=1-t, start=a*a, curve=2*a*t, end=t*t
   return {x:start*from.x+curve*via.x+end*to.x,y:start*from.y+curve*via.y+end*to.y}
 }
-function emit(c:Channel,s:ArenaState,b:ChannelBuild,f:Flight,phase:TracePhase,why:string,at:Point,enemy?:ArenaEnemy,amount=0) {
+function emit(c:Channel,s:ArenaState,b:ChannelBuild,f:Flight,phase:TracePhase,why:string,at:Point,enemy?:ArenaEnemy,amount=0,impact?:ArenaHit) {
+  // impact() only accepts a live body. A posthumous miss, team victory or joint resonance cannot mint this.
+  if(impact && impact.actual>0 && enemy?.hp===0 && b.source!=='link') c.firstKill25??=[s.tick,enemy.id]
   c.log.push(Object_freeze({tick:s.tick,root:f.root,strand:f.id,[K_objectId]:b[K_objectId],[K_phase]: phase,
     mechanism:f.mechanism,[K_target]:f[K_target],from:freezePoint(f.from),via:freezePoint(f.via),to:freezePoint(f.to),
-    at:freezePoint(at),...(enemy&&{enemyAt:freezePoint(enemy)}),amount,why}))
+    at:freezePoint(at),...(enemy&&{enemyAt:freezePoint(enemy)}),amount,why,
+    ...(impact&&b.shape.edge==='wedge'?{pressure25:Object_freeze({poise:impact.poise,broken:impact.broken})}:{})}))
 }
 type InputBeat={target?:ArenaEnemy; from:Point; at:Point; why:string; matched:boolean}
 function earliest(s:ArenaState,lo=-Infinity,hi=Infinity) {
@@ -123,6 +130,10 @@ function launch(s:ArenaState,c:Channel,b:ChannelBuild,ev:InputBeat,room:number){
       [K_start]:s.tick,arrives:s.tick+span+i*9+delay,[K_radius]: radius,
       pct:pct*share,[K_poise]:(a[K_payload]==='native'?(body==='iron'||body==='seal'?3.5:2.35):.45)*share,
       mechanism:b.link==='storm-redirect'?'共鸣回引':b.link==='wood-ward'?'共鸣护持':b.link==='ground-seal'?'共鸣落印':names[body]+(b[K_source]===V_innate?'先天':a[K_payload]===V_thunder?'留雷':'原性')}
+    // Allocate mass BEFORE splitting for a crossing/fold or a vessel's extra victims. A narrower tip
+    // spends 40% of this strand's ordinary HP coefficient for pressure, even on an already-open body.
+    // The native impact rule caps it at remaining poise; this cannot prolong a current opening.
+    if(a.edge==='wedge'){const spent=f.pct*.4; f.pct-=spent; f.poise+=spent/7; f.radius*=.78}
     if(a.timing==='counterbeat'&&i===0&&target&&target.id===ev.target?.id)f.answersThreat=true
     emit(c,s,b,f,'launch',ev.why,f.from,target)
     if(!target||!ev.matched&&a.aim===V_origin){
@@ -154,7 +165,7 @@ function cross(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight) {
   if(!hit)return
   f.crossed=first.e.id
   if(!f.returning){f.pct*=.7;f[K_poise]*=.7}
-  emit(c,s,b,{...f,[K_target]:first.e.id},'hit',f.returning?'folded-sweep':'crossed-trajectory',first.at,first.e,hit[K_actual])
+  emit(c,s,b,{...f,[K_target]:first.e.id},'hit',f.returning?'folded-sweep':'crossed-trajectory',first.at,first.e,hit[K_actual],hit)
 }
 function contact(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight,continues=false){
   const target=s[K_enemies].find(e=>e.id===f[K_target])
@@ -170,7 +181,7 @@ function contact(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight,continues=false)
     for(const [index,e] of nearby[K_entries]()){
       const coeff=nearby[K_length]===1?1:nearby[K_length]===2?[.64,.36][index]:[.54,.29,.17][index]
       const h=collide(s,e,f,anchor,coeff)
-      if(h)emit(c,s,b,{...f,[K_target]:e.id},'hit',e.id===f[K_target]?'released-at-seal':'inside-sealed-area',anchor,e,h[K_actual])
+      if(h)emit(c,s,b,{...f,[K_target]:e.id},'hit',e.id===f[K_target]?'released-at-seal':'inside-sealed-area',anchor,e,h[K_actual],h)
     }
     emit(c,s,b,f,'end','vessel-spent',anchor);return anchor
   }
@@ -180,7 +191,7 @@ function contact(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight,continues=false)
   else if(target){
     // Real HP, poise, ward, kill bookkeeping and finite gear reactions in the shipped engine.
     const hit=collide(s,target,f,anchor)
-    if(hit)emit(c,s,b,f,'hit',hit.broken?'broke-poise':'real-strike',anchor,target,hit[K_actual])
+    if(hit)emit(c,s,b,f,'hit',hit.broken?'broke-poise':'real-strike',anchor,target,hit[K_actual],hit)
     const native=b[K_shape][K_payload]==='native'
     if(target.hp>0&&target.role!=='王'){
       const push=body==='iron'&&distance(target,s[K_player])<=3.6?1.38:

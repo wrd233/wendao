@@ -1,6 +1,6 @@
 import { Object_assign } from '../data/natalCraft/builtinRules';
 import { K_companion23, K_completed, K_equippedBySlot, K_equippedRelics, K_execution, K_filter, K_flatMap, K_freeze, K_includes, K_items, K_legendaryEffect, K_length, K_maxEquippedRelics, K_natalWeaponId, K_objects, K_ownedRelics, K_realmIndex, K_relicLifetime, K_retaliation, K_shield, K_slots, K_species, K_spirit, K_trials, K_weaponForgeTier, V_ascensionTrial, V_execution, V_kill_shield, V_retaliation, V_stone_rain, V_sword_echo, V_thunder_echo, V_toxin_focus, V_tribulation } from '../data/natalCraft/compactKeys';
-import {resolveOriginal,wearable23} from './natalCraft/lifetime/core';
+import {projectLifetime,readLifetime,resolveOriginal,wearable23} from './natalCraft/lifetime/core';
 import { gearFourPiecesUnlocked, gearRefiningUnlocked, natalSlotUnlocked } from './progressionUnlocks';
 import { EQUIPMENT_SLOTS, GEAR_SETS, type EquippedBySlot, type EquipmentSlot, type GearSetId,
   type LegendaryEffect } from '../data/gearSets';
@@ -55,18 +55,40 @@ export function startingEquipment(state: SlotProgress & Pick<GameState, 'trials'
 }
 
 export function equipRelicSlot(state: GearState, slot: EquipmentSlot, id: string | null) {
-  if(id&&state[K_relicLifetime]?.[K_items].some(o=>o[K_species]===id)){
-    const o=resolveOriginal(state[K_relicLifetime],id);if(!o||!wearable23(o))return null;
-  }
+
   const slots = gearSlots(state, state[K_trials][K_completed]);
   if (id && (!slots[K_includes](slot) || !state[K_ownedRelics][K_includes](id) || isSectRelicGifted(state, id) ||
     (slot !== 'natal' ? RELIC_MAP[id].slot !== slot : state[K_realmIndex] < 6 && id !== state[K_natalWeaponId]))) return null;
   const current = { ...state[K_equippedBySlot] };
   for (const position of EQUIPMENT_SLOTS) if (id && current[position] === id) current[position] = null;
   current[slot] = id;
-  const patch = equipmentPatch(current);
+  const patch: ReturnType<typeof equipmentPatch> & Partial<Pick<GameState,'relicLifetime'|'tribulation'|'ascensionTrial'>> = equipmentPatch(current);
   const limit = activePracticeTrial(state)?.rules[K_maxEquippedRelics];
   if(id && limit !== undefined && effectiveRelics({ ...state, ...patch })[K_length] > limit)return null;
+  // A V21 seat has TWO projections: the old species and the original that
+  // really occupies it. Publish both in one patch, before a retry can start.
+  // A species-only caller can never choose between held twins. Named actions
+  // use their own exact-ID transaction instead. Do not repair this on load.
+  const prior=state[K_relicLifetime];
+  if(prior){
+    const b=id&&!prior[K_items].some(o=>o[K_species]===id)&&'relicStars' in state
+      ?readLifetime(state as GameState):prior;
+    const o=id?resolveOriginal(b,id):null;
+    if(id&&(!o||!wearable23(o)||slot==='natal'&&state[K_realmIndex]<6&&b.contract!==o.id))return null;
+    const seats={...b[K_slots]};
+    for(const pos of EQUIPMENT_SLOTS)if(!current[pos])delete seats[pos];
+    if(o)seats[slot]=o.id;
+    if(b!==prior||EQUIPMENT_SLOTS.some(pos=>seats[pos]!==b[K_slots][pos])){
+      const previous=state[K_equippedBySlot][slot];
+      // When displacing a twin, the old species-keyed oath, warmth and nine-guard
+      // may represent a different original after removal. Snapshot before moving.
+      if(previous&&b[K_items][K_filter](x=>x[K_species]===previous)[K_length]>1&&'relicStars' in state){
+        const full=state as GameState;
+        Object_assign(patch,projectLifetime(full,{...readLifetime(full),[K_slots]:seats}),equipmentPatch(current));
+      }else patch[K_relicLifetime]={...b,rev:b.rev+1,[K_slots]:seats};
+    }
+  }
+  // Pre-original saves remain species-only until the first witnessed event.
   // A legacy slot may change mid-trial. Remove the lost witness immediately; changing back cannot recreate it.
   const gone=state[K_equippedBySlot][slot];
   if(gone&&gone!==id){

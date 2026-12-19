@@ -9,6 +9,7 @@ import { changedEffects, gearEffects } from './gearComparison';
 import { effectiveNatalForgeTier, natalForgeTier } from './gearDepthEngine';
 import { mechanismSummary } from './gearMechanisms';
 import { activeGearSets, effectiveRelics, equipRelicSlot, gearSlots, natalRelicBonus } from './gearSetEngine';
+import { ambiguous23, resolveOriginal, wearable23 } from './natalCraft/lifetime/core';
 import { computeDerivedStats } from './modifierEngine';
 import { phantomStage } from './phantomEngine';
 import { natalSlotUnlocked } from './progressionUnlocks';
@@ -31,7 +32,7 @@ export type RelicTarget = { kind: 'owned'; id: string; slot?: EquipmentSlot }
 
 type Block = 'invalid-plan' | 'not-pending' | 'not-relic' | 'unknown-relic' | 'not-owned' | 'disciple-held'
   | 'locked-slot' | 'wrong-slot' | 'bound-only' | 'equipment-limit';
-const blocked = (reason: Block) => ({ status: 'blocked', reason, action: null } as const);
+const blocked = (reason: Block, originalCause?: 'ambiguous-original'|'unwearable-original') => ({ status: 'blocked', reason, action: null, ...(originalCause&&{originalCause}) } as const);
 const slotOf = (s: GameState, id: string) => EQUIPMENT_SLOTS.find(slot => s.equippedBySlot[slot] === id) ?? null;
 const identity = (s: GameState, id: string) => s.starterReplicaIds.includes(id) ? 'replica'
   : s.phantomRelicIds.includes(id) ? 'phantom' : 'real';
@@ -143,6 +144,7 @@ const samePlan = (a: TowerPlan, b: TowerPlan) => a.form === b.form && a.stance =
 export interface EquipIntent {
   readonly [liveIntent]: true;
   readonly livePlan: TowerPlan;
+  readonly originals?: readonly [target: string|null, seats: string];
   readonly method: 'equipRelicSlot';
   readonly args: readonly [slot: EquipmentSlot, id: string];
   readonly saveEpoch: number;
@@ -170,7 +172,10 @@ export function previewLoadout(state: GameState, target: RelicTarget, ctx: Loado
   const reason = checkSlot(owner, id, slot);
   if (reason) return blocked(reason);
   const patch = equipRelicSlot(owner, slot, id);
-  if (!patch) return blocked('equipment-limit');
+  if (!patch) {
+    const found=owner.relicLifetime&&resolveOriginal(owner.relicLifetime,id);
+    return blocked('equipment-limit',ambiguous23(owner,id)?'ambiguous-original':found&&!wearable23(found)?'unwearable-original':undefined);
+  }
   const future = { ...owner, ...patch };
   const before = snapshot(state, ctx), after = snapshot(future, ctx);
   const acquisition = target.kind === 'pending' ? snapshot(owner, ctx) : null;
@@ -179,6 +184,7 @@ export function previewLoadout(state: GameState, target: RelicTarget, ctx: Loado
     [liveIntent]: true, livePlan: selectedPlan(state.towerInk),
     method: 'equipRelicSlot', args: [slot, id], saveEpoch: ctx.saveEpoch,
     slots: { ...state.equippedBySlot }, identity: identity(state, id), ctx: structuredClone(ctx),
+    ...(state.relicLifetime && { originals: [resolveOriginal(state.relicLifetime,id)?.id??null, JSON.stringify(EQUIPMENT_SLOTS.map(s=>state.relicLifetime!.slots[s]))] as const }),
     beforeKey: comparisonKey(before), afterKey: comparisonKey(after),
   } : null;
   return { status: 'ready', possession: target.kind, id, slot, movedFrom: from, displaced,
@@ -213,7 +219,7 @@ export function compareLootLoadouts(state: GameState, receipt: { readonly newRel
   return { rows, candidates, recommended: candidates[0] ?? null, canContinue: true } as const;
 }
 
-type LiveStore = GameState & { saveEpoch: number; saveStatus: string; equipRelicSlot: (slot: EquipmentSlot, id: string | null) => boolean };
+type LiveStore = GameState & { saveEpoch: number; saveStatus: string; chronicleAction?: (resolve:(s:GameState)=>Partial<GameState>|null)=>boolean; equipRelicSlot: (slot: EquipmentSlot, id: string | null) => boolean };
 
 /** Keep only in the live reader's component/session. No persistence or automatic action.
  * The sole write is the existing synchronous Store action after re-reading current authority. */
@@ -227,11 +233,20 @@ export function equipDecision(intent: EquipIntent, read: () => LiveStore) {
     const live = read(), [slot, id] = intent.args;
     if (intent[liveIntent] !== true || live.saveStatus !== 'ready' || live.saveEpoch !== intent.saveEpoch ||
         !samePlan(live.towerInk, intent.livePlan)) return 'stale';
-    if (live.equippedBySlot[slot] === id && live.ownedRelics.includes(id) && !isSectRelicGifted(live,id)) return 'already-worn';
+    const b=live.relicLifetime, selected=b?resolveOriginal(b,id)?.id:null;
+    if ((intent.originals?.[0]??null)!==(selected??null)) return 'stale';
+    if (live.equippedBySlot[slot] === id && (!b||selected&&b.slots[slot]===selected) &&
+        live.ownedRelics.includes(id) && !isSectRelicGifted(live,id)) return 'already-worn';
+    if (b&&intent.originals?.[1]!==JSON.stringify(EQUIPMENT_SLOTS.map(s=>b.slots[s])))return 'stale';
     if (!sameEquipment(live.equippedBySlot, intent.slots) || identity(live, id) !== intent.identity) return 'stale';
     const checked = previewLoadout(live, { kind: 'owned', slot, id }, intent.ctx);
     if (checked.status !== 'ready' || comparisonKey(checked.before) !== intent.beforeKey || comparisonKey(checked.after) !== intent.afterKey) return 'stale';
-    if (!live.equipRelicSlot(slot, id)) return 'store-rejected';
+    // The browser Store's consequential writer writes first, then publishes.
+    // A ritual has its own dismount/witness transaction in the legacy entry.
+    const durable=typeof window!=='undefined'&&live.chronicleAction&&!live.tribulation&&!live.ascensionTrial&&
+      !live.refiningTrial&&!live.pendingDestinyChoices.length;
+    const ok=durable?live.chronicleAction!(s=>equipRelicSlot(s,slot,id)):live.equipRelicSlot(slot,id);
+    if (!ok) return read().saveStatus==='ready'?'store-rejected':'save-unconfirmed';
     return read().saveStatus === 'ready' ? 'equipped' : 'save-unconfirmed';
   };
 }

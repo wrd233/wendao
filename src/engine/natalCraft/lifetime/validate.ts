@@ -3,7 +3,7 @@ import { K_affixes, K_ascensionCount, K_ascensionTrial, K_awardReceipts, K_carry
 import { validJournal24 } from './journal'
 import {stocks,isStock} from '../../../data/natalCraft/lifetimeGrowth/templates'
 import { forgeGeometry23 } from '../combat/fitted'
-import { readLifetime } from './core'
+import { body23, owned23, readLifetime, wearable23 } from './core'
 import { EQUIPMENT_SLOTS } from '../../../data/gearSets'
 import { REFORGE_AFFIXES } from '../../../data/gearDepth'
 import { INSCRIPTION_MAP,REFINING_TIER_MAP } from '../../../data/refining'
@@ -52,19 +52,19 @@ export function validLifetime23(s:GameState){
     (o[K_affixes]&&(!Array_isArray(o[K_affixes])||o[K_affixes][K_length]!==2||o[K_affixes].some(a=>!Object_hasOwn(REFORGE_AFFIXES,a.id)||!nat(a.grade,0,2))))||
     !Array_isArray(o.scars)||o.scars[K_length]>16384||o.scars.some(x=>!obj(x))||!set(o.scars.map(x=>x.id))||
     o.scars.some(x=>!nativeScar(x,s[K_reincarnationCount]+1,s[K_ascensionCount],b.rites))||
-    !validJournal24(o,s)||!validInstall(o))return false
+    !validJournal24(o,s)||!validInstall(o)||!validAfter(o,s[K_reincarnationCount]+1,s[K_ascensionCount],b.rites))return false
   if(/^r\d+$/.test(o.id)&&!nat(Number(o.id[K_slice](1)),1,b.seq))return false
  }
  if(b.unassignedNine!==undefined&&(!Array.isArray(b.unassignedNine)||!set(b.unassignedNine)||b.unassignedNine.some(k=>!species(k))))return false
  if(!obj(b[K_slots])||!set(Object_values(b[K_slots])))return false
  for(const [k,id] of Object_entries(b[K_slots])){
   const o=b[K_items].find(i=>i.id===id)
-  if(!EQUIPMENT_SLOTS[K_includes](k as typeof EQUIPMENT_SLOTS[number])||!o||o.form!==o[K_species]||o[K_phase]===V_absent||o[K_holder]!=='self'||o[K_owner]!=='self'||
+  if(!EQUIPMENT_SLOTS[K_includes](k as typeof EQUIPMENT_SLOTS[number])||!o||!wearable23(o)||
      (k!=='natal'&&RELIC_MAP[o[K_species]].slot!==k)||s[K_equippedBySlot][k as typeof EQUIPMENT_SLOTS[number]]!==o[K_species])return false
  }
- if(b[K_contract]!==null&&!b[K_items].some(o=>o.id===b[K_contract]&&o[K_owner]==='self'&&o[K_phase]!==V_absent))return false
- if([b.focus,b.carry].some(m=>m!==undefined&&(!obj(m)||Object_entries(m).some(([k,id])=>!b[K_items].some(o=>o.id===id&&o[K_species]===k&&o[K_owner]==='self'&&o[K_phase]!==V_absent)))))return false
- if(b[K_epochOriginal]!==undefined&&!b[K_items].some(o=>o.id===b[K_epochOriginal]&&o[K_owner]==='self'&&o[K_holder]==='self'&&o[K_phase]==='body'))return false
+ if(b[K_contract]!==null&&!b[K_items].some(o=>o.id===b[K_contract]&&owned23(o)))return false
+ if([b.focus,b.carry].some(m=>m!==undefined&&(!obj(m)||Object_entries(m).some(([k,id])=>!b[K_items].some(o=>o.id===id&&o[K_species]===k&&owned23(o))))))return false
+ if(b[K_epochOriginal]!==undefined&&!b[K_items].some(o=>o.id===b[K_epochOriginal]&&body23(o)))return false
  if(b[K_awardReceipts]!==undefined&&(!Array_isArray(b[K_awardReceipts])||b[K_awardReceipts][K_length]>256||!set(b[K_awardReceipts])||b[K_awardReceipts].some(x=>!str(x,160)||bytes(x)>160)))return false
  const f=b.smith
  if(f&&( !nat(f.seed,0,0xffffffff)||!nat(f.n,0,1e9)||!optionalNat(f.misses,11)||(f.misses!==undefined||f[K_species]!==undefined||f[K_target]!==undefined)&&!(typeof f[K_species]==='string'&&typeof f[K_target]==='string'&&trait(f[K_species],f[K_target])&&f.misses!==undefined) ))return false
@@ -72,13 +72,31 @@ export function validLifetime23(s:GameState){
  if(b[K_legacyRank]!==undefined&&(!obj(b[K_legacyRank])||Object_entries(b[K_legacyRank]).some(([k,a])=>!species(k)||!Array_isArray(a)||a[K_length]!==2||!nat(a[0],1,5)||!nat(a[1],0,10))))return false
  return true
 }
+// Additional successful companions are compressed, never grant another right.
+function validAfter(o:Original23,life:number,era:number,seq:number){
+ if(o.afterNinth===undefined)return true
+ if(!obj(o.afterNinth)||o.scars.length<9)return false
+ const bound=Math.max(...o.scars.map(x=>Number(x.id.split('/').at(-1))))
+ let count=0
+ for(const [kind,r] of Object.entries(o.afterNinth)){
+  if(!kinds.includes(kind as Scar23['kind'])||!Array.isArray(r)||r.length!==3||!nat(r[0],1))return false
+  const ends=[r[1],r[2]].map(id=>{
+    if(typeof id!=='string')return -1
+    const [l,,k,target,q]=id.split('/')
+    return k===kind&&nativeScar({id,kind:k as Scar23['kind'],target,life:+l,choice:'open'},life,era,seq)?+q:-1
+  })
+  if(ends[0]<=bound||ends[1]-ends[0]+1<r[0]||(r[0]===1)!==(r[1]===r[2]))return false
+  count+=r[0]
+ }
+ return count>0&&count<=seq-bound
+}
 function validInstall(o:Original23){
  const i=o.installed;if(!i)return i===undefined
  return !forgeGeometry23(o[K_species],i[K_shape],i[K_sources])&&i[K_sources][K_every](id=>o.scars.some(x=>x.id===id&&x.choice==='taken'))
 }
 export function validRites23(s:GameState){
  const p=s[K_pendingRelicRoll]
- if(p?.[K_original23]!==undefined&&!s[K_relicLifetime]?.[K_items].some(o=>o.id===p[K_original23]&&o[K_species]===p[K_relicId]&&o[K_owner]==='self'&&o[K_holder]==='self'&&o[K_phase]==='body'))return false
+ if(p?.[K_original23]!==undefined&&!s[K_relicLifetime]?.[K_items].some(o=>o.id===p[K_original23]&&o[K_species]===p[K_relicId]&&body23(o)))return false
  for(const [kind,t] of [[V_breakthrough,s[K_tribulation]],[V_refinery,s[K_refiningTrial]],[V_ascension,s[K_ascensionTrial]]] as const){
   const w=t?.[K_companion23]
   if(kind===V_refinery&&s[K_refiningTrial]?.[K_original23]!==undefined&&(!w||w[K_objects][K_length]!==1||w[K_objects][0]!==s[K_refiningTrial][K_original23]||
@@ -88,7 +106,7 @@ export function validRites23(s:GameState){
   const target=kind===V_breakthrough?String(s[K_tribulation]![K_targetRealmIndex]):kind===V_ascension?String(s[K_ascensionCount]+1):
     s[K_refiningTrial]!.tierId+':'+s[K_refiningTrial]![K_relicId]+':'+(s[K_refiningTrial]!.daoExam?'exam':V_inscription)
   if(!w||w.kind!==kind||w[K_target]!==target||w.life!==life||w.seq!==b.rites+1||w.id!==[life,s[K_ascensionCount],kind,target,w.seq].join('/')||
-    !Array_isArray(w[K_objects])||w[K_objects][K_length]>5||!set(w[K_objects])||w[K_objects].some(id=>!b[K_items].some(o=>o.id===id&&o[K_owner]==='self'&&o[K_holder]==='self'&&o[K_phase]==='body')))return false
+    !Array_isArray(w[K_objects])||w[K_objects][K_length]>5||!set(w[K_objects])||w[K_objects].some(id=>!b[K_items].some(o=>o.id===id&&body23(o))))return false
  }
  return true
 }

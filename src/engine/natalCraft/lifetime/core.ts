@@ -7,7 +7,9 @@ import type { GameState } from '../../../types/game'
 import type { Lifetime23,Original23 } from './types'
 
 const self='self'
-export const inHand=(o:Original23)=>o[K_owner]===self&&o[K_holder]===self&&o[K_phase]!==V_absent
+export const owned23=(o:Original23)=>o[K_owner]===self&&o[K_phase]!==V_absent
+export const inHand=(o:Original23)=>owned23(o)&&o[K_holder]===self
+const kept23=(o:Original23)=>owned23(o)&&(o[K_holder]===self||o[K_holder]?.[K_startsWith]('sect:'))
 export const body23=(o:Original23)=>inHand(o)&&o[K_phase]==='body'
 export const wearable23=(o:Original23)=>inHand(o)&&o.form===o[K_species]
 const own=(b:Lifetime23,k:string)=>b[K_items][K_filter](o=>o[K_species]===k&&inHand(o))
@@ -55,7 +57,7 @@ export function readLifetime(s:GameState):Lifetime23 {
  const b:Lifetime23=s[K_relicLifetime]?structuredClone(s[K_relicLifetime]):{v:1,seq:0,rites:0,rev:0,[K_items]:[],[K_slots]:{},[K_contract]:null,[K_methods]:[]}
  for(const k of new Set(s[K_ownedRelics])){
   if(!Object_hasOwn(RELIC_MAP,k))continue
-  if(!b[K_items].some(o=>o[K_species]===k&&o[K_owner]===self&&o[K_phase]!==V_absent&&(o[K_holder]===self||o[K_holder]?.[K_startsWith]('sect:'))))legacy(s,b,k,initial)
+  if(!b[K_items].some(o=>o[K_species]===k&&kept23(o)))legacy(s,b,k,initial)
   if(!initial){
    const live=own(b,k)
    if(live[K_length]===1)withLegacy(s,live[0])
@@ -68,7 +70,7 @@ export function readLifetime(s:GameState):Lifetime23 {
  }
  if(!initial){
   // An old authorized sale/dissolution may still affect an unencumbered single. Never resurrect it.
-  for(const o of b[K_items])if(o[K_owner]===self&&o[K_holder]===self&&o[K_phase]!==V_absent&&!s[K_ownedRelics][K_includes](o[K_species])){
+  for(const o of b[K_items])if(inHand(o)&&!s[K_ownedRelics][K_includes](o[K_species])){
    o[K_holder]=null;o[K_phase]=V_absent;if(b[K_contract]===o.id)b[K_contract]=null
    if(b.focus?.[o[K_species]]===o.id)delete b.focus[o[K_species]]
    if(b.carry?.[o[K_species]]===o.id)delete b.carry[o[K_species]]
@@ -76,7 +78,7 @@ export function readLifetime(s:GameState):Lifetime23 {
  }
  // Loan through the existing sect-teaching action has its own authoritative holder. Never elect one of a group.
  for(const k of new Set(s[K_ownedRelics])){
-  const rows=b[K_items][K_filter](o=>o[K_species]===k&&o[K_owner]===self&&o[K_phase]!==V_absent&&(o[K_holder]===self||o[K_holder]?.[K_startsWith]('sect:')))
+  const rows=b[K_items][K_filter](o=>o[K_species]===k&&kept23(o))
   const to=Object_entries(s[K_sectTeaching]).find(([,v])=>v[K_relicId]===k)?.[0]
   if(rows[K_length]===1&&(to||rows[0][K_holder]?.[K_startsWith]('sect:')))rows[0][K_holder]=to?'sect:'+to:self
  }
@@ -125,13 +127,16 @@ export function reconcileGuardView24(s:GameState):GameState{
  return trials?{...s,relicLifetime:b,swordTrials:trials}:s
 }
 export function projectLifetime(s:GameState,b:Lifetime23):Partial<GameState>{
- const still=new Set(b[K_items][K_filter](o=>o[K_owner]===self&&o[K_phase]!==V_absent&&(o[K_holder]===self||o[K_holder]?.[K_startsWith]('sect:'))).map(o=>o[K_species]))
+ const still=new Set(b[K_items][K_filter](kept23).map(o=>o[K_species]))
+ const allOfPhase=(phase:Original23['phase'])=>[...still][K_filter](k=>{
+  const a=own(b,k);return a[K_length]>0&&a[K_every](o=>o[K_phase]===phase)
+ })
  const by={...s[K_equippedBySlot]};for(const slot of EQUIPMENT_SLOTS)by[slot]=b[K_items].find(o=>o.id===b[K_slots][slot]&&wearable23(o))?.[K_species]??null
  const patch:Partial<GameState>={[K_relicLifetime]:{...b,rev:b.rev+1},[K_ownedRelics]:[...new Set([...s[K_ownedRelics][K_filter](k=>still.has(k)),...still])],[K_equippedBySlot]:by,[K_equippedRelics]:[...new Set(Object_values(by)[K_filter]((x):x is string=>!!x))],
    // An unworn oath remains in the compact record. Do not give its old species-keyed passive to a sibling in the active slot.
    [K_natalWeaponId]:b[K_items].find(o=>o.id===b[K_contract]&&wearable23(o)&&(o[K_phase]==='body'||o[K_phase]===V_projection&&o[K_carryWitness])&&!b[K_items].some(i=>i.id!==o.id&&i[K_species]===o[K_species]&&Object_values(b[K_slots])[K_includes](i.id)))?.[K_species]??null,
-   [K_phantomRelicIds]:[...still][K_filter](k=>own(b,k)[K_every](o=>o[K_phase]===V_projection)&&own(b,k)[K_length]>0),
-   [K_starterReplicaIds]:[...s[K_starterReplicaIds][K_filter](k=>!Object_hasOwn(RELIC_MAP,k)),...[...still][K_filter](k=>own(b,k)[K_length]>0&&own(b,k)[K_every](o=>o[K_phase]==='replica'))]}
+   [K_phantomRelicIds]:allOfPhase(V_projection),
+   [K_starterReplicaIds]:[...s[K_starterReplicaIds][K_filter](k=>!Object_hasOwn(RELIC_MAP,k)),...allOfPhase('replica')]}
  const guards=guardProjection(s,b);if(guards)patch.swordTrials=guards
  for(const [field,key] of [[V_relicStars,V_stars],[V_relicRefineLevels,'refine'],[V_relicSpiritExp,V_spirit],[V_weaponForgeTier,'forge'],[V_relicInscriptions,V_inscription],[V_relicLockedAffix,'lockedAffix'],[V_boundSwordSpirits,V_swordSpirit],[V_relicAffixes,V_affixes]] as const){
   const table:Record<string,unknown>={...s[field]}
@@ -174,7 +179,7 @@ export function noteAward23(before:GameState,patch:Partial<GameState>,ids:readon
     for(const slot of EQUIPMENT_SLOTS)if(b[K_slots][slot]===old.id)b[K_slots][slot]=o.id
     if(b[K_contract]===old.id)b[K_contract]=null
   }
-  if(!old||old[K_phase]===V_absent)withLegacy(after,o)
+  withLegacy(after,o)
   b[K_items].push(o);changed=true
  }
  if(!changed)return {}
