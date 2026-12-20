@@ -1,0 +1,619 @@
+{
+  "schema": "V8-27A-browser-evidence-v2",
+  "common": "4bf127b3cf09f86664a554ac1fdfc987b624c88b",
+  "baseline": {
+    "tree": "fb613d91c4fb2d2c425e78be0c4844e1389319c89c4a3b6eec6078726d2d6204",
+    "hunt": [
+      {
+        "device": "desktop",
+        "actions": 16,
+        "shots": 6,
+        "bouts": [
+          27,
+          28,
+          29
+        ],
+        "original": [],
+        "seconds": 16.32
+      },
+      {
+        "device": "phone",
+        "actions": 16,
+        "shots": 6,
+        "bouts": [
+          27,
+          28,
+          29
+        ],
+        "original": [],
+        "seconds": 14.64
+      }
+    ],
+    "atlas": [
+      {
+        "device": "desktop",
+        "floor": 26,
+        "species": "relic_earth_seal",
+        "actions": 16,
+        "shots": 6,
+        "original": [],
+        "seconds": 14
+      },
+      {
+        "device": "desktop",
+        "floor": 29,
+        "species": "relic_jiuxiao_armor",
+        "actions": 16,
+        "shots": 6,
+        "original": [],
+        "seconds": 15.16
+      },
+      {
+        "device": "desktop",
+        "floor": 31,
+        "species": "relic_water_mirror",
+        "actions": 16,
+        "shots": 6,
+        "original": [],
+        "seconds": 14.12
+      },
+      {
+        "device": "phone",
+        "floor": 26,
+        "species": "relic_earth_seal",
+        "actions": 16,
+        "shots": 6,
+        "original": [],
+        "seconds": 15.56
+      },
+      {
+        "device": "phone",
+        "floor": 29,
+        "species": "relic_jiuxiao_armor",
+        "actions": 16,
+        "shots": 6,
+        "original": [],
+        "seconds": 15.04
+      },
+      {
+        "device": "phone",
+        "floor": 31,
+        "species": "relic_water_mirror",
+        "actions": 16,
+        "shots": 6,
+        "original": [],
+        "seconds": 13.04
+      }
+    ],
+    "main": [
+      {
+        "device": "desktop",
+        "seed": 17,
+        "actions": 16,
+        "shots": 16,
+        "seconds": 73.8
+      },
+      {
+        "device": "desktop",
+        "seed": 42,
+        "actions": 18,
+        "shots": 17,
+        "seconds": 78.16
+      },
+      {
+        "device": "desktop",
+        "seed": 73,
+        "actions": 17,
+        "shots": 17,
+        "seconds": 80.68
+      },
+      {
+        "device": "phone",
+        "seed": 17,
+        "actions": 16,
+        "shots": 16,
+        "seconds": 73.48
+      },
+      {
+        "device": "phone",
+        "seed": 42,
+        "actions": 18,
+        "shots": 17,
+        "seconds": 78.52
+      },
+      {
+        "device": "phone",
+        "seed": 73,
+        "actions": 17,
+        "shots": 17,
+        "seconds": 79.88
+      }
+    ],
+    "cold": [
+      {
+        "device": "desktop",
+        "requests": 14,
+        "decoded": 1089775,
+        "baseline": 1089775
+      },
+      {
+        "device": "phone",
+        "requests": 14,
+        "decoded": 1089775,
+        "baseline": 1089775
+      }
+    ]
+  },
+  "round1": {
+    "tree": "4fd085d79a2786099f11687cb055252c52c28aadb4f4d6673a3e9313285baf1d",
+    "hunt": [
+      {
+        "device": "desktop",
+        "actions": 23,
+        "shots": 9,
+        "bouts": [
+          27,
+          28,
+          29
+        ],
+        "original": [
+          {
+            "id": "r11",
+            "species": "relic_venom_gourd",
+            "source": "tower:23:0:0:tower:23:recover27-relic_venom_gourd:0"
+          }
+        ],
+        "seconds": 21.76
+      },
+      {
+        "device": "phone",
+        "actions": 23,
+        "shots": 9,
+        "bouts": [
+          27,
+          28,
+          29
+        ],
+        "original": [
+          {
+            "id": "r11",
+            "species": "relic_venom_gourd",
+            "source": "tower:23:0:0:tower:23:recover27-relic_venom_gourd:0"
+          }
+        ],
+        "seconds": 19.88
+      }
+    ],
+    "atlas": [
+      {
+        "device": "desktop",
+        "floor": 26,
+        "species": "relic_earth_seal",
+        "actions": 16,
+        "shots": 6,
+        "original": [],
+        "seconds": 12.48
+      },
+      {
+        "device": "desktop",
+        "floor": 29,
+        "species": "relic_jiuxiao_armor",
+        "actions": 16,
+        "shots": 6,
+        "original": [],
+        "seconds": 14.2
+      },
+      {
+        "device": "desktop",
+        "floor": 31,
+        "species": "relic_water_mirror",
+        "actions": 16,
+        "shots": 6,
+        "original": [],
+        "seconds": 12.32
+      },
+      {
+        "device": "phone",
+        "floor": 26,
+        "species": "relic_earth_seal",
+        "actions": 16,
+        "shots": 6,
+        "original": [],
+        "seconds": 12.16
+      },
+      {
+        "device": "phone",
+        "floor": 29,
+        "species": "relic_jiuxiao_armor",
+        "actions": 16,
+        "shots": 6,
+        "original": [],
+        "seconds": 14.4
+      },
+      {
+        "device": "phone",
+        "floor": 31,
+        "species": "relic_water_mirror",
+        "actions": 16,
+        "shots": 6,
+        "original": [],
+        "seconds": 12.52
+      }
+    ],
+    "main": [
+      {
+        "device": "desktop",
+        "seed": 17,
+        "actions": 16,
+        "shots": 16,
+        "seconds": 74.8
+      },
+      {
+        "device": "desktop",
+        "seed": 42,
+        "actions": 18,
+        "shots": 17,
+        "seconds": 81.48
+      },
+      {
+        "device": "desktop",
+        "seed": 73,
+        "actions": 17,
+        "shots": 17,
+        "seconds": 81.96
+      },
+      {
+        "device": "phone",
+        "seed": 17,
+        "actions": 16,
+        "shots": 16,
+        "seconds": 79.68
+      },
+      {
+        "device": "phone",
+        "seed": 42,
+        "actions": 18,
+        "shots": 17,
+        "seconds": 82.52
+      },
+      {
+        "device": "phone",
+        "seed": 73,
+        "actions": 17,
+        "shots": 17,
+        "seconds": 77.36
+      }
+    ],
+    "cold": [
+      {
+        "device": "desktop",
+        "requests": 14,
+        "decoded": 1091542,
+        "baseline": 1089775
+      },
+      {
+        "device": "phone",
+        "requests": 14,
+        "decoded": 1091542,
+        "baseline": 1089775
+      }
+    ]
+  },
+  "firstCommit": "7ae43c4f5c7a69589b193f703cc1fefb0c21bc54",
+  "notes": [
+    "The initial round1 pilot reproduced the defect fix but added 1767 cold bytes. Its 6 main routes and all resilience cases passed the unchanged suite on isolated replay; failed attempts are preserved.",
+    "first is a separately recorded native two-device verification of the actual first commit; do not substitute round1 for that SHA.",
+    "The independent study uses unmodified combined-base B APIs, not a second-branch integration.",
+    "Browser is Chromium software-rendered in an isolated cloud environment."
+  ],
+  "first": {
+    "tree": "b69112082d7fa139249a115c38b24e05a0e46ba9fec3b7bb7141ca813bac248c",
+    "hunt": [
+      {
+        "device": "desktop",
+        "actions": 23,
+        "shots": 9,
+        "bouts": [
+          27,
+          28,
+          29
+        ],
+        "original": [
+          {
+            "id": "r11",
+            "species": "relic_venom_gourd",
+            "source": "tower:23:0:0:tower:23:recover27-relic_venom_gourd:0"
+          }
+        ],
+        "seconds": 30.56
+      },
+      {
+        "device": "phone",
+        "actions": 23,
+        "shots": 9,
+        "bouts": [
+          27,
+          28,
+          29
+        ],
+        "original": [
+          {
+            "id": "r11",
+            "species": "relic_venom_gourd",
+            "source": "tower:23:0:0:tower:23:recover27-relic_venom_gourd:0"
+          }
+        ],
+        "seconds": 24.08
+      }
+    ]
+  },
+  "round2": {
+    "tree": "7b4fc9083e7398dc0d58b8d513613703959f0e9e1f3f7b46972b8c00cd80b871",
+    "hunt": [
+      {
+        "device": "desktop",
+        "actions": 23,
+        "shots": 9,
+        "bouts": [
+          27,
+          28,
+          29
+        ],
+        "original": [
+          {
+            "id": "r11",
+            "species": "relic_venom_gourd",
+            "source": "tower:23:0:0:tower:23:recover27-relic_venom_gourd:0"
+          }
+        ],
+        "seconds": 13.36
+      },
+      {
+        "device": "phone",
+        "actions": 23,
+        "shots": 9,
+        "bouts": [
+          27,
+          28,
+          29
+        ],
+        "original": [
+          {
+            "id": "r11",
+            "species": "relic_venom_gourd",
+            "source": "tower:23:0:0:tower:23:recover27-relic_venom_gourd:0"
+          }
+        ],
+        "seconds": 12.32
+      }
+    ],
+    "atlas": [
+      {
+        "device": "desktop",
+        "floor": 26,
+        "species": "relic_earth_seal",
+        "actions": 23,
+        "shots": 9,
+        "original": [
+          {
+            "id": "r11",
+            "species": "relic_earth_seal",
+            "source": "tower:26:0:0:tower:26:recover27-relic_earth_seal:0"
+          }
+        ],
+        "seconds": 12.84
+      },
+      {
+        "device": "desktop",
+        "floor": 29,
+        "species": "relic_jiuxiao_armor",
+        "actions": 23,
+        "shots": 9,
+        "original": [
+          {
+            "id": "r11",
+            "species": "relic_jiuxiao_armor",
+            "source": "tower:29:0:0:tower:29:recover27-relic_jiuxiao_armor:0"
+          }
+        ],
+        "seconds": 14.88
+      },
+      {
+        "device": "desktop",
+        "floor": 31,
+        "species": "relic_water_mirror",
+        "actions": 23,
+        "shots": 9,
+        "original": [
+          {
+            "id": "r11",
+            "species": "relic_water_mirror",
+            "source": "tower:31:0:0:tower:31:recover27-relic_water_mirror:0"
+          }
+        ],
+        "seconds": 12.84
+      },
+      {
+        "device": "phone",
+        "floor": 26,
+        "species": "relic_earth_seal",
+        "actions": 23,
+        "shots": 9,
+        "original": [
+          {
+            "id": "r11",
+            "species": "relic_earth_seal",
+            "source": "tower:26:0:0:tower:26:recover27-relic_earth_seal:0"
+          }
+        ],
+        "seconds": 12.6
+      },
+      {
+        "device": "phone",
+        "floor": 29,
+        "species": "relic_jiuxiao_armor",
+        "actions": 23,
+        "shots": 9,
+        "original": [
+          {
+            "id": "r11",
+            "species": "relic_jiuxiao_armor",
+            "source": "tower:29:0:0:tower:29:recover27-relic_jiuxiao_armor:0"
+          }
+        ],
+        "seconds": 14.92
+      },
+      {
+        "device": "phone",
+        "floor": 31,
+        "species": "relic_water_mirror",
+        "actions": 23,
+        "shots": 9,
+        "original": [
+          {
+            "id": "r11",
+            "species": "relic_water_mirror",
+            "source": "tower:31:0:0:tower:31:recover27-relic_water_mirror:0"
+          }
+        ],
+        "seconds": 12.84
+      }
+    ],
+    "main": [
+      {
+        "device": "desktop",
+        "seed": 17,
+        "actions": 16,
+        "shots": 16,
+        "seconds": 73.56
+      },
+      {
+        "device": "desktop",
+        "seed": 42,
+        "actions": 18,
+        "shots": 17,
+        "seconds": 77.84
+      },
+      {
+        "device": "desktop",
+        "seed": 73,
+        "actions": 17,
+        "shots": 17,
+        "seconds": 78.36
+      },
+      {
+        "device": "phone",
+        "seed": 17,
+        "actions": 16,
+        "shots": 16,
+        "seconds": 73.32
+      },
+      {
+        "device": "phone",
+        "seed": 42,
+        "actions": 18,
+        "shots": 17,
+        "seconds": 77.84
+      },
+      {
+        "device": "phone",
+        "seed": 73,
+        "actions": 17,
+        "shots": 17,
+        "seconds": 77.8
+      }
+    ],
+    "cold": [
+      {
+        "device": "desktop",
+        "requests": 14,
+        "decoded": 1089519,
+        "baseline": 1089775
+      },
+      {
+        "device": "phone",
+        "requests": 14,
+        "decoded": 1089519,
+        "baseline": 1089775
+      }
+    ]
+  },
+  "power": {
+    "coverage": "2 viewports × 3 power modes",
+    "rows": [
+      {
+        "device": "desktop",
+        "mode": "rich",
+        "outcome": "win",
+        "ticks": 618,
+        "hp": 150,
+        "foe": 0,
+        "elapsedHiddenMs": 1102.7,
+        "hiddenDraws": 0,
+        "hiddenTicks": 0,
+        "realDeparture": true
+      },
+      {
+        "device": "desktop",
+        "mode": "eco",
+        "outcome": "win",
+        "ticks": 618,
+        "hp": 150,
+        "foe": 0,
+        "elapsedHiddenMs": 1102.8,
+        "hiddenDraws": 0,
+        "hiddenTicks": 0,
+        "realDeparture": true
+      },
+      {
+        "device": "desktop",
+        "mode": "still",
+        "outcome": "win",
+        "ticks": 618,
+        "hp": 150,
+        "foe": 0,
+        "elapsedHiddenMs": 1103.4,
+        "hiddenDraws": 0,
+        "hiddenTicks": 0,
+        "realDeparture": true
+      },
+      {
+        "device": "phone",
+        "mode": "rich",
+        "outcome": "win",
+        "ticks": 618,
+        "hp": 150,
+        "foe": 0,
+        "elapsedHiddenMs": 1102.6,
+        "hiddenDraws": 0,
+        "hiddenTicks": 0,
+        "realDeparture": true
+      },
+      {
+        "device": "phone",
+        "mode": "eco",
+        "outcome": "win",
+        "ticks": 618,
+        "hp": 150,
+        "foe": 0,
+        "elapsedHiddenMs": 1111.2,
+        "hiddenDraws": 0,
+        "hiddenTicks": 0,
+        "realDeparture": true
+      },
+      {
+        "device": "phone",
+        "mode": "still",
+        "outcome": "win",
+        "ticks": 618,
+        "hp": 150,
+        "foe": 0,
+        "elapsedHiddenMs": 1103.1,
+        "hiddenDraws": 0,
+        "hiddenTicks": 0,
+        "realDeparture": true
+      }
+    ]
+  },
+  "productionSourceCommit": "0e62121282c7d0de69a3d24eb3858504cbc0f9c4"
+}

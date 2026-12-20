@@ -1,7 +1,7 @@
-// Generate the natural reference, then exercise the real first return and all write/input controls.
+// Native engine/Store reruns; never write the checkout or modify the evidence being checked.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdirSync,mkdtempSync,readFileSync,readdirSync,realpathSync,rmSync,statSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,readFileSync,readdirSync,realpathSync,rmSync,statSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,isAbsolute,join,relative,sep,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -37,13 +37,42 @@ try {
     child(zone+'first/probe.mjs','--route',route,'--out',join(out,'negative'),'--negative');
     assert.fail('mutated origin was accepted');
   }
+  const anchor=join(route,'checkpoint-realm-10.json');
   child(zone+'first/probe.mjs','--route',route,'--out',join(out,'first'));
   child(zone+'first/controls.mjs',route,join(out,'controls'));
-  if(args[0]==='--check'){
-    const expected=external(args[1]);
-    for(const section of ['first','controls'])compare(join(expected,section),join(out,section),section);
+  const raw=['first','controls','coverage','worlds'];
+  child(zone+'recovery/coverage.mjs',route,join(out,'coverage'));
+  child(zone+'recovery/worlds.mjs',route,join(out,'worlds'));
+  const check=args[0]==='--check',full=args[0]==='--full';
+  if(full){
+    child(zone+'hunt/encounters.mjs',anchor,join(out,'hunt'),'--strict','--negative');
+    child(zone+'catalog/audit.mjs','--emit',join(out,'catalog'));
+    child(zone+'arena/audit.mjs','--full',join(out,'arena'));
+    child(zone+'battle/audit.mjs','--emit',join(out,'battle'));
+    child(zone+'bridge.mjs','--emit',join(out,'bridge'));
   }
-  console.log(JSON.stringify({ok:true,scope:'first-return',replayed:['natural-seed-17','one-original','no-repeat','full-storage','write-refusal','real-loss','real-timeout'],retained:out!==scratch}));
+  if(full||check){
+    const expected=full?out:external(args[1]);
+    if(check)for(const section of raw)compare(join(expected,section),join(out,section),section);
+    child(zone+'hunt/encounters.mjs',anchor,join(scratch,'check-hunt'),'--strict','--check',join(expected,'hunt','rows.jsonl'));
+    child(zone+'catalog/audit.mjs','--check',join(expected,'catalog'));
+    child(zone+'arena/audit.mjs','--check',join(expected,'arena'));
+    child(zone+'battle/audit.mjs','--check',join(expected,'battle'));
+    child(zone+'bridge.mjs','--check',join(expected,'bridge'));
+    const fixed=readFileSync(join(expected,'bridge','inputs','earned-17.v21.json'),'utf8');
+    const stock=join(scratch,'catalog-stock-17.json');
+    writeFileSync(stock,JSON.stringify({seed:17,label:'realm-10',atMs:JSON.parse(fixed).lastSavedAt-1790000000000,bytes:fixed}));
+    child(zone+'catalog/release.mjs',stock);
+  }else{
+    child(zone+'hunt/encounters.mjs',anchor,join(scratch,'hunt'),'--strict','--negative');
+    child(zone+'catalog/audit.mjs');
+    child(zone+'arena/audit.mjs');
+    child(zone+'battle/audit.mjs');
+  }
+  child(zone+'lives/check.mjs','--quick');
+  console.log(JSON.stringify({ok:true,scope:'native-domain-replays',
+    replayed:['natural-seed-17','first-and-repeat','actual-loss-and-timeout','tower-coverage','carry-and-legacy','hunt','catalog','arena','battle',...(full||check?['bridge']:[])],
+    retained:full}));
 } finally {
   rmSync(scratch,{force:true,recursive:true});
 }

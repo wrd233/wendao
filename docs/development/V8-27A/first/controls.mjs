@@ -8,7 +8,7 @@ const fixture=process.argv[2],out=process.argv[3],scan=process.argv.includes('--
 assert(isAbsolute(fixture)&&isAbsolute(out)&&!out.startsWith(resolve('.')+'/'));await mkdir(out,{recursive:false})
 const hash=a=>createHash('sha256').update(a).digest('hex'),species='relic_venom_gourd'
 const owned=()=>E.readLifetime(get()).items.filter(o=>o.species===species&&o.phase==='body'&&o.holder==='self').length
-Date.now=()=>clock;Math.random=E.seededRandom(17)
+let now=clock;Date.now=()=>now;Math.random=E.seededRandom(17)
 function adverse(setup,action){
  const arena=E.createArena(setup)
  while(arena.status==='running'){
@@ -29,6 +29,7 @@ const cases=scan?['5min','15min','realm-3','realm-6','realm-10'].flatMap(label=>
 const observed=new Set(),logs=[]
 for(const {label,action} of cases){
  const raw=JSON.parse(await readFile(join(fixture,'checkpoint-'+label+'.json'),'utf8')).bytes
+ now=process.argv.includes('--previous-clock')?clock:JSON.parse(raw).lastSavedAt;
  const disk=mount(raw),before=owned(),setup=get().beginInk({...plan,auto:false},23);assert(setup&&get().launchInk(setup))
  const result=adverse(setup,action);assert(get().settleInk(setup,result),'Store rejected replay')
  if(!scan){const expected={idle:['won',615],away:['slain',3574],circle:['timeout',14400]};assert.deepEqual([result.reason,result.ticks],expected[action])}

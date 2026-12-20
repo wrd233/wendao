@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "base": "4bf127b3cf09f86664a554ac1fdfc987b624c88b",
+  "firstCommit": "7ae43c4f5c7a69589b193f703cc1fefb0c21bc54",
+  "seed": 17,
+  "sourceSHA256": {
+    "src/store/towerActions.ts": "f2e5b0d01fcd293f21f15c619a413423eb307f90b25e1404b7a58f8b45230fe3",
+    "src/engine/battleRewards/recovery27.ts": "d1171e8b38722a192178a9855505201bbfd1841cf424d4531eda1d28e2b5304c",
+    "src/store/worldStore.ts": "0561b1cc89c0c29fe1e1e586c7e78beb4524db554cda9e6fdfd55fe943935079"
+  },
+  "mortal": {
+    "datedFloors": 29,
+    "actualWins": 29,
+    "earnedOriginalsAcrossIndependentCopies": 27,
+    "sharedFloors": [
+      24,
+      37,
+      44,
+      48,
+      54
+    ],
+    "newOnSecondWin": 0
+  },
+  "upper": [
+    {
+      "floor": 101,
+      "reason": "won",
+      "ticks": 488,
+      "accepted": true
+    },
+    {
+      "floor": 102,
+      "reason": "won",
+      "ticks": 333,
+      "accepted": true
+    },
+    {
+      "floor": 103,
+      "reason": "won",
+      "ticks": 488,
+      "accepted": true
+    },
+    {
+      "floor": 104,
+      "reason": "won",
+      "ticks": 488,
+      "accepted": true
+    },
+    {
+      "floor": 105,
+      "was": "frontier",
+      "reason": "won",
+      "items": [
+        [
+          "r11",
+          "tower:105:1:0:tower:105:frontier:0"
+        ]
+      ]
+    }
+  ],
+  "knownSourceCapacity": [
+    {
+      "id": "multi-capacity-510",
+      "capacity": {
+        "used": 510,
+        "required": 2,
+        "free": 2,
+        "reserved": 0,
+        "canAccept": true
+      },
+      "ok": true,
+      "items": 512,
+      "after": "ce162100d1aaedc6945469161780dfab5e66b7706ff5cc977fa8019760907231"
+    },
+    {
+      "id": "multi-capacity-511",
+      "capacity": {
+        "used": 511,
+        "required": 2,
+        "free": 1,
+        "reserved": 0,
+        "canAccept": false
+      },
+      "ok": false,
+      "items": 511,
+      "after": "a59ee1b3b02bc78b6a021a06da0bdc024d80fe81d7782aebd596c3b35ec0066d"
+    }
+  ],
+  "opaqueHallNext": {
+    "id": "unopened-hall-same-reservation",
+    "opaque": [
+      {
+        "life": 0,
+        "hiddenExistsForAuditOnly": false,
+        "publicQuote": {
+          "used": 7,
+          "required": 2,
+          "free": 505,
+          "reserved": 1,
+          "canAccept": true
+        }
+      },
+      {
+        "life": 4,
+        "hiddenExistsForAuditOnly": true,
+        "publicQuote": {
+          "used": 7,
+          "required": 2,
+          "free": 505,
+          "reserved": 1,
+          "canAccept": true
+        }
+      }
+    ]
+  },
+  "carriedAtLimit": {
+    "event": "redeemed-at-full-capacity",
+    "capacity": {
+      "used": 512,
+      "required": 0,
+      "free": 0,
+      "reserved": 0,
+      "canAccept": true
+    },
+    "original": "r11",
+    "row": {
+      "floor": 23,
+      "won": true,
+      "reason": "won",
+      "ticks": 601
+    },
+    "after": "26d3b71bc7f484d7e80e7f723e308197c89ce55450ed71d2ff3ea5f4bd28951d"
+  },
+  "singleWriteAndReentry": {
+    "prior": [
+      {
+        "mode": "steady",
+        "attemptedPrimaryWrites": 2,
+        "accepted": true,
+        "receipt": true,
+        "saveStatus": "ready"
+      },
+      {
+        "mode": "one-primary-write",
+        "attemptedPrimaryWrites": 2,
+        "accepted": true,
+        "receipt": false,
+        "saveStatus": "unavailable"
+      },
+      {
+        "mode": "reset-in-publish",
+        "attemptedPrimaryWrites": 4,
+        "accepted": true,
+        "receipt": false,
+        "saveStatus": "ready",
+        "newWorldUntouched": false
+      },
+      {
+        "mode": "first-write-refused",
+        "attemptedPrimaryWrites": 1,
+        "accepted": false,
+        "receipt": false,
+        "saveStatus": "unavailable"
+      }
+    ],
+    "final": [
+      {
+        "mode": "steady",
+        "attemptedPrimaryWrites": 1,
+        "accepted": true,
+        "receipt": true,
+        "saveStatus": "ready"
+      },
+      {
+        "mode": "one-primary-write",
+        "attemptedPrimaryWrites": 1,
+        "accepted": true,
+        "receipt": true,
+        "saveStatus": "ready"
+      },
+      {
+        "mode": "reset-in-publish",
+        "attemptedPrimaryWrites": 2,
+        "accepted": false,
+        "receipt": false,
+        "saveStatus": "ready",
+        "newWorldUntouched": true
+      },
+      {
+        "mode": "first-write-refused",
+        "attemptedPrimaryWrites": 1,
+        "accepted": false,
+        "receipt": false,
+        "saveStatus": "unavailable"
+      }
+    ]
+  },
+  "normalPayoutSaveByteIdenticalBeforeAndAfterAtomicWitnessFix": "39e33f5bee9db1def27e95e8c784f2c24739293a0d675fcf76ff51bbf1bfaa8c",
+  "legacyRights": [
+    {
+      "id": "fourth-and-fifth",
+      "oldKeys": [
+        "tower:5:0:0:tower:5:missed-fourth:0",
+        "tower:5:0:0:tower:5:king:0"
+      ],
+      "before": [
+        111,
+        0
+      ],
+      "firstPurse": [
+        217,
+        0
+      ],
+      "q": {
+        "floor": 5,
+        "ticks": 1,
+        "reason": "won"
+      }
+    },
+    {
+      "id": "advanced-gift",
+      "life": 34,
+      "target": "relic_earth_seal",
+      "original": "r8",
+      "origin": "tower:23:0:34:tower:23:frontier:1",
+      "due": 26,
+      "atDue": "held",
+      "later": {
+        "floor": 26,
+        "ticks": 601,
+        "reason": "won"
+      },
+      "retained": "r8"
+    },
+    {
+      "id": "legacy-jump",
+      "reported": 99,
+      "actual": 99,
+      "beforeReturn": "unproven",
+      "verified": {
+        "floor": 23,
+        "ticks": 378,
+        "reason": "won"
+      },
+      "originals": 0
+    }
+  ],
+  "limits": [
+    "29 distinct mortal rows ran from separate copies, not one sweep",
+    "upper after 105 not played by this seed; catalog-only rows are not confirmed wins",
+    "no player saves; old history with missing evidence remains unproven",
+    "hidden extra draws reserve a possible slot; the public capacity check does not reveal actual hidden drop"
+  ],
+  "secondLifeBeforeRecovery": {
+    "event": "earned-second-life",
+    "realm": 1,
+    "reached": 29,
+    "days": 0.16666666666666666,
+    "hands": [
+      {
+        "floor": 1,
+        "won": true,
+        "reason": "won",
+        "ticks": 601
+      }
+    ]
+  },
+  "validation": {
+    "independentFilesByteIdentical": {
+      "coverage": 60,
+      "worlds": 5,
+      "controls": 4,
+      "legacy": 4,
+      "reentry-final": 6
+    },
+    "targetedTests": 12,
+    "legacyFactoryArities": [
+      4,
+      5
+    ],
+    "independentExpectedSourceRows": "seed17-expected.json",
+    "firstLoadClock": "fixture.lastSavedAt before load in each process"
+  }
+}
