@@ -25,7 +25,7 @@ export type HuntRow28={id:string;kind:'source';objectId?:string;itemId:string;fl
 type Host={getState:()=>HuntHost27};
 const target28={tower:['combat','tower-enter'],gear:['gear','gear-inspect'],patrol:['combat',''],sweep:['combat','tower-imprint'],bazaar:['market','market-bazaar'],
  arena:['arena','arena-ladder'],market:['market','market-gacha'],codex:['codex','codex-synthesis'],cave:['cave','cave-seed'],
- letters:['clones','clone-notices'],chapter:['','shell:story'],choice:['','shell:curated']} as const;
+ letters:['clones','clone-notices'],chapter:['shell:story',''],choice:['shell:curated','']} as const;
 const id=(subject:string,source:string,index:string|number='')=>'hunt|'+encodeURIComponent(subject)+'|'+source+'|'+index;
 function row(subject:string,k:string,source:string,target:keyof typeof target28,available:boolean,reason:string|null,facts:Record<string,Fact>={},
  floor?:number,index:string|number='',action:'track'|'navigate'='navigate',confirm=false):HuntRow28{
@@ -126,14 +126,33 @@ export function readHuntRoutes28(s:HuntHost27,subject?:string){
  const k=subject&&isStock(subject)?subject:direct&&isStock(direct)?direct:null;
  const rows=subject?k?speciesRows28(s,k,subject,true):Object.hasOwn(HERB_MAP,subject)?materialRows(s,subject,subject,subject):[]:fieldSpecies28.flatMap(i=>speciesRows28(s,i,i,false));
  if(subject&&(k||Object.hasOwn(HERB_MAP,subject))){
-  const step=nextAction(s).primary,t=step?.system??'',guide=step?.anchor??step?.sheet??'';
+  const step=nextAction(s).primary,t=step?.system??step?.sheet??'',guide=step?.anchor??'';
   if(step&&(t||guide)){
    const main=row(subject,k??subject,'back-to-main','chapter',true,null,{target:t,guide,observed:step.reason,
-    cost:0,costUnit:'stones',count:0,risk:'navigation-only'});
+    cost:0,costUnit:'stones',count:0,risk:'navigation-only',...(step.sheet&&{sheet:step.sheet})});
    rows.push(main);
   }
  }
 
+ // A pure source calculator can lawfully quote a forge before the normal gear room is open.
+ // A handoff is a distinct claim: worldStore.setActiveTab refuses locked systems. The kit can
+ // inspect a held species (not forge one, nor distinguish two originals sharing its single tile).
+ for(const r of rows){
+  const f=r.facts,t=f.target;
+  if(typeof t!=='string'||!t||t.startsWith('shell:'))continue;
+  const open=s.unlockedSystems.some(sys=>sys===t)&&(t!=='arena'||s.realmIndex>=ARENA_UNLOCK_REALM);
+  f.sceneOpen=open;
+  if(open||!r.actions[0].enabled)continue;
+  const inKit=t==='gear'&&['birth','named-original'].includes(String(f.source))&&
+    s.unlockedSystems.includes('combat')&&s.ownedRelics.includes(r.itemId)&&
+    (!r.objectId||readLifetime(s).items.filter(o=>o.species===r.itemId&&body23(o)).length===1);
+  if(inKit){
+   Object.assign(f,{target:'combat',guide:'kit-compare-'+r.itemId,sheet:'combat:prepare',sceneOpen:true,
+    controlAttribute:'data-kit-relic',controlValue:r.itemId,inspectOnly:true});
+  }else{
+   f.reason='scene-locked';f.available=false;r.actions[0]={...r.actions[0],enabled:false,reason:'scene-locked'};
+  }
+ }
  // Stable, exact row dependencies. Do not copy every UI/constant word into an O(n*string) revision.
  // The query is re-derived on act; key resource swaps must invalidate a quote even if it stays affordable.
  const revision=JSON.stringify([s.saveEpoch,s.reincarnationCount,s.ascensionCount,s.saveStatus,s.towerInk.bouts,

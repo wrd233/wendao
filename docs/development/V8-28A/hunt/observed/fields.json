@@ -489,7 +489,7 @@
      "named-original",
      "back-to-main"
     ],
-    "legal": 6
+    "legal": 5
    },
    {
     "species": "relic_iron_cleaver",
@@ -511,7 +511,7 @@
      "arena-material",
      "back-to-main"
     ],
-    "legal": 7
+    "legal": 6
    },
    {
     "species": "relic_water_mirror",
@@ -552,7 +552,7 @@
      "arena-material",
      "back-to-main"
     ],
-    "legal": 7
+    "legal": 6
    },
    {
     "species": "relic_earth_seal",
@@ -573,7 +573,7 @@
      "arena-material",
      "back-to-main"
     ],
-    "legal": 7
+    "legal": 6
    },
    {
     "species": "relic_jiuxiao_armor",
@@ -595,7 +595,7 @@
      "arena-material",
      "back-to-main"
     ],
-    "legal": 7
+    "legal": 6
    }
   ],
   "materialQueries": [
