@@ -91,8 +91,13 @@ describe('V8-28A: isolated synchronous read and checked scene actions',()=>{
     expect(r).toMatchObject({itemId:earned!.species,objectId:earned!.id,
       facts:{target:'combat',sheet:'combat:prepare',controlAttribute:'data-kit-relic',controlValue:earned!.species}});
     const bytes=localStorage.getItem(SAVE_KEY);
-    expect(await api.act({q,revision:v.revision,rowId:r.id,actionId:r.actions[0].id})).toEqual({ok:true,target:'combat',floor:4,objectId:earned!.id});
+    expect(await api.act({q,revision:v.revision,rowId:r.id,actionId:r.actions[0].id})).toEqual({ok:true,target:'combat',floor:4,objectId:earned!.id,guide:'kit-compare-relic_silk_sword'});
     expect(localStorage.getItem(SAVE_KEY)).toBe(bytes);
+    const nextQ={view:'next'} as const, next=api.read(nextQ);
+    const opened=next.rows[0];
+    expect(opened).toMatchObject({itemId:earned!.species,objectId:earned!.id,facts:{guide:'kit-compare-relic_silk_sword'}});
+    expect(opened.id.endsWith(':'+earned!.id)).toBe(true);
+    expect(await api.act({q:nextQ,revision:next.revision,rowId:opened.id,actionId:opened.actions[0].id})).toMatchObject({ok:true,guide:'kit-compare-relic_silk_sword',objectId:earned!.id});
   });
   it('forecasts the same unfinished opening step after a native return and its dismissal',()=>{
     for(let i=0;i<200&&get().qi<140;i++) get().manualMeditate();

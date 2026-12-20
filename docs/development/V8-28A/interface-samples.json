@@ -172,6 +172,7 @@
             "paid": true,
             "target": "combat",
             "sheet": "combat:prepare",
+            "guide": "kit-compare-relic_silk_sword",
             "controlAttribute": "data-kit-relic",
             "controlValue": "relic_silk_sword"
           },
@@ -192,8 +193,10 @@
       "revisionBoundToActualRead": true,
       "rows": [
         {
-          "id": "next:opening:gear:relic_silk_sword",
+          "id": "next:opening:gear:r1",
           "kind": "next",
+          "objectId": "r1",
+          "itemId": "relic_silk_sword",
           "facts": {
             "phase": "compare-gear",
             "practiced": false,
@@ -207,19 +210,18 @@
             "needsInspection": true,
             "needsConfirmation": false,
             "target": "combat",
+            "guide": "kit-compare-relic_silk_sword",
             "sheet": "combat:prepare",
             "controlAttribute": "data-kit-relic",
             "controlValue": "relic_silk_sword"
           },
           "actions": [
             {
-              "id": "next:opening:gear:relic_silk_sword:navigate",
+              "id": "next:opening:gear:r1:navigate",
               "kind": "navigate",
               "enabled": true
             }
-          ],
-          "itemId": "relic_silk_sword",
-          "objectId": "r1"
+          ]
         }
       ]
     },

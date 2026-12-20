@@ -46,11 +46,12 @@ function availableAction(id: string, kind: Action28['kind'], reason: string | nu
   return { id,kind,enabled:!reason,...reason&&{reason} };
 }
 
-function nextRow(d: NextDecision, other: Facts28 = {}): Row28 {
-  const objectId = d.entityId ?? ('id' in d.target ? d.target.id : undefined);
-  const id = ['next', d.target.kind, 'id' in d.target ? d.target.id : 'primary', objectId ?? '-'].join(':');
+function nextRow(d: NextDecision, other: Facts28 = {}, item?: {itemId?: string;objectId?: string}): Row28 {
+  const entity = d.entityId ?? ('id' in d.target ? d.target.id : undefined);
+  const objectId = item?.itemId ? item.objectId : entity;
+  const id = ['next', d.target.kind, 'id' in d.target ? d.target.id : 'primary', objectId ?? entity ?? '-'].join(':');
   const target = d.system ?? (d.sheet || d.status === 'wait' ? 'shell:story' : null);
-  const guide = d.anchor;
+  const guide = d.anchor ?? (d.sheet==='combat:prepare'&&d.entityId?'kit-compare-'+d.entityId:null);
   const facts: Facts28 = { ...other, reason:d.reason, status:d.status,
     available:d.status !== 'complete' && target !== null,
     needsInspection:d.needsInspection, needsConfirmation:d.needsConfirmation,
@@ -60,7 +61,7 @@ function nextRow(d: NextDecision, other: Facts28 = {}): Row28 {
     ...(d.control && {controlAttribute:d.control.attribute,
       controlValue:d.control.value,...'forRelic' in d.control && {controlFor:d.control.forRelic}})
   };
-  return {id,kind:'next',...(objectId && {objectId}),facts,
+  return {id,kind:'next',...(objectId && {objectId}),...(item?.itemId&&{itemId:item.itemId}),facts,
     actions:target ? [availableAction(id+':navigate','navigate',d.status==='complete'?'already-settled':null)] : []};
 }
 
@@ -81,7 +82,7 @@ function towerAfter(s: State, a: Accepted, q: Query28): Row28[] {
     const reason = !present?'original-not-held':gear||combat?null:'system-locked';
     rows.push({id,kind:'reward',objectId:o.id,itemId:o.species,floor,
       facts:{source:o.source,available:present,count:1,observed:previous.has(o.id)?'restored-original':'new-original',
-        eventId:a.eventId,paid:true,...(gear?{target:'gear',guide:'gear-inspect'}:{target:'combat',sheet:'combat:prepare',
+        eventId:a.eventId,paid:true,...(gear?{target:'gear',guide:'gear-inspect'}:{target:'combat',sheet:'combat:prepare',guide:'kit-compare-'+o.species,
           controlAttribute:'data-kit-relic',controlValue:o.species}),...reason&&{reason}},
       actions:[availableAction(id+':navigate','navigate',reason)]});
   }
@@ -113,7 +114,7 @@ function offlineAfter(s: State, q: Query28, opening: ReturnType<typeof readOpeni
   // the receipt closes; a claimable old step must not displace the current lesson.
   const sameOpening = opening?.decision?.target.kind==='opening' ? opening.decision : null;
   const d = sameOpening ?? nextAction(s,{source:'offline'}).primary;
-  if (d && d.status!=='complete') rows.unshift(nextRow(d,{source:'offline',afterDismiss:true}));
+  if (d && d.status!=='complete') rows.unshift(nextRow(d,{source:'offline',afterDismiss:true},sameOpening?opening??undefined:undefined));
   return {rows};
 }
 
@@ -149,12 +150,7 @@ export function create28(host: Host, observation?: () => OnboardingEvents | unde
     const opening = readOpening28(s,observation?.(),host.getState);
     const d = opening.decision;
     if (!d || d.status==='complete') return {rows:[]};
-    const r = nextRow(d,{phase:opening.phase,practiced:opening.practiced,...opening.surfaces});
-    if (opening.itemId) {
-      delete r.objectId;
-      r.itemId = opening.itemId;
-      if (opening.objectId) r.objectId = opening.objectId;
-    }
+    const r = nextRow(d,{phase:opening.phase,practiced:opening.practiced,...opening.surfaces},opening);
     return {rows:!q.objectId||q.objectId===r.objectId||q.objectId===r.itemId?[r]:[]};
   }
   function snapshot(s: State, q: Query28): Read28 {
