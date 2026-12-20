@@ -1,0 +1,354 @@
+{
+  "basis": "7b56af1abd1c46eb0532b5cd1229b96af355169a",
+  "label": "fixed-base-only",
+  "node": "24",
+  "manifestSha256": "053856bb23f54a1383cadc1aca2273911718838f0fb8b17b9434c47a5af7fd4e",
+  "cases": [
+    [
+      "frontier-4",
+      "relic_silk_sword",
+      4,
+      "r1",
+      "tower:4:0:0:tower:4:frontier:0",
+      "bc59e77f55cfe6acd71b5045032eef0030774aa2e2ac4964a6a8ef41acf048ba"
+    ],
+    [
+      "frontier-5",
+      "relic_iron_cleaver",
+      5,
+      "r2",
+      "tower:5:0:0:tower:5:frontier:0",
+      "94edf7237192d5570d5ac340e3e60cc3fffa51dc740ad56228af63cb87779ff9"
+    ],
+    [
+      "frontier-23",
+      "relic_venom_gourd",
+      23,
+      "r7",
+      "tower:23:0:0:tower:23:frontier:0",
+      "4c3b768a7de0526368365f21e2b070827ef165653940e7074341a51343ed2197"
+    ],
+    [
+      "frontier-26",
+      "relic_earth_seal",
+      26,
+      "r10",
+      "tower:26:0:0:tower:26:frontier:0",
+      "4fad62f1d5f7f1f5d7c88e6a4846ba87447a5acaefe76d5b1e5a94d8fe3423c5"
+    ],
+    [
+      "frontier-29",
+      "relic_jiuxiao_armor",
+      29,
+      "r13",
+      "tower:29:0:0:tower:29:frontier:0",
+      "6ea02cef503c50df4d98143cb2d75f450d7b1e0fba2e3e66e1c1fc66b9bbe81a"
+    ],
+    [
+      "frontier-31",
+      "relic_water_mirror",
+      31,
+      "r15",
+      "tower:31:0:0:tower:31:frontier:0",
+      "254124cabd75cc909391c4313fae4e21bb442bdb666935dab1a71617e9ff1143"
+    ],
+    [
+      "recovery-silk",
+      "relic_silk_sword",
+      5,
+      "r1",
+      "tower:5:0:0:tower:5:missed-fourth:0",
+      "2c1cb7f2aba30c12240e44607f8e31f65aec3c008ebfbda84806760d4e3bbe9b"
+    ],
+    [
+      "repeat-silk",
+      "relic_silk_sword",
+      5,
+      "r1",
+      "tower:5:0:0:tower:5:missed-fourth:0",
+      "a0a4c799998a8c8fdb2b2c21466a1f346ba497a64615c626b4eee207670b0aeb"
+    ],
+    [
+      "recovery-iron",
+      "relic_iron_cleaver",
+      5,
+      "r21",
+      "tower:5:1:2:tower:5:king:0",
+      "52dd194784e83576f8eb5bbf3b02158e1d90b8320d0bda134340062ad191fea2"
+    ],
+    [
+      "repeat-iron",
+      "relic_iron_cleaver",
+      5,
+      "r21",
+      "tower:5:1:2:tower:5:king:0",
+      "09baa91095bdcc3b183866eb873c1a224115d03688d6e80ed22f7200742c94ef"
+    ],
+    [
+      "recovery-23",
+      "relic_venom_gourd",
+      23,
+      "r10",
+      "tower:23:0:0:tower:23:recover27-relic_venom_gourd:0",
+      "cf96f0e39a5fc596bd5be9647179ea14c75dbdad289ae91647918e8a22ccd731"
+    ],
+    [
+      "repeat-23",
+      "relic_venom_gourd",
+      23,
+      "r10",
+      "tower:23:0:0:tower:23:recover27-relic_venom_gourd:0",
+      "402a40680504cd69f7b0a08d574a0e25436593191602255e1330e23582b53910"
+    ],
+    [
+      "recovery-26",
+      "relic_earth_seal",
+      26,
+      "r10",
+      "tower:26:0:0:tower:26:recover27-relic_earth_seal:0",
+      "b0f358a6c84daac576aae14332ae8ffd3899bad8df4e327b2aa073413a3970a0"
+    ],
+    [
+      "repeat-26",
+      "relic_earth_seal",
+      26,
+      "r10",
+      "tower:26:0:0:tower:26:recover27-relic_earth_seal:0",
+      "013badddce8c2c252fbee76415631a6202a25bb2d7c659f94a814dd806588359"
+    ],
+    [
+      "recovery-29",
+      "relic_jiuxiao_armor",
+      29,
+      "r10",
+      "tower:29:0:0:tower:29:recover27-relic_jiuxiao_armor:0",
+      "c5c3898b5af7fbbfd8df05e27bbfac6ebcd75b4682e794557154f69655d3ec7f"
+    ],
+    [
+      "repeat-29",
+      "relic_jiuxiao_armor",
+      29,
+      "r10",
+      "tower:29:0:0:tower:29:recover27-relic_jiuxiao_armor:0",
+      "ce8815a84238fae80b8857c2d41a50b5e10b586c5b8093bc8c1e538653124c83"
+    ],
+    [
+      "recovery-31",
+      "relic_water_mirror",
+      31,
+      "r10",
+      "tower:31:0:0:tower:31:recover27-relic_water_mirror:0",
+      "d1cf00c7eefc97da7a99e3b5eca54f8f5efeacd0253a81f0858247d99c059b11"
+    ],
+    [
+      "repeat-31",
+      "relic_water_mirror",
+      31,
+      "r10",
+      "tower:31:0:0:tower:31:recover27-relic_water_mirror:0",
+      "2bff2329217e8c0c74780f818e35e6a68d65005718cb2b1bde96429b9197224e"
+    ],
+    [
+      "legacy-held",
+      "relic_silk_sword",
+      4,
+      "r1",
+      "tower:4:0:0:tower:4:frontier:0",
+      "7875b18005520eae2f58f2e62adcd684bc1d98802d3ba60d25b62d2500a5b0cf"
+    ],
+    [
+      "legacy-unknown",
+      "relic_silk_sword",
+      0,
+      "old:relic_silk_sword",
+      "unknown",
+      "bf1c59a4d06e32c8d3e6b56215ed4e1984403e079ff3b016ecfd5a8a6fa0b64b"
+    ]
+  ],
+  "fourRoutes": [
+    {
+      "method": "active-patrol",
+      "started": 1798472507749,
+      "elapsedSeconds": 8,
+      "beforeCount": 7,
+      "crossed": 23,
+      "prior": "recoverable",
+      "after": "r7",
+      "source": "tower:23:0:0:tower:23:recover27-relic_venom_gourd:0",
+      "fight": {
+        "won": true,
+        "ticks": 601
+      },
+      "snapshot": "opportunities/active-patrol.v21.json"
+    },
+    {
+      "method": "offline-single",
+      "started": 1798472507749,
+      "elapsedSeconds": 600,
+      "beforeCount": 7,
+      "crossed": 29,
+      "prior": "recoverable",
+      "after": "r7",
+      "source": "tower:23:0:0:tower:23:recover27-relic_venom_gourd:0",
+      "fight": {
+        "won": true,
+        "ticks": 601
+      },
+      "snapshot": "opportunities/offline-single.v21.json"
+    },
+    {
+      "method": "offline-segments",
+      "started": 1798472507749,
+      "elapsedSeconds": 600,
+      "beforeCount": 7,
+      "crossed": 29,
+      "prior": "recoverable",
+      "after": "r7",
+      "source": "tower:23:0:0:tower:23:recover27-relic_venom_gourd:0",
+      "fight": {
+        "won": true,
+        "ticks": 601
+      },
+      "snapshot": "opportunities/offline-segments.v21.json"
+    },
+    {
+      "method": "left-after-launch",
+      "started": 1798472507749,
+      "elapsedSeconds": 0,
+      "beforeCount": 7,
+      "crossed": 22,
+      "prior": "frontier",
+      "after": "r7",
+      "source": "tower:23:0:0:tower:23:frontier:0",
+      "fight": {
+        "won": true,
+        "ticks": 601
+      },
+      "snapshot": "opportunities/left-after-launch.v21.json"
+    }
+  ],
+  "controlledCapacity": [
+    {
+      "kind": "capacity",
+      "configuredUnrelatedAbsentRows": true,
+      "used": 511,
+      "actualRequired": 1,
+      "accepted": true,
+      "pre": "d703a121154b4c25a5e33483ba6bc3f1b4a89e7e6b9ca54fdb690cc6d47533cc",
+      "post": "eff4cbb564d429989858e21bef1f5bb8e951f413d012e1c71269d96c9455afcd",
+      "awarded": 1
+    },
+    {
+      "kind": "capacity",
+      "configuredUnrelatedAbsentRows": true,
+      "used": 512,
+      "actualRequired": 1,
+      "accepted": false,
+      "pre": "fd1182f518c4e288cf544f1f4ac90ac4339e4f0d7d5441e1cd5e10c3fc6a1a85",
+      "post": "fd1182f518c4e288cf544f1f4ac90ac4339e4f0d7d5441e1cd5e10c3fc6a1a85",
+      "awarded": 0
+    }
+  ],
+  "nativeFailure": [
+    {
+      "id": "primary-save-rejected",
+      "result": "won",
+      "durable": false,
+      "observedPublication": 0,
+      "sha256": "ac81a590b32c0fd05c71e45472c4c7d1e8d6586764b96a684ad1dcd2af4d3190"
+    },
+    {
+      "id": "previous-life-award",
+      "won": true,
+      "newLife": 3,
+      "oldLife": 2,
+      "changedBytes": false,
+      "granted": false,
+      "sha256": "a4661a0ec132c07a4e0c1efc4659a9221fbf3a54a4b7ea812f4cd62fbea5748a"
+    },
+    {
+      "id": "real-defeat-no-payout",
+      "input": "manual-stationary",
+      "floor": 5,
+      "species": "relic_iron_cleaver",
+      "reason": "slain",
+      "pre": "162c89e3533145e112abea1e794cb87287660402cfddd2287fd86f9b2b4960a2",
+      "after": "a3b50a7a6d5f5840841344a778425197e17ee96ec881857f71c794874fba5f05",
+      "attempted": [
+        {
+          "f": 4,
+          "won": true,
+          "ticks": 929
+        },
+        {
+          "f": 5,
+          "won": false,
+          "ticks": 652
+        }
+      ]
+    }
+  ],
+  "independentRepresentationRejections": [
+    {
+      "case": "missing-recovery",
+      "refusal": "missing-coverage:recovery"
+    },
+    {
+      "case": "duplicate-row",
+      "refusal": "duplicate-case-id"
+    },
+    {
+      "case": "extra-case-field",
+      "refusal": "case-fields"
+    },
+    {
+      "case": "summary-as-manifest",
+      "refusal": "manifest-shape"
+    },
+    {
+      "case": "changed-bytes",
+      "refusal": "save-byte-digest"
+    },
+    {
+      "case": "source-on-label-only",
+      "refusal": "source-owner-mismatch"
+    },
+    {
+      "case": "exchanged-physical-namesake",
+      "refusal": "source-owner-mismatch"
+    },
+    {
+      "case": "missing-body",
+      "refusal": "not-held-exact-original"
+    },
+    {
+      "case": "floor-swapped",
+      "refusal": "source-floor-disagrees"
+    },
+    {
+      "case": "fake-legacy",
+      "refusal": "legacy-unknown-has-identity-book"
+    },
+    {
+      "case": "forged-source-and-bytes",
+      "refusal": "missing-acquisition-witness"
+    },
+    {
+      "case": "cross-life-claim",
+      "refusal": "award-from-another-life"
+    },
+    {
+      "case": "missing-source-evidence",
+      "refusal": "missing-artifact:journeys/transactions.json"
+    },
+    {
+      "case": "claimed-combined",
+      "refusal": "artifact-mismatch:audit.json"
+    },
+    {
+      "case": "path-outside",
+      "refusal": "unsafe-save-path"
+    }
+  ],
+  "currentIndependentBTested": false
+}
