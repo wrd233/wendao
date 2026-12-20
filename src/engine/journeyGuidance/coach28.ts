@@ -111,7 +111,9 @@ function review(s:Live,r:CoachReceipt28,v:Study):CoachOffer28 {
     const survived=target.tick-control.tick, gain=control.enemyHp-target.enemyHp;
     // A local or single-frame benefit is not enough. Same finished duel; keep survival, damage, or real victory separate.
     const category=target.status==='win'?'execution':control.status==='timeout'?'output':'survival';
-    if(target.status==='win'||(gain>=0&&survived>=0&&((control.status==='timeout'&&gain>0)||(survived>=60&&target.taken<=control.taken))))
+    // Damage events are published to 1e-4; summing identical hits can differ by ~2.8e-14.
+    const dust=1e-7;
+    if(target.status==='win'||(gain>=-dust&&survived>=0&&((control.status==='timeout'&&gain>dust)||(survived>=60&&target.taken<=control.taken+dust))))
       return suggest(category,local.kind==='stand'?'hold-position-at-visible-threat':'leave-visible-threat',target,{
         visibleCue:signal.kind,cueStart:signal.observed,cueEnd:signal.until,requiredInputs:1,timingSamples:3,
         inputTick:local.input.tick,...(local.input.input.type==='point'?{pointX:local.input.input.x,pointY:local.input.input.y}:{})});
