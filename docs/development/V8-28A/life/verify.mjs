@@ -31,10 +31,12 @@ function sealedCheck(){
 if(op==='--check'){
  if(!root){console.log('1280 recomputed per-world results plus archived V21s and example native transactions:',sealedCheck().rawSHA,'(full raw recomputation: --check <existing full raw dir>)')}
  else {const z=audit(root,{checkAgainst:existsSync(join(sealed,'metrics.json'))?join(sealed,'metrics.json'):join(root,'metrics.json')})
-   const history=JSON.parse(readFileSync(join(root,'historical/results.json')));for(const h of history.records){assert.equal(digest(gunzipSync(readFileSync(join(root,'historical',h.policy,'terminal.v21.json.gz')))),h.sha);assert.equal(digest(readFileSync(join(root,'historical/results.json'))),digest(readFileSync(join(sealed,'history/results.json'))))}
+   const history=JSON.parse(readFileSync(join(root,'historical/results.json')));assert.equal(digest(readFileSync(join(root,'historical/results.json'))),digest(readFileSync(join(sealed,'history/results.json'))));assert.equal(history.records.length,2)
+   for(const h of history.records){assert.equal(digest(gunzipSync(readFileSync(join(root,'historical',h.policy,'terminal.v21.json.gz')))),h.sha)
+     assert.equal(digest(gunzipSync(readFileSync(join(root,'historical',h.policy,'row.json.gz')))),digest(gunzipSync(readFileSync(join(sealed,'history',h.policy,'row.json.gz')))))}
    const published=JSON.parse(readFileSync(join(root,'manifest.json')));assert.deepEqual(z.manifest,published);console.log('full raw on disk',z.manifest.length,z.result.manifestSHA)}
 }else if(op==='--negative'){
- const source=existsSync(join(sealed,'example','row.json.gz'))?join(sealed,'example'):arg&&existsSync(join(root,'base','long','17-hunter','row.json.gz'))?join(root,'base','long','17-hunter'):null
+ const source=existsSync(join(sealed,'example','row.json.gz'))?join(sealed,'example'):arg&&existsSync(join(root,'candidate','long','17-hunter','row.json.gz'))?join(root,'candidate','long','17-hunter'):null
  assert(source,'expected signed representative (or supplied raw)')
  const base=load(join(source,'row.json.gz')),work=mkdtempSync(join(tmpdir(),'journey28-damaged-'))
  const meta={k:base.length,seed:base.seed,policy:base.policy,dir:source}

@@ -32,5 +32,5 @@ node docs/development/V8-28A/life/verify.mjs --check "$E"
 node docs/development/V8-28A/life/verify.mjs --negative
 ```
 
-- 加入手控条件是试走找出的二次修正：专猎仅当**公开行真的要求亲自出手**才在当次战斗选择备战并响应看得见的时机；随缘选择不接管，绝不绕回旧追踪器打同一场无物的自动战。战斗时长照实计，未增加每次返回的总场数预算。这个前后比较测的是玩家响应新信息；并非旧引擎的手动不能领奖。直接用 `life/crown.mjs "$E/candidate/world.mjs" "$E/base/long/17-hunter/day-14.v21.json.gz" /临时/异臂.json` 对同一日档逐臂重放（用 node 执行）。
+- 加入手控条件是试走找出的二次修正：专猎仅当**公开行真的要求亲自出手**才在当次战斗选择备战并响应看得见的时机；随缘选择不接管，绝不绕回旧追踪器打同一场无物的自动战。战斗时长照实计，未增加每次返回的总场数预算。这个前后比较测的是玩家响应新信息；并非旧引擎的手动不能领奖。直接用 `node docs/development/V8-28A/life/crown.mjs "$E/candidate/world.mjs" "$E/base/long/17-hunter/day-14.v21.json.gz" /临时/异臂.json` 对同一日档逐臂重放。
 - `sealed/crown/` 保留修前一个完整 30 日轨迹、该世界日14真档、64条二世专猎/随缘种子的原行哈希、同敌三臂；不把是非两轮混入最终分母。需要重新数原错误总量，可以把另行保全的修前样本 `V8-28A-final-matched-lifetimes.zip` 单独解到临时文件夹，再运行 `node docs/development/V8-28A/life/r2-census.mjs /该旧候选目录 /新输出.json`。错误修正不是把旧胜局涂改，分开呈现。保留的旧轨迹用于解释，不能替代最终原始包。

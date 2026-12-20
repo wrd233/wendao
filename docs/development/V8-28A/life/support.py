@@ -3,7 +3,8 @@ import sys
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 src,dst=map(Path,sys.argv[1:])
-rel=['manifest.json','metrics.json','diagnostics.json','historical/results.json','ignore-fields/summary.json']
+rel=['manifest.json','metrics.json','historical/results.json','ignore-fields/summary.json']
+if (src/'diagnostics.json').is_file():rel.append('diagnostics.json')  # optional independent second computer
 for side in ['base','candidate']:
  rel.extend(f'{side}/{p}' for p in ('world.mjs','world.mjs.json','proofs/results.json','proofs/first-use.capture.json','proofs/first-defeat.capture.json','proofs/retry-after.v21.json.gz'))
 for arm in ['natural','dedicated']:
