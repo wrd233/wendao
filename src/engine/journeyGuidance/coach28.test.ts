@@ -3,7 +3,7 @@ import {createCombatTestEnvironment} from '../../test/combatHarness';
 import {createInitialState,serializeSave} from '../saveEngine';
 import {seededRandom} from '../../utils/random';
 import {REALMS} from '../../data/realms';
-import {useWorldStore} from '../../store/worldStore';
+import {useGameStore as useWorldStore} from '../../store/useGameStore';
 import {readAcceptedTower28} from '../../store/hunt27/accepted28';
 import {runInkDuel} from '../towerInk';
 import {readCoach28,prepareCoach28} from './coach28';
