@@ -37,4 +37,3 @@ node docs/development/V8-28A/browser/check.mjs --negative /abs/new-browser-raw r
 ### 查图
 
 仓库内 `samples/` 为可快速查看的实拍。原始证据包从 `gallery.html` 开始，完整记录在 `*-main/{desktop-17,phone-42}/`、`*-hunter-*`、`*-return-*`、`*-interrupt-*`、`*-quota-*`、`round2-settlement-*`、`*-matched/`、`profile/`。每次路径和本机绝对目录无关。
-

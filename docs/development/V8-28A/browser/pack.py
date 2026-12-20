@@ -42,4 +42,3 @@ for name,files,q in [('V8-28A-browser-raw.zip',allFiles,False),('V8-28A-browser-
         put('gallery.html',gallery(q));z.writestr('manifest.json',json.dumps({'quick':q,'files':inventory},indent=2))
     with zipfile.ZipFile(dst) as z:assert z.testzip() is None and len(z.namelist())==len(inventory)+1
     print(name, 'files',len(inventory)+1,'bytes',dst.stat().st_size,'sha256',hashlib.file_digest(dst.open('rb'),'sha256').hexdigest(),flush=True)
-
