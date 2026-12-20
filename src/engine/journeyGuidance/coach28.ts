@@ -29,6 +29,7 @@ function terms(s:Live,r:CoachReceipt28) {
   // never even construct the RNG-dependent next opening while evaluating advice.
   const doses=prepareBattleMedicine(s,()=>1).spent;
   return JSON.stringify([r.eventId,s.relicLifetime?.rev??0,s.realmIndex,s.spiritStones,s.relicEssence,
+    s.unlockedSystems.includes('gear'),s.towerAuto.enabled,s.towerAuto.currentWave,
     doses,doses.length?null:makeHordeSetup(s,r.setup,r.setup.floor).fingerprint]);
 }
 function observed(r:CoachReceipt28):Facts {
@@ -36,7 +37,8 @@ function observed(r:CoachReceipt28):Facts {
   return {source:'accepted-tower-loss',observed:z.reason,eventId:r.eventId,observedTicks:z.ticks,
     ticksPerSecond:120,observedEnemyHp:z.enemyHp,observedHp:z.hp,usedPills:r.setup.pills.length,
     actualCasts:z.casts,actualCounters:z.counters,actualInterrupts:z.interrupts,actualDodges:z.dodges,
-    lastRecordedMove:z.lastMove??'',lastRecordedHit:z.lastHit??'',risk:'this-opponent-and-current-kit-only'};
+    lastRecordedMove:z.lastMove??'',lastRecordedHit:z.lastHit??'',risk:'this-opponent-and-current-kit-only',
+    rejectWhen:'other-bout-kit-budget-session-or-busy'};
 }
 function card(r:CoachReceipt28,action:CoachOffer28['action'],facts:Facts,objectId?:string):CoachOffer28 {
   return {kind:'coach',floor:r.setup.floor,eventId:r.eventId,action,...objectId&&{objectId},facts:{
@@ -55,7 +57,7 @@ function results(a:HitFrame25,b:HitFrame25):Facts {
     // With identical enemy bodies, the final HP difference equals effective extra damage.
     // Not an estimate of DPS, and not a win if enemies still stood at the time limit.
     damageDelta:a.enemyHp-b.enemyHp,enemyHpBefore:a.enemyHp,enemyHpAfter:b.enemyHp,
-    survivedTicksDelta:b.tick-a.tick,controlTicks:a.tick,candidateTicks:b.tick,controlTaken:a.taken,candidateTaken:b.taken,
+    elapsedTicksDelta:b.tick-a.tick,...(a.status!=='win'&&b.status!=='win'&&{survivedTicksDelta:b.tick-a.tick}),controlTicks:a.tick,candidateTicks:b.tick,controlTaken:a.taken,candidateTaken:b.taken,
     controlContacts:a.hits,candidateContacts:b.hits,controlCasts:a.casts,candidateCasts:b.casts,
     controlHp:a.hp,candidateHp:b.hp};
 }
@@ -102,7 +104,7 @@ function review(s:Live,r:CoachReceipt28,v:Study):CoachOffer28 {
   if(wear&&wear.change.kind==='wear'&&local?.claim!=='paired-win') {
     const c=wear.change;
     return suggest('loadout','owned-original-changes-outcome',wear.samples[0].terminal,
-      {species:c.species,replaced:c.replaced??'',observed:c.replaced?'occupied-slot-paired':'open-slot-paired' ,timingSamples:1},c.id);
+      {species:c.species,replaced:c.replaced??'',slotCondition:c.replaced?'occupied-slot-paired':'open-slot-paired',timingSamples:1},c.id);
   }
   if(local&&v.cue&&v.timing.length===2) {
     const target=v.rows[local.kind].terminal, signal=v.cue;
@@ -151,6 +153,8 @@ export async function prepareCoach28<S extends Live>(get:()=>S,accepted:(s:S)=>C
   const dose=prepareBattleMedicine(s,()=>1).spent;
   if(dose.length)return finish(card(r,null,{category:'resource',reason:'retry-may-consume-prepared-dose',paid:false,costMax:dose.length,
     costUnit:'pills',prepared:dose.join(','),costIsUpperBound:true,causeProven:false,offered:false}));
+  if(prepareBattleMedicine(r.after,()=>1).spent.length)
+    return finish(card(r,null,{category:'insufficient',reason:'prepared-dose-changed-since-loss',offered:false,causeProven:false}));
   const witness=witnessTowerDefeat(r.after,r.after.saveEpoch,r.setup,r.result,true);
   if(!witness)return {ok:false,reason:'no-current-loss'};
   const {createHuntBattleCoach27}=await import('../firstJourney/battleCoach27');
