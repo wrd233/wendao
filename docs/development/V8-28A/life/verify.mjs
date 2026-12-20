@@ -58,7 +58,7 @@ if(op==='--check'){
  for(const [side,s] of [['base',frozen],['candidate',src]]){
    const dir=join(root,side);bcode(dir,s);node('batch.mjs','--run',s,dir,'--jobs',process.env.LIFE28_JOBS??'2');node('proofs.mjs',s,dir)
  }
- node('historical.mjs',root)
+ node('historical.mjs',root);node('ignore-fields.mjs',src,join(root,'candidate/world.mjs'),join(root,'ignore-fields'))
  const x=audit(root);writeFileSync(join(root,'metrics.json'),JSON.stringify(x.result)+'\n');writeFileSync(join(root,'manifest.json'),JSON.stringify(x.manifest)+'\n');console.log('full',x.manifest.length,x.result.manifestSHA,root)
 }else if(op==='--quick'){
  const dir=join(root,'quick'),rowdir=mkdtempSync(join(root,'signed-17-'));bcode(dir,src)
