@@ -1,3 +1,4 @@
+import { ItemMark } from '../ItemMark';
 import { journey as guide } from '../journeySession';
 import { practiceStatus } from '../../engine/practice';
 import { TermText } from '../glossary/TermText';
@@ -159,8 +160,12 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
           const available = opt.type === 'supplies' || state.unlockedSystems.includes(opt.type === 'core' ? 'talents' : 'codex');
           const reward = !available ? '破境后揭晓' : opt.type === 'core'
             ? STAR_CORE_MAP[opt.reward].name : opt.type === 'curio' ? CURIO_MAP[opt.reward].name :
-              [opt.essence && `器魄 ×${opt.essence}`, opt.grass && `青灵草 ×${opt.grass}`,
-                opt.dew && `凝露 ×${opt.dew}`, `灵石 ×${opt.stones}`].filter(Boolean).join(' · ');
+              <>
+                {!!opt.essence && <span><ItemMark id="relicEssence" size={20}/>器魄 ×{opt.essence}</span>}
+                {!!opt.grass && <span><ItemMark kind="herb" id="green_spirit_grass" size={20}/>青灵草 ×{opt.grass}</span>}
+                {!!opt.dew && <span><ItemMark id="timeDew" size={20}/>凝露 ×{opt.dew}</span>}
+                <span><ItemMark id="spiritStones" size={20}/>灵石 ×{opt.stones}</span>
+              </>;
           const quote = previewChapterReward(state, chapter.id, key);
           const canChoose = !busy && quote.ok;
           return (
@@ -223,12 +228,11 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
                 ? '条件已齐，回仙山点破境印。' : '')}</small>
             </>}
             {action(decision)}
+            {showReward && chapter.ready && chapterEnd()}
             {tab==='now' && later && <button className="ink-action" onClick={()=>{
               if(guide.defer(later.key))setNotice('本次暂缓，仍可在分卷查看。');
             }}>稍后再看</button>}
             <div role="status">{notice}</div>
-
-            {showReward && chapter.ready && chapterEnd()}
           </section>
           {tab==='main' && <details>
             <summary>本章行迹 · {chapter.steps.filter(s=>s.completed).length}/{chapter.steps.length}</summary>
@@ -244,7 +248,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
             {action(trial)}
           </details>}
           {home.pending.meditationCandidate && <details>
-            <summary>旧档补领 · 8 灵石</summary>
+            <summary>旧档补领 · <ItemMark id="spiritStones" size={20}/>8 灵石</summary>
             <p>只补发未领的任务奖，章赏仍可另选。</p>
             <button className="ink-action" disabled={busy} onClick={()=>settle({kind:'mastered-meditation'})}>确认补领 8 灵石</button>
           </details>}

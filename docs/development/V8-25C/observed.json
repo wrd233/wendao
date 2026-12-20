@@ -1,0 +1,1175 @@
+{
+  "duels": [
+    {
+      "round": "first",
+      "device": "desktop",
+      "seed": "fresh",
+      "items": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          "unknown"
+        ],
+        [
+          "r1",
+          "relic_silk_sword",
+          "tower:4:0:0:tower:4:frontier:0"
+        ],
+        [
+          "r2",
+          "relic_iron_cleaver",
+          "tower:5:0:0:tower:5:frontier:0"
+        ]
+      ],
+      "decision": "r1",
+      "pre": "r1",
+      "participants": [
+        "r1"
+      ],
+      "before": {
+        "old:relic_wooden_sword": 5,
+        "r1": 0,
+        "r2": 0
+      },
+      "after": {
+        "old:relic_wooden_sword": 5,
+        "r1": 1,
+        "r2": 0
+      },
+      "final": {
+        "old:relic_wooden_sword": 5,
+        "r1": 3,
+        "r2": 0
+      },
+      "wallet": [
+        405,
+        8,
+        4
+      ]
+    },
+    {
+      "round": "first",
+      "device": "desktop",
+      "seed": 17,
+      "items": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          "unknown"
+        ],
+        [
+          "r1",
+          "relic_silk_sword",
+          "tower:4:0:0:tower:4:frontier:0"
+        ],
+        [
+          "r2",
+          "relic_iron_cleaver",
+          "tower:5:0:0:tower:5:frontier:0"
+        ]
+      ],
+      "decision": "r1",
+      "pre": "r1",
+      "participants": [
+        "r1"
+      ],
+      "before": {
+        "old:relic_wooden_sword": 5,
+        "r1": 0,
+        "r2": 0
+      },
+      "after": {
+        "old:relic_wooden_sword": 5,
+        "r1": 1,
+        "r2": 0
+      },
+      "final": {
+        "old:relic_wooden_sword": 5,
+        "r1": 3,
+        "r2": 0
+      },
+      "wallet": [
+        405,
+        8,
+        4
+      ]
+    },
+    {
+      "round": "first",
+      "device": "desktop",
+      "seed": 42,
+      "items": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          "unknown"
+        ],
+        [
+          "r1",
+          "relic_silk_sword",
+          "tower:4:0:0:tower:4:frontier:0"
+        ],
+        [
+          "r2",
+          "relic_iron_cleaver",
+          "tower:5:0:0:tower:5:frontier:0"
+        ]
+      ],
+      "decision": "old:relic_wooden_sword",
+      "pre": "old:relic_wooden_sword",
+      "participants": [
+        "old:relic_wooden_sword"
+      ],
+      "before": {
+        "old:relic_wooden_sword": 5,
+        "r1": 0,
+        "r2": 0
+      },
+      "after": {
+        "old:relic_wooden_sword": 6,
+        "r1": 0,
+        "r2": 0
+      },
+      "final": {
+        "old:relic_wooden_sword": 8,
+        "r1": 0,
+        "r2": 0
+      },
+      "wallet": [
+        405,
+        8,
+        4
+      ]
+    },
+    {
+      "round": "first",
+      "device": "desktop",
+      "seed": 73,
+      "items": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          "unknown"
+        ],
+        [
+          "r1",
+          "relic_silk_sword",
+          "tower:4:0:0:tower:4:frontier:0"
+        ],
+        [
+          "r2",
+          "relic_iron_cleaver",
+          "tower:5:0:0:tower:5:frontier:0"
+        ]
+      ],
+      "decision": "r1",
+      "pre": "old:relic_wooden_sword",
+      "participants": [
+        "old:relic_wooden_sword"
+      ],
+      "before": {
+        "old:relic_wooden_sword": 5,
+        "r1": 0,
+        "r2": 0
+      },
+      "after": {
+        "old:relic_wooden_sword": 6,
+        "r1": 0,
+        "r2": 0
+      },
+      "final": {
+        "old:relic_wooden_sword": 8,
+        "r1": 0,
+        "r2": 0
+      },
+      "wallet": [
+        405,
+        8,
+        4
+      ]
+    },
+    {
+      "round": "first",
+      "device": "phone",
+      "seed": "fresh",
+      "items": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          "unknown"
+        ],
+        [
+          "r1",
+          "relic_silk_sword",
+          "tower:4:0:0:tower:4:frontier:0"
+        ],
+        [
+          "r2",
+          "relic_iron_cleaver",
+          "tower:5:0:0:tower:5:frontier:0"
+        ]
+      ],
+      "decision": "r1",
+      "pre": "r1",
+      "participants": [
+        "r1"
+      ],
+      "before": {
+        "old:relic_wooden_sword": 5,
+        "r1": 0,
+        "r2": 0
+      },
+      "after": {
+        "old:relic_wooden_sword": 5,
+        "r1": 1,
+        "r2": 0
+      },
+      "final": {
+        "old:relic_wooden_sword": 5,
+        "r1": 3,
+        "r2": 0
+      },
+      "wallet": [
+        405,
+        8,
+        4
+      ]
+    },
+    {
+      "round": "first",
+      "device": "phone",
+      "seed": 17,
+      "items": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          "unknown"
+        ],
+        [
+          "r1",
+          "relic_silk_sword",
+          "tower:4:0:0:tower:4:frontier:0"
+        ],
+        [
+          "r2",
+          "relic_iron_cleaver",
+          "tower:5:0:0:tower:5:frontier:0"
+        ]
+      ],
+      "decision": "r1",
+      "pre": "r1",
+      "participants": [
+        "r1"
+      ],
+      "before": {
+        "old:relic_wooden_sword": 5,
+        "r1": 0,
+        "r2": 0
+      },
+      "after": {
+        "old:relic_wooden_sword": 5,
+        "r1": 1,
+        "r2": 0
+      },
+      "final": {
+        "old:relic_wooden_sword": 5,
+        "r1": 3,
+        "r2": 0
+      },
+      "wallet": [
+        405,
+        8,
+        4
+      ]
+    },
+    {
+      "round": "first",
+      "device": "phone",
+      "seed": 42,
+      "items": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          "unknown"
+        ],
+        [
+          "r1",
+          "relic_silk_sword",
+          "tower:4:0:0:tower:4:frontier:0"
+        ],
+        [
+          "r2",
+          "relic_iron_cleaver",
+          "tower:5:0:0:tower:5:frontier:0"
+        ]
+      ],
+      "decision": "old:relic_wooden_sword",
+      "pre": "old:relic_wooden_sword",
+      "participants": [
+        "old:relic_wooden_sword"
+      ],
+      "before": {
+        "old:relic_wooden_sword": 5,
+        "r1": 0,
+        "r2": 0
+      },
+      "after": {
+        "old:relic_wooden_sword": 6,
+        "r1": 0,
+        "r2": 0
+      },
+      "final": {
+        "old:relic_wooden_sword": 8,
+        "r1": 0,
+        "r2": 0
+      },
+      "wallet": [
+        405,
+        8,
+        4
+      ]
+    },
+    {
+      "round": "first",
+      "device": "phone",
+      "seed": 73,
+      "items": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          "unknown"
+        ],
+        [
+          "r1",
+          "relic_silk_sword",
+          "tower:4:0:0:tower:4:frontier:0"
+        ],
+        [
+          "r2",
+          "relic_iron_cleaver",
+          "tower:5:0:0:tower:5:frontier:0"
+        ]
+      ],
+      "decision": "r1",
+      "pre": "old:relic_wooden_sword",
+      "participants": [
+        "old:relic_wooden_sword"
+      ],
+      "before": {
+        "old:relic_wooden_sword": 5,
+        "r1": 0,
+        "r2": 0
+      },
+      "after": {
+        "old:relic_wooden_sword": 6,
+        "r1": 0,
+        "r2": 0
+      },
+      "final": {
+        "old:relic_wooden_sword": 8,
+        "r1": 0,
+        "r2": 0
+      },
+      "wallet": [
+        405,
+        8,
+        4
+      ]
+    },
+    {
+      "round": "final",
+      "device": "desktop",
+      "seed": "fresh",
+      "items": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          "unknown"
+        ],
+        [
+          "r1",
+          "relic_silk_sword",
+          "tower:4:0:0:tower:4:frontier:0"
+        ],
+        [
+          "r2",
+          "relic_iron_cleaver",
+          "tower:5:0:0:tower:5:frontier:0"
+        ]
+      ],
+      "decision": "r1",
+      "pre": "r1",
+      "participants": [
+        "r1"
+      ],
+      "before": {
+        "old:relic_wooden_sword": 5,
+        "r1": 0,
+        "r2": 0
+      },
+      "after": {
+        "old:relic_wooden_sword": 5,
+        "r1": 1,
+        "r2": 0
+      },
+      "final": {
+        "old:relic_wooden_sword": 5,
+        "r1": 3,
+        "r2": 0
+      },
+      "wallet": [
+        405,
+        8,
+        4
+      ]
+    },
+    {
+      "round": "final",
+      "device": "desktop",
+      "seed": 17,
+      "items": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          "unknown"
+        ],
+        [
+          "r1",
+          "relic_silk_sword",
+          "tower:4:0:0:tower:4:frontier:0"
+        ],
+        [
+          "r2",
+          "relic_iron_cleaver",
+          "tower:5:0:0:tower:5:frontier:0"
+        ]
+      ],
+      "decision": "r1",
+      "pre": "r1",
+      "participants": [
+        "r1"
+      ],
+      "before": {
+        "old:relic_wooden_sword": 5,
+        "r1": 0,
+        "r2": 0
+      },
+      "after": {
+        "old:relic_wooden_sword": 5,
+        "r1": 1,
+        "r2": 0
+      },
+      "final": {
+        "old:relic_wooden_sword": 5,
+        "r1": 3,
+        "r2": 0
+      },
+      "wallet": [
+        405,
+        8,
+        4
+      ]
+    },
+    {
+      "round": "final",
+      "device": "desktop",
+      "seed": 42,
+      "items": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          "unknown"
+        ],
+        [
+          "r1",
+          "relic_silk_sword",
+          "tower:4:0:0:tower:4:frontier:0"
+        ],
+        [
+          "r2",
+          "relic_iron_cleaver",
+          "tower:5:0:0:tower:5:frontier:0"
+        ]
+      ],
+      "decision": "old:relic_wooden_sword",
+      "pre": "old:relic_wooden_sword",
+      "participants": [
+        "old:relic_wooden_sword"
+      ],
+      "before": {
+        "old:relic_wooden_sword": 5,
+        "r1": 0,
+        "r2": 0
+      },
+      "after": {
+        "old:relic_wooden_sword": 6,
+        "r1": 0,
+        "r2": 0
+      },
+      "final": {
+        "old:relic_wooden_sword": 8,
+        "r1": 0,
+        "r2": 0
+      },
+      "wallet": [
+        405,
+        8,
+        4
+      ]
+    },
+    {
+      "round": "final",
+      "device": "desktop",
+      "seed": 73,
+      "items": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          "unknown"
+        ],
+        [
+          "r1",
+          "relic_silk_sword",
+          "tower:4:0:0:tower:4:frontier:0"
+        ],
+        [
+          "r2",
+          "relic_iron_cleaver",
+          "tower:5:0:0:tower:5:frontier:0"
+        ]
+      ],
+      "decision": "r1",
+      "pre": "old:relic_wooden_sword",
+      "participants": [
+        "old:relic_wooden_sword"
+      ],
+      "before": {
+        "old:relic_wooden_sword": 5,
+        "r1": 0,
+        "r2": 0
+      },
+      "after": {
+        "old:relic_wooden_sword": 6,
+        "r1": 0,
+        "r2": 0
+      },
+      "final": {
+        "old:relic_wooden_sword": 8,
+        "r1": 0,
+        "r2": 0
+      },
+      "wallet": [
+        405,
+        8,
+        4
+      ]
+    },
+    {
+      "round": "final",
+      "device": "phone",
+      "seed": "fresh",
+      "items": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          "unknown"
+        ],
+        [
+          "r1",
+          "relic_silk_sword",
+          "tower:4:0:0:tower:4:frontier:0"
+        ],
+        [
+          "r2",
+          "relic_iron_cleaver",
+          "tower:5:0:0:tower:5:frontier:0"
+        ]
+      ],
+      "decision": "r1",
+      "pre": "r1",
+      "participants": [
+        "r1"
+      ],
+      "before": {
+        "old:relic_wooden_sword": 5,
+        "r1": 0,
+        "r2": 0
+      },
+      "after": {
+        "old:relic_wooden_sword": 5,
+        "r1": 1,
+        "r2": 0
+      },
+      "final": {
+        "old:relic_wooden_sword": 5,
+        "r1": 3,
+        "r2": 0
+      },
+      "wallet": [
+        405,
+        8,
+        4
+      ]
+    },
+    {
+      "round": "final",
+      "device": "phone",
+      "seed": 17,
+      "items": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          "unknown"
+        ],
+        [
+          "r1",
+          "relic_silk_sword",
+          "tower:4:0:0:tower:4:frontier:0"
+        ],
+        [
+          "r2",
+          "relic_iron_cleaver",
+          "tower:5:0:0:tower:5:frontier:0"
+        ]
+      ],
+      "decision": "r1",
+      "pre": "r1",
+      "participants": [
+        "r1"
+      ],
+      "before": {
+        "old:relic_wooden_sword": 5,
+        "r1": 0,
+        "r2": 0
+      },
+      "after": {
+        "old:relic_wooden_sword": 5,
+        "r1": 1,
+        "r2": 0
+      },
+      "final": {
+        "old:relic_wooden_sword": 5,
+        "r1": 3,
+        "r2": 0
+      },
+      "wallet": [
+        405,
+        8,
+        4
+      ]
+    },
+    {
+      "round": "final",
+      "device": "phone",
+      "seed": 42,
+      "items": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          "unknown"
+        ],
+        [
+          "r1",
+          "relic_silk_sword",
+          "tower:4:0:0:tower:4:frontier:0"
+        ],
+        [
+          "r2",
+          "relic_iron_cleaver",
+          "tower:5:0:0:tower:5:frontier:0"
+        ]
+      ],
+      "decision": "old:relic_wooden_sword",
+      "pre": "old:relic_wooden_sword",
+      "participants": [
+        "old:relic_wooden_sword"
+      ],
+      "before": {
+        "old:relic_wooden_sword": 5,
+        "r1": 0,
+        "r2": 0
+      },
+      "after": {
+        "old:relic_wooden_sword": 6,
+        "r1": 0,
+        "r2": 0
+      },
+      "final": {
+        "old:relic_wooden_sword": 8,
+        "r1": 0,
+        "r2": 0
+      },
+      "wallet": [
+        405,
+        8,
+        4
+      ]
+    },
+    {
+      "round": "final",
+      "device": "phone",
+      "seed": 73,
+      "items": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          "unknown"
+        ],
+        [
+          "r1",
+          "relic_silk_sword",
+          "tower:4:0:0:tower:4:frontier:0"
+        ],
+        [
+          "r2",
+          "relic_iron_cleaver",
+          "tower:5:0:0:tower:5:frontier:0"
+        ]
+      ],
+      "decision": "r1",
+      "pre": "old:relic_wooden_sword",
+      "participants": [
+        "old:relic_wooden_sword"
+      ],
+      "before": {
+        "old:relic_wooden_sword": 5,
+        "r1": 0,
+        "r2": 0
+      },
+      "after": {
+        "old:relic_wooden_sword": 6,
+        "r1": 0,
+        "r2": 0
+      },
+      "final": {
+        "old:relic_wooden_sword": 8,
+        "r1": 0,
+        "r2": 0
+      },
+      "wallet": [
+        405,
+        8,
+        4
+      ]
+    }
+  ],
+  "systems": [
+    [
+      false,
+      "meridian"
+    ],
+    [
+      false,
+      "combat"
+    ],
+    [
+      false,
+      "gear"
+    ],
+    [
+      false,
+      "arena"
+    ],
+    [
+      false,
+      "school"
+    ],
+    [
+      false,
+      "alchemy"
+    ],
+    [
+      false,
+      "clones"
+    ],
+    [
+      false,
+      "sect"
+    ],
+    [
+      false,
+      "cave"
+    ],
+    [
+      false,
+      "market"
+    ],
+    [
+      false,
+      "codex"
+    ],
+    [
+      false,
+      "refining"
+    ],
+    [
+      false,
+      "talents"
+    ],
+    [
+      false,
+      "laws"
+    ],
+    [
+      false,
+      "prestige"
+    ],
+    [
+      true,
+      "meridian"
+    ],
+    [
+      true,
+      "combat"
+    ],
+    [
+      true,
+      "gear"
+    ],
+    [
+      true,
+      "arena"
+    ],
+    [
+      true,
+      "school"
+    ],
+    [
+      true,
+      "alchemy"
+    ],
+    [
+      true,
+      "clones"
+    ],
+    [
+      true,
+      "sect"
+    ],
+    [
+      true,
+      "cave"
+    ],
+    [
+      true,
+      "market"
+    ],
+    [
+      true,
+      "codex"
+    ],
+    [
+      true,
+      "refining"
+    ],
+    [
+      true,
+      "talents"
+    ],
+    [
+      true,
+      "laws"
+    ],
+    [
+      true,
+      "prestige"
+    ]
+  ],
+  "courses": [
+    [
+      false,
+      "alchemy",
+      0,
+      "上品·聚气丹已出炉。去玉瓶看这炉的成色。　收起"
+    ],
+    [
+      false,
+      "warm",
+      0,
+      "上品·聚气丹已出炉。去玉瓶看这炉的成色。　收起"
+    ],
+    [
+      false,
+      "cave",
+      0,
+      "相生已成。循实线看第 3 行 2 列如何滋养邻格。　收起"
+    ],
+    [
+      false,
+      "breakthrough",
+      0,
+      "已入炼气圆满。　收起"
+    ],
+    [
+      false,
+      "arena",
+      0,
+      "confirmed"
+    ],
+    [
+      false,
+      "grow",
+      0,
+      "温养已成 · 强化至 1 重。　收起"
+    ],
+    [
+      false,
+      "forge",
+      0,
+      "试演已成。切换原装与草稿，看同一敌人的变化。　收起"
+    ],
+    [
+      false,
+      "contract",
+      0,
+      "本命已定。往后同渡，再看剑上的痕。　收起"
+    ],
+    [
+      true,
+      "alchemy",
+      0,
+      "上品·聚气丹已出炉。去玉瓶看这炉的成色。　收起"
+    ],
+    [
+      true,
+      "warm",
+      0,
+      "上品·聚气丹已出炉。去玉瓶看这炉的成色。　收起"
+    ],
+    [
+      true,
+      "cave",
+      0,
+      "相生已成。循实线看第 3 行 2 列如何滋养邻格。　收起"
+    ],
+    [
+      true,
+      "breakthrough",
+      0,
+      "已入炼气圆满。　收起"
+    ],
+    [
+      true,
+      "arena",
+      0,
+      "confirmed"
+    ],
+    [
+      true,
+      "grow",
+      0,
+      "温养已成 · 强化至 1 重。　收起"
+    ],
+    [
+      true,
+      "forge",
+      0,
+      "试演已成。切换原装与草稿，看同一敌人的变化。　收起"
+    ],
+    [
+      true,
+      "contract",
+      0,
+      "本命已定。往后同渡，再看剑上的痕。　收起"
+    ]
+  ],
+  "artifacts": {
+    "desktop": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        9,
+        4
+      ],
+      [
+        9,
+        9
+      ],
+      [
+        9,
+        9
+      ]
+    ],
+    "phone": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        9,
+        4
+      ],
+      [
+        9,
+        9
+      ],
+      [
+        9,
+        9
+      ]
+    ]
+  },
+  "gestures": {
+    "desktop": [
+      3,
+      6
+    ],
+    "phone": [
+      3,
+      6
+    ]
+  },
+  "reloads": {
+    "desktop": [
+      [
+        4000,
+        0,
+        "off"
+      ],
+      [
+        4000,
+        0,
+        "off"
+      ],
+      [
+        3988,
+        1,
+        "off"
+      ],
+      [
+        3988,
+        1,
+        "off"
+      ]
+    ],
+    "phone": [
+      [
+        4000,
+        0,
+        "off"
+      ],
+      [
+        4000,
+        0,
+        "off"
+      ],
+      [
+        3988,
+        1,
+        "off"
+      ],
+      [
+        3988,
+        1,
+        "off"
+      ]
+    ]
+  },
+  "catalog": [
+    569,
+    369,
+    18
+  ],
+  "modes": [
+    "phone-rich",
+    "phone-eco",
+    "phone-still",
+    "desktop-rich",
+    "desktop-eco",
+    "desktop-still"
+  ],
+  "background": [
+    {
+      "width": 1280,
+      "height": 800,
+      "start": 5,
+      "hidden": [
+        true,
+        5
+      ],
+      "resumed": 11
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "start": 12,
+      "hidden": [
+        true,
+        12
+      ],
+      "resumed": 27
+    }
+  ],
+  "base": {
+    "raw": 1090889,
+    "gzip": 404109,
+    "br": 337175,
+    "max": 402464,
+    "oversize": 0,
+    "requests": [
+      [
+        16,
+        796634,
+        1095811
+      ],
+      [
+        16,
+        703880,
+        1095811
+      ]
+    ]
+  },
+  "final": {
+    "raw": 1090691,
+    "gzip": 404106,
+    "br": 337103,
+    "max": 402482,
+    "oversize": 0,
+    "requests": [
+      [
+        16,
+        796621,
+        1095613
+      ],
+      [
+        16,
+        703867,
+        1095613
+      ]
+    ]
+  }
+}

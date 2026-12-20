@@ -7,6 +7,7 @@ import { SCENE_LORE, type LoreIcon } from '../../data/lore';
 import type { SceneIntroId } from '../../types/game';
 import { SCENE_ART, useSceneUi } from '../layout/SceneUi';
 import { RichRuleText } from '../glossary/RichRuleText';
+import type {SpotlightRequest} from '../layout/useSpotlight';
 import { InkSheet } from './InkSheet';
 
 const ICONS: Record<LoreIcon, LucideIcon> = {
@@ -73,7 +74,7 @@ const LESSONS: Record<SceneIntroId, Lesson> = {
     '十连寻宝必有玄品，重复拿到会自动升星。'
   ],
   alchemy: [
-    '选【丹方】，点炉心开炉。',
+    '空炉先选火候再投药。温炉点【接火】，沿用原药。',
     '炉心变金时点【压炉】，争取炼出上品。',
     '点【玉瓶】服丹。丹道 1 阶可用两味草试药。',
     '自动续炉会用掉药草，改为手炼不用重投本炉的药。',
@@ -139,7 +140,7 @@ const practice: Partial<Record<SceneIntroId, [string, string]>> = {
   school: ['[data-school-id], [data-seal]', '先看门规与所长，再决定拜入哪一门。'],
   talents: ['[data-guide=talents-palace]', '选一宫，看星位怎样相连。'],
   cave: ['[data-guide=cave-grid] .cave-tile-action:enabled', '点一格看它与邻格如何相生。'],
-  alchemy: ['.hearth', '看好火候，炉心转金时压炉。'],
+  alchemy: ['.hearth', '先辨炉火，看炉心提示再出手。'],
   sect: ['[data-guide=sect-found], [data-guide=sect-map], [data-guide=sect-disciples]', '从山门看立宗条件，已有宗门可点灵脉查看归属。'],
   clones: ['.clone-tile, [data-guide=journey-wait]', '点开分身看差事，信札里能查去向。'],
   market: ['.hall-wish, [data-market-slot]', '看中哪一类宝物？点道心定偏好，或点货物看价钱。'],
@@ -167,6 +168,11 @@ export function SceneIntroSheet({ scene, firstVisit = false, onClose }: {
     update();
     return ()=>watch.disconnect();
   },[scene,lessonTarget]);
+  function learn(course: SpotlightRequest['course']) {
+    onClose();
+    const route={system:scene,anchor:'practice',course,hint:'随我试一次'};
+    followGuide(route);
+  }
   const lore = SCENE_LORE[scene];
   const lesson = LESSONS[scene];
   const paper = { border: 0, background: 'none', boxShadow: 'none' };
@@ -203,7 +209,14 @@ export function SceneIntroSheet({ scene, firstVisit = false, onClose }: {
           </ul>
         </details>
       )}
+      {scene==='gear'&&<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+        <button className="ink-action" data-course="grow" onClick={()=>learn('grow')}>温养一重</button>
+        <button className="ink-action" data-course="contract" onClick={()=>learn('contract')}>初立本命</button>
+        <button className="ink-action" data-course="forge" onClick={()=>learn('forge')}>改招试演</button>
+      </div>}
+      {scene==='meridian'&&<button className="ink-action" data-course="breakthrough" onClick={()=>learn('breakthrough')}>试着破境</button>}
       {canShow && lessonTarget && <button type="button" className="ink-primary scene-intro-enter" onClick={() => {
+        if(scene==='cave'||scene==='alchemy'||scene==='arena')return learn(scene);
         onClose();
         const route = { system: scene, anchor: 'practice', selector: lessonTarget[0], hint: lessonTarget[1] };
         followGuide(route);

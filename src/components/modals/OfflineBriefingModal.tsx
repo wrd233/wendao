@@ -1,3 +1,4 @@
+import { ItemMark } from '../ItemMark';
 import './offlineBriefing.css';
 import {journey} from '../journeySession';
 import { useState, type CSSProperties } from 'react';
@@ -111,7 +112,7 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
           <h3>{treasure?.kind === 'relic-drop' ? '新得 · '+(RELIC_MAP[treasure.id]?.name ?? '法宝') : tower ? '托管登塔 · '+tower.from+' → '+tower.to+' 层' : garden?.stopped || poem}</h3>
           <dl className="letter-gains num-tabular">
             {figures.filter(([, value]) => Math.abs(value) >= .05).map(([label, value]) => (
-              <div key={label}><dt>{label}</dt><dd>{value > 0 && '+'}{formatNumber(value)}</dd></div>
+              <div key={label}><dt><ItemMark interactive size={20} id={{灵气:'qi',灵石:'spiritStones',器魄:'relicEssence',神识:'spirit'}[label]}/>{label}</dt><dd>{value > 0 && '+'}{formatNumber(value)}</dd></div>
             ))}
           </dl>
         </section>
@@ -216,10 +217,10 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
               {!!summary.travelMemoirsGained && <div><span>游历见闻</span><strong className="num-tabular">见闻 +{summary.travelMemoirsGained}</strong></div>}
               {!!summary.sweepRelicRemnants && <div><span>寻宝拾得残魂</span><strong className="num-tabular">{summary.sweepRelicRemnants} 份</strong></div>}
               {Object.entries(summary.herbsHarvested ?? {}).filter(([, amount]) => amount > 0).map(([id, amount]) => (
-                <div key={id}><span>收获 · {HERB_MAP[id].name}</span><strong className="num-tabular">+{amount}</strong></div>
+                <div key={id}><span><ItemMark kind="herb" id={id} size={20} interactive/>{HERB_MAP[id].name}</span><strong className="num-tabular">+{amount}</strong></div>
               ))}
               {Object.entries(summary.pillsCrafted ?? {}).filter(([, amount]) => amount > 0).map(([id, amount]) => (
-                <div key={id}><span>产出 · {PILL_MAP[id].name}</span><strong className="num-tabular">+{amount}</strong></div>
+                <div key={id}><span><ItemMark kind="pill" id={id} size={20} interactive/>{PILL_MAP[id].name}</span><strong className="num-tabular">+{amount}</strong></div>
               ))}
             </div>
           )}

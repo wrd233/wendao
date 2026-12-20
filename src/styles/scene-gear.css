@@ -768,3 +768,8 @@
   .gf-item { grid-template-columns:3.6rem minmax(0,1fr); }
   .gf-item > .armament { max-height:5.2rem; }
 }
+
+.sheet-inscription.is-wildcard {
+  border-color: #e5b95c90;
+  background: linear-gradient(135deg, #271f12d9, #131822e0);
+}

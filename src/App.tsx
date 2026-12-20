@@ -387,7 +387,7 @@ function GameApp() {
       return;
     }
     setSheet(null);
-    setGuide(null);
+    if (guide?.course !== 'breakthrough' || rite || useGameStore.getState().tribulation || useGameStore.getState().realmCelebration) setGuide(null);
     if (rite === 'mirror') setSheet('shell:mirror-duel');
   };
 

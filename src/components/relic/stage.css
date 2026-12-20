@@ -270,6 +270,296 @@
   border-bottom: 1px solid;
 }
 
-.zz .refund { color: #9ee0c6; }
-.duel .impact-map { width: 100%; height: 82px; background: radial-gradient(ellipse,#3e696c42,transparent 68%); }
-.duel .impact-caption { font-size: .86rem; display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; justify-content:center; }
+.zz .refund {
+  color: #9ee0c6;
+}
+.duel .impact-map {
+  width: 100%;
+  height: 82px;
+  background: radial-gradient(ellipse, #3e696c42, transparent 68%);
+}
+.duel .impact-caption {
+  font-size: 0.86rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  justify-content: center;
+}
+.zz .alcove {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+.zz .blade {
+  width: 100%;
+  height: 100%;
+}
+.zz .heirloom {
+  position: absolute;
+  width: 100%;
+  height: 97%;
+  transform: rotate(14deg);
+  overflow: visible;
+}
+.zz .votive {
+  position: absolute;
+  left: 14%;
+  bottom: 21%;
+  writing-mode: vertical-rl;
+  color: #ffce9e;
+  letter-spacing: 0.38em;
+  border-inline: 1px solid #cc956999;
+  padding: 8px 5px;
+}
+.zz .alcove footer {
+  position: absolute;
+  top: 4%;
+  left: 0;
+  bottom: 4%;
+  flex-direction: column;
+  justify-content: safe center;
+  overflow: auto;
+  gap: 6px;
+  max-width: 27%;
+}
+.zz .alcove footer button {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  font-size: 12px;
+  gap: 3px;
+  padding: 4px;
+  color: #ccd7ca;
+  background: #0312127a;
+}
+.zz .alcove footer [aria-pressed='true'] {
+  color: #ffdb93;
+  border-color: currentColor;
+  background: linear-gradient(transparent, #bf995232);
+}
+.zz .alcove:has(footer) .votive {
+  left: auto;
+  right: 12%;
+}
+.zz .horizon {
+  display: grid;
+  gap: 2px;
+  color: #a3c8b9;
+  font-size: 14px;
+  margin-block: 16px;
+}
+.zz .horizon strong {
+  font: 500 18px var(--font-display);
+  color: #f2d396;
+  letter-spacing: 0.1em;
+}
+.zz .annals {
+  padding: 0;
+  margin: 14px 0;
+  list-style: none;
+  text-align: left;
+}
+.zz .annals li {
+  border-left: 1px solid #c1af7b66;
+  padding: 4px 16px;
+  position: relative;
+}
+.zz .annals li:before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  background: #dfc183;
+  transform: rotate(45deg);
+}
+.zz .debit {
+  font-size: 14px;
+  color: #cadbc2;
+}
+.zz .debit summary {
+  min-height: 36px;
+  line-height: 36px;
+}
+.zz .memory {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0b2024ef;
+  color: #ffe4a2;
+  white-space: nowrap;
+  letter-spacing: 0.14em;
+}
+.zz .memory small {
+  display: inline;
+  font-size: 12px;
+}
+.zz[data-moment] .stamp {
+  background: #a1492c;
+}
+.zz[data-page='立契'] .heirloom {
+  transform: none;
+}
+.zz[data-page='自由炼器'] section {
+  min-width: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zz[data-moment='砺刃'] .blade:after,
+  .zz[data-moment='渡劫'] .blade:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(150deg, transparent 43%, #f5e39970 50%, transparent 54%);
+    animation: polish 1s both;
+  }
+  .zz[data-moment='渡劫'] .blade:after {
+    background: repeating-radial-gradient(circle, transparent 0 12%, #e0cc895e 13%, transparent 14% 26%);
+    animation: aftershock 1.6s both;
+  }
+  .zz[data-moment='结契'] .votive {
+    animation: oath-seal 0.75s both;
+  }
+  @keyframes polish {
+    from {
+      transform: translateY(-90%);
+    }
+    to {
+      transform: translateY(90%);
+    }
+  }
+  @keyframes aftershock {
+    from {
+      transform: scale(0.2);
+    }
+    to {
+      transform: scale(1.4);
+      opacity: 0;
+    }
+  }
+  @keyframes oath-seal {
+    from {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+    65% {
+      transform: scale(0.85);
+    }
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .zz .alcove footer {
+    top: 0;
+    bottom: 0;
+    gap: 2px;
+  }
+  .zz:not([data-page='归鞘']) .alcove footer {
+    flex-direction: row;
+    max-width: 36%;
+    align-items: center;
+  }
+  .zz .horizon {
+    margin-block: 6px;
+  }
+  .zz[data-page='自由炼器'][data-deal='false'] {
+    grid-template-rows: 0 minmax(0, 1fr) auto;
+  }
+  .zz[data-page='自由炼器'][data-deal='false'] .alcove {
+    visibility: hidden;
+  }
+  .zz[data-page='自由炼器'][data-deal='false'] section > small:first-child {
+    display: none;
+  }
+  .zz[data-page='自由炼器'][data-deal='false'] section > h2 {
+    font-size: 19px;
+    margin: 0 0 8px;
+  }
+  .zz .votive {
+    font-size: 12px;
+  }
+  .zz .memory {
+    bottom: 0;
+    padding: 3px 7px;
+  }
+}
+.zz .stamp {
+  top: 9%;
+  right: 5%;
+  border: 1px solid #ebbf7959;
+  box-shadow: inset 0 0 0 2px #241d1828;
+}
+.zz .alcove footer button {
+  min-width: 44px;
+  padding-inline: 2px;
+}
+.zz[data-phase='projection'] :is(.heirloom, .armament) {
+  opacity: 0.64;
+  mask-image: linear-gradient(140deg, #000 35%, #0004 80%);
+}
+.zz .blade .heirloom {
+  pointer-events: none;
+}
+.zz .memory {
+  border-block: 1px solid #dab67796;
+}
+.zz .memory small {
+  letter-spacing: 0;
+}
+.zz .alcove .blade:hover {
+  background-color: transparent;
+}
+.zz .horizon strong:before,
+.zz .horizon strong:after {
+  content: '◇';
+  font: 12px serif;
+  margin-inline: 8px;
+  color: #a08e5d;
+}
+.zz .horizon strong:before {
+  margin-left: 0;
+}
+.zz .alcove:has(footer) .votive {
+  right: 6%;
+}
+.zz .debit[open] {
+  margin-bottom: 0.8em;
+}
+.zz .annals + button {
+  color: #c3dfd7;
+}
+.zz section:has(.debit) [role='status'] {
+  margin-bottom: 0;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .zz[data-page='归鞘'][data-deal='false'] .stamp {
+    top: 6%;
+    right: 4%;
+  }
+  .zz[data-page='温养'][data-deal='false'] {
+    grid-template-rows: 25% minmax(0, 1fr) auto;
+  }
+  .zz:not([data-page='归鞘']) .alcove footer {
+    max-width: 40%;
+  }
+  .zz .alcove footer button {
+    font-size: 11px;
+  }
+  .zz .votive {
+    right: 5%;
+    left: auto;
+    bottom: 12%;
+    padding: 3px;
+  }
+  .zz:not([data-page='归鞘']) .votive,
+  .zz[data-deal='true'] .votive {
+    display: none;
+  }
+  .zz[data-page='归鞘'] .horizon strong:before {
+    margin-left: 8px;
+  }
+  .zz .heirloom {
+    height: 94%;
+  }
+}

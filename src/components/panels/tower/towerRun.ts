@@ -1,3 +1,5 @@
+import {lessons,mountLesson} from '../../layout/lessonProof';
+import {witnessTowerDefeat,type DefeatWitness} from '../../../engine/firstJourney/diagnosis';
 import {journey as session} from '../../journeySession';
 import { getItemIdentity } from '../../../engine/itemCatalog';
 import { towerMilestoneAt } from '../../../engine/towerProgress';
@@ -21,10 +23,12 @@ type Session = ReturnType<typeof useGameStore.getState>;
 type Leg = { first: number; bouts: number; ticks: number; doses: number; loot?: Haul; receipt?: TowerLegReceipt };
 type Control = { auto: boolean; hold: boolean };
 type Scene = Control & { setup: InkSetup; leg: Leg };
-type Running = Scene & { phase: 'running' };
+export type Rematch = Extract<ReturnType<typeof import('../../../store/natalCraft').prepareOriginalRematch24>,{ok:true}>;
+type Running = Scene & { phase: 'running'; actual?: Rematch };
+type Comparison = Extract<ReturnType<Rematch['settle']>,{ok:true}>['comparison'];
 export type Stopped = Scene & {
   phase: 'passing' | 'boss' | 'defeat';
-  result: InkResult;
+  result: InkResult; defeat?: DefeatWitness|null; comparison?: Comparison;
   reward: ReturnType<typeof spoils>;
 };
 type Blocked = Scene & { phase: 'blocked'; detail: string };
@@ -43,34 +47,35 @@ export class TowerRun {
     this.epoch = read().saveEpoch;
   }
 
-  private issue(plan: TowerPlan, floor: number, leg: Leg, hold: boolean, flowing: boolean) {
+  private issue(plan: TowerPlan, floor: number, leg: Leg, hold: boolean, flowing: boolean, actual?: Rematch) {
     const s = this.read();
     if (s.saveEpoch !== this.epoch || s.saveStatus !== 'ready') return null;
-    const setup = s.beginInk(plan, floor, flowing ? 'flow' : this.step ? 'carry' : 'chosen');
+    const setup = actual?.setup ?? s.beginInk(plan, floor, flowing ? 'flow' : this.step ? 'carry' : 'chosen');
     if (!setup) return null;
     const doses = flowing ? 0 : inkMedicine(s, floor).spent.length;
     holdTowerFrontier(this, true);
     setBattleActive(this, true);
     const step: Running = {
-      phase: 'running', setup, auto: plan.auto, hold, leg: { ...leg, doses: leg.doses + doses },
+      phase: 'running', setup, actual, auto: plan.auto, hold, leg: { ...leg, doses: leg.doses + doses },
     };
     this.step = step;
     return step;
   }
 
-  enter(plan: TowerPlan, floor: number) {
-    return this.step ? null : this.issue(plan, floor, firstLeg(floor), false, false);
+  enter(plan: TowerPlan, floor: number, actual?: Rematch) {
+    return this.step ? null : this.issue(plan, floor, firstLeg(floor), false, false, actual);
   }
 
   launch(step: Running) {
-    const ok = this.step === step && this.read().saveEpoch === this.epoch && this.read().launchInk(step.setup);
+    const ok = this.step === step && this.read().saveEpoch === this.epoch && (step.actual ? step.actual.launch() : this.read().launchInk(step.setup));
     if (ok) session.bind()({type:'bout-start',bout:this.read().towerInk.bouts,floor:step.setup.floor,mode:step.auto?'auto':'manual'});
     return ok;
   }
 
   private block(step: TowerStep, detail: string): Blocked {
     if (this.read().saveEpoch===this.epoch) session.bind()({type:'bout-left',bout:this.read().towerInk.bouts});
-    this.read().leaveInk(step.setup);
+    if(step.phase==='running' && step.actual) step.actual.cancel();
+    else this.read().leaveInk(step.setup);
     setBattleActive(this, false);
     return this.step = { ...step, phase: 'blocked', detail };
   }
@@ -79,7 +84,13 @@ export class TowerRun {
     if (step !== this.step) return null;
     const before = this.read();
     const { setup, leg } = step;
-    if (before.saveEpoch !== this.epoch || !before.settleInk(setup, result)) {
+    if (before.saveEpoch !== this.epoch) return this.block(step, '此战已散，未改战绩。');
+    const ticket=leg.bouts===0&&!step.actual?mountLesson('combat'):undefined;
+    const commit=()=>before.settleInk(setup,result);
+    let accepted=false;
+    if(ticket)lessons.observe(ticket,{verb:ticket.verb,floor:setup.floor,won:result.won},()=>accepted=commit());
+    const checked = step.actual?.settle(result);
+    if (!(checked ? checked.ok : ticket?accepted:commit())) {
       return this.block(step, '此战已散，未改战绩。');
     }
     const after = this.read();
@@ -90,13 +101,17 @@ export class TowerRun {
     const settled = readTowerSettlement(before, after, {floor: setup.floor, won: result.won}, leg.receipt);
     if (!settled) return this.block(step, '未能核实本场所得，请回塔前查看战绩。');
     const { receipt, leg: journey } = settled;
-    session.bind()({type:'bout-end',leg:journey});
+    const comparison=step.actual&&session.read().evidence.opening.comparison;
+    const replay=comparison?mountLesson('gear',comparison.id,'combat'):undefined;
+    const finish=()=>session.bind()({type:'bout-end',leg:journey});
+    if(replay&&comparison)lessons.observe(replay,{verb:replay.verb,entity:comparison.id},finish);
+    else finish();
     const frontier = receipt.frontier;
     const limit = towerWorldLimit(after.ascensionCount > 0, after.immortalRank);
     const end = setup.enemy.boss || setup.floor >= limit;
     return this.step = {
       setup, auto: mode.auto, hold: mode.hold, phase: !result.won ? 'defeat' : end ? 'boss' : 'passing',
-      result, reward: {
+      result, defeat:witnessTowerDefeat(after,this.epoch,setup,result,true), comparison: checked?.ok ? checked.comparison : undefined, reward: {
         gains: describeHaul(displayLoot(receipt.amounts, receipt.newRelicIds)),
         newlyCleared: frontier.after > frontier.before,
         milestone: frontier.paidThroughAfter > frontier.paidThroughBefore ? towerMilestoneAt(frontier.paidThroughAfter) : undefined,
@@ -124,7 +139,8 @@ export class TowerRun {
     if (!step || step !== this.step) return false;
     this.step = null;
     if (this.read().saveEpoch===this.epoch) session.bind()({type:'bout-left',bout:this.read().towerInk.bouts});
-    this.read().leaveInk(step.setup);
+    if(step.phase==='running' && step.actual) step.actual.cancel();
+    else this.read().leaveInk(step.setup);
     setBattleActive(this, false);
     holdTowerFrontier(this, false);
     return true;

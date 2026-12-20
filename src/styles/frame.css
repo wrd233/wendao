@@ -788,9 +788,6 @@ body { min-height: 0; }
   color: #c5f4e2;
 }
 
-.hub-quest-spark {
-  font-style: normal;
-}
 
 .v5-shell .hub-quest-slip.glow-gold-ready,
 .v5-shell[data-quest-ready="false"] .hub-breakthrough-seal.glow-gold-ready {
@@ -1147,16 +1144,6 @@ body { min-height: 0; }
   font-size: .8rem;
 }
 .sheet-empty { font-size: .82rem; color: #a79f8e; margin: .35rem 0; }
-.empty-slot.is-sealed {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: .14rem;
-  opacity: .56;
-  cursor: default;
-  color: #9b9589;
-  font-size: .66rem;
-}
 .gear-filter-pill {
   flex: none;
   min-height: 1.85rem;
@@ -1174,10 +1161,6 @@ body { min-height: 0; }
   background: rgba(235, 228, 213, .08);
 }
 
-.sheet-inscription.is-wildcard {
-  border-color: #e5b95c90;
-  background: linear-gradient(135deg, #271f12d9, #131822e0);
-}
 
 /* 4. HubMountain Story Trigger & QuestScrollSheet */
 .hub-quest-dock {
@@ -1192,12 +1175,6 @@ body { min-height: 0; }
   background: #262015e8;
   border-color: #e5b95c;
   color: #fae09a;
-}
-.bag-empty {
-  margin: 0;
-  color: #a79f8e;
-  font-size: .76rem;
-  line-height: 1.4;
 }
 
 /* V13-C · 仙山与行囊 */
@@ -1239,7 +1216,6 @@ body { min-height: 0; }
 .hub-travel-trigger { display: none; }
 .hub-mountain { background-color: #0c1318; }
 .hub-quest-dock { bottom: 5.4rem; flex-direction: column; width: max-content; }
-.hub-stamp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
 .hub-mountain-stamp {
   position: relative;
   display: grid;

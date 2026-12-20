@@ -1,3 +1,4 @@
+import { ItemMark } from '../../ItemMark';
 import { trialFor, TrialReading, useTrial } from './Trial';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -249,7 +250,7 @@ function Medicines({floor}: { floor: number }) {
         onClick={() => store.setBattlePill(selected, id)} />)}
     </div> : <p>丹匣空空，去丹房炼一炉吧。</p>}
     {slots[selected] && <div className="vt-hint">
-      <p>{PILL_MAP[slots[selected]].description}</p>
+      <p><ItemMark id={slots[selected]} kind="pill" size={24} interactive/>{PILL_MAP[slots[selected]].description}</p>
       <button type="button" className="ink-action" onClick={() => store.setBattlePill(selected, null)}>取下此丹</button>
     </div>}
   </>;
@@ -295,7 +296,7 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
           改用{ARTS[match.form].name}
         </button>
       </div>}
-      {!enemy.boss && <div className="gf-tide">灵珠自来，连破攒下的剑势可带进第 {Math.ceil(floor / 5) * 5} 层。</div>}
+
       <p>战技「{art.skill}」{SKILL_HINTS[plan.form]}
         {enemy.boss && (floor === 5 ? '白尖临身时化解，红弧合拢前极闪。' : DOMAIN_HINTS[enemy.domainId - 1])}</p>
       <div className="vt-tabs" role="group" aria-label="战备">
@@ -314,6 +315,7 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
       <BossInsight target="tower" index={Math.ceil(floor / 5) * 5} />
       <details>
         <summary>细看所长与敌势</summary>
+        {!enemy.boss && <p>灵珠自来，连破攒下的剑势可带进第 {Math.ceil(floor / 5) * 5} 层。</p>}
         <p>{setup.formTraits && '随身器法擅长' + COMBAT_FORMS[setup.formTraits.id].name + '。'}每息 {player.speed.toFixed(2)} 击，
           会心 {Math.round(player.crit * 100)}%，护体减伤 {Math.round(player.defense * 100)}%。</p>
         <p>{rule.title}：剑伤抵御 {Math.round(rule.armorReduction * 100)}%，毒伤抵御 {Math.round(rule.poisonResist * 100)}%。

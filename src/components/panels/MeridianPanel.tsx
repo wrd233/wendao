@@ -1,3 +1,5 @@
+import { witness } from '../layout/lessonBridge';
+import {openPoint as witnessPoint,inhaleOnce} from '../layout/lessonProof';
 import type { QuestRoute } from '../../engine/questEngine';
 import { DaoGate } from '../layout/SingularityEntry';
 import { RichRuleText } from '../glossary/RichRuleText';
@@ -274,7 +276,7 @@ export function MeridianPanel({
       : null;
   function openPoint() {
     if (!projected) return;
-    state.unlockMeridian(inspected.id);
+    witnessPoint(inspected.id,()=>state.unlockMeridian(inspected.id));
     touch(inspected.id);
     setFocused(null);
     setOpening(inspected.id);
@@ -387,7 +389,7 @@ export function MeridianPanel({
           aria-label={`吐纳引气，增加 ${formatNumber(gain)} 灵气`}
           onClick={() => {
             touch('sea');
-            state.manualMeditate();
+            inhaleOnce(state.manualMeditate);
             setGained(useGameStore.getState().qi - state.qi);
             inhale((n) => n + 1);
           }}
@@ -557,7 +559,7 @@ export function MeridianPanel({
               data-guide="breakthrough"
               title={goal.title}
               data-ready={canBreakthrough}
-              onClick={canBreakthrough && !goal.paths ? onBreakthrough : overview}
+              onClick={canBreakthrough && !goal.paths ? () => witness('breakthrough','',onBreakthrough) : overview}
             >
               {canBreakthrough && goal.minor ? '冲关' : '破境'}
             </button>

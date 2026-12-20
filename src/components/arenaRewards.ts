@@ -30,10 +30,10 @@ export type Choice = NonNullable<ReturnType<typeof previewCuratedOption>>;
 // Only the live head has proof of origin. No association by candidate names or saved IDs.
 export const headOrigin = new WeakMap<object, string>();
 
-export function rewardLines(prize: NonNullable<ReturnType<typeof previewArenaVictory>>['fixed']) {
+export function rewardLines(prize: NonNullable<ReturnType<typeof previewArenaVictory>>['fixed'], includeBalances = true) {
   const equip = prize.equipmentGrant;
   return [
-    ...Object.entries(prize.resources).filter(([,n])=>n>0).map(([id,n])=>
+    ...Object.entries(includeBalances ? prize.resources : {}).filter(([,n])=>n>0).map(([id,n])=>
       (getItemIdentity('resource',id)?.name ?? '洗练石')+' +'+n),
     ...(prize.prestige ? ['永久威望 +'+prize.prestige] : []),
     ...prize.starCoresAdded.map(id=>getItemIdentity('star-core',id)?.name),

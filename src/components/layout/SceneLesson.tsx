@@ -1,9 +1,11 @@
+import { useWorldStore } from '../../store/worldStore';
 import { Compass, X } from 'lucide-react';
 import { CueText } from '../visuals/CueText';
 import { SpotlightCoach } from '../swordDeck/SpotlightCoach';
 import { useSceneUi } from './SceneUi';
 import type { SpotlightRequest } from './useSpotlight';
 import './lesson.css';
+import { GuidedPractice } from './GuidedPractice';
 
 export default function SceneLesson({
   activeGuide,
@@ -13,6 +15,14 @@ export default function SceneLesson({
   title: string;
 }) {
   const { sheet, followGuide, dismissGuide } = useSceneUi();
+  const receiving = useWorldStore(
+    (s) =>
+      activeGuide.system === 'alchemy' &&
+      activeGuide.anchor === 'furnace-start' &&
+      !!s.alchemy.batch?.autoWarm,
+  );
+  if (activeGuide.course)
+    return <GuidedPractice key={activeGuide.course} title={title} request={activeGuide} />;
   const canRelocate = !!activeGuide.sheet && sheet !== activeGuide.sheet;
   if (!activeGuide.sheet && activeGuide.anchor)
     return sheet ? null : (
@@ -21,7 +31,7 @@ export default function SceneLesson({
         step={'scene-' + activeGuide.anchor}
         title={title}
         selector=".guide-spotlight"
-        hint={activeGuide.stepHint || activeGuide.hint}
+        hint={receiving ? '先点接火，沿用炉中药。看到金窗再压炉。' : activeGuide.stepHint || activeGuide.hint}
         onSkip={dismissGuide}
       />
     );

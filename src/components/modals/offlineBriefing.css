@@ -12,7 +12,7 @@
   padding: 13px 14px;
   background: linear-gradient(110deg, #172b2a, #21433d);
 }
-.letter-landscape svg {
+.letter-landscape > svg {
   position: absolute;
   z-index: -1;
   inset: 0 0 0 auto;
