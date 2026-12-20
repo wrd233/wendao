@@ -192,6 +192,9 @@ export function create28(host: Host, observation?: () => OnboardingEvents | unde
         if (!prepared.ok) return deny(prepared.reason??'not-available');
         const live = get(), r = readAcceptedTower28(live);
         if (blocked(live) || actor(s)!==actor(live) || r?.eventId!==row.id) return deny('stale-revision');
+        // Inspect is a request for evidence. The freshly read row, not this
+        // pre-analysis click, decides whether navigation should ever be offered.
+        return {ok:true};
       } catch { return deny('unavailable'); }
       finally { inspecting = false; }
     }

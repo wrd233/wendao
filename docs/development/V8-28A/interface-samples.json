@@ -287,10 +287,7 @@
       "reason": "busy"
     },
     "review-return": {
-      "ok": true,
-      "target": "combat",
-      "guide": "tower-enter",
-      "floor": 10
+      "ok": true
     },
     "accepted-f10-defeat-reviewed": {
       "q": {

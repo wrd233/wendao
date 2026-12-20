@@ -77,7 +77,7 @@ const c=coach.rows[0], req={q,revision:coach.revision,rowId:c.id,actionId:c.acti
 const old=disk.get(E.SAVE_KEY), running=guide.act(req);
 rows['concurrent-review']=await guide.act(req);
 assert.equal(rows['concurrent-review'].reason,'busy');
-rows['review-return']=await running;assert(rows['review-return'].ok);
+rows['review-return']=await running;assert.deepEqual(rows['review-return'],{ok:true});
 assert.equal(disk.get(E.SAVE_KEY),old);
 take('accepted-f10-defeat-reviewed',q);
 const output=JSON.stringify({at,mode:'native opening and explicitly controlled F10 snapshot',cases:rows},null,2)+'\n';

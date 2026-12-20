@@ -16,8 +16,8 @@ const link = primary?.actions.find(a => a.enabled && a.kind === 'navigate');
 if (primary && link) {
   // 在玩家点击回调里执行，不在 render/effect 或读证据时执行。
   const result = await guide.act({q, revision: page.revision, rowId: primary.id, actionId: link.id});
-  if (result.ok) openExistingTarget(result);  // 查控制点是否已挂载，再聚焦
-  else refreshItsFacts();
+  if (result.ok && result.target) openExistingTarget(result);  // 检查控件挂载再聚焦
+  else refreshItsFacts();  // 也涵盖只完成复演、并不导航的 ok
 }
 ```
 
