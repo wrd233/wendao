@@ -31,7 +31,7 @@ export function createBattleCoach26(read:()=>Live,host:()=>{canStartBattle:boole
   let gen=Symbol(); active.set(read,gen);
   return {
     close(){if(active.get(read)===gen)active.delete(read);old.close();},
-    async inspect(input:RecoveryEpisode|null, opt:CoachOptions25 & {keepWeapon?:boolean;rehearseTells?:boolean}={}){
+    async inspect(input:RecoveryEpisode|null, opt:CoachOptions25 & {keepWeapon?:boolean;rehearseTells?:boolean;pairFacts28?:boolean}={}){
       if(active.get(read)!==gen)return stop('closed');
       const own=gen=Symbol();active.set(read,own);
       const cap=Math.min(DEFAULT_CAP,Math.floor(opt.tickBudget??DEFAULT_CAP));
@@ -155,7 +155,9 @@ export function createBattleCoach26(read:()=>Live,host:()=>{canStartBattle:boole
       const projected=middle?.responses??[];
       // A learner receives samples and explanations, not an InkResult or a formal setup.
       const samples=rows.map(({timing,terminal,responses})=>({timing,terminal,responses}));
-      return {ok:true as const,primary:structuredClone(recommended),diagnosis,control,samples,projected,practice,source:
+      return {ok:true as const,primary:structuredClone(recommended),diagnosis,control,samples,projected,practice,
+        // Retain the already measured comparison for optional V28 review, never the trial result or reward ticket.
+        ...(opt.pairFacts28&&{paired28:oldResult.rows.map(r=>({change:r.change,claim:r.claim,samples:r.samples}))}),source:
         recommended?.change.kind==='collect'?possible?.primary??null:null,work:{ticks:spent,cap,yields},
         isCurrent:valid,
         /** Bind the actual issue object before the player starts a new, deliberate attempt. The
