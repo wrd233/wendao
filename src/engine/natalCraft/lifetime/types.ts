@@ -8,7 +8,7 @@ import type { StudyMemory26 } from '../research/fitted26'
 export type Rite23 = 'breakthrough'|'refinery'|'ascension'
 export interface Scar23 {id:string;kind:Rite23;target:string;life:number;choice:'open'|'later'|'declined'|'taken';undo?:number}
 export interface Original23 {
- study26?:StudyMemory26;
+ aspect27?:1|2; study26?:StudyMemory26;
  id:string;species:string;owner:string;holder:string|null;phase:'body'|'replica'|'projection'|'absent';
  source:string; innate:string;form:string;name?:string;locked?:true;bonded?:true; used:number;stars:number;refine:number;spirit:number;forge:number;
  enhance?:number;quality?:number; inscription?:GameState['relicInscriptions'][string]; affixes?:GameState['relicAffixes'][string]; lockedAffix?:0|1;
@@ -20,6 +20,6 @@ export interface Original23 {
  guardedNine?:true; journal?:Memory24[]; installed?:{shape:Shape;sources:string[]}; carryWitness?:true;
 }
 export interface Lifetime23 {v:1;seq:number;rites:number;rev:number;items:Original23[];
- unassignedNine?:string[]; epochOriginal?:string; awardReceipts?:string[]; legacyRefine?:Record<string,number>; legacyRank?:Record<string,[number,number]>; legacyStars?:Record<string,number>; focus?:Record<string,string>; carry?:Record<string,string>; smith?:{seed:number;n:number;species?:string;target?:string;misses?:number};
+ worldSeed27?:number; unassignedNine?:string[]; epochOriginal?:string; awardReceipts?:string[]; legacyRefine?:Record<string,number>; legacyRank?:Record<string,[number,number]>; legacyStars?:Record<string,number>; focus?:Record<string,string>; carry?:Record<string,string>; smith?:{seed:number;n:number;armor27?:[number,number];species?:string;target?:string;misses?:number};
  slots:Partial<Record<EquipmentSlot,string>>;contract:string|null;methods:string[]}
 export interface Witness23 {id:string;kind:Rite23;target:string;life:number;objects:string[];seq:number}

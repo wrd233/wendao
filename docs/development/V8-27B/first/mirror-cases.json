@@ -1,0 +1,120 @@
+{
+  "natural": {
+    "floor": 45,
+    "plan": {
+      "form": "sword",
+      "stance": "A",
+      "auto": false
+    },
+    "tape": [
+      {
+        "tick": 13,
+        "input": {
+          "type": "q"
+        }
+      },
+      {
+        "tick": 195,
+        "input": {
+          "type": "point",
+          "x": 0.6131706479936838,
+          "y": -0.1789533980190754
+        }
+      },
+      {
+        "tick": 598,
+        "input": {
+          "type": "art"
+        }
+      },
+      {
+        "tick": 777,
+        "input": {
+          "type": "point",
+          "x": 3.0515885576605797,
+          "y": -0.5006371806375682
+        }
+      },
+      {
+        "tick": 789,
+        "input": {
+          "type": "q"
+        }
+      }
+    ]
+  },
+  "forged": {
+    "floor": 45,
+    "plan": {
+      "form": "sword",
+      "stance": "A",
+      "auto": false
+    },
+    "tape": []
+  },
+  "borrow": {
+    "floor": 55,
+    "plan": {
+      "form": "gu",
+      "stance": "A",
+      "auto": false
+    },
+    "tape": [
+      {
+        "tick": 13,
+        "input": {
+          "type": "q"
+        }
+      },
+      {
+        "tick": 192,
+        "input": {
+          "type": "point",
+          "x": 2.9060945603996515,
+          "y": -2.2974802404642105
+        }
+      },
+      {
+        "tick": 383,
+        "input": {
+          "type": "point",
+          "x": -3.4899877794086933,
+          "y": -1.514982354361564
+        }
+      },
+      {
+        "tick": 398,
+        "input": {
+          "type": "art"
+        }
+      },
+      {
+        "tick": 541,
+        "input": {
+          "type": "guard"
+        }
+      },
+      {
+        "tick": 584,
+        "input": {
+          "type": "dash"
+        }
+      },
+      {
+        "tick": 956,
+        "input": {
+          "type": "point",
+          "x": 2.1031293217092752,
+          "y": 0.9170714356005192
+        }
+      },
+      {
+        "tick": 1000,
+        "input": {
+          "type": "mode",
+          "mode": "auto"
+        }
+      }
+    ]
+  }
+}

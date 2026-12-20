@@ -1,6 +1,7 @@
 import { Array_isArray, Object_assign, Object_entries, Object_hasOwn, Object_values } from '../../../data/natalCraft/builtinRules';
 import { K_affixes, K_awardReceipts, K_carryWitness, K_contract, K_entries, K_equippedBySlot, K_equippedRelics, K_eventKey, K_every, K_filter, K_flatMap, K_floor, K_history, K_holder, K_includes, K_innate, K_inscription, K_items, K_length, K_lives, K_methods, K_natalWeaponId, K_ownedRelics, K_owner, K_phantomRelicIds, K_phase, K_refinement, K_relicId, K_relicLifetime, K_relicSpiritExp, K_sectTeaching, K_slice, K_slots, K_source, K_sourceId, K_species, K_spirit, K_stars, K_starterReplicaIds, K_startsWith, K_students, K_swordSpirit, V_absent, V_affixes, V_boundSwordSpirits, V_inscription, V_projection, V_relicAffixes, V_relicInscriptions, V_relicLockedAffix, V_relicRefineLevels, V_relicSpiritExp, V_relicStars, V_spirit, V_stars, V_string, V_swordSpirit, V_weaponForgeTier } from '../../../data/natalCraft/compactKeys';
 import { rememberOriginal24 } from './journal'
+import { admitted27, mark27 } from '../../treasures27/aspect'
 import { EQUIPMENT_SLOTS } from '../../../data/gearSets'
 import { RELIC_MAP } from '../../../data/relicsAndTechniques'
 import type { GameState } from '../../../types/game'
@@ -180,6 +181,11 @@ export function noteAward23(before:GameState,patch:Partial<GameState>,ids:readon
   const source=origin&&['tower','arena','sweep'][K_includes](origin[K_source])&&typeof origin[K_sourceId]===V_string&&origin[K_sourceId][K_length]<=80&&typeof origin[K_eventKey]===V_string&&origin[K_eventKey][K_length]<=160?origin[K_source]+':'+origin[K_sourceId]+':'+origin[K_eventKey]+':'+i:'unknown'
   if(source!=='unknown'&&b[K_items].some(o=>o[K_source]===source))continue
   const o=newOriginal(b,k,source);b.seq++
+  // The existing award source names the event; roll on family and generation, never array position,
+  // lane, floor, or a minted ID. Redeeming a witnessed object above never reaches this point.
+  if(origin?.source==='tower'&&source!=='unknown'&&admitted27(before,k,origin.sourceId,origin.eventKey)){
+   const aspect=mark27(before,b,k);if(aspect)o.aspect27=aspect
+  }
   rememberOriginal24(o,before,'acquire',source)
   if(old){old[K_phase]=V_absent;old[K_holder]=null
     for(const slot of EQUIPMENT_SLOTS)if(b[K_slots][slot]===old.id)b[K_slots][slot]=o.id

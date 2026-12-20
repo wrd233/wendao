@@ -3,6 +3,7 @@ import { matrix,ore,stocks,isStock } from '../../../data/natalCraft/lifetimeGrow
 import { RELICS,RELIC_MAP } from '../../../data/relicsAndTechniques'
 import type { GameState } from '../../../types/game'
 import { currentSmith,forgeRoll,hashFurnace } from './smith'
+import { mark27,robeHit27 } from '../../treasures27/aspect'
 import { body23,newOriginal,projectLifetime,readLifetime,resolveOriginal } from '../lifetime/core'
 import type { Original23,Lifetime23 } from '../lifetime/types'
 import { trainingPrice24, qualityWays24, smithPrice24 } from './training'
@@ -28,7 +29,7 @@ export type GrowthCommand =
  | {kind:'inscribe';objectId:string;tier:'silver'|'violet'|'karmic';payment:'stones'|'karma'}
 export interface GrowthReceipt {action:GrowthCommand['kind'];target:string|null;species:string;cost:{stones:number;essence:number;spirit?:number;reforgeStones?:number;karma?:number;fragments?:number;herbs:Record<string,number>};
  steps26?:TargetStep26[];channel26?:{goal:string;before:number;after:number};
- trait?:string;source?:string;serial?:number;forfeited?:Original23;essenceReturned?:number;before?:number;after?:number}
+ aspect27?:1|2;trait?:string;source?:string;serial?:number;forfeited?:Original23;essenceReturned?:number;before?:number;after?:number}
 export type GrowthResult26={ok:true;patch:Partial<GameState>;receipt:GrowthReceipt}|{ok:false;reason:string}
 type Result=GrowthResult26
 const reject=(reason:string):Result=>({ok:false,reason})
@@ -54,23 +55,40 @@ function getSmith(s:GameState,b:Lifetime23,cmd:Extract<GrowthCommand,{kind:'smit
  if(!wallet(s,cost))return reject('materials')
  const f=currentSmith(s,b)
  if(f.n>=1_000_000_000)return reject('smith-limit')
- const {trait,state}=forgeRoll(f, species,method,target)
+ // Reserve before peeking: even the refusal to open a full furnace must not reveal the roll.
+ if(b.items.length>=384||b.seq>=1_000_000_000)return reject('collection-full')
+ if(!Number.isSafeInteger(Math.floor(s.spiritStones))||!Number.isSafeInteger(s.herbs[ore[species]]))return reject('materials')
+ const rolled=forgeRoll(f,species,method,target),robe=species==='relic_jiuxiao_armor',aim=method==='directed'
+ const dir=aim?(stocks[species] as readonly string[]).indexOf(target!)+1:0
+ const trait=robe?'ordinary':rolled.trait, state=robe?{...f,n:f.n+1}:rolled.state
+ // The new forge can be ignored until a player has actually ventured out. A plain recipe never hunts.
+ let aspect=method==='plain'||(!s.bestTowerWave&&!robe)?0:mark27(s,b,species,state.n,dir)
+ let proof=''
+ if(aim){
+  delete state.armor27
+  if(robe){
+   // A V26 client may have started another directed pursuit without knowing this optional tuple.
+   const attempt=!f.target&&f.armor27?.[0]===dir?f.armor27[1]+1:1
+   if(robeHit27(f.seed,state.n,attempt))aspect=dir===1?1:2
+   state.armor27=[dir,aspect===dir?0:attempt]
+   delete state.species;delete state.target;delete state.misses
+   proof=':'+dir+':'+attempt
+  }
+ }
  // "keep special" reserves a newly made blank as loose tempering material BEFORE it enters the inventory.
- // It never searches, destroys, rolls, or substitutes an already-owned sword. Directed retains only one's target.
+ // Only an unmarked new blank can be auto-salvaged; even a missed target's marked body is retained.
  const unfamiliar=trait!=='ordinary'&&!b.items.some(o=>body23(o)&&o.species===species&&o.innate===trait)
- const kept=method==='plain'||keep==='all'||(method==='directed'?trait===target:unfamiliar||trait==='twin')
- // Reserve 128 physical rows for compulsory native awards, generational starters and inheritances.
- if(kept&&(b.items.length>=384||b.seq>=1_000_000_000))return reject('collection-full')
- const source='smith:'+method+':'+state.n
+ const kept=aspect||method==='plain'||keep==='all'||(method==='directed'?trait===target:unfamiliar||trait==='twin')
+ const source='smith:'+method+':'+state.n+proof
  const o=kept?newOriginal(b,species,source,trait):null
- if(o){rememberOriginal24(o,s,'acquire',o.source);b.seq++;b.items.push(o)}
+ if(o){if(aspect)o.aspect27=aspect;rememberOriginal24(o,s,'acquire',o.source);b.seq++;b.items.push(o)}
  b.smith=state
  const rebate=kept?0:2, patch={...projectLifetime(s,b),...paid(s,cost),relicEssence:s.relicEssence+rebate}
  if(kept){
   patch.historicalRelics=[...new Set([...s.historicalRelics,species])]
   patch.discoveredCodex=[...new Set([...s.discoveredCodex,RELIC_MAP[species].codexId])]
  }
- return {ok:true,patch,receipt:{action:'smith',target:o?.id??null,species,cost,trait,source,serial:state.n,essenceReturned:rebate}}
+ return {ok:true,patch,receipt:{action:'smith',target:o?.id??null,species,cost,trait,...(aspect&&{aspect27:aspect}),source,serial:state.n,essenceReturned:rebate}}
 }
 export function sacrificeBarriers(s:GameState,b:Lifetime23,o:Original23):string[]{
  const reasons:string[]=[]
@@ -79,7 +97,7 @@ export function sacrificeBarriers(s:GameState,b:Lifetime23,o:Original23):string[
  if(b.contract===o.id||o.bonded)reasons.push('contract')
  if(o.name||o.locked)reasons.push('named-or-locked')
  if(o.used||o.scars.length||o.installed)reasons.push('history')
- if(o.innate!=='ordinary'||RELIC_MAP[o.species]?.rarity!=='rare'||!o.source.startsWith('smith:plain:'))reasons.push('source')
+ if(o.aspect27||o.innate!=='ordinary'||RELIC_MAP[o.species]?.rarity!=='rare'||!o.source.startsWith('smith:plain:'))reasons.push('source')
  if(o.stars!==1||o.refine||o.forge||o.spirit||o.enhance||o.quality||o.inscription||o.affixes||o.lockedAffix!==undefined||o.swordSpirit)reasons.push('invested')
  const otherTag=(id:string|undefined)=>id!==o.id&&!!b.items.find(x=>x.id===id&&x.species===o.species&&body23(x))
  if(b.epochOriginal===o.id||o.carryWitness||Object.values(b.carry??{}).includes(o.id)||s.inheritedRelicIds.includes(o.species)&&!otherTag(b.carry?.[o.species]))reasons.push('legacy')
@@ -215,7 +233,7 @@ export function applyGrowth(s:GameState,cmd:GrowthCommand):Result {
 export function catalogueFit(){
  return RELICS.map(r=>({species:r.id,name:r.name,slot:r.slot,rarity:r.rarity,archetype:r.archetype,set:r.gearSet??null,
   material:isStock(r.id)?matrix[r.id]:'catalogued-material-unknown',traits:isStock(r.id)?stocks[r.id]:[],
-  reuse:isStock(r.id)?'native-trajectory':r.slot==='armor'?'passive-protection':r.slot==='ornament'?'native-ornament':'native-effects-only',
+  reuse:r.id==='relic_jiuxiao_armor'?'native-retaliation':isStock(r.id)?'native-trajectory':r.slot==='armor'?'passive-protection':r.slot==='ornament'?'native-ornament':'native-effects-only',
   reason:isStock(r.id)?'measured-carrier':r.slot==='armor'||r.slot==='ornament'?'no-independent-weapon-path':'no-validated-trajectory',
   existing:r.legendaryEffect??r.archetype,mechanics:{rules:(r.triggers??[]).map(t=>t.effectKey),bridge:r.bridgeEffect??null,
    modifiers:r.modifiers.map(m=>[m.stat,m.bucket,m.value]),legendary:r.legendaryEffect??null},

@@ -5,13 +5,14 @@ import type { GameState } from '../../../types/game'
 import { gearSlots } from '../../gearSetEngine'
 import { activePracticeTrial } from '../../trialEngine'
 import { temper25 } from './temper'
+import { aspect27 } from '../../treasures27/aspect'
 import { body23 } from '../lifetime/core'
 import type { Original23 } from '../lifetime/types'
 
 export type FreeLink='storm-redirect'|'wood-ward'|'ground-seal'
 type Pair=readonly [string,string]
 export interface GrowthBattle {
- carriers:{id:string;species:string;trait:string}[]
+ carriers:{id:string;species:string;trait:string;aspect27?:1|2}[]
  links:FreeLink[]
  contributors:Partial<Record<FreeLink,Pair>>
 }
@@ -35,7 +36,10 @@ export function readGrowthBattle(s:GameState):GrowthBattle {
  const out:GrowthBattle={carriers:[],links:[],contributors:{}}
  if(!s[K_relicLifetime])return out
  const os=worn(s)
- out.carriers=os.map(o=>({id:o.id,[K_species]:o[K_species],trait:o[K_innate]}))
+ out.carriers=os.map(o=>{
+  const aspect=aspect27(o)
+  return {id:o.id,species:o.species,trait:o.innate,...(aspect&&{aspect27:aspect})}
+ })
  const pair=(key:FreeLink,send:(a:Original23)=>boolean,receive:(b:Original23)=>boolean)=>{
   for(const a of os)if(send(a))for(const b of os)if(a.id!==b.id&&receive(b)){
    out.links.push(key);out.contributors[key]=[a.id,b.id];return

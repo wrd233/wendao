@@ -1,6 +1,7 @@
 import { Array_isArray, JSON_stringify, Number_MAX_SAFE_INTEGER, Number_isFinite, Number_isSafeInteger, Object_entries, Object_hasOwn, Object_values } from '../../../data/natalCraft/builtinRules';
 import { K_affixes, K_ascensionCount, K_ascensionTrial, K_awardReceipts, K_carryWitness, K_companion23, K_contract, K_epochOriginal, K_equippedBySlot, K_every, K_flatMap, K_history, K_holder, K_includes, K_innate, K_inscription, K_items, K_legacyRank, K_legacyRefine, K_length, K_lives, K_methods, K_mythic, K_objects, K_original23, K_originalId, K_owner, K_pendingRelicRoll, K_phase, K_rarity, K_refiningTrial, K_reincarnationCount, K_relicId, K_relicLifetime, K_shape, K_slice, K_slots, K_source, K_sources, K_species, K_spirit, K_split, K_stars, K_startsWith, K_students, K_swordSpirit, K_target, K_targetRealmIndex, K_tribulation, V_absent, V_ascension, V_breakthrough, V_inscription, V_object, V_projection, V_refinery } from '../../../data/natalCraft/compactKeys';
 import { validJournal24 } from './journal'
+import {validMark27} from '../../treasures27/aspect'
 import { validStudy26 } from '../research/fitted26'
 import {stocks,isStock} from '../../../data/natalCraft/lifetimeGrowth/templates'
 import { forgeGeometry23 } from '../combat/fitted'
@@ -18,7 +19,7 @@ const set=(a:unknown[])=>new Set(a).size===a[K_length]
 const kinds=[V_breakthrough,V_refinery,V_ascension]
 const obj=(x:unknown)=>!!x&&typeof x===V_object&&!Array_isArray(x)
 const species=(x:string)=>Object_hasOwn(RELIC_MAP,x)
-const trait=(k:string,t:string)=>isStock(k)&&(stocks[k] as readonly string[])[K_includes](t)
+const trait=(k:string,t:string)=>k!=='relic_jiuxiao_armor'&&isStock(k)&&(stocks[k] as readonly string[])[K_includes](t)
 const choice=['open','later','declined','taken']
 const encoder=new TextEncoder()
 const bytes=(x:string)=>encoder.encode(x).byteLength
@@ -34,14 +35,14 @@ export const MAX_LIFETIME23_BYTES=1024*1024
 export function validLifetime23(s:GameState){
  const b=s[K_relicLifetime]
  if(!b)return b===undefined
- if(b.v!==1||!nat(b.seq)||!nat(b.rites)||!nat(b.rev)||!Array_isArray(b[K_items])||b[K_items][K_length]>512||
+ if(!optionalNat(b.worldSeed27,0xffffffff)||b.v!==1||!nat(b.seq)||!nat(b.rites)||!nat(b.rev)||!Array_isArray(b[K_items])||b[K_items][K_length]>512||
     bytes(JSON_stringify(b))>MAX_LIFETIME23_BYTES||!Array_isArray(b[K_methods])||!set(b[K_methods])||b[K_methods].some(x=>x!=='silk-tether'&&!Object_hasOwn(TECHNIQUE_MAP,x)))return false
  if(b[K_items].some(o=>!obj(o))||!set(b[K_items].map(o=>o.id)))return false
  const pupils=[...s[K_lives]?.[K_students]??[],...s[K_lives]?.[K_history][K_flatMap](h=>h[K_students])??[]]
  const actor=(v:string)=>typeof v==='string'&&(v==='self'||(v[K_startsWith]('pupil:')&&pupils.some(p=>'pupil:'+p.id===v))||
    (v[K_startsWith]('sect:')&&s.sect.disciples.some(p=>'sect:'+p.id===v)))
  for(const o of b[K_items]){
-  if(!str(o.id,150)||!species(o[K_species])||!str(o[K_innate],64)||(o[K_innate]!=='ordinary'&&!trait(o[K_species],o[K_innate]))||!str(o[K_source],256)||![o[K_species],'crucible'][K_includes](o.form)||
+  if(!validMark27(b,o,s)||!str(o.id,150)||!species(o[K_species])||!str(o[K_innate],64)||(o[K_innate]!=='ordinary'&&!trait(o[K_species],o[K_innate]))||!str(o[K_source],256)||![o[K_species],'crucible'][K_includes](o.form)||
     !['body',V_projection,'replica',V_absent][K_includes](o[K_phase])||!actor(o[K_owner])||(o[K_holder]!==null&&!actor(o[K_holder]))||
     (o[K_phase]===V_absent)!==(o[K_holder]===null)||(!o[K_owner][K_startsWith]('pupil:')&&o[K_owner]!=='self')||
     (o[K_owner]!=='self'&&o[K_holder]!==null&&o[K_owner]!==o[K_holder])||o[K_owner][K_startsWith]('pupil:')&&!pupils.some(p=>'pupil:'+p.id===o[K_owner]&&p.gift?.id===o[K_species]&&(p.gift[K_originalId]??'gift:'+p.gift.uid)===o.id)||
@@ -68,6 +69,7 @@ export function validLifetime23(s:GameState){
  if(b[K_epochOriginal]!==undefined&&!b[K_items].some(o=>o.id===b[K_epochOriginal]&&body23(o)))return false
  if(b[K_awardReceipts]!==undefined&&(!Array_isArray(b[K_awardReceipts])||b[K_awardReceipts][K_length]>256||!set(b[K_awardReceipts])||b[K_awardReceipts].some(x=>!str(x,160)||bytes(x)>160)))return false
  const f=b.smith
+ if(f?.armor27!==undefined&&(!Array.isArray(f.armor27)||f.armor27.length!==2||!nat(f.armor27[0],1,2)||!nat(f.armor27[1],0,11)))return false
  if(f&&( !nat(f.seed,0,0xffffffff)||!nat(f.n,0,1e9)||!optionalNat(f.misses,11)||(f.misses!==undefined||f[K_species]!==undefined||f[K_target]!==undefined)&&!(typeof f[K_species]==='string'&&typeof f[K_target]==='string'&&trait(f[K_species],f[K_target])&&f.misses!==undefined) ))return false
  if([b.legacyStars,b[K_legacyRefine]].some(m=>m!==undefined&&(!obj(m)||Object_entries(m).some(([k,n])=>!species(k)||!nat(n)))))return false
  if(b[K_legacyRank]!==undefined&&(!obj(b[K_legacyRank])||Object_entries(b[K_legacyRank]).some(([k,a])=>!species(k)||!Array_isArray(a)||a[K_length]!==2||!nat(a[0],1,5)||!nat(a[1],0,10))))return false
