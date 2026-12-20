@@ -22,17 +22,17 @@ export const mark = (o: Piece) =>
       ? '赠印 ' + o.id.slice(-4)
       : o.id.replace(/^r(\d+)$/, '第 $1 印');
 export function source(o: Piece) {
-  const [key, , n] = o.source.split(':');
+  const [key, where, n] = o.source.split(':');
   return (
     (
       {
-        tower: '锁妖塔',
+        tower: /^\d+$/.test(where) ? '锁妖塔第 '+where+' 层' : '锁妖塔 · 层数未知',
         smith: '炉铸 · 第 ' + n + ' 炉',
         arena: '擂台',
         sweep: '扫荡',
         'pupil-gift': '师徒相赠',
       } as Record<string, string>
-    )[key] ?? ''
+    )[key] ?? '来源未知'
   );
 }
 export const stateOf = (o: Piece) =>

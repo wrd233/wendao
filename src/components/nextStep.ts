@@ -4,11 +4,11 @@ import { MAIN_QUEST, STORY_GOAL_DETAILS } from '../data/mainQuest';
 import { REALMS } from '../data/realms';
 
 const actions: Partial<Record<NextReason,string>> = {
-  'first-breath': '轻点丹田，吐纳一次',
+  'first-breath': '点一下「吐纳引气」',
   'gather-for-node': '吐纳，攒足开穴的灵气',
   'open-node': '冲开一处穴位',
   'try-tower': '登塔，试试身手',
-  'compare-gear': '比较新得的法宝',
+  'compare-gear': '看看两件法宝的得失',
   'decide-gear': '换上或保留原装',
   'retry-tower': '再战一场，试试这套打法',
   'minor-pass': '冲开小境界', 'major-pass': '查看破境条件', ascension:'准备飞升',
@@ -61,7 +61,7 @@ export function detailFor(d: NextDecision) {
   if (need?.id === 'dao-proof') return '剑、丹、阵任选一道';
   if (d.reason === 'first-breath') return '灵气可用来冲开穴位';
   if (d.reason === 'open-node') return '聚气会更快';
-  if (d.reason === 'try-tower') return '可以托管，看看能拿到什么';
+  if (d.reason === 'try-tower') return '击退群妖，找件趁手的法宝';
   if (d.reason === 'compare-gear') return '先看变化，再决定换不换';
   if (d.reason === 'chapter-choice') return '只选一份，领取后迎战宿敌';
   const p = need?.progress ?? d.stepProgress ?? d.progress;

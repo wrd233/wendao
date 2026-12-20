@@ -15,3 +15,8 @@
 .quest-leaf .story-choice-grid {display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
 .quest-leaf .story-choice-btn small span{display:flex;align-items:center;gap:5px;margin-top:4px}
 .quest-leaf .story-choice-btn strong{color:#e8cf9c;font:500 1.08rem var(--font-display)}
+.quest-leaf [data-current-task] {margin:.6rem 0; padding:1.4rem 1.1rem .35rem;background:radial-gradient(ellipse at 0 0,#346b5a47,transparent 80%);border-left:2px solid #b69c65}
+.quest-leaf [data-current-task] h3 {font:500 clamp(1.3rem,5vw,1.65rem)/1.5 var(--font-display);letter-spacing:.045em}
+.quest-leaf [data-current-task]>.ink-primary {margin-block:.55rem;min-width:9rem}
+.quest-leaf .chapter-trace {font-size:.83rem;color:#b9c9c3;min-height:44px;text-align:left;border-top:1px solid #ddbf7f30;width:100%}
+.quest-leaf .quest-step.is-done {color:#9badac}

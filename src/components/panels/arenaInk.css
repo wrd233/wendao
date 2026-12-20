@@ -20,3 +20,7 @@
  .arena-hub-layout .arena-invitation-scroll { gap:.53rem }
  .arena-hub-layout .arena-invitation .arena-prize-grid { font-size:.8rem; gap:.3rem .75rem }
 }
+.arena-invitation .arena-risk {color:#ffb19c;line-height:1.65;font-size:.94rem;margin:0}
+.arena-invitation .arena-speech.talk {order:2;align-self:end}
+.arena-invitation .talk blockquote {padding:.65rem .9rem;background:#19322fed;border-radius:1.1rem .1rem 1.1rem 1.1rem;max-width:25em}
+.arena-invitation .arena-speech summary {min-height:42px;line-height:1.7}

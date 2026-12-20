@@ -155,16 +155,17 @@ export function TowerThreshold(props: ThresholdProps) {
   const change = useGameStore(s => s.setPlan);
   const familiar = useGameStore(s => !report && s.towerInk.conquered.includes(floor));
   const [expanded, toggle] = useState(false);
+  const first = useGameStore(s=>!s.realmIndex && !s.reincarnationCount && !s.ascensionCount && !s.bestTowerWave && !s.towerInk.bouts);
   const show = expanded || guide?.anchor === 'tower-imprint';
   const heading = floor >= ABYSS_START ? '深渊' : region.gate && !encountered ? '初见' : floor <= best ? '旧地' : region.boss ? '王关' : '前路';
   return <div className="vt-gate ink-enter" data-tower-floor={floor} data-king={region.boss} data-return={!!report}>
     <TowerSky domain={region.domainId} />
     {report ? <Report {...props} report={report} /> : <>
       <div className="vt-scape">
-        <button type="button" className="vt-place" aria-label={'查看塔图 · ' + region.domain} onClick={() => openSheet('combat:atlas')}>
+        <button type="button" className="vt-place" disabled={first} aria-label={'查看塔图 · ' + region.domain} onClick={() => openSheet('combat:atlas')}>
           <strong>{region.domain}</strong><i>{heading}</i>
         </button>
-        <button type="button" className="vt-level" data-tower="floor" onClick={() => openSheet('combat:atlas')}>
+        <button type="button" className="vt-level" disabled={first} data-tower="floor" onClick={() => openSheet('combat:atlas')}>
           <span>第</span><b>{floor}</b><span>层</span>
         </button>
         <div className="vt-foe">
@@ -179,8 +180,8 @@ export function TowerThreshold(props: ThresholdProps) {
       </div>
       {show && <Discipline plan={plan} />}
       <div className="vt-actions">
-        <button type="button" className="vt-side" data-tower="options" aria-expanded={show}
-          onClick={() => toggle(!expanded)}>{show ? '收起' : '备战'}</button>
+        {!first && <button type="button" className="vt-side" data-tower="options" aria-expanded={show}
+          onClick={() => toggle(!expanded)}>{show ? '收起' : '备战'}</button>}
         {show && <button type="button" className="vt-side" data-tower="auto" aria-pressed={plan.auto}
           onClick={() => change({...plan, auto: !plan.auto})}>
           {plan.auto ? <Wind size={17} aria-hidden="true" /> : <Hand size={17} aria-hidden="true" />}
@@ -190,7 +191,7 @@ export function TowerThreshold(props: ThresholdProps) {
           onClick={() => start(floor)}>
           <Swords size={17} aria-hidden="true" />
           <span>{floor <= best ? '再战此关' : floor === 1 ? '进入锁妖塔' : floor === ABYSS_START ? '踏入深渊' : '登第 ' + floor + ' 层'}
-            <small>{plan.auto ? '托管' : '亲控'}</small><Dose floor={floor} /></span>
+            <small>{first ? '' : plan.auto ? '托管' : '亲控'}</small><Dose floor={floor} /></span>
         </button>
         {show && <button type="button" className="vt-side" data-tower="prepare" onClick={openKit}>
           <ScrollText size={17} aria-hidden="true" />调装

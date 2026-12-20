@@ -118,6 +118,8 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
     return () => cancelAnimationFrame(frame);
   }, [challenge, suspended, limit, onChallengeStart, step]);
 
+  const novice = useGameStore(s => !s.towerInk.bouts && !s.bestTowerWave && !s.realmIndex && !s.reincarnationCount && !s.ascensionCount);
+  const firstGate = novice && route === 'climb' && !duel && !passage;
   const shown = duel ?? passage?.setup ?? plan;
   const isDream = !duel && route === 'dream';
   const isClimb = route === 'climb' && !duel;
@@ -130,8 +132,8 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
       <span className="ink-tag ink-tag-jade">{route === 'climb' ? ARTS[shown.form].name + ' · ' + (shown.stance === 'A' ? '甲' : '乙') :
         route === 'suppress' ? '镇妖' : '探幽'}</span>
     </>}>
-    <div className="vt-stage" data-second-stance={second} data-live={!!duel || isDream} data-tower-flow={step?.phase} data-tower-floor={duel?.floor}>
-      {!duel && !isDream && <TowerWays current={route} onChoose={chooseRoute} />}
+    <div className="vt-stage" data-first-gate={firstGate || undefined} data-second-stance={second} data-live={!!duel || isDream} data-tower-flow={step?.phase} data-tower-floor={duel?.floor}>
+      {!firstGate && !duel && !isDream && <TowerWays current={route} onChoose={chooseRoute} />}
       <Suspense fallback={loading}>
         {step && <InkDuel setup={step.setup} suspended={suspended} stopped={step.phase !== 'running'}
           initialHold={step.hold}

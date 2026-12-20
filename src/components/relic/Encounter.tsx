@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { EquipmentSlot } from '../../data/gearSets';
 import * as api from '../../store/natalCraft';
-import { scenario, explain, mark, type Match, type Piece } from './reading';
+import { scenario, explain, mark, nameOf, type Match, type Piece } from './reading';
 import { Duel } from './Duel';
 import { readGrowthBattle } from '../../engine/natalCraft/growth/battle';
 import { useWorldStore } from '../../store/worldStore';
@@ -9,6 +9,7 @@ import { journey } from '../journeySession';
 import { patchOpening } from '../opening';
 import type { Rematch } from '../panels/tower/towerRun';
 
+const ThreeWays=lazy(()=>import('./ThreeWays'));
 type Decision = '已换上' | '保留原装' | '已换回';
 type Offer = { piece: Piece; original?: Piece; ticket: api.OriginalTicket23 };
 type Props = {
@@ -140,15 +141,15 @@ export default function Encounter({
     <>
       {answer && (
         <small data-participants={carriers.map((o) => o.id).join(',')}>
-          随行 ·{' '}
-          {carriers.map((c) => api.listOriginals23().items.find((i) => i.id === c.id)?.fullName).join('、') ||
+          当前佩戴 ·{' '}
+          {carriers.map(c=>{const item=api.listOriginals23().items.find(o=>o.id===c.id);return item?nameOf(item):'未知原件'}).join('、') ||
             '暂无原物'}
         </small>
       )}
       {!answer && offer && (
         <small>
           {mark(offer.piece)}
-          {offer.original ? ' · 试替下' + originalName + '（' + mark(offer.original) + '）' : ''}
+          {offer.original ? ' · 将换下' + originalName + '（' + mark(offer.original) + '）' : ''}
         </small>
       )}
       {error && <p role="alert">{error}</p>}
@@ -170,6 +171,7 @@ export default function Encounter({
           同敌试战
         </button>
       )}
+      {!answer && testing && offer?.original && <Suspense fallback={null}><ThreeWays floor={floor} source={offer.piece} keeper={offer.original}/></Suspense>}
       {offer && (
         <div className="echo-actions">
           {answer ? (
@@ -191,7 +193,7 @@ export default function Encounter({
                 disabled={!match}
                 onClick={() => confirm('已换上')}
               >
-                换上{offer.piece.fullName}
+                换上{nameOf(offer.piece)}
               </button>
               <button
                 className="ink-action"

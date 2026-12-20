@@ -5,6 +5,7 @@ import { getItemAvailability } from '../engine/itemAvailability';
 import { useWorldStore as useGameStore } from '../store/worldStore';
 
 const terms: Record<string, string> = {
+  'first-ever-arena-win':'历世首胜', 'arena-standing':'论道排名',
   meditation: '吐纳',
   'cave-production': '洞府',
   pill: '服丹',
@@ -71,22 +72,7 @@ const terms: Record<string, string> = {
 function describe(keys: readonly string[]) {
   return [...new Set(keys.map((k) => terms[k.split(':')[0]]).filter(Boolean))].join('、');
 }
-// Herb silhouettes and pill cuts remain legible at twenty pixels.
-const cuts: Record<string, [string, string]> = {
-  green_spirit_grass: ['#8ae8b2', 'M12 22Q11 12 2 7Q11 7 12 16Q9 5 15 2Q18 8 14 15Q17 9 23 10Q16 14 12 22Z'],
-  corrosive_vine: [
-    '#c4a1ed',
-    'M3 19L7 13L8 17C21 15 19 3 12 7Q7 11 14 10Q9 17 6 10L2 9L6 7C17 -6 29 14 11 19L10 23L8 20Z',
-  ],
-  crimson_ginseng: [
-    '#f49165',
-    'M10 6L4 3L11 3L13 1L15 4L21 5L15 7Q21 14 12 17L16 22L10 19L5 23L8 16Q2 11 10 6Z',
-  ],
-  qi_gathering_pill: ['#97dca8', 'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12ZM6 15Q12 7 18 10Q14 16 6 15Z'],
-  spirit_focus_pill: ['#a9ddff', 'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12ZM12 5L15 12L12 19L9 12Z'],
-  toxic_fiend_pill: ['#d4a4ee', 'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12ZM6 8L12 11L18 8L12 18Z'],
-  reforgeStones: ['#f5bc89', 'M2 17L6 5L17 2L22 10L16 21L7 22ZM15 4L7 13L12 12L10 20L18 9L13 10Z'],
-};
+const signs = import.meta.glob<string>('../assets/v8-28c/*.svg',{query:'?url&no-inline',import:'default'});
 type Props = {
   id: string;
   kind?: ItemKind;
@@ -104,9 +90,9 @@ export function ItemMark({
   interactive = false,
 }: Props) {
   const item = getItemIdentity(kind, id);
-  const cut = Object.hasOwn(cuts, id) ? cuts[id] : undefined;
-  const key = cut ? null : (item?.artKey ?? null);
-  const [art, setArt] = useState<Awaited<ReturnType<typeof loadItemArt>>>(null);
+  const compact=signs['../assets/v8-28c/'+id+'.svg'];
+  const key = typeof compact==='function' && (kind!=='relic' || size<=40) ? 'sign:'+id : (item?.artKey ?? null);
+  const [art, setArt] = useState<{artKey:string;url:string}|null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const cancelHold = () => window.clearTimeout(timer.current);
@@ -122,7 +108,7 @@ export function ItemMark({
   useEffect(() => {
     let alive = true;
     if (key)
-      void loadItemArt(key, size)
+      void (key.startsWith('sign:') ? compact().then(url=>({artKey:key,url})) : loadItemArt(key, size))
         .then((a) => {
           if (alive) setArt(a);
         })
@@ -130,28 +116,9 @@ export function ItemMark({
     return () => {
       alive = false;
     };
-  }, [key, size]);
+  }, [key, size, compact]);
   const label = name || item?.name || (id === 'reforgeStones' ? '洗练石' : '物品');
-  const mark = cut ? (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      className={className}
-      role="img"
-      aria-label={label}
-      style={{ verticalAlign: 'middle', display: 'inline-block' }}
-    >
-      <path
-        fill={cut[0]}
-        d={cut[1]}
-        stroke="#163432"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-        fillRule="evenodd"
-      />
-    </svg>
-  ) : art && art.artKey === key ? (
+  const mark = art && art.artKey === key ? (
     <img
       className={className}
       alt={label}

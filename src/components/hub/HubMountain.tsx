@@ -11,9 +11,9 @@ import { patchOpening, useOpening } from '../opening';
 import { lazy, Suspense, useCallback, useRef, useState, type CSSProperties } from 'react';
 import {
   Activity, Eye, ArrowRight, BookMarked, Backpack, Flame, Gem, Gift, Grid2X2, Hourglass,
-  ScrollText, Settings2, Sparkles, Sword, Swords, Zap,
+  ScrollText, Settings2, Sparkles, Zap,
 } from 'lucide-react';
-import { towerWorldLimit, towerWorldLimitHint } from '../../engine/combat/runRules';
+import { towerWorldLimit } from '../../engine/combat/runRules';
 import { towerChallengeLabel, towerPowerBlock } from '../../engine/towerAutoEngine';
 import { ARENA_UNLOCK_REALM } from '../../data/arena';
 import { inkSynth } from '../../audio/inkSynth';
@@ -138,15 +138,13 @@ export function HubMountain({
   );
   const riteLabel = goal.minor ? '境内冲关' : goal.requiresAscension ? '飞升上界' : goal.requiresLightning ? '渡劫破境' : '凝气破境';
 
-  const { currentWave, enabled } = state.towerAuto;
   const worldLimit = towerWorldLimit(state.ascensionCount > 0, state.immortalRank);
-  const atWorldLimit = state.bestTowerWave >= worldLimit;
   const powerBlock = towerPowerBlock(state.towerAuto, state.bestTowerWave, worldLimit);
   const onboarding = useOpening();
   // Until the first hand action, an empty journey needs only the breath control.
   // Old records, pending decisions and explicit tracking always use the full reader.
   const firstBreath = tracking === 'main' && !meditationMastered(state) && !goal.ready &&
-    !state.realmIndex && !state.bestTowerWave && !Object.keys(state.mainQuest).length &&
+    !state.realmIndex && !state.reincarnationCount && !state.ascensionCount && !state.bestTowerWave && !Object.keys(state.mainQuest).length &&
     !state.pendingOfflineSummary && !onboarding.dismissed && !onboarding.towerAttempt;
   const [reader, setReader] = useState<typeof import('./mountainGuide')>();
   const [failed, setFailed] = useState(false);
@@ -205,7 +203,7 @@ export function HubMountain({
   }
 
   function trackedGoal(): [string,string,()=>void] | null {
-    if (firstBreath && !onboarding.pendingConfirmation) return ['轻点丹田，吐纳一次', '灵气能冲开穴位', handleMeditate];
+    if (firstBreath && !onboarding.pendingConfirmation) return ['点一下「吐纳引气」', '攒下灵气，冲开第一穴', handleMeditate];
     if (failed) return ['重读仙途', '暂时未能展开', () => setFailed(false)];
     if (!reader) return null;
     const { destination, titleFor, detailFor, guideFor } = reader;
@@ -400,7 +398,7 @@ export function HubMountain({
             else onOpenSheet('shell:gates');
           }}>上界仙阶</button>
         )}
-        <div className="hub-dantian-core" data-first={firstBreath && !onboarding.dismissed || undefined}>
+        <div className="hub-dantian-core" data-first={firstBreath && !sheet || undefined}>
           {temperPulse > 0 && <span key={temperPulse} className="hub-temper-shockwave" aria-hidden="true" />}
 
           <CloudSeat state={state} breath={breath}
@@ -442,7 +440,7 @@ export function HubMountain({
         {(!early || primary?.system === 'meridian' && primary.anchor !== 'dantian') && visibleLandmarks.includes('meridian') &&
           <button type="button" data-hub-entry="meridian" className={`hub-landmark${meridianSignal ? ' is-focus' : ''}`}
             title={meridianSignal ? `经脉气海 · ${meridianSignal.label}` : '经脉气海'}
-            style={{ '--lx': '22%', '--ly': '44%' } as CSSProperties} onClick={() => onEnterScene('meridian')}>
+            style={{ '--lx': '22%', '--ly': '44%' } as CSSProperties} onClick={early && pursuit ? pursuit[2] : () => onEnterScene('meridian')}>
             <Peak kind="meridian" />
             <span className="hub-landmark-icon" aria-hidden="true"><Activity size={16} /></span>
             <span className="hub-landmark-name">经脉气海</span>
@@ -450,7 +448,7 @@ export function HubMountain({
           </button>}
         {peaks.map(([id, label, x, y]) => early && primary?.system === id && state.unlockedSystems.includes(id) &&
           <button key={id} data-hub-entry={id} className={`hub-landmark peak-${id}`} style={{'--lx': x+'%', '--ly': y+'%'} as CSSProperties}
-            onClick={() => onEnterScene(id)}><Peak kind={id}/><span>{label}</span></button>)}
+            onClick={pursuit?.[2] ?? (() => onEnterScene(id))}><Peak kind={id}/><span>{label}</span></button>)}
       </nav>
       {sheet === 'shell:dao-paths' && (
         <Suspense fallback={<span role="status">展开破境总览…</span>}>
@@ -461,6 +459,7 @@ export function HubMountain({
         <InkSheet id="shell:mountain-gates" title="游历山门">
           <Suspense fallback={<p role="status">展开山门帖…</p>}>
              {early && <nav className="mountain-routes" aria-label="往事">
+              {!worldSignal && <button data-hub-entry="world" onClick={onOpenWorld}>山河图</button>}
               <button className="hub-mountain-stamp" onClick={() => onOpenSheet('shell:letters')}>飞鸿</button>
               <button className="hub-mountain-stamp" onClick={() => onOpenSheet('shell:chronicle')}>长生录</button>
               <button className="hub-mountain-stamp" onClick={overview}>破境条件</button>
@@ -472,6 +471,7 @@ export function HubMountain({
       )}
 
       <div className="hub-quest-dock">
+        {firstBreath && <button className="skip-breath" onClick={()=>patchOpening({dismissed:true})}>跳过引导</button>}
         {pursuit && <button type="button" data-hub-entry="quest" data-next={primary?.anchor !== 'dantian' && primary?.anchor !== 'breakthrough' ? primary?.system : undefined} className={`hub-quest-slip `}
           style={{ border: 0, minHeight: 44 }} onClick={pursuit[2]}>
           <ScrollText size={16} aria-hidden="true" />
@@ -501,26 +501,12 @@ export function HubMountain({
       <nav className="hub-fixed-dock" aria-label="灵犀坞" style={{ border: 0, background: 'linear-gradient(transparent,#08131beb 40%)', boxShadow: 'none' }}>
         <button type="button" onClick={() => onOpenSheet('shell:daobody')}><Backpack size={17} aria-hidden="true" />行囊</button>
         {early && <button type="button" data-hub-entry="gates" onClick={() => onOpenSheet('shell:mountain-gates')}><Grid2X2 size={17} />游历山门</button>}
-        {!early && state.unlockedSystems.includes('gear') && (
-          <button type="button" data-hub-entry="dock-gear" onClick={() => onEnterScene('gear')}><Sword size={17} aria-hidden="true" />藏剑阁</button>
-        )}
-        {!early && state.unlockedSystems.includes('combat') && (
-          <button type="button" data-hub-entry="dock-combat" onClick={() => onEnterScene('combat')}
-            aria-label={powerBlock ? `锁妖塔 · ${towerChallengeLabel(powerBlock.wave, powerBlock.ratio)}` : undefined}>
-            <Swords size={17} aria-hidden="true" />锁妖塔
-            {atWorldLimit ? <small title={towerWorldLimitHint(worldLimit)}>界域封顶</small>
-              : powerBlock ? <small className="is-boss" title={towerChallengeLabel(powerBlock.wave, powerBlock.ratio)}>破关 {powerBlock.wave} · {Math.round(powerBlock.ratio * 100)}%</small>
-              : enabled && state.bestTowerWave > 0 ? <small>第 {currentWave} 层</small> : null}
-          </button>
-        )}
-        {!early && state.unlockedSystems.includes('cave') && (
-          <button type="button" data-hub-entry="dock-cave" onClick={() => onEnterScene('cave')}><Grid2X2 size={17} aria-hidden="true" />洞府</button>
-        )}
-        <button type="button" data-hub-entry="world" onClick={onOpenWorld} aria-label="九州山河图"
+        {!early && reader && <reader.LaterDock state={state} onEnterScene={onEnterScene} />}
+        {(!early || worldSignal) && <button type="button" data-hub-entry="world" onClick={onOpenWorld} aria-label="九州山河图"
           aria-description={worldSignal ? '山外有急报' : undefined}>
           <ScrollText size={17} aria-hidden="true" />山河图
           {worldSignal && <i className="hub-landmark-dot is-focus" title="山外有急报" />}
-        </button>
+        </button>}
         <button type="button" onClick={() => onOpenSheet('shell:story')}>
           <BookMarked size={17} aria-hidden="true" />仙途录{questSignal && <i className="hub-landmark-dot is-focus" title="有待办" />}
         </button>

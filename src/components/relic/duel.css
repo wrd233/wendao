@@ -149,3 +149,8 @@
   font-variant-numeric: tabular-nums;
   color: #c3dacf;
 }
+.three-ways {text-align:left;margin:.5rem auto;max-width:32rem;color:#cbdfda;font: .92rem/1.6 var(--font-ui)}
+.three-ways summary {text-align:center;cursor:pointer;padding:.65rem;color:#e4d2ab;min-height:44px}
+.three-ways [data-arm] {padding:.45rem 0;border-bottom:1px solid #c8cfbe24}
+.three-ways b {font-weight:500;color:#f4d292}
+.three-ways small {display:block;color:#b0cfbf}

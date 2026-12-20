@@ -43,8 +43,11 @@ export function useReturnPath(view: ActiveView, sheet: SceneSheet | null, go: (v
       if (scroll) scroll.scrollTop = source.scroll;
       const buttons = Array.from(dialog?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
       const focus = buttons.find(button => (button.ariaLabel || button.innerText) === source.control) ??
-        buttons[source.focus] ?? document.querySelector<HTMLElement>('.arena-wrap button, #active-system');
+        (source.sheet==='shell:story' ? dialog?.querySelector<HTMLButtonElement>('[data-current-task] button:enabled, .story-sheet-tabs [aria-pressed=true]') : buttons[source.focus]) ?? document.querySelector<HTMLElement>('.arena-wrap button, #active-system');
       focus?.focus({ preventScroll: true });
+      if (focus && scroll && !scroll.contains(focus)) return true;
+      if (focus && scroll && (focus.getBoundingClientRect().top < scroll.getBoundingClientRect().top || focus.getBoundingClientRect().bottom > scroll.getBoundingClientRect().bottom))
+        focus.scrollIntoView({block:'nearest'});
       return true;
     };
     requestAnimationFrame(() => {

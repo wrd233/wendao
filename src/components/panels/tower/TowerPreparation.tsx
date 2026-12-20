@@ -275,18 +275,8 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
   const rule = getTowerSegment(floor);
   const canGo = tab === 2 ? available.includes('alchemy') : available.includes('gear');
   const dose = inkMedicine(state, floor).spent.length;
-  return <InkSheet id="combat:prepare" title={rematch ? '原地整装' : '入塔备战'} eyebrow={'第 ' + floor + ' 层 · ' + enemy.name} wide>
+  return <InkSheet id="combat:prepare" title={rematch ? '再战前换装' : '入塔备战'} eyebrow={'第 ' + floor + ' 层 · ' + enemy.name} wide>
     <div className="vt-scroll gf-kit">
-      <BuildRibbon summary={seals} hint={seals.stamps.length ? undefined : firstTry(state)?.line}/>
-      {!!readings.lines.length && <div data-sword-seals="" className="vt-script" aria-live="polite">
-        <strong>问剑</strong>
-        <div>{readings.lines.map(line => <span key={line}>{line}</span>)}</div>
-      </div>}
-      {rematch && <div className="tf-outfit">
-        <Discipline plan={plan}/>
-        <button type="button" className="ink-action" data-tower="auto" aria-pressed={plan.auto}
-          onClick={() => state.setPlan({ ...plan, auto: !plan.auto })}>{plan.auto ? '神识托管' : '本人亲控'}</button>
-      </div>}
       <div className="vt-power">
         <strong>{art.name} · {artName(plan)}</strong>
         <span>一击 {formatNumber(player.attack)}</span><span>气血 {formatNumber(player.hp)}</span>
@@ -301,15 +291,27 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
         </button>
       </div>}
 
+      <details className="kit-depth"><summary>招式与配合 · {art.skill}</summary>
+      <BuildRibbon summary={seals} hint={seals.stamps.length ? undefined : firstTry(state)?.line}/>
+      {!!readings.lines.length && <div data-sword-seals="" className="vt-script" aria-live="polite">
+        <strong>问剑</strong>
+        <div>{readings.lines.map(line => <span key={line}>{line}</span>)}</div>
+      </div>}
       <p>战技「{art.skill}」{SKILL_HINTS[plan.form]}
         {enemy.boss && (floor === 5 ? '白尖临身时化解，红弧合拢前极闪。' : DOMAIN_HINTS[enemy.domainId - 1])}</p>
+      </details>
+      {rematch && <div className="tf-outfit">
+        <Discipline plan={plan}/>
+        <button type="button" className="ink-action" data-tower="auto" aria-pressed={plan.auto}
+          onClick={() => state.setPlan({ ...plan, auto: !plan.auto })}>{plan.auto ? '神识托管' : '本人亲控'}</button>
+      </div>}
       <div className="vt-tabs" role="group" aria-label="战备">
         {['法宝', '功法', '战备丹'].map((name, n) => <button key={name} type="button" aria-pressed={tab === n}
           onClick={() => select(n)}>{name}</button>)}
       </div>
       <div className="sheet-actions">
         <button type="button" className="ink-primary" data-tower="ready" onClick={ready}>
-          {rematch ? '整装再战 · 第 ' + floor + ' 层' + (dose ? ' · 用丹 ' + dose + ' 枚' : '') : '整装 · 回第 ' + floor + ' 层'}
+          {rematch ? '整装再战 · 第 ' + floor + ' 层' + (dose ? ' · 用丹 ' + dose + ' 枚' : '') : '备好，回第 ' + floor + ' 层'}
         </button>
         {canGo && <button type="button" className="ink-action" onClick={() => navigateTo(tab === 2 ? 'alchemy' : 'gear')}>
           {tab === 2 ? '去丹房' : '去藏剑阁'}

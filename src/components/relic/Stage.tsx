@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { BridgeView } from '../BridgeView';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { inkSynth } from '../../audio/inkSynth';
 import { qualityWays24, trainingPrice24 } from '../../engine/natalCraft/growth/training';
 import { readFittedBuild } from '../../engine/natalCraft/combat/fitted';
@@ -21,12 +22,15 @@ import { journey } from '../journeySession';
 import { useSceneUi } from '../layout/SceneUi';
 import './stage.css';
 type Quote = Extract<ReturnType<typeof api.previewOriginalAction23>, { ok: true }>;
+const ThreeWays=lazy(()=>import('./ThreeWays'));
+const Routes=lazy(()=>import('./Routes'));
+const Custody=lazy(()=>import('./Routes').then(m=>({default:m.Custody})));
 type Page = '归鞘' | '温养' | '器传' | '自由炼器' | '立契' | '雷痕';
 const seal = (o: Piece) =>
   ['◈', '◇', '✧', '◉', '❖'][Array.from(o.id).reduce((h, v) => h + v.charCodeAt(0), 0) % 5];
 const bamboo = 'relic_wooden_sword';
 export default function Stage({ inspect, climb }: { inspect: (id: string) => void; climb: () => void }) {
-  const { sheet, guide } = useSceneUi();
+  const { sheet, guide, memory } = useSceneUi();
   // On an immediate first visit, imports can cross the worker's initial claim.
   // Repeat the existing warm-up for completed same-origin chunks only.
   useEffect(() => {
@@ -45,6 +49,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
     else workers.addEventListener('controllerchange', warm, { once: true });
     return () => workers.removeEventListener('controllerchange', warm);
   }, []);
+  const [hunting,hunt]=useState(false);
   const [coach, teach] = useState(false);
   useEffect(() => {
     if (!coach || sheet || guide) return;
@@ -60,7 +65,8 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
   const state = useWorldStore();
   const book = api.listOriginals23();
   const incoming = useOpening().inspectId;
-  const [choice, pick] = useState<string>();
+  const [choice, pick] = useState<string|undefined>(()=>memory.current.get('exact-original') as string|undefined);
+  useEffect(()=>{memory.current.delete('exact-original')},[memory]);
   useEffect(() => {
     if (incoming) {
       const options = book.items.filter((x) => x.species === incoming);
@@ -147,6 +153,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
   };
   function choose(x: Piece) {
     open('归鞘');
+    hunt(false);
     pick(x.id);
     write('');
     inkSynth.play({ kind: 'draw' });
@@ -312,6 +319,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
         >
           <span className="moon" />
           <Portrait o={o} bound={bound} />
+          {o.aspect27 && <span className="aspect-inscription">{bodyTrait(species,'ordinary',o.aspect27)}</span>}
           <span className="stamp">
             {seal(o)} {mark(o)}
           </span>
@@ -480,6 +488,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                 <button className="main" onClick={primary}>
                   {owned ? (worn ? '温养' : '试穿') : '器传'}
                 </button>
+                {owned && worn && (o.enhance??0)<5 && <button data-quick-growth onClick={()=>quote('强化 · '+nameOf(o),{type:'growth',action:{kind:'enhance',objectId:id}})}>强化一重</button>}
                 {o.installed && (
                   <small>
                     {o.installed.shape.payload === 'native'
@@ -646,7 +655,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
             {page === '立契' && (
               <>
                 <div className="oath">以此身　伴此器</div>
-                <p>{bound ? '契印相连。卸下可留契，解契则止。' : '筑基后，携它出战，方可结契。'} </p>
+                <p>{bound ? '契印相连。卸下可留契，解契则止。' : '筑基后，携它出战，方可结契。日后可解契或改契，卸下仍留契。'} </p>
                 <button
                   className="main"
                   data-relic-bind={!bound && !book.contract ? true : undefined}
@@ -672,7 +681,16 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                   {o.bonded && !bound ? '曾结本命契。' : ''}
                   {scars.length ? '留痕 ' + scars.length + ' 道。' : ''}
                 </p>
+                {(['item','compare','vault','legacy','hunt'] as const).map(view=>
+                  <BridgeView key={view} q={{view,objectId:id}} onSelect={key=>{const x=book.items.find(i=>i.id===key);if(x)choose(x)}}/>)}
                 <Annals key={id} o={o} replay={replay} />
+                <button onClick={()=>open('归鞘')}>回看{nameOf(o)} · {mark(o)}</button>
+                <button aria-expanded={hunting} onClick={()=>hunt(!hunting)}>{hunting?'收起去处':'寻器与余位'}</button>
+                <Suspense fallback={<p>正翻阅器谱…</p>}>
+                  {hunting && <Routes piece={o}/>}
+                  {owned && <Custody piece={o} quote={quote}/>}
+                  {owned && !worn && current && <ThreeWays floor={scenario().floor} keeper={current} source={o} quote={quote}/>}
+                </Suspense>
                 {pupil && (
                   <p>
                     {o.owner === 'self' ? '借给了' : '赠给了'}
@@ -748,6 +766,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
             )}
             {page === '雷痕' && (
               <>
+                <BridgeView q={{view:"thunder",objectId:id}}/>
                 <p>同一真身跨世共九次机缘。暂缓占一次，舍弃不补。</p>
                 {scars.length > 0 && (
                   <details>

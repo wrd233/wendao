@@ -24,7 +24,7 @@ interface Layout {
   tip: ReturnType<typeof placeTip>;
 }
 
-const counters = '.zz h2,.zz h2 + p,.zz nav,.trial-battle h3,[data-trial],.trial-reading,.tf-result h3,[data-meter],[data-sword-intent],.wj-posture,.wj-slip-cost,.wj-slip-stats,.wj-energy,.wj-end';
+const counters = '.echo-head,.echo-actions,.trial-drops,.trial-gains,.tf-actions,.vt-foe,.pulse-read > span,.zz h2,.zz h2 + p,.zz nav,.trial-battle h3,[data-trial],.trial-reading,.tf-result h3,[data-meter],[data-sword-intent],.wj-posture,.wj-slip-cost,.wj-slip-stats,.wj-energy,.wj-end';
 const controls = 'button,a[href],summary,select,input,textarea,[tabindex],[role=button]';
 const bounds = (el: Element) => el.getBoundingClientRect();
 
@@ -83,6 +83,17 @@ function Lantern({ scope, step, title, hint, selector, onNext, onSkip, passive, 
   const [layout, setLayout] = useState<Layout>();
   const tip = useRef<HTMLDivElement>(null);
   const cut = useId();
+  useLayoutEffect(() => {
+    if (!passive || !onSkip) return;
+    const close = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !tip.current?.checkVisibility()) return;
+      if (document.querySelector('dialog[open]') && !tip.current.closest('dialog[open]')) return;
+      e.preventDefault();
+      onSkip();
+    };
+    document.addEventListener('keydown', close);
+    return () => document.removeEventListener('keydown', close);
+  }, [passive, onSkip]);
   const reading = !!onNext;
 
   useLayoutEffect(() => {
@@ -172,7 +183,7 @@ function Lantern({ scope, step, title, hint, selector, onNext, onSkip, passive, 
   return <div className="sd-spot" data-coach={step} data-selector={selector}
     data-slip={slip} data-passive={passive || undefined} style={{ visibility: layout ? 'visible' : 'hidden' }}>
     {layout && frame && <>
-      {!passive && <svg className="sd-spot-shade" aria-hidden="true">
+      {(!passive || onSkip) && <svg className="sd-spot-shade" aria-hidden="true">
         <defs>
           <mask id={cut} maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
             <rect width="100%" height="100%" fill="white" />
@@ -180,7 +191,7 @@ function Lantern({ scope, step, title, hint, selector, onNext, onSkip, passive, 
             <rect {...frame} rx="9" fill="black" />
           </mask>
         </defs>
-        <rect width="100%" height="100%" fill="#02090d" fillOpacity=".77" mask={'url(#' + cut + ')'} />
+        <rect width="100%" height="100%" fill="#02090d" fillOpacity={passive ? .62 : .77} mask={'url(#' + cut + ')'} />
       </svg>}
       <div className="sd-spot-frame" style={rectStyle(frame)}>
         {onNext && <SwordChoice data-sword="tutorial-look" tabIndex={-1}

@@ -54,7 +54,7 @@ export function TrialReading({view}: {view:Preview}) {
   return <div className="trial-reading" data-preview={view.id}>
     <div>{changes.mechanisms.map(({key, from, to}) =>
       <span key={key} data-loss={to < from}>{to > from ? '↑' : '↓'} {marks[key]} </span>)}
-      {main.map(row => row && <span key={row.label} data-loss={row.down}>{row.label} {row.before} → {row.after} </span>)}</div>
+      {main.map(row => row && <span key={row.label} data-loss={row.down}>{row.down?'降':'升'} · {row.label} {row.before} → {row.after} </span>)}</div>
     <details>
       <summary>仍用{ARTS[after.tower.form].name} · 第 {after.tower.floor} 层得失</summary>
       {after.favoredForm && after.favoredForm !== after.tower.form && <p>契合{ARTS[after.favoredForm].name}，可在塔前另换兵形。</p>}
