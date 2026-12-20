@@ -1,5 +1,10 @@
 /** Scene-only scalar projection. No visual/text edits, forecasts of a hidden drop or synthetic ownership. */
 import {isStock,stocks,ore,matrix,type Stock} from '../../data/natalCraft/lifetimeGrowth/templates';
+import {HERB_MAP} from '../../data/herbs';
+import {readMaterialRoutes25} from '../../engine/battleRewards/sources25';
+import {readArenaRoutes27} from '../../engine/hunt27/arenaRoutes';
+import {sourceKey26} from '../../engine/natalCraft/research/fitted26';
+import {nextAction} from '../../engine/nextAction';
 import {ARENA_UNLOCK_REALM} from '../../data/arena';
 import {readLifetime,body23} from '../../engine/natalCraft/lifetime/core';
 import {readStudy26} from '../../engine/natalCraft/research/study26';
@@ -9,7 +14,7 @@ import {fieldSpecies28,fieldKinds28,quoteTrail28,type TrailKind28} from '../../e
 import {forgeCost27} from '../../engine/hunt27/encounters';
 import {towerRelicFloor,eligibleMissedFourth} from '../../engine/battleRewards/tower';
 import {readRecovery27,readHuntCapacity27} from '../../engine/battleRewards/recovery27';
-import {inkMedicine,openInkFloor,towerRegion} from '../../engine/towerFusion';
+import {inkMedicine,towerRegion} from '../../engine/towerFusion';
 import {hasIssuedTower23,loadFieldRules28} from '../towerActions';
 import {isBattleActive} from '../../engine/combat/battleActivity';
 import {huntBusy27,type HuntHost27} from './track';
@@ -18,11 +23,11 @@ type Fact=string|number|boolean;
 export type HuntRow28={id:string;kind:'source';objectId?:string;itemId:string;floor?:number;facts:Record<string,Fact>;
  actions:{id:string;kind:'track'|'navigate';enabled:boolean;reason?:string;confirm?:boolean}[]};
 type Host={getState:()=>HuntHost27};
-const target28={tower:['combat','tower-enter'],gear:['gear','gear-inspect'],patrol:['combat','tower-imprint'],
+const target28={tower:['combat','tower-enter'],gear:['gear','gear-inspect'],patrol:['combat',''],sweep:['combat','tower-imprint'],bazaar:['market','market-bazaar'],
  arena:['arena','arena-ladder'],market:['market','market-gacha'],codex:['codex','codex-synthesis'],cave:['cave','cave-seed'],
- letters:['clones','clone-notices'],chapter:['quest','quest-main']} as const;
+ letters:['clones','clone-notices'],chapter:['','shell:story'],choice:['','shell:curated']} as const;
 const id=(subject:string,source:string,index:string|number='')=>'hunt|'+encodeURIComponent(subject)+'|'+source+'|'+index;
-function row(subject:string,k:Stock,source:string,target:keyof typeof target28,available:boolean,reason:string|null,facts:Record<string,Fact>={},
+function row(subject:string,k:string,source:string,target:keyof typeof target28,available:boolean,reason:string|null,facts:Record<string,Fact>={},
  floor?:number,index:string|number='',action:'track'|'navigate'='navigate',confirm=false):HuntRow28{
  const rid=id(subject,source,index),[system,guide]=target28[target];
  return {id:rid,kind:'source',itemId:k,...(subject!==k&&{objectId:subject}),...(floor!==undefined&&{floor}),
@@ -31,8 +36,8 @@ function row(subject:string,k:Stock,source:string,target:keyof typeof target28,a
 }
 function speciesRows28(s:HuntHost27,k:Stock,subject:string,detail:boolean):HuntRow28[]{
  const result:HuntRow28[]=[],exact=towerRelicFloor(k),mat=ore[k],ledger=readLifetime(s);
- const current=subject===k?ledger.items.find(o=>o.species===k&&body23(o)):ledger.items.find(o=>o.id===subject);
- const brief={pattern:k,blank:matrix[k],body:current?body23(current):false,
+ const originals=ledger.items.filter(o=>o.species===k), held=originals.filter(body23),current=subject===k?undefined:originals.find(o=>o.id===subject);
+ const brief={pattern:k,blank:matrix[k],studyHand:sourceKey26(k)??'none',heldCount:held.length,body:current?body23(current):held.length>0,
   actualOrigin:current?.source??'unknown',aspectKnown:!!current&&current.source!=='unknown',...(current&&current.source!=='unknown'&&{aspect:current.aspect27??0}),
   // Effect vocabulary is public; no future object's hidden aspect is sampled. A held ordinary
   // object does not retrospectively acquire a mark merely because its species has two variants.
@@ -47,13 +52,13 @@ function speciesRows28(s:HuntHost27,k:Stock,subject:string,detail:boolean):HuntR
    enemy:towerRegion(f).enemy,firstOnly:true,repeatOriginal:false,minBodiesOnWin:why===null?1:0,
    count:why===null?1:0,cost:0,costUnit:'stones',nextFloor:s.bestTowerWave+1,
    ...(cap&&{capacityFree:cap.free,capacityRequired:cap.required}),risk:'must-win-and-save'},f));
- }else result.push(row(subject,k,'birth','gear',!!current&&body23(current),current&&body23(current)?null:'no-held-body',
-  {...brief,stage:'starting-body-not-repeatable',count:current&&body23(current)?1:0,cost:0,costUnit:'stones'}));
+ }else result.push(row(subject,k,'birth','gear',held.length>0,held.length?null:'no-held-body',
+  {...brief,stage:'starting-body-not-repeatable',count:held.length,cost:0,costUnit:'stones'}));
  if(!detail)return result;
  for(const kind of fieldKinds28){
   const q=quoteTrail28(s,k,kind),pills=inkMedicine(s,q.floor).spent;
   result.push(row(subject,k,kind,'tower',q.ready,q.reason,{...brief,stage:q.branch,clue:q.clue,enemy:q.enemy,
-   cost:q.seconds,costUnit:'earned-patrol-seconds',patrolProgress:q.progress,
+   cost:q.seconds,costUnit:'earned-patrol-seconds',patrolProgress:q.progress,...(q.seconds&&{expiresInSeconds:300-q.progress}),
    forgoneAtFullCycleStones:q.forgoneStones,forgoneAtFullCycleDao:q.forgoneDao,fullCycleSeconds:300,
    count:1,skilledMax:q.seconds?2:3,pillsOnLaunch:pills.join(','),repeat:q.branch==='earned-patrol',
    risk:'lose-battle-time-and-consumed-pills',nextFloor:s.bestTowerWave+1},q.floor,'','track',q.seconds>0));
@@ -72,48 +77,70 @@ function speciesRows28(s:HuntHost27,k:Stock,subject:string,detail:boolean):HuntR
    const why=yes?null:r.state==='paid'||r.state==='held'?'entitlement-exhausted':
     r.state==='unproven'?'legacy-unknown':r.gate?.blocked==='original-capacity'?'original-capacity':'gate-locked';
    const where=r.channel.startsWith('arena-')?'arena':r.channel==='synthesis'?'codex':
-    ['market-draw','shard-exchange','bazaar-stock','old-choice'].includes(r.channel)?'market':
-    r.channel==='clone-auction'?'letters':r.channel==='lineage-return'?'gear':'tower';
-   const channelKey=r.enemy??r.floor??'';
+    ['market-draw','shard-exchange'].includes(r.channel)?'market':r.channel==='bazaar-stock'?'bazaar':
+    r.channel==='old-choice'?'choice':r.channel==='side-quest'?'chapter':
+    ['clone-fragments','clone-auction'].includes(r.channel)?'letters':r.channel==='lineage-return'?'gear':
+    r.channel==='sweep'?'sweep':'tower';
+   const native=r.gate??{},key=['objectId','questId','eventId','recipeId','optionId','sku'].map(n=>native[n])
+     .find(v=>typeof v==='string'),channelKey=String(key??r.enemy??r.floor??'');
+   if(subject!==k&&typeof native.objectId==='string'&&native.objectId!==subject)continue;
    result.push(row(subject,k,r.channel,where,yes,why,{...brief,stage:r.state,
-     sourceAction:r.action,...(r.enemy&&{enemy:r.enemy}),...(r.probability!==null&&{conditionalProbability:r.probability}),
+     sourceAction:r.action,...(key!==undefined&&{binding:String(key)}),...(r.enemy&&{enemy:r.enemy}),...(r.probability!==null&&{conditionalProbability:r.probability}),
      ...(r.cost&&Object.fromEntries(Object.entries(r.cost).map(([n,v])=>['cost.'+n,v]))),
      risk:r.channel==='sweep'?'opportunity-not-a-certain-drop':r.channel.startsWith('arena-')?'full-eligible-victory':'native-conditions',
      repeatsExactOriginal:false,...(r.channel.startsWith('arena-')&&{realmGate:ARENA_UNLOCK_REALM})},r.floor,channelKey));
  }
- const herbs=source.materialSources;
+ result.push(...materialRows(s,subject,k,mat,source.materialSources,source.arenaMaterials));
+ for(const current of (subject===k?originals:originals.filter(o=>o.id===subject))){
+   const worn=Object.values(ledger.slots).find(uid=>uid&&uid!==current.id);
+   const lesson=worn?readStudy26(s,worn,current.id):null;
+   result.push(row(subject,k,'named-original','gear',body23(current),body23(current)?null:'not-held-body',
+     {objectId:current.id,actualOrigin:current.source,observed:current.phase,aspectKnown:current.source!=='unknown',...(current.source!=='unknown'&&{aspect:current.aspect27??0}),ownedBy:current.owner??'none',
+     holder:current.holder??'none', ...(lesson?.source&&{canStudy:lesson.source.canLearn}),risk:'no-new-object-on-navigation'},undefined,current.id));
+   result[result.length-1].objectId=current.id;
+ }
+ return result;
+}
+function materialRows(s:HuntHost27,subject:string,k:string,mat:string,herbs=readMaterialRoutes25(s,mat),arena=readArenaRoutes27(s,mat)){
+ const result:HuntRow28[]=[];
  if(herbs){
    for(const z of herbs.frontier)result.push(row(subject,k,'gather','tower',z.open&&z.unpaid&&z.storable&&z.ifWonNow.max>0,
      !z.open?'gate-locked':!z.unpaid?'entitlement-exhausted':!z.storable?'unsafe-material-capacity':'not-a-current-source',
      {material:mat,count:z.ifWonNow.min,max:z.ifWonNow.max,observed:z.basis,cost:0,costUnit:'stones',enemy:z.enemy},z.floor,z.floor));
    for(const p of herbs.patrol)result.push(row(subject,k,'patrol','patrol',true,null,
-     {material:mat,count:p.count,cost:p.seconds,costUnit:'patrol-seconds',remainingSeconds:p.remaining,active:p.active,repeat:true},p.floor,p.floor));
-   if(herbs.sweep)result.push(row(subject,k,'offline-material','patrol',true,null,{material:mat,count:0,conditional:true,
+     {material:mat,control:'[data-ward-select],[data-ward-set]',count:p.count,cost:p.seconds,costUnit:'patrol-seconds',remainingSeconds:p.remaining,active:p.active,repeat:true},p.floor,p.floor));
+   if(herbs.sweep)result.push(row(subject,k,'offline-material','sweep',true,null,{material:mat,count:0,conditional:true,
     nextPaidSweep:herbs.sweep.nextOpportunity,repeat:true,risk:'shared-material-pool'},herbs.sweep.imprint));
    if(herbs.crop.alreadyGrowing)result.push(row(subject,k,'growing-crop','cave',true,null,{material:mat,observed:'planted',
     growthWork:herbs.crop.growthWork,risk:'harvest-when-mature'}));
    for(const x of herbs.letters)result.push(row(subject,k,'material-letter','letters',true,null,{material:mat,count:x.count,
      cost:-x.stoneDelta,costUnit:'net-stones',observed:x.eventId},undefined,x.serial));
  }
- for(const a of source.arenaMaterials)result.push(row(subject,k,'arena-material','arena',a.ready,a.reason,{material:mat,count:a.count,
+ for(const a of arena)result.push(row(subject,k,'arena-material','arena',a.ready,a.reason,{material:mat,count:a.count,
    enemy:a.masterId,cost:a.stones,costUnit:'stones-from-winning-purse',gross:a.gross,observed:a.pacts.join(','),stock:a.stock,
    risk:'paid-only-on-signed-win'},undefined,a.masterId));
- if(current){
-   const worn=Object.values(ledger.slots).find(uid=>uid&&uid!==current.id);
-   const lesson=worn?readStudy26(s,worn,current.id):null;
-   result.push(row(subject,k,'named-original','gear',body23(current),body23(current)?null:'not-held-body',
-     {objectId:current.id,actualOrigin:current.source,observed:current.phase,aspect:current.aspect27??0,ownedBy:current.owner??'none',
-     holder:current.holder??'none', ...(lesson?.source&&{canStudy:lesson.source.canLearn}),risk:'no-new-object-on-navigation'}));
- }
  return result;
 }
 export function readHuntRoutes28(s:HuntHost27,subject?:string){
  const direct=typeof subject==='string'?readLifetime(s).items.find(o=>o.id===subject)?.species:undefined;
  const k=subject&&isStock(subject)?subject:direct&&isStock(direct)?direct:null;
- const rows=subject?k?speciesRows28(s,k,subject,true):[]:fieldSpecies28.flatMap(i=>speciesRows28(s,i,i,false));
- // Collision-free state stamp over the relevant rows AND their authority. No timestamp, future roll or private save is exported.
- const revision=JSON.stringify([s.saveEpoch,s.reincarnationCount,s.ascensionCount,s.saveStatus,s.towerInk.bouts,s.bestTowerWave,
-   s.realmIndex,s.pendingDestinyChoices.length,!!s.tribulation,!!s.refiningTrial,!!s.ascensionTrial,s.relicLifetime?.rev??0,rows]);
+ const rows=subject?k?speciesRows28(s,k,subject,true):Object.hasOwn(HERB_MAP,subject)?materialRows(s,subject,subject,subject):[]:fieldSpecies28.flatMap(i=>speciesRows28(s,i,i,false));
+ if(subject&&(k||Object.hasOwn(HERB_MAP,subject))){
+  const step=nextAction(s).primary,t=step?.system??'',guide=step?.anchor??step?.sheet??'';
+  if(step&&(t||guide)){
+   const main=row(subject,k??subject,'back-to-main','chapter',true,null,{target:t,guide,observed:step.reason,
+    cost:0,costUnit:'stones',count:0,risk:'navigation-only'});
+   rows.push(main);
+  }
+ }
+
+ // Stable, exact row dependencies. Do not copy every UI/constant word into an O(n*string) revision.
+ // The query is re-derived on act; key resource swaps must invalidate a quote even if it stays affordable.
+ const revision=JSON.stringify([s.saveEpoch,s.reincarnationCount,s.ascensionCount,s.saveStatus,s.towerInk.bouts,
+   s.bestTowerWave,s.realmIndex,s.spiritStones,s.herbs,s.pendingDestinyChoices.length,!!s.tribulation,!!s.refiningTrial,
+   !!s.ascensionTrial,s.relicLifetime?.rev??0,...rows.map(r=>[r.id,r.objectId,r.floor,r.actions[0].enabled,
+    r.facts.reason,r.facts.stage,r.facts.observed,r.facts.count,r.facts.patrolProgress,r.facts.remainingSeconds,
+    r.facts.conditionalProbability,r.facts['cost.stones'],r.facts.cost,r.facts.target,r.facts.guide])]);
  return {revision,rows};
 }
 export async function actHuntRoute28(host:Host,rowId:string,actionId:string,confirmed=false){
@@ -132,5 +159,5 @@ export async function actHuntRoute28(host:Host,rowId:string,actionId:string,conf
      return {ok:false,reason:'stale'};
    if(!fields.bookTrail28(live,r.itemId as Stock,r.facts.source as TrailKind28))return {ok:false,reason:'stale'};
  }
- return {ok:true,target:String(r.facts.target),guide:String(r.facts.guide),...(r.objectId&&{objectId:r.objectId}),...(r.floor!==undefined&&{floor:r.floor})};
+ return {ok:true,...(r.facts.target&&{target:String(r.facts.target)}),...(r.facts.guide&&{guide:String(r.facts.guide)}),...(r.objectId&&{objectId:r.objectId}),...(r.floor!==undefined&&{floor:r.floor})};
 }

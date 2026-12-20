@@ -11,19 +11,19 @@ import type {TowerActions} from '../towerActions';
 
 type Stage=GameState&{saveEpoch:number;beginInk:TowerActions['beginInk']};
 type Opened={kind:TrailKind28;species:Stock;floor:number;branch:string;epoch:number;life:number;era:number;bout:number;
-  closing:number;at:number;stock:number;cost:number;key:Stage['beginInk']};
+  closing:number;at:number;worldAt:number;worldEnd:number;stock:number;cost:number;key:Stage['beginInk']};
 const next=new WeakMap<Stage['beginInk'],Opened>();
 export function bookTrail28(s:Stage,species:Stock,kind:TrailKind28){
   const q=quoteTrail28(s,species,kind);if(!q.ready)return false;
-  const at=Date.now();
+  const at=Date.now(),worldAt=s.lives?.elapsed??0,remaining=300-q.progress;
   next.set(s.beginInk,{kind,species,floor:q.floor,branch:q.branch,epoch:s.saveEpoch,life:s.reincarnationCount,era:s.ascensionCount,
-    bout:s.towerInk.bouts,at,closing:q.seconds?at+(300-q.progress)*1000:Infinity,stock:q.owned,cost:q.seconds,key:s.beginInk});
+    bout:s.towerInk.bouts,at,closing:at+remaining*1000,worldAt,worldEnd:worldAt+remaining,stock:q.owned,cost:q.seconds,key:s.beginInk});
   return true;
 }
 export function cancelTrail28(s:Stage){next.delete(s.beginInk);}
 function belongs(q:Opened,s:Stage){
   return q.key===s.beginInk&&s.saveEpoch===q.epoch&&s.reincarnationCount===q.life&&s.ascensionCount===q.era&&
-    (!q.cost||Date.now()>=q.at&&Date.now()<q.closing);
+    (!q.cost||Date.now()>=q.at&&Date.now()<q.closing&&(s.lives?.elapsed??0)>=q.worldAt&&(s.lives?.elapsed??0)<q.worldEnd);
 }
 export function issueTrail28(s:Stage,floor:number){
   const q=next.get(s.beginInk);if(!q)return;
@@ -37,16 +37,22 @@ export function witnessedTechnique28(arena:ArenaState) {
   // Mode toggling or waving a stick while an autoplay counter happened is not manual defence.
   // Correlate encounters with the active controller at the actual response. The evaded hit
   // itself must exist; finishing at full HP after regeneration is *not* a no-damage witness.
-  let manual=!arena.setup.auto, handled=false, lastIntent=-Infinity, i=0;
+  let manual=!arena.setup.auto, handled=false, guard=-Infinity, dash=-Infinity, i=0;
+  let guardRequest=-Infinity,dashRequest=-Infinity;
   for(const h of arena.log){
     while(i<inputs.length&&inputs[i].tick<=h.tick){
       const entry=inputs[i++],u=entry.input;
-      if(u.type==='mode'){manual=u.mode==='manual';lastIntent=-Infinity;}
-      else if(u.type==='point'||u.type==='guard'||u.type==='dash'||u.type==='move'&&(u.x!==0||u.y!==0)){
-        manual=true;lastIntent=entry.tick;
-      }
+      if(u.type==='mode'){
+        manual=u.mode==='manual';guard=-Infinity;dash=-Infinity;guardRequest=-Infinity;dashRequest=-Infinity;
+      }else if(u.type==='guard')guardRequest=entry.tick;
+      else if(u.type==='dash')dashRequest=entry.tick;
+      else if(u.type==='point'||u.type==='move'&&(u.x!==0||u.y!==0))manual=true;
     }
-    if(manual&&h.tick-lastIntent<=120&&['极闪','化解','避'].includes(h.kind))handled=true;
+    // Accept the actual native cast, not an ignored input during cooldown. An unrelated
+    // '避' is also logged when a monster simply misses a stationary hero. It pays no skill premium.
+    if(h.kind==='护弧'&&h.tick===guardRequest){manual=true;guard=h.tick;}
+    if(h.kind==='闪'&&h.tick===dashRequest){manual=true;dash=h.tick;}
+    if(manual&&(h.kind==='化解'&&h.tick-guard<29||['极闪','闪避'].includes(h.kind)&&h.tick-dash<17))handled=true;
   }
   return !handled?0:arena.log.some(h=>h.kind==='来'&&h.actual>0)?1:2;
 }
