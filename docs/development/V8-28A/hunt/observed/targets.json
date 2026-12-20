@@ -1,0 +1,59 @@
+[
+  {
+    "scenario": "pure-first-life",
+    "subjects": 13,
+    "answers": 214,
+    "navigable": 20,
+    "gaps": {
+      "gate-locked": 168,
+      "opponent-locked": 10,
+      "realm": 2,
+      "scene-locked": 2,
+      "unknown-pattern": 12
+    },
+    "to": {
+      "combat": 7,
+      "meridian": 13
+    },
+    "economyMutations": 0
+  },
+  {
+    "scenario": "advanced-history-with-missing-entry-flags",
+    "subjects": 13,
+    "answers": 233,
+    "navigable": 40,
+    "gaps": {
+      "already-enough": 3,
+      "entitlement-exhausted": 33,
+      "gate-locked": 130,
+      "legacy-unknown": 4,
+      "materials": 2,
+      "scene-locked": 9,
+      "unknown-pattern": 12
+    },
+    "to": {
+      "combat": 27,
+      "meridian": 13
+    },
+    "economyMutations": 0
+  },
+  {
+    "scenario": "funded-known-recipes-and-open-scenes",
+    "subjects": 13,
+    "answers": 233,
+    "navigable": 64,
+    "gaps": {
+      "already-enough": 10,
+      "entitlement-exhausted": 33,
+      "gate-locked": 122,
+      "legacy-unknown": 4
+    },
+    "to": {
+      "combat": 23,
+      "gear": 20,
+      "market": 8,
+      "meridian": 13
+    },
+    "economyMutations": 0
+  }
+]

@@ -54,9 +54,12 @@ node docs/development/V8-28A/hunt/verify.mjs
 node docs/development/V8-28A/hunt/verify.mjs --full
 node docs/development/V8-28A/hunt/verify.mjs --check
 node docs/development/V8-28A/hunt/verify.mjs --negative
+node docs/development/V8-28A/hunt/targets.mjs --check
 npx --no-install vitest run src/store/hunt27 src/engine/hunt27 src/store/towerActions.test.ts
 node docs/development/V8-27A/catalog/audit.mjs
 node docs/development/V8-27A/arena/audit.mjs
 ```
 
 默认重跑生产三遇、15 个边界。full 加入 64 世界×两臂 + 原 64×4 重建，接受可选的仓外空目录绝对路径；不传则用临时目录。check 从三个独立已入库的 `observed/*.json` 复算，不依赖临时文件；亦可接指定的 full 输出目录。negative 向临时副本注入 8 类错误（重复地形键、伪来源、免付费、篡自然标记、把托管写成高手、朱参换草、返巡守时间、败后发奖），仅命中指定语义断言才通过。
+
+首次新档、只有进度但入口缺失的旧态、已开各境且有钱有料的控制档：逐个通过 A 适配动作并用真正 setActiveTab 验收现有入口，共 680 答（124 个可导航与 556 个精确拒绝），背包/钱包/塔权/原物变动 0。另见 observed/targets.json。它证明导航到场景和诚实缺口，不把每行等同于屏幕已出现或额外 680 次掉宝。
