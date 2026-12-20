@@ -15,7 +15,7 @@ def expand(source,prefix,mode):
             if p.is_absolute() or '..' in p.parts or '\\' in name or name in seen or (entry.external_attr>>16)&0o170000==0o120000:raise ValueError('unsafe-entry')
             seen.add(name)
             if mode=='cohort' and not (name=='world.mjs.json' or re.fullmatch(r'(?:short|long)/[0-9]+-(?:main|hunter|wander|idle)/(?:row\.json\.gz|day-(?:1|3|7|14|30)\.v21\.json\.gz)',name)):raise ValueError('unexpected-cohort-path')
-            if mode=='support' and p.parts[0] not in ('base','candidate','historical','ignore-fields','diagnostics.json','metrics.json','manifest.json'):raise ValueError('unexpected-support-path')
+            if mode=='support' and p.parts[0] not in ('base','candidate','historical','crown','ignore-fields','diagnostics.json','metrics.json','manifest.json'):raise ValueError('unexpected-support-path')
             total+=entry.file_size
             if total>100*1024**2 or entry.file_size>5*1024**2:raise ValueError('unreasonable-evidence-size')
             out=dst/prefix/p;out.parent.mkdir(parents=True,exist_ok=True);raw=z.read(entry)

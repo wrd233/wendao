@@ -7,6 +7,7 @@ import {spawnSync} from 'node:child_process'
 import {gunzipSync,gzipSync} from 'node:zlib'
 import {audit,checkRow,compactCheck} from './audit.mjs'
 import {digest} from './host.mjs'
+import {checkCrown,retainedR2} from './crown-check.mjs'
 const here=dirname(fileURLToPath(import.meta.url)),src=resolve(here,'../../../..'),fixed='7b56af1abd1c46eb0532b5cd1229b96af355169a'
 const [op='--quick',arg]=process.argv.slice(2)
 const root=arg?resolve(arg):op==='--check'?null:mkdtempSync(join(tmpdir(),'journey28-life-')),sealed=join(here,'sealed')
@@ -22,6 +23,7 @@ function sealedCheck(){
  const p=JSON.parse(readFileSync(join(sealed,'metrics.json')));const ledger=load(join(sealed,'world-facts.json.gz'));compactCheck(ledger,p);assert.equal(p.base,fixed);assert.equal(p.manifestSHA,s.manifestSHA)
  for(const ver of ['base','candidate']){const z=p.versions[ver],v=z.profiles;assert.equal(v.ret.length,6);assert.equal(v.retry.waitMs,0);assert.equal(v.firstUse.actual[1].useCredit,1)
    for(const k of ['short','long'])for(const a of Object.values(z.strategies[k]))assert.equal(a.n,k==='long'?32:128)}
+ const c=checkCrown(join(sealed,'crown'),p.versions.base.engine.binary,p.versions.candidate.engine.binary,ledger.base.long.find(v=>v.seed===17&&v.policy==='hunter').saves[3]);assert.deepEqual(c,p.crown)
  const hist=JSON.parse(readFileSync(join(sealed,'history/results.json')));assert.equal(digest(readFileSync(join(sealed,'history/results.json'))),s.historicalSHA)
  for(const h of hist.records){const disk=gunzipSync(readFileSync(join(sealed,'history',h.policy,'terminal.v21.json.gz')));assert.equal(digest(disk),h.sha);const state=JSON.parse(disk);assert.deepEqual([state.realmIndex,state.realmSubStage],h.from);assert.deepEqual(h.to,[8,2])}
  return r
@@ -29,6 +31,7 @@ function sealedCheck(){
 if(op==='--check'){
  if(!root){console.log('1280 recomputed per-world results plus archived V21s and example native transactions:',sealedCheck().rawSHA,'(full raw recomputation: --check <existing full raw dir>)')}
  else {const z=audit(root,{checkAgainst:existsSync(join(sealed,'metrics.json'))?join(sealed,'metrics.json'):join(root,'metrics.json')})
+   const history=JSON.parse(readFileSync(join(root,'historical/results.json')));for(const h of history.records){assert.equal(digest(gunzipSync(readFileSync(join(root,'historical',h.policy,'terminal.v21.json.gz')))),h.sha);assert.equal(digest(readFileSync(join(root,'historical/results.json'))),digest(readFileSync(join(sealed,'history/results.json'))))}
    const published=JSON.parse(readFileSync(join(root,'manifest.json')));assert.deepEqual(z.manifest,published);console.log('full raw on disk',z.manifest.length,z.result.manifestSHA)}
 }else if(op==='--negative'){
  const source=existsSync(join(sealed,'example','row.json.gz'))?join(sealed,'example'):arg&&existsSync(join(root,'base','long','17-hunter','row.json.gz'))?join(root,'base','long','17-hunter'):null
@@ -45,6 +48,10 @@ if(op==='--check'){
  mut('pretend-positive-equipment',r=>{r.trials[0].better=!r.trials[0].better},'trial-not-better')
  mut('invented-field-gift',r=>{r.attempts[0].result[1]++},'hunt-not-in-accepted-stream')
  mut('missing-saved-world',r=>{r.snapshots.pop()},'absent-checkpoints')
+ mut('pretend-crown-from-auto',r=>{
+   const v=r.attempts.find(z=>z.crown),e=r.events.find(z=>z.k==='accepted-new-hunt'&&z.crown)
+   assert(v&&e);v.crown.manual=false;e.crown.manual=false
+ },'auto-cannot-claim-personal-crown')
 }else if(op==='--full'){
  assert(root);const frozen=join(root,'source-control')
  if(!existsSync(join(frozen,'.git'))){cmd('git',['clone','--local','--no-checkout',src,frozen]);cmd('git',['-C',frozen,'checkout','--detach',fixed])}
@@ -59,6 +66,9 @@ if(op==='--check'){
    const dir=join(root,side);bcode(dir,s);node('batch.mjs','--run',s,dir,'--jobs',process.env.LIFE28_JOBS??'2');node('proofs.mjs',s,dir)
  }
  node('historical.mjs',root);node('ignore-fields.mjs',src,join(root,'candidate/world.mjs'),join(root,'ignore-fields'))
+ const coro=join(root,'crown');mkdirSync(coro,{recursive:true});for(const f of retainedR2)copyFileSync(join(sealed,'crown',f),join(coro,f))
+ const common=join(root,'base/long/17-hunter/day-14.v21.json.gz');
+ for(const [side,key] of [['base','base'],['candidate','r3']])node('crown.mjs',join(root,side,'world.mjs'),common,join(coro,key+'-fifth.json'))
  const x=audit(root);writeFileSync(join(root,'metrics.json'),JSON.stringify(x.result)+'\n');writeFileSync(join(root,'manifest.json'),JSON.stringify(x.manifest)+'\n');console.log('full',x.manifest.length,x.result.manifestSHA,root)
 }else if(op==='--quick'){
  const dir=join(root,'quick'),rowdir=mkdtempSync(join(root,'signed-17-'));bcode(dir,src)

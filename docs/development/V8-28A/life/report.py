@@ -11,6 +11,11 @@ def gb(v,k):return m['versions'][v]['strategies'][k]
 def table(cols):say('|'+cols+'|');say('|'+('|'.join('---' for _ in cols.split('|')))+'|')
 say('# 两小时与三十日：同世界、四种真实操作预算');say()
 say('每版 128 个原生世界 × 4 策略 × 2 小时，加 32 个世界 × 4 策略 × 30 日；两版共 1,280 条正式存档生成的路线，留 1,280 个完整分日 V21。不是现实留存研究。按全分母报告 P10 / P50 / P90，超出时限的分位数记「未达」。[方法与重跑](README.md) · [机器摘要](sealed/metrics.json) · [逐世界事实](sealed/world-facts.json.gz)。');say()
+say('## 最值得交给集成方的三条');say()
+old=gb('base','long')['hunter'];new=gb('candidate','long')['hunter'];crow=m['crown'];hc=new['manualFifth'];wd=gb('candidate','long')['wander']['manualFifth']
+say(f"1. **二世第五层必须真正出手。** 修前月程记录 {crow['sums']['hunter'][0]} 场专猎和 {crow['sums']['wander'][0]} 场随缘的第五层重逢：纯自动都赢，同一目标反复亮起，全部既无原物也无对应药材。修后自动行明确拒绝并提供已有备战入口，不靠新货币或白送。专猎按公开事实自愿接管 {hc['undertook']} 次，其中 {hc['qualifiedWinSigned']} 次实际兑现；随缘拒绝手控 {wd['declined']} 次，保持托管偏好。")
+say(f"2. **新遭遇不是刷极品的万能路线。** 同预算的30日专猎，六类实际发行 {old['signed']['awards']}→{new['signed']['awards']}，最高异相 {old['signed']['highest']}→{new['signed']['highest']}，同世同种重复率 {percent(old['perLifeSpeciesRepeatFraction'])}→{percent(new['perLifeSpeciesRepeatFraction'])}，主动投入中位 {fmt(old['ms']['active']['p50']/60000)}→{fmt(new['ms']['active']['p50']/60000)} 分。按需补齐材料、追回实物和追求最高相是三个目标；别把已亮线索当成必做。")
+say(f"3. **没用新功能也能走完整条主路。** 全32个主路世界的6个关口中位对照未慢，首飞中位 {fmt(gb('candidate','long')['main']['ms']['asc']['p50']/86400000)} 游戏日；额外6个保留世界分岔，专猎忽略全部新线索可以复现冻结版的真实经济与战果。完全不回访的新档30日仍未手过一层。");say()
 say('## 第一次筑基、第一次真物与二世');say()
 table('两小时策略|版本|筑基 分|首件有用新物的同敌试演 分|主动投入 分|20分钟已获新物|实物 / 同世同种重复 / 最高异相')
 for k,n in names.items():
@@ -36,15 +41,21 @@ say();say('原型研究第一次误向旧控制器索要28场的“本次战后�
 table('额外预留反事实 世界/长度|获物：冻结旧路 / 候选拒绝新 / 候选接受新|付费锻 三臂|候选拒绝时是否复现冻结实际经济及战果指纹')
 for x in m['decline']:say(f"|{x['seed']} / {x['kind']}|{' / '.join(map(str,x['originals']))}|{' / '.join(map(str,x['paid']))}|{'是' if x['identicalToBaseEvents'] else '否'}|")
 say('这六个是同一世界的分支，不是新增独立样本。付费工坊、稳定材料、重新找回实物、遇见可打对手是不同目标；优先所有新提示未必最快刷出最高相。最高相连空、尚未得相和零实物遭遇分别保留在 metrics 的 dry 字段。');say()
-say('## 世界指纹与再战成本');say();table('短程策略|版本|地脉世界 / 实际全事件指纹 / 不含出生种子时间与地脉的战果经济指纹|保留世界|同策略基线→候选配对筑基差 秒')
+say('## 世界指纹与再战成本');say();table('短程策略|版本|地脉世界 / 全事件 / 种子时戳去除后的战果经济|仅按实际战果 / 仅按真实物品属性|保留世界|同策略基线→候选配对筑基差 秒')
 for k,n in names.items():
  for v,t in [('base','冻结'),('candidate','28A')]:
-  a=gb(v,'short')[k];z=m['pair']['short'][k]['deltaFoundationMs'];say(f"|{n}|{t}|{a['distinctWorld']} / {a['distinctEvents']} / {a['distinctSeedlessEvents']}|{a['holdout']['n']}|{q(z,1000)}|")
-say('短程出生地脉均独立，若除去种子/时钟后战果汇合，按实际重复率报告，不充作128份互异战术。')
+  a=gb(v,'short')[k];z=m['pair']['short'][k]['deltaFoundationMs'];say(f"|{n}|{t}|{a['distinctWorld']} / {a['distinctEvents']} / {a['distinctSeedlessEvents']}|{a['distinctCombatOnly']} / {a['distinctActualLoot']}|{a['holdout']['n']}|{q(z,1000)}|")
+say('短程出生地脉与掉落实例均来自真实存档。只看楼层、胜负、刻数及双方剩余生命，早期战斗有大量汇合；这不是128种打法，更不是真人留存统计。')
 say();table('候选三十日|个人塔战累计败局|同世同敌同层有重试 / 其中再胜|自己选择的间隔 秒|其他主动时间 秒|入场石')
 for k,n in names.items():
  a=gb('candidate','long')[k];r=a['reversalsOnRetriedFloor'];say(f"|{n}|{a['signed']['fails']}|{r['observed']} / {r['wins']}|{q(r['chosenWaitMs'],1000)}|{q(r['otherActiveMs'],1000)}|{q(r['launchStones'],1,0)}|")
-z=m['versions']['candidate']['profiles'];r=z['retry'];u=z['firstUse'];say();say(f"真实 F{r['retry']['floor']} 失败后原存档即时再签：{r['waitMs']} ms、{r['entryStone']} 石、用药 {r['usedPills']}。原敌指纹相同，又在 {r['retry']['ticks']} 刻（{r['retry']['ms']/1000:.2f} 秒）败北。可重试不等于能翻盘。另取 F{u['floor']} 真存档，{u['earnedMs']/60000:.2f} 分钟观察到新物 {u['id']}：分别确认保留或穿戴，正式结算 {u['actual'][0]['real'][1]} → {u['actual'][1]['real'][1]} 刻，仍都是胜局。只有穿戴一臂真实使用 +1。")
+z=m['versions']['candidate']['profiles'];r=z['retry'];u=z['firstUse'];say();say(f"真实 F{r['retry']['floor']} 失败后原存档即时再签：{r['waitMs']} ms、{r['entryStone']} 石、用药 {sum(r['usedPills'].values())}。原敌指纹相同，又在 {r['retry']['ticks']} 刻（{r['retry']['ms']/1000:.2f} 秒）败北。可重试不等于能翻盘。另取 F{u['floor']} 真存档，{u['earnedMs']/60000:.2f} 分钟观察到新物 {u['id']}：分别确认保留或穿戴，正式结算 {u['actual'][0]['real'][1]} → {u['actual'][1]['real'][1]} 刻，仍都是胜局。只有穿戴一臂真实使用 +1。")
+say();say('## 同一二世原档的亲手关')
+say('取冻结版专猎17号第14天自然 V21，在冻结、修前和修后规则作同敌三次真实结算。修前自动能下单但胜后无物；修后先拒绝该追踪，仍可自行用自动去打同敌。切到手动的按钮标签不是出招；第三臂看到敌方当前预警才真格挡，随后交回托管。非空白模式才多打一动作，没有重投或新敌。')
+table('规则/入场|胜负|刻数|真实手动判定|新增重剑 UID|对应朱参净差|追踪拒绝')
+for v,nm in [('base','冻结'),('r2','修前'),('r3','修后')]:
+ for mode,tick,manual,ids,herb,why in crow['versions'][v]:
+  say(f"|{nm} / {dict(auto='全托管',**{'manual-button-only':'仅切按钮','visible-guard':'真格挡'})[mode]}|胜|{tick}|{'是' if manual else '否'}|{','.join(ids) or '无'}|{herb}|{why or '无'}|")
 say();say('## 一段或分段归来');say();table('同一第1日真档|有效秒 / 溢出秒|净石|净草|扫荡|手动 / 托管最高|下一步')
 for row in z['ret']:
  w=row['windows'];l=w[-1];say(f"|{row['label']}|{sum(i['effectiveSec'] for i in w)} / {sum(i['overflowSec'] for i in w)}|{sum(i['delta']['stones'] for i in w):,}|{sum(i['delta']['herbs'] for i in w):,}|{sum(i['delta']['sweeps'] for i in w)}|{l['manualFloor']} / {l['autofloor']}|{l['receipt']['action']}|")

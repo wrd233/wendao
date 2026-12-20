@@ -15,6 +15,7 @@ for(const [src,d] of dirs){
  const dir=join(dst,d);mkdirSync(dir,{recursive:true})
  for(const name of readdirSync(join(root,src)))if(name.endsWith('.v21.json.gz')||name==='row.json.gz')copyFileSync(join(root,src,name),join(dir,name))
 }
+mkdirSync(join(dst,'crown'),{recursive:true});for(const f of readdirSync(join(root,'crown')))copyFileSync(join(root,'crown',f),join(dst,'crown',f))
 const h=readFileSync(join(root,'historical/results.json'));copyFileSync(join(root,'historical/results.json'),join(dst,'history/results.json'))
 writeFileSync(join(dst,'index.json'),JSON.stringify({version:2,manifestSHA:x.result.manifestSHA,metricsSHA:digest(metrics),historicalSHA:digest(h),exampleSHA:x.data.candidate.long.find(z=>z.seed===17&&z.policy==='hunter').rawSHA})+'\n')
 console.log('sealed',x.manifest.length,dst)

@@ -4,6 +4,7 @@ import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
 import {join,resolve} from 'node:path'
 import {openWorld,digest} from './host.mjs'
+import {crownReply} from './personal-fifth.mjs'
 import {makePolicy} from '../../V8-26A/lives/journey-policy.mjs'
 export const strategies=['main','hunter','wander','idle'], M=60000,H=60*M,D=24*H
 export const seeds=Array.from({length:128},(_,i)=>17+43*i)
@@ -71,23 +72,45 @@ export async function campaign({seed,policy,length,source,binary,out}){
    const id=target[i],held=g.readLifetime(s).items.some(o=>fullHeld(o)&&o.species===id), intent=held?'encounter':'first'
    // Only decisions based on *visible* current quotes. The unchanged control lacks this scene import.
    if(g.readHuntRoutes28&&!process.env.LIFE28_DECLINE_FIELDS){
-     const offers=g.readHuntRoutes28(s,id).rows.filter(x=>x.actions.some(a=>a.kind==='track'&&a.enabled))
+     let report=g.readHuntRoutes28(s,id),personal=false
+     const manualGate=report.rows.find(x=>x.facts.source==='reunion'&&x.facts.requiresManual===true)
+     const was={form:s.towerInk.form,stance:s.towerInk.stance,auto:s.towerInk.auto}
+     if(manualGate&&['manual-input-required','ready'].includes(manualGate.facts.reason)){
+       if(dedicated){
+         // The new row is allowed to teach an existing input; both groups still have the same 3-entry budget.
+         const prep=report.rows.find(x=>x.facts.source==='prepare-manual'&&x.actions[0]?.enabled)
+         if(!manualGate.actions[0].enabled){assert(prep,'manual crown did not expose an existing preparation route')
+           const nav=await g.actHuntRoute28(g.store,prep.id,prep.actions[0].id);assert(nav.ok)}
+         if(was.auto)get().setPlan({...plan,auto:false})
+         report=g.readHuntRoutes28(get(),id);personal=true
+       }else if(!manualGate.actions[0].enabled||was.auto){
+         // Policy declines personal control. Do not loop through the old "first" tracker for the same unrewarding auto win.
+         event('declined-personal-gate',{id,d:manualGate.floor,reason:'manual-input-required'})
+         return 0
+       }
+     }
+     const offers=report.rows.filter(x=>x.actions.some(a=>a.kind==='track'&&a.enabled)&&
+       (!x.facts.requiresManual||personal))
      const row=['reunion','countermarch','king-trail'].map(k=>offers.find(o=>o.facts.source===k)).find(Boolean)
      if(row){
-       const action=row.actions.find(x=>x.kind==='track'&&x.enabled),pre={wallet:money(s),stock:s.herbs[row.facts.material]??0,patrol:s.towerInk.suppressionSeconds,ids:g.readLifetime(s).items.map(o=>o.id)}
+       const action=row.actions.find(x=>x.kind==='track'&&x.enabled),pre={wallet:money(get()),stock:get().herbs[row.facts.material]??0,patrol:get().towerInk.suppressionSeconds,ids:g.readLifetime(get()).items.map(o=>o.id)}
+       const beforeBodies=g.readLifetime(get()).items.filter(fullHeld).map(o=>o.id)
        const q=await g.actHuntRoute28(g.store,row.id,action.id,true);assert(q.ok,'offer refused '+q.reason)
-       const entry=get().beginInk(plan,q.floor,'chosen');assert(entry&&get().launchInk(entry),'tracked live floor refused')
-       const r=g.runInkDuel(entry);w.tick(r.ticks*1000/120,'encounter-time')
+       const needsInput=row.facts.requiresManual===true
+       const entry=get().beginInk(needsInput?{...plan,auto:false}:plan,q.floor,'chosen');assert(entry&&get().launchInk(entry),'tracked live floor refused')
+       const r=needsInput?crownReply(g,entry):g.runInkDuel(entry);w.tick(r.ticks*1000/120,'encounter-time')
        assert(get().settleInk(entry,r),'tracked actual result refused')
-       const after=get(),nowAfter=g.readLifetime(after).items.filter(o=>!pre.ids.includes(o.id)&&fullHeld(o))
+       const after=get(),nowAfter=g.readLifetime(after).items.filter(o=>!beforeBodies.includes(o.id)&&fullHeld(o))
        const a={id,d:row.floor,held,intent:row.facts.source,material:row.facts.material,action:action.kind,quotedCost:row.facts.cost,pre,
          post:{wallet:money(after),stock:after.herbs[row.facts.material]??0,patrol:after.towerInk.suppressionSeconds},
-         result:bits(r),first:nowAfter.map(o=>[o.id,o.species])}
+         result:bits(r),first:nowAfter.map(o=>[o.id,o.species]),...(needsInput&&{crown:{acknowledged:personal,manual:r.manual,tape:r.tape}})}
        event('accepted-new-hunt',a);attempts.push(a)
+       if(personal&&was.auto)get().setPlan(was)
        // Equally optional use of the native 27 smith, with exactly the same budget rule as the control.
        if(held&&dedicated&&r.won)forge()
        return 1
      }
+     if(personal&&was.auto)get().setPlan(was)
    }
    assert(h.track(id,intent));if(!h.read().primary)return 0
    const job=h.begin(plan);if(!job||!job.launch())return 0

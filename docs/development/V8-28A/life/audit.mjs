@@ -6,6 +6,7 @@ import {gunzipSync} from 'node:zlib'
 import {pathToFileURL} from 'node:url'
 import {seeds,strategies,H,D} from './campaign.mjs'
 import {digest} from './host.mjs'
+import {checkCrown} from './crown-check.mjs'
 const compact=x=>JSON.stringify(x),sig=x=>digest(compact(x)),dezip=p=>gunzipSync(readFileSync(p)),read=p=>JSON.parse(dezip(p))
 const invariant=(ok,why)=>{if(!ok)throw Error(why)}
 // Right-censor unknown observations at +Infinity, then return null when a percentile isn't observed by the horizon.
@@ -71,6 +72,11 @@ export function checkRow(r,{k,seed,policy,dir},external=true){
  for(const [i,a] of r.attempts.entries()){
    const e=settledSide[i];invariant(Object.keys(a).every(k=>compact(e[k])===compact(a[k]))&&a.result[1]>0,'hunt-not-in-accepted-stream')
    if(e.k==='accepted-new-hunt')invariant(['reunion','countermarch','king-trail'].includes(a.intent)&&[0,225].includes(a.quotedCost)&&a.action==='track','unbound-hunt-offer')
+   if(e.k==='accepted-new-hunt'&&a.intent==='reunion'&&a.result[0])invariant(a.first.some(([,species])=>species===a.id),'won-reunion-not-delivered')
+   if(e.k==='accepted-new-hunt'&&a.intent==='reunion'&&a.id==='relic_iron_cleaver'){
+     invariant(a.crown?.acknowledged&&a.crown.manual&&a.crown.tape?.some(h=>h.input.type==='guard'),'auto-cannot-claim-personal-crown')
+     invariant(!a.result[0]||a.first.some(([,species])=>species===a.id),'won-manual-crown-not-delivered')
+   }
  }
  const detailed=sig([bare,r.fights.map(f=>[f.enemy,f.requested,f.won,f.ticks,f.left,f.enemyHp,f.launch]),r.attempts.map(a=>[a.id,a.d,a.held,a.result,a.first]),r.events.filter(e=>e.k==='optional-actual-smith').map(e=>[e.species,e.fee,e.stock])])
  const acts=r.events.filter(e=>e.k==='accepted-new-hunt'),src={}
@@ -81,6 +87,9 @@ export function checkRow(r,{k,seed,policy,dir},external=true){
    invariant(!!decision&&!!upper&&!!met&&met.tickAt===r.second&&met.requested===1&&upper.requested>=101&&r.end.reb>=1&&!!r.marks['1:11:0'],'missing-actual-second-life')
  }
  return {seed,policy,horizon:k,split:r.split,world:r.births.world,terrain:sig(r.births.terrain),event:sig([normalized,detailed]),bare:detailed,bareR1:bare,
+   combatOnly:sig([r.fights.map(f=>[f.requested,f.won,f.ticks,f.left,f.enemyHp]),r.attempts.map(a=>[a.d,a.result])]),
+   actualLoot:sig(r.awards.map(a=>[a.species,a.aspect,a.innate])),
+   personalCrown:[acts.filter(e=>e.crown).length,acts.filter(e=>e.crown&&e.result[0]&&e.first.some(([,species])=>species===e.id)).length,r.events.filter(e=>e.k==='declined-personal-gate').length],
    foundation:r.marks['1:2:0']??null,firstMajor:r.marks['1:1:0']??null,realm4:r.marks['1:4:0']??null,realm6:r.marks['1:6:0']??null,realm10:r.marks['1:10:0']??null,asc:r.marks['1:11:0']??null,second:r.second,active:r.active,
    firstBody:first?.ms??null,firstUseful:u?.ms??null,firstUsefulId:u?.species??null,trialCount:r.trials.length,equips:r.trials.filter(x=>x.better).length,
    fights:r.fights.length,hunts:r.attempts.length,targets:r.attempts.filter(a=>a.result[0]).length,awards:r.awards.length,tower:r.awards.filter(a=>a.source.startsWith('tower:')).length,smith:r.awards.filter(a=>a.source.startsWith('smith:')).length,
@@ -110,10 +119,12 @@ function group(rs){
  const high=rs.slice().sort((a,b)=>b.maxWithoutHigh-a.maxWithoutHigh||b.notHighest-a.notHighest||a.seed-b.seed).slice(0,Math.ceil(.05*n))
  const tails=rs.slice().sort((a,b)=>b.maxOrd-a.maxOrd||b.tail-a.tail||a.seed-b.seed).slice(0,Math.ceil(.05*n))
  return {n,distinctWorld:new Set(as('world')).size,distinctEvents:new Set(as('event')).size,distinctSeedlessEvents:new Set(as('bare')).size,
+   distinctCombatOnly:new Set(as('combatOnly')).size,distinctActualLoot:new Set(as('actualLoot')).size,
+   manualFifth:{undertook:sum(rs.map(r=>r.personalCrown[0])),qualifiedWinSigned:sum(rs.map(r=>r.personalCrown[1])),declined:sum(rs.map(r=>r.personalCrown[2]))},
    ms:Object.fromEntries(['firstMajor','foundation','realm4','realm6','realm10','firstBody','firstUseful','asc','second','active'].map(k=>[k,qs(as(k))])),
    signed:ranges(['fights','hunts','targets','returns','awards','tower','smith','rare','highest','trialCount','equips','dupe','fails']),
    perLifeSpeciesRepeatFraction:s('awards')===0?null:s('dupe')/s('awards'),
-   opportunities:{maxDrawsPerLife:Math.max(0,...as('awards')),observedDraws:qs(as('awards')),issuedMarkedPerWorld:qs(as('rare')),repeatPerWorld:qs(as('dupe'))},
+   opportunities:{maxDrawsPerTrajectory:Math.max(0,...as('awards')),observedDraws:qs(as('awards')),issuedMarkedPerWorld:qs(as('rare')),repeatPerWorld:qs(as('dupe'))},
    dry:{definition:'all actually issued observed six-family originals, native or paid; terminal no-drop censor is separate',zeroDraws:rs.filter(r=>!r.awards).length,noAspectYet:rs.filter(r=>!r.rare).length,maxConsecutiveOrdinary:qs(as('maxOrd')),worst5pct:tails.map(r=>[r.seed,r.maxOrd,r.awards,r.rare,r.tail]),noHighestYet:rs.filter(r=>!r.highest).length,maxWithoutHighest:qs(as('maxWithoutHigh')),worst5pctNoHighest:high.map(r=>[r.seed,r.maxWithoutHigh,r.awards,r.highest,r.notHighest]),longestHuntWithoutOriginal:qs(as('maxHuntNoOriginal'))},
    reversalsOnRetriedFloor:{observed:retry.length,wins:retry.filter(z=>z[3]).length,chosenWaitMs:qs(retry.map(z=>z[0])),otherActiveMs:qs(retry.map(z=>z[1])),launchStones:qs(retry.map(z=>z[2])),consumedPills:retry.reduce((a,z)=>{for(const [k,n] of Object.entries(z[6]??{}))a[k]=(a[k]??0)+n;return a},{})},
    early:[5,10,20,120].map((m,i)=>{const z=rs.map(r=>r.early[i]);return {min:m,observed:z.filter(x=>x[1]!==null).length,atLeastOneBody:z.filter(x=>x[4]>0).length,atLeastOnePositiveTrial:z.filter(x=>x[5]>0).length,atLeastOneManualWin:z.filter(x=>x[3]>0).length,recordFloor:qs(z.map(x=>x[2]))}}),
@@ -158,6 +169,8 @@ export function audit(out,{quick=false,versions=['base','candidate'],checkAgains
  }
  const manifest=Object.entries(data).flatMap(([v,o])=>Object.values(o).flatMap(rs=>rs.map(r=>({version:v,kind:r.horizon,seed:r.seed,policy:r.policy,row:r.rawSHA,saves:r.saves}))))
  if(!quick&&versions.length===2){
+   const controlSource=data.base.long.find(x=>x.seed===17&&x.policy==='hunter').saves[3];
+   result.crown=checkCrown(join(out,'crown'),result.versions.base.engine.binary,result.versions.candidate.engine.binary,controlSource)
    const extra=JSON.parse(readFileSync(join(out,'ignore-fields/summary.json')));invariant(extra.length===6,'optional-refusal-sample-count')
    result.decline=extra.map(e=>{
      const dir=join(out,'ignore-fields',e.kind+'-'+e.seed),row=read(join(dir,'row.json.gz')),r=checkRow(row,{k:e.kind,seed:e.seed,policy:'hunter',dir})
