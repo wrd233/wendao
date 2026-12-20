@@ -66,8 +66,19 @@ function checkField(f){
  assert.equal(f.negative.length,15,'missing-negative');assert.equal(new Set(f.negative).size,15,'duplicate-negative');
  assert.equal(f.sources.families.length,7);assert.equal(new Set(f.sources.families.map(k=>k.blank)).size,6,'blank-count');
 }
+function checkManual(m){
+ assert.equal(m.inputSHA,'66f02796b6aa9d7072f690cbb656657a4ae6ed7db290e908484598bc6cb0cee2','not-the-native-day14-archive');
+ const [auto,toggle,manual]=m.matched;
+ for(const r of [auto,toggle])assert(r.won&&!r.manual&&r.ticks===1338&&r.real.length===0&&r.material===0,'unqualified-replay-no-prize');
+ assert(auto.inputs.length===0&&toggle.inputs.length===1&&toggle.inputs[0].input.type==='mode','mode-alone-is-not-native-input');
+ assert(manual.won&&manual.manual&&manual.ticks===1938&&manual.material===2&&manual.inputs.some(e=>e.input.type==='dash'),'qualified-native-manual-replay');
+ assert.deepEqual(manual.real,[['r28','tower:5:1:1:tower:5:king:0']],'verified-new-original-in-current-life');
+ assert(manual.priorPhase==='absent'&&m.archivedR2StillAbsent&&m.repeatMinted===0,'old-uid-not-returned-or-reissued');
+ assert(m.frontier.manual===false&&m.frontier.source.includes(':frontier:'),'untouched-auto-frontier');
+ assert.deepEqual(m.rejected,{ok:false,reason:'manual-input-required'},'read-before-bout');
+}
 async function check(dir){
- const [w,e,f]=await Promise.all(['worlds','economy','fields'].map(n=>parse(dir,n)));checkWorlds(w);checkEconomy(e,w);checkField(f);
+ const [w,e,f,m]=await Promise.all(['worlds','economy','fields','manual-reunion'].map(n=>parse(dir,n)));checkWorlds(w);checkEconomy(e,w);checkField(f);checkManual(m);
  return {worldKeyCount:w.summary.distinctWorldKeys,traces:w.summary.distinctOutcomeTraces,baseline:w.summary.aspects,additional:e.summary.paid,
   ordinaryWorlds:[e.summary.noNaturalVariant,e.summary.noVariantAfterPaidKit],skill:f.king.map(x=>x.chosen.delta-x.ignored.delta),negative:f.negative.length};
 }
@@ -75,7 +86,7 @@ const run=(file,output)=>execFileSync(process.execPath,[join(here,file+'.mjs'),o
 if(mode==='--check')console.log('CHECK',JSON.stringify(await check(directory??observed)));
 else if(mode==='--negative'){
  // Each mutation must fail for the named semantic reason, not an unrelated hash or missing module.
- const [w,e,f]=await Promise.all(['worlds','economy','fields'].map(n=>parse(observed,n)));
+ const [w,e,f,m]=await Promise.all(['worlds','economy','fields','manual-reunion'].map(n=>parse(observed,n)));
  await check(observed);
  const dir=await mkdtemp(join(tmpdir(),'wendao-v828-hunt-negative-'));
  const cases=[
@@ -87,6 +98,7 @@ else if(mode==='--negative'){
   ['native-armor-terms',f,x=>{x.nativeForge.material='green_spirit_grass'},checkField],
   ['patrol-receipt',f,x=>{x.patrol.remaining=225},checkField],
   ['retry-needs-success',f,x=>{x.comeback.failAgain.herbs=1},checkField],
+  ['unqualified-replay-no-prize',m,x=>{x.matched[1].material=2},checkManual],
  ];
  for(const [cause,source,mutate,verify] of cases){const c=structuredClone(source);mutate(c);const out=join(dir,cause+'.json');await writeFile(out,JSON.stringify(c));
   const broken=JSON.parse(await readFile(out,'utf8'));assert.throws(()=>verify(broken),new RegExp(cause));}
@@ -95,6 +107,7 @@ else if(mode==='--negative'){
  const dir=directory?resolve(directory):await mkdtemp(join(tmpdir(),'wendao-v828-hunt-'+mode+'-'));
  if(directory){assert(relative(repo,dir).startsWith('..'),'external directory required');await mkdir(dir,{recursive:true});assert.equal((await readdir(dir)).length,0,'use empty directory');}
  run('field-proof',join(dir,'fields.json'));checkField(await parse(dir,'fields'));
+ run('manual-reunion',join(dir,'manual-reunion.json'));checkManual(await parse(dir,'manual-reunion'));
  if(mode==='--full'){run('recovery-sample',join(dir,'worlds.json'));run('field-economy',join(dir,'economy.json'));console.log('FULL',JSON.stringify(await check(dir)),dir);}
  else console.log('QUICK','accepted native encounters; evidence',dir);
 }

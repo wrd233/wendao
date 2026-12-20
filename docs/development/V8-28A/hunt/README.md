@@ -55,11 +55,21 @@ node docs/development/V8-28A/hunt/verify.mjs --full
 node docs/development/V8-28A/hunt/verify.mjs --check
 node docs/development/V8-28A/hunt/verify.mjs --negative
 node docs/development/V8-28A/hunt/targets.mjs --check
+node docs/development/V8-28A/hunt/manual-reunion.mjs --check
 npx --no-install vitest run src/store/hunt27 src/engine/hunt27 src/store/towerActions.test.ts
 node docs/development/V8-27A/catalog/audit.mjs
 node docs/development/V8-27A/arena/audit.mjs
 ```
 
-默认重跑生产三遇、15 个边界。full 加入 64 世界×两臂 + 原 64×4 重建，接受可选的仓外空目录绝对路径；不传则用临时目录。check 从三个独立已入库的 `observed/*.json` 复算，不依赖临时文件；亦可接指定的 full 输出目录。negative 向临时副本注入 8 类错误（重复地形键、伪来源、免付费、篡自然标记、把托管写成高手、朱参换草、返巡守时间、败后发奖），仅命中指定语义断言才通过。
+默认重跑生产三遇、15 个边界。full 加入 64 世界×两臂 + 原 64×4 重建，接受可选的仓外空目录绝对路径；不传则用临时目录。check 从四个独立已入库的 `observed/*.json` 复算，不依赖临时文件；亦可接指定的 full 输出目录。negative 向临时副本注入 9 类错误（重复地形键、伪来源、免付费、篡自然标记、把托管写成高手、朱参换草、返巡守时间、败后发奖、切到手动后却没有实战输入也发重刀材料），仅命中指定语义断言才通过。
 
-首次新档、只有进度但入口缺失的旧态、已开各境且有钱有料的控制档：逐个通过 A 适配动作并用真正 setActiveTab 验收现有入口，共 680 答（124 个可导航与 556 个精确拒绝），背包/钱包/塔权/原物变动 0。另见 observed/targets.json。它证明导航到场景和诚实缺口，不把每行等同于屏幕已出现或额外 680 次掉宝。
+首次新档、只有进度但入口缺失的旧态、已开各境且有钱有料的控制档：逐个通过 A 适配动作并用真正 setActiveTab 验收现有入口，共 682 答（122 个可导航与 560 个精确拒绝），背包/钱包/塔权/原物变动 0。另见 observed/targets.json。它证明导航到场景和诚实缺口，不把每行等同于屏幕已出现或额外 682 次掉宝。
+
+
+## 月程以后反查：重刀旧关不能用空托管撞运气
+
+旧候选中二世主动策略+随缘共出现 1,436 场相同型 F5 重逢：纯托管都取胜，实际刀/朱参 0/0；反复点提示徒耗操作预算。真正自然前沿 F5 与已经越过前沿的「手控首王」不同。前者仍能随普通胜落袋；后者须当世未付款、原生 F5 胜、确有战斗级手控输入。不会逢旧档回补已领项，也不会把「本人亲控」开关当作完成出招的证据。
+
+现在 `reunion/dated/manual-king` 都把 `requiresManual=true`、`manualSelected`、`inputWitness` 给明确；本地计划仍是托管就报 `manual-input-required`，可走 `prepare-manual` 对应原生塔门的 `[data-tower=options]` / `[data-tower=auto]`，然后重读并主动出手。成功资格限定之后才有 `countOnQualifiedWin` 或 `minBodiesOnQualifiedWin`，决不是仅换模式就保证。旧 27 浏览接口不替新动作用旧自动方案绕过；实际入袋继续完全取决于未改的 native boss/Store 经验证结果。
+
+随脚本保留真实 17-hunter R2 日 14 生成的完整 V21 存档，二世且已一次升天、当世到 F14。旧 r2 已缺席。自同档三臂：自动胜 **1338 tick / 0 件 / 0 朱参**，初始选亲控却只切回模式，完全同样的胜果/0/0；确实闪躲后 **1938 tick / 1 件 / 2 朱参**。新件 r28 源 `tower:5:1:1:tower:5:king:0` 是本世实际手控首王奖励，不是复活第一世 r2，旧 r2 仍缺席。回读再战无二发。补充同一关卡的初始前沿受理对照（设置 F4 门槛的独立档）自动胜 394 tick，正常签发 r2/`frontier`，旧错过四层的丝剑亦不强加亲控。场景提示代码与原生结算、离线模拟和玩家界面分离。

@@ -494,7 +494,7 @@
    {
     "species": "relic_iron_cleaver",
     "blank": "iron",
-    "rows": 36,
+    "rows": 37,
     "channels": [
      "dated",
      "king-trail",
@@ -506,12 +506,13 @@
      "entrusted-king",
      "market-draw",
      "arena-linked",
+     "prepare-manual",
      "gather",
      "patrol",
      "arena-material",
      "back-to-main"
     ],
-    "legal": 6
+    "legal": 4
    },
    {
     "species": "relic_water_mirror",

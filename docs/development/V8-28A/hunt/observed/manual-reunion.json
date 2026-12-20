@@ -1,0 +1,191 @@
+{
+  "scope": "same exact V21 of native simulated seed17 day14; maiden frontier separate controlled gate",
+  "inputSHA": "66f02796b6aa9d7072f690cbb656657a4ae6ed7db290e908484598bc6cb0cee2",
+  "matched": [
+    {
+      "won": true,
+      "manual": false,
+      "ticks": 1338,
+      "inputs": [],
+      "material": 0,
+      "real": [],
+      "priorPhase": "absent"
+    },
+    {
+      "won": true,
+      "manual": false,
+      "ticks": 1338,
+      "inputs": [
+        {
+          "tick": 1,
+          "input": {
+            "type": "mode",
+            "mode": "auto"
+          }
+        }
+      ],
+      "material": 0,
+      "real": [],
+      "priorPhase": "absent"
+    },
+    {
+      "won": true,
+      "manual": true,
+      "ticks": 1938,
+      "inputs": [
+        {
+          "tick": 297,
+          "input": {
+            "type": "move",
+            "x": 1,
+            "y": 0.5
+          }
+        },
+        {
+          "tick": 297,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 536,
+          "input": {
+            "type": "move",
+            "x": -1,
+            "y": -0.5
+          }
+        },
+        {
+          "tick": 536,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 775,
+          "input": {
+            "type": "move",
+            "x": 1,
+            "y": -0.5
+          }
+        },
+        {
+          "tick": 775,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 1014,
+          "input": {
+            "type": "move",
+            "x": -1,
+            "y": 0.5
+          }
+        },
+        {
+          "tick": 1014,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 1145,
+          "input": {
+            "type": "move",
+            "x": -1,
+            "y": 0.5
+          }
+        },
+        {
+          "tick": 1145,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 1323,
+          "input": {
+            "type": "move",
+            "x": 1,
+            "y": -0.5
+          }
+        },
+        {
+          "tick": 1323,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 1501,
+          "input": {
+            "type": "move",
+            "x": -1,
+            "y": 0.5
+          }
+        },
+        {
+          "tick": 1501,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 1679,
+          "input": {
+            "type": "move",
+            "x": 1,
+            "y": -0.5
+          }
+        },
+        {
+          "tick": 1679,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 1857,
+          "input": {
+            "type": "move",
+            "x": -1,
+            "y": -0.5
+          }
+        },
+        {
+          "tick": 1857,
+          "input": {
+            "type": "dash"
+          }
+        }
+      ],
+      "material": 2,
+      "real": [
+        [
+          "r28",
+          "tower:5:1:1:tower:5:king:0"
+        ]
+      ],
+      "priorPhase": "absent"
+    }
+  ],
+  "frontier": {
+    "ticks": 394,
+    "source": "tower:5:0:0:tower:5:frontier:0",
+    "manual": false,
+    "real": "r2"
+  },
+  "archivedR2StillAbsent": true,
+  "repeatMinted": 0,
+  "rejected": {
+    "ok": false,
+    "reason": "manual-input-required"
+  },
+  "prepare": {
+    "ok": true,
+    "target": "combat",
+    "guide": "tower-enter",
+    "floor": 5
+  }
+}

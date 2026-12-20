@@ -20,19 +20,20 @@
   {
     "scenario": "advanced-history-with-missing-entry-flags",
     "subjects": 13,
-    "answers": 233,
-    "navigable": 40,
+    "answers": 234,
+    "navigable": 39,
     "gaps": {
       "already-enough": 3,
       "entitlement-exhausted": 33,
       "gate-locked": 130,
       "legacy-unknown": 4,
+      "manual-input-required": 2,
       "materials": 2,
       "scene-locked": 9,
       "unknown-pattern": 12
     },
     "to": {
-      "combat": 27,
+      "combat": 26,
       "meridian": 13
     },
     "economyMutations": 0
@@ -40,16 +41,17 @@
   {
     "scenario": "funded-known-recipes-and-open-scenes",
     "subjects": 13,
-    "answers": 233,
-    "navigable": 64,
+    "answers": 234,
+    "navigable": 63,
     "gaps": {
       "already-enough": 10,
       "entitlement-exhausted": 33,
       "gate-locked": 122,
-      "legacy-unknown": 4
+      "legacy-unknown": 4,
+      "manual-input-required": 2
     },
     "to": {
-      "combat": 23,
+      "combat": 22,
       "gear": 20,
       "market": 8,
       "meridian": 13
