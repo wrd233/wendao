@@ -114,13 +114,13 @@ function offlineAfter(s: State, q: Query28): Page28 {
   return {rows};
 }
 
-let sessions = 0;
-
 /** The second argument is an optional live observation from the existing tower
  * scene, not proposed save data. Without it, only authoritative facts are used.
  * All navigation is a handoff; it cannot launch a battle, pay, or grant an item. */
 export function create28(host: Host, observation?: () => OnboardingEvents | undefined) {
-  const instance = ++sessions;
+  // A new browser page/importer must not accept a previous adapter's action
+  // even if both stores began at epoch zero with identical persisted fields.
+  const instance = globalThis.crypto.getRandomValues(new Uint32Array(4)).join('-');
   const get = () => host.getState();
   let inspecting = false;
   function project(s: State, q: Query28): Page28 {
