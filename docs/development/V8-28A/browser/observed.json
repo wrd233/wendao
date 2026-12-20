@@ -1,0 +1,881 @@
+{
+  "baseline": {
+    "rows": [
+      {
+        "title": "opening",
+        "device": "desktop",
+        "seed": 17,
+        "actions": 16,
+        "photos": 19,
+        "sec": 71,
+        "slot": "r1",
+        "refresh": [
+          "凝气破境"
+        ],
+        "practice": true,
+        "firstDistinct": 3
+      },
+      {
+        "title": "opening",
+        "device": "phone",
+        "seed": 42,
+        "actions": 18,
+        "photos": 20,
+        "sec": 75.88,
+        "slot": "old:relic_wooden_sword",
+        "refresh": [
+          "凝气破境"
+        ],
+        "practice": true,
+        "firstDistinct": 3
+      },
+      {
+        "title": "hunter",
+        "device": "desktop",
+        "actions": 14,
+        "photos": 6,
+        "sec": 12.72,
+        "floor": 23,
+        "object": "r11",
+        "realWins": 2,
+        "repeatBodies": 0
+      },
+      {
+        "title": "return",
+        "device": "desktop",
+        "actions": 2,
+        "photos": 4,
+        "sec": 3.2,
+        "return": "看破境印",
+        "mounted": {
+          "scene": "hub",
+          "sheet": null,
+          "focused": "凝气破境"
+        },
+        "elapsedHours": 8
+      },
+      {
+        "title": "interrupt",
+        "device": "desktop",
+        "actions": 14,
+        "photos": 8,
+        "sec": 40.8,
+        "firstAfterOne": [
+          "破境 1/2 · 灵气还差 13"
+        ],
+        "afterAbort": [
+          "凝气破境",
+          "比较新得的法宝先看变化，再决定换不换"
+        ],
+        "practiceAfter": false
+      },
+      {
+        "title": "hunter",
+        "device": "phone",
+        "actions": 14,
+        "photos": 6,
+        "sec": 15,
+        "floor": 29,
+        "object": "r11",
+        "realWins": 2,
+        "repeatBodies": 0
+      },
+      {
+        "title": "return",
+        "device": "phone",
+        "actions": 2,
+        "photos": 4,
+        "sec": 3.08,
+        "return": "看破境印",
+        "mounted": {
+          "scene": "hub",
+          "sheet": null,
+          "focused": "凝气破境"
+        },
+        "elapsedHours": 24
+      },
+      {
+        "title": "quota",
+        "device": "phone",
+        "actions": 11,
+        "photos": 8,
+        "sec": 41.52,
+        "firstAfterOne": [
+          "破境 1/2 · 灵气还差 18"
+        ],
+        "afterAbort": [
+          "凝气破境",
+          "比较新得的法宝先看变化，再决定换不换"
+        ],
+        "practiceAfter": false
+      },
+      {
+        "title": "matched-one",
+        "device": "desktop",
+        "actions": 0,
+        "photos": 1,
+        "sec": 0,
+        "sameAnonymousInput": "ac80a6ab20c024a5da861fab4200a44c147f915474ccd4000976d23d33068873",
+        "primary": null,
+        "breakthrough": [
+          {
+            "caption": "破境 1/2 · 灵气还差 19",
+            "glow": false,
+            "visible": true
+          }
+        ],
+        "actualTower": false
+      },
+      {
+        "title": "matched-negative",
+        "device": "desktop",
+        "actions": 1,
+        "photos": 2,
+        "sec": 0,
+        "sameAnonymousInput": "9751bda5875193254b9fda80c33e9fb2777171d14c22a9e60e12f9a32feb992e",
+        "primary": "比较新得的法宝\n先看变化，再决定换不换",
+        "breakthrough": [
+          {
+            "caption": "凝气破境",
+            "glow": false,
+            "visible": true
+          }
+        ],
+        "actualTower": true
+      },
+      {
+        "title": "matched-success",
+        "device": "desktop",
+        "actions": 0,
+        "photos": 1,
+        "sec": 0,
+        "sameAnonymousInput": "a689eb13eead33e12aff245a95615e112e410ea2387bcd4c6728f8cca47e76b0",
+        "primary": null,
+        "breakthrough": [
+          {
+            "caption": "凝气破境",
+            "glow": false,
+            "visible": true
+          }
+        ],
+        "actualTower": false
+      },
+      {
+        "title": "matched-one",
+        "device": "phone",
+        "actions": 0,
+        "photos": 1,
+        "sec": 0,
+        "sameAnonymousInput": "ac80a6ab20c024a5da861fab4200a44c147f915474ccd4000976d23d33068873",
+        "primary": null,
+        "breakthrough": [
+          {
+            "caption": "破境 1/2 · 灵气还差 19",
+            "glow": false,
+            "visible": true
+          }
+        ],
+        "actualTower": false
+      },
+      {
+        "title": "matched-negative",
+        "device": "phone",
+        "actions": 1,
+        "photos": 2,
+        "sec": 0,
+        "sameAnonymousInput": "9751bda5875193254b9fda80c33e9fb2777171d14c22a9e60e12f9a32feb992e",
+        "primary": "比较新得的法宝\n先看变化，再决定换不换",
+        "breakthrough": [
+          {
+            "caption": "凝气破境",
+            "glow": false,
+            "visible": true
+          }
+        ],
+        "actualTower": true
+      },
+      {
+        "title": "matched-success",
+        "device": "phone",
+        "actions": 0,
+        "photos": 1,
+        "sec": 0,
+        "sameAnonymousInput": "a689eb13eead33e12aff245a95615e112e410ea2387bcd4c6728f8cca47e76b0",
+        "primary": null,
+        "breakthrough": [
+          {
+            "caption": "凝气破境",
+            "glow": false,
+            "visible": true
+          }
+        ],
+        "actualTower": false
+      }
+    ],
+    "cold": {
+      "desktop": [
+        {
+          "ms": 0,
+          "n": 10,
+          "raw": 1076538
+        },
+        {
+          "ms": 1750,
+          "n": 12,
+          "raw": 1081459
+        },
+        {
+          "ms": 5000,
+          "n": 12,
+          "raw": 1081459
+        },
+        {
+          "ms": 12000,
+          "n": 12,
+          "raw": 1081459
+        }
+      ],
+      "phone": [
+        {
+          "ms": 0,
+          "n": 10,
+          "raw": 1076538
+        },
+        {
+          "ms": 1750,
+          "n": 12,
+          "raw": 1081459
+        },
+        {
+          "ms": 5000,
+          "n": 12,
+          "raw": 1081459
+        },
+        {
+          "ms": 12000,
+          "n": 12,
+          "raw": 1081459
+        }
+      ]
+    },
+    "photos": 83,
+    "actions": 93
+  },
+  "round1": {
+    "rows": [
+      {
+        "title": "opening",
+        "device": "desktop",
+        "seed": 17,
+        "actions": 16,
+        "photos": 19,
+        "sec": 70.88,
+        "slot": "r1",
+        "refresh": [
+          "凝气破境"
+        ],
+        "practice": true,
+        "firstDistinct": 3
+      },
+      {
+        "title": "opening",
+        "device": "phone",
+        "seed": 42,
+        "actions": 18,
+        "photos": 20,
+        "sec": 75.88,
+        "slot": "old:relic_wooden_sword",
+        "refresh": [
+          "凝气破境"
+        ],
+        "practice": true,
+        "firstDistinct": 3
+      },
+      {
+        "title": "hunter",
+        "device": "desktop",
+        "actions": 14,
+        "photos": 6,
+        "sec": 11.96,
+        "floor": 23,
+        "object": "r11",
+        "realWins": 2,
+        "repeatBodies": 0
+      },
+      {
+        "title": "return",
+        "device": "desktop",
+        "actions": 2,
+        "photos": 4,
+        "sec": 2.56,
+        "return": "看破境印",
+        "mounted": {
+          "scene": "hub",
+          "sheet": null,
+          "focused": "凝气破境"
+        },
+        "elapsedHours": 8
+      },
+      {
+        "title": "interrupt",
+        "device": "desktop",
+        "actions": 13,
+        "photos": 8,
+        "sec": 40.68,
+        "firstAfterOne": [
+          "登塔，试试身手可以托管，看看能拿到什么"
+        ],
+        "afterAbort": [
+          "凝气破境",
+          "比较新得的法宝先看变化，再决定换不换"
+        ],
+        "practiceAfter": false
+      },
+      {
+        "title": "hunter",
+        "device": "phone",
+        "actions": 14,
+        "photos": 6,
+        "sec": 14,
+        "floor": 29,
+        "object": "r11",
+        "realWins": 2,
+        "repeatBodies": 0
+      },
+      {
+        "title": "return",
+        "device": "phone",
+        "actions": 2,
+        "photos": 4,
+        "sec": 2.2,
+        "return": "看破境印",
+        "mounted": {
+          "scene": "hub",
+          "sheet": null,
+          "focused": "凝气破境"
+        },
+        "elapsedHours": 24
+      },
+      {
+        "title": "quota",
+        "device": "phone",
+        "actions": 10,
+        "photos": 8,
+        "sec": 41.24,
+        "firstAfterOne": [
+          "登塔，试试身手可以托管，看看能拿到什么"
+        ],
+        "afterAbort": [
+          "凝气破境",
+          "比较新得的法宝先看变化，再决定换不换"
+        ],
+        "practiceAfter": false
+      },
+      {
+        "title": "matched-one",
+        "device": "desktop",
+        "actions": 1,
+        "photos": 2,
+        "sec": 0,
+        "sameAnonymousInput": "ac80a6ab20c024a5da861fab4200a44c147f915474ccd4000976d23d33068873",
+        "primary": "登塔，试试身手\n可以托管，看看能拿到什么",
+        "breakthrough": [],
+        "actualTower": true
+      },
+      {
+        "title": "matched-negative",
+        "device": "desktop",
+        "actions": 1,
+        "photos": 2,
+        "sec": 0,
+        "sameAnonymousInput": "9751bda5875193254b9fda80c33e9fb2777171d14c22a9e60e12f9a32feb992e",
+        "primary": "比较新得的法宝\n先看变化，再决定换不换",
+        "breakthrough": [
+          {
+            "caption": "凝气破境",
+            "glow": false,
+            "visible": true
+          }
+        ],
+        "actualTower": true
+      },
+      {
+        "title": "matched-success",
+        "device": "desktop",
+        "actions": 0,
+        "photos": 1,
+        "sec": 0,
+        "sameAnonymousInput": "a689eb13eead33e12aff245a95615e112e410ea2387bcd4c6728f8cca47e76b0",
+        "primary": null,
+        "breakthrough": [
+          {
+            "caption": "凝气破境",
+            "glow": true,
+            "visible": true
+          }
+        ],
+        "actualTower": false
+      },
+      {
+        "title": "matched-one",
+        "device": "phone",
+        "actions": 1,
+        "photos": 2,
+        "sec": 0,
+        "sameAnonymousInput": "ac80a6ab20c024a5da861fab4200a44c147f915474ccd4000976d23d33068873",
+        "primary": "登塔，试试身手\n可以托管，看看能拿到什么",
+        "breakthrough": [],
+        "actualTower": true
+      },
+      {
+        "title": "matched-negative",
+        "device": "phone",
+        "actions": 1,
+        "photos": 2,
+        "sec": 0,
+        "sameAnonymousInput": "9751bda5875193254b9fda80c33e9fb2777171d14c22a9e60e12f9a32feb992e",
+        "primary": "比较新得的法宝\n先看变化，再决定换不换",
+        "breakthrough": [
+          {
+            "caption": "凝气破境",
+            "glow": false,
+            "visible": true
+          }
+        ],
+        "actualTower": true
+      },
+      {
+        "title": "matched-success",
+        "device": "phone",
+        "actions": 0,
+        "photos": 1,
+        "sec": 0,
+        "sameAnonymousInput": "a689eb13eead33e12aff245a95615e112e410ea2387bcd4c6728f8cca47e76b0",
+        "primary": null,
+        "breakthrough": [
+          {
+            "caption": "凝气破境",
+            "glow": true,
+            "visible": true
+          }
+        ],
+        "actualTower": false
+      }
+    ],
+    "cold": {
+      "desktop": [
+        {
+          "ms": 0,
+          "n": 10,
+          "raw": 1076538
+        },
+        {
+          "ms": 1750,
+          "n": 12,
+          "raw": 1081459
+        },
+        {
+          "ms": 5000,
+          "n": 12,
+          "raw": 1081459
+        },
+        {
+          "ms": 12000,
+          "n": 12,
+          "raw": 1081459
+        }
+      ],
+      "phone": [
+        {
+          "ms": 0,
+          "n": 10,
+          "raw": 1076538
+        },
+        {
+          "ms": 1750,
+          "n": 12,
+          "raw": 1081459
+        },
+        {
+          "ms": 5000,
+          "n": 12,
+          "raw": 1081459
+        },
+        {
+          "ms": 12000,
+          "n": 12,
+          "raw": 1081459
+        }
+      ]
+    },
+    "photos": 85,
+    "actions": 93
+  },
+  "round2": {
+    "rows": [
+      {
+        "title": "opening",
+        "device": "desktop",
+        "seed": 17,
+        "actions": 16,
+        "photos": 19,
+        "sec": 71.68,
+        "slot": "r1",
+        "refresh": [
+          "凝气破境"
+        ],
+        "practice": true,
+        "firstDistinct": 3
+      },
+      {
+        "title": "opening",
+        "device": "phone",
+        "seed": 42,
+        "actions": 18,
+        "photos": 20,
+        "sec": 76.6,
+        "slot": "old:relic_wooden_sword",
+        "refresh": [
+          "凝气破境"
+        ],
+        "practice": true,
+        "firstDistinct": 3
+      },
+      {
+        "title": "hunter",
+        "device": "desktop",
+        "actions": 14,
+        "photos": 6,
+        "sec": 12.24,
+        "floor": 23,
+        "object": "r11",
+        "realWins": 2,
+        "repeatBodies": 0
+      },
+      {
+        "title": "return",
+        "device": "desktop",
+        "actions": 2,
+        "photos": 4,
+        "sec": 2.16,
+        "return": "看破境印",
+        "mounted": {
+          "scene": "hub",
+          "sheet": null,
+          "focused": "凝气破境"
+        },
+        "elapsedHours": 8
+      },
+      {
+        "title": "interrupt",
+        "device": "desktop",
+        "actions": 13,
+        "photos": 8,
+        "sec": 40.44,
+        "firstAfterOne": [
+          "登塔，试试身手可以托管，看看能拿到什么"
+        ],
+        "afterAbort": [
+          "凝气破境",
+          "比较新得的法宝先看变化，再决定换不换"
+        ],
+        "practiceAfter": false
+      },
+      {
+        "title": "hunter",
+        "device": "phone",
+        "actions": 14,
+        "photos": 6,
+        "sec": 14.24,
+        "floor": 29,
+        "object": "r11",
+        "realWins": 2,
+        "repeatBodies": 0
+      },
+      {
+        "title": "return",
+        "device": "phone",
+        "actions": 2,
+        "photos": 4,
+        "sec": 2.76,
+        "return": "看破境印",
+        "mounted": {
+          "scene": "hub",
+          "sheet": null,
+          "focused": "凝气破境"
+        },
+        "elapsedHours": 24
+      },
+      {
+        "title": "quota",
+        "device": "phone",
+        "actions": 10,
+        "photos": 8,
+        "sec": 40.44,
+        "firstAfterOne": [
+          "登塔，试试身手可以托管，看看能拿到什么"
+        ],
+        "afterAbort": [
+          "凝气破境",
+          "比较新得的法宝先看变化，再决定换不换"
+        ],
+        "practiceAfter": false
+      },
+      {
+        "title": "matched-one",
+        "device": "desktop",
+        "actions": 1,
+        "photos": 2,
+        "sec": 0,
+        "sameAnonymousInput": "ac80a6ab20c024a5da861fab4200a44c147f915474ccd4000976d23d33068873",
+        "primary": "登塔，试试身手\n可以托管，看看能拿到什么",
+        "breakthrough": [],
+        "actualTower": true
+      },
+      {
+        "title": "matched-negative",
+        "device": "desktop",
+        "actions": 1,
+        "photos": 2,
+        "sec": 0,
+        "sameAnonymousInput": "9751bda5875193254b9fda80c33e9fb2777171d14c22a9e60e12f9a32feb992e",
+        "primary": "比较新得的法宝\n先看变化，再决定换不换",
+        "breakthrough": [
+          {
+            "caption": "凝气破境",
+            "glow": false,
+            "visible": true
+          }
+        ],
+        "actualTower": true
+      },
+      {
+        "title": "matched-success",
+        "device": "desktop",
+        "actions": 0,
+        "photos": 1,
+        "sec": 0,
+        "sameAnonymousInput": "a689eb13eead33e12aff245a95615e112e410ea2387bcd4c6728f8cca47e76b0",
+        "primary": null,
+        "breakthrough": [
+          {
+            "caption": "凝气破境",
+            "glow": true,
+            "visible": true
+          }
+        ],
+        "actualTower": false
+      },
+      {
+        "title": "matched-one",
+        "device": "phone",
+        "actions": 1,
+        "photos": 2,
+        "sec": 0,
+        "sameAnonymousInput": "ac80a6ab20c024a5da861fab4200a44c147f915474ccd4000976d23d33068873",
+        "primary": "登塔，试试身手\n可以托管，看看能拿到什么",
+        "breakthrough": [],
+        "actualTower": true
+      },
+      {
+        "title": "matched-negative",
+        "device": "phone",
+        "actions": 1,
+        "photos": 2,
+        "sec": 0,
+        "sameAnonymousInput": "9751bda5875193254b9fda80c33e9fb2777171d14c22a9e60e12f9a32feb992e",
+        "primary": "比较新得的法宝\n先看变化，再决定换不换",
+        "breakthrough": [
+          {
+            "caption": "凝气破境",
+            "glow": false,
+            "visible": true
+          }
+        ],
+        "actualTower": true
+      },
+      {
+        "title": "matched-success",
+        "device": "phone",
+        "actions": 0,
+        "photos": 1,
+        "sec": 0,
+        "sameAnonymousInput": "a689eb13eead33e12aff245a95615e112e410ea2387bcd4c6728f8cca47e76b0",
+        "primary": null,
+        "breakthrough": [
+          {
+            "caption": "凝气破境",
+            "glow": true,
+            "visible": true
+          }
+        ],
+        "actualTower": false
+      },
+      {
+        "title": "settlement",
+        "device": "desktop",
+        "actions": 10,
+        "photos": 8,
+        "sec": 48.72,
+        "firstAfterOne": [
+          "登塔，试试身手可以托管，看看能拿到什么"
+        ],
+        "afterAbort": [
+          "凝气破境",
+          "比较新得的法宝先看变化，再决定换不换"
+        ],
+        "practiceAfter": false
+      },
+      {
+        "title": "opening-blank-no-overrides",
+        "device": "desktop",
+        "seed": 0,
+        "actions": 16,
+        "photos": 19,
+        "sec": 70.56,
+        "slot": "r1",
+        "refresh": [
+          "凝气破境"
+        ],
+        "practice": true,
+        "firstDistinct": 3
+      },
+      {
+        "title": "settlement",
+        "device": "phone",
+        "actions": 10,
+        "photos": 8,
+        "sec": 49.52,
+        "firstAfterOne": [
+          "登塔，试试身手可以托管，看看能拿到什么"
+        ],
+        "afterAbort": [
+          "凝气破境",
+          "比较新得的法宝先看变化，再决定换不换"
+        ],
+        "practiceAfter": false
+      },
+      {
+        "title": "opening-blank-no-overrides",
+        "device": "phone",
+        "seed": 0,
+        "actions": 16,
+        "photos": 19,
+        "sec": 70.72,
+        "slot": "r1",
+        "refresh": [
+          "凝气破境"
+        ],
+        "practice": true,
+        "firstDistinct": 3
+      }
+    ],
+    "cold": {
+      "desktop": [
+        {
+          "ms": 0,
+          "n": 10,
+          "raw": 1073470
+        },
+        {
+          "ms": 1750,
+          "n": 12,
+          "raw": 1078391
+        },
+        {
+          "ms": 5000,
+          "n": 12,
+          "raw": 1078391
+        },
+        {
+          "ms": 12000,
+          "n": 12,
+          "raw": 1078391
+        }
+      ],
+      "phone": [
+        {
+          "ms": 0,
+          "n": 10,
+          "raw": 1073470
+        },
+        {
+          "ms": 1750,
+          "n": 12,
+          "raw": 1078391
+        },
+        {
+          "ms": 5000,
+          "n": 12,
+          "raw": 1078391
+        },
+        {
+          "ms": 12000,
+          "n": 12,
+          "raw": 1078391
+        }
+      ]
+    },
+    "power": {
+      "modes": [
+        "desktop:rich",
+        "desktop:eco",
+        "desktop:still",
+        "phone:rich",
+        "phone:eco",
+        "phone:still"
+      ],
+      "sameFight": {
+        "outcome": "win",
+        "ticks": 618,
+        "hp": 150,
+        "foe": 0
+      },
+      "actualNativeHidden": {
+        "rich": {
+          "millis": 1652,
+          "ticks": [
+            80,
+            80,
+            87
+          ],
+          "draws": [
+            43,
+            43,
+            47
+          ]
+        },
+        "eco": {
+          "millis": 1653,
+          "ticks": [
+            80,
+            80,
+            86
+          ],
+          "draws": [
+            24,
+            24,
+            27
+          ]
+        },
+        "still": {
+          "millis": 1654,
+          "ticks": [
+            80,
+            80,
+            86
+          ],
+          "draws": [
+            24,
+            24,
+            27
+          ]
+        }
+      },
+      "source": "750c7a993597e5d66263ad5b43b742c67e86a28756afd2a0939d427fb4abaf22",
+      "photos": 24
+    },
+    "photos": 139,
+    "actions": 145
+  }
+}

@@ -27,7 +27,7 @@ async function run(device,seed){
  await p.addInitScript(()=>document.addEventListener('pointerdown',e=>{const a=e.target.closest('button,summary,input,a');window.__v25e({trusted:e.isTrusted,pointer:e.pointerType,x:e.clientX,y:e.clientY,name:a?.innerText?.trim().slice(0,80),attrs:a?.getAttribute('data-trial')||a?.getAttribute('data-tower')||a?.getAttribute('data-guide')||null}).catch(()=>{});},true));
  if(seed){
   const oldNow=Date.now,oldRandom=Math.random; let v; try{Date.now=()=>when;Math.random=E.seededRandom(seed);v=E.serializeSave(E.createInitialState(when,E.seededRandom(seed)),when);}finally{Date.now=oldNow;Math.random=oldRandom}
-  fs.writeFileSync(dir+'/initial.v21.json',v);data.initialSHA=sha(v);
+  if(process.env.V828_BROWSER_FIXED)v=fs.readFileSync(path.join(process.env.V828_BROWSER_FIXED,'fresh-'+seed+'.v21.json'),'utf8');fs.writeFileSync(dir+'/initial.v21.json',v);data.initialSHA=sha(v);
   await p.addInitScript(({v,seed,k})=>{if(location.protocol!=='http:')return;if(!localStorage.getItem(k))localStorage.setItem(k,v);let n=seed;Math.random=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};},{v,seed,k:key}); await p.clock.setFixedTime(when);
  }
  await ctx.tracing.start({screenshots:false,snapshots:false,sources:false});
