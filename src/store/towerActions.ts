@@ -8,6 +8,7 @@ import { validLifetime23 } from '../engine/natalCraft/lifetime/validate';
 import { noteAward23, readLifetime } from '../engine/natalCraft/lifetime/core';
 import { recordBattleUse, recordBattlePractice } from '../engine/natalCraft/lifetime/battle';
 import { readGrowthBattle } from '../engine/natalCraft/growth/battle';
+import { recoverBattle27 } from '../engine/battleRewards/recovery27';
 import { towerEssence } from '../engine/lawEngine';
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { applyTowerClue, type TowerClue } from '../engine/exploration/pool';
@@ -128,7 +129,7 @@ function encounter(state: GameState, setup: InkSetup, result: InkResult, frontie
 }
 
 export function towerActions(get: () => Session, set: (patch: Partial<GameState>) => void,
-  progress: Progress, boss: Boss): TowerActions {
+  progress: Progress, boss: Boss, persist?: (patch: Partial<GameState>) => boolean): TowerActions {
   // The caller must return the exact issued object. A second tab, imported
   // save, departed battle or forged victory cannot close somebody else's duel.
   let issued: Issued | null = null;
@@ -136,6 +137,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
   const current = () => issued?.epoch === get()[K_saveEpoch] ? issued : null;
   const commit = (patch: Partial<GameState>) => {
     const prior=get();if(prior[K_saveStatus]!==V_ready)return false
+    if(persist&&typeof window!=='undefined')return persist(patch);
     set(patch);
     get().saveNow();
     if(get()[K_saveStatus]===V_ready)return true
@@ -188,13 +190,12 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       // A nudge on the stick takes over this journey, not future visits.
       const auto = ticket.entry === 'chosen' ? setup.auto : state[K_towerInk].auto;
       const towerInk = { ...state[K_towerInk], ...planOf(setup), auto, started: true, bouts: state[K_towerInk].bouts + 1 };
-      commit({ [K_towerInk]: towerInk, ...(spent[K_length] ? {
+      const opened=commit({ [K_towerInk]: towerInk, ...(spent[K_length] ? {
         pills, logs: [makeLog(V_alchemy, '入塔服下' + spent.map((id) => PILL_MAP[id].name).join('、') + '。'), ...state.logs][K_slice](0, 40),
       } : {}) });
-      if (get()[K_saveStatus] === V_ready) return true;
+      if (opened) return true;
       // A competing tab or a full disk stopped the opening. Nothing fought yet.
       issued = null;ticketOwner=null;
-      set({ [K_towerInk]: state[K_towerInk], pills: state.pills, logs: state.logs });
       return false;
     },
 
@@ -236,7 +237,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
         (setup.living||state[K_relicLifetime])&&JSON_stringify(readLiveRelics(state))!==JSON_stringify(setup.living))return false
       const king = won && setup[K_enemy].boss ? witnessedPrize(state,boss(state, floor, manual, verified.doubleBreak === true),floor,'boss') : undefined;
       const credited={...state,...king}
-      const clear = won && frontier ? witnessedPrize(credited,progress(credited,floor,spoils(state, setup, ticket.dropRate),manual),floor,'frontier') : {};
+      const clear = won && frontier ? witnessedPrize(credited,progress(credited,floor,spoils(state, setup, ticket.dropRate),manual),floor,'frontier') : won ? recoverBattle27(ticket[K_start],credited,floor) : undefined;
       // An item first present after the payout cannot inherit the preceding fight.
       const use=verified[K_lastHit]||rescue?recordBattleUse(ticket[K_start],{...credited,...clear},ticket[K_participants],won?floor:undefined,firstKills,rescue&&{floor,witness:rescue},!!verified[K_lastHit]):{}
 
@@ -247,12 +248,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       // Protected pre-grant checkpoint: never publish a 513th original or a parcel too large to load.
       // The already paid launch remains, but no change to the frontier, wallet, property or evidence callbacks.
       if(combatPatch[K_relicLifetime]&&!validLifetime23({...state,...combatPatch})){relay=null;return false}
-      set(combatPatch);get().saveNow()
-      if(get()[K_saveStatus]!==V_ready){
-        // The opening and its paid pill already existed; leave those intact, never keep uncommitted prizes or use.
-        set(Object_fromEntries(Object_keys(combatPatch).map(k=>[k,state[k as keyof GameState]])))
-        relay=null;return false
-      }
+      if(!commit(combatPatch)){relay=null;return false}
       if (verified[K_lastHit]) {
         get().recordWeaponForm(inkForms[setup.form], verified.combo);
         for (const moment of verified.combatMoments ?? []) get().recordDaoCombat(moment);

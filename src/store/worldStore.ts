@@ -560,6 +560,8 @@ export function withDuels(runtime: DuelRuntime) {
 }
 
 type Session = GameState & GameActions & GameSession;
+const newLifeSelections = { lastHarvest: '', nextLifeDoctrine: 'free' as const, nextProofId: null };
+const newArchiveSelections = { ...newLifeSelections, trackedGearSetId: null };
 
 // Shared bounded journal append; keep the original log creation and update order.
 function worldLog(kind: Parameters<typeof makeLog>[0], message: string, state: Pick<GameState, 'logs'>) {
@@ -644,15 +646,29 @@ const store = create<Session>((set, get) => {
       onTechniqueMastery: exp => { if (sameLife()) get().gainTechniqueMastery(exp); },
     };
   }
+  // Share the ordinary opening and same-life callback; each scene keeps its own victory rule.
+  function openWitnessedDuel(state: Session, opponent: ConstructorParameters<typeof DuelEngine>[0],
+    options: DuelOptions | undefined,
+    onVictory: (current: Session, proof: Parameters<NonNullable<DuelOptions['onEnd']>>[1]) => void,
+    local?: DuelOptions) {
+    return new (duels().DuelEngine)(opponent, duelPlayerStats(state), {
+      ...options, ...local, ...duelWitnesses(state),
+      onEnd(result, proof) {
+        const current = get();
+        if (result === 'victory' && current[K_saveEpoch] === state[K_saveEpoch]) onVictory(current, proof);
+        options?.onEnd?.(result);
+      },
+    });
+  }
+
   return {
   ...loaded.state,
   ...questRewardActions(get, set),
-  ...towerActions(get, set, combatProgress, (s,w,m,b) => bossDefeat(s,w,m,b,true)),
-  nextLifeDoctrine: 'free',
-  nextProofId: null,
+  ...towerActions(get, set, combatProgress, (s,w,m,b) => bossDefeat(s,w,m,b,true),
+    patch => keepMoment(get(),patch,set)),
+  ...newArchiveSelections,
   saveStatus: loaded.saveStatus,
   saveEpoch: 0,
-  lastHarvest: '', trackedGearSetId: null,
 
   chronicleAction: (resolve) => {
     const s = get();
@@ -966,15 +982,7 @@ const store = create<Session>((set, get) => {
     const state = get();
     const gate = nextSchoolDuel(state);
     if (!gate) return null;
-    return new (duels().DuelEngine)(gate, duelPlayerStats(state), {
-      ...options,
-      ...duelWitnesses(state),
-      onEnd: (result) => {
-        const current = get();
-        if (result === 'victory' && current[K_saveEpoch] === state[K_saveEpoch]) current.promoteSchoolRank(gate.id);
-        options?.onEnd?.(result);
-      },
-    });
+    return openWitnessedDuel(state, gate, options, current => { current.promoteSchoolRank(gate.id); });
   },
 
   recordMasterVictory: (masterId, pacts = []) => {
@@ -1111,18 +1119,9 @@ const store = create<Session>((set, get) => {
     const state = get();
     const chapter = storyChapterView(state, id);
     if (!chapter?.challengeReady || isBattleActive()) return null;
-    const sameLife = () => get()[K_saveEpoch] === state[K_saveEpoch];
-    return new (duels().DuelEngine)(chapter.opponent, duelPlayerStats(state), {
-      ...options,
-      ...duelWitnesses(state),
-      onEnd: (result) => {
-        if (result === 'victory' && sameLife()) {
-          const current = get();
-          const patch = recordStoryVictory(current, id);
-          if (patch) keepMoment(current, patch, set);
-        }
-        options?.onEnd?.(result);
-      },
+    return openWitnessedDuel(state, chapter.opponent, options, current => {
+      const patch = recordStoryVictory(current, id);
+      if (patch) keepMoment(current, patch, set);
     });
   },
 
@@ -1130,20 +1129,12 @@ const store = create<Session>((set, get) => {
     const state = get();
     if (isBattleActive() || !Object.hasOwn(KARMA_REALM_MAP, id) || !karmaRealmStatus(state, id).canEnter) return null;
     const realm = KARMA_REALM_MAP[id];
-    return new (duels().DuelEngine)(realm.opponent, duelPlayerStats(state), {
-      ...options,
-      ...duelWitnesses(state),
-      onEnd: (result) => {
-        const current = get();
-        if (result === 'victory' && current[K_saveEpoch] === state[K_saveEpoch]) {
-          const reward = recordKarmaVictory(current, id);
-          if (reward) {
-            set({ ...reward, logs: worldLog('prestige', `首破【${realm.name}】。${realm.reward}`, current) });
-            current.saveNow();
-          }
-        }
-        options?.onEnd?.(result);
-      },
+    return openWitnessedDuel(state, realm.opponent, options, current => {
+      const reward = recordKarmaVictory(current, id);
+      if (reward) {
+        set({ ...reward, logs: worldLog('prestige', `首破【${realm.name}】。${realm.reward}`, current) });
+        current.saveNow();
+      }
     });
   },
 
@@ -1161,17 +1152,9 @@ const store = create<Session>((set, get) => {
     const opponent = sectInvasionOpponent(state);
     if (!opponent || isBattleActive()) return null;
     const serial = state.sectInvasion!.serial;
-    return new (duels().DuelEngine)(opponent, duelPlayerStats(state), {
-      ...options,
-      ...duelWitnesses(state),
-      onEnd: (result) => {
-        const current = get();
-        if (result === 'victory' && state[K_saveEpoch] === current[K_saveEpoch]) {
-          const patch = recordSectDefense(current, serial);
-          if (patch) { persistPatch(patch); }
-        }
-        options?.onEnd?.(result);
-      },
+    return openWitnessedDuel(state, opponent, options, current => {
+      const patch = recordSectDefense(current, serial);
+      if (patch) persistPatch(patch);
     });
   },
 
@@ -2057,7 +2040,7 @@ const store = create<Session>((set, get) => {
     const state = get();
     if (isBattleActive() || !canReincarnate(state) || !canSelectCalamity(state, calamityLevel) || (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return false;
     const next = resetMortalLife(state, createInitialState(Date.now(), Math.random), trialId, calamityLevel, state.nextLifeDoctrine, state.nextProofId);
-    const saved = keepMoment(state, { ...next, lastHarvest: '', nextLifeDoctrine: 'free', nextProofId: null, saveEpoch: state[K_saveEpoch] + 1,
+    const saved = keepMoment(state, { ...next, ...newLifeSelections, saveEpoch: state[K_saveEpoch] + 1,
       logs: [makeLog('prestige', `兵解重修，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] }, set);
     if (saved) inkSynth.playBreakthrough();
     return saved;
@@ -2400,7 +2383,7 @@ const store = create<Session>((set, get) => {
     if (isBattleActive()) return false;
     const next = returnToMortalRealm(state, createInitialState(Date.now(), Math.random), trialId, calamityLevel, state.nextLifeDoctrine, state.nextProofId);
     if (!next) return false;
-    return keepMoment(state, { ...next, lastHarvest: '', nextLifeDoctrine: 'free', nextProofId: null, saveEpoch: state[K_saveEpoch] + 1,
+    return keepMoment(state, { ...next, ...newLifeSelections, saveEpoch: state[K_saveEpoch] + 1,
       logs: [makeLog('prestige', `重入凡尘，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] }, set);
   },
 
@@ -2441,7 +2424,7 @@ const store = create<Session>((set, get) => {
       return false;
     }
     inkSynth.enabled = next.soundEnabled;
-    set({ ...next, lastHarvest: '', nextLifeDoctrine: 'free', nextProofId: null, trackedGearSetId: null, saveEpoch: get()[K_saveEpoch] + 1, saveStatus: 'ready' });
+    set({ ...next, ...newArchiveSelections, saveEpoch: get()[K_saveEpoch] + 1, saveStatus: 'ready' });
     return true;
   },
 
@@ -2450,7 +2433,7 @@ const store = create<Session>((set, get) => {
     const saveStatus = saveSession.write(serializeSave(initial), true);
     if (saveStatus !== 'ready') return set({ saveStatus });
     inkSynth.enabled = initial.soundEnabled;
-    set({ ...initial, nextLifeDoctrine: 'free', nextProofId: null, lastHarvest: '', trackedGearSetId: null, saveStatus: 'ready', saveEpoch: get()[K_saveEpoch] + 1 });
+    set({ ...initial, ...newArchiveSelections, saveStatus: 'ready', saveEpoch: get()[K_saveEpoch] + 1 });
   },
   };
 });

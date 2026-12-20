@@ -91,22 +91,24 @@ export type StoryGoal = MainQuestId | 'chief_appointed' | 'star_home' | 'two_con
   'socket_core' | 'meridian_route' | 'two_laws' | 'three_laws' | 'tower_fifty' | 'fourth_star' | 'abyss_rank_one' |
   'abyss_rank_three' | 'abyss_rank_five' | 'abyss_hundred' | 'codex_eighty' | 'arena_streak';
 
+const storyGoal = (title: string, system: SystemId) => ({ title, system });
+
 export const STORY_GOAL_DETAILS: Record<Exclude<StoryGoal, MainQuestId>, { title: string; system: SystemId }> = {
-  chief_appointed: { title: '任命一位亲传大弟子', system: 'sect' },
-  star_home: { title: '点亮八枚问道星印', system: 'talents' },
-  two_constellations: { title: '点亮两座上古星宿', system: 'talents' },
-  socket_core: { title: '在虚空星孔嵌入一枚星核', system: 'talents' },
-  meridian_route: { title: '贯通大周天，运转一道行气路线', system: 'meridian' },
-  two_laws: { title: '领悟两道天道法则', system: 'laws' },
-  three_laws: { title: '领悟三道天道法则', system: 'laws' },
-  tower_fifty: { title: '攻破锁妖塔第 50 层', system: 'combat' },
-  fourth_star: { title: '同时激活四座上古星宿', system: 'talents' },
-  abyss_rank_one: { title: '击败第一重守关仙尊', system: 'prestige' },
-  abyss_rank_three: { title: '击败第三重守关仙尊', system: 'prestige' },
-  abyss_rank_five: { title: '击败第五重守关仙尊', system: 'prestige' },
-  abyss_hundred: { title: '攻破混沌深渊第 100 层', system: 'combat' },
-  codex_eighty: { title: '在万象仙录收录八十条', system: 'codex' },
-  arena_streak: { title: '赢得一轮群英连斩', system: 'arena' },
+  chief_appointed: storyGoal('任命一位亲传大弟子', 'sect'),
+  star_home: storyGoal('点亮八枚问道星印', 'talents'),
+  two_constellations: storyGoal('点亮两座上古星宿', 'talents'),
+  socket_core: storyGoal('在虚空星孔嵌入一枚星核', 'talents'),
+  meridian_route: storyGoal('贯通大周天，运转一道行气路线', 'meridian'),
+  two_laws: storyGoal('领悟两道天道法则', 'laws'),
+  three_laws: storyGoal('领悟三道天道法则', 'laws'),
+  tower_fifty: storyGoal('攻破锁妖塔第 50 层', 'combat'),
+  fourth_star: storyGoal('同时激活四座上古星宿', 'talents'),
+  abyss_rank_one: storyGoal('击败第一重守关仙尊', 'prestige'),
+  abyss_rank_three: storyGoal('击败第三重守关仙尊', 'prestige'),
+  abyss_rank_five: storyGoal('击败第五重守关仙尊', 'prestige'),
+  abyss_hundred: storyGoal('攻破混沌深渊第 100 层', 'combat'),
+  codex_eighty: storyGoal('在万象仙录收录八十条', 'codex'),
+  arena_streak: storyGoal('赢得一轮群英连斩', 'arena'),
 };
 
 const STORY_ROWS = [
