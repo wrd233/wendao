@@ -13,6 +13,8 @@ export {useWorldStore as store} from './src/store/worldStore';
 export {saveSession} from './src/store/saveSession';
 export {SAVE_KEY} from './src/engine/saveEngine';
 export {nextAction} from './src/engine/nextAction';
+export {previewLoadout,equipDecision} from './src/engine/loadoutPreview';
+export {readTowerSettlement} from './src/engine/lootReceipt';
 export {createJourneyGuide} from './src/engine/journeyGuidance/guide';
 `+(old?'':"export {readOpening28} from './src/engine/journeyGuidance/opening28'"));
 const {store,saveSession,createInitialState,serializeSave,seededRandom,runInkDuel,SAVE_KEY}=mod;
@@ -80,13 +82,46 @@ const controlled={...s0,storyBossVictories:['awakening','foundation_sword','gold
 const late=mark('CONTROL-old-three-wins-no-meditate',{},controlled);
 prove('three-chapters-no-archaeology',late?.reason!=='first-breath'&&late?.target?.id!=='meditate'&&late?.target?.id!=='awakening'&&!controlled.mainQuest.meditate);
 const second={...s0,reincarnationCount:1};const born=mark('CONTROL-second-life',{},second);prove('second-life-not-opening',born?.target?.kind!=='opening');
-const result={seed:17,policies:'explicit screen observations, real Store: keep/switch/leave/write-failure',states,battles,flags,controls};
+// Extra transaction witnesses: actual calculation/actions used by the comparison sheet,
+// not the simulated UI observations above. Reuse the same genuine F4 physical drop.
+function compareIntent(){
+ const s=get(), before=disk.bytes(), plan={form:s.towerInk.form,stance:s.towerInk.stance,auto:s.towerInk.auto};
+ const view=mod.previewLoadout(s,{kind:'owned',id:gear,slot:'weapon'},{floor:5,plan,saveEpoch:s.saveEpoch});
+ assert.equal(view.status,'ready');assert.equal(view.identity,'real');assert.equal(view.displaced,'relic_wooden_sword');
+ assert(view.action);assert.equal(disk.bytes(),before,'inspecting equipment wrote V21 bytes');
+ return {original:view.action.originals?.[0],act:mod.equipDecision(view.action,get)};
+}
+disk=mount(f4);const first=compareIntent(),v21before=disk.bytes();
+const autoEquip=first.act('automatic'),kept=first.act('keep'),closed=first.act('confirm'),afterKeep=disk.bytes();
+assert.equal(autoEquip,'requires-player');assert.equal(kept,'keep');assert.equal(closed,'closed');assert.equal(v21before,afterKeep);
+const stale=compareIntent();disk=mount(f4);const afterReload=stale.act('confirm');assert.equal(afterReload,'stale');assert.equal(disk.bytes(),f4);
+const refusal=compareIntent();disk.reject(true);const refused=refusal.act('confirm');disk.reject(false);
+assert(['save-unconfirmed','store-rejected'].includes(refused));assert.equal(get().equippedBySlot.weapon,'relic_wooden_sword');
+const afterRefusal=disk.bytes();assert.equal(afterRefusal,f4);disk=mount(afterRefusal);
+const chosen=compareIntent();const equipped=chosen.act('confirm');assert.equal(equipped,'equipped');
+const afterChoice=mod.parseSave(disk.bytes(),now);assert.equal(afterChoice.equippedBySlot.weapon,gear);assert.equal(afterChoice.relicLifetime.slots.weapon,chosen.original);
+const admission=get().beginInk({form:'sword',stance:'A',auto:false},5,'chosen');assert(admission&&get().launchInk(admission));
+const launched=get(),battle=runInkDuel(admission),settlement=get().settleInk(admission,battle,gear);
+const leg=mod.readTowerSettlement(launched,get(),{floor:5,won:battle.won})?.leg;
+assert.equal(settlement,true);assert(leg);const archived=mod.parseSave(disk.bytes(),now);assert.equal(archived.towerInk.gearPractice,true);
+const transactions={firstOwnedUid:first.original,autoEquip,kept,closed,afterReload,refused,afterPreviewAndKeep:hash(afterKeep),
+ afterRefusal:hash(afterRefusal),equipped,confirmedUid:afterChoice.relicLifetime.slots.weapon,
+ noInputF5:{enemyFloor:5,mode:'manual',inputCount:0,won:battle.won,result:battle.reason,ticks:battle.ticks,
+ accepted:settlement,receiptWon:leg.bouts.at(-1).won,graduated:archived.towerInk.gearPractice}};
+const result={seed:17,policies:'explicit screen observations, real Store: keep/switch/leave/write-failure',states,battles,flags,controls,transactions};
 const oldFailures=['fresh-floor-1-reload-finds-next-fight','false-equip-not-certified','left-bout-not-practice','settled-rematch-has-real-next','three-chapters-no-archaeology'];
 const at=(r,label)=>r.states.find(x=>x.label===label);
 function checkRaw(r,isOld=false) {
  assert.deepEqual(r.flags.filter(x=>!x.pass).map(x=>x.id),isOld?oldFailures:[],'unexpected opening conditions');
  assert.equal(r.flags.length,17);assert.equal(r.battles.length,9);assert.equal(r.battles.filter(x=>x.accepted).length,7,'accepted result count');
  assert.equal(at(r,'aborted-but-visit-saw-start').gearPractice,false,'aborted bout was presented as settled');
+ const t=r.transactions;assert.equal(t.firstOwnedUid,t.confirmedUid,'physical decision changed identity');
+ assert.equal(t.afterPreviewAndKeep,t.afterRefusal,'rejected preview wrote a staged weapon');
+ assert.equal(t.afterReload,'stale','cross-epoch equipment confirmation accepted');
+ assert.equal(t.noInputF5.won,t.noInputF5.receiptWon,'receipt manufactured a win');
+ assert.equal(t.noInputF5.won,false,'F5 experiment did not exercise a loss');
+ assert.equal(t.noInputF5.mode,'manual');assert.equal(t.noInputF5.inputCount,0);assert.equal(t.noInputF5.result,'slain');
+ assert.equal(t.noInputF5.accepted&&t.noInputF5.graduated,true,'accepted equipment practice was discarded');
  assert.equal(at(r,'unconfirmed-preview').worn,'relic_wooden_sword','preview spent or moved equipment');
  assert.equal(r.controls.switchedObject,'r1','species substituted for verified original');
  assert.equal(r.controls.afterLaunch,r.controls.afterRejectedSettlement,'rejected write changed V21 bytes');
@@ -108,6 +143,8 @@ if(argv.includes('--negative')){
   [/rejected write changed V21 bytes/,r=>r.controls.afterRejectedSettlement=r.controls.beforeFailureSHA],
   [/first-floor progress was abandoned/,r=>at(r,'F1-reloaded').reason=null],
   [/unverified choice certified/,r=>at(r,'stale-equip-claim').reason='retry-tower'],
+  [/cross-epoch equipment confirmation accepted/,r=>r.transactions.afterReload='equipped'],
+  [/receipt manufactured a win/,r=>r.transactions.noInputF5.receiptWon=!r.transactions.noInputF5.won],
  ];
  for(const [expected,corrupt] of faults){const bad=structuredClone(result);corrupt(bad);assert.throws(()=>checkRaw(bad),expected);}
 }
@@ -119,5 +156,5 @@ if(argv.includes('--check')) {
  assert.deepEqual(result.battles.map(x=>[x.floor,x.mode,x.terminal,x.accepted]),frozen.battles.map(x=>[x.floor,x.mode,x.terminal,x.accepted]),'common opening experiment changed');
 }
 if(arg('--out'))await writeFile(arg('--out'),JSON.stringify(result,null,2)+'\n');
-console.log(JSON.stringify({version:old?'baseline':'candidate',battles:battles.length,tests:flags,states:states.map(x=>[x.label,x.reason])}));
+console.log(JSON.stringify({version:old?'baseline':'candidate',battles:battles.length,tests:flags,transactions,states:states.map(x=>[x.label,x.reason])}));
 if(!old&&flags.some(x=>!x.pass))process.exitCode=1;

@@ -340,5 +340,28 @@
     "beforeFailureSHA": "f5b7c3edf32310460545140850a56af120ee10ee5222bb1d831c662fca695226",
     "failedBytesSHA": "108361f11b7b133e9c2d238d8271956576c3e3bba44b6ba60defb8c0e916e028",
     "settledKeptSHA": "8a3f88a324b4eeb9c88218d2a2995d0897bc54eae5206f756616bfc742b143ef"
+  },
+  "transactions": {
+    "firstOwnedUid": "r1",
+    "autoEquip": "requires-player",
+    "kept": "keep",
+    "closed": "closed",
+    "afterReload": "stale",
+    "refused": "save-unconfirmed",
+    "afterPreviewAndKeep": "131781450dcd96ccb8665eaf50f3c1df748d787444d7bf32320b611172d7f607",
+    "afterRefusal": "131781450dcd96ccb8665eaf50f3c1df748d787444d7bf32320b611172d7f607",
+    "equipped": "equipped",
+    "confirmedUid": "r1",
+    "noInputF5": {
+      "enemyFloor": 5,
+      "mode": "manual",
+      "inputCount": 0,
+      "won": false,
+      "result": "slain",
+      "ticks": 710,
+      "accepted": true,
+      "receiptWon": false,
+      "graduated": true
+    }
   }
 }
