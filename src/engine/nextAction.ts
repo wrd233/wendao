@@ -315,14 +315,18 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
         return action({ kind: 'invitation', id: 'cave' }, 'locate', 'cave-qi', null, n, 'qi');
       }
       // New returns with an unfinished equipment loop should not be hijacked by a fifth unsolicited lesson.
-      if (young && (state.realmIndex <= 2 || observed?.firstOpening) &&
+      if (opening.invitationBlock === 'opening-incomplete' && young && (state.realmIndex <= 2 || observed?.firstOpening) &&
           (!fixed || pending.meditationCandidate || !['meditate', 'first_meridian', 'tower_two', 'small_cycle', 'foundation', 'inspect_sword', 'tower_ten', 'imprint_ten'].some(id => id === fixed.id)))
         return null;
     }
-    if (fixed && !(fixed.id === 'meditate' && pending.meditationCandidate)) return goalStep(fixed.id);
-    const remaining = chapters.find(c => !c.won && c.steps.some(s => !s.completed && !(s.id === 'meditate' && pending.meditationCandidate)));
+    // A later chapter victory is evidence that early teaching is obsolete. It is NOT
+    // a receipt for the missing meditation or permission to pay previous chapters.
+    const missingOldBreath = fixed?.id === 'meditate' && !state.mainQuest.meditate && state.storyBossVictories.length > 0;
+    if (fixed && !missingOldBreath && !(fixed.id === 'meditate' && pending.meditationCandidate)) return goalStep(fixed.id);
+    const lastWon = missingOldBreath ? chapters.reduce((last, c, i) => c.won ? i : last, -1) : -1;
+    const remaining = chapters.find((c, i) => i > lastWon && !c.won && c.steps.some(s => !s.completed && !(s.id === 'meditate' && pending.meditationCandidate)));
     if (remaining) return chapter(remaining.id);
-    return query.source === 'chapter' && chapters.length ? chapter(chapters[0].id) : null;
+    return missingOldBreath ? c : query.source === 'chapter' && chapters.length ? chapter(chapters[0].id) : null;
   }
   const decision = selected();
   const primary = decision?.target.kind === 'dao' ? { ...decision, visibleInScroll: daoVisibleInScroll(state,decision.target.id) } :

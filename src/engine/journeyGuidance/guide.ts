@@ -3,6 +3,7 @@
 import type { GameState } from '../../types/game';
 import { journeyAttentionFocus, projectJourneyBadges, type gameAttention } from '../attentionEngine';
 import type { NextQuery, NextTarget } from '../nextAction';
+import { reconcileOpeningVisit } from '../onboardingProgress';
 import { assessTeaching } from './disclosure';
 import { beginTaskPursuit, isTaskTarget, listTaskOffers, readJourneyTasks, resumeTaskPursuit, type TaskHost } from './taskRoutes';
 import { advanceTeachingVisit, matchesTeachingVisit, startTeachingVisit, teachingObservations, type TeachingEvent } from './teaching';
@@ -70,7 +71,10 @@ export function createJourneyGuide(getState:()=>Live) {
     let target = query.target ?? pursuit?.target;
     // Opening a passive tab must not silently select a different goal.
     const q = {...query, target, source: !target && query.source === 'chapter' ? 'home' as const : query.source};
-    const observation = opening ? {...teachingObservations(visit,s), ...opening, dismissed:visit.dismissed || opening.dismissed} : teachingObservations(visit,s);
+    const witnessed = teachingObservations(visit,s);
+    const observation = opening ? reconcileOpeningVisit(s, {...witnessed, ...opening,
+      pendingConfirmation: witnessed.pendingConfirmation || opening.pendingConfirmation,
+      dismissed: visit.dismissed || opening.dismissed}, witnessed.gear) : witnessed;
     const evaluated = {...q,onboarding:observation};
     const resumed = pursuit && !query.target ? resumeTaskPursuit(s, s.saveEpoch, pursuit, host, evaluated) : null;
     let tasks = resumed?.ok ? resumed.result : readJourneyTasks(s, evaluated, host);

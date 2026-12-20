@@ -1,0 +1,90 @@
+// Independent, reproducible opening trace. "host" values are explicit ephemeral observations;
+// the five tower victories, purchases, equipment, reward writes and reload use official Store paths.
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {resolve,join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+const argv=process.argv.slice(2), arg=k=>argv.includes(k)?argv[argv.indexOf(k)+1]:null;
+const old=argv.includes('--baseline'), base=resolve(arg('--source')||'.');
+const {engine}=await import(pathToFileURL(join(base,'docs/development/V8-22B/combat/api.mjs')));
+const mod=await engine(`
+export {useWorldStore as store} from './src/store/worldStore';
+export {saveSession} from './src/store/saveSession';
+export {SAVE_KEY} from './src/engine/saveEngine';
+export {nextAction} from './src/engine/nextAction';
+export {createJourneyGuide} from './src/engine/journeyGuidance/guide';
+`+(old?'':"export {readOpening28} from './src/engine/journeyGuidance/opening28'"));
+const {store,saveSession,createInitialState,serializeSave,seededRandom,runInkDuel,SAVE_KEY}=mod;
+const now=1797753600000;Date.now=()=>now;
+const get=store.getState, hash=s=>createHash('sha256').update(s).digest('hex');
+const flags=[],states=[],battles=[],controls={};
+function mount(raw) {
+ let fail=false; const data=new Map([[SAVE_KEY,raw]]);
+ const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>{if(fail&&k===SAVE_KEY)throw Error('isolated main write refused');data.set(k,v);}};
+ globalThis.localStorage=storage;globalThis.window={localStorage:storage};
+ const session=saveSession.load();assert.equal(session.saveStatus,'ready');store.setState({...session.state,saveStatus:'ready',saveEpoch:get().saveEpoch+1,soundEnabled:false});
+ return {bytes:()=>data.get(SAVE_KEY),reject:on=>{fail=on;}};
+}
+let disk,gear;
+const decide=(s,e={})=>old?mod.nextAction(s,{source:'home',onboarding:e}).primary:mod.readOpening28(s,e).decision;
+function mark(label,e={},s=get()){
+ const before=serializeSave(s,now),d=decide(s,e);
+ states.push({label,reason:d?.reason??null,system:d?.system??null,anchor:d?.anchor??null,entityId:d?.entityId??null,
+  floor:s.bestTowerWave,gearPractice:!!s.towerInk.gearPractice,worn:s.equippedBySlot.weapon,save:hash(before)});
+ assert.equal(serializeSave(s,now),before,'projection changed '+label);
+ return d;
+}
+function prove(k,x){flags.push({id:k,pass:!!x});}
+function fight(floor,mode,practice,opts={}) {
+ const plan={form:'sword',stance:'A',auto:mode==='auto'},x=get().beginInk(plan,floor,'chosen');assert(x&&get().launchInk(x));
+ if(opts.exit){get().leaveInk(x);battles.push({floor,mode,terminal:'left',accepted:false});return;}
+ const r=runInkDuel(x); if(opts.fail)disk.reject(true);
+ const accepted=get().settleInk(x,r,practice);disk.reject(false);
+ battles.push({floor,mode,won:r.won,ticks:r.ticks,accepted,terminal:opts.fail?'write-failed':r.reason});
+ return accepted&&r;
+}
+const s0=createInitialState(now,seededRandom(17));Math.random=seededRandom(17);disk=mount(serializeSave(s0,now));
+prove('fresh-one-breath',mark('fresh')?.reason==='first-breath');
+get().manualMeditate();prove('need-qi',mark('one-breath')?.reason==='gather-for-node');
+let taps=1;while(get().qi<140&&taps<180){get().manualMeditate();taps++;}
+const node=mark('funded-node');assert(node?.reason==='open-node'&&node.entityId);
+get().unlockMeridian(node.entityId);assert(get().unlockedMeridians.includes(node.entityId));controls.taps=taps;
+prove('after-node-hand-entry',mark('point-opened',{firstOpening:true})?.reason==='try-tower');
+assert(fight(1,'auto'));disk=mount(disk.bytes());
+prove('fresh-floor-1-reload-finds-next-fight',mark('F1-reloaded',{firstOpening:false})?.reason==='try-tower');
+for(let floor=2;floor<=4;floor++)assert(fight(floor,'auto').won);
+gear='relic_silk_sword';assert(get().ownedRelics.includes(gear));const acquired={firstOpening:true,gearSurface:'combat',acquiredRelicId:gear};
+prove('physical-new-item',mark('F4-physical-drop',acquired)?.entityId===gear);
+const f4=disk.bytes(),visit=(comparison,extra={})=>({...acquired,gear:{id:gear,comparison,...extra}});
+prove('view-only-needs-decision',mark('viewed',visit('seen'))?.reason==='decide-gear');
+prove('preview-does-not-equip',mark('unconfirmed-preview',{...visit('seen'),pendingConfirmation:true})===null&&get().equippedBySlot.weapon!==gear);
+prove('false-equip-not-certified',mark('stale-equip-claim',visit('equipped'))?.reason!=='retry-tower');
+prove('kept-actual-original',mark('kept-old',visit('kept'))?.reason==='retry-tower'&&get().equippedBySlot.weapon!==gear);
+fight(4,'auto',gear,{exit:true});const claim=visit('kept',{retriedTower:'auto'});
+prove('left-bout-not-practice',mark('aborted-but-visit-saw-start',claim)?.reason==='retry-tower'&&!get().towerInk.gearPractice);
+const beforeFailure=disk.bytes();const failed=fight(4,'auto',gear,{fail:true});assert.equal(failed,false);assert(!get().towerInk.gearPractice);const afterFailure=disk.bytes();assert(!mod.parseSave(afterFailure,now).towerInk.gearPractice);
+disk=mount(afterFailure);
+prove('unsaved-rematch-not-graduated',mark('failed-settlement-reloaded',{})?.reason==='compare-gear'&&!get().towerInk.gearPractice);
+const success=fight(4,'auto',gear);assert(success&&get().towerInk.gearPractice);
+disk=mount(disk.bytes());const paid=mark('settled-practice-reloaded',{firstOpening:false});
+prove('settled-rematch-has-real-next',paid&&paid.target.kind!=='opening');
+const earlier=disk.bytes();
+disk=mount(f4);assert(get().equipRelicSlot('weapon',gear));prove('confirmed-switch-retry',mark('switched',visit('equipped'))?.reason==='retry-tower'&&get().equippedBySlot.weapon===gear);
+assert(fight(4,'auto',gear));prove('switch-settlement-graduates',!!get().towerInk.gearPractice);
+assert(fight(5,'auto').won);const later='relic_iron_cleaver';assert(get().ownedRelics.includes(later));const newer=mark('F5-later-drop-after-graduating',{firstOpening:true,acquiredRelicId:later});
+prove('later-new-item-voluntary',newer?.reason!=='compare-gear'&&!!get().ownedRelics.includes(later));
+controls.oldObject=get().relicLifetime?.slots?.weapon; controls.beforeFailureSHA=hash(beforeFailure);controls.failedBytesSHA=hash(afterFailure);controls.settledKeptSHA=hash(earlier);
+const controlled={...s0,storyBossVictories:['awakening','foundation_sword','golden_truth'],storyChoices:{awakening:'resolve',foundation_sword:'resolve',golden_truth:'mercy'}};
+const late=mark('CONTROL-old-three-wins-no-meditate',{},controlled);
+prove('three-chapters-no-archaeology',late?.reason!=='first-breath'&&late?.target?.id!=='meditate'&&late?.target?.id!=='awakening'&&!controlled.mainQuest.meditate);
+const second={...s0,reincarnationCount:1};const born=mark('CONTROL-second-life',{},second);prove('second-life-not-opening',born?.target?.kind!=='opening');
+const result={seed:17,policies:'explicit screen observations, real Store: keep/switch/leave/write-failure',states,battles,flags,controls};
+if(argv.includes('--negative')){assert(!old);const bad=structuredClone(result);bad.states.find(x=>x.label==='aborted-but-visit-saw-start').gearPractice=true;
+ const check=r=>assert.equal(r.states.find(x=>x.label==='aborted-but-visit-saw-start').gearPractice,false,'aborted bout was presented as settled');assert.throws(()=>check(bad),/aborted bout was presented as settled/);check(result);}
+if(argv.includes('--check')) {
+ const recorded=JSON.parse(await readFile(new URL('./candidate.json',import.meta.url),'utf8'));assert.deepEqual(result,recorded,'raw opening replay changed');
+}
+if(arg('--out'))await writeFile(arg('--out'),JSON.stringify(result,null,2)+'\n');
+console.log(JSON.stringify({version:old?'baseline':'candidate',battles:battles.length,tests:flags,states:states.map(x=>[x.label,x.reason])}));
+if(!old&&flags.some(x=>!x.pass))process.exitCode=1;
