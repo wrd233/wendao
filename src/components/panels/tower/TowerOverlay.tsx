@@ -1,3 +1,4 @@
+import { DefeatLesson } from './DefeatLesson';
 import { BattleLoot } from './BattleLoot';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronRight, Feather, Gem, RotateCcw, ScrollText } from 'lucide-react';
@@ -6,7 +7,7 @@ import { inkMedicine, towerRegion } from '../../../engine/towerFusion';
 import { useWorldStore as useGameStore } from '../../../store/worldStore';
 import { useSceneUi } from '../../layout/SceneUi';
 import { ARTS, STANCES, artName, encounterNote, opposite } from './approach';
-import { PASS_MS, PassageClock, type Decision, type Stopped, type TowerStep } from './towerRun';
+import { PASS_MS, PassageClock, type Decision, type Stopped, type TowerStep, type Rematch } from './towerRun';
 import './towerFlow.css';
 
 interface Props {
@@ -15,7 +16,7 @@ interface Props {
   limit: number;
   onAdvance: (action: Decision) => void;
   onLobby: (target: number | null) => void;
-  onRetry: () => void;
+  onRetry: (actual: Rematch) => void;
   onExplore: () => void;
 }
 
@@ -116,11 +117,15 @@ function DecisionView({ step, limit, onAdvance, onLobby, onExplore, onRetry }: P
   const foeLeft = Math.ceil(100 * result.enemyHp / enemy.hp);
   return <section className="vt-report tf-result ink-enter" data-outcome={boss ? 'win' : 'loss'}
     data-remaining-hp={result.hp} data-remaining-enemy-hp={result.enemyHp} data-ticks={result.ticks}
-    data-first-floor={leg.first} aria-label={title}>
+    data-first-floor={leg.first} data-comparison={step.comparison} aria-label={title}>
     <div className="tf-stanza" data-local-scroll>
       <p className="tf-kicker">{enemy.domain} · 第 {boss && leg.first !== floor && leg.first + ' 至 '}{floor} 层
         {!boss && '　' + enemy.name}</p>
       <h3>{title}</h3>
+       {step.comparison && <p>{{
+        matched:'与试演一致', 'matched-prefix':'与已执行的片段一致',
+        'different-input':'操作有变，按实战结算', 'different-result':'战况与试演不同',
+      }[step.comparison]}</p>}
       <BattleLoot key={leg.bouts} step={step} retry={onRetry}/>
       {boss ? <>
         <details className="trial-gains"><summary>战况与去处</summary>
@@ -138,6 +143,7 @@ function DecisionView({ step, limit, onAdvance, onLobby, onExplore, onRetry }: P
         {atTop && <p>{towerWorldLimitHint(limit)}</p>}
       </> : <>
         <p className="tf-feat">{artName(setup)} · {step.auto ? '神识托管' : '本人亲控'} · 敌余 {foeLeft}% 气血</p>
+        <DefeatLesson step={step}/>
         <p className="tf-advice">{encounterNote(result, enemy.hp, setup, step.auto)}</p>
       </>}
     </div>

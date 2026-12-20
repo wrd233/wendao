@@ -19,3 +19,13 @@
   outline: none !important;
   box-shadow: none;
 }
+
+/* Keep the receipt out of the frame grid. A normal grid child would displace the board. */
+.game-scene .lesson-result {
+  position: absolute; inset: 4rem 0 auto; margin-inline: auto; z-index: 12;
+  inline-size: fit-content; max-inline-size: min(29rem, 92%); padding: .68rem .9rem;
+  background: #14262b; color: #e1eee7; border: 1px solid #98c5ae;
+  border-radius: .6rem; box-shadow: 0 .25rem 1.5rem #0007; font-size: .87rem;
+  min-height: 44px; line-height: 1.5;
+}
+.game-scene .lesson-result[data-lesson-outcome=retry] { border-color: #dbb06a; }

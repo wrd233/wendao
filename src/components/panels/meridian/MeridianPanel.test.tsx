@@ -7,17 +7,25 @@ import { SceneUiContext } from '../../layout/SceneUi';
 import { sheetForGuide } from '../../layout/sceneRouting';
 import { MeridianPanel } from '../MeridianPanel';
 
-let current: GameState;
-vi.mock('../../../store/worldStore', () => ({
-  useWorldStore: (select?: (state: GameState) => unknown) => select ? select(current) : current,
-}));
+const fixture = vi.hoisted(() => ({} as { current?: GameState }));
+vi.mock('../../../store/worldStore', async (importOriginal) => {
+  // The shared journey reads the initial snapshot before the first server render.
+  const { useWorldStore } = await importOriginal<typeof import('../../../store/worldStore')>();
+  const getState = () => fixture.current ?? useWorldStore.getState();
+  return {
+    useWorldStore: Object.assign(
+      (select?: (state: GameState) => unknown) => select ? select(getState()) : getState(),
+      { getState },
+    ),
+  };
+});
 
 const first = MERIDIAN_NODES.map(n => n.id);
 const second = [...first, ...REGULAR_MERIDIANS.map(n => n.id)];
 const all = [...second, ...EXTRAORDINARY_MERIDIANS.map(n => n.id)];
 const idle = () => {};
 function draw(patch: Partial<GameState>, options: { layer?: string; guide?: string; details?: boolean } = {}) {
-  current = { ...createInitialState(1_790_000_000_000), ...patch };
+  fixture.current = { ...createInitialState(1_790_000_000_000), ...patch };
   const route = { system: 'meridian' as const, anchor: options.guide ?? '', hint: '指引' };
   const guide = options.guide ? { ...route, sheet: sheetForGuide(route), epoch: 1 } : null;
   return renderToStaticMarkup(

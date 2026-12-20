@@ -149,9 +149,10 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
             setStep(end);
           }}>
           {step.phase !== 'running' && <TowerOverlay step={step} suspended={suspended} limit={limit}
-            onRetry={() => {
-              if (suspended || document.hidden || !run.leave(step)) return;
-              const next = run.enter(useGameStore.getState().towerInk, step.setup.floor);
+            onRetry={(actual) => {
+              if (suspended || document.hidden || !run.leave(step)) {actual.cancel();return;}
+              const next = run.enter(useGameStore.getState().towerInk, step.setup.floor, actual);
+              if (!next) actual.cancel();
               setSelected(step.setup.floor);
               setStep(next);
               if (!next) setNotice('此关暂不可入，请回塔前重看。');

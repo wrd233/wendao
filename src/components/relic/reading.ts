@@ -77,7 +77,7 @@ const reasons: Record<string, string> = {
   'recipient-or-reservation': '弟子暂不能接收，请检查锁、契约及传承。',
   'slot-or-trial': '此位未开，或受试炼限制。',
   'not-held-body': '只有在手真品可以操作。',
-  'grade-not-ready': '需筑基、三星、强化二重并有实战经历。',
+  'grade-not-ready': '筑基并带它出战，再看养成花费中的升品条件。',
   'forge-not-ready': '请再积累器灵修为并提升境界。',
   'ritual-unavailable': '当前无法开炉，请核对境界、材料和铭文条件。',
   'invalid-name': '题名限一至二十字，不含尖括号。',

@@ -1,6 +1,9 @@
+import { getItemIdentity } from '../../engine/itemCatalog';
+import { ItemMark } from '../ItemMark';
+import {lessons,mountLesson} from '../layout/lessonProof';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { Flame, Gem, Heart, Lock, ShieldAlert, Sparkles, Swords, Trophy } from 'lucide-react';
+import { Flame, Heart, Lock, ShieldAlert, Sparkles, Swords, Trophy } from 'lucide-react';
 import { readArenaEntry, startArenaEncounter } from '../../store/firstJourney/arena';
 import { headOrigin, creditedLines, rewardLines, type Receipt } from '../arenaRewards';
 import './arenaInk.css';
@@ -154,9 +157,12 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
   const selectedRank = rankById[selectedMaster.id];
   const forecast = activeDuel ? null : readArenaEntry(selectedMaster.id, activePacts);
   const [receipt,setReceipt] = useState<Receipt|null>(null);
+  const watch = useRef<(()=>string)|undefined>(undefined);
+  const [lessonVerdict,verdict]=useState('');
   const encounter = useRef<ReturnType<typeof startArenaEncounter>>(null);
   useEffect(() => () => encounter.current?.close(), []);
   function readResult() {
+    if(watch.current){ verdict(watch.current()); watch.current=undefined }
     const result = encounter.current?.read();
     if (result?.state !== 'credited') return;
     const paid = result.receipt;
@@ -190,6 +196,7 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
 
   function startDuel(masterId: MasterId, pacts: ArenaPactId[] = []) {
     const state = useGameStore.getState();
+    verdict('');
     const signed = activeArenaPacts(state, masterId, pacts);
     setSelectedId(masterId);
     setTierTab(ARENA_MASTER_MAP[masterId].tier);
@@ -389,10 +396,13 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
 
     return (
       <SceneFrame variant="arena" title="天骄论道台" status={statusBar}>
+        {lessonVerdict&&<span role="status" className="sr-only" data-arena-verdict={lessonVerdict}>{lessonVerdict==='confirmed'?'首战已胜，战果已入账。':'回榜单调整，再来一场。'}</span>}
         <DuelStage
           battleKey={`${activeDuel.masterId}:${activeDuel.pacts.join(',')}:${activeDuel.runKey}`}
           createEngine={(options) => {
             encounter.current = startArenaEncounter(activeDuel.masterId, {...options, receipts:true}, activeDuel.pacts);
+            const ticket=guide?.course==='arena'?mountLesson('arena',activeDuel.masterId):undefined;
+            watch.current=ticket&&encounter.current?lessons.watchArena(ticket,activeDuel.masterId,encounter.current):undefined;
             return encounter.current?.duel ?? null;
           }}
           opponentName={master.name}
@@ -513,9 +523,9 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
               <span className="arena-block-label"><Trophy size={13} aria-hidden="true" />定鼎赏赐</span>
               <div className="arena-prize-grid num-tabular">
                 <span className="arena-prize-pill is-featured"><Sparkles size={13} aria-hidden="true" />曙光星核 · 群英旧旗</span>
-                <span className="arena-prize-pill"><Flame size={13} aria-hidden="true" />寻仙令 +{nextPayout.tokens}</span>
-                <span className="arena-prize-pill"><Gem size={13} aria-hidden="true" />灵石 +{formatNumber(nextPayout.stones)}</span>
-                <span className="arena-prize-pill"><Sparkles size={13} aria-hidden="true" />洗练石 +{nextPayout.reforgeStones}</span>
+                <span className="arena-prize-pill"><ItemMark id="immortalSeekTokens" size={20} interactive/>寻仙令 +{nextPayout.tokens}</span>
+                <span className="arena-prize-pill"><ItemMark id="spiritStones" size={20} interactive/>灵石 +{formatNumber(nextPayout.stones)}</span>
+                <span className="arena-prize-pill"><ItemMark id="reforgeStones" size={20} interactive/>洗练石 +{nextPayout.reforgeStones}</span>
                 {totalGauntletWins === 0 && <span className="arena-prize-pill is-featured"><Sparkles size={13} aria-hidden="true" />首通悟道点 +3</span>}
               </div>
             </div>
@@ -571,12 +581,13 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
                 <blockquote>「{selectedPressure.taunt ?? selectedMaster.openingLine}」</blockquote>
               </details>
               {forecast && (forecast.terms.fullReward || activePacts.length>0 ? (
-                <div className="arena-prize-grid num-tabular">
-                  <b>{forecast.terms.newCrown ? '问鼎封赏' : forecast.terms.fullReward ? '首胜可得' : '破契可得'}</b>
-                  {rewardLines(forecast.fixed).map(line=><span key={line}>{line}</span>)}
+                <details className="arena-speech"><summary>{forecast.terms.newCrown ? '问鼎封赏' : forecast.terms.fullReward ? '首胜可得' : '破契可得'} · 查看赏赐</summary><div className="arena-prize-grid num-tabular">
+                  {Object.entries(forecast.fixed.resources).filter(([,n])=>n>0).map(([id,n])=>
+                    <span key={id}><ItemMark id={id} size={20} interactive/>{getItemIdentity('resource',id)?.name??'洗练石'} +{n}</span>)}
+                  {rewardLines(forecast.fixed,false).map(line=><span key={line}>{line}</span>)}
                   {forecast.opportunity !== 'none' && <span>{forecast.opportunity === 'material' ? '器魄' :
                     forecast.newBoxes === null ? '有机会择宝' : '有机会获得对手流派法宝'}</span>}
-                </div>
+                </div></details>
               ) : <p className="arena-replay-note">胜赏已领，切磋不再给匣。{pendingPicks>0 && '旧匣仍在。'}</p>)}
 
               <div className="arena-section-block">

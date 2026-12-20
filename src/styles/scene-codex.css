@@ -182,3 +182,14 @@
     display: none;
   }
 }
+
+.empty-slot.is-sealed {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: .14rem;
+  opacity: .56;
+  cursor: default;
+  color: #9b9589;
+  font-size: .66rem;
+}

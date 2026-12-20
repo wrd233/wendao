@@ -1,3 +1,4 @@
+import {witness} from '../layout/lessonBridge';
 import { SINK_CURVES } from '../../data/balance';
 import { sinkLevelCost } from '../../engine/sinkEngine';
 import { carriesUnusedProof } from '../../engine/daoInheritanceEngine';
@@ -283,6 +284,11 @@ export function CavePanel() {
   const placements = useMemo(() => buildSelection && !templatePreview
     ? caveBestPlacements(state.caveGrid, buildSelection, rules, boardSize ** 2) : [],
     [buildSelection, templatePreview, state.caveGrid, rules, boardSize]);
+  // Only the requested lesson needs a proven link, independent of the best total output.
+  const pair = useMemo(() => guide?.course === 'cave' && buildSelection ? placements.find(pos => {
+    const placed=withPlacement(state.caveGrid,buildCaveCell(pos.row,pos.col,buildSelection,0));
+    return placed && evaluateCaveGrid(placed,rules).relations.some(r=>r.kind==='generate' && (samePos(pos,r.from)||samePos(pos,r.to)));
+  }) : undefined, [guide,buildSelection,placements,state.caveGrid,rules]);
   const placementHints = placements.length && placements.some(p => p.qiDelta !== placements[0].qiDelta || p.formations.length)
     ? placements.slice(0, 3) : [];
   const templates = sheet === 'cave:layout' || templatePreview
@@ -644,7 +650,7 @@ export function CavePanel() {
   const payment = proposal && caveBuildPayment(state, proposal.id, freeWonder && !!proposal.footprint);
   function commitPlot() {
     if (!pending || !candidate || !proposal) return;
-    if (state.placeCaveBuilding(pending.row, pending.col, proposal.id)) {
+    if (witness('cave',pending.row+','+pending.col+':'+proposal.id,()=>state.placeCaveBuilding(pending.row, pending.col, proposal.id))) {
       inkSynth.playChime(3);
       triggerDropRipple(pending);
       leaveTools();
@@ -870,6 +876,7 @@ export function CavePanel() {
                     !samePos(part, cell) && guide.anchor === `cave-cell-${part.row}-${part.col}`) ? guide.anchor : undefined}
                   data-tier={tier}
                   data-plant={rings?.tier}
+                  data-study-link={pair && samePos(pair,cell) || undefined}
                   data-placement={formationHint ? 'formation' : hint ? 'generate' : undefined}
                   data-leyline={leyline?.kind}
                   className={[

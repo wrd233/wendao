@@ -8,8 +8,8 @@ import { ItemMark } from '../../ItemMark';
 import { SpotlightCoach } from '../../swordDeck/SpotlightCoach';
 import { useSceneUi } from '../../layout/SceneUi';
 import { patchOpening, useOpening } from '../../opening';
-import { TrialReading, trialFor, useTrial } from './Trial';
-import type { Stopped } from './towerRun';
+import { TrialReading, useTrial } from './Trial';
+import type { Stopped, Rematch } from './towerRun';
 
 const Encounter = lazy(() => import('../../relic/Encounter'));
 function useFirstTry(floor: number) {
@@ -33,14 +33,12 @@ function Trial({
 }: {
   row: Row;
   floor: number;
-  retry: () => void;
+  retry: (actual: Rematch) => void;
   close: () => void;
 }) {
   const first = useFirstTry(floor);
   const dialog = useRef<HTMLDialogElement>(null);
   const [testing, test] = useState(false);
-  const check = useRef<(() => boolean) | null>(null);
-  const [stale, markStale] = useState(false);
   const [answer, setAnswer] = useState('');
   const { id, preview } = row;
   const view = preview.status === 'ready' ? preview : null;
@@ -48,17 +46,7 @@ function Trial({
   const natal = useWorldStore((s) => s.natalWeaponId);
   const originalName =
     original === 'relic_wooden_sword' && natal !== original ? '青竹剑' : original && RELIC_MAP[original].name;
-  const undo = answer === '已换上' && original && view ? trialFor(original, view.slot, floor) : null;
-  const { act, message } = useTrial(answer ? null : view);
-  const equip = () => {
-    if (testing && check.current && !check.current()) {
-      markStale(true);
-      test(false);
-      return;
-    }
-    if (act('confirm')) setAnswer('已换上');
-  };
-  const restore = useTrial(undo, false);
+  useTrial(answer ? null : view);
   const pills = inkMedicine(useWorldStore.getState(), floor).spent.length;
   useEffect(() => {
     dialog.current?.showModal();
@@ -72,6 +60,7 @@ function Trial({
       className="trial-battle"
       ref={dialog}
       data-local-scroll
+      data-choice={answer}
       onClose={(e) => {
         if (e.target === e.currentTarget) close();
       }}
@@ -94,66 +83,36 @@ function Trial({
       <p>
         第 {floor} 层 · {answer || '试装，不会消耗原物'}
       </p>
-      <ItemMark id={showing} name={title} size={96} interactive />
-      <h3>{title}</h3>
-      {view && !answer && (
-        <>
-          {original && <p>试替下{originalName}</p>}
-          <TrialReading view={view} />
-          {testing ? (
-            <Suspense fallback="推演中…">
-              <Encounter check={check} species={id} slot={view.slot} floor={floor} />
-            </Suspense>
-          ) : (
-            <button
-              className="ink-action"
-              onClick={() => {
-                markStale(false);
-                test(true);
-              }}
-            >
-              同敌试战
-            </button>
-          )}
-          {stale && <p role="alert">开局有变，请重新试战。</p>}
-          <button className="ink-primary" data-trial="equip" onClick={equip}>
-            换上{RELIC_MAP[id].name}
-          </button>
-          <button
-            className="ink-action"
-            data-trial="keep"
-            onClick={() => act('keep') && setAnswer('保留原装')}
-          >
-            保留原装
-          </button>
-        </>
+      <div className="echo-head">
+        <ItemMark id={showing} name={title} size={testing ? 42 : 72} interactive />
+        <h3>{title}</h3>
+      </div>
+      {view && !answer && !testing && <TrialReading view={view} />}
+      {answer && <p>{answer === '已换上' ? '新装已生效' : '新物仍在行囊'} · 兵形不变</p>}
+      {view && (
+        <Suspense fallback="正在查验原物…">
+          <Encounter
+            species={id}
+            slot={view.slot}
+            floor={floor}
+            answer={answer}
+            decide={setAnswer}
+            testing={testing}
+            test={() => test(true)}
+            originalName={originalName}
+            pills={pills}
+            retry={retry}
+          />
+        </Suspense>
       )}
-      {answer && (
-        <>
-          <p>{answer === '已换上' ? '新装已生效' : '新物仍在行囊'} · 兵形不变</p>
-          <button className="ink-primary" data-trial="retry" onClick={retry}>
-            再战第 {floor} 层{pills ? ' · 用丹 ' + pills + ' 枚' : ''}
-          </button>
-          {undo?.action && original && (
-            <button
-              className="ink-action"
-              data-trial="undo"
-              onClick={() => restore.act('confirm', true) && setAnswer('已换回')}
-            >
-              换回{originalName}
-            </button>
-          )}
-        </>
-      )}
-      {(message || restore.message) && <p role="alert">{message || restore.message}</p>}
-      <button className="ink-action" onClick={() => dialog.current?.close()}>
+      <button className="ink-action echo-exit" onClick={() => dialog.current?.close()}>
         回战果
       </button>
     </dialog>
   );
 }
 
-export function BattleLoot({ step, retry }: { step: Stopped; retry: () => void }) {
+export function BattleLoot({ step, retry }: { step: Stopped; retry: (actual: Rematch) => void }) {
   const {
     leg: { receipt },
     setup: { floor },
@@ -225,6 +184,22 @@ export function BattleLoot({ step, retry }: { step: Stopped; retry: () => void }
         <details className="trial-gains">
           <summary>本段已入袋 · 查看明细</summary>
           <div className="tf-gains">
+            {receipt.bouts.map((b) => (
+              <small
+                key={b.bout}
+                data-source-floor={b.floor}
+                data-frontier={b.wasFrontier}
+                data-wallet={JSON.stringify(
+                  b.receipt.amounts.filter((a) => a.kind === 'herb' || a.id === 'spiritStones'),
+                )}
+              >
+                第 {b.floor} 层 · {b.wasFrontier && b.won ? '首通' : '交锋'}{' '}
+                {b.receipt.amounts
+                  .filter((a) => a.kind === 'herb' || a.id === 'spiritStones')
+                  .map((a) => (getItemIdentity(a.kind, a.id)?.name ?? '') + ' +' + a.delta)
+                  .join('　')}
+              </small>
+            ))}
             {[...gains, ...items].map(({ kind, id, ...rest }) => (
               <span key={kind + id}>
                 <ItemMark id={id} kind={kind} interactive />

@@ -2,7 +2,7 @@ import { useEffect, type RefObject } from 'react';
 import type { QuestRoute } from '../../engine/questEngine';
 import type { SceneSheet } from './sceneRouting';
 
-export type SpotlightRequest = QuestRoute & { sheet: SceneSheet | null; selector?: string; epoch: number };
+export type SpotlightRequest = QuestRoute & { sheet: SceneSheet | null; selector?: string; course?: 'grow'|'contract'|'forge'|'breakthrough'|'alchemy'|'arena'|'cave'; epoch: number };
 
 function revealInList(target: HTMLElement) {
   const region = target.parentElement?.closest<HTMLElement>('[data-local-scroll]');
@@ -23,7 +23,7 @@ export function useSpotlight(
 ) {
   useEffect(() => {
     const root = shell.current;
-    if (!request || !request.anchor || !root) return;
+    if (!request || !request.anchor || request.course || !root) return;
     let targetEl: HTMLElement | null = null;
     let cleanup: (() => void) | undefined;
     const dismiss = () => clear(request);

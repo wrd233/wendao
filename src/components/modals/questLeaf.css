@@ -12,3 +12,6 @@
 .quest-leaf .story-choice-btn:disabled {opacity:1}
 .quest-leaf .story-choice-btn {height:auto;white-space:normal}
 .quest-leaf .story-choice-btn small.quest-block {color:#f5a58c}
+.quest-leaf .story-choice-grid {display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.quest-leaf .story-choice-btn small span{display:flex;align-items:center;gap:5px;margin-top:4px}
+.quest-leaf .story-choice-btn strong{color:#e8cf9c;font:500 1.08rem var(--font-display)}

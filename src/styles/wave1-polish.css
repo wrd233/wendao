@@ -483,9 +483,6 @@
   padding: 0 10px;
 }
 
-.singularity-stamp-short {
-  display: none;
-}
 
 .gear-filter-pill {
   min-height: 36px;
@@ -516,9 +513,6 @@
     display: none;
   }
 
-  .singularity-stamp-short {
-    display: inline;
-  }
 }
 
 @keyframes wave1-case-open {
@@ -578,12 +572,6 @@
 .cue-num { color: #f6efdf; font-weight: 600; }
 .game-scene[data-guided="true"] { grid-template-rows: auto auto minmax(0, 1fr) auto; }
 .dao-clue-plain { margin-top: 3px; font-size: 0.78rem; color: #9ddbc6; line-height: 1.45; }
-.scene-guide-section { display: grid; gap: 6px; }
-.scene-guide-section > h3 { margin: 0; font-size: 0.8rem; color: #cbb68d; letter-spacing: 0.06em; }
-.scene-guide-role {
-  margin: 0; padding: 8px 10px; border-inline-start: 2px solid #76d2b5; border-radius: 6px;
-  background: rgba(18, 30, 34, 0.82); color: var(--ink-text); font-size: 0.84rem; line-height: 1.5;
-}
 .scene-guide-tips li { font-size: 0.81rem; color: #ded5c4; line-height: 1.5; }
 
 @media (max-width: 600px) {

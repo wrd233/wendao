@@ -1,10 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { inkSynth } from '../../audio/inkSynth';
-import { RELIC_MAP } from '../../data/relicsAndTechniques';
+import { qualityWays24, trainingPrice24 } from '../../engine/natalCraft/growth/training';
+import { readFittedBuild } from '../../engine/natalCraft/combat/fitted';
+import { originalGrade } from '../../engine/natalCraft/growth';
+import { Annals, Horizon, Debit, type Moment } from './Annals';
+import { Portrait } from './Portrait';
+import { witness } from '../layout/lessonBridge';
 import { CARRIERS } from '../../engine/natalCraft/combat/carriers';
 import { useWorldStore } from '../../store/worldStore';
 import * as api from '../../store/natalCraft';
-import { Armament } from '../visuals/Armament';
+
 import { ItemMark } from '../ItemMark';
 import { useOpening, patchOpening } from '../opening';
 import { Smith, trait } from './Smith';
@@ -76,6 +81,19 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
   const [deal, set] = useState<{ label: string; a: api.OriginalAction23; q: Quote }>();
   const [floor, chooseFloor] = useState<number>();
   const [match, show] = useState<Match>();
+  const [bill, billFor] = useState<api.CraftDebit24 | null>(null);
+  const [moment, replay] = useState<Moment>();
+  const last = useRef({ id: o?.id, n: o?.scars.length ?? 0 });
+  useEffect(() => {
+    const n = o?.scars.length ?? 0;
+    if (last.current.id === o?.id && n > last.current.n) replay('渡劫');
+    last.current = { id: o?.id, n };
+  }, [o?.id, o?.scars.length]);
+  useEffect(() => {
+    if (!moment) return;
+    const t = setTimeout(() => replay(undefined), 2700);
+    return () => clearTimeout(t);
+  }, [moment]);
   const pane = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     if (pane.current) pane.current.scrollTop = 0;
@@ -110,6 +128,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
   const worn = Object.values(book.slots).includes(id),
     bound = book.contract === id,
     owned = stateOf(o) === '真品';
+  const inBattle = o.installed && readFittedBuild(state)?.objectId === id;
   const distinct = book.items.filter((x) => x.species === species && stateOf(x) === '真品').length <= 1;
   const identity = (x: Piece) => nameOf(x) + ' · ' + mark(x);
   const find = (k?: string | null) => {
@@ -118,6 +137,8 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
   };
   const open = (p: Page) => {
     teach(false);
+    replay(undefined);
+    billFor(null);
     if (p !== '自由炼器') keepDraft(undefined);
     turn(p);
     set(undefined);
@@ -140,6 +161,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
     teach(false);
     say('');
     if (a.type === 'forge') keepDraft(a);
+    replay(undefined);
     set({ q, label, a });
   }
   const life = (
@@ -187,12 +209,25 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
       say('开局已变，请重新试战。');
       return;
     }
-    const r = api.commitOriginalAction23(deal.q.ticket, { deliberate: true });
+    const { ticket } = deal.q;
+    const r = witness(
+      deal.a.type === 'growth' && deal.a.action.kind === 'enhance'
+        ? 'grow'
+        : deal.a.type === 'life' && ['bind', 'renew', 'switch'].includes(deal.a.action.kind)
+          ? 'contract'
+          : null,
+      id,
+      () => api.commitOriginalAction23(ticket, { deliberate: true }),
+    );
     open(page === '立契' && r.ok ? '归鞘' : page);
     if (!r.ok || r.duplicate) {
       say(r.ok ? '已经办过了。' : explain(r.reason));
       return;
     }
+    const paid = api.readOriginalDebit24(ticket);
+    billFor(paid);
+    if (paid?.action === 'enhance' && !o.enhance) replay('砺刃');
+    if (paid && ['bind', 'switch', 'renew'].includes(paid.action) && !o.bonded) replay('结契');
     if (deal.a.type === 'life' && deal.a.action.kind === 'equip') {
       journey.bind()({ type: 'decision', id: species, choice: 'equipped' });
       patchOpening({ gear: { id: species, comparison: 'equipped' } });
@@ -213,7 +248,13 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
         ? '已生效，开局有变，请重新推演。'
         : page === '立契' && deal.a.type === 'life' && deal.a.action.kind !== 'release'
           ? '契印已成。下一次过劫，带它同行。'
-          : deal.label + ' · 已成',
+          : paid?.action === 'enhance' && r.receipt?.after
+            ? '强化至 ' +
+              r.receipt.after +
+              ' 重 · ' +
+              (o.nativeSlot === 'armor' ? '守势' : '攻势') +
+              '再添 1.8%'
+            : deal.label + ' · 已成',
     );
   }
   const primary = () => (!owned ? open('器传') : worn ? open('温养') : life('换上', 'equip'));
@@ -234,13 +275,22 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
     ...(owned ? (['立契', '雷痕', ...(supports ? ['自由炼器' as const] : [])] as Page[]) : []),
   ];
   return (
-    <div className="zz" data-coach-scope="" data-page={page} data-deal={!!deal}>
+    <div
+      className="zz"
+      data-relic-id={id}
+      data-moment={moment}
+      data-phase={o.phase}
+      data-coach-scope=""
+      data-page={page}
+      data-deal={!!deal}
+      data-quoted={deal?.a.type === 'forge' ? 'forge' : deal?.a.action.kind}
+    >
       {coach && !sheet && !guide && !deal && (
         <SpotlightCoach
           passive
           step={page}
           title={page === '归鞘' ? '认印寻器' : page}
-          selector={page === '自由炼器' ? '.weave ~ label:first-of-type select' : '.zz section .main'}
+          selector={page === '自由炼器' ? '[data-forge-preset="1"]' : '.zz section .main'}
           hint={
             page === '立契'
               ? '查看将替下的旧契。落印才会生效。'
@@ -252,41 +302,69 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
           }
         />
       )}
-      <button
-        disabled={!!deal}
-        className="blade"
-        data-sign={seal(o)}
-        aria-label={'读' + identity(o) + '器传'}
-        onClick={() => open('器传')}
-      >
-        <span className="moon" />
-        {o.nativeSlot === 'weapon' ? (
-          <Armament item={RELIC_MAP[species]} />
-        ) : (
-          <ItemMark id={species} size={112} />
-        )}
-        <span className="stamp">
-          {seal(o)} {mark(o)}
-        </span>
-        {scars.length > 0 && (
-          <span className="etch">
-            {scars.map((s) => (
-              <i key={s.id} data-taken={s.choice === 'taken'} />
-            ))}
+      <div className="alcove">
+        <button
+          disabled={!!deal}
+          className="blade"
+          data-sign={seal(o)}
+          aria-label={'读' + identity(o) + '器传'}
+          onClick={() => open('器传')}
+        >
+          <span className="moon" />
+          <Portrait o={o} bound={bound} />
+          <span className="stamp">
+            {seal(o)} {mark(o)}
           </span>
+          {bound && <span className="votive">本命契</span>}
+        </button>
+        {moment && (
+          <button className="memory" onClick={() => replay(undefined)} aria-label="跳过旧影">
+            {moment === '砺刃'
+              ? '初砺 · 锋芒新生'
+              : moment === '结契'
+                ? '契成 · 同行此世'
+                : '同渡 · 劫痕入器'}{' '}
+            <small>跳过</small>
+          </button>
         )}
-      </button>
+        {!deal && book.items.length > 1 && (
+          <footer data-local-scroll aria-label="换一件器物">
+            {book.items.map((x) => (
+              <button
+                key={x.id}
+                data-original={x.id}
+                data-weapon={x.species}
+                aria-pressed={id === x.id}
+                onClick={() => choose(x)}
+                title={identity(x)}
+                aria-label={identity(x) + ' ' + stateOf(x) + ' ' + source(x) + (x.locked ? ' 锁' : '')}
+              >
+                <ItemMark id={x.species} name={nameOf(x)} size={26} />
+                <span>
+                  {mark(x).replace(/第 (\d+) 印/, '$1印')}
+                  {Object.values(book.slots).includes(x.id) ? '·佩' : x.locked ? '·锁' : ''}
+                </span>
+              </button>
+            ))}
+          </footer>
+        )}
+      </div>
       <section ref={pane} data-local-scroll aria-label="器物" tabIndex={0}>
         <small>
-          {stateOf(o)}　{worn ? '已佩' : owned ? '在囊中' : ''}
+          {stateOf(o)}
+          {o.form !== o.species ? ' · 炉形' : ''}　{worn ? '已佩' : owned ? '在囊中' : ''}
           {bound ? ' · 本命' : ''}
           {o.locked ? ' · 已锁' : ''}
         </small>
-        <h2>{nameOf(o)}</h2>
+        <h2>
+          {nameOf(o)}
+          {page === '自由炼器' && !deal && <small> · {mark(o)}</small>}
+        </h2>
         {fresh && page !== '雷痕' && page !== '归鞘' && !deal && (
           <button onClick={() => open('雷痕')}>新痕入器，回看此劫</button>
         )}
         {note && <p role="status">{note}</p>}
+        {bill && !deal && <Debit bill={bill} />}
         {!book.canWrite && <p>出战、抉择或存档未就绪时，只可查看。</p>}
         {deal && v ? (
           <>
@@ -344,7 +422,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
               {[
                 v.wallet.stones && '灵石 ' + (v.wallet.stones > 0 ? '+' : '') + v.wallet.stones,
                 v.wallet.essence && '器魄 ' + (v.wallet.essence > 0 ? '+' : '') + v.wallet.essence,
-                v.wallet.spirit && '灵气 ' + v.wallet.spirit,
+                v.wallet.spirit && '神识 ' + v.wallet.spirit,
                 herbs(v.wallet.herbs),
                 cost?.karma && '心魔 −' + cost.karma,
                 cost?.fragments && '碎片 −' + cost.fragments,
@@ -353,7 +431,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                 .join(' · ') || '不耗材料'}
             </p>
             {match && <Duel match={match} />}
-            <button className="main" data-confirm onClick={commit}>
+            <button className="main" data-relic-confirm data-confirm onClick={commit}>
               {page === '立契' ? '落印' : '确认'}
             </button>
             {!match &&
@@ -390,9 +468,15 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
             {page === '归鞘' && (
               <>
                 <p>
-                  {source(o)} {source(o) && o.used > 0 && ' · '}
-                  {o.used > 0 ? '同行 ' + o.used + ' 次' : owned && !bound ? '尚未立契' : ''}
+                  {[
+                    source(o),
+                    o.used > 0 ? '同行 ' + o.used + ' 次' : owned && !bound ? '尚未立契' : '',
+                    scars.length ? '留痕 ' + scars.length + ' 道' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </p>
+                <Horizon o={o} worn={worn} />
                 <button className="main" onClick={primary}>
                   {owned ? (worn ? '温养' : '试穿') : '器传'}
                 </button>
@@ -403,7 +487,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                       : '取雷 ' + o.installed.sources.length + ' 道'}{' '}
                     · 分枝 {o.installed.shape.branches}
                     {o.installed.shape.tether ? ' · 牵引' : ''}
-                    {!bound || !worn ? ' · 未出战' : ''}
+                    {inBattle ? ' · 入塔生效' : ' · 未出战'}
                   </small>
                 )}
                 {fresh && <button onClick={() => open('雷痕')}>新添雷痕</button>}
@@ -417,13 +501,16 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
             {page === '温养' && (
               <>
                 <p>
-                  灵石 {Math.floor(state.spiritStones)}　器魄 {state.relicEssence}　器灵修为 {o.spirit}
+                  <ItemMark id="spiritStones" interactive size={20} />
+                  灵石 {Math.floor(state.spiritStones)}　<ItemMark id="relicEssence" interactive size={20} />
+                  器魄 {state.relicEssence}　器灵修为 {o.spirit}
                 </p>
                 {owned && (
                   <>
                     <p>
                       强化 {o.enhance ?? 0} 重 · {o.stars} 星 · 精炼 {o.refine} 阶
                     </p>
+                    <Horizon o={o} worn={worn} />
                     {(
                       [
                         'enhance',
@@ -446,7 +533,9 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                       }[kind];
                       if (
                         (kind === 'refine' && o.stars < 5) ||
-                        (kind === 'quality' && o.stars < 3) ||
+                        (kind === 'quality' && (!qualityWays24(o).length || originalGrade(o) >= 3)) ||
+                        (kind === 'enhance' && (o.enhance ?? 0) >= 5) ||
+                        (kind === 'star' && o.stars >= 5) ||
                         (kind === 'consecrate' && !bound) ||
                         (kind === 'allocate-star' && !book.legacyTraining.stars[species]) ||
                         (kind === 'allocate-refine' && !book.legacyTraining.refinement[species])
@@ -455,6 +544,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                       return (
                         <button
                           key={kind}
+                          data-relic-grow={kind === 'enhance' ? true : undefined}
                           className={kind === 'enhance' ? 'main' : ''}
                           onClick={() => quote(label, { type: 'growth', action: { kind, objectId: id } })}
                         >
@@ -464,7 +554,9 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                     })}
                     <p>
                       佩戴后，每重强化为{o.nativeSlot === 'armor' ? '守势' : '攻势'}添 1.8%。
-                      {(o.enhance ?? 0) < 5 ? '下一重需灵石 ' + 12 * ((o.enhance ?? 0) + 1) : '强化已满'}
+                      {(o.enhance ?? 0) < 5
+                        ? '下一重需灵石 ' + trainingPrice24('enhance', (o.enhance ?? 0) + 1).stones
+                        : '强化已满'}
                       。五星可精炼。
                     </p>
                     {book.items.some((x) => x.species === species && x.id !== id) && (
@@ -506,7 +598,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                         入塔可得灵石和灵草。闲置法宝可在换装与功法中炼为器魄。佩戴后出战，器灵修为随之增长。
                       </p>
                       <p>
-                        筑基、三星、强化二重且有同行经历后可升品。每品为
+                        筑基并携它实战后，满足任一条件可升品。四星、强化四重、器灵三阶，或三星且强化二重。每品为
                         {o.nativeSlot === 'armor' ? '守势' : '攻势'}添 7%。
                       </p>
                     </details>
@@ -557,6 +649,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                 <p>{bound ? '契印相连。卸下可留契，解契则止。' : '筑基后，携它出战，方可结契。'} </p>
                 <button
                   className="main"
+                  data-relic-bind={!bound && !book.contract ? true : undefined}
                   onClick={() =>
                     life(
                       bound ? '解除本命' : book.contract ? '改契' : '立契',
@@ -574,11 +667,12 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                   {trait(o.innate)} · {o.stars} 星 {o.quality ? ' · 升品 ' + o.quality + ' 次' : ''}
                 </p>
                 <p>
-                  {source(o)} {mark(o)}
+                  {mark(o)}
                   {o.used > 0 ? '，与你同行 ' + o.used + ' 次。' : ''}
-                  {o.bonded ? '曾结本命契。' : ''}
-                  {scars.length ? '同渡 ' + scars.length + ' 劫。' : ''}
+                  {o.bonded && !bound ? '曾结本命契。' : ''}
+                  {scars.length ? '留痕 ' + scars.length + ' 道。' : ''}
                 </p>
+                <Annals key={id} o={o} replay={replay} />
                 {pupil && (
                   <p>
                     {o.owner === 'self' ? '借给了' : '赠给了'}
@@ -654,7 +748,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
             )}
             {page === '雷痕' && (
               <>
-                <p>九次同渡的机缘，皆可不取。守本招亦可成器。</p>
+                <p>同一真身跨世共九次机缘。暂缓占一次，舍弃不补。</p>
                 {scars.length > 0 && (
                   <details>
                     <summary>何时还能反悔？</summary>
@@ -706,8 +800,8 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
           {tabs.map(
             (t) =>
               t !== page &&
-              !(page === '归鞘' && t === '温养' && worn && owned) && (
-                <button key={t} onClick={() => open(t)}>
+              !(page === '归鞘' && ((t === '温养' && worn && owned) || (t === '器传' && !owned))) && (
+                <button data-relic-tab={t} key={t} onClick={() => open(t)}>
                   {t}
                 </button>
               ),
@@ -717,32 +811,15 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
               {coach ? '跳过' : '问道'}
             </button>
           )}
-          <button
-            data-guide="gear-inspect"
-            onClick={() => (distinct && owned ? inspect(species) : open('器传'))}
-          >
-            详情
-          </button>
-        </nav>
-      )}
-      {!deal && book.items.length > 1 && (
-        <footer data-local-scroll>
-          {book.items.map((x) => (
+          {owned && distinct && (
             <button
-              key={x.id}
-              data-original={x.id}
-              data-weapon={x.species}
-              aria-pressed={id === x.id}
-              onClick={() => choose(x)}
+              data-guide="gear-inspect"
+              onClick={() => (distinct && owned ? inspect(species) : open('器传'))}
             >
-              {seal(x)} {identity(x)}
-              <small>
-                {stateOf(x)} {source(x)} {Object.values(book.slots).includes(x.id) && '佩'}
-                {x.locked && '锁'}
-              </small>
+              详情
             </button>
-          ))}
-        </footer>
+          )}
+        </nav>
       )}
     </div>
   );
