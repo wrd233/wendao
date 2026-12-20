@@ -1,7 +1,8 @@
 // The four modes intentionally have separate assertions. Raw evidence stays outside Git.
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {existsSync,mkdirSync,mkdtempSync,realpathSync,rmSync} from 'node:fs';
+import {existsSync,mkdirSync,mkdtempSync,realpathSync,rmSync,readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
 import {tmpdir} from 'node:os';
 import {basename,dirname,isAbsolute,join,relative,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -36,6 +37,7 @@ try {
     guideTests();
     lane('opening/replay.mjs');
     lane('hunt/verify.mjs');
+    lane('hunt/targets.mjs','--check');
     lane('coach/replay.mjs');
     lane('life/verify.mjs','--quick',join(out,'life-quick'));
     lane('interface-samples.mjs','--check');
@@ -49,10 +51,12 @@ try {
     guideTests();
     lane('opening/replay.mjs','--check');
     lane('hunt/verify.mjs','--full',join(out,'hunt'));
+    lane('hunt/targets.mjs','--check');
     lane('coach/replay.mjs','--full','--out',join(out,'coach'));
     lane('bridge.mjs','--emit',join(out,'bridge'));
     lane('bridge.mjs','--check',join(out,'bridge'));
     lane('life/verify.mjs','--full',join(out,'life'));
+    lane('opening/replay.mjs','--baseline','--source',join(out,'life','source-control'),'--check');
     lane('interface-samples.mjs','--check');
     lane('browser/run.mjs',...dists,join(out,'browser'));
     lane('browser/check.mjs','--check',join(out,'browser'));
@@ -61,6 +65,7 @@ try {
     lane('opening/replay.mjs','--check');
     lane('hunt/verify.mjs','--check',...(supplied?[join(out,'hunt')]:[]));
     lane('coach/replay.mjs','--check');
+    if(supplied)assert(readFileSync(join(out,'coach','matches.ndjson')).equals(gunzipSync(readFileSync(join(root,docs,'coach','matched-losses.ndjson.gz')))),'coach full raw mismatches checked archive');
     if(!supplied)lane('bridge.mjs','--emit',join(out,'bridge'));
     lane('bridge.mjs','--check',join(out,'bridge'));
     lane('life/verify.mjs','--check',...(supplied?[join(out,'life')]:[]));

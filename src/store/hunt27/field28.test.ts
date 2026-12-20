@@ -41,7 +41,7 @@ describe('山河机缘只接现有战斗结算凭据',()=>{
   const birth=source('birth'),named=source('named-original'),smith=source('smith-field');
   for(const r of [birth,named]){
    expect(r.facts).toMatchObject({target:'combat',sheet:'combat:prepare',guide:'kit-compare-'+k,controlAttribute:'data-kit-relic',controlValue:k});
-   expect((await actHuntRoute28(host,r.id,r.actions[0].id)).target).toBe('combat');
+   expect(await actHuntRoute28(host,r.id,r.actions[0].id)).toMatchObject({ok:true,target:'combat'});
   }
   expect(smith.actions[0]).toMatchObject({enabled:false,reason:'scene-locked'});
   expect(await actHuntRoute28(host,smith.id,smith.actions[0].id)).toMatchObject({ok:false,reason:'scene-locked'});
