@@ -7,7 +7,7 @@ import {resolve,join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gzipSync,gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
-import {scores,validate,pairedDrift,validateEdges} from './stats.mjs';
+import {scores,validate,pairedDrift,validateEdges,validatePublic} from './stats.mjs';
 const here=dirname(fileURLToPath(import.meta.url)), args=process.argv.slice(2), full=args.includes('--full'), quick=!full;
 const outIndex=args.indexOf('--out'),out=outIndex>=0?resolve(args[outIndex+1]):mkdtempSync(join(tmpdir(),'wendao-coach28-'));
 const H=x=>createHash('sha256').update(typeof x==='string'||Buffer.isBuffer(x)?x:JSON.stringify(x)).digest('hex');
@@ -18,6 +18,10 @@ if(args.includes('--check')||args.includes('--negative')){
  const rows=packRows(checked), report=JSON.parse(readFileSync(archive,'utf8'));
  assert.equal(H(readFileSync(checked)),report.compressedSHA256,'coach.archive-digest');
  assert(rows.every(r=>r.officialAdoption),'coach.native-adoption-required');assert.deepEqual(validate(rows),report.measured,'coach.recomputed-distribution');
+ assert.equal(H(readFileSync(join(here,'edges.json'))),report.edgeSHA256,'coach.edge-archive');
+ assert.equal(H(readFileSync(join(here,'public.json'))),report.publicSHA256,'coach.public-archive');
+ const published=JSON.parse(readFileSync(join(here,'public.json'),'utf8'));validatePublic(published);
+ for(const n of ['samples.json','polish.json','frozen.json'])assert.equal(H(readFileSync(join(here,n))),report.supportingDigests[n],'coach.missing-supporting-observation');
  const pair=packRows(join(here,'baseline.ndjson.gz'));
  assert.equal(H(readFileSync(join(here,'baseline.ndjson.gz'))),report.baselineSHA256,'coach.baseline-archive');
  assert.equal(pair.length,rows.length,'coach.missing-baseline-row');
@@ -38,8 +42,10 @@ if(args.includes('--check')||args.includes('--negative')){
   assert.throws(()=>validateEdges(paid),/coach.silent-reserve-price/);
   const ownership=structuredClone(edges);ownership.examples.find(r=>r.label==='F20-accepted-F5-drop-not-catalogue').offer.objectId=null;
   assert.throws(()=>validateEdges(ownership),/coach.faked-owned-retry/);
+  const routed=structuredClone(published);routed.rows[1].cases.inspect.target='combat';
+  assert.throws(()=>validatePublic(routed),/coach.inspect-must-not-navigate/);
  }
- console.log(JSON.stringify({ok:true,mode:args.includes('--negative')?'ten-specified-negative-controls':'independent-recalculation',pairs:rows.length,native:report.measured.nativeNewAdoptions}));process.exit(0);
+ console.log(JSON.stringify({ok:true,mode:args.includes('--negative')?'eleven-specified-negative-controls':'independent-recalculation',pairs:rows.length,native:report.measured.nativeNewAdoptions}));process.exit(0);
 }
 const {E,get,stock,lossCase,old,now,quiet,blind28,run,policyFor,maxInputs,round,mount,snapshot,disk,base,sourceClosure}=await import('./arena.mjs');
 const floors=[5,10,15,20,22,24,25,27,30,32,35,36,40,45,50,54,55];
@@ -125,5 +131,6 @@ writeFileSync(join(out,'summary.json'),JSON.stringify({protocol:1,base,old,sourc
    simulatedWorlds:false,attempted:total,startingWins:won,duplicatePhysicalLosses:dup,prepFailures:failed,seconds:round(process.uptime()),
    sourceFive:b.journey,method:'finite-V21-controlled-matched-losses',summary},null,2)+'\n');
 writeFileSync(join(out,'examples.json'),JSON.stringify(probes,null,2)+'\n');
+if(!old){const p=spawnSync(process.execPath,[join(here,'public.mjs')],{stdio:'inherit'});assert.equal(p.status,0,'coach.published-adapter-replay');}
 if(full&&!old){const e=spawnSync(process.execPath,[join(here,'edges.mjs')],{stdio:'inherit'});assert.equal(e.status,0,'coach.full-targeted-edge-replay');}
 console.log(JSON.stringify({out,cases:summary.pairs,accepted:summary.nativeNewAdoptions,offers:summary.offers,claims:summary.claims,arms:Object.fromEntries(['manual','auto','blind','adopt','reverse'].map(n=>[n,scores(rows,n).winFlip]))}));

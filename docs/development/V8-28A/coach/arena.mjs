@@ -22,7 +22,10 @@ export {applyLifetime} from './src/engine/natalCraft/lifetime/actions';
 export {commitOriginalAction23,previewOriginalAction23} from './src/store/natalCraft';`+(!old?`
 export {readAcceptedTower28} from './src/store/hunt27/accepted28';
 export {readCoach28,prepareCoach28} from './src/engine/journeyGuidance/coach28';`:'');
-const code=await build({absWorkingDir:tree,stdin:{resolveDir:tree,contents:imports},bundle:true,platform:'node',target:'node24',format:'esm',write:false,metafile:true,logLevel:'silent'});
+const adapter=process.argv.includes('--public-adapter')?`
+export {create28} from './src/store/hunt27/guide28';
+export {useGameStore} from './src/store/useGameStore';`:'';
+const code=await build({absWorkingDir:tree,stdin:{resolveDir:tree,contents:imports+adapter},bundle:true,platform:'node',target:'node24',format:'esm',write:false,metafile:true,logLevel:'silent'});
 const files=Object.keys(code.metafile.inputs).filter(p=>p.startsWith('src/')).sort();
 export const sourceClosure={files:files.length,sha256:H(files.map(f=>[f,H(readFileSync(join(tree,f.split('?')[0]),'utf8'))])),
  packageLockSHA256:H(readFileSync(join(tree,'package-lock.json'),'utf8'))};

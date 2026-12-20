@@ -24,12 +24,14 @@ const measured=validate(rows),baseMeasured=validate(legacy),raw=zip(rows),braw=r
 const prep=o=>({base:o.base,node:o.node,seconds:o.seconds,attempted:o.attempted,startingWins:o.startingWins,rawDuplicatePhysicalLosses:o.duplicatePhysicalLosses,
  sourceClosure:o.sourceClosure??null,prepRefused:o.prepFailures,sourceFive:o.sourceFive});
 const evidence={schema:1,base:oldInfo.base,baselineSHA256:H(braw),compressedSHA256:H(raw),countsFromRaw:true,unit:'same-defeat-opponent-kit-and-budget',
+ edgeSHA256:H(read(join(here,'edges.json'))),publicSHA256:H(read(join(here,'public.json'))),
  reducedMatrixVolatileFields:'Wall time and node version not part of physical signatures. first five admitted rewards are fixtures, not 576 natural worlds.',
  baselineRun:prep(oldInfo),candidateRun:prep(newInfo),measured,baseMeasured,...pairedDrift(legacy,rows)};
 write(join(here,'baseline.ndjson.gz'),braw);write(join(here,'matched-losses.ndjson.gz'),raw);
-write(join(here,'evidence.json'),JSON.stringify(evidence,null,2)+'\n');
 const peeks=JSON.parse(read(join(newer,'examples.json')));
 const samples={probes:peeks,limits:['not independent worlds','late stocks are targeted separately','only recorded losses enter the audit','paid practice is never adopted silently'],
  observations:[rows.find(r=>r.offer==='silent'),rows.find(r=>r.claim==='improvement'),rows.find(r=>r.arms.adopt.outcome==='won'&&r.arms.reverse.outcome!=='won'),rows.find(r=>r.offer==='silent'&&r.arms.auto.outcome==='won'),
  rows.filter(r=>r.arms.blind.outcome!=='won').sort((a,b)=>(a.arms.blind.ticks-a.arms.control.ticks)-(b.arms.blind.ticks-b.arms.control.ticks))[0]].filter(Boolean)};
-write(join(here,'samples.json'),JSON.stringify(samples,null,2)+'\n');console.log(JSON.stringify({measured:measured.claims,drift:evidence.changeAgainstOld}));
+write(join(here,'samples.json'),JSON.stringify(samples,null,2)+'\n');
+evidence.supportingDigests=Object.fromEntries(['samples.json','polish.json','frozen.json'].map(n=>[n,H(read(join(here,n)))]));
+write(join(here,'evidence.json'),JSON.stringify(evidence,null,2)+'\n');console.log(JSON.stringify({measured:measured.claims,drift:evidence.changeAgainstOld}));

@@ -84,3 +84,11 @@ export function validateEdges(data) {
  assert(data.unwitnessed.ok===false,'coach.unwitnessed-cannot-act');
  return {examples:xs.length,published:xs.filter(x=>x.offer.action).length,resolvedNativeRetries:xs.filter(x=>x.realRetry).length};
 }
+
+export function validatePublic(p) {
+ assert.deepEqual(p.rows.map(x=>[x.floor,x.cases.finalHandoff.target,x.cases.finalHandoff.objectId]),[[10,'combat',undefined],[20,'gear','r2']],'coach.public-route');
+ for(const r of p.rows){const v=r.cases;assert.deepEqual(v.inspect,{ok:true},'coach.inspect-must-not-navigate');
+  assert(v.busy.reason==='busy'&&v.stale.reason==='stale-revision'&&v.newInstance.reason==='stale-revision'&&v.unchanged&&v.read.length===1&&v.reRead.length===1,'coach.public-scope');
+  assert.equal(v.reRead[0].actions.length,1,'coach.multiple-primary-suggestions');
+ }
+}
