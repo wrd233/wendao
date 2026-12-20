@@ -1,0 +1,2320 @@
+{
+  "probes": [
+    {
+      "case": "5:0:0",
+      "tape": [
+        {
+          "tick": 9,
+          "input": {
+            "type": "point",
+            "x": 4.6292,
+            "y": 3.0294
+          }
+        },
+        {
+          "tick": 71,
+          "input": {
+            "type": "aim",
+            "x": 3.2078,
+            "y": 2.3895
+          }
+        },
+        {
+          "tick": 112,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 153,
+          "input": {
+            "type": "point",
+            "x": 2.5113,
+            "y": 4.9689
+          }
+        },
+        {
+          "tick": 197,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 242,
+          "input": {
+            "type": "guard"
+          }
+        }
+      ],
+      "offer": {
+        "kind": "coach",
+        "floor": 5,
+        "eventId": "tower:2:0:0:1:5",
+        "action": "retry",
+        "facts": {
+          "source": "accepted-tower-loss",
+          "observed": "slain",
+          "eventId": "tower:2:0:0:1:5",
+          "observedTicks": 784,
+          "ticksPerSecond": 120,
+          "observedEnemyHp": 400.5316,
+          "observedHp": 0,
+          "usedPills": 0,
+          "actualCasts": 0,
+          "actualCounters": 0,
+          "actualInterrupts": 0,
+          "actualDodges": 0,
+          "lastRecordedMove": "追魂落雷",
+          "lastRecordedHit": "回",
+          "risk": "this-opponent-and-current-kit-only",
+          "rejectWhen": "other-bout-kit-budget-session-or-busy",
+          "recordedMode": "manual",
+          "witnessedOriginalPills": 0,
+          "retryPills": 0,
+          "control": "lose",
+          "controlTicks": 784,
+          "controlContacts": 3,
+          "controlTaken": 150,
+          "controlEnemyHp": 400.5316,
+          "controlHp": 0,
+          "controlCasts": 0,
+          "sameRetryKitAsObserved": true,
+          "workTicks": 16634,
+          "examinedBodies": 0,
+          "unexaminedBodies": 0,
+          "candidate": "lose",
+          "flipped": false,
+          "damageDelta": 117.81130000000002,
+          "enemyHpBefore": 400.5316,
+          "enemyHpAfter": 282.7203,
+          "elapsedTicksDelta": 227,
+          "survivedTicksDelta": 227,
+          "candidateTicks": 1011,
+          "candidateTaken": 150,
+          "candidateContacts": 3,
+          "candidateCasts": 0,
+          "candidateHp": 0,
+          "category": "survival",
+          "reason": "leave-visible-threat",
+          "offered": true,
+          "target": "combat",
+          "guide": "tower-enter",
+          "cost": 0,
+          "costUnit": "stones",
+          "visibleCue": "reach",
+          "cueStart": 72,
+          "cueEnd": 120,
+          "requiredInputs": 1,
+          "timingSamples": 3,
+          "inputTick": 83,
+          "pointX": -0.46241916300084285,
+          "pointY": -1.175984782971947,
+          "available": true
+        }
+      },
+      "summary": {
+        "control": {
+          "outcome": "slain",
+          "ticks": 784,
+          "dealt": 330.4684,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 400.5316,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "40056b6d1c7d5d4e0ac931b3123fa700610a4f7f2fef86f489181f831e467573",
+          "roster": "b41d04e67af7cae42c807243fb5000092ea4166aa7b74e4585170fa47dd60571"
+        },
+        "manual": {
+          "outcome": "slain",
+          "ticks": 1394,
+          "dealt": 686.7192,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 44.2808,
+          "casts": 1,
+          "parries": 0,
+          "inputs": 9,
+          "autoDecisions": 0,
+          "trace": "6826937947ca268758684e18c9e5b8d2dc0f6c4aff43acb64a1f97a303d8a646",
+          "roster": "b41d04e67af7cae42c807243fb5000092ea4166aa7b74e4585170fa47dd60571"
+        },
+        "auto": {
+          "outcome": "won",
+          "ticks": 1098,
+          "dealt": 731,
+          "taken": 74.9851,
+          "contacts": 1,
+          "hp": 75.0149,
+          "enemyHp": 0,
+          "casts": 1,
+          "parries": 1,
+          "inputs": 0,
+          "autoDecisions": 46,
+          "trace": "3b879c58718d479082b47307f70ce188404f655180c40fe48a55fab39e1851b2",
+          "roster": "b41d04e67af7cae42c807243fb5000092ea4166aa7b74e4585170fa47dd60571"
+        },
+        "blind": {
+          "outcome": "slain",
+          "ticks": 914,
+          "dealt": 457.9808,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 273.0192,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "ccb747dd1c22e9314bd5d305c1c7321fbc8697a336059afc79fff41a4a552380",
+          "roster": "b41d04e67af7cae42c807243fb5000092ea4166aa7b74e4585170fa47dd60571"
+        },
+        "adopt": {
+          "outcome": "slain",
+          "ticks": 1011,
+          "dealt": 448.2797,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 282.7203,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 7,
+          "autoDecisions": 0,
+          "trace": "7c0c0f70f3a7782f7e414037b6746a58fd6a81671955f2c0906788466f027cbe",
+          "roster": "b41d04e67af7cae42c807243fb5000092ea4166aa7b74e4585170fa47dd60571"
+        },
+        "reverse": {
+          "outcome": "slain",
+          "ticks": 784,
+          "dealt": 330.4684,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 400.5316,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 7,
+          "autoDecisions": 0,
+          "trace": "60ecc006c0c659d4f1950686bc43ad208ed853764abbdebd0769d34682de9a7b",
+          "roster": "b41d04e67af7cae42c807243fb5000092ea4166aa7b74e4585170fa47dd60571"
+        }
+      }
+    },
+    {
+      "case": "10:0:0",
+      "tape": [
+        {
+          "tick": 8,
+          "input": {
+            "type": "point",
+            "x": 2.6143,
+            "y": -3.5214
+          }
+        },
+        {
+          "tick": 50,
+          "input": {
+            "type": "aim",
+            "x": -0.44,
+            "y": 3.9757
+          }
+        },
+        {
+          "tick": 116,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 170,
+          "input": {
+            "type": "point",
+            "x": 0.3643,
+            "y": 1.2822
+          }
+        },
+        {
+          "tick": 237,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 282,
+          "input": {
+            "type": "q"
+          }
+        }
+      ],
+      "offer": {
+        "kind": "coach",
+        "floor": 10,
+        "eventId": "tower:4:0:0:1:10",
+        "action": "retry",
+        "facts": {
+          "source": "accepted-tower-loss",
+          "observed": "slain",
+          "eventId": "tower:4:0:0:1:10",
+          "observedTicks": 1023,
+          "ticksPerSecond": 120,
+          "observedEnemyHp": 438.3185,
+          "observedHp": 0,
+          "usedPills": 0,
+          "actualCasts": 0,
+          "actualCounters": 0,
+          "actualInterrupts": 0,
+          "actualDodges": 0,
+          "lastRecordedMove": "破阵冲锋",
+          "lastRecordedHit": "回",
+          "risk": "this-opponent-and-current-kit-only",
+          "rejectWhen": "other-bout-kit-budget-session-or-busy",
+          "recordedMode": "manual",
+          "witnessedOriginalPills": 0,
+          "retryPills": 0,
+          "control": "lose",
+          "controlTicks": 1023,
+          "controlContacts": 3,
+          "controlTaken": 150,
+          "controlEnemyHp": 438.3185,
+          "controlHp": 0,
+          "controlCasts": 0,
+          "sameRetryKitAsObserved": true,
+          "workTicks": 23037,
+          "examinedBodies": 0,
+          "unexaminedBodies": 0,
+          "candidate": "win",
+          "flipped": true,
+          "damageDelta": 438.3185,
+          "enemyHpBefore": 438.3185,
+          "enemyHpAfter": 0,
+          "elapsedTicksDelta": 795,
+          "candidateTicks": 1818,
+          "candidateTaken": 109.8659,
+          "candidateContacts": 2,
+          "candidateCasts": 2,
+          "candidateHp": 40.1341,
+          "category": "execution",
+          "reason": "respond-to-visible-tell",
+          "offered": true,
+          "target": "combat",
+          "guide": "tower-enter",
+          "cost": 0,
+          "costUnit": "stones",
+          "timingSamples": 3,
+          "visibleCue": "cone",
+          "cueStart": 455,
+          "cueEnd": 545,
+          "requiredInputs": 5,
+          "rule": "full-charge-art-otherwise-dash",
+          "available": true
+        }
+      },
+      "summary": {
+        "control": {
+          "outcome": "slain",
+          "ticks": 1023,
+          "dealt": 470.6815,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 438.3185,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "99f9a73f9ff9930906bc68c0b60547c899ed93e86c50d27990ff4451f8128931",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        },
+        "manual": {
+          "outcome": "won",
+          "ticks": 1818,
+          "dealt": 909,
+          "taken": 109.8659,
+          "contacts": 2,
+          "hp": 40.1341,
+          "enemyHp": 0,
+          "casts": 2,
+          "parries": 0,
+          "inputs": 11,
+          "autoDecisions": 0,
+          "trace": "ffe28c37f0fa823cc84bd6977edd9d49de7cf7ed3479914feb19071688be9daa",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        },
+        "auto": {
+          "outcome": "won",
+          "ticks": 1494,
+          "dealt": 909,
+          "taken": 84.5122,
+          "contacts": 1,
+          "hp": 65.4878,
+          "enemyHp": 0,
+          "casts": 1,
+          "parries": 2,
+          "inputs": 0,
+          "autoDecisions": 63,
+          "trace": "5891a716cfb70539f1af415e49ea1d672cf8075de77db1d1e7b28cba9d135bf6",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        },
+        "blind": {
+          "outcome": "slain",
+          "ticks": 1023,
+          "dealt": 495.2204,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 413.7796,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "a2f91843a8a174f10726ec01f689b3bd1de38c118734c0ca6152d93ea2864e94",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        },
+        "adopt": {
+          "outcome": "won",
+          "ticks": 1818,
+          "dealt": 909,
+          "taken": 109.8659,
+          "contacts": 2,
+          "hp": 40.1341,
+          "enemyHp": 0,
+          "casts": 2,
+          "parries": 0,
+          "inputs": 11,
+          "autoDecisions": 0,
+          "trace": "ffe28c37f0fa823cc84bd6977edd9d49de7cf7ed3479914feb19071688be9daa",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        },
+        "reverse": {
+          "outcome": "slain",
+          "ticks": 1011,
+          "dealt": 535.6413,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 373.3587,
+          "casts": 1,
+          "parries": 0,
+          "inputs": 8,
+          "autoDecisions": 0,
+          "trace": "6b9f035b6ccfdb6abd3a415c37b65936eac6d29a2dcc7b1c15ca7a8ca585404c",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        }
+      }
+    },
+    {
+      "case": "15:0:0",
+      "tape": [
+        {
+          "tick": 8,
+          "input": {
+            "type": "point",
+            "x": -2.4821,
+            "y": -2.0812
+          }
+        },
+        {
+          "tick": 73,
+          "input": {
+            "type": "aim",
+            "x": -3.6527,
+            "y": 1.6303
+          }
+        },
+        {
+          "tick": 122,
+          "input": {
+            "type": "q"
+          }
+        },
+        {
+          "tick": 189,
+          "input": {
+            "type": "point",
+            "x": 0.1795,
+            "y": 2.0908
+          }
+        },
+        {
+          "tick": 236,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 281,
+          "input": {
+            "type": "q"
+          }
+        }
+      ],
+      "offer": {
+        "kind": "coach",
+        "floor": 15,
+        "eventId": "tower:6:0:0:1:15",
+        "action": null,
+        "facts": {
+          "source": "accepted-tower-loss",
+          "observed": "slain",
+          "eventId": "tower:6:0:0:1:15",
+          "observedTicks": 1190,
+          "ticksPerSecond": 120,
+          "observedEnemyHp": 424.0858,
+          "observedHp": 0,
+          "usedPills": 0,
+          "actualCasts": 0,
+          "actualCounters": 0,
+          "actualInterrupts": 0,
+          "actualDodges": 0,
+          "lastRecordedMove": "追魂落雷",
+          "lastRecordedHit": "回",
+          "risk": "this-opponent-and-current-kit-only",
+          "rejectWhen": "other-bout-kit-budget-session-or-busy",
+          "recordedMode": "manual",
+          "witnessedOriginalPills": 0,
+          "retryPills": 0,
+          "control": "lose",
+          "controlTicks": 1190,
+          "controlContacts": 4,
+          "controlTaken": 149.99999999999997,
+          "controlEnemyHp": 424.0858,
+          "controlHp": 0,
+          "controlCasts": 0,
+          "sameRetryKitAsObserved": true,
+          "workTicks": 23077,
+          "examinedBodies": 0,
+          "unexaminedBodies": 0,
+          "category": "survival",
+          "reason": "hurt-but-cause-unproven",
+          "offered": false,
+          "causeProven": false,
+          "available": false
+        }
+      },
+      "summary": {
+        "control": {
+          "outcome": "slain",
+          "ticks": 1190,
+          "dealt": 541.9142,
+          "taken": 150,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 424.0858,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "df7db0591a2b146a83e29358edd2d239e38f6cd197c5840c8c406f9fe738e1a1",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        },
+        "manual": {
+          "outcome": "slain",
+          "ticks": 1688,
+          "dealt": 794.1344,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 171.8656,
+          "casts": 1,
+          "parries": 0,
+          "inputs": 10,
+          "autoDecisions": 0,
+          "trace": "a2e9d7bc17216fad2599544439f72b9abc89282402a12e1bc498a4b816cdf6de",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        },
+        "auto": {
+          "outcome": "won",
+          "ticks": 1614,
+          "dealt": 966,
+          "taken": 67.379,
+          "contacts": 1,
+          "hp": 82.621,
+          "enemyHp": 0,
+          "casts": 1,
+          "parries": 2,
+          "inputs": 0,
+          "autoDecisions": 68,
+          "trace": "96831526a7005581dae063935ec03ee2b07c2327630a5e5efe97157180f1debe",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        },
+        "blind": {
+          "outcome": "slain",
+          "ticks": 784,
+          "dealt": 331.2855,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 634.7145,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "d862b66e4538ac25496ecf99b4322a4be6b90c3a7f3d7181cfb1e3714cd11e41",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        },
+        "adopt": {
+          "outcome": "slain",
+          "ticks": 1190,
+          "dealt": 541.9142,
+          "taken": 150,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 424.0858,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "df7db0591a2b146a83e29358edd2d239e38f6cd197c5840c8c406f9fe738e1a1",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        },
+        "reverse": {
+          "outcome": "slain",
+          "ticks": 1190,
+          "dealt": 541.9142,
+          "taken": 150,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 424.0858,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "df7db0591a2b146a83e29358edd2d239e38f6cd197c5840c8c406f9fe738e1a1",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        }
+      }
+    },
+    {
+      "case": "20:0:0",
+      "tape": [
+        {
+          "tick": 8,
+          "input": {
+            "type": "point",
+            "x": -1.4369,
+            "y": 1.5212
+          }
+        },
+        {
+          "tick": 54,
+          "input": {
+            "type": "aim",
+            "x": -3.2533,
+            "y": -2.3273
+          }
+        },
+        {
+          "tick": 86,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 124,
+          "input": {
+            "type": "point",
+            "x": -0.3016,
+            "y": 2.848
+          }
+        },
+        {
+          "tick": 194,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 239,
+          "input": {
+            "type": "dash"
+          }
+        }
+      ],
+      "offer": {
+        "kind": "coach",
+        "floor": 20,
+        "eventId": "tower:8:0:0:1:20",
+        "action": null,
+        "facts": {
+          "source": "accepted-tower-loss",
+          "observed": "slain",
+          "eventId": "tower:8:0:0:1:20",
+          "observedTicks": 1023,
+          "ticksPerSecond": 120,
+          "observedEnemyHp": 1949.2847,
+          "observedHp": 0,
+          "usedPills": 0,
+          "actualCasts": 0,
+          "actualCounters": 0,
+          "actualInterrupts": 0,
+          "actualDodges": 0,
+          "lastRecordedMove": "破阵冲锋",
+          "lastRecordedHit": "回",
+          "risk": "this-opponent-and-current-kit-only",
+          "rejectWhen": "other-bout-kit-budget-session-or-busy",
+          "recordedMode": "manual",
+          "witnessedOriginalPills": 0,
+          "retryPills": 0,
+          "control": "lose",
+          "controlTicks": 1023,
+          "controlContacts": 3,
+          "controlTaken": 150,
+          "controlEnemyHp": 1949.2847,
+          "controlHp": 0,
+          "controlCasts": 0,
+          "sameRetryKitAsObserved": true,
+          "workTicks": 24277,
+          "examinedBodies": 0,
+          "unexaminedBodies": 0,
+          "category": "survival",
+          "reason": "hurt-but-cause-unproven",
+          "offered": false,
+          "causeProven": false,
+          "available": false
+        }
+      },
+      "summary": {
+        "control": {
+          "outcome": "slain",
+          "ticks": 1023,
+          "dealt": 407.7153,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 1949.2847,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "5c98ad38a3807e1923889933cafd31fdd7fa279b271604c3635ba86f311868aa",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "manual": {
+          "outcome": "slain",
+          "ticks": 2218,
+          "dealt": 1102.5346,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 1254.4654,
+          "casts": 2,
+          "parries": 0,
+          "inputs": 11,
+          "autoDecisions": 0,
+          "trace": "2460d4c5a2f368fdebdfa02f06b2033b769bd66f88aec84de44688468fc9cbc7",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "auto": {
+          "outcome": "slain",
+          "ticks": 2679,
+          "dealt": 1669.3521,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 687.6479,
+          "casts": 2,
+          "parries": 3,
+          "inputs": 0,
+          "autoDecisions": 112,
+          "trace": "da87fdf5c1b155579fbfdd15c0bcb1f4d96b8e40b6d47a532910ff48d66acb90",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "blind": {
+          "outcome": "slain",
+          "ticks": 784,
+          "dealt": 346.7356,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 2010.2644,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "dec8d5a1e7ba55eb9513ba349ebf3dc43104bcfbbcebc3c8f612c203ab592eb7",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "adopt": {
+          "outcome": "slain",
+          "ticks": 1023,
+          "dealt": 407.7153,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 1949.2847,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "5c98ad38a3807e1923889933cafd31fdd7fa279b271604c3635ba86f311868aa",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "reverse": {
+          "outcome": "slain",
+          "ticks": 1023,
+          "dealt": 407.7153,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 1949.2847,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "5c98ad38a3807e1923889933cafd31fdd7fa279b271604c3635ba86f311868aa",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        }
+      }
+    },
+    {
+      "case": "20:1:0",
+      "tape": [
+        {
+          "tick": 8,
+          "input": {
+            "type": "point",
+            "x": -4.143,
+            "y": 1.6151
+          }
+        },
+        {
+          "tick": 41,
+          "input": {
+            "type": "aim",
+            "x": 0.1142,
+            "y": 3.9984
+          }
+        },
+        {
+          "tick": 77,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 131,
+          "input": {
+            "type": "point",
+            "x": -0.0162,
+            "y": -1.2944
+          }
+        },
+        {
+          "tick": 167,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 234,
+          "input": {
+            "type": "dash"
+          }
+        }
+      ],
+      "offer": {
+        "kind": "coach",
+        "floor": 20,
+        "eventId": "tower:9:0:0:6:20",
+        "action": "retry",
+        "facts": {
+          "source": "accepted-tower-loss",
+          "observed": "slain",
+          "eventId": "tower:9:0:0:6:20",
+          "observedTicks": 1023,
+          "ticksPerSecond": 120,
+          "observedEnemyHp": 1084.3968,
+          "observedHp": 0,
+          "usedPills": 0,
+          "actualCasts": 0,
+          "actualCounters": 0,
+          "actualInterrupts": 0,
+          "actualDodges": 0,
+          "lastRecordedMove": "破阵冲锋",
+          "lastRecordedHit": "回",
+          "risk": "this-opponent-and-current-kit-only",
+          "rejectWhen": "other-bout-kit-budget-session-or-busy",
+          "recordedMode": "manual",
+          "witnessedOriginalPills": 0,
+          "retryPills": 0,
+          "control": "lose",
+          "controlTicks": 1023,
+          "controlContacts": 4,
+          "controlTaken": 216,
+          "controlEnemyHp": 1084.3968,
+          "controlHp": 0,
+          "controlCasts": 0,
+          "sameRetryKitAsObserved": true,
+          "workTicks": 25860,
+          "examinedBodies": 2,
+          "unexaminedBodies": 0,
+          "candidate": "win",
+          "flipped": true,
+          "damageDelta": 1084.3968,
+          "enemyHpBefore": 1084.3968,
+          "enemyHpAfter": 0,
+          "elapsedTicksDelta": 675,
+          "candidateTicks": 1698,
+          "candidateTaken": 152.7698,
+          "candidateContacts": 3,
+          "candidateCasts": 1,
+          "candidateHp": 63.2302,
+          "category": "execution",
+          "reason": "respond-to-visible-tell",
+          "offered": true,
+          "target": "combat",
+          "guide": "tower-enter",
+          "cost": 0,
+          "costUnit": "stones",
+          "timingSamples": 3,
+          "visibleCue": "cone",
+          "cueStart": 455,
+          "cueEnd": 545,
+          "requiredInputs": 4,
+          "rule": "full-charge-art-otherwise-dash",
+          "available": true
+        }
+      },
+      "summary": {
+        "control": {
+          "outcome": "slain",
+          "ticks": 1023,
+          "dealt": 1272.6032,
+          "taken": 216,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 1084.3968,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "eae39267fa661f70cd1d3037febcb72db4983a28b5c94dc61d83c3da7d831ddc",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "manual": {
+          "outcome": "won",
+          "ticks": 1698,
+          "dealt": 2357,
+          "taken": 152.7698,
+          "contacts": 3,
+          "hp": 63.2302,
+          "enemyHp": 0,
+          "casts": 1,
+          "parries": 0,
+          "inputs": 10,
+          "autoDecisions": 0,
+          "trace": "1efcd533e5264b7672fb5b76d1514d21aa1844a73c54ed3362f0bf10fac552d2",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "auto": {
+          "outcome": "won",
+          "ticks": 1201,
+          "dealt": 2357,
+          "taken": 68.4682,
+          "contacts": 1,
+          "hp": 147.5318,
+          "enemyHp": 0,
+          "casts": 1,
+          "parries": 1,
+          "inputs": 0,
+          "autoDecisions": 51,
+          "trace": "42f5c569dd6e86d700a3d4292391bfe1a58867cc7280056ec35ae7413cc5b6c4",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "blind": {
+          "outcome": "slain",
+          "ticks": 1189,
+          "dealt": 1662.1505,
+          "taken": 216,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 694.8495,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "0c930d23f4c9d139068228f27416fad16b44820e250a3e9fa34a3f53bd0bdb67",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "adopt": {
+          "outcome": "won",
+          "ticks": 1698,
+          "dealt": 2357,
+          "taken": 152.7698,
+          "contacts": 3,
+          "hp": 63.2302,
+          "enemyHp": 0,
+          "casts": 1,
+          "parries": 0,
+          "inputs": 10,
+          "autoDecisions": 0,
+          "trace": "1efcd533e5264b7672fb5b76d1514d21aa1844a73c54ed3362f0bf10fac552d2",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "reverse": {
+          "outcome": "slain",
+          "ticks": 1011,
+          "dealt": 1406.7572,
+          "taken": 216,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 950.2428,
+          "casts": 1,
+          "parries": 0,
+          "inputs": 8,
+          "autoDecisions": 0,
+          "trace": "e9a47e185194f2000295c5d03c97794efa4c681ec74827d6dfe9f880d31d0d41",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        }
+      }
+    },
+    {
+      "case": "24:0:0",
+      "tape": [
+        {
+          "tick": 6,
+          "input": {
+            "type": "point",
+            "x": 0.7306,
+            "y": -4.1109
+          }
+        },
+        {
+          "tick": 53,
+          "input": {
+            "type": "aim",
+            "x": -3.9227,
+            "y": -0.7827
+          }
+        },
+        {
+          "tick": 88,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 145,
+          "input": {
+            "type": "point",
+            "x": 1.1442,
+            "y": -0.9329
+          }
+        },
+        {
+          "tick": 200,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 262,
+          "input": {
+            "type": "dash"
+          }
+        }
+      ],
+      "offer": {
+        "kind": "coach",
+        "floor": 24,
+        "eventId": "tower:12:0:0:1:24",
+        "action": "retry",
+        "facts": {
+          "source": "accepted-tower-loss",
+          "observed": "slain",
+          "eventId": "tower:12:0:0:1:24",
+          "observedTicks": 1329,
+          "ticksPerSecond": 120,
+          "observedEnemyHp": 117.66829999999999,
+          "observedHp": 0,
+          "usedPills": 0,
+          "actualCasts": 0,
+          "actualCounters": 0,
+          "actualInterrupts": 0,
+          "actualDodges": 0,
+          "lastRecordedMove": "盾冲",
+          "lastRecordedHit": "余势",
+          "risk": "this-opponent-and-current-kit-only",
+          "rejectWhen": "other-bout-kit-budget-session-or-busy",
+          "recordedMode": "manual",
+          "witnessedOriginalPills": 0,
+          "retryPills": 0,
+          "control": "lose",
+          "controlTicks": 1329,
+          "controlContacts": 44,
+          "controlTaken": 150,
+          "controlEnemyHp": 117.66829999999999,
+          "controlHp": 0,
+          "controlCasts": 0,
+          "sameRetryKitAsObserved": true,
+          "workTicks": 26132,
+          "examinedBodies": 0,
+          "unexaminedBodies": 0,
+          "candidate": "win",
+          "flipped": true,
+          "damageDelta": 117.66829999999999,
+          "enemyHpBefore": 117.66829999999999,
+          "enemyHpAfter": 0,
+          "elapsedTicksDelta": 249,
+          "candidateTicks": 1578,
+          "candidateTaken": 143.5746,
+          "candidateContacts": 42,
+          "candidateCasts": 0,
+          "candidateHp": 6.4254,
+          "category": "execution",
+          "reason": "one-gesture-at-visible-cue",
+          "offered": true,
+          "target": "combat",
+          "guide": "tower-enter",
+          "cost": 0,
+          "costUnit": "stones",
+          "gesture": "sidestep",
+          "inputType": "point",
+          "inputTick": 183,
+          "visibleCue": "line",
+          "cueStart": 146,
+          "cueEnd": 236,
+          "pointX": 2.9093639780131673,
+          "pointY": -4.396538404643706,
+          "requiredInputs": 1,
+          "timingSamples": 3,
+          "available": true
+        }
+      },
+      "summary": {
+        "control": {
+          "outcome": "slain",
+          "ticks": 1329,
+          "dealt": 777.3317,
+          "taken": 150,
+          "contacts": 44,
+          "hp": 0,
+          "enemyHp": 117.6683,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "24f9cf1a550bc9ad472c67e2ff57af2253ea07372611732650a89b281e679690",
+          "roster": "148234073274df97db8cc9ee89560a40c5d6fa87292b7d90935b4ae3af65aa20"
+        },
+        "manual": {
+          "outcome": "won",
+          "ticks": 1338,
+          "dealt": 895,
+          "taken": 75.9099,
+          "contacts": 23,
+          "hp": 74.0901,
+          "enemyHp": 0,
+          "casts": 2,
+          "parries": 0,
+          "inputs": 11,
+          "autoDecisions": 0,
+          "trace": "0940e592f3832c02aec40f663ddb9d146e3d132b46320ca3f7006a91c3574190",
+          "roster": "148234073274df97db8cc9ee89560a40c5d6fa87292b7d90935b4ae3af65aa20"
+        },
+        "auto": {
+          "outcome": "won",
+          "ticks": 1201,
+          "dealt": 895,
+          "taken": 0,
+          "contacts": 1,
+          "hp": 150,
+          "enemyHp": 0,
+          "casts": 0,
+          "parries": 1,
+          "inputs": 0,
+          "autoDecisions": 51,
+          "trace": "2e224eafbac37ed4fddbc222aaf9e6b54c9250df73763fe767744a121d57df12",
+          "roster": "148234073274df97db8cc9ee89560a40c5d6fa87292b7d90935b4ae3af65aa20"
+        },
+        "blind": {
+          "outcome": "won",
+          "ticks": 1578,
+          "dealt": 895,
+          "taken": 107.9616,
+          "contacts": 32,
+          "hp": 42.0384,
+          "enemyHp": 0,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "af7f51b1f57289e078c6bdb201ec54b08d6f6a3bfd43817b257ea1eca03b97c2",
+          "roster": "148234073274df97db8cc9ee89560a40c5d6fa87292b7d90935b4ae3af65aa20"
+        },
+        "adopt": {
+          "outcome": "won",
+          "ticks": 1578,
+          "dealt": 895,
+          "taken": 143.5746,
+          "contacts": 42,
+          "hp": 6.4254,
+          "enemyHp": 0,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 7,
+          "autoDecisions": 0,
+          "trace": "cbb2fabe982aa27cf073aefdc8b3c379203dd5bcb3d5be86dd47aa4ea67eac50",
+          "roster": "148234073274df97db8cc9ee89560a40c5d6fa87292b7d90935b4ae3af65aa20"
+        },
+        "reverse": {
+          "outcome": "won",
+          "ticks": 1578,
+          "dealt": 895,
+          "taken": 129.3294,
+          "contacts": 38,
+          "hp": 20.6706,
+          "enemyHp": 0,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 7,
+          "autoDecisions": 0,
+          "trace": "42a23ee27ddb2bb6acfcab79f3b87fb36d31544544fa6bd31564f6f8251ef248",
+          "roster": "148234073274df97db8cc9ee89560a40c5d6fa87292b7d90935b4ae3af65aa20"
+        }
+      }
+    },
+    {
+      "case": "10:0:1",
+      "tape": [
+        {
+          "tick": 8,
+          "input": {
+            "type": "point",
+            "x": 2.627,
+            "y": -0.9956
+          }
+        },
+        {
+          "tick": 52,
+          "input": {
+            "type": "aim",
+            "x": 3.661,
+            "y": -1.6115
+          }
+        },
+        {
+          "tick": 94,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 125,
+          "input": {
+            "type": "point",
+            "x": 0.9416,
+            "y": -0.7715
+          }
+        },
+        {
+          "tick": 190,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 236,
+          "input": {
+            "type": "q"
+          }
+        }
+      ],
+      "offer": {
+        "kind": "coach",
+        "floor": 10,
+        "eventId": "tower:38:0:0:1:10",
+        "action": "retry",
+        "facts": {
+          "source": "accepted-tower-loss",
+          "observed": "slain",
+          "eventId": "tower:38:0:0:1:10",
+          "observedTicks": 784,
+          "ticksPerSecond": 120,
+          "observedEnemyHp": 562.2736,
+          "observedHp": 0,
+          "usedPills": 0,
+          "actualCasts": 0,
+          "actualCounters": 0,
+          "actualInterrupts": 0,
+          "actualDodges": 0,
+          "lastRecordedMove": "追魂落雷",
+          "lastRecordedHit": "回",
+          "risk": "this-opponent-and-current-kit-only",
+          "rejectWhen": "other-bout-kit-budget-session-or-busy",
+          "recordedMode": "manual",
+          "witnessedOriginalPills": 0,
+          "retryPills": 0,
+          "control": "lose",
+          "controlTicks": 784,
+          "controlContacts": 3,
+          "controlTaken": 150,
+          "controlEnemyHp": 562.2736,
+          "controlHp": 0,
+          "controlCasts": 0,
+          "sameRetryKitAsObserved": true,
+          "workTicks": 17260,
+          "examinedBodies": 0,
+          "unexaminedBodies": 0,
+          "candidate": "win",
+          "flipped": true,
+          "damageDelta": 562.2736,
+          "enemyHpBefore": 562.2736,
+          "enemyHpAfter": 0,
+          "elapsedTicksDelta": 1034,
+          "candidateTicks": 1818,
+          "candidateTaken": 118.10220000000001,
+          "candidateContacts": 2,
+          "candidateCasts": 2,
+          "candidateHp": 31.8978,
+          "category": "execution",
+          "reason": "respond-to-visible-tell",
+          "offered": true,
+          "target": "combat",
+          "guide": "tower-enter",
+          "cost": 0,
+          "costUnit": "stones",
+          "timingSamples": 3,
+          "visibleCue": "cone",
+          "cueStart": 455,
+          "cueEnd": 545,
+          "requiredInputs": 5,
+          "rule": "full-charge-art-otherwise-dash",
+          "available": true
+        }
+      },
+      "summary": {
+        "control": {
+          "outcome": "slain",
+          "ticks": 784,
+          "dealt": 346.7264,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 562.2736,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "4d2f71ed8724d1be464d2b12a095a38279c878609e875ce34b3543cacfbb44c2",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        },
+        "manual": {
+          "outcome": "won",
+          "ticks": 1818,
+          "dealt": 909,
+          "taken": 118.1022,
+          "contacts": 2,
+          "hp": 31.8978,
+          "enemyHp": 0,
+          "casts": 2,
+          "parries": 0,
+          "inputs": 11,
+          "autoDecisions": 0,
+          "trace": "a675d68154d9c3ab8e26d7a2ee38ed8020f573fbd94cc2b190e605a8be41f043",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        },
+        "auto": {
+          "outcome": "won",
+          "ticks": 1494,
+          "dealt": 909,
+          "taken": 84.5122,
+          "contacts": 1,
+          "hp": 65.4878,
+          "enemyHp": 0,
+          "casts": 1,
+          "parries": 2,
+          "inputs": 0,
+          "autoDecisions": 63,
+          "trace": "5891a716cfb70539f1af415e49ea1d672cf8075de77db1d1e7b28cba9d135bf6",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        },
+        "blind": {
+          "outcome": "slain",
+          "ticks": 784,
+          "dealt": 355.8212,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 553.1788,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "569558ba94cf837e309a043cc6b7491548c2eacef741c9eb018c6468479e8683",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        },
+        "adopt": {
+          "outcome": "won",
+          "ticks": 1818,
+          "dealt": 909,
+          "taken": 118.1022,
+          "contacts": 2,
+          "hp": 31.8978,
+          "enemyHp": 0,
+          "casts": 2,
+          "parries": 0,
+          "inputs": 11,
+          "autoDecisions": 0,
+          "trace": "a675d68154d9c3ab8e26d7a2ee38ed8020f573fbd94cc2b190e605a8be41f043",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        },
+        "reverse": {
+          "outcome": "slain",
+          "ticks": 784,
+          "dealt": 440.6187,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 468.3813,
+          "casts": 1,
+          "parries": 0,
+          "inputs": 7,
+          "autoDecisions": 0,
+          "trace": "324eefc959dc3a0762771425deefef447e01a380d385bbdcf56d681747696123",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        }
+      }
+    },
+    {
+      "case": "20:1:1",
+      "tape": [
+        {
+          "tick": 8,
+          "input": {
+            "type": "point",
+            "x": -2.814,
+            "y": -0.5652
+          }
+        },
+        {
+          "tick": 43,
+          "input": {
+            "type": "aim",
+            "x": 3.4029,
+            "y": -2.1024
+          }
+        },
+        {
+          "tick": 97,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 128,
+          "input": {
+            "type": "point",
+            "x": -1.0754,
+            "y": 0.4829
+          }
+        },
+        {
+          "tick": 162,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 230,
+          "input": {
+            "type": "guard"
+          }
+        }
+      ],
+      "offer": {
+        "kind": "coach",
+        "floor": 20,
+        "eventId": "tower:43:0:0:6:20",
+        "action": "retry",
+        "facts": {
+          "source": "accepted-tower-loss",
+          "observed": "slain",
+          "eventId": "tower:43:0:0:6:20",
+          "observedTicks": 1023,
+          "ticksPerSecond": 120,
+          "observedEnemyHp": 1084.3968,
+          "observedHp": 0,
+          "usedPills": 0,
+          "actualCasts": 0,
+          "actualCounters": 0,
+          "actualInterrupts": 0,
+          "actualDodges": 0,
+          "lastRecordedMove": "破阵冲锋",
+          "lastRecordedHit": "回",
+          "risk": "this-opponent-and-current-kit-only",
+          "rejectWhen": "other-bout-kit-budget-session-or-busy",
+          "recordedMode": "manual",
+          "witnessedOriginalPills": 0,
+          "retryPills": 0,
+          "control": "lose",
+          "controlTicks": 1023,
+          "controlContacts": 4,
+          "controlTaken": 216,
+          "controlEnemyHp": 1084.3968,
+          "controlHp": 0,
+          "controlCasts": 0,
+          "sameRetryKitAsObserved": true,
+          "workTicks": 28215,
+          "examinedBodies": 2,
+          "unexaminedBodies": 0,
+          "candidate": "win",
+          "flipped": true,
+          "damageDelta": 1084.3968,
+          "enemyHpBefore": 1084.3968,
+          "enemyHpAfter": 0,
+          "elapsedTicksDelta": 675,
+          "candidateTicks": 1698,
+          "candidateTaken": 97.6687,
+          "candidateContacts": 2,
+          "candidateCasts": 1,
+          "candidateHp": 118.3313,
+          "category": "execution",
+          "reason": "respond-to-visible-tell",
+          "offered": true,
+          "target": "combat",
+          "guide": "tower-enter",
+          "cost": 0,
+          "costUnit": "stones",
+          "timingSamples": 3,
+          "visibleCue": "cone",
+          "cueStart": 455,
+          "cueEnd": 545,
+          "requiredInputs": 4,
+          "rule": "full-charge-art-otherwise-dash",
+          "available": true
+        }
+      },
+      "summary": {
+        "control": {
+          "outcome": "slain",
+          "ticks": 1023,
+          "dealt": 1272.6032,
+          "taken": 216,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 1084.3968,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "eaee40a8e858afc8c137b0b8db27374a9636d4df96b47a996d5d3167e32af2b3",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "manual": {
+          "outcome": "won",
+          "ticks": 1698,
+          "dealt": 2357,
+          "taken": 97.6687,
+          "contacts": 2,
+          "hp": 118.3313,
+          "enemyHp": 0,
+          "casts": 1,
+          "parries": 0,
+          "inputs": 10,
+          "autoDecisions": 0,
+          "trace": "e77bb1868ab20031bc800883b219b316794a62409d2ca8220226a4f00cd58949",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "auto": {
+          "outcome": "won",
+          "ticks": 1201,
+          "dealt": 2357,
+          "taken": 68.4682,
+          "contacts": 1,
+          "hp": 147.5318,
+          "enemyHp": 0,
+          "casts": 1,
+          "parries": 1,
+          "inputs": 0,
+          "autoDecisions": 51,
+          "trace": "42f5c569dd6e86d700a3d4292391bfe1a58867cc7280056ec35ae7413cc5b6c4",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "blind": {
+          "outcome": "slain",
+          "ticks": 1011,
+          "dealt": 1410.8412,
+          "taken": 216,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 946.1588,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "77de1e23292b5f39941a549e87bccf63c29e927ea894d1d077637dbcf028fb19",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "adopt": {
+          "outcome": "won",
+          "ticks": 1698,
+          "dealt": 2357,
+          "taken": 97.6687,
+          "contacts": 2,
+          "hp": 118.3313,
+          "enemyHp": 0,
+          "casts": 1,
+          "parries": 0,
+          "inputs": 10,
+          "autoDecisions": 0,
+          "trace": "e77bb1868ab20031bc800883b219b316794a62409d2ca8220226a4f00cd58949",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "reverse": {
+          "outcome": "slain",
+          "ticks": 1011,
+          "dealt": 1406.7572,
+          "taken": 216,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 950.2428,
+          "casts": 1,
+          "parries": 0,
+          "inputs": 8,
+          "autoDecisions": 0,
+          "trace": "61598917ded0d6105b593d6fae729e2a512cd8bf9365f9e29c25bc1b6c634529",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        }
+      }
+    }
+  ],
+  "limits": [
+    "not independent worlds",
+    "late stocks are targeted separately",
+    "only recorded losses enter the audit",
+    "paid practice is never adopted silently"
+  ],
+  "observations": [
+    {
+      "case": "15:0:0",
+      "identity": "a1d2c8b3dbd88355c4431da909e02c70cdfe592c94e7c78a5d0d7906f83d1dc7",
+      "setup": "19jn1ai",
+      "postSetup": "19jn1ai",
+      "inputsHash": "198cf18e1768869aadc5f591a13111fd3fae24cbc49dd4be3b64fff31c5987fa",
+      "plan": {
+        "form": "sword",
+        "stance": "A",
+        "auto": false
+      },
+      "split": "holdout",
+      "stratum": "starter:manual:early",
+      "ending": "slain",
+      "initial": {
+        "outcome": "slain",
+        "ticks": 1190,
+        "dealt": 541.9142,
+        "taken": 150,
+        "contacts": 4,
+        "hp": 0,
+        "enemyHp": 424.0858,
+        "casts": 0,
+        "parries": 0,
+        "inputs": 6,
+        "autoDecisions": 0,
+        "trace": "df7db0591a2b146a83e29358edd2d239e38f6cd197c5840c8c406f9fe738e1a1",
+        "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+      },
+      "arms": {
+        "control": {
+          "outcome": "slain",
+          "ticks": 1190,
+          "dealt": 541.9142,
+          "taken": 150,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 424.0858,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "df7db0591a2b146a83e29358edd2d239e38f6cd197c5840c8c406f9fe738e1a1",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        },
+        "manual": {
+          "outcome": "slain",
+          "ticks": 1688,
+          "dealt": 794.1344,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 171.8656,
+          "casts": 1,
+          "parries": 0,
+          "inputs": 10,
+          "autoDecisions": 0,
+          "trace": "a2e9d7bc17216fad2599544439f72b9abc89282402a12e1bc498a4b816cdf6de",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        },
+        "auto": {
+          "outcome": "won",
+          "ticks": 1614,
+          "dealt": 966,
+          "taken": 67.379,
+          "contacts": 1,
+          "hp": 82.621,
+          "enemyHp": 0,
+          "casts": 1,
+          "parries": 2,
+          "inputs": 0,
+          "autoDecisions": 68,
+          "trace": "96831526a7005581dae063935ec03ee2b07c2327630a5e5efe97157180f1debe",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        },
+        "blind": {
+          "outcome": "slain",
+          "ticks": 784,
+          "dealt": 331.2855,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 634.7145,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "d862b66e4538ac25496ecf99b4322a4be6b90c3a7f3d7181cfb1e3714cd11e41",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        },
+        "adopt": {
+          "outcome": "slain",
+          "ticks": 1190,
+          "dealt": 541.9142,
+          "taken": 150,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 424.0858,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "df7db0591a2b146a83e29358edd2d239e38f6cd197c5840c8c406f9fe738e1a1",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        },
+        "reverse": {
+          "outcome": "slain",
+          "ticks": 1190,
+          "dealt": 541.9142,
+          "taken": 150,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 424.0858,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "df7db0591a2b146a83e29358edd2d239e38f6cd197c5840c8c406f9fe738e1a1",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        }
+      },
+      "inputBudget": 16,
+      "officialLoss": true,
+      "officialAdoption": "df7db0591a2b146a83e29358edd2d239e38f6cd197c5840c8c406f9fe738e1a1",
+      "noWrite": true,
+      "sameKit": true,
+      "pairedOld": true,
+      "offer": "silent",
+      "category": "survival",
+      "claim": "none",
+      "reason": "hurt-but-cause-unproven",
+      "baseReason": "silent",
+      "cue": null,
+      "chosenId": null,
+      "prepFailure": null
+    },
+    {
+      "case": "5:0:0",
+      "identity": "f28a19acc7393a7b91f3627338e352d245c4e3310ef4ced9b3979f2775433986",
+      "setup": "136ene2",
+      "postSetup": "136ene2",
+      "inputsHash": "bc2a743d5e84ae362829d09ed105d1fd87409c45810e007f648a0702e53e2614",
+      "plan": {
+        "form": "sword",
+        "stance": "A",
+        "auto": false
+      },
+      "split": "discovery",
+      "stratum": "starter:manual:early",
+      "ending": "slain",
+      "initial": {
+        "outcome": "slain",
+        "ticks": 784,
+        "dealt": 330.4684,
+        "taken": 150,
+        "contacts": 3,
+        "hp": 0,
+        "enemyHp": 400.5316,
+        "casts": 0,
+        "parries": 0,
+        "inputs": 6,
+        "autoDecisions": 0,
+        "trace": "40056b6d1c7d5d4e0ac931b3123fa700610a4f7f2fef86f489181f831e467573",
+        "roster": "b41d04e67af7cae42c807243fb5000092ea4166aa7b74e4585170fa47dd60571"
+      },
+      "arms": {
+        "control": {
+          "outcome": "slain",
+          "ticks": 784,
+          "dealt": 330.4684,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 400.5316,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "40056b6d1c7d5d4e0ac931b3123fa700610a4f7f2fef86f489181f831e467573",
+          "roster": "b41d04e67af7cae42c807243fb5000092ea4166aa7b74e4585170fa47dd60571"
+        },
+        "manual": {
+          "outcome": "slain",
+          "ticks": 1394,
+          "dealt": 686.7192,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 44.2808,
+          "casts": 1,
+          "parries": 0,
+          "inputs": 9,
+          "autoDecisions": 0,
+          "trace": "6826937947ca268758684e18c9e5b8d2dc0f6c4aff43acb64a1f97a303d8a646",
+          "roster": "b41d04e67af7cae42c807243fb5000092ea4166aa7b74e4585170fa47dd60571"
+        },
+        "auto": {
+          "outcome": "won",
+          "ticks": 1098,
+          "dealt": 731,
+          "taken": 74.9851,
+          "contacts": 1,
+          "hp": 75.0149,
+          "enemyHp": 0,
+          "casts": 1,
+          "parries": 1,
+          "inputs": 0,
+          "autoDecisions": 46,
+          "trace": "3b879c58718d479082b47307f70ce188404f655180c40fe48a55fab39e1851b2",
+          "roster": "b41d04e67af7cae42c807243fb5000092ea4166aa7b74e4585170fa47dd60571"
+        },
+        "blind": {
+          "outcome": "slain",
+          "ticks": 914,
+          "dealt": 457.9808,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 273.0192,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "ccb747dd1c22e9314bd5d305c1c7321fbc8697a336059afc79fff41a4a552380",
+          "roster": "b41d04e67af7cae42c807243fb5000092ea4166aa7b74e4585170fa47dd60571"
+        },
+        "adopt": {
+          "outcome": "slain",
+          "ticks": 1011,
+          "dealt": 448.2797,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 282.7203,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 7,
+          "autoDecisions": 0,
+          "trace": "7c0c0f70f3a7782f7e414037b6746a58fd6a81671955f2c0906788466f027cbe",
+          "roster": "b41d04e67af7cae42c807243fb5000092ea4166aa7b74e4585170fa47dd60571"
+        },
+        "reverse": {
+          "outcome": "slain",
+          "ticks": 784,
+          "dealt": 330.4684,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 400.5316,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 7,
+          "autoDecisions": 0,
+          "trace": "60ecc006c0c659d4f1950686bc43ad208ed853764abbdebd0769d34682de9a7b",
+          "roster": "b41d04e67af7cae42c807243fb5000092ea4166aa7b74e4585170fa47dd60571"
+        }
+      },
+      "inputBudget": 16,
+      "officialLoss": true,
+      "officialAdoption": "7c0c0f70f3a7782f7e414037b6746a58fd6a81671955f2c0906788466f027cbe",
+      "noWrite": true,
+      "sameKit": true,
+      "pairedOld": true,
+      "offer": "leave-visible-threat",
+      "category": "survival",
+      "claim": "improvement",
+      "reason": "leave-visible-threat",
+      "baseReason": "leave-visible-threat",
+      "cue": [
+        [
+          72,
+          83,
+          120,
+          "point"
+        ]
+      ],
+      "chosenId": null,
+      "prepFailure": null
+    },
+    {
+      "case": "10:0:0",
+      "identity": "98c1b322f58cb6329c5fccd78251e95f64ed33ea6d70e351b992b789b3a10dfd",
+      "setup": "1edid0b",
+      "postSetup": "1edid0b",
+      "inputsHash": "51e0e573a7bc7b745ae2bdd34efd4c08c03bcf46cd6ed09ca59db69563c19185",
+      "plan": {
+        "form": "sword",
+        "stance": "A",
+        "auto": false
+      },
+      "split": "discovery",
+      "stratum": "starter:manual:early",
+      "ending": "slain",
+      "initial": {
+        "outcome": "slain",
+        "ticks": 1023,
+        "dealt": 470.6815,
+        "taken": 150,
+        "contacts": 3,
+        "hp": 0,
+        "enemyHp": 438.3185,
+        "casts": 0,
+        "parries": 0,
+        "inputs": 6,
+        "autoDecisions": 0,
+        "trace": "99f9a73f9ff9930906bc68c0b60547c899ed93e86c50d27990ff4451f8128931",
+        "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+      },
+      "arms": {
+        "control": {
+          "outcome": "slain",
+          "ticks": 1023,
+          "dealt": 470.6815,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 438.3185,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "99f9a73f9ff9930906bc68c0b60547c899ed93e86c50d27990ff4451f8128931",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        },
+        "manual": {
+          "outcome": "won",
+          "ticks": 1818,
+          "dealt": 909,
+          "taken": 109.8659,
+          "contacts": 2,
+          "hp": 40.1341,
+          "enemyHp": 0,
+          "casts": 2,
+          "parries": 0,
+          "inputs": 11,
+          "autoDecisions": 0,
+          "trace": "ffe28c37f0fa823cc84bd6977edd9d49de7cf7ed3479914feb19071688be9daa",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        },
+        "auto": {
+          "outcome": "won",
+          "ticks": 1494,
+          "dealt": 909,
+          "taken": 84.5122,
+          "contacts": 1,
+          "hp": 65.4878,
+          "enemyHp": 0,
+          "casts": 1,
+          "parries": 2,
+          "inputs": 0,
+          "autoDecisions": 63,
+          "trace": "5891a716cfb70539f1af415e49ea1d672cf8075de77db1d1e7b28cba9d135bf6",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        },
+        "blind": {
+          "outcome": "slain",
+          "ticks": 1023,
+          "dealt": 495.2204,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 413.7796,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "a2f91843a8a174f10726ec01f689b3bd1de38c118734c0ca6152d93ea2864e94",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        },
+        "adopt": {
+          "outcome": "won",
+          "ticks": 1818,
+          "dealt": 909,
+          "taken": 109.8659,
+          "contacts": 2,
+          "hp": 40.1341,
+          "enemyHp": 0,
+          "casts": 2,
+          "parries": 0,
+          "inputs": 11,
+          "autoDecisions": 0,
+          "trace": "ffe28c37f0fa823cc84bd6977edd9d49de7cf7ed3479914feb19071688be9daa",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        },
+        "reverse": {
+          "outcome": "slain",
+          "ticks": 1011,
+          "dealt": 535.6413,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 373.3587,
+          "casts": 1,
+          "parries": 0,
+          "inputs": 8,
+          "autoDecisions": 0,
+          "trace": "6b9f035b6ccfdb6abd3a415c37b65936eac6d29a2dcc7b1c15ca7a8ca585404c",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        }
+      },
+      "inputBudget": 16,
+      "officialLoss": true,
+      "officialAdoption": "ffe28c37f0fa823cc84bd6977edd9d49de7cf7ed3479914feb19071688be9daa",
+      "noWrite": true,
+      "sameKit": true,
+      "pairedOld": true,
+      "offer": "respond-to-visible-tell",
+      "category": "execution",
+      "claim": "win",
+      "reason": "respond-to-visible-tell",
+      "baseReason": "respond-to-visible-tell",
+      "cue": [
+        [
+          455,
+          510,
+          545,
+          "art"
+        ],
+        [
+          694,
+          771,
+          784,
+          "dash"
+        ],
+        [
+          1111,
+          1176,
+          1189,
+          "dash"
+        ],
+        [
+          1467,
+          1532,
+          1545,
+          "dash"
+        ],
+        [
+          1645,
+          1711,
+          1723,
+          "art"
+        ]
+      ],
+      "chosenId": null,
+      "prepFailure": null
+    },
+    {
+      "case": "15:0:0",
+      "identity": "a1d2c8b3dbd88355c4431da909e02c70cdfe592c94e7c78a5d0d7906f83d1dc7",
+      "setup": "19jn1ai",
+      "postSetup": "19jn1ai",
+      "inputsHash": "198cf18e1768869aadc5f591a13111fd3fae24cbc49dd4be3b64fff31c5987fa",
+      "plan": {
+        "form": "sword",
+        "stance": "A",
+        "auto": false
+      },
+      "split": "holdout",
+      "stratum": "starter:manual:early",
+      "ending": "slain",
+      "initial": {
+        "outcome": "slain",
+        "ticks": 1190,
+        "dealt": 541.9142,
+        "taken": 150,
+        "contacts": 4,
+        "hp": 0,
+        "enemyHp": 424.0858,
+        "casts": 0,
+        "parries": 0,
+        "inputs": 6,
+        "autoDecisions": 0,
+        "trace": "df7db0591a2b146a83e29358edd2d239e38f6cd197c5840c8c406f9fe738e1a1",
+        "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+      },
+      "arms": {
+        "control": {
+          "outcome": "slain",
+          "ticks": 1190,
+          "dealt": 541.9142,
+          "taken": 150,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 424.0858,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "df7db0591a2b146a83e29358edd2d239e38f6cd197c5840c8c406f9fe738e1a1",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        },
+        "manual": {
+          "outcome": "slain",
+          "ticks": 1688,
+          "dealt": 794.1344,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 171.8656,
+          "casts": 1,
+          "parries": 0,
+          "inputs": 10,
+          "autoDecisions": 0,
+          "trace": "a2e9d7bc17216fad2599544439f72b9abc89282402a12e1bc498a4b816cdf6de",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        },
+        "auto": {
+          "outcome": "won",
+          "ticks": 1614,
+          "dealt": 966,
+          "taken": 67.379,
+          "contacts": 1,
+          "hp": 82.621,
+          "enemyHp": 0,
+          "casts": 1,
+          "parries": 2,
+          "inputs": 0,
+          "autoDecisions": 68,
+          "trace": "96831526a7005581dae063935ec03ee2b07c2327630a5e5efe97157180f1debe",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        },
+        "blind": {
+          "outcome": "slain",
+          "ticks": 784,
+          "dealt": 331.2855,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 634.7145,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "d862b66e4538ac25496ecf99b4322a4be6b90c3a7f3d7181cfb1e3714cd11e41",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        },
+        "adopt": {
+          "outcome": "slain",
+          "ticks": 1190,
+          "dealt": 541.9142,
+          "taken": 150,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 424.0858,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "df7db0591a2b146a83e29358edd2d239e38f6cd197c5840c8c406f9fe738e1a1",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        },
+        "reverse": {
+          "outcome": "slain",
+          "ticks": 1190,
+          "dealt": 541.9142,
+          "taken": 150,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 424.0858,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "df7db0591a2b146a83e29358edd2d239e38f6cd197c5840c8c406f9fe738e1a1",
+          "roster": "e448cbe18975f53b84039ea6a56cda80743e930219a4bd73c10ddde0d165a9e8"
+        }
+      },
+      "inputBudget": 16,
+      "officialLoss": true,
+      "officialAdoption": "df7db0591a2b146a83e29358edd2d239e38f6cd197c5840c8c406f9fe738e1a1",
+      "noWrite": true,
+      "sameKit": true,
+      "pairedOld": true,
+      "offer": "silent",
+      "category": "survival",
+      "claim": "none",
+      "reason": "hurt-but-cause-unproven",
+      "baseReason": "silent",
+      "cue": null,
+      "chosenId": null,
+      "prepFailure": null
+    },
+    {
+      "case": "20:1:7",
+      "identity": "b3951c1c3941e6cfba153db2e634ad57f99420f818ef55de37a2c823bef8c2f0",
+      "setup": "1mbu2fv",
+      "postSetup": "1mbu2fv",
+      "inputsHash": "820f245af34a44df216af1468122e2093d88eb876d11cf7925dd51ce5a165a83",
+      "plan": {
+        "form": "sword",
+        "stance": "A",
+        "auto": false
+      },
+      "split": "discovery",
+      "stratum": "earned-blades:manual:early",
+      "ending": "slain",
+      "initial": {
+        "outcome": "slain",
+        "ticks": 1545,
+        "dealt": 2137.8049,
+        "taken": 216,
+        "contacts": 5,
+        "hp": 0,
+        "enemyHp": 219.1951,
+        "casts": 0,
+        "parries": 0,
+        "inputs": 6,
+        "autoDecisions": 0,
+        "trace": "75ec8e93a0f93661b619d849db3bf2de6c9b40fc232c864e3dd82f8be4bfa7f2",
+        "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+      },
+      "arms": {
+        "control": {
+          "outcome": "slain",
+          "ticks": 1545,
+          "dealt": 2137.8049,
+          "taken": 216,
+          "contacts": 5,
+          "hp": 0,
+          "enemyHp": 219.1951,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "75ec8e93a0f93661b619d849db3bf2de6c9b40fc232c864e3dd82f8be4bfa7f2",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "manual": {
+          "outcome": "won",
+          "ticks": 1494,
+          "dealt": 2357,
+          "taken": 108.8757,
+          "contacts": 2,
+          "hp": 107.1243,
+          "enemyHp": 0,
+          "casts": 1,
+          "parries": 0,
+          "inputs": 9,
+          "autoDecisions": 0,
+          "trace": "59f2c96aa3bd2795ffb8f29ae14b79a10a5218a31b340b443cabc9a274de412a",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "auto": {
+          "outcome": "won",
+          "ticks": 1201,
+          "dealt": 2357,
+          "taken": 68.4682,
+          "contacts": 1,
+          "hp": 147.5318,
+          "enemyHp": 0,
+          "casts": 1,
+          "parries": 1,
+          "inputs": 0,
+          "autoDecisions": 51,
+          "trace": "42f5c569dd6e86d700a3d4292391bfe1a58867cc7280056ec35ae7413cc5b6c4",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "blind": {
+          "outcome": "slain",
+          "ticks": 1011,
+          "dealt": 1376.2826,
+          "taken": 216,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 980.7174,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "483ad65e1e1b1b9d8b122e4b0d72706f7faa6a8645bc1c38897001e220b9374f",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "adopt": {
+          "outcome": "won",
+          "ticks": 1614,
+          "dealt": 2357,
+          "taken": 210.6727,
+          "contacts": 4,
+          "hp": 5.3273,
+          "enemyHp": 0,
+          "casts": 0,
+          "parries": 1,
+          "inputs": 7,
+          "autoDecisions": 0,
+          "trace": "6690c449775fc7ea2ab1ebe923741efc052f79e8f747f72a73406c12b6ef101c",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        },
+        "reverse": {
+          "outcome": "slain",
+          "ticks": 1545,
+          "dealt": 2137.8049,
+          "taken": 216,
+          "contacts": 5,
+          "hp": 0,
+          "enemyHp": 219.1951,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "75ec8e93a0f93661b619d849db3bf2de6c9b40fc232c864e3dd82f8be4bfa7f2",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        }
+      },
+      "inputBudget": 16,
+      "officialLoss": true,
+      "officialAdoption": "6690c449775fc7ea2ab1ebe923741efc052f79e8f747f72a73406c12b6ef101c",
+      "noWrite": true,
+      "sameKit": true,
+      "pairedOld": true,
+      "offer": "one-gesture-at-visible-cue",
+      "category": "execution",
+      "claim": "win",
+      "reason": "one-gesture-at-visible-cue",
+      "baseReason": "silent",
+      "cue": [
+        [
+          1467,
+          1530,
+          1545,
+          "guard"
+        ]
+      ],
+      "chosenId": null,
+      "prepFailure": null
+    }
+  ]
+}

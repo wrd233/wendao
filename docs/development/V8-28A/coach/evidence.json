@@ -1,0 +1,3235 @@
+{
+  "schema": 1,
+  "base": "7b56af1abd1c46eb0532b5cd1229b96af355169a",
+  "baselineSHA256": "27488b0600e859d62bf68be75c231ab4736d4466752a7f48e54ffe10a12b4faf",
+  "compressedSHA256": "b907ba3234f4d8760ccb80f3ef4b9b6913d3e9762dd1f0c6284c8e1ea5724aa9",
+  "countsFromRaw": true,
+  "unit": "same-defeat-opponent-kit-and-budget",
+  "edgeSHA256": "43b90358500eee4b74c2ef6eef69e5202d64326769ac2538a28f3939077e0fb9",
+  "publicSHA256": "1fe89eb5d7a6da1726c22b67dbd276001ec05f49ab1b3140b1d8169e465dfbec",
+  "reducedMatrixVolatileFields": "Wall time and node version not part of physical signatures. first five admitted rewards are fixtures, not 576 natural worlds.",
+  "baselineRun": {
+    "base": "7b56af1abd1c46eb0532b5cd1229b96af355169a",
+    "node": "v24.24.0",
+    "seconds": 323.1115,
+    "attempted": 807,
+    "startingWins": 231,
+    "rawDuplicatePhysicalLosses": 0,
+    "sourceClosure": null,
+    "prepRefused": 0,
+    "sourceFive": [
+      [
+        1,
+        "377f68ed41bd61ad61b754359a1f2391bc118fcc87ebf8abdecfd3a81d96d4c3",
+        1
+      ],
+      [
+        2,
+        "ee5588f19442acccc13d0c34fb56bb191ff300b22121f679a7b11996f9b40183",
+        1
+      ],
+      [
+        3,
+        "220744a22815c8474175895ed8813e83dbd5266c10569106abae186884b87133",
+        1
+      ],
+      [
+        4,
+        "19adcd2cd475f9cfae54c4748711fdbcd23c11d3b62eb83e6271248678093b52",
+        2
+      ],
+      [
+        5,
+        "3402d2e3d0ebea7707270573b49ef6d27d36deeee94a1be9243fcca0d3f80891",
+        3
+      ]
+    ]
+  },
+  "candidateRun": {
+    "base": "7b56af1abd1c46eb0532b5cd1229b96af355169a",
+    "node": "v24.24.0",
+    "seconds": 227.7354,
+    "attempted": 807,
+    "startingWins": 231,
+    "rawDuplicatePhysicalLosses": 0,
+    "sourceClosure": {
+      "files": 243,
+      "sha256": "af916566c5dc037bad012a1250c67543a232a5c9e630c978fc05aa36b599827a",
+      "packageLockSHA256": "f9fa85e301782e0845f7d6deebfb9dccfd58d3482718168bcb83f863d9c1fbc4"
+    },
+    "prepRefused": 0,
+    "sourceFive": [
+      [
+        1,
+        "377f68ed41bd61ad61b754359a1f2391bc118fcc87ebf8abdecfd3a81d96d4c3",
+        1
+      ],
+      [
+        2,
+        "ee5588f19442acccc13d0c34fb56bb191ff300b22121f679a7b11996f9b40183",
+        1
+      ],
+      [
+        3,
+        "220744a22815c8474175895ed8813e83dbd5266c10569106abae186884b87133",
+        1
+      ],
+      [
+        4,
+        "19adcd2cd475f9cfae54c4748711fdbcd23c11d3b62eb83e6271248678093b52",
+        2
+      ],
+      [
+        5,
+        "3402d2e3d0ebea7707270573b49ef6d27d36deeee94a1be9243fcca0d3f80891",
+        3
+      ]
+    ]
+  },
+  "measured": {
+    "pairs": 576,
+    "uniquePhysical": 576,
+    "initialOutcomes": {
+      "slain": 576
+    },
+    "independentEnemyRosters": 16,
+    "strata": {
+      "starter:manual:early": 80,
+      "earned-blades:manual:early": 24,
+      "starter:manual:deep": 212,
+      "earned-blades:manual:deep": 171,
+      "starter:assisted:early": 16,
+      "earned-blades:assisted:early": 4,
+      "starter:assisted:deep": 38,
+      "earned-blades:assisted:deep": 31
+    },
+    "offers": {
+      "leave-visible-threat": 86,
+      "respond-to-visible-tell": 72,
+      "silent": 344,
+      "one-gesture-at-visible-cue": 9,
+      "hold-position-at-visible-threat": 20,
+      "retain-original-mode-no-extra-input": 45
+    },
+    "categories": {
+      "survival": 449,
+      "execution": 127
+    },
+    "claims": {
+      "improvement": 105,
+      "win": 127,
+      "none": 344
+    },
+    "schema": 1,
+    "hz": 120,
+    "cap": 16,
+    "nativeNewAdoptions": 576,
+    "sameOriginalAndRetry": 576,
+    "stillLost": 449,
+    "oldOpponentMatched": 576,
+    "summary": {
+      "control": {
+        "pairs": 576,
+        "winFlip": 0,
+        "lossFlip": 0,
+        "damageUp": 0,
+        "damageDown": 0,
+        "damageSame": 576,
+        "survivalUp": 0,
+        "survivalDown": 0,
+        "survivalSame": 576,
+        "dealtP10P50P90": [
+          0,
+          0,
+          0
+        ],
+        "stillLostSurvivalTicksP10P50P90": [
+          0,
+          0,
+          0
+        ]
+      },
+      "manual": {
+        "pairs": 576,
+        "winFlip": 136,
+        "lossFlip": 0,
+        "damageUp": 575,
+        "damageDown": 0,
+        "damageSame": 1,
+        "survivalUp": 439,
+        "survivalDown": 0,
+        "survivalSame": 1,
+        "dealtP10P50P90": [
+          253.8393,
+          716.0343,
+          2444.0049
+        ],
+        "stillLostSurvivalTicksP10P50P90": [
+          615,
+          1195,
+          1447
+        ]
+      },
+      "auto": {
+        "pairs": 576,
+        "winFlip": 248,
+        "lossFlip": 0,
+        "damageUp": 576,
+        "damageDown": 0,
+        "damageSame": 0,
+        "survivalUp": 328,
+        "survivalDown": 0,
+        "survivalSame": 0,
+        "dealtP10P50P90": [
+          424.0858,
+          1277.4675,
+          5266.8746
+        ],
+        "stillLostSurvivalTicksP10P50P90": [
+          1673,
+          1912,
+          2390
+        ]
+      },
+      "blind": {
+        "pairs": 576,
+        "winFlip": 16,
+        "lossFlip": 0,
+        "damageUp": 285,
+        "damageDown": 221,
+        "damageSame": 70,
+        "survivalUp": 190,
+        "survivalDown": 164,
+        "survivalSame": 206,
+        "dealtP10P50P90": [
+          -185.189,
+          0,
+          262.6666
+        ],
+        "stillLostSurvivalTicksP10P50P90": [
+          -239,
+          0,
+          239
+        ]
+      },
+      "adopt": {
+        "pairs": 576,
+        "winFlip": 127,
+        "lossFlip": 0,
+        "damageUp": 232,
+        "damageDown": 0,
+        "damageSame": 344,
+        "survivalUp": 105,
+        "survivalDown": 0,
+        "survivalSame": 344,
+        "dealtP10P50P90": [
+          0,
+          0,
+          691.0401
+        ],
+        "stillLostSurvivalTicksP10P50P90": [
+          0,
+          0,
+          239
+        ]
+      },
+      "reverse": {
+        "pairs": 576,
+        "winFlip": 25,
+        "lossFlip": 0,
+        "damageUp": 87,
+        "damageDown": 0,
+        "damageSame": 489,
+        "survivalUp": 38,
+        "survivalDown": 16,
+        "survivalSame": 497,
+        "dealtP10P50P90": [
+          0,
+          0,
+          131.96
+        ],
+        "stillLostSurvivalTicksP10P50P90": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "byStratum": {
+      "starter:manual:early": {
+        "control": {
+          "pairs": 80,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 80,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 80,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 80,
+          "winFlip": 36,
+          "lossFlip": 0,
+          "damageUp": 80,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 44,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            232.1934,
+            388.1341,
+            691.8434
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            498,
+            717,
+            1195
+          ]
+        },
+        "auto": {
+          "pairs": 80,
+          "winFlip": 60,
+          "lossFlip": 0,
+          "damageUp": 80,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 20,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            273.0192,
+            463.0442,
+            1313.5217
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            1656,
+            1895,
+            1895
+          ]
+        },
+        "blind": {
+          "pairs": 80,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 33,
+          "damageDown": 39,
+          "damageSame": 8,
+          "survivalUp": 19,
+          "survivalDown": 28,
+          "survivalSame": 33,
+          "dealtP10P50P90": [
+            -152.6902,
+            0,
+            183.4899
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -239,
+            0,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 80,
+          "winFlip": 24,
+          "lossFlip": 0,
+          "damageUp": 44,
+          "damageDown": 0,
+          "damageSame": 36,
+          "survivalUp": 20,
+          "survivalDown": 0,
+          "survivalSame": 36,
+          "dealtP10P50P90": [
+            0,
+            117.8113,
+            422.8744
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            239
+          ]
+        },
+        "reverse": {
+          "pairs": 80,
+          "winFlip": 5,
+          "lossFlip": 0,
+          "damageUp": 26,
+          "damageDown": 0,
+          "damageSame": 54,
+          "survivalUp": 14,
+          "survivalDown": 2,
+          "survivalSame": 59,
+          "dealtP10P50P90": [
+            0,
+            0,
+            145.9099
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            166
+          ]
+        }
+      },
+      "earned-blades:manual:early": {
+        "control": {
+          "pairs": 24,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 24,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 24,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 24,
+          "winFlip": 23,
+          "lossFlip": 0,
+          "damageUp": 23,
+          "damageDown": 0,
+          "damageSame": 1,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 1,
+          "dealtP10P50P90": [
+            30.1586,
+            729.4081,
+            1084.3968
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "auto": {
+          "pairs": 24,
+          "winFlip": 24,
+          "lossFlip": 0,
+          "damageUp": 24,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            30.1586,
+            729.4081,
+            1084.3968
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            null,
+            null,
+            null
+          ]
+        },
+        "blind": {
+          "pairs": 24,
+          "winFlip": 3,
+          "lossFlip": 0,
+          "damageUp": 14,
+          "damageDown": 9,
+          "damageSame": 1,
+          "survivalUp": 6,
+          "survivalDown": 11,
+          "survivalSame": 4,
+          "dealtP10P50P90": [
+            -371.6733,
+            30.1586,
+            285.8679
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -143,
+            -12,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 24,
+          "winFlip": 22,
+          "lossFlip": 0,
+          "damageUp": 23,
+          "damageDown": 0,
+          "damageSame": 1,
+          "survivalUp": 1,
+          "survivalDown": 0,
+          "survivalSame": 1,
+          "dealtP10P50P90": [
+            30.1586,
+            712.7235,
+            955.5966
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "reverse": {
+          "pairs": 24,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 18,
+          "damageDown": 0,
+          "damageSame": 6,
+          "survivalUp": 5,
+          "survivalDown": 10,
+          "survivalSame": 9,
+          "dealtP10P50P90": [
+            0,
+            93.2569,
+            510.0056
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -61,
+            0,
+            223
+          ]
+        }
+      },
+      "starter:manual:deep": {
+        "control": {
+          "pairs": 212,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 212,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 212,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 212,
+          "winFlip": 30,
+          "lossFlip": 0,
+          "damageUp": 212,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 182,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            240.072,
+            522.3481,
+            849.3967
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            651,
+            1195,
+            1434
+          ]
+        },
+        "auto": {
+          "pairs": 212,
+          "winFlip": 52,
+          "lossFlip": 0,
+          "damageUp": 212,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 160,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            694.0356,
+            870.5144,
+            2662.9935
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            1673,
+            1673,
+            12992
+          ]
+        },
+        "blind": {
+          "pairs": 212,
+          "winFlip": 9,
+          "lossFlip": 0,
+          "damageUp": 112,
+          "damageDown": 82,
+          "damageSame": 18,
+          "survivalUp": 68,
+          "survivalDown": 60,
+          "survivalSame": 75,
+          "dealtP10P50P90": [
+            -119.5163,
+            15.4514,
+            149.3559
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -239,
+            0,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 212,
+          "winFlip": 26,
+          "lossFlip": 0,
+          "damageUp": 69,
+          "damageDown": 0,
+          "damageSame": 143,
+          "survivalUp": 43,
+          "survivalDown": 0,
+          "survivalSame": 143,
+          "dealtP10P50P90": [
+            0,
+            0,
+            149.3559
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            239
+          ]
+        },
+        "reverse": {
+          "pairs": 212,
+          "winFlip": 11,
+          "lossFlip": 0,
+          "damageUp": 27,
+          "damageDown": 0,
+          "damageSame": 185,
+          "survivalUp": 15,
+          "survivalDown": 1,
+          "survivalSame": 185,
+          "dealtP10P50P90": [
+            0,
+            0,
+            64.0265
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "earned-blades:manual:deep": {
+        "control": {
+          "pairs": 171,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 171,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 171,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 171,
+          "winFlip": 20,
+          "lossFlip": 0,
+          "damageUp": 171,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 151,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            998.9057,
+            1673.6717,
+            2870.581
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            629,
+            1434,
+            1673
+          ]
+        },
+        "auto": {
+          "pairs": 171,
+          "winFlip": 71,
+          "lossFlip": 0,
+          "damageUp": 171,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 100,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            1096.4931,
+            3191.4402,
+            30414.8941
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            2044,
+            2283,
+            2390
+          ]
+        },
+        "blind": {
+          "pairs": 171,
+          "winFlip": 2,
+          "lossFlip": 0,
+          "damageUp": 94,
+          "damageDown": 60,
+          "damageSame": 17,
+          "survivalUp": 71,
+          "survivalDown": 37,
+          "survivalSame": 61,
+          "dealtP10P50P90": [
+            -300.6843,
+            52.7007,
+            424.994
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -239,
+            0,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 171,
+          "winFlip": 14,
+          "lossFlip": 0,
+          "damageUp": 55,
+          "damageDown": 0,
+          "damageSame": 116,
+          "survivalUp": 41,
+          "survivalDown": 0,
+          "survivalSame": 116,
+          "dealtP10P50P90": [
+            0,
+            0,
+            424.994
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            239
+          ]
+        },
+        "reverse": {
+          "pairs": 171,
+          "winFlip": 9,
+          "lossFlip": 0,
+          "damageUp": 16,
+          "damageDown": 0,
+          "damageSame": 155,
+          "survivalUp": 4,
+          "survivalDown": 3,
+          "survivalSame": 155,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "starter:assisted:early": {
+        "control": {
+          "pairs": 16,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 16,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 16,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 16,
+          "winFlip": 9,
+          "lossFlip": 0,
+          "damageUp": 16,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 7,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            252.2202,
+            422.8744,
+            671.9139
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            498,
+            1195,
+            1195
+          ]
+        },
+        "auto": {
+          "pairs": 16,
+          "winFlip": 12,
+          "lossFlip": 0,
+          "damageUp": 16,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 4,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            273.0192,
+            424.0858,
+            1176.7561
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            1656,
+            1656,
+            1656
+          ]
+        },
+        "blind": {
+          "pairs": 16,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 4,
+          "damageDown": 7,
+          "damageSame": 5,
+          "survivalUp": 4,
+          "survivalDown": 5,
+          "survivalSame": 7,
+          "dealtP10P50P90": [
+            -195.183,
+            0,
+            139.3992
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -406,
+            0,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 16,
+          "winFlip": 12,
+          "lossFlip": 0,
+          "damageUp": 12,
+          "damageDown": 0,
+          "damageSame": 4,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 4,
+          "dealtP10P50P90": [
+            0,
+            328.8,
+            562.2736
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "reverse": {
+          "pairs": 16,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 16,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 16,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "earned-blades:assisted:early": {
+        "control": {
+          "pairs": 4,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 4,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 4,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 4,
+          "winFlip": 4,
+          "lossFlip": 0,
+          "damageUp": 4,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            702.204,
+            702.204,
+            953.5133
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            null,
+            null,
+            null
+          ]
+        },
+        "auto": {
+          "pairs": 4,
+          "winFlip": 4,
+          "lossFlip": 0,
+          "damageUp": 4,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            702.204,
+            702.204,
+            953.5133
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            null,
+            null,
+            null
+          ]
+        },
+        "blind": {
+          "pairs": 4,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 1,
+          "damageDown": 1,
+          "damageSame": 2,
+          "survivalUp": 1,
+          "survivalDown": 1,
+          "survivalSame": 2,
+          "dealtP10P50P90": [
+            -251.3093,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -178,
+            0,
+            0
+          ]
+        },
+        "adopt": {
+          "pairs": 4,
+          "winFlip": 4,
+          "lossFlip": 0,
+          "damageUp": 4,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            702.204,
+            702.204,
+            953.5133
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            null,
+            null,
+            null
+          ]
+        },
+        "reverse": {
+          "pairs": 4,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 4,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 4,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "starter:assisted:deep": {
+        "control": {
+          "pairs": 38,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 38,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 38,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 38,
+          "winFlip": 6,
+          "lossFlip": 0,
+          "damageUp": 38,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 32,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            225.778,
+            493.2842,
+            857.5194
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            717,
+            879,
+            1195
+          ]
+        },
+        "auto": {
+          "pairs": 38,
+          "winFlip": 10,
+          "lossFlip": 0,
+          "damageUp": 38,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 28,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            679.1708,
+            1041.3703,
+            2643.6527
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            1571,
+            1912,
+            1912
+          ]
+        },
+        "blind": {
+          "pairs": 38,
+          "winFlip": 1,
+          "lossFlip": 0,
+          "damageUp": 18,
+          "damageDown": 12,
+          "damageSame": 8,
+          "survivalUp": 14,
+          "survivalDown": 12,
+          "survivalSame": 11,
+          "dealtP10P50P90": [
+            -136.8894,
+            0,
+            108.2246
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -239,
+            0,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 38,
+          "winFlip": 10,
+          "lossFlip": 0,
+          "damageUp": 10,
+          "damageDown": 0,
+          "damageSame": 28,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 28,
+          "dealtP10P50P90": [
+            0,
+            0,
+            1041.3703
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "reverse": {
+          "pairs": 38,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 38,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 38,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "earned-blades:assisted:deep": {
+        "control": {
+          "pairs": 31,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 31,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 31,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 31,
+          "winFlip": 8,
+          "lossFlip": 0,
+          "damageUp": 31,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 23,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            1069.287,
+            1602.3978,
+            2795.0666
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            809,
+            1434,
+            1434
+          ]
+        },
+        "auto": {
+          "pairs": 31,
+          "winFlip": 15,
+          "lossFlip": 0,
+          "damageUp": 31,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 16,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            1069.287,
+            3109.4283,
+            5568.9193
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            2044,
+            2151,
+            2390
+          ]
+        },
+        "blind": {
+          "pairs": 31,
+          "winFlip": 1,
+          "lossFlip": 0,
+          "damageUp": 9,
+          "damageDown": 11,
+          "damageSame": 11,
+          "survivalUp": 7,
+          "survivalDown": 10,
+          "survivalSame": 13,
+          "dealtP10P50P90": [
+            -250.6703,
+            0,
+            548.2032
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -239,
+            0,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 31,
+          "winFlip": 15,
+          "lossFlip": 0,
+          "damageUp": 15,
+          "damageDown": 0,
+          "damageSame": 16,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 16,
+          "dealtP10P50P90": [
+            0,
+            0,
+            5081.1427
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "reverse": {
+          "pairs": 31,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 31,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 31,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "bySplit": {
+      "discovery": {
+        "control": {
+          "pairs": 356,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 356,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 356,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 356,
+          "winFlip": 93,
+          "lossFlip": 0,
+          "damageUp": 355,
+          "damageDown": 0,
+          "damageSame": 1,
+          "survivalUp": 262,
+          "survivalDown": 0,
+          "survivalSame": 1,
+          "dealtP10P50P90": [
+            288.4616,
+            716.0303,
+            1796.407
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            717,
+            1195,
+            1434
+          ]
+        },
+        "auto": {
+          "pairs": 356,
+          "winFlip": 121,
+          "lossFlip": 0,
+          "damageUp": 356,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 235,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            438.3185,
+            1160.8309,
+            3296.7035
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            1656,
+            1912,
+            2390
+          ]
+        },
+        "blind": {
+          "pairs": 356,
+          "winFlip": 1,
+          "lossFlip": 0,
+          "damageUp": 162,
+          "damageDown": 147,
+          "damageSame": 47,
+          "survivalUp": 109,
+          "survivalDown": 96,
+          "survivalSame": 150,
+          "dealtP10P50P90": [
+            -198.479,
+            0,
+            225.9222
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -239,
+            0,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 356,
+          "winFlip": 76,
+          "lossFlip": 0,
+          "damageUp": 154,
+          "damageDown": 0,
+          "damageSame": 202,
+          "survivalUp": 78,
+          "survivalDown": 0,
+          "survivalSame": 202,
+          "dealtP10P50P90": [
+            0,
+            0,
+            702.204
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            239
+          ]
+        },
+        "reverse": {
+          "pairs": 356,
+          "winFlip": 7,
+          "lossFlip": 0,
+          "damageUp": 61,
+          "damageDown": 0,
+          "damageSame": 295,
+          "survivalUp": 33,
+          "survivalDown": 15,
+          "survivalSame": 301,
+          "dealtP10P50P90": [
+            0,
+            0,
+            140.524
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "holdout": {
+        "control": {
+          "pairs": 220,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 220,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 220,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 220,
+          "winFlip": 43,
+          "lossFlip": 0,
+          "damageUp": 220,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 177,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            235.3593,
+            721.0467,
+            2624.9397
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            525,
+            805,
+            1447
+          ]
+        },
+        "auto": {
+          "pairs": 220,
+          "winFlip": 127,
+          "lossFlip": 0,
+          "damageUp": 220,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 93,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            410.4285,
+            2527.2003,
+            30285.2276
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            1673,
+            1912,
+            13059
+          ]
+        },
+        "blind": {
+          "pairs": 220,
+          "winFlip": 15,
+          "lossFlip": 0,
+          "damageUp": 123,
+          "damageDown": 74,
+          "damageSame": 23,
+          "survivalUp": 81,
+          "survivalDown": 68,
+          "survivalSame": 56,
+          "dealtP10P50P90": [
+            -169.3224,
+            20.7465,
+            332.1805
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -239,
+            0,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 220,
+          "winFlip": 51,
+          "lossFlip": 0,
+          "damageUp": 78,
+          "damageDown": 0,
+          "damageSame": 142,
+          "survivalUp": 27,
+          "survivalDown": 0,
+          "survivalSame": 142,
+          "dealtP10P50P90": [
+            0,
+            0,
+            601.277
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            239
+          ]
+        },
+        "reverse": {
+          "pairs": 220,
+          "winFlip": 18,
+          "lossFlip": 0,
+          "damageUp": 26,
+          "damageDown": 0,
+          "damageSame": 194,
+          "survivalUp": 5,
+          "survivalDown": 1,
+          "survivalSame": 196,
+          "dealtP10P50P90": [
+            0,
+            0,
+            44.5087
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "byCategory": {
+      "survival": {
+        "pairs": 449,
+        "winFlip": 0,
+        "lossFlip": 0,
+        "damageUp": 105,
+        "damageDown": 0,
+        "damageSame": 344,
+        "survivalUp": 105,
+        "survivalDown": 0,
+        "survivalSame": 344,
+        "dealtP10P50P90": [
+          0,
+          0,
+          149.3559
+        ],
+        "stillLostSurvivalTicksP10P50P90": [
+          0,
+          0,
+          239
+        ]
+      },
+      "execution": {
+        "pairs": 127,
+        "winFlip": 127,
+        "lossFlip": 0,
+        "damageUp": 127,
+        "damageDown": 0,
+        "damageSame": 0,
+        "survivalUp": 0,
+        "survivalDown": 0,
+        "survivalSame": 0,
+        "dealtP10P50P90": [
+          147.1235,
+          612.2446,
+          1135.9883
+        ],
+        "stillLostSurvivalTicksP10P50P90": [
+          null,
+          null,
+          null
+        ]
+      }
+    }
+  },
+  "baseMeasured": {
+    "pairs": 576,
+    "uniquePhysical": 576,
+    "initialOutcomes": {
+      "slain": 576
+    },
+    "independentEnemyRosters": 16,
+    "strata": {
+      "starter:manual:early": 80,
+      "earned-blades:manual:early": 24,
+      "starter:manual:deep": 212,
+      "earned-blades:manual:deep": 171,
+      "starter:assisted:early": 16,
+      "earned-blades:assisted:early": 4,
+      "starter:assisted:deep": 38,
+      "earned-blades:assisted:deep": 31
+    },
+    "offers": {
+      "leave-visible-threat": 87,
+      "respond-to-visible-tell": 72,
+      "silent": 395,
+      "hold-position-at-visible-threat": 22
+    },
+    "categories": {
+      "execution": 181,
+      "insufficient": 395
+    },
+    "claims": {
+      "improvement": 107,
+      "win": 74,
+      "none": 395
+    },
+    "schema": 1,
+    "hz": 120,
+    "cap": 16,
+    "nativeNewAdoptions": 0,
+    "sameOriginalAndRetry": 576,
+    "stillLost": 502,
+    "oldOpponentMatched": 0,
+    "summary": {
+      "control": {
+        "pairs": 576,
+        "winFlip": 0,
+        "lossFlip": 0,
+        "damageUp": 0,
+        "damageDown": 0,
+        "damageSame": 576,
+        "survivalUp": 0,
+        "survivalDown": 0,
+        "survivalSame": 576,
+        "dealtP10P50P90": [
+          0,
+          0,
+          0
+        ],
+        "stillLostSurvivalTicksP10P50P90": [
+          0,
+          0,
+          0
+        ]
+      },
+      "manual": {
+        "pairs": 576,
+        "winFlip": 136,
+        "lossFlip": 0,
+        "damageUp": 575,
+        "damageDown": 0,
+        "damageSame": 1,
+        "survivalUp": 439,
+        "survivalDown": 0,
+        "survivalSame": 1,
+        "dealtP10P50P90": [
+          253.8393,
+          716.0343,
+          2444.0049
+        ],
+        "stillLostSurvivalTicksP10P50P90": [
+          615,
+          1195,
+          1447
+        ]
+      },
+      "auto": {
+        "pairs": 576,
+        "winFlip": 248,
+        "lossFlip": 0,
+        "damageUp": 576,
+        "damageDown": 0,
+        "damageSame": 0,
+        "survivalUp": 328,
+        "survivalDown": 0,
+        "survivalSame": 0,
+        "dealtP10P50P90": [
+          424.0858,
+          1277.4675,
+          5266.8746
+        ],
+        "stillLostSurvivalTicksP10P50P90": [
+          1673,
+          1912,
+          2390
+        ]
+      },
+      "blind": {
+        "pairs": 576,
+        "winFlip": 16,
+        "lossFlip": 0,
+        "damageUp": 285,
+        "damageDown": 221,
+        "damageSame": 70,
+        "survivalUp": 190,
+        "survivalDown": 164,
+        "survivalSame": 206,
+        "dealtP10P50P90": [
+          -185.189,
+          0,
+          262.6666
+        ],
+        "stillLostSurvivalTicksP10P50P90": [
+          -239,
+          0,
+          239
+        ]
+      },
+      "adopt": {
+        "pairs": 576,
+        "winFlip": 74,
+        "lossFlip": 0,
+        "damageUp": 181,
+        "damageDown": 0,
+        "damageSame": 395,
+        "survivalUp": 107,
+        "survivalDown": 0,
+        "survivalSame": 395,
+        "dealtP10P50P90": [
+          0,
+          0,
+          422.8744
+        ],
+        "stillLostSurvivalTicksP10P50P90": [
+          0,
+          0,
+          239
+        ]
+      },
+      "reverse": {
+        "pairs": 576,
+        "winFlip": 22,
+        "lossFlip": 0,
+        "damageUp": 84,
+        "damageDown": 0,
+        "damageSame": 492,
+        "survivalUp": 38,
+        "survivalDown": 16,
+        "survivalSame": 500,
+        "dealtP10P50P90": [
+          0,
+          0,
+          128.6114
+        ],
+        "stillLostSurvivalTicksP10P50P90": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "byStratum": {
+      "starter:manual:early": {
+        "control": {
+          "pairs": 80,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 80,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 80,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 80,
+          "winFlip": 36,
+          "lossFlip": 0,
+          "damageUp": 80,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 44,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            232.1934,
+            388.1341,
+            691.8434
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            498,
+            717,
+            1195
+          ]
+        },
+        "auto": {
+          "pairs": 80,
+          "winFlip": 60,
+          "lossFlip": 0,
+          "damageUp": 80,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 20,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            273.0192,
+            463.0442,
+            1313.5217
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            1656,
+            1895,
+            1895
+          ]
+        },
+        "blind": {
+          "pairs": 80,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 33,
+          "damageDown": 39,
+          "damageSame": 8,
+          "survivalUp": 19,
+          "survivalDown": 28,
+          "survivalSame": 33,
+          "dealtP10P50P90": [
+            -152.6902,
+            0,
+            183.4899
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -239,
+            0,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 80,
+          "winFlip": 24,
+          "lossFlip": 0,
+          "damageUp": 44,
+          "damageDown": 0,
+          "damageSame": 36,
+          "survivalUp": 20,
+          "survivalDown": 0,
+          "survivalSame": 36,
+          "dealtP10P50P90": [
+            0,
+            117.8113,
+            422.8744
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            239
+          ]
+        },
+        "reverse": {
+          "pairs": 80,
+          "winFlip": 5,
+          "lossFlip": 0,
+          "damageUp": 26,
+          "damageDown": 0,
+          "damageSame": 54,
+          "survivalUp": 14,
+          "survivalDown": 2,
+          "survivalSame": 59,
+          "dealtP10P50P90": [
+            0,
+            0,
+            145.9099
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            166
+          ]
+        }
+      },
+      "earned-blades:manual:early": {
+        "control": {
+          "pairs": 24,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 24,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 24,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 24,
+          "winFlip": 23,
+          "lossFlip": 0,
+          "damageUp": 23,
+          "damageDown": 0,
+          "damageSame": 1,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 1,
+          "dealtP10P50P90": [
+            30.1586,
+            729.4081,
+            1084.3968
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "auto": {
+          "pairs": 24,
+          "winFlip": 24,
+          "lossFlip": 0,
+          "damageUp": 24,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            30.1586,
+            729.4081,
+            1084.3968
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            null,
+            null,
+            null
+          ]
+        },
+        "blind": {
+          "pairs": 24,
+          "winFlip": 3,
+          "lossFlip": 0,
+          "damageUp": 14,
+          "damageDown": 9,
+          "damageSame": 1,
+          "survivalUp": 6,
+          "survivalDown": 11,
+          "survivalSame": 4,
+          "dealtP10P50P90": [
+            -371.6733,
+            30.1586,
+            285.8679
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -143,
+            -12,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 24,
+          "winFlip": 17,
+          "lossFlip": 0,
+          "damageUp": 18,
+          "damageDown": 0,
+          "damageSame": 6,
+          "survivalUp": 1,
+          "survivalDown": 0,
+          "survivalSame": 6,
+          "dealtP10P50P90": [
+            0,
+            712.7235,
+            955.5966
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "reverse": {
+          "pairs": 24,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 18,
+          "damageDown": 0,
+          "damageSame": 6,
+          "survivalUp": 5,
+          "survivalDown": 10,
+          "survivalSame": 9,
+          "dealtP10P50P90": [
+            0,
+            93.2569,
+            510.0056
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -61,
+            0,
+            223
+          ]
+        }
+      },
+      "starter:manual:deep": {
+        "control": {
+          "pairs": 212,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 212,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 212,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 212,
+          "winFlip": 30,
+          "lossFlip": 0,
+          "damageUp": 212,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 182,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            240.072,
+            522.3481,
+            849.3967
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            651,
+            1195,
+            1434
+          ]
+        },
+        "auto": {
+          "pairs": 212,
+          "winFlip": 52,
+          "lossFlip": 0,
+          "damageUp": 212,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 160,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            694.0356,
+            870.5144,
+            2662.9935
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            1673,
+            1673,
+            12992
+          ]
+        },
+        "blind": {
+          "pairs": 212,
+          "winFlip": 9,
+          "lossFlip": 0,
+          "damageUp": 112,
+          "damageDown": 82,
+          "damageSame": 18,
+          "survivalUp": 68,
+          "survivalDown": 60,
+          "survivalSame": 75,
+          "dealtP10P50P90": [
+            -119.5163,
+            15.4514,
+            149.3559
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -239,
+            0,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 212,
+          "winFlip": 21,
+          "lossFlip": 0,
+          "damageUp": 65,
+          "damageDown": 0,
+          "damageSame": 147,
+          "survivalUp": 44,
+          "survivalDown": 0,
+          "survivalSame": 147,
+          "dealtP10P50P90": [
+            0,
+            0,
+            149.3536
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            239
+          ]
+        },
+        "reverse": {
+          "pairs": 212,
+          "winFlip": 8,
+          "lossFlip": 0,
+          "damageUp": 25,
+          "damageDown": 0,
+          "damageSame": 187,
+          "survivalUp": 16,
+          "survivalDown": 1,
+          "survivalSame": 187,
+          "dealtP10P50P90": [
+            0,
+            0,
+            44.5087
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "earned-blades:manual:deep": {
+        "control": {
+          "pairs": 171,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 171,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 171,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 171,
+          "winFlip": 20,
+          "lossFlip": 0,
+          "damageUp": 171,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 151,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            998.9057,
+            1673.6717,
+            2870.581
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            629,
+            1434,
+            1673
+          ]
+        },
+        "auto": {
+          "pairs": 171,
+          "winFlip": 71,
+          "lossFlip": 0,
+          "damageUp": 171,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 100,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            1096.4931,
+            3191.4402,
+            30414.8941
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            2044,
+            2283,
+            2390
+          ]
+        },
+        "blind": {
+          "pairs": 171,
+          "winFlip": 2,
+          "lossFlip": 0,
+          "damageUp": 94,
+          "damageDown": 60,
+          "damageSame": 17,
+          "survivalUp": 71,
+          "survivalDown": 37,
+          "survivalSame": 61,
+          "dealtP10P50P90": [
+            -300.6843,
+            52.7007,
+            424.994
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -239,
+            0,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 171,
+          "winFlip": 12,
+          "lossFlip": 0,
+          "damageUp": 54,
+          "damageDown": 0,
+          "damageSame": 117,
+          "survivalUp": 42,
+          "survivalDown": 0,
+          "survivalSame": 117,
+          "dealtP10P50P90": [
+            0,
+            0,
+            424.994
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            239
+          ]
+        },
+        "reverse": {
+          "pairs": 171,
+          "winFlip": 9,
+          "lossFlip": 0,
+          "damageUp": 15,
+          "damageDown": 0,
+          "damageSame": 156,
+          "survivalUp": 3,
+          "survivalDown": 3,
+          "survivalSame": 156,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "starter:assisted:early": {
+        "control": {
+          "pairs": 16,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 16,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 16,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 16,
+          "winFlip": 9,
+          "lossFlip": 0,
+          "damageUp": 16,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 7,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            252.2202,
+            422.8744,
+            671.9139
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            498,
+            1195,
+            1195
+          ]
+        },
+        "auto": {
+          "pairs": 16,
+          "winFlip": 12,
+          "lossFlip": 0,
+          "damageUp": 16,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 4,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            273.0192,
+            424.0858,
+            1176.7561
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            1656,
+            1656,
+            1656
+          ]
+        },
+        "blind": {
+          "pairs": 16,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 4,
+          "damageDown": 7,
+          "damageSame": 5,
+          "survivalUp": 4,
+          "survivalDown": 5,
+          "survivalSame": 7,
+          "dealtP10P50P90": [
+            -195.183,
+            0,
+            139.3992
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -406,
+            0,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 16,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 16,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 16,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "reverse": {
+          "pairs": 16,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 16,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 16,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "earned-blades:assisted:early": {
+        "control": {
+          "pairs": 4,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 4,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 4,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 4,
+          "winFlip": 4,
+          "lossFlip": 0,
+          "damageUp": 4,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            702.204,
+            702.204,
+            953.5133
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            null,
+            null,
+            null
+          ]
+        },
+        "auto": {
+          "pairs": 4,
+          "winFlip": 4,
+          "lossFlip": 0,
+          "damageUp": 4,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            702.204,
+            702.204,
+            953.5133
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            null,
+            null,
+            null
+          ]
+        },
+        "blind": {
+          "pairs": 4,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 1,
+          "damageDown": 1,
+          "damageSame": 2,
+          "survivalUp": 1,
+          "survivalDown": 1,
+          "survivalSame": 2,
+          "dealtP10P50P90": [
+            -251.3093,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -178,
+            0,
+            0
+          ]
+        },
+        "adopt": {
+          "pairs": 4,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 4,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 4,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "reverse": {
+          "pairs": 4,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 4,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 4,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "starter:assisted:deep": {
+        "control": {
+          "pairs": 38,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 38,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 38,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 38,
+          "winFlip": 6,
+          "lossFlip": 0,
+          "damageUp": 38,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 32,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            225.778,
+            493.2842,
+            857.5194
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            717,
+            879,
+            1195
+          ]
+        },
+        "auto": {
+          "pairs": 38,
+          "winFlip": 10,
+          "lossFlip": 0,
+          "damageUp": 38,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 28,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            679.1708,
+            1041.3703,
+            2643.6527
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            1571,
+            1912,
+            1912
+          ]
+        },
+        "blind": {
+          "pairs": 38,
+          "winFlip": 1,
+          "lossFlip": 0,
+          "damageUp": 18,
+          "damageDown": 12,
+          "damageSame": 8,
+          "survivalUp": 14,
+          "survivalDown": 12,
+          "survivalSame": 11,
+          "dealtP10P50P90": [
+            -136.8894,
+            0,
+            108.2246
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -239,
+            0,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 38,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 38,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 38,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "reverse": {
+          "pairs": 38,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 38,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 38,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "earned-blades:assisted:deep": {
+        "control": {
+          "pairs": 31,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 31,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 31,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 31,
+          "winFlip": 8,
+          "lossFlip": 0,
+          "damageUp": 31,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 23,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            1069.287,
+            1602.3978,
+            2795.0666
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            809,
+            1434,
+            1434
+          ]
+        },
+        "auto": {
+          "pairs": 31,
+          "winFlip": 15,
+          "lossFlip": 0,
+          "damageUp": 31,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 16,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            1069.287,
+            3109.4283,
+            5568.9193
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            2044,
+            2151,
+            2390
+          ]
+        },
+        "blind": {
+          "pairs": 31,
+          "winFlip": 1,
+          "lossFlip": 0,
+          "damageUp": 9,
+          "damageDown": 11,
+          "damageSame": 11,
+          "survivalUp": 7,
+          "survivalDown": 10,
+          "survivalSame": 13,
+          "dealtP10P50P90": [
+            -250.6703,
+            0,
+            548.2032
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -239,
+            0,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 31,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 31,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 31,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "reverse": {
+          "pairs": 31,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 31,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 31,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "bySplit": {
+      "discovery": {
+        "control": {
+          "pairs": 356,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 356,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 356,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 356,
+          "winFlip": 93,
+          "lossFlip": 0,
+          "damageUp": 355,
+          "damageDown": 0,
+          "damageSame": 1,
+          "survivalUp": 262,
+          "survivalDown": 0,
+          "survivalSame": 1,
+          "dealtP10P50P90": [
+            288.4616,
+            716.0303,
+            1796.407
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            717,
+            1195,
+            1434
+          ]
+        },
+        "auto": {
+          "pairs": 356,
+          "winFlip": 121,
+          "lossFlip": 0,
+          "damageUp": 356,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 235,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            438.3185,
+            1160.8309,
+            3296.7035
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            1656,
+            1912,
+            2390
+          ]
+        },
+        "blind": {
+          "pairs": 356,
+          "winFlip": 1,
+          "lossFlip": 0,
+          "damageUp": 162,
+          "damageDown": 147,
+          "damageSame": 47,
+          "survivalUp": 109,
+          "survivalDown": 96,
+          "survivalSame": 150,
+          "dealtP10P50P90": [
+            -198.479,
+            0,
+            225.9222
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -239,
+            0,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 356,
+          "winFlip": 54,
+          "lossFlip": 0,
+          "damageUp": 132,
+          "damageDown": 0,
+          "damageSame": 224,
+          "survivalUp": 78,
+          "survivalDown": 0,
+          "survivalSame": 224,
+          "dealtP10P50P90": [
+            0,
+            0,
+            577.2945
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            239
+          ]
+        },
+        "reverse": {
+          "pairs": 356,
+          "winFlip": 7,
+          "lossFlip": 0,
+          "damageUp": 61,
+          "damageDown": 0,
+          "damageSame": 295,
+          "survivalUp": 33,
+          "survivalDown": 15,
+          "survivalSame": 301,
+          "dealtP10P50P90": [
+            0,
+            0,
+            140.524
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "holdout": {
+        "control": {
+          "pairs": 220,
+          "winFlip": 0,
+          "lossFlip": 0,
+          "damageUp": 0,
+          "damageDown": 0,
+          "damageSame": 220,
+          "survivalUp": 0,
+          "survivalDown": 0,
+          "survivalSame": 220,
+          "dealtP10P50P90": [
+            0,
+            0,
+            0
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        },
+        "manual": {
+          "pairs": 220,
+          "winFlip": 43,
+          "lossFlip": 0,
+          "damageUp": 220,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 177,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            235.3593,
+            721.0467,
+            2624.9397
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            525,
+            805,
+            1447
+          ]
+        },
+        "auto": {
+          "pairs": 220,
+          "winFlip": 127,
+          "lossFlip": 0,
+          "damageUp": 220,
+          "damageDown": 0,
+          "damageSame": 0,
+          "survivalUp": 93,
+          "survivalDown": 0,
+          "survivalSame": 0,
+          "dealtP10P50P90": [
+            410.4285,
+            2527.2003,
+            30285.2276
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            1673,
+            1912,
+            13059
+          ]
+        },
+        "blind": {
+          "pairs": 220,
+          "winFlip": 15,
+          "lossFlip": 0,
+          "damageUp": 123,
+          "damageDown": 74,
+          "damageSame": 23,
+          "survivalUp": 81,
+          "survivalDown": 68,
+          "survivalSame": 56,
+          "dealtP10P50P90": [
+            -169.3224,
+            20.7465,
+            332.1805
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            -239,
+            0,
+            239
+          ]
+        },
+        "adopt": {
+          "pairs": 220,
+          "winFlip": 20,
+          "lossFlip": 0,
+          "damageUp": 49,
+          "damageDown": 0,
+          "damageSame": 171,
+          "survivalUp": 29,
+          "survivalDown": 0,
+          "survivalSame": 171,
+          "dealtP10P50P90": [
+            0,
+            0,
+            195.183
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            239
+          ]
+        },
+        "reverse": {
+          "pairs": 220,
+          "winFlip": 15,
+          "lossFlip": 0,
+          "damageUp": 23,
+          "damageDown": 0,
+          "damageSame": 197,
+          "survivalUp": 5,
+          "survivalDown": 1,
+          "survivalSame": 199,
+          "dealtP10P50P90": [
+            0,
+            0,
+            13.2042
+          ],
+          "stillLostSurvivalTicksP10P50P90": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "byCategory": {
+      "execution": {
+        "pairs": 181,
+        "winFlip": 74,
+        "lossFlip": 0,
+        "damageUp": 181,
+        "damageDown": 0,
+        "damageSame": 0,
+        "survivalUp": 107,
+        "survivalDown": 0,
+        "survivalSame": 0,
+        "dealtP10P50P90": [
+          80.2722,
+          226.1526,
+          774.7402
+        ],
+        "stillLostSurvivalTicksP10P50P90": [
+          239,
+          239,
+          239
+        ]
+      },
+      "insufficient": {
+        "pairs": 395,
+        "winFlip": 0,
+        "lossFlip": 0,
+        "damageUp": 0,
+        "damageDown": 0,
+        "damageSame": 395,
+        "survivalUp": 0,
+        "survivalDown": 0,
+        "survivalSame": 395,
+        "dealtP10P50P90": [
+          0,
+          0,
+          0
+        ],
+        "stillLostSurvivalTicksP10P50P90": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "changeAgainstOld": {
+    "pairs": 576,
+    "oldVictoryNewLoss": 0,
+    "oldLossNewVictory": 53,
+    "bothWin": 74,
+    "bothLose": 449,
+    "damageUp": 53,
+    "damageDown": 2,
+    "damageEqual": 521,
+    "stillLostSurvivalUp": 0,
+    "stillLostSurvivalDown": 2,
+    "stillLostSurvivalEqual": 447
+  },
+  "driftByStratum": {
+    "starter:manual:early": {
+      "pairs": 80,
+      "oldVictoryNewLoss": 0,
+      "oldLossNewVictory": 0,
+      "bothWin": 24,
+      "bothLose": 56,
+      "damageUp": 0,
+      "damageDown": 0,
+      "damageEqual": 80,
+      "stillLostSurvivalUp": 0,
+      "stillLostSurvivalDown": 0,
+      "stillLostSurvivalEqual": 56
+    },
+    "earned-blades:manual:early": {
+      "pairs": 24,
+      "oldVictoryNewLoss": 0,
+      "oldLossNewVictory": 5,
+      "bothWin": 17,
+      "bothLose": 2,
+      "damageUp": 5,
+      "damageDown": 0,
+      "damageEqual": 19,
+      "stillLostSurvivalUp": 0,
+      "stillLostSurvivalDown": 0,
+      "stillLostSurvivalEqual": 2
+    },
+    "starter:manual:deep": {
+      "pairs": 212,
+      "oldVictoryNewLoss": 0,
+      "oldLossNewVictory": 5,
+      "bothWin": 21,
+      "bothLose": 186,
+      "damageUp": 5,
+      "damageDown": 1,
+      "damageEqual": 206,
+      "stillLostSurvivalUp": 0,
+      "stillLostSurvivalDown": 1,
+      "stillLostSurvivalEqual": 185
+    },
+    "earned-blades:manual:deep": {
+      "pairs": 171,
+      "oldVictoryNewLoss": 0,
+      "oldLossNewVictory": 2,
+      "bothWin": 12,
+      "bothLose": 157,
+      "damageUp": 2,
+      "damageDown": 1,
+      "damageEqual": 168,
+      "stillLostSurvivalUp": 0,
+      "stillLostSurvivalDown": 1,
+      "stillLostSurvivalEqual": 156
+    },
+    "starter:assisted:early": {
+      "pairs": 16,
+      "oldVictoryNewLoss": 0,
+      "oldLossNewVictory": 12,
+      "bothWin": 0,
+      "bothLose": 4,
+      "damageUp": 12,
+      "damageDown": 0,
+      "damageEqual": 4,
+      "stillLostSurvivalUp": 0,
+      "stillLostSurvivalDown": 0,
+      "stillLostSurvivalEqual": 4
+    },
+    "earned-blades:assisted:early": {
+      "pairs": 4,
+      "oldVictoryNewLoss": 0,
+      "oldLossNewVictory": 4,
+      "bothWin": 0,
+      "bothLose": 0,
+      "damageUp": 4,
+      "damageDown": 0,
+      "damageEqual": 0,
+      "stillLostSurvivalUp": 0,
+      "stillLostSurvivalDown": 0,
+      "stillLostSurvivalEqual": 0
+    },
+    "starter:assisted:deep": {
+      "pairs": 38,
+      "oldVictoryNewLoss": 0,
+      "oldLossNewVictory": 10,
+      "bothWin": 0,
+      "bothLose": 28,
+      "damageUp": 10,
+      "damageDown": 0,
+      "damageEqual": 28,
+      "stillLostSurvivalUp": 0,
+      "stillLostSurvivalDown": 0,
+      "stillLostSurvivalEqual": 28
+    },
+    "earned-blades:assisted:deep": {
+      "pairs": 31,
+      "oldVictoryNewLoss": 0,
+      "oldLossNewVictory": 15,
+      "bothWin": 0,
+      "bothLose": 16,
+      "damageUp": 15,
+      "damageDown": 0,
+      "damageEqual": 16,
+      "stillLostSurvivalUp": 0,
+      "stillLostSurvivalDown": 0,
+      "stillLostSurvivalEqual": 16
+    }
+  },
+  "driftBySplit": {
+    "discovery": {
+      "pairs": 356,
+      "oldVictoryNewLoss": 0,
+      "oldLossNewVictory": 22,
+      "bothWin": 54,
+      "bothLose": 280,
+      "damageUp": 22,
+      "damageDown": 0,
+      "damageEqual": 334,
+      "stillLostSurvivalUp": 0,
+      "stillLostSurvivalDown": 0,
+      "stillLostSurvivalEqual": 280
+    },
+    "holdout": {
+      "pairs": 220,
+      "oldVictoryNewLoss": 0,
+      "oldLossNewVictory": 31,
+      "bothWin": 20,
+      "bothLose": 169,
+      "damageUp": 31,
+      "damageDown": 2,
+      "damageEqual": 187,
+      "stillLostSurvivalUp": 0,
+      "stillLostSurvivalDown": 2,
+      "stillLostSurvivalEqual": 167
+    }
+  },
+  "supportingDigests": {
+    "samples.json": "8a0cc544b05394d13295ffe18bac13b7c6545eea39b8b8c52ccee9e667dff9c0",
+    "polish.json": "6fda19ab549b56fc10567a0f8dc83977d7916cd8d04a94d6b606b4d7c9ffa245",
+    "frozen.json": "9dfce279326537c543036a554eb7d82b198e96d53abea7721b91337e96781efe"
+  }
+}
