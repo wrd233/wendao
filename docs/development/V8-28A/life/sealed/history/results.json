@@ -1,0 +1,66 @@
+{
+  "oldSource": "0e62121282c7d0de69a3d24eb3858504cbc0f9c4",
+  "oldAcceptance": "e8dc577553e918858b405c21e6634076e20a2d66",
+  "recordedAway": 64,
+  "recordedAsc": 0,
+  "independentlyReplayed": 2,
+  "heldOutPreviously": {
+    "dedicated": {
+      "acquired": 8,
+      "ascended": 0,
+      "benefit": 8,
+      "n": 8
+    },
+    "natural": {
+      "acquired": 0,
+      "ascended": 0,
+      "benefit": 0,
+      "n": 8
+    }
+  },
+  "records": [
+    {
+      "policy": "natural",
+      "seed": 17,
+      "visits": 12,
+      "lastActiveDay": 7,
+      "horizonDay": 8,
+      "sha": "760ab59294cd37d4352018f313c7bd89e9e1adb9e5453c57caeda509dd99f53b",
+      "from": [
+        8,
+        1
+      ],
+      "to": [
+        8,
+        2
+      ],
+      "ready": true,
+      "response": null,
+      "ascensionBefore": 0
+    },
+    {
+      "policy": "dedicated",
+      "seed": 17,
+      "visits": 12,
+      "lastActiveDay": 7,
+      "horizonDay": 8,
+      "sha": "ac5c0a80b15229ef87e6d886b9110887753eb64a52bc5ffb307da3ec1080fdfc",
+      "from": [
+        8,
+        1
+      ],
+      "to": [
+        8,
+        2
+      ],
+      "ready": true,
+      "response": null,
+      "ascensionBefore": 0
+    }
+  ],
+  "engine": {
+    "sources": "3fb561548ed8d2d7eeb96150449f07dbbcdd4b1688d140f027ccb9f2d72b45c8",
+    "binary": "d5cd11533bf93a06ed7e644c37e58a1cade983484d7af487ccc0446d7dc1968d",
+    "inputs": 259
+  }
+}
