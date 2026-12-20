@@ -1,0 +1,82 @@
+{
+  "role": "28A-states-consumed-by-frozen-27B",
+  "joint28BVerified": false,
+  "cases": 20,
+  "manifestSha256": "053856bb23f54a1383cadc1aca2273911718838f0fb8b17b9434c47a5af7fd4e",
+  "consumerLogSha256": "9ce73fdbe5965c840e4cca7edf668de75418da821d83bb7d816ca036185d6dce",
+  "byArm": {
+    "keep": {
+      "accepted": 17,
+      "withheld": 2
+    },
+    "equip": {
+      "accepted": 15,
+      "withheld": 4
+    },
+    "borrow": {
+      "accepted": 9,
+      "withheld": 10
+    }
+  },
+  "withheld": {
+    "unbound": 8,
+    "slot-or-trial": 2,
+    "keeper-not-worn": 6
+  },
+  "bouts": {
+    "won": 41,
+    "lost": 0
+  },
+  "oldBClasses": {
+    "frontier": 9,
+    "recovery": 10,
+    "legacy": 1
+  },
+  "actionVsHistoricalOrigin": [
+    {
+      "id": "repeat-silk",
+      "actionInA": "repeat",
+      "oldSourceClassIn27B": "recovery"
+    },
+    {
+      "id": "recovery-iron",
+      "actionInA": "recovery",
+      "oldSourceClassIn27B": "frontier"
+    },
+    {
+      "id": "repeat-iron",
+      "actionInA": "repeat",
+      "oldSourceClassIn27B": "frontier"
+    },
+    {
+      "id": "repeat-23",
+      "actionInA": "repeat",
+      "oldSourceClassIn27B": "recovery"
+    },
+    {
+      "id": "repeat-26",
+      "actionInA": "repeat",
+      "oldSourceClassIn27B": "recovery"
+    },
+    {
+      "id": "repeat-29",
+      "actionInA": "repeat",
+      "oldSourceClassIn27B": "recovery"
+    },
+    {
+      "id": "repeat-31",
+      "actionInA": "repeat",
+      "oldSourceClassIn27B": "recovery"
+    },
+    {
+      "id": "legacy-held",
+      "actionInA": "legacy-held",
+      "oldSourceClassIn27B": "frontier"
+    },
+    {
+      "id": "legacy-unknown",
+      "actionInA": "legacy-unknown",
+      "oldSourceClassIn27B": "legacy"
+    }
+  ]
+}
