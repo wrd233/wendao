@@ -6,7 +6,7 @@ import { makeLog } from '../utils/gameLog';
 import { VEIN_MAP } from '../data/sect';
 import { PILL_MAP } from '../data/pills';
 import { suppressionYield } from './towerSuppression';
-import { diagnoseOfflineReturn } from './offlineReturnEngine';
+import { diagnoseOfflineReturn } from './returnLedger/readiness28';
 import { closeReturn } from './returnLedger/boundary';
 import { canSetRetreatIntent, swordVaultBonuses } from './sinkEngine';
 import { advanceLivingTower, economySideRoutes, towerProbe } from './towerAutoEngine';
