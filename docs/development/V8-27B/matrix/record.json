@@ -1,0 +1,29 @@
+{
+  "gameBase": "4bf127b3cf09f86664a554ac1fdfc987b624c88b",
+  "frozenReviewSource": "bf8226ae6b46e82a227a2a7c12e179de64228137",
+  "sourceLock": "a3501b7c4858039798b8e3c3b21770634d304a647359256228678bb8265582d6",
+  "reviewSourceLock": "5558902a9180ff148f73bb92484ed5ec406a242f2353592cf07fb19e1e67cc30",
+  "rawSeal": "690257cdd63e07d0d4648438678222ea2d60c07bd3850cb640f31f275980a25d",
+  "measured": 32340,
+  "counts": {
+    "won": 24357,
+    "slain": 7416,
+    "timeout": 567
+  },
+  "independentReplay": 32340,
+  "extraPowerReplays": 2205,
+  "earnedMarketReunions": 14,
+  "empiricalCarryPurse": 48000,
+  "strongerTwoSeatComparisons": 5280,
+  "cueFollowup": {
+    "total": 420,
+    "up": 1,
+    "down": 19,
+    "same": 400,
+    "changed": 320,
+    "noCue": 100
+  },
+  "expectedNegative": "matrix-original-identity-mismatch (exit 1)",
+  "archive": "V827B-matrix-complete-replay.zip",
+  "method": "real fixed-step engines; Store-backed original issuance/operations and cross-life bouts under controlled funding; not population drop rates or a claim that every row awarded game items"
+}

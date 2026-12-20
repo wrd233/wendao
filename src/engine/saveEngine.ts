@@ -284,7 +284,8 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     const towerInk = readSavedTower(data[K_towerInk], data[K_bestTowerWave]);
     if (!sectRts || !towerInk) return null;
     if (data[K_clones] !== undefined && !objectRecord(data[K_clones])) return null;
-    const base = createInitialState(now);
+    // An older record can omit its terrain. A reload must not reroll its first real award.
+    const base = createInitialState(now, seededRandom(clock?.seed ?? 0));
     const loaded = {
       ...base, ...data, ...transientState, [K_alchemy]: alchemy, [K_sectRts]: sectRts, [K_towerInk]: towerInk,
       // Old rolls did not keep dispatch memoir counters beside the assignments.

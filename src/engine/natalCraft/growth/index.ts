@@ -3,7 +3,7 @@ import { matrix,ore,stocks,isStock } from '../../../data/natalCraft/lifetimeGrow
 import { RELICS,RELIC_MAP } from '../../../data/relicsAndTechniques'
 import type { GameState } from '../../../types/game'
 import { currentSmith,forgeRoll,hashFurnace } from './smith'
-import { mark27 } from '../../treasures27/aspect'
+import { mark27,robeHit27 } from '../../treasures27/aspect'
 import { body23,newOriginal,projectLifetime,readLifetime,resolveOriginal } from '../lifetime/core'
 import type { Original23,Lifetime23 } from '../lifetime/types'
 import { trainingPrice24, qualityWays24, smithPrice24 } from './training'
@@ -58,13 +58,28 @@ function getSmith(s:GameState,b:Lifetime23,cmd:Extract<GrowthCommand,{kind:'smit
  // Reserve before peeking: even the refusal to open a full furnace must not reveal the roll.
  if(b.items.length>=384||b.seq>=1_000_000_000)return reject('collection-full')
  if(!Number.isSafeInteger(Math.floor(s.spiritStones))||!Number.isSafeInteger(s.herbs[ore[species]]))return reject('materials')
- const {trait,state}=forgeRoll(f, species,method,target)
- const aspect=method==='plain'?0:mark27(s,b,species,state.n,method==='directed'?(stocks[species] as readonly string[]).indexOf(target!)+1:0)
+ const rolled=forgeRoll(f,species,method,target),robe=species==='relic_jiuxiao_armor',aim=method==='directed'
+ const dir=aim?(stocks[species] as readonly string[]).indexOf(target!)+1:0
+ const trait=robe?'ordinary':rolled.trait, state=robe?{...f,n:f.n+1}:rolled.state
+ // The new forge can be ignored until a player has actually ventured out. A plain recipe never hunts.
+ let aspect=method==='plain'||(!s.bestTowerWave&&!robe)?0:mark27(s,b,species,state.n,dir)
+ let proof=''
+ if(aim){
+  delete state.armor27
+  if(robe){
+   // A V26 client may have started another directed pursuit without knowing this optional tuple.
+   const attempt=!f.target&&f.armor27?.[0]===dir?f.armor27[1]+1:1
+   if(robeHit27(f.seed,state.n,attempt))aspect=dir===1?1:2
+   state.armor27=[dir,aspect===dir?0:attempt]
+   delete state.species;delete state.target;delete state.misses
+   proof=':'+dir+':'+attempt
+  }
+ }
  // "keep special" reserves a newly made blank as loose tempering material BEFORE it enters the inventory.
  // Only an unmarked new blank can be auto-salvaged; even a missed target's marked body is retained.
  const unfamiliar=trait!=='ordinary'&&!b.items.some(o=>body23(o)&&o.species===species&&o.innate===trait)
  const kept=aspect||method==='plain'||keep==='all'||(method==='directed'?trait===target:unfamiliar||trait==='twin')
- const source='smith:'+method+':'+state.n
+ const source='smith:'+method+':'+state.n+proof
  const o=kept?newOriginal(b,species,source,trait):null
  if(o){if(aspect)o.aspect27=aspect;rememberOriginal24(o,s,'acquire',o.source);b.seq++;b.items.push(o)}
  b.smith=state
@@ -218,7 +233,7 @@ export function applyGrowth(s:GameState,cmd:GrowthCommand):Result {
 export function catalogueFit(){
  return RELICS.map(r=>({species:r.id,name:r.name,slot:r.slot,rarity:r.rarity,archetype:r.archetype,set:r.gearSet??null,
   material:isStock(r.id)?matrix[r.id]:'catalogued-material-unknown',traits:isStock(r.id)?stocks[r.id]:[],
-  reuse:isStock(r.id)?'native-trajectory':r.slot==='armor'?'passive-protection':r.slot==='ornament'?'native-ornament':'native-effects-only',
+  reuse:r.id==='relic_jiuxiao_armor'?'native-retaliation':isStock(r.id)?'native-trajectory':r.slot==='armor'?'passive-protection':r.slot==='ornament'?'native-ornament':'native-effects-only',
   reason:isStock(r.id)?'measured-carrier':r.slot==='armor'||r.slot==='ornament'?'no-independent-weapon-path':'no-validated-trajectory',
   existing:r.legendaryEffect??r.archetype,mechanics:{rules:(r.triggers??[]).map(t=>t.effectKey),bridge:r.bridgeEffect??null,
    modifiers:r.modifiers.map(m=>[m.stat,m.bucket,m.value]),legendary:r.legendaryEffect??null},

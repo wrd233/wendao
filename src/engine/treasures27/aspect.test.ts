@@ -61,3 +61,33 @@ describe('水镜出生、同名不同体与独立炉账',()=>{
   expect(applyGrowth({...s,spiritStones:2**60},directed)).toEqual({ok:false,reason:'materials'})
  })
 })
+
+describe('七家再寻、保底交接与记录容量边界',()=>{
+ const robe='relic_jiuxiao_armor',wood='relic_wooden_sword'
+ const stocked=(seed:number)=>{const a=grant(world(seed),'29','frontier',[robe]);return {...a,herbs:{...a.herbs,crimson_ginseng:200,green_spirit_grass:200}}}
+ it('雷甲只以真实物件/图样开炉；两方向材料真扣，留获实物，旧槽无自动绑定',()=>{
+  const cmd={kind:'smith',species:robe,method:'directed',target:'far',keep:'special'} as const
+  expect(applyGrowth(world(8),cmd)).toEqual({ok:false,reason:'unknown-pattern'})
+  let s:GameState=stocked(8);const before=s.spiritStones,slots=readLifetime(s).slots
+  const ids=new Set<string>();let got=0
+  for(let n=1;n<=12;n++){const r=applyGrowth(s,cmd);if(!r.ok)throw Error(r.reason);s={...s,...r.patch};const x=r.receipt.target&&s.relicLifetime!.items.find(o=>o.id===r.receipt.target)
+   if(x){expect(x.innate).toBe('ordinary');expect(ids.has(x.id)).toBe(false);ids.add(x.id)}expect(readLifetime(s).slots).toEqual(slots);expect(validLifetime23(s)).toBe(true)
+   if(r.receipt.aspect27===2){got=n;break}}
+  expect(got).toBeGreaterThan(0);expect(s.spiritStones).toBe(before-80*got);expect(s.herbs.crimson_ginseng).toBe(200-2*got)
+  const bad=structuredClone(s);bad.relicLifetime!.items.find(o=>o.species===robe)!.innate='near';expect(validLifetime23(bad)).toBe(false)
+  const archived=structuredClone(s);const known=archived.relicLifetime!.items.find(o=>o.aspect27)!;known.journal=known.journal?.filter(r=>r[0]!=='acquire');expect(validLifetime23(archived)).toBe(false)
+ })
+ it('真实旧客户端在保留护甲元组时也能改追另一种；返回雷甲不能套用陈旧保底',()=>{
+  const s=stocked(8);const b=readLifetime(s);b.smith={n:14,seed:15588,armor27:[1,11],species:wood,target:'swift',misses:1};const oldUpdate={...s,...projectLifetime(s,b)};expect(validLifetime23(oldUpdate)).toBe(true)
+  const out=applyGrowth(oldUpdate,{kind:'smith',species:robe,method:'directed',target:'near',keep:'all'});if(!out.ok)throw Error(out.reason)
+  expect(out.receipt.source).toBe('smith:directed:15:1:1');expect(out.patch.relicLifetime?.smith?.target).toBeUndefined()
+ })
+ it('383件可确认一炉，384一视同仁拒绝，不扣钱；预留格仍可安全承接第一次自然真获奖',()=>{
+  const start=grant(world(8),'31'),b=readLifetime(start)
+  while(b.items.length<383){const o=newOriginal(b,wood,'control:occupied');b.seq++;b.items.push(o)}
+  let s={...start,...projectLifetime(start,b)};const p=applyGrowth(s,{kind:'smith',species:mirror,method:'plain',keep:'all'});if(!p.ok)throw Error(p.reason)
+  s={...s,...p.patch};const before=serializeSave(s,121);expect(s.relicLifetime!.items).toHaveLength(384)
+  for(const m of ['field','directed'] as const){const r=applyGrowth(s,{kind:'smith',species:mirror,method:m,...(m==='directed'&&{target:'near'}),keep:'special'});expect(r).toEqual({ok:false,reason:'collection-full'})}
+  expect(serializeSave(s,121)).toBe(before);const award=grant(s,'29','frontier',[robe]);expect(award.relicLifetime!.items).toHaveLength(385);expect(award.relicLifetime!.items.at(-1)?.aspect27).toBe(2);expect(validLifetime23(award)).toBe(true)
+ })
+})

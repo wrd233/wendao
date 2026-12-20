@@ -20,6 +20,6 @@ export interface Original23 {
  guardedNine?:true; journal?:Memory24[]; installed?:{shape:Shape;sources:string[]}; carryWitness?:true;
 }
 export interface Lifetime23 {v:1;seq:number;rites:number;rev:number;items:Original23[];
- worldSeed27?:number; unassignedNine?:string[]; epochOriginal?:string; awardReceipts?:string[]; legacyRefine?:Record<string,number>; legacyRank?:Record<string,[number,number]>; legacyStars?:Record<string,number>; focus?:Record<string,string>; carry?:Record<string,string>; smith?:{seed:number;n:number;species?:string;target?:string;misses?:number};
+ worldSeed27?:number; unassignedNine?:string[]; epochOriginal?:string; awardReceipts?:string[]; legacyRefine?:Record<string,number>; legacyRank?:Record<string,[number,number]>; legacyStars?:Record<string,number>; focus?:Record<string,string>; carry?:Record<string,string>; smith?:{seed:number;n:number;armor27?:[number,number];species?:string;target?:string;misses?:number};
  slots:Partial<Record<EquipmentSlot,string>>;contract:string|null;methods:string[]}
 export interface Witness23 {id:string;kind:Rite23;target:string;life:number;objects:string[];seq:number}

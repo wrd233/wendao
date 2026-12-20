@@ -1,0 +1,32 @@
+import {join} from 'node:path'
+export default async function lanes({run,dir,mode}){
+ const at=name=>join(dir,name)
+ if(mode==='--full'){
+  run('generate actual 15-fight mirror receipt and archive comparison','first/verify.mjs',['--full',at('first')])
+  run('generate lawful B-side fixture manifest','bridge.mjs',['--self',at('bridge')])
+  run('generate 12,000 world keys and actual paid quote/commit ledgers','proof/economy.mjs',['--full',at('economy')])
+  run('generate exact-original rights and voluntary choices','proof/rites.mjs',['--full',at('rites')])
+  run('generate installed vs retained thunder same-opponent proof','proof/installed.mjs',['--full',at('rites')])
+  run('generate full matrix and physical matched opponents, carry and controls','matrix/full.mjs',['--out',at('matrix')])
+  run('generate exact original physical strike atlas','proof/atlas.mjs',['--full',at('atlas'),join(at('matrix'),'stock')])
+  run('generate 24 seed × four strategy actual histories','life/batch.mjs',['--full',at('life')])
+ }
+ run('replay actual mirror tapes, V21, costs and settlement','first/verify.mjs',['--check',at('first')])
+ run('reject swapped same-name original','first/verify.mjs',['--negative'],1,'mirror-identity-mismatch:natural-as-forged')
+ run('consume B-side replayable six plus four plus legacy specimens','bridge.mjs',['--consume',at('bridge'),'--require-coverage'])
+ run('reject wrong body, source, digest, elapsed, or summary in A contract','bridge.mjs',['--negative',at('bridge')],0,'origin-source-mismatch')
+ run('derive and read back old missing-terrain V21 without clock reroll','proof/clock.mjs')
+ run('independently recompute all seeded economy rows','proof/economy.mjs',['--check',at('economy')])
+ run('refuse invented natural affinity','proof/economy.mjs',['--negative',at('economy')],1,'natural-outcome-mismatch:wrong-species-mark')
+ run('full rights and exact same-body life replay','proof/rites.mjs',['--check',at('rites')])
+ run('verify shape changes after installation, not after collecting rights','proof/installed.mjs',['--check',at('rites')])
+ run('refuse a twin for the archived traveler','proof/rites.mjs',['--negative',at('rites')],1,'same-name-is-not-the-carried-original')
+ run('replay actual trigger, contact and exact original atlas','proof/atlas.mjs',['--check',at('atlas')])
+ run('reject invalid attribution of facet health debit','proof/atlas.mjs',['--negative',at('atlas')],1,'no-positive-owned-contact')
+ run('independently recompute actual combat trajectories, cross source and modes','matrix/verify.mjs',['--check',at('matrix'),'--all','--power','--cross'])
+ run('read independently earned and redeemed same-name originals','matrix/carry.mjs',[at('matrix')])
+ run('verify stronger matching occupied-slot controls','matrix/occupied-grid.mjs',[at('matrix')])
+ run('verify short visible-warning handling','matrix/cue-handoff.mjs',[at('matrix')])
+ run('reject shadowed same-name variant claim','matrix/verify.mjs',['--negative',at('matrix')],1,'matrix-original-identity-mismatch')
+ run('replay actual battle events, paid wallet and 30-day horizon','life/batch.mjs',['--check',at('life')])
+}

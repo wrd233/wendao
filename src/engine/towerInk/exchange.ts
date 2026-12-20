@@ -53,7 +53,7 @@ export function strike(s: ArenaState, e: ArenaEnemy, hit: Strike): ArenaHit | un
 
 type ImpactRules = Omit<Strike, 'kind' | 'percent' | 'poise'>
 // A parry can emit a real secondary hit called 蛊, the same display label as a primary.
-// Keep identity only for a reader that is actually fitted. This is not a save, global counter or log field.
+// Mark only ambiguous one-character secondaries. This is not a save, counter or log field.
 const secondaryPulses26 = new WeakSet<ArenaHit>()
 export const isPrimaryPulse26 = (h:ArenaHit) => !secondaryPulses26.has(h)
 const PLAIN: ImpactRules = {}, SKILL: ImpactRules = { q: true }, SECONDARY: ImpactRules = { [K_derived]: true }
@@ -150,7 +150,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   const result = record(s, kind, kind + ' · ' + e.name, {
     [K_target]: e.id, [K_damage]: damage, [K_actual]: actual, [K_poise]: poise, [K_phase]: open ? '空门' : phase.name, broken, q, critical,
   }, hit.at ?? e)
-  if(hit.derived&&kind.length===1&&s.living?.some(l=>l.spec.study26?.key==='gourd-cache'))secondaryPulses26.add(result)
+  if(hit.derived&&kind.length===1)secondaryPulses26.add(result)
   if (e.role === '王' && e.hp > 0 && e.hp <= e[K_maxHp] / 2 && !tally.enraged) {
     tally.enraged = true
     e[K_nextCast] = Math_min(e[K_nextCast], tick + 98)

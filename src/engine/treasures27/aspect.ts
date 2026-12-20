@@ -1,11 +1,13 @@
+import { isStock } from '../../data/natalCraft/lifetimeGrowth/templates'
 import type { GameState } from '../../types/game'
 import type { Lifetime23, Original23 } from '../natalCraft/lifetime/types'
-import { hashFurnace } from '../natalCraft/growth/smith'
+import { hashFurnace } from '../natalCraft/growth/furnaceKey'
 
 /** The mark is physical, not a spell, catalogue adjective, claim of ownership or thunder entitlement. */
 export const aspect27=(o:Pick<Original23,'aspect27'>|null|undefined):0|1|2=>
  o?.aspect27===1||o?.aspect27===2?o.aspect27:0
-export const aspectSpecies27=(k:string)=>k==='relic_water_mirror'
+export const aspectSpecies27=isStock
+const robe='relic_jiuxiao_armor'
 const batch27=(batch:string,k:string)=>batch==='frontier'||batch==='king'||batch==='entrusted'||batch==='missed-fourth'||batch==='legacy-echo'||batch==='legacy-due'||batch==='recover27-'+k
 export function admitted27(s:GameState,k:string,source:string,event:string){
  const prefix=[s.ascensionCount,s.reincarnationCount,'tower',source,''].join(':')
@@ -28,12 +30,24 @@ function roll27(seed:number,k:string,turn:number,domain:string,direction:number)
 }
 
 /** Old saves without marks stay unknown/ordinary. Structural receipt, not an online signature. */
-export function validMark27(b:Lifetime23,o:Original23){
+export function validMark27(b:Lifetime23,o:Original23,s:GameState){
  if(o.aspect27===undefined)return true
- if(!aspect27(o)||!aspectSpecies27(o.species)||b.worldSeed27===undefined||typeof o.source!=='string')return false
+ if(!aspect27(o)||!aspectSpecies27(o.species)||b.worldSeed27===undefined||typeof o.source!=='string'||!Array.isArray(o.journal)||
+    !o.journal.some(row=>Array.isArray(row)&&row[0]==='acquire'&&row[3]===o.source))return false
  const key=b.worldSeed27,k=o.species
- const smith=/^smith:(field|directed):([1-9]\d*)$/.exec(o.source)
- if(smith)return +smith[2]<=(b.smith?.n??0)&&[0,...(smith[1]==='directed'?[1,2]:[])].some(d=>roll27(key,k,+smith[2],'smith',d)===o.aspect27)
+ const smith=/^smith:(field|directed):([1-9]\d*)(?::([12]):([1-9]|1[0-2]))?$/.exec(o.source)
+ if(smith){
+  if(!b.smith||+smith[2]>b.smith.n)return false
+  const aim=smith[1]==='directed'
+  if(aim&&k===robe){
+   if(!smith[3])return false
+   const dir=+smith[3],n=+smith[2]
+   return (robeHit27(b.smith.seed,n,+smith[4])?dir:roll27(key,k,n,'smith',dir))===o.aspect27
+  }
+  return !smith[3]&&[0,...(aim?[1,2]:[])].some(d=>roll27(key,k,+smith[2],'smith',d)===o.aspect27)
+ }
  const t=/^tower:([1-9]\d{0,3}):(\d+):(\d+):tower:\1:([^:]+):\d+$/.exec(o.source)
- return !!t&&batch27(t[4],k)&&roll27(key,k,+t[3],'award:'+t[2],0)===o.aspect27
+ return !!t&&+t[2]<=s.ascensionCount&&+t[3]<=s.reincarnationCount&&batch27(t[4],k)&&roll27(key,k,+t[3],'award:'+t[2],0)===o.aspect27
 }
+
+export const robeHit27=(seed:number,n:number,attempt:number)=>attempt===12||hashFurnace(seed,n,robe)%10000<2200

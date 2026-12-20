@@ -37,7 +37,7 @@ export function readGrowthBattle(s:GameState):GrowthBattle {
  if(!s[K_relicLifetime])return out
  const os=worn(s)
  out.carriers=os.map(o=>{
-  const aspect=o.species===V_relic_water_mirror?aspect27(o):0
+  const aspect=aspect27(o)
   return {id:o.id,species:o.species,trait:o.innate,...(aspect&&{aspect27:aspect})}
  })
  const pair=(key:FreeLink,send:(a:Original23)=>boolean,receive:(b:Original23)=>boolean)=>{

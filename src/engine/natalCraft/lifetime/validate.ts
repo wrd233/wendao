@@ -19,7 +19,7 @@ const set=(a:unknown[])=>new Set(a).size===a[K_length]
 const kinds=[V_breakthrough,V_refinery,V_ascension]
 const obj=(x:unknown)=>!!x&&typeof x===V_object&&!Array_isArray(x)
 const species=(x:string)=>Object_hasOwn(RELIC_MAP,x)
-const trait=(k:string,t:string)=>isStock(k)&&(stocks[k] as readonly string[])[K_includes](t)
+const trait=(k:string,t:string)=>k!=='relic_jiuxiao_armor'&&isStock(k)&&(stocks[k] as readonly string[])[K_includes](t)
 const choice=['open','later','declined','taken']
 const encoder=new TextEncoder()
 const bytes=(x:string)=>encoder.encode(x).byteLength
@@ -42,7 +42,7 @@ export function validLifetime23(s:GameState){
  const actor=(v:string)=>typeof v==='string'&&(v==='self'||(v[K_startsWith]('pupil:')&&pupils.some(p=>'pupil:'+p.id===v))||
    (v[K_startsWith]('sect:')&&s.sect.disciples.some(p=>'sect:'+p.id===v)))
  for(const o of b[K_items]){
-  if(!validMark27(b,o)||!str(o.id,150)||!species(o[K_species])||!str(o[K_innate],64)||(o[K_innate]!=='ordinary'&&!trait(o[K_species],o[K_innate]))||!str(o[K_source],256)||![o[K_species],'crucible'][K_includes](o.form)||
+  if(!validMark27(b,o,s)||!str(o.id,150)||!species(o[K_species])||!str(o[K_innate],64)||(o[K_innate]!=='ordinary'&&!trait(o[K_species],o[K_innate]))||!str(o[K_source],256)||![o[K_species],'crucible'][K_includes](o.form)||
     !['body',V_projection,'replica',V_absent][K_includes](o[K_phase])||!actor(o[K_owner])||(o[K_holder]!==null&&!actor(o[K_holder]))||
     (o[K_phase]===V_absent)!==(o[K_holder]===null)||(!o[K_owner][K_startsWith]('pupil:')&&o[K_owner]!=='self')||
     (o[K_owner]!=='self'&&o[K_holder]!==null&&o[K_owner]!==o[K_holder])||o[K_owner][K_startsWith]('pupil:')&&!pupils.some(p=>'pupil:'+p.id===o[K_owner]&&p.gift?.id===o[K_species]&&(p.gift[K_originalId]??'gift:'+p.gift.uid)===o.id)||
@@ -69,6 +69,7 @@ export function validLifetime23(s:GameState){
  if(b[K_epochOriginal]!==undefined&&!b[K_items].some(o=>o.id===b[K_epochOriginal]&&body23(o)))return false
  if(b[K_awardReceipts]!==undefined&&(!Array_isArray(b[K_awardReceipts])||b[K_awardReceipts][K_length]>256||!set(b[K_awardReceipts])||b[K_awardReceipts].some(x=>!str(x,160)||bytes(x)>160)))return false
  const f=b.smith
+ if(f?.armor27!==undefined&&(!Array.isArray(f.armor27)||f.armor27.length!==2||!nat(f.armor27[0],1,2)||!nat(f.armor27[1],0,11)))return false
  if(f&&( !nat(f.seed,0,0xffffffff)||!nat(f.n,0,1e9)||!optionalNat(f.misses,11)||(f.misses!==undefined||f[K_species]!==undefined||f[K_target]!==undefined)&&!(typeof f[K_species]==='string'&&typeof f[K_target]==='string'&&trait(f[K_species],f[K_target])&&f.misses!==undefined) ))return false
  if([b.legacyStars,b[K_legacyRefine]].some(m=>m!==undefined&&(!obj(m)||Object_entries(m).some(([k,n])=>!species(k)||!nat(n)))))return false
  if(b[K_legacyRank]!==undefined&&(!obj(b[K_legacyRank])||Object_entries(b[K_legacyRank]).some(([k,a])=>!species(k)||!Array_isArray(a)||a[K_length]!==2||!nat(a[0],1,5)||!nat(a[1],0,10))))return false

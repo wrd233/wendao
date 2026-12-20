@@ -1,8 +1,9 @@
 import { Math_floor, Math_max, Math_min, Object_assign, Object_freeze } from '../../../data/natalCraft/builtinRules';
 import { K_actual, K_branches, K_derived, K_effects, K_enemies, K_entries, K_every, K_filament, K_filter, K_flights, K_hazards, K_includes, K_length, K_objectId, K_payload, K_phase, K_player, K_poise, K_radius, K_shape, K_slice, K_source, K_sources, K_spawnTick, K_species, K_start, K_status, K_target, V_crossing, V_filament, V_innate, V_origin, V_thunder } from '../../../data/natalCraft/compactKeys';
-import { impact, isPrimaryPulse26 } from '../../towerInk/exchange'
+import { gainCharge, impact, isPrimaryPulse26 } from '../../towerInk/exchange'
 import { active, bounded, clamp, delta, distance, dot, inRange, nearest, offset, point, touches, toward } from '../../towerInk/geometry'
 import type { ArenaEnemy,ArenaHit,ArenaState,Point } from '../../towerInk/types'
+import { aspectBeat27,type AspectMark27 } from './aspects27'
 import { CARRIERS } from './carriers'
 import type { CraftBuild } from './shaping'
 import type { readFittedStudy26 } from '../research/fitted26'
@@ -30,7 +31,7 @@ interface Flight {
   from:Point; via:Point; to:Point; radius:number; pct:number; poise:number; mechanism:string; crossed?:number; returning?:boolean; answersThreat?:boolean
 }
 export interface Channel {
-  flights:Flight[]; log:TrailEvent[]; counter:number; last:number; reservoir:number
+  mark27?:AspectMark27; flights:Flight[]; log:TrailEvent[]; counter:number; last:number; reservoir:number
   peak:number; overflow:number; lastSeen:number; knots:number; defused:number; armedAt?:number; armedTarget26?:number; expiredWindows?:number
   /** Direct terminal HP debit by this individual channel, not a shared resonance or its party winning. */
   firstKill25?: readonly [tick:number,target:number]
@@ -106,7 +107,7 @@ function beat(s:ArenaState,c:Channel,b:ChannelBuild,hits:readonly ArenaHit[]):In
     return packet(target,target??cue?.to??hit,study==='gourd-cache'?'cached-real-contacts':'native-'+hit.kind,!!target,trigger==='return'&&cue?cue.from:hero)
   }
 }
-const pinsCast = (b:ChannelBuild) => b.study26?.key==='seal-pin'
+const pinsCast = (b:ChannelBuild) => b.study26?.key==='seal-pin'||b.aspect27===2&&b.species==='relic_earth_seal'
 function choose(s:ArenaState,b:ChannelBuild, ev:InputBeat) {
   const living=active(s)
   const aim=pinsCast(b)?'origin':b[K_shape].aim
@@ -135,10 +136,11 @@ function launch(s:ArenaState,c:Channel,b:ChannelBuild,ev:InputBeat,room:number){
   if(!ready(s,c,b))return
   c.last=s.tick
   const root=++c.counter,first=choose(s,b,ev)
+  if(b.aspect27&&body!=='mirror'&&first&&room>c.flights.length)gainCharge(s,-4)
   const beside=first&&a[K_branches]&&!pinsCast(b)?nearest(first,active(s))[K_filter](e=>e.id!==first.id&&inRange(first,e,a.tether?4.7:2.8))[K_slice](0,a[K_branches]):[]
   const targets=[first,...beside]
   // Finite common conductive mass shared across branches. Nine independent storm choices cannot multiply damage by nine.
-  const pct=(b[K_source]===V_innate?.32:b[K_source]==='link'?.45:1)*(a[K_payload]===V_thunder?92+28*Math.tanh((b[K_sources][K_length]-1)/4):53)*
+  const pct=(b[K_source]===V_innate?(b.aspect27&&body!=='mirror'?.82:.32):b[K_source]==='link'?.45:1)*(a[K_payload]===V_thunder?92+28*Math.tanh((b[K_sources][K_length]-1)/4):53)*
     (a.hold===0?1:a.hold===1?1.22:1.46)*(body==='iron'?1.25:body==='vessel'?1.42:1)
   const span=({swift:8,stout:14,'storm-knot':16,twin:19,linger:28,reach:9,anvil:52,lunge:10,near:7,far:29,still:47,spray:13,pin:5,field:30}[t??'']) ??
     (body==='vessel'?36:body==='mirror'?14:body==='seal'?8:body==='iron'?27:body===V_filament?11:18)
@@ -146,7 +148,7 @@ function launch(s:ArenaState,c:Channel,b:ChannelBuild,ev:InputBeat,room:number){
   const pathSign=body==='bamboo'?1:body===V_filament?-1:0
   for(const [i,target] of targets[K_entries]()){
     const from=i&&first?point(first):ev.from
-    const to=target?point(target):point(ev.at)
+    const to=b.aspect27===1&&body==='vessel'&&!i?ev.at:target?point(target):point(ev.at)
     const u=toward(from,to)
     const curve=pathSign*(i?-.8:1.55)
     const via={x:(from.x+to.x)*.5-u.y*curve,y:(from.y+to.y)*.5+u.x*curve}
@@ -206,14 +208,15 @@ function contact(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight,continues=false)
     {x:f.to.x+clamp(target.x-f.to.x,.64),y:f.to.y+clamp(target.y-f.to.y,.64)}:f.to
   if((pinsCast(b)||b.aspect27===2&&b.species==='relic_water_mirror')&&
     (!s.hazards.some(h=>h.source===f.target&&h.start===f.start&&h.end>s.tick)||
-    b.aspect27===2&&s.player.lastMove>=f.start)){
+    b.aspect27===2&&body==='mirror'&&s.player.lastMove>=f.start)){
     emit(c,s,b,f,'miss','sealed-window-closed',anchor,target);emit(c,s,b,f,'end','seal-spent',anchor);return anchor
   }
   if(body==='vessel'&&!pinsCast(b)||b.study26?.key==='gourd-cache'){
     // A stored blast opens at its sealed position even after its original mark leaves/dies.
     // Fixed total energy is split across the actual neighbouring bodies; no free fan multiplier.
     const cached=b.study26?.key==='gourd-cache'
-    const nearby=nearest(anchor,active(s)[K_filter](e=>inRange(anchor,e,cached?f.radius+.72:f.radius)))[K_slice](0,cached?2:3)
+    const nearby=b.aspect27===2?(target&&target.hp>0&&inRange(anchor,target,f.radius)?[target]:[]):
+      nearest(anchor,active(s)[K_filter](e=>inRange(anchor,e,cached?f.radius+.72:f.radius)))[K_slice](0,cached?2:3)
     if(!nearby[K_length])emit(c,s,b,f,'miss','empty-reservoir-area',anchor,target)
     for(const [index,e] of nearby[K_entries]()){
       const coeff=nearby[K_length]===1?1:nearby[K_length]===2?[.64,.36][index]:[.54,.29,.17][index]
@@ -233,7 +236,14 @@ function contact(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight,continues=false)
     if(target.hp>0&&target.role!=='王'){
       const push=b.aspect27===1&&body==='mirror'?2.35:body==='iron'&&distance(target,s[K_player])<=3.6?1.38:
         native&&['bamboo',V_filament,'seal'][K_includes](body)?(body===V_filament||b[K_shape].tether?-.72:1.12):0
-      if(push){Object_assign(target,bounded(offset(target,toward(s[K_player],target),push)));c.knots++}
+      if(b.aspect27===1&&body==='seal'){
+        // A real spring stake reels only a surviving, non-king body toward its paid anchor.
+        Object_assign(target,bounded(offset(target,toward(target,f.from),Math.min(1.55,distance(target,f.from)))));c.knots++
+        emit(c,s,b,f,'pass','stake-reel',target,target)
+      }else if(b.aspect27===1&&body==='robe'){
+        Object_assign(target,bounded(offset(target,toward(s.player,target),1.65)));c.knots++
+        emit(c,s,b,f,'pass','cloth-push',target,target)
+      }else if(push){Object_assign(target,bounded(offset(target,toward(s[K_player],target),push)));c.knots++}
     }
     const locked=f.answersThreat||pinsCast(b)
     if(target.hp>0&&(locked||native&&b[K_shape].trigger==='ward')){
@@ -255,7 +265,7 @@ function foldBack(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight):Flight {
   const back={...f,returning:true,from:turn,to:f.from,
     via:{x:f.from.x+turn.x-f.via.x,y:f.from.y+turn.y-f.via.y},
     start:s.tick,arrives:s.tick+Math.max(1,f.arrives-f.start-(b.shape.timing==='counterbeat'?0:b.shape.hold*47)),pct:f.pct*.45,poise:f.poise*.45}
-  const recalled=b.study26?.key==='silk-recall'
+  const recalled=b.study26?.key==='silk-recall'||b.aspect27===2&&(b.species==='relic_wooden_sword'||b.species==='relic_silk_sword')
   if(recalled){
     // The turn is sealed once. Movement after the turn cannot home in on a moving enemy.
     const hand=s.player
@@ -306,6 +316,7 @@ export function stepChannel(s:ArenaState,c:Channel,b:ChannelBuild,hits:readonly 
   }
   c[K_flights]=kept
   if(s[K_enemies][K_every](e=>!e.hp))return
-  const ev=b.shape.timing==='counterbeat'?counterbeat(s,c,b,hits):beat(s,c,b,hits)
+  const ev=b.aspect27&&b.species!=='relic_water_mirror'?
+    (ready(s,c,b)?aspectBeat27(s,c,b,hits):undefined):b.shape.timing==='counterbeat'?counterbeat(s,c,b,hits):beat(s,c,b,hits)
   if(ev)launch(s,c,b,ev,room)
 }
