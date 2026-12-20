@@ -39,12 +39,13 @@ function prove(k,x){flags.push({id:k,pass:!!x});}
 function fight(floor,mode,practice,opts={}) {
  const plan={form:'sword',stance:'A',auto:mode==='auto'},x=get().beginInk(plan,floor,'chosen');assert(x&&get().launchInk(x));
  if(opts.exit){get().leaveInk(x);battles.push({floor,mode,terminal:'left',accepted:false});return;}
- const r=runInkDuel(x); if(opts.fail)disk.reject(true);
+ const r=runInkDuel(x); const launched=disk.bytes(); if(opts.fail)disk.reject(true);
  const accepted=get().settleInk(x,r,practice);disk.reject(false);
+ if(opts.fail){controls.afterLaunch=hash(launched);controls.afterRejectedSettlement=hash(disk.bytes());assert.equal(launched,disk.bytes());}
  battles.push({floor,mode,won:r.won,ticks:r.ticks,accepted,terminal:opts.fail?'write-failed':r.reason});
  return accepted&&r;
 }
-const s0=createInitialState(now,seededRandom(17));Math.random=seededRandom(17);disk=mount(serializeSave(s0,now));
+Math.random=seededRandom(17);const s0=createInitialState(now,seededRandom(17));disk=mount(serializeSave(s0,now));
 prove('fresh-one-breath',mark('fresh')?.reason==='first-breath');
 get().manualMeditate();prove('need-qi',mark('one-breath')?.reason==='gather-for-node');
 let taps=1;while(get().qi<140&&taps<180){get().manualMeditate();taps++;}
@@ -74,16 +75,48 @@ disk=mount(f4);assert(get().equipRelicSlot('weapon',gear));prove('confirmed-swit
 assert(fight(4,'auto',gear));prove('switch-settlement-graduates',!!get().towerInk.gearPractice);
 assert(fight(5,'auto').won);const later='relic_iron_cleaver';assert(get().ownedRelics.includes(later));const newer=mark('F5-later-drop-after-graduating',{firstOpening:true,acquiredRelicId:later});
 prove('later-new-item-voluntary',newer?.reason!=='compare-gear'&&!!get().ownedRelics.includes(later));
-controls.oldObject=get().relicLifetime?.slots?.weapon; controls.beforeFailureSHA=hash(beforeFailure);controls.failedBytesSHA=hash(afterFailure);controls.settledKeptSHA=hash(earlier);
+controls.switchedObject=get().relicLifetime?.slots?.weapon; controls.beforeFailureSHA=hash(beforeFailure);controls.failedBytesSHA=hash(afterFailure);controls.settledKeptSHA=hash(earlier);
 const controlled={...s0,storyBossVictories:['awakening','foundation_sword','golden_truth'],storyChoices:{awakening:'resolve',foundation_sword:'resolve',golden_truth:'mercy'}};
 const late=mark('CONTROL-old-three-wins-no-meditate',{},controlled);
 prove('three-chapters-no-archaeology',late?.reason!=='first-breath'&&late?.target?.id!=='meditate'&&late?.target?.id!=='awakening'&&!controlled.mainQuest.meditate);
 const second={...s0,reincarnationCount:1};const born=mark('CONTROL-second-life',{},second);prove('second-life-not-opening',born?.target?.kind!=='opening');
 const result={seed:17,policies:'explicit screen observations, real Store: keep/switch/leave/write-failure',states,battles,flags,controls};
-if(argv.includes('--negative')){assert(!old);const bad=structuredClone(result);bad.states.find(x=>x.label==='aborted-but-visit-saw-start').gearPractice=true;
- const check=r=>assert.equal(r.states.find(x=>x.label==='aborted-but-visit-saw-start').gearPractice,false,'aborted bout was presented as settled');assert.throws(()=>check(bad),/aborted bout was presented as settled/);check(result);}
+const oldFailures=['fresh-floor-1-reload-finds-next-fight','false-equip-not-certified','left-bout-not-practice','settled-rematch-has-real-next','three-chapters-no-archaeology'];
+const at=(r,label)=>r.states.find(x=>x.label===label);
+function checkRaw(r,isOld=false) {
+ assert.deepEqual(r.flags.filter(x=>!x.pass).map(x=>x.id),isOld?oldFailures:[],'unexpected opening conditions');
+ assert.equal(r.flags.length,17);assert.equal(r.battles.length,9);assert.equal(r.battles.filter(x=>x.accepted).length,7,'accepted result count');
+ assert.equal(at(r,'aborted-but-visit-saw-start').gearPractice,false,'aborted bout was presented as settled');
+ assert.equal(at(r,'unconfirmed-preview').worn,'relic_wooden_sword','preview spent or moved equipment');
+ assert.equal(r.controls.switchedObject,'r1','species substituted for verified original');
+ assert.equal(r.controls.afterLaunch,r.controls.afterRejectedSettlement,'rejected write changed V21 bytes');
+ assert.notEqual(r.controls.beforeFailureSHA,r.controls.afterLaunch,'test did not pass a real launch');
+ assert.equal(at(r,'F4-physical-drop').entityId,'relic_silk_sword','first physical reward lost');
+ assert.equal(at(r,'F5-later-drop-after-graduating').gearPractice,true,'physical settlement not preserved after a later drop');
+ if(!isOld) {
+   assert.equal(at(r,'F1-reloaded').reason,'try-tower','first-floor progress was abandoned');
+   assert.equal(at(r,'stale-equip-claim').reason,'decide-gear','unverified choice certified');
+ }
+}
+checkRaw(result,old);
+if(argv.includes('--negative')){
+ assert(!old);
+ const faults=[
+  [/aborted bout was presented as settled/,r=>at(r,'aborted-but-visit-saw-start').gearPractice=true],
+  [/preview spent or moved equipment/,r=>at(r,'unconfirmed-preview').worn='relic_silk_sword'],
+  [/species substituted for verified original/,r=>r.controls.switchedObject='relic_silk_sword'],
+  [/rejected write changed V21 bytes/,r=>r.controls.afterRejectedSettlement=r.controls.beforeFailureSHA],
+  [/first-floor progress was abandoned/,r=>at(r,'F1-reloaded').reason=null],
+  [/unverified choice certified/,r=>at(r,'stale-equip-claim').reason='retry-tower'],
+ ];
+ for(const [expected,corrupt] of faults){const bad=structuredClone(result);corrupt(bad);assert.throws(()=>checkRaw(bad),expected);}
+}
 if(argv.includes('--check')) {
- const recorded=JSON.parse(await readFile(new URL('./candidate.json',import.meta.url),'utf8'));assert.deepEqual(result,recorded,'raw opening replay changed');
+ const archived=async name=>JSON.parse(await readFile(new URL('./'+name+'.json',import.meta.url),'utf8'));
+ const frozen=await archived('baseline');checkRaw(frozen,true);
+ const recorded=old?frozen:await archived('candidate');checkRaw(recorded,old);
+ assert.deepEqual(result,recorded,'raw opening replay changed');
+ assert.deepEqual(result.battles.map(x=>[x.floor,x.mode,x.terminal,x.accepted]),frozen.battles.map(x=>[x.floor,x.mode,x.terminal,x.accepted]),'common opening experiment changed');
 }
 if(arg('--out'))await writeFile(arg('--out'),JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify({version:old?'baseline':'candidate',battles:battles.length,tests:flags,states:states.map(x=>[x.label,x.reason])}));

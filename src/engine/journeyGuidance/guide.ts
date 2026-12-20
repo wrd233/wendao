@@ -4,6 +4,7 @@ import type { GameState } from '../../types/game';
 import { journeyAttentionFocus, projectJourneyBadges, type gameAttention } from '../attentionEngine';
 import type { NextQuery, NextTarget } from '../nextAction';
 import { reconcileOpeningVisit } from '../onboardingProgress';
+import { publishVisit28 } from './visit28';
 import { assessTeaching } from './disclosure';
 import { beginTaskPursuit, isTaskTarget, listTaskOffers, readJourneyTasks, resumeTaskPursuit, type TaskHost } from './taskRoutes';
 import { advanceTeachingVisit, matchesTeachingVisit, startTeachingVisit, teachingObservations, type TeachingEvent } from './teaching';
@@ -23,12 +24,14 @@ export interface GuideQuery extends Omit<NextQuery,'onboarding'|'mounted'> {
  * external import into another Store with an identical numerical epoch, clear()
  * before swapping the getter's backing Store. Old bound callbacks then fail. */
 export function createJourneyGuide(getState:()=>Live) {
+  const publisher = {};
   let generation = 0, navigation = 0, lessonVersion = 0;
   let state = getState();
   let visit = startTeachingVisit(state.saveEpoch, state, generation);
   let pursuit: ReturnType<typeof beginTaskPursuit> | null = null;
   const deferred = new Set<string>();
   function clear() {
+    publishVisit28(getState,publisher);
     state = getState();
     visit = startTeachingVisit(state.saveEpoch,state,++generation);
     pursuit = null;
@@ -48,6 +51,7 @@ export function createJourneyGuide(getState:()=>Live) {
       if (key === visit.key && page !== navigation) return {status:'stale' as const,seq:visit.seq};
       const result = advanceTeachingVisit(visit, {...input, key, seq:visit.seq + 1}, current);
       if(result.status==='accepted' && (input.type==='arrived'||input.type==='native-open'||input.type==='dismiss'||input.type==='confirmation-open'))lessonVersion++;
+      if (result.status === 'accepted' && input.type !== 'pursuit-selected') publishVisit28(getState,publisher,result.visit);
       visit = result.visit;
       return {status:result.status, seq:visit.seq};
     };
@@ -74,7 +78,7 @@ export function createJourneyGuide(getState:()=>Live) {
     const witnessed = teachingObservations(visit,s);
     const observation = opening ? reconcileOpeningVisit(s, {...witnessed, ...opening,
       pendingConfirmation: witnessed.pendingConfirmation || opening.pendingConfirmation,
-      dismissed: visit.dismissed || opening.dismissed}, witnessed.gear) : witnessed;
+      dismissed: witnessed.dismissed || opening.dismissed}, witnessed.gear) : witnessed;
     const evaluated = {...q,onboarding:observation};
     const resumed = pursuit && !query.target ? resumeTaskPursuit(s, s.saveEpoch, pursuit, host, evaluated) : null;
     let tasks = resumed?.ok ? resumed.result : readJourneyTasks(s, evaluated, host);

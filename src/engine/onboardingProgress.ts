@@ -38,8 +38,9 @@ export function reconcileOpeningVisit(s: GameState, observed: OnboardingEvents, 
   const worn = s.equippedBySlot[slot] === gear.id;
   const choice = gear.comparison === 'equipped' && !worn || (gear.comparison === 'kept' || gear.comparison === 'reverted') && worn
     ? 'seen' : gear.comparison;
-  const retry = choice === 'seen' ? undefined : s.towerInk.gearPractice ? gear.retriedTower :
-    settled?.id === gear.id && settled.comparison === choice ? settled.retriedTower : undefined;
+  // A previous item's graduation is not the new item's rematch. The durable flag
+  // suppresses the tutorial globally, never proves a specific current-visit action.
+  const retry = choice !== 'seen' && settled?.id === gear.id && settled.comparison === choice ? settled.retriedTower : undefined;
   return { ...observed, gear: { id: gear.id, comparison: choice, ...(retry && { retriedTower: retry }) } };
 }
 
