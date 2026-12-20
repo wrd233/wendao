@@ -48,7 +48,7 @@ try {
     if(supplied)mkdirSync(out);
     guideTests();
     lane('opening/replay.mjs','--check');
-    lane('hunt/verify.mjs','--full','--out',join(out,'hunt'));
+    lane('hunt/verify.mjs','--full',join(out,'hunt'));
     lane('coach/replay.mjs','--full','--out',join(out,'coach'));
     lane('bridge.mjs','--emit',join(out,'bridge'));
     lane('bridge.mjs','--check',join(out,'bridge'));
@@ -59,7 +59,7 @@ try {
   } else if (mode==='--check') {
     guideTests();
     lane('opening/replay.mjs','--check');
-    lane('hunt/verify.mjs','--check');
+    lane('hunt/verify.mjs','--check',...(supplied?[join(out,'hunt')]:[]));
     lane('coach/replay.mjs','--check');
     if(!supplied)lane('bridge.mjs','--emit',join(out,'bridge'));
     lane('bridge.mjs','--check',join(out,'bridge'));
