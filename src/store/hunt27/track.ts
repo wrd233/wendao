@@ -1,6 +1,6 @@
 /** Opt-in visit, never a serialized entitlement. Combat and every payout stay with towerActions. */
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
-import { readRecovery27 } from '../../engine/battleRewards/recovery27';
+import { readHuntCapacity27, readRecovery27 } from '../../engine/battleRewards/recovery27';
 import { eligibleMissedFourth, towerRelicFloor } from '../../engine/battleRewards/tower';
 import { holdTowerFrontier, isBattleActive, setBattleActive } from '../../engine/combat/battleActivity';
 import { readTowerSettlement } from '../../engine/lootReceipt';
@@ -20,7 +20,7 @@ export type HuntWin27 = Readonly<Selection & {
 }>;
 export const huntBusy27 = (s: HuntHost27) => s.saveStatus !== 'ready' || !!(
   s.tribulation || s.refiningTrial || s.ascensionTrial || s.pendingDestinyChoices.length ||
-  s.trials.activeId || s.pendingOfflineSummary || s.realmCelebration || s.tribulationResult || s.refiningResult || s.ascensionResult
+  s.pendingOfflineSummary || s.realmCelebration || s.tribulationResult || s.refiningResult || s.ascensionResult
 );
 const actor = (s: HuntHost27) => [s.saveEpoch, s.reincarnationCount, s.ascensionCount].join(':');
 const quiet = (reason: string): { primary: Challenge | null; reason: string } => ({primary:null, reason});
@@ -60,6 +60,8 @@ export function createHuntTracker27(get: () => HuntHost27, visit: HuntVisit27) {
     // Only the historical, actual fifth-door compensation is allowed off the exact floor.
     if (intent === 'first' && floor === exact && status !== 'recoverable' && status !== 'frontier')
       return quiet(status);
+    const capacity = readHuntCapacity27(s, floor);
+    if (!capacity.canAccept) return {...quiet('original-capacity'), capacity};
     return {primary:{kind:'challenge' as const, species, floor, intent}, reason:null};
   }
   function read() {

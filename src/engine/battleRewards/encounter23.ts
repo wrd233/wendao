@@ -82,6 +82,32 @@ export function previewArenaEncounter(s: GameState, masterId: MasterId, pacts: r
   };
 }
 
+/** Distribution given a genuine eligible win, not a prediction of the world's
+ * hidden seat. A voluntary three-way choice is explicitly not a grant. The
+ * fixed path may legally settle as a duplicate or a returned old original. */
+export function readArenaRelicChance27(s:GameState,id:MasterId,species:string,pacts:readonly ArenaPactId[]=[]) {
+  const none=(reason:string)=>({kind:'none' as const,probability:0,numerator:0,denominator:1,reason});
+  if (!Object.hasOwn(ARENA_MASTER_MAP,id)||!Object.hasOwn(RELIC_MAP,species)) return none('unknown');
+  const fixed=fixedMasterAward(s,id,pacts,(a,item)=>grantWithOrigin(a,item,awardOrigin23(s,'arena',id,'full:fixed')));
+  if (!fixed?.terms.fullReward) return none('no-full-entitlement');
+  const prize=ARENA_MASTER_MAP[id].reward.prize;
+  if (prize?.kind==='relic'&&prize.itemId===species) return {kind:'fixed' as const,
+    probability:1,numerator:1,denominator:1,reason:'fixed-award-not-necessarily-new-original'};
+  const r=rung(s,id);
+  if (!r.last && r.n%3!==0) return none('ordinary-material');
+  const after={...s,...fixed.patch}, pool=seats(after,id), row=pool.eligible.find(x=>x.itemId===species);
+  if (!row) return none('ineligible-or-unusable');
+  if (r.last && !after.pendingCuratedPick && !after.queuedCuratedPicks.length) {
+    const options=choicePool(after,pool);
+    if (options.length>=3 && new Set(options.map(x=>x.purpose)).size>=2)
+      return options.some(x=>x.id==='relic:'+species)
+        ? {kind:'choice' as const,probability:null,numerator:0,denominator:0,reason:'possible-seat-and-voluntary-selection'}
+        : none('not-a-choice-seat');
+  }
+  const numerator=pool.weight(row),denominator=pool.eligible.reduce((n,x)=>n+pool.weight(x),0);
+  return {kind:'weighted' as const,probability:numerator/denominator,numerator,denominator,reason:'weighted-linked-relay'};
+}
+
 function encounterSeed(key: string, s: GameState): number {
   // Immutable world traits diversify sessions. Waiting, taking damage, refreshing and
   // shopping never advance a hidden draw counter or improve a result.

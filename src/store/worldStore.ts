@@ -1,7 +1,7 @@
 import { K_bestTowerWave, K_lastSavedAt, K_saveEpoch, K_spiritStones } from '../engine/natalCraft/sharedKeys';
 import { afterDissolution, clearPlannedGift, markSignatures, towerFinds } from '../engine/chronicle/livesCarry';
 import { readGameBackup } from '../engine/historicalSave';
-import { towerActions, type TowerActions } from './towerActions';
+import { combatWitnesses27, towerActions, type TowerActions } from './towerActions';
 import { closedDaoTrial, settleClosedDaoTrial, swordTombBoonChoices, type ClosedDaoTrial } from '../engine/daoExamEngine';
 import { bindSwordSpirit, swordCombat, toggleGrimoire } from '../engine/swordDaoEngine';
 import { SWORD_GRIMOIRE, SWORD_SPIRITS, type SwordGrimoireId, type SwordSpiritId } from '../data/swordDao';
@@ -13,18 +13,18 @@ import { exchangeTravelMemoirs } from '../engine/cloneEngine';
 
 import { type ChestFocus, type RetreatIntentId } from '../types/game';
 import { availableDaoProofs, carriesUnusedProof, unlockCarriedProof } from '../engine/daoInheritanceEngine';
-import { advanceDaoTier, daoTier, recordDaoActivity, mainTechniqueCombos, verifyDaoClue, verifyWeaponClue, witnessedDaoClue, fallingStarClue, FUSION_PROOFS, type DaoCombatMoment } from '../engine/daoLadderEngine';
+import { advanceDaoTier, daoTier, recordDaoActivity, verifyDaoClue, verifyWeaponClue, witnessedDaoClue, fallingStarClue, type DaoCombatMoment } from '../engine/daoLadderEngine';
 import { DAO_LADDER } from '../data/daoLadder';
 import type { GearSetId } from '../data/gearSets';
 import type { TowerEventReward } from '../data/towerEvents';
 import { toggleActiveSingularity } from '../engine/singularityEngine';
 import { marketTokenMultiplier, singularityActive } from '../data/singularities';
 import { canInscribe, finishKiln, takeOverWarmBatch, manualAlchemyProof, mutationTrialBatch, stabilizeFirstFire, successfulBrews } from '../engine/alchemyEngine';
-import { alchemyExperimentsUnlocked, alchemyFireUnlocked, caveWondersUnlocked, gearCombosUnlocked, gearReforgeUnlocked, starFusionUnlocked } from '../engine/progressionUnlocks';
+import { alchemyExperimentsUnlocked, alchemyFireUnlocked, caveWondersUnlocked, gearReforgeUnlocked } from '../engine/progressionUnlocks';
 import { KARMA_REALM_MAP, type KarmaRealmId } from '../data/karmaRealms';
-import { ARENA_GAUNTLET, ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, arenaGauntletOpponents, type ArenaPactId, type MasterId } from '../data/arena';
+import { ARENA_GAUNTLET, ARENA_UNLOCK_REALM, arenaGauntletOpponents, type ArenaPactId, type MasterId } from '../data/arena';
 import {
-  activeArenaPacts, applyArenaPacts, arenaMasterUnlocked, battlePower, duelPlayerStats, duelPrimaryStyle,
+  activeArenaPacts, arenaMasterUnlocked, battlePower, duelPlayerStats, duelPrimaryStyle,
   gauntletReward, recordMasterVictory,
 } from '../engine/arenaRules';
 import type { ArenaGauntlet, GauntletMode } from '../engine/arenaEngine';
@@ -39,7 +39,7 @@ import { activeGearSets, equipRelicSlot, equipmentPatch, gearSlots } from '../en
 import type { ConstellationId } from '../data/constellations';
 import { TOWER_STAR_CORES, type StarCoreId } from '../data/starCores';
 import { grantStarCore, lightConstellation, setConstellationActive, socketStarCore } from '../engine/constellationEngine';
-import { COMBAT_FORMS, type CombatFormId } from '../engine/combat/combatForm';
+import { type CombatFormId } from '../engine/combat/combatForm';
 import { followImprint, followManualTowerClear, retryTowerPush, towerPowerBlock, towerRewardUpdate } from '../engine/towerAutoEngine';
 import { isBattleActive, isTowerPaused } from '../engine/combat/battleActivity';
 import { rescueChallenger, rescueSite, settleRescue } from '../engine/rescueEngine';
@@ -90,7 +90,7 @@ import { tendCave, type CaveCareAction, infusionCost, canPlantHerb, herbSeedPric
 import { planCaveTemplate, type CaveTemplateId } from '../engine/caveAdvisor';
 import { caveOccupants, cavePositionKey, expandCave, moveCaveFootprint, withPlacement } from '../engine/caveFootprint';
 import { caveBuildPayment, caveDemolitionRefund, caveUpgradeCost, createStarterCaveGrid, evaluateGameCave, recordCaveClue, recordCaveProof } from '../engine/caveGrid';
-import { creditDaoEssence, learnLaw, pocketEssence, toggleLaw, recordLawProof } from '../engine/lawEngine';
+import { creditDaoEssence, learnLaw, pocketEssence, toggleLaw } from '../engine/lawEngine';
 import { assignClone, forgeFragmentRelic, resolveJourney } from '../engine/cloneEngine';
 import type { CloneJob, DiscipleJob, DiscipleTier, EpochInheritance, JourneyDecision, SectRoot, SectSupply, SectTactic, SectTournament } from '../types/longLife';
 import { calamityTokenReward, canSelectCalamity, clearedCalamityLevel, karmaBattleProfile, karmaRealmStatus, recordKarmaVictory } from '../engine/karmaEngine';
@@ -958,25 +958,8 @@ const store = create<Session>((set, get) => {
     return persistQuote(convertDeductionToTalentPoint(get()));
   },
 
-  createMasterDuel: (masterId, options, pacts = []) => {
-    const state = get();
-    if (state.realmIndex < ARENA_UNLOCK_REALM || !arenaMasterUnlocked(state, masterId)) return null;
-    const activePacts = activeArenaPacts(state, masterId, pacts);
-    const { stats, duelMods } = applyArenaPacts(masterId, duelPlayerStats(state), activePacts);
-    return new (duels().DuelEngine)(ARENA_MASTER_MAP[masterId], stats, {
-      ...options,
-      ...duelMods,
-      ...duelWitnesses(state),
-      onEnd: (result) => {
-        const current = get();
-        if (current[K_saveEpoch] === state[K_saveEpoch]) {
-          if (result === 'victory') current.recordMasterVictory(masterId, activePacts);
-          else if (current.daoEvidence.arenaWinStreak) set({ daoEvidence: { ...current.daoEvidence, arenaWinStreak: 0 } });
-        }
-        options?.onEnd?.(result);
-      },
-    });
-  },
+  createMasterDuel: (masterId,options,pacts=[]) =>
+    duels().ArenaGauntlet.ranked(get,masterId,options??{},pacts)?.duel??null,
 
   createSchoolDuel: (options) => {
     const state = get();
@@ -1709,60 +1692,7 @@ const store = create<Session>((set, get) => {
     return persistChime(patch, 5);
   },
 
-  recordDaoCombat: (moment) => {
-    const state = get();
-    const e = state.daoEvidence;
-    const activity = moment === 'break' ? witnessedDaoClue(state, 'meridian_innate', 'combat') : {};
-    let proof: Partial<Pick<GameState, 'daoEvidence'>> = moment === 'guard' ? recordMeridianUse(state, 'body')
-      : moment === 'ultimate' || moment === 'thunder' ? recordMeridianUse(state, 'thunder')
-        : moment === 'sword' ? recordMeridianUse(state, 'sword') : {};
-    const next = { ...e, ...proof.daoEvidence };
-    const star = moment === 'star' && !e.constellationTriggered && state.activeConstellations.length > 0;
-    const fusion = moment in FUSION_PROOFS && !e.fusionTriggered && starFusionUnlocked(state) &&
-      FUSION_PROOFS[moment as keyof typeof FUSION_PROOFS].some((id) => state.unlockedTalents.includes(id));
-    if (star || fusion) proof = { daoEvidence: { ...next, ...(star ? { constellationTriggered: true } : {}), ...(fusion ? { fusionTriggered: true } : {}) } };
-    if (!proof.daoEvidence && !activity.daoClues && !activity.daoPity) return;
-    persistPatch({ ...proof, ...activity });
-  },
-
-  attestLaw: (id) => {
-    const patch = recordLawProof(get(), [id]);
-    if (!patch.daoEvidence) return;
-    persistPatch(patch);
-  },
-
-  recordWeaponForm: (form, combo = false) => {
-    const state = get();
-    const e = state.daoEvidence;
-    const forms = e.weaponForms ?? [];
-    const main = state.mainTechniqueId;
-    const matchingForm = main && TECHNIQUE_MAP[main].archetype === COMBAT_FORMS[form].archetype;
-    const link = combo && matchingForm && gearCombosUnlocked(state) ? mainTechniqueCombos(state)[0] : undefined;
-    const key = link ? link.id + ':' + main : null;
-    const combos = e.combatCombos ?? [];
-    const started = !!key && !combos.includes(key);
-    if (forms.includes(form) && !started) return undefined;
-    set({ daoEvidence: { ...e, weaponForms: [...new Set([...forms, form])],
-      combatCombos: key && started ? [...combos, key] : combos } });
-    persistWorld();
-    return started ? link?.name : undefined;
-  },
-
-  recordPoisonBurst: () => {
-    const { daoEvidence } = get();
-    if ((daoEvidence.poisonBursts ?? 0) < 20) set({ daoEvidence: { ...daoEvidence, poisonBursts: (daoEvidence.poisonBursts ?? 0) + 1 } });
-  },
-
-  gainTechniqueMastery: (baseAmount) => {
-    const state = get();
-    const patch = grantCombatTechniqueMastery(state, baseAmount);
-    if (!(patch || state.mainTechniqueId)) return;
-    const e = state.daoEvidence;
-    const main = state.mainTechniqueId;
-    set({ ...patch, ...(main && state.equippedTechniques.includes(main) ? {
-      daoEvidence: { ...e, combatMastery: { ...e.combatMastery, [main]: Math.min(1680, (e.combatMastery?.[main] ?? 0) + Math.round(baseAmount * 2)) } },
-    } : {}) });
-  },
+  ...combatWitnesses27(get, set, persistWorld),
 
   inspectRelic: (relicId) => {
     const state = get();

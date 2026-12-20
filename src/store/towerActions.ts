@@ -1,5 +1,12 @@
 import { JSON_stringify, Math_floor, Math_imul, Math_max, Math_min, Object_fromEntries, Object_keys } from '../data/natalCraft/builtinRules';
 import { K_ascensionCount, K_ascensionTrial, K_battlePillSlots, K_bestTowerWave, K_bossBreakStacks, K_carryCharge, K_carryMomentum, K_conquered, K_daoEssence, K_dropRateMultiplier, K_enemy, K_eventKey, K_filter, K_fingerprint, K_floor, K_includes, K_intentStacks, K_items, K_lastHit, K_length, K_manual, K_mechanisms, K_ownedRelics, K_participants, K_phantomRelicIds, K_poisonBurst, K_refiningTrial, K_reincarnationCount, K_relicLifetime, K_requested, K_saveEpoch, K_saveStatus, K_setup, K_slice, K_source, K_sourceId, K_species, K_spiritStones, K_stance, K_start, K_starterReplicaIds, K_startsWith, K_towerAuto, K_towerInk, K_towerStartWave, K_tribulation, V_alchemy, V_ready } from '../data/natalCraft/compactKeys';
+import { FUSION_PROOFS, mainTechniqueCombos, witnessedDaoClue } from '../engine/daoLadderEngine';
+import { gearCombosUnlocked, starFusionUnlocked } from '../engine/progressionUnlocks';
+import { recordMeridianUse } from '../engine/meridianEngine';
+import { recordLawProof } from '../engine/lawEngine';
+import { COMBAT_FORMS } from '../engine/combat/combatForm';
+import { grantCombatTechniqueMastery } from '../engine/gearDepthEngine';
+import { TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import { towerHerbs } from '../data/herbs';
 import { PILL_MAP } from '../data/pills';
 import { SPECIAL_TOWER_FLOORS, specialTowerFloor } from '../data/roguelike';
@@ -8,7 +15,7 @@ import { validLifetime23 } from '../engine/natalCraft/lifetime/validate';
 import { noteAward23, readLifetime } from '../engine/natalCraft/lifetime/core';
 import { recordBattleUse, recordBattlePractice } from '../engine/natalCraft/lifetime/battle';
 import { readGrowthBattle } from '../engine/natalCraft/growth/battle';
-import { recoverBattle27 } from '../engine/battleRewards/recovery27';
+import { eligibleRecoveries27, readRecovery27, recoverBattle27 } from '../engine/battleRewards/recovery27';
 import { towerEssence } from '../engine/lawEngine';
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { applyTowerClue, type TowerClue } from '../engine/exploration/pool';
@@ -39,6 +46,7 @@ export interface TowerActions {
 }
 
 type Session = GameState & GameActions & { saveEpoch: number; saveStatus: SaveStatus };
+type Witnesses = Pick<GameActions, 'recordDaoCombat'|'attestLaw'|'recordWeaponForm'|'recordPoisonBurst'|'gainTechniqueMastery'>;
 type Progress = (state: GameState, floor: number, loot: CombatLoot, manual: boolean) => Partial<GameState>;
 type Boss = (state: GameState, floor: number, manual: boolean, doubleBreak: boolean) => Partial<GameState> | undefined;
 type Issued = {
@@ -51,7 +59,7 @@ type Issued = {
   launched: boolean;
   start: GameState;
   participants: string[];
-
+  missing: string[];
 };
 
 // Only the actual current Store instance is reserved. A newly imported epoch does not inherit a fight.
@@ -128,6 +136,70 @@ function encounter(state: GameState, setup: InkSetup, result: InkResult, frontie
   };
 }
 
+// The same witness rules serve immediate world actions and an isolated tower settlement draft.
+// Only the caller decides when to publish or persist the composed patch.
+export function combatWitnesses27(get: () => GameState, set: (patch: Partial<GameState>) => void, persistWorld: () => void):
+  Witnesses {
+  const persistPatch = (patch: Partial<GameState>) => { set(patch); persistWorld(); };
+  return {
+    recordDaoCombat: (moment) => {
+      const state = get();
+      const e = state.daoEvidence;
+      const activity = moment === 'break' ? witnessedDaoClue(state, 'meridian_innate', 'combat') : {};
+      let proof: Partial<Pick<GameState, 'daoEvidence'>> = moment === 'guard' ? recordMeridianUse(state, 'body')
+        : moment === 'ultimate' || moment === 'thunder' ? recordMeridianUse(state, 'thunder')
+          : moment === 'sword' ? recordMeridianUse(state, 'sword') : {};
+      const next = { ...e, ...proof.daoEvidence };
+      const star = moment === 'star' && !e.constellationTriggered && state.activeConstellations.length > 0;
+      const fusion = moment in FUSION_PROOFS && !e.fusionTriggered && starFusionUnlocked(state) &&
+        FUSION_PROOFS[moment as keyof typeof FUSION_PROOFS].some((id) => state.unlockedTalents.includes(id));
+      if (star || fusion) proof = { daoEvidence: { ...next, ...(star ? { constellationTriggered: true } : {}), ...(fusion ? { fusionTriggered: true } : {}) } };
+      if (!proof.daoEvidence && !activity.daoClues && !activity.daoPity) return;
+      persistPatch({ ...proof, ...activity });
+    },
+
+    attestLaw: (id) => {
+      const patch = recordLawProof(get(), [id]);
+      if (!patch.daoEvidence) return;
+      persistPatch(patch);
+    },
+
+    recordWeaponForm: (form, combo = false) => {
+      const state = get();
+      const e = state.daoEvidence;
+      const forms = e.weaponForms ?? [];
+      const main = state.mainTechniqueId;
+      const matchingForm = main && TECHNIQUE_MAP[main].archetype === COMBAT_FORMS[form].archetype;
+      const link = combo && matchingForm && gearCombosUnlocked(state) ? mainTechniqueCombos(state)[0] : undefined;
+      const key = link ? link.id + ':' + main : null;
+      const combos = e.combatCombos ?? [];
+      const started = !!key && !combos.includes(key);
+      if (forms.includes(form) && !started) return undefined;
+      set({ daoEvidence: { ...e, weaponForms: [...new Set([...forms, form])],
+        combatCombos: key && started ? [...combos, key] : combos } });
+      persistWorld();
+      return started ? link?.name : undefined;
+    },
+
+    recordPoisonBurst: () => {
+      const { daoEvidence } = get();
+      if ((daoEvidence.poisonBursts ?? 0) < 20) set({ daoEvidence: { ...daoEvidence, poisonBursts: (daoEvidence.poisonBursts ?? 0) + 1 } });
+    },
+
+    gainTechniqueMastery: (baseAmount) => {
+      const state = get();
+      const patch = grantCombatTechniqueMastery(state, baseAmount);
+      if (!(patch || state.mainTechniqueId)) return;
+      const e = state.daoEvidence;
+      const main = state.mainTechniqueId;
+      set({ ...patch, ...(main && state.equippedTechniques.includes(main) ? {
+        daoEvidence: { ...e, combatMastery: { ...e.combatMastery, [main]: Math.min(1680, (e.combatMastery?.[main] ?? 0) + Math.round(baseAmount * 2)) } },
+      } : {}) });
+    },
+
+  };
+}
+
 export function towerActions(get: () => Session, set: (patch: Partial<GameState>) => void,
   progress: Progress, boss: Boss, persist?: (patch: Partial<GameState>) => boolean): TowerActions {
   // The caller must return the exact issued object. A second tab, imported
@@ -139,7 +211,9 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
     const prior=get();if(prior[K_saveStatus]!==V_ready)return false
     if(persist&&typeof window!=='undefined')return persist(patch);
     set(patch);
+    if(get()[K_saveEpoch]!==prior[K_saveEpoch])return false
     get().saveNow();
+    if(get()[K_saveEpoch]!==prior[K_saveEpoch])return false
     if(get()[K_saveStatus]===V_ready)return true
     set(Object_fromEntries(Object_keys(patch).map(k=>[k,prior[k as keyof GameState]])))
     return false;
@@ -168,7 +242,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       const { used, spent } = inkMedicine(state, floor);
       ticketOwner=get;ticketEpoch=session[K_saveEpoch];
       issued = { [K_setup]: setup,[K_start]:state,[K_participants]:participants(state), epoch: session[K_saveEpoch], entry, dropRate: stats[K_dropRateMultiplier],
-        original: JSON_stringify(setup), medicine: JSON_stringify([used, spent]), launched: false };
+        missing:eligibleRecoveries27(state,floor), original: JSON_stringify(setup), medicine: JSON_stringify([used, spent]), launched: false };
       return setup;
     },
 
@@ -185,6 +259,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
         makeHordeSetup(fresh,setup,setup[K_floor],undefined,
           setup[K_carryMomentum]!==undefined&&setup[K_carryCharge]!==undefined?
           {[K_carryMomentum]:setup[K_carryMomentum],[K_carryCharge]:setup[K_carryCharge]}:undefined)[K_fingerprint]!==setup[K_fingerprint])return false
+      ticket.missing=ticket.missing.filter(id=>readRecovery27(fresh,setup[K_floor],id).status==='recoverable');
       ticket[K_start]=fresh
       ticket.launched = true;
       // A nudge on the stick takes over this journey, not future visits.
@@ -193,9 +268,9 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       const opened=commit({ [K_towerInk]: towerInk, ...(spent[K_length] ? {
         pills, logs: [makeLog(V_alchemy, '入塔服下' + spent.map((id) => PILL_MAP[id].name).join('、') + '。'), ...state.logs][K_slice](0, 40),
       } : {}) });
-      if (opened) return true;
-      // A competing tab or a full disk stopped the opening. Nothing fought yet.
-      issued = null;ticketOwner=null;
+      if (opened && current() === ticket) return true;
+      // Publishing may have synchronously opened a DIFFERENT fight in another archive.
+      if (issued === ticket) {issued = null;ticketOwner=null;}
       return false;
     },
 
@@ -237,34 +312,41 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
         (setup.living||state[K_relicLifetime])&&JSON_stringify(readLiveRelics(state))!==JSON_stringify(setup.living))return false
       const king = won && setup[K_enemy].boss ? witnessedPrize(state,boss(state, floor, manual, verified.doubleBreak === true),floor,'boss') : undefined;
       const credited={...state,...king}
-      const clear = won && frontier ? witnessedPrize(credited,progress(credited,floor,spoils(state, setup, ticket.dropRate),manual),floor,'frontier') : won ? recoverBattle27(ticket[K_start],credited,floor) : undefined;
+      const clear = won && frontier ? witnessedPrize(credited,progress(credited,floor,spoils(state, setup, ticket.dropRate),manual),floor,'frontier') : won ? recoverBattle27(ticket[K_start],credited,floor,ticket.missing) : undefined;
       // An item first present after the payout cannot inherit the preceding fight.
       const use=verified[K_lastHit]||rescue?recordBattleUse(ticket[K_start],{...credited,...clear},ticket[K_participants],won?floor:undefined,firstKills,rescue&&{floor,witness:rescue},!!verified[K_lastHit]):{}
 
       // All threshold rewards and the frontier move together, before any save or evidence callbacks.
-      const combatPatch={ ...king, ...clear,...use, [K_towerInk]: towerInk, ...(won ? { [K_towerStartWave]: null } : {}), ...(manual && setup[K_intentStacks] ? {
+      const combatPatch:Partial<GameState>={ ...king, ...clear,...use, [K_towerInk]: towerInk, ...(won ? { [K_towerStartWave]: null } : {}), ...(manual && setup[K_intentStacks] ? {
         [K_bossBreakStacks]: Math_max(0, state[K_bossBreakStacks] - setup[K_intentStacks]),
       } : {}) }
-      // Protected pre-grant checkpoint: never publish a 513th original or a parcel too large to load.
-      // The already paid launch remains, but no change to the frontier, wallet, property or evidence callbacks.
-      if(combatPatch[K_relicLifetime]&&!validLifetime23({...state,...combatPatch})){relay=null;return false}
-      if(!commit(combatPatch)){relay=null;return false}
+      // Real Dao evidence, mastery and item practice join the payout before its one durable write.
+      // These are the same rules called by the other modes, with a stage-local setter, never a live subscriber.
+      const draft={...state,...combatPatch};
+      const apply=(patch:Partial<GameState>)=>{Object.assign(draft,patch);Object.assign(combatPatch,patch)};
+      const evidence=combatWitnesses27(()=>draft,apply,()=>{});
       if (verified[K_lastHit]) {
-        get().recordWeaponForm(inkForms[setup.form], verified.combo);
-        for (const moment of verified.combatMoments ?? []) get().recordDaoCombat(moment);
-        if (verified[K_poisonBurst]) get().recordPoisonBurst();
+        evidence.recordWeaponForm(inkForms[setup.form], verified.combo);
+        for (const moment of verified.combatMoments ?? []) evidence.recordDaoCombat(moment);
+        if (verified[K_poisonBurst]) evidence.recordPoisonBurst();
         if (frontier && won) {
-          get().gainTechniqueMastery(6 + Math_min(10, Math_floor(floor / 5)));
-          const practice=recordBattlePractice(ticket[K_start],get(),ticket[K_participants]);
-          if(practice[K_relicLifetime])set(practice)
+          evidence.gainTechniqueMastery(6 + Math_min(10, Math_floor(floor / 5)));
+          const practice=recordBattlePractice(ticket[K_start],draft,ticket[K_participants]);
+          if(practice[K_relicLifetime])apply(practice)
         }
       }
-      for (const id of verified.lawWitnesses ?? []) get().attestLaw(id);
-      get().saveNow();
+      for (const id of verified.lawWitnesses ?? []) evidence.attestLaw(id);
+      // Never publish an overfull/undecodable final parcel, including the last mastery witness.
+      if(combatPatch[K_relicLifetime]&&!validLifetime23(draft))return false;
+      if(!commit(combatPatch))return false;
+      // A subscriber may switch life/archive during publication. The prior disk payment stands;
+      // its stale scene must not report it in the new world or replace its newly issued relay.
+      const live=get();
+      if(live[K_saveStatus]!==V_ready||live[K_saveEpoch]!==ticket.epoch||live[K_towerInk]!==towerInk||
+        live[K_reincarnationCount]!==state[K_reincarnationCount]||live[K_ascensionCount]!==state[K_ascensionCount])return false;
       const { [K_carryMomentum]: carryMomentum, [K_carryCharge]: carryCharge } = verified;
       // The successor can inherit only this freshly verified, safely stored encounter.
-      const after = get();
-      relay = won && !setup[K_enemy].boss && after[K_saveStatus] === V_ready && after[K_saveEpoch] === ticket.epoch &&
+      relay = won && !setup[K_enemy].boss &&
         carryMomentum !== undefined && carryCharge !== undefined
         ? { from: setup, epoch: ticket.epoch, carry: { [K_carryMomentum]: carryMomentum, [K_carryCharge]: carryCharge } }
         : null;

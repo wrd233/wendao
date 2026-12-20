@@ -3,6 +3,8 @@ import { DuelEngine, type DuelOptions, type DuelPlayerStats, type DuelResult } f
 import type { DuelOpponent } from './combat/duelPatterns';
 import type { KarmaBattleProfile } from './karmaEngine';
 
+import { openRanked27 } from './hunt27/arenaBout';
+
 export * from './arenaRules';
 
 export type GauntletMode = 'five' | 'endless';
@@ -31,6 +33,8 @@ function rollGauntletBoons(owned: readonly GauntletBoonId[], random = Math.rando
 }
 
 export class ArenaGauntlet {
+  // The lazy duel runtime also supplies the shared ranked constructor to the cold Store.
+  static readonly ranked = openRanked27;
   private stage = 0;
   private hp: number;
   private rage = 20;

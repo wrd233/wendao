@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInitialState, SAVE_KEY, parseSave } from '../../engine/saveEngine';
+import { collectWithOrigin, awardOrigin23 } from '../../engine/battleRewards/origin23';
+import { newOriginal, readLifetime } from '../../engine/natalCraft/lifetime/core';
 import { runInkDuel } from '../../engine/towerInk';
 import { isTowerPaused } from '../../engine/combat/battleActivity';
 import { createCombatTestEnvironment } from '../../test/combatHarness';
@@ -64,6 +66,33 @@ describe('一条当前追猎，结算只认正在同一世的实战', () => {
     expect(b.launch()).toBe(true); controller.abort();
     expect(b.settle(runInkDuel(b.setup))).toBeNull(); expect(t.track(gourd)).toBe(false);
     expect(isTowerPaused()).toBe(false); expect(get().towerInk.conquered).not.toContain(23);
+  });
+  it('容量已满时不劝开一场必不能入账的回猎，同场两件也不能拆价', () => {
+    const before = get();
+    // Only storage capacity is synthetic. The same native receipt shape witnessed at floor 4
+    // establishes a current archive using original accounting, not just an unbacked best floor.
+    store.setState({...collectWithOrigin(before, ['relic_silk_sword'], awardOrigin23(before,'tower','4','frontier')),
+      bestTowerWave:24,towerInk:{...before.towerInk,started:true}});
+    const b = readLifetime(get());
+    const fill = (cap: number) => {
+      const book = {...b, items:[...b.items]};
+      while(book.items.length < cap){
+        const o = newOriginal(book, 'relic_silk_sword', 'fixture:unrelated-retired');
+        book.items.push({...o,phase:'absent',holder:null});
+        book.seq++;
+      }
+      store.setState({relicLifetime:book});
+    };
+    const t = tracker();
+    fill(512); t.track(gourd);
+    expect(t.read()).toMatchObject({primary:null,reason:'original-capacity',capacity:{free:0,required:1}});
+    expect(t.begin(plan)).toBeNull();
+    fill(511);t.track('relic_thunder_box');
+    expect(t.read()).toMatchObject({primary:null,reason:'original-capacity',capacity:{free:1,required:2}});
+    expect(t.begin(plan)).toBeNull();
+    fill(510);
+    expect(t.read()).toMatchObject({primary:{kind:'challenge',floor:24}});
+    expect(get().towerInk.bouts).toBe(before.towerInk.bouts);
   });
   it('已落盘的真战果不被同步卸载抹掉，但离场后不得继续消费该胜利', () => {
     const t = tracker(); t.track(gourd); const h = t.begin(plan)!; expect(h.launch()).toBe(true);
