@@ -40,6 +40,11 @@ try {
     lane('life/verify.mjs','--quick',join(out,'life-quick'));
     lane('interface-samples.mjs','--check');
   } else if (mode==='--full') {
+    const dists=['V828_BASE_DIST','V828_R1_DIST','V828_R2_DIST'].map(k=>{
+      const value=process.env[k];
+      assert(value&&isAbsolute(value)&&existsSync(join(value,'index.html')), k+' must name its frozen complete dist');
+      return realpathSync(value);
+    });
     if(supplied)mkdirSync(out);
     guideTests();
     lane('opening/replay.mjs','--check');
@@ -49,8 +54,8 @@ try {
     lane('bridge.mjs','--check',join(out,'bridge'));
     lane('life/verify.mjs','--full',join(out,'life'));
     lane('interface-samples.mjs','--check');
-    // The browser run uses external Chromium and three frozen dist directories.
-    // REPLAY.md documents the independent browser generator and raw checks.
+    lane('browser/run.mjs',...dists,join(out,'browser'));
+    lane('browser/check.mjs','--check',join(out,'browser'));
   } else if (mode==='--check') {
     guideTests();
     lane('opening/replay.mjs','--check');
@@ -59,6 +64,7 @@ try {
     if(!supplied)lane('bridge.mjs','--emit',join(out,'bridge'));
     lane('bridge.mjs','--check',join(out,'bridge'));
     lane('life/verify.mjs','--check',...(supplied?[join(out,'life')]:[]));
+    if(supplied)lane('browser/check.mjs','--check',join(out,'browser'));
     lane('interface-samples.mjs','--check');
   } else {
     lane('opening/replay.mjs','--negative');
@@ -67,6 +73,7 @@ try {
     if(!supplied)lane('bridge.mjs','--emit',join(out,'bridge'));
     lane('bridge.mjs','--negative',join(out,'bridge'));
     lane('life/verify.mjs','--negative',...(supplied?[join(out,'life')]:[]));
+    if(supplied)lane('browser/check.mjs','--negative',join(out,'browser'),'round2');
   }
   console.log(JSON.stringify({ok:true,mode,retained:supplied||null}));
 } finally {
