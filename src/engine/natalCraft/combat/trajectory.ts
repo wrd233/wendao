@@ -9,7 +9,7 @@ import type { readFittedStudy26 } from '../research/fitted26'
 
 // The production snapshot contains no prices, recipe drafts or V21 save. An innate action is not a forged source.
 export type ChannelBuild=Pick<CraftBuild,'species'|'shape'|'objectId'|'sources'> & {
-  trait?:string; source?:'innate'|'link';link?:string
+  aspect27?:1|2; trait?:string; source?:'innate'|'link';link?:string
   study26?:NonNullable<ReturnType<typeof readFittedStudy26>>
 }
 
@@ -49,7 +49,7 @@ function emit(c:Channel,s:ArenaState,b:ChannelBuild,f:Flight,phase:TracePhase,wh
     at:freezePoint(at),...(enemy&&{enemyAt:freezePoint(enemy)}),amount,why,
     ...(impact&&(b.shape.edge==='wedge'||b.study26?.key==='iron-set'||pinsCast(b))?{pressure25:Object_freeze({poise:impact.poise,broken:impact.broken})}:{})}))
 }
-type InputBeat={target?:ArenaEnemy; from:Point; at:Point; why:string; matched:boolean}
+type InputBeat={target?:ArenaEnemy; from:Point; at:Point; why:string; matched:boolean; release?:number}
 function earliest(s:ArenaState,lo=-Infinity,hi=Infinity) {
   return s[K_hazards][K_filter](h=>!h.barrage&&h.end-s.tick>=lo&&h.end-s.tick<=hi&&touches(h,s[K_player]))
     .sort((a,b)=>a.end-b.end||a[K_source]-b[K_source])[0]
@@ -63,6 +63,23 @@ function beat(s:ArenaState,c:Channel,b:ChannelBuild,hits:readonly ArenaHit[]):In
   // Studies reuse the native carrier opening. They narrow/replace its evidence, not a second attack loop.
   const trigger=study==='seal-pin'?'reflection':study==='gourd-cache'?'reservoir':
     (study==='mirror-turn'||study==='robe-answer')?'rebound':b.shape.trigger
+  // The near mirror needs a real close contact; the still mirror commits to a particular
+  // warning from afar. Both occupy the body's one innate lane, never the borrowed hand.
+  if(b.aspect27 && b.species==='relic_water_mirror'){
+    if(b.aspect27===1){
+      for(const hit of hits){
+        const incoming=hit.kind==='来'&&hit.actual>0||hit.kind==='闪避'
+        if(!incoming&&!(hit.actual>0&&(hit.kind==='极闪'||hit.kind==='化解')))continue
+        const e=ref(incoming?hit.source:hit.target)
+        if(e&&e.hp>0&&inRange(hero,e,3.25))return packet(e,e,'close-counter27')
+      }
+    }else if(s.tick-hero.lastMove>=18){
+      const h=s.hazards.find(h=>h.start===s.tick&&!h.barrage&&distance(hero,h.from)>=3.25&&touches(h,hero))
+      const e=h&&ref(h.source)
+      if(h&&e&&e.hp>0)return {...packet(e,e,'held-cast27'),release:Math.max(s.tick+1,h.end-6)}
+    }
+    return
+  }
   if(study==='iron-set'&&s.tick-hero.lastMove<24)return
   if(trigger==='rebound') {
     const h=hits.find(h=>study==='mirror-turn'?h.intercept26?.objectId===b.objectId:
@@ -146,6 +163,7 @@ function launch(s:ArenaState,c:Channel,b:ChannelBuild,ev:InputBeat,room:number){
     // The native impact rule caps it at remaining poise; this cannot prolong a current opening.
     if(b.study26?.key==='iron-set'){f.arrives+=21; f.pct*=.76; f.poise+=2.7*share; f.radius*=.75}
     if(pinsCast(b)){f.radius*=.72;f.poise+=2.4*share}
+    if(ev.release){f.arrives=ev.release;f.answersThreat=true}
     if(a.edge==='wedge'){const spent=f.pct*.4; f.pct-=spent; f.poise+=spent/7; f.radius*=.78}
     if(a.timing==='counterbeat'&&i===0&&target&&target.id===ev.target?.id)f.answersThreat=true
     emit(c,s,b,f,'launch',ev.why,f.from,target)
@@ -186,7 +204,9 @@ function contact(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight,continues=false)
   // A learned tether attenuates lateral error, never resurrects or follows another body for free.
   const anchor=target&&b[K_shape].tether?
     {x:f.to.x+clamp(target.x-f.to.x,.64),y:f.to.y+clamp(target.y-f.to.y,.64)}:f.to
-  if(pinsCast(b)&&!s.hazards.some(h=>h.source===f.target&&h.start===f.start&&h.end>s.tick)){
+  if((pinsCast(b)||b.aspect27===2&&b.species==='relic_water_mirror')&&
+    (!s.hazards.some(h=>h.source===f.target&&h.start===f.start&&h.end>s.tick)||
+    b.aspect27===2&&s.player.lastMove>=f.start)){
     emit(c,s,b,f,'miss','sealed-window-closed',anchor,target);emit(c,s,b,f,'end','seal-spent',anchor);return anchor
   }
   if(body==='vessel'&&!pinsCast(b)||b.study26?.key==='gourd-cache'){
@@ -211,7 +231,7 @@ function contact(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight,continues=false)
     if(hit)emit(c,s,b,f,'hit',hit.broken?'broke-poise':'real-strike',anchor,target,hit[K_actual],hit)
     const native=b[K_shape][K_payload]==='native'
     if(target.hp>0&&target.role!=='王'){
-      const push=body==='iron'&&distance(target,s[K_player])<=3.6?1.38:
+      const push=b.aspect27===1&&body==='mirror'?2.35:body==='iron'&&distance(target,s[K_player])<=3.6?1.38:
         native&&['bamboo',V_filament,'seal'][K_includes](body)?(body===V_filament||b[K_shape].tether?-.72:1.12):0
       if(push){Object_assign(target,bounded(offset(target,toward(s[K_player],target),push)));c.knots++}
     }

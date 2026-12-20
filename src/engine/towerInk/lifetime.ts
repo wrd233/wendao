@@ -30,8 +30,8 @@ export function readLiveRelics(s:GameState):LiveRelics|undefined {
       out.push({objectId:study.recipientId,species:body,shape:native(CARRIERS[body].triggers[0]),sources:[],study26:study})
     }
   }
-  for(const {id,[K_species]: species,trait} of growth.carriers){
-    if(!isStock(species)||!(stocks[species] as readonly string[])[K_includes](trait))continue
+  for(const {id,[K_species]: species,trait,aspect27} of growth.carriers){
+    if(!isStock(species)||!aspect27&&!(stocks[species] as readonly string[])[K_includes](trait))continue
     const k=species as Species
     const trigger=trait==='stout'?'ward':trait==='swift'||trait==='twin'||trait==='linger'?'return':
       trait==='pin'||trait==='field'?'ward':CARRIERS[k][K_triggers][0]
@@ -39,7 +39,7 @@ export function readLiveRelics(s:GameState):LiveRelics|undefined {
     if(trait==='storm-knot'||trait==='reach')shape.route=V_crossing
     if(trait==='twin')shape[K_branches]=1
     if(trait==='linger')shape.tether=true
-    out.push({[K_objectId]:id,[K_species]:k,[K_shape]: shape,[K_sources]:[],[K_source]:V_innate,trait})
+    out.push({[K_objectId]:id,[K_species]:k,[K_shape]: shape,[K_sources]:[],[K_source]:V_innate,trait,...(aspect27&&{aspect27})})
   }
   for(const link of growth.links){
     const pair=growth.contributors[link];if(!pair)continue
