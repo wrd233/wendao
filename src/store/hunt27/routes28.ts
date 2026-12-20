@@ -34,6 +34,9 @@ function row(subject:string,k:string,source:string,target:keyof typeof target28,
    facts:{source,target:system,guide,available,reason:available?'ready':reason??'closed',...facts},
    actions:[{id:action+':'+rid,kind:action,enabled:available,...(!available&&{reason:reason??'closed'}),...(confirm&&{confirm:true})}]};
 }
+const manualTerms28=(s:HuntHost27)=>({
+ requiresManual:true,manualSelected:!s.towerInk.auto,inputWitness:'native-manual-input',
+});
 function speciesRows28(s:HuntHost27,k:Stock,subject:string,detail:boolean):HuntRow28[]{
  const result:HuntRow28[]=[],exact=towerRelicFloor(k),mat=ore[k],ledger=readLifetime(s);
  const originals=ledger.items.filter(o=>o.species===k), held=originals.filter(body23),current=subject===k?undefined:originals.find(o=>o.id===subject);
@@ -46,10 +49,14 @@ function speciesRows28(s:HuntHost27,k:Stock,subject:string,detail:boolean):HuntR
  if(exact){
   const status=readRecovery27(s,exact,k).status,f=exact===4&&eligibleMissedFourth(s)?5:exact;
   const legal=status==='frontier'||status==='recoverable',cap=legal?readHuntCapacity27(s,f):null;
-  const why=legal?(cap?.canAccept?null:'original-capacity'):status==='unproven'?'legacy-unknown':
+  // The fifth knife comes from the normal frontier on a win (even assisted). After
+  // crossing it, an unpaid first manual crown is a separate native admission rule.
+  const manual=k==='relic_iron_cleaver'&&status==='recoverable';
+  const why=legal?(cap?.canAccept?manual&&s.towerInk.auto?'manual-input-required':null:'original-capacity'):status==='unproven'?'legacy-unknown':
     status==='paid'||status==='held'?'entitlement-exhausted':'gate-locked';
   result.push(row(subject,k,'dated','tower',why===null,why,{...brief,stage:status,availableAtFloor:exact,sourceFloor:f,
-   enemy:towerRegion(f).enemy,firstOnly:true,repeatOriginal:false,minBodiesOnWin:why===null?1:0,
+   enemy:towerRegion(f).enemy,...(manual&&manualTerms28(s)),firstOnly:true,repeatOriginal:false,minBodiesOnWin:why===null&&!manual?1:0,
+   ...(manual&&{minBodiesOnQualifiedWin:why===null?1:0}),
    count:why===null?1:0,cost:0,costUnit:'stones',nextFloor:s.bestTowerWave+1,
    ...(cap&&{capacityFree:cap.free,capacityRequired:cap.required}),risk:'must-win-and-save'},f));
  }else result.push(row(subject,k,'birth','gear',held.length>0,held.length?null:'no-held-body',
@@ -57,10 +64,13 @@ function speciesRows28(s:HuntHost27,k:Stock,subject:string,detail:boolean):HuntR
  if(!detail)return result;
  for(const kind of fieldKinds28){
   const q=quoteTrail28(s,k,kind),pills=inkMedicine(s,q.floor).spent;
-  result.push(row(subject,k,kind,'tower',q.ready,q.reason,{...brief,stage:q.branch,clue:q.clue,enemy:q.enemy,
+  const manual=kind==='reunion'&&k==='relic_iron_cleaver'&&q.ready;
+  const needsMode=manual&&s.towerInk.auto;
+  result.push(row(subject,k,kind,'tower',q.ready&&!needsMode,needsMode?'manual-input-required':q.reason,
+   {...brief,...(manual&&manualTerms28(s)),stage:q.branch,clue:q.clue,enemy:q.enemy,
    cost:q.seconds,costUnit:'earned-patrol-seconds',patrolProgress:q.progress,...(q.seconds&&{expiresInSeconds:300-q.progress}),
    forgoneAtFullCycleStones:q.forgoneStones,forgoneAtFullCycleDao:q.forgoneDao,fullCycleSeconds:300,
-   count:1,skilledMax:q.seconds?2:3,pillsOnLaunch:pills.join(','),repeat:q.branch==='earned-patrol',
+   count:manual?0:1,...(manual&&{countOnQualifiedWin:1}),skilledMax:q.seconds?2:3,pillsOnLaunch:pills.join(','),repeat:q.branch==='earned-patrol',
    risk:'lose-battle-time-and-consumed-pills',nextFloor:s.bestTowerWave+1},q.floor,'','track',q.seconds>0));
  }
  for(const method of ['field','directed'] as const){
@@ -73,8 +83,10 @@ function speciesRows28(s:HuntHost27,k:Stock,subject:string,detail:boolean):HuntR
  const source=readRelicSources27(s,k)!;
  for(const r of source.sources){
    if(r.channel==='dated'||r.channel==='birth'||r.channel.startsWith('smith-'))continue;
-   const yes=['available','opportunity','recoverable'].includes(r.state);
-   const why=yes?null:r.state==='paid'||r.state==='held'?'entitlement-exhausted':
+   const manual=r.channel==='manual-king';
+   const nativeOpen=['available','opportunity','recoverable'].includes(r.state);
+   const yes=nativeOpen&&(!manual||!s.towerInk.auto);
+   const why=yes?null:nativeOpen&&manual?'manual-input-required':r.state==='paid'||r.state==='held'?'entitlement-exhausted':
     r.state==='unproven'?'legacy-unknown':r.gate?.blocked==='original-capacity'?'original-capacity':'gate-locked';
    const where=r.channel.startsWith('arena-')?'arena':r.channel==='synthesis'?'codex':
     ['market-draw','shard-exchange'].includes(r.channel)?'market':r.channel==='bazaar-stock'?'bazaar':
@@ -84,12 +96,15 @@ function speciesRows28(s:HuntHost27,k:Stock,subject:string,detail:boolean):HuntR
    const native=r.gate??{},key=['objectId','questId','eventId','recipeId','optionId','sku'].map(n=>native[n])
      .find(v=>typeof v==='string'),channelKey=String(key??r.enemy??r.floor??'');
    if(subject!==k&&typeof native.objectId==='string'&&native.objectId!==subject)continue;
-   result.push(row(subject,k,r.channel,where,yes,why,{...brief,stage:r.state,
-     sourceAction:r.action,...(key!==undefined&&{binding:String(key)}),...(r.enemy&&{enemy:r.enemy}),...(r.probability!==null&&{conditionalProbability:r.probability}),
+   result.push(row(subject,k,r.channel,where,yes,why,{...brief,...(manual&&manualTerms28(s)),stage:r.state,
+     sourceAction:r.action,...(key!==undefined&&{binding:String(key)}),...(r.enemy&&{enemy:r.enemy}),...(r.probability!==null&&(manual?{conditionalProbabilityOnManualWin:r.probability}:{conditionalProbability:r.probability})),
      ...(r.cost&&Object.fromEntries(Object.entries(r.cost).map(([n,v])=>['cost.'+n,v]))),
      risk:r.channel==='sweep'?'opportunity-not-a-certain-drop':r.channel.startsWith('arena-')?'full-eligible-victory':'native-conditions',
      repeatsExactOriginal:false,...(r.channel.startsWith('arena-')&&{realmGate:ARENA_UNLOCK_REALM})},r.floor,channelKey));
  }
+ if(s.bestTowerWave>=5&&result.some(r=>r.facts.reason==='manual-input-required'))
+  result.push(row(subject,k,'prepare-manual','tower',true,null,{...manualTerms28(s),cost:0,costUnit:'stones',count:0,
+   controlAttribute:'data-tower',controlValue:'options',nextControlValue:'auto',risk:'navigation-only'},5));
  result.push(...materialRows(s,subject,k,mat,source.materialSources,source.arenaMaterials));
  for(const current of (subject===k?originals:originals.filter(o=>o.id===subject))){
    const worn=Object.values(ledger.slots).find(uid=>uid&&uid!==current.id);
@@ -156,7 +171,7 @@ export function readHuntRoutes28(s:HuntHost27,subject?:string){
  // Stable, exact row dependencies. Do not copy every UI/constant word into an O(n*string) revision.
  // The query is re-derived on act; key resource swaps must invalidate a quote even if it stays affordable.
  const revision=JSON.stringify([s.saveEpoch,s.reincarnationCount,s.ascensionCount,s.saveStatus,s.towerInk.bouts,
-   s.bestTowerWave,s.realmIndex,s.spiritStones,s.herbs,s.pendingDestinyChoices.length,!!s.tribulation,!!s.refiningTrial,
+   s.bestTowerWave,s.towerInk.auto,s.realmIndex,s.spiritStones,s.herbs,s.pendingDestinyChoices.length,!!s.tribulation,!!s.refiningTrial,
    !!s.ascensionTrial,s.relicLifetime?.rev??0,...rows.map(r=>[r.id,r.objectId,r.floor,r.actions[0].enabled,
     r.facts.reason,r.facts.stage,r.facts.observed,r.facts.count,r.facts.patrolProgress,r.facts.remainingSeconds,
     r.facts.conditionalProbability,r.facts['cost.stones'],r.facts.cost,r.facts.target,r.facts.guide])]);
