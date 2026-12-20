@@ -1,5 +1,6 @@
 import { HERB_MAP } from '../data/herbs';
 import { computeDerivedStats } from './modifierEngine';
+import { REALMS } from '../data/realms';
 import { RETREAT_INTENTS } from '../data/balance';
 import { getTowerSegment } from '../data/roguelike';
 import { RELIC_MAP } from '../data/relicsAndTechniques';
@@ -74,8 +75,11 @@ export function diagnoseOfflineReturn(
     ? { label: '用异变灵草试药', targetSystem: 'alchemy', guideTarget: 'alchemy-experiment' }
     : { label: '查看异变灵田', targetSystem: 'cave' });
   if (summary.starPointsGained > 0) discovery.push({ label: '分配新悟道点', targetSystem: 'talents' });
+  // A return can be profitable and still have no discretionary stones:
+  // the locked breakthrough reserve is not the budget for an optional sink.
+  const spare = after.spiritStones - (REALMS[after.realmIndex].breakthroughReq.spiritStones ?? 0);
   const canWarm = after.realmIndex >= 2 && summary.spiritStonesGained > 0 &&
-    after.spiritStones >= sinkLevelCost('leyline', after.leylineLevel);
+    spare >= sinkLevelCost('leyline', after.leylineLevel);
   const canForge = after.realmIndex >= 3 && summary.relicEssenceGained > 0 &&
     after.relicEssence >= sinkLevelCost('swordVault', after.swordVaultLevel);
   const canInsight = needsPower && summary.spiritGained > 0 && wave !== null && wave % 5 === 0 && buyBossInsight(after, 'tower', wave);
@@ -100,7 +104,7 @@ export function diagnoseOfflineReturn(
     primaryAction = { kind: 'sect_urgent', label: '亲临破局', targetSystem: urgent,
       guideTarget: urgent === 'sect' ? after.sectInvasion ? 'sect-defense' : 'sect-manifest' : 'clone-rescue' };
   } else if (missing.length <= 2 && caveGate &&
-      summary.spiritStonesGained > 0 && (canWarm || after.spiritStones >= caveBuildCost(after, 'herb_plot'))) {
+      summary.spiritStonesGained > 0 && (canWarm || spare >= caveBuildCost(after, 'herb_plot'))) {
     headline = '大境在望 · 阵眼待补';
     subline = `洞府聚灵每秒 ${caveGate.current.toFixed(1)} / ${caveGate.required}`;
     primaryAction = { kind: 'major_gate_actionable', label: '前往洞府补阵', targetSystem: 'cave',
