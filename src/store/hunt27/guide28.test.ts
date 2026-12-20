@@ -94,6 +94,25 @@ describe('V8-28A: isolated synchronous read and checked scene actions',()=>{
     expect(await api.act({q,revision:v.revision,rowId:r.id,actionId:r.actions[0].id})).toEqual({ok:true,target:'combat',floor:4,objectId:earned!.id});
     expect(localStorage.getItem(SAVE_KEY)).toBe(bytes);
   });
+  it('forecasts the same unfinished opening step after a native return and its dismissal',()=>{
+    for(let i=0;i<200&&get().qi<140;i++) get().manualMeditate();
+    get().unlockMeridian('qi_1');
+    const setup=get().beginInk(plan,1,'chosen')!;
+    expect(get().launchInk(setup)).toBe(true);
+    expect(get().settleInk(setup,runInkDuel(setup))).toBe(true);
+    const since=get().lastSavedAt;
+    vi.spyOn(Date,'now').mockReturnValue(since+600_000);
+    get().resumeFromBackground(since);
+    expect(get().pendingOfflineSummary?.elapsedSec).toBe(600);
+    const api=create28(host), before=localStorage.getItem(SAVE_KEY);
+    const preview=api.read({view:'after'}).rows.filter(r=>r.kind==='next');
+    expect(preview).toHaveLength(1);
+    expect(preview[0].facts).toMatchObject({reason:'try-tower',target:'combat',afterDismiss:true});
+    get().dismissOfflineSummary();
+    const opened=api.read({view:'next'}).rows[0];
+    expect(opened.facts).toMatchObject({reason:preview[0].facts.reason,target:preview[0].facts.target});
+    expect(localStorage.getItem(SAVE_KEY)).toBe(before);
+  });
   it('does not surface a result when quota refuses the native settlement',()=>{
     host.setState({unlockedSystems:[...new Set([...get().unlockedSystems,'combat' as const])]});
     const {read}=create28(host);

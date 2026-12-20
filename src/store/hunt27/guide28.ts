@@ -98,7 +98,7 @@ function towerAfter(s: State, a: Accepted, q: Query28): Row28[] {
   ];
 }
 
-function offlineAfter(s: State, q: Query28): Page28 {
+function offlineAfter(s: State, q: Query28, opening: ReturnType<typeof readOpening28> | null): Page28 {
   if (q.eventId || q.floor || q.objectId || !s.pendingOfflineSummary) return {rows:[]};
   const report = offlineReturnFacts(s);
   if (!report.ledger) return {rows:[]};
@@ -109,8 +109,11 @@ function offlineAfter(s: State, q: Query28): Page28 {
     if (x.kind === 'tower-record') rows.push({id:'return:tower-record',kind:'reward',floor:x.to,
       facts:{source:x.origin,observed:x.kind,available:true,count:x.to-x.from,from:x.from,to:x.to},actions:[]});
   }
-  const d = nextAction(s,{source:'offline'}).primary;
-  if (d && d.status!=='complete') rows.unshift(nextRow(d,{source:'offline'}));
+  // During the opening use precisely the same decision as the mountain after
+  // the receipt closes; a claimable old step must not displace the current lesson.
+  const sameOpening = opening?.decision?.target.kind==='opening' ? opening.decision : null;
+  const d = sameOpening ?? nextAction(s,{source:'offline'}).primary;
+  if (d && d.status!=='complete') rows.unshift(nextRow(d,{source:'offline',afterDismiss:true}));
   return {rows};
 }
 
@@ -129,7 +132,8 @@ export function create28(host: Host, observation?: () => OnboardingEvents | unde
       return {rows:q.floor?p.rows.filter(r=>r.floor===q.floor):p.rows,scope:p.revision};
     }
     if (q.view==='after') {
-      if (s.pendingOfflineSummary && !q.eventId) return offlineAfter(s,q);
+      if (s.pendingOfflineSummary && !q.eventId) return offlineAfter(s,q,
+        readOpening28({...s,pendingOfflineSummary:null},observation?.(),host.getState));
       const a = readAcceptedTower28(s);
       return {rows:a?towerAfter(s,a,q):[],scope:a?.eventId};
     }
