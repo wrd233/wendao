@@ -19,6 +19,11 @@ function worldHash(tr){
 }
 export function checkRow(r,{k,seed,policy,dir},external=true){
  invariant(r.seed===seed&&r.policy===policy&&r.length===k,'manifest-route-identity')
+ if(policy==='hunter')invariant(r.smithAuthority==='native-price-v2','obsolete-controller-inventory-as-scarcity')
+ for(const e of r.events.filter(z=>z.k==='optional-actual-smith')){
+   invariant(e.ok&&e.b[0]-e.a[0]===e.fee&&e.fee>0&&e.stock[0]-e.stock[1]===e.units&&e.units>0&&e.a[0]>=e.reserve&&e.duplicateNoWrite,'smith-not-paid-or-spent-reserve')
+   invariant(r.awards.some(a=>a.id===e.id&&a.species===e.species&&a.source==='smith:field:'+e.serial),'smith-not-original')
+ }
  const i=seeds.indexOf(seed),h=k==='long'?30*D:2*H
  invariant(r.split===i%3&&r.horizon===h&&r.views.at(-1)?.ms===h,'visit-or-horizon-mismatch')
  invariant(r.births.seedTime===1790000000000+53000*seed&&r.births.world===worldHash(r.births.terrain),'world-not-native-terrain')
@@ -48,16 +53,26 @@ export function checkRow(r,{k,seed,policy,dir},external=true){
    const bytes=dezip(join(dir,x.file)),s=JSON.parse(bytes);invariant(x.sha===digest(bytes),'snapshot-sha')
    invariant(s.schemaVersion===21&&s.lastSavedAt===r.births.seedTime+x.ms&&s.realmIndex===x.room&&s.realmSubStage===x.sub&&s.bestTowerWave===x.floor&&s.spiritStones===x.wallet[0]&&s.ascensionCount===x.asc&&s.reincarnationCount===x.reb,'snapshot-native-ledger')
  }
- const first=r.awards[0],u=r.trials.find(t=>t.better),seen=new Set();let dupe=0,ord=0,maxOrd=0,rare=0
+ const first=r.awards[0],u=r.trials.find(t=>t.better),seen=new Set();let dupe=0,ord=0,maxOrd=0,rare=0,highest=0,notHighest=0,maxWithoutHigh=0,maxHuntNoOriginal=0,dryHunt=0
  for(const a of r.awards){
    invariant(a.source!=='unknown'&&Number.isInteger(a.aspect)&&a.aspect>=0&&a.aspect<=2,'unknown-award-origin')
    const id=[a.life,a.species].join(':');if(seen.has(id))dupe++;seen.add(id)
+   if(a.aspect===2){highest++;notHighest=0}else{notHighest++;maxWithoutHigh=Math.max(maxWithoutHigh,notHighest)}
    if(a.aspect){rare++;ord=0}else{ord++;maxOrd=Math.max(maxOrd,ord)}
  }
+ for(const a of r.attempts)if(a.first.length)dryHunt=0;else{dryHunt++;maxHuntNoOriginal=Math.max(maxHuntNoOriginal,dryHunt)}
+ const early=[5,10,20,120].map(m=>{const at=m*60000,v=r.views.find(v=>v.ms===at);return [m,v?.room??null,v?.floor??null,v?.manualFloor??null,r.awards.filter(x=>x.ms<=at).length,r.trials.filter(x=>x.ms<=at&&x.better).length]})
  const retries=[],fails=r.fights.filter(z=>!z.won)
  for(const [j,f] of r.fights.entries())if(!f.won){
    const z=r.fights.slice(j+1).find(x=>x.requested===f.requested);if(z)retries.push([z.startMs-f.tickAt,Math.max(0,z.activeAt-f.activeAt-(f.tickAt-f.startMs)),z.launch.stones,z.won,f.requested,z.ticks])
  }
+ const settledSide=r.events.filter(e=>e.k==='accepted-hunt'||e.k==='accepted-new-hunt')
+ invariant(r.attempts.length===settledSide.length,'hunt-not-in-accepted-stream')
+ for(const [i,a] of r.attempts.entries()){
+   const e=settledSide[i];invariant(Object.keys(a).every(k=>compact(e[k])===compact(a[k]))&&a.result[1]>0,'hunt-not-in-accepted-stream')
+   if(e.k==='accepted-new-hunt')invariant(['reunion','countermarch','king-trail'].includes(a.intent)&&[0,225].includes(a.quotedCost)&&a.action==='track','unbound-hunt-offer')
+ }
+ const detailed=sig([bare,r.fights.map(f=>[f.enemy,f.requested,f.won,f.ticks,f.left,f.enemyHp,f.launch]),r.attempts.map(a=>[a.id,a.d,a.held,a.result,a.first,a.quotedCost??null,a.pre?.stock??null,a.post?.stock??null])])
  const acts=r.events.filter(e=>e.k==='accepted-new-hunt'),src={}
  for(const a of acts){const x=src[a.intent]??=[0,0,0];x[0]++;x[1]+=Number(a.result[0]);x[2]+=a.post.stock-a.pre.stock}
  const decision=r.events.find(z=>z.k==='voluntary-return')
@@ -65,23 +80,26 @@ export function checkRow(r,{k,seed,policy,dir},external=true){
    const met=r.fights.find(z=>z.tag==='actually-met-second-life'),upper=r.fights.find(z=>z.tag==='upper-before-life2'&&z.won);
    invariant(!!decision&&!!upper&&!!met&&met.tickAt===r.second&&met.requested===1&&upper.requested>=101&&r.end.reb>=1&&!!r.marks['1:11:0'],'missing-actual-second-life')
  }
- return {seed,policy,horizon:k,split:r.split,world:r.births.world,terrain:sig(r.births.terrain),event:normalized,bare,
-   foundation:r.marks['1:2:0']??null,firstMajor:r.marks['1:1:0']??null,asc:r.marks['1:11:0']??null,second:r.second,active:r.active,
+ return {seed,policy,horizon:k,split:r.split,world:r.births.world,terrain:sig(r.births.terrain),event:sig([normalized,detailed]),bare:detailed,bareR1:bare,
+   foundation:r.marks['1:2:0']??null,firstMajor:r.marks['1:1:0']??null,realm4:r.marks['1:4:0']??null,realm6:r.marks['1:6:0']??null,realm10:r.marks['1:10:0']??null,asc:r.marks['1:11:0']??null,second:r.second,active:r.active,
    firstBody:first?.ms??null,firstUseful:u?.ms??null,firstUsefulId:u?.species??null,trialCount:r.trials.length,equips:r.trials.filter(x=>x.better).length,
    fights:r.fights.length,hunts:r.attempts.length,targets:r.attempts.filter(a=>a.result[0]).length,awards:r.awards.length,tower:r.awards.filter(a=>a.source.startsWith('tower:')).length,smith:r.awards.filter(a=>a.source.startsWith('smith:')).length,
-   rare,dupe,maxOrd,tail:ord,fails:fails.length,retries,src,returns:l.filter(x=>x.event==='return').length,
+   rare,highest,maxWithoutHigh,notHighest,maxHuntNoOriginal,early,dupe,maxOrd,tail:ord,fails:fails.length,retries,src,returns:l.filter(x=>x.event==='return').length,
    rawSHA:external?digest(dezip(join(dir,'row.json.gz'))):undefined,saves:r.snapshots.map(e=>e.sha),
    cutoff:r.views.filter(v=>v.ms===8*D)[0]??null,end:r.end}
 }
 function group(rs){
  const as=(k)=>rs.map(r=>r[k]),s=k=>sum(as(k)),retry=rs.flatMap(r=>r.retries),n=rs.length
+ const high=rs.slice().sort((a,b)=>b.maxWithoutHigh-a.maxWithoutHigh||b.notHighest-a.notHighest||a.seed-b.seed).slice(0,Math.ceil(.05*n))
  const tails=rs.slice().sort((a,b)=>b.maxOrd-a.maxOrd||b.tail-a.tail||a.seed-b.seed).slice(0,Math.ceil(.05*n))
  return {n,distinctWorld:new Set(as('world')).size,distinctEvents:new Set(as('event')).size,distinctSeedlessEvents:new Set(as('bare')).size,
-   ms:Object.fromEntries(['firstMajor','foundation','firstBody','firstUseful','asc','second','active'].map(k=>[k,qs(as(k))])),
-   signed:ranges(['fights','hunts','targets','returns','awards','tower','smith','rare','trialCount','equips','dupe','fails']),
+   ms:Object.fromEntries(['firstMajor','foundation','realm4','realm6','realm10','firstBody','firstUseful','asc','second','active'].map(k=>[k,qs(as(k))])),
+   signed:ranges(['fights','hunts','targets','returns','awards','tower','smith','rare','highest','trialCount','equips','dupe','fails']),
    perLifeSpeciesRepeatFraction:s('awards')===0?null:s('dupe')/s('awards'),
-   dry:{definition:'all actually issued observed six-family originals, native or paid; terminal no-drop censor is separate',zeroDraws:rs.filter(r=>!r.awards).length,noAspectYet:rs.filter(r=>!r.rare).length,maxConsecutiveOrdinary:qs(as('maxOrd')),worst5pct:tails.map(r=>[r.seed,r.maxOrd,r.awards,r.rare,r.tail])},
+   opportunities:{maxDrawsPerLife:Math.max(0,...as('awards')),observedDraws:qs(as('awards')),issuedMarkedPerWorld:qs(as('rare')),repeatPerWorld:qs(as('dupe'))},
+   dry:{definition:'all actually issued observed six-family originals, native or paid; terminal no-drop censor is separate',zeroDraws:rs.filter(r=>!r.awards).length,noAspectYet:rs.filter(r=>!r.rare).length,maxConsecutiveOrdinary:qs(as('maxOrd')),worst5pct:tails.map(r=>[r.seed,r.maxOrd,r.awards,r.rare,r.tail]),noHighestYet:rs.filter(r=>!r.highest).length,maxWithoutHighest:qs(as('maxWithoutHigh')),worst5pctNoHighest:high.map(r=>[r.seed,r.maxWithoutHigh,r.awards,r.highest,r.notHighest]),longestHuntWithoutOriginal:qs(as('maxHuntNoOriginal'))},
    reversalsOnRetriedFloor:{observed:retry.length,wins:retry.filter(z=>z[3]).length,chosenWaitMs:qs(retry.map(z=>z[0])),otherActiveMs:qs(retry.map(z=>z[1])),launchStones:qs(retry.map(z=>z[2]))},
+   early:[5,10,20,120].map((m,i)=>{const z=rs.map(r=>r.early[i]);return {min:m,observed:z.filter(x=>x[1]!==null).length,atLeastOneBody:z.filter(x=>x[4]>0).length,atLeastOnePositiveTrial:z.filter(x=>x[5]>0).length,atLeastOneManualWin:z.filter(x=>x[3]>0).length,recordFloor:qs(z.map(x=>x[2]))}}),
    newSource:rs.reduce((out,r)=>{for(const [k,v] of Object.entries(r.src)){const o=out[k]??=[0,0,0];v.forEach((n,j)=>o[j]+=n)}return out},{}),
    absence:[0,1,2].map(split=>{const g=rs.filter(x=>x.split===split);return [split,g.length,g.filter(x=>x.asc!=null).length,g.filter(x=>x.second!=null).length]})}
  function ranges(ks){return Object.fromEntries(ks.map(k=>[k,s(k)]))}
@@ -115,14 +133,47 @@ export function audit(out,{quick=false,versions=['base','candidate'],checkAgains
        const bmed=q(x.map(r=>r.foundation),.5),cmed=q(y.map(r=>r.foundation),.5)
        y.forEach((r,i)=>{if(r.fights!==x[i].fights||r.event!==x[i].event||r.hunts!==x[i].hunts)any.push(r.seed)})
        result.pair[k][p]={n:x.length,changed:any.length,seedsChanged:any,deltaFoundationMs:qs(foundation),medianRelative:bmed&&cmed!=null?cmed/bmed-1:null,heldOut:x.filter(r=>seeds.indexOf(r.seed)%4===3).length}
-       if(p==='main')invariant(bmed&&cmed&&cmed<=bmed*1.1,'main-median-breakthrough-regressed')
+       if(p==='main')for(const stage of k==='short'?['firstMajor','foundation']:['firstMajor','foundation','realm4','realm6','realm10','asc']){
+         const m0=q(x.map(r=>r[stage]),.5),m1=q(y.map(r=>r[stage]),.5);invariant(m0&&m1&&m1<=m0*1.1,'main-median-breakthrough-regressed:'+stage)
+       }
      }
    }
  }
  const manifest=Object.entries(data).flatMap(([v,o])=>Object.values(o).flatMap(rs=>rs.map(r=>({version:v,kind:r.horizon,seed:r.seed,policy:r.policy,row:r.rawSHA,saves:r.saves}))))
  const bytes=compact(manifest),sha=digest(bytes);result.manifestSHA=sha
  if(checkAgainst){const saved=JSON.parse(readFileSync(checkAgainst));invariant(compact(result)===compact(saved),'published-summary-does-not-match-raw')}
- return {result,manifest}
+ return {result,manifest,data}
+}
+// Always recompute all stored percentiles/counts from per-world reduced facts, even without the downloadable large ledgers.
+export function compactCheck(data,s){
+ const manifest=[]
+ for(const ver of ['base','candidate']){
+  for(const k of ['short','long']){
+   const a=data[ver][k],claimed=s.versions[ver].strategies[k],n=k==='short'?128:32
+   invariant(a.length===n*4,'compact-cohort-count')
+   for(const [i,x] of a.entries()){
+    invariant(x.seed===seeds[Math.floor(i/4)]&&x.policy===strategies[i%4]&&x.horizon===k,'compact-strata')
+    if(i%4)invariant(a[i-i%4].world===x.world&&a[i-i%4].terrain===x.terrain,'compact-unpaired-world')
+    invariant(ver==='base'||data.base[k][i].terrain===x.terrain,'compact-different-baseline')
+    invariant(typeof x.rawSHA==='string'&&x.rawSHA.length===64&&x.saves.length===(k==='short'?0:5),'compact-missing-full-evidence-reference')
+    manifest.push({version:ver,kind:x.horizon,seed:x.seed,policy:x.policy,row:x.rawSHA,saves:x.saves})
+   }
+   for(const p of strategies){
+    const rows=a.filter(v=>v.policy===p),m=a.filter(v=>v.policy==='main'),holdout=rows.filter(r=>seeds.indexOf(r.seed)%4===3)
+    const rebuilt={...group(rows),holdout:group(holdout),delayVsOwnMainMs:qs(rows.map((r,j)=>r.foundation!=null&&m[j].foundation!=null?r.foundation-m[j].foundation:null))}
+    invariant(new Set(rows.map(x=>x.world)).size===n,'compact-labels-not-independent')
+    invariant(compact(rebuilt)===compact(claimed[p]),'compact-recomputed-statistics')
+    if(ver==='candidate'){
+      const old=data.base[k].filter(x=>x.policy===p),changed=rows.filter((r,i)=>r.fights!==old[i].fights||r.event!==old[i].event||r.hunts!==old[i].hunts).map(r=>r.seed)
+      const med=q(old.map(r=>r.foundation),.5),cmed=q(rows.map(r=>r.foundation),.5)
+      const pair={n,changed:changed.length,seedsChanged:changed,deltaFoundationMs:qs(rows.map((r,i)=>r.foundation!=null&&old[i].foundation!=null?r.foundation-old[i].foundation:null)),medianRelative:med&&cmed!=null?cmed/med-1:null,heldOut:holdout.length}
+      invariant(compact(pair)===compact(s.pair[k][p]),'compact-paired-results')
+    }
+   }
+  }
+ }
+ invariant(digest(compact(manifest))===s.manifestSHA,'compact-all-raw-hashes')
+ return manifest
 }
 if(process.argv[1]?.endsWith('/audit.mjs')){
  const [arg,...flags]=process.argv.slice(2),out=resolve(arg),quick=flags.includes('--quick'),versions=flags.includes('--base')?['base']:flags.includes('--candidate')?['candidate']:['base','candidate'],checkAgainst=flags.includes('--against')?flags[flags.indexOf('--against')+1]:null

@@ -70,7 +70,7 @@ export async function campaign({seed,policy,length,source,binary,out}){
    const i=floors.indexOf(d);if(i<0||d>upper)return 0
    const id=target[i],held=g.readLifetime(s).items.some(o=>fullHeld(o)&&o.species===id), intent=held?'encounter':'first'
    // Only decisions based on *visible* current quotes. The unchanged control lacks this scene import.
-   if(g.readHuntRoutes28){
+   if(g.readHuntRoutes28&&!process.env.LIFE28_DECLINE_FIELDS){
      const offers=g.readHuntRoutes28(s,id).rows.filter(x=>x.actions.some(a=>a.kind==='track'&&a.enabled))
      const row=['reunion','countermarch','king-trail'].map(k=>offers.find(o=>o.facts.source===k)).find(Boolean)
      if(row){
@@ -85,7 +85,7 @@ export async function campaign({seed,policy,length,source,binary,out}){
          result:bits(r),first:nowAfter.map(o=>[o.id,o.species])}
        event('accepted-new-hunt',a);attempts.push(a)
        // Equally optional use of the native 27 smith, with exactly the same budget rule as the control.
-       if(held&&dedicated&&r.won){assert(h.track(id,intent));forge()}
+       if(held&&dedicated&&r.won)forge()
        return 1
      }
    }
@@ -97,10 +97,18 @@ export async function campaign({seed,policy,length,source,binary,out}){
    if(held&&dedicated&&r.won)forge()
    return 1
    function forge(){
-     const q=h.previewForge({method:'field',keep:'all'});if(q.ok&&q.breakthroughBudget.remaining>=q.breakthroughBudget.required){
-       const b=money(get()),done=q.confirm(true);event('optional-actual-smith',{ok:done.ok,material:q.cost.material,b,a:money(get()),units:q.cost.units})
-       if(done.ok){const same=get();assert(!q.confirm(true).ok);assert.equal(get(),same)}
-     }
+     // Old 27 scene tickets do not belong to a separately signed 28 hunt; both arms
+     // use the same existing original smith, not a second encounter or an invented award.
+     const prior=get(),q=w.api.previewOriginalAction23({type:'growth',action:{kind:'smith',species:id,method:'field',keep:'all'}})
+     const reserve=g.REALMS[prior.realmIndex]?.breakthroughReq.spiritStones??0
+     if(!q.ok||prior.spiritStones+q.preview.wallet.stones<reserve){event('declined-native-smith',{id,reason:q.ok?'breakthrough-reserve':q.reason,reserve});return}
+     assert(q.preview.reveal==='on-commit'&&q.preview.wallet.herbs.length===1)
+     const [mat,delta]=q.preview.wallet.herbs[0],fee=-q.preview.wallet.stones,b=money(prior)
+     const done=w.api.commitOriginalAction23(q.ticket,{deliberate:true});assert(done.ok)
+     const after=get(),serial=after.relicLifetime.smith.n,o=after.relicLifetime.items.find(x=>x.source==='smith:field:'+serial)
+     assert.equal(prior.spiritStones-after.spiritStones,fee);assert.equal((after.herbs[mat]??0)-(prior.herbs[mat]??0),delta);assert(o&&o.species===id)
+     const disk=localStorage.getItem(g.SAVE_KEY),again=w.api.commitOriginalAction23(q.ticket,{deliberate:true});assert(again.ok&&again.duplicate);assert.equal(localStorage.getItem(g.SAVE_KEY),disk)
+     event('optional-actual-smith',{ok:true,id:o.id,species:id,material:mat,units:-delta,fee,reserve,b,a:money(after),stock:[prior.herbs[mat]??0,after.herbs[mat]??0],serial,duplicateNoWrite:true})
    }
  }
  const split=idx%3
@@ -138,7 +146,7 @@ export async function campaign({seed,policy,length,source,binary,out}){
  const shape=chosen.map(x=>[x.event,x.stage,x.floor,x.requested??null,x.won??null,x.ticks??null,x.available?.herbs??null,x.delta.stones??0])
  const bare=sha([awards.map(a=>[a.species,a.source,a.aspect,a.innate]),shape])
  const normalized=sha([initialTerrain,shape,awards.map(a=>[a.species,a.aspect,a.innate])])
- const row={seed,policy,length,split,horizon,births,marks,visits:visitNo,active:clock().active,end,gaps,awards,trials,attempts,views,snapshots,
+ const row={seed,policy,length,...(policy==='hunter'&&{smithAuthority:'native-price-v2',fieldPreference:process.env.LIFE28_DECLINE_FIELDS?'decline':'available'}),split,horizon,births,marks,visits:visitNo,active:clock().active,end,gaps,awards,trials,attempts,views,snapshots,
    fingerprints:{naturalAndEvents:normalized,actionsNoSeedsOrClock:bare},second:lastAsc||null,events:evt,ledger:trace,fights:w.history}
  pack(join(out,'row.json.gz'),row)
  return row

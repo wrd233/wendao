@@ -79,6 +79,10 @@ for(const arm of ['keep','equip']){
  ub.push({arm,enemy:digest(JSON.stringify(e.enemy)),real,useCredit:to-from,afterSHA:digest(disk.get(g.SAVE_KEY))})
 }
 assert.equal(ub[0].enemy,ub[1].enemy)
+const birth=1790000000000+53000*17;time=birth;const newborn=g.serializeSave(g.createInitialState(birth),birth)
+mount(newborn);const noOwnerFresh=wake(30*D)
+mount(raw);const noOwnerEarned=wake(30*D)
+const passive={description:'two parallel thirty-day real unattended returns, no owner visits between',fresh:noOwnerFresh,earned:noOwnerEarned}
 const firstUse={sourceSHA:digest(u.raw),earnedMs:u.ms,floor:u.floor,id:u.id,species:u.species,actual:ub}
-writeFileSync(join(dir,'results.json'),JSON.stringify({ret,gate,retry,firstUse},null,2)+'\n')
+writeFileSync(join(dir,'results.json'),JSON.stringify({ret,gate,retry,firstUse,passive},null,2)+'\n')
 console.log(JSON.stringify({profiles:ret.length,gate:gate.old.join('.')+'>'+gate.next.join('.'),retry}))
