@@ -29,7 +29,7 @@ if (primary && link) {
 | --- | --- | --- |
 | `next` | 空查询返回零或一个 `next`。吐纳例如 `target=meridian, guide=dantian, reason=first-breath`。开局后可有章赏、破境、其他合法事实。 `phase` 和 `map/rank/idle/track` 为注意力优先级，不是永久解锁。 | `[data-guide="dantian"]`，`meridian-<实际节点>`，`tower-enter`，`gear-inspect`；若有 `sheet=combat:prepare` 显式开备战，再用精确 `controlAttribute/controlValue/controlFor` 指装备，不假定它已挂载。无 scene 的章卷用 `shell:story`。 |
 | `hunt` | 用真实物种 ID 或原件 UID。 `source` 行回答渠道、所得、状态与缺口；保底素材、普通原件、概率条件和过去已付不能混成同一行。 | 锁妖塔旧选层；论道 `arena-ladder`；锻炉、信札、商坊按返回 `target/guide`。没有已证实可用动作时只显示事实。跟踪不等于付费、更不等于拿到异相。 |
-| `after` | 刚接受的塔战：有 `eventId`、实战胜负、实际到账差额、跨来源绝不猜 UID。进入出关弹层：留存净收益与最多一个 `next`。 | `gear-inspect` 准确指向仍在自己手里的那件；未解锁或已不持有时保持灰态。弥留旧账不冒充当场开出的宝物。 |
+| `after` | 刚接受的塔战：有 `eventId`、实战胜负、实际到账差额、跨来源绝不猜 UID。进入出关弹层：留存净收益与最多一个 `next`。 | `gear-inspect` 准确指向仍在自己手里的那件；未解锁或已不持有时保持灰态。旧账不冒充当场开出的宝物。出关预告有 `afterDismiss`，用户点击后先拿到纯路由，再由既有 `dismissSeenReturn` 校验当前回执并关弹层；关不了就不跳。 |
 | `coach` | 最近受理的原生单层败局；可收窄 `eventId/floor`。初读只给观察，按需复演；复演后最多一项已证建议，否则沉默。 | 同层复试 `tower-enter`，合法装备建议 `gear-inspect`。不把观察按钮当成复试，也不自动改变输入或装备。 |
 
 `facts.observed` 区分已发生的结算、原件首次或恢复、已记的净值与复演对照；`facts.available` 不等于已领取。只有同票接受后才显示沙盘外的真实收益，不能从战斗预览或功能评价复算金币。 `facts.target/guide` 是现有路由，确实已挂载由 C 自己现场判断。
