@@ -165,4 +165,3 @@ export function diagnoseOfflineReturn(
       goalDelta.beforePct !== goalDelta.afterPct) subline = primaryAction.label;
   return { headline, subline, primaryAction, secondaryActions, highlights: highlights.slice(0, 4), goalDelta };
 }
-
