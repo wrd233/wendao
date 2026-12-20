@@ -1,0 +1,70 @@
+{
+  "mode": "candidate",
+  "cases": 17,
+  "realWins": 17,
+  "first": [
+    {
+      "id": "gu_yinpo",
+      "price": 90,
+      "ticks": 238,
+      "seen": [
+        "hazard_zones"
+      ]
+    },
+    {
+      "id": "tang_luoyi",
+      "price": 140,
+      "ticks": 220,
+      "seen": [
+        "hazard_zones"
+      ]
+    },
+    {
+      "id": "shi_wulei",
+      "price": 108,
+      "ticks": 499,
+      "seen": [
+        "golden_reflect",
+        "quake_slam"
+      ]
+    },
+    {
+      "id": "ning_jizhen",
+      "price": 440,
+      "ticks": 898,
+      "seen": [
+        "safe_eye",
+        "turret_summon",
+        "cross_grid"
+      ]
+    }
+  ],
+  "natural": {
+    "sha": "7875b18005520eae2f58f2e62adcd684bc1d98802d3ba60d25b62d2500a5b0cf",
+    "tower": 54,
+    "firstTicks": 347,
+    "signedTicks": 792,
+    "source": "smith:directed:10",
+    "end": "da8c8591a91bf46666426f34dc798d86ff551da8443f2410d31653bd2848bf2f"
+  },
+  "failures": [
+    "abandon-then-delayed-frames",
+    "failed-primary",
+    "copied-ticket-and-replaced-save"
+  ],
+  "matrixSHA256": "edd20e61bfff915ed52584478f4ca4ccd8a49beda1c0dbabe07d9eb75ce4baf3",
+  "baseline": {
+    "mode": "base",
+    "cases": 8,
+    "realWins": 8,
+    "first": [],
+    "natural": null,
+    "failures": [],
+    "matrixSHA256": "91dbb21c5ea8151493b94c68055358e9d82ae32818a23d28416ff5c5eb5778d1"
+  },
+  "targetedTests": {
+    "existing": 29,
+    "new": 12,
+    "passed": 41
+  }
+}

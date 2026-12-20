@@ -1,9 +1,11 @@
-import { K_completed, K_contract, K_equippedBySlot, K_equippedRelics, K_every, K_holder, K_includes, K_innate, K_inscription, K_items, K_legendaryEffect, K_length, K_maxEquippedRelics, K_ownedRelics, K_owner, K_phase, K_realmIndex, K_relicLifetime, K_slots, K_species, K_trials, V_kill_shield, V_relic_earth_seal, V_relic_water_mirror, V_relic_wooden_sword, V_stone_rain, V_thunder_echo } from '../../../data/natalCraft/compactKeys';
+import { K_completed, K_contract, K_equippedBySlot, K_equippedRelics, K_every, K_includes, K_innate, K_inscription, K_items, K_legendaryEffect, K_length, K_maxEquippedRelics, K_ownedRelics, K_realmIndex, K_relicLifetime, K_slots, K_species, K_trials, V_kill_shield, V_relic_earth_seal, V_relic_water_mirror, V_relic_wooden_sword, V_stone_rain, V_thunder_echo } from '../../../data/natalCraft/compactKeys';
 // Hot path: only read when sealing an actual fight. No forge, prices, allocations of originals or Store imports.
 import { RELIC_MAP } from '../../../data/relicsAndTechniques'
 import type { GameState } from '../../../types/game'
 import { gearSlots } from '../../gearSetEngine'
 import { activePracticeTrial } from '../../trialEngine'
+import { temper25 } from './temper'
+import { body23 } from '../lifetime/core'
 import type { Original23 } from '../lifetime/types'
 
 export type FreeLink='storm-redirect'|'wood-ward'|'ground-seal'
@@ -22,7 +24,7 @@ function worn(s:GameState) {
   const oid=b[K_slots][pos],sp=s[K_equippedBySlot][pos]
   if(!sp||!oid||rows[K_length]>=cap||rows.some(x=>x.id===oid)||!s[K_equippedRelics][K_includes](sp)||!s[K_ownedRelics][K_includes](sp))continue
   const o=b[K_items].find(x=>x.id===oid),r=RELIC_MAP[sp]
-  if(!o||!r||o[K_species]!==sp||o[K_owner]!=='self'||o[K_holder]!=='self'||o[K_phase]!=='body'||o.form!==sp||
+  if(!o||!r||o[K_species]!==sp||!body23(o)||o.form!==sp||
     (pos==='natal'?s[K_realmIndex]<6&&b[K_contract]!==oid:r.slot!==pos))continue
   rows.push(o)
  }
@@ -51,11 +53,12 @@ export function readGrowthBattle(s:GameState):GrowthBattle {
 // Five real positions maximum, trained on the individual. Non-worn/loaned/donated items have no effect.
 // A defensive vessel and an offensive edge do not multiply each other. Grade steps never replace provenance.
 export function originalMaturity(s:GameState) {
- let edge=0,ward=0
+ let edge=0,ward=0,opening=0,answer=0
  if(s[K_relicLifetime])for(const o of worn(s)){
   const value=(o.enhance??0)*.018+(o.quality??0)*.07
-  if(RELIC_MAP[o[K_species]].slot==='armor')ward+=value
-  else edge+=value
+  const slot=RELIC_MAP[o[K_species]].slot,personal=temper25(slot,o)
+  if(slot==='armor'){ward+=value;answer=Math.max(answer,personal)}
+  else {edge+=value;opening=Math.max(opening,personal)}
  }
- return {edge,ward}
+ return {edge,ward,opening,answer}
 }

@@ -1,0 +1,275 @@
+[data-scene='gear']:has(.zz) .scene-art-bg {
+  filter: saturate(0.34) brightness(0.58);
+}
+.zz {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  min-height: 0;
+  color: #ddd9c9;
+  background: linear-gradient(90deg, transparent, #061317bb);
+  font: 16px/1.55 var(--font-display);
+  text-shadow: 0 2px 5px #041012;
+}
+.zz button,
+.zz select,
+.zz input:not([type='checkbox']) {
+  border: none;
+  border-bottom: 1px solid #c7b58847;
+  background: transparent;
+  color: inherit;
+  min-height: 44px;
+  padding: 0.45rem 0.8rem;
+  font: inherit;
+  cursor: pointer;
+}
+.zz button:hover,
+.zz button[aria-pressed='true'],
+.zz [role='status'] {
+  color: #96e1c8;
+  background: #34605245;
+}
+.zz button:disabled {
+  opacity: 0.55;
+}
+.zz .main {
+  color: #ffe09a;
+  letter-spacing: 0.18em;
+  background: linear-gradient(100deg, #9f742114, #a9864244, #9f742114);
+  border-block: 1px solid #d5b0689c;
+  padding-inline: 1.5rem;
+}
+.zz section {
+  min-height: 0;
+  overflow: auto;
+  align-self: center;
+  max-height: 100%;
+  padding: 12px 22px;
+  overflow-wrap: anywhere;
+}
+.zz h2 {
+  font: 500 clamp(24px, 4cqw, 44px)/1.4 var(--font-display);
+  letter-spacing: 0.22em;
+  color: #f0dfb9;
+  margin: 0.3em 0;
+}
+.zz small {
+  display: block;
+  color: #a2cabb;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+}
+.zz p {
+  margin: 0.65em auto;
+}
+.zz em,
+.zz .price {
+  color: #ffa490;
+  font-style: normal;
+}
+.zz label,
+.zz summary {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  margin-right: 0.8em;
+}
+.zz summary {
+  display: list-item;
+  line-height: 44px;
+  color: #c6d2cc;
+}
+.zz select {
+  background: #102328;
+  color: #f5d79e;
+}
+.zz nav,
+.zz footer {
+  display: flex;
+  grid-column: 1/-1;
+  overflow-x: auto;
+  justify-content: safe center;
+  white-space: nowrap;
+  gap: 0.4em;
+}
+.zz footer button {
+  font-size: 14px;
+}
+.zz .blade {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: none;
+  display: grid;
+  place-items: center;
+}
+.zz .moon {
+  position: absolute;
+  height: 77%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 40% 35%, #d6e4cc77, #86b4a940 50%, #29575422 70%);
+  border-left: 1px solid #d4c695a1;
+  box-shadow: 0 0 60px #9dd6b32a;
+  mask: linear-gradient(170deg, #000 20%, transparent 94%);
+  z-index: -1;
+}
+.zz .armament {
+  height: 96%;
+  position: absolute;
+  filter: drop-shadow(8px 14px 6px #020a10) drop-shadow(0 0 9px #bce4c973);
+  transform: rotate(14deg);
+}
+.zz .stamp {
+  position: absolute;
+  right: 12%;
+  top: 16%;
+  writing-mode: vertical-rl;
+  padding: 9px 3px;
+  background: #813e2ed9;
+  color: #ffe3b3;
+  letter-spacing: 0.2em;
+  font-size: 14px;
+}
+.zz .etch {
+  position: absolute;
+  bottom: 7%;
+  display: flex;
+  gap: 5px;
+}
+.zz .etch i {
+  width: 3px;
+  height: 14px;
+  transform: skew(-28deg);
+  background: #aeab96;
+}
+.zz .etch i[data-taken='true'] {
+  background: #ffc771;
+  box-shadow: 0 0 8px #e5b263;
+}
+.zz .weave {
+  width: 100%;
+  height: 100px;
+  color: #90dac2;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .zz {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
+    background: linear-gradient(transparent, #031115ec 70%);
+    text-align: center;
+    font-size: 15px;
+  }
+  .zz section {
+    padding: 5px 8px;
+  }
+  .zz h2,
+  .zz p {
+    margin: 0.2em auto;
+  }
+  .zz nav,
+  .zz footer {
+    gap: 0;
+  }
+  .zz nav button {
+    padding-inline: 0.58em;
+    font-size: 14px;
+  }
+  .zz:is([data-deal='true'], :not([data-page='归鞘'])) {
+    grid-template-rows: 19% minmax(0, 1fr) auto auto;
+  }
+  .zz[data-page='立契'] {
+    grid-template-rows: 48% minmax(0, 1fr) auto auto;
+  }
+  .zz .stamp {
+    right: 19%;
+  }
+  .zz .moon {
+    height: 90%;
+  }
+  .zz .blade {
+    min-height: 0;
+  }
+}
+.zz .oath {
+  color: #eec18a;
+  font-size: 1.28rem;
+  letter-spacing: 0.18em;
+  padding-block: 1em;
+}
+.zz[data-page='立契'] .moon {
+  background: radial-gradient(ellipse at 45% 38%, #eba97377, #9d492f66 45%, transparent 70%);
+}
+.zz[data-page='立契'] .armament {
+  transform: rotate(0);
+}
+.zz .blade:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/art/hub-mountain.webp') center 64% / cover;
+  mask: radial-gradient(ellipse, #000 15%, transparent 72%);
+  opacity: 0.54;
+  filter: grayscale(0.7);
+  z-index: -2;
+}
+.zz .stamp {
+  white-space: nowrap;
+}
+.zz .duel button {
+  width: 100%;
+  font-size: 0.9rem;
+}
+.zz .duel input {
+  width: 100px;
+}
+@media (max-width: 700px) {
+  .zz nav button {
+    padding-inline: 0.47em;
+  }
+  .zz .stamp {
+    right: 12%;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zz[data-page='立契'] .armament {
+    transition: transform 0.65s ease-out;
+  }
+  .zz [role='status'] {
+    animation: ink-seal-in 0.45s ease-out;
+  }
+  @keyframes ink-seal-in {
+    from {
+      opacity: 0.2;
+      transform: translateY(-4px);
+    }
+  }
+}
+.zz [data-sign='◉'] .stamp {
+  background: #315f5c;
+  border-radius: 50% 50% 0 0;
+}
+.zz [data-sign='❖'] .stamp {
+  background: #775831;
+  clip-path: polygon(50% 0, 100% 9%, 100% 100%, 50% 91%, 0 100%, 0 9%);
+}
+.zz [data-sign='◇'] .stamp {
+  background: #3f476d;
+}
+.zz [data-sign='✧'] .stamp {
+  background: #574761;
+}
+.zz .blade:disabled {
+  opacity: 1;
+}
+.trial-battle .duel button[aria-pressed='true'] {
+  color: #9fe4c6;
+  border-bottom: 1px solid;
+}
+
+.zz .refund { color: #9ee0c6; }
+.duel .impact-map { width: 100%; height: 82px; background: radial-gradient(ellipse,#3e696c42,transparent 68%); }
+.duel .impact-caption { font-size: .86rem; display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; justify-content:center; }

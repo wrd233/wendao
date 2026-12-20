@@ -64,7 +64,7 @@ export function createArena(setup: InkSetup): ArenaState {
   }
 }
 
-function clean(input: ArenaInput): ArenaInput {
+export function cleanArenaInput(input: ArenaInput): ArenaInput {
   switch (input.type) {
     case 'move': case 'point': case 'aim': {
       const { x, y } = input
@@ -81,7 +81,7 @@ function clean(input: ArenaInput): ArenaInput {
 function append(s: ArenaState, tick: number, input: ArenaInput) {
   if (!Number_isSafeInteger(tick) || tick <= 0 || tick > ARENA_LIMIT ||
     s.inputs[K_length] >= 200000 || (s.inputs.at(-1)?.tick ?? 0) > tick) throw new RangeError('出招次序有误')
-  s.inputs.push({ tick, input: clean(input) })
+  s.inputs.push({ tick, input: cleanArenaInput(input) })
 }
 
 export function queueInput(s: ArenaState, input: ArenaInput) {
@@ -162,8 +162,12 @@ export function inkResult(s: ArenaState): InkResult {
   }
 }
 
-export function runInkDuel(setup: InkSetup, tape: readonly RecordedInput[] = []): InkResult {
+// Optional read-only observer after the complete replay passes inkResult's terminal/tape checks.
+// A caller-created simulation is not itself authority to grant anything; the Store compares its own ticket.
+export function runInkDuel(setup: InkSetup, tape: readonly RecordedInput[] = [], observe?: (s:ArenaState)=>void): InkResult {
   const s = createArena(setup)
   for (const { tick, input } of tape) append(s, tick, input)
-  return inkResult(stepArena(s, ARENA_LIMIT))
+  const result=inkResult(stepArena(s, ARENA_LIMIT))
+  observe?.(s)
+  return result
 }

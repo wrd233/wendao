@@ -1,4 +1,6 @@
-import { K_carryWitness, K_contract, K_epochOriginal, K_filter, K_history, K_holder, K_includes, K_items, K_length, K_lives, K_originalId, K_ownedRelics, K_owner, K_phantomRelicIds, K_phase, K_reincarnationCount, K_relicLifetime, K_slice, K_slots, K_species, K_startsWith, K_students, V_absent, V_ascension, V_projection } from '../../../data/natalCraft/compactKeys';
+import { rememberOriginal24 } from './journal'
+import { noteMemory26 } from './memory26'
+import { K_ascensionCount, K_carryWitness, K_contract, K_epochOriginal, K_filter, K_history, K_holder, K_includes, K_items, K_length, K_lives, K_originalId, K_ownedRelics, K_owner, K_phantomRelicIds, K_phase, K_reincarnationCount, K_relicLifetime, K_slice, K_slots, K_species, K_startsWith, K_students, V_absent, V_ascension, V_projection } from '../../../data/natalCraft/compactKeys';
 import type { GameState } from '../../../types/game'
 import { readLifetime,resolveOriginal,projectLifetime } from './core'
 /** Boundaries do not mint history or move a pupil's property. Unknown projection has no promise of physical identity. */
@@ -10,14 +12,16 @@ export function crossLife23(s:GameState,next:GameState,chosen:readonly string[],
  const signed=new Map<string,string>(),ids=new Set<string>();for(const o of b[K_items]){
   if(o[K_owner]!=='self'||o[K_phase]===V_absent)continue
   const g=gifts.find(p=>p.gift?.id===o[K_species]&&(!p.gift[K_originalId]?resolveOriginal(b,o[K_species])?.id===o.id:p.gift[K_originalId]===o.id))
-  if(g?.gift&&!saved[K_includes](o.id)){o[K_owner]=o[K_holder]='pupil:'+g.id;o[K_phase]='body';signed.set(g.gift.uid,o.id)}
+  if(g?.gift&&!saved[K_includes](o.id)){o[K_owner]=o[K_holder]='pupil:'+g.id;o[K_phase]='body';rememberOriginal24(o,s,'gift',g.gift.uid);signed.set(g.gift.uid,o.id)}
   else if(saved[K_includes](o.id)&&o[K_holder]==='self'){
    o[K_phase]=next[K_phantomRelicIds][K_includes](o[K_species])?V_projection:'body'
+   if(kind===V_ascension)noteMemory26(o,s,'ascent',{toEpoch:s[K_ascensionCount]+1})
+   if(o[K_phase]===V_projection)noteMemory26(o,s,'parting',{kind:V_projection})
    o[K_carryWitness]=true;ids.add(o[K_species])
    for(const x of o.scars)delete x.undo
    continue
   }else if(o[K_holder]!== 'self'&&o[K_holder]?.[K_startsWith]('pupil:'))continue // a recorded loan is not a carried body
-  else{o[K_holder]=null;o[K_phase]=V_absent}
+  else{if(o.used||o.bonded)noteMemory26(o,s,'parting',{kind:'lost'});o[K_holder]=null;o[K_phase]=V_absent}
   if(b[K_contract]===o.id)b[K_contract]=null
  }
  b[K_slots]={};b.focus={};b.carry={};delete b[K_epochOriginal];b.rev++

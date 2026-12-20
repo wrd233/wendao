@@ -1,0 +1,544 @@
+[
+  {
+    "id": "farm-keep-existing",
+    "anchor": "cave-cell-0-1",
+    "current": [
+      "crimson_ginseng",
+      "green_spirit_grass"
+    ],
+    "retainedWorkSec": 12
+  },
+  {
+    "id": "multi-cell-road",
+    "anchor": "cave-cell-0-2",
+    "built": true
+  },
+  {
+    "id": "letter-not-for-rescue",
+    "anchor": "journey-letter",
+    "requested": 9,
+    "rescue": 3
+  },
+  {
+    "id": "third-life-two-laws",
+    "anchor": "law-weave-wall_word",
+    "before": [
+      "astral_echo"
+    ],
+    "after": [
+      "astral_echo",
+      "wall_word"
+    ],
+    "verified": 0,
+    "cost": 0
+  },
+  {
+    "id": "reopen-without-breath",
+    "primary": "cultivation",
+    "receipt": null
+  },
+  {
+    "id": "clone-900",
+    "sec": 900,
+    "wave": 45,
+    "towerRuns": 6,
+    "trips": 1,
+    "cloneStones": 57,
+    "herbs": {
+      "corrosive_vine": 1,
+      "crimson_ginseng": 1
+    },
+    "fragments": 1,
+    "source": "calculateOfflineProgress"
+  },
+  {
+    "id": "returning-third-life-900",
+    "sec": 900,
+    "door": "law-weave-emerald_rebirth",
+    "verified": [
+      "inverted_elements",
+      "emerald_rebirth"
+    ],
+    "plotId": "green_spirit_grass",
+    "source": "calculateOfflineProgress"
+  },
+  {
+    "id": "clone-28800",
+    "sec": 28800,
+    "wave": 45,
+    "towerRuns": 192,
+    "trips": 40,
+    "cloneStones": 1849,
+    "herbs": {
+      "corrosive_vine": 7,
+      "crimson_ginseng": 27,
+      "ancient_star_lotus": 7,
+      "scorpion_grass": 7,
+      "snowbell": 27,
+      "thunder_fungus": 7,
+      "green_spirit_grass": 6
+    },
+    "fragments": 42,
+    "source": "calculateOfflineProgress"
+  },
+  {
+    "id": "returning-third-life-28800",
+    "sec": 28800,
+    "door": "law-weave-emerald_rebirth",
+    "verified": [
+      "inverted_elements",
+      "emerald_rebirth"
+    ],
+    "plotId": "green_spirit_grass",
+    "source": "calculateOfflineProgress"
+  },
+  {
+    "id": "active:new",
+    "method": "manualMeditate",
+    "args": [],
+    "source": "onboardingProgress",
+    "goal": "first-breath",
+    "cost": {},
+    "field": "mainQuest.meditate",
+    "when": "action",
+    "expected": "complete"
+  },
+  {
+    "id": "active:first-node",
+    "method": "unlockMeridian",
+    "args": [
+      "qi_1"
+    ],
+    "source": "affordableMeridians",
+    "goal": "open-node",
+    "cost": {
+      "qi": 140
+    },
+    "field": "unlockedMeridians.includes",
+    "when": "action",
+    "expected": "qi_1"
+  },
+  {
+    "id": "active:foundation",
+    "method": "placeCaveBuilding",
+    "args": [
+      0,
+      0,
+      "herb_plot"
+    ],
+    "source": "caveBuildPayment",
+    "goal": "open-unused-plot",
+    "cost": {
+      "stones": 190,
+      "boundStones": 0
+    },
+    "field": "caveGrid.0.0.buildingId",
+    "when": "action",
+    "expected": "herb_plot"
+  },
+  {
+    "id": "active:exit-demolish",
+    "method": "selectBuilding",
+    "args": [
+      "herb_plot"
+    ],
+    "source": "caveGrid",
+    "goal": "leave-demolition",
+    "cost": {},
+    "field": "selectedBuildingId",
+    "when": "action",
+    "expected": "herb_plot"
+  },
+  {
+    "id": "active:sow",
+    "method": "clickCaveCell",
+    "args": [
+      0,
+      0
+    ],
+    "source": "herbSeedPrice",
+    "goal": "sow-idle-plot",
+    "cost": {
+      "stones": 18,
+      "boundGrass": 0,
+      "seed": 0
+    },
+    "field": "caveGrid.0.0.farm.herbId",
+    "when": "action",
+    "expected": "green_spirit_grass"
+  },
+  {
+    "id": "active:golden-furnace",
+    "method": "craftPillNow",
+    "args": [],
+    "source": "herbBill",
+    "goal": "open-affordable-batch",
+    "cost": {
+      "green_spirit_grass": 2
+    },
+    "field": "alchemy.batch.recipeId",
+    "when": "action",
+    "expected": "qi_gathering_pill"
+  },
+  {
+    "id": "active:nascent-select-travel",
+    "method": "assignCloneJob",
+    "args": [
+      0,
+      "travel"
+    ],
+    "source": "assignClone",
+    "goal": "employ-idle-seat",
+    "cost": {},
+    "field": "clones.slots.0.job",
+    "when": "action",
+    "expected": "travel"
+  },
+  {
+    "id": "active:nascent-avoid-empty-tower",
+    "method": "imprintBestWave",
+    "args": [],
+    "source": "bestTowerWave",
+    "goal": "record-earned-frontier",
+    "cost": {},
+    "field": "imprintedSweepWave",
+    "when": "action",
+    "expected": 45
+  },
+  {
+    "id": "active:nascent-second-seat",
+    "method": "assignCloneJob",
+    "args": [
+      1,
+      "tower"
+    ],
+    "source": "assignClone",
+    "goal": "employ-idle-seat",
+    "cost": {},
+    "field": "clones.slots.1.job",
+    "when": "action",
+    "expected": "tower"
+  },
+  {
+    "id": "active:deity-sect",
+    "method": "establishSect",
+    "args": [
+      "试山"
+    ],
+    "source": "foundSect",
+    "goal": "found-chosen-sect",
+    "cost": {
+      "stones": 17400
+    },
+    "field": "sect.name",
+    "when": "action",
+    "expected": "试山"
+  },
+  {
+    "id": "active:deity-first-candidates",
+    "method": "ensureSectRecruitPool",
+    "args": [],
+    "source": "recruit-pool",
+    "goal": "inspect-free-candidates",
+    "cost": {},
+    "field": "sect.recruitPool.nonempty",
+    "when": "action",
+    "expected": true
+  },
+  {
+    "id": "active:void-install",
+    "method": "installPocket",
+    "args": [
+      0,
+      0,
+      0
+    ],
+    "source": "placePocketCore",
+    "goal": "use-owned-core",
+    "cost": {},
+    "field": "caveGrid.0.0.pocketCoreId",
+    "when": "action",
+    "expected": 0
+  },
+  {
+    "id": "active:concord-learn",
+    "method": "comprehendLaw",
+    "args": [
+      "reverse_venom"
+    ],
+    "source": "nextWeavableLaw",
+    "goal": "learn-in-free-slot",
+    "cost": {
+      "daoEssence": 44,
+      "lawSlots": 1
+    },
+    "field": "equippedLaws.includes",
+    "when": "action",
+    "expected": "reverse_venom"
+  },
+  {
+    "id": "active:mahayana-returned-knowledge",
+    "method": "changeLaw",
+    "args": [
+      "wall_word"
+    ],
+    "source": "nextWeavableLaw",
+    "goal": "fit-known-in-free-slot",
+    "cost": {
+      "lawSlots": 1
+    },
+    "field": "equippedLaws.includes",
+    "when": "action",
+    "expected": "wall_word"
+  },
+  {
+    "id": "active:upper-real-entry",
+    "method": "inspect",
+    "args": [
+      "combat",
+      "tower-enter"
+    ],
+    "source": "rankGateWave",
+    "goal": "immortal-rank",
+    "cost": {},
+    "field": "immortalRank",
+    "when": "review",
+    "expected": 1
+  },
+  {
+    "id": "active:life-ten",
+    "method": "inspect",
+    "goal": "cultivation-gap",
+    "given": false
+  },
+  {
+    "id": "idle:new",
+    "method": "manualMeditate",
+    "args": [],
+    "source": "onboardingProgress",
+    "goal": "first-breath",
+    "cost": {},
+    "field": "mainQuest.meditate",
+    "when": "action",
+    "expected": "complete"
+  },
+  {
+    "id": "idle:first-node",
+    "method": "unlockMeridian",
+    "args": [
+      "qi_1"
+    ],
+    "source": "affordableMeridians",
+    "goal": "open-node",
+    "cost": {
+      "qi": 140
+    },
+    "field": "unlockedMeridians.includes",
+    "when": "action",
+    "expected": "qi_1"
+  },
+  {
+    "id": "idle:foundation",
+    "method": "placeCaveBuilding",
+    "args": [
+      0,
+      0,
+      "herb_plot"
+    ],
+    "source": "caveBuildPayment",
+    "goal": "open-unused-plot",
+    "cost": {
+      "stones": 190,
+      "boundStones": 0
+    },
+    "field": "caveGrid.0.0.buildingId",
+    "when": "action",
+    "expected": "herb_plot"
+  },
+  {
+    "id": "idle:exit-demolish",
+    "method": "selectBuilding",
+    "args": [
+      "herb_plot"
+    ],
+    "source": "caveGrid",
+    "goal": "leave-demolition",
+    "cost": {},
+    "field": "selectedBuildingId",
+    "when": "action",
+    "expected": "herb_plot"
+  },
+  {
+    "id": "idle:sow",
+    "method": "clickCaveCell",
+    "args": [
+      0,
+      0
+    ],
+    "source": "herbSeedPrice",
+    "goal": "sow-idle-plot",
+    "cost": {
+      "stones": 18,
+      "boundGrass": 0,
+      "seed": 0
+    },
+    "field": "caveGrid.0.0.farm.herbId",
+    "when": "action",
+    "expected": "green_spirit_grass"
+  },
+  {
+    "id": "idle:golden-imprint",
+    "method": "imprintBestWave",
+    "args": [],
+    "source": "bestTowerWave",
+    "goal": "record-earned-frontier",
+    "cost": {},
+    "field": "imprintedSweepWave",
+    "when": "action",
+    "expected": 30
+  },
+  {
+    "id": "idle:golden-furnace",
+    "method": "craftPillNow",
+    "args": [],
+    "source": "herbBill",
+    "goal": "open-affordable-batch",
+    "cost": {
+      "green_spirit_grass": 2
+    },
+    "field": "alchemy.batch.recipeId",
+    "when": "action",
+    "expected": "qi_gathering_pill"
+  },
+  {
+    "id": "idle:nascent-select-travel",
+    "method": "assignCloneJob",
+    "args": [
+      0,
+      "travel"
+    ],
+    "source": "assignClone",
+    "goal": "employ-idle-seat",
+    "cost": {},
+    "field": "clones.slots.0.job",
+    "when": "action",
+    "expected": "travel"
+  },
+  {
+    "id": "idle:nascent-avoid-empty-tower",
+    "method": "imprintBestWave",
+    "args": [],
+    "source": "bestTowerWave",
+    "goal": "record-earned-frontier",
+    "cost": {},
+    "field": "imprintedSweepWave",
+    "when": "action",
+    "expected": 45
+  },
+  {
+    "id": "idle:nascent-second-seat",
+    "method": "assignCloneJob",
+    "args": [
+      1,
+      "tower"
+    ],
+    "source": "assignClone",
+    "goal": "employ-idle-seat",
+    "cost": {},
+    "field": "clones.slots.1.job",
+    "when": "action",
+    "expected": "tower"
+  },
+  {
+    "id": "idle:deity-sect",
+    "method": "establishSect",
+    "args": [
+      "试山"
+    ],
+    "source": "foundSect",
+    "goal": "found-chosen-sect",
+    "cost": {
+      "stones": 17400
+    },
+    "field": "sect.name",
+    "when": "action",
+    "expected": "试山"
+  },
+  {
+    "id": "idle:deity-first-candidates",
+    "method": "ensureSectRecruitPool",
+    "args": [],
+    "source": "recruit-pool",
+    "goal": "inspect-free-candidates",
+    "cost": {},
+    "field": "sect.recruitPool.nonempty",
+    "when": "action",
+    "expected": true
+  },
+  {
+    "id": "idle:void-install",
+    "method": "installPocket",
+    "args": [
+      0,
+      0,
+      0
+    ],
+    "source": "placePocketCore",
+    "goal": "use-owned-core",
+    "cost": {},
+    "field": "caveGrid.0.0.pocketCoreId",
+    "when": "action",
+    "expected": 0
+  },
+  {
+    "id": "idle:concord-learn",
+    "method": "comprehendLaw",
+    "args": [
+      "reverse_venom"
+    ],
+    "source": "nextWeavableLaw",
+    "goal": "learn-in-free-slot",
+    "cost": {
+      "daoEssence": 44,
+      "lawSlots": 1
+    },
+    "field": "equippedLaws.includes",
+    "when": "action",
+    "expected": "reverse_venom"
+  },
+  {
+    "id": "idle:mahayana-returned-knowledge",
+    "method": "changeLaw",
+    "args": [
+      "wall_word"
+    ],
+    "source": "nextWeavableLaw",
+    "goal": "fit-known-in-free-slot",
+    "cost": {
+      "lawSlots": 1
+    },
+    "field": "equippedLaws.includes",
+    "when": "action",
+    "expected": "wall_word"
+  },
+  {
+    "id": "idle:upper-real-entry",
+    "method": "inspect",
+    "args": [
+      "combat",
+      "tower-enter"
+    ],
+    "source": "rankGateWave",
+    "goal": "immortal-rank",
+    "cost": {},
+    "field": "immortalRank",
+    "when": "review",
+    "expected": 1
+  },
+  {
+    "id": "idle:life-ten",
+    "method": "inspect",
+    "goal": "cultivation-gap",
+    "given": false
+  }
+]

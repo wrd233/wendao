@@ -1,4 +1,4 @@
-import { catalogue } from "./natalCraft/catalog/inflate.ts";
+import { catalogue } from "./natalCraft/catalog/runtime25.ts";
 type Data = typeof import("./natalCraft/catalog/gearSets");
 export const LEGENDARY_EFFECTS = catalogue[7] as Data["LEGENDARY_EFFECTS"];
 export const GEAR_SETS = catalogue[8] as Data["GEAR_SETS"];

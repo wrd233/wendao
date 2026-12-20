@@ -66,15 +66,24 @@ export function onboardingProgress(state: GameState, events: OnboardingEvents = 
   const decision = comparison && comparison.comparison !== 'seen' ? comparison : undefined;
   const acquired = events.acquiredRelicId;
   const candidate = kitOpen
-    ? (acquired && canCompare(acquired) ? acquired : state.ownedRelics.find(canCompare)) : undefined;
+    ? (acquired && canCompare(acquired) ? acquired :
+      // A returning Foundation save may have yesterday's starter in its bag.
+      // Only a witnessed acquisition is new; a fresh first-life route may still inspect its found item.
+      state.realmIndex < 2 || events.firstOpening !== false ? state.ownedRelics.find(canCompare) : undefined) : undefined;
   const meditation = meditationEvidence(state);
   const nodeOpen = state.unlockedMeridians.some(id => id !== 'dantian');
   // Records can spare veterans a repeated lesson, not prove a human fought or viewed gear.
   const manualFloor = state.lifeManualTowerWave;
+  // Actual equipment or a previous floor may bypass a lesson. A fresh victory
+  // before the first second weapon must still leave a next reachable fight.
   const towerKnown = !!events.towerAttempt || !!comparison?.retriedTower || manualFloor > 0 || state.bestTowerWave > 0;
+  // A player may learn a node and willingly fight on passive qi. Stop asking for
+  // an earlier gesture; never turn this route preference into a meditation receipt.
+  const bypassBreath = nodeOpen && (manualFloor > 0 || state.towerInk.bouts > 0 || !!events.towerAttempt);
+  const breathQuiet = meditation.mastered || bypassBreath;
   const returning = state.reincarnationCount > 0 || state.ascensionCount > 0 || (state.realmIndex > 2 && !events.firstOpening);
   const skipped: OpeningSkill[] = [];
-  if (meditation.mastered || returning) skipped.push('meditate');
+  if (breathQuiet || returning) skipped.push('meditate');
   if (nodeOpen || returning) skipped.push('meridian');
   if (towerKnown || returning) skipped.push('tower');
   if (decision?.retriedTower || returning) skipped.push('gear');
@@ -82,18 +91,26 @@ export function onboardingProgress(state: GameState, events: OnboardingEvents = 
     state.tracking === 'off' ? 'tracking-off' : returning ? 'returning' : null;
   let next: OpeningStep | null = null;
   if (!muted && !events.pendingConfirmation) {
-    if (!meditation.mastered) next = step('meditate', 'first-breath', 'meridian', 'dantian');
+    if (!breathQuiet) next = step('meditate', 'first-breath', 'meridian', 'dantian');
     else if (!nodeOpen) {
       const node = affordableMeridians(state)[0];
       next = node ? step('meridian', 'open-node', 'meridian', 'meridian-' + node.id, node.id) :
         step('meridian', 'gather-for-node', 'meridian', 'dantian');
-    } else if (!towerKnown) next = step('tower', 'try-tower', 'combat', 'tower-enter');
+    } else if (events.firstOpening && !candidate && !comparison && state.towerInk.seen.includes(5) &&
+        !state.towerInk.conquered.includes(5) && state.bestTowerWave < 5) {
+      // Reaching a guardian is not defeating it. Offer a funded recovery without
+      // replacing the original weapon; after payment, the same fight remains available.
+      const node = affordableMeridians(state).find(n => n.id === 'sword_1');
+      next = node ? step('meridian', 'open-node', 'meridian', 'meridian-' + node.id, node.id) :
+        step('tower', 'try-tower', 'combat', 'tower-enter');
+    } else if (!towerKnown || events.firstOpening && !candidate && !comparison && state.bestTowerWave < 5)
+      next = step('tower', 'try-tower', 'combat', 'tower-enter');
     else if (comparison && !decision) next = compare('decide-gear', comparison.id);
     else if (decision && !decision.retriedTower) next = step('tower', 'retry-tower', 'combat', 'tower-enter', decision.id);
     else if (!decision && candidate) next = compare('compare-gear', candidate);
   }
   let blocked: InvitationBlock | null = muted ?? (events.pendingConfirmation ? 'confirmation' :
-    !meditation.mastered || !nodeOpen || !towerKnown || !decision?.retriedTower ? 'opening-incomplete' :
+    !breathQuiet || !nodeOpen || !towerKnown || !decision?.retriedTower ? 'opening-incomplete' :
     !events.returnedHome ? 'not-home' : !state.unlockedSystems.includes('cave') ? 'cave-locked' : null);
   let fifth: { system: 'cave'; anchor: 'cave-grid'; qiGap: number; qiPerSec: number } | null = null;
   if (!blocked) {

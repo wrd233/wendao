@@ -9,6 +9,7 @@ import { changedEffects, gearEffects } from './gearComparison';
 import { effectiveNatalForgeTier, natalForgeTier } from './gearDepthEngine';
 import { mechanismSummary } from './gearMechanisms';
 import { activeGearSets, effectiveRelics, equipRelicSlot, gearSlots, natalRelicBonus } from './gearSetEngine';
+import { ambiguous23, resolveOriginal, wearable23 } from './natalCraft/lifetime/core';
 import { computeDerivedStats } from './modifierEngine';
 import { phantomStage } from './phantomEngine';
 import { natalSlotUnlocked } from './progressionUnlocks';
@@ -31,7 +32,7 @@ export type RelicTarget = { kind: 'owned'; id: string; slot?: EquipmentSlot }
 
 type Block = 'invalid-plan' | 'not-pending' | 'not-relic' | 'unknown-relic' | 'not-owned' | 'disciple-held'
   | 'locked-slot' | 'wrong-slot' | 'bound-only' | 'equipment-limit';
-const blocked = (reason: Block) => ({ status: 'blocked', reason, action: null } as const);
+const blocked = (reason: Block, originalCause?: 'ambiguous-original'|'unwearable-original') => ({ status: 'blocked', reason, action: null, ...(originalCause&&{originalCause}) } as const);
 const slotOf = (s: GameState, id: string) => EQUIPMENT_SLOTS.find(slot => s.equippedBySlot[slot] === id) ?? null;
 const identity = (s: GameState, id: string) => s.starterReplicaIds.includes(id) ? 'replica'
   : s.phantomRelicIds.includes(id) ? 'phantom' : 'real';
@@ -40,26 +41,24 @@ const training = (s: GameState, id: string) => ({
 });
 type Training = ReturnType<typeof training>;
 
-/** Isolate each idle donor in the *existing* resolver. With a tie, report
- * all independently sufficient sources, not a fictional transfer of experience. */
+/** List all equally sufficient lenders from the resolver that supplied the current loadout.
+ * Species are retained for old readers; twin-specific evidence is a separate physical ID. */
 function towerLoans(state: GameState, trained: GameState) {
-  const occupied = new Set([...state.equippedRelics, ...Object.values(state.equippedBySlot)]);
-  const rows: { recipient: string; field: keyof Training; own: number; effective: number; donorIds: string[] }[] = [];
+  const rows: { recipient:string; field:keyof Training; own:number; effective:number;
+    donorIds:string[]; donorOriginalIds?:string[] }[] = [];
   if (state === trained) return rows;
   for (const recipient of state.equippedRelics) {
-    const own = training(state, recipient), effective = training(trained, recipient);
-    for (const field of ['stars', 'refinement', 'spiritExp'] as const) {
-      if (effective[field] > own[field]) rows.push({ recipient, field, own: own[field], effective: effective[field], donorIds: [] });
+    const own = training(state,recipient), effective = training(trained,recipient);
+    for (const field of ['stars','refinement','spiritExp'] as const)
+      if (effective[field] > own[field]) rows.push({recipient,field,own:own[field],effective:effective[field],donorIds:[]});
+  }
+  if (rows.length) towerTrainingState(state,(recipient,donor,stars,refinement,spiritExp,originalId)=>{
+    const values={stars,refinement,spiritExp};
+    for(const row of rows)if(row.recipient===recipient && values[row.field]===row.effective){
+      if(!row.donorIds.includes(donor))row.donorIds.push(donor);
+      if(originalId)(row.donorOriginalIds??=[]).push(originalId);
     }
-  }
-  if (!rows.length) return rows;
-  const on = state.ownedRelics.filter(id => occupied.has(id));
-  for (const donor of new Set(state.ownedRelics)) {
-    if (occupied.has(donor) || !rows.some(row => RELIC_MAP[donor]?.slot === RELIC_MAP[row.recipient]?.slot &&
-      training(state, donor)[row.field] === row.effective)) continue;
-    const one = towerTrainingState({ ...state, ownedRelics: [...on, donor] });
-    for (const row of rows) if (training(one, row.recipient)[row.field] === row.effective) row.donorIds.push(donor);
-  }
+  });
   return rows;
 }
 
@@ -118,7 +117,12 @@ function compare(before: Snapshot, after: Snapshot) {
   const formChanged = before.favoredForm !== after.favoredForm;
   const changesPlay = formChanged || mechanisms.some(m => m.to > m.from) || gained.length > 0 ||
     stats.some(s => ['speed', 'crit', 'critDamage', 'dodge', 'lifesteal', 'cdr'].includes(s.field) && s.delta > 0);
-  return { stats, mechanisms, gained, lost, reactions, formChanged, changesPlay };
+  // Values from the identical sealed tower setup used by trial and launch, not a DPS score.
+  const effects26=(['openingEcho','retaliation'] as const).flatMap((field,i)=>{
+    const old=before.tower.gear?.[field]??0, next=after.tower.gear?.[field]??0;
+    return old===next?[]:[{key:i?'on-hit-answer':'opening-echo',before:old,after:next}];
+  });
+  return { stats, mechanisms, gained, lost, reactions, formChanged, changesPlay:changesPlay||effects26.some(x=>!x.before&&x.after>0),effects26 };
 }
 function checkSlot(state: GameState, id: string, slot: EquipmentSlot): Block | null {
   if (!state.ownedRelics.includes(id)) return 'not-owned';
@@ -137,12 +141,16 @@ const sameEquipment = (a: GameState['equippedBySlot'], b: GameState['equippedByS
 // A UI can pass typed arguments, but cannot revive an old page's confirmation
 // by hydrating JSON (a fresh Store may reuse the same numeric saveEpoch).
 const liveIntent = Symbol('loadout-intent');
+// A second modal wrapper must not resurrect a closed or already used ticket.
+const closedIntents26 = new WeakSet<EquipIntent>();
 const selectedPlan = ({ form, stance, auto }: TowerPlan): TowerPlan => ({ form, stance, auto });
 const samePlan = (a: TowerPlan, b: TowerPlan) => a.form === b.form && a.stance === b.stance && a.auto === b.auto;
 
 export interface EquipIntent {
   readonly [liveIntent]: true;
   readonly livePlan: TowerPlan;
+  readonly originals?: readonly [target: string|null, seats: string];
+  readonly revision26?: number;
   readonly method: 'equipRelicSlot';
   readonly args: readonly [slot: EquipmentSlot, id: string];
   readonly saveEpoch: number;
@@ -170,7 +178,10 @@ export function previewLoadout(state: GameState, target: RelicTarget, ctx: Loado
   const reason = checkSlot(owner, id, slot);
   if (reason) return blocked(reason);
   const patch = equipRelicSlot(owner, slot, id);
-  if (!patch) return blocked('equipment-limit');
+  if (!patch) {
+    const found=owner.relicLifetime&&resolveOriginal(owner.relicLifetime,id);
+    return blocked('equipment-limit',ambiguous23(owner,id)?'ambiguous-original':found&&!wearable23(found)?'unwearable-original':undefined);
+  }
   const future = { ...owner, ...patch };
   const before = snapshot(state, ctx), after = snapshot(future, ctx);
   const acquisition = target.kind === 'pending' ? snapshot(owner, ctx) : null;
@@ -179,6 +190,7 @@ export function previewLoadout(state: GameState, target: RelicTarget, ctx: Loado
     [liveIntent]: true, livePlan: selectedPlan(state.towerInk),
     method: 'equipRelicSlot', args: [slot, id], saveEpoch: ctx.saveEpoch,
     slots: { ...state.equippedBySlot }, identity: identity(state, id), ctx: structuredClone(ctx),
+    ...(state.relicLifetime && { revision26:state.relicLifetime.rev, originals: [resolveOriginal(state.relicLifetime,id)?.id??null, JSON.stringify(EQUIPMENT_SLOTS.map(s=>state.relicLifetime!.slots[s]))] as const }),
     beforeKey: comparisonKey(before), afterKey: comparisonKey(after),
   } : null;
   return { status: 'ready', possession: target.kind, id, slot, movedFrom: from, displaced,
@@ -213,25 +225,32 @@ export function compareLootLoadouts(state: GameState, receipt: { readonly newRel
   return { rows, candidates, recommended: candidates[0] ?? null, canContinue: true } as const;
 }
 
-type LiveStore = GameState & { saveEpoch: number; saveStatus: string; equipRelicSlot: (slot: EquipmentSlot, id: string | null) => boolean };
+type LiveStore = GameState & { saveEpoch: number; saveStatus: string; chronicleAction?: (resolve:(s:GameState)=>Partial<GameState>|null)=>boolean; equipRelicSlot: (slot: EquipmentSlot, id: string | null) => boolean };
 
 /** Keep only in the live reader's component/session. No persistence or automatic action.
  * The sole write is the existing synchronous Store action after re-reading current authority. */
 export function equipDecision(intent: EquipIntent, read: () => LiveStore) {
-  let closed = false;
   return (decision: 'confirm' | 'keep' | 'cancel' | 'automatic') => {
-    if (closed) return 'closed';
+    if (closedIntents26.has(intent)) return 'closed';
     if (decision === 'automatic') return 'requires-player';
-    closed = true;
+    closedIntents26.add(intent);
     if (decision !== 'confirm') return decision;
     const live = read(), [slot, id] = intent.args;
     if (intent[liveIntent] !== true || live.saveStatus !== 'ready' || live.saveEpoch !== intent.saveEpoch ||
         !samePlan(live.towerInk, intent.livePlan)) return 'stale';
-    if (live.equippedBySlot[slot] === id && live.ownedRelics.includes(id) && !isSectRelicGifted(live,id)) return 'already-worn';
+    const b=live.relicLifetime, selected=b?resolveOriginal(b,id)?.id:null;
+    if ((intent.originals?.[0]??null)!==(selected??null)) return 'stale';
+    if (live.equippedBySlot[slot] === id && (!b||selected&&b.slots[slot]===selected) &&
+        live.ownedRelics.includes(id) && !isSectRelicGifted(live,id)) return 'already-worn';
+    if (b&&(intent.revision26!==b.rev||intent.originals?.[1]!==JSON.stringify(EQUIPMENT_SLOTS.map(s=>b.slots[s]))))return 'stale';
     if (!sameEquipment(live.equippedBySlot, intent.slots) || identity(live, id) !== intent.identity) return 'stale';
     const checked = previewLoadout(live, { kind: 'owned', slot, id }, intent.ctx);
     if (checked.status !== 'ready' || comparisonKey(checked.before) !== intent.beforeKey || comparisonKey(checked.after) !== intent.afterKey) return 'stale';
-    if (!live.equipRelicSlot(slot, id)) return 'store-rejected';
+    // The browser Store's consequential writer writes first, then publishes.
+    // A ritual/battle refusal must not fall back to the unsafe old A writer.
+    const durable=typeof window!=='undefined'&&live.chronicleAction;
+    const ok=durable?live.chronicleAction!(s=>equipRelicSlot(s,slot,id)):live.equipRelicSlot(slot,id);
+    if (!ok) return read().saveStatus==='ready'?'store-rejected':'save-unconfirmed';
     return read().saveStatus === 'ready' ? 'equipped' : 'save-unconfirmed';
   };
 }

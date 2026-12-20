@@ -1,0 +1,21 @@
+.scene-guide-banner {
+  display: flex; align-items: center; gap: 8px; min-height: 34px; min-width: 0;
+  margin: 0 clamp(8px, 2vw, 24px) 4px; padding: 4px 6px 4px 10px;
+  border: 1px solid rgba(229, 185, 92, 0.42); border-radius: 8px;
+  background: rgba(14, 21, 28, 0.88); color: var(--ink-text); font-size: 0.8rem; line-height: 1.4;
+}
+.scene-guide-banner > svg { flex: none; color: var(--ink-gold); }
+.scene-guide-banner-text { flex: 1 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.scene-guide-banner-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.scene-guide-locate { min-height: 36px; padding: 0 10px; font-size: 0.76rem; white-space: nowrap; }
+.scene-guide-dismiss {
+  display: grid; place-items: center; width: 36px; height: 36px; min-width: 36px; min-height: 36px;
+  border: 1px solid rgba(212, 204, 192, 0.24); border-radius: 50%;
+  background: rgba(16, 24, 28, 0.82); color: #d4ccc0; cursor: pointer;
+}
+.scene-guide-dismiss:hover { border-color: var(--ink-gold); color: var(--ink-gold); }
+
+.game-scene:has(.sd-spot[data-coach^="scene-"]) .guide-spotlight {
+  outline: none !important;
+  box-shadow: none;
+}

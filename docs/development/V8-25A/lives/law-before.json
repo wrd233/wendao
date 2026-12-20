@@ -1,0 +1,20 @@
+{
+  "mode": "base",
+  "fixtureSHA256": "2236404476c7dd585c4c9204e418f61a1d8d59c73193282725e47b5aba380909",
+  "origin": "60-day third life, daily seed 17, stalled before the repair",
+  "events": [
+    {
+      "paceReason": "recorded-gate",
+      "opportunity": null
+    },
+    {
+      "action": "silence",
+      "step": {
+        "action": "witness-active-laws",
+        "system": "laws",
+        "active": [],
+        "verified": []
+      }
+    }
+  ]
+}

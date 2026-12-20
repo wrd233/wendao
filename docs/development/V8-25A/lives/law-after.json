@@ -1,0 +1,47 @@
+{
+  "mode": "candidate",
+  "fixtureSHA256": "2236404476c7dd585c4c9204e418f61a1d8d59c73193282725e47b5aba380909",
+  "origin": "60-day third life, daily seed 17, stalled before the repair",
+  "events": [
+    {
+      "paceReason": "specific-recovery",
+      "opportunity": {
+        "action": "witness-active-laws",
+        "system": "laws",
+        "active": [],
+        "verified": [],
+        "equipBeforeWitness": {
+          "action": "changeLaw",
+          "id": "emerald_rebirth",
+          "requiresNewWitness": true
+        }
+      }
+    },
+    {
+      "action": "changeLaw",
+      "id": "emerald_rebirth",
+      "equipped": [
+        "emerald_rebirth"
+      ],
+      "witnessed": []
+    },
+    {
+      "action": "changeLaw",
+      "id": "mirror_imprint",
+      "equipped": [
+        "emerald_rebirth",
+        "mirror_imprint"
+      ],
+      "witnessed": []
+    },
+    {
+      "action": "resumeFromBackground",
+      "seconds": 28800,
+      "witnessed": [
+        "emerald_rebirth",
+        "mirror_imprint"
+      ],
+      "missingGates": []
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { Math_max } from '../../data/natalCraft/builtinRules';
-import { K_branches, K_filter, K_flatMap, K_flights, K_includes, K_length, K_objectId, K_payload, K_relicLifetime, K_shape, K_slice, K_source, K_sources, K_species, K_triggers, V_crossing, V_innate, V_origin, V_relic_earth_seal, V_relic_silk_sword, V_relic_wooden_sword } from '../../data/natalCraft/compactKeys';
+import { K_branches, K_flights, K_includes, K_length, K_objectId, K_payload, K_relicLifetime, K_shape, K_slice, K_source, K_sources, K_species, K_triggers, V_crossing, V_innate, V_origin, V_relic_earth_seal, V_relic_silk_sword, V_relic_wooden_sword } from '../../data/natalCraft/compactKeys';
 // Projection only. No equilibrium experiments, Store writes or fee tables enter the live simulation.
+import { readFittedStudy26 } from '../natalCraft/research/fitted26'
 import type { GameState } from '../../types/game'
 import { isStock,stocks } from '../../data/natalCraft/lifetimeGrowth/templates'
 import { readFittedBuild } from '../natalCraft/combat/fitted'
@@ -18,7 +19,17 @@ const native = (trigger:Shape['trigger']):Shape=>({trigger,[K_payload]:'native',
 export function readLiveRelics(s:GameState):LiveRelics|undefined {
   if(!s[K_relicLifetime])return
   const out:LivingChannel[]=[], growth=readGrowthBattle(s), fitted=readFittedBuild(s)
-  if(fitted)out.push({[K_objectId]:fitted[K_objectId],[K_species]:fitted[K_species],[K_shape]:{...fitted[K_shape]},[K_sources]:[...fitted[K_sources]]})
+  const id=s.relicLifetime?.contract, study=id?readFittedStudy26(s,id):null
+  if(fitted)out.push({[K_objectId]:fitted[K_objectId],[K_species]:fitted[K_species],[K_shape]:{...fitted[K_shape]},[K_sources]:[...fitted[K_sources]],...(study&&{study26:study})})
+  else if(study){
+    // An unshaped learner only borrows a hand, never the donor's item, grade, thunder or intrinsic trait.
+    const species=growth.carriers.find(x=>x.id===study.recipientId)?.species
+    // The same seven corporeal carrier species are admitted by research and V21. Never substitute a wooden body.
+    if(species&&Object.hasOwn(CARRIERS,species)){
+      const body=species as Species
+      out.push({objectId:study.recipientId,species:body,shape:native(CARRIERS[body].triggers[0]),sources:[],study26:study})
+    }
+  }
   for(const {id,[K_species]: species,trait} of growth.carriers){
     if(!isStock(species)||!(stocks[species] as readonly string[])[K_includes](trait))continue
     const k=species as Species
@@ -56,9 +67,4 @@ export function driveRelics(s:ArenaState,index:number){
   }
 }
 export const newLanes=(entries:LiveRelics):LiveLane[]=>entries.map(spec=>({spec,channel:newChannel()}))
-/** Read-only event feed; event.root is local to the lane. Presentation may sample it without mutating the simulation. */
-export function relicTrail(s:ArenaState,since=0) {
-  return s.living?.[K_flatMap](({spec,channel},lane)=>channel.log[K_filter](e=>e.tick>=since)
-    .map(event=>({...event,lane,[K_source]:spec[K_source]??'forge',...(spec.parties&&{parties:[...spec.parties]})})))
-    .sort((a,b)=>a.tick-b.tick||a.lane-b.lane)??[]
-}
+export { relicTrail } from './relicTrailRead.ts?scene'

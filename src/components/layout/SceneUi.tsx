@@ -1,14 +1,15 @@
-import { useState, createContext, useContext, type ReactNode } from 'react';
-import { ArrowLeft, Compass, X } from 'lucide-react';
+import { lazy, Suspense, useState, createContext, useContext, type ReactNode } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { isSceneIntroId } from '../../data/systems';
 import { SINGULARITIES } from '../../data/singularities';
 import type { QuestRoute } from '../../engine/questEngine';
 import type { SingularityId, SystemId, Tracking } from '../../types/game';
-import { CueText } from '../visuals/CueText';
+
 import type { SceneSheet } from './sceneRouting';
 import { SingularityEntry } from './SingularityEntry';
 import type { SpotlightRequest } from './useSpotlight';
 
+const SceneLesson = lazy(() => import('./SceneLesson'));
 export type { Tracking };
 
 interface SceneUi {
@@ -115,15 +116,15 @@ export function SceneFrame({ variant, title, status, children, tools, onBack, on
   onInfo?: () => void;
   daoId?: SingularityId;
 }) {
-  const { back, sheet, guide, openSheet, returnToHub, followGuide, dismissGuide } = useSceneUi();
+  const { back, sheet, guide, openSheet, returnToHub } = useSceneUi();
   const systemKey: SystemId = variant === 'ascension' ? 'prestige' : variant;
   const singularity = daoId ?? (Object.keys(SINGULARITIES) as SingularityId[]).find((id) => SINGULARITIES[id].system === variant);
   const infoSheetId: SceneSheet | null = isSceneIntroId(systemKey) ? `${systemKey}:intro` : null;
   const activeGuide = guide && guide.system === systemKey && (guide.stepHint || guide.hint) ? guide : null;
-  const canRelocate = !!activeGuide?.sheet && sheet !== activeGuide.sheet;
+
 
   return (
-    <section className="game-scene" data-scene={variant} data-guided={activeGuide ? 'true' : undefined} aria-label={title}>
+    <section className="game-scene" data-scene={variant} data-guided={activeGuide?.sheet ? 'true' : undefined} aria-label={title}>
       <SceneBackdrop variant={variant} />
 
       <header className="scene-topbar">
@@ -153,32 +154,7 @@ export function SceneFrame({ variant, title, status, children, tools, onBack, on
 
       {back && !sheet && <button className="origin-link ink-action" onClick={back.restore}>↩ 返回{back.label}</button>}
       {activeGuide && (
-        <div className="scene-guide-banner" role="status" aria-live="polite">
-          <Compass size={15} aria-hidden="true" />
-          <p className="scene-guide-banner-text">
-            <CueText text={activeGuide.stepHint ?? activeGuide.hint} />
-          </p>
-          <div className="scene-guide-banner-actions">
-            {canRelocate && (
-              <button
-                type="button"
-                className="ink-action scene-guide-locate"
-                onClick={() => followGuide(activeGuide)}
-              >
-                定位
-              </button>
-            )}
-            <button
-              type="button"
-              className="scene-guide-dismiss"
-              onClick={dismissGuide}
-              aria-label="关闭引路条"
-              title="关闭引路条"
-            >
-              <X size={15} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+        <Suspense fallback={null}><SceneLesson title={title} activeGuide={activeGuide} /></Suspense>
       )}
 
       <div className="scene-stage">{children}</div>

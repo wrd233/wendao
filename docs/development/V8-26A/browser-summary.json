@@ -1,0 +1,559 @@
+{
+  "mainRoutes": 18,
+  "photos": 300,
+  "inputs": 306,
+  "recordingSeconds": 1429.28,
+  "profileWitnesses": [
+    {
+      "device": "desktop",
+      "mode": "rich",
+      "visible": 10,
+      "hidden": 0,
+      "controlledMs": 1108.2000000001863,
+      "result": {
+        "outcome": "win",
+        "ticks": 618,
+        "hp": 150,
+        "foe": 0
+      }
+    },
+    {
+      "device": "desktop",
+      "mode": "eco",
+      "visible": 9,
+      "hidden": 0,
+      "controlledMs": 1108.7000000001863,
+      "result": {
+        "outcome": "win",
+        "ticks": 618,
+        "hp": 150,
+        "foe": 0
+      }
+    },
+    {
+      "device": "desktop",
+      "mode": "still",
+      "visible": 9,
+      "hidden": 0,
+      "controlledMs": 1105,
+      "result": {
+        "outcome": "win",
+        "ticks": 618,
+        "hp": 150,
+        "foe": 0
+      }
+    },
+    {
+      "device": "phone",
+      "mode": "rich",
+      "visible": 10,
+      "hidden": 0,
+      "controlledMs": 1103.1000000005588,
+      "result": {
+        "outcome": "win",
+        "ticks": 618,
+        "hp": 150,
+        "foe": 0
+      }
+    },
+    {
+      "device": "phone",
+      "mode": "eco",
+      "visible": 9,
+      "hidden": 0,
+      "controlledMs": 1107.0999999996275,
+      "result": {
+        "outcome": "win",
+        "ticks": 618,
+        "hp": 150,
+        "foe": 0
+      }
+    },
+    {
+      "device": "phone",
+      "mode": "still",
+      "visible": 10,
+      "hidden": 0,
+      "controlledMs": 1102,
+      "result": {
+        "outcome": "win",
+        "ticks": 618,
+        "hp": 150,
+        "foe": 0
+      }
+    }
+  ],
+  "tabFences": [
+    {
+      "device": "desktop",
+      "transition": [
+        "ready",
+        "stale",
+        "ready",
+        "stale"
+      ],
+      "anchor": 1800005400000
+    },
+    {
+      "device": "phone",
+      "transition": [
+        "ready",
+        "stale",
+        "ready",
+        "stale"
+      ],
+      "anchor": 1800005400000
+    }
+  ],
+  "practice": [
+    {
+      "phase": "round1",
+      "device": "desktop",
+      "gestures": 12,
+      "loss": {
+        "won": false,
+        "hp": 0,
+        "enemyHp": 563.1359,
+        "ticks": 784,
+        "accepted": true
+      },
+      "win": {
+        "won": true,
+        "reason": "won",
+        "ticks": 1711,
+        "hp": 103.5183,
+        "enemyHp": 0
+      },
+      "ignored": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 1,
+        "hp": 78.3795,
+        "total": 0
+      },
+      "practiced": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 0,
+        "hp": 150,
+        "total": 1
+      },
+      "wrong": null
+    },
+    {
+      "phase": "round1",
+      "device": "phone",
+      "gestures": 12,
+      "loss": {
+        "won": false,
+        "hp": 0,
+        "enemyHp": 563.1359,
+        "ticks": 784,
+        "accepted": true
+      },
+      "win": {
+        "won": true,
+        "reason": "won",
+        "ticks": 1711,
+        "hp": 103.5183,
+        "enemyHp": 0
+      },
+      "ignored": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 1,
+        "hp": 78.3795,
+        "total": 0
+      },
+      "practiced": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 0,
+        "hp": 150,
+        "total": 1
+      },
+      "wrong": null
+    },
+    {
+      "phase": "round2",
+      "device": "desktop",
+      "gestures": 15,
+      "loss": {
+        "won": false,
+        "hp": 0,
+        "enemyHp": 563.1359,
+        "ticks": 784,
+        "accepted": true
+      },
+      "win": {
+        "won": true,
+        "reason": "won",
+        "ticks": 1711,
+        "hp": 103.5183,
+        "enemyHp": 0
+      },
+      "ignored": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 1,
+        "hp": 78.3795,
+        "total": 0
+      },
+      "practiced": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 0,
+        "hp": 150,
+        "total": 1
+      },
+      "wrong": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 1,
+        "hp": 78.3795,
+        "total": 1
+      }
+    },
+    {
+      "phase": "round2",
+      "device": "phone",
+      "gestures": 15,
+      "loss": {
+        "won": false,
+        "hp": 0,
+        "enemyHp": 563.1359,
+        "ticks": 784,
+        "accepted": true
+      },
+      "win": {
+        "won": true,
+        "reason": "won",
+        "ticks": 1711,
+        "hp": 103.5183,
+        "enemyHp": 0
+      },
+      "ignored": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 1,
+        "hp": 78.3795,
+        "total": 0
+      },
+      "practiced": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 0,
+        "hp": 150,
+        "total": 1
+      },
+      "wrong": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 1,
+        "hp": 78.3795,
+        "total": 1
+      }
+    }
+  ],
+  "buildHashes": {
+    "baseline": "18dbb740bde8e57c622e69bfedd6be9ae31703521ee32e1f496e8503559d57cb",
+    "round1": "9c5931bf4c5b2dd452188b57f80a3bb18b3097e1f8198075df16961ecfe3e285",
+    "round2": "69b85b7b61b16f3ec441dd7d00b55a79edeea4739f1e655fe5e9673786714086"
+  },
+  "restartRuns": [
+    {
+      "device": "desktop",
+      "outputs": [
+        [
+          8,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          7,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          8,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          9,
+          135,
+          633,
+          1800032400000
+        ]
+      ]
+    },
+    {
+      "device": "phone",
+      "outputs": [
+        [
+          8,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          7,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          8,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          9,
+          135,
+          633,
+          1800032400000
+        ]
+      ]
+    },
+    {
+      "device": "desktop",
+      "outputs": [
+        [
+          8,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          7,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          8,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          9,
+          135,
+          633,
+          1800032400000
+        ]
+      ]
+    },
+    {
+      "device": "phone",
+      "outputs": [
+        [
+          8,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          7,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          8,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          9,
+          135,
+          633,
+          1800032400000
+        ]
+      ]
+    },
+    {
+      "device": "desktop",
+      "outputs": [
+        [
+          8,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          7,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          8,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          9,
+          135,
+          633,
+          1800032400000
+        ]
+      ]
+    },
+    {
+      "device": "phone",
+      "outputs": [
+        [
+          8,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          7,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          8,
+          120,
+          571,
+          1800028800000
+        ],
+        [
+          9,
+          135,
+          633,
+          1800032400000
+        ]
+      ]
+    }
+  ],
+  "offlineRecovery": [
+    {
+      "device": "desktop",
+      "mode": "rich",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "desktop",
+      "mode": "eco",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "desktop",
+      "mode": "still",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "phone",
+      "mode": "rich",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "phone",
+      "mode": "eco",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "phone",
+      "mode": "still",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "desktop",
+      "mode": "rich",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "desktop",
+      "mode": "eco",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "desktop",
+      "mode": "still",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "phone",
+      "mode": "rich",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "phone",
+      "mode": "eco",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "phone",
+      "mode": "still",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "desktop",
+      "mode": "rich",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "desktop",
+      "mode": "eco",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "desktop",
+      "mode": "still",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "phone",
+      "mode": "rich",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "phone",
+      "mode": "eco",
+      "refusals": 1,
+      "retried": "claimed"
+    },
+    {
+      "device": "phone",
+      "mode": "still",
+      "refusals": 1,
+      "retried": "claimed"
+    }
+  ]
+}

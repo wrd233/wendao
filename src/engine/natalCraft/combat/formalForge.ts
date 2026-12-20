@@ -1,10 +1,12 @@
 // Production transaction, consumed through the Store's save-epoch/battle/write guard.
 // Neither quote nor preview changes a save, advances its random source or issues combat rights.
 import type { GameState } from '../../../types/game'
+import { rememberOriginal24 } from '../lifetime/journal'
+import { noteMemory26 } from '../lifetime/memory26'
 import { readLifetime, resolveOriginal } from '../lifetime/core'
 import type { Original23 } from '../lifetime/types'
 import { buildFor23,forgeAuthority23,forgeGeometry23,readFittedBuild } from './fitted'
-import { canonicalShape23,forgeKey23,sameForge23,type FittedShape23 } from './forgeSemantic'
+import { canonicalShape23,forgeKey23,sameForge23,sameHousing24,type FittedShape23 } from './forgeSemantic'
 import type { Shape } from './shaping'
 
 export interface QuoteForge23 {
@@ -33,7 +35,7 @@ export function quoteForge23(s:GameState,reference:string,shape:Shape,requestId:
   const conflict=recorded?(raw?forgeAuthority23(s,recorded,raw):'unrecorded-original'):null
   const problem=o?forgeGeometry23(o.species,shape,sources):'unknown-or-ambiguous'
   const same=!!(prior&&!problem&&sameForge23(prior,{shape,sources}))
-  const cost=same||problem?{}:price(shape)
+  const cost=problem||prior&&sameHousing24(prior,{shape,sources})?{}:price(shape)
   const reason=!requestId?.trim()||requestId.length>160?'invalid-request':
     sourceIds!==undefined&&!Array.isArray(sourceIds)?'bad-source':
     !o?'unknown-or-ambiguous':
@@ -63,6 +65,10 @@ export function confirmForge23(s:GameState,q:QuoteForge23,deliberate:boolean):Fo
   const herbs={...s.herbs}
   for(const [k,n] of Object.entries(now.cost))herbs[k]=(herbs[k]??0)-n
   o.installed={shape:canonicalShape23(now.shape),sources:[...now.sources]}
+  const shape=o.installed.shape
+  const terms=[shape.trigger,shape.aim,shape.route??'sealed',shape.timing??'steady',now.sources.length,...(shape.edge?[shape.edge]:[])].join(':')
+  rememberOriginal24(o,s,'forge',terms)
+  noteMemory26(o,s,'forge',{terms})
   return {ok:true,duplicate:false,patch:{herbs,relicLifetime:{...b,rev:b.rev+1}}}
 }
 // The output is explicitly a simulator candidate, never a persisted fitted plan. Missing source

@@ -1,0 +1,529 @@
+{
+  "base": "5fadb47ad9464a3531b5d9e5db7e52b7a120a13c",
+  "unit": {
+    "testFiles": 1,
+    "tests": 10
+  },
+  "cases": {
+    "recorded": 166,
+    "uniqueSeeds": 47,
+    "distinctOpenings": 136,
+    "original": {
+      "total": 148,
+      "old": {
+        "win": 11,
+        "terminal-improvement": 104,
+        "silent": 33
+      },
+      "candidate": {
+        "win": 54,
+        "terminal-improvement": 61,
+        "silent": 33
+      },
+      "actions": {
+        "release-reserve": 17,
+        "read-tell": 43,
+        "guard": 18,
+        "sidestep": 31,
+        "silent": 33,
+        "wear": 6
+      },
+      "byPolicy": {
+        "ignore": {
+          "actualWins": 0,
+          "improvedEnemyHp": 0,
+          "earlierDeaths": 0
+        },
+        "prior": {
+          "actualWins": 11,
+          "improvedEnemyHp": 115,
+          "earlierDeaths": 0
+        },
+        "random": {
+          "actualWins": 11,
+          "improvedEnemyHp": 82,
+          "earlierDeaths": 3
+        },
+        "adopt": {
+          "actualWins": 54,
+          "improvedEnemyHp": 115,
+          "earlierDeaths": 0
+        }
+      }
+    },
+    "floor10": {
+      "total": 30,
+      "old": {
+        "terminal-improvement": 30
+      },
+      "candidate": {
+        "win": 20,
+        "terminal-improvement": 10
+      },
+      "actions": {
+        "read-tell": 20,
+        "guard": 10
+      },
+      "byPolicy": {
+        "ignore": {
+          "actualWins": 0,
+          "improvedEnemyHp": 0,
+          "earlierDeaths": 0
+        },
+        "prior": {
+          "actualWins": 0,
+          "improvedEnemyHp": 30,
+          "earlierDeaths": 0
+        },
+        "random": {
+          "actualWins": 0,
+          "improvedEnemyHp": 20,
+          "earlierDeaths": 2
+        },
+        "adopt": {
+          "actualWins": 20,
+          "improvedEnemyHp": 30,
+          "earlierDeaths": 0
+        }
+      }
+    },
+    "frozen": {
+      "total": 18,
+      "old": {
+        "terminal-improvement": 18
+      },
+      "candidate": {
+        "win": 6,
+        "terminal-improvement": 12
+      },
+      "actions": {
+        "read-tell": 6,
+        "sidestep": 3,
+        "release-reserve": 3,
+        "guard": 6
+      },
+      "byPolicy": {
+        "ignore": {
+          "actualWins": 0,
+          "improvedEnemyHp": 0,
+          "earlierDeaths": 0
+        },
+        "prior": {
+          "actualWins": 0,
+          "improvedEnemyHp": 18,
+          "earlierDeaths": 0
+        },
+        "random": {
+          "actualWins": 2,
+          "improvedEnemyHp": 12,
+          "earlierDeaths": 0
+        },
+        "adopt": {
+          "actualWins": 6,
+          "improvedEnemyHp": 18,
+          "earlierDeaths": 0
+        }
+      }
+    },
+    "startsWon": [],
+    "near": {
+      "total": 2,
+      "old": {
+        "win": 2
+      },
+      "candidate": {
+        "win": 2
+      },
+      "actions": {
+        "guard": 2
+      },
+      "byPolicy": {
+        "ignore": {
+          "actualWins": 0,
+          "improvedEnemyHp": 0,
+          "earlierDeaths": 0
+        },
+        "prior": {
+          "actualWins": 2,
+          "improvedEnemyHp": 2,
+          "earlierDeaths": 0
+        },
+        "random": {
+          "actualWins": 0,
+          "improvedEnemyHp": 0,
+          "earlierDeaths": 1
+        },
+        "adopt": {
+          "actualWins": 2,
+          "improvedEnemyHp": 2,
+          "earlierDeaths": 0
+        }
+      }
+    },
+    "crushed": {
+      "total": 64,
+      "old": {
+        "terminal-improvement": 43,
+        "silent": 21
+      },
+      "candidate": {
+        "terminal-improvement": 43,
+        "silent": 21
+      },
+      "actions": {
+        "sidestep": 32,
+        "guard": 7,
+        "silent": 21,
+        "release-reserve": 1,
+        "wear": 3
+      },
+      "byPolicy": {
+        "ignore": {
+          "actualWins": 0,
+          "improvedEnemyHp": 0,
+          "earlierDeaths": 0
+        },
+        "prior": {
+          "actualWins": 0,
+          "improvedEnemyHp": 43,
+          "earlierDeaths": 0
+        },
+        "random": {
+          "actualWins": 0,
+          "improvedEnemyHp": 33,
+          "earlierDeaths": 0
+        },
+        "adopt": {
+          "actualWins": 0,
+          "improvedEnemyHp": 43,
+          "earlierDeaths": 0
+        }
+      }
+    },
+    "proof": {
+      "sample-reproduced": 133,
+      "unchanged-input": 33
+    },
+    "practiced": 49,
+    "transfer": {
+      "9": {
+        "pairs": 6,
+        "controlWins": 6,
+        "sameRuleWins": 6,
+        "turns": 0,
+        "regressed": 0,
+        "moreEnemyHp": 0,
+        "moreSurvivingHp": 6,
+        "slowerWin": 0
+      },
+      "10": {
+        "pairs": 6,
+        "controlWins": 0,
+        "sameRuleWins": 6,
+        "turns": 6,
+        "regressed": 0,
+        "moreEnemyHp": 0,
+        "moreSurvivingHp": 6,
+        "slowerWin": 0
+      },
+      "11": {
+        "pairs": 6,
+        "controlWins": 6,
+        "sameRuleWins": 6,
+        "turns": 0,
+        "regressed": 0,
+        "moreEnemyHp": 0,
+        "moreSurvivingHp": 6,
+        "slowerWin": 0
+      },
+      "14": {
+        "pairs": 6,
+        "controlWins": 6,
+        "sameRuleWins": 6,
+        "turns": 0,
+        "regressed": 0,
+        "moreEnemyHp": 0,
+        "moreSurvivingHp": 6,
+        "slowerWin": 0
+      },
+      "15": {
+        "pairs": 6,
+        "controlWins": 0,
+        "sameRuleWins": 2,
+        "turns": 2,
+        "regressed": 0,
+        "moreEnemyHp": 0,
+        "moreSurvivingHp": 2,
+        "slowerWin": 0
+      },
+      "16": {
+        "pairs": 6,
+        "controlWins": 6,
+        "sameRuleWins": 6,
+        "turns": 0,
+        "regressed": 0,
+        "moreEnemyHp": 0,
+        "moreSurvivingHp": 6,
+        "slowerWin": 0
+      }
+    }
+  },
+  "funding": {
+    "missing": {
+      "starting": 0,
+      "elapsed": 134,
+      "wallet": 12,
+      "paid": {
+        "stones": 12,
+        "essence": 0
+      },
+      "retry": {
+        "won": true,
+        "ticks": 3138,
+        "hp": 100.6826,
+        "enemyHp": 0
+      }
+    },
+    "skip": {
+      "starting": 0,
+      "elapsed": 134,
+      "wallet": 12,
+      "paid": null,
+      "retry": {
+        "won": false,
+        "ticks": 3077,
+        "hp": 0,
+        "enemyHp": 248.8807
+      }
+    },
+    "funded": {
+      "starting": 100,
+      "elapsed": 0,
+      "wallet": 100,
+      "paid": {
+        "stones": 12,
+        "essence": 0
+      },
+      "retry": {
+        "won": true,
+        "ticks": 3138,
+        "hp": 100.6826,
+        "enemyHp": 0
+      }
+    },
+    "closed": {
+      "starting": 0,
+      "elapsed": 0,
+      "wallet": 0,
+      "paid": null,
+      "retry": {
+        "won": false,
+        "ticks": 3077,
+        "hp": 0,
+        "enemyHp": 248.8807
+      }
+    }
+  },
+  "healthyTimeout": {
+    "timedOut": true,
+    "enemyLeft": 39303886.9271,
+    "atTick": 14400
+  },
+  "newDiagnosticsWallMs": {
+    "p50NearestRank": 67.049,
+    "p95NearestRank": 157.209,
+    "max": 499.099,
+    "maxSimulationTicks": 26580,
+    "note": "Measured offline caller, shared host; not renderer frame time."
+  },
+  "negative": {
+    "assertion": "battle26.adopt.enemyHp",
+    "expectedExit": "nonzero"
+  },
+  "chromium": [
+    {
+      "phase": "round1",
+      "view": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browser": "158.0.8127.0",
+      "trusted": 12,
+      "noTouch": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 1,
+        "hp": 78.3795,
+        "total": 0
+      },
+      "wrong": null,
+      "gesture": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 0,
+        "hp": 150,
+        "total": 1
+      },
+      "formal": {
+        "won": true,
+        "reason": "won",
+        "ticks": 1711,
+        "hp": 103.5183,
+        "enemyHp": 0
+      },
+      "disk": {
+        "before": "9b56a3968301431e0efd58b1b37fac7203e92d91d1e14f72ee6ebadedbef5ace",
+        "after": "9b56a3968301431e0efd58b1b37fac7203e92d91d1e14f72ee6ebadedbef5ace",
+        "closed": "9b56a3968301431e0efd58b1b37fac7203e92d91d1e14f72ee6ebadedbef5ace",
+        "settled": "50552b295f318065a8821e1959ab218699d87388b15359b7449700544c89778c"
+      },
+      "reload": "50552b295f318065a8821e1959ab218699d87388b15359b7449700544c89778c",
+      "errors": []
+    },
+    {
+      "phase": "round1",
+      "view": "phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "browser": "158.0.8127.0",
+      "trusted": 12,
+      "noTouch": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 1,
+        "hp": 78.3795,
+        "total": 0
+      },
+      "wrong": null,
+      "gesture": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 0,
+        "hp": 150,
+        "total": 1
+      },
+      "formal": {
+        "won": true,
+        "reason": "won",
+        "ticks": 1711,
+        "hp": 103.5183,
+        "enemyHp": 0
+      },
+      "disk": {
+        "before": "9b56a3968301431e0efd58b1b37fac7203e92d91d1e14f72ee6ebadedbef5ace",
+        "after": "9b56a3968301431e0efd58b1b37fac7203e92d91d1e14f72ee6ebadedbef5ace",
+        "closed": "9b56a3968301431e0efd58b1b37fac7203e92d91d1e14f72ee6ebadedbef5ace",
+        "settled": "50552b295f318065a8821e1959ab218699d87388b15359b7449700544c89778c"
+      },
+      "reload": "50552b295f318065a8821e1959ab218699d87388b15359b7449700544c89778c",
+      "errors": []
+    },
+    {
+      "phase": "round2",
+      "view": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browser": "158.0.8127.0",
+      "trusted": 15,
+      "noTouch": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 1,
+        "hp": 78.3795,
+        "total": 0
+      },
+      "wrong": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 1,
+        "hp": 78.3795,
+        "total": 1
+      },
+      "gesture": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 0,
+        "hp": 150,
+        "total": 1
+      },
+      "formal": {
+        "won": true,
+        "reason": "won",
+        "ticks": 1711,
+        "hp": 103.5183,
+        "enemyHp": 0
+      },
+      "disk": {
+        "before": "9b56a3968301431e0efd58b1b37fac7203e92d91d1e14f72ee6ebadedbef5ace",
+        "after": "9b56a3968301431e0efd58b1b37fac7203e92d91d1e14f72ee6ebadedbef5ace",
+        "afterWrong": "9b56a3968301431e0efd58b1b37fac7203e92d91d1e14f72ee6ebadedbef5ace",
+        "closed": "9b56a3968301431e0efd58b1b37fac7203e92d91d1e14f72ee6ebadedbef5ace",
+        "settled": "50552b295f318065a8821e1959ab218699d87388b15359b7449700544c89778c"
+      },
+      "reload": "50552b295f318065a8821e1959ab218699d87388b15359b7449700544c89778c",
+      "errors": []
+    },
+    {
+      "phase": "round2",
+      "view": "phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "browser": "158.0.8127.0",
+      "trusted": 15,
+      "noTouch": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 1,
+        "hp": 78.3795,
+        "total": 0
+      },
+      "wrong": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 1,
+        "hp": 78.3795,
+        "total": 1
+      },
+      "gesture": {
+        "state": "complete",
+        "tick": 402,
+        "remaining": 732.678,
+        "contacts": 0,
+        "hp": 150,
+        "total": 1
+      },
+      "formal": {
+        "won": true,
+        "reason": "won",
+        "ticks": 1711,
+        "hp": 103.5183,
+        "enemyHp": 0
+      },
+      "disk": {
+        "before": "9b56a3968301431e0efd58b1b37fac7203e92d91d1e14f72ee6ebadedbef5ace",
+        "after": "9b56a3968301431e0efd58b1b37fac7203e92d91d1e14f72ee6ebadedbef5ace",
+        "afterWrong": "9b56a3968301431e0efd58b1b37fac7203e92d91d1e14f72ee6ebadedbef5ace",
+        "closed": "9b56a3968301431e0efd58b1b37fac7203e92d91d1e14f72ee6ebadedbef5ace",
+        "settled": "50552b295f318065a8821e1959ab218699d87388b15359b7449700544c89778c"
+      },
+      "reload": "50552b295f318065a8821e1959ab218699d87388b15359b7449700544c89778c",
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+// One bundle per independent target checkout, loaded only in the audit process, never shipped.
+export const imports = `
+export {useGameStore as store} from './src/store/useGameStore'
+export {saveSession} from './src/store/saveSession'
+export {inkSynth} from './src/audio/inkSynth'
+export {createInitialState,serializeSave,parseSave,encodeSave} from './src/engine/saveEngine'
+export {RELIC_MAP} from './src/data/relicsAndTechniques'
+export {REALMS} from './src/data/realms'
+export {cultivationGoal} from './src/engine/attentionEngine'
+export {proveTowerRecovery} from './src/engine/journeyGuidance/recovery'
+export {witnessTowerDefeat} from './src/engine/firstJourney/diagnosis'
+export {observeJourney} from './src/engine/firstJourney/replay'
+export {affordableMeridians} from './src/engine/meridianEngine'
+export {mainQuestView} from './src/engine/questEngine'
+export {evaluateGameCave} from './src/engine/caveGrid'
+export {previewFixedReward} from './src/engine/chapterRewards'
+export {runInkDuel} from './src/engine/towerInk'
+export {TowerRun} from './src/components/panels/tower/towerRun'
+export {setBattleActive} from './src/engine/combat/battleActivity'
+export {DUEL_STEP} from './src/engine/combat/DuelEngine'
+`

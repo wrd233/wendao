@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "unit": "world seconds, not human playtime",
+  "base": "4ca73f8ef74a70dbdc642601342ebc9c16c48a4a",
+  "testedSource": "9ef1bb8c02f2d5b22f3d31c6a5f89f8bd265192a",
+  "gameplaySource": {
+    "sha256": "f8bcbc094d7253b6013fdf76361614d8dc3b8a7f7c86675bd33fbf7609807590",
+    "files": 1397
+  },
+  "training": [
+    2,
+    11,
+    17,
+    39,
+    61,
+    105,
+    217
+  ],
+  "holdouts": [
+    1949,
+    3571
+  ],
+  "livesPerVersion": 108,
+  "resultSignatureChanged": 54,
+  "active": {
+    "2": {
+      "previousPublishedMedian": 198271,
+      "currentBaselineMedian": 198270,
+      "finalMedian": 198270,
+      "finalP95": 198278
+    },
+    "12": {
+      "previousPublishedMedian": 435763,
+      "currentBaselineMedian": 435763,
+      "finalMedian": 435763,
+      "finalP95": 435772
+    }
+  },
+  "cohorts": {
+    "novice-2": {
+      "n": 9,
+      "ascended": 0,
+      "realm": [
+        5,
+        5
+      ],
+      "tower": [
+        79,
+        79
+      ],
+      "medianCommands": 180,
+      "medianFirstRareOrHigherSeconds": 7255,
+      "medianFirstEpicOrHigherSeconds": 7274,
+      "medianNetStones": 1303205,
+      "stalledBySampleDefinition": 0
+    },
+    "novice-12": {
+      "n": 9,
+      "ascended": 0,
+      "realm": [
+        9,
+        9
+      ],
+      "tower": [
+        100,
+        100
+      ],
+      "medianCommands": 203,
+      "medianFirstRareOrHigherSeconds": 43236,
+      "medianFirstEpicOrHigherSeconds": 43236,
+      "medianNetStones": 22982717,
+      "stalledBySampleDefinition": 0
+    },
+    "casual-2": {
+      "n": 9,
+      "ascended": 0,
+      "realm": [
+        4,
+        4
+      ],
+      "tower": [
+        64,
+        69
+      ],
+      "medianCommands": 75,
+      "medianFirstRareOrHigherSeconds": 14433,
+      "medianFirstEpicOrHigherSeconds": 28843,
+      "medianNetStones": 213691,
+      "stalledBySampleDefinition": 0
+    },
+    "casual-12": {
+      "n": 9,
+      "ascended": 0,
+      "realm": [
+        4,
+        4
+      ],
+      "tower": [
+        64,
+        69
+      ],
+      "medianCommands": 72,
+      "medianFirstRareOrHigherSeconds": 43212,
+      "medianFirstEpicOrHigherSeconds": 43212,
+      "medianNetStones": 1323196,
+      "stalledBySampleDefinition": 0
+    },
+    "active-2": {
+      "n": 9,
+      "ascended": 9,
+      "realm": [
+        11,
+        11
+      ],
+      "tower": [
+        100,
+        100
+      ],
+      "medianCommands": 271,
+      "medianFirstRareOrHigherSeconds": 20,
+      "medianFirstEpicOrHigherSeconds": 54,
+      "medianNetStones": 29925,
+      "stalledBySampleDefinition": 0
+    },
+    "active-12": {
+      "n": 9,
+      "ascended": 9,
+      "realm": [
+        11,
+        11
+      ],
+      "tower": [
+        100,
+        100
+      ],
+      "medianCommands": 248,
+      "medianFirstRareOrHigherSeconds": 20,
+      "medianFirstEpicOrHigherSeconds": 54,
+      "medianNetStones": 29925,
+      "stalledBySampleDefinition": 0
+    },
+    "collector-2": {
+      "n": 9,
+      "ascended": 0,
+      "realm": [
+        5,
+        5
+      ],
+      "tower": [
+        79,
+        79
+      ],
+      "medianCommands": 172,
+      "medianFirstRareOrHigherSeconds": 7233,
+      "medianFirstEpicOrHigherSeconds": 7244,
+      "medianNetStones": 1191438,
+      "stalledBySampleDefinition": 9
+    },
+    "collector-12": {
+      "n": 9,
+      "ascended": 0,
+      "realm": [
+        9,
+        9
+      ],
+      "tower": [
+        100,
+        100
+      ],
+      "medianCommands": 202,
+      "medianFirstRareOrHigherSeconds": 43221,
+      "medianFirstEpicOrHigherSeconds": 43221,
+      "medianNetStones": 21135308,
+      "stalledBySampleDefinition": 9
+    },
+    "expert-2": {
+      "n": 9,
+      "ascended": 0,
+      "realm": [
+        8,
+        8
+      ],
+      "tower": [
+        99,
+        99
+      ],
+      "medianCommands": 131,
+      "medianFirstRareOrHigherSeconds": 28,
+      "medianFirstEpicOrHigherSeconds": 69,
+      "medianNetStones": 2455683,
+      "stalledBySampleDefinition": 0
+    },
+    "expert-12": {
+      "n": 9,
+      "ascended": 0,
+      "realm": [
+        10,
+        10
+      ],
+      "tower": [
+        100,
+        100
+      ],
+      "medianCommands": 156,
+      "medianFirstRareOrHigherSeconds": 28,
+      "medianFirstEpicOrHigherSeconds": 69,
+      "medianNetStones": 28350980,
+      "stalledBySampleDefinition": 9
+    },
+    "idle-2": {
+      "n": 9,
+      "ascended": 0,
+      "realm": [
+        0,
+        0
+      ],
+      "tower": [
+        4,
+        4
+      ],
+      "medianCommands": 2,
+      "medianFirstRareOrHigherSeconds": 28804,
+      "medianFirstEpicOrHigherSeconds": 28804,
+      "medianNetStones": 1684,
+      "stalledBySampleDefinition": 9
+    },
+    "idle-12": {
+      "n": 9,
+      "ascended": 0,
+      "realm": [
+        0,
+        0
+      ],
+      "tower": [
+        4,
+        4
+      ],
+      "medianCommands": 2,
+      "medianFirstRareOrHigherSeconds": 43204,
+      "medianFirstEpicOrHigherSeconds": 43204,
+      "medianNetStones": 9925,
+      "stalledBySampleDefinition": 9
+    }
+  },
+  "firstPairedRareReceipt": {
+    "eligibleShortPolicyTracks": 90,
+    "baseline": 0,
+    "final": 27
+  },
+  "stoppage": {
+    "fourConsecutiveUnchangedReturns": 45,
+    "universalHardLockRate": null
+  },
+  "baselineAndFinalReentrySamplesEach": 6,
+  "naturalNoInput": {
+    "samples": 315,
+    "assistedWins": 279,
+    "noInputWins": 27
+  },
+  "stubbornComparison": {
+    "paired": 18,
+    "fixedLosses": 414,
+    "reviewedLosses": 288,
+    "sameEnemyFreeWins": 18,
+    "freeSwitches": 18
+  },
+  "alteredTemporaryWallet": {
+    "key": "novice-2-2",
+    "field": "row.end.wallet.stones",
+    "actual": 1303280,
+    "altered": 1303281,
+    "rejected": "journey.wallet.stones",
+    "originalUntouched": true
+  }
+}

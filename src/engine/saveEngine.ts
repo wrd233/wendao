@@ -1,7 +1,7 @@
 import { Array_from, Array_isArray, JSON_parse, JSON_stringify, Math_max, Math_min, Number_isFinite, Number_isInteger, Number_isSafeInteger, Object_entries, Object_fromEntries, Object_hasOwn, Object_keys } from '../data/natalCraft/builtinRules';
 import { K_abyssBestWave, K_activeDestinyId, K_activeSchoolId, K_activeSingularities, K_alchemy, K_ascensionCount, K_ascensionResult, K_ascensionTrial, K_awakenedSingularities, K_battlePillSlots, K_bestTowerWave, K_blockedBossWave, K_bodyTemperExp, K_bossBreakStacks, K_boundSwordSpirits, K_caveGrid, K_charCodeAt, K_clearedRivalSects, K_clearedRivalStages, K_clones, K_completed, K_crossRealmRecords, K_daoEssence, K_daoEvidence, K_daoFruits, K_daoTiers, K_deductionPoints, K_deductionPointsEarned, K_discoveredCodex, K_epochInheritance, K_equippedGrimoire, K_equippedRelics, K_equippedTechniques, K_everAwakenedSingularities, K_everDaoTiers, K_every, K_filter, K_firstClearedVeins, K_gacha, K_gear_soul, K_heartDemon, K_hereditaryVeinId, K_historicalRelics, K_historicalTechniques, K_immortalRank, K_immortalReforge, K_immortalSource, K_imprintedSweepWave, K_includes, K_inheritedRelicIds, K_inheritedSpiritFire, K_lastSavedAt, K_legacyV20Privileges, K_length, K_lifeDoctrine, K_lifeManualTowerWave, K_lifeNumber, K_lifeStartCodexCount, K_lives, K_mainTechniqueId, K_natalWeaponId, K_nextState, K_nineThunderRelics, K_ownedRelics, K_pendingDestinyChoices, K_pendingOfflineSummary, K_pendingRelicRoll, K_phantomRelicIds, K_pocketCores, K_realmIndex, K_realmSubStage, K_refiningResult, K_refiningTrial, K_reforgeStones, K_reincarnationChronicle, K_reincarnationCount, K_relicAffixes, K_relicEssence, K_relicId, K_relicInscriptions, K_relicLifetime, K_relicLockedAffix, K_relicRefineLevels, K_relicSpiritExp, K_relicStars, K_relic_wooden_sword, K_round, K_schemaVersion, K_schoolRank, K_screenShakeEnabled, K_sectCauldronLife, K_sectLegacyElders, K_sectLegacyPending, K_sectLegacySupplies, K_sectRts, K_sectSteles, K_sectTeaching, K_sect_court, K_slice, K_spirit, K_spiritStones, K_starterReplicaIds, K_status, K_stones, K_swordGrimoire, K_swordTrials, K_tamedSwordSpirits, K_tech_qingyun_sword, K_techniqueBranch, K_techniqueManuals, K_techniqueMasteryExp, K_techniqueRefineLevels, K_techniqueStars, K_thunderProof, K_tombCleared, K_towerAuto, K_towerInk, K_towerStartWave, K_trials, K_tribulation, K_tribulationFoundation, K_tribulationResult, K_unlockedMeridians, K_unlockedSystems, K_unlockedTalents, K_unlockedTechniques, K_weaponForgeTier, V_boolean, V_breakthrough, V_object, V_relic_wooden_sword, V_string, V_sword, V_tech_qingyun_sword } from '../data/natalCraft/compactKeys';
 import {validLifetime23,validRites23} from './natalCraft/lifetime/validate';
-import {readLifetime} from './natalCraft/lifetime/core';
+import {readLifetime,reconcileGuardView24} from './natalCraft/lifetime/core';
 import { checkLives } from './chronicle/livesRead';
 import { readTiandao } from './chronicle/tiandaoRead';
 import { initialTowerInk, readSavedTower } from './towerInkState';
@@ -153,13 +153,18 @@ const transientState = {
   realmCelebration: null, [K_pendingOfflineSummary]: null, [K_tribulationResult]: null, [K_refiningResult]: null, [K_ascensionResult]: null,
 };
 
+const inIntegerRange = (value: number, min: number, max: number) =>
+  Number_isInteger(value) && value >= min && value <= max;
+const objectRecord = (value: unknown): value is object =>
+  value !== null && typeof value === V_object && !Array_isArray(value);
+
 function validSectPhase2(state: GameState) {
   const life = state[K_reincarnationCount] + 1;
   const validArt = (art: import('../types/longLife').SectArt) =>
     Object_hasOwn(TECHNIQUE_MAP, art.techniqueId) && [1, 2, 3][K_includes](art.score);
   if (!Array_isArray(state[K_sectSteles]) || state[K_sectSteles][K_length] > SECT_STELE_LIMIT ||
     state[K_sectSteles].some((stele) => stele.id !== `${stele[K_lifeNumber]}:${stele.discipleId}` ||
-      !Number_isInteger(stele[K_lifeNumber]) || stele[K_lifeNumber] < 1 || stele[K_lifeNumber] > life ||
+      !inIntegerRange(stele[K_lifeNumber], 1, life) ||
       !Number_isInteger(stele.discipleId) || !Object_hasOwn(SPIRIT_ROOTS, stele.root) || !validArt(stele.art) ||
       stele.traits[K_length] !== 2 || stele.traits.some((id) => !Object_hasOwn(DISCIPLE_TRAITS, id)))) return false;
   const steles = new Set(state[K_sectSteles].map(({ id }) => id));
@@ -167,15 +172,13 @@ function validSectPhase2(state: GameState) {
   if (steles.size !== state[K_sectSteles][K_length] || !Array_isArray(state[K_sectLegacyElders]) ||
     elders.size !== state[K_sectLegacyElders][K_length] || elders.size > 2 ||
     [...elders].some((id) => !state[K_sectSteles].some((stele) => stele.id === id && stele[K_lifeNumber] < life))) return false;
-  if (state[K_sectCauldronLife] !== null && (!Number_isInteger(state[K_sectCauldronLife]) ||
-    state[K_sectCauldronLife] < 1 || state[K_sectCauldronLife] > life || state[K_everDaoTiers][K_sect_court] !== 7)) return false;
+  if (state[K_sectCauldronLife] !== null && (!inIntegerRange(state[K_sectCauldronLife], 1, life) || state[K_everDaoTiers][K_sect_court] !== 7)) return false;
   if (state[K_hereditaryVeinId] !== null && (!state[K_sectCauldronLife] || !Object_hasOwn(VEIN_MAP, state[K_hereditaryVeinId]))) return false;
   const pending = state[K_sectLegacyPending];
   if (pending && (pending.sourceLife !== life - 1 || pending.claimLife !== life ||
     !Number_isFinite(pending.faith) || !Number_isInteger(pending.personalVeins) || typeof pending.claimed !== V_boolean)) return false;
   const caps = { [K_stones]: 432, grass: 11, fragments: 3, pages: 1 } as const;
-  if ((Object_keys(caps) as (keyof typeof caps)[]).some((key) => !Number_isInteger(state[K_sectLegacySupplies][key]) ||
-    state[K_sectLegacySupplies][key] < 0 || state[K_sectLegacySupplies][key] > caps[key])) return false;
+  if ((Object_keys(caps) as (keyof typeof caps)[]).some((key) => !inIntegerRange(state[K_sectLegacySupplies][key], 0, caps[key]))) return false;
   const relics = new Set<string>();
   for (const [id, lesson] of Object_entries(state[K_sectTeaching])) {
     const { art, [K_relicId]: relicId, supply, practiceSec } = lesson;
@@ -192,7 +195,7 @@ function validSectPhase2(state: GameState) {
   }
   const meet = state.sectTournament;
   if (meet && (!['regular', 'champion', 'challenge'][K_includes](meet.kind) || !['active', 'won', 'lost'][K_includes](meet[K_status]) ||
-    !Number_isInteger(meet[K_round]) || meet[K_round] < 0 || meet[K_round] > 2 ||
+    !inIntegerRange(meet[K_round], 0, 2) ||
     (meet.veinId !== null && !Object_hasOwn(VEIN_MAP, meet.veinId)) || (meet.kind === 'challenge' && !meet.veinId) ||
     !Array_isArray(meet.results) || meet.results[K_length] > (meet[K_status] === 'active' ? 2 : 3) ||
     meet.results.some((result) => typeof result !== V_boolean))) return false;
@@ -204,7 +207,7 @@ function validSectPhase2(state: GameState) {
 }
 
 export function migrateV20ToV21(data: GameState): GameState {
-  const oldTier = (tier = 0) => Number_isInteger(tier) && tier >= 0 && tier <= 4 ? tier : 0;
+  const oldTier = (tier = 0) => inIntegerRange(tier, 0, 4) ? tier : 0;
   const daoTiers: GameState['daoTiers'] = {};
   const everDaoTiers: GameState['everDaoTiers'] = {};
   for (const id of DAO_IDS) {
@@ -232,13 +235,12 @@ const initialSectRtsProgress = (): SectRtsProgress => ({
 });
 
 function readSectRtsProgress(saved: Partial<SectRtsProgress> | undefined): SectRtsProgress | null {
-  if (saved !== undefined && (!saved || typeof saved !== V_object || Array_isArray(saved))) return null;
+  if (saved !== undefined && !objectRecord(saved)) return null;
   const progress = { ...initialSectRtsProgress(), ...saved };
   const ids = (value: unknown, table: object) => Array_isArray(value) &&
     value[K_every]((id) => typeof id === V_string && Object_hasOwn(table, id)) && new Set(value).size === value[K_length];
   if (!ids(progress[K_clearedRivalStages], RIVAL_STAGE_BY_ID) || !ids(progress[K_clearedRivalSects], RIVAL_BY_ID) ||
-    !ids(progress.clearedDrills, DRILL_RTS_MAPS) || !Number_isInteger(progress.maxUpsetGap) ||
-    progress.maxUpsetGap < 0 || progress.maxUpsetGap > 7) return null;
+    !ids(progress.clearedDrills, DRILL_RTS_MAPS) || !inIntegerRange(progress.maxUpsetGap, 0, 7)) return null;
   const clearedStages = new Set(progress[K_clearedRivalStages]);
   if (progress[K_clearedRivalSects].some((id) => !RIVAL_BY_ID[id as keyof typeof RIVAL_BY_ID].stages[K_every](
     ({ mapId }) => clearedStages.has(mapId)))) return null;
@@ -258,18 +260,18 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
         (data[K_alchemy].batch && (!Object_hasOwn(PILL_MAP, data[K_alchemy].batch.recipeId) ||
           !Number_isFinite(data[K_alchemy].batch.durationSec) || data[K_alchemy].batch.durationSec <= 0))) return null;
     const clock = data.idleClock;
-    if (clock !== undefined && (!clock || typeof clock !== V_object || Array_isArray(clock) ||
+    if (clock !== undefined && (!objectRecord(clock) ||
         ![clock.seed, clock.farms, clock.furnace, clock.sweepRuns, clock.drops][K_every](n => Number_isSafeInteger(n) && n >= 0) ||
         clock.seed > 0xffffffff || ![clock.bountySec, clock.dropSec][K_every](n => Number_isFinite(n) && n >= 0) ||
         (clock.sweepCarry !== undefined && (!Number_isFinite(clock.sweepCarry) || clock.sweepCarry < 0 || clock.sweepCarry >= 1)) ||
         (clock.temperQi !== undefined && (!Number_isFinite(clock.temperQi) || clock.temperQi < 0)) ||
         (clock.temperRealm !== undefined && (!Number_isSafeInteger(clock.temperRealm) || !REALMS[clock.temperRealm])))) return null;
     const breath = clock?.breath;
-    if (breath !== undefined && (!breath || typeof breath !== V_object || Array_isArray(breath) ||
+    if (breath !== undefined && (!objectRecord(breath) ||
         ![breath.realm, breath.peak, breath.reward, breath.codex][K_every](n => Number_isSafeInteger(n) && n >= 0) ||
         !REALMS[breath.realm] || !Number_isFinite(breath.seconds) || breath.seconds < 0 || breath.seconds >= 28_800)) return null;
     const care = data.caveCare;
-    if (care !== undefined && (!care || typeof care !== V_object || Array_isArray(care) ||
+    if (care !== undefined && (!objectRecord(care) ||
         typeof care.autoGather !== V_boolean || typeof care.gentleSealUsed !== V_boolean ||
         !Array_isArray(care.decor) || care.decor[K_length] > 2 || new Set(care.decor).size !== care.decor[K_length] ||
         care.decor.some(id => !['pine', V_sword, 'tea'][K_includes](id)))) return null;
@@ -281,7 +283,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     const sectRts = readSectRtsProgress(data[K_sectRts]);
     const towerInk = readSavedTower(data[K_towerInk], data[K_bestTowerWave]);
     if (!sectRts || !towerInk) return null;
-    if (data[K_clones] !== undefined && (!data[K_clones] || typeof data[K_clones] !== V_object || Array_isArray(data[K_clones]))) return null;
+    if (data[K_clones] !== undefined && !objectRecord(data[K_clones])) return null;
     const base = createInitialState(now);
     const loaded = {
       ...base, ...data, ...transientState, [K_alchemy]: alchemy, [K_sectRts]: sectRts, [K_towerInk]: towerInk,
@@ -297,15 +299,14 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       !Array_isArray(loaded[K_swordGrimoire]) || !loaded[K_swordGrimoire][K_every]((id) => Object_hasOwn(SWORD_GRIMOIRE, id)) ||
       !Array_isArray(loaded[K_tamedSwordSpirits]) || !loaded[K_tamedSwordSpirits][K_every]((id) => Object_hasOwn(SWORD_SPIRITS, id)) ||
       Object_keys(loaded[K_boundSwordSpirits])[K_length] > 2 ||
-      !Number_isInteger(loaded[K_swordTrials][K_tombCleared]) || loaded[K_swordTrials][K_tombCleared] < 0 ||
-      loaded[K_swordTrials][K_tombCleared] > SWORD_TOMB_STAGES[K_length]) return null;
+      !inIntegerRange(loaded[K_swordTrials][K_tombCleared], 0, SWORD_TOMB_STAGES[K_length])) return null;
     for (const tiers of [loaded[K_daoTiers], loaded[K_everDaoTiers]]) {
       if (DAO_IDS.some((id) => {
         const tier = tiers[id] ?? 0;
-        return !Number_isInteger(tier) || tier < 0 || tier > DAO_LADDER[id].maxTier;
+        return !inIntegerRange(tier, 0, DAO_LADDER[id].maxTier);
       })) return null;
     }
-    return loaded;
+    return reconcileGuardView24(loaded);
   } catch {
     return null;
   }

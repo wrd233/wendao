@@ -1,0 +1,9 @@
+{"caseId":"wood-55-star-2","objectId":"old:relic_wooden_sword","floor":55,"channel":"opening-echo","before":0.12,"after":0.13,"observedBefore":198.6541,"observedAfter":215.2086,"reason":"live-opening"}
+{"caseId":"wood-55-star-3","objectId":"old:relic_wooden_sword","floor":55,"channel":"opening-echo","before":0.13,"after":0.13999999999999999,"observedBefore":215.2086,"observedAfter":231.7631,"reason":"live-opening"}
+{"caseId":"wood-55-star-4","objectId":"old:relic_wooden_sword","floor":55,"channel":"opening-echo","before":0.13999999999999999,"after":0.15,"observedBefore":231.7631,"observedAfter":248.3176,"reason":"live-opening"}
+{"caseId":"wood-55-star-5","objectId":"old:relic_wooden_sword","floor":55,"channel":"opening-echo","before":0.15,"after":0.16,"observedBefore":248.3176,"observedAfter":264.8721,"reason":"live-opening"}
+{"caseId":"unaffordable-stones","objectId":"old:relic_wooden_sword","floor":55,"channel":"opening-echo","before":0.12,"after":0.13,"observedBefore":198.6541,"observedAfter":215.2086,"reason":"quoted-opening"}
+{"caseId":"one-shot","objectId":"old:relic_wooden_sword","floor":1,"channel":"opening-echo","before":0.12,"after":0.13,"observedBefore":null,"observedAfter":null,"reason":"no-measurable-change"}
+{"caseId":"echo-masked-by-other-gear","objectId":"old:relic_wooden_sword","floor":55,"channel":"opening-echo","before":0.45,"after":0.45,"observedBefore":798.5392,"observedAfter":798.5392,"reason":"no-measurable-change"}
+{"caseId":"same-species-unworn","objectId":"r2","floor":55,"channel":"opening-echo","before":0.12,"after":0.12,"observedBefore":198.6541,"observedAfter":198.6541,"reason":"not-held-and-worn"}
+{"caseId":"armor-55-return","objectId":"r1","floor":55,"channel":"on-hit-answer","before":0,"after":0.08,"observedBefore":null,"observedAfter":303.1138,"reason":"live-opening"}

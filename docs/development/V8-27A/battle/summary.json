@@ -1,0 +1,70 @@
+{
+  "fixture": "26B controlled finite same-budget built/paid/equipped originals, no player data",
+  "hz": 120,
+  "oldPaired": {
+    "pairs": 1920,
+    "rescued": 26,
+    "reversed": 315,
+    "same": 1579,
+    "iron": {
+      "pairs": 360,
+      "rescued": 0,
+      "reversed": 182
+    }
+  },
+  "rawControls": {
+    "comparisonRows": 1920,
+    "distinctInputPairs": 1760,
+    "referenceRows": 160,
+    "distinctExtraInputs": 24911,
+    "fixedIssued": 211130,
+    "responsiveIssued": 169502
+  },
+  "candidateOnAllFlips": {
+    "scheduledLosses": 315,
+    "scheduledWins": 26,
+    "uniqueLosses": 296,
+    "uniqueWins": 18,
+    "suppressMove": 144,
+    "freeControlWins": 269,
+    "actions": {
+      "stand": 0,
+      "move": 0,
+      "silent": 296
+    },
+    "exclusions": {
+      "no-additional-action-needed": 269,
+      "no-reliable-gain": 27
+    },
+    "matchedPhysicalRows": 296
+  },
+  "manualPositive": {
+    "seed": 3301,
+    "originalLossTicks": 784,
+    "retainedPositive": {
+      "kind": "read-tell",
+      "claim": "three-paired-wins"
+    },
+    "testedTimingTicks": [
+      [
+        -9,
+        1702,
+        103.5183
+      ],
+      [
+        0,
+        1711,
+        103.5183
+      ],
+      [
+        9,
+        1720,
+        103.5183
+      ]
+    ],
+    "improvementIsNotWin": "paired-improvement"
+  },
+  "focusedTests": 5,
+  "negative": "battle.controls.unchanged.false-wins",
+  "liveHost": "opt-in engine API; no formal scene UI change"
+}

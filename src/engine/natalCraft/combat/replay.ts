@@ -1,7 +1,7 @@
 import type { GameState } from '../../../types/game'
 import type { PowerMode } from '../../../utils/powerProfile'
 import { makeHordeSetup,openInkFloor,type InkCarry,type InkResult,type TowerPlan } from '../../towerFusion'
-import { ARENA_LIMIT,createArena,inkResult,queueInput,stepArena,type ArenaHit,type ArenaState,type RecordedInput } from '../../towerInk'
+import { ARENA_LIMIT,cleanArenaInput,createArena,inkResult,queueInput,stepArena,type ArenaHit,type ArenaState,type RecordedInput } from '../../towerInk'
 import { relicTrail, type LivingChannel } from '../../towerInk/lifetime'
 import { gather } from '../../towerInk/tide'
 import { checkBuild,type CraftBuild } from './shaping'
@@ -33,6 +33,7 @@ export function startReplay(s:GameState, request:ReplayRequest):ReplaySession {
   if(tape.length>200_000)throw RangeError('输入过多')
   for(const e of tape){
     if(!Number.isInteger(e.tick)||e.tick<1||e.tick>ARENA_LIMIT||e.tick<lastTick)throw RangeError('输入时序不合法')
+    cleanArenaInput(e.input) // A malformed command is not a legitimate unconsumed suffix.
     lastTick=e.tick
   }
   const shipped=makeHordeSetup(s,{...plan},floor,undefined,carry)

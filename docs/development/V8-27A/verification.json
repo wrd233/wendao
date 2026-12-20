@@ -1,0 +1,73 @@
+{
+  "base": "4bf127b3cf09f86664a554ac1fdfc987b624c88b",
+  "first": "7ae43c4f5c7a69589b193f703cc1fefb0c21bc54",
+  "source": "0e62121282c7d0de69a3d24eb3858504cbc0f9c4",
+  "node": "24.24.0",
+  "npm": "11.21.3",
+  "tests": {
+    "baseline": 2423,
+    "first": 2430,
+    "total": 2464,
+    "files": 265,
+    "workers": 1
+  },
+  "checks": {
+    "type": 0,
+    "bridge-a": 0,
+    "write-b": 0,
+    "verify-a": 0,
+    "verify-b": 0,
+    "tiandao": 0,
+    "meridian": 0,
+    "projection": 0,
+    "dist": 0,
+    "check-diff": 0
+  },
+  "cold": {
+    "delta": {
+      "bytes": -256,
+      "gzip": 612,
+      "brotli": 751
+    },
+    "baseline": 1089775,
+    "final": 1089519,
+    "maxJs": 411434,
+    "oversize": 0
+  },
+  "replay": [
+    {
+      "ok": true,
+      "scope": "native-domain-replays",
+      "replayed": [
+        "natural-seed-17",
+        "first-and-repeat",
+        "actual-loss-and-timeout",
+        "tower-coverage",
+        "carry-and-legacy",
+        "hunt",
+        "catalog",
+        "arena",
+        "battle",
+        "bridge"
+      ],
+      "retained": true
+    },
+    {
+      "ok": true,
+      "scope": "native-domain-replays",
+      "replayed": [
+        "natural-seed-17",
+        "first-and-repeat",
+        "actual-loss-and-timeout",
+        "tower-coverage",
+        "carry-and-legacy",
+        "hunt",
+        "catalog",
+        "arena",
+        "battle",
+        "bridge"
+      ],
+      "retained": false
+    }
+  ]
+}

@@ -97,10 +97,6 @@ body { min-height: 0; }
 .sheet-metrics dd { font-weight: 650; color: #f2d49a; }
 .sheet-list { display: grid; gap: .4rem; }
 .sheet-list > li { padding: .45rem .55rem; border: 1px solid #d0af7542; border-radius: .42rem; background: #131e25; }
-.ink-dialog-scroll .jade-dispatch-history { max-height: none; overflow: visible; padding: 0; border-top: 0; }
-.jade-dispatch-history [data-kind="breakthrough"] { color: #f6d78a; }
-.jade-dispatch-history [data-kind="loot"] { color: #8edecc; }
-.jade-dispatch-history [data-kind="prestige"] { color: #d6b0f6; }
 @keyframes sheet-appear { from { transform: translateY(.65rem); opacity: .45; } to { transform: none; opacity: 1; } }
 
 
@@ -241,51 +237,6 @@ body { min-height: 0; }
   70% { opacity: 1; transform: rotate(-10deg) scale(.94); }
   100% { opacity: 1; transform: rotate(-11deg) scale(1); }
 }
-.talent-curated-btn {
-  min-height: 1.78rem;
-  padding: .12rem .55rem;
-  font-size: .74rem;
-  border-color: #f2c76dc4;
-  color: #ffe8ab;
-}
-.talent-req-list {
-  display: grid;
-  gap: .34rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.talent-req-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
-  padding: .42rem .62rem;
-  border: 1px solid #a9946838;
-  border-radius: .42rem;
-  background: #111820;
-  font-size: .8rem;
-}
-.talent-req-list li span { color: #aba394; }
-.talent-req-list li.is-met {
-  border-color: #6cc9a85c;
-}
-.talent-req-list li.is-met strong { color: #b6f4db; }
-.talent-req-list li.is-short strong { color: #f0b1a1; }
-.school-gate-track {
-  height: .3rem;
-  border-radius: 999px;
-  background: #1b2530;
-  overflow: hidden;
-}
-.school-gate-track span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--school-pigment) 72%, #8c7b52), var(--school-pigment));
-  transition: width .22s ease;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hub-landmark, .hub-temper-orb, .hub-temper-shockwave, .hub-float-text, .hub-quest-slip {
     animation: none !important;
@@ -1340,4 +1291,10 @@ body { min-height: 0; }
   backdrop-filter: none;
   background: linear-gradient(145deg, #192f2ff5, #0c1b20fa);
   box-shadow: inset 0 1px 0 #f3dea318, 0 8px 27px #050b1066;
+}
+
+.hub-dantian-core[data-first] .cloud-seat > span {
+  outline: 1px solid #ffde91;
+  outline-offset: 5px;
+  box-shadow: 0 0 24px #f1cf7c55;
 }

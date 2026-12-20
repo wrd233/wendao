@@ -1,3 +1,5 @@
+import { rememberOriginal24 } from './journal'
+import { noteMemory26 } from './memory26'
 import type { EquipmentSlot } from '../../../data/gearSets'
 import { RELIC_MAP } from '../../../data/relicsAndTechniques'
 import type { GameState } from '../../../types/game'
@@ -20,7 +22,7 @@ export function applyLifetime(s:GameState,a:LifeAction23):Result{
  const k=o.species,active=Object.values(b.slots).includes(o.id)
  if(a.kind==='return'){
   if(o.owner!=='self'||!o.holder?.startsWith('pupil:')||!s.lives?.students.some(p=>'pupil:'+p.id===o.holder))return no('no-present-borrower')
-  o.holder='self';return {ok:true,patch:projectLifetime(s,b)}
+  rememberOriginal24(o,s,'return',o.holder);o.holder='self';return {ok:true,patch:projectLifetime(s,b)}
  }
  if(!body23(o))return no('not-held-body')
  if((s.pendingRelicRoll?.relicId===k||s.lives?.plan.gift?.item===k)&&a.kind!=='rename')return no('pending-operation')
@@ -48,7 +50,7 @@ export function applyLifetime(s:GameState,a:LifeAction23):Result{
    if(s.realmIndex<choiceCandidates23.bindRealm||!o.used)return no('realm-or-unproven-use')
    if(b.contract===o.id)return no('unchanged')
    for(const item of b.items)for(const scar of item.scars)delete scar.undo
-   b.contract=o.id;o.bonded=true;break
+   rememberOriginal24(o,s,'bind',a.kind);b.contract=o.id;o.bonded=true;break
  case 'release':if(b.contract!==o.id)return no('not-bound');b.contract=null;break
  case 'lock':case 'unlock':if(!!o.locked===(a.kind==='lock'))return no('unchanged')
    if(a.kind==='lock')o.locked=true;else delete o.locked;break
@@ -71,16 +73,21 @@ export function applyLifetime(s:GameState,a:LifeAction23):Result{
    const gift=actLives(s,{type:'gift',item:k,id:a.to,originalId:o.id})
    return gift?{ok:true,patch:gift}:no('recipient-or-reservation')
  }
- case 'lend':
-   if(!s.lives?.students.some(p=>p.id===a.to)||o.locked||s.inheritedRelicIds.includes(k)||b.contract===o.id)return no('recipient-or-reservation')
-   takeOff();o.holder='pupil:'+a.to;break
+ case 'lend':{
+   // A named carry/epoch reservation protects that body, not every namesake.
+   // An old unlabelled reservation is ambiguous, so do not lend around it.
+   const bag=s.inheritedRelicIds.includes(k)&&(!b.carry?.[k]||b.carry[k]===o.id)
+   const era=s.epochInheritance?.kind==='relic'&&s.epochInheritance.id===k&&(!b.epochOriginal||b.epochOriginal===o.id)
+   if(!s.lives?.students.some(p=>p.id===a.to)||o.locked||bag||era||b.contract===o.id)return no('recipient-or-reservation')
+   takeOff();o.holder='pupil:'+a.to;rememberOriginal24(o,s,'lend',o.holder);break
+ }
  case 'reshape':{
    if(s.spiritStones<5||s.relicEssence<2)return no('materials')
    const form=o.form===k?'crucible':k
    takeOff();o.form=form;delete o.installed;patch={spiritStones:s.spiritStones-5,relicEssence:s.relicEssence-2};break
  }
  default:{
-   if(!('rite' in a))return no('unknown-action')
+   if(!('rite' in a)||!['take','defer','decline','undo'].includes(a.kind))return no('unknown-action')
    const scar=o.scars.find(x=>x.id===a.rite)
    if(!scar)return no('no-witness')
    if(a.kind==='undo'){
@@ -91,7 +98,7 @@ export function applyLifetime(s:GameState,a:LifeAction23):Result{
    if(scar.choice!=='open'&&scar.choice!=='later')return no('closed-choice')
    if(a.kind==='take'){
      if(o.form!==k||s.spiritStones<choiceCandidates23.stones||s.relicEssence<choiceCandidates23.essence)return no('materials-or-form')
-     scar.choice='taken';patch={spiritStones:s.spiritStones-choiceCandidates23.stones,relicEssence:s.relicEssence-choiceCandidates23.essence}
+     scar.choice='taken';noteMemory26(o,s,'lightning',{rite:scar.id});patch={spiritStones:s.spiritStones-choiceCandidates23.stones,relicEssence:s.relicEssence-choiceCandidates23.essence}
    }else if(a.kind==='defer'){if(scar.choice==='later')return no('unchanged');scar.choice='later'}
    else scar.choice='declined'
    scar.undo=b.rites

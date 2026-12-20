@@ -101,6 +101,8 @@ export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss(), mountainPreload(), sceneRules(), localCloud(), inkWorker()],
     build: {
+      minify: 'terser',
+      terserOptions: { maxWorkers: 4, compress: { passes: 2 } },
       rollupOptions: {
         output: {
           onlyExplicitManualChunks: true,

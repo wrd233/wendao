@@ -76,39 +76,45 @@ export function cultivationGoal(state: GameState, caveQiPerSec?: number, evaluat
   };
 }
 
+const passLabel = '可破境', ascensionLabel = '可飞升', passLandmark = '破境就绪';
+const nodeLabel = '可冲穴', destinyLabel = '待选先天命格', daoLandmark = '道阶可破壁';
+
 export function gameAttention(state: GameState, stats: DerivedStats, breakthroughReady: boolean, evaluated?: ReturnType<typeof evaluateGameCave>) {
   const unlocked = new Set(state.unlockedSystems);
   const systems: Partial<Record<SystemId, AttentionItem[]>> = {};
   let shortcut: AttentionItem | undefined;
-  const add = (level: AttentionItem['level'], system: SystemId, label: string, value: number | boolean, action?: AttentionItem['action']) => {
+  const add = (level: AttentionItem['level'], system: SystemId, label: string, value: number | boolean, primary?: boolean) => {
     const count = Number(value);
     if (!unlocked.has(system) || count <= 0) return;
     const item = { system, label, count, level };
     (systems[system] ??= []).push(item);
-    if (action && !shortcut) shortcut = item;
+    if (primary && !shortcut) shortcut = item;
   };
 
+  const todo = (system: SystemId, label: string, value: number | boolean, primary?: boolean) =>
+    add('todo', system, label, value, primary);
   const ascensionReady = state.realmSubStage === 2 && REALMS[state.realmIndex + 1]?.index === IMMORTAL_REALM_INDEX;
-  add('focus', ascensionReady ? 'prestige' : 'meridian', ascensionReady ? '可飞升' : '可破境', breakthroughReady, ascensionReady ? 'ascend' : undefined);
-  add('focus', 'sect', '可法相降临', canManifestAtVein(state, stats), 'manifest');
-  add('focus', 'alchemy', '可神识压炉', canSuppress(state.alchemy.batch, state.spirit, stats.suppressionHeatRelief), 'suppress');
-  add('focus', 'prestige', '待选先天命格', state.pendingDestinyChoices.length > 0, 'destiny');
+  const passSystem = ascensionReady ? 'prestige' : 'meridian';
+  add('focus', passSystem, ascensionReady ? ascensionLabel : passLabel, breakthroughReady, ascensionReady);
+  add('focus', 'sect', '可法相降临', canManifestAtVein(state, stats), true);
+  add('focus', 'alchemy', '可神识压炉', canSuppress(state.alchemy.batch, state.spirit, stats.suppressionHeatRelief), true);
+  add('focus', 'prestige', destinyLabel, state.pendingDestinyChoices.length > 0, true);
 
-  add('todo', 'meridian', '可冲穴', affordableMeridians(state).length);
-  add('todo', 'gear', '可参悟功法', TECHNIQUES.filter((technique) => canLearnTechnique(state, technique)).length);
-  add('todo', 'clones', '空闲分身', state.clones.slots.slice(0, cloneCapacity(state)).filter((slot) => slot.job === 'idle').length);
-  add('todo', 'clones', '待办游历与拍卖信札', state.clones.notices.length + Number(!!state.clones.urgentNotice), 'letters');
-  add('todo', 'clones', '可合成古宝', canForgeFragmentRelic(state));
-  add('todo', 'combat', '有新纪录可拓印', state.bestTowerWave > state.imprintedSweepWave);
-  add('todo', 'cave', '可封装洞天', unlocked.has('cave') && !inspectPocketSeal(state).reason);
-  add('todo', 'talents', '可分配悟道点', state.talentPoints);
-  add('todo', 'talents', '待定向择宝', !!state.pendingCuratedPick);
+  todo('meridian', nodeLabel, affordableMeridians(state).length);
+  todo('gear', '可参悟功法', TECHNIQUES.filter((technique) => canLearnTechnique(state, technique)).length);
+  todo('clones', '空闲分身', state.clones.slots.slice(0, cloneCapacity(state)).filter((slot) => slot.job === 'idle').length);
+  todo('clones', '待办游历与拍卖信札', state.clones.notices.length + Number(!!state.clones.urgentNotice), true);
+  todo('clones', '可合成古宝', canForgeFragmentRelic(state));
+  todo('combat', '有新纪录可拓印', state.bestTowerWave > state.imprintedSweepWave);
+  todo('cave', '可封装洞天', unlocked.has('cave') && !inspectPocketSeal(state).reason);
+  todo('talents', '可分配悟道点', state.talentPoints);
+  todo('talents', '待定向择宝', !!state.pendingCuratedPick);
   if (unlocked.has('school')) {
     const cave = evaluated ?? evaluateGameCave(state);
-    if (state.activeSchoolId) add('todo', 'school', '师门秘试可领赏', schoolTrialProgress(state, cave).filter((trial) => trial.claimable).length);
-    else add('todo', 'school', '可拜入门派', SCHOOL_LIST.filter(([id]) => schoolAdmission(state, id, cave, stats.attributes).eligible).length);
+    if (state.activeSchoolId) todo('school', '师门秘试可领赏', schoolTrialProgress(state, cave).filter((trial) => trial.claimable).length);
+    else todo('school', '可拜入门派', SCHOOL_LIST.filter(([id]) => schoolAdmission(state, id, cave, stats.attributes).eligible).length);
   }
-  add('todo', 'laws', '可织入法则', !!nextWeavableLaw(state));
+  todo('laws', '可织入法则', !!nextWeavableLaw(state));
 
   const landmarks: Partial<Record<SystemId, AttentionItem>> = {};
   const mark = (system: SystemId, label: string) => {
@@ -120,12 +126,12 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
     const { ready, system } = daoTierStatus(state, id);
     if (ready) {
       daoReady = true;
-      mark(system, '道阶可破壁');
+      mark(system, daoLandmark);
     }
   }
   const exam = schoolDuelStatus(state);
   if (exam.unlocked && exam.gate?.isGrandmaster) mark('school', '掌门可考校');
-  if (breakthroughReady) mark(ascensionReady ? 'prestige' : 'meridian', ascensionReady ? '可飞升' : '破境就绪');
+  if (breakthroughReady) mark(passSystem, ascensionReady ? ascensionLabel : passLandmark);
   if (state.rescueEvent?.source === 'clones') mark('clones', '分身求援');
   if (state.realmIndex === 5) {
     if (nascentCloneProgress(state) < 2) mark('clones', '派遣分身');
@@ -155,12 +161,12 @@ export function projectJourneyBadges(raw:ReturnType<typeof gameAttention>, prima
   const system=attention?.system, reason=primary?.reason;
   // Never attach "may open a meridian" to a first-breath recommendation just
   // because both live in the same scene. Unknown label mappings stay quiet.
-  const label=reason==='open-node' ? '可冲穴' : reason==='minor-pass'||reason==='major-pass' ? '可破境' :
-    reason==='ascension' ? '可飞升' : reason==='destiny' ? '待选先天命格' : null;
+  const label=reason==='open-node' ? nodeLabel : reason==='minor-pass'||reason==='major-pass' ? passLabel :
+    reason==='ascension' ? ascensionLabel : reason==='destiny' ? destinyLabel : null;
   const item=system && label ? raw.systems[system]?.find(i=>i.label===label) : null;
   const mark=system ? raw.landmarks[system] : null;
   const daoReady=primary?.target.kind==='dao' && reason==='dao-tier' && primary.status==='ready' && raw.daoReady;
-  const onLandmark=daoReady ? '道阶可破壁' : label==='可破境' ? '破境就绪' : label==='可飞升' ? label : null;
+  const onLandmark=daoReady ? daoLandmark : label===passLabel ? passLandmark : label===ascensionLabel ? label : null;
   return {system:system??null,items:item?[item]:[],landmark:mark?.label===onLandmark?mark:null,
     shortcut:item&&item===raw.shortcut?item:null,daoReady};
 }

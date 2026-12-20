@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "createdUTC": "2026-12-19T06:38:00Z",
+  "outcomeBlind": true,
+  "scope": "V8-26B six observable combat pressures, lawful same-body builds",
+  "gameSpecimen": "one exact named bronze bamboo original, matched lawful progression inventory and observation sources, no combat coefficient added for the experiment",
+  "stages": ["discovery", "validation", "heldout"],
+  "seedSalts": {
+    "discovery": "V826B/discovery/447391",
+    "validation": "V826B/validation/821013",
+    "heldout": "V826B/holdout/710293",
+    "adaptive": "V826B/adapt/311501",
+    "blind": "V826B/blind/430181"
+  },
+  "picker": "For each native opponent pressure choose a discovery boundary by pooled wins near 1/2, never the best floor for a single build. Unseen enemy slots reserved before trials. Zero-attack or saturated bands reported literally; never change enemies or secretly adjust levels. Floor filtering/pressure predicates and budget details go in the runnable protocol before discovery.",
+  "repetitions": {"validation": 30, "heldout": 30, "fixedNoInputCountOncePerSetup": true},
+  "targetRoster": ["dense", "armored-solo", "high-speed-chase", "projectiles", "endurance", "short-windows"],
+  "policy": "paired scripted controls; held-out seeds never tune the scorer. Common tape across builds for same-hand comparisons; distinct observable adaptive strategies recorded separately and compared with tape/control ablations. No-operation repeats are NOT independent cases.",
+  "groups": ["8 supported intents x 2 recipes", "8 cross-intent mixtures", "unmodified traditional", "key-hand removed", "blind fitting/no command"],
+  "metrics": ["win", "slain", "timeout", "separate time by status", "hp lost and remaining", "actual attached effects, roots and subhits", "failed timing/inputs/miss", "intervals", "matched reversals", "actual controls, roster fingerprint and seed dedupe", "first divergent trace reconstructed"],
+  "reproducibility": "root source freeze, canonical serialized physical inputs, native battle replay separated from credited real actions; preserve rejected label and counterexample if diagnostics reveal false distinctions"
+}

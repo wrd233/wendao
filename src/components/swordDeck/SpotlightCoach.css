@@ -85,3 +85,6 @@ html[data-ink-power]:not([data-ink-power=rich]) .sd-spot-frame::after { animatio
   .sd-spot[data-slip=armed] strong { position: absolute; width: 1px; height: 1px; overflow: hidden; }
   .sd-spot[data-slip=armed] p { margin: 0; line-height: 1.35; color: #ffe7b4; }
 }
+
+.sd-spot-tip > [role=status] { flex: 1; text-align: left; }
+.sd-spot .sd-spot-tip > button { width:auto; margin:0; }

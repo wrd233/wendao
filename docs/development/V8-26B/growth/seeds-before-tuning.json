@@ -1,0 +1,1 @@
+{"version":1,"tier":"held-out-before-tuning","time":"2026-12-19T06:37:16Z","seeds":[103,137,211],"development":[17,42,73],"routes":["traditional","free","adaptive"],"rules":"common production start; no injected resources, predictions, or seed substitution; failures and censoring retained"}

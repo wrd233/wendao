@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { inkSynth } from '../audio/inkSynth';
 import { parseSave, SAVE_KEY, createInitialState } from '../engine/saveEngine';
+import { readTowerSettlement } from '../engine/lootReceipt';
 import { autoSetup, canSprint, type TowerPlan } from '../engine/towerFusion';
 import { runInkDuel } from '../engine/towerInk';
 import { createCombatTestEnvironment } from '../test/combatHarness';
+import { towerActions, type TowerActions } from './towerActions';
 import { useGameStore } from './useGameStore';
 
 const get = useGameStore.getState;
@@ -49,6 +51,49 @@ describe('第一版的锁妖塔 · 同一份修为、背囊和存档', () => {
     expect(paid).toBeGreaterThan(before);
     expect(get().settleInk(first, original)).toBe(false);
     expect(get().spiritStones).toBe(paid);
+  });
+
+  it('既有四参装配与可选第五个存储接口仍可直接供正式塔场景调用', () => {
+    const oldConstructor: TowerActions = towerActions(get, () => {}, () => ({}), () => undefined);
+    const durableConstructor: TowerActions = towerActions(get, () => {}, () => ({}), () => undefined, () => true);
+    expect(typeof oldConstructor.settleInk).toBe('function');
+    expect(typeof durableConstructor.settleInk).toBe('function');
+  });
+
+  it('结算只写一次：物权和战法见证一同入盘，可从同一个真回执读到，拒绝第二次写也不误报失败', () => {
+    const setup = start(sword, 1), result = runInkDuel(setup), before = get();
+    expect(result.won).toBe(true);
+    expect(result.lastHit).toBeTruthy();
+    let primaryWrites = 0;
+    const write = localStorage.setItem.bind(localStorage);
+    vi.spyOn(localStorage, 'setItem').mockImplementation((key, bytes) => {
+      if (key === SAVE_KEY && ++primaryWrites > 1) throw Error('second primary write refused');
+      write(key, bytes);
+    });
+    expect(get().settleInk(setup, result)).toBe(true);
+    expect(primaryWrites).toBe(1);
+    expect(get().saveStatus).toBe('ready');
+    expect(saved().daoEvidence.weaponForms).toContain('flying_sword');
+    expect(readTowerSettlement(before, get(), { floor: 1, won: true })?.leg).toBeTruthy();
+  });
+
+  it('结算发布时重开一世：旧档已经实付，新档不承接旧战的见证、回执或重复保存', () => {
+    const setup = start(sword, 1), result = runInkDuel(setup), before = get();
+    let oldBytes: string | null = null, newBytes: string | null = null;
+    const off = useGameStore.subscribe(s => {
+      if (oldBytes || !s.towerInk.conquered.includes(1)) return;
+      oldBytes = localStorage.getItem(SAVE_KEY);
+      get().hardReset();
+      newBytes = localStorage.getItem(SAVE_KEY);
+    });
+    try {
+      expect(get().settleInk(setup, result)).toBe(false);
+      expect(parseSave(oldBytes!)?.daoEvidence.weaponForms).toContain('flying_sword');
+      expect(newBytes).toBe(localStorage.getItem(SAVE_KEY));
+      expect(get().daoEvidence).toEqual(parseSave(newBytes!)?.daoEvidence);
+      expect(get().daoEvidence.weaponForms ?? []).toEqual([]);
+      expect(readTowerSettlement(before, get(), { floor: 1, won: true })).toBeNull();
+    } finally { off(); }
   });
 
   it('翻看、退回和切换存档不算开战；首刻两枚丹仅扣一次，离场不退也不记胜', () => {

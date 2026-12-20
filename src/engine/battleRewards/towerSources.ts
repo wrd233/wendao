@@ -12,6 +12,7 @@ export function readTowerItemSource(kind: ItemKind, id: string) {
   const hasAdvance=former!==undefined && former<=23 && frontier!==undefined && frontier>23 && !r?.upperRealm;
   const ingress=r && frontier!==undefined?['completed-frontier',...(hasAdvance?['advance-at-hall-23']:[])]:[];
   if (r?.sweepMinWave) ingress.push('sweep-serial',...(r.upperRealm?['upper-boss-roll']:[]));
+  if (id==='relic_silk_sword') ingress.push('first-fifth-if-fourth-overtaken');
   if (id==='relic_iron_cleaver') ingress.push('fifth-king','entrusted-fifth-king');
   return {kind,id, sources:item.sources, uses:item.uses,offers:item.marketOffers,oldSourceGate:item.sourceGate,
     sourceGate:frontier===undefined?item.sourceGate:{...item.sourceGate,towerWave:frontier},

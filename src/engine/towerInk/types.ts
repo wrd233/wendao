@@ -43,7 +43,13 @@ export type ArenaEffect = {
   /** Wind-up has no independent hit. Its endpoint is a cue, not a second collision. */
   windup?: boolean
 }
+/** One native incoming contact after geometry, dash/dodge, brace and existing armour. A potential blow is not a hit credited to an original. */
+export interface Intercept26 {
+  objectId:string; originId:string; tick:number; enemy:number; kind:'hazard'|'shot'
+  hp:number; shield:number; incoming:number; wouldDebit:number
+}
 export type ArenaHit = Point & {
+  intercept26?: Readonly<Intercept26>
   tick: number; kind: string; source: number; target: number; damage: number
   actual: number; poise: number; phase: string; critical?: boolean; description: string
   hp: number; enemyHp: number; shield: number; broken: boolean; q: boolean
@@ -71,6 +77,8 @@ export type InkFlow = {
   shield: number; shieldUntil: number; leechAt: number
 }
 export type ArenaState = {
+  /** Present only for the first traceable lethal interception in this arena, not a prediction. */
+  rescue26?: Readonly<Intercept26>
   living?:import('./lifetime').LiveLane[];livePeak?:number
   flow: InkFlow
   config: ArenaLoadout

@@ -1,4 +1,4 @@
-import { catalogue } from "./natalCraft/catalog/inflate.ts";
+import { catalogue } from "./natalCraft/catalog/runtime25.ts";
 type Data = typeof import("./natalCraft/catalog/relicsAndTechniques");
 export const THUNDERSTORM = catalogue[9] as Data["THUNDERSTORM"];
 export const CAVE_OVERLOAD = catalogue[10] as Data["CAVE_OVERLOAD"];

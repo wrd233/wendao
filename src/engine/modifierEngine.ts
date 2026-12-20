@@ -13,6 +13,7 @@ import { hyperbolic, softcap } from './mathCurves';
 import { chiefDiscipleCombat, elderCombat } from './sectEngine';
 import { activeTechniqueCombat, natalIdleResonanceCount, natalSpiritCombat } from './gearDepthEngine';
 import { originalMaturity } from './natalCraft/growth/battle';
+import { combineTemper26 } from './natalCraft/growth/temper';
 import { effectiveRelics, gearCombat } from './gearSetEngine';
 import { constellationCombat, hasConstellation, hasStarCore } from './constellationEngine';
 import { combatStyle } from './combat/styleEffects';
@@ -110,6 +111,7 @@ export function computeDerivedStats(
   const gear = gearCombat(state, sets);
   const maturity = originalMaturity(state);
   gear[K_shield] += maturity.ward;
+  combineTemper26(gear,maturity);
   if (hasTalent(state, 'cave_apex')) gear.starChain = true;
   if (hasTalent(state, 'alchemy_apex')) gear.toxin += .2;
   if (alchemySage) gear.toxin += .6 * baneToxicity / (baneToxicity + 200) * alchemySage;

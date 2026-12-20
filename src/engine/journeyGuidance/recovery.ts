@@ -7,6 +7,7 @@ import { diagnoseJourneyBlock, type DefeatWitness } from '../firstJourney/diagno
 import { inkForms, inkMedicine, makeHordeSetup, type InkResult, type InkSetup, type TowerPlan } from '../towerFusion';
 import { runInkDuel } from '../towerInk';
 import { swordForms } from '../swordDeck/equipment';
+import { compareRecovery24 } from '../firstJourney/battleRecovery24';
 import { relicCombatForm } from '../combat/combatForm';
 
 export interface RecoveryEpisode {
@@ -24,7 +25,7 @@ export interface RecoveryProof {
 }
 /** Diagnostic only. No permission, progress, currency, stealth equip or reward. A
  * simulation is an example for THESE inputs, not a diagnosis of player skill. */
-export function proveTowerRecovery(s:GameState & {saveEpoch:number}, episode:RecoveryEpisode | null,
+function legacyProof(s:GameState & {saveEpoch:number}, episode:RecoveryEpisode | null,
   host:{canStartBattle:boolean}={canStartBattle:true}):RecoveryProof {
   const runs:TestRun[]=[];
   const response=(reason:RecoveryProof['reason'],action:Action|null=null):RecoveryProof=>({reason,action,runs});
@@ -65,4 +66,32 @@ export function proveTowerRecovery(s:GameState & {saveEpoch:number}, episode:Rec
     if (outcome.won) return response('owned-weapon',{kind:'owned-weapon',floor:setup.floor,...best,weapon:id});
   }
   return response('no-proven-improvement');
+}
+
+/** Default stays synchronous and V8-23A compatible. Request detailed comparisons on explicit
+ * loss inspection only. Rich callers render inspection.primary alone; action is the legacy view. */
+type Session = GameState & {saveEpoch:number;saveStatus?:string};
+type Host = {canStartBattle:boolean;detailed?:boolean};
+export function proveTowerRecovery(s:Session,episode:RecoveryEpisode|null,host:Host & {detailed:true}):RecoveryProof & {inspection:ReturnType<typeof compareRecovery24>|null};
+export function proveTowerRecovery(s:Session,episode:RecoveryEpisode|null,host?:Host):RecoveryProof;
+export function proveTowerRecovery(s:Session,episode:RecoveryEpisode|null,host:Host={canStartBattle:true}) {
+  const old=legacyProof(s,episode,{canStartBattle:host.canStartBattle && (s.saveStatus===undefined||s.saveStatus==='ready')});
+  if(!host.detailed)return old;
+  // The legacy verifier replayed the entire witness, checked owner, opponent, open floor and dose.
+  const admitted=old.reason==='existing-input'||old.reason==='owned-weapon'||old.reason==='no-proven-improvement';
+  return {...old,inspection:admitted&&episode?compareRecovery24(s,episode):null};
+}
+
+/** On explicit player request, load the short-practice coach. No chooser, fee, lesson proof or
+ * automatic retry. The V23/V24 synchronous result shape and default path are unchanged. */
+export async function loadTowerCoach25(read:()=>Session, host?:()=>{canStartBattle:boolean;floor?:number}) {
+  const {createBattleCoach25}=await import('../firstJourney/battleCoach25');
+  return createBattleCoach25(read,host);
+}
+
+/** V26's transferable cue, optional rehearsal and verified post-retry reading. Only import
+ * after an explicit loss inspection. The old synchronous and V25 interfaces stay unchanged. */
+export async function loadTowerCoach26(read:()=>Session,host?:()=>{canStartBattle:boolean;floor?:number}) {
+  const {createBattleCoach26}=await import('../firstJourney/battleCoach26');
+  return createBattleCoach26(read,host);
 }

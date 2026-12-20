@@ -13,7 +13,7 @@ import { gatheringView } from '../gatheringEngine';
 import { singularityActive } from '../../data/singularities';
 import { marketSlot } from '../bazaarEngine';
 import { installedPocketIds, inspectPocketSeal, preserveFormationCost } from '../pocketCosmosEngine';
-import { activeLaws, verifiedActiveLaws } from '../lawEngine';
+import { activeLaws, toggleLaw, verifiedActiveLaws } from '../lawEngine';
 import { greaterBreakthroughGates } from '../tribulationEngine';
 import { carriesUnusedProof } from '../daoInheritanceEngine';
 
@@ -74,8 +74,14 @@ export function readAscensionRecovery(s: GameState, now: number, preferences: As
     if(used.length>=2)return {facts,step:null};
     const learned=activeLaws(s).map(l=>l.id), verified=s.daoEvidence.verifiedLaws??[];
     const parked=verified.find(id=>s.learnedLaws.includes(id)&&!learned.includes(id));
-    return {facts,step: parked ? {action:'equip-verified-law',system:'laws',id:parked} as const
-      : {action:'witness-active-laws',system:'laws',active:learned,verified:[...verified]} as const};
+    // Returning lives can retain knowledge but lose the active slot and its local witness.
+    // Offer one free-slot action, never a forced replacement or a claim that equipping proves use.
+    const next = !parked && learned.length < 2 ? s.learnedLaws.find(id =>
+      !learned.includes(id) && toggleLaw(s,id)?.equippedLaws.includes(id)) : undefined;
+    return {facts,step: parked ? {action:'equip-verified-law',system:'laws',id:parked,
+      ...(!toggleLaw(s,parked) && {requiresChosenReplacement:true as const})} as const
+      : {action:'witness-active-laws',system:'laws',active:learned,verified:[...verified],
+        ...(next && {equipBeforeWitness:{action:'changeLaw' as const,id:next,requiresNewWitness:true as const}})} as const};
   }
   const core=s.pocketCores.find(c=>c.generation>=2&&!installed.has(c.id));
   if(core)return {facts,step:{action:'install-owned-core',system:'cave',id:core.id,generation:core.generation} as const};
