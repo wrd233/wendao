@@ -60,3 +60,9 @@ background:radial-gradient(ellipse at 42% 17%,#234c47,transparent 55%),linear-gr
  .tf-result .trial-battle {padding:.6rem}
  .tf-result .trial-battle .echo-head img {max-width:76px;max-height:76px}
 }
+.vt-stage[data-first-gate] .vt-actions [data-guide] {grid-column:1}
+.trial-battle:has([data-item-inspect]) .sd-spot {display:none}
+[data-item-inspect] {display:grid;gap:.25rem;font: .92rem/1.55 var(--font-ui);color:#dfd8bc}
+.trial-battle .echo-head:has([data-item-inspect]) {display:grid;grid-template-columns:1fr;gap:.3rem}
+.trial-battle .echo-head:has([data-item-inspect]) h3 {display:none}
+.trial-battle .echo-head [data-item-inspect] {max-width:26rem;margin:auto;text-wrap:balance}

@@ -1,3 +1,4 @@
+import { useVisitedAssets } from '../layout/useVisitedAssets';
 import {journey} from '../journeySession';
 import { swordForms } from '../../engine/swordDeck/equipment';
 import { noteAttempt } from '../opening';
@@ -28,6 +29,7 @@ interface Props {
 }
 
 export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onChallengeStart }: Props) {
+  useVisitedAssets();
   const { sheet, guide, openSheet, closeSheet, dismissGuide } = useSceneUi();
   useEffect(()=>{ journey.beginNavigation()('combat',guide?'guide':'chosen'); },[]);
   const plan = useGameStore(useShallow(({ towerInk: {form, stance, auto} }): TowerPlan => ({ form, stance, auto })));
@@ -129,8 +131,8 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
     ? <span className="ink-tag ink-tag-gold">梦中奇缘</span>
     : <>
       <span className="ink-tag ink-tag-gold">{duel ? '第 ' + floor + ' 层' : best ? '已破 ' + best + ' 层' : '初登'}</span>
-      <span className="ink-tag ink-tag-jade">{route === 'climb' ? ARTS[shown.form].name + ' · ' + (shown.stance === 'A' ? '甲' : '乙') :
-        route === 'suppress' ? '镇妖' : '探幽'}</span>
+      {!firstGate && <span className="ink-tag ink-tag-jade">{route === 'climb' ? ARTS[shown.form].name + ' · ' + (shown.stance === 'A' ? '甲' : '乙') :
+        route === 'suppress' ? '镇妖' : '探幽'}</span>}
     </>}>
     <div className="vt-stage" data-first-gate={firstGate || undefined} data-second-stance={second} data-live={!!duel || isDream} data-tower-flow={step?.phase} data-tower-floor={duel?.floor}>
       {!firstGate && !duel && !isDream && <TowerWays current={route} onChoose={chooseRoute} />}

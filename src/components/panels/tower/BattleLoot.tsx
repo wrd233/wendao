@@ -72,7 +72,7 @@ function Trial({
       {first && (!testing || answer) && (
         <SpotlightCoach
           passive
-          reveal={answer ? '.echo-actions' : '.echo-head, .echo-actions, .trial-battle > p'}
+          reveal=".echo-head,.echo-actions,.trial-battle > p,.trial-battle > small,.trial-battle > button,.trial-reading summary"
           step={answer ? 'again' : 'compare'}
           onSkip={skip}
           selector={answer ? '[data-trial=retry]' : '.trial-reading > div'}
@@ -142,7 +142,7 @@ export function BattleLoot({ step, retry }: { step: Stopped; retry: (actual: Rem
     b.receipt.collection.filter((v) => v.kind !== 'codex' && v.after),
   );
   function from(id:string) {
-    const rows = receipt?.bouts.filter(b=>b.receipt.collection.some(v=>v.id===id && v.after && !v.before));
+    const rows = receipt?.bouts.filter(b=>b.receipt.newRelicIds.includes(id));
     return rows?.length===1 ? '本次所得 · 第 '+rows[0].floor+' 层' : '来源未知';
   }
   return (

@@ -14,8 +14,8 @@ export function scenario(floor?: number) {
     plan: { form, stance, auto },
   };
 }
-export const nameOf = (o: Piece) => o.name || (o.species === 'relic_wooden_sword' ? '青竹剑' : o.fullName);
-export const mark = (o: Piece) =>
+export const nameOf = (o: Pick<Piece,"name"|"species"|"fullName">) => o.name || (o.species === 'relic_wooden_sword' ? '青竹剑' : o.fullName);
+export const mark = (o: Pick<Piece,"id">) =>
   o.id.startsWith('old:')
     ? '旧藏'
     : o.id.startsWith('gift:')
@@ -59,6 +59,7 @@ const reasons: Record<string, string> = {
   'materials-or-form': '恢复原形后，需灵石 2、器魄 1。',
   'sealed-or-installed': '已过反悔时机，或这道雷意已入器。',
   'different-form': '请先恢复原形。',
+  'protected-original': '只可化去多余的素炉白坯。先检查是否佩戴、题名、培养或托付过。',
   'protected-donor': '仅可化去未养过的素炉同名白身。先卸下，检查锁、题名与传承。',
   unworn: '先佩上这件原物。',
   unbound: '先与此物立契。',

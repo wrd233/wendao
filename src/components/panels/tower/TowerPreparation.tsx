@@ -1,3 +1,4 @@
+import { useVisitedAssets } from '../../layout/useVisitedAssets';
 import { ItemMark } from '../../ItemMark';
 import { trialFor, TrialReading, useTrial } from './Trial';
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -318,9 +319,9 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
         </button>}
       </div>
       {tab === 0 ? <Relics floor={floor} plan={plan} /> : tab === 1 ? <Techniques /> : <Medicines floor={floor}/>}
-      <BossInsight target="tower" index={Math.ceil(floor / 5) * 5} />
       <details>
         <summary>细看所长与敌势</summary>
+        <BossInsight target="tower" index={Math.ceil(floor / 5) * 5} />
         {!enemy.boss && <p>灵珠自来，连破攒下的剑势可带进第 {Math.ceil(floor / 5) * 5} 层。</p>}
         <p>{setup.formTraits && '随身器法擅长' + COMBAT_FORMS[setup.formTraits.id].name + '。'}每息 {player.speed.toFixed(2)} 击，
           会心 {Math.round(player.crit * 100)}%，护体减伤 {Math.round(player.defense * 100)}%。</p>
@@ -337,5 +338,6 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
 }
 
 export default function TowerPreparation(props: PreparationProps) {
+  useVisitedAssets();
   return props.atlas ? <Atlas {...props} /> : <Kit {...props} />;
 }

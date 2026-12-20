@@ -1,3 +1,4 @@
+import { Regalia } from './Regalia';
 import { useId } from 'react';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { Armament } from '../visuals/Armament';
@@ -46,6 +47,7 @@ export function Portrait({ o, bound }: { o: Piece; bound: boolean }) {
         <path d="M-81 278H81M-82 342H82" stroke="#e4bd7a" strokeWidth="9" />
       </svg>
     );
+  if (['relic_shennian_mask','relic_venom_gourd','relic_jiuxiao_armor','relic_earth_seal'].includes(o.species)) return <Regalia o={o} bound={bound}/>;
   if (!hue)
     return o.nativeSlot === 'weapon' ? (
       <Armament item={RELIC_MAP[o.species]} />

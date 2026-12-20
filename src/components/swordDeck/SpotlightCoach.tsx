@@ -24,7 +24,7 @@ interface Layout {
   tip: ReturnType<typeof placeTip>;
 }
 
-const counters = '.echo-head,.echo-actions,.trial-drops,.trial-gains,.tf-actions,.vt-foe,.pulse-read > span,.zz h2,.zz h2 + p,.zz nav,.trial-battle h3,[data-trial],.trial-reading,.tf-result h3,[data-meter],[data-sword-intent],.wj-posture,.wj-slip-cost,.wj-slip-stats,.wj-energy,.wj-end';
+const counters = '.echo-exit,.trial-battle>small,.trial-battle>p,.echo-head,.echo-actions,.trial-drops,.trial-gains,.tf-actions,.vt-foe,.pulse-read > span,.zz h2,.zz h2 + p,.zz nav,.trial-battle h3,[data-trial],.trial-reading,.tf-result h3,[data-meter],[data-sword-intent],.wj-posture,.wj-slip-cost,.wj-slip-stats,.wj-energy,.wj-end';
 const controls = 'button,a[href],summary,select,input,textarea,[tabindex],[role=button]';
 const bounds = (el: Element) => el.getBoundingClientRect();
 
@@ -187,7 +187,7 @@ function Lantern({ scope, step, title, hint, selector, onNext, onSkip, passive, 
         <defs>
           <mask id={cut} maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
             <rect width="100%" height="100%" fill="white" />
-            {layout.details.map((r, i) => <rect key={i} {...r} rx="4" fill="#444" />)}
+            {layout.details.map((r, i) => <rect key={i} {...r} rx="4" fill={passive ? "#222" : "#444"} />)}
             <rect {...frame} rx="9" fill="black" />
           </mask>
         </defs>

@@ -470,7 +470,7 @@ export function MeridianPanel({
         </div>
       }
     >
-      <div className="inner-sea" data-first-point={!!target && unlocked.size === 1}>
+      <div className="inner-sea" data-first-road={!state.realmIndex && !state.reincarnationCount && !state.ascensionCount && !state.bestTowerWave && !state.towerInk.bouts && unlocked.size===2 && unlocked.has("qi_1") && !guide} data-first-point={!!target && unlocked.size === 1}>
         <div className="inner-poem" aria-hidden="true">
           <strong>内经图</strong>
           <span>{cover ? cover.heart + ' · ' + cover.name : '一身山水'}</span>
@@ -519,7 +519,7 @@ export function MeridianPanel({
               {showRoutes ? '经脉 · 行气' : '细看'}<ChevronRight size={14} aria-hidden="true" />
             </button>
             {state.realmIndex === 0 && state.bestTowerWave < 2 && unlocked.has('qi_1') && (
-              <button onClick={() => onGuide({ system: 'combat', anchor: 'tower-enter', hint: '闯过第 2 层' })}>
+              <button data-first-climb onClick={() => onGuide({ system: "combat", anchor: 'tower-enter', hint: '闯过第 2 层' })}>
                 闯塔
               </button>
             )}

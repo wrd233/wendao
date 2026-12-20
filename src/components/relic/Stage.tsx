@@ -1,3 +1,4 @@
+import { useVisitedAssets } from '../layout/useVisitedAssets';
 import { BridgeView } from '../BridgeView';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { inkSynth } from '../../audio/inkSynth';
@@ -31,24 +32,7 @@ const seal = (o: Piece) =>
 const bamboo = 'relic_wooden_sword';
 export default function Stage({ inspect, climb }: { inspect: (id: string) => void; climb: () => void }) {
   const { sheet, guide, memory } = useSceneUi();
-  // On an immediate first visit, imports can cross the worker's initial claim.
-  // Repeat the existing warm-up for completed same-origin chunks only.
-  useEffect(() => {
-    const workers = navigator.serviceWorker;
-    if (!workers || !navigator.onLine) return;
-    const warm = () => {
-      const paths = performance
-        .getEntriesByType('resource')
-        .map((entry) => entry.name)
-        .filter((url) => url.startsWith(location.origin + '/assets/'))
-        .map((url) => url.slice(location.origin.length))
-        .filter((path) => /^\/assets\/[\w.-]+\.(js|css)$/.test(path));
-      workers.controller?.postMessage({ type: 'WARM_VIEW', paths: [...new Set(paths)].slice(-32) });
-    };
-    if (workers.controller) warm();
-    else workers.addEventListener('controllerchange', warm, { once: true });
-    return () => workers.removeEventListener('controllerchange', warm);
-  }, []);
+  useVisitedAssets();
   const [hunting,hunt]=useState(false);
   const [coach, teach] = useState(false);
   useEffect(() => {
@@ -70,7 +54,8 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
   useEffect(() => {
     if (incoming) {
       const options = book.items.filter((x) => x.species === incoming);
-      pick(options.find((x) => Object.values(book.slots).includes(x.id))?.id ?? options[0]?.id);
+      pick(options.find((x) => Object.values(book.slots).includes(x.id))?.id ?? (options.length===1 ? options[0].id : undefined));
+      if(options.length>1)say('同名器有多件，请按印记核对原件。');
       patchOpening({ inspectId: undefined });
     }
   }, [incoming]);
@@ -142,7 +127,8 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
     return x ? identity(x) : '空';
   };
   const open = (p: Page) => {
-    teach(false);
+    teach(p==='立契' && !book.contract && !state.ascensionCount && !state.reincarnationCount &&
+      state.realmIndex>=2 && state.realmIndex<=3 && o.used>0 && !o.bonded && !book.items.some(x=>x.bonded));
     replay(undefined);
     billFor(null);
     if (p !== '自由炼器') keepDraft(undefined);
@@ -242,6 +228,10 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
     if (deal.a.type === 'forge') keepDraft(undefined);
     const changed = match && !api.recheckOriginalTrial23(match.trial, 'after').ok;
     inkSynth.play({ kind: 'draw' });
+    if(deal.a.type==='study'){
+      say(deal.a.action.kind==='unfit'?'已换回原招。学过的招式仍在。':'借招已入器。原件仍在，可换回原招。');
+      return;
+    }
     if (r.receipt?.action === 'smith') {
       say(
         r.receipt.target
@@ -273,7 +263,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
         (o.owner === 'pupil:' + p.id && (p.gift?.originalId === id || id === 'gift:' + p.gift?.uid)) ||
         (o.owner === 'self' && o.holder === 'pupil:' + p.id),
     );
-  const fresh = scars.some((s) => s.choice === 'open');
+  const fresh = owned && scars.some((s) => s.choice === 'open');
   const supports = Object.hasOwn(CARRIERS, species);
   const tabs: Page[] = [
     '归鞘',
@@ -285,6 +275,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
     <div
       className="zz"
       data-relic-id={id}
+      data-slot={o.nativeSlot}
       data-moment={moment}
       data-phase={o.phase}
       data-coach-scope=""
@@ -295,6 +286,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
       {coach && !sheet && !guide && !deal && (
         <SpotlightCoach
           passive
+          onSkip={()=>teach(false)}
           step={page}
           title={page === '归鞘' ? '认印寻器' : page}
           selector={page === '自由炼器' ? '[data-forge-preset="1"]' : '.zz section .main'}
@@ -440,12 +432,12 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
             </p>
             {match && <Duel match={match} />}
             <button className="main" data-relic-confirm data-confirm onClick={commit}>
-              {page === '立契' ? '落印' : '确认'}
+              {deal.a.type==='growth' && deal.a.action.kind==='reclaim' ? '确认永久化去' : page === '立契' ? '落印' : '确认'}
             </button>
             {!match &&
               (deal.a.type === 'forge' ||
                 (deal.a.type === 'life' && deal.a.action.kind === 'equip') ||
-                (deal.a.type === 'growth' && !['smith', 'inscribe'].includes(deal.a.action.kind))) && (
+                (deal.a.type === 'growth' && !['smith', 'inscribe', 'reclaim'].includes(deal.a.action.kind))) && (
                 <>
                   <button onClick={trial}>同敌试战</button>
                   {state.bestTowerWave > 0 && (
@@ -484,7 +476,10 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
+                {o.phase==='projection' && <p>随你渡过轮回，尚是虚影。修为渐长，原身会醒来。</p>}
+                {o.phase==='absent' && <button onClick={()=>{open('器传');hunt(true)}}>循旧印寻器</button>}
                 <Horizon o={o} worn={worn} />
+                {o.study26?.fitted && <button data-unfit onClick={()=>quote('换回原招，已付花费不退',{type:'study',action:{kind:'unfit',objectId:id}})}>换回原招</button>}
                 <button className="main" onClick={primary}>
                   {owned ? (worn ? '温养' : '试穿') : '器传'}
                 </button>
@@ -502,7 +497,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                 {fresh && <button onClick={() => open('雷痕')}>新添雷痕</button>}
                 {state.unlockedSystems.includes('combat') && (
                   <button data-gear="climb" onClick={climb}>
-                    入塔试剑
+                    {!worn?'去锁妖塔':o.nativeSlot==='weapon'?'入塔试剑':'入塔试招'}
                   </button>
                 )}
               </>
@@ -519,7 +514,10 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                     <p>
                       强化 {o.enhance ?? 0} 重 · {o.stars} 星 · 精炼 {o.refine} 阶
                     </p>
-                    <Horizon o={o} worn={worn} />
+                    {o.phase==='projection' && <p>随你渡过轮回，尚是虚影。修为渐长，原身会醒来。</p>}
+                {o.phase==='absent' && <button onClick={()=>{open('器传');hunt(true)}}>循旧印寻器</button>}
+                <Horizon o={o} worn={worn} />
+                {o.study26?.fitted && <button data-unfit onClick={()=>quote('换回原招，已付花费不退',{type:'study',action:{kind:'unfit',objectId:id}})}>换回原招</button>}
                     {(
                       [
                         'enhance',
@@ -655,7 +653,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
             {page === '立契' && (
               <>
                 <div className="oath">以此身　伴此器</div>
-                <p>{bound ? '契印相连。卸下可留契，解契则止。' : '筑基后，携它出战，方可结契。日后可解契或改契，卸下仍留契。'} </p>
+                <p>{bound ? '契印相连。卸下可留契，解契则止。' : (state.realmIndex<2?'还需修至筑基。':!o.used?'还需携这件原物出战一次。':'已可请契。')+'日后可解契或改契，卸下仍留契。'} </p>
                 <button
                   className="main"
                   data-relic-bind={!bound && !book.contract ? true : undefined}

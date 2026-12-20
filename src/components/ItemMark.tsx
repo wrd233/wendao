@@ -94,11 +94,14 @@ export function ItemMark({
   const key = typeof compact==='function' && (kind!=='relic' || size<=40) ? 'sign:'+id : (item?.artKey ?? null);
   const [art, setArt] = useState<{artKey:string;url:string}|null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [expanded, expand] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const cancelHold = () => window.clearTimeout(timer.current);
   useEffect(() => cancelHold, []);
   function inspect() {
     cancelHold();
+    if (trigger.current?.closest("dialog[open]")) { expand(true); return; }
     if (dialog.current && !dialog.current.open) {
       setOpen(true);
       dialog.current.showModal();
@@ -117,7 +120,7 @@ export function ItemMark({
       alive = false;
     };
   }, [key, size, compact]);
-  const label = name || item?.name || (id === 'reforgeStones' ? '洗练石' : '物品');
+  const label = name || item?.name || (id === 'arenaPrestige' ? '威望' : id === 'reforgeStones' ? '洗练石' : '物品');
   const mark = art && art.artKey === key ? (
     <img
       className={className}
@@ -143,6 +146,7 @@ export function ItemMark({
     <>
       <button
         type="button"
+        ref={trigger}
         aria-label={'查看' + label}
         style={{
           background: 'none',
@@ -167,6 +171,14 @@ export function ItemMark({
       >
         {mark}
       </button>
+      {expanded && <span role="region" aria-label={label} data-item-inspect="">
+        <strong>{label}</strong>
+        <Quantity id={id} kind={kind}/>
+        {source && <span>可从{source}获得</span>}
+        {use && <span>用于{use}</span>}
+        <button type="button" autoFocus onClick={()=>{expand(false);trigger.current?.focus()}}
+          onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();e.currentTarget.click()}}}>收起</button>
+      </span>}
       <dialog
         ref={dialog}
         style={{

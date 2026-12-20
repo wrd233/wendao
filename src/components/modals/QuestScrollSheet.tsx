@@ -1,3 +1,4 @@
+import { readHome } from '../hub/mountainGuide';
 import { BridgeView } from '../BridgeView';
 import { ItemMark } from '../ItemMark';
 import { journey as guide } from '../journeySession';
@@ -96,14 +97,12 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
 
   const opening = useOpening();
 
-  const home = guide.read({source:'home',tracking,opening});
+  const home = readHome({source:'home',tracking,opening});
   const [tab,setTab] = useViewSelection<'now'|'main'|'dao'|'side'>('scroll-tab','now');
   const [selectedId,setSelectedId] = useViewSelection<StoryChapterId|undefined>('scroll-chapter',undefined);
   const [notice,setNotice] = useState('');
   const [busy,setBusy] = useState(false);
-  const missing = chapters[0].steps.filter(step=>!step.completed);
-  const breathOnly = tracking==='main' && !chapters[0].won && missing.length===1 && missing[0].id==='meditate';
-  const primary = breathOnly ? guide.read({source:'chapter', target:{kind:'chapter',id:chapters[0].id},opening}).primary : home.primary;
+  const primary = home.primary;
   const later = primary && (primary.status==='claim'||primary.reason==='chapter-boss') &&
     home.offers.available.find(({target})=>target.kind===primary.target.kind &&
       'id' in target && 'id' in primary.target && target.id===primary.target.id);

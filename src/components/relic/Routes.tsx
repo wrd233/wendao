@@ -8,7 +8,7 @@ import { readMaterialRoutes25 } from '../../engine/battleRewards/sources25';
 import { useSceneUi } from '../layout/SceneUi';
 import { stocks } from '../../data/natalCraft/lifetimeGrowth/templates';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
-import { nameOf, mark, type Piece } from './reading';
+import { explain, nameOf, mark, type Piece } from './reading';
 import type { OriginalAction23 } from '../../store/natalCraft';
 
 function useTower() {
@@ -42,8 +42,8 @@ export function Custody({piece,quote}:{piece:Piece;quote:(s:string,a:OriginalAct
   return <details data-custody={piece.id}>
     <summary>{info.locked?'已锁定':'未锁定'} · 化去原件</summary>
     <p>{id}。解锁只撤去保护，器物仍在。</p>
-    {reclaim.allowed?<button onClick={()=>quote('永久化去「'+id+'」，得 '+reclaim.returns+' 器魄，无法找回',reclaim.action)}>看化去所得</button>:
-      <p>{info.locked?'解锁后才能再查能否化去。':'此件仍受保护，暂不可化去。'}</p>}
+    {reclaim.allowed?<button onClick={()=>quote('化去原件',reclaim.action)}>看化去所得</button>:
+      <p>{info.locked?'解锁后才能再查能否化去。':explain(reclaim.reason)}</p>}
   </details>;
 }
 
@@ -65,11 +65,11 @@ export default function Routes({piece}:{piece:Piece}) {
   const capacity=readHuntCapacity27(state,floor??state.bestTowerWave+1);
   return <div data-hunt={target}>
     <label>想寻 <select value={target} onChange={e=>select(e.target.value)}>
-      {[...new Set([piece.species,...Object.keys(stocks)])].map(k=><option key={k} value={k}>{RELIC_MAP[k]?.name}</option>)}
+      {[...new Set([piece.species,...Object.keys(stocks)])].map(k=><option key={k} value={k}>{k==='relic_wooden_sword'?'青竹剑':RELIC_MAP[k]?.name}</option>)}
     </select></label>
     <p>尚有 {capacity.free} 个空位。{capacity.canAccept?'':'这一战的收获放不下，先查器传中的保护。'}</p>
     {floor && capacity.canAccept ? <button onClick={()=>go(floor)}>去第 {floor} 层备战</button> :
-      <p>{answer?.reason==='held'?'已经持有，可到温养中另铸。':answer?.reason==='original-capacity'?'行囊已满，暂不引路。':'眼下没有确定可取的塔内原件。'}</p>}
+      <p>{!capacity.free?'先在器传中找一件可化去的素坯。':answer?.reason==='held'?'已经持有，可到温养中另铸。':answer?.reason==='original-capacity'?'行囊已满，暂不引路。':'眼下没有确定可取的塔内原件。'}</p>}
     {hunt?.details()?.supply.map((r,i)=><p key={i}>
       另一路 · {({'old-choice':'旧匣','arena-fixed':'论道首胜',synthesis:'合成','clone-fragments':'分身残片','shard-exchange':'碎片兑换','bazaar-stock':'鬼市','clone-auction':'拍卖','arena-linked':'论道','market-draw':'寻宝'} as Record<string,string>)[r.channel]??'器谱'}
       {r.state==='opportunity'?' · 有机会遇见，未必得手':''}

@@ -96,13 +96,13 @@ export function Annals({ o, replay }: { o: Piece; replay: (m: Moment) => void })
   const rites = record.rites.map((s, i) => ({
     life: s.life,
     epoch: null,
-    text: { breakthrough: '破境', refinery: '炼器', ascension: '飞升' }[s.kind] + ' · 第 ' + (i + 1) + ' 痕',
+    text: { breakthrough: '破境', refinery: '炼器', ascension: '飞升' }[s.kind] + ' · 第 ' + (i + 1) + ' 痕 · ' + ({open:'未决',later:'暂缓',declined:'舍弃',taken:'已取'})[s.choice],
   }));
   const rows = [...events, ...rites].sort((a, b) => a.life - b.life);
   const recent = rows.length > 3 && !more ? [rows[0], ...rows.slice(-2)] : rows;
   return (
     <>
-      {record.uses>0 && <p>出战 {record.uses} 次 · {record.firstKill?'初斩于锁妖塔第 '+record.firstKill.floor+' 层':'初斩未见记录'}</p>}
+      {record.uses>0 && <p>出战 {record.uses} 次 · 首战层数未记。{record.firstKill?'初斩于锁妖塔第 '+record.firstKill.floor+' 层':'初斩未见记录'}</p>}
       {record.firstRescue && <p>护主一役 · 第 {record.firstRescue.floor} 层，替你挡下致命一击。</p>}
       {record.firstParting && <p>曾在轮回时暂别，仍留着当日的印记。</p>}
       {record.rights.issued>0 && <p data-rights={record.rights.taken}>

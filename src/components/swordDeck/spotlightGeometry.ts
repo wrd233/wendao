@@ -58,7 +58,7 @@ export function placeTip(frame: Box, view: Box, note: Pick<Box, 'width' | 'heigh
   consider(before, top, 'left');
   consider(after, top, 'right');
   for (const r of avoid) {
-    if (r.y < frame.y) consider(left, r.y - height - 4, 'above');
+    if (r.y < frame.y) consider(left, r.y - height - gap, 'above');
     if (bottom(r) > bottom(frame)) consider(left, bottom(r) + gap, 'below');
     consider(before, r.y - height - gap, 'left');
     consider(after, r.y - height - gap, 'right');

@@ -1,3 +1,4 @@
+import { LaterDock } from './LaterDock';
 import { GlossaryButton } from '../glossary/GlossaryButton';
 import { canOpenPrologue, hasLivesMail } from '../../engine/chronicle/livesClock';
 import { saveSession } from '../../store/saveSession';
@@ -155,7 +156,7 @@ export function HubMountain({
       () => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [firstBreath, reader, failed]);
-  const {primary, pending} = reader?.journey.read({source:'home', tracking, opening:onboarding}) ?? {};
+  const {primary, pending} = reader?.readHome({source:'home', tracking, opening:onboarding}) ?? {};
   const early = !state.reincarnationCount && !state.ascensionCount && state.realmIndex <= 2 &&
     tracking === 'main' && !onboarding.dismissed && !state.towerInk.gearPractice && !onboarding.gear?.retriedTower;
   const questSignal = !!(pending && (pending.chapters.length || pending.fixed || pending.meditationCandidate ||
@@ -501,7 +502,7 @@ export function HubMountain({
       <nav className="hub-fixed-dock" aria-label="灵犀坞" style={{ border: 0, background: 'linear-gradient(transparent,#08131beb 40%)', boxShadow: 'none' }}>
         <button type="button" onClick={() => onOpenSheet('shell:daobody')}><Backpack size={17} aria-hidden="true" />行囊</button>
         {early && <button type="button" data-hub-entry="gates" onClick={() => onOpenSheet('shell:mountain-gates')}><Grid2X2 size={17} />游历山门</button>}
-        {!early && reader && <reader.LaterDock state={state} onEnterScene={onEnterScene} />}
+        {!early && <LaterDock state={state} onEnterScene={onEnterScene} />}
         {(!early || worldSignal) && <button type="button" data-hub-entry="world" onClick={onOpenWorld} aria-label="九州山河图"
           aria-description={worldSignal ? '山外有急报' : undefined}>
           <ScrollText size={17} aria-hidden="true" />山河图
