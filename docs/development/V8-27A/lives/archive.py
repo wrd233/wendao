@@ -13,7 +13,13 @@ with tempfile.TemporaryDirectory(prefix='v827-report-') as work:
             files[f.relative_to(e).as_posix()]=f
     for name in ['base-old.json','first-old.json','candidate-old.json','base-manifest.json','candidate-manifest.json','forge-manifest.json','paid.json.gz','shortcut.json','negative.json','replay.json']:
         assert (e/name).is_file(),'missing '+name;files[name]=e/name
-    if (e/'late-gates.json').is_file():files['late-gates.json']=e/'late-gates.json'
+    for name in ['late-gates.json','horizon-check.json']:
+        assert (e/name).is_file(),'missing '+name;files[name]=e/name
+    if (e/'clean-checkout.json').is_file():files['clean-checkout.json']=e/'clean-checkout.json'
+    for name in ['LIVES.md','LIFE_RESULTS.md','LIFE_SUMMARY.json']:
+        if (e/name).is_file():files['guide/'+name]=e/name
+    for f in sorted((e/'calibration-controls').glob('*')):
+        if f.is_file():files['calibration-controls/'+f.name]=f
     for f in report.iterdir():files['report/'+f.name]=f
     hashes=[]
     with zipfile.ZipFile(a.zip,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:

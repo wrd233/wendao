@@ -33,3 +33,21 @@ for(const policy of strategies){
  rows.push({seed:17,pace,policy,saveSHA256:sha(raw),worldMs:row.clock.world,life:s.reincarnationCount+1,ascensions:s.ascensionCount,floor:s.bestTowerWave,tracking})
 }
 writeFileSync(out,JSON.stringify(rows)+'\n');console.log(JSON.stringify(rows.map(x=>[x.policy,...x.tracking.map(k=>k.eligibility)])))
+// Optional counterfactual, not a credit to the eight-day horizon: attempt exactly one real
+// next button from both earned day-eight long-away files. No grants and no edits to input bytes.
+if(process.argv[5]){
+ const out=process.argv[5],observed=[]
+ for(const policy of ['natural','dedicated']){
+  const d=join(dir,'pair-17-away-'+policy),p=join(d,'terminal.v21.json.gz'),input=readFileSync(p)
+  const raw=gunzipSync(input).toString(),row=JSON.parse(gunzipSync(readFileSync(join(d,'row.json.gz'))))
+  wall=epoch+row.clock.world;r=17;disk=new Map([[g.SAVE_KEY,raw]])
+  const loaded=g.saveSession.load();assert.equal(loaded.saveStatus,'ready')
+  g.store.setState({...loaded.state,saveStatus:'ready',saveEpoch:get().saveEpoch+1,soundEnabled:false})
+  const before=get(),ready=g.cultivationGoal(before),gate=before.attemptBreakthrough(),after=get()
+  assert(input.equals(readFileSync(p)),'counterfactual modified its source file')
+  observed.push({seed:17,policy,wallMs:row.clock.world,lastVisitDay:row.daily.at(-1).day,visits:row.clock.visits,inputSHA256:sha(raw),
+    ready:ready.ready,minor:ready.minor,from:[before.realmIndex,before.realmSubStage],to:[after.realmIndex,after.realmSubStage],
+    response:gate??null,underfunded:ready.gates.filter(x=>x.current<x.required).map(x=>[x.id,x.current,x.required])})
+ }
+ writeFileSync(out,JSON.stringify(observed)+'\n');console.log(JSON.stringify(observed))
+}

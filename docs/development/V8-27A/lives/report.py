@@ -13,7 +13,16 @@ def tail(field,rows,species='relic_venom_gourd'):
     observed=sorted(v for v in vals if v is not None)
     out['unconditionalP90']=observed[math.ceil(.9*len(rows))-1] if len(observed)>=math.ceil(.9*len(rows)) else None
     return out
-def ratio(rows):return sum(rows)
+def retry(r):
+    # Frontier adapter already annotates same-floor loss retries. Chosen hunts are issued by a
+    # separate native tracker; count a new attempt only when the preceding same-life duel lost.
+    previous={};extra=0
+    for e in r['sourceBattles']:
+        if e['name']!='revisit':continue
+        key=(e['life'],e['n'])
+        if previous.get(key) is False:extra+=1
+        previous[key]=e['win']
+    return r['rework']+extra
 def label(r):return '/'.join(map(str,key(r)))
 rs={arm:[file(p) for p in sorted((a.evidence/arm).glob('*/row.json.gz'))] for arm in ['base','candidate']}
 # If exploratory raw rows are also retained, only replace the 64 mislabeled default-on layer
@@ -71,12 +80,12 @@ for k,r in sorted(cand.items()):
       for stage in targets:
         t=r['completed'][str(stage)]['reached'];other=sibling['completed'][str(stage)]['reached'] if sibling else None
         matrix.append({'mode':k[0],'seed':k[1],'pace':k[2],'policy':k[3],'stage':stage,'reachable':int(t is not None or other is not None),'performed':int(t is not None),'t_ms':t,'alternative_ms':other,'terminal_realm':r['tail']['realm'],'terminal_floor':r['tail']['floor']})
-        if t is None:missing.append({'route':label(r),'target':stage,'terminal':r['tail'],'nextGateMissing':r['blockers'],'samePaceOtherArmReached':other})
+        if t is None:missing.append({'route':label(r),'target':stage,'terminal':r['tail'],'nextGateMissing':r['blockers'],'visits':r['clock']['visits'],'scheduledVisitIntervalHours':{'layer':4,'mix':8,'entrust':6,'away':24}[r['pace']],'lastObservedVisitDay':r['daily'][-1]['day'],'diagnosis':'observed-native-gate-shortfall' if r['blockers'] else 'time-window-ended-without-this-milestone; no narrower blocker established','samePaceOtherArmReached':other})
       for m in [5,15,30,60]:
         v=r['early'][str(m)];when=r['acquisition'].get(sought,{}).get('acquired',{}).get('world')
         timed.append({'seed':k[1],'pace':k[2],'policy':k[3],'minute':m,'realm':v['realm'],'floor':v['floor'],'stones':v['stones'],'canChallengeOrAlreadyHeld':int(23 in v['visible']),'bodyAlreadyEarned':int(when is not None and when<=m*60000)})
       if k[3]=='natural':
-        control.append({'seed':k[1],'pace':k[2],'v21Identical':b['terminal']==r['terminal'],'terminalValuesEqual':b['tail']==r['tail'],'milestonesEqual':b['completed']==r['completed'],'activeMsChange':r['clock']['active']-b['clock']['active'],'floorChange':r['tail']['floor']-b['tail']['floor'],'realmChange':r['tail']['realm']-b['tail']['realm']})
+        control.append({'seed':k[1],'pace':k[2],'v21Identical':b['terminal']==r['terminal'],'terminalValuesEqual':b['tail']==r['tail'],'milestonesEqual':b['completed']==r['completed'],'activeMsChange':r['clock']['active']-b['clock']['active'],'floorChange':r['tail']['floor']-b['tail']['floor'],'realmChange':r['tail']['realm']-b['tail']['realm'],'lossChange':r['losses']-b['losses'],'stonesChange':r['tail']['stones']-b['tail']['stones'],'essenceChange':r['tail']['essence']-b['tail']['essence'],**{f'stage{stage}DelayMs':r['completed'][str(stage)]['reached']-b['completed'][str(stage)]['reached'] if r['completed'][str(stage)]['reached'] is not None and b['completed'][str(stage)]['reached'] is not None else None for stage in targets}})
 summary={}
 for arm,rows in rs.items():
     R={};summary[arm]=R
@@ -93,12 +102,16 @@ for arm,rows in rs.items():
         if not group:continue
         gaps=[(r['clock']['world'] if 'acquired' not in q else q['acquired']['world'])-q['seen']['world'] for r in group if 'seen' in (q:=r['acquisition'].get(sought,{}))]
         R['days30'][policy]={'n':len(group),'target':{k:tail(k,group) for k in ['seen','acquired','used','benefit']},
-          'activeMs':per([r['clock']['active'] for r in group]),'retries':per([r['rework'] for r in group]),'losses':per([r['losses'] for r in group]),'actions':per([r['actions'] for r in group]),
+          'activeMs':per([r['clock']['active'] for r in group]),'retries':per([retry(r) for r in group]),'frontierRetries':per([r['rework'] for r in group]),'huntRetries':per([retry(r)-r['rework'] for r in group]),'losses':per([r['losses'] for r in group]),'actions':per([r['actions'] for r in group]),
           'longestObservedDryMs':max(gaps,default=None),'dryIncludesCensoredRecords':True,'sourcesAcquired':{s:sum('acquired' in r['acquisition'].get(s,{}) for r in group) for s in ['relic_venom_gourd','relic_earth_seal','relic_jiuxiao_armor','relic_water_mirror']},
           'net':{s:per([r['tail'][s]-r['initial'][old] for r in group]) for s,old in [('stones','stones'),('essence','essence'),('vines','vine'),('ginseng','ginseng')]},
           'ascension':per([r['completed']['11']['reached'] for r in group])}
     R['cross']=[{'seed':r['seed'],'life':r['tail']['life'],'realm':r['tail']['realm'],'upper':r['upper'],'time':r['clock']['world'],'blockers':r['blockers'],'savesRelative':label(r)} for r in rows if r['mode']=='cross']
 report={'units':'world and active in integer game milliseconds; conditional percentiles nearest rank. null unconditional P90 = not reached by at least 90%, not zero','summary':summary,'nonhunters':{'n':len(control),'sameTerminalSave':sum(r['v21Identical'] for r in control),'sameEndValues':sum(r['terminalValuesEqual'] for r in control),'sameMilestones':sum(r['milestonesEqual'] for r in control),'different':[r for r in control if not r['v21Identical']]},'milestones':{str(i):{'reachable':sum(r['reachable'] for r in matrix if r['stage']==i),'performed':sum(r['performed'] for r in matrix if r['stage']==i)} for i in targets},'early':{str(t):{'floorAccessible':sum(r['canChallengeOrAlreadyHeld'] for r in timed if r['minute']==t),'bodyAcquired':sum(r['bodyAlreadyEarned'] for r in timed if r['minute']==t)} for t in [5,15,30,60]}}
+def range_summary(values):
+    rows=[v for v in values if v is not None]
+    return {'n':len(rows),'min':min(rows,default=None),'median':per(rows)['p50'],'max':max(rows,default=None),'negative':sum(v<0 for v in rows),'zero':sum(v==0 for v in rows),'positive':sum(v>0 for v in rows)}
+report['nonhunters']['deltas']={k:range_summary([r[k] for r in control]) for k in ['stage4DelayMs','stage6DelayMs','stage10DelayMs','stage11DelayMs','realmChange','floorChange','lossChange','stonesChange','essenceChange','activeMsChange']}
 reserved={1301,2539,2903,3607,4001,4567,5501,6503}
 report['heldOut']={};report['allFour30Day']={}
 for arm,rows in rs.items():
@@ -125,6 +138,10 @@ for arm in ['base','first','candidate']:
 if (a.evidence/'shortcut.json').exists():
     controls=file(a.evidence/'shortcut.json');assert len(controls)==6
     for x in controls:
+        if a.check:
+            assert x['exactTraitSequence'] and x['noPaidRollOmitted'],'paid.shortest-counterexample'
+            n=x['arms']['native-field']; h=x['arms']['encounter-field']
+            assert n['bodies']==h['bodies']>0 and n['fightTicks']==0<h['fightTicks'],'paid.shortest-comparator'
         for v in x['arms'].values():
             assert v['stoneCost']==40*v['bodies'] and v['unitCost']==v['bodies'],'paid.roll-without-cost'
             assert all(z.get('replay') in ['old-receipt-no-write','refused-no-write'] for z in v['history'][:-1]),'paid.replay'
@@ -133,6 +150,7 @@ if (a.evidence/'paid.json.gz').exists():
     monthly=file(a.evidence/'paid.json.gz')
     if a.check:assert {(x['seed'],x['policy']) for x in monthly}>= {(17,'directed'),(17,'switch')},'pressure.30day_policies'
     for x in monthly:
+        if a.check and x['seed']==17 and x['policy'] in ['directed','switch']:assert x['paid'],'premium.monthly-vacuous'
         assert x['wall']==30*86400000 and all(y['duplicateReason'] and y['serial']==y['before']['smithSerial']+1 for y in x['paid']),'premium.monthly-signed'
     report['monthlyPaid']=[{'seed':x['seed'],'policy':x['policy'],'paid':len(x['paid']),'active':x['active'],'declined':sum(y['e'].startswith('declin') for y in x['tries']),'stones':sum(y['cost']['stones'] for y in x['paid']),'units':sum(y['cost']['units'] for y in x['paid'])} for x in monthly]
 if a.out:
