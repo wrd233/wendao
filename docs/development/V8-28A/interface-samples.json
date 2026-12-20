@@ -84,7 +84,8 @@
             "cost": 0,
             "costUnit": "stones",
             "nextFloor": 1,
-            "risk": "must-win-and-save"
+            "risk": "must-win-and-save",
+            "sceneOpen": true
           },
           "actions": [
             {
@@ -129,7 +130,8 @@
             "breakthroughShortfall": 0,
             "displacesBreakthrough": false,
             "targets": "near,far",
-            "risk": "paid-no-promised-aspect"
+            "risk": "paid-no-promised-aspect",
+            "sceneOpen": false
           },
           "actions": [
             {
