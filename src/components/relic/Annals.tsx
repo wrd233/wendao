@@ -82,6 +82,7 @@ export function Annals({ o, replay }: { o: Piece; replay: (m: Moment) => void })
     text: {
       acquire: source(o) || '入藏',
       win: '同破锁妖塔第 ' + e.evidence.slice(6) + ' 层',
+      kill: '初斩妖敌 · 锁妖塔第 ' + e.evidence.split(':')[1] + ' 层',
       bind: '与你结下本命契',
       forge: '重定招式',
       lend: '借予弟子',

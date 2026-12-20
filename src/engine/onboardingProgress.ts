@@ -65,11 +65,13 @@ export function onboardingProgress(state: GameState, events: OnboardingEvents = 
     (state.equippedRelics.includes(events.gear.id) || canCompare(events.gear.id)) ? events.gear : undefined;
   const decision = comparison && comparison.comparison !== 'seen' ? comparison : undefined;
   const acquired = events.acquiredRelicId;
-  const candidate = kitOpen
+  const candidate = kitOpen && !state.towerInk.gearPractice
     ? (acquired && canCompare(acquired) ? acquired :
       // A returning Foundation save may have yesterday's starter in its bag.
       // Only a witnessed acquisition is new; a fresh first-life route may still inspect its found item.
-      state.realmIndex < 2 || events.firstOpening !== false ? state.ownedRelics.find(canCompare) : undefined) : undefined;
+      state.realmIndex < 2 || events.firstOpening !== false
+        ? state.ownedRelics.find(id => state.lives?.finds?.[id] && canCompare(id)) ?? state.ownedRelics.find(canCompare)
+        : undefined) : undefined;
   const meditation = meditationEvidence(state);
   const nodeOpen = state.unlockedMeridians.some(id => id !== 'dantian');
   // Records can spare veterans a repeated lesson, not prove a human fought or viewed gear.

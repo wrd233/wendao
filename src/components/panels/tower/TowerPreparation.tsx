@@ -125,7 +125,8 @@ function useSelectionNote(id: string) {
 }
 
 function Relics({ floor, plan }: Pick<PreparationProps, 'floor' | 'plan'>) {
-  const [focus, setFocus] = useState('');
+  const {guide} = useSceneUi();
+  const [focus, setFocus] = useState(() => guide?.anchor.startsWith('kit-compare-') ? guide.anchor.slice(12) : '');
   const note = useSelectionNote(focus);
   const inventory = useGameStore(useShallow(s => ({
     owned: s.ownedRelics, worn: s.equippedRelics, bySlot: s.equippedBySlot, phantoms: s.phantomRelicIds,
@@ -168,7 +169,7 @@ function Relics({ floor, plan }: Pick<PreparationProps, 'floor' | 'plan'>) {
             : <p>气血与出招力道无明显变化。</p>}
           {alternate && <p className="vt-favor">届时若改用{ARTS[alternate.form].name}，一击 {formatNumber(alternate.player.attack)}。</p>}
         </details>}
-        <button type="button" className="ink-action" data-kit="change"
+        <button type="button" className="ink-action" data-kit="change" data-guide={'kit-compare-'+focus}
           onClick={() => { if (worn ? state.equipRelicSlot(slot, null) : trial.act('confirm')) setFocus(''); }}>
           {worn ? '卸下' : inventory.bySlot[slot] ? '替下' + RELIC_MAP[inventory.bySlot[slot] ?? ''].name : '佩上'}{!inventory.bySlot[slot] || worn ? item.name : ''}
         </button>
@@ -258,7 +259,10 @@ function Medicines({floor}: { floor: number }) {
 
 function Kit({ floor, plan, ready, rematch }: PreparationProps) {
   const [tab, select] = useViewSelection('tower-kit-tab', 0);
-  const { openSheet, navigateTo } = useSceneUi();
+  const { openSheet, navigateTo, guide } = useSceneUi();
+  useLayoutEffect(() => {
+    if (guide?.anchor.startsWith('kit-compare-')) select(0);
+  }, [guide?.anchor]);
   const state = useGameStore();
   const available = state.unlockedSystems;
   const setup = makeHordeSetup(state, plan, floor);

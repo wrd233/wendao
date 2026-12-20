@@ -113,6 +113,8 @@ export default defineConfig(() => {
                 // The only reference to sectRtsBuild from the eager bridge is
                 // inside buildSectRtsContext, now used solely by the sect scene.
                 if (initial.has(file) || file.endsWith('?scene') || file.endsWith('/engine/sectRtsBuild.ts')) continue;
+                // Campaign descriptions and dream boons have only lazy consumers.
+                if (file.endsWith('/data/towerBoons.ts') || file.endsWith('/data/sectRtsRelics.ts')) continue;
                 initial.add(file);
                 pending.push(...(getModuleInfo(file)?.importedIds ?? []));
               }

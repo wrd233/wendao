@@ -172,8 +172,11 @@ async function walk(phone) {
     await click(/^仙途录/);
     await snap('quests');
     await p.reload();
-    await p.waitForSelector('.hub-quest-slip');
+    await p.waitForSelector('.hub-breakthrough-seal, .hub-quest-slip');
     await snap('reloaded');
+    const saved = JSON.parse(log.at(-1).save.wendao_changsheng_save_v1);
+    assert.equal(saved.towerInk.gearPractice, true, 'retry was not persisted');
+    assert(!log.at(-1).text.includes('比较新得的法宝'), 'stale comparison on reload');
     assert.deepEqual(errors, []);
   } catch (e) {
     await snap('failure').catch(() => {});

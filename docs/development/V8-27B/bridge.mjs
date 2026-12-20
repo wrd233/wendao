@@ -75,9 +75,9 @@ function self(){
    const d=mount(E.serializeSave(staged,clock)),opening=fight(1);assert(opening.won)
    tx({type:'life',action:{kind:'bind',id:wood}})
    const species=six[i+2],floor=levels[i+2],result=fight(floor);assert(result.won)
-   assert(!get().ownedRelics.includes(species),'rematch-already-awarded; not isolated B ingress')
+   assert(get().ownedRelics.includes(species),'missing real A recovery')
    const origin=X.awardOrigin23(get(),'tower',String(floor),'recover27-'+species)
-   assert(get().chronicleAction(s=>X.collectWithOrigin(s,[species],origin)))
+   assert(E.readLifetime(get()).items.some(o=>o.species===species&&o.source.includes(origin.eventKey)),'missing recovery receipt')
    const pre=E.readLifetime(get());assert.equal(pre.items.filter(o=>o.species===species).length,1)
    assert.deepEqual(X.collectWithOrigin(get(),[species],origin).relicLifetime??pre,pre,'repeated B admission changed identity')
    get().saveNow();push('b-contract-'+i,floor,species,d.raw());turns.push({species,opening,result,origin})
@@ -85,7 +85,7 @@ function self(){
  const legacy={...fresh,ownedRelics:[...new Set([...fresh.ownedRelics,six[0]])]};push('legacy',0,six[0],E.serializeSave(legacy,clock))
  write(join(dir,'B-only-recovery-trace.json'),turns);write(join(dir,'manifest.json'),{cases});return cases
 }
-if(mode==='--self'){const c=self();console.log(JSON.stringify({self:c.length,kinds:'six real frontier; four controlled B-recoveries after a real rematch; one legacy unknown'}));process.exit(0)}
+if(mode==='--self'){const c=self();console.log(JSON.stringify({self:c.length,kinds:'six real frontier; four integrated recoveries after a real rematch; one legacy unknown'}));process.exit(0)}
 if(!['--negative','--consume'].includes(mode))throw Error('--self | --consume | --negative ABS_DIR')
 const manifest=JSON.parse(readFileSync(join(dir,'manifest.json'))),rows=manifest.cases
 assert(Array.isArray(rows)&&rows.length&&rows.length<=1000&&new Set(rows.map(x=>x.id)).size===rows.length,'manifest-cases')

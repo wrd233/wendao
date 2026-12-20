@@ -26,6 +26,8 @@ export interface TowerInk extends TowerPlan {
   discoveries: string[];
   scrolls?: Scrolls;
   bouts: number;
+  /** Only suppress a repeated opening prompt. No rewards or claims of mastery. */
+  gearPractice?: true;
   /** A no-medicine auto victory under this precise equipment and form. */
   proofs: Record<number, string>;
 }
@@ -74,5 +76,6 @@ export function readSavedTower(value: TowerInk | undefined, best: number): Tower
     if (String(+key) !== key || !value[K_conquered][K_includes](+key) || typeof proof !== V_string ||
         !/^[a-z0-9]{1,16}$/.test(proof)) return null;
   }
+  if (value.gearPractice !== undefined && value.gearPractice !== true) return null;
   return value;
 }

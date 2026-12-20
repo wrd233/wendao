@@ -79,3 +79,14 @@ describe('opening recommendation evidence', () => {
     expect(onboardingProgress(s)).toMatchObject({ next: null, comparison: null, invitationBlock: 'returning' });
   });
 });
+
+it('已做选择并再战后重载，不把背包余件当作刚获得的法宝',()=>{
+  const s=armed();
+  s.realmIndex=0;
+  s.mainQuest.meditate='complete';s.towerInk.bouts=6;
+  s.unlockedSystems=['meridian','combat'];
+  expect(onboardingProgress(s).next?.reason).toBe('compare-gear');
+  s.towerInk.gearPractice=true;
+  expect(onboardingProgress(s).next).toBeNull();
+  expect(onboardingProgress(s).comparison).toBeNull();
+});

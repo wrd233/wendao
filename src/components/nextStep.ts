@@ -77,6 +77,8 @@ export function destination(d: NextDecision) {
 }
 
 export function guideFor(d: NextDecision) {
+  if (d.sheet === 'combat:prepare' && d.entityId)
+    return {system:'combat' as const,anchor:'kit-compare-'+d.entityId,hint:titleFor(d),stepHint:detailFor(d)};
   if (d.system === 'gear') patchOpening({inspectId:d.entityId && (d.target.kind==='opening' || d.target.kind==='return') ? d.entityId : undefined});
   return {system:d.system!,anchor:d.anchor!,hint:titleFor(d),stepHint:detailFor(d)||undefined};
 }

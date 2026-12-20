@@ -38,7 +38,7 @@ export interface TowerActions {
   beginInk: (plan: TowerPlan, floor: number, entry?: 'chosen' | 'carry' | 'flow') => InkSetup | null;
   launchInk: (setup: InkSetup) => boolean;
   leaveInk: (setup: InkSetup) => void;
-  settleInk: (setup: InkSetup, result: InkResult) => boolean;
+  settleInk: (setup: InkSetup, result: InkResult, practicedGear?: string) => boolean;
   sprintInk: (plan: TowerPlan, floor: number) => boolean;
   setTrust: (floor: number, enabled: boolean) => boolean;
   setSuppression: (floor: number | null) => boolean;
@@ -279,7 +279,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       if (relay?.from === setup) relay = null;
     },
 
-    settleInk: (setup, result) => {
+    settleInk: (setup, result, practicedGear) => {
       const ticket = current();
       if (!ticket?.launched || ticket[K_setup] !== setup) return false;
       let verified: InkResult;
@@ -307,6 +307,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       const frontier = state[K_bestTowerWave] + 1 === floor;
       const { won, [K_manual]: manual } = verified;
       const towerInk = encounter(state, setup, verified, frontier);
+      if (practicedGear && state.ownedRelics.includes(practicedGear)) towerInk.gearPractice = true;
       issued = null;ticketOwner=null;
       if(state[K_saveStatus]!==V_ready||JSON_stringify(participants(state))!==JSON_stringify(ticket[K_participants])||
         (setup.living||state[K_relicLifetime])&&JSON_stringify(readLiveRelics(state))!==JSON_stringify(setup.living))return false

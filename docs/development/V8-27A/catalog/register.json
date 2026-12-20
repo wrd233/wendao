@@ -10,7 +10,7 @@
 {"species":"relic_ink_lantern","slot":"artifact","dated":15,"sweep":null,"fixedMasters":[],"recipes":[],"material":null,"channels":["arena-linked","dated","market-draw","old-choice"]},
 {"species":"relic_iron_cleaver","slot":"weapon","dated":5,"sweep":null,"fixedMasters":[],"recipes":[],"material":"crimson_ginseng","channels":["arena-linked","dated","entrusted-king","manual-king","market-draw","smith-directed","smith-field"]},
 {"species":"relic_jade_thunder_chime","slot":"ornament","dated":null,"sweep":null,"fixedMasters":[],"recipes":[],"material":null,"channels":["market-draw","old-choice"]},
-{"species":"relic_jiuxiao_armor","slot":"armor","dated":29,"sweep":null,"fixedMasters":[],"recipes":["storm_armor"],"material":null,"channels":["arena-linked","dated","market-draw","old-choice","synthesis"]},
+{"species":"relic_jiuxiao_armor","slot":"armor","dated":29,"sweep":null,"fixedMasters":[],"recipes":["storm_armor"],"material":"crimson_ginseng","channels":["arena-linked","dated","market-draw","old-choice","smith-directed","smith-field","synthesis"]},
 {"species":"relic_jiuxiao_spear","slot":"weapon","dated":27,"sweep":null,"fixedMasters":[],"recipes":[],"material":null,"channels":["arena-linked","dated","market-draw","old-choice"]},
 {"species":"relic_jiuyou_blade","slot":"weapon","dated":46,"sweep":null,"fixedMasters":[],"recipes":["venom_blade"],"material":null,"channels":["arena-linked","dated","hall-advance","market-draw","old-choice","synthesis"]},
 {"species":"relic_jiuyou_robe","slot":"armor","dated":54,"sweep":null,"fixedMasters":[],"recipes":[],"material":null,"channels":["arena-linked","dated","hall-advance","market-draw","old-choice"]},

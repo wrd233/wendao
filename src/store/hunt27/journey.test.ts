@@ -76,10 +76,13 @@ describe('可选定向寻器：来是冒险，去仍是原来的修行',()=>{
     j.backToMain();expect(j.selection()).toBeNull();expect(j.read().primary).not.toMatchObject({kind:'challenge'});
     j.clear();expect(j.read().primary).toBeNull();
   });
-  it('六个指定遭遇并非一场换名。雷甲不伪造坯；同世试炼遵守原禁丹而不封整世猎路，巨额余额拒绝免费付款',()=>{
+  it('六个指定遭遇并非一场换名。雷甲有方仍须识得原件；同世试炼遵守原禁丹而不封整世猎路，巨额余额拒绝免费付款',()=>{
     const specific=[sword,'relic_iron_cleaver',gourd,'relic_earth_seal',armor,'relic_water_mirror'].map(huntEncounter27);
     expect(specific.map(x=>x?.floor)).toEqual([4,5,23,26,29,31]);expect(new Set(specific.map(x=>x?.rule)).size).toBe(6);
-    expect(forgeCost27(get(),armor,field)).toBeNull();expect(huntEncounter27('constructor')).toBeNull();
+    expect(forgeCost27(get(),armor,field)).toMatchObject({
+      material:'crimson_ginseng',cost:{stones:40,units:1},reason:'unknown-pattern'
+    });
+    expect(huntEncounter27('constructor')).toBeNull();
     expect(forgeCost27({...get(),spiritStones:2**62},sword,field)?.reason).toBe('unrepresentable-payment');
     const required=REALMS[2].breakthroughReq!.spiritStones!;
     expect(reserveAfter27({...get(),realmIndex:2,spiritStones:required},80)).toMatchObject({displaced:true,shortfall:80});

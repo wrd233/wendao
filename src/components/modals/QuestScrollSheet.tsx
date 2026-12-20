@@ -132,7 +132,8 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
   }
 
   function jump(d: NextDecision) {
-    if (d.sheet) openSheet(d.sheet);
+    if (d.sheet === 'combat:prepare') followGuide(guideFor(d));
+    else if (d.sheet) openSheet(d.sheet);
     else if (d.system && d.anchor) followGuide(guideFor(d));
     else if (d.system) navigateTo(d.system);
   }

@@ -3,7 +3,7 @@ import {
 } from '../data/sect';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import { RTS_ARCHETYPE_DOCTRINE, RTS_ROOT_DOCTRINE } from '../data/sectRts';
-import { isRelicSignatureForDoctrine } from '../data/sectRtsRelics';
+import { isRelicSignatureForDoctrine } from '../data/sectSignatures';
 import type { GameState } from '../types/game';
 import type { Disciple, SectBout, SectExchangeBreakdown, SectRoot, SectSupply, SectTactic, SectTournament } from '../types/longLife';
 import { daoTier } from './daoLadderEngine';

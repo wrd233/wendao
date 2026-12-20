@@ -94,6 +94,16 @@ async function produce(start){
    {id:'changed-save-bytes',baseCase:right.id,field:'save bytes',mutation:'one trailing ASCII space',originalSha256:right.sha256},
    {id:'doctored-sum',field:'summary.recoveries',claimed:71}];
  ownFile('controls/rejections.json',json(refusals));ownFile('controls/settlements.json',json(controls));ownFile('trajectories.json',json(trajectory));
+ // Keep known historical provenance distinct from a legacy save without an original register.
+ const fresh=E.createInitialState(clock,E.seededRandom(8)),species=floors.get(4);
+ const raw=E.serializeSave({...fresh,ownedRelics:[...new Set([...fresh.ownedRelics,species])]},clock);
+ const item=original(E.parseSave(raw,clock),species);
+ eq(item.source,'unknown','unwitnessed-legacy');
+ const save='states/legacy-unknown.v21.json';
+ ownFile(save,raw);
+ // B accepts only case evidence. A regenerates this file independently on --check.
+ ownFile('manifest.json',json({cases:[...caseRows,{id:'legacy-unknown',floor:0,species,objectId:item.id,
+   source:item.source,save,sha256:hash(raw)}]}));
  const manifest={format:'wendao-hunt27-physical-v1',base:phase27,description:'A produces; existing B APIs independently consumed below. Independent B integration not asserted.',cases:caseRows,summary:{frontier:6,recoveries:4,legacy:1,distinctCaseCount:11},naturalInput:{save:'inputs/earned-17.v21.json',sha256:nativeSha},refusalSamples:'controls/rejections.json'};
  return manifest;
 }
@@ -118,7 +128,7 @@ function checkBody(row,bytes){
 }
 function sameTurn(r){return {won:r.won,ticks:r.ticks,reason:r.reason,hp:r.hp,enemyHp:r.enemyHp};}
 async function validate(dir,expected,neg){
- const doc=JSON.parse(await fs.readFile(join(dir,'manifest.json'),'utf8'));let modifiedSave;
+ const doc=JSON.parse(await fs.readFile(join(dir,'audit.json'),'utf8'));let modifiedSave;
  if(neg){
    const row=doc.cases.find(c=>c.id==='recovery-23');if(neg==='source')row.source='tower:22:not-that-fight';
    else if(neg==='swap')row.objectId=doc.cases.find(c=>c.id==='frontier-23').objectId;
@@ -148,7 +158,7 @@ try{
  if(op==='--emit'){
    await fs.mkdir(root); // must be new; cannot overwrite a previous evidence pack
    for(const [name,value] of payload){await fs.mkdir(dirname(join(root,name)),{recursive:true});await fs.writeFile(join(root,name),value,{flag:'wx'});}
-   await fs.writeFile(join(root,'manifest.json'),json(manifest),{flag:'wx'});
+   await fs.writeFile(join(root,'audit.json'),json(manifest),{flag:'wx'});
  }
  const fits=await validate(root,manifest,op==='--negative'?(kind??'source'):null);
  if(op==='--negative')throw Error('negative control unexpectedly accepted');

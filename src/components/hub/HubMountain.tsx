@@ -159,7 +159,7 @@ export function HubMountain({
   }, [firstBreath, reader, failed]);
   const {primary, pending} = reader?.journey.read({source:'home', tracking, opening:onboarding}) ?? {};
   const early = !state.reincarnationCount && !state.ascensionCount && state.realmIndex <= 2 &&
-    tracking === 'main' && !onboarding.dismissed && !onboarding.gear?.retriedTower;
+    tracking === 'main' && !onboarding.dismissed && !state.towerInk.gearPractice && !onboarding.gear?.retriedTower;
   const questSignal = !!(pending && (pending.chapters.length || pending.fixed || pending.meditationCandidate ||
     pending.sides.some(s=>s.visibleInScroll) || attention.daoReady));
   const visibleLandmarks = state.unlockedSystems.filter(id => {
@@ -213,7 +213,8 @@ export function HubMountain({
     if (!d || d.status === 'complete' || d.anchor === 'breakthrough' && goal.ready) return null;
     if (tracking === 'combat' && powerBlock) return ['锁妖塔', towerChallengeLabel(powerBlock.wave,powerBlock.ratio),onTowerChallenge];
     const act = () => {
-      if (d.sheet) onOpenSheet(d.sheet);
+      if (d.sheet === 'combat:prepare') onGuide(guideFor(d));
+      else if (d.sheet) onOpenSheet(d.sheet);
       else if (!d.system || d.status==='wait') onOpenSheet('shell:story');
       else if (d.anchor==='dantian') handleMeditate();
       else if (d.anchor) onGuide(guideFor(d));

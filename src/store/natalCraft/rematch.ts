@@ -7,7 +7,7 @@ export interface RematchAuthority24 extends GameState {
   beginInk(plan: TowerPlan, floor: number, entry?: 'chosen'): InkSetup | null;
   launchInk(setup: InkSetup): boolean;
   leaveInk(setup: InkSetup): void;
-  settleInk(setup: InkSetup, result: InkResult): boolean;
+  settleInk(setup: InkSetup, result: InkResult, practicedGear?: string): boolean;
 }
 
 export function canIssueRematch24(s: GameState): s is RematchAuthority24 {

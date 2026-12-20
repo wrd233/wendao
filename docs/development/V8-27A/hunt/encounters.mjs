@@ -45,7 +45,7 @@ for(const species of subjects)for(const strategy of ['auto','hold','step']){
    assert.equal((before.herbs[recipe.cost.material]??0)-(after.herbs[recipe.cost.material]??0),recipe.cost.units);
    assert.equal((after.relicLifetime?.smith?.n??0)-(before.relicLifetime?.smith?.n??0),1);
  }
- if(species==='relic_jiuxiao_armor')assert(!recipe.ok,'base has no armor smith recipe');
+ if(species==='relic_jiuxiao_armor'&&recipe.ok)assert.equal(recipe.cost.material,'crimson_ginseng');
  if(!result.won||!combat?.achieved)assert(!recipe.ok);
  const stored=E.parseSave(db.get(E.SAVE_KEY));assert(stored);
  assert.deepEqual(stored.relicLifetime?.smith,after.relicLifetime?.smith);
@@ -62,7 +62,7 @@ const projection={rows:rows.length,wins:rows.filter(x=>x.won).length,qualified:r
  smiths:rows.filter(x=>x.affordable).length,negative:rows.filter(x=>!x.achieved||!x.affordable).length};
 assert.equal(rows.length,18);assert(projection.qualified>0&&projection.negative>0&&projection.smiths>0);
 if(options.includes('--strict')){
- assert.deepEqual(new Set(rows.filter(x=>x.affordable).map(x=>x.species)),new Set(subjects.filter(s=>s!=='relic_jiuxiao_armor')),'all five native stocks have at least one accessible route');
+ assert.deepEqual(new Set(rows.filter(x=>x.affordable).map(x=>x.species)),new Set(subjects),'all six native stocks have at least one accessible route');
  assert(rows.some(x=>x.species==='relic_earth_seal'&&x.strategy==='hold'&&x.achieved),'holding ground is actually feasible');
  assert(rows.some(x=>x.won&&!x.achieved),'a true victory may not meet the optional form');
 }

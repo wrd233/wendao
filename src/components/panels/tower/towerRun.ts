@@ -1,3 +1,4 @@
+import { practicedGear } from '../../opening';
 import {lessons,mountLesson} from '../../layout/lessonProof';
 import {witnessTowerDefeat,type DefeatWitness} from '../../../engine/firstJourney/diagnosis';
 import {journey as session} from '../../journeySession';
@@ -86,10 +87,11 @@ export class TowerRun {
     const { setup, leg } = step;
     if (before.saveEpoch !== this.epoch) return this.block(step, '此战已散，未改战绩。');
     const ticket=leg.bouts===0&&!step.actual?mountLesson('combat'):undefined;
-    const commit=()=>before.settleInk(setup,result);
+    const practiced=practicedGear();
+    const commit=()=>before.settleInk(setup,result,practiced);
     let accepted=false;
     if(ticket)lessons.observe(ticket,{verb:ticket.verb,floor:setup.floor,won:result.won},()=>accepted=commit());
-    const checked = step.actual?.settle(result);
+    const checked = step.actual?.settle(result,practiced);
     if (!(checked ? checked.ok : ticket?accepted:commit())) {
       return this.block(step, '此战已散，未改战绩。');
     }

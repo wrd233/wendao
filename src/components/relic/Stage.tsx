@@ -12,7 +12,7 @@ import * as api from '../../store/natalCraft';
 
 import { ItemMark } from '../ItemMark';
 import { useOpening, patchOpening } from '../opening';
-import { Smith, trait } from './Smith';
+import { Smith, bodyTrait } from './Smith';
 import { Forge, describeShape } from './Forge';
 import { Duel } from './Duel';
 import { nameOf, mark, stateOf, source, scenario, herbs, explain, type Match, type Piece } from './reading';
@@ -238,7 +238,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
     if (r.receipt?.action === 'smith') {
       say(
         r.receipt.target
-          ? '新器入袋 · ' + (trait(r.receipt.trait ?? 'ordinary') ?? '已铸成')
+          ? '新器入袋 · ' + bodyTrait(species,r.receipt.trait ?? 'ordinary',r.receipt.aspect27)
           : '新坯化为器魄 ' + r.receipt.essenceReturned,
       );
       return;
@@ -664,7 +664,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
             {page === '器传' && (
               <>
                 <p>
-                  {trait(o.innate)} · {o.stars} 星 {o.quality ? ' · 升品 ' + o.quality + ' 次' : ''}
+                  {bodyTrait(species,o.innate,o.aspect27)} · {o.stars} 星 {o.quality ? ' · 升品 ' + o.quality + ' 次' : ''}
                 </p>
                 <p>
                   {mark(o)}

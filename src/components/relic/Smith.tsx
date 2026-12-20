@@ -23,6 +23,19 @@ export const trait = (name: string) =>
       field: '布阵',
     }) as Record<string, string>
   )[name];
+const aspects: Record<string, [string,string]> = {
+  relic_wooden_sword: ['定步出剑','移步回锋'],
+  relic_silk_sword: ['牵丝连敌','移身引丝'],
+  relic_iron_cleaver: ['立定迎击','突进追击'],
+  relic_venom_gourd: ['留毒待敌','追击同敌'],
+  relic_earth_seal: ['离印牵制','印前截招'],
+  relic_jiuxiao_armor: ['护身反震','受击还招'],
+  relic_water_mirror: ['近身映照','远身映照'],
+};
+export function bodyTrait(species:string,innate:string,aspect?:1|2) {
+  const mark = aspect && aspects[species]?.[aspect-1];
+  return [innate !== 'ordinary' && trait(innate), mark && '异相 · '+mark].filter(Boolean).join(' · ') || '素身';
+}
 export function Smith({ o, quote }: { o: Piece; quote: (label: string, a: OriginalAction23) => void }) {
   const [target, aim] = useState('');
   const [keep, change] = useState(true);
@@ -30,7 +43,9 @@ export function Smith({ o, quote }: { o: Piece; quote: (label: string, a: Origin
   if (!isStock(species)) return null;
   const material = HERB_MAP[ore[species]];
   const name = species === 'relic_wooden_sword' ? '青竹剑' : o.fullName;
-  const label = target ? '求「' + trait(target) + '」' : '随炉铸造';
+  const targetName = (key:string) => species==='relic_jiuxiao_armor'
+    ? aspects[species][key==='near'?0:1] : trait(key);
+  const label = target ? '求「' + targetName(target) + '」' : '随炉铸造';
   return (
     <details>
       <summary>选材另铸 · {name}</summary>
@@ -40,7 +55,7 @@ export function Smith({ o, quote }: { o: Piece; quote: (label: string, a: Origin
           <option value="">随炉</option>
           {stocks[species].map((t) => (
             <option key={t} value={t}>
-              {trait(t)}
+              {targetName(t)}
             </option>
           ))}
         </select>
@@ -52,10 +67,10 @@ export function Smith({ o, quote }: { o: Piece; quote: (label: string, a: Origin
       <p>
         灵石 {target ? 80 : 40} · {material.name} {target ? 2 : 1}。所求未必得，开炉才知先天。
       </p>
-      {!keep && <em>{target ? '仅留所求' : '仅留未有的特殊先天及双生'}，其余新坯当场化为 2 器魄。</em>}
+      {!keep && <em>{target ? '保留所求及异相' : '保留异相、双生及未有的特殊先天'}，其余新坯当场化为 2 器魄。</em>}
       <button
         onClick={() =>
-          quote(label + ' · ' + name + (keep ? ' · 全收' : ' · 不合者化为器魄'), {
+          quote(label + ' · ' + name + (keep ? ' · 全收' : ' · 异相必留'), {
             type: 'growth',
             action: {
               kind: 'smith',

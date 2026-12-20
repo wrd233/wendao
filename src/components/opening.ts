@@ -21,6 +21,9 @@ export function patchOpening(patch: Partial<Visit>) {
   visit = { ...visit, ...patch };
   listeners.forEach(notify => notify());
 }
+export function practicedGear() {
+  return visit.gear?.retriedTower ? visit.gear.id : undefined;
+}
 export function noteAttempt(mode: NonNullable<Visit['towerAttempt']>) {
   const { gear } = visit;
   patchOpening({

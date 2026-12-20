@@ -20,7 +20,7 @@ export function sheetForGuide({ system, anchor }: QuestRoute): SceneSheet | null
       if (anchor.startsWith('cave-seed-')) return `cave:seed:${anchor.slice('cave-seed-'.length)}`;
       return null;
     case 'combat':
-      return anchor === 'tower-insight' ? 'combat:prepare' : null;
+      return anchor === 'tower-insight' || anchor.startsWith('kit-compare-') ? 'combat:prepare' : null;
     case 'gear':
       if (anchor === 'sword-arts' || anchor === 'sword-spirits' || anchor === 'sword-scrolls' || anchor === 'sword-tomb') {
         return `gear:${anchor}`;

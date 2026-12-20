@@ -280,11 +280,11 @@ export function createOriginalApi23(read: () => OriginalSession23, battleActive 
           current()?.leaveInk(setup); phase = 'closed';
           return true;
         },
-        settle: (result: InkResult) => {
+        settle: (result: InkResult, practicedGear?: string) => {
           if (phase !== 'live') return deny('closed');
           const live = current();
           if (!live) { phase = 'closed'; return deny('save-changed'); }
-          if (!live.settleInk(setup, result)) return deny('store-rejected');
+          if (!live.settleInk(setup, result, practicedGear)) return deny('store-rejected');
           phase = 'closed';
           const comparison = matchVerifiedFight24(expected[side], result);
           const replay = observedPeople && snapshotTurnReader25(setup, observedPeople, result);

@@ -25,6 +25,7 @@ describe('一屏场景与聚光灯', () => {
     ['cave', 'pocket-prepare', 'cave:pocket'],
     ['cave', 'pocket-seal', 'cave:pocket'],
     ['cave', 'pocket-place-2', 'cave:pocket-core:2'],
+    ['combat', 'kit-compare-relic_silk_sword', 'combat:prepare'],
     ['gear', 'gear-inspect', null],
     ['gear', 'gear-technique-tech_poison_sutra', 'gear:technique:tech_poison_sutra'],
     ['alchemy', 'furnace-start', null],
