@@ -122,6 +122,7 @@ let sessions = 0;
 export function create28(host: Host, observation?: () => OnboardingEvents | undefined) {
   const instance = ++sessions;
   const get = () => host.getState();
+  let inspecting = false;
   function project(s: State, q: Query28): Page28 {
     if (q.view==='hunt') {
       const p = readHuntRoutes28(s,q.objectId);
@@ -154,7 +155,7 @@ export function create28(host: Host, observation?: () => OnboardingEvents | unde
   }
   function snapshot(s: State, q: Query28): Read28 {
     if (!queryOK(q)) return {revision:'invalid-query',rows:[]};
-    const hold = blocked(s,q.view==='after'&&!!s.pendingOfflineSummary);
+    const hold = blocked(s,q.view==='after'&&!!s.pendingOfflineSummary) ?? (q.view==='coach'&&inspecting?'busy':null);
     const page = project(s,q);
     const rows = page.rows.map(r => hold ? {...r,actions:r.actions.map(a=>({...a,enabled:false,reason:hold}))} : r);
     // Exact encoding avoids collisions. Bind the whole exposed offer set and
@@ -170,6 +171,7 @@ export function create28(host: Host, observation?: () => OnboardingEvents | unde
     if (!request || !queryOK(request.q)) return deny('invalid-query');
     const {q,rowId,actionId,confirmed} = request;
     const s = get();
+    if (q.view==='coach' && inspecting) return deny('busy');
     const hold = blocked(s,q.view==='after'&&!!s.pendingOfflineSummary);
     if (hold) return deny(hold);
     const now = snapshot(s,q);
@@ -179,12 +181,19 @@ export function create28(host: Host, observation?: () => OnboardingEvents | unde
     if (!row || !action) return deny('unknown-action');
     if (!action.enabled) return deny(action.reason??'not-available');
     if (action.confirm && confirmed!==true) return deny('confirmation-required');
-    if (q.view==='hunt') return actHuntRoute28(host,rowId,actionId,confirmed);
+    if (q.view==='hunt') {
+      try { return await actHuntRoute28(host,rowId,actionId,confirmed); }
+      catch { return deny('unavailable'); }
+    }
     if (q.view==='coach' && action.id===row.id+':inspect') {
-      const prepared = await prepareCoach28(get,readAcceptedTower28,row.id,{available:()=>!blocked(get())});
-      if (!prepared.ok) return deny(prepared.reason??'not-available');
-      const live = get(), r = readAcceptedTower28(live);
-      if (blocked(live) || actor(s)!==actor(live) || r?.eventId!==row.id) return deny('stale-revision');
+      inspecting = true;
+      try {
+        const prepared = await prepareCoach28(get,readAcceptedTower28,row.id,{available:()=>!blocked(get())});
+        if (!prepared.ok) return deny(prepared.reason??'not-available');
+        const live = get(), r = readAcceptedTower28(live);
+        if (blocked(live) || actor(s)!==actor(live) || r?.eventId!==row.id) return deny('stale-revision');
+      } catch { return deny('unavailable'); }
+      finally { inspecting = false; }
     }
     return {ok:true, ...typeof row.facts.target==='string'&&{target:row.facts.target},
       ...typeof row.facts.guide==='string'&&{guide:row.facts.guide}, ...row.objectId&&{objectId:row.objectId}, ...row.floor&&{floor:row.floor}};
