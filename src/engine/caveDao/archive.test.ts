@@ -87,11 +87,11 @@ describe('伴生阵谱与洞府回流', () => {
     const grid = JSON.stringify(get().caveGrid)
     const result = finish()
     const receipt = settleFormation(get(), prev, result)
-    expect(receipt).toMatchObject({ qi: 162_000, marks: 4, error: '', book: {
+    expect(receipt).toMatchObject({ qi: 24524778, marks: 4, error: '', book: {
       attempts: 1, wins: 1, acts: [1, 2, 3], bestWave: 6, rank: 2,
     } })
-    expect(get().qi).toBe(163_000)
-    expect(parseSave(files.get(SAVE_KEY)!, now)?.qi).toBe(163_000)
+    expect(get().qi).toBe(24525778)
+    expect(parseSave(files.get(SAVE_KEY)!, now)?.qi).toBe(24525778)
     expect(readCaveBook(get())).toEqual(receipt.book)
     expect(homeAdvice(get(), receipt.book).length).toBeGreaterThan(1)
     expect(JSON.stringify(get().caveGrid)).toBe(grid)
@@ -99,6 +99,7 @@ describe('伴生阵谱与洞府回流', () => {
     const snapshot = new Map(files)
     expect(settleFormation(get(), readCaveBook(get()), result).qi).toBe(0)
     expect(files).toEqual(snapshot)
+    expect(settleFormation(get(), readCaveBook(get()), finish()).qi).toBe(162_000)
   })
 
   it('满储与接近上限不被覆盖，真灵气最多补空缺', () => {

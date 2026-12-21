@@ -9,6 +9,8 @@ import { pocketCoresUnlocked } from './progressionUnlocks';
 
 /** Temporary scene requests are not save data. A visit never grants a skill or spends an item. */
 export interface CraftVisit {
+  history?: boolean;
+  generating?: boolean;
   tab?: string | null;
   guide?: string | null;
   sheet?: string | null;
@@ -22,7 +24,7 @@ function knownTier(state: GameState, id: 'market_tycoon' | 'cave_world' | 'alche
   return Math.max(daoTier(state, id), state.everDaoTiers[id] ?? 0, seal ? 4 : 0);
 }
 
-export function marketDisclosure(state: GameState, { tab, guide, sheet }: CraftVisit = {}) {
+export function marketDisclosure(state: GameState, { tab, guide, sheet, history }: CraftVisit = {}) {
   const tier = knownTier(state, 'market_tycoon');
   const { bazaar, gacha } = state;
   const hasDrawn = gacha.totalDraws > 0 || gacha.pityEpic > 0 || gacha.pityMythic > 0
@@ -30,9 +32,11 @@ export function marketDisclosure(state: GameState, { tab, guide, sheet }: CraftV
 
   // A common stall's “black market oddity” is not the Night Ferry.
   // Keep the selected stop while spending the last token or closing a guide.
+  const night = tier >= 2 || state.realmIndex >= GOLDEN_CORE_REALM_INDEX || !!bazaar.ghost
+      || tab === 'night' || guide === 'market-night' || sheet === 'market:night';
   return {
-    night: tier >= 2 || state.realmIndex >= GOLDEN_CORE_REALM_INDEX || !!bazaar.ghost
-      || tab === 'night' || guide === 'market-night' || sheet === 'market:night',
+    night,
+    appraisal: night || !!history || guide === 'market-appraisal' || sheet === 'market:appraisal',
     gathering: tier >= 3 || !!bazaar.gathering
       || tab === 'gathering' || guide === 'market-gathering' || sheet === 'market:gathering',
     seeking: tier >= 4 || state.immortalSeekTokens > 0 || gacha.heavenShards > 0 || hasDrawn
@@ -43,7 +47,7 @@ export function marketDisclosure(state: GameState, { tab, guide, sheet }: CraftV
 
 const isPlan = (id?: string | null) => !!id && !!CAVE_BUILDING_MAP[id]?.blueprint;
 
-export function caveDisclosure(state: GameState, { guide, sheet }: CraftVisit = {}) {
+export function caveDisclosure(state: GameState, { guide, sheet, history, generating }: CraftVisit = {}) {
   const tier = knownTier(state, 'cave_world');
   const { caveGrid, daoEvidence: proof } = state;
   const expanded = tier >= 3 || pocketCoresUnlocked(state) || caveGrid.length >= 6
@@ -56,6 +60,7 @@ export function caveDisclosure(state: GameState, { guide, sheet }: CraftVisit = 
     || caveGrid.some(row => row.some(cell => isPlan(cell.buildingId)));
 
   return {
+    defense: plans || !!generating || !!history || guide === 'cave-defense' || sheet === 'cave:defense',
     wonders: plans || guide === 'cave-wonders' || sheet === 'cave:wonders'
       || (!!guide?.startsWith('cave-building-') && isPlan(guide.slice('cave-building-'.length)))
       || (!!sheet?.startsWith('cave:building:') && isPlan(sheet.slice('cave:building:'.length))),

@@ -316,7 +316,17 @@ export function CavePanel() {
   }, [cave.formations]);
 
   const freeWonder = carriesUnusedProof(state, 'cave_world');
-  const visible = caveDisclosure(state, { guide: guide?.anchor, sheet });
+  const [played, remember] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('wendao:cave-book:v1');
+      if (!raw) return;
+      void import('../../engine/caveDao/archive').then(({ readCaveBook }) => {
+        remember(readCaveBook(useGameStore.getState()).attempts > 0);
+      });
+    } catch { return; }
+  }, []);
+  const visible = caveDisclosure(state, { history: played, generating: cave.relations.some(r => r.kind === 'generate'), guide: guide?.anchor, sheet });
   const buildingPrice = (id: string) => caveBuildPayment(state, id, freeWonder && !!CAVE_BUILDING_MAP[id].footprint).stones;
   const canChooseBuilding = (id: string) => canBuildCaveBuilding(state, id) || freeWonder && !!CAVE_BUILDING_MAP[id].footprint;
   const dockBuildings = CAVE_BUILDINGS.filter(b => !b.blueprint ||
@@ -707,14 +717,14 @@ export function CavePanel() {
             onClick={() => resting ? chooseBuildingSilent(lastBuilding.current) : leaveTools()}>{resting ? '营造' : '收起'}</button>
           <button type="button" data-cave-tool="study" aria-pressed={mode === 'study'}
             onClick={() => leaveTools(mode === 'study' ? 'garden' : 'study')}>观阵</button>
-          <button type="button" className="wfl-entry" data-cave-entry="" aria-haspopup="dialog"
-            title="护山大阵 · 守过五关，点亮五脉" aria-label="护山大阵 · 演阵御潮" onClick={() => setFormationOpen(true)}>
+          {visible.defense && <button type="button" data-guide="cave-defense" className="wfl-entry" data-cave-entry="" aria-haspopup="dialog"
+            title="护山大阵 · 守过五关，点亮五脉" aria-label="护山大阵 · 演阵御潮" onClick={() => { remember(true); setFormationOpen(true); }}>
             <svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor">
               <circle cx="13" cy="13" r="11" strokeDasharray="11.5 2.3" />
               <path d="m13 4 8.5 6-3.2 10.2H7.7L4.5 10Z M13 4l5.3 16.2L4.5 10h17L7.7 20.2Z" />
             </svg>
             护山大阵
-          </button>
+          </button>}
           <button type="button" data-cave-tool="layout" aria-haspopup="dialog"
             aria-label={`阵谱 · 阵法参谋，已成 ${cave.formations.length} 阵`} onClick={() => openSheet('cave:layout')}>阵谱</button>
           {guide?.anchor === 'leyline-sink' && !sheet

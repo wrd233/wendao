@@ -117,11 +117,11 @@ export function readCaveBook(s: World): CaveBook {
 function evaluate(s: World, page: Page, run: FormationState) {
   const { cleared, stats } = run
   const marks = Math.min(lifetimeMarks - page.marks, Math.max(0, cleared - 2))
-  // 0.05% per rewarded tide, never past realm headroom or a small absolute
-  // ceiling. A full reservoir retains every point and still earns marks.
+  // Only the first verified full defense earns the 2% bonus.
   const cap = getRealmByIndex(s.realmIndex).qiCap
-  const qi = Math.max(0, Math.floor(Math.min(cap - s.qi, cap * Math.max(0, cleared - 2) / 2000,
-    2_000 * (s.realmIndex + 1) ** 2)))
+  const earned = cleared === 6 && page.bestWave < 6 ? cap / 50
+    : Math.min(cap * Math.max(0, cleared - 2) / 2000, 2_000 * (s.realmIndex + 1) ** 2)
+  const qi = Math.max(0, Math.floor(Math.min(cap - s.qi, earned)))
   page.attempts++
   page.marks += marks
   if (cleared >= 3) page.act = Math.max(1, page.act)

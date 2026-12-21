@@ -1,5 +1,5 @@
 import type { ArenaInput } from '../../engine/towerInk'
-import { bindSteering } from '../towerControls/stick'
+import { anchor, bindSteering, displacement } from '../towerControls/stick'
 import { layout, projection } from './view'
 
 const gestures: Record<string, 'dash' | 'guard' | 'q' | 'art'> = {
@@ -33,15 +33,50 @@ export function bindHands(canvas: HTMLCanvasElement, stick: HTMLButtonElement, h
   })
   const observer = new ResizeObserver(() => {
     const next = getView()
-    if (next.portrait !== view.portrait) steering.release()
+    if (next.portrait !== view.portrait) release()
     view = next
   })
   observer.observe(canvas)
   const { signal } = steering
+  let drag: { id: number; left: number; top: number; start: ReturnType<typeof anchor>; moving: boolean } | undefined
+  function stopDrag(event?: PointerEvent) {
+    if (!drag || (event && event.pointerId !== drag.id)) return
+    const { id, moving } = drag
+    drag = undefined
+    if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id)
+    if (moving) hands.send({ type: 'move', x: 0, y: 0 })
+  }
+  function release() {
+    stopDrag()
+    steering.release()
+  }
+  window.addEventListener('blur', release, { signal })
+  stick.addEventListener('pointerdown', () => stopDrag(), { signal })
+  canvas.addEventListener('pointermove', event => {
+    if (!drag || event.pointerId !== drag.id) return
+    if (hands.blocked()) return stopDrag()
+    const { x, y } = displacement(drag.start, event.clientX - drag.left, event.clientY - drag.top)
+    if (!drag.moving && !x && !y) return
+    drag.moving = !!(x || y)
+    hands.send({ type: 'move', ...view.direction(x, y) })
+  }, { signal })
+  canvas.addEventListener('pointerup', stopDrag, { signal })
+  canvas.addEventListener('pointercancel', stopDrag, { signal })
+  canvas.addEventListener('lostpointercapture', stopDrag, { signal })
   canvas.addEventListener('contextmenu', event => event.preventDefault(), { signal })
   canvas.addEventListener('pointerdown', event => {
-    // Never hijack a stray touch over the player or an incoming warning.
-    if (hands.blocked() || event.pointerType === 'touch' || (event.button !== 0 && event.button !== 2)) return
+    if (hands.blocked() || (event.button !== 0 && event.button !== 2)) return
+    if (event.pointerType === 'touch') {
+      if (!event.isPrimary || drag || stick.dataset.active === 'true') return
+      const { left, top, width, height } = canvas.getBoundingClientRect()
+      const field = layout(width, height)
+      const y = event.clientY - top
+      if (y < field.top || y > field.top + field.view.height * field.scale) return
+      steering.release()
+      canvas.setPointerCapture(event.pointerId)
+      drag = { id: event.pointerId, moving: false, start: anchor(width, height, 120, event.clientX - left, y), left, top }
+      return
+    }
     const { left, top, width, height } = canvas.getBoundingClientRect()
     if (!width || !height) return
     const { x, y } = layout(width, height).ground(event.clientX - left, event.clientY - top)
@@ -50,5 +85,5 @@ export function bindHands(canvas: HTMLCanvasElement, stick: HTMLButtonElement, h
       y: Math.max(-6, Math.min(6, y)) })
     canvas.focus({ preventScroll: true })
   }, { signal })
-  return { release: steering.release, destroy() { observer.disconnect(); steering.destroy() } }
+  return { release, destroy() { stopDrag(); observer.disconnect(); steering.destroy() } }
 }

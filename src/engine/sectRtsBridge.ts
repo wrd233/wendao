@@ -43,22 +43,22 @@ export interface SectRtsRewards {
 }
 
 export const SECT_RTS_FIRST_CLEAR: Record<keyof typeof REGULAR_RTS_MAPS, SectRtsRewards & { faith: number }> = {
-  jade_spring: { faith: 120, stones: 400 },
-  ember_valley: { faith: 180, stones: 650 },
-  bamboo_glen: { faith: 220, stones: 650 },
-  misty_ford: { faith: 200, stones: 600 },
-  dragon_crown: { faith: 400, points: 1 },
-  eastern_tide: { faith: 400, stones: 1200 },
-  western_gold: { faith: 400, stones: 1400 },
-  vermilion_steppe: { faith: 375, stones: 1250 },
-  cloud_seat: { faith: 800, points: 1 },
-  thunder_ridge: { faith: 900, stones: 2600 },
-  nine_horizons: { faith: 1500, points: 2 },
-  emerald_abyss: { faith: 1000, stones: 2750 },
-  broken_tide: { faith: 2500, points: 2, curio: 'ancestral_focus' },
-  sword_grave_rift: { faith: 2550, stones: 3800 },
-  nether_crossroads: { faith: 2700, stones: 3900 },
-  taixuan_apex: { faith: 2850, stones: 4200 },
+  jade_spring: { faith: 120, stones: 1200 },
+  ember_valley: { faith: 180, stones: 1950 },
+  bamboo_glen: { faith: 220, stones: 1950 },
+  misty_ford: { faith: 200, stones: 1800 },
+  dragon_crown: { faith: 400, stones: 3000, points: 1 },
+  eastern_tide: { faith: 400, stones: 3600 },
+  western_gold: { faith: 400, stones: 4200 },
+  vermilion_steppe: { faith: 375, stones: 3750 },
+  cloud_seat: { faith: 800, stones: 3000, points: 1 },
+  thunder_ridge: { faith: 900, stones: 7800 },
+  nine_horizons: { faith: 1500, stones: 3000, points: 2 },
+  emerald_abyss: { faith: 1000, stones: 8250 },
+  broken_tide: { faith: 2500, stones: 3000, points: 2, curio: 'ancestral_focus' },
+  sword_grave_rift: { faith: 2550, stones: 11400 },
+  nether_crossroads: { faith: 2700, stones: 11700 },
+  taixuan_apex: { faith: 2850, stones: 12600 },
 };
 
 export const RTS_FAITH_THRESHOLD = [500, 3000, 12000, 28000] as const;
@@ -219,7 +219,7 @@ export function settleSectRts(
     const reward = recordSectDefense(state, launch.invasionSerial!);
     if (VEIN_MAP[veinId].tier >= 3 && launch.features.allowFfa) evidence.sectHighDefenseWon = true;
     const stones = (reward?.spiritStones ?? state.spiritStones) - state.spiritStones;
-    return bonusRefresh(reward && { ...reward, ...(upset ? awardRts(state, { stones }, true) : {}),
+    return bonusRefresh(reward && { ...reward, ...awardRts(state, { stones: stones * 2 }, upset),
       sectRts, daoEvidence: { ...evidence, sectRescueWon: true } });
   }
   if (drill) {

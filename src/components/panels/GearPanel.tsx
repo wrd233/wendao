@@ -15,7 +15,7 @@ import { LevelSinkSheet } from '../layout/RetreatActions';
 import { DaoGate } from '../layout/SingularityEntry';
 import { COMBAT_FORMS, relicCombatForm, resolveCombatForm } from '../../engine/combat/combatForm';
 import { gearCombosUnlocked, gearRefiningUnlocked, gearReforgeUnlocked, gearFourPiecesUnlocked, natalSlotUnlocked } from '../../engine/progressionUnlocks';
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { BookOpen, Compass, Eye, Flame, Gem, Lock, Plus, ScrollText, Sparkles, Sword, Unlock, Zap } from 'lucide-react';
 import { MAX_ITEM_REFINE, MAX_ITEM_STARS, TECHNIQUE_TREASURE_RARITIES } from '../../data/gacha';
 import {
@@ -189,7 +189,10 @@ function GearDisclosure({ className, label, children, reveal = false }: {
   </details>;
 }
 
+const SwordPractice = lazy(() => import('../swordDeck/SwordDeck'));
+
 export function GearPanel() {
+  const [practice, setPractice] = useState(false);
   const state = useGameStore();
   const { sheet, guide, openSheet, closeSheet, back, navigateTo } = useSceneUi();
   useEffect(()=>{ journey.beginNavigation()('gear',guide?'guide':'chosen'); },[]);
@@ -360,6 +363,11 @@ export function GearPanel() {
       status={!hall && reserves}
       tools={
         <>
+          {(state.realmIndex >= 2 || disclosure.arts) && <button type="button" className="ink-action"
+            data-quick-sword="" onClick={() => setPractice(true)}>问剑牌局</button>}
+          {practice && <Suspense fallback={<span>临水拂剑…</span>}>
+            <SwordPractice key={state.saveEpoch} mode="tomb" startTutorial onExit={() => setPractice(false)} />
+          </Suspense>}
           {disclosure.arts && <button type="button" className="ink-action" data-sword-entry=""
             onClick={() => openSheet('gear:sword-arts')}><Sword size={15} aria-hidden="true"/>剑道修习</button>}
           {hasWeapon && <button className="ink-action" data-gear="library" onClick={() => setLibraryOpen(hall)}>{hall ? '换装与功法' : '看主兵'}</button>}

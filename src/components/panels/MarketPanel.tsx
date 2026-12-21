@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type KeyboardEvent } from 'react';
 import { Gem, Moon, ScrollText, Sparkles, Sword, Leaf } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
+import { SAVE_KEY } from '../../saveKey';
 import { marketDisclosure } from '../../engine/craftDisclosure';
 import { useInkScene } from '../../audio/useInkScene';
 import { HEAVEN_EXCHANGE_COST } from '../../data/gacha';
@@ -61,7 +62,19 @@ function MarketHall() {
   useInkScene(mode === 'night' ? 'market' : mode === 'gathering' ? 'mist' : null);
   const free = useWorldStore(s => s.bazaar.freeRerolls > 0);
   const ready = useWorldStore(s => s.immortalSeekTokens > 0 || s.gacha.heavenShards >= HEAVEN_EXCHANGE_COST);
-  const gates = useWorldStore(useShallow(s => marketDisclosure(s, { tab: mode, guide: guide?.anchor, sheet })));
+  const [played, remember] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('wendao:market-book:v1');
+      if (!raw) return;
+      void import('../../engine/marketDao/archive').then(({ openPage, identity }) => {
+        const s = useWorldStore.getState();
+        const owner = identity(s, localStorage.getItem(SAVE_KEY + ':beforeReplace'));
+        remember(openPage(s, owner, raw).nights > 0);
+      }).catch(() => remember(false));
+    } catch { return; }
+  }, []);
+  const gates = useWorldStore(useShallow(s => marketDisclosure(s, { history: played, tab: mode, guide: guide?.anchor, sheet })));
   const stops = STOPS.filter(({ id }) => id === 'common' || gates[id]);
 
   // Route changes are arrivals, not a permanent lock: the guide can stay up
@@ -111,9 +124,9 @@ function MarketHall() {
               </button>
             ))}
           </div>
-          <button type="button" className="hall-ferry" aria-haspopup="dialog" onClick={() => setAppraising(true)}>
+          {gates.appraisal && <button type="button" data-guide="market-appraisal" className="hall-ferry" aria-haspopup="dialog" onClick={() => setAppraising(true)}>
             <span aria-hidden>渡</span>掌眼乘局
-          </button>
+          </button>}
         </div>
         {appraising && <Suspense fallback={<p className="hall-boarding" role="status">青灯引渡…</p>}>
           <AppraisalStage close={() => setAppraising(false)} />

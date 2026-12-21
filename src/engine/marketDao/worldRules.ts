@@ -1,3 +1,4 @@
+import { GOLDEN_CORE_REALM_INDEX, realmStonePrice } from '../../data/realms'
 import { CODEX_MAP } from '../../data/codex'
 import { CURIO_MAP } from '../../data/curios'
 import { relics, schools } from '../../data/marketDao/catalog'
@@ -89,10 +90,13 @@ function earn(s: GameState, p: Page, run: Pick<Session, 'difficulty'>, won: bool
   }
   if (won) purse.wins++
   else purse.box = true
-  const stones = (s.realmIndex + 1) * (won ? 4 + 2 * difficulty : 3 + difficulty)
+  // One win plus the box must fit the existing 10,000-stone receipt.
+  const rate = s.realmIndex < GOLDEN_CORE_REALM_INDEX ? difficulty + 2 : (difficulty + 1) / 2
+  const stones = won ? Math.min(4500, Math.floor(realmStonePrice(s.realmIndex) * rate / 100))
+    : (s.realmIndex + 1) * (3 + difficulty)
   // An early visit to a harder venue must not bypass the bronze key's realm.
   const limit = s.realmIndex >= 5 ? 3 : s.realmIndex >= 4 ? 2 : 1
-  const curio = won ? null : prizes.slice(0, Math.min(limit, difficulty)).find(id => !s.ownedCurios.includes(id)) ?? null
+  const curio = prizes.slice(0, Math.min(limit, difficulty + Number(won))).find(id => !s.ownedCurios.includes(id)) ?? null
   return { stones, curio }
 }
 

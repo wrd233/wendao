@@ -85,7 +85,7 @@ describe('宗道 V5 主线桥接', () => {
     const next = { ...state, ...settleSectRts(state, launch, win) };
     expect(next.sect).toMatchObject({ controlledVeins: ['jade_spring'], expedition: null, faith: 620 });
     expect(next.rescueEvent).toBeNull();
-    expect(next.spiritStones).toBe(state.spiritStones + 400);
+    expect(next.spiritStones).toBe(state.spiritStones + 1200);
     expect(next.daoEvidence).toMatchObject({ sectRtsWins: 1, sectRtsFlankTriggered: true, sectRtsRecaptureTriggered: true });
     expect(daoTierDetail(next, 'sect_court', 2).checklist).toContainEqual(expect.objectContaining({ label: '攻占灵脉', current: 1 }));
     expect(next.sectRts).toEqual({ ...state.sectRts, firstClearedVeins: ['jade_spring'], everVictories: 1, everClearedRoots: ['earth'], bestClearSec: { jade_spring: 68.4 } });
@@ -116,7 +116,7 @@ describe('宗道 V5 主线桥接', () => {
 
     const next = { ...state, ...settleSectRts(state, launch, win) };
     const reward = recordSectDefense(state, 1)!;
-    expect(next).toMatchObject({ ...reward, spiritStones: state.spiritStones + 5040, daoEvidence: { sectRescueWon: true, sectRtsWins: 1 } });
+    expect(next).toMatchObject({ ...reward, spiritStones: state.spiritStones + 10080, daoEvidence: { sectRescueWon: true, sectRtsWins: 1 } });
     expect(next.sect.controlledVeins).toEqual([veinId]);
     expect(next.sectRts.firstClearedVeins).toEqual([]);
     expect(settleSectRts(next, launch, win)).toBeNull();
