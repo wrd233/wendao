@@ -1,0 +1,4404 @@
+{
+  "baseline": "b199ac637d4c5f19385d112fa47acbbd77385e2e",
+  "kind": "proposed-disclosure",
+  "nodes": [
+    {
+      "id": "breath",
+      "name": "吐纳",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [],
+        "any": []
+      },
+      "unlockTrigger": "炼气初醒",
+      "retiresOrAutomates": "首息后交时钟",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "point",
+      "name": "基础冲穴",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "breath"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "灵气够首穴",
+      "retiresOrAutomates": "三脉后只报可冲",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "regular",
+      "name": "十二正经",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "point"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "小周天已开",
+      "retiresOrAutomates": "同路记选",
+      "feedsInto": [
+        "route"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "route",
+      "name": "奇经行气",
+      "parentSystem": "修行",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "regular"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "任督可学",
+      "retiresOrAutomates": "生效后记路",
+      "feedsInto": [
+        "daoM"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "charge",
+      "name": "灵纹注能",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "regular"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "正经已通",
+      "retiresOrAutomates": "按预算续",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "temper",
+      "name": "溢出淬体",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "point"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首次溢出",
+      "retiresOrAutomates": "留足门槛才转",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "deduce",
+      "name": "万象推演",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "temper"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "元婴且仍有余气",
+      "retiresOrAutomates": "留足后批量",
+      "feedsInto": [
+        "star"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "trialM",
+      "name": "内景六试",
+      "parentSystem": "修行",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "route"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "换路已生效",
+      "retiresOrAutomates": "过关收谱",
+      "feedsInto": [
+        "daoM"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "pass",
+      "name": "境内进阶与破境",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "point",
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首层已破且灵气达标",
+      "retiresOrAutomates": "只提醒不代扣",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "storm",
+      "name": "渡劫承雷",
+      "parentSystem": "修行",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "pass"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "过5层且筑基条件足",
+      "retiresOrAutomates": "熟练记护法不代选",
+      "feedsInto": [
+        "sky"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "demon",
+      "name": "守境心魔",
+      "parentSystem": "修行",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "storm",
+          "foundation"
+        ],
+        "any": [
+          "swordSeal",
+          "herbSeal",
+          "arraySeal",
+          "general"
+        ]
+      },
+      "unlockTrigger": "筑圆且资源与任一印齐，塔路默认30层",
+      "retiresOrAutomates": "复挑战跳演出",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "daoM",
+      "name": "脉道证道",
+      "parentSystem": "修行",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "route"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "三路有效记录",
+      "retiresOrAutomates": "证明后收起",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "clue",
+      "name": "道途线索与印证",
+      "parentSystem": "修行",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "stele"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "得首条线索",
+      "retiresOrAutomates": "验后归档",
+      "feedsInto": [
+        "sing"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "exam",
+      "name": "闭关问道考验",
+      "parentSystem": "修行",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "clue"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "出现可考阶",
+      "retiresOrAutomates": "过后收卷",
+      "feedsInto": [
+        "sing"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "core",
+      "name": "金丹关口",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "demon"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "心魔胜且承雷成功",
+      "retiresOrAutomates": "通过收起",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "nascent",
+      "name": "元婴关口",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "core"
+        ],
+        "any": [
+          "swordSeal",
+          "herbSeal",
+          "arraySeal",
+          "general"
+        ]
+      },
+      "unlockTrigger": "金丹修满过心魔承雷，塔路默认40层",
+      "retiresOrAutomates": "过关收起",
+      "feedsInto": [
+        "clone"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "deity",
+      "name": "化神关口",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "nascent"
+        ],
+        "any": [
+          "swordSeal",
+          "herbSeal",
+          "arraySeal",
+          "general"
+        ]
+      },
+      "unlockTrigger": "元婴修满过心魔承雷，塔路默认55层",
+      "retiresOrAutomates": "达标收册",
+      "feedsInto": [
+        "sect"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "full",
+      "name": "化神圆满关",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "deity"
+        ],
+        "any": [
+          "swordSeal",
+          "herbSeal",
+          "arraySeal",
+          "general"
+        ]
+      },
+      "unlockTrigger": "化神资源齐，塔路默认70层",
+      "retiresOrAutomates": "通过收账",
+      "feedsInto": [
+        "void"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "void",
+      "name": "炼虚关口",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "full"
+        ],
+        "any": [
+          "swordSeal",
+          "herbSeal",
+          "arraySeal",
+          "general"
+        ]
+      },
+      "unlockTrigger": "化神圆满过心魔承雷，塔路默认80层",
+      "retiresOrAutomates": "达标收证",
+      "feedsInto": [
+        "seal"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "union",
+      "name": "合体关口",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "void"
+        ],
+        "any": [
+          "swordSeal",
+          "herbSeal",
+          "arraySeal",
+          "general"
+        ]
+      },
+      "unlockTrigger": "炼虚修满过心魔承雷，塔路默认90层",
+      "retiresOrAutomates": "达标收证",
+      "feedsInto": [
+        "law"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "great",
+      "name": "大乘关口",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "union"
+        ],
+        "any": [
+          "swordSeal",
+          "herbSeal",
+          "arraySeal",
+          "general"
+        ]
+      },
+      "unlockTrigger": "合体修满过心魔承雷，塔路默认100层",
+      "retiresOrAutomates": "达标收证",
+      "feedsInto": [
+        "mirror"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "journal",
+      "name": "脉修手记与心法",
+      "parentSystem": "修行",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "trialM"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "初次亲证",
+      "retiresOrAutomates": "自动记证",
+      "feedsInto": [
+        "trialM"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "swordSeal",
+      "name": "当世塔层剑印",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "tower",
+          "foundation"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "筑圆后有当世层数",
+      "retiresOrAutomates": "达标自动识别",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "herbSeal",
+      "name": "育药与炉火心得",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "foundation"
+        ],
+        "any": [
+          "keep",
+          "mutate"
+        ]
+      },
+      "unlockTrigger": "筑圆留株或异变",
+      "retiresOrAutomates": "已证收起",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "arraySeal",
+      "name": "阵宗印",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "build",
+          "foundation"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "筑圆聚灵将达45",
+      "retiresOrAutomates": "满足收起",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "general",
+      "name": "通才兼修",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "tower",
+          "foundation"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "筑圆且旧要求全满足",
+      "retiresOrAutomates": "已足不催",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "foundation",
+      "name": "筑基圆满关",
+      "parentSystem": "修行",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "storm"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "筑基初期过15层且资源足",
+      "retiresOrAutomates": "通过收起",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "tower",
+      "name": "正式登塔",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "breath"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "木剑就绪",
+      "retiresOrAutomates": "已破层交巡守",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "plan",
+      "name": "兵形架势与御剑",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首次见漏怪",
+      "retiresOrAutomates": "胜后记方案",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "resume",
+      "name": "塔图段首续战",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已贯通首段",
+      "retiresOrAutomates": "记上次段首",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "auto",
+      "name": "后台巡守",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已胜普通层",
+      "retiresOrAutomates": "首胜后委托",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "ward",
+      "name": "驻守镇妖",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "今生过5层",
+      "retiresOrAutomates": "指定后续收",
+      "feedsInto": [
+        "brew"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "stele",
+      "name": "镇妖碑首赏",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首次达到10层碑赏",
+      "retiresOrAutomates": "结算并账",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "imprint",
+      "name": "拓印扫荡",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "层数超过拓印",
+      "retiresOrAutomates": "提高时建议",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "insight",
+      "name": "妖王研习与破势",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "同敌连败",
+      "retiresOrAutomates": "换敌收起",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "ink",
+      "name": "水墨探幽",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "stele"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "领首碑后主动翻卷",
+      "retiresOrAutomates": "读过不再催",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "dream",
+      "name": "旧幻境肉鸽",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "plan"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "主动访旧",
+      "retiresOrAutomates": "退出收回旧录",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "event",
+      "name": "幻境奇遇与换签",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "dream"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "出现首签",
+      "retiresOrAutomates": "结局收起",
+      "feedsInto": [
+        "dream"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "arena",
+      "name": "论道台",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "demon",
+          "core"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "金丹后首场胜利",
+      "retiresOrAutomates": "首胜后记对手",
+      "feedsInto": [
+        "daoG"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "gauntlet",
+      "name": "五连与无尽",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "arena"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已赢单挑",
+      "retiresOrAutomates": "败后收战报",
+      "feedsInto": [
+        "arena"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "deck",
+      "name": "问剑牌局",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "plan"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "过10层且试过兵形",
+      "retiresOrAutomates": "通教学记套牌",
+      "feedsInto": [
+        "daoG"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "draft",
+      "name": "草拟与配牌",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "deck"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已出牌",
+      "retiresOrAutomates": "复用上局",
+      "feedsInto": [
+        "deck"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "tomb",
+      "name": "剑冢闯关与选赐",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "draft",
+          "bond"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "化神剑四且所佩本命真身绑剑格",
+      "retiresOrAutomates": "过关记卷",
+      "feedsInto": [
+        "scroll"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "scroll",
+      "name": "剑格剑灵与剑意卷",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "deck"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "剑试获灵",
+      "retiresOrAutomates": "记装配",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "boss",
+      "name": "堵关重试与破势",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "auto"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "王关受阻",
+      "retiresOrAutomates": "同意后重试",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "swordExam",
+      "name": "剑道雷考与破招",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "deck"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "具雷考资格",
+      "retiresOrAutomates": "达成归谱",
+      "feedsInto": [
+        "daoG"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "sealBattle",
+      "name": "六类战印",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "effect"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首次有印变化",
+      "retiresOrAutomates": "仅报净变",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "momentum",
+      "name": "连杀余势与充能",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "同段连战",
+      "retiresOrAutomates": "段首收回",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "deep",
+      "name": "深冢十五关",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "tomb"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "浅潭六胜且剑五",
+      "retiresOrAutomates": "记进度",
+      "feedsInto": [
+        "daoG"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "cardExam",
+      "name": "寒山试剑台",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "deck"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "剑考开放",
+      "retiresOrAutomates": "已过收卷",
+      "feedsInto": [
+        "daoG"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "pact",
+      "name": "论道血契",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "arena"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "可立约",
+      "retiresOrAutomates": "仅记最高",
+      "feedsInto": [
+        "arena"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "switch",
+      "name": "牌局换形与器魂",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "tomb"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "浅潭已捷或旧局已用",
+      "retiresOrAutomates": "旧局按原进度续",
+      "feedsInto": [
+        "deck"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "glory",
+      "name": "问剑战记",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "deck"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首获有效战绩",
+      "retiresOrAutomates": "自动记卷",
+      "feedsInto": [
+        "deck"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "skill",
+      "name": "神通瞄准与释放",
+      "parentSystem": "锁妖塔",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "plan"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首次蓄满",
+      "retiresOrAutomates": "熟后沿托管",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "wear",
+      "name": "穿戴对比",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "pass"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首得可穿件",
+      "retiresOrAutomates": "记上次槽",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "up",
+      "name": "原件强化",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "pass"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "过第1层入炼气圆满且可付报价",
+      "retiresOrAutomates": "批量报价不代扣",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "warm",
+      "name": "温养与熟练",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "up"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已强化一次",
+      "retiresOrAutomates": "实战积累",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "dupe",
+      "name": "同种升星与精炼",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "wear"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "寻宝首次同种入库",
+      "retiresOrAutomates": "普通重复按池规则入账",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "soul",
+      "name": "器灵",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "warm"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已携器过关",
+      "retiresOrAutomates": "升阶才报",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "effect",
+      "name": "机制武器与流派",
+      "parentSystem": "藏剑",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "wear"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首件异招可试",
+      "retiresOrAutomates": "触发后收注释",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "trial",
+      "name": "同敌试战",
+      "parentSystem": "藏剑",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "effect"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已有两种打法",
+      "retiresOrAutomates": "对照后收笔",
+      "feedsInto": [
+        "wear"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "focus",
+      "name": "单兵套装绝学",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "effect"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "两种兵形已战",
+      "retiresOrAutomates": "随主修记忆",
+      "feedsInto": [
+        "daoG"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "set",
+      "name": "套装与四件羁绊",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "wear"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已凑一对",
+      "retiresOrAutomates": "集齐才报",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "art",
+      "name": "功法参悟与主修",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "up"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "获首本可学诀",
+      "retiresOrAutomates": "记运转",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "branch",
+      "name": "秘诀分支与熟练推演",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "art"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "主修可选支",
+      "retiresOrAutomates": "满重才报",
+      "feedsInto": [
+        "combo"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "combo",
+      "name": "功法合击",
+      "parentSystem": "藏剑",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "art"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已有相配功法",
+      "retiresOrAutomates": "记有效搭配",
+      "feedsInto": [
+        "daoG"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "roll",
+      "name": "词条洗练",
+      "parentSystem": "藏剑",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "wear"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "金丹且首件可洗",
+      "retiresOrAutomates": "只记比较不自动取舍",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "lock",
+      "name": "锁魂锁条",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "roll"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已留一条",
+      "retiresOrAutomates": "保留锁位",
+      "feedsInto": [
+        "roll"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "natal",
+      "name": "本命道兵进阶",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "warm"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "筑基后确定常用兵",
+      "retiresOrAutomates": "记目标",
+      "feedsInto": [
+        "daoG"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "bond",
+      "name": "原件立契",
+      "parentSystem": "藏剑",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "warm"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "常用原件复战",
+      "retiresOrAutomates": "只提示一次",
+      "feedsInto": [
+        "wear"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "forge",
+      "name": "自由炼器塑形",
+      "parentSystem": "藏剑",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "trial"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "金丹且支持塑形的原件试战完",
+      "retiresOrAutomates": "记草案不代锻",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "vault",
+      "name": "保管保护与放手",
+      "parentSystem": "藏剑",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "wear"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "出现第二原件",
+      "retiresOrAutomates": "保护常驻不代弃",
+      "feedsInto": [
+        "wear"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "salvage",
+      "name": "闲置分解",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "dupe"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "出现可分解件",
+      "retiresOrAutomates": "仅批选不代拆",
+      "feedsInto": [
+        "natal"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "ledger",
+      "name": "器传与前尘",
+      "parentSystem": "藏剑",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "wear"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首次换下",
+      "retiresOrAutomates": "变更才报",
+      "feedsInto": [
+        "bond"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "phantom",
+      "name": "历史器谱与神器虚影",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "ledger"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首次重修有历史器",
+      "retiresOrAutomates": "合资格再提示",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "thunder",
+      "name": "引雷淬铭",
+      "parentSystem": "藏剑",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "demon",
+          "deity"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "化神且可引雷",
+      "retiresOrAutomates": "记护法不代承",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "nine",
+      "name": "本命九雷与雷痕",
+      "parentSystem": "藏剑",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "thunder",
+          "bond"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "本命具承雷资格",
+      "retiresOrAutomates": "归并进度",
+      "feedsInto": [
+        "daoG"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "vaultLv",
+      "name": "剑匣投入",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "up"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有余资",
+      "retiresOrAutomates": "里程批买",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "daoG",
+      "name": "剑道证道",
+      "parentSystem": "藏剑",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "natal"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "两兵形实战且灵宝",
+      "retiresOrAutomates": "达阶归档",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "relay",
+      "name": "原物转交与代持",
+      "parentSystem": "藏剑",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "vault"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有合资格对象",
+      "retiresOrAutomates": "永不代转",
+      "feedsInto": [
+        "bond"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "treasure",
+      "name": "机制宝物取舍",
+      "parentSystem": "藏剑",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "遇待裁定战利",
+      "retiresOrAutomates": "确认后撤",
+      "feedsInto": [
+        "wear"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "trialGear",
+      "name": "备战试穿与还原",
+      "parentSystem": "藏剑",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "wear"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "请求战前比较",
+      "retiresOrAutomates": "离开还原",
+      "feedsInto": [
+        "wear"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "itemStar",
+      "name": "原件升星",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "warm"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "星级未满且首次可付星费",
+      "retiresOrAutomates": "仅预览",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "itemRefine",
+      "name": "原件精炼",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "itemStar"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "目标五星",
+      "retiresOrAutomates": "记报价",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "consume",
+      "name": "化去同名器",
+      "parentSystem": "藏剑",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "wear"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有两件同种",
+      "retiresOrAutomates": "禁自动",
+      "feedsInto": [
+        "itemStar"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "grade",
+      "name": "升品",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "warm"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "常用器达到升品路线之一且有品阶余量",
+      "retiresOrAutomates": "仅报最近一条",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "consecrate",
+      "name": "契兵祭炼",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "bond"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "当前仍立契",
+      "retiresOrAutomates": "记上次报价",
+      "feedsInto": [
+        "bond"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "allocate",
+      "name": "旧星与旧炼度分配",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "wear"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有未分配旧账",
+      "retiresOrAutomates": "用尽撤键",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "smith",
+      "name": "另铸与定向打造",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "wear"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已知缺物",
+      "retiresOrAutomates": "保留方案不代铸",
+      "feedsInto": [
+        "wear"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "etch",
+      "name": "原件开炉铭刻",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "warm"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "持有可刻器",
+      "retiresOrAutomates": "只记所选",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "borrow",
+      "name": "旧器借招",
+      "parentSystem": "藏剑",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "trial"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "拿到异招原件且舍不得换下旧兵",
+      "retiresOrAutomates": "记招不代付",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "reshape",
+      "name": "改变形体",
+      "parentSystem": "藏剑",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "bond"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "主动请求改形",
+      "retiresOrAutomates": "永不代改",
+      "feedsInto": [
+        "forge"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "reclaim",
+      "name": "原件化去",
+      "parentSystem": "藏剑",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "vault"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "主动清理",
+      "retiresOrAutomates": "永不代拆",
+      "feedsInto": [
+        "up"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "name",
+      "name": "题名与锁定",
+      "parentSystem": "藏剑",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "ledger"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "常用器已有履历",
+      "retiresOrAutomates": "记锁",
+      "feedsInto": [
+        "vault"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "pledge",
+      "name": "来世与纪元预留",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "ledger"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已看器传",
+      "retiresOrAutomates": "渡前复核",
+      "feedsInto": [
+        "bag"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "aspect",
+      "name": "先天与异相",
+      "parentSystem": "藏剑",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "wear"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "获得异相",
+      "retiresOrAutomates": "只报新异相",
+      "feedsInto": [
+        "effect"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "filter",
+      "name": "保留新坯策略",
+      "parentSystem": "藏剑",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "smith"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "主动打开保留选项",
+      "retiresOrAutomates": "不默认化去",
+      "feedsInto": [
+        "smith"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "dossier",
+      "name": "寻材与短缺报价",
+      "parentSystem": "藏剑",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首次材料不足",
+      "retiresOrAutomates": "达标撤追踪",
+      "feedsInto": [
+        "up"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "build",
+      "name": "基础营造与升阶",
+      "parentSystem": "洞府",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "storm"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "筑基且有地",
+      "retiresOrAutomates": "布好自动产",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "farm",
+      "name": "播种与四态采收",
+      "parentSystem": "洞府",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "build"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "灵田落地",
+      "retiresOrAutomates": "首收后续种",
+      "feedsInto": [
+        "brew"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "keep",
+      "name": "单株留养",
+      "parentSystem": "洞府",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "farm"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "初次成熟",
+      "retiresOrAutomates": "到龄提醒",
+      "feedsInto": [
+        "brew"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "mutate",
+      "name": "灌灵异变",
+      "parentSystem": "洞府",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "farm"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已收普通草",
+      "retiresOrAutomates": "保预算再灌",
+      "feedsInto": [
+        "experiment"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "cycle",
+      "name": "五行相生",
+      "parentSystem": "洞府",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "build"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已放相邻两物",
+      "retiresOrAutomates": "首成后仅描边",
+      "feedsInto": [
+        "seal"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "advisor",
+      "name": "阵谱参谋与模板",
+      "parentSystem": "洞府",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "cycle"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "初次相生",
+      "retiresOrAutomates": "成阵收提示",
+      "feedsInto": [
+        "cycle"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "wonder",
+      "name": "奇观与多格图纸",
+      "parentSystem": "洞府",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "cycle",
+          "pattern",
+          "daoC"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已取图且交汇位可布",
+      "retiresOrAutomates": "落地收图",
+      "feedsInto": [
+        "daoC"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "blueprint",
+      "name": "阵图铭心与复阵",
+      "parentSystem": "洞府",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "cycle"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "布局稳定",
+      "retiresOrAutomates": "存后按需复用",
+      "feedsInto": [
+        "cycle"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "expand",
+      "name": "6×6扩建",
+      "parentSystem": "洞府",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "wonder"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "空格告急",
+      "retiresOrAutomates": "扩后撤键",
+      "feedsInto": [
+        "cycle"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "ley",
+      "name": "地脉温养",
+      "parentSystem": "洞府",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "cycle"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有余石",
+      "retiresOrAutomates": "分段投入",
+      "feedsInto": [
+        "seal"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "td",
+      "name": "护山大阵",
+      "parentSystem": "洞府",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "advisor"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "过25层且复用阵谱",
+      "retiresOrAutomates": "复胜只收战报",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "endless",
+      "name": "无尽御潮",
+      "parentSystem": "洞府",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "td"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "战役已有胜绩",
+      "retiresOrAutomates": "失败存纪录",
+      "feedsInto": [
+        "td"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "seal",
+      "name": "掌中封核",
+      "parentSystem": "洞府",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "cycle",
+          "void"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "炼虚且周天产出合格",
+      "retiresOrAutomates": "记阵不代封",
+      "feedsInto": [
+        "inlay"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "inlay",
+      "name": "嵌核与收核",
+      "parentSystem": "洞府",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "seal"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "库中有核",
+      "retiresOrAutomates": "落地后被动",
+      "feedsInto": [
+        "second"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "second",
+      "name": "洞天升代",
+      "parentSystem": "洞府",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "sealProof"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "嵌回成环且满足升代",
+      "retiresOrAutomates": "记上阵不代吞",
+      "feedsInto": [
+        "sky"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "daoC",
+      "name": "阵道证道",
+      "parentSystem": "洞府",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "cycle"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "亲成两阵",
+      "retiresOrAutomates": "成阵留证",
+      "feedsInto": [
+        "seal"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "sealProof",
+      "name": "阵道升代资格",
+      "parentSystem": "洞府",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "inlay",
+          "wonder"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "嵌回成环已有亲手实证",
+      "retiresOrAutomates": "登阶归档",
+      "feedsInto": [
+        "second"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "gentle",
+      "name": "温和升华",
+      "parentSystem": "洞府",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "cycle",
+          "void"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "炼虚且可保阵封核",
+      "retiresOrAutomates": "记报价不代封",
+      "feedsInto": [
+        "seal"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "pattern",
+      "name": "交汇奇观图纸",
+      "parentSystem": "洞府",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "daoC"
+        ],
+        "any": [
+          "shop",
+          "arena",
+          "gather"
+        ]
+      },
+      "unlockTrigger": "交汇位已知，现货、首胜奖励或雅集报价有一项有效",
+      "retiresOrAutomates": "有图收推荐",
+      "feedsInto": [
+        "wonder"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "mountain",
+      "name": "洞府移位拆建",
+      "parentSystem": "洞府",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "build"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "发生占位冲突",
+      "retiresOrAutomates": "仅撤选择",
+      "feedsInto": [
+        "wonder"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "charms",
+      "name": "阵主法印",
+      "parentSystem": "洞府",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "td"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首次漏线",
+      "retiresOrAutomates": "仅危急提醒",
+      "feedsInto": [
+        "td"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "early",
+      "name": "提前召波",
+      "parentSystem": "洞府",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "td"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首波已开",
+      "retiresOrAutomates": "默认按时来敌",
+      "feedsInto": [
+        "td"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "starsTD",
+      "name": "五关摘星",
+      "parentSystem": "洞府",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "td"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有首战结算",
+      "retiresOrAutomates": "最佳值归档",
+      "feedsInto": [
+        "td"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "caseCore",
+      "name": "温和护阵与常规封装比较",
+      "parentSystem": "洞府",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "seal"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "遇留养阻塞",
+      "retiresOrAutomates": "核验后收起",
+      "feedsInto": [
+        "gentle"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "brew",
+      "name": "常规投药炼丹",
+      "parentSystem": "丹房",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "demon",
+          "core"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "金丹且有药",
+      "retiresOrAutomates": "首炉后记方",
+      "feedsInto": [
+        "med"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "press",
+      "name": "黄金压炉",
+      "parentSystem": "丹房",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "brew"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "炉温可压",
+      "retiresOrAutomates": "熟后分身接手",
+      "feedsInto": [
+        "daoA"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "kiln",
+      "name": "火候托管与留料",
+      "parentSystem": "丹房",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "press"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "成过上品",
+      "retiresOrAutomates": "首次成功可委托",
+      "feedsInto": [
+        "brew"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "experiment",
+      "name": "两味试药",
+      "parentSystem": "丹房",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "press"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "得药痕",
+      "retiresOrAutomates": "成方归册",
+      "feedsInto": [
+        "brew"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "fire",
+      "name": "异火",
+      "parentSystem": "丹房",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "experiment"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "试成两方",
+      "retiresOrAutomates": "记炉火",
+      "feedsInto": [
+        "daoA"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "pillTrial",
+      "name": "异变丹劫",
+      "parentSystem": "丹房",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "fire"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有异变批次",
+      "retiresOrAutomates": "仅异变提醒",
+      "feedsInto": [
+        "daoA"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "med",
+      "name": "战备神丹",
+      "parentSystem": "丹房",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "brew"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有可备丹",
+      "retiresOrAutomates": "首帧核销",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "toxin",
+      "name": "服丹与丹毒转化",
+      "parentSystem": "丹房",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "brew"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首次服丹",
+      "retiresOrAutomates": "自动衰减",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "pillSink",
+      "name": "余丹合炼",
+      "parentSystem": "丹房",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "brew"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首次富余",
+      "retiresOrAutomates": "过余量批办",
+      "feedsInto": [
+        "med"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "tribute",
+      "name": "丹药供徒",
+      "parentSystem": "丹房",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "disc",
+          "brew"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "门下可受丹",
+      "retiresOrAutomates": "记受赠人",
+      "feedsInto": [
+        "disc"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "daoA",
+      "name": "丹道证道",
+      "parentSystem": "丹房",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "press"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "手压上品",
+      "retiresOrAutomates": "达阶归档",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "signature",
+      "name": "丹方留名",
+      "parentSystem": "丹房",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "brew"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有可署名熟方",
+      "retiresOrAutomates": "记方交炉",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "batch",
+      "name": "交炉自动炼制",
+      "parentSystem": "丹房",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "brew"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已知一方",
+      "retiresOrAutomates": "缺料即停",
+      "feedsInto": [
+        "brew"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "shop",
+      "name": "常市",
+      "parentSystem": "仙坊",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "foundation"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "筑圆后首次缺物或需奇观图纸",
+      "retiresOrAutomates": "买后收推荐",
+      "feedsInto": [
+        "wear"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "black",
+      "name": "黑市锁货与刷新",
+      "parentSystem": "仙坊",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "shop"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "遇买不起的奇货",
+      "retiresOrAutomates": "记锁跨刷新",
+      "feedsInto": [
+        "daoB"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "box",
+      "name": "传闻验真",
+      "parentSystem": "仙坊",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "black"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "持有传闻",
+      "retiresOrAutomates": "验后只报一次",
+      "feedsInto": [
+        "curio"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "night",
+      "name": "夜渡鬼市",
+      "parentSystem": "仙坊",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "shop",
+          "core"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "金丹后买过常货",
+      "retiresOrAutomates": "离市记进度",
+      "feedsInto": [
+        "curio"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "poker",
+      "name": "掌眼乘局",
+      "parentSystem": "仙坊",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "night"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "主动再访鬼市",
+      "retiresOrAutomates": "复局免教",
+      "feedsInto": [
+        "curio"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "trade",
+      "name": "乘局选宝换术",
+      "parentSystem": "仙坊",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "poker"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "进入交易间隙",
+      "retiresOrAutomates": "结局清台",
+      "feedsInto": [
+        "poker"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "gather",
+      "name": "雅集换宝",
+      "parentSystem": "仙坊",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "shop"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有交换余物",
+      "retiresOrAutomates": "有需求才报",
+      "feedsInto": [
+        "wear"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "seek",
+      "name": "问剑寻宝",
+      "parentSystem": "仙坊",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "shop"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有首令",
+      "retiresOrAutomates": "记池不代抽",
+      "feedsInto": [
+        "wear"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "wish",
+      "name": "许愿与流派",
+      "parentSystem": "仙坊",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "shop"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "确定流派",
+      "retiresOrAutomates": "记愿",
+      "feedsInto": [
+        "seek"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "target",
+      "name": "双向定轨",
+      "parentSystem": "仙坊",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "seek"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "看过池内物",
+      "retiresOrAutomates": "目标到手再问",
+      "feedsInto": [
+        "wear"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "shard",
+      "name": "碎片兑换",
+      "parentSystem": "仙坊",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "seek"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首有碎片",
+      "retiresOrAutomates": "足额才报",
+      "feedsInto": [
+        "wear"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "pick",
+      "name": "自选宝物",
+      "parentSystem": "仙坊",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "得自选机会",
+      "retiresOrAutomates": "选毕消失",
+      "feedsInto": [
+        "wear"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "curio",
+      "name": "奇珍上架与共鸣",
+      "parentSystem": "仙坊",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "shop"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "获首珍",
+      "retiresOrAutomates": "记架位",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "synth",
+      "name": "奇珍合炼",
+      "parentSystem": "仙坊",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "curio"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "凑齐材料",
+      "retiresOrAutomates": "满方再报",
+      "feedsInto": [
+        "curio"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "daoB",
+      "name": "商道证道",
+      "parentSystem": "仙坊",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "black"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "锁购且成羁绊",
+      "retiresOrAutomates": "达阶归档",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "bid",
+      "name": "鬼市压价竞价",
+      "parentSystem": "仙坊",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "night"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已看货",
+      "retiresOrAutomates": "成交收据",
+      "feedsInto": [
+        "curio"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "magic",
+      "name": "灵牌工艺与涨价签",
+      "parentSystem": "仙坊",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "trade"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "打开工坊",
+      "retiresOrAutomates": "结局收回",
+      "feedsInto": [
+        "poker"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "pokerScore",
+      "name": "牌型与计分",
+      "parentSystem": "仙坊",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "poker"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "选首手牌",
+      "retiresOrAutomates": "只提示当前牌型",
+      "feedsInto": [
+        "poker"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "pokerRank",
+      "name": "商印与掌眼称号",
+      "parentSystem": "仙坊",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "poker"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首获商印",
+      "retiresOrAutomates": "达级才报",
+      "feedsInto": [
+        "poker"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "clone",
+      "name": "分身差事",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "demon",
+          "nascent"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已入元婴",
+      "retiresOrAutomates": "记岗位",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "sweep",
+      "name": "扫塔差事",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "clone",
+          "imprint"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "元婴且已拓印",
+      "retiresOrAutomates": "按周期结算",
+      "feedsInto": [
+        "ancient"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "guard",
+      "name": "守炉差事",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "clone",
+          "press"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "曾压炉",
+      "retiresOrAutomates": "神识足续任",
+      "feedsInto": [
+        "brew"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "letter",
+      "name": "游历信札",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "clone"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首趟回信",
+      "retiresOrAutomates": "普通信合报",
+      "feedsInto": [
+        "sect"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "auction",
+      "name": "拍卖信札",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "letter"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "第三趟归来",
+      "retiresOrAutomates": "无信收起",
+      "feedsInto": [
+        "up"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "memoir",
+      "name": "见闻兑换",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "letter"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "可兑",
+      "retiresOrAutomates": "足额提示",
+      "feedsInto": [
+        "up"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "ancient",
+      "name": "古宝合成",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "sweep"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "满足锻造",
+      "retiresOrAutomates": "足量再报",
+      "feedsInto": [
+        "wear"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "sect",
+      "name": "立宗",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "letter",
+          "deity"
+        ],
+        "any": [
+          "sweep",
+          "guard"
+        ]
+      },
+      "unlockTrigger": "化神且分身服务与回信齐",
+      "retiresOrAutomates": "立后撤键",
+      "feedsInto": [
+        "vein"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "disc",
+      "name": "招徒与分职",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "sect"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "山门已立",
+      "retiresOrAutomates": "外门自动分职",
+      "feedsInto": [
+        "vein"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "chief",
+      "name": "亲传与词条洗炼",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "disc"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有内门弟子",
+      "retiresOrAutomates": "记首席",
+      "feedsInto": [
+        "meet"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "teach",
+      "name": "授业赐宝",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "chief"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "亲传已选",
+      "retiresOrAutomates": "记课表",
+      "feedsInto": [
+        "rts"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "infuse",
+      "name": "灌顶升阶",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "teach"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "可灌顶",
+      "retiresOrAutomates": "达标停",
+      "feedsInto": [
+        "meet"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "vein",
+      "name": "九州山河与夺脉",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "disc"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "化神且可攻首脉",
+      "retiresOrAutomates": "占后驻守",
+      "feedsInto": [
+        "full"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "dispatch",
+      "name": "弟子出征与撤回",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "disc"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有可派目标",
+      "retiresOrAutomates": "复占后收报",
+      "feedsInto": [
+        "vein"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "rts",
+      "name": "守山夺脉RTS",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "disc"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "门人已编队且主动亲临",
+      "retiresOrAutomates": "熟后可选委托",
+      "feedsInto": [
+        "vein"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "camp",
+      "name": "营垒改建",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "rts"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "初占据点",
+      "retiresOrAutomates": "复用偏好",
+      "feedsInto": [
+        "rts"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "defense",
+      "name": "护宗与宿敌",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "rts"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "占地后有敌",
+      "retiresOrAutomates": "平时静默",
+      "feedsInto": [
+        "daoS"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "rescue",
+      "name": "禁地救援",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "clone"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "分身或宗门收到求援",
+      "retiresOrAutomates": "过期收信",
+      "feedsInto": [
+        "daoS"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "parley",
+      "name": "灵脉约战",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "vein"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "青州潮脉或冀州紫极脉可战",
+      "retiresOrAutomates": "胜后收键",
+      "feedsInto": [
+        "vein"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "meet",
+      "name": "九州大比与卫冕",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "chief",
+          "vein"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "阵容满足大比",
+      "retiresOrAutomates": "记阵不代押",
+      "feedsInto": [
+        "daoS"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "legacy",
+      "name": "飞升留碑与长老",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "meet"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "高阶弟子可留碑",
+      "retiresOrAutomates": "新世汇总",
+      "feedsInto": [
+        "sect"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "daoS",
+      "name": "宗道证道",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "letter"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "分身服务与回信齐",
+      "retiresOrAutomates": "达阶归档",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "avatar",
+      "name": "法相降临",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "dispatch"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "出征遇阻",
+      "retiresOrAutomates": "战毕撤键",
+      "feedsInto": [
+        "vein"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "school",
+      "name": "八大名门",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "clone"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "属性够拜师",
+      "retiresOrAutomates": "认门后收目录",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "rankS",
+      "name": "门派六阶考校",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "school"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已拜师",
+      "retiresOrAutomates": "仅报下一阶",
+      "feedsInto": [
+        "school"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "seals",
+      "name": "八印收集",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "rankS"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "得首印",
+      "retiresOrAutomates": "归档亮印",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "drill",
+      "name": "宗门演练",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "disc"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "主动问兵",
+      "retiresOrAutomates": "完成免教",
+      "feedsInto": [
+        "rts"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "supply",
+      "name": "祖庭遗泽与世袭灵脉",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "legacy"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "新世有遗泽",
+      "retiresOrAutomates": "领后归档",
+      "feedsInto": [
+        "sect"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "muster",
+      "name": "主将副帅与军需",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "rts"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "主动阅阵容",
+      "retiresOrAutomates": "复用编队",
+      "feedsInto": [
+        "rts"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "rally",
+      "name": "集结与停援",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "rts"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已占两峰",
+      "retiresOrAutomates": "令下持续",
+      "feedsInto": [
+        "rts"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "rival",
+      "name": "叩山讨伐",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "rts"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "宗道满足叩山",
+      "retiresOrAutomates": "胜后记次序",
+      "feedsInto": [
+        "daoS"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "drills",
+      "name": "演武五试",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "drill"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "主动选残局",
+      "retiresOrAutomates": "过试记胜",
+      "feedsInto": [
+        "sect"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "third",
+      "name": "三方混战",
+      "parentSystem": "分身与宗门",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "rts"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "战场允许混战",
+      "retiresOrAutomates": "记对手",
+      "feedsInto": [
+        "daoS"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "star",
+      "name": "问道点星",
+      "parentSystem": "星盘法则",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "demon",
+          "nascent"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "元婴有点",
+      "retiresOrAutomates": "记宫",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "socket",
+      "name": "星核镶嵌",
+      "parentSystem": "星盘法则",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "star"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "星孔开放",
+      "retiresOrAutomates": "记核",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "constellation",
+      "name": "上古星宿",
+      "parentSystem": "星盘法则",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "socket"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已有核",
+      "retiresOrAutomates": "触发记证",
+      "feedsInto": [
+        "daoT"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "fusion",
+      "name": "跨宫融合星",
+      "parentSystem": "星盘法则",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "constellation"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有跨宫组合",
+      "retiresOrAutomates": "达成再报",
+      "feedsInto": [
+        "daoT"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "preset",
+      "name": "星图方案与洗点",
+      "parentSystem": "星盘法则",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "star"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "形成首套",
+      "retiresOrAutomates": "记三图",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "dust",
+      "name": "星微悟",
+      "parentSystem": "星盘法则",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "star"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "点数有余",
+      "retiresOrAutomates": "分段购买",
+      "feedsInto": [
+        "star"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "omen",
+      "name": "观星推演",
+      "parentSystem": "星盘法则",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "star"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "主动观天",
+      "retiresOrAutomates": "收录已读",
+      "feedsInto": [
+        "law"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "daoT",
+      "name": "星道证道",
+      "parentSystem": "星盘法则",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "star"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "一宫投入足",
+      "retiresOrAutomates": "达阶归档",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "law",
+      "name": "领悟法则",
+      "parentSystem": "星盘法则",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "union"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "合体以上且道韵足",
+      "retiresOrAutomates": "够学才报",
+      "feedsInto": [
+        "verify"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "verify",
+      "name": "真法编织与亲证",
+      "parentSystem": "星盘法则",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "law",
+          "farm",
+          "imprint"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "合体后学得首法，尚未亲证",
+      "retiresOrAutomates": "记槽与证据",
+      "feedsInto": [
+        "sky"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "high",
+      "name": "星宫终极基石",
+      "parentSystem": "星盘法则",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "fusion"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "炼虚星三",
+      "retiresOrAutomates": "点亮撤提示",
+      "feedsInto": [
+        "daoT"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "resonate",
+      "name": "真法共振",
+      "parentSystem": "星盘法则",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "verify"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "星三且有可共振法",
+      "retiresOrAutomates": "只报差值",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "omenResult",
+      "name": "候星与验断",
+      "parentSystem": "星盘法则",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "omen"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "应期已至",
+      "retiresOrAutomates": "待应合报",
+      "feedsInto": [
+        "omen"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "ferry",
+      "name": "兵解与因果镜",
+      "parentSystem": "轮回上界",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "clone",
+          "nascent"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "主动问来世",
+      "retiresOrAutomates": "只预览不代行",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "bag",
+      "name": "跨世行囊",
+      "parentSystem": "轮回上界",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "ferry"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已开渡口",
+      "retiresOrAutomates": "预填不代确认",
+      "feedsInto": [
+        "wear"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "destiny",
+      "name": "命格重推与钦定",
+      "parentSystem": "轮回上界",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "ferry"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已兵解有待选",
+      "retiresOrAutomates": "选后收起",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "memory",
+      "name": "前世道忆",
+      "parentSystem": "轮回上界",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "ferry"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有结余道果",
+      "retiresOrAutomates": "自动执行已购项",
+      "feedsInto": [
+        "point"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "trials",
+      "name": "天道试炼",
+      "parentSystem": "轮回上界",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "ferry"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已看清损失",
+      "retiresOrAutomates": "完成刻碑",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "proof",
+      "name": "大道凭证",
+      "parentSystem": "轮回上界",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "ferry"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有合格凭证",
+      "retiresOrAutomates": "消耗后收起",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "doctrine",
+      "name": "当世道途",
+      "parentSystem": "轮回上界",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "ferry"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "可定道途",
+      "retiresOrAutomates": "本世记忆",
+      "feedsInto": [
+        "proof"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "karma",
+      "name": "五处因果秘境",
+      "parentSystem": "轮回上界",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "ferry"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "满足一境条件",
+      "retiresOrAutomates": "首通归卷",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "sing",
+      "name": "道体极境装配",
+      "parentSystem": "轮回上界",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "pass"
+        ],
+        "any": [
+          "daoA",
+          "daoB",
+          "daoC",
+          "daoT",
+          "daoS",
+          "daoG",
+          "daoM"
+        ]
+      },
+      "unlockTrigger": "觉醒任一大道",
+      "retiresOrAutomates": "记席位",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "epoch",
+      "name": "纪元传承",
+      "parentSystem": "轮回上界",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "verify"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "大乘准备飞升",
+      "retiresOrAutomates": "仅预览",
+      "feedsInto": [
+        "abyss"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "mirror",
+      "name": "飞升照镜",
+      "parentSystem": "轮回上界",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "second",
+          "verify",
+          "great"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "大乘极境且100层、在阵二代与双法亲证及资源齐",
+      "retiresOrAutomates": "已胜不再教",
+      "feedsInto": [
+        "sky"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "sky",
+      "name": "九霄仙劫",
+      "parentSystem": "轮回上界",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "mirror"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "已破镜无待选命格",
+      "retiresOrAutomates": "保留进度不代承",
+      "feedsInto": [
+        "abyss"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "abyss",
+      "name": "无尽混沌深渊",
+      "parentSystem": "轮回上界",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "sky"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "飞升已结算",
+      "retiresOrAutomates": "已过层委托",
+      "feedsInto": [
+        "immortal"
+      ],
+      "optionalForAscension": false
+    },
+    {
+      "id": "immortal",
+      "name": "五仙阶守关",
+      "parentSystem": "轮回上界",
+      "modeCategory": "experience",
+      "prerequisites": {
+        "all": [
+          "abyss"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "达到115层且守关可战",
+      "retiresOrAutomates": "败后只记目标",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "source",
+      "name": "仙源天赋",
+      "parentSystem": "轮回上界",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "abyss"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有仙源可花",
+      "retiresOrAutomates": "足额才报",
+      "feedsInto": [
+        "abyss"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "return",
+      "name": "重入凡尘",
+      "parentSystem": "轮回上界",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "sky"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "主动回望凡尘",
+      "retiresOrAutomates": "仅手动确认",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "book",
+      "name": "万象仙录",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "foundation"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "筑圆有新记录",
+      "retiresOrAutomates": "自动记入",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "links",
+      "name": "仙录羁绊与里程碑",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "book"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "补齐一组",
+      "retiresOrAutomates": "达成合报",
+      "feedsInto": [
+        "daoB"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "map",
+      "name": "山河舆图与行旅",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "主动展图",
+      "retiresOrAutomates": "记目的地",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "quest",
+      "name": "卷章任务与领赏",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "breath"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "完成首目标",
+      "retiresOrAutomates": "一次合报",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "side",
+      "name": "支线与章节挑战",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "quest"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "触发支线",
+      "retiresOrAutomates": "归并待领",
+      "feedsInto": [
+        "socket"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "chest",
+      "name": "长生宝匣",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "quest"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "获匣",
+      "retiresOrAutomates": "有匣才报",
+      "feedsInto": [
+        "up"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "hunt",
+      "name": "寻宝追踪与战后请教",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "wear"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "发现缺口",
+      "retiresOrAutomates": "达成撤追踪",
+      "feedsInto": [
+        "wear"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "open",
+      "name": "开篇立志",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "breath"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "初入山",
+      "retiresOrAutomates": "略过归卷",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "life",
+      "name": "来客与故人",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有来访",
+      "retiresOrAutomates": "已读归卷",
+      "feedsInto": [
+        "gift"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "gift",
+      "name": "收徒与赠物",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "life"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有合格受赠者",
+      "retiresOrAutomates": "只预览不代送",
+      "feedsInto": [
+        "bag"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "farewell",
+      "name": "临别托付",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "hybrid",
+      "prerequisites": {
+        "all": [
+          "life",
+          "ferry"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有旧缘",
+      "retiresOrAutomates": "渡前统一确认",
+      "feedsInto": [
+        "bag"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "story",
+      "name": "天道剧场",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首次听闻异事",
+      "retiresOrAutomates": "不自动连播",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "history",
+      "name": "历世长卷与谥号",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "ferry"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有旧世记录",
+      "retiresOrAutomates": "自动归档",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "ledgerM",
+      "name": "战力乘区玉简",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "请求战力解释",
+      "retiresOrAutomates": "有变化标差",
+      "feedsInto": [
+        "up"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "compass",
+      "name": "下一步与聚光教学",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "breath"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "请求指路",
+      "retiresOrAutomates": "实证后退场",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "gloss",
+      "name": "术语与重读",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "breath"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "点词",
+      "retiresOrAutomates": "失焦收起",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "offline",
+      "name": "闭关与出关简报",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首次离线回访",
+      "retiresOrAutomates": "合并报表",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "intent",
+      "name": "闭关意向",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "offline"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "看完首报",
+      "retiresOrAutomates": "记意向",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "dew",
+      "name": "时露加速",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "progression",
+      "prerequisites": {
+        "all": [
+          "offline"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "有时露",
+      "retiresOrAutomates": "只算可用量",
+      "feedsInto": [
+        "pass"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "save",
+      "name": "存档导入导出",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [],
+        "any": []
+      },
+      "unlockTrigger": "随时可查",
+      "retiresOrAutomates": "自动存档",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "cloud",
+      "name": "云印",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "save"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "主动选云印",
+      "retiresOrAutomates": "冲突停同步",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "pwa",
+      "name": "节能安装与声画",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "save"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "主动调偏好",
+      "retiresOrAutomates": "记偏好",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "tale",
+      "name": "人物故纸与生平",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "life"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "初次留痕",
+      "retiresOrAutomates": "自动记卷",
+      "feedsInto": [
+        "life"
+      ],
+      "optionalForAscension": true
+    },
+    {
+      "id": "rerun",
+      "name": "同敌复战诊断",
+      "parentSystem": "仙山与辅助",
+      "modeCategory": "meta",
+      "prerequisites": {
+        "all": [
+          "tower"
+        ],
+        "any": []
+      },
+      "unlockTrigger": "首败",
+      "retiresOrAutomates": "胜后收起",
+      "feedsInto": [
+        "tower"
+      ],
+      "optionalForAscension": true
+    }
+  ]
+}
