@@ -1,0 +1,1258 @@
+{
+  "source": "V21 admitted gameplay, isolated controlled floor access",
+  "examples": [
+    {
+      "label": "F20-accepted-F5-drop-not-catalogue",
+      "floor": 20,
+      "plan": {
+        "form": "sword",
+        "stance": "A",
+        "auto": false
+      },
+      "recording": [
+        {
+          "tick": 7,
+          "input": {
+            "type": "point",
+            "x": -0.1207,
+            "y": -3.0679
+          }
+        },
+        {
+          "tick": 66,
+          "input": {
+            "type": "aim",
+            "x": -2.7094,
+            "y": -2.9427
+          }
+        },
+        {
+          "tick": 103,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 166,
+          "input": {
+            "type": "point",
+            "x": -1.2372,
+            "y": -3.5635
+          }
+        },
+        {
+          "tick": 226,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 291,
+          "input": {
+            "type": "q"
+          }
+        }
+      ],
+      "spentByCoach": 0,
+      "priorStones": 85,
+      "observed": {
+        "outcome": "slain",
+        "ticks": 1011,
+        "dealt": 1376.2826,
+        "taken": 216,
+        "contacts": 4,
+        "hp": 0,
+        "enemyHp": 980.7174,
+        "casts": 0,
+        "parries": 0,
+        "inputs": 6,
+        "autoDecisions": 0,
+        "trace": "d58db30ca32f859900dbf93526293ced3c9ec3bd8bed2dc3e0b2234de0e92acc",
+        "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+      },
+      "observationSHA256": "d20538fd79ad61940b36043784872f7d4855e26331ecaa92c4d866a066870e59",
+      "noWrite": {
+        "snapshotMatch": true,
+        "diskMatch": true,
+        "nativeV21SHA256": "537325494793155fee0d3469f3f5a94a32e5888c883bd90764a0c20cb8288743",
+        "diskSHA256": "537325494793155fee0d3469f3f5a94a32e5888c883bd90764a0c20cb8288743"
+      },
+      "offer": {
+        "kind": "coach",
+        "floor": 20,
+        "eventId": "tower:2:0:0:6:20",
+        "action": "navigate",
+        "objectId": "r2",
+        "facts": {
+          "source": "accepted-tower-loss",
+          "observed": "slain",
+          "eventId": "tower:2:0:0:6:20",
+          "observedTicks": 1011,
+          "ticksPerSecond": 120,
+          "observedEnemyHp": 980.7174,
+          "observedHp": 0,
+          "usedPills": 0,
+          "actualCasts": 0,
+          "actualCounters": 0,
+          "actualInterrupts": 0,
+          "actualDodges": 0,
+          "lastRecordedMove": "截云扇斩",
+          "lastRecordedHit": "去",
+          "risk": "this-opponent-and-current-kit-only",
+          "rejectWhen": "other-bout-kit-budget-session-or-busy",
+          "recordedMode": "manual",
+          "witnessedOriginalPills": 0,
+          "retryPills": 0,
+          "control": "lose",
+          "controlTicks": 1011,
+          "controlContacts": 4,
+          "controlTaken": 216,
+          "controlEnemyHp": 980.7174,
+          "controlHp": 0,
+          "controlCasts": 0,
+          "sameRetryKitAsObserved": true,
+          "workTicks": 27157,
+          "examinedBodies": 2,
+          "unexaminedBodies": 0,
+          "candidate": "win",
+          "flipped": true,
+          "damageDelta": 980.7174,
+          "enemyHpBefore": 980.7174,
+          "enemyHpAfter": 0,
+          "elapsedTicksDelta": 243,
+          "candidateTicks": 1254,
+          "candidateTaken": 151.8981,
+          "candidateContacts": 3,
+          "candidateCasts": 0,
+          "candidateHp": 64.1019,
+          "category": "loadout",
+          "reason": "owned-original-changes-outcome",
+          "offered": true,
+          "target": "gear",
+          "guide": "gear-inspect",
+          "cost": 0,
+          "costUnit": "stones",
+          "species": "relic_iron_cleaver",
+          "replaced": "old:relic_wooden_sword",
+          "slotCondition": "occupied-slot-paired",
+          "timingSamples": 1,
+          "available": true
+        }
+      },
+      "realRetry": {
+        "outcome": "won",
+        "ticks": 1254,
+        "dealt": 2357,
+        "taken": 151.8981,
+        "contacts": 3,
+        "hp": 64.1019,
+        "enemyHp": 0,
+        "casts": 0,
+        "parries": 0,
+        "inputs": 6,
+        "autoDecisions": 0,
+        "trace": "09348749e202a7f06f39f23f54a3523a38ecc2095e3bdbf14bb447f5a11f4dab",
+        "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+      }
+    },
+    {
+      "label": "F25-float-dust-must-not-hide-309-genuine-ticks",
+      "floor": 25,
+      "plan": {
+        "form": "sword",
+        "stance": "A",
+        "auto": false
+      },
+      "recording": [
+        {
+          "tick": 8,
+          "input": {
+            "type": "point",
+            "x": -0.4387,
+            "y": 1.6669
+          }
+        },
+        {
+          "tick": 66,
+          "input": {
+            "type": "aim",
+            "x": 3.5343,
+            "y": 1.8732
+          }
+        },
+        {
+          "tick": 103,
+          "input": {
+            "type": "q"
+          }
+        },
+        {
+          "tick": 147,
+          "input": {
+            "type": "point",
+            "x": -1.8927,
+            "y": 0.445
+          }
+        },
+        {
+          "tick": 204,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 272,
+          "input": {
+            "type": "q"
+          }
+        }
+      ],
+      "spentByCoach": 0,
+      "priorStones": 85,
+      "observed": {
+        "outcome": "slain",
+        "ticks": 1023,
+        "dealt": 1783.569,
+        "taken": 216,
+        "contacts": 4,
+        "hp": 0,
+        "enemyHp": 1472.431,
+        "casts": 0,
+        "parries": 0,
+        "inputs": 6,
+        "autoDecisions": 0,
+        "trace": "a89477c6c6f2f54ff3eb4d5c60a664b623e07b0895b8571b3532e5582ad402e7",
+        "roster": "68a9a36ceb2c3630368627a54c30d631ed60631440cbc124bb9c8f24e2da1b74"
+      },
+      "observationSHA256": "ed873145c43c0b7cee0a48657bf8929227c2d7b42e3ed14dc388e6b1ca11e22e",
+      "noWrite": {
+        "snapshotMatch": true,
+        "diskMatch": true,
+        "nativeV21SHA256": "7e12162953053874a89780e4d883d502cfcc007d3a3fa981a19ab592b49f8f8a",
+        "diskSHA256": "7e12162953053874a89780e4d883d502cfcc007d3a3fa981a19ab592b49f8f8a"
+      },
+      "offer": {
+        "kind": "coach",
+        "floor": 25,
+        "eventId": "tower:3:0:0:6:25",
+        "action": "retry",
+        "facts": {
+          "source": "accepted-tower-loss",
+          "observed": "slain",
+          "eventId": "tower:3:0:0:6:25",
+          "observedTicks": 1023,
+          "ticksPerSecond": 120,
+          "observedEnemyHp": 1472.431,
+          "observedHp": 0,
+          "usedPills": 0,
+          "actualCasts": 0,
+          "actualCounters": 0,
+          "actualInterrupts": 0,
+          "actualDodges": 0,
+          "lastRecordedMove": "破阵冲锋",
+          "lastRecordedHit": "回",
+          "risk": "this-opponent-and-current-kit-only",
+          "rejectWhen": "other-bout-kit-budget-session-or-busy",
+          "recordedMode": "manual",
+          "witnessedOriginalPills": 0,
+          "retryPills": 0,
+          "control": "lose",
+          "controlTicks": 1023,
+          "controlContacts": 4,
+          "controlTaken": 215.99999999999997,
+          "controlEnemyHp": 1472.431,
+          "controlHp": 0,
+          "controlCasts": 0,
+          "sameRetryKitAsObserved": true,
+          "workTicks": 28354,
+          "examinedBodies": 2,
+          "unexaminedBodies": 0,
+          "candidate": "lose",
+          "flipped": false,
+          "damageDelta": 399.7115000000001,
+          "enemyHpBefore": 1472.431,
+          "enemyHpAfter": 1072.7195,
+          "elapsedTicksDelta": 309,
+          "survivedTicksDelta": 309,
+          "candidateTicks": 1332,
+          "candidateTaken": 216,
+          "candidateContacts": 5,
+          "candidateCasts": 0,
+          "candidateHp": 0,
+          "category": "survival",
+          "reason": "leave-visible-threat",
+          "offered": true,
+          "target": "combat",
+          "guide": "tower-enter",
+          "cost": 0,
+          "costUnit": "stones",
+          "visibleCue": "telegraph",
+          "cueStart": 234,
+          "cueEnd": 306,
+          "requiredInputs": 1,
+          "timingSamples": 3,
+          "inputTick": 245,
+          "pointX": -2.931781533580298,
+          "pointY": -2.6708016460028707,
+          "available": true
+        }
+      },
+      "realRetry": {
+        "outcome": "slain",
+        "ticks": 1332,
+        "dealt": 2183.2805,
+        "taken": 216,
+        "contacts": 5,
+        "hp": 0,
+        "enemyHp": 1072.7195,
+        "casts": 0,
+        "parries": 0,
+        "inputs": 7,
+        "autoDecisions": 0,
+        "trace": "2504f2cafd43821cc8b85cafa186011a2e155be9b9c793cd9e2dd0962cd48859",
+        "roster": "68a9a36ceb2c3630368627a54c30d631ed60631440cbc124bb9c8f24e2da1b74"
+      }
+    },
+    {
+      "label": "F30-pure-assist-wallet-0",
+      "floor": 30,
+      "plan": {
+        "form": "sword",
+        "stance": "A",
+        "auto": true
+      },
+      "recording": [],
+      "spentByCoach": 0,
+      "priorStones": 0,
+      "observed": {
+        "outcome": "slain",
+        "ticks": 3077,
+        "dealt": 6421.0811,
+        "taken": 216,
+        "contacts": 4,
+        "hp": 0,
+        "enemyHp": 271.9189,
+        "casts": 3,
+        "parries": 3,
+        "inputs": 0,
+        "autoDecisions": 129,
+        "trace": "0f1a41b40a74702c55501630b02b4186f3bba3364ee82208da5af3e9340c9980",
+        "roster": "91d79f5381d168fa664b4140ffe1717da6b39af8b77d90dc962db2bc69132843"
+      },
+      "observationSHA256": "bdfadb26655d2baa26b9697b2ccbe70671cdd22cd73e4a5a83ce00b517e96c3d",
+      "noWrite": {
+        "snapshotMatch": true,
+        "diskMatch": true,
+        "nativeV21SHA256": "e10276519537208c4c8c897305c50eb6bf10654e8872ae968cf4b7e1b41df3c1",
+        "diskSHA256": "e10276519537208c4c8c897305c50eb6bf10654e8872ae968cf4b7e1b41df3c1"
+      },
+      "offer": {
+        "kind": "coach",
+        "floor": 30,
+        "eventId": "tower:4:0:0:1:30",
+        "action": null,
+        "facts": {
+          "source": "accepted-tower-loss",
+          "observed": "slain",
+          "eventId": "tower:4:0:0:1:30",
+          "observedTicks": 3077,
+          "ticksPerSecond": 120,
+          "observedEnemyHp": 271.9189,
+          "observedHp": 0,
+          "usedPills": 0,
+          "actualCasts": 3,
+          "actualCounters": 3,
+          "actualInterrupts": 3,
+          "actualDodges": 0,
+          "lastRecordedMove": "截云扇斩",
+          "lastRecordedHit": "回",
+          "risk": "this-opponent-and-current-kit-only",
+          "rejectWhen": "other-bout-kit-budget-session-or-busy",
+          "recordedMode": "assist",
+          "witnessedOriginalPills": 0,
+          "retryPills": 0,
+          "control": "lose",
+          "controlTicks": 3077,
+          "controlContacts": 4,
+          "controlTaken": 216,
+          "controlEnemyHp": 271.9189,
+          "controlHp": 0,
+          "controlCasts": 3,
+          "sameRetryKitAsObserved": true,
+          "workTicks": 24677,
+          "examinedBodies": 0,
+          "unexaminedBodies": 0,
+          "category": "resource",
+          "reason": "training-only-after-shortfall",
+          "offered": false,
+          "stones": 12,
+          "essence": 0,
+          "stoneGap": 12,
+          "essenceGap": 0,
+          "requiredReserve": 730,
+          "reserveShortfall": 742,
+          "sourceAction": "allow-background",
+          "conditionalWon": true,
+          "paid": false,
+          "available": false
+        }
+      },
+      "realRetry": null
+    },
+    {
+      "label": "F30-pure-assist-wallet-12",
+      "floor": 30,
+      "plan": {
+        "form": "sword",
+        "stance": "A",
+        "auto": true
+      },
+      "recording": [],
+      "spentByCoach": 0,
+      "priorStones": 12,
+      "observed": {
+        "outcome": "slain",
+        "ticks": 3077,
+        "dealt": 6421.0811,
+        "taken": 216,
+        "contacts": 4,
+        "hp": 0,
+        "enemyHp": 271.9189,
+        "casts": 3,
+        "parries": 3,
+        "inputs": 0,
+        "autoDecisions": 129,
+        "trace": "0f1a41b40a74702c55501630b02b4186f3bba3364ee82208da5af3e9340c9980",
+        "roster": "91d79f5381d168fa664b4140ffe1717da6b39af8b77d90dc962db2bc69132843"
+      },
+      "observationSHA256": "bdfadb26655d2baa26b9697b2ccbe70671cdd22cd73e4a5a83ce00b517e96c3d",
+      "noWrite": {
+        "snapshotMatch": true,
+        "diskMatch": true,
+        "nativeV21SHA256": "42c765a49f2ddcc5970ef8e0717ebd7662b9b4b956c23daf245daea5c6a40086",
+        "diskSHA256": "42c765a49f2ddcc5970ef8e0717ebd7662b9b4b956c23daf245daea5c6a40086"
+      },
+      "offer": {
+        "kind": "coach",
+        "floor": 30,
+        "eventId": "tower:5:0:0:1:30",
+        "action": null,
+        "facts": {
+          "source": "accepted-tower-loss",
+          "observed": "slain",
+          "eventId": "tower:5:0:0:1:30",
+          "observedTicks": 3077,
+          "ticksPerSecond": 120,
+          "observedEnemyHp": 271.9189,
+          "observedHp": 0,
+          "usedPills": 0,
+          "actualCasts": 3,
+          "actualCounters": 3,
+          "actualInterrupts": 3,
+          "actualDodges": 0,
+          "lastRecordedMove": "截云扇斩",
+          "lastRecordedHit": "回",
+          "risk": "this-opponent-and-current-kit-only",
+          "rejectWhen": "other-bout-kit-budget-session-or-busy",
+          "recordedMode": "assist",
+          "witnessedOriginalPills": 0,
+          "retryPills": 0,
+          "control": "lose",
+          "controlTicks": 3077,
+          "controlContacts": 4,
+          "controlTaken": 216,
+          "controlEnemyHp": 271.9189,
+          "controlHp": 0,
+          "controlCasts": 3,
+          "sameRetryKitAsObserved": true,
+          "workTicks": 24677,
+          "examinedBodies": 0,
+          "unexaminedBodies": 0,
+          "category": "resource",
+          "reason": "would-displace-breakthrough",
+          "offered": false,
+          "candidate": "win",
+          "flipped": true,
+          "damageDelta": 271.9189,
+          "enemyHpBefore": 271.9189,
+          "enemyHpAfter": 0,
+          "elapsedTicksDelta": 61,
+          "candidateTicks": 3138,
+          "candidateTaken": 115.31739999999999,
+          "candidateContacts": 2,
+          "candidateCasts": 3,
+          "candidateHp": 100.6826,
+          "stones": 12,
+          "essence": 0,
+          "requiredReserve": 730,
+          "reserveShortfall": 730,
+          "previousReserveShortfall": 718,
+          "paid": false,
+          "available": false
+        }
+      },
+      "realRetry": null
+    },
+    {
+      "label": "late-native-heavy-81",
+      "floor": 81,
+      "plan": {
+        "form": "blade",
+        "stance": "B",
+        "auto": false
+      },
+      "recording": [
+        {
+          "tick": 1,
+          "input": {
+            "type": "point",
+            "x": -2.9413,
+            "y": 1.9134
+          }
+        },
+        {
+          "tick": 13,
+          "input": {
+            "type": "point",
+            "x": -0.3018,
+            "y": 0.1963
+          }
+        },
+        {
+          "tick": 35,
+          "input": {
+            "type": "art"
+          }
+        },
+        {
+          "tick": 92,
+          "input": {
+            "type": "q"
+          }
+        },
+        {
+          "tick": 150,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 228,
+          "input": {
+            "type": "mode",
+            "mode": "auto"
+          }
+        },
+        {
+          "tick": 265,
+          "input": {
+            "type": "point",
+            "x": -0.5776,
+            "y": 1.1921
+          }
+        },
+        {
+          "tick": 306,
+          "input": {
+            "type": "point",
+            "x": -2.3533,
+            "y": -0.0321
+          }
+        },
+        {
+          "tick": 330,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 369,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 395,
+          "input": {
+            "type": "art"
+          }
+        },
+        {
+          "tick": 397,
+          "input": {
+            "type": "point",
+            "x": -2.3533,
+            "y": -0.0321
+          }
+        },
+        {
+          "tick": 418,
+          "input": {
+            "type": "q"
+          }
+        },
+        {
+          "tick": 446,
+          "input": {
+            "type": "mode",
+            "mode": "auto"
+          }
+        },
+        {
+          "tick": 517,
+          "input": {
+            "type": "point",
+            "x": -1.8654,
+            "y": -1.96
+          }
+        },
+        {
+          "tick": 677,
+          "input": {
+            "type": "point",
+            "x": 1.2816,
+            "y": 0.0342
+          }
+        },
+        {
+          "tick": 697,
+          "input": {
+            "type": "point",
+            "x": -1.3586,
+            "y": -1.6388
+          }
+        },
+        {
+          "tick": 701,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 744,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 766,
+          "input": {
+            "type": "art"
+          }
+        },
+        {
+          "tick": 789,
+          "input": {
+            "type": "q"
+          }
+        },
+        {
+          "tick": 839,
+          "input": {
+            "type": "mode",
+            "mode": "auto"
+          }
+        },
+        {
+          "tick": 841,
+          "input": {
+            "type": "point",
+            "x": 0.7119,
+            "y": -2.1873
+          }
+        },
+        {
+          "tick": 1035,
+          "input": {
+            "type": "point",
+            "x": -0.3804,
+            "y": 0.3139
+          }
+        },
+        {
+          "tick": 1059,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 1069,
+          "input": {
+            "type": "point",
+            "x": -0.0942,
+            "y": -0.3415
+          }
+        },
+        {
+          "tick": 1114,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 1124,
+          "input": {
+            "type": "art"
+          }
+        },
+        {
+          "tick": 1147,
+          "input": {
+            "type": "q"
+          }
+        },
+        {
+          "tick": 1195,
+          "input": {
+            "type": "mode",
+            "mode": "auto"
+          }
+        },
+        {
+          "tick": 1201,
+          "input": {
+            "type": "point",
+            "x": 0.0331,
+            "y": -0.4688
+          }
+        },
+        {
+          "tick": 1527,
+          "input": {
+            "type": "point",
+            "x": 0.7612,
+            "y": -2.0849
+          }
+        },
+        {
+          "tick": 1537,
+          "input": {
+            "type": "point",
+            "x": 0.1563,
+            "y": -0.7423
+          }
+        },
+        {
+          "tick": 1551,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 1607,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 1616,
+          "input": {
+            "type": "art"
+          }
+        },
+        {
+          "tick": 1639,
+          "input": {
+            "type": "q"
+          }
+        },
+        {
+          "tick": 1683,
+          "input": {
+            "type": "mode",
+            "mode": "auto"
+          }
+        },
+        {
+          "tick": 1693,
+          "input": {
+            "type": "point",
+            "x": -2.0645,
+            "y": -0.057
+          }
+        },
+        {
+          "tick": 1917,
+          "input": {
+            "type": "point",
+            "x": -0.07,
+            "y": -0.247
+          }
+        },
+        {
+          "tick": 1921,
+          "input": {
+            "type": "point",
+            "x": -1.945,
+            "y": -0.0684
+          }
+        },
+        {
+          "tick": 1941,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 1969,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 2006,
+          "input": {
+            "type": "art"
+          }
+        },
+        {
+          "tick": 2029,
+          "input": {
+            "type": "q"
+          }
+        },
+        {
+          "tick": 2062,
+          "input": {
+            "type": "mode",
+            "mode": "auto"
+          }
+        },
+        {
+          "tick": 2077,
+          "input": {
+            "type": "point",
+            "x": -2.8862,
+            "y": 2.0761
+          }
+        },
+        {
+          "tick": 2290,
+          "input": {
+            "type": "point",
+            "x": 1.2471,
+            "y": 1.3552
+          }
+        },
+        {
+          "tick": 2293,
+          "input": {
+            "type": "point",
+            "x": -2.7975,
+            "y": 2.0606
+          }
+        },
+        {
+          "tick": 2314,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 2362,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 2379,
+          "input": {
+            "type": "art"
+          }
+        },
+        {
+          "tick": 2402,
+          "input": {
+            "type": "q"
+          }
+        },
+        {
+          "tick": 2450,
+          "input": {
+            "type": "mode",
+            "mode": "auto"
+          }
+        },
+        {
+          "tick": 2461,
+          "input": {
+            "type": "point",
+            "x": -0.397,
+            "y": 2.2061
+          }
+        },
+        {
+          "tick": 2713,
+          "input": {
+            "type": "point",
+            "x": -0.4984,
+            "y": 1.0569
+          }
+        },
+        {
+          "tick": 2737,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 2737,
+          "input": {
+            "type": "point",
+            "x": -0.4603,
+            "y": 1.4889
+          }
+        },
+        {
+          "tick": 2760,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 2802,
+          "input": {
+            "type": "art"
+          }
+        },
+        {
+          "tick": 2825,
+          "input": {
+            "type": "q"
+          }
+        },
+        {
+          "tick": 2852,
+          "input": {
+            "type": "mode",
+            "mode": "auto"
+          }
+        },
+        {
+          "tick": 2857,
+          "input": {
+            "type": "point",
+            "x": -0.4603,
+            "y": 1.6389
+          }
+        },
+        {
+          "tick": 3009,
+          "input": {
+            "type": "point",
+            "x": -1.4092,
+            "y": -1.5365
+          }
+        },
+        {
+          "tick": 3013,
+          "input": {
+            "type": "point",
+            "x": -0.4947,
+            "y": 1.5236
+          }
+        },
+        {
+          "tick": 3033,
+          "input": {
+            "type": "dash"
+          }
+        },
+        {
+          "tick": 3082,
+          "input": {
+            "type": "guard"
+          }
+        },
+        {
+          "tick": 3098,
+          "input": {
+            "type": "art"
+          }
+        },
+        {
+          "tick": 3121,
+          "input": {
+            "type": "q"
+          }
+        },
+        {
+          "tick": 3172,
+          "input": {
+            "type": "mode",
+            "mode": "auto"
+          }
+        },
+        {
+          "tick": 3181,
+          "input": {
+            "type": "point",
+            "x": -0.4773,
+            "y": -0.4781
+          }
+        }
+      ],
+      "spentByCoach": 0,
+      "priorStones": 834,
+      "observed": {
+        "outcome": "slain",
+        "ticks": 3240,
+        "dealt": 393019.9909,
+        "taken": 320,
+        "contacts": 88,
+        "hp": 0,
+        "enemyHp": 836538.0091,
+        "casts": 3,
+        "parries": 1,
+        "inputs": 71,
+        "autoDecisions": 12,
+        "trace": "975822cb0555e99a58c4a116c083b5769bcb29be8173dc639521765bea7ed41b",
+        "roster": "904991a68c7f800ba77168c151aca1ca53696841e784b94c844e87a1268f7897"
+      },
+      "observationSHA256": "34e1f2ce64d3ab7552e17c2b2cebd62a336da1bfc06736cf31ef003062cb9a71",
+      "noWrite": {
+        "snapshotMatch": true,
+        "diskMatch": true,
+        "nativeV21SHA256": "eae6cd2dcc916e7eb604a558354119ecc28b35f7d414a0a0d57ebaf768b90bbb",
+        "diskSHA256": "eae6cd2dcc916e7eb604a558354119ecc28b35f7d414a0a0d57ebaf768b90bbb"
+      },
+      "offer": {
+        "kind": "coach",
+        "floor": 81,
+        "eventId": "tower:6:2:0:9:81",
+        "action": null,
+        "facts": {
+          "source": "accepted-tower-loss",
+          "observed": "slain",
+          "eventId": "tower:6:2:0:9:81",
+          "observedTicks": 3240,
+          "ticksPerSecond": 120,
+          "observedEnemyHp": 836538.0090999999,
+          "observedHp": 0,
+          "usedPills": 0,
+          "actualCasts": 3,
+          "actualCounters": 1,
+          "actualInterrupts": 12,
+          "actualDodges": 2,
+          "lastRecordedMove": "盾冲",
+          "lastRecordedHit": "收山",
+          "risk": "this-opponent-and-current-kit-only",
+          "rejectWhen": "other-bout-kit-budget-session-or-busy",
+          "recordedMode": "mixed",
+          "witnessedOriginalPills": 0,
+          "retryPills": 0,
+          "control": "lose",
+          "controlTicks": 3240,
+          "controlContacts": 88,
+          "controlTaken": 320.0000000000002,
+          "controlEnemyHp": 836538.0090999999,
+          "controlHp": 0,
+          "controlCasts": 3,
+          "sameRetryKitAsObserved": true,
+          "workTicks": 53391,
+          "examinedBodies": 8,
+          "unexaminedBodies": 8,
+          "category": "survival",
+          "reason": "would-lose-standing-contact",
+          "offered": false,
+          "causeProven": false,
+          "available": false
+        }
+      },
+      "realRetry": null
+    },
+    {
+      "label": "late-native-heavy-92",
+      "floor": 92,
+      "plan": {
+        "form": "blade",
+        "stance": "B",
+        "auto": true
+      },
+      "recording": [],
+      "spentByCoach": 0,
+      "priorStones": 834,
+      "observed": {
+        "outcome": "timeout",
+        "ticks": 14400,
+        "dealt": 5050434.9423,
+        "taken": 19.3392,
+        "contacts": 16,
+        "hp": 333.6608,
+        "enemyHp": 402235.0577,
+        "casts": 12,
+        "parries": 7,
+        "inputs": 0,
+        "autoDecisions": 600,
+        "trace": "30bd488a4b21222181f1d0606739f497a1cb3d3c74890b90c7b7a8ee7078a702",
+        "roster": "c150036241358e1f211f16920e77eebff60895e7e70f596d2db11b40eb4d0739"
+      },
+      "observationSHA256": "62007e19cce7bade5eba23e03fa3119740780cb0bfaf70c4bf1f5c14d88fc35a",
+      "noWrite": {
+        "snapshotMatch": true,
+        "diskMatch": true,
+        "nativeV21SHA256": "3ce77dacaacd5bd60048a45c696972e78701648509f254c30ecd590c48002336",
+        "diskSHA256": "3ce77dacaacd5bd60048a45c696972e78701648509f254c30ecd590c48002336"
+      },
+      "offer": {
+        "kind": "coach",
+        "floor": 92,
+        "eventId": "tower:7:2:0:9:92",
+        "action": "navigate",
+        "objectId": "r2",
+        "facts": {
+          "source": "accepted-tower-loss",
+          "observed": "timeout",
+          "eventId": "tower:7:2:0:9:92",
+          "observedTicks": 14400,
+          "ticksPerSecond": 120,
+          "observedEnemyHp": 402235.0577,
+          "observedHp": 333.6608,
+          "usedPills": 0,
+          "actualCasts": 12,
+          "actualCounters": 7,
+          "actualInterrupts": 45,
+          "actualDodges": 0,
+          "lastRecordedMove": "盾冲",
+          "lastRecordedHit": "分剑",
+          "risk": "this-opponent-and-current-kit-only",
+          "rejectWhen": "other-bout-kit-budget-session-or-busy",
+          "recordedMode": "assist",
+          "witnessedOriginalPills": 0,
+          "retryPills": 0,
+          "control": "timeout",
+          "controlTicks": 14400,
+          "controlContacts": 16,
+          "controlTaken": 19.3392,
+          "controlEnemyHp": 402235.0577,
+          "controlHp": 333.6608,
+          "controlCasts": 12,
+          "sameRetryKitAsObserved": true,
+          "workTicks": 224571,
+          "examinedBodies": 8,
+          "unexaminedBodies": 8,
+          "candidate": "win",
+          "flipped": true,
+          "damageDelta": 402235.0577,
+          "enemyHpBefore": 402235.0577,
+          "enemyHpAfter": 0,
+          "elapsedTicksDelta": -497,
+          "candidateTicks": 13903,
+          "candidateTaken": 0,
+          "candidateContacts": 11,
+          "candidateCasts": 12,
+          "candidateHp": 353,
+          "category": "loadout",
+          "reason": "owned-original-changes-outcome",
+          "offered": true,
+          "target": "gear",
+          "guide": "gear-inspect",
+          "cost": 0,
+          "costUnit": "stones",
+          "species": "relic_iron_cleaver",
+          "replaced": "old:relic_wooden_sword",
+          "slotCondition": "occupied-slot-paired",
+          "timingSamples": 1,
+          "available": true
+        }
+      },
+      "realRetry": {
+        "outcome": "won",
+        "ticks": 13903,
+        "dealt": 5452670,
+        "taken": 0,
+        "contacts": 11,
+        "hp": 353,
+        "enemyHp": 0,
+        "casts": 12,
+        "parries": 8,
+        "inputs": 0,
+        "autoDecisions": 580,
+        "trace": "86d83df93fe8d4f209c375b3421b1d44c34830e40cc757f3a5dd6b4c312b7837",
+        "roster": "c150036241358e1f211f16920e77eebff60895e7e70f596d2db11b40eb4d0739"
+      }
+    },
+    {
+      "label": "late-native-heavy-98",
+      "floor": 98,
+      "plan": {
+        "form": "blade",
+        "stance": "B",
+        "auto": true
+      },
+      "recording": [],
+      "spentByCoach": 0,
+      "priorStones": 834,
+      "observed": {
+        "outcome": "timeout",
+        "ticks": 14400,
+        "dealt": 5308077.0711,
+        "taken": 11.367,
+        "contacts": 14,
+        "hp": 341.633,
+        "enemyHp": 6978818.9289,
+        "casts": 12,
+        "parries": 4,
+        "inputs": 0,
+        "autoDecisions": 600,
+        "trace": "33b465f019a6d1ed0b50b06f1c31154cb3a7a6a314ce7e823ae5e95d7ba679b1",
+        "roster": "0e616a6ecf560f0f7dd7377455c8cb6a45eaa4dee3c8928760570fbccb8723dd"
+      },
+      "observationSHA256": "ab2d071b2958b1bf30bd9e20ee7bd559a39ec81251b1098df2b883d0f1739ff1",
+      "noWrite": {
+        "snapshotMatch": true,
+        "diskMatch": true,
+        "nativeV21SHA256": "f0a65cf59eae074dd196b8064d3cb683776effe570e0c0357f1d0690485a548d",
+        "diskSHA256": "f0a65cf59eae074dd196b8064d3cb683776effe570e0c0357f1d0690485a548d"
+      },
+      "offer": {
+        "kind": "coach",
+        "floor": 98,
+        "eventId": "tower:8:2:0:9:98",
+        "action": null,
+        "facts": {
+          "source": "accepted-tower-loss",
+          "observed": "timeout",
+          "eventId": "tower:8:2:0:9:98",
+          "observedTicks": 14400,
+          "ticksPerSecond": 120,
+          "observedEnemyHp": 6978818.9289,
+          "observedHp": 341.633,
+          "usedPills": 0,
+          "actualCasts": 12,
+          "actualCounters": 4,
+          "actualInterrupts": 48,
+          "actualDodges": 0,
+          "lastRecordedMove": "盾冲",
+          "lastRecordedHit": "分剑",
+          "risk": "this-opponent-and-current-kit-only",
+          "rejectWhen": "other-bout-kit-budget-session-or-busy",
+          "recordedMode": "assist",
+          "witnessedOriginalPills": 0,
+          "retryPills": 0,
+          "control": "timeout",
+          "controlTicks": 14400,
+          "controlContacts": 14,
+          "controlTaken": 11.367,
+          "controlEnemyHp": 6978818.9289,
+          "controlHp": 341.633,
+          "controlCasts": 12,
+          "sameRetryKitAsObserved": true,
+          "workTicks": 230400,
+          "examinedBodies": 8,
+          "unexaminedBodies": 8,
+          "category": "output",
+          "reason": "enemy-remained-at-time-limit",
+          "offered": false,
+          "causeProven": false,
+          "available": false
+        }
+      },
+      "realRetry": null
+    }
+  ],
+  "unwitnessed": {
+    "ok": false,
+    "reason": "no-current-loss"
+  }
+}

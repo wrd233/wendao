@@ -1,3 +1,4 @@
+import { rememberAcceptedTower28 } from './hunt27/accepted28';
 import { JSON_stringify, Math_floor, Math_imul, Math_max, Math_min, Object_fromEntries, Object_keys } from '../data/natalCraft/builtinRules';
 import { K_ascensionCount, K_ascensionTrial, K_battlePillSlots, K_bestTowerWave, K_bossBreakStacks, K_carryCharge, K_carryMomentum, K_conquered, K_daoEssence, K_dropRateMultiplier, K_enemy, K_eventKey, K_filter, K_fingerprint, K_floor, K_includes, K_intentStacks, K_items, K_lastHit, K_length, K_manual, K_mechanisms, K_ownedRelics, K_participants, K_phantomRelicIds, K_poisonBurst, K_refiningTrial, K_reincarnationCount, K_relicLifetime, K_requested, K_saveEpoch, K_saveStatus, K_setup, K_slice, K_source, K_sourceId, K_species, K_spiritStones, K_stance, K_start, K_starterReplicaIds, K_startsWith, K_towerAuto, K_towerInk, K_towerStartWave, K_tribulation, V_alchemy, V_ready } from '../data/natalCraft/compactKeys';
 import { FUSION_PROOFS, mainTechniqueCombos, witnessedDaoClue } from '../engine/daoLadderEngine';
@@ -49,7 +50,12 @@ type Session = GameState & GameActions & { saveEpoch: number; saveStatus: SaveSt
 type Witnesses = Pick<GameActions, 'recordDaoCombat'|'attestLaw'|'recordWeaponForm'|'recordPoisonBurst'|'gainTechniqueMastery'>;
 type Progress = (state: GameState, floor: number, loot: CombatLoot, manual: boolean) => Partial<GameState>;
 type Boss = (state: GameState, floor: number, manual: boolean, doubleBreak: boolean) => Partial<GameState> | undefined;
+type Fields28=typeof import('./hunt27/fieldAdmission28');
+let fields28:Fields28|undefined;
+/** Only an explicit track requests this code; scrolling through ordinary battle receipts creates no download. */
+export async function loadFieldRules28(){return fields28??=await import('./hunt27/fieldAdmission28');}
 type Issued = {
+  trail?:ReturnType<Fields28['issueTrail28']>;
   epoch: number;
   setup: InkSetup;
   original: string;
@@ -241,7 +247,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       const setup = makeHordeSetup(state, plan, floor, stats, entry === 'flow' && matched ? handoff.carry : undefined);
       const { used, spent } = inkMedicine(state, floor);
       ticketOwner=get;ticketEpoch=session[K_saveEpoch];
-      issued = { [K_setup]: setup,[K_start]:state,[K_participants]:participants(state), epoch: session[K_saveEpoch], entry, dropRate: stats[K_dropRateMultiplier],
+      issued = { trail:entry==='chosen'?fields28?.issueTrail28(session,floor):undefined, [K_setup]: setup,[K_start]:state,[K_participants]:participants(state), epoch: session[K_saveEpoch], entry, dropRate: stats[K_dropRateMultiplier],
         missing:eligibleRecoveries27(state,floor), original: JSON_stringify(setup), medicine: JSON_stringify([used, spent]), launched: false };
       return setup;
     },
@@ -283,11 +289,13 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       const ticket = current();
       if (!ticket?.launched || ticket[K_setup] !== setup) return false;
       let verified: InkResult;
+      let technique28:0|1|2=0;
       const firstKills=new Map<string,string>();
       let rescue:Readonly<Intercept26>|undefined;
       try {
         if (ticket.original !== JSON_stringify(setup)) return false;
-        verified = runInkDuel(setup,result.tape,setup.living?arena=>{
+        verified = runInkDuel(setup,result.tape,setup.living||ticket.trail?arena=>{
+          if(ticket.trail)technique28=fields28!.witnessedTechnique28(arena);
           rescue=arena.rescue26;
           // Different physical effects can share an original. Pick its earliest
           // attributable lethal contact, not the party victory or a linked kill.
@@ -325,6 +333,10 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       // These are the same rules called by the other modes, with a stage-local setter, never a live subscriber.
       const draft={...state,...combatPatch};
       const apply=(patch:Partial<GameState>)=>{Object.assign(draft,patch);Object.assign(combatPatch,patch)};
+      if(ticket.trail){
+        const parcel=fields28!.fieldParcel28(ticket.trail,ticket.start,state,draft,setup,verified,technique28);
+        if(parcel)apply(parcel);
+      }
       const evidence=combatWitnesses27(()=>draft,apply,()=>{});
       if (verified[K_lastHit]) {
         evidence.recordWeaponForm(inkForms[setup.form], verified.combo);
@@ -343,8 +355,9 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       // A subscriber may switch life/archive during publication. The prior disk payment stands;
       // its stale scene must not report it in the new world or replace its newly issued relay.
       const live=get();
-      if(live[K_saveStatus]!==V_ready||live[K_saveEpoch]!==ticket.epoch||live[K_towerInk]!==towerInk||
+      if(live[K_saveStatus]!==V_ready||live[K_saveEpoch]!==ticket.epoch||live[K_towerInk]!==combatPatch.towerInk||
         live[K_reincarnationCount]!==state[K_reincarnationCount]||live[K_ascensionCount]!==state[K_ascensionCount])return false;
+      rememberAcceptedTower28(state,live,ticket.original,verified);
       const { [K_carryMomentum]: carryMomentum, [K_carryCharge]: carryCharge } = verified;
       // The successor can inherit only this freshly verified, safely stored encounter.
       relay = won && !setup[K_enemy].boss &&

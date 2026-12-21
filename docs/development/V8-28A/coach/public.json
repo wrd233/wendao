@@ -1,0 +1,315 @@
+{
+  "provenance": "actual create28(useGameStore), real begin/launch/settle, stable row samples; revisions deliberately excluded from artifact",
+  "rows": [
+    {
+      "floor": 10,
+      "kit": 0,
+      "cases": {
+        "read": [
+          {
+            "id": "tower:2:0:0:1:10",
+            "kind": "coach",
+            "floor": 10,
+            "facts": {
+              "source": "accepted-tower-loss",
+              "observed": "slain",
+              "eventId": "tower:2:0:0:1:10",
+              "observedTicks": 784,
+              "ticksPerSecond": 120,
+              "observedEnemyHp": 563.1359,
+              "observedHp": 0,
+              "usedPills": 0,
+              "actualCasts": 0,
+              "actualCounters": 0,
+              "actualInterrupts": 0,
+              "actualDodges": 0,
+              "lastRecordedMove": "追魂落雷",
+              "lastRecordedHit": "回",
+              "risk": "this-opponent-and-current-kit-only",
+              "rejectWhen": "other-bout-kit-budget-session-or-busy",
+              "category": "unassessed",
+              "reason": "inspect-accepted-loss",
+              "target": "combat",
+              "guide": "tower-enter",
+              "cost": 0,
+              "costUnit": "stones",
+              "available": true
+            },
+            "actions": [
+              {
+                "id": "tower:2:0:0:1:10:inspect",
+                "kind": "navigate",
+                "enabled": true
+              }
+            ]
+          }
+        ],
+        "reRead": [
+          {
+            "id": "tower:2:0:0:1:10",
+            "kind": "coach",
+            "floor": 10,
+            "facts": {
+              "source": "accepted-tower-loss",
+              "observed": "slain",
+              "eventId": "tower:2:0:0:1:10",
+              "observedTicks": 784,
+              "ticksPerSecond": 120,
+              "observedEnemyHp": 563.1359,
+              "observedHp": 0,
+              "usedPills": 0,
+              "actualCasts": 0,
+              "actualCounters": 0,
+              "actualInterrupts": 0,
+              "actualDodges": 0,
+              "lastRecordedMove": "追魂落雷",
+              "lastRecordedHit": "回",
+              "risk": "this-opponent-and-current-kit-only",
+              "rejectWhen": "other-bout-kit-budget-session-or-busy",
+              "recordedMode": "manual",
+              "witnessedOriginalPills": 0,
+              "retryPills": 0,
+              "control": "lose",
+              "controlTicks": 784,
+              "controlContacts": 3,
+              "controlTaken": 150,
+              "controlEnemyHp": 563.1359,
+              "controlHp": 0,
+              "controlCasts": 0,
+              "sameRetryKitAsObserved": true,
+              "workTicks": 18746,
+              "examinedBodies": 0,
+              "unexaminedBodies": 0,
+              "candidate": "win",
+              "flipped": true,
+              "damageDelta": 563.1359,
+              "enemyHpBefore": 563.1359,
+              "enemyHpAfter": 0,
+              "elapsedTicksDelta": 927,
+              "candidateTicks": 1711,
+              "candidateTaken": 46.4817,
+              "candidateContacts": 1,
+              "candidateCasts": 2,
+              "candidateHp": 103.5183,
+              "category": "execution",
+              "reason": "respond-to-visible-tell",
+              "offered": true,
+              "target": "combat",
+              "guide": "tower-enter",
+              "cost": 0,
+              "costUnit": "stones",
+              "timingSamples": 3,
+              "visibleCue": "line",
+              "cueStart": 216,
+              "cueEnd": 306,
+              "requiredInputs": 6,
+              "rule": "dash-or-full-charge-art",
+              "available": true
+            },
+            "actions": [
+              {
+                "id": "tower:2:0:0:1:10:retry",
+                "kind": "retry",
+                "enabled": true
+              }
+            ]
+          }
+        ],
+        "inspect": {
+          "ok": true
+        },
+        "busy": {
+          "ok": false,
+          "reason": "busy"
+        },
+        "stale": {
+          "ok": false,
+          "reason": "stale-revision"
+        },
+        "finalHandoff": {
+          "ok": true,
+          "target": "combat",
+          "guide": "tower-enter",
+          "floor": 10
+        },
+        "newInstance": {
+          "ok": false,
+          "reason": "stale-revision"
+        },
+        "unchanged": true,
+        "saveSHA256": "4441a1b3c0b624daf044cd7406e5b7f930ebf047dd902fb295a4815cf2c00de1",
+        "terminal": {
+          "outcome": "slain",
+          "ticks": 784,
+          "dealt": 345.8641,
+          "taken": 150,
+          "contacts": 3,
+          "hp": 0,
+          "enemyHp": 563.1359,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 2,
+          "autoDecisions": 0,
+          "trace": "3fd4ffcd3d590e33b86f52e504760186cf5af10f1a1651550f74faa5eec78813",
+          "roster": "acc90dad4688aeacda076a8376ba4b3c41aead6e0d75cc95995734b262342774"
+        }
+      },
+      "afterV21Reload": "no-exposed-ephemeral-receipt"
+    },
+    {
+      "floor": 20,
+      "kit": 1,
+      "cases": {
+        "read": [
+          {
+            "id": "tower:4:0:0:6:20",
+            "kind": "coach",
+            "floor": 20,
+            "facts": {
+              "source": "accepted-tower-loss",
+              "observed": "slain",
+              "eventId": "tower:4:0:0:6:20",
+              "observedTicks": 1011,
+              "ticksPerSecond": 120,
+              "observedEnemyHp": 980.7174,
+              "observedHp": 0,
+              "usedPills": 0,
+              "actualCasts": 0,
+              "actualCounters": 0,
+              "actualInterrupts": 0,
+              "actualDodges": 0,
+              "lastRecordedMove": "截云扇斩",
+              "lastRecordedHit": "去",
+              "risk": "this-opponent-and-current-kit-only",
+              "rejectWhen": "other-bout-kit-budget-session-or-busy",
+              "category": "unassessed",
+              "reason": "inspect-accepted-loss",
+              "target": "combat",
+              "guide": "tower-enter",
+              "cost": 0,
+              "costUnit": "stones",
+              "available": true
+            },
+            "actions": [
+              {
+                "id": "tower:4:0:0:6:20:inspect",
+                "kind": "navigate",
+                "enabled": true
+              }
+            ]
+          }
+        ],
+        "reRead": [
+          {
+            "id": "tower:4:0:0:6:20",
+            "kind": "coach",
+            "floor": 20,
+            "objectId": "r2",
+            "facts": {
+              "source": "accepted-tower-loss",
+              "observed": "slain",
+              "eventId": "tower:4:0:0:6:20",
+              "observedTicks": 1011,
+              "ticksPerSecond": 120,
+              "observedEnemyHp": 980.7174,
+              "observedHp": 0,
+              "usedPills": 0,
+              "actualCasts": 0,
+              "actualCounters": 0,
+              "actualInterrupts": 0,
+              "actualDodges": 0,
+              "lastRecordedMove": "截云扇斩",
+              "lastRecordedHit": "去",
+              "risk": "this-opponent-and-current-kit-only",
+              "rejectWhen": "other-bout-kit-budget-session-or-busy",
+              "recordedMode": "manual",
+              "witnessedOriginalPills": 0,
+              "retryPills": 0,
+              "control": "lose",
+              "controlTicks": 1011,
+              "controlContacts": 4,
+              "controlTaken": 216,
+              "controlEnemyHp": 980.7174,
+              "controlHp": 0,
+              "controlCasts": 0,
+              "sameRetryKitAsObserved": true,
+              "workTicks": 27157,
+              "examinedBodies": 2,
+              "unexaminedBodies": 0,
+              "candidate": "win",
+              "flipped": true,
+              "damageDelta": 980.7174,
+              "enemyHpBefore": 980.7174,
+              "enemyHpAfter": 0,
+              "elapsedTicksDelta": 243,
+              "candidateTicks": 1254,
+              "candidateTaken": 151.8981,
+              "candidateContacts": 3,
+              "candidateCasts": 0,
+              "candidateHp": 64.1019,
+              "category": "loadout",
+              "reason": "owned-original-changes-outcome",
+              "offered": true,
+              "target": "gear",
+              "guide": "gear-inspect",
+              "cost": 0,
+              "costUnit": "stones",
+              "species": "relic_iron_cleaver",
+              "replaced": "old:relic_wooden_sword",
+              "slotCondition": "occupied-slot-paired",
+              "timingSamples": 1,
+              "available": true
+            },
+            "actions": [
+              {
+                "id": "tower:4:0:0:6:20:navigate",
+                "kind": "navigate",
+                "enabled": true
+              }
+            ]
+          }
+        ],
+        "inspect": {
+          "ok": true
+        },
+        "busy": {
+          "ok": false,
+          "reason": "busy"
+        },
+        "stale": {
+          "ok": false,
+          "reason": "stale-revision"
+        },
+        "finalHandoff": {
+          "ok": true,
+          "target": "gear",
+          "guide": "gear-inspect",
+          "objectId": "r2",
+          "floor": 20
+        },
+        "newInstance": {
+          "ok": false,
+          "reason": "stale-revision"
+        },
+        "unchanged": true,
+        "saveSHA256": "c884109de6372d9d2e0f54a451b738f422cd80dd688088161e985c5da75a737d",
+        "terminal": {
+          "outcome": "slain",
+          "ticks": 1011,
+          "dealt": 1376.2826,
+          "taken": 216,
+          "contacts": 4,
+          "hp": 0,
+          "enemyHp": 980.7174,
+          "casts": 0,
+          "parries": 0,
+          "inputs": 6,
+          "autoDecisions": 0,
+          "trace": "d58db30ca32f859900dbf93526293ced3c9ec3bd8bed2dc3e0b2234de0e92acc",
+          "roster": "4a67c8ba9a972a698071c32ea39223b05a632b1236b1cb02e03d2b38a4b247c5"
+        }
+      },
+      "afterV21Reload": "no-exposed-ephemeral-receipt"
+    }
+  ]
+}

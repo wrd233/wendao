@@ -153,7 +153,9 @@ function comparisonMatches(s: GameState, c: Compared) {
 export function teachingObservations(v: TeachingVisit, state?: GameState & Boundary): OnboardingEvents {
   if (state && !matchesTeachingVisit(v, state)) return { dismissed: true };
   return {
-    firstOpening:v.firstOpening, dismissed: v.dismissed, exploring: v.exploring ?? undefined, returnedHome: v.returnedHome && v.location === 'hub',
+    // While freely browsing the world, no distant primary competes. This is
+    // a read-time mute, not a saved dismissal; arriving home clears it.
+    firstOpening:v.firstOpening, dismissed: v.dismissed || v.location === 'world', exploring: v.exploring ?? undefined, returnedHome: v.returnedHome && v.location === 'hub',
     pendingConfirmation: v.confirmation !== null || !!v.native || v.attempt?.outcome === null,
     gearSurface:v.location==='combat'||v.location==='gear' ? v.location : undefined,
     towerAttempt: v.attempt?.mode, acquiredRelicId: v.acquired?.id,

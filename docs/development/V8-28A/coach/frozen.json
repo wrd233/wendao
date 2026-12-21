@@ -1,0 +1,8 @@
+{
+  "base": "7b56af1abd1c46eb0532b5cd1229b96af355169a",
+  "recheckedRows": 4,
+  "scope": "Read-only quick recheck against the original full archive, byte-for-field equality; closure taken from the unchanged fixed checkout.",
+  "files": 237,
+  "sha256": "89ca6af0d3aafa5b807c8fb7e318c6021e7064449f1e894bb312b2eead746be5",
+  "packageLockSHA256": "f9fa85e301782e0845f7d6deebfb9dccfd58d3482718168bcb83f863d9c1fbc4"
+}

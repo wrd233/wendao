@@ -103,3 +103,20 @@ describe('identity of the paired snapshots', () => {
     expect(offlineReturnFacts(after, summary, s).ledger?.inventoryNet).not.toBeNull();
   });
 });
+
+describe('choice of a return sink must leave the major-pass reserve available', () => {
+  it('distinguishes an actual surplus from a positive stone receipt that still falls short', () => {
+    const s=createInitialState(2010);
+    Object.assign(s,{realmIndex:2, unlockedSystems:REALMS[2].unlocksSystems, bestTowerWave:10,
+      imprintedSweepWave:10, towerPeakWave:10, qi:0, spirit:0});
+    const raw=calculateOfflineProgress(s,0).summary;
+    const diagnose=(stones:number)=>{
+      const end={...s,spiritStones:stones};
+      return diagnoseOfflineReturn(s,end,{...raw,spiritStonesGained:1},computeDerivedStats(end));
+    };
+    const reserve=REALMS[2].breakthroughReq.spiritStones!;
+    const mayWarm=(result:ReturnType<typeof diagnose>)=>[result.primaryAction,...result.secondaryActions].some(a=>a.guideTarget==='leyline-sink');
+    expect(mayWarm(diagnose(reserve))).toBe(false);
+    expect(mayWarm(diagnose(reserve+50000))).toBe(true);
+  });
+});

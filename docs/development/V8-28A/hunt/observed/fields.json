@@ -1,0 +1,611 @@
+{
+ "scope": "controlled-gates+actual-Store-bouts-and-V21-reloads",
+ "seeds": [
+  1,
+  2
+ ],
+ "kitLimits": {
+  "period": 300,
+  "activeCost": 225,
+  "repeatStockLimit": 2
+ },
+ "king": [
+  {
+   "mode": "auto",
+   "ignored": {
+    "mode": "auto",
+    "tracked": false,
+    "delta": 0,
+    "won": true,
+    "reason": "won",
+    "ticks": 394,
+    "inputs": 0,
+    "skill": 0,
+    "injuries": 0,
+    "defence": [
+     [
+      294,
+      "避"
+     ]
+    ],
+    "enemy": "玄鳞妖蟒",
+    "bouts": 1,
+    "firstPaid": true,
+    "receipts": [
+     [
+      "old:relic_wooden_sword",
+      "unknown"
+     ],
+     [
+      "r1",
+      "tower:5:0:0:tower:5:missed-fourth:0"
+     ]
+    ]
+   },
+   "chosen": {
+    "mode": "auto",
+    "tracked": true,
+    "delta": 1,
+    "won": true,
+    "reason": "won",
+    "ticks": 394,
+    "inputs": 0,
+    "skill": 0,
+    "injuries": 0,
+    "defence": [
+     [
+      294,
+      "避"
+     ]
+    ],
+    "enemy": "玄鳞妖蟒",
+    "bouts": 1,
+    "firstPaid": true,
+    "receipts": [
+     [
+      "old:relic_wooden_sword",
+      "unknown"
+     ],
+     [
+      "r1",
+      "tower:5:0:0:tower:5:missed-fourth:0"
+     ]
+    ]
+   }
+  },
+  {
+   "mode": "dodge",
+   "ignored": {
+    "mode": "dodge",
+    "tracked": false,
+    "delta": 0,
+    "won": true,
+    "reason": "won",
+    "ticks": 534,
+    "inputs": 4,
+    "skill": 1,
+    "injuries": 1,
+    "defence": [
+     [
+      306,
+      "闪避"
+     ]
+    ],
+    "enemy": "玄鳞妖蟒",
+    "bouts": 1,
+    "firstPaid": true,
+    "receipts": [
+     [
+      "old:relic_wooden_sword",
+      "unknown"
+     ],
+     [
+      "r1",
+      "tower:5:0:0:tower:5:missed-fourth:0"
+     ],
+     [
+      "r2",
+      "tower:5:0:0:tower:5:king:0"
+     ]
+    ]
+   },
+   "chosen": {
+    "mode": "dodge",
+    "tracked": true,
+    "delta": 2,
+    "won": true,
+    "reason": "won",
+    "ticks": 534,
+    "inputs": 4,
+    "skill": 1,
+    "injuries": 1,
+    "defence": [
+     [
+      306,
+      "闪避"
+     ]
+    ],
+    "enemy": "玄鳞妖蟒",
+    "bouts": 1,
+    "firstPaid": true,
+    "receipts": [
+     [
+      "old:relic_wooden_sword",
+      "unknown"
+     ],
+     [
+      "r1",
+      "tower:5:0:0:tower:5:missed-fourth:0"
+     ],
+     [
+      "r2",
+      "tower:5:0:0:tower:5:king:0"
+     ]
+    ]
+   }
+  },
+  {
+   "mode": "guard",
+   "ignored": {
+    "mode": "guard",
+    "tracked": false,
+    "delta": 0,
+    "won": true,
+    "reason": "won",
+    "ticks": 498,
+    "inputs": 2,
+    "skill": 2,
+    "injuries": 0,
+    "defence": [
+     [
+      306,
+      "化解"
+     ]
+    ],
+    "enemy": "玄鳞妖蟒",
+    "bouts": 1,
+    "firstPaid": true,
+    "receipts": [
+     [
+      "old:relic_wooden_sword",
+      "unknown"
+     ],
+     [
+      "r1",
+      "tower:5:0:0:tower:5:missed-fourth:0"
+     ],
+     [
+      "r2",
+      "tower:5:0:0:tower:5:king:0"
+     ]
+    ]
+   },
+   "chosen": {
+    "mode": "guard",
+    "tracked": true,
+    "delta": 3,
+    "won": true,
+    "reason": "won",
+    "ticks": 498,
+    "inputs": 2,
+    "skill": 2,
+    "injuries": 0,
+    "defence": [
+     [
+      306,
+      "化解"
+     ]
+    ],
+    "enemy": "玄鳞妖蟒",
+    "bouts": 1,
+    "firstPaid": true,
+    "receipts": [
+     [
+      "old:relic_wooden_sword",
+      "unknown"
+     ],
+     [
+      "r1",
+      "tower:5:0:0:tower:5:missed-fourth:0"
+     ],
+     [
+      "r2",
+      "tower:5:0:0:tower:5:king:0"
+     ]
+    ]
+   }
+  }
+ ],
+ "negative": [
+  "auto-even-if-clean-never-gets-manual-premium",
+  "forged-duration-and-duplicate-rejected",
+  "no-comeback-without-loss",
+  "repeated-loss-earns-no-material",
+  "old-best-is-not-ownership-evidence",
+  "no-second-original-on-repeat",
+  "equal-count-substitute-invalidates-native-armor-quote",
+  "insufficient-earned-time",
+  "paid-patrol-does-not-repeat-at-capacity",
+  "expired-patrol-consent-is-not-rolled-forward",
+  "advanced-world-cycle-cannot-reuse-consent-on-same-visible-timer",
+  "abandon-no-settlement-no-parcel",
+  "failed-write-keeps-launch-receipt-and-stock",
+  "archive-epoch-invalidation-no-parcel",
+  "other-floor-consumes-no-opportunity"
+ ],
+ "comeback": {
+  "failed": {
+   "won": false,
+   "reason": "slain",
+   "ticks": 914,
+   "inputs": 0,
+   "skill": 0,
+   "injuries": 4,
+   "defence": [],
+   "enemy": "玄鳞妖蟒"
+  },
+  "failAgain": {
+   "won": false,
+   "reason": "slain",
+   "ticks": 914,
+   "inputs": 0,
+   "skill": 0,
+   "injuries": 4,
+   "defence": [],
+   "enemy": "玄鳞妖蟒",
+   "herbs": 0,
+   "stones": 1000,
+   "uid": null,
+   "nextEligible": true
+  },
+  "control": {
+   "won": true,
+   "reason": "won",
+   "ticks": 1374,
+   "inputs": 6,
+   "skill": 1,
+   "injuries": 3,
+   "defence": [
+    [
+     306,
+     "化解"
+    ],
+    [
+     772,
+     "化解"
+    ]
+   ],
+   "enemy": "玄鳞妖蟒",
+   "herbs": 0,
+   "stones": 1106,
+   "uid": "r2",
+   "nextEligible": false
+  },
+  "rescued": {
+   "won": true,
+   "reason": "won",
+   "ticks": 1374,
+   "inputs": 6,
+   "skill": 1,
+   "injuries": 3,
+   "defence": [
+    [
+     306,
+     "化解"
+    ],
+    [
+     772,
+     "化解"
+    ]
+   ],
+   "enemy": "玄鳞妖蟒",
+   "herbs": 2,
+   "stones": 1106,
+   "uid": "r2",
+   "nextEligible": false
+  }
+ },
+ "reunion": {
+  "ordinary": {
+   "battle": {
+    "won": true,
+    "reason": "won",
+    "ticks": 738,
+    "inputs": 0,
+    "skill": 0,
+    "injuries": 0,
+    "defence": [
+     [
+      408,
+      "避"
+     ],
+     [
+      425,
+      "避"
+     ],
+     [
+      436,
+      "避"
+     ],
+     [
+      437,
+      "避"
+     ],
+     [
+      517,
+      "避"
+     ],
+     [
+      531,
+      "避"
+     ],
+     [
+      532,
+      "避"
+     ],
+     [
+      595,
+      "避"
+     ],
+     [
+      643,
+      "避"
+     ]
+    ],
+    "enemy": "火狱群妖"
+   },
+   "id": "r1",
+   "origin": "tower:29:0:0:tower:29:recover27-relic_jiuxiao_armor:0",
+   "aspect": 0,
+   "material": 0,
+   "f": 29,
+   "again": "entitlement-exhausted"
+  },
+  "optional": {
+   "battle": {
+    "won": true,
+    "reason": "won",
+    "ticks": 738,
+    "inputs": 0,
+    "skill": 0,
+    "injuries": 0,
+    "defence": [
+     [
+      408,
+      "避"
+     ],
+     [
+      425,
+      "避"
+     ],
+     [
+      436,
+      "避"
+     ],
+     [
+      437,
+      "避"
+     ],
+     [
+      517,
+      "避"
+     ],
+     [
+      531,
+      "避"
+     ],
+     [
+      532,
+      "避"
+     ],
+     [
+      595,
+      "避"
+     ],
+     [
+      643,
+      "避"
+     ]
+    ],
+    "enemy": "火狱群妖"
+   },
+   "id": "r1",
+   "origin": "tower:29:0:0:tower:29:recover27-relic_jiuxiao_armor:0",
+   "aspect": 0,
+   "material": 1,
+   "f": 29,
+   "again": "entitlement-exhausted"
+  }
+ },
+ "nativeForge": {
+  "species": "relic_jiuxiao_armor",
+  "id": "r2",
+  "origin": "smith:field:1",
+  "aspect": 0,
+  "stonesDelta": -40,
+  "material": "crimson_ginseng",
+  "units": -1,
+  "priorBody": "r1"
+ },
+ "patrol": {
+  "battle": {
+   "won": true,
+   "reason": "won",
+   "ticks": 394,
+   "inputs": 0,
+   "skill": 0,
+   "injuries": 0,
+   "defence": [
+    [
+     294,
+     "避"
+    ]
+   ],
+   "enemy": "玄鳞妖蟒"
+  },
+  "before": 225,
+  "remaining": 0,
+  "stockBefore": 1,
+  "stockAfter": 2,
+  "again": "kit-already-stocked"
+ },
+ "sources": {
+  "families": [
+   {
+    "species": "relic_wooden_sword",
+    "blank": "bamboo",
+    "rows": 11,
+    "channels": [
+     "birth",
+     "king-trail",
+     "countermarch",
+     "reunion",
+     "smith-field",
+     "smith-directed",
+     "market-draw",
+     "gather",
+     "named-original",
+     "back-to-main"
+    ],
+    "legal": 4
+   },
+   {
+    "species": "relic_silk_sword",
+    "blank": "silk",
+    "rows": 35,
+    "channels": [
+     "dated",
+     "king-trail",
+     "countermarch",
+     "reunion",
+     "smith-field",
+     "smith-directed",
+     "old-fourth",
+     "market-draw",
+     "arena-linked",
+     "gather",
+     "patrol",
+     "arena-material",
+     "named-original",
+     "back-to-main"
+    ],
+    "legal": 5
+   },
+   {
+    "species": "relic_iron_cleaver",
+    "blank": "iron",
+    "rows": 37,
+    "channels": [
+     "dated",
+     "king-trail",
+     "countermarch",
+     "reunion",
+     "smith-field",
+     "smith-directed",
+     "manual-king",
+     "entrusted-king",
+     "market-draw",
+     "arena-linked",
+     "prepare-manual",
+     "gather",
+     "patrol",
+     "arena-material",
+     "back-to-main"
+    ],
+    "legal": 4
+   },
+   {
+    "species": "relic_water_mirror",
+    "blank": "mirror",
+    "rows": 29,
+    "channels": [
+     "dated",
+     "king-trail",
+     "countermarch",
+     "reunion",
+     "smith-field",
+     "smith-directed",
+     "hall-advance",
+     "market-draw",
+     "old-choice",
+     "arena-linked",
+     "arena-material",
+     "back-to-main"
+    ],
+    "legal": 3
+   },
+   {
+    "species": "relic_venom_gourd",
+    "blank": "gourd",
+    "rows": 34,
+    "channels": [
+     "dated",
+     "king-trail",
+     "countermarch",
+     "reunion",
+     "smith-field",
+     "smith-directed",
+     "market-draw",
+     "old-choice",
+     "arena-linked",
+     "gather",
+     "patrol",
+     "arena-material",
+     "back-to-main"
+    ],
+    "legal": 6
+   },
+   {
+    "species": "relic_earth_seal",
+    "blank": "earth",
+    "rows": 35,
+    "channels": [
+     "dated",
+     "king-trail",
+     "countermarch",
+     "reunion",
+     "smith-field",
+     "smith-directed",
+     "hall-advance",
+     "market-draw",
+     "arena-linked",
+     "gather",
+     "patrol",
+     "arena-material",
+     "back-to-main"
+    ],
+    "legal": 6
+   },
+   {
+    "species": "relic_jiuxiao_armor",
+    "blank": "iron",
+    "rows": 36,
+    "channels": [
+     "dated",
+     "king-trail",
+     "countermarch",
+     "reunion",
+     "smith-field",
+     "smith-directed",
+     "market-draw",
+     "old-choice",
+     "synthesis",
+     "arena-linked",
+     "gather",
+     "patrol",
+     "arena-material",
+     "back-to-main"
+    ],
+    "legal": 6
+   }
+  ],
+  "materialQueries": [
+   "green_spirit_grass",
+   "corrosive_vine",
+   "crimson_ginseng",
+   "jade_dew_orchid",
+   "scorpion_grass"
+  ],
+  "availableIsNotDropProbability": true
+ }
+}

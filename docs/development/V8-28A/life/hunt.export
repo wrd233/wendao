@@ -1,0 +1,1 @@
+export {readHuntRoutes28,actHuntRoute28} from './src/store/hunt27/routes28'

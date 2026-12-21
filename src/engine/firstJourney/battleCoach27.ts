@@ -28,18 +28,18 @@ export function readHuntBattleCosts27(s:GameState,floor:number,wants:Prices27={}
 export function createHuntBattleCoach27(read:Live,host?:Host){
   const parent=createBattleCoach26(read,host);
   const fail=(reason:string)=>({ok:false as const,reason});
-  return {close:()=>parent.close(),async inspect(input:RecoveryEpisode|null,opt:CoachOptions25 & Prices27={}){
+  return {close:()=>parent.close(),async inspect(input:RecoveryEpisode|null,opt:CoachOptions25 & Prices27 & {includeAssisted28?:boolean}={}){
     const ep=input&&structuredClone(input);
     const cap=Math.min(MAX_TICKS25+12*ARENA_LIMIT,Math.floor(opt.tickBudget??MAX_TICKS25+12*ARENA_LIMIT));
     if(!Number.isSafeInteger(cap)||cap<0)return fail('bad-budget');
-    const previous=await parent.inspect(ep,{...opt,tickBudget:cap,keepWeapon:true,rehearseTells:true});
+    const previous=await parent.inspect(ep,{...opt,tickBudget:cap,keepWeapon:true,rehearseTells:true,pairFacts28:!!opt.includeAssisted28});
     if(!previous.ok){
       // Never advise paying the selected dose or tell the caller to cancel their deliberate preparation.
       if(previous.reason==='selected-consumable'&&ep)return {ok:false as const,reason:previous.reason,tradeoffs:readHuntBattleCosts27(read(),ep.setup.floor,opt)};
       return previous;
     }
     if(!ep||!previous.isCurrent()){previous.close();return fail('stale');}
-    if(previous.diagnosis.mode==='assist'||opt.preference==='assist'){previous.close();return fail('not-a-manual-comparison');}
+    if(!opt.includeAssisted28&&(previous.diagnosis.mode==='assist'||opt.preference==='assist')){previous.close();return fail('not-a-manual-comparison');}
     const s=read(),setup=makeHordeSetup(s,ep.setup,ep.setup.floor),tape=ep.result.tape??[],terms=readHuntBattleCosts27(s,setup.floor,opt);
     if(terms.realRetry.pills.length){previous.close();return fail('selected-consumable');}
     const stamp=JSON.stringify(terms);
@@ -80,7 +80,9 @@ export function createHuntBattleCoach27(read:Live,host?:Host){
       if(!valid()){clip?.close();previous.close();return fail('stale');}
       previous.practice?.close();
       return {ok:true as const,...result,localAction:result.primary,primary:supporting?{kind:supporting.kind,claim:supporting.claim}:result.primary,
-        reason:supporting?null:result.reason,supporting,controlMode:previous.diagnosis.mode,handsOffStartsAs:setup.auto?'assist' as const:'manual' as const,
+        reason:supporting?null:result.reason,supporting,
+        ...(opt.includeAssisted28&&{proof28:{diagnosis:previous.diagnosis,control:previous.control,options:previous.paired28??[],
+          fallback:previous.primary,source:previous.source}}),controlMode:previous.diagnosis.mode,handsOffStartsAs:setup.auto?'assist' as const:'manual' as const,
         practice:clip,tradeoffs:terms,usedInLostBout:[...ep.setup.pills],
         claimScope:'this-replayed-enemy-and-kit' as const,isCurrent:valid,work:{ticks,cap,yields},
         close(){clip?.close();previous.close();}};

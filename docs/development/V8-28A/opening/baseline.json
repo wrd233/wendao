@@ -1,0 +1,367 @@
+{
+  "seed": 17,
+  "policies": "explicit screen observations, real Store: keep/switch/leave/write-failure",
+  "states": [
+    {
+      "label": "fresh",
+      "reason": "first-breath",
+      "system": "meridian",
+      "anchor": "dantian",
+      "entityId": null,
+      "floor": 0,
+      "gearPractice": false,
+      "worn": "relic_wooden_sword",
+      "save": "1cb54425df67e67bc477538d895478f545319d5e4c5472aa42b7b50460e9d96b"
+    },
+    {
+      "label": "one-breath",
+      "reason": "gather-for-node",
+      "system": "meridian",
+      "anchor": "dantian",
+      "entityId": null,
+      "floor": 0,
+      "gearPractice": false,
+      "worn": "relic_wooden_sword",
+      "save": "2cc6a5d392df25433595391831f1709f4147365e22e0238f0943572ce6adf856"
+    },
+    {
+      "label": "funded-node",
+      "reason": "open-node",
+      "system": "meridian",
+      "anchor": "meridian-qi_1",
+      "entityId": "qi_1",
+      "floor": 0,
+      "gearPractice": false,
+      "worn": "relic_wooden_sword",
+      "save": "fd7c02a956b5d76a98a378023ff425364caf998dda14647c6ae461ec8ab4dbf4"
+    },
+    {
+      "label": "point-opened",
+      "reason": "try-tower",
+      "system": "combat",
+      "anchor": "tower-enter",
+      "entityId": null,
+      "floor": 0,
+      "gearPractice": false,
+      "worn": "relic_wooden_sword",
+      "save": "83135a2cda9bb0056d966fd7316ef1705e1231e2214aeb438dc48ce0d3e67095"
+    },
+    {
+      "label": "F1-reloaded",
+      "reason": null,
+      "system": null,
+      "anchor": null,
+      "entityId": null,
+      "floor": 1,
+      "gearPractice": false,
+      "worn": "relic_wooden_sword",
+      "save": "0cf71be82bd930f6dbe1ad6f83c5c7d736ee50294f62a8530127119484e5c274"
+    },
+    {
+      "label": "F4-physical-drop",
+      "reason": "compare-gear",
+      "system": "combat",
+      "anchor": null,
+      "entityId": "relic_silk_sword",
+      "floor": 4,
+      "gearPractice": false,
+      "worn": "relic_wooden_sword",
+      "save": "131781450dcd96ccb8665eaf50f3c1df748d787444d7bf32320b611172d7f607"
+    },
+    {
+      "label": "viewed",
+      "reason": "decide-gear",
+      "system": "combat",
+      "anchor": null,
+      "entityId": "relic_silk_sword",
+      "floor": 4,
+      "gearPractice": false,
+      "worn": "relic_wooden_sword",
+      "save": "131781450dcd96ccb8665eaf50f3c1df748d787444d7bf32320b611172d7f607"
+    },
+    {
+      "label": "unconfirmed-preview",
+      "reason": null,
+      "system": null,
+      "anchor": null,
+      "entityId": null,
+      "floor": 4,
+      "gearPractice": false,
+      "worn": "relic_wooden_sword",
+      "save": "131781450dcd96ccb8665eaf50f3c1df748d787444d7bf32320b611172d7f607"
+    },
+    {
+      "label": "stale-equip-claim",
+      "reason": "retry-tower",
+      "system": "combat",
+      "anchor": "tower-enter",
+      "entityId": "relic_silk_sword",
+      "floor": 4,
+      "gearPractice": false,
+      "worn": "relic_wooden_sword",
+      "save": "131781450dcd96ccb8665eaf50f3c1df748d787444d7bf32320b611172d7f607"
+    },
+    {
+      "label": "kept-old",
+      "reason": "retry-tower",
+      "system": "combat",
+      "anchor": "tower-enter",
+      "entityId": "relic_silk_sword",
+      "floor": 4,
+      "gearPractice": false,
+      "worn": "relic_wooden_sword",
+      "save": "131781450dcd96ccb8665eaf50f3c1df748d787444d7bf32320b611172d7f607"
+    },
+    {
+      "label": "aborted-but-visit-saw-start",
+      "reason": "fixed-reward",
+      "system": null,
+      "anchor": null,
+      "entityId": "meditate",
+      "floor": 4,
+      "gearPractice": false,
+      "worn": "relic_wooden_sword",
+      "save": "f5b7c3edf32310460545140850a56af120ee10ee5222bb1d831c662fca695226"
+    },
+    {
+      "label": "failed-settlement-reloaded",
+      "reason": "compare-gear",
+      "system": "combat",
+      "anchor": null,
+      "entityId": "relic_silk_sword",
+      "floor": 4,
+      "gearPractice": false,
+      "worn": "relic_wooden_sword",
+      "save": "108361f11b7b133e9c2d238d8271956576c3e3bba44b6ba60defb8c0e916e028"
+    },
+    {
+      "label": "settled-practice-reloaded",
+      "reason": null,
+      "system": null,
+      "anchor": null,
+      "entityId": null,
+      "floor": 4,
+      "gearPractice": true,
+      "worn": "relic_wooden_sword",
+      "save": "8a3f88a324b4eeb9c88218d2a2995d0897bc54eae5206f756616bfc742b143ef"
+    },
+    {
+      "label": "switched",
+      "reason": "retry-tower",
+      "system": "combat",
+      "anchor": "tower-enter",
+      "entityId": "relic_silk_sword",
+      "floor": 4,
+      "gearPractice": false,
+      "worn": "relic_silk_sword",
+      "save": "739be2865c38f4fe83d34a8f55a9b0f47cdf89369c945fff7b5eb4ac7497b885"
+    },
+    {
+      "label": "F5-later-drop-after-graduating",
+      "reason": null,
+      "system": null,
+      "anchor": null,
+      "entityId": null,
+      "floor": 5,
+      "gearPractice": true,
+      "worn": "relic_silk_sword",
+      "save": "28a437b50bd6fe05d570fc15e14577c755444dba7cf32baaaf7057bf746fa5f0"
+    },
+    {
+      "label": "CONTROL-old-three-wins-no-meditate",
+      "reason": "first-breath",
+      "system": "meridian",
+      "anchor": "dantian",
+      "entityId": null,
+      "floor": 0,
+      "gearPractice": false,
+      "worn": "relic_wooden_sword",
+      "save": "530f27550b7aa7aab5b33a1866dbe16c1e0bc720f651583e7d2a2a0a5f343e13"
+    },
+    {
+      "label": "CONTROL-second-life",
+      "reason": "resource-gap",
+      "system": "meridian",
+      "anchor": "dantian",
+      "entityId": "qi_1",
+      "floor": 0,
+      "gearPractice": false,
+      "worn": "relic_wooden_sword",
+      "save": "cc2ce924e28877121ebbf96821e50111a98000354d5520dc686341a350a2da74"
+    }
+  ],
+  "battles": [
+    {
+      "floor": 1,
+      "mode": "auto",
+      "won": true,
+      "ticks": 498,
+      "accepted": true,
+      "terminal": "won"
+    },
+    {
+      "floor": 2,
+      "mode": "auto",
+      "won": true,
+      "ticks": 618,
+      "accepted": true,
+      "terminal": "won"
+    },
+    {
+      "floor": 3,
+      "mode": "auto",
+      "won": true,
+      "ticks": 654,
+      "accepted": true,
+      "terminal": "won"
+    },
+    {
+      "floor": 4,
+      "mode": "auto",
+      "won": true,
+      "ticks": 654,
+      "accepted": true,
+      "terminal": "won"
+    },
+    {
+      "floor": 4,
+      "mode": "auto",
+      "terminal": "left",
+      "accepted": false
+    },
+    {
+      "floor": 4,
+      "mode": "auto",
+      "won": true,
+      "ticks": 654,
+      "accepted": false,
+      "terminal": "write-failed"
+    },
+    {
+      "floor": 4,
+      "mode": "auto",
+      "won": true,
+      "ticks": 654,
+      "accepted": true,
+      "terminal": "won"
+    },
+    {
+      "floor": 4,
+      "mode": "auto",
+      "won": true,
+      "ticks": 601,
+      "accepted": true,
+      "terminal": "won"
+    },
+    {
+      "floor": 5,
+      "mode": "auto",
+      "won": true,
+      "ticks": 618,
+      "accepted": true,
+      "terminal": "won"
+    }
+  ],
+  "flags": [
+    {
+      "id": "fresh-one-breath",
+      "pass": true
+    },
+    {
+      "id": "need-qi",
+      "pass": true
+    },
+    {
+      "id": "after-node-hand-entry",
+      "pass": true
+    },
+    {
+      "id": "fresh-floor-1-reload-finds-next-fight",
+      "pass": false
+    },
+    {
+      "id": "physical-new-item",
+      "pass": true
+    },
+    {
+      "id": "view-only-needs-decision",
+      "pass": true
+    },
+    {
+      "id": "preview-does-not-equip",
+      "pass": true
+    },
+    {
+      "id": "false-equip-not-certified",
+      "pass": false
+    },
+    {
+      "id": "kept-actual-original",
+      "pass": true
+    },
+    {
+      "id": "left-bout-not-practice",
+      "pass": false
+    },
+    {
+      "id": "unsaved-rematch-not-graduated",
+      "pass": true
+    },
+    {
+      "id": "settled-rematch-has-real-next",
+      "pass": false
+    },
+    {
+      "id": "confirmed-switch-retry",
+      "pass": true
+    },
+    {
+      "id": "switch-settlement-graduates",
+      "pass": true
+    },
+    {
+      "id": "later-new-item-voluntary",
+      "pass": true
+    },
+    {
+      "id": "three-chapters-no-archaeology",
+      "pass": false
+    },
+    {
+      "id": "second-life-not-opening",
+      "pass": true
+    }
+  ],
+  "controls": {
+    "taps": 12,
+    "afterLaunch": "108361f11b7b133e9c2d238d8271956576c3e3bba44b6ba60defb8c0e916e028",
+    "afterRejectedSettlement": "108361f11b7b133e9c2d238d8271956576c3e3bba44b6ba60defb8c0e916e028",
+    "switchedObject": "r1",
+    "beforeFailureSHA": "f5b7c3edf32310460545140850a56af120ee10ee5222bb1d831c662fca695226",
+    "failedBytesSHA": "108361f11b7b133e9c2d238d8271956576c3e3bba44b6ba60defb8c0e916e028",
+    "settledKeptSHA": "8a3f88a324b4eeb9c88218d2a2995d0897bc54eae5206f756616bfc742b143ef"
+  },
+  "transactions": {
+    "firstOwnedUid": "r1",
+    "autoEquip": "requires-player",
+    "kept": "keep",
+    "closed": "closed",
+    "afterReload": "stale",
+    "refused": "save-unconfirmed",
+    "afterPreviewAndKeep": "131781450dcd96ccb8665eaf50f3c1df748d787444d7bf32320b611172d7f607",
+    "afterRefusal": "131781450dcd96ccb8665eaf50f3c1df748d787444d7bf32320b611172d7f607",
+    "equipped": "equipped",
+    "confirmedUid": "r1",
+    "noInputF5": {
+      "enemyFloor": 5,
+      "mode": "manual",
+      "inputCount": 0,
+      "won": false,
+      "result": "slain",
+      "ticks": 710,
+      "accepted": true,
+      "receiptWon": false,
+      "graduated": true
+    }
+  }
+}

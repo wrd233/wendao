@@ -1,0 +1,373 @@
+{
+  "at": 1797753600000,
+  "mode": "native opening and explicitly controlled F10 snapshot",
+  "cases": {
+    "opening-new": {
+      "q": {
+        "view": "next"
+      },
+      "revisionBoundToActualRead": true,
+      "rows": [
+        {
+          "id": "next:opening:meditate:meditate",
+          "kind": "next",
+          "objectId": "meditate",
+          "facts": {
+            "phase": "first-breath",
+            "practiced": false,
+            "map": "defer",
+            "rank": "locked",
+            "idle": "locked",
+            "track": "defer",
+            "reason": "first-breath",
+            "status": "locate",
+            "available": true,
+            "needsInspection": true,
+            "needsConfirmation": false,
+            "target": "meridian",
+            "guide": "dantian"
+          },
+          "actions": [
+            {
+              "id": "next:opening:meditate:meditate:navigate",
+              "kind": "navigate",
+              "enabled": true
+            }
+          ]
+        }
+      ]
+    },
+    "first-route": {
+      "ok": true,
+      "target": "meridian",
+      "guide": "dantian",
+      "objectId": "meditate"
+    },
+    "mirror-before-source-unlocks": {
+      "q": {
+        "view": "hunt",
+        "objectId": "relic_water_mirror"
+      },
+      "revisionBoundToActualRead": true,
+      "rows": [
+        {
+          "id": "hunt|relic_water_mirror|dated|",
+          "kind": "source",
+          "itemId": "relic_water_mirror",
+          "floor": 31,
+          "facts": {
+            "source": "dated",
+            "target": "combat",
+            "guide": "tower-enter",
+            "available": false,
+            "reason": "gate-locked",
+            "pattern": "relic_water_mirror",
+            "blank": "mirror",
+            "studyHand": "mirror-turn",
+            "heldCount": 0,
+            "body": false,
+            "actualOrigin": "unknown",
+            "aspectKnown": false,
+            "effectOne": "close-counter27",
+            "effectTwo": "held-cast27",
+            "rareGuaranteed": false,
+            "material": "jade_dew_orchid",
+            "materialOwned": 0,
+            "stage": "closed",
+            "availableAtFloor": 31,
+            "sourceFloor": 31,
+            "enemy": "火狱群妖",
+            "firstOnly": true,
+            "repeatOriginal": false,
+            "minBodiesOnWin": 0,
+            "count": 0,
+            "cost": 0,
+            "costUnit": "stones",
+            "nextFloor": 1,
+            "risk": "must-win-and-save",
+            "sceneOpen": true
+          },
+          "actions": [
+            {
+              "id": "navigate:hunt|relic_water_mirror|dated|",
+              "kind": "navigate",
+              "enabled": false,
+              "reason": "gate-locked"
+            }
+          ]
+        },
+        {
+          "id": "hunt|relic_water_mirror|smith-field|",
+          "kind": "source",
+          "itemId": "relic_water_mirror",
+          "facts": {
+            "source": "smith-field",
+            "target": "gear",
+            "guide": "gear-inspect",
+            "available": false,
+            "reason": "unknown-pattern",
+            "pattern": "relic_water_mirror",
+            "blank": "mirror",
+            "studyHand": "mirror-turn",
+            "heldCount": 0,
+            "body": false,
+            "actualOrigin": "unknown",
+            "aspectKnown": false,
+            "effectOne": "close-counter27",
+            "effectTwo": "held-cast27",
+            "rareGuaranteed": false,
+            "material": "jade_dew_orchid",
+            "materialOwned": 0,
+            "materialNeeded": 1,
+            "missingMaterial": 1,
+            "missingStones": 0,
+            "cost": 40,
+            "costUnit": "stones",
+            "count": 1,
+            "repeat": true,
+            "stones": 75,
+            "breakthroughRequired": 0,
+            "breakthroughShortfall": 0,
+            "displacesBreakthrough": false,
+            "targets": "near,far",
+            "risk": "paid-no-promised-aspect",
+            "sceneOpen": false
+          },
+          "actions": [
+            {
+              "id": "navigate:hunt|relic_water_mirror|smith-field|",
+              "kind": "navigate",
+              "enabled": false,
+              "reason": "unknown-pattern"
+            }
+          ]
+        }
+      ]
+    },
+    "absence-of-receipt": {
+      "q": {
+        "view": "after"
+      },
+      "revisionBoundToActualRead": true,
+      "rows": []
+    },
+    "actual-f4-new-body": {
+      "q": {
+        "view": "after",
+        "objectId": "r1",
+        "floor": 4
+      },
+      "revisionBoundToActualRead": true,
+      "rows": [
+        {
+          "id": "tower:1:0:0:4:4:original:r1",
+          "kind": "reward",
+          "objectId": "r1",
+          "itemId": "relic_silk_sword",
+          "floor": 4,
+          "facts": {
+            "source": "tower:4:0:0:tower:4:frontier:0",
+            "available": true,
+            "count": 1,
+            "observed": "new-original",
+            "eventId": "tower:1:0:0:4:4",
+            "paid": true,
+            "target": "combat",
+            "sheet": "combat:prepare",
+            "guide": "kit-compare-relic_silk_sword",
+            "controlAttribute": "data-kit-relic",
+            "controlValue": "relic_silk_sword"
+          },
+          "actions": [
+            {
+              "id": "tower:1:0:0:4:4:original:r1:navigate",
+              "kind": "navigate",
+              "enabled": true
+            }
+          ]
+        }
+      ]
+    },
+    "opening-after-physical-loot": {
+      "q": {
+        "view": "next"
+      },
+      "revisionBoundToActualRead": true,
+      "rows": [
+        {
+          "id": "next:opening:gear:r1",
+          "kind": "next",
+          "objectId": "r1",
+          "itemId": "relic_silk_sword",
+          "facts": {
+            "phase": "compare-gear",
+            "practiced": false,
+            "map": "defer",
+            "rank": "locked",
+            "idle": "defer",
+            "track": "defer",
+            "reason": "compare-gear",
+            "status": "locate",
+            "available": true,
+            "needsInspection": true,
+            "needsConfirmation": false,
+            "target": "combat",
+            "guide": "kit-compare-relic_silk_sword",
+            "sheet": "combat:prepare",
+            "controlAttribute": "data-kit-relic",
+            "controlValue": "relic_silk_sword"
+          },
+          "actions": [
+            {
+              "id": "next:opening:gear:r1:navigate",
+              "kind": "navigate",
+              "enabled": true
+            }
+          ]
+        }
+      ]
+    },
+    "stale-opening": {
+      "ok": false,
+      "reason": "stale-revision"
+    },
+    "quota-rejected-coach": {
+      "q": {
+        "view": "coach"
+      },
+      "revisionBoundToActualRead": true,
+      "rows": []
+    },
+    "accepted-f10-defeat-unreviewed": {
+      "q": {
+        "view": "coach",
+        "floor": 10
+      },
+      "revisionBoundToActualRead": true,
+      "rows": [
+        {
+          "id": "tower:3:0:0:1:10",
+          "kind": "coach",
+          "floor": 10,
+          "facts": {
+            "source": "accepted-tower-loss",
+            "observed": "slain",
+            "eventId": "tower:3:0:0:1:10",
+            "observedTicks": 784,
+            "ticksPerSecond": 120,
+            "observedEnemyHp": 563.1359,
+            "observedHp": 0,
+            "usedPills": 0,
+            "actualCasts": 0,
+            "actualCounters": 0,
+            "actualInterrupts": 0,
+            "actualDodges": 0,
+            "lastRecordedMove": "追魂落雷",
+            "lastRecordedHit": "回",
+            "risk": "this-opponent-and-current-kit-only",
+            "rejectWhen": "other-bout-kit-budget-session-or-busy",
+            "category": "unassessed",
+            "reason": "inspect-accepted-loss",
+            "target": "combat",
+            "guide": "tower-enter",
+            "cost": 0,
+            "costUnit": "stones",
+            "available": true
+          },
+          "actions": [
+            {
+              "id": "tower:3:0:0:1:10:inspect",
+              "kind": "navigate",
+              "enabled": true
+            }
+          ]
+        }
+      ]
+    },
+    "concurrent-review": {
+      "ok": false,
+      "reason": "busy"
+    },
+    "review-return": {
+      "ok": true
+    },
+    "accepted-f10-defeat-reviewed": {
+      "q": {
+        "view": "coach",
+        "floor": 10
+      },
+      "revisionBoundToActualRead": true,
+      "rows": [
+        {
+          "id": "tower:3:0:0:1:10",
+          "kind": "coach",
+          "floor": 10,
+          "facts": {
+            "source": "accepted-tower-loss",
+            "observed": "slain",
+            "eventId": "tower:3:0:0:1:10",
+            "observedTicks": 784,
+            "ticksPerSecond": 120,
+            "observedEnemyHp": 563.1359,
+            "observedHp": 0,
+            "usedPills": 0,
+            "actualCasts": 0,
+            "actualCounters": 0,
+            "actualInterrupts": 0,
+            "actualDodges": 0,
+            "lastRecordedMove": "追魂落雷",
+            "lastRecordedHit": "回",
+            "risk": "this-opponent-and-current-kit-only",
+            "rejectWhen": "other-bout-kit-budget-session-or-busy",
+            "recordedMode": "manual",
+            "witnessedOriginalPills": 0,
+            "retryPills": 0,
+            "control": "lose",
+            "controlTicks": 784,
+            "controlContacts": 3,
+            "controlTaken": 150,
+            "controlEnemyHp": 563.1359,
+            "controlHp": 0,
+            "controlCasts": 0,
+            "sameRetryKitAsObserved": true,
+            "workTicks": 19530,
+            "examinedBodies": 0,
+            "unexaminedBodies": 0,
+            "candidate": "win",
+            "flipped": true,
+            "damageDelta": 563.1359,
+            "enemyHpBefore": 563.1359,
+            "enemyHpAfter": 0,
+            "elapsedTicksDelta": 927,
+            "candidateTicks": 1711,
+            "candidateTaken": 46.4817,
+            "candidateContacts": 1,
+            "candidateCasts": 2,
+            "candidateHp": 103.5183,
+            "category": "execution",
+            "reason": "respond-to-visible-tell",
+            "offered": true,
+            "target": "combat",
+            "guide": "tower-enter",
+            "cost": 0,
+            "costUnit": "stones",
+            "timingSamples": 3,
+            "visibleCue": "line",
+            "cueStart": 216,
+            "cueEnd": 306,
+            "requiredInputs": 6,
+            "rule": "dash-or-full-charge-art",
+            "available": true
+          },
+          "actions": [
+            {
+              "id": "tower:3:0:0:1:10:retry",
+              "kind": "retry",
+              "enabled": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

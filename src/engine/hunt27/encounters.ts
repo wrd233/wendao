@@ -58,13 +58,14 @@ export function forgeCost27(s:GameState, species:string, choice:ForgeChoice27) {
   const traits:readonly string[]=stocks[species];
   if (choice.method==='directed'?!traits.includes(choice.target??''):choice.target!==undefined) return null;
   const material=ore[species], price=smithPrice24(choice.method), stock=s.herbs[material]??0;
-  const wallet=s.spiritStones, reason=!s.historicalRelics.includes(species)&&!s.ownedRelics.includes(species)?'unknown-pattern':
+  const wallet=s.spiritStones, reason=species!=='relic_wooden_sword'&&!s.historicalRelics.includes(species)&&!s.ownedRelics.includes(species)?'unknown-pattern':
     choice.method==='directed' && s.realmIndex<2?'realm':
     s.pendingRelicRoll?.relicId===species?'unsettled-reforge':
     (s.relicLifetime?.items.length??0)>=384 || (s.relicLifetime?.seq??0)>=1_000_000_000?'no-safe-slot':
+    (s.relicLifetime?.smith?.n??0)>=1_000_000_000?'smith-limit':
     !Number.isFinite(wallet)||wallet<0||!safeIntegerUnits(stock)?'invalid-wallet':
     wallet<price.stones || stock<price.units?'materials':
-    wallet-(wallet-price.stones)!==price.stones?'unrepresentable-payment':null;
+    !Number.isSafeInteger(Math.floor(wallet))||wallet-(wallet-price.stones)!==price.stones?'unrepresentable-payment':null;
   return {species,material,cost:{stones:price.stones,units:price.units,material},stock,
     gap:{stones:Math.max(0,price.stones-wallet),units:Math.max(0,price.units-stock)},
     breakthroughBudget:reserveAfter27(s,price.stones),reason,targets:[...traits]};
