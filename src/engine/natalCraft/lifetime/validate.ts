@@ -42,8 +42,10 @@ export function validLifetime23(s:GameState){
  if(c!==undefined&&(!obj(c)||c.second!==undefined&&!obj(c.second)))return false
  if(p!==undefined&&(!obj(p)||!c||c.second||Object.keys(p).length!==6||!str(p.id,150)||p.id===p.first||
    c.original?.id!==p.first||!nat(p.rev,1,b.rev)||!nat(p.seq,0,b.seq)||!nat(p.floor,1,9999)||
-   !Array_isArray(p.keys)||p.keys.length!==2||p.keys[0]===p.keys[1]||p.keys.some(k=>!str(k,400))||
-   !b.items.some(o=>o?.id===p.id)))return false
+   !Array_isArray(p.keys)||p.keys.length!==2||p.keys[0]===p.keys[1]||p.keys.some(k=>{
+    const m=typeof k==='string'&&k.length<=400&&/^([a-z0-9_]+)\|tower:([1-9]\d*):(\d+):(\d+):tower:\2:(?:frontier|missed-fourth|king):\d+$/.exec(k)
+    return !m||!species(m[1])||+m[2]!==p.floor||+m[3]>era||+m[4]>=life
+   })||p.rev===b.rev&&!b.items.some(o=>o?.id===p.id)))return false
  const seals=c?(c.second?[c,c.second]:[c]):[],rows=seals.length?[...b[K_items],...seals.map(v=>v.original)]:b[K_items]
  if(seals.some((v,i)=>!obj(v)||Object.keys(v).length!==(i===0&&c?.second?4:3)||!nat(v.life,1,life)||
    !nat(v.epoch,0,era)||!obj(v.original)||v.original.owner!=='self'||!['body','absent'].includes(v.original.phase)||

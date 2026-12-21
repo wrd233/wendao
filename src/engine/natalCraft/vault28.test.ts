@@ -86,6 +86,18 @@ describe('owner-directed vault capacity, distinct bodies, actual incentives',()=
   const s=fill(511),p=collectWithOrigin(s,['relic_silk_sword','relic_iron_cleaver'],awardOrigin23(s,'tower','5','king'))
   expect(validLifetime23({...s,...p})).toBe(false);expect(s.relicLifetime!.items).toHaveLength(511)
  })
+ it('rejects paid batches before RNG when the actual wallet cannot express the quoted debit',()=>{
+  const ordinary=seed()
+  let samples=0
+  const sample=()=>{samples++;return .5}
+  for(const count of [1,10] as const)expect(drawTreasurePool({...ordinary,spiritStones:2**60},count,'stones',sample)).toBeNull()
+  expect(drawTreasurePool({...ordinary,immortalSeekTokens:2**60},1,'token',sample)).toBeNull()
+  expect(samples).toBe(0)
+  const upper={...ordinary,ascensionCount:1,gacha:{...ordinary.gacha,heavenShards:2**60}}
+  expect(exchangeHeavenShards(upper,'relic','relic_jiuxiao_armor')).toBeNull()
+  const allowed=drawTreasurePool({...ordinary,spiritStones:1000.25},1,'stones',sample)
+  expect(allowed?.nextState.spiritStones).toBe(700.25)
+ })
  it('refuses an already invalid book, exhausted serial or unrepresentable return without mutating the live record',()=>{
   const s=field(12),uid=readVault28(s).items.find(o=>!o.protected)!.id,invalid=fill(513)
   expect(applyVault28(invalid,invalid.relicLifetime!.items[0].id,'protect')).toMatchObject({ok:false,reason:'invalid-original-book'})
@@ -180,6 +192,12 @@ it('no up-front second slot: a consented pair of already owed prizes must actual
  expect(parseSave(raw(state),now)).not.toBeNull()
  const wrong=grant(state,'relic_water_mirror','frontier','31')
  const bad=grant(wrong,'relic_iron_cleaver','king');expect(validLifetime23(bad)).toBe(false);expect(bad.relicLifetime!.custody28!.second).toBeUndefined()
+ for(const invalid of ['wrong-shape','relic_silk_sword|tower:5:1:0:tower:5:missed-fourth:0',
+   'relic_silk_sword|tower:4:0:0:tower:4:frontier:0','not_a_relic|tower:5:0:0:tower:5:missed-fourth:0']){
+  const altered=structuredClone(state)
+  altered.relicLifetime!.pledge28!.keys[0]=invalid
+  expect(parseSave(raw(altered),now)).toBeNull()
+ }
  const silk=grant(state,'relic_silk_sword','missed-fourth')
  expect(silk.relicLifetime!.items).toHaveLength(512);expect(silk.relicLifetime!.custody28!.second).toBeUndefined()
  for(const [kind,key,floor] of [['relic_water_mirror','king','5'],['relic_iron_cleaver','frontier','5'],['relic_iron_cleaver','king','6']]){

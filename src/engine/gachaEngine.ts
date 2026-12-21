@@ -17,6 +17,7 @@ import { hasTalent } from './talentEngine';
 import { computeSixAttributes } from './attributeEngine';
 import { awardKey23, collectRelics, collectTechniques, receivedAward23, expiredAward28, type AwardOrigin23 } from './equipmentCollection';
 import { validLifetime23 } from './natalCraft/lifetime/validate';
+import { exactTransfer28 } from './natalCraft/lifetime/transfer28';
 import { ambiguous23, awaitingOriginal24, readLifetime } from './natalCraft/lifetime/core';
 
 export const createGachaState = (): GachaState => ({
@@ -167,7 +168,7 @@ export function drawTreasurePool(
 ): { items: DrawResultItem[]; nextState: Partial<GameState> } | null {
   const wallet = currency === 'token' ? 'immortalSeekTokens' : V_spiritStones;
   const cost = count * treasureDrawUnitCost(state, currency);
-  if ((count!==1&&count!==10)||(currency!=='token'&&currency!==V_stones)||!state[K_unlockedSystems][K_includes]('market') || state[wallet] < cost) return null;
+  if ((count!==1&&count!==10)||(currency!=='token'&&currency!==V_stones)||!state[K_unlockedSystems][K_includes]('market') || !exactTransfer28(state[wallet],-cost)) return null;
   const fortune = marketFortune(state);
   const limits = treasurePityLimits(state);
   const elevated = (hasTalent(state, 'fortune_embodied') || hasTalent(state, 'fortune_weapon')) ? fortune : 0;
@@ -209,7 +210,7 @@ export function drawTreasurePool(
 }
 
 export function exchangeHeavenShards(state: GameState, kind: TreasureKind, id: string) {
-  if (!state[K_unlockedSystems][K_includes]('market') || state[K_gacha][K_heavenShards] < HEAVEN_EXCHANGE_COST) return null;
+  if (!state[K_unlockedSystems][K_includes]('market') || !exactTransfer28(state[K_gacha][K_heavenShards],-HEAVEN_EXCHANGE_COST)) return null;
   const item = TREASURE_POOL.find((entry) => entry.itemId === id && entry.kind === kind && entry[K_rarity] === V_mythic);
   if (!item || (item[K_upperRealm] && !state[K_ascensionCount]) || !paidRoom28(state,1,[item])) return null;
   const { [K_nextState]: nextState, [K_result]: result } = grantTreasure(state, item);
