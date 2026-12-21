@@ -1,4 +1,5 @@
 import { useVisitedAssets } from '../../layout/useVisitedAssets';
+import { loadItemArt } from '../../../data/itemArt';
 import { ItemMark } from '../../ItemMark';
 import { trialFor, TrialReading, useTrial } from './Trial';
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -265,6 +266,16 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
     if (guide?.anchor.startsWith('kit-compare-')) select(0);
   }, [guide?.anchor]);
   const state = useGameStore();
+  // A quick close can unmount the tiles before their passive image effects.
+  // Finish loading the first two rows for the next visit, even if offline.
+  useLayoutEffect(() => {
+    if (!navigator.onLine || !navigator.serviceWorker?.controller) return;
+    for (const id of state.ownedRelics.slice(0, 6)) {
+      void loadItemArt('relic:' + id, 48).then(art => {
+        if (art) new Image().src = art.url;
+      }).catch(() => {});
+    }
+  }, [state.ownedRelics]);
   const available = state.unlockedSystems;
   const setup = makeHordeSetup(state, plan, floor);
   const { player, enemy } = setup;
