@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
 
 const sources=['../store/hunt27/guide28.ts','../store/natalCraft/forge28.ts'];
-const combined=process.argv.includes('--combined');
+const combined=process.argv.includes('--combined')||sources.every(path=>existsSync(resolve('src/components',path)));
 const source=readFileSync('src/components/bridge28.ts','utf8');
 const matches=[...source.matchAll(/import\.meta\.glob<Module28>\('([^']+)'\)/g)];
 assert.deepEqual(matches.map(x=>x[1]),sources,'glob must match the exact two modules');

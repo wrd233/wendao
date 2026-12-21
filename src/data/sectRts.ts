@@ -1,9 +1,8 @@
 import type { ArchetypeTag } from '../types/game';
 import type { SectSupply } from '../types/longLife';
 import { DISCIPLE_TRAITS, SPIRIT_ROOTS, VEIN_MAP } from './sect';
-import { REGULAR_RTS_MAPS } from './sectRtsMaps';
-import { RIVAL_RTS_MAPS, RIVALS } from './sectRivals';
-import { DRILL_RTS_MAPS, RTS_DRILLS } from './sectRtsDrills';
+import { RIVALS } from './sectRivals';
+import { RTS_DRILLS } from './sectRtsDrills';
 
 export type RtsSide = 'player' | 'enemy' | 'rival';
 export type RtsOwner = RtsSide | 'neutral';
@@ -49,10 +48,8 @@ export interface RtsMap {
   };
 }
 
-export { REGULAR_RTS_MAPS, RIVAL_RTS_MAPS, DRILL_RTS_MAPS };
-export const RTS_MAPS = { ...REGULAR_RTS_MAPS, ...RIVAL_RTS_MAPS, ...DRILL_RTS_MAPS };
-export type RtsMapId = keyof typeof RTS_MAPS;
-export const RTS_MAP_IDS = Object.keys(RTS_MAPS) as RtsMapId[];
+export * from './rivalBattlefields';
+import type { RtsMapId } from './rivalBattlefields';
 export const rtsMapName = (id: RtsMapId) => VEIN_MAP[id]?.name ??
   RIVALS.flatMap((rival) => rival.stages).find((stage) => stage.mapId === id)?.name ??
   RTS_DRILLS.find((drill) => drill.mapId === id)?.name ?? id;
@@ -124,10 +121,6 @@ export const RTS_COMMANDERS = {
 
 export const RTS_ROOTS = Object.keys(RTS_COMMANDERS) as RtsRoot[];
 export const rtsRootName = (root: RtsRoot) => SPIRIT_ROOTS[root].name;
-
-export function rtsMap(id: RtsMapId): RtsMap {
-  return RTS_MAPS[id];
-}
 
 export type RtsDoctrineId = 'blitz' | 'fortress' | 'flank' | 'arcane' | 'bloom';
 export type RtsRivalSectId = 'chixiao' | 'houtu' | 'qinglan' | 'guichao' | 'yaowang' | 'youming' | 'taixuan';

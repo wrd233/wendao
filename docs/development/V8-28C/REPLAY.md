@@ -65,8 +65,8 @@ node -e 'const r=require(process.argv[1]); console.table(r.log.filter(x=>x.name)
 ```bash
 set -eu
 F=$(mktemp -d)
-(cd "$A_TREE" && node docs/development/V8-28C/bridge.mjs --emit "$F" && node docs/development/V8-28C/bridge.mjs --check "$F")
-(cd "$B_TREE" && node docs/development/V8-28C/bridge.mjs --consume "$F" --require-coverage)
+(cd "$A_TREE" && node docs/development/V8-28A/bridge.mjs --emit "$F" && node docs/development/V8-28A/bridge.mjs --check "$F")
+(cd "$B_TREE" && node docs/development/V8-28B/bridge.mjs --consume "$F" --require-coverage)
 npm ci
 npm run build
 node docs/development/V8-28C/verify.mjs --combined dist

@@ -1,5 +1,4 @@
 import { readHome } from '../hub/mountainGuide';
-import { BridgeView } from '../BridgeView';
 import { ItemMark } from '../ItemMark';
 import { journey as guide } from '../journeySession';
 import { practiceStatus } from '../../engine/practice';
@@ -232,7 +231,6 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
                 ? '条件已齐，回仙山点破境印。' : '')}</small>
             </>}
             {action(decision)}
-            {tab==='now' && <BridgeView q={{view:'next'}}/>}
             {showReward && chapter.ready && chapterEnd()}
             {tab==='now' && later && <button className="ink-action" onClick={()=>{
               if(guide.defer(later.key))setNotice('本次暂缓，仍可在分卷查看。');

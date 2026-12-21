@@ -22,7 +22,7 @@ export type Query28={view:'item'|'compare'|'vault'|'thunder'|'legacy';objectId?:
 export type ActionKind28='preview'|'try'|'keep'|'undo'|'protect'|'unprotect'|'release'|'refine'|'defer'|'decline'
 export type RowKind28='item'|'difference'|'protect'|'release'|'thunder'|'memory'
 export type Fact28=Record<string,string|number|boolean>
-export type Action28={id:string;kind:ActionKind28;enabled:boolean;reason?:string;confirm?:boolean}
+export type Action28={id:string;kind:ActionKind28;operation:string;enabled:boolean;reason?:string;confirm?:boolean}
 export type Row28={id:string;kind:RowKind28;objectId?:string;itemId?:string;floor?:number;facts:Fact28;actions:Action28[]}
 export type Page28={revision:string;rows:Row28[];nextCursor?:string}
 export type Request28={q:Query28;revision:string;rowId:string;actionId:string;confirmed?:boolean}
@@ -69,7 +69,7 @@ export function create28(host:Host) {
       return r
     }
     function add(r:Row28,kind:ActionKind28,key:string, reason:string|null|undefined,confirm:boolean,run:()=>Reply28){
-      const action:Action28={id:r.id+':'+key,kind,enabled:!reason,...(reason&&{reason}),...(confirm&&{confirm:true})}
+      const action:Action28={id:r.id+':'+key,kind,operation:key,enabled:!reason,...(reason&&{reason}),...(confirm&&{confirm:true})}
       r.actions.push(action)
       if(!reason) routes.set(r.id+'\0'+action.id,{run})
     }
@@ -195,7 +195,7 @@ export function create28(host:Host) {
       const ctx=q.floor===undefined?undefined:towerInput28(s,q.floor)
       key=ctx?comparisonKey28(s,ctx):null
       for(const growth of readGrowth28(s,object.id)){
-        const g=row('growth:'+object.id+':'+growth.id,'item',{...growth.facts,kind:growth.kind,
+        const g=row('growth:'+object.id+':'+growth.id,'item',{...growth.facts,kind:growth.kind,design:growth.id,
           reason:growth.reason},object.id,object.species,q.floor)
         add(g,'preview','inspect',null,false,()=>({ok:true,objectId:object.id}))
         const command=growth.command
@@ -225,12 +225,12 @@ export function create28(host:Host) {
       row('vault:space','protect',{capacity:vault.capacity,hardCapacity:vault.hardCapacity,used:vault.used,
         remaining:vault.remaining,awardRemaining:vault.awardRemaining,releasable:vault.releasable,
         protectedCount:vault.protectedCount,reason:vault.exit,sealedId:vault.sealedId,secondSealId:vault.secondSealId,pledgedId:vault.pledgedId,unit:'originals'})
-      const available=q.objectId?vault.items.filter(x=>x.id===q.objectId):vault.items
+      const available=q.objectId?vault.items.filter(x=>x.id===q.objectId||x.sealed||x.pledged):vault.items
       if(q.objectId&&!available.length)row('vault:missing','protect',{reason:'missing-exact-original'})
       const slice=available.slice(at,at+pageSize)
       if(at+slice.length<available.length)nextCursor=String(at+slice.length)
       for(const item of slice){
-        const r=row('vault:'+item.id,'protect',{species:item.species,origin:item.origin==='unknown'?undefined:item.origin, aspect:item.aspect,
+        const r=row('vault:'+item.id,'protect',{name:item.name,stars:item.stars,enhance:item.enhancement,species:item.species,origin:item.origin==='unknown'?undefined:item.origin, aspect:item.aspect,
           phase:item.phase,owner:item.owner,holder:item.holder,protected:item.protected,locked:item.locked,used:item.used,
           sealed:item.sealed,pledged:item.pledged,previousDeposit:item.previousDeposit,losesOnRebirth:item.losesOnRebirth,
           custodyMode:item.custodyMode,parcelFloor:item.parcelFloor,returnPhase:item.sealed?item.phase:undefined,
@@ -244,7 +244,7 @@ export function create28(host:Host) {
         if(item.sealed||item.pledged)add(r,'undo',item.pledged?'cancel-pledge':'return-from-custody',
           busy??(item.canUndo?null:'return-needs-space-or-swap'),true,()=>vaultMutation('undo',item.id))
         else add(r,'keep','seal-or-swap',busy??(item.canKeep?null:'cannot-seal-original'),true,()=>vaultMutation('keep',item.id))
-        const loss=row('release:'+item.id,'release',{species:item.species,origin:item.origin==='unknown'?undefined:item.origin,reason:item.reason,
+        const loss=row('release:'+item.id,'release',{name:item.name,stars:item.stars,enhance:item.enhancement,species:item.species,origin:item.origin==='unknown'?undefined:item.origin,reason:item.reason,
           barriers:item.barriers.join(','),replacement:item.replacement,after:item.returns,unit:'relic-essence',irreversible:true,
           losesOriginal:item.id,releaseMode:item.releaseMode},item.id,item.species)
         add(loss,'release','release',busy??(item.barriers.length?item.reason??'protected-original':null),true,
@@ -265,7 +265,7 @@ export function create28(host:Host) {
           const shape:Shape=prior?{...prior.shape,payload}:
             {payload,trigger:carrier.triggers[0],aim:'origin',branches:0,hold:0,tether:false}
           const quote=quoteForge23(s,object.id,shape,'view-28',ids)
-          const r=row('thunder-fit:'+object.id+':'+label,'thunder',{mode:label,rite,
+          const r=row('thunder-fit:'+object.id+':'+label,'thunder',{mode:label,rite,ordinal:rite?t.rows.findIndex(r=>r.rite===rite)+1:undefined,
             before:prior?.sources.length??0,after:ids.length,unit:'thunder-sources',sourceIds:ids.join(','),
             trigger:shape.trigger,cost:0,herbCost:Object.entries(quote.cost).map(([id,n])=>id+':'+n).join(','),
             reason:quote.reason,finalDecline:false},object.id,object.species)
@@ -277,7 +277,7 @@ export function create28(host:Host) {
 
         for(const right of t.rows.filter(x=>!q.eventId||x.rite===q.eventId)){
           const r=row('thunder:'+object.id+':'+right.rite,'thunder',{
-            rite:right.rite,kind:right.kind,target:right.target,life:right.life,epoch:right.epoch,
+            ordinal:t.rows.indexOf(right)+1,rite:right.rite,kind:right.kind,target:right.target,life:right.life,epoch:right.epoch,
             choice:right.choice,installed:right.installed,effective:right.effective,undoable:right.undoable,owner:right.owner,
             cost:t.cost,essence:t.essence,unit:'spirit-stones',finalDecline:true},object.id,object.species)
           for(const op of ['refine','defer','decline','undo'] as const){

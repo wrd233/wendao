@@ -1,5 +1,6 @@
 import { useVisitedAssets } from '../layout/useVisitedAssets';
 import { BridgeView } from '../BridgeView';
+import { available } from '../bridge28';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { inkSynth } from '../../audio/inkSynth';
 import { qualityWays24, trainingPrice24 } from '../../engine/natalCraft/growth/training';
@@ -679,12 +680,13 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                   {o.bonded && !bound ? '曾结本命契。' : ''}
                   {scars.length ? '留痕 ' + scars.length + ' 道。' : ''}
                 </p>
-                {(['item','compare','vault','legacy','hunt'] as const).map(view=>
+                {(['item','compare','vault','legacy'] as const).map(view=>
                   <BridgeView key={view} q={{view,objectId:id}} onSelect={key=>{const x=book.items.find(i=>i.id===key);if(x)choose(x)}}/>)}
                 <Annals key={id} o={o} replay={replay} />
                 <button onClick={()=>open('归鞘')}>回看{nameOf(o)} · {mark(o)}</button>
-                <button aria-expanded={hunting} onClick={()=>hunt(!hunting)}>{hunting?'收起去处':'寻器与余位'}</button>
+                <button aria-expanded={hunting} onClick={()=>hunt(!hunting)}>{hunting?'收起详录':'寻器与余位'}</button>
                 <Suspense fallback={<p>正翻阅器谱…</p>}>
+                  {hunting && available('A') && <BridgeView q={{view:'hunt',objectId:id}}/>}
                   {hunting && <Routes piece={o}/>}
                   {owned && <Custody piece={o} quote={quote}/>}
                   {owned && !worn && current && <ThreeWays floor={scenario().floor} keeper={current} source={o} quote={quote}/>}

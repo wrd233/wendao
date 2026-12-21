@@ -1,13 +1,12 @@
 import {useEffect,useRef,useState} from 'react';
-import {available,open28,labels,views,facts,problem,needsConsent,request,type Action,type Bridge,type Lane,type Page,type Query,type Row} from './bridge28';
+import {available,open28,views,problem,needsConsent,request,type Action,type Bridge,type Lane,type Page,type Query,type Row} from './bridge28';
 import {SYSTEM_LABELS} from '../data/systems';
-import {RELIC_MAP} from '../data/relicsAndTechniques';
+import {actionTitle,price,readableRows,rowTitle} from './bridgeTerms28';
 import {useWorldStore} from '../store/worldStore';
 import {useSceneUi} from './layout/SceneUi';
 import type {SystemId} from '../types/game';
 
 const titles={next:'下一步',hunt:'寻宝',after:'此战所得',coach:'请教',item:'观器',compare:'试招',vault:'保管',thunder:'炼雷',legacy:'前尘'};
-const kinds:Record<string,string>={next:'去处',source:'来路',reward:'所得',coach:'提点',item:'器身',difference:'得失',protect:'保护',release:'处置',thunder:'雷痕',memory:'往事'};
 export function BridgeView({q,onSelect}:{q:Query;onSelect?:(id:string)=>void}){
   const lane:Lane=views.A.some(v=>v===q.view)?'A':'B';
   return available(lane)?<Shelf key={JSON.stringify(q)} lane={lane} initial={q} onSelect={onSelect}/>:null;
@@ -36,7 +35,7 @@ function Shelf({lane,initial,onSelect}:{lane:Lane;initial:Query;onSelect?:(id:st
     return ()=>{live=false};
   },[lane,q,epoch,open]);
   async function act(row:Row,a:Action){
-    if(lock.current||!page||!api)return;
+    if(!actionTitle(row,a)||lock.current||!page||!api)return;
     if(needsConsent(a,row)&&choice!==a){ask(a);return}
     lock.current=true;wait(true);
     try {
@@ -45,7 +44,7 @@ function Shelf({lane,initial,onSelect}:{lane:Lane;initial:Query;onSelect?:(id:st
       if(!result.ok){say(problem(result.reason));return}
       say('');
       const target=result.target as SystemId;
-      if(result.objectId && !target)onSelect?.(result.objectId);
+      if(result.objectId && result.objectId!==q.objectId && !target)onSelect?.(result.objectId);
       if(target&&Object.hasOwn(SYSTEM_LABELS,target)&&useWorldStore.getState().unlockedSystems.includes(target)){
         if(target==='combat' && Number.isSafeInteger(result.floor))memory.current.set('tower-foe',result.floor);
         if(result.objectId && target==='gear')memory.current.set('exact-original',result.objectId);
@@ -60,18 +59,32 @@ function Shelf({lane,initial,onSelect}:{lane:Lane;initial:Query;onSelect?:(id:st
       }
     }
   }
+  const rows=readableRows(page?.rows??[]);
+  function render(row:Row){
+    const identity=row.objectId?.match(/^r(\d+)$/)?.[1];
+    const suffix=identity?' · 第 '+identity+' 号':row.objectId?.startsWith('old:')?' · 旧藏':'';
+    return <div key={row.id} data-row28={row.kind}>
+      <strong>{rowTitle(row)}{['protect','release'].includes(row.kind)&&suffix}</strong>
+      {row.actions.map(a=>{
+        const label=actionTitle(row,a);
+        if(!label)return null;
+        const terms=price(row,a);
+        return <div key={a.id}>
+          {terms&&<small>{terms}</small>}
+          <button disabled={busy||!a.enabled} data-act28={a.kind} data-operation={a.operation} onClick={()=>act(row,a)}>
+            {choice===a?'确认':''}{label}{choice===a&&terms?' · '+terms:''}
+          </button>
+          {choice===a && <button disabled={busy} onClick={()=>ask(undefined)}>取消</button>}
+          {!a.enabled && <small>{problem(a.reason)}</small>}
+        </div>
+      })}
+    </div>
+  }
+  const compact=q.view==='hunt'&&rows.length>1;
   return <details data-bridge28={lane} onToggle={e=>toggle(e.currentTarget.open)}>
     <summary>{titles[q.view]}</summary>
-    {open && page?.rows.map(row=><div key={row.id} data-row28={row.kind}>
-      <strong>{kinds[row.kind]??'详情'} {row.itemId&&RELIC_MAP[row.itemId]?.name} {row.objectId}</strong>
-      {row.floor && <span>第 {row.floor} 层</span>}
-      {Object.entries(row.facts).filter(([k])=>Object.hasOwn(facts,k)).map(([k,v])=><p key={k}>{facts[k]}　{typeof v==='boolean'?v?'是':'否':k==='reason'?problem(String(v)):RELIC_MAP[String(v)]?.name??v}</p>)}
-      {row.actions.filter(a=>Object.hasOwn(labels,a.kind)).map(a=><div key={a.id}>
-        <button disabled={busy||!a.enabled} data-act28={a.kind} onClick={()=>act(row,a)}>{choice===a?'确认':''}{labels[a.kind]}</button>
-        {choice===a && <button disabled={busy} onClick={()=>ask(undefined)}>取消</button>}
-        {!a.enabled && <small>{problem(a.reason)}</small>}
-      </div>)}
-    </div>)}
+    {open && (compact?<>{render(rows[0])}<details><summary>其他来路（{rows.length-1}）</summary>{rows.slice(1).map(render)}</details></>:rows.map(render))}
+    {open && page&&!rows.length&&!message&&<small>暂无记录</small>}
     {message&&<p role="status">{message}</p>}
     {open && <button disabled={busy} onClick={()=>seek({...initial})}>重新查看</button>}
     {page?.nextCursor && <button disabled={busy} onClick={()=>seek({...initial,cursor:page.nextCursor})}>下一页</button>}

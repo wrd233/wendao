@@ -572,3 +572,8 @@
 .zz .blade:has(.regalia) .aspect-inscription {right:3%;top:30%;font-size:.91rem}
 .zz:not([data-page='归鞘']) .blade .aspect-inscription {display:none}
 .zz[data-page='雷痕'] article button {min-height:44px;min-width:58px}
+
+.zz [data-bridge28] summary { cursor:pointer; padding:.6rem 0; color:#dec48c }
+.zz [data-row28] { padding:.55rem 0; border-bottom:1px solid #b5c9b826; overflow-wrap:anywhere }
+.zz [data-row28] small { display:block; color:#adcec5; margin:.25rem 0 }
+.zz [data-row28] button { min-height:42px; height:auto; white-space:normal; margin:.15rem .3rem .15rem 0 }

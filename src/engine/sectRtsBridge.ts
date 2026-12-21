@@ -4,7 +4,7 @@ import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import { RTS_ARCHETYPE_DOCTRINE, RTS_DOCTRINE_AI, RTS_ROOT_DOCTRINE, RTS_TRAITS, daoAuthorities, rtsDaoPressure, rtsMap,
   type RtsAi, type RtsMapId, type RtsRoot, type RtsSideBuild, type RtsTrait } from '../data/sectRts';
 import { buildRelicEffectForState } from '../data/sectRtsRelics';
-import { REGULAR_RTS_MAPS } from '../data/sectRtsMaps';
+import type { REGULAR_RTS_MAPS } from '../data/regularBattlefields';
 import { RTS_DRILLS } from '../data/sectRtsDrills';
 import { RIVALS, RIVAL_BY_ID, RIVAL_STAGE_BY_ID, VEIN_RTS_OPPONENTS, type RtsRivalSect, type RtsRivalStageId } from '../data/sectRivals';
 import type { GameState } from '../types/game';

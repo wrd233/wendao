@@ -43,8 +43,26 @@ it('A integration: the new writer never reports a gacha prize, debits a stone or
  const d2=mount(initial);const ok=payments.draw(1,'stones');expect(ok.ok).toBe(true)
  expect(parseSave(d2.raw(),stamp)!.gacha.totalDraws).toBe(turn+1);expect(get().spiritStones).toBe(balance-300)
 })
-it('documents A baseline direct writer independently: it still publishes a failed draw to memory; no false report of end-to-end atomicity',()=>{
+it('live market never publishes a prize or charge when the primary write fails',()=>{
  const d=mount(),initial=d.raw(),balance=get().spiritStones;d.fail()
- expect(get().drawTreasurePool(1,'stones')).toHaveLength(1)
- expect(d.raw()).toBe(initial);expect(get().spiritStones).toBe(balance-300)
+ const turn=get().gacha.totalDraws
+ expect(get().drawTreasurePool(1,'stones')).toEqual([])
+ expect(get().gacha.totalDraws).toBe(turn)
+ expect(d.raw()).toBe(initial);expect(get().spiritStones).toBe(balance)
+})
+
+it('rejects a failed market exchange and publishes one result only after a successful retry',()=>{
+ const d=mount()
+ const full={...get().gacha,heavenShards:12}
+ store.setState({gacha:full})
+ const initial=d.raw()
+ d.fail()
+ expect(get().exchangeHeavenShards('technique','tech_taixu_heart')).toBeNull()
+ expect(get().gacha.heavenShards).toBe(12)
+ expect(d.raw()).toBe(initial)
+ const next=mount(initial)
+ store.setState({gacha:full})
+ expect(get().exchangeHeavenShards('technique','tech_taixu_heart')).toBeTruthy()
+ expect(parseSave(next.raw(),stamp)?.gacha.heavenShards).toBe(0)
+ expect(get().exchangeHeavenShards('technique','tech_taixu_heart')).toBeNull()
 })

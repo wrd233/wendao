@@ -6,7 +6,7 @@ export const views = {
 } as const;
 export type Lane=keyof typeof views;
 export type Query={view:typeof views[Lane][number];objectId?:string;floor?:number;eventId?:string;cursor?:string};
-export type Action={id:string;kind:string;enabled:boolean;reason?:string;confirm?:boolean};
+export type Action={operation?:string;id:string;kind:string;enabled:boolean;reason?:string;confirm?:boolean};
 export type Row={id:string;kind:string;objectId?:string;itemId?:string;floor?:number;facts:Record<string,string|number|boolean>;actions:Action[]};
 export type Page={revision:string;rows:Row[];nextCursor?:string};
 export type Reply={ok:boolean;reason?:string;target?:string;guide?:string;objectId?:string;floor?:number};
@@ -25,7 +25,7 @@ export async function open28(lane:Lane) {
   return mod.create28(host.useGameStore);
 }
 export const labels:Record<string,string>={
-  navigate:'前往',track:'追寻',retry:'原敌再战',preview:'查看得失',try:'同敌试演',keep:'保留原装',undo:'换回',
+  navigate:'前往',track:'追寻',retry:'原敌再战',preview:'查看得失',try:'同敌试演',keep:'依操作确认',undo:'换回',
   protect:'保护',unprotect:'解除保护',release:'释放原件',refine:'炼化此雷',defer:'暂缓',decline:'舍弃此雷',
 };
 export const facts:Record<string,string>={
@@ -33,7 +33,7 @@ export const facts:Record<string,string>={
   species:'器物',aspect:'异相',origin:'来历',before:'原先',after:'之后',unit:'单位',protected:'保护',capacity:'容量',used:'已用',remaining:'余下',
 };
 export function problem(code?:string) {
-  return ({stale:'情况有变，请重新查看。',busy:'正在处理上一件事，稍后再试。','save-failed':'未能保存，请查看存档后重试。',
+  return ({'stale-revision':'情况有变，请重新查看。','write-not-committed':'未能保存，未执行。','battle-active':'请先结束战斗。','manual-input-required':'需亲自出手取胜。','gate-locked':'尚未打到这一层。','entitlement-exhausted':'这份首奖已经拿过。','scene-locked':'此处尚未开放。','in-custody':'此物正在封存。','patrol-still-working':'巡守进度不足。','no-witnessed-frontier-loss':'当前层尚无败绩。',stale:'情况有变，请重新查看。',busy:'正在处理上一件事，稍后再试。','save-failed':'未能保存，请查看存档后重试。',
     materials:'材料不足，展开详情查看缺口。','original-capacity':'行囊已满，请先查看保管详情。'} as Record<string,string>)[code??'']||'暂时办不了，请查看详情。';
 }
 export function needsConsent(a:Action,r:Row){

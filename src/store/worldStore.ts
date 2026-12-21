@@ -85,7 +85,8 @@ import { buildCaveCell, captureCaveBlueprint, restoreCaveBlueprint } from '../en
 import { advanceAscension, buyImmortalTalent, completeAscension, guardAscension, recordAbyssProgress, returnToMortalRealm,
   rollUpperRelic, startAscension, validEpochInheritance } from '../engine/ascensionEngine';
 import { addSchoolBazaarSlot, buyBazaarSlot, createBazaarState, rerollBazaar, syncTycoonOddity, toggleLockBazaarSlot } from '../engine/bazaarEngine';
-import { drawTreasurePool, exchangeHeavenShards, setTreasureUp } from '../engine/gachaEngine';
+import { createVaultPayments28 } from './natalCraft/vault28';
+import { setTreasureUp } from '../engine/gachaEngine';
 import { tendCave, type CaveCareAction, infusionCost, canPlantHerb, herbSeedPrice } from '../engine/farmEngine';
 import { planCaveTemplate, type CaveTemplateId } from '../engine/caveAdvisor';
 import { caveOccupants, cavePositionKey, expandCave, moveCaveFootprint, withPlacement } from '../engine/caveFootprint';
@@ -613,6 +614,7 @@ function questRewardActions(get: () => Session, set: (patch: Partial<Session>) =
   };
 }
 const store = create<Session>((set, get) => {
+  const payments = createVaultPayments28({getState:get});
   function persistWorld(): true {
     get().saveNow();
     return true;
@@ -1030,11 +1032,8 @@ const store = create<Session>((set, get) => {
   },
 
   drawTreasurePool: (count, currency) => {
-    const draw = drawTreasurePool(get(), count, currency);
-    if (!draw) return [];
-    set(draw.nextState);
-    persistWorld();
-    return draw.items;
+    const receipt = payments.draw(count, currency);
+    return receipt.ok ? receipt.result : [];
   },
 
   setTreasureUp: (kind, id) => {
@@ -1042,11 +1041,8 @@ const store = create<Session>((set, get) => {
   },
 
   exchangeHeavenShards: (kind, id) => {
-    const exchange = exchangeHeavenShards(get(), kind, id);
-    if (!exchange) return null;
-    set(exchange.nextState);
-    persistWorld();
-    return exchange.result;
+    const receipt = payments.exchange(kind, id);
+    return receipt.ok ? receipt.result : null;
   },
 
   toggleSound: () => {
