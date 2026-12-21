@@ -32,6 +32,8 @@ function prepare(s: ArenaState, kind: BattlePart, at: number) {
   const tip = offset(origin, aim, 8)
   s.windup = { at, kind, [K_origin]: origin, aim }
   if (kind === '去') s[K_sword] = { from: origin, tip }
+  // prepare consumes aim before contact. Remember it only on this flight.
+  if (s.flow.waves > 1 && s.sword && p.aim && (kind === '去' || kind === '回')) Object.assign(s.sword, { aimed: true })
   if (kind === '回' && s[K_sword] && p.aim) {
     const start = s[K_sword].from
     s[K_sword].from = bounded(offset(start, toward(start, p.aim), Math_min(.72, distance(start, p.aim))))
@@ -47,9 +49,29 @@ function sword(s: ArenaState, live: ArenaEnemy[], kind: '去' | '回') {
   if (!s[K_sword]) return []
   const { from, tip } = s[K_sword]
   const length = s.tick < s.dragonUntil ? 6 : 3 + (s[K_setup][K_formTraits]?.[K_sword].pierce ?? 0)
-  const line = nearest(from, live)[K_filter](e => inLane(e, from, tip, .65, extra(e)))[K_slice](0, length)
+  let line = nearest(from, live)[K_filter](e => inLane(e, from, tip, .65, extra(e)))[K_slice](0, length)
   const back = kind === '回'
-  cue(s, kind, back ? tip : from, back ? from : tip, .65)
+  let end = from
+  if (back && s.flow.waves > 1 && s.mode === 'auto' && !s.player.aim && !('aimed' in s.sword)
+    && !line.length && live.length) {
+    const base = toward(tip, from), span = Math_max(1, distance(tip, from))
+    let best: ArenaEnemy | undefined
+    let cosine = Math_cos(25 * Math_PI / 180), range = Infinity
+    for (const e of live) {
+      const d = distance(tip, e)
+      if (d > span + extra(e) + .65) continue
+      const c = dot(base, toward(tip, e))
+      if (c < cosine || (c === cosine && (d > range || (d === range && best && e.id > best.id)))) continue
+      best = e
+      cosine = c
+      range = d
+    }
+    if (best) {
+      end = bounded(offset(tip, toward(tip, best), span))
+      line = nearest(end, live).filter(e => inLane(e, tip, end, .65, extra(e))).slice(0, length)
+    }
+  }
+  cue(s, kind, back ? tip : from, back ? end : tip, .65)
   if (back) s[K_sword] = undefined
   return weighted(back ? line.reverse() : line, [100, 85, 70, 60, 55, 45])
 }

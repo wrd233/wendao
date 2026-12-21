@@ -84,4 +84,5 @@
 | **文档 2** | `docs/design/02-mode-taxonomy.md` | 全模式细粒度分类目录（主体验 / 主养成 / 混合，细化到所有子养成系统与推塔汇流口） | ✅ 已生成 |
 | **文档 3** | `docs/design/03-disclosure-topology-and-onboarding.md` | 渐进式披露拓扑图（含机器可读 JSON）+ 逐模式自然登场契机、初见剧情与教学指引 | ✅ 已生成 |
 | **文档 4** | `docs/design/04-tower-pacing-weapons-and-governance.md` | 推塔心跳与破境质变基准、怪物逐域演化与武器分化进化基准、多 Agent 防过载验收规约 | ✅ 已生成 |
+| **文档 4a** | [锁妖塔核心玩法设计案](04a-tower-combat-weapons-and-pacing-design.md) | 放置心跳、怪物演化与武器进化 | ✅ 已定稿 |
 | **附录调研** | `docs/design/05-next-step-optimization-research.md` | 面向文档 2、3、4 的深度自审调研与下一步优化完善建议 | ✅ 已生成 |

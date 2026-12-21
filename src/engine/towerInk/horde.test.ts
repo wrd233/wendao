@@ -26,18 +26,18 @@ function durable(floor: number, load: Load): InkSetup {
   return setup
 }
 
-describe('四潮和一道王关', () => {
-  it.each([[1, 24], [2, 28], [3, 32], [4, 36]])('第 %i 层的总血只拆一次，未入场者不能受击', (floor, count) => {
+describe('分潮和一道王关', () => {
+  it.each([[1, 6, 3, 2], [2, 8, 4, 2], [3, 10, 5, 2], [4, 12, 4, 3]])('第 %i 层的总血只拆一次，未入场者不能受击', (floor, count, opening, waves) => {
     const setup = scene(floor)
     const s = createArena(setup)
     expect(s.enemies).toHaveLength(count)
-    expect(s.enemies.filter(e => !e.spawnTick)).toHaveLength(6)
+    expect(s.enemies.filter(e => !e.spawnTick)).toHaveLength(opening)
     expect(new Set(s.enemies.map(e => e.id)).size).toBe(count)
-    expect(new Set(s.enemies.map(e => e.role))).toEqual(new Set(['追', '挡', '射']))
-    expect(s.enemies.reduce((n, e) => n + e.hp, 0)).toBeCloseTo(setup.enemy.hp, 6)
+    expect(new Set(s.enemies.map(e => e.role))).toEqual(new Set(['追', '挡', '射'].slice(0, floor)))
+    expect(s.enemies.reduce((n, e) => n + e.hp, 0)).toBe(setup.enemy.hp)
     stepArena(s, ARENA_LIMIT)
     expect(s.status).toBe('win')
-    expect(s.flow).toMatchObject({ kills: count, picked: count, wave: 4, waves: 4 })
+    expect(s.flow).toMatchObject({ kills: count, picked: count, wave: waves, waves })
     for (const hit of s.log) {
       if (hit.target) expect(s.enemies[hit.target - 1].spawnTick).toBeLessThanOrEqual(hit.tick)
     }
@@ -117,7 +117,7 @@ describe('战印相牵不自启', () => {
     const tidal = stepArena(createArena(scene(3, { venom: 2 }, 'gu')), ARENA_LIMIT)
     expect(tidal.poisonBurst).toBe(true)
     expect(damage(tidal, '毒爆').length).toBeGreaterThan(0)
-    expect(tidal.flow.kills).toBe(32)
+    expect(tidal.flow.kills).toBe(10)
     expect(tidal.log.length).toBeLessThan(800)
   })
 
@@ -207,8 +207,8 @@ describe('实穿复盘 · 收紧空场、把判断留给人', () => {
         gap = !enemy && s.status === 'running' ? gap + 1 : 0
         maxGap = Math.max(maxGap, gap)
       }
-      expect(maxGap).toBeLessThanOrEqual(12)
-      expect(openings.size).toBe(4)
+      expect(maxGap).toBeLessThanOrEqual(6)
+      expect(openings.size).toBe(floor === 4 ? 3 : 2)
       const result = inkResult(s)
       expect(result.won).toBe(true)
       expect(result).toEqual(runInkDuel(setup))

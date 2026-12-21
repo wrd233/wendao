@@ -323,12 +323,12 @@ describe('真器试刀：不替换战局数值，也不由测试直接点亮战�
     [sword, box, 'sword', ['分剑', '链雷', '虚空剑']],
     [sabre, vial, 'blade', ['毒雾', '毒爆', '金钟']],
     [sword, 'relic_star_cannon', 'sword', ['星环', '星阵', '分剑']],
-  ] as const)('%s 搭配 %s：三种实伤都出现，四潮拾珠、破王、复演同果', (weapon, artifact, form, expected) => {
+  ] as const)('%s 搭配 %s：三种实伤都出现，分潮拾珠、破王、复演同果', (weapon, artifact, form, expected) => {
     const state = wear(weapon, artifact);
     const plan = { form, stance: 'A', auto: true } as const;
     const hits = new Set<string>();
     let previous: InkCarry | undefined;
-    for (const [index, beads] of [24, 28, 32, 36, 0].entries()) {
+    for (const [index, beads] of [6, 8, 10, 12, 0].entries()) {
       const setup = makeHordeSetup(state, plan, index + 1, undefined, previous);
       const arena = createArena(setup);
       if (index === 4) {
@@ -354,7 +354,7 @@ describe('真器试刀：不替换战局数值，也不由测试直接点亮战�
     const sameBlade = { ...s, relicInscriptions: { [id]: etch('storm_etch') } };
     const play = (state: GameState) => stepArena(createArena(makeHordeSetup(state, {
       form: 'sword', stance: 'A', auto: true,
-    }, 1)), ARENA_LIMIT);
+    }, 4)), ARENA_LIMIT);
     const a = play(s);
     const b = play(sameBlade);
     expect(a.setup.player).toEqual(b.setup.player);

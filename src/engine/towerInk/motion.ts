@@ -191,9 +191,13 @@ function telegraph(s: ArenaState, e: ArenaEnemy) {
 }
 
 export function moveEnemies(s: ArenaState) {
-  const live = active(s)
+  const live = s.flow.waves > 1 ? s.enemies : active(s)
   const speed = s[K_setup][K_enemy].speed
+  const cap = s.setup.floor <= 3 ? 1 : s.setup.floor <= 15 ? 2 : 3
+  let wolves = 0
   for (const e of live) {
+    if (e.hp <= 0 || e.spawnTick > s.tick) continue
+    const slot = e.role === '追' ? ++wolves : 0
     if (e.wave && e.wave > s.flow.wave) s.flow.wave = e.wave
     if (e[K_openUntil] && e[K_openUntil] <= s.tick) {
       e[K_poise] = e.maxPoise
@@ -202,7 +206,7 @@ export function moveEnemies(s: ArenaState) {
     if (s.tick < s.frozenUntil) { e[K_nextCast]++; continue }
     const age = s.tick - e[K_spawnTick]
     if (age && e.role !== '王' && s.flow.waves > 1) {
-      tideStep(s, e, live, age, speed)
+      tideStep(s, e, live, age, speed, slot)
     } else if (age && e.role !== '王') {
       const [range, gait] = { 追: [1, 2.4], 挡: [2, 1.2], 射: [4, 1.6] }[e.role]
       const stride = gait * speed / 120
@@ -220,11 +224,11 @@ export function moveEnemies(s: ArenaState) {
     }
     if (s.tick < e[K_nextCast] || (e.role !== '王' && e[K_openUntil] > s.tick)) continue
     // Make a white edge readable even with three squads on the paper.
-    if (s.flow.waves > 1 && s[K_hazards][K_length] >= 4) {
-      e[K_nextCast] = s.tick + 24 + (e.id % 6) * 3
+    if (s.flow.waves > 1 && s[K_hazards][K_length] >= cap) {
+      e[K_nextCast] = s.tick + 24 + (e.id % 6) * 4
       continue
     }
-    if (e.role !== '王' && e.id === 1 + Math_floor(s.tick / 240) % 6) {
+    if (s.flow.waves === 1 && e.role !== '王' && e.id === 1 + Math_floor(s.tick / 240) % 6) {
       Object_assign(e, bounded(offset(e, clockwise(toward(s[K_player], e)), .5)))
       e.markUntil = s.tick + 72
     }
@@ -235,31 +239,33 @@ export function moveEnemies(s: ArenaState) {
 // Front runners streak in; the sentry stands between them and the caster.
 // Keep feet apart with a small tangential slide, never a .6-step teleport.
 // Use scalars here: in a dense tide this path runs 36 × 120 times a second.
-function tideStep(s: ArenaState, e: ArenaEnemy, live: ArenaEnemy[], age: number, speed: number) {
+function tideStep(s: ArenaState, e: ArenaEnemy, live: ArenaEnemy[], age: number, speed: number, slot: number) {
   const { x, y, id, radius } = e
   const dx = s.player.x - x, dy = s.player.y - y
   const d = Math.sqrt(dx * dx + dy * dy) || 1
-  const gait = e.role === '追' ? (age < 96 ? 5.6 : 3.9) : e.role === '挡' ? 2.75 : 3.3
+  const gait = e.role === '追' ? (age < 96 ? 5.6 : 3.9) : e.role === '挡' ? 2.75 : d < 4.3 ? 1.6 : 3.3
   const pace = gait * speed / 120
-  const reach = e.role === '追' ? .9 + .08 * (id % 5) : e.role === '挡' ? 1.87 : 3.05
+  const inner = slot > 0 && slot <= 2
+  const reach = inner ? 1.2 : slot ? 2.55 : e.role === '挡' ? 2.35 : 4.3
   const drive = clamp(d - reach, pace) / d
-  let u = dx * drive, v = dy * drive
-  const turn = (id % 2 ? 1 : -1) * .36 * pace / d
-  for (let i=0, n=live.length;i<n;i++) {
+  const orbit = slot > 2 ? (slot % 2 ? 1 : -1) * .28 * pace / d : 0
+  let u = dx * drive - dy * orbit, v = dy * drive + dx * orbit
+  for (let i = 0; i < live.length; i++) {
     const peer = live[i]
-    if (peer.id === id) continue
+    if (peer.id === id || peer.hp <= 0 || peer.spawnTick > s.tick) continue
     const ax = x - peer.x, ay = y - peer.y
-    const r = radius + peer.radius + .23
+    const r = peer.role !== e.role ? radius + peer.radius + .27
+      : e.role === '射' ? 1.65 : inner ? 1.3 : 1.1
     const span = ax * ax + ay * ay
     if (span >= r * r) continue
-    const distance = Math.sqrt(span) || .0001
-    const pressure = .065 * (r - distance) / distance
-    u += ax * pressure
-    v += ay * pressure
-    if (peer.id < id) {
-      u -= dy * turn
-      v += dx * turn
-    }
+    // Resolve crowding along the tangent so neighbours spread into
+    // distinct angles instead of pushing the back rank into the centre.
+    const cross = dx * ay - dy * ax
+    const sign = cross === 0 ? (id < peer.id ? -1 : 1) : Math.sign(cross)
+    const pressure = peer.role === '挡' && e.role === '挡' ? .6 : .15
+    const slide = sign * pressure * (r - Math.sqrt(span)) / d
+    u -= dy * slide
+    v += dx * slide
   }
   const k = Math.min(1, pace * 1.2 / (Math.sqrt(u * u + v * v) || 1))
   e.x = clamp(x + u * k, 9.15)
