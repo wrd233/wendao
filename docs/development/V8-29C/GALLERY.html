@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从初见到换剑 · 实拍对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:3vw;max-width:1640px;background:#091418;color:#d6e9df;font:16px/1.65 system-ui}h1,h2{font:normal 1.85rem serif;letter-spacing:.12em;color:#f0cd99;margin-bottom:8px}h2{font-size:1.4rem}a,small{color:#95d4c3}nav{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:18px 0}button,select{background:#102428;color:#f1d49f;min-height:44px;font-size:1rem;border:1px solid #b3946266;padding:0 .8rem;border-radius:4px}main{display:flex;gap:1vw;align-items:start;flex-wrap:wrap}figure{margin:0;flex:1 1 235px;max-width:390px}body.wide figure{flex-basis:48%;max-width:800px}img{width:100%;display:block;margin:.5em auto}p{max-width:65em}summary{padding:1em 0;color:#efcd94}a:hover{color:#fff}
+</style>
+<h1>从初见到换剑</h1>
+<small>问鼎长生录　·　冻结版与候选版实拍　／　选图可看原尺寸</small>
+<nav><select aria-label="设备" id="device"><option value="phone">手机触控</option><option value="desktop">桌面</option></select><select aria-label="实玩节点" id="moment"></select><button id="prev">上一帧</button><button id="next">下一帧</button></nav>
+<main></main><p id="note"></p>
+<details><summary>核对教学与付款</summary><nav id="more"></nav></details>
+<p><a href="art/atlas.png">32 件小图与灰阶对照</a>　<a href="metrics.json">逐帧字量、焦点与操作数</a>　<a href="evidence/receipts.json">原件操作回执</a></p>
+<script>
+const seq='home初见 qi吐纳 node冲穴 opened开穴后 back归山 tower塔前 fight实战 five五层战果 compare换装比较 same同敌试演 slow慢放 key关键一击 decision抉择 retry复战 result复战结果 manual切至亲控 manualOutcome战败 review复盘 manualRetry同敌再试 manualAgain再战结果 homeAgain再归山 quests仙途录 reloaded刷新'.split(' ').map(x=>x.match(/^([a-zA-Z]+)(.+)$/).slice(1))
+const notes={qi:'首口以后看仙途签。灵海穴还差多少灵气，随实际聚气更新。',node:'开穴要花多少灵气，冲开后会有什么变化。',tower:'留意入塔按钮上的控制方式，第二轮加入了可跳过的拆招演练。',five:'第 4 层丝剑和第 5 层重刀都已入袋，先选想看的那件。',same:'同一个对手，比较耗时、受击和余血。此时仍穿着原装。',review:'推演完成后收起通用提示，保留敌人余血与唯一建议。',manual:'展开备战后选本人亲控，记录一次败战供后续复盘。'}
+const picker=document.querySelector('#moment'),device=document.querySelector('#device')
+for(const [key,label] of seq)picker.add(new Option(label,key))
+function render(){
+ document.body.className=device.value==='desktop'?'wide':''
+ const main=document.querySelector('main');main.replaceChildren()
+ for(const [path,label] of [['base','冻结版'],['one-replay','第一轮复走'],['two','第二轮'],['final','交付版']]){
+  const url='evidence/'+path+'/'+device.value+'-'+picker.value+'.jpg'
+  const f=document.createElement('figure')
+  f.innerHTML='<figcaption>'+label+'</figcaption><a target="_blank" href="'+url+'"><img alt="'+label+' '+picker.selectedOptions[0].text+'" src="'+url+'"></a>'
+  main.append(f)
+ }
+ document.querySelector('#note').textContent=notes[picker.value]||'两端独立新档，画面时刻随真实操作略有差异。'
+ const more=document.querySelector('#more');more.replaceChildren()
+ for(const [key,label] of [['sword/DEV-look-enemy','问剑读招'],['sword/DEV-real-hit','首次出牌'],['before/DEV-confirm','旧报价'],['after/DEV-confirm','温养报价'],['after/DEV-paid','温养回执'],['writer/DEV-burst','三连按'],['writer/DEV-quota','写入失败'],['workshop/DEV-equip-trial','同敌分锋'],['workshop/DEV-equip-paid','换上'],['workshop/DEV-equip-return','换回'],['workshop/DEV-borrow-price','借招'],['workshop/DEV-shape-price','分锋'],['workshop/DEV-thunder0-price','雷痕暂缓'],['failed/insets/guard','安全区修前'],['insets/320/guard','320 修后'],['insets/390/guard','390 修后'],['drill/W-arc','红弧'],['drill/W-tip','白尖'],['drill/W-hand','接管'],['drill/W-dash','极闪'],['drill/W-guard','化解'],['late/full-route','满仓'],['late/detour-recovered','寻回丝剑']]){
+  const a=document.createElement('a');a.href='evidence/'+key.replace('DEV',device.value).replace('W',device.value==='phone'?390:1280)+'.jpg';a.textContent=label;a.target='_blank';more.append(a)
+ }
+}
+function step(n){picker.selectedIndex=(picker.selectedIndex+n+seq.length)%seq.length;render()}
+picker.value='tower';picker.onchange=device.onchange=render;document.querySelector('#prev').onclick=()=>step(-1);document.querySelector('#next').onclick=()=>step(1);render()
+</script></html>

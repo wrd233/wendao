@@ -1,3 +1,4 @@
+import { ItemMark } from '../ItemMark';
 import {journey} from '../journeySession';
 import { useOpening, patchOpening } from '../opening';
 import { trialFor, TrialReading, useTrial } from './tower/Trial';
@@ -1018,6 +1019,7 @@ export function GearPanel() {
           title={technique.name}
           eyebrow={`${techRank ? `${RANK_NAMES[techRank]} · ` : ''}${ARCHETYPE_LABEL[technique.archetype]}`}
         >
+          <ItemMark kind="technique" interactive id={technique.id} size={36}/>
           {showCombos && <TechniqueSignature state={state} id={technique.id} compare/>}
           <div className="sheet-actions">
             <button

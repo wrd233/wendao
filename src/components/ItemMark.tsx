@@ -72,6 +72,7 @@ const terms: Record<string, string> = {
 function describe(keys: readonly string[]) {
   return [...new Set(keys.map((k) => terms[k.split(':')[0]]).filter(Boolean))].join('、');
 }
+const manuals=import.meta.glob<string>('../assets/v8-29c/*.svg',{query:'?url&no-inline',import:'default'});
 const signs = import.meta.glob<string>('../assets/v8-28c/*.svg',{query:'?url&no-inline',import:'default'});
 type Props = {
   id: string;
@@ -90,7 +91,7 @@ export function ItemMark({
   interactive = false,
 }: Props) {
   const item = getItemIdentity(kind, id);
-  const compact=signs['../assets/v8-28c/'+id+'.svg'];
+  const compact=kind==='technique'?manuals['../assets/v8-29c/'+id+'.svg']:signs['../assets/v8-28c/'+id+'.svg'];
   const key = typeof compact==='function' && (kind!=='relic' || size<=40) ? 'sign:'+id : (item?.artKey ?? null);
   const [art, setArt] = useState<{artKey:string;url:string}|null>(null);
   const dialog = useRef<HTMLDialogElement>(null);

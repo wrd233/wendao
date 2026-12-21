@@ -5,7 +5,7 @@ import { REALMS } from '../data/realms';
 
 const actions: Partial<Record<NextReason,string>> = {
   'first-breath': '点一下「吐纳引气」',
-  'gather-for-node': '吐纳，攒足开穴的灵气',
+  'gather-for-node': '再吐纳一口',
   'open-node': '冲开一处穴位',
   'try-tower': '登塔，试试身手',
   'compare-gear': '看看两件法宝的得失',
@@ -53,14 +53,22 @@ export function titleFor(d: NextDecision) {
     STORY_GOAL_DETAILS[id as keyof typeof STORY_GOAL_DETAILS]?.title)) ?? (d.system && SYSTEM_LABELS[d.system]) ?? '继续修行';
 }
 
-export function detailFor(d: NextDecision) {
+export function detailFor(d: NextDecision, qi?:number) {
+  if (d.reason==='mastered-no-record')return '补记本章，已学的功夫照常可用';
+  if (d.reason==='gather-for-node' && qi!==undefined) {
+    const first=MERIDIAN_NODES.find(n=>n.id==='qi_1');
+    if(first && first.qiCost>qi)return first.name+'还差 '+Math.ceil(first.qiCost-qi)+' 灵气';
+  }
   const need = d.requirement;
   if (need?.id === 'realm') return '修至' + REALMS[need.progress.required].name;
   if (need?.id === 'tower') return '还差 ' + need.progress.gap + ' 层';
   if (need?.id === 'qi') return '还差 ' + formatNumber(Math.ceil(need.progress.gap)) + ' 灵气';
   if (need?.id === 'dao-proof') return '剑、丹、阵任选一道';
   if (d.reason === 'first-breath') return '灵气可用来冲开穴位';
-  if (d.reason === 'open-node') return '聚气会更快';
+  if (d.reason === 'open-node') {
+    const node=MERIDIAN_NODES.find(n=>n.id===d.entityId);
+    return node ? '用 '+node.qiCost+' 灵气，'+(node.id==='qi_1'?'每息聚气更快':node.description) : '';
+  }
   if (d.reason === 'try-tower') return '击退群妖，找件趁手的法宝';
   if (d.reason === 'compare-gear') return '先看变化，再决定换不换';
   if (d.reason === 'chapter-choice') return '只选一份，领取后迎战宿敌';

@@ -20,7 +20,7 @@
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
-.ink-pad[data-pad=duel] { position: absolute; inset: auto 0 0; }
+.ink-pad[data-pad=duel] { position: absolute; inset: auto 0 env(safe-area-inset-bottom, 0px); }
 .ink-pad[data-pad=dream] { grid-row: 3; }
 .ink-pad[inert] { opacity: .45; pointer-events: none; }
 .ink-pad, .ink-pad button[data-ink], .ti-stage canvas, .dream-field canvas {
@@ -262,4 +262,8 @@
   .ink-stick[data-active=false] :is(.ink-plate,.ink-thumb) { transition: transform .16s cubic-bezier(.17,.83,.39,1.18); }
   .ink-stick[data-active=false] .ink-bearing { transition: opacity .1s, transform 0s .1s; }
   .ink-pad { transition: opacity .16s; }
+}
+.ink-arc [data-hot=true][data-ready=true]:is([data-ink=guard],[data-ink=dash])::after {
+  content:'此刻';position:absolute;bottom:100%;left:50%;transform:translateX(-50%);color:#ffe3a6;
+  font:600 .8rem/1.4 serif;white-space:nowrap;text-shadow:0 1px 3px #000;pointer-events:none
 }

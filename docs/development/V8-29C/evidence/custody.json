@@ -1,0 +1,88 @@
+[
+  {
+    "scenario": "pair",
+    "objectId": "r1",
+    "label": "封存此物",
+    "terms": "封存后暂不可用，跨世不保留真身",
+    "source": "fa398aa3ac28b1bfbccdb79fd15811163260b1740c4096cd92c33b6dda57dd28",
+    "held": 511,
+    "essence": 11
+  },
+  {
+    "scenario": "pair",
+    "objectId": "r2",
+    "label": "预留第二件封存位",
+    "terms": "双件战果入账时才封存",
+    "source": "fa398aa3ac28b1bfbccdb79fd15811163260b1740c4096cd92c33b6dda57dd28",
+    "floor": 5,
+    "held": 511,
+    "essence": 11
+  },
+  {
+    "scenario": "pair",
+    "objectId": "r2",
+    "label": "撤销预留",
+    "terms": "",
+    "source": "fa398aa3ac28b1bfbccdb79fd15811163260b1740c4096cd92c33b6dda57dd28",
+    "floor": 5,
+    "held": 511,
+    "essence": 11
+  },
+  {
+    "scenario": "pair",
+    "objectId": "r1",
+    "label": "取回封存物",
+    "terms": "",
+    "source": "fa398aa3ac28b1bfbccdb79fd15811163260b1740c4096cd92c33b6dda57dd28",
+    "floor": 5,
+    "held": 512,
+    "essence": 11
+  },
+  {
+    "scenario": "swap",
+    "objectId": "r1",
+    "label": "封存此物",
+    "terms": "封存后暂不可用，跨世不保留真身",
+    "source": "b7358484977672480bb7dfdd32e7a56d77049a3a844c764bbcd1ba4de59eab77",
+    "held": 511,
+    "essence": 11
+  },
+  {
+    "scenario": "swap",
+    "objectId": "r2",
+    "label": "取回旧物并换存",
+    "terms": "封存后暂不可用，跨世不保留真身",
+    "source": "b7358484977672480bb7dfdd32e7a56d77049a3a844c764bbcd1ba4de59eab77",
+    "prior": "r1",
+    "held": 511,
+    "essence": 11
+  },
+  {
+    "scenario": "swap",
+    "objectId": "r2",
+    "label": "取回封存物",
+    "terms": "",
+    "source": "b7358484977672480bb7dfdd32e7a56d77049a3a844c764bbcd1ba4de59eab77",
+    "prior": "r2",
+    "held": 512,
+    "essence": 11
+  },
+  {
+    "scenario": "retire",
+    "objectId": "r1",
+    "label": "允许退藏",
+    "terms": "",
+    "source": "4c2cc22ac158e36c16b352e492388b39e82d3dc2bc6a09805b99bc76aaf58b24",
+    "held": 21,
+    "essence": 11
+  },
+  {
+    "scenario": "retire",
+    "objectId": "r1",
+    "label": "永久舍去此物",
+    "terms": "舍去后无法找回，得 0 器魄",
+    "source": "4c2cc22ac158e36c16b352e492388b39e82d3dc2bc6a09805b99bc76aaf58b24",
+    "held": 20,
+    "essence": 11
+  }
+]

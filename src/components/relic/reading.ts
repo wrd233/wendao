@@ -27,12 +27,12 @@ export function source(o: Piece) {
     (
       {
         tower: /^\d+$/.test(where) ? '锁妖塔第 '+where+' 层' : '锁妖塔 · 层数未知',
-        smith: '炉铸 · 第 ' + n + ' 炉',
+        smith: n && /^\d+$/.test(n) ? '炉铸 · 第 ' + n + ' 炉' : '炉铸',
         arena: '擂台',
         sweep: '扫荡',
         'pupil-gift': '师徒相赠',
       } as Record<string, string>
-    )[key] ?? '来源未知'
+    )[key] ?? ''
   );
 }
 export const stateOf = (o: Piece) =>

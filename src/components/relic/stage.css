@@ -577,3 +577,27 @@
 .zz [data-row28] { padding:.55rem 0; border-bottom:1px solid #b5c9b826; overflow-wrap:anywhere }
 .zz [data-row28] small { display:block; color:#adcec5; margin:.25rem 0 }
 .zz [data-row28] button { min-height:42px; height:auto; white-space:normal; margin:.15rem .3rem .15rem 0 }
+.zz [data-row28] .payment,.zz [data-act28=release],.zz [data-act28=decline] {color:#ffad95}
+.zz [data-row28] strong {color:#eed39f;font:1.05rem/1.65 var(--font-display)}
+.zz [data-row28] p {color:#a1ded1}
+.zz [data-row28][data-armed=true] {background:linear-gradient(110deg,#5236266b,transparent);padding:1rem;border-left:2px solid #ca905b}
+.zz [data-armed=true] button[data-act28] {display:block;margin-top:1rem;max-width:100%;padding:.7rem;line-height:1.6;color:#ffd6a4}
+.zz .workshop-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,32rem);margin:.6rem auto;border-block:1px solid #b9ad762f}
+.zz .workshop-links:has(details[open]) {display:block}
+.zz .workshop-links:has(details[open]) > details:not([open]) {display:none}
+.zz .workshop-links > details > summary {font:1rem/1.5 var(--font-display);min-height:44px}
+.zz .workshop-links > details[open] > summary::after {content:'　收起';font:.78rem serif;color:#8fb9a9}
+.zz .trace-ring {display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:.35rem;max-width:28rem;margin:1rem auto}
+.zz .trace-ring button {display:grid;place-items:center;padding:.3rem .1rem;border:0;color:#a0bab1}
+.zz .trace-ring b {font:1.3rem var(--font-display);color:#ecd39d}
+.zz .trace-ring button[aria-pressed=true] {outline:1px solid #ddb571;background:radial-gradient(#d2ad682e,transparent);color:#ffdc9d}
+.zz .trace-ring small {font-size:.78rem}
+.zz article:has([data-bridge28][open]) .trace-choices {display:none}
+.zz [data-row28=release] {margin-top:1rem;border-top:1px solid #bc6951}
+
+/* Keep native alternatives reachable without stacking duplicate controls under a quote. */
+.zz:has(.workshop-links > details[open]) :is(.three-ways,[data-custody],.hunt-opener) {display:none}
+.zz .trial-lines {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;max-width:30rem;margin:.6rem auto;text-align:center;font:.88rem/1.5 system-ui;font-variant-numeric:tabular-nums}
+.zz .trial-lines > span {border-top:1px solid #d9c08c61}
+.zz .trial-lines b {color:#efd197;font-weight:500}
+.zz .trial-lines em {color:#f39c8a;font-style:normal}

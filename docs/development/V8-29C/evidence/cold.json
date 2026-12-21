@@ -1,0 +1,155 @@
+{
+  "baseline": {
+    "files": [
+      {
+        "name": "index.html",
+        "bytes": 8130,
+        "gzip": 3015,
+        "brotli": 2530
+      },
+      {
+        "name": "assets/index-DySf4SoD.js",
+        "bytes": 2233,
+        "gzip": 1228,
+        "brotli": 1001
+      },
+      {
+        "name": "assets/preload-helper-Bj79fh9f.js",
+        "bytes": 1137,
+        "gzip": 649,
+        "brotli": 532
+      },
+      {
+        "name": "assets/saveKey-Cmbt9HjK.js",
+        "bytes": 52,
+        "gzip": 72,
+        "brotli": 56
+      },
+      {
+        "name": "assets/mount-gXQllU7y.css",
+        "bytes": 80952,
+        "gzip": 19966,
+        "brotli": 17650
+      },
+      {
+        "name": "assets/mount-qNLa5eWu.js",
+        "bytes": 84672,
+        "gzip": 30593,
+        "brotli": 25917
+      },
+      {
+        "name": "assets/react-vendor-CuO_fyKJ.js",
+        "bytes": 222751,
+        "gzip": 69654,
+        "brotli": 59542
+      },
+      {
+        "name": "assets/world-rules-B_iLVTpO.js",
+        "bytes": 422595,
+        "gzip": 166950,
+        "brotli": 136705
+      },
+      {
+        "name": "assets/world-data-DT6-Bzaq.js",
+        "bytes": 182990,
+        "gzip": 81567,
+        "brotli": 65906
+      },
+      {
+        "name": "assets/worldStore-C7MWYNSl.js",
+        "bytes": 61888,
+        "gzip": 24237,
+        "brotli": 20825
+      }
+    ],
+    "bytes": 1067400,
+    "gzip": 397931,
+    "brotli": 330664,
+    "chunks": 271,
+    "maxJS": {
+      "name": "world-rules-B_iLVTpO.js",
+      "bytes": 422595
+    },
+    "oversizeJS": []
+  },
+  "candidate": {
+    "files": [
+      {
+        "name": "index.html",
+        "bytes": 8092,
+        "gzip": 3004,
+        "brotli": 2505
+      },
+      {
+        "name": "assets/index-DTxjVJZH.js",
+        "bytes": 2233,
+        "gzip": 1229,
+        "brotli": 1001
+      },
+      {
+        "name": "assets/preload-helper-Bj79fh9f.js",
+        "bytes": 1137,
+        "gzip": 649,
+        "brotli": 532
+      },
+      {
+        "name": "assets/saveKey-Cmbt9HjK.js",
+        "bytes": 52,
+        "gzip": 72,
+        "brotli": 56
+      },
+      {
+        "name": "assets/mount-gXQllU7y.css",
+        "bytes": 80952,
+        "gzip": 19966,
+        "brotli": 17650
+      },
+      {
+        "name": "assets/mount-Bd-Z5kqW.js",
+        "bytes": 84531,
+        "gzip": 30531,
+        "brotli": 25906
+      },
+      {
+        "name": "assets/react-vendor-CuO_fyKJ.js",
+        "bytes": 222751,
+        "gzip": 69654,
+        "brotli": 59542
+      },
+      {
+        "name": "assets/world-rules-B_iLVTpO.js",
+        "bytes": 422595,
+        "gzip": 166950,
+        "brotli": 136705
+      },
+      {
+        "name": "assets/world-data-DT6-Bzaq.js",
+        "bytes": 182990,
+        "gzip": 81567,
+        "brotli": 65906
+      },
+      {
+        "name": "assets/worldStore-C7MWYNSl.js",
+        "bytes": 61888,
+        "gzip": 24237,
+        "brotli": 20825
+      }
+    ],
+    "bytes": 1067221,
+    "gzip": 397859,
+    "brotli": 330628,
+    "chunks": 274,
+    "maxJS": {
+      "name": "world-rules-B_iLVTpO.js",
+      "bytes": 422595
+    },
+    "oversizeJS": []
+  },
+  "delta": {
+    "bytes": -179,
+    "gzip": -72,
+    "brotli": -36
+  },
+  "rawPass": true,
+  "chunkPass": true
+}

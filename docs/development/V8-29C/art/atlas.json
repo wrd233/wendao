@@ -1,0 +1,319 @@
+[
+  {
+    "id": "spirit",
+    "k": "resource",
+    "name": "神识",
+    "mentions": 471,
+    "uses": [
+      "components/modals/DaoBodySheet.tsx",
+      "components/modals/LongevityChestSheet.tsx",
+      "components/modals/OfflineBriefingModal.tsx",
+      "components/panels/GearPanel.tsx",
+      "components/relic/Stage.tsx",
+      "components/visuals/InkGlyph.tsx"
+    ]
+  },
+  {
+    "id": "spiritStones",
+    "k": "resource",
+    "name": "灵石",
+    "mentions": 363,
+    "uses": [
+      "components/modals/DaoBodySheet.tsx",
+      "components/modals/LongevityChestSheet.tsx",
+      "components/modals/OfflineBriefingModal.tsx",
+      "components/modals/QuestScrollSheet.tsx",
+      "components/panels/ArenaPanel.tsx",
+      "components/panels/GearPanel.tsx",
+      "components/relic/Stage.tsx",
+      "components/panels/tower/BattleLoot.tsx"
+    ]
+  },
+  {
+    "id": "qi",
+    "k": "resource",
+    "name": "灵气",
+    "mentions": 326,
+    "uses": [
+      "components/ItemMark.tsx",
+      "components/modals/DaoBodySheet.tsx",
+      "components/modals/OfflineBriefingModal.tsx",
+      "components/modals/QuestScrollSheet.tsx",
+      "components/visuals/InkGlyph.tsx"
+    ]
+  },
+  {
+    "id": "relicEssence",
+    "k": "resource",
+    "name": "器魄",
+    "mentions": 174,
+    "uses": [
+      "components/modals/CuratedPickModal.tsx",
+      "components/modals/DaoBodySheet.tsx",
+      "components/modals/LongevityChestSheet.tsx",
+      "components/modals/OfflineBriefingModal.tsx",
+      "components/modals/QuestScrollSheet.tsx",
+      "components/panels/GearPanel.tsx",
+      "components/relic/Stage.tsx"
+    ]
+  },
+  {
+    "id": "daoEssence",
+    "k": "resource",
+    "name": "道韵",
+    "mentions": 80,
+    "uses": [
+      "components/modals/DaoBodySheet.tsx",
+      "components/modals/LongevityChestSheet.tsx"
+    ]
+  },
+  {
+    "id": "immortalSeekTokens",
+    "k": "resource",
+    "name": "寻仙令",
+    "mentions": 80,
+    "uses": [
+      "components/modals/DaoBodySheet.tsx",
+      "components/modals/LongevityChestSheet.tsx",
+      "components/panels/ArenaPanel.tsx"
+    ]
+  },
+  {
+    "id": "reforgeStones",
+    "k": "resource",
+    "name": "洗练石",
+    "mentions": 73,
+    "uses": [
+      "components/ItemMark.tsx",
+      "components/modals/LongevityChestSheet.tsx",
+      "components/panels/ArenaPanel.tsx",
+      "components/panels/GearPanel.tsx"
+    ]
+  },
+  {
+    "id": "talentPoints",
+    "k": "resource",
+    "name": "悟道点",
+    "mentions": 64,
+    "uses": [
+      "components/modals/DaoBodySheet.tsx"
+    ]
+  },
+  {
+    "id": "timeDew",
+    "k": "resource",
+    "name": "岁月凝露",
+    "mentions": 63,
+    "uses": [
+      "components/modals/DaoBodySheet.tsx",
+      "components/modals/LongevityChestSheet.tsx",
+      "components/modals/QuestScrollSheet.tsx"
+    ]
+  },
+  {
+    "id": "green_spirit_grass",
+    "k": "herb",
+    "name": "青灵草",
+    "mentions": 43,
+    "uses": [
+      "components/modals/QuestScrollSheet.tsx"
+    ]
+  },
+  {
+    "id": "relic_wooden_sword",
+    "k": "relic",
+    "name": "青竹本命剑",
+    "mentions": 37,
+    "uses": [
+      "components/panels/GearPanel.tsx",
+      "components/relic/Portrait.tsx",
+      "components/relic/Smith.tsx",
+      "components/relic/Stage.tsx",
+      "components/panels/tower/BattleLoot.tsx"
+    ]
+  },
+  {
+    "id": "crimson_ginseng",
+    "k": "herb",
+    "name": "赤血参",
+    "mentions": 34,
+    "uses": [
+      "components/visuals/InkGlyph.tsx"
+    ]
+  },
+  {
+    "id": "relic_iron_cleaver",
+    "k": "relic",
+    "name": "玄铁重刀",
+    "mentions": 33,
+    "uses": [
+      "components/relic/Portrait.tsx",
+      "components/relic/Smith.tsx"
+    ]
+  },
+  {
+    "id": "arenaPrestige",
+    "k": "resource",
+    "name": "威望",
+    "mentions": 26,
+    "uses": [
+      "components/ItemMark.tsx",
+      "components/panels/ArenaPanel.tsx"
+    ]
+  },
+  {
+    "id": "relic_silk_sword",
+    "k": "relic",
+    "name": "流莹丝剑",
+    "mentions": 24,
+    "uses": [
+      "components/relic/Portrait.tsx",
+      "components/relic/Smith.tsx"
+    ]
+  },
+  {
+    "id": "ancient_star_lotus",
+    "k": "herb",
+    "name": "太古星辰莲",
+    "mentions": 21,
+    "uses": [
+      "components/visuals/InkGlyph.tsx"
+    ]
+  },
+  {
+    "id": "relic_water_mirror",
+    "k": "relic",
+    "name": "玄水鉴",
+    "mentions": 20,
+    "uses": [
+      "components/relic/Portrait.tsx",
+      "components/relic/Smith.tsx"
+    ]
+  },
+  {
+    "id": "relic_venom_gourd",
+    "k": "relic",
+    "name": "幽冥万毒葫芦",
+    "mentions": 19,
+    "uses": [
+      "components/relic/Portrait.tsx",
+      "components/relic/Smith.tsx"
+    ]
+  },
+  {
+    "id": "corrosive_vine",
+    "k": "herb",
+    "name": "蚀骨毒藤",
+    "mentions": 18,
+    "uses": [
+      "components/visuals/InkGlyph.tsx"
+    ]
+  },
+  {
+    "id": "relic_jiuxiao_armor",
+    "k": "relic",
+    "name": "紫霄雷甲",
+    "mentions": 17,
+    "uses": [
+      "components/relic/Portrait.tsx",
+      "components/relic/Smith.tsx"
+    ]
+  },
+  {
+    "id": "jade_dew_orchid",
+    "k": "herb",
+    "name": "碧玉凝露兰",
+    "mentions": 15,
+    "uses": [
+      "components/visuals/InkGlyph.tsx"
+    ]
+  },
+  {
+    "id": "relic_earth_seal",
+    "k": "relic",
+    "name": "坤元玉印",
+    "mentions": 11,
+    "uses": [
+      "components/relic/Portrait.tsx",
+      "components/relic/Smith.tsx"
+    ]
+  },
+  {
+    "id": "scorpion_grass",
+    "k": "herb",
+    "name": "幽蝎草",
+    "mentions": 11,
+    "uses": [
+      "components/visuals/InkGlyph.tsx"
+    ]
+  },
+  {
+    "id": "thunder_fungus",
+    "k": "herb",
+    "name": "雷纹赤芝",
+    "mentions": 10,
+    "uses": [
+      "components/visuals/InkGlyph.tsx"
+    ]
+  },
+  {
+    "id": "qi_gathering_pill",
+    "k": "pill",
+    "name": "聚气丹",
+    "mentions": 9,
+    "uses": []
+  },
+  {
+    "id": "tech_poison_sutra",
+    "k": "technique",
+    "name": "化毒真经",
+    "mentions": 7,
+    "uses": [
+      "components/panels/GearPanel.tsx"
+    ]
+  },
+  {
+    "id": "tech_qingyun_sword",
+    "k": "technique",
+    "name": "青云御剑诀",
+    "mentions": 7,
+    "uses": []
+  },
+  {
+    "id": "tech_sword_rain_intent",
+    "k": "technique",
+    "name": "万剑归宗篇",
+    "mentions": 7,
+    "uses": []
+  },
+  {
+    "id": "relic_shennian_mask",
+    "k": "relic",
+    "name": "神傀面",
+    "mentions": 5,
+    "uses": [
+      "components/relic/Portrait.tsx"
+    ]
+  },
+  {
+    "id": "tech_five_elements_cannon",
+    "k": "technique",
+    "name": "周天引脉诀",
+    "mentions": 5,
+    "uses": []
+  },
+  {
+    "id": "spirit_focus_pill",
+    "k": "pill",
+    "name": "凝神清心丹",
+    "mentions": 3,
+    "uses": []
+  },
+  {
+    "id": "toxic_fiend_pill",
+    "k": "pill",
+    "name": "万毒煞元丹",
+    "mentions": 3,
+    "uses": []
+  }
+]

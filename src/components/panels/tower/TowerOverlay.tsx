@@ -143,7 +143,7 @@ function DecisionView({ step, limit, onAdvance, onLobby, onExplore, onRetry }: P
         {atTop && <p>{towerWorldLimitHint(limit)}</p>}
       </> : <>
         <p className="tf-feat">{artName(setup)} · {step.auto ? '神识托管' : '本人亲控'} · 敌余 {foeLeft}% 气血</p>
-        <DefeatLesson step={step}/>
+        <DefeatLesson key={step.leg.receipt?.bouts.at(-1)?.bout} step={step}/>
         <p className="tf-advice">{encounterNote(result, enemy.hp, setup, step.auto)}</p>
       </>}
     </div>

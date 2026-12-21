@@ -141,6 +141,7 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
   // be overridden by a route pick that has already been honoured.
   const invitation = (opponentId && ARENA_MASTER_MAP[opponentId]) || nextUndefeated;
   const [mode, setMode] = useState<'ladder' | 'gauntlet'>('ladder');
+  const [allTiers,showTiers]=useState(false);
   const [tierTab, setTierTab] = useState<ArenaTierId>(() => invitation.tier);
   const [gauntletMode, setGauntletMode] = useState<GauntletMode>('five');
   const [selectedId, setSelectedId] = useState<MasterId>(() => invitation.id);
@@ -641,14 +642,14 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
                       : selectedDefeated ? '再度切磋' : '登台论道'}
                 </span>
               </button>
-              <p className="arena-cta-hint">
+              <details className="arena-cta-hint"><summary>如何出招</summary>
                 {!selectedUnlocked
                   ? selectedTierInfo.unlockHint
                   : isOverRealm
                     ? '此敌高出当前境界，可先归山淬体升星再战。'
                     : <><span className="duel-touch-hint">拖动走位 · 看准敌招弹反，也可开启托管</span>
                       <span className="duel-key-hint">飞剑自动出击 · Q 战技 · E 弹反 · Shift 闪避 · 空格放神通</span></>}
-              </p>
+              </details>
             </div>
           </article>
 
@@ -657,6 +658,7 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
               <div className="v9-tier-bar" role="group" aria-label="切换榜单">
                 {ARENA_TIERS.map((tier) => {
                   const open = arenaTierUnlocked(tierState, tier.id);
+                  if(!open&&!allTiers&&tierTab!==tier.id)return null;
                   return (
                     <button
                       key={tier.id}
@@ -670,6 +672,7 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
                   );
                 })}
               </div>
+              {ARENA_TIERS.some(t=>!arenaTierUnlocked(tierState,t.id)) && <button className="gear-filter-pill" aria-expanded={allTiers} onClick={()=>showTiers(!allTiers)}>{allTiers?'收起':'未揭榜'}</button>}
               <span className="num-tabular">已胜 {tierMasters.filter(({ id }) => defeatedSet.has(id)).length}/{tierMasters.length}</span>
             </div>
             {!arenaTierUnlocked(tierState, tierTab) && (

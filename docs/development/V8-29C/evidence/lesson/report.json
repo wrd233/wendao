@@ -1,0 +1,520 @@
+[
+  {
+    "phone": false,
+    "task": "contract",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=dock-gear]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"dock-gear\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stro",
+          "藏剑阁"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-original=\"old:relic_wooden_sword\"]",
+        "control": [
+          "<button data-original=\"old:relic_wooden_sword\" data-weapon=\"relic_wooden_sword\" aria-pressed=\"false\" title=\"青竹剑 · 旧藏\" aria-label=\"青竹剑 · 旧藏 真品 \"><img alt=\"青竹剑\" width=\"26\" height=\"26\" src=\"/assets/relic_wooden_sw",
+          "旧藏"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=contract]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"contract\">初立本命</button>",
+          "初立本命"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=contract]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"contract\">初立本命</button>",
+          "初立本命"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button data-relic-tab=\"立契\" class=\"guide-spotlight\">立契</button>",
+          "立契"
+        ],
+        "hint": [
+          "藏剑阁点「立契」，先看手中这件器物。跳过"
+        ]
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button class=\"main guide-spotlight\" data-relic-bind=\"true\">与此器立契</button>",
+          "与此器立契"
+        ],
+        "hint": [
+          "藏剑阁看清要结契的真身。这里只是预览。跳过"
+        ]
+      },
+      {
+        "selector": "[data-relic-confirm]",
+        "control": [
+          "<button class=\"main guide-spotlight\" data-relic-confirm=\"true\" data-confirm=\"true\">落印</button>",
+          "落印"
+        ],
+        "hint": [
+          "藏剑阁再看一眼印记与花费。确认才生效，也可以取消。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "desktop-contract-focus.jpg",
+      "desktop-contract-preview.jpg",
+      "desktop-contract-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button data-relic-tab=\"立契\" class=\"guide-spotlight\">立契</button>"
+    },
+    "result": "本命已定。往后同渡，再看剑上的痕。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "task": "forge",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=dock-gear]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"dock-gear\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stro",
+          "藏剑阁"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=forge]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"forge\">改招试演</button>",
+          "改招试演"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=forge]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"forge\">改招试演</button>",
+          "改招试演"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button data-relic-tab=\"自由炼器\" class=\"guide-spotlight\">自由炼器</button>",
+          "自由炼器"
+        ],
+        "hint": [
+          "藏剑阁点「自由炼器」，先看手中这件器物。跳过"
+        ]
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button data-forge-preset=\"1\" aria-pressed=\"false\" class=\"guide-spotlight\">雁回</button>",
+          "雁回"
+        ],
+        "hint": [
+          "藏剑阁选一招当起点，随手改动剑路。跳过"
+        ]
+      },
+      {
+        "selector": "[data-try-shape]",
+        "control": [
+          "<button class=\"main guide-spotlight\" data-try-shape=\"\" data-guide=\"forge-trial\">试演</button>",
+          "试演"
+        ],
+        "hint": [
+          "藏剑阁先同敌试演。看得失后再决定是否落锤。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "desktop-forge-focus.jpg",
+      "desktop-forge-preview.jpg",
+      "desktop-forge-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button data-relic-tab=\"自由炼器\" class=\"guide-spotlight\">自由炼器</button>"
+    },
+    "result": "试演已成。切换原装与草稿，看同一敌人的变化。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "task": "arena",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=gates]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"gates\" class=\"ink-action hub-travel-trigger\" style=\"border: 0px; box-shadow: none; background: linear-gradient(90deg, transparent, rgba(8, 23, 28, 0.79) 20%, rgba(8, 23, 28",
+          "游历山门"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-route=arena]",
+        "control": [
+          "<button data-route=\"arena\" type=\"button\" class=\"hub-mountain-stamp\" title=\"论道台\"><span class=\"hub-landmark-icon\" aria-hidden=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 ",
+          "论道台"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看天骄论道台玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看天骄论道台玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-guide=arena-ladder]",
+        "control": [
+          "<button type=\"button\" data-guide=\"arena-ladder\" class=\"ink-primary arena-challenge-btn guide-spotlight\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"cur",
+          "登台论道"
+        ],
+        "hint": [
+          "天骄论道台选定对手再登台。看清起手，避过重招再还击。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "desktop-arena-focus.jpg",
+      "desktop-arena-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button type=\"button\" data-guide=\"arena-ladder\" class=\"ink-primary arena-challenge-btn guide-spotlight\"><svg xmlns=\"http://www.w3.org/2000/svg\" widt"
+    },
+    "result": "confirmed",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "task": "contract",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=dock-gear]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"dock-gear\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stro",
+          "藏剑阁"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-original=\"old:relic_wooden_sword\"]",
+        "control": [
+          "<button data-original=\"old:relic_wooden_sword\" data-weapon=\"relic_wooden_sword\" aria-pressed=\"false\" title=\"青竹剑 · 旧藏\" aria-label=\"青竹剑 · 旧藏 真品 \"><img alt=\"青竹剑\" width=\"26\" height=\"26\" src=\"/assets/relic_wooden_sw",
+          "旧藏"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=contract]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"contract\">初立本命</button>",
+          "初立本命"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=contract]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"contract\">初立本命</button>",
+          "初立本命"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button data-relic-tab=\"立契\" class=\"guide-spotlight\">立契</button>",
+          "立契"
+        ],
+        "hint": [
+          "藏剑阁点「立契」，先看手中这件器物。跳过"
+        ]
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button class=\"main guide-spotlight\" data-relic-bind=\"true\">与此器立契</button>",
+          "与此器立契"
+        ],
+        "hint": [
+          "藏剑阁看清要结契的真身。这里只是预览。跳过"
+        ]
+      },
+      {
+        "selector": "[data-relic-confirm]",
+        "control": [
+          "<button class=\"main guide-spotlight\" data-relic-confirm=\"true\" data-confirm=\"true\">落印</button>",
+          "落印"
+        ],
+        "hint": [
+          "藏剑阁再看一眼印记与花费。确认才生效，也可以取消。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "phone-contract-focus.jpg",
+      "phone-contract-preview.jpg",
+      "phone-contract-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button data-relic-tab=\"立契\" class=\"guide-spotlight\">立契</button>"
+    },
+    "result": "本命已定。往后同渡，再看剑上的痕。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "task": "forge",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=dock-gear]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"dock-gear\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stro",
+          "藏剑阁"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=forge]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"forge\">改招试演</button>",
+          "改招试演"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=forge]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"forge\">改招试演</button>",
+          "改招试演"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button data-relic-tab=\"自由炼器\" class=\"guide-spotlight\">自由炼器</button>",
+          "自由炼器"
+        ],
+        "hint": [
+          "藏剑阁点「自由炼器」，先看手中这件器物。跳过"
+        ]
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button data-forge-preset=\"1\" aria-pressed=\"false\" class=\"guide-spotlight\">雁回</button>",
+          "雁回"
+        ],
+        "hint": [
+          "藏剑阁选一招当起点，随手改动剑路。跳过"
+        ]
+      },
+      {
+        "selector": "[data-try-shape]",
+        "control": [
+          "<button class=\"main guide-spotlight\" data-try-shape=\"\" data-guide=\"forge-trial\">试演</button>",
+          "试演"
+        ],
+        "hint": [
+          "藏剑阁先同敌试演。看得失后再决定是否落锤。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "phone-forge-focus.jpg",
+      "phone-forge-preview.jpg",
+      "phone-forge-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button data-relic-tab=\"自由炼器\" class=\"guide-spotlight\">自由炼器</button>"
+    },
+    "result": "试演已成。切换原装与草稿，看同一敌人的变化。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "task": "arena",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=gates]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"gates\" class=\"ink-action hub-travel-trigger\" style=\"border: 0px; box-shadow: none; background: linear-gradient(90deg, transparent, rgba(8, 23, 28, 0.79) 20%, rgba(8, 23, 28",
+          "游历山门"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-route=arena]",
+        "control": [
+          "<button data-route=\"arena\" type=\"button\" class=\"hub-mountain-stamp\" title=\"论道台\"><span class=\"hub-landmark-icon\" aria-hidden=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 ",
+          "论道台"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看天骄论道台玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看天骄论道台玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-guide=arena-ladder]",
+        "control": [
+          "<button type=\"button\" data-guide=\"arena-ladder\" class=\"ink-primary arena-challenge-btn guide-spotlight\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"cur",
+          "登台论道"
+        ],
+        "hint": [
+          "天骄论道台选定对手再登台。看清起手，避过重招再还击。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "phone-arena-focus.jpg",
+      "phone-arena-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button type=\"button\" data-guide=\"arena-ladder\" class=\"ink-primary arena-challenge-btn guide-spotlight\"><svg xmlns=\"http://www.w3.org/2000/svg\" widt"
+    },
+    "result": "confirmed",
+    "ok": true,
+    "errors": []
+  }
+]

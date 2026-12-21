@@ -18,3 +18,18 @@ it('names each directed outcome without disclosing its internal key',()=>{
   expect(titles[1]).toContain('长引');
   expect(titles.join('')).not.toMatch(/[a-z]/);
 });
+it('keeps optional legacy facts readable but rejects conflicting designs and rites',()=>{
+  expect(actionTitle({...r,facts:{design:'care',kind:'seek'}},a)).toBeUndefined();
+  const fit={...a,operation:'fit'};
+  const scar={...r,kind:'thunder',facts:{mode:'unfit:one',rite:'two'}};
+  expect(actionTitle(scar,fit)).toBeUndefined();
+  expect(actionTitle({...scar,facts:{...scar.facts,rite:'one'}},fit)).toBe('卸下此雷');
+  expect(actionTitle({...r,kind:'difference',facts:{arm:'equip'}},{...a,confirm:false})).toBeUndefined();
+});
+it('does not confuse displacement with the reserve shortfall or charge twice for borrowed arts',()=>{
+  const item={...r,facts:{cost:12,shortfallBefore:10,shortfallAfter:22}};
+  expect(price(item,a)).toContain('会动用破境储备');
+  expect(price({...item,facts:{cost:12,displaced:'r2'}},a)).not.toContain('储备');
+  expect(price({...r,kind:'difference',facts:{arm:'borrow',cost:48,essence:4}},a)).toBe('消耗 48 灵石、4 器魄 · 花费不退');
+  expect(price({...r,kind:'thunder',facts:{choice:'taken',cost:2,essence:1}},{...a,kind:'undo',operation:'undo'})).toBe('退回 2 灵石、1 器魄');
+});

@@ -1,0 +1,204 @@
+{
+  "cases": [
+    {
+      "id": "frontier-4",
+      "kind": "frontier",
+      "species": "relic_silk_sword",
+      "floor": 4,
+      "objectId": "r1",
+      "source": "tower:4:0:0:tower:4:frontier:0",
+      "save": "states/frontier-4.v21.json",
+      "sha256": "bc59e77f55cfe6acd71b5045032eef0030774aa2e2ac4964a6a8ef41acf048ba"
+    },
+    {
+      "id": "frontier-5",
+      "kind": "frontier",
+      "species": "relic_iron_cleaver",
+      "floor": 5,
+      "objectId": "r2",
+      "source": "tower:5:0:0:tower:5:frontier:0",
+      "save": "states/frontier-5.v21.json",
+      "sha256": "94edf7237192d5570d5ac340e3e60cc3fffa51dc740ad56228af63cb87779ff9"
+    },
+    {
+      "id": "frontier-23",
+      "kind": "frontier",
+      "species": "relic_venom_gourd",
+      "floor": 23,
+      "objectId": "r7",
+      "source": "tower:23:0:0:tower:23:frontier:0",
+      "save": "states/frontier-23.v21.json",
+      "sha256": "4c3b768a7de0526368365f21e2b070827ef165653940e7074341a51343ed2197"
+    },
+    {
+      "id": "frontier-26",
+      "kind": "frontier",
+      "species": "relic_earth_seal",
+      "floor": 26,
+      "objectId": "r10",
+      "source": "tower:26:0:0:tower:26:frontier:0",
+      "save": "states/frontier-26.v21.json",
+      "sha256": "4fad62f1d5f7f1f5d7c88e6a4846ba87447a5acaefe76d5b1e5a94d8fe3423c5"
+    },
+    {
+      "id": "frontier-29",
+      "kind": "frontier",
+      "species": "relic_jiuxiao_armor",
+      "floor": 29,
+      "objectId": "r13",
+      "source": "tower:29:0:0:tower:29:frontier:0",
+      "save": "states/frontier-29.v21.json",
+      "sha256": "6ea02cef503c50df4d98143cb2d75f450d7b1e0fba2e3e66e1c1fc66b9bbe81a"
+    },
+    {
+      "id": "frontier-31",
+      "kind": "frontier",
+      "species": "relic_water_mirror",
+      "floor": 31,
+      "objectId": "r15",
+      "source": "tower:31:0:0:tower:31:frontier:0",
+      "save": "states/frontier-31.v21.json",
+      "sha256": "254124cabd75cc909391c4313fae4e21bb442bdb666935dab1a71617e9ff1143"
+    },
+    {
+      "id": "recovery-silk",
+      "kind": "recovery",
+      "species": "relic_silk_sword",
+      "floor": 5,
+      "objectId": "r1",
+      "source": "tower:5:0:0:tower:5:missed-fourth:0",
+      "save": "states/recovery-silk.v21.json",
+      "sha256": "2c1cb7f2aba30c12240e44607f8e31f65aec3c008ebfbda84806760d4e3bbe9b"
+    },
+    {
+      "id": "repeat-silk",
+      "kind": "repeat",
+      "species": "relic_silk_sword",
+      "floor": 5,
+      "objectId": "r1",
+      "source": "tower:5:0:0:tower:5:missed-fourth:0",
+      "save": "states/repeat-silk.v21.json",
+      "sha256": "a0a4c799998a8c8fdb2b2c21466a1f346ba497a64615c626b4eee207670b0aeb"
+    },
+    {
+      "id": "recovery-iron",
+      "kind": "recovery",
+      "species": "relic_iron_cleaver",
+      "floor": 5,
+      "objectId": "r21",
+      "source": "tower:5:1:2:tower:5:king:0",
+      "save": "states/recovery-iron.v21.json",
+      "sha256": "52dd194784e83576f8eb5bbf3b02158e1d90b8320d0bda134340062ad191fea2"
+    },
+    {
+      "id": "repeat-iron",
+      "kind": "repeat",
+      "species": "relic_iron_cleaver",
+      "floor": 5,
+      "objectId": "r21",
+      "source": "tower:5:1:2:tower:5:king:0",
+      "save": "states/repeat-iron.v21.json",
+      "sha256": "09baa91095bdcc3b183866eb873c1a224115d03688d6e80ed22f7200742c94ef"
+    },
+    {
+      "id": "recovery-23",
+      "kind": "recovery",
+      "species": "relic_venom_gourd",
+      "floor": 23,
+      "objectId": "r10",
+      "source": "tower:23:0:0:tower:23:recover27-relic_venom_gourd:0",
+      "save": "states/recovery-23.v21.json",
+      "sha256": "cf96f0e39a5fc596bd5be9647179ea14c75dbdad289ae91647918e8a22ccd731"
+    },
+    {
+      "id": "repeat-23",
+      "kind": "repeat",
+      "species": "relic_venom_gourd",
+      "floor": 23,
+      "objectId": "r10",
+      "source": "tower:23:0:0:tower:23:recover27-relic_venom_gourd:0",
+      "save": "states/repeat-23.v21.json",
+      "sha256": "402a40680504cd69f7b0a08d574a0e25436593191602255e1330e23582b53910"
+    },
+    {
+      "id": "recovery-26",
+      "kind": "recovery",
+      "species": "relic_earth_seal",
+      "floor": 26,
+      "objectId": "r10",
+      "source": "tower:26:0:0:tower:26:recover27-relic_earth_seal:0",
+      "save": "states/recovery-26.v21.json",
+      "sha256": "b0f358a6c84daac576aae14332ae8ffd3899bad8df4e327b2aa073413a3970a0"
+    },
+    {
+      "id": "repeat-26",
+      "kind": "repeat",
+      "species": "relic_earth_seal",
+      "floor": 26,
+      "objectId": "r10",
+      "source": "tower:26:0:0:tower:26:recover27-relic_earth_seal:0",
+      "save": "states/repeat-26.v21.json",
+      "sha256": "013badddce8c2c252fbee76415631a6202a25bb2d7c659f94a814dd806588359"
+    },
+    {
+      "id": "recovery-29",
+      "kind": "recovery",
+      "species": "relic_jiuxiao_armor",
+      "floor": 29,
+      "objectId": "r10",
+      "source": "tower:29:0:0:tower:29:recover27-relic_jiuxiao_armor:0",
+      "save": "states/recovery-29.v21.json",
+      "sha256": "c5c3898b5af7fbbfd8df05e27bbfac6ebcd75b4682e794557154f69655d3ec7f"
+    },
+    {
+      "id": "repeat-29",
+      "kind": "repeat",
+      "species": "relic_jiuxiao_armor",
+      "floor": 29,
+      "objectId": "r10",
+      "source": "tower:29:0:0:tower:29:recover27-relic_jiuxiao_armor:0",
+      "save": "states/repeat-29.v21.json",
+      "sha256": "ce8815a84238fae80b8857c2d41a50b5e10b586c5b8093bc8c1e538653124c83"
+    },
+    {
+      "id": "recovery-31",
+      "kind": "recovery",
+      "species": "relic_water_mirror",
+      "floor": 31,
+      "objectId": "r10",
+      "source": "tower:31:0:0:tower:31:recover27-relic_water_mirror:0",
+      "save": "states/recovery-31.v21.json",
+      "sha256": "d1cf00c7eefc97da7a99e3b5eca54f8f5efeacd0253a81f0858247d99c059b11"
+    },
+    {
+      "id": "repeat-31",
+      "kind": "repeat",
+      "species": "relic_water_mirror",
+      "floor": 31,
+      "objectId": "r10",
+      "source": "tower:31:0:0:tower:31:recover27-relic_water_mirror:0",
+      "save": "states/repeat-31.v21.json",
+      "sha256": "2bff2329217e8c0c74780f818e35e6a68d65005718cb2b1bde96429b9197224e"
+    },
+    {
+      "id": "legacy-held",
+      "kind": "legacy-held",
+      "species": "relic_silk_sword",
+      "floor": 4,
+      "objectId": "r1",
+      "source": "tower:4:0:0:tower:4:frontier:0",
+      "save": "states/legacy-held.v21.json",
+      "sha256": "7875b18005520eae2f58f2e62adcd684bc1d98802d3ba60d25b62d2500a5b0cf"
+    },
+    {
+      "id": "legacy-unknown",
+      "kind": "legacy-unknown",
+      "species": "relic_silk_sword",
+      "floor": 0,
+      "objectId": "old:relic_silk_sword",
+      "source": "unknown",
+      "save": "states/legacy-unknown.v21.json",
+      "sha256": "bf1c59a4d06e32c8d3e6b56215ed4e1984403e079ff3b016ecfd5a8a6fa0b64b"
+    }
+  ]
+}

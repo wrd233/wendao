@@ -1,0 +1,2 @@
+phone burst {"count":3,"elapsed":599,"releases":[[0,0,"idle"],[355,355,"deal"],[585,585,"idle"]],"ends":[{"type":"end"}]}
+desktop burst {"count":3,"elapsed":423,"releases":[[0,0,"idle"],[216,216,"resolve"],[420,420,"idle"]],"ends":[{"type":"end"}]}

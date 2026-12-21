@@ -1,0 +1,206 @@
+[
+  {
+    "task": "equip",
+    "phone": true,
+    "errors": [],
+    "actions": [
+      [
+        "[data-hub-entry=dock-gear]",
+        {
+          "x": 81.03125,
+          "y": 788,
+          "width": 75.65625,
+          "height": 56
+        }
+      ],
+      [
+        "[data-original=\"r1\"]",
+        {
+          "x": 7.1875,
+          "y": 295,
+          "width": 48,
+          "height": 55.046875
+        }
+      ],
+      [
+        ".zz .blade",
+        {
+          "x": 7.1875,
+          "y": 110.453125,
+          "width": 375.625,
+          "height": 451.140625
+        }
+      ],
+      [
+        "[data-bridge28=B] > summary:text-is(\"试招\")",
+        {
+          "x": 195,
+          "y": 444.015625,
+          "width": 167.015625,
+          "height": 44
+        }
+      ]
+    ],
+    "frames": [
+      {
+        "file": "phone-equip-failure.jpg",
+        "chars": 119,
+        "dialogs": 0,
+        "controls": 22,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      }
+    ],
+    "ok": false,
+    "before": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "failure": "locator.scrollIntoViewIfNeeded: Timeout 10500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '换上此物' }).first().first()\u001b[22m\n"
+  },
+  {
+    "task": "equip",
+    "phone": false,
+    "errors": [],
+    "actions": [
+      [
+        "[data-hub-entry=dock-gear]",
+        {
+          "x": 479.828125,
+          "y": 731.53125,
+          "width": 106.453125,
+          "height": 52.796875
+        }
+      ],
+      [
+        "[data-original=\"r1\"]",
+        {
+          "x": 115,
+          "y": 373.390625,
+          "width": 52,
+          "height": 56.59375
+        }
+      ],
+      [
+        ".zz .blade",
+        {
+          "x": 115,
+          "y": 114.296875,
+          "width": 525,
+          "height": 574.796875
+        }
+      ],
+      [
+        "[data-bridge28=B] > summary:text-is(\"试招\")",
+        {
+          "x": 902.5,
+          "y": 380.921875,
+          "width": 227.703125,
+          "height": 44
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '换上此物' }).first()",
+        {
+          "x": 662,
+          "y": 380.609375,
+          "width": 89.59375,
+          "height": 42
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '换上此物' }).first()",
+        {
+          "x": 662,
+          "y": 360.609375,
+          "width": 89.59375,
+          "height": 42
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '换上此物' }).first()",
+        {
+          "x": 680,
+          "y": 442.078125,
+          "width": 118.375,
+          "height": 48.96875
+        }
+      ]
+    ],
+    "frames": [
+      {
+        "file": "desktop-equip-price.jpg",
+        "chars": 162,
+        "dialogs": 0,
+        "controls": 18,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "desktop-equip-paid.jpg",
+        "chars": 120,
+        "dialogs": 0,
+        "controls": 27,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "desktop-equip-failure.jpg",
+        "chars": 120,
+        "dialogs": 0,
+        "controls": 27,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      }
+    ],
+    "ok": false,
+    "before": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "paid": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "r1"
+    ],
+    "failure": "locator.scrollIntoViewIfNeeded: Timeout 10500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-operation=reverse]').first()\u001b[22m\n"
+  }
+]

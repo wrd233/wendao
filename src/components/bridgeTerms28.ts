@@ -19,9 +19,11 @@ const material=(id:unknown)=>HERB_MAP[String(id)]?.name;
 export function actionTitle(r:Row,a:Action):string|undefined {
   const f=r.facts;
   if(r.kind==='source'||r.kind==='reward'||r.kind==='coach'||r.kind==='next'){
-    if(a.kind==='track')return '追寻';
+    if(a.operation)return;
+    if(a.kind==='track'&&r.kind==='source'&&Object.hasOwn(routes,String(f.source)))return '追寻';
+    if(a.kind==='navigate'&&r.kind==='source'&&!Object.hasOwn(routes,String(f.source)))return;
     if(a.kind==='navigate')return a.id.endsWith(':inspect')?'复盘此战':'前往';
-    if(a.kind==='retry')return '同敌再试';
+    if(a.kind==='retry'&&r.kind==='coach')return '同敌再试';
     return;
   }
   // A wire kind alone never authorizes a material, inventory or irreversible action.
@@ -29,9 +31,13 @@ export function actionTitle(r:Row,a:Action):string|undefined {
   if(!op)return;
   if(a.kind==='keep'){
     if(op==='retain'&&r.kind==='difference'&&f.arm==='keep'&&!f.cost&&!f.essence)return '保留原装';
-    if(op==='confirm'&&r.kind==='difference')return f.arm==='equip'?'换上此物':f.arm==='borrow'?'借招':undefined;
+    if(op==='confirm'&&r.kind==='difference'){
+      if(a.enabled&&!a.confirm)return;
+      return f.arm==='equip'?'换上此物':f.arm==='borrow'?'借招':undefined;
+    }
     if(op==='shape'&&r.kind==='difference'&&f.arm==='shape')return '重塑旧剑';
     if(op==='confirm'&&r.kind==='item'){
+      if(f.design==='stockpile'&&f.kind!=='save'||f.design==='care'&&f.kind!==undefined&&f.kind!=='care'||f.design==='field'&&f.kind!=='seek'||String(f.design).startsWith('shape:')&&f.kind!=='shape')return;
       if(f.design==='stockpile')return f.axis==='star'?'升星':f.axis==='refine'?'精炼':undefined;
       if(f.kind==='seek'&&f.design==='directed:'+f.target&&typeof trait(String(f.target))==='string')return '定向另铸·'+trait(String(f.target));
       return Object.hasOwn(designs,String(f.design))?designs[String(f.design)]:undefined;
@@ -40,8 +46,8 @@ export function actionTitle(r:Row,a:Action):string|undefined {
     if(op==='fit'&&r.kind==='thunder'){
       if(f.mode==='fit-all-taken')return '装入全部已炼雷霆';
       if(f.mode==='refit-without-thunder')return '卸下全部雷霆';
-      if(String(f.mode).startsWith('unfit:'))return '卸下此雷';
-      if(String(f.mode).startsWith('fit:'))return '装入此雷';
+      if(f.rite&&f.mode==='unfit:'+f.rite)return '卸下此雷';
+      if(f.rite&&f.mode==='fit:'+f.rite)return '装入此雷';
     }
     return;
   }
@@ -56,14 +62,17 @@ export function actionTitle(r:Row,a:Action):string|undefined {
   return title[key];
 }
 export function price(r:Row,a:Action){
+  if(a.kind==='navigate'&&r.kind==='source'&&r.facts.materialNeeded)return '前往免费，开炉需 '+r.facts.cost+' 灵石、'+(material(r.facts.material)??'药材')+' × '+r.facts.materialNeeded;
   if(a.kind==='try'||a.kind==='preview'||a.kind==='navigate')return '';
   const f=r.facts;
   if(a.kind==='release')return '舍去后无法找回，得 '+f.after+' 器魄';
   if(a.kind==='decline')return '本次机会将永久失去，不可撤回';
+  if(a.kind==='undo'&&r.kind==='thunder')return f.choice==='taken'?'退回 '+f.cost+' 灵石、'+f.essence+' 器魄':'恢复这次选择';
   if(a.kind==='undo')return r.kind==='difference'&&f.paidLessonRetained?'已付学费不返还':'';
-  if(a.kind==='defer'||a.operation==='retain')return '';
-  if(a.kind==='track')return f.cost?'得手消耗 '+f.cost+' 秒巡守进度':'';
-  if(a.operation==='seal-or-swap')return f.custodyMode==='pledge-two-original-parcel'?'双件战果入账时才封存':'封存后暂不可用';
+  if(a.kind==='defer')return '保留选择，不补次数';
+  if(a.operation==='retain')return '免费，装备不变';
+  if(a.kind==='track')return [f.cost?'得手消耗 '+f.cost+' 秒巡守进度':'',f.pillsOnLaunch?'入战用丹 '+String(f.pillsOnLaunch).split(',').length+' 枚':'',f.requiresManual?'须亲自取胜':''].filter(Boolean).join(' · ');
+  if(a.operation==='seal-or-swap')return f.custodyMode==='pledge-two-original-parcel'?'双件战果入账时才封存':'封存后暂不可用，跨世不保留真身';
   const terms:string[]=[];
   if(f.cost)terms.push(f.cost+' 灵石');
   if(f.essence)terms.push(f.essence+' 器魄');
@@ -72,7 +81,7 @@ export function price(r:Row,a:Action){
     const [id,n]=entry.split(':');
     if(Number(n)>0)terms.push((material(id)??'药材')+' × '+n);
   }
-  return [terms.length?'消耗 '+terms.join('、'):'',f.spendPastReserve||f.displaced===true?'会动用破境储备':'',f.replacesFitting?'替换现有塑形':''].filter(Boolean).join(' · ');
+  return [terms.length?'消耗 '+terms.join('、'):'',f.spendPastReserve||Number(f.shortfallAfter)>Number(f.shortfallBefore)?'会动用破境储备':'',f.replacesFitting?'替换现有塑形':'',f.design&&f.kind==='seek'?'另得一件，原件保留':'',terms.length&&(f.design||a.operation==='fit'||a.operation==='shape'||f.arm==='borrow')?'花费不退':'',a.kind==='refine'?'炼后需另行装入':''].filter(Boolean).join(' · ');
 }
 export function rowTitle(r:Row){
   const f=r.facts, name=RELIC_MAP[r.itemId??'']?.name??material(r.itemId)??'';
@@ -88,9 +97,11 @@ export function rowTitle(r:Row){
   }
   if(r.kind==='coach')return floor+(f.available?'查看可行的应对':'这次没有更稳妥的建议');
   if(r.kind==='memory')return f.kind?(memories[String(f.kind)]?'第 '+f.life+' 世 · '+memories[String(f.kind)]:''):name;
+  if(r.kind==='difference'&&r.actions.some(a=>a.operation==='confirm'&&a.enabled&&!a.confirm))return floor+(f.arm==='equip'?'已佩此器':'此招已在用');
   if(r.kind==='difference')return floor+(arms[String(f.arm)]??'试招')+(f.won===undefined?'':f.won?' · 胜':' · 败');
   if(r.kind==='protect'&&f.capacity)return '可另铸 '+f.remaining+' 件 · 战果余位 '+f.awardRemaining;
   if(r.kind==='thunder'){
+    if(f.mode)return (f.ordinal?'第 '+f.ordinal+' 道雷 · ':'')+'装雷 '+f.before+' → '+f.after;
     if(f.issued!==undefined)return '同行得雷 '+f.issued+' / 9 · 已炼 '+f.used+' · 已装 '+f.installed;
     return (f.ordinal?'第 '+f.ordinal+' 道雷':'雷形')+(f.life?' · 第 '+f.life+' 世':'');
   }

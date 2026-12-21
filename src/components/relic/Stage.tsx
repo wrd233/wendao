@@ -34,6 +34,7 @@ const bamboo = 'relic_wooden_sword';
 export default function Stage({ inspect, climb }: { inspect: (id: string) => void; climb: () => void }) {
   const { sheet, guide, memory } = useSceneUi();
   useVisitedAssets();
+  const [rite,selectRite]=useState<string>();
   const [hunting,hunt]=useState(false);
   const [coach, teach] = useState(false);
   useEffect(() => {
@@ -55,7 +56,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
   useEffect(() => {
     if (incoming) {
       const options = book.items.filter((x) => x.species === incoming);
-      pick(options.find((x) => Object.values(book.slots).includes(x.id))?.id ?? (options.length===1 ? options[0].id : undefined));
+      if(options.length===1)pick(options[0].id);
       if(options.length>1)say('同名器有多件，请按印记核对原件。');
       patchOpening({ inspectId: undefined });
     }
@@ -71,6 +72,9 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
     [title, write] = useState('');
   const [draft, keepDraft] = useState<Extract<api.OriginalAction23, { type: 'forge' }>>();
   const [deal, set] = useState<{ label: string; a: api.OriginalAction23; q: Quote }>();
+  // Keep the same comparison session alive until leaving this original.
+  // Equipping the candidate changes slots.weapon before the bridge can offer undo.
+  const [pair,pinPair]=useState<{floor:number;keeper?:string}>({floor:scenario().floor});
   const [floor, chooseFloor] = useState<number>();
   const [match, show] = useState<Match>();
   const [bill, billFor] = useState<api.CraftDebit24 | null>(null);
@@ -117,6 +121,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
   }, [deal, sheet, guide]);
   if (!o) return <p>阁中尚无藏品。</p>;
   const { id, species, scars } = o;
+  const trace=scars.find(s=>s.id===rite)??scars.find(s=>s.choice==='open')??scars.at(-1);
   const worn = Object.values(book.slots).includes(id),
     bound = book.contract === id,
     owned = stateOf(o) === '真品';
@@ -133,6 +138,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
     replay(undefined);
     billFor(null);
     if (p !== '自由炼器') keepDraft(undefined);
+    if(p==='器传')pinPair({floor:scenario(floor).floor,keeper:current?.id});
     turn(p);
     set(undefined);
     show(undefined);
@@ -372,6 +378,8 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
             <h3>
               {deal.label} · {mark(o)}
             </h3>
+            {deal.a.type==='life'&&deal.a.action.kind==='decline'&&<p>暂舍后，新劫到来或改契前可反悔。永久放弃另在炼雷中。</p>}
+            {deal.a.type==='life'&&deal.a.action.kind==='defer'&&<p>以后仍可炼下这道雷，机会已计入九次。</p>}
             {view &&
               book.allowedSlots.map(
                 (slot) =>
@@ -680,14 +688,18 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                   {o.bonded && !bound ? '曾结本命契。' : ''}
                   {scars.length ? '留痕 ' + scars.length + ' 道。' : ''}
                 </p>
-                {(['item','compare','vault','legacy'] as const).map(view=>
-                  <BridgeView key={view} q={{view,objectId:id}} onSelect={key=>{const x=book.items.find(i=>i.id===key);if(x)choose(x)}}/>)}
                 <Annals key={id} o={o} replay={replay} />
+                <div className="workshop-links" onClickCapture={e=>{
+                  if((e.target as Element).closest('summary'))hunt(false);
+                }}>
+                {(['item','compare','vault','legacy'] as const).filter(view=>view!=='compare'||!!pair.keeper&&pair.keeper!==id).map(view=>
+                  <BridgeView key={view} q={{view,objectId:id,...(view==='item'?{floor:pair.floor}:view==='compare'?{floor:pair.floor,eventId:pair.keeper}:{})}} onSelect={key=>{const x=book.items.find(i=>i.id===key);if(x)choose(x)}}/>)}
+                </div>
                 <button onClick={()=>open('归鞘')}>回看{nameOf(o)} · {mark(o)}</button>
-                <button aria-expanded={hunting} onClick={()=>hunt(!hunting)}>{hunting?'收起详录':'寻器与余位'}</button>
+                <button className="hunt-opener" aria-expanded={hunting} onClick={()=>hunt(!hunting)}>{hunting?'收起详录':'寻器与余位'}</button>
                 <Suspense fallback={<p>正翻阅器谱…</p>}>
                   {hunting && available('A') && <BridgeView q={{view:'hunt',objectId:id}}/>}
-                  {hunting && <Routes piece={o}/>}
+                  {hunting && <Routes key={id} piece={o}/>}
                   {owned && <Custody piece={o} quote={quote}/>}
                   {owned && !worn && current && <ThreeWays floor={scenario().floor} keeper={current} source={o} quote={quote}/>}
                 </Suspense>
@@ -766,46 +778,34 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
             )}
             {page === '雷痕' && (
               <>
-                <BridgeView q={{view:"thunder",objectId:id}}/>
                 <p>同一真身跨世共九次机缘。暂缓占一次，舍弃不补。</p>
-                {scars.length > 0 && (
-                  <details>
-                    <summary>何时还能反悔？</summary>
-                    <p>
-                      新劫到来前，可以改主意。已入招的雷意要先卸下，改契也可能封存旧痕。反悔能退多少，看确认时的回账。
-                    </p>
-                  </details>
-                )}
-                {scars.map((s, i) => (
-                  <article key={s.id}>
-                    第 {s.life} 世 · 第 {i + 1} 痕 ·{' '}
-                    {{ breakthrough: '破境', refinery: '炼器', ascension: '飞升' }[s.kind]} ·{' '}
-                    {{ later: '暂缓', taken: '已取', open: '未决', declined: '已舍' }[s.choice]}
-                    <div>
-                      {(['take', 'defer', 'decline', 'undo'] as const).map((k) => {
-                        if (
-                          (s.choice === 'open' || s.choice === 'later') === (k === 'undo') ||
-                          (k === 'defer' && s.choice === 'later')
-                        )
-                          return null;
-                        const label = { take: '炼化', defer: '暂缓', decline: '舍弃', undo: '反悔' }[k];
-                        return (
-                          <button
-                            key={k}
-                            onClick={() =>
-                              quote(label + '第' + (i + 1) + '痕', {
-                                type: 'life',
-                                action: { kind: k, id, rite: s.id },
-                              })
-                            }
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </article>
-                ))}
+                {trace && <>
+                  <div className="trace-ring" role="group" aria-label="选择雷痕">
+                    {scars.map((scar,i)=><button key={scar.id} aria-pressed={trace.id===scar.id} onClick={()=>selectRite(scar.id)}>
+                      <b>{i+1}</b><small>{{later:'暂缓',taken:'已炼',open:'未决',declined:'已舍'}[scar.choice]}</small>
+                    </button>)}
+                  </div>
+                  {scars.map((s,i)=>{
+                    const undoable=s.undo!==undefined&&s.undo===state.relicLifetime?.rites&&!o.installed?.sources.includes(s.id);
+                    const pending=s.choice==='open'||s.choice==='later';
+                    return <article hidden={s.id!==trace.id} key={s.id}>
+                      第 {s.life} 世 · 第 {i+1} 痕 · {{breakthrough:'破境',refinery:'炼器',ascension:'飞升'}[s.kind]}
+                      {s.id===trace.id&&<>
+                        <div className="trace-choices">
+                          {pending&&<button onClick={()=>quote('炼化第 '+(i+1)+' 痕',{type:'life',action:{kind:'take',id,rite:s.id}})}>炼化</button>}
+                          {s.choice==='open'&&<button onClick={()=>quote('暂缓第 '+(i+1)+' 痕',{type:'life',action:{kind:'defer',id,rite:s.id}})}>暂缓</button>}
+                          {!pending&&undoable&&<button onClick={()=>quote('反悔第 '+(i+1)+' 痕',{type:'life',action:{kind:'undo',id,rite:s.id}})}>反悔</button>}
+                        </div>
+                        <BridgeView q={{view:'thunder',objectId:id,eventId:s.id}}/>
+                        <details>
+                          <summary>何时还能反悔？</summary>
+                          <p>新劫到来或改契前可反悔。已入招的雷意要先卸下。永久放弃无法撤回。</p>
+                          {pending&&<button onClick={()=>quote('暂舍第 '+(i+1)+' 痕',{type:'life',action:{kind:'decline',id,rite:s.id}})}>暂舍此雷</button>}
+                        </details>
+                      </>}
+                    </article>
+                  })}
+                </>}
               </>
             )}
             {page === '自由炼器' && supports && (

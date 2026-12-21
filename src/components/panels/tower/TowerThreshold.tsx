@@ -148,17 +148,31 @@ export function TowerThreshold(props: ThresholdProps) {
   const { floor, plan, report, start, sprint, openKit, limit } = props;
   const region = towerRegion(floor);
   const last = Math.min(limit, Math.ceil(floor / 5) * 5);
-  const { guide, openSheet } = useSceneUi();
+  const { guide, openSheet, dismissGuide } = useSceneUi();
   const best = useGameStore(s => s.bestTowerWave);
   const momentum = useGameStore(s => Math.floor(s.towerInk.momentum));
   const encountered = useGameStore(s => s.towerInk.seen.includes(floor));
   const change = useGameStore(s => s.setPlan);
   const familiar = useGameStore(s => !report && s.towerInk.conquered.includes(floor));
+  const [practice,drill]=useState(0);
   const [expanded, toggle] = useState(false);
   const first = useGameStore(s=>!s.realmIndex && !s.reincarnationCount && !s.ascensionCount && !s.bestTowerWave && !s.towerInk.bouts);
   const show = expanded || guide?.anchor === 'tower-imprint';
   const heading = floor >= ABYSS_START ? '深渊' : region.gate && !encountered ? '初见' : floor <= best ? '旧地' : region.boss ? '王关' : '前路';
-  return <div className="vt-gate ink-enter" data-tower-floor={floor} data-king={region.boss} data-return={!!report}>
+  if(practice && !report)return <section className="vt-rehearse" onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();drill(0)}}}>
+    <small>塔前拆招 · 不入战，不耗丹</small>
+    <svg viewBox="0 0 220 88" aria-hidden="true">
+      <circle cx="110" cy="60" r="9" fill="#80dbc0"/>
+      {practice===1?<path d="M101 32a30 30 0 1 0 18 0" fill="none" stroke="#ef9678" strokeWidth="4"/>:
+       practice===2?<path d="M110 49 101 22 110 27 119 22Z" fill="ivory"/>:
+       <path d="M90 44L109 63 137 30" fill="none" stroke="#e9c984" strokeWidth="4"/>}
+    </svg>
+    <strong aria-live="polite">{practice===1?'红弧将合，极闪出圈':practice===2?'白尖临身，化解来势':'记住两招，入塔试试'}</strong>
+    {practice<3&&<div>{['化解','极闪'].map((label,i)=><button key={label} autoFocus={i===2-practice}
+      disabled={i!==2-practice} onClick={()=>drill(practice+1)}>{label}</button>)}</div>}
+    <button onClick={()=>drill(0)}>{practice===3?'回塔前':'跳过'}</button>
+  </section>;
+  return <div className="vt-gate ink-enter"  data-tower-floor={floor} data-king={region.boss} data-return={!!report}>
     <TowerSky domain={region.domainId} />
     {report ? <Report {...props} report={report} /> : <>
       <div className="vt-scape">
@@ -169,6 +183,7 @@ export function TowerThreshold(props: ThresholdProps) {
           <span>第</span><b>{floor}</b><span>层</span>
         </button>
         <div className="vt-foe">
+          {!show&&<button type="button" className="vt-study" onClick={()=>{dismissGuide();drill(1)}}>拆招演练</button>}
           <strong>{region.enemy}</strong>
           <span>{region.boss ? (floor === 5 ? '白尖临身时化解，红弧合拢前极闪' : region.phase) :
             '一气登至第 ' + last + ' 层 · ' + towerRegion(last).enemy}</span>
@@ -191,7 +206,7 @@ export function TowerThreshold(props: ThresholdProps) {
           onClick={() => start(floor)}>
           <Swords size={17} aria-hidden="true" />
           <span>{floor <= best ? '再战此关' : floor === 1 ? '进入锁妖塔' : floor === ABYSS_START ? '踏入深渊' : '登第 ' + floor + ' 层'}
-            <small>{first ? '' : plan.auto ? '托管' : '亲控'}</small><Dose floor={floor} /></span>
+            <small>{plan.auto ? '托管' : '亲控'}</small><Dose floor={floor} /></span>
         </button>
         {show && <button type="button" className="vt-side" data-tower="prepare" onClick={openKit}>
           <ScrollText size={17} aria-hidden="true" />调装

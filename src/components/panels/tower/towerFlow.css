@@ -161,3 +161,4 @@
   .tf-crossing::before, .tf-crossing::after { display:none; }
   .tf-still, .tf-tidings, .vt-stances button[aria-pressed=true] .tf-rhythm circle { animation:none; }
 }
+.tf-feat ~ div:has([data-review]) + .tf-advice {display:none}

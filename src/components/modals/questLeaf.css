@@ -20,3 +20,6 @@
 .quest-leaf [data-current-task]>.ink-primary {margin-block:.55rem;min-width:9rem}
 .quest-leaf .chapter-trace {font-size:.83rem;color:#b9c9c3;min-height:44px;text-align:left;border-top:1px solid #ddbf7f30;width:100%}
 .quest-leaf .quest-step.is-done {color:#9badac}
+.story-sheet-tabs[data-reading=now] button {background:none;border-color:transparent;box-shadow:none}
+.quest-leaf [data-current-task] {border:0;background:radial-gradient(ellipse at left,#458c7521,transparent 72%);padding-inline:.7rem}
+.quest-leaf [data-current-task] h3::before {content:'此刻';font: .75rem serif;letter-spacing:.18em;color:#aadcca;display:block;margin-bottom:.7rem}

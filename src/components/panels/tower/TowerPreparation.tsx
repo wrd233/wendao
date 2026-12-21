@@ -204,7 +204,7 @@ function Techniques() {
   return <>
     <h3>运转功法 · {active.length} / {limit}</h3>
     {technique && <div ref={note} className="vt-hint gf-pick" role="status">
-      <strong>{technique.name}</strong>
+      <strong><ItemMark kind="technique" interactive id={chosen}/> {technique.name}</strong>
       <TechniqueSignature state={store} id={chosen} compare/>
       <p>{technique.description}</p>
       <div className="sheet-actions">

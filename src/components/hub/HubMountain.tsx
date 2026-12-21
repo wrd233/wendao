@@ -156,7 +156,7 @@ export function HubMountain({
       () => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [firstBreath, reader, failed]);
-  const {primary, pending} = reader?.readHome({source:'home', tracking, opening:onboarding}) ?? {};
+  const {primary, pending} = reader?.journey.read({source:'home', tracking, opening:onboarding}) ?? {};
   const early = !state.reincarnationCount && !state.ascensionCount && state.realmIndex <= 2 &&
     tracking === 'main' && !onboarding.dismissed && !state.towerInk.gearPractice && !onboarding.gear?.retriedTower;
   const questSignal = !!(pending && (pending.chapters.length || pending.fixed || pending.meditationCandidate ||
@@ -204,7 +204,7 @@ export function HubMountain({
   }
 
   function trackedGoal(): [string,string,()=>void] | null {
-    if (firstBreath && !onboarding.pendingConfirmation) return ['点一下「吐纳引气」', '攒下灵气，冲开第一穴', handleMeditate];
+    if (firstBreath && !onboarding.pendingConfirmation) return ['点一下「吐纳引气」', '攒气开穴', handleMeditate];
     if (failed) return ['重读仙途', '暂时未能展开', () => setFailed(false)];
     if (!reader) return null;
     const { destination, titleFor, detailFor, guideFor } = reader;
@@ -219,7 +219,7 @@ export function HubMountain({
       else if (d.anchor) onGuide(guideFor(d));
       else onEnterScene(d.system);
     };
-    const tip = d.anchor==='dantian' ? '吐纳 +'+formatNumber(meditateGain)+' 灵气' : detailFor(d) || destination(d);
+    const tip = detailFor(d,state.qi) || destination(d);
     return [titleFor(d),tip,act];
   }
   const pursuit = trackedGoal();

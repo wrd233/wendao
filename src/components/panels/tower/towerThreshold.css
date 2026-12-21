@@ -34,3 +34,11 @@
 
 .vt-await { min-height:10rem; display:grid; place-items:center; color:#b8d6c9; }
 @container vt-gate (max-height:535px) { .vt-await { min-height:6rem; } }
+.vt-study {font-size:.82rem;color:#a0d5c2;min-height:40px;text-decoration:underline;text-underline-offset:.4em}
+.vt-rehearse {height:100%;display:grid;align-content:center;justify-items:center;gap:1rem;background:radial-gradient(ellipse,#23454066,transparent 70%);color:#a6cfc4}
+.vt-rehearse svg {width:min(75%,300px);max-height:25dvh}
+.vt-rehearse strong {font:1.3rem var(--font-display);color:#f2d49a}
+.vt-rehearse button {min-height:46px;padding:.5rem 1.15rem}
+.vt-rehearse div button:enabled {outline:2px solid #e8c27d;box-shadow:0 0 0 6px #d7ad591c}
+.vt-rehearse button:disabled {opacity:.4}
+.app-shell[data-view=combat]:has(.vt-rehearse) > .quest-receipt {top:calc(env(safe-area-inset-top) + 3.7rem);bottom:auto}

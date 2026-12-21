@@ -203,7 +203,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
 
   return (
     <InkSheet id="shell:story" title="仙途录">
-      <div className="story-sheet-tabs" role="group" aria-label="切换仙途录分卷" style={{ margin: 0,gridTemplateColumns:"repeat(4,1fr)" }}>
+      <div className="story-sheet-tabs" data-reading={tab} role="group" aria-label="切换仙途录分卷" style={{ margin: 0,gridTemplateColumns:"repeat(4,1fr)" }}>
         <button type="button" className="ink-action" style={tab==='now'?page:leaf} aria-pressed={tab==='now'} onClick={()=>setTab('now')}>当前</button>
         <button type="button" className="ink-action" style={tab === 'main' ? page : leaf}
           aria-pressed={tab === 'main'} onClick={() => setTab('main')}>
@@ -227,7 +227,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
           <section data-current-task={decision?.reason}>
             {decision && <>
               <h3>{titleFor(decision)}</h3>
-              <small>{detailFor(decision) || (decision.anchor === 'breakthrough' && decision.status === 'ready'
+              <small>{detailFor(decision,state.qi) || (decision.anchor === 'breakthrough' && decision.status === 'ready'
                 ? '条件已齐，回仙山点破境印。' : '')}</small>
             </>}
             {action(decision)}

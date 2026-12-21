@@ -70,9 +70,9 @@ export default function Routes({piece}:{piece:Piece}) {
     <p>尚有 {capacity.free} 个空位。{capacity.canAccept?'':'这一战的收获放不下，先查器传中的保护。'}</p>
     {floor && capacity.canAccept ? <button onClick={()=>go(floor)}>去第 {floor} 层备战</button> :
       <p>{!capacity.free?'先在器传中找一件可化去的素坯。':answer?.reason==='held'?'已经持有，可到温养中另铸。':answer?.reason==='original-capacity'?'行囊已满，暂不引路。':'眼下没有确定可取的塔内原件。'}</p>}
-    {hunt?.details()?.supply.map((r,i)=><p key={i}>
+    {!!hunt?.details()?.supply.length && <details><summary>其他出处</summary>{hunt?.details()?.supply.map((r,i)=><p key={i}>
       另一路 · {({'old-choice':'旧匣','arena-fixed':'论道首胜',synthesis:'合成','clone-fragments':'分身残片','shard-exchange':'碎片兑换','bazaar-stock':'鬼市','clone-auction':'拍卖','arena-linked':'论道','market-draw':'寻宝'} as Record<string,string>)[r.channel]??'器谱'}
       {r.state==='opportunity'?' · 有机会遇见，未必得手':''}
-    </p>)}
+    </p>)}</details>}
   </div>;
 }

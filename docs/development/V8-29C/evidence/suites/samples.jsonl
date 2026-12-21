@@ -1,0 +1,3 @@
+{"mode":"--emit","cases":20,"kinds":{"frontier":6,"recovery":6,"repeat":6,"legacyHeld":1,"legacyUnknown":1,"missedRoutes":4},"artifacts":41,"witnessDigest":"053856bb23f54a1383cadc1aca2273911718838f0fb8b17b9434c47a5af7fd4e","joint28BVerified":false}
+{"mode":"--check","cases":20,"kinds":{"frontier":6,"recovery":6,"repeat":6,"legacyHeld":1,"legacyUnknown":1,"missedRoutes":4},"artifacts":41,"witnessDigest":"053856bb23f54a1383cadc1aca2273911718838f0fb8b17b9434c47a5af7fd4e","joint28BVerified":false}
+{"ok":true,"objects":20,"realBouts":41,"armRefusals":16,"sourceManifest":"053856bb23f54a1383cadc1aca2273911718838f0fb8b17b9434c47a5af7fd4e"}

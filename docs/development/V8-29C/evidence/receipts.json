@@ -1,0 +1,1824 @@
+[
+  {
+    "file": "lessonUsed",
+    "input": "187f743498c790184155355ac2de68530ce1dfb97d5b4d42a3be1fe50c9d128c",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:care",
+    "action": "growth:r1:care:confirm",
+    "label": "温养",
+    "title": "温养 · 0 → 1",
+    "terms": "消耗 12 灵石 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "187f743498c790184155355ac2de68530ce1dfb97d5b4d42a3be1fe50c9d128c",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:stockpile",
+    "action": "growth:r1:stockpile:confirm",
+    "label": "升星",
+    "title": "升星 · 1 → 5",
+    "terms": "消耗 168 灵石、42 器魄 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "187f743498c790184155355ac2de68530ce1dfb97d5b4d42a3be1fe50c9d128c",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:field",
+    "action": "growth:r1:field:confirm",
+    "label": "随缘另铸",
+    "title": "随缘另铸",
+    "terms": "消耗 40 灵石、蚀骨毒藤 × 1 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "187f743498c790184155355ac2de68530ce1dfb97d5b4d42a3be1fe50c9d128c",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:linger",
+    "action": "growth:r1:directed:linger:confirm",
+    "label": "定向另铸·留丝",
+    "title": "定向另铸·留丝 · 蚀骨毒藤",
+    "terms": "消耗 80 灵石、蚀骨毒藤 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "187f743498c790184155355ac2de68530ce1dfb97d5b4d42a3be1fe50c9d128c",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:reach",
+    "action": "growth:r1:directed:reach:confirm",
+    "label": "定向另铸·长引",
+    "title": "定向另铸·长引 · 蚀骨毒藤",
+    "terms": "消耗 80 灵石、蚀骨毒藤 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "187f743498c790184155355ac2de68530ce1dfb97d5b4d42a3be1fe50c9d128c",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:shape:return",
+    "action": "growth:r1:shape:return:test-shape",
+    "label": "试演此形",
+    "title": "塑形·回锋",
+    "terms": "",
+    "changed": false
+  },
+  {
+    "file": "lessonUsed",
+    "input": "187f743498c790184155355ac2de68530ce1dfb97d5b4d42a3be1fe50c9d128c",
+    "q": {
+      "view": "vault",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "vault:r1",
+    "action": "vault:r1:toggle",
+    "label": "锁定原件",
+    "title": "流莹丝剑 · 1 星",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "c01af0f11b3891ea8af02d691e5aa1b43388ba5e4232713abf0abdc90796b46b",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:care",
+    "action": "growth:r1:care:confirm",
+    "label": "温养",
+    "title": "温养 · 0 → 1",
+    "terms": "消耗 12 灵石 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "c01af0f11b3891ea8af02d691e5aa1b43388ba5e4232713abf0abdc90796b46b",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:stockpile",
+    "action": "growth:r1:stockpile:confirm",
+    "label": "精炼",
+    "title": "精炼 · 0 → 3",
+    "terms": "消耗 39 灵石、24 器魄 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "c01af0f11b3891ea8af02d691e5aa1b43388ba5e4232713abf0abdc90796b46b",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:field",
+    "action": "growth:r1:field:confirm",
+    "label": "随缘另铸",
+    "title": "随缘另铸",
+    "terms": "消耗 40 灵石、蚀骨毒藤 × 1 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "c01af0f11b3891ea8af02d691e5aa1b43388ba5e4232713abf0abdc90796b46b",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:linger",
+    "action": "growth:r1:directed:linger:confirm",
+    "label": "定向另铸·留丝",
+    "title": "定向另铸·留丝 · 蚀骨毒藤",
+    "terms": "消耗 80 灵石、蚀骨毒藤 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "c01af0f11b3891ea8af02d691e5aa1b43388ba5e4232713abf0abdc90796b46b",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:reach",
+    "action": "growth:r1:directed:reach:confirm",
+    "label": "定向另铸·长引",
+    "title": "定向另铸·长引 · 蚀骨毒藤",
+    "terms": "消耗 80 灵石、蚀骨毒藤 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "c01af0f11b3891ea8af02d691e5aa1b43388ba5e4232713abf0abdc90796b46b",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:shape:return",
+    "action": "growth:r1:shape:return:test-shape",
+    "label": "试演此形",
+    "title": "塑形·回锋",
+    "terms": "",
+    "changed": false
+  },
+  {
+    "file": "lessonUsed",
+    "input": "c01af0f11b3891ea8af02d691e5aa1b43388ba5e4232713abf0abdc90796b46b",
+    "q": {
+      "view": "vault",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "vault:r1",
+    "action": "vault:r1:toggle",
+    "label": "锁定原件",
+    "title": "流莹丝剑 · 5 星",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "95c2d2f9fe73f3b879c93b66bfe53e2e005b27e4809266b865b61a366ec43aa7",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:care",
+    "action": "growth:r1:care:confirm",
+    "label": "温养",
+    "title": "温养 · 0 → 1",
+    "terms": "消耗 12 灵石 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "95c2d2f9fe73f3b879c93b66bfe53e2e005b27e4809266b865b61a366ec43aa7",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:stockpile",
+    "action": "growth:r1:stockpile:confirm",
+    "label": "升星",
+    "title": "升星 · 1 → 5",
+    "terms": "消耗 168 灵石、42 器魄 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "95c2d2f9fe73f3b879c93b66bfe53e2e005b27e4809266b865b61a366ec43aa7",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:field",
+    "action": "growth:r1:field:confirm",
+    "label": "随缘另铸",
+    "title": "随缘另铸",
+    "terms": "消耗 40 灵石、蚀骨毒藤 × 1 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "95c2d2f9fe73f3b879c93b66bfe53e2e005b27e4809266b865b61a366ec43aa7",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:linger",
+    "action": "growth:r1:directed:linger:confirm",
+    "label": "定向另铸·留丝",
+    "title": "定向另铸·留丝 · 蚀骨毒藤",
+    "terms": "消耗 80 灵石、蚀骨毒藤 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "95c2d2f9fe73f3b879c93b66bfe53e2e005b27e4809266b865b61a366ec43aa7",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:reach",
+    "action": "growth:r1:directed:reach:confirm",
+    "label": "定向另铸·长引",
+    "title": "定向另铸·长引 · 蚀骨毒藤",
+    "terms": "消耗 80 灵石、蚀骨毒藤 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "lessonUsed",
+    "input": "95c2d2f9fe73f3b879c93b66bfe53e2e005b27e4809266b865b61a366ec43aa7",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:shape:return",
+    "action": "growth:r1:shape:return:test-shape",
+    "label": "试演此形",
+    "title": "塑形·回锋",
+    "terms": "",
+    "changed": false
+  },
+  {
+    "file": "lessonUsed",
+    "input": "95c2d2f9fe73f3b879c93b66bfe53e2e005b27e4809266b865b61a366ec43aa7",
+    "q": {
+      "view": "vault",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "vault:r1",
+    "action": "vault:r1:toggle",
+    "label": "解除锁定",
+    "title": "流莹丝剑 · 已锁定 · 1 星",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:care",
+    "action": "growth:old:relic_wooden_sword:care:confirm",
+    "label": "温养",
+    "title": "温养 · 0 → 1",
+    "terms": "消耗 12 灵石 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:stockpile",
+    "action": "growth:old:relic_wooden_sword:stockpile:confirm",
+    "label": "升星",
+    "title": "升星 · 1 → 5",
+    "terms": "消耗 168 灵石、42 器魄 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:field",
+    "action": "growth:old:relic_wooden_sword:field:confirm",
+    "label": "随缘另铸",
+    "title": "随缘另铸",
+    "terms": "消耗 40 灵石、青灵草 × 1 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:directed:stout",
+    "action": "growth:old:relic_wooden_sword:directed:stout:confirm",
+    "label": "定向另铸·厚节",
+    "title": "定向另铸·厚节 · 青灵草",
+    "terms": "消耗 80 灵石、青灵草 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:directed:swift",
+    "action": "growth:old:relic_wooden_sword:directed:swift:confirm",
+    "label": "定向另铸·轻疾",
+    "title": "定向另铸·轻疾 · 青灵草",
+    "terms": "消耗 80 灵石、青灵草 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:directed:storm-knot",
+    "action": "growth:old:relic_wooden_sword:directed:storm-knot:confirm",
+    "label": "定向另铸·雷节",
+    "title": "定向另铸·雷节 · 青灵草",
+    "terms": "消耗 80 灵石、青灵草 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:directed:twin",
+    "action": "growth:old:relic_wooden_sword:directed:twin:confirm",
+    "label": "定向另铸·双生",
+    "title": "定向另铸·双生 · 青灵草",
+    "terms": "消耗 80 灵石、青灵草 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:shape:return",
+    "action": "growth:old:relic_wooden_sword:shape:return:test-shape",
+    "label": "试演此形",
+    "title": "塑形·回锋",
+    "terms": "",
+    "changed": false
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:shape:return",
+    "action": "growth:old:relic_wooden_sword:shape:return:confirm",
+    "label": "塑形·回锋",
+    "title": "塑形·回锋",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:shape:split",
+    "action": "growth:old:relic_wooden_sword:shape:split:confirm",
+    "label": "塑形·分锋",
+    "title": "塑形·分锋",
+    "terms": "消耗 青灵草 × 1 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:keep:r1",
+    "action": "compare:keep:r1:same-enemy",
+    "label": "同敌试演",
+    "title": "第 1 层 · 原装",
+    "terms": "",
+    "changed": false
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:keep:r1",
+    "action": "compare:keep:r1:retain",
+    "label": "保留原装",
+    "title": "第 1 层 · 原装",
+    "terms": "免费，装备不变",
+    "changed": false
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:equip:r1",
+    "action": "compare:equip:r1:confirm",
+    "label": "换上此物",
+    "title": "第 1 层 · 换上此物",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:borrow:r1",
+    "action": "compare:borrow:r1:confirm",
+    "label": "借招",
+    "title": "第 1 层 · 借招",
+    "terms": "消耗 48 灵石、4 器魄 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:shape:r1",
+    "action": "compare:shape:r1:self-shape",
+    "label": "试演分锋",
+    "title": "第 1 层 · 旧剑分锋",
+    "terms": "",
+    "changed": false
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:shape:r1",
+    "action": "compare:shape:r1:shape",
+    "label": "重塑旧剑",
+    "title": "第 1 层 · 旧剑分锋",
+    "terms": "消耗 青灵草 × 1 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "1cb920b04fffe0bdca3c5925bc3062a890eea66d7c1180877b69139581497cd3",
+    "q": {
+      "view": "vault",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "vault:r1",
+    "action": "vault:r1:toggle",
+    "label": "锁定原件",
+    "title": "流莹丝剑 · 1 星",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "b6492537dd8763389a0ed4b46cbd204304314e5657c818f53b90576a134f3627",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:care",
+    "action": "growth:old:relic_wooden_sword:care:confirm",
+    "label": "温养",
+    "title": "温养 · 0 → 1",
+    "terms": "消耗 12 灵石 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "b6492537dd8763389a0ed4b46cbd204304314e5657c818f53b90576a134f3627",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:stockpile",
+    "action": "growth:old:relic_wooden_sword:stockpile:confirm",
+    "label": "升星",
+    "title": "升星 · 1 → 5",
+    "terms": "消耗 168 灵石、42 器魄 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "b6492537dd8763389a0ed4b46cbd204304314e5657c818f53b90576a134f3627",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:field",
+    "action": "growth:old:relic_wooden_sword:field:confirm",
+    "label": "随缘另铸",
+    "title": "随缘另铸",
+    "terms": "消耗 40 灵石、青灵草 × 1 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "b6492537dd8763389a0ed4b46cbd204304314e5657c818f53b90576a134f3627",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:directed:stout",
+    "action": "growth:old:relic_wooden_sword:directed:stout:confirm",
+    "label": "定向另铸·厚节",
+    "title": "定向另铸·厚节 · 青灵草",
+    "terms": "消耗 80 灵石、青灵草 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "b6492537dd8763389a0ed4b46cbd204304314e5657c818f53b90576a134f3627",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:directed:swift",
+    "action": "growth:old:relic_wooden_sword:directed:swift:confirm",
+    "label": "定向另铸·轻疾",
+    "title": "定向另铸·轻疾 · 青灵草",
+    "terms": "消耗 80 灵石、青灵草 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "b6492537dd8763389a0ed4b46cbd204304314e5657c818f53b90576a134f3627",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:directed:storm-knot",
+    "action": "growth:old:relic_wooden_sword:directed:storm-knot:confirm",
+    "label": "定向另铸·雷节",
+    "title": "定向另铸·雷节 · 青灵草",
+    "terms": "消耗 80 灵石、青灵草 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "b6492537dd8763389a0ed4b46cbd204304314e5657c818f53b90576a134f3627",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:directed:twin",
+    "action": "growth:old:relic_wooden_sword:directed:twin:confirm",
+    "label": "定向另铸·双生",
+    "title": "定向另铸·双生 · 青灵草",
+    "terms": "消耗 80 灵石、青灵草 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "b6492537dd8763389a0ed4b46cbd204304314e5657c818f53b90576a134f3627",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:shape:return",
+    "action": "growth:old:relic_wooden_sword:shape:return:test-shape",
+    "label": "试演此形",
+    "title": "塑形·回锋",
+    "terms": "",
+    "changed": false
+  },
+  {
+    "file": "arms",
+    "input": "b6492537dd8763389a0ed4b46cbd204304314e5657c818f53b90576a134f3627",
+    "q": {
+      "view": "item",
+      "objectId": "old:relic_wooden_sword",
+      "floor": 1
+    },
+    "row": "growth:old:relic_wooden_sword:shape:return",
+    "action": "growth:old:relic_wooden_sword:shape:return:confirm",
+    "label": "塑形·回锋",
+    "title": "塑形·回锋",
+    "terms": "替换现有塑形",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "b6492537dd8763389a0ed4b46cbd204304314e5657c818f53b90576a134f3627",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:keep:r1",
+    "action": "compare:keep:r1:same-enemy",
+    "label": "同敌试演",
+    "title": "第 1 层 · 原装",
+    "terms": "",
+    "changed": false
+  },
+  {
+    "file": "arms",
+    "input": "b6492537dd8763389a0ed4b46cbd204304314e5657c818f53b90576a134f3627",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:keep:r1",
+    "action": "compare:keep:r1:retain",
+    "label": "保留原装",
+    "title": "第 1 层 · 原装",
+    "terms": "免费，装备不变",
+    "changed": false
+  },
+  {
+    "file": "arms",
+    "input": "b6492537dd8763389a0ed4b46cbd204304314e5657c818f53b90576a134f3627",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:equip:r1",
+    "action": "compare:equip:r1:confirm",
+    "label": "换上此物",
+    "title": "第 1 层 · 换上此物",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "b6492537dd8763389a0ed4b46cbd204304314e5657c818f53b90576a134f3627",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:borrow:r1",
+    "action": "compare:borrow:r1:confirm",
+    "label": "借招",
+    "title": "第 1 层 · 借招",
+    "terms": "消耗 48 灵石、4 器魄 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "arms",
+    "input": "b6492537dd8763389a0ed4b46cbd204304314e5657c818f53b90576a134f3627",
+    "q": {
+      "view": "vault",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "vault:r1",
+    "action": "vault:r1:toggle",
+    "label": "锁定原件",
+    "title": "流莹丝剑 · 1 星",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "thunder0",
+    "input": "eb42eed3a5ed9a8e0238ce180d9600331b73903f52da85acae3dd84846f30615",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:care",
+    "action": "growth:r1:care:confirm",
+    "label": "温养",
+    "title": "温养 · 0 → 1",
+    "terms": "消耗 12 灵石 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder0",
+    "input": "eb42eed3a5ed9a8e0238ce180d9600331b73903f52da85acae3dd84846f30615",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:stockpile",
+    "action": "growth:r1:stockpile:confirm",
+    "label": "升星",
+    "title": "升星 · 1 → 5",
+    "terms": "消耗 168 灵石、42 器魄 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder0",
+    "input": "eb42eed3a5ed9a8e0238ce180d9600331b73903f52da85acae3dd84846f30615",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:field",
+    "action": "growth:r1:field:confirm",
+    "label": "随缘另铸",
+    "title": "随缘另铸",
+    "terms": "消耗 40 灵石、赤血参 × 1 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder0",
+    "input": "eb42eed3a5ed9a8e0238ce180d9600331b73903f52da85acae3dd84846f30615",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:near",
+    "action": "growth:r1:directed:near:confirm",
+    "label": "定向另铸·近照",
+    "title": "定向另铸·近照 · 赤血参",
+    "terms": "消耗 80 灵石、赤血参 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder0",
+    "input": "eb42eed3a5ed9a8e0238ce180d9600331b73903f52da85acae3dd84846f30615",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:far",
+    "action": "growth:r1:directed:far:confirm",
+    "label": "定向另铸·远照",
+    "title": "定向另铸·远照 · 赤血参",
+    "terms": "消耗 80 灵石、赤血参 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder0",
+    "input": "eb42eed3a5ed9a8e0238ce180d9600331b73903f52da85acae3dd84846f30615",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:keep:r1",
+    "action": "compare:keep:r1:same-enemy",
+    "label": "同敌试演",
+    "title": "第 1 层 · 原装",
+    "terms": "",
+    "changed": false
+  },
+  {
+    "file": "thunder0",
+    "input": "eb42eed3a5ed9a8e0238ce180d9600331b73903f52da85acae3dd84846f30615",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:keep:r1",
+    "action": "compare:keep:r1:retain",
+    "label": "保留原装",
+    "title": "第 1 层 · 原装",
+    "terms": "免费，装备不变",
+    "changed": false
+  },
+  {
+    "file": "thunder0",
+    "input": "eb42eed3a5ed9a8e0238ce180d9600331b73903f52da85acae3dd84846f30615",
+    "q": {
+      "view": "vault",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "vault:r1",
+    "action": "vault:r1:toggle",
+    "label": "锁定原件",
+    "title": "紫霄雷甲 · 1 星",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "thunder0",
+    "input": "eb42eed3a5ed9a8e0238ce180d9600331b73903f52da85acae3dd84846f30615",
+    "q": {
+      "view": "thunder",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "thunder:r1:1/0/breakthrough/5/1",
+    "action": "thunder:r1:1/0/breakthrough/5/1:refine",
+    "label": "炼化此雷",
+    "title": "第 1 道雷 · 第 1 世",
+    "terms": "消耗 2 灵石、1 器魄 · 炼后需另行装入",
+    "changed": true
+  },
+  {
+    "file": "thunder0",
+    "input": "eb42eed3a5ed9a8e0238ce180d9600331b73903f52da85acae3dd84846f30615",
+    "q": {
+      "view": "thunder",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "thunder:r1:1/0/breakthrough/5/1",
+    "action": "thunder:r1:1/0/breakthrough/5/1:defer",
+    "label": "留待日后",
+    "title": "第 1 道雷 · 第 1 世",
+    "terms": "保留选择，不补次数",
+    "changed": true
+  },
+  {
+    "file": "thunder0",
+    "input": "eb42eed3a5ed9a8e0238ce180d9600331b73903f52da85acae3dd84846f30615",
+    "q": {
+      "view": "thunder",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "thunder:r1:1/0/breakthrough/5/1",
+    "action": "thunder:r1:1/0/breakthrough/5/1:decline",
+    "label": "永久放弃此雷",
+    "title": "第 1 道雷 · 第 1 世",
+    "terms": "本次机会将永久失去，不可撤回",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "858ff55b998bd7d25966468e660a51c25ceab25248cb7b26c4848301eb422959",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:care",
+    "action": "growth:r1:care:confirm",
+    "label": "温养",
+    "title": "温养 · 0 → 1",
+    "terms": "消耗 12 灵石 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "858ff55b998bd7d25966468e660a51c25ceab25248cb7b26c4848301eb422959",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:stockpile",
+    "action": "growth:r1:stockpile:confirm",
+    "label": "升星",
+    "title": "升星 · 1 → 5",
+    "terms": "消耗 168 灵石、42 器魄 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "858ff55b998bd7d25966468e660a51c25ceab25248cb7b26c4848301eb422959",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:field",
+    "action": "growth:r1:field:confirm",
+    "label": "随缘另铸",
+    "title": "随缘另铸",
+    "terms": "消耗 40 灵石、赤血参 × 1 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "858ff55b998bd7d25966468e660a51c25ceab25248cb7b26c4848301eb422959",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:near",
+    "action": "growth:r1:directed:near:confirm",
+    "label": "定向另铸·近照",
+    "title": "定向另铸·近照 · 赤血参",
+    "terms": "消耗 80 灵石、赤血参 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "858ff55b998bd7d25966468e660a51c25ceab25248cb7b26c4848301eb422959",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:far",
+    "action": "growth:r1:directed:far:confirm",
+    "label": "定向另铸·远照",
+    "title": "定向另铸·远照 · 赤血参",
+    "terms": "消耗 80 灵石、赤血参 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "858ff55b998bd7d25966468e660a51c25ceab25248cb7b26c4848301eb422959",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:keep:r1",
+    "action": "compare:keep:r1:same-enemy",
+    "label": "同敌试演",
+    "title": "第 1 层 · 原装",
+    "terms": "",
+    "changed": false
+  },
+  {
+    "file": "thunder9",
+    "input": "858ff55b998bd7d25966468e660a51c25ceab25248cb7b26c4848301eb422959",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:keep:r1",
+    "action": "compare:keep:r1:retain",
+    "label": "保留原装",
+    "title": "第 1 层 · 原装",
+    "terms": "免费，装备不变",
+    "changed": false
+  },
+  {
+    "file": "thunder9",
+    "input": "858ff55b998bd7d25966468e660a51c25ceab25248cb7b26c4848301eb422959",
+    "q": {
+      "view": "vault",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "vault:r1",
+    "action": "vault:r1:toggle",
+    "label": "锁定原件",
+    "title": "紫霄雷甲 · 1 星",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "858ff55b998bd7d25966468e660a51c25ceab25248cb7b26c4848301eb422959",
+    "q": {
+      "view": "thunder",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "thunder-fit:r1:fit-all-taken",
+    "action": "thunder-fit:r1:fit-all-taken:fit",
+    "label": "装入全部已炼雷霆",
+    "title": "装雷 0 → 9",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "858ff55b998bd7d25966468e660a51c25ceab25248cb7b26c4848301eb422959",
+    "q": {
+      "view": "thunder",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "thunder-fit:r1:fit:1/0/breakthrough/5/1",
+    "action": "thunder-fit:r1:fit:1/0/breakthrough/5/1:fit",
+    "label": "装入此雷",
+    "title": "第 1 道雷 · 装雷 0 → 1",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "d74e9fa920eedfbd9e4155ff45e16f8fd001e3eb4f5d4fdc43067916be1f2de1",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:care",
+    "action": "growth:r1:care:confirm",
+    "label": "温养",
+    "title": "温养 · 0 → 1",
+    "terms": "消耗 12 灵石 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "d74e9fa920eedfbd9e4155ff45e16f8fd001e3eb4f5d4fdc43067916be1f2de1",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:stockpile",
+    "action": "growth:r1:stockpile:confirm",
+    "label": "升星",
+    "title": "升星 · 1 → 5",
+    "terms": "消耗 168 灵石、42 器魄 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "d74e9fa920eedfbd9e4155ff45e16f8fd001e3eb4f5d4fdc43067916be1f2de1",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:field",
+    "action": "growth:r1:field:confirm",
+    "label": "随缘另铸",
+    "title": "随缘另铸",
+    "terms": "消耗 40 灵石、赤血参 × 1 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "d74e9fa920eedfbd9e4155ff45e16f8fd001e3eb4f5d4fdc43067916be1f2de1",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:near",
+    "action": "growth:r1:directed:near:confirm",
+    "label": "定向另铸·近照",
+    "title": "定向另铸·近照 · 赤血参",
+    "terms": "消耗 80 灵石、赤血参 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "d74e9fa920eedfbd9e4155ff45e16f8fd001e3eb4f5d4fdc43067916be1f2de1",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:far",
+    "action": "growth:r1:directed:far:confirm",
+    "label": "定向另铸·远照",
+    "title": "定向另铸·远照 · 赤血参",
+    "terms": "消耗 80 灵石、赤血参 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "d74e9fa920eedfbd9e4155ff45e16f8fd001e3eb4f5d4fdc43067916be1f2de1",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:keep:r1",
+    "action": "compare:keep:r1:same-enemy",
+    "label": "同敌试演",
+    "title": "第 1 层 · 原装",
+    "terms": "",
+    "changed": false
+  },
+  {
+    "file": "thunder9",
+    "input": "d74e9fa920eedfbd9e4155ff45e16f8fd001e3eb4f5d4fdc43067916be1f2de1",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:keep:r1",
+    "action": "compare:keep:r1:retain",
+    "label": "保留原装",
+    "title": "第 1 层 · 原装",
+    "terms": "免费，装备不变",
+    "changed": false
+  },
+  {
+    "file": "thunder9",
+    "input": "d74e9fa920eedfbd9e4155ff45e16f8fd001e3eb4f5d4fdc43067916be1f2de1",
+    "q": {
+      "view": "vault",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "vault:r1",
+    "action": "vault:r1:toggle",
+    "label": "锁定原件",
+    "title": "紫霄雷甲 · 1 星",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "d74e9fa920eedfbd9e4155ff45e16f8fd001e3eb4f5d4fdc43067916be1f2de1",
+    "q": {
+      "view": "thunder",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "thunder-fit:r1:refit-without-thunder",
+    "action": "thunder-fit:r1:refit-without-thunder:fit",
+    "label": "卸下全部雷霆",
+    "title": "装雷 9 → 0",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "d74e9fa920eedfbd9e4155ff45e16f8fd001e3eb4f5d4fdc43067916be1f2de1",
+    "q": {
+      "view": "thunder",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "thunder-fit:r1:unfit:1/0/breakthrough/5/1",
+    "action": "thunder-fit:r1:unfit:1/0/breakthrough/5/1:fit",
+    "label": "卸下此雷",
+    "title": "第 1 道雷 · 装雷 9 → 8",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "3d59f4e466ee327cb30f3282d711d79d9b491b5271025b85954aba0baff93c1f",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:care",
+    "action": "growth:r1:care:confirm",
+    "label": "温养",
+    "title": "温养 · 0 → 1",
+    "terms": "消耗 12 灵石 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "3d59f4e466ee327cb30f3282d711d79d9b491b5271025b85954aba0baff93c1f",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:stockpile",
+    "action": "growth:r1:stockpile:confirm",
+    "label": "升星",
+    "title": "升星 · 1 → 5",
+    "terms": "消耗 168 灵石、42 器魄 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "3d59f4e466ee327cb30f3282d711d79d9b491b5271025b85954aba0baff93c1f",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:field",
+    "action": "growth:r1:field:confirm",
+    "label": "随缘另铸",
+    "title": "随缘另铸",
+    "terms": "消耗 40 灵石、赤血参 × 1 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "3d59f4e466ee327cb30f3282d711d79d9b491b5271025b85954aba0baff93c1f",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:near",
+    "action": "growth:r1:directed:near:confirm",
+    "label": "定向另铸·近照",
+    "title": "定向另铸·近照 · 赤血参",
+    "terms": "消耗 80 灵石、赤血参 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "3d59f4e466ee327cb30f3282d711d79d9b491b5271025b85954aba0baff93c1f",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:far",
+    "action": "growth:r1:directed:far:confirm",
+    "label": "定向另铸·远照",
+    "title": "定向另铸·远照 · 赤血参",
+    "terms": "消耗 80 灵石、赤血参 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "3d59f4e466ee327cb30f3282d711d79d9b491b5271025b85954aba0baff93c1f",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:keep:r1",
+    "action": "compare:keep:r1:same-enemy",
+    "label": "同敌试演",
+    "title": "第 1 层 · 原装",
+    "terms": "",
+    "changed": false
+  },
+  {
+    "file": "thunder9",
+    "input": "3d59f4e466ee327cb30f3282d711d79d9b491b5271025b85954aba0baff93c1f",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:keep:r1",
+    "action": "compare:keep:r1:retain",
+    "label": "保留原装",
+    "title": "第 1 层 · 原装",
+    "terms": "免费，装备不变",
+    "changed": false
+  },
+  {
+    "file": "thunder9",
+    "input": "3d59f4e466ee327cb30f3282d711d79d9b491b5271025b85954aba0baff93c1f",
+    "q": {
+      "view": "vault",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "vault:r1",
+    "action": "vault:r1:toggle",
+    "label": "锁定原件",
+    "title": "紫霄雷甲 · 1 星",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "3d59f4e466ee327cb30f3282d711d79d9b491b5271025b85954aba0baff93c1f",
+    "q": {
+      "view": "thunder",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "thunder-fit:r1:fit-all-taken",
+    "action": "thunder-fit:r1:fit-all-taken:fit",
+    "label": "装入全部已炼雷霆",
+    "title": "装雷 1 → 9",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "3d59f4e466ee327cb30f3282d711d79d9b491b5271025b85954aba0baff93c1f",
+    "q": {
+      "view": "thunder",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "thunder-fit:r1:refit-without-thunder",
+    "action": "thunder-fit:r1:refit-without-thunder:fit",
+    "label": "卸下全部雷霆",
+    "title": "装雷 1 → 0",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "3d59f4e466ee327cb30f3282d711d79d9b491b5271025b85954aba0baff93c1f",
+    "q": {
+      "view": "thunder",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "thunder-fit:r1:unfit:1/0/breakthrough/5/1",
+    "action": "thunder-fit:r1:unfit:1/0/breakthrough/5/1:fit",
+    "label": "卸下此雷",
+    "title": "第 1 道雷 · 装雷 1 → 0",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "thunder9",
+    "input": "3d59f4e466ee327cb30f3282d711d79d9b491b5271025b85954aba0baff93c1f",
+    "q": {
+      "view": "thunder",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "thunder-fit:r1:fit:1/0/breakthrough/5/2",
+    "action": "thunder-fit:r1:fit:1/0/breakthrough/5/2:fit",
+    "label": "装入此雷",
+    "title": "第 2 道雷 · 装雷 1 → 2",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "54d0bf9d892a284ad733a2b335b00de5eac8aa2fbdcb1ae5b5654e94faddfc3f",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:care",
+    "action": "growth:r1:care:confirm",
+    "label": "温养",
+    "title": "温养 · 0 → 1",
+    "terms": "消耗 12 灵石 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "54d0bf9d892a284ad733a2b335b00de5eac8aa2fbdcb1ae5b5654e94faddfc3f",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:stockpile",
+    "action": "growth:r1:stockpile:confirm",
+    "label": "升星",
+    "title": "升星 · 1 → 5",
+    "terms": "消耗 168 灵石、42 器魄 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "54d0bf9d892a284ad733a2b335b00de5eac8aa2fbdcb1ae5b5654e94faddfc3f",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:field",
+    "action": "growth:r1:field:confirm",
+    "label": "随缘另铸",
+    "title": "随缘另铸",
+    "terms": "消耗 40 灵石、青灵草 × 1 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "54d0bf9d892a284ad733a2b335b00de5eac8aa2fbdcb1ae5b5654e94faddfc3f",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:stout",
+    "action": "growth:r1:directed:stout:confirm",
+    "label": "定向另铸·厚节",
+    "title": "定向另铸·厚节 · 青灵草",
+    "terms": "消耗 80 灵石、青灵草 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "54d0bf9d892a284ad733a2b335b00de5eac8aa2fbdcb1ae5b5654e94faddfc3f",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:swift",
+    "action": "growth:r1:directed:swift:confirm",
+    "label": "定向另铸·轻疾",
+    "title": "定向另铸·轻疾 · 青灵草",
+    "terms": "消耗 80 灵石、青灵草 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "54d0bf9d892a284ad733a2b335b00de5eac8aa2fbdcb1ae5b5654e94faddfc3f",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:storm-knot",
+    "action": "growth:r1:directed:storm-knot:confirm",
+    "label": "定向另铸·雷节",
+    "title": "定向另铸·雷节 · 青灵草",
+    "terms": "消耗 80 灵石、青灵草 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "54d0bf9d892a284ad733a2b335b00de5eac8aa2fbdcb1ae5b5654e94faddfc3f",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:twin",
+    "action": "growth:r1:directed:twin:confirm",
+    "label": "定向另铸·双生",
+    "title": "定向另铸·双生 · 青灵草",
+    "terms": "消耗 80 灵石、青灵草 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "label": "试演此形",
+    "row": "growth:r1:shape:return",
+    "refused": "not-held-and-worn"
+  },
+  {
+    "file": "detour",
+    "input": "54d0bf9d892a284ad733a2b335b00de5eac8aa2fbdcb1ae5b5654e94faddfc3f",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:keep:r1",
+    "action": "compare:keep:r1:same-enemy",
+    "label": "同敌试演",
+    "title": "第 1 层 · 原装",
+    "terms": "",
+    "changed": false
+  },
+  {
+    "file": "detour",
+    "input": "54d0bf9d892a284ad733a2b335b00de5eac8aa2fbdcb1ae5b5654e94faddfc3f",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:keep:r1",
+    "action": "compare:keep:r1:retain",
+    "label": "保留原装",
+    "title": "第 1 层 · 原装",
+    "terms": "免费，装备不变",
+    "changed": false
+  },
+  {
+    "file": "detour",
+    "input": "54d0bf9d892a284ad733a2b335b00de5eac8aa2fbdcb1ae5b5654e94faddfc3f",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:equip:r1",
+    "action": "compare:equip:r1:confirm",
+    "label": "换上此物",
+    "title": "第 1 层 · 换上此物",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "54d0bf9d892a284ad733a2b335b00de5eac8aa2fbdcb1ae5b5654e94faddfc3f",
+    "q": {
+      "view": "vault",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "vault:r1",
+    "action": "vault:r1:toggle",
+    "label": "解除锁定",
+    "title": "青竹本命剑 · 已锁定 · 1 星",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "08c724adbcea6c83ca2bee00934b72ed6c99ab58660d711ef2406120fa1b449c",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:care",
+    "action": "growth:r1:care:confirm",
+    "label": "温养",
+    "title": "温养 · 0 → 1",
+    "terms": "消耗 12 灵石 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "08c724adbcea6c83ca2bee00934b72ed6c99ab58660d711ef2406120fa1b449c",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:stockpile",
+    "action": "growth:r1:stockpile:confirm",
+    "label": "升星",
+    "title": "升星 · 1 → 5",
+    "terms": "消耗 168 灵石、42 器魄 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "08c724adbcea6c83ca2bee00934b72ed6c99ab58660d711ef2406120fa1b449c",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:field",
+    "action": "growth:r1:field:confirm",
+    "label": "随缘另铸",
+    "title": "随缘另铸",
+    "terms": "消耗 40 灵石、青灵草 × 1 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "08c724adbcea6c83ca2bee00934b72ed6c99ab58660d711ef2406120fa1b449c",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:stout",
+    "action": "growth:r1:directed:stout:confirm",
+    "label": "定向另铸·厚节",
+    "title": "定向另铸·厚节 · 青灵草",
+    "terms": "消耗 80 灵石、青灵草 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "08c724adbcea6c83ca2bee00934b72ed6c99ab58660d711ef2406120fa1b449c",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:swift",
+    "action": "growth:r1:directed:swift:confirm",
+    "label": "定向另铸·轻疾",
+    "title": "定向另铸·轻疾 · 青灵草",
+    "terms": "消耗 80 灵石、青灵草 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "08c724adbcea6c83ca2bee00934b72ed6c99ab58660d711ef2406120fa1b449c",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:storm-knot",
+    "action": "growth:r1:directed:storm-knot:confirm",
+    "label": "定向另铸·雷节",
+    "title": "定向另铸·雷节 · 青灵草",
+    "terms": "消耗 80 灵石、青灵草 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "08c724adbcea6c83ca2bee00934b72ed6c99ab58660d711ef2406120fa1b449c",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "growth:r1:directed:twin",
+    "action": "growth:r1:directed:twin:confirm",
+    "label": "定向另铸·双生",
+    "title": "定向另铸·双生 · 青灵草",
+    "terms": "消耗 80 灵石、青灵草 × 2 · 另得一件，原件保留 · 花费不退",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "q": {
+      "view": "item",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "label": "试演此形",
+    "row": "growth:r1:shape:return",
+    "refused": "not-held-and-worn"
+  },
+  {
+    "file": "detour",
+    "input": "08c724adbcea6c83ca2bee00934b72ed6c99ab58660d711ef2406120fa1b449c",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:keep:r1",
+    "action": "compare:keep:r1:same-enemy",
+    "label": "同敌试演",
+    "title": "第 1 层 · 原装",
+    "terms": "",
+    "changed": false
+  },
+  {
+    "file": "detour",
+    "input": "08c724adbcea6c83ca2bee00934b72ed6c99ab58660d711ef2406120fa1b449c",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:keep:r1",
+    "action": "compare:keep:r1:retain",
+    "label": "保留原装",
+    "title": "第 1 层 · 原装",
+    "terms": "免费，装备不变",
+    "changed": false
+  },
+  {
+    "file": "detour",
+    "input": "08c724adbcea6c83ca2bee00934b72ed6c99ab58660d711ef2406120fa1b449c",
+    "q": {
+      "view": "compare",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "compare:equip:r1",
+    "action": "compare:equip:r1:confirm",
+    "label": "换上此物",
+    "title": "第 1 层 · 换上此物",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "08c724adbcea6c83ca2bee00934b72ed6c99ab58660d711ef2406120fa1b449c",
+    "q": {
+      "view": "vault",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "vault:r1",
+    "action": "vault:r1:toggle",
+    "label": "锁定原件",
+    "title": "青竹本命剑 · 1 星",
+    "terms": "",
+    "changed": true
+  },
+  {
+    "file": "detour",
+    "input": "08c724adbcea6c83ca2bee00934b72ed6c99ab58660d711ef2406120fa1b449c",
+    "q": {
+      "view": "vault",
+      "objectId": "r1",
+      "floor": 1
+    },
+    "row": "release:r1",
+    "action": "release:r1:release",
+    "label": "永久舍去此物",
+    "title": "青竹本命剑 · 1 星",
+    "terms": "舍去后无法找回，得 2 器魄",
+    "changed": true
+  },
+  {
+    "file": "full",
+    "input": "8d96f8b51ae5a9cf84781aa103f02b47b1da6e87c7e815518ca92eff82daac24",
+    "q": {
+      "view": "vault",
+      "objectId": "r511",
+      "floor": 1
+    },
+    "row": "vault:r511",
+    "action": "vault:r511:seal-or-swap",
+    "label": "封存此物",
+    "title": "青竹本命剑 · 1 星",
+    "terms": "封存后暂不可用，跨世不保留真身",
+    "changed": true
+  },
+  {
+    "file": "full",
+    "input": "c51b94d10ed0f4cb3a3ea30943ee668067d4a6a7c0055712332d3e18fb237f98",
+    "q": {
+      "view": "vault",
+      "objectId": "r511",
+      "floor": 1
+    },
+    "row": "vault:r511",
+    "action": "vault:r511:return-from-custody",
+    "label": "取回封存物",
+    "title": "青竹本命剑 · 封存中 · 1 星",
+    "terms": "",
+    "changed": true
+  }
+]

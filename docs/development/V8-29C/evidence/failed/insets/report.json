@@ -1,0 +1,164 @@
+{
+  "inset": [
+    "32px",
+    "24px"
+  ],
+  "errors": [],
+  "steps": [
+    {
+      "name": "breath",
+      "box": {
+        "x": 76.8046875,
+        "y": 185.59375,
+        "width": 166.390625,
+        "height": 145.59375
+      },
+      "hit": true,
+      "chars": 50,
+      "dialogs": 0,
+      "controls": 13,
+      "framed": 0,
+      "primary": 1,
+      "spot": null,
+      "focus": null,
+      "outer": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "enough",
+      "box": {
+        "x": 42.8125,
+        "y": 517.65625,
+        "width": 234.375,
+        "height": 58.75
+      },
+      "hit": true,
+      "chars": 56,
+      "dialogs": 0,
+      "controls": 13,
+      "framed": 0,
+      "primary": 1,
+      "spot": null,
+      "focus": "dantian",
+      "outer": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "node",
+      "box": {
+        "x": 46.28125,
+        "y": 568,
+        "width": 173.4375,
+        "height": 44
+      },
+      "hit": true,
+      "chars": 87,
+      "dialogs": 0,
+      "controls": 18,
+      "framed": 1,
+      "primary": 1,
+      "spot": {
+        "name": "scene-meridian-qi_1",
+        "hit": true,
+        "overlap": 0
+      },
+      "focus": "meridian-qi_1",
+      "outer": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "back",
+      "box": {
+        "x": 45.390625,
+        "y": 517.65625,
+        "width": 229.21875,
+        "height": 58.75
+      },
+      "hit": true,
+      "chars": 69,
+      "dialogs": 0,
+      "controls": 13,
+      "framed": 0,
+      "primary": 1,
+      "spot": null,
+      "focus": null,
+      "outer": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "gate",
+      "box": {
+        "x": 32,
+        "y": 582.6875,
+        "width": 256,
+        "height": 55.40625
+      },
+      "hit": true,
+      "chars": 78,
+      "dialogs": 0,
+      "controls": 5,
+      "framed": 1,
+      "primary": 1,
+      "spot": {
+        "name": "scene-tower-enter",
+        "hit": true,
+        "overlap": 0
+      },
+      "focus": "tower-enter",
+      "outer": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "dash",
+      "box": {
+        "x": 246.015625,
+        "y": 603.53125,
+        "width": 52.4375,
+        "height": 52.4375
+      },
+      "hit": true,
+      "chars": 54,
+      "dialogs": 0,
+      "controls": 10,
+      "framed": 0,
+      "primary": 0,
+      "spot": null,
+      "focus": null,
+      "outer": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "guard",
+      "box": {
+        "x": 186.21875,
+        "y": 612.265625,
+        "width": 46,
+        "height": 46
+      },
+      "hit": true,
+      "chars": 62,
+      "dialogs": 0,
+      "controls": 10,
+      "framed": 0,
+      "primary": 0,
+      "spot": null,
+      "focus": null,
+      "outer": [
+        0,
+        0
+      ]
+    }
+  ]
+}

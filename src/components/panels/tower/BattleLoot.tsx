@@ -220,8 +220,10 @@ export function BattleLoot({ step, retry }: { step: Stopped; retry: (actual: Rem
           </div>
         </details>
       )}
+      <details><summary>查战账</summary>
       <BridgeView q={{view:'after',floor}}/>
-      <BridgeView q={{view:'coach',floor}}/>
+      {!receipt.bouts.at(-1)?.won && <BridgeView q={{view:'coach',floor}}/>}
+      </details>
       {selected && <Trial origin={from(selected.id)} row={selected} floor={floor} retry={retry} close={() => select(undefined)} />}
     </>
   );

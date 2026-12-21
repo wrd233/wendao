@@ -30,9 +30,9 @@ export default function SceneLesson({
         passive
         reveal={activeGuide.anchor==='tower-enter'?'.vt-foe':activeGuide.anchor?.startsWith('meridian-')?'.pulse-read > span':undefined}
         step={'scene-' + activeGuide.anchor}
-        title={activeGuide.anchor==="tower-enter"?"看清对手再出发":activeGuide.stepHint && activeGuide.stepHint!==activeGuide.hint ? activeGuide.hint : title}
+        title={activeGuide.anchor==="tower-enter"?"入塔后可随时接手":activeGuide.stepHint && activeGuide.stepHint!==activeGuide.hint ? activeGuide.hint : title}
         selector=".guide-spotlight"
-        hint={receiving ? '先点接火，沿用炉中药。看到金窗再压炉。' : activeGuide.stepHint || activeGuide.hint}
+        hint={activeGuide.anchor==='tower-enter' ? '推摇杆接手，红弧合拢前极闪。' : receiving ? '先点接火，沿用炉中药。看到金窗再压炉。' : activeGuide.stepHint || activeGuide.hint}
         onSkip={dismissGuide}
       />
     );

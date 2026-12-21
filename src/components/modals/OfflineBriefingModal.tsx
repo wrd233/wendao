@@ -120,7 +120,7 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
         {ledgerOpen && !!summary.overflowSec && <p>另有 {formatDuration(summary.overflowSec)} 凝作岁华{summary.longevityChestsGained > 0 && '，得 ' + summary.longevityChestsGained + ' 匣'}，余时留至下次。</p>}
         <section className="return-verdict" aria-label="此刻可往">
           <header><h3>{primary ? titleFor(primary) : '自由修行'}</h3></header>
-          {delta && (
+          {delta && delta.beforePct!==delta.afterPct && (
             <div className="return-delta-block">
               <div className="return-delta num-tabular">
                 <span>{delta.label}</span>
@@ -143,6 +143,7 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
               </div>
             </div>
           )}
+          <details><summary>出关后还要领取吗？</summary>闭关所得已结算。展开明细可查来路，岁华匣另开。</details>
           <div className="letter-actions">
             <button type="button" className="ink-primary return-main" style={{gridColumn:'1/-1'}} onClick={resume}>
               {primary && primary.status!=='complete' ? destination(primary) : '合卷归山'} <ArrowUpRight size={16} aria-hidden="true" />

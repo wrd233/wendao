@@ -34,6 +34,7 @@ export const facts:Record<string,string>={
 };
 export function problem(code?:string) {
   return ({'stale-revision':'情况有变，请重新查看。','write-not-committed':'未能保存，未执行。','battle-active':'请先结束战斗。','manual-input-required':'需亲自出手取胜。','gate-locked':'尚未打到这一层。','entitlement-exhausted':'这份首奖已经拿过。','scene-locked':'此处尚未开放。','in-custody':'此物正在封存。','patrol-still-working':'巡守进度不足。','no-witnessed-frontier-loss':'当前层尚无败绩。',stale:'情况有变，请重新查看。',busy:'正在处理上一件事，稍后再试。','save-failed':'未能保存，请查看存档后重试。',
+    'not-held-and-worn':'请先佩上这件原器。',unused:'先带它出战一次。',unbound:'须先与此器立本命契。',unworn:'要佩在身上才能塑形。',unchanged:'已是此形。',unlearned:'尚未学会这一招。','no-right':'此道雷已作选择。','missing-exact-original':'原件已不在，请重新选取。','save-changed':'存档已更换，请重新查看。',material:'所需药材不足。',
     materials:'材料不足，展开详情查看缺口。','original-capacity':'行囊已满，请先查看保管详情。'} as Record<string,string>)[code??'']||'暂时办不了，请查看详情。';
 }
 export function needsConsent(a:Action,r:Row){

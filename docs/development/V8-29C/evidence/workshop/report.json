@@ -1,0 +1,1662 @@
+[
+  {
+    "task": "hunt",
+    "phone": true,
+    "errors": [],
+    "actions": [
+      [
+        "[data-hub-entry=dock-gear]",
+        {
+          "x": 81.03125,
+          "y": 788,
+          "width": 75.65625,
+          "height": 56
+        }
+      ],
+      [
+        "[data-original=\"r1\"]",
+        {
+          "x": 7.1875,
+          "y": 295,
+          "width": 48,
+          "height": 55.046875
+        }
+      ],
+      [
+        ".zz .blade",
+        {
+          "x": 7.1875,
+          "y": 110.453125,
+          "width": 375.625,
+          "height": 451.140625
+        }
+      ],
+      [
+        "button:text-is(\"寻器与余位\")",
+        {
+          "x": 236.015625,
+          "y": 513.578125,
+          "width": 100.59375,
+          "height": 44
+        }
+      ],
+      [
+        "[data-bridge28=A] > summary",
+        {
+          "x": 15.1875,
+          "y": 557.578125,
+          "width": 347.625,
+          "height": 63.1875
+        }
+      ],
+      [
+        "[data-row28=source] button:enabled",
+        {
+          "x": 164.796875,
+          "y": 467.21875,
+          "width": 55.59375,
+          "height": 42
+        }
+      ],
+      [
+        "[data-armed=true] button:text-is(\"取消\")",
+        {
+          "x": 165.796875,
+          "y": 436.59375,
+          "width": 55.59375,
+          "height": 42
+        }
+      ],
+      [
+        "[data-row28=source] button:enabled",
+        {
+          "x": 164.796875,
+          "y": 483.21875,
+          "width": 55.59375,
+          "height": 42
+        }
+      ],
+      [
+        "[data-row28=source][data-armed=true] [data-act28]",
+        {
+          "x": 33.1875,
+          "y": 496.984375,
+          "width": 320.828125,
+          "height": 71.375
+        }
+      ]
+    ],
+    "frames": [
+      {
+        "file": "phone-hunt-offer.jpg",
+        "chars": 159,
+        "dialogs": 0,
+        "controls": 25,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "phone-hunt-arrive.jpg",
+        "chars": 182,
+        "dialogs": 0,
+        "controls": 25,
+        "framed": 1,
+        "primary": 0,
+        "spot": {
+          "name": "scene-gear-inspect",
+          "hit": true,
+          "overlap": 0
+        },
+        "focus": "gear-inspect",
+        "outer": [
+          0,
+          0
+        ]
+      }
+    ],
+    "ok": true,
+    "before": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "cancelled": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "after": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ]
+  },
+  {
+    "task": "borrow",
+    "phone": true,
+    "errors": [],
+    "actions": [
+      [
+        "[data-hub-entry=dock-gear]",
+        {
+          "x": 81.03125,
+          "y": 788,
+          "width": 75.65625,
+          "height": 56
+        }
+      ],
+      [
+        "[data-original=\"r1\"]",
+        {
+          "x": 7.1875,
+          "y": 295,
+          "width": 48,
+          "height": 55.046875
+        }
+      ],
+      [
+        ".zz .blade",
+        {
+          "x": 7.1875,
+          "y": 110.453125,
+          "width": 375.625,
+          "height": 451.140625
+        }
+      ],
+      [
+        "[data-bridge28=B] > summary:text-is(\"试招\")",
+        {
+          "x": 195,
+          "y": 414.984375,
+          "width": 167.015625,
+          "height": 44
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '借招' }).first()",
+        {
+          "x": 164.796875,
+          "y": 466.8125,
+          "width": 55.59375,
+          "height": 42
+        }
+      ],
+      [
+        "[data-armed=true] button:text-is(\"取消\")",
+        {
+          "x": 165.796875,
+          "y": 462.4375,
+          "width": 55.59375,
+          "height": 42
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '借招' }).first()",
+        {
+          "x": 164.796875,
+          "y": 477.8125,
+          "width": 55.59375,
+          "height": 42
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '借招' }).first()",
+        {
+          "x": 33.1875,
+          "y": 522.828125,
+          "width": 320.828125,
+          "height": 71.375
+        }
+      ]
+    ],
+    "frames": [
+      {
+        "file": "phone-borrow-price.jpg",
+        "chars": 176,
+        "dialogs": 0,
+        "controls": 18,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "phone-borrow-paid.jpg",
+        "chars": 145,
+        "dialogs": 0,
+        "controls": 22,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      }
+    ],
+    "ok": true,
+    "before": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "cancelled": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "paid": [
+      3952,
+      8,
+      9,
+      "silk-recall",
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "after": [
+      3952,
+      8,
+      9,
+      "silk-recall",
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ]
+  },
+  {
+    "task": "shape",
+    "phone": true,
+    "errors": [],
+    "actions": [
+      [
+        "[data-hub-entry=dock-gear]",
+        {
+          "x": 81.03125,
+          "y": 788,
+          "width": 75.65625,
+          "height": 56
+        }
+      ],
+      [
+        "[data-original=\"old:relic_wooden_sword\"]",
+        {
+          "x": 7.1875,
+          "y": 237.953125,
+          "width": 48,
+          "height": 55.046875
+        }
+      ],
+      [
+        ".zz .blade",
+        {
+          "x": 7.1875,
+          "y": 110.453125,
+          "width": 375.625,
+          "height": 424.140625
+        }
+      ],
+      [
+        "[data-bridge28=B] > summary:text-is(\"温养与改铸\")",
+        {
+          "x": 15.1875,
+          "y": 536.921875,
+          "width": 167.015625,
+          "height": 44
+        }
+      ],
+      [
+        "summary:text-is(\"试演与塑形\")",
+        {
+          "x": 15.1875,
+          "y": 456.75,
+          "width": 347.625,
+          "height": 63.1875
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '塑形·分锋' }).first()",
+        {
+          "x": 142.296875,
+          "y": 467.21875,
+          "width": 100.59375,
+          "height": 42
+        }
+      ],
+      [
+        "[data-armed=true] button:text-is(\"取消\")",
+        {
+          "x": 165.796875,
+          "y": 481.875,
+          "width": 55.59375,
+          "height": 42
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '塑形·分锋' }).first()",
+        {
+          "x": 142.296875,
+          "y": 488.21875,
+          "width": 100.59375,
+          "height": 42
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '塑形·分锋' }).first()",
+        {
+          "x": 33.1875,
+          "y": 542.265625,
+          "width": 320.828125,
+          "height": 71.375
+        }
+      ]
+    ],
+    "frames": [
+      {
+        "file": "phone-shape-price.jpg",
+        "chars": 121,
+        "dialogs": 0,
+        "controls": 18,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "phone-shape-paid.jpg",
+        "chars": 132,
+        "dialogs": 0,
+        "controls": 24,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      }
+    ],
+    "ok": true,
+    "before": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "cancelled": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "paid": [
+      4000,
+      12,
+      8,
+      null,
+      1,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "after": [
+      4000,
+      12,
+      8,
+      null,
+      1,
+      null,
+      "old:relic_wooden_sword"
+    ]
+  },
+  {
+    "task": "thunder0",
+    "phone": true,
+    "errors": [],
+    "actions": [
+      [
+        "[data-hub-entry=dock-gear]",
+        {
+          "x": 81.03125,
+          "y": 788,
+          "width": 75.65625,
+          "height": 56
+        }
+      ],
+      [
+        "[data-original=\"r1\"]",
+        {
+          "x": 7.1875,
+          "y": 323.515625,
+          "width": 48,
+          "height": 55.046875
+        }
+      ],
+      [
+        ".zz .blade",
+        {
+          "x": 7.1875,
+          "y": 110.453125,
+          "width": 375.625,
+          "height": 451.140625
+        }
+      ],
+      [
+        "[data-relic-tab=雷痕]",
+        {
+          "x": 181,
+          "y": 737.90625,
+          "width": 41.15625,
+          "height": 44
+        }
+      ],
+      [
+        "[data-bridge28=B] > summary:text-is(\"炼雷\")",
+        {
+          "x": 15.1875,
+          "y": 588.78125,
+          "width": 347.625,
+          "height": 63.1875
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '留待日后' }).first()",
+        {
+          "x": 149.796875,
+          "y": 509.953125,
+          "width": 85.59375,
+          "height": 44
+        }
+      ],
+      [
+        "[data-armed=true] button:text-is(\"取消\")",
+        {
+          "x": 164.59375,
+          "y": 446.921875,
+          "width": 58,
+          "height": 44
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '留待日后' }).first()",
+        {
+          "x": 149.796875,
+          "y": 509.953125,
+          "width": 85.59375,
+          "height": 44
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '留待日后' }).first()",
+        {
+          "x": 33.1875,
+          "y": 509.3125,
+          "width": 269.875,
+          "height": 47.375
+        }
+      ]
+    ],
+    "frames": [
+      {
+        "file": "phone-thunder0-price.jpg",
+        "chars": 189,
+        "dialogs": 0,
+        "controls": 19,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "phone-thunder0-paid.jpg",
+        "chars": 138,
+        "dialogs": 0,
+        "controls": 28,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      }
+    ],
+    "ok": true,
+    "before": [
+      3000,
+      100,
+      4,
+      null,
+      null,
+      "open",
+      "old:relic_wooden_sword"
+    ],
+    "cancelled": [
+      3000,
+      100,
+      4,
+      null,
+      null,
+      "open",
+      "old:relic_wooden_sword"
+    ],
+    "paid": [
+      3000,
+      100,
+      4,
+      null,
+      null,
+      "later",
+      "old:relic_wooden_sword"
+    ],
+    "after": [
+      3000,
+      100,
+      4,
+      null,
+      null,
+      "later",
+      "old:relic_wooden_sword"
+    ]
+  },
+  {
+    "task": "equip",
+    "phone": true,
+    "errors": [],
+    "actions": [
+      [
+        "[data-hub-entry=dock-gear]",
+        {
+          "x": 81.03125,
+          "y": 788,
+          "width": 75.65625,
+          "height": 56
+        }
+      ],
+      [
+        "[data-original=\"r1\"]",
+        {
+          "x": 7.1875,
+          "y": 295,
+          "width": 48,
+          "height": 55.046875
+        }
+      ],
+      [
+        ".zz .blade",
+        {
+          "x": 7.1875,
+          "y": 110.453125,
+          "width": 375.625,
+          "height": 451.140625
+        }
+      ],
+      [
+        "[data-bridge28=B] > summary:text-is(\"试招\")",
+        {
+          "x": 195,
+          "y": 414.984375,
+          "width": 167.015625,
+          "height": 44
+        }
+      ],
+      [
+        "[data-operation=self-shape]",
+        {
+          "x": 149.796875,
+          "y": 466.578125,
+          "width": 85.59375,
+          "height": 42
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '换上此物' }).first()",
+        {
+          "x": 149.796875,
+          "y": 466.671875,
+          "width": 85.59375,
+          "height": 42
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '换上此物' }).first()",
+        {
+          "x": 149.796875,
+          "y": 442.671875,
+          "width": 85.59375,
+          "height": 42
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '换上此物' }).first()",
+        {
+          "x": 33.1875,
+          "y": 535.0625,
+          "width": 112.375,
+          "height": 47.375
+        }
+      ],
+      [
+        "[data-operation=reverse]",
+        {
+          "x": 149.796875,
+          "y": 505.296875,
+          "width": 85.59375,
+          "height": 42
+        }
+      ],
+      [
+        "[data-operation=reverse]",
+        {
+          "x": 33.1875,
+          "y": 521.578125,
+          "width": 112.375,
+          "height": 47.375
+        }
+      ]
+    ],
+    "frames": [
+      {
+        "file": "phone-equip-trial.jpg",
+        "chars": 183,
+        "dialogs": 0,
+        "controls": 20,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "phone-equip-price.jpg",
+        "chars": 149,
+        "dialogs": 0,
+        "controls": 18,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "phone-equip-paid.jpg",
+        "chars": 146,
+        "dialogs": 0,
+        "controls": 26,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "phone-equip-return.jpg",
+        "chars": 144,
+        "dialogs": 0,
+        "controls": 25,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "phone-equip-returned.jpg",
+        "chars": 144,
+        "dialogs": 0,
+        "controls": 24,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      }
+    ],
+    "ok": true,
+    "trialBefore": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "trialAfter": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "before": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "cancelled": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "paid": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "r1"
+    ],
+    "after": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ]
+  },
+  {
+    "task": "hunt",
+    "phone": false,
+    "errors": [],
+    "actions": [
+      [
+        "[data-hub-entry=dock-gear]",
+        {
+          "x": 479.828125,
+          "y": 731.53125,
+          "width": 106.453125,
+          "height": 52.796875
+        }
+      ],
+      [
+        "[data-original=\"r1\"]",
+        {
+          "x": 115,
+          "y": 373.390625,
+          "width": 52,
+          "height": 56.59375
+        }
+      ],
+      [
+        ".zz .blade",
+        {
+          "x": 115,
+          "y": 114.296875,
+          "width": 525,
+          "height": 574.796875
+        }
+      ],
+      [
+        "button:text-is(\"寻器与余位\")",
+        {
+          "x": 855.109375,
+          "y": 459.515625,
+          "width": 105.59375,
+          "height": 44
+        }
+      ],
+      [
+        "[data-bridge28=A] > summary",
+        {
+          "x": 662,
+          "y": 503.515625,
+          "width": 468.203125,
+          "height": 63.1875
+        }
+      ],
+      [
+        "[data-row28=source] button:enabled",
+        {
+          "x": 662,
+          "y": 381.15625,
+          "width": 57.59375,
+          "height": 42
+        }
+      ],
+      [
+        "[data-armed=true] button:text-is(\"取消\")",
+        {
+          "x": 680,
+          "y": 368.859375,
+          "width": 57.59375,
+          "height": 42
+        }
+      ],
+      [
+        "[data-row28=source] button:enabled",
+        {
+          "x": 662,
+          "y": 399.15625,
+          "width": 57.59375,
+          "height": 42
+        }
+      ],
+      [
+        "[data-row28=source][data-armed=true] [data-act28]",
+        {
+          "x": 680,
+          "y": 429.25,
+          "width": 404.890625,
+          "height": 48.96875
+        }
+      ]
+    ],
+    "frames": [
+      {
+        "file": "desktop-hunt-offer.jpg",
+        "chars": 168,
+        "dialogs": 0,
+        "controls": 25,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "desktop-hunt-arrive.jpg",
+        "chars": 182,
+        "dialogs": 0,
+        "controls": 25,
+        "framed": 1,
+        "primary": 0,
+        "spot": {
+          "name": "scene-gear-inspect",
+          "hit": true,
+          "overlap": 0
+        },
+        "focus": "gear-inspect",
+        "outer": [
+          0,
+          0
+        ]
+      }
+    ],
+    "ok": true,
+    "before": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "cancelled": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "after": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ]
+  },
+  {
+    "task": "borrow",
+    "phone": false,
+    "errors": [],
+    "actions": [
+      [
+        "[data-hub-entry=dock-gear]",
+        {
+          "x": 479.828125,
+          "y": 731.53125,
+          "width": 106.453125,
+          "height": 52.796875
+        }
+      ],
+      [
+        "[data-original=\"r1\"]",
+        {
+          "x": 115,
+          "y": 373.390625,
+          "width": 52,
+          "height": 56.59375
+        }
+      ],
+      [
+        ".zz .blade",
+        {
+          "x": 115,
+          "y": 114.296875,
+          "width": 525,
+          "height": 574.796875
+        }
+      ],
+      [
+        "[data-bridge28=B] > summary:text-is(\"试招\")",
+        {
+          "x": 902.5,
+          "y": 360.921875,
+          "width": 227.703125,
+          "height": 44
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '借招' }).first()",
+        {
+          "x": 662,
+          "y": 381.0625,
+          "width": 57.59375,
+          "height": 42
+        }
+      ],
+      [
+        "[data-armed=true] button:text-is(\"取消\")",
+        {
+          "x": 680,
+          "y": 386.640625,
+          "width": 57.59375,
+          "height": 42
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '借招' }).first()",
+        {
+          "x": 662,
+          "y": 356.0625,
+          "width": 57.59375,
+          "height": 42
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '借招' }).first()",
+        {
+          "x": 680,
+          "y": 447.03125,
+          "width": 442.203125,
+          "height": 74.5625
+        }
+      ]
+    ],
+    "frames": [
+      {
+        "file": "desktop-borrow-price.jpg",
+        "chars": 180,
+        "dialogs": 0,
+        "controls": 18,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "desktop-borrow-paid.jpg",
+        "chars": 152,
+        "dialogs": 0,
+        "controls": 22,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      }
+    ],
+    "ok": true,
+    "before": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "cancelled": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "paid": [
+      3952,
+      8,
+      9,
+      "silk-recall",
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "after": [
+      3952,
+      8,
+      9,
+      "silk-recall",
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ]
+  },
+  {
+    "task": "shape",
+    "phone": false,
+    "errors": [],
+    "actions": [
+      [
+        "[data-hub-entry=dock-gear]",
+        {
+          "x": 479.828125,
+          "y": 731.53125,
+          "width": 106.453125,
+          "height": 52.796875
+        }
+      ],
+      [
+        "[data-original=\"old:relic_wooden_sword\"]",
+        {
+          "x": 115,
+          "y": 310.796875,
+          "width": 52,
+          "height": 56.59375
+        }
+      ],
+      [
+        ".zz .blade",
+        {
+          "x": 115,
+          "y": 114.296875,
+          "width": 525,
+          "height": 574.796875
+        }
+      ],
+      [
+        "[data-bridge28=B] > summary:text-is(\"温养与改铸\")",
+        {
+          "x": 662,
+          "y": 477.015625,
+          "width": 227.703125,
+          "height": 44
+        }
+      ],
+      [
+        "summary:text-is(\"试演与塑形\")",
+        {
+          "x": 662,
+          "y": 369.84375,
+          "width": 468.203125,
+          "height": 63.1875
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '塑形·分锋' }).first()",
+        {
+          "x": 662,
+          "y": 380.3125,
+          "width": 105.59375,
+          "height": 42
+        }
+      ],
+      [
+        "[data-armed=true] button:text-is(\"取消\")",
+        {
+          "x": 680,
+          "y": 414.890625,
+          "width": 57.59375,
+          "height": 42
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '塑形·分锋' }).first()",
+        {
+          "x": 662,
+          "y": 404.3125,
+          "width": 105.59375,
+          "height": 42
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '塑形·分锋' }).first()",
+        {
+          "x": 680,
+          "y": 475.28125,
+          "width": 361.890625,
+          "height": 48.96875
+        }
+      ]
+    ],
+    "frames": [
+      {
+        "file": "desktop-shape-price.jpg",
+        "chars": 144,
+        "dialogs": 0,
+        "controls": 18,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "desktop-shape-paid.jpg",
+        "chars": 140,
+        "dialogs": 0,
+        "controls": 24,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      }
+    ],
+    "ok": true,
+    "before": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "cancelled": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "paid": [
+      4000,
+      12,
+      8,
+      null,
+      1,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "after": [
+      4000,
+      12,
+      8,
+      null,
+      1,
+      null,
+      "old:relic_wooden_sword"
+    ]
+  },
+  {
+    "task": "thunder0",
+    "phone": false,
+    "errors": [],
+    "actions": [
+      [
+        "[data-hub-entry=dock-gear]",
+        {
+          "x": 479.828125,
+          "y": 731.53125,
+          "width": 106.453125,
+          "height": 52.796875
+        }
+      ],
+      [
+        "[data-original=\"r1\"]",
+        {
+          "x": 115,
+          "y": 404.6875,
+          "width": 52,
+          "height": 56.59375
+        }
+      ],
+      [
+        ".zz .blade",
+        {
+          "x": 115,
+          "y": 114.296875,
+          "width": 525,
+          "height": 574.796875
+        }
+      ],
+      [
+        "[data-relic-tab=雷痕]",
+        {
+          "x": 627.1875,
+          "y": 689.09375,
+          "width": 57.59375,
+          "height": 44
+        }
+      ],
+      [
+        "[data-bridge28=B] > summary:text-is(\"炼雷\")",
+        {
+          "x": 662,
+          "y": 526.453125,
+          "width": 468.203125,
+          "height": 63.1875
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '留待日后' }).first()",
+        {
+          "x": 662,
+          "y": 455.109375,
+          "width": 89.59375,
+          "height": 44
+        }
+      ],
+      [
+        "[data-armed=true] button:text-is(\"取消\")",
+        {
+          "x": 680,
+          "y": 368,
+          "width": 58,
+          "height": 44
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '留待日后' }).first()",
+        {
+          "x": 662,
+          "y": 455.109375,
+          "width": 89.59375,
+          "height": 44
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '留待日后' }).first()",
+        {
+          "x": 680,
+          "y": 430.390625,
+          "width": 286.375,
+          "height": 48.96875
+        }
+      ]
+    ],
+    "frames": [
+      {
+        "file": "desktop-thunder0-price.jpg",
+        "chars": 194,
+        "dialogs": 0,
+        "controls": 19,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "desktop-thunder0-paid.jpg",
+        "chars": 138,
+        "dialogs": 0,
+        "controls": 28,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      }
+    ],
+    "ok": true,
+    "before": [
+      3000,
+      100,
+      4,
+      null,
+      null,
+      "open",
+      "old:relic_wooden_sword"
+    ],
+    "cancelled": [
+      3000,
+      100,
+      4,
+      null,
+      null,
+      "open",
+      "old:relic_wooden_sword"
+    ],
+    "paid": [
+      3000,
+      100,
+      4,
+      null,
+      null,
+      "later",
+      "old:relic_wooden_sword"
+    ],
+    "after": [
+      3000,
+      100,
+      4,
+      null,
+      null,
+      "later",
+      "old:relic_wooden_sword"
+    ]
+  },
+  {
+    "task": "equip",
+    "phone": false,
+    "errors": [],
+    "actions": [
+      [
+        "[data-hub-entry=dock-gear]",
+        {
+          "x": 479.828125,
+          "y": 731.53125,
+          "width": 106.453125,
+          "height": 52.796875
+        }
+      ],
+      [
+        "[data-original=\"r1\"]",
+        {
+          "x": 115,
+          "y": 373.390625,
+          "width": 52,
+          "height": 56.59375
+        }
+      ],
+      [
+        ".zz .blade",
+        {
+          "x": 115,
+          "y": 114.296875,
+          "width": 525,
+          "height": 574.796875
+        }
+      ],
+      [
+        "[data-bridge28=B] > summary:text-is(\"试招\")",
+        {
+          "x": 902.5,
+          "y": 360.921875,
+          "width": 227.703125,
+          "height": 44
+        }
+      ],
+      [
+        "[data-operation=self-shape]",
+        {
+          "x": 662,
+          "y": 380.828125,
+          "width": 89.59375,
+          "height": 42
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '换上此物' }).first()",
+        {
+          "x": 662,
+          "y": 114.609375,
+          "width": 89.59375,
+          "height": 42
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '换上此物' }).first()",
+        {
+          "x": 662,
+          "y": 343.609375,
+          "width": 89.59375,
+          "height": 42
+        }
+      ],
+      [
+        "locator('[data-bridge28=B][open] [data-act28]:enabled').filter({ hasText: '换上此物' }).first()",
+        {
+          "x": 680,
+          "y": 460.265625,
+          "width": 118.375,
+          "height": 48.96875
+        }
+      ],
+      [
+        "[data-operation=reverse]",
+        {
+          "x": 662,
+          "y": 436.5625,
+          "width": 89.59375,
+          "height": 42
+        }
+      ],
+      [
+        "[data-operation=reverse]",
+        {
+          "x": 680,
+          "y": 442.84375,
+          "width": 118.375,
+          "height": 48.96875
+        }
+      ]
+    ],
+    "frames": [
+      {
+        "file": "desktop-equip-trial.jpg",
+        "chars": 187,
+        "dialogs": 0,
+        "controls": 20,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "desktop-equip-price.jpg",
+        "chars": 164,
+        "dialogs": 0,
+        "controls": 18,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "desktop-equip-paid.jpg",
+        "chars": 146,
+        "dialogs": 0,
+        "controls": 26,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "desktop-equip-return.jpg",
+        "chars": 153,
+        "dialogs": 0,
+        "controls": 27,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      },
+      {
+        "file": "desktop-equip-returned.jpg",
+        "chars": 157,
+        "dialogs": 0,
+        "controls": 24,
+        "framed": 0,
+        "primary": 0,
+        "spot": null,
+        "focus": null,
+        "outer": [
+          0,
+          0
+        ]
+      }
+    ],
+    "ok": true,
+    "trialBefore": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "trialAfter": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "before": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "cancelled": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ],
+    "paid": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "r1"
+    ],
+    "after": [
+      4000,
+      12,
+      9,
+      null,
+      null,
+      null,
+      "old:relic_wooden_sword"
+    ]
+  }
+]
