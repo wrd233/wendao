@@ -15,7 +15,9 @@ import type { ArchetypeTag, GameState } from '../types/game';
 import type { DrawResultItem, GachaState, MarketRarity, TreasureCurrency, TreasureKind } from '../types/market';
 import { hasTalent } from './talentEngine';
 import { computeSixAttributes } from './attributeEngine';
-import { awardKey23, collectRelics, collectTechniques, receivedAward23, type AwardOrigin23 } from './equipmentCollection';
+import { awardKey23, collectRelics, collectTechniques, receivedAward23, expiredAward28, type AwardOrigin23 } from './equipmentCollection';
+import { validLifetime23 } from './natalCraft/lifetime/validate';
+import { exactTransfer28 } from './natalCraft/lifetime/transfer28';
 import { ambiguous23, awaitingOriginal24, readLifetime } from './natalCraft/lifetime/core';
 
 export const createGachaState = (): GachaState => ({
@@ -82,7 +84,7 @@ export function grantTreasure(state: TreasureInventory, { itemId, kind, [K_rarit
   const track = book?.[K_legacyRank]?.[itemId];
   const fromStar = track?.[0] ?? stars[itemId] ?? (isNew ? 0 : 1);
   const key = awardKey23(origin);
-  if (key && receivedAward23(state, key)) {
+  if (key && (receivedAward23(state, key)||expiredAward28(state,origin))) {
     const fromRefine = track?.[1] ?? state[refineKey][itemId] ?? 0;
     return { [K_result]: { itemId, kind, [K_rarity]: rarity, isNew: false, fromStar, toStar: fromStar, shardsGained: 0,
       fromRefine, toRefine: fromRefine, recalled: false, brokePhantom: false }, [K_nextState]: {} };
@@ -145,16 +147,33 @@ export function treasureDrawUnitCost(state: GameState, currency: TreasureCurrenc
     ? Math_ceil(base * doctrineCost(state, 'market_tycoon')) : base;
 }
 
+// Reserve before rolling. Count only outcomes that would actually introduce a new UID:
+// genuine carried projections and ordinary duplicate training are not physical admissions.
+// The batch either fits the paid warehouse (384) or costs nothing; its hidden draw is not
+// sampled to decide whether the button succeeds. The other 128 spaces remain for field awards.
+function paidRoom28(s:GameState,count:number,candidates:readonly Pick<TreasureItem,'kind'|'itemId'>[]){
+  const b=readLifetime(s);
+  if(b.items.length>512||!Number.isSafeInteger(b.seq)||!Number.isSafeInteger(b.rev+1))return false;
+  if(b.items.length+count<=384 && b.seq+count<=1e9)return true;
+  const space=Math.max(0,Math.min(384-b.items.length,1e9-b.seq)), needed=new Set<string>();
+  for(const x of candidates)if(x.kind==='relic'&&!awaitingOriginal24(b,x.itemId)&&
+      !b.items.some(o=>o.species===x.itemId&&o.phase==='body'&&o.owner==='self'&&o.holder==='self')){
+    needed.add(x.itemId); if(Math.min(needed.size,count)>space)return false;
+  }
+  return true;
+}
+
 export function drawTreasurePool(
   state: GameState, count: 1 | 10, currency: TreasureCurrency, random = Math.random,
 ): { items: DrawResultItem[]; nextState: Partial<GameState> } | null {
   const wallet = currency === 'token' ? 'immortalSeekTokens' : V_spiritStones;
   const cost = count * treasureDrawUnitCost(state, currency);
-  if (!state[K_unlockedSystems][K_includes]('market') || state[wallet] < cost) return null;
+  if ((count!==1&&count!==10)||(currency!=='token'&&currency!==V_stones)||!state[K_unlockedSystems][K_includes]('market') || !exactTransfer28(state[wallet],-cost)) return null;
   const fortune = marketFortune(state);
   const limits = treasurePityLimits(state);
   const elevated = (hasTalent(state, 'fortune_embodied') || hasTalent(state, 'fortune_weapon')) ? fortune : 0;
   const pool = TREASURE_POOL[K_filter]((item) => !item[K_upperRealm] || state[K_ascensionCount] > 0);
+  if(!paidRoom28(state,count,pool))return null;
   const items: DrawResultItem[] = [];
   let nextState: Partial<TreasureInventory> = { [K_gacha]: state[K_gacha] };
   for (let index = 0; index < count; index++) {
@@ -185,15 +204,16 @@ export function drawTreasurePool(
       },
     };
   }
+  if(nextState.relicLifetime&&!validLifetime23({...state,...nextState}))return null;
   return { [K_items]: items, [K_nextState]: { ...nextState, [wallet]: state[wallet] - cost,
     marketTurnover: state.marketTurnover + (currency === V_stones ? cost : count * TREASURE_DRAW_COST[K_stones]) } };
 }
 
 export function exchangeHeavenShards(state: GameState, kind: TreasureKind, id: string) {
-  if (!state[K_unlockedSystems][K_includes]('market') || state[K_gacha][K_heavenShards] < HEAVEN_EXCHANGE_COST) return null;
+  if (!state[K_unlockedSystems][K_includes]('market') || !exactTransfer28(state[K_gacha][K_heavenShards],-HEAVEN_EXCHANGE_COST)) return null;
   const item = TREASURE_POOL.find((entry) => entry.itemId === id && entry.kind === kind && entry[K_rarity] === V_mythic);
-  if (!item || (item[K_upperRealm] && !state[K_ascensionCount])) return null;
+  if (!item || (item[K_upperRealm] && !state[K_ascensionCount]) || !paidRoom28(state,1,[item])) return null;
   const { [K_nextState]: nextState, [K_result]: result } = grantTreasure(state, item);
-  if (result.shardsGained) return null;
+  if (result.shardsGained||nextState.relicLifetime&&!validLifetime23({...state,...nextState})) return null;
   return { [K_result]: result, [K_nextState]: { ...nextState, [K_gacha]: { ...state[K_gacha], [K_heavenShards]: state[K_gacha][K_heavenShards] - HEAVEN_EXCHANGE_COST } } };
 }

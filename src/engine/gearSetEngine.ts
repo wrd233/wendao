@@ -1,5 +1,6 @@
 import { Object_assign } from '../data/natalCraft/builtinRules';
 import { K_companion23, K_completed, K_equippedBySlot, K_equippedRelics, K_execution, K_filter, K_flatMap, K_freeze, K_includes, K_items, K_legendaryEffect, K_length, K_maxEquippedRelics, K_natalWeaponId, K_objects, K_ownedRelics, K_realmIndex, K_relicLifetime, K_retaliation, K_shield, K_slots, K_species, K_spirit, K_trials, K_weaponForgeTier, V_ascensionTrial, V_execution, V_kill_shield, V_retaliation, V_stone_rain, V_sword_echo, V_thunder_echo, V_toxin_focus, V_tribulation } from '../data/natalCraft/compactKeys';
+import {seats28} from './natalCraft/lifetime/trail28';
 import {projectLifetime,readLifetime,resolveOriginal,wearable23} from './natalCraft/lifetime/core';
 import { gearFourPiecesUnlocked, gearRefiningUnlocked, natalSlotUnlocked } from './progressionUnlocks';
 import { EQUIPMENT_SLOTS, GEAR_SETS, type EquippedBySlot, type EquipmentSlot, type GearSetId,
@@ -86,6 +87,7 @@ export function equipRelicSlot(state: GearState, slot: EquipmentSlot, id: string
         const full=state as GameState;
         Object_assign(patch,projectLifetime(full,{...readLifetime(full),[K_slots]:seats}),equipmentPatch(current));
       }else patch[K_relicLifetime]={...b,rev:b.rev+1,[K_slots]:seats};
+      if('reincarnationCount' in state && 'ascensionCount' in state)patch[K_relicLifetime]=seats28(patch[K_relicLifetime]!,b[K_slots],seats,state as GameState);
     }
   }
   // Pre-original saves remain species-only until the first witnessed event.

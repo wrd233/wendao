@@ -1,0 +1,3555 @@
+{
+  "protocol": "B28-native-life-v2",
+  "frozenBase": "7b56af1abd1c46eb0532b5cd1229b96af355169a",
+  "auditedCandidateSourceCommit": "9692d65b96f17d4a8ea9d5a433141ac6adf3ec4b",
+  "auditedCandidateGitSrcTree": "6c815b53a5c89aeac9ff2bd1f8ab7c755493ec24",
+  "classification": "native-fixed-policy-cohorts-not-human-adoption-or-all-loot",
+  "versionPairs": {
+    "old-30": {
+      "n": 32,
+      "actualBehaviorChanged": 0,
+      "encounterOrderChanged": 0,
+      "terminalWalletChanged": 0,
+      "naturalRareEverChanged": 0,
+      "oldReacquiredChanged": 0,
+      "terminalOriginalCountChanged": 0,
+      "anyFirstLifeRealmTimeChanged": 0
+    },
+    "old-90": {
+      "n": 12,
+      "actualBehaviorChanged": 0,
+      "encounterOrderChanged": 0,
+      "terminalWalletChanged": 0,
+      "naturalRareEverChanged": 0,
+      "oldReacquiredChanged": 0,
+      "terminalOriginalCountChanged": 0,
+      "anyFirstLifeRealmTimeChanged": 0
+    },
+    "swap-30": {
+      "n": 32,
+      "actualBehaviorChanged": 0,
+      "encounterOrderChanged": 0,
+      "terminalWalletChanged": 0,
+      "naturalRareEverChanged": 0,
+      "oldReacquiredChanged": 0,
+      "terminalOriginalCountChanged": 0,
+      "anyFirstLifeRealmTimeChanged": 0
+    },
+    "swap-90": {
+      "n": 12,
+      "actualBehaviorChanged": 0,
+      "encounterOrderChanged": 0,
+      "terminalWalletChanged": 0,
+      "naturalRareEverChanged": 0,
+      "oldReacquiredChanged": 0,
+      "terminalOriginalCountChanged": 0,
+      "anyFirstLifeRealmTimeChanged": 0
+    },
+    "hunt-30": {
+      "n": 32,
+      "actualBehaviorChanged": 0,
+      "encounterOrderChanged": 0,
+      "terminalWalletChanged": 0,
+      "naturalRareEverChanged": 0,
+      "oldReacquiredChanged": 0,
+      "terminalOriginalCountChanged": 0,
+      "anyFirstLifeRealmTimeChanged": 0
+    },
+    "hunt-90": {
+      "n": 12,
+      "actualBehaviorChanged": 0,
+      "encounterOrderChanged": 0,
+      "terminalWalletChanged": 0,
+      "naturalRareEverChanged": 0,
+      "oldReacquiredChanged": 0,
+      "terminalOriginalCountChanged": 0,
+      "anyFirstLifeRealmTimeChanged": 0
+    },
+    "balance-30": {
+      "n": 32,
+      "actualBehaviorChanged": 0,
+      "encounterOrderChanged": 0,
+      "terminalWalletChanged": 0,
+      "naturalRareEverChanged": 0,
+      "oldReacquiredChanged": 0,
+      "terminalOriginalCountChanged": 0,
+      "anyFirstLifeRealmTimeChanged": 0
+    },
+    "balance-90": {
+      "n": 12,
+      "actualBehaviorChanged": 0,
+      "encounterOrderChanged": 0,
+      "terminalWalletChanged": 0,
+      "naturalRareEverChanged": 0,
+      "oldReacquiredChanged": 0,
+      "terminalOriginalCountChanged": 0,
+      "anyFirstLifeRealmTimeChanged": 0
+    }
+  },
+  "sides": {
+    "base": {
+      "routes": 176,
+      "worlds": 44,
+      "gameDays": 8160,
+      "nativeV21": 976,
+      "production": {
+        "productionInputs": 269,
+        "binary": "0090be8916f39b859b5b8f4f0dd7cd25168d3f973af7abf7aabddd7fc06cdbae",
+        "closure": "fe22970c0a6fb2065577878dd145ad5e4dc37791606be577edda54d65783f656"
+      },
+      "individualSHA256": "420e94dc06c6b5195dc457c1a240f5c7a383060116ce242ab3d2ffba797c4572",
+      "groups": {
+        "old-30": {
+          "routes": 32,
+          "actualEventSignatures": 32,
+          "actualEncounterOrders": 29,
+          "firstNaturalMarkSeen": 20,
+          "firstNaturalMarkDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 4.667001643518518,
+            "min": 0.003591238425925926,
+            "max": 4.667015717592593
+          },
+          "initialPaidMarkSeen": 0,
+          "firstPaidMarkDaysConditional": {
+            "p10": null,
+            "p50": null,
+            "p90": null,
+            "min": null,
+            "max": null
+          },
+          "totalFirstNaturalMarked": 26,
+          "firstWildSeen": 4,
+          "firstWildDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 4.667001643518518,
+            "min": 0.003591238425925926,
+            "max": 4.667003576388889
+          },
+          "dryIncludingCensorDays": {
+            "p10": 29.996408761574074,
+            "p50": 30,
+            "p90": 30,
+            "min": 25.33299642361111,
+            "max": 30
+          },
+          "towerFirsts": 128,
+          "towerRare": 4,
+          "paidField": 0,
+          "paidDirected": 0,
+          "paidRare": 0,
+          "blockedPlans": 0,
+          "wealthStones": {
+            "p10": 87303995,
+            "p50": 89911963,
+            "p90": 91616396,
+            "min": 85873152,
+            "max": 94477766
+          },
+          "greenSpiritGrass": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1,
+            "min": 0,
+            "max": 1
+          },
+          "terminalWoodMaterialNotCash": 19,
+          "terminalAnyAlternativeWhenWoodDry": 19,
+          "terminalAllFieldUnavailable": 0,
+          "fieldPreviewReasons": {
+            "materials": 23,
+            "available": 109,
+            "unknown-pattern": 92
+          },
+          "essence": {
+            "p10": 686051,
+            "p50": 697286,
+            "p90": 719837,
+            "min": 674816,
+            "max": 742307
+          },
+          "natPeak": {
+            "p10": 23,
+            "p50": 24,
+            "p90": 26,
+            "min": 22,
+            "max": 27
+          },
+          "naturalAt384": 0,
+          "ledgerBytes": {
+            "p10": 8356,
+            "p50": 8674,
+            "p90": 9214,
+            "min": 8102,
+            "max": 9537
+          },
+          "projectedOldOpportunities": 32,
+          "oldBack": 32,
+          "oldActuallyUsedFollowingBuyback": 32,
+          "oldSearchPaidDraws": 34,
+          "oldSearchCosts": 102000,
+          "oldBuybackPaidConditional": {
+            "p10": 3000,
+            "p50": 3000,
+            "p90": 3000,
+            "min": 3000,
+            "max": 6000
+          },
+          "oldReturnedUseEvents": 0,
+          "endOldHeld": 32,
+          "orderedAppraisals": 0,
+          "realEquipFights": 0,
+          "lossToWin": 0,
+          "wrongToLoss": 0,
+          "lives": {
+            "p10": 2,
+            "p50": 2,
+            "p90": 2,
+            "min": 2,
+            "max": 2
+          },
+          "activeMinutes": {
+            "p10": 23.3906,
+            "p50": 25.3696,
+            "p90": 38.5157,
+            "min": 22.323916666666666,
+            "max": 39.173633333333335
+          },
+          "worstDry": {
+            "seed": 17,
+            "days": 30
+          },
+          "poorest": {
+            "seed": 373,
+            "stones": 85873152
+          }
+        },
+        "old-90": {
+          "routes": 12,
+          "actualEventSignatures": 12,
+          "actualEncounterOrders": 12,
+          "firstNaturalMarkSeen": 6,
+          "firstNaturalMarkDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 4.667013703703704,
+            "min": 0.003591238425925926,
+            "max": 5.66711400462963
+          },
+          "initialPaidMarkSeen": 0,
+          "firstPaidMarkDaysConditional": {
+            "p10": null,
+            "p50": null,
+            "p90": null,
+            "min": null,
+            "max": null
+          },
+          "totalFirstNaturalMarked": 7,
+          "firstWildSeen": 1,
+          "firstWildDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 0.003591238425925926,
+            "min": 0.003591238425925926,
+            "max": 0.003591238425925926
+          },
+          "dryIncludingCensorDays": {
+            "p10": 90,
+            "p50": 90,
+            "p90": 90,
+            "min": 89.99640876157407,
+            "max": 90
+          },
+          "towerFirsts": 48,
+          "towerRare": 1,
+          "paidField": 0,
+          "paidDirected": 0,
+          "paidRare": 0,
+          "blockedPlans": 0,
+          "wealthStones": {
+            "p10": 343427239,
+            "p50": 346312292,
+            "p90": 353724970,
+            "min": 337707470,
+            "max": 359583397
+          },
+          "greenSpiritGrass": {
+            "p10": 0,
+            "p50": 1,
+            "p90": 1,
+            "min": 0,
+            "max": 1
+          },
+          "terminalWoodMaterialNotCash": 5,
+          "terminalAnyAlternativeWhenWoodDry": 5,
+          "terminalAllFieldUnavailable": 0,
+          "fieldPreviewReasons": {
+            "materials": 6,
+            "available": 45,
+            "unknown-pattern": 33
+          },
+          "essence": {
+            "p10": 2700032,
+            "p50": 2722501,
+            "p90": 2745052,
+            "min": 2655010,
+            "max": 2745053
+          },
+          "natPeak": {
+            "p10": 23,
+            "p50": 24,
+            "p90": 26,
+            "min": 22,
+            "max": 27
+          },
+          "naturalAt384": 0,
+          "ledgerBytes": {
+            "p10": 8357,
+            "p50": 8677,
+            "p90": 9202,
+            "min": 8100,
+            "max": 9506
+          },
+          "projectedOldOpportunities": 12,
+          "oldBack": 12,
+          "oldActuallyUsedFollowingBuyback": 12,
+          "oldSearchPaidDraws": 15,
+          "oldSearchCosts": 45000,
+          "oldBuybackPaidConditional": {
+            "p10": 3000,
+            "p50": 3000,
+            "p90": 6000,
+            "min": 3000,
+            "max": 6000
+          },
+          "oldReturnedUseEvents": 0,
+          "endOldHeld": 12,
+          "orderedAppraisals": 0,
+          "realEquipFights": 0,
+          "lossToWin": 0,
+          "wrongToLoss": 0,
+          "lives": {
+            "p10": 2,
+            "p50": 2,
+            "p90": 2,
+            "min": 2,
+            "max": 2
+          },
+          "activeMinutes": {
+            "p10": 24.515016666666668,
+            "p50": 24.967,
+            "p90": 27.396266666666666,
+            "min": 21.9263,
+            "max": 38.687916666666666
+          },
+          "worstDry": {
+            "seed": 2203,
+            "days": 90
+          },
+          "poorest": {
+            "seed": 3253,
+            "stones": 337707470
+          }
+        },
+        "swap-30": {
+          "routes": 32,
+          "actualEventSignatures": 32,
+          "actualEncounterOrders": 28,
+          "firstNaturalMarkSeen": 23,
+          "firstNaturalMarkDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 4.667013703703704,
+            "min": 0.003591238425925926,
+            "max": 5.667015821759259
+          },
+          "initialPaidMarkSeen": 0,
+          "firstPaidMarkDaysConditional": {
+            "p10": null,
+            "p50": null,
+            "p90": null,
+            "min": null,
+            "max": null
+          },
+          "totalFirstNaturalMarked": 29,
+          "firstWildSeen": 5,
+          "firstWildDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 4.667001643518518,
+            "p90": 4.667003576388889,
+            "min": 0.003591238425925926,
+            "max": 4.667003576388889
+          },
+          "dryIncludingCensorDays": {
+            "p10": 29.996408761574074,
+            "p50": 30,
+            "p90": 30,
+            "min": 25.33299642361111,
+            "max": 30
+          },
+          "towerFirsts": 128,
+          "towerRare": 5,
+          "paidField": 0,
+          "paidDirected": 0,
+          "paidRare": 0,
+          "blockedPlans": 0,
+          "wealthStones": {
+            "p10": 85866248,
+            "p50": 88732921,
+            "p90": 93044659,
+            "min": 83003638,
+            "max": 94475825
+          },
+          "greenSpiritGrass": {
+            "p10": 0,
+            "p50": 1,
+            "p90": 1,
+            "min": 0,
+            "max": 1
+          },
+          "terminalWoodMaterialNotCash": 13,
+          "terminalAnyAlternativeWhenWoodDry": 13,
+          "terminalAllFieldUnavailable": 0,
+          "fieldPreviewReasons": {
+            "available": 109,
+            "unknown-pattern": 96,
+            "materials": 19
+          },
+          "essence": {
+            "p10": 674815,
+            "p50": 697286,
+            "p90": 731070,
+            "min": 652346,
+            "max": 742307
+          },
+          "natPeak": {
+            "p10": 23,
+            "p50": 24,
+            "p90": 26,
+            "min": 23,
+            "max": 28
+          },
+          "naturalAt384": 0,
+          "ledgerBytes": {
+            "p10": 8233,
+            "p50": 8538,
+            "p90": 9151,
+            "min": 8219,
+            "max": 9767
+          },
+          "projectedOldOpportunities": 32,
+          "oldBack": 0,
+          "oldActuallyUsedFollowingBuyback": 0,
+          "oldSearchPaidDraws": 0,
+          "oldSearchCosts": 0,
+          "oldBuybackPaidConditional": {
+            "p10": null,
+            "p50": null,
+            "p90": null,
+            "min": null,
+            "max": null
+          },
+          "oldReturnedUseEvents": 967,
+          "endOldHeld": 0,
+          "orderedAppraisals": 14,
+          "realEquipFights": 0,
+          "lossToWin": 0,
+          "wrongToLoss": 0,
+          "lives": {
+            "p10": 2,
+            "p50": 2,
+            "p90": 2,
+            "min": 2,
+            "max": 2
+          },
+          "activeMinutes": {
+            "p10": 21.890416666666667,
+            "p50": 22.839283333333334,
+            "p90": 35.514133333333334,
+            "min": 21.570266666666665,
+            "max": 37.83651666666667
+          },
+          "worstDry": {
+            "seed": 17,
+            "days": 30
+          },
+          "poorest": {
+            "seed": 73,
+            "stones": 83003638
+          }
+        },
+        "swap-90": {
+          "routes": 12,
+          "actualEventSignatures": 12,
+          "actualEncounterOrders": 12,
+          "firstNaturalMarkSeen": 5,
+          "firstNaturalMarkDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 4.333780671296297,
+            "min": 0.003591238425925926,
+            "max": 5.333790115740741
+          },
+          "initialPaidMarkSeen": 0,
+          "firstPaidMarkDaysConditional": {
+            "p10": null,
+            "p50": null,
+            "p90": null,
+            "min": null,
+            "max": null
+          },
+          "totalFirstNaturalMarked": 7,
+          "firstWildSeen": 1,
+          "firstWildDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 0.003591238425925926,
+            "min": 0.003591238425925926,
+            "max": 0.003591238425925926
+          },
+          "dryIncludingCensorDays": {
+            "p10": 90,
+            "p50": 90,
+            "p90": 90,
+            "min": 89.99640876157407,
+            "max": 90
+          },
+          "towerFirsts": 48,
+          "towerRare": 1,
+          "paidField": 0,
+          "paidDirected": 0,
+          "paidRare": 0,
+          "blockedPlans": 0,
+          "wealthStones": {
+            "p10": 344850566,
+            "p50": 349135254,
+            "p90": 352077769,
+            "min": 344850566,
+            "max": 356625151
+          },
+          "greenSpiritGrass": {
+            "p10": 0,
+            "p50": 1,
+            "p90": 1,
+            "min": 0,
+            "max": 1
+          },
+          "terminalWoodMaterialNotCash": 4,
+          "terminalAnyAlternativeWhenWoodDry": 4,
+          "terminalAllFieldUnavailable": 0,
+          "fieldPreviewReasons": {
+            "available": 42,
+            "unknown-pattern": 36,
+            "materials": 6
+          },
+          "essence": {
+            "p10": 2711265,
+            "p50": 2722501,
+            "p90": 2767521,
+            "min": 2688796,
+            "max": 2767522
+          },
+          "natPeak": {
+            "p10": 23,
+            "p50": 24,
+            "p90": 24,
+            "min": 23,
+            "max": 26
+          },
+          "naturalAt384": 0,
+          "ledgerBytes": {
+            "p10": 8221,
+            "p50": 8530,
+            "p90": 8555,
+            "min": 8220,
+            "max": 9143
+          },
+          "projectedOldOpportunities": 12,
+          "oldBack": 0,
+          "oldActuallyUsedFollowingBuyback": 0,
+          "oldSearchPaidDraws": 0,
+          "oldSearchCosts": 0,
+          "oldBuybackPaidConditional": {
+            "p10": null,
+            "p50": null,
+            "p90": null,
+            "min": null,
+            "max": null
+          },
+          "oldReturnedUseEvents": 363,
+          "endOldHeld": 0,
+          "orderedAppraisals": 3,
+          "realEquipFights": 0,
+          "lossToWin": 0,
+          "wrongToLoss": 0,
+          "lives": {
+            "p10": 2,
+            "p50": 2,
+            "p90": 2,
+            "min": 2,
+            "max": 2
+          },
+          "activeMinutes": {
+            "p10": 21.819716666666668,
+            "p50": 22.50235,
+            "p90": 23.76718333333333,
+            "min": 21.609616666666668,
+            "max": 35.831516666666666
+          },
+          "worstDry": {
+            "seed": 2203,
+            "days": 90
+          },
+          "poorest": {
+            "seed": 2203,
+            "stones": 344850566
+          }
+        },
+        "hunt-30": {
+          "routes": 32,
+          "actualEventSignatures": 32,
+          "actualEncounterOrders": 32,
+          "firstNaturalMarkSeen": 28,
+          "firstNaturalMarkDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 2.000296967592593,
+            "p90": 4.667015821759259,
+            "min": 0.003591238425925926,
+            "max": 16.000024884259258
+          },
+          "initialPaidMarkSeen": 32,
+          "firstPaidMarkDaysConditional": {
+            "p10": 1.0008787615740742,
+            "p50": 1.0010544907407408,
+            "p90": 3.0006155439814814,
+            "min": 1.0008787615740742,
+            "max": 4.000295335648148
+          },
+          "totalFirstNaturalMarked": 63,
+          "firstWildSeen": 8,
+          "firstWildDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 3.0010696296296295,
+            "p90": 5.000494988425926,
+            "min": 0.003591238425925926,
+            "max": 5.000708240740741
+          },
+          "dryIncludingCensorDays": {
+            "p10": 25.332998356481482,
+            "p50": 30,
+            "p90": 30,
+            "min": 24.99928578703704,
+            "max": 30
+          },
+          "towerFirsts": 264,
+          "towerRare": 10,
+          "paidField": 1772,
+          "paidDirected": 886,
+          "paidRare": 182,
+          "blockedPlans": 123,
+          "wealthStones": {
+            "p10": 87294897,
+            "p50": 90164730,
+            "p90": 94469456,
+            "min": 83010795,
+            "max": 94477268
+          },
+          "greenSpiritGrass": {
+            "p10": 0,
+            "p50": 1,
+            "p90": 1,
+            "min": 0,
+            "max": 1
+          },
+          "terminalWoodMaterialNotCash": 13,
+          "terminalAnyAlternativeWhenWoodDry": 13,
+          "terminalAllFieldUnavailable": 0,
+          "fieldPreviewReasons": {
+            "materials": 44,
+            "available": 169,
+            "unknown-pattern": 11
+          },
+          "essence": {
+            "p10": 686051,
+            "p50": 697367,
+            "p90": 742306,
+            "min": 652346,
+            "max": 742307
+          },
+          "natPeak": {
+            "p10": 109,
+            "p50": 112,
+            "p90": 114,
+            "min": 107,
+            "max": 116
+          },
+          "naturalAt384": 0,
+          "ledgerBytes": {
+            "p10": 33059,
+            "p50": 34227,
+            "p90": 35189,
+            "min": 32016,
+            "max": 35747
+          },
+          "projectedOldOpportunities": 32,
+          "oldBack": 32,
+          "oldActuallyUsedFollowingBuyback": 32,
+          "oldSearchPaidDraws": 34,
+          "oldSearchCosts": 102000,
+          "oldBuybackPaidConditional": {
+            "p10": 3000,
+            "p50": 3000,
+            "p90": 3000,
+            "min": 3000,
+            "max": 6000
+          },
+          "oldReturnedUseEvents": 0,
+          "endOldHeld": 28,
+          "orderedAppraisals": 578,
+          "realEquipFights": 103,
+          "lossToWin": 7,
+          "wrongToLoss": 15,
+          "lives": {
+            "p10": 2,
+            "p50": 2,
+            "p90": 2,
+            "min": 2,
+            "max": 2
+          },
+          "activeMinutes": {
+            "p10": 25.696916666666667,
+            "p50": 28.383866666666666,
+            "p90": 35.804566666666666,
+            "min": 24.116683333333334,
+            "max": 42.819183333333335
+          },
+          "worstDry": {
+            "seed": 17,
+            "days": 30
+          },
+          "poorest": {
+            "seed": 73,
+            "stones": 83010795
+          }
+        },
+        "hunt-90": {
+          "routes": 12,
+          "actualEventSignatures": 12,
+          "actualEncounterOrders": 12,
+          "firstNaturalMarkSeen": 10,
+          "firstNaturalMarkDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 4.333768125,
+            "p90": 5.667121724537037,
+            "min": 0.003591238425925926,
+            "max": 7.000696273148148
+          },
+          "initialPaidMarkSeen": 12,
+          "firstPaidMarkDaysConditional": {
+            "p10": 1.0008787615740742,
+            "p50": 1.0009777199074075,
+            "p90": 2.000298229166667,
+            "min": 1.0008787615740742,
+            "max": 3.000872199074074
+          },
+          "totalFirstNaturalMarked": 15,
+          "firstWildSeen": 2,
+          "firstWildDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 0.003591238425925926,
+            "min": 0.003591238425925926,
+            "max": 7.000696273148148
+          },
+          "dryIncludingCensorDays": {
+            "p10": 89.99640876157407,
+            "p50": 90,
+            "p90": 90,
+            "min": 82.99930372685185,
+            "max": 90
+          },
+          "towerFirsts": 107,
+          "towerRare": 2,
+          "paidField": 2100,
+          "paidDirected": 1050,
+          "paidRare": 277,
+          "blockedPlans": 54,
+          "wealthStones": {
+            "p10": 343441120,
+            "p50": 346310195,
+            "p90": 352082633,
+            "min": 343425300,
+            "max": 359578928
+          },
+          "greenSpiritGrass": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1,
+            "min": 0,
+            "max": 1
+          },
+          "terminalWoodMaterialNotCash": 6,
+          "terminalAnyAlternativeWhenWoodDry": 6,
+          "terminalAllFieldUnavailable": 0,
+          "fieldPreviewReasons": {
+            "materials": 18,
+            "available": 66
+          },
+          "essence": {
+            "p10": 2700031,
+            "p50": 2722502,
+            "p90": 2745053,
+            "min": 2699950,
+            "max": 2767522
+          },
+          "natPeak": {
+            "p10": 290,
+            "p50": 292,
+            "p90": 293,
+            "min": 290,
+            "max": 295
+          },
+          "naturalAt384": 0,
+          "ledgerBytes": {
+            "p10": 83521,
+            "p50": 84126,
+            "p90": 84984,
+            "min": 83316,
+            "max": 85173
+          },
+          "projectedOldOpportunities": 12,
+          "oldBack": 12,
+          "oldActuallyUsedFollowingBuyback": 12,
+          "oldSearchPaidDraws": 15,
+          "oldSearchCosts": 45000,
+          "oldBuybackPaidConditional": {
+            "p10": 3000,
+            "p50": 3000,
+            "p90": 6000,
+            "min": 3000,
+            "max": 6000
+          },
+          "oldReturnedUseEvents": 0,
+          "endOldHeld": 12,
+          "orderedAppraisals": 792,
+          "realEquipFights": 39,
+          "lossToWin": 1,
+          "wrongToLoss": 3,
+          "lives": {
+            "p10": 2,
+            "p50": 2,
+            "p90": 2,
+            "min": 2,
+            "max": 2
+          },
+          "activeMinutes": {
+            "p10": 28.682266666666667,
+            "p50": 30.482766666666667,
+            "p90": 31.757833333333334,
+            "min": 28.481283333333334,
+            "max": 41.32906666666667
+          },
+          "worstDry": {
+            "seed": 2203,
+            "days": 90
+          },
+          "poorest": {
+            "seed": 3253,
+            "stones": 343425300
+          }
+        },
+        "balance-30": {
+          "routes": 32,
+          "actualEventSignatures": 32,
+          "actualEncounterOrders": 29,
+          "firstNaturalMarkSeen": 20,
+          "firstNaturalMarkDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 4.667001643518518,
+            "min": 0.003591238425925926,
+            "max": 4.667015717592593
+          },
+          "initialPaidMarkSeen": 28,
+          "firstPaidMarkDaysConditional": {
+            "p10": 3.0005653935185186,
+            "p50": 6.0026412962962965,
+            "p90": 21,
+            "min": 3.0003322685185183,
+            "max": 27
+          },
+          "totalFirstNaturalMarked": 26,
+          "firstWildSeen": 4,
+          "firstWildDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 4.667001643518518,
+            "min": 0.003591238425925926,
+            "max": 4.667003576388889
+          },
+          "dryIncludingCensorDays": {
+            "p10": 29.996408761574074,
+            "p50": 30,
+            "p90": 30,
+            "min": 25.33299642361111,
+            "max": 30
+          },
+          "towerFirsts": 128,
+          "towerRare": 4,
+          "paidField": 282,
+          "paidDirected": 0,
+          "paidRare": 9,
+          "blockedPlans": 6,
+          "wealthStones": {
+            "p10": 87303755,
+            "p50": 89911723,
+            "p90": 91616116,
+            "min": 85872912,
+            "max": 94477486
+          },
+          "greenSpiritGrass": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1,
+            "min": 0,
+            "max": 1
+          },
+          "terminalWoodMaterialNotCash": 16,
+          "terminalAnyAlternativeWhenWoodDry": 16,
+          "terminalAllFieldUnavailable": 0,
+          "fieldPreviewReasons": {
+            "available": 112,
+            "unknown-pattern": 92,
+            "materials": 20
+          },
+          "essence": {
+            "p10": 686051,
+            "p50": 697286,
+            "p90": 719837,
+            "min": 674816,
+            "max": 742307
+          },
+          "natPeak": {
+            "p10": 31,
+            "p50": 33,
+            "p90": 35,
+            "min": 31,
+            "max": 36
+          },
+          "naturalAt384": 0,
+          "ledgerBytes": {
+            "p10": 10578,
+            "p50": 11092,
+            "p90": 11649,
+            "min": 10514,
+            "max": 11989
+          },
+          "projectedOldOpportunities": 32,
+          "oldBack": 32,
+          "oldActuallyUsedFollowingBuyback": 32,
+          "oldSearchPaidDraws": 34,
+          "oldSearchCosts": 102000,
+          "oldBuybackPaidConditional": {
+            "p10": 3000,
+            "p50": 3000,
+            "p90": 3000,
+            "min": 3000,
+            "max": 6000
+          },
+          "oldReturnedUseEvents": 0,
+          "endOldHeld": 32,
+          "orderedAppraisals": 0,
+          "realEquipFights": 0,
+          "lossToWin": 0,
+          "wrongToLoss": 0,
+          "lives": {
+            "p10": 2,
+            "p50": 2,
+            "p90": 2,
+            "min": 2,
+            "max": 2
+          },
+          "activeMinutes": {
+            "p10": 23.3906,
+            "p50": 25.281383333333334,
+            "p90": 38.5157,
+            "min": 22.323916666666666,
+            "max": 39.173633333333335
+          },
+          "worstDry": {
+            "seed": 17,
+            "days": 30
+          },
+          "poorest": {
+            "seed": 373,
+            "stones": 85872912
+          }
+        },
+        "balance-90": {
+          "routes": 12,
+          "actualEventSignatures": 12,
+          "actualEncounterOrders": 12,
+          "firstNaturalMarkSeen": 6,
+          "firstNaturalMarkDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 4.667013703703704,
+            "min": 0.003591238425925926,
+            "max": 5.66711400462963
+          },
+          "initialPaidMarkSeen": 12,
+          "firstPaidMarkDaysConditional": {
+            "p10": 3.0005736921296298,
+            "p50": 3.000824166666667,
+            "p90": 6.0008803009259255,
+            "min": 3.0003389236111113,
+            "max": 15
+          },
+          "totalFirstNaturalMarked": 7,
+          "firstWildSeen": 1,
+          "firstWildDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 0.003591238425925926,
+            "min": 0.003591238425925926,
+            "max": 0.003591238425925926
+          },
+          "dryIncludingCensorDays": {
+            "p10": 90,
+            "p50": 90,
+            "p90": 90,
+            "min": 89.99640876157407,
+            "max": 90
+          },
+          "towerFirsts": 48,
+          "towerRare": 1,
+          "paidField": 347,
+          "paidDirected": 0,
+          "paidRare": 20,
+          "blockedPlans": 1,
+          "wealthStones": {
+            "p10": 343426199,
+            "p50": 346311252,
+            "p90": 353723930,
+            "min": 337706430,
+            "max": 359582317
+          },
+          "greenSpiritGrass": {
+            "p10": 0,
+            "p50": 1,
+            "p90": 1,
+            "min": 0,
+            "max": 1
+          },
+          "terminalWoodMaterialNotCash": 3,
+          "terminalAnyAlternativeWhenWoodDry": 3,
+          "terminalAllFieldUnavailable": 0,
+          "fieldPreviewReasons": {
+            "available": 47,
+            "unknown-pattern": 33,
+            "materials": 4
+          },
+          "essence": {
+            "p10": 2700032,
+            "p50": 2722501,
+            "p90": 2745052,
+            "min": 2655010,
+            "max": 2745053
+          },
+          "natPeak": {
+            "p10": 52,
+            "p50": 53,
+            "p90": 55,
+            "min": 51,
+            "max": 56
+          },
+          "naturalAt384": 0,
+          "ledgerBytes": {
+            "p10": 16149,
+            "p50": 16500,
+            "p90": 17080,
+            "min": 15954,
+            "max": 17349
+          },
+          "projectedOldOpportunities": 12,
+          "oldBack": 12,
+          "oldActuallyUsedFollowingBuyback": 12,
+          "oldSearchPaidDraws": 15,
+          "oldSearchCosts": 45000,
+          "oldBuybackPaidConditional": {
+            "p10": 3000,
+            "p50": 3000,
+            "p90": 6000,
+            "min": 3000,
+            "max": 6000
+          },
+          "oldReturnedUseEvents": 0,
+          "endOldHeld": 12,
+          "orderedAppraisals": 0,
+          "realEquipFights": 0,
+          "lossToWin": 0,
+          "wrongToLoss": 0,
+          "lives": {
+            "p10": 2,
+            "p50": 2,
+            "p90": 2,
+            "min": 2,
+            "max": 2
+          },
+          "activeMinutes": {
+            "p10": 24.515016666666668,
+            "p50": 24.967,
+            "p90": 27.396266666666666,
+            "min": 21.9263,
+            "max": 38.687916666666666
+          },
+          "worstDry": {
+            "seed": 2203,
+            "days": 90
+          },
+          "poorest": {
+            "seed": 3253,
+            "stones": 337706430
+          }
+        }
+      },
+      "pressure": {
+        "classification": "twelve-deliberately-pressured-not-natural-incidence",
+        "n": 12,
+        "paid": 4488,
+        "safeRecovery": 0,
+        "minMarked2": 9,
+        "maxMarked2": 23,
+        "maxV21Bytes": 121837
+      },
+      "day7": {
+        "presavedBranches": 88,
+        "options": 228,
+        "blocked": 0,
+        "formalBouts": 456,
+        "rescues": 3,
+        "wrongWinsLost": 55
+      },
+      "day90Cap": [
+        {
+          "seed": 2203,
+          "policy": "old",
+          "source": "0f1281eebbf6e667773218cd49773c77715a2fd24c3a99be828442c6c648900f",
+          "realAge": 90,
+          "eligible": true,
+          "primaryLives": 2,
+          "rejected116": true,
+          "thirdWithPriorFight": 3,
+          "thirdDirect": 3
+        },
+        {
+          "seed": 2203,
+          "policy": "swap",
+          "source": "eaffa7b3feaf4ee3c590994a47ed74c75dcb301085e056d53103364d9db09268",
+          "realAge": 90,
+          "eligible": true,
+          "primaryLives": 2,
+          "rejected116": true,
+          "thirdWithPriorFight": 3,
+          "thirdDirect": 3
+        },
+        {
+          "seed": 2203,
+          "policy": "hunt",
+          "source": "30879753899ad5f52a41105f27487678c0bd4af6597c8f401e114e4035f3a975",
+          "realAge": 90,
+          "eligible": true,
+          "primaryLives": 2,
+          "rejected116": true,
+          "thirdWithPriorFight": 3,
+          "thirdDirect": 3
+        },
+        {
+          "seed": 2203,
+          "policy": "balance",
+          "source": "c06338c491b0bf5d0abb96da3050ab501ca6bf36cce2e5ff5707a159993c901c",
+          "realAge": 90,
+          "eligible": true,
+          "primaryLives": 2,
+          "rejected116": true,
+          "thirdWithPriorFight": 3,
+          "thirdDirect": 3
+        }
+      ],
+      "day30Material": {
+        "source": "5ee765a902b96579632b767c1ca411e90d4312d2b0bd4b7bf15049e61217321f",
+        "wrongCheapAdviceAvoided": true,
+        "receipt": {
+          "classification": "one-native-endgame-input-shortage-not-incidence",
+          "seed": 17,
+          "v": "base",
+          "source": "5ee765a902b96579632b767c1ca411e90d4312d2b0bd4b7bf15049e61217321f",
+          "start": {
+            "stones": 91386316,
+            "grass": 0,
+            "id": "old:relic_wooden_sword",
+            "woodRefusal": "materials"
+          },
+          "alternatives": [
+            "relic_silk_sword",
+            "relic_iron_cleaver",
+            "relic_venom_gourd",
+            "relic_earth_seal"
+          ],
+          "terrain": {
+            "pos": [
+              0,
+              0
+            ],
+            "growPlotCost": 190,
+            "seedCost": 0,
+            "nominalWork": 300,
+            "observedFirstAnyGrassSeconds": 21,
+            "firstGrassFarmProgress": 64.82131560581543,
+            "firstSweepFrom": 12358,
+            "firstSweepTo": 12359
+          },
+          "atReady": {
+            "stones": 91394445,
+            "grass": 1
+          },
+          "end": {
+            "stones": 91394405,
+            "grass": 0,
+            "originals": 25,
+            "id": "r24"
+          },
+          "endSHA": "63c80318847a2450f32e1ce5daecbcd4283ea1bc01bd0ef55b21a0a4568b37fe",
+          "control": {
+            "sameSeconds": 21,
+            "grass": 1,
+            "quote": "available",
+            "sha": "2dc9832218ea5f34680bda2c4ca1a87959681377318782b33ba834bda4d4b58c",
+            "waitPurchase": {
+              "id": "r24",
+              "stones": 91394595,
+              "grass": 0,
+              "sha": "f1d8eb626d9c66c966838e3a250d81d1879526063288fce47add4ac5e59f5834"
+            }
+          },
+          "timely": [
+            {
+              "arm": "no-garden",
+              "seconds": 600,
+              "grass": 0,
+              "lastSweep": 12361,
+              "wraps": [],
+              "sha": "a44370d65e4e052a6f6c56e0ae36e28d2cc300cf2043175feebb3adca651ee54"
+            },
+            {
+              "arm": "garden",
+              "seconds": 600,
+              "grass": 2,
+              "lastSweep": 12361,
+              "wraps": [
+                98,
+                195,
+                292,
+                389,
+                486,
+                584
+              ],
+              "sha": "a62ad54634d01ee4cca1a69b18de5a36bb6be2b8ec682e202d9535e744c794aa"
+            }
+          ],
+          "duplicate": true
+        }
+      }
+    },
+    "candidate": {
+      "routes": 176,
+      "worlds": 44,
+      "gameDays": 8160,
+      "nativeV21": 976,
+      "production": {
+        "productionInputs": 277,
+        "binary": "af4406b9ccc2902aaf14ff04ddcdd3ff9c5b5374a76c2f02626b030301862c5c",
+        "closure": "ec7060817d03ff84ab7ef73f75fe88ffb6f6148a48921dd55a72c5d90e326cea"
+      },
+      "individualSHA256": "2f811f0b0ab8c056da514a9d3daae2742f05e26ff516b9c1c0bd0b1167772c60",
+      "groups": {
+        "old-30": {
+          "routes": 32,
+          "actualEventSignatures": 32,
+          "actualEncounterOrders": 29,
+          "firstNaturalMarkSeen": 20,
+          "firstNaturalMarkDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 4.667001643518518,
+            "min": 0.003591238425925926,
+            "max": 4.667015717592593
+          },
+          "initialPaidMarkSeen": 0,
+          "firstPaidMarkDaysConditional": {
+            "p10": null,
+            "p50": null,
+            "p90": null,
+            "min": null,
+            "max": null
+          },
+          "totalFirstNaturalMarked": 26,
+          "firstWildSeen": 4,
+          "firstWildDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 4.667001643518518,
+            "min": 0.003591238425925926,
+            "max": 4.667003576388889
+          },
+          "dryIncludingCensorDays": {
+            "p10": 29.996408761574074,
+            "p50": 30,
+            "p90": 30,
+            "min": 25.33299642361111,
+            "max": 30
+          },
+          "towerFirsts": 128,
+          "towerRare": 4,
+          "paidField": 0,
+          "paidDirected": 0,
+          "paidRare": 0,
+          "blockedPlans": 0,
+          "wealthStones": {
+            "p10": 87303995,
+            "p50": 89911963,
+            "p90": 91616396,
+            "min": 85873152,
+            "max": 94477766
+          },
+          "greenSpiritGrass": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1,
+            "min": 0,
+            "max": 1
+          },
+          "terminalWoodMaterialNotCash": 19,
+          "terminalAnyAlternativeWhenWoodDry": 19,
+          "terminalAllFieldUnavailable": 0,
+          "fieldPreviewReasons": {
+            "materials": 23,
+            "available": 109,
+            "unknown-pattern": 92
+          },
+          "essence": {
+            "p10": 686051,
+            "p50": 697286,
+            "p90": 719837,
+            "min": 674816,
+            "max": 742307
+          },
+          "natPeak": {
+            "p10": 23,
+            "p50": 24,
+            "p90": 26,
+            "min": 22,
+            "max": 27
+          },
+          "naturalAt384": 0,
+          "ledgerBytes": {
+            "p10": 8433,
+            "p50": 8751,
+            "p90": 9291,
+            "min": 8179,
+            "max": 9614
+          },
+          "projectedOldOpportunities": 32,
+          "oldBack": 32,
+          "oldActuallyUsedFollowingBuyback": 32,
+          "oldSearchPaidDraws": 34,
+          "oldSearchCosts": 102000,
+          "oldBuybackPaidConditional": {
+            "p10": 3000,
+            "p50": 3000,
+            "p90": 3000,
+            "min": 3000,
+            "max": 6000
+          },
+          "oldReturnedUseEvents": 0,
+          "endOldHeld": 32,
+          "orderedAppraisals": 0,
+          "realEquipFights": 0,
+          "lossToWin": 0,
+          "wrongToLoss": 0,
+          "lives": {
+            "p10": 2,
+            "p50": 2,
+            "p90": 2,
+            "min": 2,
+            "max": 2
+          },
+          "activeMinutes": {
+            "p10": 23.3906,
+            "p50": 25.3696,
+            "p90": 38.5157,
+            "min": 22.323916666666666,
+            "max": 39.173633333333335
+          },
+          "worstDry": {
+            "seed": 17,
+            "days": 30
+          },
+          "poorest": {
+            "seed": 373,
+            "stones": 85873152
+          }
+        },
+        "old-90": {
+          "routes": 12,
+          "actualEventSignatures": 12,
+          "actualEncounterOrders": 12,
+          "firstNaturalMarkSeen": 6,
+          "firstNaturalMarkDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 4.667013703703704,
+            "min": 0.003591238425925926,
+            "max": 5.66711400462963
+          },
+          "initialPaidMarkSeen": 0,
+          "firstPaidMarkDaysConditional": {
+            "p10": null,
+            "p50": null,
+            "p90": null,
+            "min": null,
+            "max": null
+          },
+          "totalFirstNaturalMarked": 7,
+          "firstWildSeen": 1,
+          "firstWildDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 0.003591238425925926,
+            "min": 0.003591238425925926,
+            "max": 0.003591238425925926
+          },
+          "dryIncludingCensorDays": {
+            "p10": 90,
+            "p50": 90,
+            "p90": 90,
+            "min": 89.99640876157407,
+            "max": 90
+          },
+          "towerFirsts": 48,
+          "towerRare": 1,
+          "paidField": 0,
+          "paidDirected": 0,
+          "paidRare": 0,
+          "blockedPlans": 0,
+          "wealthStones": {
+            "p10": 343427239,
+            "p50": 346312292,
+            "p90": 353724970,
+            "min": 337707470,
+            "max": 359583397
+          },
+          "greenSpiritGrass": {
+            "p10": 0,
+            "p50": 1,
+            "p90": 1,
+            "min": 0,
+            "max": 1
+          },
+          "terminalWoodMaterialNotCash": 5,
+          "terminalAnyAlternativeWhenWoodDry": 5,
+          "terminalAllFieldUnavailable": 0,
+          "fieldPreviewReasons": {
+            "materials": 6,
+            "available": 45,
+            "unknown-pattern": 33
+          },
+          "essence": {
+            "p10": 2700032,
+            "p50": 2722501,
+            "p90": 2745052,
+            "min": 2655010,
+            "max": 2745053
+          },
+          "natPeak": {
+            "p10": 23,
+            "p50": 24,
+            "p90": 26,
+            "min": 22,
+            "max": 27
+          },
+          "naturalAt384": 0,
+          "ledgerBytes": {
+            "p10": 8434,
+            "p50": 8754,
+            "p90": 9279,
+            "min": 8177,
+            "max": 9583
+          },
+          "projectedOldOpportunities": 12,
+          "oldBack": 12,
+          "oldActuallyUsedFollowingBuyback": 12,
+          "oldSearchPaidDraws": 15,
+          "oldSearchCosts": 45000,
+          "oldBuybackPaidConditional": {
+            "p10": 3000,
+            "p50": 3000,
+            "p90": 6000,
+            "min": 3000,
+            "max": 6000
+          },
+          "oldReturnedUseEvents": 0,
+          "endOldHeld": 12,
+          "orderedAppraisals": 0,
+          "realEquipFights": 0,
+          "lossToWin": 0,
+          "wrongToLoss": 0,
+          "lives": {
+            "p10": 2,
+            "p50": 2,
+            "p90": 2,
+            "min": 2,
+            "max": 2
+          },
+          "activeMinutes": {
+            "p10": 24.515016666666668,
+            "p50": 24.967,
+            "p90": 27.396266666666666,
+            "min": 21.9263,
+            "max": 38.687916666666666
+          },
+          "worstDry": {
+            "seed": 2203,
+            "days": 90
+          },
+          "poorest": {
+            "seed": 3253,
+            "stones": 337707470
+          }
+        },
+        "swap-30": {
+          "routes": 32,
+          "actualEventSignatures": 32,
+          "actualEncounterOrders": 28,
+          "firstNaturalMarkSeen": 23,
+          "firstNaturalMarkDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 4.667013703703704,
+            "min": 0.003591238425925926,
+            "max": 5.667015821759259
+          },
+          "initialPaidMarkSeen": 0,
+          "firstPaidMarkDaysConditional": {
+            "p10": null,
+            "p50": null,
+            "p90": null,
+            "min": null,
+            "max": null
+          },
+          "totalFirstNaturalMarked": 29,
+          "firstWildSeen": 5,
+          "firstWildDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 4.667001643518518,
+            "p90": 4.667003576388889,
+            "min": 0.003591238425925926,
+            "max": 4.667003576388889
+          },
+          "dryIncludingCensorDays": {
+            "p10": 29.996408761574074,
+            "p50": 30,
+            "p90": 30,
+            "min": 25.33299642361111,
+            "max": 30
+          },
+          "towerFirsts": 128,
+          "towerRare": 5,
+          "paidField": 0,
+          "paidDirected": 0,
+          "paidRare": 0,
+          "blockedPlans": 0,
+          "wealthStones": {
+            "p10": 85866248,
+            "p50": 88732921,
+            "p90": 93044659,
+            "min": 83003638,
+            "max": 94475825
+          },
+          "greenSpiritGrass": {
+            "p10": 0,
+            "p50": 1,
+            "p90": 1,
+            "min": 0,
+            "max": 1
+          },
+          "terminalWoodMaterialNotCash": 13,
+          "terminalAnyAlternativeWhenWoodDry": 13,
+          "terminalAllFieldUnavailable": 0,
+          "fieldPreviewReasons": {
+            "available": 109,
+            "unknown-pattern": 96,
+            "materials": 19
+          },
+          "essence": {
+            "p10": 674815,
+            "p50": 697286,
+            "p90": 731070,
+            "min": 652346,
+            "max": 742307
+          },
+          "natPeak": {
+            "p10": 23,
+            "p50": 24,
+            "p90": 26,
+            "min": 23,
+            "max": 28
+          },
+          "naturalAt384": 0,
+          "ledgerBytes": {
+            "p10": 8463,
+            "p50": 8768,
+            "p90": 9381,
+            "min": 8449,
+            "max": 9997
+          },
+          "projectedOldOpportunities": 32,
+          "oldBack": 0,
+          "oldActuallyUsedFollowingBuyback": 0,
+          "oldSearchPaidDraws": 0,
+          "oldSearchCosts": 0,
+          "oldBuybackPaidConditional": {
+            "p10": null,
+            "p50": null,
+            "p90": null,
+            "min": null,
+            "max": null
+          },
+          "oldReturnedUseEvents": 967,
+          "endOldHeld": 0,
+          "orderedAppraisals": 14,
+          "realEquipFights": 0,
+          "lossToWin": 0,
+          "wrongToLoss": 0,
+          "lives": {
+            "p10": 2,
+            "p50": 2,
+            "p90": 2,
+            "min": 2,
+            "max": 2
+          },
+          "activeMinutes": {
+            "p10": 21.890416666666667,
+            "p50": 22.839283333333334,
+            "p90": 35.514133333333334,
+            "min": 21.570266666666665,
+            "max": 37.83651666666667
+          },
+          "worstDry": {
+            "seed": 17,
+            "days": 30
+          },
+          "poorest": {
+            "seed": 73,
+            "stones": 83003638
+          }
+        },
+        "swap-90": {
+          "routes": 12,
+          "actualEventSignatures": 12,
+          "actualEncounterOrders": 12,
+          "firstNaturalMarkSeen": 5,
+          "firstNaturalMarkDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 4.333780671296297,
+            "min": 0.003591238425925926,
+            "max": 5.333790115740741
+          },
+          "initialPaidMarkSeen": 0,
+          "firstPaidMarkDaysConditional": {
+            "p10": null,
+            "p50": null,
+            "p90": null,
+            "min": null,
+            "max": null
+          },
+          "totalFirstNaturalMarked": 7,
+          "firstWildSeen": 1,
+          "firstWildDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 0.003591238425925926,
+            "min": 0.003591238425925926,
+            "max": 0.003591238425925926
+          },
+          "dryIncludingCensorDays": {
+            "p10": 90,
+            "p50": 90,
+            "p90": 90,
+            "min": 89.99640876157407,
+            "max": 90
+          },
+          "towerFirsts": 48,
+          "towerRare": 1,
+          "paidField": 0,
+          "paidDirected": 0,
+          "paidRare": 0,
+          "blockedPlans": 0,
+          "wealthStones": {
+            "p10": 344850566,
+            "p50": 349135254,
+            "p90": 352077769,
+            "min": 344850566,
+            "max": 356625151
+          },
+          "greenSpiritGrass": {
+            "p10": 0,
+            "p50": 1,
+            "p90": 1,
+            "min": 0,
+            "max": 1
+          },
+          "terminalWoodMaterialNotCash": 4,
+          "terminalAnyAlternativeWhenWoodDry": 4,
+          "terminalAllFieldUnavailable": 0,
+          "fieldPreviewReasons": {
+            "available": 42,
+            "unknown-pattern": 36,
+            "materials": 6
+          },
+          "essence": {
+            "p10": 2711265,
+            "p50": 2722501,
+            "p90": 2767521,
+            "min": 2688796,
+            "max": 2767522
+          },
+          "natPeak": {
+            "p10": 23,
+            "p50": 24,
+            "p90": 24,
+            "min": 23,
+            "max": 26
+          },
+          "naturalAt384": 0,
+          "ledgerBytes": {
+            "p10": 8451,
+            "p50": 8760,
+            "p90": 8785,
+            "min": 8450,
+            "max": 9373
+          },
+          "projectedOldOpportunities": 12,
+          "oldBack": 0,
+          "oldActuallyUsedFollowingBuyback": 0,
+          "oldSearchPaidDraws": 0,
+          "oldSearchCosts": 0,
+          "oldBuybackPaidConditional": {
+            "p10": null,
+            "p50": null,
+            "p90": null,
+            "min": null,
+            "max": null
+          },
+          "oldReturnedUseEvents": 363,
+          "endOldHeld": 0,
+          "orderedAppraisals": 3,
+          "realEquipFights": 0,
+          "lossToWin": 0,
+          "wrongToLoss": 0,
+          "lives": {
+            "p10": 2,
+            "p50": 2,
+            "p90": 2,
+            "min": 2,
+            "max": 2
+          },
+          "activeMinutes": {
+            "p10": 21.819716666666668,
+            "p50": 22.50235,
+            "p90": 23.76718333333333,
+            "min": 21.609616666666668,
+            "max": 35.831516666666666
+          },
+          "worstDry": {
+            "seed": 2203,
+            "days": 90
+          },
+          "poorest": {
+            "seed": 2203,
+            "stones": 344850566
+          }
+        },
+        "hunt-30": {
+          "routes": 32,
+          "actualEventSignatures": 32,
+          "actualEncounterOrders": 32,
+          "firstNaturalMarkSeen": 28,
+          "firstNaturalMarkDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 2.000296967592593,
+            "p90": 4.667015821759259,
+            "min": 0.003591238425925926,
+            "max": 16.000024884259258
+          },
+          "initialPaidMarkSeen": 32,
+          "firstPaidMarkDaysConditional": {
+            "p10": 1.0008787615740742,
+            "p50": 1.0010544907407408,
+            "p90": 3.0006155439814814,
+            "min": 1.0008787615740742,
+            "max": 4.000295335648148
+          },
+          "totalFirstNaturalMarked": 63,
+          "firstWildSeen": 8,
+          "firstWildDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 3.0010696296296295,
+            "p90": 5.000494988425926,
+            "min": 0.003591238425925926,
+            "max": 5.000708240740741
+          },
+          "dryIncludingCensorDays": {
+            "p10": 25.332998356481482,
+            "p50": 30,
+            "p90": 30,
+            "min": 24.99928578703704,
+            "max": 30
+          },
+          "towerFirsts": 264,
+          "towerRare": 10,
+          "paidField": 1772,
+          "paidDirected": 886,
+          "paidRare": 182,
+          "blockedPlans": 123,
+          "wealthStones": {
+            "p10": 87294897,
+            "p50": 90164730,
+            "p90": 94469456,
+            "min": 83010795,
+            "max": 94477268
+          },
+          "greenSpiritGrass": {
+            "p10": 0,
+            "p50": 1,
+            "p90": 1,
+            "min": 0,
+            "max": 1
+          },
+          "terminalWoodMaterialNotCash": 13,
+          "terminalAnyAlternativeWhenWoodDry": 13,
+          "terminalAllFieldUnavailable": 0,
+          "fieldPreviewReasons": {
+            "materials": 44,
+            "available": 169,
+            "unknown-pattern": 11
+          },
+          "essence": {
+            "p10": 686051,
+            "p50": 697367,
+            "p90": 742306,
+            "min": 652346,
+            "max": 742307
+          },
+          "natPeak": {
+            "p10": 109,
+            "p50": 112,
+            "p90": 114,
+            "min": 107,
+            "max": 116
+          },
+          "naturalAt384": 0,
+          "ledgerBytes": {
+            "p10": 33147,
+            "p50": 34318,
+            "p90": 35360,
+            "min": 32140,
+            "max": 36040
+          },
+          "projectedOldOpportunities": 32,
+          "oldBack": 32,
+          "oldActuallyUsedFollowingBuyback": 32,
+          "oldSearchPaidDraws": 34,
+          "oldSearchCosts": 102000,
+          "oldBuybackPaidConditional": {
+            "p10": 3000,
+            "p50": 3000,
+            "p90": 3000,
+            "min": 3000,
+            "max": 6000
+          },
+          "oldReturnedUseEvents": 0,
+          "endOldHeld": 28,
+          "orderedAppraisals": 578,
+          "realEquipFights": 103,
+          "lossToWin": 7,
+          "wrongToLoss": 15,
+          "lives": {
+            "p10": 2,
+            "p50": 2,
+            "p90": 2,
+            "min": 2,
+            "max": 2
+          },
+          "activeMinutes": {
+            "p10": 25.696916666666667,
+            "p50": 28.383866666666666,
+            "p90": 35.804566666666666,
+            "min": 24.116683333333334,
+            "max": 42.819183333333335
+          },
+          "worstDry": {
+            "seed": 17,
+            "days": 30
+          },
+          "poorest": {
+            "seed": 73,
+            "stones": 83010795
+          }
+        },
+        "hunt-90": {
+          "routes": 12,
+          "actualEventSignatures": 12,
+          "actualEncounterOrders": 12,
+          "firstNaturalMarkSeen": 10,
+          "firstNaturalMarkDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 4.333768125,
+            "p90": 5.667121724537037,
+            "min": 0.003591238425925926,
+            "max": 7.000696273148148
+          },
+          "initialPaidMarkSeen": 12,
+          "firstPaidMarkDaysConditional": {
+            "p10": 1.0008787615740742,
+            "p50": 1.0009777199074075,
+            "p90": 2.000298229166667,
+            "min": 1.0008787615740742,
+            "max": 3.000872199074074
+          },
+          "totalFirstNaturalMarked": 15,
+          "firstWildSeen": 2,
+          "firstWildDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 0.003591238425925926,
+            "min": 0.003591238425925926,
+            "max": 7.000696273148148
+          },
+          "dryIncludingCensorDays": {
+            "p10": 89.99640876157407,
+            "p50": 90,
+            "p90": 90,
+            "min": 82.99930372685185,
+            "max": 90
+          },
+          "towerFirsts": 107,
+          "towerRare": 2,
+          "paidField": 2100,
+          "paidDirected": 1050,
+          "paidRare": 277,
+          "blockedPlans": 54,
+          "wealthStones": {
+            "p10": 343441120,
+            "p50": 346310195,
+            "p90": 352082633,
+            "min": 343425300,
+            "max": 359578928
+          },
+          "greenSpiritGrass": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1,
+            "min": 0,
+            "max": 1
+          },
+          "terminalWoodMaterialNotCash": 6,
+          "terminalAnyAlternativeWhenWoodDry": 6,
+          "terminalAllFieldUnavailable": 0,
+          "fieldPreviewReasons": {
+            "materials": 18,
+            "available": 66
+          },
+          "essence": {
+            "p10": 2700031,
+            "p50": 2722502,
+            "p90": 2745053,
+            "min": 2699950,
+            "max": 2767522
+          },
+          "natPeak": {
+            "p10": 290,
+            "p50": 292,
+            "p90": 293,
+            "min": 290,
+            "max": 295
+          },
+          "naturalAt384": 0,
+          "ledgerBytes": {
+            "p10": 83598,
+            "p50": 84297,
+            "p90": 85135,
+            "min": 83440,
+            "max": 85297
+          },
+          "projectedOldOpportunities": 12,
+          "oldBack": 12,
+          "oldActuallyUsedFollowingBuyback": 12,
+          "oldSearchPaidDraws": 15,
+          "oldSearchCosts": 45000,
+          "oldBuybackPaidConditional": {
+            "p10": 3000,
+            "p50": 3000,
+            "p90": 6000,
+            "min": 3000,
+            "max": 6000
+          },
+          "oldReturnedUseEvents": 0,
+          "endOldHeld": 12,
+          "orderedAppraisals": 792,
+          "realEquipFights": 39,
+          "lossToWin": 1,
+          "wrongToLoss": 3,
+          "lives": {
+            "p10": 2,
+            "p50": 2,
+            "p90": 2,
+            "min": 2,
+            "max": 2
+          },
+          "activeMinutes": {
+            "p10": 28.682266666666667,
+            "p50": 30.482766666666667,
+            "p90": 31.757833333333334,
+            "min": 28.481283333333334,
+            "max": 41.32906666666667
+          },
+          "worstDry": {
+            "seed": 2203,
+            "days": 90
+          },
+          "poorest": {
+            "seed": 3253,
+            "stones": 343425300
+          }
+        },
+        "balance-30": {
+          "routes": 32,
+          "actualEventSignatures": 32,
+          "actualEncounterOrders": 29,
+          "firstNaturalMarkSeen": 20,
+          "firstNaturalMarkDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 4.667001643518518,
+            "min": 0.003591238425925926,
+            "max": 4.667015717592593
+          },
+          "initialPaidMarkSeen": 28,
+          "firstPaidMarkDaysConditional": {
+            "p10": 3.0005653935185186,
+            "p50": 6.0026412962962965,
+            "p90": 21,
+            "min": 3.0003322685185183,
+            "max": 27
+          },
+          "totalFirstNaturalMarked": 26,
+          "firstWildSeen": 4,
+          "firstWildDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 4.667001643518518,
+            "min": 0.003591238425925926,
+            "max": 4.667003576388889
+          },
+          "dryIncludingCensorDays": {
+            "p10": 29.996408761574074,
+            "p50": 30,
+            "p90": 30,
+            "min": 25.33299642361111,
+            "max": 30
+          },
+          "towerFirsts": 128,
+          "towerRare": 4,
+          "paidField": 282,
+          "paidDirected": 0,
+          "paidRare": 9,
+          "blockedPlans": 6,
+          "wealthStones": {
+            "p10": 87303755,
+            "p50": 89911723,
+            "p90": 91616116,
+            "min": 85872912,
+            "max": 94477486
+          },
+          "greenSpiritGrass": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1,
+            "min": 0,
+            "max": 1
+          },
+          "terminalWoodMaterialNotCash": 16,
+          "terminalAnyAlternativeWhenWoodDry": 16,
+          "terminalAllFieldUnavailable": 0,
+          "fieldPreviewReasons": {
+            "available": 112,
+            "unknown-pattern": 92,
+            "materials": 20
+          },
+          "essence": {
+            "p10": 686051,
+            "p50": 697286,
+            "p90": 719837,
+            "min": 674816,
+            "max": 742307
+          },
+          "natPeak": {
+            "p10": 31,
+            "p50": 33,
+            "p90": 35,
+            "min": 31,
+            "max": 36
+          },
+          "naturalAt384": 0,
+          "ledgerBytes": {
+            "p10": 10655,
+            "p50": 11169,
+            "p90": 11726,
+            "min": 10591,
+            "max": 12066
+          },
+          "projectedOldOpportunities": 32,
+          "oldBack": 32,
+          "oldActuallyUsedFollowingBuyback": 32,
+          "oldSearchPaidDraws": 34,
+          "oldSearchCosts": 102000,
+          "oldBuybackPaidConditional": {
+            "p10": 3000,
+            "p50": 3000,
+            "p90": 3000,
+            "min": 3000,
+            "max": 6000
+          },
+          "oldReturnedUseEvents": 0,
+          "endOldHeld": 32,
+          "orderedAppraisals": 0,
+          "realEquipFights": 0,
+          "lossToWin": 0,
+          "wrongToLoss": 0,
+          "lives": {
+            "p10": 2,
+            "p50": 2,
+            "p90": 2,
+            "min": 2,
+            "max": 2
+          },
+          "activeMinutes": {
+            "p10": 23.3906,
+            "p50": 25.281383333333334,
+            "p90": 38.5157,
+            "min": 22.323916666666666,
+            "max": 39.173633333333335
+          },
+          "worstDry": {
+            "seed": 17,
+            "days": 30
+          },
+          "poorest": {
+            "seed": 373,
+            "stones": 85872912
+          }
+        },
+        "balance-90": {
+          "routes": 12,
+          "actualEventSignatures": 12,
+          "actualEncounterOrders": 12,
+          "firstNaturalMarkSeen": 6,
+          "firstNaturalMarkDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 4.667013703703704,
+            "min": 0.003591238425925926,
+            "max": 5.66711400462963
+          },
+          "initialPaidMarkSeen": 12,
+          "firstPaidMarkDaysConditional": {
+            "p10": 3.0005736921296298,
+            "p50": 3.000824166666667,
+            "p90": 6.0008803009259255,
+            "min": 3.0003389236111113,
+            "max": 15
+          },
+          "totalFirstNaturalMarked": 7,
+          "firstWildSeen": 1,
+          "firstWildDaysConditional": {
+            "p10": 0.003591238425925926,
+            "p50": 0.003591238425925926,
+            "p90": 0.003591238425925926,
+            "min": 0.003591238425925926,
+            "max": 0.003591238425925926
+          },
+          "dryIncludingCensorDays": {
+            "p10": 90,
+            "p50": 90,
+            "p90": 90,
+            "min": 89.99640876157407,
+            "max": 90
+          },
+          "towerFirsts": 48,
+          "towerRare": 1,
+          "paidField": 347,
+          "paidDirected": 0,
+          "paidRare": 20,
+          "blockedPlans": 1,
+          "wealthStones": {
+            "p10": 343426199,
+            "p50": 346311252,
+            "p90": 353723930,
+            "min": 337706430,
+            "max": 359582317
+          },
+          "greenSpiritGrass": {
+            "p10": 0,
+            "p50": 1,
+            "p90": 1,
+            "min": 0,
+            "max": 1
+          },
+          "terminalWoodMaterialNotCash": 3,
+          "terminalAnyAlternativeWhenWoodDry": 3,
+          "terminalAllFieldUnavailable": 0,
+          "fieldPreviewReasons": {
+            "available": 47,
+            "unknown-pattern": 33,
+            "materials": 4
+          },
+          "essence": {
+            "p10": 2700032,
+            "p50": 2722501,
+            "p90": 2745052,
+            "min": 2655010,
+            "max": 2745053
+          },
+          "natPeak": {
+            "p10": 52,
+            "p50": 53,
+            "p90": 55,
+            "min": 51,
+            "max": 56
+          },
+          "naturalAt384": 0,
+          "ledgerBytes": {
+            "p10": 16226,
+            "p50": 16577,
+            "p90": 17157,
+            "min": 16031,
+            "max": 17426
+          },
+          "projectedOldOpportunities": 12,
+          "oldBack": 12,
+          "oldActuallyUsedFollowingBuyback": 12,
+          "oldSearchPaidDraws": 15,
+          "oldSearchCosts": 45000,
+          "oldBuybackPaidConditional": {
+            "p10": 3000,
+            "p50": 3000,
+            "p90": 6000,
+            "min": 3000,
+            "max": 6000
+          },
+          "oldReturnedUseEvents": 0,
+          "endOldHeld": 12,
+          "orderedAppraisals": 0,
+          "realEquipFights": 0,
+          "lossToWin": 0,
+          "wrongToLoss": 0,
+          "lives": {
+            "p10": 2,
+            "p50": 2,
+            "p90": 2,
+            "min": 2,
+            "max": 2
+          },
+          "activeMinutes": {
+            "p10": 24.515016666666668,
+            "p50": 24.967,
+            "p90": 27.396266666666666,
+            "min": 21.9263,
+            "max": 38.687916666666666
+          },
+          "worstDry": {
+            "seed": 2203,
+            "days": 90
+          },
+          "poorest": {
+            "seed": 3253,
+            "stones": 337706430
+          }
+        }
+      },
+      "pressure": {
+        "classification": "twelve-deliberately-pressured-not-natural-incidence",
+        "n": 12,
+        "paid": 4500,
+        "safeRecovery": 12,
+        "minMarked2": 9,
+        "maxMarked2": 23,
+        "maxV21Bytes": 121914
+      },
+      "day7": {
+        "presavedBranches": 88,
+        "options": 228,
+        "blocked": 0,
+        "formalBouts": 456,
+        "rescues": 3,
+        "wrongWinsLost": 55
+      },
+      "day90Cap": [
+        {
+          "seed": 2203,
+          "policy": "old",
+          "source": "25489051a9e48f1e96491517569cc3a861879ce57b893b249daac3c2feb7bed9",
+          "realAge": 90,
+          "eligible": true,
+          "primaryLives": 2,
+          "rejected116": true,
+          "thirdWithPriorFight": 3,
+          "thirdDirect": 3
+        },
+        {
+          "seed": 2203,
+          "policy": "swap",
+          "source": "91c44b32481a0d0c50e74646483af60b59d6a8bb792cd65f187a09156cbf523c",
+          "realAge": 90,
+          "eligible": true,
+          "primaryLives": 2,
+          "rejected116": true,
+          "thirdWithPriorFight": 3,
+          "thirdDirect": 3
+        },
+        {
+          "seed": 2203,
+          "policy": "hunt",
+          "source": "762124a280478960fd88cd62a47cdd2030b7104d0e3d519bdb9029cc6a6b04c6",
+          "realAge": 90,
+          "eligible": true,
+          "primaryLives": 2,
+          "rejected116": true,
+          "thirdWithPriorFight": 3,
+          "thirdDirect": 3
+        },
+        {
+          "seed": 2203,
+          "policy": "balance",
+          "source": "1528a1bed2a83f9b4fa1edbb1305bf2128839c2b05692311593081efa83e9e1c",
+          "realAge": 90,
+          "eligible": true,
+          "primaryLives": 2,
+          "rejected116": true,
+          "thirdWithPriorFight": 3,
+          "thirdDirect": 3
+        }
+      ],
+      "day30Material": {
+        "source": "c60620d03c92d4abb560c1f1994896a7899c2afa4eca032449b59539e9058fbd",
+        "wrongCheapAdviceAvoided": true,
+        "receipt": {
+          "classification": "one-native-endgame-input-shortage-not-incidence",
+          "seed": 17,
+          "v": "candidate",
+          "source": "c60620d03c92d4abb560c1f1994896a7899c2afa4eca032449b59539e9058fbd",
+          "start": {
+            "stones": 91386316,
+            "grass": 0,
+            "id": "old:relic_wooden_sword",
+            "woodRefusal": "materials"
+          },
+          "alternatives": [
+            "relic_silk_sword",
+            "relic_iron_cleaver",
+            "relic_venom_gourd",
+            "relic_earth_seal"
+          ],
+          "terrain": {
+            "pos": [
+              0,
+              0
+            ],
+            "growPlotCost": 190,
+            "seedCost": 0,
+            "nominalWork": 300,
+            "observedFirstAnyGrassSeconds": 21,
+            "firstGrassFarmProgress": 64.82131560581543,
+            "firstSweepFrom": 12358,
+            "firstSweepTo": 12359
+          },
+          "atReady": {
+            "stones": 91394445,
+            "grass": 1
+          },
+          "end": {
+            "stones": 91394405,
+            "grass": 0,
+            "originals": 25,
+            "id": "r24"
+          },
+          "endSHA": "f7548bfc8fc6be65c4cc36bbe7ff4fb9fdb982d91d8965cce0089e6d623bf396",
+          "control": {
+            "sameSeconds": 21,
+            "grass": 1,
+            "quote": "available",
+            "sha": "07f0fb416f09a3b7263fc88e6dc2dba5e19db33a9bec2072f3a426cc472c91ec",
+            "waitPurchase": {
+              "id": "r24",
+              "stones": 91394595,
+              "grass": 0,
+              "sha": "384a28d901155787adec0b510080e57bc93dd7cba25677bd54a8623ccd25f81c"
+            }
+          },
+          "timely": [
+            {
+              "arm": "no-garden",
+              "seconds": 600,
+              "grass": 0,
+              "lastSweep": 12361,
+              "wraps": [],
+              "sha": "499747777fe8ac961983a331c2a82a8dd4e1e22775830419e984e09e2bc59136"
+            },
+            {
+              "arm": "garden",
+              "seconds": 600,
+              "grass": 2,
+              "lastSweep": 12361,
+              "wraps": [
+                98,
+                195,
+                292,
+                389,
+                486,
+                584
+              ],
+              "sha": "471da8e03ee0132bcdf05aa9aaf648a642cf8587aab02ab387c394415ec47f2a"
+            }
+          ],
+          "duplicate": true
+        }
+      }
+    }
+  },
+  "pairedRealmTimeChanges": {
+    "old:30:0": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:30:1": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:30:2": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:30:3": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:30:4": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:30:5": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:30:6": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:30:7": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:30:8": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:30:9": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:30:10": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:30:11": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:30:0": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:30:1": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:30:2": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:30:3": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:30:4": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:30:5": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:30:6": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:30:7": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:30:8": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:30:9": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:30:10": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:30:11": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:30:0": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:30:1": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:30:2": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:30:3": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:30:4": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:30:5": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:30:6": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:30:7": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:30:8": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:30:9": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:30:10": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:30:11": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:30:0": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:30:1": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:30:2": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:30:3": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:30:4": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:30:5": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:30:6": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:30:7": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:30:8": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:30:9": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:30:10": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:30:11": {
+      "paired": 32,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:90:0": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:90:1": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:90:2": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:90:3": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:90:4": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:90:5": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:90:6": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:90:7": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:90:8": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:90:9": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:90:10": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "old:90:11": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:90:0": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:90:1": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:90:2": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:90:3": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:90:4": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:90:5": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:90:6": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:90:7": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:90:8": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:90:9": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:90:10": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "swap:90:11": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:90:0": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:90:1": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:90:2": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:90:3": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:90:4": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:90:5": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:90:6": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:90:7": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:90:8": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:90:9": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:90:10": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hunt:90:11": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:90:0": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:90:1": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:90:2": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:90:3": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:90:4": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:90:5": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:90:6": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:90:7": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:90:8": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:90:9": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:90:10": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "balance:90:11": {
+      "paired": 12,
+      "missing": 0,
+      "deltaMs": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "min": 0,
+        "max": 0
+      }
+    }
+  },
+  "repeatRefund": {
+    "rows": 12,
+    "delta": [
+      -480,
+      -12,
+      24
+    ],
+    "duplicateCredits": 0
+  },
+  "negativeControls": [
+    {
+      "name": "end-wallet",
+      "expected": "terminal-wallet"
+    },
+    {
+      "name": "other-seed",
+      "expected": "world-signature"
+    },
+    {
+      "name": "claimed-15-days",
+      "expected": "elapsed-world"
+    },
+    {
+      "name": "semantic-copy-save",
+      "expected": "save-sha"
+    },
+    {
+      "name": "missing-terminal",
+      "expected": "checkpoint-coverage"
+    },
+    {
+      "name": "wrong-sibling",
+      "expected": "pressure-sibling"
+    },
+    {
+      "name": "double-refund",
+      "expected": "pressure-recovered"
+    },
+    {
+      "name": "cheap-forge",
+      "expected": "pressure-debit"
+    },
+    {
+      "name": "other-source",
+      "expected": "stance-source"
+    }
+  ],
+  "byteReplays": {
+    "routes": 4,
+    "V21Pairs": 20
+  },
+  "fullSummarySHA256": "b617534afac7f8591886467d145df97cb1e27ed8b2df817002f52e7af6ab47c9",
+  "negativeSHA256": "ec3c495492bc718332b8dc452d543b3a92b9a4ba363b302d15a9353d40dd81ac",
+  "repeatSHA256": "a617afc6883847bafcc1d698561b1ea2c3b06f6d0389928394a5bb879817277b"
+}

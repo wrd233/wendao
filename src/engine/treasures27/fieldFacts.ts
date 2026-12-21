@@ -14,7 +14,9 @@ const familyRules={
 export function readAspectRule27(species:string,aspect:unknown){
  if((aspect!==1&&aspect!==2)||!Object.hasOwn(CARRIERS,species))return null
  const body=CARRIERS[species as Species].body,[trigger,requires,geometry]=familyRules[body][aspect-1]
- return {species,aspect,trigger,requires,geometry,chargePerRelease:body==='mirror'?0:4,
+ const stanceB=aspect===2?({filament:'sweep-spends-fold-on-projectile',iron:'trade-close-dash-for-poise',vessel:'occupied-site-inherits-spent-target',
+  seal:'late-stake-same-open-white-cast',robe:'trade-wounded-counter-for-ward',mirror:'stationary-guard-consumes-next-colliding-shot',bamboo:null} as const)[body]:null
+ return {species,aspect,trigger,requires,geometry,stanceB,chargePerRelease:body==='mirror'?0:4,
   reserveStopsRelease:body!=='mirror',transferableByStudy:false} as const
 }
 /** Missing/unknown/unworn cannot be mistaken for an active, ineffective original. Full misses are
@@ -41,11 +43,13 @@ export function readAspectCombat27(arena:ArenaState,objectId:string){
   }
   return []
  })
+ const stanceEvents=ev.filter(e=>e.why.endsWith('28')), turnedProjectiles=stanceEvents.filter(e=>e.why==='turned-bolt28'||e.why==='silk-sheared-bolt28').length,
+  guardSpent=stanceEvents.filter(e=>e.why==='turned-bolt28').length, actualWardAdded=stanceEvents.filter(e=>e.why==='wound-ward28').reduce((n,e)=>n+e.amount,0)
  const misses=ev.filter(e=>e.phase==='miss'||(e.phase==='end'&&(e.why==='flight-cap'||e.why==='arena-closed'||e.why==='empty-return')))
  return {ok:true,objectId,nativeTrait:b.trait??'ordinary',rule,status:arena.status,tick:arena.tick,attempts:attempted,releaseCount:released.length,
-  abilityChargeSpent:released.length*rule.chargePerRelease,contacts,
+  stanceEvents,turnedProjectiles,guardSpent,actualWardAdded,abilityChargeSpent:released.length*rule.chargePerRelease,contacts,
   actualHealthDebited:contacts.reduce((sum,e)=>sum+e.amount,0),
   positiveTargets:[...new Set(contacts.filter(e=>e.amount>0&&e.target!==null).map(e=>e.target))],
   misses,interrupts:lane.channel.defused,displacementRequests:lane.channel.knots,displacements:positionWitnesses.filter(w=>w.changed).length,positionWitnesses,expiredMarks:lane.channel.expiredWindows??0,
-  observation:!attempted.length?'no-proven-trigger':!released.length?'all-releases-blocked':!contacts.some(e=>e.amount>0)?'no-real-health-debit':'has-real-health-debit'} as const
+  observation:turnedProjectiles&&!contacts.some(e=>e.amount>0)?'confirmed-projectile-intercept':!attempted.length?'no-proven-trigger':!released.length?'all-releases-blocked':!contacts.some(e=>e.amount>0)?'no-real-health-debit':'has-real-health-debit'} as const
 }
