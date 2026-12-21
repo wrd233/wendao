@@ -25,6 +25,8 @@ const shape=(lane,page)=>{
   if(page.nextCursor!==undefined)assert.equal(typeof page.nextCursor,'string');
   for(const row of page.rows){
     assert(typeof row.id==='string'&&row.id);assert(kinds[lane].includes(row.kind),row.kind);
+    for(const id of ['objectId','itemId'])if(row[id]!==undefined)assert.equal(typeof row[id],'string');
+    if(row.floor!==undefined)assert.equal(typeof row.floor,'number');
     assert(row.facts && typeof row.facts==='object'&&!Array.isArray(row.facts));
     assert(Object.values(row.facts).every(v=>['string','boolean','number'].includes(typeof v)));
     assert(Array.isArray(row.actions));
@@ -32,9 +34,31 @@ const shape=(lane,page)=>{
     for(const a of row.actions){
       assert(typeof a.id==='string'&&a.id);assert(ops[lane].includes(a.kind));assert(Object.hasOwn(labels,a.kind));
       assert.equal(typeof a.enabled,'boolean');
+      if(a.reason!==undefined)assert.equal(typeof a.reason,'string');
+      if(a.confirm!==undefined)assert.equal(typeof a.confirm,'boolean');
     }
   }
 };
+// Exercise C's confirmation and refusal boundaries independently of A/B.
+for(const lane of ['A','B']){
+  const q={view:views[lane][0],objectId:'r1',floor:5};
+  const action={id:'r1-action',kind:ops[lane][0],enabled:true};
+  const row={id:'r1-row',kind:kinds[lane][0],facts:{cost:1},actions:[action]};
+  const page={revision:'r1',rows:[row]};
+  shape(lane,page);
+  assert.throws(()=>request(q,page,row,action),/confirmation/);
+  assert.equal(request(q,page,row,action,true).confirmed,true);
+  assert.throws(()=>request(q,page,{...row},action,true),/unavailable/);
+  assert.throws(()=>request(q,page,row,{...action},true),/unavailable/);
+  action.enabled=false;
+  assert.throws(()=>request(q,page,row,action,true),/unavailable/);
+  assert.throws(()=>shape(lane,{...page,rows:[row,row]}),assert.AssertionError);
+  assert.throws(()=>shape(lane,{...page,rows:[{...row,facts:{cost:null}}]}),assert.AssertionError);
+  assert.throws(()=>shape(lane,{...page,rows:[{...row,actions:[{...action,confirm:1}]}]}),assert.AssertionError);
+}
+assert.match(problem('save-failed'),/未能保存/);
+assert.match(problem('stale'),/重新查看/);
+assert.match(problem('busy'),/稍后再试/);
 const summary={combined,lanes:{}};
 for(const lane of ['A','B']){
   const real=await open28(lane);

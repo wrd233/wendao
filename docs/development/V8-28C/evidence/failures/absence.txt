@@ -1,0 +1,1 @@
+Error: document.querySelector('[data-course=grow]')?.offsetWidth ["visible",null,"归山\n藏剑阁\n剑道 · 入门指引\n?\n游龙御剑\n战印\n◈ 旧藏\n真品　已佩\n青竹剑\n\n来源未知 · 尚未立契\n\n分剑穿阵\n分两剑 · 再升 2 星，或器灵再升 1 阶\n\n温养强化一重入塔试剑\n器传\n立契\n雷痕\n自由炼器\n问道\n详情\n换装与功法\n战力明细\n\n离开了 4923时56分\n\n出关简报\n×\n闭关所得\n灵气\n+151.47万\n神识\n+4.80万\n自由修行\n合卷归山\n收支明细 · 待开 1224 匣\n展开所得"]

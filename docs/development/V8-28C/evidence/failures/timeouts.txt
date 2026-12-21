@@ -1,0 +1,29 @@
+ FAIL  src/engine/balanceAudit.test.ts > V2.5 数值体检 > 废丹毒爆 从段首托管，稳健攻破第 30 层妖王
+ FAIL  src/engine/balanceAudit.test.ts > V2.5 数值体检 > 万剑雷链 从段首托管，稳健攻破第 35 层妖王
+TestTimeoutError: Test timed out in 30000ms.
+ FAIL  src/engine/balanceAudit.test.ts > V2.5 数值体检 > 前世道忆与阵图铭心经正常购买和兵解入口生效，复原只支付实际落位的建筑
+TestTimeoutError: Test timed out in 5000ms.
+ FAIL  src/engine/balanceAudit.test.ts > V3 终局数值体检 > 飞升前后八小时都有纳气、温养和扫荡收益，深一域还能提升闭关结算
+TestTimeoutError: Test timed out in 5000ms.
+ FAIL  src/engine/sectRtsEngine.test.ts > rusher 独立推进九州祖脉，兵力有效，香火保持容量约束
+ FAIL  src/engine/sectRtsEngine.test.ts > breaker 独立推进九州祖脉，兵力有效，香火保持容量约束
+ FAIL  src/engine/sectRtsEngine.test.ts > turtle 独立推进九州祖脉，兵力有效，香火保持容量约束
+ FAIL  src/engine/sectRtsEngine.test.ts > flanker 独立推进九州祖脉，兵力有效，香火保持容量约束
+TestTimeoutError: Test timed out in 5000ms.
+ FAIL  src/engine/sectRtsEngine.test.ts > 断潮古渡三方独立交战 90 秒，按三方比分和玩家失守结算
+TestTimeoutError: Test timed out in 5000ms.
+ FAIL  src/engine/sectRtsEngine.test.ts > 五宗主场真实走出快攻、转塔、合围、蚀脉与援兵，同时高阶 AI 会自建圣筑
+TestTimeoutError: Test timed out in 5000ms.
+ FAIL  docs/development/V8-03B/cave-domain.test.ts > 五方洞府 · 随盆而行 > 超过闭关满效上限也长真实年轮，不再增加田间收成或触发额外变异
+TestTimeoutError: Test timed out in 5000ms.
+ FAIL  docs/development/V8-12/power.test.ts > 画卷与道行 · 三档同算 > 锁妖幻境实战：同一串时刻与种子，逐击伤害、破层、掉落、余血与下一抽一致
+TestTimeoutError: Test timed out in 5000ms.
+ FAIL  src/store/natalCraft/study26.test.ts > V26B paid, one-seat observation through actual equipment transactions > records all six real first-clear sources but never fits more than one or copies a source body or a thunder receipt
+TestTimeoutError: Test timed out in 5000ms.
+ FAIL  src/engine/chronicle/tiandaoProtocol.test.ts > 天机 · 来信不是改写天下的权柄 > 八卷十二幕三岔装满，九十六次选择、过时重投与整档重读均不漏幕不增记
+TestTimeoutError: Test timed out in 5000ms.
+ FAIL  src/engine/natalCraft/combat/combat.test.ts > 有证材料、相容边界和不可递归的塑形 > 低功耗不改判定或逻辑轨迹；单层含四潮，极值下物理队列有界
+TestTimeoutError: Test timed out in 5000ms.
+ Test Files  7 failed | 263 passed (270)
+      Tests  15 failed | 2475 passed (2490)
+   Duration  595.29s (tests 70%, import 23%, transform 6%, worker 1%)

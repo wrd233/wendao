@@ -1,0 +1,117 @@
+✓ 《夜渡旧债》 night-ferry · v2 · 17200 字节 · "src/data/tiandaoArcs/night-ferry.json"
+逐幕分支图 · 6 幕 / 45 拍 / 24 条图上完整路径
+1. 十张船票 [empty] · rain
+   手排 8 拍 · 自动至抉择约 29.6 秒 · liu-tingchao、ferryman-guest
+   问一句船钱 [ask] → paper（入传）
+   迎灯照纸 [inspect] → paper（入传）
+   向旧客让座 [recognise] → hat（伏笔 old-voice）
+2. 檐下半尺 [hat] · mist
+   手排 7 拍 · 自动至抉择约 25.8 秒 · ferryman-guest
+   听完这口价 [listen] → paper（结为同行，入传）
+   站在雨里听 [stand] → paper（入传）
+3. 票背 [paper] · lantern
+   手排 8 拍 · 自动至抉择约 36.3 秒 · ferryman-guest、liu-tingchao
+   替他掌篙 [row] → seat（入传）
+   接试剑帖 [challenge] → water（约战，入传）
+   来世再渡 [next-life] → handle（伏笔 fare）
+4. 头一回坐船 [seat] · mist
+   手排 8 拍 · 自动至抉择约 30.0 秒 · liu-tingchao
+   邀他吃茶 [tea] → 篇终（入传，结为茶友）
+   收篙片刻 [drift] → 篇终（入传，神识 1）
+5. 第四剑 [water] · blade
+   手排 7 拍 · 自动至抉择约 31.2 秒 · lu-qingsong、liu-tingchao
+   回身迎浪 [return] → 篇终（题注，入传）
+   请他撑回程 [together] → 篇终（结为同行，入传）
+6. 伞柄里的人 [handle] · snow
+   手排 7 拍 · 自动至抉择约 29.2 秒 · traveler、liu-tingchao
+   伸手入江 [touch] → 篇终（入传）
+   请船家坐下 [invite] → 篇终（入传）
+触发门槛 · 同处须同时满足
+   empty/inspect · ghostInspected：鬼市辨宝
+   empty/recognise · ghostGrudge：鬼市结怨
+   hat · seed：本卷已留伏笔 old-voice [随前文]
+   paper/challenge → water · challenge：亲胜论道陆青松 [约战后亲胜]
+   handle · afterLives：再过 1 世 [随前文]
+   handle · afterYears：再过 61 年 [随前文]
+   handle · seed：本卷已留伏笔 fare [随前文]
+全路径最大奖励 · 各项独立取峰值，不保证同路可得；全卷含互斥支线
+   草丹折株（丹一折三）：单路最高 0；全卷 0 / 6
+   灵石：单路最高 0；全卷 0 / 60
+   神识：单路最高 1；全卷 1 / 3
+
+✓ 《松炉假方》 pine-furnace · v2 · 14412 字节 · "src/data/tiandaoArcs/pine-furnace.json"
+逐幕分支图 · 5 幕 / 38 拍 / 42 条图上完整路径
+1. 少了一横 [bowl] · incense
+   手排 8 拍 · 自动至抉择约 33.0 秒 · lu-qinghe
+   把两张方铺开 [paper] → seal（入传）
+   沿碗口摸一圈 [rim] → halves（入传）
+2. 炉火不曾改 [seal] · mist
+   手排 7 拍 · 自动至抉择约 28.1 秒 · yunxiu、lu-qinghe
+   把两弯月合拢 [fold] → halves（入传）
+   借一方旧印比照 [signed] → halves（题注，入传）
+3. 两岸各一株 [halves] · rain
+   手排 7 拍 · 自动至抉择约 30.5 秒 · lu-qinghe
+   请两个人都进来 [open] → one（入传）
+   要他先念出人名 [names] → one（入传）
+4. 只得一枚 [one] · lantern
+   手排 8 拍 · 自动至抉择约 30.6 秒 · lu-qinghe、traveler
+   请他收起那只碗 [stop] → 篇终（入传）
+   撕掉方上的名 [public] → dawn（入传）
+   陪他去挨船赔礼 [witness] → dawn（入传）
+5. 给赶早的人 [dawn] · incense
+   手排 8 拍 · 自动至抉择约 31.2 秒 · lu-qinghe
+   只写下一位的名字 [turn] → 篇终（入传，结为药友）
+   把两句话并排写 [two] → 篇终（入传）
+   教他怎样落款 [own] → 篇终（题注，入传）
+触发门槛 · 同处须同时满足
+   bowl/rim · gatheringFavor：雅集 herbalist 青眼至少 1
+   seal/signed · hasSignatureRecipe：曾自题丹方
+   one/witness · gatheringFavor：雅集 herbalist 青眼至少 2
+   dawn/own · hasSignatureRecipe：曾自题丹方
+   dawn/own · doctrine：主修 alchemy
+全路径最大奖励 · 各项独立取峰值，不保证同路可得；全卷含互斥支线
+   草丹折株（丹一折三）：单路最高 0；全卷 0 / 6
+   灵石：单路最高 0；全卷 0 / 60
+   神识：单路最高 0；全卷 0 / 3
+
+✓ 《隔世一灯》 second-lamp · v2 · 16507 字节 · "src/data/tiandaoArcs/second-lamp.json"
+逐幕分支图 · 6 幕 / 43 拍 / 36 条图上完整路径
+1. 吞灯 [paper-snake] · snow
+   手排 7 拍 · 自动至抉择约 28.6 秒 · xiaoman
+   在纸肚皮里动一动 [finger] → vein（入传）
+   借她半扇窗 [light] → vein（入传）
+2. 世上最细的笔 [vein] · incense
+   手排 7 拍 · 自动至抉择约 29.4 秒 · xiaoman
+   约在灵田再看 [promise] → knot（入传）
+   替她描一脉 [trace] → knot（入传）
+   教她画月魄 [moon] → knot（题注，入传）
+3. 灯穗只打半个结 [knot] · lantern
+   手排 7 拍 · 自动至抉择约 28.2 秒 · xiaoman、traveler
+   约好来世说给她听 [word] → door（伏笔 unfinished-knot）
+   请她今夜就演 [today] → 篇终（入传）
+4. 门闩 [door] · mist
+   手排 7 拍 · 自动至抉择约 29.4 秒 · lantern-keeper、xiaoman
+   赴第五层之约 [climb] → answer（约战，入传）
+   在纸背上认迟 [honest] → 篇终（入传）
+5. 鳞下 [answer] · blade
+   手排 7 拍 · 自动至抉择约 29.1 秒 · lantern-keeper、traveler
+   写下「没瞧见」 [true] → tail（入传）
+   画一笔亮鳞 [draw] → tail（入传）
+6. 末一折 [tail] · lantern
+   手排 8 拍 · 自动至抉择约 32.9 秒 · lantern-keeper、xiaoman
+   提灯跟在队尾 [follow] → 篇终（入传，题注）
+   替她打完那个结 [knot] → 篇终（入传，神识 1）
+触发门槛 · 同处须同时满足
+   vein/trace · hasHeirloomHerb：留养珍株
+   vein/moon · heirloomYears：留养年轮至少 1000
+   knot · hasHeirloomHerb：留养珍株
+   door · afterLives：再过 1 世 [随前文]
+   door · afterYears：再过 61 年 [随前文]
+   door · seed：本卷已留伏笔 unfinished-knot [随前文]
+   door/climb → answer · challenge：亲胜塔关 5 层 [约战后亲胜]
+全路径最大奖励 · 各项独立取峰值，不保证同路可得；全卷含互斥支线
+   草丹折株（丹一折三）：单路最高 0；全卷 0 / 6
+   灵石：单路最高 0；全卷 0 / 60
+   神识：单路最高 1；全卷 1 / 3
+
+通过 3 卷，拒收 0 卷。

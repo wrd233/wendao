@@ -1,0 +1,1390 @@
+[
+  {
+    "phone": false,
+    "task": "alchemy",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=gates]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"gates\" class=\"ink-action hub-travel-trigger\" style=\"border: 0px; box-shadow: none; background: linear-gradient(90deg, transparent, rgba(8, 23, 28, 0.79) 20%, rgba(8, 23, 28",
+          "游历山门"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-route=alchemy]",
+        "control": [
+          "<button data-route=\"alchemy\" type=\"button\" class=\"hub-mountain-stamp\" title=\"控火丹房\"><span class=\"hub-landmark-icon\" aria-hidden=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 ",
+          "控火丹房"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看控火丹房玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看控火丹房玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".hearth",
+        "control": [
+          "<button class=\"hearth guide-spotlight\" data-kiln-step=\"start\" data-guide=\"furnace-start\" aria-label=\"投药开炉\" aria-disabled=\"false\">投药<br>开炉</button>",
+          "投药开炉"
+        ],
+        "hint": [
+          "控火丹房先选火候。点炉心才投药，稳妥起见可用文火。跳过"
+        ]
+      },
+      {
+        "selector": ".hearth",
+        "control": [
+          "<button class=\"hearth guide-spotlight\" data-kiln-step=\"press\" data-guide=\"furnace-suppress\" aria-label=\"神识压炉 · 20 神识\" aria-disabled=\"false\">神识<br>压炉</button>",
+          "神识压炉"
+        ],
+        "hint": [
+          "控火丹房就是现在，点炉心压炉。会消耗神识。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "desktop-alchemy-focus.jpg",
+      "desktop-alchemy-control.jpg",
+      "desktop-alchemy-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button class=\"hearth guide-spotlight\" data-kiln-step=\"start\" data-guide=\"furnace-start\" aria-label=\"投药开炉\" aria-disabled=\"false\">投药<br>开炉</button>"
+    },
+    "result": "上品·聚气丹已出炉。去玉瓶看这炉的成色。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "task": "warm",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=gates]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"gates\" class=\"ink-action hub-travel-trigger\" style=\"border: 0px; box-shadow: none; background: linear-gradient(90deg, transparent, rgba(8, 23, 28, 0.79) 20%, rgba(8, 23, 28",
+          "游历山门"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-route=alchemy]",
+        "control": [
+          "<button data-route=\"alchemy\" type=\"button\" class=\"hub-mountain-stamp\" title=\"控火丹房\"><span class=\"hub-landmark-icon\" aria-hidden=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 ",
+          "控火丹房"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看控火丹房玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看控火丹房玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".hearth",
+        "control": [
+          "<button class=\"hearth guide-spotlight\" data-kiln-step=\"warm\" data-guide=\"furnace-start\" aria-label=\"转手炼\" aria-disabled=\"false\">接火</button>",
+          "接火"
+        ],
+        "hint": [
+          "控火丹房轻点接火，停下续炉。沿用炉中药，火候重新算。跳过"
+        ]
+      },
+      {
+        "selector": ".hearth",
+        "control": [
+          "<button class=\"hearth guide-spotlight\" data-kiln-step=\"press\" data-guide=\"furnace-suppress\" aria-label=\"神识压炉 · 20 神识\" aria-disabled=\"false\">神识<br>压炉</button>",
+          "神识压炉"
+        ],
+        "hint": [
+          "控火丹房就是现在，点炉心压炉。会消耗神识。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "desktop-warm-focus.jpg",
+      "desktop-warm-control.jpg",
+      "desktop-warm-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button class=\"hearth guide-spotlight\" data-kiln-step=\"warm\" data-guide=\"furnace-start\" aria-label=\"转手炼\" aria-disabled=\"false\">接火</button>"
+    },
+    "result": "上品·聚气丹已出炉。去玉瓶看这炉的成色。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "task": "cave",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=dock-cave]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"dock-cave\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stro",
+          "洞府"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看五方洞府玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看五方洞府玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-cave-tool=build]",
+        "control": [
+          "<button type=\"button\" data-cave-tool=\"build\" aria-pressed=\"false\" class=\"guide-spotlight\">营造</button>",
+          "营造"
+        ],
+        "hint": [
+          "五方洞府点营造，看哪块空地能和邻居相生。跳过"
+        ]
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button type=\"button\" aria-label=\"第 3 行第 2 列，空地，气运地眼，建议落位：荐\" data-guide=\"cave-cell-2-1\" class=\"cave-tile-action guide-spotlight\"><span class=\"placement-rate\">+15.9</span><span class=\"cave-placement-hint\" aria-h",
+          "+15.9荐"
+        ],
+        "hint": [
+          "五方洞府试试这块相生地。点一下看预估，不会扣款。跳过"
+        ]
+      },
+      {
+        "selector": ".plot-decision .ink-primary",
+        "control": [
+          "<button class=\"ink-primary guide-spotlight\">灵泉 · 140 灵石 · 确认落位</button>",
+          "灵泉 · 140 灵石 · 确认落位"
+        ],
+        "hint": [
+          "五方洞府先核对相生和花费。确认落位才会扣款。跳过"
+        ]
+      },
+      {
+        "selector": "[data-cave-tool=study]",
+        "control": [
+          "<button type=\"button\" data-cave-tool=\"study\" aria-pressed=\"false\" class=\"guide-spotlight\">观阵</button>",
+          "观阵"
+        ],
+        "hint": [
+          "五方洞府落位已成。点观阵，找从新建筑伸出的实线。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "desktop-cave-focus.jpg",
+      "desktop-cave-price.jpg",
+      "desktop-cave-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button type=\"button\" data-cave-tool=\"build\" aria-pressed=\"false\" class=\"guide-spotlight\">营造</button>"
+    },
+    "result": "相生已成。循实线看第 3 行 2 列如何滋养邻格。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "task": "breakthrough",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=gates]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"gates\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-l",
+          "游历山门"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-route=meridian]",
+        "control": [
+          "<button data-route=\"meridian\" type=\"button\" class=\"hub-mountain-stamp is-focus\" title=\"经脉气海 · 破境就绪\"><span class=\"hub-landmark-icon\" aria-hidden=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"",
+          "经脉气海"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看经脉气海玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=breakthrough]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"breakthrough\">试着破境</button>",
+          "试着破境"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看经脉气海玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=breakthrough]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"breakthrough\">试着破境</button>",
+          "试着破境"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-guide=breakthrough]",
+        "control": [
+          "<button data-guide=\"breakthrough\" title=\"下一境 · 炼气圆满\" data-ready=\"true\" class=\"guide-spotlight\">破境</button>",
+          "破境"
+        ],
+        "hint": [
+          "经脉气海准备妥当再冲关。遇雷劫，继续亲手护住道心。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "desktop-breakthrough-focus.jpg",
+      "desktop-breakthrough-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button data-guide=\"breakthrough\" title=\"下一境 · 炼气圆满\" data-ready=\"true\" class=\"guide-spotlight\">破境</button>"
+    },
+    "realmBefore": 0,
+    "realmAfter": 1,
+    "result": "已入炼气圆满。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "task": "arena",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=gates]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"gates\" class=\"ink-action hub-travel-trigger\" style=\"border: 0px; box-shadow: none; background: linear-gradient(90deg, transparent, rgba(8, 23, 28, 0.79) 20%, rgba(8, 23, 28",
+          "游历山门"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-route=arena]",
+        "control": [
+          "<button data-route=\"arena\" type=\"button\" class=\"hub-mountain-stamp\" title=\"论道台\"><span class=\"hub-landmark-icon\" aria-hidden=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 ",
+          "论道台"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看天骄论道台玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看天骄论道台玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-guide=arena-ladder]",
+        "control": [
+          "<button type=\"button\" data-guide=\"arena-ladder\" class=\"ink-primary arena-challenge-btn guide-spotlight\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"cur",
+          "登台论道"
+        ],
+        "hint": [
+          "天骄论道台选定对手再登台。看清起手，避过重招再还击。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "desktop-arena-focus.jpg",
+      "desktop-arena-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button type=\"button\" data-guide=\"arena-ladder\" class=\"ink-primary arena-challenge-btn guide-spotlight\"><svg xmlns=\"http://www.w3.org/2000/svg\" widt"
+    },
+    "result": "confirmed",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "task": "grow",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=dock-gear]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"dock-gear\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stro",
+          "藏剑阁"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=grow]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"grow\">温养一重</button>",
+          "温养一重"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=grow]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"grow\">温养一重</button>",
+          "温养一重"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button class=\"main guide-spotlight\">温养</button>",
+          "温养"
+        ],
+        "hint": [
+          "藏剑阁点「温养」，先看手中这件器物。跳过"
+        ]
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button data-relic-grow=\"true\" class=\"main guide-spotlight\">强化</button>",
+          "强化"
+        ],
+        "hint": [
+          "藏剑阁先看强化一重的代价。跳过"
+        ]
+      },
+      {
+        "selector": "[data-relic-confirm]",
+        "control": [
+          "<button class=\"main guide-spotlight\" data-relic-confirm=\"true\" data-confirm=\"true\">确认</button>",
+          "确认"
+        ],
+        "hint": [
+          "藏剑阁再看一眼印记与花费。确认才生效，也可以取消。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "desktop-grow-focus.jpg",
+      "desktop-grow-preview.jpg",
+      "desktop-grow-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button class=\"main guide-spotlight\">温养</button>"
+    },
+    "result": "温养已成 · 强化至 1 重。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "task": "forge",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=dock-gear]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"dock-gear\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stro",
+          "藏剑阁"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=forge]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"forge\">改招试演</button>",
+          "改招试演"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=forge]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"forge\">改招试演</button>",
+          "改招试演"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button data-relic-tab=\"自由炼器\" class=\"guide-spotlight\">自由炼器</button>",
+          "自由炼器"
+        ],
+        "hint": [
+          "藏剑阁点「自由炼器」，先看手中这件器物。跳过"
+        ]
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button data-forge-preset=\"1\" aria-pressed=\"false\" class=\"guide-spotlight\">雁回</button>",
+          "雁回"
+        ],
+        "hint": [
+          "藏剑阁选一招当起点，随手改动剑路。跳过"
+        ]
+      },
+      {
+        "selector": "[data-try-shape]",
+        "control": [
+          "<button class=\"main guide-spotlight\" data-try-shape=\"\" data-guide=\"forge-trial\">试演</button>",
+          "试演"
+        ],
+        "hint": [
+          "藏剑阁先同敌试演。看得失后再决定是否落锤。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "desktop-forge-focus.jpg",
+      "desktop-forge-preview.jpg",
+      "desktop-forge-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button data-relic-tab=\"自由炼器\" class=\"guide-spotlight\">自由炼器</button>"
+    },
+    "result": "试演已成。切换原装与草稿，看同一敌人的变化。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "task": "contract",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=dock-gear]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"dock-gear\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stro",
+          "藏剑阁"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-original=\"old:relic_wooden_sword\"]",
+        "control": [
+          "<button data-original=\"old:relic_wooden_sword\" data-weapon=\"relic_wooden_sword\" aria-pressed=\"false\" title=\"青竹剑 · 旧藏\" aria-label=\"青竹剑 · 旧藏 真品 来源未知\"><img alt=\"青竹剑\" width=\"26\" height=\"26\" src=\"/assets/relic_woode",
+          "旧藏"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=contract]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"contract\">初立本命</button>",
+          "初立本命"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=contract]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"contract\">初立本命</button>",
+          "初立本命"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button data-relic-tab=\"立契\" class=\"guide-spotlight\">立契</button>",
+          "立契"
+        ],
+        "hint": [
+          "藏剑阁点「立契」，先看手中这件器物。跳过"
+        ]
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button class=\"main guide-spotlight\" data-relic-bind=\"true\">与此器立契</button>",
+          "与此器立契"
+        ],
+        "hint": [
+          "藏剑阁看清要结契的真身。这里只是预览。跳过"
+        ]
+      },
+      {
+        "selector": "[data-relic-confirm]",
+        "control": [
+          "<button class=\"main guide-spotlight\" data-relic-confirm=\"true\" data-confirm=\"true\">落印</button>",
+          "落印"
+        ],
+        "hint": [
+          "藏剑阁再看一眼印记与花费。确认才生效，也可以取消。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "desktop-contract-focus.jpg",
+      "desktop-contract-preview.jpg",
+      "desktop-contract-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button data-relic-tab=\"立契\" class=\"guide-spotlight\">立契</button>"
+    },
+    "result": "本命已定。往后同渡，再看剑上的痕。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "task": "alchemy",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=gates]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"gates\" class=\"ink-action hub-travel-trigger\" style=\"border: 0px; box-shadow: none; background: linear-gradient(90deg, transparent, rgba(8, 23, 28, 0.79) 20%, rgba(8, 23, 28",
+          "游历山门"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-route=alchemy]",
+        "control": [
+          "<button data-route=\"alchemy\" type=\"button\" class=\"hub-mountain-stamp\" title=\"控火丹房\"><span class=\"hub-landmark-icon\" aria-hidden=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 ",
+          "控火丹房"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看控火丹房玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看控火丹房玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".hearth",
+        "control": [
+          "<button class=\"hearth guide-spotlight\" data-kiln-step=\"start\" data-guide=\"furnace-start\" aria-label=\"投药开炉\" aria-disabled=\"false\">投药<br>开炉</button>",
+          "投药开炉"
+        ],
+        "hint": [
+          "控火丹房先选火候。点炉心才投药，稳妥起见可用文火。跳过"
+        ]
+      },
+      {
+        "selector": ".hearth",
+        "control": [
+          "<button class=\"hearth guide-spotlight\" data-kiln-step=\"press\" data-guide=\"furnace-suppress\" aria-label=\"神识压炉 · 20 神识\" aria-disabled=\"false\">神识<br>压炉</button>",
+          "神识压炉"
+        ],
+        "hint": [
+          "控火丹房就是现在，点炉心压炉。会消耗神识。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "phone-alchemy-focus.jpg",
+      "phone-alchemy-control.jpg",
+      "phone-alchemy-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button class=\"hearth guide-spotlight\" data-kiln-step=\"start\" data-guide=\"furnace-start\" aria-label=\"投药开炉\" aria-disabled=\"false\">投药<br>开炉</button>"
+    },
+    "result": "上品·聚气丹已出炉。去玉瓶看这炉的成色。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "task": "warm",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=gates]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"gates\" class=\"ink-action hub-travel-trigger\" style=\"border: 0px; box-shadow: none; background: linear-gradient(90deg, transparent, rgba(8, 23, 28, 0.79) 20%, rgba(8, 23, 28",
+          "游历山门"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-route=alchemy]",
+        "control": [
+          "<button data-route=\"alchemy\" type=\"button\" class=\"hub-mountain-stamp\" title=\"控火丹房\"><span class=\"hub-landmark-icon\" aria-hidden=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 ",
+          "控火丹房"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看控火丹房玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看控火丹房玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".hearth",
+        "control": [
+          "<button class=\"hearth guide-spotlight\" data-kiln-step=\"warm\" data-guide=\"furnace-start\" aria-label=\"转手炼\" aria-disabled=\"false\">接火</button>",
+          "接火"
+        ],
+        "hint": [
+          "控火丹房轻点接火，停下续炉。沿用炉中药，火候重新算。跳过"
+        ]
+      },
+      {
+        "selector": ".hearth",
+        "control": [
+          "<button class=\"hearth guide-spotlight\" data-kiln-step=\"press\" data-guide=\"furnace-suppress\" aria-label=\"神识压炉 · 20 神识\" aria-disabled=\"false\">神识<br>压炉</button>",
+          "神识压炉"
+        ],
+        "hint": [
+          "控火丹房就是现在，点炉心压炉。会消耗神识。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "phone-warm-focus.jpg",
+      "phone-warm-control.jpg",
+      "phone-warm-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button class=\"hearth guide-spotlight\" data-kiln-step=\"warm\" data-guide=\"furnace-start\" aria-label=\"转手炼\" aria-disabled=\"false\">接火</button>"
+    },
+    "result": "上品·聚气丹已出炉。去玉瓶看这炉的成色。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "task": "cave",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=dock-cave]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"dock-cave\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stro",
+          "洞府"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看五方洞府玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看五方洞府玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-cave-tool=build]",
+        "control": [
+          "<button type=\"button\" data-cave-tool=\"build\" aria-pressed=\"false\" class=\"guide-spotlight\">营造</button>",
+          "营造"
+        ],
+        "hint": [
+          "五方洞府点营造，看哪块空地能和邻居相生。跳过"
+        ]
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button type=\"button\" aria-label=\"第 3 行第 2 列，空地，气运地眼，建议落位：荐\" data-guide=\"cave-cell-2-1\" class=\"cave-tile-action guide-spotlight\"><span class=\"placement-rate\">+15.9</span><span class=\"cave-placement-hint\" aria-h",
+          "+15.9荐"
+        ],
+        "hint": [
+          "五方洞府试试这块相生地。点一下看预估，不会扣款。跳过"
+        ]
+      },
+      {
+        "selector": ".plot-decision .ink-primary",
+        "control": [
+          "<button class=\"ink-primary guide-spotlight\">灵泉 · 140 灵石 · 确认落位</button>",
+          "灵泉 · 140 灵石 · 确认落位"
+        ],
+        "hint": [
+          "五方洞府先核对相生和花费。确认落位才会扣款。跳过"
+        ]
+      },
+      {
+        "selector": "[data-cave-tool=study]",
+        "control": [
+          "<button type=\"button\" data-cave-tool=\"study\" aria-pressed=\"false\" class=\"guide-spotlight\">观阵</button>",
+          "观阵"
+        ],
+        "hint": [
+          "五方洞府落位已成。点观阵，找从新建筑伸出的实线。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "phone-cave-focus.jpg",
+      "phone-cave-price.jpg",
+      "phone-cave-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button type=\"button\" data-cave-tool=\"build\" aria-pressed=\"false\" class=\"guide-spotlight\">营造</button>"
+    },
+    "result": "相生已成。循实线看第 3 行 2 列如何滋养邻格。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "task": "breakthrough",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=gates]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"gates\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-l",
+          "游历山门"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-route=meridian]",
+        "control": [
+          "<button data-route=\"meridian\" type=\"button\" class=\"hub-mountain-stamp is-focus\" title=\"经脉气海 · 破境就绪\"><span class=\"hub-landmark-icon\" aria-hidden=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"",
+          "经脉气海"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看经脉气海玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=breakthrough]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"breakthrough\">试着破境</button>",
+          "试着破境"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看经脉气海玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=breakthrough]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"breakthrough\">试着破境</button>",
+          "试着破境"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-guide=breakthrough]",
+        "control": [
+          "<button data-guide=\"breakthrough\" title=\"下一境 · 炼气圆满\" data-ready=\"true\" class=\"guide-spotlight\">破境</button>",
+          "破境"
+        ],
+        "hint": [
+          "经脉气海准备妥当再冲关。遇雷劫，继续亲手护住道心。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "phone-breakthrough-focus.jpg",
+      "phone-breakthrough-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button data-guide=\"breakthrough\" title=\"下一境 · 炼气圆满\" data-ready=\"true\" class=\"guide-spotlight\">破境</button>"
+    },
+    "realmBefore": 0,
+    "realmAfter": 1,
+    "result": "已入炼气圆满。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "task": "arena",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=gates]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"gates\" class=\"ink-action hub-travel-trigger\" style=\"border: 0px; box-shadow: none; background: linear-gradient(90deg, transparent, rgba(8, 23, 28, 0.79) 20%, rgba(8, 23, 28",
+          "游历山门"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-route=arena]",
+        "control": [
+          "<button data-route=\"arena\" type=\"button\" class=\"hub-mountain-stamp\" title=\"论道台\"><span class=\"hub-landmark-icon\" aria-hidden=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 ",
+          "论道台"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看天骄论道台玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看天骄论道台玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "button:has-text(\"在画面上指给我看\")",
+        "control": [
+          "<button type=\"button\" class=\"ink-primary scene-intro-enter\">在画面上指给我看</button>",
+          "在画面上指给我看"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-guide=arena-ladder]",
+        "control": [
+          "<button type=\"button\" data-guide=\"arena-ladder\" class=\"ink-primary arena-challenge-btn guide-spotlight\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"cur",
+          "登台论道"
+        ],
+        "hint": [
+          "天骄论道台选定对手再登台。看清起手，避过重招再还击。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "phone-arena-focus.jpg",
+      "phone-arena-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button type=\"button\" data-guide=\"arena-ladder\" class=\"ink-primary arena-challenge-btn guide-spotlight\"><svg xmlns=\"http://www.w3.org/2000/svg\" widt"
+    },
+    "result": "confirmed",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "task": "grow",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=dock-gear]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"dock-gear\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stro",
+          "藏剑阁"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=grow]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"grow\">温养一重</button>",
+          "温养一重"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=grow]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"grow\">温养一重</button>",
+          "温养一重"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button class=\"main guide-spotlight\">温养</button>",
+          "温养"
+        ],
+        "hint": [
+          "藏剑阁点「温养」，先看手中这件器物。跳过"
+        ]
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button data-relic-grow=\"true\" class=\"main guide-spotlight\">强化</button>",
+          "强化"
+        ],
+        "hint": [
+          "藏剑阁先看强化一重的代价。跳过"
+        ]
+      },
+      {
+        "selector": "[data-relic-confirm]",
+        "control": [
+          "<button class=\"main guide-spotlight\" data-relic-confirm=\"true\" data-confirm=\"true\">确认</button>",
+          "确认"
+        ],
+        "hint": [
+          "藏剑阁再看一眼印记与花费。确认才生效，也可以取消。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "phone-grow-focus.jpg",
+      "phone-grow-preview.jpg",
+      "phone-grow-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button class=\"main guide-spotlight\">温养</button>"
+    },
+    "result": "温养已成 · 强化至 1 重。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "task": "forge",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=dock-gear]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"dock-gear\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stro",
+          "藏剑阁"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=forge]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"forge\">改招试演</button>",
+          "改招试演"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=forge]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"forge\">改招试演</button>",
+          "改招试演"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button data-relic-tab=\"自由炼器\" class=\"guide-spotlight\">自由炼器</button>",
+          "自由炼器"
+        ],
+        "hint": [
+          "藏剑阁点「自由炼器」，先看手中这件器物。跳过"
+        ]
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button data-forge-preset=\"1\" aria-pressed=\"false\" class=\"guide-spotlight\">雁回</button>",
+          "雁回"
+        ],
+        "hint": [
+          "藏剑阁选一招当起点，随手改动剑路。跳过"
+        ]
+      },
+      {
+        "selector": "[data-try-shape]",
+        "control": [
+          "<button class=\"main guide-spotlight\" data-try-shape=\"\" data-guide=\"forge-trial\">试演</button>",
+          "试演"
+        ],
+        "hint": [
+          "藏剑阁先同敌试演。看得失后再决定是否落锤。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "phone-forge-focus.jpg",
+      "phone-forge-preview.jpg",
+      "phone-forge-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button data-relic-tab=\"自由炼器\" class=\"guide-spotlight\">自由炼器</button>"
+    },
+    "result": "试演已成。切换原装与草稿，看同一敌人的变化。　收起",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "task": "contract",
+    "actions": [
+      {
+        "selector": "[data-hub-entry=dock-gear]",
+        "control": [
+          "<button type=\"button\" data-hub-entry=\"dock-gear\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stro",
+          "藏剑阁"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-original=\"old:relic_wooden_sword\"]",
+        "control": [
+          "<button data-original=\"old:relic_wooden_sword\" data-weapon=\"relic_wooden_sword\" aria-pressed=\"false\" title=\"青竹剑 · 旧藏\" aria-label=\"青竹剑 · 旧藏 真品 来源未知\"><img alt=\"青竹剑\" width=\"26\" height=\"26\" src=\"/assets/relic_woode",
+          "旧藏"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=contract]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"contract\">初立本命</button>",
+          "初立本命"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".scene-info-btn",
+        "control": [
+          "<button type=\"button\" class=\"scene-info-btn\" aria-label=\"查看藏剑阁玩法速查\" title=\"玩法速查\"><span aria-hidden=\"true\">?</span></button>",
+          "?"
+        ],
+        "hint": []
+      },
+      {
+        "selector": "[data-course=contract]",
+        "control": [
+          "<button class=\"ink-action\" data-course=\"contract\">初立本命</button>",
+          "初立本命"
+        ],
+        "hint": []
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button data-relic-tab=\"立契\" class=\"guide-spotlight\">立契</button>",
+          "立契"
+        ],
+        "hint": [
+          "藏剑阁点「立契」，先看手中这件器物。跳过"
+        ]
+      },
+      {
+        "selector": ".guide-spotlight",
+        "control": [
+          "<button class=\"main guide-spotlight\" data-relic-bind=\"true\">与此器立契</button>",
+          "与此器立契"
+        ],
+        "hint": [
+          "藏剑阁看清要结契的真身。这里只是预览。跳过"
+        ]
+      },
+      {
+        "selector": "[data-relic-confirm]",
+        "control": [
+          "<button class=\"main guide-spotlight\" data-relic-confirm=\"true\" data-confirm=\"true\">落印</button>",
+          "落印"
+        ],
+        "hint": [
+          "藏剑阁再看一眼印记与花费。确认才生效，也可以取消。跳过"
+        ]
+      }
+    ],
+    "images": [
+      "phone-contract-focus.jpg",
+      "phone-contract-preview.jpg",
+      "phone-contract-result.jpg"
+    ],
+    "negative": {
+      "confirmations": 0,
+      "focus": "<button data-relic-tab=\"立契\" class=\"guide-spotlight\">立契</button>"
+    },
+    "result": "本命已定。往后同渡，再看剑上的痕。　收起",
+    "ok": true,
+    "errors": []
+  }
+]

@@ -1,0 +1,662 @@
+[
+  {
+    "phone": false,
+    "id": "meridian",
+    "anchor": {
+      "class": "sea-core guide-spotlight",
+      "tag": "BUTTON",
+      "guide": "dantian",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "dao": "升到第 1 阶",
+    "arrival": {
+      "scene": "meridian",
+      "sheet": "shell:dao:meridian_innate",
+      "focus": "<button type=\"button\" class=\"ink-primary dao-advance\">去气海丹田</button>"
+    },
+    "first": "<button type=\"button\" class=\"sea-core guide-spotlight\" data-guide=\"dantian\" aria-label=\"吐纳引气，增加 1.10万 灵气\" data-guide-hint=\"灵气够就冲开一穴，差一点就点丹田吐纳。\">吐纳 <small>&lt;1%</small></button>",
+    "result": "归山\n经脉气海\n2004.76万\n+7,832/秒\n脉道 · 可升阶\n?\n内经图\n一身山水\n观\n小周天\n十二正经\n+1.10万 灵气\n吐纳\n<1%\n灵海穴\n剑骨穴\n印堂穴\n命门穴\n根骨 +12\n冲开命门穴\n−1,840 灵气\n细看\n绝境六试\n首试 · 寒潭初寂\n脉修手记\n淬体\n灵气\n+35%\n剑伤\n+40%\n神识\n+50%",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "id": "combat",
+    "anchor": {
+      "class": "vt-enter guide-spotlight",
+      "tag": "BUTTON",
+      "guide": "tower-enter",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "first": "<button type=\"button\" class=\"vt-enter guide-spotlight\" data-guide=\"tower-enter\" data-guide-hint=\"看清对手再登塔。打完能试装，也能再战。\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=",
+    "result": "归山\n锁妖塔\n第 26 层\n御剑 · 甲\n?\n自身\n1,332 / 1,332护 53\n3 连斩\n火狱群妖\n961 / 1,103\n妖潮 1 / 4\n移\nWASD / 方向键\n点地移步 · 右键择敌\n神识托管\n轻推接手\n留住神通\n极闪\nShift\n化解\nE\n5.0\n借剑\nQ\n71%\n神通\nR",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "id": "gear",
+    "anchor": {
+      "class": "main guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "dao": "去锁妖塔",
+    "arrival": {
+      "scene": "combat",
+      "focus": "<button type=\"button\" class=\"vt-enter guide-spotlight\" data-guide=\"tower-enter\" data-guide-hint=\"入锁妖塔实战印证\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" he"
+    },
+    "first": "<button class=\"main guide-spotlight\" data-guide-hint=\"看清这件器物的用途与花费，确认前都可以收手。\">温养</button>",
+    "result": "战印\n◈ 旧藏\n真品　已佩\n青竹剑\n\n灵石 4000　器魄 0　器灵修为 100\n\n强化 0 重 · 1 星 · 精炼 0 阶\n\n分剑穿阵\n分两剑 · 再升 2 星，或器灵再升 1 阶\n\n强化升星\n\n佩戴后，每重强化为攻势添 1.8%。下一重需灵石 12。五星可精炼。\n\n养成花费与出处\n铭文与器灵\n另铸青竹剑\n选材另铸 · 青竹剑\n归鞘\n器传\n立契\n雷痕\n自由炼器\n问道\n详情\n换装与功法\n战力明细",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "id": "arena",
+    "anchor": {
+      "class": "ink-primary arena-challenge-btn guide-spotlight",
+      "tag": "BUTTON",
+      "guide": "arena-ladder",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "first": "<button type=\"button\" data-guide=\"arena-ladder\" class=\"ink-primary arena-challenge-btn guide-spotlight\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\"",
+    "result": "归山\n天骄论道台\n榜位\n第16席\n威望 0\n?\n听松小剑客\n陆青松\n筑基初期\n3,791 / 3,791\n论道\n陆青松\n\n「我只出三剑。接得住，再来请教。」\n\n气血\n517/517\nQ\n万剑聚锋\n就绪\nE\n弹反\n就绪\nShift\n闪避\n就绪\nSpace\n神通\n21%\n手动\n退台\n随我试一次",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "id": "school",
+    "anchor": {
+      "class": "ink-action school-v5-plaque is-open guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "first": "<button type=\"button\" data-school-id=\"qingyun\" class=\"ink-action school-v5-plaque is-open guide-spotlight\" data-guide-hint=\"先看门规与所长，再决定拜入哪一门。\" style=\"--school-pigment: #7cd8ec; --school-glow: #5ac6e355; --school-tint: #1",
+    "result": "韵温玉池图纸\n太古剑冢图纸\n万剑归宗篇\n青云定向匣\n三试皆成 · 道印传世\n\n剑道 ×1.05。\n\n1\n外门\n拜入即授\n×1.00\n2\n内门\n宋闻松\n×1.25\n3\n真传\n裴照水\n×1.50\n4\n首席\n葛青垣\n×1.75\n5\n护法长老\n谢停云\n×2.00\n6\n镇派圣子\n青云掌门法相\n镇派印\n拜入 青云剑宗\n道印\n0/8\n剑\n青云\n药\n百草\n阵\n玄天\n宝\n天机\n煞\n九幽\n金\n金刚\n雷\n太虚\n星\n星穹",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "id": "alchemy",
+    "anchor": {
+      "class": "hearth guide-spotlight",
+      "tag": "BUTTON",
+      "guide": "furnace-start",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "dao": "去控火丹房",
+    "arrival": {
+      "scene": "alchemy",
+      "focus": "<button class=\"hearth guide-spotlight\" data-kiln-step=\"warm\" data-guide=\"furnace-start\" aria-label=\"转手炼\" aria-disabled=\"false\" data-guide-hint=\"开炉并在黄金窗口手压\">接火</"
+    },
+    "first": "<button class=\"hearth guide-spotlight\" data-kiln-step=\"warm\" data-guide=\"furnace-start\" aria-label=\"转手炼\" aria-disabled=\"false\">接火</button>",
+    "result": "归山\n控火丹房\n神识 1,141\n丹毒 0\n丹道 · 入门指引\n?\n聚气丹\n文火 · 余 6.6 秒\n候火\n候金窗 · 点炉心压炉\n耗 20 神识\n炉温 13.7\n金窗 74–100\n上品每枚\n灵气 +1.22亿\n丹毒 +12\n丹方\n玉瓶\n炉务\n控火丹房\n\n守住炉火，等金窗亮起。现在先别动。\n\n跳过\n随我试一次",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "id": "clones",
+    "anchor": {
+      "class": "clone-tile journey-seal guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "first": "<button type=\"button\" class=\"clone-tile journey-seal guide-spotlight\" data-clone-seat=\"0\" data-job=\"idle\" aria-label=\"分身 一 · 静修待命\" aria-describedby=\"journey-progress-0\" data-guide-hint=\"点开分身看差事，信札里能查去向。\"><span class=\"jou",
+    "result": "分身三席\n\n点印遣行 · 护炉、扫塔或下山游历\n\n一\n静修待命\n仙山\n轻点派遣\n二\n静修待命\n仙山\n轻点派遣\n三\n静修待命\n仙山\n轻点派遣\n山外来书\n\n游历 0 趟 · 见闻 0\n\n遣分身下山，归来可拆游历信札。\n\n仙山 · 静修待命\n\n分身 一\n×\n\n调息待命，可随时重新派遣。\n\n静修待命\n暂停差事\n坐镇丹房\n耗神识压炉\n常驻锁妖塔\n须先拓印\n下山游历\n12分0秒 一趟\n信札 0\n拼合 0/12",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "id": "sect",
+    "anchor": {
+      "class": "singularity-stamp guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "dao": "去元婴分身",
+    "arrival": {
+      "scene": "clones",
+      "sheet": "clones:job:0",
+      "focus": "<button type=\"button\" class=\"ink-action\" data-clone-job=\"idle\" aria-pressed=\"true\"><b>静修待命</b><small>暂停差事</small></button>"
+    },
+    "first": "<button type=\"button\" class=\"singularity-stamp guide-spotlight\" aria-label=\"宗道阶碑，未入道\" data-guide-hint=\"点宗道阶碑，看看还差哪一条立宗凭证。\" style=\"border: 0px; min-height: 44px; background: none; box-shadow: none; color: rgb(216, 208, 19",
+    "result": "归山\n开宗立派\n夺脉演练\n宗道 · 入门指引\n?\n宗道 1 阶开启 · 看条件\n宗道阶碑 · 0/7 阶\n×\n1阶\n2阶\n3阶\n4阶\n5阶\n6阶\n7阶\n分身寻脉\n仙山追踪\n\n回一封分身寄来的信　0 / 1\n\n升阶后\n化神后可立宗\n宗门秘闻\n指点下一步\n去元婴分身\n全部条件与好处 · 入门",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "id": "cave",
+    "anchor": {
+      "class": "guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "dao": "去五方洞府",
+    "arrival": {
+      "scene": "cave",
+      "sheet": "cave:layout",
+      "focus": "<button type=\"button\" class=\"ink-action\">预览</button>"
+    },
+    "first": "<button type=\"button\" data-cave-tool=\"build\" aria-pressed=\"false\" class=\"guide-spotlight\">营造</button>",
+    "result": "归山\n五方洞府\n4,000\n+15.4/秒\n阵道 · 入门指引\n?\n此处 · 聚灵 +15.9/秒\n灵眼\n+13.5\n荐\n运眼\n+15.9\n荐\n木\n1级\n水\n1级\n神眼\n+13.5\n荐\n收起\n观阵\n护山大阵\n阵谱\n府藏\n灵泉\n140\n灵田\n190\n丹台\n285\n蒲团\n245\n剑池\n340\n五方洞府\n\n试试这块相生地。点一下看预估，不会扣款。\n\n跳过\n随我试一次",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "id": "market",
+    "anchor": {
+      "class": "guide-spotlight",
+      "tag": "BUTTON",
+      "guide": "market-night",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "dao": "去万宝仙坊",
+    "arrival": {
+      "scene": "market",
+      "focus": "<button type=\"button\" class=\"hall-figure\" data-whisper-trigger=\"\" aria-label=\"细看太虚破境丹\" aria-expanded=\"false\"><svg viewBox=\"0 0 64 64\" class=\"ink-glyph \" aria-hi"
+    },
+    "first": "<button role=\"tab\" type=\"button\" id=\"market-stop-night\" data-market-tab=\"night\" data-guide=\"market-night\" aria-controls=\"market-content\" aria-selected=\"false\" tabindex=\"-1\" aria-label=\"夜渡鬼市\" class=\"guide-spotlight\" data-",
+    "result": "归山\n万宝仙坊\n4,000 灵石\n商道 · 入门指引\n?\n仙坊常市\n夜渡鬼市\n渡\n掌眼乘局\n子时一灯渡，江上百珍来。\n夜渡鬼市\n开市\n轻触跳过 ›",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "id": "codex",
+    "anchor": {
+      "class": "codex-volume-pill guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "first": "<button type=\"button\" class=\"codex-volume-pill guide-spotlight\" aria-pressed=\"true\" data-guide-hint=\"点一件藏品，看看从哪里寻来。\">百草 1/13</button>",
+    "result": "归山\n万象仙录\n5/188\n奇珍 2/30\n?\n万象图鉴\n商道 1 阶开启 · 看条件\n百草 1/13\n法宝\n功法\n奇遇\n丹方\n道果\n天道\n上界\n青灵草\n✓\n蚀骨毒藤\n寻踪\n赤血参\n寻踪\n太古星辰莲\n寻踪\n碧玉凝露兰\n寻踪\n九幽冥毒莲\n寻踪\n紫微太虚芝\n寻踪\n幽蝎草\n寻踪\n霜铃花\n寻踪\n雷纹赤芝\n寻踪\n墨玉毒鳞\n寻踪\n月霜花粉\n寻踪\n月华灵稻\n寻踪\n收起未录\n里程碑\n羁绊 0/22\n妖王录",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "id": "refining",
+    "anchor": {
+      "class": "altar-relic guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "first": "<button type=\"button\" class=\"altar-relic guide-spotlight\" data-gear=\"altar\" aria-label=\"选择承雷法宝，当前 青竹本命剑\" data-guide-hint=\"点法宝可更换承雷之物，确认后才开炼。\"><img class=\"ink-glyph \" alt=\"青竹本命剑\" width=\"48\" height=\"48\" src=\"/assets/relic_",
+    "result": "归山\n引雷台\n已淬 0\n?\n青竹本命剑\n器灵 2 阶 · 初次承雷，可得一枚铭文\n清霆 · 铭文 ×1 · 6,800 灵石或 75 业障\n换一件承雷\n承雷法宝\n×\n青竹本命剑\n清霆\n十二铭文\n引雷淬宝",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "id": "talents",
+    "anchor": {
+      "class": "sky-seat guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "dao": "去问道天赋星盘",
+    "arrival": {
+      "scene": "talents",
+      "focus": "<button type=\"button\" class=\"sky-seat guide-spotlight\" data-palace=\"cave\" data-seat=\"1\" data-chief=\"false\" data-entered=\"false\" data-guide=\"talents-palace\" aria"
+    },
+    "first": "<button type=\"button\" class=\"sky-seat guide-spotlight\" data-palace=\"path\" data-seat=\"0\" data-chief=\"false\" data-entered=\"false\" aria-label=\"主干大道，已入0重\" aria-pressed=\"true\" data-guide-hint=\"选一宫，看星位怎样相连。\" style=\"left: 50%; ",
+    "result": "归山\n问道星盘\n悟道点\n0\n24 分后 +1\n神识\n1,147\n星道 · 入门指引\n?\n大道\n洞天\n剑道\n丹毒\n天机\n神念\n体修\n雷火\n观兆\n推演台\n观星手记\n轻拨换宫\n法则星穹\n主干大道\n已入 0 重\n一炁开天\n百脉筑基\n金丹照海\n元神出窍\n万法朝元\n虚室生白\n合道织星\n天门问道\n太初星海\n燃念悟道\n耗尽神识 · 星光 11.4/12\n星图与道心",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "id": "laws",
+    "anchor": {
+      "class": "ink-primary guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "first": "<button type=\"button\" data-law-open=\"reverse_venom\" class=\"ink-primary guide-spotlight\" data-guide-hint=\"点开法则，看看织入要多少道韵。\">怎么得道韵<span aria-hidden=\"true\">　›</span></button>",
+    "result": "开始减效\n600\n2400\n\n还差 44 道韵\n\n怎么得道韵\n　›\n\n毒道 · 尚未领悟\n\n逆毒化道\n×\n效果\n现在\n织入后\n丹毒开始减效\n600\n2400\n毒爆回神通\n无\n12 点\n\n超出部分效果变弱。登塔时，神通未满，每次毒爆积 35%，积满回神通。幻境里改为按此几率触发。\n\n证成真法织入后，锁妖塔中以毒爆返还神通充能。\n\n还差 44 道韵 · 查看来处\n解字\n丹毒\n渐缓\n回问道星盘\n道韵来处",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": false,
+    "id": "prestige",
+    "ok": true,
+    "native": "ferry",
+    "errors": []
+  },
+  {
+    "phone": true,
+    "id": "meridian",
+    "anchor": {
+      "class": "sea-core guide-spotlight",
+      "tag": "BUTTON",
+      "guide": "dantian",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "dao": "升到第 1 阶",
+    "arrival": {
+      "scene": "meridian",
+      "sheet": "shell:dao:meridian_innate",
+      "focus": "<button type=\"button\" class=\"ink-primary dao-advance\">去气海丹田</button>"
+    },
+    "first": "<button type=\"button\" class=\"sea-core guide-spotlight\" data-guide=\"dantian\" aria-label=\"吐纳引气，增加 1.10万 灵气\" data-guide-hint=\"灵气够就冲开一穴，差一点就点丹田吐纳。\">吐纳 <small>&lt;1%</small></button>",
+    "result": "归山\n经脉气海\n2004.05万\n脉道 · 可升阶\n?\n内经图\n观\n小周天\n十二正经\n+1.10万 灵气\n吐纳\n<1%\n灵海穴\n剑骨穴\n印堂穴\n命门穴\n根骨 +12\n冲开命门穴\n−1,840 灵气\n细看\n绝境六试\n脉修手记\n淬体\n灵气\n+35%\n剑伤\n+40%\n神识\n+50%",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "id": "combat",
+    "anchor": {
+      "class": "vt-enter guide-spotlight",
+      "tag": "BUTTON",
+      "guide": "tower-enter",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "first": "<button type=\"button\" class=\"vt-enter guide-spotlight\" data-guide=\"tower-enter\" data-guide-hint=\"看清对手再登塔。打完能试装，也能再战。\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=",
+    "result": "归山\n锁妖塔\n第 26 层\n?\n自身\n1,332护 53\n3 连斩\n火狱群妖\n961\n妖潮 1 / 4\n移\n神识托管\n轻推接手\n留住神通\n极闪\n化解\n5.0\n借剑\n71%\n神通",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "id": "gear",
+    "anchor": {
+      "class": "main guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "dao": "去锁妖塔",
+    "arrival": {
+      "scene": "combat",
+      "focus": "<button type=\"button\" class=\"vt-enter guide-spotlight\" data-guide=\"tower-enter\" data-guide-hint=\"入锁妖塔实战印证\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" he"
+    },
+    "first": "<button class=\"main guide-spotlight\" data-guide-hint=\"看清这件器物的用途与花费，确认前都可以收手。\">温养</button>",
+    "result": "战印\n◈ 旧藏\n真品　已佩\n青竹剑\n\n灵石 4000　器魄 0　器灵修为 100\n\n强化 0 重 · 1 星 · 精炼 0 阶\n\n分剑穿阵\n分两剑 · 再升 2 星，或器灵再升 1 阶\n\n强化升星\n\n佩戴后，每重强化为攻势添 1.8%。下一重需灵石 12。五星可精炼。\n\n养成花费与出处\n铭文与器灵\n另铸青竹剑\n选材另铸 · 青竹剑\n归鞘\n器传\n立契\n雷痕\n自由炼器\n问道\n详情\n换装与功法\n战力明细",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "id": "arena",
+    "anchor": {
+      "class": "ink-primary arena-challenge-btn guide-spotlight",
+      "tag": "BUTTON",
+      "guide": "arena-ladder",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "first": "<button type=\"button\" data-guide=\"arena-ladder\" class=\"ink-primary arena-challenge-btn guide-spotlight\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\"",
+    "result": "归山\n天骄论道台\n第16席\n威望 0\n?\n陆青松\n3,791 / 3,791\n论道\n陆青松\n\n「我只出三剑。接得住，再来请教。」\n\n气血\n517/517\n万剑聚锋\n就绪\n弹反\n就绪\n闪避\n就绪\n神通\n21%\n随我试一次",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "id": "school",
+    "anchor": {
+      "class": "ink-action school-v5-plaque is-open guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "first": "<button type=\"button\" data-school-id=\"qingyun\" class=\"ink-action school-v5-plaque is-open guide-spotlight\" data-guide-hint=\"先看门规与所长，再决定拜入哪一门。\" style=\"--school-pigment: #7cd8ec; --school-glow: #5ac6e355; --school-tint: #1",
+    "result": "特供\n灵韵温玉池图纸\n太古剑冢图纸\n万剑归宗篇\n青云定向匣\n三试皆成 · 道印传世\n\n剑道 ×1.05。\n\n1\n外门\n拜入即授\n×1.00\n2\n内门\n宋闻松\n×1.25\n3\n真传\n裴照水\n×1.50\n4\n首席\n葛青垣\n×1.75\n5\n护法长老\n谢停云\n×2.00\n6\n镇派圣子\n青云掌门法相\n拜入 青云剑宗\n道印\n0/8\n剑\n青云\n药\n百草\n阵\n玄天\n宝\n天机\n煞\n九幽\n金\n金刚\n雷\n太虚\n星\n星穹",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "id": "alchemy",
+    "anchor": {
+      "class": "hearth guide-spotlight",
+      "tag": "BUTTON",
+      "guide": "furnace-start",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "dao": "去控火丹房",
+    "arrival": {
+      "scene": "alchemy",
+      "focus": "<button class=\"hearth guide-spotlight\" data-kiln-step=\"warm\" data-guide=\"furnace-start\" aria-label=\"转手炼\" aria-disabled=\"false\" data-guide-hint=\"开炉并在黄金窗口手压\">接火</"
+    },
+    "first": "<button class=\"hearth guide-spotlight\" data-kiln-step=\"warm\" data-guide=\"furnace-start\" aria-label=\"转手炼\" aria-disabled=\"false\">接火</button>",
+    "result": "归山\n控火丹房\n神识 1,146\n丹毒 0\n丹道 · 入门指引\n?\n聚气丹\n文火 · 余 6.6 秒\n候火\n候金窗 · 点炉心压炉\n耗 20 神识\n炉温 13.8\n金窗 74–100\n上品每枚\n灵气 +1.22亿\n丹毒 +12\n丹方\n玉瓶\n炉务\n控火丹房\n\n守住炉火，等金窗亮起。现在先别动。\n\n跳过\n随我试一次",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "id": "clones",
+    "anchor": {
+      "class": "clone-tile journey-seal guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "first": "<button type=\"button\" class=\"clone-tile journey-seal guide-spotlight\" data-clone-seat=\"0\" data-job=\"idle\" aria-label=\"分身 一 · 静修待命\" aria-describedby=\"journey-progress-0\" data-guide-hint=\"点开分身看差事，信札里能查去向。\"><span class=\"jou",
+    "result": "分身三席\n\n点印遣行 · 护炉、扫塔或下山游历\n\n一\n静修待命\n仙山\n轻点派遣\n二\n静修待命\n仙山\n轻点派遣\n三\n静修待命\n仙山\n轻点派遣\n山外来书\n\n游历 0 趟 · 见闻 0\n\n遣分身下山，归来可拆游历信札。\n\n仙山 · 静修待命\n\n分身 一\n×\n\n调息待命，可随时重新派遣。\n\n静修待命\n暂停差事\n坐镇丹房\n耗神识压炉\n常驻锁妖塔\n须先拓印\n下山游历\n12分0秒 一趟\n信札 0\n拼合 0/12",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "id": "sect",
+    "anchor": {
+      "class": "singularity-stamp guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "dao": "去元婴分身",
+    "arrival": {
+      "scene": "clones",
+      "sheet": "clones:job:0",
+      "focus": "<button type=\"button\" class=\"ink-action\" data-clone-job=\"idle\" aria-pressed=\"true\"><b>静修待命</b><small>暂停差事</small></button>"
+    },
+    "first": "<button type=\"button\" class=\"singularity-stamp guide-spotlight\" aria-label=\"宗道阶碑，未入道\" data-guide-hint=\"点宗道阶碑，看看还差哪一条立宗凭证。\" style=\"border: 0px; min-height: 44px; background: none; box-shadow: none; color: rgb(216, 208, 19",
+    "result": "归山\n开宗立派\n夺脉演练\n宗道 · 入门指引\n?\n宗道 1 阶开启 · 看条件\n宗道阶碑 · 0/7 阶\n×\n1阶\n2阶\n3阶\n4阶\n5阶\n6阶\n7阶\n分身寻脉\n仙山追踪\n\n回一封分身寄来的信　0 / 1\n\n升阶后\n化神后可立宗\n宗门秘闻\n指点下一步\n去元婴分身\n全部条件与好处 · 入门",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "id": "cave",
+    "anchor": {
+      "class": "guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "dao": "去五方洞府",
+    "arrival": {
+      "scene": "cave",
+      "sheet": "cave:layout",
+      "focus": "<button type=\"button\" class=\"ink-action\">预览</button>"
+    },
+    "first": "<button type=\"button\" data-cave-tool=\"build\" aria-pressed=\"false\" class=\"guide-spotlight\">营造</button>",
+    "result": "归山\n五方洞府\n4,000\n+15.4/秒\n阵道 · 入门指引\n?\n此处 · 聚灵 +15.9/秒\n灵眼\n+13.5\n荐\n运眼\n+15.9\n荐\n木\n1级\n水\n1级\n神眼\n+13.5\n荐\n收起\n观阵\n护山大阵\n阵谱\n府藏\n灵泉\n140\n灵田\n190\n丹台\n285\n蒲团\n245\n剑池\n340\n五方洞府\n\n试试这块相生地。点一下看预估，不会扣款。\n\n跳过\n随我试一次",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "id": "market",
+    "anchor": {
+      "class": "guide-spotlight",
+      "tag": "BUTTON",
+      "guide": "market-night",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "dao": "去万宝仙坊",
+    "arrival": {
+      "scene": "market",
+      "focus": "<button type=\"button\" class=\"hall-figure\" data-whisper-trigger=\"\" aria-label=\"细看太虚破境丹\" aria-expanded=\"false\"><svg viewBox=\"0 0 64 64\" class=\"ink-glyph \" aria-hi"
+    },
+    "first": "<button role=\"tab\" type=\"button\" id=\"market-stop-night\" data-market-tab=\"night\" data-guide=\"market-night\" aria-controls=\"market-content\" aria-selected=\"false\" tabindex=\"-1\" aria-label=\"夜渡鬼市\" class=\"guide-spotlight\" data-",
+    "result": "归山\n万宝仙坊\n4,000 灵石\n商道 · 入门指引\n?\n仙坊常市\n夜渡鬼市\n掌眼乘局\n子时一灯渡，江上百珍来。\n夜渡鬼市\n开市\n轻触跳过 ›",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "id": "codex",
+    "anchor": {
+      "class": "codex-volume-pill guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "first": "<button type=\"button\" class=\"codex-volume-pill guide-spotlight\" aria-pressed=\"true\" data-guide-hint=\"点一件藏品，看看从哪里寻来。\">百草 1/13</button>",
+    "result": "归山\n万象仙录\n5/188\n奇珍 2/30\n?\n万象图鉴\n商道 1 阶开启 · 看条件\n百草 1/13\n法宝\n功法\n奇遇\n丹方\n道果\n天道\n上界\n青灵草\n✓\n蚀骨毒藤\n寻踪\n赤血参\n寻踪\n太古星辰莲\n寻踪\n碧玉凝露兰\n寻踪\n九幽冥毒莲\n寻踪\n紫微太虚芝\n寻踪\n幽蝎草\n寻踪\n霜铃花\n寻踪\n雷纹赤芝\n寻踪\n墨玉毒鳞\n寻踪\n月霜花粉\n寻踪\n月华灵稻\n寻踪\n收起未录\n里程碑\n羁绊 0/22\n妖王录",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "id": "refining",
+    "anchor": {
+      "class": "altar-relic guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "first": "<button type=\"button\" class=\"altar-relic guide-spotlight\" data-gear=\"altar\" aria-label=\"选择承雷法宝，当前 青竹本命剑\" data-guide-hint=\"点法宝可更换承雷之物，确认后才开炼。\"><img class=\"ink-glyph \" alt=\"青竹本命剑\" width=\"48\" height=\"48\" src=\"/assets/relic_",
+    "result": "归山\n引雷台\n已淬 0\n?\n青竹本命剑\n器灵 2 阶 · 初次承雷，可得一枚铭文\n清霆 · 铭文 ×1 · 6,800 灵石或 75 业障\n换一件承雷\n承雷法宝\n×\n青竹本命剑\n清霆\n十二铭文\n引雷淬宝",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "id": "talents",
+    "anchor": {
+      "class": "sky-seat guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "dao": "去问道天赋星盘",
+    "arrival": {
+      "scene": "talents",
+      "focus": "<button type=\"button\" class=\"sky-seat guide-spotlight\" data-palace=\"cave\" data-seat=\"1\" data-chief=\"false\" data-entered=\"false\" data-guide=\"talents-palace\" aria"
+    },
+    "first": "<button type=\"button\" class=\"sky-seat guide-spotlight\" data-palace=\"path\" data-seat=\"0\" data-chief=\"false\" data-entered=\"false\" aria-label=\"主干大道，已入0重\" aria-pressed=\"true\" data-guide-hint=\"选一宫，看星位怎样相连。\" style=\"left: 50%; ",
+    "result": "归山\n问道星盘\n悟道点\n0\n24 分后 +1\n神识\n1,142\n星道 · 入门指引\n?\n大道\n洞天\n剑道\n丹毒\n天机\n神念\n体修\n雷火\n观兆\n推演台\n观星手记\n轻拨换宫\n法则星穹\n主干大道\n已入 0 重\n一炁开天\n百脉筑基\n金丹照海\n元神出窍\n万法朝元\n虚室生白\n合道织星\n天门问道\n太初星海\n燃念悟道\n耗尽神识 · 星光 11.4/12\n星图与道心",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "id": "laws",
+    "anchor": {
+      "class": "ink-primary guide-spotlight",
+      "tag": "BUTTON",
+      "focus": true,
+      "count": 0
+    },
+    "geometry": {
+      "count": 1,
+      "inside": true,
+      "overlap": 0
+    },
+    "focus": "scene-info-btn",
+    "first": "<button type=\"button\" data-law-open=\"reverse_venom\" class=\"ink-primary guide-spotlight\" data-guide-hint=\"点开法则，看看织入要多少道韵。\">怎么得道韵<span aria-hidden=\"true\">　›</span></button>",
+    "result": "开始减效\n600\n2400\n\n还差 44 道韵\n\n怎么得道韵\n　›\n\n毒道 · 尚未领悟\n\n逆毒化道\n×\n效果\n现在\n织入后\n丹毒开始减效\n600\n2400\n毒爆回神通\n无\n12 点\n\n超出部分效果变弱。登塔时，神通未满，每次毒爆积 35%，积满回神通。幻境里改为按此几率触发。\n\n证成真法织入后，锁妖塔中以毒爆返还神通充能。\n\n还差 44 道韵 · 查看来处\n解字\n丹毒\n渐缓\n回问道星盘\n道韵来处",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "phone": true,
+    "id": "prestige",
+    "ok": true,
+    "native": "ferry",
+    "errors": []
+  }
+]

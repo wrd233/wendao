@@ -1,0 +1,57 @@
+{
+  "phone": false,
+  "errors": [],
+  "actions": [
+    ".hub-quest-slip",
+    ".track-options summary",
+    ".track-options button:text-is(\"自由修行\")",
+    "[data-hub-entry=dock-gear]:visible",
+    ".scene-info-btn",
+    "[data-course=grow]",
+    ".zz button:text-is(\"温养\")",
+    "[data-relic-grow]",
+    "[data-confirm]",
+    "button:text-is(\"读取最新存档\")",
+    "[data-hub-entry=dock-gear]:visible",
+    ".zz button:text-is(\"温养\")",
+    "[data-relic-grow]",
+    "[data-confirm]",
+    "[data-hub-entry=dock-gear]:visible"
+  ],
+  "untracked": {
+    "stones": 4000,
+    "level": 0,
+    "tracking": "off",
+    "refused": 0,
+    "text": "道\n筑基圆满\n极境\n灵气\n2000.15万\n+318/秒\n4,000\n3\n飞鸿\n长生录\n渡劫破境\n吐纳引气 92%\n经脉气海\n◈\n闭关意向\n游历山门\n行囊\n藏剑阁\n锁妖塔\n洞府\n山河图\n仙途录\n仙途录\n×\n当前\n主线 (1)\n支线 (2)\n道途\n\n自由修行中，可按心意翻阅各章。\n\n凡胎初醒 · 5/5　看行迹 ›\n仙山追踪 · 自由修行\n主线\n破境\n锁妖塔\n装备\n自由修行"
+  },
+  "returnFocus": true,
+  "before": {
+    "stones": 4000,
+    "level": 0,
+    "tracking": "off",
+    "refused": 0,
+    "text": "归山\n藏剑阁\n剑道 · 入门指引\n?\n游龙御剑\n战印\n◈ 旧藏\n真品　已佩\n青竹剑\n强化 · 旧藏\n\n0 → 1\n\n灵石 -12\n\n确认同敌试战\n试战层数 · 第 26 层\n暂留原样\n换装与功法\n战力明细"
+  },
+  "refused": {
+    "stones": 4000,
+    "level": 0,
+    "tracking": "off",
+    "refused": 1,
+    "text": "归山\n藏剑阁\n剑道 · 入门指引\n?\n游龙御剑\n战印\n◈ 旧藏\n真品　已佩\n青竹剑\n\n写盘未确认，请检查存档。\n\n出战、抉择或存档未就绪时，只可查看。\n\n灵石 4000　器魄 0　器灵修为 100\n\n强化 0 重 · 1 星 · 精炼 0 阶\n\n分剑穿阵\n分两剑 · 再升 2 星，或器灵再升 1 阶\n\n强化升星\n\n佩戴后，每重强化为攻势添 1.8%。下一重需灵石 12。五星可精炼。\n\n养成花费与出处\n铭文与器灵\n另铸青竹剑\n选材另铸 · 青竹剑\n归鞘\n器传\n立契\n雷痕\n自由炼器\n问道\n详情\n换装与功法\n战力明细\n\n藏经玉匣\n\n存档与设置\n×\n云阁道印\n声息与画质\n本地玉匣\n\n本地存储暂不可写。请复制一份备份码保留进度。\n\n读取最新存档\n导出当前进度\n复制存档\n从备份恢复\n粘贴存档码\n读取备份文件\n导入并替换当前进度\n重置存档"
+  },
+  "recovered": {
+    "stones": 3988,
+    "level": 1,
+    "tracking": "off",
+    "refused": 0,
+    "text": "归山\n藏剑阁\n剑道 · 入门指引\n?\n游龙御剑\n战印\n◈ 旧藏\n初砺 · 锋芒新生 跳过\n真品　已佩\n青竹剑\n\n强化至 1 重 · 攻势再添 1.8%\n\n本次收支\n\n灵石 3988　器魄 0　器灵修为 100\n\n强化 1 重 · 1 星 · 精炼 0 阶\n\n分剑穿阵\n分两剑 · 再升 2 星，或器灵再升 1 阶\n\n强化升星\n\n佩戴后，每重强化为攻势添 1.8%。下一重需灵石 24。五星可精炼。\n\n养成花费与出处\n铭文与器灵\n另铸青竹剑\n选材另铸 · 青竹剑\n归鞘\n器传\n立契\n雷痕\n自由炼器\n问道\n详情\n换装与功法\n战力明细"
+  },
+  "reload": {
+    "stones": 3988,
+    "level": 1,
+    "tracking": "off",
+    "refused": 0,
+    "text": "归山\n藏剑阁\n剑道 · 入门指引\n?\n游龙御剑\n战印\n◈ 旧藏\n真品　已佩\n青竹剑\n\n来源未知 · 尚未立契\n\n分剑穿阵\n分两剑 · 再升 2 星，或器灵再升 1 阶\n\n温养强化一重入塔试剑\n器传\n立契\n雷痕\n自由炼器\n问道\n详情\n换装与功法\n战力明细"
+  }
+}

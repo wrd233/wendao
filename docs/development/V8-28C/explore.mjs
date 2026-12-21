@@ -20,7 +20,7 @@ for(const task of (subset.length?subset:tests)){
   const viewport=phone?{width:360,height:740}:{width:1280,height:800};
   const ctx=await browser.newContext({viewport,serviceWorkers:'block',isMobile:phone,hasTouch:phone,reducedMotion:'reduce'});
   const p=await ctx.newPage();
-  p.setDefaultTimeout(12000);
+  p.setDefaultTimeout(60000);
   const row={task,actions:[],shots:[],errors:[],ok:false};
   rows.push(row);
   p.on('pageerror',e=>row.errors.push(e.message));
@@ -59,6 +59,10 @@ for(const task of (subset.length?subset:tests)){
       await click('button:has-text("去吐纳一次")');await p.waitForSelector('[data-guide=dantian].guide-spotlight');
       await click('[data-guide=dantian]');await shot('paid');await click('.hub-origin');await shot('restored');
       assert(!await p.locator('[data-current-task=mastered-no-record]').count());
+      assert.match(row.shots[0].text,/本世还未亲手吐纳/);
+      assert.match(row.shots[1].text,/4\/5/);
+      assert.match(row.shots.at(-1).text,/5\/5/);
+      assert.match(row.shots.at(-1).focus,/button/);
     }else if(task==='keyboard'||task==='rotation'){
       await shot('home');
       const seat=p.locator('[data-guide=dantian]');
@@ -90,9 +94,9 @@ for(const task of (subset.length?subset:tests)){
           const field=p.locator('.zz input[type=text],.zz input:not([type])').first();
           await field.fill('九霄青竹照影听雪长歌剑');await shot('name');
         }else if(task==='contract'){
-          await click('[data-relic-tab=立契]');await shot('terms');await click('[data-relic-bind]');await shot('preview');
+          await click('[data-original="old:relic_wooden_sword"]');await click('[data-relic-tab=立契]');await shot('terms');await click('[data-relic-bind]');await shot('preview');
           await click('[data-relic-confirm]');await shot('bound');
-          await click('[data-relic-tab=温养]');await click('summary:has-text("选材另铸")');await shot('missing');
+          await click('[data-relic-tab=温养]');await click('summary:has-text("选材另铸")');await shot('missing');assert.match(row.shots.at(-1).text,/还差 1 株青灵草/);
         }else{
           await click('button:has-text("寻器与余位")');await p.waitForSelector('[data-hunt]');await shot('hunt');
         }

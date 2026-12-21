@@ -3,6 +3,7 @@ import {spawnSync} from 'node:child_process'
 import {measure} from './metrics.mjs'
 const old=readFileSync('docs/development/V8-25C/duel-journey.mjs','utf8')
 const script=old.replace(/    recordVideo: .*\n/,'').replace(/    await p.video\(\).*\n/g,'')
+ .replace(".trial-battle dialog[open] button",".trial-battle [data-item-inspect] button,.trial-battle dialog[open] button")
  .replace('const browser =', 'const start=Date.now(); const browser =')
  .replace('log.push({ name, ...data });','log.push({ name, ...data, elapsed:Date.now()-start, metrics:await p.evaluate('+measure.toString()+') });')
  .replace('JSON.stringify({ log, errors })','JSON.stringify({ log, errors, version:browser.version() })')

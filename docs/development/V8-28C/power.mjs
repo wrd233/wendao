@@ -1,0 +1,21 @@
+import {spawnSync} from 'node:child_process';
+import {resolve} from 'node:path';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {read} from './audit.mjs';
+const [dist,dir,out]=process.argv.slice(2);
+const src=read(dir,'phone',17).log.find(x=>x.name==='result').save.wendao_changsheng_save_v1;
+const file=resolve(out+'.v21.json');fs.writeFileSync(file,src);
+const modes=['rich','eco','still'];
+const result=spawnSync(process.execPath,['docs/development/V8-26B/browser/power.mjs',resolve(dist),file,resolve(out),'phone',...modes],{stdio:'inherit'});
+assert.equal(result.status,0);
+const rows=modes.map(mode=>JSON.parse(fs.readFileSync(out+'/phone-17-offline-'+mode+'/actions.json')));
+const events=rows.flatMap(row=>{
+ assert(row.ok);assert.deepEqual(row.errors,[]);
+ const fights=row.steps.filter(s=>s.ticks>0);
+ assert.equal(fights.length,2);
+ return fights.map(({result,ticks,hp,foe,floor})=>({result,ticks,hp,foe,floor}));
+});
+for(const r of events)assert.deepEqual(r,events[0]);
+fs.writeFileSync(out+'/modes.json',JSON.stringify(rows.map(({mode,ok,steps,errors})=>({mode,ok,steps,errors})),null,2));
+console.log(events);
