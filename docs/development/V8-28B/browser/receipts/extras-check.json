@@ -1,0 +1,266 @@
+{
+  "bytes": {
+    "desktop": {
+      "base": [
+        {
+          "milliseconds": 0,
+          "resources": 10,
+          "bytes": 1076538
+        },
+        {
+          "milliseconds": 1750,
+          "resources": 12,
+          "bytes": 1081459
+        },
+        {
+          "milliseconds": 5000,
+          "resources": 12,
+          "bytes": 1081459
+        },
+        {
+          "milliseconds": 12000,
+          "resources": 12,
+          "bytes": 1081459
+        }
+      ],
+      "r2": [
+        {
+          "milliseconds": 0,
+          "resources": 10,
+          "bytes": 1083607
+        },
+        {
+          "milliseconds": 1750,
+          "resources": 12,
+          "bytes": 1088528
+        },
+        {
+          "milliseconds": 5000,
+          "resources": 12,
+          "bytes": 1088528
+        },
+        {
+          "milliseconds": 12000,
+          "resources": 12,
+          "bytes": 1088528
+        }
+      ]
+    },
+    "phone": {
+      "base": [
+        {
+          "milliseconds": 0,
+          "resources": 10,
+          "bytes": 1076538
+        },
+        {
+          "milliseconds": 1750,
+          "resources": 12,
+          "bytes": 1081459
+        },
+        {
+          "milliseconds": 5000,
+          "resources": 12,
+          "bytes": 1081459
+        },
+        {
+          "milliseconds": 12000,
+          "resources": 12,
+          "bytes": 1081459
+        }
+      ],
+      "r2": [
+        {
+          "milliseconds": 0,
+          "resources": 10,
+          "bytes": 1083607
+        },
+        {
+          "milliseconds": 1750,
+          "resources": 12,
+          "bytes": 1088528
+        },
+        {
+          "milliseconds": 5000,
+          "resources": 12,
+          "bytes": 1088528
+        },
+        {
+          "milliseconds": 12000,
+          "resources": 12,
+          "bytes": 1088528
+        }
+      ]
+    }
+  },
+  "mirror": [
+    {
+      "device": "desktop",
+      "which": "natural",
+      "ticks": 944,
+      "won": true
+    },
+    {
+      "device": "desktop",
+      "which": "forged",
+      "ticks": 1632,
+      "won": true
+    },
+    {
+      "device": "desktop",
+      "which": "borrow",
+      "ticks": 4050,
+      "won": true
+    },
+    {
+      "device": "desktop",
+      "which": "pay",
+      "paid": [
+        48,
+        4
+      ],
+      "refit": [
+        0,
+        0
+      ]
+    },
+    {
+      "device": "phone",
+      "which": "natural",
+      "ticks": 944,
+      "won": true
+    },
+    {
+      "device": "phone",
+      "which": "forged",
+      "ticks": 1632,
+      "won": true
+    },
+    {
+      "device": "phone",
+      "which": "borrow",
+      "ticks": 4050,
+      "won": true
+    },
+    {
+      "device": "phone",
+      "which": "pay",
+      "paid": [
+        48,
+        4
+      ],
+      "refit": [
+        0,
+        0
+      ]
+    }
+  ],
+  "field": [
+    {
+      "dev": "desktop",
+      "kind": "field-gourd",
+      "arm": "original",
+      "won": true,
+      "ticks": 3659,
+      "hits": 20
+    },
+    {
+      "dev": "phone",
+      "kind": "field-gourd",
+      "arm": "original",
+      "won": true,
+      "ticks": 3659,
+      "hits": 20
+    },
+    {
+      "dev": "desktop",
+      "kind": "field-gourd",
+      "arm": "control",
+      "won": false,
+      "ticks": 3197,
+      "hits": 0
+    },
+    {
+      "dev": "phone",
+      "kind": "field-gourd",
+      "arm": "control",
+      "won": false,
+      "ticks": 3197,
+      "hits": 0
+    },
+    {
+      "dev": "desktop",
+      "kind": "frontier-robe",
+      "arm": "original",
+      "won": true,
+      "ticks": 4837,
+      "hits": 5
+    },
+    {
+      "dev": "phone",
+      "kind": "frontier-robe",
+      "arm": "original",
+      "won": true,
+      "ticks": 4837,
+      "hits": 5
+    },
+    {
+      "dev": "desktop",
+      "kind": "frontier-robe",
+      "arm": "control",
+      "won": false,
+      "ticks": 4729,
+      "hits": 0
+    },
+    {
+      "dev": "phone",
+      "kind": "frontier-robe",
+      "arm": "control",
+      "won": false,
+      "ticks": 4729,
+      "hits": 0
+    }
+  ],
+  "offline": [
+    {
+      "device": "desktop",
+      "when": "immediate",
+      "offlineHome": true,
+      "gate": false,
+      "battle": false,
+      "settled": false,
+      "serverBytes": 0,
+      "reconnected": true
+    },
+    {
+      "device": "desktop",
+      "when": "settled",
+      "offlineHome": true,
+      "gate": false,
+      "battle": false,
+      "settled": false,
+      "serverBytes": 0,
+      "reconnected": true
+    },
+    {
+      "device": "phone",
+      "when": "immediate",
+      "offlineHome": true,
+      "gate": false,
+      "battle": false,
+      "settled": false,
+      "serverBytes": 0,
+      "reconnected": true
+    },
+    {
+      "device": "phone",
+      "when": "settled",
+      "offlineHome": true,
+      "gate": false,
+      "battle": false,
+      "settled": false,
+      "serverBytes": 0,
+      "reconnected": true
+    }
+  ]
+}

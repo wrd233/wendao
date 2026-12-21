@@ -1,0 +1,14 @@
+{
+  "mirror": {
+    "archive": "V8-27B-water-mirror-first-proof.zip",
+    "member": "first-r2/mirror-input.json",
+    "sha256": "9c4ab89413eac3ce872e5d1ece7691844eb391e8d0489cac2e9748fee3747953",
+    "bytes": 57534
+  },
+  "field": {
+    "archive": "V8-27B-archived-field-browser-relay.zip",
+    "member": "preflight-archived-field/inputs.json",
+    "sha256": "e2c04835e6e22bae2c22a5156d5f515da8c2821c6388bc009ea7175abab5923f",
+    "bytes": 168430
+  }
+}

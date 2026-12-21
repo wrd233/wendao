@@ -1,0 +1,110 @@
+{
+  "bytes": {
+    "desktop": {
+      "base": [
+        {
+          "milliseconds": 0,
+          "resources": 10,
+          "bytes": 1076538
+        },
+        {
+          "milliseconds": 1750,
+          "resources": 12,
+          "bytes": 1081459
+        },
+        {
+          "milliseconds": 5000,
+          "resources": 12,
+          "bytes": 1081459
+        },
+        {
+          "milliseconds": 12000,
+          "resources": 12,
+          "bytes": 1081459
+        }
+      ],
+      "r2": [
+        {
+          "milliseconds": 0,
+          "resources": 10,
+          "bytes": 1083607
+        },
+        {
+          "milliseconds": 1750,
+          "resources": 12,
+          "bytes": 1088528
+        },
+        {
+          "milliseconds": 5000,
+          "resources": 12,
+          "bytes": 1088528
+        },
+        {
+          "milliseconds": 12000,
+          "resources": 12,
+          "bytes": 1088528
+        }
+      ]
+    },
+    "phone": {
+      "base": [
+        {
+          "milliseconds": 0,
+          "resources": 10,
+          "bytes": 1076538
+        },
+        {
+          "milliseconds": 1750,
+          "resources": 12,
+          "bytes": 1081459
+        },
+        {
+          "milliseconds": 5000,
+          "resources": 12,
+          "bytes": 1081459
+        },
+        {
+          "milliseconds": 12000,
+          "resources": 12,
+          "bytes": 1081459
+        }
+      ],
+      "r2": [
+        {
+          "milliseconds": 0,
+          "resources": 10,
+          "bytes": 1083607
+        },
+        {
+          "milliseconds": 1750,
+          "resources": 12,
+          "bytes": 1088528
+        },
+        {
+          "milliseconds": 5000,
+          "resources": 12,
+          "bytes": 1088528
+        },
+        {
+          "milliseconds": 12000,
+          "resources": 12,
+          "bytes": 1088528
+        }
+      ]
+    }
+  },
+  "delta": {
+    "desktop": [
+      7069,
+      7069,
+      7069,
+      7069
+    ],
+    "phone": [
+      7069,
+      7069,
+      7069,
+      7069
+    ]
+  }
+}
