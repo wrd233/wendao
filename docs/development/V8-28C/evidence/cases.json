@@ -1,0 +1,45 @@
+{
+  "id": "r1",
+  "aspect": 2,
+  "rights": [
+    {
+      "issued": 9,
+      "remaining": 0,
+      "legacyExcess": 0,
+      "open": 9,
+      "deferred": 0,
+      "declined": 0,
+      "taken": 0,
+      "installed": 0
+    },
+    {
+      "issued": 9,
+      "remaining": 0,
+      "legacyExcess": 0,
+      "open": 0,
+      "deferred": 1,
+      "declined": 4,
+      "taken": 4,
+      "installed": 0
+    },
+    {
+      "issued": 9,
+      "remaining": 0,
+      "legacyExcess": 0,
+      "open": 0,
+      "deferred": 0,
+      "declined": 0,
+      "taken": 9,
+      "installed": 0
+    }
+  ],
+  "material": "crimson_ginseng",
+  "full": {
+    "used": 512,
+    "required": 1,
+    "free": 0,
+    "reserved": 0,
+    "canAccept": false
+  },
+  "after": "projection"
+}

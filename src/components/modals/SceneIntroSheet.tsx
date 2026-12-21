@@ -138,12 +138,12 @@ const practice: Partial<Record<SceneIntroId, [string, string]>> = {
   combat: ['.vt-enter, [data-try-relic], [data-tower=rematch]', '看清对手再登塔。打完能试装，也能再战。'],
   arena: ['.arena-challenge-btn', '看过对手和加约风险，再决定要不要出战。'],
   school: ['[data-school-id], [data-seal]', '先看门规与所长，再决定拜入哪一门。'],
-  talents: ['[data-guide=talents-palace]', '选一宫，看星位怎样相连。'],
+  talents: ['button[data-palace]:enabled', '选一宫，看星位怎样相连。'],
   cave: ['[data-guide=cave-grid] .cave-tile-action:enabled', '点一格看它与邻格如何相生。'],
   alchemy: ['.hearth', '先辨炉火，看炉心提示再出手。'],
-  sect: ['[data-guide=sect-found], [data-guide=sect-map], [data-guide=sect-disciples]', '从山门看立宗条件，已有宗门可点灵脉查看归属。'],
+  sect: ['.singularity-stamp, [data-guide=sect-found] button:enabled, [data-sect-dock=contest]', '点宗道阶碑，看看还差哪一条立宗凭证。'],
   clones: ['.clone-tile, [data-guide=journey-wait]', '点开分身看差事，信札里能查去向。'],
-  market: ['.hall-wish, [data-market-slot]', '看中哪一类宝物？点道心定偏好，或点货物看价钱。'],
+  market: ['button[data-guide=market-night]:enabled, [data-market-slot]:enabled', '点夜渡鬼市看货。先查价格，想留到下次就锁住。'],
   refining: ['.altar-relic', '点法宝可更换承雷之物，确认后才开炼。'],
   laws: ['[data-law-open]', '点开法则，看看织入要多少道韵。'],
   codex: ['[data-guide=codex-collection] .tile-grid button:enabled, .codex-volume-pill', '点一件藏品，看看从哪里寻来。'],
@@ -214,6 +214,11 @@ export function SceneIntroSheet({ scene, firstVisit = false, onClose }: {
         <button className="ink-action" data-course="contract" onClick={()=>learn('contract')}>初立本命</button>
         <button className="ink-action" data-course="forge" onClick={()=>learn('forge')}>改招试演</button>
       </div>}
+      {scene==='cave'&&<button className="ink-action" data-course="observe" onClick={()=>{
+        onClose();
+        const route={system:scene,anchor:'practice',selector:'[data-cave-tool=study]',hint:'观阵',stepHint:'点观阵，查看哪些建筑彼此相生。'};
+        followGuide(route);
+      }}>阵道 · 观阵</button>}
       {scene==='meridian'&&<button className="ink-action" data-course="breakthrough" onClick={()=>learn('breakthrough')}>试着破境</button>}
       {canShow && lessonTarget && <button type="button" className="ink-primary scene-intro-enter" onClick={() => {
         if(scene==='cave'||scene==='alchemy'||scene==='arena')return learn(scene);

@@ -64,9 +64,23 @@ function prizeLabel(prize: ArenaMasterEntry['reward']['prize']): string | null {
 
 function defeatAdvice(master: ArenaMasterEntry, playerRealm: number): string {
   if (master.realmIndex > playerRealm) return '对手境界高于当前，可先归山破境淬体、调洞府阵法或寻宝升星后再来挑战。';
-  if (master.patterns.includes('golden_reflect')) return '对手开启金钟反伤时宜走位暂避，善用 Q 战技与 E 弹反破定。';
+  if (master.patterns.includes('golden_reflect')) return '对手开启金钟反伤时宜走位暂避，用战技与弹反破定。';
   if (master.patterns.includes('turret_summon')) return '先清两侧阵眼傀儡再压本体血线，墨影闪避可触发「破绽」增伤。';
-  return '可调整本命祭炼与功法大成秘诀，善用 E 弹反与闪避破绽破局。';
+  return '可调整本命祭炼与功法大成秘诀，用弹反和闪避寻找破绽。';
+}
+
+const counters:Record<DuelPatternId,string>={
+  golden_reflect:'金钟亮起会反伤，先停手避开。', turret_summon:'两侧傀儡会开火，先拆阵眼。',
+  blink_slash:'瞬身后接连出刀，别停在原地。',cross_grid:'雷线交叉时，移到格子中间。',
+  spiral_barrage:'沿弹幕的空隙绕行。',hazard_zones:'毒火留在地上，绕开再攻。',
+  safe_eye:'找准阵眼，尽快移进去。',mirror_clones:'分身会扰乱视线，留意本体。',orbit_blades:'剑轮还会回转，别急着贴身。',
+  expanding_rings:'灵环向外扩散，留一次闪避。',vortex_pull:'漩涡会把你拉近，提前往外走。',
+  quake_slam:'地裂连落三次，躲过第一下还要走。',sword_rain:'看清落剑的空隙再移步。',thunder_pillars:'远离引雷的石柱。',
+  toxic_tide:'避开毒潮，别在毒区停留。',star_beams:'星束扫过时，留意下一道光。'
+};
+function Danger({patterns}:{patterns:readonly DuelPatternId[]}) {
+  const risk=patterns.find(p=>p==='golden_reflect'||p==='turret_summon'||p==='blink_slash')??patterns[0];
+  return risk ? <p className="arena-risk"><ShieldAlert size={16} aria-hidden/> 当心{DUEL_PATTERN_LABEL[risk]} · {counters[risk]}</p>:null;
 }
 
 function patternTone(pattern: DuelPatternId): string {
@@ -256,10 +270,10 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
       <span className={`ink-tag num-tabular ${standings.playerRank <= MORTAL_MASTERS.length ? 'ink-tag-gold' : ''}`}>
         <span className="arena-rank-prefix">榜位</span> 第{standings.playerRank}席
       </span>
-      <span className="ink-tag num-tabular">威望 +{standings.prestige}</span>
+      <span className="ink-tag num-tabular"><ItemMark id="arenaPrestige" size={18}/> 威望 {standings.prestige}</span>
       {pendingPicks > 0 && !activeDuel && !activeGauntlet && (
         <button type="button" className="ink-action talent-curated-btn num-tabular" onClick={() => openSheet('shell:curated')}>
-          <Sparkles size={13} aria-hidden="true" />择宝 ×{pendingPicks}
+          <Sparkles size={13} aria-hidden="true" />待领 ×{pendingPicks}
         </button>
       )}
     </>
@@ -577,21 +591,21 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
                 </div>
               )}
 
-              <details className="arena-speech"><summary>听{selectedMaster.name}出言</summary>
+              <Danger patterns={selectedMaster.patterns}/>
+              <details className="arena-speech talk"><summary>与{selectedMaster.name}闲谈</summary>
                 <blockquote>「{selectedPressure.taunt ?? selectedMaster.openingLine}」</blockquote>
               </details>
               {forecast && (forecast.terms.fullReward || activePacts.length>0 ? (
-                <details className="arena-speech"><summary>{forecast.terms.newCrown ? '问鼎封赏' : forecast.terms.fullReward ? '首胜可得' : '破契可得'} · 查看赏赐</summary><div className="arena-prize-grid num-tabular">
+                <details className="arena-speech"><summary>{forecast.terms.newCrown ? '问鼎封赏' : forecast.terms.fullReward ? '首胜可得' : '破契可得'} · {Object.entries(forecast.fixed.resources).filter(([,n])=>n>0).slice(0,2).map(([id,n])=>(getItemIdentity('resource',id)?.name??'洗练石')+' +'+n).join('　') || '看详情'}</summary><div className="arena-prize-grid num-tabular">
                   {Object.entries(forecast.fixed.resources).filter(([,n])=>n>0).map(([id,n])=>
                     <span key={id}><ItemMark id={id} size={20} interactive/>{getItemIdentity('resource',id)?.name??'洗练石'} +{n}</span>)}
                   {rewardLines(forecast.fixed,false).map(line=><span key={line}>{line}</span>)}
                   {forecast.opportunity !== 'none' && <span>{forecast.opportunity === 'material' ? '器魄' :
-                    forecast.newBoxes === null ? '有机会择宝' : '有机会获得对手流派法宝'}</span>}
+                    forecast.opportunity==='check-linked-relic' ? '可能得到同流派法宝' : '另有机缘，以战果为准'}</span>}
                 </div></details>
-              ) : <p className="arena-replay-note">胜赏已领，切磋不再给匣。{pendingPicks>0 && '旧匣仍在。'}</p>)}
+              ) : <p className="arena-replay-note">本世首胜赏已领。{pendingPicks>0 && '旧匣仍在。'}</p>)}
 
-              <div className="arena-section-block">
-                <span className="arena-block-label"><ShieldAlert size={13} aria-hidden="true" />成名险招</span>
+              <details className="arena-speech"><summary>看全部招式</summary>
                 <div className="arena-pattern-tags">
                   {selectedMaster.patterns.map((pattern) => (
                     <span key={pattern} className={`arena-pattern-chip ${patternTone(pattern)}`}>
@@ -599,7 +613,7 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
                     </span>
                   ))}
                 </div>
-              </div>
+              </details>
 
               {crownRequired && !crowned && <p className="progression-whisper">携至少一条论道血契取胜，可落问鼎称雄印并领厚赏。</p>}
               {canUsePacts && selectedUnlocked && (

@@ -1,3 +1,4 @@
+import './retreatCase.css';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';

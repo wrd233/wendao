@@ -563,3 +563,12 @@
     height: 94%;
   }
 }
+.zz .aspect-inscription {position:absolute;right:5%;top:16%;writing-mode:vertical-rl;letter-spacing:.18em;color:#f6d49a;font:1rem var(--font-display);padding:.6rem .2rem;border-block:1px solid #ce995480}
+.zz [data-rights] {color:#dfc28d}
+.zz [data-hunt] select {max-width:80%;min-height:44px}
+.zz [data-custody] p {line-height:1.65}
+.zz [data-quick-growth] {color:#e3cd94}
+.zz .blade .regalia {max-width:69%;max-height:86%}
+.zz .blade:has(.regalia) .aspect-inscription {right:3%;top:30%;font-size:.91rem}
+.zz:not([data-page='归鞘']) .blade .aspect-inscription {display:none}
+.zz[data-page='雷痕'] article button {min-height:44px;min-width:58px}

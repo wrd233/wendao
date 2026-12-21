@@ -1,0 +1,5 @@
+ FAIL  src/engine/balanceAudit.test.ts > V2.5 数值体检 > 宗门香火 从段首托管，稳健攻破第 50 层妖王
+TestTimeoutError: Test timed out in 30000ms.
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 32 passed (33)
+   Duration  168.13s (tests 97%, import 2%, transform 1%)

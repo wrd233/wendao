@@ -1272,5 +1272,9 @@ body { min-height: 0; }
 .hub-dantian-core[data-first] .cloud-seat > span {
   outline: 1px solid #ffde91;
   outline-offset: 5px;
-  box-shadow: 0 0 24px #f1cf7c55;
+  box-shadow: 0 0 24px #f1cf7c55,0 0 0 150vmax #04121980;
 }
+
+.skip-breath {position:absolute;bottom:100%;padding:10px;color:#ebdfc5;font-size:.8rem;pointer-events:auto}
+.hub-origin.ink-action {top:13%;min-height:40px}
+.hub-origin ~ .quest-receipt,.app-shell:has(.hub-origin) .quest-receipt {top:calc(13% + 48px)}

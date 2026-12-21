@@ -1,3 +1,6 @@
+import { RELIC_MAP } from '../../../data/relicsAndTechniques';
+import { readLifetime, resolveOriginal, inHand } from '../../../engine/natalCraft/lifetime/core';
+import { nameOf, mark } from '../../relic/reading';
 import { ChevronRight } from 'lucide-react';
 import { daoUpgradeCost, DAO_UPGRADE_MAP, DESTINY_MAP } from '../../../data/destinies';
 import { yearLabel } from '../../../engine/chronicle/chronology';
@@ -15,7 +18,8 @@ export function FerryMirror({ state, available, onSail }: {
   available: boolean;
   onSail: () => void;
 }) {
-  const { closeSheet } = useSceneUi();
+  const { closeSheet, navigateTo, memory } = useSceneUi();
+  const book = readLifetime(state);
   const { fruits, crossRealmFruits } = prestigeBreakdown(state);
   const bag = packedInheritance(state);
   const count = bag.inheritedCurios.length + bag.inheritedRelicIds.length +
@@ -28,6 +32,17 @@ export function FerryMirror({ state, available, onSail }: {
         {crossRealmFruits > 0 && <small>其中有 {crossRealmFruits} 枚，来自越境实证。</small>}
       </> : <p>此刻尚不能登舟，可先看一看旧路。</p>}
       <p>来世从炼气起。历世器谱与《长生录》仍在，{count ? '已挑好 ' + count + ' 件随身物。' : '行囊尚空。'}</p>
+      <details data-carry-book="">
+        <summary>随身与暂别 · 按印记查看</summary>
+        <p>随身的原件先成虚影。其余留在此世，重获同名器也不会继承旧印。临行赠物另按托付交予弟子。</p>
+        {book.items.filter(inHand).map(o=>{
+          const carried=bag.inheritedRelicIds.some(id=>(book.carry?.[id]??resolveOriginal(book,id)?.id)===o.id);
+          return <button key={o.id} type="button" disabled={!state.unlockedSystems.includes('gear')}
+            onClick={()=>{memory.current.set('exact-original',o.id);navigateTo('gear')}}>
+            {carried?'随身':'不随身'} · {nameOf({...o,fullName:RELIC_MAP[o.species]?.name??'佚名'})} · {mark(o)} ›
+          </button>;
+        })}
+      </details>
       <h3>若先走一条熟路</h3>
       {fruitProspects(state, fruits).map(p => <div key={p.id} className="ferry-option">
         <strong>{p.name}</strong>

@@ -1,3 +1,5 @@
+import { readHome } from '../hub/mountainGuide';
+import { BridgeView } from '../BridgeView';
 import { ItemMark } from '../ItemMark';
 import { journey as guide } from '../journeySession';
 import { practiceStatus } from '../../engine/practice';
@@ -14,7 +16,7 @@ import { previewChapterReward, type RewardRequest } from '../../engine/chapterRe
 import { useOpening } from '../opening';
 import { destination, titleFor, detailFor, guideFor, rewardProblem } from '../nextStep';
 import './questLeaf.css';
-import { type Tracking, useSceneUi } from '../layout/SceneUi';
+import { type Tracking, useSceneUi, useViewSelection } from '../layout/SceneUi';
 import { RichRuleText } from '../glossary/RichRuleText';
 import { DaoClueRow } from './DaoClueRow';
 import { ArrowRight, Check, Compass, ScrollText, Sparkles, Swords } from 'lucide-react';
@@ -87,7 +89,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
   const { openSheet, navigateTo, followGuide, tracking, track } = useSceneUi();
   const chapters = storyChaptersView(state);
   const sideQuests = sideQuestView(state).filter((q) => state.unlockedSystems.includes(SIDE_SYSTEM[q.metric]) &&
-    (q.metric !== 'depth' || checkpointUnlocked(ABYSS_START, state.bestTowerWave) || q.current >= ABYSS_START));
+    (q.metric !== 'depth' || checkpointUnlocked(ABYSS_START, state.bestTowerWave) || q.current >= ABYSS_START)).sort((a,b)=>Number(b.ready)-Number(a.ready)||Number(a.claimed>=a.goals.length)-Number(b.claimed>=b.goals.length));
   const visibleDaos = DAO_IDS.filter((id) => (state.unlockedSystems.includes(SINGULARITIES[id].system) || (id === 'sect_court' && state.unlockedSystems.includes('clones'))) &&
     (id !== 'gear_soul' || state.realmIndex >= 2) && (id !== 'market_tycoon' || state.realmIndex >= 4));
   const clueDaos = visibleDaos.filter((id) => DAO_CLUE_TIERS[id].some((tier) => tier === daoTier(state, id) + 1));
@@ -95,9 +97,9 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
 
   const opening = useOpening();
 
-  const home = guide.read({source:'home',tracking,opening});
-  const [tab,setTab] = useState<'now'|'main'|'dao'|'side'>('now');
-  const [selectedId,setSelectedId] = useState<StoryChapterId>();
+  const home = readHome({source:'home',tracking,opening});
+  const [tab,setTab] = useViewSelection<'now'|'main'|'dao'|'side'>('scroll-tab','now');
+  const [selectedId,setSelectedId] = useViewSelection<StoryChapterId|undefined>('scroll-chapter',undefined);
   const [notice,setNotice] = useState('');
   const [busy,setBusy] = useState(false);
   const primary = home.primary;
@@ -110,6 +112,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
   const explicit = (target: NextTarget) => guide.read({source:'chapter',target,opening}).primary;
   const decision = tab === 'main' ? explicit({kind:'chapter',id:chapter.id}) : primary;
   const trial = tab==='main' ? explicit({kind:'trial'}) : null;
+  const completed = chapter.steps.filter(s=>s.completed);
   const showReward = tab === 'main' || (tab === 'now' && currentId === chapter.id);
   const readySides = sideQuests.filter(q => q.ready);
   const sideReadyCount = readySides.length;
@@ -200,7 +203,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
   }
 
   return (
-    <InkSheet id="shell:story" title="长生仙途录">
+    <InkSheet id="shell:story" title="仙途录">
       <div className="story-sheet-tabs" role="group" aria-label="切换仙途录分卷" style={{ margin: 0,gridTemplateColumns:"repeat(4,1fr)" }}>
         <button type="button" className="ink-action" style={tab==='now'?page:leaf} aria-pressed={tab==='now'} onClick={()=>setTab('now')}>当前</button>
         <button type="button" className="ink-action" style={tab === 'main' ? page : leaf}
@@ -222,28 +225,33 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
           {tab==='main' && <select aria-label="选择章节" value={chapter.id} onChange={e=>setSelectedId(e.target.value as StoryChapterId)}>
             {chapters.map(c=><option key={c.id} value={c.id}>{c.name}{c.won?' · 已完成':c.challengeReady?' · 可挑战':c.ready?' · 可选奖':''}</option>)}
           </select>}
-          <section>
+          <section data-current-task={decision?.reason}>
             {decision && <>
               <h3>{titleFor(decision)}</h3>
               <small>{detailFor(decision) || (decision.anchor === 'breakthrough' && decision.status === 'ready'
                 ? '条件已齐，回仙山点破境印。' : '')}</small>
             </>}
             {action(decision)}
+            {tab==='now' && <BridgeView q={{view:'next'}}/>}
             {showReward && chapter.ready && chapterEnd()}
             {tab==='now' && later && <button className="ink-action" onClick={()=>{
               if(guide.defer(later.key))setNotice('本次暂缓，仍可在分卷查看。');
             }}>稍后再看</button>}
             <div role="status">{notice}</div>
+            {tab==='now' && <button className="chapter-trace" onClick={()=>{setSelectedId(chapter.id);setTab('main')}}>
+              {chapter.name} · {completed.length}/{chapter.steps.length}　看行迹 ›
+            </button>}
           </section>
-          {tab==='main' && <details>
-            <summary>本章行迹 · {chapter.steps.filter(s=>s.completed).length}/{chapter.steps.length}</summary>
-            <p>{chapter.epigraph}</p>
-            {chapter.steps.map(step=><div className={step.completed?'quest-step is-done':'quest-step'} key={step.id}>
-              <span>{step.title}</span>
-              {step.completed ? <Check size={15}/> : step.id==='meditate' && decision?.reason==='mastered-no-record' ? <small>待吐纳</small> : step.id==='meditate' && home.pending.meditationCandidate ?
-                <button className="ink-action" onClick={()=>followGuide({system:'meridian',anchor:'dantian',hint:'亲手吐纳'})}>亲手吐纳</button> : action(explicit({kind:'goal',id:step.id}))}
-            </div>)}
-          </details>}
+          {tab==='main' && <>
+            {chapter.steps.filter(step=>!step.completed && step.id!==decision?.step).map(step=>
+              <div className="quest-step" key={step.id}><span>{step.title}</span>
+                {action(explicit({kind:'goal',id:step.id}))}
+              </div>)}
+            <details><summary>回顾 · 已做 {completed.length}/{chapter.steps.length}</summary>
+              <p>{chapter.epigraph}</p>
+              {completed.map(step=><div key={step.id} className="quest-step is-done"><span>{step.title}</span><Check size={15}/></div>)}
+            </details>
+          </>}
           {trial && trial.reason!=='trial-inactive' && <details>
             <summary>{titleFor(trial)} · {detailFor(trial)}</summary>
             {action(trial)}

@@ -1,0 +1,753 @@
+{
+  "strategies": [
+    {
+      "proof": {
+        "id": 1,
+        "days": 4,
+        "rerouteDay": 1,
+        "route": "guard",
+        "title": "形寂神明",
+        "note": "第一息改道。潭中四肢渐冷，独有一缕上眉心。"
+      },
+      "steps": [
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "一缕逆寒",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 8,
+          "body": 2
+        },
+        {
+          "gate": "body",
+          "verb": "seal",
+          "pressure": "左肩失温",
+          "path": [
+            "source",
+            "right",
+            "body"
+          ],
+          "amount": 4,
+          "mind": 4,
+          "body": 4
+        },
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "冰下有月",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 5,
+          "body": 1
+        },
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "照水无声",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 6,
+          "body": 0
+        }
+      ]
+    },
+    {
+      "proof": {
+        "id": 2,
+        "days": 4,
+        "rerouteDay": 1,
+        "route": "cycle",
+        "title": "回暖亦醒",
+        "note": "第一息改道。冲开胸中暗结，离了寒潭也能独养识海。"
+      },
+      "steps": [
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "旧法失灵",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 1,
+          "mind": 8,
+          "body": 5
+        },
+        {
+          "gate": "break",
+          "verb": "rush",
+          "pressure": "胸中暗结",
+          "path": [
+            "source",
+            "right",
+            "lung",
+            "main"
+          ],
+          "amount": 3,
+          "mind": 4,
+          "body": 2
+        },
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "照见归处",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 5,
+          "body": 1
+        },
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "灯花未落",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 6,
+          "body": 0
+        }
+      ]
+    },
+    {
+      "proof": {
+        "id": 3,
+        "days": 7,
+        "rerouteDay": 1,
+        "route": "guard",
+        "title": "守神亲证",
+        "note": "第一日惯路已断，当日改道。清醒七日，第八日同门来迎。"
+      },
+      "steps": [
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "石梁塌落",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 9,
+          "body": 7
+        },
+        {
+          "gate": "mind",
+          "verb": "seal",
+          "pressure": "石下渗血",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 3,
+          "mind": 10,
+          "body": 6
+        },
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "隔壁回声",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 10,
+          "body": 4
+        },
+        {
+          "gate": "body",
+          "verb": "seal",
+          "pressure": "寒从左入",
+          "path": [
+            "source",
+            "right",
+            "body"
+          ],
+          "amount": 3,
+          "mind": 6,
+          "body": 6
+        },
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "霜结衣襟",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 7,
+          "body": 3
+        },
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "山腹静默",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 8,
+          "body": 0
+        },
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "谁在唤我",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 1,
+          "mind": 4,
+          "body": 0
+        }
+      ]
+    },
+    {
+      "proof": {
+        "id": 4,
+        "days": 5,
+        "rerouteDay": 1,
+        "route": "teach",
+        "title": "撤手自持",
+        "note": "第一息改道。我撤去双掌，他用自己的气走完了周天。"
+      },
+      "steps": [
+        {
+          "gate": "student",
+          "verb": "seal",
+          "pressure": "请师父搭手",
+          "path": [
+            "source",
+            "right",
+            "student"
+          ],
+          "amount": 3,
+          "mind": 8,
+          "body": 8
+        },
+        {
+          "gate": "mind",
+          "verb": "seal",
+          "pressure": "掌心发颤",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 4,
+          "mind": 10,
+          "body": 8
+        },
+        {
+          "gate": "student",
+          "verb": "seal",
+          "pressure": "他要自己来",
+          "path": [
+            "source",
+            "right",
+            "student"
+          ],
+          "amount": 3,
+          "mind": 10,
+          "body": 8
+        },
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "一掌之隔",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 10,
+          "body": 7
+        },
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "脚步渐远",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 10,
+          "body": 6
+        }
+      ]
+    },
+    {
+      "proof": {
+        "id": 5,
+        "days": 6,
+        "rerouteDay": 1,
+        "route": "heal",
+        "title": "生息自复",
+        "note": "第一息改道。人已远游，寒潭还会用自己的泉水续伤。"
+      },
+      "steps": [
+        {
+          "gate": "mind",
+          "verb": "borrow",
+          "pressure": "春水暗涨",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 4,
+          "mind": 10,
+          "body": 6
+        },
+        {
+          "gate": "body",
+          "verb": "borrow",
+          "pressure": "夏泉溢岸",
+          "path": [
+            "source",
+            "right",
+            "body"
+          ],
+          "amount": 4,
+          "mind": 6,
+          "body": 8
+        },
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "秋风回水",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 7,
+          "body": 7
+        },
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "冬石坠落",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 8,
+          "body": 5
+        },
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "残雪未消",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 9,
+          "body": 4
+        },
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "又见春山",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 10,
+          "body": 3
+        }
+      ]
+    },
+    {
+      "proof": {
+        "id": 6,
+        "days": 6,
+        "rerouteDay": 1,
+        "route": "thunder",
+        "title": "借毁为生",
+        "note": "第一息改道。两道雷，续两处断脉。末了一息，仍是少年时的水声。"
+      },
+      "steps": [
+        {
+          "gate": "body",
+          "verb": "seal",
+          "pressure": "云压左肩",
+          "path": [
+            "source",
+            "right",
+            "body"
+          ],
+          "amount": 4,
+          "mind": 5,
+          "body": 10
+        },
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "雷前一静",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 6,
+          "body": 8
+        },
+        {
+          "gate": "break",
+          "verb": "borrow",
+          "pressure": "第一道白",
+          "path": [
+            "source",
+            "right",
+            "lung",
+            "main"
+          ],
+          "amount": 3,
+          "mind": 2,
+          "body": 6
+        },
+        {
+          "gate": "mind",
+          "verb": "seal",
+          "pressure": "血分两行",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 4,
+          "mind": 6,
+          "body": 6
+        },
+        {
+          "gate": "break",
+          "verb": "borrow",
+          "pressure": "第二道白",
+          "path": [
+            "source",
+            "right",
+            "lung",
+            "main"
+          ],
+          "amount": 3,
+          "mind": 2,
+          "body": 4
+        },
+        {
+          "gate": "mind",
+          "verb": "rest",
+          "pressure": "少年时的潭",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 2,
+          "mind": 3,
+          "body": 1
+        }
+      ]
+    },
+    {
+      "proof": {
+        "id": 3,
+        "days": 3,
+        "rerouteDay": 1,
+        "route": "force",
+        "title": "燃血破关",
+        "note": "第一日惯路已断，当日改道。第三日断骨续脉，燃血自出。"
+      },
+      "steps": [
+        {
+          "gate": "break",
+          "verb": "rush",
+          "pressure": "石梁塌落",
+          "path": [
+            "source",
+            "right",
+            "lung",
+            "main"
+          ],
+          "amount": 3,
+          "mind": 4,
+          "body": 5
+        },
+        {
+          "gate": "mind",
+          "verb": "seal",
+          "pressure": "石下渗血",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 3,
+          "mind": 6,
+          "body": 4
+        },
+        {
+          "gate": "break",
+          "verb": "rush",
+          "pressure": "隔壁回声",
+          "path": [
+            "source",
+            "right",
+            "lung",
+            "main"
+          ],
+          "amount": 3,
+          "mind": 2,
+          "body": 0
+        }
+      ]
+    },
+    {
+      "proof": {
+        "id": 3,
+        "days": 5,
+        "rerouteDay": 1,
+        "route": "force",
+        "title": "燃血破关",
+        "note": "第一日惯路已断，当日改道。第五日断骨续脉，燃血自出。"
+      },
+      "steps": [
+        {
+          "gate": "break",
+          "verb": "rush",
+          "pressure": "石梁塌落",
+          "path": [
+            "source",
+            "right",
+            "lung",
+            "main"
+          ],
+          "amount": 3,
+          "mind": 4,
+          "body": 5
+        },
+        {
+          "gate": "mind",
+          "verb": "seal",
+          "pressure": "石下渗血",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 3,
+          "mind": 6,
+          "body": 4
+        },
+        {
+          "gate": "mind",
+          "verb": "borrow",
+          "pressure": "隔壁回声",
+          "path": [
+            "source",
+            "left",
+            "mind"
+          ],
+          "amount": 4,
+          "mind": 10,
+          "body": 1
+        },
+        {
+          "gate": "body",
+          "verb": "seal",
+          "pressure": "寒从左入",
+          "path": [
+            "source",
+            "right",
+            "body"
+          ],
+          "amount": 3,
+          "mind": 6,
+          "body": 3
+        },
+        {
+          "gate": "break",
+          "verb": "rush",
+          "pressure": "霜结衣襟",
+          "path": [
+            "source",
+            "right",
+            "lung",
+            "main"
+          ],
+          "amount": 3,
+          "mind": 2,
+          "body": 0
+        }
+      ]
+    }
+  ],
+  "sweeps": [
+    {
+      "id": 1,
+      "title": "寒潭初寂",
+      "widths": [
+        1,
+        11,
+        3,
+        4
+      ],
+      "edges": 304,
+      "completed": {
+        "guard:4": 22
+      },
+      "paddedInputs": 65536,
+      "paddedWins": 22,
+      "staticPaths": 1024,
+      "staticWins": 0,
+      "blindLostAt": 2
+    },
+    {
+      "id": 2,
+      "title": "洞府昏沉",
+      "widths": [
+        1,
+        8,
+        6,
+        4
+      ],
+      "edges": 304,
+      "completed": {
+        "cycle:4": 16
+      },
+      "paddedInputs": 65536,
+      "paddedWins": 16,
+      "staticPaths": 1024,
+      "staticWins": 0,
+      "blindLostAt": 2
+    },
+    {
+      "id": 3,
+      "title": "遗迹七日",
+      "widths": [
+        1,
+        9,
+        10,
+        83,
+        36,
+        136,
+        240
+      ],
+      "edges": 8240,
+      "completed": {
+        "force:3": 1,
+        "force:5": 1,
+        "guard:7": 3885
+      },
+      "paddedInputs": 268435456,
+      "paddedWins": 69677,
+      "staticPaths": 65536,
+      "staticWins": 0,
+      "blindLostAt": 2
+    },
+    {
+      "id": 4,
+      "title": "代徒续脉",
+      "widths": [
+        1,
+        11,
+        5,
+        5,
+        27
+      ],
+      "edges": 980,
+      "completed": {
+        "teach:5": 8244
+      },
+      "paddedInputs": 3200000,
+      "paddedWins": 8244,
+      "staticPaths": 5120,
+      "staticWins": 0,
+      "blindLostAt": 2
+    },
+    {
+      "id": 5,
+      "title": "寒潭入周天",
+      "widths": [
+        1,
+        10,
+        5,
+        13,
+        79,
+        268
+      ],
+      "edges": 6016,
+      "completed": {
+        "heal:6": 52032
+      },
+      "paddedInputs": 16777216,
+      "paddedWins": 52032,
+      "staticPaths": 16384,
+      "staticWins": 0,
+      "blindLostAt": 2
+    },
+    {
+      "id": 6,
+      "title": "借雷重塑",
+      "widths": [
+        1,
+        1,
+        8,
+        2,
+        5,
+        3
+      ],
+      "edges": 320,
+      "completed": {
+        "thunder:6": 7
+      },
+      "paddedInputs": 16777216,
+      "paddedWins": 7,
+      "staticPaths": 16384,
+      "staticWins": 0,
+      "blindLostAt": 1
+    }
+  ]
+}

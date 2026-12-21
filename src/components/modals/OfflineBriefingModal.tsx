@@ -58,13 +58,14 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
   const { diagnosis, garden } = summary;
   const hours = summary.elapsedSec / 3600;
   const duration = Number.isInteger(hours) ? hours + ' 小时' : formatDuration(summary.elapsedSec);
-  const poem = hours >= 24 ? '云过千峰，山中岁长' : hours >= 6 ? '一夜山雨，满庭新绿' : '松风入户，炉火犹温';
+  const poem = summary.elapsedSec ? '闭关所得' : '归山';
   const count = totalLongevityChests(chests);
   const choices = CHEST_FOCUS.filter(([id]) => id !== 'dao' || Object.entries(chests).some(([realm, amount]) => Number(realm) >= 8 && !!amount));
   function resume() {
     if (!closeReceipt()) return;
     if (!primary || primary.status==='complete') return;
-    if (primary.sheet) openSheet(primary.sheet);
+    if (primary.sheet==='combat:prepare' && primary.entityId) (onGuide ?? followGuide)(guideFor(primary));
+    else if (primary.sheet) openSheet(primary.sheet);
     else if (!primary.system || primary.status==='wait') openSheet('shell:story');
     else if (primary.anchor) (onGuide ?? followGuide)(guideFor(primary));
     else onNavigate(primary.system);
@@ -87,7 +88,7 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
     ['分身与宗门', income.clones + income.sect, cloneSectParts],
   ] as const).filter(([, stones]) => stones > 0);
 
-  const delta = primary?.status !== 'claim' && primary?.target.kind !== 'chapter' && diagnosis?.goalDelta && diagnosis.goalDelta.beforePct !== diagnosis.goalDelta.afterPct
+  const delta = ledgerOpen && primary?.status !== 'claim' && primary?.target.kind !== 'chapter' && diagnosis?.goalDelta && diagnosis.goalDelta.beforePct !== diagnosis.goalDelta.afterPct
     ? diagnosis.goalDelta
     : null;
   const deltaExceeded = !!delta && delta.afterPct >= 100;
@@ -109,14 +110,14 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
             <path d="M198 93 268 63 296 76 340 52V100H143Z" fill="#172f2e" />
             <path d="M212 47q33-9 76-6m-57 15q42-8 77-4m-136 23q42-11 99-8" stroke="#d4e5c5" opacity=".34" fill="none" />
           </svg>
-          <h3>{treasure?.kind === 'relic-drop' ? '新得 · '+(RELIC_MAP[treasure.id]?.name ?? '法宝') : tower ? '托管登塔 · '+tower.from+' → '+tower.to+' 层' : garden?.stopped || poem}</h3>
+          <h3>{treasure?.kind === 'relic-drop' ? '新得 · '+(RELIC_MAP[treasure.id]?.name ?? '法宝') : tower ? '登塔 · '+tower.from+' → '+tower.to+' 层' : garden?.stopped || poem}</h3>
           <dl className="letter-gains num-tabular">
             {figures.filter(([, value]) => Math.abs(value) >= .05).map(([label, value]) => (
               <div key={label}><dt><ItemMark interactive size={20} id={{灵气:'qi',灵石:'spiritStones',器魄:'relicEssence',神识:'spirit'}[label]}/>{label}</dt><dd>{value > 0 && '+'}{formatNumber(value)}</dd></div>
             ))}
           </dl>
         </section>
-        {!!summary.overflowSec && <p>另有 {formatDuration(summary.overflowSec)} 凝作岁华{summary.longevityChestsGained > 0 && '，得 ' + summary.longevityChestsGained + ' 匣'}，余时留至下次。</p>}
+        {ledgerOpen && !!summary.overflowSec && <p>另有 {formatDuration(summary.overflowSec)} 凝作岁华{summary.longevityChestsGained > 0 && '，得 ' + summary.longevityChestsGained + ' 匣'}，余时留至下次。</p>}
         <section className="return-verdict" aria-label="此刻可往">
           <header><h3>{primary ? titleFor(primary) : '自由修行'}</h3></header>
           {delta && (
@@ -158,7 +159,7 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
           ))}
         </ul>}
 
-        {count > 0 && <section className="return-chests" aria-label="岁华匣">
+        {ledgerOpen && count > 0 && <section className="return-chests" aria-label="岁华匣">
           <h3><Gift size={15} aria-hidden="true" /> 岁华匣 <span>待开 {count} 匣</span></h3>
           <div className="return-chest-row">
             <div className="return-chest-choices" role="group" aria-label="开匣倾向">
@@ -190,7 +191,7 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
             aria-controls="return-ledger-rows"
             onClick={() => setLedgerOpen((prev) => !prev)}
           >
-            <strong>收支与产出</strong>
+            <strong>收支明细{count>0?' · 待开 '+count+' 匣':''}</strong>
             <span>
               {ledgerOpen ? '收起所得' : '展开所得'}
               <ChevronDown size={15} aria-hidden="true" className="return-ledger-chevron" />
@@ -198,8 +199,8 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
           </button>
           {ledgerOpen && (
             <div id="return-ledger-rows" className="return-ledger-rows">
-              {journal.net?.map(({field,delta})=><div key={field}>
-                <span>{{qiGained:'灵气',spiritGained:'神识',spiritStonesGained:'灵石',relicEssenceGained:'器魄',timeDewGained:'凝露',daoEssenceGained:'道韵',immortalSeekTokensGained:'寻仙令',bodyTemperGained:'淬体',starDustGained:'星辉'}[field]}净变动</span>
+              {journal.net?.filter(row=>row.delta!==0).map(({field,delta})=><div key={field}>
+                <span>{{qiGained:'灵气',spiritGained:'神识',spiritStonesGained:'灵石',relicEssenceGained:'器魄',timeDewGained:'凝露',daoEssenceGained:'道韵',immortalSeekTokensGained:'寻仙令',bodyTemperGained:'淬体',starDustGained:'星辉'}[field]}</span>
                 <strong>{delta>0 && '+'}{formatNumber(delta)}</strong></div>)}
               {tower && <div>托管登塔 {tower.from} → {tower.to} 层</div>}
               {events.map((e,i)=>e.kind==='relic-spirit' && <div key={i}>{RELIC_MAP[e.id]?.name} · 温养 +{e.exp}，器灵 {e.from} → {e.to}</div>)}

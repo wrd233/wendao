@@ -1,0 +1,1269 @@
+{
+  "device": "phone",
+  "mode": "rich",
+  "chromium": "160.0.8195.19",
+  "distSHA": "aa9ac8c97275ed80790ef51e948290a5c4ebd48c830b1171f57f9df9b93d4f89",
+  "steps": [
+    {
+      "k": "import",
+      "sha": "08d3eee05eab6494367a275b40e12bf004e81687e9a09c98f8b8f45aa3250ab7",
+      "source": "one earned V21 restored into isolated origin before startup"
+    },
+    {
+      "k": "01-online",
+      "floor": 5,
+      "result": "win",
+      "ticks": 618,
+      "hp": 150,
+      "foe": 0,
+      "first": 5
+    },
+    {
+      "k": "02-offline",
+      "floor": 5,
+      "result": "win",
+      "ticks": 618,
+      "hp": 150,
+      "foe": 0,
+      "first": 5
+    },
+    {
+      "k": "network-cut-warmed-route",
+      "profile": "rich",
+      "fromServiceWorker": 145,
+      "cacheAtCut": [
+        "/assets/mount-gXQllU7y.css",
+        "/assets/index-BJfLgdER.js",
+        "/assets/mount-CEb3csZK.js",
+        "/assets/preload-helper-Bj79fh9f.js",
+        "/assets/pwa-EV_X05bd.css",
+        "/assets/pwa-BKkNnhr5.js",
+        "/assets/react-vendor-CuO_fyKJ.js",
+        "/assets/saveKey-Cmbt9HjK.js",
+        "/assets/world-data-Dp-FNArE.js",
+        "/assets/world-rules-DLrRuZNz.js",
+        "/assets/worldStore-C1nWU55Q.js",
+        "/assets/scene-stamps-B7OMDFcU.css",
+        "/assets/CombatPanel-DbJNW7QL.js",
+        "/assets/scene-combat-DHX83Ydp.css",
+        "/assets/useVisitedAssets-CxOzQIbU.js",
+        "/assets/equipment-BbFh4fiG.js",
+        "/assets/RichRuleText-jCQCnWEf.css",
+        "/assets/TowerPressure-BSTDknpJ.js",
+        "/assets/TermText-C4b8R_-a.js",
+        "/assets/glossaryEngine-Cjte5Jqm.js",
+        "/assets/Trial-BUneZYvm.css",
+        "/assets/glossary-DxHgi8Xg.js",
+        "/assets/RichRuleText-Gimk480n.js",
+        "/assets/scene-symbols-BwBQM124.js",
+        "/assets/compass-BFtU-h5N.js",
+        "/assets/SpotlightCoach-C8dDwILf.css",
+        "/assets/approach-DHXE2y5H.js",
+        "/assets/lessonProof-CdUiE9Hs.js",
+        "/assets/lootReceipt-DVJ8XiDR.js",
+        "/assets/encounter23-CKsnXiji.js",
+        "/assets/itemAvailability-CAvTgTHl.js",
+        "/assets/CombatPanel-z0lTil3a.css",
+        "/assets/workshopReads-BE2dPoLC.js",
+        "/assets/actions-CZof3T2l.js",
+        "/assets/training-BBYcAN1d.js",
+        "/assets/lives-D5AYTDld.js",
+        "/assets/BridgeView-CFSs97xl.js",
+        "/assets/Trial-Be1SNYwP.js",
+        "/assets/gearComparison-BGlFBjwl.js",
+        "/assets/gearMechanisms-CuzC2oUG.js",
+        "/assets/ItemMark-DwgXX_OW.js",
+        "/assets/SpotlightCoach-Dm7pkG3X.js",
+        "/assets/ExplorationSign-Bd4S0hQV.js",
+        "/assets/index-CWR7y-bu.js",
+        "/assets/ledger-ClzmNTEw.js",
+        "/assets/tiandaoLens-z_8dozXm.js",
+        "/assets/ghostMarketEngine-Dqg2Furi.js",
+        "/assets/Armament-D33rblhH.js",
+        "/assets/RetreatActions-Dyr4WmOm.js",
+        "/assets/x-Dou9lgou.js",
+        "/assets/RetreatActions-DNZLvR7z.css",
+        "/assets/mountainGuide-CCPvmJoy.js",
+        "/assets/journeySession-BzEj0RUR.js",
+        "/assets/chapterRewards-D4prrBLo.js",
+        "/assets/nextStep-CPwLIfFe.js",
+        "/assets/SaveModal-BFyyEZyl.js",
+        "/assets/archive-CTVyqtAo.js",
+        "/assets/trial-Bi5YNJcs.js",
+        "/assets/SaveModal-C5cdlt7K.css",
+        "/assets/soundscape-USU-JOy1.js",
+        "/assets/TowerPreparation-DzeFyX8g.js",
+        "/assets/scene-item-DP3Mj_GQ.js",
+        "/assets/BuildRibbon-Du9JeidA.js",
+        "/assets/BuildRibbon-DpXoNT3e.css",
+        "/assets/TowerForms-Cogf8ILS.js",
+        "/assets/InkDuel--EtDmCsz.js",
+        "/assets/stick-CEQIz7u5.js",
+        "/assets/stick-D2lAasPj.css",
+        "/assets/pause-7tdbfJaL.js",
+        "/assets/InkDuel-B6iuhX4z.css",
+        "/",
+        "/art/hub-mountain.webp",
+        "/art/summit/combat.webp",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp"
+      ],
+      "flightEquivalent": true
+    }
+  ],
+  "gestures": [
+    {
+      "label": "功耗",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "",
+          "x": 356,
+          "y": 32
+        }
+      ]
+    },
+    {
+      "label": "显示设置",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "声息与画质",
+          "x": 194.9921875,
+          "y": 259
+        }
+      ]
+    },
+    {
+      "label": "实际rich档",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "雅韵",
+          "x": 72.59375,
+          "y": 357.06536865234375
+        }
+      ]
+    },
+    {
+      "label": "关闭弹窗",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "×",
+          "x": 355,
+          "y": 194.03240966796875
+        }
+      ]
+    },
+    {
+      "label": "山上入塔",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "锁妖塔\n第 6 层",
+          "x": 147.21875,
+          "y": 815.609375
+        }
+      ]
+    },
+    {
+      "label": "塔图",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "第\n6\n层",
+          "x": 353.3125,
+          "y": 191.859375
+        }
+      ]
+    },
+    {
+      "label": "原第五层",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "5王",
+          "x": 85.390625,
+          "y": 695.46875
+        }
+      ]
+    },
+    {
+      "label": "塔前备战",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "备战",
+          "x": 60.546875,
+          "y": 757.859375
+        }
+      ]
+    },
+    {
+      "label": "暖已有整备页",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "调装",
+          "x": 194.9921875,
+          "y": 750.953125
+        }
+      ]
+    },
+    {
+      "label": "合卷",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "×",
+          "x": 355,
+          "y": 376.0533142089844
+        }
+      ]
+    },
+    {
+      "label": "实战第五层",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "再战此关\n托管",
+          "x": 194.9921875,
+          "y": 695.171875
+        }
+      ]
+    },
+    {
+      "label": "山上入塔",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "锁妖塔\n第 6 层",
+          "x": 147.21875,
+          "y": 815.609375
+        }
+      ]
+    },
+    {
+      "label": "塔图",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "第\n6\n层",
+          "x": 353.3125,
+          "y": 191.859375
+        }
+      ]
+    },
+    {
+      "label": "原第五层",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "5王",
+          "x": 85.390625,
+          "y": 695.46875
+        }
+      ]
+    },
+    {
+      "label": "塔前备战",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "备战",
+          "x": 60.546875,
+          "y": 757.859375
+        }
+      ]
+    },
+    {
+      "label": "暖已有整备页",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "调装",
+          "x": 194.9921875,
+          "y": 750.953125
+        }
+      ]
+    },
+    {
+      "label": "合卷",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "×",
+          "x": 355,
+          "y": 379.0677490234375
+        }
+      ]
+    },
+    {
+      "label": "实战第五层",
+      "event": [
+        {
+          "p": "touch",
+          "trusted": true,
+          "visible": "再战此关\n托管",
+          "x": 194.9921875,
+          "y": 695.171875
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "responses": [
+    [
+      "/",
+      false,
+      200
+    ],
+    [
+      "/assets/mount-gXQllU7y.css",
+      false,
+      200
+    ],
+    [
+      "/assets/index-BJfLgdER.js",
+      false,
+      200
+    ],
+    [
+      "/assets/preload-helper-Bj79fh9f.js",
+      false,
+      200
+    ],
+    [
+      "/assets/saveKey-Cmbt9HjK.js",
+      false,
+      200
+    ],
+    [
+      "/assets/mount-CEb3csZK.js",
+      false,
+      200
+    ],
+    [
+      "/assets/worldStore-C1nWU55Q.js",
+      false,
+      200
+    ],
+    [
+      "/assets/react-vendor-CuO_fyKJ.js",
+      false,
+      200
+    ],
+    [
+      "/assets/world-data-Dp-FNArE.js",
+      false,
+      200
+    ],
+    [
+      "/assets/world-rules-DLrRuZNz.js",
+      false,
+      200
+    ],
+    [
+      "/assets/RetreatActions-DNZLvR7z.css",
+      false,
+      200
+    ],
+    [
+      "/art/summit/pine-portrait.webp",
+      false,
+      200
+    ],
+    [
+      "/art/summit/cloud.webp",
+      false,
+      200
+    ],
+    [
+      "/art/summit/stone.webp",
+      false,
+      200
+    ],
+    [
+      "/art/summit/linen.webp",
+      false,
+      200
+    ],
+    [
+      "/art/summit/meridian.webp",
+      false,
+      200
+    ],
+    [
+      "/assets/Armament-D33rblhH.js",
+      false,
+      200
+    ],
+    [
+      "/assets/RetreatActions-Dyr4WmOm.js",
+      false,
+      200
+    ],
+    [
+      "/assets/x-Dou9lgou.js",
+      false,
+      200
+    ],
+    [
+      "/assets/mountainGuide-CCPvmJoy.js",
+      false,
+      200
+    ],
+    [
+      "/assets/chapterRewards-D4prrBLo.js",
+      false,
+      200
+    ],
+    [
+      "/assets/journeySession-BzEj0RUR.js",
+      false,
+      200
+    ],
+    [
+      "/assets/nextStep-CPwLIfFe.js",
+      false,
+      200
+    ],
+    [
+      "/assets/pwa-EV_X05bd.css",
+      false,
+      200
+    ],
+    [
+      "/assets/SaveModal-C5cdlt7K.css",
+      false,
+      200
+    ],
+    [
+      "/assets/soundscape-USU-JOy1.js",
+      false,
+      200
+    ],
+    [
+      "/assets/archive-CTVyqtAo.js",
+      false,
+      200
+    ],
+    [
+      "/assets/SaveModal-BFyyEZyl.js",
+      false,
+      200
+    ],
+    [
+      "/assets/pwa-BKkNnhr5.js",
+      false,
+      200
+    ],
+    [
+      "/assets/trial-Bi5YNJcs.js",
+      false,
+      200
+    ],
+    [
+      "/art/summit/tide.webp",
+      false,
+      200
+    ],
+    [
+      "/assets/scene-stamps-B7OMDFcU.css",
+      true,
+      200
+    ],
+    [
+      "/assets/scene-combat-DHX83Ydp.css",
+      true,
+      200
+    ],
+    [
+      "/assets/useVisitedAssets-CxOzQIbU.js",
+      true,
+      200
+    ],
+    [
+      "/assets/CombatPanel-DbJNW7QL.js",
+      true,
+      200
+    ],
+    [
+      "/assets/equipment-BbFh4fiG.js",
+      true,
+      200
+    ],
+    [
+      "/assets/RichRuleText-jCQCnWEf.css",
+      true,
+      200
+    ],
+    [
+      "/assets/TowerPressure-BSTDknpJ.js",
+      true,
+      200
+    ],
+    [
+      "/assets/TermText-C4b8R_-a.js",
+      true,
+      200
+    ],
+    [
+      "/assets/glossaryEngine-Cjte5Jqm.js",
+      true,
+      200
+    ],
+    [
+      "/assets/Trial-BUneZYvm.css",
+      true,
+      200
+    ],
+    [
+      "/assets/glossary-DxHgi8Xg.js",
+      true,
+      200
+    ],
+    [
+      "/assets/RichRuleText-Gimk480n.js",
+      true,
+      200
+    ],
+    [
+      "/assets/scene-symbols-BwBQM124.js",
+      true,
+      200
+    ],
+    [
+      "/assets/compass-BFtU-h5N.js",
+      true,
+      200
+    ],
+    [
+      "/assets/SpotlightCoach-C8dDwILf.css",
+      true,
+      200
+    ],
+    [
+      "/assets/approach-DHXE2y5H.js",
+      true,
+      200
+    ],
+    [
+      "/assets/lessonProof-CdUiE9Hs.js",
+      true,
+      200
+    ],
+    [
+      "/assets/lootReceipt-DVJ8XiDR.js",
+      true,
+      200
+    ],
+    [
+      "/assets/encounter23-CKsnXiji.js",
+      true,
+      200
+    ],
+    [
+      "/assets/itemAvailability-CAvTgTHl.js",
+      true,
+      200
+    ],
+    [
+      "/assets/CombatPanel-z0lTil3a.css",
+      true,
+      200
+    ],
+    [
+      "/assets/workshopReads-BE2dPoLC.js",
+      true,
+      200
+    ],
+    [
+      "/assets/actions-CZof3T2l.js",
+      true,
+      200
+    ],
+    [
+      "/assets/training-BBYcAN1d.js",
+      true,
+      200
+    ],
+    [
+      "/assets/lives-D5AYTDld.js",
+      true,
+      200
+    ],
+    [
+      "/assets/BridgeView-CFSs97xl.js",
+      true,
+      200
+    ],
+    [
+      "/assets/Trial-Be1SNYwP.js",
+      true,
+      200
+    ],
+    [
+      "/assets/gearComparison-BGlFBjwl.js",
+      true,
+      200
+    ],
+    [
+      "/assets/gearMechanisms-CuzC2oUG.js",
+      true,
+      200
+    ],
+    [
+      "/art/hub-mountain.webp",
+      true,
+      200
+    ],
+    [
+      "/assets/ItemMark-DwgXX_OW.js",
+      true,
+      200
+    ],
+    [
+      "/assets/SpotlightCoach-Dm7pkG3X.js",
+      true,
+      200
+    ],
+    [
+      "/assets/ExplorationSign-Bd4S0hQV.js",
+      true,
+      200
+    ],
+    [
+      "/assets/index-CWR7y-bu.js",
+      true,
+      200
+    ],
+    [
+      "/assets/ledger-ClzmNTEw.js",
+      true,
+      200
+    ],
+    [
+      "/assets/tiandaoLens-z_8dozXm.js",
+      true,
+      200
+    ],
+    [
+      "/assets/ghostMarketEngine-Dqg2Furi.js",
+      true,
+      200
+    ],
+    [
+      "/art/summit/combat.webp",
+      true,
+      200
+    ],
+    [
+      "/assets/BuildRibbon-DpXoNT3e.css",
+      true,
+      200
+    ],
+    [
+      "/assets/TowerPreparation-DzeFyX8g.js",
+      true,
+      200
+    ],
+    [
+      "/assets/scene-item-DP3Mj_GQ.js",
+      true,
+      200
+    ],
+    [
+      "/assets/BuildRibbon-Du9JeidA.js",
+      true,
+      200
+    ],
+    [
+      "/assets/TowerForms-Cogf8ILS.js",
+      true,
+      200
+    ],
+    [
+      "/assets/stick-D2lAasPj.css",
+      true,
+      200
+    ],
+    [
+      "/assets/InkDuel-B6iuhX4z.css",
+      true,
+      200
+    ],
+    [
+      "/assets/stick-CEQIz7u5.js",
+      true,
+      200
+    ],
+    [
+      "/assets/InkDuel--EtDmCsz.js",
+      true,
+      200
+    ],
+    [
+      "/assets/pause-7tdbfJaL.js",
+      true,
+      200
+    ],
+    [
+      "/",
+      true,
+      200
+    ],
+    [
+      "/assets/mount-gXQllU7y.css",
+      true,
+      200
+    ],
+    [
+      "/assets/index-BJfLgdER.js",
+      true,
+      200
+    ],
+    [
+      "/assets/preload-helper-Bj79fh9f.js",
+      true,
+      200
+    ],
+    [
+      "/assets/saveKey-Cmbt9HjK.js",
+      true,
+      200
+    ],
+    [
+      "/assets/mount-CEb3csZK.js",
+      true,
+      200
+    ],
+    [
+      "/assets/worldStore-C1nWU55Q.js",
+      true,
+      200
+    ],
+    [
+      "/assets/react-vendor-CuO_fyKJ.js",
+      true,
+      200
+    ],
+    [
+      "/assets/world-data-Dp-FNArE.js",
+      true,
+      200
+    ],
+    [
+      "/assets/world-rules-DLrRuZNz.js",
+      true,
+      200
+    ],
+    [
+      "/assets/RetreatActions-DNZLvR7z.css",
+      true,
+      200
+    ],
+    [
+      "/art/summit/pine-portrait.webp",
+      true,
+      200
+    ],
+    [
+      "/art/summit/cloud.webp",
+      true,
+      200
+    ],
+    [
+      "/art/summit/stone.webp",
+      true,
+      200
+    ],
+    [
+      "/art/summit/linen.webp",
+      true,
+      200
+    ],
+    [
+      "/art/summit/meridian.webp",
+      true,
+      200
+    ],
+    [
+      "/assets/Armament-D33rblhH.js",
+      true,
+      200
+    ],
+    [
+      "/assets/x-Dou9lgou.js",
+      true,
+      200
+    ],
+    [
+      "/assets/RetreatActions-Dyr4WmOm.js",
+      true,
+      200
+    ],
+    [
+      "/assets/mountainGuide-CCPvmJoy.js",
+      true,
+      200
+    ],
+    [
+      "/assets/chapterRewards-D4prrBLo.js",
+      true,
+      200
+    ],
+    [
+      "/assets/nextStep-CPwLIfFe.js",
+      true,
+      200
+    ],
+    [
+      "/assets/journeySession-BzEj0RUR.js",
+      true,
+      200
+    ],
+    [
+      "/",
+      true,
+      200
+    ],
+    [
+      "/assets/mount-gXQllU7y.css",
+      true,
+      200
+    ],
+    [
+      "/assets/saveKey-Cmbt9HjK.js",
+      true,
+      200
+    ],
+    [
+      "/assets/index-BJfLgdER.js",
+      true,
+      200
+    ],
+    [
+      "/assets/preload-helper-Bj79fh9f.js",
+      true,
+      200
+    ],
+    [
+      "/assets/mount-CEb3csZK.js",
+      true,
+      200
+    ],
+    [
+      "/assets/react-vendor-CuO_fyKJ.js",
+      true,
+      200
+    ],
+    [
+      "/assets/worldStore-C1nWU55Q.js",
+      true,
+      200
+    ],
+    [
+      "/assets/world-data-Dp-FNArE.js",
+      true,
+      200
+    ],
+    [
+      "/assets/world-rules-DLrRuZNz.js",
+      true,
+      200
+    ],
+    [
+      "/art/summit/pine-portrait.webp",
+      true,
+      200
+    ],
+    [
+      "/art/summit/cloud.webp",
+      true,
+      200
+    ],
+    [
+      "/art/summit/stone.webp",
+      true,
+      200
+    ],
+    [
+      "/art/summit/linen.webp",
+      true,
+      200
+    ],
+    [
+      "/art/summit/meridian.webp",
+      true,
+      200
+    ],
+    [
+      "/assets/RetreatActions-DNZLvR7z.css",
+      true,
+      200
+    ],
+    [
+      "/assets/Armament-D33rblhH.js",
+      true,
+      200
+    ],
+    [
+      "/assets/x-Dou9lgou.js",
+      true,
+      200
+    ],
+    [
+      "/assets/RetreatActions-Dyr4WmOm.js",
+      true,
+      200
+    ],
+    [
+      "/assets/mountainGuide-CCPvmJoy.js",
+      true,
+      200
+    ],
+    [
+      "/assets/journeySession-BzEj0RUR.js",
+      true,
+      200
+    ],
+    [
+      "/assets/chapterRewards-D4prrBLo.js",
+      true,
+      200
+    ],
+    [
+      "/assets/nextStep-CPwLIfFe.js",
+      true,
+      200
+    ],
+    [
+      "/art/hub-mountain.webp",
+      true,
+      200
+    ],
+    [
+      "/assets/scene-stamps-B7OMDFcU.css",
+      true,
+      200
+    ],
+    [
+      "/assets/scene-combat-DHX83Ydp.css",
+      true,
+      200
+    ],
+    [
+      "/assets/RichRuleText-jCQCnWEf.css",
+      true,
+      200
+    ],
+    [
+      "/assets/Trial-BUneZYvm.css",
+      true,
+      200
+    ],
+    [
+      "/assets/SpotlightCoach-C8dDwILf.css",
+      true,
+      200
+    ],
+    [
+      "/assets/CombatPanel-z0lTil3a.css",
+      true,
+      200
+    ],
+    [
+      "/assets/soundscape-USU-JOy1.js",
+      true,
+      200
+    ],
+    [
+      "/assets/equipment-BbFh4fiG.js",
+      true,
+      200
+    ],
+    [
+      "/assets/useVisitedAssets-CxOzQIbU.js",
+      true,
+      200
+    ],
+    [
+      "/assets/CombatPanel-DbJNW7QL.js",
+      true,
+      200
+    ],
+    [
+      "/assets/TowerPressure-BSTDknpJ.js",
+      true,
+      200
+    ],
+    [
+      "/assets/TermText-C4b8R_-a.js",
+      true,
+      200
+    ],
+    [
+      "/assets/glossaryEngine-Cjte5Jqm.js",
+      true,
+      200
+    ],
+    [
+      "/assets/glossary-DxHgi8Xg.js",
+      true,
+      200
+    ],
+    [
+      "/assets/RichRuleText-Gimk480n.js",
+      true,
+      200
+    ],
+    [
+      "/assets/BridgeView-CFSs97xl.js",
+      true,
+      200
+    ],
+    [
+      "/assets/scene-symbols-BwBQM124.js",
+      true,
+      200
+    ],
+    [
+      "/assets/compass-BFtU-h5N.js",
+      true,
+      200
+    ],
+    [
+      "/assets/approach-DHXE2y5H.js",
+      true,
+      200
+    ],
+    [
+      "/assets/Trial-Be1SNYwP.js",
+      true,
+      200
+    ],
+    [
+      "/assets/lessonProof-CdUiE9Hs.js",
+      true,
+      200
+    ],
+    [
+      "/assets/lootReceipt-DVJ8XiDR.js",
+      true,
+      200
+    ],
+    [
+      "/assets/encounter23-CKsnXiji.js",
+      true,
+      200
+    ],
+    [
+      "/assets/workshopReads-BE2dPoLC.js",
+      true,
+      200
+    ],
+    [
+      "/assets/training-BBYcAN1d.js",
+      true,
+      200
+    ],
+    [
+      "/assets/lives-D5AYTDld.js",
+      true,
+      200
+    ],
+    [
+      "/assets/actions-CZof3T2l.js",
+      true,
+      200
+    ],
+    [
+      "/assets/itemAvailability-CAvTgTHl.js",
+      true,
+      200
+    ],
+    [
+      "/assets/gearComparison-BGlFBjwl.js",
+      true,
+      200
+    ],
+    [
+      "/assets/gearMechanisms-CuzC2oUG.js",
+      true,
+      200
+    ],
+    [
+      "/assets/SpotlightCoach-Dm7pkG3X.js",
+      true,
+      200
+    ],
+    [
+      "/assets/ItemMark-DwgXX_OW.js",
+      true,
+      200
+    ],
+    [
+      "/assets/ExplorationSign-Bd4S0hQV.js",
+      true,
+      200
+    ],
+    [
+      "/assets/index-CWR7y-bu.js",
+      true,
+      200
+    ],
+    [
+      "/assets/ledger-ClzmNTEw.js",
+      true,
+      200
+    ],
+    [
+      "/art/summit/combat.webp",
+      true,
+      200
+    ],
+    [
+      "/assets/ghostMarketEngine-Dqg2Furi.js",
+      true,
+      200
+    ],
+    [
+      "/assets/tiandaoLens-z_8dozXm.js",
+      true,
+      200
+    ],
+    [
+      "/assets/pwa-BKkNnhr5.js",
+      true,
+      200
+    ],
+    [
+      "/assets/pwa-EV_X05bd.css",
+      true,
+      200
+    ],
+    [
+      "/assets/BuildRibbon-DpXoNT3e.css",
+      true,
+      200
+    ],
+    [
+      "/assets/TowerPreparation-DzeFyX8g.js",
+      true,
+      200
+    ],
+    [
+      "/assets/BuildRibbon-Du9JeidA.js",
+      true,
+      200
+    ],
+    [
+      "/assets/scene-item-DP3Mj_GQ.js",
+      true,
+      200
+    ],
+    [
+      "/assets/TowerForms-Cogf8ILS.js",
+      true,
+      200
+    ],
+    [
+      "/assets/stick-D2lAasPj.css",
+      true,
+      200
+    ],
+    [
+      "/assets/InkDuel-B6iuhX4z.css",
+      true,
+      200
+    ],
+    [
+      "/assets/stick-CEQIz7u5.js",
+      true,
+      200
+    ],
+    [
+      "/assets/pause-7tdbfJaL.js",
+      true,
+      200
+    ],
+    [
+      "/assets/InkDuel--EtDmCsz.js",
+      true,
+      200
+    ]
+  ],
+  "shots": [
+    [
+      "01-online",
+      "1defa6ed26e5257ef0ec30ecdb5b8495d111c293bf2d0661c58fd9c2dbd49bec"
+    ],
+    [
+      "02-offline",
+      "726292b2568b0053d905e754bdeed2613a824bbfcc80d0dac3a75fd52e9e279a"
+    ]
+  ],
+  "saves": [
+    [
+      "01-online",
+      "23fa38f0ac7f44b1d408193bcb36649973632cb58a097e2df76e630cdebecad2"
+    ],
+    [
+      "02-offline",
+      "47895d2ebadc647761a79701ac2d8cacf2819a71029eb544b026f2ec2dcb8193"
+    ]
+  ],
+  "transportMessages": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "failedRequests": [
+    [
+      true,
+      "/assets/relic_wooden_sword-iIEXNCJX.js",
+      "net::ERR_FAILED"
+    ],
+    [
+      true,
+      "/assets/relic_silk_sword-XPgjYU07.js",
+      "net::ERR_FAILED"
+    ],
+    [
+      true,
+      "/assets/relic_iron_cleaver-ComGzYtv.js",
+      "net::ERR_FAILED"
+    ]
+  ],
+  "physicalCut": {
+    "socketRefusals": [
+      "/sw.js",
+      "/sw.js"
+    ],
+    "servedDuringCut": [],
+    "sentBytes": 0
+  },
+  "ok": true
+}

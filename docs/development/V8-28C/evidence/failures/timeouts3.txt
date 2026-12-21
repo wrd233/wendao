@@ -1,0 +1,11 @@
+ FAIL  src/engine/balanceAudit.test.ts > V2.5 数值体检 > 万剑雷链 从段首托管，稳健攻破第 35 层妖王
+TestTimeoutError: Test timed out in 30000ms.
+ FAIL  src/engine/balanceAudit.test.ts > V2.5 数值体检 > 阈值两侧同斜率，丹毒、香火与高层拓印继续正增长
+TestTimeoutError: Test timed out in 5000ms.
+ FAIL  src/engine/balanceAudit.test.ts > V2.5 数值体检 > 前世道忆与阵图铭心经正常购买和兵解入口生效，复原只支付实际落位的建筑
+TestTimeoutError: Test timed out in 5000ms.
+ FAIL  src/engine/balanceAudit.test.ts > V3 终局数值体检 > 飞升前后八小时都有纳气、温养和扫荡收益，深一域还能提升闭关结算
+TestTimeoutError: Test timed out in 5000ms.
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 failed | 27 passed (31)
+   Duration  250.00s (tests 97%, import 2%, transform 1%)

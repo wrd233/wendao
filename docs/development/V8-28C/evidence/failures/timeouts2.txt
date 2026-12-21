@@ -1,0 +1,13 @@
+ FAIL  src/engine/balanceAudit.test.ts > V2.5 数值体检 > 废丹毒爆 从段首托管，稳健攻破第 30 层妖王
+ FAIL  src/engine/balanceAudit.test.ts > V2.5 数值体检 > 灵脉星轨 从段首托管，稳健攻破第 30 层妖王
+ FAIL  src/engine/balanceAudit.test.ts > V2.5 数值体检 > 万剑雷链 从段首托管，稳健攻破第 35 层妖王
+ FAIL  src/engine/balanceAudit.test.ts > V2.5 数值体检 > 焰雷神通 从段首托管，稳健攻破第 50 层妖王
+ FAIL  src/engine/balanceAudit.test.ts > V2.5 数值体检 > 宗门香火 从段首托管，稳健攻破第 50 层妖王
+TestTimeoutError: Test timed out in 30000ms.
+ FAIL  docs/development/V8-03B/offline.test.ts > 山中岁月 · 同档三路 > 金丹两小时：整段 / 十二次各十分钟存取档 / 在线每秒，含灵田、托管、铜盆、拓印与爬塔
+TestTimeoutError: Test timed out in 60000ms.
+ FAIL  src/components/sect/sectRtsDioramaInk.test.ts > 夺脉 · 山台与飞剑只读实战 > 同一场十秒混战，三档调用绘制与不绘制的引擎状态逐项相同
+TestTimeoutError: Test timed out in 20000ms.
+ Test Files  3 failed | 267 passed (270)
+      Tests  7 failed | 2483 passed (2490)
+   Duration  2293.57s (tests 79%, import 19%, transform 1%, worker 1%)

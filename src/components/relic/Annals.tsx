@@ -76,12 +76,13 @@ export function Annals({ o, replay }: { o: Piece; replay: (m: Moment) => void })
   const record = readOriginalJourney24(state, o.id);
   const [more, toggle] = useState(false);
   if (!record) return null;
+  const firstWin=record.events.find(e=>e.kind==='win');
   const events = record.events.map((e) => ({
     life: e.life,
     epoch: e.epoch,
     text: {
       acquire: source(o) || '入藏',
-      win: '同破锁妖塔第 ' + e.evidence.slice(6) + ' 层',
+      win: (firstWin===e?'初胜 · ':'')+'同破锁妖塔第 ' + e.evidence.slice(6) + ' 层',
       kill: '初斩妖敌 · 锁妖塔第 ' + e.evidence.split(':')[1] + ' 层',
       bind: '与你结下本命契',
       forge: '重定招式',
@@ -95,12 +96,18 @@ export function Annals({ o, replay }: { o: Piece; replay: (m: Moment) => void })
   const rites = record.rites.map((s, i) => ({
     life: s.life,
     epoch: null,
-    text: { breakthrough: '破境', refinery: '炼器', ascension: '飞升' }[s.kind] + ' · 第 ' + (i + 1) + ' 痕',
+    text: { breakthrough: '破境', refinery: '炼器', ascension: '飞升' }[s.kind] + ' · 第 ' + (i + 1) + ' 痕 · ' + ({open:'未决',later:'暂缓',declined:'舍弃',taken:'已取'})[s.choice],
   }));
   const rows = [...events, ...rites].sort((a, b) => a.life - b.life);
   const recent = rows.length > 3 && !more ? [rows[0], ...rows.slice(-2)] : rows;
   return (
     <>
+      {record.uses>0 && <p>出战 {record.uses} 次 · 首战层数未记。{record.firstKill?'初斩于锁妖塔第 '+record.firstKill.floor+' 层':'初斩未见记录'}</p>}
+      {record.firstRescue && <p>护主一役 · 第 {record.firstRescue.floor} 层，替你挡下致命一击。</p>}
+      {record.firstParting && <p>曾在轮回时暂别，仍留着当日的印记。</p>}
+      {record.rights.issued>0 && <p data-rights={record.rights.taken}>
+        {record.rights.taken===0?'尚未取雷':record.rights.taken===9?'九雷尽炼':'已炼 '+record.rights.taken+' 道'} · 暂缓 {record.rights.deferred} · 舍弃 {record.rights.declined} · 未决 {record.rights.open} · 入招 {record.rights.installed}
+      </p>}
       {rows.length > 0 && (
         <ol className="annals">
           {recent.map(({ life, epoch, text }, i) => (

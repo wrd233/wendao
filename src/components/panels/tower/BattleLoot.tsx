@@ -1,3 +1,4 @@
+import { BridgeView } from '../../BridgeView';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { RELIC_MAP } from '../../../data/relicsAndTechniques';
 import { getItemIdentity } from '../../../engine/itemCatalog';
@@ -16,7 +17,7 @@ function useFirstTry(floor: number) {
   const { tracking, guide, sheet } = useSceneUi();
   const { dismissed, gear } = useOpening();
   const first = useWorldStore(
-    (s) => !s.reincarnationCount && !s.ascensionCount && s.bestTowerWave === 5 && s.realmIndex <= 2,
+    (s) => !s.reincarnationCount && !s.ascensionCount && !s.towerInk.gearPractice && s.bestTowerWave === 5 && s.realmIndex <= 2,
   );
   return floor === 5 && first && !sheet && !guide && tracking === 'main' && !dismissed && !gear?.retriedTower;
 }
@@ -27,11 +28,13 @@ type Row = ReturnType<typeof compareLootLoadouts>['rows'][number];
 
 function Trial({
   row,
+  origin,
   floor,
   retry,
   close,
 }: {
   row: Row;
+  origin: string;
   floor: number;
   retry: (actual: Rematch) => void;
   close: () => void;
@@ -66,9 +69,10 @@ function Trial({
       }}
       aria-label="同层试装"
     >
-      {first && !testing && (
+      {first && (!testing || answer) && (
         <SpotlightCoach
           passive
+          reveal=".echo-head,.echo-actions,.trial-battle > p,.trial-battle > small,.trial-battle > button,.trial-reading summary"
           step={answer ? 'again' : 'compare'}
           onSkip={skip}
           selector={answer ? '[data-trial=retry]' : '.trial-reading > div'}
@@ -76,15 +80,15 @@ function Trial({
           hint={
             answer
               ? '用现在的装束再战。已领过的奖励不会重发。'
-              : '青色是所得，朱色是代价。换上或保留，都能再战。'
+              : '先看得失，拿不准就试打一场。'
           }
         />
       )}
       <p>
-        第 {floor} 层 · {answer || '试装，不会消耗原物'}
+        {answer || '尚未换装'} · {answer ? '再战第 ' + floor + ' 层' : origin}
       </p>
       <div className="echo-head">
-        <ItemMark id={showing} name={title} size={testing ? 42 : 72} interactive />
+        <ItemMark id={showing} name={title} size={testing && !answer ? 42 : 116} interactive />
         <h3>{title}</h3>
       </div>
       {view && !answer && !testing && <TrialReading view={view} />}
@@ -137,6 +141,10 @@ export function BattleLoot({ step, retry }: { step: Stopped; retry: (actual: Rem
   const items = receipt.bouts.flatMap((b) =>
     b.receipt.collection.filter((v) => v.kind !== 'codex' && v.after),
   );
+  function from(id:string) {
+    const rows = receipt?.bouts.filter(b=>b.receipt.newRelicIds.includes(id));
+    return rows?.length===1 ? '本次所得 · 第 '+rows[0].floor+' 层' : '来源未知';
+  }
   return (
     <>
       {first && !selected && recommended && (
@@ -144,6 +152,7 @@ export function BattleLoot({ step, retry }: { step: Stopped; retry: (actual: Rem
           passive
           step="new-weapon"
           onSkip={skip}
+          reveal=".trial-drops,.tf-result h3"
           title="新器入囊"
           selector="[data-try-relic][data-pick=true]"
           hint="点它看看换上后的得失。试穿时仍佩着原装。"
@@ -160,9 +169,10 @@ export function BattleLoot({ step, retry }: { step: Stopped; retry: (actual: Rem
                 data-pick={recommended === row.id}
                 onClick={() => select(row)}
               >
-                <ItemMark id={row.id} size={52} />
+                <ItemMark id={row.id} size={72} />
                 {name}
-                <small>{recommended === row.id ? '试试新招 ›' : '看得失 ›'}</small>
+                <small>{from(row.id)}</small>
+                <small>{recommended === row.id ? '比较一下 ›' : '看得失 ›'}</small>
               </button>
             ) : (
               <span key={row.id}>
@@ -182,7 +192,7 @@ export function BattleLoot({ step, retry }: { step: Stopped; retry: (actual: Rem
       )}
       {!!(gains.length || items.length) && (
         <details className="trial-gains">
-          <summary>本段已入袋 · 查看明细</summary>
+          <summary>本次所得 · 看明细</summary>
           <div className="tf-gains">
             {receipt.bouts.map((b) => (
               <small
@@ -210,7 +220,9 @@ export function BattleLoot({ step, retry }: { step: Stopped; retry: (actual: Rem
           </div>
         </details>
       )}
-      {selected && <Trial row={selected} floor={floor} retry={retry} close={() => select(undefined)} />}
+      <BridgeView q={{view:'after',floor}}/>
+      <BridgeView q={{view:'coach',floor}}/>
+      {selected && <Trial origin={from(selected.id)} row={selected} floor={floor} retry={retry} close={() => select(undefined)} />}
     </>
   );
 }

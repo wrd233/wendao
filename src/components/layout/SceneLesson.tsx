@@ -28,8 +28,9 @@ export default function SceneLesson({
     return sheet ? null : (
       <SpotlightCoach
         passive
+        reveal={activeGuide.anchor==='tower-enter'?'.vt-foe':activeGuide.anchor?.startsWith('meridian-')?'.pulse-read > span':undefined}
         step={'scene-' + activeGuide.anchor}
-        title={title}
+        title={activeGuide.anchor==="tower-enter"?"看清对手再出发":activeGuide.stepHint && activeGuide.stepHint!==activeGuide.hint ? activeGuide.hint : title}
         selector=".guide-spotlight"
         hint={receiving ? '先点接火，沿用炉中药。看到金窗再压炉。' : activeGuide.stepHint || activeGuide.hint}
         onSkip={dismissGuide}

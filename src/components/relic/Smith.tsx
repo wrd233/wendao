@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { useWorldStore } from '../../store/worldStore';
+import { forgeCost27 } from '../../engine/hunt27/encounters';
+import { ItemMark } from '../ItemMark';
+import { useState, lazy, Suspense } from 'react';
 import { isStock, stocks, ore } from '../../data/natalCraft/lifetimeGrowth/templates';
 import { HERB_MAP } from '../../data/herbs';
 import type { OriginalAction23 } from '../../store/natalCraft';
 import type { Piece } from './reading';
+const Materials=lazy(()=>import('./Routes').then(m=>({default:m.Materials})));
 export const trait = (name: string) =>
   (
     ({
@@ -39,15 +43,18 @@ export function bodyTrait(species:string,innate:string,aspect?:1|2) {
 export function Smith({ o, quote }: { o: Piece; quote: (label: string, a: OriginalAction23) => void }) {
   const [target, aim] = useState('');
   const [keep, change] = useState(true);
+  const [expanded,expand]=useState(false);
+  const state=useWorldStore();
   const { species } = o;
   if (!isStock(species)) return null;
+  const price=expanded?forgeCost27(state,species,{method:target?'directed':'field',keep:keep?'all':'special',target:target||undefined}):null;
   const material = HERB_MAP[ore[species]];
   const name = species === 'relic_wooden_sword' ? '青竹剑' : o.fullName;
   const targetName = (key:string) => species==='relic_jiuxiao_armor'
     ? aspects[species][key==='near'?0:1] : trait(key);
   const label = target ? '求「' + targetName(target) + '」' : '随炉铸造';
   return (
-    <details>
+    <details onToggle={e=>expand(e.currentTarget.open)}>
       <summary>选材另铸 · {name}</summary>
       <label>
         所求
@@ -64,9 +71,12 @@ export function Smith({ o, quote }: { o: Piece; quote: (label: string, a: Origin
         <input type="checkbox" checked={keep} onChange={(e) => change(e.target.checked)} />
         全部入袋
       </label>
-      <p>
-        灵石 {target ? 80 : 40} · {material.name} {target ? 2 : 1}。所求未必得，开炉才知先天。
-      </p>
+      {price && <>
+        <p>灵石 {price.cost.stones} · <ItemMark kind="herb" id={price.material}/> {material.name} {price.stock}/{price.cost.units} 株。开炉才知先天。</p>
+        {price.gap.stones>0 && <p>还差 {price.gap.stones} 灵石</p>}
+        {price.gap.units>0 && <p>还差 {price.gap.units} 株{material.name}</p>}
+        <Suspense fallback={null}><Materials id={price.material}/></Suspense>
+      </>}
       {!keep && <em>{target ? '保留所求及异相' : '保留异相、双生及未有的特殊先天'}，其余新坯当场化为 2 器魄。</em>}
       <button
         onClick={() =>
