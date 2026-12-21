@@ -20,12 +20,20 @@ export function awardKey23(origin?: AwardOrigin23) {
 
 /** True bodies retain the exact award key even after they leave the player's hand. */
 export function receivedAward23(state: RelicCollection, key: string) {
-  return state[K_relicLifetime]?.[K_awardReceipts]?.[K_includes](key) ||
+  const box=state[K_relicLifetime]?.custody28;
+  return !!box&&[box,box.second].some(s=>s&&s.original.source.slice(0,s.original.source.lastIndexOf(':'))===key) || state[K_relicLifetime]?.[K_awardReceipts]?.[K_includes](key) ||
     state[K_relicLifetime]?.[K_items].some(o => o[K_source][K_slice](0, o[K_source].lastIndexOf(':')) === key);
 }
 
 function hasAwardContext(state: RelicCollection): state is GameState {
   return V_equippedBySlot in state && V_reincarnationCount in state && V_sectTeaching in state;
+}
+
+export function expiredAward28(state:RelicCollection, origin?:AwardOrigin23){
+  if(!origin||!hasAwardContext(state)||typeof state.ascensionCount!=='number')return false;
+  const m=/^(\d+):(\d+):(arena|tower|sweep):([^:]+):/.exec(origin.eventKey);
+  return !!m&&(Number(m[1])!==state.ascensionCount||Number(m[2])!==state.reincarnationCount||
+    m[3]!==origin.source||m[4]!==origin.sourceId);
 }
 
 export const holdsTrueRelic = (state: Pick<GameState, 'ownedRelics' | 'phantomRelicIds'>, id: string) =>
@@ -55,7 +63,7 @@ type RelicCollection = Pick<GameState, 'ownedRelics' | 'historicalRelics' | 'rel
 
 export function collectRelics(state: RelicCollection, ids: readonly string[], origin?: AwardOrigin23): RelicCollection {
   const key = awardKey23(origin);
-  if (key && receivedAward23(state, key)) ids = [];
+  if (key && (receivedAward23(state, key)||expiredAward28(state,origin))) ids = [];
   const items = collect(ids, state[K_ownedRelics], state[K_historicalRelics], state[K_relicStars], state[K_discoveredCodex], RELIC_MAP);
   const patch = {
     [K_ownedRelics]: items.owned, [K_historicalRelics]: items[K_history], [K_relicStars]: items[K_stars], [K_discoveredCodex]: items.codex,

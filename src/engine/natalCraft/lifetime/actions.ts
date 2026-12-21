@@ -1,3 +1,5 @@
+import { exactTransfer28 } from './transfer28'
+import { seats28 } from './trail28'
 import { rememberOriginal24 } from './journal'
 import { noteMemory26 } from './memory26'
 import type { EquipmentSlot } from '../../../data/gearSets'
@@ -11,7 +13,7 @@ import { body23,inHand,projectLifetime,readLifetime,resolveOriginal } from './co
 
 export type LifeAction23={kind:'rename';id:string;name:string}|{kind:'equip';id:string;slot?:EquipmentSlot}|
  {kind:'bind'|'switch'|'release'|'renew'|'lock'|'unlock'|'carry'|'uncarry'|'epoch'|'unepoch'|'unwear'|'return'|'reshape';id:string}|
- {kind:'gift'|'lend';id:string;to:string}|{kind:'take'|'defer'|'decline'|'undo';id:string;rite:string}
+ {kind:'gift'|'lend';id:string;to:string}|{kind:'take'|'defer'|'undo';id:string;rite:string}|{kind:'decline';id:string;rite:string;final?:true}
 type Result={ok:false;reason:string}|{ok:true;patch:Partial<GameState>}
 export const choiceCandidates23={bindRealm:2,stones:2,essence:1} as const
 export function applyLifetime(s:GameState,a:LifeAction23):Result{
@@ -19,6 +21,7 @@ export function applyLifetime(s:GameState,a:LifeAction23):Result{
  if(s.tribulation||s.refiningTrial||s.ascensionTrial||s.pendingDestinyChoices.length)return no('busy')
  const b=readLifetime(s),o=resolveOriginal(b,a.id)
  if(!o)return no(b.items.filter(o=>inHand(o)&&o.species===a.id).length>1?'ambiguous-original':'missing-original')
+ const priorSeats=(a.kind==='equip'||a.kind==='unwear')?{...b.slots}:null
  const k=o.species,active=Object.values(b.slots).includes(o.id)
  if(a.kind==='return'){
   if(o.owner!=='self'||!o.holder?.startsWith('pupil:')||!s.lives?.students.some(p=>'pupil:'+p.id===o.holder))return no('no-present-borrower')
@@ -83,6 +86,7 @@ export function applyLifetime(s:GameState,a:LifeAction23):Result{
  }
  case 'reshape':{
    if(s.spiritStones<5||s.relicEssence<2)return no('materials')
+   if(!exactTransfer28(s.spiritStones,-5)||!exactTransfer28(s.relicEssence,-2))return no('unrepresentable-payment')
    const form=o.form===k?'crucible':k
    takeOff();o.form=form;delete o.installed;patch={spiritStones:s.spiritStones-5,relicEssence:s.relicEssence-2};break
  }
@@ -92,17 +96,19 @@ export function applyLifetime(s:GameState,a:LifeAction23):Result{
    if(!scar)return no('no-witness')
    if(a.kind==='undo'){
      if(scar.undo!==b.rites||!['declined','taken'].includes(scar.choice)||o.installed?.sources.includes(scar.id))return no('sealed-or-installed')
+     if(scar.choice==='taken'&&(!exactTransfer28(s.spiritStones,choiceCandidates23.stones)||!exactTransfer28(s.relicEssence,choiceCandidates23.essence)))return no('unrepresentable-payment')
      if(scar.choice==='taken')patch={spiritStones:s.spiritStones+choiceCandidates23.stones,relicEssence:s.relicEssence+choiceCandidates23.essence}
      scar.choice='open';delete scar.undo;break
    }
    if(scar.choice!=='open'&&scar.choice!=='later')return no('closed-choice')
    if(a.kind==='take'){
      if(o.form!==k||s.spiritStones<choiceCandidates23.stones||s.relicEssence<choiceCandidates23.essence)return no('materials-or-form')
+     if(!exactTransfer28(s.spiritStones,-choiceCandidates23.stones)||!exactTransfer28(s.relicEssence,-choiceCandidates23.essence))return no('unrepresentable-payment')
      scar.choice='taken';noteMemory26(o,s,'lightning',{rite:scar.id});patch={spiritStones:s.spiritStones-choiceCandidates23.stones,relicEssence:s.relicEssence-choiceCandidates23.essence}
    }else if(a.kind==='defer'){if(scar.choice==='later')return no('unchanged');scar.choice='later'}
    else scar.choice='declined'
-   scar.undo=b.rites
+   if(a.kind==='decline'&&a.final===true)delete scar.undo;else scar.undo=b.rites
  }
  }
- return {ok:true,patch:{...projectLifetime(s,b),...patch}}
+ return {ok:true,patch:{...projectLifetime(s,priorSeats?seats28(b,priorSeats,b.slots,s):b),...patch}}
 }

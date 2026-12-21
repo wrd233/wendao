@@ -16,6 +16,8 @@ import { rememberOriginal24 } from '../lifetime/journal'
 import { natalUpgradeCost,natalUpgradeUnlocked,startRelicReforge,namedReforgePricing24,canLockAffix } from '../../gearDepthEngine'
 import { startRefining } from '../../refiningEngine'
 
+import { noteTrail28 } from '../lifetime/trail28'
+import { exactTransfer28 } from '../lifetime/transfer28'
 import { trainTo26, type TargetTraining26, type TargetStep26 } from './target26'
 
 export type GrowthCommand =
@@ -29,13 +31,13 @@ export type GrowthCommand =
  | {kind:'inscribe';objectId:string;tier:'silver'|'violet'|'karmic';payment:'stones'|'karma'}
 export interface GrowthReceipt {action:GrowthCommand['kind'];target:string|null;species:string;cost:{stones:number;essence:number;spirit?:number;reforgeStones?:number;karma?:number;fragments?:number;herbs:Record<string,number>};
  steps26?:TargetStep26[];channel26?:{goal:string;before:number;after:number};
- aspect27?:1|2;trait?:string;source?:string;serial?:number;forfeited?:Original23;essenceReturned?:number;before?:number;after?:number}
+ aspect27?:1|2;trait?:string;source?:string;serial?:number;forfeited?:Original23;essenceReturned?:number;retainWhenCreditUnrepresentable?:true;before?:number;after?:number}
 export type GrowthResult26={ok:true;patch:Partial<GameState>;receipt:GrowthReceipt}|{ok:false;reason:string}
 type Result=GrowthResult26
 const reject=(reason:string):Result=>({ok:false,reason})
 const zero=():GrowthReceipt['cost']=>({stones:0,essence:0,herbs:{} as Record<string,number>})
 function wallet(s:GameState,c:GrowthReceipt['cost']){
- return c.stones<=s.spiritStones&&c.essence<=s.relicEssence&&Object.entries(c.herbs).every(([k,n])=>(s.herbs[k]??0)>=n)
+ return exactTransfer28(s.spiritStones,-c.stones)&&exactTransfer28(s.relicEssence,-c.essence)&&Object.entries(c.herbs).every(([k,n])=>exactTransfer28(s.herbs[k]??0,-n))
 }
 function paid(s:GameState,c:GrowthReceipt['cost']):Partial<GameState>{
  const herbs={...s.herbs}
@@ -58,6 +60,9 @@ function getSmith(s:GameState,b:Lifetime23,cmd:Extract<GrowthCommand,{kind:'smit
  // Reserve before peeking: even the refusal to open a full furnace must not reveal the roll.
  if(b.items.length>=384||b.seq>=1_000_000_000)return reject('collection-full')
  if(!Number.isSafeInteger(Math.floor(s.spiritStones))||!Number.isSafeInteger(s.herbs[ore[species]]))return reject('materials')
+ // Decide BEFORE the roll; neither rejection nor changing the available quote can leak which body comes next.
+ // The already reserved slot receives the paid original if a blank's automatic salvage cannot actually credit it.
+ const retainWhenFull=keep==='special'&&method!=='plain'&&!exactTransfer28(s.relicEssence,2)
  const rolled=forgeRoll(f,species,method,target),robe=species==='relic_jiuxiao_armor',aim=method==='directed'
  const dir=aim?(stocks[species] as readonly string[]).indexOf(target!)+1:0
  const trait=robe?'ordinary':rolled.trait, state=robe?{...f,n:f.n+1}:rolled.state
@@ -78,7 +83,7 @@ function getSmith(s:GameState,b:Lifetime23,cmd:Extract<GrowthCommand,{kind:'smit
  // "keep special" reserves a newly made blank as loose tempering material BEFORE it enters the inventory.
  // Only an unmarked new blank can be auto-salvaged; even a missed target's marked body is retained.
  const unfamiliar=trait!=='ordinary'&&!b.items.some(o=>body23(o)&&o.species===species&&o.innate===trait)
- const kept=aspect||method==='plain'||keep==='all'||(method==='directed'?trait===target:unfamiliar||trait==='twin')
+ const kept=retainWhenFull||aspect||method==='plain'||keep==='all'||(method==='directed'?trait===target:unfamiliar||trait==='twin')
  const source='smith:'+method+':'+state.n+proof
  const o=kept?newOriginal(b,species,source,trait):null
  if(o){if(aspect)o.aspect27=aspect;rememberOriginal24(o,s,'acquire',o.source);b.seq++;b.items.push(o)}
@@ -88,7 +93,7 @@ function getSmith(s:GameState,b:Lifetime23,cmd:Extract<GrowthCommand,{kind:'smit
   patch.historicalRelics=[...new Set([...s.historicalRelics,species])]
   patch.discoveredCodex=[...new Set([...s.discoveredCodex,RELIC_MAP[species].codexId])]
  }
- return {ok:true,patch,receipt:{action:'smith',target:o?.id??null,species,cost,trait,...(aspect&&{aspect27:aspect}),source,serial:state.n,essenceReturned:rebate}}
+ return {ok:true,patch,receipt:{action:'smith',target:o?.id??null,species,cost,trait,...(aspect&&{aspect27:aspect}),source,serial:state.n,essenceReturned:rebate,...(retainWhenFull&&{retainWhenCreditUnrepresentable:true})}}
 }
 export function sacrificeBarriers(s:GameState,b:Lifetime23,o:Original23):string[]{
  const reasons:string[]=[]
@@ -127,6 +132,7 @@ export function applyGrowth(s:GameState,cmd:GrowthCommand):Result {
      !/^smith:plain:[1-9]\d*$/.test(o.source)||o.form!==o.species||o.guardedNine||o.journal?.some(row=>row[0]!=='acquire')||
      !b.items.some(x=>x.id!==o.id&&x.species===o.species&&x.form===x.species&&body23(x)))
    return reject('protected-original')
+  if(!exactTransfer28(s.relicEssence,2))return reject('unrepresentable-payment')
   b.items=b.items.filter(x=>x.id!==o.id)
   if(b.focus?.[o.species]===o.id)delete b.focus[o.species]
   r.forfeited=structuredClone(o);r.essenceReturned=2
@@ -228,6 +234,7 @@ export function applyGrowth(s:GameState,cmd:GrowthCommand):Result {
  }
  if(!wallet(s,cost))return reject('materials')
  r.before=o[field]??0;r.after=value;o[field]=value
+ if(!cmd.kind.startsWith('allocate-'))noteTrail28(o,s,'trained',[cmd.kind,r.before,value].join(':'))
  return {ok:true,patch:{...projectLifetime(s,b),...paid(s,cost),...extra},receipt:r}
 }
 export function catalogueFit(){

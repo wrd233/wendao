@@ -180,6 +180,22 @@ export function noteAward23(before:GameState,patch:Partial<GameState>,ids:readon
   const old=a[K_length]===1?a[0]:undefined
   const source=origin&&['tower','arena','sweep'][K_includes](origin[K_source])&&typeof origin[K_sourceId]===V_string&&origin[K_sourceId][K_length]<=80&&typeof origin[K_eventKey]===V_string&&origin[K_eventKey][K_length]<=160?origin[K_source]+':'+origin[K_sourceId]+':'+origin[K_eventKey]+':'+i:'unknown'
   if(source!=='unknown'&&b[K_items].some(o=>o[K_source]===source))continue
+  // A second escrow is paid for by the actual two-object award, never offered as general inventory.
+  const pay=b.pledge28,box=b.custody28
+  if(pay&&box&&!box.second&&box.original.id===pay.first&&b.items.length===512&&
+     b.seq===pay.seq+1&&b.rev>=pay.rev&&b.rev<=pay.rev+1&&k+'|'+source===pay.keys[1]&&
+     b.items.some(x=>x.id==='r'+b.seq&&x.species+'|'+x.source===pay.keys[0])){
+   const i=b.items.findIndex(x=>x.id===pay.id),held=b.items[i]
+   if(held&&held.owner==='self'&&(held.phase==='absent'||body23(held)&&b.items.some(x=>x!==held&&x.species===held.species&&body23(x)))&&
+      !held.carryWitness&&b.contract!==held.id&&b.epochOriginal!==held.id&&!Object_values(b.slots).includes(held.id)&&
+      !Object_values(b.carry??{}).includes(held.id)&&!before.inheritedRelicIds.includes(held.species)&&
+      !before.trials.activeId&&!before.pendingRelicRoll&&!before.refiningTrial&&!before.lives?.plan.gift&&!Object_values(before.sectTeaching).some(x=>x.relicId===held.species)&&
+      !b.items.some(x=>x.study26?.lessons.some(l=>l.originId===held.id))){
+    b.items.splice(i,1);box.second={original:held,life:before.reincarnationCount+1,epoch:before.ascensionCount}
+    if(b.focus?.[held.species]===held.id)delete b.focus[held.species]
+    delete b.pledge28
+   }
+  }
   const o=newOriginal(b,k,source);b.seq++
   // The existing award source names the event; roll on family and generation, never array position,
   // lane, floor, or a minted ID. Redeeming a witnessed object above never reaches this point.

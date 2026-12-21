@@ -1,3 +1,5 @@
+import { noteTrail28 } from './trail28'
+import { readFittedBuild } from '../combat/fitted'
 import { rememberOriginal24 } from './journal'
 import { noteMemory26, type RescueWitness26 } from './memory26'
 import { Math_min, Object_values } from '../../../data/natalCraft/builtinRules';
@@ -11,6 +13,7 @@ export function recordBattleUse(before:GameState,after:GameState,originalIds:rea
  if(before[K_reincarnationCount]!==after[K_reincarnationCount]||before[K_ascensionCount]!==after[K_ascensionCount]||!originalIds[K_length])return {}
  const b=readLifetime(after),old=readLifetime(before)
  let changed=false
+ const fitted=firstKills&&before.relicLifetime?.contract?readFittedBuild(before):undefined
  const heat={...after[K_relicSpiritExp]}
  for(const id of new Set(originalIds)){
   const o=b[K_items].find(i=>i.id===id)
@@ -20,6 +23,10 @@ export function recordBattleUse(before:GameState,after:GameState,originalIds:rea
    noteMemory26(o,before,'rescue',{...fact,floor:rescue.floor});changed=true
   }
   if(!actualHit)continue
+  if(firstKills&&wonFloor===undefined)noteTrail28(o,before,'setback','tower:nonvictory')
+  // A rehearsal is never passed here. An installed source is refundable again
+  // after removing it only if the paid hand did not actually fight with it.
+  if(fitted?.objectId===id)for(const r of o.scars)if(fitted.sources.includes(r.id))delete r.undo
   if(wonFloor!==undefined)rememberOriginal24(o,before,'win','tower:'+wonFloor)
   const first=firstKills?.get(id);if(first)rememberOriginal24(o,before,'kill',first)
   o.used=Math_min(1_000_000,o.used+1);changed=true

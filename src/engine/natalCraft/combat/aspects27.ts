@@ -7,8 +7,8 @@ import {CARRIERS,type Species} from './carriers'
 import type {Shape} from './shaping'
 import type {Channel,ChannelBuild} from './trajectory'
 
-export type AspectMark27=Point & { tick:number; id:number }
-export interface FacetBeat27 {target:ArenaEnemy; from:Point; at:Point; why:string; matched:true}
+export type AspectMark27=Point & { tick:number; id:number; wound?:number }
+export interface FacetBeat27 {target:ArenaEnemy; from:Point; at:Point; why:string; matched:true; castAt?:number; wound?:number}
 const close=(a:Point,b:Point,r:number)=>distance(a,b)<=r
 export function aspectBeat27(s:ArenaState,c:Channel,b:ChannelBuild,hits:readonly ArenaHit[]):FacetBeat27|undefined {
  const p=s.player,t=s.tick,body=CARRIERS[b.species].body,second=b.aspect27===2
@@ -26,8 +26,10 @@ export function aspectBeat27(s:ArenaState,c:Channel,b:ChannelBuild,hits:readonly
  if(body==='seal'&&old&&old.tick<t){
   if(second){
    const mark=old
-   const h=s.hazards.find(h=>h.start===t&&!h.barrage&&touches(h,p)&&close(mark,h.from,2.8))
-   if(h)return release(ref(h.source),'stake-cast',old)
+   // In B the player may plant after a white telegraph appeared. The stake must still
+   // be close to its caster and lock *that very cast*, not another instant on the same enemy.
+   const h=s.hazards.find(h=>(h.start===t||s.setup.stance==='B'&&h.white&&h.start<mark.tick&&t<h.end)&&!h.barrage&&touches(h,p)&&close(mark,h.from,2.8))
+   if(h){const ev=release(ref(h.source),h.start<t?'late-stamp28':'stake-cast',old);if(ev)return {...ev,castAt:h.start}}
   }else{
    const e=ref(old.id)
    if(e&&!close(old,e,.43)&&close(old,e,3.2))return release(e,'stake-tension',old)
@@ -61,10 +63,14 @@ export function aspectBeat27(s:ArenaState,c:Channel,b:ChannelBuild,hits:readonly
  const contact=hits.find(h=>primary(h)&&ref(h.target)),e=contact&&ref(contact.target)
  if(body==='robe'){
   // A cloth intercept cannot turn into a forged thunder or pay out after its owner dies.
-  if(second&&old&&e&&old.tick<t)return release(e,'cloth-relay',old)
+  if(second&&old&&e&&old.tick<t){
+   const wound=s.setup.stance==='B'&&p.hp<p.maxHp*.5?old.wound:undefined
+   const ev=release(e,wound?'mend-seam28':'cloth-relay',old)
+   if(ev)return {...ev,wound}
+  }
   const h=hits.find(h=>h.kind==='来'&&h.source&&(second?h.actual>0:h.phase==='护'&&h.damage>h.actual))
   const who=h&&ref(h.source)
-  if(who){if(!second)return release(who,'cloth-repulse');if(!old)pin(who,p)}
+  if(who){if(!second)return release(who,'cloth-repulse');if(!old){pin(who,p);c.mark27!.wound=h!.actual}}
   return
  }
  if(!e)return

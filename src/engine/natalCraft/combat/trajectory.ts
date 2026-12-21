@@ -28,7 +28,7 @@ export interface TrailEvent {
 }
 interface Flight {
   id:number; root:number; bend:number; target:number|null; start:number; arrives:number
-  from:Point; via:Point; to:Point; radius:number; pct:number; poise:number; mechanism:string; crossed?:number; returning?:boolean; answersThreat?:boolean
+  from:Point; via:Point; to:Point; radius:number; pct:number; poise:number; mechanism:string; crossed?:number; returning?:boolean; answersThreat?:boolean;castAt?:number;wound?:number
 }
 export interface Channel {
   mark27?:AspectMark27; flights:Flight[]; log:TrailEvent[]; counter:number; last:number; reservoir:number
@@ -50,7 +50,7 @@ function emit(c:Channel,s:ArenaState,b:ChannelBuild,f:Flight,phase:TracePhase,wh
     at:freezePoint(at),...(enemy&&{enemyAt:freezePoint(enemy)}),amount,why,
     ...(impact&&(b.shape.edge==='wedge'||b.study26?.key==='iron-set'||pinsCast(b))?{pressure25:Object_freeze({poise:impact.poise,broken:impact.broken})}:{})}))
 }
-type InputBeat={target?:ArenaEnemy; from:Point; at:Point; why:string; matched:boolean; release?:number}
+type InputBeat={target?:ArenaEnemy; from:Point; at:Point; why:string; matched:boolean; release?:number;castAt?:number;wound?:number}
 function earliest(s:ArenaState,lo=-Infinity,hi=Infinity) {
   return s[K_hazards][K_filter](h=>!h.barrage&&h.end-s.tick>=lo&&h.end-s.tick<=hi&&touches(h,s[K_player]))
     .sort((a,b)=>a.end-b.end||a[K_source]-b[K_source])[0]
@@ -75,6 +75,20 @@ function beat(s:ArenaState,c:Channel,b:ChannelBuild,hits:readonly ArenaHit[]):In
         if(e&&e.hp>0&&inRange(hero,e,3.25))return packet(e,e,'close-counter27')
       }
     }else if(s.tick-hero.lastMove>=18){
+      // Already flying, approaching, within one guard's reach. Turn one bolt instead of
+      // returning damage. It spends the true guard and the mirror's ordinary cadence.
+      if(s.setup.stance==='B'&&hero.guardUntil>s.tick&&!s.hold&&ready(s,c,b)){
+        const i=s.shots.findIndex(v=>{
+          const caster=ref(v.source)
+          // Same next position and contact radius used by receive(); never take a guard for
+          // an expired projectile, a dead caster, or a close-looking shot travelling past.
+          return hero.hp>0&&v.until>s.tick+1&&caster&&caster.hp>0&&caster.spawnTick<=s.tick&&distance(caster,hero)>=3.25&&
+            distance({x:v.x+v.vx,y:v.y+v.vy},hero)<=.43
+        })
+        if(i>=0){const [v]=s.shots.splice(i,1);hero.guardUntil=s.tick;c.last=s.tick
+          const here=point(v), trace:Flight={id:0,root:++c.counter,bend:0,target:v.source,start:s.tick,arrives:s.tick,from:here,via:here,to:here,pct:0,poise:0,radius:0,mechanism:'鉴返'}
+          emit(c,s,b,trace,'pass','turned-bolt28',here,ref(v.source));return}
+      }
       const h=s.hazards.find(h=>h.start===s.tick&&!h.barrage&&distance(hero,h.from)>=3.25&&touches(h,hero))
       const e=h&&ref(h.source)
       if(h&&e&&e.hp>0)return {...packet(e,e,'held-cast27'),release:Math.max(s.tick+1,h.end-6)}
@@ -166,6 +180,13 @@ function launch(s:ArenaState,c:Channel,b:ChannelBuild,ev:InputBeat,room:number){
     if(b.study26?.key==='iron-set'){f.arrives+=21; f.pct*=.76; f.poise+=2.7*share; f.radius*=.75}
     if(pinsCast(b)){f.radius*=.72;f.poise+=2.4*share}
     if(ev.release){f.arrives=ev.release;f.answersThreat=true}
+    if(ev.castAt!==undefined)f.castAt=ev.castAt
+    if(ev.wound)f.wound=ev.wound
+    // A real, aimed drive in B exchanges its ordinary travel/damage for pressure at the
+    // contacted body's feet. Dash recovery outside this narrow window retains the old throw.
+    if(ev.why==='driven-shoulder'&&s.setup.stance==='B'&&s.tick<=s.player.dashUntil&&target&&inRange(s.player,target,2)){
+      f.arrives=s.tick+2;f.pct*=.55;f.poise+=4;emit(c,s,b,f,'pass','shoulder-set28',f.from,target)
+    }
     if(a.edge==='wedge'){const spent=f.pct*.4; f.pct-=spent; f.poise+=spent/7; f.radius*=.78}
     if(a.timing==='counterbeat'&&i===0&&target&&target.id===ev.target?.id)f.answersThreat=true
     emit(c,s,b,f,'launch',ev.why,f.from,target)
@@ -207,7 +228,7 @@ function contact(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight,continues=false)
   const anchor=target&&b[K_shape].tether?
     {x:f.to.x+clamp(target.x-f.to.x,.64),y:f.to.y+clamp(target.y-f.to.y,.64)}:f.to
   if((pinsCast(b)||b.aspect27===2&&b.species==='relic_water_mirror')&&
-    (!s.hazards.some(h=>h.source===f.target&&h.start===f.start&&h.end>s.tick)||
+    (!s.hazards.some(h=>h.source===f.target&&h.start===(f.castAt??f.start)&&h.end>s.tick)||
     b.aspect27===2&&body==='mirror'&&s.player.lastMove>=f.start)){
     emit(c,s,b,f,'miss','sealed-window-closed',anchor,target);emit(c,s,b,f,'end','seal-spent',anchor);return anchor
   }
@@ -215,13 +236,16 @@ function contact(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight,continues=false)
     // A stored blast opens at its sealed position even after its original mark leaves/dies.
     // Fixed total energy is split across the actual neighbouring bodies; no free fan multiplier.
     const cached=b.study26?.key==='gourd-cache'
-    const nearby=b.aspect27===2?(target&&target.hp>0&&inRange(anchor,target,f.radius)?[target]:[]):
+    // Only a dead sealed victim can pass its unspent capsule to a live body actually at
+    // the site. A living victim that dodged still causes a miss.
+    const spill=b.aspect27===2&&s.setup.stance==='B'&&target?.hp===0?nearest(anchor,active(s).filter(e=>inRange(anchor,e,f.radius*.8)))[0]:undefined
+    const nearby=b.aspect27===2?(target&&target.hp>0&&inRange(anchor,target,f.radius)?[target]:spill?[spill]:[]):
       nearest(anchor,active(s)[K_filter](e=>inRange(anchor,e,cached?f.radius+.72:f.radius)))[K_slice](0,cached?2:3)
     if(!nearby[K_length])emit(c,s,b,f,'miss','empty-reservoir-area',anchor,target)
     for(const [index,e] of nearby[K_entries]()){
       const coeff=nearby[K_length]===1?1:nearby[K_length]===2?[.64,.36][index]:[.54,.29,.17][index]
       const h=collide(s,e,f,anchor,coeff)
-      if(h)emit(c,s,b,{...f,[K_target]:e.id},'hit',e.id===f[K_target]?'released-at-seal':'inside-sealed-area',anchor,e,h[K_actual],h)
+      if(h)emit(c,s,b,{...f,[K_target]:e.id},'hit',e.id===f[K_target]?'released-at-seal':e===spill?'inherited-vial28':'inside-sealed-area',anchor,e,h[K_actual],h)
     }
     emit(c,s,b,f,'end','vessel-spent',anchor);return anchor
   }
@@ -230,7 +254,13 @@ function contact(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight,continues=false)
   if(reason)emit(c,s,b,f,'miss',reason,anchor,target)
   else if(target){
     // Real HP, poise, ward, kill bookkeeping and finite gear reactions in the shipped engine.
-    const hit=collide(s,target,f,anchor)
+    // A wounded robe may mend itself only after the exact live return really hits.
+    // It forgoes half of the outgoing impact, gains no HP, and cannot outgrow the
+    // actual wound, actual returned contact, or a tenth of the wearer's max HP.
+    const hit=collide(s,target,f,anchor,f.wound ? .5 : 1)
+    if(f.wound&&hit&&s.player.hp>0){const gain=Math.min(f.wound,hit.actual,Math.max(0,s.player.maxHp*.1-s.player.shield))
+      if(gain>0){s.player.shield+=gain;emit(c,s,b,f,'pass','wound-ward28',s.player,target,gain)}
+    }
     if(hit)emit(c,s,b,f,'hit',hit.broken?'broke-poise':'real-strike',anchor,target,hit[K_actual],hit)
     const native=b[K_shape][K_payload]==='native'
     if(target.hp>0&&target.role!=='王'){
@@ -249,7 +279,7 @@ function contact(s:ArenaState,c:Channel,b:ChannelBuild,f:Flight,continues=false)
     if(target.hp>0&&(locked||native&&b[K_shape].trigger==='ward')){
         // One prepared main strand may spoil its *own*, still open, parryable telegraph;
         // it cannot cancel another enemy's attack, an unavoidable barrage or the boss's red cast.
-        const h=s[K_hazards].find(h=>(!locked||h.start===f.start)&&h[K_source]===target.id && (h.white||target.role!=='王') && !h.barrage &&
+        const h=s[K_hazards].find(h=>(!locked||h.start===(f.castAt??f.start))&&h[K_source]===target.id && (h.white||target.role!=='王') && !h.barrage &&
           (locked?h.end>=s.tick:h.end-s.tick<=60) && touches(h,s[K_player]))
         if(h){s[K_hazards]=s[K_hazards][K_filter](hh=>hh!==h);c.defused++;emit(c,s,b,f,'pass','intercepted-locked-threat',h.to,target)}
     }
@@ -301,6 +331,11 @@ export function stepChannel(s:ArenaState,c:Channel,b:ChannelBuild,hits:readonly 
   }
   const kept:Flight[]=[]
   for(const f of c[K_flights]){
+    if(f.returning&&f.crossed===undefined&&b.aspect27===2&&b.species==='relic_silk_sword'&&s.setup.stance==='B'&&s.shots.length){
+      const hand=bezier(f.from,f.via,f.to,(s.tick-f.start)/(f.arrives-f.start))
+      const i=s.shots.findIndex(shot=>shot.until>s.tick&&s.enemies.some(e=>e.id===shot.source&&e.hp>0&&e.spawnTick<=s.tick)&&distance(hand,shot)<.55)
+      if(i>=0){s.shots.splice(i,1);emit(c,s,b,f,'end','silk-sheared-bolt28',hand);continue}
+    }
     cross(s,c,b,f)
     if(s.tick===f.arrives){
       if(f.returning)emit(c,s,b,f,'end',f.crossed===undefined?'empty-return':'fold-spent',f.to)

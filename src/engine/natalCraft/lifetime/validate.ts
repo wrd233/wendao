@@ -1,5 +1,6 @@
 import { Array_isArray, JSON_stringify, Number_MAX_SAFE_INTEGER, Number_isFinite, Number_isSafeInteger, Object_entries, Object_hasOwn, Object_values } from '../../../data/natalCraft/builtinRules';
 import { K_affixes, K_ascensionCount, K_ascensionTrial, K_awardReceipts, K_carryWitness, K_companion23, K_contract, K_epochOriginal, K_equippedBySlot, K_every, K_flatMap, K_history, K_holder, K_includes, K_innate, K_inscription, K_items, K_legacyRank, K_legacyRefine, K_length, K_lives, K_methods, K_mythic, K_objects, K_original23, K_originalId, K_owner, K_pendingRelicRoll, K_phase, K_rarity, K_refiningTrial, K_reincarnationCount, K_relicId, K_relicLifetime, K_shape, K_slice, K_slots, K_source, K_sources, K_species, K_spirit, K_split, K_stars, K_startsWith, K_students, K_swordSpirit, K_target, K_targetRealmIndex, K_tribulation, V_absent, V_ascension, V_breakthrough, V_inscription, V_object, V_projection, V_refinery } from '../../../data/natalCraft/compactKeys';
+import { validTrail28 } from './trail28'
 import { validJournal24 } from './journal'
 import {validMark27} from '../../treasures27/aspect'
 import { validStudy26 } from '../research/fitted26'
@@ -37,11 +38,22 @@ export function validLifetime23(s:GameState){
  if(!b)return b===undefined
  if(!optionalNat(b.worldSeed27,0xffffffff)||b.v!==1||!nat(b.seq)||!nat(b.rites)||!nat(b.rev)||!Array_isArray(b[K_items])||b[K_items][K_length]>512||
     bytes(JSON_stringify(b))>MAX_LIFETIME23_BYTES||!Array_isArray(b[K_methods])||!set(b[K_methods])||b[K_methods].some(x=>x!=='silk-tether'&&!Object_hasOwn(TECHNIQUE_MAP,x)))return false
- if(b[K_items].some(o=>!obj(o))||!set(b[K_items].map(o=>o.id)))return false
+ const c=b.custody28,t=b.retire28,p=b.pledge28,life=s[K_reincarnationCount]+1,era=s[K_ascensionCount]
+ if(c!==undefined&&(!obj(c)||c.second!==undefined&&!obj(c.second)))return false
+ if(p!==undefined&&(!obj(p)||!c||c.second||Object.keys(p).length!==6||!str(p.id,150)||p.id===p.first||
+   c.original?.id!==p.first||!nat(p.rev,1,b.rev)||!nat(p.seq,0,b.seq)||!nat(p.floor,1,9999)||
+   !Array_isArray(p.keys)||p.keys.length!==2||p.keys[0]===p.keys[1]||p.keys.some(k=>!str(k,400))||
+   !b.items.some(o=>o?.id===p.id)))return false
+ const seals=c?(c.second?[c,c.second]:[c]):[],rows=seals.length?[...b[K_items],...seals.map(v=>v.original)]:b[K_items]
+ if(seals.some((v,i)=>!obj(v)||Object.keys(v).length!==(i===0&&c?.second?4:3)||!nat(v.life,1,life)||
+   !nat(v.epoch,0,era)||!obj(v.original)||v.original.owner!=='self'||!['body','absent'].includes(v.original.phase)||
+   v.original.phase==='body'&&v.original.holder!=='self'))return false
+ if(t!==undefined&&(!obj(t)||Object.keys(t).length!==4||!str(t.id,150)||!nat(t.rev,1,b.rev)||!nat(t.life,1,life)||!nat(t.epoch,0,era)||t.rev===b.rev&&t.life===life&&t.epoch===era&&!b.items.some(x=>x?.id===t.id)))return false
+ if(rows.some(o=>!obj(o))||!set(rows.map(o=>o.id)))return false
  const pupils=[...s[K_lives]?.[K_students]??[],...s[K_lives]?.[K_history][K_flatMap](h=>h[K_students])??[]]
  const actor=(v:string)=>typeof v==='string'&&(v==='self'||(v[K_startsWith]('pupil:')&&pupils.some(p=>'pupil:'+p.id===v))||
    (v[K_startsWith]('sect:')&&s.sect.disciples.some(p=>'sect:'+p.id===v)))
- for(const o of b[K_items]){
+ for(const o of rows){
   if(!validMark27(b,o,s)||!str(o.id,150)||!species(o[K_species])||!str(o[K_innate],64)||(o[K_innate]!=='ordinary'&&!trait(o[K_species],o[K_innate]))||!str(o[K_source],256)||![o[K_species],'crucible'][K_includes](o.form)||
     !['body',V_projection,'replica',V_absent][K_includes](o[K_phase])||!actor(o[K_owner])||(o[K_holder]!==null&&!actor(o[K_holder]))||
     (o[K_phase]===V_absent)!==(o[K_holder]===null)||(!o[K_owner][K_startsWith]('pupil:')&&o[K_owner]!=='self')||
@@ -54,7 +66,7 @@ export function validLifetime23(s:GameState){
     (o[K_affixes]&&(!Array_isArray(o[K_affixes])||o[K_affixes][K_length]!==2||o[K_affixes].some(a=>!Object_hasOwn(REFORGE_AFFIXES,a.id)||!nat(a.grade,0,2))))||
     !Array_isArray(o.scars)||o.scars[K_length]>16384||o.scars.some(x=>!obj(x))||!set(o.scars.map(x=>x.id))||
     o.scars.some(x=>!nativeScar(x,s[K_reincarnationCount]+1,s[K_ascensionCount],b.rites))||
-    !validStudy26(o,s,str,nat)||!validJournal24(o,s)||!validInstall(o)||!validAfter(o,s[K_reincarnationCount]+1,s[K_ascensionCount],b.rites))return false
+    !validStudy26(o,s,str,nat)||!validJournal24(o,s)||!validTrail28(o,s)||!validInstall(o)||!validAfter(o,s[K_reincarnationCount]+1,s[K_ascensionCount],b.rites))return false
   if(/^r\d+$/.test(o.id)&&!nat(Number(o.id[K_slice](1)),1,b.seq))return false
  }
  if(b.unassignedNine!==undefined&&(!Array.isArray(b.unassignedNine)||!set(b.unassignedNine)||b.unassignedNine.some(k=>!species(k))))return false
