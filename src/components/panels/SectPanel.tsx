@@ -15,7 +15,7 @@ import { CURIO_MAP } from '../../data/curios';
 import { daoAuthorities, type REGULAR_RTS_MAPS, type RtsMapId } from '../../data/sectRts';
 import { RIVAL_BY_ID, type RtsRivalStageId } from '../../data/sectRivals';
 import { RTS_DRILLS, type RtsDrillId } from '../../data/sectRtsDrills';
-import { buildSectRtsContext, canPersonallyContestVein, hasVeinChallenge, SECT_RTS_FIRST_CLEAR, type SectRtsLaunchConfig } from '../../engine/sectRtsBridge';
+import { settleSectRts, buildSectRtsContext, canPersonallyContestVein, hasVeinChallenge, SECT_RTS_FIRST_CLEAR, type SectRtsLaunchConfig } from '../../engine/sectRtsBridge';
 import { daoTier } from '../../engine/daoLadderEngine';
 import { canStartSectTournament } from '../../engine/sectTournamentEngine';
 import type { DuelOpponent } from '../../engine/combat/duelPatterns';
@@ -114,6 +114,10 @@ export function SectPanel() {
   const defense = sheet === 'sect:defense' && invadedVein && commander
     ? buildSectRtsContext(state, commander.id, invadedVein.id, 'defense', stats, deputy) : null;
   const defenseReward = invadedVein && sectDefenseReward(state.sectDefenseWins, invadedVein.tier);
+  // Preview the pure victory patch, including any underdog bonus. Never apply it here.
+  const defenseVictory = defense && settleSectRts(state, defense, {
+    won: true, clearSec: 0, flankTriggered: false, recaptureTriggered: false,
+  });
   const firstClear = chosenVein && !state.sectRts.firstClearedVeins.includes(chosenVein.id)
     ? SECT_RTS_FIRST_CLEAR[chosenVein.id as keyof typeof REGULAR_RTS_MAPS] : null;
   const chosenDisciple =
@@ -218,7 +222,7 @@ export function SectPanel() {
           victoryStamp="镇山"
           victoryHeadline="击退外宗来犯"
           victorySubline="山门灵脉安然无恙，护宗威名远播九州。"
-          victoryBadges={['宗门奇珍', '悟道点 +1', `灵石 +${formatNumber(1400 * veinTier)}`]}
+          victoryBadges={['宗门奇珍', '悟道点 +1', `灵石 +${formatNumber(sectDefenseReward(state.sectDefenseWins, veinTier).stones)}`]}
           defeatTip="归山调整阵法、任命首席护法或强化法宝后再行迎战。"
           exitLabel="回到山门"
           onRematch={() => setActiveDefense({ ...activeDefense, runKey: runKey + 1 })}
@@ -398,7 +402,8 @@ export function SectPanel() {
             />
             <p className="sect-battle-reward">守山胜赏
               {!state.ownedCurios.includes(defenseReward.curio) && ` · 奇珍 · ${CURIO_MAP[defenseReward.curio].name}`}
-              {' · '}悟道点 +{defenseReward.points} · 灵石 +{formatNumber(defenseReward.stones)}
+              {' · '}悟道点 +{defenseReward.points}
+              {defenseVictory?.spiritStones != null && ` · 灵石 +${formatNumber(defenseVictory.spiritStones - state.spiritStones)}`}
             </p>
             <ThreeLayerRoster
               disciples={rosterForBattle}

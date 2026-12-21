@@ -5,6 +5,11 @@ import { bounded, point } from './geometry'
 import type { ArenaEnemy, ArenaState, InkFlow } from './types'
 
 /** No game save fields: the procession only lives for this one battle. */
+function wavesFor(floor: number) {
+  if (floor <= 3) return 2
+  return floor > 20 || (floor > 4 && floor % 5 === 4) ? 4 : 3
+}
+
 export function newFlow(setup: InkSetup): InkFlow {
   const m = setup[K_mechanisms]
   const modern = m !== undefined
@@ -21,7 +26,7 @@ export function newFlow(setup: InkSetup): InkFlow {
   const opening = !modern || setup[K_floor] % 5 === 1 ? 0 : (setup[K_carryMomentum] ?? 0)
   return {
     [K_momentum]: opening, opening, streak: 0, bestStreak: 0, kills: 0, picked: 0,
-    wave: 1, waves: modern && !setup[K_enemy].boss ? 4 : 1, beads: [],
+    wave: 1, waves: modern && !setup[K_enemy].boss ? wavesFor(setup.floor) : 1, beads: [],
     lastKill: -1000, earned: 0, pickTone: 0,
     roots: [], bursts: [], clouds: [], echoAt: 0, splitAt: 0, stormAt: 0,
     contactMistAt: 0, triggerAt: 0, [K_fragmentCrit]: 0, burstAt: 0,
@@ -32,41 +37,56 @@ export function newFlow(setup: InkSetup): InkFlow {
 
 const weighting = { 追: 4, 挡: 7, 射: 3, 王: 1 } as const
 const reinforcement = ['追', '追', '射', '追', '挡', '追', '射', '追', '挡', '追'] as const
+const fanAngles = [-.32, .32, 0, 0, .74, -.74]
 const creature = { 追: 0, 挡: 1, 射: 2 } as const
 const baseName = { 追: '疾影妖狼', 挡: '玄甲盾妖', 射: '朱焰妖师' } as const
 
-/** The 812 atlas still decides the vanguard. Wings arrive in narrow files, then
+/** From floor 21 the 812 atlas still decides the vanguard. Wings arrive in narrow files, then
  * converge from opposite banks. All bodies share ONE health pool in 1/10⁴ HP.
  * Schedule once per floor; there is no per-frame seeding or random respawn. */
 export function deployTide(setup: InkSetup, line: ArenaEnemy[]) {
   if (!setup[K_mechanisms] || setup[K_enemy].boss) return line
   const place = (setup[K_floor] - 1) % 5
-  const count = 24 + 4 * place
-  const flank = setup[K_floor] % 2 ? -1 : 1
+  const floor = setup.floor
+  const waves = wavesFor(floor)
+  const count = floor <= 4 ? 6 + 2 * place : floor <= 20 ? 14 + 2 * place : 24 + 4 * place
+  const flank = floor % 2 ? -1 : 1
+  // Keep the atlas vanguard for mature tides. Smaller squads enter as a fan.
+  if (floor <= 20) line.length = 0
+  const first = line.length
   for (const e of line) {
-    e[K_spawnTick] = 0
+    e.spawnTick = 0
     e.wave = 1
-    e[K_nextCast] = 112 + 17 * e.id
-    e[K_poise] = e.maxPoise = e.role === '挡' ? 4 : 2
+    e.nextCast = 112 + 17 * e.id
+    e.poise = e.maxPoise = e.role === '挡' ? 4 : 2
   }
-  let mass = 0
-  for (const e of line) mass += weighting[e.role]
-  for (let i = 6; i < count; i++) {
-    const index = i - 6
-    const wave = Math_floor(index * 3 / (count - 6))
-    const offset = index - Math_ceil(wave * (count - 6) / 3)
-    const role = reinforcement[(offset + place + wave * 2) % reinforcement[K_length]]
-    const side = wave === 2 ? (offset % 2 ? -flank : flank) : wave === 0 ? flank : -flank
-    const lane = wave === 2 ? Math_floor(offset / 2) : offset
-    const depth = 5.15 + .54 * (lane % 3) + (role === '射' ? 1.1 : 0)
-    const row = ((lane % 5) - 2) * .92 + (lane >= 5 ? .42 : 0)
-    const angle = (place - 1.5) * .34 + wave * .5
-    const x = depth * Math_cos(angle) - row * Math_sin(angle)
-    const y = depth * Math_sin(angle) + row * Math_cos(angle)
-    const spawnTick = 74 + 86 * wave + 5 * offset
+  const groups = waves - Number(first > 0)
+  const size = count - first
+  for (let i = first; i < count; i++) {
+    const group = Math_floor((i - first) * groups / size)
+    const offset = i - first - Math_ceil(group * size / groups)
+    const wave = first ? group : group - 1
+    const role = first ? reinforcement[(offset + place + wave * 2) % reinforcement.length]
+      : floor === 1 ? '追' : offset === 2 ? '挡' : floor >= 3 && offset === 3 ? '射' : '追'
+    const lane = first && wave === 2 ? Math_floor(offset / 2) : offset
+    let x: number, y: number
+    if (first) {
+      const side = wave === 2 ? (offset % 2 ? -flank : flank) : wave === 0 ? flank : -flank
+      const depth = 5.15 + .54 * (lane % 3) + (role === '射' ? 1.1 : 0)
+      const row = ((lane % 5) - 2) * .92 + (lane >= 5 ? .42 : 0)
+      const angle = (place - 1.5) * .34 + wave * .5
+      x = side * (depth * Math_cos(angle) - row * Math_sin(angle))
+      y = side * (depth * Math_sin(angle) + row * Math_cos(angle))
+    } else {
+      const angle = (wave + 1) * 2.1 + fanAngles[offset]
+      const range = (wave < 0 ? 2.2 : 4.1) + (role === '射' ? 2.2 : offset >= 2 ? 1.05 : 0)
+      x = range * Math_cos(angle)
+      y = range * Math_sin(angle)
+    }
+    const spawnTick = wave < 0 ? 0 : 74 + 86 * wave + (floor <= 4 ? 0 : 2 * offset)
     const poise = role === '挡' ? 4 : 2
     line.push({
-      ...bounded({ x: x * side, y: y * side }), id: i + 1,
+      ...bounded({ x, y }), id: i + 1,
       role, name: setup[K_enemy][K_creatures]?.[creature[role]] ?? baseName[role],
       [K_spawnTick]: spawnTick, wave: wave + 2,
       [K_radius]: role === '挡' ? .33 : .26,
@@ -75,8 +95,9 @@ export function deployTide(setup: InkSetup, line: ArenaEnemy[]) {
       [K_nextCast]: spawnTick + (role === '射' ? 118 : 155) + 11 * (lane % 4),
       sequence: 0,
     })
-    mass += weighting[role]
   }
+  let mass = 0
+  for (const e of line) mass += weighting[e.role]
   const quantum = Math_floor(setup[K_enemy].hp * 10000 / mass)
   let spent = 0
   for (let i = 1; i < line[K_length]; i++) {
@@ -85,6 +106,11 @@ export function deployTide(setup: InkSetup, line: ArenaEnemy[]) {
     spent += amount
   }
   line[0].hp = line[0][K_maxHp] = Math_round(setup[K_enemy].hp * 10000 - spent) / 10000
+  // The integer remainder belongs to id 1. Cancel binary addition drift
+  // on the last addend without changing a single 1/10000 HP unit.
+  let prefix = 0
+  for (let i = 0; i < count - 1; i++) prefix += line[i].hp
+  line[count - 1].hp = line[count - 1].maxHp = setup.enemy.hp - prefix
   return line
 }
 
@@ -96,7 +122,7 @@ export function waveCleared(s: ArenaState) {
   const front = s[K_enemies].find(e => e.hp > 0)
   if (!front) return true
   if (s.flow.waves === 1) return false
-  const shift = front[K_spawnTick] - s.tick - 12
+  const shift = front[K_spawnTick] - s.tick - 6
   if (shift > 0) {
     for (const e of s[K_enemies]) if (e[K_spawnTick] > s.tick) {
       e[K_spawnTick] -= shift

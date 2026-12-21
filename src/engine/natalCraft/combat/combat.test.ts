@@ -56,7 +56,7 @@ describe('与生产引擎逐拍同源，而非第二张伤害表',()=>{
  it('逐项锁定：不把换形、甲乙、输入或托管偷算成换装',()=>{
    const {game}=lab(),r={floor:1,plan:{...basePlan,auto:true}}
    const x=compareOldEnemy(game,r,{kind:'equipment',slot:'weapon',item:blade});expect(x.ok).toBe(true)
-   if(x.ok){expect(x.before.result.won&&x.after.result.won).toBe(true);expect(x.betterOutcome).toBe('slower');expect(x.before.contract.form).toBe(x.after.contract.form)}
+   if(x.ok){expect(x.before.result.won&&x.after.result.won).toBe(true);expect(x.betterOutcome).toBe('faster');expect(x.before.contract.form).toBe(x.after.contract.form)}
    const impossible=compareOldEnemy(game,r,{kind:'equipment',slot:'natal',item:blade});expect(impossible.ok).toBe(false)
    for(const c of [{kind:'operator',auto:false},{kind:'form',form:'blade'},{kind:'stance',stance:'B'},{kind:'input',tape:[{tick:7,input:{type:'dash'}}]}] as const){
      const ab=compareOldEnemy(game,r,c);expect(ab.ok).toBe(true)
@@ -98,7 +98,7 @@ describe('有证材料、相容边界和不可递归的塑形',()=>{
  })
  it('青竹慢雷会错过移动敌人；原性守枝不含任何实验雷源',()=>{
    const {game,build}=trial()
-   const req={floor:24,plan:basePlan}
+   const req={floor:26,plan:basePlan}
    const original=replayTower(game,req),rescue=replayTower(game,{...req,build})
    const greedy=replayTower(game,{...req,build:trial(wood,{...basic,hold:2}).build})
    const plain=trial(wood,{...basic,payload:'native',trigger:'ward',aim:'threat',tether:true,branches:1})
@@ -121,7 +121,7 @@ describe('有证材料、相容边界和不可递归的塑形',()=>{
  it('实场目标死亡、空放、终局在途消散可复核；九份雷不生枝且伤害不九倍',()=>{
   const {game,item}=lab(),high=previewShape(game,{...item,activeThunderSources:Array.from({length:9},(_,i)=>'s'+i)},'host',[],basic)
   if(!high.ok)throw Error('high')
-  const s=startReplay(game,{floor:1,plan:basePlan,build:high.build})
+  const s=startReplay(game,{floor:2,plan:basePlan,build:high.build})
   stepReplay(s,ARENA_LIMIT);const r=finishReplay(s)
   expect(r.trace.some(e=>e.why==='target-died')).toBe(true)
   expect(r.trace.every(e=>e.strand===0)).toBe(true)

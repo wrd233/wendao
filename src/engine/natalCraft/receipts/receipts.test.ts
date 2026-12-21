@@ -110,7 +110,7 @@ describe('native reward boundaries; no labels from names or wallet guesses',()=>
     const r=proveAbyssHerb(()=>{random.mockImplementation(seededRandom(177));storage.clear();saveSession.load();});
     expect(r.pairs.map(p=>[p.discoveryAbsent.net,p.discoveryAlreadyPresent.net,p.discoveryAbsent.basis]))
       .toEqual([[1,0,'net-only'],[1,1,'net-only'],[2,2,'random']]);
-    expect(r.pairs.every(p=>p.sameSetup && p.sameDuel && p.won && p.ticks===488)).toBe(true);
+    expect(r.pairs.every(p=>p.sameSetup && p.sameDuel && p.won && p.ticks===643)).toBe(true);
   });
 
   it('settles independent floors, revisits without treasure, distinguishes exit from battle-lost and prevents duplicate bouts',()=>{
