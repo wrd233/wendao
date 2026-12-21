@@ -152,7 +152,7 @@ function Relics({ floor, plan }: Pick<PreparationProps, 'floor' | 'plan'>) {
   const alternate = future && suited && suited !== plan.form && swordForms(future)[inkForms[suited]].learned
     ? makeHordeSetup(future, { ...plan, form: suited }, floor) : null;
   return <>
-    <h3>随身法宝 · {inventory.worn.length} 件</h3>
+    <h3>随身法宝 · {inventory.owned.length} 件（已佩 {inventory.worn.length}）</h3>
     {item && <div ref={note} className="vt-hint gf-pick" role="status">
       <strong>{item.name}</strong>
       <RelicSignature state={state} id={item.id}/>

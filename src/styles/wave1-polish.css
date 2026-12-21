@@ -4,17 +4,6 @@
   min-height: 36px;
 }
 
-.hub-resources {
-  min-height: 36px;
-}
-
-.hub-dew-chip {
-  min-height: 36px;
-  min-width: 40px;
-  padding: 0 10px;
-  margin-block: -4px;
-}
-
 .hub-circle-seal {
   width: 36px;
   height: 36px;
@@ -153,11 +142,8 @@
 
   .hub-resources {
     max-width: 100%;
-    min-height: 36px;
-    padding: 2px 8px;
-    gap: 6px;
     font-size: 0.73rem;
-    flex-wrap: wrap;
+    overflow-x: auto;
   }
 
   .hub-corner-right {

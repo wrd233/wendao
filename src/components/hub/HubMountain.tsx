@@ -438,10 +438,10 @@ export function HubMountain({
       </div>
 
       <nav className="hub-landmarks" aria-label="仙山境地">
-        {(!early || primary?.system === 'meridian' && primary.anchor !== 'dantian') && visibleLandmarks.includes('meridian') &&
+        {(!early || visibleLandmarks.includes('combat') || primary?.system === 'meridian' && primary.anchor !== 'dantian') && visibleLandmarks.includes('meridian') &&
           <button type="button" data-hub-entry="meridian" className={`hub-landmark${meridianSignal ? ' is-focus' : ''}`}
             title={meridianSignal ? `经脉气海 · ${meridianSignal.label}` : '经脉气海'}
-            style={{ '--lx': '22%', '--ly': '44%' } as CSSProperties} onClick={early && pursuit ? pursuit[2] : () => onEnterScene('meridian')}>
+            style={{ '--lx': '22%', '--ly': '44%' } as CSSProperties} onClick={early && primary?.system === 'meridian' && pursuit ? pursuit[2] : () => onEnterScene('meridian')}>
             <Peak kind="meridian" />
             <span className="hub-landmark-icon" aria-hidden="true"><Activity size={16} /></span>
             <span className="hub-landmark-name">经脉气海</span>

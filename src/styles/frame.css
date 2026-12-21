@@ -420,14 +420,10 @@ body { min-height: 0; }
 }
 
 .hub-resources {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: .55rem;
-  padding: .34rem .7rem;
-  border: 1px solid rgba(164, 206, 192, .22);
   border-radius: 999px;
-  background: var(--ink-jade-wash);
-  box-shadow: inset 0 1px 0 #f3dea318;
   color: #d6e9e1;
   font-size: .78rem;
 }
@@ -973,9 +969,7 @@ body { min-height: 0; }
   }
 
   .hub-resources {
-    padding: .26rem .56rem;
     font-size: .74rem;
-    gap: .45rem;
   }
 
   .hub-circle-seal {
@@ -1186,12 +1180,10 @@ body { min-height: 0; }
   display: flex;
   width: min(92vw, 34rem);
   padding: .23rem .4rem;
-  border: 1px solid #e5b95c50;
   border-radius: .7rem;
-  background: linear-gradient(180deg, #25231df5, #0c1318fa);
-  box-shadow: 0 .45rem 1.5rem #060b0db0;
 }
 .hub-fixed-dock button {
+  white-space: nowrap;
   position: relative;
   display: grid;
   justify-items: center;

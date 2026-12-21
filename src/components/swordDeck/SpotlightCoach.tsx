@@ -24,7 +24,7 @@ interface Layout {
   tip: ReturnType<typeof placeTip>;
 }
 
-const counters = '.echo-exit,.trial-battle>small,.trial-battle>p,.echo-head,.echo-actions,.trial-drops,.trial-gains,.tf-actions,.vt-foe,.pulse-read > span,.zz h2,.zz h2 + p,.zz nav,.trial-battle h3,[data-trial],.trial-reading,.tf-result h3,[data-meter],[data-sword-intent],.wj-posture,.wj-slip-cost,.wj-slip-stats,.wj-energy,.wj-end';
+const counters = '.echo-exit,.trial-battle>small,.trial-battle>p,.echo-head,.echo-actions,.trial-drops,.trial-gains,.tf-actions,.tf-kicker,.vt-actions,.vt-forms,.vt-stances,.vt-awaken,.vt-foe,.pulse-read > span,.zz h2,.zz h2 + p,.zz nav,.trial-battle h3,[data-trial],.trial-reading,.tf-result h3,[data-meter],[data-sword-intent],.wj-posture,.wj-slip-cost,.wj-slip-stats,.wj-energy,.wj-end';
 const controls = 'button,a[href],summary,select,input,textarea,[tabindex],[role=button]';
 const bounds = (el: Element) => el.getBoundingClientRect();
 

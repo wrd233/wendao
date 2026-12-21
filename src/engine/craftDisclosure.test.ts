@@ -13,21 +13,21 @@ function novice(tier = 0): GameState {
     daoTiers: { market_tycoon: tier, cave_world: tier, alchemy_sage: tier },
   };
 }
-const noMarket = { night: false, gathering: false, seeking: false };
-const noCave = { wonders: false, blueprints: false, expansion: false, pocket: false };
+const noMarket = { appraisal: false, night: false, gathering: false, seeking: false };
+const noCave = { defense: false, wonders: false, blueprints: false, expansion: false, pocket: false };
 const noKiln = { experiments: false, advanced: false };
 
 describe('百艺逐阶披露 · 只读当前与历世证据，不写回权限', () => {
   it.each([0, 1, 2, 3, 4])('三道各自达到 %i 阶时，只出现本阶及之前的入口', tier => {
     const state = novice(tier);
-    expect(marketDisclosure(state)).toEqual({ night: tier >= 2, gathering: tier >= 3, seeking: tier >= 4 });
-    expect(caveDisclosure(state)).toEqual({ wonders: tier >= 2, blueprints: tier >= 2, expansion: tier >= 3, pocket: tier >= 3 });
+    expect(marketDisclosure(state)).toEqual({ appraisal: tier >= 2, night: tier >= 2, gathering: tier >= 3, seeking: tier >= 4 });
+    expect(caveDisclosure(state)).toEqual({ defense: tier >= 2, wonders: tier >= 2, blueprints: tier >= 2, expansion: tier >= 3, pocket: tier >= 3 });
     expect(alchemyDisclosure(state)).toEqual({ experiments: tier >= 2, advanced: tier >= 3 });
   });
 
   it('金丹灵识只点亮夜渡，炼虚只额外恢复洞天；一境不替别境升阶', () => {
     const state = { ...novice(1), realmIndex: GOLDEN_CORE_REALM_INDEX };
-    expect(marketDisclosure(state)).toEqual({ ...noMarket, night: true });
+    expect(marketDisclosure(state)).toEqual({ ...noMarket, appraisal: true, night: true });
     expect(caveDisclosure(state)).toEqual(noCave);
     expect(alchemyDisclosure(state)).toEqual(noKiln);
     expect(alchemyExperimentsUnlocked(state)).toBe(true);
@@ -67,7 +67,7 @@ describe('万宝仙坊 · 各自有据才露签', () => {
   it('鬼市旧簿与雅集青眼各自恢复，不牵连问剑', () => {
     const state = novice();
     state.bazaar.ghost = { session: 1, seed: 1, realm: 3, deals: {}, grudges: [] };
-    expect(marketDisclosure(state)).toEqual({ ...noMarket, night: true });
+    expect(marketDisclosure(state)).toEqual({ ...noMarket, appraisal: true, night: true });
     delete state.bazaar.ghost;
     state.bazaar.gathering = { session: 1, favor: { herbalist: 1 }, invitations: {}, exchanged: {}, embers: 0 };
     expect(marketDisclosure(state)).toEqual({ ...noMarket, gathering: true });
@@ -89,7 +89,7 @@ describe('万宝仙坊 · 各自有据才露签', () => {
       { sheet: 'market:up:relic' }, { sheet: 'market:up:technique' }]) {
       expect(marketDisclosure(state, route)).toEqual({ ...noMarket, seeking: true });
     }
-    expect(marketDisclosure(state, { tab: 'night' })).toEqual({ ...noMarket, night: true });
+    expect(marketDisclosure(state, { tab: 'night' })).toEqual({ ...noMarket, appraisal: true, night: true });
     expect(marketDisclosure(state, { tab: 'gathering' })).toEqual({ ...noMarket, gathering: true });
     expect(marketDisclosure(state, { guide: 'market-oddity', sheet: 'market:slot:7' })).toEqual(noMarket);
     expect(marketDisclosure(state, { sheet: 'market:wish' })).toEqual(noMarket);
@@ -178,4 +178,12 @@ describe('控火丹房 · 残卷与丹劫不混', () => {
     expect(alchemyDisclosure(state, { guide: 'furnace-fierce', sheet: 'alchemy:settings' })).toEqual(noKiln);
     expect(alchemyDisclosure(state)).toEqual(noKiln);
   });
+});
+
+it('相生、旧册或指定跳转可单独显露对应小游戏', () => {
+  const state = novice();
+  for (const visit of [{ generating: true }, { history: true }, { guide: 'cave-defense' }, { sheet: 'cave:defense' }])
+    expect(caveDisclosure(state, visit)).toEqual({ ...noCave, defense: true });
+  for (const visit of [{ history: true }, { guide: 'market-appraisal' }, { sheet: 'market:appraisal' }])
+    expect(marketDisclosure(state, visit)).toEqual({ ...noMarket, appraisal: true });
 });

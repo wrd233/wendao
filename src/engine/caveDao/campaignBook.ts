@@ -113,7 +113,7 @@ function serialized<T>(write: () => T): Promise<T> {
 
 const failure = (book: CampaignBook, error: string): CampaignSettlement => ({ book, error, marks: 0, qi: 0 })
 
-type Write = (page: Page, record: CampaignRecord) => { points: number; act?: number } | string
+type Write = (page: Page, record: CampaignRecord) => { points: number; starGain?: number; act?: number } | string
 
 /** The two localStorage keys cannot commit atomically. Write the capped
  * achievement first to prevent duplicate payment, compensate on a refused
@@ -140,7 +140,9 @@ async function record(book: CampaignBook, write: Write): Promise<CampaignSettlem
       const cap = getRealmByIndex(world.realmIndex).qiCap
       // Any achievement with headroom pays at least one even at the
       // starting 220-qi cap. Neither a full tank nor a repeat is banked.
-      const earned = Math.ceil(change.points * Math.min(cap / 2000, 500 * (world.realmIndex + 1) ** 2))
+      const earned = change.starGain === undefined
+        ? Math.ceil(change.points * Math.min(cap / 2000, 500 * (world.realmIndex + 1) ** 2))
+        : Math.ceil(cap * change.starGain / 200)
       const qi = Math.max(0, Math.min(Math.floor(cap - world.qi), earned))
       const packed = JSON.stringify({ ...page, check: stamp(JSON.stringify(page)) })
       if (!recover(packed, owner)) return fail(stained)
@@ -179,11 +181,15 @@ export async function settleCampaign(book: CampaignBook, game: Defense): Promise
       page.attempts++
       if (endless) return { points: recordBest(track, stage, 0, cleared) }
       if (status !== 'won') return { points: 0 }
-      const first = !track.stars[stage - 1]
+      const prior = track.stars[stage - 1]
+      const first = !prior
+      // Cumulative 2.5%, 3%, 4%. Pay only improvements, independently of marks.
+      const units = [0, 5, 6, 8]
+      const starGain = Math.max(0, units[stars] - units[prior])
       page.wins++
       const points = recordBest(track, stage, stars)
       page.act = Math.max(page.act, chapter(track))
-      return { points, act: first && stage % 2 ? (stage + 1) / 2 : undefined }
+      return { points, starGain, act: first && stage % 2 ? (stage + 1) / 2 : undefined }
     })
   } catch { return failure(book, forbidden) }
 }

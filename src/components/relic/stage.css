@@ -577,3 +577,22 @@
 .zz [data-row28] { padding:.55rem 0; border-bottom:1px solid #b5c9b826; overflow-wrap:anywhere }
 .zz [data-row28] small { display:block; color:#adcec5; margin:.25rem 0 }
 .zz [data-row28] button { min-height:42px; height:auto; white-space:normal; margin:.15rem .3rem .15rem 0 }
+
+.zz .alcove footer button { white-space: normal; min-width: 5.5em; }
+.zz .alcove footer small { line-height: 1.2; font-size: 11px; }
+.zz .relic-help { margin-top: .5rem; }
+.zz nav button { min-height: 44px; }
+@media (max-width: 700px) and (orientation: portrait) {
+  .zz nav { gap: 2px; }
+  .zz nav button { flex: 1 0 auto; min-width: 48px; padding-inline: 4px; }
+  .zz:not([data-page='归鞘']) section { align-self: stretch; }
+  .zz:not([data-page='归鞘']) .alcove footer { align-items: safe center; }
+  .zz .alcove footer button { font-size: 12px; }
+}
+@media (max-width: 700px) and (orientation: portrait) and (min-height: 720px) {
+  .zz[data-page='归鞘'] { position: relative; }
+  .zz[data-page='归鞘'] .relic-help {
+    position: absolute; top: 27%; right: 2%; display: grid;
+    background: #061317ae; border-radius: 8px;
+  }
+}

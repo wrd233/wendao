@@ -196,16 +196,10 @@
 }
 .cave-tools button[data-cave-tool][aria-pressed=true]::before { border-color: #91e1c0; }
 .cave-tools button[data-cave-entry] {
-  min-height: 54px; padding-inline: clamp(12px, 1.85vw, 24px); gap: 7px;
-  background: radial-gradient(ellipse,#7041246e 12%,transparent 75%); color: #ffe4a9;
-  font: 600 clamp(16px,1.5vw,20px)/1.45 var(--font-display); letter-spacing: .08em;
+  min-height: 44px; padding-inline: 10px; gap: 5px;
+  border: 1px solid #86c7ac55; border-radius: 8px;
+  background: #123d3966; color: #bce2ce;
 }
-.cave-tools button[data-cave-entry]::before {
-  content: ""; position: absolute; inset: 2px 0; z-index: -1;
-  background: linear-gradient(102deg, #66342094, #833a29d6 25%, #8f4a2bc7 72%, #71311f98);
-  clip-path: polygon(2% 13%, 0 9%, 36% 5%, 79% 9%, 100% 5%, 97% 23%, 98% 56%, 96% 94%, 57% 90%, 37% 95%, 4% 92%, 0 77%, 4% 70%);
-}
-.cave-tools button[data-cave-entry] { isolation: isolate; }
 .cave-tools button[data-cave-entry] svg { color: #f5d697; width: 1.25em; height: 1.25em; }
 .cave-tools button[data-cave-entry]:is(:hover,:focus-visible) { filter: brightness(1.18); }
 .cave-tools button:active { transform: translateY(1px); }

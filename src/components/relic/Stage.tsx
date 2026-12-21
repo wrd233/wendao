@@ -266,11 +266,13 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
     );
   const fresh = owned && scars.some((s) => s.choice === 'open');
   const supports = Object.hasOwn(CARRIERS, species);
+  const advanced = state.realmIndex >= 2 || !!book.contract ||
+    book.items.some(x => x.bonded || x.scars.length || x.installed || x.forge || x.form !== x.species);
   const tabs: Page[] = [
     '归鞘',
     '温养',
-    '器传',
-    ...(owned ? (['立契', '雷痕', ...(supports ? ['自由炼器' as const] : [])] as Page[]) : []),
+    ...(advanced || !owned || page === '器传' ? ['器传' as const] : []),
+    ...(advanced && owned ? (['立契', '雷痕', ...(supports ? ['自由炼器' as const] : [])] as Page[]) : []),
   ];
   return (
     <div
@@ -341,10 +343,11 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                 aria-label={identity(x) + ' ' + stateOf(x) + ' ' + source(x) + (x.locked ? ' 锁' : '')}
               >
                 <ItemMark id={x.species} name={nameOf(x)} size={26} />
-                <span>
+                <span>{nameOf(x)}</span>
+                <small>
                   {mark(x).replace(/第 (\d+) 印/, '$1印')}
                   {Object.values(book.slots).includes(x.id) ? '·佩' : x.locked ? '·锁' : ''}
-                </span>
+                </small>
               </button>
             ))}
           </footer>
@@ -471,7 +474,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                 <p>
                   {[
                     source(o),
-                    o.used > 0 ? '同行 ' + o.used + ' 次' : owned && !bound ? '尚未立契' : '',
+                    o.used > 0 ? '同行 ' + o.used + ' 次' : advanced && owned && !bound ? '尚未立契' : '',
                     scars.length ? '留痕 ' + scars.length + ' 道' : '',
                   ]
                     .filter(Boolean)
@@ -813,18 +816,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
             )}
           </>
         )}
-      </section>
-      {!deal && (
-        <nav data-local-scroll>
-          {tabs.map(
-            (t) =>
-              t !== page &&
-              !(page === '归鞘' && ((t === '温养' && worn && owned) || (t === '器传' && !owned))) && (
-                <button data-relic-tab={t} key={t} onClick={() => open(t)}>
-                  {t}
-                </button>
-              ),
-          )}
+        {!deal && <div className="relic-help">
           {owned && page !== '器传' && page !== '雷痕' && (
             <button aria-label="重看本步指引" onClick={() => teach(!coach)}>
               {coach ? '跳过' : '问道'}
@@ -838,6 +830,15 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
               详情
             </button>
           )}
+        </div>}
+      </section>
+      {!deal && (
+        <nav data-local-scroll aria-label="器物页签">
+          {tabs.map(t => (
+            <button data-relic-tab={t} aria-pressed={page === t} key={t} onClick={() => open(t)}>
+              {t}
+            </button>
+          ))}
         </nav>
       )}
     </div>

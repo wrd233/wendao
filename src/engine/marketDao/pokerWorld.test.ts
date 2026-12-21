@@ -264,8 +264,8 @@ describe('夜渡新册 · 一份账簿，两代规则', () => {
       if (n <= 3) current = await take(current, { type: 'choose', act: n as 1 | 2 | 3, choice: choices[n - 1] })
     }
     expect(current.choices).toEqual({ 1: 'sign', 2: 'wait', 3: 'coin' })
-    expect(store.getState()).toMatchObject({ spiritStones: 188, daoTiers: {} })
-    expect(parseSave(get(SAVE_KEY)!, now)!.spiritStones).toBe(188)
+    expect(store.getState()).toMatchObject({ spiritStones: 368, daoTiers: {} })
+    expect(parseSave(get(SAVE_KEY)!, now)!.spiritStones).toBe(368)
     expect(JSON.parse(get(marketKey)!).paid[9]).toEqual({ wins: 3, box: true })
   })
 

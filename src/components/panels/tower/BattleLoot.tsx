@@ -152,7 +152,7 @@ export function BattleLoot({ step, retry }: { step: Stopped; retry: (actual: Rem
           passive
           step="new-weapon"
           onSkip={skip}
-          reveal=".trial-drops,.tf-result h3"
+          reveal=".trial-drops,.tf-kicker,.tf-result h3"
           title="新器入囊"
           selector="[data-try-relic][data-pick=true]"
           hint="点它看看换上后的得失。试穿时仍佩着原装。"
@@ -192,7 +192,7 @@ export function BattleLoot({ step, retry }: { step: Stopped; retry: (actual: Rem
       )}
       {!!(gains.length || items.length) && (
         <details className="trial-gains">
-          <summary>本次所得 · 看明细</summary>
+          <summary>灵石与物品明细</summary>
           <div className="tf-gains">
             {receipt.bouts.map((b) => (
               <small

@@ -85,13 +85,13 @@ describe('山河五关 · 伴生阵谱', () => {
     expect(begun.options).toMatchObject({ cores: 2, blueprints: 3 })
     expect(begun.qi).toBe(begun.map.qi + 40)
     const receipt = await settleCampaign(book, defend(begun))
-    expect(receipt).toMatchObject({ marks: 8, act: 1, qi: 324000, error: '',
+    expect(receipt).toMatchObject({ marks: 8, act: 1, qi: 49049557, error: '',
       book: { acts: [1, 2, 3], rank: 6, marks: 52, freeStars: 3, unlocked: 2, endless: false, best: prior.best } })
     expect(JSON.parse(files.get(caveBookKey)!)).toMatchObject({ ...old, version: 2, attempts: 13, wins: 11, marks: 52 })
     expect(readCaveBook(world()).best).toEqual(prior.best)
     expect(loadBook()).toEqual(receipt.book)
     const saved = parseSave(files.get(SAVE_KEY)!, now)!
-    expect(saved.qi).toBe(324020)
+    expect(saved.qi).toBe(49049577)
     expect(saved.pocketCores).toEqual(world().pocketCores)
     expect(saved.caveGrid).toEqual(world().caveGrid)
     expect(files.get(SAVE_KEY)).not.toMatch(/campaign|endlessBest|cave-book/)
@@ -102,14 +102,14 @@ describe('山河五关 · 伴生阵谱', () => {
     const a = loadBook(), b = loadBook()
     const one = defend(beginCampaign(a, 1)), other = defend(beginCampaign(b, 1))
     const results = await Promise.all([settleCampaign(a, one), settleCampaign(a, one), settleCampaign(b, other)])
-    expect(results.map(r => r.qi)).toEqual([36000, 0, 0])
+    expect(results.map(r => r.qi)).toEqual([658905, 0, 0])
     expect(results.filter(r => !!r.error)).toHaveLength(2)
     const main = files.get(SAVE_KEY)
     const receipt = await clearFirst(loadBook())
     expect(receipt).toMatchObject({ qi: 0, marks: 0, error: '', book: { attempts: 2, wins: 2, freeStars: 3, marks: 8 } })
     expect(receipt.act).toBeUndefined()
     expect(files.get(SAVE_KEY)).toBe(main)
-    expect(world().qi).toBe(36020)
+    expect(world().qi).toBe(658925)
   })
 
   it('亮星有序，满脉和超支均拒绝，重洗免费，返还全部星数而非灵气', async () => {
@@ -161,6 +161,15 @@ describe('山河五关 · 伴生阵谱', () => {
     expect(files.get(SAVE_KEY)).toBe(before.get(SAVE_KEY))
   })
 
+  it.each([[1, 247090], [2, 164727]])('从 %i 星升到三星只发缺口，重过不再给', async (stars, qi) => {
+    const { files } = visit()
+    const campaign = { ...firstMap(), stars: [stars, 0, 0, 0, 0] }
+    const history: Page = { ...blank(identity(world())), version: 2, attempts: 1, wins: 1, marks: 5, act: 1, campaign }
+    files.set(caveBookKey, packed(history))
+    expect(await clearFirst(loadBook())).toMatchObject({ error: '', qi, marks: 3 })
+    expect(await clearFirst(loadBook())).toMatchObject({ error: '', qi: 0, marks: 0 })
+  })
+
   it('无尽失守只按已守过的历史新高记功，不把最后一潮或无尽本身当第六关', async () => {
     const { files } = visit(8)
     const campaign = { stars: [3, 3, 3, 3, 3], talents: { seal: 3, camp: 3, rune: 3, sword: 3, cannon: 3 }, endlessBest: 0 }
@@ -205,7 +214,7 @@ describe('山河五关 · 伴生阵谱', () => {
     visit(0)
     vi.spyOn(Date, 'now').mockReturnValue(now + 40000)
     const result = await clearFirst(loadBook())
-    expect(result).toMatchObject({ qi: 1, marks: 8, book: { freeStars: 3 } })
+    expect(result).toMatchObject({ qi: 9, marks: 8, book: { freeStars: 3 } })
     expect(loadBook().stars).toEqual([3, 0, 0, 0, 0])
     const cap = getRealmByIndex(2).qiCap
     for (const delta of [13.5, 0, -45]) {
