@@ -1,4 +1,4 @@
-import { Math_PI, Math_ceil, Math_cos, Math_floor, Math_max, Math_min } from '../../data/natalCraft/builtinRules';
+import { Math_sin, Math_PI, Math_ceil, Math_cos, Math_floor, Math_max, Math_min } from '../../data/natalCraft/builtinRules';
 import { K_config, K_facing, K_filter, K_formTraits, K_includes, K_lastMove, K_length, K_orbit, K_origin, K_phase, K_player, K_poise, K_radius, K_setup, K_slice, K_stance, K_sword, K_thunder, K_venom, K_venomPoint, K_venomUntil, V_manual } from '../../data/natalCraft/compactKeys';
 import { BATTLE_MOVES, type BattlePart } from './moves'
 import { cue, record, impact, skillStrike } from './exchange'
@@ -45,6 +45,9 @@ function prepare(s: ArenaState, kind: BattlePart, at: number) {
   cue(s, kind, from, to, kind === '劈' || kind === '扫' ? 3.2 : .65, at - s.tick, false, true)
 }
 
+const evolved = (s: ArenaState) =>
+  s.setup.evolutionTier === 2 && s.setup.mechanisms !== undefined && s.flow.waves > 1
+
 function sword(s: ArenaState, live: ArenaEnemy[], kind: '去' | '回') {
   if (!s[K_sword]) return []
   const { from, tip } = s[K_sword]
@@ -73,7 +76,22 @@ function sword(s: ArenaState, live: ArenaEnemy[], kind: '去' | '回') {
   }
   cue(s, kind, back ? tip : from, back ? end : tip, .65)
   if (back) s[K_sword] = undefined
-  return weighted(back ? line.reverse() : line, [100, 85, 70, 60, 55, 45])
+  const hits = weighted(back ? line.reverse() : line, [100, 85, 70, 60, 55, 45])
+  if (back && evolved(s)) {
+    const axis = toward(tip, end), span = distance(tip, from)
+    for (const sign of [-1, 1]) {
+      const angle = sign * 22 * Math_PI / 180
+      const a = Math_cos(angle), b = Math_sin(angle)
+      const edge = offset(tip, { x: axis.x*a - axis.y*b, y: axis.y*a + axis.x*b }, span)
+      cue(s, sign < 0 ? '左折影' : '右折影', tip, edge, .65, 54)
+      // Reserve main-line contacts first. The two lanes also overlap near the tip.
+      for (const foe of live) {
+        if (inLane(foe, tip, edge, .65, extra(foe)) && !hits.some(h => h.foe === foe))
+          hits.push({ foe, weight: 55 })
+      }
+    }
+  }
+  return hits
 }
 
 function slash(s: ArenaState, close: ArenaEnemy[], kind: '劈' | '扫') {
@@ -175,6 +193,10 @@ export function playForm(s: ArenaState) {
   const hits = contacts(s, kind)
   if (!'去回劈扫'[K_includes](kind)) s[K_player].aim = undefined
   if (!hits[K_length]) record(s, kind, kind + ' · 落空', { [K_phase]: '空' })
+  if (kind === '劈' && hits.length && evolved(s)) {
+    s.mountainGuard = { until: s.tick + 120, spent: false }
+    cue(s, '镇山', s.player, s.player, 1, 120)
+  }
   const pursuit: ArenaEnemy[] = []
   let relay: ArenaEnemy | undefined
   for (const { foe, weight, near, residual } of hits) {

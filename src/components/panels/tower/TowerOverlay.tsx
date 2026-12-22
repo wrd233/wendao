@@ -1,3 +1,4 @@
+import { meetsPathRequirements } from '../../../engine/attentionEngine';
 import { DefeatLesson } from './DefeatLesson';
 import { BattleLoot } from './BattleLoot';
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -21,12 +22,17 @@ interface Props {
 }
 
 function Crossing({ step, suspended, onAdvance, onLobby }: Props & { step: Stopped }) {
+  const { navigateTo, followGuide } = useSceneUi();
+  const gear = useGameStore(s => s.unlockedSystems.includes('gear'));
+  const ready = useGameStore(s => step.setup.floor === 1 && s.realmIndex === 0 && meetsPathRequirements(s));
+  const first = step.setup.floor === 1 && step.reward.newlyCleared && (gear || ready);
   const host = useRef<HTMLDivElement>(null);
   const [passage] = useState(() => new PassageClock());
   const live = useRef({ suspended, onAdvance });
   useLayoutEffect(() => { live.current = { suspended, onAdvance }; });
   useLayoutEffect(() => {
     const node = host.current!;
+    if (first) return;
     let raf = 0;
     let blurred = !document.hasFocus();
     const freeze = () => {
@@ -61,12 +67,29 @@ function Crossing({ step, suspended, onAdvance, onLobby }: Props & { step: Stopp
       window.removeEventListener('focus', focus);
       document.removeEventListener('visibilitychange', visibility);
     };
-  }, [step, passage]);
+  }, [step, passage, first]);
   const { setup: { floor }, reward: { gains, newlyCleared } } = step;
   const next = towerRegion(floor + 1);
   function stop() {
     if (!document.hidden && !suspended && !document.querySelector('dialog[open]')) onLobby(floor + 1);
   }
+  if (first) return <div className="tf-crossing" ref={host}>
+    <div className="tf-tidings" style={{animation:'none'}}>
+      <h3>第一层已破</h3>
+      <p>{gains.join('　')}</p>
+      <span>{gear ? '强化一重，再回塔试剑' : '破境入炼气圆满，再去藏剑阁强化一次'}</span>
+      <button className="ink-primary" onClick={() => {
+        if (suspended || document.hidden) return;
+        const state = useGameStore.getState();
+        onLobby(2);
+        if (!gear && state.realmIndex === 0) state.attemptBreakthrough();
+        if (useGameStore.getState().unlockedSystems.includes('gear')) navigateTo('gear');
+        else followGuide({system:'meridian',anchor:'breakthrough',hint:'破境入炼气圆满，开启藏剑阁'});
+      }}>{gear ? '去藏剑阁强化' : '破境入炼气圆满 · 去强化'}</button>
+      <button className="ink-action" onClick={() => onAdvance('pass')}>继续登第二层</button>
+      <button className="ink-action" data-tower="lobby" onClick={stop}>收招</button>
+    </div>
+  </div>;
   return <div className="tf-crossing" ref={host}>
     <div className="tf-tidings" role="status">
       <div className="tf-thread" aria-hidden="true">

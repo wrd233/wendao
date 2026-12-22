@@ -1,6 +1,6 @@
 import { Math_PI, Math_abs, Math_atan2, Math_cos, Math_floor, Math_max, Math_min, Math_round, Math_sin } from '../../data/natalCraft/builtinRules';
 import { K_actual, K_attack, K_charge, K_charge12, K_config, K_damage, K_dashUntil, K_derived, K_description, K_effects, K_enemies, K_enemy, K_execution, K_filter, K_floor, K_formTraits, K_guard, K_guardUntil, K_hazards, K_includes, K_intentStacks, K_lastHit, K_lastMove, K_length, K_manual, K_maxHp, K_mechanisms, K_mireUntil, K_moments, K_nextCast, K_openUntil, K_origin, K_perfectSpent, K_phase, K_player, K_poise, K_poisonBurst, K_radius, K_reflux, K_retaliation, K_setup, K_shape, K_shield, K_slice, K_source, K_spawnTick, K_stance, K_stars, K_start, K_style, K_tally, K_target, K_thunder, K_venom, K_venomUntil, K_witnesses, V_guard, V_manual, V_poison, V_sword, V_thunder } from '../../data/natalCraft/compactKeys';
-import { active, distance, EPS, nearest, point, primary, touches } from './geometry'
+import { active, distance, extra, inLane, offset, toward, EPS, nearest, point, primary, touches } from './geometry'
 import { resonance } from './resonance'
 import { fallen } from './tide'
 import { domainPhase, NEUTRAL } from './phases'
@@ -217,7 +217,8 @@ function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number, kind
     : s[K_config].form === '周天' ? .20 : s[K_config].form === '斩岳' && p[K_lastMove] !== s.tick
       ? formTraits?.melee[K_guard] ?? .08 : 0
   const ward = 1 - player.defense
-  const damage = rounded(power * ward * (1 - intercept))
+  const guard = s.mountainGuard && s.tick < s.mountainGuard.until ? s.mountainGuard : undefined
+  const damage = rounded(power * ward * (1 - intercept) * (guard ? .65 : 1))
   const absorbed = Math_min(p[K_shield], damage)
   const actual = Math_min(p.hp, remainder(damage, absorbed))
   // The very same fallback predicates decide an actual fatal hit and a counterfactual one.
@@ -257,6 +258,14 @@ function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number, kind
   }
   // The interception is real, but a second lethal contact in this same fixed step left no survivor.
   if(!p.hp&&s.rescue26?.tick===s.tick)delete s.rescue26
+  if (guard && !guard.spent && damage > 0 && p.hp > 0) {
+    guard.spent = true
+    const end = offset(p, toward(p, e), 4)
+    cue(s, '镇山反震', p, end, .65, 42)
+    for (const foe of active(s)) {
+      if (inLane(foe, p, end, .65, extra(foe))) sealStrike(s, foe, '反震', 65, 3)
+    }
+  }
   const retaliate = (gear?.[K_retaliation] ?? 0) + (absorbed && gear?.shieldBurst ? 1.95 : 0)
   if (p.hp > 0 && retaliate) sealStrike(s, e, '反震', 100 * retaliate)
 }

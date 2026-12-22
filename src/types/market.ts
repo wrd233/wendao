@@ -97,5 +97,5 @@ export interface DrawResultItem {
 }
 
 export interface CuratedPick {
-  optionIds: [string, string, string];
+  optionIds: [string, string, string] | [string, string];
 }

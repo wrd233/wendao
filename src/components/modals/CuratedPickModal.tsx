@@ -16,6 +16,7 @@ import { InkDialog } from './InkDialog';
 import { ItemMark } from '../ItemMark';
 import { headOrigin, type Choice } from '../arenaRewards';
 import './curated.css';
+import '../../styles/tower-pick.css';
 
 const slots = { armor:'防具', ornament:'饰品', weapon:'主兵', artifact:'法器' };
 const kinds = { codex:'图鉴', seed:'种子', blueprint:'图纸', relic:'法宝', technique:'功法' };
@@ -61,7 +62,8 @@ export function CuratedPickModal() {
   const ticket=readArenaChoice();
   if(!pick) return null;
   const {options}=previewCuratedPick(state);
-  const origin=headOrigin.get(pick);
+  const pair=options.length===2;
+  const origin=pair ? '锁妖塔 · 第三层' : headOrigin.get(pick);
   function choose(c:Choice) {
     const now=useWorldStore.getState();
     const fresh=previewCuratedOption(now,c.optionId);
@@ -74,17 +76,18 @@ export function CuratedPickModal() {
     // Deliberately return control before the next box, even for identical draws.
     closeSheet();
   }
-  return <InkDialog title="天机择宝 · 三选一" sheetId="shell:curated" wide onClose={closeSheet}
+  return <InkDialog title={pair ? '首把机制兵刃 · 二选一' : '天机择宝 · 三选一'} sheetId="shell:curated" wide onClose={closeSheet}
     eyebrow={(origin ?? '待领宝匣')+' · 共 '+(1+state.queuedCuratedPicks.length)+' 匣'}>
     <div className="pick-tools">
+      {pair ? <p>二选一，未选之兵在第 4、5 层仍有机会获得。暂缓后可在山顶「择宝」再开。</p> :
       <details><summary>如何选？</summary>
         <p>选中一件，另外两件随匣消散。法宝入藏后可到藏剑阁穿戴。暂缓后从山顶「择宝」再开，仍是这三件。</p>
         {!origin && <p>旧匣未记来处，擂台、市集等均可得匣。</p>}
-      </details>
+      </details>}
       <button className="ink-action" type="button" onClick={closeSheet}>暂缓择取</button>
     </div>
     {warning && <p role="alert">{warning}</p>}
-    <div className="pick-scroll" role="list">{options.map(c=>{
+    <div className="pick-scroll" data-pair={pair} role="list">{options.map(c=>{
       if(!c) return null;
       const item=c.availability?.identity;
       const label=item?.name ?? kinds[c.kind];
@@ -95,7 +98,9 @@ export function CuratedPickModal() {
         <div className="pick-copy">
           <small>{RANK_NAMES[c.rarity]} · {item?.slot ? slots[item.slot] : kinds[c.kind]} · {ARCHETYPE_LABEL[c.archetype]}</small>
           <h3 className="curated-card-title">{label}</h3>
-          <p>{effect(c)}</p>
+          <p>{pair ? c.targetId==='relic_silk_sword'
+            ? '高机动御剑 · 快攻穿刺，筑基解锁回剑双弧'
+            : '攻防一体斩岳 · 横扫破定，筑基解锁重劈护反' : effect(c)}</p>
           <p className="pick-gain">{gain(c)}</p>
         </div>
         <div className="pick-action">

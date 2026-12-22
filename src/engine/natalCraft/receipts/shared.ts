@@ -1,5 +1,5 @@
 import type { GameState } from '../../../types/game';
-import { CURATED_OPTION_MAP } from '../../curatedPickEngine';
+import { CURATED_OPTION_MAP, isWeaponPick } from '../../curatedPickEngine';
 import { readLootReceipt } from '../../lootReceipt';
 
 export type Snapshot = GameState & { saveEpoch?: number; saveStatus?: string };
@@ -19,8 +19,9 @@ export function queue(s: GameState) {
   return { head, directions, total: Number(head !== null) + directions.length };
 }
 export function validHead(q: ReturnType<typeof queue>) {
-  return q.head === null ? q.directions.length === 0 : q.head.length === 3 && new Set(q.head).size === 3 &&
-    q.head.every(id => Object.hasOwn(CURATED_OPTION_MAP, id));
+  if (q.head === null) return q.directions.length === 0;
+  return isWeaponPick(q.head) || (q.head.length === 3 && new Set(q.head).size === 3 &&
+    q.head.every(id => Object.prototype.propertyIsEnumerable.call(CURATED_OPTION_MAP, id)));
 }
 /** Delta reader in neutral mode. The legacy source placeholder is intentionally not exposed. */
 export function stock(before: GameState, after: GameState) {

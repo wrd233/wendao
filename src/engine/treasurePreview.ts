@@ -13,8 +13,7 @@ function noRoll(): never {
 function pickQueue(state: GameState) {
   return {
     headOptionIds: state.pendingCuratedPick ? [...state.pendingCuratedPick.optionIds] : null,
-    // A rolled head has no recorded source/direction. Deferred entries have a direction,
-    // possibly null, but no option IDs until the actual preceding award has been claimed.
+    // The tail stores random directions (including null) or a fixed tower offer.
     deferredDirections: [...state.queuedCuratedPicks],
     count: Number(!!state.pendingCuratedPick) + state.queuedCuratedPicks.length,
   };
