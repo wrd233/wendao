@@ -558,49 +558,450 @@
   .zz .edge-card .main { padding-inline: 10px; }
 }
 
-/* The rack and the action rail stay in view while the right page scrolls. */
-.armory-tools { display:flex;gap:4px;overflow-x:auto;max-width:76%; }
-.armory-tools button.ink-action { flex:none;min-height:44px;font:14px var(--font-display);padding:5px 8px }
-.gf-scene .zz[data-page][data-deal] { grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:6px 20px;padding:6px; }
-.gf-scene .zz .alcove {display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-area:1/1/4/2;gap:8px}
-.zz .portrait-wrap{position:relative;min-height:0;background:radial-gradient(ellipse,color-mix(in srgb,var(--rim) 17%,transparent),transparent 69%)}
-.zz .portrait-wrap>.ui-info{position:absolute;right:0;top:0;z-index:2;font-size:23px}
-.zz .portrait-wrap .stamp{writing-mode:horizontal-tb;top:auto;bottom:6%;right:5%;padding:5px;color:var(--ink-gold);background:var(--ink-paper);border:1px solid var(--ink-gold)}
-.zz .worn-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.zz .worn-strip button{padding:6px 0;background:var(--ink-jade-wash);font-size:13px}
-.zz .worn-strip small{font-size:12px;letter-spacing:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-.zz .ui-stats{padding:12px 0;border-block:1px solid #dfc18950;background:var(--ink-jade-wash)}
-.zz nav.ui-tabs{grid-area:1/2/2/3}
-.zz>.ui-bar{grid-area:3/2/4/3}
-.zz>.ui-bar button.ui-action{min-height:54px;padding-inline:4px;letter-spacing:0}
-.gf-scene .zz>section{grid-area:2/2/3/3;align-self:stretch;padding:4px 8px;text-align:center}
-.zz .armory-box{width:min(100%,346px);margin:0 auto 10px;padding:4px;max-height:255px;overflow:auto}
-.zz section>h2{font-size:26px;margin:0}
-.zz .armory-box+small{font-size:12px}
-.gf-scene .zz[data-page] .relic-help{position:static;display:flex;justify-content:center}
-.zz .ui-jade button{color:var(--ink-jade)}
-@media(max-width:700px){
- .gf-scene .zz[data-page][data-deal]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 34% minmax(0,1fr) auto;gap:3px;padding:0}
- .gf-scene .zz .alcove{grid-area:2/1;gap:3px}
- .gf-scene .zz>section{grid-area:3/1}
- .zz nav.ui-tabs{grid-area:1/1}
- .zz>.ui-bar{grid-area:4/1}
- .zz .ui-stats{padding:6px 0}
- .zz .armory-box{max-height:204px;max-width:294px}
- .zz .worn-strip button{padding:1px}
- .armory-tools button.ink-action{font-size:12px;padding:3px 5px}
- .armory-tools button svg,.gf-scene:has(.zz) .gf-attire>:not(.gf-count){display:none}
- .gf-scene:has(.zz) .gf-attire{justify-content:center;padding:0}
- .zz section>h2{font-size:21px}
- .gf-scene .zz[data-page='自由炼器'][data-deal=false]{grid-template-rows:auto 0 minmax(0,1fr) auto}
-}
-@media(prefers-reduced-motion:no-preference){
- .zz [data-flash=true] .portrait-wrap{animation:forge-glint .8s ease-out}
- @keyframes forge-glint{35%{filter:brightness(1.9);box-shadow:inset 0 0 70px #edbf6066}}
+/* ==========================================================================
+   V8-33B · 藏剑阁水墨展台与减法布局
+   ========================================================================== */
+.gf-scene:has(.zz) .gf-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 6px;
 }
 
-.zz .guided-quote {margin:auto;max-width:440px;padding:18px;background:var(--ink-jade-wash);border:1px solid var(--ink-gold)}
-.zz .ui-action.main:is(:hover,:focus-visible):enabled{color:var(--ink-bg);background:var(--glow-gold)}
-.zz .portrait-wrap .ui-float[role=status]{background:var(--ink-bg);color:var(--ink-gold)}
-.zz .portrait-wrap .stamp{letter-spacing:.09em;border-radius:3px;clip-path:none}
-.zz .armory-box .ui-slot>b{max-width:95%;overflow:hidden;text-overflow:ellipsis}
+.gf-scene:has(.zz) .gf-band {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.armory-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  max-width: 62%;
+  order: 2;
+}
+
+.armory-tools button.ink-action {
+  flex: none;
+  min-height: 44px;
+  padding: 4px 10px;
+  font: 13px var(--font-display);
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.armory-tools button.ink-action:hover {
+  color: #f3d799;
+  border-color: rgba(229, 185, 92, 0.24);
+  background: rgba(229, 185, 92, 0.08);
+}
+
+.gf-scene .zz[data-page][data-deal] {
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 6px 24px;
+  padding: 4px 10px 6px;
+  background: linear-gradient(90deg, transparent 0%, rgba(10, 14, 20, 0.42) 52%, rgba(12, 16, 23, 0.72) 100%);
+}
+
+.gf-scene .zz .alcove {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-area: 1 / 1 / 4 / 2;
+  gap: 8px;
+}
+
+.zz .portrait-wrap {
+  position: relative;
+  min-height: 0;
+  background: radial-gradient(ellipse at 50% 48%, color-mix(in srgb, var(--rim) 16%, transparent), transparent 66%);
+}
+
+.zz .portrait-wrap > .ui-info {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  z-index: 2;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 999px;
+  font-size: 18px;
+  background: rgba(15, 20, 27, 0.62);
+  border-color: rgba(229, 185, 92, 0.24);
+  color: #dfd2b4;
+}
+
+.zz .portrait-wrap .stamp {
+  writing-mode: horizontal-tb;
+  top: auto;
+  bottom: 5%;
+  right: 5%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  clip-path: none;
+  color: #f4d690;
+  background: rgba(16, 20, 27, 0.86);
+  border: 1px solid rgba(229, 185, 92, 0.42);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+/* 桌面四器位条：克制细金底线，不抢主视觉 */
+.zz .worn-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.zz .worn-strip button {
+  padding: 5px 4px;
+  min-height: 44px;
+  border: 1px solid rgba(229, 185, 92, 0.14);
+  border-radius: 7px;
+  background: rgba(16, 21, 28, 0.62);
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.zz .worn-strip button[aria-pressed='true'] {
+  border-color: rgba(229, 185, 92, 0.48);
+  background: rgba(229, 185, 92, 0.1);
+  color: #f4d794;
+}
+
+.zz .worn-strip small {
+  font-size: 11.5px;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.zz .ui-stats {
+  padding: 10px 8px;
+  border-block: 1px solid rgba(229, 185, 92, 0.18);
+  background: linear-gradient(90deg, transparent, rgba(20, 26, 34, 0.65) 20%, rgba(20, 26, 34, 0.65) 80%, transparent);
+}
+
+.zz nav.ui-tabs {
+  grid-area: 1 / 2 / 2 / 3;
+}
+
+.zz > .ui-bar {
+  grid-area: 3 / 2 / 4 / 3;
+  padding-inline: 2px;
+}
+
+.zz > .ui-bar button.ui-action {
+  min-height: 50px;
+  padding-inline: 10px;
+  letter-spacing: 0.06em;
+}
+
+.gf-scene .zz > section {
+  grid-area: 2 / 2 / 3 / 3;
+  align-self: stretch;
+  padding: 6px 6px 10px;
+  text-align: center;
+}
+
+/* 单行横滑器匣：只占 76px 高度，为右侧内容腾出充裕呼吸感 */
+.zz .armory-box {
+  width: 100%;
+  margin: 0 auto 10px;
+  padding: 2px 2px 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.zz .armory-box .ui-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 66px;
+  grid-template-columns: none !important;
+  justify-content: safe center;
+  gap: 8px;
+}
+
+.zz .armory-box .ui-slot {
+  width: 66px;
+  height: 66px;
+  padding: 8% 4% 26%;
+}
+
+.zz .armory-box .ui-slot > b {
+  font-size: 11px;
+  max-width: 95%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zz .stage-head {
+  margin: 2px 0 8px;
+}
+
+.zz .stage-head h2 {
+  font-size: 26px;
+  line-height: 1.3;
+  margin: 0;
+  color: #f3e0b8;
+  letter-spacing: 0.14em;
+}
+
+.zz .stage-meta {
+  margin: 3px 0 0;
+  font: 13px/1.45 var(--font-ui);
+  color: var(--ink-muted);
+}
+
+.zz .stage-note {
+  margin: 6px auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  display: inline-block;
+  font: 13px var(--font-ui);
+  color: #f5dca0;
+  background: rgba(229, 185, 92, 0.12);
+  border: 1px solid rgba(229, 185, 92, 0.28);
+}
+
+.zz .stage-wallet {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 16px;
+  margin: 4px auto 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(16, 21, 28, 0.72);
+  border: 1px solid rgba(229, 185, 92, 0.16);
+  font: 13px var(--font-ui);
+  color: var(--ink-soft);
+}
+
+.zz .stage-wallet > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zz .horizon {
+  margin-block: 10px;
+}
+
+.zz .stage-sub-actions,
+.zz .stage-jade-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 8px;
+  margin: 8px 0;
+}
+
+.zz .stage-sub-actions button {
+  min-height: 44px;
+  padding: 5px 14px;
+  border: 1px solid rgba(229, 185, 92, 0.22);
+  border-radius: 7px;
+  background: rgba(20, 26, 34, 0.68);
+  color: #e5d8bc;
+  font: 13.5px var(--font-display);
+  letter-spacing: 0.05em;
+}
+
+.zz .stage-sub-actions button:hover {
+  border-color: rgba(229, 185, 92, 0.54);
+  background: rgba(229, 185, 92, 0.1);
+  color: #f7e1b0;
+}
+
+.zz .stage-lore-line {
+  font: 13px/1.5 var(--font-ui);
+  color: var(--ink-muted);
+  margin: 6px 0;
+}
+
+/* 三阶兵形进化卡：宣纸鎏金重塑 */
+.zz .edge-card {
+  padding: 12px 14px;
+  margin-block: 6px 10px;
+  border: 1px solid rgba(229, 185, 92, 0.2);
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(229, 185, 92, 0.09), transparent 65%),
+    rgba(16, 22, 29, 0.78);
+}
+
+.zz .edge-card > small {
+  color: #d9c598;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+
+.zz .edge-card ol {
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.zz .edge-card li {
+  border-top: 2px solid rgba(212, 204, 192, 0.22);
+  padding-top: 6px;
+  color: var(--ink-muted);
+}
+
+.zz .edge-card li[aria-current='true'] {
+  color: #f6dca0;
+  border-color: var(--ink-gold);
+}
+
+.zz .edge-card span {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.gf-scene .zz[data-page] .relic-help {
+  position: static;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.gf-scene .zz[data-page] .relic-help button {
+  font-size: 13px;
+  color: var(--ink-muted);
+  border-bottom-color: rgba(229, 185, 92, 0.22);
+}
+
+.zz .ui-jade button {
+  color: #e4d8be;
+}
+
+.zz .guided-quote {
+  margin: auto;
+  max-width: 440px;
+  padding: 18px;
+  border-radius: 10px;
+  background: rgba(18, 24, 32, 0.94);
+  border: 1px solid rgba(229, 185, 92, 0.45);
+}
+
+.zz .ui-action.main:is(:hover, :focus-visible):enabled {
+  color: #191309;
+}
+
+.zz .portrait-wrap .ui-float[role='status'] {
+  background: rgba(14, 18, 24, 0.9);
+  color: #f9dfa0;
+}
+
+@media (max-width: 700px) {
+  .gf-scene:has(.zz) .gf-row {
+    padding: 0 6px;
+    gap: 6px;
+  }
+  .gf-scene:has(.zz) .gf-band {
+    flex: none;
+  }
+  .armory-tools {
+    max-width: 72%;
+  }
+  .armory-tools button.ink-action {
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+  .armory-tools button svg,
+  .gf-scene:has(.zz) .gf-attire > :not(.gf-count) {
+    display: none;
+  }
+  .gf-scene:has(.zz) .gf-attire {
+    justify-content: flex-start;
+    padding: 0 4px;
+    min-width: 0;
+  }
+
+  /* 手机端：主视觉孤品剑展台置顶且宽阔，4 柱页签移到剑下拇指区，隐藏重复的四器位条 */
+  .gf-scene .zz[data-page][data-deal] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 36% auto minmax(0, 1fr) auto;
+    gap: 4px;
+    padding: 0 4px;
+  }
+  .gf-scene .zz .alcove {
+    grid-area: 1 / 1;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+  .zz .worn-strip {
+    display: none;
+  }
+  .zz nav.ui-tabs {
+    grid-area: 2 / 1;
+  }
+  .gf-scene .zz > section {
+    grid-area: 3 / 1;
+    padding: 4px 4px 8px;
+  }
+  .zz > .ui-bar {
+    grid-area: 4 / 1;
+  }
+  .zz .ui-stats {
+    padding: 5px 4px;
+    font-size: 12.5px;
+    gap: 4px 12px;
+  }
+  .zz .armory-box {
+    margin-bottom: 6px;
+    padding-right: 16px;
+    mask-image: linear-gradient(to right, black 0%, black 90%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black 0%, black 90%, transparent 100%);
+  }
+  .zz .armory-box .ui-grid {
+    grid-auto-columns: 60px;
+    gap: 6px;
+  }
+  .zz .armory-box .ui-slot {
+    width: 60px;
+    height: 60px;
+  }
+  .zz .stage-head h2 {
+    font-size: 21px;
+  }
+  .zz .stage-wallet {
+    padding: 4px 10px;
+    font-size: 12px;
+    gap: 4px 10px;
+  }
+  .gf-scene .zz[data-page='自由炼器'][data-deal='false'] {
+    grid-template-rows: 0 auto minmax(0, 1fr) auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zz [data-flash='true'] .portrait-wrap {
+    animation: forge-glint 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes forge-glint {
+    0% {
+      filter: brightness(1);
+    }
+    28% {
+      filter: brightness(1.75) drop-shadow(0 0 18px rgba(244, 204, 120, 0.65));
+    }
+    100% {
+      filter: brightness(1);
+    }
+  }
+}

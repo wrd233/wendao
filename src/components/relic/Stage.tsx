@@ -94,8 +94,13 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
     [title, write] = useState('');
   const [draft, keepDraft] = useState<Extract<api.OriginalAction23, { type: 'forge' }>>();
   const [deal, set] = useState<{ label: string; a: api.OriginalAction23; q: Quote }>();
-  const [flash,shine]=useState('');
-  useEffect(()=>{if(!flash)return; const timer=setTimeout(()=>shine(''),1700);return ()=>clearTimeout(timer)},[flash]);
+  const [flash, shine] = useState('');
+  const [pulse, bumpPulse] = useState(0);
+  useEffect(() => {
+    if (!flash) return;
+    const timer = setTimeout(() => shine(''), 1600);
+    return () => clearTimeout(timer);
+  }, [flash, pulse]);
   const [floor, chooseFloor] = useState<number>();
   const [match, show] = useState<Match>();
   const [bill, billFor] = useState<api.CraftDebit24 | null>(null);
@@ -321,23 +326,45 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
   const tabs: Root[] = ['温养', '归鞘'];
   if (etched) tabs.push('雷痕');
   if (advanced || !owned || root === '器传') tabs.push('器传');
+  function quickEnhance() {
+    const action: api.OriginalAction23 = { type: 'growth', action: { kind: 'enhance', objectId: id } };
+    const q = api.previewOriginalAction23(action);
+    if (!q.ok) {
+      say(explain(q.reason));
+      return;
+    }
+    teach(false);
+    say('');
+    const r = witness('grow', id, () => api.commitOriginalAction23(q.ticket, { deliberate: true }));
+    if (!r.ok || r.duplicate) {
+      say(r.ok ? '已经办过了。' : explain(r.reason));
+      return;
+    }
+    const paid = api.readOriginalDebit24(q.ticket);
+    billFor(paid);
+    const nextLevel = r.receipt?.after ?? level + 1;
+    shine((worn ? '' : '佩戴后/') + (o.nativeSlot === 'armor' ? '守势' : '攻势') + ' +1.8% ▲');
+    bumpPulse((n) => n + 1);
+    if (!o.enhance) replay('砺刃');
+    inkSynth.play({ kind: 'draw' });
+    say('强化至 ' + nextLevel + ' 重 · ' + (o.nativeSlot === 'armor' ? '守势' : '攻势') + '再添 1.8%');
+  }
   const level = o.enhance ?? 0;
   const price=trainingPrice24('enhance',level+1).stones;
-  const inline=deal?.a.type==='growth' && deal.a.action.kind==='enhance';
   const boost=level*1.8+(o.quality??0)*7;
   const trialFloor=deal && state.bestTowerWave>0 ? scenario().floor : 0;
   const actions=<div className="ui-bar">
     {deal ? <>
       <ActionForgeButton data-cancel tone="jade" onClick={cancel}>取消</ActionForgeButton>
       <ActionForgeButton className="ui-ready" data-relic-confirm data-confirm onClick={commit}>
-        {inline?'确认消耗并落锤':deal.a.type==='growth' && deal.a.action.kind==='reclaim'?'确认永久化去':page==='立契'?'落印':'确认'}
+        {deal.a.type==='growth' && deal.a.action.kind==='reclaim'?'确认永久化去':page==='立契'?'落印':'确认'}
       </ActionForgeButton>
     </> : <>
       <ActionForgeButton tone="jade" data-try-equip disabled={worn} onClick={primary}>{!owned?'查器传':worn?'已佩戴':o.nativeSlot==='weapon'?'换上此兵':'换上此物'}</ActionForgeButton>
       <ActionForgeButton className="main" data-quick-growth data-relic-grow disabled={!owned||level>=5||!book.canWrite}
         affordable={level>=5||state.spiritStones>=price}
-        cost={level<5&&owned?(state.spiritStones<price?'缺 '+Math.ceil(price-state.spiritStones):'💎 '+price):undefined}
-        onClick={()=>quote('强化',{type:'growth',action:{kind:'enhance',objectId:id}})}>
+        cost={level<5&&owned?(state.spiritStones<price?'缺 '+Math.ceil(price-state.spiritStones):<><ItemMark id="spiritStones" size={15}/>{price}</>):undefined}
+        onClick={quickEnhance}>
         {level>=5?'强化已满':'强化'}
       </ActionForgeButton>
     </>}
@@ -452,23 +479,23 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
           }
         />
       )}
-      <div className="alcove" data-grade={grade(o)} data-flash={!!flash}>
+      <div className="alcove" data-grade={grade(o)} data-flash={!!flash} data-pulse={pulse}>
         <div className="worn-strip">
         {(['weapon','artifact','armor','ornament'] as const).map((slot,i)=>{
           const x=book.items.find(item=>item.id===book.slots[slot]);
-          return <button key={slot} disabled={!x||!!deal} onClick={()=>x&&choose(x)}>
+          return <button key={slot} disabled={!x||!!deal} aria-pressed={x?.id===id} onClick={()=>x&&choose(x)}>
             {['主兵','法器','防具','饰品'][i]}
             <small>{x?nameOf(x):book.allowedSlots.includes(slot)?'未佩':'未启'}</small>
           </button>
         })}
         </div>
-        <div className="portrait-wrap">
+        <div className="portrait-wrap" key={pulse ? 'p-' + pulse : 'p-0'}>
         <JadePopover title={nameOf(o)+' · 器物玉简'} trigger="ⓘ">
           <p>{stateOf(o)} · {source(o)} · {bodyTrait(species,o.innate,o.aspect27)}</p>
           <p>{o.stars} 星 · 强化 {level} 重 · 同行 {o.used} 次</p>
           <p>强化每重为{ o.nativeSlot==='armor'?'守势':'攻势'}添 1.8%，佩戴后生效。</p>
         </JadePopover>
-        {flash&&<span className="ui-float" role="status">{flash}</span>}
+        {flash&&<span key={pulse} className="ui-float" role="status">{flash}</span>}
         <button
           disabled={!!deal}
           className="blade"
@@ -500,30 +527,35 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
       </div>
       <section ref={pane} data-local-scroll aria-label="器物" tabIndex={0}>
         {!deal && page!=='自由炼器' && page!=='立契' && <div className="armory-box" data-local-scroll>
-          <GameSlotGrid label="换一件器物" selected={id} onPick={key=>choose(book.items.find(x=>x.id===key)!)}
+          <GameSlotGrid label="换一件器物" columns={Math.max(1, book.items.length)} selected={id} onPick={key=>choose(book.items.find(x=>x.id===key)!)}
             items={book.items.map(x=>({id:x.id,name:nameOf(x),label:identity(x)+' +'+(x.enhance??0)+' '+stateOf(x)+' '+source(x)+(x.locked?' 锁':'')+(Object.values(book.slots).includes(x.id)?' 已佩':''),
-              icon:<ItemMark id={x.species} name={nameOf(x)} size={42}/>,rank:grade(x),badge:(x.locked?'锁 ':'')+'+'+(x.enhance??0),
+              icon:<ItemMark id={x.species} name={nameOf(x)} size={36}/>,rank:grade(x),badge:(x.locked?'锁 ':'')+'+'+(x.enhance??0),
               short:distinct||x.species!==species?undefined:nameOf(x).slice(0,3)+'·'+mark(x).replace(/第 (\d+) 印/,'$1'),
               dot:Object.values(book.slots).includes(x.id)?'worn':undefined,attrs:{'data-original':x.id,'data-weapon':x.species}}))}/>
         </div>}
-        <small>
-          {stateOf(o)}
-          {o.form !== o.species ? ' · 炉形' : ''}　{worn ? '已佩' : owned ? '在囊中' : ''}
-          {bound ? ' · 本命' : ''}
-          {o.locked ? ' · 已锁' : ''}
-        </small>
-        <h2>
-          {nameOf(o)}
-          {!advanced && owned && !deal && <button className="read-annals" onClick={() => open('器传')}>器传</button>}
-          {page === '自由炼器' && !deal && <small> · {mark(o)}</small>}
-        </h2>
+        <div className="stage-head">
+          <h2>
+            {nameOf(o)}
+            {!advanced && owned && !deal && <button className="read-annals" onClick={() => open('器传')}>器传</button>}
+            {page === '自由炼器' && !deal && <small> · {mark(o)}</small>}
+          </h2>
+          <p className="stage-meta num-tabular">
+            {[
+              stateOf(o) + (o.form !== o.species ? ' · 炉形' : ''),
+              worn ? '已佩' : owned ? '在囊中' : '',
+              bound ? '本命' : '',
+              o.locked ? '已锁' : '',
+              `${o.stars} 星 · 强化 ${level} 重` + (o.stars >= 5 ? ` · 精炼 ${o.refine} 阶` : ''),
+            ].filter(Boolean).join(' · ')}
+          </p>
+        </div>
         {fresh && page !== '雷痕' && page !== '归鞘' && !deal && (
           <button onClick={() => open('雷痕')}>新痕入器，回看此劫</button>
         )}
-        {note && <p role="status">{note}</p>}
+        {note && <p className="stage-note" role="status">{note}</p>}
         {bill && !deal && <JadeReading title="本次收支"><Debit bill={bill}/></JadeReading>}
         {!book.canWrite && <p>出战、抉择或存档未就绪时，只可查看。</p>}
-        {deal && v ? (inline ? quoteBody : guide?.course
+        {deal && v ? (guide?.course
           ? <div className="guided-quote" role="dialog" aria-label={deal.label}>{quoteBody}{actions}</div>
           : <JadeCard title={deal.label} onClose={cancel}>{quoteBody}{actions}</JadeCard>
         ) : (
@@ -531,14 +563,21 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
             {/* GuidedPractice locates the first control in its layout effect, before a passive page change. */}
             {(root === '器传' || guide?.course === 'contract') && owned && advanced && <button data-relic-tab={page === '立契' ? '履历' : '立契'}
               onClick={() => open(page === '立契' ? '器传' : '立契')}>{page === '立契' ? '返回履历' : '本命立契'}</button>}
-            {(page === '归鞘' || (guide?.course === 'forge' && page !== '自由炼器')) && canShape &&
-              <button data-relic-tab="自由炼器" onClick={() => open('自由炼器')}>自由炼器</button>}
             {page === '归鞘' && (
               <>
                 <Ladder species={species} ready={state.realmIndex >= 2}/>
-                <button onClick={() => followGuide({ system:'gear', anchor:'gear-techniques', hint:'选择功法设为主修' })}>功法主修</button>
-                {core && <button onClick={() => followGuide({ system:'gear', anchor:'gear-sets', hint:'查看套装羁绊' })}>套装羁绊</button>}
-                <p>
+                <div className="stage-sub-actions">
+                  {(page === '归鞘' || (guide?.course === 'forge' && page !== '自由炼器')) && canShape &&
+                    <button data-relic-tab="自由炼器" onClick={() => open('自由炼器')}>自由炼器</button>}
+                  <button onClick={() => followGuide({ system:'gear', anchor:'gear-techniques', hint:'选择功法设为主修' })}>功法主修</button>
+                  {core && <button onClick={() => followGuide({ system:'gear', anchor:'gear-sets', hint:'查看套装羁绊' })}>套装羁绊</button>}
+                  {state.unlockedSystems.includes('combat') && (
+                    <button data-gear="climb" onClick={climb}>
+                      {!worn?'去锁妖塔':o.nativeSlot==='weapon'?'入塔试剑':'入塔试招'}
+                    </button>
+                  )}
+                </div>
+                <p className="stage-lore-line">
                   {[
                     source(o),
                     o.used > 0 ? '同行 ' + o.used + ' 次' : advanced && owned && !bound ? '尚未立契' : '',
@@ -562,28 +601,23 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                   </small>
                 )}
                 {fresh && <button onClick={() => open('雷痕')}>新添雷痕</button>}
-                {state.unlockedSystems.includes('combat') && (
-                  <button data-gear="climb" onClick={climb}>
-                    {!worn?'去锁妖塔':o.nativeSlot==='weapon'?'入塔试剑':'入塔试招'}
-                  </button>
-                )}
               </>
             )}
+            {page !== '归鞘' && guide?.course === 'forge' && page !== '自由炼器' && canShape &&
+              <button data-relic-tab="自由炼器" onClick={() => open('自由炼器')}>自由炼器</button>}
             {page === '温养' && (
               <>
                 {owned && <>
-                    <div className="edge-card">
-                      <small>{o.stars} 星 · 强化 {level} 重{ o.stars >= 5 && ' · 精炼 ' + o.refine + ' 阶'}</small>
-                      {level < 5 ? <>
-                        <p>下一重 · {worn ? '' : '佩戴后'}{o.nativeSlot === 'armor' ? '守势' : '攻势'} +1.8%</p>
-                      </> : <p>强化已满</p>}
-                      {worn && state.unlockedSystems.includes('combat') && <button data-gear="climb" onClick={climb}>入塔试剑</button>}
+                    <div className="stage-wallet num-tabular">
+                      <span><ItemMark id="spiritStones" size={14}/>灵石 {Math.floor(state.spiritStones)}</span>
+                      <span><ItemMark id="relicEssence" size={14}/>器魄 {state.relicEssence}</span>
+                      <span>器灵修为 {o.spirit}</span>
                     </div>
-                    <p>灵石 {Math.floor(state.spiritStones)}　器魄 {state.relicEssence}　器灵修为 {o.spirit}</p>
                     {o.phase==='projection' && <p>随你渡过轮回，尚是虚影。修为渐长，原身会醒来。</p>}
                 {o.phase==='absent' && <button onClick={()=>{open('器传');hunt(true)}}>循旧印寻器</button>}
                 <Horizon o={o} worn={worn} />
                 {o.study26?.fitted && <button data-unfit onClick={()=>quote('换回原招，已付花费不退',{type:'study',action:{kind:'unfit',objectId:id}})}>换回原招</button>}
+                    <div className="stage-sub-actions">
                     {(
                       [
                         'star',
@@ -622,6 +656,19 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                       );
                     })}
                     {core && <button onClick={() => openSheet('gear:dissolve-idle')}>闲置炼魄</button>}
+                    <button
+                      onClick={() =>
+                        quote('另铸青竹剑', {
+                          type: 'growth',
+                          action: { kind: 'smith', species: bamboo, method: 'plain', keep: 'all' },
+                        })
+                      }
+                    >
+                      另铸青竹剑
+                    </button>
+                    {worn && state.unlockedSystems.includes('combat') && <button data-gear="climb" onClick={climb}>入塔试剑</button>}
+                    </div>
+                    <div className="stage-jade-row">
                     {book.items.some((x) => x.species === species && x.id !== id) && (
                       <JadePopover title="化去同名器，少耗器魄">
                         {book.items
@@ -688,19 +735,22 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
                         <p>同名多件，无法指定原物的洗练已暂停。</p>
                       )}
                     </JadePopover>
+                    {isStock(species) && <JadeReading title="选材另铸"><Smith key={id} o={o} quote={quote}/></JadeReading>}
+                    </div>
                   </>
                 }
-                <button
-                  onClick={() =>
-                    quote('另铸青竹剑', {
-                      type: 'growth',
-                      action: { kind: 'smith', species: bamboo, method: 'plain', keep: 'all' },
-                    })
-                  }
-                >
-                  另铸青竹剑
-                </button>
-                {isStock(species) && <JadeReading title="选材另铸"><Smith key={id} o={o} quote={quote}/></JadeReading>}
+                {!owned && <div className="stage-sub-actions">
+                  <button
+                    onClick={() =>
+                      quote('另铸青竹剑', {
+                        type: 'growth',
+                        action: { kind: 'smith', species: bamboo, method: 'plain', keep: 'all' },
+                      })
+                    }
+                  >
+                    另铸青竹剑
+                  </button>
+                </div>}
               </>
             )}
             {page === '立契' && (
@@ -882,7 +932,7 @@ export default function Stage({ inspect, climb }: { inspect: (id: string) => voi
           )}
         </div>}
       </section>
-      {(!deal||inline)&&actions}
+      {!deal && actions}
       {!deal && (
         <nav className="ui-tabs" data-local-scroll aria-label="器物页签">
           {tabs.map(t => (

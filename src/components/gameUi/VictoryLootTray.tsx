@@ -44,9 +44,10 @@ export function VictoryLootTray({
   return (
     <div className="ui-loot">
       <header>
-        <strong>{first ? '首胜' : '破关'}</strong>
+        <strong className="ui-seal" data-first={first}>{first ? '首胜' : '破关'}</strong>
         <div>
-          第 {floor} 层<small>{time}</small>
+          <span className="ui-loot-floor">第 {floor} 层</span>
+          <small>{time}</small>
         </div>
       </header>
       <div data-local-scroll className="ui-loot-scroll">

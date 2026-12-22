@@ -11,9 +11,10 @@ import overlay from '../panels/tower/TowerOverlay.tsx?raw';
 import quest from '../modals/QuestScrollSheet.tsx?raw';
 
 for (const [name, source] of Object.entries({ stage, gear, kit, ribbon, combat, overlay, quest })) {
-  it(name + ' 主面板没有折叠条及下拉框', () => {
+  it(name + ' 主面板没有折叠条、下拉框与系统彩色 Emoji', () => {
     expect(source.match(/<\s*details/gi) ?? []).toHaveLength(0);
     expect(source).not.toMatch(/<select\b/i);
+    expect(source).not.toMatch(/💎|🔥|⚔️|🛡️|✨/);
   });
 }
 

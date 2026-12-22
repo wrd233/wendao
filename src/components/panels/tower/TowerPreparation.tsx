@@ -153,7 +153,7 @@ function Relics({ floor, plan }: Pick<PreparationProps, 'floor' | 'plan'>) {
   const alternate = future && suited && suited !== plan.form && swordForms(future)[inkForms[suited]].learned
     ? makeHordeSetup(future, { ...plan, form: suited }, floor) : null;
   return <>
-    <h3>随身法宝 · {inventory.owned.length} 件（已佩 {inventory.worn.length}）</h3>
+    <h3 className="kit-loadout-head">随身法宝 · {inventory.owned.length} 件（已佩 {inventory.worn.length}）</h3>
     {item && <div ref={note} className="vt-hint gf-pick" role="status">
       <strong>{item.name}</strong>
       <RelicSignature state={state} id={item.id}/>
@@ -196,7 +196,7 @@ function Techniques() {
   const running = active.includes(chosen);
   const store = useGameStore.getState();
   return <>
-    <h3>运转功法 · {active.length} / {limit}</h3>
+    <h3 className="kit-loadout-head">运转功法 · {active.length} / {limit}</h3>
     {technique && <div ref={note} className="vt-hint gf-pick" role="status">
       <strong>{technique.name}</strong>
       <TechniqueSignature state={store} id={chosen} compare/>
@@ -283,64 +283,70 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
   const groups=Array.from(new Set(foes.map(x=>x.role))).map(role=>({王:'妖王',追:'追兵',挡:'盾妖',射:'射手'}[role])+' ×'+foes.filter(x=>x.role===role).length);
   return <InkSheet id="combat:prepare" title={rematch ? '再战前换装' : '入塔备战'} eyebrow={'第 ' + floor + ' 层 · ' + enemy.name} wide>
     <div className="vt-scroll gf-kit">
-      <div className="ui-threat">
+      <div className="kit-top">
+        <div className="kit-brief">
+          <div className="ui-threat">
             <JadePopover title="细看所长与敌势" trigger="ⓘ">
-        <BossInsight target="tower" index={Math.ceil(floor / 5) * 5} />
-        {!enemy.boss && <p>灵珠自来，连破攒下的剑势可带进第 {Math.ceil(floor / 5) * 5} 层。</p>}
-        <p>{setup.formTraits && '随身器法擅长' + COMBAT_FORMS[setup.formTraits.id].name + '。'}每息 {player.speed.toFixed(2)} 击，
-          会心 {Math.round(player.crit * 100)}%，护体减伤 {Math.round(player.defense * 100)}%。</p>
-        <p>{rule.title}：剑伤抵御 {Math.round(rule.armorReduction * 100)}%，毒伤抵御 {Math.round(rule.poisonResist * 100)}%。
-          {setup.wallPierced && '法则已破敌障。'}{setup.sect > 0 && '可借宗门合击。'}</p>
-        <p>{setup.pills.length ? '战备：' + setup.pills.join('、') + '。' : '未借丹力。'}起手用丹，退场不还；连战不续丹。</p>
-      </JadePopover>
-
-      <strong>{enemy.domain} · 第 {floor} 层　{enemy.name}</strong>
-      <p>{groups.join('　')}</p>
-      {enemy.boss ? floor===5?'白尖临身时化解，红弧合拢前极闪。':DOMAIN_HINTS[enemy.domainId-1]:'先避开远射，再把追兵引到一起打。'}
-      </div>
-      <div className="vt-power">
-        <strong>{art.name} · {artName(plan)}</strong>
-        <span>一击 {formatNumber(player.attack)}</span><span>气血 {formatNumber(player.hp)}</span>
-        <span>敌血 {formatNumber(enemy.hp)}</span>
-        {!!setup.steleShield && <span className="vt-shield">镇妖碑护体 +{formatNumber(setup.steleShield)}</span>}
-      </div>
-      {match && <div className="vt-match">
-        <span>此身擅长{ARTS[match.form].name}，一击 {formatNumber(match.player.attack)}。</span>
-        <button type="button" className="ink-action" data-tower="match"
-          onClick={() => state.setPlan({ ...plan, form: match.form })}>
-          改用{ARTS[match.form].name}
-        </button>
-      </div>}
-
-      <JadePopover title={'招式与配合 · '+art.skill}>
-      <BuildRibbon summary={seals} hint={seals.stamps.length ? undefined : firstTry(state)?.line}/>
-      {!!readings.lines.length && <div data-sword-seals="" className="vt-script" aria-live="polite">
-        <strong>问剑</strong>
-        <div>{readings.lines.map(line => <span key={line}>{line}</span>)}</div>
-      </div>}
-      <p>战技「{art.skill}」{SKILL_HINTS[plan.form]}
-        {enemy.boss && (floor === 5 ? '白尖临身时化解，红弧合拢前极闪。' : DOMAIN_HINTS[enemy.domainId - 1])}</p>
-      </JadePopover>
-      <div className="tf-outfit">
-        <Discipline plan={plan}/>
-        <button type="button" className="ink-action" data-tower="auto" aria-pressed={plan.auto}
-          onClick={() => state.setPlan({ ...plan, auto: !plan.auto })}>{plan.auto ? '神识托管' : '本人亲控'}</button>
+              <BossInsight target="tower" index={Math.ceil(floor / 5) * 5} />
+              {!enemy.boss && <p>灵珠自来，连破攒下的剑势可带进第 {Math.ceil(floor / 5) * 5} 层。</p>}
+              <p>{setup.formTraits && '随身器法擅长' + COMBAT_FORMS[setup.formTraits.id].name + '。'}每息 {player.speed.toFixed(2)} 击，
+                会心 {Math.round(player.crit * 100)}%，护体减伤 {Math.round(player.defense * 100)}%。</p>
+              <p>{rule.title}：剑伤抵御 {Math.round(rule.armorReduction * 100)}%，毒伤抵御 {Math.round(rule.poisonResist * 100)}%。
+                {setup.wallPierced && '法则已破敌障。'}{setup.sect > 0 && '可借宗门合击。'}</p>
+              <p>{setup.pills.length ? '战备：' + setup.pills.join('、') + '。' : '未借丹力。'}起手用丹，退场不还；连战不续丹。</p>
+            </JadePopover>
+            <strong>{enemy.domain} · 第 {floor} 层　{enemy.name}</strong>
+            <div className="kit-foe-meta"><span>{groups.join('　')}</span></div>
+            <p className="kit-foe-tip">{enemy.boss ? floor===5?'白尖临身时化解，红弧合拢前极闪。':DOMAIN_HINTS[enemy.domainId-1]:'先避开远射，再把追兵引到一起打。'}</p>
+          </div>
+          <div className="vt-power">
+            <strong>{art.name} · {artName(plan)}</strong>
+            <span>一击 {formatNumber(player.attack)}</span><span>气血 {formatNumber(player.hp)}</span>
+            <span>敌血 {formatNumber(enemy.hp)}</span>
+            {!!setup.steleShield && <span className="vt-shield">镇妖碑护体 +{formatNumber(setup.steleShield)}</span>}
+          </div>
+          {match && <div className="vt-match">
+            <span>此身擅长{ARTS[match.form].name}，一击 {formatNumber(match.player.attack)}。</span>
+            <button type="button" className="ink-action" data-tower="match"
+              onClick={() => state.setPlan({ ...plan, form: match.form })}>
+              改用{ARTS[match.form].name}
+            </button>
+          </div>}
+        </div>
+        <div className="tf-outfit">
+          <Discipline plan={plan}/>
+          <div className="kit-tactic-bar">
+            <JadePopover title={'招式与配合 · '+art.skill}>
+              <BuildRibbon summary={seals} hint={seals.stamps.length ? undefined : firstTry(state)?.line}/>
+              {!!readings.lines.length && <div data-sword-seals="" className="vt-script" aria-live="polite">
+                <strong>问剑</strong>
+                <div>{readings.lines.map(line => <span key={line}>{line}</span>)}</div>
+              </div>}
+              <p>战技「{art.skill}」{SKILL_HINTS[plan.form]}
+                {enemy.boss && (floor === 5 ? '白尖临身时化解，红弧合拢前极闪。' : DOMAIN_HINTS[enemy.domainId - 1])}</p>
+            </JadePopover>
+            <button type="button" className="ink-action" data-tower="auto" aria-pressed={plan.auto}
+              onClick={() => state.setPlan({ ...plan, auto: !plan.auto })}>{plan.auto ? '神识托管' : '本人亲控'}</button>
+          </div>
+        </div>
       </div>
       <div className="ui-tabs" role="group" aria-label="战备">
         {['法宝', '功法', '战备丹'].map((name, n) => <button key={name} type="button" aria-pressed={tab === n}
           onClick={() => select(n)}>{name}</button>)}
       </div>
       {tab === 0 ? <Relics floor={floor} plan={plan} /> : tab === 1 ? <Techniques /> : <Medicines floor={floor}/>}
-      <div className="sheet-actions">
+    </div>
+    <div className="kit-footer">
+      <div className="kit-shortcuts">
         {canGo && <button type="button" className="ink-action" onClick={() => navigateTo(tab === 2 ? 'alchemy' : 'gear')}>
           {tab === 2 ? '去丹房' : '去藏剑阁'}
         </button>}
         <button type="button" className="ink-action" onClick={() => openSheet('combat:atlas')}><Compass size={15} aria-hidden="true"/>换层</button>
         <button type="button" className="ink-action" onClick={() => openSheet('combat:milestones')}><Sparkles size={15} aria-hidden="true"/>镇妖碑</button>
       </div>
+      <div className="ui-bar kit-enter"><ActionForgeButton tone="gold" data-tower="ready" onClick={ready}
+        cost={dose?'耗丹 '+dose+' 枚':undefined}>{rematch?'整装再战':'入塔斩妖'} · 第 {floor} 层</ActionForgeButton></div>
     </div>
-    <div className="ui-bar kit-enter"><ActionForgeButton tone="crimson" data-tower="ready" onClick={ready}
-      cost={dose?'耗丹 '+dose+' 枚':undefined}>{rematch?'整装再战':'入塔斩妖'} · 第 {floor} 层</ActionForgeButton></div>
   </InkSheet>;
 }
 

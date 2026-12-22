@@ -4,12 +4,14 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   cost?: ReactNode;
   affordable?: boolean;
   success?: string;
+  successKey?: string | number;
 };
 export function ActionForgeButton({
   tone = 'gold',
   cost,
   affordable = true,
   success,
+  successKey,
   children,
   disabled,
   className = '',
@@ -23,14 +25,14 @@ export function ActionForgeButton({
       data-tone={tone}
       disabled={disabled || !affordable}
     >
-      {children}
+      <span className="ui-action-label">{children}</span>
       {cost != null && (
         <span className="ui-price" data-short={!affordable}>
           {cost}
         </span>
       )}
       {success && (
-        <span key={success} className="ui-float" role="status">
+        <span key={successKey ?? success} className="ui-float" role="status">
           {success}
         </span>
       )}

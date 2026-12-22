@@ -18,6 +18,7 @@ import { useOpening } from '../opening';
 import { destination, titleFor, detailFor, guideFor, rewardProblem } from '../nextStep';
 import './questLeaf.css';
 import { type Tracking, useSceneUi, useViewSelection } from '../layout/SceneUi';
+import { horizontalWheelRef } from '../layout/horizontalWheelRef';
 import { RichRuleText } from '../glossary/RichRuleText';
 import { DaoClueRow } from './DaoClueRow';
 import { Check, Swords } from 'lucide-react';
@@ -160,7 +161,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
     else if (d.system && d.anchor) followGuide(guideFor(d));
     else if (d.system) navigateTo(d.system);
   }
-  function action(d: NextDecision|null) {
+  function action(d: NextDecision|null, featured = false) {
     if (!d) return <p>{tracking==='off'?'自由修行中':'眼下没有紧要的事'}，可按心意翻阅各章。</p>;
     if (d.reason === 'fixed-reward') {
       const id = home.pending.fixed;
@@ -168,7 +169,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
     }
     if (d.choices || d.reason==='chapter-boss') return null;
     if (d.status==='wait' || d.status==='complete' || (!d.system && !d.sheet)) return <p>{d.reward ? rewardProblem(d.reward) : d.status==='complete' ? '已完成' : '暂不可做'}</p>;
-    return <ActionForgeButton tone="jade" aria-label={destination(d)} onClick={()=>jump(d)}>前往</ActionForgeButton>;
+    return <ActionForgeButton tone={featured ? 'gold' : 'jade'} aria-label={destination(d)} onClick={()=>jump(d)}>前往</ActionForgeButton>;
   }
 
   const pinned = tracking === 'dao' ? state.trackedDaoId : null;
@@ -232,24 +233,16 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
       </div>
       {(tab === 'now' || tab === 'main') ? (
         <div className="quest-leaf">
-          <div className="quest-chapter">
-            <div className="ui-tabs" data-local-scroll aria-label="选择章节">
-              {chapters.map((c,i)=><button key={c.id} aria-label={c.name} aria-pressed={c.id===chapter.id}
-                onClick={()=>{setSelectedId(c.id);setTab('main')}}>{i+1}{c.won?' ✓':c.ready&&!c.choice?' ✦':''}</button>)}
-            </div>
-            <h3>{chapter.name}　<small>行迹 {completed.length}/{chapter.steps.length} {fixed.length>0&&' · 已领 '+claimed+'/'+fixed.length}</small></h3>
-            <Meter value={fixed.length?claimed:completed.length} total={fixed.length||chapter.steps.length} label={fixed.length?'本章已领':'本章行迹'}/>
-            <small>章赏 · {prize}</small>
-          </div>
           <section data-current-task={decision?.reason}>
-            <div className="quest-card">
+            <div className="quest-hero-eyebrow">{chapter.name} · 当前指引</div>
+            <div className="quest-card quest-card-hero">
               <div>{decision && <>
                 <strong>{titleFor(decision)}</strong>
                 <small>{detailFor(decision) || (decision.anchor === 'breakthrough' && decision.status === 'ready'?'条件已齐，回仙山点破境印。':'')}</small>
                 {chapter.steps.filter(x=>x.id===focusId).map(x=><Meter key={x.id} value={x.current} total={x.target} label={x.title}/>)}
               </>}</div>
               {focusId&&<Reward goal={focusId}/>}
-              {action(decision)}
+              {action(decision, true)}
             </div>
             {showReward && chapter.ready && chapterEnd()}
             {tab==='now' && later && <button className="ink-action" onClick={()=>{
@@ -257,21 +250,39 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
             }}>稍后再看</button>}
             <div role="status">{notice}</div>
           </section>
-          {chapter.steps.filter(step=>step.id!==focusId).map(step=>
-            <div className="quest-card" key={step.id}>
-              <div><strong>{step.title}</strong><small>{Math.min(step.current,step.target)} / {step.target}</small>
-                <Meter label={step.title} value={step.current} total={step.target}/></div>
-              <Reward goal={step.id}/>
-              {step.completed?<Check size={20} aria-label="已达成"/>:action(explicit({kind:'goal',id:step.id}))}
-            </div>)}
-          <JadePopover title="回顾行迹"><p>{chapter.epigraph}</p>
-            {completed.map(step=><p key={step.id}>✓ {step.title}</p>)}</JadePopover>
-          {trial && trial.reason!=='trial-inactive' && <JadePopover title={titleFor(trial)}>
-            <p>{detailFor(trial)}</p>{action(trial)}</JadePopover>}
-          {home.pending.meditationCandidate && <JadePopover title="旧档补领 · 8 灵石">
-            <p>只补发未领的任务奖，章赏仍可另选。</p>
-            <button className="ink-action" disabled={busy} onClick={()=>settle({kind:'mastered-meditation'})}>确认补领 8 灵石</button>
-          </JadePopover>}
+          <div className="quest-chapter">
+            <div className="quest-chapter-head">
+              <h3>{chapter.name}</h3>
+              <small className="num-tabular">行迹 {completed.length}/{chapter.steps.length}{fixed.length>0&&` · 已领 ${claimed}/${fixed.length}`}</small>
+            </div>
+            <Meter value={fixed.length?claimed:completed.length} total={fixed.length||chapter.steps.length} label={fixed.length?'本章已领':'本章行迹'}/>
+            <small className="quest-chapter-prize">章赏 · {prize}</small>
+            <div className="quest-chapter-rail-wrap">
+              <div ref={horizontalWheelRef} className="ui-tabs quest-chapter-rail" data-local-scroll aria-label="选择章节">
+                {chapters.map((c,i)=><button key={c.id} aria-label={c.name} aria-pressed={c.id===chapter.id}
+                  onClick={()=>{setSelectedId(c.id);setTab('main')}}>{i+1}{c.won?' ✓':c.ready&&!c.choice?' ✦':''}</button>)}
+              </div>
+            </div>
+          </div>
+          <div className="quest-step-list">
+            {chapter.steps.filter(step=>step.id!==focusId).map(step=>
+              <div className="quest-card" key={step.id}>
+                <div><strong>{step.title}</strong><small className="num-tabular">{Math.min(step.current,step.target)} / {step.target}</small>
+                  <Meter label={step.title} value={step.current} total={step.target}/></div>
+                <Reward goal={step.id}/>
+                {step.completed?<Check size={20} className="quest-done-check" aria-label="已达成"/>:action(explicit({kind:'goal',id:step.id}))}
+              </div>)}
+          </div>
+          <div className="quest-foot-tools">
+            <JadePopover title="回顾行迹"><p>{chapter.epigraph}</p>
+              {completed.map(step=><p key={step.id}>✓ {step.title}</p>)}</JadePopover>
+            {trial && trial.reason!=='trial-inactive' && <JadePopover title={titleFor(trial)}>
+              <p>{detailFor(trial)}</p>{action(trial)}</JadePopover>}
+            {home.pending.meditationCandidate && <JadePopover title="旧档补领 · 8 灵石">
+              <p>只补发未领的任务奖，章赏仍可另选。</p>
+              <button className="ink-action" disabled={busy} onClick={()=>settle({kind:'mastered-meditation'})}>确认补领 8 灵石</button>
+            </JadePopover>}
+          </div>
         </div>
       ) : tab === 'side' ? (
         <ul className="sheet-list story-side-list num-tabular">
