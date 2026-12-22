@@ -18,7 +18,9 @@ import {
   REGULAR_MERIDIANS,
   type GreaterMeridianRoute,
 } from '../../data/meridians';
-import { getRealmByIndex, REALMS } from '../../data/realms';
+import { getRealmByIndex, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
+import { immortalRankName, isGreaterPass, realmStageDisplay } from '../../data/heartDemon';
+import { JadePopover } from '../gameUi';
 import { computeSixAttributes } from '../../engine/attributeEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { overflowQiAmount } from '../../engine/glossaryCounters';
@@ -132,6 +134,66 @@ export function MeridianPanel({
   const [opening, setOpening] = useState('');
   const [breath, inhale] = useState(0);
   const [gained, setGained] = useState(0);
+  const [jumpStamp, setJumpStamp] = useState<{ key: number; seal: string; title: string; delta: string } | null>(null);
+  const jumpSeq = useRef(0);
+  const prevRealmRef = useRef({
+    realmIndex: state.realmIndex,
+    realmSubStage: state.realmSubStage,
+    income,
+    atk: stats.swordDamage,
+  });
+
+  const triggerJumpStamp = useCallback((seal: string, title: string, delta: string) => {
+    const key = ++jumpSeq.current;
+    setJumpStamp({ key, seal, title, delta });
+  }, []);
+
+  useEffect(() => {
+    if (!jumpStamp) return;
+    const timer = window.setTimeout(() => setJumpStamp(null), 2400);
+    return () => window.clearTimeout(timer);
+  }, [jumpStamp]);
+
+  const realmDisplay = isGreaterPass(state.realmIndex)
+    ? realmStageDisplay(realm.name, state.realmSubStage)
+    : { name: state.realmIndex === IMMORTAL_REALM_INDEX ? immortalRankName(state.immortalRank) : realm.name };
+
+  useEffect(() => {
+    const prev = prevRealmRef.current;
+    const steppedUp =
+      state.realmIndex > prev.realmIndex ||
+      (state.realmIndex === prev.realmIndex && state.realmSubStage > prev.realmSubStage);
+    if (steppedUp && !state.tribulationResult) {
+      const dAtk = Math.round(stats.swordDamage - prev.atk);
+      const dQi = income - prev.income;
+      const parts: string[] = [];
+      if (dAtk > 0) parts.push(`攻势 +${formatNumber(dAtk)}`);
+      if (dQi >= 0.1) parts.push(`聚气 +${dQi < 10 ? dQi.toFixed(1) : formatNumber(dQi)}/秒`);
+      const stageTitle = realmDisplay.badge ? `${realmDisplay.name} · ${realmDisplay.badge}` : realmDisplay.name;
+      triggerJumpStamp('破境', stageTitle, parts.join(' · ') || '境界稳固，气海扩容');
+      inkSynth.playBreakthrough();
+    }
+    prevRealmRef.current = {
+      realmIndex: state.realmIndex,
+      realmSubStage: state.realmSubStage,
+      income,
+      atk: stats.swordDamage,
+    };
+  }, [state.realmIndex, state.realmSubStage, state.tribulationResult, stats.swordDamage, income, realmDisplay.name, realmDisplay.badge, triggerJumpStamp]);
+
+  const qiGate = goal.gates.find((g) => g.id === 'qi');
+  const qiTarget = Math.max(1, qiGate?.required ?? realm.qiCap);
+  const qiProgress = Math.min(100, Math.floor((state.qi / qiTarget) * 100));
+  const metGateCount = goal.gates.filter((g) => g.current >= g.required).length;
+  const nearBreakthrough =
+    !canBreakthrough &&
+    !!nextRealm &&
+    (qiProgress >= 85 || (goal.gates.length > 0 && metGateCount >= goal.gates.length - 1 && qiProgress >= 65));
+  const stageSteps = isGreaterPass(state.realmIndex)
+    ? realm.name.endsWith('圆满')
+      ? (['一重', '二重', '极境'] as const)
+      : (['初期', '中期', '圆满'] as const)
+    : null;
   useEffect(() => {
     if (!breath) return;
     const timer = window.setTimeout(() => inhale(0), 850);
@@ -276,11 +338,24 @@ export function MeridianPanel({
       : null;
   function openPoint() {
     if (!projected) return;
+    const afterStats = computeDerivedStats(projected, cave);
+    const dQi = nextSecondQi(projected, afterStats.qiPerSec) - income;
+    const dAtk = Math.round(afterStats.swordDamage - stats.swordDamage);
+    const dSpirit = Math.round(afterStats.spiritMax - stats.spiritMax);
     witnessPoint(inspected.id,()=>state.unlockMeridian(inspected.id));
     touch(inspected.id);
     setFocused(null);
     setOpening(inspected.id);
     setLastOpening(inspected.name + '已通 · 花费 ' + formatNumber(inspected.qiCost) + ' 灵气');
+    const jumpParts: string[] = [];
+    if (dQi >= 0.05) jumpParts.push(`聚气 +${dQi < 10 ? dQi.toFixed(1) : formatNumber(dQi)}/秒`);
+    if (dAtk > 0) jumpParts.push(`攻势 +${formatNumber(dAtk)}`);
+    if (dSpirit > 0) jumpParts.push(`神识 +${formatNumber(dSpirit)}`);
+    triggerJumpStamp(
+      inspected.id.endsWith('_cycle') ? '周天' : '通脉',
+      `${inspected.name}已通`,
+      jumpParts.join(' · ') || benefit,
+    );
     if (inspected.id.endsWith('_cycle')) inkSynth.playBreakthrough();
   }
 
@@ -382,10 +457,20 @@ export function MeridianPanel({
             +{formatNumber(gained)} 灵气
           </output>
         )}
+        {jumpStamp && (
+          <div key={jumpStamp.key} className="inner-jump-stamp" role="status" aria-live="polite">
+            <strong className="inner-jump-seal">{jumpStamp.seal}</strong>
+            <div className="inner-jump-copy">
+              <b>{jumpStamp.title}</b>
+              <span className="num-tabular">{jumpStamp.delta}</span>
+            </div>
+          </div>
+        )}
         <button
           type="button"
           className="sea-core"
           data-guide="dantian"
+          data-charge={canBreakthrough ? 'ready' : nearBreakthrough ? 'near' : 'idle'}
           aria-label={`吐纳引气，增加 ${formatNumber(gain)} 灵气`}
           onClick={() => {
             touch('sea');
@@ -476,6 +561,39 @@ export function MeridianPanel({
           <span>{cover ? cover.heart + ' · ' + cover.name : '一身山水'}</span>
           <i>观</i>
         </div>
+        <div
+          className="inner-realm-strip"
+          data-charge={canBreakthrough ? 'ready' : nearBreakthrough ? 'near' : 'idle'}
+          aria-label={`当前境界 ${realmDisplay.name}${realmDisplay.badge ? ` ${realmDisplay.badge}` : ''}`}
+        >
+          <div className="inner-realm-head">
+            <strong className="inner-realm-name">
+              {realmDisplay.name}
+              {realmDisplay.badge && <em>{realmDisplay.badge}</em>}
+            </strong>
+            {stageSteps ? (
+              <ol className="inner-stage-beads" aria-label="本境小阶">
+                {stageSteps.map((label, idx) => (
+                  <li
+                    key={label}
+                    data-state={idx < state.realmSubStage ? 'done' : idx === state.realmSubStage ? 'current' : 'next'}
+                  >
+                    <i aria-hidden="true" />
+                    <span>{label}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <span className="inner-realm-phase">{realm.stageLabel}</span>
+            )}
+            <span className="inner-realm-cue num-tabular">
+              {canBreakthrough ? '可破境' : nearBreakthrough ? '临门一脚' : `${qiProgress}%`}
+            </span>
+          </div>
+          <div className="inner-realm-meter" aria-hidden="true">
+            <span style={{ width: `${qiProgress}%` }} />
+          </div>
+        </div>
         {showRegularTab && (
           <div className="inner-layers" role="group" aria-label="切换经脉图">
             {layerButtons(false)}
@@ -559,9 +677,13 @@ export function MeridianPanel({
               data-guide="breakthrough"
               title={goal.title}
               data-ready={canBreakthrough}
+              data-charge={canBreakthrough ? 'ready' : nearBreakthrough ? 'near' : 'idle'}
               onClick={canBreakthrough && !goal.paths ? () => witness('breakthrough','',onBreakthrough) : overview}
             >
               {canBreakthrough && goal.minor ? '冲关' : '破境'}
+              <em className="inner-break-badge num-tabular">
+                {canBreakthrough ? '已就绪' : nearBreakthrough ? '蓄势满' : `${qiProgress}%`}
+              </em>
             </button>
           )}
         </div>
@@ -597,12 +719,13 @@ export function MeridianPanel({
             </div>
           </div>
           {projected && (
-            <details className="meridian-diff">
-              <summary>看冲穴前后的变化</summary>
-              <Suspense fallback={<p>推演中…</p>}>
-                <BuildChanges state={state} patch={projected} />
-              </Suspense>
-            </details>
+            <div className="meridian-diff-trigger">
+              <JadePopover title="冲穴前后变化" trigger="查看冲穴前后变化">
+                <Suspense fallback={<p>推演中…</p>}>
+                  <BuildChanges state={state} patch={projected} />
+                </Suspense>
+              </JadePopover>
+            </div>
           )}
           {(showRegularTab || regularAllowed) && (
             <div className="pulse-choices" role="group" aria-label="切换经脉图谱">

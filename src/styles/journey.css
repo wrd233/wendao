@@ -4,14 +4,76 @@
 .hub-quest-slip > span { display:grid; gap:.14rem; text-align:left; min-width:0; }
 .hub-quest-slip b { color:#f9db9c; font-size:.93rem; letter-spacing:.04em; white-space:normal; }
 .hub-quest-slip small { white-space:normal; color:#b5dace; font-size:.78rem; line-height:1.4; }
-.quest-receipt,.hub-origin { position:absolute; top:22%; left:50%; transform:translateX(-50%); z-index:13; }
-.quest-receipt { pointer-events:none; text-align:center; width:max-content; max-width:90%; background:linear-gradient(90deg,transparent,#102220ed 12% 88%,transparent); color:#f0d297; font-size:.84rem; padding:.5rem 1.6rem; }
+.hub-origin { position:absolute; top:22%; left:50%; transform:translateX(-50%); z-index:13; }
+
+/* V8-34 · 顶部轻盈水墨回执玉签：贴近顶栏下方安全区，永不遮挡底部拇指操作区 */
+.quest-receipt {
+  position:absolute;
+  top:calc(max(10px, env(safe-area-inset-top)) + 54px);
+  bottom:auto;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:20;
+  pointer-events:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  text-align:center;
+  width:max-content;
+  max-width:min(90vw, 440px);
+  padding:7px 18px;
+  border-radius:999px;
+  border:1px solid rgba(229, 185, 92, 0.46);
+  background:linear-gradient(160deg, rgba(18, 28, 33, 0.94), rgba(11, 16, 22, 0.96));
+  box-shadow:inset 0 1px 0 rgba(255, 246, 222, 0.12), 0 8px 24px rgba(0, 0, 0, 0.52);
+  color:#f6dca0;
+  font:500 13.5px/1.4 var(--font-ui);
+  letter-spacing:.03em;
+}
+.quest-receipt::before {
+  content:"";
+  width:6px;
+  height:6px;
+  flex-shrink:0;
+  background:#e5b95c;
+  transform:rotate(45deg);
+  box-shadow:0 0 8px rgba(229, 185, 92, 0.72);
+}
+.app-shell[data-view=hub] > .quest-receipt {
+  top:calc(max(12px, env(safe-area-inset-top)) + 64px);
+}
+.app-shell[data-view=meridian] > .quest-receipt {
+  top:calc(max(10px, env(safe-area-inset-top)) + 108px);
+}
+@media (max-width: 44rem) {
+  .app-shell[data-view=hub] > .quest-receipt {
+    top:calc(max(12px, env(safe-area-inset-top)) + 88px);
+  }
+  .quest-receipt {
+    top:calc(max(8px, env(safe-area-inset-top)) + 48px);
+    max-width:calc(100vw - 24px);
+    padding:6px 14px;
+    font-size:12.5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quest-receipt {
+    animation:quest-receipt-drop 2.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes quest-receipt-drop {
+    0% { opacity:0; transform:translate(-50%, -10px) scale(0.96); }
+    12% { opacity:1; transform:translate(-50%, 0) scale(1); }
+    86% { opacity:1; transform:translate(-50%, 0) scale(1); }
+    100% { opacity:0; transform:translate(-50%, -6px) scale(0.98); }
+  }
+}
+
 .game-scene:has(> .origin-link) { grid-template-rows:auto auto minmax(0,1fr) auto; }
 .game-scene[data-guided]:has(> .origin-link) { grid-template-rows:auto auto auto minmax(0,1fr) auto; }
 .origin-link,.sheet-origin { position:relative; justify-self:start; min-height:36px; font-size:.8rem; }
 .retreat-readout { text-align:center; color:#a4dfcd; font-size:.8rem; }
 .quiet-return { position:absolute; top:16%; left:50%; transform:translateX(-50%); z-index:10; font-size:.78rem; white-space:nowrap; }
-.app-shell:not([data-view=hub]) .quest-receipt { top:auto; bottom:4.3rem; }
 
 .build-diff { display:flex; flex-wrap:wrap; gap:.38rem 1rem; align-items:center; padding-block:.45rem; font-size:14px }
 .build-diff strong { flex-basis:100%; color:#ecd293 }

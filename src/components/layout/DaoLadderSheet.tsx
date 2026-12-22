@@ -1,5 +1,5 @@
-import {useState} from 'react';
-import {SpotlightCoach} from '../swordDeck/SpotlightCoach';
+import { useState } from 'react';
+import { SpotlightCoach } from '../swordDeck/SpotlightCoach';
 import { DAO_LADDER, DAO_ORDINALS, type DaoTargetTier } from '../../data/daoLadder';
 import { SINGULARITIES, SINGULARITY_SEAT_LABELS, SINGULARITY_WEIGHTS } from '../../data/singularities';
 import { SYSTEM_LABELS } from '../../data/systems';
@@ -10,16 +10,13 @@ import { singularitySeats } from '../../engine/singularityEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { SingularityId } from '../../types/game';
 import { formatNumber } from '../../utils/format';
+import { ActionForgeButton, JadePopover } from '../gameUi';
 import { RichRuleText } from '../glossary/RichRuleText';
 import { DaoClueRow } from '../modals/DaoClueRow';
 import { InkSheet } from '../modals/InkSheet';
 import { daoProofRoute } from './sceneRouting';
 import { useSceneUi, useViewSelection } from './SceneUi';
 import { daoSheetId, daoExamSheetId } from './SingularityEntry';
-
-const wash = { minHeight: 44, border: 0, background: 'none', paddingInline: '.5rem' };
-const fold = { cursor: 'pointer', minHeight: 44, paddingBlock: '.68rem', color: '#b5cfc6' };
-const jade = { border: 0, color: '#6fd8b4', fontSize: '.86rem', background: '#6fd8b416' };
 
 // Only shorten the visible instruction. Routing always receives the untouched proof.
 const plain: Record<string, string> = {
@@ -66,141 +63,286 @@ export function DaoLadderSheet({ id }: { id: SingularityId }) {
   const pity = daoPity(state, id);
   const canVisit = (proof: Proof) => proof.jumpSystem && state.unlockedSystems.includes(proof.jumpSystem);
   const focus = pending.find(canVisit) ?? pending[0];
-  const progress = proven ? '此阶已修成' : !isNext ? `先修到第 ${next} 阶`
-    : !detail.realmMet ? `先修到${detail.minRealmName}` : !systemMet ? `先开启${SYSTEM_LABELS[detail.system]}`
-    : familiar ? '前世修过，这次可直接升阶' : canExam ? '只差打赢考官' : ready ? '条件已齐，可以升阶了'
-    : offer ? '先去考场亲手承雷' : focus ? focus.progressLabel ?? instruction(focus) : '查看升阶条件';
+  const progress = proven
+    ? '此阶已修成'
+    : !isNext
+      ? `先修到第 ${next} 阶`
+      : !detail.realmMet
+        ? `先修到${detail.minRealmName}`
+        : !systemMet
+          ? `先开启${SYSTEM_LABELS[detail.system]}`
+          : familiar
+            ? '前世修过，这次可直接升阶'
+            : canExam
+              ? '只差打赢考官'
+              : ready
+                ? '条件已齐，可以升阶了'
+                : offer
+                  ? '先去考场亲手承雷'
+                  : focus
+                    ? focus.progressLabel ?? instruction(focus)
+                    : '查看升阶条件';
   const showCount = isNext && !ready && !canExam && !offer && detail.realmMet && systemMet && focus;
-  const primary = 'ink-primary dao-advance';
   const chapter = definition.tiers[selected - 1];
 
   function action() {
-    if (selected !== next) return <button className={primary} onClick={() => setPreview(null)}>
-      回到第 {next} 阶
-    </button>;
-    if (proven) return systemMet
-      ? <button type="button" className={primary} onClick={() => navigateTo(system)}>去{SYSTEM_LABELS[system]}</button>
-      : <button type="button" className={primary} onClick={closeSheet}>收起阶碑</button>;
-    if (offer) return <button type="button" className={primary}
-      disabled={state.spiritStones < offer.stones || state.spirit < offer.minSpirit}
-      onClick={() => state.beginSwordThunderExam()}>入场承雷</button>;
-    if (canExam) return <button type="button" className={primary}
-      onClick={() => openSheet(daoExamSheetId(id))}>挑战考官</button>;
-    if (ready) return <button type="button" className={primary}
-      onClick={() => { state.advanceDaoTier(id); setPreview(null); }}>升到第 {selected} 阶</button>;
+    if (selected !== next) {
+      return (
+        <ActionForgeButton tone="jade" className="dao-advance" onClick={() => setPreview(null)}>
+          回到第 {next} 阶
+        </ActionForgeButton>
+      );
+    }
+    if (proven) {
+      return systemMet ? (
+        <ActionForgeButton tone="gold" className="dao-advance" onClick={() => navigateTo(system)}>
+          去{SYSTEM_LABELS[system]}
+        </ActionForgeButton>
+      ) : (
+        <ActionForgeButton tone="jade" className="dao-advance" onClick={closeSheet}>
+          收起阶碑
+        </ActionForgeButton>
+      );
+    }
+    if (offer) {
+      return (
+        <ActionForgeButton
+          tone="gold"
+          className="dao-advance"
+          affordable={state.spiritStones >= offer.stones && state.spirit >= offer.minSpirit}
+          onClick={() => state.beginSwordThunderExam()}
+        >
+          入场承雷
+        </ActionForgeButton>
+      );
+    }
+    if (canExam) {
+      return (
+        <ActionForgeButton tone="gold" className="dao-advance" onClick={() => openSheet(daoExamSheetId(id))}>
+          挑战考官
+        </ActionForgeButton>
+      );
+    }
+    if (ready) {
+      return (
+        <ActionForgeButton
+          tone="gold"
+          className="dao-advance ui-ready"
+          onClick={() => {
+            state.advanceDaoTier(id);
+            setPreview(null);
+          }}
+        >
+          升到第 {selected} 阶
+        </ActionForgeButton>
+      );
+    }
     const target = detail.realmMet && systemMet && focus && canVisit(focus) ? daoProofRoute(state, id, focus) : null;
     if (!target || !state.unlockedSystems.includes(target.system)) {
-      return <button type="button" className={primary} onClick={() => openSheet('shell:gates')}>查看破境条件</button>;
+      return (
+        <ActionForgeButton tone="jade" className="dao-advance" onClick={() => openSheet('shell:gates')}>
+          查看破境条件
+        </ActionForgeButton>
+      );
     }
-    return <button type="button" className={primary} onClick={() => followGuide(target)}>去{SYSTEM_LABELS[target.system]}</button>;
+    return (
+      <ActionForgeButton tone="gold" className="dao-advance" onClick={() => followGuide(target)}>
+        去{SYSTEM_LABELS[target.system]}
+      </ActionForgeButton>
+    );
   }
 
   return (
     <InkSheet id={daoSheetId(id)} title={`${definition.name}阶碑 · ${tier}/${definition.maxTier} 阶`}>
-      <div role="group" aria-label="大道阶位" style={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-        {definition.tiers.map(([name], index) => {
-          const level = (index + 1) as DaoTargetTier;
-          const active = level === selected;
-          return (
-            <button key={name} type="button"
-              className={`dao-stele-node ${level <= tier ? 'is-proven' : level === next ? 'is-current' : 'is-future'}`}
-              style={{ ...wash, flex: '1 0 44px', padding: 0, fontSize: '.84rem', opacity: 1,
-                color: active ? '#f0c475' : level <= tier ? '#84ceb5' : '#c2bab0',
-                background: active ? 'linear-gradient(transparent,#e5b95c24)' : 'none',
-                boxShadow: active ? 'inset 0 -2px #e5b95cb0' : 'none' }}
-              aria-label={`第 ${level} 阶 · ${DAO_ORDINALS[level]} · ${name}${level <= tier ? '，已修成' : ''}`}
-              aria-pressed={active} onClick={() => setPreview(level)}>
-              {level <= tier ? '✓' : ''}{level}阶
-            </button>
-          );
-        })}
-      </div>
-      <section className="dao-scroll-section" aria-labelledby="dao-proof-heading"
-        style={{ border: 0, background: 'none', padding: 0 }}>
-        <header style={{ alignItems: 'center' }}>
-          <h3 id="dao-proof-heading" style={{ fontFamily: 'var(--font-display)', fontSize: '1.12rem' }}>{detail.title}</h3>
-          {state.unlockedSystems.includes(system) && <button type="button" className="ink-action"
-            style={{ ...wash, color: tracked ? '#6fd8b4' : '#d4ccc0' }} aria-pressed={tracked}
-            onClick={() => state.trackDao(tracked ? null : id)}>{tracked ? '取消追踪' : '仙山追踪'}</button>}
-        </header>
-        <p className="num-tabular" style={{ margin: '.35rem 0 .9rem', fontSize: '1rem', lineHeight: 1.7 }}>
-          <RichRuleText text={progress} />
-          {showCount && <>　<RichRuleText tone="number" text={count(focus)} /></>}
-        </p>
-        <div className="ink-tags" aria-label={proven ? '已经开启' : '升阶后开启'} style={{ gap: '.45rem' }}>
-          <span style={{ color: '#c2bab0', fontSize: '.82rem' }}>{proven ? '已开启' : '升阶后'}</span>
-          {detail.unlockBenefit?.split('、').map((reward) => <span className="ink-tag" style={jade} key={reward}>
-            <RichRuleText text={reward} />
-          </span>)}
+      <div className="dao-ladder-body">
+        <div className="ui-tabs dao-stele-rail" role="group" aria-label="大道阶位">
+          {definition.tiers.map(([name], index) => {
+            const level = (index + 1) as DaoTargetTier;
+            const active = level === selected;
+            return (
+              <button
+                key={name}
+                type="button"
+                className={`dao-stele-node ${level <= tier ? 'is-proven' : level === next ? 'is-current' : 'is-future'}`}
+                aria-label={`第 ${level} 阶 · ${DAO_ORDINALS[level]} · ${name}${level <= tier ? '，已修成' : ''}`}
+                aria-pressed={active}
+                onClick={() => setPreview(level)}
+              >
+                {level <= tier ? '✓' : ''}
+                {level}阶
+              </button>
+            );
+          })}
         </div>
-      </section>
-      {isNext && !!cross && detail.terms && <p>
-        越 {cross} 境挑战，积累要求 <RichRuleText tone="number">×{Number(detail.terms.mReq.toFixed(4))}</RichRuleText>，
-        目前可发挥 <RichRuleText tone="number">{Math.round(detail.terms.release * 100)}%</RichRuleText>
-      </p>}
-      {offer && <p><RichRuleText tone="cost">花 {formatNumber(offer.stones)} 灵石</RichRuleText>，
-        需神识 <RichRuleText tone="number">{formatNumber(offer.minSpirit)}</RichRuleText></p>}
-      <div data-coach-scope="" style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}>
-        <button type="button" style={wash} className="ink-action" aria-pressed={learning}
-          onClick={e=>{
-            teach(!learning);
-            e.currentTarget.parentElement?.querySelector<HTMLElement>('.dao-advance')?.scrollIntoView({block:'nearest'});
-          }}>{learning?'暂缓':'指点下一步'}</button>
-        {action()}
-        {learning&&<SpotlightCoach passive step={id+selected} selector=".dao-advance"
-          title={definition.name+' · 第'+selected+'阶'} hint={selected!==next?'先回到当前能修的一阶。':progress}/>}
-      </div>
-      {detail.usesClues && isNext && (
-        <details className="dao-clue-meter" key={`clues:${selected}`}>
-          <summary style={fold}>线索 {clues.length} 条 · {pity >= 3 ? '下次遇到新线索必得' : `已找过 ${pity}/3 次`}</summary>
-          {clues.length > 0 && <ul className="sheet-list">
-            {clues.map((clue) => <DaoClueRow key={clue.source} clue={clue} showPity={false} />)}
-          </ul>}
-        </details>
-      )}
-      <details key={selected} className="practice-note">
-        <summary style={fold}>全部条件与好处 · {DAO_ORDINALS[selected]}</summary>
-        <p><RichRuleText text={chapter[2]} /></p>
-        <small>到{detail.minRealmName}可试{detail.minRealmName !== detail.realmName && `，建议等到${detail.realmName}`}。
-          {detail.needsExam && (detail.examPassed ? '已打赢考官。' : '最后要打赢考官。')}
-          {!!cross && `本世越境已得 ${crossRealmDaoFruits(state)}/4 道果。`}
-        </small>
-        <ul className="dao-proof-list num-tabular">
-          {detail.checklist.map((proof) => (
-            <li key={proof.label} style={{ border: 0, color: proof.met ? '#6fd8b4' : 'inherit' }}>
-              <span>{proof.met ? '✓ ' : ''}<RichRuleText text={instruction(proof)} />
-                {proof.progressLabel && <small>当前按{proof.progressLabel}计算</small>}</span>
-              <RichRuleText tone={proof.met ? 'gain' : 'number'} text={count(proof)} />
-              {!proof.met && canVisit(proof) &&
-                <button type="button" className="ink-action" style={wash}
-                  aria-label={`前往：${instruction(proof)}`}
-                  onClick={() => followGuide(daoProofRoute(state, id, proof))}>前往</button>}
-            </li>
-          ))}
-        </ul>
-        <p><RichRuleText text={detail.powerBenefit} /></p>
-        {state.unlockedSystems.includes(system) && <p><RichRuleText text={practiceStatus(state, id)} /></p>}
-      </details>
-      {tier >= 4 && (
-        <details className="practice-note">
-          <summary style={fold}>换极境印 · 已装 {state.activeSingularities.length}/{seats} 枚</summary>
-          {seats === 6 && <p>尊印能发挥 <RichRuleText tone="number">20%</RichRuleText> 效果</p>}
-          <div className="singularity-seal-grid">
-            {state.awakenedSingularities.map((seal) => {
-              const seat = state.activeSingularities.indexOf(seal);
-              return (
-                <button key={seal} type="button" className="ink-action" aria-pressed={seat >= 0}
-                  style={{ ...wash, color: seat >= 0 ? '#6fd8b4' : undefined }}
-                  disabled={seat < 0 && state.activeSingularities.length >= seats}
-                  onClick={() => state.toggleActiveSingularity(seal)}>
-                  {SINGULARITIES[seal].systemName} · {seat >= 0 ?
-                    `卸${SINGULARITY_SEAT_LABELS[seat]}（${Math.round(SINGULARITY_WEIGHTS[seat] * 100)}%）` : '装印'}
-                </button>
-              );
-            })}
+
+        <section className="dao-scroll-section dao-ladder-hero" aria-labelledby="dao-proof-heading">
+          <header>
+            <h3 id="dao-proof-heading">{detail.title}</h3>
+            {state.unlockedSystems.includes(system) && (
+              <button
+                type="button"
+                className={`dao-track-pill ${tracked ? 'is-tracked' : ''}`}
+                aria-pressed={tracked}
+                onClick={() => state.trackDao(tracked ? null : id)}
+              >
+                {tracked ? '取消追踪' : '仙山追踪'}
+              </button>
+            )}
+          </header>
+          <p className="dao-ladder-progress num-tabular">
+            <RichRuleText text={progress} />
+            {showCount && (
+              <>
+                {'　'}
+                <RichRuleText tone="number" text={count(focus)} />
+              </>
+            )}
+          </p>
+          <div className="ink-tags dao-ladder-rewards" aria-label={proven ? '已经开启' : '升阶后开启'}>
+            <span className="dao-reward-label">{proven ? '已开启' : '升阶后'}</span>
+            {detail.unlockBenefit?.split('、').map((reward) => (
+              <span className="ink-tag dao-reward-tag" key={reward}>
+                <RichRuleText text={reward} />
+              </span>
+            ))}
           </div>
-        </details>
-      )}
+        </section>
+
+        {isNext && !!cross && detail.terms && (
+          <p className="dao-ladder-note">
+            越 {cross} 境挑战，积累要求 <RichRuleText tone="number">×{Number(detail.terms.mReq.toFixed(4))}</RichRuleText>，
+            目前可发挥 <RichRuleText tone="number">{Math.round(detail.terms.release * 100)}%</RichRuleText>
+          </p>
+        )}
+        {offer && (
+          <p className="dao-ladder-note">
+            <RichRuleText tone="cost">花 {formatNumber(offer.stones)} 灵石</RichRuleText>，需神识{' '}
+            <RichRuleText tone="number">{formatNumber(offer.minSpirit)}</RichRuleText>
+          </p>
+        )}
+
+        <section className="dao-proof-card" aria-label={`第 ${selected} 阶条件`}>
+          <header className="dao-proof-card-head">
+            <strong>证道条件 · {DAO_ORDINALS[selected]}</strong>
+            <small>
+              到{detail.minRealmName}可试
+              {detail.minRealmName !== detail.realmName && ` · 建议${detail.realmName}`}
+            </small>
+          </header>
+          <ul className="dao-proof-list num-tabular">
+            {detail.checklist.map((proof) => (
+              <li key={proof.label} data-met={proof.met}>
+                <span>
+                  {proof.met ? '✓ ' : ''}
+                  <RichRuleText text={instruction(proof)} />
+                  {proof.progressLabel && <small>当前按{proof.progressLabel}计算</small>}
+                </span>
+                <RichRuleText tone={proof.met ? 'gain' : 'number'} text={count(proof)} />
+                {!proof.met && canVisit(proof) && (
+                  <button
+                    type="button"
+                    className="dao-proof-go"
+                    aria-label={`前往：${instruction(proof)}`}
+                    onClick={() => followGuide(daoProofRoute(state, id, proof))}
+                  >
+                    前往
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div className="dao-ladder-tools">
+          <JadePopover title={`阶位详解 · ${DAO_ORDINALS[selected]}`} trigger="阶位详解与现状">
+            <p><RichRuleText text={chapter[2]} /></p>
+            <p>
+              到{detail.minRealmName}可试
+              {detail.minRealmName !== detail.realmName && `，建议等到${detail.realmName}`}。
+              {detail.needsExam && (detail.examPassed ? '已打赢考官。' : '最后要打赢考官。')}
+              {!!cross && `本世越境已得 ${crossRealmDaoFruits(state)}/4 道果。`}
+            </p>
+            <p><RichRuleText text={detail.powerBenefit} /></p>
+            {state.unlockedSystems.includes(system) && <p><RichRuleText text={practiceStatus(state, id)} /></p>}
+          </JadePopover>
+
+          {detail.usesClues && isNext && (
+            <JadePopover
+              title={`大道线索 · ${clues.length} 条`}
+              trigger={`线索 ${clues.length} 条 · ${pity >= 3 ? '下次必得' : `寻踪 ${pity}/3`}`}
+            >
+              <p>{pity >= 3 ? '下次遇到新线索必得。' : `已找过 ${pity}/3 次，集满 3 次必得新线索。`}</p>
+              {clues.length > 0 ? (
+                <ul className="sheet-list">
+                  {clues.map((clue) => (
+                    <DaoClueRow key={clue.source} clue={clue} showPity={false} />
+                  ))}
+                </ul>
+              ) : (
+                <p>暂未收得新线索。</p>
+              )}
+            </JadePopover>
+          )}
+
+          {tier >= 4 && (
+            <JadePopover
+              title={`换极境印 · 已装 ${state.activeSingularities.length}/${seats} 枚`}
+              trigger={`换极境印 ${state.activeSingularities.length}/${seats}`}
+            >
+              {seats === 6 && (
+                <p>
+                  尊印能发挥 <RichRuleText tone="number">20%</RichRuleText> 效果
+                </p>
+              )}
+              <div className="singularity-seal-grid">
+                {state.awakenedSingularities.map((seal) => {
+                  const seat = state.activeSingularities.indexOf(seal);
+                  return (
+                    <button
+                      key={seal}
+                      type="button"
+                      className="ink-action"
+                      aria-pressed={seat >= 0}
+                      disabled={seat < 0 && state.activeSingularities.length >= seats}
+                      onClick={() => state.toggleActiveSingularity(seal)}
+                    >
+                      {SINGULARITIES[seal].systemName} ·{' '}
+                      {seat >= 0
+                        ? `卸${SINGULARITY_SEAT_LABELS[seat]}（${Math.round(SINGULARITY_WEIGHTS[seat] * 100)}%）`
+                        : '装印'}
+                    </button>
+                  );
+                })}
+              </div>
+            </JadePopover>
+          )}
+        </div>
+
+        <div data-coach-scope="" className="ui-bar dao-ladder-bar">
+          <ActionForgeButton
+            tone="jade"
+            aria-pressed={learning}
+            onClick={(e) => {
+              teach(!learning);
+              e.currentTarget.parentElement
+                ?.querySelector<HTMLElement>('.dao-advance')
+                ?.scrollIntoView({ block: 'nearest' });
+            }}
+          >
+            {learning ? '暂缓' : '指点下一步'}
+          </ActionForgeButton>
+          {action()}
+          {learning && (
+            <SpotlightCoach
+              passive
+              step={id + selected}
+              selector=".dao-advance"
+              title={definition.name + ' · 第' + selected + '阶'}
+              hint={selected !== next ? '先回到当前能修的一阶。' : progress}
+            />
+          )}
+        </div>
+      </div>
     </InkSheet>
   );
 }

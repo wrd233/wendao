@@ -340,15 +340,7 @@
   border-top: 1px solid var(--wm-rule);
   box-shadow: 0 -4px 22px #0513189e;
 }
-/* After a dispatch the main-quest receipt belongs on the water, not over
-   the next action. The fallback is for engines without CSS anchor support. */
-.app-shell[data-view=world] > .quest-receipt {
-  bottom: calc(92px + env(safe-area-inset-bottom));
-  bottom: anchor(--wm-footer top, 92px);
-  padding-block: 5px;
-  font: 500 13px/1.5 var(--font-ui);
-  background: linear-gradient(90deg, transparent, #09191bf2 9% 91%, transparent);
-}
+/* 山河图回执沿用顶部水墨玉签，不遮挡底栏 */
 .wm-detail {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 44px minmax(134px, auto);
@@ -485,10 +477,6 @@
   .wm-compass { width: 56px; height: 34px; }
   .wm-filters button { padding: 0; font-size: 14px; letter-spacing: .04em; }
   .wm-view { mask-image: linear-gradient(to right, transparent, #000 42px, #000 calc(100% - 42px), transparent); }
-  .app-shell[data-view=world] > .quest-receipt {
-    bottom: calc(146px + env(safe-area-inset-bottom));
-    bottom: anchor(--wm-footer top, 146px);
-  }
   .wm-detail {
     padding: 9px 8px 8px;
     gap: 8px 2px;

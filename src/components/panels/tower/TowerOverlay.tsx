@@ -1,4 +1,4 @@
-import {JadeReading,VictoryLootTray,type LootSlot} from '../../gameUi';
+import {ActionForgeButton,JadeReading,VictoryLootTray,type LootSlot} from '../../gameUi';
 import {ItemMark} from '../../ItemMark';
 import {getItemIdentity,type ItemKind} from '../../../engine/itemCatalog';
 import { meetsPathRequirements } from '../../../engine/attentionEngine';
@@ -165,6 +165,7 @@ function DecisionView({ step, prior,limit, onAdvance, onLobby, onExplore, onRetr
   const boss = step.phase === 'boss';
   const atTop = floor >= limit;
   const ascend = useGameStore(s => s.unlockedSystems.includes('prestige'));
+  const gearUnlocked = useGameStore(s => s.unlockedSystems.includes('gear'));
   const canImprint = useGameStore(s => s.bestTowerWave > s.imprintedSweepWave && s.bestTowerWave === floor);
   const dose = useGameStore(s => s.battlePillSlots.some(Boolean) ?
     inkMedicine(s, boss ? floor + 1 : floor).spent.length : 0);
@@ -215,31 +216,58 @@ function DecisionView({ step, prior,limit, onAdvance, onLobby, onExplore, onRetr
 
         <button data-tower="lobby" onClick={()=>onLobby(null)}>归塔整备</button>
       </div>
-    </VictoryLootTray> : <>
-    <div className="tf-stanza" data-local-scroll>
-      <p className="tf-kicker">{enemy.domain} · 第 {floor} 层　{enemy.name}</p>
-       {comparison}
-      <h3>{title}</h3>
-      <BattleLoot key={leg.bouts} step={step} retry={onRetry}/>
-        <p className="tf-feat">{artName(setup)} · {step.auto ? '神识托管' : '本人亲控'} · 敌余 {foeLeft}% 气血</p>
-        <DefeatLesson step={step}/>
-        <p className="tf-advice">{encounterNote(result, enemy.hp, setup, step.auto)}</p>
-    </div>
-    <div className="tf-actions">
-      <button type="button" className="tf-primary" data-tower="adapt" onClick={() => onAdvance('adapt')}>
-        换{STANCES[other.stance]}式再战
-        {!step.auto && <small>{artName(other)} · {ARTS[other.form][other.stance]}</small>}
-      </button>
-      {dose > 0 && <p>再战起手用丹 {dose} 枚 · 连战不续丹</p>}
-      <div className="tf-choices">
-
-          <button type="button" data-tower="retry" onClick={() => onAdvance('retry')}><RotateCcw size={15}/>原式再战</button>
-          <button type="button" data-tower="prepare" onClick={() => openSheet('combat:prepare')}><ScrollText size={15}/>备战</button>
-
-        <button type="button" data-tower="lobby" onClick={() => onLobby(floor)}>归塔整备</button>
+    </VictoryLootTray> : (
+      <div className="ui-loot ui-loot-defeat">
+        <header>
+          <strong className="ui-seal">暂退</strong>
+          <div>
+            <span className="ui-loot-floor">第 {floor} 层 · {enemy.name}</span>
+            <small>{enemy.domain} · {artName(setup)} · {step.auto ? '神识托管' : '本人亲控'}</small>
+          </div>
+        </header>
+        <div className="ui-loot-scroll" data-local-scroll>
+          {comparison}
+          <div className="ui-defeat-diagnosis">
+            <div className="ui-defeat-hp num-tabular">
+              <span>敌余气血</span>
+              <strong>{foeLeft}%</strong>
+            </div>
+            <div className="ui-defeat-bar" aria-hidden="true">
+              <span style={{ width: `${Math.max(4, Math.min(100, foeLeft))}%` }} />
+            </div>
+            <p className="tf-advice">{encounterNote(result, enemy.hp, setup, step.auto)}</p>
+            <DefeatLesson step={step} />
+          </div>
+          {leg.receipt && (
+            <JadeReading title="本段战利与试装">
+              <BattleLoot key={leg.bouts} step={step} retry={onRetry} />
+            </JadeReading>
+          )}
+          <div className="tf-choices">
+            {gearUnlocked && (
+              <button type="button" onClick={() => { onLobby(floor); navigateTo('gear'); }}>
+                去藏剑阁强化
+              </button>
+            )}
+            <button type="button" data-tower="retry" onClick={() => onAdvance('retry')}>
+              <RotateCcw size={15} aria-hidden="true" />原式再战
+            </button>
+            <button type="button" data-tower="prepare" onClick={() => openSheet('combat:prepare')}>
+              <ScrollText size={15} aria-hidden="true" />备战
+            </button>
+          </div>
+        </div>
+        {dose > 0 && <small>再战起手用丹 {dose} 枚 · 连战不续丹</small>}
+        <div className="ui-bar">
+          <ActionForgeButton tone="jade" data-tower="lobby" onClick={() => onLobby(floor)}>
+            归塔整备
+          </ActionForgeButton>
+          <ActionForgeButton tone="gold" data-tower="adapt" onClick={() => onAdvance('adapt')}>
+            换{STANCES[other.stance]}式再战
+          </ActionForgeButton>
+        </div>
       </div>
-    </div>
-  </>}
+    )}
   </section>;
 }
 

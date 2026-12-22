@@ -24,6 +24,7 @@ import { TribulationModal } from './components/modals/TribulationModal';
 import { isSceneIntroId } from './data/systems';
 import { getRealmByIndex } from './data/realms';
 import { formatNumber } from './utils/format';
+import { ActionForgeButton, StatDeltaRow } from './components/gameUi';
 import { InkSheet } from './components/modals/InkSheet';
 import type { StoryChapterId } from './data/mainQuest';
 import { cultivationGoal, gameAttention, pathRealm } from './engine/attentionEngine';
@@ -571,16 +572,52 @@ function GameApp() {
           }} />}
           <OpenGlossary />
           </SceneOpening>
-          {state.realmCelebration && !state.ascensionResult && (
-            <InkSheet id="shell:realm-celebration" title="破云成境" eyebrow="修行有成" onClose={state.dismissRealmCelebration}>
-              <div className="realm-celebration">
-                <h3>{getRealmByIndex(state.realmIndex).name}</h3>
-                <p>一剑开云见九霄</p>
-                <p className="num-tabular">战力 {formatNumber(state.realmCelebration.before)} → {formatNumber(state.realmCelebration.after)}</p>
-                <button className="ink-primary" onClick={state.dismissRealmCelebration}>收卷</button>
-              </div>
-            </InkSheet>
-          )}
+          {state.realmCelebration && !state.ascensionResult && (() => {
+            const currentRealm = getRealmByIndex(state.realmIndex);
+            return (
+              <InkSheet id="shell:realm-celebration" title="破云成境" eyebrow="修行有成" onClose={state.dismissRealmCelebration}>
+                <div className="ui-ceremony is-victory realm-celebration">
+                  <header className="ui-ceremony-head">
+                    <strong className="ui-seal">破境</strong>
+                    <div className="ui-ceremony-title">
+                      <h3 className="ui-ceremony-realm">{currentRealm.name}</h3>
+                      <small>{currentRealm.stageLabel} · 一剑开云见九霄</small>
+                    </div>
+                  </header>
+                  <div className="ui-ceremony-deltas">
+                    <StatDeltaRow
+                      rows={[
+                        {
+                          label: '战力',
+                          before: Math.round(state.realmCelebration.before),
+                          after: Math.round(state.realmCelebration.after),
+                          format: formatNumber,
+                        },
+                        {
+                          label: '气海上限',
+                          before: getRealmByIndex(Math.max(0, state.realmIndex - 1)).qiCap,
+                          after: currentRealm.qiCap,
+                          format: formatNumber,
+                        },
+                      ]}
+                    />
+                  </div>
+                  <section className="ui-edict-card" aria-label="新境敕封">
+                    <header>
+                      <span>{currentRealm.name} · 新境已成</span>
+                      <strong>境界跃迁</strong>
+                    </header>
+                    <p>{currentRealm.description}</p>
+                  </section>
+                  <div className="ui-bar">
+                    <ActionForgeButton tone="gold" onClick={state.dismissRealmCelebration}>
+                      收功出关
+                    </ActionForgeButton>
+                  </div>
+                </div>
+              </InkSheet>
+            );
+          })()}
           {/* Never put a live lightning guard behind a network request. */}
           {(state.tribulation || state.tribulationResult) && <TribulationModal />}
           {(state.refiningTrial || state.refiningResult) && <RefiningModal />}

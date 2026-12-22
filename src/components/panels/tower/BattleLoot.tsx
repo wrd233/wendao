@@ -6,6 +6,7 @@ import { compareLootLoadouts } from '../../../engine/loadoutPreview';
 import { inkMedicine } from '../../../engine/towerFusion';
 import { useWorldStore } from '../../../store/worldStore';
 import { ItemMark } from '../../ItemMark';
+import { JadePopover } from '../../gameUi';
 import { SpotlightCoach } from '../../swordDeck/SpotlightCoach';
 import { useSceneUi } from '../../layout/SceneUi';
 import { patchOpening, useOpening } from '../../opening';
@@ -191,34 +192,35 @@ export function BattleLoot({ step, retry }: { step: Stopped; retry: (actual: Rem
         ) && <small>镇妖碑首通赏已入袋</small>
       )}
       {!!(gains.length || items.length) && (
-        <details className="trial-gains">
-          <summary>灵石与物品明细</summary>
-          <div className="tf-gains">
-            {receipt.bouts.map((b) => (
-              <small
-                key={b.bout}
-                data-source-floor={b.floor}
-                data-frontier={b.wasFrontier}
-                data-wallet={JSON.stringify(
-                  b.receipt.amounts.filter((a) => a.kind === 'herb' || a.id === 'spiritStones'),
-                )}
-              >
-                第 {b.floor} 层 · {b.wasFrontier && b.won ? '首通' : '交锋'}{' '}
-                {b.receipt.amounts
-                  .filter((a) => a.kind === 'herb' || a.id === 'spiritStones')
-                  .map((a) => (getItemIdentity(a.kind, a.id)?.name ?? '') + ' +' + a.delta)
-                  .join('　')}
-              </small>
-            ))}
-            {[...gains, ...items].map(({ kind, id, ...rest }) => (
-              <span key={kind + id}>
-                <ItemMark id={id} kind={kind} interactive />
-                {getItemIdentity(kind, id)?.name}
-                {'delta' in rest && ' +' + rest.delta}
-              </span>
-            ))}
-          </div>
-        </details>
+        <div className="trial-gains">
+          <JadePopover title="灵石与物品明细" trigger="灵石与物品明细">
+            <div className="tf-gains">
+              {receipt.bouts.map((b) => (
+                <small
+                  key={b.bout}
+                  data-source-floor={b.floor}
+                  data-frontier={b.wasFrontier}
+                  data-wallet={JSON.stringify(
+                    b.receipt.amounts.filter((a) => a.kind === 'herb' || a.id === 'spiritStones'),
+                  )}
+                >
+                  第 {b.floor} 层 · {b.wasFrontier && b.won ? '首通' : '交锋'}{' '}
+                  {b.receipt.amounts
+                    .filter((a) => a.kind === 'herb' || a.id === 'spiritStones')
+                    .map((a) => (getItemIdentity(a.kind, a.id)?.name ?? '') + ' +' + a.delta)
+                    .join('　')}
+                </small>
+              ))}
+              {[...gains, ...items].map(({ kind, id, ...rest }) => (
+                <span key={kind + id}>
+                  <ItemMark id={id} kind={kind} interactive />
+                  {getItemIdentity(kind, id)?.name}
+                  {'delta' in rest && ' +' + rest.delta}
+                </span>
+              ))}
+            </div>
+          </JadePopover>
+        </div>
       )}
       <BridgeView q={{view:'after',floor}}/>
       <BridgeView q={{view:'coach',floor}}/>

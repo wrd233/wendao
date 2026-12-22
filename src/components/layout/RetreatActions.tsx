@@ -371,8 +371,8 @@ export function GreaterGatePreview({ onGuide }: { onGuide: (route: QuestRoute) =
   const requiresMirror = state.realmIndex >= 3;
   if (!missing.length && !requiresMirror) return null;
   return (
-    <details className="greater-preview" open>
-      <summary>大境终关预告</summary>
+    <section className="greater-preview" aria-label="大境终关预告">
+      <h4 className="greater-preview-title">大境终关预告</h4>
       <div className="greater-preview-actions">
         {missing.map((gate) => (
           <button
@@ -386,6 +386,6 @@ export function GreaterGatePreview({ onGuide }: { onGuide: (route: QuestRoute) =
         ))}
         {requiresMirror && <span className="ink-tag">终关需亲斩守境心魔</span>}
       </div>
-    </details>
+    </section>
   );
 }

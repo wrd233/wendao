@@ -32,15 +32,188 @@
   --inner-celadon:#a6e7d3;
   position:relative; display:grid;
   grid-template-columns:minmax(0,1fr);
-  grid-template-rows:auto minmax(0,1fr) auto auto;
-  grid-template-areas:"layers" "chart" "reading" "books";
-  gap:5px;
+  grid-template-rows:auto auto minmax(0,1fr) auto auto;
+  grid-template-areas:"realm" "layers" "chart" "reading" "books";
+  gap:4px;
   min-height:0;
   font:14px/1.4 var(--font-ui);
   text-align:center;
   text-shadow:0 1px 5px #000;
   background:radial-gradient(ellipse at 50% 45%,#26615d70,transparent 68%),
     repeating-linear-gradient(72deg,#b9ceaa04 0 1px,transparent 1px 5px);
+}
+/* 境界阶段轨：让玩家一眼看清本境阶段与破境蓄势 */
+.inner-realm-strip {
+  grid-area:realm;
+  justify-self:center;
+  width:min(calc(100% - 16px), 440px);
+  padding:6px 12px 7px;
+  border-radius:8px;
+  background:linear-gradient(180deg, rgba(16, 26, 30, 0.82), rgba(10, 17, 22, 0.88));
+  border:1px solid rgba(229, 185, 92, 0.22);
+  box-shadow:inset 0 1px 0 rgba(255, 245, 218, 0.06), 0 4px 14px rgba(0, 0, 0, 0.34);
+  display:grid;
+  gap:5px;
+  text-align:left;
+  text-shadow:none;
+}
+.inner-realm-strip[data-charge=near] {
+  border-color:rgba(229, 185, 92, 0.54);
+  box-shadow:inset 0 0 14px rgba(229, 185, 92, 0.14), 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+.inner-realm-strip[data-charge=ready] {
+  border-color:rgba(243, 212, 140, 0.82);
+  background:linear-gradient(180deg, rgba(46, 36, 18, 0.86), rgba(16, 20, 24, 0.92));
+  box-shadow:inset 0 0 18px rgba(229, 185, 92, 0.26), 0 0 16px rgba(229, 185, 92, 0.2);
+}
+.inner-realm-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-width:0;
+}
+.inner-realm-name {
+  display:inline-flex;
+  align-items:baseline;
+  gap:5px;
+  font:600 14.5px/1.2 var(--font-display);
+  letter-spacing:.06em;
+  color:#f5da9d;
+  white-space:nowrap;
+}
+.inner-realm-name em {
+  font-style:normal;
+  font:500 11.5px var(--font-ui);
+  color:#8fe2cb;
+  padding:1px 5px;
+  border-radius:4px;
+  background:rgba(111, 220, 200, 0.12);
+}
+.inner-realm-phase {
+  font-size:12px;
+  color:#b6cdc4;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.inner-stage-beads {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.inner-stage-beads li {
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  font-size:11.5px;
+  color:#8ea19b;
+}
+.inner-stage-beads i {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  border:1px solid rgba(212, 204, 192, 0.35);
+  background:rgba(16, 24, 28, 0.8);
+}
+.inner-stage-beads li[data-state=done] { color:#8ce0c7; }
+.inner-stage-beads li[data-state=done] i {
+  background:#6fdcc8;
+  border-color:#a5f3e2;
+  box-shadow:0 0 6px rgba(111, 220, 200, 0.5);
+}
+.inner-stage-beads li[data-state=current] { color:#f7dc9e; font-weight:600; }
+.inner-stage-beads li[data-state=current] i {
+  width:8px;
+  height:8px;
+  background:#f2c977;
+  border-color:#fff0c4;
+  box-shadow:0 0 8px rgba(242, 201, 119, 0.72);
+}
+.inner-realm-cue {
+  font-size:12px;
+  font-weight:600;
+  color:#c8ddd4;
+  white-space:nowrap;
+}
+.inner-realm-strip[data-charge=near] .inner-realm-cue { color:#f5d58c; }
+.inner-realm-strip[data-charge=ready] .inner-realm-cue {
+  color:#1c1408;
+  background:linear-gradient(180deg, #f6dc9c, #d9a44b);
+  padding:1px 7px;
+  border-radius:999px;
+}
+.inner-realm-meter {
+  height:4px;
+  border-radius:999px;
+  background:rgba(255, 246, 224, 0.1);
+  overflow:hidden;
+}
+.inner-realm-meter span {
+  display:block;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg, #5ec9bc, #e5b95c);
+  transition:width .24s ease-out;
+}
+.inner-realm-strip[data-charge=ready] .inner-realm-meter span {
+  background:linear-gradient(90deg, #e5b95c, #fff0c2);
+}
+
+/* 非阻断水墨破境 / 通脉玉印跳字 */
+.inner-jump-stamp {
+  position:absolute;
+  top:14%;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:8;
+  pointer-events:none;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:7px 14px 7px 10px;
+  border-radius:10px;
+  background:linear-gradient(150deg, rgba(22, 28, 36, 0.94), rgba(11, 16, 22, 0.96));
+  border:1px solid rgba(229, 185, 92, 0.62);
+  box-shadow:inset 0 1px 0 rgba(255, 246, 220, 0.12), 0 10px 28px rgba(0, 0, 0, 0.62), 0 0 18px rgba(229, 185, 92, 0.24);
+  text-align:left;
+  text-shadow:none;
+  white-space:nowrap;
+  animation:inner-jump-in 2.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.inner-jump-seal {
+  display:grid;
+  place-items:center;
+  padding:2px 6px;
+  border-radius:4px;
+  border:1.5px solid rgba(229, 83, 75, 0.85);
+  background:rgba(168, 42, 34, 0.22);
+  color:#f47b70;
+  font:700 14px/1.15 var(--font-display);
+  letter-spacing:.12em;
+  transform:rotate(-5deg);
+}
+.inner-jump-copy {
+  display:grid;
+  gap:1px;
+}
+.inner-jump-copy b {
+  font:600 14.5px/1.2 var(--font-display);
+  letter-spacing:.05em;
+  color:#f8dfa2;
+}
+.inner-jump-copy span {
+  font-size:12.5px;
+  color:#86e5cc;
+}
+@keyframes inner-jump-in {
+  0% { opacity:0; transform:translate(-50%, 10px) scale(0.92); }
+  12% { opacity:1; transform:translate(-50%, 0) scale(1); }
+  82% { opacity:1; transform:translate(-50%, -4px) scale(1); }
+  100% { opacity:0; transform:translate(-50%, -14px) scale(0.98); }
 }
 .inner-sea button,.flow-controls button,
 dialog:is([data-sheet="meridian:map"],[data-sheet="meridian:overclock"],[data-sheet="meridian:ledger"]) button {
@@ -80,7 +253,40 @@ dialog[data-sheet^="meridian:"] :is(button,summary):focus-visible { outline:2px 
 }
 .inner-books small { display:none; }
 .inner-books [data-inner-open=trials] { color:var(--inner-celadon); }
-.inner-books [data-guide=breakthrough][data-ready=true] { color:var(--inner-gold); }
+.inner-books [data-guide=breakthrough] {
+  border-radius:8px;
+  border:1px solid rgba(229, 185, 92, 0.22);
+  background:rgba(20, 26, 32, 0.72);
+  padding:.25em .65em;
+}
+.inner-books [data-guide=breakthrough][data-charge=near] {
+  border-color:rgba(229, 185, 92, 0.58);
+  color:#f8dea0;
+  box-shadow:inset 0 0 12px rgba(229, 185, 92, 0.16);
+}
+.inner-books [data-guide=breakthrough][data-ready=true] {
+  color:#1d1407;
+  background:linear-gradient(180deg, #f3d48c 0%, #dda94e 55%, #be8831 100%);
+  border-color:rgba(248, 224, 158, 0.85);
+  text-shadow:none;
+  box-shadow:0 0 16px rgba(229, 185, 92, 0.36);
+  animation:inner-gold-breathe 2.1s ease-in-out infinite alternate;
+}
+.inner-break-badge {
+  font-style:normal;
+  font:600 11px var(--font-ui);
+  padding:1px 5px;
+  border-radius:999px;
+  background:rgba(12, 16, 22, 0.42);
+  color:#d9d0bd;
+}
+.inner-books [data-guide=breakthrough][data-ready=true] .inner-break-badge {
+  background:rgba(25, 16, 6, 0.2);
+  color:#2b1c08;
+}
+@keyframes inner-gold-breathe {
+  to { box-shadow:0 0 24px rgba(243, 212, 140, 0.58), inset 0 0 8px rgba(255, 250, 230, 0.35); }
+}
 .inner-books [aria-disabled=true] { color:#96a49e; }
 .inner-books svg { color:var(--inner-celadon); }
 .pulse-read {
@@ -182,6 +388,15 @@ dialog[data-sheet^="meridian:"] :is(button,summary):focus-visible { outline:2px 
   font:500 clamp(14px,3.5cqmin,18px)/1.25 var(--font-display);
   box-shadow:0 0 24px #d58d3cbb,inset 0 0 10px #ffdd91;
 }
+.inner-sea .sea-core[data-charge=near] {
+  border-color:#ffe8b4;
+  box-shadow:0 0 28px rgba(235, 180, 74, 0.65), inset 0 0 14px rgba(255, 232, 168, 0.55);
+}
+.inner-sea .sea-core[data-charge=ready] {
+  border-color:#fff1c4;
+  box-shadow:0 0 34px rgba(246, 206, 110, 0.85), 0 0 0 4px rgba(229, 185, 92, 0.24), inset 0 0 16px #fff0c2;
+  animation:inner-gold-breathe 2s ease-in-out infinite alternate;
+}
 .sea-core small { font:12px/1.45 var(--font-ui); }
 .inner-lotus { pointer-events:none; position:absolute; inset:58% 46% 26%; }
 .inner-lotus i { position:absolute; inset:0; border-radius:100% 0 100% 0; border:1px solid var(--qi); background:linear-gradient(40deg,#ffe3a95e,transparent); transform-origin:50% 100%; }
@@ -212,7 +427,7 @@ dialog[data-sheet^="meridian:"] :is(button,summary):focus-visible { outline:2px 
 .meridian-reading strong,.meridian-route-bar strong { color:#f5d992; margin-right:.8rem; font:600 17px/1.45 var(--font-display); }
 .meridian-breath { display:flex; gap:.25rem 1.25rem; flex-wrap:wrap; padding-top:.5rem; color:#bfd7cb; font-size:.86rem; }
 .meridian-breath > span { white-space:nowrap; }
-.meridian-diff summary { padding:.7rem 0; color:#a4e3c9; min-height:44px; cursor:pointer; }
+.meridian-diff-trigger { margin-top:4px; }
 .meridian-route-bar { padding:.7rem 0; color:#b7cfc3; }
 .meridian-route-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-top:.55rem; }
 .meridian-route-pill { text-align:left; padding:.55em; color:#e8d6b2; font:500 16px/1.45 var(--font-display); }
@@ -231,11 +446,8 @@ dialog[data-sheet^="meridian:"] :is(button,summary):focus-visible { outline:2px 
 .overclock-attr-card.is-focus header span { color:#9cead0; }
 .overclock-attr-val b { color:#f7e4b6; font-size:1.02rem; }
 .overclock-attr-val em { font:500 .86rem var(--font-ui); color:#96e6c8; }
-/* 领赏与刚冲穴常会同时出现。留出两排操作和收益行，避免两句叠在一起。 */
-.app-shell[data-view=meridian] > .quest-receipt { bottom:calc(10.5rem + max(.6rem, env(safe-area-inset-bottom))); }
 @media(max-width:799px) and (min-height:740px) {
   .pulse-read { padding-bottom:clamp(0px,calc(100cqh - 149cqw),2.4rem); }
-  .app-shell[data-view=meridian] > .quest-receipt { bottom:calc(13.1rem + max(.6rem, env(safe-area-inset-bottom))); }
 }
 @media(max-width:799px),(max-height:589px) {
   /* 题名之后给脉法落一行款，不挤窄手记的点按位置。 */
@@ -246,12 +458,12 @@ dialog[data-sheet^="meridian:"] :is(button,summary):focus-visible { outline:2px 
   }
 }
 @media(min-width:800px) and (min-height:590px) {
-  .app-shell[data-view=meridian] > .quest-receipt { bottom:calc(8.6rem + max(.6rem, env(safe-area-inset-bottom))); }
   .inner-sea {
     grid-template-columns:21% minmax(0,1fr) 21%;
-    grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;
-    grid-template-areas:"poem chart books" "layers chart books" "layers reading books";
+    grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) auto;
+    grid-template-areas:"poem realm books" "poem chart books" "layers chart books" "layers reading books";
   }
+  .inner-realm-strip { margin-top:4px; }
   .inner-poem { position:static; grid-area:poem; flex-direction:column; white-space:nowrap; align-self:end; justify-self:center; margin-bottom:28px; }
   .inner-sea:not(:has(.inner-layers)) .inner-poem { grid-row:1 / 3; align-self:center; }
   .inner-poem strong { font-size:clamp(30px,3.35vw,46px); }

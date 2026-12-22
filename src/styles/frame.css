@@ -423,9 +423,13 @@ body { min-height: 0; }
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
+  gap: .55rem;
+  padding: .22rem .7rem;
+  border: 1px solid rgba(229, 185, 92, .22);
   border-radius: 999px;
-  color: #d6e9e1;
-  font-size: .78rem;
+  background: rgba(10, 16, 22, .74);
+  color: #dff0e8;
+  font-size: .8rem;
 }
 
 .hub-res-item {
@@ -436,13 +440,22 @@ body { min-height: 0; }
 }
 
 .hub-res-item strong {
-  color: #eff7f2;
+  color: #f6f2e8;
   font-weight: 700;
 }
 
 .hub-res-item small {
-  color: #8fd7be;
-  font-size: .72rem;
+  color: #84e6ca;
+  font-size: .74rem;
+  font-weight: 600;
+}
+
+.hub-res-item.is-stones {
+  color: #f4d389;
+}
+
+.hub-res-item.is-stones strong {
+  color: #fae1a4;
 }
 
 .hub-res-item.is-overflow strong {

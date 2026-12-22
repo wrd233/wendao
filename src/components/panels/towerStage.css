@@ -35,15 +35,8 @@
 }
 .ink-sheet[data-sheet^="combat:"] .sheet-body :is(.ink-action,.ink-primary) { min-height:44px; }
 
-/* The mountain's brief reward banner used to erase the very first golden action.
-   Float it between title and status; on phones use the sky, never live controls. */
-.app-shell[data-view=combat] .quest-receipt {
-  top:12px; bottom:auto; max-width:min(31vw,25rem); line-height:1.4;
-}
+/* 锁妖塔实时战斗中窄屏隐藏回执签，非战斗态沿用全局顶部玉签 */
 @media (max-width:759px) {
-  .app-shell[data-view=combat] .quest-receipt {
-    top:clamp(170px,36dvh,288px); max-width:calc(100% - 128px); padding:.4rem .85rem;
-  }
   .app-shell[data-view=combat]:has(.vt-stage[data-live=true]) .quest-receipt {
     clip-path:inset(50%); width:1px; height:1px; overflow:hidden; padding:0;
   }

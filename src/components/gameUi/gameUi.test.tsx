@@ -9,8 +9,30 @@ import ribbon from '../panels/tower/BuildRibbon.tsx?raw';
 import combat from '../panels/CombatPanel.tsx?raw';
 import overlay from '../panels/tower/TowerOverlay.tsx?raw';
 import quest from '../modals/QuestScrollSheet.tsx?raw';
+import meridian from '../panels/MeridianPanel.tsx?raw';
+import tribulation from '../modals/TribulationModal.tsx?raw';
+import daoBody from '../modals/DaoBodySheet.tsx?raw';
+import daoLadder from '../layout/DaoLadderSheet.tsx?raw';
+import curated from '../modals/CuratedPickModal.tsx?raw';
+import battleLoot from '../panels/tower/BattleLoot.tsx?raw';
+import retreatActions from '../layout/RetreatActions.tsx?raw';
 
-for (const [name, source] of Object.entries({ stage, gear, kit, ribbon, combat, overlay, quest })) {
+for (const [name, source] of Object.entries({
+  stage,
+  gear,
+  kit,
+  ribbon,
+  combat,
+  overlay,
+  quest,
+  meridian,
+  tribulation,
+  daoBody,
+  daoLadder,
+  curated,
+  battleLoot,
+  retreatActions,
+})) {
   it(name + ' 主面板没有折叠条、下拉框与系统彩色 Emoji', () => {
     expect(source.match(/<\s*details/gi) ?? []).toHaveLength(0);
     expect(source).not.toMatch(/<select\b/i);

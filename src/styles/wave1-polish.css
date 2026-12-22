@@ -56,25 +56,25 @@
   display: contents;
 }
 
-/* 大境终关预告（已迁入破境抽屉与经脉页） */
+/* 大境终关预告（V8-34 去折叠条，回归水墨鎏金卡片） */
 .greater-preview {
   display: grid;
   gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid rgba(145, 229, 196, 0.24);
-  border-radius: 8px;
-  background: rgba(14, 24, 26, 0.72);
+  padding: 11px 13px;
+  border: 1px solid rgba(229, 185, 92, 0.28);
+  border-radius: 9px;
+  background:
+    radial-gradient(ellipse at 14% 0%, rgba(229, 185, 92, 0.1), transparent 55%),
+    rgba(14, 21, 27, 0.86);
   color: #e4cfa8;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
 }
 
-.greater-preview summary {
-  cursor: pointer;
-  min-height: 36px;
-  display: flex;
-  align-items: center;
-  font-weight: 600;
-  color: #f6cd86;
+.greater-preview-title {
+  margin: 0;
+  font: 600 0.9rem var(--font-display);
+  letter-spacing: 0.08em;
+  color: #f6d58e;
 }
 
 .greater-preview-actions {
@@ -119,16 +119,21 @@
   }
 
   .hub-realm-seal {
-    min-height: 36px;
+    min-height: 38px;
     max-width: 100%;
     min-width: 0;
-    padding: 3px 9px 3px 4px;
-    gap: 5px;
+    padding: 4px 11px 4px 5px;
+    gap: 6px;
+    border: 1px solid rgba(229, 185, 92, 0.38) !important;
+    background: linear-gradient(155deg, rgba(16, 24, 30, 0.88), rgba(10, 15, 21, 0.92)) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 245, 218, 0.1), 0 4px 14px rgba(0, 0, 0, 0.45) !important;
   }
 
   .hub-realm-seal .realm-name {
-    font-size: 0.84rem;
-    letter-spacing: 0.01em;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #f8e4b6;
+    letter-spacing: 0.03em;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -136,14 +141,40 @@
 
   .hub-realm-seal .ink-tag {
     flex-shrink: 0;
-    padding: 1px 5px;
-    font-size: 0.68rem;
+    padding: 1px 6px;
+    font-size: 0.7rem;
+    color: #9be8d0;
+    border-color: rgba(111, 220, 200, 0.32);
   }
 
   .hub-resources {
     max-width: 100%;
-    font-size: 0.73rem;
+    font-size: 0.78rem;
+    padding: 3px 10px !important;
+    gap: 8px !important;
+    border: 1px solid rgba(229, 185, 92, 0.24) !important;
+    background: rgba(10, 16, 22, 0.8) !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38) !important;
     overflow-x: auto;
+  }
+
+  .hub-res-item strong {
+    color: #f7f2e5;
+    font-weight: 700;
+  }
+
+  .hub-res-item small {
+    color: #84e8cc;
+    font-weight: 600;
+    font-size: 0.74rem;
+  }
+
+  .hub-res-item.is-stones {
+    color: #f6d58b;
+  }
+
+  .hub-res-item.is-stones strong {
+    color: #fae1a4;
   }
 
   .hub-corner-right {

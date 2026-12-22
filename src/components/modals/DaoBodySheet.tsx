@@ -27,6 +27,7 @@ import { CombatLedger } from '../layout/CombatLedger';
 import { useViewSelection, useSceneUi } from '../layout/SceneUi';
 import { SCHOOL_THEME } from '../visuals/schoolTheme';
 import { ATTRIBUTE_META, ATTRIBUTE_ORDER, SixAttrRadar } from '../visuals/SixAttrRadar';
+import { ActionForgeButton, JadePopover, LootGrid, type LootSlot } from '../gameUi';
 import { InkSheet } from './InkSheet';
 
 const ATTRIBUTE_TARGET_SYSTEM: Record<AttributeId, SystemId> = {
@@ -153,24 +154,30 @@ export function DaoPathSheet({ goal, onGuide, onBreakthrough }: {
         {goal.minor && <p>下方三印，入{name}时再择一。</p>}
         <PathSeals paths={paths} onVisit={visit} />
         {goal.ready && (
-          <button className="ink-primary dao-rite" type="button" data-dao-rite onClick={onBreakthrough}>
+          <ActionForgeButton tone="gold" className="dao-rite" data-dao-rite onClick={onBreakthrough}>
             <Zap size={16} aria-hidden="true" />
             {goal.minor ? '境内冲关' : goal.requiresLightning ? '问心引雷' : '凝气破境'}
             {!goal.minor && ` · ${name}`}
-          </button>
+          </ActionForgeButton>
         )}
         {!goal.minor && goal.requiresLightning && <p className="dao-thunder-note">根基足，一印成，仍须亲过心魔与九雷。</p>}
-        <details className="dao-legacy">
-          <summary>通才兼修 · {missing ? '也可沿旧路' : '旧路已圆满'}</summary>
-          <p>下列各项齐备也能破境。已有一印，无需再补。</p>
-          {paths.legacy.map(gate => (
-            <button type="button" key={gate.id} disabled={gate.current >= gate.required} onClick={() => onGuide(gateRoute(state, gate))}>
-              <span>{gate.label}</span>
-              <span>{formatNumber(gate.current)} / {formatNumber(gate.required)} {gate.unit}</span>
-              {gate.current >= gate.required ? <Check size={15} aria-label="已足"/> : <ArrowUpRight size={14} aria-hidden="true"/>}
-            </button>
-          ))}
-        </details>
+        <div className="dao-legacy-wrap">
+          <JadePopover
+            title="通才兼修 · 旧路条件"
+            trigger={`通才兼修 · ${missing ? '也可沿旧路' : '旧路已圆满'}`}
+          >
+            <div className="dao-legacy">
+              <p>下列各项齐备也能破境。已有一印，无需再补。</p>
+              {paths.legacy.map(gate => (
+                <button type="button" key={gate.id} disabled={gate.current >= gate.required} onClick={() => onGuide(gateRoute(state, gate))}>
+                  <span>{gate.label}</span>
+                  <span>{formatNumber(gate.current)} / {formatNumber(gate.required)} {gate.unit}</span>
+                  {gate.current >= gate.required ? <Check size={15} aria-label="已足"/> : <ArrowUpRight size={14} aria-hidden="true"/>}
+                </button>
+              ))}
+            </div>
+          </JadePopover>
+        </div>
       </div>
     </InkSheet>
   );
@@ -180,7 +187,6 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
   const state = useGameStore();
   const { followGuide } = useSceneUi();
   const [query, search] = useViewSelection('term-query', '');
-  const [bookOpen, setReading] = useViewSelection('term-open', false);
   const matches = Object.values(GLOSSARY).filter(e => state.unlockedSystems.includes(e.system) &&
     (e.term + e.summary + e.howToGain).includes(query.trim()));
   const [view, setView] = useViewSelection<'bag' | 'attributes' | 'ledger'>('bag-tab', 'bag');
@@ -227,14 +233,13 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
 
   return (
     <InkSheet id="shell:daobody" title="行囊与道体" eyebrow={`${realm.name} · 第 ${state.reincarnationCount + 1} 世`} wide>
-      <div className="daobody-tabs" role="group" aria-label="玉简视图">
-        <button type="button" aria-pressed={view === 'bag'} className="ink-action" onClick={() => setView('bag')}>
+      <div className="ui-tabs daobody-tabs" role="group" aria-label="玉简视图">
+        <button type="button" aria-pressed={view === 'bag'} onClick={() => setView('bag')}>
           <Backpack size={14} aria-hidden="true" />特产行囊
         </button>
         <button
           type="button"
           aria-pressed={view === 'attributes'}
-          className="ink-action"
           onClick={() => setView('attributes')}
         >
           <Sparkles size={14} aria-hidden="true" />道体六维
@@ -242,7 +247,6 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
         <button
           type="button"
           aria-pressed={view === 'ledger'}
-          className="ink-action"
           onClick={() => setView('ledger')}
         >
           <ScrollText size={14} aria-hidden="true" />战力明细
@@ -250,54 +254,114 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
       </div>
 
       {view === 'bag' ? (
-        <>
-        <details className="practice-note term-book" open={bookOpen} onToggle={e=>setReading(e.currentTarget.open)}>
-          <summary>查词 · 来源与用法</summary>
-          <input type="search" aria-label="查词" placeholder="输入名称或用途" value={query} onChange={e=>search(e.target.value)}/>
-          <div data-local-scroll>{matches.map(e=><TermText key={e.id} text={e.term}/>)}{!matches.length && '已开卷中未找到相关词条'}</div>
-        </details>
-        <div style={{display:'flex',flexWrap:'wrap',gap:12,alignItems:'center',fontSize:13}}>
-          {(['qi','spiritStones','spirit','timeDew','relicEssence','talentPoints','immortalSeekTokens','daoEssence','heavenShards'] satisfies ItemResourceId[]).map(id=>{
-            const amount=ITEM_RESOURCES[id].read(state);
-            const glossary=ITEM_RESOURCES[id].glossary;
-            return amount>0 && <span key={id}>
-              <ItemMark id={id} size={28} interactive/>{glossary ? GLOSSARY[glossary].term : '神识'} {formatNumber(amount)}
-            </span>;
+        <div className="daobody-bag-panel">
+          <div className="daobody-bag-tools">
+            <JadePopover title="查词 · 来源与用法" trigger="查词 · 来源与用法">
+              <div className="term-book">
+                <input
+                  type="search"
+                  aria-label="查词"
+                  placeholder="输入名称或用途"
+                  value={query}
+                  onChange={e => search(e.target.value)}
+                />
+                <div data-local-scroll className="term-book-list">
+                  {matches.map(e => <TermText key={e.id} text={e.term} />)}
+                  {!matches.length && <p>已开卷中未找到相关词条</p>}
+                </div>
+              </div>
+            </JadePopover>
+            <JadePopover title="收支、去处与托管" trigger="收支与去处">
+              <div className="specialty-slip-grid">
+                {specialtyInventory(state, stats, cave).map(({ name, count, source, usage, jump, rate }) => (
+                  <section key={name} className="specialty-slip">
+                    <h3><TermText text={name} />{name === '悟道点' && state.unlockedSystems.includes('sect') && ' / 香火'}</h3>
+                    <strong className="num-tabular">{formatNumber(count)}</strong>
+                    <p>{source}<small> · {idleRateLabel(rate)}</small></p>
+                    <p>{usage}</p>
+                    {jump === 'alchemy' ? (
+                      <button
+                        type="button"
+                        className="ink-action"
+                        onClick={() => followGuide({
+                          system: jump,
+                          anchor: name === '丹药' ? 'alchemy-pills' : 'furnace-ingredients',
+                          hint: name === '丹药' ? '选择丹药查看用途与服用条件' : '选择丹方核对所需灵草',
+                        })}
+                      >
+                        {name === '丹药' ? '查看玉瓶' : '挑选丹方'}
+                      </button>
+                    ) : jump && (
+                      <button type="button" className="ink-action" onClick={() => jumpTo(jump)}>
+                        前往{SYSTEM_LABELS[jump]}
+                      </button>
+                    )}
+                    {name === '悟道点' && state.unlockedSystems.includes('sect') && (
+                      <div className="specialty-incense">
+                        <strong>香火 {formatNumber(state.sect.faith)}</strong>
+                        <p>灵脉与护宗弟子 · {idleRateLabel(sectFaithRate(state))}</p>
+                        <p>可支撑法相降临</p>
+                        <button type="button" className="ink-action" onClick={() => jumpTo('sect')}>前往宗门</button>
+                      </div>
+                    )}
+                  </section>
+                ))}
+              </div>
+            </JadePopover>
+          </div>
+
+          <section className="daobody-bag-section" aria-label="随身灵资">
+            <h3 className="daobody-section-title">随身灵资</h3>
+            <div className="daobody-res-grid num-tabular">
+              {(['qi', 'spiritStones', 'spirit', 'timeDew', 'relicEssence', 'talentPoints', 'immortalSeekTokens', 'daoEssence', 'heavenShards'] satisfies ItemResourceId[]).map(id => {
+                const amount = ITEM_RESOURCES[id].read(state);
+                const glossary = ITEM_RESOURCES[id].glossary;
+                if (amount <= 0) return null;
+                return (
+                  <div key={id} className="daobody-res-chip">
+                    <ItemMark id={id} size={28} interactive />
+                    <div>
+                      <small>{glossary ? GLOSSARY[glossary].term : '神识'}</small>
+                      <strong>{formatNumber(amount)}</strong>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {(['herb', 'pill'] as const).map(kind => {
+            const held = Object.entries(kind === 'herb' ? state.herbs : state.pills).filter(([, n]) => n > 0);
+            if (!held.length) return null;
+            const slots: LootSlot[] = held.map(([id, n]) => {
+              const info = getItemIdentity(kind, id);
+              const name = info?.name ?? id;
+              return {
+                id: `${kind}:${id}`,
+                name,
+                badge: `×${n}`,
+                rank: info?.rarity ?? (kind === 'pill' ? 'rare' : 'common'),
+                icon: <ItemMark kind={kind} id={id} size={42} />,
+                detail: (
+                  <>
+                    <p>{name} · 持有 {n}</p>
+                    <p>{kind === 'herb' ? '可于丹房入炉炼丹。' : '可在丹房服用或装配为战备丹。'}</p>
+                    <ItemMark kind={kind} id={id} size={56} interactive />
+                  </>
+                ),
+              };
+            });
+            return (
+              <section key={kind} className="daobody-bag-section" aria-label={kind === 'herb' ? '灵草' : '丹药'}>
+                <h3 className="daobody-section-title">
+                  {kind === 'herb' ? '灵草' : '丹药'}
+                  <small className="num-tabular">{held.length} 种</small>
+                </h3>
+                <LootGrid items={slots} columns={Math.min(Math.max(slots.length, 3), 5)} />
+              </section>
+            );
           })}
         </div>
-        {(['herb','pill'] as const).map(kind=>{
-          const held=Object.entries(kind==='herb' ? state.herbs : state.pills).filter(([,n])=>n>0);
-          return held.length>0 && <details key={kind} className="practice-note">
-            <summary>{kind==='herb' ? '灵草' : '丹药'} · {held.length} 种</summary>
-            {held.map(([id,n])=><p key={id}>
-              <ItemMark kind={kind} id={id} interactive size={32}/>{getItemIdentity(kind,id)?.name} × {n}
-            </p>)}
-          </details>;
-        })}
-        <details className="practice-note"><summary>收支、去处与托管</summary>
-        <div className="specialty-slip-grid">
-          {specialtyInventory(state, stats, cave).map(({ name, count, source, usage, jump, rate }) => (
-            <section key={name} className="specialty-slip">
-              <h3><TermText text={name}/>{name === '悟道点' && state.unlockedSystems.includes('sect') && ' / 香火'}</h3>
-              <strong className="num-tabular">{formatNumber(count)}</strong>
-              <p>{source}<small> · {idleRateLabel(rate)}</small></p>
-              <p>{usage}</p>
-              {jump === 'alchemy' ? <button className="ink-action" onClick={() => followGuide({
-                system: jump, anchor: name === '丹药' ? 'alchemy-pills' : 'furnace-ingredients',
-                hint: name === '丹药' ? '选择丹药查看用途与服用条件' : '选择丹方核对所需灵草',
-              })}>{name === '丹药' ? '查看玉瓶' : '挑选丹方'}</button> : jump && <button type="button" className="ink-action" onClick={() => jumpTo(jump)}>前往{SYSTEM_LABELS[jump]}</button>}
-              {name === '悟道点' && state.unlockedSystems.includes('sect') && (
-                <div className="specialty-incense">
-                  <strong>香火 {formatNumber(state.sect.faith)}</strong>
-                  <p>灵脉与护宗弟子 · {idleRateLabel(sectFaithRate(state))}</p>
-                  <p>可支撑法相降临</p>
-                  <button type="button" className="ink-action" onClick={() => jumpTo('sect')}>前往宗门</button>
-                </div>
-              )}
-            </section>
-          ))}
-        </div></details>
-        </>
       ) : view === 'ledger' ? (
         <CombatLedger stats={stats} />
       ) : (
