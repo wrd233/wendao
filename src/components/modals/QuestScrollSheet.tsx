@@ -1,3 +1,5 @@
+import {ActionForgeButton,JadePopover,LootGrid} from '../gameUi';
+import {MAIN_QUEST} from '../../data/mainQuest';
 import { readHome } from '../hub/mountainGuide';
 import { ItemMark } from '../ItemMark';
 import { journey as guide } from '../journeySession';
@@ -18,7 +20,7 @@ import './questLeaf.css';
 import { type Tracking, useSceneUi, useViewSelection } from '../layout/SceneUi';
 import { RichRuleText } from '../glossary/RichRuleText';
 import { DaoClueRow } from './DaoClueRow';
-import { ArrowRight, Check, Compass, ScrollText, Sparkles, Swords } from 'lucide-react';
+import { Check, Swords } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { CURIO_MAP } from '../../data/curios';
 import { type StoryChapterId } from '../../data/mainQuest';
@@ -75,9 +77,25 @@ function sideRewardText(reward: SideReward): string {
 }
 
 const leaf = { border: 0, background: 'none', boxShadow: 'none', padding: '.42rem .55rem', minWidth: 44, minHeight: 44 };
-const page = { ...leaf, color: '#f0dcb0', boxShadow: 'inset 0 -2px #eac57b', background: 'linear-gradient(transparent,#d5aa5715)' };
-const fold = { cursor: 'pointer', minHeight: 44, paddingBlock: '.65rem', color: '#aec9c0' };
-const muted = { color: '#a6b6b3', fontSize: '.78rem', fontStyle: 'normal' };
+function Meter({value,total,label}:{value:number;total:number;label:string}){
+ return <div className="quest-meter" role="progressbar" aria-label={label} aria-valuemax={total} aria-valuenow={Math.min(total,value)}>
+   <i style={{width:Math.min(100,value/total*100)+'%'}}/>
+ </div>
+}
+
+function Reward({goal}:{goal:string}){
+ const step=MAIN_QUEST.find(x=>x.id===goal);
+ if(!step)return null;
+ const {amount,kind}=step.reward;
+ const [id,name,use]={
+   stones:['spiritStones','灵石','可用于强化器物或参悟功法'],
+   dew:['timeDew','凝露','可用于加速修行'],
+   grass:['green_spirit_grass','青灵草','可入丹炉炼药'],
+   spirit:['spirit','神识','可用于开穴和修行'],
+ }[kind];
+ return <LootGrid columns={1} items={[{id,name,rank:'rare',badge:'×'+amount,icon:<ItemMark id={id} kind={kind==='grass'?'herb':'resource'} size={28}/>,
+  detail:<><p>{step.title} · {name} ×{amount}</p><p>{use}</p></>}]}/>;
+}
 
 interface QuestScrollSheetProps {
   onStartStoryDuel: (id: StoryChapterId) => void;
@@ -97,7 +115,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
   const opening = useOpening();
 
   const home = readHome({source:'home',tracking,opening});
-  const [tab,setTab] = useViewSelection<'now'|'main'|'dao'|'side'>('scroll-tab','now');
+  const [tab,setTab] = useViewSelection<'now'|'main'|'dao'|'side'|'track'>('scroll-tab','now');
   const [selectedId,setSelectedId] = useViewSelection<StoryChapterId|undefined>('scroll-chapter',undefined);
   const [notice,setNotice] = useState('');
   const [busy,setBusy] = useState(false);
@@ -110,12 +128,15 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
     ?? chapters.find(c=>!c.won) ?? chapters[chapters.length-1];
   const explicit = (target: NextTarget) => guide.read({source:'chapter',target,opening}).primary;
   const decision = tab === 'main' ? explicit({kind:'chapter',id:chapter.id}) : primary;
-  const trial = tab==='main' ? explicit({kind:'trial'}) : null;
+  const trial = tab==='main'||tab==='now' ? explicit({kind:'trial'}) : null;
   const completed = chapter.steps.filter(s=>s.completed);
   const showReward = tab === 'main' || (tab === 'now' && currentId === chapter.id);
-  const readySides = sideQuests.filter(q => q.ready);
-  const sideReadyCount = readySides.length;
-  const mainActionableCount = chapters.filter((c) => (c.ready && !c.choice) || c.challengeReady).length;
+  const focusId=decision?.target.kind==='goal'?decision.target.id:decision?.step;
+  const fixed=MAIN_QUEST.filter(x=>chapter.steps.some(step=>step.id===x.id));
+  const claimed=fixed.filter(x=>state.mainQuest[x.id]==='claimed').length;
+  const prize=Object.values(chapter.choices).map(opt=>opt.type==='supplies'?
+    [opt.stones+' 灵石',opt.essence&&opt.essence+' 器魄',opt.grass&&opt.grass+' 青灵草',opt.dew&&opt.dew+' 凝露'].filter(Boolean).join('、'):
+    opt.type==='core'?state.unlockedSystems.includes('talents')?STAR_CORE_MAP[opt.reward].name:'星核':state.unlockedSystems.includes('codex')?CURIO_MAP[opt.reward].name:'奇珍').join(' 或 ');
 
   async function settle(request: RewardRequest) {
     if (busy) return;
@@ -143,11 +164,11 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
     if (!d) return <p>{tracking==='off'?'自由修行中':'眼下没有紧要的事'}，可按心意翻阅各章。</p>;
     if (d.reason === 'fixed-reward') {
       const id = home.pending.fixed;
-      if (id && id === (d.target.kind==='goal' ? d.target.id : d.step)) return <button className="ink-primary" disabled={busy} onClick={()=>settle({kind:'fixed',id})}>领取任务奖</button>;
+      if (id && id === (d.target.kind==='goal' ? d.target.id : d.step)) return <ActionForgeButton className="ui-ready" disabled={busy} onClick={()=>settle({kind:'fixed',id})}>领赏</ActionForgeButton>;
     }
     if (d.choices || d.reason==='chapter-boss') return null;
     if (d.status==='wait' || d.status==='complete' || (!d.system && !d.sheet)) return <p>{d.reward ? rewardProblem(d.reward) : d.status==='complete' ? '已完成' : '暂不可做'}</p>;
-    return <button className="ink-primary" onClick={()=>jump(d)}>{destination(d)} <ArrowRight size={15}/></button>;
+    return <ActionForgeButton tone="jade" aria-label={destination(d)} onClick={()=>jump(d)}>前往</ActionForgeButton>;
   }
 
   const pinned = tracking === 'dao' ? state.trackedDaoId : null;
@@ -176,7 +197,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
               className={`ink-action story-choice-btn ${picked ? 'is-picked' : canChoose ? 'is-open' : ''}`}
               style={{ ...leaf, background: canChoose || picked ? '#6fd8b412' : 'none' }}
               onClick={() => { void settle({kind:'chapter',id:chapter.id,choice:key}); }}>
-              <strong>{picked && '✓ '}{opt.title.split('·')[0]}</strong>
+              <strong>{picked && '✓ '}{opt.title.split('·')[0]}{canChoose&&' · 领赏'}</strong>
               <small>{reward}</small>{!quote.ok && !chapter.choice && <small className="quest-block">{rewardProblem(quote)}</small>}
             </button>
           );
@@ -185,7 +206,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
       {chapter.choice && <div className="story-boss-box" style={{ border: 0 }}>
         <div className="story-boss-copy">
           <strong>{chapter.opponent.name}</strong>
-          <details style={muted}><summary>听他怎么说</summary>{chapter.opponent.openingLine}</details>
+          <JadePopover title="听他怎么说">{chapter.opponent.openingLine}</JadePopover>
           <small className="num-tabular">
             {award ? <RichRuleText text={'胜得' + award.amounts.map(a =>
               (getItemIdentity(a.kind,a.id)?.name ?? '奖励')+' +'+formatNumber(a.delta)).join(' · ')} /> : '宿敌已败'}
@@ -203,62 +224,54 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
 
   return (
     <InkSheet id="shell:story" title="仙途录">
-      <div className="story-sheet-tabs" role="group" aria-label="切换仙途录分卷" style={{ margin: 0,gridTemplateColumns:"repeat(4,1fr)" }}>
-        <button type="button" className="ink-action" style={tab==='now'?page:leaf} aria-pressed={tab==='now'} onClick={()=>setTab('now')}>当前</button>
-        <button type="button" className="ink-action" style={tab === 'main' ? page : leaf}
-          aria-pressed={tab === 'main'} onClick={() => setTab('main')}>
-          <ScrollText size={14} aria-hidden="true" />
-          主线{mainActionableCount > 0 ? ` (${mainActionableCount})` : ''}
-        </button>
-        <button type="button" className="ink-action" style={tab === 'side' ? page : leaf}
-          aria-pressed={tab === 'side'} onClick={() => setTab('side')}>
-          <Compass size={14} aria-hidden="true" />
-          支线{sideReadyCount > 0 ? ` (${sideReadyCount})` : ''}
-        </button>
-        <button type="button" className="ink-action" style={tab === 'dao' ? page : leaf}
-          aria-pressed={tab === 'dao'} onClick={() => setTab('dao')}>道途</button>
+      <div className="ui-tabs quest-tabs" role="group" aria-label="切换仙途录分卷">
+        {(['now','side','dao','track'] as const).map((key,i)=>
+          <button key={key} aria-pressed={tab===key||(key==='now'&&tab==='main')} onClick={()=>setTab(key)}>
+            {['当前卷章','支线历练','大道阶途','追踪方向'][i]}
+          </button>)}
       </div>
-
       {(tab === 'now' || tab === 'main') ? (
-        <div className="story-main-body quest-leaf">
-          {tab==='main' && <select aria-label="选择章节" value={chapter.id} onChange={e=>setSelectedId(e.target.value as StoryChapterId)}>
-            {chapters.map(c=><option key={c.id} value={c.id}>{c.name}{c.won?' · 已完成':c.challengeReady?' · 可挑战':c.ready?' · 可选奖':''}</option>)}
-          </select>}
+        <div className="quest-leaf">
+          <div className="quest-chapter">
+            <div className="ui-tabs" data-local-scroll aria-label="选择章节">
+              {chapters.map((c,i)=><button key={c.id} aria-label={c.name} aria-pressed={c.id===chapter.id}
+                onClick={()=>{setSelectedId(c.id);setTab('main')}}>{i+1}{c.won?' ✓':c.ready&&!c.choice?' ✦':''}</button>)}
+            </div>
+            <h3>{chapter.name}　<small>行迹 {completed.length}/{chapter.steps.length} {fixed.length>0&&' · 已领 '+claimed+'/'+fixed.length}</small></h3>
+            <Meter value={fixed.length?claimed:completed.length} total={fixed.length||chapter.steps.length} label={fixed.length?'本章已领':'本章行迹'}/>
+            <small>章赏 · {prize}</small>
+          </div>
           <section data-current-task={decision?.reason}>
-            {decision && <>
-              <h3>{titleFor(decision)}</h3>
-              <small>{detailFor(decision) || (decision.anchor === 'breakthrough' && decision.status === 'ready'
-                ? '条件已齐，回仙山点破境印。' : '')}</small>
-            </>}
-            {action(decision)}
+            <div className="quest-card">
+              <div>{decision && <>
+                <strong>{titleFor(decision)}</strong>
+                <small>{detailFor(decision) || (decision.anchor === 'breakthrough' && decision.status === 'ready'?'条件已齐，回仙山点破境印。':'')}</small>
+                {chapter.steps.filter(x=>x.id===focusId).map(x=><Meter key={x.id} value={x.current} total={x.target} label={x.title}/>)}
+              </>}</div>
+              {focusId&&<Reward goal={focusId}/>}
+              {action(decision)}
+            </div>
             {showReward && chapter.ready && chapterEnd()}
             {tab==='now' && later && <button className="ink-action" onClick={()=>{
               if(guide.defer(later.key))setNotice('本次暂缓，仍可在分卷查看。');
             }}>稍后再看</button>}
             <div role="status">{notice}</div>
-            {tab==='now' && <button className="chapter-trace" onClick={()=>{setSelectedId(chapter.id);setTab('main')}}>
-              {chapter.name} · {completed.length}/{chapter.steps.length}　看行迹 ›
-            </button>}
           </section>
-          {tab==='main' && <>
-            {chapter.steps.filter(step=>!step.completed && step.id!==decision?.step).map(step=>
-              <div className="quest-step" key={step.id}><span>{step.title}</span>
-                {action(explicit({kind:'goal',id:step.id}))}
-              </div>)}
-            <details><summary>回顾 · 已做 {completed.length}/{chapter.steps.length}</summary>
-              <p>{chapter.epigraph}</p>
-              {completed.map(step=><div key={step.id} className="quest-step is-done"><span>{step.title}</span><Check size={15}/></div>)}
-            </details>
-          </>}
-          {trial && trial.reason!=='trial-inactive' && <details>
-            <summary>{titleFor(trial)} · {detailFor(trial)}</summary>
-            {action(trial)}
-          </details>}
-          {home.pending.meditationCandidate && <details>
-            <summary>旧档补领 · <ItemMark id="spiritStones" size={20}/>8 灵石</summary>
+          {chapter.steps.filter(step=>step.id!==focusId).map(step=>
+            <div className="quest-card" key={step.id}>
+              <div><strong>{step.title}</strong><small>{Math.min(step.current,step.target)} / {step.target}</small>
+                <Meter label={step.title} value={step.current} total={step.target}/></div>
+              <Reward goal={step.id}/>
+              {step.completed?<Check size={20} aria-label="已达成"/>:action(explicit({kind:'goal',id:step.id}))}
+            </div>)}
+          <JadePopover title="回顾行迹"><p>{chapter.epigraph}</p>
+            {completed.map(step=><p key={step.id}>✓ {step.title}</p>)}</JadePopover>
+          {trial && trial.reason!=='trial-inactive' && <JadePopover title={titleFor(trial)}>
+            <p>{detailFor(trial)}</p>{action(trial)}</JadePopover>}
+          {home.pending.meditationCandidate && <JadePopover title="旧档补领 · 8 灵石">
             <p>只补发未领的任务奖，章赏仍可另选。</p>
             <button className="ink-action" disabled={busy} onClick={()=>settle({kind:'mastered-meditation'})}>确认补领 8 灵石</button>
-          </details>}
+          </JadePopover>}
         </div>
       ) : tab === 'side' ? (
         <ul className="sheet-list story-side-list num-tabular">
@@ -268,36 +281,34 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
             const [rewardKind] = q.reward;
             const rewardVisible = rewardKind === 'relic' ||
               state.unlockedSystems.includes(rewardKind === 'curio' ? 'codex' : 'talents');
-            const first = q === readySides[0];
+            const final=q.claimed+1>=q.goals.length;
+            const prizeKind=final&&rewardKind!=='points'?(rewardKind==='core'?'star-core':rewardKind):'resource';
+            const prizeId=final?rewardKind==='points'?'talentPoints':String(q.reward[1]):'spiritStones';
+            const prizeName=final?(rewardVisible?sideRewardText(q.reward):'终赏'):'灵石';
+            const amount=(q.claimed+1)*100;
             const route = explicit({kind:'side',id:q.id});
             return (
-              <li key={q.id} className={`story-side-row ${done ? 'is-done' : q.ready ? 'is-ready' : ''}`}
-                style={{ border: 0, background: 'none', padding: '.55rem 0' }}>
+              <li key={q.id} className="quest-card">
                 <div className="story-side-copy">
                   <div className="story-side-head">
                     <strong>{q.name}</strong>
                     {!done && <small>{q.claimed + 1}/{q.goals.length} 阶</small>}
                   </div>
                   <p><RichRuleText text={`${SIDE_HINT[q.metric]} ${Math.min(q.current, target)}/${target}`} /></p>
+                  <Meter value={q.current} total={target} label={q.name}/>
                   {rewardVisible && <small><RichRuleText tone="gain">终赏 · {sideRewardText(q.reward)}</RichRuleText></small>}
                 </div>
-                {done ? <Check size={15} className="story-side-check" aria-label="已完成" />
-                  : q.ready ? (
-                    <button type="button" className={first ? 'ink-primary' : 'ink-action'} style={first ? { minHeight: 44 } : leaf}
-                      onClick={() => { if (state.claimSideQuestStage(q.id)) inkSynth.playBreakthrough(); }}>
-                      <Sparkles size={13} aria-hidden="true" />领赏
-                    </button>
-                  ) : (
-                    <button type="button" className="ink-action" style={leaf} disabled={!route || route.status==='wait'} onClick={() => route && jump(route)}>
-                      {route && route.status!=='wait' ? destination(route) : '尚未开启'}
-                    </button>
-                  )}
+                {!done&&<LootGrid columns={1} items={[{id:q.id,name:prizeName,short:final?'终赏':'灵石',badge:final?undefined:'×'+amount,
+                  rank:final?'mythic':'rare',icon:final&&!rewardVisible?'？':<ItemMark id={prizeId} kind={prizeKind} size={28}/>,detail:<p>{q.name} · {final?prizeName:'灵石 ×'+amount+'，悟道点 +1。可用于强化器物和点亮天赋。'}</p>}]}/>}
+                {done?<Check aria-label="已完成"/>:q.ready?
+                  <ActionForgeButton className="ui-ready" onClick={()=>{if(state.claimSideQuestStage(q.id))inkSynth.playBreakthrough()}}>领赏</ActionForgeButton>:
+                  <ActionForgeButton tone="jade" disabled={!route||route.status==='wait'} aria-label={route?destination(route):'尚未开启'} onClick={()=>route&&jump(route)}>前往</ActionForgeButton>}
               </li>
             );
           })}
           {!sideQuests.length && <li>修为精进后，山中自有奇闻。</li>}
         </ul>
-      ) : (
+      ) : tab==='dao' ? (
         <>
           <ul className="sheet-list">
             {visibleDaos.sort((a, b) => Number(b === pinned) - Number(a === pinned)).map(id => {
@@ -308,12 +319,11 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
                   style={{ border: 0, background: tracked ? 'linear-gradient(90deg,#6fd8b411,transparent)' : 'none' }}>
                   <div>
                     <strong>{DAO_LADDER[id].name} · {tier ? `${tier} 阶` : DAO_ORDINALS[0]}</strong>
-                    <details className="practice-note" open={tracked || undefined}>
-                      <summary style={fold}>{next ? `下一阶 · ${next[0]}` : '已圆满 · 修行近况'}</summary>
+                    <JadePopover title={next?'下一阶 · '+next[0]:'已圆满 · 修行近况'}>
                       {next && <p><TermText text={next[2]} /></p>}
                       {next?.[3] && <p><RichRuleText tone="gain">开启 {next[3]}</RichRuleText></p>}
                       <small>{practiceStatus(state, id)}</small>
-                    </details>
+                    </JadePopover>
                   </div>
                   <div className="dao-scroll-actions">
                     {tracked && state.unlockedSystems.includes(system) &&
@@ -339,14 +349,13 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
             </ul>
           </>}
         </>
-      )}
-      <details className="track-options">
-        <summary style={fold}>仙山追踪 · {trackingLabel}</summary>
-        <div className="sheet-actions">{TRACKS.filter(([id]) => id === 'main' || id === 'off' || id === 'gates' ||
+      ) : <div>
+        <h3>仙山追踪 · {trackingLabel}</h3>
+        <div className="ui-tiles">{TRACKS.filter(([id]) => id === 'main' || id === 'off' || id === 'gates' ||
           (id === 'dao' ? !!state.trackedDaoId : state.unlockedSystems.includes(id))).map(([id, label]) =>
-          <button key={id} className="ink-action" style={tracking === id ? page : leaf}
+          <button key={id}
             aria-pressed={tracking === id} onClick={() => track(id)}>{label}</button>)}</div>
-      </details>
+      </div>}
     </InkSheet>
   );
 }

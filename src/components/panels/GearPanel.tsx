@@ -1,3 +1,4 @@
+import {JadePopover} from '../gameUi';
 import {journey} from '../journeySession';
 import { useOpening, patchOpening } from '../opening';
 import { trialFor, TrialReading, useTrial } from './tower/Trial';
@@ -125,10 +126,10 @@ function StarPowerBanner({ stars, refinement, isRelic = false }: { stars: number
         <strong className="num-tabular">{bonusPct > 0 ? `效能 +${bonusPct}%` : '一星初成'}</strong>
       </div>
       {current === MAX_ITEM_STARS && (
-        <details className="gf-refinement">
-          <summary className="num-tabular">
+        <div className="gf-refinement">
+          <div className="num-tabular">
             淬锋 +{refinement}/{MAX_ITEM_REFINE} · <strong>威力 ×{refineMultiplier(refinement).toFixed(2)}</strong>
-          </summary>
+          </div>
           <p>{refinement === MAX_ITEM_REFINE ? '再得一件，可得天机碎片。' : '再得一件，可淬锋、得天机碎片。'}</p>
           {isRelic && (
             <div className="refine-unseal-strip">
@@ -140,7 +141,7 @@ function StarPowerBanner({ stars, refinement, isRelic = false }: { stars: number
               {earlySteps > 0 && <small className="refine-early-note">已提前解封 {earlySteps} 重</small>}
             </div>
           )}
-        </details>
+        </div>
       )}
     </div>
   );
@@ -181,12 +182,7 @@ function RelicSpiritRing({ name, exp, rarity }: { name: string; exp: number; rar
 function GearDisclosure({ className, label, children, reveal = false }: {
   className: string; label: string; children: ReactNode; reveal?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
-  if (reveal) return <>{children}</>;
-  return <details className={className} onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary>{label}</summary>
-    {open && children}
-  </details>;
+  return reveal ? <>{children}</> : <JadePopover title={label} className={className}>{children}</JadePopover>;
 }
 
 const SwordPractice = lazy(() => import('../swordDeck/SwordDeck'));
@@ -357,12 +353,7 @@ export function GearPanel() {
   const canUpgradeVault = state.realmIndex >= SINK_CURVES.swordVault.realm &&
     Number.isSafeInteger(vaultCost) && (state.relicEssence ?? 0) >= vaultCost;
 
-  return (
-    <SceneFrame
-      variant="gear"
-      title="藏剑阁"
-      status={!hall && reserves}
-      tools={
+  const tools = (
         <>
           {(state.realmIndex >= 2 || disclosure.arts) && <button type="button" className="ink-action"
             data-quick-sword="" onClick={() => setPractice(true)}>问剑牌局</button>}
@@ -417,10 +408,19 @@ export function GearPanel() {
             <ScrollText size={15} aria-hidden="true" />战力明细
           </button>
         </>
+  );
+  return (
+    <SceneFrame
+      variant="gear"
+      title="藏剑阁"
+      status={!hall && reserves}
+      tools={
+!hall && tools
       }
     >
       <div className="gf-scene">
         <div className="gf-row">
+          {hall && <div className="armory-tools" data-local-scroll>{tools}</div>}
           <BuildRibbon summary={seals} onRead={() => openSheet('gear:seals')} attire={{
             form: formName,
             set: featured?.two ? SET_SHORT_NAME[featured.id] + '·' + featured.count + '件' : undefined,

@@ -85,17 +85,13 @@
   background: #102328;
   color: #f5d79e;
 }
-.zz nav,
-.zz footer {
+.zz nav {
   display: flex;
   grid-column: 1/-1;
   overflow-x: auto;
   justify-content: safe center;
   white-space: nowrap;
   gap: 0.4em;
-}
-.zz footer button {
-  font-size: 14px;
 }
 .zz .blade {
   position: relative;
@@ -169,8 +165,7 @@
   .zz p {
     margin: 0.2em auto;
   }
-  .zz nav,
-  .zz footer {
+  .zz nav {
     gap: 0;
   }
   .zz nav button {
@@ -312,36 +307,6 @@
   border-inline: 1px solid #cc956999;
   padding: 8px 5px;
 }
-.zz .alcove footer {
-  position: absolute;
-  top: 4%;
-  left: 0;
-  bottom: 4%;
-  flex-direction: column;
-  justify-content: safe center;
-  overflow: auto;
-  gap: 6px;
-  max-width: 27%;
-}
-.zz .alcove footer button {
-  flex: none;
-  display: grid;
-  justify-items: center;
-  font-size: 12px;
-  gap: 3px;
-  padding: 4px;
-  color: #ccd7ca;
-  background: #0312127a;
-}
-.zz .alcove footer [aria-pressed='true'] {
-  color: #ffdb93;
-  border-color: currentColor;
-  background: linear-gradient(transparent, #bf995232);
-}
-.zz .alcove:has(footer) .votive {
-  left: auto;
-  right: 12%;
-}
 .zz .horizon {
   display: grid;
   gap: 2px;
@@ -450,16 +415,6 @@
   }
 }
 @media (max-width: 700px) and (orientation: portrait) {
-  .zz .alcove footer {
-    top: 0;
-    bottom: 0;
-    gap: 2px;
-  }
-  .zz:not([data-page='归鞘']) .alcove footer {
-    flex-direction: row;
-    max-width: 36%;
-    align-items: center;
-  }
   .zz .horizon {
     margin-block: 6px;
   }
@@ -490,10 +445,6 @@
   border: 1px solid #ebbf7959;
   box-shadow: inset 0 0 0 2px #241d1828;
 }
-.zz .alcove footer button {
-  min-width: 44px;
-  padding-inline: 2px;
-}
 .zz[data-phase='projection'] :is(.heirloom, .armament) {
   opacity: 0.64;
   mask-image: linear-gradient(140deg, #000 35%, #0004 80%);
@@ -520,9 +471,6 @@
 .zz .horizon strong:before {
   margin-left: 0;
 }
-.zz .alcove:has(footer) .votive {
-  right: 6%;
-}
 .zz .debit[open] {
   margin-bottom: 0.8em;
 }
@@ -533,18 +481,8 @@
   margin-bottom: 0;
 }
 @media (max-width: 700px) and (orientation: portrait) {
-  .zz[data-page='归鞘'][data-deal='false'] .stamp {
-    top: 6%;
-    right: 4%;
-  }
   .zz[data-page='温养'][data-deal='false'] {
     grid-template-rows: 25% minmax(0, 1fr) auto;
-  }
-  .zz:not([data-page='归鞘']) .alcove footer {
-    max-width: 40%;
-  }
-  .zz .alcove footer button {
-    font-size: 11px;
   }
   .zz .votive {
     right: 5%;
@@ -578,16 +516,12 @@
 .zz [data-row28] small { display:block; color:#adcec5; margin:.25rem 0 }
 .zz [data-row28] button { min-height:42px; height:auto; white-space:normal; margin:.15rem .3rem .15rem 0 }
 
-.zz .alcove footer button { white-space: normal; min-width: 5.5em; }
-.zz .alcove footer small { line-height: 1.2; font-size: 11px; }
 .zz .relic-help { margin-top: .5rem; }
 .zz nav button { min-height: 44px; }
 @media (max-width: 700px) and (orientation: portrait) {
   .zz nav { gap: 2px; }
   .zz nav button { flex: 1 0 auto; min-width: 48px; padding-inline: 4px; }
   .zz:not([data-page='归鞘']) section { align-self: stretch; }
-  .zz:not([data-page='归鞘']) .alcove footer { align-items: safe center; }
-  .zz .alcove footer button { font-size: 12px; }
 }
 @media (max-width: 700px) and (orientation: portrait) and (min-height: 720px) {
   .zz[data-page='归鞘'] { position: relative; }
@@ -623,3 +557,50 @@
   .zz .edge-card ol { font-size: 13px; }
   .zz .edge-card .main { padding-inline: 10px; }
 }
+
+/* The rack and the action rail stay in view while the right page scrolls. */
+.armory-tools { display:flex;gap:4px;overflow-x:auto;max-width:76%; }
+.armory-tools button.ink-action { flex:none;min-height:44px;font:14px var(--font-display);padding:5px 8px }
+.gf-scene .zz[data-page][data-deal] { grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:6px 20px;padding:6px; }
+.gf-scene .zz .alcove {display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-area:1/1/4/2;gap:8px}
+.zz .portrait-wrap{position:relative;min-height:0;background:radial-gradient(ellipse,color-mix(in srgb,var(--rim) 17%,transparent),transparent 69%)}
+.zz .portrait-wrap>.ui-info{position:absolute;right:0;top:0;z-index:2;font-size:23px}
+.zz .portrait-wrap .stamp{writing-mode:horizontal-tb;top:auto;bottom:6%;right:5%;padding:5px;color:var(--ink-gold);background:var(--ink-paper);border:1px solid var(--ink-gold)}
+.zz .worn-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.zz .worn-strip button{padding:6px 0;background:var(--ink-jade-wash);font-size:13px}
+.zz .worn-strip small{font-size:12px;letter-spacing:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.zz .ui-stats{padding:12px 0;border-block:1px solid #dfc18950;background:var(--ink-jade-wash)}
+.zz nav.ui-tabs{grid-area:1/2/2/3}
+.zz>.ui-bar{grid-area:3/2/4/3}
+.zz>.ui-bar button.ui-action{min-height:54px;padding-inline:4px;letter-spacing:0}
+.gf-scene .zz>section{grid-area:2/2/3/3;align-self:stretch;padding:4px 8px;text-align:center}
+.zz .armory-box{width:min(100%,346px);margin:0 auto 10px;padding:4px;max-height:255px;overflow:auto}
+.zz section>h2{font-size:26px;margin:0}
+.zz .armory-box+small{font-size:12px}
+.gf-scene .zz[data-page] .relic-help{position:static;display:flex;justify-content:center}
+.zz .ui-jade button{color:var(--ink-jade)}
+@media(max-width:700px){
+ .gf-scene .zz[data-page][data-deal]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 34% minmax(0,1fr) auto;gap:3px;padding:0}
+ .gf-scene .zz .alcove{grid-area:2/1;gap:3px}
+ .gf-scene .zz>section{grid-area:3/1}
+ .zz nav.ui-tabs{grid-area:1/1}
+ .zz>.ui-bar{grid-area:4/1}
+ .zz .ui-stats{padding:6px 0}
+ .zz .armory-box{max-height:204px;max-width:294px}
+ .zz .worn-strip button{padding:1px}
+ .armory-tools button.ink-action{font-size:12px;padding:3px 5px}
+ .armory-tools button svg,.gf-scene:has(.zz) .gf-attire>:not(.gf-count){display:none}
+ .gf-scene:has(.zz) .gf-attire{justify-content:center;padding:0}
+ .zz section>h2{font-size:21px}
+ .gf-scene .zz[data-page='自由炼器'][data-deal=false]{grid-template-rows:auto 0 minmax(0,1fr) auto}
+}
+@media(prefers-reduced-motion:no-preference){
+ .zz [data-flash=true] .portrait-wrap{animation:forge-glint .8s ease-out}
+ @keyframes forge-glint{35%{filter:brightness(1.9);box-shadow:inset 0 0 70px #edbf6066}}
+}
+
+.zz .guided-quote {margin:auto;max-width:440px;padding:18px;background:var(--ink-jade-wash);border:1px solid var(--ink-gold)}
+.zz .ui-action.main:is(:hover,:focus-visible):enabled{color:var(--ink-bg);background:var(--glow-gold)}
+.zz .portrait-wrap .ui-float[role=status]{background:var(--ink-bg);color:var(--ink-gold)}
+.zz .portrait-wrap .stamp{letter-spacing:.09em;border-radius:3px;clip-path:none}
+.zz .armory-box .ui-slot>b{max-width:95%;overflow:hidden;text-overflow:ellipsis}

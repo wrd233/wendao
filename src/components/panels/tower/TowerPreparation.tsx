@@ -1,3 +1,5 @@
+import { ActionForgeButton,GameSlotGrid,JadePopover,JadeReading } from '../../gameUi';
+import { createArena } from '../../../engine/towerInk';
 import { useVisitedAssets } from '../../layout/useVisitedAssets';
 import { loadItemArt } from '../../../data/itemArt';
 import { ItemMark } from '../../ItemMark';
@@ -18,7 +20,7 @@ import { useWorldStore as useGameStore } from '../../../store/worldStore';
 import { formatNumber } from '../../../utils/format';
 import { useSceneUi, useViewSelection } from '../../layout/SceneUi';
 import { BossInsight } from '../../layout/RetreatActions';
-import { archetypeTones, relicGlyph } from '../../visuals/InkGlyph';
+import { archetypeTones } from '../../visuals/InkGlyph';
 import { ItemTile } from '../../visuals/ItemTile';
 import { InkSheet } from '../../modals/InkSheet';
 import { Discipline } from './TowerThreshold';
@@ -105,14 +107,13 @@ function Atlas({ floor, limit, choose }: PreparationProps) {
         <button type="button" className="ink-primary" data-tower="latest" onClick={() => choose(null)}>续登第 {edge} 层</button>
         <button type="button" className="ink-action" onClick={() => choose(1)}>重回首层</button>
       </div>
-      {edge > 1 && <details>
-        <summary>寻一位旧敌</summary>
+      {edge > 1 && <JadePopover title="寻一位旧敌">
         <form className="sheet-actions" onSubmit={e => { e.preventDefault(); if (valid) choose(entered); }}>
           <input className="ink-input" aria-label="重回层数" inputMode="numeric" value={entry} maxLength={16}
             onChange={e => setEntry(e.target.value)} />
           <button className="ink-action" type="submit" disabled={!valid}>{valid ? '赴约 · ' + towerRegion(entered).enemy : '可至第 ' + edge + ' 层'}</button>
         </form>
-      </details>}
+      </JadePopover>}
     </div>
   </InkSheet>;
 }
@@ -162,15 +163,14 @@ function Relics({ floor, plan }: Pick<PreparationProps, 'floor' | 'plan'>) {
       {!relicCombatForm(item.id) && <p>{item.description}</p>}
       {changed ? <>
         {trial.message && <p role="alert">{trial.message}</p>}
-        {view?.status === 'ready' ? <TrialReading view={view}/> : <details className="gf-fold">
-          <summary>看气血与招式变化</summary>
+        {view?.status === 'ready' ? <JadeReading title="试装得失"><TrialReading view={view}/></JadeReading> : <JadePopover title="看气血与招式变化">
           <p>{worn ? '卸下' : '换上'}后仍以{ARTS[plan.form].name} · {artName(plan)}出手。</p>
           {changes.length > 0
             ? <div className="vt-changes">{changes.map(({label, before, after, down}) =>
               <span key={label} data-down={down}>{label} {before} → {after}</span>)}</div>
             : <p>气血与出招力道无明显变化。</p>}
           {alternate && <p className="vt-favor">届时若改用{ARTS[alternate.form].name}，一击 {formatNumber(alternate.player.attack)}。</p>}
-        </details>}
+        </JadePopover>}
         <button type="button" className="ink-action" data-kit="change" data-guide={'kit-compare-'+focus}
           onClick={() => { if (worn ? state.equipRelicSlot(slot, null) : trial.act('confirm')) setFocus(''); }}>
           {worn ? '卸下' : inventory.bySlot[slot] ? '替下' + RELIC_MAP[inventory.bySlot[slot] ?? ''].name : '佩上'}{!inventory.bySlot[slot] || worn ? item.name : ''}
@@ -178,17 +178,11 @@ function Relics({ floor, plan }: Pick<PreparationProps, 'floor' | 'plan'>) {
       </> : <p>此身暂不可佩，可至藏剑处查缘由。</p>}
     </div>}
     {!inventory.owned.length && <p>此行轻装，未得法宝。</p>}
-    <div className="tile-grid">
-      {inventory.owned.map(id => {
-        const relic = RELIC_MAP[id];
-        const phantom = inventory.phantoms.includes(id);
-        const equipped = inventory.worn.includes(id);
-        return <ItemTile key={id} data-kit-relic={id} name={relic.name} glyph={relicGlyph(relic)} rank={relic.rarity}
-          phantom={phantom} badge={equipped ? '已佩' : phantom ? '虚影 ' + phantomStage(state, id) + '/4' : undefined}
-          marked={focus === id ? 'ready' : equipped ? 'active' : undefined}
-          aria-pressed={focus === id} onClick={() => setFocus(id)} />;
-      })}
-    </div>
+    <GameSlotGrid label="随身法宝" columns={4} selected={focus} onPick={setFocus}
+      items={inventory.owned.map(id=>({id,name:RELIC_MAP[id].name,rank:RELIC_MAP[id].rarity,
+        attrs:{'data-kit-relic':id},icon:<ItemMark id={id} size={38}/>,
+        dot:inventory.worn.includes(id)?'worn':undefined,
+        badge:inventory.phantoms.includes(id)?'虚影 '+phantomStage(state,id)+'/4':undefined}))}/>
   </>;
 }
 
@@ -247,11 +241,9 @@ function Medicines({floor}: { floor: number }) {
       </button>)}
     </div>
     <p>{used.length ? '起手生效：' + names(used) : '此战尚无药力'}。{spent.length ? '交锋耗去' + names(spent) + '。' : '此战不耗丹。'}同效取强。连战不续丹，丹力只随本场。</p>
-    {stock.length ? <div className="tile-grid">
-      {stock.map(id => <ItemTile key={id} name={PILL_MAP[id].name} glyph={{kind:'bottle', tone:'gold'}} badge={pills[id]}
-        marked={slots[selected] === id ? 'active' : undefined} title={PILL_MAP[id].description}
-        onClick={() => store.setBattlePill(selected, id)} />)}
-    </div> : <p>丹匣空空，去丹房炼一炉吧。</p>}
+    {stock.length ? <GameSlotGrid label="战备丹" columns={4} selected={slots[selected]??''}
+      items={stock.map(id=>({id,name:PILL_MAP[id].name,badge:pills[id],rank:'rare',icon:<ItemMark id={id} kind="pill" size={36}/>}))}
+      onPick={id=>store.setBattlePill(selected,id)}/> : <p>丹匣空空，去丹房炼一炉吧。</p>}
     {slots[selected] && <div className="vt-hint">
       <p><ItemMark id={slots[selected]} kind="pill" size={24} interactive/>{PILL_MAP[slots[selected]].description}</p>
       <button type="button" className="ink-action" onClick={() => store.setBattlePill(selected, null)}>取下此丹</button>
@@ -287,8 +279,25 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
   const rule = getTowerSegment(floor);
   const canGo = tab === 2 ? available.includes('alchemy') : available.includes('gear');
   const dose = inkMedicine(state, floor).spent.length;
+  const foes=createArena(setup).enemies;
+  const groups=Array.from(new Set(foes.map(x=>x.role))).map(role=>({王:'妖王',追:'追兵',挡:'盾妖',射:'射手'}[role])+' ×'+foes.filter(x=>x.role===role).length);
   return <InkSheet id="combat:prepare" title={rematch ? '再战前换装' : '入塔备战'} eyebrow={'第 ' + floor + ' 层 · ' + enemy.name} wide>
     <div className="vt-scroll gf-kit">
+      <div className="ui-threat">
+            <JadePopover title="细看所长与敌势" trigger="ⓘ">
+        <BossInsight target="tower" index={Math.ceil(floor / 5) * 5} />
+        {!enemy.boss && <p>灵珠自来，连破攒下的剑势可带进第 {Math.ceil(floor / 5) * 5} 层。</p>}
+        <p>{setup.formTraits && '随身器法擅长' + COMBAT_FORMS[setup.formTraits.id].name + '。'}每息 {player.speed.toFixed(2)} 击，
+          会心 {Math.round(player.crit * 100)}%，护体减伤 {Math.round(player.defense * 100)}%。</p>
+        <p>{rule.title}：剑伤抵御 {Math.round(rule.armorReduction * 100)}%，毒伤抵御 {Math.round(rule.poisonResist * 100)}%。
+          {setup.wallPierced && '法则已破敌障。'}{setup.sect > 0 && '可借宗门合击。'}</p>
+        <p>{setup.pills.length ? '战备：' + setup.pills.join('、') + '。' : '未借丹力。'}起手用丹，退场不还；连战不续丹。</p>
+      </JadePopover>
+
+      <strong>{enemy.domain} · 第 {floor} 层　{enemy.name}</strong>
+      <p>{groups.join('　')}</p>
+      {enemy.boss ? floor===5?'白尖临身时化解，红弧合拢前极闪。':DOMAIN_HINTS[enemy.domainId-1]:'先避开远射，再把追兵引到一起打。'}
+      </div>
       <div className="vt-power">
         <strong>{art.name} · {artName(plan)}</strong>
         <span>一击 {formatNumber(player.attack)}</span><span>气血 {formatNumber(player.hp)}</span>
@@ -303,7 +312,7 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
         </button>
       </div>}
 
-      <details className="kit-depth"><summary>招式与配合 · {art.skill}</summary>
+      <JadePopover title={'招式与配合 · '+art.skill}>
       <BuildRibbon summary={seals} hint={seals.stamps.length ? undefined : firstTry(state)?.line}/>
       {!!readings.lines.length && <div data-sword-seals="" className="vt-script" aria-live="polite">
         <strong>问剑</strong>
@@ -311,40 +320,27 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
       </div>}
       <p>战技「{art.skill}」{SKILL_HINTS[plan.form]}
         {enemy.boss && (floor === 5 ? '白尖临身时化解，红弧合拢前极闪。' : DOMAIN_HINTS[enemy.domainId - 1])}</p>
-      </details>
-      {rematch && <div className="tf-outfit">
+      </JadePopover>
+      <div className="tf-outfit">
         <Discipline plan={plan}/>
         <button type="button" className="ink-action" data-tower="auto" aria-pressed={plan.auto}
           onClick={() => state.setPlan({ ...plan, auto: !plan.auto })}>{plan.auto ? '神识托管' : '本人亲控'}</button>
-      </div>}
-      <div className="vt-tabs" role="group" aria-label="战备">
+      </div>
+      <div className="ui-tabs" role="group" aria-label="战备">
         {['法宝', '功法', '战备丹'].map((name, n) => <button key={name} type="button" aria-pressed={tab === n}
           onClick={() => select(n)}>{name}</button>)}
       </div>
+      {tab === 0 ? <Relics floor={floor} plan={plan} /> : tab === 1 ? <Techniques /> : <Medicines floor={floor}/>}
       <div className="sheet-actions">
-        <button type="button" className="ink-primary" data-tower="ready" onClick={ready}>
-          {rematch ? '整装再战 · 第 ' + floor + ' 层' + (dose ? ' · 用丹 ' + dose + ' 枚' : '') : '备好，回第 ' + floor + ' 层'}
-        </button>
         {canGo && <button type="button" className="ink-action" onClick={() => navigateTo(tab === 2 ? 'alchemy' : 'gear')}>
           {tab === 2 ? '去丹房' : '去藏剑阁'}
         </button>}
-      </div>
-      {tab === 0 ? <Relics floor={floor} plan={plan} /> : tab === 1 ? <Techniques /> : <Medicines floor={floor}/>}
-      <details>
-        <summary>细看所长与敌势</summary>
-        <BossInsight target="tower" index={Math.ceil(floor / 5) * 5} />
-        {!enemy.boss && <p>灵珠自来，连破攒下的剑势可带进第 {Math.ceil(floor / 5) * 5} 层。</p>}
-        <p>{setup.formTraits && '随身器法擅长' + COMBAT_FORMS[setup.formTraits.id].name + '。'}每息 {player.speed.toFixed(2)} 击，
-          会心 {Math.round(player.crit * 100)}%，护体减伤 {Math.round(player.defense * 100)}%。</p>
-        <p>{rule.title}：剑伤抵御 {Math.round(rule.armorReduction * 100)}%，毒伤抵御 {Math.round(rule.poisonResist * 100)}%。
-          {setup.wallPierced && '法则已破敌障。'}{setup.sect > 0 && '可借宗门合击。'}</p>
-        <p>{setup.pills.length ? '战备：' + setup.pills.join('、') + '。' : '未借丹力。'}起手用丹，退场不还；连战不续丹。</p>
-      </details>
-      <div className="sheet-actions">
         <button type="button" className="ink-action" onClick={() => openSheet('combat:atlas')}><Compass size={15} aria-hidden="true"/>换层</button>
         <button type="button" className="ink-action" onClick={() => openSheet('combat:milestones')}><Sparkles size={15} aria-hidden="true"/>镇妖碑</button>
       </div>
     </div>
+    <div className="ui-bar kit-enter"><ActionForgeButton tone="crimson" data-tower="ready" onClick={ready}
+      cost={dose?'耗丹 '+dose+' 枚':undefined}>{rematch?'整装再战':'入塔斩妖'} · 第 {floor} 层</ActionForgeButton></div>
   </InkSheet>;
 }
 

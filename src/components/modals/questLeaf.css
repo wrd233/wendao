@@ -5,10 +5,6 @@
 .quest-leaf small:empty,.quest-leaf [role=status]:empty {display:none}
 .quest-leaf [role=status],.quest-leaf svg {color:#91d6bf}
 .quest-leaf .ink-primary {min-height:44px}
-.quest-leaf summary,.quest-leaf select {min-height:44px;cursor:pointer;padding:.7rem .3rem;color:inherit}
-.quest-leaf select {background:#14262a;border:0;border-bottom:1px solid #93836666;width:100%}
-.quest-step {display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.35rem 0}
-.quest-step .ink-primary {background:none;color:#edcd91;box-shadow:none;flex-shrink:0}
 .quest-leaf .story-choice-btn:disabled {opacity:1}
 .quest-leaf .story-choice-btn {height:auto;white-space:normal}
 .quest-leaf .story-choice-btn small.quest-block {color:#f5a58c}
@@ -18,5 +14,26 @@
 .quest-leaf [data-current-task] {margin:.6rem 0; padding:1.4rem 1.1rem .35rem;background:radial-gradient(ellipse at 0 0,#346b5a47,transparent 80%);border-left:2px solid #b69c65}
 .quest-leaf [data-current-task] h3 {font:500 clamp(1.3rem,5vw,1.65rem)/1.5 var(--font-display);letter-spacing:.045em}
 .quest-leaf [data-current-task]>.ink-primary {margin-block:.55rem;min-width:9rem}
-.quest-leaf .chapter-trace {font-size:.83rem;color:#b9c9c3;min-height:44px;text-align:left;border-top:1px solid #ddbf7f30;width:100%}
-.quest-leaf .quest-step.is-done {color:#9badac}
+.quest-tabs {position:sticky;top:0;z-index:2;background:var(--ink-paper)}
+.quest-chapter {background:var(--ink-jade-wash);padding:10px 14px}
+.quest-chapter .ui-tabs {overflow:auto;justify-content:safe start}
+.quest-chapter .ui-tabs button{flex:none}
+.quest-chapter h3 small{color:var(--ink-muted);white-space:nowrap}
+.quest-meter{height:5px;background:var(--ink-bg);margin:8px 0;border-radius:4px;overflow:hidden}
+.quest-meter i{display:block;height:100%;background:linear-gradient(90deg,var(--ink-jade),var(--ink-gold))}
+.quest-leaf section[data-current-task]{padding:4px;display:block}
+.quest-card.quest-card,.story-side-list li.quest-card{display:grid;grid-template-columns:minmax(0,1fr) 64px 66px;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #e5b95c3b}
+.quest-card>:last-child:not(:first-child){grid-column:3;justify-self:center}
+.quest-card>.ui-grid{width:64px}
+.quest-card strong{font:500 16px var(--font-display);color:var(--ink-text)}
+.quest-card small{display:block;color:var(--ink-muted)}
+.quest-card .ui-action.ui-action{padding:5px 10px;min-width:62px}
+.quest-card .ui-slot>b{font-size:11px}
+.quest-card .ui-slot>sup{font-size:10px}
+.quest-card .ui-slot{max-height:64px}
+.quest-leaf .ui-info{margin:6px 4px}
+@media(max-width:600px){.quest-tabs.ui-tabs button{font-size:13px}.quest-card.quest-card,.story-side-list li.quest-card{gap:6px}}
+
+.quest-leaf>section[data-current-task]{width:100%;justify-self:stretch}
+.quest-leaf>section[data-current-task]>.quest-card{width:100%;border-bottom:none}
+.quest-chapter .ui-tabs{mask-image:linear-gradient(to right,black 96%,transparent)}

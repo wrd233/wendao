@@ -1,3 +1,6 @@
+import {JadeReading,VictoryLootTray,type LootSlot} from '../../gameUi';
+import {ItemMark} from '../../ItemMark';
+import {getItemIdentity,type ItemKind} from '../../../engine/itemCatalog';
 import { meetsPathRequirements } from '../../../engine/attentionEngine';
 import { DefeatLesson } from './DefeatLesson';
 import { BattleLoot } from './BattleLoot';
@@ -12,6 +15,7 @@ import { PASS_MS, PassageClock, type Decision, type Stopped, type TowerStep, typ
 import './towerFlow.css';
 
 interface Props {
+  prior?:number;
   step: Exclude<TowerStep, { phase: 'running' }>;
   suspended: boolean;
   limit: number;
@@ -21,8 +25,38 @@ interface Props {
   onExplore: () => void;
 }
 
-function Crossing({ step, suspended, onAdvance, onLobby }: Props & { step: Stopped }) {
-  const { navigateTo, followGuide } = useSceneUi();
+function spoilsGrid({leg:{receipt}}:Stopped){
+  const items:LootSlot[]=[];
+  if(!receipt)return items;
+  function add(kind:ItemKind,id:string,amount:string,floors:number[]){
+    const item=getItemIdentity(kind,id);
+    const name=item?.name??'战利品';
+    const use=kind==='herb'?'可作炼丹药材':kind==='relic'?'在藏剑阁比较、佩戴或养成':kind==='technique'?'在藏剑阁参悟、运转':
+      ({spiritStones:'可用于强化器物、参悟功法',relicEssence:'可用于升星和祭炼',talentPoints:'可在星盘点亮天赋',spirit:'用于开穴和修行',timeDew:'可用于加速修行'} as Record<string,string>)[id]??'在行囊查看用途';
+    items.push({id:kind+id+items.length,name,badge:amount,rank:item?.rarity??(kind==='resource'?'common':'rare'),
+      icon:<ItemMark kind={kind} id={id} size={42}/>,
+      detail:<><p>锁妖塔 · 第 {floors.join('、')} 层　{name} {amount}</p><p>{use}</p><ItemMark kind={kind} id={id} size={54} interactive/></>});
+  }
+  for(const {kind,id,delta} of receipt.totals)if(delta>0)
+    add(kind,id,'+'+delta,receipt.bouts.filter(b=>b.receipt.amounts.some(x=>x.kind===kind&&x.id===id&&x.delta>0)).map(b=>b.floor));
+  for(const b of receipt.bouts){
+    for(const x of b.receipt.collection)if(x.after&&x.kind!=='codex')add(x.kind,x.id,'新',[b.floor]);
+    for(const x of b.receipt.equipment){
+      if(x.acquired)add(x.kind,x.id,'新',[b.floor]);
+      else if(x.starGain||x.refineGain)add(x.kind,x.id,x.starGain?'★+'+x.starGain:'炼+'+x.refineGain,[b.floor]);
+    }
+  }
+  return items;
+}
+
+function timing(step:Stopped,prior?:number){
+  const ticks=step.result.ticks;
+  return (ticks/120).toFixed(2)+' 息 · '+(prior===undefined?'本次登塔首次获胜':prior===ticks?'追平本次最佳':
+    (ticks<prior?'刷新纪录 · 快 ':'比本次最佳慢 ')+(Math.abs(ticks-prior)/120).toFixed(2)+' 息');
+}
+
+function Crossing({ step, suspended, onAdvance, onLobby, prior }: Props & { step: Stopped }) {
+  const { navigateTo, followGuide,returnToHub } = useSceneUi();
   const gear = useGameStore(s => s.unlockedSystems.includes('gear'));
   const ready = useGameStore(s => step.setup.floor === 1 && s.realmIndex === 0 && meetsPathRequirements(s));
   const first = step.setup.floor === 1 && step.reward.newlyCleared && (gear || ready);
@@ -73,11 +107,10 @@ function Crossing({ step, suspended, onAdvance, onLobby }: Props & { step: Stopp
   function stop() {
     if (!document.hidden && !suspended && !document.querySelector('dialog[open]')) onLobby(floor + 1);
   }
-  if (first) return <div className="tf-crossing" ref={host}>
-    <div className="tf-tidings" style={{animation:'none'}}>
-      <h3>第一层已破</h3>
-      <p>{gains.join('　')}</p>
-      <span>{gear ? '强化一重，再回塔试剑' : '破境入炼气圆满，再去藏剑阁强化一次'}</span>
+  if (first) return <div className="tf-still" ref={host}>
+    <VictoryLootTray first floor={floor} time={timing(step,prior)} items={spoilsGrid(step)}
+      home={()=>{stop();returnToHub()}} next={()=>onAdvance('pass')}>
+      <div className="first-prize">
       <button className="ink-primary" onClick={() => {
         if (suspended || document.hidden) return;
         const state = useGameStore.getState();
@@ -86,9 +119,10 @@ function Crossing({ step, suspended, onAdvance, onLobby }: Props & { step: Stopp
         if (useGameStore.getState().unlockedSystems.includes('gear')) navigateTo('gear');
         else followGuide({system:'meridian',anchor:'breakthrough',hint:'破境入炼气圆满，开启藏剑阁'});
       }}>{gear ? '去藏剑阁强化' : '破境入炼气圆满 · 去强化'}</button>
-      <button className="ink-action" onClick={() => onAdvance('pass')}>继续登第二层</button>
+
       <button className="ink-action" data-tower="lobby" onClick={stop}>收招</button>
     </div>
+    </VictoryLootTray>
   </div>;
   return <div className="tf-crossing" ref={host}>
     <div className="tf-tidings" role="status">
@@ -124,8 +158,8 @@ function Crossing({ step, suspended, onAdvance, onLobby }: Props & { step: Stopp
   </div>;
 }
 
-function DecisionView({ step, limit, onAdvance, onLobby, onExplore, onRetry }: Props & { step: Stopped }) {
-  const { openSheet, navigateTo } = useSceneUi();
+function DecisionView({ step, prior,limit, onAdvance, onLobby, onExplore, onRetry }: Props & { step: Stopped }) {
+  const { openSheet, navigateTo,returnToHub } = useSceneUi();
   const { setup, result, leg, reward } = step;
   const { floor, enemy } = setup;
   const boss = step.phase === 'boss';
@@ -137,22 +171,32 @@ function DecisionView({ step, limit, onAdvance, onLobby, onExplore, onRetry }: P
   const other = opposite(setup);
 
   const title = boss ? enemy.name + (reward.newlyCleared ? '已伏' : '再伏') : '暂退半步';
+  const comparison=step.comparison && <p>{{
+        matched:'与试演一致', 'matched-prefix':'与已执行的片段一致',
+        'different-input':'操作有变，按实战结算', 'different-result':'战况与试演不同',
+      }[step.comparison]}</p>;
+  // BattleLoot still supplies trial outfits and the two BridgeView channels.
+  // The tray already renders the leg's amounts and collections.
+  const receipt=leg.receipt;
+  const comparisonStep= boss && receipt ? {
+    ...step, leg:{...leg,receipt:{...receipt,totals:[],
+      bouts:receipt.bouts.map(b=>({...b,receipt:{...b.receipt,collection:[]}}))}},
+  } : step;
   const foeLeft = Math.ceil(100 * result.enemyHp / enemy.hp);
   return <section className="vt-report tf-result ink-enter" data-outcome={boss ? 'win' : 'loss'}
     data-remaining-hp={result.hp} data-remaining-enemy-hp={result.enemyHp} data-ticks={result.ticks}
     data-first-floor={leg.first} data-comparison={step.comparison} aria-label={title}>
-    <div className="tf-stanza" data-local-scroll>
-      <p className="tf-kicker">{enemy.domain} · 第 {boss && leg.first !== floor && leg.first + ' 至 '}{floor} 层
-        {!boss && '　' + enemy.name}</p>
+    {boss ? <VictoryLootTray first={reward.newlyCleared} floor={floor} items={spoilsGrid(step)} time={timing(step,prior)}
+      home={()=>{onLobby(null);returnToHub()}}
+      next={atTop?ascend?()=>navigateTo('prestige'):undefined:()=>onAdvance('next')}
+      nextLabel={atTop?limit===100?'前往飞升':'前往问境':'再登下层'}
+      notice={atTop?towerWorldLimitHint(limit):'第 '+(floor+1)+' 层 · '+(step.auto?'神识托管':'本人亲控')+(dose?' · 起手用丹 '+dose+' 枚':'')}>
       <h3>{title}</h3>
-       {step.comparison && <p>{{
-        matched:'与试演一致', 'matched-prefix':'与已执行的片段一致',
-        'different-input':'操作有变，按实战结算', 'different-result':'战况与试演不同',
-      }[step.comparison]}</p>}
-      <BattleLoot key={leg.bouts} step={step} retry={onRetry}/>
-      {boss ? <>
-        <details className="trial-gains"><summary>战况与去处</summary>
-        <p className="tf-feat">{ARTS[setup.form].name} · {artName(setup)}　{leg.bouts > 1 && leg.bouts + ' 战共 '}{(leg.ticks / 120).toFixed(1)} 息
+      {comparison}
+      <JadeReading title={leg.receipt?.newRelicIds.length?'新器试装与请教':'战后请教'}>
+        <BattleLoot key={leg.bouts} step={comparisonStep} retry={onRetry}/>
+      </JadeReading>
+        <p className="tf-feat">{ARTS[setup.form].name} · {artName(setup)}　{leg.bouts > 1 && leg.bouts + ' 战共 '+(leg.ticks / 120).toFixed(2)+' 息'}
           {leg.doses > 0 && '　用丹 ' + leg.doses + ' 枚'}</p>
 
         {reward.milestone && <button type="button" data-tower="milestones" className="tf-discovery"
@@ -162,38 +206,40 @@ function DecisionView({ step, limit, onAdvance, onLobby, onExplore, onRetry }: P
         {floor === 5 && <button type="button" className="tf-discovery" data-tower="explore" onClick={onExplore}>
           <Feather size={16}/>{reward.newlyCleared ? '返照潭已开 · 去探幽' : '重访返照潭'}<ChevronRight size={16}/>
         </button>}
-        </details>
-        {atTop && <p>{towerWorldLimitHint(limit)}</p>}
-      </> : <>
-        <p className="tf-feat">{artName(setup)} · {step.auto ? '神识托管' : '本人亲控'} · 敌余 {foeLeft}% 气血</p>
-        <DefeatLesson step={step}/>
-        <p className="tf-advice">{encounterNote(result, enemy.hp, setup, step.auto)}</p>
-      </>}
-    </div>
-    <div className="tf-actions">
-      {boss && !atTop && <button type="button" className="tf-primary" data-tower="next" onClick={() => onAdvance('next')}>
-        乘势直入下一段<small>第 {floor + 1} 层 · {step.auto ? '神识托管' : '本人亲控'}{dose ? ' · 起手用丹 ' + dose + ' 枚' : ''}</small>
-      </button>}
-      {boss && atTop && ascend && <button type="button" className="tf-primary" data-tower="ascend"
-        onClick={() => navigateTo('prestige')}>{limit === 100 ? '前往飞升' : '前往问境'}</button>}
-      {!boss && <button type="button" className="tf-primary" data-tower="adapt" onClick={() => onAdvance('adapt')}>
-        换{STANCES[other.stance]}式再战
-        {!step.auto && <small>{artName(other)} · {ARTS[other.form][other.stance]}</small>}
-      </button>}
-      {!boss && dose > 0 && <p>再战起手用丹 {dose} 枚 · 连战不续丹</p>}
       <div className="tf-choices">
-        {boss ? <>
+
           {canImprint && <button type="button" data-guide="tower-imprint" onClick={() => useGameStore.getState().imprintBestWave()}>
             拓印 {floor} 层
           </button>}
           <button type="button" data-tower="rematch" onClick={() => onLobby(floor)}>原敌试招</button>
-        </> : <>
+
+        <button data-tower="lobby" onClick={()=>onLobby(null)}>归塔整备</button>
+      </div>
+    </VictoryLootTray> : <>
+    <div className="tf-stanza" data-local-scroll>
+      <p className="tf-kicker">{enemy.domain} · 第 {floor} 层　{enemy.name}</p>
+       {comparison}
+      <h3>{title}</h3>
+      <BattleLoot key={leg.bouts} step={step} retry={onRetry}/>
+        <p className="tf-feat">{artName(setup)} · {step.auto ? '神识托管' : '本人亲控'} · 敌余 {foeLeft}% 气血</p>
+        <DefeatLesson step={step}/>
+        <p className="tf-advice">{encounterNote(result, enemy.hp, setup, step.auto)}</p>
+    </div>
+    <div className="tf-actions">
+      <button type="button" className="tf-primary" data-tower="adapt" onClick={() => onAdvance('adapt')}>
+        换{STANCES[other.stance]}式再战
+        {!step.auto && <small>{artName(other)} · {ARTS[other.form][other.stance]}</small>}
+      </button>
+      {dose > 0 && <p>再战起手用丹 {dose} 枚 · 连战不续丹</p>}
+      <div className="tf-choices">
+
           <button type="button" data-tower="retry" onClick={() => onAdvance('retry')}><RotateCcw size={15}/>原式再战</button>
           <button type="button" data-tower="prepare" onClick={() => openSheet('combat:prepare')}><ScrollText size={15}/>备战</button>
-        </>}
-        <button type="button" data-tower="lobby" onClick={() => onLobby(boss ? null : floor)}>归塔整备</button>
+
+        <button type="button" data-tower="lobby" onClick={() => onLobby(floor)}>归塔整备</button>
       </div>
     </div>
+  </>}
   </section>;
 }
 

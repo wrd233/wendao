@@ -42,6 +42,9 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
   const [passage, setPassage] = useState<Passage | null>(null);
   const [run] = useState(() => new TowerRun(useGameStore.getState));
   const [step, setStep] = useState<TowerStep | null>(null);
+  const [times] = useState(()=>new Map<number,number>());
+  const [prior,setPrior]=useState<number>();
+  const [prepared,prepare]=useState<number>();
   const duel = step?.setup;
   const second = step?.phase === 'defeat' && swordForms(useGameStore.getState())[inkForms[step.setup.form]].second;
   const [notice, setNotice] = useState('');
@@ -81,6 +84,13 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
     chooseRoute('climb');
     setStep(entry);
   }
+
+  // Let the sheet unmount first. The ordinary launch guard still owns entry.
+  useEffect(()=>{
+    if(prepared===undefined||sheet)return;
+    prepare(undefined);
+    if(!suspended)start(prepared);
+  },[prepared,sheet,suspended]);
 
   function advance(choice: Decision) {
     if (!step || step.phase === 'running' || step.phase === 'blocked' || document.hidden) return;
@@ -149,10 +159,15 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
             if (step.phase !== 'running') return;
             const end = run.settle(step, result, mode);
             if (!end) return;
+            if(end.phase==='boss'||end.phase==='passing'){
+              const previous=times.get(end.setup.floor);
+              setPrior(previous);
+              times.set(end.setup.floor,Math.min(previous??Infinity,end.result.ticks));
+            }
             setSelected(end.phase === 'defeat' ? end.setup.floor : null);
             setStep(end);
           }}>
-          {step.phase !== 'running' && <TowerOverlay step={step} suspended={suspended} limit={limit}
+          {step.phase !== 'running' && <TowerOverlay prior={prior} step={step} suspended={suspended} limit={limit}
             onRetry={(actual) => {
               if (suspended || document.hidden || !run.leave(step)) {actual.cancel();return;}
               const next = run.enter(useGameStore.getState().towerInk, step.setup.floor, actual);
@@ -179,7 +194,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
           choose={target => { lobby(target); closeSheet(); }}
           ready={() => {
             if (step?.phase === 'defeat') advance('prepared');
-            else lobby(floor);
+            else prepare(floor);
             closeSheet();
           }} />
       </Suspense>}

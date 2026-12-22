@@ -1,3 +1,4 @@
+import {JadePopover} from '../../gameUi';
 import { useState } from 'react';
 import { ChevronDown, ChevronRight, Lock } from 'lucide-react';
 import { TECHNIQUE_COMBOS } from '../../../data/gearDepth';
@@ -128,10 +129,9 @@ export function MechanismChange({ state, patch, brief }: {
     const lead = <><b>{label}</b><span>{first}</span>{more > 0 && <small>另{more}项</small>}</>;
     const tone = label === '得' ? 'gf-gain' : 'gf-loss';
     return more > 0 && !brief
-      ? <details className={tone} key={list.join()}>
-        <summary>{lead}</summary>
+      ? <JadePopover staticReading className={tone} key={list.join()} title={label+' · 战印变化'} trigger={lead}>
         <ul>{list.slice(shown).map(line => <li key={line}>{line}</li>)}</ul>
-      </details>
+      </JadePopover>
       : <div className={tone}>{lead}</div>;
   }
   return <div className="gf-forecast">{side('得', gained)}{side('失', lost)}</div>;
@@ -156,11 +156,10 @@ export function RelicSignature({ state, id, where = 'tower' }: Subject & { where
     {line && <strong>{kind && <Mark kind={kind}/>}{line}</strong>}
     {where !== 'hall' && <InscriptionSignature state={state} id={id} alongside={line}/>}
     {borrowing && (where === 'detail' ? (
-      <details className="gf-loan">
-        <summary><span>共修借灵</span><ChevronDown size={14}/></summary>
+      <JadePopover staticReading className="gf-loan" title="共修借灵">
         <p>{borrowing}</p>
         <small>只在登塔时，借同位闲置真器最高的星阶、淬锋与器灵。铭文各随原器；赠予、炼魄仍看本身。</small>
-      </details>
+      </JadePopover>
     ) : <small>{!state.equippedRelics.includes(id) && '试换后 · '}{borrowing}</small>)}
   </div>;
 }
