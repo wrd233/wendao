@@ -195,3 +195,129 @@ describe('第一版的锁妖塔 · 同一份修为、背囊和存档', () => {
     expect(get().pills.battle_life).toBe(2);
   });
 });
+
+describe('锁妖塔第三层 · 机制兵刃', () => {
+  function clearThird(bestTowerWave = 2) {
+    useGameStore.setState({ realmIndex:2, bestTowerWave, towerPeakWave:bestTowerWave })
+    const setup=start(sword,3)
+    const result=runInkDuel(setup)
+    expect(result.won).toBe(true)
+    expect(get().settleInk(setup,result)).toBe(true)
+  }
+  it.each(['relic_silk_sword','relic_iron_cleaver'])('首胜落盘，择取 %s 后重打不再发放', async id=>{
+    const {readArenaChoice, claimArenaChoice}=await import('./firstJourney/arena')
+    clearThird()
+    expect(saved().pendingCuratedPick?.optionIds).toEqual(['tower:relic_silk_sword','tower:relic_iron_cleaver'])
+    const ticket=readArenaChoice()!
+    expect(claimArenaChoice(ticket,'tower:'+id).ok).toBe(true)
+    expect(claimArenaChoice(ticket,'tower:'+id).ok).toBe(false)
+    expect(saved().ownedRelics).toContain(id)
+    clearThird(3)
+    expect(saved().pendingCuratedPick).toBeNull()
+  })
+  it('旧档、两件俱全均不发放',()=>{
+    clearThird(4)
+    expect(saved().pendingCuratedPick).toBeNull()
+    useGameStore.setState({ownedRelics:[...get().ownedRelics,'relic_silk_sword','relic_iron_cleaver']})
+    clearThird()
+    expect(saved().pendingCuratedPick).toBeNull()
+  })
+})
+
+it('第三层固定匣排在旧队尾，重读后依次领取，不重抽固定选项', async () => {
+  const { readArenaChoice, claimArenaChoice } = await import('./firstJourney/arena');
+  const { inspectSettlement } = await import('../engine/natalCraft/receipts/inspect');
+  const { queueCuratedPick, resolveCuratedPick } = await import('../engine/curatedPickEngine');
+  const { previewCuratedPick } = await import('../engine/treasurePreview');
+  const head = queueCuratedPick(get(), 'sword', () => .5).pendingCuratedPick!;
+  useGameStore.setState({ realmIndex: 2, bestTowerWave: 2, towerPeakWave: 2,
+    pendingCuratedPick: head, queuedCuratedPicks: [null, 'thunder'] });
+  const setup = start(sword, 3);
+  const before = get();
+  const stale = readArenaChoice()!;
+  expect(before.settleInk(setup, runInkDuel(setup))).toBe(true);
+  const after = get();
+  const witness = { kind: 'tower', floor: 3, won: true } as const;
+  expect(after.pendingCuratedPick).toBe(head);
+  expect(saved().queuedCuratedPicks).toEqual([null, 'thunder', 'tower-weapons']);
+  expect(inspectSettlement(before, after, witness)).toMatchObject({
+    issues: [], boxes: { issued: 1, headOrigin: 'prior-stock' },
+  });
+  expect(inspectSettlement(before, { ...after, queuedCuratedPicks: [null, 'tower-weapons', 'thunder'] }, witness)
+    .phase).toBe('invalid');
+
+  useGameStore.setState({ ...saved(), saveEpoch: ++epoch });
+  expect(claimArenaChoice(stale, head.optionIds[0]).ok).toBe(false);
+  for (const remaining of [3, 2, 1]) {
+    const ticket = readArenaChoice()!;
+    const current = get();
+    expect(ticket.optionIds).toHaveLength(3);
+    const optionId = ticket.optionIds[0];
+    if (remaining === 1) {
+      const rng = vi.fn(() => .5);
+      expect(resolveCuratedPick(current, optionId, rng)?.pendingCuratedPick?.optionIds).toHaveLength(2);
+      expect(rng).not.toHaveBeenCalled();
+    }
+    expect(claimArenaChoice(ticket, optionId).ok).toBe(true);
+    expect(inspectSettlement(current, get(), { kind: 'choice', optionId }).issues).toEqual([]);
+    expect(saved().queuedCuratedPicks).toHaveLength(remaining - 1);
+  }
+  const pair = ['tower:relic_silk_sword', 'tower:relic_iron_cleaver'];
+  expect(saved().pendingCuratedPick?.optionIds).toEqual(pair);
+  expect(previewCuratedPick(get()).options.map(o => o?.optionId)).toEqual(pair);
+  const current = get();
+  expect(claimArenaChoice(readArenaChoice()!, pair[1]).ok).toBe(true);
+  expect(inspectSettlement(current, get(), { kind: 'choice', optionId: pair[1] }).issues).toEqual([]);
+  expect(saved().pendingCuratedPick).toBeNull();
+  expect(saved().ownedRelics).toContain('relic_iron_cleaver');
+  expect(get().sprintInk(sword, 3)).toBe(true);
+  expect(saved().pendingCuratedPick).toBeNull();
+});
+
+it('收据仅承认第三层首胜的指定兵刃对，不接受替换、漏发、借普通匣增发', async () => {
+  const { inspectSettlement } = await import('../engine/natalCraft/receipts/inspect');
+  useGameStore.setState({ realmIndex: 2, bestTowerWave: 2, towerPeakWave: 2 });
+  const setup = start(sword, 3);
+  const before = get();
+  expect(before.settleInk(setup, runInkDuel(setup))).toBe(true);
+  const after = get();
+  const witness = { kind: 'tower', floor: 3, won: true } as const;
+  expect(inspectSettlement(before, after, witness)).toMatchObject({
+    issues: [], boxes: { issued: 1, headOrigin: 'newly-issued' },
+  });
+  expect(inspectSettlement(before, { ...after, pendingCuratedPick: null }, witness).phase).toBe('invalid');
+  expect(inspectSettlement(before, { ...after, pendingCuratedPick: {
+    optionIds: ['tower:relic_silk_sword', 'relic:relic_jiuxiao_armor'],
+  } }, witness).phase).toBe('invalid');
+  expect(inspectSettlement(before, { ...before, pendingCuratedPick: after.pendingCuratedPick },
+    { kind: 'enqueue' }).phase).toBe('invalid');
+});
+
+it('自然集齐双兵仅撤下未展示的引导，保留前后旧匣及已展示的二选一', async () => {
+  const { inspectSettlement } = await import('../engine/natalCraft/receipts/inspect');
+  const { queueCuratedPick, towerWeaponOffer } = await import('../engine/curatedPickEngine');
+  const head = queueCuratedPick(get(), null, () => .5).pendingCuratedPick!;
+  useGameStore.setState({ realmIndex: 2, bestTowerWave: 2, towerPeakWave: 2,
+    pendingCuratedPick: head, queuedCuratedPicks: ['sword'] });
+  for (const floor of [3, 4, 5]) {
+    if (floor === 4) useGameStore.setState({ queuedCuratedPicks: [...get().queuedCuratedPicks, null] });
+    const setup = start(sword, floor);
+    const before = get();
+    const result = runInkDuel(setup);
+    expect(result.won).toBe(true);
+    expect(before.settleInk(setup, result)).toBe(true);
+    const after = get();
+    const witness = { kind: 'tower', floor, won: true } as const;
+    expect(inspectSettlement(before, after, witness).issues).toEqual([]);
+    expect(saved().pendingCuratedPick).toEqual(head);
+    if (floor === 4) expect(saved().queuedCuratedPicks).toEqual(['sword', 'tower-weapons', null]);
+    if (floor === 5) {
+      expect(saved().queuedCuratedPicks).toEqual(['sword', null]);
+      expect(inspectSettlement(before, { ...after, queuedCuratedPicks: [null] }, witness).phase).toBe('invalid');
+      expect(towerWeaponOffer({ ...before, queuedCuratedPicks: [], pendingCuratedPick: {
+        optionIds: ['tower:relic_silk_sword', 'tower:relic_iron_cleaver'],
+      } }, after, floor)).toBeNull();
+    }
+    get().leaveInk(setup);
+  }
+});

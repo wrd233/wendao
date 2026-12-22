@@ -643,7 +643,7 @@ export interface GameState {
   earnedSchoolSeals: SchoolId[];
   lifeStartTreasureDraws: number;
   pendingCuratedPick: CuratedPick | null;
-  queuedCuratedPicks: (ArchetypeTag | null)[];
+  queuedCuratedPicks: (ArchetypeTag | null | 'tower-weapons')[];
   longevityChests: LongevityChests;
   longevityChestProgressSec: number;
   longevityEssenceOpens: number;

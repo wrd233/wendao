@@ -596,3 +596,30 @@
     background: #061317ae; border-radius: 8px;
   }
 }
+
+.zz .edge-card {
+  padding: 12px 14px;
+  margin-block: 8px;
+  border-block: 1px solid #dfc18950;
+  background: linear-gradient(110deg,#30685642,#17282719);
+}
+.zz .edge-card ol {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  padding: 0;
+  margin: 10px 0;
+  list-style: none;
+  color: #adbcb5;
+  font-size: 14px;
+}
+.zz .edge-card li { text-align: center; border-top: 2px solid #bdb19455; padding-top: 6px; }
+.zz .edge-card li[aria-current=true] { color: #ffde94; border-color: currentColor; }
+.zz .edge-card li small { font-size: 12px; }
+.zz .edge-card span { font-size: 14px; color: #deebde; }
+.zz h2 .read-annals { float: right; font-size: 14px; color: #b6d6cc; }
+.zz nav button[aria-pressed=true] { border-bottom: 2px solid #a9e7ce; }
+@media(max-width:600px) {
+  .zz .edge-card { padding: 8px; }
+  .zz .edge-card ol { font-size: 13px; }
+  .zz .edge-card .main { padding-inline: 10px; }
+}

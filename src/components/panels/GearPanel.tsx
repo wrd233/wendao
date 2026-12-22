@@ -243,7 +243,8 @@ export function GearPanel() {
   const setsVisible = setAndRefineUnlocked || showFour || relicFilter === 'sets' || !!sheet?.startsWith('gear:set:');
 
   useEffect(() => {
-    if (guide && guide.anchor !== 'gear-inspect' && guide.anchor !== 'practice') setLibraryOpen(true);
+    if (guide?.course || guide?.anchor === 'forge-trial') setLibraryOpen(false);
+    else if (guide && guide.anchor !== 'gear-inspect' && guide.anchor !== 'practice') setLibraryOpen(true);
     if (guide?.anchor === 'gear-sets') {
       setTab('relic');
       if (setsVisible) setRelicFilter('sets');

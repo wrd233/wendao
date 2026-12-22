@@ -34,7 +34,36 @@ const OPTIONS = [...COLLECTIBLES, ...TREASURE_POOL.filter(({ rarity }) => rarity
     const item = (kind === 'relic' ? RELIC_MAP : TECHNIQUE_MAP)[itemId];
     return { id: `${kind}:${itemId}`, targetId: itemId, name: `${item.name}·升星碎片`, kind, rarity, archetype, treasure };
   })];
+// Fixed offers share the preview/grant catalogue, never the random draw pool.
+const weapons = ['relic_silk_sword', 'relic_iron_cleaver'] as const;
+const fixed = weapons.map((targetId): CuratedOption => {
+  const treasure = TREASURE_POOL.find(t => t.kind === 'relic' && t.itemId === targetId)!;
+  return { id: 'tower:' + targetId, targetId, name: RELIC_MAP[targetId].name, kind: 'relic',
+    rarity: treasure.rarity, archetype: treasure.archetype, treasure };
+});
 export const CURATED_OPTION_MAP = Object.fromEntries(OPTIONS.map((option) => [option.id, option]));
+// The item catalogue enumerates ordinary offers, while claims and receipts look up an exact ID.
+// Use tower-only keys so the arena's relic:<id> membership checks are unchanged too.
+for (const option of fixed) Object.defineProperty(CURATED_OPTION_MAP, option.id, { value: option });
+const weaponPick = (): CuratedPick => ({ optionIds: [fixed[0].id, fixed[1].id] });
+
+export function isWeaponPick(ids: readonly string[]) {
+  return ids.length === 2 && ids[0] === fixed[0].id && ids[1] === fixed[1].id;
+}
+
+export function towerWeaponOffer(state: GameState, paid: GameState, floor: number): Partial<GameState> | null {
+  const hasBoth = (s: GameState) => weapons.every(id => s.ownedRelics.includes(id));
+  // A deferred first-weapon offer lapses only if the natural drop completes the pair.
+  // Never withdraw the displayed choice, or disturb other deferred directions.
+  const index = state.queuedCuratedPicks.indexOf('tower-weapons');
+  if (index >= 0 && (floor === 4 || floor === 5) && !hasBoth(state) && hasBoth(paid)) {
+    return { queuedCuratedPicks: state.queuedCuratedPicks.filter((_, i) => i !== index) };
+  }
+  if (floor !== 3 || state.bestTowerWave !== 2 || paid.bestTowerWave !== 3 || hasBoth(state)) return null;
+  return state.pendingCuratedPick
+    ? { queuedCuratedPicks: [...state.queuedCuratedPicks, 'tower-weapons'] }
+    : { pendingCuratedPick: weaponPick() };
+}
 
 function rollCuratedPick(state: GameState, direction: ArchetypeTag | null, random: () => number): CuratedPick {
   const pool = OPTIONS.filter(({ targetId, kind, treasure }) => {
@@ -87,6 +116,7 @@ export function resolveCuratedPick(state: GameState, optionId: string, random = 
   const [next, ...queuedCuratedPicks] = state.queuedCuratedPicks;
   return {
     ...payout, queuedCuratedPicks,
-    pendingCuratedPick: next === undefined ? null : rollCuratedPick({ ...state, ...payout }, next, random),
+    pendingCuratedPick: next === undefined ? null : next === 'tower-weapons' ? weaponPick()
+      : rollCuratedPick({ ...state, ...payout }, next, random),
   };
 }

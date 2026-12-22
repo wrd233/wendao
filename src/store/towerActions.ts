@@ -1,3 +1,4 @@
+import { towerWeaponOffer } from '../engine/curatedPickEngine';
 import { rememberAcceptedTower28 } from './hunt27/accepted28';
 import { JSON_stringify, Math_floor, Math_imul, Math_max, Math_min, Object_fromEntries, Object_keys } from '../data/natalCraft/builtinRules';
 import { K_ascensionCount, K_ascensionTrial, K_battlePillSlots, K_bestTowerWave, K_bossBreakStacks, K_carryCharge, K_carryMomentum, K_conquered, K_daoEssence, K_dropRateMultiplier, K_enemy, K_eventKey, K_filter, K_fingerprint, K_floor, K_includes, K_intentStacks, K_items, K_lastHit, K_length, K_manual, K_mechanisms, K_ownedRelics, K_participants, K_phantomRelicIds, K_poisonBurst, K_refiningTrial, K_reincarnationCount, K_relicLifetime, K_requested, K_saveEpoch, K_saveStatus, K_setup, K_slice, K_source, K_sourceId, K_species, K_spiritStones, K_stance, K_start, K_starterReplicaIds, K_startsWith, K_towerAuto, K_towerInk, K_towerStartWave, K_tribulation, V_alchemy, V_ready } from '../data/natalCraft/compactKeys';
@@ -333,6 +334,10 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       // These are the same rules called by the other modes, with a stage-local setter, never a live subscriber.
       const draft={...state,...combatPatch};
       const apply=(patch:Partial<GameState>)=>{Object.assign(draft,patch);Object.assign(combatPatch,patch)};
+      if (won && floor >= 3 && floor <= 5) {
+        const box = towerWeaponOffer(state, draft, floor);
+        if (box) apply(box);
+      }
       if(ticket.trail){
         const parcel=fields28!.fieldParcel28(ticket.trail,ticket.start,state,draft,setup,verified,technique28);
         if(parcel)apply(parcel);

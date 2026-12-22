@@ -80,6 +80,7 @@ export type ArenaState = {
   /** Present only for the first traceable lethal interception in this arena, not a prediction. */
   rescue26?: Readonly<Intercept26>
   living?:import('./lifetime').LiveLane[];livePeak?:number
+  mountainGuard?: { until: number; spent: boolean }
   flow: InkFlow
   config: ArenaLoadout
   setup: InkSetup; floor: { domain: number }; forecast: TowerForecast

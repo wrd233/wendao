@@ -33,6 +33,7 @@ export interface InkCarry {
 
 export interface InkSetup extends TowerPlan, Partial<InkCarry> {
   /** Absent in classic, offline and existing verified recordings. */
+  readonly evolutionTier?: 1 | 2;
   mechanisms?: MechanismRanks;
   living?: LiveRelics;
   floor: number
@@ -253,6 +254,7 @@ export function makeHordeSetup(state: GameState, plan: TowerPlan, floor: number,
   const living=readLiveRelics(state);
   const setup = {
     ...snapshot,
+    evolutionTier: state.realmIndex >= 2 ? 2 as const : 1 as const,
     [K_mechanisms]: resolveGearMechanisms(state),
     ...(living && {living}),
     ...(!opening && carry && Number_isFinite(carry[K_carryMomentum]) && Number_isFinite(carry[K_carryCharge]) ? {

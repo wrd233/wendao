@@ -7,6 +7,7 @@ import { TOWER_BOSS_INTERVAL } from '../../../data/gacha';
 import type { GameState, OfflineSummary } from '../../../types/game';
 import type { DrawResultItem, TreasureCurrency } from '../../../types/market';
 import type { ItemKind } from '../../itemCatalog';
+import { towerWeaponOffer, isWeaponPick } from '../../curatedPickEngine';
 import { arenaPrestige } from '../../arenaRules';
 import { prepareReward, type RewardRequest } from '../../chapterRewards';
 import { readLootReceipt, readOfflineSummary, readTowerSettlement } from '../../lootReceipt';
@@ -137,7 +138,14 @@ export function inspectSettlement(before:Snapshot, after:Snapshot, witness:Award
       check(!inventory.collection.length && !inventory.equipment.length && inventory.amounts.every(row=>row.kind==='pill' && row.delta<0),'launch-is-not-loot');
       break;
     case 'tower': {
-      sameQueue();
+      const box = witness.won ? towerWeaponOffer(before, after, witness.floor) : null;
+      if (box) {
+        check(equal(queue({ ...before, ...box }), b), 'wrong-tower-weapon-offer');
+        // The chain ledger can attribute only head discards. Do not label an old head discarded.
+        if (witness.floor === 3) issued = 1;
+        else discarded = null;
+        if (!a.head) headOrigin = 'newly-issued';
+      } else sameQueue();
       const paid=readTowerSettlement(before,after,{floor:witness.floor,won:witness.won});
       check(paid,'unsettled-bout');
       if(paid) detail.bout={number:after.towerInk.bouts,floor:witness.floor,won:witness.won,frontier:paid.leg.bouts[0].wasFrontier};
@@ -194,12 +202,14 @@ export function inspectSettlement(before:Snapshot, after:Snapshot, witness:Award
     case 'choice': {
       const evidence=inspectChoice(before,after,witness.optionId,witness.rngTape);
       check(evidence,'price-item-or-queue-mismatch');
+      check((a.directions[0] === 'tower-weapons') === !!(b.head && isWeaponPick(b.head)), 'wrong-deferred-offer');
       if(evidence){detail.choice=evidence;detail.reconciliation=evidence.reconciliation; consumed=1;headOrigin=b.head?'previously-deferred':'none';
         inventory.equipment=readLootReceipt(before,after,{kind:'curated',optionId:witness.optionId},evidence.grant?[evidence.grant]:[]).equipment;}
       break;
     }
     case 'enqueue':
       // One witnessed execution of queueCuratedPick, before/after its returned patch (not enclosing shop purchase).
+      check(a.head ? b.directions.at(-1) !== 'tower-weapons' : b.head?.length === 3, 'unexpected-fixed-offer');
       check(b.total===a.total+1 && (a.head ? equal(a.head,b.head) && equal(a.directions,b.directions.slice(0,-1)) :
         b.directions.length===0 && b.head!==null),'not-one-box-issued');
       same(); issued=1;headOrigin=a.head?'prior-stock':'newly-issued';break;

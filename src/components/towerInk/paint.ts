@@ -144,7 +144,40 @@ export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, qu
   for (let i = s.effects.length - 1; i >= 0; i--) {
     const effect = s.effects[i]
     if (effect.start <= s.tick && effect.end > s.tick && !isSigil(effect.kind)) {
-      technique(view, c, effect, s, budget, quiet, time)
+      const side = effect.kind === '左折影' ? -1 : effect.kind === '右折影' ? 1 : 0
+      const guard = effect.kind === '镇山'
+      if (!side && !guard && effect.kind !== '镇山反震') {
+        technique(view, c, effect, s, budget, quiet, time)
+        continue
+      }
+      if (!budget.take('effects')) continue
+      const from = guard ? s.player : effect.from
+      const x = view.px(from), y = view.py(from)
+      const fade = Math.min(1, (effect.end - s.tick) / 18)
+      c.save()
+      c.beginPath()
+      if (guard) {
+        c.arc(x, y, 40, -.9, tau - 1.15)
+        c.moveTo(x + 35, y)
+        c.arc(x, y, 35, 0, 2.3)
+      } else {
+        const u = view.px(effect.to), v = view.py(effect.to)
+        const bow = side ? side * .065 : .04
+        c.moveTo(x, y)
+        c.quadraticCurveTo((x+u)/2 - (v-y)*bow, (y+v)/2 + (u-x)*bow, u, v)
+      }
+      c.strokeStyle = side ? '#086858' : '#a86216'
+      c.lineWidth = guard ? 8 : 13
+      c.globalAlpha = .44 * fade
+      c.stroke()
+      c.globalAlpha = .95 * fade
+      c.strokeStyle = side ? '#58e3c5' : '#ffd379'
+      c.lineWidth = guard ? 4 : 7
+      c.stroke()
+      c.strokeStyle = side ? '#effff9' : '#fff5ce'
+      c.lineWidth = 2
+      c.stroke()
+      c.restore()
     }
   }
   if (!quiet) blooms(view, c, s, budget, time, sparse)
