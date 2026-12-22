@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 2,
   "baseline": "b199ac637d4c5f19385d112fa47acbbd77385e2e",
   "kind": "proposed-disclosure",
   "nodes": [
@@ -16,7 +17,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S0",
+      "surface": "hub:main",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "point",
@@ -34,7 +41,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S1",
+      "surface": "hub:main",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "regular",
@@ -52,7 +65,13 @@
       "feedsInto": [
         "route"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "point",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "route",
@@ -70,7 +89,13 @@
       "feedsInto": [
         "daoM"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "point",
+      "unlockStage": "S3",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "charge",
@@ -88,7 +113,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "point",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "temper",
@@ -106,7 +137,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "point",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "deduce",
@@ -124,7 +161,13 @@
       "feedsInto": [
         "star"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "point",
+      "unlockStage": "S4",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "trialM",
@@ -142,7 +185,13 @@
       "feedsInto": [
         "daoM"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "point",
+      "unlockStage": "S3",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "pass",
@@ -161,7 +210,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "point",
+      "unlockStage": "S1",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "storm",
@@ -179,7 +234,13 @@
       "feedsInto": [
         "sky"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S1",
+      "surface": "modal",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "demon",
@@ -203,7 +264,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S3",
+      "surface": "modal",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "daoM",
@@ -221,7 +288,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "point",
+      "unlockStage": "S4",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "clue",
@@ -239,7 +312,13 @@
       "feedsInto": [
         "sing"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "stele",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "exam",
@@ -257,7 +336,13 @@
       "feedsInto": [
         "sing"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "stele",
+      "unlockStage": "S2",
+      "surface": "modal",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "core",
@@ -275,7 +360,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "demon",
+      "unlockStage": "S3",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "nascent",
@@ -298,7 +389,13 @@
       "feedsInto": [
         "clone"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "demon",
+      "unlockStage": "S4",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "deity",
@@ -321,7 +418,13 @@
       "feedsInto": [
         "sect"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "demon",
+      "unlockStage": "S5",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "full",
@@ -344,7 +447,13 @@
       "feedsInto": [
         "void"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "demon",
+      "unlockStage": "S5",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "void",
@@ -367,7 +476,13 @@
       "feedsInto": [
         "seal"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "demon",
+      "unlockStage": "S6",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "union",
@@ -390,7 +505,13 @@
       "feedsInto": [
         "law"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "demon",
+      "unlockStage": "S6",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "great",
@@ -413,7 +534,13 @@
       "feedsInto": [
         "mirror"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "demon",
+      "unlockStage": "S7",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "journal",
@@ -431,7 +558,13 @@
       "feedsInto": [
         "trialM"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "point",
+      "unlockStage": "S3",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "swordSeal",
@@ -450,7 +583,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "storm",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "herbSeal",
@@ -471,7 +610,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "storm",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "arraySeal",
@@ -490,7 +635,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "storm",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "general",
@@ -509,7 +660,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "storm",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "foundation",
@@ -527,7 +684,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "storm",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "tower",
@@ -545,7 +708,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S0",
+      "surface": "tower:main",
+      "cognitiveWeight": 1,
+      "retiresNodeId": "breath"
     },
     {
       "id": "plan",
@@ -563,7 +732,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S1",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "resume",
@@ -581,7 +756,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S1",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "auto",
@@ -599,7 +780,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S1",
+      "surface": "tower:main",
+      "cognitiveWeight": 1,
+      "retiresNodeId": "resume"
     },
     {
       "id": "ward",
@@ -617,7 +804,13 @@
       "feedsInto": [
         "brew"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "auto",
+      "unlockStage": "S1",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "stele",
@@ -635,7 +828,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S1",
+      "surface": "modal",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "imprint",
@@ -653,7 +852,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "auto",
+      "unlockStage": "S1",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "insight",
@@ -671,7 +876,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S2",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "ink",
@@ -689,7 +900,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S2",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "dream",
@@ -707,7 +924,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S2",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "event",
@@ -725,7 +948,13 @@
       "feedsInto": [
         "dream"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S2",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "arena",
@@ -744,7 +973,13 @@
       "feedsInto": [
         "daoG"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S3",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "gauntlet",
@@ -762,7 +997,13 @@
       "feedsInto": [
         "arena"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S3",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "deck",
@@ -780,7 +1021,13 @@
       "feedsInto": [
         "daoG"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S2",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "draft",
@@ -798,7 +1045,13 @@
       "feedsInto": [
         "deck"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "deck",
+      "unlockStage": "S2",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "tomb",
@@ -817,7 +1070,13 @@
       "feedsInto": [
         "scroll"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "deck",
+      "unlockStage": "S2",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "scroll",
@@ -835,7 +1094,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "deck",
+      "unlockStage": "S2",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "boss",
@@ -853,7 +1118,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S1",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "swordExam",
@@ -871,7 +1142,13 @@
       "feedsInto": [
         "daoG"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "deck",
+      "unlockStage": "S3",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "sealBattle",
@@ -889,7 +1166,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "skill",
+      "unlockStage": "S3",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "momentum",
@@ -907,7 +1190,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S1",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "deep",
@@ -925,7 +1214,13 @@
       "feedsInto": [
         "daoG"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "deck",
+      "unlockStage": "S3",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "cardExam",
@@ -943,7 +1238,13 @@
       "feedsInto": [
         "daoG"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "deck",
+      "unlockStage": "S3",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "pact",
@@ -961,7 +1262,13 @@
       "feedsInto": [
         "arena"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S3",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "switch",
@@ -979,7 +1286,13 @@
       "feedsInto": [
         "deck"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "deck",
+      "unlockStage": "S3",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "glory",
@@ -997,7 +1310,13 @@
       "feedsInto": [
         "deck"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "deck",
+      "unlockStage": "S2",
+      "surface": "tower:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "skill",
@@ -1015,7 +1334,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S3",
+      "surface": "tower:main",
+      "cognitiveWeight": 2,
+      "retiresNodeId": "plan"
     },
     {
       "id": "wear",
@@ -1033,7 +1358,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "effect",
+      "unlockStage": "S0",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "up",
@@ -1051,7 +1382,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S0",
+      "surface": "gear:main",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "warm",
@@ -1069,7 +1406,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "up",
+      "unlockStage": "S1",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "dupe",
@@ -1087,7 +1430,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "up",
+      "unlockStage": "S2",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "soul",
@@ -1105,7 +1454,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ledger",
+      "unlockStage": "S2",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "effect",
@@ -1123,7 +1478,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S0",
+      "surface": "gear:main",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "trial",
@@ -1141,7 +1502,13 @@
       "feedsInto": [
         "wear"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "effect",
+      "unlockStage": "S1",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "focus",
@@ -1159,7 +1526,13 @@
       "feedsInto": [
         "daoG"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "effect",
+      "unlockStage": "S2",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "set",
@@ -1177,7 +1550,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "effect",
+      "unlockStage": "S2",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "art",
@@ -1195,7 +1574,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "effect",
+      "unlockStage": "S2",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "branch",
@@ -1213,7 +1598,13 @@
       "feedsInto": [
         "combo"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "effect",
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "combo",
@@ -1231,7 +1622,13 @@
       "feedsInto": [
         "daoG"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "effect",
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "roll",
@@ -1249,7 +1646,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "lock",
@@ -1267,7 +1670,13 @@
       "feedsInto": [
         "roll"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "roll",
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "natal",
@@ -1285,7 +1694,13 @@
       "feedsInto": [
         "daoG"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "up",
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "bond",
@@ -1303,7 +1718,13 @@
       "feedsInto": [
         "wear"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ledger",
+      "unlockStage": "S2",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "forge",
@@ -1321,7 +1742,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "effect",
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "vault",
@@ -1339,7 +1766,13 @@
       "feedsInto": [
         "wear"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ledger",
+      "unlockStage": "S2",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "salvage",
@@ -1357,7 +1790,13 @@
       "feedsInto": [
         "natal"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "up",
+      "unlockStage": "S2",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "ledger",
@@ -1375,7 +1814,13 @@
       "feedsInto": [
         "bond"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S2",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "phantom",
@@ -1393,7 +1838,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ledger",
+      "unlockStage": "S4",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "thunder",
@@ -1412,7 +1863,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "roll",
+      "unlockStage": "S5",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "nine",
@@ -1431,7 +1888,13 @@
       "feedsInto": [
         "daoG"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "roll",
+      "unlockStage": "S5",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "vaultLv",
@@ -1449,7 +1912,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "up",
+      "unlockStage": "S2",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "daoG",
@@ -1467,7 +1936,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ledger",
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "relay",
@@ -1485,7 +1960,13 @@
       "feedsInto": [
         "bond"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ledger",
+      "unlockStage": "S4",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "treasure",
@@ -1503,7 +1984,13 @@
       "feedsInto": [
         "wear"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ledger",
+      "unlockStage": "S2",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "trialGear",
@@ -1521,7 +2008,13 @@
       "feedsInto": [
         "wear"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "effect",
+      "unlockStage": "S1",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "itemStar",
@@ -1539,7 +2032,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "up",
+      "unlockStage": "S2",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "itemRefine",
@@ -1557,7 +2056,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "up",
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "consume",
@@ -1575,7 +2080,13 @@
       "feedsInto": [
         "itemStar"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "up",
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "grade",
@@ -1593,7 +2104,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "up",
+      "unlockStage": "S2",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "consecrate",
@@ -1611,7 +2128,13 @@
       "feedsInto": [
         "bond"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "up",
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "allocate",
@@ -1629,7 +2152,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "up",
+      "unlockStage": "S2",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "smith",
@@ -1647,7 +2176,13 @@
       "feedsInto": [
         "wear"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ledger",
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "etch",
@@ -1665,7 +2200,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "roll",
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "borrow",
@@ -1683,7 +2224,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "effect",
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "reshape",
@@ -1701,7 +2248,13 @@
       "feedsInto": [
         "forge"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "effect",
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "reclaim",
@@ -1719,7 +2272,13 @@
       "feedsInto": [
         "up"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ledger",
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "name",
@@ -1737,7 +2296,13 @@
       "feedsInto": [
         "vault"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ledger",
+      "unlockStage": "S2",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "pledge",
@@ -1755,7 +2320,13 @@
       "feedsInto": [
         "bag"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ledger",
+      "unlockStage": "S4",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "aspect",
@@ -1773,7 +2344,13 @@
       "feedsInto": [
         "effect"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "roll",
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "filter",
@@ -1791,7 +2368,13 @@
       "feedsInto": [
         "smith"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ledger",
+      "unlockStage": "S3",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "dossier",
@@ -1809,7 +2392,13 @@
       "feedsInto": [
         "up"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ledger",
+      "unlockStage": "S2",
+      "surface": "gear:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "build",
@@ -1827,7 +2416,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S2",
+      "surface": "cave:main",
+      "cognitiveWeight": 1,
+      "retiresNodeId": "point"
     },
     {
       "id": "farm",
@@ -1845,7 +2440,13 @@
       "feedsInto": [
         "brew"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S2",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "keep",
@@ -1863,7 +2464,13 @@
       "feedsInto": [
         "brew"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S2",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "mutate",
@@ -1881,7 +2488,13 @@
       "feedsInto": [
         "experiment"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S2",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "cycle",
@@ -1899,7 +2512,13 @@
       "feedsInto": [
         "seal"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S2",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "advisor",
@@ -1917,7 +2536,13 @@
       "feedsInto": [
         "cycle"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S2",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "wonder",
@@ -1937,7 +2562,13 @@
       "feedsInto": [
         "daoC"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S2",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "blueprint",
@@ -1955,7 +2586,13 @@
       "feedsInto": [
         "cycle"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S4",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "expand",
@@ -1973,7 +2610,13 @@
       "feedsInto": [
         "cycle"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S2",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "ley",
@@ -1991,7 +2634,13 @@
       "feedsInto": [
         "seal"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S2",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "td",
@@ -2009,7 +2658,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S3",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "endless",
@@ -2027,7 +2682,13 @@
       "feedsInto": [
         "td"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S3",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "seal",
@@ -2046,7 +2707,13 @@
       "feedsInto": [
         "inlay"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S6",
+      "surface": "cave:main",
+      "cognitiveWeight": 3,
+      "retiresNodeId": "build"
     },
     {
       "id": "inlay",
@@ -2064,7 +2731,13 @@
       "feedsInto": [
         "second"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "seal",
+      "unlockStage": "S6",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "second",
@@ -2082,7 +2755,13 @@
       "feedsInto": [
         "sky"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "seal",
+      "unlockStage": "S6",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "daoC",
@@ -2100,7 +2779,13 @@
       "feedsInto": [
         "seal"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S2",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "sealProof",
@@ -2119,7 +2804,13 @@
       "feedsInto": [
         "second"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "seal",
+      "unlockStage": "S6",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "gentle",
@@ -2138,7 +2829,13 @@
       "feedsInto": [
         "seal"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S6",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "pattern",
@@ -2160,7 +2857,13 @@
       "feedsInto": [
         "wonder"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S2",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "mountain",
@@ -2178,7 +2881,13 @@
       "feedsInto": [
         "wonder"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S2",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "charms",
@@ -2196,7 +2905,13 @@
       "feedsInto": [
         "td"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S3",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "early",
@@ -2214,7 +2929,13 @@
       "feedsInto": [
         "td"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S3",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "starsTD",
@@ -2232,7 +2953,13 @@
       "feedsInto": [
         "td"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "build",
+      "unlockStage": "S3",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "caseCore",
@@ -2250,7 +2977,13 @@
       "feedsInto": [
         "gentle"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "gentle",
+      "unlockStage": "S6",
+      "surface": "cave:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "brew",
@@ -2269,7 +3002,13 @@
       "feedsInto": [
         "med"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S3",
+      "surface": "alchemy:main",
+      "cognitiveWeight": 1,
+      "retiresNodeId": "warm"
     },
     {
       "id": "press",
@@ -2287,7 +3026,13 @@
       "feedsInto": [
         "daoA"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "brew",
+      "unlockStage": "S3",
+      "surface": "alchemy:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "kiln",
@@ -2305,7 +3050,13 @@
       "feedsInto": [
         "brew"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "brew",
+      "unlockStage": "S3",
+      "surface": "alchemy:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "experiment",
@@ -2323,7 +3074,13 @@
       "feedsInto": [
         "brew"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "brew",
+      "unlockStage": "S3",
+      "surface": "alchemy:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "fire",
@@ -2341,7 +3098,13 @@
       "feedsInto": [
         "daoA"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "brew",
+      "unlockStage": "S3",
+      "surface": "alchemy:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "pillTrial",
@@ -2359,7 +3122,13 @@
       "feedsInto": [
         "daoA"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "brew",
+      "unlockStage": "S3",
+      "surface": "alchemy:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "med",
@@ -2377,7 +3146,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "brew",
+      "unlockStage": "S3",
+      "surface": "alchemy:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "toxin",
@@ -2395,7 +3170,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "brew",
+      "unlockStage": "S3",
+      "surface": "alchemy:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "pillSink",
@@ -2413,7 +3194,13 @@
       "feedsInto": [
         "med"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "brew",
+      "unlockStage": "S3",
+      "surface": "alchemy:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "tribute",
@@ -2432,7 +3219,13 @@
       "feedsInto": [
         "disc"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "brew",
+      "unlockStage": "S5",
+      "surface": "alchemy:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "daoA",
@@ -2450,7 +3243,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "brew",
+      "unlockStage": "S3",
+      "surface": "alchemy:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "signature",
@@ -2468,7 +3267,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "brew",
+      "unlockStage": "S3",
+      "surface": "alchemy:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "batch",
@@ -2486,7 +3291,13 @@
       "feedsInto": [
         "brew"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "brew",
+      "unlockStage": "S3",
+      "surface": "alchemy:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": "brew"
     },
     {
       "id": "shop",
@@ -2504,7 +3315,13 @@
       "feedsInto": [
         "wear"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S2",
+      "surface": "market:main",
+      "cognitiveWeight": 1,
+      "retiresNodeId": "farm"
     },
     {
       "id": "black",
@@ -2522,7 +3339,13 @@
       "feedsInto": [
         "daoB"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S2",
+      "surface": "market:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "box",
@@ -2540,7 +3363,13 @@
       "feedsInto": [
         "curio"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S2",
+      "surface": "market:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "night",
@@ -2559,7 +3388,13 @@
       "feedsInto": [
         "curio"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S3",
+      "surface": "market:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "poker",
@@ -2577,7 +3412,13 @@
       "feedsInto": [
         "curio"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S3",
+      "surface": "market:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "trade",
@@ -2595,7 +3436,13 @@
       "feedsInto": [
         "poker"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S3",
+      "surface": "market:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "gather",
@@ -2613,7 +3460,13 @@
       "feedsInto": [
         "wear"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S2",
+      "surface": "market:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "seek",
@@ -2631,7 +3484,13 @@
       "feedsInto": [
         "wear"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S2",
+      "surface": "market:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "wish",
@@ -2649,7 +3508,13 @@
       "feedsInto": [
         "seek"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S2",
+      "surface": "market:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "target",
@@ -2667,7 +3532,13 @@
       "feedsInto": [
         "wear"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S2",
+      "surface": "market:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "shard",
@@ -2685,7 +3556,13 @@
       "feedsInto": [
         "wear"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S2",
+      "surface": "market:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "pick",
@@ -2703,7 +3580,13 @@
       "feedsInto": [
         "wear"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S2",
+      "surface": "market:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "curio",
@@ -2721,7 +3604,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S2",
+      "surface": "market:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "synth",
@@ -2739,7 +3628,13 @@
       "feedsInto": [
         "curio"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S2",
+      "surface": "market:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "daoB",
@@ -2757,7 +3652,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S2",
+      "surface": "market:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "bid",
@@ -2775,7 +3676,13 @@
       "feedsInto": [
         "curio"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S3",
+      "surface": "market:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "magic",
@@ -2793,7 +3700,13 @@
       "feedsInto": [
         "poker"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S3",
+      "surface": "market:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "pokerScore",
@@ -2811,7 +3724,13 @@
       "feedsInto": [
         "poker"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S3",
+      "surface": "market:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "pokerRank",
@@ -2829,7 +3748,13 @@
       "feedsInto": [
         "poker"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S3",
+      "surface": "market:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "clone",
@@ -2848,7 +3773,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S4",
+      "surface": "sect:main",
+      "cognitiveWeight": 1,
+      "retiresNodeId": "auto"
     },
     {
       "id": "sweep",
@@ -2867,7 +3798,13 @@
       "feedsInto": [
         "ancient"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "clone",
+      "unlockStage": "S4",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "guard",
@@ -2886,7 +3823,13 @@
       "feedsInto": [
         "brew"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "clone",
+      "unlockStage": "S4",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": "press"
     },
     {
       "id": "letter",
@@ -2904,7 +3847,13 @@
       "feedsInto": [
         "sect"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "clone",
+      "unlockStage": "S4",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "auction",
@@ -2922,7 +3871,13 @@
       "feedsInto": [
         "up"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "clone",
+      "unlockStage": "S4",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "memoir",
@@ -2940,7 +3895,13 @@
       "feedsInto": [
         "up"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "clone",
+      "unlockStage": "S4",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "ancient",
@@ -2958,7 +3919,13 @@
       "feedsInto": [
         "wear"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "clone",
+      "unlockStage": "S4",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "sect",
@@ -2980,7 +3947,13 @@
       "feedsInto": [
         "vein"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S5",
+      "surface": "sect:main",
+      "cognitiveWeight": 2,
+      "retiresNodeId": "letter"
     },
     {
       "id": "disc",
@@ -2998,7 +3971,13 @@
       "feedsInto": [
         "vein"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "chief",
@@ -3016,7 +3995,13 @@
       "feedsInto": [
         "meet"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "disc",
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "teach",
@@ -3034,7 +4019,13 @@
       "feedsInto": [
         "rts"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "disc",
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "infuse",
@@ -3052,7 +4043,13 @@
       "feedsInto": [
         "meet"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "disc",
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "vein",
@@ -3070,7 +4067,13 @@
       "feedsInto": [
         "full"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "dispatch",
@@ -3088,7 +4091,13 @@
       "feedsInto": [
         "vein"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "vein",
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "rts",
@@ -3106,7 +4115,13 @@
       "feedsInto": [
         "vein"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S5",
+      "surface": "sect:main",
+      "cognitiveWeight": 3,
+      "retiresNodeId": "disc"
     },
     {
       "id": "camp",
@@ -3124,7 +4139,13 @@
       "feedsInto": [
         "rts"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "rts",
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "defense",
@@ -3142,7 +4163,13 @@
       "feedsInto": [
         "daoS"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "rts",
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": "vein"
     },
     {
       "id": "rescue",
@@ -3160,7 +4187,13 @@
       "feedsInto": [
         "daoS"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "clone",
+      "unlockStage": "S4",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "parley",
@@ -3178,7 +4211,13 @@
       "feedsInto": [
         "vein"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "vein",
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "meet",
@@ -3197,7 +4236,13 @@
       "feedsInto": [
         "daoS"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "disc",
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "legacy",
@@ -3215,7 +4260,13 @@
       "feedsInto": [
         "sect"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "sect",
+      "unlockStage": "S7",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "daoS",
@@ -3233,7 +4284,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "sect",
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "avatar",
@@ -3251,7 +4308,13 @@
       "feedsInto": [
         "vein"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "vein",
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "school",
@@ -3269,7 +4332,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S4",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "rankS",
@@ -3287,7 +4356,13 @@
       "feedsInto": [
         "school"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "school",
+      "unlockStage": "S4",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "seals",
@@ -3305,7 +4380,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "school",
+      "unlockStage": "S4",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "drill",
@@ -3323,7 +4404,13 @@
       "feedsInto": [
         "rts"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "rts",
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "supply",
@@ -3341,7 +4428,13 @@
       "feedsInto": [
         "sect"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "sect",
+      "unlockStage": "S7",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "muster",
@@ -3359,7 +4452,13 @@
       "feedsInto": [
         "rts"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "rts",
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "rally",
@@ -3377,7 +4476,13 @@
       "feedsInto": [
         "rts"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "rts",
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "rival",
@@ -3395,7 +4500,13 @@
       "feedsInto": [
         "daoS"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "rts",
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "drills",
@@ -3413,7 +4524,13 @@
       "feedsInto": [
         "sect"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "rts",
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "third",
@@ -3431,7 +4548,13 @@
       "feedsInto": [
         "daoS"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "rts",
+      "unlockStage": "S5",
+      "surface": "sect:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "star",
@@ -3450,7 +4573,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S4",
+      "surface": "star:main",
+      "cognitiveWeight": 2,
+      "retiresNodeId": "imprint"
     },
     {
       "id": "socket",
@@ -3468,7 +4597,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "star",
+      "unlockStage": "S4",
+      "surface": "star:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "constellation",
@@ -3486,7 +4621,13 @@
       "feedsInto": [
         "daoT"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "star",
+      "unlockStage": "S4",
+      "surface": "star:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "fusion",
@@ -3504,7 +4645,13 @@
       "feedsInto": [
         "daoT"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "star",
+      "unlockStage": "S4",
+      "surface": "star:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "preset",
@@ -3522,7 +4669,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "star",
+      "unlockStage": "S4",
+      "surface": "star:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "dust",
@@ -3540,7 +4693,13 @@
       "feedsInto": [
         "star"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "star",
+      "unlockStage": "S4",
+      "surface": "star:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "omen",
@@ -3558,7 +4717,13 @@
       "feedsInto": [
         "law"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "star",
+      "unlockStage": "S4",
+      "surface": "star:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "daoT",
@@ -3576,7 +4741,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "star",
+      "unlockStage": "S4",
+      "surface": "star:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "law",
@@ -3594,7 +4765,13 @@
       "feedsInto": [
         "verify"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S6",
+      "surface": "star:main",
+      "cognitiveWeight": 2,
+      "retiresNodeId": "cycle"
     },
     {
       "id": "verify",
@@ -3614,7 +4791,13 @@
       "feedsInto": [
         "sky"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "law",
+      "unlockStage": "S6",
+      "surface": "star:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "high",
@@ -3632,7 +4815,13 @@
       "feedsInto": [
         "daoT"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "star",
+      "unlockStage": "S4",
+      "surface": "star:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "resonate",
@@ -3650,7 +4839,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "law",
+      "unlockStage": "S6",
+      "surface": "star:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "omenResult",
@@ -3668,7 +4863,13 @@
       "feedsInto": [
         "omen"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "star",
+      "unlockStage": "S4",
+      "surface": "star:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "ferry",
@@ -3687,7 +4888,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S4",
+      "surface": "prestige:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "bag",
@@ -3705,7 +4912,13 @@
       "feedsInto": [
         "wear"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ferry",
+      "unlockStage": "S4",
+      "surface": "prestige:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "destiny",
@@ -3723,7 +4936,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ferry",
+      "unlockStage": "S4",
+      "surface": "prestige:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "memory",
@@ -3741,7 +4960,13 @@
       "feedsInto": [
         "point"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ferry",
+      "unlockStage": "S4",
+      "surface": "prestige:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "trials",
@@ -3759,7 +4984,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ferry",
+      "unlockStage": "S4",
+      "surface": "prestige:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "proof",
@@ -3777,7 +5008,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ferry",
+      "unlockStage": "S4",
+      "surface": "prestige:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "doctrine",
@@ -3795,7 +5032,13 @@
       "feedsInto": [
         "proof"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ferry",
+      "unlockStage": "S4",
+      "surface": "prestige:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "karma",
@@ -3813,7 +5056,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ferry",
+      "unlockStage": "S4",
+      "surface": "prestige:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "sing",
@@ -3839,7 +5088,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S6",
+      "surface": "prestige:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "epoch",
@@ -3857,7 +5112,13 @@
       "feedsInto": [
         "abyss"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "mirror",
+      "unlockStage": "S7",
+      "surface": "prestige:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "mirror",
@@ -3877,7 +5138,13 @@
       "feedsInto": [
         "sky"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S7",
+      "surface": "modal",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "sky",
@@ -3895,7 +5162,13 @@
       "feedsInto": [
         "abyss"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "sub",
+      "parentModeId": "mirror",
+      "unlockStage": "S7",
+      "surface": "modal",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "abyss",
@@ -3913,7 +5186,13 @@
       "feedsInto": [
         "immortal"
       ],
-      "optionalForAscension": false
+      "optionalForAscension": false,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S7",
+      "surface": "prestige:main",
+      "cognitiveWeight": 2,
+      "retiresNodeId": "sweep"
     },
     {
       "id": "immortal",
@@ -3931,7 +5210,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S7",
+      "surface": "prestige:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "source",
@@ -3949,7 +5234,13 @@
       "feedsInto": [
         "abyss"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "primary",
+      "parentModeId": null,
+      "unlockStage": "S7",
+      "surface": "prestige:main",
+      "cognitiveWeight": 2,
+      "retiresNodeId": "guard"
     },
     {
       "id": "return",
@@ -3967,7 +5258,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "source",
+      "unlockStage": "S7",
+      "surface": "prestige:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "book",
@@ -3985,7 +5282,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "links",
@@ -4003,7 +5306,13 @@
       "feedsInto": [
         "daoB"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "shop",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "map",
@@ -4021,7 +5330,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S1",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "quest",
@@ -4039,7 +5354,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "breath",
+      "unlockStage": "S0",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "side",
@@ -4057,7 +5378,13 @@
       "feedsInto": [
         "socket"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "breath",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "chest",
@@ -4075,7 +5402,13 @@
       "feedsInto": [
         "up"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "breath",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "hunt",
@@ -4093,7 +5426,13 @@
       "feedsInto": [
         "wear"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "open",
@@ -4111,7 +5450,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "breath",
+      "unlockStage": "S0",
+      "surface": "modal",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "life",
@@ -4129,7 +5474,13 @@
       "feedsInto": [
         "gift"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S1",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "gift",
@@ -4147,7 +5498,13 @@
       "feedsInto": [
         "bag"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "farewell",
@@ -4166,7 +5523,13 @@
       "feedsInto": [
         "bag"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ferry",
+      "unlockStage": "S4",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 3,
+      "retiresNodeId": null
     },
     {
       "id": "story",
@@ -4184,7 +5547,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S1",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "history",
@@ -4202,7 +5571,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ferry",
+      "unlockStage": "S4",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "ledgerM",
@@ -4220,7 +5595,13 @@
       "feedsInto": [
         "up"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "stele",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "compass",
@@ -4238,7 +5619,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "breath",
+      "unlockStage": "S0",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "gloss",
@@ -4256,7 +5643,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "breath",
+      "unlockStage": "S0",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "offline",
@@ -4274,7 +5667,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "breath",
+      "unlockStage": "S0",
+      "surface": "modal",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "intent",
@@ -4292,7 +5691,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "breath",
+      "unlockStage": "S1",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "dew",
@@ -4310,7 +5715,13 @@
       "feedsInto": [
         "pass"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "breath",
+      "unlockStage": "S1",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "save",
@@ -4326,7 +5737,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "breath",
+      "unlockStage": "S0",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "cloud",
@@ -4344,7 +5761,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "breath",
+      "unlockStage": "S1",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     },
     {
       "id": "pwa",
@@ -4362,7 +5785,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "breath",
+      "unlockStage": "S0",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "tale",
@@ -4380,7 +5809,13 @@
       "feedsInto": [
         "life"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "ferry",
+      "unlockStage": "S4",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 1,
+      "retiresNodeId": null
     },
     {
       "id": "rerun",
@@ -4398,7 +5833,13 @@
       "feedsInto": [
         "tower"
       ],
-      "optionalForAscension": true
+      "optionalForAscension": true,
+      "tier": "sub",
+      "parentModeId": "tower",
+      "unlockStage": "S2",
+      "surface": "hub:drawer",
+      "cognitiveWeight": 2,
+      "retiresNodeId": null
     }
   ]
 }
