@@ -14,7 +14,7 @@ import { palaceInvestment } from './constellationEngine';
 import { curioResonanceScore } from './curioEngine';
 import { TECHNIQUE_MASTERY_RANKS } from '../data/gearDepth';
 import { daoDeals, daoGap, daoTier, daoTierRelease, mainTechniqueCombos } from './daoLadderEngine';
-import { DAO_LADDER, TWO_DAO_SCALE, type DaoTargetTier } from '../data/daoLadder';
+import { DAO_IDS, DAO_LADDER, TWO_DAO_SCALE, type DaoTargetTier } from '../data/daoLadder';
 import { natalForgeTier, techniqueMasteryRank } from './gearDepthEngine';
 import { activeGearSets } from './gearSetEngine';
 import { phantomStage } from './phantomEngine';
@@ -71,10 +71,31 @@ export function sectSealProduction(state: GameState) {
   return { court, faith: state.realmIndex === 6 ? Math.min(1.15, court) : court };
 }
 
+export function shallowDaoBonus(state: GameState): number {
+  let steps = 0;
+  for (const id of DAO_IDS) {
+    const tier = daoTier(state, id);
+    if (tier >= 1) steps++;
+    if (tier >= 2) steps++;
+  }
+  return Math.min(.10, steps * .015);
+}
+
 export function singularityMultiplier(state: GameState) {
-  const entries = singularityContributions(state);
-  const resonance = state.lifeDoctrine === 'polymath' && entries.length >= 2 ? .15 : 0;
-  return 1 + .85 * hyperbolic(entries.reduce((sum, entry) => sum + entry.points, resonance), 2.5);
+  const base = 1 + shallowDaoBonus(state);
+  const [primary, ...others] = singularityContributions(state);
+  if (!primary) return base;
+
+  // 首席按各道满阶归一，保留越境释能、旧权下界与同道加成。
+  const cap = DAO_LADDER[primary.id].maxTier === 7 ? TWO_DAO_SCALE[7] : 1;
+  const progress = effectiveTierScale(state, primary.id) / cap;
+  const matched = SINGULARITIES[primary.id].doctrine === state.lifeDoctrine;
+  const mastery = .50 * progress ** 2 * (matched ? 1.15 : 1);
+
+  // 仅副席共享软上限，通才共鸣仍须实际装配两印。
+  const resonance = state.lifeDoctrine === 'polymath' && others.length ? .15 : 0;
+  const support = others.reduce((sum, entry) => sum + entry.points, resonance);
+  return base + mastery + .08 * hyperbolic(support, 2.5);
 }
 
 const progressOf = (requirements: Requirement[]) =>
