@@ -1,4 +1,4 @@
-import { Coins, RefreshCw, Sparkles } from 'lucide-react';
+import { RefreshCw, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../../audio/inkSynth';
 import { BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_COUNT, CURIO_RESERVATIONS, ODDITY_SLOT_INDEX, TECHNIQUE_SCROLLS_REQUIRED, type BazaarProduct } from '../../../data/bazaar';
 import type { CurioId } from '../../../data/curios';
@@ -54,6 +54,15 @@ function shelfEffect(product: BazaarProduct, slot: BazaarSlot, state: GameState)
     case 'curio': return '博古陈列';
     case 'star-core': return '可嵌星盘';
   }
+}
+
+function SpiritStoneMark() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="hall-stone-svg">
+      <polygon points="10,1.5 17,7.5 10,18.5 3,7.5" fill="rgba(229,185,92,0.22)" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M3.5 7.5H16.5M10 1.5L7.4 7.5L10 18.5L12.6 7.5Z" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round" opacity="0.78" />
+    </svg>
+  );
 }
 
 function BrassLock({ closed }: { closed: boolean }) {
@@ -150,6 +159,8 @@ export function CommonMarket() {
               return (
                 <article key={index} className="hall-lot" data-rank={slot.rarity}
                   data-locked={slot.locked} data-sold={slot.sold} data-oddity={isOddity}>
+                  {slot.locked && <span className="hall-locked-seal" aria-hidden="true">已锁</span>}
+                  {isOddity && !slot.locked && <span className="hall-oddity-tag" aria-hidden="true">奇货</span>}
                   <CharacterWhisper anchor="item" key={slot.productId} name={name} label={'细看' + name} text={details}
                     className="hall-observe" triggerClassName="hall-figure">
                     <InkGlyph {...(masked ? veiled : productGlyph(product))} />
@@ -164,7 +175,7 @@ export function CommonMarket() {
                     {slot.sold ? <span className="hall-stamp">已入囊</span> :
                       <span className="hall-price num-tabular" data-short={short}>
                         {slot.discount > 0 && <em>{discount}折</em>}
-                        <Coins size={14} aria-hidden /><CraftCueText kind="number">{formatNumber(slot.price)}</CraftCueText>
+                        <SpiritStoneMark /><CraftCueText kind="number">{formatNumber(slot.price)}</CraftCueText>
                       </span>}
                   </button>
                   {!(isOddity && clue) && (!slot.sold || slot.locked) && (

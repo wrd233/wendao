@@ -243,11 +243,41 @@
 .gf-etch { display:block; color:#ddc8fc; font-size:.9rem; }
 .gf-etch b { color:#f3d59a; font-weight:500; }
 .gf-rechoose { border:1px solid #ccb18371; padding:.62rem .9rem; border-radius:.35rem; font-size:.87rem; }
-.gf-etch-page summary { display:grid; grid-template-columns:minmax(5.4rem,auto) 1fr auto; align-items:center; gap:.44rem; padding-block:.36rem; }
-.gf-etch-page summary span { font-size:.85rem; color:#d3e7e0; }
-.gf-etch-page em { font:normal .7rem var(--font-display); margin-left:.35rem; color:#b9eada; }
-.gf-etch-page summary::after { content:'＋'; }
-.gf-etch-page[open] summary::after { content:'－'; }
+.gf-etch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 2px;
+}
+.gf-etch-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.gf-etch-copy strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #f3daa0;
+  font: 600 14.5px/1.35 var(--font-display);
+}
+.gf-etch-copy em {
+  font: normal 11.5px var(--font-display);
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(111, 220, 200, 0.36);
+  background: rgba(24, 52, 48, 0.65);
+  color: #a6f0d8;
+}
+.gf-etch-copy span {
+  font-size: 13px;
+  color: #cde0d8;
+}
+.gf-etch-info {
+  flex: none;
+  font-size: 12.5px;
+}
 
 @container (max-width:700px) {
   .gf-scene .gear-stage,.gf-scene .gear-loadout-zone { gap:.25rem; }

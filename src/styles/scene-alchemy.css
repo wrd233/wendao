@@ -30,27 +30,39 @@
   position: relative;
   display: grid;
   justify-items: center;
-  gap: 3px;
-  min-width: 56px;
-  font: 600 14px/1.4 var(--font-display);
-  letter-spacing: .12em;
-  color: #e0c99f;
+  gap: 4px;
+  min-width: 58px;
+  font: 600 13.5px/1.35 var(--font-display);
+  letter-spacing: .1em;
+  color: #e4d3b0;
+  transition: color 0.16s ease;
 }
 .kiln-stamp small {
-  position: absolute; top: 0; left: 62%; white-space: nowrap;
-  padding: 0 3px; color: #a6e7ce; background: #0d1118c2;
-  font: 12px/1.4 var(--font-ui); letter-spacing: 0;
+  position: absolute; top: -2px; left: 60%; white-space: nowrap;
+  padding: 1px 5px; border-radius: 999px;
+  border: 1px solid rgba(111, 220, 200, 0.35);
+  color: #a6ebd4; background: rgba(12, 18, 24, 0.92);
+  font: 600 11px/1.3 var(--font-ui); letter-spacing: 0;
 }
 .kiln-stamp svg {
-  width: 37px; height: 37px; padding: 8px;
-  background: radial-gradient(ellipse at 40% 60%, #43372990, #18131130);
-  border-radius: 48% 52% 46% 54%;
-  box-shadow: inset 1px 1px #e6cc8b89, inset -1px -1px #d0a76a68, inset 3px -3px #dfaa521a;
-  stroke-width: 1.48;
+  width: 40px; height: 40px; padding: 9px;
+  background:
+    radial-gradient(ellipse at 38% 30%, rgba(229, 185, 92, 0.16), transparent 68%),
+    linear-gradient(180deg, rgba(26, 32, 40, 0.92), rgba(13, 17, 23, 0.96));
+  border: 1px solid rgba(229, 185, 92, 0.28);
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.1), 0 3px 10px rgba(0, 0, 0, 0.42);
+  stroke-width: 1.5;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 .kiln-stamp:hover, .kiln-formula:hover, .kiln-hint:hover { color: #fff2ce; }
-.kiln-stamp:hover svg { box-shadow: inset 0 0 0 1px #f6ce8b, inset 0 0 10px #fcbb5538; }
+.kiln-stamp:hover svg {
+  border-color: rgba(244, 212, 140, 0.72);
+  box-shadow: inset 0 0 12px rgba(229, 185, 92, 0.24), 0 0 12px rgba(229, 185, 92, 0.2);
+}
 .kiln {
+  --kiln-aura: rgba(111, 220, 200, 0.22);
+  --kiln-ring: #8ce4c9;
   display: grid;
   grid-template: auto minmax(0,1fr) auto / minmax(0,1fr);
   min-height: 0;
@@ -58,6 +70,14 @@
   text-shadow: 0 1px 4px #000, 0 0 8px #010712;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
+}
+.kiln[data-fire=fierce] {
+  --kiln-aura: rgba(255, 166, 92, 0.28);
+  --kiln-ring: #ffad76;
+}
+.kiln[data-fire=demonic] {
+  --kiln-aura: rgba(186, 132, 246, 0.28);
+  --kiln-ring: #d6b3f6;
 }
 .kiln-head, .kiln-foot {
   position: relative;
@@ -93,7 +113,52 @@
   grid-template: minmax(0,1fr) / minmax(0,1fr);
   place-items: center;
 }
-.kiln-art { position: relative; width: min(91cqw, 94cqh, 550px); aspect-ratio: 1; }
+.kiln-art {
+  position: relative;
+  width: min(91cqw, 94cqh, 550px);
+  aspect-ratio: 1;
+}
+/* 三色火候与炉周灵韵呼应；黄金压炉窗开启时显化克制而燃的鎏金火环 */
+.kiln-art::before {
+  content: '';
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--kiln-aura), transparent 68%);
+  pointer-events: none;
+  transition: background 0.3s ease, opacity 0.25s ease;
+}
+.kiln[data-window=true] .kiln-art::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 51.8%;
+  width: 34%;
+  height: 34%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid rgba(255, 224, 130, 0.88);
+  box-shadow:
+    0 0 28px 6px rgba(255, 190, 62, 0.42),
+    inset 0 0 18px rgba(255, 225, 130, 0.28);
+  pointer-events: none;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kiln[data-window=true] .kiln-art::after {
+    animation: kiln-gold-ring 0.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  @keyframes kiln-gold-ring {
+    0% {
+      transform: translate(-50%, -50%) scale(0.76);
+      opacity: 0.95;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(1.38);
+      opacity: 0;
+    }
+  }
+}
 .crucible, .crucible img, .firelight, .incense {
   position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible;
 }
@@ -129,37 +194,63 @@
 .incense path+path { animation-delay: -2.6s; }
 .kiln .hearth {
   min-width: 46px; min-height: 46px;
-  color: #ffe7a3; text-shadow: 0 1px 4px #230800;
+  color: #ffe9b3; text-shadow: 0 1px 4px #230800;
   font: 700 clamp(14px, 5.1cqmin, 25px)/1.08 var(--font-display);
-  background: radial-gradient(circle, #7f370d85 15%, #26140bba 84%);
-  box-shadow: inset 0 0 0 1px #f6be69;
+  letter-spacing: 0.06em;
+  background: radial-gradient(circle, #8a3f1296 15%, #23120ac8 84%);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--kiln-ring) 62%, #f6be69), 0 0 18px rgba(0, 0, 0, 0.5);
+  transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
-.kiln .hearth[aria-disabled=true] { cursor: default; color: #fff6dd; background: #310f0460; }
+.kiln .hearth:active:not([aria-disabled=true]) {
+  transform: translate(-50%, -50%) scale(0.95);
+}
+.kiln .hearth[aria-disabled=true] { cursor: default; color: #f6ead4; background: #26100780; opacity: 0.85; }
 .kiln[data-window=true] .hearth[aria-disabled=false] {
-  background: radial-gradient(#fff9cb, #ffd974); color: #551a04;
-  text-shadow: none; box-shadow: 0 0 24px 8px #ffbd38, 0 0 0 4px #fff1bd;
+  background: radial-gradient(circle at 45% 35%, #fffce0 0%, #ffe082 48%, #e5a93c 100%);
+  color: #361203;
+  text-shadow: 0 1px 0 rgba(255, 252, 232, 0.65);
+  box-shadow:
+    0 0 32px 10px rgba(255, 191, 56, 0.72),
+    0 0 0 3px #fff3c4,
+    0 0 0 7px rgba(229, 185, 92, 0.34);
 }
 /* 唯一的鎏金呼吸。浮册与主线定位时，炉心退光。 */
 .kiln[data-beacon=true] .hearth { animation: kiln-breathe 2.6s ease-in-out infinite alternate; }
-.kiln[data-window=true][data-beacon=true] .hearth { animation-duration: .43s; }
-@keyframes kiln-breathe { to { box-shadow: 0 0 23px 7px #ffb637a0, inset 0 0 15px #ffd06190, inset 0 0 0 2px #ffe292; } }
+.kiln[data-window=true][data-beacon=true] .hearth { animation-duration: .42s; }
+@keyframes kiln-breathe { to { box-shadow: 0 0 26px 8px #ffb637b8, inset 0 0 16px #ffd0619a, inset 0 0 0 2px #ffe292; } }
 .kiln .elixir {
-  pointer-events: none; position: absolute; z-index: 2; bottom: 12%; left: 50%; transform: translateX(-50%);
-  background: linear-gradient(90deg, transparent, #100e12ed 11% 89%, transparent);
-  padding: .5em 2.2em; color: #ffdfa3; width: max-content; max-width: 96cqw;
+  pointer-events: none; position: absolute; z-index: 3; bottom: 11%; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(24, 30, 38, 0.94), rgba(12, 16, 22, 0.96));
+  border: 1px solid rgba(229, 185, 92, 0.48);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 245, 220, 0.14);
+  padding: .46em 1.5em; color: #ffe3a8; width: max-content; max-width: 94cqw;
+  font-family: var(--font-display); letter-spacing: 0.06em;
   text-shadow: 0 1px 4px black;
-  animation: elixir-rise .46s ease-out both;
+  animation: elixir-rise .42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes elixir-rise { from { bottom: 6%; opacity: .14; } }
-.votive-slots { position: absolute; right: 8%; display: grid; gap: 14px; }
+@keyframes elixir-rise { from { bottom: 5%; opacity: 0; transform: translateX(-50%) scale(0.94); } }
+.votive-slots { position: absolute; right: 6%; display: grid; gap: 10px; }
 .votive-slots button {
-  display: grid; place-items: center; gap: 2px; min-width: 56px; min-height: 54px;
-  font: 600 13px var(--font-display);
-  color: #e7d5af; text-shadow: inherit; background: radial-gradient(ellipse, #141418c9, transparent 72%);
+  display: grid; place-items: center; gap: 3px; min-width: 64px; min-height: 60px; padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(229, 185, 92, 0.22);
+  background: linear-gradient(180deg, rgba(22, 28, 36, 0.86), rgba(12, 16, 22, 0.92));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.08), 0 4px 12px rgba(0, 0, 0, 0.42);
+  font: 600 12.5px var(--font-display);
+  color: #e7d5af; text-shadow: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
 }
-.votive-slots button[data-lit=true] { color: #a2ebd4; }
-.votive-slots .ink-glyph { width: 32px; height: 32px; }
-.votive-slots button:hover { color: #fff4ce; }
+.votive-slots button[data-lit=true] {
+  border-color: rgba(111, 220, 200, 0.48);
+  color: #a8f0da;
+  box-shadow: inset 0 0 14px rgba(111, 220, 200, 0.16), 0 4px 12px rgba(0, 0, 0, 0.42);
+}
+.votive-slots .ink-glyph { width: 30px; height: 30px; }
+.votive-slots button:hover {
+  border-color: rgba(229, 185, 92, 0.56);
+  color: #fff4ce;
+}
 .kiln-foot { padding: 0 6px 3px; width: min(98%, 460px); justify-self: center; }
 .kiln-foot::before {
   position: absolute;
@@ -176,44 +267,55 @@
 .fire-choice button {
   position: relative;
   display: inline-flex; align-items: center; justify-content: center;
-  gap: 6px; min-width: 72px; min-height: 44px;
-  font: inherit; color: #dcc9b0; text-shadow: inherit;
+  gap: 6px; min-width: 78px; min-height: 44px; padding: 0 12px;
+  border-radius: 6px 6px 0 0;
+  border: 1px solid transparent;
+  font: inherit; color: #cfc3af; text-shadow: inherit;
+  transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
 }
 .fire-choice [data-mode=gentle] { --flame: #8ce4c9; }
 .fire-choice [data-mode=fierce] { --flame: #ffad76; }
 .fire-choice [data-mode=demonic] { --flame: #d6b3f6; }
 .fire-choice svg { color: var(--flame); }
-.fire-choice [aria-pressed=true] { color: var(--flame); }
+.fire-choice button:hover:not([aria-pressed=true]) {
+  color: #f4e6cc;
+  background: rgba(229, 185, 92, 0.06);
+}
+.fire-choice [aria-pressed=true] {
+  color: var(--flame);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--flame) 16%, transparent));
+  border-color: color-mix(in srgb, var(--flame) 28%, transparent) color-mix(in srgb, var(--flame) 20%, transparent) transparent;
+}
 .fire-choice [aria-pressed=true] svg { fill: var(--flame); }
 .fire-choice [aria-pressed=true]::after {
-  content: ''; position: absolute; inset: auto 4px 3px; height: 2px;
-  background: linear-gradient(90deg,transparent, var(--flame),transparent);
+  content: ''; position: absolute; inset: auto 10% -1px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--flame) 25%, var(--flame) 75%, transparent);
 }
 .kiln-fireline {
   width: 100%; display: grid; grid-template-columns: 7em minmax(0,1fr) 7em; align-items: center;
   font-size: 13px; gap: 8px; min-height: 30px; white-space: nowrap;
 }
 .heat-scale {
-  height: 9px; position: relative;
-  background: linear-gradient(to right, #59949a, #7fdbba 20%, #dc8164 58%, #bc3f30 90%);
-  box-shadow: 0 0 0 2px #100f15bb;
-  border-radius: 40% / 35%;
+  height: 10px; position: relative;
+  background: linear-gradient(to right, #3a6c75, #5ec9bc 24%, #d98256 60%, #b53a2d 92%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(229, 185, 92, 0.24);
+  border-radius: 999px;
 }
 .heat-scale i {
   position: absolute; inset-block: -1px;
-  background: linear-gradient(90deg,#ffe59a, #f1a736);
-  box-shadow: 0 0 8px #ffc76068, inset 1px 0 #fffbd4;
-  border-radius: 0 40% 40% 0 / 0 30% 30% 0;
+  background: linear-gradient(90deg, #ffe8a3, #e5a838);
+  box-shadow: 0 0 10px rgba(255, 199, 96, 0.55), inset 1px 0 #fffbd4;
+  border-radius: 999px;
 }
 .heat-scale::after {
-  content: ''; position: absolute; inset: 0;
-  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), #2816106b calc(10% - 1px) 10%);
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), #1a0f0a5c calc(10% - 1px) 10%);
 }
 .heat-scale b {
-  position: absolute; top: -5px; bottom: -5px; width: 3px; transform: translateX(-50%);
-  background: #fff; box-shadow: 0 0 6px #e3ffec; z-index: 1;
+  position: absolute; top: -5px; bottom: -5px; width: 3px; border-radius: 2px; transform: translateX(-50%);
+  background: #fffef4; box-shadow: 0 0 8px #ffe49c; z-index: 1;
 }
-.kiln[data-window=true] .heat-scale i { box-shadow: 0 0 13px #ffc249, inset 0 0 4px #fff9c8; }
+.kiln[data-window=true] .heat-scale i { box-shadow: 0 0 16px #ffc249, inset 0 0 5px #fff9c8; }
 .kiln-hint, .kiln-reward {
   min-height: 44px; display: flex; justify-content: center; align-items: center; gap: .8em;
   text-shadow: inherit; color: #dfd6c6;
@@ -262,5 +364,12 @@
   .kiln-art:has(+.votive-slots) { width: min(calc(98cqw - 62px),93cqh); margin: 0 60px 0 0; }
 }
 @media(prefers-reduced-motion: reduce) {
-  .game-scene[data-scene=alchemy], .kiln *, .kiln *::before { animation: none !important; transition: none !important; }
+  .game-scene[data-scene=alchemy], .kiln *, .kiln *::before, .kiln *::after { animation: none !important; transition: none !important; }
+  .kiln[data-window=true] .kiln-art::after {
+    width: 30%;
+    height: 30%;
+    border: 3px solid #ffe48a;
+    box-shadow: 0 0 0 5px rgba(229, 185, 92, 0.35);
+    opacity: 1;
+  }
 }

@@ -9,6 +9,7 @@ import { ENDLESS_REWARD_LIMIT, talentKeys } from '../../../engine/caveDao/campai
 import type { TalentKind } from '../../../engine/caveDao/defenseTypes'
 import { useWorldStore } from '../../../store/worldStore'
 import { InkAvgTheatre } from '../../chronicle/InkAvgTheatre'
+import { JadePopover } from '../../gameUi'
 import './Campaign.css'
 
 const numeral = '〇一二三四五六七八九'
@@ -96,10 +97,14 @@ function Scroll({ book, read }: { book: CampaignBook; read: (id: number) => void
       无尽潮每多守一潮添一印，至第{ENDLESS_REWARD_LIMIT}潮为止。<br />随印可得灵气，气海已满便不再添。</p>
     {(book.blueprints > 0 || book.cores > 0) && <p>奇观图纸 {book.blueprints} 种，洞天核 {book.cores} 枚。
       {book.cores ? '陨火已凝成洞天陨星。' : '入阵时灵气更足。'}</p>}
-    {book.best.length > 0 && <details>
-      <summary>旧阵拓本 · {book.bestSize} 方盘守至第{numeral[book.bestWave]}潮</summary>
-      {homeAdvice(useWorldStore.getState(), book).map(t => <p key={t}>{t}</p>)}
-    </details>}
+    {book.best.length > 0 && <div className="wd-map-best-wrap">
+      <JadePopover
+        title={`旧阵拓本 · ${book.bestSize} 方盘守至第${numeral[book.bestWave]}潮`}
+        trigger={`ⓘ 旧阵拓本 · ${book.bestSize} 方盘守至第${numeral[book.bestWave]}潮`}
+      >
+        {homeAdvice(useWorldStore.getState(), book).map(t => <p key={t}>{t}</p>)}
+      </JadePopover>
+    </div>}
   </div>
 }
 

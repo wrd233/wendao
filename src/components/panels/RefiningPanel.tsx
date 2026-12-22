@@ -12,6 +12,7 @@ import { formatNumber } from '../../utils/format';
 import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
+import { JadePopover } from '../gameUi';
 import { InkGlyph, relicGlyph } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
 
@@ -201,16 +202,18 @@ export function RefiningPanel() {
               const isWildcard = affix.id === 'set_wildcard';
               return (
                 <li key={affix.id} className={isWildcard ? 'is-wildcard' : ''}>
-                  <details className="gf-etch-page">
-                    <summary>
+                  <div className="gf-etch-row">
+                    <div className="gf-etch-copy">
                       <strong>
                         {isWildcard && <Sparkles size={13} aria-hidden="true" />}
                         {affix.name}{original?.id === affix.id && <em>本器</em>}
                       </strong>
                       <span>{inscriptionMechanism(affix.id, state, relicId)}</span>
-                    </summary>
-                    <p><TermText text={affix.description} /></p>
-                  </details>
+                    </div>
+                    <JadePopover title={affix.name} trigger="ⓘ 详述" className="gf-etch-info">
+                      <p><TermText text={affix.description} /></p>
+                    </JadePopover>
+                  </div>
                 </li>
               );
             })}

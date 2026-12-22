@@ -40,6 +40,7 @@ import { Garden, Courtyard } from '../visuals/Garden';
 import { buildingGlyph, herbGlyph, InkGlyph } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
 import { CraftCueText } from './crafts/CraftCueText';
+import { JadePopover } from '../gameUi';
 import { PocketCosmosSheet } from './PocketCosmosSheet';
 import './caveCraft.css';
 
@@ -1255,22 +1256,27 @@ export function CavePanel() {
                   onClick={() => { if (state.upgradeCaveCell(row, col)) inkSynth.playChime(5); }}>一键升阶至 {level+1} 级</button>
               </>}
             </section>}
-            <details className="cave-school">
-              <summary>阵位生克 · 效率 ×{rate(cellEval.efficiencyMult)}</summary>
-              <ul className="cave-cell-notes">
-                {copies > 1 && <li><CaveCue tone="benefit" text={`图纸 ${copies} 份 · 产出 ×${rate(buildingBlueprintMultiplier(copies))}`}/></li>}
-                {leyline && <li><CaveCue tone="benefit"
-                  text={`${LEYLINE_META[leyline.kind].label} · 产出 ×${rate(1 + (LEYLINE_OUTPUT_MULTIPLIER - 1) * (rules.leylineAmplification ?? 1))} · ${ATTRIBUTE_LABELS[CAVE_LEYLINES[leyline.kind].attribute]} ${rate(cellEval.attributes[CAVE_LEYLINES[leyline.kind].attribute] ?? 0)}`} /></li>}
-                {!!cellFormations.length && <li><TermText text={cellFormations.map(id => CAVE_FORMATIONS[id].name).join(' · ')} /></li>}
-                {cellRelations.map(({from, to, kind, delta}) => (
-                  <li key={cavePositionKey(from)+kind+cavePositionKey(to)}>
-                    <CaveCue tone={kind === 'counter' ? 'risk' : 'benefit'}
-                      text={`${neighbor(from)} → ${neighbor(to)} · ${kind === 'generate' ? '相生' : kind === 'counter' ? '相克' : '共鸣'} ${signedGain(delta * 100)}%`} />
-                  </li>
-                ))}
-                {!cellRelations.length && <li>周围暂无相生相克。</li>}
-              </ul>
-            </details>
+            <div className="cave-popover-row">
+              <JadePopover
+                title={`阵位生克 · 效率 ×${rate(cellEval.efficiencyMult)}`}
+                trigger={`ⓘ 阵位生克 · 效率 ×${rate(cellEval.efficiencyMult)}`}
+                className="cave-jade-trigger"
+              >
+                <ul className="cave-cell-notes">
+                  {copies > 1 && <li><CaveCue tone="benefit" text={`图纸 ${copies} 份 · 产出 ×${rate(buildingBlueprintMultiplier(copies))}`}/></li>}
+                  {leyline && <li><CaveCue tone="benefit"
+                    text={`${LEYLINE_META[leyline.kind].label} · 产出 ×${rate(1 + (LEYLINE_OUTPUT_MULTIPLIER - 1) * (rules.leylineAmplification ?? 1))} · ${ATTRIBUTE_LABELS[CAVE_LEYLINES[leyline.kind].attribute]} ${rate(cellEval.attributes[CAVE_LEYLINES[leyline.kind].attribute] ?? 0)}`} /></li>}
+                  {!!cellFormations.length && <li><TermText text={cellFormations.map(id => CAVE_FORMATIONS[id].name).join(' · ')} /></li>}
+                  {cellRelations.map(({from, to, kind, delta}) => (
+                    <li key={cavePositionKey(from)+kind+cavePositionKey(to)}>
+                      <CaveCue tone={kind === 'counter' ? 'risk' : 'benefit'}
+                        text={`${neighbor(from)} → ${neighbor(to)} · ${kind === 'generate' ? '相生' : kind === 'counter' ? '相克' : '共鸣'} ${signedGain(delta * 100)}%`} />
+                    </li>
+                  ))}
+                  {!cellRelations.length && <li>周围暂无相生相克。</li>}
+                </ul>
+              </JadePopover>
+            </div>
             <div className="sheet-actions cave-cell-footer">
               <button type="button" className="ink-action cave-demolish-btn" disabled={!!rings} data-guide="cave-remove"
                 onClick={() => openSheet('cave:reclaim')}>
@@ -1312,46 +1318,46 @@ export function CavePanel() {
               );
             })}
           </div>
-          <details className="cave-formation-reference">
-            <summary>阵谱 · {guides.length} 式</summary>
-            <div className="formation-codex-grid">
-              {guides.map((spec) => {
-                const activeNow = activeFormationSet.has(spec.id);
-                return (
-                  <article key={spec.id} className="formation-card">
-                    <div className={`formation-mini-grid cols-${spec.cols}`} aria-hidden="true">
-                      {spec.diagram.map((label, idx) => {
-                        const meta = Object.values(ELEMENT_META).find(entry => entry.label === label);
-                        return <span key={idx} className={`formation-mini-cell ${label === '·' ? 'is-dim' : label === '枢' ? 'is-core' : ''}`}
-                          style={meta ? { color: meta.color, background: meta.bg } : undefined}>{label}</span>;
-                      })}
-                    </div>
-                    <div className="formation-card-body">
-                      <header className="formation-card-head">
-                        <strong><TermText text={CAVE_FORMATIONS[spec.id].name} /></strong>
-                        <span className={`formation-state ${activeNow ? 'is-active' : ''}`}>{activeNow ? '已成阵' : '未成阵'}</span>
-                      </header>
-                      <p className="formation-cond"><CaveCue text={spec.condition} /></p>
-                      <p className="formation-eff"><CaveCue text={spec.effect} tone="benefit" /></p>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </details>
-          <details className="cave-school">
-            <summary>生克与产出</summary>
-            <p>{order.map(e => ELEMENT_META[e].label).join(' → ')}{rules.reversed ? ' · 本世逆行' : ''}</p>
-            <div className="cave-ledger">
-              <CaveCue tone="benefit" text={`相生 +${rate((elementGenerationBonus(rules.boosted) + (rules.leylineAdjacency ?? 0)) * 100)}%`} />
-              {rules.counterResonance ? <CaveCue tone="benefit" text={`共鸣 +${rate(rules.counterResonance * 100)}%`} />
-                : <CaveCue tone="risk" text="相克 −35%" />}
-              <CaveCue tone="benefit" text={`聚灵 ${rate(cave.totalQiPerSec)}/秒 · 吐纳 ${formatNumber(caveInfusionRate(cave.totalQiPerSec))}/秒`} />
-              <CaveCue tone="benefit" text={`神识 +${rate(cave.totalSpiritPerSec)}/秒`} />
-              {cave.totalStonesPerSec > 0 && <CaveCue tone="benefit" text={`灵石 +${rate(cave.totalStonesPerSec)}/秒`} />}
-              {cave.wastePillToxicityBonus > 0 && <CaveCue tone="risk" text={`废丹毒性 +${rate(cave.wastePillToxicityBonus * 100)}%`} />}
-            </div>
-          </details>
+          <div className="cave-popover-row">
+            <JadePopover title={`阵谱图录 · ${guides.length} 式`} trigger={`ⓘ 阵谱图录 · ${guides.length} 式`} className="cave-jade-trigger">
+              <div className="formation-codex-grid">
+                {guides.map((spec) => {
+                  const activeNow = activeFormationSet.has(spec.id);
+                  return (
+                    <article key={spec.id} className="formation-card">
+                      <div className={`formation-mini-grid cols-${spec.cols}`} aria-hidden="true">
+                        {spec.diagram.map((label, idx) => {
+                          const meta = Object.values(ELEMENT_META).find(entry => entry.label === label);
+                          return <span key={idx} className={`formation-mini-cell ${label === '·' ? 'is-dim' : label === '枢' ? 'is-core' : ''}`}
+                            style={meta ? { color: meta.color, background: meta.bg } : undefined}>{label}</span>;
+                        })}
+                      </div>
+                      <div className="formation-card-body">
+                        <header className="formation-card-head">
+                          <strong><TermText text={CAVE_FORMATIONS[spec.id].name} /></strong>
+                          <span className={`formation-state ${activeNow ? 'is-active' : ''}`}>{activeNow ? '已成阵' : '未成阵'}</span>
+                        </header>
+                        <p className="formation-cond"><CaveCue text={spec.condition} /></p>
+                        <p className="formation-eff"><CaveCue text={spec.effect} tone="benefit" /></p>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </JadePopover>
+            <JadePopover title="生克与产出" trigger="ⓘ 生克与产出" className="cave-jade-trigger">
+              <p className="cave-order-line">{order.map(e => ELEMENT_META[e].label).join(' → ')}{rules.reversed ? ' · 本世逆行' : ''}</p>
+              <div className="cave-ledger">
+                <CaveCue tone="benefit" text={`相生 +${rate((elementGenerationBonus(rules.boosted) + (rules.leylineAdjacency ?? 0)) * 100)}%`} />
+                {rules.counterResonance ? <CaveCue tone="benefit" text={`共鸣 +${rate(rules.counterResonance * 100)}%`} />
+                  : <CaveCue tone="risk" text="相克 −35%" />}
+                <CaveCue tone="benefit" text={`聚灵 ${rate(cave.totalQiPerSec)}/秒 · 吐纳 ${formatNumber(caveInfusionRate(cave.totalQiPerSec))}/秒`} />
+                <CaveCue tone="benefit" text={`神识 +${rate(cave.totalSpiritPerSec)}/秒`} />
+                {cave.totalStonesPerSec > 0 && <CaveCue tone="benefit" text={`灵石 +${rate(cave.totalStonesPerSec)}/秒`} />}
+                {cave.wastePillToxicityBonus > 0 && <CaveCue tone="risk" text={`废丹毒性 +${rate(cave.wastePillToxicityBonus * 100)}%`} />}
+              </div>
+            </JadePopover>
+          </div>
         </InkSheet>
       )}
 

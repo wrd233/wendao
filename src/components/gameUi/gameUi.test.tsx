@@ -16,6 +16,14 @@ import daoLadder from '../layout/DaoLadderSheet.tsx?raw';
 import curated from '../modals/CuratedPickModal.tsx?raw';
 import battleLoot from '../panels/tower/BattleLoot.tsx?raw';
 import retreatActions from '../layout/RetreatActions.tsx?raw';
+import cave from '../panels/CavePanel.tsx?raw';
+import caveCampaign from '../panels/cave/Campaign.tsx?raw';
+import alchemy from '../panels/AlchemyPanel.tsx?raw';
+import refining from '../panels/RefiningPanel.tsx?raw';
+import market from '../panels/MarketPanel.tsx?raw';
+import commonMarket from '../panels/market/CommonMarket.tsx?raw';
+import nightMarket from '../panels/market/NightMarket.tsx?raw';
+import seekingMarket from '../panels/market/SeekingMarket.tsx?raw';
 
 for (const [name, source] of Object.entries({
   stage,
@@ -32,6 +40,14 @@ for (const [name, source] of Object.entries({
   curated,
   battleLoot,
   retreatActions,
+  cave,
+  caveCampaign,
+  alchemy,
+  refining,
+  market,
+  commonMarket,
+  nightMarket,
+  seekingMarket,
 })) {
   it(name + ' 主面板没有折叠条、下拉框与系统彩色 Emoji', () => {
     expect(source.match(/<\s*details/gi) ?? []).toHaveLength(0);

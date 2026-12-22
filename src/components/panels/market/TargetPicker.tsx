@@ -91,7 +91,7 @@ export function TargetPicker({ upKind }: { upKind: TreasureKind }) {
         </div>
         <input
           type="search"
-          className="ink-select up-search-input"
+          className="ink-input up-search-input"
           value={upQuery}
           placeholder={`搜${UP_LABEL[upKind]}名…`}
           aria-label={`按名称筛选${UP_LABEL[upKind]}`}

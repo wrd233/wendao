@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type KeyboardEvent } from 'react';
-import { Gem, Moon, ScrollText, Sparkles, Sword, Leaf } from 'lucide-react';
+import { Moon, ScrollText, Sparkles, Sword, Leaf } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { SAVE_KEY } from '../../saveKey';
 import { marketDisclosure } from '../../engine/craftDisclosure';
@@ -34,6 +34,15 @@ const STOPS = [
 ] as const;
 type MarketMode = typeof STOPS[number]['id'];
 
+function SpiritStoneIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true" className="hall-stone-svg">
+      <polygon points="10,1.5 17,7.5 10,18.5 3,7.5" fill="rgba(229,185,92,0.2)" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M3.5 7.5H16.5M10 1.5L7.4 7.5L10 18.5L12.6 7.5Z" stroke="currentColor" strokeWidth="1.15" strokeLinejoin="round" opacity="0.78" />
+    </svg>
+  );
+}
+
 function Purse({ seeking }: { seeking: boolean }) {
   const stones = useWorldStore(s => s.spiritStones);
   const tokens = useWorldStore(s => s.immortalSeekTokens);
@@ -41,7 +50,7 @@ function Purse({ seeking }: { seeking: boolean }) {
   const { openSheet } = useSceneUi();
   return <>
     <span className="hall-stones num-tabular" title={`灵石 ${Math.floor(stones)}`}>
-      <Gem size={14} aria-hidden />{formatNumber(stones)} 灵石
+      <SpiritStoneIcon size={15} />{formatNumber(stones)} 灵石
     </span>
     {seeking && tokens > 0 && <span className="hall-tokens num-tabular"><ScrollText size={14} aria-hidden />寻仙令 {formatNumber(tokens)}</span>}
     {picks > 0 && <button type="button" className="ink-action hall-picks" onClick={() => openSheet('shell:curated')}>

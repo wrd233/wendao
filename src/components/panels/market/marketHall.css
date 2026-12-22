@@ -9,7 +9,8 @@
   display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap;
   margin-inline-end: .45rem; font-size: .84rem; color: #f5d598;
 }
-.hall-stones { color: #c4e9db; }
+.hall-stones { color: #f4d694; }
+.hall-stone-svg { flex: none; color: #f0ca75; }
 .hall-picks.ink-action { min-height: 44px; padding-inline: .6rem; }
 .market-hall, .hall-body, .hall-common {
   display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -18,41 +19,55 @@
 .market-hall { grid-template-rows: auto minmax(0, 1fr); gap: .42rem; }
 .market-hall button:focus-visible { outline: 2px solid #f8d495; outline-offset: -3px; }
 .hall-crossing {
-  display: flex; align-items: center; justify-content: center; gap: clamp(.4rem, 1.7vw, 1.5rem);
-  background: linear-gradient(90deg, transparent, #07161891 25% 75%, transparent);
+  display: flex; align-items: center; justify-content: center; gap: clamp(.4rem, 1.5vw, 1.2rem);
+  padding: 2px 6px 0;
+  border-bottom: 1px solid rgba(229, 185, 92, 0.16);
+  background: linear-gradient(90deg, transparent, rgba(12, 18, 25, 0.72) 20% 80%, transparent);
 }
-.hall-stops { display: flex; min-width: 0; }
+.hall-stops { display: flex; gap: 4px; min-width: 0; }
 .hall-stops button, .hall-ferry {
-  display: flex; position: relative; align-items: center; justify-content: center; gap: .5rem;
-  color: #d0cec4; cursor: pointer; border: 0; min-height: 44px;
-  font: 550 clamp(.85rem, 1.35vw, 1.04rem)/1.3 var(--font-display); letter-spacing: .08em;
-  background: transparent; transition: color .2s ease-out;
-  width: clamp(7.8rem, 14vw, 10.5rem); white-space: nowrap;
+  display: flex; position: relative; align-items: center; justify-content: center; gap: .45rem;
+  color: var(--ink-muted); cursor: pointer; border: 1px solid transparent; border-radius: 6px 6px 0 0; min-height: 44px;
+  font: 500 clamp(.85rem, 1.3vw, 1rem)/1.3 var(--font-display); letter-spacing: .08em;
+  background: transparent; transition: color .18s ease, background-color .18s ease, border-color .18s ease;
+  width: clamp(7.4rem, 13.5vw, 10rem); white-space: nowrap;
 }
 .hall-stops button:not(:last-child)::before {
-  content: ''; position: absolute; right: 0; width: 1px; height: 36%; background: #dac6984d;
+  content: ''; position: absolute; right: -2px; width: 1px; height: 34%; background: rgba(229, 185, 92, 0.18);
 }
 .hall-stops button[aria-selected="true"] {
-  color: #ffe4a4; text-shadow: 0 0 12px #dab06666;
-  background: radial-gradient(ellipse at 50% 105%, #c7812d38, transparent 75%);
+  color: #f6dca1;
+  background: linear-gradient(180deg, transparent, rgba(229, 185, 92, 0.14));
+  border-color: rgba(229, 185, 92, 0.24) rgba(229, 185, 92, 0.18) transparent;
 }
 .hall-stops button[aria-selected="true"]::after {
-  content: ''; position: absolute; bottom: -1px; width: 78%; height: 3px;
-  clip-path: polygon(0 55%, 27% 20%, 81% 0, 100% 50%, 71% 72%, 34% 100%);
-  background: linear-gradient(90deg, transparent, #ffd794, transparent);
+  content: ''; position: absolute; left: 16%; right: 16%; bottom: -1px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--ink-gold) 24%, var(--ink-gold) 76%, transparent);
 }
 .hall-stops i {
-  position: absolute; right: 9%; top: 21%; width: 5px; height: 5px; transform: rotate(45deg);
-  background: #99d8c3; box-shadow: 0 0 .5rem #9cd9c277;
+  position: absolute; right: 9%; top: 20%; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ink-jade); box-shadow: 0 0 8px var(--ink-jade);
 }
-.hall-stops [data-market-tab="seeking"] i { background: #f1c885; }
-.hall-stops button:hover { color: #ffe7b3; }
-.hall-ferry { width: auto; color: #f3d4a1; flex-shrink: 0; padding-inline: .65rem; }
+.hall-stops [data-market-tab="seeking"] i { background: var(--ink-gold); box-shadow: 0 0 8px var(--ink-gold); }
+.hall-stops button:hover:not([aria-selected="true"]) { color: var(--ink-text); background: rgba(229, 185, 92, 0.06); }
+.hall-ferry {
+  width: auto; color: #f3d4a1; flex-shrink: 0; padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 185, 92, 0.24);
+  background: rgba(18, 24, 32, 0.78);
+  margin-bottom: 4px;
+}
 .hall-ferry span {
-  display: grid; place-items: center; width: 1.6rem; aspect-ratio: 1; border: 1px solid #d47a53;
-  color: #ffe3b4; background: #883324; transform: rotate(-6deg); border-radius: .25rem;
+  display: grid; place-items: center; width: 1.45rem; aspect-ratio: 1;
+  border: 1px solid rgba(229, 83, 75, 0.8);
+  color: #ffe3d4; background: rgba(168, 42, 34, 0.28); transform: rotate(-6deg); border-radius: 3px;
+  font-size: 0.82rem;
 }
-.hall-ferry:hover, .hall-ferry:focus-visible { color: #fff3c7; text-shadow: 0 0 1rem #ffc263; }
+.hall-ferry:hover, .hall-ferry:focus-visible {
+  color: #fff2cc;
+  border-color: rgba(229, 185, 92, 0.62);
+  background: rgba(28, 36, 46, 0.9);
+}
 .hall-boarding { position: fixed; inset: 0; display: grid; place-items: center; z-index: 35; background: #091413ed; color: #e9cb99; }
 
 .hall-wood, .hall-seek {
@@ -97,22 +112,80 @@
   opacity: .8; clip-path: polygon(2% 0, 98% 0, 100% 35%, 99.4% 97%, 1% 95%, 0 43%);
 }
 .hall-lot {
-  --rank-ink: #e1cc9e;
+  --rank-ink: #c9c0ae;
   display: grid; position: relative; grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr); min-height: clamp(14rem, 38cqh, 17.8rem);
-  padding: 2.2rem .1rem .76rem;
+  grid-template-rows: auto minmax(0, 1fr); min-height: clamp(14.2rem, 38cqh, 17.8rem);
+  padding: 2.3rem .45rem .72rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--rank-ink) 34%, rgba(229, 185, 92, 0.16));
+  background:
+    radial-gradient(ellipse at 50% 24%, color-mix(in srgb, var(--rank-ink) 20%, transparent), transparent 66%),
+    linear-gradient(180deg, rgba(22, 29, 37, 0.9), rgba(12, 16, 22, 0.96));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.08), 0 6px 18px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.16s ease;
 }
-.hall-lot[data-rank="rare"] { --rank-ink: #8fd8ba; }
-.hall-lot[data-rank="epic"] { --rank-ink: #cab3ed; }
-.hall-lot[data-rank="mythic"] { --rank-ink: #ffce73; }
-.hall-lot[data-oddity="true"] { --rank-ink: #dda8ff; }
+.hall-lot:hover:not([data-sold="true"]) {
+  border-color: color-mix(in srgb, var(--rank-ink) 64%, var(--ink-gold));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.14), 0 8px 22px rgba(0, 0, 0, 0.5);
+}
+.hall-lot[data-rank="rare"] { --rank-ink: #5ec9bc; }
+.hall-lot[data-rank="epic"] { --rank-ink: #b27cf6; }
+.hall-lot[data-rank="mythic"] { --rank-ink: #e5b95c; }
+.hall-lot[data-oddity="true"] {
+  --rank-ink: #d4a0ff;
+  border-color: rgba(229, 185, 92, 0.44);
+  background:
+    radial-gradient(ellipse at 50% 22%, rgba(178, 124, 246, 0.24), transparent 65%),
+    linear-gradient(180deg, rgba(26, 24, 38, 0.92), rgba(13, 15, 23, 0.97));
+}
+.hall-lot[data-locked="true"] {
+  border-color: rgba(229, 83, 75, 0.54);
+  box-shadow: inset 0 0 16px rgba(180, 56, 44, 0.16), 0 6px 18px rgba(0, 0, 0, 0.46);
+}
+.hall-lot[data-sold="true"] { opacity: 0.7; }
 .hall-lot[data-sold="true"] .hall-figure { filter: grayscale(1); opacity: .54; }
-.hall-lock {
-  position: absolute; top: 0; right: min(13%, 1.45rem); width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
-  display: grid; place-items: center; color: #ccc4ad; border: 0; background: transparent;
+
+/* 黑市/常市朱砂「已锁」小篆印：与首胜/破境印同源，跨刷新安心感一目了然 */
+.hall-locked-seal {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  pointer-events: none;
+  padding: 2px 7px;
+  border: 1.5px solid rgba(229, 83, 75, 0.88);
+  border-radius: 3px;
+  background: rgba(140, 32, 26, 0.88);
+  box-shadow:
+    inset 0 0 0 1px rgba(15, 19, 25, 0.72),
+    0 2px 8px rgba(140, 32, 26, 0.42);
+  color: #ffe3d8;
+  font: 700 11.5px/1.2 var(--font-display);
+  letter-spacing: 0.14em;
+  transform: rotate(-5deg);
 }
-.hall-lock:hover:enabled, .hall-lock[aria-pressed="true"] { color: #ffdc95; background: radial-gradient(circle, #c9952769, transparent 74%); }
-.hall-lock[aria-pressed="true"] { background: radial-gradient(ellipse, #cd7c35a1 16%, transparent 71%); }
+.hall-oddity-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  pointer-events: none;
+  padding: 2px 7px;
+  border: 1px solid rgba(229, 185, 92, 0.55);
+  border-radius: 4px;
+  background: rgba(34, 24, 48, 0.88);
+  color: #f6dca1;
+  font: 600 11px/1.2 var(--font-display);
+  letter-spacing: 0.1em;
+}
+
+.hall-lock {
+  position: absolute; top: 2px; right: 2px; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; color: #b8b09c; border: 0; background: transparent;
+  z-index: 3;
+}
+.hall-lock:hover:enabled { color: #ffdc95; background: radial-gradient(circle, rgba(229, 185, 92, 0.24), transparent 72%); }
+.hall-lock[aria-pressed="true"] { color: #f6a496; background: radial-gradient(circle, rgba(229, 83, 75, 0.26), transparent 72%); }
 .hall-lock:disabled { opacity: .42; cursor: default; }
 .hall-item {
   display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center;
@@ -143,47 +216,161 @@
 }
 .hall-label small { color: #c1d5ca; font-size: clamp(.73rem, 1vw, .84rem); line-height: 1.48; }
 .hall-stamp, .hall-price {
-  display: inline-flex; align-items: center; justify-content: center; gap: .24rem; min-height: 2rem;
-  font: 600 1.08rem var(--font-display); color: #ffd88d; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-height: 2rem;
+  font: 600 1rem var(--font-display); color: #f6dc9c; white-space: nowrap;
 }
+.hall-price {
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(229, 185, 92, 0.24);
+  background: rgba(10, 14, 20, 0.86);
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.06);
+}
+.hall-price[data-short="true"] { border-color: rgba(229, 106, 91, 0.35); color: #f3a387; }
 .hall-price[data-short="true"] svg { color: #f3a387; }
-.hall-stamp { transform: rotate(-6deg); color: #ffac8e; font-size: .94rem; letter-spacing: .11em; }
-.hall-dock { display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; padding-top: .72rem; }
+.hall-stamp {
+  padding: 2px 10px;
+  border: 1.5px solid rgba(229, 83, 75, 0.72);
+  border-radius: 4px;
+  background: rgba(140, 32, 26, 0.28);
+  transform: rotate(-6deg); color: #f6b2a6; font-size: .88rem; letter-spacing: .14em;
+}
+.hall-dock { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; padding-top: .72rem; }
 .hall-dock :is(.ink-primary, .ink-action), .market-hall .sheet-actions button, .market-hall .wish-pill {
-  min-height: 44px; gap: .38rem; font-size: .86rem;
+  min-height: 44px; gap: .42rem; font-size: .88rem;
 }
 .hall-dock .ink-action, .hall-seek .gacha-draw-btn.ink-action {
-  border: 0; color: #e7d7b5; background: radial-gradient(ellipse, #26342e9c, transparent 75%);
+  border: 1px solid rgba(229, 185, 92, 0.26);
+  border-radius: 8px;
+  color: #e4d8be;
+  background: linear-gradient(180deg, rgba(24, 31, 39, 0.9), rgba(14, 19, 25, 0.96));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.06), 0 3px 10px rgba(0, 0, 0, 0.34);
+}
+.hall-dock .ink-action:hover:enabled, .hall-seek .gacha-draw-btn.ink-action:hover:enabled {
+  border-color: rgba(229, 185, 92, 0.56);
+  color: #f7e2b3;
+  background: linear-gradient(180deg, rgba(34, 43, 52, 0.94), rgba(18, 25, 32, 0.98));
 }
 .hall-dock .ink-primary:enabled, .hall-seek .gacha-draw-btn.ink-primary:enabled {
-  border-radius: .08rem; color: #241c12;
-  background: linear-gradient(110deg, #d2a663, #f5d494 43%, #d6a765);
-  clip-path: polygon(3% 8%, 91% 3%, 100% 8%, 98% 25%, 100% 91%, 8% 97%, 0 93%, 2% 76%, 0 26%);
+  border: 1px solid rgba(244, 212, 140, 0.68);
+  border-radius: 8px;
+  color: #191309;
+  font: 650 15px var(--font-display);
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 0 rgba(255, 245, 214, 0.35);
+  background: linear-gradient(180deg, #f3d48c 0%, #dda94e 52%, #bc862f 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 232, 0.55), 0 4px 14px rgba(229, 185, 92, 0.24);
 }
-.hall-dock .ink-primary:enabled:hover, .hall-seek .gacha-draw-btn.ink-primary:enabled:hover { background: #ffe0a6; }
+.hall-dock .ink-primary:enabled:hover, .hall-seek .gacha-draw-btn.ink-primary:enabled:hover {
+  background: linear-gradient(180deg, #f8df9f 0%, #e6b65e 52%, #c99238 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 238, 0.68), 0 6px 18px rgba(229, 185, 92, 0.34);
+}
 
-/* Keep market sheets as transactions; do not style the separate appraisal stage. */
-.market-hall .ink-sheet[data-sheet^="market:"] :is(.sheet-metrics > div, .sheet-list > li, .sheet-item > .ink-glyph, .up-current-bar) {
+/* 仙坊详情抽屉、留宝单、定轨与碎片兑换：统一 V8-33B 宣纸鎏金体系 */
+.market-hall .ink-sheet[data-sheet^="market:"] .sheet-item {
+  border: 1px solid rgba(229, 185, 92, 0.16);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(22, 29, 37, 0.8), rgba(13, 17, 23, 0.88));
+  padding: 10px 12px;
+}
+.market-hall .ink-sheet[data-sheet^="market:"] .sheet-metrics > div {
   border: 0; background: transparent; border-radius: 0;
 }
-.market-hall .ink-sheet[data-sheet^="market:"] :is(.sheet-metrics, .sheet-list > li:not(:last-child)) {
-  border-bottom: 1px solid; border-image: linear-gradient(90deg, transparent, #d8bd7652, transparent) 1;
+.market-hall .ink-sheet[data-sheet^="market:"] .up-current-bar {
+  border: 1px solid rgba(229, 185, 92, 0.34);
+  border-radius: 9px;
+  background: linear-gradient(180deg, rgba(30, 36, 44, 0.9), rgba(16, 21, 28, 0.95));
+  padding: 10px 12px;
 }
-.market-hall .ink-sheet[data-sheet^="market:"] :is(.item-tile, .ink-action) {
-  border: 0; background: radial-gradient(ellipse, #b7996521, transparent 75%); box-shadow: none;
+.market-hall .ink-sheet[data-sheet^="market:"] .sheet-list > li {
+  border: 1px solid rgba(229, 185, 92, 0.16);
+  border-radius: 9px;
+  background: linear-gradient(180deg, rgba(22, 28, 36, 0.84), rgba(13, 17, 23, 0.92));
+  padding: 10px 12px;
 }
-.market-hall .ink-sheet[data-sheet^="market:"] :is(.item-tile, .ink-action)[aria-pressed="true"] {
-  color: #ffdea5; background: radial-gradient(ellipse, #bb843b63, transparent 74%);
+.market-hall .ink-sheet[data-sheet^="market:"] .sheet-metrics {
+  border-bottom: 1px solid rgba(229, 185, 92, 0.18);
 }
-.market-hall .ink-sheet[data-sheet^="market:"] .ink-action { min-height: 44px; }
-.market-hall .ink-sheet[data-sheet^="market:"] .ink-action:disabled { color: #a9a597; }
+.market-hall .ink-sheet[data-sheet^="market:"] .tile-grid {
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+.market-hall .ink-sheet[data-sheet^="market:"] .tile-grid .item-tile {
+  --rim: #c9c0ae;
+  min-height: 84px;
+  border: 1px solid color-mix(in srgb, var(--rim) 36%, rgba(229, 185, 92, 0.14));
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--rim) 20%, transparent), transparent 68%),
+    linear-gradient(180deg, rgba(24, 30, 38, 0.92), rgba(13, 17, 23, 0.96));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.08), inset 0 -10px 18px rgba(4, 7, 11, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.market-hall .ink-sheet[data-sheet^="market:"] .tile-grid .item-tile[data-rank="rare"] { --rim: #5ec9bc; }
+.market-hall .ink-sheet[data-sheet^="market:"] .tile-grid .item-tile[data-rank="epic"] { --rim: #b27cf6; }
+.market-hall .ink-sheet[data-sheet^="market:"] .tile-grid .item-tile[data-rank="mythic"] { --rim: #e5b95c; }
+.market-hall .ink-sheet[data-sheet^="market:"] .tile-grid .item-tile[aria-pressed="true"] {
+  border-color: var(--ink-gold);
+  outline: 1.5px solid var(--ink-gold);
+  outline-offset: -1px;
+  color: #f7dfa6;
+  box-shadow: inset 0 0 16px rgba(229, 185, 92, 0.24), 0 0 10px rgba(229, 185, 92, 0.2);
+}
+.market-hall .ink-sheet[data-sheet^="market:"] .ink-primary:not(:disabled) {
+  border: 1px solid rgba(244, 212, 140, 0.68);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #f3d48c 0%, #dda94e 52%, #bc862f 100%);
+  color: #191309;
+  font: 650 15px var(--font-display);
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 0 rgba(255, 245, 214, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 232, 0.55), 0 4px 14px rgba(229, 185, 92, 0.22);
+}
+.market-hall .ink-sheet[data-sheet^="market:"] .ink-action {
+  min-height: 44px;
+  border: 1px solid rgba(229, 185, 92, 0.24);
+  border-radius: 8px;
+  color: #e4d8be;
+  background: linear-gradient(180deg, rgba(24, 31, 39, 0.88), rgba(14, 19, 25, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.06);
+}
+.market-hall .ink-sheet[data-sheet^="market:"] .ink-action[aria-pressed="true"] {
+  color: #f7dfa6;
+  border-color: var(--ink-gold);
+  background: linear-gradient(180deg, rgba(229, 185, 92, 0.18), rgba(229, 185, 92, 0.08));
+}
+.market-hall .ink-sheet[data-sheet^="market:"] .ink-action:disabled { color: #8c877c; opacity: 0.72; }
+.market-hall .ink-sheet[data-sheet^="market:"] .up-search-input {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid rgba(229, 185, 92, 0.28);
+  border-radius: 8px;
+  background: rgba(11, 15, 21, 0.9);
+  color: #f3e6cc;
+  font: 14px var(--font-ui);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.market-hall .ink-sheet[data-sheet^="market:"] .up-search-input:focus {
+  outline: none;
+  border-color: var(--ink-gold);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(229, 185, 92, 0.2);
+}
 
-/* Two floating summons, one spend decision. Keep the reveal dialog's own styles. */
+/* 问剑寻宝祭坛：暗金水墨祭坛 + 清晰保底刻度 */
 .market-hall .hall-seek .gacha-altar {
-  position: relative; min-width: 0; padding: clamp(.8rem, 2.7vw, 2rem);
-  gap: clamp(.9rem, 3cqh, 1.45rem); grid-template-columns: minmax(0, 1fr);
-  border: 0; border-radius: 0; background: radial-gradient(ellipse, #0a171fde 12%, #0a1820a3 51%, transparent 75%);
-  box-shadow: none; isolation: isolate;
+  position: relative; min-width: 0; padding: clamp(1rem, 2.5vw, 1.8rem);
+  gap: clamp(.9rem, 2.6cqh, 1.35rem); grid-template-columns: minmax(0, 1fr);
+  border: 1px solid rgba(229, 185, 92, 0.26); border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(229, 185, 92, 0.12), transparent 54%),
+    linear-gradient(170deg, rgba(20, 26, 34, 0.9), rgba(11, 15, 21, 0.95));
+  box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.08), 0 14px 36px rgba(0, 0, 0, 0.56);
+  isolation: isolate;
+}
+.hall-seek .gacha-pity-card {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(229, 185, 92, 0.14);
+  background: rgba(10, 14, 20, 0.72);
 }
 .hall-seek .gacha-up-altar { position: relative; gap: 1.8rem; }
 .hall-seek .gacha-up-altar::before {
@@ -247,7 +434,13 @@
   }
   .hall-lot {
     grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto;
-    min-height: 5rem; gap: .42rem; padding: 0 2.85rem 0 .48rem;
+    min-height: 5.2rem; gap: .42rem; padding: 6px 2.85rem 6px .6rem;
+  }
+  .hall-locked-seal, .hall-oddity-tag {
+    top: 4px;
+    left: 4px;
+    padding: 1px 5px;
+    font-size: 10px;
   }
   .hall-item {
     grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto;

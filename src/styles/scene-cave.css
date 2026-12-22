@@ -42,13 +42,18 @@
 }
 .cave-board::before {
   inset: -6%; border-radius: 50%;
-  background: radial-gradient(circle, #0b2728a6 22%, #0c39396e 44%, #041c1ed9 61%, #14434236 63%, transparent 68%);
-  box-shadow: 0 25px 56px -27px #010d12;
+  background: radial-gradient(circle, #0d2a2cb0 20%, #0b333575 45%, #06171ce6 62%, #1948463e 65%, transparent 70%);
+  box-shadow: 0 28px 60px -24px #010a0f, inset 0 0 28px rgba(229, 185, 92, 0.08);
 }
 .cave-board::after {
-  inset: -1.25%; border-radius: 51% 48% 49% 52%;
-  border: 1px solid #a1cfb635; border-top-color: #b7dec554; border-bottom: 4px solid #03161b99;
-  box-shadow: inset 0 0 14px #bee2a612, 0 3px 12px #05212597;
+  inset: -1.4%; border-radius: 50%;
+  border: 1px solid rgba(229, 185, 92, 0.34);
+  border-top-color: rgba(246, 220, 156, 0.52);
+  border-bottom: 2px solid rgba(94, 201, 188, 0.28);
+  box-shadow:
+    inset 0 0 20px rgba(229, 185, 92, 0.1),
+    0 0 24px rgba(10, 32, 34, 0.72),
+    0 4px 16px rgba(3, 14, 18, 0.78);
 }
 .garden-edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: -1; }
 .garden-edge > g > path { display: none; }
@@ -59,10 +64,15 @@
   transition: transform 120ms ease-out, opacity 140ms ease-out;
 }
 /* 光随玉雕轮廓走，四周不再垫一块错落的色底。 */
-.garden-view .has-building .garden-plot { filter: drop-shadow(1px 4px 3px #031012ac) drop-shadow(0 0 7px #90c4ac5c); }
-.garden-view .cave-wonder-tile .garden-plot { filter: drop-shadow(0 3px 8px #cb955c80); }
-.garden-view .pocket-cell .garden-plot { filter: drop-shadow(0 0 6px #b694f69e); }
-.cave-tile.has-leyline:not(.has-building) { background: radial-gradient(closest-side, #b5ce942e, transparent); }
+.garden-view .has-building .garden-plot { filter: drop-shadow(1px 4px 4px #031012bc) drop-shadow(0 0 9px rgba(111, 220, 200, 0.38)); }
+.garden-view .cave-wonder-tile .garden-plot { filter: drop-shadow(0 4px 10px rgba(229, 185, 92, 0.52)); }
+.garden-view .cave-wonder-tile .cave-tile-action {
+  background: radial-gradient(closest-side, rgba(229, 185, 92, 0.14), transparent 78%);
+  box-shadow: inset 0 0 0 1px rgba(229, 185, 92, 0.28);
+  border-radius: 14px;
+}
+.garden-view .pocket-cell .garden-plot { filter: drop-shadow(0 0 8px rgba(178, 124, 246, 0.65)); }
+.cave-tile.has-leyline:not(.has-building) { background: radial-gradient(closest-side, rgba(168, 212, 166, 0.22), transparent); }
 .cave-tile-action {
   position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; width: 100%; height: 100%;
   padding: 0; border: none; border-radius: 50%; background: none; cursor: pointer; touch-action: manipulation;
@@ -105,8 +115,13 @@
 .cave-leyline-mark b { position: absolute; font-size: .73rem; text-shadow: 0 1px 3px #071117; }
 .cave-leyline-dot { position: absolute; left: 8%; top: 8%; width: 6px; aspect-ratio: 1; border-radius: 50%; }
 .garden-view :is(.cave-element,.cave-level-badge,.cave-leyline-mark,.cave-leyline-dot) { display: none; }
-.cave-stage .cave-tile.dao-cave-crossing .cave-tile-action { outline: 2px solid #dfb76b; outline-offset: -2px; }
-.cave-stage .cave-tile.in-cycle .cave-tile-action { background: radial-gradient(closest-side,#ffcd7933,transparent); }
+.cave-stage .cave-tile.dao-cave-crossing .cave-tile-action {
+  outline: 2px solid #f0ca75;
+  outline-offset: -2px;
+  background: radial-gradient(closest-side, rgba(229, 185, 92, 0.24), transparent 76%);
+  box-shadow: inset 0 0 14px rgba(229, 185, 92, 0.32), 0 0 12px rgba(229, 185, 92, 0.26);
+}
+.cave-stage .cave-tile.in-cycle .cave-tile-action { background: radial-gradient(closest-side, rgba(243, 212, 140, 0.24), transparent 78%); }
 
 /* 只有当前试摆位落墨；相生、相克、共鸣分别用线型与色相区分。 */
 .cave-tile.is-drag-origin { opacity: .46; }
@@ -170,64 +185,119 @@
 .cave-drag-ghost.is-recycle { color: #f5aba0; }
 .cave-drag-ghost.is-formation { color: #ffe19d; }
 
-/* 碑沿只留四枚印；营造时才拉出建筑画签。 */
-.cave-toolset { position: relative; display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; width: min(100%, 38rem); }
+/* 碑沿工具坞：宣纸墨底细金线，主次清朗，零压迫感。 */
+.cave-toolset { position: relative; display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; width: min(100%, 40rem); }
 .cave-tools {
   display: flex; align-items: center; justify-content: center;
-  gap: clamp(6px, 2.3vw, 30px); min-width: 0;
-  background: radial-gradient(ellipse at center,#12302bdd,transparent 75%);
+  gap: clamp(6px, 1.8vw, 18px); min-width: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 185, 92, 0.16);
+  background: linear-gradient(180deg, rgba(16, 24, 30, 0.86), rgba(9, 14, 19, 0.92));
+  box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.06), 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 .cave-tools button {
   position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
-  font: 500 clamp(14px,1.3vw,17px)/1.35 var(--font-display); color: #efe1be;
-  border: 0; padding: 0; cursor: pointer; white-space: nowrap; text-shadow: 0 2px 3px #041815;
+  font: 500 clamp(13.5px,1.2vw,15.5px)/1.3 var(--font-display); color: #e7dcc4;
+  border: 1px solid transparent; padding: 0; cursor: pointer; white-space: nowrap;
+  letter-spacing: 0.06em;
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
 }
 .cave-tools button[data-cave-tool] {
-  width: clamp(46px,5.5vw,60px); aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(closest-side, #123d3999 35%, #112e2b80 75%, transparent);
+  min-width: 52px; min-height: 44px; padding: 0 12px; border-radius: 999px;
+  background: transparent;
 }
 .cave-tools button[data-cave-tool]::before {
-  content: ""; position: absolute; inset: 5%; border: 1px solid #e5ce9a73;
-  border-right-color: #d7c09627; border-bottom-color: #e2c58594;
-  border-radius: 44% 54% 50% 52%; transform: rotate(-24deg); pointer-events: none;
+  display: none;
 }
-.cave-tools button[data-cave-tool]:is(:hover,:focus-visible,[aria-pressed=true]) {
-  color: #cff9db; background: radial-gradient(closest-side,#2c6253c9 50%,transparent);
+.cave-tools button[data-cave-tool]:is(:hover,:focus-visible) {
+  color: #f7dfa6;
+  background: rgba(229, 185, 92, 0.1);
+  border-color: rgba(229, 185, 92, 0.28);
 }
-.cave-tools button[data-cave-tool][aria-pressed=true]::before { border-color: #91e1c0; }
+.cave-tools button[data-cave-tool][aria-pressed=true] {
+  color: #191309;
+  font-weight: 650;
+  border-color: rgba(244, 212, 140, 0.7);
+  background: linear-gradient(180deg, #f3d48c 0%, #dda94e 56%, #bc862f 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 232, 0.5), 0 2px 10px rgba(229, 185, 92, 0.24);
+}
 .cave-tools button[data-cave-entry] {
-  min-height: 44px; padding-inline: 10px; gap: 5px;
-  border: 1px solid #86c7ac55; border-radius: 8px;
-  background: #123d3966; color: #bce2ce;
+  min-height: 44px; padding: 0 14px; gap: 6px;
+  border: 1px solid rgba(229, 185, 92, 0.36); border-radius: 999px;
+  background: linear-gradient(180deg, rgba(30, 56, 52, 0.85), rgba(16, 32, 32, 0.92));
+  color: #f6e2b3;
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.1);
 }
-.cave-tools button[data-cave-entry] svg { color: #f5d697; width: 1.25em; height: 1.25em; }
-.cave-tools button[data-cave-entry]:is(:hover,:focus-visible) { filter: brightness(1.18); }
+.cave-tools button[data-cave-entry] svg { color: #f5d697; width: 1.15em; height: 1.15em; }
+.cave-tools button[data-cave-entry]:is(:hover,:focus-visible) {
+  border-color: rgba(229, 185, 92, 0.72);
+  background: linear-gradient(180deg, rgba(40, 74, 68, 0.9), rgba(20, 42, 42, 0.95));
+  color: #fff2cc;
+}
 .cave-tools button:active { transform: translateY(1px); }
 .cave-tools button:disabled { opacity: .45; cursor: default; }
-.cave-building-tabs { display: flex; justify-content: center; gap: .6rem; }
-.cave-building-tabs button {
-  border: 0; font: 500 .9rem var(--font-display); background: none; color: #c9d6c4; cursor: pointer; padding: 0 .55rem;
+.cave-building-tabs {
+  display: flex; justify-content: center; gap: 4px;
+  border-bottom: 1px solid rgba(229, 185, 92, 0.16);
+  padding-bottom: 2px;
 }
-.cave-building-tabs button[aria-pressed=true] { color: #f8db9d; text-decoration: underline; text-underline-offset: 6px; }
+.cave-building-tabs button {
+  position: relative;
+  min-height: 38px;
+  border: 1px solid transparent; border-radius: 6px 6px 0 0;
+  font: 500 13.5px var(--font-display); letter-spacing: 0.08em;
+  background: transparent; color: var(--ink-muted); cursor: pointer; padding: 4px 14px;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+.cave-building-tabs button:hover:not([aria-pressed=true]) {
+  color: var(--ink-text); background: rgba(229, 185, 92, 0.06);
+}
+.cave-building-tabs button[aria-pressed=true] {
+  color: #f6dca1;
+  background: linear-gradient(180deg, transparent, rgba(229, 185, 92, 0.14));
+  border-color: rgba(229, 185, 92, 0.22) rgba(229, 185, 92, 0.16) transparent;
+}
+.cave-building-tabs button[aria-pressed=true]::after {
+  content: ''; position: absolute; left: 16%; right: 16%; bottom: -2px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--ink-gold) 24%, var(--ink-gold) 76%, transparent);
+}
 .cave-tools-strip {
-  display: flex; padding: 1px; gap: .35rem; overflow: auto hidden; scrollbar-width: none;
+  display: flex; padding: 4px 2px; gap: 7px; overflow: auto hidden; scrollbar-width: none;
   overscroll-behavior-x: contain; touch-action: pan-x; justify-content: safe center;
 }
 .cave-tools-strip.is-basic { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); }
 .cave-tools-strip .cave-dock-tile {
-  flex: 0 0 5rem; user-select: none; display: grid; place-items: center; align-content: center;
-  gap: 1px; border: none; border-radius: 0; padding: .12rem; box-shadow: none;
-  background: radial-gradient(ellipse,#28433977,transparent 75%); touch-action: pan-x;
+  --rim: #c9c0ae;
+  flex: 0 0 5.2rem; user-select: none; display: grid; place-items: center; align-content: center;
+  gap: 2px; border: 1px solid color-mix(in srgb, var(--rim) 34%, rgba(229, 185, 92, 0.16));
+  border-radius: 8px; padding: 6px 4px;
+  background:
+    radial-gradient(ellipse at 50% 34%, color-mix(in srgb, var(--rim) 18%, transparent), transparent 68%),
+    linear-gradient(180deg, rgba(22, 29, 36, 0.92), rgba(12, 16, 22, 0.96));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.08), 0 2px 8px rgba(0, 0, 0, 0.36);
+  touch-action: pan-x;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.cave-tools-strip .cave-dock-tile[data-rank=epic] { --rim: #b27cf6; }
+.cave-tools-strip .cave-dock-tile[data-rank=mythic] { --rim: #e5b95c; }
+.cave-tools-strip .cave-dock-tile:hover {
+  border-color: color-mix(in srgb, var(--rim) 68%, var(--ink-gold));
 }
 .cave-tools-strip .cave-dock-tile[data-mark=active] {
-  background: radial-gradient(ellipse,#456e5ead,transparent 75%);
-  box-shadow: inset 0 -2px #aad9b6;
+  border-color: var(--ink-gold);
+  outline: 1px solid var(--ink-gold);
+  outline-offset: -1px;
+  background:
+    radial-gradient(ellipse at 50% 34%, rgba(229, 185, 92, 0.22), transparent 70%),
+    linear-gradient(180deg, rgba(28, 34, 40, 0.95), rgba(14, 18, 24, 0.98));
+  box-shadow: inset 0 0 14px rgba(229, 185, 92, 0.22), 0 0 10px rgba(229, 185, 92, 0.2);
 }
 .cave-tools-strip .cave-dock-tile.is-dragging { opacity: .45; }
-.cave-tools-strip .cave-dock-tile .item-name { color: #f0e7cd; font: 500 .86rem var(--font-display); }
-.cave-tools-strip .item-tile > .garden-plot { position: static; width: 2.45rem; height: 2.45rem; }
+.cave-tools-strip .cave-dock-tile .item-name { color: #f0e7cd; font: 500 12.5px var(--font-display); }
+.cave-tools-strip .item-tile > .garden-plot { position: static; width: 2.3rem; height: 2.3rem; }
 .cave-tools-strip .cave-dock-tile .item-badge {
-  position: static; border: 0; padding: 0; background: none; color: #fad99a; font-size: .76rem;
+  position: static; border: 0; padding: 0; background: none; color: #fad99a; font-size: 11.5px;
 }
 .cave-tools-strip .cave-dock-tile[data-mark=locked] .item-badge { color: #f5afa1; }
 .cave-mode-banner {
@@ -254,65 +324,155 @@
   [data-scene=cave] .scene-topbar-right .scene-info-btn { grid-area: 1/2; }
   [data-scene=cave] .scene-status { grid-column: 1/-1; justify-content: center; gap: 6px 10px; overflow: visible; flex-wrap: wrap; }
   [data-scene=cave] .scene-status > .cave-tally + .cave-tally { margin-inline: 4px 1px; }
-  .cave-mode-banner { font-size: .83rem; padding-inline: 2px; }
-  .cave-tools-strip .cave-dock-tile { flex-basis: 4.2rem; }
+  .cave-mode-banner { font-size: .83rem; padding-inline: 4px; }
+  .cave-tools { gap: 4px; padding: 3px 6px; }
+  .cave-tools button[data-cave-tool] { min-width: 46px; padding: 0 9px; font-size: 13.5px; }
+  .cave-tools button[data-cave-entry] { padding: 0 10px; font-size: 13.5px; gap: 4px; }
+  .cave-tools-strip .cave-dock-tile { flex-basis: 4.35rem; }
 }
 @media (max-width: 370px) {
-  .cave-tools { gap: 2px; }
-  .cave-tools button[data-cave-tool] { width: 44px; }
-  .cave-tools button[data-cave-entry] { padding-inline: 8px; font-size: 15px; gap: 4px; }
+  .cave-tools { gap: 2px; padding: 2px 4px; }
+  .cave-tools button[data-cave-tool] { min-width: 44px; padding: 0 6px; font-size: 13px; }
+  .cave-tools button[data-cave-entry] { padding-inline: 8px; font-size: 13px; gap: 3px; }
 }
 @media (max-height: 650px) {
-  .cave-tools button[data-cave-tool] { width: 44px; }
-  .cave-tools button[data-cave-entry] { min-height: 44px; font-size: .94rem; }
+  .cave-tools button[data-cave-tool] { min-width: 44px; }
+  .cave-tools button[data-cave-entry] { min-height: 44px; font-size: .9rem; }
   .cave-tools-strip .item-tile > .garden-plot { width: 1.75rem; height: 1.75rem; }
-  .cave-toolset { gap: 0; }
+  .cave-toolset { gap: 2px; }
   .cave-stage { gap: 3px; }
 }
 
-/* 次层是卷页，行与行靠留白而非重复描边分隔。 */
-dialog[data-sheet^="cave:"] .sheet-body { gap: 12px; line-height: 1.6; }
-dialog[data-sheet^="cave:"] .sheet-item { border: none; background: none; padding: 2px; }
+/* 次层抽屉统一 V8-33B 暗黑宣纸水墨鎏金体系：84×84 柔光玉牌 + 温润鎏金主键 + 玉简弹窗 */
+dialog[data-sheet^="cave:"] .sheet-body { gap: 13px; line-height: 1.65; }
+dialog[data-sheet^="cave:"] .sheet-item {
+  border: 1px solid rgba(229, 185, 92, 0.16);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(22, 29, 37, 0.8), rgba(13, 17, 23, 0.88));
+  padding: 10px 12px;
+}
 dialog[data-sheet^="cave:"] .sheet-actions { gap: 8px; }
 dialog[data-sheet^="cave:"] .sheet-actions > button { min-height: 44px; }
+dialog[data-sheet^="cave:"] .ink-primary:not(:disabled),
+.plot-decision .ink-primary:not(:disabled),
+.cave-craft-rail .ink-primary:not(:disabled) {
+  border: 1px solid rgba(244, 212, 140, 0.68);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #f3d48c 0%, #dda94e 52%, #bc862f 100%);
+  color: #191309;
+  font: 650 15px var(--font-display);
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 0 rgba(255, 245, 214, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 232, 0.55), 0 4px 14px rgba(229, 185, 92, 0.22);
+}
+dialog[data-sheet^="cave:"] .ink-primary:not(:disabled):hover,
+.plot-decision .ink-primary:not(:disabled):hover,
+.cave-craft-rail .ink-primary:not(:disabled):hover {
+  background: linear-gradient(180deg, #f8df9f 0%, #e6b65e 52%, #c99238 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 238, 0.68), 0 6px 18px rgba(229, 185, 92, 0.32);
+}
 dialog[data-sheet^="cave:"] .ink-action:not(.guide-spotlight) {
-  border: none; color: #d9d3ba; box-shadow: none; background: linear-gradient(90deg,transparent,#8bb69a15,transparent);
+  border: 1px solid rgba(229, 185, 92, 0.26);
+  border-radius: 8px;
+  color: #e4d8be;
+  background: linear-gradient(180deg, rgba(24, 31, 39, 0.88), rgba(14, 19, 25, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.06);
 }
-dialog[data-sheet^="cave:"] .ink-action:not(:disabled):hover { color: #b3f7cd; background-color: #63887822; }
+dialog[data-sheet^="cave:"] .ink-action:not(:disabled):hover {
+  border-color: rgba(229, 185, 92, 0.56);
+  color: #f7e2b3;
+  background: linear-gradient(180deg, rgba(34, 43, 52, 0.92), rgba(18, 25, 32, 0.96));
+}
+dialog[data-sheet^="cave:"] .tile-grid {
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
 dialog[data-sheet^="cave:"] .tile-grid .item-tile:not(.guide-spotlight) {
-  border: 0; box-shadow: none; background: radial-gradient(ellipse,#3a595445,transparent 73%);
+  --rim: #c9c0ae;
+  min-height: 84px;
+  border: 1px solid color-mix(in srgb, var(--rim) 36%, rgba(229, 185, 92, 0.14));
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--rim) 20%, transparent), transparent 68%),
+    linear-gradient(180deg, rgba(24, 30, 38, 0.92), rgba(13, 17, 23, 0.96));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.08), inset 0 -10px 18px rgba(4, 7, 11, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
 }
-dialog[data-sheet^="cave:"] .tile-grid .item-tile[data-mark=active] { color: #abebc7; box-shadow: inset 0 -1px #8dbf99; }
-dialog[data-sheet^="cave:"] .tile-grid .item-tile:hover { background-color: #5e937a21; }
+dialog[data-sheet^="cave:"] .tile-grid .item-tile[data-rank=rare] { --rim: #5ec9bc; }
+dialog[data-sheet^="cave:"] .tile-grid .item-tile[data-rank=epic] { --rim: #b27cf6; }
+dialog[data-sheet^="cave:"] .tile-grid .item-tile[data-rank=mythic] { --rim: #e5b95c; }
+dialog[data-sheet^="cave:"] .tile-grid .item-tile[data-mark=active] {
+  color: #f7dfa6;
+  border-color: var(--ink-gold);
+  outline: 1.5px solid var(--ink-gold);
+  outline-offset: -1px;
+  box-shadow: inset 0 0 16px rgba(229, 185, 92, 0.24), 0 0 10px rgba(229, 185, 92, 0.2);
+}
+dialog[data-sheet^="cave:"] .tile-grid .item-tile:hover {
+  border-color: color-mix(in srgb, var(--rim) 68%, var(--ink-gold));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.14), 0 4px 12px rgba(0, 0, 0, 0.42);
+}
+.cave-popover-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cave-popover-row > .cave-jade-trigger {
+  flex: 1 1 auto;
+}
+.cave-order-line {
+  margin: 0 0 8px;
+  color: #f3daa0;
+  font: 600 15px/1.5 var(--font-display);
+  letter-spacing: 0.08em;
+}
 .cave-cue-line, .cave-ledger { display: flex; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; color: #d4deca; }
 .cave-ledger { font-size: .88rem; }
 .cave-cue-line { font-size: .94rem; }
-.cave-archive { display: grid; gap: 5px; }
+.cave-archive { display: grid; gap: 8px; }
 .cave-archive > button, .cave-archive > .sink-level-btn {
-  display: grid; grid-template-columns: 2.3rem auto 1fr; align-items: center; gap: 12px;
-  min-height: 53px; padding: 4px 6px; background: none; border: none; color: #e7e0c9; text-align: left;
-  font: 500 1rem/1.5 var(--font-display); letter-spacing: .04em; cursor: pointer;
+  display: grid; grid-template-columns: 2.4rem auto 1fr; align-items: center; gap: 12px;
+  min-height: 54px; padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(229, 185, 92, 0.18);
+  background: linear-gradient(180deg, rgba(22, 29, 37, 0.86), rgba(13, 17, 23, 0.94));
+  color: #ece2cc; text-align: left;
+  font: 500 1rem/1.45 var(--font-display); letter-spacing: .05em; cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
 .cave-archive button > i {
-  display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 49% 45% 50% 45%;
-  background: radial-gradient(closest-side,#315548bd,#1c393399); border: 1px solid #9dba9259;
-  font: 500 1rem/1 var(--font-display); color: #bbdfc7;
+  display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 8px;
+  background: radial-gradient(ellipse at 35% 30%, rgba(229, 185, 92, 0.22), rgba(24, 34, 40, 0.94));
+  border: 1px solid rgba(229, 185, 92, 0.34);
+  font: 600 1rem/1 var(--font-display); color: #f4d694;
 }
-.cave-archive button > small { text-align: right; color: #a9c7b9; font: .8rem/1.35 var(--font-ui); letter-spacing: 0; }
-.cave-archive > button:is(:hover,:focus-visible) { color: #ffe0a4; background: linear-gradient(90deg,#b69a5d14,transparent); }
-.cave-age-scroll, .cave-upgrade, .cave-advisor-plan { display: grid; gap: 6px; }
-.cave-upgrade strong, .cave-advisor-plan h3, .cave-formation-reference > summary, .cave-school > summary {
-  color: #ebd294; font: 600 1rem/1.5 var(--font-display); letter-spacing: .04em;
+.cave-archive button > small { text-align: right; color: #a7d4c4; font: .82rem/1.35 var(--font-ui); letter-spacing: 0; }
+.cave-archive > button:is(:hover,:focus-visible) {
+  color: #ffe2a4;
+  border-color: rgba(229, 185, 92, 0.5);
+  background: linear-gradient(180deg, rgba(32, 41, 50, 0.92), rgba(17, 23, 30, 0.96));
+}
+.cave-age-scroll, .cave-upgrade, .cave-advisor-plan { display: grid; gap: 8px; }
+.cave-upgrade strong, .cave-advisor-plan h3 {
+  color: #f3daa0; font: 600 1rem/1.5 var(--font-display); letter-spacing: .05em;
 }
 .cave-upgrade strong { display: flex; align-items: center; gap: 7px; }
-.cave-upgrade, .cave-advisor-plan, .cave-cell-footer {
-  padding-top: 12px; background: linear-gradient(90deg,#c6b17740,transparent) top left / 100% 1px no-repeat;
+.cave-upgrade, .cave-advisor-plan {
+  padding: 12px 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(229, 185, 92, 0.16);
+  background: linear-gradient(180deg, rgba(20, 26, 34, 0.78), rgba(12, 16, 22, 0.88));
 }
-.cave-cell-footer .cave-demolish-btn:not(.guide-spotlight) { color: #efaa96; }
-.cave-school, .cave-advisor-list { display: grid; gap: 12px; }
-.cave-school > summary, .cave-formation-reference > summary { min-height: 42px; padding-block: 8px; cursor: pointer; }
+.cave-cell-footer {
+  padding-top: 10px;
+  border-top: 1px solid rgba(229, 185, 92, 0.14);
+}
+.cave-cell-footer .cave-demolish-btn:not(.guide-spotlight) {
+  color: #f0a193;
+  border-color: rgba(229, 106, 91, 0.32);
+}
+.cave-advisor-list { display: grid; gap: 10px; }
 .cave-advisor-plan :is(h3,p) { margin: 0; }
-.cave-advisor-plan p, .cave-school p { font-size: .88rem; color: #c0cec2; }
+.cave-advisor-plan p { font-size: .88rem; color: #c0cec2; }
 .cave-advisor-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .cave-advisor-actions button { min-height: 44px; font-size: .88rem; }
 .formation-codex-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: 18px 20px; }

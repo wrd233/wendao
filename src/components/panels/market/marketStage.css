@@ -314,9 +314,15 @@ span.craft-whisper[data-character-whisper]:has([data-night="dialogue"], [data-ni
 .nm-actions button { flex: 1 1 0; }
 .nm-actions .nm-main { flex: 1.2 1 0; }
 .nm-button.nm-main:enabled {
-  background: linear-gradient(110deg, #d4a967, #f6d497 54%, #d6aa67); color: #271e12;
-  min-height: 48px; font-weight: 700; letter-spacing: .06em;
-  clip-path: polygon(3% 8%, 91% 3%, 100% 8%, 98% 25%, 100% 91%, 8% 97%, 0 93%, 2% 76%, 0 26%);
+  border: 1px solid rgba(244, 212, 140, 0.68);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #f3d48c 0%, #dda94e 52%, #bc862f 100%);
+  color: #191309;
+  min-height: 48px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-shadow: 0 1px 0 rgba(255, 245, 214, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 232, 0.55), 0 4px 14px rgba(229, 185, 92, 0.24);
 }
 .nm-scene .nm-button:disabled { border: 0; background: transparent; color: #c4b6a1; }
 .nm-flow > .nm-main, .nm-unveil > .nm-main { width: min(100%, 13.5rem); justify-self: center; }

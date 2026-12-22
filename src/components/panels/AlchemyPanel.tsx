@@ -27,6 +27,7 @@ import { alchemyDisclosure } from '../../engine/craftDisclosure';
 import { InkSheet } from '../modals/InkSheet';
 import { BronzeFurnace } from '../visuals/BronzeFurnace';
 import { CraftCueText } from './crafts/CraftCueText';
+import { JadePopover } from '../gameUi';
 import { herbGlyph, InkGlyph, type GlyphSpec } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
 
@@ -363,7 +364,7 @@ export function AlchemyPanel() {
       <button className="kiln-stamp" data-kiln="pills" onClick={() => openSheet('alchemy:pills')}><FlaskConical aria-hidden="true" />玉瓶{count > 0 && <small>{formatNumber(count)}</small>}</button>
       <button className="kiln-stamp" data-kiln="settings" onClick={() => openSheet('alchemy:settings')}><Flame aria-hidden="true" />炉务</button>
     </>}>
-      <div className="kiln" data-window={goldenWindow} data-beacon={showBeacon} data-tier={state.daoTiers.alchemy_sage} data-guide="furnace" tabIndex={-1}>
+      <div className="kiln" data-fire={preview.fireMode} data-window={goldenWindow} data-beacon={showBeacon} data-tier={state.daoTiers.alchemy_sage} data-guide="furnace" tabIndex={-1}>
         <div className="kiln-head">
           <button className="kiln-formula" title="换方" onClick={() => openSheet('alchemy:recipes')}>
             {batch?.experiment ? '两味试药' : activeMark?.name ?? current.name}
@@ -718,16 +719,17 @@ export function AlchemyPanel() {
             {state.battlePillSlots.map((_, i) => <button key={i} className="ink-action" onClick={() => openSheet(`alchemy:battle:${i}`)}>战备丹位 {i + 1}</button>)}
           </>}
         </div>
-        <details className="kiln-rule">
-          <summary>怎样炼出上品？</summary>
-          <p>炉温达到 <CraftCueText kind="number">{SUPPRESSION_THRESHOLD}</CraftCueText> 时点炉心 <CraftCueText kind="action">压炉</CraftCueText>，
-            <CraftCueText kind="risk">耗 {suppressionCost(nextPlan)} 神识</CraftCueText>，
-            <CraftCueText kind="benefit">压成 {2 + (destiny?.bonusPills ?? 0)} 枚</CraftCueText>。早压未必出上品。</p>
-          <p>温炉不会炸炉。接火手炼后，原药不退，重新计时。</p>
-          {advanced && alchemyTrialUnlocked(state) && <p>遇异变丹劫，改看进度尺；务必在金窗内亲手镇焰。</p>}
-          {nextPlan.corrupted && <p>魔火或水克火会使炸炉留下淬煞废丹。</p>}
-          {hasFurnaceClone(state) && <p>分身代管时消耗本体神识压炉。</p>}
-        </details>
+        <div className="kiln-rule-wrap">
+          <JadePopover title="炼丹要诀 · 怎样炼出上品？" trigger="ⓘ 怎样炼出上品？">
+            <p>炉温达到 <CraftCueText kind="number">{SUPPRESSION_THRESHOLD}</CraftCueText> 时点炉心 <CraftCueText kind="action">压炉</CraftCueText>，
+              <CraftCueText kind="risk">耗 {suppressionCost(nextPlan)} 神识</CraftCueText>，
+              <CraftCueText kind="benefit">压成 {2 + (destiny?.bonusPills ?? 0)} 枚</CraftCueText>。早压未必出上品。</p>
+            <p>温炉不会炸炉。接火手炼后，原药不退，重新计时。</p>
+            {advanced && alchemyTrialUnlocked(state) && <p>遇异变丹劫，改看进度尺；务必在金窗内亲手镇焰。</p>}
+            {nextPlan.corrupted && <p>魔火或水克火会使炸炉留下淬煞废丹。</p>}
+            {hasFurnaceClone(state) && <p>分身代管时消耗本体神识压炉。</p>}
+          </JadePopover>
+        </div>
       </InkSheet>}
     </SceneFrame>
   );
