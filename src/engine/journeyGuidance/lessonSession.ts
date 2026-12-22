@@ -21,7 +21,7 @@ import { teachingVisitKey } from './teaching';
 
 type Live = GameState & {saveEpoch:number;nextLifeDoctrine?:string};
 type Guide = ReturnType<typeof createJourneyGuide>;
-type SystemLesson = SystemId | 'breath'|'breakthrough'|'contract';
+type SystemLesson = Exclude<SystemId, 'forge' | 'annals'> | 'breath'|'breakthrough'|'contract';
 export type LessonKey = SystemLesson | SingularityId;
 type Handhold = 'manualMeditate'|'unlockMeridian'|'settleInk'|'chooseLoadoutAndReturn'|'attemptBreakthrough'|
  'placeCaveBuilding'|'craftPillNow'|'startArenaEncounter'|'commitOriginalAction23'|'buyBazaarSlot'|'displayCurio'|
@@ -37,7 +37,7 @@ type LessonInput = { verb:Handhold; entity?:string; floor?:number; won?:boolean 
 type Surface = {system:SystemId; mounted:boolean; disabled?:boolean; entity?:string; localOwner?:boolean};
 const isDao=(k:LessonKey):k is SingularityId=>Object.hasOwn(SINGULARITIES,k);
 const systemOf=(k:LessonKey):SystemId=>isDao(k)?SINGULARITIES[k].system:k==='breath'||k==='breakthrough'?'meridian':k==='contract'?'gear':k;
-export const lessonKeys24: readonly LessonKey[]=[...Object.keys(SYSTEM_LABELS) as SystemId[], 'breath','breakthrough','contract',...DAO_IDS];
+export const lessonKeys24: readonly LessonKey[]=[...(Object.keys(SYSTEM_LABELS) as SystemId[]).filter((k): k is Exclude<SystemId, 'forge' | 'annals'> => k !== 'forge' && k !== 'annals'), 'breath','breakthrough','contract',...DAO_IDS];
 const verbOf=(k:LessonKey):Handhold=>isDao(k)?'practiceDao':actions[k];
 const grow=(a:readonly string[],b:readonly string[],id?:string)=>id!==undefined&&!a.includes(id)&&b.includes(id);
 const gain=(a:Record<string,number>,b:Record<string,number>,id?:string)=>id!==undefined&&(b[id]??0)>(a[id]??0);

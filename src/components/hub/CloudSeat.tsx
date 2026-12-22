@@ -27,7 +27,7 @@ export const landscapes = [
 ] as const;
 
 export const MountainAir = memo(function MountainAir({ rank, stage }: {rank:number; stage:number}) {
-  const [hidden, setHidden] = useState(document.hidden);
+  const [hidden, setHidden] = useState(typeof document !== 'undefined' ? document.hidden : false);
   const previous = useRef({ rank, stage });
   const [dawn, setDawn] = useState(0);
   useEffect(() => {

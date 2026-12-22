@@ -47,6 +47,8 @@ export const SCENE_ART: Record<SystemId | 'ascension', string> = {
   refining: '/art/scene-alchemy.webp',
   market: '/art/scene-market.webp',
   gear: '/art/scene-market.webp',
+  forge: '/art/scene-alchemy.webp',
+  annals: '/art/scene-sanctuary.webp',
   talents: '/art/spirit/sky.webp',
   laws: '/art/scene-astral.webp',
   codex: '/art/scene-astral.webp',

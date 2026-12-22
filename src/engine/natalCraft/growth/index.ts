@@ -6,7 +6,8 @@ import { currentSmith,forgeRoll,hashFurnace } from './smith'
 import { mark27,robeHit27 } from '../../treasures27/aspect'
 import { body23,newOriginal,projectLifetime,readLifetime,resolveOriginal } from '../lifetime/core'
 import type { Original23,Lifetime23 } from '../lifetime/types'
-import { trainingPrice24, qualityWays24, smithPrice24 } from './training'
+import { trainingPrice24, qualityWays24, smithPrice24, enhanceCapFor, enhanceBonusFor, enhanceStepDelta, MAX_ENHANCE_LEVEL } from './training'
+export { enhanceCapFor, enhanceBonusFor, enhanceStepDelta, MAX_ENHANCE_LEVEL }
 import { gearReforgeUnlocked } from '../../progressionUnlocks'
 import { bindSwordSpirit } from '../../swordDaoEngine'
 import { SWORD_SPIRITS,type SwordSpiritId } from '../../../data/swordDao'
@@ -193,7 +194,7 @@ export function applyGrowth(s:GameState,cmd:GrowthCommand):Result {
  switch(cmd.kind){
   case 'enhance':
    field='enhance';value=(o.enhance??0)+1
-   if(value>5)return reject('enhance-cap')
+   if(value>enhanceCapFor(o,s))return reject('enhance-cap')
    Object.assign(cost,trainingPrice24('enhance',value));break
   case 'star':case 'allocate-star':
    field='stars';value=o.stars+1

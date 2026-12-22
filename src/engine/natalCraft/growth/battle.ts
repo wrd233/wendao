@@ -4,6 +4,7 @@ import { RELIC_MAP } from '../../../data/relicsAndTechniques'
 import type { GameState } from '../../../types/game'
 import { gearSlots } from '../../gearSetEngine'
 import { activePracticeTrial } from '../../trialEngine'
+import { enhanceBonusFor } from './training'
 import { temper25 } from './temper'
 import { aspect27 } from '../../treasures27/aspect'
 import { body23 } from '../lifetime/core'
@@ -59,7 +60,7 @@ export function readGrowthBattle(s:GameState):GrowthBattle {
 export function originalMaturity(s:GameState) {
  let edge=0,ward=0,opening=0,answer=0
  if(s[K_relicLifetime])for(const o of worn(s)){
-  const value=(o.enhance??0)*.018+(o.quality??0)*.07
+  const value=enhanceBonusFor(o.enhance??0)+(o.quality??0)*.07
   const slot=RELIC_MAP[o[K_species]].slot,personal=temper25(slot,o)
   if(slot==='armor'){ward+=value;answer=Math.max(answer,personal)}
   else {edge+=value;opening=Math.max(opening,personal)}

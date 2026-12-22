@@ -22,12 +22,13 @@ import { canBeginRefining } from '../refiningEngine';
 import { schoolAdmission } from '../schoolEngine';
 import { sectFoundingCost } from '../sectEngine';
 import { talentUnlockStatus } from '../talentEngine';
+import { equipmentDisclosure } from '../equipmentDisclosure';
 import { matchesTeachingVisit, teachingObservations, type NativeLesson, type TeachingVisit } from './teaching';
 
 /** Handles for the EXISTING local handholds. Meta only: never load a scene, training
  * bundle or a companion ledger from the home screen. An entry here is not a write permission. */
 const LOCAL = {
-  meridian: ['meridian-trial'], combat: [], gear: ['sword-deck'], cave: ['valley-defense'],
+  meridian: ['meridian-trial'], combat: [], gear: ['sword-deck'], forge: [], annals: [], cave: ['valley-defense'],
   market: ['appraisal-table'], codex: [], arena: [], alchemy: [], talents: ['star-observatory'],
   school: [], clones: [], prestige: ['ferry-practice'], sect: ['sect-march'], refining: [], laws: [],
 } as const satisfies Record<SystemId, readonly NativeLesson[]>;
@@ -77,10 +78,14 @@ function useful(s: GameState, id: SystemId): Opportunity | null {
         canBeginRefining(s, k, t, 'stones') || canBeginRefining(s, k, t, 'karma')));
       return relic ? { action: 'preview-refining', id: relic } : null;
     }
+    case 'forge': return s.unlockedSystems.includes('forge') || equipmentDisclosure(s).showForgeHall ? { action: 'compare-relic' } : null;
+    case 'annals': return s.unlockedSystems.includes('annals') || equipmentDisclosure(s).showAnnalsHall ? { action: 'compare-relic' } : null;
     case 'laws': {
       const law = nextWeavableLaw(s);
       return law ? { action: 'inspect-law', id: law.id } : null;
     }
+    default:
+      return null;
   }
 }
 
@@ -100,7 +105,7 @@ function entry(s: GameState, id: SystemId) {
   } as const;
 }
 
-const SYSTEMS = Object.keys(SYSTEM_LABELS) as SystemId[];
+const SYSTEMS = (Object.keys(SYSTEM_LABELS) as SystemId[]).filter((k) => k !== 'forge' && k !== 'annals');
 export const teachingSystems: readonly SystemId[] = SYSTEMS;
 const playerBusy = (s: GameState) => !!(s.tribulation || s.tribulationResult || s.ascensionTrial || s.ascensionResult ||
   s.refiningTrial || s.refiningResult || s.realmCelebration || s.pendingOfflineSummary || s.pendingDestinyChoices.length);

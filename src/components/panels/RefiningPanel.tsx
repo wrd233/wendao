@@ -1,24 +1,31 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Gem, Sparkles, Zap } from 'lucide-react';
+import { BookOpen, Gem, Lock, Sparkles, Unlock, Zap } from 'lucide-react';
 import { REALMS } from '../../data/realms';
 import { INSCRIPTIONS, INSCRIPTION_MAP, REFINING_TIERS, REFINING_TIER_MAP } from '../../data/refining';
+import { REFORGE_AFFIXES, REFORGE_GRADES, affixValue } from '../../data/gearDepth';
+import { SWORD_SPIRITS, type SwordSpiritId } from '../../data/swordDao';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { inscriptionMechanism } from '../../engine/gearMechanisms';
 import { InscriptionSignature } from './tower/BuildRibbon';
+import { canLockAffix, immortalReforgeQuote, reforgeCost } from '../../engine/gearDepthEngine';
+import { gearReforgeUnlocked } from '../../engine/progressionUnlocks';
 import { relicSpiritLevel } from '../../engine/progressionEngine';
 import { canBeginRefining, refiningCosts, type RefiningPayment } from '../../engine/refiningEngine';
+import { CURRENCY_LOOPS } from '../../engine/equipmentDisclosure';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { formatNumber } from '../../utils/format';
 import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
-import { JadePopover } from '../gameUi';
+import { ActionForgeButton, JadePopover } from '../gameUi';
+import { ItemMark } from '../ItemMark';
 import { InkGlyph, relicGlyph } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
 
 export function RefiningPanel() {
   const state = useGameStore();
   const { sheet, openSheet, closeSheet } = useSceneUi();
+  const [hallTab, setHallTab] = useState<'inscribe' | 'reforge' | 'spirit'>('inscribe');
   const [forge, setForge] = useState<typeof import('../swordDeck/refiningEmber')>();
   const [lostSlip, setLostSlip] = useState(false);
   const [selected, setSelected] = useState('');
@@ -29,6 +36,14 @@ export function RefiningPanel() {
   const original = state.relicInscriptions[relicId];
   const spiritLevel = relicSpiritLevel(state.relicSpiritExp[relicId] ?? 0);
   const cost = refiningCosts(state, tier);
+  const affixes = state.relicAffixes[relicId];
+  const pendingRoll = state.pendingRelicRoll?.relicId === relicId ? state.pendingRelicRoll.affixes : null;
+  const reforgeUnlocked = !!relic && gearReforgeUnlocked(state, relicId);
+  const washPrice = relic && reforgeUnlocked ? reforgeCost(relicId, state) : null;
+  const immortalWash = washPrice ? immortalReforgeQuote(state) : null;
+  const lockAllowed = !!relic && canLockAffix(state, relicId);
+  const lockedIdx = state.relicLockedAffix[relicId];
+  const boundSpirit = state.boundSwordSpirits[relicId];
   // Load the companion with the altar, never on the mountain. A delayed
   // module may enable a button; only a new, live click can spend anything.
   useEffect(() => {
@@ -56,28 +71,83 @@ export function RefiningPanel() {
   return (
     <SceneFrame
       variant="refining"
-      title="引雷台"
+      title="铭纹殿"
       status={
-        <span className="ink-tag ink-tag-violet">
-          <Zap size={14} aria-hidden="true" />已淬 {Object.keys(state.relicInscriptions).length}
-          {lostSlip ? ' · 剑匣未能留印' : embers > 0 ? ' · 劫雷余烬 ' + embers : ''}
-        </span>
+        <div className="workshop-currencies num-tabular">
+          <span className="ink-tag ink-tag-violet">
+            <Zap size={14} aria-hidden="true" />已淬 {Object.keys(state.relicInscriptions).length}
+            {lostSlip ? ' · 剑匣未能留印' : embers > 0 ? ' · 劫雷余烬 ' + embers : ''}
+          </span>
+          {(state.reforgeStones ?? 0) > 0 && (
+            <JadePopover
+              title="洗练石 · 来源与用途"
+              trigger={
+                <span className="workshop-currency-pill">
+                  <ItemMark id="reforgeStones" size={14} />
+                  洗练石 {formatNumber(state.reforgeStones)}
+                </span>
+              }
+            >
+              <p>{CURRENCY_LOOPS.reforgeStones?.oneLiner}</p>
+            </JadePopover>
+          )}
+        </div>
       }
       tools={
-        <>
-          <button type="button" className="ink-action" onClick={() => openSheet('refining:tiers')}>
-            <Zap size={15} aria-hidden="true" />{tier.name}
+        hallTab === 'inscribe' ? (
+          <>
+            <button type="button" className="ink-action" onClick={() => openSheet('refining:tiers')}>
+              <Zap size={15} aria-hidden="true" />{tier.name}
+            </button>
+            <button type="button" className="ink-action" onClick={() => openSheet('refining:affixes')}>
+              <BookOpen size={15} aria-hidden="true" />十二铭文
+            </button>
+            <button type="button" className="ink-primary" disabled={!relic} onClick={() => openSheet('refining:payment')}>
+              <Zap size={15} aria-hidden="true" />引雷淬宝
+            </button>
+          </>
+        ) : (
+          <button type="button" className="ink-action" onClick={() => openSheet('refining:relics')}>
+            换一件法宝
           </button>
-          <button type="button" className="ink-action" onClick={() => openSheet('refining:affixes')}>
-            <BookOpen size={15} aria-hidden="true" />十二铭文
-          </button>
-          <button type="button" className="ink-primary" disabled={!relic} onClick={() => openSheet('refining:payment')}>
-            <Zap size={15} aria-hidden="true" />引雷淬宝
-          </button>
-        </>
+        )
       }
     >
-      <div className="relic-altar gf-altar">
+      <div className="workshop-stage">
+        <div className="workshop-header-bar">
+          <div className="ui-tabs" role="tablist" aria-label="铭纹殿三重玄法">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={hallTab === 'inscribe'}
+              aria-pressed={hallTab === 'inscribe'}
+              onClick={() => setHallTab('inscribe')}
+            >
+              <Zap size={14} aria-hidden="true" />引雷淬纹
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={hallTab === 'reforge'}
+              aria-pressed={hallTab === 'reforge'}
+              onClick={() => setHallTab('reforge')}
+            >
+              <Sparkles size={14} aria-hidden="true" />词条洗练
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={hallTab === 'spirit'}
+              aria-pressed={hallTab === 'spirit'}
+              onClick={() => setHallTab('spirit')}
+            >
+              <Gem size={14} aria-hidden="true" />器灵共鸣
+            </button>
+          </div>
+        </div>
+
+        {hallTab === 'inscribe' && (
+        <div className="relic-altar gf-altar">
         <svg className="altar-orbit" viewBox="0 0 320 240" aria-hidden="true">
           <ellipse cx="160" cy="173" rx="146" ry="50" fill="#9580af" fillOpacity=".09" stroke="#aa8ebc" strokeOpacity=".31" strokeDasharray="2 6" />
           <ellipse cx="160" cy="172" rx="120" ry="34" fill="#161926" fillOpacity=".73" stroke="#e0c5f8" strokeOpacity=".25" />
@@ -105,6 +175,140 @@ export function RefiningPanel() {
           </button>
         ) : (
           <span className="scene-empty">尚无承雷法宝</span>
+        )}
+        </div>
+        )}
+
+        {hallTab === 'reforge' && (
+          <div className="workshop-content" data-local-scroll>
+            {relic ? (
+              <div className="workshop-card">
+                <div className="workshop-card-head">
+                  <h4>{relic.name} · 双词条洗练</h4>
+                  <button type="button" className="ink-action" onClick={() => openSheet('refining:relics')}>换一件法宝</button>
+                </div>
+                {!reforgeUnlocked ? (
+                  <p>需踏入金丹期或将法宝立为本命，方可开启词条洗练。</p>
+                ) : (
+                  <>
+                    <div className="workshop-affix-grid">
+                      {(affixes ?? []).map((affix, idx) => {
+                        const def = REFORGE_AFFIXES[affix.id];
+                        const isLocked = lockedIdx === idx;
+                        return (
+                          <div key={idx} className={`workshop-affix-card ${isLocked ? 'is-locked' : ''}`}>
+                            <div className="workshop-row-meta">
+                              <strong>{def.name} · {REFORGE_GRADES[affix.grade].name}</strong>
+                              <small>{affixValue(affix)}</small>
+                            </div>
+                            {lockAllowed && (
+                              <button
+                                type="button"
+                                className="ink-action"
+                                aria-label={isLocked ? '解锁词条' : '锁定词条'}
+                                onClick={() => state.toggleLockAffix(relicId, idx as 0 | 1)}
+                              >
+                                {isLocked ? <Lock size={14} aria-hidden="true" /> : <Unlock size={14} aria-hidden="true" />}
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                      {!affixes && <p>尚未洗练词条，首次洗练可随机觉醒两条词条。</p>}
+                    </div>
+
+                    {pendingRoll ? (
+                      <div className="workshop-card">
+                        <div className="workshop-card-head">
+                          <h4>新词条预览（尚未覆盖）</h4>
+                        </div>
+                        <div className="workshop-affix-grid">
+                          {pendingRoll.map((a, idx) => (
+                            <div key={idx} className="workshop-affix-card">
+                              <div className="workshop-row-meta">
+                                <strong>{REFORGE_AFFIXES[a.id].name} · {REFORGE_GRADES[a.grade].name}</strong>
+                                <small>{affixValue(a)}</small>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="ui-bar">
+                          <ActionForgeButton tone="jade" onClick={() => state.settleRelicReforge(false)}>保留原词条</ActionForgeButton>
+                          <ActionForgeButton tone="gold" onClick={() => state.settleRelicReforge(true)}>采用新词条</ActionForgeButton>
+                        </div>
+                      </div>
+                    ) : washPrice && (
+                      <div className="ui-bar">
+                        <ActionForgeButton
+                          tone="gold"
+                          disabled={state.spiritStones < washPrice.stones || state.spirit < washPrice.spirit}
+                          cost={`灵石 ${formatNumber(washPrice.stones)} · 神识 ${formatNumber(washPrice.spirit)}`}
+                          onClick={() => state.rollRelicReforge(relicId, false)}
+                        >
+                          普通洗练
+                        </ActionForgeButton>
+                        {(state.reforgeStones ?? 0) > 0 && (
+                          <ActionForgeButton
+                            tone="jade"
+                            disabled={state.spiritStones < washPrice.stones || state.spirit < washPrice.spirit}
+                            cost="洗练石 ×1"
+                            onClick={() => state.rollRelicReforge(relicId, true)}
+                          >
+                            灵石精洗
+                          </ActionForgeButton>
+                        )}
+                        {immortalWash && immortalWash.left > 0 && (
+                          <ActionForgeButton
+                            tone="gold"
+                            onClick={() => state.rollRelicReforge(relicId, 'immortal')}
+                          >
+                            仙品洗练
+                          </ActionForgeButton>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            ) : <p className="scene-empty">尚无可洗练法宝</p>}
+          </div>
+        )}
+
+        {hallTab === 'spirit' && (
+          <div className="workshop-content" data-local-scroll>
+            {relic ? (
+              <div className="workshop-card">
+                <div className="workshop-card-head">
+                  <h4>{relic.name} · 器灵共鸣</h4>
+                  <span className="ink-tag num-tabular">器灵 {spiritLevel} 阶 · 修为 {formatNumber(state.relicSpiritExp[relicId] ?? 0)}</span>
+                </div>
+                <p>携法宝入塔出战，器灵修为随之增长，并可在此为法宝结契剑灵激活专属战技共鸣。</p>
+                <div className="workshop-list">
+                  {(Object.keys(SWORD_SPIRITS) as SwordSpiritId[]).map((sid) => {
+                    const sp = SWORD_SPIRITS[sid];
+                    const tamed = state.tamedSwordSpirits.includes(sid);
+                    const active = boundSpirit === sid;
+                    return (
+                      <div key={sid} className="workshop-row">
+                        <div className="workshop-row-meta">
+                          <strong>{sp.name}{active ? ' · 已共鸣' : ''}</strong>
+                          <small>{sp.description}</small>
+                        </div>
+                        <button
+                          type="button"
+                          className={active ? 'ink-primary' : 'ink-action'}
+                          disabled={!tamed && !active}
+                          onClick={() => state.bindSwordSpirit(relicId, active ? null : sid)}
+                        >
+                          {active ? '解契' : tamed ? '共鸣' : '未驯服'}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : <p className="scene-empty">尚无法宝</p>}
+          </div>
         )}
       </div>
 

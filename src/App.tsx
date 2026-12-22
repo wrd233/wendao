@@ -519,6 +519,8 @@ function GameApp() {
                 {activeView === 'combat' && <panels.combat suspended={!!sheet || showSave || blocking} challenge={towerChallenge} onChallengeStart={clearTowerChallenge} />}
                 {activeView === 'cave' && <panels.cave />}
                 {activeView === 'gear' && <panels.gear />}
+                {activeView === 'forge' && <panels.forge />}
+                {activeView === 'annals' && <panels.annals />}
                 {activeView === 'alchemy' && <panels.alchemy />}
                 {activeView === 'codex' && <panels.codex />}
                 {activeView === 'clones' && <panels.clones />}

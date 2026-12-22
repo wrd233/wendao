@@ -1,3 +1,4 @@
+import { equipmentDisclosure } from '../engine/equipmentDisclosure';
 import { K_bestTowerWave, K_lastSavedAt, K_saveEpoch, K_spiritStones } from '../engine/natalCraft/sharedKeys';
 import { afterDissolution, clearPlannedGift, markSignatures, towerFinds } from '../engine/chronicle/livesCarry';
 import { readGameBackup } from '../engine/historicalSave';
@@ -903,7 +904,14 @@ const store = create<Session>((set, get) => {
   },
 
   setActiveTab: (tab) => {
-    if (get().unlockedSystems.includes(tab)) set({ activeTab: tab });
+    const state = get();
+    const d = equipmentDisclosure(state);
+    const allowed =
+      state.unlockedSystems.includes(tab) ||
+      (tab === 'forge' && d.showForgeHall) ||
+      (tab === 'refining' && d.showInscribeHall) ||
+      (tab === 'annals' && d.showAnnalsHall);
+    if (allowed) set({ activeTab: tab });
   },
 
   unlockTalent: (nodeId) => {

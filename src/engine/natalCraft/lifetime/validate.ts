@@ -61,7 +61,7 @@ export function validLifetime23(s:GameState){
     (o[K_phase]===V_absent)!==(o[K_holder]===null)||(!o[K_owner][K_startsWith]('pupil:')&&o[K_owner]!=='self')||
     (o[K_owner]!=='self'&&o[K_holder]!==null&&o[K_owner]!==o[K_holder])||o[K_owner][K_startsWith]('pupil:')&&!pupils.some(p=>'pupil:'+p.id===o[K_owner]&&p.gift?.id===o[K_species]&&(p.gift[K_originalId]??'gift:'+p.gift.uid)===o.id)||
     !nat(o.used)||!nat(o[K_stars],1,5)||!nat(o.refine,0,10)||!nat(o.forge,0,3)||!Number_isFinite(o[K_spirit])||o[K_spirit]<0||
-    !optionalNat(o.enhance,5)||!optionalNat(o.quality,({rare:3,epic:2,[K_mythic]:1})[RELIC_MAP[o[K_species]][K_rarity]])||!optionalNat(o.lockedAffix,1)||
+    !optionalNat(o.enhance,200)||!optionalNat(o.quality,({rare:3,epic:2,[K_mythic]:1})[RELIC_MAP[o[K_species]][K_rarity]])||!optionalNat(o.lockedAffix,1)||
     [o.bonded,o.locked,o.guardedNine,o[K_carryWitness]].some(v=>v!==undefined&&v!==true)||(o.name!==undefined&&!str(o.name,64))||
     (o[K_inscription]&&(!Object_hasOwn(INSCRIPTION_MAP,o[K_inscription].id)||!Object_hasOwn(REFINING_TIER_MAP,o[K_inscription].tierId)))||
     (o[K_swordSpirit]&&!Object_hasOwn(SWORD_SPIRITS,o[K_swordSpirit]))||

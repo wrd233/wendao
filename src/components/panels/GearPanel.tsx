@@ -9,6 +9,7 @@ import { BuildRibbon, firstTry, MechanismChange, MechanismDetails, RelicSignatur
 import { Armament } from '../visuals/Armament';
 import { SwordArtsSheet } from './SwordArtsSheet';
 import { swordDisclosure } from '../../engine/cultivationDisclosure';
+import { equipmentDisclosure } from '../../engine/equipmentDisclosure';
 import { RichRuleText } from '../glossary/RichRuleText';
 import { SINK_CURVES } from '../../data/balance';
 import { sinkLevelCost } from '../../engine/sinkEngine';
@@ -16,7 +17,7 @@ import { LevelSinkSheet } from '../layout/RetreatActions';
 import { DaoGate } from '../layout/SingularityEntry';
 import { COMBAT_FORMS, relicCombatForm, resolveCombatForm } from '../../engine/combat/combatForm';
 import { gearCombosUnlocked, gearRefiningUnlocked, gearReforgeUnlocked, gearFourPiecesUnlocked, natalSlotUnlocked } from '../../engine/progressionUnlocks';
-import { lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { BookOpen, Compass, Eye, Flame, Gem, Lock, Plus, ScrollText, Sparkles, Sword, Unlock, Zap } from 'lucide-react';
 import { MAX_ITEM_REFINE, MAX_ITEM_STARS, TECHNIQUE_TREASURE_RARITIES } from '../../data/gacha';
 import {
@@ -185,18 +186,14 @@ function GearDisclosure({ className, label, children, reveal = false }: {
   return reveal ? <>{children}</> : <JadePopover title={label} className={className}>{children}</JadePopover>;
 }
 
-const SwordPractice = lazy(() => import('../swordDeck/SwordDeck'));
-
 export function GearPanel() {
-  const [practice, setPractice] = useState(false);
   const state = useGameStore();
-  const { sheet, guide, openSheet, closeSheet, back, navigateTo } = useSceneUi();
+  const { sheet, guide, openSheet, closeSheet, navigateTo } = useSceneUi();
   useEffect(()=>{ journey.beginNavigation()('gear',guide?'guide':'chosen'); },[]);
   const disclosure = swordDisclosure(state);
+  const equipDisc = equipmentDisclosure(state);
   const seals = mechanismSummary(state);
   const suggestion = sheet === 'gear:seals' && !seals.stamps.length ? firstTry(state) : undefined;
-  const canClimb = state.unlockedSystems.includes('combat');
-  const climb = () => back?.label === '挑战' ? back.restore() : navigateTo('combat');
   const [tab, setTab] = useState<'relic' | 'technique'>('relic');
   const [libraryOpen, setLibraryOpen] = useState(!!state.trackedGearSetId);
   const incoming = useOpening().inspectId;
@@ -223,8 +220,8 @@ export function GearPanel() {
   const cave = evaluateGameCave(state);
   const reserves = <span className="gf-stock num-tabular">
     <span><Gem size={13} aria-label="灵石" />{formatNumber(state.spiritStones)}</span>
-    <span><Flame size={13} aria-hidden="true" />器魄 {formatNumber(state.relicEssence ?? 0)}</span>
-    <span>剑池 {cave.swordPoolCount}</span>
+    {equipDisc.showEssenceCurrency && <span><Flame size={13} aria-hidden="true" />器魄 {formatNumber(state.relicEssence ?? 0)}</span>}
+    {cave.swordPoolCount > 0 && <span>剑池 {cave.swordPoolCount}</span>}
   </span>;
   const focusSummary = sheet === 'gear:seals' ? gearFocusSummary(state) : null;
   const openSlots = gearSlots(state, state.trials.completed);
@@ -353,16 +350,13 @@ export function GearPanel() {
   const canUpgradeVault = state.realmIndex >= SINK_CURVES.swordVault.realm &&
     Number.isSafeInteger(vaultCost) && (state.relicEssence ?? 0) >= vaultCost;
 
+  const showLibraryToggle = hasWeapon && (equipDisc.showTechniques || state.ownedRelics.length > 1 || libraryOpen);
+  const showBuildRibbon = state.realmIndex >= 2 || state.equippedRelics.length > 1 || state.equippedTechniques.length > 1;
   const tools = (
         <>
-          {(state.realmIndex >= 2 || disclosure.arts) && <button type="button" className="ink-action"
-            data-quick-sword="" onClick={() => setPractice(true)}>问剑牌局</button>}
-          {practice && <Suspense fallback={<span>临水拂剑…</span>}>
-            <SwordPractice key={state.saveEpoch} mode="tomb" startTutorial onExit={() => setPractice(false)} />
-          </Suspense>}
           {disclosure.arts && <button type="button" className="ink-action" data-sword-entry=""
             onClick={() => openSheet('gear:sword-arts')}><Sword size={15} aria-hidden="true"/>剑道修习</button>}
-          {hasWeapon && <button className="ink-action" data-gear="library" onClick={() => setLibraryOpen(hall)}>{hall ? '换装与功法' : '看主兵'}</button>}
+          {showLibraryToggle && <button className="ink-action" data-gear="library" onClick={() => setLibraryOpen(hall)}>{hall ? '功法与图录' : '看主兵'}</button>}
           {!hall && <>
           {(state.realmIndex >= 3 || vaultLevel > 0 || guide?.anchor === 'sword-vault-sink') && (
             <button
@@ -376,20 +370,8 @@ export function GearPanel() {
               {canUpgradeVault && <span className="sink-ready-dot is-gold" aria-hidden="true" />}
             </button>
           )}
-          {setAndRefineUnlocked && (
-            <button
-              type="button"
-              className={`ink-action gear-bulk-dissolve ${minorRelics.length > 0 ? 'has-minor-relics' : ''}`}
-              disabled={minorRelics.length === 0}
-              aria-label={minorRelics.length > 0 ? `一键炼魄 ${minorRelics.length} 件闲置凡/灵器` : '暂无可炼魄闲置凡/灵器'}
-              onClick={() => openSheet('gear:dissolve-idle')}
-            >
-              <Flame size={14} aria-hidden="true" />
-              {minorRelics.length > 0 ? `炼魄 (${minorRelics.length})` : '炼魄'}
-            </button>
-          )}
           {pendingRoll && (
-            <button className="ink-action" onClick={() => openSheet(`gear:relic:${pendingRoll.relicId}`)}>
+            <button className="ink-action" onClick={() => navigateTo('refining')}>
               待定洗练
             </button>
           )}
@@ -404,9 +386,9 @@ export function GearPanel() {
             </button>
           )}
           </>}
-          <button className="ink-action" onClick={() => openSheet('gear:ledger')}>
+          {equipDisc.showCombatLedger && <button className="ink-action" onClick={() => openSheet('gear:ledger')}>
             <ScrollText size={15} aria-hidden="true" />战力明细
-          </button>
+          </button>}
         </>
   );
   return (
@@ -419,16 +401,17 @@ export function GearPanel() {
       }
     >
       <div className="gf-scene">
-        <div className="gf-row">
-          {hall && <div className="armory-tools" data-local-scroll>{tools}</div>}
-          <BuildRibbon summary={seals} onRead={() => openSheet('gear:seals')} attire={{
-            form: formName,
-            set: featured?.two ? SET_SHORT_NAME[featured.id] + '·' + featured.count + '件' : undefined,
-            combo: combos[0]?.name,
-          }}/>
-          {!hall && canClimb && <button type="button" className="ink-primary" data-gear="climb" onClick={climb}>入塔试剑</button>}
-        </div>
-      {hall ? <WeaponHall inspect={inspect} climb={climb}/> : <div className="gear-stage">
+        {(showBuildRibbon || showLibraryToggle || equipDisc.showCombatLedger || disclosure.arts) && (
+          <div className="gf-row">
+            {hall && <div className="armory-tools" data-local-scroll>{tools}</div>}
+            {showBuildRibbon && <BuildRibbon summary={seals} onRead={() => openSheet('gear:seals')} attire={{
+              form: formName,
+              set: featured?.two ? SET_SHORT_NAME[featured.id] + '·' + featured.count + '件' : undefined,
+              combo: combos[0]?.name,
+            }}/>}
+          </div>
+        )}
+      {hall ? <WeaponHall inspect={inspect}/> : <div className="gear-stage">
         <div className="gear-loadout-zone">
           <div className="loadout-rack gear-v6-rack" aria-label="当前装配">
             <div
@@ -639,8 +622,8 @@ export function GearPanel() {
           <MechanismDetails summary={seals}/>
           {disclosure.inscriptions && (
             state.unlockedSystems.includes('refining')
-              ? <button type="button" className="ink-action" onClick={() => navigateTo('refining')}>去引雷台选器刻铭</button>
-              : <p>化神后可去引雷台刻铭。</p>
+              ? <button type="button" className="ink-action" onClick={() => navigateTo('refining')}>去铭纹殿选器刻铭</button>
+              : <p>化神后可去铭纹殿刻铭。</p>
           )}
           {disclosure.natal && !natalSlotUnlocked(state) && <DaoGate id="gear_soul" tier={4}/>}
           <div className="gf-reserves">{reserves}</div>
@@ -666,9 +649,6 @@ export function GearPanel() {
               <Compass size={13} aria-hidden="true" />
               <span>{focusSummary.label}</span>
             </p>
-          </div>}
-          {canClimb && <div className="sheet-actions">
-            <button type="button" className="ink-primary" data-gear="from-seals" onClick={climb}>入塔试剑</button>
           </div>}
         </InkSheet>
       )}
@@ -791,7 +771,6 @@ export function GearPanel() {
               <div className="sheet-actions">
                 {battlePreview?.status === 'ready' && <TrialReading view={battlePreview}/>}
                 {(trial.message || natalTrial.message) && <p role="alert">{trial.message || natalTrial.message}</p>}
-                {equippedSlot && canClimb && <button type="button" className="ink-primary" data-gear="from-relic" onClick={climb}>入塔试剑</button>}
                 {equippedSlot ? (
                   <button
                     type="button"

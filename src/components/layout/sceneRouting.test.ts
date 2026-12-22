@@ -110,7 +110,7 @@ describe('一屏场景与聚光灯', () => {
 
   it('全 15 场景速查结构与道途线索白话解签均完整', () => {
     const allSystems: SystemId[] = [
-      'meridian', 'combat', 'arena', 'cave', 'alchemy', 'market', 'gear',
+      'meridian', 'combat', 'arena', 'cave', 'alchemy', 'market', 'gear', 'forge', 'annals',
       'clones', 'sect', 'refining', 'codex', 'prestige', 'laws', 'talents', 'school',
     ];
     expect(Object.keys(SCENE_LORE).sort()).toEqual([...allSystems].sort());

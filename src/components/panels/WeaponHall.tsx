@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { useWorldStore } from '../../store/worldStore';
 const Stage = lazy(() => import('../relic/Stage'));
-export function WeaponHall(props: { inspect: (id: string) => void; climb: () => void }) {
+export function WeaponHall(props: { inspect?: (id: string) => void; climb?: () => void }) {
   const epoch = useWorldStore((s) => s.saveEpoch);
   return (
     <Suspense fallback={<p role="status">正在开阁…</p>}>

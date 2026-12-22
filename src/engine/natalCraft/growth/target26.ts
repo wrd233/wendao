@@ -6,6 +6,7 @@ import { relicKey, resolveGearMechanisms } from '../../towerInk/attunement'
 import { body23, readLifetime } from '../lifetime/core'
 import { originalMaturity, wornOriginals23 } from './battle'
 import { combineTemper26 } from './temper'
+import { enhanceCapFor } from './training'
 import type { GrowthCommand, GrowthReceipt, GrowthResult26 } from './index'
 
 export type TargetTraining26 = {
@@ -39,7 +40,7 @@ export function trainTo26(s:GameState,cmd:TargetTraining26,step:(s:GameState,c:G
  const book=readLifetime(s),o=book.items.find(x=>x.id===cmd.objectId)
  if(!o||!body23(o)||o.species!==o.form)return reject('not-your-current-body')
  const from=cmd.axis==='star'?o.stars:cmd.axis==='refine'?o.refine:o.enhance??0
- const cap=cmd.axis==='refine'?MAX_ITEM_REFINE:cmd.axis==='star'?MAX_ITEM_STARS:5
+ const cap=cmd.axis==='refine'?MAX_ITEM_REFINE:cmd.axis==='star'?MAX_ITEM_STARS:enhanceCapFor(o,s)
  if(cmd.to<=from||cmd.to>cap)return reject('invalid-target')
  const before=cmd.goal==='own'?from:valueOf(s,o.id,cmd.goal)
  if(before===null)return reject('not-an-active-channel')

@@ -152,14 +152,27 @@
 .summit-inhale path:nth-child(3) { animation-delay:.18s; stroke-width:.8; }
 @keyframes qi-thread { from {stroke-dashoffset:.36} to {stroke-dashoffset:-1} }
 .hub-mountain .peak { width:min(16vmin,148px); mask-image:linear-gradient(#000 63%,transparent); }
-.hub-mountain .hub-landmark span { margin-top:-24%; }
+.hub-mountain .hub-landmark:not(.peak-workshop) span { margin-top:-24%; }
+.hub-mountain .peak-workshop {
+  padding: 6px 12px;
+  gap: 6px;
+  border: 1px solid rgba(229, 185, 92, 0.34);
+  border-radius: 999px;
+  background: rgba(14, 21, 27, 0.78);
+  color: #f0dfb8;
+  backdrop-filter: blur(6px);
+}
+.hub-mountain .peak-workshop span { margin-top: 0; }
 .hub-mountain .hub-float-layer { top:-5%; }
 .hub-mountain .hub-float-text { background:#07151cbe; padding:3px 9px; border-radius:1em; transform:translateX(-50%); }
 .hub-mountain:has(.mountain-air[data-paused=true]) * { animation-play-state:paused!important; }
 @media(max-width:44rem) {
   .hub-mountain { --seat:min(57vw,31dvh); --seat-y:45%; }
   .hub-mountain .peak { width:min(21vw,11dvh); }
-  .hub-mountain .hub-landmark { left:13%; }
+  .hub-mountain .hub-landmark:not(.peak-workshop) { left:13%; }
+  .hub-mountain .peak-workshop[data-hub-entry='forge'] { left: 20%; top: 62%; }
+  .hub-mountain .peak-workshop[data-hub-entry='refining'] { left: 81%; top: 33%; }
+  .hub-mountain .peak-workshop[data-hub-entry='annals'] { left: 20%; top: 28%; }
   .hub-mountain .peak-combat,.hub-mountain .peak-gear { left:87%; }
   .summit-stone { width:max(142vw,78dvh); }
   .cloud-bank { width:116%; }

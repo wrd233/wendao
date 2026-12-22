@@ -23,12 +23,23 @@ const STEP_NUMS = ['壹', '贰', '叁'] as const;
 type Lesson = readonly [first: string, second: string, third: string, ...tips: string[]];
 const LESSONS: Record<SceneIntroId, Lesson> = {
   gear: [
-    '点【温养】，看强化一重需要多少灵石。',
-    '按印记选另一件，点【试穿】看谁会被换下。',
-    '先同敌试战，满意再确认。',
-    '点【器传】可题名。其他装备和招式在【换装与功法】里。',
-    '筑基后，带它实战，再点【立契】。同渡后回阁看雷痕。',
-    '闲置兵器可炼成器魄，用来养本命。图鉴记录还在。'
+    '点下方行囊格对比攻势，点【换上此兵】即可佩戴。',
+    '消耗灵石点击【强化】，每星解锁 20 级强化。',
+    '强化满重后主钮自动变为【升星突破】，跨入下一星阶。',
+    '1~5 星对应 20/40/60/80/100 级；化神期开 150 级破限，大乘/飞升开 200 级。',
+    '器魄可去仙山「铸剑炉」炼化闲置兵刃，或斩杀锁妖塔妖王所得。'
+  ],
+  forge: [
+    '在【炼魄】一键将闲置旧兵熔为「器魄」，供藏剑阁升星破限。',
+    '切【铸兵】耗灵石与灵草另铸新坯，寻觅更高先天词质。',
+    '已穿戴、已投入或锁定的兵刃自动受护，不会误炼。',
+    '筑基后可启「定向锻造」，精准追寻心仪先天词质。'
+  ],
+  annals: [
+    '在【前尘履历】回看兵刃来历、历战纪要并亲笔题名。',
+    '切【本命立契】与趁手兵刃立下道契，解锁本命祭炼。',
+    '切【传家器谱】锁定珍品防误化，筹备跨世传承。',
+    '立契需修至筑基且携该兵刃实际出战过一次。'
   ],
   meridian: [
     '点丹田【吐纳】攒灵气。',
@@ -185,6 +196,13 @@ export function SceneIntroSheet({ scene, firstVisit = false, onClose }: {
           <div className="scene-intro-vignette" aria-hidden="true" />
           <figcaption style={{ color: '#bdd0cb', fontWeight: 400, fontSize: '.84rem' }}>{lore.verse}</figcaption>
         </figure>
+      )}
+      {lore.openingLines && lore.openingLines.length > 0 && (
+        <div className="scene-intro-dialogue" role="region" aria-label={`${lore.name}引路小剧情`}>
+          {lore.openingLines.map((line, i) => (
+            <p key={i}>{line}</p>
+          ))}
+        </div>
       )}
       <ol className="scene-intro-steps" aria-label="三步上手">
         {lore.steps.map(([icon], index) => {

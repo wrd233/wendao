@@ -6,6 +6,7 @@ import type { DerivedStats } from '../types/modifiers';
 import { alchemyPrivileges, canAutoWarm, furnaceStock, warmSeconds } from './alchemyEngine';
 import type { CaveEvalSummary } from './caveGrid';
 import { alchemyFireUnlocked } from './progressionUnlocks';
+import { equipmentDisclosure } from './equipmentDisclosure';
 import { starIdleStatus } from './talentEngine';
 import { sideStoneCap } from './offlineEngine';
 import { economySideRoutes, towerAutoRates } from './towerAutoEngine';
@@ -40,7 +41,7 @@ export function specialtyInventory(state: GameState, stats: DerivedStats, cave: 
     ...(open('alchemy') ? [card('丹药', total(state.pills), [brewing, autoBrew ?
       stock.batches ? '在线温炼' : '缺灵草，无法续炉' : '不自动续炉'].filter(Boolean).join(' · '), '服用助修，备丹入战', 'alchemy',
       continuous ? (1 + Math.min(1, warm.extraYield + cave.doublePillChance)) / warmSeconds(stats.furnaceSpeed) : 0)] : []),
-    ...(open('gear') ? [card('器魄', state.relicEssence, '锁妖塔挂机与闲器炼魄', '养炼法宝、淬词缀', 'gear', tower.essence + (cave.totalStonesPerSec - cavePaid) / 80)] : []),
+    ...(equipmentDisclosure(state).showEssenceCurrency ? [card('器魄', state.relicEssence, '铸剑炉炼化闲置兵刃、首通妖王所得', '用于藏剑阁兵刃升星破限', 'gear', tower.essence + (cave.totalStonesPerSec - cavePaid) / 80)] : []),
     ...(open('talents') ? [card('悟道点', state.talentPoints, '星盘静悟与过塔', '点亮问道星印', 'talents', remaining > 0 ? 1 / interval : 0)] : []),
   ];
 }

@@ -224,7 +224,7 @@ describe('existing entrances, seven paths and explicit review', () => {
       expect(rows.filter(r => r.unlocked).map(r => r.system).sort()).toEqual([...realm.unlocksSystems].sort());
       expect(rows.filter(r => r.recommendNow).length).toBeLessThanOrEqual(1);
     }
-    expect(teachingSystems.slice().sort()).toEqual(Object.keys(SCENE_LORE).sort());
+    expect(teachingSystems.slice().sort()).toEqual(Object.keys(SCENE_LORE).filter(k => k !== 'forge' && k !== 'annals').sort());
     const gear = h.assess().systems.find(x => x.system === 'gear');
     expect(gear).toMatchObject({ unlocked: false, normalEntrance: false, alternate: 'combat:prepare' });
     const foundation = { ...get(), realmIndex: 2, unlockedSystems: REALMS[2].unlocksSystems };

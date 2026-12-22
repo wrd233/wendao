@@ -8,7 +8,7 @@ import { MAX_ITEM_REFINE,MAX_ITEM_STARS } from '../../../data/gacha'
 import { refiningCosts } from '../../refiningEngine'
 import { natalUpgradeCost,reforgeCost,namedReforgePricing24,immortalReforgeQuote } from '../../gearDepthEngine'
 import { relicSpiritLevel,RELIC_MAX_EXP } from '../../progressionEngine'
-import { trainingPrice24,qualityWays24 } from './training'
+import { trainingPrice24,qualityWays24,enhanceCapFor,enhanceBonusFor,enhanceStepDelta } from './training'
 import { readLifetime,resolveOriginal,body23 } from '../lifetime/core'
 import { originalGrade } from './index'
 
@@ -20,10 +20,10 @@ export function traditionalEconomy24(s: GameState, objectId: string) {
   Array.from({length:cap-min+1},(_,i)=>({level:i+min,...trainingPrice24(kind,i+min)}))
  const subject=namedReforgePricing24(s,o,b.contract)
  return {id:o.id,species:o.species,wearing:Object.values(b.slots).includes(o.id),bound:b.contract===o.id,
-  maturity:{channel:slot==='armor'?'ward':'edge',current:(o.enhance??0)*.018+(o.quality??0)*.07,enhancePerLevel:.018,qualityPerLevel:.07},
+  maturity:{channel:slot==='armor'?'ward':'edge',current:enhanceBonusFor(o.enhance??0)+(o.quality??0)*.07,enhancePerLevel:enhanceStepDelta((o.enhance??0)+1),qualityPerLevel:.07},
   thresholds:{nextSpiritExp:o.spirit>=RELIC_MAX_EXP?null:25*(level+1)**2,qualityWays:qualityWays24(o),qualityNeedsUse:!o.used,
-   qualityNeedsRealm:s.realmIndex<2,nextStar:o.stars<MAX_ITEM_STARS?o.stars+1:null,refineNeedsStars:o.stars<MAX_ITEM_STARS},
-  prices:{enhance:prices('enhance',1,5),star:prices('star',2,MAX_ITEM_STARS),
+   qualityNeedsRealm:s.realmIndex<2,nextStar:o.stars<MAX_ITEM_STARS?o.stars+1:null,refineNeedsStars:o.stars<MAX_ITEM_STARS,enhanceCap:enhanceCapFor(o,s)},
+  prices:{enhance:prices('enhance',1,enhanceCapFor(o,s)),star:prices('star',2,MAX_ITEM_STARS),
    refine:prices('refine',1,MAX_ITEM_REFINE),quality:prices('quality',1,3-max),
    consecration:NATAL_FORGE_TIERS.slice(1).map(t=>natalUpgradeCost({...subject,
     weaponForgeTier:{[o.species]:t.tier-1 as 0|1|2}},o.species)),

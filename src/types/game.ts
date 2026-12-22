@@ -31,6 +31,8 @@ export type SystemId =
   | 'alchemy'
   | 'market'
   | 'gear'
+  | 'forge'
+  | 'annals'
   | 'clones'
   | 'sect'
   | 'refining'

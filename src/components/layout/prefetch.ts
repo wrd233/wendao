@@ -18,6 +18,7 @@ import clones from '../../styles/scene-clones.css?url';
 import codex from '../../styles/scene-codex.css?url';
 import laws from '../../styles/scene-laws.css?url';
 import refining from '../../styles/scene-refining.css?url';
+import workshops from '../../styles/scene-workshops.css?url';
 import sect from '../../styles/scene-sect.css?url';
 import arena from '../../styles/scene-arena.css?url';
 import school from '../../styles/scene-school.css?url';
@@ -127,6 +128,8 @@ function surface<P extends object>(load: () => Promise<ComponentType<P>>, styles
 
 export const panels = {
   gear: surface(() => import('../panels/GearPanel').then(m => m.GearPanel), [gear], 'gear'),
+  forge: surface(() => import('../panels/ForgeHallPanel').then(m => m.ForgeHallPanel), [workshops], 'forge'),
+  annals: surface(() => import('../panels/AnnalsHallPanel').then(m => m.AnnalsHallPanel), [workshops], 'annals'),
   combat: surface(() => import('../panels/CombatPanel').then(m => m.CombatPanel), [combat], 'combat'),
   cave: surface(() => import('../panels/CavePanel').then(m => m.CavePanel), [cave], 'cave'),
   world: surface(() => import('../world/WorldMapStage').then(m => m.default), [], 'world'),
@@ -134,7 +137,7 @@ export const panels = {
   meridian: surface(() => import('../panels/MeridianPanel').then(m => m.MeridianPanel), [meridian], 'meridian'),
   market: surface(() => import('../panels/MarketPanel').then(m => m.MarketPanel), [market]),
   laws: surface(() => import('../panels/LawsPanel').then(m => m.LawsPanel), [laws]),
-  refining: surface(() => import('../panels/RefiningPanel').then(m => m.RefiningPanel), [refining]),
+  refining: surface(() => import('../panels/RefiningPanel').then(m => m.RefiningPanel), [refining, workshops]),
   clones: surface(() => import('../panels/ClonePanel').then(m => m.ClonePanel), [clones]),
   talents: surface(() => import('../panels/TalentsPanel').then(m => m.TalentsPanel), [talents]),
   codex: surface(() => import('../panels/CodexPanel').then(m => m.CodexPanel), [codex]),

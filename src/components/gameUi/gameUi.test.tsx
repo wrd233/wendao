@@ -20,6 +20,8 @@ import cave from '../panels/CavePanel.tsx?raw';
 import caveCampaign from '../panels/cave/Campaign.tsx?raw';
 import alchemy from '../panels/AlchemyPanel.tsx?raw';
 import refining from '../panels/RefiningPanel.tsx?raw';
+import forgeHall from '../panels/ForgeHallPanel.tsx?raw';
+import annalsHall from '../panels/AnnalsHallPanel.tsx?raw';
 import market from '../panels/MarketPanel.tsx?raw';
 import commonMarket from '../panels/market/CommonMarket.tsx?raw';
 import nightMarket from '../panels/market/NightMarket.tsx?raw';
@@ -44,6 +46,8 @@ for (const [name, source] of Object.entries({
   caveCampaign,
   alchemy,
   refining,
+  forgeHall,
+  annalsHall,
   market,
   commonMarket,
   nightMarket,

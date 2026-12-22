@@ -44,8 +44,8 @@ export function validTrail28(o:Original23,s:Moment):boolean {
   }else if(k==='setback'){
    if(v[2]!=='tower:nonvictory'||!o.used)return false
   }else if(k==='trained'){
-   const m=/^(enhance|star|refine|quality|consecrate):([0-9]):(10|[1-9])$/.exec(v[2])
-   if(!m||+m[3]!==+m[2]+1||+m[3]>({enhance:5,star:5,refine:10,quality:3,consecrate:3} as Record<string,number>)[m[1]])return false
+   const m=/^(enhance|star|refine|quality|consecrate):(0|[1-9]\d*):([1-9]\d*)$/.exec(v[2])
+   if(!m||+m[3]!==+m[2]+1||+m[3]>({enhance:200,star:5,refine:10,quality:3,consecrate:3} as Record<string,number>)[m[1]])return false
   }else return false
  }
  return true

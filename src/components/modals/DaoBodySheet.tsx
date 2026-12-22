@@ -1,6 +1,7 @@
 import '../../styles/requirements.css';
 import { ItemMark } from '../ItemMark';
-import { getItemIdentity, ITEM_RESOURCES, type ItemResourceId } from '../../engine/itemCatalog';
+import { getItemIdentity } from '../../engine/itemCatalog';
+import { visibleCurrencies } from '../../engine/equipmentDisclosure';
 import { daoPaths, type cultivationGoal } from '../../engine/attentionEngine';
 import { gateRoute, type QuestRoute } from '../../engine/questEngine';
 import '../panels/daoPaths.css';
@@ -313,20 +314,23 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
           <section className="daobody-bag-section" aria-label="随身灵资">
             <h3 className="daobody-section-title">随身灵资</h3>
             <div className="daobody-res-grid num-tabular">
-              {(['qi', 'spiritStones', 'spirit', 'timeDew', 'relicEssence', 'talentPoints', 'immortalSeekTokens', 'daoEssence', 'heavenShards'] satisfies ItemResourceId[]).map(id => {
-                const amount = ITEM_RESOURCES[id].read(state);
-                const glossary = ITEM_RESOURCES[id].glossary;
-                if (amount <= 0) return null;
-                return (
-                  <div key={id} className="daobody-res-chip">
-                    <ItemMark id={id} size={28} interactive />
-                    <div>
-                      <small>{glossary ? GLOSSARY[glossary].term : '神识'}</small>
-                      <strong>{formatNumber(amount)}</strong>
-                    </div>
-                  </div>
-                );
-              })}
+              {visibleCurrencies(state).map(({ id, label, amount, oneLiner }) => (
+                <JadePopover
+                  key={id}
+                  title={`${label} · 来源与用途`}
+                  trigger={
+                    <span className="daobody-res-chip">
+                      <ItemMark id={id} size={28} />
+                      <span>
+                        <small>{label}</small>
+                        <strong>{formatNumber(amount)}</strong>
+                      </span>
+                    </span>
+                  }
+                >
+                  <p>{oneLiner}</p>
+                </JadePopover>
+              ))}
             </div>
           </section>
 

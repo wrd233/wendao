@@ -11,9 +11,10 @@ import { useEffect } from 'react';
 import { patchOpening, useOpening } from '../opening';
 import { lazy, Suspense, useCallback, useRef, useState, type CSSProperties } from 'react';
 import {
-  Activity, Eye, ArrowRight, BookMarked, Backpack, Flame, Gem, Gift, Grid2X2, Hourglass,
+  Activity, Eye, ArrowRight, BookMarked, Backpack, Flame, Gem, Gift, Grid2X2, Hammer, Hourglass,
   ScrollText, Settings2, Sparkles, Zap,
 } from 'lucide-react';
+import { equipmentDisclosure } from '../../engine/equipmentDisclosure';
 import { towerWorldLimit } from '../../engine/combat/runRules';
 import { towerChallengeLabel, towerPowerBlock } from '../../engine/towerAutoEngine';
 import { ARENA_UNLOCK_REALM } from '../../data/arena';
@@ -49,6 +50,7 @@ const FirstGate = lazy(()=>import('../swordDeck/SpotlightCoach').then(m=>({defau
 const RetreatSealCase = lazy(() => import('../layout/RetreatActions').then(m => ({ default: m.RetreatSealCase })));
 
 const MountainRoutes = lazy(() => import('../world/MountainRoutes'));
+const SwordPractice = lazy(() => import('../swordDeck/SwordDeck'));
 
 // The valley is the surface; controls only need a wash to separate them from the ink.
 const wash = { border: 0, boxShadow: 'none', background: 'linear-gradient(90deg,transparent,#08171cc9 20% 80%,transparent)', minHeight: 44 };
@@ -104,6 +106,7 @@ export function HubMountain({
   const meditateRef = useRef<HTMLButtonElement>(null);
   const floatSeq = useRef(0);
   const [watching, setWatching] = useState(false);
+  const [swordDeckOpen, setSwordDeckOpen] = useState(false);
   const [breath, setBreath] = useState(0);
   const lastBreath = useRef(-Infinity);
   const [floats, setFloats] = useState<FloatingNote[]>([]);
@@ -111,7 +114,12 @@ export function HubMountain({
   const { sheet, tracking, closeSheet } = useSceneUi();
   const lit = hasLivesMail(state) || shouldLightTiandao(state);
   const [opening, setOpening] = useState(() =>
-    canOpenPrologue(state, saveSession.original(), location.search, navigator.webdriver));
+    canOpenPrologue(
+      state,
+      saveSession.original(),
+      typeof location !== 'undefined' ? location.search : '',
+      typeof navigator !== 'undefined' ? navigator.webdriver : true,
+    ));
   const enterMountain = useCallback(() => {
     setOpening(false);
     requestAnimationFrame(() => meditateRef.current?.focus({ preventScroll: true }));
@@ -161,6 +169,7 @@ export function HubMountain({
     tracking === 'main' && !onboarding.dismissed && !state.towerInk.gearPractice && !onboarding.gear?.retriedTower;
   const questSignal = !!(pending && (pending.chapters.length || pending.fixed || pending.meditationCandidate ||
     pending.sides.some(s=>s.visibleInScroll) || attention.daoReady));
+  const equipDisc = equipmentDisclosure(state);
   const visibleLandmarks = state.unlockedSystems.filter(id => {
     if (early) return true;
     if (id === 'meridian') return state.qi >= 18 || state.unlockedMeridians.length > 1 || state.realmIndex > 0 || state.reincarnationCount > 0 || !!state.mainQuest.meditate;
@@ -450,6 +459,45 @@ export function HubMountain({
         {peaks.map(([id, label, x, y]) => early && primary?.system === id && state.unlockedSystems.includes(id) &&
           <button key={id} data-hub-entry={id} className={`hub-landmark peak-${id}`} style={{'--lx': x+'%', '--ly': y+'%'} as CSSProperties}
             onClick={pursuit?.[2] ?? (() => onEnterScene(id))}><Peak kind={id}/><span>{label}</span></button>)}
+        {equipDisc.showForgeHall && (
+          <button
+            type="button"
+            data-hub-entry="forge"
+            className="hub-landmark peak-workshop"
+            title="铸剑炉 · 闲置炼魄与选材铸兵"
+            style={{ '--lx': '30%', '--ly': '58%' } as CSSProperties}
+            onClick={() => onEnterScene('forge')}
+          >
+            <span className="hub-landmark-icon" aria-hidden="true"><Hammer size={16} /></span>
+            <span className="hub-landmark-name">铸剑炉</span>
+          </button>
+        )}
+        {equipDisc.showInscribeHall && (
+          <button
+            type="button"
+            data-hub-entry="refining"
+            className="hub-landmark peak-workshop"
+            title="铭纹殿 · 引雷淬纹、词条洗练与器灵共鸣"
+            style={{ '--lx': '70%', '--ly': '32%' } as CSSProperties}
+            onClick={() => onEnterScene('refining')}
+          >
+            <span className="hub-landmark-icon" aria-hidden="true"><Zap size={16} /></span>
+            <span className="hub-landmark-name">铭纹殿</span>
+          </button>
+        )}
+        {equipDisc.showAnnalsHall && (
+          <button
+            type="button"
+            data-hub-entry="annals"
+            className="hub-landmark peak-workshop"
+            title="器传阁 · 兵刃前尘、本命立契与传家器谱"
+            style={{ '--lx': '18%', '--ly': '30%' } as CSSProperties}
+            onClick={() => onEnterScene('annals')}
+          >
+            <span className="hub-landmark-icon" aria-hidden="true"><BookMarked size={16} /></span>
+            <span className="hub-landmark-name">器传阁</span>
+          </button>
+        )}
       </nav>
       {sheet === 'shell:dao-paths' && (
         <Suspense fallback={<span role="status">展开破境总览…</span>}>
@@ -466,9 +514,22 @@ export function HubMountain({
               <button className="hub-mountain-stamp" onClick={overview}>破境条件</button>
               {showTemper && <button className="hub-mountain-stamp" disabled={!overflowQi} onClick={handleTemper}>淬体</button>}
             </nav>}
-            <MountainRoutes visible={visibleLandmarks} state={state} attention={attention} />
+            <MountainRoutes
+              visible={visibleLandmarks}
+              state={state}
+              attention={attention}
+              onOpenSwordDeck={() => {
+                closeSheet();
+                setSwordDeckOpen(true);
+              }}
+            />
           </Suspense>
         </InkSheet>
+      )}
+      {swordDeckOpen && (
+        <Suspense fallback={<p className="panel-loading" role="status">临水拂剑…</p>}>
+          <SwordPractice key={state.saveEpoch} mode="tomb" startTutorial onExit={() => setSwordDeckOpen(false)} />
+        </Suspense>
       )}
 
       <div className="hub-quest-dock">

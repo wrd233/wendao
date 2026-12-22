@@ -1,0 +1,248 @@
+/* ==========================================================================
+   V8-36 · 仙山独立养成殿堂（铸剑炉 / 铭纹殿 / 器传阁）水墨风格
+   ========================================================================== */
+.scene-intro-dialogue {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  border-left: 2px solid rgba(229, 185, 92, 0.56);
+  background: linear-gradient(90deg, rgba(229, 185, 92, 0.08), rgba(14, 22, 27, 0.4));
+  border-radius: 0 8px 8px 0;
+  display: grid;
+  gap: 6px;
+}
+
+.scene-intro-dialogue p {
+  margin: 0;
+  font: 14.5px/1.7 var(--font-display);
+  color: #e8dec5;
+  letter-spacing: 0.04em;
+}
+
+.workshop-stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+  height: 100%;
+  padding: 4px 12px 10px;
+}
+
+.workshop-header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.workshop-currencies {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.workshop-currency-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(15, 21, 28, 0.74);
+  border: 1px solid rgba(229, 185, 92, 0.22);
+  color: #e9dec4;
+  font: 13px var(--font-ui);
+}
+
+.workshop-body {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.85fr) minmax(0, 1.15fr);
+  gap: 18px;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.workshop-centerpiece {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 45%, rgba(229, 185, 92, 0.14), rgba(11, 16, 22, 0.72) 72%);
+  border: 1px solid rgba(229, 185, 92, 0.2);
+  text-align: center;
+}
+
+.workshop-centerpiece h3 {
+  margin: 0;
+  font: 500 20px var(--font-display);
+  color: #f3dfb4;
+  letter-spacing: 0.14em;
+}
+
+.workshop-centerpiece p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #b7ccc4;
+  line-height: 1.6;
+}
+
+.workshop-furnace-svg {
+  width: 148px;
+  height: 148px;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.55));
+}
+
+.workshop-content {
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 6px 10px;
+}
+
+.workshop-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(13, 19, 25, 0.76);
+  border: 1px solid rgba(229, 185, 92, 0.18);
+  display: grid;
+  gap: 10px;
+}
+
+.workshop-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.workshop-card-head h4 {
+  margin: 0;
+  font: 500 16px var(--font-display);
+  color: #f2ddb1;
+  letter-spacing: 0.08em;
+}
+
+.workshop-card p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #c2d2cc;
+  line-height: 1.6;
+}
+
+.workshop-list {
+  display: grid;
+  gap: 8px;
+}
+
+.workshop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(20, 28, 35, 0.64);
+  border: 1px solid rgba(180, 210, 198, 0.14);
+}
+
+.workshop-row-meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.workshop-row-meta strong {
+  font: 500 14.5px var(--font-display);
+  color: #f0e3c4;
+}
+
+.workshop-row-meta small {
+  font-size: 12.5px;
+  color: #9fbcb2;
+}
+
+.workshop-note {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  align-self: flex-start;
+  background: rgba(229, 185, 92, 0.14);
+  border: 1px solid rgba(229, 185, 92, 0.32);
+  color: #f6dca0;
+  font-size: 13px;
+}
+
+.workshop-affix-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.workshop-affix-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(18, 26, 34, 0.72);
+  border: 1px solid rgba(229, 185, 92, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.workshop-affix-card.is-locked {
+  border-color: rgba(243, 205, 117, 0.65);
+  background: rgba(229, 185, 92, 0.1);
+}
+
+.workshop-oath-banner {
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 40%, rgba(196, 98, 63, 0.2), rgba(14, 19, 25, 0.8));
+  border: 1px solid rgba(229, 185, 92, 0.28);
+}
+
+.workshop-oath-banner strong {
+  display: block;
+  font: 500 22px var(--font-display);
+  letter-spacing: 0.28em;
+  color: #f5d198;
+  margin-bottom: 6px;
+}
+
+.workshop-rename-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.workshop-rename-row input {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(229, 185, 92, 0.3);
+  background: rgba(10, 16, 22, 0.8);
+  color: #f3e4c3;
+  font: 14px var(--font-display);
+}
+
+@media (max-width: 760px) {
+  .workshop-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 10px;
+  }
+  .workshop-centerpiece {
+    padding: 10px 12px;
+  }
+  .workshop-furnace-svg {
+    width: 96px;
+    height: 96px;
+  }
+}
