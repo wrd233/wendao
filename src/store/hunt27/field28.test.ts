@@ -16,8 +16,8 @@ const track=async(species=k,kind='king-trail',consent=true)=>{
 };
 beforeEach(()=>{
  createCombatTestEnvironment();vi.spyOn(Date,'now').mockReturnValue(clock);
- const s=createInitialState(clock,seededRandom(1));host.setState({...s,herbs:{},spiritStones:160,realmIndex:2,bestTowerWave:31,towerPeakWave:31,
-  unlockedSystems:[...new Set([...s.unlockedSystems,'combat' as const])],saveEpoch:get().saveEpoch+1,saveStatus:'ready'});
+ const s=createInitialState(clock,seededRandom(1));host.setState({...s,herbs:{},alchemy:{...s.alchemy,autoCraft:false},spiritStones:160,realmIndex:2,bestTowerWave:31,towerPeakWave:31,
+  unlockedSystems:[...new Set([...s.unlockedSystems,'combat' as const,'alchemy' as const])],saveEpoch:get().saveEpoch+1,saveStatus:'ready'});
 });
 afterEach(()=>{host.setState(host.getInitialState(),true);vi.restoreAllMocks();vi.unstubAllGlobals();inkSynth.enabled=true;});
 function prepare(f:number){const s=get().beginInk(plan,f);expect(s&&get().launchInk(s)).toBe(true);if(!s)throw Error('begin');return s;}
@@ -43,8 +43,12 @@ describe('山河机缘只接现有战斗结算凭据',()=>{
    expect(r.facts).toMatchObject({target:'combat',sheet:'combat:prepare',guide:'kit-compare-'+k,controlAttribute:'data-kit-relic',controlValue:k});
    expect(await actHuntRoute28(host,r.id,r.actions[0].id)).toMatchObject({ok:true,target:'combat'});
   }
-  expect(smith.actions[0]).toMatchObject({enabled:false,reason:'scene-locked'});
-  expect(await actHuntRoute28(host,smith.id,smith.actions[0].id)).toMatchObject({ok:false,reason:'scene-locked'});
+  expect(smith.actions[0]).toMatchObject({enabled:false,reason:'materials'});
+  expect(await actHuntRoute28(host,smith.id,smith.actions[0].id)).toMatchObject({ok:false,reason:'materials'});
+  host.setState({herbs:{green_spirit_grass:1}});
+  const stocked=source('smith-field');
+  expect(stocked.actions[0]).toMatchObject({enabled:false,reason:'scene-locked'});
+  expect(await actHuntRoute28(host,stocked.id,stocked.actions[0].id)).toMatchObject({ok:false,reason:'scene-locked'});
   expect(source('back-to-main').actions[0].enabled).toBe(true);
  });
  it('真妖王通过唯一发票；普通托管无操作至多一份，旧票、改时长、刷新都不产生复制物',async()=>{

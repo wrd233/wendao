@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createInitialState, parseSave, serializeSave } from './saveEngine';
 import { applyGrowth, enhanceBonusFor, enhanceCapFor } from './natalCraft/growth';
 import { trainingPrice24 } from './natalCraft/growth/training';
-import { equipmentDisclosure, visibleCurrencies } from './equipmentDisclosure';
+import { equipmentDisclosure, visibleCurrencies, visibleHerbs } from './equipmentDisclosure';
 import { projectLifetime, readLifetime } from './natalCraft/lifetime/core';
 import { SceneUiContext } from '../components/layout/SceneUi';
 import Stage from '../components/relic/Stage';
@@ -298,4 +298,14 @@ describe('V8-36 运行时渐进披露与零剧透守卫', () => {
     expect(immortalHtml).toContain('强化 120 / 200');
     expect(immortalHtml).toContain('强化');
   });
+});
+
+it('旧档有草仍可查，未开星盘的累计悟道点与未开仙坊的令牌隐藏', () => {
+  const s = { ...createInitialState(), talentPoints: 3, immortalSeekTokens: 2 };
+  expect(visibleHerbs(s)).toEqual([]);
+  expect(visibleHerbs({ ...s, herbs: { green_spirit_grass: 1, corrosive_vine: 0 } }))
+    .toMatchObject([{ id: 'green_spirit_grass', amount: 1 }]);
+  expect(visibleCurrencies(s).map(c => c.id)).toEqual(['qi', 'spiritStones', 'spirit', 'timeDew']);
+  expect(visibleCurrencies({ ...s, realmIndex: 3 }).map(c => c.id)).toContain('immortalSeekTokens');
+  expect(visibleCurrencies({ ...s, realmIndex: 5 }).map(c => c.id)).toContain('talentPoints');
 });

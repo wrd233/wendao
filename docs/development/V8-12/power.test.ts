@@ -227,6 +227,7 @@ describe('画卷与道行 · 三档同算', () => {
     display('rich'); // Seed before the first log entry is created.
     const base = createInitialState(start, () => .5);
     base.realmIndex = 4;
+    base.discoveredCodex.unshift('codex_herb_green');
     base.unlockedSystems = [...REALMS[4].unlocksSystems];
     base.caveLeylines = [];
     base.herbs = { green_spirit_grass: 0 };

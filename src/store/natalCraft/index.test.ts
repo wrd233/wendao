@@ -18,7 +18,7 @@ function disk() {
     setItem: (key: string, value: string) => { if (fail && key === SAVE_KEY) throw Error('test full disk'); map.set(key, value); } };
   vi.stubGlobal('localStorage', storage);
   vi.stubGlobal('window', { localStorage: storage });
-  const init = { ...createInitialState(), realmIndex: 2, unlockedSystems: [...REALMS[2].unlocksSystems, 'combat' as const],
+  const init = { ...createInitialState(), realmIndex: 2, herbs: { green_spirit_grass: 4 }, unlockedSystems: [...REALMS[2].unlocksSystems, 'combat' as const],
     spiritStones: 2_000, relicEssence: 100, soundEnabled: false };
   map.set(SAVE_KEY, serializeSave(init));
   saveSession.load();

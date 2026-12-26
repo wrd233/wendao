@@ -1,3 +1,5 @@
+import { convertBlockedLootToStones, towerHerbDropUnlocked } from '../resourceDisclosure';
+import type { GameState } from '../../types/game';
 import { getPowerMode, PaintCadence, paintDpr, powerProfile, subscribePower } from '../../utils/powerProfile';
 import { arenaView, ARENA_WIDTH, ARENA_HEIGHT } from './arenaView';
 import { isFirstTowerBoss } from './runRules';
@@ -136,7 +138,7 @@ export interface CombatCallbacks {
   onTowerEventReward?: (reward: TowerEventReward, outcome: string, event: string) => void;
   getToxicity: () => number;
   screenShakeEnabled: () => boolean;
-  getProfile: () => CombatProfile;
+  getProfile: () => CombatProfile & Partial<Pick<GameState, 'unlockedSystems'>>;
   spendEncounterStones: (cost: number) => boolean;
   onWaveClear: (wave: number, loot: CombatHudSnapshot['runLoot'], manual: boolean) => void;
   onHudUpdate: (snapshot: CombatHudSnapshot) => void;
@@ -287,6 +289,7 @@ export class CombatEngine {
 
   private wave = 1;
   private segment = getTowerSegment(1);
+  private allowHerbs = false;
   private herbDrops = towerHerbs(1, false);
   private ascended = false;
   private waveVitality = 28;
@@ -696,7 +699,8 @@ export class CombatEngine {
     if (boon && !this.activeBoons.some(({ id }) => id === boon.id)) this.activeBoons.push(boon);
     if (reward.herb) {
       const [id, count] = reward.herb;
-      this.runLoot.herbs[id] = (this.runLoot.herbs[id] ?? 0) + count;
+      if (!this.allowHerbs) this.runLoot.spiritStones += convertBlockedLootToStones('herb', count, this.wave);
+      else this.runLoot.herbs[id] = (this.runLoot.herbs[id] ?? 0) + count;
     }
     this.runLoot.spiritStones += reward.stones ?? 0;
     this.runLoot.newCodexIds.push(event.codexId);
@@ -924,6 +928,9 @@ export class CombatEngine {
     const calamity = calamityModifiers(karma?.calamityLevel ?? 0);
     this.enemyAttack = calamity.enemyAttack;
     this.specialFloor = specialTowerFloor(waveNum);
+    this.allowHerbs = towerHerbDropUnlocked({
+      realmIndex: profile.realmIndex, unlockedSystems: profile.unlockedSystems ?? [], ascensionCount: Number(this.ascended),
+    }, waveNum);
     this.herbDrops = towerHerbs(waveNum, this.ascended);
     this.waveVitality = towerWaveVitality(waveNum, this.segment, this.specialFloor) * calamity.enemyHp;
     this.lifeGuardUsed = false;
@@ -2406,7 +2413,9 @@ export class CombatEngine {
       this.orbs.push({ x: enemy.x, y: enemy.y, kind: 'stone', value: stoneDrop });
       if (isBoss || Math.random() < Math.min(.75, .24 * stats.dropRate)) {
         const herb = this.herbDrops[Math.floor(Math.random() * this.herbDrops.length)];
-        this.orbs.push({ x: enemy.x + 8, y: enemy.y - 6, kind: 'herb', value: 1, herbId: herb.id });
+        const position = { x: enemy.x + 8, y: enemy.y - 6 };
+        this.orbs.push(this.allowHerbs ? { ...position, kind: 'herb', value: 1, herbId: herb.id }
+          : { ...position, kind: 'stone', value: convertBlockedLootToStones('herb', 1, this.wave) });
       }
     }
     if (!stats.swordDao?.blood && stats.style?.leech) this.playerHp = Math.min(this.playerMaxHp, this.playerHp + this.playerMaxHp * (stats.style.frenzy ? .025 : .013));

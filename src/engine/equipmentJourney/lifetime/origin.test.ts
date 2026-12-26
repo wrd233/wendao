@@ -23,6 +23,7 @@ describe('typed existing payout origin ingress', () => {
   });
   it('replays an explicit award only once, and a legacy duplicate remains named training credit, not another original', () => {
     let s = { ...createInitialState(stamp), spiritStones:500, relicEssence:100 };
+    s.herbs = { green_spirit_grass: 2 };
     for (let i=0;i<2;i++){
       const a = applyGrowth(s,{kind:'smith',species:wood,method:'plain',keep:'all'});
       if (!a.ok) throw Error(a.reason);

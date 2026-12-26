@@ -215,7 +215,8 @@ describe('V26B paid, one-seat observation through actual equipment transactions'
   })
 
   it('retains an exact paid smith-source receipt even after the named donor is safely reclaimed, never twice',()=>{
-    world();const made=paid({type:'growth',action:{kind:'smith',species:silk,method:'plain',keep:'all'}})
+    world();useWorldStore.setState({herbs:{corrosive_vine:1}})
+    const made=paid({type:'growth',action:{kind:'smith',species:silk,method:'plain',keep:'all'}})
     const source=made.objectId!;expect(source).not.toBe('r1')
     // Both donors are equally real; consent binds only the selected physical spare.
     const donor=readLifetime(get()).items.find(o=>o.id===source)!

@@ -85,10 +85,11 @@ function build() {
   // Explicit grants in the V21 initializer. Unit tests cross-check these against the genuine fresh snapshot.
   // Do not instantiate a new save inside a read query (log IDs may consume RNG).
   for(const [kind,id] of [
-    ['herb','green_spirit_grass'],['herb','corrosive_vine'],
     ['resource','qi'],['resource','spirit'],['resource','spiritStones'],['resource','timeDew'],
-    ['codex','codex_herb_green'],['codex','codex_relic_bamboo'],['codex','codex_tech_qingyun'],
+    ['codex','codex_relic_bamboo'],['codex','codex_tech_qingyun'],
   ] as const) source(ref(kind,id),'initial-state','fixed-if');
+  source(ref('herb','green_spirit_grass'),'foundation-cave','fixed-if');
+  source(ref('codex','codex_herb_green'),'foundation-cave','fixed-if');
   for(const h of HERBS) {
     const seed=ref('seed',h.id), herb=ref('herb',h.id);
     link(seed,'seed-of',herb,'canPlantHerb'); convert(seed,herb,'farm-harvest');

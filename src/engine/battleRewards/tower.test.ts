@@ -48,7 +48,10 @@ describe('first-frontier provenance and the right not to equip or melt an item',
       if(floor===20)expect(items).toEqual([]);
       if(floor<=19)grants.push(...items);
       if(floor===5)expect(grants).toEqual(['relic_silk_sword','relic_iron_cleaver']);
-      if(floor>5&&!items.length)expect(essence).toBeGreaterThan(0);
+      if(floor>5&&!items.length){
+        if(floor<10)expect(towerFrontierLoot(s,floor,excludedTowerRelics(s))).toEqual({items:[],essence:0,stones:80});
+        else expect(essence).toBeGreaterThan(0);
+      }
       s={...s,...collectRelics(s,items),bestTowerWave:floor};
       expect(towerFrontierLoot(s,floor,excludedTowerRelics(s))).toEqual({items:[],essence:0});
     }

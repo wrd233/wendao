@@ -31,7 +31,8 @@ function bearing(s:GameState,species:string,trait:string){
 }
 describe('炉口：真正入库、稳定种源、交易预览不使另一件冒领',()=>{
  it('一式平锻永出普通竹；一人所持三原物有真正不同的账，重读不再生一件',()=>{
-  let s=createInitialState(832),p=smith(s);s=p.s
+  let s=createInitialState(832);s.herbs={green_spirit_grass:4}
+  const p=smith(s);s=p.s
   expect(p.r.cost).toEqual({stones:12,essence:0,herbs:{green_spirit_grass:1}})
   expect(s.spiritStones).toBe(63);expect(s.herbs.green_spirit_grass).toBe(3);expect(p.r.trait).toBe('ordinary')
   s=smith(s).s;const items=readLifetime(s).items.filter(x=>x.species===bamboo)

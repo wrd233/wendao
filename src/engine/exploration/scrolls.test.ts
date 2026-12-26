@@ -137,7 +137,7 @@ describe('五门无序，旧游可温', () => {
     const scholar = { ...echo, realmIndex: 2, daoTiers: { alchemy_sage: 1, gear_soul: 1 } };
     const old = three(scholar, 'pool');
     expect(old.towerInk.discoveries).toEqual(['pool', 'stele', 'plum', 'echo', 'root', 'frost', 'return']);
-    expect(old.herbs).toMatchObject({ green_spirit_grass: 5, snowbell: 1, frost_pollen: 1 });
+    expect(old.herbs).toMatchObject({ green_spirit_grass: 1, snowbell: 1, frost_pollen: 1 });
     expect(explorationView(old, 'pool').ready).toBe('deep');
   });
 });

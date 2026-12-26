@@ -1,3 +1,4 @@
+import { sideStoneCap, sweepEconomy, gateLoot, towerHerbDropUnlocked, isResourceSinkUnlocked, convertBlockedLootToStones } from './resourceDisclosure';
 import { elapseLives } from './chronicle/livesClock';
 import { markSignatures } from './chronicle/livesCarry';
 import { passage } from './towerPassage';
@@ -15,17 +16,15 @@ import { journeyDaoClues, witnessedDaoClue } from './daoLadderEngine';
 import { recordLawProof } from './lawEngine';
 import { effectiveRelics } from './gearSetEngine';
 import { alchemyFireUnlocked } from './progressionUnlocks';
-import { marketTokenMultiplier } from '../data/singularities';
 import { alchemyTravelClues, recordAlchemyProof, successfulBrews } from './alchemyEngine';
 import { reconcileCurios } from './curioEngine';
 import { seededRandom } from '../utils/random';
 import { BAZAAR_FREE_REROLLS, BAZAAR_REFRESH_RESET_SEC } from '../data/bazaar';
-import { SWEEP_RUNS_PER_TOKEN, SWEEP_TOKEN_MIN_WAVE } from '../data/gacha';
 import { OFFLINE_BASE_HOURS, OFFLINE_EXTENSION_HOURS, OFFLINE_ECONOMY, RETREAT_INTENTS } from '../data/balance';
 import { destinyBonuses } from '../data/destinies';
 import { LONGEVITY_CHEST_INTERVAL_SEC, longevityChestContents } from '../data/longevity';
 import { REALMS, realmSpiritReference } from '../data/realms';
-import { towerBenefits, towerIncome } from './towerProgress';
+import { towerBenefits } from './towerProgress';
 import { HERB_MAP, towerHerbs } from '../data/herbs';
 import { RELICS } from '../data/relicsAndTechniques';
 import type { ChestFocus, GameState, IdleClock, LongevityChestRewards, OfflineSummary } from '../types/game';
@@ -36,7 +35,7 @@ import { evaluateGameCave } from './caveGrid';
 import { advanceGarden, rollFarmMutations } from './farmEngine';
 import { creditDaoEssence, lawRules, sweepEssence } from './lawEngine';
 import { computeDerivedStats } from './modifierEngine';
-import { effectiveDropRate, effectiveSweepWave, hyperbolic } from './mathCurves';
+import { effectiveSweepWave } from './mathCurves';
 import { recordMeridianUse, settleMeridianCultivation } from './meridianEngine';
 import { advanceSect, emptySectReport } from './sectEngine';
 import { sectElderSpeed } from './sectLegacyEngine';
@@ -46,7 +45,6 @@ import { overflowTemper, relicSpiritLevel, dewBonus, toxicityDecayPerSec, warmRe
 import { rememberPillBrewed } from './questEngine';
 import { awardOrigin23, collectWithOrigin } from './battleRewards/origin23';
 import { excludedTowerRelics } from './battleRewards/tower';
-import { calamityTokenReward } from './karmaEngine';
 import { offlineGuardianYield, readStarGuardians } from './starGuardians/engine';
 
 export const OFFLINE_NOTICE_SEC = 600;
@@ -74,26 +72,35 @@ export function redeemLongevityChests(state: GameState, all = false, focus: Ches
     const available = longevityChests[index];
     if (!available) continue;
     const count = all ? available : 1;
-    const contents = longevityChestContents(index);
+    const contents = longevityChestContents(index, state);
     if (count === available) delete longevityChests[index];
     else longevityChests[index] = available - count;
     rewards.count += count;
     const canFocus = focus !== 'balanced' && (focus !== 'dao' || index >= 8);
-    const converted = canFocus ? Math.floor(contents.spiritStones * .60 * count) : 0;
+    const converted = canFocus ? Math.floor(contents.baseStones * .60 * count) : 0;
     rewards.spiritStones += contents.spiritStones * count - converted;
     const extraHerbs = focus === 'herbs' ? Math.floor(converted / (70 + 20 * index)) : 0;
-    if (focus === 'dao') rewards.daoEssence += Math.floor(converted / 800);
-    if (focus === 'essence') rewards.relicEssence += Math.floor(converted / 80);
+    const paid = gateLoot(state, {
+      herb: extraHerbs,
+      daoEssence: focus === 'dao' ? Math.floor(converted / 800) : 0,
+      essence: focus === 'essence' ? Math.floor(converted / 80) : 0,
+    });
+    rewards.spiritStones += paid.stones;
+    rewards.daoEssence += paid.daoEssence;
+    rewards.relicEssence += paid.essence;
     rewards.spirit += contents.spirit * count;
     rewards.timeDew += contents.timeDew * count;
     rewards.daoEssence += contents.daoEssence * count;
     rewards.immortalSeekTokens += contents.immortalSeekTokens * count;
-    rewards.mutatedHerbs[contents.herbId] = (rewards.mutatedHerbs[contents.herbId] ?? 0) + contents.herbCount * count + extraHerbs;
+    const plants = contents.herbCount * count + paid.herb;
+    if (plants) increment(rewards.mutatedHerbs, contents.herbId, plants);
     if (!all) break;
   }
   if (!rewards.count) return null;
   const longevityEssenceOpens = state.longevityEssenceOpens + (focus === 'essence' ? rewards.count : 0);
-  rewards.reforgeStones = Math.floor(longevityEssenceOpens / 3) - Math.floor(state.longevityEssenceOpens / 3);
+  const bonus = gateLoot(state, { reforge: Math.floor(longevityEssenceOpens / 3) - Math.floor(state.longevityEssenceOpens / 3) });
+  rewards.reforgeStones = bonus.reforge;
+  rewards.spiritStones += bonus.stones;
 
   const herbs = { ...state.herbs };
   const discovered = new Set(state.discoveredCodex);
@@ -117,8 +124,7 @@ export function redeemLongevityChests(state: GameState, all = false, focus: Ches
   };
 }
 
-export const sideStoneCap = (state: GameState) =>
-  towerIncome(state.bestTowerWave) * OFFLINE_ECONOMY.sideShare * 1.40 / OFFLINE_ECONOMY.referenceSeconds;
+export { sideStoneCap };
 
 export function settleSideIncome(state: GameState, seconds: number, cave: number, clones: number, sect: number) {
   const cap = sideStoneCap(state) * seconds;
@@ -192,7 +198,7 @@ function stream(clock: IdleClock, key: 'farms' | 'furnace', override?: () => num
 
 function nextHarvest(s: GameState, cave: Cave, speed: number) {
   let wait = Infinity;
-  if (s.caveCare?.autoGather === false) return wait;
+  if (!isResourceSinkUnlocked(s, 'herb') || s.caveCare?.autoGather === false) return wait;
   for (const row of s.caveGrid) for (const cell of row) {
     const farm = cell.farm;
     if (cell.buildingId !== 'herb_plot' || !farm?.herbId || farm.keptSec !== undefined) continue;
@@ -248,21 +254,15 @@ function sweep(s: GameState, stats: Stats, dt: number, sides: number, clock: Idl
   clock.sweepRuns += regular;
   const runs = regular + (echo ? Math.floor(clock.sweepRuns / echo) - Math.floor(old / echo) : 0);
   const gain = summary.retreatIntentApplied === 'treasure' ? RETREAT_INTENTS.treasure.sweep : 1;
-  const dropRate = effectiveDropRate(stats.dropRateMultiplier * 1.12 ** (s.daoUpgrades.dao_offline_extend ?? 0));
-  const sync = wave === s.bestTowerWave ? 1 : 1 / 1.15;
-  const loot = 1 + .12 * (2 * hyperbolic(dropRate, 1) - 1);
-  const perRun = (OFFLINE_ECONOMY.sweepShare - .0125 * sides) * towerIncome(wave) * sync * gain * loot / 120;
+  const { dropRate, perRun, school, tokens } = sweepEconomy(s, stats.dropRateMultiplier, wave, sides, gain);
   const next = s.sweepSerial + runs;
   // Carry the amount actually earned. Repricing the old serial at the new
   // floor loses (or invents) fractional stones on the first change of seal.
   const due = (clock.sweepCarry ?? (s.sweepSerial * perRun) % 1) + runs * perRun;
   const stones = Math.floor(due + EPS);
   clock.sweepCarry = Math.max(0, due - stones);
-  summary.spiritStonesBreakdown.sweep += stones;
+  let blockedHerbs = 0;
   summary.sweepRuns += runs;
-  const school = s.activeSchoolId === 'xingqiong' ? 1.75 : 1;
-  const tokens = (n: number) => wave < SWEEP_TOKEN_MIN_WAVE ? 0 :
-    Math.floor(calamityTokenReward(Math.floor(n / SWEEP_RUNS_PER_TOKEN) * marketTokenMultiplier(s), s.calamityLevel) * school);
   const forage = towerHerbs(wave, !!s.ascensionCount);
   const owned = excludedTowerRelics(s);
   let dropSerial = 0;
@@ -272,7 +272,8 @@ function sweep(s: GameState, stats: Stats, dt: number, sides: number, clock: Idl
   for (let serial = s.sweepSerial + 1; serial <= next; serial++) {
     if (forage.length && serial % 6 === 0) {
       const value = draw?.() ?? seededRandom(clock.seed ^ Math.imul(serial, 0x1eed))();
-      deliver(forage[Math.floor(value * forage.length)].id, 1);
+      if (towerHerbDropUnlocked(s, wave)) deliver(forage[Math.floor(value * forage.length)].id, 1);
+      else blockedHerbs++;
     }
     const trial = seededRandom(serial);
     pity += 5 / 6 * gain;
@@ -298,15 +299,21 @@ function sweep(s: GameState, stats: Stats, dt: number, sides: number, clock: Idl
     clock.dropSec %= OFFLINE_ECONOMY.referenceSeconds;
     clock.drops = 0;
   }
-  summary.sweepRelicRemnants += remnants;
+
   summary.relicDrops.push(...drops);
   const essence = sweepEssence(wave, next) - sweepEssence(wave, s.sweepSerial);
+  const paid = gateLoot(s, {
+    herb: blockedHerbs, essence: remnants * (20 + Math.floor(.6 * effectiveSweepWave(wave))),
+    reforge: remnants, token: tokens(next) - tokens(s.sweepSerial),
+  }, wave);
+  summary.sweepRelicRemnants += paid.reforge;
+  summary.spiritStonesBreakdown.sweep += stones + paid.stones;
   return {
-    sweepProgressSec, sweepSerial: next, sweepRelicPity: pity, spiritStones: s.spiritStones + stones,
-    immortalSeekTokens: s.immortalSeekTokens + tokens(next) - tokens(s.sweepSerial),
+    sweepProgressSec, sweepSerial: next, sweepRelicPity: pity, spiritStones: s.spiritStones + stones + paid.stones,
+    immortalSeekTokens: s.immortalSeekTokens + paid.token,
     daoEssence: creditDaoEssence(s.daoEssence, essence * stats.tower.offlineRate * school),
-    relicEssence: s.relicEssence + remnants * (20 + Math.floor(.6 * effectiveSweepWave(wave))),
-    reforgeStones: s.reforgeStones + remnants,
+    relicEssence: s.relicEssence + paid.essence,
+    reforgeStones: s.reforgeStones + paid.reforge,
     ...(drops.length ? collectWithOrigin(s, drops, awardOrigin23(s, 'sweep', String(wave), dropSerial)) : {}),
   };
 }
@@ -410,7 +417,7 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
     const privileges = alchemyPrivileges(s);
     const bounty = rules.offlineBounty;
     const patrol = s.towerInk.suppression;
-    const towerGrass = s.towerAuto.enabled && s.bestTowerWave && s.unlockedSystems.includes('combat')
+    const towerGrass = s.towerAuto.enabled && s.bestTowerWave && s.unlockedSystems.includes('combat') && towerHerbDropUnlocked(s, s.bestTowerWave)
       ? (1 - s.towerAuto.bankedLoot.herbs) * 24 * OFFLINE_ECONOMY.farmSeconds : Infinity;
     const warm = enabled && s.alchemy.autoCraft && canAutoWarm(s.alchemy, fire) && s.alchemyBrewCount < 12 &&
       furnaceStock(PILL_MAP[s.alchemy.selectedRecipeId], s.herbs, privileges.saveHerb, undefined, privileges.deepMaterials).batches > 0 &&
@@ -451,7 +458,8 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
       if (brew.suppression) summary.clones.suppressions++;
     }
     const side = settleSideIncome(s, dt, cave.totalStonesPerSec * dt, 0, 0);
-    summary.spiritStonesBreakdown.cave += side.caveStones;
+    const surplus = gateLoot(s, { essence: side.essence });
+    summary.spiritStonesBreakdown.cave += side.caveStones + surplus.stones;
     const relicSpiritExp = { ...s.relicSpiritExp };
     if (warmth > 0) for (const id of equipped) {
       relicSpiritExp[id] = warmRelic(relicSpiritExp[id] ?? 0, warmth * breath.tower.relicRate, practice);
@@ -462,7 +470,7 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
       alchemyBrewCount: s.alchemyBrewCount + successfulBrews(furnace.produced),
       mainQuest: rememberPillBrewed(s.mainQuest, furnace.produced),
       caveStoneCarry: side.progress.caveStoneCarry, caveStoneOverflow: side.progress.caveStoneOverflow,
-      spiritStones: s.spiritStones + side.caveStones, relicEssence: s.relicEssence + side.essence, relicSpiritExp,
+      spiritStones: s.spiritStones + side.caveStones + surplus.stones, relicEssence: s.relicEssence + surplus.essence, relicSpiritExp,
       pillToxicity: Math.max(0, s.pillToxicity - (dt + 4 * Math.min(dt, s.timeWarpRemainingSec)) * toxicityDecayPerSec(s)),
       timeWarpRemainingSec: Math.max(0, s.timeWarpRemainingSec - dt),
     });
@@ -476,7 +484,7 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
       apply({ logs: [...logs.reverse(), ...s.logs].slice(0, 40) });
     }
 
-    apply(harvest(s, cave, stats, dt, growth, summary, picked, farmRoll));
+    if (isResourceSinkUnlocked(s, 'herb')) apply(harvest(s, cave, stats, dt, growth, summary, picked, farmRoll));
     if (bounty) {
       const interval = bounty.intervalHour * 3600;
       clock.bountySec += dt;
@@ -526,6 +534,18 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
   const offset = (priorSeconds + effectiveSec) % OFFLINE_ECONOMY.referenceSeconds;
   watch.seconds = OFFLINE_ECONOMY.referenceSeconds - offset <= EPS ? 0 : offset;
   clock.breath = watch;
+  // Before the market opens the guardian share joins ordinary stone income.
+  // Pay only newly crossed thresholds, including across reloads and foreground ticks.
+  if (!isResourceSinkUnlocked(before, 'immortalSeekTokens')) {
+    const span = OFFLINE_ECONOMY.referenceSeconds;
+    const due = (seconds: number) => Math.floor(seconds / span) * offlineGuardianYield(before, span).tokens +
+      offlineGuardianYield(before, seconds % span).tokens;
+    const stones = convertBlockedLootToStones('token', due(priorSeconds + effectiveSec) - due(priorSeconds), before.realmIndex);
+    if (stones) {
+      apply({ spiritStones: s.spiritStones + stones });
+      summary.spiritStonesBreakdown.towerAuto += stones;
+    }
+  }
   receive(deliveries);
   const total = count(picked);
   for (const id of equipped) {
@@ -619,7 +639,7 @@ export function calculateOfflineProgress(state: GameState, rawElapsedSec: number
     };
     if (elapsedSec >= OFFLINE_NOTICE_SEC) {
       const gy = offlineGuardianYield(state, summary.effectiveSec);
-      if (gy.tokens) {
+      if (gy.tokens && isResourceSinkUnlocked(state, 'immortalSeekTokens')) {
         nextState.immortalSeekTokens = (nextState.immortalSeekTokens ?? state.immortalSeekTokens) + gy.tokens;
       }
       if (gy.guMortal || gy.guImmortal || gy.guVenerable || gy.apertureMat || gy.sandCyan) {

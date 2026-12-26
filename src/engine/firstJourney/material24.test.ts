@@ -63,7 +63,7 @@ describe('V24 economic boundaries',()=>{
     useWorldStore.setState({saveEpoch:7});expect(api.confirm(old.ticket,true)).toMatchObject({reason:'save-changed'});
   });
   it('return receipts, celebrations, unfinished battle and a changing allowance cannot be spent through',()=>{
-    const s=get();useWorldStore.setState({unlockedSystems:REALMS[5].unlocksSystems,realmIndex:5,spiritStones:160,herbs:{},clones:{...s.clones,memoirs:10}});
+    const s=get();useWorldStore.setState({unlockedSystems:REALMS[5].unlocksSystems,realmIndex:5,spiritStones:160,discoveredCodex:[...s.discoveredCodex,'codex_herb_green'],herbs:{},clones:{...s.clones,memoirs:10}});
     let busy=false;const api=createMaterialSupply24(get,()=>busy),q=api.offer(smith);if(!q.ok)throw Error(q.reason);
     useWorldStore.setState({realmCelebration:{before:4,after:5}});expect(api.confirm(q.ticket,true)).toMatchObject({reason:'unread-result'});
     useWorldStore.setState({realmCelebration:null,tribulationResult:{targetRealmIndex:6,success:true,foundationGain:10}});

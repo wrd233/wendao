@@ -1,6 +1,7 @@
+import { chestSinks } from '../data/longevity';
 import type { GameState, SystemId } from '../types/game';
 import type { ItemResourceId } from './itemCatalog';
-import { ITEM_RESOURCES } from './itemCatalog';
+import { HERBS } from '../data/herbs';
 import { enhanceCapFor } from './natalCraft/growth/training';
 
 export interface EquipmentDisclosure {
@@ -98,6 +99,10 @@ export const CURRENCY_LOOPS: Partial<Record<ItemResourceId, Omit<CurrencyLoopEnt
     oneLiner: '高阶闯塔与洞天核所得 → 用于天道星盘领悟法则',
     targetSystem: 'laws',
   },
+  immortalSource: {
+    label: '仙源', source: '飞升与混沌深渊所得', usage: '用于仙源天赋',
+    oneLiner: '飞升与深渊所得 → 点亮仙源天赋', targetSystem: 'prestige',
+  },
   heavenShards: {
     label: '天机碎片',
     source: '满星重复获得法宝或功法所得',
@@ -168,7 +173,7 @@ export function equipmentDisclosure(state: GameState): EquipmentDisclosure {
   };
 }
 
-const BAG_CURRENCY_ORDER: readonly ItemResourceId[] = [
+const BAG_CURRENCY_ORDER = [
   'qi',
   'spiritStones',
   'spirit',
@@ -179,26 +184,40 @@ const BAG_CURRENCY_ORDER: readonly ItemResourceId[] = [
   'immortalSeekTokens',
   'daoEssence',
   'heavenShards',
-];
+  'immortalSource',
+] as const;
 
-/**
- * 零剧透素材清单：未解锁且数量为 0 的素材绝不提前暴露；
- * 已解锁且持有（amount > 0）的素材附带「来源 → 唯一经典用途」闭环。
- */
+// Kept alongside hall disclosure so the wallet and all loot paths share one decision.
+export function isResourceSinkUnlocked(state: GameState, resource: ItemResourceId | 'herb'): boolean {
+  const has = (id: SystemId) => state.unlockedSystems.includes(id);
+  switch (resource) {
+    case 'herb': return chestSinks(state).herb;
+    case 'relicEssence': return equipmentDisclosure(state).showForgeHall || state.bestTowerWave >= 10;
+    case 'reforgeStones': return equipmentDisclosure(state).showInscribeHall;
+    case 'heavenShards': case 'immortalSeekTokens': return chestSinks(state).token;
+    case 'starCoreShards': case 'starDust': case 'talentPoints': return has('talents') || state.realmIndex >= 5;
+    case 'daoEssence': return chestSinks(state).daoEssence;
+    case 'immortalSource': return state.ascensionCount > 0;
+    case 'fragments': case 'memoirs': return has('clones');
+    case 'faith': return has('sect');
+    case 'arenaPrestige': return has('arena');
+    case 'daoFruits': return has('prestige');
+    case 'pillRefinedEssence': return has('alchemy');
+    default: return true; // including spirit (breakthrough) and time dew (time warp)
+  }
+}
+
+export function visibleHerbs(state: GameState) {
+  return HERBS.filter(h => (state.herbs[h.id] ?? 0) > 0).map(h => ({ ...h, amount: state.herbs[h.id] }));
+}
+
 export function visibleCurrencies(state: GameState): CurrencyLoopEntry[] {
-  const d = equipmentDisclosure(state);
   const out: CurrencyLoopEntry[] = [];
   for (const id of BAG_CURRENCY_ORDER) {
-    const amount = ITEM_RESOURCES[id].read(state);
-    if (amount <= 0) continue;
-    if (id === 'relicEssence' && !d.showEssenceCurrency) continue;
-    if (id === 'reforgeStones' && !d.showInscribeHall) continue;
-    if (id === 'talentPoints' && !state.unlockedSystems.includes('talents')) continue;
-    if (id === 'immortalSeekTokens' && !state.unlockedSystems.includes('market')) continue;
-    if (id === 'daoEssence' && !state.unlockedSystems.includes('laws')) continue;
+    const amount = id === 'heavenShards' ? state.gacha.heavenShards : state[id];
+    if (amount <= 0 || !isResourceSinkUnlocked(state, id)) continue;
     const meta = CURRENCY_LOOPS[id];
-    if (!meta) continue;
-    out.push({ id, amount, ...meta });
+    if (meta) out.push({ id, amount, ...meta });
   }
   return out;
 }

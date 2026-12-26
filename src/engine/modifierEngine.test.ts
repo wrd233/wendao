@@ -6,6 +6,7 @@ import { createInitialState } from './saveEngine';
 describe('分层乘区与跨系统桥接', () => {
   it('基础和固定值先求和，加算层相加，金丹、周天和道果独立相乘', () => {
     const state = createInitialState(42);
+    state.discoveredCodex.push('codex_herb_green');
     state.caveGrid[0][0].buildingId = 'spirit_spring';
     state.unlockedMeridians = ['dantian', 'qi_1', 'qi_2', 'small_cycle'];
     state.goldenCoreGrade = 1;

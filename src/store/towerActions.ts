@@ -1,3 +1,4 @@
+import { gateLoot, towerHerbDropUnlocked, convertBlockedLootToStones } from '../engine/resourceDisclosure';
 import { towerWeaponOffer } from '../engine/curatedPickEngine';
 import { rememberAcceptedTower28 } from './hunt27/accepted28';
 import { JSON_stringify, Math_floor, Math_imul, Math_max, Math_min, Object_fromEntries, Object_keys } from '../data/natalCraft/builtinRules';
@@ -112,21 +113,24 @@ function spoils(state: GameState, setup: InkSetup, dropRate: number): CombatLoot
   const special = specialTowerFloor(floor);
   const forage = towerHerbs(floor, state[K_ascensionCount] > 0);
   const herbs: Record<string, number> = {};
+  const unlocked = towerHerbDropUnlocked(state, floor);
+  let converted = 0;
   const draw = seededRandom(Math_imul(floor, 0x9e3779b1) ^ state[K_reincarnationCount]);
   const count = enemy.boss ? 1 : 6;
   for (let i = 0; i < count; i++) {
     if (enemy.boss || draw() < Math_min(.75, .24 * dropRate)) {
       const herb = forage[Math_floor(draw() * forage[K_length])];
-      if (herb) herbs[herb.id] = (herbs[herb.id] ?? 0) + 1;
+      if (herb && !unlocked) converted += convertBlockedLootToStones('herb', 1, floor);
+      else if (herb) herbs[herb.id] = (herbs[herb.id] ?? 0) + 1;
     }
   }
   const coins = Math_floor((enemy.boss ? 35 + floor * 9 : 5 + floor * 1.8) * dropRate);
   const stones = count * (coins + (setup.gear?.stoneRain ? 2 + Math_floor(floor / 4) : 0));
   const essence = towerEssence(floor);
-  if (!special) return { herbs, [K_spiritStones]: stones, [K_daoEssence]: essence, newCodexIds: [] };
+  if (!special) return { herbs, [K_spiritStones]: stones + converted, [K_daoEssence]: essence, newCodexIds: [] };
   return {
     herbs, newCodexIds: [], specialFloor: special,
-    [K_spiritStones]: Math_floor(stones * SPECIAL_TOWER_FLOORS[special].stonesMultiplier) + (special === 'treasure' ? floor * 18 : 0),
+    [K_spiritStones]: converted + Math_floor(stones * SPECIAL_TOWER_FLOORS[special].stonesMultiplier) + (special === 'treasure' ? floor * 18 : 0),
     [K_daoEssence]: (essence || (special === 'twin_kings' ? 1 : 0)) * SPECIAL_TOWER_FLOORS[special].essenceMultiplier,
   };
 }
@@ -347,7 +351,11 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       }
       if(ticket.trail){
         const parcel=fields28!.fieldParcel28(ticket.trail,ticket.start,state,draft,setup,verified,technique28);
-        if(parcel)apply(parcel);
+        if (parcel && !towerHerbDropUnlocked(state, floor)) {
+          const plants = Object.entries(parcel.herbs).reduce((n, [id, amount]) => n + amount - (draft.herbs[id] ?? 0), 0);
+          apply({ ...(parcel.towerInk && { towerInk: parcel.towerInk }),
+            spiritStones: draft.spiritStones + convertBlockedLootToStones('herb', plants, floor) });
+        } else if (parcel) apply(parcel);
       }
       const evidence=combatWitnesses27(()=>draft,apply,()=>{});
       if (verified[K_lastHit]) {
@@ -380,8 +388,10 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
             mat.sandCyan += pulse.sandCyan;
             mat.sandViolet += pulse.sandViolet;
           }
+          const paid = gateLoot(draft, { token: pulse?.tokens }, floor);
           apply({
-            ...(pulse?.tokens ? { immortalSeekTokens: draft.immortalSeekTokens + pulse.tokens } : {}),
+            ...(paid.token && { immortalSeekTokens: draft.immortalSeekTokens + paid.token }),
+            ...(paid.stones && { spiritStones: draft.spiritStones + paid.stones }),
             starGuardians: {
               ...sgNow,
               ...(usedGuardians ? { firstBattleCleared: true } : {}),

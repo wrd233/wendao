@@ -17,7 +17,7 @@ import {newOriginal,projectLifetime,readLifetime} from '../lifetime/core'
 import {applyLifetime} from '../lifetime/actions'
 const wood='relic_wooden_sword',old='old:'+wood
 function world(){
- const a={...createInitialState(1717,seededRandom(17)),realmIndex:6,daoTiers:{gear_soul:4 as const},spirit:4000,spiritStones:100000,relicEssence:1000}
+ const a={...createInitialState(1717,seededRandom(17)),realmIndex:6,herbs:{green_spirit_grass:4},daoTiers:{gear_soul:4 as const},spirit:4000,spiritStones:100000,relicEssence:1000}
  const b=readLifetime(a);b.items[0].used=1
  return {...a,...projectLifetime(a,b)} as GameState
 }

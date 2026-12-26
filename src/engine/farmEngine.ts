@@ -1,3 +1,6 @@
+import type { CaveEvalSummary } from './caveGrid';
+import { computeDerivedStats } from './modifierEngine';
+import { sectElderSpeed } from './sectLegacyEngine';
 import { singularityActive } from '../data/singularities';
 import { getActiveSynergies } from '../data/codex';
 import { immortalTalentRank } from '../data/ascension';
@@ -180,4 +183,39 @@ export function tendCave(
   if (!picked) return null;
   // 与自动归仓共享异变履历；仅采得同名药材（如采珍留根）不冒充真实异变。
   return { caveGrid, herbs, ...reconcileCurios({ ...state, discoveredCodex: [...discovered] }, mutations) };
+}
+
+/** Compare the actual producing cells to the same plants and buildings at base speed.
+ * Mutation is additional plants per harvest, never an extra multiplier on elapsed time. */
+export function caveEfficiencyProfile(state: GameState, caveEval: CaveEvalSummary, stats = computeDerivedStats(state, caveEval)) {
+  let baseQi = 0, baseGrowth = 0, growth = 0, mutations = 0, natural = 0;
+  const work = state.alchemy.batch && !state.alchemy.batch.autoWarm ? 1 : stats.tower.offlineRate;
+  const speed = work * stats.herbGrowthSpeed * sectElderSpeed(state);
+  for (const { row, col, buildingId, farm } of state.caveGrid.flat()) {
+    if (!buildingId) continue;
+    const slot = caveEval.cells[row][col];
+    baseQi += slot.qiPerSec / slot.efficiencyMult;
+    if (buildingId !== 'herb_plot' || farm?.keptSec !== undefined) continue;
+    const herb = farm?.herbId && HERB_MAP[farm.herbId];
+    if (!herb) continue;
+    const perSec = slot.efficiencyMult * speed / herb.growthSec;
+    growth += perSec;
+    baseGrowth += 1 / herb.growthSec;
+    natural += perSec * mutationChance(herb, 0, 0);
+    const neighbors = slot.generatesBonusCount;
+    let bonus = mutationChance(herb, neighbors, stats.farmMutationBonus);
+    if (state.ascensionCount && herb.ascendedMutationId) {
+      bonus += Math.min(.45, .05 + .04 * neighbors + .12 * immortalTalentRank(state, 'heavenly_garden') + stats.farmMutationBonus);
+    }
+    if (singularityActive(state, 'cave_world')) bonus += .30;
+    mutations += perSec * bonus;
+  }
+  const copies = stats.lawRules?.cropCopies ?? 1;
+  return {
+    qiMultiplier: baseQi ? caveEval.totalQiPerSec / baseQi : 1,
+    herbGrowthMultiplier: baseGrowth ? growth / baseGrowth : speed,
+    mutationBonus: growth ? (mutations - natural) / growth : stats.farmMutationBonus,
+    mutationMultiplier: growth ? 1 + mutations / (growth * copies) : 1,
+    herbsPerSec: caveCareOf(state).autoGather ? growth * copies + mutations : 0,
+  };
 }

@@ -41,7 +41,7 @@ describe('青冥 · 返照潭', () => {
       }
       expect(poolReading(poolWitness(state), 'pool')).toBe('echo');
       const earned = discover(state, 'echo');
-      expect(earned.herbs).toEqual({ ...base.herbs, green_spirit_grass: 5, snowbell: 1 });
+      expect(earned.herbs).toEqual({ ...base.herbs, green_spirit_grass: 1, snowbell: 1 });
       expect(earned.discoveredCodex.filter((s) => s === 'codex_herb_snowbell')).toHaveLength(1);
       expect(earned.towerInk).toEqual({ ...base.towerInk, discoveries: [...path, 'echo'] });
       expect(earned.bestTowerWave).toBe(5);
@@ -108,7 +108,7 @@ describe('青冥 · 返照潭', () => {
       expect(loaded.towerInk).toMatchObject({
         discoveries: ['stele', 'pool'], suppression: 10, suppressionSeconds: 0, suppressionCarry: { 5: 189 },
       });
-      expect(loaded.herbs.green_spirit_grass).toBe(5);
+      expect(loaded.herbs.green_spirit_grass).toBe(1);
       useGameStore.setState(loaded);
       expect(get().observeClue('stele')).toBe(false);
       expect(storage.get(SAVE_KEY)).toBe(raw);
