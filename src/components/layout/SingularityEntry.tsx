@@ -22,7 +22,7 @@ export function SingularityEntry({ id }: { id: SingularityId }) {
       aria-label={`${DAO_LADDER[id].name}阶碑，${DAO_ORDINALS[tier]}${attached ? '，当前爬塔附身' : ''}${ready ? '，可升阶' : ''}`}
       onClick={() => openSheet(daoSheetId(id))}
     >
-      <span>{DAO_LADDER[id].name} · {ready ? '可升阶' : attached ? `${tier}重·附身` : tier ? `${tier}重` : '未入门'}</span>
+      <span>{DAO_LADDER[id].name}·{ready ? '可升阶' : attached ? `${tier}重附` : tier ? `${tier}重` : '未入门'}</span>
     </button>
   );
 }

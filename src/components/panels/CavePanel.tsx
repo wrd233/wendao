@@ -719,7 +719,7 @@ export function CavePanel() {
           <button type="button" data-cave-tool="study" aria-pressed={mode === 'study'}
             onClick={() => leaveTools(mode === 'study' ? 'garden' : 'study')}>观阵</button>
           {visible.defense && <button type="button" data-guide="cave-defense" className="wfl-entry" data-cave-entry="" aria-haspopup="dialog"
-            title="护山大阵 · 守过五关，点亮五脉" aria-label="护山大阵 · 演阵御潮" onClick={() => { remember(true); setFormationOpen(true); }}>
+            title="护山大阵 · 25 关战役、铁律/禁阵与五图无尽" aria-label="护山大阵 · 演阵御潮" onClick={() => { remember(true); setFormationOpen(true); }}>
             <svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor">
               <circle cx="13" cy="13" r="11" strokeDasharray="11.5 2.3" />
               <path d="m13 4 8.5 6-3.2 10.2H7.7L4.5 10Z M13 4l5.3 16.2L4.5 10h17L7.7 20.2Z" />

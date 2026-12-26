@@ -36,7 +36,8 @@ export function marketDisclosure(state: GameState, { tab, guide, sheet, history 
       || tab === 'night' || guide === 'market-night' || sheet === 'market:night';
   return {
     night,
-    appraisal: night || !!history || guide === 'market-appraisal' || sheet === 'market:appraisal',
+    appraisal: night || !!history || !!state.daoEvidence.lockedPurchase || (state.daoEvidence.marketPokerWins ?? 0) > 0
+      || guide === 'market-appraisal' || sheet === 'market:appraisal',
     gathering: tier >= 3 || !!bazaar.gathering
       || tab === 'gathering' || guide === 'market-gathering' || sheet === 'market:gathering',
     seeking: tier >= 4 || state.immortalSeekTokens > 0 || gacha.heavenShards > 0 || hasDrawn
@@ -60,7 +61,7 @@ export function caveDisclosure(state: GameState, { guide, sheet, history, genera
     || caveGrid.some(row => row.some(cell => isPlan(cell.buildingId)));
 
   return {
-    defense: plans || !!generating || !!history || guide === 'cave-defense' || sheet === 'cave:defense',
+    defense: plans || !!generating || !!history || (proof.caveTdStars ?? 0) > 0 || guide === 'cave-defense' || sheet === 'cave:defense',
     wonders: plans || guide === 'cave-wonders' || sheet === 'cave:wonders'
       || (!!guide?.startsWith('cave-building-') && isPlan(guide.slice('cave-building-'.length)))
       || (!!sheet?.startsWith('cave:building:') && isPlan(sheet.slice('cave:building:'.length))),

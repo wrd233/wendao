@@ -136,6 +136,9 @@ export function daoProofRoute(state: GameState, dao: SingularityId, { action, la
       if (action === 'display') return guide('codex', 'codex-curios', '在洞天博古架陈列同组奇珍', '点奇珍【移入博古架】，点右上【古董共鸣】核对同组奇珍');
       if (action === 'collection') return guide('codex', 'codex-collection', '查看万象图鉴未录条目', '点底部【未录】查看未收录条目出处并收集');
       if (action === 'appraisal' && openClue) return daoClueRoute(state, openClue);
+      if (/掌眼乘局|奇局特试|牌局印章|九幽无尽|灵牌匣/.test(label)) {
+        return guide('market', 'market-appraisal', '进入掌眼乘局冲阶', '点右上【掌眼乘局】挑战 8 坊灵牌、注码印章或奇局特试');
+      }
       const hasOddity = !!marketSlot(state.bazaar, ODDITY_SLOT_INDEX, Date.now(), true);
       return hasOddity
         ? guide('market', 'market-oddity', '锁定并购入黑市奇货', '先点【锁定留宝】锁定此货，再点【购入】成交')
@@ -168,6 +171,9 @@ export function daoProofRoute(state: GameState, dao: SingularityId, { action, la
       }
       if (action === 'formation') {
         return guide('cave', 'cave-layout', '打开阵法参谋照阵谱摆阵', '在「阵法参谋」点【预览】看落位，按「木→火→土→金→水」相邻摆阵');
+      }
+      if (/护山|铁律|禁阵|妖尊/.test(label)) {
+        return guide('cave', 'cave-defense', '进入护山大阵闯关', '点【护山大阵】挑战 25 关战役、铁律/禁阵或五图无尽');
       }
       return guide('cave', 'cave-grid', '点击建筑一键升阶', '点阵盘已建建筑，点【一键升阶】提高总有效阶数');
     }

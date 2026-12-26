@@ -685,6 +685,21 @@ const store = create<Session>((set, get) => {
     set(patch);
     return persistWorld();
   }
+  /** Minigame sync persistence: preserves lastSavedAt as owner seed until idleClock starts. */
+  function persistSyncPatch(patch: Partial<Session>): void {
+    set(patch);
+    const current = get();
+    const collection = reconcileCurios(current);
+    if (collection.discoveredCodex !== current.discoveredCodex || collection.ownedCurios !== current.ownedCurios) set(collection);
+    const state = get();
+    if (typeof window === 'undefined' || state.saveStatus === 'stale') return;
+    const wall = Date.now();
+    if (typeof document !== 'undefined' && document.hidden) saveSession.pause(wall);
+    const now = state.idleClock ? Math.max(wall, state[K_lastSavedAt], saveSession.paidThrough()) : state[K_lastSavedAt];
+    const saveStatus = saveSession.write(serializeSave(state, now));
+    if (saveStatus === 'ready') set({ lastSavedAt: now, saveStatus });
+    else if (saveStatus !== state.saveStatus) set({ saveStatus });
+  }
   // A rejected rule quote never publishes a patch or attempts a save.
   function persistQuote(patch: Partial<Session> | null | undefined | false): boolean {
     return !!patch && persistPatch(patch);
@@ -964,15 +979,22 @@ const store = create<Session>((set, get) => {
     const state = get();
     const e = state.daoEvidence;
     const cleanInt = (n: number, cap = 9999) => Math.max(0, Math.min(cap, Math.floor(Number.isFinite(n) ? n : 0)));
-    const nextEvidence: GameState['daoEvidence'] = {
-      ...e,
-      caveTdStars: Math.max(e.caveTdStars ?? 0, cleanInt(payload.stars, 75)),
-      caveTdChapters: Math.max(e.caveTdChapters ?? 0, cleanInt(payload.chaptersCleared, 5)),
-      caveTdHeroicClears: Math.max(e.caveTdHeroicClears ?? 0, cleanInt(payload.heroicClears, 25)),
-      caveTdIronClears: Math.max(e.caveTdIronClears ?? 0, cleanInt(payload.ironClears, 25)),
-      caveTdBestEndless: Math.max(e.caveTdBestEndless ?? 0, cleanInt(payload.bestEndlessWave, 9999)),
-      caveTdBossesCleared: Math.max(e.caveTdBossesCleared ?? 0, cleanInt(payload.bossesCleared, 5)),
+    const nextEvidence: GameState['daoEvidence'] = { ...e };
+    let changed = false;
+    const bump = (key: 'caveTdStars' | 'caveTdChapters' | 'caveTdHeroicClears' | 'caveTdIronClears' | 'caveTdBestEndless' | 'caveTdBossesCleared', val: number, cap: number) => {
+      const nextVal = Math.max(e[key] ?? 0, cleanInt(val, cap));
+      if (nextVal > (e[key] ?? 0)) {
+        nextEvidence[key] = nextVal;
+        changed = true;
+      }
     };
+    bump('caveTdStars', payload.stars, 75);
+    bump('caveTdChapters', payload.chaptersCleared, 5);
+    bump('caveTdHeroicClears', payload.heroicClears, 25);
+    bump('caveTdIronClears', payload.ironClears, 25);
+    bump('caveTdBestEndless', payload.bestEndlessWave, 9999);
+    bump('caveTdBossesCleared', payload.bossesCleared, 5);
+
     const claimed = new Set<string>(e.caveTdClaimedMilestones ?? []);
     const claimedChapters = new Set<number>(e.caveTdClaimedChapters ?? []);
     let relicEssence = state.relicEssence;
@@ -982,6 +1004,7 @@ const store = create<Session>((set, get) => {
     for (const reward of payload.milestoneRewards ?? []) {
       if (!reward?.id || claimed.has(reward.id)) continue;
       claimed.add(reward.id);
+      changed = true;
       const chMatch = /^cave_ch(\d+)$/.exec(reward.id);
       if (chMatch) claimedChapters.add(Number(chMatch[1]));
       if (reward.relicEssence && reward.relicEssence > 0) {
@@ -1004,6 +1027,7 @@ const store = create<Session>((set, get) => {
         }
       }
     }
+    if (!changed) return;
     if (claimed.size) nextEvidence.caveTdClaimedMilestones = [...claimed];
     if (claimedChapters.size) nextEvidence.caveTdClaimedChapters = [...claimedChapters];
     const patch: Partial<GameState> = {
@@ -1013,22 +1037,29 @@ const store = create<Session>((set, get) => {
       ...(blueprints !== state.bazaar.blueprints ? { bazaar: { ...state.bazaar, blueprints } } : {}),
       ...(notes.length ? { logs: worldLog('loot', `护山大阵战绩回流：${notes.join(' · ')}。`, state) } : {}),
     };
-    persistPatch(patch);
+    persistSyncPatch(patch);
   },
 
   syncMarketDaoProgress: (payload) => {
     const state = get();
     const e = state.daoEvidence;
     const cleanInt = (n: number, cap = 9999) => Math.max(0, Math.min(cap, Math.floor(Number.isFinite(n) ? n : 0)));
-    const nextEvidence: GameState['daoEvidence'] = {
-      ...e,
-      marketPokerWins: Math.max(e.marketPokerWins ?? 0, cleanInt(payload.totalWins, 9999)),
-      marketPokerMaxStake: Math.max(e.marketPokerMaxStake ?? 0, cleanInt(payload.maxStakeCleared, 8)),
-      marketPokerDeckStamps: Math.max(e.marketPokerDeckStamps ?? 0, cleanInt(payload.deckStamps, 64)),
-      marketPokerUniqueDecks: Math.max(e.marketPokerUniqueDecks ?? 0, cleanInt(payload.uniqueDecksCleared, 8)),
-      marketPokerChallenges: Math.max(e.marketPokerChallenges ?? 0, cleanInt(payload.challengesCleared, 20)),
-      marketPokerBestEndless: Math.max(e.marketPokerBestEndless ?? 0, cleanInt(payload.bestEndlessAnte, 999)),
+    const nextEvidence: GameState['daoEvidence'] = { ...e };
+    let changed = false;
+    const bump = (key: 'marketPokerWins' | 'marketPokerMaxStake' | 'marketPokerDeckStamps' | 'marketPokerUniqueDecks' | 'marketPokerChallenges' | 'marketPokerBestEndless', val: number, cap: number) => {
+      const nextVal = Math.max(e[key] ?? 0, cleanInt(val, cap));
+      if (nextVal > (e[key] ?? 0)) {
+        nextEvidence[key] = nextVal;
+        changed = true;
+      }
     };
+    bump('marketPokerWins', payload.totalWins, 9999);
+    bump('marketPokerMaxStake', payload.maxStakeCleared, 8);
+    bump('marketPokerDeckStamps', payload.deckStamps, 64);
+    bump('marketPokerUniqueDecks', payload.uniqueDecksCleared, 8);
+    bump('marketPokerChallenges', payload.challengesCleared, 20);
+    bump('marketPokerBestEndless', payload.bestEndlessAnte, 999);
+
     const claimed = new Set<string>(e.marketPokerClaimedMilestones ?? []);
     let relicEssence = state.relicEssence;
     let spiritStones = state.spiritStones;
@@ -1037,6 +1068,7 @@ const store = create<Session>((set, get) => {
     for (const reward of payload.milestoneRewards ?? []) {
       if (!reward?.id || claimed.has(reward.id)) continue;
       claimed.add(reward.id);
+      changed = true;
       if (reward.relicEssence && reward.relicEssence > 0) {
         const gain = Math.min(500, Math.floor(reward.relicEssence));
         relicEssence += gain;
@@ -1059,6 +1091,7 @@ const store = create<Session>((set, get) => {
         }
       }
     }
+    if (!changed) return;
     if (claimed.size) nextEvidence.marketPokerClaimedMilestones = [...claimed];
     const patch: Partial<GameState> = {
       daoEvidence: nextEvidence,
@@ -1071,7 +1104,7 @@ const store = create<Session>((set, get) => {
       } : {}),
       ...(notes.length ? { logs: worldLog('loot', `掌眼乘局战绩回流：${notes.join(' · ')}。`, state) } : {}),
     };
-    persistPatch(patch);
+    persistSyncPatch(patch);
   },
 
   selectDaoProof: (id) => {
