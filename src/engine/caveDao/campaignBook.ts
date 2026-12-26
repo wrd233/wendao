@@ -8,9 +8,11 @@ import {
   type Page, type World,
 } from './archive'
 import {
-  chapter, firstMap, recordBest, remainingStars, talentKeys, type CampaignRecord,
+  chapter, costs, firstMap, heroOpen, recordBest, remainingStars, talentKeys, type CampaignRecord,
 } from './campaignRecord'
 import { createDefense, verifiedDefense, type Defense, type TalentKind } from './defense'
+import { buildCaveDaoSyncPayload, type CaveDaoSyncPayload } from './worldBridge'
+import type { HeroKind, Mode } from './defenseTypes'
 import type { CaveBook } from './types'
 
 export interface CampaignBook extends CaveBook, CampaignRecord {
@@ -26,6 +28,7 @@ export interface CampaignSettlement {
   qi: number
   marks: number
   error: string
+  syncFailed?: boolean
   act?: number
 }
 
@@ -39,17 +42,17 @@ interface Claim {
 
 const claims = new WeakMap<CampaignBook, Claim>()
 const matches = new WeakMap<Defense, CampaignBook>()
-const stale = '山中卷页已变，请回洞府重新开阵。'
-const unavailable = '阵谱暂难落笔，请回洞府查看。'
-const stained = '阵谱字迹漫漶，暂不改写。'
-const forbidden = '此阵未曾开卷，不能记功。'
+const stale = '存档已变化，请回洞府重新开始。'
+const unavailable = '保存失败，请回洞府检查存档。'
+const stained = '阵谱损坏，已停止写入。'
+const forbidden = '战斗记录无效，本局没有奖励。'
 
-function view(page: Page, cores = 0, blueprints = 0, error = ''): CampaignBook {
+function view(page: Page & { campaign?: CampaignRecord }, cores = 0, blueprints = 0, error = ''): CampaignBook {
   const track = page.campaign ?? firstMap()
   const passed = track.stars.filter(Boolean).length
   return {
     ...visible(page, error), ...track, cores, blueprints, freeStars: remainingStars(track),
-    unlocked: Math.min(5, passed + 1), endless: passed === 5,
+    unlocked: Math.min(25, passed + 1), endless: passed >= 5,
   }
 }
 
@@ -72,15 +75,16 @@ export function readCampaignBook(world: World): CampaignBook {
 
 /** Read level permissions and talents from the sealed snapshot, not from
  * mutable display properties. A missing or locked page permits practice only. */
-export function beginCampaign(book: CampaignBook, stage: number, endless = false): Defense {
+export function beginCampaign(book: CampaignBook, stage: number, endless = false, mode: Mode = 'normal'): Defense {
   const claim = claims.get(book)
   const page = claim && recover(claim.raw, claim.owner)
   const progress = page?.campaign ?? firstMap()
   const passed = progress.stars.filter(Boolean).length
-  if (!claim || !page || !Number.isInteger(stage) || stage < 1 || stage > 5 || stage > passed + 1
-    || (endless && (stage !== 5 || passed !== 5))) return createDefense({ stage: 1 })
+  if (!claim || !page || !Number.isInteger(stage) || stage < 1 || stage > 25 || stage > passed + 1
+    || (endless && (stage % 5 !== 0 || stage > passed || mode !== 'normal'))
+    || (mode !== 'normal' && (stage > passed || (mode !== 'iron' && mode !== 'heroic')))) return createDefense({ stage: 1 })
   const game = createDefense({
-    stage, endless, seed: stamp([claim.owner, page.attempts, stage, Number(endless)].join(':')) || 1,
+    stage, endless, mode, hero: progress.hero, mastery: progress.mastery, seed: stamp([claim.owner, page.attempts, stage, Number(endless)].join(':')) || 1,
     talents: { ...progress.talents }, cores: claim.cores, blueprints: claim.blueprints,
   })
   matches.set(game, book)
@@ -118,7 +122,7 @@ type Write = (page: Page, record: CampaignRecord) => { points: number; starGain?
 /** The two localStorage keys cannot commit atomically. Write the capped
  * achievement first to prevent duplicate payment, compensate on a refused
  * main save, and never claim success on an unreadable or contested write. */
-async function record(book: CampaignBook, write: Write): Promise<CampaignSettlement> {
+async function record(book: CampaignBook, write: Write, sync = false): Promise<CampaignSettlement> {
   const fail = (error: string) => failure(book, error)
   try {
     return await serialized(() => {
@@ -131,7 +135,7 @@ async function record(book: CampaignBook, write: Write): Promise<CampaignSettlem
         || raw !== localStorage.getItem(caveBookKey) || identity(JSON.parse(main)) !== owner) return fail(stale)
       const page = recover(raw, owner)
       if (!page) return fail(stained)
-      page.version = 2
+      page.version = 3
       const progress = page.campaign ??= firstMap()
       const change = write(page, progress)
       if (typeof change === 'string') return fail(change)
@@ -166,7 +170,16 @@ async function record(book: CampaignBook, write: Write): Promise<CampaignSettlem
       }
       claims.delete(book)
       if (qi) useWorldStore.setState(patch)
-      return { book: readCampaignBook(useWorldStore.getState()), qi, marks, error: '', act: change.act }
+      let syncFailed = false
+      if (sync) {
+        // Dispatch only after both writes have committed. A broken receiver
+        // cannot roll back a recorded win. The next settlement retries all IDs.
+        try {
+          const payload = buildCaveDaoSyncPayload(progress)
+          ;(world as { syncCaveDaoProgress?: (p: CaveDaoSyncPayload) => void }).syncCaveDaoProgress?.(payload)
+        } catch { syncFailed = true }
+      }
+      return { book: readCampaignBook(useWorldStore.getState()), qi, marks, error: '', act: change.act, syncFailed }
     })
   } catch { return fail(unavailable) }
 }
@@ -179,8 +192,16 @@ export async function settleCampaign(book: CampaignBook, game: Defense): Promise
     const { stage, status, endless, cleared, stars } = proof
     return await record(book, (page, track) => {
       page.attempts++
+      // The boss can die before the last escort gets through. A verified
+      // kill counts once even if the gate subsequently falls.
+      if (proof.stats.bossKills > 0) track.bossKills[proof.map.chapter - 1] = true
       if (endless) return { points: recordBest(track, stage, 0, cleared) }
       if (status !== 'won') return { points: 0 }
+      if (proof.options.mode !== 'normal') {
+        page.wins++
+        track[proof.options.mode][stage - 1] = true
+        return { points: 0 }
+      }
       const prior = track.stars[stage - 1]
       const first = !prior
       // Cumulative 2.5%, 3%, 4%. Pay only improvements, independently of marks.
@@ -189,21 +210,33 @@ export async function settleCampaign(book: CampaignBook, game: Defense): Promise
       page.wins++
       const points = recordBest(track, stage, stars)
       page.act = Math.max(page.act, chapter(track))
-      return { points, starGain, act: first && stage % 2 ? (stage + 1) / 2 : undefined }
-    })
+      return { points, starGain, act: first && stage <= 5 && stage % 2 ? (stage + 1) / 2 : undefined }
+    }, true)
   } catch { return failure(book, forbidden) }
 }
 
 export async function updateTalent(book: CampaignBook, key: TalentKind | 'reset') {
   return record(book, (_page, track) => {
     if (key === 'reset') {
-      if (!talentKeys.some(k => track.talents[k])) return '还没有点亮的星。'
+      if (!talentKeys.some(k => track.talents[k])) return '还没学过天赋。'
       track.talents = firstMap().talents
+      track.mastery = []
+      track.legacyDiscount = []
     } else {
-      if (!talentKeys.includes(key) || track.talents[key] >= 3) return '此脉星光已满。'
-      if (remainingStars(track) < 1) return '守住更多心火，再添一星。'
-      track.talents[key]++
+      if (!talentKeys.includes(key) || track.mastery.includes(key)) return '这条支脉已学满。'
+      const tier = track.talents[key]
+      if (remainingStars(track) < (costs[tier] ?? 1)) return '星数不够，守关拿星后再来。'
+      if (tier === 5) track.mastery.push(key)
+      else track.talents[key]++
     }
+    return { points: 0 }
+  })
+}
+
+export function selectHero(book: CampaignBook, hero: HeroKind) {
+  return record(book, (_page, track) => {
+    if (!heroOpen(track, hero)) return '先打通对应章节，再选这位阵主。'
+    track.hero = hero
     return { points: 0 }
   })
 }

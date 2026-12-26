@@ -8,6 +8,7 @@ const colors: Record<Effect['kind'], string> = {
   sword: '#ffe9a0', cannon: '#ff7c3f', hit: '#ffefaf', chain: '#86edff', rune: '#87ddff',
   warp: '#b899fe', hex: '#ebb4fc', meteor: '#ff8644', coreFall: '#ffe59c', slash: JADE,
   death: GILT, seal: VERMILION, clone: '#94e7ff', summon: '#f2ccfb', build: GILT,
+  pulse: '#d8b5ff', shock: '#ffcd79', thunder: '#d5edff', heal: '#7cffa5', freeze: '#80d9ff',
   move: JADE, leak: VERMILION, wave: '#ffb586',
 };
 
@@ -61,7 +62,13 @@ function draw(c: Brush, v: ValleyView, fx: Effect, age: number, mode: PowerMode)
     if (progress === 1) c.globalAlpha = Math.max(0, 1 - (age - 7 - 5 * fx.value) / 4);
     oval(c, p.x, p.y, r, r * .56, color + '1c', color + 'bc', u * 1.48);
     if (fx.kind === 'coreFall') trigrams(c, p.x, p.y, r, r * .56, color);
-  } else if (fx.kind === 'chain') {
+  } else if (fx.kind === 'pulse' || fx.kind === 'shock') {
+    const reach = fx.value * spread;
+    oval(c, p.x, p.y, reach * v.sx, reach * v.sy, color + '16', color, 2 * u);
+    trigrams(c, p.x, p.y, reach * v.sx, reach * v.sy, color);
+    if (fx.kind === 'pulse') line(c, a, p, color, u * 2);
+  } else if (fx.kind === 'chain' || fx.kind === 'thunder') {
+    if (fx.kind === 'thunder') { a.x = p.x; a.y = 0; }
     const bolts = Array.from({ length: 8 }, (_, i) => {
       const k = i / 7;
       const drift = i === 0 || i === 7 || flash ? 0 : u * 10 * Math.sin(172 * i + fx.id);
@@ -69,7 +76,7 @@ function draw(c: Brush, v: ValleyView, fx: Effect, age: number, mode: PowerMode)
     });
     contour(c, bolts, undefined, '#23e2ff7e', 7 * u);
     contour(c, bolts, undefined, '#e1faff', 2.15 * u);
-  } else if (fx.kind === 'warp' || fx.kind === 'hex' || fx.kind === 'seal') {
+  } else if (fx.kind === 'freeze' || fx.kind === 'heal' || fx.kind === 'warp' || fx.kind === 'hex' || fx.kind === 'seal') {
     oval(c, p.x, p.y, radius, radius * .55, color + '47', color, 1.7 * u);
     trigrams(c, p.x, p.y, radius * .9, radius * .46, color);
     if (!flash) arc(c, a, p, color, Math.min(1, t * 2), u, u * 25);

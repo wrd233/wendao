@@ -22,20 +22,20 @@ type Props = {
 
 function prompt({ open, lesson: { step, reward }, aiming, waiting }: Props): [string, string, string] {
   if (step === 1) return open
-    ? ['立一座剑营', '点「剑营」。三名剑傀会下山，替你把妖兽拦在路上。', '[data-build="camp"]']
-    : ['空山起阵', '点发亮的石台。山道转弯处，最适合让剑傀把守。', '[data-pad="0"]']
-  if (step === 2 && waiting) return ['三傀下山', '剑傀先行，接下来立一座能远射的剑台。', '']
+    ? ['建一座剑营', '点「剑营」。3名剑傀会拦住地面怪。', '[data-build="camp"]']
+    : ['选择阵位', '点发亮的石台。山道转弯处，最适合让剑傀把守。', '[data-pad="0"]']
+  if (step === 2 && waiting) return ['剑傀出战', '剑傀负责拦怪，再建一座飞剑台负责远攻。', '']
   if (step === 2) return open
-    ? ['在旁立剑台', '点「剑台」。剑傀留住妖兽，飞剑在后追击。', '[data-build="sword"]']
-    : ['一远一近', '再点邻座石台。两座塔能互相照应，便会亮起一线青光。', '[data-pad="1"]']
+    ? ['在旁边建剑台', '点「剑台」。剑傀留住妖兽，飞剑在后追击。', '[data-build="sword"]']
+    : ['一远一近', '点旁边的石台。连上飞剑台能让剑傀伤害加25%。', '[data-pad="1"]']
   if (step === 3) {
-    if (waiting) return ['双剑共鸣', '青线已亮。瞧，有妖狼冲过防线，直扑山门！', '']
-    return aiming ? ['落在狼前', '点亮圈，分身就能截住这头狼。分身可留十二秒。', '[data-lesson-target]']
-      : ['唤来援手', '点「急召分身」。每隔十六秒，你就能再唤一次。', '[data-action="summon"]']
+    if (waiting) return ['连线成功', '剑傀伤害加25%。有只妖狼漏过去了！', '']
+    return aiming ? ['落在狼前', '点亮圈，分身就能截住这头狼。分身可留12秒。', '[data-lesson-target]']
+      : ['召唤分身', '点「急召分身」。每16秒可以用一次。', '[data-action="summon"]']
   }
-  if (reward !== undefined) return ['灵气 +' + reward, '早迎一潮，多得灵气。这回换你独守山门。', '']
-  return waiting ? ['截住了', '分身接住来敌，腾出手来便可再迎一潮。', '']
-    : ['抢先迎潮', '点山口的朱旗，提前召来下一潮。越早，赏得越多。', '[data-action="early"]']
+  if (reward !== undefined) return ['灵气 +' + reward, '提前开波能多拿灵气，用来造塔或升级。', '']
+  return waiting ? ['截住了', '分身挡住了妖狼，可以提前开始下一波。', '']
+    : ['提前开波', '点击入口的红旗，越早开波，拿到的灵气越多。', '[data-action="early"]']
 }
 
 /** Measure the actual clickable node, including transforms and safe-area offsets.
@@ -71,7 +71,7 @@ export function ValleyLesson(props: Props) {
       style={extent({ ...project(view, catchAt), w: 52, h: 52 })} onClick={props.summon}>落</button>}
     <div className="vyl-spot" data-spotlight="" data-focus={selector} ref={light} aria-hidden="true" />
     <section className="vyl-lesson" ref={note} role="status">
-      <div><h2><i>{'壹贰叁肆'[lesson.step - 1]}</i>{title}</h2><p>{line}</p></div>
+      <div><h2><i>{'1234'[lesson.step - 1]}</i>{title}</h2><p>{line}</p></div>
       {lesson.reward !== undefined && <button type="button" data-action="finish-lesson" onClick={leave}>演练完成</button>}
     </section>
   </>

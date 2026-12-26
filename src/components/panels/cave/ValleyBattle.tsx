@@ -40,8 +40,8 @@ function useValleyView() {
 }
 
 const aimHint = {
-  hero: '点山道，本尊即至', clone: '点山道，分身拦敌',
-  meteor: '点妖群，落三道陨火', rally: '在圈内点山道移旗',
+  hero: '点路移动阵主', clone: '点山道，分身拦敌',
+  meteor: '点路连砸3次', rally: '在圈内点山道移旗',
 }
 const shortAim = { hero: '点路飞身', clone: '点路拦敌', meteor: '点路落火', rally: '圈内移旗' }
 
@@ -122,8 +122,8 @@ export function ValleyBattle({ game: g, book, suspended, cancel, onAgain, onCamp
     const before = g.links.length
     const bonus = g.bounty
     if (!issue(g, command)) {
-      if (command.type === 'rally') tell('请落圈内')
-      else tell('这一手尚不能用。')
+      if (command.type === 'rally') tell('请点绿圈内的山路')
+      else tell('现在不能使用这个操作。')
       return
     }
     clear()
@@ -135,7 +135,7 @@ export function ValleyBattle({ game: g, book, suspended, cancel, onAgain, onCamp
         case 3: teach({ step: 4, until: g.tick + 1.5 * TICKS }); break
         case 4: teach({ step: 4, until: g.tick + 4 * TICKS, reward: bonus }); break
       }
-    } else if (command.type === 'early') tell('迎潮 · 灵气 +' + bonus)
+    } else if (command.type === 'early') tell('提前开波 · 灵气 +' + bonus)
     else if (command.type === 'build' && g.links.length > before) {
       const newLink = g.links.find(l => l.a === command.pad || l.b === command.pad)
       if (newLink) tell(bonds[newLink.kind])
@@ -201,7 +201,7 @@ export function ValleyBattle({ game: g, book, suspended, cancel, onAgain, onCamp
     } else if (e.key.startsWith('Arrow')) { e.preventDefault(); setTarget(keyTarget(g.map, target, e.key)) }
   }
   if (suspended) return null
-  return <div className="vyl-battle" data-formation="" data-stage={g.stage} data-phase={g.status}
+  return <div className="vyl-battle" data-formation="" data-mode={g.options.mode} data-role={g.options.hero} data-stage={g.stage} data-phase={g.status}
     data-wave={g.wave} data-tick={g.tick} data-speed={speed} data-paused={paused} data-hp={g.hearts} data-qi={g.qi}
     data-stars={g.stars} data-links={g.links.length} data-hero-x={g.hero.x} data-hero-y={g.hero.y}
     data-monsters={[...new Set(g.enemies.map(e => e.kind))].join(',')} data-lesson-step={lesson?.step ?? 0}
@@ -229,7 +229,7 @@ export function ValleyBattle({ game: g, book, suspended, cancel, onAgain, onCamp
           const shifted = Math.hypot(at.x - handle.x, at.y - gripLift(pad) - handle.y) > 4
           return <button type="button" className="vyl-mark" key={pad} data-hero={pad === -1 ? '' : undefined}
             data-flag={pad === -1 ? undefined : pad} data-x={at.x} data-y={at.y}
-            style={extent(handle)} aria-label={pad === -1 ? '本尊移步' : '移动阵基 ' + (pad + 1) + ' 的集结旗'}
+            style={extent(handle)} aria-label={pad === -1 ? '移动阵主' : '移动阵基 ' + (pad + 1) + ' 的集结旗'}
             disabled={!!aim} onPointerDown={e => begin(e, order, false)}
             onClick={e => { if (e.detail === 0) pick(order) }}>
             {shifted && <><svg width="44" height="44" aria-hidden="true">
@@ -239,6 +239,11 @@ export function ValleyBattle({ game: g, book, suspended, cancel, onAgain, onCamp
         })}
         {flag && next && <Herald game={g} wave={next} box={flag}
           blocked={waiting || !!aim} call={() => send({ type: 'early' })}/>}
+        {g.map.terrain.kind === 'dragon' && <button type="button" className="vyl-thunder" data-action="thunder"
+          disabled={g.qi < 80 || !!g.thunderCd || !!aim} onClick={() => send({ type: 'thunder' })}
+          aria-label="星脉雷眼，花80灵气全图劈雷，解除所有封塔">
+          劈雷解封<br/>{g.thunderCd ? Math.ceil(g.thunderCd / TICKS) + '秒' : '80灵气'}
+        </button>}
         <Seals game={g} selected={aim?.type} teach={waiting ? -1 : lesson?.step} onAim={type => pick({ type })} />
       </div>
       <ValleyHead g={g} lesson={lesson?.step} speed={speed} locked={openWheel} pause={() => rest('pause')} open={() => rest('menu')}

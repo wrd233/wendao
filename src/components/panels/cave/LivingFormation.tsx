@@ -2,7 +2,7 @@ import { memo, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useInkScene } from '../../../audio/useInkScene'
 import { beginCampaign, readCampaignBook, type CampaignBook } from '../../../engine/caveDao/campaignBook'
-import { createDefense, type Defense } from '../../../engine/caveDao/defense'
+import { createDefense, type Defense, type Mode } from '../../../engine/caveDao/defense'
 import { useWorldStore } from '../../../store/worldStore'
 import { Campaign } from './Campaign'
 import { ValleyBattle } from './ValleyBattle'
@@ -18,10 +18,10 @@ function LivingFormation({ onClose }: { onClose: () => void }) {
   const cancel = useRef<() => void>(onClose)
   useInkScene('pond')
 
-  function launch(level: number, endless: boolean) {
+  function launch(level: number, endless: boolean, mode: Mode) {
     const book = readCampaignBook(useWorldStore.getState())
     sequence.current++
-    setRun({ book, game: beginCampaign(book, level, endless) })
+    setRun({ book, game: beginCampaign(book, level, endless, mode) })
   }
   function practice() {
     // Detached state, no archive token. The suspended campaign keeps its clock.
@@ -41,12 +41,12 @@ function LivingFormation({ onClose }: { onClose: () => void }) {
     if (!run && !trial) cancel.current = onClose
     modal.current?.focus({ preventScroll: true })
   }, [run, trial, onClose])
-  return createPortal(<dialog ref={modal} className="wfl" aria-label="护山大阵 · 演阵御潮"
+  return createPortal(<dialog ref={modal} className="wfl" aria-label="护山大阵 · 选择关卡"
     onCancel={e => { e.preventDefault(); e.stopPropagation(); cancel.current() }}
     onKeyDown={e => { e.stopPropagation() }}
     onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()}>
     {run && <ValleyBattle key={sequence.current} game={run.game} book={run.book} suspended={!!trial}
-      cancel={cancel} onAgain={() => launch(run.game.stage, run.game.endless)} onPractice={practice}
+      cancel={cancel} onAgain={() => launch(run.game.stage, run.game.endless, run.game.options.mode)} onPractice={practice}
       onCampaign={() => setRun(undefined)} onClose={onClose} />}
     {trial && <ValleyBattle key="drill" game={trial} cancel={cancel}
       onCampaign={() => setTrial(undefined)} onClose={onClose} />}

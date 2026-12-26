@@ -232,3 +232,14 @@
 .vyl-battle .vyl-controls :is(.vyl-mark,.vyl-pad):disabled {
   color: inherit; border: 0; background: transparent; box-shadow: none;
 }
+.vyl-battle .vyl-thunder {
+  position: absolute; bottom: var(--vyl-foot); right: var(--vyl-edge);
+  width: 82px; min-height: 64px; font-size: 15px; line-height: 1.4;
+  color: #ffecb1; border-radius: 18px 4px; border:1px solid #eec580;
+  background: radial-gradient(ellipse at top,#414875,#0b1725);
+}
+.vyl-battle .vyl-thunder:disabled { color: #afbacd; border-color: #72929c; }
+@media (max-width: 360px) {
+  .vyl-sash span { font-size:11px; }
+  .vyl-sash b { font-size:14px; }
+}

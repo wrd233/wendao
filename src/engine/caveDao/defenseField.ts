@@ -70,10 +70,16 @@ export const specFor = (tower: Tower) => TOWERS[tower.kind][tower.level - 1 + (t
 export const sellValue = (g: Defense, tower: Tower) =>
   Math.floor(tower.spent * (g.talents.cannon >= 3 ? 9 : 7) / 10)
 export function towerRange(g: Defense, tower: Tower) {
-  return specFor(tower).range * ((tower.kind === 'sword' || tower.kind === 'rune') && g.talents[tower.kind] ? 1.15 : 1)
+  return specFor(tower).range * ((tower.kind === 'sword' || tower.kind === 'rune' || tower.kind === 'array') && g.talents[tower.kind] ? 1.15 : 1)
+    * (g.map.terrain.kind === 'bamboo' && g.map.terrain.pads.includes(tower.pad) ? 1.15 : 1)
 }
 
 function bond(a: TowerKind, b: TowerKind): Link['kind'] | null {
+  if (a === 'array' || b === 'array') {
+    const other = a === 'array' ? b : a
+    return other === 'camp' ? 'wall' : other === 'sword' ? 'split' : other === 'rune' ? 'bind'
+      : other === 'cannon' ? 'overload' : null
+  }
   // 协剑 is a tactical bond, not a claim that metal nourishes wood.
   if (a === 'camp' || b === 'camp') {
     const other = a === 'camp' ? b : a
@@ -93,4 +99,40 @@ export function previewLinks(g: Defense, pad: number, kind: TowerKind) {
 }
 export function linked(g: Defense, pad: number, kind: Link['kind']) {
   return g.links.some(l => l.kind === kind && (l.a === pad || l.b === pad))
+}
+
+export const flying = (e: Enemy) => e.kind === 'crow' || e.kind === 'thunder_hawk'
+export const boss = (e: Enemy) => e.kind === 'lord' || e.kind.startsWith('boss_')
+export const onIce = (g: Defense, e: Enemy) =>
+  g.map.terrain.kind === 'frost' && !flying(e) && g.map.terrain.sites.some(site => nearer(e, site, 112))
+
+export function adjacent(g: Defense, pad: number, kind: TowerKind) {
+  return g.towers.filter(t => t.kind === kind && !t.sealed && g.map.links.some(([a, b]) =>
+    (a === pad && b === t.pad) || (b === pad && a === t.pad)))
+}
+
+export function aura(g: Defense, t: Tower) {
+  const sources = adjacent(g, t.pad, 'array').sort((a, b) => b.level - a.level)
+  const speed = sources.slice(0, 2).reduce((sum, s) =>
+    sum + [0, 12, 18, 24, 24][s.level] + (g.talents.array >= 3 ? 4 : 0), 0)
+  return { speed, critical: sources.some(s => s.branch === 1) }
+}
+
+export function attackStats(g: Defense, t: Tower, damage: number, interval: number) {
+  const { speed, critical } = aura(g, t)
+  if (critical && random(g) < .2) damage *= 2
+  if (g.options.mastery.includes(t.kind)) damage *= 1.1
+  return { damage, ticks: Math.max(1, seconds(interval / (1 + speed / 100 + (t.boost ? .4 : 0)))) }
+}
+
+export function freeze(g: Defense, source: Point, tower: Tower | undefined, duration: number) {
+  if (!tower || adjacent(g, tower.pad, 'cannon').length) return
+  tower.frozen = Math.max(tower.frozen, seconds(duration))
+  tower.sealed = Math.max(tower.sealed, tower.frozen)
+  g.stats.seals++
+  fx(g, 'freeze', source, tower, duration)
+}
+
+export function nearestTowers(g: Defense, p: Point) {
+  return [...g.towers].sort((a, b) => squared(a, p) - squared(b, p))
 }

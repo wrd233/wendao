@@ -10,12 +10,12 @@ describe.each([[390, 844], [1280, 800], [320, 568], [844, 390]])('指尖阵令 %
     return b.w >= 44 && b.h >= 44 && Math.min(b.x, w - b.x) >= b.w / 2 && Math.min(b.y, h - b.y) >= b.h / 2
   }
 
-  it('全五关原位莲花四瓣与收起印各自可点，不裁边', () => {
+  it('全部地图建塔五瓣与收起印各自可点，不裁边', () => {
     for (const valley of VALLEYS) for (const pad of valley.pads) {
-      const flower = lotusLayout(view, project(view, pad))
+      const flower = lotusLayout(view, project(view, pad), true)
       const size = flower.compact ? 64 : 70
       const buttons = [...flower.spots, { x: flower.x, y: flower.y, w: size, h: size }]
-      expect(buttons).toHaveLength(5)
+      expect(buttons).toHaveLength(6)
       for (const [i, button] of buttons.entries()) {
         expect(visible(button), valley.name).toBe(true)
         expect(buttons.slice(0, i).some(other => collision(other, button)), valley.name).toBe(false)

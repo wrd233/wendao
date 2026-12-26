@@ -1,4 +1,5 @@
-import { MONSTERS } from '../../../data/caveDao/defenseData'
+import { battleWaves } from '../../../engine/caveDao/defenseWaves'
+import { HEROES, MONSTERS } from '../../../data/caveDao/defenseData'
 import { TICKS } from '../../../engine/caveDao/defenseField'
 import type { Defense, Wave } from '../../../engine/caveDao/defenseTypes'
 import { extent, type Aim, type HeraldBox } from './valleyHands'
@@ -40,25 +41,25 @@ export function Seals({ game: g, selected, teach, onAim }: {
   game: Defense; selected?: Aim['type']; teach?: number; onAim: (unit: Charm) => void
 }) {
   const evolved = !!g.options.cores
-  const names = { hero: '本尊', clone: '急召分身', meteor: evolved ? '洞天陨星' : '天降陨火' }
+  const names = { hero: HEROES[g.options.hero].name.slice(-2), clone: '急召分身', meteor: evolved ? '洞天陨星' : '天降陨火' }
   const tips = {
-    hero: '本尊亲临 · 指向山道飞身驰援，蓄势满时自动斩妖',
-    clone: '急召分身 · 落在山道拦敌，十二秒后归去',
-    meteor: (evolved ? '洞天坍缩八卦陨星' : '天降洞天陨火') + ' · 连落三道，重伤群妖',
+    hero: '点路移动阵主。' + HEROES[g.options.hero].desc,
+    clone: '点路召唤分身，拦截地面怪，持续12秒。',
+    meteor: '点路连砸3次陨火，每次造成' + (evolved ? 195 + 15 * Math.min(3, g.options.cores) : 158) + '法伤。',
   }
   return <nav aria-label="阵主法印" className="vyl-seals">
     {(['hero', 'clone', 'meteor'] as const).map(icon => {
       const left = icon === 'hero' ? g.hero.respawn : icon === 'clone' ? g.cloneCd : g.meteorCd
       const seconds = Math.ceil(left / TICKS)
       return <button key={icon} type="button" data-action={icon === 'clone' ? 'summon' : icon}
-        data-cooldown={left} aria-label={tips[icon] + (left ? ' · 尚需' + seconds + '秒' : '')}
+        data-cooldown={left} aria-label={tips[icon] + (left ? ' · 还要' + seconds + '秒' : '')}
         title={tips[icon]} aria-pressed={selected === icon}
         disabled={!!left || (!!teach && (teach !== 3 || icon !== 'clone' || selected === 'clone'))}
         onClick={() => onAim(icon)}>
         <span className="vyl-jewel">
           <Sigil icon={icon} evolved={evolved}/>
           {left > 0 && <b>{seconds}</b>}
-          <Ring left={icon === 'hero' && !left ? g.hero.hp : left} total={icon === 'hero' ? (left ? 10 * TICKS : g.hero.maxHp) : TICKS * (icon === 'clone' ? 16 : 45)} />
+          <Ring left={icon === 'hero' && !left ? g.hero.hp : left} total={icon === 'hero' ? (left ? 10 * TICKS : g.hero.maxHp) : TICKS * (icon === 'clone' ? g.talents.seal >= 4 ? 13 : 16 : g.talents.seal >= 5 ? 36 : 45)} />
         </span>
         <span className="vyl-mantra">{names[icon]}</span>
       </button>
@@ -72,14 +73,14 @@ export function Herald({ game: g, wave, box, blocked, call }: {
   const first = wave.groups[0]
   const line = MONSTERS[first.kind].name + '×' + first.count
   const roads = new Set(wave.groups.map(group => group.path))
-  const lane = g.map.paths.length === 1 ? '' : ' · ' + (roads.size > 1 ? '分袭' : ['北径', '南径', '北径', '南径'][first.path] ?? '支径')
+  const lane = g.map.paths.length === 1 ? '' : ' · ' + (roads.size > 1 ? '多路' : ['北径', '南径', '北径', '南径'][first.path] ?? '支径')
   const next = wave.groups.map(t => MONSTERS[t.kind].name + '×' + t.count).join('、') + lane
   const seconds = Math.ceil(g.nextWave / TICKS)
-  const action = g.wave ? '提前召波' : '开阵'
-  const title = action + ' · ' + next + '，赏灵气' + g.bounty + '，还剩' + seconds + '秒'
+  const action = g.wave ? '提前开波' : '开阵'
+  const title = action + ' · ' + next + '，获得灵气' + g.bounty + '，还剩' + seconds + '秒'
   return <button className="vyl-herald" type="button" data-action="early" data-bounty={g.bounty}
     title={title} aria-label={title} style={extent(box)} disabled={blocked} onClick={call}>
-    <span><Ring left={g.nextWave} total={(g.wave ? g.map.waves[(g.wave - 1) % g.map.waves.length].gap : 18) * TICKS}/>
+    <span><Ring left={g.nextWave} total={(g.wave ? battleWaves(g)[(g.wave - 1) % battleWaves(g).length].gap : 18) * TICKS}/>
       {seconds}</span>
     <i aria-hidden="true" style={{ left: box.tail }}/>
     <span><b>{action} +{g.bounty}</b><small>{line}{lane}</small></span>
@@ -91,17 +92,17 @@ export function ValleyHead({ g, speed, pause, toggle, open, skip, lesson, locked
 }) {
   return <header className="vyl-head">
     <div className="vyl-sash">
-      <span data-danger={g.hearts < 10}>心火 <b>{g.hearts}</b></span>
+      <span data-danger={g.hearts < 10}>门血 <b>{g.hearts}</b></span>
       <span>灵气 <b>{g.qi}</b></span>
-      {!lesson && <span>潮 <b>{g.wave}</b>{!g.endless && '/' + g.map.waves.length}</span>}
+      {!lesson && <span>波 <b>{g.wave}</b>{!g.endless && '/' + battleWaves(g).length}</span>}
     </div>
     {lesson ? <button type="button" data-action="skip-lesson" onClick={skip}>跳过演练</button>
       : <nav aria-label="护山行令" inert={locked}>
-        <button type="button" data-action="pause" onClick={pause} aria-label="暂歇" title="暂歇">
+        <button type="button" data-action="pause" onClick={pause} aria-label="暂停" title="暂停">
           <svg width="20" height="18" aria-hidden="true" viewBox="0 0 20 18"><path d="M6 2V16M14 2V16" stroke="currentColor" strokeWidth="3"/></svg>
         </button>
         <button type="button" data-action="speed" onClick={toggle} aria-pressed={speed === 2}
-          aria-label={'当前' + (speed === 1 ? '常速' : '二倍速') + '，切换行速'}>{speed}×</button>
+          aria-label={'当前' + (speed === 1 ? '常速' : '二倍速') + '，切换速度'}>{speed}×</button>
         <button type="button" data-action="menu" onClick={open} aria-label="阵令，演练与退阵" title="演练与退阵">令</button>
       </nav>}
   </header>

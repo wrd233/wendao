@@ -2,25 +2,31 @@ import { MONSTERS } from '../../data/caveDao/defenseData.ts'
 import type { Defense, Enemy, MonsterKind, Point, Wave } from './defenseTypes.ts'
 import { copyPoint, fx, random, roadLength, seconds, setDistance, TICKS } from './defenseField.ts'
 
-/** In endless mode play the last valley in cycles. Composition stays bounded;
+/** In endless mode repeat the selected region in cycles. Composition stays bounded;
  * invaders harden and the quiet windows shorten at each turn of the tide. */
+export const battleWaves = (g: Defense) => (g.options.mode === 'normal' ? g.map : g.map[g.options.mode]).waves
 export function forecast(g: Defense): Wave | undefined {
-  const waves = g.map.waves
+  const waves = battleWaves(g)
   return waves[g.endless ? g.wave % waves.length : g.wave]
 }
 
 export function spawn(g: Defense, kind: MonsterKind, path: number, parent?: Enemy) {
-  const cycle = g.endless ? Math.floor((g.wave - 1) / g.map.waves.length) : 0
-  const strength = 1 + Math.min(100, cycle * .7 + cycle * cycle * .27)
-  const hp = Math.round(MONSTERS[kind].hp * (.94 + .12 * random(g)) * strength)
+  const cycle = g.endless ? Math.floor((g.wave - 1) / battleWaves(g).length) : 0
+  const strength = (g.options.mode === 'heroic' ? 1.15 : 1) + Math.min(100, cycle * .48 + cycle * cycle * .15)
+  // Late waves meet an established defence. Avoid inflating the teaching
+  // map or compounding chapter scaling on top of the endless curve.
+  const growth = g.endless ? 1 : 1 + (g.stage - 1) * .03 * (g.options.mode === 'iron' ? .7 : Math.min(1, g.wave / 6))
+  const hp = Math.round(MONSTERS[kind].hp * (.94 + .12 * random(g)) * strength * growth)
   const enemy: Enemy = {
     ...copyPoint(g.map.paths[path][0]), id: ++g.serial, wave: parent?.wave ?? g.wave,
     hp, maxHp: hp, kind, path, distance: 0, progress: 0, slow: 0, poison: 0, burn: 0, hex: 0,
     exposed: 0, blockedBy: null, attack: 0, skill: seconds(kind === 'lord' ? 3 : 4),
-    warpLock: 0, hidden: 0, minion: !!parent,
+    warpLock: 0, hidden: kind === 'thief' ? seconds(2) : 0, minion: !!parent,
+    shield: kind === 'bulwark' ? 160 : 0, root: 0, stun: 0, arcSlow: 0, haste: 0, banner: false,
+    dug: false, stolen: 0, phase: 0, mirror: 0, jumped: false,
   }
   if (parent) {
-    setDistance(g.map, enemy, parent.distance - 30)
+    setDistance(g.map, enemy, parent.path === path ? parent.distance - 30 : parent.progress * roadLength(g.map.paths[path]))
     fx(g, 'summon', parent, enemy)
     g.stats.summons++
   }
@@ -41,7 +47,7 @@ export function callWave(g: Defense) {
   const wave = forecast(g)
   if (!wave) return
   g.wave++
-  const cycle = Math.floor((g.wave - 1) / g.map.waves.length)
+  const cycle = Math.floor((g.wave - 1) / battleWaves(g).length)
   g.nextWave = forecast(g) ? seconds(Math.max(12, wave.gap - 2 * cycle)) : 0
   for (const group of wave.groups) {
     for (let i = 0; i < group.count; i++) {
@@ -82,9 +88,9 @@ export function checkGate(g: Defense) {
   if (!g.hearts) g.status = 'lost'
   else {
     g.cleared = cleared
-    if (!g.endless && g.cleared === g.map.waves.length) {
+    if (!g.endless && g.cleared === battleWaves(g).length) {
       g.status = 'won'
-      g.stars = g.hearts >= 18 ? 3 : g.hearts >= 10 ? 2 : 1
+      g.stars = g.options.mode !== 'normal' ? 0 : g.hearts >= 18 ? 3 : g.hearts >= 10 ? 2 : 1
     }
   }
 }
