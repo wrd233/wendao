@@ -22,6 +22,8 @@ import { createCloneState } from './cloneEngine';
 import { emptyStarCoreSockets, TALENT_PRESET_LIMIT } from './constellationEngine';
 import { unlockCarriedProof } from './daoInheritanceEngine';
 import { createGachaState } from './gachaEngine';
+import { readStarGuardians } from './starGuardians/engine';
+import { readStoryJournal } from './storyJournalEngine';
 import { equipmentPatch } from './gearSetEngine';
 import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
 import { createSectState } from './sectEngine';
@@ -284,10 +286,14 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     const towerInk = readSavedTower(data[K_towerInk], data[K_bestTowerWave]);
     if (!sectRts || !towerInk) return null;
     if (data[K_clones] !== undefined && !objectRecord(data[K_clones])) return null;
+    const storyJournal = data.storyJournal !== undefined ? readStoryJournal(data.storyJournal) : undefined;
+    if (storyJournal === null) return null;
     // An older record can omit its terrain. A reload must not reroll its first real award.
     const base = createInitialState(now, seededRandom(clock?.seed ?? 0));
-    const loaded = {
+    const loaded: GameState = {
       ...base, ...data, ...transientState, [K_alchemy]: alchemy, [K_sectRts]: sectRts, [K_towerInk]: towerInk,
+      ...(data.starGuardians !== undefined ? { starGuardians: readStarGuardians(data) } : {}),
+      ...(storyJournal !== undefined ? { storyJournal } : {}),
       // Old rolls did not keep dispatch memoir counters beside the assignments.
       [K_clones]: { ...base[K_clones], ...data[K_clones] }, [K_lastSavedAt]: Math_min(now, data[K_lastSavedAt]),
     };
@@ -318,7 +324,7 @@ const SAVE_FIELDS = Object_keys(createInitialState()) as (keyof GameState)[];
 export function serializeSave(state: GameState, now = Date.now()): string {
   const values = Object_fromEntries(SAVE_FIELDS.map((key) => [key, state[key]]));
   return JSON_stringify({
-    ...values, ...(state[K_relicLifetime]&&{[K_relicLifetime]:readLifetime(state)}), ...transientState, [K_schemaVersion]: SCHEMA_VERSION, [K_lastSavedAt]: now, logs: state.logs[K_slice](0, 25),
+    ...values, ...(state[K_relicLifetime]&&{[K_relicLifetime]:readLifetime(state)}), ...(state.starGuardians&&{starGuardians:state.starGuardians}), ...(state.storyJournal&&{storyJournal:state.storyJournal}), ...transientState, [K_schemaVersion]: SCHEMA_VERSION, [K_lastSavedAt]: now, logs: state.logs[K_slice](0, 25),
   });
 }
 

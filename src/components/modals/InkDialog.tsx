@@ -49,9 +49,15 @@ export function InkDialog({ title, eyebrow, onClose, sheetId, wide, children }: 
       }}
     >
       <div className="ink-dialog-content">
+        <span className="ink-dialog-corner is-tl" aria-hidden="true" />
+        <span className="ink-dialog-corner is-tr" aria-hidden="true" />
+        <span className="ink-dialog-corner is-bl" aria-hidden="true" />
+        <span className="ink-dialog-corner is-br" aria-hidden="true" />
         <header className="ink-dialog-heading">
-          {eyebrow && <p>{eyebrow}</p>}
-          <h2 id={titleId}>{title}</h2>
+          <div className="ink-dialog-plaque">
+            {eyebrow && <p>{eyebrow}</p>}
+            <h2 id={titleId}>{title}</h2>
+          </div>
           {onClose && <button type="button" className="ink-close" onClick={onClose} aria-label="关闭弹窗">×</button>}
         </header>
         <div className="ink-dialog-scroll" data-local-scroll>{children}</div>

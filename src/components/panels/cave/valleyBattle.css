@@ -7,7 +7,7 @@
   --vyl-paper: #f5e9ce;
   --vyl-eaves: max(12px, env(safe-area-inset-top));
   --vyl-foot: max(13px, env(safe-area-inset-bottom));
-  --vyl-face: "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", serif;
+  --vyl-face: var(--font-display);
   font-family: var(--vyl-face); font-variant-numeric: tabular-nums; color: var(--vyl-paper);
 }
 .vyl-battle, .vyl-field, .vyl-controls, .vyl-field canvas, .vyl-lotus, .vyl-veil {

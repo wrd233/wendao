@@ -7,8 +7,9 @@ import { SoundSeal } from '../../audio/SoundSeal';
 import { inkSynth } from '../../audio/inkSynth';
 import { useInkScene } from '../../audio/useInkScene';
 import { useWorldStore } from '../../store/worldStore';
-import type { TiandaoBeat, TiandaoMood } from '../../engine/chronicle/tiandaoSchema';
-import { PORTRAIT_TITLES } from '../../engine/chronicle/tiandaoBeats';
+import type { TiandaoMood } from '../../engine/chronicle/tiandaoSchema';
+import type { StoryBeat } from '../../data/storyScript';
+import { portraitRoleTitle } from './InkAvgBlocking';
 import { InkAvgScene } from './InkAvgScene';
 import { beatTiming } from './InkAvgTiming';
 import './InkAvgTheatre.css';
@@ -22,7 +23,7 @@ export interface InkAvgProps {
   landscapeArt?: ReactNode;
   memory?: 'aged' | 'absent';
   volumeId?: string;
-  beats: readonly TiandaoBeat[];
+  beats: readonly StoryBeat[];
   onClose: () => void;
   choices?: ReactNode;
   result?: ReactNode;
@@ -71,7 +72,7 @@ function useCue(key: string, duration: number | undefined, paused: boolean, step
 }
 
 function DialogueLog({ title, beats, resume }: {
-  title: string; beats: readonly TiandaoBeat[]; resume: () => void;
+  title: string; beats: readonly StoryBeat[]; resume: () => void;
 }) {
   const back = useRef<HTMLButtonElement>(null);
   const scroll = useRef<HTMLOListElement>(null);
@@ -128,7 +129,7 @@ export function InkAvgTheatre({
   const ready = revealed || still;
   const phase = result ? 'result' : ask ? 'choosing' : ready ? 'read' : 'typing';
   const finished = ask || !!result;
-  const role = beat.portrait && beat.portrait !== 'traveler' && PORTRAIT_TITLES[beat.portrait];
+  const role = beat.portrait ? portraitRoleTitle(beat.portrait) : undefined;
   const identification = memory === 'absent' ? '遗音' : memory === 'aged' ? '旧影' : role;
   const speaker = beat.speaker ?? (setting === 'gate' ? '山门' : names[mood]);
 

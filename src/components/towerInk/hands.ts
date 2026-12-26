@@ -1,15 +1,16 @@
 import type { ArenaInput } from '../../engine/towerInk'
 import { anchor, bindSteering, displacement } from '../towerControls/stick'
-import { layout, projection } from './view'
+import { layout, projection, type CameraView } from './view'
 
-const gestures: Record<string, 'dash' | 'guard' | 'q' | 'art'> = {
-  ShiftLeft: 'dash', ShiftRight: 'dash', KeyE: 'guard', KeyQ: 'q', KeyR: 'art',
+const gestures: Record<string, 'dash' | 'guard' | 'q' | 'art' | 'starShift' | 'switchForm'> = {
+  Space: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash', KeyE: 'guard', KeyQ: 'q', KeyR: 'art', KeyF: 'starShift', KeyC: 'switchForm',
 }
 
 type Hands = {
   send: (input: ArenaInput) => void
   blocked: () => boolean
   pause: () => void
+  getCamera?: () => CameraView | undefined
 }
 
 /** Queued coordinates are arena-relative, not CSS pixels. The tape is equally
@@ -25,6 +26,12 @@ export function bindHands(canvas: HTMLCanvasElement, stick: HTMLButtonElement, h
         event.preventDefault()
         event.stopImmediatePropagation()
         if (!event.repeat) hands.pause()
+      } else if (event.code === 'Digit1') {
+        event.preventDefault()
+        if (!event.repeat) hands.send({ type: 'order', order: 'focus' })
+      } else if (event.code === 'Digit2') {
+        event.preventDefault()
+        if (!event.repeat) hands.send({ type: 'order', order: 'protect' })
       } else if (Object.hasOwn(gestures, event.code)) {
         event.preventDefault()
         if (!event.repeat) hands.send({ type: gestures[event.code] })
@@ -79,10 +86,10 @@ export function bindHands(canvas: HTMLCanvasElement, stick: HTMLButtonElement, h
     }
     const { left, top, width, height } = canvas.getBoundingClientRect()
     if (!width || !height) return
-    const { x, y } = layout(width, height).ground(event.clientX - left, event.clientY - top)
+    const { x, y } = layout(width, height, hands.getCamera?.()).ground(event.clientX - left, event.clientY - top)
     if (event.button === 0) steering.release()
-    hands.send({ type: event.button === 2 ? 'aim' : 'point', x: Math.max(-10, Math.min(10, x)),
-      y: Math.max(-6, Math.min(6, y)) })
+    hands.send({ type: event.button === 2 ? 'aim' : 'point', x: Math.max(-16, Math.min(16, x)),
+      y: Math.max(-10, Math.min(10, y)) })
     canvas.focus({ preventScroll: true })
   }, { signal })
   return { release, destroy() { stopDrag(); observer.disconnect(); steering.destroy() } }

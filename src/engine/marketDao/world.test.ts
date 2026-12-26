@@ -216,7 +216,7 @@ describe('夜渡商册 · 本机合成主卷', () => {
     expect(disk.discoveredCodex).toContain('codex_curio_merchant_weights')
     expect(Object.keys(JSON.parse(get(SAVE_KEY)!)).sort()).toEqual(originalKeys)
     const reopened = refresh()
-    expect(reopened.reward).toMatchObject({ stones: 16, marks: 1, curio: '天机铜权' })
+    expect(reopened.reward).toMatchObject({ stones: 16, marks: 1, curio: '聚财铜秤' })
     expect(refresh()).toEqual(reopened)
     await deny(reopened, claim)
     await deny(book, claim)

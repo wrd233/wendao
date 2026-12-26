@@ -7,6 +7,8 @@ import { InkSheet } from '../modals/InkSheet';
 import { CAVE_BUILDING_MAP } from '../../data/buildings';
 import { HERB_MAP } from '../../data/herbs';
 import { STORY_CHAPTER_MAP, type StoryChapterId } from '../../data/mainQuest';
+import { resolveStoryDuelOpponent } from '../../engine/storyJournalEngine';
+import { StoryTheatreModal } from '../modals/StoryTheatreModal';
 import { KARMA_REALM_MAP, hasKarmaClear, type KarmaRealmId } from '../../data/karmaRealms';
 import { daoPressure, karmaBattleProfile } from '../../engine/karmaEngine';
 import { rescueRewards } from '../../engine/rescueEngine';
@@ -138,9 +140,11 @@ export function KarmaDuel({ id, onExit }: { id: KarmaRealmId; onExit: () => void
 export function StoryDuel({ chapterId, onExit }: { chapterId: StoryChapterId; onExit: () => void }) {
   const [run, setRun] = useState(0);
   const [showHelp, setShowHelp] = useState(false);
+  const [showEpilogue, setShowEpilogue] = useState(false);
   const chapter = STORY_CHAPTER_MAP[chapterId];
   const createStoryDuel = useGameStore((state) => state.createStoryDuel);
   const { returnToHub } = useSceneUi();
+  const [duelMeta] = useState(() => resolveStoryDuelOpponent(useGameStore.getState(), chapterId));
 
   useEffect(() => {
     if (!run) return;
@@ -152,37 +156,56 @@ export function StoryDuel({ chapterId, onExit }: { chapterId: StoryChapterId; on
   }, [onExit, run]);
 
   if (!chapter) return null;
-  const { opponent } = chapter;
+  const { opponent, mechanicTitle, mechanicHint, extraTag } = duelMeta;
   const stonesReward = Math.floor(90 * 1.8 ** chapter.realm);
 
   return (
     <SceneFrame variant="arena" title={`仙途宿敌 · ${chapter.name}`} onBack={returnToHub} onInfo={() => setShowHelp(true)}>
       {run === 0 ? (
-        <InkSheet id="arena:story-duel" title={opponent.name} eyebrow={`正传宿敌 · ${chapter.name}`} onClose={onExit}>
-          <p>「{opponent.openingLine}」</p>
+        <InkSheet id="arena:story-duel" title={opponent.name} eyebrow={`正传宿敌 · ${chapter.name}${extraTag ? ` · ${extraTag}` : ''}`} onClose={onExit}>
+          <blockquote className="arena-taunt-quote">「{opponent.openingLine}」</blockquote>
+          <section className="story-duel-mechanic" aria-label="特殊战局机制">
+            <strong>特殊机制 · {mechanicTitle}</strong>
+            <p>{mechanicHint}</p>
+          </section>
           <ul className="sheet-list">{opponent.patterns.map((pattern) => <li key={pattern}>{DUEL_PATTERN_LABEL[pattern]}</li>)}</ul>
           <button type="button" className="ink-primary" onClick={() => setRun(1)}>拔剑迎敌</button>
         </InkSheet>
       ) : (
         <DuelStage
           battleKey={`${opponent.id}-${run}`}
-          paused={showHelp}
+          paused={showHelp || showEpilogue}
           createEngine={(options) => createStoryDuel(chapterId, options)}
           opponentName={opponent.name}
           opponentTitle={chapter.name}
+          opponentTag={extraTag ?? mechanicTitle}
           victoryStamp="破妄"
           victoryHeadline={`${opponent.name}已退`}
           victorySubline={chapter.epigraph}
           victoryBadges={['悟道点 +2', `灵石 +${formatNumber(stonesReward)}`]}
-          defeatTip="归山点星、换装或服丹后再来叩剑。"
+          primaryVictoryAction={{
+            label: '展开战后余波',
+            onClick: () => setShowEpilogue(true),
+          }}
+          defeatTip={`归山调阵、换装或借「${mechanicTitle}」破局后再战。`}
           exitLabel="合卷归山"
           onExit={onExit}
           onRematch={() => setRun(run + 1)}
         />
       )}
+      {showEpilogue && (
+        <StoryTheatreModal
+          target={{ kind: 'main', chapterId, act: 'epilogue' }}
+          onClose={() => {
+            setShowEpilogue(false);
+            onExit();
+          }}
+        />
+      )}
       {showHelp && (
         <InkSheet id="arena:story-duel-help" title="宿敌对决要诀" onClose={() => setShowHelp(false)}>
           <ul className="sheet-list">
+            <li>本战机制【{mechanicTitle}】：{mechanicHint}</li>
             <li>移动避弹，右键或 Shift 墨影闪避。</li>
             <li>Q 使出本命战技，E 弹反。神通蓄满后按空格打断宿敌蓄力。</li>
           </ul>

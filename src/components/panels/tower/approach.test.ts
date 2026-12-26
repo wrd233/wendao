@@ -50,7 +50,7 @@ describe('锁妖塔 · 同一位旧敌', () => {
     const won = { ...old, spiritStones: 107, timeDew: 5, bestTowerWave: 10, towerRewardWave: 10,
       herbs: { green_spirit_grass: 91 } };
     expect(spoils(old, won)).toMatchObject({
-      newlyCleared: true, gains: ['灵石 +27', '凝露 +5', '青灵草 +1'], milestone: { title: '换命签' },
+      newlyCleared: true, gains: ['灵石 +27', '凝露 +5', '青灵草 +1'], milestone: { title: '重抽命签' },
     });
     expect(spoils(won, {...won, spiritStones: 100})).toEqual({
       newlyCleared: false, gains: [], milestone: undefined,

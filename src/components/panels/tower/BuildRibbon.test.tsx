@@ -71,7 +71,7 @@ describe('塔前战印 · 只说此刻能使出的招式', () => {
     expect(sheet).toContain('<details class="gf-loan"><summary>');
     expect(sheet.match(/共修借灵/g)).toHaveLength(1);
     expect(sheet).toContain('借5星、淬锋+2、器灵5阶');
-    expect(sheet).toContain('裂甲');
+    expect(sheet).toContain('飞剑破甲');
     expect(sheet.match(/化解震散飞弹/g)).toHaveLength(1);
     for (const state of [s, equipped]) {
       const moon = renderToStaticMarkup(<RelicSignature state={state} id={next} where="hall"/>);
@@ -107,7 +107,7 @@ describe('塔前战印 · 只说此刻能使出的招式', () => {
     state.unlockedTechniques = ['tech_qingyun_sword', 'tech_sword_rain_intent'];
     state.equippedTechniques = ['tech_qingyun_sword'];
     const signature = renderToStaticMarkup(<TechniqueSignature state={state} id="tech_qingyun_sword"/>);
-    expect(signature).toContain('万剑归宗篇');
+    expect(signature).toContain('万剑归宗诀');
     expect(signature).not.toContain('正在合击');
     expect(mechanismSummary(state).stamps.flatMap(s => s.sources)).not.toContain('青霄万剑劫');
   });

@@ -1,0 +1,274 @@
+import { useEffect, useMemo, useState } from 'react';
+import { inkSynth } from '../../audio/inkSynth';
+import { CURIO_MAP } from '../../data/curios';
+import { STORY_CHAPTER_MAP, type HeartChoice, type StoryChapterId } from '../../data/mainQuest';
+import { SAGE_ECHO_MAP, type SageEchoChoice, type SageEchoId } from '../../data/sageEchoes';
+import { MAIN_STORY_SCRIPTS, type StoryActKind } from '../../data/storyScript';
+import { STAR_CORE_MAP } from '../../data/starCores';
+import { previewChapterReward } from '../../engine/chapterRewards';
+import { storyChapterView } from '../../engine/questEngine';
+import {
+  resolveChapterActBeats,
+  resolveStoryDuelOpponent,
+  STORY_AXIS_LABELS,
+} from '../../engine/storyJournalEngine';
+import { useWorldStore } from '../../store/worldStore';
+import { InkAvgTheatre } from '../chronicle/InkAvgTheatre';
+import { Stamp } from '../chronicle/StoryRite';
+import '../chronicle/TiandaoTheatre.css';
+import { rewardProblem } from '../nextStep';
+
+export type StoryTheatreTarget =
+  | { kind: 'main'; chapterId: StoryChapterId; act: StoryActKind }
+  | { kind: 'sage'; echoId: SageEchoId };
+
+interface StoryTheatreModalProps {
+  target: StoryTheatreTarget;
+  onClose: () => void;
+  onStartStoryDuel?: (chapterId: StoryChapterId) => void;
+}
+
+const ACT_LABELS: Record<StoryActKind, string> = {
+  intro: '第一幕 · 引子',
+  climax: '第二幕 · 抉择',
+  epilogue: '第三幕 · 余波',
+};
+
+function formatChapterReward(
+  chapterId: StoryChapterId,
+  choice: HeartChoice,
+  unlockedSystems: readonly string[],
+): string {
+  const opt = STORY_CHAPTER_MAP[chapterId].choices[choice];
+  if (opt.type === 'core') {
+    return unlockedSystems.includes('talents') ? `星核 · ${STAR_CORE_MAP[opt.reward].name}` : '破境后揭晓星核';
+  }
+  if (opt.type === 'curio') {
+    return unlockedSystems.includes('codex') ? `奇珍 · ${CURIO_MAP[opt.reward].name}` : '破境后揭晓奇珍';
+  }
+  const parts = [
+    opt.essence ? `器魄 ×${opt.essence}` : '',
+    opt.grass ? `青灵草 ×${opt.grass}` : '',
+    opt.dew ? `凝露 ×${opt.dew}` : '',
+    `灵石 ×${opt.stones}`,
+  ].filter(Boolean);
+  return parts.join(' · ');
+}
+
+function formatSageReward(choice: SageEchoChoice): string {
+  const parts = [
+    choice.reward.talentPoints ? `悟道点 +${choice.reward.talentPoints}` : '',
+    choice.reward.stones ? `灵石 +${choice.reward.stones}` : '',
+    choice.reward.spirit ? `神识 +${choice.reward.spirit}` : '',
+  ].filter(Boolean);
+  return parts.join(' · ');
+}
+
+function MainActTheatre({
+  chapterId,
+  act,
+  onClose,
+  onStartStoryDuel,
+}: {
+  chapterId: StoryChapterId;
+  act: StoryActKind;
+  onClose: () => void;
+  onStartStoryDuel?: (chapterId: StoryChapterId) => void;
+}) {
+  const state = useWorldStore();
+  const [busy, setBusy] = useState(false);
+  const [warning, setWarning] = useState('');
+  const [settledChoice, setSettledChoice] = useState<HeartChoice | null>(null);
+
+  const chapter = storyChapterView(state, chapterId);
+  const script = MAIN_STORY_SCRIPTS[chapterId];
+  const resolved = useMemo(
+    () => resolveChapterActBeats(state, chapterId, act),
+    // Freeze the scene text when opened so committing a choice doesn't jump mid-beat.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [chapterId, act],
+  );
+  const duelInfo = useMemo(() => resolveStoryDuelOpponent(state, chapterId), [state, chapterId]);
+
+  useEffect(() => {
+    useWorldStore.getState().markStoryActSeen(chapterId, act);
+  }, [chapterId, act]);
+
+  if (!chapter) return null;
+
+  const pickedChoice = settledChoice ?? chapter.choice ?? null;
+  const isClimax = act === 'climax';
+  const showChoiceButtons = isClimax && !pickedChoice;
+
+  async function pick(key: HeartChoice) {
+    if (busy || pickedChoice) return;
+    setBusy(true);
+    setWarning('');
+    const result = await state.settleQuestReward({ kind: 'chapter', id: chapterId, choice: key }, state.saveEpoch);
+    setBusy(false);
+    if (!result.ok) {
+      setWarning(rewardProblem(result));
+      return;
+    }
+    inkSynth.playChime(5);
+    setSettledChoice(key);
+  }
+
+  const pickedMeta = pickedChoice ? script.choices[pickedChoice] : null;
+  const resultNode = isClimax && pickedMeta ? (
+    <div data-book="result" className="td-answered" role="status">
+      <header>
+        <Stamp>{STORY_AXIS_LABELS[pickedMeta.axis].short}</Stamp>
+        <h4>{pickedMeta.label}</h4>
+      </header>
+      <p>{pickedMeta.consequence}</p>
+      <small>
+        {chapter.won
+          ? `本章宿敌「${duelInfo.opponent.name}」已退，可续读第三幕余波。`
+          : `宿敌「${duelInfo.opponent.name}」已在场外候战（机制：${duelInfo.mechanicTitle}）。`}
+      </small>
+      <div className="story-theatre-actions">
+        {!chapter.won && onStartStoryDuel && (
+          <button
+            type="button"
+            data-story="duel"
+            onClick={() => {
+              onClose();
+              onStartStoryDuel(chapterId);
+            }}
+          >
+            迎战宿敌 · {duelInfo.opponent.name} ›
+          </button>
+        )}
+        <button type="button" onClick={onClose}>合卷</button>
+      </div>
+    </div>
+  ) : undefined;
+
+  const choiceNodes = showChoiceButtons ? (
+    (['resolve', 'mercy'] as const).map((key) => {
+      const meta = script.choices[key];
+      const quote = previewChapterReward(state, chapterId, key);
+      const rewardLine = formatChapterReward(chapterId, key, state.unlockedSystems);
+      return (
+        <button
+          key={key}
+          type="button"
+          data-story="answer"
+          data-choice={key}
+          disabled={busy || !quote.ok}
+          onClick={() => { void pick(key); }}
+        >
+          <b>{meta.label} · {STORY_AXIS_LABELS[meta.axis].short}</b>
+          <span>{meta.hint}</span>
+          <small>{rewardLine}</small>
+          {!quote.ok && <em>{rewardProblem(quote)}</em>}
+        </button>
+      );
+    })
+  ) : undefined;
+
+  return (
+    <InkAvgTheatre
+      key={`main:${chapterId}:${act}`}
+      title={resolved.title}
+      subtitle={`${chapter.name} · ${ACT_LABELS[act]}`}
+      mood={resolved.mood}
+      beats={resolved.beats}
+      choices={choiceNodes}
+      choiceLabel={showChoiceButtons ? '落笔抉择' : undefined}
+      result={resultNode}
+      warning={warning}
+      closeLabel="收卷"
+      onClose={onClose}
+    />
+  );
+}
+
+function SageEchoTheatre({
+  echoId,
+  onClose,
+}: {
+  echoId: SageEchoId;
+  onClose: () => void;
+}) {
+  const state = useWorldStore();
+  const echo = SAGE_ECHO_MAP[echoId];
+  const initialChoiceId = state.storyJournal?.sageChoices[echoId] ?? null;
+  const [freshChoice, setFreshChoice] = useState<SageEchoChoice | null>(null);
+  const [warning, setWarning] = useState('');
+
+  // Freeze replay mode based on state when opening.
+  const [replayingChoice] = useState<SageEchoChoice | null>(() =>
+    initialChoiceId ? echo.choices.find((c) => c.id === initialChoiceId) ?? null : null,
+  );
+
+  if (freshChoice) {
+    return (
+      <InkAvgTheatre
+        key={`sage:${echoId}:after:${freshChoice.id}`}
+        title={`${echo.title} · 余音`}
+        subtitle={`先贤星影 · ${echo.sageName}（已择「${freshChoice.label}」）`}
+        mood={echo.mood}
+        beats={freshChoice.aftermath}
+        closeLabel="收卷"
+        onClose={onClose}
+      />
+    );
+  }
+
+  const beats = replayingChoice
+    ? [...echo.beats, ...replayingChoice.aftermath]
+    : echo.beats;
+
+  function pick(choice: SageEchoChoice) {
+    const ok = state.chooseSageEcho(echoId, choice.id);
+    if (!ok) {
+      setWarning('当前无法落定此机缘，请返回重试。');
+      return;
+    }
+    inkSynth.playChime(5);
+    setFreshChoice(choice);
+  }
+
+  return (
+    <InkAvgTheatre
+      key={`sage:${echoId}:main`}
+      title={echo.title}
+      subtitle={`先贤星影 · ${echo.sageName}（${echo.sageTitle}）`}
+      mood={echo.mood}
+      beats={beats}
+      choiceLabel={!replayingChoice ? '应对先贤' : undefined}
+      choices={!replayingChoice ? echo.choices.map((choice) => (
+        <button
+          key={choice.id}
+          type="button"
+          data-story="answer"
+          data-choice={choice.id}
+          onClick={() => pick(choice)}
+        >
+          <b>{choice.label} · {STORY_AXIS_LABELS[choice.axis].short}</b>
+          <span>{choice.hint}</span>
+          <small>{formatSageReward(choice)}</small>
+        </button>
+      )) : undefined}
+      warning={warning}
+      closeLabel="收卷"
+      onClose={onClose}
+    />
+  );
+}
+
+export function StoryTheatreModal({ target, onClose, onStartStoryDuel }: StoryTheatreModalProps) {
+  if (target.kind === 'sage') {
+    return <SageEchoTheatre echoId={target.echoId} onClose={onClose} />;
+  }
+  return (
+    <MainActTheatre
+      chapterId={target.chapterId}
+      act={target.act}
+      onClose={onClose}
+      onStartStoryDuel={onStartStoryDuel}
+    />
+  );
+}

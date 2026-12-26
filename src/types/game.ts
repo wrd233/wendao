@@ -572,6 +572,7 @@ export interface GameState {
   storyChoices: Partial<Record<StoryChapterId, HeartChoice>>;
   storyBossVictories: StoryChapterId[];
   storyMarks: StoryGoal[];
+  storyJournal?: import('../engine/storyJournalEngine').StoryJournalState;
   sideQuestProgress: SideQuestProgress;
   sideQuestBest: SideQuestProgress;
   greaterMeridianRoute: GreaterMeridianRoute | null;
@@ -653,6 +654,7 @@ export interface GameState {
   wishArchetype: ArchetypeTag | null;
   bazaar: BazaarState;
   gacha: GachaState;
+  starGuardians?: import('../engine/starGuardians/types').StarGuardiansState;
   spiritStones: number;
   pillToxicity: number;
   heartDemon: number;

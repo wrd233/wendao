@@ -153,16 +153,16 @@ function signature(
 }
 
 const signatures = [
-  signature('flying_sword', 'cloudSplit', '折云霜锋', 0, 3, 3, 0, '唤2柄飞剑，再散意', 'volley', { exhaust: true }),
+  signature('flying_sword', 'cloudSplit', '冰霜流云剑', 0, 3, 3, 0, '唤2柄飞剑，再散意', 'volley', { exhaust: true }),
   signature('heavy_melee', 'ironCut', '玄铁重刀', 1, 7, 4, 6, '原护盾一半加到伤害与削定，再加盾', 'bulwark'),
-  signature('thunder_cast', 'stormBait', '噬雷剑匣', 0, 3, 2, 0, '叠2层感电，抽1张，再散意', 'shock', { draw: 1, exhaust: true }),
-  signature('venom_aura', 'venomVessel', '幽冥万毒葫芦', 1, 4, 6, 2, '可留牌，墨毒翻倍，最多18层', 'multiply', { retain: true }),
-  signature('heavy_melee', 'moonBell', '霜月铃', 1, 0, 0, 10, '留牌，弹反至多10，无来袭蓄3星', 'riposte', { retain: true }),
-  signature('orbit_array', 'starWheel', '聚灵星轨阵盘', 0, 4, 4, 0, '攒2颗悬星，抽1张，再散意', 'orbit', { draw: 1, exhaust: true }),
-  signature('heavy_melee', 'peakGate', '断岳金阙剑', 2, 18, 15, 0, '留牌，用尽余气每点加9伤削定4', 'allIn', { retain: true }),
-  signature('thunder_cast', 'stormSpear', '镇雷枪', 1, 8, 8, 4, '可留牌，引爆感电添伤害与削定', 'thunder', { retain: true }),
-  signature('venom_aura', 'venomRing', '千丝蝎环', 1, 6, 6, 0, '每层墨毒回1血至多6，再抽1张', 'leech', { draw: 1 }),
-  signature('orbit_array', 'starSail', '太虚引星幡', 1, 7, 5, 0, '留牌，用尽悬星每颗加4伤削定3', 'constellation', { retain: true }),
+  signature('thunder_cast', 'stormBait', '蓄雷剑匣', 0, 3, 2, 0, '叠2层感电，抽1张，再散意', 'shock', { draw: 1, exhaust: true }),
+  signature('venom_aura', 'venomVessel', '万毒葫芦', 1, 4, 6, 2, '可留牌，墨毒翻倍，最多18层', 'multiply', { retain: true }),
+  signature('heavy_melee', 'moonBell', '霜月灵铃', 1, 0, 0, 10, '留牌，弹反至多10，无来袭蓄3星', 'riposte', { retain: true }),
+  signature('orbit_array', 'starWheel', '聚灵星阵盘', 0, 4, 4, 0, '攒2颗悬星，抽1张，再散意', 'orbit', { draw: 1, exhaust: true }),
+  signature('heavy_melee', 'peakGate', '断山金剑', 2, 18, 15, 0, '留牌，用尽余气每点加9伤削定4', 'allIn', { retain: true }),
+  signature('thunder_cast', 'stormSpear', '镇雷长枪', 1, 8, 8, 4, '可留牌，引爆感电添伤害与削定', 'thunder', { retain: true }),
+  signature('venom_aura', 'venomRing', '毒蝎指环', 1, 6, 6, 0, '每层墨毒回1血至多6，再抽1张', 'leech', { draw: 1 }),
+  signature('orbit_array', 'starSail', '引星阵幡', 1, 7, 5, 0, '留牌，用尽悬星每颗加4伤削定3', 'constellation', { retain: true }),
 ];
 
 function seal(form: CombatFormId, id: string, source: string, description: string): CardDef {
@@ -170,11 +170,11 @@ function seal(form: CombatFormId, id: string, source: string, description: strin
 }
 
 const seals = [
-  seal('flying_sword', 'qingmingSeal', '青冥剑君', '每合第一剑唤1柄飞剑'),
-  seal('venom_aura', 'jiuyouSeal', '九幽万蛊', '每合第一张防守牌叠3层墨毒'),
-  seal('orbit_array', 'zhoutianSeal', '太初周天', '每回合开始时攒2颗悬星'),
-  seal('thunder_cast', 'jiuxiaoSeal', '九霄镇雷', '每合第一张绝招叠2层感电'),
-  seal('heavy_melee', 'mingwangSeal', '不动明王', '每合第一张绝招加6护盾'),
+  seal('flying_sword', 'qingmingSeal', '青冥剑套', '每合第一剑唤1柄飞剑'),
+  seal('venom_aura', 'jiuyouSeal', '九幽万毒套', '每合第一张防守牌叠3层墨毒'),
+  seal('orbit_array', 'zhoutianSeal', '周天星阵套', '每回合开始时攒2颗悬星'),
+  seal('thunder_cast', 'jiuxiaoSeal', '九霄天雷套', '每合第一张绝招叠2层感电'),
+  seal('heavy_melee', 'mingwangSeal', '金刚护体套', '每合第一张绝招加6护盾'),
 ];
 
 const slips = [...common, ...dragon, ...mountain, ...lightning, ...swarm, ...sky, ...signatures, ...seals];

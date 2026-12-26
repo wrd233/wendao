@@ -122,11 +122,13 @@ export function waveCleared(s: ArenaState) {
   const front = s[K_enemies].find(e => e.hp > 0)
   if (!front) return true
   if (s.flow.waves === 1) return false
-  const shift = front[K_spawnTick] - s.tick - 6
+  const lead = s.setup.ecologyV2 ? 84 : 6
+  const shift = front[K_spawnTick] - s.tick - lead
   if (shift > 0) {
     for (const e of s[K_enemies]) if (e[K_spawnTick] > s.tick) {
       e[K_spawnTick] -= shift
       e[K_nextCast] -= shift
+      if (s.setup.ecologyV2 && e.abilityCd) e.abilityCd -= shift
     }
   }
   return false

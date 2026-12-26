@@ -110,28 +110,28 @@ export const DAO_UPGRADES: DaoUpgradeConfig[] = [
     description: '每级永久增加 +80 神识底蕴与 +25% 溢出灵气的凝露转化效率。',
   },
   {
-    id: 'dao_auto_meridian', name: '前世道忆', maxLevel: 1, baseCost: 36, costMult: 1,
-    description: '灵气足够时自动冲开前置已贯通的穴位，闭关时同样生效。',
+    id: 'dao_auto_meridian', name: '自动冲穴', maxLevel: 1, baseCost: 36, costMult: 1,
+    description: '灵气够了就自动冲开已解锁前置的穴位，离线挂机同样生效。',
   },
   {
-    id: 'dao_cave_blueprint', name: '阵图铭心', maxLevel: 1, baseCost: 48, costMult: 1,
-    description: '跨世保存 5×5 洞府阵图，在筑基后的空地按当前灵石逐格复原。',
+    id: 'dao_cave_blueprint', name: '保存洞府阵图', maxLevel: 1, baseCost: 48, costMult: 1,
+    description: '跨世记住 5×5 洞府布局，下世筑基后可按当前灵石一键复原。',
   },
   {
-    id: 'dao_offline_extend', name: '须弥纳岁', maxLevel: 3, baseCost: 68, costMult: 1.75,
-    description: '每级使满效闭关延长 4 小时，本体拓印掉落倍率 ×1.12。',
+    id: 'dao_offline_extend', name: '延长离线收益', maxLevel: 3, baseCost: 68, costMult: 1.75,
+    description: '每级让离线满收益时长 +4 小时，离线扫荡掉率 ×1.12。',
   },
   {
-    id: 'dao_sect_resonance', name: '祖庭薪火', maxLevel: 5, baseCost: 90, costMult: 1.7,
-    description: '每级使宗门香火合击与分身的扫塔、游历速度永久 ×1.28。',
+    id: 'dao_sect_resonance', name: '宗门分身提速', maxLevel: 5, baseCost: 90, costMult: 1.7,
+    description: '每级让宗门合击伤害和分身扫塔、游历速度永久 ×1.28。',
   },
   {
-    id: 'dao_core_pouch', name: '纳星囊', maxLevel: 1, baseCost: 55, costMult: 1,
-    description: '轮回行囊永久多带一枚转世星核。',
+    id: 'dao_core_pouch', name: '多带星核', maxLevel: 1, baseCost: 55, costMult: 1,
+    description: '轮回行囊永久多带 1 颗星核到下一世。',
   },
   {
-    id: 'dao_curio_pouch', name: '藏珍囊', maxLevel: 1, baseCost: 55, costMult: 1,
-    description: '轮回行囊永久多带一件随身奇珍。',
+    id: 'dao_curio_pouch', name: '多带奇珍', maxLevel: 1, baseCost: 55, costMult: 1,
+    description: '轮回行囊永久多带 1 件奇珍到下一世。',
   },
 ];
 

@@ -1,5 +1,11 @@
 import '../../styles/requirements.css';
+import './star/starGuardians.css';
 import { StarChart, BRANCH_STYLE } from '../visuals/StarChart';
+import { StarCallAltar } from './star/StarCallAltar';
+import { StarGuardianRoster } from './star/StarGuardianRoster';
+import { StarReflectionHall } from './star/StarReflectionHall';
+import { readStarGuardians, starPoolUnlocked } from '../../engine/starGuardians/engine';
+import { GUARDIAN_RANKS, MAX_GUARDIAN_RANK, STAR_GUARDIAN_MAP, type GuardianId } from '../../data/starGuardians';
 import { LevelSinkSheet } from '../layout/RetreatActions';
 import { DaoGate } from '../layout/SingularityEntry';
 import { starExtensionsUnlocked, starFusionUnlocked } from '../../engine/progressionUnlocks';
@@ -10,7 +16,7 @@ import { starDisclosure } from '../../engine/cultivationDisclosure';
 import { coreBenefit, enlightenment, starBenefit } from './star/starReading';
 import type { StarView } from './star/chartGeometry';
 import { readStars, starWait } from '../../engine/starDao';
-import { Bookmark, Compass, Flame, RotateCcw, Sparkles } from 'lucide-react';
+import { Bookmark, Compass, Flame, RotateCcw, Sparkles, Star, Users } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { DEDUCTION_SPIRIT_COST } from '../../data/attributes';
 import { SINK_CURVES } from '../../data/balance';
@@ -71,6 +77,7 @@ const PRESET_NUMERALS = ['一', '二', '三'] as const;
 const StarObservatory = lazy(() => import('./star/StarObservatory').then(m => ({ default: m.StarObservatory })));
 
 type Reading = 'omens' | 'journal';
+type StarHallTab = 'chart' | 'call' | 'roster' | 'reflection';
 
 const MIST = {
   constellations: ['十二星宿', '到金丹、星道 1 阶后，可用两宫的星光点亮星宿。'],
@@ -89,7 +96,19 @@ function SkySession() {
   const { sheet, guide, openSheet, closeSheet, navigateTo, followGuide, dismissGuide } = useSceneUi();
   const [selectedView, setView] = useViewSelection<StarView>('star-view', 'path');
   const [selected, select] = useViewSelection('sky-selection', '');
+  const [hallTab, setHallTab] = useState<StarHallTab>('chart');
+  const [focusGuardian, setFocusGuardian] = useState<GuardianId | null>(null);
   const [reading, setReading] = useState<Reading | null>(null);
+  const sg = readStarGuardians(state);
+  const callReady = starPoolUnlocked(state, 'standard') && (!sg.starterGiftClaimed || state.immortalSeekTokens >= 1 || sg.materials.factionTickets >= 1 || sg.materials.starJade >= 1);
+  const rosterReady = Object.values(sg.owned).some((o) => {
+    if (!o || o.rank >= MAX_GUARDIAN_RANK) return false;
+    const cfg = STAR_GUARDIAN_MAP[o.id];
+    const cost = cfg.rarity === 'venerable' ? GUARDIAN_RANKS[o.rank + 1].venerableCost : GUARDIAN_RANKS[o.rank + 1].eliteCost;
+    if (o.copies < cost.copies) return false;
+    if (cost.traces > 0 && cfg.faction !== 'venerable' && sg.materials.traces[cfg.faction] < cost.traces) return false;
+    return true;
+  });
   const sky = useRef<HTMLDivElement>(null);
   const [compare, setCompare] = useState<number | null>(null);
   const [overwrite, setOverwrite] = useState<number | null>(null);
@@ -327,20 +346,49 @@ function SkySession() {
   );
 
   return (
-    <SceneFrame variant="talents" title="问道星盘" status={statusBar} tools={toolsBar}>
-      {sheet === 'talents:dust' && <LevelSinkSheet id="starDust" sheet={sheet} />}
-      {reading && (
-        <Suspense fallback={<p role="status" className="sky-waiting">水面渐平…</p>}>
-          <StarObservatory initial={reading} onClose={closeReading} />
-        </Suspense>
-      )}
-      <div ref={sky} className="talent-chart-stage" data-focused={view !== 'path'} data-local-scroll>
-          <ChartCompass state={state} visible={visible} guide={guide?.system === 'talents' ? guide.anchor : undefined} view={view} onChoose={choose} onOpen={open} omen={omen}
-            lawEcho={echo ? '星兆相应' : book.broken ? '破妄初明' : undefined} />
-          <StarChart branch={view} selected={selected} litPulseId={litPulseId}
-            state={state} inspect={inspect} choose={choose} inspectStar={id => openSheet(`talents:star:${id}`)}
-            message={statusFlash} />
+    <SceneFrame variant="talents" title="星道 · 问道星盘" status={statusBar} tools={hallTab === 'chart' ? toolsBar : undefined}>
+      <div className="star-hall-shell">
+        <nav className="star-top-tabs" role="tablist" aria-label="星道模块切换">
+          <button type="button" role="tab" className="star-top-tab" data-star-tab="chart" aria-selected={hallTab === 'chart'} onClick={() => setHallTab('chart')}>
+            <Compass size={14} aria-hidden />星盘
+          </button>
+          <button type="button" role="tab" className="star-top-tab" data-star-tab="call" aria-selected={hallTab === 'call'} onClick={() => setHallTab('call')}>
+            <Star size={14} aria-hidden />请星
+            {callReady && <span className="star-tab-dot" aria-hidden />}
+          </button>
+          <button type="button" role="tab" className="star-top-tab" data-star-tab="roster" aria-selected={hallTab === 'roster'} onClick={() => setHallTab('roster')}>
+            <Users size={14} aria-hidden />护道 {Object.keys(sg.owned).length}/15
+            {rosterReady && <span className="star-tab-dot" aria-hidden />}
+          </button>
+          <button type="button" role="tab" className="star-top-tab" data-star-tab="reflection" aria-selected={hallTab === 'reflection'} onClick={() => setHallTab('reflection')}>
+            <Sparkles size={14} aria-hidden />映星·七重
+          </button>
+        </nav>
+        <div className="star-hall-body">
+          {reading && (
+            <Suspense fallback={<p role="status" className="sky-waiting">水面渐平…</p>}>
+              <StarObservatory initial={reading} onClose={closeReading} />
+            </Suspense>
+          )}
+          {hallTab === 'call' && (
+            <StarCallAltar onOpenRoster={(gid) => { setFocusGuardian(gid ?? null); setHallTab('roster'); }} />
+          )}
+          {hallTab === 'roster' && (
+            <StarGuardianRoster initialGuardianId={focusGuardian} onGoCall={() => setHallTab('call')} />
+          )}
+          {hallTab === 'reflection' && <StarReflectionHall />}
+          {hallTab === 'chart' && (
+            <div ref={sky} className="talent-chart-stage" data-focused={view !== 'path'} data-local-scroll>
+              <ChartCompass state={state} visible={visible} guide={guide?.system === 'talents' ? guide.anchor : undefined} view={view} onChoose={choose} onOpen={open} omen={omen}
+                lawEcho={echo ? '星兆相应' : book.broken ? '破妄初明' : undefined} />
+              <StarChart branch={view} selected={selected} litPulseId={litPulseId}
+                state={state} inspect={inspect} choose={choose} inspectStar={id => openSheet(`talents:star:${id}`)}
+                message={statusFlash} />
+            </div>
+          )}
+        </div>
       </div>
+      {sheet === 'talents:dust' && <LevelSinkSheet id="starDust" sheet={sheet} />}
 
       {sheet && mist && <InkSheet id={sheet} title={MIST[mist][0]} eyebrow="星雾未开">
         <p><RichRuleText text={MIST[mist][1]} /></p>

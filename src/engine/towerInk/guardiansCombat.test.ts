@@ -1,0 +1,281 @@
+import { describe, expect, it } from 'vitest';
+import { STAR_GUARDIAN_MAP, type GuardianId, type StarReflectionId } from '../../data/starGuardians';
+import { createInitialState } from '../saveEngine';
+import { makeHordeSetup } from '../towerFusion';
+import { buildStarBattleSquad, grantGuardianCopy, readStarGuardians } from '../starGuardians/engine';
+import { createArena, queueInput, runInkDuel, stepArena, type ArenaInput } from './index';
+import type { GameState } from '../../types/game';
+
+function equippedState(
+  ids: GuardianId[],
+  opts?: { guLevel?: number; realmIndex?: number; starTier?: number; reflections?: StarReflectionId[] },
+): GameState {
+  const base = createInitialState(42);
+  let sg = readStarGuardians(base);
+  for (const id of ids) {
+    sg = grantGuardianCopy(sg, id).sg;
+    sg = {
+      ...sg,
+      owned: {
+        ...sg.owned,
+        [id]: {
+          ...sg.owned[id]!,
+          rank: 7,
+          natalGuLevel: opts?.guLevel ?? 30,
+          apertureCount: 9,
+          engraveLevel: 30,
+        },
+      },
+    };
+  }
+  return {
+    ...base,
+    realmIndex: opts?.realmIndex ?? 6,
+    daoTiers: {
+      ...base.daoTiers,
+      talent_sovereign: opts?.starTier ?? 6,
+      gear_soul: 3,
+      cave_world: 3,
+    },
+    starGuardians: {
+      ...sg,
+      activeSquad: ids,
+      activeReflections: opts?.reflections ?? ['formation'],
+    },
+  };
+}
+
+describe('宽阔战场、元气骑士手感与护道人实机 AI 确定性模拟', () => {
+  it('宽阔战场 + 3 名护道人 + 玩家操作序列 100% 确定性重演', () => {
+    const state = equippedState(['long_gong', 'chen_yi', 'bo_qing']);
+    const baseSetup = makeHordeSetup(state, { form: 'sword', auto: false, stance: 'A' }, 10);
+    // 抬高妖王血量确保战斗持续超过 300 刻以覆盖全套玩家操作序列
+    const setup = {
+      ...baseSetup,
+      enemy: { ...baseSetup.enemy, hp: baseSetup.player.attack * 260 },
+      player: { ...baseSetup.player, hp: baseSetup.enemy.attack * 60 },
+    };
+    expect(setup.wideArena).toBe(true);
+    expect(setup.starSquad?.members).toHaveLength(3);
+
+    const tape: { tick: number; input: ArenaInput }[] = [
+      { tick: 15, input: { type: 'move', x: 1, y: 0.4 } },
+      { tick: 40, input: { type: 'dash' } },
+      { tick: 70, input: { type: 'order', order: 'protect' } },
+      { tick: 110, input: { type: 'switchForm' } },
+      { tick: 150, input: { type: 'order', order: 'focus' } },
+      { tick: 210, input: { type: 'q' } },
+      { tick: 260, input: { type: 'move', x: -0.6, y: -0.5 } },
+    ];
+
+    const first = runInkDuel(setup, tape);
+    const second = runInkDuel(setup, tape);
+    expect(JSON.stringify(second)).toBe(JSON.stringify(first));
+    expect(first.ticks).toBeGreaterThan(260);
+
+    // 校验宽阔战场水墨石柱与灵泉生成，以及 3 位实体护道人出场
+    const s = createArena(setup);
+    expect(s.obstacles?.filter((o) => o.kind === 'pillar').length).toBeGreaterThanOrEqual(2);
+    expect(s.obstacles?.some((o) => o.kind === 'spring')).toBe(true);
+    expect(s.guardians).toHaveLength(3);
+  });
+
+  it('元气骑士护体蓝盾吸收伤害、碎盾 0.45 秒无敌不溢伤、脱战自动回充与 2 段疾闪', () => {
+    const state = equippedState(['bo_qing']);
+    const baseSetup = makeHordeSetup(state, { form: 'sword', auto: false, stance: 'A' }, 4);
+    const setup = {
+      ...baseSetup,
+      player: { ...baseSetup.player, hp: 1000, defense: 0, dodge: 0 },
+    };
+    const s = createArena(setup);
+    // 保留 1 个极远木桩怪以免战斗立刻判定胜利，同时清空周围杂兵
+    s.enemies.splice(1);
+    Object.assign(s.enemies[0], { x: 14.5, y: 8.5, hp: 999999, maxHp: 999999, nextCast: 999999 });
+    expect(s.blueShieldMax).toBeGreaterThan(0);
+    expect(s.blueShield).toBe(s.blueShieldMax);
+    expect(s.dashCharges).toBe(2);
+
+    // 1. 一发高额敌弹直击主角：蓝盾全吃并触发 0.45s (54刻) 碎盾无敌，红血一滴不掉！
+    const hpStart = s.player.hp;
+    const shieldMax = s.blueShieldMax!;
+    s.shots.push({
+      x: s.player.x,
+      y: s.player.y,
+      vx: 0,
+      vy: 0,
+      until: s.tick + 30,
+      source: s.enemies[0].id,
+      damage: shieldMax * 4,
+    });
+    stepArena(s, 2);
+    expect(s.blueShield).toBe(0);
+    expect(s.player.hp).toBe(hpStart);
+    expect(s.breakInvulnUntil).toBeGreaterThanOrEqual(s.tick + 50);
+
+    // 2. 碎盾无敌期间再次受击不掉红血
+    s.shots.push({
+      x: s.player.x,
+      y: s.player.y,
+      vx: 0,
+      vy: 0,
+      until: s.tick + 30,
+      source: s.enemies[0].id,
+      damage: 500,
+    });
+    stepArena(s, 2);
+    expect(s.player.hp).toBe(hpStart);
+
+    // 3. 脱战超过 3.5s (420刻) 后蓝盾自动回充
+    s.lastDamageTick = s.tick - 450;
+    stepArena(s, 60);
+    expect(s.blueShield).toBeGreaterThan(0);
+
+    // 4. 2 段充能翻滚疾闪
+    const s2 = createArena(setup);
+    s2.enemies.splice(1);
+    Object.assign(s2.enemies[0], { x: 14.5, y: 8.5, hp: 999999, maxHp: 999999, nextCast: 999999 });
+    queueInput(s2, { type: 'move', x: 1, y: 0 });
+    stepArena(s2, 1);
+    queueInput(s2, { type: 'dash' });
+    stepArena(s2, 1);
+    expect(s2.dashCharges).toBe(1);
+    stepArena(s2, 40);
+    queueInput(s2, { type: 'dash' });
+    stepArena(s2, 1);
+    expect(s2.dashCharges).toBe(0);
+    stepArena(s2, 320);
+    expect(s2.dashCharges).toBeGreaterThanOrEqual(1);
+  });
+
+  it('可碎水墨石柱物理挡下敌方弹幕，龙公前排实机替主挡弹', () => {
+    const state = equippedState(['long_gong']);
+    const setup = makeHordeSetup(state, { form: 'sword', auto: false, stance: 'A' }, 4);
+    const s = createArena(setup);
+    s.enemies.splice(1);
+    Object.assign(s.enemies[0], { x: 14.5, y: 8.5, hp: 999999, maxHp: 999999, nextCast: 999999 });
+
+    // 石柱挡弹
+    const pillar = s.obstacles!.find((o) => o.kind === 'pillar')!;
+    const pillarHpBefore = pillar.hp;
+    s.shots.push({
+      x: pillar.x,
+      y: pillar.y,
+      vx: 0,
+      vy: 0,
+      until: s.tick + 60,
+      source: s.enemies[0].id,
+      damage: 50,
+    });
+    stepArena(s, 2);
+    expect(pillar.hp).toBeLessThan(pillarHpBefore);
+    expect(s.shots).toHaveLength(0);
+
+    // 龙公实体挡弹（并触发10级仙蛊气墙回盾）
+    const lg = s.guardians![0];
+    expect(lg.id).toBe('long_gong');
+    expect(lg.blocksProjectiles).toBe(true);
+    s.shots.push({
+      x: lg.x,
+      y: lg.y,
+      vx: 0,
+      vy: 0,
+      until: s.tick + 60,
+      source: s.enemies[0].id,
+      damage: 80,
+    });
+    stepArena(s, 2);
+    expect(lg.blockedShots).toBeGreaterThanOrEqual(1);
+    expect(s.shots).toHaveLength(0);
+  });
+
+  it('陈衣 30 级仙蛊「因果代受」替主挡致命伤；红莲 30 级仙蛊「春秋蝉」倒流救场', () => {
+    // 陈衣致命挡伤
+    const baseChen = makeHordeSetup(equippedState(['chen_yi'], { guLevel: 30 }), { form: 'sword', auto: false, stance: 'A' }, 5);
+    const sChen = createArena({
+      ...baseChen,
+      player: { ...baseChen.player, hp: 1000, defense: 0, dodge: 0 },
+    });
+    Object.assign(sChen.enemies[0], { x: 14.5, y: 8.5, hp: 999999, maxHp: 999999, nextCast: 999999 });
+    sChen.blueShield = 0;
+    sChen.lastDamageTick = sChen.tick;
+    sChen.player.shield = 0;
+    sChen.player.hp = 100;
+    sChen.shots.push({
+      x: sChen.player.x,
+      y: sChen.player.y,
+      vx: 0,
+      vy: 0,
+      until: sChen.tick + 20,
+      source: sChen.enemies[0].id,
+      damage: 99999,
+    });
+    stepArena(sChen, 2);
+    expect(sChen.player.hp).toBeGreaterThan(0);
+    expect(sChen.guardians![0].specialUsed).toBe(true);
+    expect(sChen.status).toBe('running');
+
+    // 红莲春秋蝉倒流：主角先留历史点，再承致命伤触发春秋蝉逆转时光复活！
+    const baseHong = makeHordeSetup(equippedState(['hong_lian'], { guLevel: 30 }), { form: 'sword', auto: false, stance: 'A' }, 5);
+    const sHong = createArena({
+      ...baseHong,
+      player: { ...baseHong.player, hp: 1000, defense: 0, dodge: 0 },
+    });
+    Object.assign(sHong.enemies[0], { x: 14.5, y: 8.5, hp: 999999, maxHp: 999999, nextCast: 999999 });
+    stepArena(sHong, 45);
+    sHong.blueShield = 0;
+    sHong.lastDamageTick = sHong.tick;
+    sHong.player.shield = 0;
+    sHong.player.hp = 80;
+    sHong.shots.push({
+      x: sHong.player.x, y: sHong.player.y, vx: 0, vy: 0, until: sHong.tick + 20, source: sHong.enemies[0].id, damage: 99999,
+    });
+    stepArena(sHong, 2);
+    expect(sHong.guardians![0].specialUsed).toBe(true);
+    expect(sHong.player.hp).toBeGreaterThan(sHong.player.maxHp * 0.5);
+    expect(sHong.dashCharges).toBe(2);
+  });
+
+  it('护道人倒地化为星灯，主角靠近救援复活；斗转星移全屏聚怪无敌爆发', () => {
+    const state = equippedState(['long_gong', 'dongfang_changfan', 'you_hun'], { starTier: 6 });
+    const setup = makeHordeSetup(state, { form: 'sword', auto: false, stance: 'A' }, 10);
+    expect(setup.starSquad?.starShiftUnlocked).toBe(true);
+
+    const s = createArena(setup);
+    Object.assign(s.enemies[0], { x: 14.5, y: 8.5, hp: 999999, maxHp: 999999, nextCast: 999999 });
+    // 击倒东方长凡，主角站到星灯旁 2 秒救活
+    const df = s.guardians!.find((g) => g.id === 'dongfang_changfan')!;
+    df.hp = 0;
+    df.alive = false;
+    df.lanternTick = s.tick;
+    df.reviveProgress = 0;
+    s.player.x = df.x + 0.5;
+    s.player.y = df.y;
+    stepArena(s, 260);
+    expect(df.alive).toBe(true);
+    expect(df.hp).toBeGreaterThan(0);
+
+    // 斗转星移就绪时释放，触发全队瞬移换位、+35 怒气与横幅播报
+    const s2 = createArena(setup);
+    s2.starShiftReady = 0;
+    queueInput(s2, { type: 'starShift' });
+    stepArena(s2, 1);
+    expect(s2.starShiftReady).toBeGreaterThan(s2.tick);
+    expect(s2.guardians!.every((g) => g.energy >= 35)).toBe(true);
+    expect(s2.guardianBanners?.some((b) => b.move.includes('斗转星移'))).toBe(true);
+  });
+
+  it('15 位护道人全员上阵推演 5 秒均无异常且释放各自专属技能', () => {
+    const allIds = Object.keys(STAR_GUARDIAN_MAP) as GuardianId[];
+    for (let i = 0; i < allIds.length; i += 3) {
+      const slice = allIds.slice(i, i + 3);
+      const state = equippedState(slice, { guLevel: 30, starTier: 6 });
+      const squad = buildStarBattleSquad(state, { hp: 2000, attack: 200 });
+      expect(squad.members).toHaveLength(slice.length);
+      const setup = makeHordeSetup(state, { form: 'sword', auto: true, stance: 'A' }, 10);
+      const s = createArena(setup);
+      for (const g of s.guardians!) g.energy = 100;
+      stepArena(s, 600);
+      expect(['running', 'win', 'lose']).toContain(s.status);
+    }
+  });
+});

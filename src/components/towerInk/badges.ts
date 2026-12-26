@@ -111,7 +111,7 @@ function recentBlows(log: readonly ArenaHit[], time: number) {
   return taken.concat(dealt)
 }
 
-type Wound = Box & { text: string; color: string; size: number; alpha: number }
+type Wound = Box & { text: string; color: string; size: number; alpha: number; scale: number }
 
 /** First reserve faces, health seals and warnings. If no nearby gap remains,
  * omit the number instead of wrapping an enemy's injury under the player. */
@@ -121,8 +121,11 @@ export function wounds(view: View, s: ArenaState, occupied: readonly Box[], smal
   for (const hit of recentBlows(s.log, time)) {
     const age = Math.max(0, time - hit.tick)
     const text = (hit.self ? '−' : hit.critical ? '✦ ' : '') + formatNumber(Math.round(hit.amount * 1e4) / 1e4)
-    const color = hit.self ? red : hit.bright ? ochre : pale
+    const color = hit.self ? red : hit.critical ? '#ffe48e' : hit.bright ? ochre : pale
     const size = (small ? 23 : 16) + (hit.critical ? 4 : 0)
+    const pop = !quiet && (hit.critical || hit.bright) && age < 14
+      ? 1 + .34 * Math.sin((age / 14) * Math.PI) * (1 - (age / 14) * .45)
+      : 1
     const w = 7 + text.length * size * .32, h = size * .5 + 2
     const boss = s.setup.enemy.boss && !hit.self
     const u = view.px(hit), v = view.py(hit) - (quiet ? 0 : age * .32)
@@ -137,7 +140,7 @@ export function wounds(view: View, s: ArenaState, occupied: readonly Box[], smal
       if (y < h + 18 || y > view.height - h) continue
       const box = { x: Math.max(w, Math.min(view.width - w, cx)), y, w, h }
       if (occupied.some(b => overlaps(b, box)) || marks.some(b => overlaps(b, box))) continue
-      marks.push({ ...box, text, color, size, alpha: quiet ? 1 : Math.min(1, (67 - age) / 19) })
+      marks.push({ ...box, text, color, size, alpha: quiet ? 1 : Math.min(1, (67 - age) / 19), scale: pop })
       break
     }
   }

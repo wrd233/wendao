@@ -1,6 +1,7 @@
 import './retreatCase.css';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowRight, X } from 'lucide-react';
+import { RetreatSealIcon } from '../visuals/GameIcons';
 import { inkSynth } from '../../audio/inkSynth';
 import { RETREAT_INTENTS, SINK_CURVES } from '../../data/balance';
 import { REALMS } from '../../data/realms';
@@ -94,7 +95,7 @@ export function RetreatSealCase({
         aria-label={`闭关印匣：${RETREAT_INTENTS[activeIntent].name}${hasGap ? `，${readiness.label}` : ''}`}
         onClick={() => setOpen((prev) => !prev)}
       >
-        <span className="retreat-case-sigil" aria-hidden="true">◈</span>
+        <RetreatSealIcon size={18} className="retreat-case-sigil" />
         <span className="retreat-case-name">闭关意向</span>
         {hasGap && <i className="retreat-case-dot" data-tone={readiness.tone} aria-hidden="true" />}
       </button>

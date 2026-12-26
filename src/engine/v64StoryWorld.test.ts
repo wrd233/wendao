@@ -48,7 +48,7 @@ describe('V6.4 长生志与江湖', () => {
     expect(chooseStoryPath(chosen, 'awakening', 'mercy')).toBeNull();
     useGameStore.setState(chosen);
     const duel = useGameStore.getState().createStoryDuel('awakening')!;
-    expect(duel.challenger.name).toBe('问灯道人');
+    expect(duel.challenger.name).toBe('执律使·沈律');
     const victory = { ...chosen, ...recordStoryVictory(chosen, 'awakening') };
     expect(victory.storyBossVictories).toEqual(['awakening']);
     expect(recordStoryVictory(victory, 'awakening')).toBeNull();

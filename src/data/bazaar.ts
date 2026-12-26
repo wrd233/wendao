@@ -112,7 +112,7 @@ export const BLACK_MARKET_PRODUCTS = [
   blueprint('thunder_hall', 'mythic', 24_000, 'thunder'),
   blueprint('taiji_pool', 'mythic', 40_000, 'formation'),
   product('reforge-stone', 'superb', '极品洗练石', 'epic', 5200, 'universal', 2),
-  product('relic-blank', 'relic_thunder_box', '噬雷剑匣器胚', 'mythic', 32_000, 'thunder'),
+  product('relic-blank', 'relic_thunder_box', '蓄雷剑匣器胚', 'mythic', 32_000, 'thunder'),
   ...CURIOS.filter(({ source }) => source === 'market').map(({ id, name }, index) =>
     product('curio', id, name, 'mythic', 12000 + 4000 * index, 'universal')),
   ...([ 'fortune_core', 'alchemy_core', 'constellation_core' ] as const).map((id, index) =>

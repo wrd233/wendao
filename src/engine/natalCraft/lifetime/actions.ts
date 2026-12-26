@@ -2,6 +2,7 @@ import { exactTransfer28 } from './transfer28'
 import { seats28 } from './trail28'
 import { rememberOriginal24 } from './journal'
 import { noteMemory26 } from './memory26'
+import { enhanceCapFor, enhanceCumulativeCost } from '../growth/training'
 import type { EquipmentSlot } from '../../../data/gearSets'
 import { RELIC_MAP } from '../../../data/relicsAndTechniques'
 import type { GameState } from '../../../types/game'
@@ -11,7 +12,7 @@ import { reincarnationBagLimits } from '../../prestigeEngine'
 import { actLives } from '../../chronicle/lives'
 import { body23,inHand,projectLifetime,readLifetime,resolveOriginal } from './core'
 
-export type LifeAction23={kind:'rename';id:string;name:string}|{kind:'equip';id:string;slot?:EquipmentSlot}|
+export type LifeAction23={kind:'rename';id:string;name:string}|{kind:'equip';id:string;slot?:EquipmentSlot;inheritEnhance?:boolean}|
  {kind:'bind'|'switch'|'release'|'renew'|'lock'|'unlock'|'carry'|'uncarry'|'epoch'|'unepoch'|'unwear'|'return'|'reshape';id:string}|
  {kind:'gift'|'lend';id:string;to:string}|{kind:'take'|'defer'|'undo';id:string;rite:string}|{kind:'decline';id:string;rite:string;final?:true}
 type Result={ok:false;reason:string}|{ok:true;patch:Partial<GameState>}
@@ -42,6 +43,18 @@ export function applyLifetime(s:GameState,a:LifeAction23):Result{
    if(o.form!==k)return no('different-form')
    if(slot==='natal'&&s.realmIndex<6&&b.contract!==o.id)return no('fifth-seat-original')
    if(!equipRelicSlot({...s,relicLifetime:undefined},slot,k))return no('slot-or-trial')
+   const displacedId=b.slots[slot]
+   const displaced=displacedId?b.items.find(x=>x.id===displacedId):undefined
+   if(a.inheritEnhance&&displaced&&displaced.id!==o.id&&(displaced.enhance??0)>(o.enhance??0)){
+     const oldLv=displaced.enhance??0, curLv=o.enhance??0
+     const targetCap=enhanceCapFor(o,s)
+     const nextLv=Math.min(targetCap,oldLv)
+     const refund=Math.max(0,enhanceCumulativeCost(oldLv)+enhanceCumulativeCost(curLv)-enhanceCumulativeCost(nextLv))
+     if(refund>0&&!exactTransfer28(s.spiritStones,refund))return no('unrepresentable-payment')
+     delete displaced.enhance
+     o.enhance=nextLv
+     if(refund>0)patch.spiritStones=s.spiritStones+refund
+   }
    // Legacy combat accepts species in a seat. No aura or second presence from an extra copy of that species.
    for(const pos of Object.keys(b.slots) as EquipmentSlot[])if(b.items.some(x=>x.id===b.slots[pos]&&x.species===k))delete b.slots[pos]
    b.slots[slot]=o.id;(b.focus??={})[k]=o.id;break

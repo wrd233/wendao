@@ -18,7 +18,10 @@ import { DaoGate } from '../layout/SingularityEntry';
 import { COMBAT_FORMS, relicCombatForm, resolveCombatForm } from '../../engine/combat/combatForm';
 import { gearCombosUnlocked, gearRefiningUnlocked, gearReforgeUnlocked, gearFourPiecesUnlocked, natalSlotUnlocked } from '../../engine/progressionUnlocks';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { BookOpen, Compass, Eye, Flame, Gem, Lock, Plus, ScrollText, Sparkles, Sword, Unlock, Zap } from 'lucide-react';
+import { Compass, Eye, Flame, Gem, Lock, Plus, ScrollText, Sparkles, Unlock, Zap } from 'lucide-react';
+import { ChronicleBookIcon, SwordIcon } from '../visuals/GameIcons';
+import { emitPowerBanner } from '../gameUi/GameJuice';
+import { battlePower } from '../../engine/arenaRules';
 import { MAX_ITEM_REFINE, MAX_ITEM_STARS, TECHNIQUE_TREASURE_RARITIES } from '../../data/gacha';
 import {
   CORE_TECHNIQUE_SECRETS,
@@ -355,7 +358,7 @@ export function GearPanel() {
   const tools = (
         <>
           {disclosure.arts && <button type="button" className="ink-action" data-sword-entry=""
-            onClick={() => openSheet('gear:sword-arts')}><Sword size={15} aria-hidden="true"/>剑道修习</button>}
+            onClick={() => openSheet('gear:sword-arts')}><SwordIcon size={17} />剑道修习</button>}
           {showLibraryToggle && <button className="ink-action" data-gear="library" onClick={() => setLibraryOpen(hall)}>{hall ? '功法与图录' : '看主兵'}</button>}
           {!hall && <>
           {(state.realmIndex >= 3 || vaultLevel > 0 || guide?.anchor === 'sword-vault-sink') && (
@@ -503,10 +506,10 @@ export function GearPanel() {
         <div className="gear-library-bar" role="group" aria-label="藏剑藏经与部位筛选">
           <div className="gear-library-modes">
             <button type="button" className="gear-mode-pill" aria-pressed={library === 'relic'} onClick={() => setTab('relic')}>
-              <Sword size={13} aria-hidden="true" />法宝
+              <SwordIcon size={16} />法宝
             </button>
             <button type="button" className="gear-mode-pill" data-guide="gear-techniques" aria-pressed={library === 'technique'} onClick={() => setTab('technique')}>
-              <BookOpen size={13} aria-hidden="true" />功法
+              <ChronicleBookIcon size={16} />功法
             </button>
           </div>
 
@@ -787,8 +790,13 @@ export function GearPanel() {
                       data-gear="equip"
                       disabled={!swap}
                       onClick={() => {
+                        const beforePower = battlePower(computeDerivedStats(useGameStore.getState()));
                         if (trial.act('confirm')) {
                           inkSynth.play({ kind: relic.slot === 'weapon' ? 'draw' : 'landmark' });
+                          const afterPower = battlePower(computeDerivedStats(useGameStore.getState()));
+                          if (Math.abs(afterPower - beforePower) >= 1) {
+                            emitPowerBanner({ delta: afterPower - beforePower, label: '佩装道行' });
+                          }
                         }
                       }}
                     >

@@ -129,6 +129,12 @@ export class InkMotion {
   readonly echoes: Echo[] = []
   private accent = -100
   private seen = 0
+  private kills = 0
+  private shakeAt = -100
+  private shakeAmp = 0
+  private shakeAngle = 0
+  private flashAt = -100
+  private flashTone: 'gold' | 'jade' | 'crimson' = 'gold'
 
   constructor(s: ArenaState) {
     const p = s.player
@@ -169,8 +175,29 @@ export class InkMotion {
       if (!hit.actual) continue
       const heavy = !!emphatic(hit)
       const source = hit.source ? s.enemies.find(e => e.id === hit.source) ?? p : p
-      this.actors[hit.target].strike(hit, source, heavy)
+      this.actors[hit.target]?.strike(hit, source, heavy)
       if (heavy) this.accent = tick
+      if (hit.broken || hit.kind === '神') {
+        this.shakeAt = tick
+        this.shakeAmp = 4.6
+        this.shakeAngle = ((tick * 1.9 + hit.target) % 6.283)
+        this.flashAt = tick
+        this.flashTone = hit.kind === '神' ? 'gold' : 'jade'
+      } else if (hit.critical && hit.target !== 0 && tick - this.shakeAt > 6) {
+        this.shakeAt = tick
+        this.shakeAmp = 2.3
+        this.shakeAngle = ((tick * 2.3 + hit.target) % 6.283)
+      }
+    }
+    if (s.flow.kills > this.kills) {
+      this.kills = s.flow.kills
+      if (s.setup.enemy.boss && s.status === 'win') {
+        this.shakeAt = tick
+        this.shakeAmp = 6.2
+        this.shakeAngle = 0.78
+        this.flashAt = tick
+        this.flashTone = 'crimson'
+      }
     }
     while (this.echoes.length && tick - this.echoes[0].tick >= 27) this.echoes.shift()
     if (tick < p.dashUntil && (p.dashUntil - tick - 1) % 4 === 0) {
@@ -188,12 +215,21 @@ export class InkMotion {
       const actor = this.actors[i]
       if (actor?.visible) actors[i] = actor.sample(view, alpha, time, i, actors[i])
     }
+    const shakeAge = Math.max(0, time - this.shakeAt)
+    const shakeWave = quiet || shakeAge >= 14 ? 0
+      : this.shakeAmp * (1 - shakeAge / 14) ** 2 * Math.cos(shakeAge * 1.35)
+    const flashAge = Math.max(0, time - this.flashAt)
+    const flashAlpha = quiet || flashAge >= 16 ? 0 : .22 * (1 - flashAge / 16) ** 2
     return {
       time: quiet ? tick : brushTime(time, this.accent),
       actors,
       pearls: quiet ? [] : this.pearls,
       echoes: quiet ? [] : this.echoes,
       health: this.actors,
+      shakeX: shakeWave * Math.cos(this.shakeAngle),
+      shakeY: shakeWave * Math.sin(this.shakeAngle),
+      flashAlpha,
+      flashTone: this.flashTone,
     }
   }
 }

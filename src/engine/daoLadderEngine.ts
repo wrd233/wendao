@@ -16,6 +16,7 @@ import { activeTechniqueCombos, TECHNIQUE_MASTERY_RANKS } from '../data/gearDept
 import { SINGULARITIES } from '../data/singularities';
 import type { DaoClue, DaoClueSource, GameState, SingularityId, SystemId } from '../types/game';
 import { curioResonanceScore } from './curioEngine';
+import { readStarGuardians } from './starGuardians/engine';
 import { natalForgeTier, techniqueMasteryRank } from './gearDepthEngine';
 import { awakenSingularity, singularityStatus, swordPathProofs } from './singularityEngine';
 
@@ -127,12 +128,23 @@ function priorProofs(state: GameState, id: SingularityId, tier: 1 | 2 | 3, multi
           need('temper', '完成首轮溢灵淬体', state.bodyTemperExp > 0)]
         : [need('extra', '贯通任督大周天', state.unlockedMeridians.includes('great_cycle')),
           need('routes', '亲手换行并生效的行气路线', e.usedMeridianRoutes?.length ?? 0, 3)];
-    case 'talent_sovereign':
-      return tier === 1 ? [need('practice', '择定星宫并投入星印', Math.max(0, ...chosenStarPalaces(state).map((p) => palaceInvestment(state, p))), Math.ceil(6 * multiplier))]
-        : tier === 2 ? [need('core', '印证流星残光', verified), need('core', '嵌入星核', state.starCoreSockets.filter(Boolean).length),
-          need('constellation', '星宿在实战生效', !!e.constellationTriggered, 1, 'combat')]
-        : [either('融合星印实战生效，或合体后亲证真法', need('fusion', '融合星印实战生效', !!e.fusionTriggered, 1, 'combat'),
-          need('practice', '合体后亲证真法', state.realmIndex >= 9 && (e.verifiedLaws?.length ?? 0) > 0, 1, 'laws'))];
+    case 'talent_sovereign': {
+      const sg = readStarGuardians(state);
+      const owned = Object.values(sg.owned).filter(Boolean);
+      const rankSixPlus = owned.filter((g) => g!.rank >= 2).length;
+      return tier === 1
+        ? [either('择定星宫点亮星印，或完成首次请星助战',
+          need('practice', '星宫投入星印', Math.max(0, ...chosenStarPalaces(state).map((p) => palaceInvestment(state, p))), Math.ceil(4 * multiplier)),
+          need('practice', '请星助战首胜', !!sg.firstBattleCleared, 1, 'combat'))]
+        : tier === 2
+          ? [need('core', '印证流星残光', verified), need('core', '嵌入星核', state.starCoreSockets.filter(Boolean).length),
+            either('带护道小队赢下实战，或触发星宿',
+              need('constellation', '星宿实战生效', !!e.constellationTriggered, 1, 'combat'),
+              need('practice', '护道助战首胜', !!sg.firstBattleCleared, 1, 'combat'))]
+          : [either('拥有 2 位六转护道人并触发融合，或合体后亲证真法',
+            need('fusion', '融合星印生效或 2 位六转护道人', Number(!!e.fusionTriggered) + Math.min(2, rankSixPlus), 2, 'combat'),
+            need('practice', '合体后亲证真法', state.realmIndex >= 9 && (e.verifiedLaws?.length ?? 0) > 0, 1, 'laws'))];
+    }
     case 'sect_court':
       return tier === 1 ? [need('letter', '裁定分身游历信札', !!e.journeyChoice, 1, 'clones'), need('defense', '完成扫塔或守炉', !!e.cloneService, 1, 'clones')]
         : tier === 2 ? [need('disciple', '弟子覆盖岗位', new Set(state.sect.disciples.map(({ job }) => job)).size, 3),
@@ -191,6 +203,51 @@ function swordProofs(state: GameState, target: DaoTargetTier, multiplier: number
   }
 }
 
+function starProofs(state: GameState, target: DaoTargetTier, multiplier: number): Array<Omit<DaoProof, 'met' | 'jumpSystem'> & { jumpSystem?: SystemId }> {
+  const sg = readStarGuardians(state);
+  const owned = Object.values(sg.owned).filter(Boolean);
+  switch (target) {
+    case 4: {
+      const hasRank7Gu10 = owned.some((g) => g!.rank >= 4 && g!.natalGuLevel >= 10);
+      if (hasRank7Gu10) {
+        return [proof('practice', '拥有 1 位七转且本命仙蛊 ≥10 级的护道人', 1, 1, 'talents')];
+      }
+      return [
+        either('1 位护道人达七转且本命仙蛊 10 级，或单星宫达标',
+          proof('practice', '七转+10级本命仙蛊护道人', owned.filter((g) => g!.rank >= 4 && g!.natalGuLevel >= 10).length, 1, 'talents'),
+          proof('practice', '单星宫星重投入', Math.max(0, ...chosenStarPalaces(state).map((p) => palaceInvestment(state, p))), Math.ceil(16 * multiplier), 'talents')),
+      ];
+    }
+    case 5:
+      return [
+        proof('practice', '激活 1 条诸道映星', sg.activeReflections.length, 1, 'talents'),
+        proof('practice', '通关星穹棋局试炼 6 关', sg.chessCleared, 6, 'talents'),
+        proof('practice', '激活 1 位护道人 ≥3 格仙窍联动', owned.filter((g) => g!.apertureCount >= 3).length, 1, 'talents'),
+      ];
+    case 6:
+      return [
+        proof('practice', '拥有八转护道人（20级本命仙蛊+3格仙窍）',
+          owned.filter((g) => g!.rank >= 6 && g!.natalGuLevel >= 20 && g!.apertureCount >= 3).length, 1, 'talents'),
+        proof('practice', '合体后亲证至少 1 道真法', state.daoEvidence.verifiedLaws?.length ?? 0, 1, 'laws'),
+      ];
+    case 7:
+      return [
+        proof('practice', '拥有九转护道人（或孤星破军大成）',
+          owned.filter((g) => g!.rank >= 7).length + Number(sg.activeReflections.includes('sword_lone') && owned.length >= 3), 1, 'talents'),
+        proof('practice', '激活双道同映或星穹棋局全通', Number(sg.activeReflections.length >= 2 || sg.chessCleared >= 6), 1, 'talents'),
+      ];
+    default:
+      return [];
+  }
+}
+
+const STAR_TIER_EFFECTS = {
+  4: '觉醒「帝星临世」，解锁【诸道映星（1槽）】与护道人八转仙窍联动。',
+  5: '解锁实战主动技【斗转星移】与战前 AI 星兆战术指令。',
+  6: '同时激活【双诸道映星】、开启第 4 席护道位，开放九转与道痕铭刻。',
+  7: '尊者权柄「群星归位」：全队护道人威能升华，飞升凝结星道真仙权柄，次世常驻 1 个映星槽。',
+};
+
 const SWORD_TIER_EFFECTS = {
   4: '「剑魂印」强化合击、四件共鸣与闲置同系剑意。塔中主动命中可削定，斩杀线随阶位提高。',
   5: '装配「剑意残卷」加入剑意封顶池。5 重主修的「破锋」或「返意」随所选秘诀生效。',
@@ -210,7 +267,8 @@ export function daoTierDetail(state: GameState, id: SingularityId, targetTier: D
     : (id === 'gear_soul'
       ? swordProofs(state, targetTier, multiplier)
       : id === 'sect_court' ? sectProofs(state, targetTier)
-        : singularityStatus(state, id, multiplier).requirements).map(({ action, label, current, required, jumpSystem }) =>
+        : id === 'talent_sovereign' ? starProofs(state, targetTier, multiplier)
+          : singularityStatus(state, id, multiplier).requirements).map(({ action, label, current, required, jumpSystem }) =>
         proof(action, label, current, required, jumpSystem ?? system));
   const swordPaths = id === 'gear_soul' && targetTier === 4 ? swordPathProofs(state) : [];
   const [solo, ...alternatives] = swordPaths.map(({ requirements }) => requirements.every(({ current, required }) => current >= required));
@@ -221,7 +279,9 @@ export function daoTierDetail(state: GameState, id: SingularityId, targetTier: D
     title, realmName: getRealmByIndex(realm).name, minRealmName: getRealmByIndex(minRealm).name, realmMet, checklist, terms,
     system, needsExam, examPassed, history, unlockBenefit,
     powerBenefit: targetTier <= 3 ? DAO_POWER_BENEFITS[id][targetTier - 1]
-      : id === 'gear_soul' ? SWORD_TIER_EFFECTS[targetTier as keyof typeof SWORD_TIER_EFFECTS] : SINGULARITIES[id].effect,
+      : id === 'gear_soul' ? SWORD_TIER_EFFECTS[targetTier as keyof typeof SWORD_TIER_EFFECTS]
+        : id === 'talent_sovereign' ? STAR_TIER_EFFECTS[targetTier as keyof typeof STAR_TIER_EFFECTS]
+          : SINGULARITIES[id].effect,
     usesClues: DAO_CLUE_TIERS[id].includes(targetTier),
   };
 }

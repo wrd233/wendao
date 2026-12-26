@@ -2,20 +2,23 @@ import {ActionForgeButton,JadeReading,VictoryLootTray,type LootSlot} from '../..
 import {ItemMark} from '../../ItemMark';
 import {getItemIdentity,type ItemKind} from '../../../engine/itemCatalog';
 import { meetsPathRequirements } from '../../../engine/attentionEngine';
+import { pickSmartNextAction } from '../../../engine/smartNextAction';
 import { DefeatLesson } from './DefeatLesson';
 import { BattleLoot } from './BattleLoot';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronRight, Feather, Gem, RotateCcw, ScrollText } from 'lucide-react';
 import { towerWorldLimitHint } from '../../../engine/combat/runRules';
 import { inkMedicine, towerRegion } from '../../../engine/towerFusion';
+import { ENEMY_ARCHETYPES, bossSpecForFloor, towerThemeForFloor } from '../../../data/towerEcology';
 import { useWorldStore as useGameStore } from '../../../store/worldStore';
 import { useSceneUi } from '../../layout/SceneUi';
 import { ARTS, STANCES, artName, encounterNote, opposite } from './approach';
-import { PASS_MS, PassageClock, type Decision, type Stopped, type TowerStep, type Rematch } from './towerRun';
+import { BLITZ_PASS_MS, PASS_MS, PassageClock, type Decision, type Stopped, type TowerStep, type Rematch } from './towerRun';
 import './towerFlow.css';
 
 interface Props {
   prior?:number;
+  blitz?:boolean;
   step: Exclude<TowerStep, { phase: 'running' }>;
   suspended: boolean;
   limit: number;
@@ -55,13 +58,14 @@ function timing(step:Stopped,prior?:number){
     (ticks<prior?'刷新纪录 · 快 ':'比本次最佳慢 ')+(Math.abs(ticks-prior)/120).toFixed(2)+' 息');
 }
 
-function Crossing({ step, suspended, onAdvance, onLobby, prior }: Props & { step: Stopped }) {
+function Crossing({ step, suspended, onAdvance, onLobby, prior, blitz }: Props & { step: Stopped }) {
   const { navigateTo, followGuide,returnToHub } = useSceneUi();
   const gear = useGameStore(s => s.unlockedSystems.includes('gear'));
   const ready = useGameStore(s => step.setup.floor === 1 && s.realmIndex === 0 && meetsPathRequirements(s));
   const first = step.setup.floor === 1 && step.reward.newlyCleared && (gear || ready);
+  const passDuration = blitz ? BLITZ_PASS_MS : PASS_MS;
   const host = useRef<HTMLDivElement>(null);
-  const [passage] = useState(() => new PassageClock());
+  const [passage] = useState(() => new PassageClock(passDuration));
   const live = useRef({ suspended, onAdvance });
   useLayoutEffect(() => { live.current = { suspended, onAdvance }; });
   useLayoutEffect(() => {
@@ -90,7 +94,7 @@ function Crossing({ step, suspended, onAdvance, onLobby, prior }: Props & { step
       }
       raf = requestAnimationFrame(tick);
     };
-    node.style.setProperty('--ink-duration', PASS_MS + 'ms');
+    node.style.setProperty('--ink-duration', passDuration + 'ms');
     document.addEventListener('visibilitychange', visibility);
     window.addEventListener('blur', blur);
     window.addEventListener('focus', focus);
@@ -101,9 +105,14 @@ function Crossing({ step, suspended, onAdvance, onLobby, prior }: Props & { step
       window.removeEventListener('focus', focus);
       document.removeEventListener('visibilitychange', visibility);
     };
-  }, [step, passage, first]);
+  }, [step, passage, first, passDuration]);
   const { setup: { floor }, reward: { gains, newlyCleared } } = step;
   const next = towerRegion(floor + 1);
+  const nextTheme = next.boss ? null : towerThemeForFloor(floor + 1);
+  const nextBoss = next.boss ? bossSpecForFloor(floor + 1) : null;
+  const nextRoster = nextTheme
+    ? [...new Set(nextTheme.waves.flat())].slice(0, 4).map((id) => ENEMY_ARCHETYPES[id].short).join(' · ')
+    : '';
   function stop() {
     if (!document.hidden && !suspended && !document.querySelector('dialog[open]')) onLobby(floor + 1);
   }
@@ -129,9 +138,13 @@ function Crossing({ step, suspended, onAdvance, onLobby, prior }: Props & { step
       <div className="tf-thread" aria-hidden="true">
         {[1, 2, 3, 4, 5].map(i => <i key={i} data-lit={i <= floor % 5} />)}
       </div>
-      <h3>第 {floor} 层{newlyCleared ? '已破' : '再破'}</h3>
+      <h3>第 {floor} 层{newlyCleared ? '已破' : '再破'} · 连闯 {floor % 5}/5</h3>
       {gains.length > 0 && <p>{gains.join('　')}</p>}
-      <span>{next.boss ? '妖王将至' : '乘风而上'} · 第 {floor + 1} 层{next.boss && '　' + next.enemy}</span>
+      <span>
+        {next.boss
+          ? `妖王将至 · 第 ${floor + 1} 层 ${next.enemy}（${nextBoss?.signatureLabel ?? '镇关强敌'}）`
+          : `${blitz ? '破竹连进' : '不离画卷 · 连进'}第 ${floor + 1} 层 · ${nextTheme?.title}（${nextRoster}）`}
+      </span>
       {next.boss && (step.result.carryMomentum ?? 0) > 0 &&
         <span className="tf-king-breath" data-carry-to-king={step.result.carryMomentum}>
           {step.result.carryMomentum === 100 ? '剑势已满' : '乘势入王关'}
@@ -184,10 +197,21 @@ function DecisionView({ step, prior,limit, onAdvance, onLobby, onExplore, onRetr
       bouts:receipt.bouts.map(b=>({...b,receipt:{...b.receipt,collection:[]}}))}},
   } : step;
   const foeLeft = Math.ceil(100 * result.enemyHp / enemy.hp);
+  const rawSmart = boss ? pickSmartNextAction(useGameStore.getState()) : null;
+  const smartAction = rawSmart && rawSmart.kind !== 'tower' ? {
+    label: rawSmart.label,
+    badge: rawSmart.badge,
+    onClick: () => {
+      onLobby(null);
+      if (rawSmart.system === 'hub') returnToHub();
+      else navigateTo(rawSmart.system);
+    },
+  } : null;
   return <section className="vt-report tf-result ink-enter" data-outcome={boss ? 'win' : 'loss'}
     data-remaining-hp={result.hp} data-remaining-enemy-hp={result.enemyHp} data-ticks={result.ticks}
     data-first-floor={leg.first} data-comparison={step.comparison} aria-label={title}>
-    {boss ? <VictoryLootTray first={reward.newlyCleared} floor={floor} items={spoilsGrid(step)} time={timing(step,prior)}
+    {boss ? <VictoryLootTray first={reward.newlyCleared} bossFirst={boss && reward.newlyCleared} floor={floor}
+      items={spoilsGrid(step)} time={timing(step,prior)} smartAction={smartAction}
       home={()=>{onLobby(null);returnToHub()}}
       next={atTop?ascend?()=>navigateTo('prestige'):undefined:()=>onAdvance('next')}
       nextLabel={atTop?limit===100?'前往飞升':'前往问境':'再登下层'}

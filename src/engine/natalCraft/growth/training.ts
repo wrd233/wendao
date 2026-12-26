@@ -15,33 +15,40 @@ export function enhanceCapFor(
  return 100
 }
 
+export function enhanceMultiplierFor(level: number): number {
+ const lv = Math.max(0, Math.min(MAX_ENHANCE_LEVEL, Math.floor(level)))
+ if (lv <= 0) return 1
+ const mortalLv = Math.min(lv, 100)
+ const immortalLv = Math.max(0, lv - 100)
+ const base = (1.02 ** mortalLv) * (1.012 ** immortalLv)
+ const mortalMilestones = Math.floor(mortalLv / 10)
+ const immortalMilestones = Math.floor(immortalLv / 10)
+ return Number((base * (1.05 ** mortalMilestones) * (1.03 ** immortalMilestones)).toFixed(6))
+}
+
+export function isEnhanceMilestone(level: number): boolean {
+ return level > 0 && level <= MAX_ENHANCE_LEVEL && level % 10 === 0
+}
+
+export function nextEnhanceMilestone(level: number, cap: number): number | null {
+ const next = (Math.floor(Math.max(0, level) / 10) + 1) * 10
+ return next <= cap ? next : null
+}
+
 export function enhanceStepDelta(next: number): number {
- if (next <= 0) return 0
- if (next <= 5) return 0.018
- if (next <= 20) return 0.008
- if (next <= 40) return 0.006
- if (next <= 60) return 0.005
- if (next <= 80) return 0.004
- if (next <= 100) return 0.0035
- if (next <= 150) return 0.0024
- return 0.002
+ if (next <= 0 || next > MAX_ENHANCE_LEVEL) return 0
+ return Number((enhanceMultiplierFor(next) - enhanceMultiplierFor(next - 1)).toFixed(6))
 }
 
 export function enhanceBonusFor(level: number): number {
+ return Number((enhanceMultiplierFor(level) - 1).toFixed(6))
+}
+
+export function enhanceCumulativeCost(level: number): number {
  const lv = Math.max(0, Math.min(MAX_ENHANCE_LEVEL, Math.floor(level)))
  let sum = 0
- const seg = (lo: number, hi: number, rate: number) => {
-  if (lv > lo) sum += (Math.min(lv, hi) - lo) * rate
- }
- seg(0, 5, 0.018)
- seg(5, 20, 0.008)
- seg(20, 40, 0.006)
- seg(40, 60, 0.005)
- seg(60, 80, 0.004)
- seg(80, 100, 0.0035)
- seg(100, 150, 0.0024)
- seg(150, 200, 0.002)
- return Number(sum.toFixed(6))
+ for (let i = 1; i <= lv; i++) sum += trainingPrice24('enhance', i).stones
+ return sum
 }
 
 export function smithPrice24(method:'plain'|'field'|'directed'){
@@ -55,13 +62,13 @@ export function trainingPrice24(kind:'enhance'|'star'|'refine'|'quality',next:nu
  case 'enhance': {
   let stones: number
   if (next <= 5) stones = 12 * next
-  else if (next <= 20) stones = 60 + (next - 5) * 20
-  else if (next <= 40) stones = 360 + (next - 20) * 60
-  else if (next <= 60) stones = 1560 + (next - 40) * 180
-  else if (next <= 80) stones = 5160 + (next - 60) * 520
-  else if (next <= 100) stones = 15560 + (next - 80) * 1400
-  else if (next <= 150) stones = 43560 + (next - 100) * 3200
-  else stones = 203560 + (next - 150) * 7500
+  else if (next <= 20) stones = Math.round(66 * 1.045 ** (next - 6))
+  else if (next <= 40) stones = Math.round(138 * 1.092 ** (next - 21))
+  else if (next <= 60) stones = Math.round(820 * 1.102 ** (next - 41))
+  else if (next <= 80) stones = Math.round(5750 * 1.095 ** (next - 61))
+  else if (next <= 100) stones = Math.round(35500 * 1.072 ** (next - 81))
+  else if (next <= 150) stones = Math.round(142000 * 1.032 ** (next - 101))
+  else stones = Math.round(690000 * 1.025 ** (next - 151))
   return {stones,essence:0}
  }
  case 'star':return {stones:12*next,essence:3*next}

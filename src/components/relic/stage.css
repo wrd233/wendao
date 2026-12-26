@@ -1199,3 +1199,43 @@
     }
   }
 }
+
+.zz .v8-equip-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.zz .v8-transfer-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(122, 224, 190, 0.34);
+  background: rgba(24, 52, 47, 0.56);
+  color: #b7eedc;
+  font: 12.5px/1.35 var(--font-ui);
+}
+
+.zz .v8-transfer-toggle input {
+  accent-color: #7ee2be;
+  width: 15px;
+  height: 15px;
+}
+
+.zz .v8-milestone-hint {
+  margin-top: 4px;
+  font: 12px/1.35 var(--font-ui);
+  color: #a6c4b8;
+  letter-spacing: 0.04em;
+}
+
+.zz .v8-milestone-hint.is-imminent {
+  color: #ffd982;
+  font-weight: 600;
+}

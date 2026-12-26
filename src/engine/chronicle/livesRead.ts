@@ -22,7 +22,7 @@ const signed = (r: SignatureGift) => row(r) && Object_hasOwn(PILL_MAP, r.id) && 
 
 function validGift(g: Keepsake, p: Pupil, to: number, closed: boolean) {
   return row(g) && g.uid === p.id + ':' + g.id && Object_hasOwn(RELIC_MAP, g.id) &&
-    (g[K_origin] === undefined || validName(g[K_origin])) && g.name === RELIC_MAP[g.id].name && nat(g.year, p.admitted, to) &&
+    (g[K_origin] === undefined || validName(g[K_origin])) && validName(g.name) && nat(g.year, p.admitted, to) &&
     (g.onDeparture === undefined || (closed && g.onDeparture === true && g.year === to)) &&
     nat(g[K_stars], 1, 5) && nat(g[K_refinement], 0, 10) && nat(g.forge, 0, 3) && natural(g[K_spirit]) &&
     (g[K_swordSpirit] === undefined || Object_hasOwn(SWORD_SPIRITS, g[K_swordSpirit])) &&

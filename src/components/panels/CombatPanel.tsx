@@ -3,9 +3,11 @@ import {journey} from '../journeySession';
 import { swordForms } from '../../engine/swordDeck/equipment';
 import { noteAttempt } from '../opening';
 import { lazy, memo, Suspense, useEffect, useLayoutEffect, useState } from 'react';
+import { Zap } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { ABYSS_START } from '../../data/abyss';
 import { checkpointUnlocked, towerWorldLimit } from '../../engine/combat/runRules';
+import { readLifetime } from '../../engine/natalCraft/lifetime/core';
 import { autoHordeSetup, inkForms, inkMedicine, type TowerPlan } from '../../engine/towerFusion';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { SceneFrame, useSceneUi, useViewSelection } from '../layout/SceneUi';
@@ -37,6 +39,18 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
   const limit = useGameStore(s => towerWorldLimit(s.ascensionCount > 0, s.immortalRank));
   const checkpoint = useGameStore(s => s.towerStartWave);
   const requested = useGameStore(s => s.towerInk.requested);
+  const shakeEnabled = useGameStore(s => s.screenShakeEnabled);
+  const weaponStars = useGameStore(s => {
+    const bag = s.relicLifetime ? readLifetime(s) : null;
+    const oid = bag?.slots.weapon;
+    const item = oid ? bag?.items.find(o => o.id === oid) : undefined;
+    if (item) return item.stars;
+    const sp = s.equippedBySlot.weapon;
+    return sp ? (s.relicStars[sp] ?? 1) : 1;
+  });
+  const canBlitz = best >= 3;
+  const [blitz, setBlitz] = useState(false);
+  const activeBlitz = canBlitz && blitz;
   const [route, setRoute] = useState<TowerRoute>('climb');
   const [selected, setSelected] = useViewSelection<number | null>('tower-foe', null);
   const [passage, setPassage] = useState<Passage | null>(null);
@@ -73,7 +87,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
 
   function start(target: number) {
     if (step || suspended || document.hidden) return;
-    const entry = run.enter(plan, target);
+    const entry = run.enter({ ...plan, ecology: true }, target);
     if (!entry) {
       setNotice('这一关尚不可入，请回塔前重看。');
       return;
@@ -140,7 +154,20 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
   return <SceneFrame variant="combat" title={title} status={isDream
     ? <span className="ink-tag ink-tag-gold">梦中奇缘</span>
     : <>
-      <span className="ink-tag ink-tag-gold">{duel ? '第 ' + floor + ' 层' : best ? '已破 ' + best + ' 层' : '初登'}</span>
+      <span className="ink-tag ink-tag-gold">{duel ? `第 ${floor} 层 · ${((floor - 1) % 5) + 1}/5` : best ? '已破 ' + best + ' 层' : '初登'}</span>
+      {duel && canBlitz && (
+        <button
+          type="button"
+          className={`vt-blitz-pill ${activeBlitz ? 'is-active' : ''}`}
+          data-tower="blitz"
+          aria-pressed={activeBlitz}
+          title={activeBlitz ? '破竹连推已开启：1.8 倍演武与迅捷过场' : '开启破竹连推（1.8 倍战速 + 迅捷连推）'}
+          onClick={() => setBlitz(prev => !prev)}
+        >
+          <Zap size={13} aria-hidden="true" />
+          <span>{activeBlitz ? '破竹 ×1.8' : '破竹'}</span>
+        </button>
+      )}
       {!firstGate && <span className="ink-tag ink-tag-jade">{route === 'climb' ? ARTS[shown.form].name + ' · ' + (shown.stance === 'A' ? '甲' : '乙') :
         route === 'suppress' ? '镇妖' : '探幽'}</span>}
     </>}>
@@ -148,7 +175,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
       {!firstGate && !duel && !isDream && <TowerWays current={route} onChoose={chooseRoute} />}
       <Suspense fallback={loading}>
         {step && <InkDuel setup={step.setup} suspended={suspended} stopped={step.phase !== 'running'}
-          initialHold={step.hold}
+          initialHold={step.hold} visualRank={weaponStars} shakeEnabled={shakeEnabled} blitz={activeBlitz}
           onStart={() => {
             if (step.phase !== 'running' || !run.launch(step)) return false;
             noteAttempt(step.auto ? 'auto' : 'manual');
@@ -167,7 +194,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
             setSelected(end.phase === 'defeat' ? end.setup.floor : null);
             setStep(end);
           }}>
-          {step.phase !== 'running' && <TowerOverlay prior={prior} step={step} suspended={suspended} limit={limit}
+          {step.phase !== 'running' && <TowerOverlay prior={prior} blitz={activeBlitz} step={step} suspended={suspended} limit={limit}
             onRetry={(actual) => {
               if (suspended || document.hidden || !run.leave(step)) {actual.cancel();return;}
               const next = run.enter(useGameStore.getState().towerInk, step.setup.floor, actual);

@@ -72,8 +72,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 500 clamp(11px, 2.6vw, 13px) var(--font-display);
-  letter-spacing: 0.03em;
+  font: 700 clamp(11.5px, 2.8vw, 13.5px) var(--font-ui);
+  letter-spacing: 0.01em;
   color: color-mix(in srgb, var(--rim) 26%, var(--ink-text));
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
@@ -151,7 +151,7 @@
 }
 
 .ui-stats b {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .ui-stats [data-sign='1'] {
@@ -191,8 +191,8 @@ button.ui-action.ui-action {
   border: 1px solid rgba(244, 212, 140, 0.68);
   background: linear-gradient(180deg, #f3d48c 0%, #dda94e 52%, #bc862f 100%);
   color: #191309;
-  font: 650 15.5px var(--font-display);
-  letter-spacing: 0.08em;
+  font: 700 15.5px var(--font-ui);
+  letter-spacing: 0.04em;
   text-shadow: 0 1px 0 rgba(255, 245, 214, 0.35);
   box-shadow:
     inset 0 1px 0 rgba(255, 250, 232, 0.55),
@@ -281,8 +281,8 @@ button.ui-action[data-tone='crimson'] .ui-price {
   transform: translateX(-50%);
   white-space: nowrap;
   color: #f9dfa0;
-  font: 600 14px var(--font-display);
-  letter-spacing: 0.06em;
+  font: 700 14px var(--font-ui);
+  letter-spacing: 0.03em;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
   background: rgba(14, 18, 24, 0.88);
   border: 1px solid rgba(229, 185, 92, 0.45);
@@ -313,8 +313,8 @@ button.ui-action[data-tone='crimson'] .ui-price {
   background: transparent;
   border: 1px solid transparent;
   border-radius: 6px 6px 0 0;
-  font: 500 14.5px var(--font-display);
-  letter-spacing: 0.08em;
+  font: 700 14.5px var(--font-ui);
+  letter-spacing: 0.03em;
   cursor: pointer;
   transition: color 0.18s ease, background-color 0.18s ease;
 }
@@ -352,8 +352,8 @@ button.ui-info.ui-info,
   background: rgba(22, 28, 36, 0.72);
   border: 1px solid rgba(229, 185, 92, 0.24);
   border-radius: 7px;
-  font: 13.5px var(--font-display);
-  letter-spacing: 0.04em;
+  font: 600 13.5px var(--font-ui);
+  letter-spacing: 0.02em;
   cursor: pointer;
   transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
@@ -665,7 +665,7 @@ button.ui-info:focus-visible,
 
 .gf-kit .vt-power strong {
   color: #f3d799;
-  font: 600 14.5px var(--font-display);
+  font: 700 14.5px var(--font-ui);
 }
 
 /* 兵形与甲乙定式：紧凑水墨印盘 */
@@ -781,7 +781,7 @@ button.ui-info:focus-visible,
 
 .gf-kit .kit-loadout-head {
   margin: 0;
-  font: 500 13.5px var(--font-display);
+  font: 600 13.5px var(--font-ui);
   color: var(--ink-muted);
 }
 
@@ -1013,8 +1013,8 @@ button.ui-info:focus-visible,
 }
 
 .ui-edict-card header span {
-  font: 600 14.5px var(--font-display);
-  letter-spacing: 0.08em;
+  font: 700 14.5px var(--font-ui);
+  letter-spacing: 0.04em;
   color: #f5d896;
 }
 
@@ -1163,8 +1163,8 @@ button.ui-info:focus-visible,
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  font: 600 14.5px var(--font-display);
-  letter-spacing: 0.08em;
+  font: 700 14.5px var(--font-ui);
+  letter-spacing: 0.03em;
   color: #f3d799;
   padding-bottom: 5px;
   border-bottom: 1px solid rgba(229, 185, 92, 0.16);
@@ -1352,8 +1352,8 @@ button.ui-info:focus-visible,
 }
 
 .dao-proof-card-head strong {
-  font: 600 14px var(--font-display);
-  letter-spacing: 0.06em;
+  font: 700 14px var(--font-ui);
+  letter-spacing: 0.03em;
   color: #f3d796;
 }
 
@@ -1420,4 +1420,80 @@ button.ui-info:focus-visible,
 .dao-ladder-bar {
   padding: 6px 0 0;
   background: none;
+}
+
+/* ==========================================================================
+   V8-38 · 妖王首破「闪光秘匣」与智能导流条
+   ========================================================================== */
+.ui-loot[data-boss-first='true'] {
+  border-color: rgba(244, 206, 118, 0.72);
+  background:
+    radial-gradient(ellipse at 50% -6%, rgba(244, 202, 108, 0.24), transparent 54%),
+    radial-gradient(ellipse at 50% 108%, rgba(214, 78, 62, 0.14), transparent 46%),
+    linear-gradient(168deg, rgba(28, 30, 36, 0.97), rgba(11, 14, 20, 0.99));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 204, 0.26),
+    0 0 28px rgba(229, 185, 92, 0.2),
+    0 22px 54px rgba(0, 0, 0, 0.76);
+}
+
+.ui-loot-eyebrow {
+  display: block;
+  font: 700 12.5px/1.2 var(--font-ui);
+  font-style: normal;
+  letter-spacing: 0.14em;
+  color: #f8d889;
+  text-shadow: 0 0 10px rgba(244, 202, 108, 0.35);
+}
+
+.ui-smart-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(244, 206, 118, 0.54);
+  background: linear-gradient(96deg, rgba(229, 185, 92, 0.18), rgba(244, 212, 140, 0.08) 65%, rgba(94, 201, 188, 0.14));
+  color: #fae1a3;
+  font: 700 14px var(--font-ui);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.14s ease;
+}
+
+.ui-smart-cta em {
+  font-style: normal;
+  font-size: 11.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(244, 206, 118, 0.2);
+  color: #ffecbd;
+}
+
+.ui-smart-cta:hover {
+  border-color: rgba(250, 220, 148, 0.85);
+  background: linear-gradient(96deg, rgba(229, 185, 92, 0.28), rgba(244, 212, 140, 0.14) 65%, rgba(94, 201, 188, 0.2));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-loot[data-boss-first='true'] .ui-slot {
+    animation: ui-chest-slot-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .ui-loot[data-boss-first='true'] .ui-slot:nth-child(2) { animation-delay: 65ms; }
+  .ui-loot[data-boss-first='true'] .ui-slot:nth-child(3) { animation-delay: 130ms; }
+  .ui-loot[data-boss-first='true'] .ui-slot:nth-child(4) { animation-delay: 195ms; }
+  .ui-loot[data-boss-first='true'] .ui-slot:nth-child(n+5) { animation-delay: 250ms; }
+  @keyframes ui-chest-slot-pop {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.86);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
 }

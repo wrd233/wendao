@@ -513,7 +513,7 @@ dialog.wfl {
   --wfl-gold: #f2d597;
   --wfl-mint: #9ce5c6;
   --wfl-text: #efe5cf;
-  --wfl-face: "Songti SC", "Noto Serif CJK SC", var(--font-display);
+  --wfl-face: var(--font-display);
   --wfl-side: clamp(16px, 3.6vw, 60px);
   --wfl-foot: max(16px, env(safe-area-inset-bottom));
   position: fixed; inset: 0; width: 100%; height: 100dvh;

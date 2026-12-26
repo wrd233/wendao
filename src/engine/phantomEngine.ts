@@ -7,9 +7,9 @@ export type PhantomStage = 1 | 2 | 3 | 4;
 export type PhantomState = Pick<GameState, 'realmIndex' | 'phantomRelicIds' | 'relicStars' | 'relicRefineLevels'>;
 
 export const PHANTOM_STAGES = {
-  1: { name: '残影', baseScale: .15 },
-  2: { name: '凝形', baseScale: .40 },
-  3: { name: '灵醒', baseScale: .75 },
+  1: { name: '残影', baseScale: .45 },
+  2: { name: '凝形', baseScale: .70 },
+  3: { name: '灵醒', baseScale: .90 },
   4: { name: '真身', baseScale: 1 },
 } as const;
 

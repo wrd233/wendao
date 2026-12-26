@@ -11,38 +11,38 @@ export { BOON_MAP, ROGUELIKE_BOONS } from './towerBoons';
 export const ENCOUNTERS: CombatEncounter[] = [
   {
     id: 'ancient_remains', name: '古修遗骸', minWave: 4, archetype: 'sword', codexId: 'codex_event_remains',
-    description: '曲折甬道尽头，一具银骨拢着发烫的玉简。封禁随脚步震鸣。',
+    description: '甬道尽头有一具前辈遗骨，怀里护着发烫的玉简，外面还有一层禁制。',
     choices: [
-      { id: 'pay_respect', name: '行礼收殓', description: '取 70 灵石，回复 24% 气血。', reward: { stones: 70, heal: .24 } },
-      { id: 'read_scroll', name: '冒险破禁', description: '六成机会得「千峰剑雨」；失利损失 20% 气血。', chance: .6, reward: { boonId: 'boon_rain' }, fallback: { heal: -.2 } },
-      { id: 'will', name: '神识强读', description: '稳取「无相剑影」并回复 20% 气血。', spiritMin: 110, reward: { boonId: 'boon_void_edge', heal: .2 } },
+      { id: 'pay_respect', name: '行礼收殓', description: '获得 70 灵石，回复 24% 血量。', reward: { stones: 70, heal: .24 } },
+      { id: 'read_scroll', name: '冒险破禁', description: '60% 概率得「千峰剑雨」；失败扣 20% 血量。', chance: .6, reward: { boonId: 'boon_rain' }, fallback: { heal: -.2 } },
+      { id: 'will', name: '神识强读', description: '稳拿「无相剑影」，并回复 20% 血量。', spiritMin: 110, reward: { boonId: 'boon_void_edge', heal: .2 } },
     ],
   },
   {
     id: 'stone_altar', name: '赌石祭坛', minWave: 8, archetype: 'formation', codexId: 'codex_event_stone',
-    description: '祭坛上三块顽石，无风自响。隐约有星芒顺着玉皮游动。',
+    description: '祭坛上摆着三块灵石原矿，隐约透出星光。',
     choices: [
-      { id: 'take_shards', name: '收走边角', description: '取两株赤血参。', reward: { herb: ['crimson_ginseng', 2] } },
-      { id: 'crack_gem', name: '押注开玉', description: '三成五得紫微太虚芝和 420 灵石；落空损失 16% 气血。', costStones: 65, chance: .35, reward: { stones: 420, herb: ['star_purple_lingzhi', 1] }, fallback: { heal: -.16 } },
-      { id: 'pressure', name: '威压震玉', description: '以筑基修为震碎玉皮，得「伏辰落阵」。', realmMin: 2, reward: { boonId: 'boon_formation_starfall' } },
+      { id: 'take_shards', name: '捡走边角', description: '稳拿 2 株赤血参。', reward: { herb: ['crimson_ginseng', 2] } },
+      { id: 'crack_gem', name: '花灵石开玉', description: '35% 概率得紫星仙芝和 420 灵石；失败扣 16% 血量。', costStones: 65, chance: .35, reward: { stones: 420, herb: ['star_purple_lingzhi', 1] }, fallback: { heal: -.16 } },
+      { id: 'pressure', name: '境界压制开玉', description: '凭筑基境界直接震开玉皮，稳拿「伏辰落阵」。', realmMin: 2, reward: { boonId: 'boon_formation_starfall' } },
     ],
   },
   {
     id: 'black_market', name: '黑市灵商', minWave: 12, archetype: 'thunder', codexId: 'codex_event_market',
-    description: '披蓑人挑着烛灯而来，灯影里浮出价签与丹匣。',
+    description: '神秘游商提灯路过，愿意跟你做笔交易。',
     choices: [
-      { id: 'tea', name: '饮下一盏', description: '回复 38% 气血，神通充能 +20。', reward: { heal: .38, charge: 20 } },
-      { id: 'buy', name: '兑一匣雷火', description: '购得「神火引劫」，附赠一株雷纹赤芝。', costStones: 135, reward: { boonId: 'boon_thunder_ultimate', herb: ['thunder_fungus', 1] } },
-      { id: 'seize', name: '金丹镇商', description: '以金丹灵压取走「北斗倾星」与 200 灵石。', realmMin: 4, reward: { boonId: 'boon_formation_meteor', stones: 200 } },
+      { id: 'tea', name: '喝口灵茶', description: '回复 38% 血量，大招怒气 +20。', reward: { heal: .38, charge: 20 } },
+      { id: 'buy', name: '买雷火宝匣', description: '买到「神火引劫」，再送 1 株雷火灵芝。', costStones: 135, reward: { boonId: 'boon_thunder_ultimate', herb: ['thunder_fungus', 1] } },
+      { id: 'seize', name: '金丹压价强拿', description: '凭金丹修为拿走「北斗倾星」和 200 灵石。', realmMin: 4, reward: { boonId: 'boon_formation_meteor', stones: 200 } },
     ],
   },
   {
     id: 'demon_deal', name: '魔尊交易', minWave: 16, archetype: 'poison', codexId: 'codex_event_demon',
-    description: '血玉镜中传来笑声。镜后魔尊愿以一缕旧业，换你一口精血。',
+    description: '血玉镜里的魔尊想用高阶秘宝换你一口精血。',
     choices: [
-      { id: 'seal', name: '封镜息魔', description: '神通充能 +45，取 120 灵石。', reward: { charge: 45, stones: 120 } },
-      { id: 'blood', name: '割血换蛊', description: '损失 28% 气血，得「万蛊成海」与一株幽蝎草。', reward: { heal: -.28, boonId: 'boon_toxic_sea', herb: ['scorpion_grass', 1] } },
-      { id: 'dominate', name: '一念镇魔', description: '以神识夺得「赤劫焚天」和九幽冥毒莲。', spiritMin: 420, reward: { boonId: 'boon_thunder_judgment', herb: ['nether_lotus', 1] } },
+      { id: 'seal', name: '封镜赶走', description: '大招怒气 +45，拿 120 灵石。', reward: { charge: 45, stones: 120 } },
+      { id: 'blood', name: '放血换毒宝', description: '扣 28% 血量，拿「万蛊成海」和 1 株毒蝎草。', reward: { heal: -.28, boonId: 'boon_toxic_sea', herb: ['scorpion_grass', 1] } },
+      { id: 'dominate', name: '神识强抢', description: '凭神识强夺「赤劫焚天」和 1 株幽冥毒莲。', spiritMin: 420, reward: { boonId: 'boon_thunder_judgment', herb: ['nether_lotus', 1] } },
     ],
   },
 ];

@@ -3,8 +3,10 @@ import { signal, urgent } from './signal'
 import { ARTS } from '../panels/tower/approach'
 
 const emphases: Record<string, string> = {
-  化解: '化解 · 借锋回击', 极闪: '极闪 · 擦锋反击', 暴走: '妖王暴走', 闪避: '闪避',
-  还生: '丹气还生', 护命: '玄都护命', 太阴: '太阴凝霜', 血潮: '血潮 · 神通可清',
+  化解: '化解 · 借锋回击', 极闪: '极闪 · 擦锋反击', 擦弹: '极限擦弹 · 怒气大涨', 破盾: '蓝盾碎裂 · 短暂无敌',
+  暴走: '妖王暴走', 闪避: '闪避', 星移: '斗转星移 · 全队齐发', 星灯: '护道人化灯 · 走近救援',
+  复苏: '护道人重归战阵', 打断: '紫山真君 · 强行打断', 星念: '拾取星念 · 怒气回满',
+  还生: '丹气还生', 护命: '绝境护命', 太阴: '太阴凝霜', 血潮: '血潮 · 神通可清',
   护弧: '凝神架势', 闪: '踏影疾行', 神: '老祖神通', 殉爆: '蛊毒殉爆',
 }
 
@@ -61,11 +63,28 @@ export function readout(s: ArenaState) {
   const { player, setup, tick } = s
   const remaining = (at: number) => Math.max(0, Math.ceil((at - tick) / 12) / 10)
   const ready = { dash: remaining(player.ready.dash), guard: remaining(player.ready.guard),
-    q: remaining(player.ready.q), art: remaining(player.ready.art) }
+    q: remaining(player.ready.q), art: remaining(player.ready.art),
+    starShift: remaining(s.starShiftReady ?? 0) }
+  const guardians = (s.guardians ?? []).map(g => ({
+    id: g.id, name: g.name, sigil: g.sigil, color: g.color,
+    hp: Math.ceil(g.hp), maxHp: g.maxHp, energy: Math.floor(g.energy), alive: g.alive,
+    awakened: g.rank >= 4 || g.guLevel > 0,
+  }))
+  const formKeyMap: Record<ArenaState['config']['form'], 'sword' | 'blade' | 'thunder' | 'gu' | 'star'> = {
+    御剑: 'sword', 斩岳: 'blade', 引雷: 'thunder', 千蛊: 'gu', 周天: 'star',
+  }
   return {
-    hp: player.hp, shield: player.shield, enemyHp: enemyHp(s), auto: s.mode === 'auto', hold: s.hold,
+    hp: player.hp, shield: player.shield, blueShield: Math.ceil(s.blueShield ?? 0), blueShieldMax: s.blueShieldMax ?? 0,
+    dashCharges: s.dashCharges ?? 2,
+    enemyHp: enemyHp(s), auto: s.mode === 'auto', hold: s.hold,
     angry: s.tally.enraged, charge: Math.floor(player.charge), ready, beat: callout(s),
     style: ARTS[setup.form].skill,
+    activeFormLabel: s.config.form,
+    activeFormKey: formKeyMap[s.config.form] ?? setup.form,
+    hasAltForm: !!setup.altForm,
+    starShiftUnlocked: !!setup.starSquad?.starShiftUnlocked,
+    guardianOrder: s.guardianOrder ?? 'focus',
+    guardians,
     momentum: s.flow.momentum, streak: s.flow.streak, wave: s.flow.wave, waves: s.flow.waves,
   }
 }

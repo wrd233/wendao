@@ -18,6 +18,7 @@ import { schoolLegacy } from './schoolEngine';
 import { inheritanceSlots } from './trialEngine';
 import { clearedCalamityLevel } from './karmaEngine';
 import { isSectRelicGifted, sectLegacyAtRebirth } from './sectLegacyEngine';
+import { carryStarGuardiansAcrossLife } from './starGuardians/engine';
 
 export const DESTINY_REROLL_COST = 5;
 export const DESTINY_DESIGNATION_COST = 15;
@@ -96,9 +97,11 @@ export function rebirthLegacy(state: GameState, base: GameState) {
     ...rememberStoryAchievements(state),
     soundEnabled: state.soundEnabled, [K_screenShakeEnabled]: state[K_screenShakeEnabled],
     mainQuest: rememberBeforeRebirth(state), ...retainFields(state, 'storyChoices storyBossVictories sideQuestProgress discoveredCodex'), [K_lifeStartCodexCount]: state[K_discoveredCodex][K_length],
+    ...(state.storyJournal ? { storyJournal: state.storyJournal } : {}),
     ...retainFields(state, 'claimedCodexMilestones farmMutationRecords learnedRecipes discoveredSpiritFires learnedLaws'), [K_daoEssence]: state[K_daoEssence] + Math_min(6, Math_floor(state.starDust / 16)),
     ...retainFields(state, 'daoFruits daoUpgrades ascensionCount immortalSource immortalTalents immortalRank abyssBestWave'),
     [K_towerInk]: initialTowerInk(state[K_towerInk]),
+    ...(state.starGuardians ? { starGuardians: carryStarGuardiansAcrossLife(state) } : {}),
     ...retainFields(state, 'towerPeakWave towerRewardWave towerTokenWave clearedSpecialFloors starCoreShards reforgeStones immortalReforge gacha immortalSeekTokens longevityChests longevityChestProgressSec longevityEssenceOpens defeatedMasters arenaGauntletWins arenaPactClears pendingCuratedPick queuedCuratedPicks sceneIntrosSeen caveBlueprint historicalRelics historicalTechniques relicStars techniqueStars relicRefineLevels techniqueRefineLevels techniqueManuals gearFocusPath clearedKarmaRealms maxCalamityCleared'),
   };
 }

@@ -1,12 +1,10 @@
-import type { TiandaoBeat } from '../../engine/chronicle/tiandaoSchema';
-
 // The same score drives both the actor's breath in the browser and the
 // director's duration check. Count a composed glyph (not a UTF-16 unit) once.
 const segmenter = typeof Intl.Segmenter === 'function'
   ? new Intl.Segmenter('zh', { granularity: 'grapheme' })
   : null;
 
-export function beatTiming(beat: TiandaoBeat) {
+export function beatTiming(beat: { text: string; pause?: number }) {
   const glyphs = segmenter ? Array.from(segmenter.segment(beat.text), x => x.segment) : Array.from(beat.text);
   let t = 0;
   const offsets = glyphs.map((glyph, i) => {
@@ -26,7 +24,7 @@ export function beatTiming(beat: TiandaoBeat) {
   };
 }
 
-export function sceneDuration(beats: readonly TiandaoBeat[]) {
+export function sceneDuration(beats: readonly { text: string; pause?: number }[]) {
   return beats.reduce((total, beat, index) => {
     const { reveal, hold, settle } = beatTiming(beat);
     return total + reveal + (index === beats.length - 1 ? settle : hold);

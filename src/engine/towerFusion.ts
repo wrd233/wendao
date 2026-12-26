@@ -17,6 +17,8 @@ import { computeDerivedStats } from './modifierEngine';
 import { bossInsightBonuses } from './sinkEngine';
 import { runInkDuel } from './towerInk';
 import { readLiveRelics, type LiveRelics } from './towerInk/lifetime';
+import { buildStarBattleSquad, readStarGuardians } from './starGuardians/engine';
+import type { StarBattleSquad } from './starGuardians/types';
 import type { RecordedInput } from './towerInk/types';
 import { resolveGearMechanisms, towerTrainingState, type MechanismRanks } from './towerInk/attunement';
 import { isFloor, isTowerPlan, type TowerPlan } from './towerInkState';
@@ -87,6 +89,14 @@ export interface InkSetup extends TowerPlan, Partial<InkCarry> {
   intentStacks?: number
   wind?: number
   focusReserve?: number
+  /** 宽阔大战场（1680×1050 卷轴 + 轻地形 + 元气骑士蓝盾/擦弹手感） */
+  wideArena?: boolean
+  /** 锁妖塔 2.0 完整 10 大怪物生态、空间外圈传送门与 20~35 秒波次导演 */
+  ecologyV2?: boolean
+  /** 星道护道小队与诸道映星实战配置 */
+  starSquad?: StarBattleSquad
+  /** 金丹起可用的副兵形（C 键无缝切换） */
+  altForm?: TowerPlan['form']
   fingerprint: string
 }
 
@@ -252,8 +262,38 @@ export function makeHordeSetup(state: GameState, plan: TowerPlan, floor: number,
   const { [K_fingerprint]: legacy, ...snapshot } = makeInkSetup(trained, plan, floor, trained === state ? stats : undefined);
   const opening = (floor - 1) % TOWER_BOSS_INTERVAL === 0;
   const living=readLiveRelics(state);
+  const sg = readStarGuardians(state);
+  const hasStarFeatures = sg.activeSquad.length > 0 || !!sg.merchantGuestId || sg.activeReflections.length > 0;
+  const starSquad = hasStarFeatures
+    ? buildStarBattleSquad(state, { hp: snapshot.player.hp, attack: snapshot.player.attack }, stats)
+    : undefined;
+  const lone = starSquad?.loneStar;
+  const aura = starSquad?.aura;
+  const boostedPlayer = (lone && lone.emptySlots > 0) || (aura && (aura.hpBonus > 0 || aura.damageBonus > 0 || aura.critDamageBonus > 0))
+    ? {
+      ...snapshot.player,
+      hp: Math_round(snapshot.player.hp * (1 + (aura?.hpBonus ?? 0))),
+      attack: snapshot.player.attack * (1 + (aura?.damageBonus ?? 0)) * (lone?.damageMult ?? 1),
+      speed: snapshot.player.speed * (lone?.speedMult ?? 1),
+      critDamage: snapshot.player.critDamage + (aura?.critDamageBonus ?? 0),
+    }
+    : snapshot.player;
+  const altForm: TowerPlan['form'] | undefined = state.realmIndex >= 4
+    ? (plan.form === 'blade' ? 'sword' : 'blade')
+    : undefined;
+  const ecologyV2 = Boolean(plan.ecology || starSquad);
+  const tunedEnemy = ecologyV2 && !snapshot.enemy.boss
+    ? { ...snapshot.enemy, hp: Math_round(snapshot.enemy.hp * 1.25) }
+    : snapshot.enemy;
   const setup = {
     ...snapshot,
+    ...(plan.ecology ? { ecology: true } : {}),
+    enemy: tunedEnemy,
+    player: boostedPlayer,
+    wideArena: true,
+    ...(ecologyV2 ? { ecologyV2: true } : {}),
+    ...(starSquad ? { starSquad } : {}),
+    ...(altForm ? { altForm } : {}),
     evolutionTier: state.realmIndex >= 2 ? 2 as const : 1 as const,
     [K_mechanisms]: resolveGearMechanisms(state),
     ...(living && {living}),

@@ -30,6 +30,9 @@ import {
 } from '../engine/arenaRules';
 import type { ArenaGauntlet, GauntletMode } from '../engine/arenaEngine';
 import type { StoryChapterId, HeartChoice } from '../data/mainQuest';
+import type { StoryActKind } from '../data/storyScript';
+import type { SageEchoId } from '../data/sageEchoes';
+import { chooseSageEchoPatch, markStoryActSeenPatch, resolveStoryDuelOpponent } from '../engine/storyJournalEngine';
 import type { SideQuestId } from '../data/sideQuests';
 import { getTowerSegment, specialTowerFloor } from '../data/roguelike';
 import type { GreaterMeridianRoute } from '../data/meridians';
@@ -40,6 +43,33 @@ import { activeGearSets, equipRelicSlot, equipmentPatch, gearSlots } from '../en
 import type { ConstellationId } from '../data/constellations';
 import { TOWER_STAR_CORES, type StarCoreId } from '../data/starCores';
 import { grantStarCore, lightConstellation, setConstellationActive, socketStarCore } from '../engine/constellationEngine';
+import type {
+  GuardianId, GuardianPoolId, GuardianRegularFaction, StarReflectionId, StarTacticMode,
+} from '../data/starGuardians';
+import type { StarCallOutcome } from '../engine/starGuardians/types';
+import {
+  applyGuardianPreset as applyGuardianPresetEngine,
+  claimStarterStarGift as claimStarterStarGiftEngine,
+  completeStarChessStage as completeStarChessStageEngine,
+  craftGuardianAperture as craftGuardianApertureEngine,
+  engraveGuardian as engraveGuardianEngine,
+  exchangeGuardianWithShards as exchangeGuardianWithShardsEngine,
+  hireMerchantGuest as hireMerchantGuestEngine,
+  observeStarTide as observeStarTideEngine,
+  performStarCall as performStarCallEngine,
+  promoteGuardianRank as promoteGuardianRankEngine,
+  realmBreakGuardianTokens,
+  resetGuardianEngrave as resetGuardianEngraveEngine,
+  saveGuardianPreset as saveGuardianPresetEngine,
+  setActiveGuardians as setActiveGuardiansEngine,
+  setApertureWishlist as setApertureWishlistEngine,
+  setFactionPoolConfig as setFactionPoolConfigEngine,
+  setGuardianWishlist as setGuardianWishlistEngine,
+  setStarTactic as setStarTacticEngine,
+  setVenerableTarget as setVenerableTargetEngine,
+  toggleStarReflection as toggleStarReflectionEngine,
+  upgradeGuardianGu as upgradeGuardianGuEngine,
+} from '../engine/starGuardians/engine';
 import { type CombatFormId } from '../engine/combat/combatForm';
 import { followImprint, followManualTowerClear, retryTowerPush, towerPowerBlock, towerRewardUpdate } from '../engine/towerAutoEngine';
 import { isBattleActive, isTowerPaused } from '../engine/combat/battleActivity';
@@ -174,9 +204,11 @@ function finishBreakthrough(state: GameState, insight: number, lateGuards = 0, h
     ? gradeGoldenCore(state, evaluateGameCave(state).hasFiveElementCycle, insight, lateGuards, hp)
     : state.goldenCoreGrade;
   const foundationGain = next.tribulation ? 1 + Math.min(6, Math.floor(insight / 3)) : 0;
+  const breakTokens = realmBreakGuardianTokens(state.realmIndex, next.index);
   const coreMessage = next.id === 'golden_core_1' ? ` 凝成【${grade}品金丹】！` : '';
   const patch = withPracticeTrial(state, {
     realmIndex: next.index,
+    ...(breakTokens ? { immortalSeekTokens: state.immortalSeekTokens + breakTokens } : {}),
     ...(next.index === 6 ? { maxCalamityCleared: clearedCalamityLevel(state) } : {}),
     realmSubStage: isGreaterPass(state.realmIndex) ? 0 : state.realmSubStage,
     ...talentPointGrant(state, realmTalentMilestones(next.index) - realmTalentMilestones(state.realmIndex)),
@@ -381,6 +413,8 @@ export interface GameActions extends TowerActions {
   unlockMeridian: (nodeId: string) => void;
   setGreaterMeridianRoute: (route: GreaterMeridianRoute | null) => boolean;
   chooseStoryPath: (id: StoryChapterId, choice: HeartChoice) => boolean;
+  markStoryActSeen: (chapterId: StoryChapterId, act: StoryActKind) => void;
+  chooseSageEcho: (echoId: SageEchoId, choiceId: string) => boolean;
   createStoryDuel: (id: StoryChapterId, options?: DuelOptions) => DuelEngine | null;
   createKarmaDuel: (id: KarmaRealmId, options?: DuelOptions) => DuelEngine | null;
   claimSideQuestStage: (id: SideQuestId) => boolean;
@@ -403,6 +437,28 @@ export interface GameActions extends TowerActions {
   drawTreasurePool: (count: 1 | 10, currency: TreasureCurrency) => DrawResultItem[];
   setTreasureUp: (kind: TreasureKind, id: string | null) => boolean;
   exchangeHeavenShards: (kind: TreasureKind, id: string) => DrawResultItem | null;
+
+  // 星道 · 请星与护道人体系
+  claimStarterStarGift: () => boolean;
+  performStarCall: (pool: GuardianPoolId, count: 1 | 10) => StarCallOutcome[];
+  exchangeGuardianShard: (id: GuardianId) => StarCallOutcome | null;
+  promoteGuardianRank: (id: GuardianId) => boolean;
+  upgradeGuardianGu: (id: GuardianId, steps?: number) => boolean;
+  craftGuardianAperture: (id: GuardianId, useScroll?: boolean) => boolean;
+  engraveGuardian: (id: GuardianId, steps?: number) => boolean;
+  resetGuardianEngrave: (id: GuardianId) => boolean;
+  setGuardianWishlist: (faction: GuardianRegularFaction, ids: GuardianId[]) => boolean;
+  setApertureWishlist: (ids: GuardianId[]) => boolean;
+  setFactionPoolConfig: (faction: GuardianRegularFaction, target: GuardianId | null) => boolean;
+  setVenerableTarget: (target: GuardianId) => boolean;
+  observeStarTide: () => boolean;
+  setActiveGuardians: (ids: GuardianId[]) => boolean;
+  saveGuardianPreset: (index: number, name: string) => boolean;
+  applyGuardianPreset: (index: number) => boolean;
+  toggleStarReflection: (id: StarReflectionId) => boolean;
+  setStarTactic: (tactic: StarTacticMode) => boolean;
+  hireMerchantGuest: (id: GuardianId | null) => boolean;
+  completeStarChessStage: (stage: number) => boolean;
 
   // 洞府与灵田
   selectBuilding: (buildingId: string | null) => void;
@@ -635,6 +691,9 @@ const store = create<Session>((set, get) => {
     set(patch);
     inkSynth.playChime(note);
     return persistWorld();
+  }
+  function persistQuoteChime(patch: Partial<Session> | null | undefined | false, note: number): boolean {
+    return !!patch && persistChime(patch, note);
   }
   // Duel scenes share the same live character check. After a new world is
   // opened, a callback from the previous life can never spend or earn anything.
@@ -1053,6 +1112,54 @@ const store = create<Session>((set, get) => {
     return receipt.ok ? receipt.result : null;
   },
 
+  claimStarterStarGift: () => persistQuote(claimStarterStarGiftEngine(get())),
+
+  performStarCall: (pool, count) => {
+    const res = performStarCallEngine(get(), pool, count, Math.random);
+    if (!res) return [];
+    return persistPatch(res.nextState) ? res.outcomes : [];
+  },
+
+  exchangeGuardianShard: (id) => {
+    const res = exchangeGuardianWithShardsEngine(get(), id);
+    if (!res) return null;
+    return persistPatch(res.nextState) ? res.outcome : null;
+  },
+
+  promoteGuardianRank: (id) => persistQuoteChime(promoteGuardianRankEngine(get(), id), 4),
+
+  upgradeGuardianGu: (id, steps = 1) => persistQuoteChime(upgradeGuardianGuEngine(get(), id, steps), 3),
+
+  craftGuardianAperture: (id, useScroll = false) => persistQuoteChime(craftGuardianApertureEngine(get(), id, useScroll), 3),
+
+  engraveGuardian: (id, steps = 1) => persistQuoteChime(engraveGuardianEngine(get(), id, steps), 2),
+
+  resetGuardianEngrave: (id) => persistQuoteChime(resetGuardianEngraveEngine(get(), id), 1),
+
+  setGuardianWishlist: (faction, ids) => persistQuote(setGuardianWishlistEngine(get(), faction, ids)),
+
+  setApertureWishlist: (ids) => persistQuote(setApertureWishlistEngine(get(), ids)),
+
+  setFactionPoolConfig: (faction, target) => persistQuote(setFactionPoolConfigEngine(get(), faction, target)),
+
+  setVenerableTarget: (target) => persistQuote(setVenerableTargetEngine(get(), target)),
+
+  observeStarTide: () => persistQuoteChime(observeStarTideEngine(get(), Date.now()), 2),
+
+  setActiveGuardians: (ids) => persistQuote(setActiveGuardiansEngine(get(), ids)),
+
+  saveGuardianPreset: (index, name) => persistQuote(saveGuardianPresetEngine(get(), index, name)),
+
+  applyGuardianPreset: (index) => persistQuoteChime(applyGuardianPresetEngine(get(), index), 2),
+
+  toggleStarReflection: (id) => persistQuoteChime(toggleStarReflectionEngine(get(), id), 3),
+
+  setStarTactic: (tactic) => persistQuote(setStarTacticEngine(get(), tactic)),
+
+  hireMerchantGuest: (id) => persistQuoteChime(hireMerchantGuestEngine(get(), id), 3),
+
+  completeStarChessStage: (stage) => persistQuoteChime(completeStarChessStageEngine(get(), stage), 4),
+
   toggleSound: () => {
     const soundEnabled = !get().soundEnabled;
     inkSynth.enabled = soundEnabled;
@@ -1102,11 +1209,23 @@ const store = create<Session>((set, get) => {
     return persistQuote(setGreaterMeridianRoute(get(), route));
   },
 
+  markStoryActSeen: (chapterId, act) => {
+    const patch = markStoryActSeenPatch(get(), chapterId, act);
+    if (patch) persistPatch(patch);
+  },
+
+  chooseSageEcho: (echoId, choiceId) => {
+    const patch = chooseSageEchoPatch(get(), echoId, choiceId);
+    if (!patch) return false;
+    return keepMoment(get(), patch, set);
+  },
+
   createStoryDuel: (id, options) => {
     const state = get();
     const chapter = storyChapterView(state, id);
     if (!chapter?.challengeReady || isBattleActive()) return null;
-    return openWitnessedDuel(state, chapter.opponent, options, current => {
+    const { opponent } = resolveStoryDuelOpponent(state, id);
+    return openWitnessedDuel(state, opponent, options, current => {
       const patch = recordStoryVictory(current, id);
       if (patch) keepMoment(current, patch, set);
     });

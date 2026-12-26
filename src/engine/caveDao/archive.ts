@@ -208,6 +208,6 @@ export function homeAdvice(s: GameState, book: CaveBook): string[] {
     tips.push(`将${label(a)}与${label(b)}相邻。`)
     if (tips.length >= 4) break
   }
-  if (!tips.length) tips.push('用玄阴灵泉贴近青木灵田，再以灵田连到赤炎丹台。')
+  if (!tips.length) tips.push('把聚灵水泉紧挨种草灵田放，再把灵田紧挨炼丹火台放。')
   return tips
 }

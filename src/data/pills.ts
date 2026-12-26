@@ -11,7 +11,7 @@ const BASE_PILLS: PillConfig[] = [
   {
     id: 'qi_gathering_pill',
     name: '聚气丹',
-    description: '温补灵气（随境界增益），略微积攒丹毒。自动成丹宜作「十丹合一」或「丹气反哺」之材；黄金窗口手压上品可得巨量破境灵气。',
+    description: '服下增加灵气（随境界放大），带少量丹毒。自动炼出的普通丹适合合成上品或转化增益；手压上品给大量破境灵气。',
     ingredients: { green_spirit_grass: 2 },
     spiritCostToSuppress: 20,
     baseSuccessRate: 0.85,
@@ -20,8 +20,8 @@ const BASE_PILLS: PillConfig[] = [
   },
   {
     id: 'spirit_focus_pill',
-    name: '凝神清心丹',
-    description: '增长神识并洗去 45 点丹毒，正统修仙突破良药。',
+    name: '清毒凝神丹',
+    description: '回复 45 神识并清除 45 点丹毒，正派突破必备。',
     ingredients: { green_spirit_grass: 2, crimson_ginseng: 1 },
     spiritCostToSuppress: 35,
     baseSuccessRate: 0.78,
@@ -30,8 +30,8 @@ const BASE_PILLS: PillConfig[] = [
   },
   {
     id: 'toxic_fiend_pill',
-    name: '万毒煞元丹',
-    description: '【邪修黑科技】吞服瞬间暴涨 +90 丹毒并附带可观灵气，供化毒真经引爆伤害！',
+    name: '万毒丹',
+    description: '【毒修专用】服下直接 +90 丹毒并给少量灵气，配合《化毒真经》大幅提高毒伤。',
     ingredients: { corrosive_vine: 2 },
     spiritCostToSuppress: 25,
     baseSuccessRate: 0.8,
@@ -40,8 +40,8 @@ const BASE_PILLS: PillConfig[] = [
   },
   {
     id: 'star_breakthrough_pill',
-    name: '太虚破境丹',
-    description: '用过夜太古星辰莲炼成，按当前境界大幅增益灵气并回复 120 神识；手压上品更佳。',
+    name: '星莲破境丹',
+    description: '用星辰灵莲炼成，按当前境界给大量灵气并回 120 神识；手压上品更强。',
     ingredients: { ancient_star_lotus: 1, crimson_ginseng: 1 },
     spiritCostToSuppress: 60,
     baseSuccessRate: 0.7,
@@ -51,7 +51,7 @@ const BASE_PILLS: PillConfig[] = [
   {
     id: 'waste_pill',
     name: '焦黑废丹',
-    description: '一般炸炉余烬。吞服增加 45 点丹毒，可用化毒真经逆转为毒伤。',
+    description: '普通炸炉产物。服下 +45 丹毒，毒修可配合《化毒真经》转为高额毒伤。',
     ingredients: {},
     spiritCostToSuppress: 0,
     baseSuccessRate: 1,
@@ -60,47 +60,47 @@ const BASE_PILLS: PillConfig[] = [
     isWaste: true,
   },
   {
-    id: 'refined_waste_pill', name: '淬煞废丹',
-    description: '丹台被水克时炸炉所得，或用魔火猛炼所得。吞服增加 80 点丹毒。',
+    id: 'refined_waste_pill', name: '剧毒废丹',
+    description: '丹台被水克制或用魔火猛炼炸炉所得。服下 +80 丹毒。',
     ingredients: {}, spiritCostToSuppress: 0, baseSuccessRate: 1, baseToxicity: 80,
     effects: { qiGain: 50, toxicityDelta: 80 }, isWaste: true,
   },
   {
-    id: 'frost_thunder_pill', name: '霜雷归元丹',
-    description: '以月霜花粉抚平雷纹赤芝的火毒，回复 140 神识并清去 95 丹毒。',
+    id: 'frost_thunder_pill', name: '冰雷清毒丹',
+    description: '回复 140 神识，并清除 95 点丹毒。',
     ingredients: { frost_pollen: 1, thunder_fungus: 1 },
     spiritCostToSuppress: 46, baseSuccessRate: .76, baseToxicity: 0,
     effects: { spiritGain: 140, toxicityDelta: -95 },
   },
   {
-    id: 'hidden_venom_pill', name: '太玄毒煞丹', description: '聚两味烈毒入丹，吞服沁入 165 丹毒。',
+    id: 'hidden_venom_pill', name: '烈毒煞丹', description: '双毒合炼，服下直接 +165 丹毒。',
     ingredients: { corrosive_vine: 1, scorpion_grass: 1 }, spiritCostToSuppress: 32,
     baseSuccessRate: .84, baseToxicity: 165, effects: { toxicityDelta: 165 },
-    hidden: { codexId: 'codex_recipe_venom', hint: '藤有蚀骨毒，草生蝎尾根，两煞相聚。' },
+    hidden: { codexId: 'codex_recipe_venom', hint: '把「剧毒青藤」和「毒蝎草」一起放进炉里试炼。' },
   },
   {
-    id: 'hidden_reverie_pill', name: '顿悟凝神仙丹', description: '长夜星辉入识海，补 380 神识、清 135 丹毒。',
+    id: 'hidden_reverie_pill', name: '大凝神仙丹', description: '回复 380 神识，并清除 135 点丹毒。',
     ingredients: { ancient_star_lotus: 1, jade_dew_orchid: 1 }, spiritCostToSuppress: 58,
     baseSuccessRate: .82, baseToxicity: 0, effects: { spiritGain: 380, toxicityDelta: -135 },
-    hidden: { codexId: 'codex_recipe_reverie', hint: '星辰莲纳夜气，取一枝变异凝露兰相合。' },
+    hidden: { codexId: 'codex_recipe_reverie', hint: '用「星辰灵莲」配变异出的「凝露玉兰」试炼。' },
   },
   {
-    id: 'hidden_frost_breath', name: '霜华涤脉丹', description: '恢复 115 神识，清 72 丹毒，出炉时留下一撮月霜花粉。',
+    id: 'hidden_frost_breath', name: '冰霜清毒丹', description: '回复 115 神识、清 72 丹毒，出炉还附送 1 份冰霜花粉。',
     ingredients: { snowbell: 1, green_spirit_grass: 1 }, spiritCostToSuppress: 31,
     baseSuccessRate: .92, baseToxicity: 0, effects: { spiritGain: 115, toxicityDelta: -72 },
-    hidden: { codexId: 'codex_recipe_frost_breath', hint: '最常见的青灵草，遇冷铃可凝霜。', byproductHerbId: 'frost_pollen' },
+    hidden: { codexId: 'codex_recipe_frost_breath', hint: '用「青灵草」搭配「冰霜铃花」试炼。', byproductHerbId: 'frost_pollen' },
   },
   {
-    id: 'hidden_crimson_light', name: '赤雷归元丹', description: '炼雷火入体，回复 230 神识并按当前境界增益可观灵气。',
+    id: 'hidden_crimson_light', name: '赤雷聚气丹', description: '回复 230 神识，并按当前境界给大量灵气。',
     ingredients: { crimson_ginseng: 1, thunder_fungus: 1 }, spiritCostToSuppress: 42,
     baseSuccessRate: .83, baseToxicity: 34, effects: { qiGain: 42000, spiritGain: 230 },
-    hidden: { codexId: 'codex_recipe_crimson_light', hint: '赤参为引，雷纹作火，二阳同炉。' },
+    hidden: { codexId: 'codex_recipe_crimson_light', hint: '用「赤血参」搭配「雷火灵芝」试炼。' },
   },
   {
-    id: 'hidden_void_bloom', name: '太虚养道丹', description: '回复 320 神识并按当前境界大幅增益灵气，累积 42 丹毒。',
+    id: 'hidden_void_bloom', name: '仙芝聚气丹', description: '回复 320 神识并按当前境界给巨量灵气，增加 42 丹毒。',
     ingredients: { star_purple_lingzhi: 1, nether_lotus: 1 }, spiritCostToSuppress: 62,
     baseSuccessRate: .78, baseToxicity: 42, effects: { qiGain: 100000, spiritGain: 320 },
-    hidden: { codexId: 'codex_recipe_void_bloom', hint: '太虚仙芝须配冥莲，一阴一阳唤醒药性。' },
+    hidden: { codexId: 'codex_recipe_void_bloom', hint: '用「紫星仙芝」搭配「幽冥毒莲」试炼。' },
   },
 ];
 
@@ -108,8 +108,8 @@ const recipes = [...BASE_PILLS, ...BATTLE_RECIPES];
 // Names are player data, not item keys. Each note has a bounded set of
 // separate bottles, so a new inscription cannot change medicine already owned.
 export const RECIPE_NOTES = {
-  warm: { title: '暖玉', effect: '多养 18 神识', fire: 'fierce', preset: '松窗照雪' },
-  clear: { title: '清露', effect: '多化 8 丹毒', fire: 'gentle', preset: '竹露凝秋' },
+  warm: { title: '加神识', effect: '多加 18 神识', fire: 'fierce', preset: '加神识方' },
+  clear: { title: '减丹毒', effect: '少增 8 丹毒', fire: 'gentle', preset: '减丹毒方' },
 } as const;
 
 function inscribedPills(source: PillConfig): PillConfig[] {

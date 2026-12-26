@@ -94,7 +94,7 @@ describe('只从真实上阵的器、铭和道法读战印', () => {
     s.relicStars[box] = 5;
     s.relicInscriptions[sword] = etch('storm_etch');
     expect(resolveGearMechanisms(s).storm).toBe(2);
-    expect(mechanismSummary(s).stamps.find(x => x.key === 'storm')?.sources.join()).toContain('霆鸣');
+    expect(mechanismSummary(s).stamps.find(x => x.key === 'storm')?.sources.join()).toContain('暴击落雷');
   });
 
   it('同套两／四件仍守原门槛，万象只补第三件以后的战印', () => {
@@ -103,7 +103,7 @@ describe('只从真实上阵的器、铭和道法读战印', () => {
     s.daoTiers.gear_soul = 2;
     s.relicInscriptions[sword] = etch('set_wildcard');
     expect(resolveGearMechanisms(s).orbit).toBe(1);
-    expect(mechanismSummary(s).stamps.flatMap(x => x.sources).join()).toContain('青冥剑君');
+    expect(mechanismSummary(s).stamps.flatMap(x => x.sources).join()).toContain('青冥剑套');
     expect(resolveGearMechanisms({ ...s, daoTiers: {} }).orbit).toBe(0);
     expect(resolveGearMechanisms({ ...s, relicInscriptions: {} }).orbit).toBe(0);
     expect(resolveGearMechanisms({ ...s, ownedRelics: [sword, 'relic_qingming_robe'] }).orbit).toBe(0);

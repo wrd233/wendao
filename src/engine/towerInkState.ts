@@ -9,6 +9,8 @@ export interface TowerPlan {
   form: 'sword' | 'blade' | 'thunder' | 'gu' | 'star';
   stance: 'A' | 'B';
   auto: boolean;
+  /** 锁妖塔 2.0 生态编排与空间波次导演（仅运行时开启，不污染存档结构） */
+  ecology?: boolean;
 }
 
 export interface TowerInk extends TowerPlan {

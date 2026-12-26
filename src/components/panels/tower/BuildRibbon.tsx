@@ -111,8 +111,8 @@ export function MechanismDetails({ summary: { stamps, reactions } }: {summary: S
       <div><strong>{stamp.line}</strong>
         <small>{stamp.rank === 2 && '已加强 · '}{stamp.sources.join('、')}</small></div>
     </section>)}
-    {!stamps.length && <p>佩上能引雷的器物，再添一柄分剑的主兵，分出的剑也能引雷。</p>}
-    <p>登塔时，同位真器能借闲置法宝的星阶、淬锋和器灵。铭文只随原器，不随共修。</p>
+    {!stamps.length && <p>装上能落雷的装备再配一把分剑武器，分出来的剑也能一起落雷。</p>}
+    <p>进塔时，同部位装备能共享包里最高那件的星级、淬锋和器灵（铭文只跟原装备走）。</p>
   </div>;
 }
 

@@ -1,0 +1,759 @@
+import {
+  Math_PI, Math_abs, Math_atan2, Math_cos, Math_floor, Math_max, Math_min, Math_round, Math_sin, Math_sqrt,
+} from '../../data/natalCraft/builtinRules';
+import {
+  ENEMY_ARCHETYPES, TOWER_BOSS_MAP, bossSpecForFloor, fallbackArchetypeForRole, towerThemeForFloor,
+  type EnemyArchetypeId, type TowerThemeConfig,
+} from '../../data/towerEcology';
+import type { InkSetup } from '../towerFusion';
+import { active, arenaHalfX, arenaHalfY, boundedFor, clamp, clockwise, distance, offset, point, toward } from './geometry';
+import { cue, gainCharge, record, sealStrike } from './exchange';
+import type { ArenaEnemy, ArenaState, EnemyLink, Point, SpriteEcho } from './types';
+
+export const PORTAL_TELEGRAPH_TICKS = 84; // 0.7 秒地面墨涡预警后落怪，绝不糊脸
+
+function addEcho(s: ArenaState, echo: Omit<SpriteEcho, 'start'>) {
+  s.spriteEchoes ??= [];
+  s.spriteEchoes.push({ ...echo, start: s.tick });
+  if (s.spriteEchoes.length > 20) s.spriteEchoes.shift();
+}
+
+function addEnemyLink(s: ArenaState, link: EnemyLink) {
+  s.enemyLinks ??= [];
+  s.enemyLinks.push(link);
+}
+
+/** 为传统模式敌人补全生态原型、体型倍率与妖王 ID（保证全塔透明精灵与视觉区分度 100% 生效） */
+export function tagLegacyEnemies(setup: InkSetup, enemies: ArenaEnemy[]): ArenaEnemy[] {
+  const floor = setup.floor;
+  const bossSpec = bossSpecForFloor(floor);
+  return enemies.map((e, idx) => {
+    if (e.role === '王') {
+      return {
+        ...e,
+        bossId: bossSpec.id,
+        visualScale: bossSpec.visualScale,
+        facing: -1,
+        abilityCd: 240,
+      };
+    }
+    const arch = e.archetype ?? fallbackArchetypeForRole(e.role, floor, idx);
+    const cfg = ENEMY_ARCHETYPES[arch];
+    return {
+      ...e,
+      archetype: arch,
+      visualScale: cfg.visualScale,
+      facing: e.x > 0 ? -1 : 1,
+    };
+  });
+}
+
+function entryCoordinate(
+  pattern: TowerThemeConfig['entryPattern'],
+  waveIdx: number,
+  slotIdx: number,
+  totalInWave: number,
+  arch: EnemyArchetypeId,
+  floor: number,
+): Point {
+  const cfg = ENEMY_ARCHETYPES[arch];
+  const isRanged = cfg.role === '射' || arch === 'brood_mother';
+  const spread = totalInWave > 1 ? slotIdx / (totalInWave - 1) - 0.5 : 0;
+  const flip = (floor + waveIdx) % 2 === 0 ? 1 : -1;
+
+  if (pattern === 'flanks') {
+    const side = slotIdx % 2 === 0 ? flip : -flip;
+    const x = side * (isRanged ? 11.4 : 9.0 + (slotIdx % 3) * 0.9);
+    const y = spread * 10.6 + (slotIdx % 2 ? 0.6 : -0.6);
+    return { x, y };
+  }
+  if (pattern === 'corners') {
+    const corners: readonly [number, number][] = [
+      [10.8, -5.6], [-10.8, 5.6], [10.8, 5.6], [-10.8, -5.6],
+    ];
+    const [cx, cy] = corners[(slotIdx + waveIdx) % 4];
+    const jitter = ((slotIdx * 7 + floor * 3) % 5 - 2) * 0.55;
+    return { x: cx + (isRanged ? Math.sign(cx) * 1.1 : -Math.sign(cx) * 0.8), y: cy + jitter };
+  }
+  if (pattern === 'pincer') {
+    const top = slotIdx % 2 === 0 ? flip : -flip;
+    if (isRanged) {
+      return { x: spread * 14.5, y: top * 7.2 };
+    }
+    return { x: top * (9.4 + (slotIdx % 3) * 0.8), y: spread * 9.2 };
+  }
+  // ring: 360 度外圈分布
+  const angle = ((slotIdx + 0.5) / Math_max(1, totalInWave)) * Math_PI * 2 + waveIdx * 0.65 + floor * 0.31;
+  const rx = isRanged ? 11.8 : 9.4;
+  const ry = isRanged ? 7.4 : 6.1;
+  return { x: Math_cos(angle) * rx, y: Math_sin(angle) * ry };
+}
+
+/** 锁妖塔 2.0 空间波次导演：20~35 秒一关，3~4 波递进 + 精英机制穿插，外圈传送门分流刷新 */
+export function deployEcologyEncounter(setup: InkSetup): {
+  enemies: ArenaEnemy[];
+  waves: number;
+  themeTitle: string;
+  themeSubtitle: string;
+} {
+  const floor = setup.floor;
+  if (setup.enemy.boss) {
+    const spec = bossSpecForFloor(floor);
+    const poise = floor === 5 ? 10 : floor % 50 === 0 ? 22 : 14;
+    const boss: ArenaEnemy = {
+      x: 7.4,
+      y: 0,
+      id: 1,
+      role: '王',
+      name: setup.enemy.name,
+      bossId: spec.id,
+      visualScale: spec.visualScale,
+      radius: 0.62,
+      hp: setup.enemy.hp,
+      maxHp: setup.enemy.hp,
+      poise,
+      maxPoise: poise,
+      openUntil: 0,
+      spawnTick: 48,
+      wave: 1,
+      venomUntil: 0,
+      markUntil: 0,
+      nextCast: 168,
+      sequence: 0,
+      facing: -1,
+      abilityCd: 240,
+    };
+    return {
+      enemies: [boss],
+      waves: 1,
+      themeTitle: `${spec.name} · 镇关妖王`,
+      themeSubtitle: spec.signatureLabel,
+    };
+  }
+
+  const theme = towerThemeForFloor(floor);
+  const rawWaves: EnemyArchetypeId[][] = theme.waves.map((w) => [...w]);
+  // 11 层起或每段第 4 层（王关前哨）升级为 4 波高压递进
+  if (floor >= 11 || floor % 5 === 4) {
+    rawWaves.push(
+      floor % 2 === 0
+        ? ['juggernaut_ram', 'shaman_lantern', 'blink_assassin', 'archer_spirit', 'bomber_spider', 'swarm_mite']
+        : ['brood_mother', 'laser_obelisk', 'shield_guard', 'archer_spirit', 'bomber_spider', 'wolf_stalker'],
+    );
+  } else if (floor <= 2) {
+    // 1~2 层保留温和热身（去掉极难激光/母巢，重点突出虫群/妖狼/爆蛛/重盾/弩妖/巫祝的区分度）
+    for (let wi = 0; wi < rawWaves.length; wi++) {
+      rawWaves[wi] = rawWaves[wi].map((a) =>
+        a === 'laser_obelisk' ? 'archer_spirit' : a === 'brood_mother' ? 'shield_guard' : a,
+      );
+    }
+  }
+
+  // 每波间隔约 7.5~8.5 秒（若玩家提前清光，waveCleared 自动拉进到 0.7 秒后传送入场）
+  const waveStarts = [PORTAL_TELEGRAPH_TICKS, 960, 1920, 2880];
+  const list: ArenaEnemy[] = [];
+  let nextId = 1;
+
+  for (let wi = 0; wi < rawWaves.length; wi++) {
+    const wave = rawWaves[wi];
+    const baseTick = waveStarts[wi] ?? (PORTAL_TELEGRAPH_TICKS + wi * 920);
+    for (let si = 0; si < wave.length; si++) {
+      const arch = wave[si];
+      const cfg = ENEMY_ARCHETYPES[arch];
+      const pos = entryCoordinate(theme.entryPattern, wi, si, wave.length, arch, floor);
+      const spawnTick = baseTick + (si % 3) * 14;
+      list.push({
+        x: clamp(pos.x, 14.4),
+        y: clamp(pos.y, 8.6),
+        id: nextId++,
+        role: cfg.role,
+        archetype: arch,
+        name: cfg.name,
+        radius: cfg.radius,
+        visualScale: cfg.visualScale,
+        hp: 0,
+        maxHp: 0,
+        poise: cfg.poise,
+        maxPoise: cfg.poise,
+        openUntil: 0,
+        spawnTick,
+        wave: wi + 1,
+        venomUntil: 0,
+        markUntil: 0,
+        nextCast: spawnTick + (cfg.role === '射' ? 110 : 145) + (si % 4) * 22,
+        sequence: 0,
+        facing: pos.x > 0 ? -1 : 1,
+        abilityCd: spawnTick + 130 + (si % 4) * 35,
+      });
+    }
+  }
+
+  // 严格按原型血量权重分摊整关总血量（保证 ∑hp === setup.enemy.hp 守恒）
+  let totalWeight = 0;
+  for (const e of list) {
+    totalWeight += ENEMY_ARCHETYPES[e.archetype!].hpWeight;
+  }
+  const unit = Math_floor((setup.enemy.hp * 10000) / Math_max(1, totalWeight));
+  let allocated = 0;
+  for (let i = 0; i < list.length - 1; i++) {
+    const amt = Math_round(ENEMY_ARCHETYPES[list[i].archetype!].hpWeight * unit);
+    list[i].hp = list[i].maxHp = Math_max(1, amt / 10000);
+    allocated += list[i].hp;
+  }
+  const last = list[list.length - 1];
+  last.hp = last.maxHp = Math_max(1, Math_round((setup.enemy.hp - allocated) * 10000) / 10000);
+
+  return {
+    enemies: list,
+    waves: rawWaves.length,
+    themeTitle: theme.title,
+    themeSubtitle: theme.subtitle,
+  };
+}
+
+/** 爆炸蜘蛛引爆：同时炸玩家与周围妖兽（高操作回报的友军误伤！） */
+function detonateBomber(s: ArenaState, bomber: ArenaEnemy) {
+  const radius = 2.65;
+  cue(s, '爆', bomber, bomber, radius, 44);
+  record(s, '爆蛊', `${bomber.name} 剧烈自爆！`, { source: bomber.id }, bomber);
+  s.hitstopTicks = Math_max(s.hitstopTicks ?? 0, 2);
+
+  // 对主角生成瞬时落地红圈（仅在主角未躲开时生效）
+  if (distance(s.player, bomber) <= radius - 0.15) {
+    s.hazards.push({
+      source: bomber.id,
+      shape: 'circle',
+      start: s.tick - 1,
+      end: s.tick + 1,
+      from: point(bomber),
+      to: point(bomber),
+      radius: radius - 0.15,
+      white: false,
+      damage: s.setup.enemy.attack * 0.42,
+      sequence: ++bomber.sequence,
+      name: '赤炎爆蛊',
+    });
+  }
+
+  // 友军误伤：炸伤并破定附近其他妖兽！
+  for (const other of active(s)) {
+    if (other === bomber || other.hp <= 0) continue;
+    if (distance(bomber, other) <= radius + 0.45) {
+      const blastDmg = Math_max(s.config.attack * 1.4, other.maxHp * 0.22);
+      const pct = (blastDmg / Math_max(1, s.config.attack)) * 100;
+      sealStrike(s, other, '爆蛊反噬', pct, 3.0);
+    }
+  }
+}
+
+/** 敌人死亡瞬间的生态触发（赤炎爆蛊蛛临死引爆、莲灯巫祝倒地回怒） */
+export function onEcologyEnemyDefeated(s: ArenaState, foe: ArenaEnemy) {
+  if (!s.setup.ecologyV2) return;
+  if (foe.archetype === 'bomber_spider') {
+    detonateBomber(s, foe);
+  } else if (foe.archetype === 'shaman_lantern') {
+    gainCharge(s, 14);
+    record(s, '断奶', '斩杀莲灯巫祝 · 断绝敌方续命 (+14怒)', {}, foe);
+  } else if (foe.archetype === 'brood_mother') {
+    gainCharge(s, 16);
+    record(s, '破巢', '拆毁噬灵母巢 · 虫潮溃散 (+16怒)', {}, foe);
+  }
+}
+
+/** 重锤巨兽/妖王狂暴冲锋撞柱眩晕机制 */
+function stepJuggernautCharge(s: ArenaState, e: ArenaEnemy): boolean {
+  if (!e.chargeUntil || e.chargeUntil <= s.tick || !e.chargeDir) return false;
+  const chargeSpeed = e.role === '王' ? 0.16 : 0.145;
+  const next = boundedFor(s, offset(e, e.chargeDir, chargeSpeed));
+  e.x = next.x;
+  e.y = next.y;
+  e.facing = e.chargeDir.x >= 0 ? 1 : -1;
+
+  if (s.tick % 6 === 0) {
+    addEcho(s, {
+      x: e.x, y: e.y, facing: e.facing, until: s.tick + 24,
+      kind: 'enemy', id: e.bossId ?? e.archetype ?? 'juggernaut_ram',
+      color: '#f5b041', scale: e.visualScale ?? 1.5,
+    });
+  }
+
+  // 检测是否撞上水墨石柱或陆畏因厚土石壁！
+  for (const ob of s.obstacles ?? []) {
+    if (ob.kind === 'spring' || ob.hp <= 0) continue;
+    if (distance(e, ob) <= e.radius + ob.radius + 0.12) {
+      ob.hp = 0;
+      e.chargeUntil = 0;
+      e.stunUntil = s.tick + 300; // 2.5 秒重度眩晕！
+      e.openUntil = Math_max(e.openUntil, s.tick + 300);
+      e.poise = 0;
+      cue(s, '破', e, e, 1.8, 48);
+      s.hitstopTicks = Math_max(s.hitstopTicks ?? 0, 4);
+      gainCharge(s, 22);
+      s.guardianBanners ??= [];
+      s.guardianBanners.push({
+        name: e.name,
+        move: '撞柱眩晕 · 易伤破防！',
+        color: '#f5b041',
+        start: s.tick,
+        end: s.tick + 150,
+      });
+      record(s, '撞柱', `${e.name} 猛撞掩体晕眩 2.5 秒！`, { target: e.id }, e);
+      return true;
+    }
+  }
+
+  // 冲锋擦撞主角产生瞬时伤害判定
+  if (distance(e, s.player) <= e.radius + s.player.radius + 0.2 && s.tick % 18 === 0) {
+    s.hazards.push({
+      source: e.id,
+      shape: 'circle',
+      start: s.tick - 1,
+      end: s.tick + 1,
+      from: point(e),
+      to: point(e),
+      radius: e.radius + 0.35,
+      white: false,
+      damage: s.setup.enemy.attack * (e.role === '王' ? 0.65 : 0.35),
+      sequence: ++e.sequence,
+      name: '重锤冲撞',
+    });
+  }
+  return true;
+}
+
+/** 妖王专属招牌招式与阶段推进 */
+function stepBossSignature(s: ArenaState, boss: ArenaEnemy, speed: number) {
+  if (!boss.bossId || (boss.stunUntil ?? 0) > s.tick) return;
+  const spec = TOWER_BOSS_MAP[boss.bossId];
+  if (!spec) return;
+  const enraged = boss.hp <= boss.maxHp * 0.5;
+
+  if (s.tick < (boss.abilityCd ?? 240)) return;
+  boss.abilityCd = s.tick + Math_round((enraged ? 300 : 420) / Math_max(0.6, speed));
+  boss.lastCastTick = s.tick;
+
+  const p = s.player;
+  const baseYaw = Math_atan2(p.y - boss.y, p.x - boss.x);
+  const boltSpeed = (enraged ? 0.072 : 0.058) * speed;
+  const boltDmg = s.setup.enemy.attack * (enraged ? 0.32 : 0.25);
+
+  switch (spec.signature) {
+    case 'venom_ambush': {
+      const count = enraged ? 5 : 3;
+      for (let i = 0; i < count; i++) {
+        const a = baseYaw + (i - (count - 1) / 2) * 0.24;
+        s.shots.push({
+          x: boss.x, y: boss.y, vx: Math_cos(a) * boltSpeed, vy: Math_sin(a) * boltSpeed,
+          until: s.tick + 260, source: boss.id, damage: boltDmg,
+        });
+      }
+      cue(s, '蛊', boss, p, 1.0, 28);
+      break;
+    }
+    case 'leap_quake': {
+      const dir = toward(boss, p);
+      addEcho(s, { x: boss.x, y: boss.y, facing: boss.facing ?? -1, until: s.tick + 30, kind: 'enemy', id: boss.bossId, color: spec.accentColor, scale: boss.visualScale ?? 1.7 });
+      const land = boundedFor(s, offset(boss, dir, Math_min(5.2, distance(boss, p) * 0.72)));
+      boss.x = land.x;
+      boss.y = land.y;
+      s.hazards.push({
+        source: boss.id, shape: 'circle', start: s.tick, end: s.tick + 54,
+        from: point(boss), to: point(boss), radius: enraged ? 2.6 : 2.1,
+        white: false, damage: s.setup.enemy.attack * 0.72, sequence: ++boss.sequence, name: '虎跃震地',
+      });
+      break;
+    }
+    case 'iron_charge': {
+      const dir = toward(boss, p);
+      boss.chargeDir = dir;
+      boss.chargeUntil = s.tick + 56;
+      record(s, '狂冲', `${boss.name} 低头冲锋！可引向石柱撞晕`, { source: boss.id }, boss);
+      break;
+    }
+    case 'fire_nova': {
+      const spokes = enraged ? 12 : 8;
+      const twist = (boss.sequence % 3) * 0.26;
+      for (let i = 0; i < spokes; i++) {
+        const a = twist + (i / spokes) * Math_PI * 2;
+        s.shots.push({
+          x: boss.x, y: boss.y, vx: Math_cos(a) * boltSpeed * 0.88, vy: Math_sin(a) * boltSpeed * 0.88,
+          until: s.tick + 280, source: boss.id, damage: boltDmg,
+        });
+      }
+      cue(s, '爆', boss, boss, 1.8, 36);
+      break;
+    }
+    case 'feather_fan': {
+      const count = enraged ? 7 : 5;
+      for (let i = 0; i < count; i++) {
+        const a = baseYaw + (i - (count - 1) / 2) * 0.19;
+        s.shots.push({
+          x: boss.x, y: boss.y, vx: Math_cos(a) * boltSpeed * 1.05, vy: Math_sin(a) * boltSpeed * 1.05,
+          until: s.tick + 260, source: boss.id, damage: boltDmg,
+        });
+      }
+      break;
+    }
+    case 'mirage_barrage': {
+      addEcho(s, { x: boss.x, y: boss.y, facing: boss.facing ?? -1, until: s.tick + 40, kind: 'enemy', id: boss.bossId, color: spec.accentColor, scale: boss.visualScale ?? 1.7 });
+      const flipPos = boundedFor(s, { x: -boss.x * 0.78, y: clamp(p.y + (boss.sequence % 2 ? 3.2 : -3.2), 7.5) });
+      boss.x = flipPos.x;
+      boss.y = flipPos.y;
+      const newYaw = Math_atan2(p.y - boss.y, p.x - boss.x);
+      for (let i = -2; i <= 2; i++) {
+        const a = newYaw + i * 0.22;
+        s.shots.push({
+          x: boss.x, y: boss.y, vx: Math_cos(a) * boltSpeed, vy: Math_sin(a) * boltSpeed,
+          until: s.tick + 260, source: boss.id, damage: boltDmg,
+        });
+      }
+      break;
+    }
+    case 'lantern_summon': {
+      const minions = s.enemies.filter((x) => x.summoned && x.hp > 0).length;
+      if (minions < 4) {
+        const nextId = s.enemies.length + 1;
+        for (let k = 0; k < 2; k++) {
+          const ang = baseYaw + (k === 0 ? 1.1 : -1.1);
+          const pos = boundedFor(s, offset(boss, { x: Math_cos(ang), y: Math_sin(ang) }, 2.2));
+          const hp = Math_max(1, boss.maxHp * 0.045);
+          s.enemies.push({
+            ...pos, id: nextId + k, role: '追', archetype: 'swarm_mite', name: '幽灯残魂',
+            radius: 0.22, visualScale: 0.68, hp, maxHp: hp, poise: 1, maxPoise: 1,
+            openUntil: 0, spawnTick: s.tick + 24, wave: 1, venomUntil: 0, markUntil: 0,
+            nextCast: s.tick + 160, sequence: 0, facing: -1, summoned: true,
+          });
+        }
+      }
+      for (let i = -1; i <= 1; i++) {
+        const a = baseYaw + i * 0.35;
+        s.shots.push({
+          x: boss.x, y: boss.y, vx: Math_cos(a) * boltSpeed, vy: Math_sin(a) * boltSpeed,
+          until: s.tick + 240, source: boss.id, damage: boltDmg,
+        });
+      }
+      break;
+    }
+    case 'golden_bell': {
+      if (boss.openUntil <= s.tick) {
+        boss.poise = Math_min(boss.maxPoise, boss.poise + 2);
+      }
+      for (let i = 0; i < (enraged ? 10 : 6); i++) {
+        const a = baseYaw + (i / (enraged ? 10 : 6)) * Math_PI * 2;
+        s.shots.push({
+          x: boss.x, y: boss.y, vx: Math_cos(a) * boltSpeed * 0.82, vy: Math_sin(a) * boltSpeed * 0.82,
+          until: s.tick + 260, source: boss.id, damage: boltDmg,
+        });
+      }
+      break;
+    }
+  }
+}
+
+/** 每帧推进全部生态 2.0 敌人移动、专属技能、连线与残影 */
+export function stepEcologyEnemies(s: ArenaState) {
+  s.enemyLinks = [];
+  if (s.spriteEchoes?.length) {
+    s.spriteEchoes = s.spriteEchoes.filter((ec) => ec.until > s.tick);
+  }
+  const speed = s.setup.enemy.speed;
+  const p = s.player;
+  const live = active(s);
+  const hx = arenaHalfX(s) - 0.5;
+  const hy = arenaHalfY(s) - 0.5;
+
+  for (const e of live) {
+    if (e.wave && e.wave > s.flow.wave) s.flow.wave = e.wave;
+    if (e.openUntil && e.openUntil <= s.tick) {
+      e.poise = e.maxPoise;
+      e.openUntil = 0;
+    }
+    if (s.tick < s.frozenUntil) {
+      e.nextCast++;
+      if (e.abilityCd) e.abilityCd++;
+      continue;
+    }
+    if ((e.stunUntil ?? 0) > s.tick) continue;
+
+    // 冲锋中的重锤巨兽/妖王
+    if (stepJuggernautCharge(s, e)) continue;
+
+    // 自爆蛊蛛引爆倒计时
+    if (e.archetype === 'bomber_spider' && e.fuseUntil) {
+      if (s.tick >= e.fuseUntil) {
+        e.hp = 0;
+        detonateBomber(s, e);
+        continue;
+      }
+    }
+
+    const timeSlow = ((s.starBuffs?.hongTimeUntil ?? 0) > s.tick || (s.starBuffs?.baiFrostUntil ?? 0) > s.tick || (e.slowUntil ?? 0) > s.tick) ? 0.28 : 1;
+    const effSpeed = speed * timeSlow;
+
+    // 妖王专属机制推进
+    if (e.role === '王') {
+      e.facing = p.x >= e.x ? 1 : -1;
+      if (!s.hazards.length && s.tick >= e.openUntil && distance(e, p) > 5.2) {
+        const next = boundedFor(s, offset(e, toward(e, p), effSpeed * 0.024));
+        e.x = next.x;
+        e.y = next.y;
+      }
+      stepBossSignature(s, e, effSpeed);
+      if (s.tick >= e.nextCast) {
+        triggerBossCoreHazard(s, e, effSpeed);
+      }
+      continue;
+    }
+
+    const arch = e.archetype ?? 'wolf_stalker';
+    const cfg = ENEMY_ARCHETYPES[arch];
+    const distP = distance(e, p);
+    const toP = toward(e, p);
+    const side = clockwise(toP);
+    const basePace = (0.028 * cfg.speedScale * effSpeed);
+
+    // 差异化移动逻辑
+    let vx = 0, vy = 0;
+    if (arch === 'swarm_mite') {
+      const weave = Math_sin(s.tick * 0.09 + e.id * 1.7) * 0.55;
+      vx = (toP.x + side.x * weave) * basePace;
+      vy = (toP.y + side.y * weave) * basePace;
+    } else if (arch === 'shaman_lantern' || arch === 'archer_spirit') {
+      const ideal = cfg.preferredRange;
+      const radial = distP < ideal - 1.2 ? -0.9 : distP > ideal + 1.0 ? 0.9 : 0;
+      const strafe = (e.id % 2 === 0 ? 1 : -1) * 0.55;
+      vx = (toP.x * radial + side.x * strafe) * basePace;
+      vy = (toP.y * radial + side.y * strafe) * basePace;
+    } else if (arch === 'brood_mother' || arch === 'laser_obelisk') {
+      const ideal = cfg.preferredRange;
+      const radial = distP < ideal - 1.0 ? -0.5 : distP > ideal + 1.8 ? 0.5 : 0;
+      const orbit = (e.id % 2 === 0 ? 1 : -1) * 0.7;
+      vx = (toP.x * radial + side.x * orbit) * basePace;
+      vy = (toP.y * radial + side.y * orbit) * basePace;
+    } else {
+      const radial = distP > cfg.preferredRange ? 1 : distP < cfg.preferredRange * 0.65 ? -0.35 : 0;
+      const flank = (e.id % 2 === 0 ? 1 : -1) * (arch === 'wolf_stalker' ? 0.35 : 0.16);
+      vx = (toP.x * radial + side.x * flank) * basePace;
+      vy = (toP.y * radial + side.y * flank) * basePace;
+    }
+
+    // 强分离力：彻底杜绝同类小怪糊成一团！
+    for (const peer of live) {
+      if (peer === e) continue;
+      const dx = e.x - peer.x, dy = e.y - peer.y;
+      const minGap = e.radius + peer.radius + (arch === 'swarm_mite' ? 0.25 : 0.68);
+      const d2 = dx * dx + dy * dy;
+      if (d2 > 0.0001 && d2 < minGap * minGap) {
+        const d = Math_sqrt(d2);
+        const push = ((minGap - d) / minGap) * 0.045;
+        vx += (dx / d) * push;
+        vy += (dy / d) * push;
+      }
+    }
+
+    e.x = clamp(e.x + vx, hx);
+    e.y = clamp(e.y + vy, hy);
+    if (Math_abs(vx) > 0.002) e.facing = vx >= 0 ? 1 : -1;
+    else e.facing = p.x >= e.x ? 1 : -1;
+
+    // 裂地阵眼碑正在扫射红光射线
+    if (arch === 'laser_obelisk' && (e.beamUntil ?? 0) > s.tick) {
+      e.beamAngle = (e.beamAngle ?? 0) + (e.id % 2 === 0 ? 0.0068 : -0.0068);
+      const beamLen = 6.8;
+      const endX = clamp(e.x + Math_cos(e.beamAngle) * beamLen, hx);
+      const endY = clamp(e.y + Math_sin(e.beamAngle) * beamLen, hy);
+      addEnemyLink(s, { fromX: e.x, fromY: e.y, toX: endX, toY: endY, color: '#ff4d4f', kind: 'laser' });
+      if (s.tick % 24 === 0) {
+        // 点到线段距离判定主角是否撞上激光
+        const lx = endX - e.x, ly = endY - e.y;
+        const len2 = lx * lx + ly * ly || 1;
+        const t = Math_max(0, Math_min(1, ((p.x - e.x) * lx + (p.y - e.y) * ly) / len2));
+        const px = e.x + lx * t, py = e.y + ly * t;
+        if (Math_sqrt((p.x - px) ** 2 + (p.y - py) ** 2) <= p.radius + 0.34) {
+          s.hazards.push({
+            source: e.id, shape: 'circle', start: s.tick - 1, end: s.tick + 1,
+            from: point(e), to: point(p), radius: 0.45, white: false,
+            damage: s.setup.enemy.attack * 0.22, sequence: ++e.sequence, name: '裂地光束',
+          });
+        }
+      }
+    }
+
+    // 生态专属主动能力触发
+    const cd = e.abilityCd ?? 180;
+    if (s.tick >= cd && e.openUntil <= s.tick) {
+      switch (arch) {
+        case 'bomber_spider':
+          if (distP <= 1.85 && !e.fuseUntil) {
+            e.fuseUntil = s.tick + 108; // 0.9 秒红脉警报自爆
+            cue(s, '来', e, e, 2.5, 108);
+          }
+          break;
+        case 'archer_spirit': {
+          e.abilityCd = s.tick + Math_round(250 / effSpeed);
+          e.lastAttackTick = s.tick;
+          const yaw = Math_atan2(p.y - e.y, p.x - e.x);
+          const boltV = 0.062 * effSpeed;
+          const dmg = s.setup.enemy.attack * 0.16;
+          for (const spreadA of [-0.22, 0, 0.22]) {
+            s.shots.push({
+              x: e.x, y: e.y, vx: Math_cos(yaw + spreadA) * boltV, vy: Math_sin(yaw + spreadA) * boltV,
+              until: s.tick + 240, source: e.id, damage: dmg,
+            });
+          }
+          break;
+        }
+        case 'shaman_lantern': {
+          e.abilityCd = s.tick + Math_round(360 / effSpeed);
+          const patient = live
+            .filter((x) => x !== e && x.archetype !== 'shaman_lantern' && x.hp < x.maxHp && distance(e, x) <= 10.5)
+            .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]
+            ?? live.find((x) => x !== e && distance(e, x) <= 10.5);
+          if (patient) {
+            e.lastCastTick = s.tick;
+            patient.hp = Math_min(patient.maxHp, patient.hp + patient.maxHp * 0.14);
+            patient.poise = Math_min(patient.maxPoise, patient.poise + 2);
+            e.beamUntil = s.tick + 132;
+            e.beamAngle = patient.id; // 复用存受疗目标 ID 用于持续画治疗链
+            cue(s, '回元', e, patient, 0.7, 45);
+          }
+          break;
+        }
+        case 'blink_assassin': {
+          e.abilityCd = s.tick + Math_round(520 / effSpeed);
+          e.lastCastTick = s.tick;
+          e.lastAttackTick = s.tick + 12;
+          const backline = s.guardians?.find((g) => g.alive && (g.role === 'healer' || g.role === 'support'));
+          const victim: Point = backline && (e.sequence % 2 === 1) ? backline : p;
+          addEcho(s, { x: e.x, y: e.y, facing: e.facing ?? 1, until: s.tick + 32, kind: 'enemy', id: arch, color: '#93e5ff', scale: cfg.visualScale });
+          const behind = boundedFor(s, offset(victim, toward(victim, e), -1.35));
+          e.x = behind.x;
+          e.y = behind.y;
+          e.facing = victim.x >= e.x ? 1 : -1;
+          s.hazards.push({
+            source: e.id, shape: 'line', start: s.tick, end: s.tick + 78,
+            from: point(e), to: offset(e, toward(e, victim), 2.8), radius: 0.45,
+            white: true, damage: s.setup.enemy.attack * 0.24, sequence: ++e.sequence, name: '鬼影背刺',
+          });
+          break;
+        }
+        case 'juggernaut_ram': {
+          e.abilityCd = s.tick + Math_round(580 / effSpeed);
+          if (distP <= 10.5) {
+            e.lastCastTick = s.tick;
+            e.chargeDir = toward(e, p);
+            e.chargeUntil = s.tick + 54;
+            cue(s, '闪', e, boundedFor(s, offset(e, e.chargeDir, 6.2)), 0.65, 36);
+          }
+          break;
+        }
+        case 'brood_mother': {
+          e.abilityCd = s.tick + Math_round(680 / effSpeed);
+          const summonedCount = s.enemies.filter((x) => x.summoned && x.hp > 0).length;
+          if (summonedCount < 6) {
+            e.lastCastTick = s.tick;
+            const nextId = s.enemies.length + 1;
+            const miteCfg = ENEMY_ARCHETYPES.swarm_mite;
+            for (let k = 0; k < 2; k++) {
+              const ang = (s.tick * 0.1 + k * Math_PI);
+              const pos = boundedFor(s, offset(e, { x: Math_cos(ang), y: Math_sin(ang) }, 1.2));
+              const mHp = Math_max(1, e.maxHp * 0.08);
+              s.enemies.push({
+                ...pos, id: nextId + k, role: '追', archetype: 'swarm_mite', name: miteCfg.name,
+                radius: miteCfg.radius, visualScale: miteCfg.visualScale,
+                hp: mHp, maxHp: mHp, poise: 1, maxPoise: 1,
+                openUntil: 0, spawnTick: s.tick + 18, wave: e.wave ?? 1,
+                venomUntil: 0, markUntil: 0, nextCast: s.tick + 180, sequence: 0,
+                facing: -1, summoned: true,
+              });
+            }
+            cue(s, '蛊', e, e, 1.4, 34);
+          }
+          break;
+        }
+        case 'laser_obelisk': {
+          e.abilityCd = s.tick + Math_round(620 / effSpeed);
+          e.lastCastTick = s.tick;
+          e.beamAngle = Math_atan2(p.y - e.y, p.x - e.x) - 0.55;
+          e.beamUntil = s.tick + 192;
+          break;
+        }
+        default: {
+          e.abilityCd = s.tick + Math_round(320 / effSpeed);
+          if (distP <= cfg.preferredRange + 1.2 && s.hazards.length < 4) {
+            e.lastAttackTick = s.tick;
+            s.hazards.push({
+              source: e.id,
+              shape: arch === 'shield_guard' ? 'cone' : 'circle',
+              start: s.tick,
+              end: s.tick + 68,
+              from: point(e),
+              to: arch === 'shield_guard' ? offset(e, toP, 2.5) : point(p),
+              radius: arch === 'shield_guard' ? 2.5 : 1.05,
+              white: false,
+              damage: s.setup.enemy.attack * 0.16,
+              sequence: ++e.sequence,
+              name: arch === 'shield_guard' ? '玄甲盾冲' : '疾影扑咬',
+            });
+          }
+          break;
+        }
+      }
+    }
+
+    // 莲灯巫祝渲染持续绿色治疗链
+    if (arch === 'shaman_lantern' && (e.beamUntil ?? 0) > s.tick && e.beamAngle) {
+      const target = live.find((x) => x.id === e.beamAngle);
+      if (target) {
+        addEnemyLink(s, { fromX: e.x, fromY: e.y, toX: target.x, toY: target.y, color: '#4fd1c5', kind: 'heal' });
+      }
+    }
+  }
+}
+
+function triggerBossCoreHazard(s: ArenaState, e: ArenaEnemy, speed: number) {
+  e.lastAttackTick = s.tick;
+  const lock = point(s.player);
+  const dir = toward(e, lock);
+  const sequence = ++e.sequence;
+  const furious = s.tally.enraged;
+  const studied = s.mode === 'manual' ? Math_round((s.setup.warning ?? 0) * 120) : 0;
+  const charge = Math_max(54, Math_round((furious ? 74 : 88) / Math_max(0.6, speed))) + studied;
+  e.nextCast = s.tick + Math_max(charge + 48, Math_round((furious ? 185 : 245) / Math_max(0.6, speed)));
+  const damage = s.setup.enemy.attack * (furious ? 1.15 : 1);
+  const pattern = furious ? (sequence + s.floor.domain) % 4 : (sequence - 1) % 3;
+  if (pattern === 0) {
+    s.hazards.push({
+      source: e.id, shape: 'line', start: s.tick, end: s.tick + charge,
+      from: point(e), to: boundedFor(s, offset(e, dir, 14)), radius: 0.72,
+      white: true, damage, sequence, name: '破阵冲锋',
+    });
+  } else if (pattern === 1) {
+    s.hazards.push({
+      source: e.id, shape: 'cone', start: s.tick, end: s.tick + charge,
+      from: point(e), to: offset(e, dir, 6.2), radius: 6.2,
+      white: false, damage, sequence, name: '截云扇斩',
+    });
+  } else if (pattern === 2) {
+    s.hazards.push({
+      source: e.id, shape: 'circle', start: s.tick, end: s.tick + charge,
+      from: point(e), to: lock, radius: 1.95,
+      white: false, damage, sequence, name: '追魂落雷',
+    });
+  } else {
+    s.hazards.push({
+      source: e.id, shape: 'circle', start: s.tick, end: s.tick + charge,
+      from: point(e), to: point(e), radius: 1.4,
+      white: false, damage, sequence, name: '环刃血潮', barrage: true,
+    });
+  }
+}
+
+/** 计算敌方护甲/破防修正（重盾未破定减伤 35%、不动明王金钟减伤 40%、撞柱眩晕易伤 +60%） */
+export function ecologyDamageMultiplier(s: ArenaState, e: ArenaEnemy): number {
+  if ((e.stunUntil ?? 0) > s.tick) return 1.60;
+  if (!s.setup.ecologyV2) return 1;
+  if (e.archetype === 'shield_guard' && e.openUntil <= s.tick && e.poise > 0) return 0.65;
+  if (e.bossId && TOWER_BOSS_MAP[e.bossId]?.signature === 'golden_bell' && e.openUntil <= s.tick && e.poise > 0) return 0.60;
+  return 1;
+}

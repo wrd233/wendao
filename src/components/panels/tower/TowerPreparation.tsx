@@ -28,6 +28,16 @@ import { swordForms, swordSeals } from '../../../engine/swordDeck/equipment';
 import { mechanismSummary } from '../../../engine/gearMechanisms';
 import { BuildRibbon, firstTry, MechanismChange, RelicSignature, TechniqueSignature } from './BuildRibbon';
 import { ARTS, artName, favoredForm, gearDelta, nextFloor } from './approach';
+import {
+  GUARDIAN_FACTIONS, GUARDIAN_RANKS, GUARDIAN_ROLES, STAR_GUARDIAN_MAP, STAR_GUARDIANS, STAR_REFLECTION_MAP,
+  type GuardianId,
+} from '../../../data/starGuardians';
+import {
+  computeSquadAura, effectiveGuardianProgression, readStarGuardians, unlockedGuardianSlots,
+} from '../../../engine/starGuardians/engine';
+import { GuardianPortrait } from '../star/GuardianPortrait';
+import '../star/starGuardians.css';
+import { ENEMY_ARCHETYPES, bossSpecForFloor, factionEmblemAsset, towerThemeForFloor, weaponSpriteAsset } from '../../../data/towerEcology';
 
 interface PreparationProps {
   atlas: boolean;
@@ -251,6 +261,101 @@ function Medicines({floor}: { floor: number }) {
   </>;
 }
 
+function GuardianSquad() {
+  const state = useGameStore();
+  const { navigateTo } = useSceneUi();
+  const sg = readStarGuardians(state);
+  const ownedIds = STAR_GUARDIANS.map((g) => g.id).filter((id) => Boolean(sg.owned[id]));
+  const slotCap = unlockedGuardianSlots(state);
+  const aura = computeSquadAura(
+    sg.activeSquad.map((id) => ({ faction: STAR_GUARDIAN_MAP[id].faction })),
+    sg.activeReflections,
+  );
+  const loneWolf = sg.activeReflections.includes('sword_lone') && sg.activeSquad.length === 0;
+
+  function toggleDeploy(id: GuardianId) {
+    if (!sg.owned[id]) return;
+    if (sg.activeSquad.includes(id)) {
+      state.setActiveGuardians(sg.activeSquad.filter((x) => x !== id));
+    } else {
+      const next = sg.activeSquad.length >= slotCap ? [...sg.activeSquad.slice(1), id] : [...sg.activeSquad, id];
+      state.setActiveGuardians(next);
+    }
+  }
+
+  return <>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+      <h3 className="kit-loadout-head" style={{ margin: 0 }}>
+        护道小队 · {sg.activeSquad.length} / {slotCap} 席（{loneWolf ? '孤星破军单刷中' : aura.label}）
+      </h3>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        {[0, 1, 2].map((idx) => {
+          const preset = sg.presets[idx];
+          return (
+            <button
+              key={idx}
+              type="button"
+              className="ink-action"
+              disabled={!preset}
+              onClick={() => preset && state.applyGuardianPreset(idx)}
+            >
+              {preset ? preset.name : `预设${idx + 1}未存`}
+            </button>
+          );
+        })}
+        {state.unlockedSystems.includes('talents') && (
+          <button type="button" className="ink-action" data-tower="go-star" onClick={() => navigateTo('talents')}>
+            去星道请星/养成
+          </button>
+        )}
+      </div>
+    </div>
+
+    {sg.activeReflections.length > 0 && (
+      <p className="sg-sub" style={{ margin: '0 0 8px' }}>
+        诸道映星：{sg.activeReflections.map((r) => STAR_REFLECTION_MAP[r].name).join(' · ')}
+      </p>
+    )}
+
+    {ownedIds.length === 0 ? (
+      <div className="vt-hint">
+        <p>尚未请来护道人。筑基期可在「星道 · 请星」免费领 20 抽新手礼，请大能入场并肩镇塔。</p>
+        {state.unlockedSystems.includes('talents') && (
+          <button type="button" className="ink-primary" onClick={() => navigateTo('talents')}>前往星道 · 请星台</button>
+        )}
+      </div>
+    ) : (
+      <div className="sg-squad-strip" style={{ marginTop: 4 }}>
+        {ownedIds.map((id) => {
+          const cfg = STAR_GUARDIAN_MAP[id];
+          const owned = sg.owned[id]!;
+          const eff = effectiveGuardianProgression(state, owned);
+          const on = sg.activeSquad.includes(id);
+          return (
+            <button
+              key={id}
+              type="button"
+              className={`sg-slot-box ${on ? 'is-guest' : ''}`}
+              aria-pressed={on}
+              data-kit-guardian={id}
+              onClick={() => toggleDeploy(id)}
+            >
+              <GuardianPortrait id={id} rank={owned.rank} size="sm" />
+              <span className="sg-slot-meta">
+                <strong>{cfg.name}{on ? ' · 上阵' : ''}</strong>
+                <small className="sg-inline-row">
+                  <img src={factionEmblemAsset(cfg.faction)} className="sg-inline-icon is-xs" alt="" aria-hidden="true" />
+                  <span>{GUARDIAN_FACTIONS[cfg.faction].short} · {GUARDIAN_ROLES[cfg.role].short} · {GUARDIAN_RANKS[eff.rank].short}</span>
+                </small>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    )}
+  </>;
+}
+
 function Kit({ floor, plan, ready, rematch }: PreparationProps) {
   const [tab, select] = useViewSelection('tower-kit-tab', 0);
   const { openSheet, navigateTo, guide } = useSceneUi();
@@ -269,18 +374,25 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
     }
   }, [state.ownedRelics]);
   const available = state.unlockedSystems;
-  const setup = makeHordeSetup(state, plan, floor);
+  const setup = makeHordeSetup(state, { ...plan, ecology: true }, floor);
   const { player, enemy } = setup;
   const seals = mechanismSummary(state);
   const art = ARTS[plan.form];
   const favored = favoredForm(setup);
   const readings = swordSeals(state, inkForms[plan.form]);
-  const match = favored && favored !== plan.form && swordForms(state)[inkForms[favored]].learned ? makeHordeSetup(state, {...plan, form: favored}, floor) : null;
+  const match = favored && favored !== plan.form && swordForms(state)[inkForms[favored]].learned ? makeHordeSetup(state, {...plan, form: favored, ecology: true}, floor) : null;
   const rule = getTowerSegment(floor);
-  const canGo = tab === 2 ? available.includes('alchemy') : available.includes('gear');
+  const canGo = tab === 2 ? available.includes('alchemy') : tab === 3 ? available.includes('talents') : available.includes('gear');
   const dose = inkMedicine(state, floor).spent.length;
-  const foes=createArena(setup).enemies;
-  const groups=Array.from(new Set(foes.map(x=>x.role))).map(role=>({王:'妖王',追:'追兵',挡:'盾妖',射:'射手'}[role])+' ×'+foes.filter(x=>x.role===role).length);
+  const theme = enemy.boss ? null : towerThemeForFloor(floor);
+  const bossSpec = enemy.boss ? bossSpecForFloor(floor) : null;
+  const foes = createArena(setup).enemies;
+  const archCounts = new Map<string, number>();
+  for (const x of foes) {
+    const label = x.role === '王' ? '妖王' : x.archetype ? ENEMY_ARCHETYPES[x.archetype].short : x.name;
+    archCounts.set(label, (archCounts.get(label) ?? 0) + 1);
+  }
+  const groups = [...archCounts.entries()].map(([label, n]) => `${label} ×${n}`);
   return <InkSheet id="combat:prepare" title={rematch ? '再战前换装' : '入塔备战'} eyebrow={'第 ' + floor + ' 层 · ' + enemy.name} wide>
     <div className="vt-scroll gf-kit">
       <div className="kit-top">
@@ -295,15 +407,25 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
                 {setup.wallPierced && '法则已破敌障。'}{setup.sect > 0 && '可借宗门合击。'}</p>
               <p>{setup.pills.length ? '战备：' + setup.pills.join('、') + '。' : '未借丹力。'}起手用丹，退场不还；连战不续丹。</p>
             </JadePopover>
-            <strong>{enemy.domain} · 第 {floor} 层　{enemy.name}</strong>
+            <strong>{enemy.domain} · 第 {floor} 层　{enemy.boss ? enemy.name : `${theme?.title}（${enemy.name}）`}</strong>
             <div className="kit-foe-meta"><span>{groups.join('　')}</span></div>
-            <p className="kit-foe-tip">{enemy.boss ? floor===5?'白尖临身时化解，红弧合拢前极闪。':DOMAIN_HINTS[enemy.domainId-1]:'先避开远射，再把追兵引到一起打。'}</p>
+            <p className="kit-foe-tip">{enemy.boss ? (bossSpec ? `${bossSpec.signatureLabel}；${floor === 5 ? '白尖临身化解，红弧合拢前极闪。' : DOMAIN_HINTS[enemy.domainId - 1]}` : DOMAIN_HINTS[enemy.domainId - 1]) : (theme?.subtitle ?? '先切后排再清群妖。')}</p>
           </div>
           <div className="vt-power">
-            <strong>{art.name} · {artName(plan)}</strong>
+            <strong className="sg-inline-row">
+              <img src={weaponSpriteAsset(plan.form)} className="sg-inline-icon" alt="" aria-hidden="true" />
+              <span>{art.name} · {artName(plan)}</span>
+            </strong>
             <span>一击 {formatNumber(player.attack)}</span><span>气血 {formatNumber(player.hp)}</span>
             <span>敌血 {formatNumber(enemy.hp)}</span>
             {!!setup.steleShield && <span className="vt-shield">镇妖碑护体 +{formatNumber(setup.steleShield)}</span>}
+            {setup.starSquad && (setup.starSquad.members.length > 0 || setup.starSquad.loneStar.emptySlots > 0) && (
+              <span className="vt-shield" data-kit-squad-summary>
+                {setup.starSquad.loneStar.emptySlots > 0 && setup.starSquad.members.length === 0
+                  ? `孤星破军单刷（+${Math.round((setup.starSquad.loneStar.damageMult - 1) * 100)}%伤）`
+                  : `护道 ${setup.starSquad.members.map((g) => g.name).join('·')}（${setup.starSquad.aura.label}）`}
+              </span>
+            )}
           </div>
           {match && <div className="vt-match">
             <span>此身擅长{ARTS[match.form].name}，一击 {formatNumber(match.player.attack)}。</span>
@@ -331,15 +453,15 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
         </div>
       </div>
       <div className="ui-tabs" role="group" aria-label="战备">
-        {['法宝', '功法', '战备丹'].map((name, n) => <button key={name} type="button" aria-pressed={tab === n}
+        {['法宝', '功法', '战备丹', '护道小队'].map((name, n) => <button key={name} type="button" aria-pressed={tab === n}
           onClick={() => select(n)}>{name}</button>)}
       </div>
-      {tab === 0 ? <Relics floor={floor} plan={plan} /> : tab === 1 ? <Techniques /> : <Medicines floor={floor}/>}
+      {tab === 0 ? <Relics floor={floor} plan={plan} /> : tab === 1 ? <Techniques /> : tab === 2 ? <Medicines floor={floor}/> : <GuardianSquad />}
     </div>
     <div className="kit-footer">
       <div className="kit-shortcuts">
-        {canGo && <button type="button" className="ink-action" onClick={() => navigateTo(tab === 2 ? 'alchemy' : 'gear')}>
-          {tab === 2 ? '去丹房' : '去藏剑阁'}
+        {canGo && <button type="button" className="ink-action" onClick={() => navigateTo(tab === 2 ? 'alchemy' : tab === 3 ? 'talents' : 'gear')}>
+          {tab === 2 ? '去丹房' : tab === 3 ? '去星道配队' : '去藏剑阁'}
         </button>}
         <button type="button" className="ink-action" onClick={() => openSheet('combat:atlas')}><Compass size={15} aria-hidden="true"/>换层</button>
         <button type="button" className="ink-action" onClick={() => openSheet('combat:milestones')}><Sparkles size={15} aria-hidden="true"/>镇妖碑</button>

@@ -36,7 +36,7 @@ describe('人物轻语 · 交易不夹台词', () => {
     for (const visit of ['初逢', '旧识', '已换']) {
       if (visit !== '初逢') state.bazaar.gathering = {
         session, embers: 0, favor: { herbalist: 1 }, invitations: {},
-        exchanged: visit === '已换' ? { herbalist: '听风剑阁图纸' } : {},
+        exchanged: visit === '已换' ? { herbalist: '养剑风阁图纸' } : {},
       };
       const merchant = gatheringView(state, now).merchants[0];
       const html = render(<Gathering />);

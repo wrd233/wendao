@@ -1,14 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActionForgeButton, GameSlotGrid, JadeCard, JadePopover, StatDeltaRow } from '../gameUi';
+import { emitJuiceFly, emitPowerBanner } from '../gameUi/GameJuice';
+import { battlePower } from '../../engine/arenaRules';
+import { computeDerivedStats } from '../../engine/modifierEngine';
 import { relicCombatForm } from '../../engine/combat/combatForm';
 import { useVisitedAssets } from '../layout/useVisitedAssets';
 import { inkSynth } from '../../audio/inkSynth';
 import {
   enhanceBonusFor,
   enhanceCapFor,
+  enhanceCumulativeCost,
   enhanceStepDelta,
+  isEnhanceMilestone,
+  nextEnhanceMilestone,
   trainingPrice24,
 } from '../../engine/natalCraft/growth/training';
+import { relicStarMultiplier } from '../../engine/attributeEngine';
 import { originalGrade } from '../../engine/natalCraft/growth';
 import { CURRENCY_LOOPS, equipmentDisclosure } from '../../engine/equipmentDisclosure';
 import { Portrait } from './Portrait';
@@ -32,8 +39,8 @@ const SLOT_LABELS: Record<'weapon' | 'artifact' | 'armor' | 'ornament', string> 
 };
 
 const EVOLUTION = {
-  flying_sword: ['御剑', '照水往返', '双锋折影', '万剑织阵', '回剑分出两道侧弧，同敌只受一击'],
-  heavy_melee: ['斩岳', '重锋扫劈', '镇山护反', '山河镇域', '重劈命中后护身一秒，减伤 35%，反震一次'],
+  flying_sword: ['御剑', '飞剑往返', '分影双弧', '万剑剑阵', '飞剑折返时多飞出 2 道剑气，同目标只吃 1 次伤害'],
+  heavy_melee: ['重刀', '横扫重劈', '护身反震', '山河镇压', '重劈命中后 1 秒内减伤 35%，并反震一次'],
 } as const;
 
 function EvolutionStrip({ species, realmIndex }: { species: string; realmIndex: number }) {
@@ -103,8 +110,10 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
   const [note, say] = useState('');
   const [flash, shine] = useState('');
   const [pulse, bumpPulse] = useState(0);
+  const [inheritEnhance, setInheritEnhance] = useState(true);
   const [essenceShortPrompt, setEssenceShortPrompt] = useState<{ need: number; have: number } | null>(null);
   const pane = useRef<HTMLElement>(null);
+  const enhanceStreak = useRef({ count: 0, at: 0 });
 
   useEffect(() => {
     if (!flash) return;
@@ -156,14 +165,25 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
   const affordableBatch5 = canBatch5 && state.spiritStones >= batch5Cost;
 
   const statLabel = o.nativeSlot === 'armor' ? '守势' : '攻势';
-  const currentBoostPct = (enhanceBonusFor(level) + (o.quality ?? 0) * 0.07) * 100;
+  const qualityWeight = 0.14;
+  const currentBoostPct = (enhanceBonusFor(level) + (o.quality ?? 0) * qualityWeight) * 100;
   const nextStepPct = !atCap && owned ? enhanceStepDelta(level + 1) * 100 : 0;
+  const nextMilestone = !atCap && owned ? nextEnhanceMilestone(level, cap) : null;
+  const nextIsMilestone = nextMilestone !== null && level + 1 === nextMilestone;
 
   // Compare delta when previewing an unworn item against currently equipped in same slot
   const equippedInSlot = book.items.find((x) => x.id === book.slots[o.nativeSlot]);
+  const equippedEnhance = equippedInSlot?.enhance ?? 0;
   const equippedBoostPct = equippedInSlot
-    ? (enhanceBonusFor(equippedInSlot.enhance ?? 0) + (equippedInSlot.quality ?? 0) * 0.07) * 100
+    ? (enhanceBonusFor(equippedEnhance) + (equippedInSlot.quality ?? 0) * qualityWeight) * 100
     : 0;
+  const canTransfer = !worn && owned && !!equippedInSlot && equippedEnhance > level;
+  const transferTo = canTransfer ? Math.min(cap, equippedEnhance) : level;
+  const transferRefund = canTransfer
+    ? Math.max(0, enhanceCumulativeCost(equippedEnhance) + enhanceCumulativeCost(level) - enhanceCumulativeCost(transferTo))
+    : 0;
+  const previewUnwornLevel = canTransfer && inheritEnhance ? transferTo : level;
+  const previewUnwornBoostPct = (enhanceBonusFor(previewUnwornLevel) + (o.quality ?? 0) * qualityWeight) * 100;
 
   function choose(x: Piece) {
     setEssenceShortPrompt(null);
@@ -175,7 +195,12 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
 
   function quickEquip() {
     setEssenceShortPrompt(null);
-    const action: api.OriginalAction23 = { type: 'life', action: { kind: 'equip', id } };
+    const beforePower = battlePower(computeDerivedStats(useWorldStore.getState()));
+    const shouldTransfer = canTransfer && inheritEnhance;
+    const action: api.OriginalAction23 = {
+      type: 'life',
+      action: { kind: 'equip', id, ...(shouldTransfer ? { inheritEnhance: true } : {}) },
+    };
     const q = api.previewOriginalAction23(action);
     if (!q.ok) {
       say(explain(q.reason));
@@ -188,16 +213,32 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
     }
     journey.bind()({ type: 'decision', id: species, choice: 'equipped' });
     patchOpening({ gear: { id: species, comparison: 'equipped' } });
-    inkSynth.play({ kind: 'draw' });
-    shine(`已佩 · ${nameOf(o)}`);
+    const afterPower = battlePower(computeDerivedStats(useWorldStore.getState()));
+    if (Math.abs(afterPower - beforePower) >= 1) {
+      emitPowerBanner({ delta: afterPower - beforePower, label: '佩剑道行' });
+    }
+    if (shouldTransfer) {
+      inkSynth.playForge();
+      if (transferRefund > 0) emitJuiceFly({ kind: 'stones', count: 5 });
+      shine(`锋芒移渡 · +${transferTo} ▲`);
+      say(
+        `已换上 ${nameOf(o)} 并无损移渡锋芒至 +${transferTo}` +
+          (transferRefund > 0 ? `（溢出退还 ${formatNumber(transferRefund)} 灵石）` : ''),
+      );
+    } else {
+      inkSynth.play({ kind: 'draw' });
+      shine(`已佩 · ${nameOf(o)}`);
+      say(`已换上 ${nameOf(o)}`);
+    }
     bumpPulse((n) => n + 1);
-    say(`已换上 ${nameOf(o)}`);
   }
 
   function quickEnhance(steps = 1) {
     setEssenceShortPrompt(null);
+    const beforePower = battlePower(computeDerivedStats(useWorldStore.getState()));
     let lastLevel = level;
     let totalGainPct = 0;
+    let hitMilestone = 0;
     for (let i = 0; i < steps; i++) {
       const action: api.OriginalAction23 = { type: 'growth', action: { kind: 'enhance', objectId: id } };
       const q = api.previewOriginalAction23(action);
@@ -212,17 +253,32 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
       }
       const nextLv = r.receipt?.after ?? lastLevel + 1;
       totalGainPct += enhanceStepDelta(nextLv) * 100;
+      if (isEnhanceMilestone(nextLv)) hitMilestone = nextLv;
       lastLevel = nextLv;
     }
     if (lastLevel > level) {
-      shine(`${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
+      const afterPower = battlePower(computeDerivedStats(useWorldStore.getState()));
+      if (afterPower - beforePower >= 1) {
+        emitPowerBanner({ delta: afterPower - beforePower, label: hitMilestone ? `淬锋跃迁 Lv.${hitMilestone}` : '强化道行' });
+      }
+      const now = performance.now();
+      const streak = now - enhanceStreak.current.at < 2400 ? enhanceStreak.current.count + 1 : 0;
+      enhanceStreak.current = { count: streak, at: now };
+      if (hitMilestone) {
+        inkSynth.playForge();
+        shine(`Lv.${hitMilestone} 淬锋跃迁 · ${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
+      } else {
+        inkSynth.playChime(streak % 6);
+        shine(`${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
+      }
       bumpPulse((n) => n + 1);
-      inkSynth.play({ kind: 'draw' });
       const reachedCap = lastLevel >= cap;
       say(
         reachedCap && o.stars < 5
           ? `强化满 ${lastLevel} 级 · 可升星突破至 ${o.stars + 1}★`
-          : `强化至 ${lastLevel} / ${cap} 级 · ${statLabel} +${totalGainPct.toFixed(1)}%`,
+          : hitMilestone
+            ? `达成 Lv.${hitMilestone} 小淬锋里程碑！${statLabel} 突飞猛进 +${totalGainPct.toFixed(1)}%`
+            : `强化至 ${lastLevel} / ${cap} 级 · ${statLabel} +${totalGainPct.toFixed(1)}%`,
       );
     }
   }
@@ -234,6 +290,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
       return;
     }
     setEssenceShortPrompt(null);
+    const beforePower = battlePower(computeDerivedStats(useWorldStore.getState()));
     const action: api.OriginalAction23 = { type: 'growth', action: { kind: 'star', objectId: id } };
     const q = api.previewOriginalAction23(action);
     if (!q.ok) {
@@ -247,6 +304,11 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
     }
     const nextStars = r.receipt?.after ?? o.stars + 1;
     const nextCap = enhanceCapFor({ stars: nextStars }, state);
+    const afterPower = battlePower(computeDerivedStats(useWorldStore.getState()));
+    if (afterPower - beforePower >= 1) {
+      emitPowerBanner({ delta: afterPower - beforePower, label: `升星突破 · ${nextStars}★` });
+    }
+    emitJuiceFly({ kind: 'stones', count: 6 });
     inkSynth.playChime(5);
     shine(`升星突破 · ${nextStars}★ ▲`);
     bumpPulse((n) => n + 1);
@@ -273,16 +335,31 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
           非本世真身
         </ActionForgeButton>
       ) : !worn ? (
-        <ActionForgeButton
-          tone="gold"
-          className="main"
-          data-try-equip
-          data-guide="gear-inspect"
-          disabled={!book.canWrite}
-          onClick={quickEquip}
-        >
-          {o.nativeSlot === 'weapon' ? '换上此兵' : '换上此物'}
-        </ActionForgeButton>
+        <div className="v8-equip-stack">
+          {canTransfer && (
+            <label className="v8-transfer-toggle num-tabular">
+              <input
+                type="checkbox"
+                checked={inheritEnhance}
+                onChange={(e) => setInheritEnhance(e.target.checked)}
+              />
+              <span>
+                无损移渡锋芒 +{equippedEnhance} → +{transferTo}
+                {transferRefund > 0 ? `（溢退 ${formatNumber(transferRefund)} 石）` : ''}
+              </span>
+            </label>
+          )}
+          <ActionForgeButton
+            tone="gold"
+            className="main"
+            data-try-equip
+            data-guide="gear-inspect"
+            disabled={!book.canWrite}
+            onClick={quickEquip}
+          >
+            {o.nativeSlot === 'weapon' ? '换上此兵' : '换上此物'}
+          </ActionForgeButton>
+        </div>
       ) : canStarUp ? (
         <ActionForgeButton
           tone="gold"
@@ -420,6 +497,13 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
             <StatDeltaRow
               rows={[
                 { label: '星级', before: o.stars, after: o.stars + 1, unit: '★' },
+                {
+                  label: '星威倍增',
+                  before: relicStarMultiplier(o.stars),
+                  after: relicStarMultiplier(o.stars + 1),
+                  unit: '×',
+                  format: (n) => n.toFixed(2),
+                },
                 { label: '强化上限', before: cap, after: enhanceCapFor({ stars: o.stars + 1 }, state), unit: '级' },
               ]}
             />
@@ -443,14 +527,14 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
               {
                 label: statLabel,
                 before: equippedBoostPct,
-                after: currentBoostPct,
+                after: previewUnwornBoostPct,
                 unit: '%',
                 format: (n) => n.toFixed(1),
               },
               {
                 label: '强化',
-                before: equippedInSlot?.enhance ?? 0,
-                after: level,
+                before: equippedEnhance,
+                after: previewUnwornLevel,
               },
             ]}
           />
@@ -472,6 +556,13 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
             <div className="v8-progress-track" aria-hidden="true">
               <span className={`v8-progress-fill ${atCap ? 'is-cap' : ''}`} style={{ width: `${progressPct}%` }} />
             </div>
+            {worn && nextMilestone !== null && !atCap && (
+              <small className={`v8-milestone-hint ${nextIsMilestone ? 'is-imminent' : ''}`}>
+                {nextIsMilestone
+                  ? `下级达成 Lv.${nextMilestone} 小淬锋跃迁 ▲`
+                  : `距 Lv.${nextMilestone} 小淬锋跃迁还差 ${nextMilestone - level} 级`}
+              </small>
+            )}
             {atCap && o.stars === 5 && <small className="v8-cap-badge">{capStatusLabel}</small>}
           </div>
         </div>
@@ -482,7 +573,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
           <JadePopover
             title="灵石 · 来源与用途"
             trigger={
-              <span className="v8-wallet-pill">
+              <span className="v8-wallet-pill" data-hud-target="stones">
                 <ItemMark id="spiritStones" size={14} />
                 灵石 {formatNumber(Math.floor(state.spiritStones))}
               </span>

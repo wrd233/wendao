@@ -25,6 +25,7 @@ import { isSceneIntroId } from './data/systems';
 import { getRealmByIndex } from './data/realms';
 import { formatNumber } from './utils/format';
 import { ActionForgeButton, StatDeltaRow } from './components/gameUi';
+import { emitJuiceFly, GameJuiceLayer } from './components/gameUi/GameJuice';
 import { InkSheet } from './components/modals/InkSheet';
 import type { StoryChapterId } from './data/mainQuest';
 import { cultivationGoal, gameAttention, pathRealm } from './engine/attentionEngine';
@@ -534,6 +535,7 @@ function GameApp() {
           </main>
 
           <QuestReceipts />
+          <GameJuiceLayer />
           {activeView === 'hub' && back && !sheet && <button className="ink-action hub-origin" onClick={back.restore}>返回{back.label}</button>}
           <span className="sr-only" role="status">{guide?.stepHint ?? guide?.hint}</span>
 
@@ -659,6 +661,7 @@ function QuestReceipts() {
   const [receipt, setReceipt] = useState('');
   useEffect(() => {
     if (step && useGameStore.getState().claimMainQuest(step.id)) {
+      emitJuiceFly({ kind: step.reward.kind === 'stones' ? 'stones' : 'qi', count: 6 });
       setReceipt(`${step.title} · 已得${questRewardLabel(step.reward)}`);
     }
   }, [step]);

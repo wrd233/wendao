@@ -56,7 +56,7 @@ describe('渡口 · 本世卷', () => {
     expect(view.highlights.length).toBeGreaterThanOrEqual(3);
     expect(view.highlights.length).toBeLessThanOrEqual(5);
     const ink = view.highlights.map(h => h.text).join('');
-    for (const fact of ['元婴出窍', '37', '幽冥万毒葫芦', '照溪门', '清玄', '松雪回澜']) expect(ink).toContain(fact);
+    for (const fact of ['元婴出窍', '37', '万毒葫芦', '照溪门', '清玄', '松雪回澜']) expect(ink).toContain(fact);
     expect(ink).not.toMatch(/98|90/);
     for (const named of [null, { life: 2, start: 1, year: 6 }, { life: 1, start: 5, year: 6 }, { life: 1, start: 1, year: 9 }])
       expect(ferryProjection(s, { ...page, named }).highlights).not.toContainEqual(expect.objectContaining({ key: 'meridian' }));
@@ -118,9 +118,9 @@ describe('渡口 · 三去向', () => {
     expect(s).toEqual(prev);
     expect(view.permanent).toEqual(['历世道果', '历世器谱', '已破试炼勋章', '《长生录》']);
     expect(view.carried).toHaveLength(4);
-    for (const name of ['幽冥万毒葫芦', '剑魄星核', '照妖铜鉴', '青莲地心火'])
+    for (const name of ['万毒葫芦', '剑道星核', '照妖铜镜', '青莲灵火'])
       expect(view.carried.join('')).toContain(name);
-    expect(view.world.join('')).toMatch(/清玄.*聚灵星轨阵盘/);
+    expect(view.world.join('')).toMatch(/清玄.*聚灵星阵盘/);
     expect(view.world.join('')).toContain('照溪门');
     expect(view.lost.join('')).not.toMatch(/幽冥万毒葫芦|聚灵星轨阵盘/);
     expect(view.balance).toBe(next.daoFruits);
@@ -153,7 +153,7 @@ describe('渡口 · 三去向', () => {
     s.lives = { ...book, students: [{ ...book.students[0],
       recipe: { id: 'qi_gathering_pill', name: '雨初歇', note: 'clear' } }] };
     const lines = ferryProjection(s).world;
-    expect(lines).toContain('临行留给清玄：聚灵星轨阵盘');
+    expect(lines).toContain('临行留给清玄：聚灵星阵盘');
     expect(lines).toContain('清玄已收下《雨初歇》');
     expect(lines.join('')).not.toMatch(/茶席|故园/);
   });

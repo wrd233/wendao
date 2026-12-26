@@ -30,7 +30,7 @@ export const OFFLINE_ECONOMY = {
   farmSeconds: 15,
   sweepShare: .75,
   farmShare: .25,
-  sideShare: .0225,
+  sideShare: .18,
   bazaarPriceScale: [1, 1.2, 1.7, 2.4, 4.5, 6.5, 9, 12, 17, 23, 31, 40],
   spiritRate: [.12, .28, .24, .32, .55, .8, 1.12, 1.55, 2.35, 3.4, 4.8, 7.2],
 } as const;

@@ -159,7 +159,7 @@ describe('仙途主线', () => {
     }
     expect(Object.values(state.mainQuest)).toEqual(Array(24).fill('claimed'));
     expect(mainQuestView(state)).toMatchObject({
-      step: { id: 'seal_pocket', volume: '卷六 · 洞天法则' }, route: { system: 'cave', anchor: 'pocket-prepare' },
+      step: { id: 'seal_pocket', volume: '卷六 · 袖珍洞天与法则' }, route: { system: 'cave', anchor: 'pocket-prepare' },
     });
   });
 });

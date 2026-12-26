@@ -9,6 +9,7 @@ import type { InkResult, InkSetup } from '../../engine/towerFusion'
 import { getPowerMode, PaintCadence, subscribePower } from '../../utils/powerProfile'
 import { formatNumber } from '../../utils/format'
 import { InkDialog } from '../modals/InkDialog'
+import { guardianPortraitAsset, propSpriteAsset } from '../../data/towerEcology'
 import { press } from '../towerControls/ControlDeck'
 import { ArenaClock } from './clock'
 import { DuelControls } from './DuelControls'
@@ -27,21 +28,30 @@ interface InkDuelProps {
   suspended: boolean
   stopped?: boolean
   initialHold?: boolean
+  visualRank?: number
+  shakeEnabled?: boolean
+  blitz?: boolean
   children?: ReactNode
 }
 
-function Vitality({ name, hp, max, shield, enemy, meter, children }: {
-  name: string; hp: number; max: number; shield?: number; enemy?: boolean
+function Vitality({ name, hp, max, shield, blueShield, blueShieldMax, enemy, meter, children }: {
+  name: string; hp: number; max: number; shield?: number; blueShield?: number; blueShieldMax?: number; enemy?: boolean
   meter: RefObject<HTMLDivElement | null>; children?: ReactNode
 }) {
   return <div className="ti-vital" data-enemy={!!enemy}>
     <div><strong>{name}</strong><span>{formatNumber(Math.ceil(hp))}<small> / {formatNumber(max)}</small>
+      {blueShieldMax ? <em className="ti-blue-num">盾 {formatNumber(blueShield ?? 0)}</em> : null}
       {shield ? <em>护 {formatNumber(shield)}</em> : null}</span></div>
     <div ref={meter} className="ti-line" role="meter" aria-label={name + '气血'} aria-valuemin={0}
       aria-valuemax={max} aria-valuenow={Math.min(max, Math.ceil(hp))}>
       <b aria-hidden="true" />
       <i aria-hidden="true" style={{ transform: 'scaleX(' + Math.max(0, Math.min(1, hp / max)) + ')' }} />
     </div>
+    {blueShieldMax ? (
+      <div className="ti-blue-bar" aria-label="护体真元蓝盾">
+        <i style={{ transform: 'scaleX(' + Math.max(0, Math.min(1, (blueShield ?? 0) / blueShieldMax)) + ')' }} />
+      </div>
+    ) : null}
     {children}
   </div>
 }
@@ -108,7 +118,15 @@ export function InkDuel(props: InkDuelProps) {
     }
     function paint() {
       if (document.hidden) return
-      brush.draw(battle, motion.matches, ink, alpha, getPowerMode())
+      brush.draw(
+        battle,
+        motion.matches,
+        ink,
+        alpha,
+        getPowerMode(),
+        callbacks.current.visualRank ?? 1,
+        callbacks.current.shakeEnabled ?? true,
+      )
       trail(self.current!, ink.actors[0].hp)
       trail(enemy.current!, ink.crowd)
       reflect(stage, battle)
@@ -124,7 +142,7 @@ export function InkDuel(props: InkDuelProps) {
       }
       queueInput(battle, input)
     }
-    const hands = bindHands(field, thumb, { blocked, send, pause: halt })
+    const hands = bindHands(field, thumb, { blocked, send, pause: halt, getCamera: () => brush.getCamera() })
     command.current = send
     pause.current = halt
 
@@ -186,7 +204,7 @@ export function InkDuel(props: InkDuelProps) {
         }
         hasBegun = true
       }
-      const sample = timer.sample(now, 1)
+      const sample = timer.sample(now, callbacks.current.blitz ? 1.8 : 1)
       alpha = sample.alpha
       const before = battle.mode, held = battle.hold, lines = battle.log.length
       for (let i = 0; i < sample.ticks && battle.status === 'running'; i++) {
@@ -254,13 +272,14 @@ export function InkDuel(props: InkDuelProps) {
   useLayoutEffect(() => wake.current(), [paused, props.suspended, stopped])
 
   return <div ref={host} className="ti-stage ink-enter" data-ink-duel="" data-paused={paused || props.suspended}
-    data-stopped={stopped} data-floor={setup.floor}
+    data-stopped={stopped} data-blitz={props.blitz || undefined} data-floor={setup.floor}
     data-enemy={setup.enemy.name} data-max-enemy-hp={setup.enemy.hp} data-form={setup.form} data-stance={setup.stance}>
     <div className="ti-paper" inert={stopped}>
       <canvas ref={canvas} data-ink="canvas" tabIndex={0}
         aria-label={'锁妖塔第' + setup.floor + '层，' + setup.enemy.name + '。左下摇杆移步，鼠标点地、右键择敌。方向键身法，Shift 极闪，E 化解，Q 战技，R 老祖神通。'} />
       <div className="ti-health">
-        <Vitality meter={self} name="自身" hp={hud.hp} max={setup.player.hp} shield={hud.shield}>
+        <Vitality meter={self} name="自身" hp={hud.hp} max={setup.player.hp} shield={hud.shield}
+          blueShield={hud.blueShield} blueShieldMax={hud.blueShieldMax}>
           {!stopped && (hud.waves > 1 || hud.momentum > 0) &&
             <SwordBreath momentum={hud.momentum} streak={hud.streak} />}
         </Vitality>
@@ -275,6 +294,28 @@ export function InkDuel(props: InkDuelProps) {
           {!stopped && hud.waves > 1 && <span className="ti-tide">妖潮 {hud.wave} / {hud.waves}</span>}
         </Vitality>
       </div>
+      {!stopped && hud.guardians.length > 0 && (
+        <div className="ti-squad-bar" aria-label="护道人战阵状态">
+          {hud.guardians.map((g) => (
+            <span key={g.id} className={`ti-guardian-pill ${!g.alive ? 'is-down' : ''}`} style={{ borderColor: g.color }}>
+              <img
+                src={g.alive ? guardianPortraitAsset(g.id, g.awakened) : propSpriteAsset('star_lantern')}
+                className="ti-gp-avatar"
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+              />
+              <span className="ti-gp-meta">
+                <em>{g.name}{!g.alive ? ' · 灯' : ''}</em>
+                <span className="ti-gp-bars">
+                  <i className="is-hp" style={{ transform: `scaleX(${Math.max(0, Math.min(1, g.hp / g.maxHp))})` }} />
+                  <i className="is-en" style={{ transform: `scaleX(${Math.max(0, Math.min(1, g.energy / 100))})` }} />
+                </span>
+              </span>
+            </span>
+          ))}
+        </div>
+      )}
       {!stopped && hud.beat.message && <div className="ti-cue" data-level={hud.beat.level}>{hud.beat.message}</div>}
       <DuelControls hud={hud} stick={stick} stopped={stopped || paused || props.suspended}
         send={input => command.current(input)} />

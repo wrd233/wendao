@@ -1,0 +1,27 @@
+/* 自托管经典手游质感中文字体子集（SIL OFL 1.1 · 离线可用）
+   - WendaoUI (500/700): 基于思源黑体精准定重（wght=530 / 730），模拟经典手游饱满黑体（暗底不发虚）
+   - WendaoDisplay (700): 基于思源宋体特粗定重（wght=820），专供牌匾、境界印、大标题使用 */
+
+@font-face {
+  font-family: 'WendaoUI';
+  src: url('../assets/fonts/wendao-ui-medium.woff2') format('woff2');
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'WendaoUI';
+  src: url('../assets/fonts/wendao-ui-bold.woff2') format('woff2');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'WendaoDisplay';
+  src: url('../assets/fonts/wendao-display-bold.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}

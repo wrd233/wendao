@@ -85,7 +85,7 @@ export function CloudSeat({ state, fill, gain, onMeditate, buttonRef, breath }: 
   const robe = rank < 4 ? 'linen' : rank < 8 ? 'crane' : rank < 11 ? 'crown' : 'snow';
   const percent = fill > 0 && fill < .01 ? '<1' : formatNumber(Math.floor(Math.min(1,fill)*100));
   return <button className="cloud-seat" ref={buttonRef} data-guide="dantian"
-    aria-label={`吐纳引气，增加 ${formatNumber(gain)} 灵气，气海 ${percent}%`}
+    aria-label={`打坐吐纳，增加 ${formatNumber(gain)} 灵气，气海 ${percent}%`}
     onClick={onMeditate}>
     <div className="summit-body" aria-hidden="true">
       <div className="summit-shadow"/>
@@ -118,6 +118,6 @@ export function CloudSeat({ state, fill, gain, onMeditate, buttonRef, breath }: 
         </g>)}
       </svg>}
     </div>
-    <span>吐纳引气 <b>{percent}%</b></span>
+    <span>打坐吐纳 <b>{percent}%</b></span>
   </button>;
 }

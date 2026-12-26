@@ -13,7 +13,7 @@ describe('lifelong optical contract (never awards a body)',()=>{
   }
  })
  it('fixes the three photographed shapes without changing species, slots, names or the ability to wear them',async()=>{
-  for(const [id,name,slot] of [['jiuxiao_armor','紫霄雷甲','armor'],['shennian_mask','神傀面','ornament'],['danhuo_robe','火浣霞衣','armor']]){
+  for(const [id,name,slot] of [['jiuxiao_armor','紫霄雷甲','armor'],['shennian_mask','剑傀面具','ornament'],['danhuo_robe','烈火法衣','armor']]){
    const ref={kind:'relic' as const,id:'relic_'+id},a=getLifetimeItemPlate(ref,16)!,b=getLifetimeItemPlate(ref,48)!
    expect(a).toMatchObject({fullName:name,nativeSlot:slot,layer:'micro',nameRequired:true,sheet:'23-optical'})
    if(id==='shennian_mask')expect(a.visualClass).toBe('face-mask');expect(b.layer).toBe('legacy');expect(b.sheet).toBe('22-or-older');expect(await loadLifetimePlate(a)).not.toEqual(await loadLifetimePlate(b))

@@ -9,6 +9,8 @@ export type ArenaMode = 'auto' | 'manual'
 export type ArenaInput =
   | ({ type: 'move' | 'point' | 'aim' } & Point)
   | { type: 'dash' | 'guard' | 'q' | 'art' }
+  | { type: 'starShift' | 'switchForm' }
+  | { type: 'order'; order: 'focus' | 'protect' }
   | { type: 'mode'; mode: ArenaMode }
   | { type: 'hold'; hold: boolean }
 export type RecordedInput = { tick: number; input: ArenaInput }
@@ -24,6 +26,7 @@ export type ArenaPlayer = Point & {
   ready: { dash: number; guard: number; q: number; art: number }
   facing: Point; move: Point; destination?: Point; aim?: Point
   lastMove: number; blows: number
+  lastAttackTick?: number; lastCastTick?: number
 }
 export type ArenaEnemy = Point & {
   id: number; name: string; role: '王' | '追' | '挡' | '射'; radius: number
@@ -32,6 +35,113 @@ export type ArenaEnemy = Point & {
   /** Only a gear-borne ink cloud can spread to another body. */
   mireUntil?: number; wave?: number
   markUntil: number; nextCast: number; sequence: number; erosionUntil?: number
+  /** 物理击退速度与冰冻/减速状态 */
+  kx?: number; ky?: number; slowUntil?: number
+  /** 锁妖塔 2.0 生态原型、妖王立绘 ID 与专属机制状态 */
+  archetype?: import('../../data/towerEcology').EnemyArchetypeId
+  bossId?: import('../../data/towerEcology').TowerBossId
+  visualScale?: number
+  facing?: number
+  flashUntil?: number
+  fuseUntil?: number
+  chargeDir?: Point
+  chargeUntil?: number
+  stunUntil?: number
+  abilityCd?: number
+  beamAngle?: number
+  beamUntil?: number
+  summoned?: boolean
+  lastAttackTick?: number
+  lastCastTick?: number
+}
+
+export type ArenaGuardian = Point & {
+  id: import('../../data/starGuardians').GuardianId
+  name: string
+  sigil: string
+  faction: import('../../data/starGuardians').GuardianFaction
+  role: import('../../data/starGuardians').GuardianRole
+  rank: number
+  guLevel: number
+  apertureCount: number
+  engraveLevel: number
+  isGuest: boolean
+  hp: number
+  maxHp: number
+  shield: number
+  maxShield: number
+  energy: number
+  alive: boolean
+  lanternTick: number
+  reviveProgress: number
+  facing: Point
+  cdBasic: number
+  cdSkill: number
+  color: string
+  accent: string
+  anchorDistance: number
+  attackRange: number
+  speedScale: number
+  basicInterval: number
+  skillCooldown: number
+  blocksProjectiles: boolean
+  specialUsed: boolean
+  firstBurstUsed: boolean
+  stacks: number
+  blockedShots: number
+  invulnUntil: number
+  lastHitTick: number
+  lastAttackTick?: number
+  lastCastTick?: number
+  moving?: boolean
+  history: Point[]
+}
+
+export type ArenaObstacle = Point & {
+  id: number
+  kind: 'pillar' | 'earth_wall' | 'spring'
+  radius: number
+  hp: number
+  maxHp: number
+  until: number
+  ownerId?: string
+  color: string
+}
+
+export type ArenaZone = Point & {
+  id: number
+  kind: 'heal_tree' | 'tornado' | 'black_hole' | 'frost' | 'star_chess' | 'time_slow' | 'quake'
+  radius: number
+  until: number
+  ownerId: string
+  color: string
+  power: number
+  swallowedShots: number
+}
+
+export type ArenaPickup = Point & {
+  id: number
+  kind: 'star_orb' | 'gold_drop'
+  until: number
+  power: number
+  color: string
+}
+
+export type ArenaTether = {
+  fromX: number; fromY: number; toX: number; toY: number; color: string
+}
+
+export type GuardianBanner = {
+  name: string; move: string; color: string; start: number; end: number; guardianId?: import('../../data/starGuardians').GuardianId
+}
+
+export type EnemyLink = {
+  fromX: number; fromY: number; toX: number; toY: number; color: string; kind: 'heal' | 'laser'
+}
+
+export type SpriteEcho = {
+  x: number; y: number; facing: number; start: number; until: number
+  kind: 'guardian' | 'enemy'; id: string; color: string; scale: number; awakened?: boolean
 }
 export type ArenaHazard = {
   source: number; shape: 'line' | 'circle' | 'cone'
@@ -105,4 +215,35 @@ export type ArenaState = {
   orbit?: { center: Point; until: number }
   pendingQ: PendingQ[]; nextPart: number
   windup?: { at: number; kind: BattlePart; origin: Point; aim: Point }
+  /** 大战场、元气骑士手感与星道护道人实时状态 */
+  guardians?: ArenaGuardian[]
+  obstacles?: ArenaObstacle[]
+  zones?: ArenaZone[]
+  pickups?: ArenaPickup[]
+  tethers?: ArenaTether[]
+  guardianBanners?: GuardianBanner[]
+  guardianOrder?: 'focus' | 'protect'
+  starShiftReady?: number
+  enemyLinks?: EnemyLink[]
+  spriteEchoes?: SpriteEcho[]
+  themeTitle?: string
+  themeSubtitle?: string
+  nextZoneId: number
+  blueShield?: number
+  blueShieldMax?: number
+  lastDamageTick?: number
+  breakInvulnUntil?: number
+  dashCharges?: number
+  dashRechargeTick?: number
+  hitstopTicks?: number
+  playerHistory?: Point[]
+  lastSwordSyncTick?: number
+  starBuffs?: {
+    fengSongUntil?: number
+    fengBiasUntil?: number
+    baiFrostUntil?: number
+    hongTimeUntil?: number
+    orbHasteUntil?: number
+    heiRampageUntil?: number
+  }
 }

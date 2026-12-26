@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type KeyboardEvent } from 'react';
-import { Moon, ScrollText, Sparkles, Sword, Leaf } from 'lucide-react';
+import { Moon, ScrollText, Sword, Leaf } from 'lucide-react';
+import { CuratedStarIcon, SpiritStoneIcon } from '../visuals/GameIcons';
 import { useShallow } from 'zustand/react/shallow';
 import { SAVE_KEY } from '../../saveKey';
 import { marketDisclosure } from '../../engine/craftDisclosure';
@@ -34,27 +35,18 @@ const STOPS = [
 ] as const;
 type MarketMode = typeof STOPS[number]['id'];
 
-function SpiritStoneIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true" className="hall-stone-svg">
-      <polygon points="10,1.5 17,7.5 10,18.5 3,7.5" fill="rgba(229,185,92,0.2)" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M3.5 7.5H16.5M10 1.5L7.4 7.5L10 18.5L12.6 7.5Z" stroke="currentColor" strokeWidth="1.15" strokeLinejoin="round" opacity="0.78" />
-    </svg>
-  );
-}
-
 function Purse({ seeking }: { seeking: boolean }) {
   const stones = useWorldStore(s => s.spiritStones);
   const tokens = useWorldStore(s => s.immortalSeekTokens);
   const picks = useWorldStore(s => s.pendingCuratedPick ? 1 + s.queuedCuratedPicks.length : 0);
   const { openSheet } = useSceneUi();
   return <>
-    <span className="hall-stones num-tabular" title={`灵石 ${Math.floor(stones)}`}>
-      <SpiritStoneIcon size={15} />{formatNumber(stones)} 灵石
+    <span className="hall-stones num-tabular" data-hud-target="stones" aria-label={`灵石 ${formatNumber(stones)}`} title={`灵石 ${Math.floor(stones)}`}>
+      <SpiritStoneIcon size={15} />{formatNumber(stones)}
     </span>
     {seeking && tokens > 0 && <span className="hall-tokens num-tabular"><ScrollText size={14} aria-hidden />寻仙令 {formatNumber(tokens)}</span>}
     {picks > 0 && <button type="button" className="ink-action hall-picks" onClick={() => openSheet('shell:curated')}>
-      <Sparkles size={13} aria-hidden />择宝 ×{picks}
+      <CuratedStarIcon size={15} />择宝 ×{picks}
     </button>}
   </>;
 }
@@ -84,7 +76,8 @@ function MarketHall() {
     } catch { return; }
   }, []);
   const gates = useWorldStore(useShallow(s => marketDisclosure(s, { history: played, tab: mode, guide: guide?.anchor, sheet })));
-  const stops = STOPS.filter(({ id }) => id === 'common' || gates[id]);
+  // 方案 A：原「问剑寻宝」已退役并由星道「请星台」全面接管，仙坊专注常市、鬼市与雅集
+  const stops = STOPS.filter(({ id }) => id === 'common' || (id !== 'seeking' && gates[id]));
 
   // Route changes are arrivals, not a permanent lock: the guide can stay up
   // while we switch tabs or finish a draw with the very last token.

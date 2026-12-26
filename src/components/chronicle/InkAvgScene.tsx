@@ -1,5 +1,6 @@
 import { type ReactNode, memo, useEffect, useId, useState } from 'react';
-import type { TiandaoBeat, TiandaoMood } from '../../engine/chronicle/tiandaoSchema';
+import type { TiandaoMood } from '../../engine/chronicle/tiandaoSchema';
+import type { StoryBeat } from '../../data/storyScript';
 import { castAt, mirrorInk, portraitFile } from './InkAvgBlocking';
 import { Brazier } from './TiandaoVignette';
 
@@ -107,7 +108,7 @@ function Player({ actor }: { actor: ReturnType<typeof castAt>[number] }) {
 }
 
 export const InkAvgScene = memo(function InkAvgScene({ beats, index, mood, setting, landscapeArt }: {
-  beats: readonly TiandaoBeat[]; index: number; mood: TiandaoMood; setting?: 'gate' | 'mountain'; landscapeArt?: ReactNode;
+  beats: readonly StoryBeat[]; index: number; mood: TiandaoMood; setting?: 'gate' | 'mountain'; landscapeArt?: ReactNode;
 }) {
   const cast = castAt(beats, index);
   const count = cast.filter(x => x.visible).length;

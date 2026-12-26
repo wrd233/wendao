@@ -20,6 +20,7 @@ import { readGrowthBattle } from '../engine/natalCraft/growth/battle';
 import { eligibleRecoveries27, readRecovery27, recoverBattle27 } from '../engine/battleRewards/recovery27';
 import { towerEssence } from '../engine/lawEngine';
 import { computeDerivedStats } from '../engine/modifierEngine';
+import { readStarGuardians, towerGuardianMilestoneRewards } from '../engine/starGuardians/engine';
 import { applyTowerClue, type TowerClue } from '../engine/exploration/pool';
 import {
   autoHordeSetup, autoSetup, inkForms, inkMedicine, makeHordeSetup, openInkFloor, type InkCarry, type InkSetup, type InkResult, type TowerPlan,
@@ -354,6 +355,36 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
         }
       }
       for (const id of verified.lawWitnesses ?? []) evidence.attestLaw(id);
+      // 星道护道人首战实证 + 推塔 5/15 层脉冲请星资粮 + 商道客卿单局结算
+      if (won || setup.starSquad?.members.some((m) => m.isGuest)) {
+        const sgNow = readStarGuardians(draft);
+        const pulse = won && frontier ? towerGuardianMilestoneRewards(state[K_bestTowerWave], draft[K_bestTowerWave]) : null;
+        const usedGuardians = won && !!setup.starSquad?.members.length;
+        const clearGuest = !!sgNow.merchantGuestId && setup.starSquad?.members.some((m) => m.isGuest);
+        const hasPulse = !!pulse && (pulse.tokens > 0 || pulse.factionTickets > 0 || pulse.starJade > 0 ||
+          pulse.guMortal > 0 || pulse.guImmortal > 0 || pulse.guVenerable > 0);
+        if (hasPulse || (usedGuardians && !sgNow.firstBattleCleared) || clearGuest) {
+          const mat = { ...sgNow.materials };
+          if (pulse) {
+            mat.factionTickets += pulse.factionTickets;
+            mat.starJade += pulse.starJade;
+            mat.guMortal += pulse.guMortal;
+            mat.guImmortal += pulse.guImmortal;
+            mat.guVenerable += pulse.guVenerable;
+            mat.sandCyan += pulse.sandCyan;
+            mat.sandViolet += pulse.sandViolet;
+          }
+          apply({
+            ...(pulse?.tokens ? { immortalSeekTokens: draft.immortalSeekTokens + pulse.tokens } : {}),
+            starGuardians: {
+              ...sgNow,
+              ...(usedGuardians ? { firstBattleCleared: true } : {}),
+              ...(clearGuest ? { merchantGuestId: null } : {}),
+              materials: mat,
+            },
+          });
+        }
+      }
       // Never publish an overfull/undecodable final parcel, including the last mastery witness.
       if(combatPatch[K_relicLifetime]&&!validLifetime23(draft))return false;
       if(!commit(combatPatch))return false;

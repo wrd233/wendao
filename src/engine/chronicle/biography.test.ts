@@ -73,7 +73,7 @@ describe('长生录 · 只记亲历与已知', () => {
     const s = firstLife();
     const before = serializeSave(s, 4);
     const first = openBook(s);
-    expect(first.pages[0].paragraphs.join('')).toMatch(/清玄.*青云御剑诀.*折云霜锋.*松下雪/);
+    expect(first.pages[0].paragraphs.join('')).toMatch(/清玄.*青云御剑诀.*冰霜流云剑.*松下雪/);
     expect(serializeSave(s, 4)).toBe(before);
     const next = reborn(s);
     expect(openBook(next).pages[1].paragraphs.join('')).not.toMatch(/自拟|清玄/);
@@ -83,8 +83,8 @@ describe('长生录 · 只记亲历与已知', () => {
     const seen = openBook(met);
     expect(seen.pages[0].postscript).toMatch(/后记.*清玄/);
     expect(seen.pages[1].paragraphs.join('')).not.toContain('学来');
-    expect(seen.objects.find(p => p.title === '折云霜锋')).toMatchObject({
-      life: 1, year: 1, laterLife: 2, later: expect.stringContaining('霆鸣'),
+    expect(seen.objects.find(p => p.title === '冰霜流云剑')).toMatchObject({
+      life: 1, year: 1, laterLife: 2, later: expect.stringContaining('暴击落雷'),
     });
     expect(seen.lands.find(p => p.title === es.place)?.later).toMatch(/三十八年.*六十二年/);
     const learned = doIt(met, { type: 'learn', id: es.id });
@@ -131,7 +131,7 @@ describe('长生录 · 只记亲历与已知', () => {
     expect(lines).toContain(note.voice);
     expect(lines).toContain(note.place);
     expect(lines).not.toContain('青石下');
-    expect(read.objects.slice(0,2).map(g => g.title)).toEqual(['折云霜锋','流莹丝剑']);
+    expect(read.objects.slice(0,2).map(g => g.title)).toEqual(['冰霜流云剑','流光细剑']);
     expect(read.objects[0].text).toMatch(/来处未记.*清玄/);
     expect(read.objects[1].later).toContain('北崖故居');
     expect(read.pages[1].period).toBe('六十二年');

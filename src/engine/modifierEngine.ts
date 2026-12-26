@@ -126,7 +126,19 @@ export function computeDerivedStats(
     (hasStarCore(state, 'set_core') ? .15 * activatedBonuses : 0);
   const starMight = 1 + boundedIncrease(tianfu - 1, .55);
   const swordEffects = swordCombat(state, sets);
-  const damageMore = starMight * sealMight * sinkMight * swordEffects.layer * (1 + maturity.edge);
+  const caveUpgrades = state.caveGrid.reduce(
+    (sum, row) => sum + row.reduce((acc, cell) => acc + (cell.buildingId ? Math_max(0, (cell.level ?? 1) - 1) : 0), 0),
+    0,
+  );
+  const caveDepth = caveUpgrades + (state.pocketCores?.length ?? 0) * 4 + (state.leylineLevel ?? 0) * 1.5;
+  const caveProjection = caveEval.hasFiveElementCycle
+    ? 1.06 + .04 * hyperbolic(caveEval[K_totalQiPerSec], 260) + .02 * Math_min(4, active.size) + .45 * hyperbolic(caveDepth, 16)
+    : active.size >= 2
+      ? 1 + .05 * hyperbolic(caveEval[K_totalQiPerSec], 220) + .02 * Math_min(4, active.size) + .24 * hyperbolic(caveDepth, 16)
+      : caveDepth > 0
+        ? 1 + .18 * hyperbolic(caveDepth, 16)
+        : 1;
+  const damageMore = starMight * sealMight * sinkMight * swordEffects.layer * (1 + maturity.edge) * maturity.starLayer * caveProjection;
   const dual = hasStarCore(state, 'dual_core');
   const qiPerSec = computeStat(V_qiPerSec, modifiers) * qiPower[K_effects].qiRateMultiplier * (star('gouchen') ? 1.25 : 1);
 
@@ -177,7 +189,9 @@ export function computeDerivedStats(
   const natalSpirit = natalSpiritCombat(state);
   const relativeLayer = (stat: 'poisonDamageMultiplier' | 'thunderDamageMultiplier', bridge: number) => {
     const layer = statLayers(stat, modifiers, 0, bridge);
-    return { ...layer, [K_result]: 1 + boundedIncrease(layer[K_result] - 1, 1.35) };
+    const excess = Math_max(0, layer[K_result] - 1);
+    const tail = excess > 3.2 ? .42 * softcap(excess - 3.2, 1.8, .62) : 0;
+    return { ...layer, [K_result]: 1 + boundedIncrease(excess, 1.35) + tail };
   };
   const combatLayers = {
     [K_sword]: statLayers(V_swordDamage, modifiers, 0, swordDao[K_effects].swordDamageMultiplier * (resonance + temperedMight - 1) *

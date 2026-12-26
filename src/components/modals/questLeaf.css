@@ -261,7 +261,341 @@
   padding-top: 2px;
 }
 
+/* 十二章主线：碎天残纪寓言、三幕剧场入口、道心账本与先贤星影机缘 */
+.story-fable-card {
+  margin: 8px 0;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border-left: 2px solid rgba(229, 185, 92, 0.55);
+  background: rgba(11, 16, 22, 0.68);
+  display: grid;
+  gap: 4px;
+}
+
+.story-fable-eyebrow {
+  font: 500 11.5px var(--font-display);
+  letter-spacing: 0.12em;
+  color: #d9be83;
+}
+
+.story-fable-card p {
+  margin: 0;
+  color: #ede4cf;
+  font-size: 0.9rem;
+  line-height: 1.58;
+}
+
+.story-fable-card small {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+}
+
+.story-act-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.story-act-btn {
+  min-height: 52px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(229, 185, 92, 0.22);
+  background: rgba(20, 27, 35, 0.85);
+  color: var(--ink-text);
+  text-align: left;
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.story-act-btn:hover:not(:disabled) {
+  border-color: var(--ink-gold);
+  background: rgba(229, 185, 92, 0.12);
+}
+
+.story-act-btn.is-unread {
+  border-color: rgba(229, 185, 92, 0.72);
+  background: linear-gradient(145deg, rgba(229, 185, 92, 0.16), rgba(18, 25, 32, 0.92));
+}
+
+.story-act-btn.is-seen {
+  border-color: rgba(111, 216, 180, 0.34);
+}
+
+.story-act-btn:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+.story-act-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+  color: #cbb88f;
+  white-space: nowrap;
+}
+
+.story-act-btn.is-unread .story-act-head {
+  color: #f8dd9b;
+}
+
+.story-act-pill {
+  font-style: normal;
+  font-size: 10px;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(111, 216, 180, 0.14);
+  border: 1px solid rgba(111, 216, 180, 0.34);
+  color: #93e4ca;
+}
+
+.story-act-pill.is-new {
+  background: rgba(229, 185, 92, 0.22);
+  border-color: rgba(229, 185, 92, 0.6);
+  color: #ffe2a4;
+}
+
+.story-act-btn b {
+  font: 500 13px/1.35 var(--font-display);
+  color: #f3ead4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.story-axis-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 9px;
+  margin: 6px 0;
+  border-radius: 7px;
+  background: rgba(10, 15, 20, 0.72);
+  border: 1px solid rgba(111, 216, 180, 0.2);
+  font-size: 0.8rem;
+}
+
+.story-axis-bar span {
+  color: #8ee0c6;
+  font-weight: 600;
+}
+
+.story-axis-bar small {
+  color: var(--ink-muted);
+}
+
+.story-climax-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(229, 185, 92, 0.45);
+  background: rgba(229, 185, 92, 0.09);
+}
+
+.story-climax-callout strong {
+  display: block;
+  color: #f7dfa5;
+  font: 600 0.95rem var(--font-display);
+}
+
+.story-climax-callout small {
+  color: var(--ink-soft);
+}
+
+.story-choice-hint {
+  color: var(--ink-soft);
+  margin: 2px 0 4px;
+}
+
+.story-mechanic-tag {
+  display: block;
+  color: #8fe0c6;
+  font-size: 0.8rem;
+  margin: 2px 0;
+}
+
+.story-duel-mechanic {
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(111, 216, 180, 0.3);
+  background: rgba(14, 24, 29, 0.72);
+  margin: 8px 0;
+}
+
+.story-duel-mechanic strong {
+  display: block;
+  color: #93e4ca;
+  font: 600 0.92rem var(--font-display);
+  margin-bottom: 3px;
+}
+
+.story-duel-mechanic p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.story-side-wrap {
+  display: grid;
+  gap: 14px;
+}
+
+.sage-echo-section {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(229, 185, 92, 0.22);
+  background: rgba(16, 22, 30, 0.82);
+  display: grid;
+  gap: 10px;
+}
+
+.sage-echo-head {
+  display: grid;
+  gap: 3px;
+}
+
+.sage-echo-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #f5db9c;
+  font: 600 1rem var(--font-display);
+}
+
+.sage-echo-head small {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+.sage-echo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.sage-echo-card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(229, 185, 92, 0.14);
+  background: rgba(11, 16, 22, 0.74);
+}
+
+.sage-echo-card.is-ready {
+  border-color: rgba(229, 185, 92, 0.56);
+  background: linear-gradient(125deg, rgba(229, 185, 92, 0.12), rgba(11, 16, 22, 0.86));
+}
+
+.sage-echo-card.is-locked {
+  opacity: 0.62;
+}
+
+.sage-echo-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid rgba(229, 185, 92, 0.32);
+  background: #0b1318;
+}
+
+.sage-echo-body {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.sage-echo-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.sage-echo-title strong {
+  color: #f3e6c8;
+  font: 600 0.95rem var(--font-display);
+}
+
+.sage-echo-title small {
+  color: #93c9be;
+  font-size: 0.78rem;
+}
+
+.sage-echo-body p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.sage-echo-picked {
+  color: #8ee0c6;
+  font-size: 0.76rem;
+}
+
+.sage-echo-lock {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  padding: 0 8px;
+}
+
+.story-theatre-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.ink-avg .td-answered .story-theatre-actions button {
+  margin-top: 0;
+  border-radius: 6px;
+}
+
+.ink-avg .td-answered .story-theatre-actions button[data-story='duel'] {
+  border-color: #e2bd74;
+  background: linear-gradient(135deg, #4b381b, #263c35);
+  color: #ffefc4;
+  font-weight: 600;
+}
+
 @media (max-width: 600px) {
+  .story-act-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .story-climax-callout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sage-echo-card {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+  .sage-echo-card > :last-child {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+  .sage-echo-avatar {
+    width: 42px;
+    height: 42px;
+  }
   .quest-tabs.ui-tabs button {
     font-size: 13px;
   }

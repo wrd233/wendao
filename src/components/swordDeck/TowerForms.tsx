@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import { weaponSpriteAsset } from '../../data/towerEcology';
 import { COMBAT_FORMS } from '../../engine/combat/combatForm';
 import { swordForms, swordSeals } from '../../engine/swordDeck/equipment';
 import { inkForms, type TowerPlan } from '../../engine/towerFusion';
@@ -7,18 +8,8 @@ import { BATTLE_MOVES } from '../../engine/towerInk/moves';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { ARTS, FORMS, STANCES, artName } from '../panels/tower/approach';
 
-const strokes = {
-  sword: 'M8 32L13 27M8 21L20 33M13 24L28 7L35 5L33 12L16 27ZM17 24L29 12',
-  blade: 'M7 33L15 25M8 20L19 31M12 23Q24 13 31 4L35 16Q24 26 17 28ZM18 23Q25 20 31 14',
-  thunder: 'M22 4C9 3 5 15 7 21M29 9Q39 17 32 27M25 6L10 23L19 22L15 36L31 16L22 17Z',
-  gu: 'M20 10C10 1 2 8 6 15Q9 21 17 20Q6 23 9 32Q16 35 20 25Q24 35 31 32Q34 23 23 20Q31 21 34 15C38 8 30 1 20 10ZM20 10V27M18 6L16 3M22 6L24 3',
-  star: 'M20 6C36 6 41 27 24 34C10 39 1 21 7 15M8 12L28 27L28 9L8 25ZM20 13L22 18L27 20L22 22L20 27L18 22L13 20L18 18Z',
-};
-
 function ArtMark({ form }: {form: TowerPlan['form']}) {
-  return <svg viewBox="0 0 40 40" aria-hidden="true" className="vt-mark">
-    <path d={strokes[form]} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>;
+  return <img src={weaponSpriteAsset(form)} alt="" aria-hidden="true" draggable={false} className="vt-mark" style={{ objectFit: 'contain' }} />;
 }
 
 function Rhythm({ plan }: {plan: TowerPlan}) {

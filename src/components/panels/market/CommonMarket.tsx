@@ -1,4 +1,5 @@
-import { RefreshCw, Sparkles } from 'lucide-react';
+import { CuratedStarIcon, RefreshWheelIcon, SpiritStoneIcon } from '../../visuals/GameIcons';
+import { emitJuiceFly } from '../../gameUi/GameJuice';
 import { inkSynth } from '../../../audio/inkSynth';
 import { BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_COUNT, CURIO_RESERVATIONS, ODDITY_SLOT_INDEX, TECHNIQUE_SCROLLS_REQUIRED, type BazaarProduct } from '../../../data/bazaar';
 import type { CurioId } from '../../../data/curios';
@@ -57,12 +58,7 @@ function shelfEffect(product: BazaarProduct, slot: BazaarSlot, state: GameState)
 }
 
 function SpiritStoneMark() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="hall-stone-svg">
-      <polygon points="10,1.5 17,7.5 10,18.5 3,7.5" fill="rgba(229,185,92,0.22)" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M3.5 7.5H16.5M10 1.5L7.4 7.5L10 18.5L12.6 7.5Z" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round" opacity="0.78" />
-    </svg>
-  );
+  return <SpiritStoneIcon size={15} className="hall-stone-svg" />;
 }
 
 function BrassLock({ closed }: { closed: boolean }) {
@@ -125,6 +121,7 @@ export function CommonMarket() {
   function buy() {
     if (!state.buyBazaarSlot(activeSlotIndex)) return;
     inkSynth.playChime(3);
+    emitJuiceFly({ kind: 'stones', count: 5 });
     if (!state.pendingCuratedPick && useWorldStore.getState().pendingCuratedPick) openSheet('shell:curated');
     else closeSheet();
   }
@@ -133,10 +130,13 @@ export function CommonMarket() {
     <div className="hall-common">
       <div className="hall-wood" data-local-scroll>
         <div className="hall-offers">
-          <header className="hall-stall">
-            <div>
-              <h3 aria-live="polite">留货 <CraftCueText kind="number">{locked}/{limit}</CraftCueText></h3>
-              <p>点物细看</p>
+          <header className="market-keeper-banner">
+            <div className="market-keeper-avatar" aria-hidden="true">
+              <img src="/art/portraits/lantern-keeper.webp" alt="" loading="lazy" />
+            </div>
+            <div className="market-keeper-copy">
+              <strong aria-live="polite">掌灯仙商 · 留货 <CraftCueText kind="number">{locked}/{limit}</CraftCueText></strong>
+              <p>{oddity && !oddity.sold ? '今日柜上有稀世奇货，手慢无踪。' : '点物细看验明成色，心仪可先落印留宝。'}</p>
             </div>
             <WishSeal />
           </header>
@@ -193,13 +193,13 @@ export function CommonMarket() {
           <footer className="hall-dock">
             <button type="button" data-market-reroll="stones" className="ink-primary"
               disabled={allLocked || state.spiritStones < stoneRerollCost} onClick={() => reroll('stones')}>
-              <RefreshCw size={15} aria-hidden />{stoneRerollCost > 0 ? `灵石刷新 · ${formatNumber(stoneRerollCost)}`
+              <RefreshWheelIcon size={16} />{stoneRerollCost > 0 ? `灵石刷新 · ${formatNumber(stoneRerollCost)}`
                 : bazaar.freeRerolls > 1 ? `免费刷新 ×${bazaar.freeRerolls}` : '免费刷新'}
             </button>
             {spiritRerollCost > 0 && (
               <button type="button" data-market-reroll="spirit" className="ink-action"
                 disabled={allLocked || state.spirit < spiritRerollCost} onClick={() => reroll('spirit')}>
-                <Sparkles size={15} aria-hidden />神识刷新 · {formatNumber(spiritRerollCost)}
+                <CuratedStarIcon size={16} />神识刷新 · {formatNumber(spiritRerollCost)}
               </button>
             )}
             {curioSynthesisUnlocked(state)

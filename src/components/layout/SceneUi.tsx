@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, createContext, useContext, type ReactNode } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ReturnMountainIcon } from '../visuals/GameIcons';
 import { isSceneIntroId } from '../../data/systems';
 import { SINGULARITIES } from '../../data/singularities';
 import type { QuestRoute } from '../../engine/questEngine';
@@ -77,7 +77,7 @@ function SceneBackdrop({ variant }: { variant: SystemId | 'ascension' }) {
 function ReturnHome({ onBack }: { onBack: () => void }) {
   return (
     <button type="button" className="scene-back-btn" onClick={onBack} aria-label="返回仙山全景画卷">
-      <ArrowLeft size={15} aria-hidden="true" />
+      <ReturnMountainIcon size={16} />
       <span>归山</span>
     </button>
   );

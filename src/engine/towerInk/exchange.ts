@@ -1,6 +1,8 @@
 import { Math_PI, Math_abs, Math_atan2, Math_cos, Math_floor, Math_max, Math_min, Math_round, Math_sin } from '../../data/natalCraft/builtinRules';
 import { K_actual, K_attack, K_charge, K_charge12, K_config, K_damage, K_dashUntil, K_derived, K_description, K_effects, K_enemies, K_enemy, K_execution, K_filter, K_floor, K_formTraits, K_guard, K_guardUntil, K_hazards, K_includes, K_intentStacks, K_lastHit, K_lastMove, K_length, K_manual, K_maxHp, K_mechanisms, K_mireUntil, K_moments, K_nextCast, K_openUntil, K_origin, K_perfectSpent, K_phase, K_player, K_poise, K_poisonBurst, K_radius, K_reflux, K_retaliation, K_setup, K_shape, K_shield, K_slice, K_source, K_spawnTick, K_stance, K_stars, K_start, K_style, K_tally, K_target, K_thunder, K_venom, K_venomUntil, K_witnesses, V_guard, V_manual, V_poison, V_sword, V_thunder } from '../../data/natalCraft/compactKeys';
-import { active, distance, extra, inLane, offset, toward, EPS, nearest, point, primary, touches } from './geometry'
+import { active, arenaHalfX, arenaHalfY, distance, extra, inLane, offset, toward, EPS, nearest, point, primary, touches } from './geometry'
+import { guardianDamageMitigation, onPlayerCritSync, onPlayerGraze, tryGuardianSavePlayer } from './guardians'
+import { ecologyDamageMultiplier, onEcologyEnemyDefeated } from './ecology'
 import { resonance } from './resonance'
 import { fallen } from './tide'
 import { domainPhase, NEUTRAL } from './phases'
@@ -85,13 +87,31 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   const raw = hit.absolute ?? base * percent / 100
   const ward = hit.divine ? 1 : 1 - enemy.defense
   const erosion = (e.erosionUntil ?? 0) > tick ? 1.35 : 1
-  const magnitude = hit.settled ? raw : raw * weight / 100 * phase.percent / 100 * (open ? 1.25 : 1) * ward * erosion
+  const ecoMult = ecologyDamageMultiplier(s, e)
+  const magnitude = hit.settled ? raw : raw * weight / 100 * phase.percent / 100 * (open ? 1.25 : 1) * ward * erosion * ecoMult
     * (critical ? player.critDamage : 1) * (opening ? (stars?.firstStrike ?? 1) * (setup.openingStrike ?? 1) : 1)
   const execute = hit.divine ? gear?.executeUltimate : gear?.[K_execution]
   const damage = execute && e.hp <= e[K_maxHp] * execute ? e.hp : rounded(magnitude)
   const actual = Math_min(e.hp, damage)
+  const beforeHp = e.hp
   e.hp = remainder(e.hp, actual)
   if (actual > 0) {
+    e.flashUntil = tick + 8
+    if (!hit[K_derived]) {
+      if (hit.divine || q) p.lastCastTick = tick
+      else p.lastAttackTick = tick
+    }
+    // 贴脸防蹭血物理击退（仅推开冲脸怪，不把中距离怪推出范围技）与精英/妖王分级微顿帧
+    if (!hit[K_derived] && s[K_setup].wideArena && e.role !== '王' && e.hp > 0 && distance(p, e) < 1.55) {
+      const push = toward(p, e)
+      const force = s[K_config].form === '斩岳' ? 0.14 : 0.05
+      e.kx = (e.kx ?? 0) + push.x * force
+      e.ky = (e.ky ?? 0) + push.y * force
+    }
+    if (!hit[K_derived] && (e.role === '王' || e.role === '挡') && (critical || hit.divine)) {
+      s.hitstopTicks = Math_max(s.hitstopTicks ?? 0, hit.divine ? 4 : 3)
+    }
+    if (critical && !hit[K_derived]) onPlayerCritSync(s, e)
     tally[K_lastHit] = kind
     if (hit.divine) moments.add('ultimate')
     if (hit.divine && stars?.ultimatePower || ['破军剑雨', '星雷', '赤锋'][K_includes](kind) || stars?.formationPower) moments.add('star')
@@ -146,6 +166,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
     }
     moments.add('break')
   }
+  if (beforeHp > 0 && e.hp === 0) onEcologyEnemyDefeated(s, e)
   if (e.hp === 0 || (broken && e.role !== '王')) s[K_hazards] = s[K_hazards][K_filter](h => h[K_source] !== e.id)
   const result = record(s, kind, kind + ' · ' + e.name, {
     [K_target]: e.id, [K_damage]: damage, [K_actual]: actual, [K_poise]: poise, [K_phase]: open ? '空门' : phase.name, broken, q, critical,
@@ -206,9 +227,15 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
 function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number, kind:'hazard'|'shot'='hazard') {
   const p = s[K_player], { lawRules, [K_player]: player, gear, [K_formTraits]: formTraits } = s[K_setup]
   if (p.hp <= 0 || e.hp <= 0) return
+  if (s.tick < (s.breakInvulnUntil ?? 0)) return
   if (s.tick < p[K_dashUntil] || rhythm(s, 'dodge', player.dodge)) {
-    s[K_tally].dodges++
-    record(s, '闪避', '避过' + name, { [K_source]: e.id, [K_phase]: '避' })
+    if (s.tick < p[K_dashUntil] && s[K_setup].wideArena && !p[K_perfectSpent]) {
+      p[K_perfectSpent] = true
+      onPlayerGraze(s, p)
+    } else {
+      s[K_tally].dodges++
+      record(s, '闪避', '避过' + name, { [K_source]: e.id, [K_phase]: '避' })
+    }
     return
   }
   p.blows++
@@ -218,9 +245,43 @@ function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number, kind
       ? formTraits?.melee[K_guard] ?? .08 : 0
   const ward = 1 - player.defense
   const guard = s.mountainGuard && s.tick < s.mountainGuard.until ? s.mountainGuard : undefined
-  const damage = rounded(power * ward * (1 - intercept) * (guard ? .65 : 1))
-  const absorbed = Math_min(p[K_shield], damage)
-  const actual = Math_min(p.hp, remainder(damage, absorbed))
+  const starMit = guardianDamageMitigation(s)
+  let damage = rounded(power * ward * (1 - intercept) * (guard ? .65 : 1) * starMit)
+  // 陆畏因 30 级仙蛊：单次超 25% 血量重击削半转由石壁硬扛
+  const lu30 = s.guardians?.find((g) => g.alive && g.id === 'lu_weiyin' && g.guLevel >= 30)
+  if (lu30 && damage >= p[K_maxHp] * 0.25) {
+    damage = rounded(damage * 0.5)
+    const wall = s.obstacles?.find((o) => o.kind === 'earth_wall' && o.hp > 0)
+    if (wall) wall.hp = Math_max(0, wall.hp - 1)
+  }
+  // 脉道映星：全队护盾分摊重击
+  if (s[K_setup].starSquad?.reflections.includes('meridian') && s.guardians?.length && damage > 0) {
+    const alive = s.guardians.filter((g) => g.alive && g.shield > 0)
+    if (alive.length) {
+      const share = Math_min(damage * 0.35, alive.reduce((sum, g) => sum + g.shield, 0))
+      const each = share / alive.length
+      for (const g of alive) g.shield = Math_max(0, g.shield - each)
+      damage = rounded(Math_max(0, damage - share))
+    }
+  }
+  // 元气骑士双层蓝盾优先吸收（保留 damage 原值用于日志与反震，仅减少穿透后的 actual）
+  s.lastDamageTick = s.tick
+  let afterBlue = damage
+  let blueAbs = 0
+  if (s[K_setup].wideArena && (s.blueShield ?? 0) > 0 && afterBlue > 0) {
+    const blueBefore = s.blueShield ?? 0
+    blueAbs = Math_min(blueBefore, afterBlue)
+    s.blueShield = remainder(blueBefore, blueAbs)
+    afterBlue = remainder(afterBlue, blueAbs)
+    if (blueBefore > 0 && s.blueShield === 0) {
+      s.breakInvulnUntil = s.tick + 54
+      if (kind === 'shot') afterBlue = 0
+      record(s, '破盾', '护体真元震碎 · 暂获无敌', { [K_source]: e.id, [K_phase]: '护' })
+    }
+  }
+  const absorbed = Math_min(p[K_shield], afterBlue)
+  const actual = Math_min(p.hp, remainder(afterBlue, absorbed))
+  const totalAbsorbed = absorbed + blueAbs
   // The very same fallback predicates decide an actual fatal hit and a counterfactual one.
   const toll=lawRules?.lifeGuardCharge??0, canPay=toll&&!s.guardUsed&&p.charge>=toll
   const revive=s.revived?0:s.setup.revive
@@ -241,9 +302,11 @@ function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number, kind
   p.hp = remainder(p.hp, actual)
   s[K_tally][K_lastMove] = name
   cue(s, '来', e, p, .6, 18)
-  record(s, '来', name, { [K_source]: e.id, [K_damage]: damage, [K_actual]: actual, [K_phase]: absorbed ? '护' : intercept ? '截' : '中' })
+  record(s, '来', name, { [K_source]: e.id, [K_damage]: damage, [K_actual]: actual, [K_phase]: totalAbsorbed ? '护' : intercept ? '截' : '中' })
   if (p.hp === 0) {
-    if (canPay) {
+    if (tryGuardianSavePlayer(s)) {
+      // 护道人替死/时光回溯成功
+    } else if (canPay) {
       gainCharge(s, -toll)
       s.guardUsed = true
       s[K_witnesses].add('life_guard')
@@ -328,12 +391,20 @@ export function receive(s: ArenaState, previous: Point) {
     takeHit(s, e, h.name, power)
   }
   if (!s.shots[K_length]) return
+  const bulletSlow = ((s.starBuffs?.hongTimeUntil ?? 0) > s.tick || (s.starBuffs?.baiFrostUntil ?? 0) > s.tick) ? 0.22 : 1
+  const baiShatter = (s.starBuffs?.baiFrostUntil ?? 0) > s.tick && s.guardians?.some((g) => g.alive && g.id === 'bai_ningbing' && g.guLevel >= 10)
+  const hx = arenaHalfX(s) + 1, hy = arenaHalfY(s) + 1
   s.shots = s.shots[K_filter](shot => {
     const enemy = s[K_enemies].find(e => e.id === shot[K_source])
     if (!enemy?.hp || shot.until <= s.tick) return false
-    shot.x += shot.vx; shot.y += shot.vy
-    if (Math_abs(shot.x) > 10 || Math_abs(shot.y) > 6) return false
-    if (distance(p, shot) > .43) return true
+    shot.x += shot.vx * bulletSlow; shot.y += shot.vy * bulletSlow
+    if (Math_abs(shot.x) > hx || Math_abs(shot.y) > hy) return false
+    const d = distance(p, shot)
+    if (d <= 0.72 && s.tick < p[K_dashUntil] && baiShatter) {
+      onPlayerGraze(s, p)
+      return false
+    }
+    if (d > .43) return true
     takeHit(s, enemy, '环刃血潮', shot[K_damage],'shot')
     return false
   })

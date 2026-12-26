@@ -154,7 +154,7 @@ describe('真赠与临行托付', () => {
     expect(prestigeBreakdown(s).inscriptionScore).toBeGreaterThan(0);
     const gone = reload(step(s, give));
     expect(gone.lives!.students[0].gift).toEqual({
-      id: sword, uid: '1:qingxuan:relic_cloud_sword', name: '折云霜锋', year: 1, origin: '早年所得，来处未记',
+      id: sword, uid: '1:qingxuan:relic_cloud_sword', name: '冰霜流云剑', year: 1, origin: '早年所得，来处未记',
       stars: 5, refinement: 7, spirit: 940, forge: 3, inscription: s.relicInscriptions[sword],
       affixes: s.relicAffixes[sword], swordSpirit: 'thunder',
     });
@@ -240,7 +240,7 @@ describe('故山再访、习得与历史核验', () => {
     const next = nextLife(s);
     expect(actLives(next, learn)).toBeNull();
     expect(readLives(next).echoes[0]).toMatchObject({ id, form: '分灯', age: 80, occurred: 38, dead: false });
-    expect(readLives(next).echoes[0].opening).toMatch(/折云霜锋.*霆鸣.*青云御剑诀/);
+    expect(readLives(next).echoes[0].opening).toMatch(/冰霜流云剑.*暴击落雷.*青云御剑诀/);
     const met = reload(step(next, visit));
     expect(actLives(met, visit)).toBeNull();
     expect(techniqueMasteryInfo(met, art).scale).toBe(1);
@@ -275,16 +275,16 @@ describe('故山再访、习得与历史核验', () => {
     const letter = readLives(q).students[0].reply;
     const later = nextLife(step(q, { type: 'plan', plan: { gift: { item: sword, id }, sect: true, cave: true } }));
     expect(readLives(later).history[0].students[0].reply).toBe(letter);
-    expect(readLives(later).echoes[0].opening).toMatch(/青灵草.*折云霜锋.*一点灯花分落两盏。$/);
+    expect(readLives(later).echoes[0].opening).toMatch(/青灵草.*冰霜流云剑.*一点灯花分落两盏。$/);
     const third = nextLife({ ...later, realmIndex: 6 });
     const shrine = readLives(third).echoes[0];
     expect(shrine.place).toBe('青石门祖师堂');
-    expect(shrine.opening).toMatch(/祖师像.*折云霜锋.*霆鸣.*镇山.*画轴/);
+    expect(shrine.opening).toMatch(/祖师像.*冰霜流云剑.*暴击落雷.*镇山.*画轴/);
     expect(step(third, { type: 'visit', id: shrine.id }).ownedRelics).not.toContain(sword);
     const a = step(senior(), { type: 'admit', id: other },
       { type: 'plan', plan: { gift: { id: other, item: sword }, cave: true, sect: true, recipe: pill } });
     const note = readLives(nextLife(a)).echoes[0];
-    expect(note.opening).toMatch(/屋里无人。梁下悬着折云霜锋.*《雨初歇》.*一双小鞋。$/);
+    expect(note.opening).toMatch(/屋里无人。梁下悬着冰霜流云剑.*《雨初歇》.*一双小鞋。$/);
     expect(note.opening).not.toMatch(/正殿|药柜/);
     expect(note.voice).toMatch(/桥.*脱鞋/);
   });

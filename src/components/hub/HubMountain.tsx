@@ -11,9 +11,14 @@ import { useEffect } from 'react';
 import { patchOpening, useOpening } from '../opening';
 import { lazy, Suspense, useCallback, useRef, useState, type CSSProperties } from 'react';
 import {
-  Activity, Eye, ArrowRight, BookMarked, Backpack, Flame, Gem, Gift, Grid2X2, Hammer, Hourglass,
-  ScrollText, Settings2, Sparkles, Zap,
+  Activity, Eye, ArrowRight, BookMarked, Hammer, Zap,
 } from 'lucide-react';
+import {
+  BagIcon, BreakthroughBoltIcon, ChronicleBookIcon, CofferChestIcon, CompassSealIcon,
+  CuratedStarIcon, DispatchSlipIcon, MountainGateIcon, QiOrbIcon, ScrollMapIcon,
+  SpiritStoneIcon, TemperFlameIcon, TimeDewIcon,
+} from '../visuals/GameIcons';
+import { AmbientMotes, emitJuiceFly } from '../gameUi/GameJuice';
 import { equipmentDisclosure } from '../../engine/equipmentDisclosure';
 import { towerWorldLimit } from '../../engine/combat/runRules';
 import { towerChallengeLabel, towerPowerBlock } from '../../engine/towerAutoEngine';
@@ -48,13 +53,10 @@ const ChronicleBook = lazy(() => import('../chronicle/ChronicleBook'));
 const DaoPathSheet = lazy(() => import('../modals/DaoBodySheet').then(m => ({ default: m.DaoPathSheet })));
 const FirstGate = lazy(()=>import('../swordDeck/SpotlightCoach').then(m=>({default:m.SpotlightCoach})));
 const RetreatSealCase = lazy(() => import('../layout/RetreatActions').then(m => ({ default: m.RetreatSealCase })));
+const GatheringCoffer = lazy(() => import('./GatheringCoffer').then(m => ({ default: m.GatheringCoffer })));
 
 const MountainRoutes = lazy(() => import('../world/MountainRoutes'));
 const SwordPractice = lazy(() => import('../swordDeck/SwordDeck'));
-
-// The valley is the surface; controls only need a wash to separate them from the ink.
-const wash = { border: 0, boxShadow: 'none', background: 'linear-gradient(90deg,transparent,#08171cc9 20% 80%,transparent)', minHeight: 44 };
-const tool = { ...wash, minWidth: 44, background: 'radial-gradient(#051317ba,transparent 75%)' };
 
 interface FloatingNote {
   id: number;
@@ -145,7 +147,7 @@ export function HubMountain({
     state.realmIndex >= 3 ||
     greaterBreakthroughGates(state, stats.caveQiPerSec).some((gate) => gate.id !== 'qi' && gate.current < gate.required)
   );
-  const riteLabel = goal.minor ? '境内冲关' : goal.requiresAscension ? '飞升上界' : goal.requiresLightning ? '渡劫破境' : '凝气破境';
+  const riteLabel = goal.minor ? '突破小境' : goal.requiresAscension ? '飞升上界' : goal.requiresLightning ? '渡劫突破' : '凝气突破';
 
   const worldLimit = towerWorldLimit(state.ascensionCount > 0, state.immortalRank);
   const powerBlock = towerPowerBlock(state.towerAuto, state.bestTowerWave, worldLimit);
@@ -196,6 +198,13 @@ export function HubMountain({
       lastBreath.current = now;
       setBreath(n => n + 1);
     }
+    const rect = meditateRef.current?.getBoundingClientRect();
+    emitJuiceFly({
+      kind: 'qi',
+      x: rect ? rect.left + rect.width * 0.5 : undefined,
+      y: rect ? rect.top + rect.height * 0.42 : undefined,
+      count: 4,
+    });
     pushFloat(`+${formatNumber(meditateGain)} 灵气`, 'qi');
   }
 
@@ -207,13 +216,14 @@ export function HubMountain({
     if (!state.temperBody(1)) return;
     inkSynth.playChime(4);
     setTemperPulse((value) => value + 1);
+    emitJuiceFly({ kind: 'qi', count: 6 });
     const dq = after.qiPower.value - before.qiPower.value;
     const dp = after.physique.value - before.physique.value;
     pushFloat(`灵力 ${formatAttrDelta(dq)} · 根骨 ${formatAttrDelta(dp)}`, 'gold');
   }
 
   function trackedGoal(): [string,string,()=>void] | null {
-    if (firstBreath && !onboarding.pendingConfirmation) return ['点一下「吐纳引气」', '攒下灵气，冲开第一穴', handleMeditate];
+    if (firstBreath && !onboarding.pendingConfirmation) return ['点一下「打坐吐纳」', '先攒点灵气，冲开第一个穴位', handleMeditate];
     if (failed) return ['重读仙途', '暂时未能展开', () => setFailed(false)];
     if (!reader) return null;
     const { destination, titleFor, detailFor, guideFor } = reader;
@@ -239,7 +249,9 @@ export function HubMountain({
   const guide = !sheet && tracking !== 'off';
   const breakthrough = guide && goal.ready && nextRealm && primary?.anchor==='breakthrough';
   const [arrival] = useState(state.qi);
+  const [arrivalStones] = useState(state.spiritStones);
   const gained = state.qi - arrival;
+  const gainedStones = Math.max(0, state.spiritStones - arrivalStones);
   const peaks = [
     ['combat', '锁妖塔', 82, 44], ['cave', '洞府', 18, 61], ['gear', '藏剑阁', 77, 65],
   ] as const;
@@ -258,6 +270,7 @@ export function HubMountain({
       style={{ '--altitude': state.realmIndex === IMMORTAL_REALM_INDEX ? state.immortalRank : state.realmSubStage } as CSSProperties}
       aria-label="水墨仙山全景画卷">
       <MountainAir rank={state.realmIndex} stage={state.realmIndex === IMMORTAL_REALM_INDEX ? state.immortalRank : state.realmSubStage}/>
+      <AmbientMotes />
       <div className="hub-vignette" aria-hidden="true" />
       {/* Top corners: minimal floating ink HUD */}
       <header className="hub-hud-top" style={{ maxWidth: '100vw', containerType: 'inline-size' }}>
@@ -265,7 +278,7 @@ export function HubMountain({
         <div className="hub-corner-left">
           <button
             type="button"
-            className="hub-realm-seal" style={wash}
+            className="hub-realm-seal"
             onClick={() => onOpenSheet('shell:daobody')}
             aria-label={`打开道体玉简，当前 ${realmDisplay.name}${realmDisplay.badge ? ` · ${realmDisplay.badge}` : ''}`}
           >
@@ -277,29 +290,29 @@ export function HubMountain({
             )}
           </button>
 
-          <div className="hub-resources num-tabular" aria-label="核心灵资" style={{ ...wash, gap: 4, padding: 0 }}
+          <div className="hub-resources num-tabular" aria-label="核心灵资"
             title={gained > 0 ? `归山后多了 ${formatNumber(gained)} 灵气` : undefined}>
-            <span className={`hub-res-item ${overflowQi > 0 ? 'is-overflow' : ''}`}>
+            <span className={`hub-res-item ${overflowQi > 0 ? 'is-overflow' : ''}`} data-hud-target="qi">
+              <QiOrbIcon size={15} />
               <GlossaryButton id="spiritQi" term="灵气" /> <strong>{formatNumber(state.qi)}</strong>
               {stats.qiPerSec > 0 && <small>+{formatNumber(nextSecondQi(state, stats.qiPerSec))}/秒</small>}
             </span>
             {showStones && (
-              <button className="hub-res-item is-stones" style={{ minHeight: 44, alignItems: 'center' }} aria-label="灵石 · 查看来源与用途" onClick={() => onOpenSheet('shell:daobody')}>
-                <Gem size={12} aria-hidden="true" />
+              <button className="hub-res-item is-stones" data-hud-target="stones" aria-label="灵石 · 查看来源与用途" onClick={() => onOpenSheet('shell:daobody')}>
+                <SpiritStoneIcon size={15} />
                 <strong>{formatNumber(state.spiritStones)}</strong>
               </button>
             )}
             {showDew && (
               <button
                 type="button"
-                style={{ ...wash, minWidth: 44, paddingInline: 3, margin: 0 }}
                 className={`hub-dew-chip ${canWarp ? 'is-ready' : ''}`}
                 disabled={!canWarp}
                 onClick={state.useTimeDewWarp}
                 title={`每滴加速 900 秒 · 本境还可补灵 ${formatNumber(Math.max(0, retreatQiAllowance(state) - state.retreatBonusQi))}`}
                 aria-label={`岁月凝露 ${Math.floor(state.timeDew)} 滴`}
               >
-                <Hourglass size={12} aria-hidden="true" />
+                <TimeDewIcon size={14} />
                 {state.timeWarpRemainingSec > 0
                   ? `${Math.ceil(state.timeWarpRemainingSec)}秒`
                   : Math.floor(state.timeDew)}
@@ -308,60 +321,60 @@ export function HubMountain({
           </div>
         </div>
 
-        <div className="hub-corner-right" style={{ position: 'relative', gap: 2 }}>
+        <div className="hub-corner-right" style={{ position: 'relative' }}>
           <SoundSeal at="hub" enabled={state.soundEnabled} toggle={state.toggleSound} />
           {pendingPicks > 0 ? (
             <button
               type="button"
-              className="hub-circle-seal" style={tool}
+              className="hub-circle-seal is-gold"
               onClick={() => onOpenSheet('shell:curated')}
-              aria-label={`天机择宝，待择 ${pendingPicks} 匣`}
-              title="天机择宝 · 三选一"
+              aria-label={`自选宝箱，待选 ${pendingPicks} 个`}
+              title="自选宝箱 · 三选一"
             >
-              <Sparkles size={16} aria-hidden="true" />
+              <CuratedStarIcon size={20} />
               <span className="hub-seal-count num-tabular">{pendingPicks}</span>
             </button>
           ) : pendingChests > 0 ? (
             <button
               type="button"
-              className="hub-circle-seal" style={tool}
+              className="hub-circle-seal is-gold"
               onClick={() => onOpenSheet('shell:chests')}
-              aria-label={`长生岁华匣，待开 ${pendingChests} 匣`}
-              title="开启长生岁华匣"
+              aria-label={`离线宝箱，待开 ${pendingChests} 个`}
+              title="开启离线宝箱"
             >
-              <Gift size={16} aria-hidden="true" />
+              <CofferChestIcon size={20} />
               <span className="hub-seal-count num-tabular">{pendingChests}</span>
             </button>
           ) : null}
 
           <button
             type="button"
-            className="hub-circle-seal" style={tool}
+            className="hub-circle-seal"
             onClick={() => onOpenSheet('shell:dispatch')}
-            aria-label="玉简传书"
-            title="玉简传书"
+            aria-label="游戏消息"
+            title="游戏消息"
           >
-            <ScrollText size={16} aria-hidden="true" />
+            <DispatchSlipIcon size={19} />
           </button>
 
           <button
             type="button"
-            className="hub-circle-seal" style={tool}
+            className="hub-circle-seal"
             onClick={() => onOpenSheet('shell:save')}
             aria-label="存档与设置"
             title="存档与设置"
           >
-            <Settings2 size={16} aria-hidden="true" />
+            <CompassSealIcon size={19} />
           </button>
         </div>
         {(!early || lit) && <nav className="story-lamp" aria-label="故人与往事" style={{ marginTop: 6 }}>
           <button type="button" data-story="lamp" data-lit={lit} onClick={() => onOpenSheet('shell:letters')}
-            aria-label={lit ? '飞鸿信灯 · 有来信或故人可访' : '飞鸿信灯 · 亲传与故人'}>
+            aria-label={lit ? '来信 · 有新来信或故人可拜访' : '来信 · 亲传与故人'}>
             <svg aria-hidden="true" width="22" height="35" viewBox="0 0 24 38" fill="none" stroke="currentColor">
               <path d="M12 1v7M6 8h12M4 11h16l-2 12H6ZM8 26h8m-4 0v9m-2-5-1 6m5-6 1 6" strokeLinecap="round" />
               <path className="story-wick" d="M7 13h10l-1.5 8h-7Z" fill="currentColor" stroke="none" />
             </svg>
-            飞鸿
+            来信
           </button>
           <button type="button" data-story="book" onClick={() => onOpenSheet('shell:chronicle')}>长生录</button>
         </nav>}
@@ -381,18 +394,17 @@ export function HubMountain({
             type="button"
             data-guide="breakthrough"
             className={`hub-breakthrough-seal ${breakthrough ? 'glow-gold-ready' : ''}`}
-            style={breakthrough ? { minHeight: 44 } : wash}
             onClick={opensPaths && !goal.minor ? overview : onBreakthrough}
             aria-label={goal.minor ? goal.title : `${riteLabel}，晋升 ${nextRealm.name}`}
           >
-            <Zap size={14} aria-hidden="true" />
+            <BreakthroughBoltIcon size={17} />
             <span>{riteLabel}</span>
           </button>
         ) : startedCultivating && (!early || !!reader && !pursuit || primary?.anchor === 'breakthrough') ? (
           <button
             type="button"
             data-guide="breakthrough"
-            className={`hub-gate-chip num-tabular ${hasGreaterHint ? 'has-greater-hint' : ''}`} style={wash}
+            className={`hub-gate-chip num-tabular ${hasGreaterHint ? 'has-greater-hint' : ''}`}
             onClick={overview}
             title={hasGreaterHint ? '查看境内与大境终关条件' : '查看破境条件'}
             aria-label={`破境条件 ${reachedGates}/${goal.gates.length} ${gap}`}
@@ -403,7 +415,7 @@ export function HubMountain({
         ) : null)}
 
         {state.realmIndex === IMMORTAL_REALM_INDEX && (
-          <button className="ink-action hub-gate-chip" style={wash} onClick={() => {
+          <button className="ink-action hub-gate-chip" onClick={() => {
             if (state.immortalRank < 5 && state.abyssBestWave >= rankGateWave(state.immortalRank + 1)) onOpenSheet('shell:rank-duel');
             else onOpenSheet('shell:gates');
           }}>上界仙阶</button>
@@ -427,7 +439,7 @@ export function HubMountain({
               title={overflowQi > 0 ? `吸入 ${formatNumber(overflowQi)} 溢灵，提升灵力与根骨` : '等待溢灵'}
               aria-label={overflowQi > 0 ? `灵力淬体，吸入 ${formatNumber(overflowQi)} 溢灵` : '灵力淬体，等待溢灵'}
             >
-              <Flame size={16} aria-hidden="true" />
+              <TemperFlameIcon size={18} />
               <span>淬体</span>
             </button>
           )}
@@ -534,9 +546,9 @@ export function HubMountain({
 
       <div className="hub-quest-dock">
         {firstBreath && <button className="skip-breath" onClick={()=>patchOpening({dismissed:true})}>跳过引导</button>}
-        {pursuit && <button type="button" data-hub-entry="quest" data-next={primary?.anchor !== 'dantian' && primary?.anchor !== 'breakthrough' ? primary?.system : undefined} className={`hub-quest-slip `}
-          style={{ border: 0, minHeight: 44 }} onClick={pursuit[2]}>
-          <ScrollText size={16} aria-hidden="true" />
+        {pursuit && <button type="button" data-hub-entry="quest" data-next={primary?.anchor !== 'dantian' && primary?.anchor !== 'breakthrough' ? primary?.system : undefined} className="hub-quest-slip"
+          onClick={pursuit[2]}>
+          <DispatchSlipIcon size={19} />
           <span><b>{pursuit[0]}</b><small><CueText text={pursuit[1]} /></small></span>
           <ArrowRight size={14} aria-hidden="true" />
         </button>}
@@ -553,24 +565,42 @@ export function HubMountain({
             <RetreatSealCase onEnterScene={onEnterScene} onGuide={onGuide} />
           </Suspense>
         )}
+        {!firstBreath && (state.realmIndex > 0 || state.bestTowerWave >= 1) && (
+          <Suspense fallback={null}>
+            <GatheringCoffer
+              state={state}
+              cave={cave}
+              stats={stats}
+              pendingChests={pendingChests}
+              pendingPicks={pendingPicks}
+              canWarp={canWarp}
+              sessionQi={Math.max(0, gained)}
+              sessionStones={gainedStones}
+              onTemper={handleTemper}
+              onBreakthrough={opensPaths && !goal.minor ? overview : onBreakthrough}
+              onEnterScene={onEnterScene}
+              onOpenSheet={onOpenSheet}
+            />
+          </Suspense>
+        )}
         {!early && visibleLandmarks.length > 0 && (
           <button type="button" data-hub-entry="gates" className="ink-action hub-travel-trigger"
-            style={wash} onClick={() => onOpenSheet('shell:mountain-gates')}>
-            <Grid2X2 size={14} aria-hidden="true" />游历山门
+            onClick={() => onOpenSheet('shell:mountain-gates')}>
+            <MountainGateIcon size={18} />游历山门
           </button>
         )}
       </div>
-      <nav className="hub-fixed-dock" aria-label="灵犀坞" style={{ border: 0, background: 'linear-gradient(transparent,#08131beb 40%)', boxShadow: 'none' }}>
-        <button type="button" onClick={() => onOpenSheet('shell:daobody')}><Backpack size={17} aria-hidden="true" />行囊</button>
-        {early && <button type="button" data-hub-entry="gates" onClick={() => onOpenSheet('shell:mountain-gates')}><Grid2X2 size={17} />游历山门</button>}
+      <nav className="hub-fixed-dock" aria-label="灵犀坞">
+        <button type="button" onClick={() => onOpenSheet('shell:daobody')}><BagIcon size={22} /><span>行囊</span></button>
+        {early && <button type="button" data-hub-entry="gates" data-dock-center="true" onClick={() => onOpenSheet('shell:mountain-gates')}><MountainGateIcon size={25} /><span>游历山门</span></button>}
         {!early && <LaterDock state={state} onEnterScene={onEnterScene} />}
         {(!early || worldSignal) && <button type="button" data-hub-entry="world" onClick={onOpenWorld} aria-label="九州山河图"
           aria-description={worldSignal ? '山外有急报' : undefined}>
-          <ScrollText size={17} aria-hidden="true" />山河图
+          <ScrollMapIcon size={22} /><span>山河图</span>
           {worldSignal && <i className="hub-landmark-dot is-focus" title="山外有急报" />}
         </button>}
         <button type="button" onClick={() => onOpenSheet('shell:story')}>
-          <BookMarked size={17} aria-hidden="true" />仙途录{questSignal && <i className="hub-landmark-dot is-focus" title="有待办" />}
+          <ChronicleBookIcon size={22} /><span>仙途录</span>{questSignal && <i className="hub-landmark-dot is-focus" title="有待办" />}
         </button>
       </nav>
     </section>

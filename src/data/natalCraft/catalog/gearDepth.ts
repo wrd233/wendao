@@ -5,14 +5,14 @@ import type { GearFocusPath, TechniqueBranchChoice, WeaponForgeTier } from '../.
 import type { DuelStyle } from '../../../engine/combat/DuelEngine';
 
 export const REFORGE_AFFIXES = {
-  keen: { name: '剑芒', effect: '暴击率', stat: 'critChance', value: .045 },
-  fury: { name: '赤锋', effect: '暴击威力', stat: 'critMultiplier', value: .19 },
-  pierce: { name: '破甲', effect: '贯穿护甲', combat: 'pierce', value: .16 },
-  wind: { name: '御风', effect: '闪避与移速', combat: 'wind', value: .08 },
-  hunter: { name: '诛强', effect: '对妖王与高手伤害', combat: 'hunter', value: .16 },
-  qi: { name: '纳灵', effect: '灵力', attribute: 'qiPower', value: 36 },
-  luck: { name: '聚福', effect: '气运', attribute: 'fortune', value: 38 },
-  bane: { name: '藏煞', effect: '异煞', attribute: 'karmaBane', value: 41 },
+  keen: { name: '暴击', effect: '暴击率', stat: 'critChance', value: .045 },
+  fury: { name: '暴伤', effect: '暴击伤害', stat: 'critMultiplier', value: .19 },
+  pierce: { name: '破甲', effect: '无视部分护甲', combat: 'pierce', value: .16 },
+  wind: { name: '疾风', effect: '闪避与移速', combat: 'wind', value: .08 },
+  hunter: { name: '斩首', effect: '打妖王与高手增伤', combat: 'hunter', value: .16 },
+  qi: { name: '灵力', effect: '灵力', attribute: 'qiPower', value: 36 },
+  luck: { name: '气运', effect: '气运', attribute: 'fortune', value: 38 },
+  bane: { name: '异煞', effect: '异煞', attribute: 'karmaBane', value: 41 },
 } as const satisfies Record<string, { name: string; effect: string; value: number; stat?: StatId; attribute?: AttributeId; combat?: string }>;
 export const REFORGE_GRADES = [
   { name: '灵', rank: 'rare', scale: 1 },
@@ -28,13 +28,13 @@ export const MAX_WEAPON_FORGE_TIER: WeaponForgeTier = 3;
 
 export const NATAL_FORGE_TIERS = [
   { tier: 0 as WeaponForgeTier, name: '凡器', short: '凡', scale: 1, essence: 0, stones: 0, spiritExp: 0,
-    desc: '初立本命道兵，剑池温养效率提升。' },
+    desc: '刚立下本命法宝，剑池温养速度提高。' },
   { tier: 1 as WeaponForgeTier, name: '灵宝', short: '灵', scale: 1.25, essence: 80, stones: 1000, spiritExp: 100,
-    desc: '飞剑剑光进阶，证剑道一重后可锁定一条洗练副词条。' },
+    desc: '剑光升级，剑道达到 1 阶后洗练可锁定 1 条词条。' },
   { tier: 2 as WeaponForgeTier, name: '古宝', short: '古', scale: 1.55, essence: 245, stones: 9000, spiritExp: 400,
-    desc: '本命传奇/流派特效升维，该法宝器灵阶数与天劫铭文收益翻倍。' },
+    desc: '本命法宝特效强化，这件法宝的器灵与铭文收益翻倍。' },
   { tier: 3 as WeaponForgeTier, name: '通天至宝', short: '通天', scale: 1.95, essence: 640, stones: 35000, spiritExp: 900,
-    desc: '器魂化形入阵自动协战破定；激发剑冢共鸣：每件闲置同系法宝独立 +8% 剑伤。' },
+    desc: '器灵化形自动助战破防；包里每多 1 件闲置同流派法宝，独立 +8% 剑伤。' },
 ] as const;
 
 export const OVERFLOW_RELIC_ESSENCE = { rare: 8, epic: 18, mythic: 40 } as const;
@@ -287,16 +287,16 @@ export const GEAR_FOCUS_PATHS: ReadonlyArray<{ id: GearFocusPath; name: string; 
 ];
 
 export const TECHNIQUE_COMBOS = [
-  { id: 'sky_swords', name: '青霄万剑劫', pair: ['tech_qingyun_sword', 'tech_sword_rain_intent'], stat: 'swordDamage', scale: 1.48, effect: '飞剑伤害增近五成。' },
-  { id: 'venom_field', name: '九幽蚀骨域', pair: ['tech_poison_sutra', 'tech_toad_codex'], stat: 'poisonDamageMultiplier', scale: 1.75, effect: '腐蚀剑锋，毒伤大涨。' },
-  { id: 'earth_stars', name: '星陨地脉阵', pair: ['tech_five_elements_cannon', 'tech_earth_manual'], stat: 'caveLaserDps', scale: 1.65, effect: '星轨威力提高六成半。' },
-  { id: 'thunder_fire', name: '九霄焚天雷', pair: ['tech_ember_script', 'tech_thunder_gate'], stat: 'ultimateDamageMultiplier', scale: 1.9, effect: '神通化天雷，威力几近翻倍。' },
-  { id: 'cloud_dragon', name: '游龙踏云式', pair: ['tech_cloud_step', 'tech_jade_dragon'], stat: 'swordAttackSpeed', scale: 1.4, effect: '出剑提速四成。' },
-  { id: 'still_mind', name: '太虚照神光', pair: ['tech_taixu_heart', 'tech_quiet_light'], stat: 'spiritPerSec', scale: 1.55, effect: '神识恢复大增，神通积蓄更快。' },
-  { id: 'guard_moon', name: '明月照金身', pair: ['tech_moon_guard', 'tech_earth_manual'], stat: 'swordTrueFraction', scale: 1.75, effect: '随星轨转劲，飞剑真伤提高七成半。' },
-  { id: 'viper_venom', name: '碧磷千劫', pair: ['tech_viper_heart', 'tech_poison_sutra'], stat: 'poisonDamageMultiplier', scale: 1.60, effect: '毒伤提高六成。' },
-  { id: 'storm_pivot', name: '雷枢荡尘', pair: ['tech_storm_return', 'tech_sacred_pivot'], stat: 'thunderDamageMultiplier', scale: 1.65, effect: '落雷提高六成半。' },
-  { id: 'immortal_sword', name: '太乙万剑天', pair: ['tech_immortal_blade', 'tech_sword_rain_intent'], stat: 'swordDamage', scale: 1.70, effect: '飞剑伤害提高七成。' },
+  { id: 'sky_swords', name: '青霄万剑劫', pair: ['tech_qingyun_sword', 'tech_sword_rain_intent'], stat: 'swordDamage', scale: 1.48, effect: '飞剑伤害 +48%。' },
+  { id: 'venom_field', name: '九幽蚀骨域', pair: ['tech_poison_sutra', 'tech_toad_codex'], stat: 'poisonDamageMultiplier', scale: 1.75, effect: '毒伤 +75%。' },
+  { id: 'earth_stars', name: '星陨地脉阵', pair: ['tech_five_elements_cannon', 'tech_earth_manual'], stat: 'caveLaserDps', scale: 1.65, effect: '星轨光束伤害 +65%。' },
+  { id: 'thunder_fire', name: '九霄焚天雷', pair: ['tech_ember_script', 'tech_thunder_gate'], stat: 'ultimateDamageMultiplier', scale: 1.9, effect: '神通大招伤害 +90%。' },
+  { id: 'cloud_dragon', name: '游龙踏云式', pair: ['tech_cloud_step', 'tech_jade_dragon'], stat: 'swordAttackSpeed', scale: 1.4, effect: '飞剑攻速 +40%。' },
+  { id: 'still_mind', name: '太虚照神光', pair: ['tech_taixu_heart', 'tech_quiet_light'], stat: 'spiritPerSec', scale: 1.55, effect: '神识恢复 +55%，攒怒更快。' },
+  { id: 'guard_moon', name: '明月照金身', pair: ['tech_moon_guard', 'tech_earth_manual'], stat: 'swordTrueFraction', scale: 1.75, effect: '飞剑真实伤害 +75%。' },
+  { id: 'viper_venom', name: '碧磷千劫', pair: ['tech_viper_heart', 'tech_poison_sutra'], stat: 'poisonDamageMultiplier', scale: 1.60, effect: '毒伤 +60%。' },
+  { id: 'storm_pivot', name: '雷枢荡尘', pair: ['tech_storm_return', 'tech_sacred_pivot'], stat: 'thunderDamageMultiplier', scale: 1.65, effect: '落雷伤害 +65%。' },
+  { id: 'immortal_sword', name: '太乙万剑天', pair: ['tech_immortal_blade', 'tech_sword_rain_intent'], stat: 'swordDamage', scale: 1.70, effect: '飞剑伤害 +70%。' },
 ] as const satisfies readonly { id: string; name: string; pair: readonly [string, string]; stat: StatId; scale: number; effect: string }[];
 
 export const activeTechniqueCombos = (equipped: readonly string[]) =>

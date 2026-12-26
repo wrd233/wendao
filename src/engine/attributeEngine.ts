@@ -42,6 +42,13 @@ import { activeRelicInscription, legacyUnsealScale, PHANTOM_STAGES, phantomStage
 
 const combatMaturity = (scale: number) => scale <= 1 ? scale : 1 + .45 * hyperbolic(scale - 1, 1);
 
+const RELIC_STAR_MULTIPLIERS = [1, 1, 1.35, 1.85, 2.55, 3.55] as const;
+
+export function relicStarMultiplier(stars = 1): number {
+  const clamped = Math.max(1, Math.min(5, Math.floor(stars)));
+  return RELIC_STAR_MULTIPLIERS[clamped];
+}
+
 export function itemStarMultiplier(stars = 1): number {
   const clamped = Math.max(1, Math.floor(stars));
   if (clamped === 1) return 1;

@@ -5,6 +5,7 @@ import { arc, dot, legend, line, mint, ochre, pale, red, silhouette, tau, type P
 import { overlaps, type Box } from './badges'
 import { signal } from './signal'
 import { glow } from './landscape'
+import { drawCenteredSprite, resolveVfxImpact, resolveVfxProjectile, resolveVfxSlash } from './sprites'
 
 /** Ground shape and countdown use the locked endpoints, not moving actors. */
 export function warning(view: View, c: Pen, h: ArenaHazard, s: ArenaState, small: boolean, occupied: Box[], budget: PaintBudget) {
@@ -103,8 +104,8 @@ export function warning(view: View, c: Pen, h: ArenaHazard, s: ArenaState, small
   }
 }
 
-function lightBlade(c: Pen, len: number, back: boolean, t: number, trail: boolean, body: boolean) {
-  const shade = back ? '#ffd888' : mint
+function lightBlade(c: Pen, len: number, back: boolean, t: number, trail: boolean, body: boolean, visualRank = 1) {
+  const shade = back ? '#ffd888' : visualRank >= 4 ? '#f2d38c' : mint
   const sweep = Math.min(1, t * 1.58)
   const depth = len * (1 - .78 * (1 - sweep) ** 2)
   const heel = len * Math.max(0, t - .23) ** 2
@@ -118,14 +119,31 @@ function lightBlade(c: Pen, len: number, back: boolean, t: number, trail: boolea
       c.fillStyle = shade + (back ? 'be' : '93')
       c.fill()
     }
-    line(c, 0, 0, len, 0, shade + '8a', 1)
+    line(c, 0, 0, len, 0, shade + '8a', visualRank >= 2 ? 1.5 : 1)
+    // Purely visual weapon-star silhouette echoes (zero logic impact, stays inside the effect draw call).
+    if (visualRank >= 3) {
+      const bands = visualRank >= 5 ? [-18, -9, 9, 18] : visualRank >= 4 ? [-13, 13] : [-10]
+      for (const offset of bands) {
+        c.beginPath()
+        c.moveTo(heel * .92, offset * .45)
+        c.quadraticCurveTo((heel + depth) * .5, curl + offset, depth * .96, offset * .22)
+        c.strokeStyle = visualRank >= 5 ? '#ffdf9266' : '#a8f2d855'
+        c.lineWidth = visualRank >= 5 ? 1.8 : 1.3
+        c.stroke()
+      }
+    }
   }
   if (!body) return
   c.translate(depth, 0)
-  silhouette(c, 'M5 0 L-8-3-37-2-37 2-8 3Z', pale, shade)
-  line(c, -37, -6, -37, 6, ochre, 2)
-  line(c, -38, 0, -48, 0, shade, 2)
-  silhouette(c, 'M-48 0Q-56-6-70 0Q-61-2-54 3Z', back ? '#ff8766' : '#46d5b8')
+  const projImg = resolveVfxProjectile(back ? 'qi_crescent' : 'flying_sword')
+  if (projImg) {
+    drawCenteredSprite(c, projImg, -12, 0, back ? 36 : 38, { alpha: 0.96 })
+  } else {
+    silhouette(c, 'M5 0 L-8-3-37-2-37 2-8 3Z', pale, shade)
+    line(c, -37, -6, -37, 6, ochre, 2)
+    line(c, -38, 0, -48, 0, shade, 2)
+    silhouette(c, 'M-48 0Q-56-6-70 0Q-61-2-54 3Z', visualRank >= 5 ? '#f5b857' : back ? '#ff8766' : '#46d5b8')
+  }
 }
 
 function fork(c: Pen, len: number, seed: number, t: number) {
@@ -160,7 +178,7 @@ function spray(c: Pen, budget: PaintBudget, n: number, phase: number, tone: stri
   }
 }
 
-export function technique(view: View, c: Pen, item: ArenaEffect, s: ArenaState, budget: PaintBudget, quiet: boolean, time = s.tick) {
+export function technique(view: View, c: Pen, item: ArenaEffect, s: ArenaState, budget: PaintBudget, quiet: boolean, time = s.tick, visualRank = 1) {
   const { px, py } = view
   const { from, to, kind, q, windup } = item
   const blade = !windup && (kind === '去' || kind === '回')
@@ -193,10 +211,24 @@ export function technique(view: View, c: Pen, item: ArenaEffect, s: ArenaState, 
   }
   c.globalAlpha = quiet ? .95 : Math.max(.12, 1.35 - t * 1.3)
   switch (kind) {
-    case '去': case '回':
-      lightBlade(c, length, kind === '回', t, fx, body)
+    case '去': case '回': {
+      lightBlade(c, length, kind === '回', t, fx, body, quiet ? 1 : visualRank)
+      if (!quiet && t < 0.45) {
+        const slashImg = resolveVfxSlash(kind === '回' ? 'ice_cyan' : 'sword_jade')
+        if (slashImg) drawCenteredSprite(c, slashImg, Math.min(36, length * 0.35), 0, 62, { alpha: (1 - t / 0.45) * 0.85 })
+      }
       break
+    }
     case '扫': case '劈': case '追': {
+      const slashImg = resolveVfxSlash(s.config.form === '斩岳' || kind === '劈' ? 'blade_gold' : kind === '追' ? 'claw_jade' : 'sword_jade')
+      if (slashImg) {
+        const span = Math.max(66, Math.min(180, (r > 30 ? r : Math.max(44, length)) * 1.45))
+        drawCenteredSprite(c, slashImg, Math.min(length * 0.55, span * 0.32), 0, span, {
+          alpha: Math.max(0.15, 1 - t * 0.92),
+          scaleX: 0.78 + t * 0.35,
+          scaleY: 0.85 + t * 0.22,
+        })
+      }
       if (r > 30) {
         const extent = q ? Math.PI / 2 : (s.setup.formTraits?.melee.arc ?? Math.PI * 210 / 180) / 2
         const edge = extent * (1 - 1.82 * (1 - Math.min(1, t * 1.85)) ** 2)
@@ -207,10 +239,13 @@ export function technique(view: View, c: Pen, item: ArenaEffect, s: ArenaState, 
         c.beginPath()
         c.arc(0, 0, r, tail, edge)
         c.arc(0, 0, r * (.67 + t * .25), edge, tail, true)
-        c.fillStyle = '#ffcc7c57'
+        c.fillStyle = visualRank >= 4 ? '#ffd67d6e' : '#ffcc7c57'
         c.fill()
-        arc(c, 0, 0, r, ochre, 4, tail, edge)
+        arc(c, 0, 0, r, ochre, visualRank >= 3 ? 5 : 4, tail, edge)
         arc(c, 0, 0, r - 5, pale, 2, Math.max(tail, edge - .72), edge)
+        if (!quiet && visualRank >= 3) {
+          arc(c, 0, 0, r + 5, visualRank >= 5 ? '#ffe7a688' : '#ffd88855', 1.6, tail, edge)
+        }
       }
       if (kind !== '扫') {
         line(c, 0, 0, length, 0, '#f6c88478', 13)
@@ -223,21 +258,41 @@ export function technique(view: View, c: Pen, item: ArenaEffect, s: ArenaState, 
       spray(c, budget, 14, t, ochre)
       break
     }
-    case '霆': case '余': case '导雷':
+    case '霆': case '余': case '导雷': {
       fork(c, length, item.start, t)
-      c.translate(length, 0)
-      spray(c, budget, 8, t, '#c2edff')
-      break
-    case '蛊': case '爆': case '残爆':
-      if (length > 1) {
-        c.beginPath()
-        c.moveTo(0, 0)
-        c.quadraticCurveTo(length * .45, 37 * (1 - t), length, 0)
-        c.quadraticCurveTo(length * .6, -12 * (1 - t), 0, 0)
-        c.fillStyle = '#cef68769'
-        c.fill()
+      const lanceImg = resolveVfxProjectile('thunder_lance')
+      if (lanceImg && t < 0.7) {
+        drawCenteredSprite(c, lanceImg, length * Math.min(1, t * 1.6), 0, 42, { alpha: 0.92 })
       }
       c.translate(length, 0)
+      const crackImg = resolveVfxImpact('thunder_crack')
+      if (crackImg) {
+        drawCenteredSprite(c, crackImg, 0, 0, 56 + t * 34, { alpha: Math.max(0.1, 1 - t * 0.95) })
+      }
+      spray(c, budget, 8, t, '#c2edff')
+      break
+    }
+    case '蛊': case '爆': case '残爆': {
+      if (length > 1) {
+        const needleImg = resolveVfxProjectile('gu_needle')
+        if (needleImg && t < 0.65) {
+          drawCenteredSprite(c, needleImg, length * Math.min(1, t * 1.65), 0, 32, { alpha: 0.95 })
+        } else {
+          c.beginPath()
+          c.moveTo(0, 0)
+          c.quadraticCurveTo(length * .45, 37 * (1 - t), length, 0)
+          c.quadraticCurveTo(length * .6, -12 * (1 - t), 0, 0)
+          c.fillStyle = '#cef68769'
+          c.fill()
+        }
+      }
+      c.translate(length, 0)
+      const blastImg = kind === '蛊' ? resolveVfxProjectile('venom_glob') : resolveVfxImpact('bomber_blast')
+      if (blastImg) {
+        drawCenteredSprite(c, blastImg, 0, 0, Math.max(46, r * (kind === '蛊' ? 1.15 : 1.05 + t * 1.15)), {
+          alpha: Math.max(0.12, 1 - t * 0.9),
+        })
+      }
       glow(c, 0, 0, r, '#b3cf6490')
       for (let j = 0; j < 7; j++) {
         const a = j * tau / 7 + t * 2.7
@@ -248,6 +303,7 @@ export function technique(view: View, c: Pen, item: ArenaEffect, s: ArenaState, 
       }
       spray(c, budget, kind === '蛊' ? 10 : 23, t, '#ceef92', r * .9)
       break
+    }
     case '环': case '束': {
       const star = '#ced2ff'
       if (kind === '环') {
@@ -279,13 +335,19 @@ export function technique(view: View, c: Pen, item: ArenaEffect, s: ArenaState, 
         const gleam = length * (1 - (1 - t) ** 3)
         line(c, Math.max(0, gleam - 64), 0, gleam, 0, '#ebe4ffbf', 5)
         c.translate(gleam, 0)
-        silhouette(c, 'M0-12L3-2L14 0L3 2L0 12L-3 2L-14 0L-3-2Z', pale)
+        const starImg = resolveVfxProjectile('star_bolt')
+        if (starImg) drawCenteredSprite(c, starImg, 0, 0, 38, { alpha: 0.96 })
+        else silhouette(c, 'M0-12L3-2L14 0L3 2L0 12L-3 2L-14 0L-3-2Z', pale)
       }
       break
     }
-    case '怒': case '散': {
+    case '怒': case '散': case '破': {
       const hue = kind === '怒' ? red : ochre
       const radius = r * (.65 + t * 1.5)
+      const sealImg = resolveVfxImpact('frost_shatter')
+      if (sealImg) {
+        drawCenteredSprite(c, sealImg, 0, 0, Math.max(60, radius * 1.9), { alpha: Math.max(0.12, 1 - t * 0.92) })
+      }
       arc(c, 0, 0, radius, hue, 3)
       arc(c, 0, 0, radius + 12, hue, 1.2)
       for (let i = 0; i < 12; i++) {

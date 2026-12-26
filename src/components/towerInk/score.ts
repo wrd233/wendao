@@ -20,6 +20,7 @@ const weight: Record<string, number> = {
 }
 const ladder = [293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 783.99, 880]
 const slashes: Score[] = ladder.map(f => [['triangle', f, f, .156, .033], ['sine', f * 2, f * 2, .108, .009]])
+const streakAccent: Score = [['sine', 880, 1174.66, .22, .022], ['triangle', 587.33, 880, .16, .018, .032]]
 const jade: Score[] = ladder.map(f => [['sine', f * 2.02, f * 2, .165, .021]])
 
 const styles = { sword: 'sword', blade: 'body', thunder: 'thunder', gu: 'poison', star: 'formation' } as const
@@ -80,7 +81,11 @@ export class BattleScore {
     }
     if (flow.kills > this.kills) {
       this.kills = flow.kills
-      inkSynth.playInk('连斩', .084, slashes[Math.min(ladder.length - 1, Math.floor(flow.streak / 2))])
+      const step = Math.min(ladder.length - 1, Math.max(0, flow.streak - 1))
+      inkSynth.playInk('连斩', .084, slashes[step])
+      if (flow.streak === 5 || flow.streak === 10 || flow.streak === 15) {
+        inkSynth.playInk('连斩合鸣', .105, streakAccent)
+      }
     }
     if (!flow.streak) this.phrase = 0
     if (flow.picked > this.picked) {

@@ -21,10 +21,20 @@ import { type Tracking, useSceneUi, useViewSelection } from '../layout/SceneUi';
 import { horizontalWheelRef } from '../layout/horizontalWheelRef';
 import { RichRuleText } from '../glossary/RichRuleText';
 import { DaoClueRow } from './DaoClueRow';
-import { Check, Swords } from 'lucide-react';
+import { Check, ScrollText, Sparkles, Swords } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { CURIO_MAP } from '../../data/curios';
 import { type StoryChapterId } from '../../data/mainQuest';
+import { MAIN_STORY_SCRIPTS, type StoryActKind } from '../../data/storyScript';
+import {
+  chapterActAvailability,
+  resolveStoryDuelOpponent,
+  sageEchoesView,
+  STORY_AXIS_LABELS,
+  storyCausalProfile,
+} from '../../engine/storyJournalEngine';
+import { portraitFile } from '../chronicle/InkAvgBlocking';
+import { StoryTheatreModal, type StoryTheatreTarget } from './StoryTheatreModal';
 
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { SIDE_QUESTS, type SideReward } from '../../data/sideQuests';
@@ -55,18 +65,18 @@ const SIDE_SYSTEM: Record<(typeof SIDE_QUESTS)[number]['metric'], SystemId> = {
 };
 
 const SIDE_HINT: Record<(typeof SIDE_QUESTS)[number]['metric'], string> = {
-  fires: '收服「五色异火」',
-  qingming: '集齐「青冥剑君」套装件',
-  constellations: '点亮「上古星宿」',
-  jiuyou: '集齐「九幽万蛊」套装件',
-  curios: '收集「稀世奇珍」',
-  disciples: '招纳「宗门弟子」',
-  meridians: '贯通「周天穴位」',
-  veins: '占领「九州灵脉」',
-  journeys: '完成「分身游历」',
-  masters: '击败「天骄高手」',
-  depth: '闯过「混沌深渊」层',
-  recipes: '悟出「隐藏古丹方」',
+  fires: '收集异火',
+  qingming: '集齐「青冥剑套」部件',
+  constellations: '点亮十二星宿',
+  jiuyou: '集齐「九幽万毒套」部件',
+  curios: '收集奇珍',
+  disciples: '招收宗门弟子',
+  meridians: '打通经脉穴位',
+  veins: '占领九州灵脉',
+  journeys: '完成分身游历',
+  masters: '击败天骄高手',
+  depth: '通关无尽深渊层数',
+  recipes: '试药解锁隐藏丹方',
 };
 
 function sideRewardText(reward: SideReward): string {
@@ -120,6 +130,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
   const [selectedId,setSelectedId] = useViewSelection<StoryChapterId|undefined>('scroll-chapter',undefined);
   const [notice,setNotice] = useState('');
   const [busy,setBusy] = useState(false);
+  const [theatre, setTheatre] = useState<StoryTheatreTarget | null>(null);
   const primary = home.primary;
   const later = primary && (primary.status==='claim'||primary.reason==='chapter-boss') &&
     home.offers.available.find(({target})=>target.kind===primary.target.kind &&
@@ -174,13 +185,31 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
 
   const pinned = tracking === 'dao' ? state.trackedDaoId : null;
   const trackingLabel = pinned ? DAO_LADDER[pinned].name : TRACKS.find(([id]) => id === tracking)?.[1];
+  const script = MAIN_STORY_SCRIPTS[chapter.id];
+  const actState = chapterActAvailability(state, chapter.id);
+  const causal = storyCausalProfile(state);
+  const duelInfo = resolveStoryDuelOpponent(state, chapter.id);
+  const sageList = sageEchoesView(state);
+  const totalCausalMarks = causal.axes.refine + causal.axes.anchor + causal.axes.break;
 
   function chapterEnd() {
     const award = chapter.challengeReady && readChapterLoot(state, recordStoryVictory(state, chapter.id), chapter.id);
     return <>
+      {!chapter.choice && (
+        <div className="story-climax-callout">
+          <div>
+            <strong>{script.acts.climax.title} · 抉择已至</strong>
+            <small>展开本卷第二幕，先听当事人的账，再落笔定下因果走向。</small>
+          </div>
+          <ActionForgeButton tone="gold" onClick={() => setTheatre({ kind: 'main', chapterId: chapter.id, act: 'climax' })}>
+            展开抉择剧情
+          </ActionForgeButton>
+        </div>
+      )}
       <div className="story-choice-grid">
         {(['resolve', 'mercy'] as const).map(key => {
           const opt = chapter.choices[key];
+          const meta = script.choices[key];
           const picked = chapter.choice === key;
           const available = opt.type === 'supplies' || state.unlockedSystems.includes(opt.type === 'core' ? 'talents' : 'codex');
           const reward = !available ? '破境后揭晓' : opt.type === 'core'
@@ -198,7 +227,8 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
               className={`ink-action story-choice-btn ${picked ? 'is-picked' : canChoose ? 'is-open' : ''}`}
               style={{ ...leaf, background: canChoose || picked ? '#6fd8b412' : 'none' }}
               onClick={() => { void settle({kind:'chapter',id:chapter.id,choice:key}); }}>
-              <strong>{picked && '✓ '}{opt.title.split('·')[0]}{canChoose&&' · 领赏'}</strong>
+              <strong>{picked && '✓ '}{meta.label} · {STORY_AXIS_LABELS[meta.axis].short}{canChoose&&'（领赏）'}</strong>
+              <small className="story-choice-hint">{meta.hint}</small>
               <small>{reward}</small>{!quote.ok && !chapter.choice && <small className="quest-block">{rewardProblem(quote)}</small>}
             </button>
           );
@@ -206,17 +236,28 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
       </div>
       {chapter.choice && <div className="story-boss-box" style={{ border: 0 }}>
         <div className="story-boss-copy">
-          <strong>{chapter.opponent.name}</strong>
-          <JadePopover title="听他怎么说">{chapter.opponent.openingLine}</JadePopover>
+          <strong>{duelInfo.opponent.name}</strong>
+          <small className="story-mechanic-tag">
+            特殊机制 · {duelInfo.mechanicTitle}{duelInfo.extraTag ? ` · ${duelInfo.extraTag}` : ''}
+          </small>
+          <JadePopover title="战前局势与对手原话">
+            <p>「{duelInfo.opponent.openingLine}」</p>
+            <p>{duelInfo.mechanicHint}</p>
+          </JadePopover>
           <small className="num-tabular">
             {award ? <RichRuleText text={'胜得' + award.amounts.map(a =>
-              (getItemIdentity(a.kind,a.id)?.name ?? '奖励')+' +'+formatNumber(a.delta)).join(' · ')} /> : '宿敌已败'}
+              (getItemIdentity(a.kind,a.id)?.name ?? '奖励')+' +'+formatNumber(a.delta)).join(' · ')} /> : '宿敌已退'}
           </small>
         </div>
-        {chapter.challengeReady && (
+        {chapter.challengeReady ? (
           <button type="button" className="ink-primary glow-gold-ready" style={{ minHeight: 44 }}
             onClick={() => onStartStoryDuel(chapter.id)}>
             <Swords size={14} aria-hidden="true" />迎战宿敌
+          </button>
+        ) : chapter.won && (
+          <button type="button" className="ink-action" style={{ minHeight: 44 }}
+            onClick={() => setTheatre({ kind: 'main', chapterId: chapter.id, act: 'epilogue' })}>
+            <ScrollText size={14} aria-hidden="true" />{actState.epilogue.seen ? '重温余波' : '展开战后余波'}
           </button>
         )}
       </div>}
@@ -256,6 +297,42 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
               <small className="num-tabular">行迹 {completed.length}/{chapter.steps.length}{fixed.length>0&&` · 已领 ${claimed}/${fixed.length}`}</small>
             </div>
             <Meter value={fixed.length?claimed:completed.length} total={fixed.length||chapter.steps.length} label={fixed.length?'本章已领':'本章行迹'}/>
+            <blockquote className="story-fable-card">
+              <span className="story-fable-eyebrow">{script.fableTitle}</span>
+              <p>{script.fable}</p>
+              <small>{script.systemHook}</small>
+            </blockquote>
+            <div className="story-act-strip" role="group" aria-label="本卷剧情分幕">
+              {([
+                ['intro', '一幕·引子', script.acts.intro.title, '破境开启'],
+                ['climax', '二幕·抉择', script.acts.climax.title, '行迹齐备开启'],
+                ['epilogue', '三幕·余波', script.acts.epilogue.title, '胜宿敌后开启'],
+              ] as readonly [StoryActKind, string, string, string][]).map(([actKey, tag, title, lockNote]) => {
+                const info = actState[actKey];
+                const unread = info.unlocked && !info.seen;
+                return (
+                  <button
+                    key={actKey}
+                    type="button"
+                    disabled={!info.unlocked}
+                    className={`story-act-btn ${unread ? 'is-unread' : ''} ${info.seen ? 'is-seen' : ''}`}
+                    onClick={() => setTheatre({ kind: 'main', chapterId: chapter.id, act: actKey })}
+                  >
+                    <span className="story-act-head">
+                      <span>{tag}</span>
+                      {unread ? <em className="story-act-pill is-new">新</em> : info.seen ? <em className="story-act-pill">已阅</em> : null}
+                    </span>
+                    <b>{info.unlocked ? title : lockNote}</b>
+                  </button>
+                );
+              })}
+            </div>
+            {totalCausalMarks > 0 && (
+              <div className="story-axis-bar num-tabular" aria-label="当前道心账本">
+                <span>道心 · {STORY_AXIS_LABELS[causal.dominantAxis].name}</span>
+                <small>炼天 {causal.axes.refine} · 立锚 {causal.axes.anchor} · 破局 {causal.axes.break}</small>
+              </div>
+            )}
             <small className="quest-chapter-prize">章赏 · {prize}</small>
             <div className="quest-chapter-rail-wrap">
               <div ref={horizontalWheelRef} className="ui-tabs quest-chapter-rail" data-local-scroll aria-label="选择章节">
@@ -274,8 +351,15 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
               </div>)}
           </div>
           <div className="quest-foot-tools">
-            <JadePopover title="回顾行迹"><p>{chapter.epigraph}</p>
-              {completed.map(step=><p key={step.id}>✓ {step.title}</p>)}</JadePopover>
+            <JadePopover title="回顾行迹与因果账"><p>{chapter.epigraph}</p>
+              {completed.map(step=><p key={step.id}>✓ {step.title}</p>)}
+              {causal.records.length > 0 && <>
+                <hr />
+                {causal.records.map((rec) => (
+                  <p key={rec.chapterId}>【{rec.chapterName} · {rec.label}】{rec.consequence}</p>
+                ))}
+              </>}
+            </JadePopover>
             {trial && trial.reason!=='trial-inactive' && <JadePopover title={titleFor(trial)}>
               <p>{detailFor(trial)}</p>{action(trial)}</JadePopover>}
             {home.pending.meditationCandidate && <JadePopover title="旧档补领 · 8 灵石">
@@ -285,40 +369,84 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
           </div>
         </div>
       ) : tab === 'side' ? (
-        <ul className="sheet-list story-side-list num-tabular">
-          {sideQuests.map(q => {
-            const done = q.claimed >= q.goals.length;
-            const target = done ? q.goals[q.goals.length - 1] : q.goals[q.claimed];
-            const [rewardKind] = q.reward;
-            const rewardVisible = rewardKind === 'relic' ||
-              state.unlockedSystems.includes(rewardKind === 'curio' ? 'codex' : 'talents');
-            const final=q.claimed+1>=q.goals.length;
-            const prizeKind=final&&rewardKind!=='points'?(rewardKind==='core'?'star-core':rewardKind):'resource';
-            const prizeId=final?rewardKind==='points'?'talentPoints':String(q.reward[1]):'spiritStones';
-            const prizeName=final?(rewardVisible?sideRewardText(q.reward):'终赏'):'灵石';
-            const amount=(q.claimed+1)*100;
-            const route = explicit({kind:'side',id:q.id});
-            return (
-              <li key={q.id} className="quest-card">
-                <div className="story-side-copy">
-                  <div className="story-side-head">
-                    <strong>{q.name}</strong>
-                    {!done && <small>{q.claimed + 1}/{q.goals.length} 阶</small>}
+        <div className="story-side-wrap">
+          <section className="sage-echo-section" aria-label="先贤星影机缘">
+            <header className="sage-echo-head">
+              <strong><Sparkles size={14} aria-hidden="true" />先贤星影 · 支线机缘</strong>
+              <small>一万年前大时代陨落诸豪留在星盘里的残影，其指点与抉择会影响后续主线。</small>
+            </header>
+            <ul className="sage-echo-list">
+              {sageList.map(({ echo, unlocked, chosenId, completed }) => {
+                const chosen = chosenId ? echo.choices.find((c) => c.id === chosenId) : null;
+                const portrait = portraitFile(echo.portrait);
+                return (
+                  <li key={echo.id} className={`sage-echo-card ${unlocked && !completed ? 'is-ready' : ''} ${!unlocked ? 'is-locked' : ''}`}>
+                    {portrait && (
+                      <img
+                        className="sage-echo-avatar"
+                        src={import.meta.env.BASE_URL + portrait}
+                        alt={echo.sageName}
+                        loading="lazy"
+                      />
+                    )}
+                    <div className="sage-echo-body">
+                      <div className="sage-echo-title">
+                        <strong>{echo.title}</strong>
+                        <small>{echo.sageName} · {echo.sageTitle}</small>
+                      </div>
+                      <p>{unlocked ? echo.teaser : `解锁条件：${echo.unlockHint}`}</p>
+                      {chosen && <small className="sage-echo-picked">已择「{chosen.label}」· {STORY_AXIS_LABELS[chosen.axis].short}</small>}
+                    </div>
+                    {unlocked ? (
+                      <ActionForgeButton
+                        tone={completed ? 'jade' : 'gold'}
+                        onClick={() => setTheatre({ kind: 'sage', echoId: echo.id })}
+                      >
+                        {completed ? '重温' : '拆阅'}
+                      </ActionForgeButton>
+                    ) : (
+                      <span className="sage-echo-lock">未逢</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+          <ul className="sheet-list story-side-list num-tabular">
+            {sideQuests.map(q => {
+              const done = q.claimed >= q.goals.length;
+              const target = done ? q.goals[q.goals.length - 1] : q.goals[q.claimed];
+              const [rewardKind] = q.reward;
+              const rewardVisible = rewardKind === 'relic' ||
+                state.unlockedSystems.includes(rewardKind === 'curio' ? 'codex' : 'talents');
+              const final=q.claimed+1>=q.goals.length;
+              const prizeKind=final&&rewardKind!=='points'?(rewardKind==='core'?'star-core':rewardKind):'resource';
+              const prizeId=final?rewardKind==='points'?'talentPoints':String(q.reward[1]):'spiritStones';
+              const prizeName=final?(rewardVisible?sideRewardText(q.reward):'终赏'):'灵石';
+              const amount=(q.claimed+1)*100;
+              const route = explicit({kind:'side',id:q.id});
+              return (
+                <li key={q.id} className="quest-card">
+                  <div className="story-side-copy">
+                    <div className="story-side-head">
+                      <strong>{q.name}</strong>
+                      {!done && <small>{q.claimed + 1}/{q.goals.length} 阶</small>}
+                    </div>
+                    <p><RichRuleText text={`${SIDE_HINT[q.metric]} ${Math.min(q.current, target)}/${target}`} /></p>
+                    <Meter value={q.current} total={target} label={q.name}/>
+                    {rewardVisible && <small><RichRuleText tone="gain">终赏 · {sideRewardText(q.reward)}</RichRuleText></small>}
                   </div>
-                  <p><RichRuleText text={`${SIDE_HINT[q.metric]} ${Math.min(q.current, target)}/${target}`} /></p>
-                  <Meter value={q.current} total={target} label={q.name}/>
-                  {rewardVisible && <small><RichRuleText tone="gain">终赏 · {sideRewardText(q.reward)}</RichRuleText></small>}
-                </div>
-                {!done&&<LootGrid columns={1} items={[{id:q.id,name:prizeName,short:final?'终赏':'灵石',badge:final?undefined:'×'+amount,
-                  rank:final?'mythic':'rare',icon:final&&!rewardVisible?'？':<ItemMark id={prizeId} kind={prizeKind} size={28}/>,detail:<p>{q.name} · {final?prizeName:'灵石 ×'+amount+'，悟道点 +1。可用于强化器物和点亮天赋。'}</p>}]}/>}
-                {done?<Check aria-label="已完成"/>:q.ready?
-                  <ActionForgeButton className="ui-ready" onClick={()=>{if(state.claimSideQuestStage(q.id))inkSynth.playBreakthrough()}}>领赏</ActionForgeButton>:
-                  <ActionForgeButton tone="jade" disabled={!route||route.status==='wait'} aria-label={route?destination(route):'尚未开启'} onClick={()=>route&&jump(route)}>前往</ActionForgeButton>}
-              </li>
-            );
-          })}
-          {!sideQuests.length && <li>修为精进后，山中自有奇闻。</li>}
-        </ul>
+                  {!done&&<LootGrid columns={1} items={[{id:q.id,name:prizeName,short:final?'终赏':'灵石',badge:final?undefined:'×'+amount,
+                    rank:final?'mythic':'rare',icon:final&&!rewardVisible?'？':<ItemMark id={prizeId} kind={prizeKind} size={28}/>,detail:<p>{q.name} · {final?prizeName:'灵石 ×'+amount+'，悟道点 +1。可用于强化器物和点亮天赋。'}</p>}]}/>}
+                  {done?<Check aria-label="已完成"/>:q.ready?
+                    <ActionForgeButton className="ui-ready" onClick={()=>{if(state.claimSideQuestStage(q.id))inkSynth.playBreakthrough()}}>领赏</ActionForgeButton>:
+                    <ActionForgeButton tone="jade" disabled={!route||route.status==='wait'} aria-label={route?destination(route):'尚未开启'} onClick={()=>route&&jump(route)}>前往</ActionForgeButton>}
+                </li>
+              );
+            })}
+            {!sideQuests.length && <li>修为精进后，山中自有奇闻。</li>}
+          </ul>
+        </div>
       ) : tab==='dao' ? (
         <>
           <ul className="sheet-list">
@@ -367,6 +495,16 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
           <button key={id}
             aria-pressed={tracking === id} onClick={() => track(id)}>{label}</button>)}</div>
       </div>}
+      {theatre && (
+        <StoryTheatreModal
+          target={theatre}
+          onClose={() => setTheatre(null)}
+          onStartStoryDuel={(id) => {
+            setTheatre(null);
+            onStartStoryDuel(id);
+          }}
+        />
+      )}
     </InkSheet>
   );
 }

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { GameSlotGrid, type GameSlot } from './GameSlotGrid';
 import { ActionForgeButton } from './ActionForgeButton';
 import { JadeCard } from './JadePopover';
@@ -22,30 +23,35 @@ export function LootGrid({ items, columns = 4 }: { items: LootSlot[]; columns?: 
 }
 export function VictoryLootTray({
   first,
+  bossFirst = false,
   floor,
   time,
   items,
   children,
+  smartAction,
   home,
   next,
   nextLabel = '再登下层',
   notice,
 }: {
   first: boolean;
+  bossFirst?: boolean;
   floor: number;
   time: ReactNode;
   items: LootSlot[];
   children?: ReactNode;
+  smartAction?: { label: string; badge?: string; onClick: () => void } | null;
   home: () => void;
   next?: () => void;
   nextLabel?: string;
   notice?: string;
 }) {
   return (
-    <div className="ui-loot">
+    <div className="ui-loot" data-boss-first={bossFirst || undefined}>
       <header>
-        <strong className="ui-seal" data-first={first}>{first ? '首胜' : '破关'}</strong>
+        <strong className="ui-seal" data-first={first}>{bossFirst ? '首破' : first ? '首胜' : '破关'}</strong>
         <div>
+          {bossFirst && <em className="ui-loot-eyebrow">妖王秘匣已启</em>}
           <span className="ui-loot-floor">第 {floor} 层</span>
           <small>{time}</small>
         </div>
@@ -58,6 +64,14 @@ export function VictoryLootTray({
         )}
         {children}
       </div>
+      {smartAction && (
+        <button type="button" className="ui-smart-cta" data-tower="smart-cta" onClick={smartAction.onClick}>
+          <Sparkles size={15} aria-hidden="true" />
+          <span>{smartAction.label}</span>
+          {smartAction.badge && <em className="num-tabular">{smartAction.badge}</em>}
+          <ArrowRight size={14} aria-hidden="true" />
+        </button>
+      )}
       {notice && <small>{notice}</small>}
       <div className="ui-bar">
         <ActionForgeButton tone="jade" onClick={home}>

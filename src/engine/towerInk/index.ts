@@ -10,6 +10,8 @@ import { playForm } from './forms'
 import { intent, moveEnemies, movePlayer, think } from './motion'
 import { domainForecast, QUIET } from './phases'
 import { castArt, executeQ, prepareQ } from './skills'
+import { buildArenaObstacles, spawnArenaGuardians, stepGuardiansAndField, triggerStarShift } from './guardians'
+import { deployEcologyEncounter, stepEcologyEnemies, tagLegacyEnemies } from './ecology'
 import type { ArenaForm, ArenaInput, ArenaState, RecordedInput } from './types'
 
 export type * from './types'
@@ -36,8 +38,17 @@ export function createArena(setup: InkSetup): ArenaState {
   const attack = player[K_attack] * player.speed * 100 / frequency
   const flow = newFlow(setup)
   const carry = setup[K_mechanisms] && floor % 5 !== 1 ? setup[K_carryCharge] : undefined
-  const charge = setup.focus ? 100 : (carry ?? 71)
+  const openingStarCharge = setup.starSquad?.aura.openingCharge ?? 0
+  const charge = setup.focus ? 100 : Math_min(100, (carry ?? 71) + openingStarCharge)
   const mode = setup.auto ? 'auto' : V_manual
+  const startPlayer = { x: enemy.boss ? -1.6 : 0, y: 0 }
+  const wide = !!setup.wideArena
+  const blueMax = wide && setup.starSquad ? Math_round(player.hp * (0.25 + (setup.starSquad.aura.shieldBonus ?? 0))) : 0
+  const guardians = setup.starSquad?.members.length ? spawnArenaGuardians(setup.starSquad, startPlayer) : undefined
+  const obstacles = wide && (setup.starSquad || setup.ecologyV2) ? buildArenaObstacles(floor, enemy.boss) : undefined
+  const eco = setup.ecologyV2 ? deployEcologyEncounter(setup) : null
+  if (eco) flow.waves = eco.waves
+  const enemies = eco ? eco.enemies : tagLegacyEnemies(setup, deployTide(setup, muster(setup)))
   return {
     ...(setup.living?.[K_length] && {living:newLanes(setup.living)}),
     [K_setup]: setup, [K_config]: {
@@ -46,13 +57,13 @@ export function createArena(setup: InkSetup): ArenaState {
     },
     [K_floor]: { domain: enemy[K_domainId] }, forecast: QUIET, tick: 0, [K_status]: 'running', mode, hold: false,
     [K_player]: {
-      x: enemy.boss ? -1.6 : 0, y: 0, [K_radius]: .28, hp: player.hp, [K_maxHp]: player.hp,
+      ...startPlayer, [K_radius]: .28, hp: player.hp, [K_maxHp]: player.hp,
       [K_charge]: charge, [K_charge12]: charge * 12, [K_shield]: player[K_shield], shieldUntil: ARENA_LIMIT + 1,
       [K_dashUntil]: 0, [K_guardUntil]: 0, dashDir: { x: 1, y: 0 },
       [K_perfectSpent]: false, [K_lastMove]: 0, blows: 0, [K_facing]: { x: 1, y: 0 }, move: { x: 0, y: 0 },
       [K_ready]: { dash: 0, [K_guard]: 0, q: 0, art: 0 },
     },
-    flow, [K_enemies]: deployTide(setup, muster(setup)), [K_hazards]: [], [K_effects]: [], shots: [], log: [], inputs: [], cursor: 0,
+    flow, [K_enemies]: enemies, [K_hazards]: [], [K_effects]: [], shots: [], log: [], inputs: [], cursor: 0,
     decisions: [], [K_nextDecision]: 1, rings: 0, relay: false, [K_pendingQ]: [], nextPart: 0,
     artHits: 0, manualBreaks: 0, bloodHealed: false, echo: 0, dragonUntil: 0, voidCrits: 0, thunderCount: 0,
     [K_witnesses]: new Set(), [K_moments]: new Set(), [K_poisonBurst]: false, guardUsed: false, revived: false, frozenUntil: 0, redDash: false,
@@ -61,6 +72,26 @@ export function createArena(setup: InkSetup): ArenaState {
       dodges: 0, counters: 0, interrupts: 0, casts: 0, breaks: 0, guards: 0, dashes: 0, q: 0,
       enraged: false, [K_manual]: false, [K_lastMove]: '', [K_lastHit]: '',
     },
+    ...(guardians ? { guardians } : {}),
+    ...(obstacles ? { obstacles } : {}),
+    zones: [],
+    pickups: [],
+    tethers: [],
+    guardianBanners: [],
+    guardianOrder: 'focus',
+    starShiftReady: 0,
+    enemyLinks: [],
+    spriteEchoes: [],
+    ...(eco ? { themeTitle: eco.themeTitle, themeSubtitle: eco.themeSubtitle } : {}),
+    nextZoneId: 1000,
+    blueShield: blueMax,
+    blueShieldMax: blueMax,
+    lastDamageTick: -999,
+    breakInvulnUntil: 0,
+    dashCharges: 2,
+    dashRechargeTick: 0,
+    hitstopTicks: 0,
+    playerHistory: [],
   }
 }
 
@@ -68,12 +99,13 @@ export function cleanArenaInput(input: ArenaInput): ArenaInput {
   switch (input.type) {
     case 'move': case 'point': case 'aim': {
       const { x, y } = input
-      if (!Number_isFinite(x) || !Number_isFinite(y) || Math_max(Math_abs(x), Math_abs(y)) > 20) break
+      if (!Number_isFinite(x) || !Number_isFinite(y) || Math_max(Math_abs(x), Math_abs(y)) > 26) break
       return { type: input.type, x: x || 0, y: y || 0 }
     }
     case 'mode': if (input.mode === 'auto' || input.mode === V_manual) return { type: 'mode', mode: input.mode }; break
     case 'hold': if (typeof input.hold === V_boolean) return { type: 'hold', hold: input.hold }; break
-    case 'dash': case V_guard: case 'q': case 'art': return { type: input.type }
+    case 'order': if (input.order === 'focus' || input.order === 'protect') return { type: 'order', order: input.order }; break
+    case 'dash': case V_guard: case 'q': case 'art': case 'starShift': case 'switchForm': return { type: input.type }
   }
   throw new RangeError('出招无效')
 }
@@ -112,15 +144,25 @@ function advance(s: ArenaState) {
     intent(s, input)
     if (input.type === 'q') q = true
     if (input.type === 'art') art = true
+    if (input.type === 'starShift') triggerStarShift(s)
+    if (input.type === 'order') s.guardianOrder = input.order
+    if (input.type === 'switchForm' && s.setup.altForm) {
+      const alt = forms[s.setup.altForm]
+      const main = forms[s.setup.form]
+      s.config.form = s.config.form === main ? alt : main
+      s.tally.manual = true
+    }
   }
   think(s)
   const previous = movePlayer(s)
-  moveEnemies(s)
+  if (s[K_setup].ecologyV2) stepEcologyEnemies(s)
+  else moveEnemies(s)
   if (q || s.mode === 'auto') prepareQ(s, q)
   playForm(s)
   executeQ(s)
   castArt(s, art)
   advanceSupport(s)
+  if (s.setup.wideArena || s.setup.ecologyV2 || s.guardians?.length) stepGuardiansAndField(s)
   if (s[K_setup][K_mechanisms]) stepSeals(s, previous)
   receive(s, previous)
   if (p.hp > 0 && s.flow.roots[K_length]) stepSeals(s, previous, true)

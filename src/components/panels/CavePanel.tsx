@@ -86,23 +86,23 @@ function Ornament({ id }: { id: typeof ORNAMENTS[number]['id'] }) {
 }
 
 const BUILDING_SHORT_NAMES: Record<string, string> = {
-  spirit_spring: '灵泉',
+  spirit_spring: '水泉',
   herb_plot: '灵田',
   pill_furnace_node: '丹台',
   meditation_mat: '蒲团',
   sword_pool: '剑池',
-  wind_bell_pavilion: '听风阁',
-  thunder_pavilion: '引雷阁',
+  wind_bell_pavilion: '风剑阁',
+  thunder_pavilion: '引雷塔',
   celestial_observatory: '观星台',
   treasure_basin: '聚宝盆',
-  soul_stele: '镇魂碑',
-  aura_monolith: '传功石',
-  bane_banner: '聚煞幡',
+  soul_stele: '炼体碑',
+  aura_monolith: '增幅碑',
+  bane_banner: '聚毒幡',
   jade_temper_pool: '温玉池',
-  taiyin_pool: '太阴池',
+  taiyin_pool: '水木池',
   bagua_furnace: '八卦炉',
-  sword_tomb: '剑冢',
-  pocket_core: '洞天核', sword_corridor: '剑魄长廊', thunder_hall: '引雷殿', taiji_pool: '造化池',
+  sword_tomb: '古剑冢',
+  pocket_core: '洞天核', sword_corridor: '剑长廊', thunder_hall: '天雷殿', taiji_pool: '五行池',
 };
 
 const BUILDING_GROUPS = { base: '基础五行', craft: '专精图谱', wonder: '多格奇观' } as const;
@@ -201,14 +201,14 @@ function formationGuides(order: readonly ElementType[], multiplier: number, pock
   const make = (id: CaveFormationId, diagram: string[], condition: string, effect: string) =>
     ({ id, diagram, condition, effect, cols: diagram.length === 12 ? 4 : 3 });
   return [
-    make('water_wood', [...'·木·木水····'], '让 2 座木行建筑紧邻一处水源。', '灵力 +20，生长 ×1.5，异变率 +12%'),
-    make('yin_yang_swords', [...'·剑··水剑···'], '水源或引雷阁旁摆 2 座剑类建筑。', '剑道 +65，飞剑暴击 +12%'),
-    make('samadhi_fire', [...'·木·木丹····'], '一座丹台紧邻 2 座木行建筑。', '神识 +35，品质 +15%，双丹 +35%'),
-    make('four_symbols', [...'金·水···火·木'], '四角凑齐 3 种五行，或四角都升到 7 级。', '全府六维贡献 ×1.45'),
-    make('reverse_bane', [...'·水·水丹··幡·'], '一处受克 2 次，或摆下聚煞魔幡。', '异煞 +60，废丹 +2，毒性 +60%，药效与毒爆 ×1.5'),
-    make('five_element_cycle', cycle, `按${elements.join('→')}相邻绕满 2 圈，首尾相接。`,
-      `全府灵气、神识与灵石 ×${rate(multiplier)}`),
-    make('celestial_palace', [...'阵阵阵阵枢阵阵阵阵'], `布满 3×3 格，以传功道石、双行奇观${pocket ? '或洞天核' : ''}为阵心。`, '阵内六维贡献 ×1.8'),
+    make('water_wood', [...'·木·木水····'], '让 2 座木属性建筑紧挨 1 座水泉。', '灵力 +20，灵草生长 ×1.5，变异率 +12%'),
+    make('yin_yang_swords', [...'·剑··水剑···'], '水泉或引雷塔旁边摆 2 座剑类建筑。', '剑道 +65，飞剑暴击 +12%'),
+    make('samadhi_fire', [...'·木·木丹····'], '1 座炼丹火台紧挨 2 座木属性建筑。', '神识 +35，炼丹品质 +15%，双丹 +35%'),
+    make('four_symbols', [...'金·水···火·木'], '洞府四角凑齐 3 种五行，或四角建筑都升到 7 级。', '全洞府六维加成 ×1.45'),
+    make('reverse_bane', [...'·水·水丹··幡·'], '1 座建筑被克制 2 次，或直接摆下聚毒魔幡。', '异煞 +60，废丹 +2，毒性 +60%，药效与毒爆 ×1.5'),
+    make('five_element_cycle', cycle, `按 ${elements.join(' → ')} 相邻连满 2 圈并首尾相接。`,
+      `全洞府灵气、神识与灵石 ×${rate(multiplier)}`),
+    make('celestial_palace', [...'阵阵阵阵枢阵阵阵阵'], `摆满 3×3 九格，正中间放增幅灵碑、双属性奇观${pocket ? '或洞天核' : ''}。`, '阵内六维加成 ×1.8'),
   ];
 }
 

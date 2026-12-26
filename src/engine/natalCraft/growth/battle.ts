@@ -1,14 +1,20 @@
-import { K_completed, K_contract, K_equippedBySlot, K_equippedRelics, K_every, K_includes, K_innate, K_inscription, K_items, K_legendaryEffect, K_length, K_maxEquippedRelics, K_ownedRelics, K_realmIndex, K_relicLifetime, K_slots, K_species, K_trials, V_kill_shield, V_relic_earth_seal, V_relic_water_mirror, V_relic_wooden_sword, V_stone_rain, V_thunder_echo } from '../../../data/natalCraft/compactKeys';
+import { K_completed, K_contract, K_equippedBySlot, K_equippedRelics, K_every, K_includes, K_innate, K_inscription, K_items, K_legendaryEffect, K_length, K_maxEquippedRelics, K_ownedRelics, K_realmIndex, K_relicLifetime, K_relicStars, K_slots, K_species, K_trials, V_kill_shield, V_relic_earth_seal, V_relic_water_mirror, V_relic_wooden_sword, V_stone_rain, V_thunder_echo } from '../../../data/natalCraft/compactKeys';
 // Hot path: only read when sealing an actual fight. No forge, prices, allocations of originals or Store imports.
 import { RELIC_MAP } from '../../../data/relicsAndTechniques'
 import type { GameState } from '../../../types/game'
 import { gearSlots } from '../../gearSetEngine'
 import { activePracticeTrial } from '../../trialEngine'
-import { enhanceBonusFor } from './training'
+import { enhanceBonusFor, enhanceMultiplierFor } from './training'
 import { temper25 } from './temper'
 import { aspect27 } from '../../treasures27/aspect'
 import { body23 } from '../lifetime/core'
 import type { Original23 } from '../lifetime/types'
+
+const ORIGINAL_STAR_MULT = [1, 1, 1.35, 1.85, 2.55, 3.55] as const
+export function originalStarMultiplier(stars = 1): number {
+ const clamped = Math.max(1, Math.min(5, Math.floor(stars)))
+ return ORIGINAL_STAR_MULT[clamped]
+}
 
 export type FreeLink='storm-redirect'|'wood-ward'|'ground-seal'
 type Pair=readonly [string,string]
@@ -58,12 +64,19 @@ export function readGrowthBattle(s:GameState):GrowthBattle {
 // Five real positions maximum, trained on the individual. Non-worn/loaned/donated items have no effect.
 // A defensive vessel and an offensive edge do not multiply each other. Grade steps never replace provenance.
 export function originalMaturity(s:GameState) {
- let edge=0,ward=0,opening=0,answer=0
+ let edge=0,ward=0,opening=0,answer=0,starLayer=1
  if(s[K_relicLifetime])for(const o of worn(s)){
-  const value=enhanceBonusFor(o.enhance??0)+(o.quality??0)*.07
+  const value=enhanceBonusFor(o.enhance??0)+(o.quality??0)*.14
   const slot=RELIC_MAP[o[K_species]].slot,personal=temper25(slot,o)
-  if(slot==='armor'){ward+=value;answer=Math.max(answer,personal)}
-  else {edge+=value;opening=Math.max(opening,personal)}
+  const starMult=originalStarMultiplier(Math.max(o.stars,s[K_relicStars]?.[o[K_species]]??1))
+  if(slot==='weapon')starLayer*=starMult
+  else if(starMult>1)starLayer*=1+.12*(starMult-1)
+  if(slot==='armor'){ward+=Math.min(.85,.14*Math.log1p(value*2.2));answer=Math.max(answer,personal)}
+  else {
+   const enhMult=enhanceMultiplierFor(o.enhance??0)+(o.quality??0)*.14
+   edge+=slot==='weapon'?enhMult-1:(enhMult-1)*.32
+   opening=Math.max(opening,personal)
+  }
  }
- return {edge,ward,opening,answer}
+ return {edge,ward,opening,answer,starLayer}
 }

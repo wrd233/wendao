@@ -90,7 +90,7 @@ export function singularityMultiplier(state: GameState) {
   const cap = DAO_LADDER[primary.id].maxTier === 7 ? TWO_DAO_SCALE[7] : 1;
   const progress = effectiveTierScale(state, primary.id) / cap;
   const matched = SINGULARITIES[primary.id].doctrine === state.lifeDoctrine;
-  const mastery = .50 * progress ** 2 * (matched ? 1.15 : 1);
+  const mastery = .52 * progress ** 2 * (matched ? 1.15 : 1);
 
   // 仅副席共享软上限，通才共鸣仍须实际装配两印。
   const resonance = state.lifeDoctrine === 'polymath' && others.length ? .15 : 0;

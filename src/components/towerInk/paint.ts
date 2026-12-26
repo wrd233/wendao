@@ -1,11 +1,16 @@
 import { badges, drawBadges, wounds } from './badges'
-import { layout, type View } from './view'
+import { layout, projection, type CameraView, type View } from './view'
 import { DRAW_CAPS, PaintBudget, type FrameUse } from './clock'
 import { paintDpr, type PowerMode } from '../../utils/powerProfile'
+import { arenaHalfX, arenaHalfY } from '../../engine/towerInk/geometry'
 import type { ArenaEnemy, ArenaHazard, ArenaState, Point, Shot } from '../../engine/towerInk/types'
 import { arc, echoes, foe, hero, legend, line, mint, ochre, pale, parting, red, silhouette, tau, type Pen } from './figures'
+import {
+  paintEdgeGuidesAndBanners, paintEnemyLinksAndEchoes, paintGuardians, paintHeroBlueShield, paintObstaclesAndPickups, paintPortalSpawns, paintWideField, paintZonesAndTethers,
+} from './guardiansPaint'
 import { washLandscape } from './landscape'
 import { technique, warning } from './techniques'
+import { drawCenteredSprite, resolveVfxImpact, resolveVfxProjectile } from './sprites'
 import { emphatic, type InkFrame, type InkMotion, type Pose } from './motion'
 import { isSigil, orbit, pearls, RelicRack } from './relicInk'
 
@@ -75,8 +80,25 @@ function blooms(view: View, c: Pen, s: ArenaState, budget: PaintBudget, time: nu
     const phase = Math.max(0, (time - hit.tick) / 30)
     const force = emphatic(hit) ? 1.4 : 1
     const distance = 9 + 43 * (1 - (1 - phase) ** 2)
+    const bx = view.px(hit), by = view.py(hit) - 17
+    if (phase < 0.72) {
+      const impactId = hit.broken
+        ? 'frost_shatter'
+        : hit.kind === '爆' || hit.kind === '爆蛊' || hit.kind === '爆蛊反噬'
+          ? 'bomber_blast'
+          : hit.kind === '霆' || hit.kind === '星雷' || hit.kind === '导雷'
+            ? 'thunder_crack'
+            : 'ink_burst'
+      const impactImg = resolveVfxImpact(impactId)
+      if (impactImg) {
+        drawCenteredSprite(c, impactImg, bx, by, (28 + phase * 38) * force, {
+          angle: (hit.tick * 0.7 + hit.target) % tau,
+          alpha: (1 - phase / 0.72) * 0.9,
+        })
+      }
+    }
     c.save()
-    c.translate(view.px(hit), view.py(hit) - 17)
+    c.translate(bx, by)
     c.globalAlpha = .98 * (1 - phase)
     for (const bright of sparse ? [true] : [false, true]) {
       c.beginPath()
@@ -113,7 +135,7 @@ class LeanInk extends PaintBudget {
 
 /** Shared by the real stage and offscreen overload test. No timer or simulation writes. */
 export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, quiet: boolean,
-  frame?: InkFrame, palette = new Palette(), mode: PowerMode = 'rich') {
+  frame?: InkFrame, palette = new Palette(), mode: PowerMode = 'rich', visualRank = 1) {
   const time = frame?.time ?? s.tick
   const sparse = mode !== 'rich'
   const budget = sparse && !quiet ? new LeanInk(small ? 16 : DRAW_CAPS.particles / 2, small) : new PaintBudget(small, quiet)
@@ -127,6 +149,11 @@ export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, qu
   rack.select(s.effects, s.tick, small)
   c.lineJoin = 'round'
   c.lineCap = 'round'
+  paintWideField(view, c, s)
+  paintZonesAndTethers(view, c, s, time)
+  paintPortalSpawns(view, c, s, time)
+  paintObstaclesAndPickups(view, c, s, time)
+  paintEnemyLinksAndEchoes(view, c, s, time)
   for (const e of present) {
     const visible = s.forecast.now !== '常' || !!s.forecast.next
     if (((e.role === '王' && visible) || e.markUntil > s.tick) && budget.take('effects')) {
@@ -147,7 +174,7 @@ export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, qu
       const side = effect.kind === '左折影' ? -1 : effect.kind === '右折影' ? 1 : 0
       const guard = effect.kind === '镇山'
       if (!side && !guard && effect.kind !== '镇山反震') {
-        technique(view, c, effect, s, budget, quiet, time)
+        technique(view, c, effect, s, budget, quiet, time, visualRank)
         continue
       }
       if (!budget.take('effects')) continue
@@ -190,28 +217,63 @@ export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, qu
   present.sort((a, b) => view.py(a) - view.py(b))
   for (const e of present) {
     const lean = quiet || e.role === '王' ? 0 : parting(view, e, present)
-    foe(view, c, e, s.tick, s.player, frame?.actors[e.id], lean)
+    foe(view, c, e, s.tick, s.player, frame?.actors[e.id], lean, quiet)
   }
-  hero(view, c, s, budget, frame?.actors[0])
+  paintGuardians(view, c, s, time, quiet)
+  hero(view, c, s, budget, frame?.actors[0], quiet)
+  paintHeroBlueShield(view, c, s, time)
   drawBadges(c, plan, budget, frame)
   const markLimit = (DRAW_CAPS.labels - budget.used.labels) * (sparse ? .5 : 1)
   let marks = 0
   for (const mark of wounds(view, s, plan.reserved, small, quiet, time)) {
     if (++marks > markLimit || !budget.take('labels')) break
     c.globalAlpha = mark.alpha
-    legend(c, mark.text, mark.x, mark.y, mark.color, mark.size)
+    if (mark.scale !== 1) {
+      c.save()
+      c.translate(mark.x, mark.y)
+      c.scale(mark.scale, mark.scale)
+      legend(c, mark.text, 0, 0, mark.color, mark.size)
+      c.restore()
+    } else {
+      legend(c, mark.text, mark.x, mark.y, mark.color, mark.size)
+    }
   }
   c.globalAlpha = 1
+  if (!quiet && frame && frame.flashAlpha > 0) {
+    const tint = frame.flashTone === 'crimson' ? '229, 98, 76'
+      : frame.flashTone === 'jade' ? '126, 232, 206' : '243, 212, 140'
+    const cx = view.width * .5, cy = view.height * .5, r = Math.hypot(cx, cy)
+    const wash = c.createRadialGradient(cx, cy, r * .42, cx, cy, r)
+    wash.addColorStop(0, `rgba(${tint}, 0)`)
+    wash.addColorStop(1, `rgba(${tint}, ${frame.flashAlpha.toFixed(3)})`)
+    c.fillStyle = wash
+    c.fillRect(0, 0, view.width, view.height)
+  }
   for (const bolt of bolts) {
     const x = view.px(bolt), y = view.py(bolt)
     const tip = { x: bolt.x + bolt.vx, y: bolt.y + bolt.vy }
-    c.save()
-    c.translate(x, y)
-    c.rotate(Math.atan2(view.py(tip) - y, view.px(tip) - x))
-    silhouette(c, 'M8 0L-5-6L-26-3L-13 0L-26 3L-4 6Z', '#ff967b', '#260f17', 2)
-    line(c, -3, -3, 5, 0, pale, 2)
-    c.restore()
+    const heading = Math.atan2(view.py(tip) - y, view.px(tip) - x)
+    const shooter = s.enemies[bolt.source - 1]
+    const projId = shooter?.role === '王'
+      ? (shooter.bossId === 'mirage_immortal' || shooter.bossId === 'glaze_crow' || shooter.bossId === 'tribulation_corpse' ? 'qi_crescent' : 'boss_fireball')
+      : shooter?.archetype === 'shaman_lantern'
+        ? 'shaman_orb'
+        : shooter?.archetype === 'brood_mother'
+          ? 'venom_glob'
+          : 'archer_arrow'
+    const projImg = resolveVfxProjectile(projId)
+    if (projImg) {
+      drawCenteredSprite(c, projImg, x, y, shooter?.role === '王' ? 38 : 30, { angle: heading, alpha: 0.96 })
+    } else {
+      c.save()
+      c.translate(x, y)
+      c.rotate(heading)
+      silhouette(c, 'M8 0L-5-6L-26-3L-13 0L-26 3L-4 6Z', '#ff967b', '#260f17', 2)
+      line(c, -3, -3, 5, 0, pale, 2)
+      c.restore()
+    }
   }
+  if (s.setup.wideArena) paintEdgeGuidesAndBanners(view, c, s)
   return budget.used
 }
 
@@ -223,7 +285,10 @@ export function createPainter(canvas: HTMLCanvasElement) {
   let previousMask = -1
   let domain = 0, width = 0, height = 0, ratio = 0
   let frame = layout(800, 480)
+  let cam: CameraView | undefined
+  let lastBattleTick = -1
   return {
+    getCamera: () => cam,
     resize() {
       if (canvas.ownerDocument.hidden) return
       const rect = canvas.getBoundingClientRect()
@@ -232,27 +297,51 @@ export function createPainter(canvas: HTMLCanvasElement) {
       width = rect.width
       height = rect.height
       ratio = dpr
-      frame = layout(width, height)
+      frame = layout(width, height, cam)
       canvas.width = paper.width = Math.max(1, Math.floor(width * ratio))
       canvas.height = paper.height = Math.max(1, Math.floor(height * ratio))
       domain = 0
     },
-    draw(s: ArenaState, quiet: boolean, ink: InkMotion, alpha: number, mode: PowerMode = 'rich') {
+    draw(s: ArenaState, quiet: boolean, ink: InkMotion, alpha: number, mode: PowerMode = 'rich', visualRank = 1, shakeEnabled = true) {
       if (!ratio || canvas.ownerDocument.hidden) return
       quiet ||= mode === 'still'
       if (domain !== s.floor.domain) {
         washLandscape(paper, s.floor.domain)
         domain = s.floor.domain
       }
+      if (s.setup.wideArena) {
+        const targetZoom = s.tally.enraged || (s.guardianBanners?.length ?? 0) > 0 ? 0.85 : 0.94
+        const maxX = Math.max(0, arenaHalfX(s) - 10 / targetZoom)
+        const maxY = Math.max(0, arenaHalfY(s) - 6 / targetZoom)
+        const tx = Math.max(-maxX, Math.min(maxX, s.player.x))
+        const ty = Math.max(-maxY, Math.min(maxY, s.player.y))
+        if (!cam || s.tick < lastBattleTick) {
+          cam = { x: tx, y: ty, zoom: targetZoom }
+        } else {
+          cam = {
+            x: cam.x + (tx - cam.x) * 0.14,
+            y: cam.y + (ty - cam.y) * 0.14,
+            zoom: (cam.zoom ?? targetZoom) + (targetZoom - (cam.zoom ?? targetZoom)) * 0.08,
+          }
+        }
+        lastBattleTick = s.tick
+      } else {
+        cam = undefined
+      }
       c.resetTransform()
       c.drawImage(paper, 0, 0)
-      const { view, scale, left, top } = frame
-      c.setTransform(scale * ratio, 0, 0, scale * ratio, left * ratio, top * ratio)
+      const { scale, left, top } = frame
+      const view = cam ? projection(frame.view.portrait, cam) : frame.view
+      const motionFrame = ink.frame(view, s.tick, alpha, quiet, palette.poses)
+      const hitPulse = !quiet && shakeEnabled && (s.hitstopTicks ?? 0) > 0 ? ((s.tick % 2 ? 1 : -1) * 2.5) : 0
+      const sx = !quiet && shakeEnabled ? (motionFrame.shakeX + hitPulse) * scale : 0
+      const sy = !quiet && shakeEnabled ? motionFrame.shakeY * scale : 0
+      c.setTransform(scale * ratio, 0, 0, scale * ratio, (left + sx) * ratio, (top + sy) * ratio)
       const px = (left + view.px(s.player) * scale).toFixed(2)
       const py = (top + view.py(s.player) * scale).toFixed(2)
       if (canvas.dataset.px !== px) canvas.dataset.px = px
       if (canvas.dataset.py !== py) canvas.dataset.py = py
-      const used = paintArena(view, c, s, scale < .86, quiet, ink.frame(view, s.tick, alpha, quiet, palette.poses), palette, mode)
+      const used = paintArena(view, c, s, scale < .86, quiet, motionFrame, palette, mode, visualRank)
       if (previousMask !== palette.rack.mask) {
         previousMask = palette.rack.mask
         canvas.dataset.strokes = palette.rack.names()

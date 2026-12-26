@@ -9,7 +9,7 @@ export class ArenaClock {
     this.last = undefined
   }
 
-  sample(now: number, rate: 1 | 0.5) {
+  sample(now: number, rate: 1 | 0.5 | 1.8) {
     if (this.last === undefined) {
       this.last = now
       this.paintAt = now

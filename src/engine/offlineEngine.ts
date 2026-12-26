@@ -47,6 +47,7 @@ import { rememberPillBrewed } from './questEngine';
 import { awardOrigin23, collectWithOrigin } from './battleRewards/origin23';
 import { excludedTowerRelics } from './battleRewards/tower';
 import { calamityTokenReward } from './karmaEngine';
+import { offlineGuardianYield, readStarGuardians } from './starGuardians/engine';
 
 export const OFFLINE_NOTICE_SEC = 600;
 export const FULL_EFFICIENCY_CAP_SEC = OFFLINE_BASE_HOURS * 3600;
@@ -616,6 +617,26 @@ export function calculateOfflineProgress(state: GameState, rawElapsedSec: number
       ...state.bazaar, rerollCount: reset ? 0 : state.bazaar.rerollCount,
       freeRerolls: Math.max(state.bazaar.freeRerolls, reset ? BAZAAR_FREE_REROLLS : 0) + Number(bonus),
     };
+    if (elapsedSec >= OFFLINE_NOTICE_SEC) {
+      const gy = offlineGuardianYield(state, summary.effectiveSec);
+      if (gy.tokens) {
+        nextState.immortalSeekTokens = (nextState.immortalSeekTokens ?? state.immortalSeekTokens) + gy.tokens;
+      }
+      if (gy.guMortal || gy.guImmortal || gy.guVenerable || gy.apertureMat || gy.sandCyan) {
+        const sg = readStarGuardians({ starGuardians: nextState.starGuardians ?? state.starGuardians });
+        nextState.starGuardians = {
+          ...sg,
+          materials: {
+            ...sg.materials,
+            guMortal: sg.materials.guMortal + gy.guMortal,
+            guImmortal: sg.materials.guImmortal + gy.guImmortal,
+            guVenerable: sg.materials.guVenerable + gy.guVenerable,
+            apertureMat: sg.materials.apertureMat + gy.apertureMat,
+            sandCyan: sg.materials.sandCyan + gy.sandCyan,
+          },
+        };
+      }
+    }
   }
   const after = { ...state, ...nextState };
   summary.spiritStonesGained = after.spiritStones - state.spiritStones;

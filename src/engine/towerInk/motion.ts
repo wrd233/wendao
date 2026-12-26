@@ -1,7 +1,7 @@
 import { Math_abs, Math_ceil, Math_floor, Math_max, Math_min, Math_round, Object_assign } from '../../data/natalCraft/builtinRules';
 import { K_attack, K_config, K_damage, K_dashUntil, K_destination, K_enemy, K_facing, K_filter, K_floor, K_guard, K_guardUntil, K_hazards, K_lastMove, K_length, K_manual, K_momentum, K_nextCast, K_nextDecision, K_openUntil, K_perfectSpent, K_player, K_poise, K_radius, K_ready, K_setup, K_shape, K_source, K_spawnTick, K_stars, K_start, K_tally, K_target, V_guard, V_manual } from '../../data/natalCraft/compactKeys';
 import {
-  active, boundary, bounded, clamp, clockwise, delta, distance, EPS, inside, nearest, norm,
+  active, arenaHalfX, arenaHalfY, boundary, boundedFor, clamp, clockwise, delta, distance, EPS, inside, nearest, norm,
   offset, point, scale, still, touches, toward, unit,
 } from './geometry'
 import { cue, record } from './exchange'
@@ -16,7 +16,10 @@ const directions = [[0, 0], [0, -1], [d, -d], [1, 0], [d, d], [0, 1], [-d, d], [
 
 function dash(s: ArenaState, direction: Point) {
   const p = s[K_player]
-  if (s.tick < p[K_ready].dash) return
+  const wide = !!(s[K_setup].wideArena && (s[K_setup].starSquad || s.mode === V_manual))
+  if (wide) {
+    if ((s.dashCharges ?? 0) <= 0 && s.tick < p[K_ready].dash) return
+  } else if (s.tick < p[K_ready].dash) return
   const danger = s[K_hazards].find(h => touches(h, p))
   const fallback = danger?.[K_shape] === 'line'
     ? clockwise(toward(danger.from, danger.to)) : danger ? toward(danger.from, p) : p[K_facing]
@@ -24,11 +27,17 @@ function dash(s: ArenaState, direction: Point) {
   s[K_tally].dashes++
   if (s[K_setup].gear?.redDash) s.redDash = true
   record(s, '闪', '踏影疾行')
-  p[K_dashUntil] = s.tick + 17
+  const extraDash = s[K_setup].starSquad?.loneStar.dashBonusTicks ?? 0
+  p[K_dashUntil] = s.tick + (wide ? 28 : 17) + extraDash
   p[K_perfectSpent] = false
-  p[K_ready].dash = s.tick + Math_ceil(288 * (s[K_setup].tech?.dashCdMult ?? 1)
-    * (1 - (s[K_setup][K_stars]?.quickDash ?? 0)) / (1 + s[K_setup][K_player].cdr))
-  cue(s, '闪', p, bounded(offset(p, p.dashDir, 2.2)), .28, 48)
+  if (wide) {
+    s.dashCharges = Math_max(0, (s.dashCharges ?? 2) - 1)
+    p[K_ready].dash = s.dashCharges > 0 ? s.tick + 24 : s.tick + Math_ceil(240 / (1 + s[K_setup][K_player].cdr))
+  } else {
+    p[K_ready].dash = s.tick + Math_ceil(288 * (s[K_setup].tech?.dashCdMult ?? 1)
+      * (1 - (s[K_setup][K_stars]?.quickDash ?? 0)) / (1 + s[K_setup][K_player].cdr))
+  }
+  cue(s, '闪', p, boundedFor(s, offset(p, p.dashDir, wide ? 2.8 : 2.2)), .28, 48)
 }
 
 function guard(s: ArenaState) {
@@ -54,7 +63,7 @@ export function intent(s: ArenaState, input: ArenaInput) {
   switch (input.type) {
     case 'mode': control(s, input.mode); break
     case 'hold': s.hold = input.hold; break
-    case 'aim': p.aim = bounded(input); s[K_tally][K_manual] = true; break
+    case 'aim': p.aim = boundedFor(s, input); s[K_tally][K_manual] = true; break
     case 'move':
       if (norm(input) > EPS) { control(s, V_manual); s[K_tally][K_manual] = true }
       if (s.mode === V_manual) {
@@ -66,12 +75,13 @@ export function intent(s: ArenaState, input: ArenaInput) {
     case 'point':
       control(s, V_manual)
       s[K_tally][K_manual] = true
-      p[K_destination] = bounded(input)
+      p[K_destination] = boundedFor(s, input)
       p.move = point(still)
       p[K_facing] = unit(delta(p, p[K_destination]), p[K_facing])
       break
     case 'dash':
-      if (s.tick < p[K_ready].dash) break
+      if (!s[K_setup].wideArena && s.tick < p[K_ready].dash) break
+      if (s[K_setup].wideArena && (s.dashCharges ?? 0) <= 0 && s.tick < p[K_ready].dash) break
       s[K_tally][K_manual] = true
       control(s, V_manual)
       dash(s, p[K_destination] ? delta(p, p[K_destination]) : p.move)
@@ -80,7 +90,7 @@ export function intent(s: ArenaState, input: ArenaInput) {
       if (s.tick >= p[K_ready][K_guard]) { control(s, V_manual); guard(s); s[K_tally][K_manual] = true }
       break
     // A single reserved skill may be released without dismissing the spirit.
-    case 'q': case 'art': break
+    case 'q': case 'art': case 'starShift': case 'order': case 'switchForm': break
   }
 }
 
@@ -99,7 +109,7 @@ export function think(s: ArenaState) {
     let best: { to: Point; v: Point; i: number; risk: number; difference: number } | undefined
     for (let i = Number(exit); i < directions[K_length]; i++) {
       const v = directions[i], to = offset(p, v, length)
-      if (!inside(to)) continue
+      if (!inside(to, s[K_setup].starSquad ? s : undefined)) continue
       let risk = 0
       for (const h of hazards) {
         const elapsed = h.end - s.tick
@@ -141,13 +151,14 @@ export function movePlayer(s: ArenaState) {
   const pace = stride(s)
   const before = point(p)
   let after: Point
-  if (s.tick < p[K_dashUntil]) after = offset(p, p.dashDir, 2.2 / 17)
+  const enhancedDash = !!(s[K_setup].wideArena && (s[K_setup].starSquad || s.mode === V_manual))
+  if (s.tick < p[K_dashUntil]) after = offset(p, p.dashDir, (enhancedDash ? 2.8 / 28 : 2.2 / 17))
   else if (p[K_destination]) {
     const length = distance(p, p[K_destination])
     after = offset(p, toward(p, p[K_destination]), Math_min(pace, length))
     if (length <= pace + EPS) p[K_destination] = undefined
   } else after = offset(p, p.move, pace)
-  Object_assign(p, bounded(after))
+  Object_assign(p, boundedFor(s, after))
   if (distance(p, before) > EPS) {
     p[K_lastMove] = s.tick
     p[K_facing] = toward(before, p)
@@ -178,7 +189,7 @@ function telegraph(s: ArenaState, e: ArenaEnemy) {
     case '王': {
       base[K_damage] = s[K_setup][K_enemy][K_attack] * (furious ? 1.18 : 1)
       const pattern = furious ? (sequence + s[K_floor].domain) % 4 : (sequence - 1) % 3
-      if (pattern === 0) warn('破阵冲锋', 'line', .68, { white: true, from: boundary(e, scale(dir, -1)), to: boundary(e, dir) })
+      if (pattern === 0) warn('破阵冲锋', 'line', .68, { white: true, from: boundary(e, scale(dir, -1), s), to: boundary(e, dir, s) })
       else if (pattern === 1) warn('截云扇斩', 'cone', 5.9, { to: offset(e, dir, 5.9) })
       else if (pattern === 2) warn('追魂落雷', 'circle', 1.8)
       else warn('环刃血潮', 'circle', 1.3, { barrage: true, to: point(e) })
@@ -204,23 +215,25 @@ export function moveEnemies(s: ArenaState) {
       e[K_openUntil] = 0
     }
     if (s.tick < s.frozenUntil) { e[K_nextCast]++; continue }
+    const timeSlow = ((s.starBuffs?.hongTimeUntil ?? 0) > s.tick || (s.starBuffs?.baiFrostUntil ?? 0) > s.tick || (e.slowUntil ?? 0) > s.tick) ? 0.25 : 1
+    const effSpeed = speed * timeSlow
     const age = s.tick - e[K_spawnTick]
     if (age && e.role !== '王' && s.flow.waves > 1) {
-      tideStep(s, e, live, age, speed, slot)
+      tideStep(s, e, live, age, effSpeed, slot)
     } else if (age && e.role !== '王') {
       const [range, gait] = { 追: [1, 2.4], 挡: [2, 1.2], 射: [4, 1.6] }[e.role]
-      const stride = gait * speed / 120
+      const stride = gait * effSpeed / 120
       const reverse = age >= 768 && (age - 768) % 720 < 120
       const walk = reverse ? (e.role === '射' ? stride : -stride) : clamp(distance(e, s[K_player]) - range, stride)
       const ray = toward(e, s[K_player])
-      const next = bounded(offset(e, ray, walk))
+      const next = boundedFor(s, offset(e, ray, walk))
       const overlaps = (a: Point) => live.some(other => other.id < e.id && distance(other, a) < e[K_radius] + other[K_radius] - EPS)
       if (overlaps(next) && (!overlaps(e) || age === 1)) {
-        const side = bounded(offset(e, clockwise(scale(ray, -1)), .6))
+        const side = boundedFor(s, offset(e, clockwise(scale(ray, -1)), .6))
         if (!overlaps(side)) Object_assign(e, side)
       } else Object_assign(e, next)
     } else if (e.role === '王' && !s[K_hazards][K_length] && s.tick >= e[K_openUntil] && distance(e, s[K_player]) > 6) {
-      Object_assign(e, bounded(offset(e, toward(e, s[K_player]), speed * .022)))
+      Object_assign(e, boundedFor(s, offset(e, toward(e, s[K_player]), effSpeed * .022)))
     }
     if (s.tick < e[K_nextCast] || (e.role !== '王' && e[K_openUntil] > s.tick)) continue
     // Make a white edge readable even with three squads on the paper.
@@ -229,7 +242,7 @@ export function moveEnemies(s: ArenaState) {
       continue
     }
     if (s.flow.waves === 1 && e.role !== '王' && e.id === 1 + Math_floor(s.tick / 240) % 6) {
-      Object_assign(e, bounded(offset(e, clockwise(toward(s[K_player], e)), .5)))
+      Object_assign(e, boundedFor(s, offset(e, clockwise(toward(s[K_player], e)), .5)))
       e.markUntil = s.tick + 72
     }
     telegraph(s, e)
@@ -268,6 +281,6 @@ function tideStep(s: ArenaState, e: ArenaEnemy, live: ArenaEnemy[], age: number,
     v += dx * slide
   }
   const k = Math.min(1, pace * 1.2 / (Math.sqrt(u * u + v * v) || 1))
-  e.x = clamp(x + u * k, 9.15)
-  e.y = clamp(y + v * k, 5.2)
+  e.x = clamp(x + u * k, arenaHalfX(s))
+  e.y = clamp(y + v * k, arenaHalfY(s))
 }

@@ -35,7 +35,7 @@ describe('渡口画面 · 真正可见的首焦', () => {
     const snapshot = structuredClone(s);
     const mirror = ink(<FerryMirror state={s} available onSail={noop} />);
     expect(mirror).toContain('+36');
-    expect(mirror).toContain('前世道忆');
+    expect(mirror).toContain('自动冲穴');
     expect(mirror).not.toMatch(/三成半|1\.35|十倍/);
     expect(s).toEqual(snapshot);
   });

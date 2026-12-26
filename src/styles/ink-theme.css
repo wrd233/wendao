@@ -1,10 +1,11 @@
+@import "./fonts.css";
 @import "tailwindcss" source(none);
 @source "../**/*.{ts,tsx,js,jsx}";
 @source "../../index.html";
 @theme {
   --text-xs: .8125rem;
   --text-xs--line-height: 1.55;
-  --text-sm--line-height: 1.55;
+  --text-sm--line-height: 1.58;
 }
 
 :root {
@@ -17,19 +18,22 @@
   --ink-jade: #4fd1c5;
   --ink-cinnabar: #e5534b;
   --ink-poison: #a855f7;
-  --ink-text: #eae3d2;
-  --ink-muted: #c2bab0;
-  --ink-soft: #d4ccc0;
-  --font-display: "Noto Serif SC", "Songti SC", serif;
-  --font-ui: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", system-ui, sans-serif;
+  --ink-text: #f1ebdd;
+  --ink-muted: #cbc3b6;
+  --ink-soft: #e2dacb;
+  --font-display: "WendaoDisplay", "Noto Serif SC", "Songti SC", serif;
+  --font-ui: "WendaoUI", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
   --glow-gold: #f4cc78;
   --glow-jade: #81c9b0;
 }
 
 body {
   font-family: var(--font-ui);
-  font-size: .875rem;
-  line-height: 1.55;
+  font-size: .90625rem;
+  font-weight: 500;
+  line-height: 1.6;
+  -webkit-font-smoothing: auto;
+  text-rendering: optimizeLegibility;
   background-color: var(--ink-bg);
   background-image:
     radial-gradient(circle at 18% 12%, rgba(79, 209, 197, 0.06), transparent 40%),
@@ -68,8 +72,8 @@ h1, .ink-panel h2, .ink-dialog-heading h2, .realm-name, .ink-seal, .tribulation-
   font-family: var(--font-display);
 }
 
-button, input, select, textarea, summary { font-family: var(--font-ui); }
-.ink-caption { color: var(--ink-muted); font-size: .75rem; line-height: 1.55; }
+button, input, select, textarea, summary { font-family: var(--font-ui); font-weight: 500; }
+.ink-caption { color: var(--ink-muted); font-size: .8125rem; line-height: 1.55; }
 .ink-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; min-width: 0; }
 .ink-tag {
   position: relative;
@@ -81,8 +85,9 @@ button, input, select, textarea, summary { font-family: var(--font-ui); }
   border-radius: 2rem;
   padding: .2rem .58rem;
   background: #6dc8b012;
-  color: #c4e8d8;
-  font-size: .75rem;
+  color: #cdf0e0;
+  font-size: .78rem;
+  font-weight: 500;
   line-height: 1.45;
 }
 .ink-tag svg { flex-shrink: 0; }
@@ -202,8 +207,8 @@ button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus
   gap: .45rem;
   min-height: 2.4rem;
   border-radius: .5rem;
-  font-weight: 600;
-  font-size: .85rem;
+  font-weight: 700;
+  font-size: .875rem;
   padding: .55rem 1rem;
   cursor: pointer;
 }

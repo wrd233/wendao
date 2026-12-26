@@ -128,9 +128,10 @@ export class TowerRun {
         step.phase === 'boss' && choice !== 'next' ||
         step.phase === 'defeat' && (choice === 'pass' || choice === 'next')) return null;
     const { setup, auto, hold } = step;
-    const current: TowerPlan = { form: setup.form, stance: setup.stance, auto };
-    const plan = choice === 'prepared' ? this.read().towerInk :
-      choice === 'adapt' ? opposite(current) : current;
+    const eco = setup.ecologyV2 ? { ecology: true as const } : {};
+    const current: TowerPlan = { form: setup.form, stance: setup.stance, auto, ...eco };
+    const plan = choice === 'prepared' ? { ...this.read().towerInk, ...eco } :
+      choice === 'adapt' ? { ...opposite(current), ...eco } : current;
     const floor = step.phase === 'defeat' ? setup.floor : setup.floor + 1;
     const leg = choice === 'next' ? firstLeg(floor) : step.leg;
     return this.issue(plan, floor, leg, hold, choice === 'pass') ??
@@ -150,6 +151,7 @@ export class TowerRun {
 }
 
 export const PASS_MS = 920;
+export const BLITZ_PASS_MS = 320;
 
 /** A suspended tab contributes zero time. A slow foreground paint, however,
  * is still time the player spent looking at the same page. Only this crossing
@@ -158,6 +160,8 @@ export class PassageClock {
   private last: number | null = null;
   private owner: number | 'space' | null = null;
   elapsed = 0;
+
+  constructor(private readonly duration = PASS_MS) {}
 
   // The thumb that ran the previous fight can still be down. Accept the
   // first contact *on the stop button*, not necessarily the primary pointer.
@@ -181,9 +185,9 @@ export class PassageClock {
   frame(now: number) {
     if (this.held) return false;
     if (this.last !== null) {
-      this.elapsed = Math.min(PASS_MS, this.elapsed + Math.max(0, now - this.last));
+      this.elapsed = Math.min(this.duration, this.elapsed + Math.max(0, now - this.last));
     }
     this.last = now;
-    return this.elapsed >= PASS_MS;
+    return this.elapsed >= this.duration;
   }
 }

@@ -1,0 +1,1708 @@
+/* ==========================================================================
+   东方器物水墨手游美学体系 · Portrait-First Mobile Game Craft
+   第一刀（器物原语）+ 第二刀（竖屏画卷壳与破框底栏）+ 第三刀（样板间统一）+ 第四刀（生命感与动效）
+   ========================================================================== */
+
+:root {
+  --mg-lacquer-top: #1d242c;
+  --mg-lacquer-mid: #131920;
+  --mg-lacquer-deep: #0a0f15;
+  --mg-bronze: #c69a50;
+  --mg-bronze-dim: rgba(214, 178, 108, 0.36);
+  --mg-gold-hi: #fae3a8;
+  --mg-gold-base: #7a4f16;
+  --mg-jade-hi: #8ae8d0;
+  --mg-cinnabar-deep: #7b241c;
+  --mg-portrait-w: min(100vw, 456px);
+  --mg-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+
+.game-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1.5px 2.5px rgba(0, 0, 0, 0.65));
+}
+
+/* ==========================================================================
+   1. 手机竖屏画卷壳体（Portrait-First Mobile Game Scroll）
+   手机端 100% 满屏全出血；桌面宽屏居中呈现竖屏画卷 + 两侧暗黑宣纸山雾氛围
+   ========================================================================== */
+html,
+body {
+  background-color: #060a0e;
+  background-image:
+    radial-gradient(ellipse at 50% 24%, rgba(36, 62, 62, 0.24), transparent 58%),
+    radial-gradient(ellipse at 18% 82%, rgba(212, 168, 84, 0.08), transparent 46%),
+    radial-gradient(ellipse at 82% 82%, rgba(79, 209, 197, 0.07), transparent 46%),
+    linear-gradient(180deg, #070b10 0%, #05080c 100%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell.v5-shell {
+  position: relative;
+  width: var(--mg-portrait-w);
+  max-width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  margin-inline: auto;
+  overflow: clip;
+  background: #0a1016;
+  container-type: inline-size;
+  container-name: game-viewport;
+}
+
+@media (min-width: 540px) {
+  .app-shell.v5-shell {
+    border-inline: 1.5px solid rgba(229, 185, 92, 0.32);
+    box-shadow:
+      0 0 0 1px rgba(6, 10, 14, 0.96),
+      0 0 0 4px rgba(17, 23, 29, 0.85),
+      0 0 0 5px rgba(214, 178, 108, 0.16),
+      0 24px 90px rgba(0, 0, 0, 0.92);
+  }
+}
+
+.v5-shell .v5-stage {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.v5-shell .scene-stage {
+  width: 100%;
+  padding: 4px 10px 6px;
+}
+
+.v5-shell .scene-tools {
+  padding: 7px 10px max(8px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(229, 185, 92, 0.22);
+  background: linear-gradient(180deg, rgba(16, 22, 29, 0.94), rgba(9, 13, 18, 0.98));
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.06);
+}
+
+/* ==========================================================================
+   2. 第一刀：器物化通用弹窗（破框牌匾头 + 四角古铜包角 + 骑框朱砂圆印关闭钮）
+   彻底告别 iOS Bottom Sheet 小横条与网页圆角盒子
+   ========================================================================== */
+.v5-shell .ink-dialog,
+.ink-dialog.ink-sheet {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(90vw, 412px);
+  max-width: min(90vw, 412px);
+  max-height: min(82dvh, 43rem);
+  padding: 0;
+  overflow: visible;
+  border: 1.5px solid rgba(229, 185, 92, 0.56);
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(229, 185, 92, 0.14), transparent 52%),
+    linear-gradient(180deg, #1d242c 0%, #141a22 42%, #0e131a 100%);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.82),
+    0 0 0 1px rgba(9, 13, 18, 0.92),
+    inset 0 1px 0 rgba(255, 245, 216, 0.16),
+    inset 0 -14px 28px rgba(4, 7, 11, 0.65);
+}
+
+.ink-dialog.ink-dialog-wide {
+  width: min(94vw, 436px);
+  max-width: min(94vw, 436px);
+}
+
+.ink-dialog .ink-dialog-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: min(82dvh, 43rem);
+  border-radius: inherit;
+}
+
+/* 古铜云纹包角（四角器物感） */
+.ink-dialog-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 4;
+  border-color: rgba(244, 206, 126, 0.78);
+  border-style: solid;
+  border-width: 0;
+}
+.ink-dialog-corner.is-tl { top: 4px; left: 4px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 3px; }
+.ink-dialog-corner.is-tr { top: 4px; right: 4px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 3px; }
+.ink-dialog-corner.is-bl { bottom: 4px; left: 4px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 3px; }
+.ink-dialog-corner.is-br { bottom: 4px; right: 4px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 3px; }
+
+/* 破框雕花牌匾头冠（Ribbon Plaque Header） */
+.ink-dialog .ink-dialog-heading,
+.ink-sheet .ink-dialog-heading {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 38px 10px;
+  margin-top: -15px;
+  border-bottom: 1px solid rgba(229, 185, 92, 0.24);
+  background: transparent;
+}
+
+/* 彻底移除 iOS 灰色拖拽横条 */
+.ink-sheet .ink-dialog-heading::before {
+  display: none !important;
+  content: none !important;
+}
+
+.ink-dialog-plaque {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  min-width: min(64%, 14.5rem);
+  max-width: 100%;
+  padding: 6px 20px 7px;
+  border: 1.5px solid rgba(243, 206, 128, 0.78);
+  border-radius: 6px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(246, 209, 126, 0.26), transparent 70%),
+    linear-gradient(180deg, #332719 0%, #201912 62%, #17120e 100%);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.65),
+    0 2px 0 #5b3b12,
+    inset 0 1px 0 rgba(255, 245, 214, 0.34);
+}
+
+.ink-dialog-plaque::before,
+.ink-dialog-plaque::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translateY(-50%) rotate(45deg);
+  background: #e9c068;
+  border: 1px solid #35240e;
+  box-shadow: 0 0 6px rgba(245, 204, 114, 0.4);
+}
+.ink-dialog-plaque::before { left: -5px; }
+.ink-dialog-plaque::after { right: -5px; }
+
+.ink-dialog-plaque p {
+  margin: 0 0 2px;
+  color: #d6c5a3;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+}
+
+.ink-dialog-plaque h2 {
+  margin: 0;
+  color: #fce2a2;
+  font: 700 1.12rem/1.25 var(--font-display);
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.82);
+}
+
+/* 骑框朱砂圆印关闭按钮（保持 44×44 触控热区） */
+.ink-dialog .ink-dialog-heading .ink-close {
+  position: absolute;
+  top: 0;
+  right: -6px;
+  transform: none;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid #f0b09a;
+  background: radial-gradient(circle at 36% 30%, #c64b3d 0%, #8b2820 68%, #5b1713 100%);
+  color: #fff2e4;
+  font: 700 1.2rem/1 var(--font-display);
+  box-shadow:
+    0 3px 0 #42110e,
+    0 6px 14px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 224, 210, 0.42);
+  cursor: pointer;
+  transition: transform 110ms ease, filter 140ms ease;
+}
+
+.ink-dialog .ink-dialog-heading .ink-close:hover {
+  filter: brightness(1.12);
+}
+
+.ink-dialog .ink-dialog-heading .ink-close:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #42110e, 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+.ink-dialog .ink-dialog-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  border-radius: 0 0 9px 9px;
+}
+
+.ink-dialog .ink-dialog-body,
+.ink-sheet .ink-dialog-body {
+  padding: 12px 14px 16px;
+}
+
+/* 弹窗内部块：暗漆刻槽，去灰框 */
+.sheet-metrics > div {
+  padding: 7px 9px;
+  border: 1px solid rgba(229, 185, 92, 0.22);
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(14, 20, 27, 0.92), rgba(9, 13, 19, 0.96));
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.48);
+}
+
+.sheet-metrics dd {
+  font-weight: 700;
+  color: #fae1a2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.sheet-list > li {
+  padding: 8px 10px;
+  border: 1px solid rgba(229, 185, 92, 0.18);
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(20, 27, 34, 0.88), rgba(12, 17, 23, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 245, 214, 0.05);
+}
+
+.sheet-item {
+  padding: 9px 10px;
+  border: 1px solid rgba(229, 185, 92, 0.2);
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(22, 29, 36, 0.86), rgba(12, 17, 23, 0.94));
+}
+
+/* 弹性缩放弹出动画 */
+@media (prefers-reduced-motion: no-preference) {
+  .v5-shell .ink-dialog[open],
+  .ink-dialog.ink-sheet[open] {
+    animation: game-dialog-pop 240ms var(--mg-spring) both;
+  }
+}
+
+@keyframes game-dialog-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.88) translateY(12px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.018) translateY(-1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ==========================================================================
+   3. 第一刀：物理厚度按钮 + 切角玉签页签（彻底去 999px 网页胶囊）
+   ========================================================================== */
+.ink-primary:not(:disabled),
+button.ui-action.ui-action:not([data-tone='jade']):not([data-tone='crimson']):not(:disabled) {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid #f6d98e;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #f8e2a4 0%, #e1ae52 52%, #bc8227 100%);
+  color: #1c1307;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgba(255, 249, 224, 0.5);
+  box-shadow:
+    0 3px 0 #66400e,
+    0 6px 16px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 253, 238, 0.72),
+    inset 0 -1px 0 rgba(132, 82, 16, 0.45);
+  transition: transform 95ms ease, box-shadow 95ms ease, filter 140ms ease;
+}
+
+.ink-primary:not(:disabled):hover,
+button.ui-action.ui-action:not([data-tone='jade']):not([data-tone='crimson']):not(:disabled):hover {
+  filter: brightness(1.06);
+}
+
+.ink-primary:not(:disabled):active,
+button.ui-action.ui-action:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 #5b380c,
+    0 2px 6px rgba(0, 0, 0, 0.42),
+    inset 0 1px 2px rgba(96, 58, 12, 0.3);
+}
+
+.ink-action:not(:disabled),
+button.ui-action[data-tone='jade']:not(:disabled) {
+  border: 1px solid rgba(229, 185, 92, 0.36);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #212c34 0%, #151d24 62%, #10161c 100%);
+  color: #f3e6c8;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow:
+    0 2px 0 #070b10,
+    0 4px 10px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 246, 220, 0.12);
+  transition: transform 95ms ease, border-color 140ms ease, color 140ms ease, box-shadow 95ms ease;
+}
+
+.ink-action:not(:disabled):hover,
+button.ui-action[data-tone='jade']:not(:disabled):hover {
+  border-color: rgba(244, 206, 124, 0.72);
+  color: #fff0c7;
+}
+
+.ink-action:not(:disabled):active {
+  transform: translateY(1.5px);
+  box-shadow: 0 0.5px 0 #070b10, inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+button.ui-action[data-tone='crimson']:not(:disabled) {
+  border-radius: 6px;
+  box-shadow:
+    0 3px 0 #4a120e,
+    0 6px 14px rgba(140, 32, 24, 0.36),
+    inset 0 1px 0 rgba(255, 218, 208, 0.34);
+}
+
+/* 主按钮克制定时高光扫过（Sheen Sweep） */
+@media (prefers-reduced-motion: no-preference) {
+  .ink-primary:not(:disabled)::after,
+  button.ui-action.main:not(:disabled)::after,
+  .hub-breakthrough-seal::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 28%,
+      rgba(255, 250, 228, 0.42) 48%,
+      rgba(255, 255, 244, 0.58) 52%,
+      transparent 70%
+    );
+    transform: translateX(-140%);
+    pointer-events: none;
+    animation: mg-sheen 4.4s ease-in-out infinite;
+  }
+}
+
+@keyframes mg-sheen {
+  0%, 74% { transform: translateX(-140%); opacity: 0; }
+  80% { opacity: 1; }
+  100% { transform: translateX(150%); opacity: 0; }
+}
+
+/* 淘汰 999px 网页药丸标签，改为切角玉牌印签 */
+.ink-tag,
+.wish-pill,
+.gear-mode-pill,
+.gear-filter-pill,
+.gear-set-pill,
+.gear-combo-pill,
+.star-top-tab {
+  border-radius: 5px !important;
+}
+
+.v5-shell [data-sheet='shell:save'] .ink-dialog-heading {
+  justify-content: center;
+  padding: 0 38px 10px;
+}
+
+.v5-shell [data-sheet='shell:save'] .ink-dialog-plaque p {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #f0b89e;
+}
+
+.ink-tag {
+  background: linear-gradient(180deg, rgba(24, 46, 46, 0.78), rgba(14, 28, 30, 0.92));
+  border-color: rgba(113, 200, 172, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.ink-tag-gold {
+  background: linear-gradient(180deg, rgba(58, 44, 20, 0.85), rgba(32, 24, 12, 0.94));
+  border-color: rgba(232, 188, 102, 0.52);
+}
+
+/* ==========================================================================
+   4. 第一刀：品阶多巴胺阶梯（凡 / 灵 / 玄 / 天 / 仙）
+   ========================================================================== */
+.ui-grid button.ui-slot,
+.item-tile {
+  --rim: #9f9888;
+  border-radius: 7px !important;
+  border: 1.5px solid color-mix(in srgb, var(--rim) 44%, rgba(229, 185, 92, 0.18));
+  background:
+    radial-gradient(ellipse at 50% 34%, color-mix(in srgb, var(--rim) 24%, transparent), transparent 68%),
+    linear-gradient(180deg, rgba(26, 33, 42, 0.94), rgba(12, 16, 22, 0.98));
+  box-shadow:
+    0 2px 0 rgba(6, 9, 14, 0.9),
+    inset 0 1px 0 rgba(255, 246, 220, 0.12),
+    inset 0 -10px 16px rgba(4, 7, 11, 0.62);
+}
+
+.item-tile[data-rank='common'],
+.ui-slot[data-grade='common'] {
+  --rim: #a49c8d;
+}
+
+.item-tile[data-rank='rare'],
+.ui-slot[data-grade='rare'] {
+  --rim: #5fd1c2;
+  box-shadow:
+    0 2px 0 #0a2022,
+    inset 0 0 0 1px rgba(95, 209, 194, 0.24),
+    inset 0 1px 0 rgba(196, 255, 244, 0.22),
+    0 3px 10px rgba(0, 0, 0, 0.42);
+}
+
+.item-tile[data-rank='epic'],
+.ui-slot[data-grade='epic'] {
+  --rim: #bc86fc;
+  border-color: rgba(188, 134, 252, 0.64);
+  box-shadow:
+    0 2px 0 #1f1230,
+    inset 0 0 14px rgba(178, 124, 246, 0.22),
+    inset 0 1px 0 rgba(236, 212, 255, 0.28),
+    0 4px 12px rgba(102, 54, 168, 0.25);
+}
+
+.item-tile[data-rank='mythic'],
+.ui-slot[data-grade='mythic'] {
+  --rim: #f3c663;
+  border-color: rgba(246, 204, 112, 0.85);
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(245, 196, 86, 0.32), transparent 66%),
+    linear-gradient(180deg, rgba(44, 34, 19, 0.94), rgba(18, 15, 11, 0.98));
+  box-shadow:
+    0 2px 0 #4e310c,
+    inset 0 0 0 1px rgba(255, 224, 142, 0.34),
+    inset 0 0 18px rgba(240, 185, 76, 0.26),
+    0 0 14px rgba(240, 188, 82, 0.24);
+}
+
+.item-tile[data-rank='immortal'],
+.ui-slot[data-grade='immortal'] {
+  --rim: #f07662;
+  border-color: rgba(248, 146, 116, 0.92);
+  background:
+    radial-gradient(ellipse at 50% 28%, rgba(238, 108, 86, 0.34), rgba(243, 198, 99, 0.16) 50%, transparent 72%),
+    linear-gradient(180deg, rgba(50, 23, 21, 0.95), rgba(18, 11, 13, 0.98));
+  box-shadow:
+    0 2px 0 #4d130e,
+    inset 0 0 0 1px rgba(255, 210, 164, 0.42),
+    0 0 16px rgba(235, 96, 78, 0.34);
+}
+
+/* 高品阶物品斜向微光扫过 */
+@media (prefers-reduced-motion: no-preference) {
+  .ui-slot[data-grade='mythic']::before,
+  .ui-slot[data-grade='immortal']::before,
+  .item-tile[data-rank='mythic']::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 32%, rgba(255, 240, 192, 0.3) 50%, transparent 68%);
+    transform: translateX(-140%);
+    pointer-events: none;
+    z-index: 3;
+    animation: mg-sheen 5.6s ease-in-out infinite;
+  }
+}
+
+.ui-slot > sup,
+.item-badge {
+  font-weight: 700;
+  text-shadow: 0 1px 2px #000;
+  border-radius: 3px;
+}
+
+/* ==========================================================================
+   5. 第二刀：仙山竖屏手游全统一构图 + 顶栏 HUD + 实体聚灵宝匣 + 破框实体底栏
+   无论手机端还是桌面竖屏画卷内，永远统一为纯正竖屏手游构图
+   ========================================================================== */
+.v5-shell .hub-mountain {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  padding-bottom: calc(4.95rem + env(safe-area-inset-bottom));
+  --seat: clamp(12.2rem, 52cqw, 14.4rem);
+  --seat-y: 44%;
+}
+
+.v5-shell .story-lamp {
+  top: calc(max(10px, env(safe-area-inset-top)) + 40px);
+  right: max(12px, env(safe-area-inset-right));
+  gap: 10px;
+}
+
+.v5-shell .story-lamp button {
+  gap: 2px;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+
+.v5-shell .story-lamp svg {
+  width: 17px;
+  height: 30px;
+}
+
+/* 仙山顶部紧凑游戏 HUD */
+.v5-shell .hub-hud-top {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(10px, env(safe-area-inset-top)) 10px 4px;
+  z-index: 8;
+  background: linear-gradient(180deg, rgba(6, 11, 17, 0.84) 0%, rgba(6, 11, 17, 0.36) 72%, transparent 100%);
+}
+
+.v5-shell .hub-corner-left {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+/* 境界朱砂漆金玉牌 */
+.v5-shell .hub-realm-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  max-width: 100%;
+  padding: 3px 10px 3px 4px !important;
+  border: 1.5px solid rgba(235, 194, 110, 0.62) !important;
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, rgba(28, 35, 42, 0.94), rgba(13, 18, 24, 0.96)) !important;
+  box-shadow:
+    0 2px 0 #070b10,
+    0 5px 14px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 246, 218, 0.16) !important;
+}
+
+.v5-shell .hub-seal-stamp {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  border: 1.5px solid #f4b79e;
+  background: radial-gradient(circle at 35% 28%, #be4436, #7a2119 78%);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 210, 0.35), 0 2px 6px rgba(0, 0, 0, 0.5);
+  font-size: 0.86rem;
+}
+
+.v5-shell .hub-realm-seal .realm-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #fce5ae;
+  text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.85);
+}
+
+/* 紧凑灵资槽：实体彩绘货币图标 + 粗体投影数字 */
+.v5-shell .hub-resources {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px !important;
+  max-width: 100%;
+  padding: 2px 7px !important;
+  border: 1px solid rgba(229, 185, 92, 0.34) !important;
+  border-radius: 5px !important;
+  background: linear-gradient(180deg, rgba(14, 21, 28, 0.92), rgba(9, 14, 20, 0.95)) !important;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6), 0 3px 10px rgba(0, 0, 0, 0.42) !important;
+  font-size: 0.75rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.v5-shell .hub-res-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.v5-shell .hub-res-item strong {
+  color: #fff6df;
+  font-weight: 800;
+  text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.7);
+}
+
+.v5-shell .hub-res-item.is-stones {
+  min-height: 28px !important;
+  padding-inline: 2px;
+}
+
+.v5-shell .hub-dew-chip {
+  min-height: 26px !important;
+  min-width: 0 !important;
+  padding: 1px 6px !important;
+  border: 1px solid rgba(111, 220, 200, 0.45) !important;
+  border-radius: 4px !important;
+  background: linear-gradient(180deg, rgba(24, 52, 49, 0.9), rgba(14, 30, 30, 0.95)) !important;
+  font-weight: 700;
+}
+
+/* 右上角古铜圆印功能钮 */
+.v5-shell .hub-corner-right {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px !important;
+}
+
+.v5-shell .hub-circle-seal {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  border-radius: 8px !important;
+  border: 1.5px solid rgba(229, 185, 92, 0.44) !important;
+  background: linear-gradient(180deg, rgba(28, 35, 42, 0.94), rgba(14, 19, 25, 0.96)) !important;
+  box-shadow:
+    0 2px 0 #070b10,
+    0 4px 12px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 245, 214, 0.14) !important;
+}
+
+.v5-shell .hub-circle-seal:active {
+  transform: translateY(1.5px);
+}
+
+.v5-shell .hub-seal-count {
+  background: linear-gradient(180deg, #e75c4b, #a82b22);
+  color: #fff5e8;
+  border: 1px solid #ffd2b8;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* 中央丹田与云席：所有视口统一竖屏居中布局 */
+.v5-shell .hub-mountain .hub-dantian-anchor {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  place-self: center;
+  z-index: 4;
+}
+
+.v5-shell .hub-mountain .hub-dantian-anchor > button {
+  top: 103%;
+  max-width: 78cqw;
+  border-radius: 5px;
+}
+
+.v5-shell .hub-breakthrough-seal {
+  position: relative;
+  overflow: hidden;
+  padding: 7px 18px !important;
+  border: 1.5px solid #fae09a !important;
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, #f6d98c 0%, #db9e3f 55%, #a86b1c 100%) !important;
+  color: #1c1205 !important;
+  font-size: 0.94rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.12em !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 220, 0.5) !important;
+  box-shadow:
+    0 3px 0 #5b340a,
+    0 0 20px rgba(245, 198, 92, 0.52),
+    inset 0 1px 0 rgba(255, 252, 234, 0.72) !important;
+}
+
+.v5-shell .hub-gate-chip {
+  padding: 5px 12px !important;
+  border: 1px solid rgba(214, 186, 128, 0.44) !important;
+  border-radius: 5px !important;
+  background: linear-gradient(180deg, rgba(18, 30, 35, 0.92), rgba(10, 18, 23, 0.95)) !important;
+  box-shadow: 0 2px 0 #070c11, 0 4px 12px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* 仙山两侧云峰地标在竖屏画卷内对称陈列 */
+.v5-shell .hub-mountain > .hub-landmarks {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.v5-shell .hub-mountain .peak {
+  width: clamp(4.6rem, 21cqw, 6.1rem);
+}
+
+.v5-shell .hub-mountain .hub-landmark:not(.peak-workshop) {
+  left: 14%;
+  top: 31%;
+  font-size: 13px;
+}
+
+.v5-shell .hub-mountain .peak-combat { left: 86%; top: 32%; }
+.v5-shell .hub-mountain .peak-cave { left: 14%; top: 56%; }
+.v5-shell .hub-mountain .peak-gear { left: 86%; top: 56%; }
+.v5-shell .hub-mountain .peak-workshop[data-hub-entry='forge'] { left: 18%; top: 67%; }
+.v5-shell .hub-mountain .peak-workshop[data-hub-entry='refining'] { left: 81%; top: 32%; }
+.v5-shell .hub-mountain .peak-workshop[data-hub-entry='annals'] { left: 20%; top: 28%; }
+
+.v5-shell .hub-mountain .peak-workshop {
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 1px solid rgba(235, 194, 110, 0.48);
+  background: linear-gradient(180deg, rgba(24, 32, 39, 0.92), rgba(12, 17, 23, 0.95));
+  box-shadow: 0 2px 0 #060a0e, 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.v5-shell .summit-stone {
+  width: clamp(540px, 145cqw, 680px);
+}
+
+.v5-shell .hub-mountain .hub-temper-orb {
+  top: 52%;
+  left: -9%;
+  width: 48px;
+  height: 48px;
+  font-size: 0.72rem;
+  box-shadow: 0 3px 0 #4d2c0b, 0 0 18px rgba(242, 186, 78, 0.55);
+}
+
+/* 主线玉签（雕花横幅，去圆胶囊） */
+.v5-shell .hub-quest-dock {
+  position: relative;
+  inset: auto;
+  transform: none;
+  grid-row: 3;
+  justify-self: center;
+  width: calc(100% - 20px);
+  max-width: calc(100% - 20px);
+  margin-bottom: 6px;
+  z-index: 6;
+}
+
+.v5-shell .hub-quest-slip {
+  width: 100%;
+  justify-content: space-between;
+  padding: 7px 12px !important;
+  border: 1.5px solid rgba(235, 194, 110, 0.52) !important;
+  border-radius: 6px !important;
+  background:
+    linear-gradient(90deg, rgba(229, 185, 92, 0.12), transparent 28%, transparent 72%, rgba(229, 185, 92, 0.08)),
+    linear-gradient(180deg, rgba(22, 30, 37, 0.94), rgba(12, 17, 23, 0.96)) !important;
+  box-shadow:
+    0 2.5px 0 #070b10,
+    0 6px 18px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 245, 214, 0.14) !important;
+}
+
+.v5-shell .hub-quest-slip > span {
+  flex: 1 1 auto;
+  display: grid;
+  text-align: left;
+  min-width: 0;
+}
+
+.v5-shell .hub-quest-slip b {
+  font: 700 0.88rem/1.3 var(--font-ui);
+  color: #fae2a6;
+  letter-spacing: 0.02em;
+}
+
+.v5-shell .hub-quest-slip small {
+  font-size: 0.78rem;
+  color: #c5e2d8;
+}
+
+/* 左右浮点轨：左闭关玉印 / 中实体聚灵宝匣 / 右游历山门 */
+.v5-shell .hub-mountain .hub-side-rail {
+  position: relative;
+  grid-row: 4;
+  z-index: 8;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 10px 14px;
+}
+
+.v5-shell .retreat-case,
+.v5-shell .coffer-case {
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+}
+
+.v5-shell .retreat-case-trigger {
+  height: 40px;
+  padding: 0 11px;
+  border-radius: 6px;
+  border: 1.5px solid color-mix(in srgb, var(--case-accent) 58%, rgba(229, 185, 92, 0.25));
+  background: linear-gradient(180deg, rgba(24, 36, 37, 0.95), rgba(12, 19, 23, 0.97));
+  box-shadow: 0 2.5px 0 #070b10, 0 5px 14px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 246, 224, 0.14);
+}
+
+/* 实体聚灵宝匣（挂机宝箱情绪锚点：带灵气充能底座与满匣微颤） */
+.v5-shell .coffer-trigger {
+  height: 44px;
+  padding: 0 12px 2px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(235, 194, 110, 0.62);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(245, 200, 96, 0.26), transparent 70%),
+    linear-gradient(180deg, #332719 0%, #1d1712 65%, #120f0c 100%);
+  box-shadow:
+    0 3px 0 #4d300d,
+    0 6px 16px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 245, 214, 0.28);
+}
+
+.v5-shell .coffer-case[data-ready='true'] .coffer-trigger {
+  border-color: #fde094;
+  box-shadow:
+    0 3px 0 #5b380c,
+    0 0 20px rgba(245, 196, 86, 0.42),
+    inset 0 1px 0 rgba(255, 250, 224, 0.48);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .v5-shell .coffer-case[data-ready='true'] .coffer-trigger .game-icon {
+    animation: mg-coffer-wobble 2.8s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+}
+
+@keyframes mg-coffer-wobble {
+  0%, 72%, 100% { transform: rotate(0deg) scale(1); }
+  78% { transform: rotate(-7deg) scale(1.08); }
+  84% { transform: rotate(7deg) scale(1.08); }
+  90% { transform: rotate(-4deg) scale(1.04); }
+  95% { transform: rotate(3deg) scale(1); }
+}
+
+.v5-shell .coffer-fill-track {
+  left: 8px;
+  right: 8px;
+  bottom: 3px;
+  height: 3px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.v5-shell .coffer-popover,
+.v5-shell .retreat-case-popover {
+  position: fixed;
+  left: 50%;
+  right: auto;
+  bottom: calc(4.7rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(calc(100vw - 24px), 424px);
+  border-radius: 9px;
+  border: 1.5px solid rgba(229, 185, 92, 0.56);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 245, 214, 0.16);
+}
+
+.v5-shell .hub-mountain .hub-travel-trigger {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 11px !important;
+  border: 1.5px solid rgba(229, 185, 92, 0.44) !important;
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, rgba(28, 35, 42, 0.94), rgba(14, 19, 25, 0.97)) !important;
+  box-shadow: 0 2.5px 0 #070b10, 0 5px 14px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* ==========================================================================
+   6. 第二刀：《剑与远征》式破框实体底栏（Ebony-Gold Dock + Raised Center Tab）
+   ========================================================================== */
+.v5-shell .hub-fixed-dock {
+  position: absolute !important;
+  inset: auto 0 0 !important;
+  transform: none !important;
+  width: 100% !important;
+  z-index: 12;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 4px env(safe-area-inset-bottom) !important;
+  border-top: 1.5px solid rgba(229, 185, 92, 0.48) !important;
+  border-radius: 0 !important;
+  background:
+    linear-gradient(180deg, #1d242c 0%, #121820 50%, #090d12 100%) !important;
+  box-shadow:
+    0 -8px 26px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 246, 220, 0.18) !important;
+}
+
+.v5-shell .hub-fixed-dock button {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 2px 5px;
+  border: 0;
+  background: transparent;
+  color: #eee0be;
+  font: 700 0.8rem/1.15 var(--font-ui);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1.5px 3px #000;
+  cursor: pointer;
+  transition: transform 110ms ease, color 140ms ease, background 140ms ease;
+}
+
+.v5-shell .hub-fixed-dock button + button {
+  border-inline-start: 1px solid rgba(229, 185, 92, 0.14);
+}
+
+.v5-shell .hub-fixed-dock button:active {
+  transform: translateY(1.5px) scale(0.96);
+}
+
+.v5-shell .hub-fixed-dock button > small {
+  font: 700 0.68rem/1 var(--font-ui);
+  color: #7ee3c7;
+  background: rgba(8, 16, 20, 0.78);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid rgba(126, 227, 199, 0.28);
+}
+
+.v5-shell .hub-fixed-dock button > small.is-boss {
+  color: #ffdd94;
+  border-color: rgba(244, 142, 121, 0.55);
+  background: rgba(96, 28, 22, 0.84);
+}
+
+/* 居中破框上凸核心战局键（AFK Arena Campaign Anchor） */
+.v5-shell .hub-fixed-dock button[data-dock-center='true'] {
+  flex: 1.24 1 0;
+  min-height: 68px;
+  margin-top: -13px;
+  margin-inline: 2px;
+  padding-top: 7px;
+  border: 1.5px solid rgba(245, 206, 122, 0.78);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(245, 196, 88, 0.34), transparent 72%),
+    linear-gradient(180deg, #35291a 0%, #1c1713 58%, #10141a 100%);
+  color: #ffe9b4;
+  font-size: 0.8rem;
+  box-shadow:
+    0 -4px 18px rgba(0, 0, 0, 0.6),
+    inset 0 1.5px 0 rgba(255, 248, 220, 0.42);
+}
+
+.v5-shell .hub-fixed-dock button[data-dock-center='true']::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 18%;
+  right: 18%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff1c2, transparent);
+}
+
+.v5-shell .hub-fixed-dock button[data-dock-center='true'] + button {
+  border-inline-start: 0;
+}
+
+/* ==========================================================================
+   7. 第二刀：子场景顶栏雕花重塑（去胶囊归山钮 + 牌匾标题 + 铜印问号）
+   ========================================================================== */
+.v5-shell .scene-topbar {
+  padding: max(8px, env(safe-area-inset-top)) 10px 7px;
+  border-bottom: 1px solid rgba(229, 185, 92, 0.22);
+  background: linear-gradient(180deg, rgba(12, 18, 24, 0.94) 0%, rgba(10, 15, 21, 0.72) 85%, transparent 100%);
+}
+
+.v5-shell .scene-back-btn {
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 11px 0 8px;
+  border: 1.5px solid rgba(229, 185, 92, 0.5) !important;
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, #243038 0%, #141c23 100%) !important;
+  color: #f8e2ae;
+  font: 700 0.86rem/1 var(--font-ui);
+  letter-spacing: 0.04em;
+  box-shadow: 0 2px 0 #070b10, inset 0 1px 0 rgba(255, 246, 220, 0.14);
+}
+
+.v5-shell .scene-back-btn:active {
+  transform: translateY(1.5px);
+}
+
+.v5-shell .scene-topbar-title {
+  font-size: 1.12rem;
+  letter-spacing: 0.08em;
+  color: #fce2a2;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+.v5-shell .scene-info-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px !important;
+  border: 1.5px solid rgba(229, 185, 92, 0.44);
+  background: linear-gradient(180deg, #252e37, #141a21);
+  color: #f2d79c;
+  font-size: 0.86rem;
+  box-shadow: 0 2px 0 #070b10, inset 0 1px 0 rgba(255, 246, 220, 0.12);
+}
+
+/* ==========================================================================
+   8. 第三刀：藏剑阁 & 万宝仙坊「完全手游化」竖屏精雕（全端竖屏统一）
+   ========================================================================== */
+/* --- 样板间 A：藏剑阁（WeaponHall Stage + GearPanel） --- */
+.v5-shell .gf-scene:has(.zz) .gf-row {
+  padding: 0 4px;
+  gap: 6px;
+}
+
+.v5-shell .gf-scene .zz.v8-minimal-stage[data-page='minimal'][data-deal='false'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 34% minmax(0, 1fr) auto;
+  gap: 5px;
+  padding: 2px 4px 4px;
+  background: transparent;
+}
+
+.v5-shell .gf-scene .zz.v8-minimal-stage .alcove {
+  grid-area: 1 / 1 / 2 / 2;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 4px;
+  padding: 6px 8px 6px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(229, 185, 92, 0.28);
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(86, 152, 138, 0.2), transparent 64%),
+    linear-gradient(180deg, rgba(16, 25, 32, 0.86), rgba(9, 14, 20, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 245, 214, 0.1), 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+.v5-shell .zz .worn-strip {
+  display: grid !important;
+  gap: 5px;
+}
+
+.v5-shell .zz .worn-strip button {
+  min-height: 36px;
+  padding: 3px 4px;
+  border: 1px solid rgba(229, 185, 92, 0.24);
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(22, 30, 38, 0.9), rgba(11, 16, 22, 0.94));
+  font-size: 0.72rem;
+  line-height: 1.2;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+}
+
+.v5-shell .zz .worn-strip button small {
+  font-size: 0.68rem;
+  color: #a9c9be;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v5-shell .zz .worn-strip button[aria-pressed='true'] {
+  border-color: #f4cd75;
+  background: linear-gradient(180deg, rgba(64, 48, 22, 0.92), rgba(28, 21, 12, 0.96));
+  color: #ffe8ad;
+  box-shadow: 0 0 10px rgba(235, 188, 86, 0.25);
+}
+
+.v5-shell .zz .worn-strip button[aria-pressed='true'] small {
+  color: #f6d990;
+}
+
+.v5-shell .gf-scene .zz.v8-minimal-stage > section {
+  grid-area: 2 / 1 / 3 / 2;
+  padding: 2px 2px 6px;
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  text-align: center;
+}
+
+.v5-shell .zz .stage-wallet {
+  border-radius: 5px !important;
+  border: 1px solid rgba(229, 185, 92, 0.28);
+  background: linear-gradient(180deg, rgba(18, 25, 32, 0.92), rgba(10, 15, 20, 0.96));
+  padding: 2px 10px;
+}
+
+.v5-shell .zz .v8-evo-strip {
+  padding: 6px 9px;
+  border-radius: 7px;
+}
+
+.v5-shell .zz .stage-note {
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 0.78rem;
+  border: 1px solid rgba(111, 220, 200, 0.28);
+  background: rgba(16, 36, 36, 0.72);
+}
+
+.v5-shell .gf-scene .zz.v8-minimal-stage > .v8-gear-cta {
+  grid-area: 3 / 1 / 4 / 2;
+  padding: 8px 6px max(6px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(229, 185, 92, 0.24);
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, rgba(22, 29, 37, 0.92), rgba(10, 14, 20, 0.98));
+}
+
+.v5-shell .zz .stage-head h2 {
+  font-size: 1.32rem;
+  letter-spacing: 0.14em;
+  color: #fce2a2;
+  margin: 0;
+}
+
+.v5-shell .zz .v8-star-progress {
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(229, 185, 92, 0.22);
+  background: linear-gradient(180deg, rgba(16, 23, 30, 0.9), rgba(10, 14, 20, 0.95));
+  display: grid;
+  gap: 5px;
+}
+
+.v5-shell .zz .v8-star-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+}
+
+.v5-shell .zz .v8-stars {
+  color: #f7cf73;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 8px rgba(245, 198, 86, 0.5);
+}
+
+.v5-shell .zz .v8-progress-track {
+  height: 7px;
+  border-radius: 4px;
+  background: #070c11;
+  border: 1px solid rgba(229, 185, 92, 0.22);
+  overflow: hidden;
+}
+
+.v5-shell .zz .v8-progress-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #45b6a6, #8ef0d5);
+  border-radius: 3px;
+}
+
+.v5-shell .zz .armory-box .ui-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 64px;
+  grid-template-columns: none !important;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 4px 2px;
+}
+
+.v5-shell .zz .armory-box .ui-slot {
+  width: 64px;
+  height: 64px;
+}
+
+.v5-shell .zz .v8-transfer-toggle {
+  border-radius: 5px;
+}
+
+/* 藏剑阁图录模式去网页胶囊 */
+.v5-shell .gear-library-bar {
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(229, 185, 92, 0.22);
+  background: linear-gradient(180deg, rgba(20, 27, 34, 0.92), rgba(11, 16, 22, 0.95));
+}
+
+/* --- 样板间 B：万宝仙坊（2 列实木博古架货摊 + 翘檐木牌匾 + 掌柜迎客牌） --- */
+.v5-shell .market-hall .hall-crossing {
+  padding: 5px 6px 0;
+  gap: 4px;
+  border-bottom: 1.5px solid rgba(229, 185, 92, 0.28);
+  background: linear-gradient(180deg, rgba(16, 23, 30, 0.94), rgba(10, 15, 20, 0.88));
+}
+
+.v5-shell .market-hall .hall-stops {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.v5-shell .market-hall .hall-stops button {
+  width: auto;
+  min-height: 40px;
+  padding: 4px 4px;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  border-radius: 6px 6px 0 0;
+  border: 1px solid rgba(229, 185, 92, 0.16);
+  border-bottom: 0;
+  background: linear-gradient(180deg, rgba(22, 29, 37, 0.72), rgba(12, 17, 23, 0.86));
+}
+
+.v5-shell .market-hall .hall-stops button::before {
+  display: none;
+}
+
+.v5-shell .market-hall .hall-stops button[aria-selected='true'] {
+  color: #ffe8af;
+  border-color: rgba(244, 204, 118, 0.72);
+  background: linear-gradient(180deg, #392b1a 0%, #1d1712 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 246, 214, 0.34);
+}
+
+.v5-shell .market-hall .hall-ferry {
+  width: auto;
+  min-height: 36px;
+  padding: 0 9px;
+  font-size: 0.78rem;
+  border-radius: 5px;
+  border: 1.5px solid rgba(229, 185, 92, 0.44);
+  background: linear-gradient(180deg, #2d201c, #191314);
+}
+
+.v5-shell .market-keeper-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1.5px solid rgba(229, 185, 92, 0.34);
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 14% 50%, rgba(229, 185, 92, 0.16), transparent 60%),
+    linear-gradient(180deg, rgba(24, 30, 38, 0.92), rgba(13, 18, 24, 0.96));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 220, 0.1), 0 4px 14px rgba(0, 0, 0, 0.44);
+}
+
+.v5-shell .market-keeper-avatar {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(242, 202, 118, 0.65);
+  overflow: hidden;
+  background: #141d24;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.v5-shell .market-keeper-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.v5-shell .market-keeper-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.v5-shell .market-keeper-copy strong {
+  color: #fae0a2;
+  font: 700 0.9rem/1.2 var(--font-ui);
+  letter-spacing: 0.04em;
+}
+
+.v5-shell .market-keeper-copy p {
+  margin: 0;
+  color: #cde0d8;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+/* 2 列博古架展台货格（替代网页长列表行） */
+.v5-shell .hall-wood {
+  padding: 6px 4px max(10px, env(safe-area-inset-bottom));
+  align-items: start;
+}
+
+.v5-shell .hall-offers {
+  width: 100%;
+  gap: 8px;
+}
+
+.v5-shell .hall-shelf {
+  display: grid !important;
+  grid-auto-flow: row !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+.v5-shell .hall-shelf::before,
+.v5-shell .hall-shelf::after {
+  display: none;
+}
+
+.v5-shell .hall-lot {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto auto !important;
+  min-height: 146px !important;
+  padding: 24px 7px 8px !important;
+  gap: 5px !important;
+  border-radius: 8px;
+  border: 1.5px solid color-mix(in srgb, var(--rank-ink) 44%, rgba(229, 185, 92, 0.22));
+  background:
+    radial-gradient(ellipse at 50% 24%, color-mix(in srgb, var(--rank-ink) 26%, transparent), transparent 64%),
+    linear-gradient(180deg, rgba(25, 32, 41, 0.94), rgba(12, 16, 22, 0.98));
+  box-shadow:
+    0 3px 0 #070b10,
+    inset 0 1px 0 rgba(255, 246, 220, 0.12),
+    0 6px 16px rgba(0, 0, 0, 0.46);
+}
+
+.v5-shell .hall-lot::after {
+  display: none;
+}
+
+/* 奇数末件自动拉通为「镇店奇珍」横幅展示格，杜绝悬空残格 */
+.v5-shell .hall-shelf > .hall-lot:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  grid-template-columns: auto minmax(0, 1fr) !important;
+  grid-template-rows: auto !important;
+  align-items: center;
+  min-height: 92px !important;
+  padding: 12px 42px 12px 14px !important;
+  gap: 12px !important;
+}
+
+.v5-shell .hall-shelf > .hall-lot:last-child:nth-child(odd) .hall-item {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-rows: auto !important;
+  text-align: left !important;
+  justify-items: start;
+  align-items: center;
+  width: 100%;
+  gap: 8px !important;
+}
+
+.v5-shell .hall-shelf > .hall-lot:last-child:nth-child(odd) .hall-label {
+  justify-items: start;
+}
+
+.v5-shell .hall-stones {
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(229, 185, 92, 0.34);
+  background: linear-gradient(180deg, rgba(18, 25, 32, 0.92), rgba(10, 14, 20, 0.96));
+  margin-inline-end: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.v5-shell .hall-stones svg {
+  display: inline-block !important;
+}
+
+.v5-shell .scene-status {
+  gap: 5px;
+}
+
+.v5-shell .hall-observe .hall-figure {
+  width: 56px !important;
+  height: 56px !important;
+}
+
+.v5-shell .hall-item {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto auto !important;
+  padding: 2px 0 0 !important;
+  gap: 5px !important;
+  text-align: center !important;
+  justify-items: center;
+}
+
+.v5-shell .hall-label {
+  justify-items: center;
+  gap: 2px;
+}
+
+.v5-shell .hall-label strong {
+  font-size: 0.88rem;
+  line-height: 1.25;
+}
+
+.v5-shell .hall-label small {
+  font-size: 0.76rem;
+}
+
+.v5-shell .hall-price {
+  min-height: 26px;
+  padding: 2px 9px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border-radius: 4px;
+  border: 1px solid rgba(229, 185, 92, 0.36);
+  background: linear-gradient(180deg, #1b222b, #0e1319);
+  box-shadow: inset 0 1px 0 rgba(255, 246, 220, 0.08);
+}
+
+.v5-shell .hall-lock {
+  top: 2px !important;
+  right: 2px !important;
+  transform: none !important;
+  width: 36px;
+  height: 36px;
+}
+
+.v5-shell .hall-locked-seal,
+.v5-shell .hall-oddity-tag {
+  top: 6px;
+  left: 6px;
+  padding: 2px 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.v5-shell .hall-dock {
+  padding: 8px 4px 2px;
+  gap: 8px;
+}
+
+.v5-shell .hall-dock > button {
+  flex: 1 1 0;
+  min-height: 44px;
+}
+
+/* 洞府底部控件去圆胶囊统一 */
+.v5-shell .cave-craft-rail .cave-home-action {
+  border-radius: 6px;
+  border-color: rgba(229, 185, 92, 0.34);
+  background: linear-gradient(180deg, rgba(24, 34, 41, 0.92), rgba(12, 18, 24, 0.96));
+  box-shadow: 0 2px 0 #070b10;
+}
+
+/* ==========================================================================
+   9. 第四刀：全局生命感与反馈链（环境灵尘 + 奖励飞入顶栏 + 道行跃升横幅）
+   ========================================================================== */
+.mg-ambient-motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.mg-mote {
+  position: absolute;
+  left: var(--mx, 50%);
+  top: var(--my, 70%);
+  width: var(--ms, 4px);
+  height: var(--ms, 4px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6d0 0%, var(--mc, #8be8d0) 55%, transparent 100%);
+  opacity: 0;
+  animation: mg-mote-rise var(--md, 9s) var(--ml, 0s) ease-in-out infinite;
+}
+
+@keyframes mg-mote-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 18px) scale(0.5);
+  }
+  20% {
+    opacity: 0.72;
+  }
+  75% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--mdx, 14px), -96px) scale(1.1);
+  }
+}
+
+/* 奖励飞入顶栏粒子 */
+.mg-juice-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  overflow: hidden;
+}
+
+.mg-fly-orb {
+  position: absolute;
+  left: var(--sx);
+  top: var(--sy);
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ffe08a 45%, #cf8428 100%);
+  box-shadow: 0 0 12px rgba(246, 204, 112, 0.9), 0 0 4px #fff8da;
+  animation: mg-fly-to-hud 640ms var(--fd, 0ms) cubic-bezier(0.32, 0.04, 0.28, 1) forwards;
+}
+
+.mg-fly-orb.is-qi {
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #8ff5da 48%, #2e9a87 100%);
+  box-shadow: 0 0 12px rgba(120, 236, 206, 0.9), 0 0 4px #eafff9;
+}
+
+@keyframes mg-fly-to-hud {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(var(--mx), var(--my)) scale(1.15);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(0.45);
+  }
+}
+
+/* 战力 / 道行跃升横幅（剑与远征式飘带反馈） */
+.mg-power-banner {
+  position: absolute;
+  left: 50%;
+  top: max(4.8rem, calc(env(safe-area-inset-top) + 4.4rem));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 18px;
+  border: 1.5px solid rgba(246, 210, 128, 0.82);
+  border-radius: 5px;
+  background:
+    linear-gradient(90deg, transparent, rgba(245, 200, 96, 0.22) 25%, rgba(245, 200, 96, 0.22) 75%, transparent),
+    linear-gradient(180deg, rgba(26, 33, 38, 0.96), rgba(12, 18, 23, 0.98));
+  box-shadow:
+    0 8px 26px rgba(0, 0, 0, 0.68),
+    0 0 22px rgba(244, 198, 92, 0.34),
+    inset 0 1px 0 rgba(255, 250, 224, 0.35);
+  white-space: nowrap;
+  animation: mg-power-pop 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mg-power-banner small {
+  color: #e4dac0;
+  font: 700 0.78rem/1 var(--font-ui);
+  letter-spacing: 0.08em;
+}
+
+.mg-power-banner strong {
+  color: #82f0d2;
+  font: 800 1.02rem/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 10px rgba(130, 240, 210, 0.55), 0 1.5px 3px #000;
+}
+
+.mg-power-banner.is-down strong {
+  color: #f49b8c;
+  text-shadow: 0 1px 3px #000;
+}
+
+@keyframes mg-power-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.86);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.04);
+  }
+  26% {
+    transform: translate(-50%, 0) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -4px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -18px) scale(0.96);
+  }
+}
+
+/* 顶栏灵资收到粒子撞击时的微弹跳 */
+.v5-shell [data-hud-pulse='true'] {
+  animation: mg-hud-bump 280ms var(--mg-spring);
+}
+
+@keyframes mg-hud-bump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.14); color: #fff7cf; }
+  100% { transform: scale(1); }
+}
+
+/* 严格兼容「减少动态效果」设置 */
+@media (prefers-reduced-motion: reduce) {
+  .mg-ambient-motes,
+  .mg-fly-orb {
+    display: none !important;
+  }
+  .mg-power-banner,
+  .v5-shell .ink-dialog[open],
+  .ink-primary::after,
+  button.ui-action.main::after,
+  .hub-breakthrough-seal::after,
+  .ui-slot::before,
+  .item-tile::before,
+  .v5-shell .coffer-trigger .game-icon,
+  .v5-shell [data-hud-pulse='true'] {
+    animation: none !important;
+    transition: none !important;
+  }
+  .v5-shell .coffer-case[data-ready='true'] .coffer-trigger {
+    outline: 2px solid #f5cc70;
+    outline-offset: 2px;
+  }
+}

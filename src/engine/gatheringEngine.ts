@@ -141,7 +141,7 @@ function quotes(state: GameState, host: Host): Quote[] {
     rows.push({ id, payment, prize, note, lane });
   switch (host) {
     case 'herbalist': {
-      add('green', herb('green_spirit_grass', 24), 'wind_bell_pavilion', '北岸早船缺药，拿听风剑阁的图来换。');
+      add('green', herb('green_spirit_grass', 24), 'wind_bell_pavilion', '北岸早船缺药，拿养剑风阁的图纸来换。');
       for (const [row, cells] of state.caveGrid.entries()) {
         for (const [col, cell] of cells.entries()) {
           const farm = cell.farm;

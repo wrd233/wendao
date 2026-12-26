@@ -50,7 +50,7 @@ describe('雅集 · 一人一约，赴旧约不必守时', () => {
     expect(medicine.marketTurnover).toBe(before.marketTurnover);
     const back = reload(medicine);
     expect(back.bazaar.gathering?.favor).toEqual({ herbalist: 1, taoist: 1 });
-    expect(offer(back, 'herbalist', 'done:trade')?.receipt).toContain('听风剑阁');
+    expect(offer(back, 'herbalist', 'done:trade')?.receipt).toContain('养剑风阁');
     expect(trade(back, 'herbalist', 'green')).toBeNull();
     expect(trade(back, 'taoist', 'qi')).toBeNull();
   });
@@ -159,7 +159,7 @@ describe('雅集 · 要的是你拿出的那一件', () => {
       state = { ...state, ...creditAlchemyResult({ ...state, herbs: brew.herbs }, result) };
     }
     const signed = offer(state, 'taoist', 'signed:')!;
-    expect(signed.give).toBe('上品·暖玉·江灯');
+    expect(signed.give).toBe('上品·加神识·江灯');
     expect(signed.need).toBe(4);
     for (let n = 0; n < 3; n++) {
       const time = start + n * period;
@@ -243,7 +243,7 @@ describe('雅集 · 留得一盏余火', () => {
     state.pills.qi_gathering_pill_warm = 16;
     state.alchemy.signatures = { qi_gathering_pill: { name: '兰雪', note: 'clear' } };
     const ancient = offer(state, 'taoist', 'signed:')!;
-    expect(ancient.give).toBe('暖玉·聚气丹');
+    expect(ancient.give).toBe('加神识·聚气丹');
     const a = paid(state, 'taoist', ancient.id);
     expect(a.bazaar.gathering?.embers).toBe(1);
     const b: GameState = { ...a, spiritFires: ['nether'], discoveredSpiritFires: ['nether'] };

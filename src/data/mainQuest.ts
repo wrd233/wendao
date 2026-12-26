@@ -1,6 +1,7 @@
 import type { CurioId } from './curios';
 import type { StarCoreId } from './starCores';
 import type { DuelArenaTheme, DuelOpponent } from '../engine/combat/duelPatterns';
+import type { DuelArenaMechanic } from '../engine/combat/duelArena';
 import type { SystemId } from '../types/game';
 import { CONCORD_REALM_INDEX, VOID_REALM_INDEX } from './realms';
 
@@ -22,52 +23,52 @@ function fixedStep<Id extends string, Title extends string, System extends Syste
 
 const QUEST_VOLUMES = [
   { name: '卷一 · 初入仙途', realm: 0, steps: [
-    fixedStep('meditate', '吐纳一口天地灵气', 'meridian', 'stones', 8),
-    fixedStep('first_meridian', '冲开第一处穴位', 'meridian', 'stones', 10),
-    fixedStep('tower_two', '闯过锁妖塔第 2 层', 'combat', 'stones', 16),
-    fixedStep('small_cycle', '冲开百会，贯通小周天', 'meridian', 'dew', 1),
-    fixedStep('foundation', '渡雷劫，踏入筑基', 'meridian', 'stones', 25),
+    fixedStep('meditate', '打坐吐纳一次灵气', 'meridian', 'stones', 8),
+    fixedStep('first_meridian', '冲开第一个穴位', 'meridian', 'stones', 10),
+    fixedStep('tower_two', '通关锁妖塔第 2 层', 'combat', 'stones', 16),
+    fixedStep('small_cycle', '冲开百会穴，打通小周天', 'meridian', 'dew', 1),
+    fixedStep('foundation', '渡雷劫，突破到筑基', 'meridian', 'stones', 25),
   ] },
-  { name: '卷二 · 洞府道基', realm: 2, steps: [
-    fixedStep('first_generation', '摆出一对五行相生建筑', 'cave', 'stones', 20),
-    fixedStep('plant_herb', '亲手播下一株灵草', 'cave', 'grass', 3),
-    fixedStep('inspect_sword', '检视一件本命法宝', 'gear', 'stones', 30),
-    fixedStep('tower_ten', '闯过锁妖塔第 10 层', 'combat', 'stones', 40),
-    fixedStep('imprint_ten', '拓印第 10 层战绩', 'combat', 'dew', 1),
-    fixedStep('golden_core', '渡雷劫，凝结金丹', 'meridian', 'grass', 4),
+  { name: '卷二 · 洞府筑基', realm: 2, steps: [
+    fixedStep('first_generation', '摆出 1 组五行相生建筑', 'cave', 'stones', 20),
+    fixedStep('plant_herb', '在灵田种下 1 株灵草', 'cave', 'grass', 3),
+    fixedStep('inspect_sword', '查看一件法宝详情', 'gear', 'stones', 30),
+    fixedStep('tower_ten', '通关锁妖塔第 10 层', 'combat', 'stones', 40),
+    fixedStep('imprint_ten', '拓印第 10 层用于挂机扫荡', 'combat', 'dew', 1),
+    fixedStep('golden_core', '渡雷劫，突破到金丹', 'meridian', 'grass', 4),
   ] },
-  { name: '卷三 · 丹道流派', realm: 4, steps: [
-    fixedStep('first_pill', '炼成第一炉丹药', 'alchemy', 'grass', 2),
-    fixedStep('hidden_recipe', '试药得一张隐藏丹方', 'alchemy', 'stones', 90),
-    fixedStep('new_technique', '运转一门新功法', 'gear', 'stones', 75),
-    fixedStep('tower_twenty', '闯过玄铁重甲域第 20 层', 'combat', 'dew', 1),
-    fixedStep('nascent_soul', '碎丹成婴', 'meridian', 'stones', 150),
+  { name: '卷三 · 炼丹定流派', realm: 4, steps: [
+    fixedStep('first_pill', '炼出第一炉丹药', 'alchemy', 'grass', 2),
+    fixedStep('hidden_recipe', '试药解锁 1 张隐藏丹方', 'alchemy', 'stones', 90),
+    fixedStep('new_technique', '装备 1 门新功法', 'gear', 'stones', 75),
+    fixedStep('tower_twenty', '通关锁妖塔第 20 层', 'combat', 'dew', 1),
+    fixedStep('nascent_soul', '突破到元婴', 'meridian', 'stones', 150),
   ] },
-  { name: '卷四 · 元婴轮回', realm: 5, steps: [
-    fixedStep('dispatch_clone', '派两具分身游历与修行', 'clones', 'stones', 100),
-    fixedStep('journey_letter', '处理一封游历或拍卖信札', 'clones', 'dew', 1),
-    fixedStep('deity_or_rebirth', '踏入化神，或兵解重修', 'meridian', 'stones', 180),
+  { name: '卷四 · 元婴分身与轮回', realm: 5, steps: [
+    fixedStep('dispatch_clone', '派 2 个分身去干活或游历', 'clones', 'stones', 100),
+    fixedStep('journey_letter', '处理 1 封游历或拍卖来信', 'clones', 'dew', 1),
+    fixedStep('deity_or_rebirth', '突破化神，或转生重修一次', 'meridian', 'stones', 180),
   ] },
-  { name: '卷五 · 宗门问道', realm: 6, steps: [
-    fixedStep('found_sect', '为山门立一个名号', 'sect', 'stones', 260),
-    fixedStep('recruit_disciple', '招纳第一位弟子', 'sect', 'stones', 220),
-    fixedStep('first_vein', '夺下首条灵脉', 'sect', 'dew', 1),
-    fixedStep('first_inscription', '淬出第一道天劫铭文', 'refining', 'spirit', 120),
-    fixedStep('void_refiner', '问鼎炼虚', 'meridian', 'dew', 2),
+  { name: '卷五 · 自建宗门', realm: 6, steps: [
+    fixedStep('found_sect', '给宗门起个名字正式建宗', 'sect', 'stones', 260),
+    fixedStep('recruit_disciple', '招收第一位弟子', 'sect', 'stones', 220),
+    fixedStep('first_vein', '占领第一条灵脉', 'sect', 'dew', 1),
+    fixedStep('first_inscription', '给法宝刻上第一道天劫铭文', 'refining', 'spirit', 120),
+    fixedStep('void_refiner', '突破到炼虚', 'meridian', 'dew', 2),
   ] },
-  { name: '卷六 · 洞天法则', realm: VOID_REALM_INDEX, steps: [
-    fixedStep('seal_pocket', '封装第一枚掌中洞天核', 'cave', 'stones', 2400),
-    fixedStep('place_pocket', '在新阵盘嵌入洞天核', 'cave', 'stones', 1600),
-    fixedStep('concord_realm', '渡九雷，踏入合体', 'meridian', 'dew', 2),
-    fixedStep('weave_law', '织入第一道天道法则', 'laws', 'dew', 2),
-    fixedStep('nest_pocket', '将旧核炼成二代洞天', 'cave', 'stones', 4500),
+  { name: '卷六 · 袖珍洞天与法则', realm: VOID_REALM_INDEX, steps: [
+    fixedStep('seal_pocket', '封装第一颗袖珍洞天核', 'cave', 'stones', 2400),
+    fixedStep('place_pocket', '把洞天核嵌进新阵盘', 'cave', 'stones', 1600),
+    fixedStep('concord_realm', '渡九雷，突破到合体', 'meridian', 'dew', 2),
+    fixedStep('weave_law', '装备第一道天道法则', 'laws', 'dew', 2),
+    fixedStep('nest_pocket', '把旧核炼成二代洞天核', 'cave', 'stones', 4500),
   ] },
-  { name: '卷七 · 飞升无尽', realm: CONCORD_REALM_INDEX, steps: [
-    fixedStep('mahayana_realm', '渡九雷，证得大乘圆满', 'meridian', 'dew', 3),
+  { name: '卷七 · 飞升与深渊', realm: CONCORD_REALM_INDEX, steps: [
+    fixedStep('mahayana_realm', '渡九雷，突破到大乘圆满', 'meridian', 'dew', 3),
     fixedStep('ascend_immortal', '渡过九霄仙劫，飞升上界', 'prestige', 'dew', 3),
-    fixedStep('immortal_talent', '将一道仙源天赋铭入纪元', 'prestige', 'stones', 6000),
-    fixedStep('abyss_first', '破开无尽深渊第 101 层', 'combat', 'dew', 4),
-    fixedStep('abyss_imprint', '将深渊战绩拓入闭关玉简', 'combat', 'stones', 16_000),
+    fixedStep('immortal_talent', '点亮 1 项上界仙源天赋', 'prestige', 'stones', 6000),
+    fixedStep('abyss_first', '通关无尽深渊第 101 层', 'combat', 'dew', 4),
+    fixedStep('abyss_imprint', '把深渊层数拓印到挂机扫荡', 'combat', 'stones', 16_000),
   ] },
 ] as const satisfies readonly { name: string; realm: number; steps: readonly QuestStep[] }[];
 
@@ -112,31 +113,31 @@ export const STORY_GOAL_DETAILS: Record<Exclude<StoryGoal, MainQuestId>, { title
 };
 
 const STORY_ROWS = [
-  ['awakening', '凡胎初醒', '一灯照见尘中我。', 0, ['meditate', 'first_meridian', 'tower_two', 'small_cycle', 'foundation'], '问灯道人', '灯火将熄，你来添哪味灯油？', '此灯照的是你心中最后一点尘。',
-    ['expanding_rings', 'hazard_zones', 'spiral_barrage', 'golden_reflect'], 'ember'],
-  ['foundation_sword', '筑基问剑', '剑自寒潭一寸鸣。', 2, ['first_generation', 'plant_herb', 'inspect_sword', 'imprint_ten', 'golden_core'], '寒潭剑客', '山外的剑可懂潭底无声？', '潭水已沸，再接一剑。',
-    ['blink_slash', 'sword_rain', 'orbit_blades', 'expanding_rings'], 'sword'],
-  ['golden_truth', '金丹破妄', '炉中一粒判虚实。', 4, ['first_pill', 'hidden_recipe', 'new_technique', 'tower_twenty', 'nascent_soul'], '丹蜕夫人', '炉里炼的是一张旧皮。', '旧皮裂了，才见此身。',
-    ['toxic_tide', 'hazard_zones', 'spiral_barrage', 'mirror_clones'], 'venom'],
-  ['wandering_soul', '元婴出窍', '离壳方知归路长。', 5, ['dispatch_clone', 'journey_letter', 'meridian_route', 'deity_or_rebirth'], '渡魂翁', '一叶舟只载一个魂。', '也罢，两岸都由潮水来判。',
-    ['vortex_pull', 'mirror_clones', 'expanding_rings', 'safe_eye'], 'void'],
-  ['sect_banner', '宗门逐鹿', '山门一诺九州闻。', 6, ['found_sect', 'recruit_disciple', 'first_vein', 'first_inscription', 'chief_appointed'], '夺脉山君', '你立山门，问过山川没有？', '山川作证，且听我鼓。',
-    ['quake_slam', 'golden_reflect', 'turret_summon', 'expanding_rings'], 'stone'],
-  ['buried_stars', '剑冢星图', '折剑擎天引宿光。', 6, ['tower_twenty', 'star_home', 'two_constellations', 'socket_core'], '无铭星客', '剑有故主，星无旧名。', '照见剑冢之下，还有一层夜。',
-    ['sword_rain', 'star_beams', 'orbit_blades', 'cross_grid'], 'astral'],
-  ['pocket_world', '炼虚洞天', '袖底山河自有春。', 8, ['void_refiner', 'seal_pocket', 'place_pocket', 'nest_pocket'], '芥子真人', '折叠山河的人，也能藏住自己吗？', '这方天地尚余一线，接好了。',
-    ['safe_eye', 'turret_summon', 'vortex_pull', 'hazard_zones'], 'five_elements'],
-  ['weaving', '合体织法', '以身作梭补天衣。', 9, ['concord_realm', 'weave_law', 'two_laws', 'three_laws'], '断纬道母', '每添一线，便须偿还一线。', '此衣既断，便以身为经。',
-    ['cross_grid', 'star_beams', 'mirror_clones', 'thunder_pillars'], 'astral'],
-  ['heaven_gate', '大乘叩关', '满山俱寂一声雷。', 10, ['void_refiner', 'concord_realm', 'mahayana_realm', 'tower_fifty'], '叩关石灵', '天门无锁，只认来人的脚步。', '石中有雷，听见了吗？',
-    ['quake_slam', 'thunder_pillars', 'golden_reflect', 'expanding_rings'], 'stone'],
-  ['immortal_crossing', '九霄飞升', '九雷尽处见初光。', 10, ['mahayana_realm', 'ascend_immortal', 'immortal_talent', 'fourth_star'], '九霄巡使', '愿舍什么，便留下什么。', '人间最后一雷，请接。',
-    ['thunder_pillars', 'cross_grid', 'safe_eye', 'sword_rain'], 'thunder'],
-  ['upper_world', '上界五阶', '步步星霜步步关。', 11, ['abyss_first', 'abyss_imprint', 'abyss_rank_one', 'abyss_rank_three', 'abyss_rank_five'], '玄关仙尊', '上界无路可走，只有关可过。', '一印不能封你，便起五方印。',
-    ['safe_eye', 'expanding_rings', 'star_beams', 'quake_slam'], 'five_elements'],
-  ['primordial', '问鼎太初', '长生回首见来时。', 11, ['abyss_rank_five', 'abyss_hundred', 'codex_eighty', 'arena_streak'], '太初执卷人', '末页留白，来写你的道。', '读完这卷，再从第一字读起。',
-    ['star_beams', 'mirror_clones', 'safe_eye', 'sword_rain'], 'astral'],
-] as const satisfies readonly (readonly [string, string, string, number, readonly StoryGoal[], string, string, string, DuelOpponent['patterns'], DuelArenaTheme])[];
+  ['awakening', '无字残卷', '宿命碎了一万年，寒山雪夜只剩一本无字账。', 0, ['meditate', 'first_meridian', 'tower_two', 'small_cycle', 'foundation'], '执律使·沈律', '塔底石碑跳了半寸。把怀里的无字册交出来！', '敢跟执律司叫板，封命五桩全开——钉死在这儿！',
+    ['expanding_rings', 'hazard_zones', 'spiral_barrage', 'golden_reflect'], 'ember', 'five_nodes'],
+  ['foundation_sword', '残窍灵泉', '地下挖出一块旧历仙窍，井水半甜半血。', 2, ['first_generation', 'plant_herb', 'inspect_sword', 'imprint_ten', 'golden_core'], '夺窍使·赤鸦', '跟我合伙抽干支脉，还是连人带村一起进炉？', '断剑压阵——把地下残窍给我吐出来！',
+    ['blink_slash', 'sword_rain', 'orbit_blades', 'expanding_rings'], 'sword', 'sword_graves'],
+  ['golden_truth', '毒火丹坊', '漫山灵草皆带劫煞，正道卖净丹，黑市烧毒火。', 4, ['first_pill', 'hidden_recipe', 'new_technique', 'tower_twenty', 'nascent_soul'], '名门长老·陆青瓷', '依八门公约，私炼邪丹者，古方与法宝一律充公。', '动名门饭碗的散修，三百年来没一个活过金丹！',
+    ['toxic_tide', 'hazard_zones', 'spiral_barrage', 'mirror_clones'], 'venom', 'venom_pools'],
+  ['wandering_soul', '死局轮回', '新天庭要重铸二代宿命，断潮渡口先收你的命。', 5, ['dispatch_clone', 'journey_letter', 'meridian_route', 'deity_or_rebirth'], '天罗暗探·渡魂使', '交出收脉密信与无字书，留你一个全尸。', '江潮锁界，连人带船沉进断潮河吧！',
+    ['vortex_pull', 'mirror_clones', 'expanding_rings', 'safe_eye'], 'void', 'five_nodes'],
+  ['sect_banner', '山河棋盘', '开山立宗那天起，每条灵脉都标着人命的价。', 6, ['found_sect', 'recruit_disciple', 'first_vein', 'first_inscription', 'chief_appointed'], '镇脉将·岳山君', '半日之内拆旗缴脉，否则今晚血洗重山！', '山川皆归新天庭管，看你一杆破旗撑几时！',
+    ['quake_slam', 'golden_reflect', 'turret_summon', 'expanding_rings'], 'stone', 'lightning_rods'],
+  ['buried_stars', '剑冢落星', '星盘请来的不是神明，是天裂里嵌了万年的残影。', 6, ['tower_twenty', 'star_home', 'two_constellations', 'socket_core'], '执星官·白司星', '每多抽一缕旧代星影，天裂就宽半分。退回去！', '你们散修永远不懂秩序有多贵——周天星束！',
+    ['sword_rain', 'star_beams', 'orbit_blades', 'cross_grid'], 'astral', 'star_eyes'],
+  ['pocket_world', '掌中旧界', '把山河装进口袋的人，自己两只脚还踩在山河里。', 8, ['void_refiner', 'seal_pocket', 'place_pocket', 'nest_pocket'], '炼天炉主·芥子魔君', '干干净净的洞天核，正好补上古祖当年崩掉的炉底！', '既然走上洞天路，就看谁把谁炼进炉里！',
+    ['safe_eye', 'turret_summon', 'vortex_pull', 'hazard_zones'], 'five_elements', 'five_nodes'],
+  ['weaving', '盗写天律', '裂隙左边是旧天庭补天网，右边是烧了一万年的炼火。', 9, ['concord_realm', 'weave_law', 'two_laws', 'three_laws'], '残律织手·断纬使', '私法皆是祸根，把真法并入补天网，饶你不死。', '你织的线，经得起天意几道雷劈！',
+    ['cross_grid', 'star_beams', 'mirror_clones', 'thunder_pillars'], 'astral', 'star_eyes'],
+  ['heaven_gate', '旧账清场', '赶路快的人以为甩掉了债主，山顶门槛早坐满了人。', 10, ['void_refiner', 'concord_realm', 'mahayana_realm', 'tower_fifty'], '伪命碑主·镇关大司律', '前八卷的血账今天一并清了。钉进石碑，二代宿命便成！', '伪命石碑降世，把你从头到脚碾成齑粉！',
+    ['quake_slam', 'thunder_pillars', 'golden_reflect', 'expanding_rings'], 'stone', 'lightning_rods'],
+  ['immortal_crossing', '九霄断绳', '天门早就不产仙人了，只剩清理异数的九道残雷。', 10, ['mahayana_realm', 'ascend_immortal', 'immortal_talent', 'fourth_star'], '九霄清道使·巡天将', '下界异数携碎天遗页叩关。弃尽凡缘，或就地抹杀。', '残律清场——接九霄最后一雷！',
+    ['thunder_pillars', 'cross_grid', 'safe_eye', 'sword_rain'], 'thunder', 'lightning_rods'],
+  ['upper_world', '长夜坟场', '爬上云端才闻见，上界全是万年战后烧焦的砖头味。', 11, ['abyss_first', 'abyss_imprint', 'abyss_rank_one', 'abyss_rank_three', 'abyss_rank_five'], '五印守墓尊·玄关仙尊', '墙外就是混沌潮水，里面是姓古月留下的东西。过关再说！', '五方镇渊印合鸣——让我称称你肩膀有多宽！',
+    ['safe_eye', 'expanding_rings', 'star_beams', 'quake_slam'], 'five_elements', 'five_nodes'],
+  ['primordial', '万年一问', '一万年前掀桌子的人走了，冷茶旁还留着一缕炼天真意。', 11, ['abyss_rank_five', 'abyss_hundred', 'codex_eighty', 'arena_streak'], '炼天真意·古月残影', '不用讲大道理。把你写满的《长生录》拿过来，先过我这一剑。', '连我留在界膜上的一缕残意都接不住，怎么写末页？',
+    ['star_beams', 'mirror_clones', 'safe_eye', 'sword_rain'], 'astral', 'star_eyes'],
+] as const satisfies readonly (readonly [string, string, string, number, readonly StoryGoal[], string, string, string, DuelOpponent['patterns'], DuelArenaTheme, DuelArenaMechanic])[];
 
 export type StoryChapterId = typeof STORY_ROWS[number][0];
 export type HeartChoice = 'resolve' | 'mercy';
@@ -155,7 +156,7 @@ const STORY_CORE_REWARDS: readonly StarCoreId[] = ['dual_core', 'body_core', 'co
   'curio_core', 'set_core', 'thunder_core', 'eclipse_core', 'spirit_core', 'dawn_core'];
 const STORY_CURIO_REWARDS: readonly CurioId[] = ['traveler_ink', 'vein_globe', 'astral_chart',
   'sect_compass', 'jade_calculator', 'dragon_tooth', 'star_fragment', 'abyss_ice', 'celestial_anchor'];
-export const STORY_CHAPTERS = STORY_ROWS.map(([id, name, epigraph, realm, goals, boss, openingLine, awakeningLine, patterns, arenaTheme], index) => {
+export const STORY_CHAPTERS = STORY_ROWS.map(([id, name, epigraph, realm, goals, boss, openingLine, awakeningLine, patterns, arenaTheme, arenaMechanic], index) => {
   const [resolve, mercy]: readonly [StoryReward, StoryReward] = EARLY_STORY_REWARDS[index] ?? [
     { type: 'core', reward: STORY_CORE_REWARDS[index - EARLY_STORY_REWARDS.length] },
     { type: 'curio', reward: STORY_CURIO_REWARDS[index - EARLY_STORY_REWARDS.length] },
@@ -163,12 +164,12 @@ export const STORY_CHAPTERS = STORY_ROWS.map(([id, name, epigraph, realm, goals,
   return {
     id, name, epigraph, realm, goals,
     choices: {
-      resolve: { title: '守志·' + name, ...resolve },
-      mercy: { title: '守仁·' + name, ...mercy },
+      resolve: { title: '炼天·' + name, ...resolve },
+      mercy: { title: '立锚·' + name, ...mercy },
     },
     opponent: { id: 'story_' + id, name: boss, openingLine, awakeningLine, forceAwakening: true,
       maxHp: Math.round(180 * 1.48 ** realm), damage: Math.round(9 * 1.22 ** realm), speed: 92 + index * 3,
-      preferredRange: [150, 240, 285][index % 3], patterns, arenaTheme } satisfies DuelOpponent,
+      preferredRange: [150, 240, 285][index % 3], patterns, arenaTheme, arenaMechanic } satisfies DuelOpponent,
   };
 });
 export const STORY_CHAPTER_MAP = Object.fromEntries(STORY_CHAPTERS.map((chapter) => [chapter.id, chapter])) as Record<StoryChapterId, typeof STORY_CHAPTERS[number]>;

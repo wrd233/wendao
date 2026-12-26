@@ -1,8 +1,10 @@
 import type { View } from './view'
+import { ENEMY_ARCHETYPES, TOWER_BOSS_MAP } from '../../data/towerEcology'
 import type { ArenaEnemy, ArenaState, Point } from '../../engine/towerInk/types'
 import type { PaintBudget } from './clock'
 import type { InkFrame, Pose } from './motion'
 import { glow } from './landscape'
+import { computeSpriteTransform, drawCenteredSprite, drawTransparentSprite, resolveBossSprite, resolveEnemySprite, resolveHeroSprite, resolveWeaponSprite, type SpriteAction } from './sprites'
 
 export type Pen = CanvasRenderingContext2D
 export const tau = 2 * Math.PI
@@ -89,7 +91,7 @@ function silhouettePose(c: Pen, pose: Pose | undefined, direction: number, rever
 }
 
 // Robe, hairpin, scabbard and the player's actual collision seal are separate.
-export function hero(view: View, c: Pen, s: ArenaState, budget: PaintBudget, pose?: Pose) {
+export function hero(view: View, c: Pen, s: ArenaState, budget: PaintBudget, pose?: Pose, quiet = false) {
   const { px, py } = view
   const p = s.player
   c.save()
@@ -122,6 +124,78 @@ export function hero(view: View, c: Pen, s: ArenaState, budget: PaintBudget, pos
     line(c, 0, 0, 0, 50 - py(p), mint, 1)
     c.translate(0, 50 - py(p))
   }
+  const heroImg = resolveHeroSprite(s.setup.form)
+  const castAge = s.tick - (p.lastCastTick ?? -999)
+  const atkAge = s.tick - (p.lastAttackTick ?? -999)
+  const isMoving = s.tick < p.dashUntil || Math.hypot(p.move.x, p.move.y) > 0.05 || s.tick - p.lastMove < 10
+  let heroAction: SpriteAction = 'idle'
+  let heroProg = 0
+  if (s.tick < p.guardUntil || (castAge >= 0 && castAge < 34)) {
+    heroAction = 'cast'
+    heroProg = Math.max(0, Math.min(1, castAge / 34))
+  } else if (atkAge >= 0 && atkAge < 24) {
+    heroAction = 'attack'
+    heroProg = Math.max(0, Math.min(1, atkAge / 24))
+  } else if (isMoving) {
+    heroAction = 'move'
+  }
+  if (heroImg) {
+    drawTransparentSprite(c, heroImg, 0, 0, {
+      size: 78,
+      facing: Math.cos(facing) >= 0 ? 1 : -1,
+      action: heroAction,
+      actionProgress: heroProg,
+      flash: !!pose?.flash,
+      bobPhase: s.tick * 0.12,
+      lean: pose?.lean ?? 0,
+      quiet,
+    })
+    // 元气骑士式独立悬空兵形灵器：实时瞄准攻击方向并在挥砍帧甩出弧光（优先使用 V2 透明武器精灵，缺图矢量回退）
+    if (!quiet && budget.take('swords')) {
+      const swing = heroAction === 'attack' ? Math.sin(heroProg * Math.PI) * 1.1 - 0.35 : Math.sin(s.tick * 0.08) * 0.1
+      const orbitDist = 30 + (heroAction === 'attack' ? Math.sin(heroProg * Math.PI) * 11 : 0)
+      const wx = Math.cos(facing + swing * 0.35) * orbitDist
+      const wy = -22 + Math.sin(facing + swing * 0.35) * (orbitDist * 0.55)
+      const weaponImg = resolveWeaponSprite(s.setup.form)
+      if (weaponImg) {
+        const isOrb = s.setup.form === 'thunder' || s.setup.form === 'star' || s.setup.form === 'gu'
+        const rot = s.setup.form === 'star' ? s.tick * 0.04 : isOrb ? Math.sin(s.tick * 0.09) * 0.14 : facing + swing
+        drawCenteredSprite(c, weaponImg, wx, wy, heroAction === 'attack' ? 38 : 31, { angle: rot, alpha: 0.96 })
+      } else {
+        c.save()
+        c.translate(wx, wy)
+        c.rotate(facing + swing)
+        if (s.config.form === '斩岳') {
+          silhouette(c, 'M-6-3 L19-6 L14 4 L-6 3Z', '#c9653c', ochre, 1.4)
+        } else if (s.config.form === '引雷') {
+          dot(c, 0, 0, 5.5, '#bce3ff')
+          arc(c, 0, 0, 8.5, '#7dd3fc', 1.4)
+        } else if (s.config.form === '千蛊') {
+          dot(c, 0, 0, 5.2, '#b9ff78')
+          arc(c, 0, 0, 8, '#5ad6b0', 1.3)
+        } else if (s.config.form === '周天') {
+          arc(c, 0, 0, 8.5, '#e5b95c', 1.6)
+          dot(c, 0, 0, 3.2, '#ffffff')
+        } else {
+          silhouette(c, 'M-10-2 L18 0 L-10 2 L-6 0Z', pale, mint, 1.1)
+        }
+        c.restore()
+      }
+    }
+  } else {
+  const tf = computeSpriteTransform({
+    size: 56,
+    facing: Math.cos(facing) >= 0 ? 1 : -1,
+    action: heroAction,
+    actionProgress: heroProg,
+    flash: !!pose?.flash,
+    bobPhase: s.tick * 0.12,
+    lean: 0,
+    quiet,
+  })
+  c.translate(tf.offsetX, tf.offsetY)
+  if (tf.rotate) c.rotate(tf.rotate)
+  c.scale(Math.abs(tf.scaleX), tf.scaleY)
   silhouettePose(c, pose, Math.cos(facing))
   const hem = pose?.flash ? '#fffef6' : '#ddf6e4'
   silhouette(c, robe, pose?.flash ? pale : '#082028', pose?.flash ? '#ffb693' : '#082028', 4)
@@ -156,6 +230,7 @@ export function hero(view: View, c: Pen, s: ArenaState, budget: PaintBudget, pos
         silhouette(c, 'M26-40L29-26L42-24L28-21L26-9L23-22L11-24L23-27Z', pale)
         break
     }
+  }
   }
   c.restore()
   dot(c, 0, 0, 2.5, pale)
@@ -193,34 +268,116 @@ function tiger(c: Pen, angry: boolean, flash: boolean) {
   silhouette(c, 'M-44-43L-36-39L-41-39Z M-27-40L-17-45L-21-40Z M-43-36L-34-31L-32-20Z M-33-32L-19-35L-27-19Z', pale)
 }
 
-function monster(c: Pen, role: ArenaEnemy['role'], name: string, angry: boolean, flash: boolean) {
-  const dark = flash ? pale : '#151e26', ember = '#f7ad80'
-  switch (role) {
-    case '追':
-      silhouette(c, 'M-22-9 L-16-15-16-25-8-20 0-25-3-19 Q12-21 18-12 Q28-13 29-24 Q34-4 15-6 L13-1 6-1 10-8-5-10-14 0-20-1-10-11Z', dark, ember)
+function monster(c: Pen, e: ArenaEnemy, angry: boolean, flash: boolean, tick: number) {
+  const arch = e.archetype
+  const cfg = arch ? ENEMY_ARCHETYPES[arch] : null
+  const dark = flash ? pale : (cfg?.bodyColor ?? '#151e26')
+  const edge = flash ? '#ffffff' : (cfg?.accentColor ?? '#f7ad80')
+  const vs = e.visualScale ?? 1
+
+  if (e.role === '王') {
+    if (e.name.includes('蟒') || e.bossId === 'python_king') { serpent(c, angry, flash); return }
+    if (e.name.includes('虎') || e.bossId === 'tiger_king') { tiger(c, angry, flash); return }
+    const bSpec = e.bossId ? TOWER_BOSS_MAP[e.bossId] : null
+    const bBody = flash ? pale : (bSpec?.bodyColor ?? '#151e26')
+    const bEdge = angry ? (bSpec?.enragedColor ?? '#ff5e47') : (bSpec?.accentColor ?? '#edb676')
+    c.save()
+    c.scale(Math.min(1.25, vs / 1.55), Math.min(1.25, vs / 1.55))
+    silhouette(c, 'M-38-9 Q-18-15-19-38 L-31-57-17-50-21-64-1-52 Q19-62 25-75 L22-53 37-60 18-39 Q53-33 40-11 L32-17 Q29-8 42-4 L19-2 10-7-18-1-13-10Z', bBody, bEdge, 2.2)
+    silhouette(c, 'M-23-49 L-9-40 17-45 0-35 18-32-2-24-16-26Z', '#5e2f36', bEdge)
+    silhouette(c, 'M-16-36 L-4-34-11-31Z M-6-29 L-14-22-4-23Z', pale)
+    silhouette(c, 'M16-39 Q48-58 48-29 Q34-40 25-30 L36-21 15-25 6-15Z', '#4d2630', bEdge)
+    line(c, -3, -20, -9, -8, ochre, 2)
+    c.restore()
+    return
+  }
+
+  c.save()
+  c.scale(vs, vs)
+  switch (arch) {
+    case 'swarm_mite': {
+      const scuttle = Math.sin(tick * 0.4 + e.id) * 2
+      silhouette(c, 'M-14-6 L-9-13 0-15 11-12 16-6 9-2 -10-2Z', dark, edge, 1.4)
+      line(c, -12, -5, -18, -1 + scuttle, edge, 1.5)
+      line(c, 12, -5, 19, -2 - scuttle, edge, 1.5)
+      dot(c, -6, -9, 2.3, edge)
+      dot(c, -1, -10, 2.0, pale)
+      break
+    }
+    case 'bomber_spider': {
+      const pulse = e.fuseUntil ? 1 + 0.16 * Math.sin(tick * 0.65) : 1 + 0.05 * Math.sin(tick * 0.18 + e.id)
+      c.save()
+      c.scale(pulse, pulse)
+      silhouette(c, 'M-15-8 Q-17-24 0-26 Q18-24 16-8 Q8-1 -10-2Z', dark, edge, 1.8)
+      dot(c, 3, -15, 7.5, e.fuseUntil && tick % 8 < 4 ? '#ffffff' : edge)
+      dot(c, 3, -15, 3.8, '#fff2c4')
+      line(c, -14, -7, -21, 0, edge, 1.8)
+      line(c, 14, -7, 21, 0, edge, 1.8)
+      c.restore()
+      break
+    }
+    case 'shaman_lantern': {
+      const floatY = Math.sin(tick * 0.11 + e.id) * 3
+      c.translate(0, floatY)
+      silhouette(c, 'M-10-4 L-12-26 L-5-38 L5-38 L12-26 L10-4 L0-9Z', dark, edge, 1.6)
+      line(c, -14, -4, -17, -42, '#c8a978', 2.2)
+      glow(c, -17, -34, 18, '#4fd1c58c')
+      dot(c, -17, -34, 6.2, edge)
+      dot(c, -17, -34, 3, '#ffffff')
+      break
+    }
+    case 'blink_assassin': {
+      silhouette(c, 'M-11-3 L-14-21 L-4-34 L8-31 L14-18 L8-2 L0-10Z', dark, edge, 1.5)
+      silhouette(c, 'M-5-31 L3-31 L1-23 L-4-23Z', pale)
+      line(c, -12, -16, -27, -24, edge, 2.4)
+      line(c, 10, -14, 24, -22, pale, 2.2)
+      break
+    }
+    case 'juggernaut_ram': {
+      silhouette(c, 'M-22-3 L-25-24 L-15-42 L14-42 L25-24 L21-3 L8-10 L-8-10Z', dark, edge, 2.2)
+      // 炽金巨角
+      silhouette(c, 'M-14-35 Q-30-46 -26-56 Q-18-46 -8-38Z M14-35 Q30-46 26-56 Q18-46 8-38Z', edge, pale, 1.2)
+      line(c, -8, -30, 8, -30, red, 2.4)
+      break
+    }
+    case 'brood_mother': {
+      const throb = 1 + 0.06 * Math.sin(tick * 0.14 + e.id)
+      c.scale(throb, 2 - throb)
+      silhouette(c, 'M-24-5 Q-28-30 0-36 Q28-30 24-5 Q10 2 -10 2Z', dark, edge, 2)
+      dot(c, -9, -22, 6, '#9333ea')
+      dot(c, 6, -24, 7, edge)
+      dot(c, 0, -14, 5.5, '#f5d0fe')
+      break
+    }
+    case 'laser_obelisk': {
+      const hover = Math.sin(tick * 0.09 + e.id) * 4 - 6
+      c.translate(0, hover)
+      silhouette(c, 'M-10-4 L-14-36 L0-50 L14-36 L10-4 Z', dark, edge, 1.8)
+      dot(c, 0, -28, 6.2, edge)
+      dot(c, 0, -28, 2.8, '#ffffff')
+      break
+    }
+    case 'shield_guard': {
+      silhouette(c, 'M-7-23 L-9-34 0-39 9-34 7-25 13-23 18-9 8-13 11-2 5-1 0-9-6 0-13-1Z', dark, edge, 1.6)
+      line(c, -5, -30, 2, -31, red, 2)
+      silhouette(c, 'M-23-25 L-10-31 4-24 2-7-10 0-22-7Z', '#5c3c28', edge, 2)
+      silhouette(c, 'M-10-24 L-5-15-10-6-15-15Z', edge)
+      break
+    }
+    case 'archer_spirit': {
+      silhouette(c, 'M-3-20 Q-16-36-30-29 Q-21-23-27-18 Q-17-21-18-12 Q-10-16-4-10 L0-3 5-12 Q10-18 17-14 Q17-22 27-18 Q22-28 31-34 Q12-35 4-20 L3-26-1-23-5-26Z', dark, edge, 1.6)
+      arc(c, -15, -18, 12, edge, 2.2, -1.2, 1.2)
+      line(c, -18, -18, -3, -18, pale, 1.8)
+      break
+    }
+    default: {
+      // wolf_stalker
+      silhouette(c, 'M-22-9 L-16-15-16-25-8-20 0-25-3-19 Q12-21 18-12 Q28-13 29-24 Q34-4 15-6 L13-1 6-1 10-8-5-10-14 0-20-1-10-11Z', dark, edge, 1.5)
       silhouette(c, 'M-15-16 L-8-16-12-13Z M-7-18 L4-15-3-13Z', pale)
       break
-    case '射':
-      silhouette(c, 'M-3-20 Q-16-36-30-29 Q-21-23-27-18 Q-17-21-18-12 Q-10-16-4-10 L0-3 5-12 Q10-18 17-14 Q17-22 27-18 Q22-28 31-34 Q12-35 4-20 L3-26-1-23-5-26Z', dark, ember)
-      silhouette(c, 'M-15-25 L-4-18-7-16Z M8-17 L16-27 7-21Z', '#cf7b5c')
-      dot(c, -2, -19, 2, pale)
-      break
-    case '挡':
-      silhouette(c, 'M-7-23 L-9-34 0-39 9-34 7-25 13-23 18-9 8-13 11-2 5-1 0-9-6 0-13-1Z', dark, ember)
-      line(c, -5, -30, 2, -31, red, 2)
-      silhouette(c, 'M-21-23 L-10-28 2-22 0-9-10-2-20-9Z', '#633d31', ochre)
-      silhouette(c, 'M-10-23 L-6-16-10-8-14-16Z', ochre)
-      break
-    case '王':
-      if (name.includes('蟒')) { serpent(c, angry, flash); break }
-      if (name.includes('虎')) { tiger(c, angry, flash); break }
-      silhouette(c, 'M-38-9 Q-18-15-19-38 L-31-57-17-50-21-64-1-52 Q19-62 25-75 L22-53 37-60 18-39 Q53-33 40-11 L32-17 Q29-8 42-4 L19-2 10-7-18-1-13-10Z', dark, '#edb676', 2)
-      silhouette(c, 'M-23-49 L-9-40 17-45 0-35 18-32-2-24-16-26Z', '#693d36', ember)
-      silhouette(c, 'M-16-36 L-4-34-11-31Z M-6-29 L-14-22-4-23Z', pale)
-      silhouette(c, 'M16-39 Q48-58 48-29 Q34-40 25-30 L36-21 15-25 6-15Z', '#532e37', red)
-      line(c, -3, -20, -9, -8, ochre, 2)
-      break
+    }
   }
+  c.restore()
 }
 
 // At a crossing the two heads can be closer than the diameter of one
@@ -237,16 +394,35 @@ export function parting(view: View, e: ArenaEnemy, crowd: readonly ArenaEnemy[])
   return Math.max(-.25, Math.min(.25, lean))
 }
 
-export function foe(view: View, c: Pen, e: ArenaEnemy, tick: number, player: Point, pose?: Pose, lean = 0) {
+export function foe(view: View, c: Pen, e: ArenaEnemy, tick: number, player: Point, pose?: Pose, lean = 0, quiet = false) {
   const { px, py } = view
   const boss = e.role === '王'
   const broken = e.openUntil > tick
-  const r = e.radius * 40
+  const stunned = (e.stunUntil ?? 0) > tick
+  const unitPx = Math.abs(px({ x: 1, y: 0 }) - px({ x: 0, y: 0 })) || Math.abs(py({ x: 1, y: 0 }) - py({ x: 0, y: 0 })) || 40
+  const r = e.radius * unitPx
   const y = py(e)
+  const archCfg = e.archetype ? ENEMY_ARCHETYPES[e.archetype] : null
+  const accent = boss
+    ? (e.bossId ? TOWER_BOSS_MAP[e.bossId]?.accentColor ?? '#edb676' : '#edb676')
+    : (archCfg?.accentColor ?? '#cb755d')
+  const flash = !!pose?.flash || (e.flashUntil ?? 0) > tick
+
   c.save()
   c.translate(px(e), y)
+
+  // 自爆蛊蛛红脉引爆预警圈
+  if (e.archetype === 'bomber_spider' && e.fuseUntil && e.fuseUntil > tick) {
+    const prog = Math.max(0, Math.min(1, 1 - (e.fuseUntil - tick) / 108))
+    const blastR = 2.65 * unitPx
+    c.fillStyle = `rgba(255, 72, 48, ${(0.12 + 0.16 * prog).toFixed(2)})`
+    c.beginPath(); c.arc(0, 0, blastR, 0, tau); c.fill()
+    arc(c, 0, 0, blastR, '#ff5e3a', 2.2)
+    arc(c, 0, 0, blastR * prog, '#ffe19c', 2.5)
+  }
+
   dot(c, 0, 0, r, '#150e19b0')
-  arc(c, 0, 0, r, '#cb755da3', 1.1)
+  arc(c, 0, 0, r, accent + 'b8', boss || (e.visualScale ?? 1) >= 1.3 ? 1.8 : 1.2)
   if (broken) {
     for (let i = 0; i < 4; i++) {
       arc(c, 0, 0, r + 4, pale, 3, i * tau / 4 + .18, (i + 1) * tau / 4 - .18)
@@ -273,8 +449,67 @@ export function foe(view: View, c: Pen, e: ArenaEnemy, tick: number, player: Poi
     }
   }
   if (lean) c.transform(1, 0, -lean, 1, 0, 0)
-  silhouettePose(c, pose, px(player) - px(e), true)
-  monster(c, e.role, e.name, angry, !!pose?.flash)
+
+  const screenFacing = (px(player) - px(e)) >= 0 ? 1 : -1
+  const spriteImg = boss
+    ? (e.bossId ? resolveBossSprite(e.bossId, angry) : null)
+    : (e.archetype ? resolveEnemySprite(e.archetype) : null)
+
+  if (spriteImg) {
+    const scale = e.visualScale ?? (boss ? 1.75 : 1)
+    const castAge = tick - (e.lastCastTick ?? -999)
+    const atkAge = tick - (e.lastAttackTick ?? -999)
+    const isCasting = !!(e.fuseUntil && e.fuseUntil > tick)
+      || (e.chargeUntil ?? 0) > tick
+      || (e.beamUntil ?? 0) > tick
+      || (castAge >= 0 && castAge < 38)
+    const isAttacking = (atkAge >= 0 && atkAge < 28) || (e.nextCast > tick && e.nextCast - tick < 20)
+    const isMoving = !stunned && (!pose || Math.abs(pose.dx) + Math.abs(pose.dy) > 0.22 || Math.abs(pose.lean) > 0.025)
+    let action: SpriteAction = 'idle'
+    let actionProgress = 0
+    if (isCasting) {
+      action = 'cast'
+      actionProgress = castAge >= 0 && castAge < 38 ? castAge / 38 : (tick % 36) / 36
+    } else if (isAttacking) {
+      action = 'attack'
+      actionProgress = atkAge >= 0 && atkAge < 28 ? atkAge / 28 : 0.5
+    } else if (isMoving) {
+      action = 'move'
+    }
+    drawTransparentSprite(c, spriteImg, 0, 0, {
+      size: (boss ? 76 : 58) * scale,
+      facing: screenFacing,
+      action,
+      actionProgress,
+      flash,
+      bobPhase: tick * 0.12 + e.id * 1.3,
+      lean: pose?.lean ?? 0,
+      quiet,
+    })
+  } else {
+    silhouettePose(c, pose, px(player) - px(e), true)
+    monster(c, e, angry, flash, tick)
+  }
   c.restore()
+
+  // 眩晕星环 / 高危优先目标标识 / 精英小血条
+  const topY = -((boss ? 68 : 34) * (e.visualScale ?? 1)) - 10
+  if (stunned) {
+    const a = tick * 0.15
+    for (let k = 0; k < 3; k++) {
+      dot(c, Math.cos(a + k * 2.1) * 16, topY + Math.sin(a + k * 2.1) * 5, 3, '#ffe082')
+    }
+    legend(c, '撞柱眩晕 +60%', 0, topY - 11, '#ffe082', 11)
+  } else if (!boss && archCfg?.priorityTag) {
+    legend(c, archCfg.priorityTag, 0, topY, accent, 10)
+  }
+
+  if (!boss && (e.hp < e.maxHp || (e.visualScale ?? 1) >= 1.2 || e.archetype === 'shaman_lantern')) {
+    const bw = Math.max(24, Math.min(48, r * 1.9))
+    c.fillStyle = '#071216cc'
+    c.fillRect(-bw / 2, r + 5, bw, 3.5)
+    c.fillStyle = e.archetype === 'shaman_lantern' ? '#4fd1c5' : accent
+    c.fillRect(-bw / 2, r + 5, bw * Math.max(0, Math.min(1, e.hp / e.maxHp)), 3.5)
+  }
   c.restore()
 }

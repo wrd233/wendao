@@ -1,0 +1,331 @@
+.coffer-case {
+  position: absolute;
+  right: 24px;
+  bottom: 138px;
+  z-index: 8;
+}
+
+.coffer-trigger {
+  --coffer-accent: #e5b95c;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid rgba(229, 185, 92, 0.45);
+  border-radius: 999px;
+  background: linear-gradient(155deg, rgba(28, 30, 26, 0.92), rgba(12, 17, 21, 0.95));
+  color: #f3e4c2;
+  font: 600 0.82rem/1 var(--font-display);
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.46), inset 0 0 12px rgba(229, 185, 92, 0.12);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: transform 110ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.coffer-case[data-ready='true'] .coffer-trigger {
+  border-color: rgba(246, 210, 128, 0.82);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.48), 0 0 14px rgba(229, 185, 92, 0.24);
+}
+
+.coffer-trigger:hover {
+  border-color: #f6cd86;
+  transform: translateY(-1px);
+}
+
+.coffer-icon {
+  color: var(--coffer-accent);
+  flex-shrink: 0;
+}
+
+.coffer-art-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 4px rgba(229, 185, 92, 0.45));
+}
+
+.coffer-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #e5b95c;
+  color: #191309;
+  font: 700 0.7rem/1 var(--font-ui);
+}
+
+.coffer-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f6cd86;
+  box-shadow: 0 0 8px #f6cd86;
+  flex-shrink: 0;
+}
+
+.coffer-fill-track {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 240, 200, 0.12);
+  pointer-events: none;
+}
+
+.coffer-fill-track > i {
+  display: block;
+  height: 100%;
+  width: var(--coffer-fill, 12%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, #91e5c4, #f6cd86);
+}
+
+.coffer-popover {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  width: min(344px, calc(100vw - 24px));
+  padding: 12px;
+  border: 1px solid rgba(229, 185, 92, 0.48);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(229, 185, 92, 0.12), transparent 55%),
+    linear-gradient(165deg, rgba(20, 27, 31, 0.97), rgba(10, 15, 20, 0.99));
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(246, 205, 134, 0.16);
+  display: grid;
+  gap: 10px;
+  transform-origin: bottom right;
+}
+
+.coffer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.coffer-head span {
+  color: #f3d799;
+  font: 700 0.86rem/1.2 var(--font-display);
+  letter-spacing: 0.06em;
+}
+
+.coffer-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid rgba(212, 204, 192, 0.22);
+  border-radius: 50%;
+  background: rgba(16, 24, 28, 0.82);
+  color: #cfc6b4;
+  cursor: pointer;
+}
+
+.coffer-close:hover {
+  border-color: #e5b95c;
+  color: #f6cd86;
+}
+
+.coffer-rates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.coffer-rates > div {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(229, 185, 92, 0.16);
+  background: rgba(12, 18, 24, 0.78);
+  display: grid;
+  gap: 2px;
+}
+
+.coffer-rates small {
+  font-size: 0.7rem;
+  color: #b7c2bc;
+}
+
+.coffer-rates strong {
+  font: 600 0.9rem/1.25 var(--font-ui);
+  color: #f6e0aa;
+}
+
+.coffer-session {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #a9decb;
+  padding: 0 2px;
+}
+
+.coffer-harvest {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(145, 229, 196, 0.34);
+  background: rgba(18, 34, 34, 0.72);
+  color: #d7f2e8;
+  font: 600 0.8rem/1.25 var(--font-display);
+  text-align: left;
+  cursor: pointer;
+}
+
+.coffer-harvest span {
+  flex: 1 1 auto;
+}
+
+.coffer-harvest.is-gold {
+  border-color: rgba(244, 206, 118, 0.72);
+  background: linear-gradient(96deg, rgba(229, 185, 92, 0.24), rgba(186, 130, 42, 0.16));
+  color: #fff0c2;
+}
+
+.coffer-harvest:hover {
+  border-color: #f6cd86;
+}
+
+.coffer-chest-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(12, 18, 24, 0.72);
+  border: 1px solid rgba(212, 204, 192, 0.12);
+  font-size: 0.76rem;
+  color: #c8d2cc;
+}
+
+.coffer-chest-bar strong {
+  color: #f4d68c;
+}
+
+.coffer-bar-rail {
+  grid-column: 1 / -1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.coffer-bar-rail > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #5ec9bc, #f0c975);
+}
+
+.coffer-toast {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #8ee8cc;
+  text-align: center;
+}
+
+.coffer-smart-cta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(244, 206, 118, 0.65);
+  background: linear-gradient(100deg, rgba(229, 185, 92, 0.24), rgba(244, 212, 140, 0.1) 68%, rgba(94, 201, 188, 0.14));
+  color: #fff0c8;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.coffer-smart-cta.is-jade {
+  border-color: rgba(111, 220, 200, 0.42);
+  background: linear-gradient(100deg, rgba(58, 137, 125, 0.24), rgba(18, 30, 34, 0.85));
+  color: #d6f5ea;
+}
+
+.coffer-smart-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.coffer-smart-copy small {
+  font-size: 0.68rem;
+  color: #d4c4a1;
+}
+
+.coffer-smart-copy strong {
+  font: 650 0.84rem/1.25 var(--font-display);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coffer-smart-cta em {
+  font-style: normal;
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(244, 206, 118, 0.2);
+  color: #ffecbd;
+  white-space: nowrap;
+}
+
+.coffer-smart-cta:hover {
+  border-color: #ffe299;
+}
+
+@media (max-width: 44rem) {
+  .coffer-case {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    z-index: 9;
+  }
+
+  .coffer-popover {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 138px;
+    width: auto;
+    max-width: 360px;
+    margin-inline: auto;
+    transform-origin: bottom center;
+  }
+}
+
+@media (max-width: 380px) {
+  .coffer-trigger {
+    padding: 0 9px;
+    gap: 5px;
+    font-size: 0.76rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coffer-trigger,
+  .coffer-smart-cta {
+    transition: none;
+  }
+}

@@ -6,8 +6,16 @@ export const EPS = 1e-9
 export const still = { x: 0, y: 0 } as const
 export const point = ({ x, y }: Point): Point => ({ x, y })
 export const clamp = (x: number, max: number) => Math_max(-max, Math_min(max, x))
-export const bounded = (p: Point): Point => ({ x: clamp(p.x, 9.15), y: clamp(p.y, 5.20) })
-export const inside = (p: Point) => Math_abs(p.x) <= 9.15 && Math_abs(p.y) <= 5.20
+export const CLASSIC_HALF_X = 9.15
+export const CLASSIC_HALF_Y = 5.20
+export const WIDE_HALF_X = 15.6
+export const WIDE_HALF_Y = 9.6
+
+export const arenaHalfX = (s?: Pick<ArenaState, 'setup'>) => s?.setup.wideArena ? WIDE_HALF_X : CLASSIC_HALF_X
+export const arenaHalfY = (s?: Pick<ArenaState, 'setup'>) => s?.setup.wideArena ? WIDE_HALF_Y : CLASSIC_HALF_Y
+export const bounded = (p: Point): Point => ({ x: clamp(p.x, CLASSIC_HALF_X), y: clamp(p.y, CLASSIC_HALF_Y) })
+export const boundedFor = (s: Pick<ArenaState, 'setup'>, p: Point): Point => ({ x: clamp(p.x, arenaHalfX(s)), y: clamp(p.y, arenaHalfY(s)) })
+export const inside = (p: Point, s?: Pick<ArenaState, 'setup'>) => Math_abs(p.x) <= arenaHalfX(s) && Math_abs(p.y) <= arenaHalfY(s)
 export const delta = (a: Point, b: Point): Point => ({ x: b.x - a.x, y: b.y - a.y })
 export const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y
 export const norm = (p: Point) => Math_sqrt(dot(p, p))
@@ -80,8 +88,9 @@ export function touches(h: ArenaHazard, p: Point, previous: Point = p, radius = 
   return false
 }
 
-export function boundary(p: Point, u: Point) {
-  const x = Math_abs(u.x) < EPS ? Infinity : (Math.sign(u.x) * 10 - p.x) / u.x
-  const y = Math_abs(u.y) < EPS ? Infinity : (Math.sign(u.y) * 6 - p.y) / u.y
+export function boundary(p: Point, u: Point, s?: Pick<ArenaState, 'setup'>) {
+  const hx = arenaHalfX(s) + 0.85, hy = arenaHalfY(s) + 0.8
+  const x = Math_abs(u.x) < EPS ? Infinity : (Math.sign(u.x) * hx - p.x) / u.x
+  const y = Math_abs(u.y) < EPS ? Infinity : (Math.sign(u.y) * hy - p.y) / u.y
   return offset(p, u, Math_min(x, y))
 }

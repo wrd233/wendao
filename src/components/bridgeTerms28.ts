@@ -4,17 +4,17 @@ import {HERB_MAP} from '../data/herbs';
 import {RELIC_MAP} from '../data/relicsAndTechniques';
 
 const routes:Record<string,string> = {
-  dated:'首胜取宝', 'king-trail':'循迹挑战妖王', countermarch:'重战失守的一层', reunion:'寻回错过的法宝',
-  'prepare-manual':'准备亲自迎战', 'smith-field':'随缘另铸', 'smith-directed':'定向另铸',
-  gather:'入塔采药',patrol:'巡守取材','offline-material':'闭关取材','growing-crop':'查看灵田',
-  'material-letter':'查看信札','arena-material':'论道取材','market-draw':'寻仙','market-exchange':'兑换',
+  dated:'首胜拿宝', 'king-trail':'挑战妖王', countermarch:'重打失守层', reunion:'找回错过的法宝',
+  'prepare-manual':'准备手动迎战', 'smith-field':'随机重铸', 'smith-directed':'定向锻造',
+  gather:'进塔采药',patrol:'巡逻采材','offline-material':'挂机采材','growing-crop':'查看灵田',
+  'material-letter':'查看来信','arena-material':'擂台取材','market-draw':'抽宝','market-exchange':'兑换',
 };
 const memories:Record<string,string>={
-  win:'一同取胜',benched:'暂别',returned:'再度出战',setback:'初尝败绩',trained:'温养',
-  'first-hand-forge':'亲手塑形','first-rescue':'护主','carried-ascent':'携器飞升','first-parting':'分别','first-voluntary':'首次炼雷',
+  win:'并肩获胜',benched:'暂放背包',returned:'再次出战',setback:'初次战败',trained:'强化',
+  'first-hand-forge':'亲手锻造','first-rescue':'护主挡伤','carried-ascent':'随身飞升','first-parting':'暂别','first-voluntary':'首次炼雷',
 };
-const arms:Record<string,string>={keep:'原装',equip:'换上此物',borrow:'借招',shape:'旧剑分锋'};
-const designs:Record<string,string>={care:'温养',field:'随缘另铸','shape:return':'塑形·回锋','shape:split':'塑形·分锋','shape:thread':'塑形·牵丝'};
+const arms:Record<string,string>={keep:'原装备',equip:'换上这件',borrow:'借用招式',shape:'旧剑改形'};
+const designs:Record<string,string>={care:'强化',field:'随机重铸','shape:return':'塑形·回锋','shape:split':'塑形·分锋','shape:thread':'塑形·牵丝'};
 const material=(id:unknown)=>HERB_MAP[String(id)]?.name;
 export function actionTitle(r:Row,a:Action):string|undefined {
   const f=r.facts;
@@ -28,29 +28,29 @@ export function actionTitle(r:Row,a:Action):string|undefined {
   const op=a.operation;
   if(!op)return;
   if(a.kind==='keep'){
-    if(op==='retain'&&r.kind==='difference'&&f.arm==='keep'&&!f.cost&&!f.essence)return '保留原装';
-    if(op==='confirm'&&r.kind==='difference')return f.arm==='equip'?'换上此物':f.arm==='borrow'?'借招':undefined;
+    if(op==='retain'&&r.kind==='difference'&&f.arm==='keep'&&!f.cost&&!f.essence)return '保留原装备';
+    if(op==='confirm'&&r.kind==='difference')return f.arm==='equip'?'换上这件':f.arm==='borrow'?'借用招式':undefined;
     if(op==='shape'&&r.kind==='difference'&&f.arm==='shape')return '重塑旧剑';
     if(op==='confirm'&&r.kind==='item'){
       if(f.design==='stockpile')return f.axis==='star'?'升星':f.axis==='refine'?'精炼':undefined;
-      if(f.kind==='seek'&&f.design==='directed:'+f.target&&typeof trait(String(f.target))==='string')return '定向另铸·'+trait(String(f.target));
+      if(f.kind==='seek'&&f.design==='directed:'+f.target&&typeof trait(String(f.target))==='string')return '定向锻造·'+trait(String(f.target));
       return Object.hasOwn(designs,String(f.design))?designs[String(f.design)]:undefined;
     }
-    if(op==='seal-or-swap'&&r.kind==='protect')return f.custodyMode==='seal'?'封存此物':f.custodyMode==='return-named-and-swap'?'取回旧物并换存':f.custodyMode==='pledge-two-original-parcel'?'预留第二件封存位':undefined;
+    if(op==='seal-or-swap'&&r.kind==='protect')return f.custodyMode==='seal'?'封存这件':f.custodyMode==='return-named-and-swap'?'取回旧件并换存':f.custodyMode==='pledge-two-original-parcel'?'预留第 2 个封存位':undefined;
     if(op==='fit'&&r.kind==='thunder'){
-      if(f.mode==='fit-all-taken')return '装入全部已炼雷霆';
+      if(f.mode==='fit-all-taken')return '装上全部已炼雷霆';
       if(f.mode==='refit-without-thunder')return '卸下全部雷霆';
       if(String(f.mode).startsWith('unfit:'))return '卸下此雷';
-      if(String(f.mode).startsWith('fit:'))return '装入此雷';
+      if(String(f.mode).startsWith('fit:'))return '装上此雷';
     }
     return;
   }
   const key=[r.kind,a.kind,op].join('/');
   const title:Record<string,string>={
-    'difference/try/same-enemy':'同敌试演','difference/try/self-shape':'试演分锋','item/try/test-shape':'试演此形',
-    'difference/undo/reverse':'换回原装','protect/protect/toggle':'锁定原件','protect/unprotect/toggle':'解除锁定',
-    'protect/unprotect/arm-retirement':'允许退藏','protect/undo/cancel-pledge':'撤销预留','protect/undo/return-from-custody':'取回封存物',
-    'release/release/release':'永久舍去此物','thunder/refine/refine':'炼化此雷','thunder/defer/defer':'留待日后',
+    'difference/try/same-enemy':'实战试招','difference/try/self-shape':'试招对比','item/try/test-shape':'试用造型',
+    'difference/undo/reverse':'换回原装备','protect/protect/toggle':'锁定防拆','protect/unprotect/toggle':'解除锁定',
+    'protect/unprotect/arm-retirement':'允许分解','protect/undo/cancel-pledge':'撤销预留','protect/undo/return-from-custody':'取回封存件',
+    'release/release/release':'永久分解','thunder/refine/refine':'炼化这道雷','thunder/defer/defer':'以后再选',
     'thunder/decline/decline':'永久放弃此雷','thunder/undo/undo':'撤回上次选择',
   };
   return title[key];
@@ -58,7 +58,7 @@ export function actionTitle(r:Row,a:Action):string|undefined {
 export function price(r:Row,a:Action){
   if(a.kind==='try'||a.kind==='preview'||a.kind==='navigate')return '';
   const f=r.facts;
-  if(a.kind==='release')return '舍去后无法找回，得 '+f.after+' 器魄';
+  if(a.kind==='release')return '分解后无法找回，得 '+f.after+' 器魄';
   if(a.kind==='decline')return '本次机会将永久失去，不可撤回';
   if(a.kind==='undo')return r.kind==='difference'&&f.paidLessonRetained?'已付学费不返还':'';
   if(a.kind==='defer'||a.operation==='retain')return '';
@@ -98,7 +98,7 @@ export function rowTitle(r:Row){
     const label=r.actions.filter(a=>a.kind==='keep').map(a=>actionTitle(r,a)).find(Boolean)??'';
     return label+(f.before!==undefined?' · '+f.before+' → '+f.after:'')+(f.target?' · '+(material(f.material)??'指定材料'):'');
   }
-  return [f.name||name, f.sealed?'封存中':f.locked?'已锁定':'', f.stars?f.stars+' 星':'', f.enhance?'温养 '+f.enhance+' 重':''].filter(Boolean).join(' · ');
+  return [f.name||name, f.sealed?'封存中':f.locked?'已锁定':'', f.stars?f.stars+' 星':'', f.enhance?'强化 +'+f.enhance:''].filter(Boolean).join(' · ');
 }
 export function readableRows(rows:Row[]){
   const visible=rows.filter(r=>rowTitle(r)&&

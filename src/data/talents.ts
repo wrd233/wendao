@@ -58,9 +58,9 @@ const CLASSIC_NODES = [
     ['path_soul', '元神出窍', 5, '神识产出 ×1.45，掉落 ×1.25。', [['spiritPerSec', 'more', 1.45], ['dropRateMultiplier', 'more', 1.25]]],
     ['path_deity', '万法朝元', 6, '飞剑、星轨、落雷和毒伤 ×1.25。', [['swordDamage', 'more', 1.25], ['caveLaserDps', 'more', 1.25], ['thunderDamageMultiplier', 'more', 1.25], ['poisonDamageMultiplier', 'more', 1.25]]],
     ['path_void', '虚室生白', 8, '吐纳 ×1.50，神识产出 ×1.40。', [['qiPerSec', 'more', 1.50], ['spiritPerSec', 'more', 1.40]]],
-    ['path_concord', '合道织星', 9, '洞天星轨与落雷提高两成。', [['caveLaserDps', 'more', 1.2], ['thunderDamageMultiplier', 'more', 1.2]]],
-    ['path_heaven', '天门问道', 10, '飞剑与神通 ×1.35，六维各 +45。', [['swordDamage', 'more', 1.35], ['ultimateDamageMultiplier', 'more', 1.35]]],
-    ['path_immortal', '太初星海', 11, '神识产出与神通提高三成。', [['spiritPerSec', 'more', 1.3], ['ultimateDamageMultiplier', 'more', 1.3]]],
+    ['path_concord', '合道织星', 9, '星轨与落雷伤害各 +20%。', [['caveLaserDps', 'more', 1.2], ['thunderDamageMultiplier', 'more', 1.2]]],
+    ['path_heaven', '天门问道', 10, '飞剑与大招伤害 ×1.35，六维各 +45。', [['swordDamage', 'more', 1.35], ['ultimateDamageMultiplier', 'more', 1.35]]],
+    ['path_immortal', '太初星海', 11, '神识产出与大招伤害各 +30%。', [['spiritPerSec', 'more', 1.3], ['ultimateDamageMultiplier', 'more', 1.3]]],
   ]),
   ...branch('cave', 'path_breath', [
     ['cave_mason', '地脉营造', 2, '建筑升阶灵石与灵气费用各减 25%。'],
@@ -101,51 +101,51 @@ const CLASSIC_NODES = [
 
 const NEW_NODES = [
   ...branch('body', 'path_breath', [
-    ['body_root', '铜皮铁骨', 2, '气血上限提高一成。'],
-    ['body_recover', '百炼回春', 2, '斩敌可回复气血。'],
-    ['body_guard', '镇岳不动', 3, '抵消额外 8% 伤害。'],
-    ['body_blood', '气血如洪', 4, '飞剑随根骨变强。'],
-    ['body_avatar', '法身镇海', 5, '神通伤害提高三成。', [['ultimateDamageMultiplier', 'more', 1.3]]],
-    ['body_indestructible', '万劫不坏', 6, '气血上限提高四成。'],
+    ['body_root', '铜皮铁骨', 2, '气血上限 +10%。'],
+    ['body_recover', '百炼回春', 2, '击杀敌人回复气血。'],
+    ['body_guard', '镇岳不动', 3, '受到的伤害额外 −8%。'],
+    ['body_blood', '气血如洪', 4, '根骨越高，飞剑伤害越高。'],
+    ['body_avatar', '法身镇海', 5, '大招伤害 +30%。', [['ultimateDamageMultiplier', 'more', 1.3]]],
+    ['body_indestructible', '万劫不坏', 6, '气血上限 +40%。'],
   ]),
   ...branch('thunder', 'path_breath', [
-    ['thunder_seed', '引雷入脉', 2, '落雷伤害提高三成。', [['thunderDamageMultiplier', 'more', 1.3]]],
-    ['thunder_eye', '雷眼悬空', 2, '暴击可引落雷。'],
-    ['thunder_flow', '劫火回流', 3, '神通积蓄加快三成。'],
-    ['thunder_ward', '御劫法衣', 4, '渡劫与引雷护法所需神识减少。'],
-    ['thunder_burst', '雷池奔涌', 5, '神通伤害提高四成。', [['ultimateDamageMultiplier', 'more', 1.4]]],
-    ['thunder_sky', '雷动九天', 6, '落雷伤害提高七成。', [['thunderDamageMultiplier', 'more', 1.7]]],
+    ['thunder_seed', '引雷入脉', 2, '落雷伤害 +30%。', [['thunderDamageMultiplier', 'more', 1.3]]],
+    ['thunder_eye', '雷眼悬空', 2, '暴击时概率落天雷。'],
+    ['thunder_flow', '劫火回流', 3, '大招攒怒速度 +30%。'],
+    ['thunder_ward', '御劫法衣', 4, '渡劫与引雷护法消耗的神识减少。'],
+    ['thunder_burst', '雷池奔涌', 5, '大招伤害 +40%。', [['ultimateDamageMultiplier', 'more', 1.4]]],
+    ['thunder_sky', '雷动九天', 6, '落雷伤害 +70%。', [['thunderDamageMultiplier', 'more', 1.7]]],
   ]),
 ];
 
 const FORKS = [
   ['cave', 'cave_resonance', [
-    ['cave_garden', '百草仙园', 4, '灵田生长翻倍，异变率额外提高 24%。', [['herbGrowthSpeed', 'more', 2]]],
-    ['cave_battle', '太古战阵', 4, '洞府每息聚灵化为三倍星轨伤害。'],
-  ], ['cave_source', '五岳同息', 6, '吐纳提高四成。', [['qiPerSec', 'more', 1.4]]]],
+    ['cave_garden', '百草仙园', 4, '灵田生长速度翻倍，变异率额外 +24%。', [['herbGrowthSpeed', 'more', 2]]],
+    ['cave_battle', '太古战阵', 4, '洞府每秒灵气转化为 3 倍星轨光束伤害。'],
+  ], ['cave_source', '五岳同息', 6, '灵气产出 +40%。', [['qiPerSec', 'more', 1.4]]]],
   ['sword', 'sword_break', [
-    ['sword_many', '万剑连绵', 4, '多御三剑，出剑加快四成。', [['swordCount', 'flat', 3], ['swordAttackSpeed', 'more', 1.4]]],
-    ['sword_great', '独孤重剑', 4, '凝成一柄重剑，单剑威力 ×6.5 并贯甲。', [['swordDamage', 'more', 6.5]]],
-  ], ['sword_return', '剑返太虚', 6, '飞剑伤害提高四成。', [['swordDamage', 'more', 1.4]]]],
+    ['sword_many', '万剑连绵', 4, '飞剑 +3，飞剑攻速 +40%。', [['swordCount', 'flat', 3], ['swordAttackSpeed', 'more', 1.4]]],
+    ['sword_great', '独孤重剑', 4, '合为 1 把重剑，单剑伤害 ×6.5 且破甲。', [['swordDamage', 'more', 6.5]]],
+  ], ['sword_return', '剑返太虚', 6, '飞剑伤害 +40%。', [['swordDamage', 'more', 1.4]]]],
   ['alchemy', 'alchemy_stars', [
-    ['alchemy_plague', '万毒瘟疫', 4, '飞剑腐蚀妖邪，毒爆传得更远。', [['poisonDamageMultiplier', 'more', 1.7]]],
-    ['alchemy_gold', '九转金丹', 4, '丹药和战备神丹药效 ×2.5，丹毒难再伤身。'],
-  ], ['alchemy_lotus', '炉生宝莲', 6, '出炉丹药更易成上品。', [['alchemyQualityBonus', 'flat', .15]]]],
+    ['alchemy_plague', '万毒瘟疫', 4, '飞剑附毒且毒伤 +70%，毒爆传染更远。', [['poisonDamageMultiplier', 'more', 1.7]]],
+    ['alchemy_gold', '九转金丹', 4, '丹药和战备丹效果 ×2.5，大幅降低丹毒负面影响。'],
+  ], ['alchemy_lotus', '炉生宝莲', 6, '炼丹品质 +15%，更容易出上品。', [['alchemyQualityBonus', 'flat', .15]]]],
   ['fortune', 'fortune_pity', [
-    ['fortune_broker', '黑市巨贾', 4, '仙坊货价八折，多锁两格，奇货更易现身。'],
-    ['fortune_weapon', '气运神兵', 4, '气运加持暴击与上品寻宝。'],
-  ], ['fortune_bounty', '福照万山', 6, '斩妖掉落提高四成。', [['dropRateMultiplier', 'more', 1.4]]]],
+    ['fortune_broker', '黑市巨贾', 4, '万宝仙坊全线 8 折、多锁 2 格，黑市奇货更常见。'],
+    ['fortune_weapon', '气运神兵', 4, '气运按比例加暴击并提高寻宝出高品概率。'],
+  ], ['fortune_bounty', '福照万山', 6, '战利品掉率 +40%。', [['dropRateMultiplier', 'more', 1.4]]]],
   ['spirit', 'spirit_infusion', [
-    ['spirit_clones', '万念化身', 5, '分身与宗门行事效率翻倍。'],
-    ['spirit_strike', '一念斩神', 5, '神识越盛，对妖王与高手的第一击越强。'],
-  ], ['spirit_tide', '心海生潮', 7, '神识产出提高六成。', [['spiritPerSec', 'more', 1.6]]]],
+    ['spirit_clones', '万念化身', 5, '分身和宗门干活速度翻倍。'],
+    ['spirit_strike', '一念斩神', 5, '神识越高，打妖王和高手的第一击越痛。'],
+  ], ['spirit_tide', '心海生潮', 7, '神识产出 +60%。', [['spiritPerSec', 'more', 1.6]]]],
   ['body', 'body_guard', [
-    ['body_reflect', '金刚反震', 4, '受击或闪避时，震伤敌人。'],
-    ['body_rage', '燃血狂战', 4, '气血上限乘七成，换取暴伤与吸血。', [['critMultiplier', 'flat', 1.35]]],
+    ['body_reflect', '金刚反震', 4, '受击或闪避时反震周围敌人。'],
+    ['body_rage', '燃血狂战', 4, '血量上限变为 70%，换取暴伤 +1.35 与吸血。', [['critMultiplier', 'flat', 1.35]]],
   ]],
   ['thunder', 'thunder_flow', [
-    ['thunder_chain', '连环紫霄', 4, '暴击后连落两道紫雷。'],
-    ['thunder_nova', '天劫一击', 4, '老祖神通单发威力 ×2.8。', [['ultimateDamageMultiplier', 'more', 2.8]]],
+    ['thunder_chain', '连环紫霄', 4, '暴击时连续落 2 道天雷。'],
+    ['thunder_nova', '天劫一击', 4, '大招单发伤害 ×2.8。', [['ultimateDamageMultiplier', 'more', 2.8]]],
   ]],
 ] satisfies [TalentBranch, string, [Step, Step], Step?][];
 
@@ -157,16 +157,16 @@ const depth = FORKS.flatMap(([id, root, choices, extension]) => [
 ]);
 
 const FUSIONS: [TalentBranch, TalentBranch, Step][] = [
-  ['sword', 'alchemy', ['fusion_venom', '淬毒剑心', 5, '飞剑与毒伤齐增四成。', [['swordDamage', 'more', 1.4], ['poisonDamageMultiplier', 'more', 1.4]]]],
-  ['cave', 'fortune', ['fusion_cave', '聚宝洞天', 5, '灵草生长和寻宝掉落提高五成。', [['herbGrowthSpeed', 'more', 1.5], ['dropRateMultiplier', 'more', 1.5]]]],
-  ['body', 'thunder', ['fusion_body', '雷锻金身', 5, '气血上限提高两成，落雷提高五成。', [['thunderDamageMultiplier', 'more', 1.5]]]],
-  ['sword', 'spirit', ['fusion_sword', '剑神分影', 5, '多御一剑，出剑加快三成。', [['swordCount', 'flat', 1], ['swordAttackSpeed', 'more', 1.3]]]],
-  ['alchemy', 'body', ['fusion_alchemy', '毒骨霸体', 5, '毒伤提高五成，斩敌回复气血。', [['poisonDamageMultiplier', 'more', 1.5]]]],
-  ['fortune', 'spirit', ['fusion_spirit', '天机衍道', 5, '神识产出提高八成，寻宝掉落提高三成。', [['spiritPerSec', 'more', 1.8], ['dropRateMultiplier', 'more', 1.3]]]],
-  ['cave', 'thunder', ['fusion_storm', '九宫雷阵', 6, '星轨及落雷各提高四成。', [['caveLaserDps', 'more', 1.4], ['thunderDamageMultiplier', 'more', 1.4]]]],
-  ['sword', 'body', ['fusion_iron', '金身化剑', 6, '飞剑获得额外真伤。', [['swordTrueFraction', 'flat', .15]]]],
-  ['alchemy', 'spirit', ['fusion_elixir', '神炼化丹', 6, '神识上限和成丹品质提高。', [['spiritMax', 'more', 1.3], ['alchemyQualityBonus', 'flat', .12]]]],
-  ['fortune', 'thunder', ['fusion_luck', '劫市寻珍', 6, '掉落与神通威力提高四成。', [['dropRateMultiplier', 'more', 1.4], ['ultimateDamageMultiplier', 'more', 1.4]]]],
+  ['sword', 'alchemy', ['fusion_venom', '淬毒剑心', 5, '飞剑与毒伤各 +40%。', [['swordDamage', 'more', 1.4], ['poisonDamageMultiplier', 'more', 1.4]]]],
+  ['cave', 'fortune', ['fusion_cave', '聚宝洞天', 5, '灵草生长与战利品掉率各 +50%。', [['herbGrowthSpeed', 'more', 1.5], ['dropRateMultiplier', 'more', 1.5]]]],
+  ['body', 'thunder', ['fusion_body', '雷锻金身', 5, '气血上限 +20%，落雷伤害 +50%。', [['thunderDamageMultiplier', 'more', 1.5]]]],
+  ['sword', 'spirit', ['fusion_sword', '剑神分影', 5, '飞剑 +1，攻速 +30%。', [['swordCount', 'flat', 1], ['swordAttackSpeed', 'more', 1.3]]]],
+  ['alchemy', 'body', ['fusion_alchemy', '毒骨霸体', 5, '毒伤 +50%，击杀敌人回血。', [['poisonDamageMultiplier', 'more', 1.5]]]],
+  ['fortune', 'spirit', ['fusion_spirit', '天机衍道', 5, '神识产出 +80%，掉率 +30%。', [['spiritPerSec', 'more', 1.8], ['dropRateMultiplier', 'more', 1.3]]]],
+  ['cave', 'thunder', ['fusion_storm', '九宫雷阵', 6, '星轨光束与落雷伤害各 +40%。', [['caveLaserDps', 'more', 1.4], ['thunderDamageMultiplier', 'more', 1.4]]]],
+  ['sword', 'body', ['fusion_iron', '金身化剑', 6, '飞剑额外附带 +15% 无视护甲真伤。', [['swordTrueFraction', 'flat', .15]]]],
+  ['alchemy', 'spirit', ['fusion_elixir', '神炼化丹', 6, '神识上限 +30%，炼丹品质 +12%。', [['spiritMax', 'more', 1.3], ['alchemyQualityBonus', 'flat', .12]]]],
+  ['fortune', 'thunder', ['fusion_luck', '劫市寻珍', 6, '掉率与大招伤害各 +40%。', [['dropRateMultiplier', 'more', 1.4], ['ultimateDamageMultiplier', 'more', 1.4]]]],
 ];
 
 export const STAR_PALACES = ['cave', 'sword', 'alchemy', 'fortune', 'spirit', 'body', 'thunder'] as const;
@@ -183,13 +183,13 @@ const PALACE_TRACKS = {
 } as const satisfies Record<StarPalace, readonly [string, string, string, string, StatId, StatId]>;
 
 const APEX_EFFECTS: Record<StarPalace, string> = {
-  cave: '阵气汇入星轨，星轨折向周遭敌人。',
-  sword: '剑意逢五成雨，论道每五剑追加剑影。',
-  alchemy: '废丹自动提纯，剑击附加丹毒。',
-  fortune: '黑市奇货更常出现，仙坊货价另打九折。',
-  spirit: '分身行事提速，亲传护法威力增强。',
-  body: '每场战斗首次将倒下时，护体气血回至三成。',
-  thunder: '引动周期雷鸣，并以六击成就小天劫。',
+  cave: '洞府阵气汇入星轨，星轨光束自动折射攻击周围敌人。',
+  sword: '剑意满 5 层就触发剑雨，擂台每 5 剑追加剑影。',
+  alchemy: '废丹自动提纯，飞剑命中自动挂丹毒。',
+  fortune: '黑市奇货更常见，万宝仙坊全线再打 9 折。',
+  spirit: '分身干活提速，亲传护法助战伤害提高。',
+  body: '每场战斗首次濒死时自动回血到 30%。',
+  thunder: '自动周期落雷，每 6 次落雷触发一次小天劫。',
 };
 
 function expandPalace(palace: StarPalace): TalentNode[] {
@@ -239,10 +239,10 @@ export const TALENT_NODES: TalentNode[] = [
     ...branch('hybrid', null, [step])[0], hybridBranches: [first, second] as const, x: 10 + i % 5 * 20, y: i < 5 ? 30 : 70,
   })),
   ...branch('outer', 'path_foundation', [
-    ['outer_east', '东垣照野', 2, '灵草生长加快一成。', [['herbGrowthSpeed', 'more', 1.1]]],
-    ['outer_south', '南垣映火', 4, '神通伤害增加一成。', [['ultimateDamageMultiplier', 'more', 1.1]]],
-    ['outer_west', '西垣引剑', 5, '飞剑伤害增加一成。', [['swordDamage', 'more', 1.1]]],
-    ['outer_north', '北垣归元', 6, '神识产出增加一成。', [['spiritPerSec', 'more', 1.1]]],
+    ['outer_east', '东垣照野', 2, '灵草生长速度 +10%。', [['herbGrowthSpeed', 'more', 1.1]]],
+    ['outer_south', '南垣映火', 4, '大招伤害 +10%。', [['ultimateDamageMultiplier', 'more', 1.1]]],
+    ['outer_west', '西垣引剑', 5, '飞剑伤害 +10%。', [['swordDamage', 'more', 1.1]]],
+    ['outer_north', '北垣归元', 6, '神识产出 +10%。', [['spiritPerSec', 'more', 1.1]]],
   ]).map((node, i) => ({ ...node, keystone: false, cost: 1, x: [84, 50, 16, 50][i], y: [50, 84, 50, 16][i] })),
 ];
 

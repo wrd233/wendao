@@ -38,10 +38,10 @@ export const TOWER_EVENTS: readonly TowerEvent[] = [
     ],
   },
   {
-    id: 'abandoned_furnace', name: '无主丹炉', scene: '炉盖仍温，青烟中两朵莲花各自舒展。',
+    id: 'abandoned_furnace', name: '无主丹炉', scene: '炉盖还温着，里面留着两朵灵莲。',
     choices: [
-      { label: '揭盖取莲', result: '九幽冥毒莲 ×2', reward: { herb: ['nether_lotus', 2] }, risk: { chance: .6, hurt: .22 } },
-      { label: '采炉边花', result: '碧玉凝露兰 ×1', reward: { herb: ['jade_dew_orchid', 1] } },
+      { label: '揭盖取莲', result: '幽冥毒莲 ×2', reward: { herb: ['nether_lotus', 2] }, risk: { chance: .6, hurt: .22 } },
+      { label: '采炉边花', result: '凝露玉兰 ×1', reward: { herb: ['jade_dew_orchid', 1] } },
     ],
   },
   {

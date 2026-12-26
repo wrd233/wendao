@@ -173,7 +173,8 @@ function parry(s: ArenaState, m: Ranks, attacker: ArenaEnemy) {
 }
 
 function react(s: ArenaState, hit: ArenaHit, m: Ranks) {
-  const foe = s[K_enemies][hit[K_target] - 1]
+  const foe = s[K_enemies][hit[K_target] - 1] ?? s[K_enemies].find(e => e.id === hit[K_target])
+  if (!foe) return
   const f = s.flow, p = s[K_player]
   if (m.bell && hit.kind === '化解') parry(s, m, foe)
   if (m.bell && s.tick > f.bellAt && s.tick < f.bladeUntil) {
