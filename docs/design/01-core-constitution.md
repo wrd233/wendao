@@ -87,4 +87,7 @@
 | **文档 4** | `docs/design/04-tower-pacing-weapons-and-governance.md` | 推塔心跳与破境质变基准、怪物逐域演化与武器分化进化基准、多 Agent 防过载验收规约 | ✅ 已生成 |
 | **文档 4a** | [锁妖塔核心玩法设计案](04a-tower-combat-weapons-and-pacing-design.md) | 放置心跳、怪物演化与武器进化 | ✅ 已定稿 |
 | **附录调研** | `docs/design/05-next-step-optimization-research.md` | 面向文档 2、3、4 的深度自审调研与下一步优化完善建议 | ✅ 已生成 |
-| **文档 05a** | [七大道与小游戏汇流](05a-seven-daos-and-minigame-convergence.md) | 浅尝封顶、单道专精与小游戏回流 | ✅ 已定稿 |
+| **文档 05a** | [七大道与小游戏汇流](05a-seven-daos-and-minigame-convergence.md) | 浅尝封顶、单道专精与小游戏回流（已升级收编至 08 规范族） | ✅ 已升级 |
+| **文档 06** | [水墨游戏面板规范](06-game-ui-kit-spec.md) | 通用 UI 原语与去网页化规范 | ✅ 已定稿 |
+| **文档 07** | [藏剑极简与独立殿堂](07-gear-simplification-and-workshops.md) | 20 级升星曲线、仙山三殿堂与零剧透披露 | ✅ 已定稿 |
+| **文档 08** | [七大道附身、阵商七阶与小游戏主导总纲](08-dao-attachment-and-minigame-master-spec.md) | 爬塔前大道附身与极境印合一、阵商 7 阶扩容与跨模块冻结契约（附 `08a` 附身、`08b` 阵道 25 关、`08c` 商道 8 坊、`08d` 去古文化文案） | ✅ 已定稿 |

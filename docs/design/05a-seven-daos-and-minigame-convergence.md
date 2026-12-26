@@ -1,6 +1,6 @@
 # 05a · 七大道成尊质变 & 小游戏特材统一回流设计案
 
-> **状态**：主创确认中（基于 2026-12-22 架构对齐，与 `01` / `03a` / `04a` 严丝合缝咬合）  
+> **状态**：已拍板并升级收编至 [`08` 规范族](08-dao-attachment-and-minigame-master-spec.md)（2026-12-26 架构锁定：爬塔前大道附身与极境主印二合一、阵道/商道升级七重、小游戏主导反哺、去古文化大白话改造，细则见 [`08a`](08a-tower-dao-attachment-spec.md) / [`08b`](08b-cave-dao-td-expansion-spec.md) / [`08c`](08c-market-dao-poker-expansion-spec.md) / [`08d`](08d-dao-plain-language-copy-spec.md)）  
 > **核心原则**：践行《宪法 01》「推塔唯一主线」「七道浅尝给小加成，深耕一道可成尊」「零新增通用货币」。
 
 ---
