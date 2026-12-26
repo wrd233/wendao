@@ -1,3 +1,5 @@
+import { inFurnaceWindow, canSuppress } from './alchemyEngine';
+import { forgeAvailable, mainQuestStepRoute, storyGoalProgress } from './questEngine';
 import { RELIC_MAP } from '../data/relicsAndTechniques';
 import { REALMS } from '../data/realms';
 import type { GameState, SystemId } from '../types/game';
@@ -10,7 +12,7 @@ import { enhanceCapFor, nextEnhanceMilestone, trainingPrice24 } from './natalCra
 import { readLifetime } from './natalCraft/lifetime/core';
 
 export interface SmartNextAction {
-  kind: 'meridian' | 'breakthrough' | 'star' | 'enhance' | 'tower';
+  kind: 'cave' | 'alchemy' | 'meridian' | 'breakthrough' | 'star' | 'enhance' | 'tower';
   label: string;
   badge: string;
   system: SystemId | 'hub';
@@ -22,7 +24,7 @@ function equippedWeaponOriginal(state: GameState) {
   const oid = bag.slots.weapon;
   if (!oid) return null;
   const item = bag.items.find((o) => o.id === oid && o.owner === 'self' && o.holder === 'self' && o.phase === 'body');
-  if (!item) return null;
+  if (!item || item.form !== item.species || state.pendingRelicRoll?.relicId === item.species) return null;
   const meta = RELIC_MAP[item.species];
   return meta ? { item, name: item.name || meta.name } : null;
 }
@@ -32,6 +34,13 @@ function equippedWeaponOriginal(state: GameState) {
  * Always verifies live currency & unlock rules so every CTA executes honestly.
  */
 export function pickSmartNextAction(state: GameState): SmartNextAction | null {
+  if (state.tribulation || state.tribulationResult || state.ascensionTrial || state.ascensionResult ||
+      state.refiningTrial || state.refiningResult || state.pendingDestinyChoices.length || state.realmCelebration) return null;
+  const batch = state.alchemy.batch;
+  if (state.unlockedSystems.includes('alchemy') && batch && inFurnaceWindow(batch) &&
+      canSuppress(batch, state.spirit, computeDerivedStats(state).suppressionHeatRelief)) {
+    return { kind: 'alchemy', label: '黄金窗口 · 立即压炉', badge: '神识充足', system: 'alchemy', tone: 'gold' };
+  }
   if (state.realmIndex < REALMS.length - 1 && meetsPathRequirements(state)) {
     return {
       kind: 'breakthrough',
@@ -40,6 +49,30 @@ export function pickSmartNextAction(state: GameState): SmartNextAction | null {
       system: 'hub',
       tone: 'gold',
     };
+  }
+
+  const weapon = state.unlockedSystems.includes('gear') ? equippedWeaponOriginal(state) : null;
+  if (weapon && weapon.item.stars < 5 && (forgeAvailable(state) || weapon.item.stars > 1) &&
+      (weapon.item.enhance ?? 0) >= enhanceCapFor(weapon.item, state)) {
+    const stars = weapon.item.stars + 1;
+    const price = trainingPrice24('star', stars);
+    if (state.spiritStones >= price.stones && state.relicEssence >= price.essence) {
+      return {
+        kind: 'star',
+        label: `${weapon.name} 可升至 ${stars}★`,
+        badge: `星威 ×${originalStarMultiplier(stars).toFixed(2)}`,
+        system: 'gear',
+        tone: 'gold',
+      };
+    }
+  }
+
+  if (state.realmIndex === 2 && state.unlockedSystems.includes('cave')) {
+    const [now, total] = storyGoalProgress(state, 'first_generation');
+    if (now < total) {
+      const route = mainQuestStepRoute(state, 'first_generation');
+      if (route.system === 'cave') return { kind: 'cave', label: route.hint, badge: '五行相生', system: 'cave', tone: 'jade' };
+    }
   }
 
   if (state.unlockedSystems.includes('meridian')) {
@@ -60,56 +93,39 @@ export function pickSmartNextAction(state: GameState): SmartNextAction | null {
     }
   }
 
-  if (state.unlockedSystems.includes('gear')) {
-    const weapon = equippedWeaponOriginal(state);
-    if (weapon) {
-      const { item, name } = weapon;
-      if (item.stars < 5) {
-        const starPrice = trainingPrice24('star', item.stars + 1);
-        if (state.spiritStones >= starPrice.stones && state.relicEssence >= starPrice.essence) {
-          const nextMult = originalStarMultiplier(item.stars + 1);
-          return {
-            kind: 'star',
-            label: `${name} 可升至 ${item.stars + 1}★`,
-            badge: `星威 ×${nextMult.toFixed(2)}`,
-            system: 'gear',
-            tone: 'gold',
-          };
-        }
+  if (weapon) {
+    const { item, name } = weapon;
+    const lv = item.enhance ?? 0;
+    const cap = enhanceCapFor(item, state);
+    if (lv < cap) {
+      let stones = state.spiritStones;
+      let affordable = 0;
+      let lvCursor = lv;
+      while (lvCursor < cap && affordable < 20) {
+        const price = trainingPrice24('enhance', lvCursor + 1).stones;
+        if (stones < price) break;
+        stones -= price;
+        lvCursor++;
+        affordable++;
       }
-
-      const lv = item.enhance ?? 0;
-      const cap = enhanceCapFor(item, state);
-      if (lv < cap) {
-        let stones = state.spiritStones;
-        let affordable = 0;
-        let lvCursor = lv;
-        while (lvCursor < cap && affordable < 20) {
-          const price = trainingPrice24('enhance', lvCursor + 1).stones;
-          if (stones < price) break;
-          stones -= price;
-          lvCursor++;
-          affordable++;
-        }
-        const milestone = nextEnhanceMilestone(lv, cap);
-        if (milestone !== null && lv + affordable >= milestone) {
-          return {
-            kind: 'enhance',
-            label: `${name} 可直达 Lv.${milestone} 小淬锋`,
-            badge: `直达 Lv.${milestone} 质变`,
-            system: 'gear',
-            tone: 'gold',
-          };
-        }
-        if (affordable >= 3 || (lv < 10 && affordable >= 1)) {
-          return {
-            kind: 'enhance',
-            label: `${name} 可淬锋 +${affordable} 级`,
-            badge: `伤害 +${Math.round((weaponDamageRatio(state, item.id, lvCursor) - 1) * 1000) / 10}%`,
-            system: 'gear',
-            tone: 'gold',
-          };
-        }
+      const milestone = nextEnhanceMilestone(lv, cap);
+      if (milestone !== null && lv + affordable >= milestone) {
+        return {
+          kind: 'enhance',
+          label: `${name} 可直达 Lv.${milestone} 小淬锋`,
+          badge: `直达 Lv.${milestone} 质变`,
+          system: 'gear',
+          tone: 'gold',
+        };
+      }
+      if (affordable >= 3 || (lv < 10 && affordable >= 1)) {
+        return {
+          kind: 'enhance',
+          label: `${name} 可淬锋 +${affordable} 级`,
+          badge: `伤害 +${Math.round((weaponDamageRatio(state, item.id, lvCursor) - 1) * 1000) / 10}%`,
+          system: 'gear',
+          tone: 'gold',
+        };
       }
     }
   }

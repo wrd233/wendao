@@ -2,7 +2,7 @@ import type { StoryChapterId } from '../data/mainQuest';
 import type { StoryActKind } from '../data/storyScript';
 import type { GameState } from '../types/game';
 import { canOpenPrologue, openingStoryAllowed } from './chronicle/livesClock';
-import { storyActKey } from './storyJournalEngine';
+import { hasSeenMilestoneBeat } from './storyJournalEngine';
 
 export type OpeningStoryBeat =
   | { kind: 'prologue' }
@@ -26,10 +26,10 @@ export function nextOpeningStoryBeat(state: GameState & { saveStatus?: string; s
   const { onMountain, blocked, search = '', automated = false, beforeExcursion: before } = context;
   if (!onMountain || blocked) return null;
   const chapterId = 'awakening';
-  const seen = (act: StoryActKind) => state.storyJournal?.seenActs.includes(storyActKey(chapterId, act));
-  if (seen('climax') || seen('epilogue')) return null;
+  if (hasSeenMilestoneBeat(state, 'beat_tower_two_shenlv') || state.storyJournal?.seenActs.includes('awakening:epilogue')) return null;
   if (!before) {
-    return !seen('intro') && canOpenPrologue(state, context.original ?? null, search, automated) ? { kind: 'prologue' } : null;
+    return !hasSeenMilestoneBeat(state, 'beat_first_meridian') && !hasSeenMilestoneBeat(state, 'prologue_snow_night') &&
+      canOpenPrologue(state, context.original ?? null, search, automated) ? { kind: 'prologue' } : null;
   }
   if (!openingStoryAllowed(state, search, automated)) return null;
   // A single outing may cross both milestones. Never play the earlier scene afterwards.
@@ -37,7 +37,7 @@ export function nextOpeningStoryBeat(state: GameState & { saveStatus?: string; s
     return before.bestTowerWave < 2
       ? { kind: 'story-act', chapterId, act: 'climax', banner: '塔前盘查 · 沈律拦路' } : null;
   }
-  if (!seen('intro') && !before.unlockedMeridians.some(id => id !== 'dantian') &&
+  if (!hasSeenMilestoneBeat(state, 'beat_first_meridian') && !before.unlockedMeridians.some(id => id !== 'dantian') &&
       state.unlockedMeridians.some(id => id !== 'dantian')) {
     return { kind: 'story-act', chapterId, act: 'intro', banner: '无字册与封条' };
   }

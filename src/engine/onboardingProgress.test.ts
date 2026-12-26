@@ -145,3 +145,10 @@ describe('首把兵刃淬锋', () => {
     expect(onboardingProgress(s, events).next).toBeNull();
   });
 });
+
+it('本次聚光静音不写入追踪或任务状态', () => {
+  const s = createInitialState(100);
+  expect(onboardingProgress(s, { spotlightMuted: true }).next).toBeNull();
+  expect(onboardingProgress(s).next?.reason).toBe('first-breath');
+  expect(s.tracking).toBe('main');
+});

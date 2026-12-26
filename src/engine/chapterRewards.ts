@@ -1,7 +1,7 @@
 import { CURIO_MAP } from '../data/curios';
 import { MAIN_QUEST, STORY_CHAPTER_MAP, type HeartChoice, type MainQuestId, type MainQuestStep, type StoryChapterId } from '../data/mainQuest';
 import type { GameState } from '../types/game';
-import { currentStep, dewRoom, fixedBlock, fixedRewardPatch, type RewardGateLabels, storyRewardDecision } from './questEngine';
+import { payableStep, questSupplies, currentStep, dewRoom, fixedBlock, fixedRewardPatch, type RewardGateLabels, storyRewardDecision } from './questEngine';
 import { meditationMastered } from './questProgressFacts';
 
 // Checked against the kernel's individual enum members by type, not by array length.
@@ -78,7 +78,8 @@ export function prepareReward(s: GameState, request: RewardRequest): {
   let receiptStep: MainQuestStep | undefined;
   if (request.kind !== 'chapter') {
     const id = request.kind === 'fixed' ? request.id : 'meditate';
-    const step = MAIN_QUEST.find(q => q.id === id);
+    const source = MAIN_QUEST.find(q => q.id === id);
+    const step = source && payableStep(s, source);
     if (step) add(step.reward.kind, step.reward.amount, step.reward.kind === 'grass' ? 'green_spirit_grass' : undefined);
     // A mastery receipt must never log that a manual input occurred.
     if (request.kind === 'fixed') receiptStep = step;
@@ -86,10 +87,11 @@ export function prepareReward(s: GameState, request: RewardRequest): {
     const chapter = Object.hasOwn(STORY_CHAPTER_MAP, request.id) ? STORY_CHAPTER_MAP[request.id] : undefined;
     const reward = chapter && Object.hasOwn(chapter.choices, request.choice) ? chapter.choices[request.choice] : undefined;
     if (reward?.type === 'supplies') {
-      add('stones', reward.stones);
-      if (reward.essence) add('essence', reward.essence);
-      if (reward.grass) add('grass', reward.grass, 'green_spirit_grass');
-      if (reward.dew) add('dew', reward.dew);
+      const supplies = questSupplies(s, reward);
+      if (supplies.stones) add('stones', supplies.stones);
+      if (supplies.essence) add('essence', supplies.essence);
+      if (supplies.grass) add('grass', supplies.grass, 'green_spirit_grass');
+      if (supplies.dew) add('dew', supplies.dew);
     } else if (reward) {
       add(reward.type, 1, reward.reward);
       if (reward.type === 'curio') add('codex', 1, CURIO_MAP[reward.reward].codexId);

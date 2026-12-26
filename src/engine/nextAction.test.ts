@@ -86,7 +86,7 @@ describe('one pursuit shared by the three entrances', () => {
     s.qi = 0;
     for (const source of ['home', 'offline'] as const) {
       expect(nextAction(s, { source, onboarding: { returnedHome: true } })).toMatchObject({
-        pending: { meditationCandidate: true }, primary: null,
+        pending: { meditationCandidate: true }, primary: source === 'home' ? { chain: { id: 'enhance_second_spike' } } : null,
       });
       expect(nextAction(s, { source, target: { kind: 'goal', id: 'plant_herb' } }).primary)
         .toMatchObject({ system: 'cave', anchor: 'cave-seed-corrosive_vine' });
@@ -170,16 +170,16 @@ describe('仙山变强向导', () => {
     s.towerInk.seen.push(5);
     expect([titleFor(next()), detailFor(next())]).toEqual(['冲开「剑骨穴」', '凝聚第 2 柄飞剑，输出质变']);
   });
-  it('前两层打完，够灵气才引导解锁藏剑阁；之后小境就绪也有去处', () => {
+  it('首层打完，够灵气就引导解锁藏剑阁；之后小境就绪也有去处', () => {
     const s = atRealm(0);
     const qi1Need = REALMS[0].breakthroughReq.qi;
     s.unlockedMeridians.push('qi_1');
     s.bestTowerWave = s.towerInk.bouts = 1;
     s.qi = qi1Need;
-    expect(nextAction(s, home).primary?.reason).toBe('try-tower');
+    expect(nextAction(s, home).primary?.reason).toBe('major-pass');
     s.bestTowerWave = s.towerInk.bouts = 2;
     s.qi = qi1Need - 1;
-    expect(nextAction(s, home).primary?.reason).toBe('try-tower');
+    expect(nextAction(s, home).primary?.chain).toMatchObject({ anchor: 'dantian', tip: expect.stringContaining('1 灵气') });
     s.qi++;
     const pass = nextAction(s, home).primary!;
     expect(pass).toMatchObject({ anchor: 'breakthrough', status: 'ready', reason: 'major-pass' });
@@ -214,4 +214,18 @@ describe('仙山变强向导', () => {
     expect(retry.reason).toBe('retry-tower');
     expect(detailFor(retry)).toContain('第 5 层');
   });
+});
+
+it('二层归山关闭聚光后仍追踪剑骨，主动关闭追踪才静默', () => {
+  const s = atRealm(1);
+  s.bestTowerWave = 2;
+  s.unlockedMeridians.push('qi_1');
+  s.qi = 140;
+  for (const mute of [{ dismissed: true }, { spotlightMuted: true }, {}]) {
+    const onboarding = { returnedHome: true, firstOpening: true, ...mute };
+    expect(nextAction(s, { source: 'home', onboarding }).primary).toMatchObject({
+      anchor: 'meridian-sword_1', chain: { id: 'open_sword_1' },
+    });
+    expect(nextAction(s, { source: 'home', onboarding, tracking: 'off' }).primary).toBeNull();
+  }
 });

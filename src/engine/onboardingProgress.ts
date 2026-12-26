@@ -13,6 +13,8 @@ import { mainQuestView, storyChaptersView } from './questEngine';
 export interface OnboardingEvents {
   /** The host actually observed this life before its first bout. Never inferred on a high-level import. */
   firstOpening?: boolean;
+  /** Hides this spotlight only. Main tracking remains active. */
+  spotlightMuted?: boolean;
   dismissed?: boolean;
   exploring?: SystemId;
   returnedHome?: boolean;
@@ -127,7 +129,7 @@ export function onboardingProgress(state: GameState, events: OnboardingEvents = 
   if (nodeOpen || returning) skipped.push('meridian');
   if (towerKnown || returning) skipped.push('tower');
   if (practiced || decision?.retriedTower || returning) skipped.push('gear');
-  const muted: InvitationBlock | null = events.dismissed ? 'dismissed' : events.exploring ? 'exploring' :
+  const muted: InvitationBlock | null = events.spotlightMuted || events.dismissed ? 'dismissed' : events.exploring ? 'exploring' :
     state.tracking === 'off' ? 'tracking-off' : returning ? 'returning' : null;
   let next: OpeningStep | null = null;
   if (!muted && !events.pendingConfirmation && !practiced) {

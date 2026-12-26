@@ -98,3 +98,10 @@ describe('开局剧情导演', () => {
     expect(nextOpeningStoryBeat(s, home)).toMatchObject({ act: 'climax' });
   });
 });
+
+it('新导演的已阅记录和跳过开关对旧入口也生效', () => {
+  const s = { ...opened(), bestTowerWave: 2 };
+  const journal = { seenActs: [], sageChoices: {} };
+  expect(nextOpeningStoryBeat({ ...s, storyJournal: { ...journal, seenBeats: ['beat_tower_two_shenlv'] } }, depart(fresh()))).toBeNull();
+  expect(nextOpeningStoryBeat({ ...fresh(), storyJournal: { ...journal, skipStoryBeats: true } }, entry)).toBeNull();
+});

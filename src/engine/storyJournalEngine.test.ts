@@ -10,6 +10,7 @@ import {
   chapterActAvailability,
   chooseSageEchoPatch,
   markStoryActSeenPatch,
+  markMilestoneBeatSeenPatch, setSkipStoryBeatsPatch,
   readStoryJournal,
   resolveChapterActBeats,
   resolveStoryDuelOpponent,
@@ -161,4 +162,21 @@ describe('方源万年之后 · 主线剧本与先贤星影因果系统', () => 
     const corruptRaw = JSON.stringify({ ...savedState, storyJournal: { seenActs: ['hack:intro'], sageChoices: {} } });
     expect(parseSave(corruptRaw, 20_000)).toBeNull();
   });
+});
+
+it('V21 老档保留原形，新字段白名单去重、幂等且可往返', () => {
+  const old = { seenActs: ['awakening:intro'], sageChoices: {} };
+  expect(readStoryJournal(old)).toEqual(old);
+  const id = 'beat_tower_two_shenlv';
+  expect(readStoryJournal({ ...old, seenBeats: [id, id] })?.seenBeats).toEqual([id]);
+  for (const invalid of [{ seenBeats: [42] }, { seenBeats: 'oops' }, { seenBeats: ['toString'] }, { skipStoryBeats: 1 }])
+    expect(readStoryJournal({ ...old, ...invalid })).toBeNull();
+  const state = { ...atRealm(0), storyJournal: old };
+  const marked = { ...state, ...markMilestoneBeatSeenPatch(state, id) };
+  expect(markMilestoneBeatSeenPatch(marked, id)).toBeNull();
+  const skipped = { ...marked, ...setSkipStoryBeatsPatch(marked, true) };
+  expect(setSkipStoryBeatsPatch(skipped, true)).toBeNull();
+  const saved = parseSave(serializeSave(skipped, 10000), 10000)!;
+  expect(saved.storyJournal).toEqual({ ...old, seenBeats: [id], skipStoryBeats: true });
+  expect(state.storyJournal).toEqual({ seenActs: ['awakening:intro'], sageChoices: {} });
 });

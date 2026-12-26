@@ -1,3 +1,4 @@
+import { enhanceCapFor } from './natalCraft/growth/training';
 import { ODDITY_SLOT_INDEX } from '../data/bazaar';
 import { rankGateWave } from '../data/heartDemon';
 import { SINGULARITIES } from '../data/singularities';
@@ -142,12 +143,47 @@ export function fixedBlock(state: GameState, step: MainQuestStep) {
 
 export function fixedRewardReady(state: GameState) {
   const step = currentStep(state);
-  return step && !fixedBlock(state, step) ? step : null;
+  return step && !fixedBlock(state, step) ? payableStep(state, step) : null;
 }
 
 // All-or-nothing capacity is checked before entering this common resource ledger.
-function withSupplies(s: GameState, patch: Partial<GameState>, { stones, dew, essence, grass, spirit }:
-  Partial<Record<'stones' | 'dew' | 'essence' | 'grass' | 'spirit', number>>) {
+// Keep quest settlement independent of the item catalogue, which imports
+// curated picks and indirectly the quest engine during module initialization.
+export function forgeAvailable(s: GameState): boolean {
+  return s.realmIndex >= 2 || s.unlockedSystems.includes('forge') || s.relicEssence > 0 ||
+    s.reincarnationCount > 0 || s.ascensionCount > 0 ||
+    !!s.relicLifetime?.items.some(o => o.owner === 'self' && o.phase === 'body' &&
+      (o.enhance ?? 0) >= Math.min(15, enhanceCapFor(o, s)));
+}
+
+type Supplies = Partial<Record<'stones' | 'dew' | 'essence' | 'grass' | 'spirit', number>>;
+
+/** Quest-only exchange at settlement time. One green seed, or the stone/essence
+ * ratio of a two-star upgrade. Never convert an existing balance. */
+export function questSupplies(s: GameState, reward: Supplies): Supplies {
+  let { stones = 0, grass = 0, essence = 0 } = reward;
+  if (s.realmIndex < 2) {
+    if (grass && !s.unlockedSystems.includes('cave')) {
+      stones += grass * HERB_MAP.green_spirit_grass.seedCostStones;
+      grass = 0;
+    }
+    if (essence && !forgeAvailable(s)) {
+      stones += essence * 4;
+      essence = 0;
+    }
+  }
+  return { stones, grass, essence, dew: reward.dew, spirit: reward.spirit };
+}
+
+export function payableStep(s: GameState, step: MainQuestStep): MainQuestStep {
+  if (step.reward.kind !== 'grass') return step;
+  const { stones } = questSupplies(s, { grass: step.reward.amount });
+  // The store receipt accepts only literal catalogue rows, but renders a numeric reward.
+  return stones ? { ...step, reward: { kind: 'stones', amount: stones } } as MainQuestStep : step;
+}
+
+function withSupplies(s: GameState, patch: Partial<GameState>, reward: Supplies) {
+  const { stones, dew, essence, grass, spirit } = questSupplies(s, reward);
   if (stones) patch.spiritStones = s.spiritStones + stones;
   if (dew) patch.timeDew = s.timeDew + dew;
   if (essence) patch.relicEssence = s.relicEssence + essence;
@@ -178,7 +214,8 @@ function caveCellRoute(cell: GridPosition, hint: string) {
 
 function placementRoute(state: GameState, buildingId: string, cell: GridPosition, hint: string) {
   const building = CAVE_BUILDING_MAP[buildingId];
-  if (state.spiritStones < caveBuildPayment(state, buildingId).stones) return restoreStones();
+  const gap = Math.ceil(caveBuildPayment(state, buildingId).stones - state.spiritStones);
+  if (gap > 0) return tower(`建${building.name}还差 ${gap} 灵石，入塔攒石`);
   return state.selectedBuildingId === buildingId ? caveCellRoute(cell, hint)
     : route('cave', `cave-building-${buildingId}`, `选${building.name}`);
 }
@@ -216,7 +253,12 @@ function plantRoute(state: GameState) {
     }
     const alternative = PLANTABLE_HERBS.find((seed) => seed.id !== plot.farm?.herbId &&
       canPlantHerb(seed, state) && state.spiritStones >= herbSeedPrice(seed, state));
-    return alternative ? route('cave', `cave-seed-${alternative.id}`, `选${alternative.name}种子`) : restoreStones();
+    if (alternative) return route('cave', `cave-seed-${alternative.id}`, `选${alternative.name}种子`);
+    const price = Math.min(...PLANTABLE_HERBS
+      .filter(seed => seed.id !== plot.farm?.herbId && canPlantHerb(seed, state))
+      .map(seed => herbSeedPrice(seed, state)));
+    return price > state.spiritStones && Number.isFinite(price)
+      ? tower(`买种还差 ${Math.ceil(price - state.spiritStones)} 灵石，入塔攒石`) : restoreStones();
   }
   const occupied=caveOccupants(state.caveGrid);
   const empty = cells.find(cell=>!occupied.has(cavePositionKey(cell)));
