@@ -204,7 +204,7 @@
   pointer-events:none;
 }
 .ink-avg-key { display:none; }
-@media(pointer:fine) {
+@media(pointer:fine) and (min-width: 769px) {
   .ink-avg-touch { display:none; }
   .ink-avg-key { display:inline; }
 }

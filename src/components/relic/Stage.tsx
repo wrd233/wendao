@@ -5,6 +5,9 @@ import { weaponDamageRatio } from '../../engine/natalCraft/growth/battle';
 import { battlePower } from '../../engine/arenaRules';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { relicCombatForm } from '../../engine/combat/combatForm';
+import { RELIC_MAP } from '../../data/relicsAndTechniques';
+import { projectLifetime, readLifetime } from '../../engine/natalCraft/lifetime/core';
+import { RANK_NAMES } from '../visuals/ItemTile';
 import { useVisitedAssets } from '../layout/useVisitedAssets';
 import { inkSynth } from '../../audio/inkSynth';
 import {
@@ -197,6 +200,38 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
     : 0;
   const previewUnwornLevel = canTransfer && inheritEnhance ? transferTo : level;
   const previewUnwornBoostPct = (enhanceBonusFor(previewUnwornLevel) + (o.quality ?? 0) * qualityWeight) * 100;
+
+  // 对比未穿戴候选兵刃时，计算真实的实战飞剑伤害与品阶变化，避免同为 +0 时出现无意义的 “0.0% = 0.0%”。
+  const unwornCompare = !worn && owned && o.nativeSlot === 'weapon' ? (() => {
+    const beforeStats = computeDerivedStats(state);
+    const bag = readLifetime(state);
+    const nextBag = {
+      ...bag,
+      slots: { ...bag.slots, weapon: o.id },
+      items: bag.items.map((item) =>
+        item.id === o.id && canTransfer && inheritEnhance ? { ...item, enhance: previewUnwornLevel } : item,
+      ),
+    };
+    const simulated = {
+      ...state,
+      ...projectLifetime(state, nextBag),
+      equippedBySlot: { ...state.equippedBySlot, weapon: o.species },
+      equippedRelics: Array.from(new Set([...state.equippedRelics.filter((r) => r !== equippedInSlot?.species), o.species])),
+    };
+    const afterStats = computeDerivedStats(simulated);
+    const curRank = equippedInSlot ? (RANK_NAMES[RELIC_MAP[equippedInSlot.species]?.rarity ?? 'common'] ?? '凡品') : '无';
+    const nextRank = RANK_NAMES[RELIC_MAP[o.species]?.rarity ?? 'common'] ?? '凡品';
+    const nextForm = relicCombatForm(o.species);
+    return {
+      beforeDamage: Math.round(beforeStats.swordDamage),
+      afterDamage: Math.round(afterStats.swordDamage),
+      beforeSpeed: beforeStats.swordAttackSpeed,
+      afterSpeed: afterStats.swordAttackSpeed,
+      curRank,
+      nextRank,
+      formLabel: nextForm === 'heavy_melee' ? '重刃破盾流派' : o.species === 'relic_silk_sword' ? '游龙高频御剑' : '主兵替换',
+    };
+  })() : null;
 
   function choose(x: Piece) {
     setEssenceShortPrompt(null);
@@ -545,6 +580,31 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
               ]}
             />
           )
+        ) : unwornCompare ? (
+          <StatDeltaRow
+            rows={[
+              {
+                label: '飞剑伤害',
+                before: unwornCompare.beforeDamage,
+                after: unwornCompare.afterDamage,
+                format: formatNumber,
+              },
+              ...(Math.abs(unwornCompare.afterSpeed - unwornCompare.beforeSpeed) >= 0.02
+                ? [{
+                    label: '攻速',
+                    before: unwornCompare.beforeSpeed,
+                    after: unwornCompare.afterSpeed,
+                    unit: '/秒',
+                    format: (n: number) => n.toFixed(2),
+                  }]
+                : [{
+                    label: `${unwornCompare.curRank} → ${unwornCompare.nextRank} · ${unwornCompare.formLabel}`,
+                    before: equippedEnhance,
+                    after: previewUnwornLevel,
+                    unit: '级',
+                  }]),
+            ]}
+          />
         ) : (
           <StatDeltaRow
             rows={[

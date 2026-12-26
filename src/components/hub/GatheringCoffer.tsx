@@ -25,6 +25,8 @@ interface GatheringCofferProps {
   pendingChests: number;
   pendingPicks: number;
   canWarp: boolean;
+  /** 炼气期静默模式：无待开宝箱时不抢夺主行动条的唯一鎏金焦点。 */
+  quiet?: boolean;
   sessionQi: number;
   sessionStones: number;
   onTemper: () => void;
@@ -40,6 +42,7 @@ export function GatheringCoffer({
   pendingChests,
   pendingPicks,
   canWarp,
+  quiet = false,
   sessionQi,
   sessionStones,
   onTemper,
@@ -89,7 +92,7 @@ export function GatheringCoffer({
     : Math.max(0.06, Math.min(1, state.longevityChestProgressSec / LONGEVITY_CHEST_INTERVAL_SEC));
   const chestPct = Math.round((state.longevityChestProgressSec / LONGEVITY_CHEST_INTERVAL_SEC) * 100);
   const smart = pickSmartNextAction(state);
-  const hasGoldReady = pendingTotal > 0 || smart?.tone === 'gold';
+  const hasGoldReady = pendingTotal > 0 || (!quiet && smart?.tone === 'gold');
 
   function handleWarp() {
     if (!canWarp) return;

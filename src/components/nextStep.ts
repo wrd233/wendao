@@ -65,15 +65,18 @@ export function detailFor(d: NextDecision) {
   if (d.reason === 'first-breath') return '先聚第一口灵气，准备冲穴';
   if (d.reason === 'gather-for-node') return '攒够灵气就能冲开灵海穴';
   if (d.reason === 'open-node') {
-    if (d.entityId === 'qi_1') return '每秒多聚 6 点基础灵气';
-    if (d.entityId === 'sword_1') return '凝聚第 2 柄飞剑';
+    if (d.entityId === 'qi_1') {
+      const qiBonus = MERIDIAN_NODES.find(n => n.id === 'qi_1')?.modifiers.find(m => m.stat === 'qiPerSec')?.value ?? 9;
+      return `吐纳基础灵气 +${qiBonus}/秒，产速立刻翻倍`;
+    }
+    if (d.entityId === 'sword_1') return '凝聚第 2 柄飞剑，输出质变';
     return MERIDIAN_NODES.find(n => n.id === d.entityId)?.description ?? '打通下一段经脉';
   }
   if (d.reason === 'try-tower') return '斩妖赚灵石，首通第 3 层选兵刃';
   if (d.reason === 'compare-gear') return '对比伤害后立即可装备';
   if (d.reason === 'decide-gear') return '看清伤害，换新剑或保留原装';
   if (d.reason === 'enhance-gear')
-    return `花 ${trainingPrice24('enhance', 1).stones} 灵石，主兵刃攻势 +${enhanceStepDelta(1) * 100}%`;
+    return `花 ${trainingPrice24('enhance', 1).stones} 灵石，主兵刃攻势 +${Math.round(enhanceStepDelta(1) * 100)}%`;
   if (d.reason === 'retry-tower') return '试试剑威，直冲第 5 层妖王';
   if (d.reason === 'major-pass' && d.entityId === REALMS[1].id) return '解锁藏剑阁，花灵石强化兵刃';
   if (d.reason === 'minor-pass') return '消耗灵气，向大境突破再进一步';

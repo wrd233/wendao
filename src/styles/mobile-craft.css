@@ -754,18 +754,19 @@ button.ui-action[data-tone='crimson']:not(:disabled) {
   width: clamp(4.6rem, 21cqw, 6.1rem);
 }
 
-.v5-shell .hub-mountain .hub-landmark:not(.peak-workshop) {
-  left: 14%;
+.v5-shell .hub-mountain .hub-landmark:where(:not(.peak-workshop)) {
+  left: 15%;
   top: 31%;
   font-size: 13px;
 }
 
-.v5-shell .hub-mountain .peak-combat { left: 86%; top: 32%; }
-.v5-shell .hub-mountain .peak-cave { left: 14%; top: 56%; }
-.v5-shell .hub-mountain .peak-gear { left: 86%; top: 56%; }
-.v5-shell .hub-mountain .peak-workshop[data-hub-entry='forge'] { left: 18%; top: 67%; }
-.v5-shell .hub-mountain .peak-workshop[data-hub-entry='refining'] { left: 81%; top: 32%; }
-.v5-shell .hub-mountain .peak-workshop[data-hub-entry='annals'] { left: 20%; top: 28%; }
+.v5-shell .hub-mountain .hub-landmark[data-hub-entry='meridian'] { left: 15%; top: 31%; }
+.v5-shell .hub-mountain .peak-combat { left: 85%; top: 31%; }
+.v5-shell .hub-mountain .peak-cave { left: 15%; top: 47%; }
+.v5-shell .hub-mountain .peak-gear { left: 85%; top: 47%; }
+.v5-shell .hub-mountain .peak-workshop[data-hub-entry='forge'] { left: 16%; top: 63%; }
+.v5-shell .hub-mountain .peak-workshop[data-hub-entry='refining'] { left: 84%; top: 63%; }
+.v5-shell .hub-mountain .peak-workshop[data-hub-entry='annals'] { left: 50%; top: 20%; }
 
 .v5-shell .hub-mountain .peak-workshop {
   padding: 5px 10px;
@@ -832,6 +833,26 @@ button.ui-action[data-tone='crimson']:not(:disabled) {
 .v5-shell .hub-quest-slip small {
   font-size: 0.78rem;
   color: #c5e2d8;
+}
+
+.v5-shell .hub-quest-badge {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 205, 134, 0.55);
+  background: rgba(246, 205, 134, 0.16);
+  color: #ffe3a3;
+  font: 700 0.72rem/1.25 var(--font-ui);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.v5-shell .hub-quest-slip.is-smart-gold {
+  border-color: rgba(246, 210, 128, 0.85) !important;
+  box-shadow:
+    0 2.5px 0 #070b10,
+    0 0 18px rgba(242, 186, 78, 0.28),
+    inset 0 1px 0 rgba(255, 245, 214, 0.22) !important;
 }
 
 /* 左右浮点轨：左闭关玉印 / 中实体聚灵宝匣 / 右游历山门 */
@@ -1152,6 +1173,30 @@ button.ui-action[data-tone='crimson']:not(:disabled) {
 
 .v5-shell .zz .worn-strip button[aria-pressed='true'] small {
   color: #f6d990;
+}
+
+/* 防止藏剑阁画框星阶角标撞到右上角 ⓘ 按钮，且让飘字不挡剑体 */
+.v5-shell .zz.v8-minimal-stage .blade .stamp {
+  left: 10px;
+  right: auto;
+  bottom: 8px;
+  top: auto;
+  writing-mode: horizontal-tb;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.v5-shell .zz.v8-minimal-stage .portrait-wrap .ui-float {
+  top: 8px;
+}
+
+/* 防止手机端锁妖塔顶栏标题被截成“锁…” */
+.v5-shell .scene-top-bar h1,
+.v5-shell .scene-top-bar .scene-title {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .v5-shell .gf-scene .zz.v8-minimal-stage > section {
@@ -1613,7 +1658,7 @@ button.ui-action[data-tone='crimson']:not(:disabled) {
 .mg-power-banner {
   position: absolute;
   left: 50%;
-  top: max(4.8rem, calc(env(safe-area-inset-top) + 4.4rem));
+  top: max(0.45rem, env(safe-area-inset-top));
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;

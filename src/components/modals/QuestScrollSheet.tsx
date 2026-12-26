@@ -264,15 +264,29 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
     </>;
   }
 
+  const qiPhase = !state.reincarnationCount && !state.ascensionCount && state.realmIndex < 2;
+  const unlockedChapters = chapters.filter((c, i) => !qiPhase || i === 0 || c.realm <= state.realmIndex || c.won || c.choice);
+  const showSideTab = !qiPhase || sideQuests.length > 0 || sageList.some((s) => s.unlocked);
+  const showDaoTab = !qiPhase || visibleDaos.some((id) => daoTierStatus(state, id).ready);
+  const visibleTabs = ([
+    ['now', '当前卷章', true],
+    ['side', '支线历练', showSideTab],
+    ['dao', '大道阶途', showDaoTab],
+    ['track', '追踪方向', !qiPhase || state.realmIndex >= 1],
+  ] as const).filter(([, , show]) => show);
+  const activeTab = (tab === 'side' && !showSideTab) || (tab === 'dao' && !showDaoTab) ? 'now' : tab;
+
   return (
     <InkSheet id="shell:story" title="仙途录">
-      <div className="ui-tabs quest-tabs" role="group" aria-label="切换仙途录分卷">
-        {(['now','side','dao','track'] as const).map((key,i)=>
-          <button key={key} aria-pressed={tab===key||(key==='now'&&tab==='main')} onClick={()=>setTab(key)}>
-            {['当前卷章','支线历练','大道阶途','追踪方向'][i]}
-          </button>)}
-      </div>
-      {(tab === 'now' || tab === 'main') ? (
+      {visibleTabs.length > 1 && (
+        <div className="ui-tabs quest-tabs" role="group" aria-label="切换仙途录分卷">
+          {visibleTabs.map(([key, label]) =>
+            <button key={key} aria-pressed={activeTab === key || (key === 'now' && activeTab === 'main')} onClick={() => setTab(key)}>
+              {label}
+            </button>)}
+        </div>
+      )}
+      {(activeTab === 'now' || activeTab === 'main') ? (
         <div className="quest-leaf">
           <section data-current-task={decision?.reason}>
             <div className="quest-hero-eyebrow">{chapter.name} · 当前指引</div>
@@ -322,7 +336,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
                       <span>{tag}</span>
                       {unread ? <em className="story-act-pill is-new">新</em> : info.seen ? <em className="story-act-pill">已阅</em> : null}
                     </span>
-                    <b>{info.unlocked ? title : lockNote}</b>
+                    <b>{info.unlocked || info.seen ? title : lockNote}</b>
                   </button>
                 );
               })}
@@ -334,12 +348,14 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
               </div>
             )}
             <small className="quest-chapter-prize">章赏 · {prize}</small>
-            <div className="quest-chapter-rail-wrap">
-              <div ref={horizontalWheelRef} className="ui-tabs quest-chapter-rail" data-local-scroll aria-label="选择章节">
-                {chapters.map((c,i)=><button key={c.id} aria-label={c.name} aria-pressed={c.id===chapter.id}
-                  onClick={()=>{setSelectedId(c.id);setTab('main')}}>{i+1}{c.won?' ✓':c.ready&&!c.choice?' ✦':''}</button>)}
+            {unlockedChapters.length > 1 && (
+              <div className="quest-chapter-rail-wrap">
+                <div ref={horizontalWheelRef} className="ui-tabs quest-chapter-rail" data-local-scroll aria-label="选择章节">
+                  {unlockedChapters.map((c,i)=><button key={c.id} aria-label={c.name} aria-pressed={c.id===chapter.id}
+                    onClick={()=>{setSelectedId(c.id);setTab('main')}}>{i+1}{c.won?' ✓':c.ready&&!c.choice?' ✦':''}</button>)}
+                </div>
               </div>
-            </div>
+            )}
           </div>
           <div className="quest-step-list">
             {chapter.steps.filter(step=>step.id!==focusId).map(step=>
@@ -368,7 +384,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
             </JadePopover>}
           </div>
         </div>
-      ) : tab === 'side' ? (
+      ) : activeTab === 'side' ? (
         <div className="story-side-wrap">
           <section className="sage-echo-section" aria-label="先贤星影机缘">
             <header className="sage-echo-head">
@@ -447,7 +463,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
             {!sideQuests.length && <li>修为精进后，山中自有奇闻。</li>}
           </ul>
         </div>
-      ) : tab==='dao' ? (
+      ) : activeTab==='dao' ? (
         <>
           <ul className="sheet-list">
             {visibleDaos.sort((a, b) => Number(b === pinned) - Number(a === pinned)).map(id => {

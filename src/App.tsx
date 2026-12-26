@@ -25,7 +25,9 @@ import { isSceneIntroId } from './data/systems';
 import { getRealmByIndex } from './data/realms';
 import { formatNumber } from './utils/format';
 import { ActionForgeButton, StatDeltaRow } from './components/gameUi';
-import { emitJuiceFly, GameJuiceLayer } from './components/gameUi/GameJuice';
+import { emitJuiceFly, emitPowerBanner, GameJuiceLayer } from './components/gameUi/GameJuice';
+import { battlePower } from './engine/arenaRules';
+import { realmStageDisplay } from './data/heartDemon';
 import { InkSheet } from './components/modals/InkSheet';
 import type { StoryChapterId } from './data/mainQuest';
 import { cultivationGoal, gameAttention, pathRealm } from './engine/attentionEngine';
@@ -35,7 +37,10 @@ import { computeDerivedStats } from './engine/modifierEngine';
 import { DEW_SECONDS, MAX_WARP_SECONDS } from './engine/progressionEngine';
 import { fixedRewardReady, gateRoute, mainQuestView, type QuestRoute } from './engine/questEngine';
 import { firstSceneIntro } from './engine/sceneIntroProgress';
+import { nextOpeningStoryBeat, type OpeningStoryBeat, type OpeningStoryContext } from './engine/openingStoryDirector';
+import { saveSession } from './store/saveSession';
 import { useWorldStore as useGameStore } from './store/worldStore';
+import type { OpeningProps } from './components/chronicle/OpeningPrologue';
 import type { OfflineSummary, SceneIntroId, SystemId } from './types/game';
 import {
   anticipate, idleScenes, intent, panels, scenePaintings,
@@ -45,6 +50,10 @@ import {
 
 const SaveModal = lazy(() => import('./components/modals/SaveModal').then(m => ({ default: m.SaveModal })));
 const JadeDispatch = lazy(() => import('./components/layout/JadeDispatch').then(m => ({ default: m.JadeDispatch })));
+const OpeningPrologue = lazy<React.ComponentType<OpeningProps>>(() =>
+  import('./components/chronicle/OpeningPrologue').catch(() => ({ default: () => null })));
+const StoryTheatreModal = lazy(() =>
+  import('./components/modals/StoryTheatreModal').then(m => ({ default: m.StoryTheatreModal })));
 
 function SceneOpening({ label, fallback, children }: { label: string; fallback?: ReactNode; children: ReactNode }) {
   return <Suspense fallback={fallback ?? <p className="panel-loading" role="status">{label}</p>}>{children}</Suspense>;
@@ -94,6 +103,7 @@ function GameApp() {
     refiningTrial: s.refiningTrial, refiningResult: s.refiningResult,
     ascensionTrial: s.ascensionTrial, ascensionResult: s.ascensionResult,
     realmIndex: s.realmIndex, unlockedSystems: s.unlockedSystems, sceneIntrosSeen: s.sceneIntrosSeen,
+    bestTowerWave: s.bestTowerWave, meridianCount: s.unlockedMeridians.length, meditated: !!s.mainQuest.meditate,
     rememberSceneIntro: s.rememberSceneIntro, setActiveTab: s.setActiveTab,
     dismissRealmCelebration: s.dismissRealmCelebration, attemptBreakthrough: s.attemptBreakthrough,
   })));
@@ -108,6 +118,24 @@ function GameApp() {
   const [sheetRequest, setSheet] = useState<SceneSheet | null>(() => state.saveStatus === 'ready' ? null : 'shell:save');
   const [guideRequest, setGuide] = useState<SpotlightRequest | null>(null);
   const [arriving, setArriving] = useState<{ scene: SceneIntroId; epoch: number } | null>(null);
+  const [openingBeat, setOpeningBeat] = useState<OpeningStoryBeat | null>(() => {
+    const initial = useGameStore.getState();
+    const initialRitual = !!(initial.realmCelebration || initial.tribulation || initial.tribulationResult ||
+      initial.refiningTrial || initial.refiningResult || initial.ascensionTrial || initial.ascensionResult);
+    return nextOpeningStoryBeat(initial, {
+      onMountain: initial.pendingDestinyChoices.length === 0,
+      blocked: initial.saveStatus !== 'ready' || initialRitual || !!initial.pendingOfflineSummary ||
+        !!initial.pendingCuratedPick || !!initial.pendingRelicRoll,
+      search: typeof window !== 'undefined' ? window.location.search : '',
+      automated: typeof navigator !== 'undefined' ? navigator.webdriver : true,
+      original: saveSession.original(),
+    });
+  });
+  const excursionRef = useRef<OpeningStoryContext['beforeExcursion']>(undefined);
+  const prevActiveViewRef = useRef<ActiveView>(activeView);
+  const [pendingEpochStory, setPendingEpochStory] = useState(false);
+  const prologueActiveRef = useRef(openingBeat?.kind === 'prologue');
+  prologueActiveRef.current = openingBeat?.kind === 'prologue';
   const shell = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
   const focusFrame = useRef<number | null>(null);
@@ -177,7 +205,7 @@ function GameApp() {
   );
   const guide = !blocking && guideRequest?.epoch === state.saveEpoch && guideMatchesView ? guideRequest : null;
   const pendingConfirmation = blocking || showSave || !!state.pendingDestinyChoices.length ||
-    state.pendingRoll || sheet === 'shell:curated' || !!storyDuelId || !!closedDaoId || !!duelKind;
+    state.pendingRoll || sheet === 'shell:curated' || !!storyDuelId || !!closedDaoId || !!duelKind || !!openingBeat;
   const spotlightGuide = !pendingConfirmation && guide && guide.sheet === sheet ? guide : null;
   useLayoutEffect(() => {
     patchOpening({ pendingConfirmation, exploring: inScene ? activeView : undefined });
@@ -185,6 +213,60 @@ function GameApp() {
 
   const { rememberSceneIntro, saveEpoch, setActiveTab, unlockedSystems, sceneIntrosSeen } = state;
   const onMountain = activeView === 'hub' && !blocking && !unsafe && !state.pendingDestinyChoices.length;
+  const storyBlocked = blocking || showSave || unsafe || !!sheet || !!storyDuelId || !!closedDaoId || !!duelKind ||
+    state.pendingDestinyChoices.length > 0 || state.pendingRoll || !!state.pendingCuratedPick;
+
+  // Snapshot the player's progress right when departing the mountain so a return can trigger
+  // the opening story director once without guessing from stale save state.
+  useEffect(() => {
+    const prev = prevActiveViewRef.current;
+    prevActiveViewRef.current = activeView;
+    if (prev === 'hub' && activeView !== 'hub' && !excursionRef.current) {
+      const cur = useGameStore.getState();
+      excursionRef.current = {
+        unlockedMeridians: [...cur.unlockedMeridians],
+        bestTowerWave: cur.bestTowerWave,
+      };
+    }
+  }, [activeView]);
+
+  // If the player acted before the initial prologue finished loading, never interrupt them later.
+  useEffect(() => {
+    if (openingBeat?.kind === 'prologue' && (storyBlocked || state.meditated)) {
+      setOpeningBeat(null);
+    }
+  }, [openingBeat, storyBlocked, state.meditated]);
+
+  // Sample return-to-mountain story beats and post-reset prologues once unblocked.
+  useEffect(() => {
+    if (!onMountain || storyBlocked || openingBeat) return;
+    if (!excursionRef.current && !pendingEpochStory) return;
+    const beforeExcursion = excursionRef.current;
+    excursionRef.current = undefined;
+    if (pendingEpochStory) setPendingEpochStory(false);
+    const beat = nextOpeningStoryBeat(useGameStore.getState(), {
+      onMountain: true,
+      blocked: false,
+      search: typeof window !== 'undefined' ? window.location.search : '',
+      automated: typeof navigator !== 'undefined' ? navigator.webdriver : true,
+      original: saveSession.original(),
+      beforeExcursion,
+    });
+    if (beat) setOpeningBeat(beat);
+  }, [onMountain, storyBlocked, openingBeat, pendingEpochStory, state.saveEpoch, state.bestTowerWave, state.meridianCount]);
+
+  const closeOpeningBeat = useCallback(() => {
+    const wasPrologue = openingBeat?.kind === 'prologue';
+    setOpeningBeat(null);
+    if (wasPrologue) {
+      requestAnimationFrame(() => {
+        const seat = main.current?.querySelector<HTMLElement>('[data-guide="dantian"]');
+        (seat ?? main.current)?.focus({ preventScroll: true });
+      });
+    } else {
+      focusMain();
+    }
+  }, [openingBeat?.kind, focusMain]);
   useEffect(() => {
     if (onMountain && !sheet && shell.current) return idleScenes(shell.current, { unlockedSystems, sceneIntrosSeen });
   }, [onMountain, sheet, unlockedSystems, sceneIntrosSeen, saveEpoch]);
@@ -247,6 +329,9 @@ function GameApp() {
   useEffect(() => {
     if (prevEpochRef.current === saveEpoch) return;
     prevEpochRef.current = saveEpoch;
+    excursionRef.current = undefined;
+    setPendingEpochStory(true);
+    setOpeningBeat(null);
     resetOpening();
     patchOpening({pendingConfirmation});
     forget();
@@ -383,14 +468,33 @@ function GameApp() {
   }, [activeView, visit, openWorld, sheet, showSave, blocking, returnToHub]);
 
   const attemptRite = () => {
+    const beforeState = useGameStore.getState();
+    const beforePower = battlePower(computeDerivedStats(beforeState));
     const rite = state.attemptBreakthrough();
     if (rite === 'ascension') {
       followGuide({ system: 'prestige', anchor: 'ascend-start', hint: '选纪元传承，叩仙门', stepHint: '点【选择纪元传承】选定传承后，点【引九霄仙劫】飞升' });
       return;
     }
     setSheet(null);
-    if (guide?.course !== 'breakthrough' || rite || useGameStore.getState().tribulation || useGameStore.getState().realmCelebration) setGuide(null);
-    if (rite === 'mirror') setSheet('shell:mirror-duel');
+    const afterState = useGameStore.getState();
+    if (guide?.course !== 'breakthrough' || rite || afterState.tribulation || afterState.realmCelebration) setGuide(null);
+    if (rite === 'mirror') {
+      setSheet('shell:mirror-duel');
+      return;
+    }
+    if (!afterState.realmCelebration && !afterState.tribulation &&
+        (afterState.realmIndex > beforeState.realmIndex || afterState.realmSubStage > beforeState.realmSubStage)) {
+      const afterPower = battlePower(computeDerivedStats(afterState));
+      const delta = Math.max(1, Math.round(afterPower - beforePower));
+      const nextName = getRealmByIndex(afterState.realmIndex).name;
+      const stageTag = realmStageDisplay(nextName, afterState.realmSubStage);
+      const label = afterState.realmIndex > beforeState.realmIndex
+        ? `破入${nextName}${afterState.realmIndex === 1 ? ' · 藏剑阁已启' : ''}`
+        : `破入${stageTag.badge ?? '新重'} · 吐纳加速`;
+      inkSynth.playChime(5);
+      emitJuiceFly({ kind: 'qi', count: 10 });
+      emitPowerBanner({ label, delta });
+    }
   };
 
   const clearGuide = useCallback((request: SpotlightRequest) => setGuide((current) => current === request ? null : current), []);
@@ -421,6 +525,11 @@ function GameApp() {
       tickTimer = window.setInterval(() => {
         if (hiddenAt !== null || document.hidden) return;
         const now = performance.now();
+        // 开场雪夜序幕播放期间暂停挂机读秒，避免落地时灵气已提前灌满而削弱“第一口吐纳”的正反馈。
+        if (prologueActiveRef.current) {
+          last = now;
+          return;
+        }
         const seconds = (now - last) / 1000;
         if (seconds >= 2) useGameStore.getState().resumeFromBackground(Date.now() - seconds * 1000);
         else useGameStore.getState().tick(seconds);
@@ -626,6 +735,22 @@ function GameApp() {
           {(state.tribulation || state.tribulationResult) && <TribulationModal />}
           {(state.refiningTrial || state.refiningResult) && <RefiningModal />}
           {(state.ascensionTrial || state.ascensionResult) && <AscensionModal />}
+          {openingBeat && (
+            <Suspense fallback={null}>
+              {openingBeat.kind === 'prologue' ? (
+                <OpeningPrologue key={`prologue-${saveEpoch}`} onClose={closeOpeningBeat} />
+              ) : (
+                <StoryTheatreModal
+                  target={openingBeat}
+                  onClose={closeOpeningBeat}
+                  onStartStoryDuel={(chapterId) => {
+                    setOpeningBeat(null);
+                    setSheet(`shell:story-duel:${chapterId}`);
+                  }}
+                />
+              )}
+            </Suspense>
+          )}
         </div>
       </SceneUiContext.Provider>
     </GlossaryProvider>

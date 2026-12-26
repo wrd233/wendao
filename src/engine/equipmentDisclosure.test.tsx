@@ -174,6 +174,55 @@ describe('V8-36 运行时渐进披露与零剧透守卫', () => {
     expect(hubHtml).not.toContain('铸剑炉');
     expect(hubHtml).not.toContain('铭纹殿');
     expect(hubHtml).not.toContain('器传阁');
+    expect(hubHtml).not.toContain('闭关意向');
+  });
+
+  it('炼气圆满刚得第 2 件兵器：不提前炸出铸剑炉、器魄与闭关意向，保住单焦点首屏', () => {
+    const base = createInitialState(304);
+    const qiFull: GameState = {
+      ...base,
+      realmIndex: 1,
+      realmSubStage: 1,
+      qi: 1859,
+      spiritStones: 431,
+      bestTowerWave: 3,
+      unlockedSystems: ['meridian', 'combat', 'gear'],
+      ownedRelics: [...base.ownedRelics, 'relic_qingyun_sword'],
+    };
+    const d = equipmentDisclosure(qiFull);
+    expect(d.showForgeHall).toBe(false);
+    expect(d.showEssenceCurrency).toBe(false);
+    expect(d.showInscribeHall).toBe(false);
+    expect(d.showAnnalsHall).toBe(false);
+
+    useWorldStore.setState(qiFull);
+    const cave = evaluateGameCave(qiFull);
+    const stats = computeDerivedStats(qiFull, cave);
+    const goal = cultivationGoal(qiFull, stats.caveQiPerSec);
+    const hubHtml = renderToStaticMarkup(
+      <SceneUiContext.Provider value={sceneCtx}>
+        <HubMountain
+          state={{ ...useWorldStore.getState(), ...qiFull }}
+          cave={cave}
+          stats={stats}
+          goal={goal}
+          quest={mainQuestView(qiFull, cave, goal.gates)}
+          attention={gameAttention(qiFull, stats, goal.ready, cave)}
+          pendingChests={0}
+          pendingPicks={0}
+          canWarp={false}
+          onTowerChallenge={noop}
+          onEnterScene={noop}
+          onOpenWorld={noop}
+          onOpenSheet={noop}
+          onGuide={noop}
+          onBreakthrough={noop}
+        />
+      </SceneUiContext.Provider>,
+    );
+    expect(hubHtml).not.toContain('铸剑炉');
+    expect(hubHtml).not.toContain('闭关意向');
+    expect(hubHtml).not.toContain('聚灵宝匣');
   });
 
   it('阶段推进：Lv.20 满重自动变形【升星突破】，三大殿堂按阶段浮现，5★ 破限至 150/200', () => {

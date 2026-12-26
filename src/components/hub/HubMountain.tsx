@@ -1,15 +1,13 @@
 import { LaterDock } from './LaterDock';
 import { GlossaryButton } from '../glossary/GlossaryButton';
-import { canOpenPrologue, hasLivesMail } from '../../engine/chronicle/livesClock';
-import { saveSession } from '../../store/saveSession';
-import type { OpeningProps } from '../chronicle/OpeningPrologue';
+import { hasLivesMail } from '../../engine/chronicle/livesClock';
 import { shouldLightTiandao } from '../../engine/chronicle/tiandaoRead';
 import '../chronicle/StoryLamp.css';
 import { greaterBreakthroughGates } from '../../engine/tribulationEngine';
 import { meditationMastered } from '../../engine/questProgressFacts';
 import { useEffect } from 'react';
 import { patchOpening, useOpening } from '../opening';
-import { lazy, Suspense, useCallback, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useRef, useState, type CSSProperties } from 'react';
 import {
   Activity, Eye, ArrowRight, BookMarked, Hammer, Zap,
 } from 'lucide-react';
@@ -20,6 +18,8 @@ import {
 } from '../visuals/GameIcons';
 import { AmbientMotes, emitJuiceFly } from '../gameUi/GameJuice';
 import { equipmentDisclosure } from '../../engine/equipmentDisclosure';
+import { affordableMeridians } from '../../engine/meridianEngine';
+import { pickSmartNextAction } from '../../engine/smartNextAction';
 import { towerWorldLimit } from '../../engine/combat/runRules';
 import { towerChallengeLabel, towerPowerBlock } from '../../engine/towerAutoEngine';
 import { ARENA_UNLOCK_REALM } from '../../data/arena';
@@ -46,8 +46,6 @@ import { CueText } from '../visuals/CueText';
 import { CloudSeat, Peak, MountainAir, landscapes } from './CloudSeat';
 
 // A failed optional scene must leave the mountain usable.
-const OpeningPrologue = lazy<React.ComponentType<OpeningProps>>(() =>
-  import('../chronicle/OpeningPrologue').catch(() => ({ default: () => null })));
 const StoryHub = lazy(() => import('../chronicle/StoryHub'));
 const ChronicleBook = lazy(() => import('../chronicle/ChronicleBook'));
 const DaoPathSheet = lazy(() => import('../modals/DaoBodySheet').then(m => ({ default: m.DaoPathSheet })));
@@ -115,19 +113,7 @@ export function HubMountain({
   const [temperPulse, setTemperPulse] = useState(0);
   const { sheet, tracking, closeSheet } = useSceneUi();
   const lit = hasLivesMail(state) || shouldLightTiandao(state);
-  const [opening, setOpening] = useState(() =>
-    canOpenPrologue(
-      state,
-      saveSession.original(),
-      typeof location !== 'undefined' ? location.search : '',
-      typeof navigator !== 'undefined' ? navigator.webdriver : true,
-    ));
-  const enterMountain = useCallback(() => {
-    setOpening(false);
-    requestAnimationFrame(() => meditateRef.current?.focus({ preventScroll: true }));
-  }, []);
-  // If the player acted first on a slow connection, never interrupt them later.
-  if (opening && (sheet || state.mainQuest.meditate || state.pendingOfflineSummary || state.saveStatus !== 'ready')) setOpening(false);
+  const qiPhase = !state.reincarnationCount && !state.ascensionCount && state.realmIndex < 2;
 
   const realm = getRealmByIndex(state.realmIndex);
   const realmDisplay = isGreaterPass(state.realmIndex)
@@ -222,24 +208,93 @@ export function HubMountain({
     pushFloat(`灵力 ${formatAttrDelta(dq)} · 根骨 ${formatAttrDelta(dp)}`, 'gold');
   }
 
-  function trackedGoal(): [string,string,()=>void] | null {
-    if (firstBreath && !onboarding.pendingConfirmation) return ['点一下「打坐吐纳」', '先攒点灵气，冲开第一个穴位', handleMeditate];
-    if (failed) return ['重读仙途', '暂时未能展开', () => setFailed(false)];
+  const smart = tracking === 'main' ? pickSmartNextAction(state) : null;
+
+  function trackedGoal(): { title: string; tip: string; act: () => void; badge?: string; tone?: 'gold' | 'jade'; nextSystem?: SystemId } | null {
+    if (firstBreath && !onboarding.pendingConfirmation) {
+      return {
+        title: '点人物打坐吐纳',
+        tip: '先聚第一口灵气，准备冲开灵海穴',
+        act: handleMeditate,
+        badge: '第一步',
+        tone: 'gold',
+      };
+    }
+    if (failed) return { title: '重读仙途', tip: '暂时未能展开', act: () => setFailed(false) };
     if (!reader) return null;
     const { destination, titleFor, detailFor, guideFor } = reader;
     const d = primary;
-    if (!d || d.status === 'complete' || d.anchor === 'breakthrough' && goal.ready) return null;
-    if (tracking === 'combat' && powerBlock) return ['锁妖塔', towerChallengeLabel(powerBlock.wave,powerBlock.ratio),onTowerChallenge];
+    if (!d || d.status === 'complete' || (d.anchor === 'breakthrough' && goal.ready)) return null;
+    if (tracking === 'combat' && powerBlock) {
+      return {
+        title: '锁妖塔',
+        tip: towerChallengeLabel(powerBlock.wave, powerBlock.ratio),
+        act: onTowerChallenge,
+        nextSystem: 'combat',
+      };
+    }
+
+    // 当新手流程完成当前步，且手头灵气/灵石能立刻触发高爽感变强（冲关键穴、淬锋武器、升星）时，
+    // 直接把最值钱的变强行动升格为仙山唯一主行动签，不再深藏于聚灵宝匣。
+    const canElevateSmart =
+      d.target.kind !== 'opening' &&
+      d.status !== 'claim' &&
+      d.reason !== 'chapter-boss' &&
+      d.reason !== 'chapter-choice' &&
+      !goal.ready &&
+      smart &&
+      (smart.kind === 'meridian' || smart.kind === 'enhance' || smart.kind === 'star');
+
+    if (canElevateSmart && smart) {
+      if (smart.kind === 'meridian') {
+        const node = affordableMeridians(state).find((n) => smart.label.includes(n.name)) ?? affordableMeridians(state)[0];
+        return {
+          title: smart.label,
+          tip: '灵气已够，点此直达经脉立刻变强',
+          badge: smart.badge,
+          tone: 'gold',
+          nextSystem: 'meridian',
+          act: () => node
+            ? onGuide({ system: 'meridian', anchor: `meridian-${node.id}`, hint: smart.label, stepHint: smart.badge })
+            : onEnterScene('meridian'),
+        };
+      }
+      if (smart.kind === 'enhance' || smart.kind === 'star') {
+        return {
+          title: smart.label,
+          tip: smart.kind === 'star' ? '已达强化上限，升星解锁更高战力上限' : '灵石已备齐，淬锋主兵刃立刻拉升输出',
+          badge: smart.badge,
+          tone: 'gold',
+          nextSystem: 'gear',
+          act: () => onGuide({ system: 'gear', anchor: 'gear-enhance', hint: smart.label, stepHint: smart.badge }),
+        };
+      }
+    }
+
     const act = () => {
       if (d.sheet === 'combat:prepare') onGuide(guideFor(d));
       else if (d.sheet) onOpenSheet(d.sheet);
-      else if (!d.system || d.status==='wait') onOpenSheet('shell:story');
-      else if (d.anchor==='dantian') handleMeditate();
+      else if (!d.system || d.status === 'wait') onOpenSheet('shell:story');
+      else if (d.anchor === 'dantian') handleMeditate();
       else if (d.anchor) onGuide(guideFor(d));
       else onEnterScene(d.system);
     };
-    const tip = d.anchor==='dantian' ? '吐纳 +'+formatNumber(meditateGain)+' 灵气' : detailFor(d) || destination(d);
-    return [titleFor(d),tip,act];
+    const tip = d.anchor === 'dantian' ? '吐纳 +' + formatNumber(meditateGain) + ' 灵气' : detailFor(d) || destination(d);
+    const badge = d.reason === 'enhance-gear'
+      ? (smart?.kind === 'enhance' ? smart.badge : '伤害立涨')
+      : d.reason === 'open-node' && smart?.kind === 'meridian'
+        ? smart.badge
+        : undefined;
+    const tone: 'gold' | 'jade' | undefined =
+      d.target.kind === 'opening' || d.status === 'claim' || d.reason === 'chapter-boss' ? 'gold' : undefined;
+    return {
+      title: titleFor(d),
+      tip,
+      act,
+      badge,
+      tone,
+      nextSystem: d.anchor !== 'dantian' && d.anchor !== 'breakthrough' && d.system ? d.system : undefined,
+    };
   }
   const pursuit = trackedGoal();
   const missing = goal.gates.find(g => g.current < g.required);
@@ -247,7 +302,8 @@ export function HubMountain({
     missing ? `${missing.label}还差 ${formatNumber(missing.required - missing.current)}${missing.id === 'cave' ? '/秒' : missing.unit ?? ''}` : '';
   // A single pulse: pending reward first, then breakthrough, otherwise the pinned task.
   const guide = !sheet && tracking !== 'off';
-  const breakthrough = guide && goal.ready && nextRealm && primary?.anchor==='breakthrough';
+  const breakthrough = guide && goal.ready && nextRealm && (primary?.anchor === 'breakthrough' || !pursuit);
+  const pursuitFocusGold = guide && !breakthrough && pursuit?.tone === 'gold';
   const [arrival] = useState(state.qi);
   const [arrivalStones] = useState(state.spiritStones);
   const gained = state.qi - arrival;
@@ -462,15 +518,15 @@ export function HubMountain({
         {(!early || visibleLandmarks.includes('combat') || primary?.system === 'meridian' && primary.anchor !== 'dantian') && visibleLandmarks.includes('meridian') &&
           <button type="button" data-hub-entry="meridian" className={`hub-landmark${meridianSignal ? ' is-focus' : ''}`}
             title={meridianSignal ? `经脉气海 · ${meridianSignal.label}` : '经脉气海'}
-            style={{ '--lx': '22%', '--ly': '44%' } as CSSProperties} onClick={early && primary?.system === 'meridian' && pursuit ? pursuit[2] : () => onEnterScene('meridian')}>
+            style={{ '--lx': '22%', '--ly': '44%' } as CSSProperties} onClick={early && primary?.system === 'meridian' && pursuit ? pursuit.act : () => onEnterScene('meridian')}>
             <Peak kind="meridian" />
             <span className="hub-landmark-icon" aria-hidden="true"><Activity size={16} /></span>
             <span className="hub-landmark-name">经脉气海</span>
             {meridianSignal && <i className="hub-landmark-dot is-focus" aria-hidden="true" />}
           </button>}
-        {peaks.map(([id, label, x, y]) => early && primary?.system === id && state.unlockedSystems.includes(id) &&
+        {peaks.map(([id, label, x, y]) => early && (primary?.system === id || pursuit?.nextSystem === id) && state.unlockedSystems.includes(id) &&
           <button key={id} data-hub-entry={id} className={`hub-landmark peak-${id}`} style={{'--lx': x+'%', '--ly': y+'%'} as CSSProperties}
-            onClick={pursuit?.[2] ?? (() => onEnterScene(id))}><Peak kind={id}/><span>{label}</span></button>)}
+            onClick={pursuit && (primary?.system === id || pursuit.nextSystem === id) ? pursuit.act : () => onEnterScene(id)}><Peak kind={id}/><span>{label}</span></button>)}
         {equipDisc.showForgeHall && (
           <button
             type="button"
@@ -546,10 +602,11 @@ export function HubMountain({
 
       <div className="hub-quest-dock">
         {firstBreath && <button className="skip-breath" onClick={()=>patchOpening({dismissed:true})}>跳过引导</button>}
-        {pursuit && <button type="button" data-hub-entry="quest" data-next={primary?.anchor !== 'dantian' && primary?.anchor !== 'breakthrough' ? primary?.system : undefined} className="hub-quest-slip"
-          onClick={pursuit[2]}>
+        {pursuit && <button type="button" data-hub-entry="quest" data-next={pursuit.nextSystem} className={`hub-quest-slip${pursuitFocusGold ? ' is-smart-gold glow-gold-ready' : ''}`}
+          onClick={pursuit.act}>
           <DispatchSlipIcon size={19} />
-          <span><b>{pursuit[0]}</b><small><CueText text={pursuit[1]} /></small></span>
+          <span><b>{pursuit.title}</b><small><CueText text={pursuit.tip} /></small></span>
+          {pursuit.badge && <em className="hub-quest-badge num-tabular">{pursuit.badge}</em>}
           <ArrowRight size={14} aria-hidden="true" />
         </button>}
       </div>
@@ -560,12 +617,12 @@ export function HubMountain({
           onKeyDown={event => { if (event.key === 'Escape') setWatching(false); }}>
           <Eye size={17} aria-hidden="true"/>
         </button>}
-        {(state.realmIndex > 0 || state.bestTowerWave >= 1) && (
+        {(!qiPhase || !!state.pendingOfflineSummary) && (
           <Suspense fallback={<span className="retreat-case" aria-hidden="true"/>}>
             <RetreatSealCase onEnterScene={onEnterScene} onGuide={onGuide} />
           </Suspense>
         )}
-        {!firstBreath && (state.realmIndex > 0 || state.bestTowerWave >= 1) && (
+        {!firstBreath && (!qiPhase || pendingChests > 0 || pendingPicks > 0 || canWarp) && (
           <Suspense fallback={null}>
             <GatheringCoffer
               state={state}
@@ -574,6 +631,7 @@ export function HubMountain({
               pendingChests={pendingChests}
               pendingPicks={pendingPicks}
               canWarp={canWarp}
+              quiet={qiPhase}
               sessionQi={Math.max(0, gained)}
               sessionStones={gainedStones}
               onTemper={handleTemper}
@@ -600,11 +658,10 @@ export function HubMountain({
           {worldSignal && <i className="hub-landmark-dot is-focus" title="山外有急报" />}
         </button>}
         <button type="button" onClick={() => onOpenSheet('shell:story')}>
-          <ChronicleBookIcon size={22} /><span>仙途录</span>{questSignal && <i className="hub-landmark-dot is-focus" title="有待办" />}
+          <ChronicleBookIcon size={22} /><span>仙途录</span>{questSignal && !qiPhase && <i className="hub-landmark-dot is-focus" title="有待办" />}
         </button>
       </nav>
     </section>
-    {opening && <Suspense fallback={null}><OpeningPrologue onClose={enterMountain} /></Suspense>}
     </>
   );
 }

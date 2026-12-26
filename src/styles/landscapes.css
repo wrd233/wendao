@@ -21,10 +21,11 @@
   .hub-mountain .hub-dantian-anchor { place-self:start; }
   .hub-mountain .hub-quest-dock { grid-row:3 }
   .hub-mountain .hub-side-rail { grid-row:4; justify-content:space-between; }
-  .hub-mountain .hub-landmark { left:12%; top:30%; font-size:13px; }
-  .hub-mountain .peak-combat { left:87%; top:32% }
-  .hub-mountain .peak-cave { left:12%; top:56% }
-  .hub-mountain .peak-gear { left:87%; top:56% }
+  .hub-mountain .hub-landmark:where(:not(.peak-workshop)) { left:15%; top:31%; font-size:13px; }
+  .hub-mountain .hub-landmark[data-hub-entry='meridian'] { left:15%; top:31%; }
+  .hub-mountain .peak-combat { left:85%; top:31%; }
+  .hub-mountain .peak-cave { left:15%; top:47%; }
+  .hub-mountain .peak-gear { left:85%; top:47%; }
   .hub-mountain .hub-landmark span { padding:5px 8px; }
 }
 .hub-mountain .hub-landmarks { position:absolute; inset:0; overflow:visible; pointer-events:none; }
@@ -169,11 +170,14 @@
 @media(max-width:44rem) {
   .hub-mountain { --seat:min(57vw,31dvh); --seat-y:45%; }
   .hub-mountain .peak { width:min(21vw,11dvh); }
-  .hub-mountain .hub-landmark:not(.peak-workshop) { left:13%; }
-  .hub-mountain .peak-workshop[data-hub-entry='forge'] { left: 20%; top: 62%; }
-  .hub-mountain .peak-workshop[data-hub-entry='refining'] { left: 81%; top: 33%; }
-  .hub-mountain .peak-workshop[data-hub-entry='annals'] { left: 20%; top: 28%; }
-  .hub-mountain .peak-combat,.hub-mountain .peak-gear { left:87%; }
+  .hub-mountain .hub-landmark:where(:not(.peak-workshop)) { left:15%; }
+  .hub-mountain .hub-landmark[data-hub-entry='meridian'] { left:15%; top:31%; }
+  .hub-mountain .peak-workshop[data-hub-entry='forge'] { left: 16%; top: 63%; }
+  .hub-mountain .peak-workshop[data-hub-entry='refining'] { left: 84%; top: 63%; }
+  .hub-mountain .peak-workshop[data-hub-entry='annals'] { left: 50%; top: 20%; }
+  .hub-mountain .peak-combat { left:85%; top:31%; }
+  .hub-mountain .peak-cave { left:15%; top:47%; }
+  .hub-mountain .peak-gear { left:85%; top:47%; }
   .summit-stone { width:max(142vw,78dvh); }
   .cloud-bank { width:116%; }
   .far-bank { left:-49%; }
@@ -217,7 +221,7 @@
   position:absolute; inset:0; width:100%; height:100%; border-radius:0; opacity:0; pointer-events:auto; cursor:zoom-out;
 }
 @media(max-width:44rem) {
-  .hub-mountain .peak-cave,.hub-mountain .peak-gear { top:60%; }
+  .hub-mountain .peak-cave,.hub-mountain .peak-gear { top:47%; }
   .hub-mountain .hub-dantian-anchor > button { max-width:55vw; white-space:normal; }
 }
 @media(min-width:44.01rem) {

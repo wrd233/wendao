@@ -113,14 +113,16 @@ export function equipmentDisclosure(state: GameState): EquipmentDisclosure {
   const maxEnhance = ownedBodies.reduce((max, o) => Math.max(max, o.enhance ?? 0), 0);
   const anyAtCap = ownedBodies.some((o) => (o.enhance ?? 0) >= enhanceCapFor(o, state));
   const anyMultiStar = ownedBodies.some((o) => o.stars > 1) || Object.values(state.relicStars).some((s) => s > 1);
-  const hasIdleSpare = ownedBodies.length > 1 || state.ownedRelics.length > 1;
+  const hasManySpares = ownedBodies.length >= 4 || state.ownedRelics.length >= 4;
   const hasEssence = (state.relicEssence ?? 0) > 0;
 
+  // 炼气期刚拿到第 2 把武器时只专注换装与淬锋强化，不提前引爆铸剑炉/炼魄/器魄概念。
   const showForgeHall =
     maxEnhance >= 15 ||
+    anyAtCap ||
     state.realmIndex >= 2 ||
     hasEssence ||
-    hasIdleSpare ||
+    (state.realmIndex >= 2 && hasManySpares) ||
     state.reincarnationCount > 0 ||
     state.ascensionCount > 0;
 

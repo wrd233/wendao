@@ -120,7 +120,7 @@ function Crossing({ step, suspended, onAdvance, onLobby, prior, blitz }: Props &
     <VictoryLootTray first floor={floor} time={timing(step,prior)} items={spoilsGrid(step)}
       home={()=>{stop();returnToHub()}} next={()=>onAdvance('pass')}>
       <div className="first-prize">
-      <button className="ink-primary" onClick={() => {
+      <button className="ink-action" onClick={() => {
         if (suspended || document.hidden) return;
         const state = useGameStore.getState();
         onLobby(2);

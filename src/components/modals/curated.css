@@ -42,8 +42,79 @@
 
 .pick-scroll[data-pair='true'] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  padding: 16px;
+  gap: 10px;
+  padding: 10px 12px 12px;
+}
+
+.v5-shell .pick-tools {
+  padding: 6px 12px;
+  font-size: 12px;
+  gap: 8px;
+}
+
+.v5-shell .pick-scroll[data-pair='true'] .curated-card.is-pair-hero {
+  padding: 10px 8px 10px;
+  gap: 5px;
+}
+
+.v5-shell .pick-scroll[data-pair='true'] .pick-stance-pill {
+  padding: 2px 7px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.v5-shell .pick-scroll[data-pair='true'] .pick-art-stage {
+  padding: 0;
+}
+
+.v5-shell .pick-scroll[data-pair='true'] .pick-art-stage img,
+.v5-shell .pick-scroll[data-pair='true'] .pick-art-stage svg {
+  width: 68px;
+  height: 68px;
+}
+
+.v5-shell .pick-scroll[data-pair='true'] .pick-copy {
+  gap: 3px;
+}
+
+.v5-shell .pick-scroll[data-pair='true'] .pick-copy h3.curated-card-title {
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.v5-shell .pick-scroll[data-pair='true'] .pick-tagline {
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.v5-shell .pick-scroll[data-pair='true'] .pick-desc {
+  font-size: 11.5px;
+  line-height: 1.32;
+}
+
+.v5-shell .pick-scroll[data-pair='true'] .pick-evo-box {
+  margin-top: 2px;
+  padding: 5px 7px;
+}
+
+.v5-shell .pick-scroll[data-pair='true'] .pick-evo-box strong {
+  font-size: 11.5px;
+}
+
+.v5-shell .pick-scroll[data-pair='true'] .pick-evo-box span {
+  font-size: 11px;
+  line-height: 1.28;
+}
+
+.v5-shell .pick-scroll[data-pair='true'] .pick-action {
+  padding-top: 4px;
+  gap: 4px;
+}
+
+.v5-shell .pick-scroll[data-pair='true'] .pick-action .curated-choose-btn {
+  min-height: 40px;
+  padding-inline: 8px;
+  font-size: 13px;
 }
 
 .pick-scroll .curated-card {
@@ -208,24 +279,80 @@
 
 @media (max-width: 700px) {
   .pick-tools {
-    padding: 8px 12px;
-  }
-
-  .pick-scroll,
-  .pick-scroll[data-pair='true'] {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    padding: 12px;
-  }
-
-  .pick-scroll .curated-card.is-pair-hero {
-    padding: 14px 12px 12px;
+    padding: 6px 12px;
+    font-size: 12px;
     gap: 8px;
   }
 
-  .pick-scroll .curated-card.is-pair-hero .pick-art-stage img {
-    width: 96px;
-    height: 96px;
+  .pick-scroll {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 10px 12px 12px;
+  }
+
+  .pick-scroll[data-pair='true'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 8px 10px 12px;
+  }
+
+  .pick-scroll .curated-card.is-pair-hero {
+    padding: 10px 8px 10px;
+    gap: 6px;
+  }
+
+  .pick-scroll .curated-card.is-pair-hero .pick-stance-pill {
+    padding: 2px 7px;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+
+  .pick-scroll .curated-card.is-pair-hero .pick-art-stage {
+    padding: 0;
+  }
+
+  .pick-scroll .curated-card.is-pair-hero .pick-art-stage img,
+  .pick-scroll .curated-card.is-pair-hero .pick-art-stage svg {
+    width: 72px;
+    height: 72px;
+  }
+
+  .pick-scroll .curated-card.is-pair-hero .pick-copy {
+    gap: 3px;
+  }
+
+  .pick-scroll .curated-card.is-pair-hero .pick-tagline {
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+
+  .pick-scroll .curated-card.is-pair-hero .pick-desc {
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
+  .pick-scroll .curated-card.is-pair-hero .pick-evo-box {
+    margin-top: 2px;
+    padding: 5px 7px;
+  }
+
+  .pick-scroll .curated-card.is-pair-hero .pick-evo-box strong {
+    font-size: 11.5px;
+  }
+
+  .pick-scroll .curated-card.is-pair-hero .pick-evo-box span {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .pick-scroll .curated-card.is-pair-hero .pick-action {
+    padding-top: 4px;
+  }
+
+  .pick-scroll .curated-card.is-pair-hero .pick-action .curated-choose-btn {
+    min-height: 40px;
+    padding-inline: 8px;
+    font-size: 13px;
   }
 
   .pick-scroll:not([data-pair='true']) .curated-card {
@@ -243,6 +370,6 @@
   }
 
   .pick-copy h3.curated-card-title {
-    font-size: 18px;
+    font-size: 17px;
   }
 }

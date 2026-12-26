@@ -164,20 +164,21 @@ describe('仙山变强向导', () => {
     s.mainQuest.meditate = 'complete';
     expect(detailFor(next())).toContain('灵海穴');
     s.qi = 180;
-    expect([titleFor(next()), detailFor(next())]).toEqual(['冲开「灵海穴」', '每秒多聚 6 点基础灵气']);
+    expect([titleFor(next()), detailFor(next())]).toEqual(['冲开「灵海穴」', '吐纳基础灵气 +9/秒，产速立刻翻倍']);
     s.unlockedMeridians.push('qi_1');
     expect(detailFor(next())).toContain('第 3 层');
     s.towerInk.seen.push(5);
-    expect([titleFor(next()), detailFor(next())]).toEqual(['冲开「剑骨穴」', '凝聚第 2 柄飞剑']);
+    expect([titleFor(next()), detailFor(next())]).toEqual(['冲开「剑骨穴」', '凝聚第 2 柄飞剑，输出质变']);
   });
   it('前两层打完，够灵气才引导解锁藏剑阁；之后小境就绪也有去处', () => {
     const s = atRealm(0);
+    const qi1Need = REALMS[0].breakthroughReq.qi;
     s.unlockedMeridians.push('qi_1');
     s.bestTowerWave = s.towerInk.bouts = 1;
-    s.qi = 150;
+    s.qi = qi1Need;
     expect(nextAction(s, home).primary?.reason).toBe('try-tower');
     s.bestTowerWave = s.towerInk.bouts = 2;
-    s.qi = 149;
+    s.qi = qi1Need - 1;
     expect(nextAction(s, home).primary?.reason).toBe('try-tower');
     s.qi++;
     const pass = nextAction(s, home).primary!;
@@ -185,7 +186,7 @@ describe('仙山变强向导', () => {
     expect(detailFor(pass)).toContain('藏剑阁');
     s.realmIndex = 1;
     s.unlockedSystems = [...REALMS[1].unlocksSystems];
-    s.qi = 2000;
+    s.qi = Math.ceil(REALMS[1].breakthroughReq.qi * 0.25);
     expect(nextAction(s, home).primary).toMatchObject({ anchor: 'breakthrough', reason: 'minor-pass' });
     expect(nextAction(s, { ...home, tracking: 'off' }).primary).toBeNull();
     expect(nextAction(s, { ...home, onboarding: { pendingConfirmation: true } }).primary).toBeNull();
@@ -207,7 +208,7 @@ describe('仙山变强向导', () => {
     expect(destination(primary!)).toContain('淬锋');
     try {
       expect(guideFor(primary!)).toEqual({ system: 'gear', anchor: 'gear-enhance',
-        hint: '花灵石淬锋主兵刃', stepHint: '花 12 灵石，主兵刃攻势 +2%' });
+        hint: '花灵石淬锋主兵刃', stepHint: '花 12 灵石，主兵刃攻势 +12%' });
     } finally { resetOpening(); }
     const retry = nextAction(s, { ...home, onboarding: { ...onboarding, skippedEnhanceId: s.equippedBySlot.weapon! } }).primary!;
     expect(retry.reason).toBe('retry-tower');
