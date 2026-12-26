@@ -61,7 +61,7 @@ describe('天机 · 来信不是改写天下的权柄', () => {
     expect(tiandaoEntries(middle)).toHaveLength(1);
     expect(answerTiandao(middle, lamp.token, 'keep').patch).toBeNull();
     const end = restore(choose(middle, 'tea'));
-    expect(end.herbs.green_spirit_grass).toBe(before.herbs.green_spirit_grass + 2);
+    expect(end.herbs.green_spirit_grass).toBe((before.herbs.green_spirit_grass ?? 0) + 2);
     expect(middle.herbs.green_spirit_grass).toBe(before.herbs.green_spirit_grass);
     expect(tiandaoFriends(end)).toEqual([{ name: '客札·渡娘', relation: '茶友', life: 1, year: 1 }]);
     expect(tiandaoEntries(end).filter(r => r.title === '客卷·竹篙上的水痕')).toEqual([{
@@ -202,7 +202,7 @@ describe('天机 · 来信不是改写天下的权柄', () => {
     expect(s.herbs).toEqual(fresh().herbs);
     const next = restore(choose(ready, 'tea'));
     expect(next.pills.qi_gathering_pill).toBe(1);
-    expect(next.herbs.green_spirit_grass).toBe(fresh().herbs.green_spirit_grass + 2);
+    expect(next.herbs.green_spirit_grass).toBe((fresh().herbs.green_spirit_grass ?? 0) + 2);
     pack.scenes[1].choices[1].effects = [{ kind: 'herb', id: 'corrosive_vine', count: 2 }];
     expect(installTiandao(fresh(), JSON.stringify(pack)).patch).toBeNull();
   });

@@ -1,3 +1,5 @@
+import { applyHerbImmediateUsePatch } from '../engine/herbImmediateUse';
+import { gateLoot, towerHerbDropUnlocked } from '../engine/resourceDisclosure';
 import { equipmentDisclosure } from '../engine/equipmentDisclosure';
 import { K_bestTowerWave, K_lastSavedAt, K_saveEpoch, K_spiritStones } from '../engine/natalCraft/sharedKeys';
 import { afterDissolution, clearPlannedGift, markSignatures, towerFinds } from '../engine/chronicle/livesCarry';
@@ -204,17 +206,19 @@ function finishBreakthrough(state: GameState, insight: number, lateGuards = 0, h
     ? gradeGoldenCore(state, evaluateGameCave(state).hasFiveElementCycle, insight, lateGuards, hp)
     : state.goldenCoreGrade;
   const foundationGain = next.tribulation ? 1 + Math.min(6, Math.floor(insight / 3)) : 0;
-  const breakTokens = realmBreakGuardianTokens(state.realmIndex, next.index);
+  const breakTokens = gateLoot({ ...state, realmIndex: next.index }, {
+    token: realmBreakGuardianTokens(state.realmIndex, next.index),
+  });
   const coreMessage = next.id === 'golden_core_1' ? ` 凝成【${grade}品金丹】！` : '';
   const patch = withPracticeTrial(state, {
     realmIndex: next.index,
-    ...(breakTokens ? { immortalSeekTokens: state.immortalSeekTokens + breakTokens } : {}),
+    ...(breakTokens.token ? { immortalSeekTokens: state.immortalSeekTokens + breakTokens.token } : {}),
     ...(next.index === 6 ? { maxCalamityCleared: clearedCalamityLevel(state) } : {}),
     realmSubStage: isGreaterPass(state.realmIndex) ? 0 : state.realmSubStage,
     ...talentPointGrant(state, realmTalentMilestones(next.index) - realmTalentMilestones(state.realmIndex)),
     goldenCoreGrade: grade,
     ...breakthroughReserve(state),
-    spiritStones: state[K_spiritStones] - (current.breakthroughReq[K_spiritStones] ?? 0),
+    spiritStones: state[K_spiritStones] + breakTokens.stones - (current.breakthroughReq[K_spiritStones] ?? 0),
     unlockedSystems: Array.from(new Set([...state.unlockedSystems, ...next.unlocksSystems])),
     ...(!state.unlockedSystems.includes('market') && next.unlocksSystems.includes('market') && { bazaar: createBazaarState(Math.random, next.index) }),
     ...(!state.unlockedSystems.includes('alchemy') && next.unlocksSystems.includes('alchemy') && {
@@ -225,10 +229,14 @@ function finishBreakthrough(state: GameState, insight: number, lateGuards = 0, h
     tribulationResult: next.tribulation && !isGreaterPass(state.realmIndex) ? { targetRealmIndex: next.index, success: true, foundationGain } : null,
     logs: worldLog('breakthrough', `晋升【${next.name}】！${coreMessage}`, state),
   });
-  if (next.index === 2 && !state.unlockedSystems.includes('cave') && state.caveGrid.every((row) => row.every((cell) => !cell.buildingId))) {
-    const caveGrid = createStarterCaveGrid(state.caveGrid.length, Date.now());
-    const opened = { ...state, ...patch };
-    Object.assign(patch, { caveGrid, ...recordCaveProof(opened, caveGrid), mainQuest: rememberCaveGeneration(opened, caveGrid) });
+  if (next.index === 2 && !state.unlockedSystems.includes('cave')) {
+    patch.herbs = { ...state.herbs, green_spirit_grass: (state.herbs.green_spirit_grass ?? 0) + 4 };
+    patch.discoveredCodex = [...new Set([...state.discoveredCodex, HERB_MAP.green_spirit_grass.codexId])];
+    if (state.caveGrid.every((row) => row.every((cell) => !cell.buildingId))) {
+      const caveGrid = createStarterCaveGrid(state.caveGrid.length, Date.now());
+      const opened = { ...state, ...patch };
+      Object.assign(patch, { caveGrid, ...recordCaveProof(opened, caveGrid), mainQuest: rememberCaveGeneration(opened, caveGrid) });
+    }
   }
   const redeemed = { ...patch, ...unlockCarriedProof({ ...state, ...patch }) };
   return isGreaterPass(state.realmIndex) ? { ...redeemed, realmCelebration: celebration(state, { ...state, ...redeemed }) } : redeemed;
@@ -265,11 +273,16 @@ function combatProgress(state: GameState, waveReached: number, loot: CombatLoot,
 function applyCombatProgress(state: GameState, waveReached: number, loot: CombatLoot, manual: boolean, ticket: boolean): Partial<GameState> {
   const herbs = { ...state.herbs };
   const discovered = new Set(state.discoveredCodex);
-  for (const id of loot.newCodexIds) if (CODEX_MAP[id]) discovered.add(id);
+  const allowHerbs = towerHerbDropUnlocked(state, waveReached);
+  for (const id of loot.newCodexIds) {
+    if (CODEX_MAP[id] && (allowHerbs || !id.startsWith('codex_herb_'))) discovered.add(id);
+  }
+  let blockedHerbs = 0;
   for (const [id, count] of Object.entries(ticket && waveReached === state[K_bestTowerWave] + 1
-    ? targetTowerGathering(waveReached, loot.herbs, loot[K_spiritStones] > 0 ? state.herbs : undefined) : loot.herbs)) {
+    ? targetTowerGathering(waveReached, loot.herbs, loot[K_spiritStones] > 0 ? state.herbs : undefined, state) : loot.herbs)) {
     const herb = HERB_MAP[id];
     if (!herb || (herb.upperRealm && !state.ascensionCount)) continue;
+    if (!allowHerbs) { blockedHerbs += count; continue; }
     herbs[id] = (herbs[id] ?? 0) + count;
     discovered.add(herb.codexId);
   }
@@ -308,6 +321,10 @@ function applyCombatProgress(state: GameState, waveReached: number, loot: Combat
     ...(floor === 'altar' ? { ownedStarCores: grantStarCore(state, 'boundary_core'), starCoreShards: state.starCoreShards + 2 }
       : grantCurio({ ...state, ...equipment }, floor === 'treasure' ? 'old_vault_key' : 'altar_censer')),
   } : {};
+  const paid = gateLoot(state, {
+    herb: blockedHerbs, daoEssence: loot.daoEssence,
+    token: special && floor === 'twin_kings' ? calamityTokenReward(2 * marketTokenMultiplier(state), state.calamityLevel) : 0,
+  }, waveReached);
   const progress = {
     ...recordAbyssProgress(state, waveReached),
     bestTowerWave: Math.max(state[K_bestTowerWave], waveReached),
@@ -316,10 +333,10 @@ function applyCombatProgress(state: GameState, waveReached: number, loot: Combat
     ...talentPointGrant(state, Math.max(0, towerTalentMilestones(waveReached) - towerTalentMilestones(state[K_bestTowerWave]))),
     towerPeakWave: Math.max(state.towerPeakWave, waveReached),
     lifeManualTowerWave: manual ? Math.max(state.lifeManualTowerWave, waveReached) : state.lifeManualTowerWave,
-    spiritStones: state[K_spiritStones] + loot[K_spiritStones],
+    spiritStones: state[K_spiritStones] + loot[K_spiritStones] + paid.stones + (settlement.stones ?? 0),
     relicEssence: state.relicEssence + settlement.essence,
-    immortalSeekTokens: state.immortalSeekTokens + (special && floor === 'twin_kings' ? calamityTokenReward(2 * marketTokenMultiplier(state), state.calamityLevel) : 0),
-    daoEssence: creditDaoEssence(state.daoEssence, loot.daoEssence ?? 0),
+    immortalSeekTokens: state.immortalSeekTokens + paid.token,
+    daoEssence: creditDaoEssence(state.daoEssence, paid.daoEssence),
     herbs,
     ...equipment,
     ...(relicDrops.length && { lives: towerFinds(state, waveReached, relicDrops) }),
@@ -345,6 +362,10 @@ function bossDefeat(state: GameState, wave: number, manual: boolean, doubleBreak
     !(state.lives?.finds?.relic_iron_cleaver && !state.phantomRelicIds.includes('relic_iron_cleaver'))
     ? collectWithOrigin(state, ['relic_iron_cleaver'], awardOrigin23(state, 'tower', '5', 'king')) : null;
   const verified = verifyWeaponClue(state, 'combat');
+  const paid = gateLoot(state, {
+    essence: (verified.relicEssence ?? state.relicEssence) - state.relicEssence,
+    token: firstBossDefeat ? calamityTokenReward(marketTokenMultiplier(state), state.calamityLevel) : 0,
+  }, wave);
   const market = wave >= 10 ? verifyDaoClue({ ...state, ...verified }, 'market_tycoon', 'combat') : {};
   const newSets = getTowerSegment(wave + 1).minWave === wave + 1
     ? activeGearSets(state).filter(({ four }) => four).map(({ id }) => id) : [];
@@ -359,15 +380,17 @@ function bossDefeat(state: GameState, wave: number, manual: boolean, doubleBreak
       towerManualFirstClears: [...state.towerManualFirstClears, wave],
       lifeManualTowerWave: Math.max(state.lifeManualTowerWave, wave),
       towerPeakWave: Math.max(state.towerPeakWave, wave),
-      spiritStones: (patch?.[K_spiritStones] ?? state[K_spiritStones]) + (11 + 3 * wave) * (wave >= 40 ? 2 : 1),
       goldenCoreCombatProof: state.goldenCoreCombatProof || wave === 25 && doubleBreak,
     } : {}),
     ...(newSets.length ? { daoEvidence: { ...state.daoEvidence, bossSets: [...new Set([...(state.daoEvidence.bossSets ?? []), ...newSets])] } } : {}),
+    spiritStones: (patch?.[K_spiritStones] ?? state[K_spiritStones]) + paid.stones +
+      (isNew ? (11 + 3 * wave) * (wave >= 40 ? 2 : 1) : 0),
+    ...(verified.relicEssence !== undefined && { relicEssence: state.relicEssence + paid.essence }),
     ...cleaver,
     ...(cleaver ? { logs: [makeLog('loot', '锁妖塔第 5 层 · 斩获【玄铁重刀】！'), ...(patch?.logs ?? state.logs)].slice(0, 40) } : {}),
     ...(rekindleLotus ? collectSpiritFire(state, 'lotus') : {}),
     ...(core ? { ownedStarCores: grantStarCore(state, core) } : {}),
-    ...(firstBossDefeat ? { towerTokenWave: wave, immortalSeekTokens: state.immortalSeekTokens + calamityTokenReward(marketTokenMultiplier(state), state.calamityLevel) } : {}),
+    ...(firstBossDefeat ? { towerTokenWave: wave, immortalSeekTokens: state.immortalSeekTokens + paid.token } : {}),
   };
 }
 
@@ -465,6 +488,7 @@ export interface GameActions extends TowerActions {
 
   // 洞府与灵田
   selectBuilding: (buildingId: string | null) => void;
+  convertHerb: (herbId: string, mode: 'qi' | 'stones', count?: number) => boolean;
   selectSeed: (herbId: string) => void;
   clickCaveCell: (row: number, col: number) => void;
   expandCave: () => boolean;
@@ -1544,6 +1568,10 @@ const store = create<Session>((set, get) => {
       set({ selectedBuildingId: buildingId });
     }
   },
+  convertHerb: (herbId, mode, count) => {
+    const patch = applyHerbImmediateUsePatch(get(), herbId, mode, count);
+    return patch !== null && persistPatch(patch);
+  },
   selectSeed: (herbId) => set({ selectedSeedId: herbId }),
 
   clickCaveCell: (row, col) => {
@@ -2090,7 +2118,8 @@ const store = create<Session>((set, get) => {
 
   takeTowerEventReward: (reward, outcome, event) => {
     const state = get();
-    const herb = reward.herb;
+    const paid = gateLoot(state, { herb: reward.herb?.[1], essence: reward.essence }, state.bestTowerWave);
+    const herb = paid.herb ? reward.herb : undefined;
     const deduction = reward.deduction ?? 0;
     const mastery = reward.mastery ? grantCombatTechniqueMastery(state, reward.mastery) : null;
     let activity = { ...state, ...recordCaveClue(state) };
@@ -2099,15 +2128,15 @@ const store = create<Session>((set, get) => {
     if (event === 'sword_grave') activity = { ...activity, ...recordDaoActivity(activity, 'gear_soul', [{ source: 'combat' }]) };
     persistPatch({
       ...mastery, daoClues: activity.daoClues, daoPity: activity.daoPity, ownedStarCores: activity.ownedStarCores,
-      relicEssence: state.relicEssence + (reward.essence ?? 0),
-      spiritStones: state[K_spiritStones] + (reward.stones ?? 0),
+      relicEssence: state.relicEssence + paid.essence,
+      spiritStones: state[K_spiritStones] + (reward.stones ?? 0) + paid.stones,
       deductionPoints: state.deductionPoints + deduction,
       deductionPointsEarned: state.deductionPointsEarned + deduction,
       ...(herb ? {
         herbs: { ...state.herbs, [herb[0]]: (state.herbs[herb[0]] ?? 0) + herb[1] },
         discoveredCodex: [...new Set([...state.discoveredCodex, HERB_MAP[herb[0]].codexId])],
       } : {}),
-      logs: worldLog('loot', outcome, state),
+      logs: worldLog('loot', paid.stones ? `奇遇折得灵石 +${paid.stones}。` : outcome, state),
     });
   },
 

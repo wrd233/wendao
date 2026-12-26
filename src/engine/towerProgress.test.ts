@@ -1,3 +1,4 @@
+import { materialRates } from './resourceDisclosure';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { REALMS } from '../data/realms';
 import { FIRE_MODES } from '../data/pills';
@@ -102,7 +103,7 @@ describe('镇妖威压与永久产出', () => {
   });
 
   it('提升真实吐纳、神识、种植、温养与离线扫荡，满效时长额外延长两小时', () => {
-    const state = { ...createInitialState(), realmIndex: 4, qi: 0, spirit: 0, imprintedSweepWave: 4,
+    const state = { ...createInitialState(), realmIndex: 4, herbs: { green_spirit_grass: 4 }, qi: 0, spirit: 0, imprintedSweepWave: 4,
       unlockedSystems: REALMS[4].unlocksSystems };
     state.caveGrid[0][0].buildingId = 'sword_pool';
     state.caveGrid[1][1] = { row: 1, col: 1, buildingId: 'herb_plot',
@@ -148,8 +149,10 @@ it('后台战力不足以击败第 5 层妖王，八小时在第 4 层挂材', (
   expect(result.bestTowerWave).toBeUndefined();
   expect(towerPowerBlock(result.towerAuto!, 4, 100)).toEqual({ wave: 5, ratio: towerProbe(state, weak, 5).ratio });
   expect(result.towerAuto!.blockedPowerRatio).toBeLessThan(1);
-  expect(result.spiritStones).toBeGreaterThan(state.spiritStones);
-  expect(result.relicEssence).toBeGreaterThan(state.relicEssence);
+  const rates = materialRates(state, 4, 0, false);
+  expect(result.spiritStones).toBe(state.spiritStones + Math.floor(28_800 * rates.stones));
+  expect(result.relicEssence).toBe(0);
+  expect(result.herbs).toBeUndefined();
 });
 
 it('战力回升后连续推过初见妖王并同步塔绩、天赋和秘宝', () => {

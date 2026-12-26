@@ -143,7 +143,7 @@ describe('V20 闭关经济', () => {
   });
 
   it('两次四小时累计完整保底槽，没有掉落池时按槽折残魂', () => {
-    const state = { ...createInitialState(1000), bestTowerWave: 1, imprintedSweepWave: 1 };
+    const state = { ...createInitialState(1000), realmIndex: 3, bestTowerWave: 1, imprintedSweepWave: 1 };
     // Keep both intervals in the empty pool. A new push record now updates the next sweep.
     state.towerAuto.enabled = false;
     const first = calculateOfflineProgress(state, 14_400);

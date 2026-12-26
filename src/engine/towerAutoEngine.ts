@@ -1,7 +1,7 @@
 import { LAST_RANK_SEAL, passage, passed, RETRY_BUDGET, waitAtDoor } from './towerPassage';
 import { autoSetup } from './towerFusion';
 import { ARENA_HZ, ARENA_LIMIT } from './towerInk';
-import { advanceSuppression } from './towerSuppression';
+import { advanceSuppression, suppressionYield } from './towerSuppression';
 import { awardOrigin23, collectWithOrigin } from './battleRewards/origin23';
 import { excludedTowerRelics } from './battleRewards/tower';
 import { towerFinds } from './chronicle/livesCarry';
@@ -9,7 +9,8 @@ import { makeLog } from '../utils/gameLog';
 import { ABYSS_START } from '../data/abyss';
 import { collectSpiritFire } from './alchemyEngine';
 import { creditDaoEssence } from './lawEngine';
-import { OFFLINE_ECONOMY, RETREAT_INTENTS } from '../data/balance';
+import { gateLoot, materialRates } from './resourceDisclosure';
+export { economySideRoutes } from './resourceDisclosure';
 import { towerWorldLimit } from './combat/runRules';
 import { TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { HERB_MAP } from '../data/herbs';
@@ -19,30 +20,12 @@ import type { DerivedStats } from '../types/modifiers';
 import { recordAbyssProgress } from './ascensionEngine';
 import { calamityModifiers } from './karmaEngine';
 import { talentPointGrant, towerTalentMilestones } from './talentEngine';
-import { towerIncome, towerWaveVitality, towerBossWeight, towerMilestoneAt, towerTreasurePayout } from './towerProgress';
+import { towerWaveVitality, towerBossWeight, towerMilestoneAt, towerTreasurePayout } from './towerProgress';
 
-const FARM_ROUND_SEC = OFFLINE_ECONOMY.farmSeconds;
 const HERB_ID = 'green_spirit_grass';
 const isBoss = (wave: number) => wave % TOWER_BOSS_INTERVAL === 0;
 const pushSeconds = (wave: number) => isBoss(wave) ? 12 : 8;
 const clearBlock = { blockedBossWave: null, blockedKind: null, blockedRequiredPower: null, blockedPowerRatio: null, bossReadyToChallenge: false };
-
-export function economySideRoutes(state: GameState, caveStonesRate: number) {
-  return Number(caveStonesRate > 0) + Number(state.clones.slots.some(({ job }, i) =>
-    state.realmIndex >= 5 && (i < 2 || state.realmIndex >= 6 || state.daoUpgrades.dao_clone_slot > 0) &&
-    (job === 'travel' || job === 'tower' && state.imprintedSweepWave > 0)) ||
-    state.sect.controlledVeins.length > 0 || state.sect.disciples.some(({ job }) => job === 'mine'));
-}
-
-function materialRates(wave: number, sides: number, treasure: boolean) {
-  if (wave < 1) return { stones: 0, essence: 0, herbs: 0 };
-  return {
-    stones: (OFFLINE_ECONOMY.farmShare - .01 * sides) * towerIncome(wave) / OFFLINE_ECONOMY.referenceSeconds,
-    essence: (8 + 16 * Math.max(0, wave - 4) ** 1.39) / OFFLINE_ECONOMY.referenceSeconds *
-      (treasure ? RETREAT_INTENTS.treasure.essence : 1),
-    herbs: 1 / (24 * FARM_ROUND_SEC),
-  };
-}
 
 // The first rubbing is a player choice. Later records apply to the next sweep,
 // never retroactively to the interval that earned them.
@@ -51,8 +34,8 @@ export function followImprint(state: Pick<GameState, 'bestTowerWave' | 'imprinte
 }
 
 export function towerAutoRates(state: GameState, sides = 0) {
-  const { enabled, currentWave } = state.towerAuto;
-  return materialRates(enabled ? Math.min(state.bestTowerWave, currentWave) : 0, sides, false);
+  const enabled = state.towerAuto.enabled && state.unlockedSystems.includes('combat');
+  return materialRates(state, enabled ? state.bestTowerWave : 0, sides, false);
 }
 
 export function towerPowerBlock(auto: Pick<TowerAutoState, 'blockedBossWave' | 'blockedPowerRatio'>, bestWave: number, worldLimit: number) {
@@ -125,7 +108,7 @@ export function advanceTowerAuto(state: GameState, seconds: number, stats: Deriv
   const bank = { ...auto.bankedLoot };
   let budget = RETRY_BUDGET;
   const accrue = (wave: number, duration: number) => {
-    const rates = materialRates(Math.min(best, wave), sides, treasure);
+    const rates = materialRates(state, Math.min(best, wave), sides, treasure);
     bank.spiritStones += rates.stones * duration;
     bank.relicEssence += rates.essence * duration;
     bank.herbs += rates.herbs * duration;
@@ -212,7 +195,23 @@ export function advanceLivingTower(state: GameState, seconds: number, stats: Der
   sides = 0, treasure = false, paused = false): Partial<GameState> {
   const climb = advanceTowerAuto(state, seconds, stats, sides, treasure, paused);
   if (state.towerInk.suppression === null) return climb;
-  return { ...climb, ...advanceSuppression({ ...state, ...climb }, seconds) };
+  const current = { ...state, ...climb };
+  const patrol = advanceSuppression(current, seconds);
+  if (patrol.herbs) {
+    const floor = state.towerInk.suppression;
+    const { material } = suppressionYield(floor);
+    const paid = gateLoot(current, {
+      herb: patrol.herbs[material] - (current.herbs[material] ?? 0),
+      daoEssence: (patrol.daoEssence ?? current.daoEssence) - current.daoEssence,
+    }, floor);
+    if (!paid.herb) {
+      delete patrol.herbs;
+      delete patrol.discoveredCodex;
+    }
+    if (!paid.daoEssence) delete patrol.daoEssence;
+    patrol.spiritStones = (patrol.spiritStones ?? current.spiritStones) + paid.stones;
+  }
+  return { ...climb, ...patrol };
 }
 
 export function towerRewardUpdate(state: GameState, wave: number): Partial<GameState> | null {

@@ -178,7 +178,7 @@ describe('修仙主线与存档动作', () => {
     get().toggleInheritedRelic('relic_star_cannon');
     get().performReincarnation();
     expect(get()).toMatchObject({
-      realmIndex: 0, bestTowerWave: 0, lifeStartCodexCount: 4, reincarnationCount: 1,
+      realmIndex: 0, bestTowerWave: 0, lifeStartCodexCount: 3, reincarnationCount: 1,
       ownedRelics: ownedRelics.slice(0, 2), relicSpiritExp: { relic_wooden_sword: 0, relic_star_cannon: 232 },
     });
     const fruits = get().daoFruits;

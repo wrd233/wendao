@@ -90,7 +90,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     selectedBuildingId: 'spirit_spring',
     selectedSeedId: 'green_spirit_grass',
     [K_daoEssence]: 0, learnedLaws: [], equippedLaws: [],
-    herbs: { green_spirit_grass: 4, corrosive_vine: 2 },
+    herbs: {},
     pills: {}, learnedRecipes: [], spiritFires: [], discoveredSpiritFires: [], spiritFire: null,
     [K_battlePillSlots]: [null, null],
     [K_alchemy]: {
@@ -125,7 +125,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     ownedCurios: [], equippedCurios: [],
     farmMutationRecords: [],
     claimedCodexMilestones: [],
-    [K_discoveredCodex]: ['codex_herb_green', 'codex_relic_bamboo', 'codex_tech_qingyun'],
+    [K_discoveredCodex]: ['codex_relic_bamboo', 'codex_tech_qingyun'],
     [K_daoTiers]: {}, [K_everDaoTiers]: {}, daoClues: [], daoPity: {}, tracking: 'main', trackedDaoId: null, carriedProofId: null, [K_daoEvidence]: {},
     [K_crossRealmRecords]: [], [K_swordGrimoire]: [], [K_equippedGrimoire]: [],
     [K_tamedSwordSpirits]: [], [K_boundSwordSpirits]: {}, swordBreakerStance: false,

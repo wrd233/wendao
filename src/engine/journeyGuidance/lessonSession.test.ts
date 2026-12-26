@@ -163,6 +163,7 @@ describe('attention and deliberate learning',()=>{
   it('remaining scene handholds witness a real first action, not the controlled setup',()=>{
     // Isolated funded late-life laboratory. These grants are not reported as natural progression.
     const {session:s}=load(42,9);store.setState({spiritStones:2_000_000,spirit:3000,daoEssence:700,talentPoints:12,
+      discoveredCodex:[...get().discoveredCodex,'codex_herb_green'],
       daoTiers:{market_tycoon:2,sect_court:1},ownedCurios:['bronze_mirror'],deductionPointsEarned:5000});
     const go=(k:LessonKey,id:string|undefined,run:()=>unknown)=>{
       const t=open(s,k,id);expect(s.observe(t,{verb:t.verb,entity:id},()=>undefined),k).toBe('no-action-evidence');

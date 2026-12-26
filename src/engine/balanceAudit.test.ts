@@ -1,3 +1,8 @@
+import { applyGrowth } from './natalCraft/growth';
+import { readLifetime } from './natalCraft/lifetime/core';
+import { enhanceCumulativeCost, enhanceMultiplierFor } from './natalCraft/growth/training';
+import { previewHerbImmediateUse } from './herbImmediateUse';
+import { readResourceEfficiency } from './resourceDisclosure';
 import { bossInsightBonuses, buyBossInsight, buySinkLevels, combinePills, refinePills, tributePills } from './sinkEngine';
 import { advanceDaoTier, recordDaoActivity } from './daoLadderEngine';
 import { battlePower } from './arenaEngine';
@@ -22,7 +27,8 @@ import { advanceClones, resolveJourney } from './cloneEngine';
 import { evaluateGameCave } from './caveGrid';
 import { karmaBattleProfile } from './karmaEngine';
 import { CombatEngine } from './combat/CombatEngine';
-import { runInkDuel } from './towerInk';
+import { subStageCost } from '../data/heartDemon';
+import { ARENA_HZ, runInkDuel } from './towerInk';
 import { checkpointUnlocked, towerCheckpoints, towerDamage } from './combat/runRules';
 import { softcap } from './mathCurves';
 import { computeDerivedStats } from './modifierEngine';
@@ -129,6 +135,7 @@ function runFight(state: GameState, seed: number, startWave: number, reachWave: 
   let bossPeak = 0;
   let expired = 0;
   const bossHits: { frame: number; damage: number }[] = [];
+  let herbs = 0;
   let cleared = startWave - 1;
   let ended = false;
   let maxIntent = 0;
@@ -137,7 +144,7 @@ function runFight(state: GameState, seed: number, startWave: number, reachWave: 
   let lastHud: CombatHudSnapshot | undefined;
   const engine = new CombatEngine(canvas, {
     getStats: () => stats, getToxicity: () => state.pillToxicity, screenShakeEnabled: () => false,
-    getProfile: () => ({ archetypes: tags, realmIndex: state.realmIndex, spirit: state.spirit, spiritStones: state.spiritStones,
+    getProfile: () => ({ archetypes: tags, unlockedSystems: state.unlockedSystems, realmIndex: state.realmIndex, spirit: state.spirit, spiritStones: state.spiritStones,
       ascended: state.ascensionCount > 0, immortalHpMultiplier: immortalProtection(state), karma: karmaBattleProfile(state) }),
     spendEncounterStones: () => false,
     onEnemyDamage(damage, isBoss) {
@@ -147,7 +154,10 @@ function runFight(state: GameState, seed: number, startWave: number, reachWave: 
       bossDamage += damage;
       bossPeak = Math.max(bossPeak, bossDamage);
     },
-    onWaveClear: (wave) => { cleared = wave; },
+    onWaveClear: (wave, loot) => {
+      cleared = wave;
+      herbs += Object.values(loot.herbs).reduce((sum, amount) => sum + amount, 0);
+    },
     onRunEnd: () => { ended = true; },
     onHudUpdate(snapshot) {
       lastHud = snapshot;
@@ -171,7 +181,7 @@ function runFight(state: GameState, seed: number, startWave: number, reachWave: 
     frame();
   }
   const bossSeconds = bossDefeatFrame === -1 ? Infinity : (bossDefeatFrame - bossStartedFrame) / 30;
-  const result = { peak: Math.round(bossPeak), cleared, ended, maxIntent, casts, combatCues, bossSeconds, sawEnrage,
+  const result = { peak: Math.round(bossPeak), herbs, cleared, ended, maxIntent, casts, combatCues, bossSeconds, sawEnrage,
     clearSeconds: cleared >= reachWave ? currentFrame / 30 : Infinity };
   engine.destroy();
   return result;
@@ -367,6 +377,8 @@ describe('V2.5 数值体检', () => {
       store().tick(.1);
     }
     expect(store().realmIndex).toBe(2);
+    expect(store().herbs.green_spirit_grass).toBe(4);
+    expect(store().discoveredCodex.filter(id => id === 'codex_herb_green')).toHaveLength(1);
     useGameStore.setState({ spiritStones: 245 });
     store().selectBuilding('meditation_mat');
     store().clickCaveCell(0, 0);
@@ -679,5 +691,122 @@ describe('V20 资源回收', () => {
     expect(buyBossInsight(current, 'tower', 25)).toBeNull();
     expect(buyBossInsight({ ...state, spirit: 540 }, 'tower', 25)).toBeNull();
     expect(bossInsightBonuses(3, 4).breakBonus).toBeCloseTo(.94);
+  });
+});
+
+describe('V8-40A 前十五分钟的资源与战力', () => {
+  it('同一批前五层掉落球只在开丹房后产草', () => {
+    const s = ordinaryLoadout(preparedRealm(1, 1));
+    expect(runFight(s, 721, 1, 5, 180, true)).toMatchObject({ cleared: 5, herbs: 0 });
+    const unlocked = { ...s, unlockedSystems: REALMS[4].unlocksSystems };
+    expect(runFight(unlocked, 721, 1, 5, 180, true).herbs).toBeGreaterThan(0);
+  });
+
+  it.each([false, true])('新档逐笔支付淬锋、十五分钟内筑基并用赠草升星（托管 %s）', (auto) => {
+    createCombatTestEnvironment();
+    const get = useGameStore.getState;
+    useGameStore.setState({ ...createInitialState(101), saveStatus: 'ready' });
+    // No background frontier, task payouts, free meridians or injected funds.
+    if (get().towerAuto.enabled) get().toggleTowerAuto();
+    let elapsed = 0;
+    const wait = (seconds: number) => {
+      if (seconds <= 0) return;
+      get().tick(seconds);
+      elapsed += seconds;
+    };
+    const gather = (cost: number) => wait(Math.ceil((cost - get().qi) / computeDerivedStats(get()).qiPerSec));
+    const unlock = (id: string) => {
+      gather(MERIDIAN_NODES.find(n => n.id === id)!.qiCost);
+      get().unlockMeridian(id);
+      expect(get().unlockedMeridians).toContain(id);
+    };
+    unlock('qi_1');
+    for (let floor = 1; floor <= 5; floor++) {
+      const setup = get().beginInk({ form: 'sword', stance: 'A', auto }, floor)!;
+      expect(get().launchInk(setup)).toBe(true);
+      const result = runInkDuel(setup);
+      wait(result.ticks / ARENA_HZ);
+      expect(result.won, '通关第' + floor + '层').toBe(true);
+      expect(get().settleInk(setup, result)).toBe(true);
+      expect(get()).toMatchObject({ bestTowerWave: floor, relicEssence: 0, immortalSeekTokens: 0, reforgeStones: 0 });
+      expect(get().herbs).toEqual({});
+      expect(get().discoveredCodex).not.toContain('codex_herb_green');
+      if (floor === 1) {
+        gather(REALMS[0].breakthroughReq.qi);
+        get().attemptBreakthrough();
+        expect(get().realmIndex).toBe(1);
+      }
+      if (floor === 2) unlock('sword_1');
+      if (floor === 4) for (const id of ['spirit_1', 'qi_2', 'spirit_2', 'sword_2', 'small_cycle']) unlock(id);
+      const target = [0, 2, 4, 5, 6, 10][floor];
+      const book = readLifetime(get());
+      const blade = book.items.find(o => o.id === book.slots.weapon)!;
+      const cost = enhanceCumulativeCost(target) - enhanceCumulativeCost(blade.enhance ?? 0);
+      expect(get().spiritStones).toBeGreaterThanOrEqual(cost);
+      const trained = applyGrowth(get(), { kind: 'train-to', objectId: blade.id, axis: 'enhance', to: target,
+        credits: 'preserve', goal: 'own' });
+      if (!trained.ok) throw Error(trained.reason);
+      expect(trained.patch.spiritStones).toBe(get().spiritStones - cost);
+      useGameStore.setState(trained.patch);
+      expect(readLifetime(get()).items.find(o => o.id === blade.id)?.enhance).toBe(target);
+    }
+    expect(get().spiritStones).toBeGreaterThanOrEqual(REALMS[1].breakthroughReq.spiritStones!);
+    expect(enhanceMultiplierFor(5)).toBe(2);
+    expect(enhanceMultiplierFor(10)).toBe(3);
+
+    for (const stage of [1, 2]) {
+      gather(subStageCost(get()));
+      get().attemptBreakthrough();
+      expect(get().realmSubStage).toBe(stage);
+    }
+    gather(REALMS[1].breakthroughReq.qi);
+    get().attemptBreakthrough();
+    for (let step = 0; step < 200 && get().tribulation; step++) {
+      const trial = get().tribulation!;
+      if (trial.strikeTimeLeft <= TRIBULATION_GUARD_WINDOW && !trial.guard) {
+        get().guardTribulation(trial.relicCharges ? 'relic' : 'spirit');
+      }
+      wait(.1);
+    }
+    console.info('V8-40A 筑基秒数', { auto, seconds: elapsed.toFixed(2) });
+    expect(get().realmIndex).toBe(2);
+    expect(elapsed).toBeLessThanOrEqual(900);
+    expect(get().immortalSeekTokens).toBe(0);
+    expect(get().herbs).toEqual({ green_spirit_grass: 4 });
+    let s: GameState = { ...get(), tribulationResult: null, realmCelebration: null };
+    for (let i = 0; i < 3; i++) {
+      const made = applyGrowth(s, { kind: 'smith', method: 'plain', species: 'relic_wooden_sword', keep: 'all' });
+      if (!made.ok) throw Error(made.reason);
+      s = { ...s, ...made.patch };
+      const reclaimed = applyGrowth(s, { kind: 'reclaim', objectId: made.receipt.target! });
+      if (!reclaimed.ok) throw Error(reclaimed.reason);
+      s = { ...s, ...reclaimed.patch };
+    }
+    expect(s.relicEssence).toBe(6);
+    const id = readLifetime(s).slots.weapon!;
+    const star = applyGrowth(s, { kind: 'star', objectId: id });
+    if (!star.ok) throw Error(star.reason);
+    expect(star.patch.relicEssence).toBe(0);
+    expect(star.patch.relicLifetime!.items.find(o => o.id === id)).toMatchObject({ stars: 2, enhance: 10 });
+  });
+
+  it('筑基单株直接汲灵，金丹入炉等效价值翻三倍，种植产速不重复翻倍', () => {
+    const s = { ...createInitialState(101), realmIndex: 2, unlockedSystems: REALMS[2].unlocksSystems, herbs: { green_spirit_grass: 1 } };
+    const preview = previewHerbImmediateUse(s, 'green_spirit_grass', 'qi');
+    expect(preview).toMatchObject({ ok: true, alchemyUnlocked: false, alchemyValueMultiplier: 3 });
+    expect(preview.qiGain / computeDerivedStats(s).qiPerSec).toBeCloseTo(150, 0);
+    s.caveGrid[0][0] = { row: 0, col: 0, buildingId: 'herb_plot', level: 1,
+      farm: { herbId: 'green_spirit_grass', progressSec: 0, plantedAt: 101 } };
+    const gold = { ...s, realmIndex: 4, unlockedSystems: REALMS[4].unlocksSystems };
+    expect(previewHerbImmediateUse(gold, 'green_spirit_grass', 'qi').alchemyUnlocked).toBe(true);
+    // Keep realm-dependent mutation and growth attributes fixed while opening the furnace.
+    const farm = readResourceEfficiency(s, 'herb');
+    const furnace = readResourceEfficiency({ ...s, unlockedSystems: [...s.unlockedSystems, 'alchemy'] }, 'herb');
+    expect(farm.ratePerSec).toBeGreaterThan(0);
+    expect(furnace.ratePerSec).toBe(farm.ratePerSec);
+    expect(furnace.totalEfficiency).toBe(3 * farm.totalEfficiency);
+    expect(readResourceEfficiency(gold, 'herb').factors).toContainEqual(expect.objectContaining({
+      id: 'alchemy', multiplier: 3, active: true,
+    }));
   });
 });

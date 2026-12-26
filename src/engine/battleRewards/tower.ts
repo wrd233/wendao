@@ -1,3 +1,4 @@
+import { gateLoot, towerHerbDropUnlocked } from '../resourceDisclosure';
 import { RELICS, RELIC_MAP } from '../../data/relicsAndTechniques';
 import type { GameState } from '../../types/game';
 import { seededRandom } from '../../utils/random';
@@ -57,7 +58,8 @@ export function towerFrontierLoot(s: GameState, floor: number, held: ReadonlySet
     if (!alreadySettled && towerRelicFloor(r.id) === floor && (!r.upperRealm || s.ascensionCount) && !held.has(r.id)) items.push(r.id);
   }
   if (floor === 23 && advanced && !s.clearedSpecialFloors.includes(23) && !held.has(advanced)) items.push(advanced);
-  return { items, essence: floor > 5 && !items.length ? Math.min(6, 1 + Math.floor(floor / 12)) : 0 };
+  const paid = gateLoot(s, { essence: floor > 5 && !items.length ? Math.min(6, 1 + Math.floor(floor / 12)) : 0 }, floor);
+  return { items, essence: paid.essence, ...(paid.stones && { stones: paid.stones }) };
 }
 
 /** One of the plants actually rolled for this first-clear can serve a known recipe.
@@ -69,7 +71,9 @@ export const towerGatheringSites = {
 // route, without turning a rare roll into a lower-value herb. Old 5/10/23 pools keep
 // their original substitution semantics. An empty sprint does not carry real spoils.
 export const fieldSamples25: Readonly<Partial<Record<number, string>>> = {6:'crimson_ginseng',26:'scorpion_grass'};
-export function targetTowerGathering(floor:number, rolled:Record<string,number>, stock?:Readonly<Record<string,number>>) {
+export function targetTowerGathering(floor:number, rolled:Record<string,number>, stock?:Readonly<Record<string,number>>, state?: GameState) {
+  // Leave the original roll intact for stone conversion. Never create a free sample behind a gate.
+  if (state && !towerHerbDropUnlocked(state, floor)) return rolled;
   const sample = stock && fieldSamples25[floor];
   // Preserve the original roll if a legacy balance cannot represent one more unit.
   if (sample && !Number.isSafeInteger((stock[sample] ?? 0) + 1)) return rolled;

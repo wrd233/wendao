@@ -12,6 +12,7 @@ function prepare(realm=4) {
   vi.spyOn(Date,'now').mockReturnValue(clock)
   vi.spyOn(performance,'now').mockReturnValue(500)
   const src=createInitialState(clock,seededRandom(17))
+  src.herbs={green_spirit_grass:4,corrosive_vine:2}
   src.realmIndex=realm;src.spiritStones=100;src.relicEssence=12;src.soundEnabled=false
   const b=readLifetime(src), id=b.slots.weapon!
   const old=b.items.find(x=>x.id===id)!

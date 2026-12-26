@@ -17,6 +17,7 @@ function at(wave: number) {
   state.bestTowerWave = state.towerPeakWave = wave;
   state.towerInk.started = true;
   state.realmIndex = 4;
+  state.herbs = { corrosive_vine: 2 };
   return state;
 }
 
@@ -156,6 +157,7 @@ describe('一边登塔，一边镇妖', () => {
 
   it('相同闭关对照：灵石、药材、道韵各只加一次，战中不抢前沿，重开同刻没有第二份', () => {
     const state = at(15);
+    state.unlockedSystems.push('laws');
     state.timeWarpRemainingSec = 600;
     const route = { ...state, towerInk: dispatchSuppression(state, 15)! };
     const base = calculateOfflineProgress(state, 600);
