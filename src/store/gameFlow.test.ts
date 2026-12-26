@@ -59,8 +59,8 @@ describe('修仙主线与存档动作', () => {
     const result = simulateFirstFoundation(seed);
     const { state, milestones } = result;
     expect(state.realmIndex, JSON.stringify({ milestones, tower: state.bestTowerWave, qi: state.qi, spirit: state.spirit, stones: state.spiritStones })).toBe(2);
-    expect(milestones[2]).toBeGreaterThan(5 * 60);
-    expect(milestones[2]).toBeLessThan(40 * 60);
+    expect(milestones[2]).toBeGreaterThanOrEqual(10 * 60);
+    expect(milestones[2]).toBeLessThanOrEqual(15 * 60);
     expect(state.towerManualFirstClears).toContain(5);
     expect(state.imprintedSweepWave).toBeGreaterThanOrEqual(5);
     expect(state.caveGrid.flat().filter(({ buildingId }) => buildingId)).toMatchObject([

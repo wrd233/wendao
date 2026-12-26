@@ -7,7 +7,7 @@ import { activePracticeTrial } from '../../trialEngine'
 import { enhanceBonusFor, enhanceMultiplierFor } from './training'
 import { temper25 } from './temper'
 import { aspect27 } from '../../treasures27/aspect'
-import { body23 } from '../lifetime/core'
+import { body23, readLifetime } from '../lifetime/core'
 import type { Original23 } from '../lifetime/types'
 
 const ORIGINAL_STAR_MULT = [1, 1, 1.35, 1.85, 2.55, 3.55] as const
@@ -64,12 +64,17 @@ export function readGrowthBattle(s:GameState):GrowthBattle {
 // Five real positions maximum, trained on the individual. Non-worn/loaned/donated items have no effect.
 // A defensive vessel and an offensive edge do not multiply each other. Grade steps never replace provenance.
 export function originalMaturity(s:GameState) {
- let edge=0,ward=0,opening=0,answer=0,starLayer=1
+ let edge=0,ward=0,opening=0,answer=0,starLayer=1,edgeSpeed=1
  if(s[K_relicLifetime])for(const o of worn(s)){
   const value=enhanceBonusFor(o.enhance??0)+(o.quality??0)*.14
   const slot=RELIC_MAP[o[K_species]].slot,personal=temper25(slot,o)
   const starMult=originalStarMultiplier(Math.max(o.stars,s[K_relicStars]?.[o[K_species]]??1))
-  if(slot==='weapon')starLayer*=starMult
+  if(slot==='weapon'){
+   starLayer*=starMult
+   // Early blades recover faster between waves. Retire the bonus as realm power takes over.
+   const speedPerLevel = s.realmIndex < 2 ? .05 : s.realmIndex === 2 ? .025 : 0
+   edgeSpeed = Math.max(edgeSpeed, 1 + speedPerLevel * Math.min(5, o.enhance ?? 0))
+  }
   else if(starMult>1)starLayer*=1+.12*(starMult-1)
   if(slot==='armor'){ward+=Math.min(.85,.14*Math.log1p(value*2.2));answer=Math.max(answer,personal)}
   else {
@@ -78,5 +83,14 @@ export function originalMaturity(s:GameState) {
    opening=Math.max(opening,personal)
   }
  }
- return {edge,ward,opening,answer,starLayer}
+ return {edge,ward,opening,answer,starLayer,edgeSpeed}
+}
+
+// Enhancement joins quality and the other equipped edges additively, after attack soft caps.
+export function weaponDamageRatio(state: GameState, id: string, target: number) {
+ const equipped = state.relicLifetime ? state : { ...state, relicLifetime: readLifetime(state) }
+ const weapon = worn(equipped).find(o => o.id === id && RELIC_MAP[o.species].slot === 'weapon')
+ if (!weapon) return 1
+ const delta = enhanceMultiplierFor(target) - enhanceMultiplierFor(weapon.enhance ?? 0)
+ return 1 + delta / (1 + originalMaturity(equipped).edge)
 }

@@ -17,7 +17,7 @@ import { combineTemper26 } from './natalCraft/growth/temper';
 import { effectiveRelics, gearCombat } from './gearSetEngine';
 import { constellationCombat, hasConstellation, hasStarCore } from './constellationEngine';
 import { combatStyle } from './combat/styleEffects';
-import { realmMartialTraining } from '../data/heartDemon';
+import { realmMartialTraining, subStageGains } from '../data/heartDemon';
 import { schoolRankScale } from '../data/schools';
 import { BODY_TEMPER_SCALE, fortunePotential } from '../data/attributes';
 import { hasTalent, spiritResonance } from './talentEngine';
@@ -83,6 +83,14 @@ export function computeDerivedStats(
 ): DerivedStats & { combatLayers: CombatLayers } {
   const { attributes, [K_modifiers]: modifiers, activeTriggers, hasPoisonBridge, hasCaveLaserBridge, rules, tower,
     baneToxicity, baneHeartDemon, sect, sectMore, codexCritBonus, destiny, gearSets: sets } = computeAttributeBasis(state, caveEval);
+  const gains = subStageGains(state[K_realmIndex], state[K_realmSubStage]);
+  // Replace the existing realm factors once, before resolving combat layers.
+  if (gains.breath > 1) {
+    for (const mod of modifiers) {
+      if (mod.id === 'realm_swordDamage' || mod.id === 'realm_caveLaserDps') mod.value = gains.martial;
+    }
+    modifiers.push({ id: 'minor_breath', source: '炼气小境', stat: V_qiPerSec, bucket: 'more', value: gains.breath });
+  }
   const baseStyle = combatStyle(state);
   const style = hasGreaterMeridianRoute(state, V_thunder) ? { ...baseStyle, rageRate: baseStyle.rageRate * 1.25 } : baseStyle;
   const active = new Set(caveEval.formations.map(({ id }) => id));
@@ -161,7 +169,7 @@ export function computeDerivedStats(
   // 升星带来的小数剑数转入攻速，使整柄飞剑之间仍有成长。
   const effectiveSwordCount = 1 + boundedIncrease(computeStat(V_swordCount, modifiers) - 1, 4.2);
   const swordCount = style.heavySword ? 1 : Math_max(1, Math_floor(effectiveSwordCount / (star('qisha') ? 2 : 1)));
-  const swordAttackSpeed = (1.1 + boundedIncrease(computeStat(V_swordAttackSpeed, modifiers) - 1.1, .85)) * swordDao[K_effects].attackSpeedMultiplier *
+  const swordAttackSpeed = maturity.edgeSpeed * (1.1 + boundedIncrease(computeStat(V_swordAttackSpeed, modifiers) - 1.1, .85)) * swordDao[K_effects].attackSpeedMultiplier *
     (style.heavySword ? 1 : Math_max(1, effectiveSwordCount / (star('qisha') ? 2 : 1)) / swordCount) * (star('qisha') ? 1.85 : 1);
   const fortuneConversion = (hasTalent(state, 'fortune_embodied') || hasTalent(state, 'fortune_weapon')) ? fortunePotential(fortune[K_value]) : 0;
   const rawCrit = computeStat(V_critChance, modifiers) + spiritSense[K_effects].critChanceBonus + (swordArray?.critChanceBonus ?? 0) + .18 * fortuneConversion;
@@ -268,7 +276,7 @@ export function computeDerivedStats(
     activeLawIds: activeLaws(state).map((law) => law.id),
     combatLayers,
     growthLayers: { sinkMight, leylineMight: leyline.might, vaultMight: swordVault.might, starDustMight: dust.might,
-      starMight, martialTraining: realmMartialTraining(state[K_realmIndex]) * (1 + .08 * state[K_realmSubStage]),
+      starMight, martialTraining: gains.martial,
       caveInfusion: modifiers.find(({ id }) => id === 'cave_qi')?.[K_value] ?? 0,
       cultivation: modifiers.find(({ id }) => id === 'realm_cultivation')?.[K_value] ?? 1,
       celestialMight: modifiers.find(({ id }) => id === 'ascendant_swordDamage')?.[K_value] ?? 1 },

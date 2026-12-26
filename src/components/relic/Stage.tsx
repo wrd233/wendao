@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActionForgeButton, GameSlotGrid, JadeCard, JadePopover, StatDeltaRow } from '../gameUi';
 import { emitJuiceFly, emitPowerBanner } from '../gameUi/GameJuice';
+import { weaponDamageRatio } from '../../engine/natalCraft/growth/battle';
 import { battlePower } from '../../engine/arenaRules';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { relicCombatForm } from '../../engine/combat/combatForm';
@@ -83,7 +84,7 @@ function starGlyphs(stars: number): string {
 }
 
 export default function Stage(_props: { inspect?: (id: string) => void; climb?: () => void }) {
-  const { memory, navigateTo } = useSceneUi();
+  const { memory, navigateTo, guide } = useSceneUi();
   useVisitedAssets();
   const state = useWorldStore();
   const book = api.listOriginals23();
@@ -123,6 +124,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
 
   const current = book.items.find((x) => x.id === book.slots.weapon);
   const o =
+    (guide?.anchor === 'gear-enhance' ? current : undefined) ??
     book.items.find((x) => x.id === (choice ?? book.contract)) ??
     current ??
     book.items.find((x) => x.nativeSlot === 'weapon' && stateOf(x) === '真品') ??
@@ -154,17 +156,28 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
   const nextEnhanceCost = trainingPrice24('enhance', level + 1).stones;
   const starCost = o.stars < 5 ? trainingPrice24('star', o.stars + 1) : { stones: 0, essence: 0 };
 
-  // Compute +5 batch cost when affordable
-  const canBatch5 = worn && owned && level + 5 <= cap;
-  const batch5Cost = canBatch5
-    ? Array.from({ length: 5 }, (_, idx) => trainingPrice24('enhance', level + 1 + idx).stones).reduce(
-        (sum, n) => sum + n,
-        0,
-      )
-    : 0;
-  const affordableBatch5 = canBatch5 && state.spiritStones >= batch5Cost;
+  const weapon = worn && owned && o.nativeSlot === 'weapon';
+  const target = Math.min(level + 5, nextEnhanceMilestone(level, cap) ?? cap);
+  let batch = 0;
+  let batchCost = 0;
+  for (let next = level + 1; next <= target; next++) {
+    const cost = trainingPrice24('enhance', next).stones;
+    if (batchCost + cost > state.spiritStones) break;
+    batchCost += cost;
+    batch++;
+  }
+  const damage = weapon && !atCap ? computeDerivedStats(state).swordDamage : 0;
+  function damagePreview(steps: number) {
+    const ratio = weaponDamageRatio(state, id, level + steps);
+    return (
+      <div>
+        强化 +{steps} <span>{formatNumber(Math.round(damage))}</span> →
+        <b data-sign={Math.sign(ratio - 1)}>{formatNumber(Math.round(damage * ratio))}（+{Math.round((ratio - 1) * 1000) / 10}%）</b>
+      </div>
+    );
+  }
 
-  const statLabel = o.nativeSlot === 'armor' ? '守势' : '攻势';
+  const statLabel = weapon ? '飞剑伤害' : o.nativeSlot === 'armor' ? '守势' : '攻势';
   const qualityWeight = 0.14;
   const currentBoostPct = (enhanceBonusFor(level) + (o.quality ?? 0) * qualityWeight) * 100;
   const nextStepPct = !atCap && owned ? enhanceStepDelta(level + 1) * 100 : 0;
@@ -257,7 +270,9 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
       lastLevel = nextLv;
     }
     if (lastLevel > level) {
-      const afterPower = battlePower(computeDerivedStats(useWorldStore.getState()));
+      const after = computeDerivedStats(useWorldStore.getState());
+      if (damage) totalGainPct = (after.swordDamage / damage - 1) * 100;
+      const afterPower = battlePower(after);
       if (afterPower - beforePower >= 1) {
         emitPowerBanner({ delta: afterPower - beforePower, label: hitMilestone ? `淬锋跃迁 Lv.${hitMilestone}` : '强化道行' });
       }
@@ -266,7 +281,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
       enhanceStreak.current = { count: streak, at: now };
       if (hitMilestone) {
         inkSynth.playForge();
-        shine(`Lv.${hitMilestone} 淬锋跃迁 · ${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
+        shine(hitMilestone === 5 && weapon ? '剑锋初开 · 伤害翻倍' : `Lv.${hitMilestone} 淬锋跃迁 · ${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
       } else {
         inkSynth.playChime(streak % 6);
         shine(`${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
@@ -329,7 +344,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
   const progressPct = Math.min(100, Math.round((level / Math.max(1, cap)) * 100));
 
   const primaryBar = (
-    <div className="ui-bar v8-gear-cta">
+    <div className="ui-bar v8-gear-cta" data-guide={worn ? 'gear-inspect' : undefined}>
       {!owned ? (
         <ActionForgeButton tone="jade" disabled>
           非本世真身
@@ -391,7 +406,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
             className="main"
             data-quick-growth
             data-relic-grow
-            data-guide="gear-inspect"
+            data-guide="gear-enhance"
             disabled={!book.canWrite || state.spiritStones < nextEnhanceCost}
             affordable={state.spiritStones >= nextEnhanceCost}
             cost={
@@ -406,9 +421,9 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
             }
             onClick={() => quickEnhance(1)}
           >
-            强化
+            强化 +1
           </ActionForgeButton>
-          {affordableBatch5 && (
+          {batch > 1 && (
             <ActionForgeButton
               tone="jade"
               className="v8-batch5-btn"
@@ -416,12 +431,12 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
               cost={
                 <>
                   <ItemMark id="spiritStones" size={13} />
-                  {formatNumber(batch5Cost)}
+                  {formatNumber(batchCost)}
                 </>
               }
-              onClick={() => quickEnhance(5)}
+              onClick={() => quickEnhance(batch)}
             >
-              连强 +5
+              连强 +{batch}
             </ActionForgeButton>
           )}
         </>
@@ -471,7 +486,10 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
               {starGlyphs(o.stars)} · 强化 {level} / {cap} 级
             </p>
             <p>
-              每星解锁 20 级强化；满级后可升星突破。化神期开启 150 级破限，大乘/飞升开启 200 级仙阶破限。
+              每星解锁 20 级强化，满级后可升星突破。
+              {state.realmIndex < 2 && weapon
+                ? '前五级每级额外提高 5% 攻速，筑基初期减半，之后消退。'
+                : '化神期开启 150 级破限，大乘或飞升开启 200 级仙阶破限。'}
             </p>
           </JadePopover>
           {flash && (
@@ -507,6 +525,12 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
                 { label: '强化上限', before: cap, after: enhanceCapFor({ stars: o.stars + 1 }, state), unit: '级' },
               ]}
             />
+          ) : damage ? (
+            <div className="ui-stats num-tabular" style={{ flexDirection: 'column', gap: 3 }}>
+              <strong>飞剑伤害</strong>
+              {damagePreview(1)}
+              {batch > 1 && damagePreview(batch)}
+            </div>
           ) : (
             <StatDeltaRow
               rows={[
@@ -567,7 +591,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
           </div>
         </div>
 
-        <EvolutionStrip species={species} realmIndex={state.realmIndex} />
+        {state.realmIndex >= 2 && <EvolutionStrip species={species} realmIndex={state.realmIndex} />}
 
         <div className="stage-wallet num-tabular" aria-label="当前灵资">
           <JadePopover

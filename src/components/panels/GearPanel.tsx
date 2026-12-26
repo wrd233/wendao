@@ -239,7 +239,7 @@ export function GearPanel() {
   const setsVisible = setAndRefineUnlocked || showFour || relicFilter === 'sets' || !!sheet?.startsWith('gear:set:');
 
   useEffect(() => {
-    if (guide?.course || guide?.anchor === 'forge-trial') setLibraryOpen(false);
+    if (guide?.course || guide?.anchor === 'gear-enhance' || guide?.anchor === 'forge-trial') setLibraryOpen(false);
     else if (guide && guide.anchor !== 'gear-inspect' && guide.anchor !== 'practice') setLibraryOpen(true);
     if (guide?.anchor === 'gear-sets') {
       setTab('relic');
@@ -354,7 +354,7 @@ export function GearPanel() {
     Number.isSafeInteger(vaultCost) && (state.relicEssence ?? 0) >= vaultCost;
 
   const showLibraryToggle = hasWeapon && (equipDisc.showTechniques || state.ownedRelics.length > 1 || libraryOpen);
-  const showBuildRibbon = state.realmIndex >= 2 || state.equippedRelics.length > 1 || state.equippedTechniques.length > 1;
+  const showBuildRibbon = state.realmIndex >= 2;
   const tools = (
         <>
           {disclosure.arts && <button type="button" className="ink-action" data-sword-entry=""

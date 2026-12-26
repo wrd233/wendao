@@ -27,8 +27,19 @@ export const rankGateWave = (rank: number) => ABYSS_START - 1 + rank * ABYSS_BAN
 export const realmForce = (index: number) => REALM_FORCE[index] ?? 1;
 export const realmMartialTraining = (index: number) => 1.105 ** (10.8 * Math.min(9, Math.max(0, index - 1)) + 7 * Math.max(0, index - 10));
 export const isGreaterPass = (index: number) => realmForce(index + 1) > realmForce(index);
-export const subStageCost = (state: Pick<GameState, 'realmIndex' | 'realmSubStage'>) =>
-  Math.ceil(getRealmByIndex(state.realmIndex).breakthroughReq.qi * (state.realmSubStage === 0 ? .14 : .27));
+export function subStageGains(index: number, stage: GameState['realmSubStage']) {
+  const early = index === 1;
+  return {
+    martial: realmMartialTraining(index) * (1 + (early ? .18 : .08) * stage),
+    breath: early ? 1 + .20 * stage : 1,
+  };
+}
+
+export function subStageCost(state: Pick<GameState, 'realmIndex' | 'realmSubStage'>) {
+  const qi = getRealmByIndex(state.realmIndex).breakthroughReq.qi;
+  if (state.realmIndex === 1) return Math.ceil(qi * (state.realmSubStage === 0 ? .20 : .50));
+  return Math.ceil(qi * (state.realmSubStage === 0 ? .14 : .27));
+}
 
 type PatternSet = DuelOpponent['patterns'];
 const mirrors = {

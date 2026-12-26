@@ -335,7 +335,7 @@ describe('V2.5 数值体检', () => {
     expect(store().caveGrid.flat().every((cell) => cell.buildingId === null)).toBe(true);
     store().rebuildCaveBlueprint();
     expect(store().spiritStones).toBe(75);
-    for (let step = 0; step < 1500 && (store().unlockedMeridians.length < 7 || store().qi < 150); step++) store().tick(.1);
+    for (let step = 0; step < 1500 && (store().unlockedMeridians.length < 7 || store().qi < REALMS[0].breakthroughReq.qi); step++) store().tick(.1);
     expect(store().unlockedMeridians).toEqual(['dantian', 'qi_1', 'spirit_1', 'sword_1', 'qi_2', 'spirit_2', 'sword_2']);
     const play = (floor: number) => {
       const setup = store().beginInk({ form:'sword', stance:'A', auto:true }, floor);
@@ -350,7 +350,7 @@ describe('V2.5 数值体检', () => {
     const clock = store().lastSavedAt;
     const revived = resumeCultivation(store(), clock + 2400_000);
     expect(revived.pendingOfflineSummary?.openedMeridians).toEqual(['百会·小周天']);
-    expect(revived.qi).toBeGreaterThanOrEqual(9000);
+    expect(revived.qi).toBeGreaterThanOrEqual(REALMS[1].breakthroughReq.qi);
     useGameStore.setState({ ...revived, spiritStones: revived.spiritStones + 80 });
     for (let floor = store().bestTowerWave+1; floor <= 5; floor++) play(floor);
     if (!store().towerManualFirstClears.includes(5)) {

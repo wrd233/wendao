@@ -18,20 +18,24 @@ export function enhanceCapFor(
 export function enhanceMultiplierFor(level: number): number {
  const lv = Math.max(0, Math.min(MAX_ENHANCE_LEVEL, Math.floor(level)))
  if (lv <= 0) return 1
- const mortalLv = Math.min(lv, 100)
- const immortalLv = Math.max(0, lv - 100)
- const base = (1.02 ** mortalLv) * (1.012 ** immortalLv)
- const mortalMilestones = Math.floor(mortalLv / 10)
- const immortalMilestones = Math.floor(immortalLv / 10)
- return Number((base * (1.05 ** mortalMilestones) * (1.03 ** immortalMilestones)).toFixed(6))
+ if (lv < 5) return Number((1.12 ** lv).toFixed(6))
+ if (lv < 10) return Number((2 * 1.065 ** (lv - 5)).toFixed(6))
+
+ // Retain the original Lv.100 anchor and all immortal growth, including ten-level pulses.
+ const mortal = Math.min(lv, 100) - 10
+ const immortal = Math.max(0, lv - 100)
+ const target = 1.02 ** 100 * 1.05 ** 10
+ const step = (target / (3 * 1.05 ** 9)) ** (1 / 90)
+ const mult = 3 * step ** mortal * 1.05 ** Math.floor(mortal / 10)
+ return Number((mult * 1.012 ** immortal * 1.03 ** Math.floor(immortal / 10)).toFixed(6))
 }
 
 export function isEnhanceMilestone(level: number): boolean {
- return level > 0 && level <= MAX_ENHANCE_LEVEL && level % 10 === 0
+ return level === 5 || level > 0 && level <= MAX_ENHANCE_LEVEL && level % 10 === 0
 }
 
 export function nextEnhanceMilestone(level: number, cap: number): number | null {
- const next = (Math.floor(Math.max(0, level) / 10) + 1) * 10
+ const next = level < 5 ? 5 : (Math.floor(Math.max(0, level) / 10) + 1) * 10
  return next <= cap ? next : null
 }
 

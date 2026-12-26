@@ -11,7 +11,7 @@ describe('分层乘区与跨系统桥接', () => {
     state.goldenCoreGrade = 1;
     state.daoUpgrades.dao_qi_mult = 1;
     const stats = computeDerivedStats(state);
-    expect(stats.qiPerSec / stats.attributes.qiPower.effects.qiRateMultiplier).toBeCloseTo((1.5 + 4 + 6 + 9) * (1 + .35 + .45 + .05 * .15) * 1.6 * 1.45 * (1 + 1.5 / 4));
+    expect(stats.qiPerSec / stats.attributes.qiPower.effects.qiRateMultiplier).toBeCloseTo((1.5 + 4 + 9 + 9) * (1 + .35 + .45 + .05 * .15) * 1.6 * 1.45 * (1 + 1.5 / 4));
     expect(stats.caveQiPerSec).toBe(9);
   });
 

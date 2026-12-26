@@ -30,7 +30,7 @@ afterEach(() => set(useGameStore.getInitialState(), true));
 describe('V4.4 问道星盘与师门', () => {
   it('破境与塔层只发当世点，旧剑道旁系有前置，洗点退回投入且质变择宝发放一次', () => {
     expect(TALENT_NODES.filter((node) => node.branch === 'path')).toHaveLength(9);
-    const first = { ...setup(0), qi: 200, bestTowerWave: 1 };
+    const first = { ...setup(0), qi: REALMS[0].breakthroughReq.qi, bestTowerWave: 1 };
     set(first);
     get().attemptBreakthrough();
     expect(get()).toMatchObject({ realmIndex: 1, talentPoints: 1 });

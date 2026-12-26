@@ -233,7 +233,7 @@ describe('V8-22A end-to-end reward and new-life boundaries', () => {
 
 it('rechecks a real successful small breakthrough rather than offering the old realm again after return', async () => {
   vi.spyOn(inkSynth, 'playChime').mockImplementation(() => {});
-  const seed = createInitialState(T); seed.qi=151; seed.bestTowerWave=1; seed.towerAuto.enabled=false;
+  const seed = createInitialState(T); seed.qi=REALMS[0].breakthroughReq.qi+1; seed.bestTowerWave=1; seed.towerAuto.enabled=false;
   store.setState(seed);
   const before=get();
   const { nextAction } = await import('../engine/nextAction');
