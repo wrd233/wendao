@@ -34,11 +34,11 @@ const lightningRite = (lightning: number[], unlockHint: string): NonNullable<Rea
 /** 境界的破境资源、试炼与系统解锁。 */
 export const REALMS: RealmConfig[] = [
   realm('qi_1', 0, '炼气初期', '刚入仙途',
-    '开始吸收灵气，冲开穴位、进锁妖塔试手。', 220, 1, 30,
-    gate(150, 0, 1, 0), 'combat'),
+    '开始吸收灵气，冲开穴位、进锁妖塔试手。', 400, 1, 30,
+    gate(360, 0, 1, 0), 'combat'),
   realm('qi_2', 1, '炼气圆满', '小周天通',
-    '打通小周天后就能渡劫筑基，解锁五方洞府。', 11_200, 1, 145,
-    gate(9_000, 120, 5, 270, { requireSmallCycle: true }), 'gear'),
+    '打通小周天后就能渡劫筑基，解锁五方洞府。', 39_000, 1, 145,
+    gate(21_000, 120, 5, 270, { requireSmallCycle: true }), 'gear'),
   realm('foundation_1', 2, '筑基初期', '筑基成功',
     '解锁 5×5 五方洞府和灵田，可以建建筑、种灵草挂机。', 16_472_618, 1.08, 380,
     gate(12_769_471, 330, 15, 730), 'cave',

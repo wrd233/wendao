@@ -25,9 +25,9 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
     x: 17,
     y: 66,
     parents: ['dantian'],
-    qiCost: 140,
-    description: '吐纳效率显著提升。',
-    modifiers: [{ id: 'm_qi1', source: '灵海穴', stat: 'qiPerSec', bucket: 'flat', value: 6 }],
+    qiCost: 70,
+    description: '吐纳基础灵气 +9/s。',
+    modifiers: [{ id: 'm_qi1', source: '灵海穴', stat: 'qiPerSec', bucket: 'flat', value: 9 }],
   },
   {
     id: 'qi_2',
@@ -36,7 +36,7 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
     x: 17,
     y: 40,
     parents: ['qi_1'],
-    qiCost: 560,
+    qiCost: 420,
     description: '灵气流速额外增加 +45%。',
     modifiers: [{ id: 'm_qi2', source: '涌泉脉', stat: 'qiPerSec', bucket: 'additive', value: 0.45 }],
   },
@@ -48,7 +48,7 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
     x: 50,
     y: 62,
     parents: ['dantian'],
-    qiCost: 180,
+    qiCost: 140,
     description: '飞剑基础威力 +8，并凝聚第 2 柄灵剑。',
     modifiers: [
       { id: 'm_sw1_d', source: '剑骨穴', stat: 'swordDamage', bucket: 'flat', value: 8 },
@@ -62,7 +62,7 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
     x: 50,
     y: 38,
     parents: ['sword_1'],
-    qiCost: 720,
+    qiCost: 540,
     description: '飞剑攻速 +30%，暴击率 +10%。',
     modifiers: [
       { id: 'm_sw2_s', source: '锋芒脉', stat: 'swordAttackSpeed', bucket: 'additive', value: 0.3 },
@@ -77,7 +77,7 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
     x: 83,
     y: 66,
     parents: ['dantian'],
-    qiCost: 160,
+    qiCost: 120,
     description: '开启神识温养，神识回复 +1.5/s，上限 +25。',
     modifiers: [
       { id: 'm_sp1_r', source: '印堂穴', stat: 'spiritPerSec', bucket: 'flat', value: 1.5 },
@@ -91,7 +91,7 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
     x: 83,
     y: 40,
     parents: ['spirit_1'],
-    qiCost: 640,
+    qiCost: 480,
     description: '神识底蕴 +60，炼丹品质与神识压炉效率提升。',
     modifiers: [
       { id: 'm_sp2_m', source: '泥丸宫', stat: 'spiritMax', bucket: 'flat', value: 60 },
@@ -106,7 +106,7 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
     x: 50,
     y: 16,
     parents: ['qi_2', 'sword_2', 'spirit_2'],
-    qiCost: 1280,
+    qiCost: 960,
     description: '三脉贯通成小周天闭环！全灵气产出独立 ×1.6，飞剑伤害 ×1.35（筑基必备）。',
     modifiers: [
       { id: 'm_cyc_q', source: '小周天闭环', stat: 'qiPerSec', bucket: 'more', value: 1.6 },

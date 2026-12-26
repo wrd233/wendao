@@ -3,12 +3,14 @@ import { REALMS } from '../data/realms';
 import type { GameState, SystemId } from '../types/game';
 import { meetsPathRequirements } from './attentionEngine';
 import { towerWorldLimit } from './combat/runRules';
-import { originalStarMultiplier } from './natalCraft/growth/battle';
+import { affordableMeridians } from './meridianEngine';
+import { computeDerivedStats } from './modifierEngine';
+import { originalStarMultiplier, weaponDamageRatio } from './natalCraft/growth/battle';
 import { enhanceCapFor, nextEnhanceMilestone, trainingPrice24 } from './natalCraft/growth/training';
 import { readLifetime } from './natalCraft/lifetime/core';
 
 export interface SmartNextAction {
-  kind: 'breakthrough' | 'star' | 'enhance' | 'tower';
+  kind: 'meridian' | 'breakthrough' | 'star' | 'enhance' | 'tower';
   label: string;
   badge: string;
   system: SystemId | 'hub';
@@ -38,6 +40,24 @@ export function pickSmartNextAction(state: GameState): SmartNextAction | null {
       system: 'hub',
       tone: 'gold',
     };
+  }
+
+  if (state.unlockedSystems.includes('meridian')) {
+    const available = affordableMeridians(state);
+    const benefits = [
+      ['qi_1', '吐纳加速'], ['sword_1', '飞剑 +1'], ['small_cycle', '灵气 ×1.6 · 伤害 ×1.35'],
+      ['spirit_1', '神识 +1.5/s'], ['qi_2', '吐纳加算 +45%'], ['sword_2', '攻速加算 +30%'], ['spirit_2', '神识上限 +60'],
+    ] as const;
+    for (const [id, benefit] of benefits) {
+      const node = available.find(n => n.id === id);
+      if (!node) continue;
+      let badge: string = benefit;
+      if (id === 'qi_1') {
+        const after = computeDerivedStats({ ...state, unlockedMeridians: [...state.unlockedMeridians, id] });
+        badge = '灵气 ×' + (after.qiPerSec / computeDerivedStats(state).qiPerSec).toFixed(1);
+      }
+      return { kind: 'meridian', label: '冲开' + node.name, badge, system: 'meridian', tone: 'jade' };
+    }
   }
 
   if (state.unlockedSystems.includes('gear')) {
@@ -76,16 +96,16 @@ export function pickSmartNextAction(state: GameState): SmartNextAction | null {
           return {
             kind: 'enhance',
             label: `${name} 可直达 Lv.${milestone} 小淬锋`,
-            badge: '跃迁可成',
+            badge: `直达 Lv.${milestone} 质变`,
             system: 'gear',
             tone: 'gold',
           };
         }
-        if (affordable >= 3 || (lv < 5 && affordable >= 1)) {
+        if (affordable >= 3 || (lv < 10 && affordable >= 1)) {
           return {
             kind: 'enhance',
             label: `${name} 可淬锋 +${affordable} 级`,
-            badge: `→ Lv.${lv + affordable}`,
+            badge: `伤害 +${Math.round((weaponDamageRatio(state, item.id, lvCursor) - 1) * 1000) / 10}%`,
             system: 'gear',
             tone: 'gold',
           };

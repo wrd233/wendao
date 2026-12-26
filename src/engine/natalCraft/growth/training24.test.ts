@@ -1,3 +1,9 @@
+import {computeDerivedStats} from '../../modifierEngine'
+import {makeHordeSetup} from '../../towerFusion'
+import {createArena,stepArena} from '../../towerInk'
+import {REALMS} from '../../../data/realms'
+import {subStageCost} from '../../../data/heartDemon'
+import {MERIDIAN_NODES} from '../../../data/meridians'
 import {describe,it,expect} from 'vitest'
 import {createInitialState,serializeSave,parseSave} from '../../saveEngine'
 import type {GameState} from '../../../types/game'
@@ -5,7 +11,8 @@ import {seededRandom} from '../../../utils/random'
 import {applyGrowth,type GrowthCommand} from './index'
 import {chooseRelicReforge} from '../../gearDepthEngine'
 import {traditionalEconomy24} from './economy'
-import {qualityWays24,trainingPrice24} from './training'
+import {weaponDamageRatio} from './battle'
+import {qualityWays24,trainingPrice24,enhanceMultiplierFor,enhanceCumulativeCost,nextEnhanceMilestone} from './training'
 import {newOriginal,projectLifetime,readLifetime} from '../lifetime/core'
 import {applyLifetime} from '../lifetime/actions'
 const wood='relic_wooden_sword',old='old:'+wood
@@ -96,4 +103,61 @@ describe('传统成长与具名物权的价格、分支和晚期调校',()=>{
   expect(traditionalEconomy24(p,wood)).toBeNull();expect(traditionalEconomy24(p,'missing')).toBeNull();expect(p).toEqual(before)
   expect(trainingPrice24('star',5)).toEqual({stones:60,essence:15})
  })
+})
+
+it('180 灵石淬锋至五级，炼气与筑基塔伤、炼气三至五层整层有效秒伤均提升至少七成',()=>{
+ expect(enhanceCumulativeCost(5)).toBe(180)
+ expect(nextEnhanceMilestone(0,20)).toBe(5)
+ expect(enhanceMultiplierFor(5)).toBe(2)
+ expect(enhanceMultiplierFor(10)).toBe(3)
+ for(const realmIndex of [1,2]){
+  const nodes=['dantian','qi_1','sword_1']
+  const base={...createInitialState(1717,seededRandom(17)),realmIndex,spiritStones:180,unlockedMeridians:nodes}
+  const start={...base,...projectLifetime(base,readLifetime(base))}
+  let end:GameState=start
+  for(let n=0;n<5;n++)end=take(end,{kind:'enhance',objectId:old})
+  expect(end.spiritStones).toBe(0)
+  expect(computeDerivedStats(start).swordDamage*weaponDamageRatio(start,old,5)).toBeCloseTo(computeDerivedStats(end).swordDamage)
+  for(const floor of [3,4,5]){
+   const fight=(s:GameState)=>{
+    const setup=makeHordeSetup(s,{form:'sword',stance:'A',auto:true},floor)
+    const arena=stepArena(createArena(setup),3000)
+    expect(arena.status).toBe('win')
+    const actual=arena.log.filter(hit=>hit.source===0).reduce((sum,hit)=>sum+hit.actual,0)
+    return {dps:actual*100/arena.tick,attack:setup.player.attack}
+   }
+   const before=fight(start),after=fight(end)
+   expect(before.dps).toBeGreaterThan(0)
+   expect(after.attack).toBeGreaterThanOrEqual(before.attack*1.7)
+   if(realmIndex===1)expect(after.dps).toBeGreaterThanOrEqual(before.dps*1.7)
+  }
+ }
+})
+
+it('从新档按实测速率冲穴和破小境',()=>{
+ const s=createInitialState(1717,seededRandom(17))
+ let seconds=0
+ const rate=()=>computeDerivedStats(s).qiPerSec
+ function spend(cost:number){
+  seconds+=Math.max(0,cost-s.qi)/rate()
+  s.qi=Math.max(0,s.qi-cost)
+ }
+ const initial=rate()
+ for(const id of ['qi_1','sword_1','spirit_1','qi_2','spirit_2','sword_2','small_cycle']){
+  if(id==='qi_2'){spend(REALMS[0].breakthroughReq.qi);s.realmIndex=1}
+  spend(MERIDIAN_NODES.find(n=>n.id===id)!.qiCost)
+  s.unlockedMeridians.push(id)
+  if(id==='qi_1')expect(rate()).toBeGreaterThan(initial*2)
+  if(id==='sword_1')expect(computeDerivedStats(s).swordCount).toBe(2)
+ }
+ for(const stage of [1,2] as const){
+  const before=computeDerivedStats(s)
+  spend(subStageCost(s))
+  s.realmSubStage=stage
+  expect(rate()).toBeGreaterThan(before.qiPerSec*1.15)
+  expect(computeDerivedStats(s).swordDamage).toBeGreaterThan(before.swordDamage*1.14)
+ }
+ spend(REALMS[1].breakthroughReq.qi)
+ expect(seconds).toBeGreaterThanOrEqual(600)
+ expect(seconds).toBeLessThanOrEqual(900)
 })

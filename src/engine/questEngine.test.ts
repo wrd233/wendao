@@ -63,7 +63,7 @@ describe('仙途主线', () => {
     const state = createInitialState(1000);
     state.mainQuest = { meditate: 'claimed', first_meridian: 'claimed', tower_two: 'claimed' };
     state.unlockedMeridians = MERIDIAN_NODES.filter(({ id }) => id !== 'small_cycle').map(({ id }) => id);
-    state.qi = 200;
+    state.qi = REALMS[0].breakthroughReq.qi;
     state.bestTowerWave = 2;
     expect(mainQuestView(state)).toMatchObject({ step: { id: 'small_cycle' }, route: { anchor: 'breakthrough' }, progress: 6 / 7 });
     expect(mainQuestView({ ...state, realmIndex: 1, qi: 1280 })).toMatchObject({ route: { anchor: 'meridian-small_cycle' } });

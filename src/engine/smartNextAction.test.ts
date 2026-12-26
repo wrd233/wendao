@@ -40,3 +40,33 @@ describe('V8-38 智能下一步推荐（pickSmartNextAction）', () => {
     expect(stepStar?.badge).toContain('×1.35');
   });
 });
+
+it('只推荐付得起且前置已通的穴位，突破已就绪时仍优先破境', () => {
+  const state = { ...createInitialState(1000), qi: 70, spiritStones: 0 };
+  expect(pickSmartNextAction({ ...state, qi: 69 })?.kind).toBe('tower');
+  expect(pickSmartNextAction(state)).toMatchObject({ kind: 'meridian', label: '冲开灵海穴', badge: expect.stringMatching(/^灵气 ×2\./) });
+  state.unlockedMeridians.push('qi_1');
+  state.qi = 140;
+  expect(pickSmartNextAction(state)).toMatchObject({ label: '冲开剑骨穴', badge: '飞剑 +1' });
+  state.qi = 960;
+  state.bestTowerWave = 1;
+  expect(pickSmartNextAction(state)?.kind).toBe('breakthrough');
+  state.realmIndex = 1;
+  state.unlockedMeridians.push('sword_1', 'spirit_1', 'qi_2', 'sword_2', 'spirit_2');
+  expect(pickSmartNextAction(state)).toMatchObject({ label: '冲开百会·小周天', badge: '灵气 ×1.6 · 伤害 ×1.35' });
+});
+
+it('只够一次也推荐主兵，百分比与实际飞剑增幅相同', () => {
+  const base = { ...createInitialState(1000), realmIndex: 1, unlockedSystems: REALMS[1].unlocksSystems, relicEssence: 0 };
+  expect(pickSmartNextAction({ ...base, spiritStones: 12 })?.badge).toBe('伤害 +12%');
+  const bag = readLifetime(base);
+  const item = bag.items.find(o => o.id === bag.slots.weapon)!;
+  const state = (level: number, stones: number) => {
+    item.enhance = level;
+    return { ...base, ...projectLifetime(base, bag), spiritStones: stones };
+  };
+  expect(pickSmartNextAction(state(0, 11))?.kind).toBe('tower');
+  expect(pickSmartNextAction(state(0, 12))).toMatchObject({ kind: 'enhance', badge: '伤害 +12%' });
+  expect(pickSmartNextAction(state(0, 180))?.badge).toBe('直达 Lv.5 质变');
+  expect(pickSmartNextAction(state(5, 66))).toMatchObject({ kind: 'enhance', badge: '伤害 +6.5%' });
+});

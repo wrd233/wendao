@@ -296,7 +296,7 @@ describe('山河五关 · 伴生阵谱', () => {
     visit(0)
     vi.spyOn(Date, 'now').mockReturnValue(now + 40000)
     const result = await clearFirst(loadBook())
-    expect(result).toMatchObject({ qi: 9, marks: 8, book: { freeStars: 3 } })
+    expect(result).toMatchObject({ qi: 16, marks: 8, book: { freeStars: 3 } })
     expect(loadBook().stars).toEqual([3, ...Array(24).fill(0)])
     const cap = getRealmByIndex(2).qiCap
     for (const delta of [13.5, 0, -45]) {

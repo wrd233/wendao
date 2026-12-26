@@ -50,7 +50,7 @@ describe('问道罗盘与行动信号', () => {
   it('常规属性增长保持安静，只计入实际可冲开的穴位', () => {
     const initial = createInitialState();
     expect(attention({ ...initial, spiritStones: 999_999, spirit: 50, timeDew: 120 })).toMatchObject({ systems: {} });
-    const affordable = { ...initial, qi: 160 };
+    const affordable = { ...initial, qi: 120 };
     expect(attention(affordable).systems.meridian).toEqual([
       { system: 'meridian', label: '可冲穴', count: 2, level: 'todo' },
     ]);
