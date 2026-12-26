@@ -1,3 +1,4 @@
+import { buildMarketDaoSyncPayload, type MarketDaoSyncPayload } from './worldBridge'
 import { SAVE_KEY } from '../../saveKey'
 import { saveSession } from '../../store/saveSession'
 import { useWorldStore } from '../../store/worldStore'
@@ -9,7 +10,7 @@ import type { GameState } from '../../types/game'
 type World = ReturnType<typeof useWorldStore.getState>
 type Reply<Book> = { ok: true; book: Book } | { ok: false; error: string }
 
-const stale = '卷中已是另一刻，请离席再来。'
+const stale = '存档已更新，请重新进入。'
 const blocked = '暂时护不住这册书，可先演练。'
 const fail = (error: string) => ({ ok: false as const, error })
 
@@ -92,7 +93,7 @@ function serialized<Book>(f: () => Reply<Book>) {
 export function marketPort<Run, Book extends { owner: string }, Action extends { type: string }>(
   replay: (page: Page) => Run | null,
   describeBook: (s: GameState, page: Page, run: Run | null, error?: string) => Book,
-  progress: (s: GameState, page: Page, action: Action) => { run: Run | null; gift?: Gift } | null,
+  progress: (s: GameState, page: Page, action: Action) => { run: Run | null; gift?: Gift; sync?: boolean } | null,
 ) {
   const tickets = new WeakMap<Book, { raw: string | null; owner: string; epoch: number }>()
 
@@ -111,7 +112,7 @@ export function marketPort<Run, Book extends { owner: string }, Action extends {
       if (s.saveStatus !== 'ready') return describeBook(s, page, replay(page), stale)
       return view(s, page, replay(page), raw)
     } catch {
-      return describeBook(s, blank(identity(s, null)), null, '商册字迹漫漶，先入演练罢。')
+      return describeBook(s, blank(identity(s, null)), null, '商册校验失败，暂时只能演练。')
     }
   }
 
@@ -122,7 +123,7 @@ export function marketPort<Run, Book extends { owner: string }, Action extends {
     const { page, raw } = read(s)
     if (ticket.raw !== raw || ticket.owner !== JSON.stringify(page.owner)) return fail(stale)
     const next = progress(s, page, action)
-    if (!next) return fail('此时不能这样落笔。')
+    if (!next) return fail('当前操作无效，请重新选择。')
     page.revision++
     if (!Number.isSafeInteger(page.revision)) return fail(blocked)
     let main = saveSession.original()
@@ -143,6 +144,16 @@ export function marketPort<Run, Book extends { owner: string }, Action extends {
       if (!put(packed)) return fail(blocked)
     }
     if (!packed) return fail('请重开商册，以行囊所见为准。')
+    if (next.sync && page.conquests) {
+      // The book is durable. A missing or interrupted consumer can catch up
+      // from the same milestone IDs on the next settlement.
+      const payload = buildMarketDaoSyncPayload(page)
+      try {
+        (s as { syncMarketDaoProgress?: (p: MarketDaoSyncPayload) => void }).syncMarketDaoProgress?.(payload)
+      } catch {
+        return fail('商册已保存，主存档同步失败。下次结算会补发。')
+      }
+    }
     return { ok: true, book: view(useWorldStore.getState(), page, next.run, packed) }
   }
 

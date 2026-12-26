@@ -1,3 +1,5 @@
+import { hidden, isV3 } from './pokerV3Types.ts'
+import { repeatCount, v3Effect } from './pokerV3Score.ts'
 import { baseValues, cardValue, schools } from '../../data/marketDao/poker.ts'
 import { factor, growMoon, voices } from './pokerEffects.ts'
 import { rankHand } from './pokerRank.ts'
@@ -6,9 +8,8 @@ import type { Beat, Card, School, Score, Session } from './pokerTypes.ts'
 export { relicBadge } from './pokerEffects.ts'
 export { rankHand } from './pokerRank.ts'
 
-export const maxShelf = (s: Session) => s.rules.some(r => r.id === 'narrow') ? 4 : 5
-// Unlike sealed antiques, a spirit card's rank and suit are never concealed.
-export const isHidden = (_s: Session, _g: Card) => false
+export const maxShelf = (s: Session) => isV3(s) && s.challenge === 12 ? 2 : s.rules.some(r => r.id === 'narrow') ? 4 : 5
+export const isHidden = (s: Session, g: Card) => hidden(s, g.id)
 
 export function schoolOf(s: Session): School {
   const counts = schools.map(school => s.relics.filter(r => r.id !== 'mirror' && r.school === school).length)
@@ -67,12 +68,15 @@ export function appraise(s: Session, ids: string[], timeline = true): Score {
     if (!card) return empty()
     shelf.push(card)
   }
+  const modern = isV3(s) ? s : undefined
+  if (modern?.forced && !ids.includes(modern.forced)) return empty()
   const active = voices(s)
   const count = (id: string) => active.reduce((n, r) => n + Number(r.id === id), 0)
   const rule = (id: string) => s.rules.some(r => r.id === id)
   const { pattern, scoring: members } = rankHand(shelf, {
-    twin: !!count('twin'), compass: !!count('compass'), dice: !!count('dice'),
+    rainbow: !!count('rainbow'), twin: !!count('twin'), compass: !!count('compass'), dice: !!count('dice'),
   })
+  if (modern && rule('unique') && modern.used.includes(pattern)) return empty()
   const scoring = count('black') ? shelf : members
   const held = s.hand.filter(c => !ids.includes(c.id))
   const devour = s.hits === 0 ? Math.min(Number(!!count('moon')), Math.max(0, s.stock.length - 12), held.length) : 0
@@ -82,9 +86,11 @@ export function appraise(s: Session, ids: string[], timeline = true): Score {
   const level = s.levels[pattern] ?? 0
   let base = price + 25 * level
   let ticks = (gaze + 2 * level) * UNIT
+  if (modern?.deck === 'allin') ticks = multiply(ticks, 220)
+  if (modern) ticks += modern.tribute * UNIT
   const add = (inc: number) => { base = safeAdd(base, inc) }
-  const gazeUp = (inc: number) => { ticks = safeAdd(ticks, inc * UNIT) }
-  const times = (percent: number) => { ticks = multiply(ticks, percent) }
+  const gazeUp = (inc: number) => { ticks = modern ? ticks + inc * UNIT : safeAdd(ticks, inc * UNIT) }
+  const times = (percent: number) => { ticks = modern ? Math.min(1e304, Math.round(ticks * percent / 100)) : multiply(ticks, percent) }
   const beats: Beat[] = []
   const record = (kind: Beat['kind'], index: number, label: string, echo?: number) => {
     if (timeline) beats.push({ kind, index, label, base, eye: ticks / UNIT, ...(echo === undefined ? {} : { echo }) })
@@ -97,12 +103,18 @@ export function appraise(s: Session, ids: string[], timeline = true): Score {
     const i = shelf.indexOf(c)
     const blocked = (rule('first') && i === 0) || (rule('court') && c.rank >= 11) ||
       (rule('red') && c.suit === '赤丹') || (rule('odd') && c.rank % 2 === 0)
-    const repeats = 1 + Number(c.seal === '血契红印' && !rule('redseal')) +
+    const repeats = 1 + (modern ? repeatCount(modern, count, c, c === scoring[0], pattern) : 0) + Number(c.seal === '血契红印' && !rule('redseal')) +
       (c === scoring[0] ? 2 * phoenix : 0) + (c.rank >= 11 ? bird : 0) + (c.rank === 13 ? 2 * axe : 0)
-    const crack = c.finish === '鎏金' && s.stock.length - devour - shattered.length > 12 && cracks(s, c.id)
+    const crack = c.finish === '鎏金' && s.stock.length - devour - shattered.length > (modern?.challenge === 1 ? 0 : 12) && cracks(s, c.id)
     if (crack) shattered.push(c.id)
     for (let j = 0; j < repeats; j++) {
       if (!blocked) add(cardValue(c))
+      if (modern) {
+        gazeUp(count('star') * 8 + (c.rank === 12 ? count('empress') * 6 : 0))
+        if (c.rank === 1) add(count('ace') * 60)
+        if (c.rank >= 2 && c.rank <= 5) add(count('dust') * 35)
+        if (c.finish === '鎏金') for (let k = 0; k < count('crystal'); k++) times(150)
+      }
       if (c.finish === '点翠') gazeUp(8)
       if (c.finish === '鎏金') times(150)
       if (timeline) {
@@ -158,7 +170,7 @@ export function appraise(s: Session, ids: string[], timeline = true): Score {
       case 'bowl': each(held, c => c.finish === '灵石', 200); break
       case 'incense': if (held.some(c => held.filter(h => h.suit === c.suit).length >= 3)) times(300); break
       case 'thunder': each(shelf, c => !!(c.finish || c.seal), 140); break
-      case 'brush': each(shelf, c => c.seal === '血契红印', 200); break
+      case 'brush': each(shelf, c => c.seal === '血契红印' || modern?.deck === 'blood' && !s.hits && c === scoring[0], 200); break
       case 'chime': if (s.opened >= 2) times(400); break
       case 'hook': if (s.curses > 0) times(400); break
       case 'fish': if (shelf.length === 2 && pattern === '对子') times(400); break
@@ -166,11 +178,13 @@ export function appraise(s: Session, ids: string[], timeline = true): Score {
       case 'host': if (s.relics.length === 5) times(300); break
       case 'lantern': if (scoring.length >= 2 && scoring.every(c => !!c.finish)) times(500); break
       case 'tide': if (s.hammers === 1) times(500); break
+      default: if (modern) v3Effect(modern, id, source, pattern, scoring, held, shelf, times, add)
       // The remaining voices already changed the hand, card or held-card phase.
     }
     if (timeline) {
       const name = relics[i].name
-      const label = !id ? name + (i === 4 && rule('mute') ? ' · 禁鸣' : ' · 空照')
+      const silent = modern && (modern.muted === i || modern.relics[i].fragile === 0)
+      const label = silent ? name + ' · 失效' : !id ? name + (i === 4 && rule('mute') ? ' · 禁鸣' : ' · 空照')
         : i === source ? name : name + '照' + r.name
       const cargo = beforeBase !== base ? ' +' + (base - beforeBase) + '底' : ''
       const eye = beforeTicks === ticks ? '' : id === 'moon' || id === 'wine'
@@ -180,6 +194,7 @@ export function appraise(s: Session, ids: string[], timeline = true): Score {
   }
   for (const law of s.rules) {
     switch (law.id) {
+      case 'even': if (ids.length % 2) times(50); break
       case 'red': if (scoring.some(c => c.suit === '青阵')) times(150); break
       case 'odd': if (scoring.every(c => c.rank % 2 === 1)) times(200); break
       case 'single': if (shelf.length === 1) times(300); else if (shelf.length === 5) times(70); break
@@ -189,7 +204,15 @@ export function appraise(s: Session, ids: string[], timeline = true): Score {
     }
     record('rule', -1, law.name)
   }
-  const total = totalOf(base, ticks)
+  if (modern?.challenge === 11 && shades(shelf.filter(c => c.finish !== '万象')) + shelf.filter(c => c.finish === '万象').length < 3) {
+    times(0)
+    record('rule', -1, '不足3色，得0分')
+  }
+  if (modern?.challenge === 18 && s.silver > 10) {
+    times(50)
+    record('rule', -1, '超过10两，倍率减半')
+  }
+  const total = modern ? Math.min(1e300, Math.floor(base * ticks / UNIT)) : totalOf(base, ticks)
   record('total', -1, '落槌')
   return {
     pattern, base, eye: ticks / UNIT, total, beats,

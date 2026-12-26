@@ -1,0 +1,126 @@
+.v3-hall {
+  position: relative;
+  margin: auto;
+  width: min(94%, 60rem);
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: clamp(6px, 1.6dvh, 18px);
+  padding: max(12px, env(safe-area-inset-top)) 0 max(14px, env(safe-area-inset-bottom));
+}
+.v3-hall :is(header, footer, h2), .v3-contract {
+  display: flex; justify-content: space-between; gap: .5rem; align-items: center;
+}
+.v3-hall h1 { font-size: clamp(1.3rem, 3vw, 2.2rem); letter-spacing: .12em; color: var(--ad-gold); }
+.v3-hall h2 { color: var(--ad-gold); font-size: 1.1rem; margin-block: .45rem; }
+.v3-hall h2 :is(button,small), .v3-hall footer > button:first-child:not(.ad-gilded) {
+  color: var(--ad-jade); font-size: .93rem; font-weight: 500;
+}
+.v3-hall nav, .v3-filters { display: flex; background: #031214b0; border-block: 1px solid #e9bb6d50; }
+.v3-hall nav button, .v3-filters button { flex: 1; padding: .3rem; }
+.v3-filters { flex-wrap: wrap; }
+.v3-filters button { flex-basis: 6rem; font-size: .9rem; }
+.v3-paper, .v3-road { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: .3rem 1.3rem 1rem;
+  background: linear-gradient(120deg,#091818de,#171710c9); border-radius: 12px; }
+.v3-grid, .v3-list, .v3-stamps { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .55rem; }
+.v3-grid button, .v3-list > *, .v3-contract button, .v3-stamps span {
+  border: 1px solid #b59b624f; border-radius: 8px; background: #101d1bc9; padding: .55rem .7rem;
+}
+.v3-grid:not(.v3-bets) button { display: grid; grid-template-columns: 32% 1fr; align-items: center; }
+.v3-icon { display:block; width: 100%; height: 3.6rem; grid-row: 1/3; }
+.v3-grid small, .v3-caption, .v3-stamps [data-won=true] { color: var(--ad-jade); }
+.v3-stamps span { font-size: .8rem; text-align: center; padding: .2rem; }
+.v3-stamps [data-won=true] { border-color: #ce7956; background: #6b251946; }
+.v3-hall .v3-caption { padding: .85rem 0; }
+.v3-caption strong { color: #ffb38d; }
+.v3-bets { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.v3-list { grid-template-columns: repeat(2,minmax(0,1fr)); padding-top: .7rem; }
+.v3-list > * { display: flex; gap: .6rem; align-items: center; text-align: left; }
+.v3-list button { display: block; }
+.v3-list b, .v3-road b { color: var(--ad-jade); }
+.v3-list p, .v3-road p { font-size: .94rem; line-height: 1.6; padding-top: .3rem; }
+.v3-list .v3-icon { width: 3.6rem; flex-shrink: 0; }
+.v3-hall button[aria-pressed=true], .v3-road article[data-current=true] {
+  background: linear-gradient(140deg, #76582761, #272012bf);
+  color: #ffe3a4; box-shadow: inset 0 0 0 1px #f9c668, inset 0 0 22px #bc802927; border-radius: 8px;
+}
+.v3-hall button:disabled, .v3-contract button:disabled { opacity: .58; }
+.v3-map { grid-template-rows: auto auto minmax(0, 1fr) auto auto; max-height: 46rem; }
+.v3-map > p { text-align: center; color: var(--ad-jade); }
+.v3-road { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem; padding: 1rem; }
+.v3-road article { padding: 1rem; border: 1px solid #d1c09048; border-radius: 10px; text-align: center; }
+.v3-road article[data-past=true] { opacity: .6; }
+.v3-road h2 { justify-content: center; }
+.v3-road .v3-icon { height: clamp(5rem, 18dvh, 11rem); }
+.v3-road strong { font-size: 1.4rem; color: #ffe2a0; }
+.v3-road p { margin-top: .7rem; }
+.v3-contract { width: min(94%, 38rem); }
+.v3-contract button { color: var(--ad-jade); }
+.ad-stage .ad-trade[data-v3=true] { grid-template-rows: 9% 13% auto auto minmax(0,1fr) 11%; gap: .3rem; }
+.ad-trade[data-v3=true] .ad-shopword h2 { font-size: 1.5rem; }
+.ad-trade[data-v3=true] .ad-shopword p { margin-top: .35rem; }
+.ad-trade[data-v3=true] .ad-offers { overflow: auto; overscroll-behavior: contain; justify-content: safe center; }
+.ad-trade[data-v3=true] .ad-offers button { flex-shrink: 0; min-width: 10rem; }
+.ad-trade[data-v3=true] .ad-pocket { overflow-x: auto; justify-content: safe center; }
+.ad-trade[data-v3=true] .ad-pocket .ad-spell { flex: 0 0 8rem; }
+.ad-play .v3-seats, .v3-spells { overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; }
+.ad-play .v3-seats .ad-relic { touch-action: pan-x; }
+.v3-seats [data-growth] { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.ad-play .v3-spells { grid-column: 1; grid-row: 4; width: 100%; height: 100%; display: flex; }
+.ad-stage .v3-spells .ad-spell { flex: 1 0 48%; min-width: 72px; padding: 0; }
+.ad-play:has(.v3-spells) .ad-shelf { grid-column: 2/4; width: 85%; }
+.ad-stage .v3-seats::before { inset-inline: 0; }
+.ad-stage .ad-hand[data-count="9"] { grid-template-columns: repeat(9,minmax(0,1fr)); }
+.ad-stage .ad-hand[data-count="10"] { grid-template-columns: repeat(10,minmax(0,1fr)); }
+.ad-stage .ad-hand[data-count="11"] { grid-template-columns: repeat(11,minmax(0,1fr)); }
+dialog.ad-stage button { min-height: 44px; min-width: 44px; }
+@media (max-width: 760px) {
+  .v3-hall { gap: 6px; }
+  .v3-hall nav button, .v3-hall h2 small { font-size: .84rem; }
+  .v3-hall nav button:last-child { flex: 1.45; }
+  .v3-hall h1 { letter-spacing: .02em; font-size: 1.16rem; }
+  .v3-paper, .v3-road { padding: .5rem; }
+  .v3-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .35rem; }
+  .v3-grid button { padding: .32rem .15rem; font-size: .91rem; }
+  .v3-grid .v3-icon { height: 2.9rem; }
+  .v3-bets { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .v3-list, .v3-road { grid-template-columns: 1fr; gap: .5rem; }
+  .v3-road article { display: grid; grid-template-columns: 20% 1fr; gap: .5rem; align-items: center; padding: .65rem; text-align: left; }
+  .v3-road .v3-icon { height: 4.5rem; grid-row: auto; }
+  .v3-road h2 { margin: 0; justify-content: start; }
+  .v3-road p { margin-top: .1rem; font-size: .87rem; }
+  .v3-hall :is(footer,h2) button, .v3-caption, .v3-map > p, .v3-contract button { font-size: .87rem; }
+  .v3-contract button { padding: .3rem; }
+  .ad-stage .ad-play:has(.v3-spells) .ad-shelf { grid-column: 1/-1; width: 96%; }
+  .ad-play .v3-spells { grid-row: 5; grid-column: 1/3; }
+  .ad-stage .ad-play .v3-spells .ad-spell { min-width: 96px; }
+  .ad-play:has(.v3-spells) .ad-sort { grid-column: 3; }
+  .ad-play:has(.v3-spells) .ad-watch b { font-size: .82rem; }
+  .ad-play:has(.v3-spells) .ad-relic b { font-size: .78rem; letter-spacing: 0; }
+  .ad-stage .ad-hand:is([data-count="9"],[data-count="10"]) { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .ad-stage .ad-hand[data-count="11"] { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .ad-trade[data-v3=true] .ad-shopword p { font-size: .84rem; }
+  .ad-trade[data-v3=true] .ad-offers button { min-height: 6.3rem; }
+  .ad-stage .ad-trade[data-v3=true] .ad-edge strong { font-size: .83rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.ad-stage *, dialog.ad-stage *::before, dialog.ad-stage *::after { transition: none; animation: none; }
+}
+@media (min-width: 761px) {
+  .ad-trade[data-v3=true] .ad-offers button { width: calc(20% - 1.1rem); min-width: 8rem; }
+  .ad-trade[data-v3=true] .ad-offers button small { line-height: 1.45; }
+  .ad-play .v3-spells { grid-column: 1/-1; display: grid; grid-template-columns: repeat(2,1fr); pointer-events: none; }
+  .ad-stage .ad-play .v3-spells .ad-spell { grid-row: 1; grid-column: auto; pointer-events: auto; width: 35%; justify-self: start; }
+  .ad-stage .ad-play .v3-spells .ad-spell:nth-child(2) { justify-self: end; }
+  .ad-play:has(.v3-spells) .ad-shelf { grid-column: 2; width: 100%; }
+  .ad-play .v3-spells:has([data-spell="2"]) { grid-column: 1; display: flex; flex-wrap: wrap; pointer-events: auto; overflow-y: auto; }
+  .ad-stage .ad-play .v3-spells:has([data-spell="2"]) .ad-spell { height: 50%; }
+  .ad-play:has(.v3-spells [data-spell="2"]) .ad-shelf { grid-column: 2/4; width: 85%; }
+}
+.ad-stage .v3-seats .ad-relic[data-over=true] { outline: 1px solid var(--ad-gold); border-radius: 10px; }
+.ad-stage .v3-seats .ad-relic { touch-action: none; }
+@media (max-width: 760px) {
+  .ad-stage .v3-seats:has(:nth-child(6)) .ad-relic { touch-action: pan-x; }
+}
+/* The desktop spell row spans the shelf. Its modal must still accept pointer input. */
+.v3-spells .ad-sheet, .v3-spells .ad-sheet::backdrop { pointer-events: auto; }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { treasureOrigin } from '../../../data/marketDao/legacyTreasures'
+import { hasRule, hidden, isV3, spellLimit } from '../../../engine/marketDao/pokerV3Types'
 import { sortCards, suits } from '../../../data/marketDao/poker'
 import { castSpell } from '../../../engine/marketDao/magic'
 import { appraise } from '../../../engine/marketDao/pokerScore'
@@ -32,20 +32,20 @@ function CastSheet({ slot, run, lesson, selected = [], send, blocked, close }: M
   const action: Cast = { type: 'cast', ids, slot, ...(suit && { suit }), ...(choice && { choice }) }
   const after = castSpell(run, action)
   const allow = after !== run && (!lesson || (ids.length === 1 && ids[0] === lesson.odd && suit === lesson.suit))
-  const next = spell.id !== 'destroy' && after !== run && selected.length && selected.every(id => after.hand.some(c => c.id === id))
+  const next = !ids.some(id => hidden(run, id)) && !selected.some(id => hidden(run, id)) && spell.id !== 'destroy' && after !== run && selected.length && selected.every(id => after.hand.some(c => c.id === id))
     ? appraise(after, selected) : null
   const odd = cards.find(c => c.id === lesson?.odd)
   const status = lesson && odd && !allow ? '选中' + cardName(odd) + '，改成' + lesson.suit + '。' :
     ids.length < spell.min ? '还请挑 ' + (spell.min - ids.length) + ' 张。' :
       spell.choice === 'suit' && !suit ? '选个花色。' : spell.choice === 'gold' && !choice ? '选一种手艺。' :
-        !allow ? spell.id === 'revive' ? '须在本更落槌后、过关前使用。' :
+        !allow ? spell.id === 'revive' ? '须在本市落槌后、过关前使用。' :
           spell.id === 'swap' ? '回案再用。' : spell.id === 'destroy' ? '须留足十二张。' : '此刻施术无效。' :
           spell.id === 'revive' ? '余 ' + after.hammers + ' 槌 · 复刻' + cardName(after.stock.at(-1)!) :
-          spell.id === 'swap' ? '本更还能换 ' + after.swaps + ' 次。' :
+          spell.id === 'swap' ? '本市还能换 ' + after.swaps + ' 次。' :
           spell.id === 'silver' ? run.silver + ' 两 → ' + after.silver + ' 两' :
           next ? '施术后 · ' + next.pattern + '　估 ' + next.total :
             spell.id === 'destroy' ? '焚毁后，今夜还剩 ' + after.stock.length + ' 张。' :
-              ids.map(id => after.stock.find(c => c.id === id)).filter(c => !!c).map(cardLabel).join('、')
+              ids.some(id => hidden(run, id)) ? '暗牌修改后，出牌时揭晓' : ids.map(id => after.stock.find(c => c.id === id)).filter(c => !!c).map(cardLabel).join('、')
   function toggle(id: string) {
     const rest = ids.filter(i => i !== id)
     if (ids.includes(id)) pick(rest)
@@ -62,15 +62,15 @@ function CastSheet({ slot, run, lesson, selected = [], send, blocked, close }: M
   return <AppraisalSheet title={spell.name + ' · 奇术'} close={close}>
     <div className="ad-cast" data-casting={spell.id}>
       <div className="ad-index"><div><AntiqueSpell spell={spell} /></div>
-        <p>{spell.text}{treasureOrigin(spell.art) && <small>{treasureOrigin(spell.art)}</small>}</p></div>
+        <p>{spell.text}</p></div>
       {!!spell.max && <div className="ad-targets" data-local-scroll data-full={shop}>
         {cards.map(card => {
           const held = ids.includes(card.id)
-          return <button type="button" key={card.id} data-target={card.id} data-suit={card.suit}
-            data-rank={card.rank} aria-label={cardLabel(card)} aria-pressed={held}
+          return <button type="button" key={card.id} data-target={card.id} data-suit={hidden(run, card.id) ? undefined : card.suit}
+            data-rank={hidden(run, card.id) ? undefined : card.rank} aria-label={hidden(run, card.id) ? '暗牌' : cardLabel(card)} aria-pressed={held}
             data-practice-target={lesson?.odd === card.id || undefined} {...tap(() => toggle(card.id))}
             disabled={blocked || (!!lesson && lesson.odd !== card.id) || (!held && spell.max > 1 && ids.length >= spell.max)}>
-            <SpiritCard card={card} />
+            <SpiritCard card={card} hidden={hidden(run, card.id)} />
           </button>
         })}
       </div>}
@@ -81,7 +81,7 @@ function CastSheet({ slot, run, lesson, selected = [], send, blocked, close }: M
       {spell.choice === 'gold' && <div className="ad-choices">
         {(['鎏金', '血契红印'] as const).map(t => <button type="button" key={t}
           data-choice={t} aria-pressed={choice === t} {...tap(() => change(t))}>{t}
-          <small>{t === '鎏金' ? '眼力 ×1.5 · 可能碎裂' : '计分时再响一次'}</small></button>)}
+          <small>{t === '鎏金' ? '倍率 ×1.5 · 可能碎裂' : '计分时再响一次'}</small></button>)}
       </div>}
       {status && <p role="status">{status}</p>}
       <div className="ad-row">
@@ -100,9 +100,9 @@ export function MagicSeats(props: MagicProps) {
   // Open only on a completed click. A touch-up opens the native dialog
   // before Chromium retargets its click, accidentally selecting a card.
   return <>
-    {[0, 1].map(i => {
+    {Array.from({ length: spellLimit(run) }, (_, i) => {
       const spell = run.spells[i]
-      const locked = blocked || (!!lesson && (lesson.step !== 4 || lesson.gilded || spell?.id !== 'recolor'))
+      const locked = blocked || isV3(run) && hasRule(run, 'lock') || (!!lesson && (lesson.step !== 4 || lesson.gilded || spell?.id !== 'recolor'))
       return spell ? <button type="button" key={i} className="ad-spell" data-spell={i} data-spell-id={spell.id}
         disabled={locked} aria-label={spell.name + '，' + spell.text} onClick={() => choose(i)}>
         <span><AntiqueSpell spell={spell} /></span><b>{spell.name}</b>

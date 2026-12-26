@@ -1,3 +1,4 @@
+import { isV3 } from './pokerV3Types.ts'
 import type { Card, Relic, Session } from './pokerTypes.ts'
 
 interface Voice {
@@ -8,11 +9,12 @@ interface Voice {
 }
 export function voices(s: Session): Voice[] {
   const seats = s.relics
-  const end = Math.min(seats.length, s.rules.some(r => r.id === 'mute') ? 4 : 5)
+  const mute = s.rules.some(r => r.id === 'mute')
+  const blocked = (i: number) => i === 4 && mute || isV3(s) && (i === s.muted || s.relics[i].fragile === 0)
   return seats.map((_, index) => {
     let source = index, seen = 0
     let echo: number | undefined
-    while (source < end && (seen & (1 << source)) === 0) {
+    while (source < seats.length && !blocked(source) && (seen & (1 << source)) === 0) {
       seen |= 1 << source
       const id = seats[source].id
       if (id !== 'mirror' && id !== 'shell') return { id, source, echo }

@@ -1,3 +1,4 @@
+import { spellLimit, hasRule, isV3 } from './pokerV3Types.ts'
 import { spells } from '../../data/marketDao/magic.ts'
 import { cardValue, sortCards, suits } from '../../data/marketDao/poker.ts'
 import type { Card, Cast, Session, Spell } from './pokerTypes.ts'
@@ -86,7 +87,9 @@ function apply(s: Session, id: string, targets: Card[], a: Cast): Session {
  * seat growth and drawing replacements are settled together by the session. */
 export function castSpell(s: Session, a: Cast): Session {
   if (s.phase !== 'play' && s.phase !== 'shop') return s
-  if (a.type !== 'cast' || !Number.isInteger(a.slot) || a.slot < 0 || a.slot >= 2) return s
+  if (a.type !== 'cast' || !Number.isInteger(a.slot) || a.slot < 0 || a.slot >= spellLimit(s)) return s
+  if (isV3(s) && s.phase === 'play' && (s.choosing || hasRule(s, 'lock') ||
+      (s.forced && s.spells[a.slot]?.id === 'destroy' && a.ids.includes(s.forced)))) return s
   const item = s.spells[a.slot]
   const spell = item && spells.find(sp => sp.id === item.id)
   if (!spell || !validChoice(spell, a) || !Array.isArray(a.ids) ||

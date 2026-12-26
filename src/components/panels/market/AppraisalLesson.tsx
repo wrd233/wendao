@@ -5,7 +5,7 @@ import { valueOf } from './AppraisalTable'
 import { cardName } from './SpiritCard'
 
 const targets = ['.ad-hand', '[data-hammer]', '[data-relic]', '[data-spell-id="recolor"]']
-const lessons = ['五张同色', '落槌听价', '铜镜借光', '一诏成顺']
+const lessons = ['五张同色', '落槌听价', '铜镜借光', '改色成顺']
 interface Hole { left: number; top: number; width: number; height: number; below: boolean }
 
 export function AppraisalLesson({ lesson, count, next, done, preview, active }: {
@@ -37,8 +37,8 @@ export function AppraisalLesson({ lesson, count, next, done, preview, active }: 
   const detail = [
     <>挑齐五张{suit}，认准丹珠印。<br/>不必连号。已选 {count}／5。</>,
     <>同花成了！请落槌听价。<br/>灵牌先响，秘器再从左到右接力。</>,
-    improved ? <>同一手牌，铜镜照出右边的望舒环。<br/>眼力乘三，再乘三。</> :
-      <>按住照妖铜镜，拖到望舒环左边。<br/>借三倍眼力，也可轻点铜镜移位。</>,
+    improved ? <>同一手牌，铜镜照出右边的望舒环。<br/>倍率乘三，再乘三。</> :
+      <>按住照妖铜镜，拖到望舒环左边。<br/>借三倍倍率，也可轻点铜镜移位。</>,
     gilded ? <>五张连号，一色贯通。<br/>下次只差一色时，就请法宝出手。</> :
       <>这手顺子只差一色。<br/>点赦魂诏，把{odd ? cardName(odd) : '异色牌'}改成{suit}。</>,
   ]
@@ -49,11 +49,11 @@ export function AppraisalLesson({ lesson, count, next, done, preview, active }: 
         { bottom: innerHeight - hole.top + 15 }}>
         <strong>演练 {step}／4　{lessons[step - 1]}</strong>
         <p>{detail[step - 1]}</p>
-        {step < 3 && count > 0 && <b>{preview.pattern}　货底 {preview.base} × 眼力 {preview.eye}</b>}
+        {step < 3 && count > 0 && <b>{preview.pattern}　底分 {preview.base} × 倍率 {preview.eye}</b>}
         {step === 3 && <b>{valueOf(before)}{improved && ' → ' + valueOf(preview.total)}</b>}
         {step === 4 && <b>{preview.pattern}　{valueOf(preview.total)}</b>}
         {step === 3 && improved && <button data-next-step onClick={next}>下一步</button>}
-        {gilded && <button data-finish-step onClick={done}>演练收笔</button>}
+        {gilded && <button data-finish-step onClick={done}>完成演练</button>}
       </section>
     </>}
     {/* A native click, never a touch-end that could fall through to the scene. */}

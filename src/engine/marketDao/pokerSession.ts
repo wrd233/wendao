@@ -18,14 +18,14 @@ const valid = (i: number, length: number) => Number.isInteger(i) && i >= 0 && i 
 
 /** Stable independent streams. A preview, seat move or sort cannot reroll
  * the next hand, stalls, curse, purple seal, or fortune of a blood box. */
-function stream(seed: number, watch: number, channel: number) {
+export function stream(seed: number, watch: number, channel: number) {
   let x = seed ^ Math.imul(watch, 0x9e3779b9) ^ Math.imul(channel, 0x85ebca6b)
   x = Math.imul(x ^ (x >>> 16), 0x7feb352d)
   x = Math.imul(x ^ (x >>> 15), 0x846ca68b)
   return seededRandom(x ^ (x >>> 16))
 }
 
-function shuffle<T>(items: readonly T[], random: () => number) {
+export function shuffle<T>(items: readonly T[], random: () => number) {
   const deck = [...items]
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1))
@@ -34,7 +34,7 @@ function shuffle<T>(items: readonly T[], random: () => number) {
   return deck
 }
 
-function lookup(stock: Card[], ids: string[]) {
+export function lookup(stock: Card[], ids: string[]) {
   const byId = new Map(stock.map(c => [c.id, c]))
   return ids.flatMap(id => byId.get(id) ?? [])
 }
@@ -69,9 +69,9 @@ export function newSession(seed: number, difficulty: Difficulty, unlocked: strin
 
 /** Preserve the held cards. If the prepared draw is exhausted, recycle
  * older discards before the cards just played. No duplicate physical IDs. */
-function refill(s: Session, justPlayed: string[] = []): Session {
+export function refill(s: Session, justPlayed: string[] = [], size = HAND): Session {
   const reserve = [...s.reserve]
-  const need = HAND - s.hand.length
+  const need = Math.max(0, size - s.hand.length)
   if (reserve.length < need) {
     const used = new Set([...s.hand.map(c => c.id), ...reserve])
     const rest = s.stock.filter(c => !used.has(c.id))
@@ -147,7 +147,7 @@ function swap(s: Session, ids: string[]): Session {
   return refill({ ...s, hand, swaps: s.swaps - 1, relics, spells: pocket }, chosen)
 }
 
-function equip<T>(seats: T[], item: T, max: number, replace?: number): T[] | undefined {
+export function equip<T>(seats: T[], item: T, max: number, replace?: number): T[] | undefined {
   if (replace !== undefined && !valid(replace, seats.length)) return
   if (seats.length < max) return [...seats, item]
   if (replace === undefined) return
@@ -174,10 +174,10 @@ function resolveBox(s: Session, open: boolean, replace?: number): Session {
 export const priceCraft = (craft: Craft) => price[craft]
 export const priceRaise = (s: Session, p: Pattern) => raiseCost + (s.levels[p] ?? 0)
 
-function craft(s: Session, id: string, craft: Craft): Session {
+export function craft(s: Session, id: string, craft: Craft, cost = price[craft]): Session {
   const card = s.stock.find(c => c.id === id)
-  if (!card || !crafts.includes(craft) || s.silver < price[craft]) return s
-  const paid = { ...s, silver: s.silver - price[craft] }
+  if (!card || !crafts.includes(craft) || s.silver < cost) return s
+  const paid = { ...s, silver: s.silver - cost }
   const other = s.reservedCraft.filter(key => key !== id)
   if (craft === '熔毁去杂') {
     if (s.stock.length <= MIN_STOCK) return s

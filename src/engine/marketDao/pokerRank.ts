@@ -1,7 +1,7 @@
 import { cardValue } from '../../data/marketDao/poker.ts'
 import type { Card, Pattern, Suit } from './pokerTypes.ts'
 
-export interface RankRules { twin?: boolean; compass?: boolean; dice?: boolean; black?: boolean }
+export interface RankRules { rainbow?: boolean; twin?: boolean; compass?: boolean; dice?: boolean; black?: boolean }
 interface Verdict { pattern: Pattern; scoring: Card[] }
 const colors: Record<Suit, number> = { 赤丹: 0, 鎏剑: 1, 青阵: 2, 幽符: 3 }
 
@@ -29,7 +29,7 @@ function consecutive(cards: Card[], dice: boolean) {
 }
 
 function line(cards: Card[], rules: RankRules) {
-  const flush = sameSuit(cards, !!rules.twin)
+  const flush = rules.rainbow || sameSuit(cards, !!rules.twin)
   const straight = consecutive(cards, !!rules.dice)
   return straight ? flush ? 3 : 1 : flush ? 2 : 0
 }
@@ -52,7 +52,7 @@ export function rankHand(cards: Card[], rules: RankRules = {}): Verdict {
     if (size === 5) return { pattern: '五条', scoring: cards }
   }
   if (three && pairs === 2) {
-    return { pattern: sameSuit(cards, !!rules.twin) ? '同花葫芦' : '葫芦', scoring: cards }
+    return { pattern: rules.rainbow || sameSuit(cards, !!rules.twin) ? '同花葫芦' : '葫芦', scoring: cards }
   }
   const kept = (fn: (card: Card) => boolean) => rules.black ? cards : cards.filter(fn)
   if (four) return { pattern: '四条', scoring: kept(c => c.rank === four) }

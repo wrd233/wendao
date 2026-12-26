@@ -28,7 +28,7 @@ export function AppraisalSheet({ title, close, children }: {
     onPointerCancel={() => { shade.current = false }}
     onClick={e => { if (shade.current && e.currentTarget === e.target) close() }}>
     <div>
-      <header><strong>{title}</strong><button onClick={close}>收起</button></header>
+      <header><strong>{title}</strong><button type="button" aria-label="收起" onClick={close}>收起</button></header>
       <div data-local-scroll className="ad-paper">{children}</div>
     </div>
   </dialog>

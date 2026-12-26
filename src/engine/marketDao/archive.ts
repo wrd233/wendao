@@ -1,9 +1,11 @@
+import { validConquests, validV3Night, type V3Night } from './pokerV3Archive.ts'
+import type { Conquests } from './worldBridge.ts'
 import { patterns, relics, schools } from '../../data/marketDao/catalog.ts'
 import { schools as spiritSchools } from '../../data/marketDao/poker.ts'
 import type { Action as SpiritAction, Order, School as SpiritSchool } from './pokerTypes.ts'
-import type { GameState } from '../../types/game'
+import type { GameState } from '../../types/game.ts'
 import { act, newSession } from './session.ts'
-import type { Action, Difficulty, School, Session } from './types'
+import type { Action, Difficulty, School, Session } from './types.ts'
 
 export const marketKey = 'wendao:market-book:v1'
 export const marketTitles = { 1: '一折 · 碗底字', 2: '二折 · 无声槌', 3: '三折 · 过河钱' }
@@ -59,7 +61,9 @@ export interface Page {
   choices: MarketChoices
   // Per realm and venue: three victory purses and one real box, never time-reset.
   paid: Record<number, { wins: number; box: boolean }>
-  night: Night | SpiritNight | null
+  conquests?: Conquests
+  conquestCheck?: number
+  night: Night | SpiritNight | V3Night | null
   pending?: Gift & { imprint: number }
 }
 
@@ -112,6 +116,7 @@ function validOldMoves(v: unknown) {
 }
 
 function validNight(v: unknown) {
+  if (row(v) && v.edition === 'spirit_v3') return validReward(v.reward) && validV3Night(v)
   if (!row(v) || !acts.some(d => d === v.difficulty) || !validLegends(v.unlocked) || !validReward(v.reward)) return false
   if (v.edition === undefined) return validOldMoves(v)
   return v.edition === 'spirit' && (v.school === undefined || spiritSchools.some(name => name === v.school)) &&
@@ -120,7 +125,7 @@ function validNight(v: unknown) {
 
 function validPage(p: Record<string, unknown>): p is Record<string, unknown> & Page {
   const { owner, choices, pending } = p
-  return p.version === 1 && row(owner) && positive(owner.life) && positive(owner.start) && nat(owner.era) &&
+  return validConquests(p) && p.version === 1 && row(owner) && positive(owner.life) && positive(owner.start) && nat(owner.era) &&
     nat(owner.seed, 0xffffffff) && nat(owner.replaced, 0xffffffff) && nat(p.revision) && nat(p.nights, p.revision) &&
     nat(p.wins, p.nights) && nat(p.marks, 27) && nat(p.best) && validLegends(p.collected) &&
     (p.wins ? (school(p.school) || spiritSchools.some(name => name === p.school)) && p.best > 0 : p.school === null && p.best === 0) &&
@@ -129,7 +134,7 @@ function validPage(p: Record<string, unknown>): p is Record<string, unknown> & P
     row(p.paid) && Object.entries(p.paid).every(([k, v]) =>
       nat(+k, 35) && String(+k) === k && row(v) && nat(v.wins, 3) && typeof v.box === 'boolean') &&
     (p.night === null || (p.nights > 0 && validNight(p.night))) &&
-    (pending === undefined || (!!p.night && row(pending) && nat(pending.imprint, 0xffffffff) &&
+    (pending === undefined || (row(p.night) && p.night.edition !== 'spirit_v3' && row(pending) && nat(pending.imprint, 0xffffffff) &&
       nat(pending.stones, 10000) && (pending.curio === null || knownPrize(pending.curio))))
 }
 
@@ -140,17 +145,18 @@ export function blank(owner: Owner): Page {
 
 export function sealPage(page: Page) {
   const content = JSON.stringify(page)
-  if (content.length > maxLength) throw new Error('商册太长，暂不添笔。')
+  if (content.length > (page.night?.edition === 'spirit_v3' ? 1048576 : maxLength)) throw new Error('商册太长，暂不添笔。')
   return JSON.stringify({ ...page, check: stamp(content) })
 }
 
 export function openPage(s: GameState, now: Owner, raw: string | null): Page {
   if (raw === null) return blank(now)
-  if (raw.length > maxLength + 32) throw new Error('商册过长。')
+  if (raw.length > 1048576 + 32) throw new Error('商册过长。')
   const input: unknown = JSON.parse(raw)
   if (!row(input)) throw new Error('商册失页。')
   const { check, ...p } = input
-  if (stamp(JSON.stringify(p)) !== check || !validPage(p)) throw new Error('商册字迹漫漶。')
+  if (stamp(JSON.stringify(p)) !== check || !validPage(p) ||
+      (p.night?.edition !== 'spirit_v3' && raw.length > maxLength + 32)) throw new Error('商册字迹漫漶。')
   const old = p.owner
   const same = old.life === now.life && old.start === now.start && old.era === now.era && old.seed === now.seed
   // A replacement is not a continuation. Importing the same life also

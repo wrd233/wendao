@@ -1,3 +1,4 @@
+import { replayV3 } from './pokerV3Archive.ts'
 import { crafts, patterns, sortCards, suits } from '../../data/marketDao/poker.ts'
 import { maxSpiritMoves, replay as oldReplay, type Page, type SpiritEntry, type SpiritNight } from './archive.ts'
 import { continueNight } from './pokerLegacy.ts'
@@ -37,6 +38,7 @@ function validEntry(item: unknown): item is SpiritEntry {
 export function replay(p: Page): Session | null {
   const n = p.night
   if (!n) return null
+  if (n.edition === 'spirit_v3') return replayV3(p, n)
   if (!n.edition) return continueNight(oldReplay(p)!)
   const seed = (p.owner.seed + Math.imul(p.nights - 1, 0x9e3779b9)) >>> 0
   const prior = n.prior
@@ -61,7 +63,7 @@ export function replay(p: Page): Session | null {
 
 export function play(p: Page, run: Session, action: Action) {
   const n = p.night
-  if (!n || !action) return
+  if (!n || n.edition === 'spirit_v3' || !action) return
   const layout = action.type === 'move' || action.type === 'sort'
   if (!layout && !validEntry(action)) return
   const next = act(run, action)

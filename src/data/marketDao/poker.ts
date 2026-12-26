@@ -38,16 +38,39 @@ export const raiseCost = 3
 export const payout = 8
 export const start = 4
 export const rules: Rule[] = [
-  { id: 'narrow', name: '一席留白', text: '只许摆四张，四条也能压场。' },
-  { id: 'mute', name: '封尾禁鸣', text: '第五席秘器不响，照妖铜镜也照不出。' },
-  { id: 'tithe', name: '夜深价重', text: '头槌眼力只计七成，末槌眼力翻倍。' },
-  { id: 'first', name: '河神借面', text: '打头灵牌不计货底，镀层与印记照常。' },
-  { id: 'single', name: '独钓寒江', text: '只摆一张眼力翻三倍，摆满五张只计七成。' },
-  { id: 'court', name: '尊者退席', text: '杰、凰、尊不添货底，仍能连响。' },
-  { id: 'red', name: '丹火熄尽', text: '赤丹不添货底。计分灵牌中有青阵，眼力乘一点五。' },
-  { id: 'steel', name: '沉铁入江', text: '留手玄铁不再生光，灵石仍可生银。' },
-  { id: 'variety', name: '异色生财', text: '只摆一色眼力减半，摆齐四色眼力翻三倍。' },
-  { id: 'redseal', name: '印泥未干', text: '血契红印不再连响，青灯紫印仍可生宝。' },
-  { id: 'odd', name: '逢双失色', text: '偶数牌不计货底，计分牌皆奇数则眼力翻倍。' },
-  { id: 'empty', name: '散尽千金', text: '存银满十五两眼力减半，不足五两眼力翻倍。' },
+  { id: 'narrow', name: '一席留白', text: '每手最多出4张牌，想打顺子需要无相罗盘。' },
+  { id: 'mute', name: '封尾禁鸣', text: '第5件秘器失效，照妖铜镜也不能复制它。' },
+  { id: 'tithe', name: '夜深价重', text: '首次出牌倍率×0.7。只剩1次时优先按倍率×2算。' },
+  { id: 'first', name: '河神借面', text: '打出的第1张牌不加底分，镀层与印记仍能触发。' },
+  { id: 'single', name: '独钓寒江', text: '只打1张时倍率×3，打满5张时倍率×0.7。' },
+  { id: 'court', name: '尊者退席', text: '杰、凰、尊不加底分，仍能触发重复计分。' },
+  { id: 'red', name: '丹火熄尽', text: '赤丹不加底分。有青阵参与计分时倍率×1.5。' },
+  { id: 'steel', name: '沉铁入江', text: '留手的玄铁牌失效，灵石牌过关仍能赚银两。' },
+  { id: 'variety', name: '异色生财', text: '只打1种花色时倍率减半，打齐4色时倍率×3。' },
+  { id: 'redseal', name: '印泥未干', text: '血契红印不再多响，弃掉紫印牌仍能获得法宝。' },
+  { id: 'odd', name: '逢双失色', text: '偶数牌不加底分，计分牌全是奇数时倍率×2。' },
+  { id: 'empty', name: '散尽千金', text: '存银达到15两时倍率减半，不足5两时倍率×2。' },
 ]
+
+// Keep the first twelve in the historical shuffle. Only V3 samples beyond them.
+export const v3Rules: Rule[] = [...rules,
+  { id: 'tax', name: '过路钱', text: '每次出牌扣掉1两，不够时只扣到0两。' },
+  { id: 'shrink', name: '越换越少', text: '每弃牌1次，本市手牌上限减1，最低留2张。' },
+  { id: 'unique', name: '不收旧货', text: '本市打过的牌型不能再次出牌，换种牌型再打。' },
+  { id: 'veil', name: '黑布遮眼', text: '本市最先摸到的2张牌背面朝上，打出后才揭晓。' },
+  { id: 'even', name: '成双入场', text: '只打1、3或5张牌时，这一手的倍率减半。' },
+  { id: 'poor', name: '免息令', text: '本市过关不发存银利息，底银与余锤奖励照发。' },
+  { id: 'late', name: '赶集', text: '本市减少1次出牌机会，至少保留1次。' },
+  { id: 'lock', name: '封宝令', text: '本市无法使用法宝，过关进商铺后恢复。' },
+  { id: 'giant', name: '紫金鬼王', text: '本市目标分再乘3倍，尽量打出高倍率组合。' },
+  { id: 'silence', name: '封神鬼王', text: '每次出牌随机禁用1件秘器，下一次重新抽。' },
+  { id: 'devour', name: '吞银鬼王', text: '进市扣掉一半存银，每扣1两，本市倍率加1。' },
+  { id: 'fate', name: '逆命鬼王', text: '每手随机翻转1张牌，必须打出，不能弃掉或销毁。' },
+]
+
+export const anteBases = [300, 800, 2000, 5000, 11000, 22000, 40000, 70000, 180000, 650000, 2600000, 12000000, 65000000]
+export function anteBase(ante: number) {
+  if (ante <= anteBases.length) return anteBases[ante - 1]
+  const n = ante - anteBases.length
+  return Math.min(1e300, Math.round(65000000 * 6 ** n * 1.09 ** (n * (n - 1) / 2)))
+}

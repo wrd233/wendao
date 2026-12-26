@@ -7,7 +7,7 @@ import type { Action } from '../../../engine/marketDao/pokerTypes'
 import { readMarketBook, writeMarketBook, type MarketAct, type MarketAction } from '../../../engine/marketDao/pokerWorld'
 import { AntiqueScene } from './AntiqueArt'
 import { AppraisalTable } from './AppraisalTable'
-import { AppraisalHall, FieldGuide, LastFerry } from './AppraisalHall'
+import { AppraisalHall, FieldGuide, LastFerry, MarketMap } from './AppraisalHall'
 import { AppraisalSheet, useMarketDialog } from './AppraisalSheet'
 import { AppraisalLesson } from './AppraisalLesson'
 import { BloodChest, NightShop } from './AppraisalTrade'
@@ -15,6 +15,8 @@ import { useInkReplay } from './inkReplay'
 import { sound } from './inkSound'
 import './appraisal.css'
 import './appraisalRooms.css'
+import './appraisalV3.css'
+import { hidden, isV3, type V3Action } from '../../../engine/marketDao/pokerV3Types'
 
 const MarketTale = lazy(() => import('./MarketTale'))
 const practiceMark = 'wendao:market-lesson:v2'
@@ -27,17 +29,20 @@ export default function AppraisalStage({ close }: { close: () => void }) {
   const panel = useMarketDialog()
   const [book, publish] = useState(readMarketBook)
   const [lesson, teach] = useState<Lesson | null>(() => isNew(book.owner) ? openLesson() : null)
-  const [picked, select] = useState<string[]>([])
+  const [chosen, select] = useState<string[]>([])
   const rest = useRef<string[]>([])
   const [page, show] = useState<'exit' | 'guide' | null>(null)
   const [story, tell] = useState<MarketAct | null>(null)
-  const [notice, warn] = useState(book.legacy ? '旧夜续局，原更重理灵牌，已得渡礼照旧。' : '')
+  const [notice, warn] = useState(book.legacy ? '继续旧局，已领的奖励保留。' : '')
   const [fast, hasten] = useState(false)
   const [waiting, wait] = useState(false)
   const mutex = useRef(false)
   const power = useSyncExternalStore(subscribePower, getPowerMode)
   const { play, active, beat, sequence, locked, cancel } = useInkReplay(power, fast)
   const run = lesson?.table ?? book.run
+  const forced = run && isV3(run) && run.phase === 'play' ? run.forced : undefined
+  const picked = useMemo(() => forced && !chosen.includes(forced) ? [forced, ...chosen] : chosen, [forced, chosen])
+  const blind = run && !beat && picked.some(id => hidden(run, id))
   const preview = useMemo(() => run && appraise(run, picked), [run, picked])
   const blocked = waiting || active
 
@@ -56,6 +61,7 @@ export default function AppraisalStage({ close }: { close: () => void }) {
   }
   function pick(ids: string[]) {
     if (mutex.current || locked()) return
+    if (forced && !ids.includes(forced)) return
     if (lesson) {
       if (lesson.step !== 1 || ids.some(id => !lesson.pair.includes(id))) return
       if (ids.length === lesson.pair.length) teach({ ...lesson, step: 2, pair: ids })
@@ -103,10 +109,10 @@ export default function AppraisalStage({ close }: { close: () => void }) {
       wait(false)
     }
   }
-  function send(action: Action) {
+  function send(action: V3Action) {
     if (mutex.current || locked()) return
     if (!lesson) { void commit(action); return }
-    const result = tryLesson(lesson, action)
+    const result = tryLesson(lesson, action as Action)
     if (result === lesson) return
     if (action.type === 'hammer' && result.table.last) play(result.table.last, () => teach(result))
     else {
@@ -119,26 +125,27 @@ export default function AppraisalStage({ close }: { close: () => void }) {
   }
 
   const controls = { blocked, exit: leave, again: enterLesson }
-  return <dialog ref={panel} className="ad-stage" data-appraisal data-phase={run?.phase ?? 'hall'}
+  return <dialog ref={panel} className="ad-stage" data-appraisal data-phase={run && isV3(run) && run.choosing ? 'map' : run?.phase ?? 'hall'}
     data-watch={run?.watch} data-score={run?.score} data-tutorial={lesson?.step}
-    data-sequence={sequence} data-ids={picked.join(' ')} data-preview={preview?.total} data-beat={beat && beat.kind + '-' + beat.index}
+    data-sequence={sequence} data-ids={picked.join(' ')} data-preview={blind ? undefined : preview?.total} data-beat={beat && beat.kind + '-' + beat.index}
     data-beat-kind={beat?.kind} data-beat-card={beat?.kind === 'good' ? picked[beat.index] :
       beat?.kind === 'held' ? run?.hand[beat.index]?.id : undefined}
     data-beat-seat={beat?.kind === 'relic' ? beat.index : undefined} data-beat-target={beat?.echo}
-    data-pattern={picked.length ? preview?.pattern : undefined}
+    data-pattern={!blind && picked.length ? preview?.pattern : undefined}
     data-power={power} data-fast={fast} aria-label="夜渡鬼市 · 掌眼乘局"
     onCancel={e => { e.preventDefault(); leave() }}>
     <AntiqueScene power={power} />
     {!run && <AppraisalHall {...controls} book={book} tell={tell}
-      start={(difficulty, school) => void commit({ type: 'start', difficulty, school })} />}
-    {run?.phase === 'play' && preview &&
+      start={setup => void commit({ type: 'start', ...setup })} />}
+    {run && isV3(run) && run.choosing && <MarketMap {...controls} run={run} send={send} info={() => show('guide')} />}
+    {run?.phase === 'play' && !(isV3(run) && run.choosing) && preview &&
       <AppraisalTable {...controls} run={run} lesson={lesson} selected={picked} select={pick} send={send}
         beat={beat} sequence={sequence} power={power} fast={fast} preview={preview}
         info={() => show('guide')} faster={() => hasten(!fast)} />}
     {run?.phase === 'box' && <BloodChest {...controls} run={run} send={send} />}
     {run?.phase === 'shop' && <NightShop {...controls} run={run} send={send} reward={book.reward?.note} />}
     {run && (run.phase === 'won' || run.phase === 'lost') &&
-      <LastFerry {...controls} run={run} book={book} tell={tell} leave={() => void commit({ type: 'leave' })} />}
+      <LastFerry {...controls} run={run} book={book} tell={tell} endless={() => send({ type: 'endless' })} leave={() => void commit({ type: 'leave' })} />}
     {lesson && preview && <AppraisalLesson lesson={lesson} count={picked.length} active={active}
       preview={preview} done={finishLesson} next={() => {
         select(lesson.straight)
@@ -151,9 +158,9 @@ export default function AppraisalStage({ close }: { close: () => void }) {
     {page === 'guide' && run && <FieldGuide run={run} close={() => show(null)} />}
     {page === 'exit' && <AppraisalSheet title="歇一歇？" close={() => show(null)}>
       <div className="ad-inspect">
-        <p>离开后，下次还从这一更继续。</p>
+        <p>进度已保存，下次从这里继续。</p>
         <div className="ad-row"><button className="ad-gilded" onClick={close}>离席稍歇</button>
-          <button disabled={blocked} onClick={() => void commit({ type: 'leave' })}>弃局回渡口</button></div>
+          <button disabled={blocked} onClick={() => void commit({ type: 'leave' })}>放弃本局</button></div>
       </div>
     </AppraisalSheet>}
     {!lesson && (notice || book.error) && <div className="ad-notice" role="alert">{notice || book.error}
