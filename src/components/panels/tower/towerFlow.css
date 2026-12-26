@@ -118,6 +118,20 @@
 .tf-stanza > * { flex:none; }
 .tf-kicker { color:#b6cdbf; font-size:.93rem; letter-spacing:.15em; }
 .tf-stanza h3 { font-size:clamp(1.52rem,3.4cqw,2.2rem); }
+.tf-bottleneck {
+  margin-top:.6rem; padding:.65rem .8rem; text-align:left; border-radius:.38rem;
+  border:1px solid #d5b36d59; background:linear-gradient(125deg,#192f2dd9,#101d21eb);
+  display:grid; gap:.35rem;
+}
+.tf-bottleneck.is-gold { border-color:#e5b95c8c; background:linear-gradient(125deg,#2b2517e6,#121c20ef); }
+.tf-bottleneck-head { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.tf-bottleneck-head strong { color:#f6d99a; font-size:.92rem; }
+.tf-bottleneck-head span {
+  font-size:.76rem; padding:.1rem .45rem; border-radius:1rem;
+  background:#e5b95c26; color:#ffe09c; border:1px solid #e5b95c66;
+}
+.tf-bottleneck p { margin:0; font-size:.82rem; color:#c8ddd4; line-height:1.45; }
+.tf-bottleneck button { justify-self:start; margin-top:.15rem; min-height:36px; padding:.25rem .75rem; font-size:.82rem; }
 .tf-still [data-outcome=loss] h3 { color:#ffdab5; }
 .tf-feat { font-size:.91rem; color:#b5e5d1; }
 .tf-gains { display:flex; justify-content:center; flex-wrap:wrap; gap:.12rem .88rem; color:#f9e3b2; }

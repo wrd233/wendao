@@ -5,7 +5,11 @@ import { STORY_CHAPTER_MAP, type HeartChoice, type StoryChapterId } from '../../
 import { SAGE_ECHO_MAP, type SageEchoChoice, type SageEchoId } from '../../data/sageEchoes';
 import { MAIN_STORY_SCRIPTS, type StoryActKind } from '../../data/storyScript';
 import { STAR_CORE_MAP } from '../../data/starCores';
+import { isResourceSinkUnlocked } from '../../engine/resourceDisclosure';
 import { previewChapterReward } from '../../engine/chapterRewards';
+import { MILESTONE_SCRIPTS } from '../../data/milestoneScripts';
+import type { MilestoneBeatTrigger } from '../../engine/milestoneDirector';
+import type { MilestoneBeatId } from '../../engine/storyJournalEngine';
 import type { OpeningStoryBeat } from '../../engine/openingStoryDirector';
 import { storyChapterView } from '../../engine/questEngine';
 import {
@@ -21,6 +25,7 @@ import { rewardProblem } from '../nextStep';
 
 export type StoryTheatreTarget =
   | Extract<OpeningStoryBeat, { kind: 'story-act' }>
+  | MilestoneBeatTrigger
   | { kind: 'main'; chapterId: StoryChapterId; act: StoryActKind }
   | { kind: 'sage'; echoId: SageEchoId };
 
@@ -28,6 +33,7 @@ interface StoryTheatreModalProps {
   target: StoryTheatreTarget;
   onClose: () => void;
   onStartStoryDuel?: (chapterId: StoryChapterId) => void;
+  onFollowMilestone?: (trigger: MilestoneBeatTrigger) => void;
 }
 
 const ACT_LABELS: Record<StoryActKind, string> = {
@@ -37,24 +43,25 @@ const ACT_LABELS: Record<StoryActKind, string> = {
 };
 
 function formatChapterReward(
+  state: ReturnType<typeof useWorldStore.getState>,
   chapterId: StoryChapterId,
   choice: HeartChoice,
-  unlockedSystems: readonly string[],
 ): string {
   const opt = STORY_CHAPTER_MAP[chapterId].choices[choice];
   if (opt.type === 'core') {
-    return unlockedSystems.includes('talents') ? `星核 · ${STAR_CORE_MAP[opt.reward].name}` : '破境后揭晓星核';
+    return state.unlockedSystems.includes('talents') ? `星核 · ${STAR_CORE_MAP[opt.reward].name}` : '破境后揭晓星核';
   }
   if (opt.type === 'curio') {
-    return unlockedSystems.includes('codex') ? `奇珍 · ${CURIO_MAP[opt.reward].name}` : '破境后揭晓奇珍';
+    return state.unlockedSystems.includes('codex') ? `奇珍 · ${CURIO_MAP[opt.reward].name}` : '破境后揭晓奇珍';
   }
-  const parts = [
-    opt.essence ? `器魄 ×${opt.essence}` : '',
-    opt.grass ? `青灵草 ×${opt.grass}` : '',
-    opt.dew ? `凝露 ×${opt.dew}` : '',
-    `灵石 ×${opt.stones}`,
-  ].filter(Boolean);
-  return parts.join(' · ');
+  const quote = previewChapterReward(state, chapterId, choice);
+  const hideEssence = !isResourceSinkUnlocked(state, 'relicEssence');
+  const hideHerb = !isResourceSinkUnlocked(state, 'herb');
+  const names = { stones: '灵石', essence: '器魄', grass: '青灵草', dew: '凝露', spirit: '神识' } as const;
+  return quote.entries
+    .filter((e) => e.nominal > 0 && (e.resource !== 'essence' || !hideEssence) && (e.resource !== 'grass' || !hideHerb))
+    .map((e) => `${names[e.resource as keyof typeof names] ?? e.resource} ×${e.nominal}`)
+    .join(' · ');
 }
 
 function formatSageReward(choice: SageEchoChoice): string {
@@ -69,13 +76,19 @@ function formatSageReward(choice: SageEchoChoice): string {
 function MainActTheatre({
   chapterId,
   act,
+  beatId,
+  trigger,
   onClose,
   onStartStoryDuel,
+  onFollowMilestone,
 }: {
   chapterId: StoryChapterId;
   act: StoryActKind;
+  beatId?: MilestoneBeatId;
+  trigger?: MilestoneBeatTrigger;
   onClose: () => void;
   onStartStoryDuel?: (chapterId: StoryChapterId) => void;
+  onFollowMilestone?: (trigger: MilestoneBeatTrigger) => void;
 }) {
   const state = useWorldStore();
   const [busy, setBusy] = useState(false);
@@ -93,8 +106,10 @@ function MainActTheatre({
   const duelInfo = useMemo(() => resolveStoryDuelOpponent(state, chapterId), [state, chapterId]);
 
   useEffect(() => {
-    useWorldStore.getState().markStoryActSeen(chapterId, act);
-  }, [chapterId, act]);
+    const store = useWorldStore.getState();
+    store.markStoryActSeen(chapterId, act);
+    if (beatId) store.markMilestoneBeatSeen(beatId);
+  }, [chapterId, act, beatId]);
 
   if (!chapter) return null;
 
@@ -104,6 +119,8 @@ function MainActTheatre({
   // Seeing this scene never chooses a reward or locks the later journal replay.
   const preview = chapterId === 'awakening' && isClimax && !pickedChoice && !chapter.ready;
   const showChoiceButtons = isClimax && !pickedChoice && !preview;
+  const milestoneMeta = beatId ? MILESTONE_SCRIPTS[beatId] : undefined;
+  const showPreviewOnboarding = !!(milestoneMeta && trigger && (!isClimax || preview));
 
   async function pick(key: HeartChoice) {
     if (busy || pickedChoice) return;
@@ -154,7 +171,7 @@ function MainActTheatre({
     (['resolve', 'mercy'] as const).map((key) => {
       const meta = script.choices[key];
       const quote = previewChapterReward(state, chapterId, key);
-      const rewardLine = formatChapterReward(chapterId, key, state.unlockedSystems);
+      const rewardLine = formatChapterReward(state, chapterId, key);
       return (
         <button
           key={key}
@@ -173,6 +190,36 @@ function MainActTheatre({
     })
   ) : undefined;
 
+  const previewOnboardingNodes = showPreviewOnboarding && milestoneMeta && trigger ? (
+    <>
+      <button
+        type="button"
+        data-story="answer"
+        data-choice="follow"
+        onClick={() => {
+          if (onFollowMilestone) onFollowMilestone(trigger);
+          else onClose();
+        }}
+      >
+        <b>{milestoneMeta.onboarding.ctaLabel} · {milestoneMeta.onboarding.mechanic}</b>
+        <span>{milestoneMeta.onboarding.firstStep}</span>
+        <small>{milestoneMeta.onboarding.payoff}</small>
+      </button>
+      <button
+        type="button"
+        data-story="answer"
+        data-choice="skip-all"
+        onClick={() => {
+          useWorldStore.getState().setSkipStoryBeats(true);
+          onClose();
+        }}
+      >
+        <b>以后略过剧情演出</b>
+        <span>所有玩法仍按境界与实力照常解锁，可在「存档与设置」随时恢复</span>
+      </button>
+    </>
+  ) : undefined;
+
   return (
     <InkAvgTheatre
       key={`main:${chapterId}:${act}`}
@@ -180,11 +227,73 @@ function MainActTheatre({
       subtitle={preview ? '沈律拦路 · 完成本章目标后回仙途录抉择' : `${chapter.name} · ${ACT_LABELS[act]}`}
       mood={resolved.mood}
       beats={resolved.beats}
-      choices={choiceNodes}
-      choiceLabel={showChoiceButtons ? '落笔抉择' : undefined}
+      choices={choiceNodes ?? previewOnboardingNodes}
+      choiceLabel={showChoiceButtons ? '落笔抉择' : showPreviewOnboarding ? '下一步引导' : undefined}
       result={resultNode}
       warning={warning}
+      onSkip={showChoiceButtons ? undefined : onClose}
+      skipLabel={showChoiceButtons ? undefined : '跳过'}
       closeLabel={preview ? '归山' : '收卷'}
+      onClose={onClose}
+    />
+  );
+}
+
+function MilestoneBeatTheatre({
+  trigger,
+  onClose,
+  onFollowMilestone,
+}: {
+  trigger: MilestoneBeatTrigger;
+  onClose: () => void;
+  onFollowMilestone?: (trigger: MilestoneBeatTrigger) => void;
+}) {
+  const script = MILESTONE_SCRIPTS[trigger.beatId];
+
+  useEffect(() => {
+    useWorldStore.getState().markMilestoneBeatSeen(trigger.beatId);
+  }, [trigger.beatId]);
+
+  return (
+    <InkAvgTheatre
+      key={`milestone:${trigger.beatId}`}
+      title={script.title}
+      subtitle={script.subtitle}
+      mood={script.mood}
+      beats={script.beats}
+      choiceLabel="首次上手"
+      choices={
+        <>
+          <button
+            type="button"
+            data-story="answer"
+            data-choice="follow"
+            onClick={() => {
+              if (onFollowMilestone) onFollowMilestone(trigger);
+              else onClose();
+            }}
+          >
+            <b>{script.onboarding.ctaLabel} · {script.onboarding.mechanic}</b>
+            <span>{script.onboarding.firstStep}</span>
+            <small>{script.onboarding.payoff}</small>
+          </button>
+          <button
+            type="button"
+            data-story="answer"
+            data-choice="skip-all"
+            onClick={() => {
+              useWorldStore.getState().setSkipStoryBeats(true);
+              onClose();
+            }}
+          >
+            <b>以后略过剧情演出</b>
+            <span>机制按实力照常解锁、不卡任何玩法，可随时在「存档与设置」恢复</span>
+          </button>
+        </>
+      }
+      onSkip={onClose}
+      skipLabel="跳过"
+      closeLabel="收卷"
       onClose={onClose}
     />
   );
@@ -264,16 +373,30 @@ function SageEchoTheatre({
   );
 }
 
-export function StoryTheatreModal({ target, onClose, onStartStoryDuel }: StoryTheatreModalProps) {
+export function StoryTheatreModal({ target, onClose, onStartStoryDuel, onFollowMilestone }: StoryTheatreModalProps) {
   if (target.kind === 'sage') {
     return <SageEchoTheatre echoId={target.echoId} onClose={onClose} />;
   }
+  if (target.kind === 'milestone-beat') {
+    return (
+      <MilestoneBeatTheatre
+        trigger={target}
+        onClose={onClose}
+        onFollowMilestone={onFollowMilestone}
+      />
+    );
+  }
+  const beatId = 'beatId' in target ? target.beatId : undefined;
+  const trigger = 'surface' in target ? target : undefined;
   return (
     <MainActTheatre
-      chapterId={target.chapterId}
-      act={target.act}
+      chapterId={target.chapterId!}
+      act={target.act!}
+      beatId={beatId}
+      trigger={trigger}
       onClose={onClose}
       onStartStoryDuel={onStartStoryDuel}
+      onFollowMilestone={onFollowMilestone}
     />
   );
 }

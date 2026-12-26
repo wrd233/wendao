@@ -34,7 +34,14 @@ import type { ArenaGauntlet, GauntletMode } from '../engine/arenaEngine';
 import type { StoryChapterId, HeartChoice } from '../data/mainQuest';
 import type { StoryActKind } from '../data/storyScript';
 import type { SageEchoId } from '../data/sageEchoes';
-import { chooseSageEchoPatch, markStoryActSeenPatch, resolveStoryDuelOpponent } from '../engine/storyJournalEngine';
+import {
+  chooseSageEchoPatch,
+  markMilestoneBeatSeenPatch,
+  markStoryActSeenPatch,
+  resolveStoryDuelOpponent,
+  setSkipStoryBeatsPatch,
+  type MilestoneBeatId,
+} from '../engine/storyJournalEngine';
 import type { SideQuestId } from '../data/sideQuests';
 import { getTowerSegment, specialTowerFloor } from '../data/roguelike';
 import type { GreaterMeridianRoute } from '../data/meridians';
@@ -440,6 +447,8 @@ export interface GameActions extends TowerActions {
   setGreaterMeridianRoute: (route: GreaterMeridianRoute | null) => boolean;
   chooseStoryPath: (id: StoryChapterId, choice: HeartChoice) => boolean;
   markStoryActSeen: (chapterId: StoryChapterId, act: StoryActKind) => void;
+  markMilestoneBeatSeen: (beatId: MilestoneBeatId) => void;
+  setSkipStoryBeats: (skip: boolean) => void;
   chooseSageEcho: (echoId: SageEchoId, choiceId: string) => boolean;
   createStoryDuel: (id: StoryChapterId, options?: DuelOptions) => DuelEngine | null;
   createKarmaDuel: (id: KarmaRealmId, options?: DuelOptions) => DuelEngine | null;
@@ -1397,6 +1406,16 @@ const store = create<Session>((set, get) => {
 
   markStoryActSeen: (chapterId, act) => {
     const patch = markStoryActSeenPatch(get(), chapterId, act);
+    if (patch) persistPatch(patch);
+  },
+
+  markMilestoneBeatSeen: (beatId) => {
+    const patch = markMilestoneBeatSeenPatch(get(), beatId);
+    if (patch) persistPatch(patch);
+  },
+
+  setSkipStoryBeats: (skip) => {
+    const patch = setSkipStoryBeatsPatch(get(), skip);
     if (patch) persistPatch(patch);
   },
 

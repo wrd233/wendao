@@ -2,6 +2,8 @@ import {ActionForgeButton,JadeReading,VictoryLootTray,type LootSlot} from '../..
 import {ItemMark} from '../../ItemMark';
 import {getItemIdentity,type ItemKind} from '../../../engine/itemCatalog';
 import { meetsPathRequirements } from '../../../engine/attentionEngine';
+import { diagnosePrimaryBottleneck } from '../../../engine/bottleneckDiagnosis';
+import { isResourceSinkUnlocked } from '../../../engine/resourceDisclosure';
 import { pickSmartNextAction } from '../../../engine/smartNextAction';
 import { DefeatLesson } from './DefeatLesson';
 import { BattleLoot } from './BattleLoot';
@@ -31,17 +33,22 @@ interface Props {
 function spoilsGrid({leg:{receipt}}:Stopped){
   const items:LootSlot[]=[];
   if(!receipt)return items;
+  const liveState=useGameStore.getState();
   function add(kind:ItemKind,id:string,amount:string,floors:number[]){
     const item=getItemIdentity(kind,id);
     const name=item?.name??'战利品';
-    const use=kind==='herb'?'可作炼丹药材':kind==='relic'?'在藏剑阁比较、佩戴或养成':kind==='technique'?'在藏剑阁参悟、运转':
-      ({spiritStones:'可用于强化器物、参悟功法',relicEssence:'可用于升星和祭炼',talentPoints:'可在星盘点亮天赋',spirit:'用于开穴和修行',timeDew:'可用于加速修行'} as Record<string,string>)[id]??'在行囊查看用途';
+    const use=kind==='herb'?'可即时汲灵/换石，金丹入炉炼丹价值 ×3':kind==='relic'?'在藏剑阁比较、佩戴或养成':kind==='technique'?'在藏剑阁参悟、运转':
+      ({spiritStones:'可用于藏剑阁淬锋主兵与仙坊采购',relicEssence:'可用于藏剑阁兵刃升星破限',talentPoints:'可在问道星盘点亮星印',spirit:'用于经脉冲穴与丹房压炉',timeDew:'可用于仙山时光加速'} as Record<string,string>)[id]??'在行囊查看效率与去处';
     items.push({id:kind+id+items.length,name,badge:amount,rank:item?.rarity??(kind==='resource'?'common':'rare'),
       icon:<ItemMark kind={kind} id={id} size={42}/>,
       detail:<><p>锁妖塔 · 第 {floors.join('、')} 层　{name} {amount}</p><p>{use}</p><ItemMark kind={kind} id={id} size={54} interactive/></>});
   }
-  for(const {kind,id,delta} of receipt.totals)if(delta>0)
+  for(const {kind,id,delta} of receipt.totals){
+    if(delta<=0)continue;
+    if(kind==='herb'&&!isResourceSinkUnlocked(liveState,'herb'))continue;
+    if(kind==='resource'&&!isResourceSinkUnlocked(liveState,id as Parameters<typeof isResourceSinkUnlocked>[1]))continue;
     add(kind,id,'+'+delta,receipt.bouts.filter(b=>b.receipt.amounts.some(x=>x.kind===kind&&x.id===id&&x.delta>0)).map(b=>b.floor));
+  }
   for(const b of receipt.bouts){
     for(const x of b.receipt.collection)if(x.after&&x.kind!=='codex')add(x.kind,x.id,'新',[b.floor]);
     for(const x of b.receipt.equipment){
@@ -172,7 +179,7 @@ function Crossing({ step, suspended, onAdvance, onLobby, prior, blitz }: Props &
 }
 
 function DecisionView({ step, prior,limit, onAdvance, onLobby, onExplore, onRetry }: Props & { step: Stopped }) {
-  const { openSheet, navigateTo,returnToHub } = useSceneUi();
+  const { openSheet, navigateTo, followGuide, returnToHub } = useSceneUi();
   const { setup, result, leg, reward } = step;
   const { floor, enemy } = setup;
   const boss = step.phase === 'boss';
@@ -197,6 +204,9 @@ function DecisionView({ step, prior,limit, onAdvance, onLobby, onExplore, onRetr
       bouts:receipt.bouts.map(b=>({...b,receipt:{...b.receipt,collection:[]}}))}},
   } : step;
   const foeLeft = Math.ceil(100 * result.enemyHp / enemy.hp);
+  const defeatBottleneck = !boss
+    ? diagnosePrimaryBottleneck(useGameStore.getState(), { blockedFloor: floor, powerRatio: Math.max(0.05, 1 - foeLeft / 100) })
+    : null;
   const rawSmart = boss ? pickSmartNextAction(useGameStore.getState()) : null;
   const smartAction = rawSmart && rawSmart.kind !== 'tower' ? {
     label: rawSmart.label,
@@ -260,6 +270,40 @@ function DecisionView({ step, prior,limit, onAdvance, onLobby, onExplore, onRetr
               <span style={{ width: `${Math.max(4, Math.min(100, foeLeft))}%` }} />
             </div>
             <p className="tf-advice">{encounterNote(result, enemy.hp, setup, step.auto)}</p>
+            {defeatBottleneck && (
+              <div className={`tf-bottleneck is-${defeatBottleneck.tone}`} data-bottleneck={defeatBottleneck.kind}>
+                <div className="tf-bottleneck-head">
+                  <strong>{defeatBottleneck.headline}</strong>
+                  {defeatBottleneck.expectedGainPct !== null && (
+                    <span className="num-tabular">+{defeatBottleneck.expectedGainPct}%</span>
+                  )}
+                </div>
+                <p>{defeatBottleneck.causeAction}</p>
+                <button
+                  type="button"
+                  className="ink-action"
+                  onClick={() => {
+                    onLobby(floor);
+                    if (defeatBottleneck.system === 'hub') {
+                      returnToHub();
+                    } else if (defeatBottleneck.anchor.startsWith('shell:')) {
+                      openSheet(defeatBottleneck.anchor as Parameters<typeof openSheet>[0]);
+                    } else if (defeatBottleneck.system === 'combat') {
+                      onLobby(Math.max(1, floor - 1));
+                    } else {
+                      followGuide({
+                        system: defeatBottleneck.system,
+                        anchor: defeatBottleneck.anchor,
+                        hint: defeatBottleneck.headline,
+                        stepHint: defeatBottleneck.causeAction,
+                      });
+                    }
+                  }}
+                >
+                  前往解决 <ChevronRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+            )}
             <DefeatLesson step={step} />
           </div>
           {leg.receipt && (

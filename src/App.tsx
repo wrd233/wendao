@@ -37,7 +37,7 @@ import { computeDerivedStats } from './engine/modifierEngine';
 import { DEW_SECONDS, MAX_WARP_SECONDS } from './engine/progressionEngine';
 import { fixedRewardReady, gateRoute, mainQuestView, type QuestRoute } from './engine/questEngine';
 import { firstSceneIntro } from './engine/sceneIntroProgress';
-import { nextOpeningStoryBeat, type OpeningStoryBeat, type OpeningStoryContext } from './engine/openingStoryDirector';
+import { nextHubMilestoneBeat, nextSceneMilestoneBeat, type MilestoneBeatTrigger } from './engine/milestoneDirector';
 import { saveSession } from './store/saveSession';
 import { useWorldStore as useGameStore } from './store/worldStore';
 import type { OpeningProps } from './components/chronicle/OpeningPrologue';
@@ -103,7 +103,9 @@ function GameApp() {
     refiningTrial: s.refiningTrial, refiningResult: s.refiningResult,
     ascensionTrial: s.ascensionTrial, ascensionResult: s.ascensionResult,
     realmIndex: s.realmIndex, unlockedSystems: s.unlockedSystems, sceneIntrosSeen: s.sceneIntrosSeen,
-    bestTowerWave: s.bestTowerWave, meridianCount: s.unlockedMeridians.length, meditated: !!s.mainQuest.meditate,
+    bestTowerWave: s.bestTowerWave, imprintedSweepWave: s.imprintedSweepWave,
+    meridianCount: s.unlockedMeridians.length, meditated: !!s.mainQuest.meditate,
+    skipStoryBeats: !!s.storyJournal?.skipStoryBeats,
     rememberSceneIntro: s.rememberSceneIntro, setActiveTab: s.setActiveTab,
     dismissRealmCelebration: s.dismissRealmCelebration, attemptBreakthrough: s.attemptBreakthrough,
   })));
@@ -118,12 +120,12 @@ function GameApp() {
   const [sheetRequest, setSheet] = useState<SceneSheet | null>(() => state.saveStatus === 'ready' ? null : 'shell:save');
   const [guideRequest, setGuide] = useState<SpotlightRequest | null>(null);
   const [arriving, setArriving] = useState<{ scene: SceneIntroId; epoch: number } | null>(null);
-  const [openingBeat, setOpeningBeat] = useState<OpeningStoryBeat | null>(() => {
+  const [openingBeat, setOpeningBeat] = useState<MilestoneBeatTrigger | null>(() => {
     const initial = useGameStore.getState();
     const initialRitual = !!(initial.realmCelebration || initial.tribulation || initial.tribulationResult ||
       initial.refiningTrial || initial.refiningResult || initial.ascensionTrial || initial.ascensionResult);
-    return nextOpeningStoryBeat(initial, {
-      onMountain: initial.pendingDestinyChoices.length === 0,
+    if (initial.pendingDestinyChoices.length > 0) return null;
+    return nextHubMilestoneBeat(initial, {
       blocked: initial.saveStatus !== 'ready' || initialRitual || !!initial.pendingOfflineSummary ||
         !!initial.pendingCuratedPick || !!initial.pendingRelicRoll,
       search: typeof window !== 'undefined' ? window.location.search : '',
@@ -131,9 +133,8 @@ function GameApp() {
       original: saveSession.original(),
     });
   });
-  const excursionRef = useRef<OpeningStoryContext['beforeExcursion']>(undefined);
-  const prevActiveViewRef = useRef<ActiveView>(activeView);
-  const [pendingEpochStory, setPendingEpochStory] = useState(false);
+  const hubBeatShownThisVisitRef = useRef(openingBeat?.surface === 'hub');
+  const prevHubMilestoneKeyRef = useRef(`${state.saveEpoch}:${state.realmIndex}:${state.bestTowerWave}:${state.meridianCount}`);
   const prologueActiveRef = useRef(openingBeat?.kind === 'prologue');
   prologueActiveRef.current = openingBeat?.kind === 'prologue';
   const shell = useRef<HTMLDivElement>(null);
@@ -181,7 +182,8 @@ function GameApp() {
   });
   const canArrive = inScene && !blocking && !showSave && state.pendingDestinyChoices.length === 0;
   const firstIntro = canArrive ? firstSceneIntro({ activeTab: activeView, sceneIntrosSeen: state.sceneIntrosSeen }) : null;
-  const quietEntry = !!guideRequest || !!sheetRequest || ['meridian','combat','gear','arena','prestige'].includes(activeView);
+  const quietEntry = !!guideRequest || !!sheetRequest || !!openingBeat ||
+    ['meridian','combat','gear','arena','prestige'].includes(activeView);
   const duelKind = !blocking && (sheetRequest === 'shell:rank-duel' ? 'rank' : sheetRequest === 'shell:mirror-duel' ? 'mirror' : sheetRequest === 'shell:rescue-duel' ? 'rescue' : null);
   const closedDaoId = !blocking && sheetRequest?.startsWith('shell:closed-dao:')
     ? sheetRequest.slice('shell:closed-dao:'.length) : null;
@@ -216,20 +218,6 @@ function GameApp() {
   const storyBlocked = blocking || showSave || unsafe || !!sheet || !!storyDuelId || !!closedDaoId || !!duelKind ||
     state.pendingDestinyChoices.length > 0 || state.pendingRoll || !!state.pendingCuratedPick;
 
-  // Snapshot the player's progress right when departing the mountain so a return can trigger
-  // the opening story director once without guessing from stale save state.
-  useEffect(() => {
-    const prev = prevActiveViewRef.current;
-    prevActiveViewRef.current = activeView;
-    if (prev === 'hub' && activeView !== 'hub' && !excursionRef.current) {
-      const cur = useGameStore.getState();
-      excursionRef.current = {
-        unlockedMeridians: [...cur.unlockedMeridians],
-        bestTowerWave: cur.bestTowerWave,
-      };
-    }
-  }, [activeView]);
-
   // If the player acted before the initial prologue finished loading, never interrupt them later.
   useEffect(() => {
     if (openingBeat?.kind === 'prologue' && (storyBlocked || state.meditated)) {
@@ -237,26 +225,48 @@ function GameApp() {
     }
   }, [openingBeat, storyBlocked, state.meditated]);
 
-  // Sample return-to-mountain story beats and post-reset prologues once unblocked.
+  // Reset the per-visit Hub story latch when leaving Hub or crossing a fresh milestone.
   useEffect(() => {
-    if (!onMountain || storyBlocked || openingBeat) return;
-    if (!excursionRef.current && !pendingEpochStory) return;
-    const beforeExcursion = excursionRef.current;
-    excursionRef.current = undefined;
-    if (pendingEpochStory) setPendingEpochStory(false);
-    const beat = nextOpeningStoryBeat(useGameStore.getState(), {
-      onMountain: true,
+    const milestoneKey = `${state.saveEpoch}:${state.realmIndex}:${state.bestTowerWave}:${state.meridianCount}`;
+    if (activeView !== 'hub' || prevHubMilestoneKeyRef.current !== milestoneKey) {
+      prevHubMilestoneKeyRef.current = milestoneKey;
+      hubBeatShownThisVisitRef.current = false;
+    }
+  }, [activeView, state.saveEpoch, state.realmIndex, state.bestTowerWave, state.meridianCount]);
+
+  // Persistent milestone & first-visit scene story director:
+  // Driven strictly by persisted GameState milestones + storyJournal.seenBeats (never lost on refresh).
+  // At most one Hub beat fires per mountain visit so closing one cutscene never jump-scares with a second.
+  useEffect(() => {
+    if (storyBlocked || openingBeat) return;
+    const cur = useGameStore.getState();
+    const ctx = {
       blocked: false,
       search: typeof window !== 'undefined' ? window.location.search : '',
       automated: typeof navigator !== 'undefined' ? navigator.webdriver : true,
       original: saveSession.original(),
-      beforeExcursion,
-    });
-    if (beat) setOpeningBeat(beat);
-  }, [onMountain, storyBlocked, openingBeat, pendingEpochStory, state.saveEpoch, state.bestTowerWave, state.meridianCount]);
+    };
+    if (onMountain) {
+      if (hubBeatShownThisVisitRef.current) return;
+      const beat = nextHubMilestoneBeat(cur, ctx);
+      if (beat) {
+        hubBeatShownThisVisitRef.current = true;
+        setOpeningBeat(beat);
+      }
+    } else if (inScene) {
+      const beat = nextSceneMilestoneBeat(cur, activeView, ctx);
+      if (beat) setOpeningBeat(beat);
+    }
+  }, [
+    onMountain, inScene, activeView, storyBlocked, openingBeat,
+    state.saveEpoch, state.realmIndex, state.bestTowerWave, state.imprintedSweepWave,
+    state.meridianCount, state.skipStoryBeats,
+  ]);
 
   const closeOpeningBeat = useCallback(() => {
-    const wasPrologue = openingBeat?.kind === 'prologue';
+    const current = openingBeat;
+    if (current) useGameStore.getState().markMilestoneBeatSeen(current.beatId);
+    const wasPrologue = current?.kind === 'prologue';
     setOpeningBeat(null);
     if (wasPrologue) {
       requestAnimationFrame(() => {
@@ -266,7 +276,7 @@ function GameApp() {
     } else {
       focusMain();
     }
-  }, [openingBeat?.kind, focusMain]);
+  }, [openingBeat, focusMain]);
   useEffect(() => {
     if (onMountain && !sheet && shell.current) return idleScenes(shell.current, { unlockedSystems, sceneIntrosSeen });
   }, [onMountain, sheet, unlockedSystems, sceneIntrosSeen, saveEpoch]);
@@ -329,8 +339,6 @@ function GameApp() {
   useEffect(() => {
     if (prevEpochRef.current === saveEpoch) return;
     prevEpochRef.current = saveEpoch;
-    excursionRef.current = undefined;
-    setPendingEpochStory(true);
     setOpeningBeat(null);
     resetOpening();
     patchOpening({pendingConfirmation});
@@ -351,7 +359,7 @@ function GameApp() {
   }, [state.pendingDestinyChoices.length, activeView, setActiveTab]);
 
   const dismissGuide = useCallback(() => {
-    patchOpening({dismissed: true});
+    patchOpening({ spotlightMuted: true });
     setGuide(null);
   }, []);
 
@@ -743,6 +751,17 @@ function GameApp() {
                 <StoryTheatreModal
                   target={openingBeat}
                   onClose={closeOpeningBeat}
+                  onFollowMilestone={(trigger) => {
+                    useGameStore.getState().markMilestoneBeatSeen(trigger.beatId);
+                    setOpeningBeat(null);
+                    if (trigger.system === 'hub') {
+                      followGuide({ system: 'meridian', anchor: trigger.followAnchor ?? 'breakthrough', hint: '点破境印突破' });
+                    } else if (trigger.followAnchor) {
+                      followGuide({ system: trigger.system, anchor: trigger.followAnchor, hint: '' });
+                    } else {
+                      navigate(trigger.system);
+                    }
+                  }}
                   onStartStoryDuel={(chapterId) => {
                     setOpeningBeat(null);
                     setSheet(`shell:story-duel:${chapterId}`);

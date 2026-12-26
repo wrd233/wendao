@@ -48,6 +48,7 @@ import { formatNumber } from '../utils/format';
 import { patchOpening } from './opening';
 
 export function titleFor(d: NextDecision) {
+  if (d.chain) return d.chain.title;
   const id = d.step ?? (d.target.kind==='goal' ? d.target.id : null);
   if (d.reason === 'open-node') return '冲开「' + (MERIDIAN_NODES.find(n=>n.id===d.entityId)?.name ?? '穴位') + '」';
   if (d.reason === 'major-pass' && d.entityId === REALMS[1].id) return '点破境印，升至炼气圆满';
@@ -57,6 +58,7 @@ export function titleFor(d: NextDecision) {
 }
 
 export function detailFor(d: NextDecision) {
+  if (d.chain) return d.chain.tip;
   const need = d.requirement;
   if (need?.id === 'realm') return '修至' + REALMS[need.progress.required].name;
   if (need?.id === 'tower') return '还差 ' + need.progress.gap + ' 层';

@@ -50,7 +50,7 @@ export function nextHubMilestoneBeat(state: Snapshot, context: MilestoneDirector
     ? hub('beat_foundation_cave', 'cave', 'cave-grid') : null;
   if (floor >= 5 || state.storyChoices.awakening || state.storyBossVictories.length ||
       state.storyJournal?.seenActs.includes('awakening:epilogue')) return null;
-  if (floor === 2 && !seen('beat_tower_two_shenlv'))
+  if (floor >= 2 && floor <= 4 && !seen('beat_tower_two_shenlv'))
     return hub('beat_tower_two_shenlv', nodes.includes('sword_1') ? 'combat' : 'meridian',
       nodes.includes('sword_1') ? 'tower-enter' : 'meridian-sword_1', 'climax');
   if (floor === 3 && !seen('beat_tower_three_weapon')) return hub('beat_tower_three_weapon',

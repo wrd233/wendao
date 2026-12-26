@@ -18,6 +18,7 @@ import {
 } from '../visuals/GameIcons';
 import { AmbientMotes, emitJuiceFly } from '../gameUi/GameJuice';
 import { equipmentDisclosure } from '../../engine/equipmentDisclosure';
+import { diagnosePrimaryBottleneck } from '../../engine/bottleneckDiagnosis';
 import { affordableMeridians } from '../../engine/meridianEngine';
 import { pickSmartNextAction } from '../../engine/smartNextAction';
 import { towerWorldLimit } from '../../engine/combat/runRules';
@@ -209,6 +210,9 @@ export function HubMountain({
   }
 
   const smart = tracking === 'main' ? pickSmartNextAction(state) : null;
+  const bottleneck = tracking === 'main' && !goal.ready && state.realmIndex >= 2
+    ? diagnosePrimaryBottleneck(state)
+    : null;
 
   function trackedGoal(): { title: string; tip: string; act: () => void; badge?: string; tone?: 'gold' | 'jade'; nextSystem?: SystemId } | null {
     if (firstBreath && !onboarding.pendingConfirmation) {
@@ -224,7 +228,6 @@ export function HubMountain({
     if (!reader) return null;
     const { destination, titleFor, detailFor, guideFor } = reader;
     const d = primary;
-    if (!d || d.status === 'complete' || (d.anchor === 'breakthrough' && goal.ready)) return null;
     if (tracking === 'combat' && powerBlock) {
       return {
         title: '锁妖塔',
@@ -234,8 +237,60 @@ export function HubMountain({
       };
     }
 
-    // 当新手流程完成当前步，且手头灵气/灵石能立刻触发高爽感变强（冲关键穴、淬锋武器、升星）时，
-    // 直接把最值钱的变强行动升格为仙山唯一主行动签，不再深藏于聚灵宝匣。
+    // 破境条件已齐时，底部主行动签绝不凭空消失，直接以鎏金主态指向破境跃迁。
+    if (tracking === 'main' && goal.ready && nextRealm && (!d || d.anchor === 'breakthrough' || d.status === 'complete')) {
+      return {
+        title: d?.chain?.title ?? (goal.minor ? riteLabel : `破境晋升 · ${nextRealm.name}`),
+        tip: goal.minor
+          ? '消耗灵气突破当前小境，战力与吐纳齐涨'
+          : d?.chain?.tip ?? `${nextRealm.stageLabel} · ${nextRealm.description}`,
+        badge: goal.minor ? '战力/吐纳双涨' : (d?.chain?.payoffBadge ?? '立即破境'),
+        tone: 'gold',
+        act: opensPaths && !goal.minor ? overview : onBreakthrough,
+      };
+    }
+
+    if (!d || d.status === 'complete') {
+      if (bottleneck) {
+        return {
+          title: bottleneck.headline,
+          tip: bottleneck.causeAction,
+          badge: bottleneck.expectedGainPct ? `+${bottleneck.expectedGainPct}%` : bottleneck.shortfall > 0 ? `差 ${formatNumber(bottleneck.shortfall)}` : '可立成',
+          tone: bottleneck.tone,
+          nextSystem: bottleneck.system === 'hub' ? undefined : bottleneck.system,
+          act: () => {
+            if (bottleneck.system === 'hub') overview();
+            else if (bottleneck.anchor.startsWith('shell:')) onOpenSheet(bottleneck.anchor as SceneSheet);
+            else onGuide({ system: bottleneck.system, anchor: bottleneck.anchor, hint: bottleneck.headline, stepHint: bottleneck.causeAction });
+          },
+        };
+      }
+      return null;
+    }
+
+    // 前期 16 步网游式连锁主线直接作为唯一清澈主行动签，展示当前环数与立即可见收益。
+    if (d.chain) {
+      const chain = d.chain;
+      const chainAct = () => {
+        if (chain.sheet === 'shell:curated') onOpenSheet('shell:curated');
+        else if (chain.anchor === 'breakthrough') {
+          if (goal.ready) (opensPaths && !goal.minor ? overview : onBreakthrough)();
+          else overview();
+        } else if (chain.anchor === 'dantian') handleMeditate();
+        else if (chain.system === 'hub') overview();
+        else onGuide({ system: chain.system, anchor: chain.anchor, hint: chain.title, stepHint: chain.tip });
+      };
+      return {
+        title: chain.title,
+        tip: `第 ${chain.order}/${chain.total} 环 · ${chain.tip}`,
+        badge: chain.payoffBadge,
+        tone: chain.tone,
+        nextSystem: chain.system !== 'hub' && chain.anchor !== 'dantian' ? chain.system : undefined,
+        act: chainAct,
+      };
+    }
+
+    // 中期无紧急领奖/宿敌/破境时，优先抬升最值钱的单点资源瓶颈或即时变强操作。
     const canElevateSmart =
       d.target.kind !== 'opening' &&
       d.status !== 'claim' &&
@@ -269,6 +324,28 @@ export function HubMountain({
           act: () => onGuide({ system: 'gear', anchor: 'gear-enhance', hint: smart.label, stepHint: smart.badge }),
         };
       }
+    }
+
+    if (
+      bottleneck &&
+      bottleneck.shortfall === 0 &&
+      d.status !== 'claim' &&
+      d.reason !== 'chapter-boss' &&
+      d.reason !== 'chapter-choice' &&
+      (bottleneck.kind === 'weapon_star_cap' || bottleneck.kind === 'cave_qi_engine' || bottleneck.kind === 'alchemy_power_pill')
+    ) {
+      return {
+        title: bottleneck.headline,
+        tip: bottleneck.causeAction,
+        badge: bottleneck.expectedGainPct ? `+${bottleneck.expectedGainPct}%` : '立竿见影',
+        tone: bottleneck.tone,
+        nextSystem: bottleneck.system === 'hub' ? undefined : bottleneck.system,
+        act: () => {
+          if (bottleneck.system === 'hub') overview();
+          else if (bottleneck.anchor.startsWith('shell:')) onOpenSheet(bottleneck.anchor as SceneSheet);
+          else onGuide({ system: bottleneck.system, anchor: bottleneck.anchor, hint: bottleneck.headline, stepHint: bottleneck.causeAction });
+        },
+      };
     }
 
     const act = () => {

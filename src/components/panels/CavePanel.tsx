@@ -26,7 +26,11 @@ import {
   type CaveEvalSummary, type GridPosition,
 } from '../../engine/caveGrid';
 import { caveBestPlacements, CAVE_TEMPLATES, planCaveTemplate, type CaveTemplateId } from '../../engine/caveAdvisor';
-import { infusionCost, canPlantHerb, herbSeedPrice, caveCareOf, herbRings, agedHerbYield, GARDEN_YEAR_SEC } from '../../engine/farmEngine';
+import {
+  infusionCost, canPlantHerb, herbSeedPrice, caveCareOf, herbRings, agedHerbYield,
+  GARDEN_YEAR_SEC, caveEfficiencyProfile,
+} from '../../engine/farmEngine';
+import { previewHerbImmediateUse } from '../../engine/herbImmediateUse';
 import { caveInfusionRate } from '../../engine/mathCurves';
 import { placePocketCore } from '../../engine/pocketCosmosEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
@@ -342,6 +346,8 @@ export function CavePanel() {
   const cellHerb = HERB_MAP[selectedCell?.farm?.herbId ?? ''];
   const yieldList = agedHerbYield(selectedCell?.farm);
   const buildingDetail = sheet?.startsWith('cave:building:') ? CAVE_BUILDING_MAP[sheet.slice('cave:building:'.length)] : undefined;
+  const caveEff = useMemo(() => caveEfficiencyProfile(state, cave), [state, cave]);
+  const totalHeldHerbs = Object.values(state.herbs).reduce((sum, n) => sum + (n > 0 ? n : 0), 0);
   const seedDetail = sheet?.startsWith('cave:seed:') ? HERB_MAP[sheet.slice('cave:seed:'.length)] : undefined;
   const restoration = sheet === 'cave:blueprint' && canUseCaveBlueprint(state) ? planCaveRestoration(state) : null;
 
@@ -797,8 +803,11 @@ export function CavePanel() {
             <div className="cave-craft-rail">
               <button type="button" data-guide="cave-seed" className="cave-home-action" aria-label="灵田选种"
                 onClick={() => openSheet('cave:seeds')}>
-                <Sprout size={17} aria-hidden="true"/>灵田 · 选种
+                <Sprout size={17} aria-hidden="true"/>灵田 · 选种{totalHeldHerbs > 0 ? ` (${totalHeldHerbs})` : ''}
               </button>
+              <span className="cave-home-action" aria-label="洞府效率倍率" title="五行相生、大周天与灵田升级同时放大聚灵与草药产速">
+                聚灵 ×{caveEff.qiMultiplier.toFixed(2)} · 灵草 ×{caveEff.herbGrowthMultiplier.toFixed(2)}
+              </span>
               <button type="button" className="cave-home-action" data-v8-cave="auto" aria-pressed={care.autoGather}
                 onClick={() => state.tendCave({ type: 'auto' })}>
                 自动归仓 <b>{care.autoGather ? '开' : '关'}</b>
@@ -1163,7 +1172,7 @@ export function CavePanel() {
       )}
 
       {sheet === 'cave:seeds' && (
-        <InkSheet id={sheet} title="灵田选种" eyebrow="种子">
+        <InkSheet id={sheet} title="灵田选种与草仓" eyebrow={`生长 ×${caveEff.herbGrowthMultiplier.toFixed(2)} · 异变 ×${caveEff.mutationMultiplier.toFixed(2)}`}>
           <div className="tile-grid">
             {HERBS.filter((herb) => canPlantHerb(herb, state)).map((herb) => (
               <ItemTile key={herb.id} name={herb.name} glyph={herbGlyph(herb)} rank={herb.rarity}
@@ -1171,22 +1180,71 @@ export function CavePanel() {
                 onClick={() => openSheet(`cave:seed:${herb.id}`)} />
             ))}
           </div>
+          {totalHeldHerbs > 0 && (
+            <div className="cave-ledger mt-3">
+              <CaveCue
+                tone="benefit"
+                text={state.unlockedSystems.includes('alchemy')
+                  ? '点任意已持有灵草，可即时汲灵/换石，或在控火丹房炼成价值 ×3 的上品丹。'
+                  : '点任意已持有灵草，筑基期当下就能「汲灵化气」或「售草换石」（金丹开丹房后炼丹价值约 ×3）。'}
+              />
+            </div>
+          )}
         </InkSheet>
       )}
-      {sheet && seedDetail && (
-        <InkSheet id={sheet} title={seedDetail.name} eyebrow="灵田种子">
-          <SheetItem glyph={herbGlyph(seedDetail)}><CaveCue text={herbStory(seedDetail)} tone="benefit" /></SheetItem>
-          <div className="cave-ledger">
-            <CaveCue tone="risk" text={`每畦用 ${sowingCost(seedDetail)}`} />
-            <CaveCue tone="benefit" text={`已有灵草 ${state.herbs[seedDetail.id] ?? 0} 株`} />
-          </div>
-          <div className="sheet-actions">
-            <button className="ink-primary" data-guide={`cave-seed-${seedDetail.id}`}
-              disabled={!canPlantHerb(seedDetail, state)} onClick={() => chooseSeed(seedDetail.id)}>选择种子</button>
-            <button className="ink-action" onClick={() => openSheet('cave:seeds')}>换一种</button>
-          </div>
-        </InkSheet>
-      )}
+      {sheet && seedDetail && (() => {
+        const qiPrev = previewHerbImmediateUse(state, seedDetail.id, 'qi', 1);
+        const stonePrev = previewHerbImmediateUse(state, seedDetail.id, 'stones', 1);
+        const held = state.herbs[seedDetail.id] ?? 0;
+        return (
+          <InkSheet id={sheet} title={seedDetail.name} eyebrow="灵田种子与即时转化">
+            <SheetItem glyph={herbGlyph(seedDetail)}><CaveCue text={herbStory(seedDetail)} tone="benefit" /></SheetItem>
+            <div className="cave-ledger">
+              <CaveCue tone="risk" text={`每畦用 ${sowingCost(seedDetail)}`} />
+              <CaveCue tone="benefit" text={`已有灵草 ${held} 株`} />
+            </div>
+            <div className="sheet-actions">
+              <button className="ink-primary" data-guide={`cave-seed-${seedDetail.id}`}
+                disabled={!canPlantHerb(seedDetail, state)} onClick={() => chooseSeed(seedDetail.id)}>选择种子</button>
+              <button className="ink-action" onClick={() => openSheet('cave:seeds')}>换一种</button>
+            </div>
+            {held > 0 && (
+              <div className="cave-ledger mt-3">
+                <CaveCue
+                  tone="benefit"
+                  text={qiPrev.alchemyUnlocked
+                    ? '当下可即时转化；进控火丹房炼丹价值约 ×3。'
+                    : `当下即可直接用掉；留至金丹开丹房入炉炼丹价值约 ×${qiPrev.alchemyValueMultiplier}。`}
+                />
+                <div className="sheet-actions mt-2">
+                  <button
+                    type="button"
+                    className="ink-action"
+                    data-cave-herb="qi"
+                    disabled={!qiPrev.ok}
+                    onClick={() => {
+                      if (useGameStore.getState().convertHerb(seedDetail.id, 'qi', 1)) inkSynth.playChime(3);
+                    }}
+                  >
+                    汲灵 +{formatNumber(qiPrev.qiGain)} 灵气
+                  </button>
+                  <button
+                    type="button"
+                    className="ink-action"
+                    data-cave-herb="stones"
+                    disabled={!stonePrev.ok}
+                    onClick={() => {
+                      if (useGameStore.getState().convertHerb(seedDetail.id, 'stones', 1)) inkSynth.playChime(2);
+                    }}
+                  >
+                    换石 +{formatNumber(stonePrev.stonesGain)} 灵石
+                  </button>
+                </div>
+              </div>
+            )}
+          </InkSheet>
+        );
+      })()}
 
       {sheet === 'cave:cell' && selectedCell && cellBuilding && (() => {
         const { row, col, farm, level = 1 } = selectedCell;

@@ -61,4 +61,7 @@ it('阻塞和略过开关同时保护两个入口，不消耗待播记录', () =
   expect(nextSceneMilestoneBeat(s, 'gear', enter)).toBeNull();
   Object.assign(s, setSkipStoryBeatsPatch(s, false));
   expect(nextHubMilestoneBeat(s, enter)?.beatId).toBe('beat_tower_two_shenlv');
+  // 连闯或后台推至第 3~4 层再归山，沈律塔前盘查仍优先补播，不被漏吞。
+  expect(nextHubMilestoneBeat(at(1, 3), enter)?.beatId).toBe('beat_tower_two_shenlv');
+  expect(nextHubMilestoneBeat(at(1, 4), enter)?.beatId).toBe('beat_tower_two_shenlv');
 });

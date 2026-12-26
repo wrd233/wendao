@@ -13,6 +13,7 @@ import { daoPity, daoTier, daoTierStatus } from '../../engine/daoLadderEngine';
 import { daoSheetId } from '../layout/SingularityEntry';
 import { useState } from 'react';
 import { type NextTarget, type NextDecision } from '../../engine/nextAction';
+import { isResourceSinkUnlocked } from '../../engine/resourceDisclosure';
 import { previewChapterReward, type RewardRequest } from '../../engine/chapterRewards';
 import { useOpening } from '../opening';
 import { destination, titleFor, detailFor, guideFor, rewardProblem } from '../nextStep';
@@ -146,9 +147,19 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
   const focusId=decision?.target.kind==='goal'?decision.target.id:decision?.step;
   const fixed=MAIN_QUEST.filter(x=>chapter.steps.some(step=>step.id===x.id));
   const claimed=fixed.filter(x=>state.mainQuest[x.id]==='claimed').length;
-  const prize=Object.values(chapter.choices).map(opt=>opt.type==='supplies'?
-    [opt.stones+' 灵石',opt.essence&&opt.essence+' 器魄',opt.grass&&opt.grass+' 青灵草',opt.dew&&opt.dew+' 凝露'].filter(Boolean).join('、'):
-    opt.type==='core'?state.unlockedSystems.includes('talents')?STAR_CORE_MAP[opt.reward].name:'星核':state.unlockedSystems.includes('codex')?CURIO_MAP[opt.reward].name:'奇珍').join(' 或 ');
+  const prize = (['resolve', 'mercy'] as const).map((choiceKey) => {
+    const opt = chapter.choices[choiceKey];
+    if (opt.type === 'core') return state.unlockedSystems.includes('talents') ? STAR_CORE_MAP[opt.reward].name : '星核';
+    if (opt.type === 'curio') return state.unlockedSystems.includes('codex') ? CURIO_MAP[opt.reward].name : '奇珍';
+    const quote = previewChapterReward(state, chapter.id, choiceKey);
+    const hideEssence = !isResourceSinkUnlocked(state, 'relicEssence');
+    const hideHerb = !isResourceSinkUnlocked(state, 'herb');
+    const names = { stones: '灵石', essence: '器魄', grass: '青灵草', dew: '凝露', spirit: '神识' } as const;
+    return quote.entries
+      .filter((e) => e.nominal > 0 && (e.resource !== 'essence' || !hideEssence) && (e.resource !== 'grass' || !hideHerb))
+      .map((e) => `${e.nominal} ${names[e.resource as keyof typeof names] ?? e.resource}`)
+      .join('、');
+  }).filter(Boolean).join(' 或 ');
 
   async function settle(request: RewardRequest) {
     if (busy) return;

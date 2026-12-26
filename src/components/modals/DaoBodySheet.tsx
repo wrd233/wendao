@@ -1,7 +1,9 @@
 import '../../styles/requirements.css';
 import { ItemMark } from '../ItemMark';
 import { getItemIdentity } from '../../engine/itemCatalog';
-import { visibleCurrencies } from '../../engine/equipmentDisclosure';
+import { visibleCurrencies, visibleHerbs } from '../../engine/equipmentDisclosure';
+import { readResourceEfficiency } from '../../engine/resourceDisclosure';
+import { previewHerbImmediateUse } from '../../engine/herbImmediateUse';
 import { daoPaths, type cultivationGoal } from '../../engine/attentionEngine';
 import { gateRoute, type QuestRoute } from '../../engine/questEngine';
 import '../panels/daoPaths.css';
@@ -314,57 +316,147 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
           <section className="daobody-bag-section" aria-label="随身灵资">
             <h3 className="daobody-section-title">随身灵资</h3>
             <div className="daobody-res-grid num-tabular">
-              {visibleCurrencies(state).map(({ id, label, amount, oneLiner }) => (
-                <JadePopover
-                  key={id}
-                  title={`${label} · 来源与用途`}
-                  trigger={
-                    <span className="daobody-res-chip">
-                      <ItemMark id={id} size={28} />
-                      <span>
-                        <small>{label}</small>
-                        <strong>{formatNumber(amount)}</strong>
+              {visibleCurrencies(state).map(({ id, label, amount, oneLiner }) => {
+                const eff = readResourceEfficiency(state, id);
+                return (
+                  <JadePopover
+                    key={id}
+                    title={`${label} · 效率与去处`}
+                    trigger={
+                      <span className="daobody-res-chip">
+                        <ItemMark id={id} size={28} />
+                        <span>
+                          <small>{label}</small>
+                          <strong>{formatNumber(amount)}</strong>
+                        </span>
                       </span>
-                    </span>
-                  }
-                >
-                  <p>{oneLiner}</p>
-                </JadePopover>
-              ))}
+                    }
+                  >
+                    <p>{oneLiner}</p>
+                    <p className="text-xs text-[#b8ddd0]">
+                      当前效率 <strong>×{eff.totalEfficiency.toFixed(2)}</strong>
+                      {eff.ratePerSec > 0 && ` · ${idleRateLabel(eff.ratePerSec)}`}
+                    </p>
+                    {eff.factors.length > 0 && (
+                      <ul className="my-1.5 space-y-1 text-xs text-[#d6ceb9]">
+                        {eff.factors.map((f) => (
+                          <li key={f.id}>
+                            {f.active ? '✓ ' : '○ '}
+                            {f.shortLabel} ×{f.multiplier.toFixed(2)}
+                            {!f.active && '（下一提效点）'}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {state.unlockedSystems.includes(eff.primarySinkSystem) && (
+                      <button
+                        type="button"
+                        className="ink-action mt-1"
+                        onClick={() => followGuide({
+                          system: eff.primarySinkSystem,
+                          anchor: eff.primarySinkAnchor,
+                          hint: `${label} · 前往${SYSTEM_LABELS[eff.primarySinkSystem]}`,
+                        })}
+                      >
+                        前往{SYSTEM_LABELS[eff.primarySinkSystem]}
+                      </button>
+                    )}
+                  </JadePopover>
+                );
+              })}
             </div>
           </section>
 
-          {(['herb', 'pill'] as const).map(kind => {
-            const held = Object.entries(kind === 'herb' ? state.herbs : state.pills).filter(([, n]) => n > 0);
-            if (!held.length) return null;
-            const slots: LootSlot[] = held.map(([id, n]) => {
-              const info = getItemIdentity(kind, id);
+          {(() => {
+            const heldHerbs = visibleHerbs(state);
+            const herbEff = readResourceEfficiency(state, 'herb');
+            const herbSlots: LootSlot[] = heldHerbs.map(({ id, amount: n }) => {
+              const info = getItemIdentity('herb', id);
               const name = info?.name ?? id;
+              const qiPrev = previewHerbImmediateUse(state, id, 'qi', 1);
+              const stonePrev = previewHerbImmediateUse(state, id, 'stones', 1);
               return {
-                id: `${kind}:${id}`,
+                id: `herb:${id}`,
                 name,
                 badge: `×${n}`,
-                rank: info?.rarity ?? (kind === 'pill' ? 'rare' : 'common'),
-                icon: <ItemMark kind={kind} id={id} size={42} />,
+                rank: info?.rarity ?? 'common',
+                icon: <ItemMark kind="herb" id={id} size={42} />,
+                detail: (
+                  <>
+                    <p>{name} · 持有 {n} 株</p>
+                    <p>
+                      {qiPrev.alchemyUnlocked
+                        ? '已开控火丹房：入炉压上品丹收益约为直用 ×3；急用时亦可立刻汲灵或换石。'
+                        : `筑基期当下即可汲灵或换石；留至金丹开丹房炼丹价值约 ×${qiPrev.alchemyValueMultiplier}。`}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {qiPrev.ok && (
+                        <button
+                          type="button"
+                          className="ink-action"
+                          onClick={() => useGameStore.getState().convertHerb(id, 'qi', 1)}
+                        >
+                          汲灵 +{formatNumber(qiPrev.qiGain)} 灵气
+                        </button>
+                      )}
+                      {stonePrev.ok && (
+                        <button
+                          type="button"
+                          className="ink-action"
+                          onClick={() => useGameStore.getState().convertHerb(id, 'stones', 1)}
+                        >
+                          换石 +{formatNumber(stonePrev.stonesGain)} 灵石
+                        </button>
+                      )}
+                    </div>
+                  </>
+                ),
+              };
+            });
+            const heldPills = Object.entries(state.pills).filter(([, n]) => n > 0);
+            const pillSlots: LootSlot[] = heldPills.map(([id, n]) => {
+              const info = getItemIdentity('pill', id);
+              const name = info?.name ?? id;
+              return {
+                id: `pill:${id}`,
+                name,
+                badge: `×${n}`,
+                rank: info?.rarity ?? 'rare',
+                icon: <ItemMark kind="pill" id={id} size={42} />,
                 detail: (
                   <>
                     <p>{name} · 持有 {n}</p>
-                    <p>{kind === 'herb' ? '可于丹房入炉炼丹。' : '可在丹房服用或装配为战备丹。'}</p>
-                    <ItemMark kind={kind} id={id} size={56} interactive />
+                    <p>可在控火丹房服用或装配为战备丹。</p>
+                    <ItemMark kind="pill" id={id} size={56} interactive />
                   </>
                 ),
               };
             });
             return (
-              <section key={kind} className="daobody-bag-section" aria-label={kind === 'herb' ? '灵草' : '丹药'}>
-                <h3 className="daobody-section-title">
-                  {kind === 'herb' ? '灵草' : '丹药'}
-                  <small className="num-tabular">{held.length} 种</small>
-                </h3>
-                <LootGrid items={slots} columns={Math.min(Math.max(slots.length, 3), 5)} />
-              </section>
+              <>
+                {herbSlots.length > 0 && (
+                  <section className="daobody-bag-section" aria-label="灵草">
+                    <h3 className="daobody-section-title">
+                      灵草
+                      <small className="num-tabular">
+                        {herbSlots.length} 种{herbEff.unlocked ? ` · 效率 ×${herbEff.totalEfficiency.toFixed(2)}` : ''}
+                      </small>
+                    </h3>
+                    <LootGrid items={herbSlots} columns={Math.min(Math.max(herbSlots.length, 3), 5)} />
+                  </section>
+                )}
+                {pillSlots.length > 0 && (
+                  <section className="daobody-bag-section" aria-label="丹药">
+                    <h3 className="daobody-section-title">
+                      丹药
+                      <small className="num-tabular">{pillSlots.length} 种</small>
+                    </h3>
+                    <LootGrid items={pillSlots} columns={Math.min(Math.max(pillSlots.length, 3), 5)} />
+                  </section>
+                )}
+              </>
             );
-          })}
+          })()}
         </div>
       ) : view === 'ledger' ? (
         <CombatLedger stats={stats} />

@@ -80,6 +80,38 @@ function SoundMixer() {
   </section>;
 }
 
+function StoryPreferenceSection() {
+  const skip = useGameStore((s) => !!s.storyJournal?.skipStoryBeats);
+  return (
+    <section className="ink-mixer" aria-label="剧情演出偏好">
+      <header>
+        <h3>
+          剧情演出偏好
+          <small>所有玩法均按境界与实力解锁，略过短剧不卡任何系统</small>
+        </h3>
+      </header>
+      <div className="ink-tunings" role="group" aria-label="剧情模式选择">
+        <button
+          type="button"
+          data-story-pref="full"
+          aria-pressed={!skip}
+          onClick={() => useGameStore.getState().setSkipStoryBeats(false)}
+        >
+          完整短剧（默认）
+        </button>
+        <button
+          type="button"
+          data-story-pref="skip"
+          aria-pressed={skip}
+          onClick={() => useGameStore.getState().setSkipStoryBeats(true)}
+        >
+          略过自动剧情
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export function SaveModal({ onClose }: { onClose: () => void }) {
   const status = useGameStore((state) => state.saveStatus);
   const [requested, setPage] = useState<Page>(() => status === 'ready' ? 'cloud' : 'local');
@@ -215,7 +247,7 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
         </div>
         <div role="tabpanel" id="save-pane-power" aria-labelledby="save-tab-power" className="jade-pane"
           hidden={page !== 'power'} data-local-scroll>
-          {page === 'power' && <PowerPwaSection><SoundMixer /></PowerPwaSection>}
+          {page === 'power' && <PowerPwaSection><SoundMixer /><StoryPreferenceSection /></PowerPwaSection>}
         </div>
         <div role="tabpanel" id="save-pane-local" aria-labelledby="save-tab-local" className="jade-pane jade-local"
           hidden={page !== 'local'} data-local-scroll>

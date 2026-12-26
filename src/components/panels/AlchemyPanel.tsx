@@ -356,6 +356,7 @@ export function AlchemyPanel() {
     <SceneFrame variant="alchemy" title="控火丹房" status={
       <span className="kiln-status num-tabular">
         <span>神识 <CraftCueText kind="number">{formatNumber(state.spirit)}</CraftCueText></span>
+        <span title="相对筑基直用灵草，入炉压上品丹的等效转化倍率">药效 <CraftCueText kind="benefit">×{(3 * (1 + stats.alchemyQualityBonus)).toFixed(1)}</CraftCueText></span>
         {state.pillToxicity > 0 ? <CraftCueText kind="risk">丹毒 {formatNumber(state.pillToxicity)}</CraftCueText> : <span>丹毒 0</span>}
       </span>
     } tools={<>
