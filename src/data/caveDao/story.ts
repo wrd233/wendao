@@ -61,9 +61,9 @@ export const FORMATION_ACTS: readonly Act[] = [
     ],
   },
   {
-    id: 2, title: '大周天引天雷', unlock: '守住赤焰峡谷', mood: 'rain',
+    id: 2, title: '大周天引天雷', unlock: '守住断桥寒渡', mood: 'rain',
     beats: [
-      scene('赤鸦散去，峡谷里的火还没熄。青雷在两座阵塔之间游走。'),
+      scene('妖狼散去，断桥上的火还没熄。青雷在两座阵塔之间游走。'),
       sheng('方才雷落下来的时候，我家的灯灭了。'),
       you('伤着人了？', 'lowered'),
       sheng('没有。娘说，灯芯叫你震进油里了。', 'smile'),
@@ -77,11 +77,11 @@ export const FORMATION_ACTS: readonly Act[] = [
     ],
   },
   {
-    id: 3, title: '掌中封界化乾坤', unlock: '守住九霄锁龙关', mood: 'mist',
+    id: 3, title: '掌中封界化乾坤', unlock: '守住青岚狼谷', mood: 'mist',
     beats: [
-      scene('锁龙关上，两扇山门次第落闩。你收起阵图，掌心里现出一座小小的青山。'),
+      scene('狼谷里，两条山路终于安静下来。你收起阵图，掌心里现出一座小小的青山。'),
       sheng('你这一掌合起来，整座山都收得进去？'),
-      you('两道山门，七十二峰。想带哪一样回去？'),
+      you('两条山路，七十二峰。想带哪一样回去？'),
       sheng('山下的铺子搬了。走了百来里，娘还说新井的水煮不出从前的茶。', 'lowered'),
       scene('你捻下一粒洞天。阿生接了，放在耳边听了许久，又递回来。'),
       sheng('水是一样的水。可这儿没有你。'),

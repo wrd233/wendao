@@ -12,7 +12,7 @@ export const extent = (p: Box) => ({ ...anchor(p), width: p.w, height: p.h })
 export const collision = (a: Box, b: Box, gap = 2) =>
   Math.abs(a.x - b.x) < (a.w + b.w) / 2 + gap && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + gap
 
-export function lotusLayout(v: ValleyView, origin: Point) {
+export function lotusLayout(v: ValleyView, origin: Point, five = false) {
   const compact = v.width < 600 || v.height < 540
   const dx = compact ? 90 : 108, dy = compact ? 76 : 88
   const w = compact ? 92 : 110, h = compact ? 66 : 74
@@ -23,6 +23,10 @@ export function lotusLayout(v: ValleyView, origin: Point) {
     { x, y: y - dy, w, h }, { x: x + dx, y, w, h },
     { x, y: y + dy, w, h }, { x: x - dx, y, w, h },
   ]
+  if (five) {
+    spots[0].x -= w / 2 + 3
+    spots.push({ x: x + w / 2 + 3, y: y - dy, w, h })
+  }
   return { x, y, spots, compact, dy, dx }
 }
 
@@ -97,6 +101,7 @@ export function dragMarks(v: ValleyView, game: Defense, flag: Box | null) {
   const occupied: Box[] = game.map.pads.map(pos => ({ ...project(v, pos), w: size, h: size }))
   const compact = v.width < 600 || v.height < 540
   const w = compact ? 200 : v.width * .024 + 241, h = compact ? 90 : 108
+  if (game.map.terrain.kind === 'dragon') occupied.push({ x: v.width - 53, y: v.height - 49, w: 106, h: 98 })
   occupied.push({ x: w / 2, y: v.height - h / 2, w, h })
   if (flag) occupied.push(flag)
   const marks: { pad: number; at: Point; handle: Box }[] = []

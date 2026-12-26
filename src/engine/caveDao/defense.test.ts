@@ -27,11 +27,11 @@ function firstPass(speed: 1 | 2, cadence: number[]) {
 }
 
 describe('守关·命令与地形', () => {
-  it.each([1, 2, 3, 4, 5])('第%s关由空基起步；空守失关后可回算，不可再下令', stage => {
+  it.each([1, 3, 7, 12, 25])('第%s关由空基起步；空守失关后可回算，不可再下令', stage => {
     const g = createDefense({ stage })
     expect(g.towers).toEqual([])
     expect(g.hearts).toBe(20)
-    expect(g.map.pads).toHaveLength([10, 11, 12, 12, 14][stage - 1])
+    expect(g.map.pads).toHaveLength([10, 11, 12, 12, 14][[1, 3, 7, 12, 25].indexOf(stage)])
     expect(g.map.waves.length).toBeGreaterThanOrEqual(6)
     expect(g.map.waves.length).toBeLessThanOrEqual(8)
     expect(forecast(g)).toBe(g.map.waves[0])
@@ -45,7 +45,7 @@ describe('守关·命令与地形', () => {
     expect(JSON.stringify(g)).toBe(old)
   })
 
-  it('九幽仅从锁龙关开始；无尽结局只计已守住的波次', () => {
+  it('无尽仅从章末开始；无尽结局只计已守住的波次', () => {
     expect(() => createDefense({ stage: 4, endless: true })).toThrow()
     expect(() => createDefense({ stage: 0 })).toThrow()
     const game = createDefense({ stage: 5, endless: true })

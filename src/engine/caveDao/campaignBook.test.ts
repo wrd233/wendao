@@ -4,8 +4,8 @@ import { saveSession } from '../../store/saveSession'
 import { useWorldStore } from '../../store/worldStore'
 import { createInitialState, parseSave, SAVE_KEY, serializeSave } from '../saveEngine'
 import { blank, caveBookKey, identity, readCaveBook, stamp, type Page } from './archive'
-import { beginCampaign, readCampaignBook, settleCampaign, updateTalent, type CampaignBook } from './campaignBook'
-import { chapter, firstMap, recordBest, remainingStars, validProgress } from './campaignRecord'
+import { beginCampaign, readCampaignBook, selectHero, settleCampaign, updateTalent, type CampaignBook } from './campaignBook'
+import { chapter, firstMap, recordBest, remainingStars, talentKeys, validProgress } from './campaignRecord'
 import { createDefense, issue, stepDefense, TICKS, type Command, type Defense } from './defense'
 
 const now = 1790100000000
@@ -87,7 +87,7 @@ describe('山河五关 · 伴生阵谱', () => {
     const receipt = await settleCampaign(book, defend(begun))
     expect(receipt).toMatchObject({ marks: 8, act: 1, qi: 49049557, error: '',
       book: { acts: [1, 2, 3], rank: 6, marks: 52, freeStars: 3, unlocked: 2, endless: false, best: prior.best } })
-    expect(JSON.parse(files.get(caveBookKey)!)).toMatchObject({ ...old, version: 2, attempts: 13, wins: 11, marks: 52 })
+    expect(JSON.parse(files.get(caveBookKey)!)).toMatchObject({ ...old, version: 3, attempts: 13, wins: 11, marks: 52 })
     expect(readCaveBook(world()).best).toEqual(prior.best)
     expect(loadBook()).toEqual(receipt.book)
     const saved = parseSave(files.get(SAVE_KEY)!, now)!
@@ -95,6 +95,84 @@ describe('山河五关 · 伴生阵谱', () => {
     expect(saved.pocketCores).toEqual(world().pocketCores)
     expect(saved.caveGrid).toEqual(world().caveGrid)
     expect(files.get(SAVE_KEY)).not.toMatch(/campaign|endlessBest|cave-book/)
+  })
+
+  it('主档拒写不触发同步，接收方失败保留本地书，下次可重传', async () => {
+    const { files, deny } = visit()
+    const sync = vi.fn(() => {
+      expect(JSON.parse(files.get(caveBookKey)!).version).toBe(3)
+      expect(parseSave(files.get(SAVE_KEY)!, now)?.qi).toBe(world().qi)
+    })
+    const state = world()
+    useWorldStore.setState({ ...state, ...{ syncCaveDaoProgress: sync } })
+    try {
+      deny.add(SAVE_KEY)
+      expect((await clearFirst(loadBook())).error).not.toBe('')
+      expect(sync).not.toHaveBeenCalled()
+      deny.clear()
+      sync.mockImplementationOnce(() => { throw Error('接收方暂不可用') })
+      expect(await clearFirst(loadBook())).toMatchObject({ error: '', syncFailed: true })
+      expect(loadBook().stars[0]).toBe(3)
+      expect(await clearFirst(loadBook())).toMatchObject({ error: '', qi: 0, syncFailed: false })
+      expect(sync).toHaveBeenCalledTimes(2)
+      expect(sync).toHaveBeenLastCalledWith(expect.objectContaining({ stars: 3, chaptersCleared: 0 }))
+    } finally { useWorldStore.setState({ ...{ syncCaveDaoProgress: undefined }, ...state }) }
+  })
+
+  it('阵主、勋章和无尽权限取自已校验快照，写入后重读', async () => {
+    const { files } = visit()
+    const start = loadBook()
+    start.hero = 'iron_warden'
+    start.stars.fill(3)
+    expect(beginCampaign(start, 1).options.hero).toBe('sword_master')
+    expect(beginCampaign(start, 1, false, 'heroic').options.mode).toBe('normal')
+    expect((await selectHero(start, 'iron_warden')).error).not.toBe('')
+    expect(files.has(caveBookKey)).toBe(false)
+    const campaign = firstMap()
+    campaign.stars.fill(3, 0, 10)
+    files.set(caveBookKey, packed({ ...blank(identity(world())), version: 3, wins:10, attempts:10, marks:80, act:3, campaign }))
+    for (const hero of ['array_elder', 'iron_warden', 'sword_master'] as const) {
+      expect((await selectHero(loadBook(), hero)).error).toBe('')
+      expect(beginCampaign(loadBook(), 1).options.hero).toBe(hero)
+    }
+    expect(beginCampaign(loadBook(), 10, true).endless).toBe(true)
+    expect(beginCampaign(loadBook(), 15, true).endless).toBe(false)
+    for (const mode of ['iron','heroic'] as const) {
+      const book = loadBook()
+      const game = beginCampaign(book, 1, false, mode)
+      const kinds = mode === 'iron' ? game.map.iron.allowed : ['sword','rune'] as const
+      const orders: Command[] = []
+      for (const pad of [3, 4, 0, 1, 5, 2]) {
+        orders.push({type:'build', pad, kind:kinds[pad % 2]}, {type:'upgrade', pad},
+          {type:'upgrade', pad}, {type:'upgrade', pad, branch:0})
+      }
+      while (game.status === 'playing' && game.tick < 8000) {
+        while (orders.length && issue(game, orders[0])) orders.shift()
+        stepDefense(game, TICKS)
+      }
+      expect(game.status).toBe('won')
+      expect(await settleCampaign(book, game)).toMatchObject({ qi:0, marks:0, error:'' })
+      expect(loadBook()[mode][0]).toBe(true)
+      expect(loadBook().freeStars).toBe(30)
+    }
+  })
+
+  it('六脉五层和各脉强化依次消费60星，不能超买，重置全额返还', async () => {
+    const { files } = visit()
+    const campaign = firstMap()
+    campaign.stars.fill(3)
+    files.set(caveBookKey, packed({ ...blank(identity(world())), version:3, wins:25, attempts:25, marks:200, act:3, campaign }))
+    for (const key of talentKeys) {
+      for (const price of [1,1,2,2,3,1]) {
+        const book = loadBook()
+        expect((await updateTalent(book, key)).error).toBe('')
+        expect(loadBook().freeStars).toBe(book.freeStars - price)
+      }
+      expect((await updateTalent(loadBook(), key)).error).not.toBe('')
+    }
+    expect(loadBook().freeStars).toBe(15)
+    expect((await updateTalent(loadBook(), 'reset')).book.freeStars).toBe(75)
+    expect(loadBook()).toMatchObject(campaign)
   })
 
   it('同局重领、另一页迟到、重载再取三星，均不能多拿灵气或新星', async () => {
@@ -117,21 +195,25 @@ describe('山河五关 · 伴生阵谱', () => {
     expect((await updateTalent(loadBook(), 'camp')).error).not.toBe('')
     expect(files.has(caveBookKey)).toBe(false)
     const settled = await clearFirst(loadBook())
+    const second = await settleCampaign(settled.book, defend(beginCampaign(settled.book, 2)))
+    expect(second.book.freeStars).toBeGreaterThanOrEqual(4)
     const start = new Map(files)
-    let book = settled.book
+    let book = second.book
     for (const tier of [1, 2, 3]) {
       const previous = book
       book = (await updateTalent(book, 'seal')).book
-      expect(book.freeStars).toBe(3 - tier)
+      expect(book.freeStars).toBe(second.book.freeStars - [0, 1, 2, 4][tier])
       expect(loadBook().talents.seal).toBe(tier)
       expect((await updateTalent(previous, 'reset')).error).not.toBe('')
     }
     const g = beginCampaign(book, 2)
     expect(g.qi).toBe(g.map.qi + 35)
     expect(g.talents.seal).toBe(3)
+    if (book.freeStars >= 2) book = (await updateTalent(book, 'seal')).book
+    if (book.freeStars) book = (await updateTalent(book, 'camp')).book
     expect((await updateTalent(book, 'seal')).error).not.toBe('')
     expect((await updateTalent(book, 'camp')).error).not.toBe('')
-    expect((await updateTalent(book, 'reset')).book).toEqual(settled.book)
+    expect((await updateTalent(book, 'reset')).book).toEqual(second.book)
     expect(files).toEqual(start)
   })
 
@@ -163,7 +245,7 @@ describe('山河五关 · 伴生阵谱', () => {
 
   it.each([[1, 247090], [2, 164727]])('从 %i 星升到三星只发缺口，重过不再给', async (stars, qi) => {
     const { files } = visit()
-    const campaign = { ...firstMap(), stars: [stars, 0, 0, 0, 0] }
+    const campaign = { endlessBest: 0, talents: { camp: 0, sword: 0, cannon: 0, rune: 0, seal: 0 }, stars: [stars, 0, 0, 0, 0] }
     const history: Page = { ...blank(identity(world())), version: 2, attempts: 1, wins: 1, marks: 5, act: 1, campaign }
     files.set(caveBookKey, packed(history))
     expect(await clearFirst(loadBook())).toMatchObject({ error: '', qi, marks: 3 })
@@ -183,7 +265,7 @@ describe('山河五关 · 伴生阵谱', () => {
     expect(game.cleared).toBeLessThan(game.wave)
     const first = await settleCampaign(book, game)
     expect(first).toMatchObject({ error: '', marks: game.cleared, qi: game.cleared * 40500,
-      book: { wins: 5, attempts: 6, endlessBest: game.cleared, stars: campaign.stars, freeStars: 0 } })
+      book: { wins: 5, attempts: 6, endlessBest: game.cleared, stars: [...campaign.stars, ...Array(20).fill(0)], freeStars: 0 } })
     expect(first.act).toBeUndefined()
     const next = beginCampaign(first.book, 5, true)
     stepDefense(next, 6000)
@@ -215,7 +297,7 @@ describe('山河五关 · 伴生阵谱', () => {
     vi.spyOn(Date, 'now').mockReturnValue(now + 40000)
     const result = await clearFirst(loadBook())
     expect(result).toMatchObject({ qi: 9, marks: 8, book: { freeStars: 3 } })
-    expect(loadBook().stars).toEqual([3, 0, 0, 0, 0])
+    expect(loadBook().stars).toEqual([3, ...Array(24).fill(0)])
     const cap = getRealmByIndex(2).qiCap
     for (const delta of [13.5, 0, -45]) {
       visit(2, cap - delta)
@@ -276,12 +358,12 @@ describe('只按新高记阵印', () => {
   })
 
   it('跳关、伪胜、漏折、越限、超支、提前无尽均不可读成合格记录', () => {
-    const valid = { ...firstMap(), stars: [3, 3, 2, 0, 0] }
+    const valid = { ...firstMap(), stars: [3, 3, 2, ...Array(22).fill(0)] }
     expect(validProgress(valid, 3, 2)).toBe(true)
     expect(validProgress(valid, 2, 2)).toBe(false)
     expect(validProgress(valid, 3, 1)).toBe(false)
     for (const bad of [
-      { ...firstMap(), stars: [3, 0, 3, 0, 0] }, { ...firstMap(), stars: [4, 0, 0, 0, 0] },
+      { ...firstMap(), stars: [3, 0, 3, ...Array(22).fill(0)] }, { ...firstMap(), stars: [4, ...Array(24).fill(0)] },
       { ...firstMap(), endlessBest: 1 }, { ...firstMap(), endlessBest: NaN },
       { ...firstMap(), talents: { ...firstMap().talents, cannon: 1 } },
       { ...valid, talents: { ...valid.talents, rune: -1 } },

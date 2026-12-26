@@ -9,7 +9,7 @@ import { caveExpansionUnlocked } from '../progressionUnlocks'
 import { serializeSave } from '../saveEngine'
 import { isValidBoard, makePiece, topology } from './board'
 import { verifiedFinish } from './formation'
-import { earnedMarks, validProgress, type CampaignRecord } from './campaignRecord'
+import { earnedMarks, firstMap, migrateLegacy, validProgress, type CampaignRecord, type LegacyRecord } from './campaignRecord'
 import type { CaveBook, FormationBonus, FormationState, Piece, Settlement } from './types'
 
 export const caveBookKey = 'wendao:cave-book:v1'
@@ -17,9 +17,9 @@ export const RANKS = ['识石', '听泉', '辨脉', '点阵', '御雷', '封界'
 export const RANK_THRESHOLDS = [0, 4, 10, 18, 30, 48, 72]
 const maxBook = 16_384
 export const lifetimeMarks = 999_999
-const unavailable = '此处暂难落墨，阵谱与洞府未动。'
-const stale = '卷中已是另一刻，请回洞府重新开阵。'
-const stained = '旧阵谱字迹漫漶，此次不再添笔。'
+const unavailable = '保存失败，阵谱和洞府都没有改动。'
+const stale = '存档已变化，请回洞府重新开始。'
+const stained = '旧阵谱损坏，已停止写入。'
 export type World = GameState & { saveStatus?: string; saveEpoch?: number }
 type Claim = { raw: string | null; owner: string; epoch?: number; bonus: FormationBonus }
 const claims = new WeakMap<CaveBook, Claim>()
@@ -28,8 +28,8 @@ const sealed = new WeakSet<FormationState>()
 /** Compact immutable diagram; never trust names, prices, power or combat
  * objects from an old page. Rebuild the preview from today's catalogue. */
 export interface Page {
-  version: 1 | 2
-  campaign?: CampaignRecord
+  version: 1 | 2 | 3
+  campaign?: LegacyRecord | CampaignRecord
   owner: string
   marks: number
   attempts: number
@@ -62,7 +62,8 @@ export function identity(s: GameState) {
     s.idleClock?.seed ?? s.lastSavedAt >>> 0, stamp(localStorage.getItem(SAVE_KEY + ':beforeReplace') ?? '')].join(':')
 }
 
-export function blank(owner: string): Page {
+type CurrentPage = Page & { campaign?: CampaignRecord }
+export function blank(owner: string): CurrentPage {
   return { version: 1, owner, marks: 0, wins: 0, attempts: 0, act: 0, bestWave: 0, score: 0, bestSize: 5, layout: [] }
 }
 
@@ -81,19 +82,22 @@ function unpack(p: Page): Piece[] | undefined {
   if (isValidBoard({ size: p.bestSize, pieces })) return pieces
 }
 
-export function recover(raw: string | null, owner: string): Page | null {
+export function recover(raw: string | null, owner: string): CurrentPage | null {
   if (raw === null) return blank(owner)
   if (!raw || raw.length > maxBook) return null
   const { check, ...p } = JSON.parse(raw) as Page & { check: number }
-  if (check !== stamp(JSON.stringify(p)) || (p.version !== 1 && p.version !== 2) || typeof p.owner !== 'string'
+  if (check !== stamp(JSON.stringify(p)) || (p.version !== 1 && p.version !== 2 && p.version !== 3) || typeof p.owner !== 'string'
     || !/^\d+:\d+:\d+:\d+:\d+$/.test(p.owner) || !natural(p.attempts)
     || !natural(p.wins, p.attempts)
-    || (p.version === 1 ? p.campaign !== undefined : !validProgress(p.campaign, p.wins, p.act))
+    || (p.version === 1 && p.campaign !== undefined)
     || !natural(p.marks, Math.min(lifetimeMarks, p.attempts * 4 + (p.campaign ? earnedMarks(p.campaign) : 0)))
     || (p.campaign && p.marks < earnedMarks(p.campaign))
     || !natural(p.act, 3) || !natural(p.bestWave, 6) || !natural(p.score)
     || (p.act > 1 && p.wins === 0) || !unpack(p)) return null
-  return p.owner === owner ? p : blank(owner)
+  if (p.version === 1) return p.owner === owner ? p as CurrentPage : blank(owner)
+  const campaign = p.version === 2 ? migrateLegacy(p.campaign, p.wins, p.act) : p.campaign as CampaignRecord
+  if (!validProgress(campaign, p.wins, p.act)) return null
+  return p.owner === owner ? { ...p, version: 3, campaign } : blank(owner)
 }
 
 export function visible(page: Page, error = ''): CaveBook {
@@ -157,6 +161,8 @@ export function settleFormation(s: World, prior: CaveBook, state: FormationState
     if (!page) return fail(stained)
     const run = verifiedFinish(state, bonus)
     if (!run) return fail('阵势尚未落定。')
+    page.version = 3
+    page.campaign ??= firstMap()
     const { qi, marks } = evaluate(s, page, run)
     const packed = JSON.stringify({ ...page, check: stamp(JSON.stringify(page)) })
     if (!recover(packed, owner)) return fail(stained)
@@ -193,7 +199,7 @@ export function homeAdvice(s: GameState, book: CaveBook): string[] {
     const original = CAVE_BUILDING_MAP[p.home]
     return `第${Math.floor(p.cell / size) + 1}行${p.cell % size + 1}列的${original.name}`
   }
-  if (size > s.caveGrid.length) tips.push('演阵比今日洞府宽一格，先取中间相生处，待拓府后再依全图。')
+  if (size > s.caveGrid.length) tips.push('当前洞府少一行一列，先摆中间的建筑，扩建后再补齐。')
   if (ring.length) tips.push('照图依次接上水木火土金，十处正邻围合，两轮恰成一个大周天。')
   const seen = new Set<string>()
   for (const link of links) {

@@ -525,13 +525,13 @@ export function landscape(c: Brush, v: ValleyView, map: Valley) {
   c.lineCap = 'round';
   c.lineJoin = 'round';
   const { width: w, height: h, unit: u } = v;
-  const { id } = map;
-  const r = grain(819 + id * 911);
+  const id = [1, 3, 2, 4, 5][map.chapter - 1];
+  const r = grain(819 + map.id * 911 + map.name.length);
   const ink = valleysInk[id];
   const pads = map.pads.map(p => project(v, p));
   // The fourth and fifth stages have actual shared segments. Don't stamp an
   // entire second cliff on top of another when both input paths are identical.
-  const routes = map.paths.slice(0, id === 5 ? 2 : map.paths.length);
+  const routes = map.paths.slice(0, map.name === '九霄锁龙关' ? 2 : map.paths.length);
   const paths = routes.map(path => samples(path.map(p => project(v, p)), u * 5.2));
   highCountry(c, v, id, ink, r);
   embankment(c, paths, ink, u, r);
@@ -550,7 +550,7 @@ export function landscape(c: Brush, v: ValleyView, map: Valley) {
       });
     }
   }
-  if (id === 5) {
+  if (map.name === '九霄锁龙关') {
     const p = project(v, { x: 508, y: 374 });
     oval(c, p.x, p.y, 46 * u, 32 * u, '#243147e0', '#ddc792', 1.36 * u);
     trigrams(c, p.x, p.y, 43 * u, 30 * u, '#e4b978');

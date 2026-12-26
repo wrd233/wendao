@@ -1,4 +1,5 @@
 import type { Ally, Defense, Enemy, Point, Valley } from '../../../engine/caveDao/defenseTypes';
+import { MONSTERS } from '../../../data/caveDao/defenseData';
 import { TICKS } from '../../../engine/caveDao/defenseField';
 import { getPowerMode, paintDpr, type PowerMode } from '../../../utils/powerProfile';
 import { GILT, INK, JADE, VERMILION, line, oval, shape, trigrams, wash, serif, TAU, type Brush } from './formationInk';
@@ -59,6 +60,33 @@ function floor(c: Brush, v: ValleyView, g: Defense, now: number, mode: PowerMode
       wash(c, f * v.width, v.height * (.13 + .27 * i), .28 * v.width, 18 * u, '#efffe719');
     }
   }
+  const land = g.map.terrain;
+  function mark(at: Point, text: string, color: string, reach = 0) {
+    const p = project(v, at);
+    if (reach) oval(c, p.x, p.y, reach * v.sx, reach * v.sy, color + '28', color + 'aa', 1.2);
+    const y = p.y + (reach ? 0 : 19 * u);
+    const radius = Math.max(10, u * 12);
+    wash(c, p.x, y, radius * 2, radius * 2, color + '79');
+    oval(c, p.x, y, radius, radius, '#0c1929dc', color, 1.2);
+    c.fillStyle = color;
+    c.font = 'bold ' + Math.max(12, 13 * u) + 'px ' + serif;
+    c.fillText(text, p.x, y);
+  }
+  if (land.kind === 'bamboo') {
+    for (const i of land.pads) mark(g.map.pads[i], '雾', JADE);
+  } else if (land.kind === 'marsh') {
+    c.setLineDash([4, 7]);
+    line(c, project(v, land.entrance), project(v, land.exit), '#e5a9ff9c', 2);
+    c.setLineDash([]);
+    mark(land.entrance, '入', '#efbaff', 30);
+    mark(land.exit, '出', '#b5ffae', 30);
+  } else if (land.kind === 'dragon') mark(land.eye, '雷', g.thunderCd ? '#94a3be' : GILT, 32);
+  else for (const site of land.sites) {
+    const fire = land.kind === 'caldera';
+    const period = fire ? 18 : 22;
+    const left = period - Math.floor(g.tick / TICKS) % period;
+    mark(site, left <= 5 ? String(left) : fire ? '火' : '冰', fire ? '#ff9964' : '#92efff', 112);
+  }
   for (const l of g.links) {
     const a = project(v, g.map.pads[l.a]), b = project(v, g.map.pads[l.b]);
     const color = l.kind === 'blaze' || l.kind === 'blade' ? GILT : JADE;
@@ -84,6 +112,11 @@ function floor(c: Brush, v: ValleyView, g: Defense, now: number, mode: PowerMode
   for (const f of g.fires) {
     const p = project(v, f);
     const rx = f.radius * v.sx, ry = f.radius * v.sy;
+    if (f.hazard === 'venom') {
+      oval(c, p.x, p.y, rx, ry, '#8aff5547', '#c2ff8b', 1.2);
+      trigrams(c, p.x, p.y, rx, ry, '#bcff92');
+      continue;
+    }
     const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, Math.max(rx, ry));
     glow.addColorStop(0, '#6719231a');
     glow.addColorStop(.72, '#d447224d');
@@ -117,12 +150,13 @@ function towers(c: Brush, v: ValleyView, g: Defense, atlas: ValleyAtlas) {
     c.globalAlpha = t.sealed ? .49 : 1;
     atlas.structure(c, t, p.x, p.y, u);
     c.globalAlpha = 1;
+    if (t.boost) trigrams(c, p.x, p.y, 32 * u, 18 * u, JADE);
     if (t.sealed) {
       const radius = Math.max(11, 15 * u);
       oval(c, p.x, p.y - 21 * u, radius, radius, '#371229', VERMILION, 1.67);
       c.font = 'bold ' + Math.max(12, 14 * u) + 'px ' + serif;
       c.fillStyle = '#ffdcc0';
-      c.fillText('封' + Math.ceil(t.sealed / TICKS), p.x, p.y - 20 * u);
+      c.fillText((t.frozen ? '冻' : '封') + Math.ceil(t.sealed / TICKS), p.x, p.y - 20 * u);
     }
     if (t.kind !== 'camp') continue;
     const flag = project(v, t.rally);
@@ -162,7 +196,7 @@ interface Badge extends Point {
   width: number;
   color: string;
   pct: number;
-  boss: boolean;
+  boss: string;
 }
 
 function actors(c: Brush, v: ValleyView, g: Defense, cache: Terrain, now: number, phase: number) {
@@ -177,12 +211,12 @@ function actors(c: Brush, v: ValleyView, g: Defense, cache: Terrain, now: number
   const wings: Point[] = [];
   const units = [...g.allies, ...g.enemies].map(a => {
     const p = project(v, location(cache, a, phase));
-    const flight = a.kind === 'crow' ? 26 * u + (now ? 2.6 * Math.sin(now / 160 + a.id) : 0) : 0;
+    const flight = a.kind === 'crow' || a.kind === 'thunder_hawk' ? 26 * u + (now ? 2.6 * Math.sin(now / 160 + a.id) : 0) : 0;
     return { a, p, flight };
   });
   units.sort((a, b) => Number(!!a.flight) - Number(!!b.flight) || a.p.y - b.p.y);
   for (const { a, p, flight } of units) {
-    const hero = a.kind === 'hero', boss = a.kind === 'lord', large = a.kind === 'chief' || boss;
+    const hero = a.kind === 'hero', boss = 'progress' in a && (a.kind === 'lord' || a.kind.startsWith('boss_')) ? MONSTERS[a.kind].name : '', large = a.kind === 'chief' || boss;
     if ('respawn' in a && a.respawn) {
       const radius = Math.max(9, 10.2 * u);
       oval(c, p.x, p.y - 4, radius, radius, '#10292bea', JADE, 1.4);
@@ -203,8 +237,12 @@ function actors(c: Brush, v: ValleyView, g: Defense, cache: Terrain, now: number
     } else if (!enemy && a.shield) {
       oval(c, x, y - 11 * scale, 17 * scale, 21 * scale, '#80d4eb49', '#cbf9fa', 1.4);
     }
+    if (enemy && (a.shield || a.mirror || a.stun || a.root || a.haste || a.banner)) {
+      const color = a.stun || a.root ? GILT : a.mirror ? '#da98ff' : a.shield ? '#80d4eb' : '#ff6245';
+      oval(c, x, y - 11 * scale, 17 * scale, 21 * scale, color + '35', color, 1.6);
+    }
     if (enemy && a.hidden) c.globalAlpha = .44;
-    const kind = enemy ? a.hex ? 'hare' : a.kind : allyStamp(a);
+    const kind = enemy ? a.hex ? 'hare' : a.kind : hero && g.options.hero !== 'sword_master' ? g.options.hero : allyStamp(a);
     cache.atlas.actor(c, kind, x, y, scale);
     c.globalAlpha = 1;
     if (enemy && flight) {
@@ -253,7 +291,7 @@ function badges(c: Brush, v: ValleyView, bars: Badge[], wings: Point[]) {
     c.fillStyle = '#250e1bf2';
     c.fillRect(x - half, top - font * .7, half * 2, font * 1.4);
     c.fillStyle = '#fee6ad'; c.font = 'bold ' + font + 'px ' + serif;
-    c.fillText('蚀心妖尊', x, top);
+    c.fillText(b.boss, x, top);
   }
 }
 

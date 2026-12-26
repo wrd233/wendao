@@ -2,8 +2,8 @@ import type { Ally, MonsterKind, Tower } from '../../../engine/caveDao/defenseTy
 import { gradient, oval, shape, trigrams, wash, line, type Brush, JADE, GILT } from './formationInk';
 
 const ink = '#051319', silk = '#ffedb8', red = '#ed6240', jade = '#74fad0', ice = '#b1f8ff';
-const tint = { camp: '#85f2a5', sword: '#ffdf83', cannon: '#ff8854', rune: '#7cdafc' };
-type Miniature = MonsterKind | 'hare' | 'guardian' | 'hero' | 'clone';
+const tint = { camp: '#85f2a5', sword: '#ffdf83', cannon: '#ff8854', rune: '#7cdafc', array: '#dfb4ff' };
+type Miniature = MonsterKind | 'hare' | 'guardian' | 'hero' | 'clone' | 'array_elder' | 'iron_warden';
 
 // The roof is inked from the eaves inward. Each higher tier exposes a band
 // of light at the windows; the fourth changes silhouette rather than size.
@@ -40,7 +40,21 @@ function tower(c: Brush, t: Tower) {
     wash(c, 0, -23, 42, 38, color + '79');
     oval(c, 0, -22, 24, 24, undefined, GILT + '89', 1.2);
   }
-  if (kind === 'cannon') {
+  if (kind === 'array') {
+    const tone = branch === 1 ? GILT : branch === 0 ? jade : color;
+    for (let i = 0; i < level; i++) {
+      const y = -i * 5;
+      oval(c, 0, y, 25 - 2 * i, 9, ink, tone, 1.7);
+      trigrams(c, 0, y, 22 - 2 * i, 7, tone);
+    }
+    const y = -height - 10;
+    wash(c, 0, y, 24, 27, tone + 'ad');
+    oval(c, 0, y, 10, 10, ink, tone, 2);
+    trigrams(c, 0, y, 16, 16, tone);
+    if (branch === 1) shape(c, 'M-4 -36H4V-28H-4Z', GILT);
+    else if (branch === 0) shape(c, 'M5 -48L-10 -28H0L-4 -16L11 -36H1Z', silk);
+    else oval(c, 0, y, 4, 4, silk);
+  } else if (kind === 'cannon') {
     // Bronze tripod, handles and a compressed pearl of liquid fire.
     const tone = branch === 0 ? '#7cecfa' : '#ff7439';
     const brass = gradient(c, -29, 9, '#f4dc88', '#4a3126', '#ac7235', '#1d1e1c');
@@ -169,7 +183,43 @@ function adept(c: Brush, who: 'hero' | 'guardian' | 'clone') {
 }
 
 function monster(c: Brush, kind: MonsterKind | 'hare') {
-  if (kind === 'crow') {
+  if (kind === 'thunder_hawk') {
+    monster(c, 'crow');
+    shape(c, 'M-25 -31L-8 -23L-15 -22L-4 -12M25 -31L8 -23L15 -22L4 -12', ice, jade, 2);
+  } else if (kind === 'splitter' || kind === 'mite' || kind === 'boss_venom') {
+    const n = kind === 'mite' ? 3 : 6;
+    for (let i = 0; i < n; i++)
+      oval(c, 12 - i * 5, -7 - Math.sin(i) * 3, 7, 7, '#355d37', jade, 1.3);
+    shape(c, 'M-15 -9L-20 -19L-8 -12L-3 -19L-3 -9Z', jade, ink, 1);
+    if (kind === 'boss_venom') trigrams(c, 0, -14, 23, 22, '#caff64');
+  } else if (kind === 'burrower' || kind === 'armored_rhino') {
+    monster(c, 'golem');
+    shape(c, 'M-2 -14L-23 -27L-14 -10Z', silk, ink, 1.5);
+    if (kind === 'armored_rhino') shape(c, 'M-12 -16L2 -31L16 -16L3 -6Z', '#648595', ice, 2);
+  } else if (kind === 'venom_toad') {
+    oval(c, 0, -8, 17, 10, '#557028', jade, 1.6);
+    for (const x of [-9, 9]) oval(c, x, -17, 5, 5, red, silk, 2);
+    shape(c, 'M-12 -6Q0 -12 12 -6', undefined, ink, 2);
+  } else if (kind === 'thief' || kind === 'boss_wolf') {
+    monster(c, 'wolf');
+    if (kind === 'thief') oval(c, 4, -16, 7, 7, '#8b5151', GILT, 1.5);
+    else shape(c, 'M-17 -18L-21 -34L-9 -25L0 -38L11 -24L18 -33L14 -18Z', '#22464c', jade, 2);
+  } else if (kind === 'boss_frost' || kind === 'boss_ember') {
+    monster(c, 'lord');
+    const tone = kind === 'boss_frost' ? ice : '#ff6c29';
+    for (const x of [-16, 0, 16]) shape(c, 'M' + x + ' -15l-6 -19l6 -11l6 11Z', tone, ink, 1.5);
+    wash(c, 0, -20, 34, 33, tone + 'ae');
+  } else if (kind === 'shaman' || kind === 'frost_wraith') {
+    monster(c, kind === 'shaman' ? 'summoner' : 'mist');
+    const tone = kind === 'shaman' ? jade : ice;
+    trigrams(c, 0, -18, 18, 18, tone);
+    shape(c, 'M0 -28V-13M-7 -20H7', undefined, tone, 3);
+  } else if (kind === 'banner_demon' || kind === 'bulwark' || kind === 'mirror_fiend') {
+    monster(c, 'guard');
+    if (kind === 'banner_demon') shape(c, 'M11 0V-40L-15 -32L11 -22', red, GILT, 2);
+    else if (kind === 'bulwark') shape(c, 'M-14 -17L-4 -22L5 -17V-6L-4 1L-14 -6Z', '#57392a', silk, 2);
+    else oval(c, -4, -13, 12, 13, '#6bb8d4', ice, 2);
+  } else if (kind === 'crow') {
     for (const sign of [1, -1]) {
       c.save(); c.scale(sign, 1);
       shape(c, 'M0 -8Q8 -26 25 -26L18 -20L25 -21L15 -15L20 -16L8 -6L2 -4Z',
@@ -245,7 +295,7 @@ function monster(c: Brush, kind: MonsterKind | 'hare') {
   }
 }
 
-// Painted lazily, at most 20 tower states and 15 actors. A held frame only
+// Painted lazily and cached per tower or actor. A held frame only
 // blits small textures; the simulation does not own a canvas or an atlas.
 export class ValleyAtlas {
   private readonly sheets = new Map<string, HTMLCanvasElement>();
@@ -271,7 +321,15 @@ export class ValleyAtlas {
   actor(c: Brush, kind: Miniature, x: number, y: number, scale: number) {
     this.stamp(c, kind, x, y, scale, b => {
       if (kind === 'hero' || kind === 'guardian' || kind === 'clone') adept(b, kind);
-      else monster(b, kind);
+      else if (kind === 'iron_warden' || kind === 'array_elder') {
+        adept(b, 'hero');
+        if (kind === 'iron_warden') shape(b, 'M-18 -24L-4 -30L8 -24V-8L-4 1L-18 -8Z', '#416677', GILT, 2);
+        else {
+          shape(b, 'M15 0V-36', undefined, GILT, 2);
+          trigrams(b, 15, -36, 10, 10, jade);
+          oval(b, 15, -36, 4, 4, jade);
+        }
+      } else monster(b, kind);
     });
   }
 }
