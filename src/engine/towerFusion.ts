@@ -19,6 +19,7 @@ import { runInkDuel } from './towerInk';
 import { readLiveRelics, type LiveRelics } from './towerInk/lifetime';
 import { buildStarBattleSquad, readStarGuardians } from './starGuardians/engine';
 import type { StarBattleSquad } from './starGuardians/types';
+import { buildDaoAttachment, type DaoAttachmentSnapshot } from '../data/daoAttachment';
 import type { RecordedInput } from './towerInk/types';
 import { resolveGearMechanisms, towerTrainingState, type MechanismRanks } from './towerInk/attunement';
 import { isFloor, isTowerPlan, type TowerPlan } from './towerInkState';
@@ -95,6 +96,8 @@ export interface InkSetup extends TowerPlan, Partial<InkCarry> {
   ecologyV2?: boolean
   /** 星道护道小队与诸道映星实战配置 */
   starSquad?: StarBattleSquad
+  /** 爬塔前选定的七大道附身快照（1重起生效，与极境主印合一） */
+  daoAttach?: DaoAttachmentSnapshot
   /** 金丹起可用的副兵形（C 键无缝切换） */
   altForm?: TowerPlan['form']
   fingerprint: string
@@ -120,6 +123,7 @@ export interface InkResult extends Partial<InkCarry> {
   combatMoments?: DaoCombatMoment[]
   poisonBurst?: boolean
   combo?: boolean
+  daoGoldBonus?: number
   tape?: readonly RecordedInput[]
 }
 
@@ -259,7 +263,9 @@ export function makeInkSetup(state: GameState, plan: TowerPlan, floor: number,
 export function makeHordeSetup(state: GameState, plan: TowerPlan, floor: number,
   stats?: DerivedStats, carry?: InkCarry): InkSetup {
   const trained = towerTrainingState(state);
-  const { [K_fingerprint]: legacy, ...snapshot } = makeInkSetup(trained, plan, floor, trained === state ? stats : undefined);
+  const resolvedStats = trained === state && stats ? stats : computeDerivedStats(trained);
+  const { [K_fingerprint]: legacy, ...snapshot } = makeInkSetup(trained, plan, floor, resolvedStats);
+  const daoAttach = buildDaoAttachment(state, resolvedStats, plan.attachedDao);
   const opening = (floor - 1) % TOWER_BOSS_INTERVAL === 0;
   const living=readLiveRelics(state);
   const sg = readStarGuardians(state);
@@ -293,6 +299,7 @@ export function makeHordeSetup(state: GameState, plan: TowerPlan, floor: number,
     wideArena: true,
     ...(ecologyV2 ? { ecologyV2: true } : {}),
     ...(starSquad ? { starSquad } : {}),
+    ...(daoAttach ? { daoAttach } : {}),
     ...(altForm ? { altForm } : {}),
     evolutionTier: state.realmIndex >= 2 ? 2 as const : 1 as const,
     [K_mechanisms]: resolveGearMechanisms(state),

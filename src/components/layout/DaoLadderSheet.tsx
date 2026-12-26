@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { SpotlightCoach } from '../swordDeck/SpotlightCoach';
 import { DAO_LADDER, DAO_ORDINALS, type DaoTargetTier } from '../../data/daoLadder';
+import { DAO_ATTACH_META, daoMasterySummary, effectiveAttachStage, resolveAttachedDao } from '../../data/daoAttachment';
 import { SINGULARITIES, SINGULARITY_SEAT_LABELS, SINGULARITY_WEIGHTS } from '../../data/singularities';
 import { SYSTEM_LABELS } from '../../data/systems';
 import { crossRealmDaoFruits, daoPity, daoTierDetail, daoTierStatus } from '../../engine/daoLadderEngine';
@@ -20,21 +21,18 @@ import { daoSheetId, daoExamSheetId } from './SingularityEntry';
 
 // Only shorten the visible instruction. Routing always receives the untouched proof.
 const plain: Record<string, string> = {
-  '贯通三脉与百会小周天': '打通三脉，再冲开百会',
-  '黄金窗口亲手压成上品丹': '炉温入金时压出上品丹',
-  '亲手换行并生效的行气路线': '切换行气路线，分别用一次',
-  '实战体验兵形': '换种兵形入塔实战',
-  '本命道兵祭炼至灵宝': '把本命道兵炼到灵宝',
-  '主修功法重数（也可锁魂洗出天品）': '练主修功法，或锁魂洗出天品',
-  '以主修在实战触发兵形连携': '实战打出主修连招',
-  '亲手承雷成铭或取得限定考场凭证': '亲手承雷刻铭，或通过承雷考试',
-  '本命完整九雷均亲手护持成铭': '为本命亲手护完九雷',
-  '单兵、套装、绝学三路中证成两路': '单兵、套装、绝学任选两路',
-  '择定星宫并投入星印': '选一座星宫，在宫里点星印',
-  '亲手激活不同五行阵法': '亲手摆出不同阵法',
-  '循签将多格奇观落在交汇位并成阵': '按脉签把奇观放在交汇处成阵',
-  '裁定分身游历信札': '回一封分身寄来的信',
-  '不同来路的鉴真成单': '验真并买下不同来路的奇匣',
+  '贯通三脉与百会小周天': '打通吐纳/剑心/悟道三脉和百会穴',
+  '黄金窗口亲手压成上品丹': '炉温进金色窗口时手动压出上品丹',
+  '亲手换行并生效的行气路线': '切换 3 条大周天行气路线，各实战生效 1 次',
+  '实战体验兵形': '换 2 种不同兵形打过锁妖塔',
+  '本命道兵祭炼至灵宝': '把本命武器祭炼到灵宝',
+  '主修功法重数（也可锁魂洗出天品）': '主修功法升到 3 重，或锁条洗出 1 条天品词条',
+  '以主修在实战触发兵形连携': '在锁妖塔实战打出主修合击',
+  '亲手承雷成铭或取得限定考场凭证': '在引雷台手动承雷刻铭，或通过承雷考场',
+  '本命完整九雷均亲手护持成铭': '为本命武器亲手护完 9 道天雷',
+  '单兵、套装、绝学三路中证成两路': '单兵、套装、绝学三条养剑路线练成任意两条',
+  '择定星宫并投入星印': '选一座星宫点亮星印',
+  '裁定分身游历信札': '处理 1 封分身游历寄回的信',
 };
 
 type Proof = ReturnType<typeof daoTierDetail>['checklist'][number];
@@ -57,6 +55,10 @@ export function DaoLadderSheet({ id }: { id: SingularityId }) {
   const systemMet = state.unlockedSystems.includes(detail.system);
   const pending = detail.checklist.filter(({ met }) => !met);
   const seats = singularitySeats(state);
+  const currentAttached = resolveAttachedDao(state);
+  const isAttached = currentAttached === id;
+  const attachMeta = DAO_ATTACH_META[id];
+  const attachStage = effectiveAttachStage(id, Math.max(1, tier));
   const cross = detail.history?.gap ?? detail.terms?.gap;
   const offer = id === 'gear_soul' && selected === 4 && isNext ? swordThunderExamOffer(state) : null;
   const clues = state.daoClues.filter((clue) => clue.dao === id && !clue.purchased);
@@ -284,14 +286,40 @@ export function DaoLadderSheet({ id }: { id: SingularityId }) {
             </JadePopover>
           )}
 
+          {tier >= 1 && (
+            <button
+              type="button"
+              className={isAttached ? 'ink-action' : 'ink-primary'}
+              data-dao-set-attach={id}
+              onClick={() => state.setAttachedDao(isAttached ? null : id)}
+            >
+              {isAttached ? `爬塔附身中（点此卸下）` : `设为爬塔附身 · ${attachMeta.stages[attachStage - 1].title}`}
+            </button>
+          )}
+
+          {tier >= 1 && (
+            <JadePopover title={`${definition.name} · 爬塔附身效果`} trigger={`附身效果 · ${attachStage}阶`}>
+              <p><strong>当前生效（{attachStage}阶 · {attachMeta.stages[attachStage - 1].title}）</strong>：{attachMeta.stages[attachStage - 1].summary}</p>
+              <p>{daoMasterySummary(state, id)}</p>
+              <ul className="sheet-list">
+                {attachMeta.stages.map((st, idx) => (
+                  <li key={st.title}>
+                    <strong>{idx + 1}阶【{st.title}】</strong>：{st.summary}
+                  </li>
+                ))}
+              </ul>
+            </JadePopover>
+          )}
+
           {tier >= 4 && (
             <JadePopover
-              title={`换极境印 · 已装 ${state.activeSingularities.length}/${seats} 枚`}
-              trigger={`换极境印 ${state.activeSingularities.length}/${seats}`}
+              title={`极境主印与副印 · 已装 ${state.activeSingularities.length}/${seats} 枚`}
+              trigger={`管理副印 ${state.activeSingularities.length}/${seats}`}
             >
+              <p>爬塔前选中的已觉醒大道自动占「主印」首位，其余已觉醒大道可装入副印继续叠加成。</p>
               {seats === 6 && (
                 <p>
-                  尊印能发挥 <RichRuleText tone="number">20%</RichRuleText> 效果
+                  第 6 席尊印发挥 <RichRuleText tone="number">20%</RichRuleText> 副印倍率
                 </p>
               )}
               <div className="singularity-seal-grid">

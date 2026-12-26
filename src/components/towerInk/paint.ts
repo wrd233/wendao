@@ -8,6 +8,7 @@ import { arc, echoes, foe, hero, legend, line, mint, ochre, pale, parting, red, 
 import {
   paintEdgeGuidesAndBanners, paintEnemyLinksAndEchoes, paintGuardians, paintHeroBlueShield, paintObstaclesAndPickups, paintPortalSpawns, paintWideField, paintZonesAndTethers,
 } from './guardiansPaint'
+import { paintDaoAspect } from './daoAspectPaint'
 import { washLandscape } from './landscape'
 import { technique, warning } from './techniques'
 import { drawCenteredSprite, resolveVfxImpact, resolveVfxProjectile } from './sprites'
@@ -170,7 +171,7 @@ export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, qu
   rack.draw(view, c, budget, quiet, time)
   for (let i = s.effects.length - 1; i >= 0; i--) {
     const effect = s.effects[i]
-    if (effect.start <= s.tick && effect.end > s.tick && !isSigil(effect.kind)) {
+    if (effect.start <= s.tick && effect.end > s.tick && !isSigil(effect.kind) && effect.kind !== '金雨') {
       const side = effect.kind === '左折影' ? -1 : effect.kind === '右折影' ? 1 : 0
       const guard = effect.kind === '镇山'
       if (!side && !guard && effect.kind !== '镇山反震') {
@@ -222,6 +223,7 @@ export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, qu
   paintGuardians(view, c, s, time, quiet)
   hero(view, c, s, budget, frame?.actors[0], quiet)
   paintHeroBlueShield(view, c, s, time)
+  paintDaoAspect(view, c, s, time, quiet)
   drawBadges(c, plan, budget, frame)
   const markLimit = (DRAW_CAPS.labels - budget.used.labels) * (sparse ? .5 : 1)
   let marks = 0

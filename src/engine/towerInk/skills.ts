@@ -3,6 +3,7 @@ import { K_actual, K_apexSkillName, K_charge, K_charge12, K_config, K_enemy, K_f
 import { active, bounded, clockwise, delta, distance, dot, extra, inLane, inRange, nearest,
   offset, point, primary, toward } from './geometry'
 import { cue, gainCharge, record, skillStrike, impact, DIVINE } from './exchange'
+import { onDaoAspectUltimate } from './daoAspect'
 import type { ArenaState, PendingQ } from './types'
 
 const cooldown = { 御剑: 600, 斩岳: 660, 引雷: 540, 千蛊: 600, 周天: 720 }
@@ -171,6 +172,7 @@ export function castArt(s: ArenaState, explicit: boolean) {
     s.artHits++
   }
   for (const e of splash) impact(s, e, '余波', 100, 0, DIVINE)
+  onDaoAspectUltimate(s)
   const refund = s[K_setup].lawRules?.ultimateRefund
   if (refund) {
     gainCharge(s, Math_min(refund.max, (1 + splash[K_length]) * refund.perTarget))

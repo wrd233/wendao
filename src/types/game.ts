@@ -478,6 +478,55 @@ export interface DaoEvidence {
   carriedProofOpened?: boolean;
   carriedProofSpent?: boolean;
   previousMeridianRoute?: import('../data/meridians').GreaterMeridianRoute | null;
+
+  /** 阵道 · 护山大阵同步快照（由 caveDao/worldBridge 回写，单调取高） */
+  caveTdStars?: number;
+  caveTdChapters?: number;
+  caveTdHeroicClears?: number;
+  caveTdIronClears?: number;
+  caveTdBestEndless?: number;
+  caveTdBossesCleared?: number;
+  caveTdClaimedChapters?: number[];
+  caveTdClaimedMilestones?: string[];
+
+  /** 商道 · 掌眼乘局同步快照（由 marketDao/worldBridge 回写，单调取高） */
+  marketPokerWins?: number;
+  marketPokerMaxStake?: number;
+  marketPokerDeckStamps?: number;
+  marketPokerUniqueDecks?: number;
+  marketPokerChallenges?: number;
+  marketPokerBestEndless?: number;
+  marketPokerClaimedMilestones?: string[];
+}
+
+export interface CaveDaoSyncPayload {
+  stars: number;
+  chaptersCleared: number;
+  heroicClears: number;
+  ironClears: number;
+  bestEndlessWave: number;
+  bossesCleared: number;
+  milestoneRewards?: readonly {
+    id: string;
+    relicEssence?: number;
+    spiritStones?: number;
+    blueprintId?: string;
+  }[];
+}
+
+export interface MarketDaoSyncPayload {
+  totalWins: number;
+  maxStakeCleared: number;
+  deckStamps: number;
+  uniqueDecksCleared: number;
+  challengesCleared: number;
+  bestEndlessAnte: number;
+  milestoneRewards?: readonly {
+    id: string;
+    relicEssence?: number;
+    spiritStones?: number;
+    curioId?: string;
+  }[];
 }
 
 export type GearFocusPath = 'solo' | 'set' | 'technique';

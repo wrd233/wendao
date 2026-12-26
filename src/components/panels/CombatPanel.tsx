@@ -34,7 +34,9 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
   useVisitedAssets();
   const { sheet, guide, openSheet, closeSheet, dismissGuide } = useSceneUi();
   useEffect(()=>{ journey.beginNavigation()('combat',guide?'guide':'chosen'); },[]);
-  const plan = useGameStore(useShallow(({ towerInk: {form, stance, auto} }): TowerPlan => ({ form, stance, auto })));
+  const plan = useGameStore(useShallow(({ towerInk: { form, stance, auto, attachedDao } }): TowerPlan => ({
+    form, stance, auto, ...(attachedDao !== undefined ? { attachedDao } : {}),
+  })));
   const best = useGameStore(s => s.bestTowerWave);
   const limit = useGameStore(s => towerWorldLimit(s.ascensionCount > 0, s.immortalRank));
   const checkpoint = useGameStore(s => s.towerStartWave);

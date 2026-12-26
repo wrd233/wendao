@@ -1,6 +1,7 @@
 import { Array_isArray, Number_isFinite, Number_isSafeInteger, Object_entries } from '../data/natalCraft/builtinRules';
 import { K_conquered, K_every, K_includes, K_length, K_momentum, K_requested, K_slice, K_stance, K_suppression, K_suppressionCarry, K_suppressionSeconds, K_towerInk, V_boolean, V_object, V_string, V_sword, V_thunder } from '../data/natalCraft/compactKeys';
-import type { GameState } from '../types/game';
+import { DAO_IDS } from '../data/daoLadder';
+import type { GameState, SingularityId } from '../types/game';
 import { validPoolHistory } from './exploration/pool';
 import type { Scrolls } from './exploration/model';
 import { intact } from './exploration/paper';
@@ -11,6 +12,8 @@ export interface TowerPlan {
   auto: boolean;
   /** 锁妖塔 2.0 生态编排与空间波次导演（仅运行时开启，不污染存档结构） */
   ecology?: boolean;
+  /** 爬塔前选定的附身大道；null 为主动不附身，undefined 时回退主印或最高已入门大道 */
+  attachedDao?: SingularityId | null;
 }
 
 export interface TowerInk extends TowerPlan {
@@ -37,6 +40,7 @@ export interface TowerInk extends TowerPlan {
 export function initialTowerInk(previous?: TowerInk): TowerInk {
   return {
     form: previous?.form ?? V_sword, [K_stance]: previous?.[K_stance] ?? 'A', auto: previous?.auto ?? true,
+    ...(previous?.attachedDao !== undefined ? { attachedDao: previous.attachedDao } : {}),
     seen: previous?.seen[K_slice]() ?? [], [K_conquered]: previous?.[K_conquered][K_slice]() ?? [],
     discoveries: previous?.discoveries[K_slice]() ?? [], proofs: { ...previous?.proofs },
     ...(previous?.scrolls && { scrolls: structuredClone(previous.scrolls) }),
@@ -48,7 +52,8 @@ export function initialTowerInk(previous?: TowerInk): TowerInk {
 export const readTower = (state: Pick<GameState, 'towerInk'>) => state[K_towerInk];
 export const isTowerPlan = (plan: TowerPlan) =>
   [V_sword, 'blade', V_thunder, 'gu', 'star'][K_includes](plan.form) &&
-  (plan[K_stance] === 'A' || plan[K_stance] === 'B') && typeof plan.auto === V_boolean;
+  (plan[K_stance] === 'A' || plan[K_stance] === 'B') && typeof plan.auto === V_boolean &&
+  (plan.attachedDao === undefined || plan.attachedDao === null || DAO_IDS.includes(plan.attachedDao));
 export const isFloor = (n: number) => Number_isSafeInteger(n) && n > 0;
 export const MOMENTUM_CAP = 1800;
 export const SUPPRESS_PERIOD = 300;

@@ -40,19 +40,19 @@ function Comparison({ view, brief = false }: { view: LawReading; brief?: boolean
 }
 
 function status(view: LawReading) {
-  if (view.mode === 'sealed') return '合体后开启';
-  if (!view.learned) return '尚未领悟';
-  return (view.woven ? '已织入' : '未织入') + ' · ' + (view.verified ? '真法' : '初悟');
+  if (view.mode === 'sealed') return '合体期解锁';
+  if (!view.learned) return '未学习';
+  return (view.woven ? '已装槽' : '未装槽') + ' · ' + (view.verified ? '真法(已验证)' : '待触发验证');
 }
 
 function openLabel(view: LawReading) {
   switch (view.mode) {
     case 'sealed': return '查看法则';
-    case 'short': return '怎么得道韵';
-    case 'learn': return '查看领悟条件';
-    case 'weave': return '查看织入效果';
-    case 'replace': return '选一道换下';
-    case 'woven': return view.verified ? '细看真法' : '如何印证';
+    case 'short': return '道韵怎么得';
+    case 'learn': return '查看学习条件';
+    case 'weave': return '装入槽位看变化';
+    case 'replace': return '选 1 道替换';
+    case 'woven': return view.verified ? '查看真法详情' : '怎么触发验证';
   }
 }
 
@@ -79,10 +79,10 @@ function DaoIncome() {
   const amount = useWorldStore(s => s.daoEssence);
   return <InkSheet id="laws:income" title="道韵来处" eyebrow={'已蓄 ' + formatNumber(amount)}>
     <dl className="law-sources">
-      <div><dt>锁妖塔</dt><dd><RichRuleText text="从第 50 层起，每过一层都有道韵。" /></dd></div>
-      <div><dt>闭关拓印</dt><dd><RichRuleText text="拓印到第 50 层，满效闭关时扫塔也能得。" /></dd></div>
-      <div><dt>掌中洞天</dt><dd><RichRuleText text="封装洞天就能得，代数越高越多。" /></dd></div>
-      <div><dt>宗门香火</dt><dd><RichRuleText text="炼虚后，香火超过 6000，每再添 550 点得 1 缕道韵。" /></dd></div>
+      <div><dt>锁妖塔</dt><dd><RichRuleText text="从第 50 层起，每推通 1 层直接掉道韵。" /></dd></div>
+      <div><dt>离线扫荡</dt><dd><RichRuleText text="拓印到第 50 层以上，离线挂机扫塔自动给道韵。" /></dd></div>
+      <div><dt>洞天封核</dt><dd><RichRuleText text="在洞府封装洞天核立刻送一批道韵，代数越高给得越多。" /></dd></div>
+      <div><dt>宗门溢出香火</dt><dd><RichRuleText text="炼虚后香火超过 6000，每多产 550 点自动折算 1 道韵。" /></dd></div>
     </dl>
     <div className="sheet-actions">
       <button type="button" className="ink-primary" data-guide="law-essence" onClick={() => navigateTo('combat')}>前往锁妖塔</button>

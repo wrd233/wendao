@@ -140,7 +140,7 @@ function expandedMeridians(rows: readonly MeridianRow[], realm: number, group: '
   return rows.map(([id, name, qiCost, attribute, stat, value, parents], i) => ({
     id, name, qiCost: qiCost * (group === 'regular' ? 3 : 4), parents, attribute, realm, group, branch: 'cycle' as const,
     x: 25 + i % 2 * 50, y: 82 - Math.floor(i / 2) * 28,
-    description: '贯通后增强对应六维与经脉流转。',
+    description: '打通后直接放大对应六维属性与基础产出/战力。',
     modifiers: [{ id, source: name, stat, value, bucket: 'more' as const }],
   }));
 }
@@ -149,9 +149,9 @@ export const EXTRAORDINARY_MERIDIANS = expandedMeridians(EXTRA_ROWS, 2, 'extraor
 export const GREATER_MERIDIANS = [...REGULAR_MERIDIANS, ...EXTRAORDINARY_MERIDIANS];
 export const ALL_MERIDIANS: MeridianNodeConfig[] = [...MERIDIAN_NODES, ...GREATER_MERIDIANS];
 export const GREATER_MERIDIAN_ROUTES = {
-  sword: { name: '剑脉行气', description: '飞剑提速并贯甲。', bonuses: [['swordAttackSpeed', 'more', 1.32], ['swordTrueFraction', 'flat', .10]] },
-  gathering: { name: '聚灵行气', description: '提高吐纳和神识。', bonuses: [['qiPerSec', 'more', 1.38], ['spiritPerSec', 'more', 1.25]] },
-  body: { name: '霸体行气', description: '增加护体气血与减伤。', bonuses: [] },
-  thunder: { name: '雷神行气', description: '强化雷法并加快神通积蓄。', bonuses: [['thunderDamageMultiplier', 'more', 1.45], ['ultimateDamageMultiplier', 'more', 1.20]] },
+  sword: { name: '剑脉行气', description: '飞剑攻速 ×1.32，额外 +10% 无视护甲真伤。', bonuses: [['swordAttackSpeed', 'more', 1.32], ['swordTrueFraction', 'flat', .10]] },
+  gathering: { name: '聚灵行气', description: '灵气产出 ×1.38，神识回复 ×1.25（挂机破境首选）。', bonuses: [['qiPerSec', 'more', 1.38], ['spiritPerSec', 'more', 1.25]] },
+  body: { name: '霸体行气', description: '气血上限 ×1.23，再加 8% 常驻减伤（扛高压妖王首选）。', bonuses: [] },
+  thunder: { name: '雷神行气', description: '雷伤 ×1.45、大招伤害 ×1.20，神通充能加快 25%。', bonuses: [['thunderDamageMultiplier', 'more', 1.45], ['ultimateDamageMultiplier', 'more', 1.20]] },
 } as const;
 export type GreaterMeridianRoute = keyof typeof GREATER_MERIDIAN_ROUTES;

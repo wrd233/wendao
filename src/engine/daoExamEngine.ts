@@ -41,14 +41,23 @@ export function closedDaoTrial(state: GameState, trial: ClosedDaoTrial) {
     ? [...state.sectSteles].sort((a, b) => b.art.score - a.art.score)[0] : undefined;
   const template = arenaExamTemplate(dao === 'gear_soul' && reached === 3 ? 4 : next[1]);
   const { terms } = detail;
+  const examName = ancestral
+    ? '九州老祖联军'
+    : reached === 7
+      ? (dao === 'gear_soul' ? '古剑尊'
+        : dao === 'cave_world' ? '天阵古尊'
+          : dao === 'market_tycoon' ? '万宝财尊'
+            : dao === 'talent_sovereign' ? '星道古尊'
+              : `${DAO_LADDER[dao].name}尊者考官`)
+      : `${DAO_LADDER[dao].name}考官`;
   const opponent: DuelOpponent = {
     ...template, id: `dao-${dao}-${reached}`,
-    name: ancestral ? '九州老祖联军' : ruler ? '古剑尊' : `${DAO_LADDER[dao].name}考官`,
+    name: examName,
     maxHp: template.maxHp * terms.examHp,
     damage: template.damage * terms.examAttack,
     forceAwakening: true,
-    openingLine: ancestral ? `「${ancestral.name}」的道碑随阵。亲手出招，压住联军阵眼。` : '须以主动招式命中，方可逼入后相。',
-    awakeningLine: terms.gap ? `尚有 ${terms.gap} 重天压。以主动招式破定或亲手弹反。` : '以主动招式命中，方可收证。',
+    openingLine: ancestral ? `「${ancestral.name}」道碑随阵。亲手出招压住联军阵眼。` : '手动出招命中即可把对手逼入第二阶段。',
+    awakeningLine: terms.gap ? `提前越 ${terms.gap} 境挑战中。用主动招式破定或格挡反击收尾。` : '继续手动命中对手即可拿下本阶通关证明。',
   };
   return { opponent, dao, tier: reached, terms, ruler, stage: -1, ancestral };
 }

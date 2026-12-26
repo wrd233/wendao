@@ -96,7 +96,9 @@ function witnessedPrize(before:GameState,patch:Partial<GameState>|undefined,floo
   return {...patch,[K_relicLifetime]:{...patch[K_relicLifetime],[K_items]: items}}
 }
 
-const planOf = ({ form, [K_stance]: stance, auto }: TowerPlan): TowerPlan => ({ form, [K_stance]: stance, auto });
+const planOf = ({ form, [K_stance]: stance, auto, attachedDao }: TowerPlan): TowerPlan => ({
+  form, [K_stance]: stance, auto, ...(attachedDao !== undefined ? { attachedDao } : {}),
+});
 const remember = (list: number[], floor: number) => list[K_includes](floor) ? list : [...list, floor];
 
 // Moving through the fog is not consent to take another dose. Empty slots
@@ -249,7 +251,8 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       const setup = makeHordeSetup(state, plan, floor, stats, entry === 'flow' && matched ? handoff.carry : undefined);
       const { used, spent } = inkMedicine(state, floor);
       ticketOwner=get;ticketEpoch=session[K_saveEpoch];
-      issued = { trail:entry==='chosen'?fields28?.issueTrail28(session,floor):undefined, [K_setup]: setup,[K_start]:state,[K_participants]:participants(state), epoch: session[K_saveEpoch], entry, dropRate: stats[K_dropRateMultiplier],
+      const marketDropBoost = setup.daoAttach?.dao === 'market_tycoon' && setup.daoAttach.stage >= 3 ? 1.5 : 1;
+      issued = { trail:entry==='chosen'?fields28?.issueTrail28(session,floor):undefined, [K_setup]: setup,[K_start]:state,[K_participants]:participants(state), epoch: session[K_saveEpoch], entry, dropRate: stats[K_dropRateMultiplier] * marketDropBoost,
         missing:eligibleRecoveries27(state,floor), original: JSON_stringify(setup), medicine: JSON_stringify([used, spent]), launched: false };
       return setup;
     },
@@ -335,6 +338,9 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       // These are the same rules called by the other modes, with a stage-local setter, never a live subscriber.
       const draft={...state,...combatPatch};
       const apply=(patch:Partial<GameState>)=>{Object.assign(draft,patch);Object.assign(combatPatch,patch)};
+      if (won && verified.daoGoldBonus && verified.daoGoldBonus > 0) {
+        apply({ [K_spiritStones]: draft[K_spiritStones] + verified.daoGoldBonus });
+      }
       if (won && floor >= 3 && floor <= 5) {
         const box = towerWeaponOffer(state, draft, floor);
         if (box) apply(box);

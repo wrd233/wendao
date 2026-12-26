@@ -3,6 +3,8 @@ import './towerThreshold.css';
 import { ChevronRight, Compass, Feather, Gem, Hand, Mountain, ScrollText, Sparkles, Stamp, Swords, Wind } from 'lucide-react';
 import { ABYSS_START } from '../../../data/abyss';
 import { inkMedicine, towerRegion, type TowerPlan } from '../../../engine/towerFusion';
+import { DAO_ATTACH_META, effectiveAttachStage, resolveAttachedDao } from '../../../data/daoAttachment';
+import { daoTier } from '../../../engine/daoLadderEngine';
 import { towerWorldLimitHint } from '../../../engine/combat/runRules';
 import { useWorldStore as useGameStore } from '../../../store/worldStore';
 import { useSceneUi } from '../../layout/SceneUi';
@@ -156,6 +158,10 @@ export function TowerThreshold(props: ThresholdProps) {
   const familiar = useGameStore(s => !report && s.towerInk.conquered.includes(floor));
   const [expanded, toggle] = useState(false);
   const first = useGameStore(s=>!s.realmIndex && !s.reincarnationCount && !s.ascensionCount && !s.bestTowerWave && !s.towerInk.bouts);
+  const attachDao = useGameStore(s => resolveAttachedDao(s, plan.attachedDao));
+  const attachTier = useGameStore(s => attachDao ? daoTier(s, attachDao) : 0);
+  const attachMeta = attachDao ? DAO_ATTACH_META[attachDao] : null;
+  const attachTitle = attachDao && attachMeta ? attachMeta.stages[effectiveAttachStage(attachDao, attachTier) - 1].title : '';
   const show = expanded || guide?.anchor === 'tower-imprint';
   const heading = floor >= ABYSS_START ? '深渊' : region.gate && !encountered ? '初见' : floor <= best ? '旧地' : region.boss ? '王关' : '前路';
   return <div className="vt-gate ink-enter" data-tower-floor={floor} data-king={region.boss} data-return={!!report}>
@@ -179,6 +185,12 @@ export function TowerThreshold(props: ThresholdProps) {
         </button>}
       </div>
       {show && <Discipline plan={plan} />}
+      {show && attachMeta && (
+        <button type="button" className="vt-dao-pill" data-tower="dao-attach" onClick={openKit}>
+          <span>当前附身 · <strong>{attachMeta.shortName} {attachTier}重</strong>【{attachTitle}】</span>
+          <small>点此更换</small>
+        </button>
+      )}
       <div className="vt-actions">
         {!first && <button type="button" className="vt-side" data-tower="options" aria-expanded={show}
           onClick={() => toggle(!expanded)}>{show ? '收起' : '备战'}</button>}

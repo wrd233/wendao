@@ -9,11 +9,9 @@ import {
 } from '../data/singularities';
 import { STAR_PALACES } from '../data/talents';
 import type { GameState, SingularityId, SystemId } from '../types/game';
-import { evaluateGameCave } from './caveGrid';
 import { palaceInvestment } from './constellationEngine';
-import { curioResonanceScore } from './curioEngine';
 import { TECHNIQUE_MASTERY_RANKS } from '../data/gearDepth';
-import { daoDeals, daoGap, daoTier, daoTierRelease, mainTechniqueCombos } from './daoLadderEngine';
+import { daoGap, daoTier, daoTierRelease, mainTechniqueCombos } from './daoLadderEngine';
 import { DAO_IDS, DAO_LADDER, TWO_DAO_SCALE, type DaoTargetTier } from '../data/daoLadder';
 import { natalForgeTier, techniqueMasteryRank } from './gearDepthEngine';
 import { activeGearSets } from './gearSetEngine';
@@ -159,12 +157,12 @@ export function singularityStatus(state: GameState, id: SingularityId, multiplie
   let requirements: Requirement[];
   switch (id) {
     case 'cave_world': {
-      const cave = evaluateGameCave(state);
+      const e = state.daoEvidence;
+      const hardClears = (e.caveTdHeroicClears ?? 0) + (e.caveTdIronClears ?? 0);
       requirements = [
-        need('practice', '建筑总有效阶数', cave.cells.flat().reduce((sum, cell) => sum + cell.effectiveLevel, 0), threshold(90)),
-        need('formation', '同时运转的阵法', cave.formations.length, 4),
-        gate('formation', '运转五行大周天', cave.hasFiveElementCycle),
-        gate('display', '持有二代洞天核或亲证相克转共鸣', state.pocketCores.some(({ generation }) => generation >= 2) || !!state.daoEvidence.reversedResonance),
+        need('practice', '护山大阵通关第 3 章（前 15 关）', e.caveTdChapters ?? 0, 3),
+        need('practice', '护山大阵累计星数', e.caveTdStars ?? 0, Math.min(75, threshold(45))),
+        need('practice', '通关任意铁律或禁阵模式', hardClears, 3),
       ];
       break;
     }
@@ -200,13 +198,15 @@ export function singularityStatus(state: GameState, id: SingularityId, multiplie
         need('disciple', '弟子岗位各有所司', new Set(state.sect.disciples.map(({ job }) => job)).size, 4),
       ];
       break;
-    case 'market_tycoon':
+    case 'market_tycoon': {
+      const e = state.daoEvidence;
       requirements = [
-        need('display', '激活古董共鸣', curioResonanceScore(state), 3),
-        { ...need('collection', '万象仙录收录', state.discoveredCodex.length, threshold(80)), jumpSystem: 'codex' },
-        need('appraisal', '不同来路的鉴真成单', daoDeals(state), 3),
+        need('practice', '掌眼乘局打通 5 档注码（鎏金注）', e.marketPokerMaxStake ?? 0, 5),
+        need('practice', '累计刻下牌局印章', e.marketPokerDeckStamps ?? 0, Math.min(64, threshold(12))),
+        { ...need('collection', '万象仙录收录条目', state.discoveredCodex.length, threshold(50)), jumpSystem: 'codex' },
       ];
       break;
+    }
   }
   return { requirements };
 }
@@ -224,4 +224,21 @@ export function toggleActiveSingularity(state: GameState, id: SingularityId) {
   const active = state.activeSingularities;
   if (active.includes(id)) return active.filter((item) => item !== id);
   return state.awakenedSingularities.includes(id) && active.length < singularitySeats(state) ? [...active, id] : null;
+}
+
+/** 爬塔前选择的大道若已觉醒极境(>=4重)，自动置顶担任主印席位，保留其余副印 */
+export function syncAttachedDaoToPrimarySeat(state: GameState, dao: SingularityId | null): SingularityId[] {
+  const seats = singularitySeats(state);
+  const valid = [...new Set(state.activeSingularities)]
+    .filter((id) => state.awakenedSingularities.includes(id) && daoTier(state, id) >= 4)
+    .slice(0, seats);
+  if (!dao || !state.awakenedSingularities.includes(dao) || daoTier(state, dao) < 4 || seats <= 0) {
+    return valid;
+  }
+  if (valid[0] === dao) return valid;
+  const rest = valid.filter((id) => id !== dao);
+  if (valid.includes(dao)) return [dao, ...rest];
+  // 席位已满时只替换原主印位，保留其余副印
+  if (valid.length >= seats) return [dao, ...valid.slice(1)];
+  return [dao, ...rest];
 }

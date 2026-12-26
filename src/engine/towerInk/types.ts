@@ -99,7 +99,7 @@ export type ArenaGuardian = Point & {
 
 export type ArenaObstacle = Point & {
   id: number
-  kind: 'pillar' | 'earth_wall' | 'spring'
+  kind: 'pillar' | 'earth_wall' | 'spring' | 'dao_pillar'
   radius: number
   hp: number
   maxHp: number
@@ -110,13 +110,35 @@ export type ArenaObstacle = Point & {
 
 export type ArenaZone = Point & {
   id: number
-  kind: 'heal_tree' | 'tornado' | 'black_hole' | 'frost' | 'star_chess' | 'time_slow' | 'quake'
+  kind: 'heal_tree' | 'tornado' | 'black_hole' | 'frost' | 'star_chess' | 'time_slow' | 'quake' | 'dao_array' | 'dao_rain' | 'dao_flame' | 'dao_star'
   radius: number
   until: number
   ownerId: string
   color: string
   power: number
   swallowedShots: number
+}
+
+export type ArenaDaoState = {
+  dao: import('../../types/game').SingularityId
+  stage: 1 | 2 | 3
+  stacks: number
+  goldCollected: number
+  hitCounter: number
+  killCounter: number
+  poisonBursts: number
+  arrayCenter: Point
+  arrayOutTicks: number
+  domainUntil: number
+  bastionUntil: number
+  guestPos: Point
+  starCd: number
+  starBarrageLeft: number
+  starBarrageNext: number
+  elderIndex: number
+  stanceMode: 'offense' | 'balanced' | 'iron'
+  regenPool: number
+  lastBannerTick: number
 }
 
 export type ArenaPickup = Point & {
@@ -238,6 +260,7 @@ export type ArenaState = {
   hitstopTicks?: number
   playerHistory?: Point[]
   lastSwordSyncTick?: number
+  daoState?: ArenaDaoState
   starBuffs?: {
     fengSongUntil?: number
     fengBiasUntil?: number

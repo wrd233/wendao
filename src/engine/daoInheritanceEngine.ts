@@ -6,13 +6,13 @@ import { chosenStarPalaces, grantStarCore, starCoreForClue } from './constellati
 import { daoTier } from './daoLadderEngine';
 
 export const PROOF_PRIVILEGES: Record<SingularityId, string> = {
-  alchemy_sage: '开炉得一条未学残方的暗语，异火首炉必稳。',
-  market_tycoon: '黑市首件奇货必有鉴真线索，博古架提早开一席。',
-  gear_soul: '开阁得三十器魄与异源器魂线索。',
-  cave_world: '开府得寻龙交汇位，首座多格奇观免图纸与灵石。',
-  meridian_innate: '开脉即见周天真纹，可一键换回上路行气。',
-  talent_sovereign: '开盘得流星残光，择宫后循光取核，另有一次免费洗星。',
-  sect_court: '分身初出即见游历秘闻，开山免灵石。',
+  alchemy_sage: '丹房开炉直接送 1 条未学隐藏古方提示，本世首炉异火必稳不炸炉。',
+  market_tycoon: '黑市首件奇货必带半价奇匣线索，博古架提早多开 1 个展位。',
+  gear_soul: '藏剑阁开局直接领 30 器魄，并送 1 条可多拿 25 器魄的器魂线索。',
+  cave_world: '洞府开局直接标出奇观交汇格，第 1 座多格奇观免图纸、免灵石直造。',
+  meridian_innate: '经脉开局直接点亮 1 条真纹，并支持一键切回上一世的大周天路线。',
+  talent_sovereign: '星盘开局送 1 枚本宫星核线索，另附 1 次免费重置星盘。',
+  sect_court: '分身首趟游历必出宗门秘闻，化神立宗直接免除 3,200 灵石开山费。',
 };
 
 export function availableDaoProofs(state: GameState) {

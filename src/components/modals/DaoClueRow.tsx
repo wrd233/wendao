@@ -15,7 +15,7 @@ export function DaoClueRow({ clue, showPity = true }: { clue: DaoClue; showPity?
   if (!text) return null;
   const route = daoClueRoute(state, clue);
   const choosingPalace = clue.dao === 'talent_sovereign' && state.carriedProofId === clue.dao && !clue.starCoreId;
-  const rumor = choosingPalace ? '残光随本宫而动，择定星宫分岔后便可循光取核。'
+  const rumor = choosingPalace ? '先选定一座星宫点亮星印，就能直接领取对应的本宫星核。'
     : clue.recipeId ? PILL_MAP[clue.recipeId].hidden?.hint ?? text[1] : text[1];
   const plain = cluePlainText(state, clue);
 
@@ -25,12 +25,12 @@ export function DaoClueRow({ clue, showPity = true }: { clue: DaoClue; showPity?
       <div>
         <strong className={`dao-tone-${DAO_LADDER[clue.dao].tone}`}>{DAO_LADDER[clue.dao].name} · {text[0]}</strong>
         {open && <p className="dao-clue-plain" style={{ color: '#e3ddcf', lineHeight: 1.7 }}>
-          <RichRuleText text={choosingPalace ? '先选一座星宫，点亮星印后再找星核。' : plain || rumor} />
+          <RichRuleText text={choosingPalace ? '先选一座星宫点亮星印，随后自动领星核。' : plain || rumor} />
         </p>}
         <details className="practice-note">
           <summary style={{ minHeight: 44, color: '#a8bfb8', paddingBlock: '.75rem', fontSize: '.81rem' }}>
-            {clue.purchased ? '已买下' : clue.verified ? '已查明' : '看原签'}
-            {showPity && open && ` · 已找过 ${daoPity(state, clue.dao)}/3 次`}
+            {clue.purchased ? '已买下' : clue.verified ? '已完成验证' : '查看详情'}
+            {showPity && open && ` · 寻踪保底 ${daoPity(state, clue.dao)}/3`}
           </summary>
           <p style={{ color: '#a8bfb8', fontFamily: 'var(--font-display)' }}>{rumor}</p>
           {!open && plain && <RichRuleText text={plain} />}
@@ -39,7 +39,7 @@ export function DaoClueRow({ clue, showPity = true }: { clue: DaoClue; showPity?
       {open && state.unlockedSystems.includes(route.system) && (
         <button type="button" className="ink-action" title={SINGULARITIES[clue.dao].systemName}
           style={{ minHeight: 44, padding: '.55rem', border: 0 }} onClick={() => followGuide(route)}>
-          {clue.verified ? '回坊购买' : choosingPalace ? '去选星宫' : '前往查证'}
+          {clue.verified ? '回仙坊半价买' : choosingPalace ? '去选星宫' : '立刻去做'}
         </button>
       )}
     </li>

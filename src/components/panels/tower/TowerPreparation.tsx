@@ -4,7 +4,7 @@ import { useVisitedAssets } from '../../layout/useVisitedAssets';
 import { loadItemArt } from '../../../data/itemArt';
 import { ItemMark } from '../../ItemMark';
 import { trialFor, TrialReading, useTrial } from './Trial';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Compass, Mountain, Sparkles } from 'lucide-react';
 import { PILL_MAP } from '../../../data/pills';
@@ -38,6 +38,11 @@ import {
 import { GuardianPortrait } from '../star/GuardianPortrait';
 import '../star/starGuardians.css';
 import { ENEMY_ARCHETYPES, bossSpecForFloor, factionEmblemAsset, towerThemeForFloor, weaponSpriteAsset } from '../../../data/towerEcology';
+import {
+  DAO_ATTACH_META, daoMasterySummary, effectiveAttachStage, resolveAttachedDao, unlockedAttachDaos,
+} from '../../../data/daoAttachment';
+import { DAO_IDS, DAO_LADDER } from '../../../data/daoLadder';
+import { daoTier } from '../../../engine/daoLadderEngine';
 
 interface PreparationProps {
   atlas: boolean;
@@ -356,6 +361,69 @@ function GuardianSquad() {
   </>;
 }
 
+function DaoAttachPicker() {
+  const state = useGameStore();
+  const available = unlockedAttachDaos(state);
+  if (!available.length) return null;
+  const active = resolveAttachedDao(state);
+  const locked = DAO_IDS.filter((id) => !available.includes(id));
+  const activeTier = active ? daoTier(state, active) : 0;
+  const activeStage = active ? effectiveAttachStage(active, activeTier) : 1;
+  const activeMeta = active ? DAO_ATTACH_META[active] : null;
+  const awakened = !!active && activeTier >= 4 && state.awakenedSingularities.includes(active);
+
+  return (
+    <section className="dao-attach-box" aria-label="爬塔大道附身">
+      <div className="dao-attach-head">
+        <strong>大道附身</strong>
+        <span>{active && activeMeta ? `${activeMeta.shortName} · ${activeTier}重${awakened ? '（极境主印）' : ''}` : '暂不附身'}</span>
+        {locked.length > 0 && (
+          <JadePopover title="未入门大道预览" trigger={`未入门 ${locked.length} 道`}>
+            <p>任意大道修至 1 重即可附身入塔，随阶位与小游戏通关进度持续增强。</p>
+            <ul className="sheet-list">
+              {locked.map((id) => (
+                <li key={id}>
+                  <strong>{DAO_LADDER[id].name}</strong> · {DAO_ATTACH_META[id].roleTag}：{DAO_ATTACH_META[id].stages[0].summary}
+                </li>
+              ))}
+            </ul>
+          </JadePopover>
+        )}
+      </div>
+      <div className="dao-attach-rail" role="group" aria-label="切换附身大道">
+        {available.map((id) => {
+          const meta = DAO_ATTACH_META[id];
+          const t = daoTier(state, id);
+          const on = active === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              className={`dao-attach-chip ${on ? 'is-active' : ''}`}
+              data-dao-attach={id}
+              aria-pressed={on}
+              style={{ '--dao-accent': meta.accent } as CSSProperties}
+              onClick={() => state.setAttachedDao(on ? null : id)}
+            >
+              <b>{meta.shortName}</b>
+              <small>{t}重</small>
+            </button>
+          );
+        })}
+      </div>
+      {active && activeMeta && (
+        <div className="dao-attach-readout" role="status">
+          <p>
+            <strong>【{activeMeta.stages[activeStage - 1].title}】</strong>
+            {activeMeta.stages[activeStage - 1].summary}
+          </p>
+          <small>{daoMasterySummary(state, active)}{awakened ? ' · 已自动担任主印首席' : ''}</small>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Kit({ floor, plan, ready, rematch }: PreparationProps) {
   const [tab, select] = useViewSelection('tower-kit-tab', 0);
   const { openSheet, navigateTo, guide } = useSceneUi();
@@ -419,6 +487,11 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
             <span>一击 {formatNumber(player.attack)}</span><span>气血 {formatNumber(player.hp)}</span>
             <span>敌血 {formatNumber(enemy.hp)}</span>
             {!!setup.steleShield && <span className="vt-shield">镇妖碑护体 +{formatNumber(setup.steleShield)}</span>}
+            {setup.daoAttach && (
+              <span className="vt-shield" data-kit-dao-summary>
+                附身 · {DAO_ATTACH_META[setup.daoAttach.dao].shortName} {setup.daoAttach.tier}重【{DAO_ATTACH_META[setup.daoAttach.dao].stages[setup.daoAttach.stage - 1].title}】
+              </span>
+            )}
             {setup.starSquad && (setup.starSquad.members.length > 0 || setup.starSquad.loneStar.emptySlots > 0) && (
               <span className="vt-shield" data-kit-squad-summary>
                 {setup.starSquad.loneStar.emptySlots > 0 && setup.starSquad.members.length === 0
@@ -437,6 +510,7 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
         </div>
         <div className="tf-outfit">
           <Discipline plan={plan}/>
+          <DaoAttachPicker />
           <div className="kit-tactic-bar">
             <JadePopover title={'招式与配合 · '+art.skill}>
               <BuildRibbon summary={seals} hint={seals.stamps.length ? undefined : firstTry(state)?.line}/>

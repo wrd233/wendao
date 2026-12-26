@@ -27,7 +27,7 @@ export function StarReflectionHall() {
         <div className="sg-card-head">
           <div>
             <h3>星道七重 · 当前【{DAO_ORDINALS[starTier]}】（{starTier} / 7 重）</h3>
-            <p className="sg-sub">与剑道、宗道一致的完整七重体系：从初开请星台，一路打通诸道映星、斗转星移与星道尊者！</p>
+            <p className="sg-sub">与剑道、阵道、商道、宗道并列的完整 7 重路线：抽护道大能上阵，还能叠加锁妖塔战前【大道附身】！</p>
           </div>
           {starTier < 7 && <DaoGate id="talent_sovereign" tier={(starTier + 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7} />}
         </div>
@@ -57,8 +57,8 @@ export function StarReflectionHall() {
             <h3>诸道映星（已激活 {sg.activeReflections.length} / {refCap} 槽）</h3>
             <p className="sg-sub">
               {refCap === 0
-                ? '星道修至 4 重（宗师）解锁第 1 槽，6 重（无上大宗师）解锁双道同映！把其他大道的成果直接映进护道小队。'
-                : '点选激活跨道共鸣，随时免费切换（剑道「剑星同鸣」与「孤星破军」二选一）。'}
+                ? '星道修到 4 重（宗师）开第 1 槽，6 重开双槽：把别的大道机制直接映射进护道小队，与爬塔【大道附身】同时叠加！'
+                : '免费随时切换跨道共鸣（与锁妖塔战前【大道附身】独立叠加；剑道「剑星同鸣」与「孤星破军」二选一）。'}
             </p>
           </div>
         </div>

@@ -12,13 +12,13 @@ import { meetsPathRequirements } from '../engine/attentionEngine';
 import { noteChestRedemption } from '../engine/returnLedger/boundary';
 import { exchangeTravelMemoirs } from '../engine/cloneEngine';
 
-import { type ChestFocus, type RetreatIntentId } from '../types/game';
+import { type CaveDaoSyncPayload, type ChestFocus, type MarketDaoSyncPayload, type RetreatIntentId } from '../types/game';
 import { availableDaoProofs, carriesUnusedProof, unlockCarriedProof } from '../engine/daoInheritanceEngine';
 import { advanceDaoTier, daoTier, recordDaoActivity, verifyDaoClue, verifyWeaponClue, witnessedDaoClue, fallingStarClue, type DaoCombatMoment } from '../engine/daoLadderEngine';
-import { DAO_LADDER } from '../data/daoLadder';
+import { DAO_IDS, DAO_LADDER } from '../data/daoLadder';
 import type { GearSetId } from '../data/gearSets';
 import type { TowerEventReward } from '../data/towerEvents';
-import { toggleActiveSingularity } from '../engine/singularityEngine';
+import { syncAttachedDaoToPrimarySeat, toggleActiveSingularity } from '../engine/singularityEngine';
 import { marketTokenMultiplier, singularityActive } from '../data/singularities';
 import { canInscribe, finishKiln, takeOverWarmBatch, manualAlchemyProof, mutationTrialBatch, stabilizeFirstFire, successfulBrews } from '../engine/alchemyEngine';
 import { alchemyExperimentsUnlocked, alchemyFireUnlocked, caveWondersUnlocked, gearReforgeUnlocked } from '../engine/progressionUnlocks';
@@ -36,7 +36,7 @@ import { chooseSageEchoPatch, markStoryActSeenPatch, resolveStoryDuelOpponent } 
 import type { SideQuestId } from '../data/sideQuests';
 import { getTowerSegment, specialTowerFloor } from '../data/roguelike';
 import type { GreaterMeridianRoute } from '../data/meridians';
-import type { CurioId, SynthesisRecipeId } from '../data/curios';
+import { CURIO_MAP, type CurioId, type SynthesisRecipeId } from '../data/curios';
 import { claimCodexMilestone, displayCurio, grantCurio, reconcileCurios, synthesizeRecipe } from '../engine/curioEngine';
 import type { EquipmentSlot } from '../data/gearSets';
 import { activeGearSets, equipRelicSlot, equipmentPatch, gearSlots } from '../engine/gearSetEngine';
@@ -381,6 +381,9 @@ export interface GameActions extends TowerActions {
   toggleGrimoire: (id: SwordGrimoireId) => boolean;
   toggleSwordBreaker: () => boolean;
   trackDao: (id: SingularityId | null) => void;
+  setAttachedDao: (dao: SingularityId | null) => boolean;
+  syncCaveDaoProgress: (payload: CaveDaoSyncPayload) => void;
+  syncMarketDaoProgress: (payload: MarketDaoSyncPayload) => void;
   toggleActiveSingularity: (id: SingularityId) => boolean;
   selectDaoProof: (id: SingularityId | null) => void;
   selectLifeDoctrine: (doctrine: LifeDoctrine) => void;
@@ -943,6 +946,132 @@ const store = create<Session>((set, get) => {
     if (!activeSingularities) return false;
     return persistPatch({ activeSingularities, bazaar: id === 'market_tycoon'
       ? syncTycoonOddity({ ...state, activeSingularities }) : state.bazaar });
+  },
+
+  setAttachedDao: (dao) => {
+    const state = get();
+    if (isBattleActive()) return false;
+    if (dao !== null && (!DAO_IDS.includes(dao) || daoTier(state, dao) < 1)) return false;
+    const activeSingularities = syncAttachedDaoToPrimarySeat(state, dao);
+    const towerInk = { ...state.towerInk, attachedDao: dao };
+    const bazaar = dao === 'market_tycoon' || state.activeSingularities.includes('market_tycoon')
+      ? syncTycoonOddity({ ...state, activeSingularities })
+      : state.bazaar;
+    return persistPatch({ towerInk, activeSingularities, bazaar });
+  },
+
+  syncCaveDaoProgress: (payload) => {
+    const state = get();
+    const e = state.daoEvidence;
+    const cleanInt = (n: number, cap = 9999) => Math.max(0, Math.min(cap, Math.floor(Number.isFinite(n) ? n : 0)));
+    const nextEvidence: GameState['daoEvidence'] = {
+      ...e,
+      caveTdStars: Math.max(e.caveTdStars ?? 0, cleanInt(payload.stars, 75)),
+      caveTdChapters: Math.max(e.caveTdChapters ?? 0, cleanInt(payload.chaptersCleared, 5)),
+      caveTdHeroicClears: Math.max(e.caveTdHeroicClears ?? 0, cleanInt(payload.heroicClears, 25)),
+      caveTdIronClears: Math.max(e.caveTdIronClears ?? 0, cleanInt(payload.ironClears, 25)),
+      caveTdBestEndless: Math.max(e.caveTdBestEndless ?? 0, cleanInt(payload.bestEndlessWave, 9999)),
+      caveTdBossesCleared: Math.max(e.caveTdBossesCleared ?? 0, cleanInt(payload.bossesCleared, 5)),
+    };
+    const claimed = new Set<string>(e.caveTdClaimedMilestones ?? []);
+    const claimedChapters = new Set<number>(e.caveTdClaimedChapters ?? []);
+    let relicEssence = state.relicEssence;
+    let spiritStones = state.spiritStones;
+    let blueprints = state.bazaar.blueprints;
+    const notes: string[] = [];
+    for (const reward of payload.milestoneRewards ?? []) {
+      if (!reward?.id || claimed.has(reward.id)) continue;
+      claimed.add(reward.id);
+      const chMatch = /^cave_ch(\d+)$/.exec(reward.id);
+      if (chMatch) claimedChapters.add(Number(chMatch[1]));
+      if (reward.relicEssence && reward.relicEssence > 0) {
+        const gain = Math.min(500, Math.floor(reward.relicEssence));
+        relicEssence += gain;
+        notes.push(`器魄 +${gain}`);
+      }
+      if (reward.spiritStones && reward.spiritStones > 0) {
+        const gain = Math.min(500_000, Math.floor(reward.spiritStones));
+        spiritStones += gain;
+        notes.push(`灵石 +${gain}`);
+      }
+      if (reward.blueprintId && Object.hasOwn(CAVE_BUILDING_MAP, reward.blueprintId)) {
+        if ((blueprints[reward.blueprintId] ?? 0) > 0) {
+          relicEssence += 30;
+          notes.push(`${CAVE_BUILDING_MAP[reward.blueprintId].name}图纸已拥有→器魄 +30`);
+        } else {
+          blueprints = { ...blueprints, [reward.blueprintId]: 1 };
+          notes.push(`获图纸【${CAVE_BUILDING_MAP[reward.blueprintId].name}】`);
+        }
+      }
+    }
+    if (claimed.size) nextEvidence.caveTdClaimedMilestones = [...claimed];
+    if (claimedChapters.size) nextEvidence.caveTdClaimedChapters = [...claimedChapters];
+    const patch: Partial<GameState> = {
+      daoEvidence: nextEvidence,
+      ...(relicEssence !== state.relicEssence ? { relicEssence } : {}),
+      ...(spiritStones !== state.spiritStones ? { spiritStones } : {}),
+      ...(blueprints !== state.bazaar.blueprints ? { bazaar: { ...state.bazaar, blueprints } } : {}),
+      ...(notes.length ? { logs: worldLog('loot', `护山大阵战绩回流：${notes.join(' · ')}。`, state) } : {}),
+    };
+    persistPatch(patch);
+  },
+
+  syncMarketDaoProgress: (payload) => {
+    const state = get();
+    const e = state.daoEvidence;
+    const cleanInt = (n: number, cap = 9999) => Math.max(0, Math.min(cap, Math.floor(Number.isFinite(n) ? n : 0)));
+    const nextEvidence: GameState['daoEvidence'] = {
+      ...e,
+      marketPokerWins: Math.max(e.marketPokerWins ?? 0, cleanInt(payload.totalWins, 9999)),
+      marketPokerMaxStake: Math.max(e.marketPokerMaxStake ?? 0, cleanInt(payload.maxStakeCleared, 8)),
+      marketPokerDeckStamps: Math.max(e.marketPokerDeckStamps ?? 0, cleanInt(payload.deckStamps, 64)),
+      marketPokerUniqueDecks: Math.max(e.marketPokerUniqueDecks ?? 0, cleanInt(payload.uniqueDecksCleared, 8)),
+      marketPokerChallenges: Math.max(e.marketPokerChallenges ?? 0, cleanInt(payload.challengesCleared, 20)),
+      marketPokerBestEndless: Math.max(e.marketPokerBestEndless ?? 0, cleanInt(payload.bestEndlessAnte, 999)),
+    };
+    const claimed = new Set<string>(e.marketPokerClaimedMilestones ?? []);
+    let relicEssence = state.relicEssence;
+    let spiritStones = state.spiritStones;
+    let draft: GameState = { ...state, daoEvidence: nextEvidence };
+    const notes: string[] = [];
+    for (const reward of payload.milestoneRewards ?? []) {
+      if (!reward?.id || claimed.has(reward.id)) continue;
+      claimed.add(reward.id);
+      if (reward.relicEssence && reward.relicEssence > 0) {
+        const gain = Math.min(500, Math.floor(reward.relicEssence));
+        relicEssence += gain;
+        notes.push(`器魄 +${gain}`);
+      }
+      if (reward.spiritStones && reward.spiritStones > 0) {
+        const gain = Math.min(500_000, Math.floor(reward.spiritStones));
+        spiritStones += gain;
+        notes.push(`灵石 +${gain}`);
+      }
+      if (reward.curioId && Object.hasOwn(CURIO_MAP, reward.curioId)) {
+        const curioId = reward.curioId as CurioId;
+        if (draft.ownedCurios.includes(curioId)) {
+          relicEssence += 30;
+          notes.push(`奇珍【${CURIO_MAP[curioId].name}】已拥有→器魄 +30`);
+        } else {
+          const item = grantCurio(draft, curioId);
+          draft = { ...draft, ...item, ...reconcileCurios({ ...draft, ...item }) };
+          notes.push(`获奇珍【${CURIO_MAP[curioId].name}】`);
+        }
+      }
+    }
+    if (claimed.size) nextEvidence.marketPokerClaimedMilestones = [...claimed];
+    const patch: Partial<GameState> = {
+      daoEvidence: nextEvidence,
+      ...(relicEssence !== state.relicEssence ? { relicEssence } : {}),
+      ...(spiritStones !== state.spiritStones ? { spiritStones } : {}),
+      ...(draft.ownedCurios !== state.ownedCurios ? {
+        ownedCurios: draft.ownedCurios,
+        equippedCurios: draft.equippedCurios,
+        discoveredCodex: draft.discoveredCodex,
+      } : {}),
+      ...(notes.length ? { logs: worldLog('loot', `掌眼乘局战绩回流：${notes.join(' · ')}。`, state) } : {}),
+    };
+    persistPatch(patch);
   },
 
   selectDaoProof: (id) => {

@@ -368,3 +368,109 @@
   .vt-sky * { animation:none !important; }
   .vt-stage button,.vt-blitz-pill { transition:none; }
 }
+
+/* 爬塔前大道附身玉印条 */
+.dao-attach-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(16, 22, 24, 0.72);
+  border: 1px solid rgba(212, 186, 131, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dao-attach-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.dao-attach-head strong {
+  color: #f4d898;
+}
+
+.dao-attach-head > span {
+  color: #a8e6cf;
+  font-size: 12px;
+}
+
+.dao-attach-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dao-attach-chip {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(216, 208, 192, 0.22);
+  background: rgba(24, 32, 34, 0.85);
+  color: #dfd6c6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.dao-attach-chip small {
+  color: #a79f91;
+  font-size: 11px;
+}
+
+.dao-attach-chip.is-active {
+  border-color: var(--dao-accent, #e5b95c);
+  background: rgba(34, 44, 42, 0.96);
+  box-shadow: 0 0 0 1px var(--dao-accent, #e5b95c);
+  color: #fff6e0;
+}
+
+.dao-attach-chip.is-active small {
+  color: var(--dao-accent, #e5b95c);
+}
+
+.dao-attach-readout {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #d6cec0;
+}
+
+.dao-attach-readout p {
+  margin: 0 0 2px;
+}
+
+.dao-attach-readout strong {
+  color: #f6dc9b;
+}
+
+.dao-attach-readout small {
+  color: #7cd8c4;
+}
+
+.vt-dao-pill {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 185, 92, 0.45);
+  background: rgba(15, 23, 24, 0.82);
+  color: #efe5d1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.vt-dao-pill strong {
+  color: #f4d484;
+}
+
+.vt-dao-pill small {
+  color: #82d9c6;
+  font-size: 12px;
+}

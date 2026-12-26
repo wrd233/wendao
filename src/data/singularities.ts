@@ -2,35 +2,35 @@ import type { LifeDoctrine, SingularityId, SystemId } from '../types/game';
 import type { StarPalace } from './talents';
 
 export const SINGULARITIES = {
-  cave_world: { system: 'cave', systemName: '五方洞府', doctrine: 'formation', name: '洞天化界 · 自生灵海', multiplier: 4.2,
-    effect: '相生叠乘，灵海滋养六维并反哺全系伤害。灵田额外催生变异灵草。' },
-  alchemy_sage: { system: 'alchemy', systemName: '控火丹房', doctrine: 'alchemy', name: '丹道通神 · 万药成圣', multiplier: 3.5,
-    effect: '增强丹效，双战备丹无耗常驻，丹毒反转为毒伤与丹盾。' },
-  gear_soul: { system: 'gear', systemName: '藏剑阁', doctrine: 'sword', name: '剑魂通灵 · 人剑合一', multiplier: 4,
-    effect: '闲置同系法宝提高剑伤，主动破定与斩杀按已证阶位释能。' },
-  meridian_innate: { system: 'meridian', systemName: '经脉气海', doctrine: 'body', name: '先天道体 · 四脉同流', multiplier: 3.8,
-    effect: '同时运转四条大周天，灵气生息，六维与护体气血跃升。' },
-  talent_sovereign: { system: 'talents', systemName: '问道星盘', doctrine: 'star', name: '帝星临世 · 独断万古', multiplier: 4.8,
-    effect: '专精星宫星印收益升华，星宿触发提速，战技伤害与破定增强。' },
-  sect_court: { system: 'sect', systemName: '开宗立派', doctrine: 'sect', name: '九州立庭', multiplier: 4.5,
-    effect: '护法轮番助战，宗门产出随证成阶位释能。化神初期，宗印香火增幅至多 15%。' },
-  market_tycoon: { system: 'market', systemName: '万宝仙坊', doctrine: 'merchant', name: '财通天地 · 万宝化道', multiplier: 3.6,
-    effect: '灵石化为金雨真伤，黑市奇货常驻半价，战利品与寻仙令增多。' },
+  cave_world: { system: 'cave', systemName: '五方洞府', doctrine: 'formation', name: '洞天化界 · 阵道主印', multiplier: 4.2,
+    effect: '洞府相生叠乘并把产量换算成全系攻击与六维；附身入塔落阵柱拉杀线，高阶放大招召半屏剑雨滞敌。' },
+  alchemy_sage: { system: 'alchemy', systemName: '控火丹房', doctrine: 'alchemy', name: '万药成圣 · 丹道主印', multiplier: 3.5,
+    effect: '丹效大幅抬升、双战备丹零消耗常驻，丹毒转毒伤与最高 50% 血量护盾；附身入塔引爆九转丹雷劫。' },
+  gear_soul: { system: 'gear', systemName: '藏剑阁', doctrine: 'sword', name: '人剑合一 · 剑道主印', multiplier: 4,
+    effect: '闲置同系法宝叠剑伤，附身入塔激活残血斩杀、破定真伤回怒，高阶唤出万兵虚影齐射。' },
+  meridian_innate: { system: 'meridian', systemName: '经脉气海', doctrine: 'body', name: '先天道体 · 脉道主印', multiplier: 3.8,
+    effect: '四条大周天同时生效，血量上限大幅跃升；附身入塔自动换档攻防、挨打反震定力并震碎弹幕。' },
+  talent_sovereign: { system: 'talents', systemName: '问道星盘', doctrine: 'star', name: '帝星临世 · 星道主印', multiplier: 4.8,
+    effect: '专精星宫收益升华、星宿触发提速，附身入塔强化战技 Q 破定并在放大招时连轰三颗帝星。' },
+  sect_court: { system: 'sect', systemName: '开宗立派', doctrine: 'sect', name: '九州立庭 · 宗道主印', multiplier: 4.5,
+    effect: '宗门产出随阶位放大至 2.5 倍，附身入塔叠杀敌士气，高阶唤出历世祖庭长老轮番入场横扫。' },
+  market_tycoon: { system: 'market', systemName: '万宝仙坊', doctrine: 'merchant', name: '万宝化道 · 商道主印', multiplier: 3.6,
+    effect: '黑市奇货常驻半价、寻仙令收益翻三倍；附身入塔杀怪爆钱叠伤、周期砸无视护甲金雨真伤。' },
 } as const satisfies Record<SingularityId, { system: SystemId; systemName: string; doctrine: LifeDoctrine; name: string; multiplier: number; effect: string }>;
 
 export const LIFE_DOCTRINES = {
   free: '无拘散修', polymath: '万象通才',
-  sword: '剑道', alchemy: '丹道', formation: '阵道', body: '苦修', star: '星道', sect: '宗道', merchant: '商道',
+  sword: '剑道专精', alchemy: '丹道专精', formation: '阵道专精', body: '脉道专精', star: '星道专精', sect: '宗道专精', merchant: '商道专精',
 } as const satisfies Record<LifeDoctrine, string>;
 
 export function doctrineSummary(doctrine: LifeDoctrine): string {
-  if (doctrine === 'free') return '不立偏途，诸系均衡历练，全凭先天命格与临阵机变破局。';
-  if (doctrine === 'polymath') return '已有常规加算词条增量提高 45%。普通印位多计一席，上限仍为五席。装两枚起极境池 +0.15 点。';
+  if (doctrine === 'free') return '不绑死单一流派，所有大道均衡发展，随时按塔层需求切换爬塔附身。';
+  if (doctrine === 'polymath') return '常规加算属性额外 +45%，副印可用席位 +1（上限 5 席），装满 2 枚极境印起额外 +0.15 副印池点数。';
   const target = (Object.values(SINGULARITIES) as Array<(typeof SINGULARITIES)[SingularityId]>).find((s) => s.doctrine === doctrine);
-  return `${target?.systemName ?? '本系'}指定深养消耗 −20%，本系印积分 ×1.15。越境实证优惠见阶碑。`;
+  return `${target?.systemName ?? '本系'}深养消耗 -20%，本道担任爬塔主印时乘区再 ×1.15，提前越境挑战门槛更低。`;
 }
 
-export const SINGULARITY_SEAT_LABELS = ['主印', '次印', '三印', '四印', '五印', '尊印'] as const;
+export const SINGULARITY_SEAT_LABELS = ['主印（爬塔附身）', '二号副印', '三号副印', '四号副印', '五号副印', '尊印'] as const;
 
 export const SINGULARITY_WEIGHTS = [1, .65, .45, .30, .30, .20] as const;
 export const MORTAL_TEMPER_GOAL = 210_000;

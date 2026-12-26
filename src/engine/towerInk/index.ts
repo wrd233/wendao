@@ -11,6 +11,7 @@ import { intent, moveEnemies, movePlayer, think } from './motion'
 import { domainForecast, QUIET } from './phases'
 import { castArt, executeQ, prepareQ } from './skills'
 import { buildArenaObstacles, spawnArenaGuardians, stepGuardiansAndField, triggerStarShift } from './guardians'
+import { applyDaoOpening, computeDaoGoldBonus, initDaoAspect, stepDaoAspect } from './daoAspect'
 import { deployEcologyEncounter, stepEcologyEnemies, tagLegacyEnemies } from './ecology'
 import type { ArenaForm, ArenaInput, ArenaState, RecordedInput } from './types'
 
@@ -49,7 +50,8 @@ export function createArena(setup: InkSetup): ArenaState {
   const eco = setup.ecologyV2 ? deployEcologyEncounter(setup) : null
   if (eco) flow.waves = eco.waves
   const enemies = eco ? eco.enemies : tagLegacyEnemies(setup, deployTide(setup, muster(setup)))
-  return {
+  const daoState = initDaoAspect(setup, startPlayer)
+  const arena: ArenaState = {
     ...(setup.living?.[K_length] && {living:newLanes(setup.living)}),
     [K_setup]: setup, [K_config]: {
       [K_floor]: floor, form: forms[setup.form], [K_stance]: setup[K_stance] === 'A' ? '甲' : '乙',
@@ -74,6 +76,7 @@ export function createArena(setup: InkSetup): ArenaState {
     },
     ...(guardians ? { guardians } : {}),
     ...(obstacles ? { obstacles } : {}),
+    ...(daoState ? { daoState } : {}),
     zones: [],
     pickups: [],
     tethers: [],
@@ -93,6 +96,8 @@ export function createArena(setup: InkSetup): ArenaState {
     hitstopTicks: 0,
     playerHistory: [],
   }
+  applyDaoOpening(arena)
+  return arena
 }
 
 export function cleanArenaInput(input: ArenaInput): ArenaInput {
@@ -163,6 +168,7 @@ function advance(s: ArenaState) {
   castArt(s, art)
   advanceSupport(s)
   if (s.setup.wideArena || s.setup.ecologyV2 || s.guardians?.length) stepGuardiansAndField(s)
+  if (s.daoState) stepDaoAspect(s)
   if (s[K_setup][K_mechanisms]) stepSeals(s, previous)
   receive(s, previous)
   if (p.hp > 0 && s.flow.roots[K_length]) stepSeals(s, previous, true)
@@ -197,6 +203,7 @@ export function inkResult(s: ArenaState): InkResult {
     reason: s[K_status] === 'win' ? 'won' : s[K_status] === 'lose' ? 'slain' : 'timeout',
     lawWitnesses: [...s[K_witnesses]], combatMoments: [...s[K_moments]], [K_poisonBurst]: s[K_poisonBurst], combo: s.artHits > 0,
     doubleBreak: s.manualBreaks === 3,
+    ...(computeDaoGoldBonus(s) > 0 ? { daoGoldBonus: computeDaoGoldBonus(s) } : {}),
     ...(s[K_setup][K_mechanisms] ? {
       [K_carryMomentum]: carry ? s.flow[K_momentum] : 0, [K_carryCharge]: carry ? s[K_player][K_charge] : 0,
     } : {}),

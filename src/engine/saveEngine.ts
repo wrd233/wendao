@@ -313,6 +313,22 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
         return !inIntegerRange(tier, 0, DAO_LADDER[id].maxTier);
       })) return null;
     }
+    const ev = loaded[K_daoEvidence];
+    if (ev) {
+      const nonNegInts = [
+        ev.caveTdStars, ev.caveTdChapters, ev.caveTdHeroicClears, ev.caveTdIronClears,
+        ev.caveTdBestEndless, ev.caveTdBossesCleared,
+        ev.marketPokerWins, ev.marketPokerMaxStake, ev.marketPokerDeckStamps,
+        ev.marketPokerUniqueDecks, ev.marketPokerChallenges, ev.marketPokerBestEndless,
+      ];
+      if (nonNegInts.some((n) => n !== undefined && (!Number_isSafeInteger(n) || n < 0))) return null;
+      if (ev.caveTdClaimedChapters !== undefined && (!Array_isArray(ev.caveTdClaimedChapters) ||
+        ev.caveTdClaimedChapters.some((n) => !Number_isSafeInteger(n) || n < 0))) return null;
+      if (ev.caveTdClaimedMilestones !== undefined && (!Array_isArray(ev.caveTdClaimedMilestones) ||
+        ev.caveTdClaimedMilestones.some((s) => typeof s !== V_string))) return null;
+      if (ev.marketPokerClaimedMilestones !== undefined && (!Array_isArray(ev.marketPokerClaimedMilestones) ||
+        ev.marketPokerClaimedMilestones.some((s) => typeof s !== V_string))) return null;
+    }
     return reconcileGuardView24(loaded);
   } catch {
     return null;

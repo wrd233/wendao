@@ -10,10 +10,10 @@ export const SWORD_TIER_SHARES = {
 export const SWORD_LAYER_BUDGET = [0, 0, 0, 0, .005, .025, .041, .050] as const;
 
 export const SWORD_SPIRITS = {
-  lone: { name: '孤鸿', description: '一器独占时提高剑伤与主动破定。', damage: .25, poise: .21 },
-  blood: { name: '饮血', description: '主动破定时回复气血，取代击杀回血。', damage: .12, poise: .16 },
-  thunder: { name: '惊蛰', description: '消耗本命雷铭回怒，强化绝学破定。', damage: .18, poise: .15 },
-  breaker: { name: '折锋破阵', description: '四件套破定姿态。开启后伤害 −36%，主动命中可频繁削减妖王定力。', damage: 0, poise: .25 },
+  lone: { name: '孤鸿剑格', description: '全身只穿这一件法宝时生效：大幅加剑伤并提高手动破定效率。', damage: .25, poise: .21 },
+  blood: { name: '饮血剑格', description: '手动打空妖王定力时立刻回 8% 气血，兼顾输出与续航。', damage: .12, poise: .16 },
+  thunder: { name: '惊蛰剑格', description: '配合本命雷铭放大招命中自动回 15 怒气，加快大招循环与破定。', damage: .18, poise: .15 },
+  breaker: { name: '折锋破阵', description: '需穿四件套且手动开启：伤害降 36%，换取超高频削空妖王定力。', damage: 0, poise: .25 },
 } as const;
 export type SwordSpiritId = keyof typeof SWORD_SPIRITS;
 

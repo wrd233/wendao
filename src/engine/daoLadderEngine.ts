@@ -5,7 +5,6 @@ import { CORE_SECT_VEINS, FAITH_CAP, FIRST_SECT_VEIN, MAX_DISCIPLES, VEIN_MAP } 
 import { personallyHeldVeins } from './sectLegacyEngine';
 import { REGULAR_MERIDIANS } from '../data/meridians';
 import { chosenStarPalaces, grantStarCore, palaceInvestment, starCoreForClue } from './constellationEngine';
-import { getActiveSynergies } from '../data/codex';
 import {
   DAO_CLUES, DAO_LADDER, DAO_POWER_BENEFITS, DAO_CLUE_TIERS, DAO_MIN_REALMS,
   DAO_RELEASE, DAO_REQUIREMENT_EXTRA, DAO_MATCH_SURCHARGE, DAO_EXAM_HP_PER_GAP,
@@ -91,11 +90,20 @@ function priorProofs(state: GameState, id: SingularityId, tier: 1 | 2 | 3, multi
         : [either('异火手压高品丹，或触发尸毒殉爆', need('fire', '异火手压', e.fireBrews ?? 0, 3),
           need('practice', '尸毒殉爆', e.poisonBursts ?? 0, 20, 'combat'))];
     case 'market_tycoon':
-      return tier === 1 ? [need('practice', '锁定并买入奇货或法宝', !!e.lockedPurchase),
-        need('synergy', '点亮仙录羁绊', getActiveSynergies(state.discoveredCodex, state.realmIndex).length, 1, 'codex')]
-        : tier === 2 ? [need('appraisal', '鉴真后购入奇匣', daoDeals(state))]
-        : [need('synthesis', '亲手合炼奇珍', e.craftedCurios ?? 0), need('display', '亲手摆出博古共鸣', e.displayedCurioResonance ?? 0, 2),
-          need('display', '当前博古共鸣', curioResonanceScore(state), 2)];
+      return tier === 1 ? [
+        need('practice', '锁定并买入黑市货品或法宝', !!e.lockedPurchase),
+        need('practice', '掌眼乘局赢下首局（白注 8 坊）', e.marketPokerWins ?? 0, 1),
+      ]
+        : tier === 2 ? [
+          need('practice', '掌眼乘局打通 2 档注码（墨注）', e.marketPokerMaxStake ?? 0, 2),
+          need('practice', '用不同灵牌匣赢下局数', e.marketPokerUniqueDecks ?? 0, 2),
+        ]
+          : [
+            either('掌眼乘局过 4 档青玉注，或通过 5 关奇局特试',
+              need('practice', '掌眼乘局通关注码档位', e.marketPokerMaxStake ?? 0, 4),
+              need('practice', '奇局特试通关数', e.marketPokerChallenges ?? 0, 5)),
+            need('display', '当前博古共鸣', curioResonanceScore(state), 2, 'codex'),
+          ];
     case 'gear_soul': {
       const main = state.mainTechniqueId;
       if (tier === 1) return [
@@ -116,11 +124,21 @@ function priorProofs(state: GameState, id: SingularityId, tier: 1 | 2 | 3, multi
       ];
     }
     case 'cave_world':
-      return tier === 1 ? [need('formation', '亲手激活不同五行阵法', e.formations?.length ?? 0, 2)]
-        : tier === 2 ? [need('wonder', '取得寻龙脉签', !!e.placedWonder || state.daoClues.some((clue) => clue.dao === id)),
-          need('wonder', '循签将多格奇观落在交汇位并成阵', !!e.placedWonder)]
-        : [need('pocket', '封装一代洞天核', e.sealedCore !== undefined || !!e.secondaryCycle),
-          need('pocket', '亲手嵌回洞天核并成环', !!e.secondaryCycle)];
+      return tier === 1 ? [
+        either('洞府摆出 2 种相生阵，或护山大阵通过第 1 关',
+          need('formation', '洞府激活不同五行相生阵', e.formations?.length ?? 0, 2),
+          need('practice', '护山大阵累计星数', e.caveTdStars ?? 0, 1)),
+      ]
+        : tier === 2 ? [
+          either('护山大阵拿满 15 星（破第 1 章），或奇观交汇位成阵',
+            need('practice', '护山大阵累计星数', e.caveTdStars ?? 0, 15),
+            need('wonder', '多格奇观在交汇位成阵', !!e.placedWonder)),
+        ]
+          : [
+            need('practice', '护山大阵通关第 2 章（前 10 关）', e.caveTdChapters ?? 0, 2),
+            need('practice', '护山大阵累计星数', e.caveTdStars ?? 0, 30),
+            need('formation', '洞府激活五行大周天', !!e.formations?.includes('five_elements') || state.pocketCores.length > 0),
+          ];
     case 'meridian_innate':
       return tier === 1 ? [need('practice', '贯通三脉与百会小周天',
         ['qi_2', 'sword_2', 'spirit_2', 'small_cycle'].filter((node) => state.unlockedMeridians.includes(node)).length, 4)]
@@ -241,18 +259,99 @@ function starProofs(state: GameState, target: DaoTargetTier, multiplier: number)
   }
 }
 
+function caveProofs(state: GameState, target: DaoTargetTier, multiplier: number): Array<Omit<DaoProof, 'met' | 'jumpSystem'> & { jumpSystem?: SystemId }> {
+  const e = state.daoEvidence;
+  const hardClears = (e.caveTdHeroicClears ?? 0) + (e.caveTdIronClears ?? 0);
+  const scale = (n: number) => Math.ceil(n * (state.lifeDoctrine === 'formation' && daoGap(state, 'cave_world', target) === 0 ? 0.85 : multiplier));
+  switch (target) {
+    case 4:
+      return [
+        proof('practice', '护山大阵通关第 3 章（前 15 关）', e.caveTdChapters ?? 0, 3, 'cave'),
+        proof('practice', '护山大阵累计星数', e.caveTdStars ?? 0, Math.min(75, scale(45)), 'cave'),
+        proof('practice', '通关任意铁律或禁阵模式', hardClears, 3, 'cave'),
+      ];
+    case 5:
+      return [
+        proof('practice', '护山大阵通关第 4 章（前 20 关）', e.caveTdChapters ?? 0, 4, 'cave'),
+        proof('practice', '护山无尽御潮破 20 波', e.caveTdBestEndless ?? 0, 20, 'cave'),
+        proof('pocket', '封装并嵌回一代洞天核成环', !!e.secondaryCycle || state.pocketCores.length > 0, 1, 'cave'),
+      ];
+    case 6:
+      return [
+        proof('practice', '护山大阵全通第 5 章（25 关）', e.caveTdChapters ?? 0, 5, 'cave'),
+        proof('practice', '护山大阵累计星数', e.caveTdStars ?? 0, Math.min(75, scale(65)), 'cave'),
+        proof('practice', '累计通关铁律或禁阵模式', hardClears, 10, 'cave'),
+      ];
+    case 7:
+      return [
+        proof('practice', '护山无尽御潮破 35 波', e.caveTdBestEndless ?? 0, 35, 'cave'),
+        proof('practice', '斩杀全部 5 章妖尊 Boss', e.caveTdBossesCleared ?? 0, 5, 'cave'),
+        proof('pocket', '持有二代及以上洞天核', state.pocketCores.some(({ generation }) => generation >= 2), 1, 'cave'),
+      ];
+    default:
+      return [];
+  }
+}
+
+function marketProofs(state: GameState, target: DaoTargetTier, multiplier: number): Array<Omit<DaoProof, 'met' | 'jumpSystem'> & { jumpSystem?: SystemId }> {
+  const e = state.daoEvidence;
+  const scale = (n: number) => Math.ceil(n * (state.lifeDoctrine === 'merchant' && daoGap(state, 'market_tycoon', target) === 0 ? 0.8 : multiplier));
+  switch (target) {
+    case 4:
+      return [
+        proof('practice', '掌眼乘局打通 5 档注码（鎏金注）', e.marketPokerMaxStake ?? 0, 5, 'market'),
+        proof('practice', '累计刻下牌局印章', e.marketPokerDeckStamps ?? 0, Math.min(64, scale(12)), 'market'),
+        proof('collection', '万象仙录收录条目', state.discoveredCodex.length, scale(50), 'codex'),
+      ];
+    case 5:
+      return [
+        proof('practice', '掌眼乘局打通 6 档注码（血契注）', e.marketPokerMaxStake ?? 0, 6, 'market'),
+        proof('practice', '奇局特试通关数', e.marketPokerChallenges ?? 0, 10, 'market'),
+        proof('practice', '九幽无尽抵达第 10 坊', e.marketPokerBestEndless ?? 0, 10, 'market'),
+      ];
+    case 6:
+      return [
+        proof('practice', '掌眼乘局打通 7 档注码（幽冥注）', e.marketPokerMaxStake ?? 0, 7, 'market'),
+        proof('practice', '累计刻下牌局印章', e.marketPokerDeckStamps ?? 0, Math.min(64, scale(24)), 'market'),
+        proof('practice', '奇局特试通关数', e.marketPokerChallenges ?? 0, 15, 'market'),
+      ];
+    case 7:
+      return [
+        proof('practice', '掌眼乘局打通 8 档天道注', e.marketPokerMaxStake ?? 0, 8, 'market'),
+        proof('practice', '九幽无尽抵达第 12 坊', e.marketPokerBestEndless ?? 0, 12, 'market'),
+        proof('collection', '万象仙录收录条目', state.discoveredCodex.length, scale(80), 'codex'),
+      ];
+    default:
+      return [];
+  }
+}
+
+const CAVE_TIER_EFFECTS = {
+  4: '觉醒阵道主印：洞府相生叠乘并反哺全系伤害；附身入塔落阵柱拉五行杀线，护山星数直接放大附身威能。',
+  5: '塔内实体阵柱上限 +1（至多 3 根），解锁二代洞天核升炼与阵图一键复用。',
+  6: '附身升至 3 阶「掌中天降」：放大招将洞府灵海投影半屏 6 秒，每半秒天降 4 道范围剑雨滞敌削定。',
+  7: '阵道尊者权柄：掌中天降威能拉满，护山大阵满专精放大塔内阵道附身，可作大乘单道尊印凭据。',
+};
+
+const MARKET_TIER_EFFECTS = {
+  4: '觉醒商道主印：黑市奇货常驻半价、寻仙令收益 ×3；附身入塔每 4 秒砸无视护甲的万钱金雨真伤。',
+  5: '万钱金雨触发间隔缩至 3 秒，战内「聚财」叠层上限翻倍至 40 层，解锁 7/8 号灵牌匣。',
+  6: '附身升至 3 阶「鎏金千钧」：放大招引爆聚财砸全屏真伤金雨、召客卿剑影追斩 8 秒并提升掉宝。',
+  7: '商道尊者权柄：开局自带半满聚财层数，牌局印章与特试满额放大塔内金雨，可作大乘单道尊印凭据。',
+};
+
 const STAR_TIER_EFFECTS = {
-  4: '觉醒「帝星临世」，解锁【诸道映星（1槽）】与护道人八转仙窍联动。',
-  5: '解锁实战主动技【斗转星移】与战前 AI 星兆战术指令。',
-  6: '同时激活【双诸道映星】、开启第 4 席护道位，开放九转与道痕铭刻。',
-  7: '尊者权柄「群星归位」：全队护道人威能升华，飞升凝结星道真仙权柄，次世常驻 1 个映星槽。',
+  4: '觉醒星道主印，解锁【诸道映星（1 槽）】与护道人八转仙窍联动。',
+  5: '解锁锁妖塔主动技【斗转星移（F 键）】与战前 AI 战术指令。',
+  6: '附身升至 3 阶「独断万古」：放大招连轰 3 颗帝星并给全队回怒；同时开双诸道映星与第 4 护道位。',
+  7: '星道尊者权柄：全队护道人威能升华，飞升凝结星道权柄，下世常驻 1 个映星槽。',
 };
 
 const SWORD_TIER_EFFECTS = {
-  4: '「剑魂印」强化合击、四件共鸣与闲置同系剑意。塔中主动命中可削定，斩杀线随阶位提高。',
-  5: '装配「剑意残卷」加入剑意封顶池。5 重主修的「破锋」或「返意」随所选秘诀生效。',
-  6: '主兵与本命可并用 2 枚不同「剑格」。9 雷圆满的本命加入剑意封顶池。',
-  7: '破定后 1.25 秒内弱化护甲（同尊和相位护体期间无效）。神通命中回剑意，冷却 4 秒。',
+  4: '觉醒剑道主印：闲置同系法宝叠剑伤；附身入塔激活残血斩杀，破定触发高额真伤并回怒。',
+  5: '解锁 2 卷「剑意残卷」直接乘算剑伤，5 重主修功法的分支终招生效。',
+  6: '附身升至 3 阶「万兵剑域」：放大招唤闲置神兵虚影齐射 6 秒；可同时装 2 枚剑格与 3 卷剑意。',
+  7: '剑道尊者权柄：破定后额外施加 15% 易伤，放大招命中自动回剑意，飞升凝结剑道真仙权柄。',
 };
 export function daoTierDetail(state: GameState, id: SingularityId, targetTier: DaoTargetTier) {
   const [title, realm, , unlockBenefit] = DAO_LADDER[id].tiers[targetTier - 1];
@@ -268,7 +367,9 @@ export function daoTierDetail(state: GameState, id: SingularityId, targetTier: D
       ? swordProofs(state, targetTier, multiplier)
       : id === 'sect_court' ? sectProofs(state, targetTier)
         : id === 'talent_sovereign' ? starProofs(state, targetTier, multiplier)
-          : singularityStatus(state, id, multiplier).requirements).map(({ action, label, current, required, jumpSystem }) =>
+          : id === 'cave_world' ? caveProofs(state, targetTier, multiplier)
+            : id === 'market_tycoon' ? marketProofs(state, targetTier, multiplier)
+              : singularityStatus(state, id, multiplier).requirements).map(({ action, label, current, required, jumpSystem }) =>
         proof(action, label, current, required, jumpSystem ?? system));
   const swordPaths = id === 'gear_soul' && targetTier === 4 ? swordPathProofs(state) : [];
   const [solo, ...alternatives] = swordPaths.map(({ requirements }) => requirements.every(({ current, required }) => current >= required));
@@ -281,7 +382,9 @@ export function daoTierDetail(state: GameState, id: SingularityId, targetTier: D
     powerBenefit: targetTier <= 3 ? DAO_POWER_BENEFITS[id][targetTier - 1]
       : id === 'gear_soul' ? SWORD_TIER_EFFECTS[targetTier as keyof typeof SWORD_TIER_EFFECTS]
         : id === 'talent_sovereign' ? STAR_TIER_EFFECTS[targetTier as keyof typeof STAR_TIER_EFFECTS]
-          : SINGULARITIES[id].effect,
+          : id === 'cave_world' ? CAVE_TIER_EFFECTS[targetTier as keyof typeof CAVE_TIER_EFFECTS]
+            : id === 'market_tycoon' ? MARKET_TIER_EFFECTS[targetTier as keyof typeof MARKET_TIER_EFFECTS]
+              : SINGULARITIES[id].effect,
     usesClues: DAO_CLUE_TIERS[id].includes(targetTier),
   };
 }

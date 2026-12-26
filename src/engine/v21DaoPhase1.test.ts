@@ -50,7 +50,7 @@ it('熟路免考限顺境，封装与真法守真实境界门槛', () => {
   expect(daoTierStatus(early, 'gear_soul')).toMatchObject({ familiar: false, ready: false, canExam: true });
   expect(daoTierStatus({ ...early, realmIndex: 4 }, 'gear_soul')).toMatchObject({ familiar: true, ready: true, canExam: false });
   expect(daoTierDetail(atRealm(7), 'gear_soul', 7).terms).toBeNull();
-  expect(daoTierDetail(atRealm(7), 'cave_world', 3).terms).toBeNull();
+  expect(daoTierDetail(atRealm(7), 'cave_world', 5).terms).toBeNull();
   expect(daoTierDetail(atRealm(7), 'talent_sovereign', 7).terms).toBeNull();
   expect(daoTierDetail(atRealm(4), 'meridian_innate', 3).terms).toBeNull();
   const alchemy = daoTierDetail(atRealm(5), 'alchemy_sage', 4);

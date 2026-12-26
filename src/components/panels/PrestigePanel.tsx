@@ -38,10 +38,10 @@ export { default as SkyRite } from './prestige/SkyRite';
 const CALAMITY_LABELS = ['无劫', '一重', '二重', '三重', '四重', '五重', '六重', '七重', '八重', '九重'] as const;
 
 function doctrineNote(doctrine: LifeDoctrine) {
-  if (doctrine === 'free') return '不偏一门，先试试新命格，再定往哪儿走。';
-  if (doctrine === 'polymath') return '寻常相加的增益多四成半。普通印位添一席，至多五席；合用两印起，极境另添 0.15 点。';
+  if (doctrine === 'free') return '不绑死单一流派，先试新命格，爬塔前随时自由切换 7 条大道附身。';
+  if (doctrine === 'polymath') return '常规加算增益额外 +45%；极境席位多 1 格（上限 5 格），装满 2 印起副印池再 +0.15 点。';
   const path = Object.values(SINGULARITIES).find(s => s.doctrine === doctrine);
-  return (path?.systemName ?? '本门') + '指定深修省两成，本门印力多一成半。越境实证另见阶碑。';
+  return (path?.systemName ?? '本门') + '深养省 20% 消耗，该道担任爬塔主印时乘区再 ×1.15，提前越境门槛更低。';
 }
 
 export function PrestigePanel() {
@@ -89,7 +89,7 @@ export function PrestigePanel() {
       <section className="doctrine-picker" aria-label={title}>
         <div className="doctrine-picker-head">
           <strong><Compass size={14} aria-hidden="true" />{title} · {LIFE_DOCTRINES[selected]}</strong>
-          <span>仍可兼修诸艺</span>
+          <span>其他大道照常能修能附身</span>
         </div>
         <div className="doctrine-pills" role="radiogroup" aria-label={`选择${title}`}>
           {DOCTRINE_IDS.map((id) => {
@@ -189,13 +189,13 @@ export function PrestigePanel() {
           onSail={embark} onSky={() => setShore('sky')} />}
       {coach === 'open' && !pending && <PrestigeSpotlight onClose={() => setCoach('seen')} />}
       {!pending && <UnripeGate />}
-      {sheet === 'prestige:reading' && <InkSheet id="prestige:reading" title="三签择一">
-        <p>点开一签，先看所长，再定此生。若另有所向，可用道果重推三签，或从全部命格中钦定一枚。</p>
-        <p>道途不随命格锁定，定命前可另择一门。花在命格上的道果，不再留给道果树。</p>
+      {sheet === 'prestige:reading' && <InkSheet id="prestige:reading" title="命格三选一">
+        <p>点开看每个命格的开局加成再选。不满意可以花道果重抽三张，或者直接从全部命格里指定一张。</p>
+        <p>主修道途和命格互不冲突，选完命格前随时能改；注意花在命格上的道果不会退回给道果树。</p>
       </InkSheet>}
       {sheet === 'prestige:karma' && <InkSheet id="prestige:karma" title="因果秘境殿"
-        eyebrow={'已破 ' + state.clearedKarmaRealms.length + ' 座 · 破压底蕴 ' + breakPower.toFixed(1)} wide>
-        <p>每次轮回、初破秘境、通过试炼或首度飞升，都会让你更容易抵住守关人的威压。</p>
+        eyebrow={'已通关 ' + state.clearedKarmaRealms.length + ' 座 · 破压值 ' + breakPower.toFixed(1)} wide>
+        <p>每次轮回、首通秘境、完成试炼或首次飞升，都会提高破压值，打守关老祖更轻松；每通 2 座还多开 1 格极境副印席位。</p>
         <div className="karma-realm-grid">
           {karmaRealms.map((realm) => (
             <button

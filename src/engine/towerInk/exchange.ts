@@ -2,6 +2,10 @@ import { Math_PI, Math_abs, Math_atan2, Math_cos, Math_floor, Math_max, Math_min
 import { K_actual, K_attack, K_charge, K_charge12, K_config, K_damage, K_dashUntil, K_derived, K_description, K_effects, K_enemies, K_enemy, K_execution, K_filter, K_floor, K_formTraits, K_guard, K_guardUntil, K_hazards, K_includes, K_intentStacks, K_lastHit, K_lastMove, K_length, K_manual, K_maxHp, K_mechanisms, K_mireUntil, K_moments, K_nextCast, K_openUntil, K_origin, K_perfectSpent, K_phase, K_player, K_poise, K_poisonBurst, K_radius, K_reflux, K_retaliation, K_setup, K_shape, K_shield, K_slice, K_source, K_spawnTick, K_stance, K_stars, K_start, K_style, K_tally, K_target, K_thunder, K_venom, K_venomUntil, K_witnesses, V_guard, V_manual, V_poison, V_sword, V_thunder } from '../../data/natalCraft/compactKeys';
 import { active, arenaHalfX, arenaHalfY, distance, extra, inLane, offset, toward, EPS, nearest, point, primary, touches } from './geometry'
 import { guardianDamageMitigation, onPlayerCritSync, onPlayerGraze, tryGuardianSavePlayer } from './guardians'
+import {
+  daoAspectBreakVulnerability, daoAspectDamageMult, daoAspectExecuteThreshold, daoAspectIncomingMult,
+  daoAspectSkillPoiseMult, healWithDaoOverflow, onDaoAspectDefendOrDodge, onDaoAspectHit, onDaoAspectPlayerDamaged,
+} from './daoAspect'
 import { ecologyDamageMultiplier, onEcologyEnemyDefeated } from './ecology'
 import { resonance } from './resonance'
 import { fallen } from './tide'
@@ -88,9 +92,11 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   const ward = hit.divine ? 1 : 1 - enemy.defense
   const erosion = (e.erosionUntil ?? 0) > tick ? 1.35 : 1
   const ecoMult = ecologyDamageMultiplier(s, e)
-  const magnitude = hit.settled ? raw : raw * weight / 100 * phase.percent / 100 * (open ? 1.25 : 1) * ward * erosion * ecoMult
+  const daoDmg = hit[K_derived] ? 1 : daoAspectDamageMult(s, q) * daoAspectBreakVulnerability(s, e)
+  const magnitude = hit.settled ? raw : raw * weight / 100 * phase.percent / 100 * (open ? 1.25 : 1) * ward * erosion * ecoMult * daoDmg
     * (critical ? player.critDamage : 1) * (opening ? (stars?.firstStrike ?? 1) * (setup.openingStrike ?? 1) : 1)
-  const execute = hit.divine ? gear?.executeUltimate : gear?.[K_execution]
+  const baseExec = hit.divine ? gear?.executeUltimate : gear?.[K_execution]
+  const execute = Math_max(baseExec ?? 0, daoAspectExecuteThreshold(s, e))
   const damage = execute && e.hp <= e[K_maxHp] * execute ? e.hp : rounded(magnitude)
   const actual = Math_min(e.hp, damage)
   const beforeHp = e.hp
@@ -132,7 +138,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
     if (['束', '交曜', '星回', '星轨余波'][K_includes](kind)) moments.add('beam')
     if (!e.hp) { moments.add('kill'); moments.add('loot') }
     if (setup.wallPierced) s[K_witnesses].add('wall_word')
-    p.hp = Math_min(p[K_maxHp], p.hp + actual * player.lifesteal)
+    healWithDaoOverflow(s, actual * player.lifesteal)
   }
   const seals = setup[K_mechanisms]
   if (seals && actual > 0) {
@@ -153,7 +159,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   const pressure = dao ? dao.poiseRate * (1 + dao.poiseShare) : 1
   const intent = personal && !tally.breaks ? .18 * (setup[K_intentStacks] ?? 0) : 0
   const poiseScale = e.role === '王' ? 1 + Math_min(.94, (setup.breakBonus ?? 0) + intent) : 1
-  const poise = open ? 0 : Math_min(e[K_poise], pressureLoss * (tech?.poiseMult ?? 1) * poiseScale * pressure)
+  const poise = open ? 0 : Math_min(e[K_poise], pressureLoss * (tech?.poiseMult ?? 1) * poiseScale * pressure * daoAspectSkillPoiseMult(s, q))
   e[K_poise] = Math_round((e[K_poise] - poise) * 1000) / 1000
   const broken = !open && e[K_poise] === 0
   if (broken) {
@@ -180,6 +186,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   }
   // Derived hits cannot re-enter any chain. Law witnesses record only effective triggers.
   if (hit[K_derived] || !actual) return result
+  onDaoAspectHit(s, e, result, true)
   if (seals) flow.roots.push(result)
   if (!seals?.[K_venom] && !e.hp && e[K_venomUntil] > tick && s[K_config].form === '千蛊') {
     // A dead body can burst once, but cannot start an unlimited infection loop.
@@ -246,7 +253,7 @@ function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number, kind
   const ward = 1 - player.defense
   const guard = s.mountainGuard && s.tick < s.mountainGuard.until ? s.mountainGuard : undefined
   const starMit = guardianDamageMitigation(s)
-  let damage = rounded(power * ward * (1 - intercept) * (guard ? .65 : 1) * starMit)
+  let damage = rounded(power * ward * (1 - intercept) * (guard ? .65 : 1) * starMit * daoAspectIncomingMult(s))
   // 陆畏因 30 级仙蛊：单次超 25% 血量重击削半转由石壁硬扛
   const lu30 = s.guardians?.find((g) => g.alive && g.id === 'lu_weiyin' && g.guLevel >= 30)
   if (lu30 && damage >= p[K_maxHp] * 0.25) {
@@ -331,6 +338,7 @@ function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number, kind
   }
   const retaliate = (gear?.[K_retaliation] ?? 0) + (absorbed && gear?.shieldBurst ? 1.95 : 0)
   if (p.hp > 0 && retaliate) sealStrike(s, e, '反震', 100 * retaliate)
+  if (p.hp > 0 && damage > 0) onDaoAspectPlayerDamaged(s, e, damage)
 }
 
 function volley(s: ArenaState, e: ArenaEnemy, h: ArenaHazard) {
@@ -377,6 +385,7 @@ export function receive(s: ArenaState, previous: Point) {
       cue(s, '化解', p, e, .55)
       impact(s, e, '化解', 100 * amount / s[K_config][K_attack], 2.5, {absolute: amount})
       if (s[K_setup].tech?.poisonCounter) sealStrike(s, e, '蛊', 45)
+      onDaoAspectDefendOrDodge(s)
       continue
     }
     const left = p[K_dashUntil] - s.tick
@@ -386,6 +395,7 @@ export function receive(s: ArenaState, previous: Point) {
       s[K_tally].dodges++
       cue(s, '极闪', p, e, .45, 34)
       impact(s, e, '极闪', 45, 1)
+      onDaoAspectDefendOrDodge(s)
       continue
     }
     takeHit(s, e, h.name, power)
