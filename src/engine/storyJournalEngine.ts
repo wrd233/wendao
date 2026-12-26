@@ -13,7 +13,33 @@ import { storyChapterView } from './questEngine';
 import { talentPointGrant } from './talentEngine';
 import { makeLog } from '../utils/gameLog';
 
+export const MILESTONE_BEAT_IDS = [
+  'prologue_snow_night',      // 0. 新档雪夜序幕
+  'beat_first_meridian',      // 1. 冲开首穴灵海穴（产灵翻倍）
+  'beat_first_tower_win',     // 2. 过第 1 层（初见灵石，可破炼气圆满）
+  'beat_gear_hall_open',      // 3. 首进藏剑阁（主兵淬锋教学）
+  'beat_tower_two_shenlv',    // 4. 过第 2 层归山（沈律塔前盘查，对应 awakening:climax）
+  'beat_sword_bone_dual',     // 5. 冲开剑骨穴（凝聚第 2 柄飞剑）
+  'beat_tower_three_weapon',  // 6. 过第 3 层（剑冢遗兵二选一）
+  'beat_small_cycle_boss5',   // 7. 通百会小周天或抵第 5 层前（首关妖王前奏）
+  'beat_foundation_cave',     // 8. 筑基首入五方洞府（地底残窍、五行相生与灵田初种）
+  'beat_forge_hall_star',     // 9. 首开/首入铸剑炉（武器近满级，炼魄升星破 20 级上限）
+  'beat_tower_ten_stele',     // 10. 过第 10 层（镇妖碑震响与拓印扫荡）
+  'beat_market_opening',      // 11. 首入万宝仙坊（黑市锁货与图鉴）
+  'beat_golden_core_alchemy', // 12. 金丹首入控火丹房（黄金窗口神识压炉与灵草价值×3）
+  'beat_refining_hall',       // 13. 首入铭纹殿（副词条洗练与引雷淬纹）
+  'beat_nascent_clones',      // 14. 元婴首入分身/星盘（多线挂机托管与护道）
+  'beat_deity_sect',          // 15. 化神首入宗门（开宗收徒夺灵脉）
+  'beat_void_pocket',         // 16. 炼虚首触洞天核（封装整座洞府）
+  'beat_concord_laws',        // 17. 合体首入天道星盘（道韵织法则）
+  'beat_mahayana_ascension',  // 18. 大乘首入轮回/飞升台（九霄仙劫）
+] as const;
+
+export type MilestoneBeatId = (typeof MILESTONE_BEAT_IDS)[number];
+
 export interface StoryJournalState {
+  seenBeats?: string[];
+  skipStoryBeats?: boolean;
   seenActs: string[];
   sageChoices: Partial<Record<SageEchoId, string>>;
 }
@@ -52,7 +78,7 @@ export function emptyStoryJournal(): StoryJournalState {
 export function readStoryJournal(raw: unknown): StoryJournalState | null {
   if (raw === undefined) return emptyStoryJournal();
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  const candidate = raw as { seenActs?: unknown; sageChoices?: unknown };
+  const candidate = raw as { seenBeats?: unknown; skipStoryBeats?: unknown; seenActs?: unknown; sageChoices?: unknown };
   if (!Array.isArray(candidate.seenActs) || candidate.seenActs.length > STORY_CHAPTERS.length * 3) return null;
   const seenSet = new Set<string>();
   for (const item of candidate.seenActs) {
@@ -73,7 +99,43 @@ export function readStoryJournal(raw: unknown): StoryJournalState | null {
       sageChoices[echoId as SageEchoId] = choiceId;
     }
   }
-  return { seenActs: [...seenSet], sageChoices };
+  const journal: StoryJournalState = { seenActs: [...seenSet], sageChoices };
+  if (candidate.seenBeats !== undefined) {
+    if (!Array.isArray(candidate.seenBeats) || !candidate.seenBeats.every(validBeat)) return null;
+    journal.seenBeats = [...new Set(candidate.seenBeats)];
+  }
+  if (candidate.skipStoryBeats !== undefined) {
+    if (typeof candidate.skipStoryBeats !== 'boolean') return null;
+    journal.skipStoryBeats = candidate.skipStoryBeats;
+  }
+  return journal;
+}
+
+function validBeat(id: unknown): id is MilestoneBeatId {
+  return typeof id === 'string' && MILESTONE_BEAT_IDS.includes(id as MilestoneBeatId);
+}
+
+export function isStoryBeatsSkipped(state: Pick<GameState, 'storyJournal'>): boolean {
+  return state.storyJournal?.skipStoryBeats === true;
+}
+
+export function hasSeenMilestoneBeat(state: Pick<GameState, 'storyJournal'>, beatId: MilestoneBeatId): boolean {
+  const journal = state.storyJournal;
+  if (journal?.seenBeats?.includes(beatId)) return true;
+  if (beatId === 'beat_first_meridian') return !!journal?.seenActs.includes('awakening:intro');
+  if (beatId === 'beat_tower_two_shenlv') return !!journal?.seenActs.includes('awakening:climax');
+  return false;
+}
+
+export function markMilestoneBeatSeenPatch(state: GameState, beatId: MilestoneBeatId): Partial<GameState> | null {
+  if (!validBeat(beatId) || hasSeenMilestoneBeat(state, beatId)) return null;
+  const journal = getStoryJournal(state);
+  return { storyJournal: { ...journal, seenBeats: [...(journal.seenBeats ?? []), beatId] } };
+}
+
+export function setSkipStoryBeatsPatch(state: GameState, skip: boolean): Partial<GameState> | null {
+  if (typeof skip !== 'boolean' || skip === isStoryBeatsSkipped(state)) return null;
+  return { storyJournal: { ...getStoryJournal(state), skipStoryBeats: skip } };
 }
 
 export function getStoryJournal(state: Pick<GameState, 'storyJournal'>): StoryJournalState {

@@ -44,8 +44,12 @@ export const echoKey = (book: LivesState, leaf: SavedLeaf, p: Pupil) =>
 /** The host owns transient overlays and combat. Save-backed interruptions
  * apply equally to the mountain entrance and to a later return. */
 export function openingStoryAllowed(s: GameState & { saveStatus?: string }, search: string, automated: boolean) {
-  if ((s.saveStatus !== undefined && s.saveStatus !== 'ready') || s.realmIndex > 1 ||
-      s.reincarnationCount || s.ascensionCount || s.storyBossVictories.length || s.storyChoices.awakening ||
+  return s.realmIndex <= 1 && !s.reincarnationCount && !s.ascensionCount &&
+    !s.storyBossVictories.length && !s.storyChoices.awakening && milestoneStoryAllowed(s, search, automated);
+}
+
+export function milestoneStoryAllowed(s: GameState & { saveStatus?: string }, search: string, automated: boolean) {
+  if (s.storyJournal?.skipStoryBeats || (s.saveStatus !== undefined && s.saveStatus !== 'ready') ||
       s.pendingOfflineSummary || s.pendingDestinyChoices.length || s.pendingCuratedPick || s.pendingRelicRoll ||
       s.realmCelebration || s.tribulation || s.tribulationResult || s.refiningTrial || s.refiningResult ||
       s.ascensionTrial || s.ascensionResult) return false;

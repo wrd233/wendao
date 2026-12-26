@@ -1,3 +1,4 @@
+import { resolveEarlyChainStep, type ChainedStepDecision } from './chainedOnboarding';
 import { ABYSS_START } from '../data/abyss';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { DAO_LADDER, DAO_MIN_REALMS } from '../data/daoLadder';
@@ -51,6 +52,7 @@ const progress = (current: number, required: number) => ({ current, required, ga
 type Progress = ReturnType<typeof progress>;
 type Way = Pick<QuestRoute, 'system'> & { anchor?: string };
 export interface NextDecision {
+  chain?: ChainedStepDecision;
   target: Target;
   status: NextStatus;
   reason: NextReason;
@@ -61,7 +63,7 @@ export interface NextDecision {
   entityId: string | null;
   visibleInScroll?: boolean;
   control?: {attribute:'data-kit-relic'; value:string} | {attribute:'data-kit';value:'change';forRelic:string};
-  sheet: 'combat:prepare' | 'shell:story' | `shell:dao:${SingularityId}` | null;
+  sheet: 'combat:prepare' | 'shell:curated' | 'shell:story' | `shell:dao:${SingularityId}` | null;
   needsInspection: boolean;
   needsConfirmation: boolean;
   /** A different immediate prerequisite, distinct from the requested target. */
@@ -282,6 +284,25 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
     const d = action({kind:'opening',id:s.skill},'locate',s.reason,null,s,s.entityId);
     return s.sheet ? {...d,sheet:s.sheet,control:s.control} : d;
   }
+  function chainDecision(chain: ChainedStepDecision): NextDecision {
+    const { system, anchor } = chain;
+    if (anchor === 'breakthrough') return { ...cultivation(), chain };
+    if (system === 'hub') return {
+      ...action({ kind: 'system', id: 'gear' }, 'continue', 'decide-gear'),
+      sheet: 'shell:curated', needsInspection: true, needsConfirmation: true, chain,
+    };
+    const way = { system, anchor };
+    if (system === 'cave' || system === 'forge' || anchor === 'tower-imprint') {
+      const id = anchor === 'tower-imprint' ? 'imprint_ten' : system === 'forge' ? 'inspect_sword'
+        : chain.id === 'cave_first_generation' ? 'first_generation' : 'plant_herb';
+      return { ...action({ kind: 'goal', id }, 'locate', anchor === 'tower-imprint' ? 'needs-imprint' : 'goal-progress', null, way), chain };
+    }
+    const skill = system === 'gear' ? 'gear' : system === 'combat' ? 'tower' : chain.id === 'meditate_first' ? 'meditate' : 'meridian';
+    const reason = skill === 'gear' ? anchor === 'gear-enhance' ? 'enhance-gear' : 'compare-gear' :
+      skill === 'tower' ? 'try-tower' : skill === 'meditate' ? 'first-breath' : anchor === 'dantian' ? 'gather-for-node' : 'open-node';
+    const entity = skill === 'gear' ? state.equippedBySlot.weapon : reason === 'open-node' ? anchor.slice('meridian-'.length) : null;
+    return { ...action({ kind: 'opening', id: skill }, 'locate', reason, null, way, entity ?? null), chain };
+  }
   function selected(): NextDecision | null {
     if (query.target) return direct(query.target); // direct inspection is allowed even with tracking off.
     if (tracking === 'off') return null;
@@ -291,18 +312,25 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
     // Passive opening attention is not a second quest log. Explicit claims,
     // compensation and every earned reward remain in pending/direct inspection.
     const passive=query.source!=='chapter';
-    if (passive && (observed?.dismissed || observed?.exploring || observed?.pendingConfirmation && query.source==='home')) return null;
+    // Older hosts reuse dismissed while browsing the world or ending the
+    // first hands-on lesson. A mute on the mountain has no such meaning.
+    const legacyPause = observed?.dismissed && !observed.spotlightMuted &&
+      (query.source === 'offline' || observed.firstOpening && state.bestTowerWave < 2 ||
+        observed.gear && !observed.returnedHome);
+    if (passive && (legacyPause || observed?.exploring || observed?.pendingConfirmation && query.source==='home')) return null;
     const opening=passive?onboardingProgress(state,observed):null;
-    if (observed && young && (observed.firstOpening || state.realmIndex<2) && opening?.invitationBlock==='opening-incomplete') {
-      // Finish the two-floor story objective before nudging the first pass.
-      // Opening the armoury can then turn a plain rematch into an upgrade.
-      if (observed.returnedHome && state.realmIndex <= 1 && state.bestTowerWave >= 2 && (opening.next?.reason === 'try-tower' ||
-          (!state.realmIndex && opening.next?.reason === 'retry-tower') || !opening.next)) {
-        const gate = cultivation();
-        if (gate.reason === 'minor-pass' || (!state.realmIndex && gate.reason === 'major-pass')) return gate;
-      }
-      return opening.next ? openingDecision(opening.next) : null;
-    }
+    const chain = query.source === 'home'
+      ? resolveEarlyChainStep(state.tracking === tracking ? state : { ...state, tracking }, observed) : null;
+    // Preserve a witnessed, unfinished hands-on lesson. A home return or
+    // muted spotlight always resolves the persistent chain independently.
+    if (opening?.next && (opening.next.skill === 'gear' || observed?.gear || observed?.gearSurface ||
+        observed && !observed.returnedHome && (state.bestTowerWave < 2 || opening.next.reason === 'try-tower')))
+      return openingDecision(opening.next);
+    if (chain && (observed?.spotlightMuted || observed?.dismissed || chain.anchor === 'breakthrough' ||
+        chain.sheet === 'shell:curated' || observed?.returnedHome && state.bestTowerWave >= 1 && state.realmIndex < 2))
+      return chainDecision(chain);
+    if (observed && young && (observed.firstOpening || state.realmIndex < 2) && opening?.invitationBlock === 'opening-incomplete')
+      return opening.next ? openingDecision(opening.next) : chain && chainDecision(chain);
     if (pending.fixed && activeFixed?.ok) return goalStep(pending.fixed);
     if (pending.chapters.length) return chapter(pending.chapters[0].id);
     const c = cultivation();
@@ -314,6 +342,7 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
       const side = pending.sides.find(s => s.visibleInScroll);
       return side ? direct({ kind: 'side', id: side.id }) : goalStep(pending.fixed);
     }
+    if (chain && !opening?.next && !opening?.nextSystem) return chainDecision(chain);
     if (opening) {
       if (opening.next) {
         return openingDecision(opening.next);

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MAIN_QUEST, STORY_CHAPTER_MAP, type MainQuestId, type MainQuestProgress } from '../data/mainQuest';
 import { REALMS } from '../data/realms';
 import type { GameState } from '../types/game';
-import { previewChapterReward, previewFixedReward, previewMasteredMeditation, prepareReward } from './chapterRewards';
+import { previewReward, settleRewardNow, previewChapterReward, previewFixedReward, previewMasteredMeditation, prepareReward } from './chapterRewards';
 import { resetMortalLife } from './prestigeEngine';
 import { chooseStoryPath, claimQuestReward, fixedRewardReady, recordStoryVictory, storyChaptersView } from './questEngine';
 import { createInitialState, parseSave, serializeSave } from './saveEngine';
@@ -98,6 +98,7 @@ describe('atomic story and fixed reward quotes', () => {
       ['meditate', 'stones', 8], ['small_cycle', 'dew', 1], ['plant_herb', 'grass', 3], ['first_inscription', 'spirit', 120],
     ] as const) {
       const s = completeStep(id);
+      if (id === 'plant_herb') Object.assign(s, { realmIndex: 2, unlockedSystems: REALMS[2].unlocksSystems });
       const quote = previewFixedReward(s, id);
       expect(quote).toMatchObject({ ok: true, entries: [{ resource, nominal, receivable: nominal, shortfall: 0 }] });
       expect(fixedRewardReady(s)?.id).toBe(id);
@@ -144,4 +145,18 @@ describe('atomic story and fixed reward quotes', () => {
     s.mainQuest.meditate = 'claimed';
     expect(previewMasteredMeditation(s).reason).toBe('already-claimed');
   });
+});
+
+it('旧档提前完成种植时，预览、回执与提交均折为同一笔灵石', () => {
+  const s = { ...completeStep('plant_herb'), saveEpoch: 1 };
+  const request = { kind: 'fixed', id: 'plant_herb' } as const;
+  const quote = previewReward(s, request);
+  expect(quote.entries).toMatchObject([{ resource: 'stones', nominal: 54, receivable: 54 }]);
+  const settled = settleRewardNow(s, request, 1, (patch, receipt) => {
+    expect(patch.herbs).toBeUndefined();
+    expect(receipt?.reward).toEqual({ kind: 'stones', amount: 54 });
+    expect(patch.spiritStones).toBe(s.spiritStones + 54);
+    return true;
+  });
+  expect(settled).toEqual(quote);
 });

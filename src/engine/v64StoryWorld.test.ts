@@ -44,6 +44,8 @@ describe('V6.4 长生志与江湖', () => {
       small_cycle: 'claimed', foundation: 'claimed' } as GameState['mainQuest'] };
     expect(storyChaptersView(state)[0].ready).toBe(true);
     const chosen = { ...state, ...chooseStoryPath(state, 'awakening', 'resolve') };
+    expect(chooseStoryPath({ ...state, storyJournal: { seenActs: [], sageChoices: {}, skipStoryBeats: true } }, 'awakening', 'resolve'))
+      .toEqual(chooseStoryPath(state, 'awakening', 'resolve'));
     expect(chosen).toMatchObject({ ownedStarCores: [], ownedCurios: [], relicEssence: 60, spiritStones: state.spiritStones + 120 });
     expect(chooseStoryPath(chosen, 'awakening', 'mercy')).toBeNull();
     useGameStore.setState(chosen);

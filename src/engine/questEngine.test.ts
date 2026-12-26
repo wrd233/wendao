@@ -14,7 +14,7 @@ import { alchemyPlan } from './alchemyEngine';
 import { buildCaveCell } from './caveBlueprint';
 import { evaluateGameCave } from './caveGrid';
 import { calculateOfflineProgress } from './offlineEngine';
-import { cultivationRoute, daoClueProgressRoute, daoProgressRoute, gateRoute, mainQuestStepRoute, sideProgressRoute, storyGoalProgress, storyProgressRoute, fixedRewardReady, claimQuestReward, mainQuestView, rememberBeforeRebirth, rememberCaveGeneration, rememberQuest } from './questEngine';
+import { questSupplies, cultivationRoute, daoClueProgressRoute, daoProgressRoute, gateRoute, mainQuestStepRoute, sideProgressRoute, storyGoalProgress, storyProgressRoute, fixedRewardReady, claimQuestReward, mainQuestView, rememberBeforeRebirth, rememberCaveGeneration, rememberQuest } from './questEngine';
 import { TIME_DEW_CAP } from './progressionEngine';
 import { followImprint } from './towerAutoEngine';
 import { createInitialState } from './saveEngine';
@@ -299,4 +299,12 @@ describe('V8-21A · shared legal route (a candidate, not a mounted control)', ()
     expect(daoProgressRoute(s, 'market_tycoon', objective)).toEqual(daoProgressRoute(s, 'market_tycoon', objective, s.lastSavedAt));
     expect(s).toEqual(before);
   });
+});
+
+it('未开放的补给只折算当笔，开放后实发原资源', () => {
+  const s = createInitialState(100);
+  const reward = { stones: 120, essence: 60, grass: 3 };
+  expect(questSupplies(s, reward)).toMatchObject({ stones: 414, essence: 0, grass: 0 });
+  expect(questSupplies({ ...s, realmIndex: 2 }, reward)).toMatchObject(reward);
+  expect(questSupplies({ ...s, unlockedSystems: ['cave'] }, reward)).toMatchObject({ stones: 360, essence: 0, grass: 3 });
 });

@@ -1,3 +1,6 @@
+import { PILL_MAP } from '../data/pills';
+import { alchemyPlan } from './alchemyEngine';
+import { createEmptyCaveGrid, evaluateGameCave } from './caveGrid';
 import { describe, expect, it } from 'vitest';
 import { REALMS } from '../data/realms';
 import { RELICS } from '../data/relicsAndTechniques';
@@ -35,7 +38,12 @@ describe('V8-38 智能下一步推荐（pickSmartNextAction）', () => {
     expect(stepMilestone?.label).toContain('Lv.10');
 
     // 3. 灵石 + 器魄足够升星：优先推荐升星大乘区跃迁
-    const stepStar = pickSmartNextAction({ ...lowStones, spiritStones: 500, relicEssence: 30 });
+    expect(pickSmartNextAction({ ...lowStones, spiritStones: 500, relicEssence: 30 })?.kind).toBe('enhance');
+    blade.enhance = 20;
+    const capped = { ...base, ...projectLifetime(base, bag), spiritStones: 24, relicEssence: 6 };
+    expect(pickSmartNextAction({ ...capped, spiritStones: 23 })?.kind).not.toBe('star');
+    expect(pickSmartNextAction({ ...capped, relicEssence: 5 })?.kind).not.toBe('star');
+    const stepStar = pickSmartNextAction(capped);
     expect(stepStar?.kind).toBe('star');
     expect(stepStar?.badge).toContain('×1.35');
   });
@@ -69,4 +77,16 @@ it('只够一次也推荐主兵，百分比与实际飞剑增幅相同', () => {
   expect(pickSmartNextAction(state(0, 12))).toMatchObject({ kind: 'enhance', badge: '伤害 +12%' });
   expect(pickSmartNextAction(state(0, 180))?.badge).toBe('直达 Lv.5 质变');
   expect(pickSmartNextAction(state(5, 66))).toMatchObject({ kind: 'enhance', badge: '伤害 +6.5%' });
+});
+
+it('筑基相生先看建设成本，金丹黄金窗口须有足够神识', () => {
+  const s = createInitialState(100);
+  Object.assign(s, { realmIndex: 2, unlockedSystems: REALMS[2].unlocksSystems, caveGrid: createEmptyCaveGrid(), spiritStones: 1000 });
+  expect(pickSmartNextAction(s)?.kind).toBe('cave');
+  Object.assign(s, { realmIndex: 4, unlockedSystems: REALMS[4].unlocksSystems, spirit: 100 });
+  const batch = alchemyPlan(PILL_MAP.qi_gathering_pill, 'gentle', 0, evaluateGameCave(s));
+  s.alchemy.batch = { ...batch, elapsedSec: batch.durationSec * .65 };
+  expect(pickSmartNextAction(s)?.kind).toBe('alchemy');
+  expect(pickSmartNextAction({ ...s, spirit: 0 })?.kind).not.toBe('alchemy');
+  expect(pickSmartNextAction({ ...s, unlockedSystems: ['combat'] })?.kind).toBe('tower');
 });
