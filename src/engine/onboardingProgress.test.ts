@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { REALMS } from '../data/realms';
 import { MAIN_QUEST } from '../data/mainQuest';
 import { onboardingProgress, meditationEvidence, type OnboardingEvents } from './onboardingProgress';
+import { equipRelicSlot } from './gearSetEngine';
+import { applyGrowth } from './natalCraft/growth';
+import { readLifetime } from './natalCraft/lifetime/core';
 import { createInitialState } from './saveEngine';
 const sword = 'relic_silk_sword';
 function armed() {
@@ -89,4 +92,56 @@ it('已做选择并再战后重载，不把背包余件当作刚获得的法宝'
   s.towerInk.gearPractice=true;
   expect(onboardingProgress(s).next).toBeNull();
   expect(onboardingProgress(s).comparison).toBeNull();
+});
+
+describe('首把兵刃淬锋', () => {
+  const wood = 'relic_wooden_sword';
+  function novice() {
+    const s = armed();
+    s.realmIndex = 1;
+    s.unlockedSystems = [...REALMS[1].unlocksSystems];
+    s.spiritStones = 12;
+    s.bestTowerWave = s.towerInk.bouts = 3;
+    return s;
+  }
+  it.each(['kept', 'reverted', 'equipped'] as const)('%s 按在手真品计价，真实强化一次后即回塔', comparison => {
+    const s = novice();
+    if (comparison === 'equipped') Object.assign(s, equipRelicSlot(s, 'weapon', sword));
+    const id = comparison === 'equipped' ? sword : wood;
+    const events = { gear: { id: sword, comparison } };
+    const before = JSON.stringify(s);
+    expect(onboardingProgress(s, events).next).toEqual({
+      skill: 'gear', reason: 'enhance-gear', system: 'gear', anchor: 'gear-enhance', entityId: id,
+    });
+    expect(JSON.stringify(s)).toBe(before);
+    const growth = applyGrowth(s, { kind: 'enhance', objectId: readLifetime(s).slots.weapon! });
+    if (!growth.ok) throw Error(growth.reason);
+    const after = { ...s, ...growth.patch };
+    expect(after.spiritStones).toBe(0);
+    expect(onboardingProgress({ ...after, spiritStones: 100 }, events).next).toMatchObject({
+      reason: 'retry-tower', entityId: sword, system: 'combat', anchor: 'tower-enter',
+    });
+  });
+  it('对比优先，已佩戴的新掉落可以直接淬锋，不伪造换装或结算记录', () => {
+    const s = novice();
+    const acquired = { acquiredRelicId: sword };
+    expect(onboardingProgress(s, acquired).next?.reason).toBe('compare-gear');
+    expect(onboardingProgress(s, { gear: { id: sword, comparison: 'seen' } }).next?.reason).toBe('decide-gear');
+    Object.assign(s, equipRelicSlot(s, 'weapon', sword));
+    expect(onboardingProgress(s, acquired)).toMatchObject({
+      next: { reason: 'enhance-gear', entityId: sword }, comparison: null, nextSystem: null,
+    });
+    expect(onboardingProgress(s, decided).next).toBeNull();
+  });
+  it('钱不足、未开放、跳过、虚影和已强化都不强迫购买，也不重开已毕业的引导', () => {
+    const s = novice();
+    const events = { gear: { id: sword, comparison: 'kept' as const } };
+    expect(onboardingProgress(s, { ...events, skippedEnhanceId: wood }).next?.reason).toBe('retry-tower');
+    expect(onboardingProgress(s, { ...events, pendingConfirmation: true }).next).toBeNull();
+    expect(onboardingProgress({ ...s, spiritStones: 11 }, events).next?.reason).toBe('retry-tower');
+    expect(onboardingProgress({ ...s, unlockedSystems: ['combat'] }, events).next?.reason).toBe('retry-tower');
+    expect(onboardingProgress({ ...s, phantomRelicIds: [wood] }, events).next?.reason).toBe('retry-tower');
+    s.towerInk.gearPractice = true;
+    expect(onboardingProgress(s, events).next).toBeNull();
+  });
 });

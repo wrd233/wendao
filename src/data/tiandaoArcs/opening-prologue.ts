@@ -3,18 +3,16 @@ import type { TiandaoBeat } from '../../engine/chronicle/tiandaoSchema';
 // Do not put this leaf on the shelf: reading it again can neither replace
 // the original handwriting nor claim a story outcome.
 export const openingBeats: readonly TiandaoBeat[] = [
-  { text: '夜雪。一行脚印，停在山门外。', pause: 780 },
-  { speaker: '守卷人', portrait: 'keeper', side: 'left', mood: 'lamp',
-    text: '进来罢。掸些雪到砚里，正好研墨。', pause: 440 },
-  { text: '灯下一卷《长生录》。翻了百十页，竟无一字。', pause: 650 },
+  { text: '雪夜，山门砰地一震。门缝里挤进半截刀尖。', pause: 350 },
+  { speaker: '门外', text: '执律司封山！清查旧历遗物。窝藏无字册的，连人带屋一起烧！', pause: 280 },
+  { text: '你怀里的《长生录》忽然发烫。翻开一看，满卷无字。', pause: 380 },
   { speaker: '你', portrait: 'traveler', side: 'right', mood: 'lowered',
-    text: '山下都说，名字写在这上头，就能长生。', pause: 480 },
-  { speaker: '守卷人', portrait: 'keeper', side: 'left', mood: 'smile',
-    text: '那我可亏了。替人磨了一辈子墨，没写过自己的名。', pause: 750 },
-  { speaker: '守卷人', portrait: 'keeper', side: 'left', mood: 'lowered',
-    text: '你把剑给了谁，谁还在等你回山……这些，才记在卷里。', pause: 590 },
-  { speaker: '你', portrait: 'traveler', side: 'right', mood: 'still',
-    text: '到了来世，我若连自己也不记得了呢？', pause: 600 },
+    text: '他们要的是这本？我这就把它扔进火里。', pause: 250 },
   { speaker: '守卷人', portrait: 'keeper', side: 'left', mood: 'lamp',
-    text: '那就翻回这一页。头一回入山，你是为了什么？', pause: 580 },
+    text: '慢着！看最后一页。', pause: 320 },
+  { text: '灰白的纸上渗出你的名字。守卷人一把推开暗门，门后便是锁妖塔。', pause: 420 },
+  { speaker: '守卷人', portrait: 'keeper', side: 'left', mood: 'still',
+    text: '先打坐吐纳，冲开经脉。活过锁妖塔前两层，才有资格留在山上。', pause: 390 },
+  { speaker: '守卷人', portrait: 'keeper', side: 'left', mood: 'lamp',
+    text: '趁他们还没破门，告诉我。你冒死入山，求的是什么？', pause: 320 },
 ];

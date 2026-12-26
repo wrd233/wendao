@@ -3,6 +3,8 @@ import type { GameState, SystemId } from '../types/game';
 import { cultivationGoal } from './attentionEngine';
 import { evaluateGameCave } from './caveGrid';
 import { equipRelicSlot } from './gearSetEngine';
+import { body23, readLifetime } from './natalCraft/lifetime/core';
+import { trainingPrice24 } from './natalCraft/growth/training';
 import { affordableMeridians } from './meridianEngine';
 import { meditationMastered } from './questProgressFacts';
 import { mainQuestView, storyChaptersView } from './questEngine';
@@ -16,6 +18,8 @@ export interface OnboardingEvents {
   returnedHome?: boolean;
   pendingConfirmation?: boolean;
   acquiredRelicId?: string;
+  /** Skipping the optional purchase does not dismiss the rematch. */
+  skippedEnhanceId?: string;
   gearSurface?: 'gear' | 'combat';
   towerAttempt?: 'manual' | 'auto';
   gear?: {
@@ -54,7 +58,7 @@ export function meditationEvidence(state: GameState) {
 
 export type OpeningSkill = 'meditate' | 'meridian' | 'tower' | 'gear';
 export type OpeningReason = 'first-breath' | 'gather-for-node' | 'open-node' | 'try-tower' |
-  'compare-gear' | 'decide-gear' | 'retry-tower';
+  'compare-gear' | 'decide-gear' | 'enhance-gear' | 'retry-tower';
 interface OpeningStep {
   skill: OpeningSkill;
   reason: OpeningReason;
@@ -68,6 +72,18 @@ export type InvitationBlock = 'dismissed' | 'exploring' | 'returning' | 'trackin
   'opening-incomplete' | 'not-home' | 'cave-locked' | 'no-qi-gap' | 'no-cave-income';
 const step = (skill: OpeningSkill, reason: OpeningReason, system: SystemId, anchor: string, entityId: string | null = null): OpeningStep =>
   ({ skill, reason, system, anchor, entityId });
+
+// The decision concerns the drop. The expense belongs to the actual weapon
+// still worn after keeping, equipping or reverting, even with same-name copies.
+function firstEnhancement(state: GameState, events: OnboardingEvents) {
+  if (state.realmIndex > 1 || !state.unlockedSystems.includes('gear') ||
+      state.spiritStones < trainingPrice24('enhance', 1).stones) return null;
+  const bag = readLifetime(state);
+  const weapon = bag.items.find(o => o.id === bag.slots.weapon);
+  if (!weapon || !body23(weapon) || weapon.form !== weapon.species || (weapon.enhance ?? 0) !== 0 ||
+      state.pendingRelicRoll?.relicId === weapon.species || events.skippedEnhanceId === weapon.species) return null;
+  return step('gear', 'enhance-gear', 'gear', 'gear-enhance', weapon.species);
+}
 
 /** Pure proposal. Looking at the existing formation is free; never recommends buying/rearranging. */
 export function onboardingProgress(state: GameState, events: OnboardingEvents = {}) {
@@ -130,8 +146,13 @@ export function onboardingProgress(state: GameState, events: OnboardingEvents = 
     } else if (!towerKnown || learning && !candidate && !comparison && state.bestTowerWave < 5)
       next = step('tower', 'try-tower', 'combat', 'tower-enter');
     else if (comparison && !decision) next = compare('decide-gear', comparison.id);
-    else if (decision && !decision.retriedTower) next = step('tower', 'retry-tower', 'combat', 'tower-enter', decision.id);
-    else if (!decision && candidate) next = compare('compare-gear', candidate);
+    else if (decision && !decision.retriedTower) {
+      next = firstEnhancement(state, events) ?? step('tower', 'retry-tower', 'combat', 'tower-enter', decision.id);
+    } else if (!decision && acquired && acquired === state.equippedBySlot.weapon && owns(acquired) &&
+        state.ownedRelics.some(id => id !== acquired && owns(id))) {
+      // A drop may already be worn. Don't compare it to itself or invent a comparison receipt.
+      next = firstEnhancement(state, events) ?? step('tower', 'retry-tower', 'combat', 'tower-enter', acquired);
+    } else if (!decision && candidate) next = compare('compare-gear', candidate);
   }
   let blocked: InvitationBlock | null = muted ?? (events.pendingConfirmation ? 'confirmation' :
     !practiced && (!breathQuiet || !nodeOpen || !towerKnown || !decision?.retriedTower) ? 'opening-incomplete' :

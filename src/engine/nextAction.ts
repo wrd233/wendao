@@ -141,7 +141,7 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
     const blocked = missing.find(g => g.id !== 'qi') ?? missing[0];
     const proof = blocked ? { id: blocked.id, progress: progress(blocked.current, blocked.required) } : undefined;
     if (goal.ready) return action(target, 'ready', goal.requiresAscension ? 'ascension' : goal.minor ? 'minor-pass' : 'major-pass',
-      progress(goal.gates.length, goal.gates.length), way);
+      progress(goal.gates.length, goal.gates.length), way, state.realmIndex === 0 ? REALMS[1].id : null);
     return { ...action(target, 'locate', 'cultivation-gap', proof?.progress ?? null, way, blocked?.id), requirement: proof };
   }
   function gateToward(t:NextTarget,p:Progress,realm:number):NextDecision {
@@ -293,8 +293,16 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
     const passive=query.source!=='chapter';
     if (passive && (observed?.dismissed || observed?.exploring || observed?.pendingConfirmation && query.source==='home')) return null;
     const opening=passive?onboardingProgress(state,observed):null;
-    if (observed && young && (observed.firstOpening || state.realmIndex<2) && opening?.invitationBlock==='opening-incomplete')
+    if (observed && young && (observed.firstOpening || state.realmIndex<2) && opening?.invitationBlock==='opening-incomplete') {
+      // Finish the two-floor story objective before nudging the first pass.
+      // Opening the armoury can then turn a plain rematch into an upgrade.
+      if (observed.returnedHome && state.realmIndex <= 1 && state.bestTowerWave >= 2 && (opening.next?.reason === 'try-tower' ||
+          (!state.realmIndex && opening.next?.reason === 'retry-tower') || !opening.next)) {
+        const gate = cultivation();
+        if (gate.reason === 'minor-pass' || (!state.realmIndex && gate.reason === 'major-pass')) return gate;
+      }
       return opening.next ? openingDecision(opening.next) : null;
+    }
     if (pending.fixed && activeFixed?.ok) return goalStep(pending.fixed);
     if (pending.chapters.length) return chapter(pending.chapters[0].id);
     const c = cultivation();

@@ -8,7 +8,9 @@ import { checkTiandaoBeats } from '../../engine/chronicle/tiandaoSchema';
 import { advanceIdleProduction, calculateOfflineProgress } from '../../engine/offlineEngine';
 import { resetMortalLife } from '../../engine/prestigeEngine';
 import { createInitialState, parseSave, serializeSave } from '../../engine/saveEngine';
-import { createSaveSession } from '../../store/saveSession';
+import { createSaveSession, saveSession } from '../../store/saveSession';
+import { useWorldStore } from '../../store/worldStore';
+import { resetOpening } from '../opening';
 import { sceneDuration } from './InkAvgTiming';
 
 const seed = () => createInitialState(Date.now(), () => .5);
@@ -20,7 +22,11 @@ describe('初入山门', () => {
   it('山门雪景：只揭一行，守卷人与入山人两边对话，三十至五十秒才落笔', () => {
     checkTiandaoBeats(openingBeats);
     expect(openingBeats[0].portrait).toBeUndefined();
-    expect(openingBeats.map(b => b.text).join('')).toContain('《长生录》');
+    expect(openingBeats.length).toBeGreaterThanOrEqual(6);
+    expect(openingBeats.length).toBeLessThanOrEqual(8);
+    const script = openingBeats.map(b => b.text).join('');
+    for (const hook of ['执律司', '封山', '清查旧历遗物', '《长生录》', '冲开经脉', '锁妖塔前两层'])
+      expect(script).toContain(hook);
     expect(new Set(openingBeats.map(b => b.portrait).filter(Boolean))).toEqual(new Set(['keeper', 'traveler']));
     expect(sceneDuration(openingBeats)).toBeGreaterThanOrEqual(30000);
     expect(sceneDuration(openingBeats)).toBeLessThanOrEqual(50000);
@@ -37,25 +43,36 @@ describe('初入山门', () => {
     }
   });
 
-  it('旧卷即使与出厂相同也不拦路；显式演出不豁免旧卷、坏卷、只读、导入或其他浮层', () => {
+  it('自动保存和重置不会把未读变成已读，灵气和历时可增长', () => {
     const s = fresh();
+    const idle = { ...s, ...advanceIdleProduction(s, 4) };
+    expect(idle.qi).toBeGreaterThan(s.qi);
+    expect(canOpenPrologue(idle, serializeSave(idle), '', false)).toBe(true);
+    expect(canOpenPrologue({ ...s, saveEpoch: 3 }, serializeSave(s), optIn, true)).toBe(true);
+  });
+
+  it('无人值守的旧档快照不因显式演出而启动剧情', () => {
     for (const schemaVersion of [20, 21]) {
       const raw = JSON.stringify({ ...seed(), schemaVersion });
       const loaded = parseSave(raw)!;
       expect(loaded).not.toBeNull();
-      expect(canOpenPrologue({ ...s, ...loaded }, raw, optIn, true)).toBe(false);
+      expect(canOpenPrologue({ ...fresh(), ...loaded }, raw, optIn, true)).toBe(false);
     }
-    for (const original of ['', '{}', 'bad']) expect(canOpenPrologue(s, original, optIn, true)).toBe(false);
+    for (const original of ['', '{}', 'bad']) expect(canOpenPrologue(fresh(), original, optIn, true)).toBe(false);
+  });
+
+  it('坏卷、只读、已开始修行和其他浮层不插播', () => {
+    const s = fresh();
     const pending = calculateOfflineProgress(s, 180).summary;
     for (const change of [
-      { saveStatus: 'invalid' }, { saveStatus: 'unavailable' }, { saveStatus: 'stale' }, { saveEpoch: 1 },
-      { realmIndex: 1 }, { reincarnationCount: 1 }, { ascensionCount: 1 }, { qi: 20.01 },
+      { saveStatus: 'invalid' }, { saveStatus: 'unavailable' }, { saveStatus: 'stale' }, { bestTowerWave: 1 },
+      { realmIndex: 1 }, { reincarnationCount: 1 }, { ascensionCount: 1 },
       { mainQuest: { meditate: 'complete' as const } }, { unlockedMeridians: ['dantian', 'qi_1'] },
       { lives: { ...livesOf(s), prologue: 'blank' as const } }, { pendingOfflineSummary: pending },
     ]) expect(canOpenPrologue({ ...s, ...change }, null, optIn, true)).toBe(false);
   });
 
-  it('只取第一次渲染的来源：挂载即存也不中途收卷，刷新再读不再接管', () => {
+  it('开场中途刷新可续看，跳过落档再刷新不复播', () => {
     const storage = new Map<string, string>();
     vi.stubGlobal('window', {});
     vi.stubGlobal('localStorage', {
@@ -65,12 +82,45 @@ describe('初入山门', () => {
     const session = createSaveSession();
     const { state, saveStatus } = session.load();
     const arrival = canOpenPrologue({ ...state, saveStatus, saveEpoch: 0 }, session.original(), '', false);
-    expect(session.write(serializeSave(state))).toBe('ready');
+    expect(session.write(serializeSave(state, state.lastSavedAt - 1000))).toBe('ready');
     expect(arrival).toBe(true);
     const reload = createSaveSession();
     const again = reload.load();
     expect(canOpenPrologue({ ...again.state, saveStatus: again.saveStatus, saveEpoch: 0 },
-      reload.original(), optIn, true)).toBe(false);
+      reload.original(), optIn, true)).toBe(true);
+    expect(reload.write(serializeSave({ ...again.state, ...inscribeOpening(again.state, 'blank') }))).toBe('ready');
+    const skipped = createSaveSession();
+    const saved = skipped.load();
+    expect(saved.state.lives?.prologue).toBe('blank');
+    expect(canOpenPrologue({ ...saved.state, saveStatus: saved.saveStatus }, skipped.original(), '', false)).toBe(false);
+  });
+
+  it('读过第二幕后重置，旧已阅不串档；新档自身有记录时原样保留', () => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('localStorage', {
+      getItem: (id: string) => storage.get(id) ?? null,
+      setItem: (id: string, data: string) => storage.set(id, data),
+    });
+    const original = useWorldStore.getState();
+    saveSession.load();
+    try {
+      useWorldStore.setState({ storyJournal: { seenActs: ['awakening:climax'], sageChoices: {} } });
+      original.hardReset();
+      const bytes = saveSession.original();
+      resetOpening();
+      const reset = useWorldStore.getState();
+      expect(reset.storyJournal).toBeUndefined();
+      expect(saveSession.original()).toBe(bytes);
+      expect(canOpenPrologue(reset, bytes, optIn, true)).toBe(true);
+      reset.markStoryActSeen('awakening', 'intro');
+      resetOpening();
+      expect(useWorldStore.getState().storyJournal?.seenActs).toEqual(['awakening:intro']);
+    } finally {
+      useWorldStore.setState({ ...original, storyJournal: original.storyJournal });
+      storage.clear();
+      saveSession.load();
+    }
   });
 
   it.each(['sword', 'alchemy', 'travel', 'blank'] as const)('%s：只记一笔；不倒退年月、不定道途，下一世仍在卷首', mark => {
@@ -82,6 +132,7 @@ describe('初入山门', () => {
     expect(serializeSave(s, 1000)).toBe(before);
     const next = parseSave(serializeSave({ ...s, ...patch }, 1000), 1000)!;
     expect(next.lives?.prologue).toBe(mark);
+    expect(canOpenPrologue({ ...next, saveStatus: 'ready', saveEpoch: 2 }, serializeSave(next), '', false)).toBe(false);
     expect(next.lives?.elapsed).toBe(s.lives?.elapsed);
     expect(next.lifeDoctrine).toBe('free');
     expect(inscribeOpening(next, 'sword')).toBeNull();

@@ -41,17 +41,29 @@ export function lastYear(leaf: SavedLeaf, p: Pupil, book: LivesState) {
 export const echoKey = (book: LivesState, leaf: SavedLeaf, p: Pupil) =>
   book.start >= lastYear(leaf, p, book) ? p.id + ':letter' : p.id;
 
-/** Sample only at the first mountain render, before App saves or starts
- * ticking. A fresh body already carries 20 gifted qi. Even a pristine-looking
- * existing save, an import/reset or a damaged fallback is not a new reader.
- * Explicit opt-in only lifts the unattended browser default, never save guards. */
-export function canOpenPrologue(s: GameState & { saveEpoch: number; saveStatus: string },
-  original: string | null, search: string, automated: boolean) {
-  if (original !== null || s.saveStatus !== 'ready' || s.saveEpoch !== 0 || s.lives || s.tiandao ||
-      s.realmIndex !== 0 || s.reincarnationCount !== 0 || s.ascensionCount !== 0 || s.qi !== 20 ||
-      s.unlockedMeridians.length !== 1 || s.mainQuest.meditate || s.pendingOfflineSummary) return false;
+/** The host owns transient overlays and combat. Save-backed interruptions
+ * apply equally to the mountain entrance and to a later return. */
+export function openingStoryAllowed(s: GameState & { saveStatus?: string }, search: string, automated: boolean) {
+  if ((s.saveStatus !== undefined && s.saveStatus !== 'ready') || s.realmIndex > 1 ||
+      s.reincarnationCount || s.ascensionCount || s.storyBossVictories.length || s.storyChoices.awakening ||
+      s.pendingOfflineSummary || s.pendingDestinyChoices.length || s.pendingCuratedPick || s.pendingRelicRoll ||
+      s.realmCelebration || s.tribulation || s.tribulationResult || s.refiningTrial || s.refiningResult ||
+      s.ascensionTrial || s.ascensionResult) return false;
   const query = new URLSearchParams(search);
   return !query.has('sandbox') && query.get('skipPrologue') !== '1' && (!automated || query.get('prologue') === '1');
+}
+
+/** An autosave, idle income and a reset all leave the opening unread.
+ * The session already validated the bytes. Only actual progress closes this window. */
+export function canOpenPrologue(s: GameState & { saveEpoch?: number; saveStatus?: string },
+  original: string | null, search: string, automated: boolean) {
+  // An unattended raw fixture is not a live entrance. A resumed clock or an
+  // explicit reset can still exercise the sequence with ?prologue=1.
+  if (automated && original !== null && !s.saveEpoch && !s.lives) return false;
+  return s.lives?.prologue === undefined && !s.tiandao && s.realmIndex === 0 &&
+    !s.bestTowerWave && !s.towerInk.bouts && !s.towerInk.gearPractice &&
+    s.unlockedMeridians.length === 1 && !Object.keys(s.mainQuest).length &&
+    !s.storyMarks.length && openingStoryAllowed(s, search, automated);
 }
 
 export function hasLivesMail(s: GameState) {

@@ -11,6 +11,7 @@ export type OpeningProps = { replay?: boolean; onClose: () => void };
 // The mountain paints the idle clock ten times a second. Its rhythm
 // must not recompose a still shot or restart the cadence of a sentence.
 export default memo(function OpeningPrologue({ replay = false, onClose }: OpeningProps) {
+  const [entryEpoch] = useState(() => useWorldStore.getState().saveEpoch);
   const leaving = useRef(false);
   const [warning, warn] = useState('');
   const [fading, fade] = useState(false);
@@ -25,7 +26,7 @@ export default memo(function OpeningPrologue({ replay = false, onClose }: Openin
     if (leaving.current) return;
     if (!replay) {
       const game = useWorldStore.getState();
-      if (game.saveEpoch !== 0 || game.saveStatus !== 'ready') return onClose();
+      if (game.saveEpoch !== entryEpoch || game.saveStatus !== 'ready') return onClose();
       // Use the same compare-and-save as the rest of the chronicle. Don't
       // pre-announce success or take a snapshot before the story starts.
       if (!game.chronicleAction(s => inscribeOpening(s, mark))) {
@@ -41,10 +42,10 @@ export default memo(function OpeningPrologue({ replay = false, onClose }: Openin
   }
 
   const leave = () => finish('blank');
-  return <InkAvgTheatre title="长生录" subtitle="序 · 初入山门"
+  return <InkAvgTheatre title="长生录" subtitle="序 · 雪夜封山"
     setting="gate" mood="snow" beats={openingBeats} autoStart fading={fading}
     onClose={leave} onSkip={leave} skipLabel="跳过" closeLabel="收卷" warning={warning}
-    choiceLabel={replay ? '卷首' : '初世起心'}
+    choiceLabel={replay ? '卷首' : '立愿入山 · 先吐纳冲穴'}
     choices={replay
       ? <button type="button" data-prologue="return" onClick={leave}>
           <b>合卷</b><span>{firstLine(original) ?? '回到长生录'}</span>

@@ -6,6 +6,7 @@ import { SAGE_ECHO_MAP, type SageEchoChoice, type SageEchoId } from '../../data/
 import { MAIN_STORY_SCRIPTS, type StoryActKind } from '../../data/storyScript';
 import { STAR_CORE_MAP } from '../../data/starCores';
 import { previewChapterReward } from '../../engine/chapterRewards';
+import type { OpeningStoryBeat } from '../../engine/openingStoryDirector';
 import { storyChapterView } from '../../engine/questEngine';
 import {
   resolveChapterActBeats,
@@ -19,6 +20,7 @@ import '../chronicle/TiandaoTheatre.css';
 import { rewardProblem } from '../nextStep';
 
 export type StoryTheatreTarget =
+  | Extract<OpeningStoryBeat, { kind: 'story-act' }>
   | { kind: 'main'; chapterId: StoryChapterId; act: StoryActKind }
   | { kind: 'sage'; echoId: SageEchoId };
 
@@ -98,7 +100,10 @@ function MainActTheatre({
 
   const pickedChoice = settledChoice ?? chapter.choice ?? null;
   const isClimax = act === 'climax';
-  const showChoiceButtons = isClimax && !pickedChoice;
+  // Floor two precedes the chapter's small cycle and Foundation gates.
+  // Seeing this scene never chooses a reward or locks the later journal replay.
+  const preview = chapterId === 'awakening' && isClimax && !pickedChoice && !chapter.ready;
+  const showChoiceButtons = isClimax && !pickedChoice && !preview;
 
   async function pick(key: HeartChoice) {
     if (busy || pickedChoice) return;
@@ -172,14 +177,14 @@ function MainActTheatre({
     <InkAvgTheatre
       key={`main:${chapterId}:${act}`}
       title={resolved.title}
-      subtitle={`${chapter.name} · ${ACT_LABELS[act]}`}
+      subtitle={preview ? '沈律拦路 · 完成本章目标后回仙途录抉择' : `${chapter.name} · ${ACT_LABELS[act]}`}
       mood={resolved.mood}
       beats={resolved.beats}
       choices={choiceNodes}
       choiceLabel={showChoiceButtons ? '落笔抉择' : undefined}
       result={resultNode}
       warning={warning}
-      closeLabel="收卷"
+      closeLabel={preview ? '归山' : '收卷'}
       onClose={onClose}
     />
   );

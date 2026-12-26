@@ -1,3 +1,5 @@
+import { detailFor, destination, guideFor, titleFor } from '../components/nextStep';
+import { resetOpening } from '../components/opening';
 import { createStarterCaveGrid } from './caveGrid';
 import { describe, expect, it } from 'vitest';
 import { MAIN_QUEST, STORY_CHAPTERS, type MainQuestId } from '../data/mainQuest';
@@ -150,5 +152,65 @@ describe('target survives a live prerequisite', () => {
     expect(nextAction(s,{source:'home',tracking:'gates'}).primary?.status).toBe('ready');
     expect(nextAction(s,direct('small_cycle')).primary?.reason).toBe('reward-capacity');
     expect(nextAction(s,{source:'home'})).toMatchObject({pending:{fixed:'small_cycle'},primary:{target:{kind:'cultivation'},status:'ready'}});
+  });
+});
+
+describe('仙山变强向导', () => {
+  const home: NextQuery = { source: 'home', onboarding: { returnedHome: true } };
+  it('开局提示说清操作和收益，剑骨穴不套用灵海穴的收益', () => {
+    const s = atRealm(0);
+    const next = () => nextAction(s, home).primary!;
+    expect([titleFor(next()), detailFor(next())]).toEqual(['点人物打坐吐纳', '先聚第一口灵气，准备冲穴']);
+    s.mainQuest.meditate = 'complete';
+    expect(detailFor(next())).toContain('灵海穴');
+    s.qi = 180;
+    expect([titleFor(next()), detailFor(next())]).toEqual(['冲开「灵海穴」', '每秒多聚 6 点基础灵气']);
+    s.unlockedMeridians.push('qi_1');
+    expect(detailFor(next())).toContain('第 3 层');
+    s.towerInk.seen.push(5);
+    expect([titleFor(next()), detailFor(next())]).toEqual(['冲开「剑骨穴」', '凝聚第 2 柄飞剑']);
+  });
+  it('前两层打完，够灵气才引导解锁藏剑阁；之后小境就绪也有去处', () => {
+    const s = atRealm(0);
+    s.unlockedMeridians.push('qi_1');
+    s.bestTowerWave = s.towerInk.bouts = 1;
+    s.qi = 150;
+    expect(nextAction(s, home).primary?.reason).toBe('try-tower');
+    s.bestTowerWave = s.towerInk.bouts = 2;
+    s.qi = 149;
+    expect(nextAction(s, home).primary?.reason).toBe('try-tower');
+    s.qi++;
+    const pass = nextAction(s, home).primary!;
+    expect(pass).toMatchObject({ anchor: 'breakthrough', status: 'ready', reason: 'major-pass' });
+    expect(detailFor(pass)).toContain('藏剑阁');
+    s.realmIndex = 1;
+    s.unlockedSystems = [...REALMS[1].unlocksSystems];
+    s.qi = 2000;
+    expect(nextAction(s, home).primary).toMatchObject({ anchor: 'breakthrough', reason: 'minor-pass' });
+    expect(nextAction(s, { ...home, tracking: 'off' }).primary).toBeNull();
+    expect(nextAction(s, { ...home, onboarding: { pendingConfirmation: true } }).primary).toBeNull();
+  });
+  it('淬锋定位当前主兵刃，锚点实装后才报告已挂载，跳过后仍可回塔', () => {
+    const s = atRealm(1);
+    const id = 'relic_silk_sword';
+    s.ownedRelics.push(id);
+    s.unlockedMeridians.push('qi_1');
+    s.bestTowerWave = s.towerInk.bouts = 3;
+    s.qi = 2000;
+    const onboarding = { gear: { id, comparison: 'kept' as const } };
+    const query = { ...home, onboarding };
+    const { primary, focus } = nextAction(s, query);
+    expect(focus).toBe('unverified');
+    expect(primary).toMatchObject({ reason: 'enhance-gear', anchor: 'gear-enhance', system: 'gear',
+      entityId: s.equippedBySlot.weapon, sheet: null, needsConfirmation: false });
+    expect(nextAction(s, { ...query, mounted: { system: 'gear', anchors: ['gear-enhance'] } }).focus).toBe('mounted');
+    expect(destination(primary!)).toContain('淬锋');
+    try {
+      expect(guideFor(primary!)).toEqual({ system: 'gear', anchor: 'gear-enhance',
+        hint: '花灵石淬锋主兵刃', stepHint: '花 12 灵石，主兵刃攻势 +2%' });
+    } finally { resetOpening(); }
+    const retry = nextAction(s, { ...home, onboarding: { ...onboarding, skippedEnhanceId: s.equippedBySlot.weapon! } }).primary!;
+    expect(retry.reason).toBe('retry-tower');
+    expect(detailFor(retry)).toContain('第 5 层');
   });
 });

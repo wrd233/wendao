@@ -2,16 +2,18 @@ import type { NextDecision, NextReason } from '../engine/nextAction';
 import type { RewardPreview } from '../engine/chapterRewards';
 import { MAIN_QUEST, STORY_GOAL_DETAILS } from '../data/mainQuest';
 import { REALMS } from '../data/realms';
+import { enhanceStepDelta, trainingPrice24 } from '../engine/natalCraft/growth/training';
 
 const actions: Partial<Record<NextReason,string>> = {
-  'first-breath': '点一下「吐纳引气」',
-  'gather-for-node': '吐纳，攒足开穴的灵气',
-  'open-node': '冲开一处穴位',
-  'try-tower': '登塔，试试身手',
-  'compare-gear': '看看两件法宝的得失',
-  'decide-gear': '换上或保留原装',
-  'retry-tower': '再战一场，试试这套打法',
-  'minor-pass': '冲开小境界', 'major-pass': '查看破境条件', ascension:'准备飞升',
+  'first-breath': '点人物打坐吐纳',
+  'gather-for-node': '继续吐纳攒灵气',
+  'open-node': '冲开穴位',
+  'try-tower': '闯锁妖塔，夺首件神兵',
+  'compare-gear': '换上刚得的新兵刃',
+  'decide-gear': '选一把兵刃出战',
+  'enhance-gear': '花灵石淬锋主兵刃',
+  'retry-tower': '携剑杀回锁妖塔',
+  'minor-pass': '点破境印突破小境', 'major-pass': '查看破境条件', ascension:'准备飞升',
   'immortal-complete': '仙阶已圆满', 'immortal-rank':'晋升仙阶', destiny:'选定命格',
   'pending-ritual':'先完成眼前的仪式',
   'chapter-boss':'挑战宿敌','chapter-choice':'选一份章赏',
@@ -47,7 +49,8 @@ import { patchOpening } from './opening';
 
 export function titleFor(d: NextDecision) {
   const id = d.step ?? (d.target.kind==='goal' ? d.target.id : null);
-  if (d.reason === 'open-node') return '冲开' + (MERIDIAN_NODES.find(n=>n.id===d.entityId)?.name ?? '穴位');
+  if (d.reason === 'open-node') return '冲开「' + (MERIDIAN_NODES.find(n=>n.id===d.entityId)?.name ?? '穴位') + '」';
+  if (d.reason === 'major-pass' && d.entityId === REALMS[1].id) return '点破境印，升至炼气圆满';
   if (d.reason === 'cultivation-gap') return '准备破境';
   return actions[d.reason] ?? (id && (MAIN_QUEST.find(s=>s.id===id)?.title ??
     STORY_GOAL_DETAILS[id as keyof typeof STORY_GOAL_DETAILS]?.title)) ?? (d.system && SYSTEM_LABELS[d.system]) ?? '继续修行';
@@ -59,10 +62,21 @@ export function detailFor(d: NextDecision) {
   if (need?.id === 'tower') return '还差 ' + need.progress.gap + ' 层';
   if (need?.id === 'qi') return '还差 ' + formatNumber(Math.ceil(need.progress.gap)) + ' 灵气';
   if (need?.id === 'dao-proof') return '剑、丹、阵任选一道';
-  if (d.reason === 'first-breath') return '灵气可用来冲开穴位';
-  if (d.reason === 'open-node') return '聚气会更快';
-  if (d.reason === 'try-tower') return '击退群妖，找件趁手的法宝';
-  if (d.reason === 'compare-gear') return '先看变化，再决定换不换';
+  if (d.reason === 'first-breath') return '先聚第一口灵气，准备冲穴';
+  if (d.reason === 'gather-for-node') return '攒够灵气就能冲开灵海穴';
+  if (d.reason === 'open-node') {
+    if (d.entityId === 'qi_1') return '每秒多聚 6 点基础灵气';
+    if (d.entityId === 'sword_1') return '凝聚第 2 柄飞剑';
+    return MERIDIAN_NODES.find(n => n.id === d.entityId)?.description ?? '打通下一段经脉';
+  }
+  if (d.reason === 'try-tower') return '斩妖赚灵石，首通第 3 层选兵刃';
+  if (d.reason === 'compare-gear') return '对比伤害后立即可装备';
+  if (d.reason === 'decide-gear') return '看清伤害，换新剑或保留原装';
+  if (d.reason === 'enhance-gear')
+    return `花 ${trainingPrice24('enhance', 1).stones} 灵石，主兵刃攻势 +${enhanceStepDelta(1) * 100}%`;
+  if (d.reason === 'retry-tower') return '试试剑威，直冲第 5 层妖王';
+  if (d.reason === 'major-pass' && d.entityId === REALMS[1].id) return '解锁藏剑阁，花灵石强化兵刃';
+  if (d.reason === 'minor-pass') return '消耗灵气，向大境突破再进一步';
   if (d.reason === 'chapter-choice') return '只选一份，领取后迎战宿敌';
   const p = need?.progress ?? d.stepProgress ?? d.progress;
   return p && p.required>1 && p.gap ? formatNumber(p.current)+' / '+formatNumber(p.required) : '';
@@ -70,6 +84,10 @@ export function detailFor(d: NextDecision) {
 
 export function destination(d: NextDecision) {
   if (d.sheet?.startsWith('shell:dao:')) return '看阶碑';
+  if (d.reason === 'enhance-gear') return '去藏剑阁淬锋';
+  if (d.reason === 'retry-tower') return '回塔试剑';
+  if (d.reason === 'try-tower') return '进塔斩妖';
+  if (d.reason === 'first-breath' || d.reason === 'gather-for-node') return '打坐吐纳';
   if (d.anchor==='breakthrough') return '看破境印';
   if (d.anchor==='dantian') return d.reason==='mastered-no-record' ? '去吐纳一次' : '找到丹田';
   if (d.anchor==='tower-enter') return '去塔门';
