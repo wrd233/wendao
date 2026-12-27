@@ -76,6 +76,7 @@ export function StoryDescCard({
   return (
     <div
       role={ariaLabel ? 'region' : undefined}
+      data-surface={surface === 'wood' ? 'lacquer' : 'paper'}
       className={`sb-desc-card is-${surface} ${className}`.trim()}
       aria-label={ariaLabel}
     >

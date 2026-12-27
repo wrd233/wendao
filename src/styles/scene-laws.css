@@ -46,6 +46,7 @@
 }
 .law-rotor,.law-star { transition: transform .38s cubic-bezier(.19,.77,.26,1); }
 .law-sky[data-turning] :is(.law-rotor,.law-star) { transition: none; cursor: grabbing; }
+.law-star span { position: relative; z-index: 1; }
 .law-star svg {
   width: clamp(21px, 6.8cqw, 2.4rem);
   fill: none; stroke: currentColor; stroke-linejoin: round; stroke-linecap: round; stroke-width: 1.7;
@@ -64,7 +65,7 @@
   color: #fff0bc; background: radial-gradient(ellipse at 50% 62%, #524329, #302a21 66%, #11191d);
   box-shadow: 0 0 0 1px #f0cf92, 0 0 1.15rem #d2b86764;
 }
-.law-star[aria-pressed="true"] span { text-shadow: 0 0 .5rem #dcbd70b3; }
+.law-star[aria-pressed="true"] span { text-shadow: none; }
 .law-heavens {
   position: absolute; inset: 28.8% 26%; display: grid; pointer-events: none;
   grid-template-columns: repeat(2, auto); grid-template-rows: repeat(2, auto); place-content: space-between;
@@ -83,7 +84,7 @@
 }
 .game-scene[data-scene="laws"] .law-heavens button:disabled {
   border: 0;
-  cursor: default; color: #a2b1bf; opacity: 1;
+  cursor: default; color: var(--sf-fg); opacity: 1;
   background: radial-gradient(ellipse,#172733d1,transparent);
 }
 .law-count {

@@ -2,17 +2,17 @@
 
 /* The seated figure and its hit area share a single coordinate system. */
 .hub-mountain .hub-dantian-anchor { position:absolute; top:var(--seat-y); left:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column-reverse; align-items:center; gap:0; height:calc(var(--seat)*.875); }
-.hub-mountain .hub-dantian-anchor > button { position:absolute; top:107%; width:max-content; background:#0a1724df; border-radius:4px; }
+.hub-mountain .hub-dantian-anchor > button { position:absolute; top:107%; width:max-content; background:color-mix(in srgb, var(--sf-bg) 87%, transparent); border-radius:4px; }
 .cloud-seat { position:relative; width:var(--seat); padding:0; border:0; background:none; cursor:pointer; }
-.cloud-seat span,.hub-mountain .hub-landmark span { color:#fff4d4; letter-spacing:.11em; text-shadow:0 1px 4px #000,0 0 8px #000; white-space:nowrap; }
+.cloud-seat span,.hub-mountain .hub-landmark span { color:var(--sf-fg); letter-spacing:.11em; text-shadow:0 1px 4px #000,0 0 8px #000; white-space:nowrap; }
 .cloud-seat span { position:absolute; left:50%; transform:translateX(-50%); }
-.cloud-seat span { bottom:0; font:600 1.05rem var(--font-display); padding:7px 20px; background:linear-gradient(90deg, transparent,#101f28eb 22% 78%,transparent); border-image:linear-gradient(90deg,transparent,#ffda80,transparent) 1; border-block:1px solid; }
-.cloud-seat b { color:#aaf2e0; font:500 .88rem system-ui; }
-.cloud-seat:hover span { color:#ffd982 }
+.cloud-seat span { bottom:0; font:600 1.05rem var(--font-display); padding:7px 20px; background:linear-gradient(90deg, transparent,color-mix(in srgb, var(--sf-bg-elevated) 92%, transparent) 22% 78%,transparent); border-image:linear-gradient(90deg,transparent,#ffda80,transparent) 1; border-block:1px solid; }
+.cloud-seat b { color:var(--sf-accent-jade); font:500 .88rem system-ui; }
+.cloud-seat:hover span { color:var(--sf-accent-gold) }
 
 .hub-mountain .hub-landmarks { display:block; }
 .hub-mountain .hub-landmark { border:none; border-radius:0; box-shadow:none; background:none; backdrop-filter:none; padding:0; flex-direction:column; gap:0; font:600 .96rem var(--font-display); }
-.hub-mountain .hub-landmark span { background:linear-gradient(90deg,transparent,#0b1923cf 20% 80%,transparent); padding:5px 16px; margin-top:-12px; }
+.hub-mountain .hub-landmark span { background:linear-gradient(90deg,transparent,color-mix(in srgb, var(--sf-bg) 81%, transparent) 20% 80%,transparent); padding:5px 16px; margin-top:-12px; }
 .hub-mountain .hub-landmark .hub-landmark-icon,.hub-mountain .hub-landmark-dot.is-focus:is(.hub-landmark > i) { display:none }
 .hub-landmark:hover .peak { filter:drop-shadow(0 0 10px #ffdc91); }
 .hub-mountain .hub-travel-trigger { display:inline-flex; }
@@ -46,27 +46,22 @@
 .swap-brief { line-height:1.6; margin-top:.45em; }
 .swap-brief span { white-space:nowrap; margin-inline:.4em; }
 .hub-mountain[data-quiet=true] .hub-landmark span { background:none; }
-.hub-mountain[data-quiet=true] .hub-dantian-anchor > button { background:linear-gradient(90deg,transparent,#061622be,transparent); border-color:transparent; box-shadow:none; }
-.practice-note summary { cursor:pointer; color:#e5ce9f; padding-block:7px; }
-.practice-note { color:#cedcd9; line-height:1.6; }
+.hub-mountain[data-quiet=true] .hub-dantian-anchor > button { background:linear-gradient(90deg,transparent,color-mix(in srgb, var(--sf-bg) 75%, transparent),transparent); border-color:transparent; box-shadow:none; }
+.practice-note summary { cursor:pointer; color:var(--sf-accent-gold); padding-block:7px; }
+.practice-note { color:var(--sf-accent-jade); line-height:1.6; }
 .item-tile > .armament { height:var(--tile-glyph,2.75rem); transform:rotate(27deg); }
 .item-tile.is-phantom > .armament { opacity:.68; }
 .sheet-body .glossary-term { border-bottom:1px dotted #a5d9ca9e; color:inherit; }
 .dao-scroll-row { flex-wrap:wrap; }
 .dao-scroll-row > div:first-child { flex:1 1 15rem; }
-.mountain-routes { display:grid; gap:5px; grid-template-columns:2em repeat(2,minmax(0,1fr)); border-bottom:1px solid #d8c29933; padding-block:10px; }
-.mountain-routes h3 { grid-row:span 2; writing-mode:vertical-rl; align-self:center; letter-spacing:.35em; color:#ecd09c; font:500 16px var(--font-display); }
-.mountain-routes .hub-mountain-stamp { display:flex; gap:8px; min-height:48px; border:0; background:linear-gradient(90deg,#72b5aa10,transparent); padding-inline:8px; }
-.mountain-routes .hub-mountain-stamp:hover { background:#72b5aa30; }
-.mountain-routes .hub-landmark-icon { color:#86bdb6; }
 .hub-resources button.is-stones { border:0; background:none; padding:0; cursor:pointer; color:inherit; }
-.sheet-body .dao-scroll-row { border:0; border-bottom:1px solid #e6cb9133; background:none; padding:10px 3px; border-radius:0; }
-.dao-scroll-row .dao-scroll-actions button:not([aria-pressed=true]) { background:none; box-shadow:none; border-color:#bfa97852; }
+.sheet-body .dao-scroll-row { border:0; border-bottom:1px solid var(--sf-divider); background:none; padding:10px 3px; border-radius:0; }
+.dao-scroll-row .dao-scroll-actions button:not([aria-pressed=true]) { background:none; box-shadow:none; border-color:var(--sf-divider); }
 @media(max-width:600px) {
   .sheet-body .dao-scroll-row { display:grid; grid-template-columns:minmax(0,1fr) auto; }
   .dao-scroll-row .dao-scroll-actions { flex-direction:column; align-items:stretch; }
 }
-.gate-gap { display:block; color:#e1cb9d; margin-top:3px; }
+.gate-gap { display:block; color:var(--sf-accent-gold); margin-top:3px; }
 
 /* 仙途有相 · the rock surface and the folded hem share the same baseline. */
 .hub-mountain {
@@ -85,11 +80,11 @@
 }
 .mountain-air { inset:0; z-index:-2; overflow:hidden; }
 /* Inline a tiny wash beneath the incoming valley, not a second network image. */
-.hub-mountain[data-sky=pine] .mountain-air { background:linear-gradient(#303737,#c4a97e 32%,#193838 65%,#11292c); }
+.hub-mountain[data-sky=pine] .mountain-air { background:linear-gradient(var(--sf-bg-elevated),#c4a97e 32%,var(--sf-bg-elevated) 65%,var(--sf-bg-elevated)); }
 .summit-sky { inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 15%; }
 .hub-mountain .hub-vignette {
-  background:linear-gradient(#06132299,transparent 17%,transparent 53%,#08141a77 73%,#06111cee),
-    radial-gradient(ellipse at 50% 39%,transparent 40%,#03131c66);
+  background:linear-gradient(color-mix(in srgb, var(--sf-bg) 60%, transparent),transparent 17%,transparent 53%,color-mix(in srgb, var(--sf-bg) 47%, transparent) 73%,color-mix(in srgb, var(--sf-bg) 93%, transparent)),
+    radial-gradient(ellipse at 50% 39%,transparent 40%,color-mix(in srgb, var(--sf-bg) 40%, transparent));
 }
 .summit-stone {
   aspect-ratio:1176 / 662;
@@ -123,7 +118,7 @@
 @keyframes dawn-opening { 14% {opacity:.87} }
 .cloud-seat { display:block; height:calc(var(--seat)*.875); color:inherit; }
 .summit-body { width:72%; aspect-ratio:1; left:14%; bottom:23.7%; }
-.summit-shadow { bottom:-6%; width:110%; left:-5%; height:19%; background:radial-gradient(ellipse,#071013ec 20%,transparent 70%); }
+.summit-shadow { bottom:-6%; width:110%; left:-5%; height:19%; background:radial-gradient(ellipse,color-mix(in srgb, var(--sf-bg) 93%, transparent) 20%,transparent 70%); }
 .summit-figure { inset:0; translate:0 var(--lift); animation:still-breath var(--breathing) infinite ease-in-out; }
 .summit-robe,.wind-silk,.summit-inhale { width:100%; height:100%; inset:0; overflow:visible; }
 .summit-robe { object-fit:contain; object-position:center bottom; }
@@ -137,8 +132,8 @@
   32% { d:path("M102 12C76 2 50 16 14 31C48 14 75 -4 102 10Z") }
   69% { d:path("M102 12C81 23 44 0 15 12C47 -5 80 20 102 10Z") }
 }
-.rock-seal { width:156%; left:-28%; bottom:-14%; color:#ffeba6; filter:drop-shadow(0 1px 2px #503010); }
-[data-ready=true] .rock-seal { stroke-width:2; color:#ffffcf; }
+.rock-seal { width:156%; left:-28%; bottom:-14%; color:var(--sf-accent-gold); filter:drop-shadow(0 1px 2px #503010); }
+[data-ready=true] .rock-seal { stroke-width:2; color:var(--sf-accent-gold); }
 .summit-weapon { left:85%; bottom:3%; width:46%; height:79%; rotate:16deg; animation:blade-rise 5s ease-in-out alternate infinite; }
 .summit-weapon .armament { inset:0; overflow:visible; filter:drop-shadow(1px 2px 1px #071520) drop-shadow(0 0 2px #fff5cf); }
 .summit-weapon[data-bound=true] { rotate:0deg; bottom:15%; }
@@ -160,12 +155,12 @@
   border: 1px solid rgba(229, 185, 92, 0.34);
   border-radius: 999px;
   background: rgba(14, 21, 27, 0.78);
-  color: #f0dfb8;
+  color: var(--sf-fg);
   backdrop-filter: blur(6px);
 }
 .hub-mountain .peak-workshop span { margin-top: 0; }
 .hub-mountain .hub-float-layer { top:-5%; }
-.hub-mountain .hub-float-text { background:#07151cbe; padding:3px 9px; border-radius:1em; transform:translateX(-50%); }
+.hub-mountain .hub-float-text { background:color-mix(in srgb, var(--sf-bg) 75%, transparent); padding:3px 9px; border-radius:1em; transform:translateX(-50%); }
 .hub-mountain:has(.mountain-air[data-paused=true]) * { animation-play-state:paused!important; }
 @media(max-width:44rem) {
   .hub-mountain { --seat:min(57vw,31dvh); --seat-y:45%; }
@@ -190,7 +185,7 @@
   .returning-flock { opacity:.8; }
   .summit-inhale,.hub-temper-shockwave { display:none; }
 }
-.mountain-air::after { content:""; position:absolute; inset:var(--ground) 0 0; background:linear-gradient(transparent,#081824ca 60%,#08141e); }
+.mountain-air::after { content:""; position:absolute; inset:var(--ground) 0 0; background:linear-gradient(transparent,color-mix(in srgb, var(--sf-bg) 79%, transparent) 60%,var(--sf-bg)); }
 [data-robe=crown] .summit-robe { clip-path:polygon(0 5%,40% 5%,44% 0,56% 0,60% 5%,100% 5%,100% 100%,0 100%); }
 @media(max-height:680px) {
   .hub-mountain { --seat-y:38%; --seat:min(52vw,29dvh); }
@@ -248,4 +243,65 @@
   .hub-mountain .peak-cave,.hub-mountain .peak-gear { top:57%; }
   .hub-mountain .hub-dantian-anchor > button { top:104%; }
   .hub-mountain .cloud-seat span { padding-block:4px; }
+}
+
+/* 山门百殿总览 */
+.mountain-routes {
+  margin-bottom: 14px;
+  padding: 10px 12px 14px;
+  background: var(--sf-bg-elevated);
+  border: 1px solid var(--sf-divider);
+  border-radius: 14px;
+  box-shadow: inset 1px 1px #fffcf4, 0 2px #b39461, 0 5px 9px #57280b19;
+}
+.mountain-routes h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--sf-title);
+  font: 800 16px/1.6 var(--font-ui);
+  margin-bottom: 8px;
+}
+.mountain-routes h3::before {
+  content: '';
+  background: #c83b2b;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 2px #ffedc3, 0 0 0 3px var(--sf-border);
+  margin-left: 4px;
+}
+.mountain-routes h3::after {
+  content: '';
+  height: 1px;
+  background: linear-gradient(90deg, var(--sf-divider), transparent);
+  flex: 1;
+}
+.mountain-routes h3 small { order: 1; font: 600 12px var(--font-ui); color: var(--sf-fg-muted); }
+.route-grid, .mountain-history {
+  display: grid;
+  gap: 11px 9px;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+.mountain-history { margin: 0 0 14px; }
+.route-tile, .mountain-history button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  position: relative;
+  min-height: 44px;
+  padding: 5px 2px;
+  border: 1px solid #b78b4c;
+  border-radius: 12px;
+  background: linear-gradient(145deg,#fffcf3,#f6e6c5 70%,#ebd4a7);
+  box-shadow: inset 1px 2px 1px #fffefa, inset -1px -1px #d6af72, 0 3px #88613a, 0 5px 7px #48280926;
+  font: 750 13px/1.5 var(--font-ui);
+  color: var(--sf-fg);
+  cursor: pointer;
+}
+.route-tile img { width: 48px; aspect-ratio: 1; object-fit: contain; }
+.route-tile.is-focus, .route-tile:hover { outline: 2px solid #d69428; }
+.route-tile.is-rescue { outline: 2px solid #c83b2b; }
+@media (max-width: 359px) {
+  .route-grid, .mountain-history { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }

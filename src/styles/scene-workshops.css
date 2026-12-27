@@ -5,7 +5,7 @@
   margin: 0 0 12px;
   padding: 12px 16px;
   border-left: 2px solid rgba(229, 185, 92, 0.56);
-  background: linear-gradient(90deg, rgba(229, 185, 92, 0.08), rgba(14, 22, 27, 0.4));
+  background: linear-gradient(90deg, var(--sf-bg), var(--sf-chip-bg));
   border-radius: 0 8px 8px 0;
   display: grid;
   gap: 6px;
@@ -14,7 +14,7 @@
 .scene-intro-dialogue p {
   margin: 0;
   font: 14.5px/1.7 var(--font-display);
-  color: #e8dec5;
+  color: var(--sf-fg-secondary);
   letter-spacing: 0.04em;
 }
 

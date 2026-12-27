@@ -626,3 +626,48 @@ html[data-ink-power=still] {
 }
 
 .save-warning { position:fixed; top:calc(env(safe-area-inset-top) + 3.5rem); left:50%; transform:translateX(-50%); z-index:80; background:#542724; color:#fff; padding:.5rem; white-space:nowrap; }
+
+/* 金石青绿 · 主画卷默认漆木。弹层与独立卡片在各自边界重新绑定语义色。 */
+:root, [data-surface="lacquer"] {
+  --sf-bg: #1d120b;
+  --sf-bg-elevated: #352318;
+  --sf-fg: #fff6e2;
+  --sf-fg-secondary: #efdfc4;
+  --sf-fg-muted: #d7c3a5;
+  --sf-title: #ffedbf;
+  --sf-border: #bf9558;
+  --sf-divider: #765234;
+  --sf-accent-gold: #ffda80;
+  --sf-accent-jade: #82e8c8;
+  --sf-accent-red: #ffafa2;
+  --sf-accent-blue: #abd8e0;
+  --sf-chip-bg: #513420;
+  --sf-chip-fg: #fff3cf;
+}
+[data-surface="paper"] {
+  --sf-bg: #f6ecd7;
+  --sf-bg-elevated: #fff9eb;
+  --sf-fg: #322014;
+  --sf-fg-secondary: #503620;
+  --sf-fg-muted: #64472c;
+  --sf-title: #3e200c;
+  --sf-border: #ae7d42;
+  --sf-divider: #d2b580;
+  --sf-accent-gold: #763909;
+  --sf-accent-jade: #105441;
+  --sf-accent-red: #91231a;
+  --sf-accent-blue: #174965;
+  --sf-chip-bg: #e7d5b1;
+  --sf-chip-fg: #533015;
+}
+[data-surface] {
+  color: var(--sf-fg);
+  --ink-text: var(--sf-fg);
+  --ink-soft: var(--sf-fg-secondary);
+  --ink-muted: var(--sf-fg-muted);
+  --ink-paper: var(--sf-bg);
+  --ink-card: var(--sf-bg-elevated);
+  --ink-gold: var(--sf-accent-gold);
+  --ink-jade: var(--sf-accent-jade);
+  --ink-cinnabar: var(--sf-accent-red);
+}

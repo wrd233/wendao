@@ -166,7 +166,7 @@ export function HubMountain({
     if (id === 'meridian') return state.qi >= 18 || state.unlockedMeridians.length > 1 || state.realmIndex > 0 || state.reincarnationCount > 0 || !!state.mainQuest.meditate;
     if (id === 'codex') return state.discoveredCodex.length > 3 || state.bestTowerWave > 0 || state.reincarnationCount > 0;
     if (id === 'arena') return state.realmIndex >= ARENA_UNLOCK_REALM;
-    return id !== 'gear' && id !== 'combat' && id !== 'cave';
+    return true;
   });
   const meridianSignal = tracking === 'main' && (attention.landmarks.meridian ?? attention.systems.meridian?.[0]);
   const worldSignal = tracking !== 'off' && (state.rescueEvent || state.sectInvasion || state.clones.urgentNotice);
@@ -680,14 +680,14 @@ export function HubMountain({
         </Suspense>
       )}
       {sheet === 'shell:mountain-gates' && (
-        <InkSheet id="shell:mountain-gates" title="游历山门">
+        <InkSheet id="shell:mountain-gates" title="山门百殿总览">
           <Suspense fallback={<p role="status">展开山门帖…</p>}>
-             {early && <nav className="mountain-routes" aria-label="往事">
+             {early && <nav className="mountain-history" aria-label="往事">
               {!worldSignal && <button data-hub-entry="world" onClick={onOpenWorld}>山河图</button>}
-              <button className="hub-mountain-stamp" onClick={() => onOpenSheet('shell:letters')}>飞鸿</button>
-              <button className="hub-mountain-stamp" onClick={() => onOpenSheet('shell:chronicle')}>长生录</button>
-              <button className="hub-mountain-stamp" onClick={overview}>破境条件</button>
-              {showTemper && <button className="hub-mountain-stamp" disabled={!overflowQi} onClick={handleTemper}>淬体</button>}
+              <button onClick={() => onOpenSheet('shell:letters')}>飞鸿</button>
+              <button onClick={() => onOpenSheet('shell:chronicle')}>长生录</button>
+              <button onClick={overview}>破境条件</button>
+              {showTemper && <button disabled={!overflowQi} onClick={handleTemper}>淬体</button>}
             </nav>}
             <MountainRoutes
               visible={visibleLandmarks}
@@ -757,7 +757,7 @@ export function HubMountain({
           </button>
         )}
       </div>
-      <nav className="hub-fixed-dock" aria-label="主导航">
+      <nav className="hub-fixed-dock" data-surface="lacquer" aria-label="主导航">
         <button type="button" onClick={() => onOpenSheet('shell:daobody')}><BagIcon size={22} /><span>背包</span></button>
         {early && <button type="button" data-hub-entry="gates" data-dock-center="true" onClick={() => onOpenSheet('shell:mountain-gates')}><MountainGateIcon size={25} /><span>全部玩法</span></button>}
         {!early && <LaterDock state={state} attention={attention} onEnterScene={onEnterScene} />}

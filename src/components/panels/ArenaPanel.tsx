@@ -497,7 +497,7 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
       )}
       {mode === 'gauntlet' ? (
         <div className="arena-gauntlet-stage" data-local-scroll>
-          <article className="arena-focus-card arena-gauntlet-card" data-local-scroll>
+          <article data-surface="paper" className="arena-focus-card arena-gauntlet-card" data-local-scroll>
             <div className="arena-focus-head">
               <div className="arena-rank-seal" aria-hidden="true">
                 <span>{gauntletMode === 'five' ? '五' : '无'}</span>
@@ -568,7 +568,7 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
         </div>
       ) : (
         <div className="arena-hub-layout">
-          <article className={`arena-focus-card arena-invitation ${selectedDefeated ? 'is-defeated' : 'is-target'}`}>
+          <article data-surface="paper" className={`arena-focus-card arena-invitation ${selectedDefeated ? 'is-defeated' : 'is-target'}`}>
             <div className="arena-invitation-scroll" data-local-scroll key={selectedMaster.id}>
               <div className="arena-focus-head">
                 <JourneyVignette scene="duel"/>
@@ -660,7 +660,7 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
             </div>
           </article>
 
-          <aside className="arena-roster-pane" aria-label="江湖三榜与仙榜">
+          <aside data-surface="lacquer" className="arena-roster-pane" aria-label="江湖三榜与仙榜">
             <div className="arena-roster-head">
               <div className="v9-tier-bar" role="group" aria-label="切换榜单">
                 {ARENA_TIERS.map((tier) => {

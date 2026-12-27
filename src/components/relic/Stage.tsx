@@ -649,7 +649,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
       </div>
 
       <section ref={pane} data-local-scroll aria-label="藏剑台" tabIndex={0}>
-        <div className="stage-head sb-gear-hero-card">
+        <div data-surface="paper" className="stage-head sb-gear-hero-card">
           <div className="sb-gear-title-row">
             <h2>{nameOf(o)}</h2>
             <PowerBadge power={battlePower(computeDerivedStats(state))} compact />

@@ -88,7 +88,7 @@ export function SceneArrival({ variant, onBack }: { variant: SystemId | 'world';
   return (
     <div className="scene-opening">
       {variant !== 'world' && <SceneBackdrop variant={variant} />}
-      <div className="scene-topbar"><ReturnHome onBack={onBack} /></div>
+      <div className="scene-topbar" data-surface="lacquer"><ReturnHome onBack={onBack} /></div>
       <p className="panel-loading" role="status">云开见山…</p>
     </div>
   );
@@ -98,7 +98,7 @@ export function SceneUnavailable({ retry }: { retry: () => void }) {
   const { returnToHub } = useSceneUi();
   return (
     <div className="scene-opening scene-unavailable" role="alert">
-      <div className="scene-topbar"><ReturnHome onBack={returnToHub} /></div>
+      <div className="scene-topbar" data-surface="lacquer"><ReturnHome onBack={returnToHub} /></div>
       <div>
         <p>山雾未散。</p>
         <button type="button" className="ink-primary" onClick={retry}>再试一次</button>
@@ -126,10 +126,10 @@ export function SceneFrame({ variant, title, status, children, tools, onBack, on
 
 
   return (
-    <section className="game-scene" data-scene={variant} data-guided={activeGuide?.sheet ? 'true' : undefined} aria-label={title}>
+    <section className="game-scene" data-surface="lacquer" data-scene={variant} data-guided={activeGuide?.sheet ? 'true' : undefined} aria-label={title}>
       <SceneBackdrop variant={variant} />
 
-      <header className="scene-topbar">
+      <header className="scene-topbar" data-surface="lacquer">
         <div className="scene-topbar-left">
           <ReturnHome onBack={onBack ?? returnToHub} />
           <h2 className="scene-topbar-title">{title}</h2>
@@ -160,7 +160,7 @@ export function SceneFrame({ variant, title, status, children, tools, onBack, on
       )}
 
       <div className="scene-stage">{children}</div>
-      {tools && <div className="scene-tools">{tools}</div>}
+      {tools && <div className="scene-tools" data-surface="lacquer">{tools}</div>}
     </section>
   );
 }

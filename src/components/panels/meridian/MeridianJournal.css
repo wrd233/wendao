@@ -274,7 +274,7 @@
   color: #2c1a0e;
 }
 .mj-act:disabled b {
-  color: #7c674f;
+  color: #654728;
 }
 .mj-act em {
   flex: none;
@@ -282,7 +282,7 @@
   font-size: 0.84rem;
   font-weight: 700;
   font-style: normal;
-  color: #8c775c;
+  color: #654728;
 }
 .mj-act:enabled em {
   color: #146e4e;

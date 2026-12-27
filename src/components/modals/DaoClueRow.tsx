@@ -24,15 +24,15 @@ export function DaoClueRow({ clue, showPity = true }: { clue: DaoClue; showPity?
     <li className="dao-scroll-row" style={{ border: 0, background: 'none' }}>
       <div>
         <strong className={`dao-tone-${DAO_LADDER[clue.dao].tone}`}>{DAO_LADDER[clue.dao].name} · {text[0]}</strong>
-        {open && <p className="dao-clue-plain" style={{ color: '#e3ddcf', lineHeight: 1.7 }}>
+        {open && <p className="dao-clue-plain" style={{ lineHeight: 1.7 }}>
           <RichRuleText text={choosingPalace ? '先选一座星宫点亮星印，随后自动领星核。' : plain || rumor} />
         </p>}
         <details className="practice-note">
-          <summary style={{ minHeight: 44, color: '#a8bfb8', paddingBlock: '.75rem', fontSize: '.81rem' }}>
+          <summary style={{ minHeight: 44, paddingBlock: '.75rem', fontSize: '.81rem' }}>
             {clue.purchased ? '已买下' : clue.verified ? '已完成验证' : '查看详情'}
             {showPity && open && ` · 寻踪保底 ${daoPity(state, clue.dao)}/3`}
           </summary>
-          <p style={{ color: '#a8bfb8', fontFamily: 'var(--font-display)' }}>{rumor}</p>
+          <p style={{ color: 'var(--sf-fg-secondary)' }}>{rumor}</p>
           {!open && plain && <RichRuleText text={plain} />}
         </details>
       </div>

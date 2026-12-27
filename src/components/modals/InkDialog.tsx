@@ -31,6 +31,7 @@ export function InkDialog({ title, eyebrow, onClose, sheetId, wide, children }: 
   return (
     <dialog
       ref={ref}
+      data-surface="paper"
       aria-labelledby={titleId}
       data-sheet={sheetId}
       className={`ink-dialog ink-panel ${sheetId ? 'ink-sheet' : ''} ${wide ? 'ink-dialog-wide' : ''}`}
@@ -53,7 +54,7 @@ export function InkDialog({ title, eyebrow, onClose, sheetId, wide, children }: 
         <span className="ink-dialog-corner is-tr" aria-hidden="true" />
         <span className="ink-dialog-corner is-bl" aria-hidden="true" />
         <span className="ink-dialog-corner is-br" aria-hidden="true" />
-        <header className="ink-dialog-heading">
+        <header className="ink-dialog-heading" data-surface="lacquer">
           <div className="ink-dialog-plaque">
             {eyebrow && <p>{eyebrow}</p>}
             <h2 id={titleId}>{title}</h2>

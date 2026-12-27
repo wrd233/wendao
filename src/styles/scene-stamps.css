@@ -58,7 +58,7 @@
 }
 .scene-intro-step-num {
   font-style: normal; font-family: var(--font-display); font-size: .78rem;
-  color: rgba(214, 186, 128, .44); padding-left: .2rem;
+  color: var(--sf-accent-gold); padding-left: .2rem;
 }
 .scene-intro-enter { justify-self: stretch; justify-content: center; min-height: 2.65rem; }
 .ink-glyph { width: 100%; aspect-ratio: 1; overflow: visible; }
