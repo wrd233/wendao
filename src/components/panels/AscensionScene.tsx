@@ -1,3 +1,4 @@
+import { TitleBadge } from '../visuals/Badges';
 import { useEffect, useState } from 'react';
 import { Crown, Gem, Mountain, RotateCcw, Zap } from 'lucide-react';
 import { IMMORTAL_RANKS, immortalRankName, rankGateWave } from '../../data/heartDemon';
@@ -100,7 +101,7 @@ export function AscensionScene({ onReturn, onRebirth }: { onReturn: () => void; 
       <div className="sky-gate" data-sky-gate="">
         <div className="sky-aperture"><SkyGate /></div>
         <div className="sky-call">
-          <h3>{immortal ? immortalRankName(state.immortalRank) : mayAscend ? '九霄仙门' : '上界纪元'}</h3>
+          <h3><TitleBadge title={immortal ? state.immortalRank === 3 || state.immortalRank === 5 ? 'golden_immortal' : 'true_immortal' : 'tribulation'} />{immortal ? immortalRankName(state.immortalRank) : mayAscend ? '九霄仙门' : '上界纪元'}</h3>
           <p>{line}</p>
           {ascended && <p>仙源 {formatNumber(state.immortalSource)}</p>}
           <button type="button" style={{ position: 'relative' }} className="afk-btn-gem" data-sky-enter=""
@@ -114,7 +115,7 @@ export function AscensionScene({ onReturn, onRebirth }: { onReturn: () => void; 
       {sheet === RANKS && <InkSheet id={RANKS} title="上界五重仙阶" eyebrow={immortalRankName(state.immortalRank)}>
         <ul className="sheet-list" data-guide="ascend-ranks">
           {IMMORTAL_RANKS.map(([name, title, keeper], index) => (
-            <li key={name}><strong>{name} · {title}</strong><span>
+            <li key={name}><strong><TitleBadge title={name.includes('金仙') ? 'golden_immortal' : 'true_immortal'} size={26} />{name} · {title}</strong><span>
               {state.immortalRank > index ? '已受封' : state.immortalRank === index ? `深渊 ${rankGateWave(index + 1)} 层 · ${keeper}` : '云遮仙山'}
             </span></li>
           ))}
@@ -124,6 +125,7 @@ export function AscensionScene({ onReturn, onRebirth }: { onReturn: () => void; 
           <button className="ink-primary" onClick={() => openSheet('shell:rank-duel')}>叩仙阶</button>}
       </InkSheet>}
       {sheet === START && <InkSheet id={START} title="飞升上界" eyebrow="九霄飞升仙劫">
+        <TitleBadge title="true_immortal" size={44} />
         <p className="sky-counsel">雷眼亮时，三择其一。神识挡约七成，法则挡九成，法宝尽挡。<strong>末三雷最重。</strong></p>
         <dl className="sheet-metrics">
           <div><dt>飞升仙源</dt><dd>至少 {formatNumber(ascensionReward(state))}</dd></div>

@@ -1,15 +1,15 @@
 span.ink-rule[data-rule="number"] {
-  color: #f0c475;
+  color: var(--sf-accent-gold);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
-span.ink-rule[data-rule="gain"] { color: #6fd8b4; }
-span.ink-rule[data-rule="cost"] { color: #e57368; }
+span.ink-rule[data-rule="gain"] { color: var(--sf-accent-jade); }
+span.ink-rule[data-rule="cost"] { color: var(--sf-accent-red); }
 span.ink-rule[data-rule="action"] {
   padding: .07em .24em;
   border-radius: .45em;
   background: #c8e7df15;
-  color: #deeee8;
+  color: var(--sf-fg-secondary);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }

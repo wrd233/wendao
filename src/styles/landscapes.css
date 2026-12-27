@@ -6,8 +6,8 @@
 .cloud-seat { position:relative; width:var(--seat); padding:0; border:0; background:none; cursor:pointer; }
 .cloud-seat span,.hub-mountain .hub-landmark span { color:var(--sf-fg); letter-spacing:.11em; text-shadow:0 1px 4px #000,0 0 8px #000; white-space:nowrap; }
 .cloud-seat span { position:absolute; left:50%; transform:translateX(-50%); }
-.cloud-seat span { bottom:0; font:600 1.05rem var(--font-display); padding:7px 20px; background:linear-gradient(90deg, transparent,color-mix(in srgb, var(--sf-bg-elevated) 92%, transparent) 22% 78%,transparent); border-image:linear-gradient(90deg,transparent,#ffda80,transparent) 1; border-block:1px solid; }
-.cloud-seat b { color:var(--sf-accent-jade); font:500 .88rem system-ui; }
+.cloud-seat span { bottom:0; font:600 1.05rem var(--font-display); padding:7px 20px; background:linear-gradient(90deg, transparent,var(--sf-bg-elevated) 11% 89%,transparent); border-image:linear-gradient(90deg,transparent,#ffda80,transparent) 1; border-block:1px solid; }
+.cloud-seat b { color:var(--sf-accent-jade); font:500 .88rem var(--font-ui); }
 .cloud-seat:hover span { color:var(--sf-accent-gold) }
 
 .hub-mountain .hub-landmarks { display:block; }

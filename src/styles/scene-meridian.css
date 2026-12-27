@@ -1,6 +1,6 @@
 /* 山是脊，水是脉。保留仙山预热的修士画，山影、穴位与墨线另叠。 */
 .v5-shell .game-scene[data-scene=meridian] {
-  background: radial-gradient(ellipse at 50% 59%, #1b3a3a, #051014 82%);
+  background: radial-gradient(ellipse at 50% 59%, #4e3723, #1d120b 82%);
   color: #f6e7cb;
 }
 .game-scene[data-scene=meridian] :is(.scene-art-bg,.scene-art-scrim) { display:none; }
@@ -39,7 +39,7 @@
   font:14px/1.4 var(--font-ui);
   text-align:center;
   text-shadow:0 1px 5px #000;
-  background:radial-gradient(ellipse at 50% 45%,#26615d70,transparent 68%),
+  background:radial-gradient(ellipse at 50% 45%,#8c744730,transparent 68%),
     repeating-linear-gradient(72deg,#b9ceaa04 0 1px,transparent 1px 5px);
 }
 /* 境界阶段轨：让玩家一眼看清本境阶段与破境蓄势 */
@@ -368,7 +368,7 @@ dialog[data-sheet^="meridian:"] :is(button,summary):focus-visible { outline:2px 
 .acupoint[aria-pressed=true] { outline:1px solid #fcd88ba1; outline-offset:-5px; box-shadow:0 0 16px #f9be6457; }
 .acupoint span {
   position:absolute; top:81%; padding:1px 7px; white-space:nowrap;
-  background:linear-gradient(90deg,transparent,#041015ea 13%,#041015ea 87%,transparent);
+  background:linear-gradient(90deg,transparent,#291b10f5 13%,#291b10f5 87%,transparent);
   color:#e6e1d3; font:500 clamp(12px,3.1cqmin,16px)/1.35 var(--font-display);
   text-shadow:0 1px 3px #021013;
 }

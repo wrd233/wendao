@@ -1,5 +1,5 @@
 /* ==========================================================================
-   《问鼎长生录》剑与远征式「青绿暖金 · 国风绘本手游」全局视觉系统
+   《问鼎长生录》「金石青绿 · 宣绢器物志」全局视觉系统
    目标：零冷黑后台感 / 零刺眼宋体正文 / 立体宝石主钮 / 醒目红点 / 暖宣纸弹窗
    ========================================================================== */
 
@@ -70,7 +70,7 @@ dialog.ink-dialog .num-tabular {
 }
 
 /* --------------------------------------------------------------------------
-   3. 剑与远征式核心原语：朱红感叹红点 / 全局战力徽章 / 动画指向小手指
+   3. 核心原语：朱红感叹红点 / 全局战力徽章 / 动画指向小手指
    -------------------------------------------------------------------------- */
 .afk-red-dot {
   position: absolute;
@@ -260,9 +260,9 @@ button.afk-power-badge:active {
 }
 
 /* --------------------------------------------------------------------------
-   4. 立体宝石按钮系统（剑与远征青蓝主钮 / 鎏金突破钮 / 暖木次钮 / 朱砂危钮）
+   4. 立体宝石按钮系统（金镶青玉主钮 / 鎏金突破钮 / 暖木次钮 / 朱砂危钮）
    -------------------------------------------------------------------------- */
-/* 天青宝石主按钮（挑战首领 / 升级 / 强化 / 开始 / 确认） */
+/* 金镶青玉主按钮（挑战首领 / 升级 / 强化 / 开始 / 确认） */
 .app-shell.v5-shell button.ui-action[data-tone='gem']:not(:disabled),
 dialog.ink-dialog button.ui-action[data-tone='gem']:not(:disabled),
 .app-shell.v5-shell .afk-btn-gem:not(:disabled),
@@ -273,13 +273,14 @@ dialog.ink-dialog .afk-btn-gem:not(:disabled) {
   padding: 9px 18px;
   border: 2px solid #f5d27a !important;
   border-radius: 12px;
-  background: linear-gradient(180deg, #359b80 0%, #176753 20%, #145c4c 100%) !important;
+  background: var(--jade-button) !important;
   color: #ffffff !important;
   font: 800 0.98rem/1.2 var(--font-ui);
   letter-spacing: 0.04em;
   text-shadow: 0 2px 0 #0e3528, 0 0 8px rgba(7, 56, 76, 0.55) !important;
   box-shadow:
-    0 4px 0 #10382d,
+    0 0 0 1px #80501c, 0 0 0 2px #f5d27a,
+    0 5px 0 #10382d,
     0 7px 18px rgba(23, 92, 70, 0.45),
     inset 0 2px 0 rgba(255, 255, 255, 0.78),
     inset 0 -2px 4px rgba(14, 79, 56, 0.42) !important;
@@ -380,7 +381,7 @@ dialog.ink-dialog button.ui-action[data-tone='jade']:not(:disabled):hover {
 dialog.ink-dialog button.ui-action[data-tone='crimson']:not(:disabled) {
   border: 2px solid #ffc0b4 !important;
   border-radius: 11px;
-  background: linear-gradient(180deg, #f06a58 0%, #ca3528 54%, #9e1f17 100%) !important;
+  background: linear-gradient(180deg, #c83b2b 0%, #b82c20 54%, #9e1f17 100%) !important;
   color: #ffffff !important;
   font: 800 0.94rem/1.2 var(--font-ui);
   text-shadow: 0 1.5px 0 #5b0d09 !important;
@@ -419,8 +420,8 @@ dialog.ink-dialog .ink-action:disabled {
 }
 
 button.ui-action[data-tone='gem'] .ui-price {
-  background: rgba(6, 48, 66, 0.34);
-  color: #e8fcff;
+  background: rgba(5, 47, 37, 0.34);
+  color: #fffae9;
 }
 
 button.ui-action[data-tone='gold'] .ui-price {
@@ -491,7 +492,7 @@ dialog.ink-dialog .ink-dialog-plaque p {
 
 dialog.ink-dialog .ink-dialog-plaque h2 {
   color: #fff3cf;
-  font: 800 1.12rem/1.25 var(--font-ui);
+  font: 800 1.12rem/1.25 var(--font-seal);
   letter-spacing: 0.04em;
   text-shadow: 0 2px 0 rgba(22, 10, 4, 0.9);
 }
@@ -802,7 +803,7 @@ dialog.afk-item-inspect-dialog::backdrop {
 }
 
 /* --------------------------------------------------------------------------
-   7. 物品格与品阶宝石框（剑与远征式浓郁稀有度质感，绝不灰扑扑）
+   7. 物品格与品阶宝石框（浓郁稀有度质感，绝不灰扑扑）
    -------------------------------------------------------------------------- */
 .ui-grid button.ui-slot,
 .item-tile {
@@ -996,7 +997,7 @@ dialog.ink-dialog .ui-info {
 }
 
 /* --------------------------------------------------------------------------
-   9. 仙山主页（HubMountain）剑与远征式暖绘本 HUD + 实体宝箱 + 宝石主钮
+   9. 仙山主页（HubMountain）暖绘本 HUD + 实体宝箱 + 宝石主钮
    -------------------------------------------------------------------------- */
 .app-shell.v5-shell .hub-vignette {
   background:
@@ -1012,16 +1013,8 @@ dialog.ink-dialog .ui-info {
 
 .app-shell.v5-shell .hub-realm-seal .realm-name {
   color: #fff4d4 !important;
-  font: 800 0.94rem/1.1 var(--font-ui);
+  font: 800 0.94rem/1.1 var(--font-seal);
   text-shadow: var(--sb-text-shadow);
-}
-
-.app-shell.v5-shell .hub-seal-stamp {
-  font-family: var(--font-seal);
-  border-radius: 7px;
-  border: 1.5px solid #ffd5bd !important;
-  background: linear-gradient(180deg, #c83b2b, #941710) !important;
-  color: #fff6e6 !important;
 }
 
 .app-shell.v5-shell .hub-resources {
@@ -1081,7 +1074,7 @@ dialog.ink-dialog .ui-info {
   transform: translateY(2px);
 }
 
-/* 仙山角色气泡：剑与远征式短白话角色台词 */
+/* 仙山角色气泡：短白话角色台词 */
 .app-shell.v5-shell .hub-hero-bark {
   max-width: min(260px, 76vw);
   margin: 0 auto 6px;
@@ -1102,12 +1095,12 @@ dialog.ink-dialog .ui-info {
   position: relative;
   border: 2.5px solid #f5d27a !important;
   border-radius: 16px;
-  background: linear-gradient(180deg, #91f7ff 0%, #3ed1ec 44%, #1597c2 92%) !important;
+  background: var(--jade-button) !important;
   color: #ffffff !important;
   padding: 10px 16px;
   box-shadow:
     0 5px 0 #10382d,
-    0 10px 24px rgba(10, 128, 170, 0.5),
+    0 10px 24px rgba(20, 92, 76, 0.5),
     inset 0 2px 0 rgba(255, 255, 255, 0.78) !important;
 }
 
@@ -1134,7 +1127,7 @@ dialog.ink-dialog .ui-info {
 .app-shell.v5-shell .hub-quest-slip small {
   font: 700 0.76rem/1.2 var(--font-ui);
   color: rgba(255, 255, 255, 0.94) !important;
-  text-shadow: 0 1px 0 rgba(8, 58, 78, 0.72);
+  text-shadow: 0 1px 0 rgba(9, 63, 49, 0.72);
 }
 
 .app-shell.v5-shell .hub-quest-slip.is-smart-gold small {
@@ -1213,7 +1206,7 @@ dialog.ink-dialog .ui-info {
 .app-shell.v5-shell .coffer-harvest {
   border: 2px solid #f5d27a;
   border-radius: 11px;
-  background: linear-gradient(180deg, #8ef7ff 0%, #3bd0eb 48%, #1594be 100%);
+  background: var(--jade-button);
   color: #ffffff;
   font: 800 0.86rem/1.2 var(--font-ui);
   text-shadow: 0 1.5px 0 #0e3528;
@@ -1228,7 +1221,7 @@ dialog.ink-dialog .ui-info {
   box-shadow: 0 3.5px 0 #7b4208;
 }
 
-/* 底部 5 格主导航（剑与远征厚实木框 + 突出中位主塔） */
+/* 底部 5 格主导航（厚实木框 + 突出中位主塔） */
 .app-shell.v5-shell .hub-fixed-dock {
   border-top: 2.5px solid #dfb059;
   background: linear-gradient(180deg, #4b3421 0%, #301f13 62%, #21140c 100%) !important;
@@ -1545,7 +1538,7 @@ dialog.ink-dialog .ui-tabs button[aria-pressed='true'] {
 .wm-stage .wm-go:not(:disabled) {
   border: 2px solid #f5d27a;
   border-radius: 12px;
-  background: linear-gradient(180deg, #91f7ff 0%, #3ed1ec 46%, #1594be 100%);
+  background: var(--jade-button);
   color: #ffffff;
   font: 800 0.92rem/1.15 var(--font-ui);
   text-shadow: 0 1.5px 0 #0e3528;
@@ -1983,7 +1976,7 @@ dialog.ink-dialog .ui-tabs button[aria-pressed='true'] {
 .app-shell.v5-shell [data-scene='arena'] .arena-challenge-btn:not(:disabled) {
   border: 2px solid #f5d27a;
   border-radius: 12px;
-  background: linear-gradient(180deg, #91f7ff 0%, #3ed1ec 46%, #1594be 100%);
+  background: var(--jade-button);
   color: #ffffff;
   font: 800 0.96rem/1.2 var(--font-ui);
   text-shadow: 0 1.5px 0 #0e3528;

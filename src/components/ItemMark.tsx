@@ -1,3 +1,4 @@
+import { RarityFrame } from './visuals/RarityFrame';
 import { useEffect, useState, useRef } from 'react';
 import { resolveUnifiedItemArt } from '../data/unifiedArtManifest';
 import { getItemIdentity, type ItemKind, ITEM_RESOURCES } from '../engine/itemCatalog';
@@ -134,7 +135,7 @@ export function ItemMark({
   }
   const [open, setOpen] = useState(false);
   const label = name || item?.name || (id === 'arenaPrestige' ? '威望' : id === 'reforgeStones' ? '洗练石' : '物品');
-  const mark = !imgFailed ? (
+  const image = !imgFailed ? (
     <img
       className={`afk-unified-item ${className ?? ''}`.trim()}
       alt={label}
@@ -159,6 +160,8 @@ export function ItemMark({
       />
     </span>
   );
+  const mark = item?.rarity && size >= 32
+    ? <span className="framed-mark"><RarityFrame rank={item.rarity} />{image}</span> : image;
   if (!interactive || !item) return mark;
   const use = describe(item.uses);
   const source = describe(item.sources);

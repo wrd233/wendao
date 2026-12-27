@@ -1,3 +1,4 @@
+import { RealmBadge } from '../visuals/Badges';
 import { LaterDock } from './LaterDock';
 import { GlossaryButton } from '../glossary/GlossaryButton';
 import { hasLivesMail } from '../../engine/chronicle/livesClock';
@@ -418,7 +419,7 @@ export function HubMountain({
       <AmbientMotes />
       <div className="hub-vignette" aria-hidden="true" />
       {/* Top corners: minimal floating ink HUD */}
-      <header className="hub-hud-top" style={{ maxWidth: '100vw', containerType: 'inline-size' }}>
+      <header data-surface="lacquer" className="hub-hud-top" style={{ maxWidth: '100vw', containerType: 'inline-size' }}>
         <style href="ink-sound-seal" precedence="scene">{soundSealStyles}</style>
         <div className="hub-corner-left">
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -428,7 +429,7 @@ export function HubMountain({
               onClick={() => onOpenSheet('shell:daobody')}
               aria-label={`打开角色与背包，当前 ${realmDisplay.name}${realmDisplay.badge ? ` · ${realmDisplay.badge}` : ''}`}
             >
-              <span className="hub-seal-stamp" aria-hidden="true">道</span>
+              <RealmBadge index={state.realmIndex} />
               <strong className="realm-name">{realmDisplay.name}</strong>
               {realmDisplay.badge && <span className="ink-tag">{realmDisplay.badge}</span>}
               {state.reincarnationCount > 0 && (

@@ -1,4 +1,5 @@
-import { Crown, Gem, LockKeyhole, ScrollText, Stamp } from 'lucide-react';
+import { TowerBadge } from '../visuals/Badges';
+import { Gem, LockKeyhole, ScrollText, Stamp } from 'lucide-react';
 import { ABYSS_BAND_SIZE, ABYSS_START } from '../../data/abyss';
 import { TOWER_MILESTONES } from '../../data/towerMilestones';
 import { steleProtection, towerRegion } from '../../engine/towerFusion';
@@ -36,7 +37,7 @@ export function TowerMilestoneSheet() {
   return (
     <InkSheet id="combat:milestones" title="镇妖碑">
       {next && <section className="tower-next-treasure">
-        <Crown size={23} aria-hidden="true" />
+        <TowerBadge floor={next.wave} />
         <div>
           <p>下一座首通秘宝 · 第 {next.wave} 层</p>
           <h3>{next.title}<span> · {towerRegion(next.wave).enemy}守关</span></h3>
@@ -73,7 +74,7 @@ export function TowerMilestoneSheet() {
       <h3>镇碑铭录</h3>
       <ul className="sheet-list tower-treasure-list">{TOWER_MILESTONES.map((item) => (
         <li key={item.wave}>
-          <span className="ink-tag">{item.wave} 层</span>
+          <span className="ink-tag"><TowerBadge floor={item.wave} size={22} />{item.wave} 层</span>
           <div><strong>{item.title}</strong><p>{item.boon}</p></div>
           <span className="tower-treasure-state">{item.wave <= paid ? '已得' : item.wave <= achieved ? '可补领' : '待首通'}</span>
         </li>

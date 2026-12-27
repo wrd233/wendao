@@ -1,3 +1,4 @@
+import { RarityFrame, type FrameRank } from '../visuals/RarityFrame';
 import type { ReactNode } from 'react';
 
 export interface GameSlot {
@@ -5,7 +6,7 @@ export interface GameSlot {
   name: string;
   short?: string;
   icon: ReactNode;
-  rank?: 'common' | 'rare' | 'epic' | 'mythic' | 'immortal';
+  rank?: FrameRank;
   badge?: ReactNode;
   dot?: 'worn' | 'ready';
   label?: string;
@@ -54,6 +55,7 @@ export function GameSlotGrid({
             if (target instanceof HTMLElement) target.focus();
           }}
         >
+          <RarityFrame rank={x.rank} />
           {x.icon}
           <b>{x.short ?? x.name.slice(0, 5)}</b>
           {x.badge != null && <sup>{x.badge}</sup>}

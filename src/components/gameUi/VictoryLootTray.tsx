@@ -1,3 +1,4 @@
+import { RarityFrame } from '../visuals/RarityFrame';
 import { useState, type ReactNode } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { GameSlotGrid, type GameSlot } from './GameSlotGrid';
@@ -49,7 +50,7 @@ export function VictoryLootTray({
   return (
     <div className="ui-loot" data-boss-first={bossFirst || undefined}>
       <header>
-        <strong className="ui-seal" data-first={first}>{bossFirst ? '首破' : first ? '首胜' : '破关'}</strong>
+        <strong className="ui-seal" data-first={first}>{bossFirst && <RarityFrame rank="legendary" />}{bossFirst ? '首破' : first ? '首胜' : '破关'}</strong>
         <div>
           {bossFirst && <em className="ui-loot-eyebrow">妖王秘匣已启</em>}
           <span className="ui-loot-floor">第 {floor} 层</span>

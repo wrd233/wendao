@@ -1,3 +1,4 @@
+import { TitleBadge } from '../visuals/Badges';
 import { getRealmByIndex, REALMS } from '../../data/realms';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { computeDerivedStats } from '../../engine/modifierEngine';
@@ -45,6 +46,7 @@ export function TribulationModal() {
       >
         <div className={`ui-ceremony ${result.success ? 'is-victory' : 'is-retreat'}`}>
           <header className="ui-ceremony-head">
+            <TitleBadge title="tribulation" size={40} />
             <strong className={`ui-seal ${result.success ? '' : 'is-retreat'}`}>
               {result.success ? '成境' : '未渡'}
             </strong>

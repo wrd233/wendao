@@ -1,3 +1,4 @@
+import { TitleBadge } from '../visuals/Badges';
 import type { CSSProperties } from 'react';
 import { Shield, Zap } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
@@ -71,7 +72,7 @@ export function LightningRitual({ trial, maxHp, spirit, spiritCost, guardWindow 
               <span className="tribulation-ward-rune" />
             </div>
           )}
-          <div className="tribulation-seal">{ascension ? '仙' : '雷'}</div>
+          <div className="tribulation-seal"><TitleBadge title={ascension ? 'true_immortal' : 'tribulation'} size={52} /></div>
         </div>
         {trial.guard && (
           <span className="tribulation-guard-tag">

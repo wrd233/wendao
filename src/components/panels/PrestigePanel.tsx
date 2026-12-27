@@ -1,3 +1,4 @@
+import { TitleBadge } from '../visuals/Badges';
 import { DAO_LADDER } from '../../data/daoLadder';
 import { availableDaoProofs, daoProofName, PROOF_PRIVILEGES } from '../../engine/daoInheritanceEngine';
 import { LIFE_DOCTRINES, SINGULARITIES } from '../../data/singularities';
@@ -181,7 +182,9 @@ export function PrestigePanel() {
     <SceneFrame variant="prestige" title={pending ? '择先天命格' : '轮回渡口'}
       onInfo={() => openSheet(pending ? 'prestige:reading' : 'prestige:rules')}
       status={pending ? <span className="ink-tag">第 {state.reincarnationCount + 1} 世</span>
-        : <FerryGuideTrigger revisit={coach === 'seen'} open={() => setCoach('open')} />}>
+        : <>{(immortal || state.realmIndex === MAHAYANA_REALM_INDEX) &&
+            <TitleBadge title={immortal ? 'true_immortal' : 'tribulation'} />}
+            <FerryGuideTrigger revisit={coach === 'seen'} open={() => setCoach('open')} /></>}>
       {pending
         ? <DestinyStage doctrine={renderDoctrinePicker('本世道途', state.lifeDoctrine, state.selectLifeDoctrine)} />
         : <FerryStage state={state} tier={tier} available={available} fruits={prestige.fruits}

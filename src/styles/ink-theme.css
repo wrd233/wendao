@@ -12,7 +12,7 @@
   --ink-bg: #1e1812;
   --ink-paper: #2a2119;
   --ink-deep-wash: linear-gradient(155deg, #2d231b, #1d1611);
-  --ink-jade-wash: linear-gradient(145deg, #1d3533, #132325);
+  --ink-jade-wash: linear-gradient(145deg, #352318, #1d120b);
   --ink-card: rgba(42, 33, 25, 0.92);
   --ink-gold: #f0be52;
   --ink-jade: #4cd4be;
@@ -28,7 +28,7 @@
   --glow-gold: #ffd978;
   --glow-jade: #78e0c8;
 
-  /* 剑与远征式暖绘本核心色板 tokens */
+  /* 宣绢与漆木的实体色板 */
   --sb-parchment-top: #fbf3e1;
   --sb-parchment-mid: #f2e4c7;
   --sb-parchment-bot: #e6d1a8;
@@ -44,10 +44,10 @@
   --sb-wood-mid: #352316;
   --sb-wood-bot: #24160d;
   --sb-outline: #24150a;
-  --sb-gem-top: #8bf7ff;
-  --sb-gem-mid: #38cde8;
-  --sb-gem-bot: #1594be;
-  --sb-gem-ledge: #0b516b;
+  --sb-gem-top: #52d1b2;
+  --sb-gem-mid: #218f75;
+  --sb-gem-bot: #145c4c;
+  --sb-gem-ledge: #10382d;
   --sb-gold-top: #fff0a8;
   --sb-gold-mid: #f5be3d;
   --sb-gold-bot: #cd7d13;

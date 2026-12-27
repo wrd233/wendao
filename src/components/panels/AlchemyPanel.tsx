@@ -1,3 +1,4 @@
+import { RarityFrame } from '../visuals/RarityFrame';
 import {witness} from '../layout/lessonBridge';
 import './alchemyCraft.css';
 import { basePillSurplus, combinePills, refinePills } from '../../engine/sinkEngine';
@@ -547,6 +548,7 @@ export function AlchemyPanel() {
                   return <button key={herb.id} type="button" data-rank={herb.rarity}
                     className={`herb-picker-card ${current ? 'is-current' : used ? 'is-used' : ''}`}
                     onClick={() => pickHerb(herb.id)} aria-label={`选入${herb.name}，库存 ${state.herbs[herb.id]}`}>
+                    <RarityFrame rank={herb.rarity} />
                     <span className="herb-picker-badge num-tabular">{formatNumber(state.herbs[herb.id])}</span>
                     <InkGlyph {...herbGlyph(herb)} />
                     <span className="herb-picker-name">{herb.name}</span>

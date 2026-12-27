@@ -1,3 +1,4 @@
+import { TowerBadge } from '../../visuals/Badges';
 import {ActionForgeButton,JadeReading,VictoryLootTray,type LootSlot} from '../../gameUi';
 import { formatNumber } from '../../../utils/format';
 import {ItemMark} from '../../ItemMark';
@@ -147,7 +148,7 @@ function Crossing({ step, suspended, onAdvance, onLobby, prior, blitz }: Props &
       <div className="tf-thread" aria-hidden="true">
         {[1, 2, 3, 4, 5].map(i => <i key={i} data-lit={i <= floor % 5} />)}
       </div>
-      <h3>第 {floor} 层{newlyCleared ? '已破' : '再破'} · 连闯 {floor % 5}/5</h3>
+      <h3><TowerBadge floor={floor} size={25} />第 {floor} 层{newlyCleared ? '已破' : '再破'} · 连闯 {floor % 5}/5</h3>
       {gains.length > 0 && <p>{gains.join('　')}</p>}
       <span>
         {next.boss
@@ -233,7 +234,7 @@ function DecisionView({ step, prior,limit, onAdvance, onLobby, onExplore, onRetr
       <JadeReading title={leg.receipt?.newRelicIds.length?'新装备对比与战报':'战报详情'}>
         <BattleLoot key={leg.bouts} step={comparisonStep} retry={onRetry}/>
       </JadeReading>
-        <p className="tf-feat">{ARTS[setup.form].name} · {artName(setup)}　{leg.bouts > 1 && leg.bouts + ' 战共 '+(leg.ticks / 120).toFixed(2)+' 秒'}
+        <p className="tf-feat"><TowerBadge floor={floor} size={24} />{ARTS[setup.form].name} · {artName(setup)}　{leg.bouts > 1 && leg.bouts + ' 战共 '+(leg.ticks / 120).toFixed(2)+' 秒'}
           {leg.doses > 0 && '　用丹 ' + leg.doses + ' 枚'}</p>
 
         {reward.milestone && <button type="button" data-tower="milestones" className="tf-discovery"
@@ -258,7 +259,7 @@ function DecisionView({ step, prior,limit, onAdvance, onLobby, onExplore, onRetr
           <strong className="ui-seal">未破</strong>
           <div>
             <span className="ui-loot-floor">第 {floor} 层 · {enemy.name}</span>
-            <small>{enemy.domain} · {artName(setup)} · {step.auto ? '自动' : '手动'}</small>
+            <small><TowerBadge floor={floor} size={24} />{enemy.domain} · {artName(setup)} · {step.auto ? '自动' : '手动'}</small>
           </div>
         </header>
         <div className="ui-loot-scroll" data-local-scroll>

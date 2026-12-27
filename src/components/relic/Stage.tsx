@@ -512,7 +512,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
       data-page="minimal"
       data-deal="false"
     >
-      <div className="alcove" data-grade={grade(o)} data-flash={!!flash} data-pulse={pulse}>
+      <div className="alcove" data-surface="lacquer" data-grade={grade(o)} data-flash={!!flash} data-pulse={pulse}>
         <div
           className="worn-strip"
           style={{ gridTemplateColumns: `repeat(${Math.max(1, unlockedSlots.length)}, minmax(0, 1fr))` }}

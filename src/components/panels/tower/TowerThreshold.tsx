@@ -1,3 +1,4 @@
+import { TowerBadge } from '../../visuals/Badges';
 import { lazy, useState, memo, Suspense, useEffect, useRef } from 'react';
 import './towerThreshold.css';
 import { ChevronRight, Compass, Feather, Gem, Hand, Mountain, ScrollText, Sparkles, Stamp, Swords, Wind } from 'lucide-react';
@@ -175,7 +176,7 @@ export function TowerThreshold(props: ThresholdProps) {
       <div className="vt-scape">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" className="vt-place" disabled={first} aria-label={'查看塔图 · ' + region.domain} onClick={() => openSheet('combat:atlas')}>
-            <strong>{region.domain}</strong><i>{heading}</i>
+            <TowerBadge floor={floor} size={38} /><strong>{region.domain}</strong><i>{heading}</i>
           </button>
           <PowerBadge power={power} compact />
         </div>

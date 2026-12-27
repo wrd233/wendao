@@ -1,8 +1,9 @@
+import { RarityFrame, type FrameRank } from './RarityFrame';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { InkGlyph, type GlyphSpec } from './InkGlyph';
 
 export const RANK_NAMES = { common: '凡品', rare: '灵品', epic: '玄品', mythic: '天品' };
-type Rank = keyof typeof RANK_NAMES;
+type Rank = FrameRank;
 
 export function ItemStars({ stars, max = 5, compact = false }: { stars: number; max?: number; compact?: boolean }) {
   const count = Math.max(0, Math.min(max, Math.floor(stars)));
@@ -33,6 +34,7 @@ export function ItemTile({ name, short, roleLabel, glyph, artwork, badge, stars,
   return (
     <button {...button} type="button" aria-label={accessibleName} title={button.title ?? accessibleName}
       className={`item-tile ${phantom ? 'is-phantom' : ''} ${className}`} data-rank={rank} data-mark={marked} data-phantom={phantom ? 'true' : undefined}>
+      <RarityFrame rank={rank} />
       {artwork ?? <InkGlyph {...glyph} />}
       <span className="item-name">{short ?? [...name].slice(0, 5).join('')}</span>
       {roleLabel && <span className="item-role">{roleLabel}</span>}

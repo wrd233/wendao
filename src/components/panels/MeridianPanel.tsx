@@ -1,3 +1,4 @@
+import { RealmBadge } from '../visuals/Badges';
 import { witness } from '../layout/lessonBridge';
 import {openPoint as witnessPoint,inhaleOnce} from '../layout/lessonProof';
 import type { QuestRoute } from '../../engine/questEngine';
@@ -569,6 +570,7 @@ export function MeridianPanel({
         >
           <div className="inner-realm-head">
             <strong className="inner-realm-name">
+              <RealmBadge index={state.realmIndex} size={24} />
               {realmDisplay.name}
               {realmDisplay.badge && <em>{realmDisplay.badge}</em>}
             </strong>
