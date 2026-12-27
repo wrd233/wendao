@@ -25,10 +25,10 @@ interface Trial {
 }
 
 export const TRIALS: readonly Trial[] = [
-  { id: 1, title: '寒潭初寂', goal: '形寂而神明，蛰伏养识两息', days: 4, unit: '息', routes: ['guard'] },
-  { id: 2, title: '洞府昏沉', goal: '冲开暗堵，再清醒蛰伏两息', days: 4, unit: '息', routes: ['cycle'] },
-  { id: 3, title: '遗迹七日', goal: '守神七日，或燃血冲透石门', days: 7, unit: '日', routes: ['guard', 'force'] },
-  { id: 4, title: '代徒续脉', goal: '渡足两回，撤手看他自守两息', days: 5, unit: '息', routes: ['teach'] },
-  { id: 5, title: '寒潭入周天', goal: '接通泉河，离潭后看它自愈', days: 6, unit: '息', routes: ['heal'] },
-  { id: 6, title: '借雷重塑', goal: '借雷接回两处断脉，末息守神', days: 6, unit: '息', routes: ['thunder'] },
+  { id: 1, title: '寒潭初寂', goal: '撑过四息，至少两次选守神和蛰伏，让两股气到识海', days: 4, unit: '息', routes: ['guard'] },
+  { id: 2, title: '洞府昏沉', goal: '第二息结束前冲开寒关，再用守神和蛰伏稳住两息', days: 4, unit: '息', routes: ['cycle'] },
+  { id: 3, title: '遗迹七日', goal: '改道护住识海七日，也可用破封和贯冲撞开石门', days: 7, unit: '日', routes: ['guard', 'force'] },
+  { id: 4, title: '代徒续脉', goal: '两次选渡徒送足三股气，再让徒弟独自行气两息', days: 5, unit: '息', routes: ['teach'] },
+  { id: 5, title: '寒潭入周天', goal: '借势把暗河和暖泉引进寒潭，让潭水自行修复两处断枝', days: 6, unit: '息', routes: ['heal'] },
+  { id: 6, title: '借雷重塑', goal: '两次落雷都选破封和借势，最后一息用守神和蛰伏', days: 6, unit: '息', routes: ['thunder'] },
 ]

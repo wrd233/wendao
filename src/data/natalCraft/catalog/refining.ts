@@ -32,27 +32,27 @@ export interface InscriptionConfig {
 
 export const INSCRIPTIONS: readonly InscriptionConfig[] = [
   {
-    id: 'storm_etch', name: '暴击落雷', description: '飞剑暴击时额外落雷，并提高落雷伤害。',
+    id: 'storm_etch', name: '暴击落雷', description: '飞剑暴击会再引一道雷。已有的落雷也会打得更重。',
     effects: [{ stat: 'thunderDamageMultiplier', bucket: 'additive', value: .23 }],
     triggers: [{ id: 'inscription_thunder', name: '暴击落雷', effectKey: 'inscribed_thunder', event: 'onCrit', description: '飞剑暴击时追加一道天雷。' }],
   },
   {
-    id: 'piercing_etch', name: '飞剑破甲', description: '飞剑额外附加 20% 破甲真伤，随雷劫档次提高。',
+    id: 'piercing_etch', name: '飞剑破甲', description: '飞剑命中时，额外造成 20% 无视护甲的伤害。选更强的雷劫还能提高比例。',
     effects: [{ stat: 'swordTrueFraction', bucket: 'flat', value: .2 }],
   },
   {
-    id: 'reflux_etch', name: '灵神双增', description: '灵气产出 ×1.22，神识恢复 +32%，随雷劫档次提高。',
+    id: 'reflux_etch', name: '灵神双增', description: '每秒灵气变为原来的 1.22 倍，神识恢复加快 32%。雷劫越强，两项加成越高。',
     effects: [{ stat: 'qiPerSec', bucket: 'more', value: 1.22 }, { stat: 'spiritPerSec', bucket: 'additive', value: .32 }],
   },
   {
-    id: 'venom_etch', name: '毒爆传染', description: '毒伤 ×1.30，并扩大毒爆传染范围，随雷劫档次提高。',
+    id: 'venom_etch', name: '毒爆传染', description: '毒伤变为原来的 1.30 倍，毒爆还能传得更远。雷劫越强，效果越好。',
     effects: [{ stat: 'poisonDamageMultiplier', bucket: 'more', value: 1.30 }],
     triggers: [{ id: 'inscription_venom', name: '毒爆传染', effectKey: 'poison_chain_mastery', event: 'onPoisonExplode', description: '毒爆扩散传染给更多敌人。' }],
   },
-  { id: 'set_wildcard', name: '万能套装', description: '装备后，任意套装只需穿 3 件就能激活 4 件套效果。', effects: [] },
+  { id: 'set_wildcard', name: '万能套装', description: '先穿上这件法宝。再凑齐同套的 3 件装备，就能用上 4 件套效果。', effects: [] },
   { id: 'moon_etch', name: '飞剑提速', description: '飞剑攻速 +20%。', effects: [{ stat: 'swordAttackSpeed', bucket: 'additive', value: .20 }] },
   { id: 'sun_etch', name: '神通增伤', description: '神通（大招）伤害 ×1.25。', effects: [{ stat: 'ultimateDamageMultiplier', bucket: 'more', value: 1.25 }] },
-  { id: 'blood_etch', name: '暴伤提升', description: '暴击倍率 +0.40。', effects: [{ stat: 'critMultiplier', bucket: 'flat', value: .40 }] },
+  { id: 'blood_etch', name: '暴伤提升', description: '暴击倍率加 0.40，例如从 1.50 倍提高到 1.90 倍。', effects: [{ stat: 'critMultiplier', bucket: 'flat', value: .40 }] },
   { id: 'verdant_etch', name: '灵草催熟', description: '灵草生长速度 ×1.30。', effects: [{ stat: 'herbGrowthSpeed', bucket: 'more', value: 1.30 }] },
   { id: 'cannon_etch', name: '星阵增伤', description: '星轨光束伤害 ×1.28。', effects: [{ stat: 'caveLaserDps', bucket: 'more', value: 1.28 }] },
   { id: 'blade_etch', name: '额外飞剑', description: '飞剑数量 +1。', effects: [{ stat: 'swordCount', bucket: 'flat', value: 1 }] },

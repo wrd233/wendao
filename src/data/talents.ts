@@ -63,7 +63,7 @@ const CLASSIC_NODES = [
     ['path_immortal', '太初星海', 11, '神识产出与大招伤害各 +30%。', [['spiritPerSec', 'more', 1.3], ['ultimateDamageMultiplier', 'more', 1.3]]],
   ]),
   ...branch('cave', 'path_breath', [
-    ['cave_mason', '地脉营造', 2, '建筑升阶灵石与灵气费用各减 25%。'],
+    ['cave_mason', '地脉营造', 2, '升级洞府建筑时，灵石和灵气都能省下 25%。'],
     ['cave_eye', '借眼通幽', 2, '地眼额外增益 ×1.75。'],
     ['cave_resonance', '叠阵通玄', 3, '每多激活一种阵法，洞府产出再提高 12%。'],
     ['cave_ray', '以阵御星', 4, '洞府聚灵越盛，星轨威力越强。'],
@@ -88,12 +88,12 @@ const CLASSIC_NODES = [
     ['fortune_lock', '金契留宝', 2, '仙坊允许额外锁定一格。'],
     ['fortune_pity', '天机问宝', 3, '寻宝玄品保底 8 抽，天品保底 40 抽。'],
     ['fortune_luck', '福星入命', 4, '道体气运 +65。'],
-    ['fortune_embodied', '气运加身', 5, '气运转化为暴击、暴伤与高品跃升率。'],
+    ['fortune_embodied', '气运加身', 5, '气运越高，暴击率和暴击伤害越高，寻宝也更容易出高品。'],
   ]),
   ...branch('spirit', 'path_breath', [
     ['spirit_deduce', '一念千机', 2, '万念推演产出 ×1.60。'],
     ['spirit_echo', '分念寻仙', 3, '分身效率 ×2，扫塔或游历每完成 6 次额外带回一枚寻仙令。'],
-    ['spirit_infusion', '指授玄功', 4, '弟子灌顶灵气费用 ×0.60。'],
+    ['spirit_infusion', '指授玄功', 4, '给弟子灌顶时，只需支付原来 60% 的灵气。'],
     ['spirit_faith', '百念成香', 6, '宗门香火收入 ×1.65，香火合击 ×1.35。'],
     ['spirit_unified', '万念归一', 6, '神识储备每跨一档，实战与分身、宗门产出各增加 12%，最多四档。'],
   ]),
@@ -125,7 +125,7 @@ const FORKS = [
   ], ['cave_source', '五岳同息', 6, '灵气产出 +40%。', [['qiPerSec', 'more', 1.4]]]],
   ['sword', 'sword_break', [
     ['sword_many', '万剑连绵', 4, '飞剑 +3，飞剑攻速 +40%。', [['swordCount', 'flat', 3], ['swordAttackSpeed', 'more', 1.4]]],
-    ['sword_great', '独孤重剑', 4, '合为 1 把重剑，单剑伤害 ×6.5 且破甲。', [['swordDamage', 'more', 6.5]]],
+    ['sword_great', '独孤重剑', 4, '把飞剑合成 1 把重剑，单剑伤害变为 6.5 倍，还能破甲。', [['swordDamage', 'more', 6.5]]],
   ], ['sword_return', '剑返太虚', 6, '飞剑伤害 +40%。', [['swordDamage', 'more', 1.4]]]],
   ['alchemy', 'alchemy_stars', [
     ['alchemy_plague', '万毒瘟疫', 4, '飞剑附毒且毒伤 +70%，毒爆传染更远。', [['poisonDamageMultiplier', 'more', 1.7]]],
@@ -141,7 +141,7 @@ const FORKS = [
   ], ['spirit_tide', '心海生潮', 7, '神识产出 +60%。', [['spiritPerSec', 'more', 1.6]]]],
   ['body', 'body_guard', [
     ['body_reflect', '金刚反震', 4, '受击或闪避时反震周围敌人。'],
-    ['body_rage', '燃血狂战', 4, '血量上限变为 70%，换取暴伤 +1.35 与吸血。', [['critMultiplier', 'flat', 1.35]]],
+    ['body_rage', '燃血狂战', 4, '生命上限降到原来的 70%，换来吸血和额外 1.35 的暴击倍率。', [['critMultiplier', 'flat', 1.35]]],
   ]],
   ['thunder', 'thunder_flow', [
     ['thunder_chain', '连环紫霄', 4, '暴击时连续落 2 道天雷。'],
@@ -183,13 +183,13 @@ const PALACE_TRACKS = {
 } as const satisfies Record<StarPalace, readonly [string, string, string, string, StatId, StatId]>;
 
 const APEX_EFFECTS: Record<StarPalace, string> = {
-  cave: '洞府阵气汇入星轨，星轨光束自动折射攻击周围敌人。',
+  cave: '星轨光束击中敌人后会折射，接着打到旁边的敌人。',
   sword: '剑意满 5 层就触发剑雨，擂台每 5 剑追加剑影。',
   alchemy: '废丹自动提纯，飞剑命中自动挂丹毒。',
   fortune: '黑市奇货更常见，万宝仙坊全线再打 9 折。',
   spirit: '分身干活提速，亲传护法助战伤害提高。',
   body: '每场战斗首次濒死时自动回血到 30%。',
-  thunder: '自动周期落雷，每 6 次落雷触发一次小天劫。',
+  thunder: '战斗中会定时落雷，每落下 6 道雷就再引来一次小天劫。',
 };
 
 function expandPalace(palace: StarPalace): TalentNode[] {
