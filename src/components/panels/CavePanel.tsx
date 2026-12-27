@@ -10,7 +10,8 @@ import { buildCaveCell } from '../../engine/caveBlueprint';
 import { caveBuildPayment, caveDemolitionRefund, caveUpgradeCost } from '../../engine/caveGrid';
 import { useShallow } from 'zustand/react/shallow';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { ArrowUpCircle, Droplets, Gem, Plus, Sprout, Trash2 } from 'lucide-react';
+import { ArrowUpCircle, Compass, Droplets, Eye, Gem, Hammer, Package, Plus, Sprout, Trash2 } from 'lucide-react';
+import { RedDotBadge } from '../gameUi';
 import { inkSynth } from '../../audio/inkSynth';
 import { ATTRIBUTE_LABELS } from '../../data/attributes';
 import {
@@ -720,10 +721,15 @@ export function CavePanel() {
     </>} tools={
       <div className="cave-toolset" ref={dockRef}>
         <nav className="cave-tools" aria-label="洞府">
-          <button type="button" data-cave-tool="build" aria-pressed={!!buildSelection}
-            onClick={() => resting ? chooseBuildingSilent(lastBuilding.current) : leaveTools()}>{resting ? '营造' : '收起'}</button>
+          <button type="button" style={{ position: 'relative' }} data-cave-tool="build" aria-pressed={!!buildSelection}
+            onClick={() => resting ? chooseBuildingSilent(lastBuilding.current) : leaveTools()}>
+            <Hammer size={16} aria-hidden="true" />{resting ? '建造' : '收起'}
+            <RedDotBadge show={resting && occupied.size < 4 && state.spiritStones >= 30} />
+          </button>
           <button type="button" data-cave-tool="study" aria-pressed={mode === 'study'}
-            onClick={() => leaveTools(mode === 'study' ? 'garden' : 'study')}>观阵</button>
+            onClick={() => leaveTools(mode === 'study' ? 'garden' : 'study')}>
+            <Eye size={16} aria-hidden="true" />相生线
+          </button>
           {visible.defense && <button type="button" data-guide="cave-defense" className="wfl-entry" data-cave-entry="" aria-haspopup="dialog"
             title="护山大阵 · 25 关战役、铁律/禁阵与五图无尽" aria-label="护山大阵 · 演阵御潮" onClick={() => { remember(true); setFormationOpen(true); }}>
             <svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor">
@@ -733,12 +739,18 @@ export function CavePanel() {
             护山大阵
           </button>}
           <button type="button" data-cave-tool="layout" aria-haspopup="dialog"
-            aria-label={`阵谱 · 阵法参谋，已成 ${cave.formations.length} 阵`} onClick={() => openSheet('cave:layout')}>阵谱</button>
+            aria-label={`方案 · 阵法参谋，已成 ${cave.formations.length} 阵`} onClick={() => openSheet('cave:layout')}>
+            <Compass size={16} aria-hidden="true" />方案
+          </button>
           {guide?.anchor === 'leyline-sink' && !sheet
-            ? <button type="button" data-cave-tool="leyline" data-guide="leyline-sink" aria-label="地脉温养"
-                onClick={() => openSheet('cave:leyline')}>地脉</button>
-            : <button type="button" data-cave-tool="archive" aria-haspopup="dialog"
-                onClick={() => openSheet('cave:archive')}>府藏</button>}
+            ? <button type="button" style={{ position: 'relative' }} data-cave-tool="leyline" data-guide="leyline-sink" aria-label="地脉温养"
+                onClick={() => openSheet('cave:leyline')}>
+                <Gem size={16} aria-hidden="true" />地脉<RedDotBadge show={canUpgradeLeyline} />
+              </button>
+            : <button type="button" style={{ position: 'relative' }} data-cave-tool="archive" aria-haspopup="dialog"
+                onClick={() => openSheet('cave:archive')}>
+                <Package size={16} aria-hidden="true" />仓库<RedDotBadge show={canUpgradeLeyline} />
+              </button>}
         </nav>
 
         {drag?.source.kind === 'cell' && (
@@ -801,30 +813,30 @@ export function CavePanel() {
             </>}
           </div> : resting && !drag ? <>
             <div className="cave-craft-rail">
-              <button type="button" data-guide="cave-seed" className="cave-home-action" aria-label="灵田选种"
+              <button type="button" data-guide="cave-seed" className="cave-home-action" aria-label="选草种"
                 onClick={() => openSheet('cave:seeds')}>
-                <Sprout size={17} aria-hidden="true"/>灵田 · 选种{totalHeldHerbs > 0 ? ` (${totalHeldHerbs})` : ''}
+                <Sprout size={17} aria-hidden="true"/>选草种{totalHeldHerbs > 0 ? ` (${totalHeldHerbs})` : ''}
               </button>
               <span className="cave-home-action" aria-label="洞府效率倍率" title="五行相生、大周天与灵田升级同时放大聚灵与草药产速">
                 聚灵 ×{caveEff.qiMultiplier.toFixed(2)} · 灵草 ×{caveEff.herbGrowthMultiplier.toFixed(2)}
               </span>
               <button type="button" className="cave-home-action" data-v8-cave="auto" aria-pressed={care.autoGather}
                 onClick={() => state.tendCave({ type: 'auto' })}>
-                自动归仓 <b>{care.autoGather ? '开' : '关'}</b>
+                自动收草 <b>{care.autoGather ? '开' : '关'}</b>
               </button>
               {!care.autoGather && growth.length > 0 && <button type="button" className="cave-home-action" data-v8-cave="gather"
                 disabled={!ripe} title={ripe ? '采收成熟灵草' : '长得最快的一畦'} onClick={() => state.tendCave({ type: 'gather' })}>
-                {ripe ? <CaveCue text={`采收 ${ripe} 田`} /> : <CaveCue text={`已长 ${Math.floor(Math.max(...growth) * 100)}%`} />}
+                {ripe ? <CaveCue text={`收获 ${ripe} 田`} /> : <CaveCue text={`生长 ${Math.floor(Math.max(...growth) * 100)}%`} />}
               </button>}
               {inverse && <button type="button" className="cave-home-action" data-v8-cave="undo" aria-label="撤回上次换位"
                 onClick={() => moveBuilding(inverse.from, inverse.to, true)}>↶ 撤回</button>}
             </div>
             <div className="cave-home-whisper" role="status">{dropRipple ? <CaveCue text={stageBanner.text} tone="benefit" />
-              : receipt ? <CaveCue text={`入仓 · ${receipt}`} tone="benefit" />
+              : receipt ? <CaveCue text={`已入仓 · ${receipt}`} tone="benefit" />
               : reclaimTarget ? '点建筑看返还 · 拆前需确认'
-              : kept.length ? <CaveCue text={`留养 ${kept.length} 株，采收不伤根`} />
-              : unplanted ? '选好种子，点空田播种' : plots.length ? '拖动换位 · 点灵田留养'
-              : occupied.size === boardSize ** 2 ? '点建筑，腾一格建灵田' : '点空地，建一畦灵田'}</div>
+              : kept.length ? <CaveCue text={`已养护 ${kept.length} 株灵草，收割不伤根`} />
+              : unplanted ? '选好种子后，点空田播种' : plots.length ? '点空地可建造 · 拖动建筑免费换位'
+              : occupied.size === boardSize ** 2 ? '点建筑可升级或腾空位' : '点任意空地，建灵泉或灵田'}</div>
           </> : mode === 'study' && !drag ? <div className="cave-craft-rail">
             <CraftCueText kind="benefit">实线相生</CraftCueText>
             <CraftCueText kind="risk">虚线相克</CraftCueText>

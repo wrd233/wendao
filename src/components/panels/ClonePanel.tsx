@@ -15,6 +15,7 @@ import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { relicGlyph, type InkTone } from '../visuals/InkGlyph';
 import { SheetItem } from '../visuals/ItemTile';
+import { RedDotBadge } from '../gameUi';
 import { JourneyVignette } from '../world/JourneyVignette';
 import { jobRemaining, journeyLocation } from '../world/journeyLeg';
 import '../world/worldPanels.css';
@@ -68,17 +69,18 @@ export function ClonePanel() {
   return (
     <SceneFrame variant="clones" title="元婴分身" daoId={state.unlockedSystems.includes('sect') ? undefined : 'sect_court'}
       status={<span className="ink-tag">{capacity}/3 席</span>} tools={<>
-      <button className={`ink-action ${mail.length ? 'glow-jade-action' : ''}`} data-guide="journey-wait"
-        onClick={() => openSheet('clones:letters')}><Compass size={15} aria-hidden="true" />信札 {mail.length}{rescue !== null ? ' · 求援' : urgent && ' · 急报'}</button>
-      <button className={`ink-action ${forgeReady ? 'glow-jade-action' : ''}`} onClick={() => openSheet('clones:forge')}>
-        <Gem size={15} aria-hidden="true" />拼合 {state.clones.fragments}/{FRAGMENTS_PER_RELIC}
+      <button style={{ position: 'relative' }} className={`ink-action ${mail.length ? 'glow-jade-action' : ''}`} data-guide="journey-wait"
+        onClick={() => openSheet('clones:letters')}><Compass size={15} aria-hidden="true" />来信 {mail.length}{rescue !== null ? ' · 求援' : urgent && ' · 急报'}<RedDotBadge count={mail.length} show={mail.length > 0 || rescue !== null} /></button>
+      <button style={{ position: 'relative' }} className={`ink-action ${forgeReady ? 'glow-jade-action' : ''}`} onClick={() => openSheet('clones:forge')}>
+        <Gem size={15} aria-hidden="true" />合成 {state.clones.fragments}/{FRAGMENTS_PER_RELIC}
+        <RedDotBadge show={forgeReady} />
       </button>
     </>}>
       <div className="journey-scroll" data-local-scroll>
         <div className="journey-assembly">
           <div className="journey-heading">
-            <h3>分身三席</h3>
-            <p>{idle >= 0 ? '点印遣行 · 护炉、扫塔或下山游历' : '各有所往 · 点印查看差事'}</p>
+            <h3>分身派遣</h3>
+            <p>{idle >= 0 ? '有空闲分身 · 点击安排打工或游历' : '全员干活中 · 点击查看进度'}</p>
           </div>
           <div className="journey-seats" role="group" aria-label="分身岗位">
             {state.clones.slots.map((unit, index) => {
@@ -86,15 +88,16 @@ export function ClonePanel() {
               const job = locked ? 'idle' : unit.job;
               const remaining = locked ? null : jobRemaining(state, unit);
               const progress = remaining === null ? 0 : Math.min(100, unit.progressSec / CLONE_JOBS[job].seconds * 100);
-              const detail = locked ? (index < 2 ? REALMS[5].name + '启' : REALMS[6].name + '或三心化身诀启')
+              const detail = locked ? (index < 2 ? REALMS[5].name + '解锁' : REALMS[6].name + '或三心化身诀解锁')
                 : remaining !== null ? formatDuration(remaining) + ' 后回报'
-                : job === 'tower' ? '待拓印战绩' : job === 'furnace' ? '耗神识压炉' : '轻点派遣';
+                : job === 'tower' ? '待拓印塔层' : job === 'furnace' ? '自动盯丹炉' : '点击派遣';
               return (
-                <button key={index} type="button" className="clone-tile journey-seal"
+                <button key={index} type="button" style={{ position: 'relative' }} className="clone-tile journey-seal"
                   data-clone-seat={index} data-job={job} disabled={locked}
-                  aria-label={`分身 ${SEAT_NAMES[index]} · ${locked ? '未开' : CLONE_JOBS[job].name}`}
+                  aria-label={`分身 ${SEAT_NAMES[index]} · ${locked ? '未解锁' : CLONE_JOBS[job].name}`}
                   aria-describedby={`journey-progress-${index}`}
                   onClick={() => openSheet(`clones:job:${index}`)}>
+                  <RedDotBadge show={!locked && job === 'idle'} />
                   <span className="journey-paper"><JourneyVignette scene={job}/></span>
                   <span className="journey-ordinal">{SEAT_NAMES[index]}</span>
                   <span className="journey-name">

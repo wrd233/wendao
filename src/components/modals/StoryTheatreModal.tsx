@@ -254,31 +254,18 @@ function MilestoneBeatTheatre({
     useWorldStore.getState().markMilestoneBeatSeen(trigger.beatId);
   }, [trigger.beatId]);
 
+  const speakerBeat = script.beats.find((b) => b.speaker) ?? script.beats[0];
+  const speakerName = speakerBeat?.speaker ?? '仙山引路';
+
   return (
-    <InkAvgTheatre
-      key={`milestone:${trigger.beatId}`}
-      title={script.title}
-      subtitle={script.subtitle}
-      mood={script.mood}
-      beats={script.beats}
-      choiceLabel="首次上手"
-      choices={
-        <>
+    <div className="afk-coach-toast-wrap" role="dialog" aria-label={script.title}>
+      <div className="afk-coach-toast">
+        <div className="afk-coach-toast-head">
+          <span className="afk-coach-pill">新解锁</span>
+          <strong>{script.onboarding.mechanic}</strong>
           <button
             type="button"
-            data-story="answer"
-            data-choice="follow"
-            onClick={() => {
-              if (onFollowMilestone) onFollowMilestone(trigger);
-              else onClose();
-            }}
-          >
-            <b>{script.onboarding.ctaLabel} · {script.onboarding.mechanic}</b>
-            <span>{script.onboarding.firstStep}</span>
-            <small>{script.onboarding.payoff}</small>
-          </button>
-          <button
-            type="button"
+            className="afk-coach-quiet"
             data-story="answer"
             data-choice="skip-all"
             onClick={() => {
@@ -286,16 +273,32 @@ function MilestoneBeatTheatre({
               onClose();
             }}
           >
-            <b>以后略过剧情演出</b>
-            <span>机制按实力照常解锁、不卡任何玩法，可随时在「存档与设置」恢复</span>
+            不再提示
           </button>
-        </>
-      }
-      onSkip={onClose}
-      skipLabel="跳过"
-      closeLabel="收卷"
-      onClose={onClose}
-    />
+          <button type="button" className="afk-coach-close" onClick={onClose} aria-label="关闭提示">
+            ×
+          </button>
+        </div>
+        <div className="afk-coach-compact-row">
+          <p className="afk-coach-line">
+            <b>{speakerName}：</b>
+            {script.onboarding.firstStep}
+          </p>
+          <button
+            type="button"
+            className="afk-btn-gem afk-coach-go"
+            data-story="answer"
+            data-choice="follow"
+            onClick={() => {
+              if (onFollowMilestone) onFollowMilestone(trigger);
+              else onClose();
+            }}
+          >
+            {script.onboarding.ctaLabel}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 

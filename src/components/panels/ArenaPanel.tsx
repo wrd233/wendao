@@ -43,6 +43,9 @@ import { formatNumber } from '../../utils/format';
 import { DaoPressureBadge, DUEL_PATTERN_LABEL, DuelStage } from '../combat/DuelStage';
 import { InkSheet } from '../modals/InkSheet';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import { PowerBadge } from '../gameUi';
+import { battlePower } from '../../engine/arenaRules';
+import { computeDerivedStats } from '../../engine/modifierEngine';
 import { JourneyVignette } from '../world/JourneyVignette';
 import '../world/worldPanels.css';
 
@@ -454,15 +457,20 @@ export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
   return (
     <SceneFrame
       variant="arena"
-      title="天骄论道台"
-      status={statusBar}
+      title="论道擂台"
+      status={
+        <>
+          <PowerBadge power={battlePower(computeDerivedStats(useGameStore.getState()))} compact />
+          {statusBar}
+        </>
+      }
       tools={
-        <div className="arena-mode-tabs" role="group" aria-label="切换论道模式">
+        <div className="arena-mode-tabs" role="group" aria-label="切换擂台模式">
           <button type="button" className="ink-action" aria-pressed={mode === 'ladder'} onClick={() => setMode('ladder')}>
-            论道群榜
+            排行榜挑战
           </button>
           <button type="button" className="ink-action" aria-pressed={mode === 'gauntlet'} onClick={() => setMode('gauntlet')}>
-            <Swords size={13} aria-hidden="true" />论道连斩
+            <Swords size={13} aria-hidden="true" />连斩闯关
           </button>
         </div>
       }

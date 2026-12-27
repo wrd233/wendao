@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActionForgeButton, GameSlotGrid, JadeCard, JadePopover, StatDeltaRow } from '../gameUi';
+import { ActionForgeButton, GameSlotGrid, JadeCard, JadePopover, PowerBadge, StatDeltaRow } from '../gameUi';
 import { emitJuiceFly, emitPowerBanner } from '../gameUi/GameJuice';
 import { weaponDamageRatio } from '../../engine/natalCraft/growth/battle';
 import { battlePower } from '../../engine/arenaRules';
@@ -400,11 +400,12 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
             </label>
           )}
           <ActionForgeButton
-            tone="gold"
+            tone="gem"
             className="main"
             data-try-equip
             data-guide="gear-inspect"
             disabled={!book.canWrite}
+            redDot={book.canWrite}
             onClick={quickEquip}
           >
             {o.nativeSlot === 'weapon' ? '换上此兵' : '换上此物'}
@@ -418,6 +419,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
           data-relic-grow
           disabled={!book.canWrite || state.spiritStones < starCost.stones}
           affordable={state.spiritStones >= starCost.stones && (state.relicEssence ?? 0) >= starCost.essence}
+          redDot={book.canWrite && state.spiritStones >= starCost.stones && (state.relicEssence ?? 0) >= starCost.essence}
           cost={
             <span className="v8-star-cost">
               <ItemMark id="spiritStones" size={14} />
@@ -437,20 +439,21 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
       ) : (
         <>
           <ActionForgeButton
-            tone="gold"
+            tone="gem"
             className="main"
             data-quick-growth
             data-relic-grow
             data-guide="gear-enhance"
             disabled={!book.canWrite || state.spiritStones < nextEnhanceCost}
             affordable={state.spiritStones >= nextEnhanceCost}
+            redDot={book.canWrite && state.spiritStones >= nextEnhanceCost}
             cost={
               state.spiritStones < nextEnhanceCost ? (
                 `缺 ${formatNumber(Math.ceil(nextEnhanceCost - state.spiritStones))}`
               ) : (
                 <>
                   <ItemMark id="spiritStones" size={15} />
-                  {formatNumber(nextEnhanceCost)}
+                  {formatNumber(Math.floor(state.spiritStones))}/{formatNumber(nextEnhanceCost)}
                 </>
               )
             }
@@ -627,7 +630,10 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
 
       <section ref={pane} data-local-scroll aria-label="藏剑台" tabIndex={0}>
         <div className="stage-head">
-          <h2>{nameOf(o)}</h2>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%' }}>
+            <h2>{nameOf(o)}</h2>
+            <PowerBadge power={battlePower(computeDerivedStats(state))} compact />
+          </div>
           <div className="v8-star-progress num-tabular" aria-label={`星级与强化进度 ${o.stars} 星 ${level} 级 / 上限 ${cap} 级`}>
             <div className="v8-star-row">
               <span className="v8-stars" aria-hidden="true">

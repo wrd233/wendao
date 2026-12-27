@@ -17,7 +17,7 @@ import { formatNumber } from '../../utils/format';
 import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
-import { ActionForgeButton, JadePopover } from '../gameUi';
+import { ActionForgeButton, JadePopover, RedDotBadge } from '../gameUi';
 import { ItemMark } from '../ItemMark';
 import { InkGlyph, relicGlyph } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
@@ -128,11 +128,13 @@ export function RefiningPanel() {
             <button
               type="button"
               role="tab"
+              style={{ position: 'relative' }}
               aria-selected={hallTab === 'reforge'}
               aria-pressed={hallTab === 'reforge'}
               onClick={() => setHallTab('reforge')}
             >
               <Sparkles size={14} aria-hidden="true" />词条洗练
+              <RedDotBadge show={!!pendingRoll} />
             </button>
             <button
               type="button"
@@ -234,13 +236,13 @@ export function RefiningPanel() {
                         </div>
                         <div className="ui-bar">
                           <ActionForgeButton tone="jade" onClick={() => state.settleRelicReforge(false)}>保留原词条</ActionForgeButton>
-                          <ActionForgeButton tone="gold" onClick={() => state.settleRelicReforge(true)}>采用新词条</ActionForgeButton>
+                          <ActionForgeButton tone="gem" redDot onClick={() => state.settleRelicReforge(true)}>采用新词条</ActionForgeButton>
                         </div>
                       </div>
                     ) : washPrice && (
                       <div className="ui-bar">
                         <ActionForgeButton
-                          tone="gold"
+                          tone="gem"
                           disabled={state.spiritStones < washPrice.stones || state.spirit < washPrice.spirit}
                           cost={`灵石 ${formatNumber(washPrice.stones)} · 神识 ${formatNumber(washPrice.spirit)}`}
                           onClick={() => state.rollRelicReforge(relicId, false)}

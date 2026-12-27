@@ -1,9 +1,9 @@
 /* A single handscroll, with fixed silk borders; only its middle moves. */
 .wm-stage {
-  --wm-gold: #f1d59a;
-  --wm-rule: #b198654d;
-  --wm-night: #091416;
-  --wm-rice: #ede7d3;
+  --wm-gold: #ffe49b;
+  --wm-rule: rgba(212, 163, 83, 0.55);
+  --wm-night: #2d1f14;
+  --wm-rice: #fff5e0;
   display: grid;
   position: relative;
   isolation: isolate;
@@ -13,7 +13,7 @@
   overflow: clip;
   background: var(--wm-night);
   color: var(--wm-rice);
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 .wm-stage button {

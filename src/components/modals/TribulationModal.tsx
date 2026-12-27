@@ -5,6 +5,7 @@ import { spiritGuardCost } from '../../engine/tribulationEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { formatNumber } from '../../utils/format';
 import { ActionForgeButton, StatDeltaRow } from '../gameUi';
+import { battlePower } from '../../engine/arenaRules';
 import { useSceneUi } from '../layout/SceneUi';
 import { LightningRitual } from './LightningRitual';
 import { InkDialog } from './InkDialog';
@@ -59,15 +60,15 @@ export function TribulationModal() {
                 <StatDeltaRow
                   rows={[
                     {
-                      label: '攻势',
-                      before: Math.round(prevStats.swordDamage),
-                      after: Math.round(currStats.swordDamage),
+                      label: '总战力',
+                      before: Math.round(battlePower(prevStats)),
+                      after: Math.round(battlePower(currStats)),
                       format: formatNumber,
                     },
                     {
-                      label: '神识上限',
-                      before: Math.round(prevStats.spiritMax),
-                      after: Math.round(currStats.spiritMax),
+                      label: '飞剑伤害',
+                      before: Math.round(prevStats.swordDamage),
+                      after: Math.round(currStats.swordDamage),
                       format: formatNumber,
                     },
                     {

@@ -3,6 +3,29 @@ import { loadItemArt } from '../data/itemArt';
 import { getItemIdentity, type ItemKind, ITEM_RESOURCES } from '../engine/itemCatalog';
 import { getItemAvailability } from '../engine/itemAvailability';
 import { useWorldStore as useGameStore } from '../store/worldStore';
+import { CategoryArtworkIcon } from './visuals/GameIcons';
+
+function fallbackArtKind(kind: ItemKind, id: string): 'starCore' | 'curio' | 'spiritFire' | 'blueprint' | 'technique' | 'herb' | 'pill' | 'relic' | 'resource' {
+  if (kind === 'star-core' || id.includes('core') || id.includes('star')) return 'starCore';
+  if (kind === 'codex' || id.includes('curio') || id.includes('stele')) return 'curio';
+  if (kind === 'spirit-fire' || id.includes('fire') || id.includes('flame')) return 'spiritFire';
+  if (kind === 'blueprint' || id.includes('blueprint')) return 'blueprint';
+  if (kind === 'technique' || id.startsWith('tech_')) return 'technique';
+  if (kind === 'herb' || kind === 'seed' || id.startsWith('herb_')) return 'herb';
+  if (kind === 'pill' || id.startsWith('pill_')) return 'pill';
+  if (kind === 'resource') return 'resource';
+  return 'relic';
+}
+
+function fallbackArtTone(kind: ItemKind, rarity?: string | null): 'gold' | 'jade' | 'violet' | 'crimson' | 'cyan' {
+  if (kind === 'spirit-fire') return 'crimson';
+  if (kind === 'star-core') return 'cyan';
+  if (kind === 'herb' || kind === 'seed') return 'jade';
+  if (rarity === 'mythic' || rarity === 'immortal') return 'gold';
+  if (rarity === 'epic') return 'violet';
+  if (rarity === 'rare') return 'jade';
+  return 'gold';
+}
 
 const terms: Record<string, string> = {
   'first-ever-arena-win':'历世首胜', 'arena-standing':'论道排名',
@@ -132,11 +155,15 @@ export function ItemMark({
     />
   ) : (
     <span
-      className={className}
+      className={`afk-item-fallback ${className ?? ''}`.trim()}
       aria-label={label}
       style={{ display: 'inline-grid', placeItems: 'center', width: size, height: size }}
     >
-      {label[0]}
+      <CategoryArtworkIcon
+        kind={fallbackArtKind(kind, id)}
+        tone={fallbackArtTone(kind, item?.rarity)}
+        size={Math.max(18, Math.round(size * 0.92))}
+      />
     </span>
   );
   if (!interactive || !item) return mark;
@@ -181,15 +208,7 @@ export function ItemMark({
       </span>}
       <dialog
         ref={dialog}
-        style={{
-          margin: 'auto',
-          background: '#102329',
-          color: '#efe3c7',
-          maxWidth: 'min(320px,90vw)',
-          border: '1px solid #bda47366',
-          padding: 22,
-          lineHeight: 1.8,
-        }}
+        className="afk-item-inspect-dialog"
         onClose={() => setOpen(false)}
         onKeyDown={(e) => e.stopPropagation()}
       >

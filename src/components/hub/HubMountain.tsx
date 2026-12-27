@@ -14,9 +14,11 @@ import {
 import {
   BagIcon, BreakthroughBoltIcon, ChronicleBookIcon, CofferChestIcon, CompassSealIcon,
   CuratedStarIcon, DispatchSlipIcon, MountainGateIcon, QiOrbIcon, ScrollMapIcon,
-  SpiritStoneIcon, TemperFlameIcon, TimeDewIcon,
+  SpiritStoneIcon, StoryBookIcon, TemperFlameIcon, TimeDewIcon,
 } from '../visuals/GameIcons';
 import { AmbientMotes, emitJuiceFly } from '../gameUi/GameJuice';
+import { HandCoach, PowerBadge, RedDotBadge } from '../gameUi';
+import { battlePower } from '../../engine/arenaRules';
 import { equipmentDisclosure } from '../../engine/equipmentDisclosure';
 import { diagnosePrimaryBottleneck } from '../../engine/bottleneckDiagnosis';
 import { affordableMeridians } from '../../engine/meridianEngine';
@@ -34,7 +36,7 @@ import { computeSixAttributes } from '../../engine/attributeEngine';
 import { pathRealm, type cultivationGoal, type gameAttention } from '../../engine/attentionEngine';
 import type { CaveEvalSummary } from '../../engine/caveGrid';
 import { overflowQiAmount } from '../../engine/glossaryCounters';
-import { meditationGain, nextSecondQi, retreatQiAllowance, temperBody as previewTemper } from '../../engine/progressionEngine';
+import { meditationGain, nextSecondQi, temperBody as previewTemper } from '../../engine/progressionEngine';
 import { type mainQuestView, type QuestRoute } from '../../engine/questEngine';
 import type { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { SystemId } from '../../types/game';
@@ -385,6 +387,16 @@ export function HubMountain({
   const [arrivalStones] = useState(state.spiritStones);
   const gained = state.qi - arrival;
   const gainedStones = Math.max(0, state.spiritStones - arrivalStones);
+  const power = battlePower(stats);
+  const heroBark = firstBreath
+    ? '先点一下打坐，聚起第一口灵气。'
+    : goal.ready
+      ? '灵气圆满了，随时可以突破境界！'
+      : state.bestTowerWave === 0
+        ? '经脉刚通，去锁妖塔打第一批灵石吧。'
+        : powerBlock
+          ? `第 ${powerBlock.wave} 层妖王就在前面，强化后再冲！`
+          : '挂机也在变强，顺着红点点就行。';
   const peaks = [
     ['combat', '锁妖塔', 82, 44], ['cave', '洞府', 18, 61], ['gear', '藏剑阁', 77, 65],
   ] as const;
@@ -409,22 +421,25 @@ export function HubMountain({
       <header className="hub-hud-top" style={{ maxWidth: '100vw', containerType: 'inline-size' }}>
         <style href="ink-sound-seal" precedence="scene">{soundSealStyles}</style>
         <div className="hub-corner-left">
-          <button
-            type="button"
-            className="hub-realm-seal"
-            onClick={() => onOpenSheet('shell:daobody')}
-            aria-label={`打开道体玉简，当前 ${realmDisplay.name}${realmDisplay.badge ? ` · ${realmDisplay.badge}` : ''}`}
-          >
-            <span className="hub-seal-stamp" aria-hidden="true">道</span>
-            <strong className="realm-name">{realmDisplay.name}</strong>
-            {realmDisplay.badge && <span className="ink-tag">{realmDisplay.badge}</span>}
-            {state.reincarnationCount > 0 && (
-              <span className="hub-life-tag num-tabular">第{state.reincarnationCount + 1}世</span>
-            )}
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="hub-realm-seal"
+              onClick={() => onOpenSheet('shell:daobody')}
+              aria-label={`打开角色与背包，当前 ${realmDisplay.name}${realmDisplay.badge ? ` · ${realmDisplay.badge}` : ''}`}
+            >
+              <span className="hub-seal-stamp" aria-hidden="true">道</span>
+              <strong className="realm-name">{realmDisplay.name}</strong>
+              {realmDisplay.badge && <span className="ink-tag">{realmDisplay.badge}</span>}
+              {state.reincarnationCount > 0 && (
+                <span className="hub-life-tag num-tabular">第{state.reincarnationCount + 1}世</span>
+              )}
+            </button>
+            <PowerBadge power={power} compact onClick={() => onOpenSheet('shell:daobody')} />
+          </div>
 
-          <div className="hub-resources num-tabular" aria-label="核心灵资"
-            title={gained > 0 ? `归山后多了 ${formatNumber(gained)} 灵气` : undefined}>
+          <div className="hub-resources num-tabular" aria-label="核心资源"
+            title={gained > 0 ? `已累计获得 ${formatNumber(gained)} 灵气` : undefined}>
             <span className={`hub-res-item ${overflowQi > 0 ? 'is-overflow' : ''}`} data-hud-target="qi">
               <QiOrbIcon size={15} />
               <GlossaryButton id="spiritQi" term="灵气" /> <strong>{formatNumber(state.qi)}</strong>
@@ -442,8 +457,8 @@ export function HubMountain({
                 className={`hub-dew-chip ${canWarp ? 'is-ready' : ''}`}
                 disabled={!canWarp}
                 onClick={state.useTimeDewWarp}
-                title={`每滴加速 900 秒 · 本境还可补灵 ${formatNumber(Math.max(0, retreatQiAllowance(state) - state.retreatBonusQi))}`}
-                aria-label={`岁月凝露 ${Math.floor(state.timeDew)} 滴`}
+                title={`每滴加速 15 分钟 · 当前剩余 ${Math.floor(state.timeDew)} 滴`}
+                aria-label={`加速露 ${Math.floor(state.timeDew)} 滴`}
               >
                 <TimeDewIcon size={14} />
                 {state.timeWarpRemainingSec > 0
@@ -465,7 +480,7 @@ export function HubMountain({
               title="自选宝箱 · 三选一"
             >
               <CuratedStarIcon size={20} />
-              <span className="hub-seal-count num-tabular">{pendingPicks}</span>
+              <RedDotBadge count={pendingPicks} />
             </button>
           ) : pendingChests > 0 ? (
             <button
@@ -476,7 +491,7 @@ export function HubMountain({
               title="开启离线宝箱"
             >
               <CofferChestIcon size={20} />
-              <span className="hub-seal-count num-tabular">{pendingChests}</span>
+              <RedDotBadge count={pendingChests} />
             </button>
           ) : null}
 
@@ -484,8 +499,8 @@ export function HubMountain({
             type="button"
             className="hub-circle-seal"
             onClick={() => onOpenSheet('shell:dispatch')}
-            aria-label="游戏消息"
-            title="游戏消息"
+            aria-label="消息记录"
+            title="消息记录"
           >
             <DispatchSlipIcon size={19} />
           </button>
@@ -500,17 +515,32 @@ export function HubMountain({
             <CompassSealIcon size={19} />
           </button>
         </div>
-        {(!early || lit) && <nav className="story-lamp" aria-label="故人与往事" style={{ marginTop: 6 }}>
-          <button type="button" data-story="lamp" data-lit={lit} onClick={() => onOpenSheet('shell:letters')}
-            aria-label={lit ? '来信 · 有新来信或故人可拜访' : '来信 · 亲传与故人'}>
-            <svg aria-hidden="true" width="22" height="35" viewBox="0 0 24 38" fill="none" stroke="currentColor">
-              <path d="M12 1v7M6 8h12M4 11h16l-2 12H6ZM8 26h8m-4 0v9m-2-5-1 6m5-6 1 6" strokeLinecap="round" />
-              <path className="story-wick" d="M7 13h10l-1.5 8h-7Z" fill="currentColor" stroke="none" />
-            </svg>
-            来信
-          </button>
-          <button type="button" data-story="book" onClick={() => onOpenSheet('shell:chronicle')}>长生录</button>
-        </nav>}
+        {(!early || lit) && (
+          <nav className="hub-right-rail" aria-label="故事与来信">
+            <button
+              type="button"
+              className="hub-rail-btn"
+              data-story="lamp"
+              data-lit={lit}
+              onClick={() => onOpenSheet('shell:letters')}
+              aria-label={lit ? '来信 · 有新来信可查看' : '来信'}
+            >
+              <DispatchSlipIcon size={20} />
+              <span>来信</span>
+              <RedDotBadge show={lit} />
+            </button>
+            <button
+              type="button"
+              className="hub-rail-btn"
+              data-story="book"
+              onClick={() => onOpenSheet('shell:chronicle')}
+              aria-label="故事与传记"
+            >
+              <StoryBookIcon size={20} />
+              <span>故事</span>
+            </button>
+          </nav>
+        )}
       </header>
       <Suspense fallback={null}>
         {sheet === 'shell:chronicle' && <ChronicleBook onClose={closeSheet} onStory={() => onOpenSheet('shell:tiandao-letter')} />}
@@ -594,12 +624,12 @@ export function HubMountain({
       <nav className="hub-landmarks" aria-label="仙山境地">
         {(!early || visibleLandmarks.includes('combat') || primary?.system === 'meridian' && primary.anchor !== 'dantian') && visibleLandmarks.includes('meridian') &&
           <button type="button" data-hub-entry="meridian" className={`hub-landmark${meridianSignal ? ' is-focus' : ''}`}
-            title={meridianSignal ? `经脉气海 · ${meridianSignal.label}` : '经脉气海'}
+            title={meridianSignal ? `经脉 · ${meridianSignal.label}` : '经脉气海'}
             style={{ '--lx': '22%', '--ly': '44%' } as CSSProperties} onClick={early && primary?.system === 'meridian' && pursuit ? pursuit.act : () => onEnterScene('meridian')}>
             <Peak kind="meridian" />
             <span className="hub-landmark-icon" aria-hidden="true"><Activity size={16} /></span>
-            <span className="hub-landmark-name">经脉气海</span>
-            {meridianSignal && <i className="hub-landmark-dot is-focus" aria-hidden="true" />}
+            <span className="hub-landmark-name">经脉</span>
+            <RedDotBadge show={!!meridianSignal} />
           </button>}
         {peaks.map(([id, label, x, y]) => early && (primary?.system === id || pursuit?.nextSystem === id) && state.unlockedSystems.includes(id) &&
           <button key={id} data-hub-entry={id} className={`hub-landmark peak-${id}`} style={{'--lx': x+'%', '--ly': y+'%'} as CSSProperties}
@@ -678,13 +708,15 @@ export function HubMountain({
       )}
 
       <div className="hub-quest-dock">
+        {!watching && !sheet && <p className="hub-hero-bark">{heroBark}</p>}
         {firstBreath && <button className="skip-breath" onClick={()=>patchOpening({dismissed:true})}>跳过引导</button>}
-        {pursuit && <button type="button" data-hub-entry="quest" data-next={pursuit.nextSystem} className={`hub-quest-slip${pursuitFocusGold ? ' is-smart-gold glow-gold-ready' : ''}`}
+        {pursuit && <button type="button" data-hub-entry="quest" data-next={pursuit.nextSystem} className={`hub-quest-slip${pursuitFocusGold || goal.ready ? ' is-smart-gold glow-gold-ready' : ''}`}
           onClick={pursuit.act}>
           <DispatchSlipIcon size={19} />
           <span><b>{pursuit.title}</b><small><CueText text={pursuit.tip} /></small></span>
           {pursuit.badge && <em className="hub-quest-badge num-tabular">{pursuit.badge}</em>}
-          <ArrowRight size={14} aria-hidden="true" />
+          <ArrowRight size={15} aria-hidden="true" />
+          {(firstBreath || breakthrough) && !sheet && <HandCoach />}
         </button>}
       </div>
       <div className="hub-side-rail">
@@ -721,21 +753,22 @@ export function HubMountain({
         {!early && visibleLandmarks.length > 0 && (
           <button type="button" data-hub-entry="gates" className="ink-action hub-travel-trigger"
             onClick={() => onOpenSheet('shell:mountain-gates')}>
-            <MountainGateIcon size={18} />游历山门
+            <MountainGateIcon size={18} />全部玩法
           </button>
         )}
       </div>
-      <nav className="hub-fixed-dock" aria-label="灵犀坞">
-        <button type="button" onClick={() => onOpenSheet('shell:daobody')}><BagIcon size={22} /><span>行囊</span></button>
-        {early && <button type="button" data-hub-entry="gates" data-dock-center="true" onClick={() => onOpenSheet('shell:mountain-gates')}><MountainGateIcon size={25} /><span>游历山门</span></button>}
-        {!early && <LaterDock state={state} onEnterScene={onEnterScene} />}
+      <nav className="hub-fixed-dock" aria-label="主导航">
+        <button type="button" onClick={() => onOpenSheet('shell:daobody')}><BagIcon size={22} /><span>背包</span></button>
+        {early && <button type="button" data-hub-entry="gates" data-dock-center="true" onClick={() => onOpenSheet('shell:mountain-gates')}><MountainGateIcon size={25} /><span>全部玩法</span></button>}
+        {!early && <LaterDock state={state} attention={attention} onEnterScene={onEnterScene} />}
         {(!early || worldSignal) && <button type="button" data-hub-entry="world" onClick={onOpenWorld} aria-label="九州山河图"
           aria-description={worldSignal ? '山外有急报' : undefined}>
           <ScrollMapIcon size={22} /><span>山河图</span>
-          {worldSignal && <i className="hub-landmark-dot is-focus" title="山外有急报" />}
+          <RedDotBadge show={!!worldSignal} />
         </button>}
         <button type="button" onClick={() => onOpenSheet('shell:story')}>
-          <ChronicleBookIcon size={22} /><span>仙途录</span>{questSignal && !qiPhase && <i className="hub-landmark-dot is-focus" title="有待办" />}
+          <ChronicleBookIcon size={22} /><span>任务</span>
+          <RedDotBadge show={questSignal && !qiPhase} />
         </button>
       </nav>
     </section>

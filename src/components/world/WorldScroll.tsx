@@ -3,6 +3,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, Wind } from 'lucide-react';
+import { RedDotBadge } from '../gameUi';
 import { inkSynth } from '../../audio/inkSynth';
 import { useWorldStore } from '../../store/worldStore';
 import { useSceneUi, useViewSelection } from '../layout/SceneUi';
@@ -22,7 +23,7 @@ import worldStyles from './worldMap.css?inline';
 const Painting = memo(WorldPainting);
 const Rehearsal = lazy(() => import('../sect/SectRtsStage').then(({ SectRtsTutorial }) => ({ default: SectRtsTutorial })));
 const FILTERS: readonly [WorldFilter, string][] = [
-  ['all', '全览'], ['sect', '灵脉战事'], ['school', '名门论道'], ['clones', '分身行迹'],
+  ['all', '全部'], ['sect', '灵脉'], ['school', '名门'], ['clones', '分身'],
 ];
 const reduced = () => document.documentElement.dataset.inkPower === 'still' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function readWorld() {
@@ -44,7 +45,7 @@ function Landmark({ point, dimmed, selected, quiet, choose }: {
     style={{ left: `${point.x / 12}%`, top: `${point.y / 6.6}%` }} onClick={choose}>
     <span className="wm-sign">
       <WorldSeal kind={point.kind} />
-      {point.tone === 'red' && <i className="wm-beacon" aria-hidden="true" />}
+      {point.tone === 'red' && <RedDotBadge />}
     </span>
     <strong>{point.name}</strong>
     {point.tone === 'red' && <span className="wm-state">{point.status}</span>}
@@ -204,9 +205,9 @@ export function WorldScroll({ onBack, onVisit }: WorldScrollProps) {
     <style href="nine-provinces" precedence="scene">{worldStyles}</style>
     <header className="wm-heading">
       <button type="button" className="wm-back" data-world-back="" onClick={onBack}>
-        <ArrowLeft aria-hidden="true" size={18} />归山
+        <ArrowLeft aria-hidden="true" size={18} />返回
       </button>
-      <h2>九州山河图</h2>
+      <h2>山河图</h2>
       <div className="wm-filters" role="group" aria-label="观山河">
         {FILTERS.map(([key, label]) => <button type="button" key={key} data-world-filter={key}
           aria-pressed={key === pick.filter}

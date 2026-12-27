@@ -12,15 +12,15 @@ import { getPowerMode, subscribePower } from '../../utils/powerProfile';
 import { cloudErrorMessage, restoreLocalBackup } from '../../cloud/client';
 import './SaveModal.css';
 
-const pages = [['cloud', '云阁道印'], ['power', '声息与画质'], ['local', '本地玉匣']] as const;
+const pages = [['cloud', '云存档'], ['power', '声音与画质'], ['local', '本地存档']] as const;
 type Page = typeof pages[number][0];
 
 const tracks = [
-  ['ambient', '山河风物', '雨雪 · 江潮'],
-  ['music', '松风丝竹', '古琴 · 清磬'],
-  ['effects', '金石行止', '剑鸣 · 翻卷'],
+  ['ambient', '环境音', '雨雪 · 流水'],
+  ['music', '背景音乐', '古琴 · 仙乐'],
+  ['effects', '操作音效', '点击 · 剑鸣'],
 ] as const;
-const presets = [['all', '清听全开'], ['effects', '仅留金石'], ['mute', '静默无声']] as const;
+const presets = [['all', '全部开启'], ['effects', '仅留音效'], ['mute', '静音']] as const;
 
 // A mute never overwrites the levels; an all-zero mix never flips the switch.
 // Only an explicit change of the master needs to write the game save.

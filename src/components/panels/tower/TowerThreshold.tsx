@@ -7,6 +7,9 @@ import { DAO_ATTACH_META, effectiveAttachStage, resolveAttachedDao } from '../..
 import { daoTier } from '../../../engine/daoLadderEngine';
 import { towerWorldLimitHint } from '../../../engine/combat/runRules';
 import { useWorldStore as useGameStore } from '../../../store/worldStore';
+import { PowerBadge, RedDotBadge } from '../../gameUi';
+import { battlePower } from '../../../engine/arenaRules';
+import { computeDerivedStats } from '../../../engine/modifierEngine';
 import { useSceneUi } from '../../layout/SceneUi';
 import { washLandscape } from '../../towerInk/landscape';
 import type { Passage } from './approach';
@@ -128,10 +131,11 @@ function Footer({ floor, report, openKit, lobby }: ThresholdProps) {
   const toggle = useGameStore(s => s.toggleTowerAuto);
   return <div className="vt-footer">
     <button type="button" data-tower="milestones" onClick={() => openSheet('combat:milestones')}>
-      <Stamp size={16} aria-hidden="true" />镇妖碑
+      <Stamp size={16} aria-hidden="true" />首通奖励
     </button>
-    {best > imprinted && <button type="button" className="vt-imprint" data-guide="tower-imprint" onClick={imprint}>
-      拓印 {best} 层
+    {best > imprinted && <button type="button" className="vt-imprint" style={{ position: 'relative' }} data-guide="tower-imprint" onClick={imprint}>
+      拓印第 {best} 层
+      <RedDotBadge />
     </button>}
     {requested === floor && <button type="button" data-tower="trust" aria-pressed={trusted === floor}
       onClick={() => trust(floor, trusted !== floor)}>{trusted === floor ? '已托此关' : '托战此关'}</button>}
@@ -163,50 +167,54 @@ export function TowerThreshold(props: ThresholdProps) {
   const attachMeta = attachDao ? DAO_ATTACH_META[attachDao] : null;
   const attachTitle = attachDao && attachMeta ? attachMeta.stages[effectiveAttachStage(attachDao, attachTier) - 1].title : '';
   const show = expanded || guide?.anchor === 'tower-imprint';
-  const heading = floor >= ABYSS_START ? '深渊' : region.gate && !encountered ? '初见' : floor <= best ? '旧地' : region.boss ? '王关' : '前路';
+  const power = useGameStore(s => battlePower(computeDerivedStats(s)));
+  const heading = floor >= ABYSS_START ? '深渊' : region.gate && !encountered ? '初见' : floor <= best ? '已通关' : region.boss ? '首领关' : '下一关';
   return <div className="vt-gate ink-enter" data-tower-floor={floor} data-king={region.boss} data-return={!!report}>
     <TowerSky domain={region.domainId} />
     {report ? <Report {...props} report={report} /> : <>
       <div className="vt-scape">
-        <button type="button" className="vt-place" disabled={first} aria-label={'查看塔图 · ' + region.domain} onClick={() => openSheet('combat:atlas')}>
-          <strong>{region.domain}</strong><i>{heading}</i>
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <button type="button" className="vt-place" disabled={first} aria-label={'查看塔图 · ' + region.domain} onClick={() => openSheet('combat:atlas')}>
+            <strong>{region.domain}</strong><i>{heading}</i>
+          </button>
+          <PowerBadge power={power} compact />
+        </div>
         <button type="button" className="vt-level" disabled={first} data-tower="floor" onClick={() => openSheet('combat:atlas')}>
           <span>第</span><b>{floor}</b><span>层</span>
         </button>
         <div className="vt-foe">
           <strong>{region.enemy}</strong>
-          <span>{region.boss ? (floor === 5 ? '白尖临身时化解，红弧合拢前极闪' : region.phase) :
-            '一气登至第 ' + last + ' 层 · ' + towerRegion(last).enemy}</span>
+          <span>{region.boss ? (floor === 5 ? '白光闪过时格挡，红圈合拢前闪避' : region.phase) :
+            '连闯至第 ' + last + ' 层首领 · ' + towerRegion(last).enemy}</span>
         </div>
-        {momentum > 0 && <span className="vt-credit">乘势 {momentum} 息</span>}
+        {momentum > 0 && <span className="vt-credit">剑势 +{momentum}</span>}
         {familiar && <button type="button" className="vt-shortcut" data-tower="sprint" onClick={sprint}>
-          <Wind size={17} aria-hidden="true" />熟路速行
+          <Wind size={17} aria-hidden="true" />快速扫过
         </button>}
       </div>
       {show && <Discipline plan={plan} />}
       {show && attachMeta && (
         <button type="button" className="vt-dao-pill" data-tower="dao-attach" onClick={openKit}>
           <span>当前附身 · <strong>{attachMeta.shortName} {attachTier}重</strong>【{attachTitle}】</span>
-          <small>点此更换</small>
+          <small>点击切换</small>
         </button>
       )}
       <div className="vt-actions">
         {!first && <button type="button" className="vt-side" data-tower="options" aria-expanded={show}
-          onClick={() => toggle(!expanded)}>{show ? '收起' : '备战'}</button>}
+          onClick={() => toggle(!expanded)}>{show ? '收起' : '配置'}</button>}
         {show && <button type="button" className="vt-side" data-tower="auto" aria-pressed={plan.auto}
           onClick={() => change({...plan, auto: !plan.auto})}>
           {plan.auto ? <Wind size={17} aria-hidden="true" /> : <Hand size={17} aria-hidden="true" />}
-          {plan.auto ? '神识托管' : '本人亲控'}
+          {plan.auto ? '自动战斗' : '手动操作'}
         </button>}
-        <button type="button" className="vt-enter" data-guide={guide?.anchor === 'abyss-enter' ? 'abyss-enter' : 'tower-enter'}
+        <button type="button" className="vt-enter afk-btn-gem" data-guide={guide?.anchor === 'abyss-enter' ? 'abyss-enter' : 'tower-enter'}
           onClick={() => start(floor)}>
-          <Swords size={17} aria-hidden="true" />
-          <span>{floor <= best ? '再战此关' : floor === 1 ? '进入锁妖塔' : floor === ABYSS_START ? '踏入深渊' : '登第 ' + floor + ' 层'}
-            <small>{first ? '' : plan.auto ? '托管' : '亲控'}</small><Dose floor={floor} /></span>
+          <Swords size={18} aria-hidden="true" />
+          <span>{floor <= best ? '再次挑战' : floor === 1 ? '挑战锁妖塔' : floor === ABYSS_START ? '挑战深渊' : '挑战第 ' + floor + ' 层'}
+            <small>{first ? '' : plan.auto ? '自动' : '手动'}</small><Dose floor={floor} /></span>
         </button>
         {show && <button type="button" className="vt-side" data-tower="prepare" onClick={openKit}>
-          <ScrollText size={17} aria-hidden="true" />调装
+          <ScrollText size={17} aria-hidden="true" />换装
         </button>}
       </div>
       {best >= limit && <span className="vt-limit">此境已至顶层</span>}

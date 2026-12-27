@@ -15,6 +15,7 @@ import { formatNumber } from '../../utils/format';
 import { GateProgress } from '../layout/GoalCompass';
 import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import { RedDotBadge } from '../gameUi';
 import { prepareSky } from '../modals/AscensionModal';
 import { SkyGate } from './prestige/SkyPainting';
 import { InkSheet } from '../modals/InkSheet';
@@ -102,9 +103,10 @@ export function AscensionScene({ onReturn, onRebirth }: { onReturn: () => void; 
           <h3>{immortal ? immortalRankName(state.immortalRank) : mayAscend ? '九霄仙门' : '上界纪元'}</h3>
           <p>{line}</p>
           {ascended && <p>仙源 {formatNumber(state.immortalSource)}</p>}
-          <button type="button" className="ink-primary" data-sky-enter=""
+          <button type="button" style={{ position: 'relative' }} className="afk-btn-gem" data-sky-enter=""
             onClick={() => openSheet(challenge ? 'shell:rank-duel' : destination)}>
-            {immortal ? challenge ? '叩仙阶' : '查看上界仙阶' : mayAscend ? '叩仙门' : '查看上界天赋'}
+            {immortal ? challenge ? '挑战下一仙阶' : '查看上界仙阶' : mayAscend ? '叩问仙门 · 准备飞升' : '查看上界天赋'}
+            <RedDotBadge show={!!(challenge || (mayAscend && ready))} />
           </button>
         </div>
       </div>

@@ -1,15 +1,15 @@
 /* A native, full-bleed stage: no sampling or blurring whatever is behind it.
    The shell, script and cast are siblings. The caption never covers a face. */
 .ink-avg {
-  --avg-script:"Kaiti SC","STKaiti","KaiTi",var(--font-display);
-  --avg-gold:#ebca91; --avg-cool:#b3d3c9; --avg-mist:#548784;
+  --avg-script:var(--font-ui);
+  --avg-gold:#ffe092; --avg-cool:#9ef0d8; --avg-mist:#7a5638;
   --avg-pad:max(5vw,env(safe-area-inset-left),env(safe-area-inset-right));
   position:fixed; inset:0; margin:0; padding:0; border:0; overflow:clip;
   width:100%; height:100vh; height:100dvh; max-width:none; max-height:none;
-  background:#081519; color:#f2ebd7; font:500 1rem/1.7 var(--font-display);
+  background:#221912; color:#fff5e0; font:600 1rem/1.65 var(--font-ui);
   isolation:isolate; overflow-wrap:anywhere; line-break:strict;
 }
-.ink-avg::backdrop { background:#070f13; }
+.ink-avg::backdrop { background:rgba(20, 14, 9, 0.85); }
 .ink-avg[data-mood=rain] { --avg-mist:#487995; --avg-cool:#b0cada; }
 .ink-avg[data-mood=lantern] { --avg-mist:#926440; --avg-cool:#f2d3ab; }
 .ink-avg[data-mood=snow] { --avg-mist:#6f8299; --avg-cool:#c4d5e5; }
@@ -169,33 +169,33 @@
 /* The speaking rail reserves its lines even before a glyph emerges. */
 .ink-avg-caption {
   grid-area:3/1; position:relative; min-height:0; z-index:2;
-  padding:.42rem var(--avg-pad) calc(1.1rem + env(safe-area-inset-bottom));
-  background:linear-gradient(to bottom,#061318c4,#081618f7 58%,#081516);
+  padding:.55rem var(--avg-pad) calc(1.1rem + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(54,36,22,0.94),rgba(36,23,14,0.98));
+  border-top:2px solid #d7a857;
 }
 .ink-avg-caption::before {
-  content:""; pointer-events:none; position:absolute; inset:0 0 auto; height:1px;
-  background:linear-gradient(90deg,transparent 1%,#c69e5b87 24%,#f1d4a482 36%,#c69e5b70 65%,transparent 99%);
+  content:none;
 }
 .ink-avg-caption::after {
-  content:""; pointer-events:none; position:absolute; inset:0 0 auto; height:5rem; transform:translateY(-100%);
-  background:linear-gradient(transparent,#06131871);
+  content:""; pointer-events:none; position:absolute; inset:0 0 auto; height:4rem; transform:translateY(-100%);
+  background:linear-gradient(transparent,rgba(32,20,11,0.55));
 }
 .ink-avg .ink-avg-read {
   width:min(100%,62rem); display:block; margin-inline:auto; text-align:start;
-  min-height:clamp(10rem,22dvh,14rem); max-height:36dvh; line-height:1.7; padding:1.05rem .55rem 1.8rem;
+  min-height:clamp(8.5rem,18dvh,12rem); max-height:34dvh; line-height:1.65; padding:.85rem .55rem 1.5rem;
   align-content:start;
 }
-.ink-avg-plaque { display:flex; align-items:baseline; gap:1.05rem; padding-bottom:.72rem; color:var(--avg-gold); }
-.ink-avg-plaque b { display:inline-block; font:600 1.42rem/1.45 var(--avg-script); letter-spacing:.15em; }
-.ink-avg-plaque[data-voice=false] b { color:var(--avg-cool); font-size:1.1rem; font-weight:500; }
+.ink-avg-plaque { display:flex; align-items:baseline; gap:.8rem; padding-bottom:.52rem; color:var(--avg-gold); }
+.ink-avg-plaque b { display:inline-block; font:800 1.24rem/1.3 var(--font-ui); letter-spacing:.04em; text-shadow:0 2px 0 #1f1106; }
+.ink-avg-plaque[data-voice=false] b { color:var(--avg-cool); font-size:1.05rem; font-weight:700; }
 .ink-avg-plaque b::before {
-  content:""; display:inline-block; width:.42rem; height:.42rem; margin:0 .78rem .19rem .1rem;
+  content:""; display:inline-block; width:.42rem; height:.42rem; margin:0 .55rem .14rem .1rem;
   transform:rotate(45deg); background:currentColor;
 }
-.ink-avg-plaque small { color:#b5bcae; letter-spacing:.13em; font-size:.9rem; }
+.ink-avg-plaque small { color:#e0cba4; letter-spacing:.04em; font-size:.86rem; font-weight:700; }
 .ink-avg-line {
-  display:block; color:#f7f0dc; font:500 clamp(1.16rem,1.65vw,1.48rem)/1.95 var(--font-display);
-  white-space:pre-wrap; letter-spacing:.08em; line-break:strict; overflow-wrap:anywhere; text-wrap:pretty;
+  display:block; color:#fff7e6; font:600 clamp(1.04rem,1.5vw,1.26rem)/1.75 var(--font-ui);
+  white-space:pre-wrap; letter-spacing:.02em; line-break:strict; overflow-wrap:anywhere; text-wrap:pretty;
 }
 .ink-avg-speech { position:absolute; overflow:hidden; white-space:nowrap; width:1px; height:1px; clip-path:inset(50%); }
 .ink-avg-cue {
@@ -224,22 +224,23 @@
 }
 .ink-avg-tickets { display:grid; gap:.82rem; }
 .ink-avg-tickets button {
-  position:relative; text-align:start; width:100%; padding:.7rem 1.26rem .75rem 1.65rem;
-  border-block:1px solid #ccac7499; border-inline-start:2px solid #e3c89c;
-  background:linear-gradient(105deg,#11292cf5 8%,#09161af5 81%,#101e22ea);
-  color:#e2dfcc; font:500 .96rem/1.58 var(--font-display); letter-spacing:.035em;
-  transition:background-color .24s,border-color .24s;
+  position:relative; text-align:start; width:100%; padding:.78rem 1.15rem .78rem 1.45rem;
+  border:2px solid #a87434; border-radius:13px;
+  background:linear-gradient(180deg,#fbf3df 0%,#eedbb6 100%);
+  color:#2f2014; font:600 .94rem/1.5 var(--font-ui); letter-spacing:.01em;
+  box-shadow:0 4px 0 #5b3714, 0 8px 20px rgba(0,0,0,0.42);
+  transition:transform .12s,filter .18s;
 }
 .ink-avg-tickets button::before {
-  content:""; position:absolute; left:.62rem; top:1.45rem; width:.33rem; height:.33rem;
-  border:1px solid #d7b981; rotate:45deg;
+  content:""; position:absolute; left:.56rem; top:1.18rem; width:.4rem; height:.4rem;
+  border-radius:50%; background:#c88322;
 }
-.ink-avg-tickets button:hover:not(:disabled) { border-color:#ffe5a1; background:#203e3c; }
+.ink-avg-tickets button:hover:not(:disabled) { filter:brightness(1.04); }
 .ink-avg-tickets :is(b,span,em,small) { display:block; }
-.ink-avg-tickets b { font-size:1.12rem; font-weight:550; color:var(--avg-gold); letter-spacing:.12em; }
-.ink-avg-tickets span { margin-top:.12rem; }
-.ink-avg-tickets small { margin-top:.22rem; font-size:.91rem; color:#b4dfcb; }
-.ink-avg-tickets em { color:#cebca0; font-style:normal; font-size:.91rem; }
+.ink-avg-tickets b { font-size:1.05rem; font-weight:800; color:#4f2806; letter-spacing:.02em; }
+.ink-avg-tickets span { margin-top:.15rem; color:#4e3925; }
+.ink-avg-tickets small { margin-top:.22rem; font-size:.86rem; font-weight:700; color:#186c4d; }
+.ink-avg-tickets em { color:#9c2c20; font-style:normal; font-size:.86rem; font-weight:700; }
 .ink-avg-tickets button:disabled { color:#b3bcb8; background:#101b1df0; border-color:#7a8786; }
 .ink-avg-tickets button:disabled b { color:#c3c9bd; }
 .ink-avg-tickets button:disabled::before { background:#7a8786; border-color:#7a8786; }

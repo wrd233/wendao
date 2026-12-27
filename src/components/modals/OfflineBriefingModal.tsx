@@ -100,7 +100,7 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
   const markPosition = Math.max(12, Math.min(100, (100 / deltaScale) * 100));
 
   return (
-    <InkSheet id="shell:offline" title="出关简报" eyebrow={journal.duration?.elapsed == null ? '闭关' : '离开了 '+duration} onClose={closeReceipt}>
+    <InkSheet id="shell:offline" title="离线收益" eyebrow={journal.duration?.elapsed == null ? '挂机收益' : '离线了 '+duration} onClose={closeReceipt}>
       <div className="return-briefing mountain-letter">
         <section className="letter-landscape" aria-label="闭关所得">
           <svg viewBox="0 0 340 100" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
@@ -144,8 +144,8 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
             </div>
           )}
           <div className="letter-actions">
-            <button type="button" className="ink-primary return-main" style={{gridColumn:'1/-1'}} onClick={resume}>
-              {primary && primary.status!=='complete' ? destination(primary) : '合卷归山'} <ArrowUpRight size={16} aria-hidden="true" />
+            <button type="button" className="afk-btn-gem return-main" style={{gridColumn:'1/-1'}} onClick={resume}>
+              {primary && primary.status!=='complete' ? destination(primary) : '收下奖励'} <ArrowUpRight size={16} aria-hidden="true" />
             </button>
           </div>
         </section>

@@ -35,6 +35,7 @@ import type { StatId } from '../../types/modifiers';
 import { formatNumber } from '../../utils/format';
 import { horizontalWheelRef } from '../layout/horizontalWheelRef';
 import { SceneFrame, useViewSelection, useSceneUi } from '../layout/SceneUi';
+import { RedDotBadge } from '../gameUi';
 import { InkSheet } from '../modals/InkSheet';
 import { archetypeTones, herbGlyph, relicGlyph, type GlyphSpec } from '../visuals/InkGlyph';
 import { ItemTile, RANK_NAMES, SheetItem } from '../visuals/ItemTile';
@@ -278,11 +279,13 @@ export function CodexPanel() {
           )}
           <button
             type="button"
+            style={{ position: 'relative' }}
             className={`ink-action ${claimableMilestones > 0 ? 'glow-jade-action' : ''}`}
             onClick={() => openSheet('codex:milestones')}
           >
             <Award size={14} aria-hidden="true" />
-            里程碑{claimableMilestones > 0 ? ` (${claimableMilestones})` : ''}
+            里程碑
+            <RedDotBadge count={claimableMilestones} show={claimableMilestones > 0} />
           </button>
           <button type="button" className="ink-action" onClick={() => openSheet('codex:synergies')}>
             <Link2 size={14} aria-hidden="true" />羁绊 {synergies}/{CODEX_SYNERGIES.length}
@@ -295,15 +298,15 @@ export function CodexPanel() {
     >
       <div className="codex-stage" data-guide="codex-collection">
         <div className="codex-topbar">
-          <div className="codex-mode-bar" role="tablist" aria-label="仙录分页">
+          <div className="codex-mode-bar" role="tablist" aria-label="图鉴分页">
             <button type="button" role="tab" className="codex-mode-pill" aria-selected={mode === 'encyclopedia'} onClick={() => setMode('encyclopedia')}>
-              万象图鉴
+              图鉴收集
             </button>
             {curioRackUnlocked(state) && <button type="button" role="tab" className="codex-mode-pill" aria-selected={mode === 'cabinet'} onClick={() => setMode('cabinet')}>
-              洞天博古架 <small className="num-tabular">{state.equippedCurios.length}/{rackLimit}</small>
+              奇珍架 <small className="num-tabular">{state.equippedCurios.length}/{rackLimit}</small>
             </button>}
             {curioSynthesisUnlocked(state) && <button type="button" role="tab" className="codex-mode-pill" aria-selected={mode === 'synthesis'} onClick={() => setMode('synthesis')}>
-              <Flame size={13} aria-hidden="true" />奇珍合炼
+              <Flame size={13} aria-hidden="true" />奇珍合成
             </button>}
           </div>
 

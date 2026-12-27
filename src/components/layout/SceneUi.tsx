@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, createContext, useContext, type ReactNode } from 'react';
-import { ReturnMountainIcon } from '../visuals/GameIcons';
+import { InfoExclaimIcon, ReturnMountainIcon } from '../visuals/GameIcons';
 import { isSceneIntroId } from '../../data/systems';
 import { SINGULARITIES } from '../../data/singularities';
 import type { QuestRoute } from '../../engine/questEngine';
@@ -77,8 +77,8 @@ function SceneBackdrop({ variant }: { variant: SystemId | 'ascension' }) {
 function ReturnHome({ onBack }: { onBack: () => void }) {
   return (
     <button type="button" className="scene-back-btn" onClick={onBack} aria-label="返回仙山全景画卷">
-      <ReturnMountainIcon size={16} />
-      <span>归山</span>
+      <ReturnMountainIcon size={17} />
+      <span>返回</span>
     </button>
   );
 }
@@ -148,7 +148,7 @@ export function SceneFrame({ variant, title, status, children, tools, onBack, on
               aria-label={`查看${title}玩法速查`}
               title="玩法速查"
             >
-              <span aria-hidden="true">?</span>
+              <InfoExclaimIcon size={18} />
             </button>
           )}
         </div>

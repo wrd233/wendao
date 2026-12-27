@@ -1,4 +1,5 @@
 import { CuratedStarIcon, RefreshWheelIcon, SpiritStoneIcon } from '../../visuals/GameIcons';
+import { RedDotBadge } from '../../gameUi';
 import { emitJuiceFly } from '../../gameUi/GameJuice';
 import { inkSynth } from '../../../audio/inkSynth';
 import { BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_COUNT, CURIO_RESERVATIONS, ODDITY_SLOT_INDEX, TECHNIQUE_SCROLLS_REQUIRED, type BazaarProduct } from '../../../data/bazaar';
@@ -135,8 +136,8 @@ export function CommonMarket() {
               <img src="/art/portraits/lantern-keeper.webp" alt="" loading="lazy" />
             </div>
             <div className="market-keeper-copy">
-              <strong aria-live="polite">掌灯仙商 · 留货 <CraftCueText kind="number">{locked}/{limit}</CraftCueText></strong>
-              <p>{oddity && !oddity.sold ? '今日柜上有稀世奇货，手慢无踪。' : '点物细看验明成色，心仪可先落印留宝。'}</p>
+              <strong aria-live="polite">仙坊掌柜 · 已锁货 <CraftCueText kind="number">{locked}/{limit}</CraftCueText></strong>
+              <p>{oddity && !oddity.sold ? '今天货架刷出了稀有奇货，钱不够可以先点小锁留住！' : '点商品查看效果与价格，喜欢的可以先点小锁留货。'}</p>
             </div>
             <WishSeal />
           </header>
@@ -172,7 +173,7 @@ export function CommonMarket() {
                       <strong>{name}</strong>
                       <small><CraftCueText kind={effect.startsWith('丹毒') || masked ? 'risk' : 'benefit'}>{effect}</CraftCueText></small>
                     </span>
-                    {slot.sold ? <span className="hall-stamp">已入囊</span> :
+                    {slot.sold ? <span className="hall-stamp">已售罄</span> :
                       <span className="hall-price num-tabular" data-short={short}>
                         {slot.discount > 0 && <em>{discount}折</em>}
                         <SpiritStoneMark /><CraftCueText kind="number">{formatNumber(slot.price)}</CraftCueText>
@@ -191,10 +192,11 @@ export function CommonMarket() {
             })}
           </div>
           <footer className="hall-dock">
-            <button type="button" data-market-reroll="stones" className="ink-primary"
+            <button type="button" style={{ position: 'relative' }} data-market-reroll="stones" className={stoneRerollCost === 0 ? 'afk-btn-gem' : 'ink-primary'}
               disabled={allLocked || state.spiritStones < stoneRerollCost} onClick={() => reroll('stones')}>
-              <RefreshWheelIcon size={16} />{stoneRerollCost > 0 ? `灵石刷新 · ${formatNumber(stoneRerollCost)}`
+              <RefreshWheelIcon size={16} />{stoneRerollCost > 0 ? `刷新货架 · ${formatNumber(stoneRerollCost)} 石`
                 : bazaar.freeRerolls > 1 ? `免费刷新 ×${bazaar.freeRerolls}` : '免费刷新'}
+              <RedDotBadge show={stoneRerollCost === 0 && !allLocked} />
             </button>
             {spiritRerollCost > 0 && (
               <button type="button" data-market-reroll="spirit" className="ink-action"

@@ -11,7 +11,7 @@ import { useWorldStore } from '../../store/worldStore';
 import * as api from '../../store/natalCraft';
 import { inkSynth } from '../../audio/inkSynth';
 import { formatNumber } from '../../utils/format';
-import { ActionForgeButton, JadePopover } from '../gameUi';
+import { ActionForgeButton, JadePopover, RedDotBadge } from '../gameUi';
 import { ItemMark } from '../ItemMark';
 import { SceneFrame } from '../layout/SceneUi';
 import { bodyTrait } from '../relic/Smith';
@@ -130,12 +130,14 @@ export function ForgeHallPanel() {
             <button
               type="button"
               role="tab"
+              style={{ position: 'relative' }}
               aria-selected={tab === 'dissolve'}
               aria-pressed={tab === 'dissolve'}
               onClick={() => setTab('dissolve')}
             >
               <Flame size={14} aria-hidden="true" />
-              炼魄
+              分解换器魄
+              <RedDotBadge count={minorRelics.length} show={minorRelics.length > 0} />
             </button>
             <button
               type="button"
@@ -145,7 +147,7 @@ export function ForgeHallPanel() {
               onClick={() => setTab('smith')}
             >
               <Hammer size={14} aria-hidden="true" />
-              铸兵
+              锻造新兵
             </button>
           </div>
           {note && (
@@ -199,12 +201,13 @@ export function ForgeHallPanel() {
                   </p>
                   <div className="ui-bar">
                     <ActionForgeButton
-                      tone="gold"
+                      tone="gem"
                       disabled={minorRelics.length === 0}
-                      cost={minorRelics.length > 0 ? `+${formatNumber(minorEssence)} 器魄` : undefined}
+                      redDot={minorRelics.length > 0}
+                      cost={minorRelics.length > 0 ? `立得 +${formatNumber(minorEssence)} 器魄` : undefined}
                       onClick={dissolveAllMinor}
                     >
-                      一键炼魄
+                      一键分解
                     </ActionForgeButton>
                   </div>
                 </div>

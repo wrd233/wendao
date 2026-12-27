@@ -13,6 +13,7 @@ import { formatNumber } from '../../utils/format';
 import { RichRuleText } from '../glossary/RichRuleText';
 import { GlossaryButton } from '../glossary/GlossaryButton';
 import { SceneFrame, useSceneUi, useViewSelection } from '../layout/SceneUi';
+import { RedDotBadge } from '../gameUi';
 import { DaoGate } from '../layout/SingularityEntry';
 import { InkSheet } from '../modals/InkSheet';
 import { LawSky } from './star/lawsSky';
@@ -146,12 +147,15 @@ export function LawsPanel() {
     if (changed && (view.learned || view.free)) closeSheet();
   }
 
-  return <SceneFrame variant="laws" title="法则星穹" status={<span className="law-essence">
-    <Gem size={14} aria-hidden="true" />道韵 <RichRuleText tone="number">{formatNumber(state.daoEssence)}</RichRuleText>
-  </span>} tools={<>
+  return <SceneFrame variant="laws" title="天道法则" status={<>
+    <span className="ink-tag num-tabular">已装 {equipped.length}/{capacity}</span>
+    <span className="law-essence">
+      <Gem size={14} aria-hidden="true" />道韵 <RichRuleText tone="number">{formatNumber(state.daoEssence)}</RichRuleText>
+    </span>
+  </>} tools={<>
     {state.talents && <button type="button" className="ink-action" data-law-back onClick={() => navigateTo('talents')}>回问道星盘</button>}
     <button type="button" className="ink-action" onClick={() => openSheet('laws:income')}>
-      <Orbit size={15} aria-hidden="true" />道韵来处
+      <Orbit size={15} aria-hidden="true" />获取道韵
     </button>
   </>}>
     <div className="law-stage">
@@ -171,8 +175,9 @@ export function LawsPanel() {
             {!view.free && ' · 满席，学后可替换'}
           </p>}
         </div>
-        <button type="button" data-law-open={law.id} className="ink-primary" onClick={() => open(law)}>
-          {openLabel(view)}<span aria-hidden="true">　›</span>
+        <button type="button" style={{ position: 'relative' }} data-law-open={law.id} className="afk-btn-gem" onClick={() => open(law)}>
+          {openLabel(view)}<span aria-hidden="true"> ›</span>
+          <RedDotBadge show={view.mode === 'learn' && view.free} />
         </button>
       </section>
     </div>

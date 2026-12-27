@@ -78,7 +78,7 @@ export function VictoryLootTray({
           归山
         </ActionForgeButton>
         {next && (
-          <ActionForgeButton data-tower="next" onClick={next}>
+          <ActionForgeButton tone="gem" data-tower="next" onClick={next}>
             {nextLabel}
           </ActionForgeButton>
         )}

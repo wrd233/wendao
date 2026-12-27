@@ -4,22 +4,29 @@ import { InkDialog } from '../modals/InkDialog';
 import { LaterDock } from '../hub/LaterDock';
 import { createInitialState } from '../../engine/saveEngine';
 import { AmbientMotes, emitJuiceFly, emitPowerBanner, GameJuiceLayer } from './GameJuice';
+import { ActionForgeButton, HandCoach, PowerBadge, RedDotBadge } from './index';
+import { ItemMark } from '../ItemMark';
 import {
   BagIcon,
   BreakthroughBoltIcon,
+  CategoryArtworkIcon,
   CaveIcon,
   ChronicleBookIcon,
   CofferChestIcon,
   CompassSealIcon,
   CuratedStarIcon,
   DispatchSlipIcon,
+  InfoExclaimIcon,
+  LockBadgeIcon,
   MountainGateIcon,
+  PowerFistIcon,
   QiOrbIcon,
   RefreshWheelIcon,
   RetreatSealIcon,
   ReturnMountainIcon,
   ScrollMapIcon,
   SpiritStoneIcon,
+  StoryBookIcon,
   SwordIcon,
   TemperFlameIcon,
   TimeDewIcon,
@@ -101,5 +108,34 @@ describe('mobile-game craft primitives', () => {
     expect(html).toContain('藏剑阁');
     expect(html).toContain('洞府');
     expect(html).toContain('class="game-icon"');
+  });
+
+  it('AFK storybook primitives render PowerBadge, RedDotBadge, HandCoach, gem button, and SVG fallback marks', () => {
+    const html = render(
+      <>
+        <PowerBadge power={1604} />
+        <RedDotBadge count={3} />
+        <RedDotBadge show />
+        <HandCoach tip="点这里" />
+        <ActionForgeButton tone="gem" redDot>
+          挑战首领
+        </ActionForgeButton>
+        <ItemMark kind="star-core" id="core_sword_intent" size={42} />
+        <ItemMark kind="spirit-fire" id="azure_lotus" size={42} />
+        <CategoryArtworkIcon kind="curio" />
+        <PowerFistIcon />
+        <StoryBookIcon />
+        <LockBadgeIcon />
+        <InfoExclaimIcon />
+      </>,
+    );
+    expect(html).toContain('afk-power-badge');
+    expect(html).toContain('1,604');
+    expect(html).toContain('afk-red-dot');
+    expect(html).toContain('afk-hand-coach');
+    expect(html).toContain('data-tone="gem"');
+    expect(html).toContain('afk-item-fallback');
+    expect(html).not.toContain('>剑</span>');
+    expect(html).not.toContain('>青</span>');
   });
 });

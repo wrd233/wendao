@@ -110,7 +110,7 @@ export function AnnalsHallPanel() {
               onClick={() => setTab('history')}
             >
               <BookOpen size={14} aria-hidden="true" />
-              前尘履历
+              兵器履历
             </button>
             <button
               type="button"
@@ -120,7 +120,7 @@ export function AnnalsHallPanel() {
               onClick={() => setTab('contract')}
             >
               <Flame size={14} aria-hidden="true" />
-              本命立契
+              本命绑定
             </button>
             <button
               type="button"
@@ -130,7 +130,7 @@ export function AnnalsHallPanel() {
               onClick={() => setTab('heirloom')}
             >
               <Shield size={14} aria-hidden="true" />
-              传家器谱
+              锁定传承
             </button>
           </div>
           {note && (

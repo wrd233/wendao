@@ -1,4 +1,5 @@
 import {ActionForgeButton,JadeReading,VictoryLootTray,type LootSlot} from '../../gameUi';
+import { formatNumber } from '../../../utils/format';
 import {ItemMark} from '../../ItemMark';
 import {getItemIdentity,type ItemKind} from '../../../engine/itemCatalog';
 import { meetsPathRequirements } from '../../../engine/attentionEngine';
@@ -47,7 +48,8 @@ function spoilsGrid({leg:{receipt}}:Stopped){
     if(delta<=0)continue;
     if(kind==='herb'&&!isResourceSinkUnlocked(liveState,'herb'))continue;
     if(kind==='resource'&&!isResourceSinkUnlocked(liveState,id as Parameters<typeof isResourceSinkUnlocked>[1]))continue;
-    add(kind,id,'+'+delta,receipt.bouts.filter(b=>b.receipt.amounts.some(x=>x.kind===kind&&x.id===id&&x.delta>0)).map(b=>b.floor));
+    const cleanDelta = Math.abs(delta - Math.round(delta)) < 1e-6 ? Math.round(delta) : Math.round(delta * 100) / 100;
+    add(kind,id,'+'+formatNumber(cleanDelta),receipt.bouts.filter(b=>b.receipt.amounts.some(x=>x.kind===kind&&x.id===id&&x.delta>0)).map(b=>b.floor));
   }
   for(const b of receipt.bouts){
     for(const x of b.receipt.collection)if(x.after&&x.kind!=='codex')add(x.kind,x.id,'新',[b.floor]);
@@ -61,8 +63,8 @@ function spoilsGrid({leg:{receipt}}:Stopped){
 
 function timing(step:Stopped,prior?:number){
   const ticks=step.result.ticks;
-  return (ticks/120).toFixed(2)+' 息 · '+(prior===undefined?'本次登塔首次获胜':prior===ticks?'追平本次最佳':
-    (ticks<prior?'刷新纪录 · 快 ':'比本次最佳慢 ')+(Math.abs(ticks-prior)/120).toFixed(2)+' 息');
+  return (ticks/120).toFixed(2)+' 秒 · '+(prior===undefined?'首次通关':prior===ticks?'追平最佳纪录':
+    (ticks<prior?'新纪录 · 快 ':'慢 ')+(Math.abs(ticks-prior)/120).toFixed(2)+' 秒');
 }
 
 function Crossing({ step, suspended, onAdvance, onLobby, prior, blitz }: Props & { step: Stopped }) {
@@ -224,39 +226,39 @@ function DecisionView({ step, prior,limit, onAdvance, onLobby, onExplore, onRetr
       items={spoilsGrid(step)} time={timing(step,prior)} smartAction={smartAction}
       home={()=>{onLobby(null);returnToHub()}}
       next={atTop?ascend?()=>navigateTo('prestige'):undefined:()=>onAdvance('next')}
-      nextLabel={atTop?limit===100?'前往飞升':'前往问境':'再登下层'}
-      notice={atTop?towerWorldLimitHint(limit):'第 '+(floor+1)+' 层 · '+(step.auto?'神识托管':'本人亲控')+(dose?' · 起手用丹 '+dose+' 枚':'')}>
+      nextLabel={atTop?limit===100?'前往飞升':'前往突破':'挑战下一层'}
+      notice={atTop?towerWorldLimitHint(limit):'下层：第 '+(floor+1)+' 层（'+(step.auto?'自动':'手动')+'）'+(dose?' · 耗丹 '+dose+' 枚':'')}>
       <h3>{title}</h3>
       {comparison}
-      <JadeReading title={leg.receipt?.newRelicIds.length?'新器试装与请教':'战后请教'}>
+      <JadeReading title={leg.receipt?.newRelicIds.length?'新装备对比与战报':'战报详情'}>
         <BattleLoot key={leg.bouts} step={comparisonStep} retry={onRetry}/>
       </JadeReading>
-        <p className="tf-feat">{ARTS[setup.form].name} · {artName(setup)}　{leg.bouts > 1 && leg.bouts + ' 战共 '+(leg.ticks / 120).toFixed(2)+' 息'}
+        <p className="tf-feat">{ARTS[setup.form].name} · {artName(setup)}　{leg.bouts > 1 && leg.bouts + ' 战共 '+(leg.ticks / 120).toFixed(2)+' 秒'}
           {leg.doses > 0 && '　用丹 ' + leg.doses + ' 枚'}</p>
 
         {reward.milestone && <button type="button" data-tower="milestones" className="tf-discovery"
           onClick={() => openSheet('combat:milestones')}>
-          <Gem size={16}/>镇妖碑新赏 · {reward.milestone.title}<ChevronRight size={16}/>
+          <Gem size={16}/>领取首通奖 · {reward.milestone.title}<ChevronRight size={16}/>
         </button>}
         {floor === 5 && <button type="button" className="tf-discovery" data-tower="explore" onClick={onExplore}>
-          <Feather size={16}/>{reward.newlyCleared ? '返照潭已开 · 去探幽' : '重访返照潭'}<ChevronRight size={16}/>
+          <Feather size={16}/>{reward.newlyCleared ? '返照潭已开启 · 前往探索' : '重访返照潭'}<ChevronRight size={16}/>
         </button>}
       <div className="tf-choices">
 
           {canImprint && <button type="button" data-guide="tower-imprint" onClick={() => useGameStore.getState().imprintBestWave()}>
-            拓印 {floor} 层
+            拓印第 {floor} 层（提升扫荡）
           </button>}
-          <button type="button" data-tower="rematch" onClick={() => onLobby(floor)}>原敌试招</button>
+          <button type="button" data-tower="rematch" onClick={() => onLobby(floor)}>再打一次</button>
 
-        <button data-tower="lobby" onClick={()=>onLobby(null)}>归塔整备</button>
+        <button data-tower="lobby" onClick={()=>onLobby(null)}>换装整备</button>
       </div>
     </VictoryLootTray> : (
       <div className="ui-loot ui-loot-defeat">
         <header>
-          <strong className="ui-seal">暂退</strong>
+          <strong className="ui-seal">未破</strong>
           <div>
             <span className="ui-loot-floor">第 {floor} 层 · {enemy.name}</span>
-            <small>{enemy.domain} · {artName(setup)} · {step.auto ? '神识托管' : '本人亲控'}</small>
+            <small>{enemy.domain} · {artName(setup)} · {step.auto ? '自动' : '手动'}</small>
           </div>
         </header>
         <div className="ui-loot-scroll" data-local-scroll>

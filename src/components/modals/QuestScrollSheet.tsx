@@ -280,17 +280,17 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
   const showSideTab = !qiPhase || sideQuests.length > 0 || sageList.some((s) => s.unlocked);
   const showDaoTab = !qiPhase || visibleDaos.some((id) => daoTierStatus(state, id).ready);
   const visibleTabs = ([
-    ['now', '当前卷章', true],
-    ['side', '支线历练', showSideTab],
+    ['now', '当前任务', true],
+    ['side', '支线与故事', showSideTab],
     ['dao', '大道阶途', showDaoTab],
-    ['track', '追踪方向', !qiPhase || state.realmIndex >= 1],
+    ['track', '追踪目标', !qiPhase || state.realmIndex >= 1],
   ] as const).filter(([, , show]) => show);
   const activeTab = (tab === 'side' && !showSideTab) || (tab === 'dao' && !showDaoTab) ? 'now' : tab;
 
   return (
-    <InkSheet id="shell:story" title="仙途录">
+    <InkSheet id="shell:story" title="任务与故事">
       {visibleTabs.length > 1 && (
-        <div className="ui-tabs quest-tabs" role="group" aria-label="切换仙途录分卷">
+        <div className="ui-tabs quest-tabs" role="group" aria-label="切换任务分类">
           {visibleTabs.map(([key, label]) =>
             <button key={key} aria-pressed={activeTab === key || (key === 'now' && activeTab === 'main')} onClick={() => setTab(key)}>
               {label}

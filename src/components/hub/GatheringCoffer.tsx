@@ -2,6 +2,7 @@ import './gatheringCoffer.css';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { CuratedStarIcon, TimeDewIcon } from '../visuals/GameIcons';
+import { RedDotBadge } from '../gameUi';
 import { cofferIconAsset, starIconAsset } from '../../data/towerEcology';
 import { emitJuiceFly } from '../gameUi/GameJuice';
 import { inkSynth } from '../../audio/inkSynth';
@@ -136,29 +137,25 @@ export function GatheringCoffer({
         className="coffer-trigger"
         aria-expanded={open}
         aria-controls="gathering-coffer-popover"
-        aria-label={`聚灵宝匣${pendingTotal > 0 ? `，待开 ${pendingTotal} 匣` : smart ? `，建议：${smart.label}` : ''}`}
+        aria-label={`挂机宝箱${pendingTotal > 0 ? `，待开 ${pendingTotal} 个` : smart ? `，建议：${smart.label}` : ''}`}
         onClick={() => setOpen((prev) => !prev)}
       >
         <img src={cofferIconAsset()} className="coffer-art-icon" alt="" aria-hidden="true" />
-        <span className="coffer-name">聚灵宝匣</span>
-        {pendingTotal > 0 ? (
-          <span className="coffer-count num-tabular">{pendingTotal}</span>
-        ) : hasGoldReady ? (
-          <i className="coffer-dot" aria-hidden="true" />
-        ) : null}
+        <span className="coffer-name">挂机宝箱</span>
+        <RedDotBadge count={pendingTotal} show={pendingTotal > 0 || hasGoldReady} />
         <span className="coffer-fill-track" aria-hidden="true">
           <i />
         </span>
       </button>
 
       {open && (
-        <div id="gathering-coffer-popover" className="coffer-popover" role="dialog" aria-label="聚灵宝匣">
+        <div id="gathering-coffer-popover" className="coffer-popover" role="dialog" aria-label="挂机宝箱">
           <div className="coffer-head">
-            <span>聚灵宝匣 · 吐纳收成</span>
+            <span>挂机宝箱 · 自动收益</span>
             <button
               type="button"
               className="coffer-close"
-              aria-label="收起聚灵宝匣"
+              aria-label="收起挂机宝箱"
               onClick={() => {
                 setOpen(false);
                 triggerRef.current?.focus();
@@ -170,18 +167,18 @@ export function GatheringCoffer({
 
           <div className="coffer-rates num-tabular">
             <div>
-              <small>灵气吐纳</small>
+              <small>灵气产出</small>
               <strong>+{formatNumber(qiPerSec)}/秒</strong>
             </div>
             <div>
-              <small>扫荡 / 洞府灵石</small>
-              <strong>{hourlyStones > 0 ? `+${formatNumber(Math.round(hourlyStones))}/时` : '破塔后开启'}</strong>
+              <small>灵石产出</small>
+              <strong>{hourlyStones > 0 ? `+${formatNumber(Math.round(hourlyStones))}/时` : '首破锁妖塔后开启'}</strong>
             </div>
           </div>
 
           {(sessionQi > 0 || sessionStones > 0) && (
             <p className="coffer-session num-tabular">
-              本次守山已聚：
+              本次挂机已收：
               {sessionQi > 0 && <span> +{formatNumber(sessionQi)} 灵气</span>}
               {sessionStones > 0 && <span> +{formatNumber(sessionStones)} 灵石</span>}
             </p>
@@ -197,7 +194,7 @@ export function GatheringCoffer({
               }}
             >
               <img src={starIconAsset('star_talisman')} className="coffer-art-icon" alt="" aria-hidden="true" />
-              <span>启天机择宝匣 · {pendingPicks} 匣待择</span>
+              <span>开启自选宝箱（待选 {pendingPicks} 个）</span>
               <ArrowRight size={14} aria-hidden="true" />
             </button>
           ) : pendingChests > 0 ? (
@@ -210,22 +207,22 @@ export function GatheringCoffer({
               }}
             >
               <img src={cofferIconAsset()} className="coffer-art-icon" alt="" aria-hidden="true" />
-              <span>启长生岁华匣 · {pendingChests} 匣待开</span>
+              <span>开启离线宝箱（待开 {pendingChests} 个）</span>
               <ArrowRight size={14} aria-hidden="true" />
             </button>
           ) : canWarp ? (
             <button type="button" className="coffer-harvest" onClick={handleWarp}>
               <TimeDewIcon size={17} />
-              <span>滴岁月凝露 · 速聚 15 分钟灵资（余 {Math.floor(state.timeDew)}）</span>
+              <span>快速挂机 · 立即领 15 分钟收益（余 {Math.floor(state.timeDew)}）</span>
             </button>
           ) : overflowQi > 0 ? (
             <button type="button" className="coffer-harvest" onClick={handleTemperClick}>
               <CuratedStarIcon size={17} />
-              <span>吸纳 {formatNumber(overflowQi)} 溢灵淬体</span>
+              <span>溢灵淬体（+{formatNumber(overflowQi)} 溢灵涨血量）</span>
             </button>
           ) : (
             <div className="coffer-chest-bar num-tabular">
-              <span>岁华匣蓄灵进度</span>
+              <span>下一宝箱进度</span>
               <strong>{chestPct}%</strong>
               <div className="coffer-bar-rail" aria-hidden="true">
                 <span style={{ width: `${Math.max(4, Math.min(100, chestPct))}%` }} />
@@ -248,7 +245,7 @@ export function GatheringCoffer({
             >
               <span className="coffer-smart-copy">
                 <small>推荐下一步</small>
-                <strong>{smart.label}</strong>
+                <strong>{smart.kind === 'breakthrough' ? '突破条件已齐 · 立即突破' : smart.label}</strong>
               </span>
               <em className="num-tabular">{smart.badge}</em>
               <ArrowRight size={14} aria-hidden="true" />

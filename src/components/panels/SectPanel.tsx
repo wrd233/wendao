@@ -20,6 +20,8 @@ import { daoTier } from '../../engine/daoLadderEngine';
 import { canStartSectTournament } from '../../engine/sectTournamentEngine';
 import type { DuelOpponent } from '../../engine/combat/duelPatterns';
 import { computeDerivedStats } from '../../engine/modifierEngine';
+import { battlePower } from '../../engine/arenaRules';
+import { PowerBadge } from '../gameUi';
 import {
   availableVein,
   canManifestAtVein,
@@ -242,9 +244,10 @@ export function SectPanel() {
       variant="sect"
       title={sect.name ?? '开宗立派'}
       status={<>
+        <PowerBadge power={battlePower(stats)} compact />
         {sect.name && <span className="ink-tag ink-tag-gold"><Flame size={14} aria-hidden="true" />香火 {formatNumber(sect.faith)}</span>}
         {!inviting && <button type="button" className="sect-return-trial" data-sect-tutorial onClick={practice}>
-          {offered || tier > 1 ? '重温演练' : '夺脉演练'}
+          {offered || tier > 1 ? '演练' : '夺脉教学'}
         </button>}
       </>}
       tools={watch && <SectDock tier={tier} disciples={sect.disciples.length} veins={sect.controlledVeins.length} open={openSheet} />}

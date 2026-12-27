@@ -20,7 +20,8 @@ import {
 } from '../../data/meridians';
 import { getRealmByIndex, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
 import { immortalRankName, isGreaterPass, realmStageDisplay } from '../../data/heartDemon';
-import { JadePopover } from '../gameUi';
+import { JadePopover, PowerBadge, RedDotBadge } from '../gameUi';
+import { battlePower } from '../../engine/arenaRules';
 import { computeSixAttributes } from '../../engine/attributeEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { overflowQiAmount } from '../../engine/glossaryCounters';
@@ -523,11 +524,11 @@ export function MeridianPanel({
       title="经脉气海"
       status={
         <>
+          <PowerBadge power={battlePower(stats)} compact />
           <span className="ink-tag num-tabular">
             <Droplets size={13} aria-hidden="true" />
             {formatNumber(state.qi)}
           </span>
-          <span className="ink-tag num-tabular">+{formatNumber(income)}/秒</span>
         </>
       }
       tools={
@@ -625,20 +626,21 @@ export function MeridianPanel({
                 先通{blocker.name}
               </button>
             ) : (
-              <button data-inner-act="unseal" data-guide={target?.id === inspected.id && projected ? guide?.anchor : undefined} disabled={!projected} onClick={openPoint}>
+              <button className={projected ? 'afk-btn-gem' : undefined} style={{ position: 'relative' }} data-inner-act="unseal" data-guide={target?.id === inspected.id && projected ? guide?.anchor : undefined} disabled={!projected} onClick={openPoint}>
                 {alreadyOpen ? inspected.name + '已通' : projected ? (
-                  <>冲开{inspected.name} <RichRuleText tone="cost">−{formatNumber(inspected.qiCost)} 灵气</RichRuleText></>
+                  <>冲开{inspected.name}（耗 {formatNumber(inspected.qiCost)} 灵气）</>
                 ) : (
                   <>{inspected.name} · 还差 <RichRuleText tone="number">{formatNumber(Math.ceil(inspected.qiCost - state.qi))}</RichRuleText> 灵气</>
                 )}
+                <RedDotBadge show={!!projected} />
               </button>
             )}
             <button data-inner-open="map" onClick={() => openSheet('meridian:map')}>
-              {showRoutes ? '经脉 · 行气' : '细看'}<ChevronRight size={14} aria-hidden="true" />
+              {showRoutes ? '路线详情' : '详情'}<ChevronRight size={14} aria-hidden="true" />
             </button>
             {state.realmIndex === 0 && state.bestTowerWave < 2 && unlocked.has('qi_1') && (
               <button data-first-climb onClick={() => onGuide({ system: "combat", anchor: 'tower-enter', hint: '闯过第 2 层' })}>
-                闯塔
+                去打锁妖塔
               </button>
             )}
           </div>
@@ -650,7 +652,7 @@ export function MeridianPanel({
           }}>
             <Moon size={17} aria-hidden="true" />
             绝境六试
-            <small>{cover ? '已过 ' + cover.count + ' / 6' : '首试 · 寒潭初寂'}</small>
+            <small>{cover ? '已过 ' + cover.count + ' / 6' : '试炼挑战'}</small>
           </button>
           <button data-inner-open="journal" aria-label={cover ? `脉修手记，${cover.heart}《${cover.name}》` : '脉修手记'} onClick={() => {
             inkSynth.play({ kind: 'unroll' });
@@ -660,30 +662,34 @@ export function MeridianPanel({
             脉修手记
             {cover && <small>{cover.heart} · 《{cover.name}》</small>}
           </button>
-          {showRoutes && <button onClick={() => openSheet('shell:daobody')}>道体</button>}
+          {showRoutes && <button onClick={() => openSheet('shell:daobody')}>角色</button>}
           {showOverclock && (
-            <button data-inner-open="overclock" onClick={() => openSheet('meridian:overclock')}>
+            <button style={{ position: 'relative' }} data-inner-open="overclock" onClick={() => openSheet('meridian:overclock')}>
               灵纹{overclockLevel > 0 && <small>{overclockLevel} 重</small>}
+              <RedDotBadge show={canOverclock} />
             </button>
           )}
           {showTemper && (
-            <button data-guide="meridian-temper" aria-disabled={!overflowQi} onClick={handleDirectTemper}
+            <button style={{ position: 'relative' }} data-guide="meridian-temper" aria-disabled={!overflowQi} onClick={handleDirectTemper}
               title={overflowQi ? '用多出的 ' + formatNumber(overflowQi) + ' 灵气淬体' : '灵气装满后，多出的能用来淬体'}>
               {rippleAt('temper')}淬体
+              <RedDotBadge show={overflowQi > 0} />
             </button>
           )}
           {nextRealm && (
             <button
+              style={{ position: 'relative' }}
               data-guide="breakthrough"
               title={goal.title}
               data-ready={canBreakthrough}
               data-charge={canBreakthrough ? 'ready' : nearBreakthrough ? 'near' : 'idle'}
               onClick={canBreakthrough && !goal.paths ? () => witness('breakthrough','',onBreakthrough) : overview}
             >
-              {canBreakthrough && goal.minor ? '冲关' : '破境'}
+              {canBreakthrough ? '立即突破' : '破境'}
               <em className="inner-break-badge num-tabular">
-                {canBreakthrough ? '已就绪' : nearBreakthrough ? '蓄势满' : `${qiProgress}%`}
+                {canBreakthrough ? '可突破' : nearBreakthrough ? '即将满' : `${qiProgress}%`}
               </em>
+              <RedDotBadge show={canBreakthrough} />
             </button>
           )}
         </div>

@@ -61,6 +61,7 @@ import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { ArchetypeTag } from '../../types/game';
 import { formatNumber } from '../../utils/format';
 import { SceneFrame, useViewSelection, useSceneUi } from '../layout/SceneUi';
+import { RedDotBadge } from '../gameUi';
 import { InkSheet } from '../modals/InkSheet';
 
 const WISH_OPTIONS: ReadonlyArray<{ value: ArchetypeTag | null; label: string }> = [
@@ -325,11 +326,12 @@ function SkySession() {
       </button>
       {(state.starDust > 0 || dustLevel > 0 || idle.remaining <= 0 || visible.extensions) &&
         <button type="button"
+          style={{ position: 'relative' }}
           className={`ink-action sink-level-btn talent-dust-btn num-tabular ${canUpgradeDust ? 'has-upgrade-dot' : ''}`}
           aria-label={`星辉余悟，第 ${dustLevel} 重，持有 ${state.starDust} 星辉${canUpgradeDust ? '，可升级' : ''}`}
           onClick={() => openSheet('talents:dust')}>
           星辉 <RichRuleText tone="number">{state.starDust}</RichRuleText>
-          {canUpgradeDust && <span className="sink-ready-dot is-violet" aria-hidden="true" />}
+          <RedDotBadge show={canUpgradeDust} />
         </button>}
       <button type="button" className="ink-action talent-preset-btn" onClick={() => openSheet('talents:presets')}
         title="保存星图，选择道心">
@@ -349,19 +351,20 @@ function SkySession() {
     <SceneFrame variant="talents" title="星道 · 问道星盘" status={statusBar} tools={hallTab === 'chart' ? toolsBar : undefined}>
       <div className="star-hall-shell">
         <nav className="star-top-tabs" role="tablist" aria-label="星道模块切换">
-          <button type="button" role="tab" className="star-top-tab" data-star-tab="chart" aria-selected={hallTab === 'chart'} onClick={() => setHallTab('chart')}>
+          <button type="button" role="tab" style={{ position: 'relative' }} className="star-top-tab" data-star-tab="chart" aria-selected={hallTab === 'chart'} onClick={() => setHallTab('chart')}>
             <Compass size={14} aria-hidden />星盘
+            <RedDotBadge count={state.talentPoints} show={state.talentPoints > 0} />
           </button>
-          <button type="button" role="tab" className="star-top-tab" data-star-tab="call" aria-selected={hallTab === 'call'} onClick={() => setHallTab('call')}>
+          <button type="button" role="tab" style={{ position: 'relative' }} className="star-top-tab" data-star-tab="call" aria-selected={hallTab === 'call'} onClick={() => setHallTab('call')}>
             <Star size={14} aria-hidden />请星
-            {callReady && <span className="star-tab-dot" aria-hidden />}
+            <RedDotBadge show={callReady} />
           </button>
-          <button type="button" role="tab" className="star-top-tab" data-star-tab="roster" aria-selected={hallTab === 'roster'} onClick={() => setHallTab('roster')}>
+          <button type="button" role="tab" style={{ position: 'relative' }} className="star-top-tab" data-star-tab="roster" aria-selected={hallTab === 'roster'} onClick={() => setHallTab('roster')}>
             <Users size={14} aria-hidden />护道 {Object.keys(sg.owned).length}/15
-            {rosterReady && <span className="star-tab-dot" aria-hidden />}
+            <RedDotBadge show={rosterReady} />
           </button>
           <button type="button" role="tab" className="star-top-tab" data-star-tab="reflection" aria-selected={hallTab === 'reflection'} onClick={() => setHallTab('reflection')}>
-            <Sparkles size={14} aria-hidden />映星·七重
+            <Sparkles size={14} aria-hidden />映星
           </button>
         </nav>
         <div className="star-hall-body">

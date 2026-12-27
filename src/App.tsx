@@ -182,8 +182,6 @@ function GameApp() {
   });
   const canArrive = inScene && !blocking && !showSave && state.pendingDestinyChoices.length === 0;
   const firstIntro = canArrive ? firstSceneIntro({ activeTab: activeView, sceneIntrosSeen: state.sceneIntrosSeen }) : null;
-  const quietEntry = !!guideRequest || !!sheetRequest || !!openingBeat ||
-    ['meridian','combat','gear','arena','prestige'].includes(activeView);
   const duelKind = !blocking && (sheetRequest === 'shell:rank-duel' ? 'rank' : sheetRequest === 'shell:mirror-duel' ? 'mirror' : sheetRequest === 'shell:rescue-duel' ? 'rescue' : null);
   const closedDaoId = !blocking && sheetRequest?.startsWith('shell:closed-dao:')
     ? sheetRequest.slice('shell:closed-dao:'.length) : null;
@@ -194,8 +192,9 @@ function GameApp() {
   const storyDuelId = !blocking && sheetRequest?.startsWith('shell:story-duel:')
     ? (sheetRequest.slice('shell:story-duel:'.length) as StoryChapterId)
     : null;
-  const autoIntro = (quietEntry ? null : firstIntro) || (canArrive && arriving?.scene === activeView && arriving.epoch === state.saveEpoch
-    ? arriving.scene : null);
+  // 新场景不再全屏弹说明书打断心流；静默记录已访，右上角 (!) 随时可点开查看三步速查。
+  const autoIntro: SceneIntroId | null = canArrive && arriving?.scene === activeView && arriving.epoch === state.saveEpoch
+    ? arriving.scene : null;
   const sheet = autoIntro ? `${autoIntro}:intro` as const
     : !blocking && sheetRequest && (
       sheetRequest.startsWith('shell:') || (inScene && sheetBelongsToScene(sheetRequest, activeView))
@@ -224,6 +223,19 @@ function GameApp() {
       setOpeningBeat(null);
     }
   }, [openingBeat, storyBlocked, state.meditated]);
+
+  // 切换页面时自动收起旧页面的解锁提示横幅，绝不跨场景遮挡按钮。
+  const prevViewRef = useRef(activeView);
+  useEffect(() => {
+    if (prevViewRef.current !== activeView) {
+      prevViewRef.current = activeView;
+      setOpeningBeat((current) => {
+        if (!current) return null;
+        if (current.kind !== 'prologue') useGameStore.getState().markMilestoneBeatSeen(current.beatId);
+        return null;
+      });
+    }
+  }, [activeView]);
 
   // Reset the per-visit Hub story latch when leaving Hub or crossing a fresh milestone.
   useEffect(() => {
@@ -457,9 +469,8 @@ function GameApp() {
 
   useLayoutEffect(() => {
     if (!firstIntro) return;
-    if (!quietEntry) setArriving({ scene: firstIntro, epoch: saveEpoch });
     rememberSceneIntro(firstIntro);
-  }, [firstIntro, rememberSceneIntro, saveEpoch, quietEntry]);
+  }, [firstIntro, rememberSceneIntro, saveEpoch]);
 
   // Esc steps out one level: landmark → map → mountain.
   useEffect(() => {

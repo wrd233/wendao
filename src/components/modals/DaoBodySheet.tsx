@@ -30,7 +30,8 @@ import { CombatLedger } from '../layout/CombatLedger';
 import { useViewSelection, useSceneUi } from '../layout/SceneUi';
 import { SCHOOL_THEME } from '../visuals/schoolTheme';
 import { ATTRIBUTE_META, ATTRIBUTE_ORDER, SixAttrRadar } from '../visuals/SixAttrRadar';
-import { ActionForgeButton, JadePopover, LootGrid, type LootSlot } from '../gameUi';
+import { ActionForgeButton, JadePopover, LootGrid, PowerBadge, type LootSlot } from '../gameUi';
+import { battlePower } from '../../engine/arenaRules';
 import { InkSheet } from './InkSheet';
 
 const ATTRIBUTE_TARGET_SYSTEM: Record<AttributeId, SystemId> = {
@@ -234,18 +235,23 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
     onNavigate(system);
   }
 
+  const combatPower = battlePower(stats);
+
   return (
-    <InkSheet id="shell:daobody" title="行囊与道体" eyebrow={`${realm.name} · 第 ${state.reincarnationCount + 1} 世`} wide>
-      <div className="ui-tabs daobody-tabs" role="group" aria-label="玉简视图">
+    <InkSheet id="shell:daobody" title="背包与角色" eyebrow={`${realm.name} · 第 ${state.reincarnationCount + 1} 世`} wide>
+      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 4 }}>
+        <PowerBadge power={combatPower} />
+      </div>
+      <div className="ui-tabs daobody-tabs" role="group" aria-label="视图切换">
         <button type="button" aria-pressed={view === 'bag'} onClick={() => setView('bag')}>
-          <Backpack size={14} aria-hidden="true" />特产行囊
+          <Backpack size={14} aria-hidden="true" />背包
         </button>
         <button
           type="button"
           aria-pressed={view === 'attributes'}
           onClick={() => setView('attributes')}
         >
-          <Sparkles size={14} aria-hidden="true" />道体六维
+          <Sparkles size={14} aria-hidden="true" />六维属性
         </button>
         <button
           type="button"

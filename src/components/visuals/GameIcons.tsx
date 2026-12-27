@@ -296,3 +296,150 @@ export function RefreshWheelIcon({ size = 17, className, style }: IconProps) {
     </svg>
   );
 }
+
+/** 战力铁拳 · 全局战力锚点 */
+export function PowerFistIcon({ size = 18, className, style }: IconProps) {
+  return (
+    <svg {...base(size, className, style)}>
+      <defs>
+        <linearGradient id="gi-fist" x1="6" y1="4" x2="22" y2="24" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#fff3b0" />
+          <stop offset=".48" stopColor="#f5be41" />
+          <stop offset="1" stopColor="#c47412" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M8.5 11.5V7.8a1.7 1.7 0 0 1 3.4 0v3.2m0-3.8a1.7 1.7 0 0 1 3.4 0v3.8m0-3.2a1.7 1.7 0 0 1 3.4 0v3.7m0-2.1a1.6 1.6 0 0 1 3.2 0v5.6c0 4.5-3.1 7.6-7.6 7.6h-1.8c-4.2 0-7.2-2.6-7.6-6.9l-.4-3.7a1.8 1.8 0 0 1 3.6-.3l.4 2.4"
+        fill="url(#gi-fist)"
+        stroke="#2b1606"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M9.6 15.2h7.6" stroke="#fff7d1" strokeWidth="1.35" strokeLinecap="round" strokeOpacity=".78" />
+    </svg>
+  );
+}
+
+/** 故事书卷 · 独立剧情与传记入口 */
+export function StoryBookIcon({ size = 20, className, style }: IconProps) {
+  return (
+    <svg {...base(size, className, style)}>
+      <path d="M4.5 7.5c2.8-1.4 6.6-1.2 9.5 1 2.9-2.2 6.7-2.4 9.5-1v13.6c-2.8-1.3-6.6-1.1-9.5 1.1-2.9-2.2-6.7-2.4-9.5-1.1Z" fill="#f7ebd0" stroke="#362212" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M14 8.5v13.6" stroke="#9e6d36" strokeWidth="1.4" />
+      <path d="M7.2 11.5h4.2M7.2 14.8h4.2M16.6 11.5h4.2M16.6 14.8h3.5" stroke="#8a5a2b" strokeWidth="1.35" strokeLinecap="round" />
+      <path d="M18.6 6.2v4.6l1.6-1.2 1.6 1.2V6.2Z" fill="#d94235" stroke="#361410" strokeWidth="1" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** 封印金锁 · 未解锁槽位标识 */
+export function LockBadgeIcon({ size = 20, className, style }: IconProps) {
+  return (
+    <svg {...base(size, className, style)}>
+      <path d="M9.5 12.2V9.4a4.5 4.5 0 0 1 9 0v2.8" stroke="#d8b67b" strokeWidth="2.2" strokeLinecap="round" />
+      <rect x="6.5" y="12" width="15" height="11.5" rx="2.6" fill="#7d5830" stroke="#241509" strokeWidth="1.45" />
+      <circle cx="14" cy="17" r="1.8" fill="#ffe7a8" />
+      <path d="M14 18.6v2.1" stroke="#ffe7a8" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** 详情感叹印 · 复杂数据折叠入口 */
+export function InfoExclaimIcon({ size = 18, className, style }: IconProps) {
+  return (
+    <svg {...base(size, className, style)}>
+      <path d="M14 2.8 24.8 14 14 25.2 3.2 14Z" fill="#6d4723" stroke="#f2c873" strokeWidth="1.55" strokeLinejoin="round" />
+      <path d="M14 8.4v6.8" stroke="#fff3cf" strokeWidth="2.3" strokeLinecap="round" />
+      <circle cx="14" cy="19.1" r="1.45" fill="#fff3cf" />
+    </svg>
+  );
+}
+
+/** 战利品与器物兜底精绘图标（彻底消除单字黑框） */
+export function CategoryArtworkIcon({
+  kind,
+  tone = 'gold',
+  size = 38,
+  className,
+}: {
+  kind: 'starCore' | 'curio' | 'spiritFire' | 'blueprint' | 'technique' | 'herb' | 'pill' | 'relic' | 'resource';
+  tone?: 'gold' | 'jade' | 'violet' | 'crimson' | 'cyan';
+  size?: number;
+  className?: string;
+}) {
+  const palette = {
+    gold: { hi: '#fff4be', mid: '#f3be48', lo: '#9e5d14', stroke: '#2c1806' },
+    jade: { hi: '#dffef4', mid: '#4ed7bd', lo: '#1d7569', stroke: '#0c2925' },
+    violet: { hi: '#f4e3ff', mid: '#b67ef7', lo: '#61329e', stroke: '#1f0d36' },
+    crimson: { hi: '#ffe0d4', mid: '#ef6b55', lo: '#9e261b', stroke: '#330c09' },
+    cyan: { hi: '#e0fbff', mid: '#48d3f2', lo: '#146f94', stroke: '#082536' },
+  }[tone];
+
+  return (
+    <svg {...base(size, className)}>
+      {kind === 'starCore' && (
+        <>
+          <circle cx="14" cy="14" r="9.8" fill={palette.lo} stroke={palette.stroke} strokeWidth="1.5" />
+          <path d="M14 4.2 16.8 11.2 23.8 14 16.8 16.8 14 23.8 11.2 16.8 4.2 14 11.2 11.2Z" fill={palette.mid} stroke={palette.stroke} strokeWidth="1.25" strokeLinejoin="round" />
+          <circle cx="14" cy="14" r="3" fill={palette.hi} />
+        </>
+      )}
+      {kind === 'curio' && (
+        <>
+          <rect x="6" y="4.5" width="16" height="19" rx="2.8" fill={palette.lo} stroke={palette.stroke} strokeWidth="1.5" />
+          <rect x="8.5" y="7" width="11" height="14" rx="1.6" fill={palette.mid} stroke={palette.stroke} strokeWidth="1.15" />
+          <path d="M11 10.5h6M11 14h6M11 17.5h4" stroke={palette.hi} strokeWidth="1.5" strokeLinecap="round" />
+          <circle cx="18.5" cy="7.5" r="2.2" fill="#f7d374" stroke={palette.stroke} strokeWidth="1" />
+        </>
+      )}
+      {kind === 'spiritFire' && (
+        <>
+          <path d="M14.5 3.2c2.2 4.3 7.3 6.8 7.3 12.6a7.8 7.8 0 1 1-15.6 0c0-3.4 2-6.1 4.1-8.2.2 2.3 1.2 3.5 2.5 3.9-.3-3.1.2-6 1.7-8.3Z" fill={palette.mid} stroke={palette.stroke} strokeWidth="1.45" strokeLinejoin="round" />
+          <path d="M14.2 11.4c1.4 2.3 3.6 3.7 3.6 6.4a3.8 3.8 0 1 1-7.6 0c0-2.1 1.5-3.9 4-6.4Z" fill={palette.hi} />
+        </>
+      )}
+      {kind === 'blueprint' && (
+        <>
+          <rect x="5" y="6.2" width="18" height="15.6" rx="2.2" fill={palette.lo} stroke={palette.stroke} strokeWidth="1.45" />
+          <path d="M8.5 18.2 14 9.5l5.5 8.7Z" fill="none" stroke={palette.hi} strokeWidth="1.6" strokeLinejoin="round" />
+          <circle cx="14" cy="15.2" r="2.1" fill={palette.mid} />
+        </>
+      )}
+      {kind === 'technique' && (
+        <>
+          <rect x="6" y="4" width="16" height="20" rx="2.6" fill={palette.lo} stroke={palette.stroke} strokeWidth="1.5" />
+          <path d="M10 4.5v19" stroke={palette.hi} strokeWidth="1.3" strokeOpacity=".75" />
+          <path d="M13 9.5h6M13 14h6M13 18.5h4.5" stroke={palette.mid} strokeWidth="1.65" strokeLinecap="round" />
+        </>
+      )}
+      {kind === 'herb' && (
+        <>
+          <path d="M14 24V12" stroke={palette.stroke} strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M14 17c-5.5-.3-8.5-3.5-8.5-8.5 5 0 8.2 2.9 8.5 8.5Z" fill={palette.mid} stroke={palette.stroke} strokeWidth="1.35" strokeLinejoin="round" />
+          <path d="M14 14.5c5.2-.3 8.2-3.4 8.2-8.2-4.8 0-7.9 2.8-8.2 8.2Z" fill={palette.hi} stroke={palette.stroke} strokeWidth="1.35" strokeLinejoin="round" />
+        </>
+      )}
+      {kind === 'pill' && (
+        <>
+          <circle cx="14" cy="14" r="8.8" fill={palette.mid} stroke={palette.stroke} strokeWidth="1.5" />
+          <path d="M9.6 11.4c1.4-2.5 4.8-3.4 7.3-1.8" stroke={palette.hi} strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="17.8" cy="17.6" r="1.5" fill={palette.lo} />
+        </>
+      )}
+      {kind === 'relic' && (
+        <>
+          <path d="M22 4.5 21 10.2 12 19.2 8.8 16 17.8 7Z" fill={palette.hi} stroke={palette.stroke} strokeWidth="1.4" strokeLinejoin="round" />
+          <path d="M6.5 13.8 14.2 21.5 12.6 23.1 4.9 15.4Z" fill={palette.mid} stroke={palette.stroke} strokeWidth="1.35" strokeLinejoin="round" />
+          <path d="M8.6 19.4 5.2 22.8" stroke={palette.lo} strokeWidth="2.6" strokeLinecap="round" />
+        </>
+      )}
+      {kind === 'resource' && (
+        <>
+          <path d="M14 3.4 23 11.2 14 24.6 5 11.2Z" fill={palette.mid} stroke={palette.stroke} strokeWidth="1.45" strokeLinejoin="round" />
+          <path d="M14 3.4 10.6 11.2 14 24.6 17.4 11.2Z" fill={palette.hi} fillOpacity=".5" />
+        </>
+      )}
+    </svg>
+  );
+}

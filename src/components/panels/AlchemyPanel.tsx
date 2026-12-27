@@ -27,7 +27,7 @@ import { alchemyDisclosure } from '../../engine/craftDisclosure';
 import { InkSheet } from '../modals/InkSheet';
 import { BronzeFurnace } from '../visuals/BronzeFurnace';
 import { CraftCueText } from './crafts/CraftCueText';
-import { JadePopover } from '../gameUi';
+import { JadePopover, RedDotBadge } from '../gameUi';
 import { herbGlyph, InkGlyph, type GlyphSpec } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
 
@@ -362,8 +362,8 @@ export function AlchemyPanel() {
     } tools={<>
       <button className="kiln-stamp" data-kiln="recipes" onClick={() => openSheet('alchemy:recipes')}><BookOpen aria-hidden="true" />丹方</button>
       {experiments && <button className="kiln-stamp" data-kiln="experiment" onClick={() => openSheet('alchemy:experiment')}><Leaf aria-hidden="true" />试药</button>}
-      <button className="kiln-stamp" data-kiln="pills" onClick={() => openSheet('alchemy:pills')}><FlaskConical aria-hidden="true" />玉瓶{count > 0 && <small>{formatNumber(count)}</small>}</button>
-      <button className="kiln-stamp" data-kiln="settings" onClick={() => openSheet('alchemy:settings')}><Flame aria-hidden="true" />炉务</button>
+      <button className="kiln-stamp" style={{ position: 'relative' }} data-kiln="pills" onClick={() => openSheet('alchemy:pills')}><FlaskConical aria-hidden="true" />吃丹{count > 0 && <small>{formatNumber(count)}</small>}<RedDotBadge show={count > 0} compact /></button>
+      <button className="kiln-stamp" data-kiln="settings" onClick={() => openSheet('alchemy:settings')}><Flame aria-hidden="true" />设置</button>
     </>}>
       <div className="kiln" data-fire={preview.fireMode} data-window={goldenWindow} data-beacon={showBeacon} data-tier={state.daoTiers.alchemy_sage} data-guide="furnace" tabIndex={-1}>
         <div className="kiln-head">
