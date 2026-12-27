@@ -151,18 +151,19 @@ const buildingById: Readonly<Record<string, GlyphSpec>> = {
 };
 
 export function herbGlyph(herb: HerbConfig): GlyphSpec {
-  return { kind: herbKinds[herb.id] ?? 'grass', tone: elementTones[herb.element] };
+  return { item: { kind: 'herb', id: herb.id }, kind: herbKinds[herb.id] ?? 'grass', tone: elementTones[herb.element] };
 }
 
 export function relicGlyph(relic: RelicConfig): GlyphSpec {
-  return { item:{kind:'relic', id:relic.id}, kind:'charm', tone:archetypeTones[relic.archetype] };
+  return { item: { kind: 'relic', id: relic.id }, kind: 'charm', tone: archetypeTones[relic.archetype] };
 }
 
 export function buildingGlyph(building: CaveBuildingConfig): GlyphSpec {
-  return buildingById[building.id] ?? {
+  const base = buildingById[building.id] ?? {
     kind: buildings[building.role],
     tone: building.role === 'pocket' ? 'violet' : elementTones[building.element],
   };
+  return { ...base, item: { kind: 'blueprint', id: building.id } };
 }
 
 export function InkGlyph({ item, kind, tone, className = '' }: GlyphSpec & { className?: string }) {

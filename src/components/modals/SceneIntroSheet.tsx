@@ -4,7 +4,9 @@ import {
   Shield, Sparkles, Star, Sword, UsersRound, Wind, Zap, type LucideIcon,
 } from 'lucide-react';
 import { SCENE_LORE, type LoreIcon } from '../../data/lore';
+import { sceneCopy } from '../../engine/deepCopyCatalog';
 import type { SceneIntroId } from '../../types/game';
+import { StoryDescCard, StoryRichText } from '../gameUi';
 import { SCENE_ART, useSceneUi } from '../layout/SceneUi';
 import { RichRuleText } from '../glossary/RichRuleText';
 import type {SpotlightRequest} from '../layout/useSpotlight';
@@ -197,6 +199,13 @@ export function SceneIntroSheet({ scene, firstVisit = false, onClose }: {
           <figcaption style={{ color: '#bdd0cb', fontWeight: 400, fontSize: '.84rem' }}>{lore.verse}</figcaption>
         </figure>
       )}
+      {sceneCopy[scene] && (
+        <StoryDescCard surface="parchment" title="一语识境" badge={lore.name}>
+          <p className="sb-desc-para">
+            <StoryRichText text={sceneCopy[scene]} />
+          </p>
+        </StoryDescCard>
+      )}
       {lore.openingLines && lore.openingLines.length > 0 && (
         <div className="scene-intro-dialogue" role="region" aria-label={`${lore.name}引路小剧情`}>
           {lore.openingLines.map((line, i) => (
@@ -218,7 +227,7 @@ export function SceneIntroSheet({ scene, firstVisit = false, onClose }: {
       </ol>
       {!firstVisit && (
         <details className="practice-note">
-          <summary style={{ color: '#b6dacf', cursor: 'pointer', minHeight: 44, paddingBlock: '.65rem' }}>再多看一点</summary>
+          <summary style={{ cursor: 'pointer', minHeight: 44, paddingBlock: '.65rem' }}>再多看一点</summary>
           <ul className="sheet-list scene-guide-tips">
             {lesson.slice(3).map(tip => (
               <li key={tip} style={{ ...paper, padding: '.36rem .15rem' }}><RichRuleText text={tip} /></li>

@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { loadItemArt } from '../data/itemArt';
+import { resolveUnifiedItemArt } from '../data/unifiedArtManifest';
 import { getItemIdentity, type ItemKind, ITEM_RESOURCES } from '../engine/itemCatalog';
 import { getItemAvailability } from '../engine/itemAvailability';
 import { useWorldStore as useGameStore } from '../store/worldStore';
@@ -95,7 +95,6 @@ const terms: Record<string, string> = {
 function describe(keys: readonly string[]) {
   return [...new Set(keys.map((k) => terms[k.split(':')[0]]).filter(Boolean))].join('、');
 }
-const signs = import.meta.glob<string>('../assets/v8-28c/*.svg',{query:'?url&no-inline',import:'default'});
 type Props = {
   id: string;
   kind?: ItemKind;
@@ -113,15 +112,18 @@ export function ItemMark({
   interactive = false,
 }: Props) {
   const item = getItemIdentity(kind, id);
-  const compact=signs['../assets/v8-28c/'+id+'.svg'];
-  const key = typeof compact==='function' && (kind!=='relic' || size<=40) ? 'sign:'+id : (item?.artKey ?? null);
-  const [art, setArt] = useState<{artKey:string;url:string}|null>(null);
+  const unifiedAsset = resolveUnifiedItemArt(kind, id);
+  const unifiedUrl = `${import.meta.env.BASE_URL}${unifiedAsset.src.replace(/^\//, '')}`;
+  const [imgFailed, setImgFailed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [expanded, expand] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const cancelHold = () => window.clearTimeout(timer.current);
   useEffect(() => cancelHold, []);
+  useEffect(() => {
+    setImgFailed(false);
+  }, [unifiedUrl]);
   function inspect() {
     cancelHold();
     if (trigger.current?.closest("dialog[open]")) { expand(true); return; }
@@ -131,26 +133,17 @@ export function ItemMark({
     }
   }
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    if (key)
-      void (key.startsWith('sign:') ? compact().then(url=>({artKey:key,url})) : loadItemArt(key, size))
-        .then((a) => {
-          if (alive) setArt(a);
-        })
-        .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [key, size, compact]);
   const label = name || item?.name || (id === 'arenaPrestige' ? '威望' : id === 'reforgeStones' ? '洗练石' : '物品');
-  const mark = art && art.artKey === key ? (
+  const mark = !imgFailed ? (
     <img
-      className={className}
+      className={`afk-unified-item ${className ?? ''}`.trim()}
       alt={label}
-      src={art.url}
+      src={unifiedUrl}
       width={size}
       height={size}
+      loading="lazy"
+      decoding="async"
+      onError={() => setImgFailed(true)}
       style={{ display: 'inline-block', verticalAlign: 'middle', objectFit: 'contain' }}
     />
   ) : (

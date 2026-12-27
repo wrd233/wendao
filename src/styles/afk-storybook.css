@@ -3377,3 +3377,131 @@ dialog.ink-dialog .story-act-btn:disabled b {
   max-height: none !important;
   height: auto !important;
 }
+
+/* ==========================================================================
+   22. V8-41A 371 项统一暖青金绘本风贴图资产接入样式（洞府/法宝/雷环/HUD/道徽）
+   ========================================================================== */
+.garden-plot.is-unified-building,
+.garden-plot.is-empty-plot {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none;
+}
+
+.garden-plot-img {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.garden-plot.is-empty-plot .garden-plot-img {
+  width: 84%;
+  height: 84%;
+  opacity: 0.42;
+  filter: saturate(0.85) brightness(0.92);
+}
+
+.garden-plot.is-unified-building .garden-plot-img {
+  width: 94%;
+  height: 94%;
+  filter: drop-shadow(0 4px 6px rgba(24, 13, 5, 0.65));
+}
+
+.cave-wonder-tile .garden-plot.is-unified-building .garden-plot-img {
+  width: 96%;
+  height: 96%;
+  filter: drop-shadow(0 5px 10px rgba(229, 185, 92, 0.48)) drop-shadow(0 4px 6px rgba(24, 13, 5, 0.7));
+}
+
+.garden-tier-pips {
+  position: absolute;
+  bottom: 4%;
+  display: inline-flex;
+  gap: 3px;
+  z-index: 2;
+}
+
+.garden-tier-pips i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff5c4, #e5a332);
+  border: 1px solid #3a1f07;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* 藏剑阁主展示厚涂兵器图 */
+.app-shell.v5-shell .zz.v8-minimal-stage .sb-unified-portrait {
+  position: relative !important;
+  z-index: 2;
+  width: 94px !important;
+  height: 94px !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 8px 14px rgba(18, 9, 3, 0.72)) drop-shadow(0 0 14px rgba(255, 220, 132, 0.36)) !important;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .alcove .ui-stats {
+  margin-top: 10px !important;
+}
+
+/* 弹窗内深色胶囊徽标保持亮金字 + 速查抽屉「再多看一点」暖棕高可读 */
+dialog.ink-dialog .sb-desc-badge {
+  color: #ffeab3 !important;
+}
+
+dialog.ink-dialog .practice-note summary {
+  color: #703d09 !important;
+  font-weight: 800 !important;
+}
+
+/* 仙山经脉红点保持精致正圆，行动签防右缘溢出 */
+.app-shell.v5-shell .hub-landmark span.afk-red-dot {
+  width: 22px !important;
+  min-width: 22px !important;
+  height: 22px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+}
+
+.app-shell.v5-shell .hub-action-row,
+.app-shell.v5-shell .hub-quest-slip {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* 铭纹殿天雷光环贴图 */
+.sb-thunder-ring-img {
+  position: absolute;
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 1;
+  animation: sb-ring-spin 34s linear infinite;
+}
+
+.app-shell.v5-shell .sb-refining-pedestal .sb-refining-art {
+  position: relative;
+  z-index: 2;
+  width: 112px;
+  height: 112px;
+}
+
+img.game-icon,
+.afk-unified-item {
+  filter: drop-shadow(0 1.5px 2px rgba(26, 14, 5, 0.42));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-thunder-ring-img {
+    animation: none !important;
+  }
+}

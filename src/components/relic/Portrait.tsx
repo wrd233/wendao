@@ -1,6 +1,7 @@
 import { Regalia } from './Regalia';
 import { useId } from 'react';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
+import { resolveUnifiedAsset, UNIFIED_RELIC_ART } from '../../data/unifiedArtManifest';
 import { Armament } from '../visuals/Armament';
 import { ItemMark } from '../ItemMark';
 import type { Piece } from './reading';
@@ -15,6 +16,34 @@ const leaf = 'M0 0Q-4 -19 44 -32Q27 -27 24 -18T0 0';
 const bronze = ['#5a3720', '#a06d3b', '#ffe2a3', '#ad7740', '#fed291', '#774525'];
 export function Portrait({ o, bound }: { o: Piece; bound: boolean }) {
   const uid = useId();
+  const baseUrl = import.meta.env.BASE_URL;
+  // 优先使用 V8-41A 统一绘本风厚涂兵器图（青竹剑含 1~5★ 进阶星光形态，其余 49 件法宝全覆盖）
+  if (o.form === o.species) {
+    if (o.species === 'relic_wooden_sword') {
+      const starAsset = resolveUnifiedAsset('sword', Math.max(1, Math.min(5, o.stars ?? 1)));
+      return (
+        <img
+          className="heirloom sb-unified-portrait"
+          src={`${baseUrl}${starAsset.src.replace(/^\//, '')}`}
+          alt=""
+          aria-hidden="true"
+          data-bound={bound ? 'true' : undefined}
+        />
+      );
+    }
+    if (Object.hasOwn(UNIFIED_RELIC_ART, o.species)) {
+      const relicAsset = resolveUnifiedAsset('relic', o.species);
+      return (
+        <img
+          className="heirloom sb-unified-portrait"
+          src={`${baseUrl}${relicAsset.src.replace(/^\//, '')}`}
+          alt=""
+          aria-hidden="true"
+          data-bound={bound ? 'true' : undefined}
+        />
+      );
+    }
+  }
   const bamboo = o.species === 'relic_wooden_sword',
     silk = o.species === 'relic_silk_sword',
     heavy = o.species === 'relic_iron_cleaver',

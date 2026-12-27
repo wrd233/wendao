@@ -8,7 +8,8 @@ import { practiceStatus } from '../../engine/practice';
 import { ABYSS_START } from '../../data/abyss';
 import { checkpointUnlocked } from '../../engine/combat/runRules';
 import { SINGULARITIES } from '../../data/singularities';
-import { DAO_CLUE_TIERS, DAO_IDS, DAO_LADDER, DAO_ORDINALS } from '../../data/daoLadder';
+import { DAO_CLUE_TIERS, DAO_IDS, DAO_LADDER, DAO_ORDINALS, type DaoTargetTier } from '../../data/daoLadder';
+import { daoTierCopy } from '../../engine/deepCopyCatalog';
 import { daoPity, daoTier, daoTierStatus } from '../../engine/daoLadderEngine';
 import { daoSheetId } from '../layout/SingularityEntry';
 import { useState } from 'react';
@@ -482,7 +483,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
               const tracked = id === pinned;
               const def = DAO_LADDER[id];
               const summaryText = next
-                ? `下一阶 **${next[0]}**：${next[2]}${next[3] ? `；晋阶解锁 ++${next[3]}++。` : '。'}`
+                ? (daoTierCopy(id, (tier + 1) as DaoTargetTier) ?? `下一阶 **${next[0]}**：${next[2]}${next[3] ? `；晋阶解锁 ++${next[3]}++。` : '。'}`)
                 : `此道已臻 **${def.maxTier} 阶圆满**，${practiceStatus(state, id)}。`;
               return (
                 <li key={id} className={`dao-scroll-row sb-dao-card ${ready ? 'is-ready' : ''} ${tracked ? 'is-tracked' : ''}`}>

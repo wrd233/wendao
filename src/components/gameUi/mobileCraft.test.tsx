@@ -135,7 +135,8 @@ describe('mobile-game craft primitives', () => {
     expect(html).toContain('afk-red-dot');
     expect(html).toContain('afk-hand-coach');
     expect(html).toContain('data-tone="gem"');
-    expect(html).toContain('afk-item-fallback');
+    expect(html).toContain('afk-unified-item');
+    expect(html).toContain('/art/unified/');
     expect(html).not.toContain('>剑</span>');
     expect(html).not.toContain('>青</span>');
   });
@@ -159,6 +160,7 @@ describe('mobile-game craft primitives', () => {
     expect(html).toContain('data-rt="gain"');
     expect(html).toContain('data-rt="cost"');
     expect(html).toContain('dao-emb-alchemy_sage');
+    expect(html).toContain('/art/unified/dao/alchemy_sage.webp');
     // Auto-highlight ensures "不消耗" is gain, not cost!
     expect(html).toContain('data-rt="gain">不消耗</strong>');
   });

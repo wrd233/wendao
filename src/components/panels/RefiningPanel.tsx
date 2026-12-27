@@ -21,15 +21,18 @@ import { ActionForgeButton, JadePopover, RedDotBadge, StoryDescCard, StoryRichTe
 import { ItemMark } from '../ItemMark';
 import { relicGlyph } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
+import { resolveUnifiedAsset, resolveUnifiedItemArt } from '../../data/unifiedArtManifest';
 
-function refiningHeroImage(relicId: string, slot?: string): string {
-  const base = import.meta.env.BASE_URL;
-  if (relicId.includes('blade') || relicId.includes('cleaver')) return `${base}art/weapons/blade.webp`;
-  if (relicId.includes('thunder') || relicId.includes('spear')) return `${base}art/weapons/thunder.webp`;
-  if (relicId.includes('venom') || relicId.includes('gourd') || relicId.includes('mask')) return `${base}art/weapons/gu.webp`;
-  if (relicId.includes('star') || relicId.includes('mirror')) return `${base}art/weapons/star.webp`;
-  if (slot === 'weapon' || relicId.includes('sword')) return `${base}art/weapons/sword.webp`;
-  return `${base}art/weapons/spirit_spring.webp`;
+function unifiedSrc(path: string): string {
+  return `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
+}
+
+function refiningHeroImage(relicId: string): string {
+  return unifiedSrc(resolveUnifiedItemArt('relic', relicId).src);
+}
+
+function refiningRingImage(tierId: string): string {
+  return unifiedSrc(resolveUnifiedAsset('refining', tierId).src);
 }
 
 export function RefiningPanel() {
@@ -167,10 +170,15 @@ export function RefiningPanel() {
                 aria-label={`选择承雷法宝，当前 ${relic.name}`}
               >
                 <span className="sb-thunder-halo" aria-hidden="true" />
-                <span className="sb-thunder-ring" aria-hidden="true" />
+                <img
+                  className="sb-thunder-ring-img"
+                  src={refiningRingImage(tier.id)}
+                  alt=""
+                  aria-hidden="true"
+                />
                 <img
                   className="sb-refining-art"
-                  src={refiningHeroImage(relicId, relic.slot)}
+                  src={refiningHeroImage(relicId)}
                   alt={relic.name}
                 />
               </button>

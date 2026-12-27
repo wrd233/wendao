@@ -4,6 +4,11 @@ import { emitJuiceFly, emitPowerBanner } from '../gameUi/GameJuice';
 import { weaponDamageRatio } from '../../engine/natalCraft/growth/battle';
 import { battlePower } from '../../engine/arenaRules';
 import { computeDerivedStats } from '../../engine/modifierEngine';
+import {
+  previewRelicEnhanceDelta,
+  previewRelicEquipDelta,
+  previewRelicStarUpDelta,
+} from '../../engine/powerDeltaPreview';
 import { relicCombatForm } from '../../engine/combat/combatForm';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { projectLifetime, readLifetime } from '../../engine/natalCraft/lifetime/core';
@@ -383,6 +388,15 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
         : '凡阶圆满 · 化神后再开破限';
 
   const progressPct = Math.min(100, Math.round((level / Math.max(1, cap)) * 100));
+  const powerDelta = owned
+    ? !worn
+      ? previewRelicEquipDelta(state, o.nativeSlot, species)
+      : canStarUp
+        ? previewRelicStarUpDelta(state, id)
+        : !atCap
+          ? previewRelicEnhanceDelta(state, id, 1)
+          : null
+    : null;
 
   const primaryBar = (
     <div className="ui-bar v8-gear-cta" data-guide={worn ? 'gear-inspect' : undefined}>
@@ -652,7 +666,12 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
             <div className="v8-progress-track" aria-hidden="true">
               <span className={`v8-progress-fill ${atCap ? 'is-cap' : ''}`} style={{ width: `${progressPct}%` }} />
             </div>
-            {worn && nextMilestone !== null && !atCap && (
+            {powerDelta && powerDelta.canAfford && Math.abs(powerDelta.deltaPower) > 0 && (
+              <p className="v8-milestone-hint sb-power-delta-line">
+                <StoryRichText text={powerDelta.summaryRichText} />
+              </p>
+            )}
+            {worn && nextMilestone !== null && !atCap && !(powerDelta && powerDelta.canAfford && powerDelta.nextMilestone) && (
               <p className={`v8-milestone-hint ${nextIsMilestone ? 'is-imminent' : ''}`}>
                 <StoryRichText
                   text={
