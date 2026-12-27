@@ -1,0 +1,420 @@
+{
+  "sheets": {
+    "cave": {
+      "columns": 4,
+      "rows": 4,
+      "cells": [
+        "building/spirit_spring",
+        "building/herb_plot",
+        "building/pill_furnace_node",
+        "building/meditation_mat",
+        "building/sword_pool",
+        "building/wind_bell_pavilion",
+        "building/thunder_pavilion",
+        "building/celestial_observatory",
+        "building/treasure_basin",
+        "building/soul_stele",
+        "building/aura_monolith",
+        "building/bane_banner",
+        "building/jade_temper_pool",
+        "building/taiyin_pool",
+        "building/bagua_furnace",
+        "building/sword_tomb"
+      ],
+      "prompt": "Create ONE production sprite atlas, 4 columns by 4 rows on a transparent canvas with aspect ratio 4:4. Exactly 16 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. All 16 are miniature buildings, same slightly top down isometric 3/4 perspective, each on a tiny carved sandstone plinth with moss, tile roofs when appropriate. In strict row-major order: Row 1: jade spring gushing over gold-veined rocks; raised square terraced herb garden; bronze tripod alchemy furnace with red flame; woven straw meditation cushion with jade tassel. Row 2: pool with sword planted in water; open pavilion with hanging wind bells; purple storm pagoda with golden lightning finial; celestial observatory with armillary sphere. Row 3: overflowing basin of gold ingots; ancestral tablet with spirit wisps; tall glowing jade crystal obelisk; red war banner on pole. Row 4: jade bath with floating jade shards; midnight pool with crescent moon; octagonal bagua kiln with yin-yang mark; burial mound with three ancient swords."
+    },
+    "garden": {
+      "columns": 4,
+      "rows": 3,
+      "cells": [
+        null,
+        null,
+        null,
+        null,
+        "stage/0",
+        "stage/1",
+        "stage/2",
+        "stage/3",
+        "tile/empty_plot",
+        "tile/leyline_plot",
+        "tile/generating_arrow",
+        "@pouch"
+      ],
+      "prompt": "Create ONE production sprite atlas, 4 columns by 3 rows on a transparent canvas with aspect ratio 4:3. Exactly 12 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. All buildings in same 3/4 top-down isometric perspective, mossy carved sandstone plinths. In strict row-major order: Row1: tall narrow covered roofed ascending blade shrine corridor lined with vertically planted swords; very wide sprawling golden thunder temple with purple roof and lightning; round yin yang two-tone jade fish pool; miniature floating island with mountain and pagoda inside a glass sphere. Row2: four stages of the SAME raised farm plot, carved tan sandstone square bed of rich brown soil: one tiny green sprout; leafy green shoots; pink closed buds; radiant open golden flowers. Row3: vacant carved warm stone square tile with worn soil center; same tile with inlaid luminous golden magic jade concentric leyline circles; horizontal golden ornate right arrow with curling golden wind; tan seed pouch tied with red cord, large plain front."
+    },
+    "wonders": {
+      "columns": 2,
+      "rows": 2,
+      "cells": [
+        "building/sword_corridor",
+        "building/thunder_hall",
+        "building/taiji_pool",
+        "building/pocket_core"
+      ],
+      "prompt": "Create ONE production sprite atlas, 2 columns by 2 rows on a transparent canvas with aspect ratio 2:2. Exactly 4 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. Four miniature buildings, same slightly top down isometric 3/4 perspective, on a tiny carved sandstone plinth with moss. No shadows. In strict row-major order: Row1: Extra wide low horizontal ancient Chinese open sword corridor colonnade with teal glazed long roof and many upright swords lining the path across, twice as wide as tall. Tall narrow vertical golden purple temple of divine thunder with planted golden lightning spire and very long ascending staircase twice as tall as wide. Row2: magnificent circular carved sandstone jade green and white yin yang pool with twin koi fish; tiny miniature world floating island with waterfall pagoda in a clear glass orb."
+    },
+    "hero": {
+      "columns": 1,
+      "rows": 1,
+      "cells": [
+        "relic/relic_wooden_sword"
+      ],
+      "prompt": "Single premium Chinese fantasy storybook game inventory illustration. One exquisite straight slender double-edged jian sword made from carved pale jade-green bamboo, unmistakable raised bamboo nodes and pale glint along sharpened edge, ornate golden cloud crossguard with jade cabochon, dark wrapped grip, tiny cinnabar red silk tassel swirling around pommel and three jade bamboo leaves. Show entire weapon, diagonal 45 degrees, hilt lower left blade tip upper right. Heroic, graceful, readable strong silhouette. Detailed hand-painted gouache, warm sun upper left, dark brown bold ink contour, amber gold highlights, chestnut shadows. Perfectly transparent background. No frame, no ground, no aura, no text. Square."
+    },
+    "herb": {
+      "columns": 5,
+      "rows": 4,
+      "cells": [
+        "herb/green_spirit_grass",
+        "herb/corrosive_vine",
+        "herb/crimson_ginseng",
+        "herb/ancient_star_lotus",
+        "herb/jade_dew_orchid",
+        "herb/nether_lotus",
+        "herb/star_purple_lingzhi",
+        "herb/scorpion_grass",
+        "herb/snowbell",
+        "herb/thunder_fungus",
+        "herb/black_jade_scales",
+        "herb/frost_pollen",
+        "herb/moon_spirit_rice",
+        "herb/heaven_reed",
+        "herb/cloud_lotus",
+        "herb/pearl_fern",
+        "herb/heaven_orchid",
+        "herb/immortal_peach",
+        "herb/chaos_tea",
+        null
+      ],
+      "prompt": "Create ONE production sprite atlas, 5 columns by 4 rows on a transparent canvas with aspect ratio 5:4. Exactly 20 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. Front view herb specimens with botanical details, plump, no pots. In strict row-major order: Row1: emerald grass; thorny twisting purple poison ivy; red ginseng root with leaves; indigo star lotus; creamy white magnolia with dewdrops. Row2: black and purple lotus; starry violet bracket fungus; red scorpion tail flower; icy white bell flowers; orange lightning reishi mushroom. Row3: black jade scales; frost pollen powder heap with snowflake; moonlit head of golden rice; feathery pale pampas grass; pale turquoise cloud lotus. Row4: green fern with pearl drops; purple orchid; pink longevity peach; curled green tea leaves; beige burlap seed pouch with red drawstring and large blank front."
+    },
+    "a": {
+      "columns": 4,
+      "rows": 4,
+      "cells": [
+        null,
+        "relic/relic_venom_gourd",
+        "relic/relic_star_cannon",
+        "relic/relic_iron_cleaver",
+        "relic/relic_silk_sword",
+        "relic/relic_earth_seal",
+        "relic/relic_wood_token",
+        "relic/relic_water_mirror",
+        "relic/relic_sun_furnace",
+        "relic/relic_cloud_sword",
+        "relic/relic_spider_ring",
+        "relic/relic_ink_lantern",
+        "relic/relic_roaring_sword",
+        "relic/relic_thunder_box",
+        "relic/relic_moon_bell",
+        "relic/relic_star_sail"
+      ],
+      "prompt": "Create ONE production sprite atlas, 4 columns by 4 rows on a transparent canvas with aspect ratio 4:4. Exactly 16 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. Precious Chinese relics. All swords and elongated weapons tilted 45 degrees hilt bottom left blade tip upper right. In strict row-major order: Row1: exquisite pale green bamboo sword with carved bamboo segments gold guard and red tassel; purple venom gourd; golden astrolabe with stars; dark heavy cleaver. Row2: slender silver rapier; ochre square stamp with mountain carving; wooden leaf charm; icy jade mirror. Row3: red sun tripod censer; frosted blue cloud sword; purple scorpion ring; lucky gold lantern. Row4: heavy golden mountain sword; dark purple thunder sword case; moon silver bell; navy silk constellation banner."
+    },
+    "b": {
+      "columns": 4,
+      "rows": 4,
+      "cells": [
+        "relic/relic_wandering_seal",
+        "relic/relic_hidden_jade",
+        "relic/relic_taichu_edge",
+        "relic/relic_star_palace",
+        "relic/relic_heaven_drum",
+        "relic/relic_lucent_vessel",
+        "relic/relic_primordial_gourd",
+        "relic/relic_dusk_brocade",
+        "relic/relic_jade_thunder_chime",
+        "relic/relic_qingming_robe",
+        "relic/relic_qingming_case",
+        "relic/relic_qingming_mark",
+        "relic/relic_jiuyou_blade",
+        "relic/relic_jiuyou_robe",
+        "relic/relic_zhoutian_ruler",
+        "relic/relic_zhoutian_robe"
+      ],
+      "prompt": "Create ONE production sprite atlas, 4 columns by 4 rows on a transparent canvas with aspect ratio 4:4. Exactly 16 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. Precious Chinese relics. All blades and elongated weapons tilted 45 degrees hilt bottom left blade tip upper right. In strict row-major order: Row1: golden lucky seal stamp; dark jade pendant; radiant primordial sun sword; dark starry jade astrolabe. Row2: purple thunder drum; white porcelain water vase; ornate green gourd; flowing red and gold silk belt. Row3: green lightning jade chime; turquoise swordsman robe; teal sword case; teal sword-shaped pendant. Row4: purple venom dagger; purple cicada silk robe; long dark golden constellation measuring ruler weapon; deep blue starry silk robe."
+    },
+    "c": {
+      "columns": 4,
+      "rows": 4,
+      "cells": [
+        "relic/relic_zhoutian_beads",
+        "relic/relic_jiuxiao_spear",
+        "relic/relic_jiuxiao_armor",
+        "relic/relic_mingwang_staff",
+        "relic/relic_mingwang_armor",
+        "relic/relic_mingwang_pagoda",
+        "relic/relic_danhuo_fan",
+        "relic/relic_danhuo_robe",
+        "relic/relic_danhuo_beads",
+        "relic/relic_tianji_sword",
+        "relic/relic_tianji_robe",
+        "relic/relic_tianji_coin",
+        "relic/relic_shennian_sword",
+        "relic/relic_shennian_armor",
+        "relic/relic_shennian_mask",
+        "relic/relic_taixu_blade"
+      ],
+      "prompt": "Create ONE production sprite atlas, 4 columns by 4 rows on a transparent canvas with aspect ratio 4:4. Exactly 16 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. Precious Chinese relics. All blades and elongated weapons tilted 45 degrees hilt bottom left blade tip upper right. In strict row-major order: Row1: indigo star beads; purple lightning spear; purple thunder cuirass; golden Buddhist staff with rings. Row2: golden plate armor; jade pagoda; scarlet flame feather fan; red flame silk robe. Row3: red lotus beads; golden coin sword; ornate golden silk robe; ancient gold coin square hole. Row4: flying spirit jade sword; pale sage green spirit robe; fierce gold puppet mask; celestial dark indigo starblade."
+    },
+    "books": {
+      "columns": 5,
+      "rows": 4,
+      "cells": [
+        "technique/tech_qingyun_sword",
+        "technique/tech_poison_sutra",
+        "technique/tech_five_elements_cannon",
+        "technique/tech_sword_rain_intent",
+        "technique/tech_cloud_step",
+        "technique/tech_wind_edge",
+        "technique/tech_ember_script",
+        "technique/tech_jade_dragon",
+        "technique/tech_earth_manual",
+        "technique/tech_toad_codex",
+        "technique/tech_quiet_light",
+        "technique/tech_thunder_gate",
+        "technique/tech_taixu_heart",
+        "technique/tech_moon_guard",
+        "technique/tech_viper_heart",
+        "technique/tech_storm_return",
+        "technique/tech_sacred_pivot",
+        "technique/tech_immortal_blade",
+        "relic/relic_taixu_orbit",
+        null
+      ],
+      "prompt": "Create ONE production sprite atlas, 5 columns by 4 rows on a transparent canvas with aspect ratio 5:4. Exactly 20 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. First 18 are different ornate closed thread-bound Chinese martial arts manuals, identical front view and proportions, each a distinct jewel-toned cover and large gilded central pictorial embossed motif, no letters. Last two are objects. In strict row-major order: Row1: jade clouds sword; purple skull; starburst; three swords; white cloud. Row2: emerald whirlwind; red fire bolt; green dragon; yellow mountain; venom toad. Row3: pink lotus; purple lightning gate; golden eye; silver moon; green snake. Row4: many thunder bolts; starry galaxy; flaming sun sword; luminous golden star in orbit (jewelry, not book); cream scroll tied with red cord."
+    },
+    "pill": {
+      "columns": 5,
+      "rows": 4,
+      "cells": [
+        "pill/qi_gathering_pill",
+        "pill/spirit_focus_pill",
+        "pill/toxic_fiend_pill",
+        "pill/star_breakthrough_pill",
+        "pill/waste_pill",
+        "pill/refined_waste_pill",
+        "pill/frost_thunder_pill",
+        "pill/hidden_venom_pill",
+        "pill/hidden_reverie_pill",
+        "pill/hidden_frost_breath",
+        "pill/hidden_crimson_light",
+        "pill/hidden_void_bloom",
+        "pill/battle_fury",
+        "pill/battle_life",
+        "pill/battle_wind",
+        "pill/battle_pierce",
+        "pill/battle_focus",
+        "@fine",
+        "@celestial",
+        "@nether"
+      ],
+      "prompt": "Create ONE production sprite atlas, 5 columns by 4 rows on a transparent canvas with aspect ratio 5:4. Exactly 20 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. First 17 sprites are glossy round spherical alchemy pills each a different gemstone color with an embossed emblem on its face, no bases or stands. Last three are circular halos to overlay on pills. In strict row-major order: Row1: green cloud; blue water whirl; violet skull; golden lotus; charred cracked brown rock. Row2: dark purple leaking ooze; blue lightning; crimson poison skull; pale glowing white star lotus; frosted snowflake. Row3: vermilion thunder; purple mushroom; fiery tiger; golden peach; green wind. Row4: red sword; indigo flame; loose gold filigree circle of light with empty transparent center; ornate pair of circling golden phoenixes with empty transparent center; purple flames in a circle empty transparent center."
+    },
+    "star": {
+      "columns": 5,
+      "rows": 4,
+      "cells": [
+        "star-core/sword_core",
+        "star-core/alchemy_core",
+        "star-core/cave_core",
+        "star-core/body_core",
+        "star-core/thunder_core",
+        "star-core/fortune_core",
+        "star-core/spirit_core",
+        "star-core/boundary_core",
+        "star-core/constellation_core",
+        "star-core/set_core",
+        "star-core/curio_core",
+        "star-core/dual_core",
+        "star-core/eclipse_core",
+        "star-core/dawn_core",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "prompt": "Create ONE production sprite atlas, 5 columns by 4 rows on a transparent canvas with aspect ratio 5:4. Exactly 20 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. First 14 are faceted hexagonal magical star crystals in ornate golden six-pointed bezels, distinct bright gemstone color for each, with a bold gold symbol in center. Last six are free standing magical flames, curling silhouettes, no base. In strict row-major order: Row1: sword; flame; trigram; fist; lightning. Row2: lucky coin; eye; rift; constellation; armor. Row3: pearl; yin yang; eclipse; sprout; red lotus flame. Row4: purple skull flame; golden lightning flame; silvery crescent moon flame; multicolored cosmic flame; golden fireball."
+    },
+    "cur1": {
+      "columns": 4,
+      "rows": 4,
+      "cells": [
+        "curio/bronze_mirror",
+        "curio/sword_rubbing",
+        "curio/ward_plate",
+        "curio/dragon_tooth",
+        "curio/altar_censer",
+        "curio/hero_tassel",
+        "curio/duel_jade",
+        "curio/arena_banner",
+        "curio/last_challenger",
+        "curio/merchant_weights",
+        "curio/jade_calculator",
+        "curio/old_vault_key",
+        "curio/vein_globe",
+        "curio/incense_tablet",
+        "curio/sect_compass",
+        "curio/ancestral_focus"
+      ],
+      "prompt": "Create ONE production sprite atlas, 4 columns by 4 rows on a transparent canvas with aspect ratio 4:4. Exactly 16 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. Ancient treasures, front view. In strict row-major order: Row1: bronze mirror; aged parchment sword rubbing; guardian breastplate; dragon fang. Row2: bronze temple censer; long red silk tassel; jade tournament pendant; red battle banner. Row3: swordmaster scroll; merchant scales; jade abacus; bronze vault key. Row4: green crystal ball; ancestral wooden tablet; geomancy compass; large golden sect seal."
+    },
+    "cur2": {
+      "columns": 4,
+      "rows": 4,
+      "cells": [
+        "curio/traveler_ink",
+        "curio/caravan_jade",
+        "curio/astral_chart",
+        "curio/distant_bell",
+        "curio/seed_amber",
+        "curio/living_root",
+        "curio/moon_leaf",
+        "curio/pill_ladle",
+        "curio/red_elixir",
+        "curio/furnace_gasket",
+        "curio/abyss_ice",
+        "curio/void_blackstone",
+        "curio/star_fragment",
+        "curio/celestial_anchor",
+        "@warm",
+        "@clear"
+      ],
+      "prompt": "Create ONE production sprite atlas, 4 columns by 4 rows on a transparent canvas with aspect ratio 4:4. Exactly 16 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. Ancient treasures, front view. In strict row-major order: Row1: leather travel journal; merchant pendant; unrolled constellation chart; ancient bronze bell. Row2: amber with seed inside; gnarled ginseng root; silver leaf; silver alchemy ladle. Row3: sealing wax red candle; golden tripod furnace lid; icy blue shards; obsidian purple stone. Row4: golden star sand heap; ornate sea anchor; red silk knotted loop charm; pale green jade leaf charm."
+    },
+    "res": {
+      "columns": 5,
+      "rows": 5,
+      "cells": [
+        "resource/qi",
+        "resource/spirit",
+        "resource/spiritStones",
+        "resource/relicEssence",
+        "resource/immortalSeekTokens",
+        "resource/timeDew",
+        "resource/daoEssence",
+        "resource/talentPoints",
+        "resource/heavenShards",
+        "resource/starCoreShards",
+        "resource/reforgeStones",
+        "resource/deductionPoints",
+        "resource/immortalSource",
+        "resource/daoFruits",
+        "resource/starDust",
+        "resource/fragments",
+        "resource/memoirs",
+        "resource/faith",
+        "resource/longevityChests",
+        "resource/bodyTemperExp",
+        "resource/bossBreakStacks",
+        "resource/arenaPrestige",
+        "resource/pendingCuratedPicks",
+        "resource/pillRefinedEssence",
+        null
+      ],
+      "prompt": "Create ONE production sprite atlas, 5 columns by 5 rows on a transparent canvas with aspect ratio 5:5. Exactly 25 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. Bold front view inventory currency icons. In strict row-major order: Row1: swirl of luminous jade qi; golden soul wisp; stack of green jade stones; violet weapon essence crystal; red and gold summoning ticket. Row2: hourglass with hanging dewdrop; yin yang essence pearl; glowing golden four point star; shattered sky blue crystal; purple star fragments. Row3: amber whetstone with hammer; ivory divination sticks in cup; luminous white lotus pearl; sacred peach fruit; star dust vial. Row4: broken jade disc pieces; open journal with quill; burning incense bundle; longevity treasure chest; red clenched fist. Row5: broken golden shield; victory laurel wreath; fan of three ornate cards; cinnabar powder in bowl; golden ingot."
+    },
+    "badges": {
+      "columns": 5,
+      "rows": 4,
+      "cells": [
+        "dao/alchemy_sage",
+        "dao/market_tycoon",
+        "dao/gear_soul",
+        "dao/cave_world",
+        "dao/meridian_innate",
+        "dao/talent_sovereign",
+        "dao/sect_court",
+        "realm/qi_1",
+        "realm/qi_2",
+        "realm/foundation_1",
+        "realm/foundation_2",
+        "realm/golden_core_1",
+        "realm/nascent_soul_1",
+        "realm/deity_1",
+        "realm/deity_2",
+        "realm/void_refiner_1",
+        "realm/concord_1",
+        "realm/mahayana",
+        "realm/primordial_immortal",
+        "title/tribulation"
+      ],
+      "prompt": "Create ONE production sprite atlas, 5 columns by 4 rows on a transparent canvas with aspect ratio 5:4. Exactly 20 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. All identical perfectly ROUND embossed Chinese gold medallions straight on, rope and cloud filigree rim, bold raised gold central emblems on richly colored enamel, varying colors. In strict row-major order: Row1: tripod cauldron; gold coins; upright sword; geomantic trigram; branching meridian channels. Row2: seven stars; Chinese palace; one cloud wisp; triple winds; stone foundation. Row3: terraced stone tower; glowing gold pearl; meditating spirit child; white crane; golden phoenix. Row4: violet void vortex; intertwined yin yang fish; heavenly gate; radiant immortal sun above mountain; divine lightning."
+    },
+    "tower": {
+      "columns": 3,
+      "rows": 3,
+      "cells": [
+        "tower/verdant",
+        "tower/forest",
+        "tower/iron",
+        "tower/glaze",
+        "tower/king",
+        "tower/chaos",
+        "tower/abyss",
+        "title/true_immortal",
+        "title/golden_immortal"
+      ],
+      "prompt": "Create ONE production sprite atlas, 3 columns by 3 rows on a transparent canvas with aspect ratio 3:3. Exactly 9 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. All identical perfectly ROUND embossed Chinese gold medallions straight on, rope and cloud filigree rim, bold raised gold central emblems on richly colored enamel, varying colors. In strict row-major order: Row1: verdant mountain; dark forest tree; iron helmet. Row2: turquoise glass pagoda; crowned lion; cosmic vortex. Row3: abyss demon horns; flying immortal crane over clouds; golden seated immortal."
+    },
+    "hud": {
+      "columns": 4,
+      "rows": 4,
+      "cells": [
+        "hud/power",
+        "hud/chest_empty",
+        "hud/chest_full",
+        "hud/bag",
+        "hud/armory",
+        "hud/tower",
+        "hud/map",
+        "hud/story",
+        "hud/mail",
+        "hud/settings",
+        "hud/back",
+        "hud/lock",
+        "hud/info",
+        "hud/gentle",
+        "hud/fierce",
+        "hud/golden"
+      ],
+      "prompt": "Create ONE production sprite atlas, 4 columns by 4 rows on a transparent canvas with aspect ratio 4:4. Exactly 16 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. Front view UI buttons without backplates. In strict row-major order: Row1: powerful clenched fist; open empty red chest; same chest brimming with gold; leather backpack. Row2: two crossed swords; dark red pagoda tower; unfurled mountain map; open illustrated storybook. Row3: golden notification bell; gold gear; ornate left pointing return arrow; brass padlock. Row4: round green gold medallion with clear question mark; small gentle green flame; large red roaring flame; radiant gold flame."
+    },
+    "fx": {
+      "columns": 3,
+      "rows": 3,
+      "cells": [
+        "rarity/common",
+        "rarity/rare",
+        "rarity/epic",
+        "rarity/legendary",
+        "rarity/mythic",
+        null,
+        "refining/silver",
+        "refining/violet",
+        "refining/karmic"
+      ],
+      "prompt": "Create ONE production sprite atlas, 3 columns by 3 rows on a transparent canvas with aspect ratio 3:3. Exactly 9 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. First six are thin rounded SQUARE inventory border frames, identical, small gem at corners, EMPTY see-through transparent centers covering 80% and no fill. Last three are circular magic spell rings of lightning with concentric gilded runic circles, large EMPTY transparent holes to see through center. All square cells separated by clear margins. In strict row-major order: Row1: sage gray stone; emerald jade; violet amethyst. Row2: gold amber; crimson celestial red gold; bamboo jade. Row3: simple gold violet thunder ring; purple gold dragon lightning ring; elaborate golden celestial bagua array with purple lightning."
+    },
+    "flame": {
+      "columns": 3,
+      "rows": 2,
+      "cells": [
+        "spirit-fire/lotus",
+        "spirit-fire/nether",
+        "spirit-fire/thunder",
+        "spirit-fire/moon",
+        "spirit-fire/chaos",
+        null
+      ],
+      "prompt": "Create ONE production sprite atlas, 3 columns by 2 rows on a transparent canvas with aspect ratio 3:2. Exactly 6 independent original Chinese xianxia fantasy storybook inventory sprites. Perfectly regular invisible grid, equal square cells with EACH object centered on its cell, isolated by ample empty padding on ALL sides. Full object inside middle  seventy percent of each cell. No text, no labels, no border or ground outside objects, no ambient shadows, no particles outside. Cohesive premium hand inked gouache miniatures, bold very dark warm brown contour, sculpted carved volumes, luminous amber gold filigree, celadon jade, lacquer cinnabar, creamy parchment, textured faceted painterly highlights from upper left, rich chestnut lower right shadows. Bold readable silhouettes, exquisite controlled detail, stylized Chinese shapes. All six are individual sculpted magical FLAMES, vibrant dancing plumes of fire with expressive curling tips rising upward. No frames no metal holders no containers no external decorations. Identical scale, frontal view. Strong dark sepia ink edge. In strict row-major order: Row one: brightly glowing celadon green fire in lotus shape with jade flame petals; purple flame with a subtle ghost skull in core; scarlet red thunderbolt shaped flame with gold lightning inside. Row two: icy silver white fire with a luminous crescent moon; iridescent gold violet and blue cosmic spiral flame; amber flame."
+    }
+  },
+  "variants": {
+    "seed": "Each herb emblem printed on @pouch, red cord.",
+    "pill": "Attach @warm (red knot) or @clear (jade leaf) for inscriptions. Surround with @fine (clouds), @celestial (phoenixes) or @nether (purple flames) by grade.",
+    "sword": "One to five gold resource/talentPoints glints alongside the hero blade in celadon, blue, violet, gold or red aura."
+  }
+}
