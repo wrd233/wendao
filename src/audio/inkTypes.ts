@@ -9,7 +9,10 @@ export type InkNote = readonly [
   tone: 'sine' | 'triangle' | 'brush', from: number, to: number, seconds: number, peak: number, delay?: number,
 ];
 
+export type MaterialCue = 'tap-wood' | 'tap-jade' | 'sheet-open' | 'sheet-close' | 'deny';
+
 export type InkCue =
+  | { kind: MaterialCue }
   | { kind: 'ink'; name: string; notes: readonly InkNote[]; interval: number }
   | { kind: 'preview'; track: keyof InkMix }
   | { kind: 'style'; style: DuelStyle }

@@ -1,3 +1,4 @@
+import { VictoryStamp } from '../gameUi/VictoryStamp';
 import { TitleBadge } from '../visuals/Badges';
 import { getRealmByIndex, REALMS } from '../../data/realms';
 import { evaluateGameCave } from '../../engine/caveGrid';
@@ -47,9 +48,9 @@ export function TribulationModal() {
         <div className={`ui-ceremony ${result.success ? 'is-victory' : 'is-retreat'}`}>
           <header className="ui-ceremony-head">
             <TitleBadge title="tribulation" size={40} />
-            <strong className={`ui-seal ${result.success ? '' : 'is-retreat'}`}>
+            <VictoryStamp active={result.success} retreat={!result.success}>
               {result.success ? '成境' : '未渡'}
-            </strong>
+            </VictoryStamp>
             <div className="ui-ceremony-title">
               <span className="ui-ceremony-realm">{realm.name}</span>
               <small>{result.success ? `${realm.stageLabel} · 天劫已过，实力骤升` : '护体气血耗尽 · 暂退调息'}</small>

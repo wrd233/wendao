@@ -299,7 +299,6 @@ dialog.ink-dialog .afk-btn-gem:not(:disabled):hover {
 dialog.ink-dialog button.ui-action[data-tone='gem']:not(:disabled):active,
 .app-shell.v5-shell .afk-btn-gem:not(:disabled):active,
 dialog.ink-dialog .afk-btn-gem:not(:disabled):active {
-  transform: translateY(3px);
   box-shadow: 0 1px 0 #10382d, 0 2px 8px rgba(23, 92, 70, 0.38) !important;
 }
 
@@ -329,7 +328,6 @@ dialog.ink-dialog button.ui-action:not([data-tone='jade']):not([data-tone='crims
 dialog.ink-dialog .ink-primary:not(:disabled):active,
 .app-shell.v5-shell button.ui-action:not(:disabled):active,
 dialog.ink-dialog button.ui-action:not(:disabled):active {
-  transform: translateY(2.5px);
   box-shadow: 0 1.5px 0 #7b4208, 0 2px 6px rgba(80, 42, 6, 0.35) !important;
 }
 

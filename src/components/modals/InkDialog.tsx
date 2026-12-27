@@ -1,3 +1,5 @@
+import { inkSynth } from '../../audio/inkSynth';
+import { triggerTactile } from '../gameUi/tactileFeedback';
 import { useId, useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 
@@ -20,8 +22,13 @@ export function InkDialog({ title, eyebrow, onClose, sheetId, wide, children }: 
     if (!dialog) return;
     const trigger = document.activeElement;
     dialog.showModal();
+    // A StrictMode effect rehearsal closes and reopens the same element in one turn.
+    let live = true;
+    queueMicrotask(() => { if (live) triggerTactile('paper'); });
     return () => {
+      live = false;
       dialog.close();
+      queueMicrotask(() => { if (!dialog.open) inkSynth.playMaterial('sheet-close'); });
       if (trigger instanceof HTMLElement && trigger.isConnected && !document.querySelector('dialog[open]')) {
         trigger.focus({ preventScroll: true });
       }

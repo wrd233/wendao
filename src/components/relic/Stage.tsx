@@ -1,3 +1,4 @@
+import { AnimatedNumber } from '../gameUi/AnimatedNumber';
 import { useEffect, useRef, useState } from 'react';
 import { ActionForgeButton, GameSlotGrid, JadeCard, JadePopover, PowerBadge, StatDeltaRow, StoryDescCard, StoryRichText } from '../gameUi';
 import { emitJuiceFly, emitPowerBanner } from '../gameUi/GameJuice';
@@ -292,7 +293,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
     bumpPulse((n) => n + 1);
   }
 
-  function quickEnhance(steps = 1) {
+  function quickEnhance(steps = 1, repeating = false) {
     setEssenceShortPrompt(null);
     const beforePower = battlePower(computeDerivedStats(useWorldStore.getState()));
     let lastLevel = level;
@@ -329,7 +330,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
         inkSynth.playForge();
         shine(hitMilestone === 5 && weapon ? '剑锋初开 · 伤害翻倍' : `Lv.${hitMilestone} 淬锋跃迁 · ${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
       } else {
-        inkSynth.playChime(streak % 6);
+        if (!repeating) inkSynth.playChime(streak % 6);
         shine(`${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
       }
       bumpPulse((n) => n + 1);
@@ -473,10 +474,11 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
               ) : (
                 <>
                   <ItemMark id="spiritStones" size={15} />
-                  {formatNumber(Math.floor(state.spiritStones))}/{formatNumber(nextEnhanceCost)}
+                  <AnimatedNumber value={Math.floor(state.spiritStones)} />/{formatNumber(nextEnhanceCost)}
                 </>
               )
             }
+            onRepeat={() => quickEnhance(1, true)}
             onClick={() => quickEnhance(1)}
           >
             强化 +1
@@ -694,7 +696,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
             trigger={
               <span className="v8-wallet-pill" data-hud-target="stones">
                 <ItemMark id="spiritStones" size={14} />
-                灵石 {formatNumber(Math.floor(state.spiritStones))}
+                灵石 <AnimatedNumber value={Math.floor(state.spiritStones)} />
               </span>
             }
           >

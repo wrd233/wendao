@@ -1,3 +1,4 @@
+import { AnimatedNumber } from './AnimatedNumber';
 import { useEffect, useRef, useState } from 'react';
 import { formatNumber } from '../../utils/format';
 import { PowerFistIcon } from '../visuals/GameIcons';
@@ -36,7 +37,7 @@ export function PowerBadge({
   const inner = (
     <>
       <PowerFistIcon size={compact ? 15 : 18} className="afk-power-icon" />
-      <strong className="afk-power-val num-tabular">{formatNumber(rounded)}</strong>
+      <strong className="afk-power-val num-tabular"><AnimatedNumber value={rounded} /></strong>
       {delta > 0 && (
         <em className="afk-power-delta num-tabular" role="status">
           +{formatNumber(delta)}

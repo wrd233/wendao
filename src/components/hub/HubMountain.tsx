@@ -1,3 +1,5 @@
+import { useHoldRepeat } from '../gameUi/useHoldRepeat';
+import { AnimatedNumber } from '../gameUi/AnimatedNumber';
 import { RealmBadge } from '../visuals/Badges';
 import { LaterDock } from './LaterDock';
 import { GlossaryButton } from '../glossary/GlossaryButton';
@@ -181,6 +183,7 @@ export function HubMountain({
     }, 1250);
   }
 
+  const meditateHold = useHoldRepeat(handleMeditate, !!sheet);
   function handleMeditate() {
     state.manualMeditate();
     const now = performance.now();
@@ -443,13 +446,13 @@ export function HubMountain({
             title={gained > 0 ? `已累计获得 ${formatNumber(gained)} 灵气` : undefined}>
             <span className={`hub-res-item ${overflowQi > 0 ? 'is-overflow' : ''}`} data-hud-target="qi">
               <QiOrbIcon size={15} />
-              <GlossaryButton id="spiritQi" term="灵气" /> <strong>{formatNumber(state.qi)}</strong>
+              <GlossaryButton id="spiritQi" term="灵气" /> <strong><AnimatedNumber value={state.qi} /></strong>
               {stats.qiPerSec > 0 && <small>+{formatNumber(nextSecondQi(state, stats.qiPerSec))}/秒</small>}
             </span>
             {showStones && (
               <button className="hub-res-item is-stones" data-hud-target="stones" aria-label="灵石 · 查看来源与用途" onClick={() => onOpenSheet('shell:daobody')}>
                 <SpiritStoneIcon size={15} />
-                <strong>{formatNumber(state.spiritStones)}</strong>
+                <strong><AnimatedNumber value={state.spiritStones} /></strong>
               </button>
             )}
             {showDew && (
@@ -591,7 +594,7 @@ export function HubMountain({
             fill={state.qi / realm.qiCap}
             gain={meditateGain}
             buttonRef={meditateRef}
-            onMeditate={handleMeditate}
+            hold={meditateHold} onMeditate={handleMeditate}
           />
 
           {showTemper && !early && (

@@ -1,3 +1,4 @@
+import type { useHoldRepeat } from '../gameUi/useHoldRepeat';
 import { lazy, Suspense, memo, useEffect, useRef, useState, type ComponentType, type Ref } from 'react';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { phantomStage } from '../../engine/phantomEngine';
@@ -78,7 +79,8 @@ function Companion({state}: {state: GameState}) {
   </i>;
 }
 
-export function CloudSeat({ state, fill, gain, onMeditate, buttonRef, breath }: {
+export function CloudSeat({ state, fill, gain, onMeditate, hold, buttonRef, breath }: {
+  hold: ReturnType<typeof useHoldRepeat>;
   state: GameState; fill: number; gain: number; onMeditate: () => void; buttonRef: Ref<HTMLButtonElement>; breath:number;
 }) {
   const rank = state.realmIndex;
@@ -86,7 +88,8 @@ export function CloudSeat({ state, fill, gain, onMeditate, buttonRef, breath }: 
   const percent = fill > 0 && fill < .01 ? '<1' : formatNumber(Math.floor(Math.min(1,fill)*100));
   return <button className="cloud-seat" ref={buttonRef} data-guide="dantian"
     aria-label={`打坐吐纳，增加 ${formatNumber(gain)} 灵气，气海 ${percent}%`}
-    onClick={onMeditate}>
+    onPointerDown={hold.start}
+    onClick={event => { if (!hold.consumeClick(event.detail)) onMeditate(); }}>
     <div className="summit-body" aria-hidden="true">
       <div className="summit-shadow"/>
       {rank >= 1 && <svg className="rock-seal" viewBox="0 0 240 60" fill="none" stroke="currentColor">

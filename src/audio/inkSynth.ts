@@ -1,5 +1,5 @@
 import type { DuelStyle } from '../engine/combat/DuelEngine';
-import type { InkCue, InkMix, InkNote, InkScene } from './inkTypes';
+import type { InkCue, InkMix, InkNote, InkScene, MaterialCue } from './inkTypes';
 import { INK_PRESETS, readMix, safeMix, writeMix } from './inkMix';
 
 export type { InkCue, InkMix, InkNote, InkScene } from './inkTypes';
@@ -211,6 +211,7 @@ class InkAudioSynth {
   playInk(name: string, interval: number, notes: readonly InkNote[]) {
     this.play({ kind: 'ink', name, interval, notes });
   }
+  playMaterial(kind: MaterialCue | 'seal') { this.play({ kind }); }
   playChime(step = 0) { this.play({ kind: 'chime', step }); }
   playBreakthrough() { this.play({ kind: this.pressingPill ? 'pill' : 'breakthrough' }); }
   playClash() { this.play({ kind: 'clash' }); }

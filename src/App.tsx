@@ -1,3 +1,4 @@
+import { VictoryStamp } from './components/gameUi/VictoryStamp';
 import { patchOpening, resetOpening } from './components/opening';
 import './cloud/recovery';
 import { getPowerMode, mountPower } from './utils/powerProfile';
@@ -710,7 +711,7 @@ function GameApp() {
               <InkSheet id="shell:realm-celebration" title="破云成境" eyebrow="修行有成" onClose={state.dismissRealmCelebration}>
                 <div className="ui-ceremony is-victory realm-celebration">
                   <header className="ui-ceremony-head">
-                    <strong className="ui-seal">破境</strong>
+                    <VictoryStamp active>破境</VictoryStamp>
                     <div className="ui-ceremony-title">
                       <h3 className="ui-ceremony-realm">{currentRealm.name}</h3>
                       <small>{currentRealm.stageLabel} · 一剑开云见九霄</small>

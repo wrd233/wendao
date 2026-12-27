@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom';
+import { onTactile, tapPoint, triggerTactile, type TactileKind } from './tactileFeedback';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { formatNumber } from '../../utils/format';
 
@@ -66,15 +68,17 @@ export function AmbientMotes() {
         <span
           key={idx}
           className="mg-mote"
-          style={{
-            '--mx': m.mx,
-            '--my': m.my,
-            '--ms': m.ms,
-            '--md': m.md,
-            '--ml': m.ml,
-            '--mdx': m.mdx,
-            '--mc': m.mc,
-          } as CSSProperties}
+          style={
+            {
+              '--mx': m.mx,
+              '--my': m.my,
+              '--ms': m.ms,
+              '--md': m.md,
+              '--ml': m.ml,
+              '--mdx': m.mdx,
+              '--mc': m.mc,
+            } as CSSProperties
+          }
         />
       ))}
     </div>
@@ -84,13 +88,47 @@ export function AmbientMotes() {
 export function GameJuiceLayer() {
   const hostRef = useRef<HTMLDivElement>(null);
   const seqRef = useRef(0);
+  const [bursts, setBursts] = useState<
+    { id: number; x: number; y: number; kind: TactileKind; host: Element }[]
+  >([]);
+  useEffect(() => {
+    const timers = new Set<number>();
+    const unsubscribe = onTactile((kind, point) => {
+      const id = ++seqRef.current;
+      // Native dialogs paint in the browser top layer, above even fixed siblings.
+      const host = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.body;
+      setBursts((prev) => [...prev.slice(-3), { ...point, kind, id, host }]);
+      const timer = window.setTimeout(() => {
+        timers.delete(timer);
+        setBursts((prev) => prev.filter((b) => b.id !== id));
+      }, 340);
+      timers.add(timer);
+    });
+    function navigation(event: MouseEvent) {
+      const button = event.target instanceof Element ? event.target.closest('button') : null;
+      if (!button || button.disabled || button.matches('.ui-action,[data-ink-mute]')) return;
+      const jade = button.matches('.ui-slot,.item-tile,.worn-strip button,.afk-btn-gem,.ink-primary');
+      if (
+        jade ||
+        button.matches(
+          'nav button,[role=tab],.ui-tabs button,[data-route],.scene-back-btn,.scene-info-btn,[data-hub-entry],.hub-quest-slip,.hub-rail-btn,.hub-realm-seal',
+        )
+      )
+        triggerTactile(jade ? 'jade' : 'wood', tapPoint(button, event));
+    }
+    document.addEventListener('click', navigation, true);
+    return () => {
+      unsubscribe();
+      timers.forEach((timer) => window.clearTimeout(timer));
+      document.removeEventListener('click', navigation, true);
+    };
+  }, []);
   const [orbs, setOrbs] = useState<ActiveOrb[]>([]);
   const [banner, setBanner] = useState<ActiveBanner | null>(null);
 
   useEffect(() => {
     const reduced = () =>
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     const onFly: FlyListener = ({ kind, x, y, count = 5 }) => {
       if (reduced()) return;
@@ -104,10 +142,10 @@ export function GameJuiceLayer() {
       const targetRect = targetEl?.getBoundingClientRect();
       const destX = targetRect
         ? targetRect.left - rect.left + targetRect.width * 0.5
-        : kind === 'stones' ? Math.min(rect.width * 0.44, 170) : Math.min(rect.width * 0.24, 96);
-      const destY = targetRect
-        ? targetRect.top - rect.top + targetRect.height * 0.5
-        : 60;
+        : kind === 'stones'
+          ? Math.min(rect.width * 0.44, 170)
+          : Math.min(rect.width * 0.24, 96);
+      const destY = targetRect ? targetRect.top - rect.top + targetRect.height * 0.5 : 60;
 
       const startX = typeof x === 'number' ? x - rect.left : rect.width * 0.5;
       const startY = typeof y === 'number' ? y - rect.top : rect.height * 0.52;
@@ -141,9 +179,12 @@ export function GameJuiceLayer() {
         }, 560);
       }
 
-      window.setTimeout(() => {
-        setOrbs((prev) => prev.filter((item) => !batchIds.has(item.id)));
-      }, 950 + clampedCount * 50);
+      window.setTimeout(
+        () => {
+          setOrbs((prev) => prev.filter((item) => !batchIds.has(item.id)));
+        },
+        950 + clampedCount * 50,
+      );
     };
 
     const onPower: PowerListener = ({ delta, label = '道行战力' }) => {
@@ -164,26 +205,41 @@ export function GameJuiceLayer() {
 
   return (
     <div ref={hostRef} className="mg-juice-layer" aria-hidden="true">
+      {bursts.map(({ id, x, y, kind, host }) =>
+        createPortal(
+          <span className="tap-sparks" data-material={kind} aria-hidden="true" style={{ left: x, top: y }}>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <i key={i} style={{ '--angle': i * 72 - 15 + 'deg' } as CSSProperties} />
+            ))}
+          </span>,
+          host,
+          id,
+        ),
+      )}
       {orbs.map((orb) => (
         <span
           key={orb.id}
           className={`mg-fly-orb ${orb.kind === 'qi' ? 'is-qi' : 'is-stones'}`}
-          style={{
-            '--sx': `${orb.sx}px`,
-            '--sy': `${orb.sy}px`,
-            '--mx': `${orb.mx}px`,
-            '--my': `${orb.my}px`,
-            '--tx': `${orb.tx}px`,
-            '--ty': `${orb.ty}px`,
-            '--fd': `${orb.delay}ms`,
-          } as CSSProperties}
+          style={
+            {
+              '--sx': `${orb.sx}px`,
+              '--sy': `${orb.sy}px`,
+              '--mx': `${orb.mx}px`,
+              '--my': `${orb.my}px`,
+              '--tx': `${orb.tx}px`,
+              '--ty': `${orb.ty}px`,
+              '--fd': `${orb.delay}ms`,
+            } as CSSProperties
+          }
         />
       ))}
       {banner && (
         <div key={banner.id} className={`mg-power-banner ${banner.delta < 0 ? 'is-down' : ''}`}>
           <small>{banner.label}</small>
           <strong>
-            {banner.delta > 0 ? `+${formatNumber(Math.round(banner.delta))} ▲` : `${formatNumber(Math.round(banner.delta))} ▼`}
+            {banner.delta > 0
+              ? `+${formatNumber(Math.round(banner.delta))} ▲`
+              : `${formatNumber(Math.round(banner.delta))} ▼`}
           </strong>
         </div>
       )}

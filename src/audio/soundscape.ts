@@ -7,6 +7,7 @@ const CROSSFADE = .76;
 const TRACKS = ['ambient', 'music', 'effects'] as const;
 const SLOTS = { ordinary: 8, accent: 10, backdrop: 12 };
 const cooldown: Partial<Record<InkCue['kind'], number>> = {
+  'tap-wood': .055, 'tap-jade': .055, 'sheet-open': .08, 'sheet-close': .08, deny: .13,
   preview: .12, breath: .17, page: .15, seal: .25, unroll: .33, heat: .18, golden: .34, pill: .31,
   scan: .32, confluence: .72, charge: .53, chime: .075, breakthrough: .67, clash: .078, thunder: .17,
   swing: .078, crit: .092, parry: .15, poise: .23, dodge: .19, style: .21, stroke: .083,
@@ -374,7 +375,9 @@ export function createSoundscape(ctx: BaseAudioContext) {
       return false;
     }
     const high = accent.has(cue.kind);
-    const pitch = 1 + .072 * (touch() - .5);
+    // Vary playback, keeping one cached PCM buffer per material.
+    const material = cue.kind.startsWith('tap-') || cue.kind.startsWith('sheet-') || cue.kind === 'deny';
+    const pitch = 1 + (material ? .12 : .072) * (touch() - .5);
     const playedNow = emit(JSON.stringify(cue), () => cueScore(cue), track, at, high ? 'accent' : 'ordinary',
       pitch, cue.kind === 'preview' && track === 'music');
     if (!playedNow) {

@@ -65,6 +65,11 @@ export function cueScore(cue: InkCue): Score {
         case 'effects': return s.ring('wood', 0, 350, .14, .078).ring('jade', .042, 784, .31, .034);
       }
       break;
+    case 'tap-wood': return s.ring('wood', 0, 383, .068, .046).air(0, 1190, 420, .033, .008);
+    case 'tap-jade': return s.ring('jade', 0, 852, .115, .038).ring('stone', 0, 492, .045, .012);
+    case 'sheet-open': return s.air(0, 520, 2050, .126, .021, .42).air(.03, 917, 460, .085, .012);
+    case 'sheet-close': return s.air(0, 1710, 370, .092, .023).ring('wood', .061, 302, .055, .014);
+    case 'deny': return s.ring('wood', 0, 202, .059, .058).ring('wood', .065, 159, .063, .043);
     case 'breath': return s.air(0, 1750, 610, .137, .014, .25).air(.027, 540, 986, .14, .008);
     case 'page': return s.air(0, 880, 2410, .147, .026, .53).air(.076, 2040, 530, .183, .031, .23);
     case 'unroll':
