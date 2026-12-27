@@ -8,6 +8,7 @@ import { effectiveRelics } from '../../engine/gearSetEngine';
 import { phantomStage } from '../../engine/phantomEngine';
 import { canEnterSwordTomb, grimoireSeats, swordCombat, swordSpiritCanTame } from '../../engine/swordDaoEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
+import { ActionForgeButton, StoryDescCard, StoryRichText } from '../gameUi';
 import { DaoGate, daoExamSheetId } from '../layout/SingularityEntry';
 import { useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
@@ -118,18 +119,36 @@ function SwordShelf({ enter }: { enter: (game: Entry) => void }) {
 
   return <InkSheet id="gear:sword-arts" title="剑道修习" eyebrow="藏剑阁">
     <ul className="sheet-list" data-guide="sword-arts">
-      <li style={{ background: 'linear-gradient(115deg,#173b36,#101d24)', borderInlineStart: '2px solid #d0ae71', padding: '.85rem' }}>
-        <strong>问剑牌局 · 古剑冢</strong>
-        <p>看招出牌，挡住来剑。打空定力，再出重招。</p>
-        <p style={{ marginBlock: '.4rem .8rem' }}>浅潭 {stages}/{SWORD_TOMB_STAGES.length} 关 · {boons.length
-          ? '先借一招再出发' : stages < SWORD_TOMB_STAGES.length ? '收集剑谱，助你升阶'
-            : tier >= 5 ? '深冢通关得残卷' : '器魂可助阵'}</p>
-        <div style={row}>
-          <button type="button" data-sword="open-tomb" className="ink-primary"
-            style={{ minHeight: 44, flex: 1 }} onClick={() => enter('tomb')}>进入牌局</button>
-          <button type="button" data-sword="open-tutorial" className="ink-action"
-            style={{ minHeight: 44, flex: 1 }} onClick={() => enter('tutorial')}>聚光演练</button>
-        </div>
+      <li className="sb-inline-feature-card">
+        <StoryDescCard
+          surface="parchment"
+          title="问剑牌局 · 古剑冢"
+          badge={`浅潭 ${stages}/${SWORD_TOMB_STAGES.length} 关`}
+          footer={
+            <div style={row}>
+              <ActionForgeButton tone="gem" data-sword="open-tomb" style={{ flex: 1 }} onClick={() => enter('tomb')}>
+                进入牌局
+              </ActionForgeButton>
+              <ActionForgeButton tone="gold" data-sword="open-tutorial" style={{ flex: 1 }} onClick={() => enter('tutorial')}>
+                聚光演练
+              </ActionForgeButton>
+            </div>
+          }
+        >
+          <p className="sb-desc-para">
+            <StoryRichText
+              text={`观察来招出牌拆解，先打空对手 **定力** 再挥出 ++重招爆发++。${
+                boons.length
+                  ? '当前可先 **借招入冢** 再出发。'
+                  : stages < SWORD_TOMB_STAGES.length
+                    ? '通关收集 **剑谱**，助你顺利升阶。'
+                    : tier >= 5
+                      ? '深入剑冢通关可拓印 ++剑意残卷++。'
+                      : '剑冢已有 **器魂** 助阵。'
+              }`}
+            />
+          </p>
+        </StoryDescCard>
       </li>
       {acts.map(([key, name, hint, label]) => <li key={key} style={row}>
         <div><strong>{name}</strong><p>{hint}</p></div>

@@ -4,7 +4,7 @@ import { InkDialog } from '../modals/InkDialog';
 import { LaterDock } from '../hub/LaterDock';
 import { createInitialState } from '../../engine/saveEngine';
 import { AmbientMotes, emitJuiceFly, emitPowerBanner, GameJuiceLayer } from './GameJuice';
-import { ActionForgeButton, HandCoach, PowerBadge, RedDotBadge } from './index';
+import { ActionForgeButton, HandCoach, PowerBadge, RedDotBadge, StoryDescCard, StoryRichText, stripStoryRichTokens } from './index';
 import { ItemMark } from '../ItemMark';
 import {
   BagIcon,
@@ -15,6 +15,7 @@ import {
   CofferChestIcon,
   CompassSealIcon,
   CuratedStarIcon,
+  DaoEmblemIcon,
   DispatchSlipIcon,
   InfoExclaimIcon,
   LockBadgeIcon,
@@ -137,5 +138,28 @@ describe('mobile-game craft primitives', () => {
     expect(html).toContain('afk-item-fallback');
     expect(html).not.toContain('>剑</span>');
     expect(html).not.toContain('>青</span>');
+  });
+
+  it('StoryRichText, StoryDescCard, and DaoEmblemIcon render highlighted semantic paragraphs and Dao medallions', () => {
+    const raw = '突破至 [[筑基]] 解锁 **御剑二阶**，飞剑伤害 ++提升 35%++，且 --不消耗--额外灵石。';
+    expect(stripStoryRichTokens(raw)).toBe('突破至 筑基 解锁 御剑二阶，飞剑伤害 提升 35%，且 不消耗额外灵石。');
+    const html = render(
+      <>
+        <StoryDescCard title="丹道阶途" badge="未入门" icon={<DaoEmblemIcon daoId="alchemy_sage" size={32} />}>
+          <p className="sb-desc-para">
+            <StoryRichText text={raw} />
+          </p>
+        </StoryDescCard>
+        <StoryRichText text="炉温进金色窗口时手动压炉，不消耗额外神识，伤害提升 25%。" />
+      </>,
+    );
+    expect(html).toContain('sb-desc-card is-parchment');
+    expect(html).toContain('data-rt="trigger"');
+    expect(html).toContain('data-rt="gold"');
+    expect(html).toContain('data-rt="gain"');
+    expect(html).toContain('data-rt="cost"');
+    expect(html).toContain('dao-emb-alchemy_sage');
+    // Auto-highlight ensures "不消耗" is gain, not cost!
+    expect(html).toContain('data-rt="gain">不消耗</strong>');
   });
 });

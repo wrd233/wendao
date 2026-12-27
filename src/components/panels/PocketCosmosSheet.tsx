@@ -8,6 +8,7 @@ import type { PocketCore } from '../../types/game';
 import { formatNumber } from '../../utils/format';
 import { useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
+import { ActionForgeButton, StoryDescCard, StoryRichText } from '../gameUi';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
 import { CraftCueText } from './crafts/CraftCueText';
 
@@ -89,13 +90,24 @@ export function PocketCosmosSheet({ cave, onChooseCore }: { cave: CaveEvalSummar
           badge={installed.has(core.id) ? '已嵌' : `${core.generation}代`}
           onClick={() => openSheet(`cave:pocket-core:${core.id}`)} />)}
       </div>}
-      {draft.reason === 'dao' ? <DaoGate id="cave_world" tier={3} /> : draft.reason
-        ? <CraftCueText kind="risk">{SEAL_PROMPTS[draft.reason]}</CraftCueText>
-        : <CraftCueText kind="benefit">可封装第 <CraftCueText kind="number">{draft.yield.generation}</CraftCueText> 代掌中洞天核。</CraftCueText>}
+      <StoryDescCard surface="parchment" title="掌中洞天说明" badge={`洞天匣 ${state.pocketCores.length}/${POCKET_CORE_LIMIT}`}>
+        <p className="sb-desc-para">
+          <StoryRichText
+            text={
+              draft.reason === 'dao'
+                ? '将整座洞府封炼为一枚 **掌中洞天核**，装入单格即可持续产出原阵灵气并与四周五行相生。需先修成 [[阵道三阶]]。'
+                : draft.reason
+                  ? `将整座洞府封炼为 **掌中洞天核**，装入阵盘可实现 ++跨代叠灵++。当前尚未就绪：--${SEAL_PROMPTS[draft.reason]}--`
+                  : `阵盘条件已齐，可立即封装 **第 ${draft.yield.generation} 代掌中洞天核**，封成后可作为单格奇观 ++持续产灵并与四邻五行相生++。`
+            }
+          />
+        </p>
+      </StoryDescCard>
+      {draft.reason === 'dao' && <DaoGate id="cave_world" tier={3} />}
       <div className="sheet-actions">
-        <button className="ink-primary" data-guide="pocket-seal" disabled={!!draft.reason}
-          onClick={() => openSheet('cave:pocket-confirm')}>预览封装</button>
-        <button className="ink-action" data-guide="pocket-prepare" onClick={() => openSheet('cave:layout')}>查看大周天阵谱</button>
+        <ActionForgeButton tone="gem" data-guide="pocket-seal" disabled={!!draft.reason}
+          onClick={() => openSheet('cave:pocket-confirm')}>预览封装</ActionForgeButton>
+        <ActionForgeButton tone="jade" data-guide="pocket-prepare" onClick={() => openSheet('cave:layout')}>查看大周天阵谱</ActionForgeButton>
       </div>
     </InkSheet>
   );

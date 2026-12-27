@@ -2377,3 +2377,1003 @@ dialog.ink-dialog span.afk-red-dot {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ==========================================================================
+   18. 统一语义富文本（StoryRichText）与绘本阅读卡（StoryDescCard）
+       告别“散装 PPT 碎框”：一整块温润宣纸段落 + 重点加粗标色
+   ========================================================================== */
+.sb-rt {
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+/* 暖宣纸浅底高对比语义色（WCAG AA+，压过弹窗内通用 strong 深棕覆盖） */
+.sb-rt-gold,
+dialog.ink-dialog strong.sb-rt-gold,
+.app-shell.v5-shell strong.sb-rt-gold { color: #9c4c04 !important; }
+.sb-rt-gain,
+dialog.ink-dialog strong.sb-rt-gain,
+.app-shell.v5-shell strong.sb-rt-gain { color: #116f4e !important; }
+.sb-rt-cost,
+dialog.ink-dialog strong.sb-rt-cost,
+.app-shell.v5-shell strong.sb-rt-cost { color: #ba2319 !important; }
+.sb-rt-trigger,
+dialog.ink-dialog strong.sb-rt-trigger,
+.app-shell.v5-shell strong.sb-rt-trigger { color: #185399 !important; }
+
+/* 深胡桃木/暗底自动反转高亮色 */
+.sb-desc-card.is-wood strong.sb-rt-gold,
+.mtr-dialog strong.sb-rt-gold,
+.sd-desk strong.sb-rt-gold { color: #ffe08a !important; }
+.sb-desc-card.is-wood strong.sb-rt-gain,
+.mtr-dialog strong.sb-rt-gain,
+.sd-desk strong.sb-rt-gain { color: #7ef2c2 !important; }
+.sb-desc-card.is-wood strong.sb-rt-cost,
+.mtr-dialog strong.sb-rt-cost,
+.sd-desk strong.sb-rt-cost { color: #ffaaa2 !important; }
+.sb-desc-card.is-wood strong.sb-rt-trigger,
+.mtr-dialog strong.sb-rt-trigger,
+.sd-desk strong.sb-rt-trigger { color: #9fd4ff !important; }
+
+.sb-desc-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  text-align: left;
+}
+
+.sb-desc-card.is-parchment {
+  border: 2px solid #c9984c;
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e4c4 100%);
+  color: #2f2014;
+  box-shadow: 0 3px 0 rgba(94, 56, 18, 0.28), inset 0 1px 0 #ffffff;
+}
+
+.sb-desc-card.is-wood {
+  border: 2px solid #c9984c;
+  background: linear-gradient(180deg, rgba(66, 46, 28, 0.94) 0%, rgba(40, 26, 16, 0.96) 100%);
+  color: #f8ecd2;
+  box-shadow: 0 4px 0 #1c0f06, inset 0 1px 0 rgba(255, 240, 200, 0.18);
+}
+
+.sb-desc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid rgba(168, 122, 56, 0.24);
+}
+
+.sb-desc-card.is-wood .sb-desc-head {
+  border-bottom-color: rgba(236, 196, 120, 0.22);
+}
+
+.sb-desc-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.sb-desc-title {
+  margin: 0;
+  flex: 1 1 auto;
+  font: 800 0.96rem/1.3 var(--font-ui);
+  color: #3a1f07;
+}
+
+.sb-desc-card.is-wood .sb-desc-title {
+  color: #ffe7a8;
+}
+
+.sb-desc-badge {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font: 800 0.74rem/1.25 var(--font-ui);
+  background: linear-gradient(180deg, #523822, #332113);
+  border: 1px solid #d5a454;
+  color: #ffe9b3;
+}
+
+.sb-desc-body {
+  display: grid;
+  gap: 6px;
+}
+
+.sb-desc-para {
+  margin: 0;
+  font: 600 0.88rem/1.65 var(--font-ui);
+  color: inherit;
+  text-wrap: pretty;
+}
+
+.sb-desc-foot {
+  padding-top: 6px;
+  border-top: 1px dashed rgba(168, 122, 56, 0.28);
+}
+
+/* ==========================================================================
+   19. 四大截屏重灾区深度统一（藏剑阁 / 大道阶途 / 五方洞府 / 铭纹殿）
+   ========================================================================== */
+
+/* --- 19.1 藏剑阁：干掉 4 个暗黑 PPT 碎框，统一成“英雄展台 + 暖宣纸信息卡” --- */
+.app-shell.v5-shell .zz.v8-minimal-stage {
+  background: linear-gradient(180deg, rgba(36, 25, 16, 0.55) 0%, rgba(28, 19, 12, 0.92) 100%) !important;
+  gap: 8px;
+  text-shadow: none !important;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .alcove {
+  border: 2px solid #c99a52 !important;
+  border-radius: 16px !important;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(247, 206, 118, 0.2), rgba(45, 30, 18, 0.92) 70%),
+    linear-gradient(180deg, #432e1d 0%, #2a1c11 100%) !important;
+  box-shadow: 0 5px 18px rgba(10, 5, 2, 0.45), inset 0 1px 0 rgba(255, 240, 198, 0.22) !important;
+  padding: 10px 12px !important;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .portrait-wrap {
+  min-height: 118px !important;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .blade .moon {
+  background: radial-gradient(circle at 46% 42%, rgba(255, 236, 178, 0.52), rgba(226, 176, 86, 0.24) 55%, transparent 74%) !important;
+  border: 1.5px solid rgba(246, 214, 140, 0.5) !important;
+  box-shadow: 0 0 36px rgba(244, 194, 96, 0.28) !important;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .blade .stamp {
+  writing-mode: horizontal-tb !important;
+  top: 6px !important;
+  left: 6px !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #f0c975 !important;
+  background: linear-gradient(180deg, #54371e, #331f10) !important;
+  color: #ffe8a6 !important;
+  font: 800 0.8rem/1.2 var(--font-ui) !important;
+  letter-spacing: 0.02em !important;
+  white-space: nowrap !important;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .blade .votive {
+  writing-mode: horizontal-tb !important;
+  position: absolute !important;
+  top: 34px !important;
+  left: 6px !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  border: 1px solid #f2b46d !important;
+  background: linear-gradient(180deg, #a83324, #701a11) !important;
+  color: #fff2d4 !important;
+  font: 700 0.72rem/1.2 var(--font-ui) !important;
+  letter-spacing: 0.04em !important;
+  white-space: nowrap !important;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .alcove .ui-stats {
+  margin-top: 6px;
+  padding: 8px 12px !important;
+  border-radius: 12px !important;
+  border: 1.5px solid rgba(229, 185, 92, 0.45) !important;
+  background: rgba(31, 20, 12, 0.72) !important;
+  color: #faedd2 !important;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .alcove .ui-stats strong {
+  color: #ffe393 !important;
+  font: 800 0.84rem/1.2 var(--font-ui) !important;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .alcove .ui-stats b[data-sign='1'] {
+  color: #7ef2c2 !important;
+  font-weight: 800 !important;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage > section {
+  display: grid !important;
+  gap: 10px !important;
+  align-content: start !important;
+  padding: 6px 10px 10px !important;
+  text-align: left !important;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .sb-gear-hero-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px !important;
+  border: 2px solid #c9984c !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e4c4 100%) !important;
+  color: #2f2014 !important;
+  box-shadow: 0 3px 0 rgba(94, 56, 18, 0.3), inset 0 1px 0 #ffffff !important;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .sb-gear-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .sb-gear-hero-card h2 {
+  margin: 0 !important;
+  color: #361d08 !important;
+  font: 800 1.2rem/1.2 var(--font-ui) !important;
+  letter-spacing: 0.02em !important;
+  text-shadow: none !important;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-star-progress {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  display: grid;
+  gap: 6px;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-star-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-stars {
+  color: #d98c16 !important;
+  font-size: 1.05rem !important;
+  letter-spacing: 0.08em !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-star-row strong {
+  color: #3d2109 !important;
+  font: 800 0.92rem/1.2 var(--font-ui) !important;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-progress-track {
+  height: 11px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #a87b3c !important;
+  background: #dfd0b0 !important;
+  overflow: hidden;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-progress-fill {
+  background: linear-gradient(90deg, #27b89c, #5be8d8) !important;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-milestone-hint {
+  margin: 2px 0 0 !important;
+  font: 600 0.84rem/1.5 var(--font-ui) !important;
+  color: #4f3924 !important;
+  text-align: left !important;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-evo-strip {
+  margin: 0 !important;
+}
+
+.sb-evo-track {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  border-radius: 10px;
+  background: rgba(168, 122, 56, 0.14);
+}
+
+.sb-evo-track li {
+  text-align: center;
+  padding: 5px 4px;
+  border-radius: 8px;
+  font: 700 0.76rem/1.25 var(--font-ui);
+  color: #7d674d;
+  border: 1px solid transparent;
+}
+
+.sb-evo-track li.is-lit {
+  color: #5b2e07;
+  background: linear-gradient(180deg, #fff7dd, #f5d892);
+  border-color: #c98f32;
+}
+
+.sb-evo-track li[aria-current='true'] {
+  color: #0e523a;
+  background: linear-gradient(180deg, #e0faf0, #b8ecd6);
+  border-color: #1f8e68;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .stage-wallet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+/* --- 19.2 任务与故事 → 大道阶途卡片（左徽章 + 中高亮整段 + 右对齐主按钮） --- */
+dialog.ink-dialog .sb-dao-list {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+dialog.ink-dialog .sb-dao-card {
+  display: grid !important;
+  gap: 10px !important;
+  padding: 12px 13px !important;
+  border: 2px solid #c99a52 !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e4c4 100%) !important;
+  color: #2f2014 !important;
+  box-shadow: 0 3px 0 rgba(94, 56, 18, 0.25), inset 0 1px 0 #ffffff !important;
+}
+
+dialog.ink-dialog .sb-dao-card.is-ready {
+  border-color: #259972 !important;
+  background: linear-gradient(180deg, #f5fff9 0%, #dff5ea 100%) !important;
+}
+
+dialog.ink-dialog .sb-dao-card.is-tracked {
+  border-color: #d68d1f !important;
+  box-shadow: 0 3px 0 rgba(138, 84, 16, 0.35), 0 0 0 2px rgba(242, 183, 59, 0.28) !important;
+}
+
+.sb-dao-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.sb-dao-emblem {
+  flex: none;
+  margin-top: 2px;
+  filter: drop-shadow(0 2px 3px rgba(44, 26, 14, 0.35));
+}
+
+.sb-dao-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.sb-dao-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.sb-dao-head strong {
+  color: #361d08 !important;
+  font: 800 1.02rem/1.25 var(--font-ui) !important;
+}
+
+.sb-dao-tier-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(138, 92, 34, 0.14);
+  color: #6b4316;
+  font: 800 0.74rem/1.2 var(--font-ui);
+}
+
+.sb-dao-ready-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #27ad80, #167a57);
+  color: #ffffff;
+  font: 800 0.74rem/1.2 var(--font-ui);
+}
+
+.sb-dao-desc {
+  margin: 0 !important;
+  font: 600 0.85rem/1.58 var(--font-ui) !important;
+  color: #463220 !important;
+  text-align: left;
+}
+
+.sb-dao-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(168, 122, 56, 0.28);
+}
+
+.sb-dao-track-btn {
+  min-height: 36px !important;
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #bfa074 !important;
+  background: #f4e6c8 !important;
+  color: #5e4429 !important;
+  font: 700 0.8rem/1.15 var(--font-ui) !important;
+  cursor: pointer;
+}
+
+.sb-dao-track-btn.is-active {
+  border-color: #1d8a65 !important;
+  background: #ddf6eb !important;
+  color: #0f5c41 !important;
+}
+
+.sb-dao-cta-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-inline-start: auto;
+}
+
+.sb-dao-cta-group .sb-dao-go-btn {
+  min-height: 38px !important;
+  padding: 6px 12px !important;
+}
+
+.sb-dao-cta-group .afk-btn-forge {
+  min-height: 38px !important;
+  padding: 6px 14px !important;
+  font-size: 0.84rem !important;
+}
+
+.sb-dao-hero-desc {
+  margin-top: 8px;
+}
+
+/* --- 19.3 五方洞府：暖青玉雕石庭院阵盘，告别冷黑青色 --- */
+.app-shell.v5-shell [data-scene='cave'] .cave-board {
+  border: 3px solid #d5a454 !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(74, 138, 108, 0.44), rgba(38, 63, 52, 0.94) 68%, rgba(30, 44, 34, 0.98) 100%) !important;
+  box-shadow:
+    0 12px 30px rgba(14, 8, 3, 0.56),
+    inset 0 2px 0 rgba(255, 240, 200, 0.3),
+    inset 0 0 28px rgba(213, 164, 84, 0.14) !important;
+}
+
+.app-shell.v5-shell [data-scene='cave'] .cave-board::before {
+  background: radial-gradient(circle, rgba(229, 185, 92, 0.14), rgba(36, 56, 44, 0.55) 60%, transparent 74%) !important;
+}
+
+.app-shell.v5-shell [data-scene='cave'] .cave-board::after {
+  border-radius: 24px !important;
+  border: 1.5px solid rgba(246, 214, 140, 0.42) !important;
+}
+
+.app-shell.v5-shell [data-scene='cave'] .cave-tile-action {
+  border-radius: 14px !important;
+}
+
+.app-shell.v5-shell [data-scene='cave'] .cave-tile-action:hover {
+  background: radial-gradient(closest-side, rgba(255, 232, 166, 0.22), transparent) !important;
+}
+
+.app-shell.v5-shell [data-scene='cave'] .garden-view .has-building .garden-plot {
+  filter: drop-shadow(0 4px 5px rgba(24, 14, 6, 0.62)) drop-shadow(0 0 8px rgba(245, 210, 128, 0.28)) !important;
+}
+
+.app-shell.v5-shell [data-scene='cave'] .plot-name {
+  color: #fff4d2 !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1.5px 2px #1c0f05, 0 0 4px #1c0f05 !important;
+}
+
+/* --- 19.4 铭纹殿：精绘兵器雷纹祭坛 + 统一暖宣纸富文本卡（干掉涂鸦紫雷） --- */
+.app-shell.v5-shell .sb-refining-stage {
+  display: grid !important;
+  gap: 14px !important;
+  align-content: center !important;
+  justify-items: center !important;
+  padding: 10px 12px !important;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.app-shell.v5-shell .sb-refining-pedestal {
+  position: relative;
+  display: grid !important;
+  place-items: center !important;
+  width: 176px !important;
+  height: 176px !important;
+  border-radius: 50% !important;
+  border: 3px solid #e4b65e !important;
+  background:
+    radial-gradient(circle at 48% 38%, rgba(255, 236, 178, 0.34), rgba(145, 96, 204, 0.28) 54%, rgba(44, 28, 19, 0.94) 84%) !important;
+  box-shadow:
+    0 10px 28px rgba(14, 7, 3, 0.56),
+    0 0 32px rgba(235, 178, 72, 0.32),
+    inset 0 0 20px rgba(255, 238, 188, 0.25) !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.sb-thunder-halo {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 2px dashed rgba(247, 211, 126, 0.56);
+  pointer-events: none;
+  animation: sb-ring-spin 26s linear infinite;
+}
+
+.sb-thunder-ring {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 240, 196, 0.45);
+  box-shadow: inset 0 0 18px rgba(182, 132, 246, 0.32);
+  pointer-events: none;
+}
+
+@keyframes sb-ring-spin {
+  to { transform: rotate(360deg); }
+}
+
+.sb-refining-art {
+  position: relative;
+  z-index: 1;
+  width: 122px;
+  height: 122px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(20, 10, 4, 0.65)) drop-shadow(0 0 14px rgba(255, 214, 120, 0.35));
+}
+
+.sb-refining-swap-pill {
+  position: absolute;
+  bottom: -10px;
+  z-index: 2;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #f2c872;
+  background: linear-gradient(180deg, #543922, #332113);
+  color: #fff2ce;
+  font: 800 0.74rem/1.2 var(--font-ui);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+.sb-refining-card {
+  width: 100%;
+}
+
+.sb-refining-sig {
+  margin-bottom: 4px;
+}
+
+.sb-refining-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.sb-refining-actions .afk-btn-forge {
+  flex: 1 1 auto;
+}
+
+/* ==========================================================================
+   20. 全量 45+ 深层子界面统一绘本皮肤（零冷青黑底遗漏）
+   ========================================================================== */
+
+/* 20.1 长生录 / 天道书阁 / 山河来信 / 轮回渡口确认弹窗 / 观星台弹窗 */
+dialog.ink-dialog[data-sheet='chronicle:book'],
+dialog.ink-dialog:has(.st-page),
+dialog.ink-dialog[data-sheet='prestige:confirm'],
+dialog.ink-dialog[data-sheet='star:observatory'] {
+  --cs-edge: rgba(168, 122, 56, 0.34);
+  --cs-gold: #7a3e08;
+  --cs-jade: #146e4e;
+  --cs-faint: #68523a;
+  --st-gold: #7a3e08;
+  --st-wet: #146e4e;
+  --st-pale: #68523a;
+  --st-thread: rgba(168, 122, 56, 0.28);
+  --fr-gold: #7a3e08;
+  --fr-jade: #146e4e;
+  --fr-wash: #68523a;
+  --fr-thread: rgba(168, 122, 56, 0.28);
+  --m-gold: #7a3e08;
+  --m-cyan: #146e4e;
+  --m-rice: #2b1d12;
+  --m-mute: #68523a;
+  --m-edge: rgba(168, 122, 56, 0.32);
+  border: 2.5px solid #c9994a !important;
+  border-radius: 18px !important;
+  background: linear-gradient(180deg, #faf2df 0%, #f1e3c4 58%, #e6d3ad 100%) !important;
+  color: #2b1d12 !important;
+  box-shadow: 0 22px 64px rgba(15, 9, 4, 0.65), 0 0 0 1px #2c1a0e !important;
+}
+
+dialog.ink-dialog[data-sheet='chronicle:book'] .ink-dialog-heading,
+dialog.ink-dialog:has(.st-page) .ink-dialog-heading,
+dialog.ink-dialog[data-sheet='prestige:confirm'] .ink-dialog-heading,
+dialog.ink-dialog[data-sheet='star:observatory'] .ink-dialog-heading {
+  background: linear-gradient(180deg, #4b311d 0%, #342012 58%, #27170c 100%) !important;
+  border-bottom: 2px solid #c9994a !important;
+}
+
+dialog.ink-dialog[data-sheet='chronicle:book'] .ink-dialog-heading h2,
+dialog.ink-dialog:has(.st-page) .ink-dialog-heading h2,
+dialog.ink-dialog[data-sheet='prestige:confirm'] .ink-dialog-heading h2,
+dialog.ink-dialog[data-sheet='star:observatory'] .ink-dialog-heading h2 {
+  color: #ffeab3 !important;
+  font-family: var(--font-ui) !important;
+  font-weight: 800 !important;
+}
+
+dialog.ink-dialog[data-sheet='chronicle:book'] .ink-dialog-heading p,
+dialog.ink-dialog:has(.st-page) .ink-dialog-heading p,
+dialog.ink-dialog[data-sheet='prestige:confirm'] .ink-dialog-heading p,
+dialog.ink-dialog[data-sheet='star:observatory'] .ink-dialog-heading p {
+  color: #ebd6ab !important;
+}
+
+dialog.ink-dialog .td-cabinet h3,
+dialog.ink-dialog .td-cabinet h4,
+dialog.ink-dialog .st-page h3,
+dialog.ink-dialog .st-page strong {
+  color: #3a1f07 !important;
+  font-family: var(--font-ui) !important;
+}
+
+dialog.ink-dialog .td-cabinet p,
+dialog.ink-dialog .st-page p {
+  color: #463220 !important;
+}
+
+dialog.ink-dialog .td-cabinet .td-studio button {
+  background: linear-gradient(180deg, #fffaf0 0%, #f1dfb9 100%) !important;
+  border: 1.5px solid #c5954d !important;
+  border-radius: 10px !important;
+  color: #3a1f07 !important;
+  font-weight: 800 !important;
+}
+
+/* 20.2 经脉绝境六试（MeridianTrial.css）暖胡桃木+宣纸卷统一 */
+dialog.mtr-dialog {
+  --mtr-text: #fdf4df;
+  --mtr-jade: #80f0c6;
+  --mtr-gold: #ffd97a;
+  --mtr-dim: #e4d2b2;
+  --mtr-red: #ffa999;
+  --mtr-rule: rgba(229, 185, 92, 0.32);
+  background: #22160d !important;
+  font-family: var(--font-ui) !important;
+}
+
+dialog.mtr-dialog::before {
+  background:
+    radial-gradient(ellipse at 35% 40%, rgba(74, 48, 24, 0.14), rgba(24, 15, 9, 0.72) 66%, rgba(16, 10, 5, 0.94) 100%) !important;
+}
+
+dialog.mtr-dialog .mtr-head {
+  background: linear-gradient(180deg, rgba(66, 44, 26, 0.92), rgba(38, 24, 14, 0.88));
+  border-radius: 14px;
+  padding: 6px 12px !important;
+  border: 1.5px solid #c9984c !important;
+}
+
+dialog.mtr-dialog .mtr-volumes {
+  border: 2px solid #c9984c !important;
+  border-radius: 16px !important;
+  background: linear-gradient(180deg, rgba(60, 41, 25, 0.94), rgba(38, 25, 15, 0.96)) !important;
+  box-shadow: 0 12px 32px rgba(10, 5, 2, 0.55) !important;
+}
+
+dialog.mtr-dialog .mtr-volumes > button[data-focus-trial='true'] {
+  background: linear-gradient(112deg, rgba(244, 192, 74, 0.24), rgba(220, 152, 46, 0.12)) !important;
+  border-radius: 12px !important;
+  border-color: #f3c464 !important;
+}
+
+/* 20.3 洞府护山大阵战役地图 & 弹窗（Campaign.css） */
+.wd-map {
+  font-family: var(--font-ui) !important;
+}
+
+.wd-map .wd-map-btn {
+  border: 2px solid #c9984c !important;
+  border-radius: 11px !important;
+  background: linear-gradient(180deg, #4d3623, #302014) !important;
+  color: #fff3d6 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 3px 0 #1c0f06 !important;
+}
+
+.wd-map .wd-map-leaf {
+  border: 2.5px solid #c9994a !important;
+  border-radius: 18px !important;
+  background: linear-gradient(180deg, #faf2df 0%, #efdec0 100%) !important;
+  color: #2b1d12 !important;
+  text-shadow: none !important;
+}
+
+.wd-map .wd-map-leaf h2,
+.wd-map .wd-map-leaf h3,
+.wd-map .wd-map-leaf strong {
+  color: #3a1f07 !important;
+  font-weight: 800 !important;
+}
+
+.wd-map .wd-map-leaf p {
+  color: #4a3523 !important;
+}
+
+.wd-map .wd-map-leaf .wd-map-scroll button {
+  color: #361d08 !important;
+  border-color: rgba(168, 122, 56, 0.3) !important;
+}
+
+/* 20.4 万宝鉴宝台 / 黑市夜摊 / 雅集（appraisal.css & marketStage.css） */
+dialog.ad-stage {
+  --ad-serif: var(--font-ui);
+  background: #20150d !important;
+}
+
+dialog.ad-stage::backdrop {
+  background: rgba(18, 11, 6, 0.85) !important;
+}
+
+.nm-scene {
+  --nm-ink: #241810 !important;
+  border-radius: 16px;
+}
+
+/* 20.5 宗门出征点将 / 弟子堂 / 战力明细 / 镇妖碑 */
+dialog.sect-muster-scene {
+  background: #21160d !important;
+  font-family: var(--font-ui) !important;
+}
+
+dialog.ink-dialog .sect-hall-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1.5px solid #c9a062;
+  background: #e7d4ae;
+  margin-bottom: 10px;
+}
+
+dialog.ink-dialog .sect-hall-tabs button {
+  flex: 1 1 0;
+  border-radius: 9px !important;
+  border: 1.5px solid transparent !important;
+  background: transparent !important;
+  color: #5c4228 !important;
+  font-weight: 800 !important;
+}
+
+dialog.ink-dialog .sect-hall-tabs button[aria-selected='true'] {
+  border-color: #9e6b2d !important;
+  background: linear-gradient(180deg, #fffaf0, #f5e5c4) !important;
+  color: #3a1f06 !important;
+}
+
+dialog.ink-dialog .tower-next-treasure,
+dialog.ink-dialog .tower-milestone-strip li {
+  border: 1.5px solid #c99a52 !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, #fffaf0, #f3e4c4) !important;
+  color: #2f2014 !important;
+}
+
+dialog.ink-dialog .tower-next-treasure h3,
+dialog.ink-dialog .tower-milestone-strip strong {
+  color: #3a1f07 !important;
+  font-weight: 800 !important;
+}
+
+dialog.ink-dialog .tower-milestone-strip li[data-next='true'] {
+  border-color: #259972 !important;
+  background: linear-gradient(180deg, #f2fff8, #dbf4e8) !important;
+}
+
+dialog.ink-dialog .ledger-sheet > strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #3a1f07 !important;
+  font-weight: 800 !important;
+}
+
+dialog.ink-dialog .ledger-index button[aria-pressed='true'] {
+  border-color: #9e6b2d !important;
+  background: linear-gradient(180deg, #ffefa8, #f2b73b) !important;
+  color: #3a1d04 !important;
+}
+
+/* 20.6 古剑冢问剑牌局 / 锁妖塔梦境 / 命格翻签 */
+dialog.sd-desk {
+  background: #1d130b !important;
+  font-family: var(--font-ui) !important;
+}
+
+[data-tower-dream] button {
+  border: 2px solid #c9984c !important;
+  border-radius: 11px !important;
+  background: linear-gradient(180deg, #4c3522, #2f1f13) !important;
+  color: #fff3d6 !important;
+  font-weight: 800 !important;
+}
+
+.sb-inline-feature-card {
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+/* 20.7 减少动态效果尊重（prefers-reduced-motion） */
+@media (prefers-reduced-motion: reduce) {
+  .sb-thunder-halo {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   21. Phase 2 真机巡检 6 项精修补丁（零截断 / 零折叠 / 全宽页签 / 任务暖纸）
+   ========================================================================== */
+/* Fix A: 场景顶栏标题永不截断成“五方洞… / 经脉…” */
+.app-shell.v5-shell .scene-topbar {
+  gap: 6px !important;
+}
+
+.app-shell.v5-shell .scene-topbar-left {
+  flex: 0 0 auto !important;
+  gap: 6px !important;
+}
+
+.app-shell.v5-shell .scene-topbar-title {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  font-size: 0.94rem !important;
+}
+
+.app-shell.v5-shell .scene-topbar-right {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  justify-content: flex-end !important;
+  gap: 4px !important;
+}
+
+.app-shell.v5-shell .scene-topbar .scene-status {
+  gap: 4px !important;
+  font-size: 0.74rem !important;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.app-shell.v5-shell [data-scene='cave'] .scene-status > .cave-tally {
+  font-size: 0.76rem !important;
+  margin-inline: 0 3px !important;
+}
+
+.app-shell.v5-shell .scene-topbar .singularity-stamp {
+  font-size: 0.72rem !important;
+  padding-inline: 4px !important;
+}
+
+/* Fix B: 铭纹殿 / 工坊顶部 3 页签全宽等分居中 */
+.app-shell.v5-shell .workshop-header-bar {
+  width: 100% !important;
+}
+
+.app-shell.v5-shell .workshop-header-bar .ui-tabs {
+  width: 100% !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+}
+
+.app-shell.v5-shell .workshop-header-bar .ui-tabs button {
+  justify-content: center !important;
+  white-space: nowrap !important;
+  padding: 7px 6px !important;
+}
+
+/* Fix C: 任务与故事「当前任务」Tab 全面暖宣纸化（修复暗底暗字） */
+dialog.ink-dialog .quest-leaf > section[data-current-task],
+dialog.ink-dialog .quest-chapter,
+dialog.ink-dialog .quest-card,
+dialog.ink-dialog .story-fable-card,
+dialog.ink-dialog .story-climax-callout,
+dialog.ink-dialog .sage-echo-card {
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e4c4 100%) !important;
+  border: 1.5px solid #c99a52 !important;
+  border-radius: 14px !important;
+  color: #2f2014 !important;
+  box-shadow: 0 3px 0 rgba(94, 56, 18, 0.22), inset 0 1px 0 #ffffff !important;
+}
+
+dialog.ink-dialog .quest-leaf > section[data-current-task] {
+  border-left: 4px solid #c9861f !important;
+}
+
+dialog.ink-dialog .quest-hero-eyebrow,
+dialog.ink-dialog .story-fable-eyebrow {
+  color: #8c4c08 !important;
+  font-weight: 800 !important;
+}
+
+dialog.ink-dialog .quest-card-hero strong,
+dialog.ink-dialog .quest-chapter h3,
+dialog.ink-dialog .quest-card strong,
+dialog.ink-dialog .sage-echo-title strong {
+  color: #361d08 !important;
+  font-weight: 800 !important;
+}
+
+dialog.ink-dialog .quest-leaf small,
+dialog.ink-dialog .quest-card small,
+dialog.ink-dialog .story-fable-card p,
+dialog.ink-dialog .sage-echo-body p {
+  color: #4f3924 !important;
+}
+
+dialog.ink-dialog .quest-tabs {
+  background: #e7d4ae !important;
+}
+
+dialog.ink-dialog .story-act-btn {
+  background: linear-gradient(180deg, #fffdf7 0%, #f5e6c5 100%) !important;
+  border: 1.5px solid #c5954d !important;
+  border-radius: 10px !important;
+  color: #2f1b08 !important;
+}
+
+dialog.ink-dialog .story-act-btn .story-act-head span {
+  color: #7c4a12 !important;
+  font-weight: 800 !important;
+}
+
+dialog.ink-dialog .story-act-btn b {
+  color: #2f1b08 !important;
+  font-weight: 800 !important;
+}
+
+dialog.ink-dialog .story-act-btn .story-act-pill.is-new {
+  background: linear-gradient(180deg, #e04736, #b32216) !important;
+  color: #ffffff !important;
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+
+dialog.ink-dialog .story-act-btn:disabled {
+  background: rgba(232, 218, 190, 0.58) !important;
+  border-color: rgba(168, 125, 65, 0.25) !important;
+  color: #755f46 !important;
+}
+
+dialog.ink-dialog .story-act-btn:disabled .story-act-head span,
+dialog.ink-dialog .story-act-btn:disabled b {
+  color: #755f46 !important;
+}
+
+/* Fix D: 藏剑阁兵形三阶卡片绝不折叠裁切 */
+.app-shell.v5-shell .zz.v8-minimal-stage .sb-desc-card {
+  overflow: visible !important;
+  max-height: none !important;
+  height: auto !important;
+}

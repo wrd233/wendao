@@ -6,6 +6,7 @@ import { meridianShelf } from '../../../data/meridianDao/storyShelf';
 import { TRIALS } from '../../../data/meridianDao/titles';
 import { availableActs, availableHearts, heartDescription, validMeridianName } from '../../../engine/meridianDao/archive';
 import type { MeridianAct, MeridianBook, MeridianChoice, MeridianHeart } from '../../../engine/meridianDao/records';
+import { StoryDescCard, StoryRichText } from '../../gameUi';
 import './MeridianJournal.css';
 
 const MeridianTheatre = lazy(() => import('./MeridianTheatre'));
@@ -33,7 +34,7 @@ function Witnesses({ record }: Pick<JournalProps, 'record'>) {
         <i aria-hidden="true">{numerals[trial.id]}</i>
         <div>
           <h4>{trial.title}<span>{proof?.title ?? '待证'}</span></h4>
-          <p>{proof?.note ?? trial.goal}</p>
+          <p><StoryRichText text={proof?.note ?? trial.goal} /></p>
         </div>
       </li>;
     })}</ol>
@@ -176,7 +177,13 @@ export default function MeridianJournal({ record, initialAct, error, onClose, on
               </div>
               <p aria-live="polite">{heartDescription(record.heart)}</p>
             </section>
-          </> : <p className="mj-foreword">过「寒潭初寂」，便可为自己悟出的第一部脉法题名。</p>}
+          </> : (
+            <StoryDescCard surface="parchment" title="初悟脉法" badge="寒潭卷">
+              <p className="mj-foreword sb-desc-para">
+                <StoryRichText text="通关第一试 **「寒潭初寂」** 后，即可为自己悟出的第一部 **自创脉法** 题名立传，并随后续试炼逐步解锁 ++守神、炼体、生息++ 三重脉法心性。" />
+              </p>
+            </StoryDescCard>
+          )}
           <section aria-label="脉修三折">
             <h3>潭边三折 <small>重温不改旧事</small></h3>
             {meridianShelf.map(({ act, title: nameOfPlay, place, opens }) => {

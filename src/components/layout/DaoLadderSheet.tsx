@@ -11,7 +11,8 @@ import { singularitySeats } from '../../engine/singularityEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { SingularityId } from '../../types/game';
 import { formatNumber } from '../../utils/format';
-import { ActionForgeButton, JadePopover } from '../gameUi';
+import { ActionForgeButton, JadePopover, StoryDescCard, StoryRichText } from '../gameUi';
+import { DaoEmblemIcon } from '../visuals/GameIcons';
 import { RichRuleText } from '../glossary/RichRuleText';
 import { DaoClueRow } from '../modals/DaoClueRow';
 import { InkSheet } from '../modals/InkSheet';
@@ -179,7 +180,10 @@ export function DaoLadderSheet({ id }: { id: SingularityId }) {
 
         <section className="dao-scroll-section dao-ladder-hero" aria-labelledby="dao-proof-heading">
           <header>
-            <h3 id="dao-proof-heading">{detail.title}</h3>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <DaoEmblemIcon daoId={id} size={38} />
+              <h3 id="dao-proof-heading">{detail.title}</h3>
+            </div>
             {state.unlockedSystems.includes(system) && (
               <button
                 type="button"
@@ -191,23 +195,13 @@ export function DaoLadderSheet({ id }: { id: SingularityId }) {
               </button>
             )}
           </header>
-          <p className="dao-ladder-progress num-tabular">
-            <RichRuleText text={progress} />
-            {showCount && (
-              <>
-                {'　'}
-                <RichRuleText tone="number" text={count(focus)} />
-              </>
-            )}
-          </p>
-          <div className="ink-tags dao-ladder-rewards" aria-label={proven ? '已经开启' : '升阶后开启'}>
-            <span className="dao-reward-label">{proven ? '已开启' : '升阶后'}</span>
-            {detail.unlockBenefit?.split('、').map((reward) => (
-              <span className="ink-tag dao-reward-tag" key={reward}>
-                <RichRuleText text={reward} />
-              </span>
-            ))}
-          </div>
+          <StoryDescCard surface="parchment" className="sb-dao-hero-desc">
+            <p className="sb-desc-para num-tabular">
+              <StoryRichText
+                text={`${progress}${showCount ? `（当前进度 **${count(focus)}**）` : ''}。${chapter[2]}${detail.unlockBenefit ? ` ${proven ? '已开启' : '升阶解锁'} ++${detail.unlockBenefit}++。` : ''}`}
+              />
+            </p>
+          </StoryDescCard>
         </section>
 
         {isNext && !!cross && detail.terms && (

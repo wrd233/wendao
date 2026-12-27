@@ -7,3 +7,4 @@ export * from './VictoryLootTray';
 export * from './RedDotBadge';
 export * from './PowerBadge';
 export * from './HandCoach';
+export * from './StoryRichText';

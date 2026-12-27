@@ -1,10 +1,10 @@
-import {ActionForgeButton,JadePopover,LootGrid} from '../gameUi';
+import {ActionForgeButton,JadePopover,LootGrid,StoryRichText} from '../gameUi';
+import { DaoEmblemIcon } from '../visuals/GameIcons';
 import {MAIN_QUEST} from '../../data/mainQuest';
 import { readHome } from '../hub/mountainGuide';
 import { ItemMark } from '../ItemMark';
 import { journey as guide } from '../journeySession';
 import { practiceStatus } from '../../engine/practice';
-import { TermText } from '../glossary/TermText';
 import { ABYSS_START } from '../../data/abyss';
 import { checkpointUnlocked } from '../../engine/combat/runRules';
 import { SINGULARITIES } from '../../data/singularities';
@@ -476,30 +476,52 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
         </div>
       ) : activeTab==='dao' ? (
         <>
-          <ul className="sheet-list">
+          <ul className="sheet-list sb-dao-list">
             {visibleDaos.sort((a, b) => Number(b === pinned) - Number(a === pinned)).map(id => {
               const { tier, next, ready, system } = daoTierStatus(state, id);
               const tracked = id === pinned;
+              const def = DAO_LADDER[id];
+              const summaryText = next
+                ? `下一阶 **${next[0]}**：${next[2]}${next[3] ? `；晋阶解锁 ++${next[3]}++。` : '。'}`
+                : `此道已臻 **${def.maxTier} 阶圆满**，${practiceStatus(state, id)}。`;
               return (
-                <li key={id} className={`dao-scroll-row ${ready && tracked ? 'is-ready' : ''}`}
-                  style={{ border: 0, background: tracked ? 'linear-gradient(90deg,#6fd8b411,transparent)' : 'none' }}>
-                  <div>
-                    <strong>{DAO_LADDER[id].name} · {tier ? `${tier} 阶` : DAO_ORDINALS[0]}</strong>
-                    <JadePopover title={next?'下一阶 · '+next[0]:'已圆满 · 修行近况'}>
-                      {next && <p><TermText text={next[2]} /></p>}
-                      {next?.[3] && <p><RichRuleText tone="gain">开启 {next[3]}</RichRuleText></p>}
-                      <small>{practiceStatus(state, id)}</small>
-                    </JadePopover>
+                <li key={id} className={`dao-scroll-row sb-dao-card ${ready ? 'is-ready' : ''} ${tracked ? 'is-tracked' : ''}`}>
+                  <div className="sb-dao-top">
+                    <DaoEmblemIcon daoId={id} size={42} className="sb-dao-emblem" />
+                    <div className="sb-dao-meta">
+                      <div className="sb-dao-head">
+                        <strong>{def.name}</strong>
+                        <span className="sb-dao-tier-pill">{tier ? `${tier}/${def.maxTier} 阶` : DAO_ORDINALS[0]}</span>
+                        {ready && <span className="sb-dao-ready-pill">可升阶</span>}
+                      </div>
+                      <p className="sb-dao-desc">
+                        <StoryRichText text={summaryText} />
+                      </p>
+                    </div>
                   </div>
-                  <div className="dao-scroll-actions">
-                    {tracked && state.unlockedSystems.includes(system) &&
-                      <button className="ink-action" style={leaf} onClick={() => navigateTo(system)}>去修行</button>}
-                    <button type="button" className={ready && tracked ? 'ink-primary glow-gold-ready' : 'ink-action'}
-                      style={ready && tracked ? { minHeight: 44 } : leaf} onClick={() => openSheet(daoSheetId(id))}>
-                      {ready ? '可升阶' : '看阶碑'}
+                  <div className="dao-scroll-actions sb-dao-actions">
+                    <button
+                      type="button"
+                      className={`sb-dao-track-btn ${tracked ? 'is-active' : ''}`}
+                      aria-pressed={tracked}
+                      onClick={() => state.trackDao(tracked ? null : id)}
+                    >
+                      {tracked ? '取消追踪' : '追踪'}
                     </button>
-                    <button type="button" className="ink-action" style={{ ...leaf, color: tracked ? '#6fd8b4' : '#b7cac4' }}
-                      aria-pressed={tracked} onClick={() => state.trackDao(tracked ? null : id)}>{tracked ? '取消追踪' : '追踪'}</button>
+                    <div className="sb-dao-cta-group">
+                      {tracked && state.unlockedSystems.includes(system) && (
+                        <button type="button" className="ink-action sb-dao-go-btn" onClick={() => navigateTo(system)}>
+                          去修行
+                        </button>
+                      )}
+                      <ActionForgeButton
+                        tone={ready ? 'gem' : 'gold'}
+                        redDot={ready}
+                        onClick={() => openSheet(daoSheetId(id))}
+                      >
+                        {ready ? '立即升阶' : '看阶碑'}
+                      </ActionForgeButton>
+                    </div>
                   </div>
                 </li>
               );

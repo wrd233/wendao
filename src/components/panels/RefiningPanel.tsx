@@ -17,10 +17,20 @@ import { formatNumber } from '../../utils/format';
 import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
-import { ActionForgeButton, JadePopover, RedDotBadge } from '../gameUi';
+import { ActionForgeButton, JadePopover, RedDotBadge, StoryDescCard, StoryRichText } from '../gameUi';
 import { ItemMark } from '../ItemMark';
-import { InkGlyph, relicGlyph } from '../visuals/InkGlyph';
+import { relicGlyph } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
+
+function refiningHeroImage(relicId: string, slot?: string): string {
+  const base = import.meta.env.BASE_URL;
+  if (relicId.includes('blade') || relicId.includes('cleaver')) return `${base}art/weapons/blade.webp`;
+  if (relicId.includes('thunder') || relicId.includes('spear')) return `${base}art/weapons/thunder.webp`;
+  if (relicId.includes('venom') || relicId.includes('gourd') || relicId.includes('mask')) return `${base}art/weapons/gu.webp`;
+  if (relicId.includes('star') || relicId.includes('mirror')) return `${base}art/weapons/star.webp`;
+  if (slot === 'weapon' || relicId.includes('sword')) return `${base}art/weapons/sword.webp`;
+  return `${base}art/weapons/spirit_spring.webp`;
+}
 
 export function RefiningPanel() {
   const state = useGameStore();
@@ -97,13 +107,10 @@ export function RefiningPanel() {
         hallTab === 'inscribe' ? (
           <>
             <button type="button" className="ink-action" onClick={() => openSheet('refining:tiers')}>
-              <Zap size={15} aria-hidden="true" />{tier.name}
+              <Zap size={15} aria-hidden="true" />雷劫：{tier.name}
             </button>
             <button type="button" className="ink-action" onClick={() => openSheet('refining:affixes')}>
-              <BookOpen size={15} aria-hidden="true" />十二铭文
-            </button>
-            <button type="button" className="ink-primary" disabled={!relic} onClick={() => openSheet('refining:payment')}>
-              <Zap size={15} aria-hidden="true" />引雷淬宝
+              <BookOpen size={15} aria-hidden="true" />十二铭文图谱
             </button>
           </>
         ) : (
@@ -149,35 +156,77 @@ export function RefiningPanel() {
         </div>
 
         {hallTab === 'inscribe' && (
-        <div className="relic-altar gf-altar">
-        <svg className="altar-orbit" viewBox="0 0 320 240" aria-hidden="true">
-          <ellipse cx="160" cy="173" rx="146" ry="50" fill="#9580af" fillOpacity=".09" stroke="#aa8ebc" strokeOpacity=".31" strokeDasharray="2 6" />
-          <ellipse cx="160" cy="172" rx="120" ry="34" fill="#161926" fillOpacity=".73" stroke="#e0c5f8" strokeOpacity=".25" />
-          <path d="m125 1-18 62 31-17-9 54 31-39m53-51-15 48 21-8-13 43" fill="none" stroke="#d3b3ed" strokeOpacity=".45" strokeWidth="1.4" />
-          <path d="M34 169q123-21 249 0M64 197q86 16 195-3" fill="none" stroke="#c3a6e2" strokeOpacity=".31" />
-        </svg>
-        {relic ? (
-          <button
-            type="button"
-            className="altar-relic"
-            data-gear="altar"
-            onClick={() => openSheet('refining:relics')}
-            aria-label={`选择承雷法宝，当前 ${relic.name}`}
-          >
-            <InkGlyph {...relicGlyph(relic)} />
-            <strong>{relic.name}</strong>
-            {original ? <InscriptionSignature state={state} id={relicId}/>
-              : <span className="gf-etch">器灵 {spiritLevel} 阶 · 初次承雷，可得一枚铭文</span>}
-            <small>{tier.name} · 铭文 ×{tier.strength} · {state.spirit < cost.minSpirit
-              ? '缺 ' + Math.ceil(cost.minSpirit - state.spirit) + ' 神识' : formatNumber(cost.stones) + ' 灵石或 ' + cost.karma + ' 业障'}</small>
-            {!!embers && !state.refiningTrial && <small data-forge-ember="" role="status">
-              剑匣尚有{embers === 1 ? '一' : '两'}枚劫雷余烬，入古剑冢可温养成剑。
-            </small>}
-            <span className="gf-rechoose">换一件承雷</span>
-          </button>
-        ) : (
-          <span className="scene-empty">尚无承雷法宝</span>
-        )}
+        <div className="relic-altar gf-altar sb-refining-stage">
+          {relic ? (
+            <>
+              <button
+                type="button"
+                className="altar-relic sb-refining-pedestal"
+                data-gear="altar"
+                onClick={() => openSheet('refining:relics')}
+                aria-label={`选择承雷法宝，当前 ${relic.name}`}
+              >
+                <span className="sb-thunder-halo" aria-hidden="true" />
+                <span className="sb-thunder-ring" aria-hidden="true" />
+                <img
+                  className="sb-refining-art"
+                  src={refiningHeroImage(relicId, relic.slot)}
+                  alt={relic.name}
+                />
+              </button>
+
+              <StoryDescCard
+                className="sb-refining-card"
+                surface="parchment"
+                title={relic.name}
+                badge={`${tier.name} · 铭文 ×${tier.strength}`}
+                footer={
+                  <div className="sb-refining-actions">
+                    <button type="button" className="ink-action" onClick={() => openSheet('refining:relics')}>
+                      换一件承雷
+                    </button>
+                    <ActionForgeButton
+                      tone="gem"
+                      disabled={!relic}
+                      onClick={() => openSheet('refining:payment')}
+                    >
+                      引雷淬宝
+                    </ActionForgeButton>
+                  </div>
+                }
+              >
+                {original ? (
+                  <div className="sb-refining-sig">
+                    <InscriptionSignature state={state} id={relicId} />
+                  </div>
+                ) : null}
+                <p className="sb-desc-para">
+                  <StoryRichText
+                    text={
+                      original
+                        ? `当前法宝 **器灵 ${spiritLevel} 阶**，已携雷火铭文。再次发起 [[${tier.name}]] 承雷可重刻更高倍率（++铭文 ×${tier.strength}++），${
+                            state.spirit < cost.minSpirit
+                              ? `当前还 --缺 ${Math.ceil(cost.minSpirit - state.spirit)} 神识--。`
+                              : `需耗 --${formatNumber(cost.stones)} 灵石-- 或 --${cost.karma} 业障--。`
+                          }`
+                        : `当前法宝 **器灵 ${spiritLevel} 阶**，初次承雷即可铭刻一枚改变战斗机制的 **专属天雷铭文**（++倍率 ×${tier.strength}++）。${
+                            state.spirit < cost.minSpirit
+                              ? `眼下 --缺 ${Math.ceil(cost.minSpirit - state.spirit)} 神识--，恢复神识后再引雷。`
+                              : `本次引雷消耗 --${formatNumber(cost.stones)} 灵石-- 或 --${cost.karma} 业障--。`
+                          }`
+                    }
+                  />
+                </p>
+                {!!embers && !state.refiningTrial && (
+                  <p className="sb-desc-para" data-forge-ember="" role="status">
+                    <StoryRichText text={`剑匣尚余 **${embers === 1 ? '一' : '两'}枚劫雷余烬**，入 [[古剑冢]] 可继续温养成剑。`} />
+                  </p>
+                )}
+              </StoryDescCard>
+            </>
+          ) : (
+            <span className="scene-empty">尚无承雷法宝</span>
+          )}
         </div>
         )}
 

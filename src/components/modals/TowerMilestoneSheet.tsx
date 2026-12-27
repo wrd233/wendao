@@ -4,6 +4,7 @@ import { TOWER_MILESTONES } from '../../data/towerMilestones';
 import { steleProtection, towerRegion } from '../../engine/towerFusion';
 import { lastTowerMilestone, nextTowerMilestone, towerBenefits, towerMilestoneAt } from '../../engine/towerProgress';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
+import { ActionForgeButton, StoryDescCard, StoryRichText } from '../gameUi';
 import { TowerPressure } from '../layout/TowerPressure';
 import { useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from './InkSheet';
@@ -56,10 +57,18 @@ export function TowerMilestoneSheet() {
           </li>;
         })}
       </ol>
-      {achieved > paid && <button className="ink-primary" onClick={claim}>补领旧绩秘宝</button>}
-      <p className="vt-stele">{shelter > 0
-        ? '初入战阵，碑纹凝成相当于气血 ' + (shelter * 100).toFixed(2) + '% 的护体真气。'
-        : '踏破第十层，碑纹便会为你凝气护身。'}</p>
+      {achieved > paid && <ActionForgeButton tone="gem" redDot onClick={claim}>补领旧绩秘宝</ActionForgeButton>}
+      <StoryDescCard surface="parchment" title="镇妖碑护佑" badge={shelter > 0 ? `+${(shelter * 100).toFixed(2)}% 护体` : '10层开启'}>
+        <p className="sb-desc-para vt-stele">
+          <StoryRichText
+            text={
+              shelter > 0
+                ? `初入锁妖塔战阵时，镇妖碑碑纹自动凝成相当于最大气血 ++${(shelter * 100).toFixed(2)}%++ 的 **护体真气**，护你稳过前阵。第 [[${ABYSS_START + ABYSS_BAND_SIZE - 1} 层]] 起每 ${ABYSS_BAND_SIZE} 层立一枚深渊道印。`
+                : `踏破锁妖塔 [[第 10 层]] 后，镇妖碑碑纹便会自动凝成 ++护体真气++，大幅降低开局暴毙风险。`
+            }
+          />
+        </p>
+      </StoryDescCard>
       <TowerPressure tower={tower} />
       <h3>镇碑铭录</h3>
       <ul className="sheet-list tower-treasure-list">{TOWER_MILESTONES.map((item) => (

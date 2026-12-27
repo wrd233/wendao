@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActionForgeButton, GameSlotGrid, JadeCard, JadePopover, PowerBadge, StatDeltaRow } from '../gameUi';
+import { ActionForgeButton, GameSlotGrid, JadeCard, JadePopover, PowerBadge, StatDeltaRow, StoryDescCard, StoryRichText } from '../gameUi';
 import { emitJuiceFly, emitPowerBanner } from '../gameUi/GameJuice';
 import { weaponDamageRatio } from '../../engine/natalCraft/growth/battle';
 import { battlePower } from '../../engine/arenaRules';
@@ -53,26 +53,32 @@ function EvolutionStrip({ species, realmIndex }: { species: string; realmIndex: 
   const [name, first, second, third, skill] = EVOLUTION[form];
   const tier2 = realmIndex >= 2;
   const tier3 = realmIndex >= 5;
+  const activeStage = tier3 ? `三阶 · ${third}` : tier2 ? `二阶 · ${second}` : `一阶 · ${first}`;
+  const stageBadge = tier3 ? '三阶已启' : tier2 ? '二阶已启' : '一阶初开';
+  const summary = `当前已启 **${activeStage}**（${skill}）。随境界突破依次觉醒：**一阶·${first}**（++已启++） → [[筑基]] **二阶·${second}**（${tier2 ? '++已启++' : '未启'}） → [[化神]] **三阶·${third}**（${tier3 ? '++已启++' : '未启'}）。`;
   return (
-    <div className="edge-card v8-evo-strip" aria-label="兵形三阶进化">
-      <div className="v8-evo-head">
-        <small>{name} · 兵形三阶</small>
-        <span>{skill}</span>
-      </div>
-      <ol>
+    <StoryDescCard
+      className="v8-evo-strip"
+      surface="parchment"
+      title={`${name} · 兵形三阶`}
+      badge={stageBadge}
+      aria-label="兵形三阶进化"
+    >
+      <p className="sb-desc-para">
+        <StoryRichText text={summary} />
+      </p>
+      <ol className="sb-evo-track">
         <li aria-current={!tier2} className="is-lit">
           一阶 · {first}
         </li>
         <li aria-current={tier2 && !tier3} className={tier2 ? 'is-lit' : ''}>
           二阶 · {second}
-          <small>{tier2 ? '已启' : '筑基启'}</small>
         </li>
         <li aria-current={tier3} className={tier3 ? 'is-lit' : ''}>
           三阶 · {third}
-          <small>{tier3 ? '已启' : '化神启'}</small>
         </li>
       </ol>
-    </div>
+    </StoryDescCard>
   );
 }
 
@@ -542,7 +548,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
               <span className="aspect-inscription">{bodyTrait(species, 'ordinary', o.aspect27)}</span>
             )}
             <span className="stamp num-tabular">
-              {starGlyphs(o.stars)} · +{level}
+              +{level}
             </span>
             {bound && <span className="votive">本命契</span>}
           </div>
@@ -629,8 +635,8 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
       </div>
 
       <section ref={pane} data-local-scroll aria-label="藏剑台" tabIndex={0}>
-        <div className="stage-head">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%' }}>
+        <div className="stage-head sb-gear-hero-card">
+          <div className="sb-gear-title-row">
             <h2>{nameOf(o)}</h2>
             <PowerBadge power={battlePower(computeDerivedStats(state))} compact />
           </div>
@@ -647,11 +653,15 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
               <span className={`v8-progress-fill ${atCap ? 'is-cap' : ''}`} style={{ width: `${progressPct}%` }} />
             </div>
             {worn && nextMilestone !== null && !atCap && (
-              <small className={`v8-milestone-hint ${nextIsMilestone ? 'is-imminent' : ''}`}>
-                {nextIsMilestone
-                  ? `下级达成 Lv.${nextMilestone} 小淬锋跃迁 ▲`
-                  : `距 Lv.${nextMilestone} 小淬锋跃迁还差 ${nextMilestone - level} 级`}
-              </small>
+              <p className={`v8-milestone-hint ${nextIsMilestone ? 'is-imminent' : ''}`}>
+                <StoryRichText
+                  text={
+                    nextIsMilestone
+                      ? `下一次强化即达成 **Lv.${nextMilestone} 小淬锋跃迁**，带来 ++显著伤害爆发++！`
+                      : `距离 **Lv.${nextMilestone} 小淬锋跃迁** 还差 [[${nextMilestone - level} 级]]，每强化一级皆即时提升实战伤害。`
+                  }
+                />
+              </p>
             )}
             {atCap && o.stars === 5 && <small className="v8-cap-badge">{capStatusLabel}</small>}
           </div>

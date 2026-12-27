@@ -9,6 +9,7 @@ import {
 } from '../../../engine/meridianDao/records';
 import { TRIALS, type TrialId, type TrialState } from '../../../engine/meridianDao/trial';
 import { useWorldStore } from '../../../store/worldStore';
+import { StoryRichText } from '../../gameUi';
 import { TrialLandscape, TrialMoon } from './TrialLandscape';
 import { TrialResult, TrialSession, nth, pendingStory } from './TrialSession';
 import './MeridianTrial.css';
@@ -48,7 +49,7 @@ function TrialShelf({ book, onEnter, onRead, onRestart }: PropsForShelf) {
         return <button key={id} data-pulse-trial={id} data-focus-trial={continuing || (!active && !locked && !passed)}
           data-proved={passed} disabled={locked || !!book.error} onClick={() => onEnter(id)}>
           <span className="mtr-number">{nth(id)}</span>
-          <span className="mtr-tome"><b>{title}</b><small>{nth(days)}{unit}</small><span>{goal}</span></span>
+          <span className="mtr-tome"><b>{title}</b><small>{nth(days)}{unit}</small><span><StoryRichText text={goal} /></span></span>
           <span className="mtr-open">{action}</span>
         </button>;
       })}

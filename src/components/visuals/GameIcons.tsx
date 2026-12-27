@@ -443,3 +443,89 @@ export function CategoryArtworkIcon({
     </svg>
   );
 }
+
+const DAO_EMBLEM_PALETTE: Record<string, { bg1: string; bg2: string; rim: string; hi: string }> = {
+  alchemy_sage:     { bg1: '#f07148', bg2: '#7a1f16', rim: '#f5c96d', hi: '#ffe7b3' },
+  market_tycoon:    { bg1: '#f2c14e', bg2: '#7d4910', rim: '#ffe399', hi: '#fff4cb' },
+  gear_soul:        { bg1: '#53b7a5', bg2: '#154745', rim: '#f3ca72', hi: '#e6fff8' },
+  cave_world:       { bg1: '#5ba86e', bg2: '#1d4d2c', rim: '#ecc36c', hi: '#e6ffde' },
+  meridian_innate:  { bg1: '#58a4d4', bg2: '#1a3f68', rim: '#f0c772', hi: '#e3f5ff' },
+  talent_sovereign: { bg1: '#9d72d6', bg2: '#3f2269', rim: '#f5cf7d', hi: '#f2e5ff' },
+  sect_court:       { bg1: '#d98842', bg2: '#5c2d12', rim: '#f5cc74', hi: '#ffedd1' },
+};
+
+/** 七大道途专属雕金绘本圆章（暖棕粗描边，统一大道阶途与阶碑视觉） */
+export function DaoEmblemIcon({ daoId, size = 34, className, style }: IconProps & { daoId: string }) {
+  const p = DAO_EMBLEM_PALETTE[daoId] ?? DAO_EMBLEM_PALETTE.gear_soul;
+  const gid = `dao-emb-${daoId}`;
+  return (
+    <svg {...base(size, className, style)} viewBox="0 0 36 36">
+      <defs>
+        <radialGradient id={gid} cx="35%" cy="28%" r="72%">
+          <stop offset="0" stopColor={p.bg1} />
+          <stop offset="1" stopColor={p.bg2} />
+        </radialGradient>
+      </defs>
+      {/* 外圈暖棕描边 + 雕金圆环 */}
+      <circle cx="18" cy="18" r="15.8" fill={p.rim} stroke="#2c1a0e" strokeWidth="2.1" />
+      <circle cx="18" cy="18" r="12.6" fill={`url(#${gid})`} stroke="#2c1a0e" strokeWidth="1.4" />
+      <path d="M9.5 11.2A11 11 0 0 1 23 8.5" stroke="#ffffff" strokeOpacity=".34" strokeWidth="1.4" strokeLinecap="round" />
+      {/* 丹道 · 丹炉火焰 */}
+      {daoId === 'alchemy_sage' && (
+        <g stroke="#2c1a0e" strokeWidth="1.25" strokeLinejoin="round">
+          <path d="M18 8.8c2 3.1 4.6 4.4 4.6 7.4a4.6 4.6 0 0 1-9.2 0c0-2 1.2-3.7 2.4-5 .2 1.4.8 2 1.5 2.2-.2-1.8.1-3.3.7-4.6Z" fill={p.hi} />
+          <path d="M11.6 19.4h12.8l-1.5 5.4c-.4 1.3-1.6 2-3 2h-3.8c-1.4 0-2.6-.7-3-2Z" fill={p.rim} />
+          <path d="M14 22h8" stroke="#6c3a10" strokeWidth="1.3" strokeLinecap="round" />
+        </g>
+      )}
+      {/* 商道 · 元宝通宝 */}
+      {daoId === 'market_tycoon' && (
+        <g stroke="#2c1a0e" strokeWidth="1.25" strokeLinejoin="round">
+          <circle cx="18" cy="18" r="7.5" fill={p.rim} />
+          <rect x="15.2" y="15.2" width="5.6" height="5.6" rx=".8" fill={p.bg2} />
+          <path d="M13 13.5c1.6-1.6 4.2-2.2 6.8-1.5" stroke={p.hi} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+        </g>
+      )}
+      {/* 剑道 · 青锋双翼 */}
+      {daoId === 'gear_soul' && (
+        <g stroke="#2c1a0e" strokeWidth="1.25" strokeLinejoin="round">
+          <path d="M24.8 10.6 23.6 15.8 15.8 23.6 12.6 20.4 20.4 12.6Z" fill={p.hi} />
+          <path d="M10.4 18.2 18 25.8 16.4 27.2 8.8 19.6Z" fill={p.rim} />
+          <path d="M12.5 23.6 9.6 26.5" stroke={p.rim} strokeWidth="2.4" strokeLinecap="round" />
+        </g>
+      )}
+      {/* 阵道 · 八卦阵盘 */}
+      {daoId === 'cave_world' && (
+        <g stroke="#2c1a0e" strokeWidth="1.25" strokeLinejoin="round">
+          <polygon points="18,9.2 25.4,13.5 25.4,22.5 18,26.8 10.6,22.5 10.6,13.5" fill={p.rim} fillOpacity=".28" stroke={p.hi} strokeWidth="1.4" />
+          <path d="M18 11.6 22.8 18 18 24.4 13.2 18Z" fill={p.hi} />
+          <circle cx="18" cy="18" r="2.2" fill={p.bg2} />
+        </g>
+      )}
+      {/* 脉道 · 经络灵珠 */}
+      {daoId === 'meridian_innate' && (
+        <g stroke="#2c1a0e" strokeWidth="1.2" strokeLinejoin="round">
+          <path d="M18 10.2v15.6M11.6 15.2l6.4-2.2 6.4 2.2M12.4 21.8l5.6-2 5.6 2" stroke={p.hi} strokeWidth="1.6" strokeLinecap="round" fill="none" />
+          <circle cx="18" cy="11.2" r="2.5" fill={p.hi} />
+          <circle cx="18" cy="18" r="3" fill={p.rim} />
+          <circle cx="18" cy="24.8" r="2.2" fill={p.hi} />
+        </g>
+      )}
+      {/* 星道 · 北斗星芒 */}
+      {daoId === 'talent_sovereign' && (
+        <g stroke="#2c1a0e" strokeWidth="1.2" strokeLinejoin="round">
+          <path d="M18 8.8 20.4 15.4 27 18 20.4 20.6 18 27.2 15.6 20.6 9 18 15.6 15.4Z" fill={p.hi} />
+          <circle cx="18" cy="18" r="2.4" fill={p.rim} />
+        </g>
+      )}
+      {/* 宗道 · 宗门宝殿 */}
+      {daoId === 'sect_court' && (
+        <g stroke="#2c1a0e" strokeWidth="1.25" strokeLinejoin="round">
+          <path d="M9.6 17.6 18 10.6l8.4 7H9.6Z" fill={p.hi} />
+          <rect x="12.2" y="17.6" width="11.6" height="7.6" rx="1" fill={p.rim} />
+          <rect x="16.2" y="20" width="3.6" height="5.2" fill={p.bg2} />
+        </g>
+      )}
+    </svg>
+  );
+}

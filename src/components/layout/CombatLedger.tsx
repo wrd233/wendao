@@ -4,6 +4,7 @@ import { LAW_MAP } from '../../data/laws';
 import type { CombatLayers, DerivedStats } from '../../types/modifiers';
 import { formatNumber } from '../../utils/format';
 import { TermText } from '../glossary/TermText';
+import { StoryDescCard, StoryRichText } from '../gameUi';
 import { TowerPressure } from './TowerPressure';
 
 const DAMAGE_ROWS = [
@@ -47,12 +48,13 @@ export function CombatLedger({ stats }: { stats: DerivedStats & { combatLayers: 
         <div><dt>独立</dt><dd>{factor(layer.more)}</dd></div>
         <div><dt>跨界相济</dt><dd>{layer.bridgeFlat > 0 && `+${formatNumber(layer.bridgeFlat)} · `}{factor(layer.bridgeMore)}</dd></div>
       </dl>
-      <p>{bridgeNote[selected]}{layer.compression !== undefined && layer.compression < 1 ? ` · 高阶收敛 ${factor(layer.compression)}` : ''}</p>
-      {stats.singularities && stats.singularities.multiplier > 1 && (
-        <p className="ink-caption num-tabular">
-          大道极境独立乘区已并入跨界相济：<strong>{factor(stats.singularities.multiplier)}</strong>
+      <StoryDescCard surface="parchment" className="sb-ledger-note">
+        <p className="sb-desc-para">
+          <StoryRichText
+            text={`${bridgeNote[selected]}${layer.compression !== undefined && layer.compression < 1 ? ` 当前已触发高阶收敛（--${factor(layer.compression)}--）。` : ''}${stats.singularities && stats.singularities.multiplier > 1 ? ` 大道极境独立乘区 ++${factor(stats.singularities.multiplier)}++ 已自动并入跨界相济。` : ''}`}
+          />
         </p>
-      )}
+      </StoryDescCard>
       <dl className="sheet-metrics num-tabular">
         <div><dt>境界攻伐</dt><dd>{factor(stats.growthLayers.martialTraining)}</dd></div>
         <div><dt>仙阶道体</dt><dd>{factor(stats.growthLayers.celestialMight)}</dd></div>

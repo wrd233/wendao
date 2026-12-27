@@ -1,103 +1,212 @@
 import { memo } from 'react';
 
-// A single set of inlaid minerals for the entire plate. Coordinates stay
-// local to the glyph, including when a wonder occupies multiple plots.
+// 暖青金绘本风洞府器物雕刻：统一深暖棕粗描边 (#2c1a0e) + 温润青玉/鎏金/暖石/灵水/丹焰色盘。
+// 后续合流 Codex A 的 unifiedArtManifest 后，可直接按 buildingId 叠加精绘贴图。
+const OUTLINE = '#2c1a0e';
 const jade = 'url(#vein-jade)';
 const brass = 'url(#vein-brass)';
 const stone = 'url(#vein-stone)';
+const water = 'url(#vein-water)';
+const flame = 'url(#vein-flame)';
 
-function Carving({id, stage}: {id:string; stage:number}) {
-  switch(id) {
-    case 'spirit_spring': case 'jade_temper_pool': case 'taiyin_pool':
-      return <>
-        <path fill={stone} d="M5 78 19 55 24 31 31 39 43 11 49 6 57 27 64 21 78 58 91 74 57 69Z"/>
-        <path fill={jade} d="M9 74 26 35 22 63 49 6 35 46 46 40 24 72ZM64 21 71 58 63 42 59 49Z"/>
-        <path fill={jade} d="M33 34Q48 40 63 34Q54 47 58 61L74 77H33Q51 57 45 39Z"/>
-        <path d="M48 39Q55 66 38 76M56 41Q51 70 66 76M17 76Q33 68 52 83T89 74M9 81Q37 94 78 84" stroke="#defdf2" strokeWidth="2"/>
-        {id!=='spirit_spring' && <circle cx="72" cy="23" r="14" fill={id==='taiyin_pool'?brass:jade}/>}
-      </>;
+function Carving({ id, stage }: { id: string; stage: number }) {
+  switch (id) {
+    case 'spirit_spring':
+    case 'jade_temper_pool':
+    case 'taiyin_pool':
+      return (
+        <g stroke={OUTLINE} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round">
+          {/* 暖石假山底座与泉池 */}
+          <ellipse cx="50" cy="79" rx="39" ry="12" fill={water} />
+          <path fill={stone} d="M12 75 24 48 33 24 46 11 56 26 67 19 82 54 88 73Q50 84 12 75Z" />
+          <path fill={jade} d="M22 72 34 34 45 21 53 42 40 73Z" opacity=".9" />
+          {/* 灵泉瀑布与波纹 */}
+          <path fill={water} d="M40 35Q50 40 60 35Q55 53 60 72Q50 78 36 73Q44 55 40 35Z" />
+          <path d="M46 42Q50 58 43 72M54 42Q52 58 58 71M24 81Q48 89 76 80" stroke="#e9fffc" strokeWidth="2" fill="none" />
+          {id !== 'spirit_spring' && (
+            <circle cx="74" cy="24" r="12" fill={id === 'taiyin_pool' ? brass : jade} />
+          )}
+        </g>
+      );
     case 'herb_plot':
-      return <>
-        <path d="M14 77Q43 91 85 76M24 84Q54 92 72 84" stroke={brass} strokeWidth="2"/>
-        {stage>=0 && <g transform={`translate(50 80) scale(${.4+stage*.17})`}>
-          {[-1,1].map(k=><g key={k} transform={`scale(${k} 1)`}>
-            <path fill={jade} d="M0 0Q4-38 35-51Q17-41 14-21L32-37 21-17Q32-26 44-25Q10-1 0 0"/>
-            <path d="M0 0Q17-11 28-33" stroke="#e3e9c8"/>
-          </g>)}
-          <path d="M0 0 Q-14-35 3-62" stroke={brass} strokeWidth="3"/>
-          {stage>=2 && <path fill={stage===4?'#fff9d0':brass} d="M0-43Q-20-45-24-70L-7-59 2-86 10-61 25-72Q21-47 0-43"/>}
-        </g>}
-      </>;
-    case 'sword_pool': case 'sword_tomb': case 'sword_corridor':
-      return <>
-        <path d="M6 79Q37 68 88 77L63 80 90 82 31 89 14 85 51 82Z" fill={jade}/>
-        {(id==='sword_pool'?[0]:[-28,28,0]).map(a=><g key={a} transform={`rotate(${a} 50 80) translate(0 ${a?17:0})`}>
-          <path fill={brass} d="M45 6 50 1 55 6 52 22 74 15 62 27H38L26 15 48 22Z"/>
-          <path fill={jade} stroke="#e1eee1" d="M43 28H57L54 69 50 81 45 69Z"/>
-          <path fill="#183a42" d="M50 29 55 30 50 72Z"/>
-        </g>)}
-      </>;
+      return (
+        <g stroke={OUTLINE} strokeWidth="2.3" strokeLinejoin="round" strokeLinecap="round">
+          {/* 暖木围栏灵田土墩 */}
+          <ellipse cx="50" cy="78" rx="38" ry="11" fill={stone} />
+          <path d="M18 78Q50 88 82 78" stroke={brass} strokeWidth="3.2" fill="none" />
+          {stage >= 0 && (
+            <g transform={`translate(50 76) scale(${0.48 + stage * 0.14})`}>
+              {[-1, 1].map((k) => (
+                <g key={k} transform={`scale(${k} 1)`}>
+                  <path fill={jade} d="M0 0Q5-36 34-49Q19-34 15-16L33-31 20-12Q33-20 42-18Q12 1 0 0Z" />
+                  <path d="M2 -3Q16-14 26-30" stroke="#efffd8" strokeWidth="1.8" fill="none" />
+                </g>
+              ))}
+              <path d="M0 0 Q-10-32 3-58" stroke="#c8f29e" strokeWidth="3.2" fill="none" />
+              {stage >= 2 && (
+                <path
+                  fill={stage >= 3 ? '#fff3a8' : brass}
+                  d="M0-42Q-20-45-23-68L-6-58 2-82 10-59 24-69Q20-45 0-42Z"
+                />
+              )}
+            </g>
+          )}
+        </g>
+      );
+    case 'sword_pool':
+    case 'sword_tomb':
+    case 'sword_corridor':
+      return (
+        <g stroke={OUTLINE} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round">
+          <ellipse cx="50" cy="79" rx="40" ry="12" fill={water} />
+          <ellipse cx="50" cy="78" rx="28" ry="7" fill={jade} opacity=".6" />
+          {(id === 'sword_pool' ? [0] : [-26, 26, 0]).map((a) => (
+            <g key={a} transform={`rotate(${a} 50 78) translate(0 ${a ? 12 : 0})`}>
+              <path fill={brass} d="M44 10 50 4 56 10 53 24 72 19 60 30H40L28 19 47 24Z" />
+              <path fill="#e7f7f4" d="M43 30H57L54 68 50 79 46 68Z" />
+              <path fill={jade} d="M50 31 55 31 50 74Z" stroke="none" />
+            </g>
+          ))}
+        </g>
+      );
     case 'meditation_mat':
-      return <>
-        {[-66,66,-36,36,0].map(a=><path key={a} transform={`rotate(${a} 50 75)`} fill={a?stone:jade} stroke={brass} strokeWidth="2" d="M50 77Q25 56 50 26Q75 56 50 77Z"/>)}
-        <path d="M14 81H86M28 87H72" stroke={brass} strokeWidth="3"/>
-      </>;
-    case 'bagua_furnace': case 'pill_furnace_node': case 'treasure_basin':
-      return <>
-        <path d="M27 44Q1 24 14 56L32 61M73 44Q99 24 86 56L68 61M36 69 27 87M64 69 73 87" stroke={brass} strokeWidth="5"/>
-        <path fill={stone} stroke={brass} strokeWidth="3" d="M18 36H82L76 60Q50 96 24 60Z"/>
-        <path fill={brass} d="M18 40H82L74 50H26ZM31 59Q50 72 69 59Q49 82 31 59"/>
-        {id==='treasure_basin' ? <path d="M22 32 34 18 45 23 57 12 77 32Z" fill={brass}/> :
-          <path fill="#edbc83" d="M47 34Q30 29 51 3Q44 23 62 15Q67 28 54 34L53 23ZM42 57 50 40 58 57 50 65Z"/>}
-        {id==='bagua_furnace' && <circle cx="50" cy="50" r="44" stroke={brass} strokeDasharray="9 4" strokeWidth="3"/>}
-      </>;
-    case 'thunder_hall': case 'wind_bell_pavilion': case 'thunder_pavilion':
-      return <>
-        {[57,37,17].slice(0,id==='thunder_hall'?3:2).map(y=><g key={y} transform={`translate(50 ${y}) scale(${.65+y/160} 1)`}>
-          <path fill={stone} stroke={brass} strokeWidth="2" d="M-23 0H23V25H-23Z"/>
-          <path fill={id==='wind_bell_pavilion'?jade:brass} d="M-17 6H17V22H-17Z"/>
-          <path stroke="#1c3034" strokeWidth="4" d="M-10 5V22M0 5V22M10 5V22"/>
-          <path fill={stone} stroke={brass} strokeWidth="2" d="M-39-5Q-16 1 0-19Q16 1 39-5L28 4H-28Z"/>
-        </g>)}
-      </>;
+      return (
+        <g stroke={OUTLINE} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round">
+          <ellipse cx="50" cy="80" rx="38" ry="10" fill={stone} />
+          {[-60, 60, -32, 32, 0].map((a) => (
+            <path
+              key={a}
+              transform={`rotate(${a} 50 74)`}
+              fill={a ? brass : jade}
+              d="M50 76Q25 54 50 24Q75 54 50 76Z"
+            />
+          ))}
+          <ellipse cx="50" cy="77" rx="26" ry="6" fill={brass} />
+        </g>
+      );
+    case 'bagua_furnace':
+    case 'pill_furnace_node':
+    case 'treasure_basin':
+      return (
+        <g stroke={OUTLINE} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round">
+          <ellipse cx="50" cy="84" rx="33" ry="8" fill={stone} opacity=".7" />
+          <path d="M26 44Q6 27 16 56L31 61M74 44Q94 27 84 56L69 61M36 69 29 85M64 69 71 85" stroke={brass} strokeWidth="5.5" fill="none" />
+          <path fill={stone} d="M18 37H82L75 61Q50 91 25 61Z" />
+          <path fill={brass} d="M18 39H82L75 49H25ZM31 59Q50 72 69 59Q50 79 31 59Z" />
+          {id === 'treasure_basin' ? (
+            <path d="M22 34 34 18 46 24 57 12 77 34Z" fill={brass} />
+          ) : (
+            <path fill={flame} d="M47 36Q29 30 50 5Q46 23 63 16Q68 29 54 36L52 24Z" />
+          )}
+          {id === 'bagua_furnace' && (
+            <circle cx="50" cy="50" r="43" stroke={brass} strokeDasharray="9 4" strokeWidth="2.8" fill="none" />
+          )}
+        </g>
+      );
+    case 'thunder_hall':
+    case 'wind_bell_pavilion':
+    case 'thunder_pavilion':
+      return (
+        <g stroke={OUTLINE} strokeWidth="2.3" strokeLinejoin="round" strokeLinecap="round">
+          <ellipse cx="50" cy="84" rx="38" ry="8" fill={stone} opacity=".75" />
+          {[58, 38, 19].slice(0, id === 'thunder_hall' ? 3 : 2).map((y) => (
+            <g key={y} transform={`translate(50 ${y}) scale(${0.66 + y / 160} 1)`}>
+              <path fill={stone} d="M-23 0H23V24H-23Z" />
+              <path fill={id === 'wind_bell_pavilion' ? jade : flame} d="M-16 6H16V21H-16Z" />
+              <path stroke={OUTLINE} strokeWidth="3.2" d="M-9 6V21M0 6V21M9 6V21" />
+              <path fill={brass} d="M-38-4Q-16 2 0-18Q16 2 38-4L27 5H-27Z" />
+            </g>
+          ))}
+        </g>
+      );
     case 'taiji_pool':
-      return <g transform="translate(50 50)"><circle r="42" stroke={brass} strokeWidth="3" strokeDasharray="26 6"/>
-        <circle r="34" fill={stone}/><path d="M0-34a34 34 0 0 0 0 68A17 17 0 0 0 0 0A17 17 0 0 1 0-34" fill={jade}/>
-        <circle cy="-17" r="5" fill={jade}/><circle cy="17" r="5" fill={stone}/></g>;
-    case 'celestial_observatory': case 'pocket_core':
-      return <g transform="translate(50 50)" stroke={brass} strokeWidth="2">
-        <circle r="33" fill={stone}/>{[-28,48].map(a=><ellipse key={a} transform={`rotate(${a})`} rx="46" ry="16"/>)}
-        {id==='pocket_core'?<path fill={jade} d="M0-25 17 0 0 25-17 0Z"/>:<path d="M-20-10 21 12 0-21-20 15 22-7" stroke="#e7efe1"/>}
-      </g>;
+      return (
+        <g transform="translate(50 50)" stroke={OUTLINE} strokeWidth="2.4">
+          <circle r="41" fill={brass} />
+          <circle r="34" fill={stone} />
+          <path d="M0-34a34 34 0 0 0 0 68A17 17 0 0 0 0 0A17 17 0 0 1 0-34" fill={jade} />
+          <circle cy="-17" r="5.5" fill={jade} />
+          <circle cy="17" r="5.5" fill={stone} />
+        </g>
+      );
+    case 'celestial_observatory':
+    case 'pocket_core':
+      return (
+        <g transform="translate(50 50)" stroke={OUTLINE} strokeWidth="2.2">
+          <circle r="31" fill={stone} />
+          {[-28, 48].map((a) => (
+            <ellipse key={a} transform={`rotate(${a})`} rx="44" ry="15" fill="none" stroke={brass} strokeWidth="3.2" />
+          ))}
+          {id === 'pocket_core' ? (
+            <path fill={jade} d="M0-24 16 0 0 24-16 0Z" />
+          ) : (
+            <path d="M-19-10 20 11 0-20-19 14 21-7" stroke="#fff3c8" strokeWidth="2.2" fill="none" />
+          )}
+        </g>
+      );
     case 'bane_banner':
-      return <path d="M24 90V9H29V15L80 25 62 39 78 62 29 50V90Z" fill="#773d32" stroke={brass} strokeWidth="3"/>;
-    case 'aura_monolith': case 'soul_stele':
-      return <>
-        <path fill={stone} stroke={brass} strokeWidth="2" d="M20 83 32 21 51 6 70 23 79 83Z"/>
-        <path stroke={id==='soul_stele'?brass:jade} strokeWidth="4" d="M50 17V72M36 30H65L43 50H63L35 69M13 86H87"/>
-      </>;
-    default: return <path d="M50 39 61 50 50 61 39 50Z" stroke={brass} strokeWidth="2"/>;
+      return (
+        <g stroke={OUTLINE} strokeWidth="2.4" strokeLinejoin="round">
+          <path d="M24 88V10H30V16L80 26 62 40 78 62 30 50V88Z" fill={flame} />
+          <path d="M24 10H30V88H24Z" fill={brass} />
+        </g>
+      );
+    case 'aura_monolith':
+    case 'soul_stele':
+      return (
+        <g stroke={OUTLINE} strokeWidth="2.4" strokeLinejoin="round">
+          <ellipse cx="50" cy="84" rx="35" ry="7" fill={stone} />
+          <path fill={stone} d="M22 82 32 22 50 8 68 23 78 82Z" />
+          <path stroke={id === 'soul_stele' ? brass : jade} strokeWidth="4.2" strokeLinecap="round" d="M50 20V71M37 33H63L43 51H61L37 68" fill="none" />
+        </g>
+      );
+    default:
+      /* 温暖雕石空地地砖，替换原先冷青空心菱形 ◇ */
+      return (
+        <g>
+          <rect x="18" y="18" width="64" height="64" rx="14" fill="rgba(245, 226, 186, 0.08)" stroke="rgba(229, 190, 118, 0.34)" strokeWidth="1.8" />
+          <circle cx="50" cy="50" r="11" fill="rgba(229, 190, 118, 0.1)" stroke="rgba(229, 190, 118, 0.32)" strokeWidth="1.5" />
+          <circle cx="50" cy="50" r="3" fill="rgba(245, 214, 148, 0.45)" />
+        </g>
+      );
   }
 }
 
-export const Garden = memo(function Garden({id,stage,level=1}: {id:string;stage:number;level?:number}) {
-  return <svg className="garden-plot" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-    <Carving id={id} stage={stage}/>
-    {Array.from({length:Math.floor((level-1)/3)},(_,i)=>
-      <path key={i} d={`M${36+i*10} 94l4-4 4 4-4 4Z`} fill={brass}/>)}
-  </svg>;
+export const Garden = memo(function Garden({ id, stage, level = 1 }: { id: string; stage: number; level?: number }) {
+  return (
+    <svg className="garden-plot" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <Carving id={id} stage={stage} />
+      {Array.from({ length: Math.floor((level - 1) / 3) }, (_, i) => (
+        <path key={i} d={`M${36 + i * 10} 94l4-4 4 4-4 4Z`} fill={brass} stroke={OUTLINE} strokeWidth="1.2" />
+      ))}
+    </svg>
+  );
 });
 
 export const Courtyard = memo(function Courtyard() {
-  return <svg className="garden-edge" aria-hidden="true" viewBox="0 0 500 500" fill="none">
-    <defs>
-      {Object.entries({jade:['#527f81','#e4fff1','#75b6b3','#c7f3dd','#397178'],brass:['#855b3c','#fbeac3','#a87740','#ffe2a6','#936038'],stone:['#15252d','#476065','#172a32','#324849','#0a1720']}).map(([id,colors])=>
-        <linearGradient key={id} id={'vein-'+id} x2=".82" y2=".36">{colors.map((c,i)=><stop key={i} offset={i/4} stopColor={c}/>)}</linearGradient>)}
-    </defs>
-    <g stroke={brass} opacity=".55">
-      {[110,167,225,230,245].map(r=><circle key={r} cx="250" cy="250" r={r} opacity={r<220?.26:.65}/>)}
-      <circle cx="250" cy="250" r="238" strokeDasharray="1 5.23" strokeWidth="6"/>
-      {[0,90,180,270].map(a=><path key={a} transform={`rotate(${a} 250 250)`} d="M-6 65V-6H65M0 44V0H44M-9 17H17V-9M-4 7H7V-4M225 0 250-9 275 0 250 9Z"/>)}
-    </g>
-  </svg>;
+  return (
+    <svg className="garden-edge" aria-hidden="true" viewBox="0 0 500 500" fill="none">
+      <defs>
+        {Object.entries({
+          jade: ['#d4f7dc', '#69c29c', '#3c9675', '#216351', '#16453a'],
+          brass: ['#fff4c4', '#f4c868', '#d39337', '#a6641d', '#6e3b11'],
+          stone: ['#e0c69f', '#b2885c', '#825937', '#5a3a22', '#3a2313'],
+          water: ['#dffcff', '#75d8ea', '#3aa4bf', '#1f6f8a', '#134459'],
+          flame: ['#fff4b8', '#ffb347', '#ec692c', '#bd2f1c', '#731710'],
+        }).map(([id, colors]) => (
+          <linearGradient key={id} id={'vein-' + id} x1=".15" y1=".08" x2=".86" y2=".92">
+            {colors.map((c, i) => (
+              <stop key={i} offset={i / 4} stopColor={c} />
+            ))}
+          </linearGradient>
+        ))}
+      </defs>
+      <g stroke={brass} opacity=".62">
+        {[114, 170, 224, 232, 245].map((r) => (
+          <circle key={r} cx="250" cy="250" r={r} opacity={r < 220 ? 0.24 : 0.72} strokeWidth={r === 245 ? 2.4 : 1.3} />
+        ))}
+        <circle cx="250" cy="250" r="238" strokeDasharray="2 7.5" strokeWidth="5" />
+      </g>
+    </svg>
+  );
 });
