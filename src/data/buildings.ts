@@ -28,7 +28,7 @@ export const CAVE_BUILDINGS: CaveBuildingConfig[] = [
     costStones: 140,
     baseQiPerSec: 9,
     baseSpiritPerSec: 0.08,
-    description: '【水】水生木：紧挨灵田可大幅加快灵草生长并提高变异率；紧挨丹台则会相克并多产废丹。',
+    description: '【水】把水泉摆在灵田旁，灵草长得更快，也更容易变异。挨着丹台会多出废丹。',
   },
   {
     id: 'herb_plot', category: 'base', shortRole: '种灵草',
@@ -38,7 +38,7 @@ export const CAVE_BUILDINGS: CaveBuildingConfig[] = [
     costStones: 190,
     baseQiPerSec: 4,
     baseSpiritPerSec: 0,
-    description: '【木】木生火：可种短/中/长周期灵草，长周期灵莲适合睡前挂机收获。',
+    description: '【木】点空田选种。常回山就种短周期灵草，睡前可换成长周期灵莲。',
   },
   {
     id: 'pill_furnace_node', category: 'base', shortRole: '助炼丹',
@@ -48,7 +48,7 @@ export const CAVE_BUILDINGS: CaveBuildingConfig[] = [
     costStones: 285,
     baseQiPerSec: 7,
     baseSpiritPerSec: 0.1,
-    description: '【火】火生土：提高炼丹品质与速度；若故意紧挨水属性建筑相克，则会大幅增加废丹产量。',
+    description: '【火】建好丹台，出丹更快、品质更好。想多收废丹，可以试试让水泉紧挨丹台。',
   },
   {
     id: 'meditation_mat', category: 'base', shortRole: '补神识',
@@ -58,7 +58,7 @@ export const CAVE_BUILDINGS: CaveBuildingConfig[] = [
     costStones: 245,
     baseQiPerSec: 6,
     baseSpiritPerSec: 0.45,
-    description: '【土】土生金：提高神识上限与恢复速度。',
+    description: '【土】坐垫能提高神识上限，加快恢复。摆在养剑池旁还能以土生金。',
   },
   {
     id: 'sword_pool', category: 'base', shortRole: '养法宝',
@@ -69,7 +69,7 @@ export const CAVE_BUILDINGS: CaveBuildingConfig[] = [
     costStones: 340,
     baseQiPerSec: 10,
     baseSpiritPerSec: 0.12,
-    description: '【金】金生水：持续温养本命法宝器灵（离线照常涨），并与水泉连成五行闭环。',
+    description: '【金】离线时也能温养器灵。把养剑池接回水泉，补上五行循环的最后一环。',
   },
   {
     id: 'wind_bell_pavilion', category: 'craft', shortRole: '养剑道', name: '养剑风阁', element: 'metal', role: 'pool', sword: true, blueprint: true,
@@ -99,7 +99,7 @@ export const CAVE_BUILDINGS: CaveBuildingConfig[] = [
   {
     id: 'aura_monolith', category: 'craft', shortRole: '邻格升阶', name: '增幅灵碑', element: 'earth', role: 'qi', aura: true, blueprint: true,
     costStones: 1260, baseQiPerSec: 12.48, baseSpiritPerSec: .5, attributes: { qiPower: 8 },
-    description: '【土】让上下左右 4 个相邻建筑的等效等级 +2 级。',
+    description: '【土】把灵碑放在建筑中间，上下左右 4 格按高 2 级计算，斜角无效。',
   },
   {
     id: 'bane_banner', category: 'craft', shortRole: '聚阵煞', name: '聚毒魔幡', element: 'fire', role: 'qi', blueprint: true,
@@ -109,12 +109,12 @@ export const CAVE_BUILDINGS: CaveBuildingConfig[] = [
   {
     id: 'jade_temper_pool', category: 'craft', shortRole: '倍温养', name: '温玉养剑池', element: 'water', role: 'qi', blueprint: true,
     costStones: 1580, baseQiPerSec: 10.92, baseSpiritPerSec: .8, swordWarmthMultiplier: 2,
-    description: '【水】让整个洞府的法宝器灵温养速度翻倍。',
+    description: '【水】全洞府的器灵温养速度翻倍。先建养剑池，再放温玉池。',
   },
   {
     id: 'taiyin_pool', category: 'craft', shortRole: '水木合阵', name: '水木灵池', element: 'water', secondaryElement: 'wood', role: 'qi', blueprint: true,
     costStones: 2730, baseQiPerSec: 26.52, baseSpiritPerSec: 1.8, attributes: { qiPower: 18, fortune: 14 },
-    description: '【水+木】双属性奇观，可作为天枢九宫阵的中心。',
+    description: '【水+木】一格兼有水、木两种属性，布天枢九宫阵时可摆在正中。',
   },
   {
     id: 'bagua_furnace', category: 'craft', shortRole: '火土炼丹', name: '八卦炼丹炉', element: 'fire', secondaryElement: 'earth', role: 'furnace', blueprint: true,

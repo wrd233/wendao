@@ -42,24 +42,24 @@ export const LAWS: readonly LawConfig[] = [
   },
   {
     id: 'inverted_elements', name: '五行倒悬', school: 'formation', cost: 36,
-    effect: '洞府五行相克不再扣产，反而变成 +45% 增产（被克火台照常多产废丹）。',
+    effect: '装上后，洞府相克的建筑改为增产 45%。水克火时，丹台仍会多出废丹。',
     rules: { counterResonance: .45 },
   },
   {
     id: 'double_pupil', name: '重瞳剑意', school: 'sword', cost: 48,
-    effect: '飞剑每约 3 次暴击就自动补 1 发同伤害飞剑；触发虚空剑影时附带 1.1 倍剑伤的落雷。',
+    effect: '飞剑暴击有 30% 概率再打一次同等伤害。虚空剑影还能引雷，造成 1.1 倍剑伤。',
     rules: { redCrit: { chance: .3, damage: 1, shadowThunder: 1.1 } },
   },
   {
     id: 'sumeru_wheel', name: '须弥岁轮', school: 'time', cost: 50,
-    effect: '离线满效时长 +12 小时，凝露产量 ×1.6；每离线满 4 小时送高阶灵草（50% 暴击给 4 份）。',
+    effect: '离线满收益延长 12 小时，凝露产量变为 1.6 倍。每满 4 小时送高阶灵草，有 50% 概率拿到 4 份。',
     rules: { offlineHours: 12, dewYield: 1.6, offlineBounty: {
       intervalHour: 4, chance: .5, criticalYield: 4, herbs: ['ancient_star_lotus', 'nether_lotus', 'star_purple_lingzhi'],
     } },
   },
   {
     id: 'incense_mandate', name: '香火天威', school: 'sect', cost: 57,
-    effect: '每约 3 次护宗合击触发 1 次爆发：伤害 ×2.2 并同步砸落雷与星轨光束。',
+    effect: '每次护宗合击有 32% 概率打出 2.2 倍伤害，同时引来落雷和星轨光束。',
     rules: { incenseCrit: { chance: .32, damage: 2.2, laser: .7, thunder: .9 } },
   },
   {
@@ -94,7 +94,7 @@ export const LAWS: readonly LawConfig[] = [
   },
   {
     id: 'life_guard', name: '玄都护命', school: 'chaos', cost: 52,
-    effect: '每层战斗可自动扣 50 点怒气挡下 1 次致命伤，强制保住 1 点血量不死。',
+    effect: '每层可保命 1 次。受到致命伤时自动花 50 点怒气，留下 1 点血，记得提前留怒。',
     rules: { lifeGuardCharge: 50 },
   },
 ];
