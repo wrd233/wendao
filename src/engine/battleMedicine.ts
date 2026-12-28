@@ -7,6 +7,14 @@ import { hasKarmaClear } from '../data/karmaRealms';
 import type { GameState } from '../types/game';
 import { activePracticeTrial, pillMultiplier } from './trialEngine';
 
+// The same ceiling as the derived panel (1.75 + 1.45). Fury adds points
+// to the critical bonus, never another multiplier on the entire hit.
+export function battleCritical(chance: number, multiplier: number, fury = 0, aura = 0) {
+  const crit = Math.max(0, Math.min(.95, chance));
+  const critDamage = Math.max(1, Math.min(3.2, multiplier + fury + aura));
+  return { crit, critDamage, expected: 1 + crit * (critDamage - 1) };
+}
+
 export function equipBattlePill(state: GameState, slot: 0 | 1, pillId: string | null) {
   if (pillId !== null && (!alchemyFireUnlocked(state) || !PILL_MAP[pillId]?.battleOnly || !state.pills[pillId])) return null;
   const battlePillSlots: GameState['battlePillSlots'] = [...state.battlePillSlots];

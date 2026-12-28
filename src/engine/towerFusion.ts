@@ -1,5 +1,10 @@
 import { JSON_stringify, Math_imul, Math_max, Math_min, Math_round, Number_isFinite } from '../data/natalCraft/builtinRules';
 import { K_ascensionCount, K_attack, K_battlePillSlots, K_bestTowerWave, K_blockedBossWave, K_bossBreakStacks, K_carryCharge, K_carryMomentum, K_caveLaserDps, K_charCodeAt, K_conquered, K_creatures, K_critChance, K_critMultiplier, K_domainId, K_effectKey, K_effects, K_enemy, K_equippedBySlot, K_equippedTechniques, K_fingerprint, K_floor, K_formTraits, K_immortalRank, K_includes, K_intentStacks, K_length, K_mechanisms, K_momentum, K_phase, K_player, K_poisonDamageMultiplier, K_realmIndex, K_setup, K_shield, K_spirit, K_stance, K_stars, K_start, K_style, K_sword, K_swordAttackSpeed, K_swordCount, K_swordDamage, K_swordTrueFraction, K_thunder, K_thunderDamageMultiplier, K_towerAuto, K_towerInk, K_ultimateDamageMultiplier, K_unlockedSystems, V_poison, V_sword, V_thunder } from '../data/natalCraft/compactKeys';
+import { createInitialState } from './saveEngine'
+import { readLifetime } from './natalCraft/lifetime/core'
+import { MERIDIAN_NODES } from '../data/meridians'
+import { freezeDomainBudget, grandEnemy } from './domainBudget';
+import { MORTAL_GRAND_CAP, STAGES_PER_DOMAIN, toGrandStageRef } from '../data/grandTowerContract';
 import { ABYSS_START, abyssAffixes } from '../data/abyss';
 import { TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { PILL_MAP } from '../data/pills';
@@ -10,7 +15,7 @@ import type { GameState } from '../types/game';
 import type { DerivedStats } from '../types/modifiers';
 import { seededRandom } from '../utils/random';
 import { immortalProtection } from './ascensionEngine';
-import { prepareBattleMedicine } from './battleMedicine';
+import { battleCritical, prepareBattleMedicine } from './battleMedicine';
 import { damageInSegment, towerWorldLimit } from './combat/runRules';
 import { calamityModifiers } from './karmaEngine';
 import { computeDerivedStats } from './modifierEngine';
@@ -35,6 +40,13 @@ export interface InkCarry {
 }
 
 export interface InkSetup extends TowerPlan, Partial<InkCarry> {
+  budget?: ReturnType<typeof freezeDomainBudget>['budget']
+  grandStage?: import('../data/grandTowerContract').GrandStageRef
+  oldBossAwe?: boolean
+  heartDemonGauge?: number
+  eventSeed?: number
+  demonIntrusion?: import('./towerInk/demonIntrusion').DemonIntrusionSpec | null
+  chainStacks?: number
   /** Absent in classic, offline and existing verified recordings. */
   readonly evolutionTier?: 1 | 2;
   mechanisms?: MechanismRanks;
@@ -104,6 +116,9 @@ export interface InkSetup extends TowerPlan, Partial<InkCarry> {
 }
 
 export interface InkResult extends Partial<InkCarry> {
+  intrusionOutcome?: import('./towerInk/demonIntrusion').IntrusionOutcome
+  demonBurstTick?: number
+  treasureSlain?: boolean
   won: boolean
   ticks: number
   hp: number
@@ -173,7 +188,10 @@ export const inkMedicine = (state: GameState, floor: number) =>
 
 export const openInkFloor = (state: GameState, floor: number) => isFloor(floor) &&
   state[K_unlockedSystems][K_includes]('combat') && floor <= state[K_bestTowerWave] + 1 &&
-  floor <= towerWorldLimit(state[K_ascensionCount] > 0, state[K_immortalRank]);
+  floor <= (state.grandTowerScale === 600
+    ? !state.ascensionCount ? MORTAL_GRAND_CAP : state.immortalRank >= 5 ? Infinity
+      : MORTAL_GRAND_CAP + (state.immortalRank + 1) * STAGES_PER_DOMAIN
+    : towerWorldLimit(state[K_ascensionCount] > 0, state[K_immortalRank]));
 
 export const steleProtection = (achieved: number) =>
   Math_min(.15, Math_max(0, towerPressure(achieved)[K_spirit] - 1));
@@ -191,22 +209,24 @@ function fingerprint(value: object) {
 
 /** Original snapshot protocol, including offline journey estimates.
  * Kept byte-stable for legacy recordings and V8-03B's separate offline path. */
-export function makeInkSetup(state: GameState, plan: TowerPlan, floor: number,
+function rawInkSetup(state: GameState, plan: TowerPlan, floor: number,
   stats: DerivedStats = computeDerivedStats(state)): InkSetup {
-  const region = towerRegion(floor);
+  const grandStage = state.grandTowerScale === 600 ? toGrandStageRef(floor) : undefined
+  const grand = grandStage && grandEnemy(grandStage)
+  const region = grand ? { ...grand, enemy: grand.name } : towerRegion(floor);
   const { [K_effects]: effects, used } = inkMedicine(state, floor);
   const { form, [K_stance]: stance, auto } = plan;
-  const segment = getTowerSegment(floor);
+  const segment = getTowerSegment(grand ? 1 : floor);
   const affixes = segment.abyss?.threat;
   const calamity = calamityModifiers(state.calamityLevel);
   const insight = bossInsightBonuses(state.bossInsightLevels['tower:' + floor] ?? 0,
     state[K_towerAuto][K_blockedBossWave] === floor ? state[K_bossBreakStacks] : 0);
-  const trials = region.boss ? (floor <= 15 ? 8 : floor <= 50 ? 9.5 : 11) * towerBossWeight(floor) : 2.9;
+  const trials = grand ? 1 : region.boss ? (floor <= 15 ? 8 : floor <= 50 ? 9.5 : 11) * towerBossWeight(floor) : 2.9;
   // Six enemies share a wave's health. Let the opening warnings breathe without
   // making late-game groups into sponges or capping a powerful returner's damage.
   const opening = region.boss ? (floor === 5 ? 2.15 : floor === 10 ? 1.30 : 1) :
     1 + 3.2 * Math_max(0, Math_min(1, (20 - floor) / 16));
-  const enemyHp = Math_round(towerWaveVitality(floor, segment, specialTowerFloor(floor)) *
+  const enemyHp = grand?.hp ?? Math_round(towerWaveVitality(floor, segment, specialTowerFloor(floor)) *
     opening * trials * calamity.enemyHp * (affixes?.vitality ?? 1));
   const speed = stats[K_swordAttackSpeed];
   const match = stats.combatForm.id === inkForms[form];
@@ -231,15 +251,18 @@ export function makeInkSetup(state: GameState, plan: TowerPlan, floor: number,
   // temporary frontier does not count; use the achieved hereditary milestone.
   const steleShield = Math_round(hp * steleProtection(stats.tower.achieved));
   const rage = (stats[K_style]?.rageRate ?? 1) * (stats.gear?.rageRate ?? 1);
+  const critical = battleCritical(stats[K_critChance], stats[K_critMultiplier], effects.fury);
   const setup = {
+    ...(grandStage && { grandStage, wideArena: true, ecologyV2: true, heartDemonGauge: state.heartDemonGauge ?? 0,
+      eventSeed: Math_imul(grandStage.stage, 0x6d2b79f5) >>> 0 }),
     form, [K_stance]: stance, auto, [K_floor]: floor,
     [K_player]: {
-      hp, [K_attack]: attack, defense: stats.playerDamageReduction, crit: stats[K_critChance],
-      critDamage: stats[K_critMultiplier] * (1 + effects.fury), speed, dodge: effects.wind * .4,
+      hp, [K_attack]: attack, defense: stats.playerDamageReduction, crit: critical.crit,
+      critDamage: critical.critDamage, speed, dodge: effects.wind * .4,
       lifesteal: Math_min(.5, (stats.gear?.siphon ?? 0) + (stats[K_stars]?.leech ?? 0) + (stats[K_style]?.leech ? .013 : 0)),
       [K_shield]: steleShield + hp * (stats.singularities?.toxinShield ?? 0), regen: 0, cdr: Math_min(.6, 1 - 1 / rage),
     },
-    [K_enemy]: {
+    [K_enemy]: grand ?? {
       name: region[K_enemy], hp: enemyHp, defense: 0, boss: region.boss,
       [K_attack]: (region.boss ? 35 * (floor <= 10 ? 1.28 : 1) : 13) * (1 + Math.log1p(floor - 1) * .26) * calamity.enemyAttack * (affixes?.danger ?? 1),
       speed: affixes?.speed ?? 1, domain: region.domain, [K_domainId]: region[K_domainId], [K_creatures]: region[K_creatures], [K_phase]: region[K_phase],
@@ -258,13 +281,52 @@ export function makeInkSetup(state: GameState, plan: TowerPlan, floor: number,
   return { ...setup, [K_fingerprint]: fingerprint({ [K_setup]: setup, equipment: state[K_equippedBySlot], arts: state[K_equippedTechniques] }) };
 }
 
+// Price optional investment against a fresh, compulsory-only loadout at the
+// same realm, minor stage and main edge. Never look up a player's save.
+function coreLoadout(state: GameState, setup: InkSetup, level: number, stars: number) {
+  const weapon = 'relic_wooden_sword'
+  const s: GameState = {
+    ...createInitialState(1), grandTowerScale: 600, realmIndex: state.realmIndex,
+    realmSubStage: state.realmSubStage, domainSegment: state.domainSegment,
+    minorSubStage: state.minorSubStage, bestTowerWave: state.bestTowerWave,
+    towerPeakWave: state.towerPeakWave, immortalRank: state.immortalRank,
+    unlockedMeridians: MERIDIAN_NODES.filter(n => state.unlockedMeridians.includes(n.id)).map(n => n.id),
+    meridianFlowFocus: 'sword', goldenCoreGrade: state.realmIndex >= 4 ? 8 : 0,
+    ownedRelics: [weapon], equippedRelics: [weapon], starterReplicaIds: [],
+    equippedBySlot: { weapon, artifact: null, armor: null, ornament: null, natal: null },
+    relicStars: { [weapon]: stars }, relicLifetime: undefined,
+    equippedTechniques: ['tech_qingyun_sword'], unlockedTechniques: ['tech_qingyun_sword'],
+  }
+  const bag = s.relicLifetime = readLifetime(s)
+  bag.items.find(o => o.id === bag.slots.weapon)!.enhance = level
+  const stats = computeDerivedStats(s)
+  const plan = { form: setup.form, stance: setup.stance, auto: true }
+  const base = { ...rawInkSetup(s, plan, setup.floor, stats), evolutionTier: setup.evolutionTier }
+  if (setup.mechanisms) {
+    base.mechanisms = resolveGearMechanisms(s)
+    base.living = readLiveRelics(s)
+  }
+  return { s, setup: base, stats }
+}
+
+function finishSetup(state: GameState, stats: DerivedStats, setup: InkSetup): InkSetup {
+  if (!setup.grandStage) return setup
+  const frozen = freezeDomainBudget(state, stats, setup, coreLoadout)
+  return { ...frozen, fingerprint: fingerprint(frozen) }
+}
+
+export function makeInkSetup(state: GameState, plan: TowerPlan, floor: number,
+  stats: DerivedStats = computeDerivedStats(state)): InkSetup {
+  return finishSetup(state, stats, rawInkSetup(state, plan, floor, stats))
+}
+
 /** The live climb uses the same equipment snapshot as the tower preparation paper.
  * Slot attunement only feeds derived stats: it cannot alter a piece or its inscription. */
 export function makeHordeSetup(state: GameState, plan: TowerPlan, floor: number,
   stats?: DerivedStats, carry?: InkCarry): InkSetup {
   const trained = towerTrainingState(state);
   const resolvedStats = trained === state && stats ? stats : computeDerivedStats(trained);
-  const { [K_fingerprint]: legacy, ...snapshot } = makeInkSetup(trained, plan, floor, resolvedStats);
+  const { [K_fingerprint]: legacy, ...snapshot } = rawInkSetup(trained, plan, floor, resolvedStats);
   const daoAttach = buildDaoAttachment(state, resolvedStats, plan.attachedDao);
   const opening = (floor - 1) % TOWER_BOSS_INTERVAL === 0;
   const living=readLiveRelics(state);
@@ -281,14 +343,14 @@ export function makeHordeSetup(state: GameState, plan: TowerPlan, floor: number,
       hp: Math_round(snapshot.player.hp * (1 + (aura?.hpBonus ?? 0))),
       attack: snapshot.player.attack * (1 + (aura?.damageBonus ?? 0)) * (lone?.damageMult ?? 1),
       speed: snapshot.player.speed * (lone?.speedMult ?? 1),
-      critDamage: snapshot.player.critDamage + (aura?.critDamageBonus ?? 0),
+      critDamage: battleCritical(snapshot.player.crit, snapshot.player.critDamage, 0, aura?.critDamageBonus).critDamage,
     }
     : snapshot.player;
   const altForm: TowerPlan['form'] | undefined = state.realmIndex >= 4
     ? (plan.form === 'blade' ? 'sword' : 'blade')
     : undefined;
   const ecologyV2 = Boolean(plan.ecology || starSquad);
-  const tunedEnemy = ecologyV2 && !snapshot.enemy.boss
+  const tunedEnemy = !snapshot.grandStage && ecologyV2 && !snapshot.enemy.boss
     ? { ...snapshot.enemy, hp: Math_round(snapshot.enemy.hp * 1.25) }
     : snapshot.enemy;
   const setup = {
@@ -309,7 +371,7 @@ export function makeHordeSetup(state: GameState, plan: TowerPlan, floor: number,
       [K_carryCharge]: Math_min(100, Math_max(0, carry[K_carryCharge])),
     } : {}),
   };
-  return { ...setup, [K_fingerprint]: fingerprint({ version: 3, legacy, [K_setup]: setup }) };
+  return finishSetup(trained, resolvedStats, { ...setup, [K_fingerprint]: fingerprint({ version: 3, legacy, [K_setup]: setup }) });
 }
 
 export function autoHordeSetup(state: GameState, plan: TowerPlan, floor: number, stats?: DerivedStats) {

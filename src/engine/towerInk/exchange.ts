@@ -7,6 +7,8 @@ import {
   daoAspectSkillPoiseMult, healWithDaoOverflow, onDaoAspectDefendOrDodge, onDaoAspectHit, onDaoAspectPlayerDamaged,
 } from './daoAspect'
 import { ecologyDamageMultiplier, onEcologyEnemyDefeated } from './ecology'
+import { OLD_DOMAIN_BOSS_AWE_MULT } from '../../data/grandTowerContract'
+import { resolveIntrusionKill } from './demonIntrusion'
 import { resonance } from './resonance'
 import { fallen } from './tide'
 import { domainPhase, NEUTRAL } from './phases'
@@ -34,7 +36,8 @@ export function record(s: ArenaState, kind: string, description: string,
 
 export function gainCharge(s: ArenaState, amount: number) {
   const p = s[K_player]
-  p[K_charge12] = Math_max(0, Math_min(1200, p[K_charge12] + amount * 12))
+  const gain = amount > 0 ? amount * (1 + s.chainMomentum.chargeGainBonus) : amount
+  p[K_charge12] = Math_max(0, Math_min(1200, p[K_charge12] + gain * 12))
   p[K_charge] = p[K_charge12] / 12
 }
 
@@ -47,7 +50,7 @@ function rhythm(s: ArenaState, lane: keyof ArenaState['fractions'], chance: numb
 
 type Strike = {
   kind: string; percent: number; poise: number; weight?: number; q?: boolean
-  absolute?: number; settled?: boolean; divine?: boolean; at?: Point; derived?: boolean
+  absolute?: number; settled?: boolean; independent?: boolean; divine?: boolean; at?: Point; derived?: boolean
   shardCritical?: boolean; infectionDepth?: number
 }
 
@@ -70,8 +73,8 @@ export const DIVINE: ImpactRules = { divine: true }
 export function sealStrike(s: ArenaState, e: ArenaEnemy, kind: string, percent: number, poise = 0) {
   return impact(s, e, kind, percent, poise, SECONDARY)
 }
-export function echoStrike(s: ArenaState, e: ArenaEnemy, kind: string, absolute: number, settled = false) {
-  return impact(s, e, kind, 100, 0, { absolute, settled, [K_derived]: true })
+export function echoStrike(s: ArenaState, e: ArenaEnemy, kind: string, absolute: number, settled = false, independent = false) {
+  return impact(s, e, kind, 100, 0, { absolute, settled, independent, [K_derived]: true })
 }
 export function skillStrike(s: ArenaState, e: ArenaEnemy, kind: string, percent: number, poise: number, weight?: number) {
   return impact(s, e, kind, percent, poise, weight === undefined ? SKILL : { q: true, weight })
@@ -82,8 +85,8 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   const { weight = 100, q = false } = hit
   const { [K_stars]: stars, gear, lawRules: laws, [K_player]: player, [K_enemy]: enemy, tech } = setup
   const open = tick < e[K_openUntil]
-  const phase = e.role !== '王' || setup[K_floor] === 5 || kind === '追'
-    ? NEUTRAL : domainPhase(s[K_floor].domain, tick, kind, percent)
+  const phase = e.role !== '王' || (!setup.grandStage && setup[K_floor] === 5) || kind === '追'
+    ? NEUTRAL : domainPhase(s[K_floor].domain, tick - s.stageStartTick, kind, percent)
   const base = hit.divine ? s[K_config].magicPower : s[K_config][K_attack]
   const critical = hit[K_derived] ? !!hit.shardCritical : s.redDash || rhythm(s, 'crit', player.crit)
   const opening = !tally[K_lastHit]
@@ -97,10 +100,15 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
     * (critical ? player.critDamage : 1) * (opening ? (stars?.firstStrike ?? 1) * (setup.openingStrike ?? 1) : 1)
   const baseExec = hit.divine ? gear?.executeUltimate : gear?.[K_execution]
   const execute = Math_max(baseExec ?? 0, daoAspectExecuteThreshold(s, e))
-  const damage = execute && e.hp <= e[K_maxHp] * execute ? e.hp : rounded(magnitude)
+  const awe = setup.oldBossAwe && setup.grandStage?.isDomainBoss && e.role === '王' && !e.intrusion
+    ? OLD_DOMAIN_BOSS_AWE_MULT : 1
+  const incoming = rounded(magnitude * (hit.settled && !hit.independent ? 1 : awe))
+  const absorbed = Math.min(e.wardHp ?? 0, incoming)
+  if (absorbed) e.wardHp! -= absorbed
+  const damage = !absorbed && execute && e.hp <= e[K_maxHp] * execute ? e.hp : incoming - absorbed
   const actual = Math_min(e.hp, damage)
   const beforeHp = e.hp
-  e.hp = remainder(e.hp, actual)
+  if (actual > 0) e.hp = remainder(e.hp, actual)
   if (actual > 0) {
     e.flashUntil = tick + 8
     if (!hit[K_derived]) {
@@ -141,6 +149,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
     healWithDaoOverflow(s, actual * player.lifesteal)
   }
   const seals = setup[K_mechanisms]
+  if (!seals && setup.grandStage && actual > 0 && !e.hp) fallen(s, e)
   if (seals && actual > 0) {
     if (seals[K_venom] && !hit[K_derived]) e[K_mireUntil] = tick + 144
     if (!e.hp) {
@@ -172,13 +181,21 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
     }
     moments.add('break')
   }
-  if (beforeHp > 0 && e.hp === 0) onEcologyEnemyDefeated(s, e)
-  if (e.hp === 0 || (broken && e.role !== '王')) s[K_hazards] = s[K_hazards][K_filter](h => h[K_source] !== e.id)
+  if (actual && e.affix === 'thorns' && !hit[K_derived] && e.hp > 0) {
+    s.hazards.push({ source: e.id, start: tick, end: tick + 30, shape: 'circle',
+      from: point(e), to: point(p), radius: .8, damage: enemy.attack * .08,
+      sequence: e.sequence, name: '魔棘反震', white: false })
+  }
+  if (beforeHp > 0 && e.hp === 0) {
+    resolveIntrusionKill(s, e)
+    onEcologyEnemyDefeated(s, e)
+  }
+  if (e.hp === 0 || (broken && (e.role !== '王' || setup.grandStage?.isHardWall))) s[K_hazards] = s[K_hazards][K_filter](h => h[K_source] !== e.id)
   const result = record(s, kind, kind + ' · ' + e.name, {
     [K_target]: e.id, [K_damage]: damage, [K_actual]: actual, [K_poise]: poise, [K_phase]: open ? '空门' : phase.name, broken, q, critical,
   }, hit.at ?? e)
   if(hit.derived&&kind.length===1)secondaryPulses26.add(result)
-  if (e.role === '王' && e.hp > 0 && e.hp <= e[K_maxHp] / 2 && !tally.enraged) {
+  if (e.role === '王' && !e.intrusion && !setup.grandStage?.isMiniBoss && e.hp > 0 && e.hp <= e[K_maxHp] / 2 && !tally.enraged) {
     tally.enraged = true
     e[K_nextCast] = Math_min(e[K_nextCast], tick + 98)
     cue(s, '怒', e, e, 1.6, 72)
@@ -199,7 +216,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
       sealStrike(s, other, '殉爆', 62 * (venom?.burstScale ?? 1))
     }
   }
-  const { echo, restores } = resonance(s, e, result)
+  const { echo, restores } = resonance(s, e, result, awe)
   if (restores) gainCharge(s, 2)
   for (const { [K_target]: target, kind, ink, amount, settled } of echo) {
     if (!target.hp) continue
@@ -224,7 +241,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
     const next = nearest(e, active(s)[K_filter](other => other !== e))[0]
     if (next) {
       cue(s, '束', e, next, .5)
-      echoStrike(s, next, '星回', actual * (laws?.laserEcho || .55))
+      echoStrike(s, next, '星回', actual / awe * (laws?.laserEcho || .55))
       if (laws?.laserEcho) s[K_witnesses].add('astral_echo')
     }
   }
@@ -253,6 +270,7 @@ function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number, kind
   const ward = 1 - player.defense
   const guard = s.mountainGuard && s.tick < s.mountainGuard.until ? s.mountainGuard : undefined
   const starMit = guardianDamageMitigation(s)
+  if (e.affix === 'frenzy') power *= 1.25
   let damage = rounded(power * ward * (1 - intercept) * (guard ? .65 : 1) * starMit * daoAspectIncomingMult(s))
   // 陆畏因 30 级仙蛊：单次超 25% 血量重击削半转由石壁硬扛
   const lu30 = s.guardians?.find((g) => g.alive && g.id === 'lu_weiyin' && g.guLevel >= 30)

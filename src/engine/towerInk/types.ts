@@ -29,6 +29,11 @@ export type ArenaPlayer = Point & {
   lastAttackTick?: number; lastCastTick?: number
 }
 export type ArenaEnemy = Point & {
+  intrusion?: import('../../data/grandTowerContract').HeartDemonIntrusionKind
+  treasure?: boolean
+  affix?: import('./demonIntrusion').DemonAffix
+  wardHp?: number
+  escaped?: boolean
   id: number; name: string; role: '王' | '追' | '挡' | '射'; radius: number
   hp: number; maxHp: number; poise: number; maxPoise: number; openUntil: number
   spawnTick: number; venomUntil: number; venomPoint?: Point
@@ -209,6 +214,16 @@ export type InkFlow = {
   shield: number; shieldUntil: number; leechAt: number
 }
 export type ArenaState = {
+  demonTier?: import('../../data/grandTowerContract').HeartDemonTierId
+  demonAffix?: import('./demonIntrusion').DemonAffix
+  intrusionOutcome?: import('./demonIntrusion').IntrusionOutcome
+  demonBurstTick?: number
+  treasureSlain?: boolean
+  stageStartTick: number
+  chainMomentum: import('../../data/grandTowerContract').ChainMomentumState
+  chainTransition?: import('./chainPush').ChainTransition
+  chainRun?: import('./chainPush').ChainRunSummary
+  beatOrigin?: number
   /** Present only for the first traceable lethal interception in this arena, not a prediction. */
   rescue26?: Readonly<Intercept26>
   living?:import('./lifetime').LiveLane[];livePeak?:number

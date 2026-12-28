@@ -148,7 +148,7 @@ export function think(s: ArenaState) {
 
 export function movePlayer(s: ArenaState) {
   const p = s[K_player]
-  const pace = stride(s)
+  const pace = stride(s) * (s.mode === 'manual' ? 1 + s.chainMomentum.manualMoveBonus : 1)
   const before = point(p)
   let after: Point
   const enhancedDash = !!(s[K_setup].wideArena && (s[K_setup].starSquad || s.mode === V_manual))

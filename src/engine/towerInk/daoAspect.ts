@@ -48,8 +48,8 @@ export function applyDaoOpening(s: ArenaState) {
   const ds = s.daoState;
   if (!att || !ds) return;
   if (att.dao === 'alchemy_sage') {
-    const bonus = Math_round(s.player.maxHp * 0.12 * att.release * att.masteryScale);
-    s.player.shield = Math_round(s.player.shield + bonus);
+    const bonus = s.player.maxHp * 0.12 * att.release * att.masteryScale;
+    s.player.shield = s.setup.grandStage ? s.player.shield + bonus : Math_round(s.player.shield + Math_round(bonus));
   }
   if (att.dao === 'cave_world') {
     ds.arrayCenter = point(s.player);
@@ -173,7 +173,7 @@ function triggerPillThunder(s: ArenaState, foes: ArenaEnemy[], att: DaoAttachmen
   pushDaoBanner(s, '丹道 · 九转丹雷', '丹劫雷落', DAO_ATTACH_META.alchemy_sage.accent);
   for (const e of foes) {
     if (inRange(target, e, 3.0) || e.venomUntil > s.tick || (e.mireUntil ?? 0) > s.tick) {
-      echoStrike(s, e, '丹劫雷', power, true);
+      echoStrike(s, e, '丹劫雷', power, true, true);
     }
   }
   s.moments.add('thunder');
@@ -190,7 +190,7 @@ function dropGoldRain(s: ArenaState, foes: ArenaEnemy[], att: DaoAttachmentSnaps
   let hits = 0;
   for (const e of foes) {
     if (!fullScreen && !inRange(center, e, radius)) continue;
-    echoStrike(s, e, fullScreen ? '鎏金千钧' : '万钱金雨', raw, true);
+    echoStrike(s, e, fullScreen ? '鎏金千钧' : '万钱金雨', raw, true, true);
     if (!fullScreen && ++hits >= 8) break;
   }
   s.moments.add('loot');
@@ -299,32 +299,7 @@ export function stepDaoAspect(s: ArenaState) {
 
     case 'market_tycoon': {
       // Stage 1: 灵钱自动磁吸拾取叠「聚财」
-      const cap = att.tier >= 5 ? 40 : 20;
-      if (s.pickups?.length) {
-        const kept: typeof s.pickups = [];
-        for (const pk of s.pickups) {
-          if (pk.kind !== 'gold_drop') {
-            kept.push(pk);
-            continue;
-          }
-          if (pk.until <= s.tick) continue;
-          const dist = distance(p, pk);
-          const age = 960 - (pk.until - s.tick);
-          if (age >= 360 || dist <= 2.6) {
-            const dir = toward(pk, p);
-            pk.x += dir.x * 0.16;
-            pk.y += dir.y * 0.16;
-          }
-          if (distance(p, pk) <= 1.2) {
-            ds.stacks = Math_min(cap, ds.stacks + 1);
-            ds.goldCollected++;
-            continue;
-          }
-          kept.push(pk);
-        }
-        s.pickups = kept;
-      }
-
+      gatherDaoGold(s)
       // Stage 2: 周期万钱金雨真伤（5 重缩至 3 秒）
       const rainPeriod = att.tier >= 5 ? 360 : 480;
       if (att.stage >= 2 && s.tick > 0 && s.tick % rainPeriod === 0 && foes.length) {
@@ -411,7 +386,7 @@ export function stepDaoAspect(s: ArenaState) {
         const nearby = foes.filter((e) => inRange(p, e, 2.65));
         if (nearby.length) {
           cue(s, '金钟', p, p, 2.65, 32);
-          for (const e of nearby) echoStrike(s, e, '震脉真伤', dmg, true);
+          for (const e of nearby) echoStrike(s, e, '震脉真伤', dmg, true, true);
         }
       }
       break;
@@ -524,7 +499,7 @@ export function onDaoAspectHit(s: ArenaState, e: ArenaEnemy, hit: ArenaHit, isPr
         gainCharge(s, 10);
         if (e.hp > 0) {
           cue(s, '虚空剑', { x: e.x + 0.7, y: e.y - 1.5 }, e, 0.65, 42);
-          echoStrike(s, e, '断墨一闪', s.config.attack * 1.4 * att.release * att.masteryScale, true);
+          echoStrike(s, e, '断墨一闪', s.config.attack * 1.4 * att.release * att.masteryScale, true, true);
         }
       }
       break;
@@ -679,4 +654,34 @@ export function computeDaoGoldBonus(s: ArenaState): number {
   const floor = s.setup.floor;
   const raw = ds.goldCollected * (2 + Math_floor(floor / 3)) * (att.stage >= 3 ? 2 : 1);
   return Math_min(Math_round(30 + floor * 18), Math_round(raw));
+}
+
+export function gatherDaoGold(s: ArenaState) {
+  const { player: p, daoState: ds, setup: { daoAttach: att } } = s
+  if (!ds || !att || ds.dao !== 'market_tycoon') return
+  const cap = att.tier >= 5 ? 40 : 20;
+  if (s.pickups?.length) {
+    const kept: typeof s.pickups = [];
+    for (const pk of s.pickups) {
+      if (pk.kind !== 'gold_drop') {
+        kept.push(pk);
+        continue;
+      }
+      if (pk.until <= s.tick) continue;
+      const dist = distance(p, pk);
+      const age = 960 - (pk.until - s.tick);
+      if (age >= 360 || dist <= 2.6) {
+        const dir = toward(pk, p);
+        pk.x += dir.x * 0.16;
+        pk.y += dir.y * 0.16;
+      }
+      if (distance(p, pk) <= 1.2) {
+        ds.stacks = Math_min(cap, ds.stacks + 1);
+        ds.goldCollected++;
+        continue;
+      }
+      kept.push(pk);
+    }
+    s.pickups = kept;
+  }
 }

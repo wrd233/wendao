@@ -24,9 +24,18 @@ export const gearSlots = (state: SlotProgress, completedTrials: readonly string[
 
 type ActiveRelicState = SlotProgress & Pick<GameState, 'equippedRelics' | 'equippedBySlot'>;
 
-export function effectiveRelics(state: ActiveRelicState) {
+export function isMainWeapon(state: Pick<GameState, 'relicLifetime'>, originalId: string) {
+  return state.relicLifetime?.slots.weapon === originalId;
+}
+
+export function effectiveRelics(state: ActiveRelicState & Pick<GameState, 'relicLifetime'>) {
   const natal = state[K_equippedBySlot].natal;
-  return natal && !natalSlotUnlocked(state) ? state[K_equippedRelics][K_filter]((id) => id !== natal) : state[K_equippedRelics];
+  if (!natal) return state.equippedRelics;
+  // Species effects apply once. Distinct trained originals are priced by originalMaturity.
+  const shared = state.equippedBySlot[RELIC_MAP[natal]?.slot] === natal;
+  const ids = !shared && !natalSlotUnlocked(state)
+    ? state.equippedRelics.filter(id => id !== natal) : state.equippedRelics;
+  return shared ? [...new Set(ids)] : ids;
 }
 
 export const natalRelicBonus = (state: ActiveRelicState & Pick<GameState, 'clearedKarmaRealms'>, id: string) =>

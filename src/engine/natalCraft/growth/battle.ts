@@ -1,8 +1,8 @@
-import { K_completed, K_contract, K_equippedBySlot, K_equippedRelics, K_every, K_includes, K_innate, K_inscription, K_items, K_legendaryEffect, K_length, K_maxEquippedRelics, K_ownedRelics, K_realmIndex, K_relicLifetime, K_relicStars, K_slots, K_species, K_trials, V_kill_shield, V_relic_earth_seal, V_relic_water_mirror, V_relic_wooden_sword, V_stone_rain, V_thunder_echo } from '../../../data/natalCraft/compactKeys';
+import { K_completed, K_contract, K_equippedBySlot, K_equippedRelics, K_every, K_includes, K_innate, K_inscription, K_items, K_legendaryEffect, K_length, K_maxEquippedRelics, K_ownedRelics, K_realmIndex, K_relicLifetime, K_slots, K_species, K_trials, V_kill_shield, V_relic_earth_seal, V_relic_water_mirror, V_relic_wooden_sword, V_stone_rain, V_thunder_echo } from '../../../data/natalCraft/compactKeys';
 // Hot path: only read when sealing an actual fight. No forge, prices, allocations of originals or Store imports.
 import { RELIC_MAP } from '../../../data/relicsAndTechniques'
 import type { GameState } from '../../../types/game'
-import { gearSlots } from '../../gearSetEngine'
+import { gearSlots, isMainWeapon } from '../../gearSetEngine'
 import { activePracticeTrial } from '../../trialEngine'
 import { enhanceBonusFor, enhanceMultiplierFor } from './training'
 import { temper25 } from './temper'
@@ -63,13 +63,17 @@ export function readGrowthBattle(s:GameState):GrowthBattle {
 }
 // Five real positions maximum, trained on the individual. Non-worn/loaned/donated items have no effect.
 // A defensive vessel and an offensive edge do not multiply each other. Grade steps never replace provenance.
-export function originalMaturity(s:GameState) {
+// Combat-only loan. A borrowed star must never advance the original's personal temper.
+export const borrowedStars = Symbol('borrowedStars')
+export type TrainedState = GameState & { [borrowedStars]?: Record<string, number> }
+export function originalMaturity(s:TrainedState) {
  let edge=0,ward=0,opening=0,answer=0,starLayer=1,edgeSpeed=1
  if(s[K_relicLifetime])for(const o of worn(s)){
   const value=enhanceBonusFor(o.enhance??0)+(o.quality??0)*.14
   const slot=RELIC_MAP[o[K_species]].slot,personal=temper25(slot,o)
-  const starMult=originalStarMultiplier(Math.max(o.stars,s[K_relicStars]?.[o[K_species]]??1))
-  if(slot==='weapon'){
+  const primary=slot==='weapon' && isMainWeapon(s,o.id)
+  const starMult=originalStarMultiplier(Math.max(o.stars, s[borrowedStars]?.[o.id] ?? 1))
+  if(primary){
    starLayer*=starMult
    // Early blades recover faster between waves. Retire the bonus as realm power takes over.
    const speedPerLevel = s.realmIndex < 2 ? .05 : s.realmIndex === 2 ? .025 : 0
@@ -79,7 +83,7 @@ export function originalMaturity(s:GameState) {
   if(slot==='armor'){ward+=Math.min(.85,.14*Math.log1p(value*2.2));answer=Math.max(answer,personal)}
   else {
    const enhMult=enhanceMultiplierFor(o.enhance??0)+(o.quality??0)*.14
-   edge+=slot==='weapon'?enhMult-1:(enhMult-1)*.32
+   edge+=primary?enhMult-1:(enhMult-1)*.32
    opening=Math.max(opening,personal)
   }
  }
@@ -92,5 +96,5 @@ export function weaponDamageRatio(state: GameState, id: string, target: number) 
  const weapon = worn(equipped).find(o => o.id === id && RELIC_MAP[o.species].slot === 'weapon')
  if (!weapon) return 1
  const delta = enhanceMultiplierFor(target) - enhanceMultiplierFor(weapon.enhance ?? 0)
- return 1 + delta / (1 + originalMaturity(equipped).edge)
+ return 1 + delta * (isMainWeapon(equipped, id) ? 1 : .32) / (1 + originalMaturity(equipped).edge)
 }

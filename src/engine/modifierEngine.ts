@@ -1,5 +1,6 @@
 import { Math_floor, Math_max, Math_min, Math_sqrt } from '../data/natalCraft/builtinRules';
 import { K_activeSchoolId, K_additive, K_alchemyQualityBonus, K_archetype, K_bodyTemperExp, K_bonuses, K_bucket, K_caveLaserDps, K_critChance, K_critMultiplier, K_damage, K_damageReduction, K_discoveredCodex, K_dropRateMultiplier, K_effect, K_effects, K_equippedTechniques, K_filter, K_guard, K_herbGrowthSpeed, K_includes, K_legacyV20Privileges, K_length, K_modifiers, K_ownedRelics, K_phantomRelicIds, K_poison, K_poisonDamageMultiplier, K_qiPerSec, K_realmIndex, K_realmSubStage, K_result, K_schoolRank, K_shield, K_source, K_spiritPerSec, K_spiritStones, K_stars, K_starterReplicaIds, K_style, K_sword, K_swordAttackSpeed, K_swordCount, K_swordDamage, K_swordTrueFraction, K_thunder, K_thunderDamageMultiplier, K_totalQiPerSec, K_ultimateDamageMultiplier, K_value, V_additive, V_alchemyQualityBonus, V_caveLaserDps, V_critChance, V_critMultiplier, V_dropRateMultiplier, V_gear_soul, V_herbGrowthSpeed, V_poisonDamageMultiplier, V_qiPerSec, V_spiritPerSec, V_swordAttackSpeed, V_swordCount, V_swordDamage, V_swordTrueFraction, V_tech_earth_manual, V_tech_five_elements_cannon, V_thunder, V_thunderDamageMultiplier, V_ultimateDamageMultiplier } from '../data/natalCraft/compactKeys';
+import { MERIDIAN_NODES } from '../data/meridians';
 import { activeSealRelease } from './daoLadderEngine';
 import { swordCombat, swordShare } from './swordDaoEngine';
 import { OFFLINE_ECONOMY } from '../data/balance';
@@ -30,6 +31,9 @@ import { cloneJobSpeed, hasFurnaceClone } from './cloneEngine';
 import { mutationBonus } from './farmEngine';
 import { activeLaws } from './lawEngine';
 import { legacyUnsealScale } from './phantomEngine';
+
+export const tribulationGrade = ({ demonTribulationBonus: g }: GameState) =>
+  g === .12 || g === .25 ? g : 0;
 
 const BASE_STATS: Record<StatId, number> = {
   [K_qiPerSec]: 1.5,
@@ -70,6 +74,18 @@ function statLayers(stat: StatId, modifiers: StatModifier[], bridgeFlat = 0, bri
   return { flat, [K_additive]: additiveFactor, more, bridgeFlat, bridgeMore, [K_result]: (flat + bridgeFlat) * additiveFactor * more * bridgeMore };
 }
 
+// Only the small cycle belongs to the spine. Later meridians and optional
+// equipment live in the residual flat/additive and trigger channels.
+export function coreMeridians(unlocked?: readonly string[]) {
+  const mods = MERIDIAN_NODES.filter(n => !unlocked || unlocked.includes(n.id)).flatMap(n => n.modifiers);
+  const sword = statLayers('swordDamage', mods);
+  const speed = 1.1 + boundedIncrease(computeStat('swordAttackSpeed', mods) - 1.1, .85);
+  const count = 1 + boundedIncrease(computeStat('swordCount', mods) - 1, 4.2);
+  const crit = computeStat('critChance', mods);
+  const tempo = speed * count * (1 + crit * (BASE_STATS.critMultiplier - 1));
+  return { sword, tempo, dps: sword.result * tempo };
+}
+
 function computeStat(stat: StatId, modifiers: StatModifier[]): number {
   return statLayers(stat, modifiers)[K_result];
 }
@@ -80,7 +96,7 @@ function computeStat(stat: StatId, modifiers: StatModifier[]): number {
 export function computeDerivedStats(
   state: GameState,
   caveEval = evaluateGameCave(state),
-): DerivedStats & { combatLayers: CombatLayers } {
+): DerivedStats & { combatLayers: CombatLayers; caveProjection: number } {
   const { attributes, [K_modifiers]: modifiers, activeTriggers, hasPoisonBridge, hasCaveLaserBridge, rules, tower,
     baneToxicity, baneHeartDemon, sect, sectMore, codexCritBonus, destiny, gearSets: sets } = computeAttributeBasis(state, caveEval);
   const gains = subStageGains(state[K_realmIndex], state[K_realmSubStage]);
@@ -104,7 +120,7 @@ export function computeDerivedStats(
   const leyline = leylineBonuses(state.leylineLevel);
   const swordVault = swordVaultBonuses(state.swordVaultLevel);
   const dust = starDustBonuses(state.starDustLevel);
-  const sinkMight = leyline.might * swordVault.might * dust.might;
+  const sinkMight = leyline.might + (swordVault.might - 1) + (dust.might - 1);
   const wornRelics = effectiveRelics(state);
   const swordArchetypes = gearSoul ? new Set(wornRelics.map((id) => RELIC_MAP[id][K_archetype])) : null;
   const idleRelics = swordArchetypes ? [...new Set(state[K_ownedRelics])][K_filter]((id) =>
@@ -138,7 +154,7 @@ export function computeDerivedStats(
     (sum, row) => sum + row.reduce((acc, cell) => acc + (cell.buildingId ? Math_max(0, (cell.level ?? 1) - 1) : 0), 0),
     0,
   );
-  const caveDepth = caveUpgrades + (state.pocketCores?.length ?? 0) * 4 + (state.leylineLevel ?? 0) * 1.5;
+  const caveDepth = caveUpgrades + (state.pocketCores?.length ?? 0) * 4;
   const caveProjection = caveEval.hasFiveElementCycle
     ? 1.06 + .04 * hyperbolic(caveEval[K_totalQiPerSec], 260) + .02 * Math_min(4, active.size) + .45 * hyperbolic(caveDepth, 16)
     : active.size >= 2
@@ -148,7 +164,8 @@ export function computeDerivedStats(
         : 1;
   const damageMore = starMight * sealMight * sinkMight * swordEffects.layer * (1 + maturity.edge) * maturity.starLayer * caveProjection;
   const dual = hasStarCore(state, 'dual_core');
-  const qiPerSec = computeStat(V_qiPerSec, modifiers) * qiPower[K_effects].qiRateMultiplier * (star('gouchen') ? 1.25 : 1);
+  const g = tribulationGrade(state);
+  const qiPerSec = (1 + .25 * hyperbolic(g, .25)) * computeStat(V_qiPerSec, modifiers) * qiPower[K_effects].qiRateMultiplier * (star('gouchen') ? 1.25 : 1);
 
   // 跨系统桥接
   const baneTalent = hasTalent(state, 'alchemy_bane');
@@ -274,7 +291,7 @@ export function computeDerivedStats(
     [K_style]: style,
     lawRules: rules,
     activeLawIds: activeLaws(state).map((law) => law.id),
-    combatLayers,
+    combatLayers, caveProjection,
     growthLayers: { sinkMight, leylineMight: leyline.might, vaultMight: swordVault.might, starDustMight: dust.might,
       starMight, martialTraining: gains.martial,
       caveInfusion: modifiers.find(({ id }) => id === 'cave_qi')?.[K_value] ?? 0,

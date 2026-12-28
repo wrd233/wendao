@@ -7,7 +7,7 @@ type Echo = { target: ArenaEnemy; kind: string; ink: string; amount: number; set
 /** Old gear, star and law triggers in event order. A settled echo is a share
  * of the previous effective injury: do not price in ice/weakness twice.
  * Every returned strike is derived and can never recursively re-enter. */
-export function resonance(s: ArenaState, e: ArenaEnemy, hit: ArenaHit) {
+export function resonance(s: ArenaState, e: ArenaEnemy, hit: ArenaHit, awe = 1) {
   const { gear, [K_stars]: stars, voidSword, lawRules, toxicity } = s[K_setup]
   const echo: Echo[] = []
   function add(kind: string, ink: string, amount: number, target = e, settled = true) {
@@ -15,8 +15,8 @@ export function resonance(s: ArenaState, e: ArenaEnemy, hit: ArenaHit) {
   }
   const sword = ['去', '回', '劈', '扫', '追', '借剑', '收山'][K_includes](hit.kind)
   if (sword) {
-    if (s.echo) { add('余剑', '回', s.echo); s.echo = 0 }
-    if (gear?.echoCrit && hit.critical) s.echo = hit[K_actual] * .35
+    if (s.echo) { add('余剑', '回', s.echo * awe); s.echo = 0 }
+    if (gear?.echoCrit && hit.critical) s.echo = hit[K_actual] / awe * .35
     if (gear?.armorToxin) e.erosionUntil = s.tick + 480
     add('真火', '余', hit[K_actual] * ((gear?.burn ?? 0) + (stars?.burn ?? 0) +
       (gear?.fireLotus && hit.critical ? .48 : 0)))

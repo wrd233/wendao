@@ -1,6 +1,11 @@
 import { Math_abs, Math_max, Math_min, Math_round, Number_isFinite, Number_isSafeInteger, Object_hasOwn } from '../../data/natalCraft/builtinRules';
 import { K_attack, K_carryCharge, K_carryMomentum, K_charge, K_charge12, K_config, K_dashUntil, K_domainId, K_effects, K_enemies, K_enemy, K_every, K_facing, K_floor, K_guard, K_guardUntil, K_hazards, K_includes, K_lastHit, K_lastMove, K_length, K_manual, K_maxHp, K_mechanisms, K_moments, K_momentum, K_nextDecision, K_orbit, K_pendingQ, K_perfectSpent, K_player, K_poisonBurst, K_radius, K_ready, K_setup, K_shield, K_stance, K_status, K_sword, K_tally, K_thunder, K_witnesses, V_boolean, V_guard, V_manual } from '../../data/natalCraft/compactKeys';
 import type { InkResult, InkSetup } from '../towerFusion'
+import { chainMomentumAt, grandStageTimeLimitSec } from '../../data/grandTowerContract'
+import { condensedAttack, stepChainTransition } from './chainPush'
+import { deployIntrusion } from './demonIntrusion'
+export { advanceChainStage, chainSnapshot, setChainMomentum, type ChainRunSummary } from './chainPush'
+export type { DemonIntrusionSpec, IntrusionOutcome } from './demonIntrusion'
 import {driveRelics,newLanes} from './lifetime'
 import { muster } from './encounters'
 import { deployTide, gather, newFlow, waveCleared } from './tide'
@@ -26,6 +31,9 @@ const forms: Record<InkSetup['form'], ArenaForm> = {
 /** The same pure fight is used on the mountain, in an authorized retry, and to verify a terminal outcome.
  *  Time, storage, equipment, real consumptions and reward authority stay with the caller. */
 export function createArena(setup: InkSetup): ArenaState {
+  if (setup.grandStage || setup.demonIntrusion || setup.heartDemonGauge !== undefined)
+    setup = { ...setup, ecologyV2: true, wideArena: true,
+      ...(setup.demonIntrusion && { demonIntrusion: { ...setup.demonIntrusion } }) }
   const { [K_floor]: floor, [K_player]: player, [K_enemy]: enemy } = setup
   if (!Number_isSafeInteger(floor) || floor < 1 ||
     !Number_isSafeInteger(enemy[K_domainId]) || enemy[K_domainId] < 1 || enemy[K_domainId] > 14 ||
@@ -35,8 +43,9 @@ export function createArena(setup: InkSetup): ArenaState {
   }
   // Preserve original DPS. At high speed condense the remaining strikes into a heavier hit,
   // instead of scheduling several indivisible move beats onto the same frame.
-  const frequency = Math_max(60, Math_min(200, Math_round(100 * player.speed)))
-  const attack = player[K_attack] * player.speed * 100 / frequency
+  const chainMomentum = chainMomentumAt(setup.chainStacks ?? 0)
+  const { attack, frequency: baseFrequency } = condensedAttack(setup)
+  const frequency = Math_round(baseFrequency * (1 + chainMomentum.atkSpdBonus))
   const flow = newFlow(setup)
   const carry = setup[K_mechanisms] && floor % 5 !== 1 ? setup[K_carryCharge] : undefined
   const openingStarCharge = setup.starSquad?.aura.openingCharge ?? 0
@@ -44,7 +53,8 @@ export function createArena(setup: InkSetup): ArenaState {
   const mode = setup.auto ? 'auto' : V_manual
   const startPlayer = { x: enemy.boss ? -1.6 : 0, y: 0 }
   const wide = !!setup.wideArena
-  const blueMax = wide && setup.starSquad ? Math_round(player.hp * (0.25 + (setup.starSquad.aura.shieldBonus ?? 0))) : 0
+  const shield = wide && setup.starSquad ? player.hp * (.25 + (setup.starSquad.aura.shieldBonus ?? 0)) : 0
+  const blueMax = setup.grandStage ? shield : Math_round(shield)
   const guardians = setup.starSquad?.members.length ? spawnArenaGuardians(setup.starSquad, startPlayer) : undefined
   const obstacles = wide && (setup.starSquad || setup.ecologyV2) ? buildArenaObstacles(floor, enemy.boss) : undefined
   const eco = setup.ecologyV2 ? deployEcologyEncounter(setup) : null
@@ -57,7 +67,7 @@ export function createArena(setup: InkSetup): ArenaState {
       [K_floor]: floor, form: forms[setup.form], [K_stance]: setup[K_stance] === 'A' ? '甲' : '乙',
       frequency, [K_attack]: attack, magicPower: attack * setup.ultimate,
     },
-    [K_floor]: { domain: enemy[K_domainId] }, forecast: QUIET, tick: 0, [K_status]: 'running', mode, hold: false,
+    [K_floor]: { domain: enemy[K_domainId] }, forecast: QUIET, tick: 0, stageStartTick: 0, chainMomentum, [K_status]: 'running', mode, hold: false,
     [K_player]: {
       ...startPlayer, [K_radius]: .28, hp: player.hp, [K_maxHp]: player.hp,
       [K_charge]: charge, [K_charge12]: charge * 12, [K_shield]: player[K_shield], shieldUntil: ARENA_LIMIT + 1,
@@ -96,6 +106,7 @@ export function createArena(setup: InkSetup): ArenaState {
     hitstopTicks: 0,
     playerHistory: [],
   }
+  deployIntrusion(arena)
   applyDaoOpening(arena)
   return arena
 }
@@ -116,7 +127,7 @@ export function cleanArenaInput(input: ArenaInput): ArenaInput {
 }
 
 function append(s: ArenaState, tick: number, input: ArenaInput) {
-  if (!Number_isSafeInteger(tick) || tick <= 0 || tick > ARENA_LIMIT ||
+  if (!Number_isSafeInteger(tick) || tick <= 0 || tick > s.stageStartTick + ARENA_LIMIT ||
     s.inputs[K_length] >= 200000 || (s.inputs.at(-1)?.tick ?? 0) > tick) throw new RangeError('出招次序有误')
   s.inputs.push({ tick, input: cleanArenaInput(input) })
 }
@@ -129,7 +140,8 @@ function advance(s: ArenaState) {
   const p = s[K_player]
   const openingLog=s.log[K_length]
   s.tick++
-  if (s[K_setup][K_enemy].boss && s[K_setup][K_floor] !== 5) s.forecast = domainForecast(s[K_floor].domain, s.tick)
+  if (!s.chainTransition && s.setup.enemy.boss && (s.setup.grandStage || s.setup.floor !== 5))
+    s.forecast = domainForecast(s.floor.domain, s.tick - s.stageStartTick)
   if (s[K_orbit] && s[K_orbit].until <= s.tick) s[K_orbit] = undefined
   if (s[K_effects][K_length]) {
     let keep = 0
@@ -140,7 +152,7 @@ function advance(s: ArenaState) {
     p[K_shield] = Math_max(0, p[K_shield] - s.flow[K_shield])
     s.flow[K_shield] = 0
   }
-  p[K_charge12] = Math_min(1200, p[K_charge12] + 1 + s[K_setup][K_player].cdr)
+  p[K_charge12] = Math_min(1200, p[K_charge12] + (1 + s.setup.player.cdr) * (1 + s.chainMomentum.chargeGainBonus))
   p[K_charge] = p[K_charge12] / 12
   p.hp = Math_min(p[K_maxHp], p.hp + s[K_setup][K_player].regen / ARENA_HZ)
   let q = false, art = false
@@ -158,6 +170,11 @@ function advance(s: ArenaState) {
       s.tally.manual = true
     }
   }
+  if (s.chainTransition) {
+    movePlayer(s)
+    stepChainTransition(s)
+    return
+  }
   think(s)
   const previous = movePlayer(s)
   if (s[K_setup].ecologyV2) stepEcologyEnemies(s)
@@ -174,10 +191,11 @@ function advance(s: ArenaState) {
   if (p.hp > 0 && s.flow.roots[K_length]) stepSeals(s, previous, true)
   // The player resolves before the locked strike; an owner who fell cannot deal a final ghost blow.
   const clear = waveCleared(s)
-  if (s.flow.waves > 1) gather(s, clear)
+  if (s.flow.waves > 1 || s.setup.grandStage) gather(s, clear && !s.setup.grandStage)
   if (clear) s[K_status] = 'win'
   else if (p.hp <= 0) s[K_status] = 'lose'
-  else if (s.tick >= ARENA_LIMIT) s[K_status] = 'timeout'
+  else if (s.tick - s.stageStartTick >= (s.setup.grandStage
+    ? grandStageTimeLimitSec(s.setup.grandStage.slot) * ARENA_HZ : ARENA_LIMIT)) s[K_status] = 'timeout'
   if(s.living){
     driveRelics(s,openingLog)
     if(s[K_status]==='running' && s[K_enemies][K_every](e=>!e.hp)){
@@ -198,6 +216,9 @@ export function inkResult(s: ArenaState): InkResult {
   const carry = s[K_status] === 'win' && s.flow.waves > 1
   const { dodges, counters, interrupts, casts, breaks, enraged, [K_manual]: manual, [K_lastMove]: lastMove, [K_lastHit]: lastHit } = s[K_tally]
   return {
+    ...(s.intrusionOutcome && { intrusionOutcome: s.intrusionOutcome }),
+    ...(s.demonBurstTick !== undefined && { demonBurstTick: s.demonBurstTick }),
+    ...(s.treasureSlain && { treasureSlain: true }),
     won: s[K_status] === 'win', ticks: s.tick, hp: s[K_player].hp, enemyHp: s[K_enemies].reduce((n, e) => n + e.hp, 0),
     dodges, counters, interrupts, casts, breaks, enraged, [K_manual]: manual, [K_lastMove]: lastMove, [K_lastHit]: lastHit,
     reason: s[K_status] === 'win' ? 'won' : s[K_status] === 'lose' ? 'slain' : 'timeout',

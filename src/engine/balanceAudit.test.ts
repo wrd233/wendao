@@ -1,3 +1,15 @@
+import { DAO_MIN_REALMS, DAO_IDS } from '../data/daoLadder'
+import { domainBudgetFor } from '../data/grandTowerContract'
+import { daoMasteryScale } from '../data/daoAttachment'
+import type { SingularityId } from '../types/game'
+import { originalMaturity, originalStarMultiplier, wornOriginals23 } from './natalCraft/growth/battle'
+import { enhanceCapFor } from './natalCraft/growth/training'
+import { startingEquipment } from './gearSetEngine'
+import { createStarGuardiansState, grantGuardianCopy } from './starGuardians/engine'
+import { makeHordeSetup, type InkSetup, type TowerPlan } from './towerFusion'
+import { createArena, stepArena } from './towerInk'
+import { guardianDamageMitigation } from './towerInk/guardians'
+import { daoAspectIncomingMult } from './towerInk/daoAspect'
 import { applyGrowth } from './natalCraft/growth';
 import { readLifetime } from './natalCraft/lifetime/core';
 import { enhanceCumulativeCost, enhanceMultiplierFor } from './natalCraft/growth/training';
@@ -810,3 +822,384 @@ describe('V8-40A 前十五分钟的资源与战力', () => {
     }));
   });
 });
+
+describe('10d 养成边界', () => {
+  it('全浅封顶，剑道满释能压过浅尝，最后一重仍有台阶', async () => {
+    const { DAO_IDS } = await import('../data/daoLadder')
+    const { singularityMultiplier } = await import('./singularityEngine')
+    const base = { ...createInitialState(101), realmIndex: 10, lifeDoctrine: 'sword' as const }
+    const shallow = singularityMultiplier({ ...base, daoTiers: Object.fromEntries(DAO_IDS.map(id => [id, 2])) })
+    const deep = (tier: number) => singularityMultiplier({ ...base, daoTiers: { gear_soul: tier },
+      activeSingularities: ['gear_soul'], awakenedSingularities: ['gear_soul'] })
+    expect(shallow).toBeCloseTo(1.10)
+    expect(deep(7)).toBeGreaterThan(shallow)
+    expect(deep(7) / deep(6)).toBeGreaterThanOrEqual(1.10)
+    expect(deep(7) / deep(6)).toBeLessThanOrEqual(1.18)
+  })
+
+  it('小游戏专精上界与同一套装的吞金槽上界分开守', async () => {
+    const { daoMasteryScale } = await import('../data/daoAttachment')
+    const s = { ...createInitialState(101), realmIndex: 10, leylineLevel: 10000,
+      swordVaultLevel: 10000, starDustLevel: 10000, daoEvidence: { caveTdStars: 75,
+        caveTdHeroicClears: 25, caveTdIronClears: 25, marketPokerDeckStamps: 64,
+        marketPokerChallenges: 20 } }
+    for (const id of ['cave_world','market_tycoon'] as const)
+      expect(daoMasteryScale(s, id)).toBeCloseTo(1.40)
+    expect(computeDerivedStats(s).growthLayers.sinkMight).toBeLessThan(2.25)
+  })
+
+  it('淬锋守星级与五星境界门槛', async () => {
+    const { enhanceCapFor, trainingPrice24 } = await import('./natalCraft/growth/training')
+    const cap = (stars: number, realmIndex: number) => enhanceCapFor({ stars }, { realmIndex, ascensionCount: 0 })
+    expect([1,2,3,4].map(n => cap(n, 10))).toEqual([20,40,60,80])
+    expect([4,5,7].map(r => cap(5, r))).toEqual([100,150,200])
+    expect([2,3,4,5].map(n => trainingPrice24('star', n).essence)).toEqual([6,9,12,15])
+  })
+})
+
+// 10d §② inputs, kept in the suite so it never imports the research runner.
+// Use the new domain end boss for budget tests, the original 100 for §⑥.
+function check(value: unknown, reason: string): asserts value {
+  if (!value) throw Error(reason)
+}
+type Build = 'A' | 'B' | 'C' | 'D'
+const builds: Build[] = ['A', 'B', 'C', 'D']
+const realms = [1, 3, 4, 5, 7, 8, 9, 10]
+const levels = [10, 30, 50, 70, 90, 110, 130, 150]
+const domain = [1, 3, 5, 7, 9, 10, 11, 12]
+const loop = [
+  [0, 0, 'spirit_spring'],
+  [0, 1, 'herb_plot'],
+  [0, 2, 'pill_furnace_node'],
+  [0, 3, 'meditation_mat'],
+  [1, 3, 'sword_pool'],
+  [2, 3, 'spirit_spring'],
+  [2, 2, 'herb_plot'],
+  [2, 1, 'pill_furnace_node'],
+  [2, 0, 'meditation_mat'],
+  [1, 0, 'sword_pool'],
+] as const
+const setIds = (id: string) =>
+  Object.values(RELIC_MAP)
+    .filter((r) => r.gearSet === id)
+    .map((r) => r.id)
+const blade = 'relic_cloud_sword'
+const basic = 'relic_wooden_sword'
+const techniques = ['tech_qingyun_sword', 'tech_sword_rain_intent', 'tech_jade_dragon']
+function profile(i: number, b: Build, kit = 'qingming') {
+  const r = realms[i],
+    a = b === 'A',
+    d = b === 'D',
+    c = b === 'C',
+    deep = c || d
+  const floor = domain[i] * 50
+  const s: GameState = {
+    ...createInitialState(1000000),
+    realmIndex: r,
+    grandTowerScale: 600,
+    domainSegment: r === 4 || r === 5 ? 1 : 0,
+    minorSubStage: 3,
+    demonTribulationBonus: i === 0 ? 0 : d ? .25 : b === 'B' ? .12 : 0,
+    realmSubStage: 2,
+    bestTowerWave: floor - 1,
+    towerPeakWave: floor - 1,
+    unlockedSystems: [...REALMS[r].unlocksSystems],
+    caveLeylines: [],
+    spiritStones: r >= 5 ? 36000 : 500,
+    spirit: r >= 5 ? 2100 : 120,
+    meridianFlowFocus: 'sword',
+    goldenCoreGrade: r >= 4 ? { A: 8, B: 5, C: 4, D: 1 }[b] : 0,
+    tribulationFoundation: i * { A: 1, B: 2, C: 2, D: 5 }[b],
+    heartDemon: d ? 100 : b === 'B' ? 35 : 0,
+    pillToxicity: r < 4 ? 0 : d ? 650 : a ? 0 : 80,
+    unlockedMeridians: (d && r >= 5 ? ALL_MERIDIANS : MERIDIAN_NODES).map((n) => n.id),
+    daoTiers: {},
+    activeSingularities: [],
+    awakenedSingularities: [],
+  }
+  const tier = (id: SingularityId) => DAO_MIN_REALMS[id].filter((v) => r >= v).length
+  if (d) for (const id of DAO_IDS) s.daoTiers[id] = tier(id)
+  if (deep) s.daoTiers.gear_soul = tier('gear_soul')
+  if (b === 'B')
+    for (const id of ['gear_soul', 'meridian_innate', 'alchemy_sage'] as const) s.daoTiers[id] = Math.min(2, tier(id))
+  if (r === 1 && deep) s.daoTiers.meridian_innate = 1
+  if (r >= 5 && deep) {
+    s.lifeDoctrine = 'sword'
+    s.reincarnationCount = d ? 3 : 1
+    if (d) s.daoUpgrades = { dao_sword_mult: 4, dao_sect_resonance: 2 }
+  }
+  const sword = s.daoTiers.gear_soul ?? 0
+  s.awakenedSingularities = DAO_IDS.filter((id) => (s.daoTiers[id] ?? 0) >= 4)
+  const priority: SingularityId[] = ['gear_soul', 'meridian_innate', 'cave_world', 'alchemy_sage', 'talent_sovereign']
+  s.activeSingularities = priority
+    .filter((id) => s.awakenedSingularities.includes(id))
+    .slice(0, 2 + s.reincarnationCount)
+  if (r >= 2) {
+    const ordinary = [loop[0], loop[1], loop[5], loop[6], [4, 0, 'spirit_spring'], [4, 1, 'herb_plot']] as const
+    for (const [row, col, id] of d ? loop : a ? ordinary.slice(0, 2) : ordinary) {
+      Object.assign(s.caveGrid[row][col], { buildingId: id, level: d ? 3 : 1 })
+    }
+    if (d) {
+      s.leylineLevel = 5 + 3 * i
+      s.swordVaultLevel = 4 + 2 * i
+      s.starDustLevel = r >= 5 ? 3 * i : 0
+      s.bodyTemperExp = 30000 * i
+      s.meridianOverclockLevel = r >= 5 ? 12 : 0
+      Object.assign(s.daoEvidence, {
+        caveTdStars: 75,
+        caveTdChapters: 5,
+        caveTdHeroicClears: 25,
+        caveTdIronClears: 25,
+        caveTdBossesCleared: 5,
+        caveTdBestEndless: 50,
+        marketPokerMaxStake: 8,
+        marketPokerDeckStamps: 64,
+        marketPokerUniqueDecks: 8,
+        marketPokerWins: 64,
+        marketPokerChallenges: 20,
+        marketPokerBestEndless: 16,
+      })
+      for (const id of ['cave_world', 'market_tycoon'] as const) check(daoMasteryScale(s, id) === 1.4, id)
+      check(evaluateGameCave(s).hasFiveElementCycle, 'five elements')
+    }
+  }
+  if (r >= 4 && (b === 'B' || d)) {
+    s.pills = { battle_fury: 1, battle_focus: 1 }
+    s.battlePillSlots = d ? ['battle_fury', 'battle_focus'] : ['battle_focus', null]
+  }
+  if (d && r >= 5) {
+    s.litConstellations = ['tianfu', 'qinglong', 'ziwei']
+    s.activeConstellations = [...s.litConstellations]
+    s.starCoreSockets[0] = 'set_core'
+    s.unlockedTalents = ['sword_break', 'spirit_unified', 'alchemy_bane']
+    s.talentRanks = { sword_break: 1, spirit_unified: 1, alchemy_bane: 1 }
+    let sg = createStarGuardiansState()
+    for (const id of ['long_gong', 'xing_su', 'lu_weiyin'] as const) sg = grantGuardianCopy(sg, id).sg
+    sg.activeSquad = ['long_gong', 'xing_su', 'lu_weiyin']
+    s.starGuardians = sg
+    s.discoveredCodex = CODEX_ENTRIES.filter((x) => x.category !== 'upper').map((x) => x.id)
+  }
+  if (d && r >= 6) {
+    s.sect = {
+      ...s.sect,
+      name: '听松宗',
+      faith: 36000,
+      controlledVeins: ['jade_spring', 'ember_valley'],
+      serial: 4,
+      disciples: [1, 2, 3].map((id) => ({
+        id,
+        name: '战堂' + id,
+        job: 'guard',
+        rank: 5,
+        root: 'fire',
+        trait: 'blade_bone',
+        progressSec: 0,
+      })),
+    }
+    if (r >= 9) s.equippedLaws = s.learnedLaws = ['double_pupil', 'incense_mandate']
+  }
+  const trained = deep && r >= 3
+  const pieces = trained ? setIds(kit) : [deep ? blade : basic]
+  if (d && r >= 6) pieces.push(basic)
+  if (b === 'B' && r >= 3) pieces.push('relic_water_mirror')
+  Object.assign(s, startingEquipment(s, pieces))
+  const weapon = s.equippedBySlot.weapon!
+  const spares = Object.values(RELIC_MAP).filter(
+    (x) => !pieces.includes(x.id) && x.archetype === RELIC_MAP[weapon].archetype,
+  )
+  s.ownedRelics = [...s.equippedRelics, ...(trained && r >= 5 ? spares.slice(0, d ? 10 : 3).map((x) => x.id) : [])]
+  s.starterReplicaIds = []
+  s.equippedTechniques = a
+    ? ['tech_qingyun_sword']
+    : deep
+      ? techniques.slice(0, r >= 3 ? 3 : 2)
+      : ['tech_qingyun_sword', 'tech_wind_edge']
+  s.unlockedTechniques = [...s.equippedTechniques]
+  if (trained) {
+    s.mainTechniqueId = techniques[0]
+    s.natalWeaponId = weapon
+    s.weaponForgeTier[weapon] = r >= 6 ? 3 : r >= 4 ? 2 : 1
+    s.tamedSwordSpirits = ['thunder']
+    s.boundSwordSpirits[weapon] = 'thunder'
+    if (r >= 6) s.relicInscriptions[weapon] = { id: 'storm_etch', tierId: 'violet' }
+    if (sword >= 5) {
+      s.swordGrimoire = ['lake', 'echo', 'heart']
+      s.equippedGrimoire = s.swordGrimoire.slice(0, sword >= 6 ? 3 : 2)
+      s.swordTrials.tombCleared = 6
+    }
+    if (sword >= 6) s.swordTrials.nineThunderRelics = [weapon]
+  }
+  for (const id of s.equippedRelics) {
+    s.relicStars[id] = r === 1 ? 1 : d ? 5 : id === weapon ? Math.min(5, 1 + i) : c ? Math.min(4, 1 + i) : 1
+    s.relicSpiritExp[id] = d ? 900 : trained ? 225 : 0
+  }
+  delete s.relicLifetime
+  s.relicLifetime = readLifetime(s)
+  const worn = wornOriginals23(s)
+  check(worn.length === s.equippedRelics.length && worn.length > 0, 'originals ' + b + r)
+  for (const o of worn) {
+    const target = o.species === weapon ? levels[i] : Math.floor(levels[i] * (d ? 0.8 : c ? 0.35 : 0.1))
+    o.enhance = Math.min(target, enhanceCapFor(o, s))
+  }
+  const attachedDao: SingularityId | null = sword ? 'gear_soul' : s.daoTiers.meridian_innate ? 'meridian_innate' : null
+  const plan: TowerPlan = { form: 'sword', stance: 'A', auto: true, ecology: true, attachedDao }
+  return { s, plan, floor }
+}
+
+const variants: [string, TowerPlan['form'], string, RegExp][] = [
+  ['御剑', 'sword', 'plain', /去|回/],
+  ['斩岳', 'blade', 'plain', /劈|扫/],
+  ['引雷', 'thunder', 'plain', /霆|余/],
+  ['千蛊', 'gu', 'plain', /^爆$/],
+  ['星轨', 'star', 'plain', /环|束/],
+  ['暴击星雷', 'sword', 'qingming', /^星雷$/],
+  ['六击天劫', 'thunder', 'jiuxiao', /^天劫$/],
+  ['叠毒毒爆', 'gu', 'jiuyou', /毒爆|丹劫雷|九转毒焰/],
+  ['大招核爆', 'star', 'taixu', /^神通|帝星轰击/],
+]
+function combatCase(form: TowerPlan['form'], kit: string, stance: TowerPlan['stance'] = 'A') {
+  const { s, plan } = profile(7, kit === 'plain' ? 'A' : 'D', kit)
+  // Stress the mechanism and its charge return, with the other four-piece sets removed.
+  if (kit === 'jiuyou' || kit === 'taixu') {
+    plan.attachedDao = kit === 'jiuyou' ? 'alchemy_sage' : 'talent_sovereign'
+    s.activeSingularities = [plan.attachedDao, ...s.activeSingularities.filter((x) => x !== plan.attachedDao)]
+    s.equippedLaws = kit === 'jiuyou' ? ['reverse_venom'] : ['thunder_reprise']
+    s.equippedTechniques =
+      kit === 'jiuyou' ? ['tech_poison_sutra', 'tech_toad_codex'] : ['tech_thunder_gate', 'tech_jade_dragon']
+    s.mainTechniqueId = s.equippedTechniques[0]
+  }
+  delete s.grandTowerScale
+  return makeHordeSetup(s, { ...plan, form, stance }, 100)
+}
+function referenceFight(base: InkSetup, chainStacks = 0) {
+  const hp = Math.ceil(Math.max(1e6, base.player.attack * 100000))
+  const arena = createArena({ ...base, chainStacks, enemy: { ...base.enemy, attack: 1, hp } })
+  const ehp = (arena.player.maxHp + arena.player.shield + (arena.blueShield ?? 0)) /
+    ((1 - base.player.defense) * guardianDamageMitigation(arena) * daoAspectIncomingMult(arena))
+  const trace = [5, 8, 13, 22, 30].map(sec => {
+    stepArena(arena, sec * ARENA_HZ - arena.tick)
+    expect(arena.status).toBe('running')
+    expect(arena.enemies[0].hp).toBeGreaterThan(hp / 2)
+    return (hp - arena.enemies[0].hp) / sec
+  })
+  return { arena, trace, dps: trace[4], ehp }
+}
+
+describe('10e 实战防崩坏', () => {
+  it('第五槽不再获得完整主兵成长', () => {
+    const { s } = profile(7, 'D')
+    const book = s.relicLifetime!
+    const extra = book.items.find(o => o.id === book.slots.natal)!
+    const before = originalMaturity(s)
+    delete book.slots.natal
+    const after = originalMaturity(s)
+    expect(before.edge - after.edge).toBeCloseTo(.32 * (enhanceMultiplierFor(extra.enhance!) - 1))
+    expect(before.starLayer / after.starLayer).toBeCloseTo(1 + .12 * (originalStarMultiplier(extra.stars) - 1))
+  })
+
+  it.each(realms)('同域 A < B < C < D，五兵形与护道，境界 %i', r => {
+    const i = realms.indexOf(r)
+    const L = domainBudgetFor(domain[i]).maxSpreadL
+    for (const [name, form] of variants.slice(0, 5)) {
+      const rows = builds.map(b => {
+        const { s, plan, floor } = profile(i, b)
+        const setup = makeHordeSetup(s, { ...plan, form }, floor)
+        expect(setup.budget?.domain).toBe(domain[i])
+        expect(setup.player.critDamage).toBeLessThanOrEqual(3.2)
+        const { dps, ehp } = referenceFight(setup)
+        return { dps, ehp, spread: setup.budget!.spread }
+      })
+      const [a, b, c, d] = rows
+      const ratios = rows.map(x => Number((x.dps / a.dps).toFixed(4)))
+      if (form === 'sword') console.info('DPS', r, name, ratios, 'EHP', d.ehp / a.ehp)
+      const label = name + JSON.stringify(rows)
+      expect(a.dps, label).toBeLessThan(b.dps)
+      expect(b.dps, label).toBeLessThan(c.dps)
+      expect(c.dps, label).toBeLessThan(d.dps)
+      expect(d.dps / a.dps, label).toBeLessThanOrEqual(L)
+      expect(d.ehp / a.ehp, label).toBeLessThanOrEqual(Math.sqrt(L))
+    }
+  })
+
+  it.each(realms)('留出关位的阵型、头目和重甲硬墙，境界 %i', r => {
+    const i = realms.indexOf(r)
+    for (const slot of [32, 35, 45]) {
+      const [a, b, c, d] = builds.map(build => {
+        const { s, plan, floor } = profile(i, build)
+        const setup = makeHordeSetup(s, plan, floor - 50 + slot)
+        const hp = Math.ceil(Math.max(1e6, setup.player.attack * 100000))
+        const arena = createArena({ ...setup, enemy: { ...setup.enemy, attack: 1, hp } })
+        const roster = arena.enemies.slice()
+        stepArena(arena, ARENA_HZ * 30)
+        expect(roster.every(e => e.hp > 0)).toBe(true)
+        return roster.reduce((n, e) => n + e.maxHp - e.hp, 0) / 30
+      })
+      const label = JSON.stringify({ r, slot, a, b, c, d })
+      expect(a, label).toBeLessThan(b)
+      expect(b, label).toBeLessThan(c)
+      expect(c, label).toBeLessThan(d)
+      expect(d / a, label).toBeLessThanOrEqual(domainBudgetFor(domain[i]).maxSpreadL)
+    }
+  })
+
+  it.each([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])('无小游戏，参悟后首通和破境返场，域 %i', d => {
+    const indices = [1, 2, 3, 4, 4, 5, 5, 6, 7, 8, 9, 10, 11]
+    const { s, plan } = profile(0, 'A')
+    const main = wornOriginals23(s)[0]
+    s.relicStars[main.species] = main.stars = Math.min(5, d)
+    main.enhance = [20, 40, 60, 80, 100, 116, 132, 148, 164, 180, 190, 200][d - 1]
+    const floor = d * 50
+    s.bossInsightLevels['tower:' + floor] = 3
+    for (const cleared of [false, true]) {
+      const domain = cleared ? d + 1 : d
+      s.realmIndex = indices[domain - 1]
+      s.domainSegment = domain === 5 || domain === 7 ? 1 : 0
+      s.minorSubStage = cleared ? 0 : 3
+      s.bestTowerWave = cleared ? floor : floor - 1
+      const setup = makeHordeSetup(s, plan, floor)
+      expect(setup.oldBossAwe).toBe(cleared)
+      const result = runInkDuel(setup)
+      const sec = result.ticks / ARENA_HZ
+      console.info('王战', d, cleared ? '返场' : '首通', sec, result.reason)
+      expect(result.won).toBe(true)
+      expect(sec).toBeGreaterThanOrEqual(cleared ? 2.9 : 22)
+      expect(sec).toBeLessThanOrEqual(cleared ? 4.3 : 32)
+    }
+  })
+
+  it('深耕主印六到七重真实扣血台阶', () => {
+    const { s, plan, floor } = profile(7, 'C')
+    const damage = (tier: number) => referenceFight(makeHordeSetup(
+      { ...s, daoTiers: { gear_soul: tier } }, plan, floor)).dps
+    const step = damage(7) / damage(6)
+    console.info('主印六升七', step - 1)
+    expect(step).toBeGreaterThanOrEqual(1.10)
+    expect(step).toBeLessThanOrEqual(1.18)
+  })
+
+  it.each(variants)('战意短窗 <70%% · %s', (name, form, kit, pattern) => {
+    let peak = -Infinity, events = 0
+    const long = [0, 0]
+    for (const stance of ['A', 'B'] as const) {
+      for (const carryCharge of [0, 71, 100]) {
+        const setup = { ...combatCase(form, kit, stance), focus: false, carryCharge }
+        const a = referenceFight(setup)
+        const b = referenceFight(setup, 12)
+        expect(b.arena.config.attack).toBe(a.arena.config.attack)
+        expect(b.arena.config.magicPower).toBe(a.arena.config.magicPower)
+        expect(b.arena.config.frequency).toBe(Math.round(a.arena.config.frequency * 1.09))
+        expect(b.arena.setup.player.cdr).toBe(a.arena.setup.player.cdr)
+        events += b.arena.log.filter(h => h.actual > 0 && pattern.test(h.kind)).length
+        for (let t = 0; t < 4; t++) {
+          const gain = b.trace[t] / a.trace[t] - 1
+          peak = Math.max(peak, gain)
+          expect(gain, name + stance + carryCharge + '@' + [5,8,13,22][t]).toBeLessThan(.70)
+        }
+        long[0] += a.dps
+        long[1] += b.dps
+      }
+    }
+    expect(events).toBeGreaterThan(0)
+    console.info('战意', name, peak, long[1] / long[0] - 1)
+  })
+})

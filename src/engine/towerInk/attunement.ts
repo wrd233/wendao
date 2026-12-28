@@ -5,6 +5,7 @@ import { activeTechniqueCombos, type TECHNIQUE_COMBOS } from '../../data/gearDep
 import type { GearSetId, LegendaryEffect, RelicSlot } from '../../data/gearSets';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import type { GameState } from '../../types/game';
+import { borrowedStars, type TrainedState } from '../natalCraft/growth/battle';
 import { activeGearSets, gearSlots } from '../gearSetEngine';
 import { activeRelicInscription, phantomStage } from '../phantomEngine';
 import { RELIC_MAX_EXP, relicSpiritLevel } from '../progressionEngine';
@@ -90,7 +91,7 @@ export function towerTrainingState(state: GameState, onLoan?: (recipient:string,
     const slot = RELIC_MAP[id].slot;
     if (!state[K_phantomRelicIds][K_includes](id) && !recipients.has(slot)) recipients.set(slot, id);
   }
-  let result = state;
+  let result: TrainedState = state;
   const raise = (id: string, donor:string, stars: number, edge: number, spirit: number, originalId?:string) => {
     onLoan?.(id,donor,stars,edge,spirit,originalId);
     const raiseStar = Number_isInteger(stars) && stars <= MAX_ITEM_STARS && stars > (result[K_relicStars][id] ?? 1);
@@ -99,7 +100,16 @@ export function towerTrainingState(state: GameState, onLoan?: (recipient:string,
     if (!raiseStar && !raiseEdge && !raiseSpirit) return;
     if (result === state) result = { ...state, [K_relicStars]: { ...state[K_relicStars] },
       [K_relicRefineLevels]: { ...state[K_relicRefineLevels] }, [K_relicSpiritExp]: { ...state[K_relicSpiritExp] } };
-    if (raiseStar) result[K_relicStars][id] = stars;
+    if (raiseStar) {
+      result[K_relicStars][id] = stars;
+      // Loan to exactly one seated original on the combat copy, even with a twin in natal.
+      const bag = result.relicLifetime;
+      if (bag) {
+        const seat = state.equippedBySlot[RELIC_MAP[id].slot] === id ? RELIC_MAP[id].slot : 'natal';
+        const recipient = bag.slots[seat];
+        if (recipient) result[borrowedStars] = { ...result[borrowedStars], [recipient]: stars };
+      }
+    }
     if (raiseEdge) result[K_relicRefineLevels][id] = edge;
     if (raiseSpirit) result[K_relicSpiritExp][id] = spirit;
   }

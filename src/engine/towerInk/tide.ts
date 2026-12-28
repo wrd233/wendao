@@ -139,7 +139,7 @@ const streakWindow = 204
  * an in-battle resource: neither this file nor the result ever pays currency. */
 export function fallen(s: ArenaState, foe: ArenaEnemy) {
   const f = s.flow
-  if (f.waves === 1) return
+  if (f.waves === 1 && !s.setup.grandStage) return
   f.kills++
   f.streak = s.tick - f.lastKill <= streakWindow ? f.streak + 1 : 1
   f.lastKill = s.tick
@@ -184,10 +184,10 @@ export function gather(s: ArenaState, sweep: boolean) {
   }
   beads[K_length] = keep
   if (!gain) return
-  p[K_charge12] = Math_min(1200, p[K_charge12] + gain * 12)
+  p[K_charge12] = Math_min(1200, p[K_charge12] + gain * 12 * (1 + s.chainMomentum.chargeGainBonus))
   p[K_charge] = p[K_charge12] / 12
   // Four floors can fill the seal. Long strings reach the floor cap earlier.
-  f[K_momentum] = Math_min(100, f.opening + Math_min(25, Math_floor(25 * f.earned / s[K_enemies][K_length])))
+  f[K_momentum] = Math_min(100, f.opening + Math_min(25, Math_floor(25 * f.earned / Math.max(1, s.enemies.length))))
   if (s.tick >= f.pickTone || sweep) {
     s[K_effects].push({ kind: '拾珠', from: point(p), to: point(p), [K_start]: s.tick, end: s.tick + 21,
       [K_radius]: gold ? .85 : .5, q: false })
