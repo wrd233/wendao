@@ -60,7 +60,9 @@ describe('金光封存与即时到账', () => {
     Object.assign(s, claimIdleChestPatch(s));
     expect(previewIdleChest(s)).toMatchObject({ stones: 0, bonusStones: 0, boxes: [] });
     expect(claimIdleChestPatch(s).spiritStones).toBe(s.spiritStones);
-    expect(accrueIdleChestPatch(createInitialState(2), 300, 1, 1)).toEqual({});
+    const regular = createInitialState(2);
+    Object.assign(regular, accrueIdleChestPatch(regular, 300, 1, 1));
+    expect(previewIdleChest(regular)).toMatchObject({stones: 15, unitCount: 1, essence: 0, boxes: []});
     expect(accrueIdleChestPatch(s, -1, 1, 1)).toEqual({});
   });
 
@@ -106,7 +108,8 @@ describe('金光封存与即时到账', () => {
     expect(off.nextState.idleChestBank!.sealedUnits).toEqual(on.idleChestBank!.sealedUnits);
     expect(towerAutoRates({ ...s, ...off.nextState }).stones).toBeCloseTo(0.6);
     const empty = createGrandInitialState(1);
-    expect(advanceIdleProduction(empty, 600).idleChestBank?.sealedUnits ?? []).toEqual([]);
+    Object.assign(empty, advanceIdleProduction(empty, 600));
+    expect(previewIdleChest(empty)).toMatchObject({ stones: 2, unitCount: 2, bonusStones: 0, boxes: [] });
   });
 
   it('只计有效时长，器魄与其他材料门禁使用当前消耗口', () => {
@@ -127,4 +130,24 @@ describe('金光封存与即时到账', () => {
     expect(nextState.idleChestBank!.nextUnitSeq).toBe(Math.floor(summary.effectiveSec / 300));
     expect(nextState.heartDemonPool!.effectiveMinutes).toBeCloseTo(summary.effectiveSec / 60);
   });
+});
+
+it('常规模式跨存档保留尾秒、封存和领取凭据', () => {
+  const s = createInitialState(100);
+  const reload = () => {
+    const saved = parseSave(serializeSave(s,100),100);
+    expect(saved?.idleChestBank).toEqual(s.idleChestBank);
+    Object.assign(s,saved);
+  };
+  Object.assign(s,accrueIdleChestPatch(s,299,1,0));
+  reload();
+  expect(previewIdleChest(s)).toMatchObject({carrySec:299,stones:0});
+  Object.assign(s,accrueIdleChestPatch(s,1,1,0));
+  reload();
+  expect(previewIdleChest(s)).toMatchObject({carrySec:0,stones:15,unitCount:1});
+  const wallet = s.spiritStones;
+  Object.assign(s,claimIdleChestPatch(s));
+  reload();
+  expect(s.spiritStones).toBe(wallet + 15);
+  expect(previewIdleChest(s).stones).toBe(0);
 });

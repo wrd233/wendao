@@ -373,3 +373,13 @@
     font-size: 17px;
   }
 }
+
+dialog.ink-dialog[data-surface=paper] .pick-scroll :is(.curated-card,.pick-evo-box,.pick-stance-pill) {
+  background: var(--paper-card);
+  border-color: var(--paper-edge);
+  color: var(--sf-fg);
+  box-shadow: 0 2px 6px #72401b1a;
+}
+dialog.ink-dialog[data-surface=paper] .pick-scroll .curated-card :is(h3,small,p,strong,span) { color: var(--sf-fg-secondary); text-shadow: none; }
+dialog.ink-dialog[data-surface=paper] .pick-scroll .curated-card :is(.pick-gain,.pick-evo-box strong,.pick-stance-pill) { color: var(--sf-accent-jade); }
+dialog.ink-dialog[data-surface=paper] .pick-warning { color: var(--sf-accent-red); }

@@ -1,6 +1,8 @@
 import { useHoldRepeat } from '../gameUi/useHoldRepeat';
 import { AnimatedNumber } from '../gameUi/AnimatedNumber';
 import { RealmBadge } from '../visuals/Badges';
+import type { StoryChapterId } from '../../data/mainQuest';
+import { questBadges } from '../../engine/uxSignals';
 import { LaterDock } from './LaterDock';
 import { GlossaryButton } from '../glossary/GlossaryButton';
 import { hasLivesMail } from '../../engine/chronicle/livesClock';
@@ -54,6 +56,7 @@ import { GrandLootBoxModal, HorizonBar } from '../panels/tower/GrandTowerWidgets
 import { CloudSeat, Peak, MountainAir, landscapes } from './CloudSeat';
 
 // A failed optional scene must leave the mountain usable.
+const StoryTheatreModal = lazy(() => import('../modals/StoryTheatreModal').then(m => ({ default: m.StoryTheatreModal })));
 const StoryHub = lazy(() => import('../chronicle/StoryHub'));
 const ChronicleBook = lazy(() => import('../chronicle/ChronicleBook'));
 const DaoPathSheet = lazy(() => import('../modals/DaoBodySheet').then(m => ({ default: m.DaoPathSheet })));
@@ -121,6 +124,7 @@ export function HubMountain({
   const [floats, setFloats] = useState<FloatingNote[]>([]);
   const [temperPulse, setTemperPulse] = useState(0);
   const { sheet, tracking, closeSheet } = useSceneUi();
+  const climax = sheet?.startsWith('shell:climax:') ? sheet.slice('shell:climax:'.length) as StoryChapterId : null;
   const lit = hasLivesMail(state) || shouldLightTiandao(state);
   const qiPhase = !state.reincarnationCount && !state.ascensionCount && state.realmIndex < 2;
 
@@ -164,8 +168,7 @@ export function HubMountain({
   const {primary, pending} = reader?.readHome({source:'home', tracking, opening:onboarding}) ?? {};
   const early = !state.reincarnationCount && !state.ascensionCount && state.realmIndex <= 2 &&
     tracking === 'main' && !onboarding.dismissed && !state.towerInk.gearPractice && !onboarding.gear?.retriedTower;
-  const questSignal = !!(pending && (pending.chapters.length || pending.fixed || pending.meditationCandidate ||
-    pending.sides.some(s=>s.visibleInScroll) || attention.daoReady));
+  const questSignal = !!pending?.meditationCandidate || questBadges(state).total > 0;
   const equipDisc = equipmentDisclosure(state);
   const visibleLandmarks = state.unlockedSystems.filter(id => {
     if (early) return true;
@@ -174,7 +177,7 @@ export function HubMountain({
     if (id === 'arena') return state.realmIndex >= ARENA_UNLOCK_REALM;
     return true;
   });
-  const meridianSignal = tracking === 'main' && (attention.landmarks.meridian ?? attention.systems.meridian?.[0]);
+  const meridianSignal = attention.systems.meridian?.find(item => item.label === '可冲穴');
   const worldSignal = tracking !== 'off' && (state.rescueEvent || state.sectInvasion || state.clones.urgentNotice);
 
   function pushFloat(text: string, tone: 'qi' | 'gold') {
@@ -237,6 +240,10 @@ export function HubMountain({
     if (!reader) return null;
     const { destination, titleFor, detailFor, guideFor } = reader;
     const d = primary;
+    if (d?.reason === 'chapter-choice' && d.target.kind === 'chapter') {
+      const id = d.target.id;
+      return { title: titleFor(d), tip: detailFor(d), tone: 'gold', act: () => onOpenSheet(`shell:climax:${id}`) };
+    }
     if (tracking === 'combat' && powerBlock) {
       return {
         title: '锁妖塔',
@@ -521,35 +528,37 @@ export function HubMountain({
           >
             <CompassSealIcon size={19} />
           </button>
+          {(!early || lit) && (
+            <nav className="hub-right-rail" aria-label="故事与来信">
+              <button
+                type="button"
+                className="hub-rail-btn"
+                data-story="lamp"
+                data-lit={lit}
+                onClick={() => onOpenSheet('shell:letters')}
+                aria-label={lit ? '来信 · 有新来信可查看' : '来信'}
+              >
+                <DispatchSlipIcon size={20} />
+                <span>来信</span>
+                <RedDotBadge show={lit} />
+              </button>
+              <button
+                type="button"
+                className="hub-rail-btn"
+                data-story="book"
+                onClick={() => onOpenSheet('shell:chronicle')}
+                aria-label="故事与传记"
+              >
+                <StoryBookIcon size={20} />
+                <span>故事</span>
+              </button>
+            </nav>
+          )}
         </div>
-        {(!early || lit) && (
-          <nav className="hub-right-rail" aria-label="故事与来信">
-            <button
-              type="button"
-              className="hub-rail-btn"
-              data-story="lamp"
-              data-lit={lit}
-              onClick={() => onOpenSheet('shell:letters')}
-              aria-label={lit ? '来信 · 有新来信可查看' : '来信'}
-            >
-              <DispatchSlipIcon size={20} />
-              <span>来信</span>
-              <RedDotBadge show={lit} />
-            </button>
-            <button
-              type="button"
-              className="hub-rail-btn"
-              data-story="book"
-              onClick={() => onOpenSheet('shell:chronicle')}
-              aria-label="故事与传记"
-            >
-              <StoryBookIcon size={20} />
-              <span>故事</span>
-            </button>
-          </nav>
-        )}
       </header>
       <Suspense fallback={null}>
+        {climax && <StoryTheatreModal target={{ kind: 'main', chapterId: climax, act: 'climax' }}
+          onClose={closeSheet} onStartStoryDuel={id => onOpenSheet(`shell:story-duel:${id}`)} />}
         {sheet === 'shell:chronicle' && <ChronicleBook onClose={closeSheet} onStory={() => onOpenSheet('shell:tiandao-letter')} />}
         {(sheet === 'shell:letters' || sheet === 'shell:tiandao-letter') && <StoryHub openLetter={sheet === 'shell:tiandao-letter'} />}
       </Suspense>
@@ -632,7 +641,7 @@ export function HubMountain({
         {(!early || visibleLandmarks.includes('combat') || primary?.system === 'meridian' && primary.anchor !== 'dantian') && visibleLandmarks.includes('meridian') &&
           <button type="button" data-hub-entry="meridian" className={`hub-landmark${meridianSignal ? ' is-focus' : ''}`}
             title={meridianSignal ? `经脉 · ${meridianSignal.label}` : '经脉气海'}
-            style={{ '--lx': '22%', '--ly': '44%' } as CSSProperties} onClick={early && primary?.system === 'meridian' && pursuit ? pursuit.act : () => onEnterScene('meridian')}>
+            style={{ '--lx': '22%', '--ly': '44%' } as CSSProperties} onClick={!meridianSignal && early && primary?.system === 'meridian' && pursuit ? pursuit.act : () => onEnterScene('meridian')}>
             <Peak kind="meridian" />
             <span className="hub-landmark-icon" aria-hidden="true"><Activity size={16} /></span>
             <span className="hub-landmark-name">经脉</span>
@@ -748,7 +757,7 @@ export function HubMountain({
             <RetreatSealCase onEnterScene={onEnterScene} onGuide={onGuide} />
           </Suspense>
         )}
-        {!firstBreath && (!qiPhase || pendingChests > 0 || pendingPicks > 0 || canWarp) && (
+        {!firstBreath && (
           <Suspense fallback={null}>
             <GatheringCoffer
               state={state}
@@ -757,7 +766,6 @@ export function HubMountain({
               pendingChests={pendingChests}
               pendingPicks={pendingPicks}
               canWarp={canWarp}
-              quiet={qiPhase}
               sessionQi={Math.max(0, gained)}
               sessionStones={gainedStones}
               onTemper={handleTemper}
@@ -785,7 +793,7 @@ export function HubMountain({
         </button>}
         <button type="button" onClick={() => onOpenSheet('shell:story')}>
           <ChronicleBookIcon size={22} /><span>任务</span>
-          <RedDotBadge show={questSignal && !qiPhase} />
+          <RedDotBadge show={questSignal} />
         </button>
       </nav>
       {boxOpen && <GrandLootBoxModal onClose={() => setBoxOpen(false)} />}

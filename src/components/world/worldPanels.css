@@ -478,3 +478,11 @@
 @media (prefers-reduced-motion: reduce) {
   [data-scene="school"] .school-joined-stamp.is-stamping { animation: none; }
 }
+
+dialog.ink-dialog[data-surface=paper] :is(.journey-paper,.journey-letters,.journey-line,.sink-preview,.clone-jobs button,.school-sheet-actions,.school-rank-step,.school-imprint span) {
+  background: var(--paper-card);
+  border-color: var(--paper-edge);
+  color: var(--sf-fg);
+}
+dialog.ink-dialog[data-surface=paper] :is(.journey-paper,.journey-letters,.journey-line,.sink-preview) :is(strong,p,span,small) { color: var(--sf-fg-secondary); }
+dialog.ink-dialog[data-surface=paper] .journey-line.is-urgent { border-left: 3px solid var(--sf-accent-red); }

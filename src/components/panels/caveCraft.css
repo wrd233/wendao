@@ -155,3 +155,17 @@
   opacity: 1;
   filter: drop-shadow(0 0 8px #96efcb96);
 }
+
+dialog.ink-dialog[data-surface=paper] :is(.cave-decor-book button,.cave-archive button,.cave-upgrade,.cave-age-scroll) {
+  background: var(--paper-card);
+  color: var(--sf-fg);
+  border-color: var(--paper-edge);
+}
+dialog.ink-dialog[data-surface=paper] :is(.cave-archive,.cave-decor-book,.cave-cell-craft) button[aria-pressed=true] { border: 2px solid var(--sf-accent-jade); }
+.cave-archive button, .cave-home-action, .cave-age-scroll button, .sheet-actions button:has(.afk-red-dot) { position: relative; }
+.cave-tile-action > .afk-red-dot { top: 5px; right: 5px; z-index: 3; }
+
+dialog.ink-dialog[data-surface=paper] .cave-archive button > i {
+  background: #61401e;
+  color: #fff4d4;
+}

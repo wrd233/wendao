@@ -1,5 +1,6 @@
 import {witness} from '../layout/lessonBridge';
 import { SINK_CURVES } from '../../data/balance';
+import { caveOpportunities } from '../../engine/uxSignals';
 import { sinkLevelCost } from '../../engine/sinkEngine';
 import { carriesUnusedProof } from '../../engine/daoInheritanceEngine';
 import { DaoGate } from '../layout/SingularityEntry';
@@ -513,6 +514,8 @@ export function CavePanel() {
   const focusedRelations = allRelations.filter(({ from, to }) => isFocusPos(from) || isFocusPos(to));
   const cyclePoints = previewState.summary.cycle.map(({ row, col }) => `${col + 0.5},${row + 0.5}`).join(' ');
   const leylineLevel = state.leylineLevel ?? 0;
+  const opportunities = caveOpportunities(state, cave);
+  const archiveReady = opportunities.leyline || !!opportunities.plans.length || opportunities.seal;
   const leylineCost = sinkLevelCost('leyline', leylineLevel);
   const canUpgradeLeyline = state.realmIndex >= SINK_CURVES.leyline.realm &&
     Number.isSafeInteger(leylineCost) && state.spiritStones >= leylineCost;
@@ -724,7 +727,7 @@ export function CavePanel() {
           <button type="button" style={{ position: 'relative' }} data-cave-tool="build" aria-pressed={!!buildSelection}
             onClick={() => resting ? chooseBuildingSilent(lastBuilding.current) : leaveTools()}>
             <Hammer size={16} aria-hidden="true" />{resting ? '建造' : '收起'}
-            <RedDotBadge show={resting && occupied.size < 4 && state.spiritStones >= 30} />
+            <RedDotBadge show={resting && !!opportunities.plans.length} />
           </button>
           <button type="button" data-cave-tool="study" aria-pressed={mode === 'study'}
             onClick={() => leaveTools(mode === 'study' ? 'garden' : 'study')}>
@@ -745,11 +748,11 @@ export function CavePanel() {
           {guide?.anchor === 'leyline-sink' && !sheet
             ? <button type="button" style={{ position: 'relative' }} data-cave-tool="leyline" data-guide="leyline-sink" aria-label="地脉温养"
                 onClick={() => openSheet('cave:leyline')}>
-                <Gem size={16} aria-hidden="true" />地脉<RedDotBadge show={canUpgradeLeyline} />
+                <Gem size={16} aria-hidden="true" />地脉<RedDotBadge show={opportunities.leyline} />
               </button>
             : <button type="button" style={{ position: 'relative' }} data-cave-tool="archive" aria-haspopup="dialog"
                 onClick={() => openSheet('cave:archive')}>
-                <Package size={16} aria-hidden="true" />仓库<RedDotBadge show={canUpgradeLeyline} />
+                <Package size={16} aria-hidden="true" />仓库<RedDotBadge show={archiveReady} />
               </button>}
         </nav>
 
@@ -815,7 +818,7 @@ export function CavePanel() {
             <div className="cave-craft-rail">
               <button type="button" data-guide="cave-seed" className="cave-home-action" aria-label="选草种"
                 onClick={() => openSheet('cave:seeds')}>
-                <Sprout size={17} aria-hidden="true"/>选草种{totalHeldHerbs > 0 ? ` (${totalHeldHerbs})` : ''}
+                <Sprout size={17} aria-hidden="true"/><RedDotBadge show={!!opportunities.plant.length} compact />选草种{totalHeldHerbs > 0 ? ` (${totalHeldHerbs})` : ''}
               </button>
               <span className="cave-home-action" aria-label="洞府效率倍率" title="五行相生、大周天与灵田升级同时放大聚灵与草药产速">
                 聚灵 ×{caveEff.qiMultiplier.toFixed(2)} · 灵草 ×{caveEff.herbGrowthMultiplier.toFixed(2)}
@@ -826,7 +829,7 @@ export function CavePanel() {
               </button>
               {!care.autoGather && growth.length > 0 && <button type="button" className="cave-home-action" data-v8-cave="gather"
                 disabled={!ripe} title={ripe ? '采收成熟灵草' : '长得最快的一畦'} onClick={() => state.tendCave({ type: 'gather' })}>
-                {ripe ? <CaveCue text={`收获 ${ripe} 田`} /> : <CaveCue text={`生长 ${Math.floor(Math.max(...growth) * 100)}%`} />}
+                <RedDotBadge show={!!ripe} compact />{ripe ? <CaveCue text={`收获 ${ripe} 田`} /> : <CaveCue text={`生长 ${Math.floor(Math.max(...growth) * 100)}%`} />}
               </button>}
               {inverse && <button type="button" className="cave-home-action" data-v8-cave="undo" aria-label="撤回上次换位"
                 onClick={() => moveBuilding(inverse.from, inverse.to, true)}>↶ 撤回</button>}
@@ -950,6 +953,7 @@ export function CavePanel() {
                     data-guide={`cave-cell-${row}-${col}`}
                     className={`cave-tile-action ${building ? 'is-draggable' : ''}`}
                   >
+                    <RedDotBadge compact show={opportunities.plant.includes(cell) || opportunities.harvest.includes(cell)} />
                     {ghost?.buildingId && <span className="cave-landing-art" aria-hidden="true">
                       <Garden id={ghost.buildingId} level={ghost.level ?? 1} stage={ghost.farm?.herbId
                         ? Math.min(4, Math.floor(ghost.farm.progressSec / HERB_MAP[ghost.farm.herbId].growthSec * 4)) : -1}/>
@@ -1073,13 +1077,13 @@ export function CavePanel() {
       {sheet === 'cave:archive' && <InkSheet id={sheet} title="洞府藏卷" eyebrow={caveTitle}>
         <nav className="cave-archive" aria-label="府藏">
           <button type="button" data-guide="leyline-sink" onClick={() => openSheet('cave:leyline')}>
-            <i aria-hidden="true">脉</i>地脉温养<small>{canUpgradeLeyline ? '可温养' : leylineLevel ? `第 ${leylineLevel} 重` : '未温养'}</small>
+            <i aria-hidden="true">脉</i><RedDotBadge show={opportunities.leyline} compact />地脉温养<small>{canUpgradeLeyline ? '可温养' : leylineLevel ? `第 ${leylineLevel} 重` : '未温养'}</small>
           </button>
           <button type="button" data-v8-cave="decor" onClick={() => openSheet('cave:decor')}>
             <i aria-hidden="true">景</i>陈设小景<small>已置 {care.decor.length}/2</small>
           </button>
           {visible.wonders && <button type="button" onClick={() => openSheet('cave:wonders')}>
-            <i aria-hidden="true">奇</i>奇观建造<small>{freeWonder ? '真证免灵石' : `图纸 ${WONDER_IDS.filter(canChooseBuilding).length}/${WONDER_IDS.length}`}</small>
+            <i aria-hidden="true">奇</i><RedDotBadge show={!!opportunities.plans.length} compact />奇观建造<small>{freeWonder ? '真证免灵石' : `图纸 ${WONDER_IDS.filter(canChooseBuilding).length}/${WONDER_IDS.length}`}</small>
           </button>}
           {visible.blueprints && <button type="button" onClick={() => openSheet('cave:blueprint')}>
             <i aria-hidden="true">图</i>阵图铭心<small>{state.caveBlueprint ? '复原或更新' : '保存阵图'}</small>
@@ -1088,7 +1092,7 @@ export function CavePanel() {
             <i aria-hidden="true">拓</i>六方拓府<small>{boardSize === 6 ? '已拓至 6×6' : '5×5 → 6×6'}</small>
           </button>}
           {visible.pocket && <button type="button" aria-label="掌中洞天" onClick={() => openSheet('cave:pocket')}>
-            <i aria-hidden="true">天</i>掌中洞天<small>{state.pocketCores.length ? `藏核 ${state.pocketCores.length} 枚` : '洞天封核'}</small>
+            <i aria-hidden="true">天</i><RedDotBadge show={opportunities.seal} compact />掌中洞天<small>{state.pocketCores.length ? `藏核 ${state.pocketCores.length} 枚` : '洞天封核'}</small>
           </button>}
         </nav>
       </InkSheet>}
@@ -1148,11 +1152,11 @@ export function CavePanel() {
       </InkSheet>}
       {sheet === 'cave:wonders' && <InkSheet id={sheet} title="洞府奇观">
         <div className="tile-grid" data-guide="cave-wonders">
-          {WONDER_IDS.map((id) => {
+          {[...new Set([...opportunities.plans, ...WONDER_IDS])].map((id) => {
             const building = CAVE_BUILDING_MAP[id];
             const owned = canChooseBuilding(id);
             return <ItemTile key={id} name={building.name} glyph={buildingGlyph(building)} rank="mythic"
-              className={owned ? undefined : 'v5-veiled-item'} badge={owned ? `${footprintAt(id, { row: 0, col: 0 }).length} 格` : '未见图'}
+              className={owned ? undefined : 'v5-veiled-item'} badge={opportunities.plans.includes(id) ? <RedDotBadge /> : owned ? `${footprintAt(id, { row: 0, col: 0 }).length} 格` : '未见图'}
               onClick={() => openSheet(`cave:building:${id}`)} />;
           })}
         </div>
@@ -1179,7 +1183,7 @@ export function CavePanel() {
           {buildingDetail.blueprint && !caveWondersUnlocked(state) && <DaoGate id="cave_world" tier={1} />}
           <button className="ink-primary" data-guide={`cave-building-${buildingDetail.id}`}
             disabled={!canChooseBuilding(buildingDetail.id) || !!buildingDetail.blueprint && !caveWondersUnlocked(state)}
-            onClick={() => chooseBuilding(buildingDetail.id)}>{canChooseBuilding(buildingDetail.id) ? '选此建筑' : '需先得图纸'}</button>
+            onClick={() => chooseBuilding(buildingDetail.id)}><RedDotBadge show={opportunities.plans.includes(buildingDetail.id)} compact />{canChooseBuilding(buildingDetail.id) ? '选此建筑' : '需先得图纸'}</button>
         </InkSheet>
       )}
 
@@ -1188,7 +1192,7 @@ export function CavePanel() {
           <div className="tile-grid">
             {HERBS.filter((herb) => canPlantHerb(herb, state)).map((herb) => (
               <ItemTile key={herb.id} name={herb.name} glyph={herbGlyph(herb)} rank={herb.rarity}
-                badge={state.herbs[herb.id] ?? 0} marked={state.selectedSeedId === herb.id ? 'active' : undefined}
+                badge={opportunities.plant.length && herbSeedPrice(herb,state) <= state.spiritStones ? <RedDotBadge compact /> : state.herbs[herb.id] ?? 0} marked={state.selectedSeedId === herb.id ? 'active' : undefined}
                 onClick={() => openSheet(`cave:seed:${herb.id}`)} />
             ))}
           </div>
@@ -1217,7 +1221,7 @@ export function CavePanel() {
             </div>
             <div className="sheet-actions">
               <button className="ink-primary" data-guide={`cave-seed-${seedDetail.id}`}
-                disabled={!canPlantHerb(seedDetail, state)} onClick={() => chooseSeed(seedDetail.id)}>选择种子</button>
+                disabled={!canPlantHerb(seedDetail, state)} onClick={() => chooseSeed(seedDetail.id)}><RedDotBadge compact show={!!opportunities.plant.length && herbSeedPrice(seedDetail,state) <= state.spiritStones} />选择种子</button>
               <button className="ink-action" onClick={() => openSheet('cave:seeds')}>换一种</button>
             </div>
             {held > 0 && (
@@ -1294,7 +1298,7 @@ export function CavePanel() {
                 <button className="ink-action" onClick={() => openSheet('cave:seeds')}>换种子</button>
                 {cellHerb?.id !== seed.id && <button className="ink-action" disabled={!canSow(selectedCell)} onClick={() => {
                   sow(row, col); closeSheet();
-                }}>{cellHerb ? '替换为' : '播种'}{seed.name} · {sowingCost(seed)}</button>}
+                }}><RedDotBadge compact show={!cellHerb && canSow(selectedCell)} />{cellHerb ? '替换为' : '播种'}{seed.name} · {sowingCost(seed)}</button>}
               </div>
             </>}
             <div className="cave-cell-craft">
@@ -1309,7 +1313,7 @@ export function CavePanel() {
             </div>
             {rings && <div className="cave-age-scroll">
               <CaveCue tone="benefit" text={`${rings.aroma} · ${rings.years} 年，每 ${GARDEN_YEAR_SEC / 60} 分钟长一岁。`} />
-              {yieldList ? <button className="ink-action" data-v8-cave="pluck" onClick={() => openSheet('cave:pluck')}>采珍留根</button>
+              {yieldList ? <button className="ink-action" data-v8-cave="pluck" onClick={() => openSheet('cave:pluck')}><RedDotBadge compact />采珍留根</button>
                 : <span>不会自动采收。满百年且成熟后可采珍。</span>}
             </div>}
             {upgrade && <section className="cave-upgrade">

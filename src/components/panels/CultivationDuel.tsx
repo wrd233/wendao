@@ -6,6 +6,7 @@ import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { CAVE_BUILDING_MAP } from '../../data/buildings';
 import { HERB_MAP } from '../../data/herbs';
+import { storyFirstKillStones } from '../../engine/questEngine';
 import { STORY_CHAPTER_MAP, type StoryChapterId } from '../../data/mainQuest';
 import { resolveStoryDuelOpponent } from '../../engine/storyJournalEngine';
 import { StoryTheatreModal } from '../modals/StoryTheatreModal';
@@ -138,7 +139,13 @@ export function KarmaDuel({ id, onExit }: { id: KarmaRealmId; onExit: () => void
 }
 
 export function StoryDuel({ chapterId, onExit }: { chapterId: StoryChapterId; onExit: () => void }) {
-  const [run, setRun] = useState(0);
+  const [run, setRun] = useState(1);
+  // DuelStage owns both its engine and its assist switch. Use its existing
+  // control once per mount so the displayed state and manual override agree.
+  const [stage, setStage] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    stage?.querySelector<HTMLButtonElement>('.duel-assist-btn[aria-pressed="false"]')?.click();
+  }, [stage]);
   const [showHelp, setShowHelp] = useState(false);
   const [showEpilogue, setShowEpilogue] = useState(false);
   const chapter = STORY_CHAPTER_MAP[chapterId];
@@ -147,31 +154,20 @@ export function StoryDuel({ chapterId, onExit }: { chapterId: StoryChapterId; on
   const [duelMeta] = useState(() => resolveStoryDuelOpponent(useGameStore.getState(), chapterId));
 
   useEffect(() => {
-    if (!run) return;
     const exitOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !document.querySelector('dialog[open]')) onExit();
     };
     window.addEventListener('keydown', exitOnEscape);
     return () => window.removeEventListener('keydown', exitOnEscape);
-  }, [onExit, run]);
+  }, [onExit]);
 
   if (!chapter) return null;
   const { opponent, mechanicTitle, mechanicHint, extraTag } = duelMeta;
-  const stonesReward = Math.floor(90 * 1.8 ** chapter.realm);
+  const stonesReward = storyFirstKillStones(chapter.realm);
 
   return (
-    <SceneFrame variant="arena" title={`仙途宿敌 · ${chapter.name}`} onBack={returnToHub} onInfo={() => setShowHelp(true)}>
-      {run === 0 ? (
-        <InkSheet id="arena:story-duel" title={opponent.name} eyebrow={`正传宿敌 · ${chapter.name}${extraTag ? ` · ${extraTag}` : ''}`} onClose={onExit}>
-          <blockquote className="arena-taunt-quote">「{opponent.openingLine}」</blockquote>
-          <section className="story-duel-mechanic" aria-label="特殊战局机制">
-            <strong>特殊机制 · {mechanicTitle}</strong>
-            <p>{mechanicHint}</p>
-          </section>
-          <ul className="sheet-list">{opponent.patterns.map((pattern) => <li key={pattern}>{DUEL_PATTERN_LABEL[pattern]}</li>)}</ul>
-          <button type="button" className="ink-primary" onClick={() => setRun(1)}>拔剑迎敌</button>
-        </InkSheet>
-      ) : (
+    <SceneFrame variant="arena" title={`剧情精英 · ${chapter.name}`} onBack={returnToHub} onInfo={() => setShowHelp(true)}>
+      <div style={{ display: 'contents' }} ref={setStage}>
         <DuelStage
           battleKey={`${opponent.id}-${run}`}
           paused={showHelp || showEpilogue}
@@ -192,7 +188,7 @@ export function StoryDuel({ chapterId, onExit }: { chapterId: StoryChapterId; on
           onExit={onExit}
           onRematch={() => setRun(run + 1)}
         />
-      )}
+      </div>
       {showEpilogue && (
         <StoryTheatreModal
           target={{ kind: 'main', chapterId, act: 'epilogue' }}
@@ -203,11 +199,11 @@ export function StoryDuel({ chapterId, onExit }: { chapterId: StoryChapterId; on
         />
       )}
       {showHelp && (
-        <InkSheet id="arena:story-duel-help" title="宿敌对决要诀" onClose={() => setShowHelp(false)}>
+        <InkSheet id="arena:story-duel-help" title="精英战要诀" onClose={() => setShowHelp(false)}>
           <ul className="sheet-list">
             <li>本战机制【{mechanicTitle}】：{mechanicHint}</li>
             <li>移动避弹，右键或 Shift 墨影闪避。</li>
-            <li>Q 使出本命战技，E 弹反。神通蓄满后按空格打断宿敌蓄力。</li>
+            <li>Q 使出本命战技，E 弹反。神通蓄满后按空格打断精英蓄力。</li>
           </ul>
           <button type="button" className="ink-action" onClick={() => setShowHelp(false)}>收卷</button>
         </InkSheet>

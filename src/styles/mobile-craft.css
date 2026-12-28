@@ -741,8 +741,8 @@ button.ui-action[data-tone='crimson']:not(:disabled) {
 .v5-shell .hub-mountain .peak-combat { left: 85%; top: 31%; }
 .v5-shell .hub-mountain .peak-cave { left: 15%; top: 47%; }
 .v5-shell .hub-mountain .peak-gear { left: 85%; top: 47%; }
-.v5-shell .hub-mountain .peak-workshop[data-hub-entry='forge'] { left: 16%; top: 63%; }
-.v5-shell .hub-mountain .peak-workshop[data-hub-entry='refining'] { left: 84%; top: 63%; }
+.v5-shell .hub-mountain .peak-workshop[data-hub-entry='forge'] { left: 16%; top: calc(63% - env(safe-area-inset-bottom, 0px)); }
+.v5-shell .hub-mountain .peak-workshop[data-hub-entry='refining'] { left: 84%; top: calc(63% - env(safe-area-inset-bottom, 0px)); }
 .v5-shell .hub-mountain .peak-workshop[data-hub-entry='annals'] { left: 50%; top: max(20%, calc(178px + env(safe-area-inset-top))); }
 
 .v5-shell .hub-mountain .peak-workshop {

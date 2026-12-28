@@ -542,7 +542,7 @@ function readChapter(state: GameState, chapter: typeof STORY_CHAPTERS[number], c
   const choice = state.storyChoices[chapter.id];
   const won = state.storyBossVictories.includes(chapter.id);
   const ready = state.realmIndex >= chapter.realm && steps.every(s => s.completed);
-  return { ...chapter, steps, choice, won, ready, challengeReady: ready && !!choice && !won };
+  return { ...chapter, steps, choice, won, ready, resolved: !!choice || won, challengeReady: !!choice && !won };
 }
 
 export function storyChaptersView(state: GameState, cave = evaluateGameCave(state)) {
@@ -576,11 +576,24 @@ export function chooseStoryPath(state: GameState, id: StoryChapterId, choice: He
   return typeof result === 'number' ? null : result;
 }
 
+// Fixed chapter targets, calibrated against assisted duels at the chapter's
+// final milestone. A player returning with better equipment keeps that advantage.
+export const STORY_ELITE_HP: Record<StoryChapterId, number> = {
+  awakening: 28_000, foundation_sword: 76_000, golden_truth: 132_000,
+  wandering_soul: 470_000, sect_banner: 420_000, buried_stars: 360_000,
+  pocket_world: 800_000, weaving: 1_100_000, heaven_gate: 1_750_000,
+  immortal_crossing: 3_100_000, upper_world: 3_100_000, primordial: 2_850_000,
+};
+
+export function storyFirstKillStones(realm: number) {
+  return Math.floor(90 * 1.8 ** realm);
+}
+
 export function recordStoryVictory(state: GameState, id: StoryChapterId): Partial<GameState> | null {
   const chapter = storyChapterView(state, id);
   if (!chapter?.challengeReady) return null;
   return { ...talentPointGrant(state, 2), storyBossVictories: [...state.storyBossVictories, id],
-    spiritStones: state.spiritStones + Math.floor(90 * 1.8 ** chapter.realm) };
+    spiritStones: state.spiritStones + storyFirstKillStones(chapter.realm) };
 }
 
 export function sideQuestView(state: GameState) {

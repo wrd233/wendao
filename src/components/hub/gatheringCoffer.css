@@ -208,29 +208,10 @@
   gap: 5px 8px;
   padding: 8px 10px;
   border-radius: 8px;
-  background: rgba(12, 18, 24, 0.72);
-  border: 1px solid rgba(212, 204, 192, 0.12);
+  background: #fcf3e0;
+  border: 1px solid #b58b54;
   font-size: 0.76rem;
-  color: #c8d2cc;
-}
-
-.coffer-chest-bar strong {
-  color: #f4d68c;
-}
-
-.coffer-bar-rail {
-  grid-column: 1 / -1;
-  height: 5px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  overflow: hidden;
-}
-
-.coffer-bar-rail > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #5ec9bc, #f0c975);
+  color: #5a3515;
 }
 
 .coffer-toast {
@@ -329,3 +310,11 @@
     transition: none;
   }
 }
+
+.app-shell.v5-shell .coffer-popover { max-height: min(65dvh, 510px); overflow-y: auto; }
+.app-shell.v5-shell .coffer-harvest { position: relative; white-space: normal; }
+.app-shell.v5-shell .coffer-claim { min-height: 74px; text-align: left; }
+.coffer-claim strong { display: block; font: 800 1.18rem/1.6 var(--font-display); }
+.app-shell.v5-shell .coffer-chest-bar :is(span,strong), .app-shell.v5-shell .coffer-toast { color: #5a3515; }
+.coffer-chest-bar progress { grid-column: 1/-1; width: 100%; accent-color: #146652; }
+.coffer-case.is-open .coffer-trigger .afk-red-dot { visibility: hidden; }

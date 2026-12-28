@@ -21,8 +21,8 @@ export function LaterDock({
   const atWorldLimit = state.bestTowerWave >= worldLimit;
   const powerBlock = towerPowerBlock(state.towerAuto, state.bestTowerWave, worldLimit);
   const ux = useMemo(() => computeUxSignals(state), [state]);
-  const gearDot = !!(attention?.landmarks.gear || attention?.systems.gear?.length || ux.gear.hasRedDot);
-  const caveDot = !!(attention?.landmarks.cave || attention?.systems.cave?.length || ux.cave.hasRedDot);
+  const gearDot = ux.gear.hasRedDot;
+  const caveDot = ux.cave.hasRedDot;
   const towerDot = !!(attention?.landmarks.combat || attention?.systems.combat?.length || powerBlock || ux.combat.hasRedDot);
 
   return <>

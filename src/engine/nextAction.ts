@@ -108,8 +108,7 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
   const activeFixed = fixed && previewFixedReward(state, fixed.id);
   const pending = {
     fixed: fixed && activeFixed && (activeFixed.ok || activeFixed.reason === 'capacity') ? fixed.id : null,
-    chapters: chapters.filter(c => !c.won && ((c.ready && !c.choice) || c.challengeReady)).map(c =>
-      ({ id: c.id, phase: c.choice ? 'boss' as const : 'choice' as const })),
+    chapters: chapters.filter(c => c.ready && !c.resolved).map(c => ({ id: c.id, phase: 'choice' as const })),
     sides: sides.filter(s => s.ready).map(s => ({ id: s.id, stage: s.claimed + 1, visibleInScroll: sideVisibleInScroll(state,s) })),
     meditationCandidate: fixed?.id === 'meditate' && previewMasteredMeditation(state).ok,
   };
@@ -318,6 +317,7 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
       (query.source === 'offline' || observed.firstOpening && state.bestTowerWave < 2 ||
         observed.gear && !observed.returnedHome);
     if (passive && (legacyPause || observed?.exploring || observed?.pendingConfirmation && query.source==='home')) return null;
+    if (pending.chapters.length) return chapter(pending.chapters[0].id);
     const opening=passive?onboardingProgress(state,observed):null;
     const chain = query.source === 'home'
       ? resolveEarlyChainStep(state.tracking === tracking ? state : { ...state, tracking }, observed) : null;
@@ -332,7 +332,6 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
     if (observed && young && (observed.firstOpening || state.realmIndex < 2) && opening?.invitationBlock === 'opening-incomplete')
       return opening.next ? openingDecision(opening.next) : chain && chainDecision(chain);
     if (pending.fixed && activeFixed?.ok) return goalStep(pending.fixed);
-    if (pending.chapters.length) return chapter(pending.chapters[0].id);
     const c = cultivation();
     if (c.status === 'ready') return c;
     const r = recordedReturn();
@@ -361,9 +360,9 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
     const missingOldBreath = fixed?.id === 'meditate' && !state.mainQuest.meditate && state.storyBossVictories.length > 0;
     if (fixed && !missingOldBreath && !(fixed.id === 'meditate' && pending.meditationCandidate)) return goalStep(fixed.id);
     const lastWon = missingOldBreath ? chapters.reduce((last, c, i) => c.won ? i : last, -1) : -1;
-    const remaining = chapters.find((c, i) => i > lastWon && !c.won && c.steps.some(s => !s.completed && !(s.id === 'meditate' && pending.meditationCandidate)));
+    const remaining = chapters.find((c, i) => i > lastWon && !c.resolved && c.steps.some(s => !s.completed && !(s.id === 'meditate' && pending.meditationCandidate)));
     if (remaining) return chapter(remaining.id);
-    return missingOldBreath ? c : query.source === 'chapter' && chapters.length ? chapter(chapters[0].id) : null;
+    return missingOldBreath ? c : null;
   }
   const decision = selected();
   const primary = decision?.target.kind === 'dao' ? { ...decision, visibleInScroll: daoVisibleInScroll(state,decision.target.id) } :

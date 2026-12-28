@@ -11,7 +11,7 @@ import { MILESTONE_SCRIPTS } from '../../data/milestoneScripts';
 import type { MilestoneBeatTrigger } from '../../engine/milestoneDirector';
 import type { MilestoneBeatId } from '../../engine/storyJournalEngine';
 import type { OpeningStoryBeat } from '../../engine/openingStoryDirector';
-import { storyChapterView } from '../../engine/questEngine';
+import { storyChapterView, storyFirstKillStones } from '../../engine/questEngine';
 import {
   resolveChapterActBeats,
   resolveStoryDuelOpponent,
@@ -144,11 +144,14 @@ function MainActTheatre({
         <h4>{pickedMeta.label}</h4>
       </header>
       <p>{pickedMeta.consequence}</p>
-      <small>
-        {chapter.won
-          ? `本章宿敌「${duelInfo.opponent.name}」已退，可续读第三幕余波。`
-          : `宿敌「${duelInfo.opponent.name}」已在场外候战（机制：${duelInfo.mechanicTitle}）。`}
-      </small>
+      {settledChoice && <small>章赏已入囊 · {formatChapterReward(state, chapterId, settledChoice)}</small>}
+      {chapter.won ? <small>精英已退，可续读第三幕余波。</small> :
+        <section className="story-intercept">
+          <strong>剧情精英拦路 · {duelInfo.opponent.name}</strong>
+          <p>「{duelInfo.opponent.openingLine}」</p>
+          <small>{duelInfo.mechanicTitle} · {duelInfo.mechanicHint}</small>
+          <b>首杀 · 悟道点 +2 · 灵石 +{storyFirstKillStones(chapter.realm)} · 解锁第三幕余波</b>
+        </section>}
       <div className="story-theatre-actions">
         {!chapter.won && onStartStoryDuel && (
           <button
@@ -159,10 +162,10 @@ function MainActTheatre({
               onStartStoryDuel(chapterId);
             }}
           >
-            迎战宿敌 · {duelInfo.opponent.name} ›
+            拔剑斩敌
           </button>
         )}
-        <button type="button" onClick={onClose}>合卷</button>
+        <button type="button" onClick={onClose}>{chapter.won ? '合卷' : '稍后再战'}</button>
       </div>
     </div>
   ) : undefined;
@@ -232,7 +235,7 @@ function MainActTheatre({
       result={resultNode}
       warning={warning}
       onSkip={showChoiceButtons ? undefined : onClose}
-      skipLabel={showChoiceButtons ? undefined : '跳过'}
+      skipLabel={showChoiceButtons ? '跳过剧情直接抉择' : '跳过'}
       closeLabel={preview ? '归山' : '收卷'}
       onClose={onClose}
     />

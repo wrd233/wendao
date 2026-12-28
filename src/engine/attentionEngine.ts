@@ -13,7 +13,8 @@ import { canStartAscension } from './ascensionEngine';
 import { immortalRankName, rankGateWave, realmStageDisplay } from '../data/heartDemon';
 import { canForgeFragmentRelic, cloneCapacity } from './cloneEngine';
 import { nextWeavableLaw } from './lawEngine';
-import { affordableMeridians } from './meridianEngine';
+import { ALL_MERIDIANS } from '../data/meridians';
+import { canUnlockMeridian } from './meridianEngine';
 import { inspectPocketSeal } from './pocketCosmosEngine';
 import { canLearnTechnique } from './progressionEngine';
 import { firstNascentStarReady, nascentCloneProgress, pathGates } from './questProgressFacts';
@@ -107,6 +108,10 @@ export function cultivationGoal(state: GameState, caveQiPerSec?: number, evaluat
 const passLabel = '可破境', ascensionLabel = '可飞升', passLandmark = '破境就绪';
 const nodeLabel = '可冲穴', destinyLabel = '待选先天命格', daoLandmark = '道阶可破壁';
 
+export function availableAcupoints(state: GameState) {
+  return ALL_MERIDIANS.filter(node => canUnlockMeridian(state, node));
+}
+
 export function gameAttention(state: GameState, stats: DerivedStats, breakthroughReady: boolean, evaluated?: ReturnType<typeof evaluateGameCave>) {
   const unlocked = new Set(state.unlockedSystems);
   const systems: Partial<Record<SystemId, AttentionItem[]>> = {};
@@ -128,7 +133,7 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
   add('focus', 'alchemy', '可神识压炉', canSuppress(state.alchemy.batch, state.spirit, stats.suppressionHeatRelief), true);
   add('focus', 'prestige', destinyLabel, state.pendingDestinyChoices.length > 0, true);
 
-  todo('meridian', nodeLabel, affordableMeridians(state).length);
+  todo('meridian', nodeLabel, availableAcupoints(state).length);
   todo('gear', '可参悟功法', TECHNIQUES.filter((technique) => canLearnTechnique(state, technique)).length);
   todo('clones', '空闲分身', state.clones.slots.slice(0, cloneCapacity(state)).filter((slot) => slot.job === 'idle').length);
   todo('clones', '待办游历与拍卖信札', state.clones.notices.length + Number(!!state.clones.urgentNotice), true);

@@ -1,10 +1,14 @@
+import v19 from '../../scripts/v8-01/fixtures/v19.json';
+import { readGameBackup } from './historicalSave';
+import { productArt } from '../components/panels/market/marketProduct';
+import { UNIFIED_HUD_ICONS, UNIFIED_TILE_ART } from '../data/unifiedArtManifest';
 import { describe, expect, it } from 'vitest';
-import { BAZAAR_FREE_REROLLS, BAZAAR_PRODUCTS, BAZAAR_REFRESH_RESET_SEC } from '../data/bazaar';
+import { BAZAAR_PRODUCT_MAP, BAZAAR_FREE_REROLLS, BAZAAR_PRODUCTS, BAZAAR_REFRESH_RESET_SEC } from '../data/bazaar';
 import { HEAVEN_EXCHANGE_COST, TREASURE_DRAW_COST } from '../data/gacha';
 import { REALMS } from '../data/realms';
 import { useGameStore } from '../store/useGameStore';
 import type { GameState } from '../types/game';
-import { bazaarRerollCost, buyBazaarSlot, makeBazaarSlot, rerollBazaar, toggleLockBazaarSlot } from './bazaarEngine';
+import { isBazaarProductEligible, bazaarRerollCost, buyBazaarSlot, makeBazaarSlot, rerollBazaar, toggleLockBazaarSlot } from './bazaarEngine';
 import { drawTreasurePool, exchangeHeavenShards } from './gachaEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress } from './offlineEngine';
@@ -99,5 +103,76 @@ describe('V4.2 万宝仙坊与问剑寻宝', () => {
     useGameStore.setState(restored);
     useGameStore.getState().recordTowerBossDefeat(65, true);
     expect(useGameStore.getState().immortalSeekTokens).toBe(awarded.immortalSeekTokens);
+  });
+});
+
+describe('仙坊供货', () => {
+  it('筑基连续刷新，不越级，保留锁货和末格折扣', () => {
+    const s = unlocked();
+    s.bestTowerWave = 15;
+    s.spiritStones = 1e8;
+    for (const id of ['seed:nether_lotus','codex:codex_herb_nether_lotus','scroll:tech_thunder_gate'])
+      expect(isBazaarProductEligible(BAZAAR_PRODUCT_MAP[id],s),id).toBe(false);
+    const blocked = ['pill','blueprint','spirit-fire','reforge-stone','star-core','curio','relic-blank'];
+    for (const p of Object.values(BAZAAR_PRODUCT_MAP))
+      if (blocked.includes(p.category)) expect(isBazaarProductEligible(p,s),p.id).toBe(false);
+    for (let i=0; i<40; i++) {
+      const patch = rerollBazaar(s, 'stones', () => i/40, 1000)!;
+      expect(patch).toBeTruthy();
+      Object.assign(s,patch);
+      const { slots, oddity } = s.bazaar;
+      expect(slots).toHaveLength(5);
+      expect(slots[0].category).toBe('seed');
+      expect(['technique','scroll']).toContain(slots[1].category);
+      expect(slots[2].category).toBe('seed');
+      expect(['codex','token']).toContain(slots[3].category);
+      expect(slots[4].discount).toBeGreaterThan(0);
+      if (i === 0) expect(oddity?.slot.category).toBe('seed');
+      for (const lot of oddity ? [...slots, oddity.slot] : slots) {
+        expect(blocked).not.toContain(lot.category);
+        expect(isBazaarProductEligible(BAZAAR_PRODUCT_MAP[lot.productId],s)).toBe(true);
+      }
+    }
+    Object.assign(s,toggleLockBazaarSlot(s,0));
+    expect(rerollBazaar(s,'stones')!.bazaar!.slots[0]).toEqual(s.bazaar.slots[0]);
+  });
+
+  it('金丹也须先开丹房、异火、奇观、星盘与图鉴', () => {
+    const s = unlocked();
+    s.realmIndex = 4;
+    s.unlockedSystems = REALMS[4].unlocksSystems.filter(id => id !== 'alchemy' && id !== 'codex');
+    const available = () => new Set(Object.values(BAZAAR_PRODUCT_MAP).filter(p => isBazaarProductEligible(p,s)).map(p=>p.category));
+    for (const kind of ['pill','spirit-fire','blueprint','star-core','codex'] as const) expect(available().has(kind)).toBe(false);
+    s.unlockedSystems.push('alchemy','codex');
+    s.daoTiers.alchemy_sage = s.daoTiers.cave_world = 2;
+    for (const kind of ['pill','spirit-fire','blueprint','codex','reforge-stone','relic-blank'] as const) expect(available().has(kind),kind).toBe(true);
+  });
+
+  it('旧档未锁的超前货下次刷新替换，锁位保留原价', () => {
+    const s = unlocked();
+    s.bazaar.slots[0] = {...makeBazaarSlot(BAZAAR_PRODUCT_MAP['seed:nether_lotus'],.2),locked:true};
+    s.bazaar.slots[1] = makeBazaarSlot(BAZAAR_PRODUCT_MAP['pill:hidden_venom_pill']);
+    const fresh = rerollBazaar(s,'stones')!.bazaar!;
+    expect(fresh.slots[0]).toEqual(s.bazaar.slots[0]);
+    expect(fresh.slots.slice(1).every(slot=>isBazaarProductEligible(BAZAAR_PRODUCT_MAP[slot.productId],s))).toBe(true);
+  });
+
+  it('每个货号都有实物绘本图，蒙面货只展示匣子', () => {
+    for (const p of Object.values(BAZAAR_PRODUCT_MAP)) {
+      const art = productArt(p);
+      expect(art,p.id).toBeTruthy();
+      expect([UNIFIED_HUD_ICONS.info, UNIFIED_TILE_ART.empty_plot],p.id).not.toContain(art);
+      expect(productArt(p,true)).toBe(UNIFIED_HUD_ICONS.chest_full);
+    }
+  });
+
+  it('V19 原货架经历史导入、刷新和现行存档往返不丢账', () => {
+    const s = readGameBackup(JSON.stringify(v19),v19.lastSavedAt)!.state;
+    expect(s.bazaar.slots).toEqual(v19.bazaar.slots);
+    Object.assign(s,{realmIndex:3,unlockedSystems:REALMS[3].unlocksSystems,spiritStones:1e6});
+    const patch = rerollBazaar(s,'stones',()=>.5);
+    expect(patch).toBeTruthy();
+    Object.assign(s,patch);
+    expect(parseSave(serializeSave(s))?.bazaar).toEqual(s.bazaar);
   });
 });

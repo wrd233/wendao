@@ -1044,8 +1044,8 @@ dialog.ink-dialog .ui-info {
 /* 右侧功能快捷栏（故事/来信/图鉴）彻底变成清晰立体图标+标签，绝不再是飘在天上的细字 */
 .app-shell.v5-shell .hub-right-rail {
   position: absolute;
-  right: 10px;
-  top: 66px;
+  right: 0;
+  top: calc(100% + 14px);
   z-index: 9;
   display: grid;
   gap: 8px;
@@ -2736,7 +2736,7 @@ dialog.ink-dialog .sb-dao-card.is-tracked {
 .sb-dao-ready-pill {
   padding: 2px 8px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #27ad80, #167a57);
+  background: linear-gradient(180deg, #12664f, #0e523e);
   color: #ffffff;
   font: 800 0.74rem/1.2 var(--font-ui);
 }
@@ -3680,4 +3680,185 @@ dialog.ink-dialog .dao-clue-plain span.ink-rule { color: var(--sf-fg-secondary);
 /* 23.5 任务弹窗「当前指引」恢复左右内边距，告别文字贴边 */
 dialog.ink-dialog .quest-leaf > section[data-current-task] > .quest-card-hero {
   padding: 10px 14px;
+}
+
+.app-shell.v5-shell .hub-hud-top .hub-corner-right [data-ink-mute=hub] {
+  position: relative !important;
+  inset: auto !important;
+  margin: 0;
+  padding: 0;
+}
+.app-shell.v5-shell .hub-hud-top .hub-resources {
+  flex-wrap: wrap;
+  min-width: 0;
+  width: fit-content;
+  max-width: 100%;
+  overflow: visible;
+  gap: 3px 10px !important;
+  height: auto;
+}
+.app-shell.v5-shell .hub-resources > * {
+  flex: none;
+  white-space: nowrap;
+  width: auto;
+  max-width: 100%;
+}
+@container (max-width: 620px) {
+  .app-shell.v5-shell .hub-quest-dock {
+    flex-flow: column nowrap;
+    max-height: none;
+    min-width: 0;
+  }
+  .app-shell.v5-shell .hub-hud-top .hub-resources {
+    max-width: calc(100cqw - 60px);
+    width: max-content;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+  }
+  .app-shell.v5-shell .hub-res-item[data-hud-target=qi] {
+    grid-column: 1/-1;
+    flex-wrap: wrap;
+  }
+}
+
+/* Paper is the default for sheet content. Lacquer headings retain their own palette. */
+dialog.ink-dialog[data-surface="paper"] {
+  --paper-card: linear-gradient(145deg, #fff9eb, #f5e7cb);
+  --paper-edge: #b58b54;
+  --sf-fg: #2f1b08;
+  --sf-fg-secondary: #53391f;
+  --sf-fg-muted: #5d4329;
+  --sf-accent-gold: #784009;
+  --sf-accent-jade: #105844;
+  --sf-accent-red: #942219;
+  background: var(--texture-xuan-paper), linear-gradient(160deg,#fff9eb,#f2e3c3);
+}
+dialog.ink-dialog[data-surface="paper"] .sheet-body .ink-action.sheet-origin {
+  display: inline-flex;
+  width: fit-content;
+  justify-self: start;
+  align-items: center;
+  gap: 2px;
+  min-height: 30px !important;
+  height: 30px;
+  padding: 0 10px 0 5px !important;
+  border: 1px solid var(--paper-edge) !important;
+  border-radius: 16px;
+  background: #f7ebd2 !important;
+  box-shadow: none !important;
+}
+dialog.ink-dialog[data-surface="paper"] .sheet-origin:focus-visible { outline: 2px solid #105844; }
+dialog.ink-dialog[data-surface="paper"] .ink-dialog-scroll button:disabled {
+  opacity: 1;
+  color: var(--sf-fg-muted) !important;
+  background: #eddfc4 !important;
+  border-color: #b6a180 !important;
+  text-shadow: none !important;
+}
+dialog.ink-dialog[data-surface="paper"] .ink-dialog-scroll button:disabled :is(span,small,b,strong) { color: inherit; }
+dialog.ink-dialog[data-surface="paper"] .ink-dialog-scroll .afk-red-dot,
+.app-shell.v5-shell .afk-red-dot {
+  background: #a42216 !important;
+  color: white !important;
+  text-shadow: none !important;
+}
+.app-shell.v5-shell .pulse-jump {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 5px 15px 5px 7px;
+  border-radius: 18px;
+  background: #f8e7ba;
+  color: #412408;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.app-shell.v5-shell .inner-sea .acupoint[data-ready=true] .inner-stone {
+  background: #fce29e;
+  outline: 2px solid #762d12;
+  box-shadow: 0 0 0 4px #ffedb3;
+}
+.app-shell.v5-shell .inner-sea .acupoint[data-ready=true] > span:not(.afk-red-dot) {
+  color: #372004;
+  background: #ffedba;
+  border-radius: 4px;
+  padding-inline: 3px;
+  text-shadow: none;
+}
+.ink-avg .td-answered .story-intercept {
+  background: #192e2b;
+  border: 1px solid #c6a568;
+  border-radius: 10px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  color: #ffe3a4;
+}
+.ink-avg .td-answered .story-intercept :is(strong, p, small) {
+  margin: 0 0 4px;
+  color: #f7ecd2;
+  line-height: 1.5;
+}
+.ink-avg .td-answered .story-theatre-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.ink-avg .td-answered .story-theatre-actions button[data-story=duel] {
+  color: #39200b;
+  background: #ffda7c;
+  border-color: #c48f36;
+}
+@media (max-width: 520px) {
+  .ink-avg .ink-avg-head nav:has([data-avg=skip]) { flex-wrap: wrap; gap: 3px; }
+  .ink-avg .ink-avg-head nav [data-avg=skip] { width: auto; padding-inline: 6px; }
+}
+
+.ink-avg .ink-avg-paths:has(.story-intercept) {
+  max-height: 100%;
+  width: min(34rem, calc(100% - 16px));
+}
+.ink-avg .td-answered:has(.story-intercept) {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: .94rem;
+  line-height: 1.45;
+}
+.ink-avg .td-answered:has(.story-intercept) header { margin-bottom: 4px; }
+.ink-avg .td-answered:has(.story-intercept) p { font-size: .95rem; line-height: 1.45; }
+.ink-avg .td-answered:has(.story-intercept) > small { margin-top: 4px; color: #c8ded5; }
+.ink-avg .td-answered .story-theatre-actions button {
+  min-height: 42px;
+  margin-top: 10px;
+  padding: 6px 14px;
+  border-radius: 8px;
+}
+.app-shell.v5-shell .inner-sea .acupoint[data-ready=true] > .afk-red-dot {
+  top: 0;
+  right: 2px;
+  background: #a42216;
+  padding: 0;
+}
+
+/* The cross-scene link is rendered outside InkSheet. Keep the return label
+   and replace its platform-dependent leading glyph with a drawn chevron. */
+.app-shell.v5-shell .game-scene > .ink-action.origin-link {
+  display: block;
+  min-height: 30px !important;
+  height: 30px;
+  padding: 0 12px 0 18px !important;
+  width: fit-content;
+  border-radius: 16px !important;
+  text-align: start;
+}
+.app-shell.v5-shell .game-scene > .origin-link::first-letter { font-size: 0; }
+.app-shell.v5-shell .game-scene > .origin-link::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 10px;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-50%) rotate(45deg);
 }

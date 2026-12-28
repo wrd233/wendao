@@ -154,3 +154,13 @@
   .dao-three header b { font-size: .94rem; }
   .dao-roots { gap: .3rem; }
 }
+
+dialog.ink-dialog[data-surface=paper] :is(.dao-three,.dao-legacy button,.dao-roots button,.dao-path-panel .dao-rite) {
+  background: var(--paper-card);
+  border-color: var(--paper-edge);
+  color: var(--sf-fg);
+}
+dialog.ink-dialog[data-surface=paper] :is(.dao-path-panel,.dao-three,.dao-legacy) :is(b,small,summary,p,span,button) { color: var(--sf-fg-secondary); }
+dialog.ink-dialog[data-surface=paper] .dao-three-stage .dao-three-stamp { background: radial-gradient(circle,#f6e6c2,#e3c08f 54%,transparent 57%); }
+dialog.ink-dialog[data-surface=paper] .dao-three-stage [data-lit=true] .dao-three-stamp { color: #f7ecd2; background: radial-gradient(circle,#255f50,#153a32 54%,transparent 57%); }
+dialog.ink-dialog[data-surface=paper] .dao-three-ridge { opacity: .15; }

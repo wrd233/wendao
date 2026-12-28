@@ -544,3 +544,20 @@
 .sink-actions .ink-action {
   min-height: 40px;
 }
+
+dialog.ink-dialog[data-surface="paper"] .sink-altar { --sink-accent: var(--sf-accent-jade); }
+dialog.ink-dialog[data-surface="paper"] .sink-altar[data-tone=gold] { --sink-accent: var(--sf-accent-gold); }
+dialog.ink-dialog[data-surface="paper"] .sink-altar[data-tone=violet] { --sink-accent: #623778; }
+dialog.ink-dialog[data-surface="paper"] :is(.sink-altar-head,.sink-delta-row,.sink-milestone-box,.v9-depth-card,.sink-preview,.boss-insight-card,.sheet-inscription) {
+  background: var(--paper-card);
+  border-color: var(--paper-edge);
+  color: var(--sf-fg);
+  text-shadow: none;
+}
+dialog.ink-dialog[data-surface="paper"] :is(.sink-altar-meta,.sink-delta-row,.sink-milestone-caption,.sink-preview,.v9-depth-card) :is(span,small,em,p) {
+  color: var(--sf-fg-secondary);
+}
+dialog.ink-dialog[data-surface="paper"] :is(.sink-altar-meta,.sink-delta-values) strong { color: var(--sink-accent); }
+dialog.ink-dialog[data-surface="paper"] .sink-milestone-caption { color: var(--sf-fg); }
+dialog.ink-dialog[data-surface="paper"] .sink-bead { background: #f2e3c3; border-color: #946635; }
+dialog.ink-dialog[data-surface="paper"] .sink-bead.is-lit { background: var(--sink-accent); }

@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { previewIdleChest } from '../engine/idleChestEngine';
+import { saveSession } from './saveSession';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { grandIdleStonesPerMin } from '../data/grandTower';
 import { cultivationGoal } from '../engine/attentionEngine';
 import { createInitialState } from '../engine/saveEngine';
@@ -22,6 +24,46 @@ describe('V9 Grand Tower 600 store integration', () => {
       saveStatus: 'ready',
       saveEpoch: useWorldStore.getState().saveEpoch + 1,
     });
+  });
+
+  it.each([false,true])('前台与离线合并封存，不能重复收取，六百关模式 %s', grand => {
+    const store = useWorldStore.getState;
+    if (grand) store().ensureGrandTower600();
+    store().tick(240);
+    expect(store().claimIdleChest()).toBeNull();
+    store().simulateOfflineHours(1/60);
+    expect(previewIdleChest(store()).unitCount).toBe(1);
+    const before = store().spiritStones;
+    const claimed = store().claimIdleChest()!;
+    expect(claimed.stones).toBeGreaterThan(0);
+    expect(store().spiritStones).toBe(before + claimed.stones);
+    expect(store().claimIdleChest()).toBeNull();
+  });
+
+  it('迁入六百关后仍能收取旧匣一次，重置不串账', () => {
+    const store = useWorldStore.getState;
+    store().tick(310);
+    const due = previewIdleChest(store());
+    expect(due.unitCount).toBe(1);
+    store().ensureGrandTower600();
+    expect(previewIdleChest(store())).toMatchObject({unitCount:1,carrySec:10});
+    expect(store().claimIdleChest()!.stones).toBeGreaterThanOrEqual(due.stones);
+    expect(store().claimIdleChest()).toBeNull();
+    store().tick(310);
+    const storage = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key,value),
+    });
+    try {
+      saveSession.load();
+      store().hardReset();
+      expect(store().saveStatus).toBe('ready');
+      expect(store().claimIdleChest()).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+      saveSession.load();
+    }
   });
 
   it('migrates fresh and legacy saves into grandTowerScale 600', () => {
@@ -118,7 +160,7 @@ describe('V9 Grand Tower 600 store integration', () => {
     useWorldStore.getState().calmHeartDemon();
     expect(useWorldStore.getState().heartDemonGauge).toBe(0);
 
-    // Seed idle chest bank with 3 sealed 5-minute units (one double golden crit = +100 bonus) + 25 loose stones
+    // Seed idle chest bank with 3 sealed 5-minute units (one double golden crit = +100 bonus) + 25 loose stones + 3 × 5 guaranteed dividend
     useWorldStore.setState({
       idleChestBank: {
         nextUnitSeq: 4,
@@ -136,9 +178,9 @@ describe('V9 Grand Tower 600 store integration', () => {
     const beforeClaimStones = useWorldStore.getState().spiritStones;
     const claim = useWorldStore.getState().claimIdleChest();
     expect(claim).not.toBeNull();
-    expect(claim!.stones).toBe(125);
+    expect(claim!.stones).toBe(125 + 3 * 5);
     expect(claim!.bonusStones).toBe(100);
-    expect(useWorldStore.getState().spiritStones).toBe(beforeClaimStones + 125);
+    expect(useWorldStore.getState().spiritStones).toBe(beforeClaimStones + 125 + 3 * 5);
 
     // Seed a pending loot box and open it
     useWorldStore.setState({

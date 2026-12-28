@@ -1,3 +1,4 @@
+import { chooseStoryPath, recordStoryVictory, storyChaptersView } from './questEngine';
 import { detailFor, destination, guideFor, titleFor } from '../components/nextStep';
 import { resetOpening } from '../components/opening';
 import { createStarterCaveGrid } from './caveGrid';
@@ -228,4 +229,21 @@ it('二层归山关闭聚光后仍追踪剑骨，主动关闭追踪才静默', (
     });
     expect(nextAction(s, { source: 'home', onboarding, tracking: 'off' }).primary).toBeNull();
   }
+});
+
+it('赴约领赏就翻篇，暂缓的精英能补战且仅发一次首杀', () => {
+  const s = firstChapter();
+  const home = () => nextAction(s,{source:'home',tracking:'main'});
+  expect(titleFor(home().primary!)).toContain('赴约抉择');
+  Object.assign(s,chooseStoryPath(s,chapterId,'resolve'));
+  expect(chooseStoryPath(s,chapterId,'mercy')).toBeNull();
+  expect(storyChaptersView(s)[0]).toMatchObject({resolved:true,challengeReady:true,won:false});
+  expect(home().pending.chapters.map(c=>c.id)).not.toContain(chapterId);
+  expect(home().primary?.reason).not.toBe('chapter-boss');
+  expect(storyChaptersView(s).find(c=>!c.resolved)?.id).toBe(STORY_CHAPTERS[1].id);
+  const before = s.spiritStones;
+  Object.assign(s,recordStoryVictory(s,chapterId));
+  expect(s.spiritStones).toBeGreaterThan(before);
+  expect(recordStoryVictory(s,chapterId)).toBeNull();
+  expect(storyChaptersView(s)[0].challengeReady).toBe(false);
 });

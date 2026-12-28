@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useSceneUi } from '../layout/SceneUi';
 import { sheetForGuide, type SceneSheet } from '../layout/sceneRouting';
@@ -16,7 +17,7 @@ export function InkSheet({ id, title, eyebrow, wide, onClose, children }: {
   return (
     <InkDialog key={id} title={title} eyebrow={hint ?? eyebrow} onClose={onClose ?? closeSheet} sheetId={id} wide={wide}>
       <div className="ink-dialog-body sheet-body">
-        {back && <button className="sheet-origin ink-action" onClick={back.restore}>↩ 返回{back.label}</button>}
+        {back && <button type="button" className="sheet-origin ink-action" onClick={back.restore}><ChevronLeft size={16} aria-hidden="true" />返回{back.label}</button>}
         {children}
       </div>
     </InkDialog>

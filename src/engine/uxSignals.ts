@@ -6,8 +6,11 @@ import { DAO_IDS, DAO_LADDER } from '../data/daoLadder';
 import { HEAVEN_EXCHANGE_COST, MAX_ITEM_STARS, TREASURE_POOL } from '../data/gacha';
 import { HERBS, HERB_MAP } from '../data/herbs';
 import { LAWS } from '../data/laws';
-import { LONGEVITY_CHEST_INTERVAL_SEC } from '../data/longevity';
-import { ALL_MERIDIANS } from '../data/meridians';
+import { claimableIdle } from './idleChestEngine';
+import { previewChapterReward } from './chapterRewards';
+import { buySinkLevels } from './sinkEngine';
+import { sageEchoesView } from './storyJournalEngine';
+import { availableAcupoints } from './attentionEngine';
 import { PILL_MAP } from '../data/pills';
 import { REALMS } from '../data/realms';
 import { REFINING_TIERS } from '../data/refining';
@@ -36,7 +39,7 @@ import { equipRelicSlot } from './gearSetEngine';
 import { ghostView } from './ghostMarketEngine';
 import { canLearnLaw, nextWeavableLaw } from './lawEngine';
 import { availableActs, type MeridianPage } from './meridianDao/archive';
-import { canUnlockMeridian, overclockMeridian } from './meridianEngine';
+import { overclockMeridian } from './meridianEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { canSetNatalWeapon, deduceTechniqueMastery, namedReforgePricing24, reforgeCost, upgradeNatalWeapon } from './natalCraft/growth/legacyRules';
 import { enhanceCapFor, trainingPrice24 } from './natalCraft/growth/training';
@@ -46,7 +49,7 @@ import { inspectPocketSeal, preserveFormationCost } from './pocketCosmosEngine';
 import { canReincarnate, canReturnToMortalRealm } from './prestigeEngine';
 import { canLearnTechnique, temperBody } from './progressionEngine';
 import { alchemyExperimentsUnlocked, alchemyFireUnlocked, caveWondersUnlocked, curioSynthesisUnlocked, gearReforgeUnlocked } from './progressionUnlocks';
-import { fixedRewardReady, sideQuestView } from './questEngine';
+import { fixedRewardReady, sideQuestView, storyChaptersView } from './questEngine';
 import { pathGates } from './questProgressFacts';
 import { canBeginRefining, swordThunderExamOffer } from './refiningEngine';
 import { schoolAdmission, schoolDuelStatus, schoolTrialProgress } from './schoolEngine';
@@ -161,6 +164,48 @@ function combatRead(s: GameState, cave: Cave, compare: boolean) {
   return result;
 }
 
+// A convenience inside a scene is not automatically an invitation to visit it.
+const exterior: Partial<Record<UxView, string[]>> = {
+  meridian: ['acupoints'],
+  gear: ['equip', 'star', 'technique'],
+  cave: ['harvest', 'plant', 'plans', 'leyline', 'seal'],
+  market: ['pick', 'exchange', 'oddity'],
+  clones: ['letters', 'fragments'],
+  sect: ['manifest', 'defense', 'rescue', 'found'],
+  alchemy: ['suppress', 'trial', 'clues'],
+  talents: ['gift', 'promote'],
+  refining: ['roll'],
+  school: ['rewards'],
+};
+
+export function questBadges(s: GameState, chapters = storyChaptersView(s)) {
+  const sage = sageEchoesView(s).filter(e => e.unlocked && !e.completed).length;
+  const side = sideQuestView(s).filter(q => q.ready && sideVisibleInScroll(s, q)).length;
+  const dao = DAO_IDS.filter(id => daoVisibleInScroll(s,id) && daoTierStatus(s,id).ready).length;
+  const choices = chapters.filter(c => c.ready && !c.resolved &&
+    (previewChapterReward(s,c.id,'resolve').ok || previewChapterReward(s,c.id,'mercy').ok)).length;
+  const main = Number(!!fixedRewardReady(s)) + choices;
+  return { main, sage, side, dao, total: main + sage + side + dao };
+}
+
+export function caveOpportunities(s: GameState, cave: Cave) {
+  const visible = caveDisclosure(s);
+  const cells = s.caveGrid.flat();
+  const placed = new Set(cells.map(cell => cell.buildingId));
+  const plots = cells.filter(cell => cell.buildingId === 'herb_plot');
+  const harvest = plots.filter(({farm}) => farm?.herbId && (farm.keptSec !== undefined
+    ? !!agedHerbYield(farm) : farm.progressSec >= HERB_MAP[farm.herbId].growthSec));
+  const plant = HERBS.some(h => canPlantHerb(h,s) && herbSeedPrice(h,s) <= s.spiritStones)
+    ? plots.filter(cell => !cell.farm?.herbId) : [];
+  const plans = caveWondersUnlocked(s) ? Object.keys(s.bazaar.blueprints)
+    .filter(id => s.bazaar.blueprints[id] > 0 && CAVE_BUILDING_MAP[id]?.blueprint && !placed.has(id)) : [];
+  const milestone = buySinkLevels(s,'leyline',true)?.leylineLevel;
+  const leyline = !!milestone && milestone % 5 === 0;
+  const seal = visible.pocket && !inspectPocketSeal(s,cave).reason &&
+    (!plots.some(p => p.farm?.keptSec !== undefined) || preserveFormationCost(s) <= s.spiritStones);
+  return { harvest, plant, plans, leyline, seal };
+}
+
 /** Counts are actionable opportunities, not a currency balance. Mirrored badges
  * (e.g. coffer and chest) can point at the same action without counting it twice. */
 export function computeUxSignals(s: GameState, { now = s.lastSavedAt, meridianBook }: UxContext = {}): UxSignals {
@@ -172,7 +217,7 @@ export function computeUxSignals(s: GameState, { now = s.lastSavedAt, meridianBo
     const n = Number(value);
     const row = result[view];
     row.subBadges[key] = n > 0 ? { dot: true, count: n, hint } : { dot: false, count: 0 };
-    if (!(n > 0)) return;
+    if (!(n > 0) || exterior[view] && !exterior[view].includes(key)) return;
     row.hasRedDot = true;
     if (!mirror) row.count += n;
     if (row.priority >= priority) return;
@@ -187,24 +232,24 @@ export function computeUxSignals(s: GameState, { now = s.lastSavedAt, meridianBo
   let combat: CombatMemo | undefined;
   const stats = () => (combat ??= combatRead(s,cave,false)).current;
   const pass = pathGates(s, canStartAscension, cave.totalQiPerSec, cave);
-  const main = !!fixedRewardReady(s);
-  const side = sideQuestView(s).filter(q => q.ready && sideVisibleInScroll(s, q)).length;
+  const { main, side, sage, dao, total } = questBadges(s, storyChaptersView(s, cave));
   add('quests','main',main,'主线可领赏',95);
   add('quests','side',side,'支线可领赏',65);
-  add('hub','quests',Number(main) + side,main ? '主线可领赏' : '支线可领赏',main ? 95 : 65,undefined,'quests');
+  add('quests','sage',sage,'先贤星影可拆阅',65);
+  add('quests','dao',dao,'大道可升阶',75);
+  add('hub','quests',total,result.quests.reason,result.quests.priority,undefined,'quests');
   if (has('meridian') && !pass.requiresAscension) add('hub','breakthrough',pass.ready,'破境条件已齐',90);
   const chests = Object.values(s.longevityChests).reduce<number>((n,v) => n + (v ?? 0),0);
   add('hub','longevity',chests,'长生宝匣待开',70);
   const picks = Number(!!s.pendingCuratedPick);
   add('hub','pick',picks,'天机择宝待选',80);
-  // GatheringCoffer fills on any pending pick or chest. It has no separate storage cap.
-  add('hub','coffer',chests + picks || Number(s.longevityChestProgressSec >= LONGEVITY_CHEST_INTERVAL_SEC),
-    '挂机宝箱已满',60,undefined,'hub',!!(chests + picks));
+  const idle = claimableIdle(s);
+  add('hub','idle',idle,'聚宝匣可收取',70);
+  add('hub','coffer',chests + picks + idle,'挂机宝箱可收取',60,undefined,'hub',true);
   const busy = !!(s.tribulation || s.tribulationResult || s.refiningTrial || s.refiningResult || s.ascensionTrial || s.ascensionResult);
   if (has('meridian')) {
     const visible = meridianDisclosure(s);
-    const nodes = ALL_MERIDIANS.filter(n => (n.group !== 'regular' || visible.regular) &&
-      (n.group !== 'extraordinary' || visible.extraordinary) && canUnlockMeridian(s,n));
+    const nodes = availableAcupoints(s);
     add('meridian','acupoints',nodes.length,'灵气够冲穴',55,'meridian:map');
     if (visible.temper) add('meridian','temper',!!temperBody(s,1),'可用溢出灵气淬体');
     if (visible.extraordinary) add('meridian','overclock',!!overclockMeridian(s),'可强化经脉',40,'meridian:overclock');
@@ -275,28 +320,19 @@ export function computeUxSignals(s: GameState, { now = s.lastSavedAt, meridianBo
   }
   if (has('cave')) {
     const visible = caveDisclosure(s,{ generating: cave.relations.some(r => r.kind === 'generate') });
-    const placed = new Set<string>();
-    let harvest = 0, plant = 0, upgrades = 0, held = false;
-    for (const row of s.caveGrid) for (const cell of row) {
-      const { buildingId: id, farm, level = 1 } = cell;
-      if (!id || id === POCKET_CORE_BUILDING) continue;
-      placed.add(id);
-      if (id === 'herb_plot') {
-        if (!farm?.herbId) plant++;
-        else if (farm.keptSec !== undefined) { held = true; if (agedHerbYield(farm)) harvest++; }
-        else if (farm.progressSec >= HERB_MAP[farm.herbId]?.growthSec) harvest++;
-      }
-      if (level >= MAX_BUILDING_LEVEL) continue;
+    const { plant, harvest, plans, leyline, seal } = caveOpportunities(s,cave);
+    add('cave','harvest',harvest.length,'灵草已成熟',70);
+    add('cave','plant',plant.length,'空田可播种',50);
+    add('cave','plans',plans.length,'有未建造的图纸',40,'cave:wonders');
+    add('cave','leyline',leyline,'地脉可温养至节点',55,'cave:leyline');
+    const upgrades = s.caveGrid.flat().filter(({buildingId:id,level = 1}) => {
+      if (!id || id === POCKET_CORE_BUILDING || level >= MAX_BUILDING_LEVEL) return false;
       const cost = caveUpgradeCost(s,id,level);
-      if (s.qi >= cost.qi && s.spiritStones >= cost.stones) upgrades++;
-    }
-    add('cave','harvest',harvest,'灵草已成熟',70);
-    add('cave','plant',plant && HERBS.some(h => canPlantHerb(h,s) && herbSeedPrice(h,s) <= s.spiritStones) ? plant : 0,'空田可播种',50);
-    add('cave','upgrade',upgrades,'建筑可升级');
-    if (visible.blueprints && caveWondersUnlocked(s)) add('cave','plans',Object.entries(s.bazaar.blueprints)
-      .filter(([id,n]) => n > 0 && CAVE_BUILDING_MAP[id]?.blueprint && !placed.has(id)).length,'有未建造的图纸',40,'cave:wonders');
+      return s.qi >= cost.qi && s.spiritStones >= cost.stones;
+    });
+    add('cave','upgrade',upgrades.length,'建筑可升级');
     if (visible.defense) add('cave','defense',true,'护山大阵可挑战',10,'cave:defense');
-    if (visible.pocket) add('cave','seal',!inspectPocketSeal(s,cave).reason && (!held || preserveFormationCost(s) <= s.spiritStones),
+    if (visible.pocket) add('cave','seal',seal,
       '洞天可封装',60,'cave:pocket');
   }
   if (has('alchemy')) {

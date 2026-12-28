@@ -105,6 +105,8 @@ export const SCHOOL_CURATED_PRODUCTS = [
   product('curated', 'astral', '古阁星匣', 'mythic', 2900, 'formation'),
 ];
 
+// Foundation oddities are discounted double packs of an existing seed.
+export const FOUNDATION_PACK = BAZAAR_PRODUCTS.find(p => p.id === 'seed:moon_spirit_rice')!;
 export const BLACK_MARKET_PRODUCTS = [
   product('spirit-fire', 'nether', SPIRIT_FIRES.nether.name, 'mythic', 19_000, 'poison'),
   product('spirit-fire', 'chaos', SPIRIT_FIRES.chaos.name, 'mythic', 65_000, 'universal'),

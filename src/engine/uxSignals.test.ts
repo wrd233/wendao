@@ -1,3 +1,5 @@
+import { regularIdleChest, claimIdleChestPatch } from './idleChestEngine';
+import { pickSmartNextAction } from './smartNextAction';
 import { expect, it } from 'vitest';
 import { SYNTHESIS_RECIPES } from '../data/curios';
 import { DAO_IDS } from '../data/daoLadder';
@@ -117,4 +119,34 @@ it('缓存只复用未变的洞府与星盘，农时、点数、建筑和天赋�
   s.caveGrid[0][2].level = 5;
   expect(computeUxSignals(s)).toEqual(computeUxSignals(structuredClone(s)));
   expect(first.cave.subBadges.harvest.dot).toBe(true);
+});
+
+it('有钱强化和升级只在内层提示，外层恰好等于能落到控件的机会数', () => {
+  const s = fixture(1);
+  s.qi = s.spiritStones = 1e7;
+  const {gear,cave,meridian,quests} = computeUxSignals(s);
+  expect(gear.subBadges.enhance.dot).toBe(true);
+  expect(cave.subBadges.upgrade.dot).toBe(true);
+  for (const [item, keys] of [
+    [gear, ['equip','star','technique']], [cave,['plant','harvest','plans','leyline','seal']],
+    [meridian,['acupoints']], [quests,['main','side','sage','dao']],
+  ] as const) {
+    const count = keys.reduce((sum,key) => sum + (item.subBadges[key]?.count ?? 0),0);
+    expect(item.count).toBe(count);
+    expect(item.hasRedDot).toBe(count > 0);
+  }
+  expect(computeUxSignals(fixture(2)).quests.subBadges.sage.dot).toBe(true);
+});
+
+it('金色建议不能点亮空匣，满五分钟才亮，收取后清掉', () => {
+  const s = fixture(2);
+  s.longevityChests = {};
+  const ready = () => computeUxSignals(s).hub.subBadges.coffer.dot;
+  expect(pickSmartNextAction(s)?.tone).toBe('gold');
+  Object.assign(s,regularIdleChest(s,299));
+  expect(ready()).toBe(false);
+  Object.assign(s,regularIdleChest(s,1));
+  expect(ready()).toBe(true);
+  Object.assign(s,claimIdleChestPatch(s));
+  expect(ready()).toBe(false);
 });

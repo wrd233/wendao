@@ -66,6 +66,7 @@ describe('六方洞府、黑市与老祖救援', () => {
 
   it('锁定奇货可跨刷新、八小时闭关和储存；过期货与重复购买均不结算', () => {
     const state = base();
+    state.daoTiers.alchemy_sage = 2;
     const rolled = { ...state, ...rerollBazaar(state, 'stones', () => 0, now)! };
     const slot = marketSlot(rolled.bazaar, ODDITY_SLOT_INDEX, now)!;
     expect(slot.productId).toBe('spirit-fire:nether');

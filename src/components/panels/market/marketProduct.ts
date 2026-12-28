@@ -1,3 +1,4 @@
+import { resolveBuildingArt, resolveUnifiedItemArt, UNIFIED_HUD_ICONS } from '../../../data/unifiedArtManifest';
 import { SPIRIT_FIRES, type SpiritFireId } from '../../../data/alchemyDepth';
 import { bazaarBasePrice, TECHNIQUE_SCROLLS_REQUIRED, type BazaarProduct } from '../../../data/bazaar';
 import { DUPLICATE_SHARDS, MAX_ITEM_STARS, TECHNIQUE_TREASURE_RARITIES } from '../../../data/gacha';
@@ -27,6 +28,19 @@ export const CATEGORY_LABEL: Record<BazaarProduct['category'], string> = {
   'star-core': '星核',
 };
 
+export function productArt({ category, targetId }: BazaarProduct, masked = false) {
+  if (masked || category === 'codex' || category === 'curated') return UNIFIED_HUD_ICONS.chest_full;
+  switch (category) {
+    case 'blueprint': return resolveBuildingArt(targetId);
+    case 'token': return resolveUnifiedItemArt('resource', 'immortalSeekTokens');
+    case 'reforge-stone': return resolveUnifiedItemArt('resource', 'reforgeStones');
+    case 'relic-blank': return resolveUnifiedItemArt('relic', targetId);
+    case 'scroll': return resolveUnifiedItemArt('technique', targetId);
+    default: return resolveUnifiedItemArt(category, targetId);
+  }
+}
+
+// Gathering still accepts a GlyphSpec for its barter slips.
 export function productGlyph(product: BazaarProduct): GlyphSpec {
   switch (product.category) {
     case 'seed': {

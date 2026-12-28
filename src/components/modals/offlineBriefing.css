@@ -62,3 +62,9 @@
   .letter-gains dd { font-size: .97rem; }
   .letter-garden p { font-size: .79rem; }
 }
+
+dialog.ink-dialog[data-surface=paper] .mountain-letter { color: var(--sf-fg); }
+dialog.ink-dialog[data-surface=paper] .letter-landscape { background: var(--paper-card); border: 1px solid var(--paper-edge); }
+dialog.ink-dialog[data-surface=paper] .letter-landscape > svg { opacity: .15; }
+dialog.ink-dialog[data-surface=paper] .mountain-letter :is(dt,dd,h3,small,p,.letter-gains) { color: var(--sf-fg-secondary); text-shadow: none; }
+dialog.ink-dialog[data-surface=paper] .mountain-letter dd { color: var(--sf-accent-jade); }

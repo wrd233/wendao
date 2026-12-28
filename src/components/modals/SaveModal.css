@@ -338,3 +338,24 @@
   .jade-pane { padding-top: .65rem; }
   .jade-cloud, .jade-choices, .jade-init { gap: .6rem; }
 }
+
+dialog.ink-dialog[data-surface=paper] .jade-save {
+  --jade-muted: var(--sf-fg-muted);
+  --jade-gold: var(--sf-accent-gold);
+  --jade-light: var(--sf-accent-jade);
+  --jade-edge: var(--paper-edge);
+  color: var(--sf-fg);
+}
+dialog.ink-dialog[data-surface=paper] .jade-save :is(.jade-tabs,.jade-private,.jade-record,input:not([type=range]),textarea) {
+  background: var(--paper-card);
+  border-color: var(--paper-edge);
+  color: var(--sf-fg);
+  caret-color: var(--sf-fg);
+}
+dialog.ink-dialog[data-surface=paper] .jade-save :is(.jade-tabs button,.save-tools,.save-reset p,.jade-pane h3,.jade-pane p),
+dialog.ink-dialog[data-surface=paper] .jade-save .jade-lookup input::placeholder { color: var(--sf-fg-secondary); }
+dialog.ink-dialog[data-surface=paper] .jade-tabs button[aria-selected=true] { background: #ead5ab; color: var(--sf-fg); }
+dialog.ink-dialog[data-surface=paper] .jade-moon::before {
+  background: linear-gradient(#10211cc4,#0d1b19ed), url('/art/summit/tide.webp') center / cover;
+}
+dialog.ink-dialog[data-surface=paper] .jade-save .jade-moon :is(h3,p,small) { color: #fff2d8; }

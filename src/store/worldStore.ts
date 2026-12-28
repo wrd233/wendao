@@ -6,7 +6,7 @@ import {
   openGrandLootBoxPatch,
   recordExternalDemonSourcePatch,
 } from '../engine/heartDemonEngine';
-import { claimIdleChestPatch, previewIdleChest } from '../engine/idleChestEngine';
+import { claimIdleChestPatch, previewIdleChest, regularIdleChest } from '../engine/idleChestEngine';
 import type { GrandLootBox } from '../data/grandTowerContract';
 import { gateLoot, towerHerbDropUnlocked } from '../engine/resourceDisclosure';
 import { equipmentDisclosure } from '../engine/equipmentDisclosure';
@@ -150,8 +150,8 @@ import { checkpointUnlocked, towerWorldLimit } from '../engine/combat/runRules';
 import { towerMilestoneAt } from '../engine/towerProgress';
 import { canLearnTechnique, breakthroughReserve, DEW_SECONDS, MAX_WARP_SECONDS, meditationSeconds, myriadDeduce, settleCultivation, temperBody, type InvestmentFraction } from '../engine/progressionEngine';
 import { placePocketCore, sealPocketCosmos, stowPocketCore } from '../engine/pocketCosmosEngine';
-import { chooseStoryPath, claimSideQuestStage, recordStoryVictory, storyChapterView, fixedRewardReady, fixedRewardPatch, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique, nascentCloneProgress } from '../engine/questEngine';
-import { advanceIdleProduction, calculateOfflineProgress, redeemLongevityChests } from '../engine/offlineEngine';
+import { STORY_ELITE_HP, chooseStoryPath, claimSideQuestStage, recordStoryVictory, storyChapterView, fixedRewardReady, fixedRewardPatch, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique, nascentCloneProgress } from '../engine/questEngine';
+import { advanceIdleProduction, calculateOfflineProgress, offlineEfficiencyCap, redeemLongevityChests } from '../engine/offlineEngine';
 import {
   appointChiefDisciple, applyDiscipleTraitReroll, autoAssignOuterDisciples, dismissDisciple,
   generateRecruitPool, sectInvasionOpponent, recordSectDefense, assignDisciple,
@@ -652,6 +652,14 @@ export interface GameActions extends TowerActions {
 }
 
 const loaded = saveSession.load();
+function withRegularIdle(state: GameState, seconds: number) {
+  return { ...state, ...regularIdleChest(state, Math.min(seconds, offlineEfficiencyCap(state))) };
+}
+// Older saves have no coffer clock. Credit only the span that the loader just settled.
+if (loaded.saveStatus === 'ready' && loaded.state.grandTowerScale !== 600 && saveSession.original()) {
+  const prior = readGameBackup(saveSession.original()!, loaded.state.lastSavedAt)?.state;
+  if (prior) loaded.state = withRegularIdle(loaded.state, (loaded.state.lastSavedAt - prior.lastSavedAt) / 1000);
+}
 // The handle is a consumed wake, not a general save timestamp: players can
 // autosave during a still-agreed absence. Never fence an unpaid/failed wake.
 let settledWake: { epoch: number; starts: Set<number>; through: number } | undefined;
@@ -852,7 +860,7 @@ const store = create<Session>((set, get) => {
     set((before) => {
       const inheritance = unlockCarriedProof(before);
       const next = { ...before, ...inheritance };
-      return { ...inheritance, ...advanceIdleProduction(next, dtSec, isTowerPaused()) };
+      return { ...inheritance, ...advanceIdleProduction(next, dtSec, isTowerPaused()), ...regularIdleChest(next, dtSec) };
     });
     const state = get();
     if (state.rescueEvent && !currentRescue) state.saveNow();
@@ -1475,7 +1483,7 @@ const store = create<Session>((set, get) => {
     const chapter = storyChapterView(state, id);
     if (!chapter?.challengeReady || isBattleActive()) return null;
     const { opponent } = resolveStoryDuelOpponent(state, id);
-    return openWitnessedDuel(state, opponent, options, current => {
+    return openWitnessedDuel(state, { ...opponent, maxHp: STORY_ELITE_HP[id] }, options, current => {
       const patch = recordStoryVictory(current, id);
       if (patch) keepMoment(current, patch, set);
     });
@@ -1596,6 +1604,11 @@ const store = create<Session>((set, get) => {
     if (state.grandTowerScale === 600 || state.saveStatus !== 'ready') return;
     const fresh = state.bestTowerWave === 0 && state.realmIndex === 0 && state.towerPeakWave === 0 && state.reincarnationCount === 0 && state.ascensionCount === 0;
     const next = fresh ? { ...state, ...grandLifeDefaults() } : migrateSaveToGrandTower600(state);
+    if (state.idleChestBank) {
+      next.idleChestBank = { ...state.idleChestBank,
+        looseStones: state.idleChestBank.looseStones + (next.idleChestBank?.looseStones ?? 0),
+        pendingEssence: state.idleChestBank.pendingEssence + (next.idleChestBank?.pendingEssence ?? 0) };
+    }
     set(next);
     persistWorld();
   },
@@ -1616,17 +1629,16 @@ const store = create<Session>((set, get) => {
 
   claimIdleChest: () => {
     const state = get();
-    if (state.grandTowerScale !== 600) return null;
     const prev = previewIdleChest(state);
     if (prev.stones <= 0 && prev.essence <= 0 && !prev.boxes.length) return null;
     const patch = claimIdleChestPatch(state, false);
     if (!Object.keys(patch).length) return null;
-    persistPatch({
+    if (!keepMoment(state, {
       ...patch,
       logs: worldLog('loot', prev.bonusStones > 0 || prev.boxes.length
         ? `开启挂机聚宝匣触发金光奇遇！得灵石 +${formatNumber(prev.stones)}${prev.boxes.length ? `、金光秘匣 ×${prev.boxes.length}` : ''}。`
         : `收取挂机灵石 +${formatNumber(prev.stones)}${prev.essence ? `、器魄 +${prev.essence}` : ''}。`, state),
-    });
+    }, set)) return null;
     if (prev.bonusStones > 0 || prev.boxes.length) inkSynth.playBreakthrough();
     else inkSynth.playChime(3);
     return { stones: prev.stones, essence: prev.essence, bonusStones: Math.floor(prev.bonusStones), boxes: prev.boxes };
@@ -2337,7 +2349,8 @@ const store = create<Session>((set, get) => {
     if (pause == null && prior?.starts.has(hiddenSince)) return;
     const start = Math.max(pause ?? hiddenSince, prior?.through ?? 0, local?.paidThrough(true) ?? 0), end = Date.now();
     if (end <= start) { if (pause != null) local?.endPause(); return; }
-    keepMoment(state, resumeCultivation({ ...state, lastSavedAt: start }, end, state.pendingOfflineSummary, isTowerPaused()), patch => {
+    const resumed = resumeCultivation({ ...state, lastSavedAt: start }, end, state.pendingOfflineSummary, isTowerPaused());
+    keepMoment(state, withRegularIdle(resumed, (end - start) / 1000), patch => {
       if (patch[K_lastSavedAt] !== undefined) {
         const starts = prior?.starts ?? new Set<number>();
         starts.add(hiddenSince);
@@ -2367,6 +2380,7 @@ const store = create<Session>((set, get) => {
       inkSynth.playBreakthrough();
       return {
         ...nextState,
+        ...regularIdleChest(s, summary.effectiveSec),
         pendingOfflineSummary: summary,
       };
     });
@@ -2800,7 +2814,10 @@ const store = create<Session>((set, get) => {
   importSaveBase64: (code) => {
     const validated = readGameBackup(code)?.state;
     if (!validated) return false;
-    const next = openImportedClock(validated, code, resumeSnapshot);
+    const next = openImportedClock(validated, code, state => {
+      const resumed = resumeSnapshot(state);
+      return resumed && withRegularIdle(resumed, (resumed.lastSavedAt - state.lastSavedAt) / 1000);
+    });
     if (!next) return false;
     const saveStatus = saveSession.write(serializeSave(next, next[K_lastSavedAt]), true);
     if (saveStatus !== 'ready') {
@@ -2808,7 +2825,7 @@ const store = create<Session>((set, get) => {
       return false;
     }
     inkSynth.enabled = next.soundEnabled;
-    set({ ...next, ...newArchiveSelections, saveEpoch: get()[K_saveEpoch] + 1, saveStatus: 'ready' });
+    set({ ...next, idleChestBank: next.idleChestBank, ...newArchiveSelections, saveEpoch: get()[K_saveEpoch] + 1, saveStatus: 'ready' });
     return true;
   },
 
@@ -2818,7 +2835,7 @@ const store = create<Session>((set, get) => {
     const saveStatus = saveSession.write(serializeSave(initial), true);
     if (saveStatus !== 'ready') return set({ saveStatus });
     inkSynth.enabled = initial.soundEnabled;
-    set({ ...initial, ...newArchiveSelections, saveStatus: 'ready', saveEpoch: get()[K_saveEpoch] + 1 });
+    set({ ...initial, idleChestBank: initial.idleChestBank, ...newArchiveSelections, saveStatus: 'ready', saveEpoch: get()[K_saveEpoch] + 1 });
   },
   };
 });

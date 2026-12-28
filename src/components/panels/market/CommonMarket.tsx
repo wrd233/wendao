@@ -20,14 +20,19 @@ import { useSceneUi } from '../../layout/SceneUi';
 import { DaoGate } from '../../layout/SingularityEntry';
 import { DaoClueRow } from '../../modals/DaoClueRow';
 import { InkSheet } from '../../modals/InkSheet';
-import { InkGlyph } from '../../visuals/InkGlyph';
-import { RANK_NAMES, SheetItem } from '../../visuals/ItemTile';
+import { UNIFIED_RARITY_FRAMES } from '../../../data/unifiedArtManifest';
+import { RANK_NAMES } from '../../visuals/ItemTile';
 import { CharacterWhisper } from '../crafts/CharacterWhisper';
 import { CraftCueText } from '../crafts/CraftCueText';
-import { CATEGORY_LABEL, productGlyph, productSummary, slotOriginPrice } from './marketProduct';
+import { CATEGORY_LABEL, productArt, productSummary, slotOriginPrice } from './marketProduct';
 import { WishSeal } from './WishSeal';
 
-const veiled = { kind: 'sigil', tone: 'violet' } as const;
+function ProductArt({ item, masked }: { item: BazaarProduct; masked?: boolean }) {
+  const art = productArt(item, masked);
+  return <span className="hall-product-art" style={{ backgroundImage: `url(${UNIFIED_RARITY_FRAMES[item.rarity].src})` }}>
+    <img src={art.src} alt="" width={art.width} height={art.height} />
+  </span>;
+}
 
 // The short verdict is derived from the offer, not a second price or reward table.
 // Full provenance and exact holdings are available on the object, away from the till.
@@ -164,7 +169,7 @@ export function CommonMarket() {
                   {isOddity && !slot.locked && <span className="hall-oddity-tag" aria-hidden="true">奇货</span>}
                   <CharacterWhisper anchor="item" key={slot.productId} name={name} label={'细看' + name} text={details}
                     className="hall-observe" triggerClassName="hall-figure">
-                    <InkGlyph {...(masked ? veiled : productGlyph(product))} />
+                    <ProductArt item={product} masked={masked} />
                   </CharacterWhisper>
                   <button type="button" className="hall-item" data-market-slot={index} aria-haspopup="dialog"
                     aria-label={name + '，' + RANK_NAMES[slot.rarity] + '，' + (slot.sold ? '已入囊' : slot.price + ' 灵石')}
@@ -236,9 +241,10 @@ export function CommonMarket() {
       {sheet && activeSlot && activeProduct && activeSummary && (
         <InkSheet id={sheet} title={hidden ? '蒙尘奇匣' : activeProduct.name}
           eyebrow={isSpecial ? `黑市奇货 · ${oddityTime}` : `${RANK_NAMES[activeSlot.rarity]} · ${ARCHETYPE_LABEL[activeProduct.archetype]}`}>
-          <SheetItem glyph={hidden ? veiled : productGlyph(activeProduct)}>
+          <div className="sheet-item hall-product-detail">
+            <ProductArt item={activeProduct} masked={hidden} />
             <p>{hidden ? '匣封蒙尘，需按传闻去处查证。' : activeSummary.desc}</p>
-          </SheetItem>
+          </div>
           <dl className="sheet-metrics">
             <div>
               <dt>售价</dt>

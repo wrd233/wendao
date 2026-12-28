@@ -1,3 +1,4 @@
+import { availableAcupoints } from '../../engine/attentionEngine';
 import { RealmBadge } from '../visuals/Badges';
 import { witness } from '../layout/lessonBridge';
 import {openPoint as witnessPoint,inhaleOnce} from '../layout/lessonProof';
@@ -131,7 +132,9 @@ export function MeridianPanel({
   const reveal = meridianDisclosure(state);
   const showTemper = reveal.temper || guide?.anchor === 'meridian-temper';
 
-  const [activeLayer, setLayer] = useViewSelection<MeridianLayer>('pulse-layer', 'small');
+  const available = availableAcupoints(state);
+  const [initialLayer] = useState<MeridianLayer>(available[0]?.group ?? 'small');
+  const [activeLayer, setLayer] = useViewSelection<MeridianLayer>('pulse-layer', initialLayer);
   const [lastOpening, setLastOpening] = useState('');
   const [opening, setOpening] = useState('');
   const [breath, inhale] = useState(0);
@@ -510,6 +513,7 @@ export function MeridianPanel({
                 }
               }}
             >
+              <RedDotBadge show={available.includes(node)} compact />
               <i className="inner-stone" />
               {rippleAt(node.id)}
               <span>{node.name}</span>
@@ -525,7 +529,12 @@ export function MeridianPanel({
       title="经脉气海"
       status={
         <>
-          <PowerBadge power={battlePower(stats)} compact />
+          {available.length ? <button className="pulse-jump" aria-label={`直达可冲穴位（${available.length}）`} onClick={() => {
+            const node = available[0];
+            setLayer(node.group ?? 'small');
+            setFocused(node.id);
+            setLastOpening('');
+          }}>直达可冲穴位 <RedDotBadge count={available.length} /></button> : <PowerBadge power={battlePower(stats)} compact />}
           <span className="ink-tag num-tabular">
             <Droplets size={13} aria-hidden="true" />
             {formatNumber(state.qi)}

@@ -611,3 +611,55 @@
     max-height: 58px;
   }
 }
+
+dialog.ink-dialog[data-surface="paper"] :is(.quest-tabs,.sage-echo-section,.sage-echo-head,.story-axis-bar,.story-duel-mechanic,.story-boss-box,.quest-elites) {
+  background: var(--paper-card);
+  color: var(--sf-fg);
+  border-color: var(--paper-edge);
+  box-shadow: none;
+}
+dialog.ink-dialog[data-surface="paper"] .quest-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(62px,1fr));
+  gap: 2px;
+  padding: 6px 2px;
+  overflow: visible;
+}
+dialog.ink-dialog[data-surface="paper"] .quest-tabs button,
+dialog.ink-dialog[data-surface="paper"] .quest-chapter-rail button {
+  position: relative;
+  color: var(--sf-fg);
+  background: #f4e4c4;
+  font-size: clamp(12px, 3vw, 14px);
+  padding-inline: 2px;
+  min-width: 0;
+  white-space: nowrap;
+  text-shadow: none;
+  border-radius: 6px;
+}
+dialog.ink-dialog[data-surface="paper"] :is(.quest-tabs,.quest-chapter-rail) button[aria-pressed=true] {
+  color: #fff6dc;
+  background: #66401e;
+}
+dialog.ink-dialog[data-surface="paper"] .quest-tabs .afk-red-dot { top: 0; right: 0; }
+dialog.ink-dialog[data-surface="paper"] .quest-current > section {
+  padding: 16px;
+  gap: 10px;
+  background: var(--paper-card);
+  border-left: 4px solid var(--paper-edge);
+}
+.quest-current p, .quest-remaining { font-size: .9rem; line-height: 1.6; }
+.quest-remaining { margin: 0; padding: 0 10px; }
+.quest-remaining li { display: flex; justify-content: space-between; padding-block: 7px; border-bottom: 1px solid var(--sf-divider); }
+.quest-elites { border: 1px solid; border-radius: 10px; padding: 10px; min-width: 0; }
+.quest-elites > div { display: flex; gap: 8px; padding: 6px 2px; overflow-x: auto; }
+.quest-elites button { flex: none; }
+.quest-leaf .quest-meter { background: #decaa1; }
+.quest-leaf .quest-meter i { background: linear-gradient(90deg,#145c4c,#38896b); }
+dialog.ink-dialog[data-surface="paper"] .sage-echo-card.is-locked { opacity: 1; }
+dialog.ink-dialog[data-surface="paper"] .sage-echo-card.is-ready { border: 2px solid var(--paper-edge); }
+dialog.ink-dialog[data-surface="paper"] :is(.sage-echo-head,.sage-echo-body,.story-axis-bar,.story-side-copy,.story-boss-copy) :is(p,small,span),
+dialog.ink-dialog[data-surface="paper"] :is(.quest-block,.sage-echo-lock,.quest-chapter-prize,.quest-leaf [role=status]) { color: var(--sf-fg-secondary); }
+dialog.ink-dialog[data-surface="paper"] .sage-echo-body .sage-echo-picked { color: var(--sf-accent-jade); }
+
+.story-side-jump { position: relative; }

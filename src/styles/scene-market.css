@@ -1447,3 +1447,26 @@
   font-size: .76rem;
   line-height: 1.4;
 }
+
+.hall-product-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  background: center / contain no-repeat;
+  isolation: isolate;
+}
+.hall-product-art img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px #48240245);
+}
+.hall-product-detail .hall-product-art { width: 84px; flex: none; }
+.hall-figure:has(.hall-product-art)::after { display: none; }
+
+dialog.ink-dialog[data-surface=paper] .sheet-item.hall-product-detail {
+  background: var(--paper-card);
+  border: 1px solid var(--paper-edge);
+  color: var(--sf-fg);
+}

@@ -1,6 +1,7 @@
 import type { NextDecision, NextReason } from '../engine/nextAction';
 import type { RewardPreview } from '../engine/chapterRewards';
-import { MAIN_QUEST, STORY_GOAL_DETAILS } from '../data/mainQuest';
+import { MAIN_STORY_SCRIPTS } from '../data/storyScript';
+import { MAIN_QUEST, STORY_CHAPTER_MAP, STORY_GOAL_DETAILS } from '../data/mainQuest';
 import { REALMS } from '../data/realms';
 import { enhanceStepDelta, trainingPrice24 } from '../engine/natalCraft/growth/training';
 
@@ -16,8 +17,8 @@ const actions: Partial<Record<NextReason,string>> = {
   'minor-pass': '点破境印突破小境', 'major-pass': '查看破境条件', ascension:'准备飞升',
   'immortal-complete': '仙阶已圆满', 'immortal-rank':'晋升仙阶', destiny:'选定命格',
   'pending-ritual':'先完成眼前的仪式',
-  'chapter-boss':'挑战宿敌','chapter-choice':'选一份章赏',
-  'chapter-won':'宿敌已败','chapter-realm':'先提升境界',
+  'chapter-boss':'补战剧情精英',
+  'chapter-won':'精英已败','chapter-realm':'先提升境界',
   'fixed-reward':'领取任务奖','reward-capacity':'为凝露留出位置','reward-system':'奖励所需的修行尚未开启',
   'mastered-no-record':'本世还未亲手吐纳',
   'needs-tower-record':'先登塔，再拓印','needs-imprint':'留下塔层拓印',
@@ -48,6 +49,8 @@ import { formatNumber } from '../utils/format';
 import { patchOpening } from './opening';
 
 export function titleFor(d: NextDecision) {
+  if (d.reason === 'chapter-choice' && d.target.kind === 'chapter')
+    return MAIN_STORY_SCRIPTS[d.target.id].acts.climax.title + ' · 赴约抉择';
   if (d.chain) return d.chain.title;
   const id = d.step ?? (d.target.kind==='goal' ? d.target.id : null);
   if (d.reason === 'open-node') return '冲开「' + (MERIDIAN_NODES.find(n=>n.id===d.entityId)?.name ?? '穴位') + '」';
@@ -82,7 +85,8 @@ export function detailFor(d: NextDecision) {
   if (d.reason === 'retry-tower') return '试试剑威，直冲第 5 层妖王';
   if (d.reason === 'major-pass' && d.entityId === REALMS[1].id) return '解锁藏剑阁，花灵石强化兵刃';
   if (d.reason === 'minor-pass') return '消耗灵气，向大境突破再进一步';
-  if (d.reason === 'chapter-choice') return '只选一份，领取后迎战宿敌';
+  if (d.reason === 'chapter-choice' && d.target.kind === 'chapter')
+    return d.target.id === 'awakening' ? '沈律在塔前拦路，要你交出无字册。' : STORY_CHAPTER_MAP[d.target.id].opponent.openingLine;
   const p = need?.progress ?? d.stepProgress ?? d.progress;
   return p && p.required>1 && p.gap ? formatNumber(p.current)+' / '+formatNumber(p.required) : '';
 }
