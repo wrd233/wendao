@@ -1631,11 +1631,11 @@ button.ui-action[data-tone='crimson']:not(:disabled) {
   }
 }
 
-/* 战力 / 道行跃升横幅（剑与远征式飘带反馈） */
+/* 战力 / 道行跃升横幅（剑与远征式飘带反馈，置于顶栏下方免遮挡标题） */
 .mg-power-banner {
   position: absolute;
   left: 50%;
-  top: max(0.45rem, env(safe-area-inset-top));
+  top: calc(max(0.45rem, env(safe-area-inset-top)) + 54px);
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;

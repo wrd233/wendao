@@ -32,6 +32,7 @@ import { realmBreakGuardianTokens } from './starGuardians/engine';
 import { realmTalentMilestones, talentPointGrant, unlockTalent } from './talentEngine';
 import { activePracticeTrial, completePracticeTrial } from './trialEngine';
 import { gradeGoldenCore } from './tribulationEngine';
+import { formatNumber } from '../utils/format';
 
 function snapshot(s: GameState) {
   const cave = evaluateGameCave(s);
@@ -47,10 +48,18 @@ function snapshot(s: GameState) {
   };
 }
 
-const fmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+const fmtInt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const fmtSmall = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+function fmtMetric(n: number) {
+  const abs = Math.abs(n);
+  if (abs >= 10000) return formatNumber(Math.round(abs));
+  if (abs >= 100) return fmtInt.format(Math.round(abs));
+  const text = fmtSmall.format(abs);
+  return text === '0' && abs > 0 ? abs.toPrecision(2) : text;
+}
 function change(label: string, n: number) {
   if (!n) return '';
-  const v = fmt.format(Math.abs(n)) === '0' ? Math.abs(n).toPrecision(2) : fmt.format(Math.abs(n));
+  const v = fmtMetric(n);
   return n > 0 ? `，++${label} +${v}++` : `，--${label} −${v}--`;
 }
 
@@ -67,16 +76,16 @@ function preview(s: GameState, patch: Partial<GameState> | null, action: string,
     qi: after.qi - before.qi, spirit: after.spirit - before.spirit, toxicity: after.toxicity - before.toxicity,
   };
   const mark = deltaPower > 0 ? '++' : '--';
-  const power = deltaPower ? `战力从 **${fmt.format(beforePower)}** 变为 ${mark}${fmt.format(afterPower)}（${deltaPercent > 0 ? '+' : ''}${deltaPercent.toFixed(1)}%）${mark}`
-    : `战力保持 **${fmt.format(beforePower)}**`;
+  const power = deltaPower ? `战力从 **${fmtMetric(beforePower)}** 变为 ${mark}${fmtMetric(afterPower)}（${deltaPercent > 0 ? '+' : ''}${deltaPercent.toFixed(1)}%）${mark}`
+    : `战力保持 **${fmtMetric(beforePower)}**`;
   const rates = change('每秒灵气', delta.qiPerSec) + change('每秒神识', delta.spiritPerSec) +
     change('剑伤', delta.swordDamage) + change('每秒灵石', delta.stonesPerSec) +
     change('灵草生长倍率', delta.herbGrowthMultiplier) + change('温养倍率', delta.warmthMultiplier);
   const balance = change('灵气', delta.qi) + change('神识', delta.spirit) +
-    (delta.toxicity > 0 ? `，--丹毒 +${fmt.format(delta.toxicity)}--` : '');
+    (delta.toxicity > 0 ? `，--丹毒 +${fmtMetric(delta.toxicity)}--` : '');
   const milestone = nextMilestone ? `再升 [[${nextMilestone - level} 级]] 就到 **${nextMilestone} 级淬锋节点**。` : '';
   const summaryRichText = patch ? `[[${action}]]后，${power}${rates}${balance}。${milestone}`
-    : `目前--无法${action}--，战力保持 **${fmt.format(beforePower)}**。`;
+    : `目前--无法${action}--，战力保持 **${fmtMetric(beforePower)}**。`;
   return { canAfford: !!patch, beforePower, afterPower, deltaPower, deltaPercent, nextMilestone, before, after, delta, summaryRichText };
 }
 export type PowerDeltaPreview = ReturnType<typeof preview>;

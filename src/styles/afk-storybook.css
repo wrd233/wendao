@@ -175,8 +175,8 @@ button.afk-power-badge:active {
   transform: translateX(-50%);
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1.5px solid #c5ffda;
-  background: linear-gradient(180deg, #27a85b, #16783e);
+  border: 1.5px solid #b5f5d6;
+  background: linear-gradient(180deg, #166e4a, #0e4f35);
   color: #ffffff;
   font: 800 0.78rem/1.2 var(--font-ui);
   font-style: normal;
@@ -3492,3 +3492,192 @@ dialog.ink-dialog .dao-clue-plain span.ink-rule { color: var(--sf-fg-secondary);
 .app-shell .game-scene .arena-roster-row.is-selected { background: var(--sf-bg-elevated); }
 .app-shell .game-scene .journey-seal .afk-red-dot { inset: 4px 4px auto auto; }
 .app-shell.v5-shell .hub-corner-left > div:first-child { max-width: 100%; }
+
+/* ==========================================================================
+   23. V8-42 商业质感门禁精修（零重叠 / 零裁切 / 单行主钮 / 9-slice 呼吸感）
+   ========================================================================== */
+/* 23.1 藏剑阁：解除网格行囊 8px 坍缩，展台按内容自适应防 800px 桌面压字 */
+.app-shell.v5-shell .gf-scene .zz.v8-minimal-stage[data-page='minimal'][data-deal='false'] {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .portrait-wrap {
+  min-height: 82px;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .sb-unified-portrait {
+  width: clamp(68px, 10dvh, 86px);
+  height: clamp(68px, 10dvh, 86px);
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .alcove .ui-stats {
+  margin-top: 2px;
+  padding: 6px 10px;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage > section {
+  padding: 6px 10px 18px;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .armory-box {
+  overflow: visible;
+  min-height: 82px;
+  margin: 0;
+  padding: 2px 0 8px;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .armory-box .ui-grid {
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 8px 6px;
+}
+
+/* 23.2 藏剑阁次级导航：3 枚功能钮等宽不裁切，流派丝带完整单行展示 */
+.app-shell.v5-shell .gf-scene:has(.zz) .gf-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 2px 6px 0;
+}
+
+.app-shell.v5-shell .gf-scene:has(.zz) .armory-tools {
+  order: 1;
+  max-width: 100%;
+  width: 100%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  overflow: visible;
+}
+
+.app-shell.v5-shell .gf-scene:has(.zz) .armory-tools button.ink-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 6px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.app-shell.v5-shell .gf-scene:has(.zz) .armory-tools button svg {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.app-shell.v5-shell .gf-scene:has(.zz) .gf-band {
+  order: 2;
+  width: 100%;
+  flex: none;
+}
+
+.app-shell.v5-shell .gf-scene:has(.zz) .gf-ribbon {
+  min-height: 30px;
+  padding: 3px 10px;
+  border-radius: 8px;
+}
+
+.app-shell.v5-shell .gf-scene:has(.zz) .gf-attire {
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+}
+
+.app-shell.v5-shell .gf-scene:has(.zz) .gf-attire > :not(.gf-count) {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* 23.3 藏剑阁底部主钮：390px 单行干练不折行 */
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-gear-cta {
+  gap: 8px;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-gear-cta .ui-action {
+  gap: 6px;
+  padding-inline: 10px;
+  white-space: nowrap;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-gear-cta .ui-action-label,
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-gear-cta .ui-price {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-gear-cta .ui-action.main {
+  min-height: 50px;
+  font-size: 0.96rem;
+  letter-spacing: 0.05em;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-gear-cta .v8-batch5-btn {
+  flex: 0.92 1 auto;
+  min-width: 0;
+  min-height: 50px;
+  font-size: 0.88rem;
+}
+
+/* 23.4 宗门与五方洞府顶栏双层排布彻底消除碰撞 + 仙坊顶栏间距疏朗 */
+.app-shell.v5-shell .scene-topbar .scene-status {
+  gap: 8px;
+}
+
+.app-shell.v5-shell [data-scene='cave'] .scene-status > .cave-tally {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.app-shell.v5-shell .game-scene:is([data-scene='sect'], [data-scene='cave']) .scene-topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: 6px;
+  padding-bottom: 7px;
+}
+
+.app-shell.v5-shell .game-scene:is([data-scene='sect'], [data-scene='cave']) .scene-topbar-left {
+  grid-area: 1 / 1;
+  flex: none;
+  min-width: 0;
+}
+
+.app-shell.v5-shell .game-scene:is([data-scene='sect'], [data-scene='cave']) .scene-topbar-right {
+  display: contents;
+}
+
+.app-shell.v5-shell .game-scene:is([data-scene='sect'], [data-scene='cave']) .scene-topbar-right .scene-info-btn {
+  grid-area: 1 / 2;
+  justify-self: end;
+}
+
+.app-shell.v5-shell .game-scene:is([data-scene='sect'], [data-scene='cave']) .scene-topbar .scene-status {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  justify-content: space-between;
+  gap: 8px;
+  overflow: visible;
+  padding-top: 5px;
+  border-top: 1px solid rgba(212, 163, 83, 0.24);
+}
+
+.app-shell.v5-shell .game-scene[data-scene='sect'] .sect-return-trial {
+  min-height: 32px;
+  padding: 3px 11px;
+}
+
+/* 23.5 任务弹窗「当前指引」恢复左右内边距，告别文字贴边 */
+dialog.ink-dialog .quest-leaf > section[data-current-task] > .quest-card-hero {
+  padding: 10px 14px;
+}

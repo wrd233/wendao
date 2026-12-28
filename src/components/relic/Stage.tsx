@@ -473,8 +473,8 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
                 `缺 ${formatNumber(Math.ceil(nextEnhanceCost - state.spiritStones))}`
               ) : (
                 <>
-                  <ItemMark id="spiritStones" size={15} />
-                  <AnimatedNumber value={Math.floor(state.spiritStones)} />/{formatNumber(nextEnhanceCost)}
+                  <ItemMark id="spiritStones" size={14} />
+                  {formatNumber(nextEnhanceCost)}
                 </>
               )
             }
