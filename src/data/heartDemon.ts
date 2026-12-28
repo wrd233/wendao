@@ -1,3 +1,5 @@
+import { grandDomainIndex, grandMinorStage, grandRealmForce, grandRealmSpec, GRAND_MINOR_FORCE, type GrandProgress } from './grandTower';
+import { GRAND_ABYSS_BAND_SIZE, MORTAL_GRAND_CAP } from './grandTowerContract';
 import { ABYSS_BAND_SIZE, ABYSS_START } from './abyss';
 import { getRealmByIndex } from './realms';
 import type { DuelStyle } from '../engine/combat/DuelEngine';
@@ -23,11 +25,19 @@ export const IMMORTAL_RANKS = [
 ] as const satisfies readonly (readonly [string, string, string, DuelArenaTheme, DuelOpponent['patterns']])[];
 
 export const immortalRankName = (rank: number) => IMMORTAL_RANKS[rank - 1]?.[0] ?? '太初真仙';
-export const rankGateWave = (rank: number) => ABYSS_START - 1 + rank * ABYSS_BAND_SIZE;
-export const realmForce = (index: number) => REALM_FORCE[index] ?? 1;
+export const rankGateWave = (rank: number, state?: Pick<GameState, 'grandTowerScale'>) => state?.grandTowerScale === 600
+  ? MORTAL_GRAND_CAP + rank * GRAND_ABYSS_BAND_SIZE : ABYSS_START - 1 + rank * ABYSS_BAND_SIZE;
+export const realmForce = (index: number, state?: GrandProgress) => state?.grandTowerScale === 600 ? grandRealmForce(grandDomainIndex(state)) : REALM_FORCE[index] ?? 1;
 export const realmMartialTraining = (index: number) => 1.105 ** (10.8 * Math.min(9, Math.max(0, index - 1)) + 7 * Math.max(0, index - 10));
 export const isGreaterPass = (index: number) => realmForce(index + 1) > realmForce(index);
-export function subStageGains(index: number, stage: GameState['realmSubStage']) {
+export function subStageGains(index: number, stage: GameState['realmSubStage'], state?: GrandProgress) {
+  if (state?.grandTowerScale === 600) {
+    const d = grandDomainIndex(state);
+    // Carry the preceding full minor tier across the reset, including the loss of early edge speed.
+    const speed = d === 0 ? 1.25 : d === 1 ? 1.125 : 1;
+    return { martial: grandRealmForce(d) * GRAND_MINOR_FORCE[3] ** d * 1.25 / speed *
+      GRAND_MINOR_FORCE[grandMinorStage(state)], breath: 1 };
+  }
   const early = index === 1;
   return {
     martial: realmMartialTraining(index) * (1 + (early ? .18 : .08) * stage),
@@ -35,7 +45,9 @@ export function subStageGains(index: number, stage: GameState['realmSubStage']) 
   };
 }
 
-export function subStageCost(state: Pick<GameState, 'realmIndex' | 'realmSubStage'>) {
+export function subStageCost(state: GrandProgress) {
+  if (state.grandTowerScale === 600) return !state.realmIndex ? 360 :
+    grandRealmSpec(grandDomainIndex(state)).stages[grandMinorStage(state)].target;
   const qi = getRealmByIndex(state.realmIndex).breakthroughReq.qi;
   if (state.realmIndex === 1) return Math.ceil(qi * (state.realmSubStage === 0 ? .20 : .50));
   return Math.ceil(qi * (state.realmSubStage === 0 ? .14 : .27));
@@ -55,10 +67,10 @@ export function scalingChallenger(id: string, name: string, title: string, might
     speed: 110, preferredRange: 175, forceAwakening: id.startsWith('mirror-') || id.startsWith('immortal-'), patterns: [...patterns],
     openingLine: '此关，唯胜者可过。', awakeningLine: '且试我真正的手段。' };
 }
-export function heartDemonChallenger(realm: number, style: DuelStyle) {
+export function heartDemonChallenger(realm: number, style: DuelStyle, state?: GrandProgress) {
   const daoPressureTier: DaoPressureTier = 0;
   const { patterns, arenaTheme } = mirrors[style];
-  const force = realmForce(realm);
+  const force = realmForce(realm, state);
   const opponent = scalingChallenger(`mirror-${realm}`, '守境心魔', getRealmByIndex(realm + 1).name, force, patterns);
   return { ...opponent, maxHp: Math.round(1450 * force ** .64), damage: Math.round(24 * force ** .16),
     arenaTheme, daoPressureTier };

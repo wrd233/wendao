@@ -67,3 +67,50 @@ describe('具名门槛、同型借训、失活解离',()=>{
   expect(applyGrowth({...low,...projectLifetime(low,book)},{kind:'attune',objectId:old,spirit:null}).ok).toBe(false)
  })
 })
+
+import { enhancementJump } from './index'
+import { hashFurnace } from './smith'
+import { trainingPrice24 } from './training'
+
+describe('剑鸣大成',()=>{
+ function setup(enhance:number,stars:number,crit:0|1|2) {
+  const s:GameState={...init(),grandTowerScale:600,realmIndex:8,spiritStones:1e8}
+  const book=readLifetime(s)
+  Object.assign(book.items.find(x=>x.id===old)!,{enhance,stars})
+  let seed=0
+  while(enhancementJump(hashFurnace(seed,1,'enhance:'+old)/2**32)!==crit)seed++
+  book.smith={seed,n:0}
+  return {...s,...projectLifetime(s,book)}
+ }
+ it('抽样边界、星限硬截断和 V21 单次履历',()=>{
+  expect([0,.01499,.015,.09999,.1,.999].map(enhancementJump)).toEqual([2,2,1,1,0,0])
+  for(const stars of [1,2,3,4,5])for(const left of [1,2,3]){
+   const cap=stars===5?200:stars*20
+   const s=setup(cap-left,stars,2)
+   const c={kind:'enhance',objectId:old} as const
+   const r=applyGrowth(s,c)
+   if(!r.ok)throw Error(r.reason)
+   expect(r.receipt).toMatchObject({before:cap-left,after:cap,critJump:left-1,cost:{stones:trainingPrice24('enhance',cap-left+1).stones}})
+   const loaded=save({...s,...r.patch})
+   expect(loaded.relicLifetime!.smith!.n).toBe(1)
+   expect(applyGrowth(loaded,c)).toEqual({ok:false,reason:'enhance-cap'})
+   expect(loaded.relicLifetime!.items.find(x=>x.id===old)!.stars).toBe(stars)
+  }
+ })
+ it('目标少一级也立停，只按实际付费序号推进，整笔不足不扣',()=>{
+  const s=setup(0,1,2)
+  const train={...want,axis:'enhance',goal:'own',to:2} as const
+  const result=applyGrowth({...s,spiritStones:12},train)
+  expect(result.ok&&result.receipt).toMatchObject({after:2,critJump:1,cost:{stones:12},steps26:[{level:2,critJump:1}]})
+  const snap=JSON.stringify(s)
+  expect(applyGrowth({...s,spiritStones:12},{...train,to:4})).toEqual({ok:false,reason:'materials'})
+  expect(JSON.stringify(s)).toBe(snap)
+  const bulk=action(s,{...train,to:20})
+  let single=s
+  while((single.relicLifetime!.items.find(x=>x.id===old)!.enhance??0)<20)
+   single=action(single,{kind:'enhance',objectId:old})
+  expect(save(bulk)).toEqual(save(single))
+  expect(bulk.relicLifetime!.smith!.n).toBeLessThan(20)
+  expect(action(s,{kind:'star',objectId:old}).relicLifetime!.smith!.n).toBe(0)
+ })
+})

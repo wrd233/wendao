@@ -1,3 +1,5 @@
+import { grandIdleStonesPerMin, grandIdleEssencePerMin } from '../data/grandTower';
+import { HEART_DEMON_LIMITS } from '../data/grandTowerContract';
 import { DISSOLVE_RELIC_ESSENCE } from '../data/gearDepth';
 import { blockedLootPrices } from '../data/longevity';
 import { CLONE_JOBS } from '../data/clones';
@@ -12,7 +14,7 @@ import { calamityModifiers, calamityTokenReward } from './karmaEngine';
 import { effectiveDropRate, effectiveSweepWave, hyperbolic } from './mathCurves';
 import { towerEssence } from './lawEngine';
 import { canUnlockMeridian } from './meridianEngine';
-import { nextSecondQi, settleCultivation, spiritRecovery } from './progressionEngine';
+import { cultivationRate, nextSecondQi, settleCultivation, spiritRecovery } from './progressionEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { caveEfficiencyProfile } from './farmEngine';
 import { ALCHEMY_VALUE_MULTIPLIER } from './herbImmediateUse';
@@ -24,7 +26,7 @@ import { originalMaturity, wornOriginals23 } from './natalCraft/growth/battle';
 import { nextEnhanceMilestone, enhanceCapFor } from './natalCraft/growth/training';
 import { OFFLINE_ECONOMY, RETREAT_INTENTS } from '../data/balance';
 import { towerIncome } from './towerProgress';
-import { equipmentDisclosure, isResourceSinkUnlocked } from './equipmentDisclosure';
+import { equipmentDisclosure, isResourceSinkUnlocked as legacySink } from './equipmentDisclosure';
 import type { GameState, SystemId } from '../types/game';
 import type { ItemResourceId } from './itemCatalog';
 
@@ -55,15 +57,27 @@ export interface ResourceEfficiencyReadout {
   primarySinkAnchor: string;
 }
 
-export { isResourceSinkUnlocked };
+export function isResourceSinkUnlocked(state: GameState, resource: ItemResourceId | 'herb') {
+  if (state.grandTowerScale === 600) {
+    if (resource === 'relicEssence') return towerEssenceDropUnlocked(state, state.bestTowerWave);
+    if (resource === 'daoEssence') return state.unlockedSystems.includes('laws') || state.realmIndex >= 8;
+  }
+  return legacySink(state, resource);
+}
+
+export function clarityFactor(s: GameState) {
+  return s.grandTowerScale === 600 && (s.daoClarityUntil ?? 0) > (s.heartDemonPool?.effectiveMinutes ?? 0) * 60
+    ? 1 + HEART_DEMON_LIMITS.clarityYieldBonus : 1;
+}
 
 export function towerHerbDropUnlocked(
-  state: Pick<GameState, 'realmIndex' | 'unlockedSystems' | 'ascensionCount'>, floor: number,
+  state: Pick<GameState, 'realmIndex' | 'unlockedSystems' | 'ascensionCount' | 'grandTowerScale'>, floor: number,
 ): boolean {
-  return state.unlockedSystems.includes('alchemy') || state.realmIndex >= 4 || floor >= 25;
+  return state.unlockedSystems.includes('alchemy') || state.realmIndex >= 4 || floor >= (state.grandTowerScale === 600 ? 150 : 25);
 }
 
 export function towerEssenceDropUnlocked(state: GameState, floor: number): boolean {
+  if (state.grandTowerScale === 600) return grandIdleEssencePerMin(state, floor) > 0;
   return floor >= 10 || state.realmIndex >= 2 || equipmentDisclosure(state).showForgeHall;
 }
 
@@ -82,10 +96,10 @@ export function gateLoot(state: GameState, loot: Partial<Record<Exclude<GatedLoo
     return 0;
   }
   const herb = keep('herb', floor === undefined ? isResourceSinkUnlocked(state, 'herb') : towerHerbDropUnlocked(state, floor));
-  const essence = keep('essence', !loot.essence || towerEssenceDropUnlocked(state, floor ?? 0));
+  const essence = keep('essence', !loot.essence || towerEssenceDropUnlocked(state, floor ?? (state.grandTowerScale === 600 ? state.bestTowerWave : 0)));
   const token = keep('token', isResourceSinkUnlocked(state, 'immortalSeekTokens'));
   const reforge = keep('reforge', !loot.reforge || isResourceSinkUnlocked(state, 'reforgeStones'));
-  const daoEssence = keep('daoEssence', (floor ?? 0) >= 50 || isResourceSinkUnlocked(state, 'daoEssence'));
+  const daoEssence = keep('daoEssence', (state.grandTowerScale !== 600 && (floor ?? 0) >= 50) || isResourceSinkUnlocked(state, 'daoEssence'));
   return { herb, essence, token, reforge, daoEssence, stones };
 }
 
@@ -98,6 +112,8 @@ export function economySideRoutes(state: GameState, caveStonesRate: number) {
 
 export function materialRates(state: GameState, wave: number, sides: number, treasure: boolean) {
   if (wave < 1) return { stones: 0, essence: 0, herbs: 0 };
+  if (state.grandTowerScale === 600) return { stones: grandIdleStonesPerMin(wave) / 60,
+    essence: grandIdleEssencePerMin(state, wave) / 60, herbs: 0 };
   const base = {
     stones: (OFFLINE_ECONOMY.farmShare - .01 * sides) * towerIncome(wave) / OFFLINE_ECONOMY.referenceSeconds,
     essence: (8 + 16 * Math.max(0, wave - 4) ** 1.39) / OFFLINE_ECONOMY.referenceSeconds *
@@ -109,13 +125,14 @@ export function materialRates(state: GameState, wave: number, sides: number, tre
 }
 
 export const sideStoneCap = (state: GameState) =>
+  state.grandTowerScale === 600 ? grandIdleStonesPerMin(state.bestTowerWave) / 60 * OFFLINE_ECONOMY.sideShare * 1.40 :
   towerIncome(state.bestTowerWave) * OFFLINE_ECONOMY.sideShare * 1.40 / OFFLINE_ECONOMY.referenceSeconds;
 
 export function sweepEconomy(s: GameState, multiplier: number, wave: number, sides: number, gain = 1) {
   const dropRate = effectiveDropRate(multiplier * 1.12 ** (s.daoUpgrades.dao_offline_extend ?? 0));
   const sync = wave === s.bestTowerWave ? 1 : 1 / 1.15;
   const loot = 1 + .12 * (2 * hyperbolic(dropRate, 1) - 1);
-  const perRun = (OFFLINE_ECONOMY.sweepShare - .0125 * sides) * towerIncome(wave) * sync * gain * loot / 120;
+  const perRun = s.grandTowerScale === 600 ? 0 : (OFFLINE_ECONOMY.sweepShare - .0125 * sides) * towerIncome(wave) * sync * gain * loot / 120;
   const school = s.activeSchoolId === 'xingqiong' ? 1.75 : 1;
   const tokens = (n: number) => wave < SWEEP_TOKEN_MIN_WAVE ? 0 :
     Math.floor(calamityTokenReward(Math.floor(n / SWEEP_RUNS_PER_TOKEN) * marketTokenMultiplier(s), s.calamityLevel) * school);
@@ -153,10 +170,11 @@ export function readResourceEfficiency(state: GameState, resource: ItemResourceI
   const alchemy = state.unlockedSystems.includes('alchemy') || state.realmIndex >= 4;
   const best = state.bestTowerWave;
   const sides = economySideRoutes(state, cave.totalStonesPerSec);
-  const wave = Math.min(best, state.imprintedSweepWave);
+  const grand = state.grandTowerScale === 600;
+  const wave = grand ? 0 : Math.min(best, state.imprintedSweepWave);
   const sweep = sweepEconomy(state, stats.dropRateMultiplier, wave, sides);
   const runs = wave ? (1 + 1 / (stats.lawRules?.sweepEchoEvery ?? Infinity)) / OFFLINE_ECONOMY.sweepSeconds : 0;
-  const auto = materialRates(state, state.towerAuto.enabled && state.unlockedSystems.includes('combat') ? best : 0, sides, false);
+  const auto = materialRates(state, grand || state.towerAuto.enabled && state.unlockedSystems.includes('combat') ? best : 0, sides, false);
   const jobs = state.clones.slots.slice(0, cloneCapacity(state));
   const parallel = (job: 'travel' | 'tower') => jobs.filter(slot => slot.job === job).length *
     cloneJobSpeed(state, job) / CLONE_JOBS[job].seconds;
@@ -175,21 +193,22 @@ export function readResourceEfficiency(state: GameState, resource: ItemResourceI
 
   switch (resource) {
     case 'qi': {
-      const rate = (s: GameState) => computeDerivedStats(s).qiPerSec;
+      const rate = (s: GameState) => cultivationRate(s, computeDerivedStats(s).qiPerSec);
       const bare = { ...state, caveGrid: createEmptyCaveGrid(state.caveGrid.length) };
-      const noCave = cave.totalQiPerSec ? rate(bare) : stats.qiPerSec;
+      const currentRate = cultivationRate(state, stats.qiPerSec);
+      const noCave = cave.totalQiPerSec ? rate(bare) : currentRate;
       const noNodes = rate({ ...bare, unlockedMeridians: ['dantian'] });
       const baseline = rate({ ...bare, unlockedMeridians: ['dantian'], meridianFlowFocus: 'sword', greaterMeridianRoute: null });
       out.ratePerSec = nextSecondQi(state, stats.qiPerSec);
       out.totalEfficiency = out.ratePerSec / baseline;
       add('meridians', '冲穴通脉', noCave / noNodes, 'meridian');
       add('flow', '行气路线', noNodes / baseline, 'meridian');
-      add('cave', cave.hasFiveElementCycle ? '五行大周天' : '洞府聚灵', stats.qiPerSec / noCave, 'cave');
-      add('warp', '凝露加速', out.ratePerSec / stats.qiPerSec, 'meridian');
+      add('cave', cave.hasFiveElementCycle ? '五行大周天' : '洞府聚灵', currentRate / noCave, 'cave');
+      add('warp', '凝露加速', out.ratePerSec / currentRate, 'meridian');
       for (const node of ALL_MERIDIANS) {
         if (!canUnlockMeridian({ ...state, qi: Infinity }, node)) continue;
         const after = rate({ ...state, unlockedMeridians: [...state.unlockedMeridians, node.id] });
-        add(node.id, node.name, after / stats.qiPerSec, 'meridian', false);
+        add(node.id, node.name, after / currentRate, 'meridian', false);
       }
       break;
     }
@@ -199,17 +218,18 @@ export function readResourceEfficiency(state: GameState, resource: ItemResourceI
       const kit = { ...state, relicLifetime: state.relicLifetime ?? readLifetime(state) };
       const maturity = originalMaturity(kit);
       const clear = (1 + maturity.edge) * maturity.starLayer * maturity.edgeSpeed;
-      const tier = towerIncome(Math.max(1, best)) / towerIncome(1);
+      const income = grand ? grandIdleStonesPerMin : towerIncome;
+      const tier = income(Math.max(1, best)) / income(1);
       const drops = stats.dropRateMultiplier * market;
       out.totalEfficiency = tier * clear * drops;
-      out.ratePerSec = auto.stones + runs * sweep.perRun + sweepRate.stones + cavePaid + surplus.stones + Math.min(sideCap, cloneStones) +
+      out.ratePerSec = auto.stones * clarityFactor(state) + runs * sweep.perRun + sweepRate.stones + cavePaid + surplus.stones + Math.min(sideCap, cloneStones) +
         (route ? route.stone / route.seconds : 0) + (patrolRate?.stones ?? 0);
       const noClone = out.ratePerSec - Math.min(sideCap, cloneStones);
       if (noClone > 0) add('clones', '分身并行', out.ratePerSec / noClone, 'clones');
       add('floor', '塔层收益', tier, 'combat');
       add('clear', '武器清怪', clear, 'gear');
       add('drops', '寻宝掉率', drops, 'market');
-      if (best) add('next_floor', '推进一层', towerIncome(best + 1) / towerIncome(best), 'combat', false);
+      if (best) add('next_floor', '推进一层', income(best + 1) / income(best), 'combat', false);
       const weapon = wornOriginals23(kit).find(o => o.id === kit.relicLifetime.slots.weapon);
       if (weapon && state.unlockedSystems.includes('gear')) {
         const level = weapon.enhance ?? 0;
@@ -248,13 +268,13 @@ export function readResourceEfficiency(state: GameState, resource: ItemResourceI
       break;
     }
     case 'spirit':
-      out.ratePerSec = spiritRecovery(state.spirit, realmSpiritReference(state.realmIndex), stats.spiritPerSec, 1);
+      out.ratePerSec = spiritRecovery(state.spirit, realmSpiritReference(state.realmIndex, state), stats.spiritPerSec, 1);
       out.totalEfficiency = out.ratePerSec / OFFLINE_ECONOMY.spiritRate[state.realmIndex];
       add('spirit', '神识恢复', out.totalEfficiency, 'meridian');
       if (alchemy) { out.primarySinkSystem = 'alchemy'; out.primarySinkAnchor = 'furnace'; }
       break;
     case 'timeDew':
-      out.ratePerSec = settleCultivation(state, stats.qiPerSec, 1).timeDew - state.timeDew;
+      out.ratePerSec = settleCultivation(state, cultivationRate(state, stats.qiPerSec), 1).timeDew - state.timeDew;
       break;
     case 'immortalSeekTokens':
       out.ratePerSec = tokenRate + (hasTalent(state, 'spirit_echo') ? (travel + tower) / 6 : 0);

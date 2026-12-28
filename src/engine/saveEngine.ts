@@ -1,3 +1,7 @@
+import { grandLifeDefaults } from './grandMigration';
+export { migrateSaveToGrandTower600 } from './grandMigration';
+import type { DemonLedger } from './heartDemonEngine';
+import type { GrandLootBox } from '../data/grandTowerContract';
 import { Array_from, Array_isArray, JSON_parse, JSON_stringify, Math_max, Math_min, Number_isFinite, Number_isInteger, Number_isSafeInteger, Object_entries, Object_fromEntries, Object_hasOwn, Object_keys } from '../data/natalCraft/builtinRules';
 import { K_abyssBestWave, K_activeDestinyId, K_activeSchoolId, K_activeSingularities, K_alchemy, K_ascensionCount, K_ascensionResult, K_ascensionTrial, K_awakenedSingularities, K_battlePillSlots, K_bestTowerWave, K_blockedBossWave, K_bodyTemperExp, K_bossBreakStacks, K_boundSwordSpirits, K_caveGrid, K_charCodeAt, K_clearedRivalSects, K_clearedRivalStages, K_clones, K_completed, K_crossRealmRecords, K_daoEssence, K_daoEvidence, K_daoFruits, K_daoTiers, K_deductionPoints, K_deductionPointsEarned, K_discoveredCodex, K_epochInheritance, K_equippedGrimoire, K_equippedRelics, K_equippedTechniques, K_everAwakenedSingularities, K_everDaoTiers, K_every, K_filter, K_firstClearedVeins, K_gacha, K_gear_soul, K_heartDemon, K_hereditaryVeinId, K_historicalRelics, K_historicalTechniques, K_immortalRank, K_immortalReforge, K_immortalSource, K_imprintedSweepWave, K_includes, K_inheritedRelicIds, K_inheritedSpiritFire, K_lastSavedAt, K_legacyV20Privileges, K_length, K_lifeDoctrine, K_lifeManualTowerWave, K_lifeNumber, K_lifeStartCodexCount, K_lives, K_mainTechniqueId, K_natalWeaponId, K_nextState, K_nineThunderRelics, K_ownedRelics, K_pendingDestinyChoices, K_pendingOfflineSummary, K_pendingRelicRoll, K_phantomRelicIds, K_pocketCores, K_realmIndex, K_realmSubStage, K_refiningResult, K_refiningTrial, K_reforgeStones, K_reincarnationChronicle, K_reincarnationCount, K_relicAffixes, K_relicEssence, K_relicId, K_relicInscriptions, K_relicLifetime, K_relicLockedAffix, K_relicRefineLevels, K_relicSpiritExp, K_relicStars, K_relic_wooden_sword, K_round, K_schemaVersion, K_schoolRank, K_screenShakeEnabled, K_sectCauldronLife, K_sectLegacyElders, K_sectLegacyPending, K_sectLegacySupplies, K_sectRts, K_sectSteles, K_sectTeaching, K_sect_court, K_slice, K_spirit, K_spiritStones, K_starterReplicaIds, K_status, K_stones, K_swordGrimoire, K_swordTrials, K_tamedSwordSpirits, K_tech_qingyun_sword, K_techniqueBranch, K_techniqueManuals, K_techniqueMasteryExp, K_techniqueRefineLevels, K_techniqueStars, K_thunderProof, K_tombCleared, K_towerAuto, K_towerInk, K_towerStartWave, K_trials, K_tribulation, K_tribulationFoundation, K_tribulationResult, K_unlockedMeridians, K_unlockedSystems, K_unlockedTalents, K_unlockedTechniques, K_weaponForgeTier, V_boolean, V_breakthrough, V_object, V_relic_wooden_sword, V_string, V_sword, V_tech_qingyun_sword } from '../data/natalCraft/compactKeys';
 import {validLifetime23,validRites23} from './natalCraft/lifetime/validate';
@@ -261,6 +265,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
         !Object_hasOwn(PILL_MAP, data[K_alchemy]?.selectedRecipeId) ||
         (data[K_alchemy].batch && (!Object_hasOwn(PILL_MAP, data[K_alchemy].batch.recipeId) ||
           !Number_isFinite(data[K_alchemy].batch.durationSec) || data[K_alchemy].batch.durationSec <= 0))) return null;
+    if (!validGrandFields(data)) return null;
     const clock = data.idleClock;
     if (clock !== undefined && (!objectRecord(clock) ||
         ![clock.seed, clock.farms, clock.furnace, clock.sweepRuns, clock.drops][K_every](n => Number_isSafeInteger(n) && n >= 0) ||
@@ -335,7 +340,14 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
   }
 }
 
-const SAVE_FIELDS = Object_keys(createInitialState()) as (keyof GameState)[];
+export function createGrandInitialState(now = Date.now(), previousLife?: GameState): GameState {
+  const initial = createInitialState(now);
+  return { ...initial, ...grandLifeDefaults(previousLife),
+    idleClock: { seed: previousLife?.idleClock?.seed ?? (now >>> 0), farms: 0, furnace: 0, bountySec: 0, sweepRuns: 0, dropSec: 0, drops: 0 },
+    towerAuto: { ...initial.towerAuto, mode: 'farm' } };
+}
+
+const SAVE_FIELDS = Object_keys({ ...createInitialState(), ...grandLifeDefaults(), legacyMigrationFloorCap: 0 }) as (keyof GameState)[];
 
 export function serializeSave(state: GameState, now = Date.now()): string {
   const values = Object_fromEntries(SAVE_FIELDS.map((key) => [key, state[key]]));
@@ -363,4 +375,63 @@ export function decodeSave(code: string): GameState | null {
   } catch {
     return null;
   }
+}
+
+function validGrandFields(s: GameState) {
+  const nat = (n: number) => Number.isSafeInteger(n) && n >= 0;
+  const amount = (n: number) => Number.isFinite(n) && n >= 0 && n <= Number.MAX_SAFE_INTEGER;
+  const optionalNat = (n?: number) => n === undefined || nat(n);
+  const trial = s.tribulation as (GameState['tribulation'] & { demonRite?: number }) | null;
+  const ascension = s.ascensionTrial as (GameState['ascensionTrial'] & { demonRite?: number }) | null;
+  if (s.grandTowerScale !== undefined && s.grandTowerScale !== 600 ||
+      s.domainSegment !== undefined && ![0,1].includes(s.domainSegment) ||
+      s.minorSubStage !== undefined && ![0,1,2,3].includes(s.minorSubStage) ||
+      s.heartDemonGauge !== undefined && !inIntegerRange(s.heartDemonGauge, 0, 100) ||
+      s.demonTribulationBonus !== undefined && ![0,.12,.25].includes(s.demonTribulationBonus) ||
+      s.daoClarityUntil !== undefined && !amount(s.daoClarityUntil) ||
+      [trial?.demonRite, ascension?.demonRite].some(g => g !== undefined && (s.grandTowerScale !== 600 || ![.12,.25].includes(g))) ||
+      ![s.heartDemonFrontier,s.chainPushBest,s.demonSlayCount,s.legacyMigrationFloorCap].every(optionalNat)) return false;
+  if (s.grandTowerScale === 600 && (!nat(s.bestTowerWave) || ![0,1,2].includes(s.realmSubStage) ||
+      s.domainSegment === 1 && ![4,5].includes(s.realmIndex))) return false;
+  const earned = s.demonTribulationBoxRealms;
+  if (earned !== undefined && (!Array.isArray(earned) || new Set(earned).size !== earned.length ||
+      !earned.every(r => inIntegerRange(r, 1, 11)))) return false;
+  const ids = new Set<string>();
+  function box(b: GrandLootBox) {
+    if (!objectRecord(b) || typeof b.id !== 'string' || !b.id.trim() || ids.has(b.id) ||
+        typeof b.label !== 'string' || !b.label.trim() || !nat(b.stage) || b.stage === 0 ||
+        !['blood_pouch','essence_coffer','demon_relic_box','idle_fortune_box','tribulation_box'].includes(b.kind) ||
+        !['jade','gold','crimson'].includes(b.rarity) || !nat(b.stones) || !nat(b.essence) ||
+        !optionalNat(b.reforgeStones) || !optionalNat(b.seekTokens) ||
+        b.embryo !== undefined && typeof b.embryo !== 'boolean') return false;
+    ids.add(b.id);
+    return true;
+  }
+  const pool: DemonLedger | undefined = s.heartDemonPool;
+  if (pool !== undefined) {
+    if (!objectRecord(pool) || ![pool.lockedStones,pool.unlockedStones,pool.effectiveMinutes,pool.rollingCashMinUsed].every(amount) ||
+        pool.rollingCashMinUsed > 6 || !nat(pool.qualifiedFrontierClears) ||
+        !optionalNat(pool.chain) || !optionalNat(pool.embryosUsed) ||
+        pool.unlockedMinutes !== undefined && !amount(pool.unlockedMinutes) ||
+        pool.runClosed !== undefined && typeof pool.runClosed !== 'boolean' ||
+        !Array.isArray(pool.pendingBoxes) || !pool.pendingBoxes.every(box)) return false;
+    const timestamp = (n: number, cooldown: number) => n === -cooldown || amount(n) && n <= pool.effectiveMinutes;
+    if (!timestamp(pool.lastGoblinCashMin,360) || !timestamp(pool.lastAvatarCashMin,720) ||
+        !timestamp(pool.lastEmbryoMin,30) || !timestamp(pool.lastMaterialPackMin,10)) return false;
+    const rows = pool.receipts;
+    if (rows !== undefined && (!Array.isArray(rows) || !rows.every(r => objectRecord(r) && amount(r.at) &&
+        r.at <= pool.effectiveMinutes && amount(r.minutes) && r.minutes <= 6) ||
+        Math.abs(rows.reduce((sum,r) => sum + r.minutes, 0) - pool.rollingCashMinUsed) > 1e-8)) return false;
+    const e = pool.encounter;
+    if (e !== undefined && (!objectRecord(e) || !nat(e.stage) || !e.stage || !inIntegerRange(e.seed,0,0xffffffff) ||
+        !inIntegerRange(e.gauge,0,100) || e.qualified !== true || !amount(e.pressureZ) || !amount(e.q) || e.q > 1 ||
+        !amount(e.rate) || !e.rate || ![null,'light_pouch','crimson_goblin','corrupted_general','demon_avatar'].includes(e.intrusion))) return false;
+  }
+  const bank = s.idleChestBank;
+  if (bank === undefined) return true;
+  return objectRecord(bank) && nat(bank.nextUnitSeq) && amount(bank.carrySec) && bank.carrySec < 300 &&
+    [bank.carryBaseStones,bank.looseStones,bank.pendingEssence].every(amount) && Array.isArray(bank.sealedUnits) &&
+    bank.sealedUnits.every((u,i,units) => objectRecord(u) && nat(u.seq) && u.seq < bank.nextUnitSeq &&
+      (!i || u.seq > units[i-1].seq) && amount(u.baseStones) && ['none','double','box'].includes(u.crit) &&
+      (u.crit === 'box' ? u.box !== undefined && box(u.box) && u.box.kind === 'idle_fortune_box' : u.box === undefined));
 }

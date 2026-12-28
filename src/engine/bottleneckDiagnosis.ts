@@ -1,3 +1,6 @@
+import { grandCultivationGoal } from './tribulationEngine';
+import { grandIdleEssencePerMin, grandIdleStonesPerMin } from '../data/grandTower';
+import { readHorizonMilestones } from './horizonMilestones';
 import { DAO_IDS } from '../data/daoLadder';
 import { ALL_MERIDIANS } from '../data/meridians';
 import { CRAFTABLE_PILLS, PILL_MAP } from '../data/pills';
@@ -57,7 +60,8 @@ export interface BottleneckContext {
 export function diagnosePrimaryBottleneck(state: GameState, context?: BottleneckContext): BottleneckDiagnosis | null {
   if (state.pendingDestinyChoices.length || state.realmCelebration || state.tribulation || state.tribulationResult ||
     state.refiningTrial || state.refiningResult || state.ascensionTrial || state.ascensionResult) return null;
-  const goal = cultivationGoal(state);
+  const grand = state.grandTowerScale === 600;
+  const goal = grand ? grandCultivationGoal(state) : cultivationGoal(state);
   if (goal.ready) return {
     kind: 'breakthrough_ready', focusResource: 'qi', shortfall: 0, expectedGainPct: null,
     system: goal.requiresAscension ? 'prestige' : 'meridian', anchor: goal.requiresAscension ? 'ascend-start' : 'breakthrough',
@@ -78,6 +82,13 @@ export function diagnosePrimaryBottleneck(state: GameState, context?: Bottleneck
   });
   if (missing.length === 1 && gap('stones') && open('combat')) return farm(gap('stones'), '破境', null);
 
+  const advance = (): BottleneckDiagnosis => {
+    const [next] = readHorizonMilestones(state, 1);
+    return { kind: 'tower_farm_stones', focusResource: 'spiritStones', shortfall: 0, expectedGainPct: null,
+      system: 'combat', anchor: 'tower-enter', headline: '挑战 ' + next.label, tone: 'jade',
+      causeAction: next.previewSummary + '，挂机灵石升至每分 ' + grandIdleStonesPerMin(next.stage).toFixed(1) + '。' };
+  };
+  if (grand && gap('tower') && (!blocked || !state.realmIndex)) return advance();
   const stats = computeDerivedStats(state);
   const pct = (ratio: number) => Math.round((ratio - 1) * 1000) / 10;
   const candidates: { score: number; action: BottleneckDiagnosis }[] = [];
@@ -93,6 +104,12 @@ export function diagnosePrimaryBottleneck(state: GameState, context?: Bottleneck
       const cap = enhanceCapFor(weapon, state);
       const target = nextEnhanceMilestone(level, cap);
       if (level >= cap && weapon.stars < 5) {
+        if (grand && !grandIdleEssencePerMin(state, state.bestTowerWave)) {
+          if (gap('qi')) return { kind: 'meridian_node', focusResource: 'qi', shortfall: gap('qi'), expectedGainPct: null,
+            system: 'meridian', anchor: 'dantian', headline: '吐纳蓄力', tone: 'jade',
+            causeAction: '距下一次突破还差 ' + gap('qi') + ' 灵气，先打坐吐纳。' };
+          return advance();
+        }
         const credit = (book.legacyStars?.[weapon.species] ?? 0) > 0;
         const price = credit ? { essence: 0, stones: 0 } : trainingPrice24('star', weapon.stars + 1);
         const essence = Math.max(0, price.essence - state.relicEssence);
@@ -102,7 +119,7 @@ export function diagnosePrimaryBottleneck(state: GameState, context?: Bottleneck
         // Never presume consent to sacrifice a named weapon for a discounted upgrade.
         const spare = essence && (state.ownedRelics.some(id => canDissolveRelic(state, id)) ||
           book.items.some(o => o.source.startsWith('smith:plain:') && applyGrowth(state, { kind: 'reclaim', objectId: o.id }).ok));
-        const route = spare ? '可在铸剑炉炼魄' : state.bestTowerWave ? '可在已通关层巡守' : '先过塔首层开启巡守';
+        const route = spare ? '可在铸剑炉炼魄' : grand ? '可挂机炼魄' : state.bestTowerWave ? '可在已通关层巡守' : '先过塔首层开启巡守';
         return { kind: 'weapon_star_cap', focusResource: 'relicEssence', shortfall: essence, expectedGainPct: gain,
           system: !essence ? 'gear' : spare ? 'forge' : 'combat', anchor: !essence ? 'gear-enhance' : spare ? 'forge-trial' : 'tower-enter',
           headline: '主兵升星破限', tone: essence ? 'jade' : 'gold',
@@ -188,5 +205,5 @@ export function diagnosePrimaryBottleneck(state: GameState, context?: Bottleneck
       headline: '专精大道破壁', causeAction: `${dao.detail.title}条件已齐，立即升阶解锁新能力。` },
     (blocked ? 80 : 40) + dao.tier);
   }
-  return candidates.sort((a, b) => b.score - a.score)[0]?.action ?? null;
+  return candidates.sort((a, b) => b.score - a.score)[0]?.action ?? (grand && gap('tower') ? advance() : null);
 }

@@ -1,3 +1,16 @@
+import { rankGateWave, subStageGains } from '../data/heartDemon';
+import { GRAND_DOMAINS, grandMigrationWeaponFloor, grandDomainIndex, isEligibleForOldDomainBossAwe } from '../data/grandTower';
+import { GRAND_ABYSS_START, GRAND_ABYSS_BAND_SIZE, MORTAL_GRAND_CAP, OLD_DOMAIN_BOSS_AWE_MULT,
+  STAGES_PER_DOMAIN, toGrandStageRef } from '../data/grandTowerContract';
+import { grandAbyssMultiplier } from '../data/abyss';
+import { grandStageBudget } from './towerProgress';
+import { enhanceMultiplierFor } from './natalCraft/growth/training';
+import { originalStarMultiplier } from './natalCraft/growth/battle';
+import { readLifetime } from './natalCraft/lifetime/core';
+import { towerWeaponOffer } from './curatedPickEngine';
+import { cashOutDemonPoolPatch, settleDemonStageClearPatch, type DemonClear } from './heartDemonEngine';
+import { accrueIdleChestPatch, claimIdleChestPatch } from './idleChestEngine';
+import { clarityFactor } from './resourceDisclosure';
 import { LAST_RANK_SEAL, passage, passed, RETRY_BUDGET, waitAtDoor } from './towerPassage';
 import { autoSetup } from './towerFusion';
 import { ARENA_HZ, ARENA_LIMIT } from './towerInk';
@@ -6,7 +19,7 @@ import { awardOrigin23, collectWithOrigin } from './battleRewards/origin23';
 import { excludedTowerRelics } from './battleRewards/tower';
 import { towerFinds } from './chronicle/livesCarry';
 import { makeLog } from '../utils/gameLog';
-import { ABYSS_START } from '../data/abyss';
+import { ABYSS_START, ABYSS_BAND_SIZE } from '../data/abyss';
 import { collectSpiritFire } from './alchemyEngine';
 import { creditDaoEssence } from './lawEngine';
 import { gateLoot, materialRates } from './resourceDisclosure';
@@ -34,6 +47,10 @@ export function followImprint(state: Pick<GameState, 'bestTowerWave' | 'imprinte
 }
 
 export function towerAutoRates(state: GameState, sides = 0) {
+  if (state.grandTowerScale === 600) {
+    const rates = materialRates(state, state.bestTowerWave, sides, false);
+    return { ...rates, stones: rates.stones * clarityFactor(state) };
+  }
   const enabled = state.towerAuto.enabled && state.unlockedSystems.includes('combat');
   return materialRates(state, enabled ? state.bestTowerWave : 0, sides, false);
 }
@@ -60,6 +77,7 @@ export function followManualTowerClear(auto: TowerAutoState, wave: number, world
 }
 
 export function towerProbe(state: GameState, stats: DerivedStats, wave: number) {
+  if (state.grandTowerScale === 600) return grandProbe(state, stats, wave);
   const segment = getTowerSegment(wave);
   const boss = isBoss(wave);
   if (state.towerInk.started && wave > LAST_RANK_SEAL) {
@@ -90,8 +108,15 @@ export function towerProbe(state: GameState, stats: DerivedStats, wave: number) 
 }
 
 export function advanceTowerAuto(state: GameState, seconds: number, stats: DerivedStats, sides = 0, treasure = false,
-  holdFrontier = false): Partial<GameState> {
+  holdFrontier = false, online = true): Partial<GameState> {
   const auto = state.towerAuto;
+  if (state.grandTowerScale === 600) {
+    if (!(seconds > 0) || !Number.isFinite(seconds)) return {};
+    const rates = materialRates(state, state.bestTowerWave, 0, false);
+    const accrued = accrueIdleChestPatch(state, seconds, rates.stones, rates.essence, online);
+    return { ...accrued, ...claimIdleChestPatch({ ...state, ...accrued }, true),
+      towerAuto: { ...auto, ...clearBlock, mode: 'farm', currentWave: Math.max(1, state.bestTowerWave), progressSec: 0 } };
+  }
   let towerInk = state.towerInk;
   if (!auto.enabled || (state.bestTowerWave < 1 && towerInk.trusted !== 1) ||
       !state.unlockedSystems.includes('combat') || !Number.isFinite(seconds) || seconds < 0) return {};
@@ -192,8 +217,8 @@ export function advanceTowerAuto(state: GameState, seconds: number, stats: Deriv
 // A live battle pauses the frontier only. The chosen patrol keeps its own clock,
 // also when active tower climbing is disabled or the page went to sleep.
 export function advanceLivingTower(state: GameState, seconds: number, stats: DerivedStats,
-  sides = 0, treasure = false, paused = false): Partial<GameState> {
-  const climb = advanceTowerAuto(state, seconds, stats, sides, treasure, paused);
+  sides = 0, treasure = false, paused = false, online = true): Partial<GameState> {
+  const climb = advanceTowerAuto(state, seconds, stats, sides, treasure, paused, online);
   if (state.towerInk.suppression === null) return climb;
   const current = { ...state, ...climb };
   const patrol = advanceSuppression(current, seconds);
@@ -215,9 +240,14 @@ export function advanceLivingTower(state: GameState, seconds: number, stats: Der
 }
 
 export function towerRewardUpdate(state: GameState, wave: number): Partial<GameState> | null {
-  const payout = towerTreasurePayout(state.towerRewardWave, wave, state.ascensionCount > 0);
+  const payout = towerTreasurePayout(state.towerRewardWave, wave, state.ascensionCount > 0, state);
   if (!payout) return null;
-  const title = towerMilestoneAt(payout.through)?.title;
+  if (state.grandTowerScale === 600 && payout.essence) {
+    const loot = gateLoot(state, { daoEssence: payout.essence });
+    payout.essence = loot.daoEssence;
+    payout.stones += loot.stones;
+  }
+  const title = towerMilestoneAt(payout.through, state)?.title;
   const items = [
     payout.stones ? `灵石 +${payout.stones}` : '',
     payout.dew ? `凝露 +${payout.dew}` : '',
@@ -226,7 +256,7 @@ export function towerRewardUpdate(state: GameState, wave: number): Partial<GameS
   ].filter(Boolean);
   return {
     towerRewardWave: payout.through,
-    ...(wave >= 15 && !state.spiritFires.includes('lotus') ? collectSpiritFire(state, 'lotus') : {}),
+    ...(wave >= (state.grandTowerScale === 600 ? 150 : 15) && !state.spiritFires.includes('lotus') ? collectSpiritFire(state, 'lotus') : {}),
     spiritStones: state.spiritStones + payout.stones,
     timeDew: state.timeDew + payout.dew,
     daoEssence: creditDaoEssence(state.daoEssence, payout.essence),
@@ -236,4 +266,89 @@ export function towerRewardUpdate(state: GameState, wave: number): Partial<GameS
       ...state.logs,
     ].slice(0, 40),
   };
+}
+
+export function grandTowerWorldLimit(state: GameState) {
+  if (state.realmIndex < 11 || !state.ascensionCount) {
+    return Math.min(MORTAL_GRAND_CAP, (grandDomainIndex(state) + 1) * STAGES_PER_DOMAIN);
+  }
+  return state.immortalRank >= 5 ? Infinity : rankGateWave(state.immortalRank + 1, state);
+}
+
+// Diagnostic only. The reference loadout is fixed by the domain, never by
+// the inspected player's current gear. Nothing here can authorize a clear.
+function grandProbe(s: GameState, stats: DerivedStats, wave: number) {
+  const ref = toGrandStageRef(wave);
+  const domain = Math.min(ref.domain - 1, GRAND_DOMAINS.length);
+  const plan = GRAND_DOMAINS[domain];
+  const level = plan?.startLevel ?? 200;
+  const stars = GRAND_DOMAINS[domain - 1]?.stars ?? 1;
+  const reference = { grandTowerScale: 600 as const, realmIndex: plan?.realmIndex ?? 11,
+    domainSegment: plan?.domainSegment ?? 0, realmSubStage: 0 as const };
+  const entry = subStageGains(reference.realmIndex, 0, reference).martial *
+    enhanceMultiplierFor(level) * originalStarMultiplier(stars);
+  // Neutral sword benchmarks measured at 灵海 / 小周天 (10c §2).
+  const base = domain === 0 ? 54.675645608130914 : 132.171 * (domain === 1 ? 1.125 : 1);
+  const { required } = grandStageBudget(wave, base * entry);
+  const book = readLifetime(s);
+  const weapon = book.items.find(o => o.id === book.slots.weapon);
+  const lv = weapon?.enhance ?? 0;
+  const star = weapon?.stars ?? 1;
+  const floor = grandMigrationWeaponFloor(s, lv, star);
+  const legacy = subStageGains(s.realmIndex, s.realmSubStage).martial;
+  const martial = subStageGains(s.realmIndex, s.realmSubStage, s).martial;
+  const abyss = s.realmIndex === 11 ? grandAbyssMultiplier(GRAND_ABYSS_START + s.immortalRank * GRAND_ABYSS_BAND_SIZE) : 1;
+  const power = stats.swordDamage * stats.swordAttackSpeed * (1 + stats.critChance * (stats.critMultiplier - 1)) *
+    martial / legacy * enhanceMultiplierFor(floor.level) / enhanceMultiplierFor(lv) *
+    originalStarMultiplier(floor.stars) / originalStarMultiplier(star) * abyss *
+    (isEligibleForOldDomainBossAwe(s, wave) ? OLD_DOMAIN_BOSS_AWE_MULT : 1);
+  return { required, ratio: power / required, worldOpen: wave <= grandTowerWorldLimit(s),
+    kind: ref.isDomainBoss ? 'major_boss' : ref.isMiniBoss ? 'minor_boss' : 'normal' } as const;
+}
+
+// Adapt only the band coordinate for the existing immortal-source payout.
+// The real record remains a 601+ stage, never a converted rank or a free pass.
+function grandAbyssProgress(s: GameState, stage: number) {
+  if (stage < GRAND_ABYSS_START || stage <= s.abyssBestWave) return {};
+  const oldBand = (n: number) => n < GRAND_ABYSS_START ? 0 : ABYSS_START +
+    Math.floor((n - MORTAL_GRAND_CAP) / GRAND_ABYSS_BAND_SIZE) * ABYSS_BAND_SIZE;
+  const { immortalSource } = recordAbyssProgress({ ...s, abyssBestWave: oldBand(s.abyssBestWave) }, oldBand(stage));
+  return { abyssBestWave: stage, immortalSource };
+}
+
+// Supply the pre-clear state and any guaranteed battle loot together. Apply
+// once per manual win, before rendering a receipt or entering the next room.
+export function settleGrandTowerClearPatch(state: GameState, payload: DemonClear,
+  baseLoot: Partial<Pick<GameState, 'spiritStones' | 'relicEssence' | 'herbs'>> = {}): Partial<GameState> | null {
+  const { stage } = payload;
+  if (state.grandTowerScale !== 600 || !Number.isSafeInteger(stage) || stage < 1 ||
+      stage > state.bestTowerWave + 1 || stage > grandTowerWorldLimit(state)) return null;
+  const stones = baseLoot.spiritStones ?? state.spiritStones;
+  const essence = (baseLoot.relicEssence ?? state.relicEssence) - state.relicEssence;
+  const herbs = baseLoot.herbs ?? state.herbs;
+  const herb = Object.entries(herbs).reduce((sum, [id, qty]) => sum + qty - (state.herbs[id] ?? 0), 0);
+  if (stones < state.spiritStones || essence < 0 || herb < 0) return null;
+  const paid = gateLoot(state, { essence, herb }, stage);
+  const patch: Partial<GameState> = { spiritStones: stones + paid.stones,
+    ...(paid.essence && { relicEssence: state.relicEssence + paid.essence }), ...(paid.herb && { herbs }) };
+  const s = { ...state, ...patch };
+  function apply(delta: Partial<GameState> | null) {
+    Object.assign(s, delta);
+    Object.assign(patch, delta);
+  }
+  const clear = settleDemonStageClearPatch(s, payload);
+  if (clear.bestTowerWave === undefined) return null;
+  apply(clear);
+  if (stage > state.bestTowerWave) {
+    apply({ towerAuto: { ...s.towerAuto, ...clearBlock, mode: 'farm', currentWave: stage, progressSec: 0 } });
+    apply(grandAbyssProgress(s, stage));
+    apply(towerRewardUpdate(s, stage));
+    // Reuse the fixed two-weapon offer without changing its legacy trigger.
+    if (stage === 15) apply(towerWeaponOffer({ ...state, bestTowerWave: 2 }, { ...s, bestTowerWave: 3 }, 3));
+    if (stage === 65 && !s.unlockedSystems.includes('forge')) apply({ unlockedSystems: [...s.unlockedSystems, 'forge'] });
+    apply({ lifeManualTowerWave: Math.max(stage, s.lifeManualTowerWave),
+      towerManualFirstClears: s.towerManualFirstClears.includes(stage) ? s.towerManualFirstClears : [...s.towerManualFirstClears, stage] });
+  }
+  if (toGrandStageRef(stage).isDomainBoss) apply(cashOutDemonPoolPatch(s, 'domain_clear'));
+  return patch;
 }

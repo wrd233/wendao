@@ -1,7 +1,11 @@
+import { GRAND_DOMAINS } from '../data/grandTower';
+import { GRAND_ABYSS_BAND_SIZE, MORTAL_GRAND_CAP, grandDomShape, grandStageHpBudget, toGrandStageRef } from '../data/grandTowerContract';
+import { grandAbyssMultiplier } from '../data/abyss';
+import { enhanceMultiplierFor } from './natalCraft/growth/training';
 import { SPECIAL_TOWER_FLOORS, type SpecialTowerFloor, type TowerSegmentRule } from '../data/roguelike';
 import { ABYSS_BAND_SIZE, ABYSS_START } from '../data/abyss';
 import { SOFT_CAPS } from '../data/balance';
-import { ABYSS_TREASURE, TOWER_MILESTONES, type TowerMilestone } from '../data/towerMilestones';
+import { ABYSS_TREASURE, GRAND_TOWER_MILESTONES, TOWER_MILESTONES, type TowerMilestone } from '../data/towerMilestones';
 import type { GameState } from '../types/game';
 import { hyperbolic, softcap } from './mathCurves';
 
@@ -37,33 +41,44 @@ export function towerIncome(wave: number) {
 
 export const towerBossWeight = (wave: number) => wave % 10 === 0 ? 1.22 : 1;
 
-type TowerRecord = Pick<GameState, 'bestTowerWave' | 'abyssBestWave' | 'towerPeakWave'>;
+type Scale = Pick<GameState, 'grandTowerScale'>;
+type TowerRecord = Pick<GameState, 'bestTowerWave' | 'abyssBestWave' | 'towerPeakWave'> & Scale;
+const grand = (s?: Scale) => s?.grandTowerScale === 600;
+const milestones = (s?: Scale) => grand(s) ? GRAND_TOWER_MILESTONES : TOWER_MILESTONES;
 type TowerTreasures = TowerRecord & Pick<GameState, 'towerRewardWave'>;
 
 export function towerHistory(state: TowerRecord): number {
   return Math.max(state.towerPeakWave, state.abyssBestWave);
 }
 
-export function lastTowerMilestone(wave: number): number {
+export function lastTowerMilestone(wave: number, state?: Scale): number {
+  if (grand(state)) return wave > MORTAL_GRAND_CAP
+    ? MORTAL_GRAND_CAP + abyssTreasureCount(wave, state) * GRAND_ABYSS_BAND_SIZE
+    : GRAND_TOWER_MILESTONES.filter(m => m.wave <= wave).at(-1)?.wave ?? 0;
   if (wave <= LAST_MORTAL_MILESTONE) return Math.floor(wave / LAST_MILESTONE_INTERVAL) * LAST_MILESTONE_INTERVAL;
   return LAST_MORTAL_MILESTONE + abyssTreasureCount(wave) * ABYSS_BAND_SIZE;
 }
 
-function abyssTreasureCount(wave: number): number {
+function abyssTreasureCount(wave: number, state?: Scale): number {
+  if (grand(state)) return Math.max(0, Math.floor((wave - MORTAL_GRAND_CAP) / GRAND_ABYSS_BAND_SIZE));
   return Math.max(0, Math.floor((wave - LAST_MORTAL_MILESTONE) / ABYSS_BAND_SIZE));
 }
 
-export function towerMilestoneAt(wave: number): TowerMilestone | undefined {
+export function towerMilestoneAt(wave: number, state?: Scale): TowerMilestone | undefined {
+  if (grand(state)) return wave > MORTAL_GRAND_CAP && lastTowerMilestone(wave, state) === wave
+    ? { wave, ...ABYSS_TREASURE } : GRAND_TOWER_MILESTONES.find(m => m.wave === wave);
   if (!Number.isSafeInteger(wave) || wave < LAST_MILESTONE_INTERVAL || lastTowerMilestone(wave) !== wave) return;
   if (wave <= LAST_MORTAL_MILESTONE) return TOWER_MILESTONES[wave / LAST_MILESTONE_INTERVAL - 1];
   return { wave, ...ABYSS_TREASURE };
 }
 
 export function achievedTowerMilestone(state: TowerTreasures): number {
-  return Math.max(lastTowerMilestone(towerHistory(state)), lastTowerMilestone(state.towerRewardWave));
+  return Math.max(lastTowerMilestone(towerHistory(state), state), lastTowerMilestone(state.towerRewardWave, state));
 }
 
-export function nextTowerMilestone(achieved: number): TowerMilestone | undefined {
+export function nextTowerMilestone(achieved: number, state?: Scale): TowerMilestone | undefined {
+  if (grand(state)) return GRAND_TOWER_MILESTONES.find(m => m.wave > achieved) ??
+    towerMilestoneAt(lastTowerMilestone(achieved, state) + GRAND_ABYSS_BAND_SIZE, state);
   return towerMilestoneAt(lastTowerMilestone(achieved) + (achieved < LAST_MORTAL_MILESTONE ? LAST_MILESTONE_INTERVAL : ABYSS_BAND_SIZE));
 }
 
@@ -76,13 +91,14 @@ export function towerPressure(wave: number) {
 
 export function towerBenefits(state: TowerTreasures) {
   const peak = towerHistory(state);
-  const achieved = achievedTowerMilestone(state);
+  const through = achievedTowerMilestone(state);
+  const achieved = grand(state) ? GRAND_TOWER_MILESTONES.filter(m => m.wave <= through).at(-1)?.legacyId ?? 0 : through;
   const pressure = towerPressure(peak);
   const { threshold, exponent } = SOFT_CAPS.towerSeals;
-  const seals = softcap(abyssTreasureCount(achieved), threshold, exponent);
+  const seals = softcap(abyssTreasureCount(through, state), threshold, exponent);
   return {
-    peak, achieved, pressure,
-    qiRate: pressure.qi * (achieved >= 20 ? 1.05 : 1),
+    peak, achieved: through, pressure,
+    qiRate: (grand(state) ? 1.003 ** Math.min(state.bestTowerWave, MORTAL_GRAND_CAP) : pressure.qi) * (achieved >= 20 ? 1.05 : 1),
     spiritRate: pressure.spirit * (achieved >= 60 ? 1.08 : 1),
     farmRate: pressure.farm * (achieved >= 40 ? 1.08 : 1),
     offlineRate: pressure.offline * (achieved >= 80 ? 1.06 : 1) * (achieved >= 100 ? 1.04 : 1)
@@ -95,16 +111,16 @@ export function towerBenefits(state: TowerTreasures) {
   };
 }
 
-export function towerTreasurePayout(paid: number, wave: number, ascended: boolean) {
-  const through = lastTowerMilestone(wave);
+export function towerTreasurePayout(paid: number, wave: number, ascended: boolean, state?: Scale) {
+  const through = lastTowerMilestone(wave, state);
   if (through <= paid) return null;
-  const seals = abyssTreasureCount(through) - abyssTreasureCount(paid);
+  const seals = abyssTreasureCount(through, state) - abyssTreasureCount(paid, state);
   const total = {
     through, stones: 0, dew: 0, essence: seals * ABYSS_TREASURE.essence,
     source: ascended ? seals * ABYSS_TREASURE.source : 0,
     count: seals,
   };
-  for (const reward of TOWER_MILESTONES) {
+  for (const reward of milestones(state)) {
     if (reward.wave <= paid || reward.wave > through) continue;
     total.stones += reward.stones ?? 0;
     total.dew += reward.dew ?? 0;
@@ -117,13 +133,31 @@ export function towerTreasurePayout(paid: number, wave: number, ascended: boolea
 export const FIRST_TOWER_CHRONICLE = 50;
 const MORTAL_CHRONICLES = (LAST_MORTAL_MILESTONE - FIRST_TOWER_CHRONICLE) / LAST_MILESTONE_INTERVAL + 1;
 
-export function towerChronicleCount(wave: number): number {
+export function towerChronicleCount(wave: number, state?: Scale): number {
+  if (grand(state)) return GRAND_TOWER_MILESTONES.filter(m => m.legacyId >= FIRST_TOWER_CHRONICLE && m.wave <= wave).length +
+    abyssTreasureCount(wave, state);
   const mortalEntries = Math.max(0, (Math.min(LAST_MORTAL_MILESTONE, lastTowerMilestone(wave)) - FIRST_TOWER_CHRONICLE)
     / LAST_MILESTONE_INTERVAL + 1);
   return mortalEntries + abyssTreasureCount(wave);
 }
 
-export function towerChronicleWave(index: number): number {
+export function towerChronicleWave(index: number, state?: Scale): number {
+  if (grand(state)) return GRAND_TOWER_MILESTONES.filter(m => m.legacyId >= FIRST_TOWER_CHRONICLE)[index]?.wave ??
+    MORTAL_GRAND_CAP + (index - MORTAL_CHRONICLES + 1) * GRAND_ABYSS_BAND_SIZE;
   if (index < MORTAL_CHRONICLES) return FIRST_TOWER_CHRONICLE + index * LAST_MILESTONE_INTERVAL;
   return LAST_MORTAL_MILESTONE + (index - MORTAL_CHRONICLES + 1) * ABYSS_BAND_SIZE;
+}
+
+export function grandStageBudget(stage: number, entryDps: number) {
+  const { domain, slot, abyss } = toGrandStageRef(stage);
+  const plan = GRAND_DOMAINS[domain - 1];
+  let shape = grandDomShape(slot);
+  if (plan && domain >= 6 && slot > 36) {
+    const start = grandDomShape(36);
+    const ratio = enhanceMultiplierFor(plan.endLevel) / enhanceMultiplierFor(plan.startLevel);
+    const t = Math.log(grandDomShape(Math.min(slot, 49)) / start) / Math.log(grandDomShape(49) / start);
+    shape = start * ratio ** t * (slot === 50 ? grandDomShape(50) / grandDomShape(49) : 1);
+  }
+  const required = entryDps / 1.65 * shape * (abyss ? grandAbyssMultiplier(stage) : 1);
+  return { required, hp: required * grandStageHpBudget(slot) };
 }

@@ -1,3 +1,5 @@
+import { migrateLegacyFloorToGrandStage } from './grandTower';
+
 export interface TowerMilestone {
   wave: number;
   title: string;
@@ -28,3 +30,7 @@ export const TOWER_MILESTONES: readonly TowerMilestone[] = [
 export const ABYSS_TREASURE = {
   title: '深渊仙印', boon: '持续累加离线加成，过了软上限依然增长', essence: 900, source: 24,
 } as const;
+
+// The old wave is the permanent privilege identity, independent of the new trigger.
+export const GRAND_TOWER_MILESTONES = TOWER_MILESTONES.map(m =>
+  ({ ...m, legacyId: m.wave, wave: migrateLegacyFloorToGrandStage(m.wave) }));

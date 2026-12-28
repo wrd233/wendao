@@ -1,4 +1,5 @@
-import type { RealmConfig, SystemId } from '../types/game';
+import { grandCultivationBarView, grandDomainIndex, grandRealmSpec, GRAND_DOMAINS } from './grandTower';
+import type { RealmConfig, GameState, SystemId } from '../types/game';
 
 export const GOLDEN_CORE_REALM_INDEX = 4;
 export const VOID_REALM_INDEX = 8;
@@ -79,8 +80,25 @@ export const REALMS: RealmConfig[] = [
 ];
 
 export const realmStonePrice = (index: number) => index === IMMORTAL_REALM_INDEX ? 1_620_000 : REALMS[index].breakthroughReq.spiritStones ?? 0;
-export const realmSpiritReference = (index: number) => REALMS[index].spiritCapBonus + 30;
+export const realmSpiritReference = (index: number, state?: GameState) => state?.grandTowerScale === 600 && index > 0 && index < 11
+  ? grandRealmSpec(grandDomainIndex(state)).spiritMin : REALMS[index].spiritCapBonus + 30;
 
 export function getRealmByIndex(index: number): RealmConfig {
   return REALMS[Math.max(0, Math.min(index, REALMS.length - 1))];
+}
+
+export function realmForState(state: GameState): RealmConfig {
+  const old = getRealmByIndex(state.realmIndex);
+  if (state.grandTowerScale !== 600) return old;
+  const { cap, cultivationMultiplier } = grandCultivationBarView(state);
+  const { Q, spiritMin, minTowerWave, spiritStones } = grandRealmSpec(grandDomainIndex(state));
+  const breakthroughReq = state.realmIndex === 0 ? gate(360, 0, 10, 0)
+    : gate(Q, spiritMin, minTowerWave, spiritStones, state.realmIndex === 1 ? { requireSmallCycle: true } : {});
+  return { ...old, qiCap: cap, cultivationMultiplier, breakthroughReq };
+}
+
+export function nextGrandRealm(state: GameState) {
+  const d = state.realmIndex === 0 ? 0 : grandDomainIndex(state) + 1;
+  const next = GRAND_DOMAINS[d];
+  return { realmIndex: next?.realmIndex ?? IMMORTAL_REALM_INDEX, domainSegment: next?.domainSegment ?? 0 };
 }

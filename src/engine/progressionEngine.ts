@@ -1,3 +1,9 @@
+import { computeAttributeBasis } from './attributeEngine';
+import { evaluateGameCave } from './caveGrid';
+import { ATTRIBUTE_BASE } from '../data/attributes';
+import { RETREAT_INTENTS } from '../data/balance';
+import { canSetRetreatIntent } from './sinkEngine';
+import { towerBenefits } from './towerProgress';
 import { Math_floor, Math_max, Math_min, Math_sqrt } from '../data/natalCraft/builtinRules';
 import { K_activeDestinyId, K_activeSchoolId, K_bestTowerWave, K_bodyTemperExp, K_breakthroughReq, K_bridgeEffect, K_companion23, K_deductionPoints, K_deductionPointsEarned, K_equippedRelics, K_equippedTechniques, K_includes, K_length, K_lightning, K_realmIndex, K_spirit, K_spiritStones, K_targetRealmIndex, K_tribulation, K_unlockCostStones, K_unlockedTechniques } from '../data/natalCraft/compactKeys';
 import {finishRite23} from './natalCraft/lifetime/rites';
@@ -5,13 +11,15 @@ import { activeSealRelease } from './daoLadderEngine';
 import { singularityActive } from '../data/singularities';
 import { DEDUCTION_SPIRIT_COST } from '../data/attributes';
 import { destinyBonuses, DESTINY_MAP } from '../data/destinies';
-import { getRealmByIndex } from '../data/realms';
+import { grandCultivationBarView, migrateLegacyFloorToGrandStage } from '../data/grandTower';
+import { getRealmByIndex, nextGrandRealm, realmForState } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { GameState, TechniqueConfig } from '../types/game';
 import { hasTalent } from './talentEngine';
 import { lawRules } from './lawEngine';
 import { legacyUnsealScale, phantomStage } from './phantomEngine';
-import { addUpToCap, softcap } from './mathCurves';
+import { subStageGains } from '../data/heartDemon';
+import { addUpToCap, hyperbolic, softcap } from './mathCurves';
 
 export const TIME_DEW_CAP = 120;
 export const DEW_SECONDS = 900;
@@ -21,7 +29,7 @@ export const RELIC_MAX_EXP = MAX_RELIC_LEVEL ** 2 * 25;
 
 export function canLearnTechnique(state: GameState, technique: TechniqueConfig): boolean {
   return !technique.treasureOnly && !state[K_unlockedTechniques][K_includes](technique.id) && state[K_realmIndex] >= (technique.minRealmIndex ?? 4) &&
-    state[K_bestTowerWave] >= (technique.unlockWave ?? 0) && state[K_spiritStones] >= technique[K_unlockCostStones];
+    state[K_bestTowerWave] >= (state.grandTowerScale === 600 ? migrateLegacyFloorToGrandStage(technique.unlockWave ?? 0) : technique.unlockWave ?? 0) && state[K_spiritStones] >= technique[K_unlockCostStones];
 }
 
 export function relicSpiritLevel(exp: number): number {
@@ -47,8 +55,8 @@ export function overflowTemper(qi: number, requirement: number, rate = 1) {
 }
 
 export function temperBody(state: GameState, fraction: InvestmentFraction) {
-  const spent = Math_max(0, state.qi - getRealmByIndex(state[K_realmIndex]).qiCap) * fraction;
-  return spent > 0 ? { qi: state.qi - spent, [K_bodyTemperExp]: state[K_bodyTemperExp] + overflowTemper(spent, getRealmByIndex(state[K_realmIndex])[K_breakthroughReq].qi) } : null;
+  const spent = Math_max(0, state.qi - realmForState(state).qiCap) * fraction;
+  return spent > 0 ? { qi: state.qi - spent, [K_bodyTemperExp]: state[K_bodyTemperExp] + overflowTemper(spent, realmForState(state)[K_breakthroughReq].qi) } : null;
 }
 
 export function myriadDeduce(state: GameState, fraction: InvestmentFraction) {
@@ -64,8 +72,36 @@ function producedQi(state: GameState, qiRate: number, seconds: number) {
   return growth ? (state.qi + qiRate / growth) * Math.expm1(growth * seconds) : qiRate * seconds;
 }
 
+// Replace the legacy cultivation and minor multipliers after attribute
+// assembly so the new rate does not also raise qiPower and compound itself.
+export function cultivationRate(state: GameState, derivedRate: number) {
+  if (state.grandTowerScale !== 600) return derivedRate;
+  if (state.realmIndex === 0) return derivedRate;
+  const realm = getRealmByIndex(state.realmIndex);
+  const old = (realm.cultivationMultiplier ?? 1) * subStageGains(state.realmIndex, state.realmSubStage).breath;
+  const { attributes: { qiPower }, modifiers } = computeAttributeBasis(state, evaluateGameCave(state));
+  // The legacy foundation flat bonus and realm multipliers also feed 灵力
+  // (including the laser stat). Leave only non-realm sources in that bridge.
+  let flat = 1.5;
+  let cycle = 0;
+  for (const mod of modifiers) {
+    if (mod.stat !== 'qiPerSec' || mod.bucket !== 'flat') continue;
+    flat += mod.value;
+    if (mod.id === 'cycle_breath') cycle = mod.value;
+  }
+  const legacy = qiPower.sources.reduce((sum, row) => row.label === realm.name ||
+    row.label === '境内修为' || row.label === '周天气海' ? sum + row.value : sum, 0);
+  const neutral = 1 + .22 * hyperbolic(Math.max(0, qiPower.value - ATTRIBUTE_BASE - legacy), 800);
+  const base = derivedRate / old * ((flat - cycle) / flat) * neutral / qiPower.effects.qiRateMultiplier;
+  return base * grandCultivationBarView(state).cultivationMultiplier *
+    (1 + .25 * hyperbolic(state.demonTribulationBonus ?? 0, .25));
+}
+
 export const meditationSeconds = (rate: number) => Math_max(6 / rate, 1.4);
-export const meditationGain = (state: GameState, rate: number) => producedQi(state, rate, meditationSeconds(rate));
+export const meditationGain = (state: GameState, rate: number) => {
+  const actual = cultivationRate(state, rate);
+  return producedQi(state, actual, meditationSeconds(actual));
+};
 
 export function dewBonus(state: GameState, rate: number, seconds: number) {
   return Math_min(Math_max(0, retreatQiAllowance(state) - state.retreatBonusQi),
@@ -73,11 +109,16 @@ export function dewBonus(state: GameState, rate: number, seconds: number) {
 }
 
 export function nextSecondQi(state: GameState, rate: number) {
-  return producedQi(state, rate, 1) + dewBonus(state, rate, 1);
+  const actual = cultivationRate(state, rate);
+  if (state.grandTowerScale !== 600) return producedQi(state, actual, 1) + dewBonus(state, actual, 1);
+  // Match the production loop: retreat affects practice, never the dew allowance.
+  const breakthrough = state.retreatIntent === 'breakthrough' || !canSetRetreatIntent(state, state.retreatIntent);
+  const practice = state.alchemy.batch && !state.alchemy.batch.autoWarm ? 1 : towerBenefits(state).offlineRate;
+  return producedQi(state, actual * (breakthrough ? RETREAT_INTENTS.breakthrough.qi : 1), practice) + dewBonus(state, actual, 1);
 }
 
 export function settleCultivation(state: GameState, qiRate: number, effectiveSec: number, conversion = 1) {
-  const cap = getRealmByIndex(state[K_realmIndex]).qiCap;
+  const cap = realmForState(state).qiCap;
   const production = producedQi(state, qiRate, effectiveSec);
   const excess = Math_max(0, production - Math_max(0, cap - state.qi));
   const dewCost = Math_max(800, cap * .55, qiRate * 1200);
@@ -88,16 +129,18 @@ export function settleCultivation(state: GameState, qiRate: number, effectiveSec
 }
 
 export function breakthroughReserve(state: GameState) {
-  const old = getRealmByIndex(state[K_realmIndex])[K_breakthroughReq].qi;
-  const cap = Math_floor(.20 * getRealmByIndex(state[K_realmIndex] + 1)[K_breakthroughReq].qi);
-  const balance = Math_max(0, state.qi - .65 * old);
+  const old = realmForState(state)[K_breakthroughReq].qi;
+  const cap = Math_floor(.20 * (state.grandTowerScale === 600
+    ? grandCultivationBarView({ ...state, ...nextGrandRealm(state), minorSubStage: 0 }).target
+    : getRealmByIndex(state[K_realmIndex] + 1)[K_breakthroughReq].qi));
+  const balance = Math_max(0, state.qi - (state.grandTowerScale === 600 ? old : .65 * old));
   return { ...finishRite23(state,state[K_tribulation]?.[K_companion23],!!state[K_tribulation]&&state[K_tribulation][K_targetRealmIndex]===state[K_realmIndex]+1&&state[K_tribulation].strike===(getRealmByIndex(state[K_realmIndex]+1)[K_tribulation]?.[K_lightning][K_length]??0)-1), qi: Math_min(balance, cap),
     [K_bodyTemperExp]: state[K_bodyTemperExp] + overflowTemper(Math_max(0, balance - cap), old),
     retreatBonusQi: 0 };
 }
 
 export function retreatQiAllowance(state: GameState) {
-  const q = getRealmByIndex(state[K_realmIndex])[K_breakthroughReq].qi;
+  const q = realmForState(state)[K_breakthroughReq].qi;
   return q * (state[K_realmIndex] < 2 ? .15 : [3, 4, 5, 7, 8, 9, 10][K_includes](state[K_realmIndex]) ? .62 : .60);
 }
 

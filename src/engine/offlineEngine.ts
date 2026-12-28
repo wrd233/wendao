@@ -1,3 +1,4 @@
+import { cultivationRate } from './progressionEngine';
 import { sideStoneCap, sweepEconomy, gateLoot, towerHerbDropUnlocked, isResourceSinkUnlocked, convertBlockedLootToStones } from './resourceDisclosure';
 import { elapseLives } from './chronicle/livesClock';
 import { markSignatures } from './chronicle/livesCarry';
@@ -23,7 +24,7 @@ import { BAZAAR_FREE_REROLLS, BAZAAR_REFRESH_RESET_SEC } from '../data/bazaar';
 import { OFFLINE_BASE_HOURS, OFFLINE_EXTENSION_HOURS, OFFLINE_ECONOMY, RETREAT_INTENTS } from '../data/balance';
 import { destinyBonuses } from '../data/destinies';
 import { LONGEVITY_CHEST_INTERVAL_SEC, longevityChestContents } from '../data/longevity';
-import { REALMS, realmSpiritReference } from '../data/realms';
+import { REALMS, realmForState, realmSpiritReference } from '../data/realms';
 import { towerBenefits } from './towerProgress';
 import { HERB_MAP, towerHerbs } from '../data/herbs';
 import { RELICS } from '../data/relicsAndTechniques';
@@ -72,7 +73,7 @@ export function redeemLongevityChests(state: GameState, all = false, focus: Ches
     const available = longevityChests[index];
     if (!available) continue;
     const count = all ? available : 1;
-    const contents = longevityChestContents(index, state);
+    const contents = longevityChestContents(index, state.grandTowerScale === 600 ? { ...state, bestTowerWave: 0 } : state);
     if (count === available) delete longevityChests[index];
     else longevityChests[index] = available - count;
     rewards.count += count;
@@ -151,7 +152,7 @@ type Production = Partial<GameState> & { lastHarvest?: string };
 const EPS = 1e-8;
 const count = (items: Record<string, number>) => Object.values(items).reduce((a, b) => a + b, 0);
 const increment = (items: Record<string, number>, id: string, n: number) => { items[id] = (items[id] ?? 0) + n; };
-const imprint = (s: GameState) => Math.min(s.imprintedSweepWave, s.bestTowerWave);
+const imprint = (s: GameState) => s.grandTowerScale === 600 ? 0 : Math.min(s.imprintedSweepWave, s.bestTowerWave);
 
 function report(state: GameState, elapsedSec: number, effectiveSec: number): Summary {
   const overflowSec = elapsedSec - effectiveSec;
@@ -160,7 +161,7 @@ function report(state: GameState, elapsedSec: number, effectiveSec: number): Sum
   const longevityChestProgressSec = accumulated % LONGEVITY_CHEST_INTERVAL_SEC;
   const intent = canSetRetreatIntent(state, state.retreatIntent) ? state.retreatIntent : 'breakthrough';
   return {
-    sweepBasisWave: Math.min(state.imprintedSweepWave, state.bestTowerWave),
+    sweepBasisWave: imprint(state),
     retreatIntentApplied: intent,
     spiritStonesBreakdown: { sweep: 0, towerAuto: 0, cave: 0, clones: 0, sect: 0 },
     relicEssenceGained: 0, bodyTemperGained: 0, towerAutoFromWave: state.bestTowerWave, towerAutoToWave: state.bestTowerWave,
@@ -176,7 +177,7 @@ function report(state: GameState, elapsedSec: number, effectiveSec: number): Sum
 // The tower decides if a floor can be cleared. We only ask when its next
 // reward may change the rates. Do not replay the whole night at the final rate.
 function frontier(s: GameState, stats: Stats, paused: boolean) {
-  if (paused || !s.towerAuto.enabled || !s.unlockedSystems.includes('combat') ||
+  if (s.grandTowerScale === 600 || paused || !s.towerAuto.enabled || !s.unlockedSystems.includes('combat') ||
       (!s.bestTowerWave && s.towerInk.trusted !== 1)) return Infinity;
   const wave = s.bestTowerWave + 1;
   const probe = towerProbe(s, stats, wave);
@@ -417,7 +418,7 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
     const privileges = alchemyPrivileges(s);
     const bounty = rules.offlineBounty;
     const patrol = s.towerInk.suppression;
-    const towerGrass = s.towerAuto.enabled && s.bestTowerWave && s.unlockedSystems.includes('combat') && towerHerbDropUnlocked(s, s.bestTowerWave)
+    const towerGrass = s.grandTowerScale !== 600 && s.towerAuto.enabled && s.bestTowerWave && s.unlockedSystems.includes('combat') && towerHerbDropUnlocked(s, s.bestTowerWave)
       ? (1 - s.towerAuto.bankedLoot.herbs) * 24 * OFFLINE_ECONOMY.farmSeconds : Infinity;
     const warm = enabled && s.alchemy.autoCraft && canAutoWarm(s.alchemy, fire) && s.alchemyBrewCount < 12 &&
       furnaceStock(PILL_MAP[s.alchemy.selectedRecipeId], s.herbs, privileges.saveHerb, undefined, privileges.deepMaterials).batches > 0 &&
@@ -430,13 +431,14 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
     const dt = Math.min(remaining, Math.max(EPS, boundary));
     const work = dt * rate;
     const practice = dt * (batch && !batch.autoWarm ? 1 : breath.tower.offlineRate);
-    const { opened, ...cultivation } = settleMeridianCultivation(s, breath.qiPerSec, practice,
-      current => breathing(current).qiPerSec, breakthrough);
+    const qiRate = cultivationRate(s, breath.qiPerSec);
+    const { opened, ...cultivation } = settleMeridianCultivation(s, qiRate, practice,
+      current => cultivationRate(current, breathing(current).qiPerSec), breakthrough);
     summary.openedMeridians.push(...opened.map(node => node.name));
-    const dewQi = dewBonus(s, breath.qiPerSec, dt);
+    const dewQi = dewBonus(s, qiRate, dt);
     const grown = cultivation.qi + dewQi;
-    const realm = REALMS[s.realmIndex];
-    const excess = s.realmIndex >= 2 ? Math.max(0, grown - Math.max(s.qi, realm.qiCap)) : 0;
+    const realm = realmForState(s);
+    const excess = s.grandTowerScale === 600 || s.realmIndex >= 2 ? Math.max(0, grown - Math.max(s.qi, realm.qiCap)) : 0;
     const old = clock.temperRealm === s.realmIndex ? clock.temperQi ?? 0 : 0;
     const convert = (amount: number) => overflowTemper(amount, realm.breakthroughReq.qi,
       breakthrough ? RETREAT_INTENTS.breakthrough.conversion : 1);
@@ -448,7 +450,7 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
       alchemy: s.alchemy, spirit: s.spirit, herbs: s.herbs, pills: s.pills,
       learnedRecipes: s.learnedRecipes, discoveredCodex: s.discoveredCodex,
     }, {
-      enabled, autoGuard: guard, seconds: work, spiritRate: stats.spiritPerSec, spiritReference: realmSpiritReference(s.realmIndex),
+      enabled, autoGuard: guard, seconds: work, spiritRate: stats.spiritPerSec, spiritReference: realmSpiritReference(s.realmIndex, s),
       heatRelief: stats.suppressionHeatRelief, quality: stats.alchemyQualityBonus, cave, speed: stats.furnaceSpeed,
       autoWarmRate: warmRate, spiritFire: fire, bonusPills: destinyBonuses(s)?.bonusPills, privileges,
     }, furnaceRoll);
@@ -505,7 +507,7 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
     if (guard && !s.alchemy.entrusted) {
       for (const [id, n] of Object.entries(arrivals)) { increment(deliveries, id, n); delete arrivals[id]; }
     } else receive(arrivals);
-    const tower = advanceLivingTower(s, dt, stats, sides, treasure, paused);
+    const tower = advanceLivingTower(s, dt, stats, sides, treasure, paused, online);
     summary.spiritStonesBreakdown.towerAuto += (tower.spiritStones ?? s.spiritStones) - s.spiritStones;
     if (tower.herbs) {
       for (const [id, qty] of Object.entries(tower.herbs)) {
@@ -536,7 +538,7 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
   clock.breath = watch;
   // Before the market opens the guardian share joins ordinary stone income.
   // Pay only newly crossed thresholds, including across reloads and foreground ticks.
-  if (!isResourceSinkUnlocked(before, 'immortalSeekTokens')) {
+  if (before.grandTowerScale !== 600 && !isResourceSinkUnlocked(before, 'immortalSeekTokens')) {
     const span = OFFLINE_ECONOMY.referenceSeconds;
     const due = (seconds: number) => Math.floor(seconds / span) * offlineGuardianYield(before, span).tokens +
       offlineGuardianYield(before, seconds % span).tokens;

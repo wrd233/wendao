@@ -31,7 +31,7 @@ export type GrowthCommand =
  | {kind:'wash';objectId:string;boosted:boolean|'immortal'}
  | {kind:'inscribe';objectId:string;tier:'silver'|'violet'|'karmic';payment:'stones'|'karma'}
 export interface GrowthReceipt {action:GrowthCommand['kind'];target:string|null;species:string;cost:{stones:number;essence:number;spirit?:number;reforgeStones?:number;karma?:number;fragments?:number;herbs:Record<string,number>};
- steps26?:TargetStep26[];channel26?:{goal:string;before:number;after:number};
+ critJump?:0|1|2;steps26?:TargetStep26[];channel26?:{goal:string;before:number;after:number};
  aspect27?:1|2;trait?:string;source?:string;serial?:number;forfeited?:Original23;essenceReturned?:number;retainWhenCreditUnrepresentable?:true;before?:number;after?:number}
 export type GrowthResult26={ok:true;patch:Partial<GameState>;receipt:GrowthReceipt}|{ok:false;reason:string}
 type Result=GrowthResult26
@@ -115,10 +115,15 @@ export function originalGrade(o:Pick<Original23,'species'|'quality'>){
  const source=RELIC_MAP[o.species]?.rarity
  return ({rare:0,epic:1,mythic:2}[source]??0)+(o.quality??0)
 }
+export const enhancementJump = (roll:number):0|1|2 => roll < .015 ? 2 : roll < .10 ? 1 : 0
+
 export function applyGrowth(s:GameState,cmd:GrowthCommand):Result {
+ return growStep(s,cmd)
+}
+function growStep(s:GameState,cmd:GrowthCommand,target=MAX_ENHANCE_LEVEL):Result {
  if(!cmd||typeof cmd!=='object')return reject('invalid-command')
  if(s.pendingDestinyChoices.length||s.tribulation||s.refiningTrial||s.ascensionTrial||s.tribulationResult||s.refiningResult||s.ascensionResult)return reject('rite-in-progress')
- if(cmd.kind==='train-to')return trainTo26(s,cmd,applyGrowth)
+ if(cmd.kind==='train-to')return trainTo26(s,cmd,growStep)
  const b=readLifetime(s)
  if(cmd.kind==='smith')return getSmith(s,b,cmd)
  const o=resolveOriginal(b,cmd.objectId)
@@ -234,8 +239,18 @@ export function applyGrowth(s:GameState,cmd:GrowthCommand):Result {
   if(b.focus?.[d.species]===d.id)delete b.focus[d.species]
  }
  if(!wallet(s,cost))return reject('materials')
+ // The V21 trail records just the paid step. The receipt also shows any free levels.
+ const paidLevel=value
+ if(cmd.kind==='enhance'&&s.grandTowerScale===600){
+  const f=currentSmith(s,b)
+  if(f.n>=1_000_000_000)return reject('smith-limit')
+  const jump=enhancementJump(hashFurnace(f.seed,f.n+1,'enhance:'+o.id)/4294967296)
+  b.smith={...f,n:f.n+1}
+  value=Math.min(value+jump,enhanceCapFor(o,s),target)
+  r.critJump=(value-paidLevel) as 0|1|2
+ }
  r.before=o[field]??0;r.after=value;o[field]=value
- if(!cmd.kind.startsWith('allocate-'))noteTrail28(o,s,'trained',[cmd.kind,r.before,value].join(':'))
+ if(!cmd.kind.startsWith('allocate-'))noteTrail28(o,s,'trained',[cmd.kind,r.before,paidLevel].join(':'))
  return {ok:true,patch:{...projectLifetime(s,b),...paid(s,cost),...extra},receipt:r}
 }
 export function catalogueFit(){
