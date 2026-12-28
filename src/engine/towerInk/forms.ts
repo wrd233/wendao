@@ -19,7 +19,7 @@ export function nextMove(s: ArenaState) {
   const move = BATTLE_MOVES[form === '周天' ? '星轨' : form][stance]
   const n = move.parts[K_length]
   const [beat, kind, percent, poise] = move.parts[s.nextPart % n]
-  const at = Math_ceil((20 * Math_floor(s.nextPart / n) + beat) * 1200 / frequency)
+  const at = (s.beatOrigin ?? 0) + Math_ceil((20 * Math_floor(s.nextPart / n) + beat) * 1200 / frequency)
   return { at, kind, percent, [K_poise]: poise, name: move.name }
 }
 
@@ -33,7 +33,7 @@ function prepare(s: ArenaState, kind: BattlePart, at: number) {
   s.windup = { at, kind, [K_origin]: origin, aim }
   if (kind === '去') s[K_sword] = { from: origin, tip }
   // prepare consumes aim before contact. Remember it only on this flight.
-  if (s.flow.waves > 1 && s.sword && p.aim && (kind === '去' || kind === '回')) Object.assign(s.sword, { aimed: true })
+  if ((s.flow.waves > 1 || !!s.setup.grandStage) && s.sword && p.aim && (kind === '去' || kind === '回')) Object.assign(s.sword, { aimed: true })
   if (kind === '回' && s[K_sword] && p.aim) {
     const start = s[K_sword].from
     s[K_sword].from = bounded(offset(start, toward(start, p.aim), Math_min(.72, distance(start, p.aim))))
@@ -46,7 +46,7 @@ function prepare(s: ArenaState, kind: BattlePart, at: number) {
 }
 
 const evolved = (s: ArenaState) =>
-  s.setup.evolutionTier === 2 && s.setup.mechanisms !== undefined && s.flow.waves > 1
+  s.setup.evolutionTier === 2 && s.setup.mechanisms !== undefined && (s.flow.waves > 1 || !!s.setup.grandStage)
 
 function sword(s: ArenaState, live: ArenaEnemy[], kind: '去' | '回') {
   if (!s[K_sword]) return []
@@ -55,7 +55,7 @@ function sword(s: ArenaState, live: ArenaEnemy[], kind: '去' | '回') {
   let line = nearest(from, live)[K_filter](e => inLane(e, from, tip, .65, extra(e)))[K_slice](0, length)
   const back = kind === '回'
   let end = from
-  if (back && s.flow.waves > 1 && s.mode === 'auto' && !s.player.aim && !('aimed' in s.sword)
+  if (back && (s.flow.waves > 1 || !!s.setup.grandStage) && s.mode === 'auto' && !s.player.aim && !('aimed' in s.sword)
     && !line.length && live.length) {
     const base = toward(tip, from), span = Math_max(1, distance(tip, from))
     let best: ArenaEnemy | undefined
@@ -97,7 +97,7 @@ function sword(s: ArenaState, live: ArenaEnemy[], kind: '去' | '回') {
 function slash(s: ArenaState, close: ArenaEnemy[], kind: '劈' | '扫') {
   const p = s[K_player]
   const aim = s.windup?.aim ?? p[K_facing]
-  const reach = 3.2 + Math_max(0, (s[K_setup][K_formTraits]?.melee[K_radius] ?? 115) - 115) / 40
+  const reach = bladeReach(s)
   const near = close[K_filter](e => inRange(p, e, reach))
   if (!near[K_length] && close[K_length] && p[K_lastMove] !== s.tick && s.mode === V_manual) {
     cue(s, kind, p, close[0], .5)
@@ -186,8 +186,21 @@ function contacts(s: ArenaState, kind: BattlePart): Contact[] {
   }
 }
 
+const bladeReach = (s: ArenaState) => 3.2 + Math.max(0, (s.setup.formTraits?.melee.radius ?? 115) - 115) / 40
+
 export function playForm(s: ArenaState) {
   const { kind, at, percent, [K_poise]: poise } = nextMove(s)
+  if ((s.setup.grandStage || s.chainRun || s.setup.chainStacks !== undefined) && s.mode === 'auto' && (kind === '劈' || kind === '扫') && s.tick >= at - 30) {
+    const foe = nearest(s.player, active(s))[0]
+    if (!foe || !inRange(s.player, foe, bladeReach(s))) {
+      // Hold this beat until contact. Never catch up with a second swing on the next frame.
+      if (s.tick >= at) s.beatOrigin = (s.beatOrigin ?? 0) + 1
+      s.windup = undefined
+      return
+    }
+    if (s.windup) s.windup.aim = toward(s.player, foe)
+    else s.player.aim = point(foe)
+  }
   if (!s.windup && s.tick >= at - 30) prepare(s, kind, at)
   if (s.tick !== at) return
   const hits = contacts(s, kind)

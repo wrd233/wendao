@@ -766,34 +766,7 @@ export function stepGuardiansAndField(s: ArenaState) {
     }
   }
 
-  // 5. 推进地面拾取球（东方长凡星念光球）
-  if (s.pickups?.length) {
-    s.pickups = s.pickups.filter((orb) => {
-      if (orb.until <= s.tick) return false;
-      const distP = distance(p, orb);
-      // 自动磁吸
-      if (distP < 2.2) {
-        const u = toward(orb, p);
-        orb.x += u.x * 0.11;
-        orb.y += u.y * 0.11;
-      }
-      if (distP <= 0.65) {
-        gainCharge(s, 22 * orb.power);
-        const df = s.guardians?.find((g) => g.id === 'dongfang_changfan');
-        if (df && df.guLevel >= 10 && (s.blueShieldMax ?? 0) > 0) {
-          s.blueShield = Math_min(s.blueShieldMax!, (s.blueShield ?? 0) + s.blueShieldMax! * 0.20 * orb.power);
-        }
-        if (df && df.apertureCount >= 9) {
-          s.starBuffs ??= {};
-          s.starBuffs.orbHasteUntil = s.tick + 720;
-        }
-        for (const m of s.guardians ?? []) if (m.alive) m.energy = Math_min(100, m.energy + 18 * orb.power);
-        record(s, '星念', '拾取星念光球 · 怒气大涨');
-        return false;
-      }
-      return true;
-    });
-  }
+  gatherStarOrbs(s)
 
   // 6. 推进地面持续区域（神树治疗圈、龙卷风、魂渊黑洞、寒冰、星尘棋局、时停圈）
   if (s.zones?.length) {
@@ -1120,4 +1093,38 @@ export function guardianDamageMitigation(s: ArenaState): number {
   const xs = list.find((g) => g.alive && g.id === 'xing_su' && g.apertureCount >= 3);
   if (xs && s.tick <= 960) mult *= 0.70;
   return mult;
+}
+
+export function gatherStarOrbs(s: ArenaState) {
+  const p = s.player
+  // 5. 推进地面拾取球（东方长凡星念光球）
+  if (s.pickups?.length) {
+    s.pickups = s.pickups.filter((orb) => {
+      if (orb.kind === 'gold_drop' && s.daoState?.dao === 'market_tycoon') return true;
+      if (orb.until <= s.tick) return false;
+      const distP = distance(p, orb);
+      // 自动磁吸
+      if (distP < 2.2) {
+        const u = toward(orb, p);
+        orb.x += u.x * 0.11;
+        orb.y += u.y * 0.11;
+      }
+      if (distP <= 0.65) {
+        gainCharge(s, 22 * orb.power);
+        const df = s.guardians?.find((g) => g.id === 'dongfang_changfan');
+        if (df && df.guLevel >= 10 && (s.blueShieldMax ?? 0) > 0) {
+          s.blueShield = Math_min(s.blueShieldMax!, (s.blueShield ?? 0) + s.blueShieldMax! * 0.20 * orb.power);
+        }
+        if (df && df.apertureCount >= 9) {
+          s.starBuffs ??= {};
+          s.starBuffs.orbHasteUntil = s.tick + 720;
+        }
+        for (const m of s.guardians ?? []) if (m.alive) m.energy = Math_min(100, m.energy + 18 * orb.power);
+        record(s, '星念', '拾取星念光球 · 怒气大涨');
+        return false;
+      }
+      return true;
+    });
+  }
+
 }

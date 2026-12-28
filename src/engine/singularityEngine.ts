@@ -79,10 +79,10 @@ export function shallowDaoBonus(state: GameState): number {
   return Math.min(.10, steps * .015);
 }
 
-export function singularityMultiplier(state: GameState) {
+export function sealChannels(state: GameState) {
   const base = 1 + shallowDaoBonus(state);
   const [primary, ...others] = singularityContributions(state);
-  if (!primary) return base;
+  if (!primary) return { base, mastery: 0, secondary: 0 };
 
   // 首席按各道满阶归一，保留越境释能、旧权下界与同道加成。
   const cap = DAO_LADDER[primary.id].maxTier === 7 ? TWO_DAO_SCALE[7] : 1;
@@ -93,7 +93,12 @@ export function singularityMultiplier(state: GameState) {
   // 仅副席共享软上限，通才共鸣仍须实际装配两印。
   const resonance = state.lifeDoctrine === 'polymath' && others.length ? .15 : 0;
   const support = others.reduce((sum, entry) => sum + entry.points, resonance);
-  return base + mastery + .08 * hyperbolic(support, 2.5);
+  return { base, mastery, secondary: .08 * hyperbolic(support, 2.5) };
+}
+
+export function singularityMultiplier(state: GameState) {
+  const { base, mastery, secondary } = sealChannels(state);
+  return base + mastery + secondary;
 }
 
 const progressOf = (requirements: Requirement[]) =>

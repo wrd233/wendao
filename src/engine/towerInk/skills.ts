@@ -34,8 +34,8 @@ export function prepareQ(s: ArenaState, explicit = false) {
       break
     case '周天': {
       q.center = bounded(offset(origin, aim, 2))
-      const cycle = Math_floor((s.tick - 1) * s[K_config].frequency / 24000)
-      s[K_orbit] = { center: point(q.center), until: 12 * Math_ceil((cycle + 1) * 2000 / s[K_config].frequency) }
+      const cycle = Math_floor((s.tick - (s.beatOrigin ?? 0) - 1) * s[K_config].frequency / 24000)
+      s[K_orbit] = { center: point(q.center), until: (s.beatOrigin ?? 0) + 12 * Math_ceil((cycle + 1) * 2000 / s[K_config].frequency) }
       break
     }
   }

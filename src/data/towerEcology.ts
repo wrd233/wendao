@@ -449,3 +449,41 @@ export function fallbackArchetypeForRole(role: EnemyBaseRole, floor: number, ind
     : ['archer_spirit', 'shaman_lantern', 'laser_obelisk'];
   return pool[seed % pool.length];
 }
+
+// Each domain introduces a formation and a distinct duel. The same visual
+// identity follows the king into the arena, independently of the old atlas.
+interface GrandEcology {
+  name: string
+  king: TowerBossId
+  captain: string
+  formation: EnemyArchetypeId
+  elite: EnemyArchetypeId
+}
+export const GRAND_ECOLOGY: readonly GrandEcology[] = [
+  { name: '青林外域', king: 'python_king', captain: '青鳞先锋', formation: 'shield_guard', elite: 'wolf_stalker' },
+  { name: '灵雾古林', king: 'tiger_king', captain: '踏雾山君', formation: 'archer_spirit', elite: 'blink_assassin' },
+  { name: '赤岩鬼市', king: 'lantern_ape', captain: '引灯鬼差', formation: 'bomber_spider', elite: 'brood_mother' },
+  { name: '火狱熔窟', king: 'bone_furnace', captain: '熔炉狱卒', formation: 'bomber_spider', elite: 'juggernaut_ram' },
+  { name: '玄铁重甲', king: 'iron_general', captain: '玄甲校尉', formation: 'shield_guard', elite: 'juggernaut_ram' },
+  { name: '寒潭冰狱', king: 'mirage_immortal', captain: '寒潭夜叉', formation: 'laser_obelisk', elite: 'blink_assassin' },
+  { name: '九幽毒沼', king: 'nether_dragon', captain: '瘴气使', formation: 'bomber_spider', elite: 'brood_mother' },
+  { name: '净世琉璃', king: 'glaze_crow', captain: '碎玉仙使', formation: 'archer_spirit', elite: 'laser_obelisk' },
+  { name: '太古剑冢', king: 'iron_rhino', captain: '守冢剑傀', formation: 'shield_guard', elite: 'blink_assassin' },
+  { name: '九霄雷谷', king: 'tribulation_corpse', captain: '鸣雷使', formation: 'laser_obelisk', elite: 'juggernaut_ram' },
+  { name: '不动明王', king: 'immovable_king', captain: '金刚力士', formation: 'shield_guard', elite: 'brood_mother' },
+  { name: '天门登仙', king: 'ancient_emperor', captain: '守门天将', formation: 'archer_spirit', elite: 'blink_assassin' },
+]
+
+export function grandEcologyFor(ref: import('./grandTowerContract').GrandStageRef) {
+  const theme = GRAND_ECOLOGY[ref.domain - 1] ?? {
+    ...GRAND_ECOLOGY[11], name: '混沌深渊', king: 'abyss_lord' as const,
+  }
+  const spec = TOWER_BOSS_MAP[theme.king]
+  const captain = theme.captain + '·' + ['破军','贪狼','铁壁','七杀','伏虎','镇关','逐日','天枢','绝阵'][ref.slot / 5 - 1]
+  const rush = (ref.domain + Math.floor(ref.slot / 5)) % 2 ? 'swarm_mite' : 'wolf_stalker'
+  const arch = ref.role === 'formation' ? theme.formation : ref.role === 'elite' ? theme.elite : rush
+  const count = ref.role === 'blitz' ? 12 : ref.role === 'formation' ? 5 :
+    ref.role === 'elite' ? (arch === 'blink_assassin' ? 2 : 1) : ref.role === 'anomaly' ? 6 : 0
+  const title = ref.isDomainBoss ? spec.name : ref.isMiniBoss ? captain : ENEMY_ARCHETYPES[arch].name
+  return { theme, spec, arch, count, title }
+}
