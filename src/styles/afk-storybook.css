@@ -393,7 +393,7 @@ dialog.ink-dialog button.ui-action[data-tone='crimson']:not(:disabled) {
   border: 1.5px solid rgba(182, 162, 134, 0.35);
   border-radius: 10px;
   background: #3a3128;
-  color: #a99a85;
+  color: #c4b39b;
   text-shadow: none;
   box-shadow: none;
 }
@@ -404,7 +404,7 @@ dialog.ink-dialog .ink-action:disabled {
   border: 1.5px solid #bfa988 !important;
   border-radius: 10px;
   background: #ddd0b7 !important;
-  color: #7d6952 !important;
+  color: var(--sf-fg-muted) !important;
   text-shadow: none !important;
   box-shadow: none !important;
 }
@@ -930,7 +930,7 @@ dialog.ink-dialog .ui-info {
 .app-shell.v5-shell .ui-loot .ui-seal {
   border: 2px solid #ffd5b8;
   border-radius: 8px;
-  background: linear-gradient(180deg, #e84b3c, #b31f16);
+  background: linear-gradient(180deg, #bd392c, #a42017);
   color: #fff6e8;
   font: 800 1rem/1 var(--font-seal);
   box-shadow: 0 3px 0 #6b100b;
@@ -2110,7 +2110,7 @@ dialog.ink-dialog .daobody-res-chip strong {
 /* Fix 3: 存档与设置弹窗（SaveModal）全面适配暖宣纸高对比度 */
 dialog[data-sheet='shell:save'].ink-dialog {
   --jade-muted: #5d4630;
-  --jade-light: #186c4e;
+  --jade-light: var(--sf-accent-jade);
   --jade-gold: #3a1f06;
   --jade-edge: rgba(154, 106, 48, 0.34);
 }
@@ -2173,7 +2173,7 @@ dialog.ink-dialog .jade-save textarea {
 
 dialog.ink-dialog .jade-save input::placeholder,
 dialog.ink-dialog .jade-save textarea::placeholder {
-  color: #8c7358;
+  color: var(--sf-fg-muted);
 }
 
 /* Fix 4: 离线收益弹窗（OfflineBriefingModal）暗色山水头卡亮白字 + 暖纸推荐卡 + 居中按钮 + 清晰展开钮 */
@@ -2350,7 +2350,7 @@ dialog.ink-dialog strong.sb-rt-gold,
 .app-shell.v5-shell strong.sb-rt-gold { color: #723306 !important; }
 .sb-rt-gain,
 dialog.ink-dialog strong.sb-rt-gain,
-.app-shell.v5-shell strong.sb-rt-gain { color: #0a543d !important; }
+.app-shell.v5-shell strong.sb-rt-gain { color: #084632 !important; }
 .sb-rt-cost,
 dialog.ink-dialog strong.sb-rt-cost,
 .app-shell.v5-shell strong.sb-rt-cost { color: #8f2417 !important; }
@@ -3319,12 +3319,12 @@ dialog.ink-dialog .story-act-btn .story-act-pill.is-new {
 dialog.ink-dialog .story-act-btn:disabled {
   background: rgba(232, 218, 190, 0.58);
   border-color: rgba(168, 125, 65, 0.25);
-  color: #755f46;
+  color: var(--sf-fg-muted);
 }
 
 dialog.ink-dialog .story-act-btn:disabled .story-act-head span,
 dialog.ink-dialog .story-act-btn:disabled b {
-  color: #755f46;
+  color: var(--sf-fg-muted);
 }
 
 /* Fix D: 藏剑阁兵形三阶卡片绝不折叠裁切 */
@@ -3418,6 +3418,10 @@ dialog.ink-dialog .sheet-body .practice-note summary {
 
 /* 仙山经脉红点保持精致正圆，行动签防右缘溢出 */
 .app-shell.v5-shell .hub-landmark span.afk-red-dot {
+  top: auto;
+  bottom: 16px;
+  margin: 0;
+  letter-spacing: normal;
   width: 22px;
   min-width: 22px;
   height: 22px;

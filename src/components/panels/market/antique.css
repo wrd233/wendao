@@ -84,7 +84,7 @@
   transform: translateX(-50%); padding: .1em .5em; min-width: 3em; max-width: 112%;
   pointer-events: none; white-space: nowrap;
   background: radial-gradient(ellipse at center,#041e17 38%, #061610bf 63%,transparent 75%);
-  font: 700 clamp(1rem,2vw,1.65rem)/1.12 Georgia,var(--ad-serif);
+  font: 700 clamp(1rem,2vw,1.65rem)/1.12 var(--font-ui);
   color: #c1ffe4; text-shadow: 0 2px 3px black, 0 0 3px #02100e, 0 0 9px #57eebb;
 }
 .aq-rise[data-times=true] { color: #fff0a4; text-shadow: 0 2px 2px black, 0 0 4px #581d08, 0 0 9px #ef6723; }

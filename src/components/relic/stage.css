@@ -464,7 +464,7 @@
 .zz .horizon strong:before,
 .zz .horizon strong:after {
   content: '◇';
-  font: 12px serif;
+  font: 12px var(--font-ui);
   margin-inline: 8px;
   color: #a08e5d;
 }

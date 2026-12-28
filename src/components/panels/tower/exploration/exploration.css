@@ -1,7 +1,7 @@
 /* 画轴和书页分开：景里不铺列表，印记落在手边的册子里。 */
 .xe,.xe-book {
   --paper:#f0e5cd; --gilt:#f3d39d; --mist:#b1dfcf; --stroke:#c1a47461;
-  --script:"Kaiti SC","STKaiti","KaiTi",var(--font-display);
+  --script:var(--font-ui);
   font:500 1rem/1.65 var(--font-display);
   color:var(--paper); line-break:strict;
 }

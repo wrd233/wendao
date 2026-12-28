@@ -743,13 +743,13 @@ button.ui-action[data-tone='crimson']:not(:disabled) {
 .v5-shell .hub-mountain .peak-gear { left: 85%; top: 47%; }
 .v5-shell .hub-mountain .peak-workshop[data-hub-entry='forge'] { left: 16%; top: 63%; }
 .v5-shell .hub-mountain .peak-workshop[data-hub-entry='refining'] { left: 84%; top: 63%; }
-.v5-shell .hub-mountain .peak-workshop[data-hub-entry='annals'] { left: 50%; top: 20%; }
+.v5-shell .hub-mountain .peak-workshop[data-hub-entry='annals'] { left: 50%; top: max(20%, calc(178px + env(safe-area-inset-top))); }
 
 .v5-shell .hub-mountain .peak-workshop {
   padding: 5px 10px;
   border-radius: 5px;
   border: 1px solid rgba(235, 194, 110, 0.48);
-  background: linear-gradient(180deg, rgba(24, 32, 39, 0.92), rgba(12, 17, 23, 0.95));
+  background: var(--texture-lacquer-wood), linear-gradient(160deg, #493120, #1d120b);
   box-shadow: 0 2px 0 #060a0e, 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 

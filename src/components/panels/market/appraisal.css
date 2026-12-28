@@ -3,7 +3,7 @@ dialog.ad-stage {
   --ad-rice: #f3e7c9;
   --ad-gold: #fbd288;
   --ad-jade: #9de7cf;
-  --ad-serif: var(--font-display, 'STSong', 'Noto Serif CJK SC', serif);
+  --ad-serif: var(--font-ui);
   position: fixed; inset: 0; margin: 0; border: 0; padding: 0;
   width: 100vw; height: 100dvh; max-width: none; max-height: none;
   overflow: hidden; isolation: isolate; color: var(--ad-rice); background: #070f13;
@@ -105,8 +105,8 @@ dialog.ad-stage button:disabled { cursor: default; }
   white-space: nowrap;
 }
 .ad-abacus > span { text-align: center; }
-.ad-abacus b { font-size: clamp(1.6rem,3vw,2.6rem); font-weight: 600; font-family: Georgia, var(--ad-serif); }
-.ad-abacus i { color: #e6c88a; font: normal 1.9rem Georgia,serif; }
+.ad-abacus b { font-size: clamp(1.6rem,3vw,2.6rem); font-weight: 600; font-family: var(--font-ui); }
+.ad-abacus i { color: #e6c88a; font: normal 1.9rem var(--font-ui); }
 .ad-abacus small { font-size: .88rem; font-weight: 400; }
 .ad-base, .ad-eye { display: flex; align-items: baseline; justify-content: flex-end; gap: .6rem; }
 .ad-base { color: var(--ad-jade); }

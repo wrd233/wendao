@@ -48,7 +48,7 @@
 }
 @media (max-width: 44rem) {
   .app-shell[data-view=hub] > .quest-receipt {
-    top:calc(max(12px, env(safe-area-inset-top)) + 88px);
+    top:calc(max(12px, env(safe-area-inset-top)) + 114px);
   }
   .quest-receipt {
     top:calc(max(8px, env(safe-area-inset-top)) + 48px);

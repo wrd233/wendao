@@ -6,9 +6,9 @@
   padding: .65rem;
   width: 100%;
   resize: vertical;
-  background: #0d121a;
-  color: #ebe7d6;
-  font: .76rem ui-monospace, monospace;
+  background: var(--sf-bg-elevated);
+  color: var(--sf-fg);
+  font: .76rem var(--font-ui);
   overflow-wrap: anywhere;
 }
 .save-reset { padding-top: .7rem; border-top: 1px solid #e5b95c29; }
@@ -130,7 +130,7 @@
 .jade-text:enabled:hover,
 .jade-power header button:hover,
 .jade-modes button:hover,
-.jade-tabs button:enabled:hover { color: #ffe4b3; background-color: #d6aa5412; }
+.jade-tabs button:enabled:hover { color: var(--sf-title); background-color: var(--sf-bg-elevated); }
 
 /* Cloud seal. Moon to the right, with an opaque ink bed behind the title. */
 .jade-cloud { display: grid; gap: .95rem; align-content: start; grid-template-columns: minmax(0,1fr); }
@@ -232,7 +232,7 @@
 .jade-private .jade-actions { gap: 0; }
 .jade-private .jade-text + .jade-text { border-left: 1px solid var(--jade-edge); border-radius: 0; }
 .jade-handles { gap: 0; border-top: 1px solid var(--jade-edge); }
-.jade-handles button { font-size: .83rem; color: #c3d1ca; }
+.jade-handles button { font-size: .83rem; color: var(--sf-fg-secondary); }
 .jade-comparison {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
@@ -245,22 +245,23 @@
   background: #26473e47;
   font-variant-numeric: tabular-nums;
 }
-.jade-record h4 { color: #b1e5ce; font-size: .98rem; }
+.jade-record h4 { color: var(--sf-accent-jade); font-size: .98rem; }
 .jade-record strong {
   display: block;
   font: 600 1.15rem/1.4 var(--font-display);
   margin: .58rem 0 .4rem;
-  color: #f1ebd6;
+  color: var(--sf-title);
 }
 .jade-record:last-child { border-color: #d1ae6966; background: #513c203d; }
 .jade-record:last-child h4 { color: var(--jade-gold); }
-.jade-record p { color: #deebdd; }
-.jade-record small { display: block; margin-top: .45rem; color: #b7c2bc; font-size: .78rem; }
+.jade-record p { color: var(--sf-fg); }
+.jade-record small { display: block; margin-top: .45rem; color: var(--sf-fg-muted); font-size: .78rem; }
 
 /* Light, sound, and offline paper. */
 .jade-pane .ink-mixer { padding-bottom: .45rem; }
 .jade-pane .ink-mixer label { padding-block: 0; }
-.jade-pane .ink-tunings { margin-block: .4rem .32rem; }
+.jade-pane .ink-tunings { margin-block: .4rem .32rem; background: var(--sf-chip-bg); }
+.jade-pane .ink-tunings:has(> :last-child:nth-child(2)) { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .jade-power { border-bottom: 1px solid var(--jade-edge); margin-bottom: .5rem; }
 .jade-power header, .jade-pwa header {
   display: flex;
@@ -281,12 +282,12 @@
   gap: .5rem;
   margin-top: .42rem;
 }
-.jade-modes button { border: 1px solid var(--jade-edge); color: #d3dacf; border-radius: .42rem; }
+.jade-modes button { border: 1px solid var(--jade-edge); color: var(--sf-fg-secondary); border-radius: .42rem; }
 .jade-modes button[aria-pressed=true] {
-  color: #b5efd6;
-  border-color: #84c2a4b8;
-  background: linear-gradient(145deg, #38675e80, #28555155);
-  box-shadow: inset 0 0 0 2px #182427;
+  color: var(--sf-accent-jade);
+  border-color: var(--sf-accent-jade);
+  background: linear-gradient(145deg, #eef8dc, #c2e5cc);
+  box-shadow: var(--recessed-edge);
 }
 .jade-pwa { padding-top: .5rem; }
 .jade-pwa [data-pwa=status] { font-size: .84rem; color: var(--jade-light); }

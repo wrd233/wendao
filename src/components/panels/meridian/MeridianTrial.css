@@ -78,7 +78,7 @@
 .mtr-head h1 { font-size: 26px; letter-spacing: .14em; text-align: center; outline: none; }
 .mtr-head small { color: var(--mtr-gold); font-size: 15px; margin-right: 1em; }
 .mtr-head button { justify-self: start; font-size: 16px; letter-spacing: .09em; padding: 0 8px; color: var(--mtr-dim); }
-.mtr-head button span { font: 22px/1 serif; vertical-align: -.04em; }
+.mtr-head button span { font: 22px/1 var(--font-ui); vertical-align: -.04em; }
 .mtr-head button:last-child { justify-self: end; color: var(--mtr-gold); }
 .mtr-dialog h2 { font-size: clamp(24px, 3vw, 38px); line-height: 1.5; margin: 10px 0; letter-spacing: .1em; }
 .mtr-alert { color: #ffd4c1; text-align: center; background: #462220; padding: .5rem 1rem; }

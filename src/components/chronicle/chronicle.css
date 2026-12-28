@@ -3,7 +3,7 @@
   --cs-gold: #efd194;
   --cs-jade: #a3cebb;
   --cs-faint: #c9bea8;
-  --cs-script: "Kaiti SC", "STKaiti", "KaiTi", var(--font-display);
+  --cs-script: var(--font-ui);
   width: min(94vw, 54rem);
   height: min(89dvh, 40rem);
   max-height: 95dvh;

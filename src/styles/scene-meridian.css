@@ -110,7 +110,7 @@
   align-items:center;
   gap:3px;
   font-size:11.5px;
-  color:#8ea19b;
+  color:var(--sf-fg-muted);
 }
 .inner-stage-beads i {
   width:7px;

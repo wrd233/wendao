@@ -21,9 +21,9 @@
   --ink-text: #fff5e1;
   --ink-muted: #d6c5a8;
   --ink-soft: #efe2c8;
-  /* 全面废除暗底刺眼宋体正文：全站标题/对白/按钮统一饱满无衬线粗黑，宋体仅用于2字印章 */
+  /* 旧的 display 别名也使用正文无衬线，只有牌匾、境界、妖王与篆印显式取用 seal。 */
   --font-ui: "WendaoUI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-  --font-display: "WendaoUI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: var(--font-ui);
   --font-seal: "WendaoDisplay", "Noto Serif SC", "Songti SC", serif;
   --glow-gold: #ffd978;
   --glow-jade: #78e0c8;
