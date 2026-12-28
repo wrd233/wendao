@@ -272,8 +272,8 @@
   .vt-actions .vt-enter:enabled:hover { box-shadow:0 0 22px #f2d3914f; background:#f8de9f; }
 }
 @container vt-gate (max-width:680px) {
-  .vt-scape .vt-place { left:2%; top:7%; }
-  .vt-scape .vt-level { right:2%; top:7%; }
+  .vt-scape .vt-place { left:2%; top:max(44px, 7%); }
+  .vt-scape .vt-level { right:2%; top:max(44px, 7%); }
   .vt-scape .vt-shortcut,.vt-credit { bottom:28%; }
   .vt-scape .vt-shortcut { right:3%; }
   .vt-credit { left:3%; }
@@ -307,7 +307,7 @@
   .vt-foe strong { font-size:1.06rem; }
   .vt-scape .vt-place { gap:.35rem; }
   .vt-scape .vt-place strong { font-size:1.32rem; }
-  .vt-scape .vt-level,.vt-scape .vt-place { top:2%; }
+  .vt-scape .vt-level,.vt-scape .vt-place { top:max(42px, 2%); }
   .vt-story { gap:.3rem; }
 }
 @container vt-gate (max-height:425px) and (min-width:575px) {
