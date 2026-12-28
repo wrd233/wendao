@@ -114,7 +114,7 @@
 @keyframes vt-rotate { to { transform:rotate(360deg); } }
 .vt-scape { position:relative; height:100%; width:100%; min-width:0; }
 .vt-scape .vt-place,.vt-scape .vt-level {
-  position:absolute; top:12%; flex-direction:column; padding:.32rem;
+  position:absolute; top:max(44px, 13%); flex-direction:column; padding:.32rem;
   color:#ffe6b0; text-shadow:0 2px 8px #020e10,0 1px 26px #051113;
 }
 .vt-scape .vt-place { left:13%; gap:1rem; }
@@ -151,7 +151,7 @@
 }
 .vt-scape .vt-shortcut { right:7%; }
 .vt-credit { left:7%; }
-.vt-limit { position:absolute; top:12px; text-shadow:0 2px 4px #05131a; }
+.vt-limit { position:absolute; top:42px; font-size:.78rem; text-shadow:0 2px 4px #05131a; }
 .vt-discipline { width:min(93%,40rem); display:grid; gap:.56rem; }
 .vt-forms {
   display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(2px,1.8cqw,12px);

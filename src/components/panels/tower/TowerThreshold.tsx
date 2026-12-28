@@ -216,7 +216,7 @@ export function TowerThreshold(props: ThresholdProps) {
           <Wind size={17} aria-hidden="true" />快速扫过
         </button>}
       </div>
-      {grandScale && (
+      {grandScale && !show && (
         <div className="gt-threshold-dock">
           <HorizonBar />
           <HeartDemonBar onOpenBoxes={onOpenBoxes} />

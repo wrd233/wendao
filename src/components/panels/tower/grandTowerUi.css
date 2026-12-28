@@ -1,15 +1,15 @@
 /* V9 大盘 600 关 · 前方目标预告带、心魔刻度仪、无缝连闯落印、战报与秘匣手拆 */
 
-/* 塔前顶部战力与挂机产速居中胶囊条（不与左右 .vt-place / .vt-level 冲突） */
+/* 塔前顶部战力与挂机产速居中胶囊条（独立顶栏行，不与左右 .vt-place / .vt-level 冲突） */
 .gt-scape-top-pills {
   position: relative;
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
-  padding-top: 8px;
+  padding: 6px 10px 0;
   pointer-events: none;
 }
 
