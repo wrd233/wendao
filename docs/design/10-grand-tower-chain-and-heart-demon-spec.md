@@ -1,7 +1,7 @@
 # 10 · 锁妖塔大盘扩容、无缝连闯、心魔劫煞与破境爆发总纲
 
 > **状态**：主创已定稿（2026-12-28）  
-> **配套材料与调研**：经典放置数值理论与现行 13+ 乘区盘点见 [10a-idle-math-and-anti-break-materials.md](10a-idle-math-and-anti-break-materials.md)；面向 Codex 的深度数值建模与防崩坏调研指令见 [10b-numerical-pacing-research-codex-goal.md](10b-numerical-pacing-research-codex-goal.md)。  
+> **实施唯一冻结口径**：双机量化调研与冲突收口后的最终数值公式、防崩坏预算、反套利合同及 Phase 1~3 实施计划见 **[10e-unified-numerical-and-implementation-contract.md](10e-unified-numerical-and-implementation-contract.md)**（理论盘点见 [10a](10a-idle-math-and-anti-break-materials.md)，Codex A/B 原始仿真报告见 [10c](10c-macro-sawtooth-and-breakthrough-report.md) 与 [10d](10d-anti-break-and-heart-demon-report.md)）。  
 > **上游宪法**：无条件遵守 [01-core-constitution.md](01-core-constitution.md)（推塔唯一主线、局外养成为王、零新增通用货币、安全演进与 `SCHEMA_VERSION = 21` 存档兼容）及 [09-progressive-economy-and-onboarding-master-spec.md](09-progressive-economy-and-onboarding-master-spec.md)（资源先有消耗口再有产出口、去清单化引导）。  
 > **定位**：彻底解决当前版本「手感扎实但玩着偏平、缺眼皮底下渴望目标、缺赌博与随机心跳、缺压抑到极致后的泄洪爆发、破境无感与挂机提升不明显」五大核心痛点的正式顶层设计规范。
 

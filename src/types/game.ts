@@ -779,6 +779,21 @@ export interface GameState {
   towerTokenWave: number;
   sceneIntrosSeen: SceneIntroId[];
   imprintedSweepWave: number;
+
+  // V9 大盘 600 关、外部心魔劫煞与 5 分钟封存挂机箱（均为 V21 可选字段，零老档破坏）
+  grandTowerScale?: 600;
+  domainSegment?: 0 | 1;
+  minorSubStage?: 0 | 1 | 2 | 3;
+  heartDemonGauge?: number;
+  heartDemonFrontier?: number;
+  heartDemonPool?: import('../data/grandTowerContract').HeartDemonPoolState;
+  idleChestBank?: import('../data/grandTowerContract').IdleChestBankState;
+  demonTribulationBonus?: number;
+  demonTribulationBoxRealms?: number[];
+  chainPushBest?: number;
+  demonSlayCount?: number;
+  daoClarityUntil?: number;
+  legacyMigrationFloorCap?: number;
   clones: CloneState;
   sect: SectState;
   sectRts: SectRtsProgress;
