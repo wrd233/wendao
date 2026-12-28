@@ -1,4 +1,12 @@
 import { gateLoot, towerHerbDropUnlocked, convertBlockedLootToStones } from '../engine/resourceDisclosure';
+import { grandIdleStonesPerMin } from '../data/grandTower';
+import { grandStageHpBudget, toGrandStageRef, type GrandLootBox } from '../data/grandTowerContract';
+import {
+  cashOutDemonPoolPatch,
+  rollStageDemonEncounter,
+  type DemonEncounter,
+} from '../engine/heartDemonEngine';
+import { grandTowerWorldLimit, settleGrandTowerClearPatch } from '../engine/towerAutoEngine';
 import { towerWeaponOffer } from '../engine/curatedPickEngine';
 import { rememberAcceptedTower28 } from './hunt27/accepted28';
 import { JSON_stringify, Math_floor, Math_imul, Math_max, Math_min, Object_fromEntries, Object_keys } from '../data/natalCraft/builtinRules';
@@ -37,12 +45,41 @@ import { seededRandom } from '../utils/random';
 import type { SaveStatus } from './saveSession';
 import type { GameActions } from './useGameStore';
 
+export interface GrandChainStart {
+  setup: InkSetup;
+  encounter: DemonEncounter;
+  idleStart: number;
+}
+
+export interface GrandChainStageOutcome {
+  stage: number;
+  won: boolean;
+  newlyCleared: boolean;
+  stonesGained: number;
+  idleBefore: number;
+  idleAfter: number;
+  demonGaugeAfter: number;
+  unlockedPoolStones: number;
+  lockedPoolStones: number;
+  newBoxes: GrandLootBox[];
+  nextSetup?: InkSetup;
+  nextEncounter?: DemonEncounter;
+  domainCleared: boolean;
+}
+
 export interface TowerActions {
   setPlan: (plan: TowerPlan) => void;
   beginInk: (plan: TowerPlan, floor: number, entry?: 'chosen' | 'carry' | 'flow') => InkSetup | null;
   launchInk: (setup: InkSetup) => boolean;
   leaveInk: (setup: InkSetup) => void;
   settleInk: (setup: InkSetup, result: InkResult, practicedGear?: string) => boolean;
+  beginGrandChain: (plan: TowerPlan, startStage: number) => GrandChainStart | null;
+  commitGrandChainStage: (
+    stage: number,
+    won: boolean,
+    meta: { intrusionKilled?: boolean; treasureSlain?: boolean; manual?: boolean; plan: TowerPlan },
+  ) => GrandChainStageOutcome | null;
+  finishGrandChain: (reason: 'voluntary' | 'domain_clear' | 'defeat') => { poolPayout: number } | null;
   sprintInk: (plan: TowerPlan, floor: number) => boolean;
   setTrust: (floor: number, enabled: boolean) => boolean;
   setSuppression: (floor: number | null) => boolean;
@@ -220,7 +257,24 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
   // save, departed battle or forged victory cannot close somebody else's duel.
   let issued: Issued | null = null;
   let relay: { from: InkSetup; epoch: number; carry: InkCarry } | null = null;
+  let grandChain: { epoch: number; encounter: DemonEncounter; startStage: number } | null = null;
   const current = () => issued?.epoch === get()[K_saveEpoch] ? issued : null;
+
+  function buildGrandStageSetup(state: GameState, plan: TowerPlan, stage: number, consumePills: boolean) {
+    const view = consumePills ? state : { ...state, [K_battlePillSlots]: [null, null] as [string | null, string | null] };
+    const stats = computeDerivedStats(view);
+    const raw = makeHordeSetup(view, { ...plan, ecology: true }, stage, stats);
+    const ref = toGrandStageRef(stage);
+    const playerDps = Math.max(1, raw.player.attack * raw.player.speed * (1 + raw.player.crit * (raw.player.critDamage - 1)));
+    const targetSec = grandStageHpBudget(ref.slot);
+    const predictedZ = Math.min(2.4, Math.max(0.15, raw.enemy.hp / (playerDps * targetSec)));
+    const seed = Math_imul(stage, 0x6d2b79f5) ^ Math_imul(state[K_reincarnationCount] + 1, 0x9e3779b1);
+    const encounter = rollStageDemonEncounter(state, stage, predictedZ, seed >>> 0);
+    const setup: InkSetup = encounter.intrusion
+      ? { ...raw, demonIntrusion: { kind: encounter.intrusion, seed: encounter.seed } }
+      : raw;
+    return { setup, encounter, stats };
+  }
   const commit = (patch: Partial<GameState>) => {
     const prior=get();if(prior[K_saveStatus]!==V_ready)return false
     if(persist&&typeof window!=='undefined')return persist(patch);
@@ -292,6 +346,148 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
     leaveInk: (setup) => {
       if (issued?.[K_setup] === setup) {issued=null;ticketOwner=null}
       if (relay?.from === setup) relay = null;
+    },
+
+    beginGrandChain: (plan, startStage) => {
+      const state = get();
+      if (state[K_saveStatus] !== V_ready || state.grandTowerScale !== 600) return null;
+      if (current() || !isTowerPlan(plan) || !openInkFloor(state, startStage) ||
+        startStage > grandTowerWorldLimit(state) ||
+        state[K_tribulation] || state[K_ascensionTrial] || state[K_refiningTrial]) return null;
+      const { setup, encounter } = buildGrandStageSetup(state, plan, startStage, true);
+      const { pills, spent } = inkMedicine(state, startStage);
+      const towerInk = { ...state[K_towerInk], ...planOf(plan), started: true, bouts: state[K_towerInk].bouts + 1 };
+      const patch: Partial<GameState> = {
+        ...encounter.patch,
+        [K_towerInk]: towerInk,
+        ...(spent[K_length] ? {
+          pills,
+          logs: [makeLog(V_alchemy, '入塔连闯服下' + spent.map((id) => PILL_MAP[id].name).join('、') + '。'), ...state.logs][K_slice](0, 40),
+        } : {}),
+      };
+      if (!commit(patch)) return null;
+      grandChain = { epoch: state[K_saveEpoch], encounter, startStage };
+      return { setup, encounter, idleStart: grandIdleStonesPerMin(state[K_bestTowerWave]) };
+    },
+
+    commitGrandChainStage: (stage, won, meta) => {
+      const state = get();
+      if (!grandChain || grandChain.epoch !== state[K_saveEpoch] || state.grandTowerScale !== 600) return null;
+      const idleBefore = grandIdleStonesPerMin(state[K_bestTowerWave]);
+      const beforeBoxIds = new Set((state.heartDemonPool?.pendingBoxes ?? []).map((b) => b.id));
+      const beforeStones = state[K_spiritStones];
+      const ref = toGrandStageRef(stage);
+      const activeEncounter = grandChain.encounter.stage === stage ? grandChain.encounter : undefined;
+      if (!won) {
+        return {
+          stage,
+          won: false,
+          newlyCleared: false,
+          stonesGained: 0,
+          idleBefore,
+          idleAfter: idleBefore,
+          demonGaugeAfter: state.heartDemonGauge ?? 0,
+          unlockedPoolStones: state.heartDemonPool?.unlockedStones ?? 0,
+          lockedPoolStones: state.heartDemonPool?.lockedStones ?? 0,
+          newBoxes: [],
+          domainCleared: false,
+        };
+      }
+      const newlyCleared = stage > state[K_bestTowerWave];
+      const baseStageStones = Math_floor(
+        grandIdleStonesPerMin(stage) * (ref.isDomainBoss ? 0.9 : ref.isHardWall || ref.isMiniBoss ? 0.45 : 0.22) *
+        (meta.treasureSlain ? 2.1 : 1),
+      );
+      const settled = settleGrandTowerClearPatch(
+        state,
+        {
+          stage,
+          encounter: activeEncounter,
+          intrusionKilled: meta.intrusionKilled,
+        },
+        { [K_spiritStones]: state[K_spiritStones] + baseStageStones },
+      );
+      if (!settled) return null;
+      const towerInk: TowerInk = {
+        ...(settled[K_towerInk] ?? state[K_towerInk]),
+        seen: remember(state[K_towerInk].seen, stage),
+        [K_conquered]: remember(state[K_towerInk][K_conquered], stage),
+        ...(newlyCleared ? { [K_requested]: null, trusted: null } : {}),
+      };
+      const draft: GameState = {
+        ...state,
+        ...settled,
+        [K_towerInk]: towerInk,
+        ...(newlyCleared ? { [K_towerStartWave]: null } : {}),
+      };
+      const extraPatch: Partial<GameState> = {};
+      if (newlyCleared) {
+        const sgNow = readStarGuardians(draft);
+        const pulse = towerGuardianMilestoneRewards(state[K_bestTowerWave], draft[K_bestTowerWave]);
+        if (pulse && (pulse.tokens > 0 || pulse.factionTickets > 0 || pulse.starJade > 0 || pulse.guMortal > 0)) {
+          const paid = gateLoot(draft, { token: pulse.tokens }, stage);
+          extraPatch.spiritStones = draft[K_spiritStones] + paid.stones;
+          if (paid.token) extraPatch.immortalSeekTokens = draft.immortalSeekTokens + paid.token;
+          extraPatch.starGuardians = {
+            ...sgNow,
+            materials: {
+              ...sgNow.materials,
+              factionTickets: sgNow.materials.factionTickets + pulse.factionTickets,
+              starJade: sgNow.materials.starJade + pulse.starJade,
+              guMortal: sgNow.materials.guMortal + pulse.guMortal,
+              guImmortal: sgNow.materials.guImmortal + pulse.guImmortal,
+              guVenerable: sgNow.materials.guVenerable + pulse.guVenerable,
+              sandCyan: sgNow.materials.sandCyan + pulse.sandCyan,
+              sandViolet: sgNow.materials.sandViolet + pulse.sandViolet,
+            },
+          };
+        }
+      }
+      const finalPatch: Partial<GameState> = {
+        ...settled,
+        [K_towerInk]: towerInk,
+        ...(newlyCleared ? { [K_towerStartWave]: null } : {}),
+        ...extraPatch,
+      };
+      if (!commit(finalPatch)) return null;
+      const after = get();
+      const idleAfter = grandIdleStonesPerMin(after[K_bestTowerWave]);
+      const newBoxes = (after.heartDemonPool?.pendingBoxes ?? []).filter((b) => !beforeBoxIds.has(b.id));
+      const domainCleared = ref.isDomainBoss;
+      let nextSetup: InkSetup | undefined;
+      let nextEncounter: DemonEncounter | undefined;
+      if (!domainCleared && stage + 1 <= grandTowerWorldLimit(after) && openInkFloor(after, stage + 1)) {
+        const nextBuilt = buildGrandStageSetup(after, meta.plan, stage + 1, false);
+        if (Object_keys(nextBuilt.encounter.patch).length > 0) commit(nextBuilt.encounter.patch);
+        grandChain = { epoch: after[K_saveEpoch], encounter: nextBuilt.encounter, startStage: grandChain.startStage };
+        nextSetup = nextBuilt.setup;
+        nextEncounter = nextBuilt.encounter;
+      }
+      return {
+        stage,
+        won: true,
+        newlyCleared,
+        stonesGained: Math_max(0, after[K_spiritStones] - beforeStones),
+        idleBefore,
+        idleAfter,
+        demonGaugeAfter: after.heartDemonGauge ?? 0,
+        unlockedPoolStones: after.heartDemonPool?.unlockedStones ?? 0,
+        lockedPoolStones: after.heartDemonPool?.lockedStones ?? 0,
+        newBoxes,
+        nextSetup,
+        nextEncounter,
+        domainCleared,
+      };
+    },
+
+    finishGrandChain: (reason) => {
+      const state = get();
+      grandChain = null;
+      if (state.grandTowerScale !== 600) return { poolPayout: 0 };
+      const beforeStones = state[K_spiritStones];
+      const patch = cashOutDemonPoolPatch(state, reason);
+      if (Object_keys(patch).length > 0 && !commit(patch)) return null;
+      return { poolPayout: Math_max(0, get()[K_spiritStones] - beforeStones) };
     },
 
     settleInk: (setup, result, practicedGear) => {

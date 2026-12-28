@@ -1,0 +1,203 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { grandIdleStonesPerMin } from '../data/grandTower';
+import { cultivationGoal } from '../engine/attentionEngine';
+import { createInitialState } from '../engine/saveEngine';
+import { useWorldStore } from './worldStore';
+
+const DEFAULT_PLAN = { form: 'sword', stance: 'A', auto: true, ecology: true } as const;
+
+describe('V9 Grand Tower 600 store integration', () => {
+  beforeEach(() => {
+    const fresh = createInitialState(1_700_000_000_000);
+    useWorldStore.setState({
+      ...fresh,
+      grandTowerScale: undefined,
+      domainSegment: undefined,
+      minorSubStage: undefined,
+      heartDemonGauge: undefined,
+      heartDemonFrontier: undefined,
+      heartDemonPool: undefined,
+      idleChestBank: undefined,
+      legacyMigrationFloorCap: undefined,
+      saveStatus: 'ready',
+      saveEpoch: useWorldStore.getState().saveEpoch + 1,
+    });
+  });
+
+  it('migrates fresh and legacy saves into grandTowerScale 600', () => {
+    const store = useWorldStore.getState();
+    expect(store.grandTowerScale).toBeUndefined();
+    store.ensureGrandTower600();
+    expect(useWorldStore.getState().grandTowerScale).toBe(600);
+    expect(useWorldStore.getState().domainSegment).toBe(0);
+
+    // Legacy mid-game state migrates bestTowerWave and preserves floor cap
+    const legacy = createInitialState(1_700_000_000_000);
+    useWorldStore.setState({
+      ...legacy,
+      grandTowerScale: undefined,
+      realmIndex: 2,
+      bestTowerWave: 25,
+      towerPeakWave: 25,
+      saveStatus: 'ready',
+      saveEpoch: useWorldStore.getState().saveEpoch + 1,
+    });
+    useWorldStore.getState().ensureGrandTower600();
+    const migrated = useWorldStore.getState();
+    expect(migrated.grandTowerScale).toBe(600);
+    expect(migrated.bestTowerWave).toBeGreaterThan(25);
+    expect(migrated.legacyMigrationFloorCap).toBeDefined();
+  });
+
+  it('chains seamlessly from 1-1 through 1-15, raises idle stones, offers stage-15 weapon, and cashes out voluntarily', () => {
+    useWorldStore.getState().ensureGrandTower600();
+    useWorldStore.setState({
+      unlockedSystems: Array.from(new Set([...useWorldStore.getState().unlockedSystems, 'combat'])),
+    });
+
+    // Ignite heart demon to tier 1 (30) to build pool rewards
+    useWorldStore.getState().igniteHeartDemon(30);
+    expect(useWorldStore.getState().heartDemonGauge).toBe(30);
+
+    const started = useWorldStore.getState().beginGrandChain(DEFAULT_PLAN, 1);
+    expect(started).not.toBeNull();
+    expect(started!.setup.floor).toBe(1);
+    expect(started!.idleStart).toBe(0);
+
+    let lastOutcome = null;
+    for (let stage = 1; stage <= 15; stage++) {
+      lastOutcome = useWorldStore.getState().commitGrandChainStage(stage, true, {
+        intrusionKilled: false,
+        treasureSlain: stage === 5,
+        manual: false,
+        plan: DEFAULT_PLAN,
+      });
+      expect(lastOutcome).not.toBeNull();
+      expect(lastOutcome!.won).toBe(true);
+      expect(lastOutcome!.newlyCleared).toBe(true);
+      expect(lastOutcome!.idleAfter).toBeGreaterThan(lastOutcome!.idleBefore);
+      expect(lastOutcome!.nextSetup?.floor).toBe(stage + 1);
+    }
+
+    const after15 = useWorldStore.getState();
+    expect(after15.bestTowerWave).toBe(15);
+    expect(grandIdleStonesPerMin(after15.bestTowerWave)).toBeGreaterThan(grandIdleStonesPerMin(1));
+    // Stage 15 (1-15) triggers the curated two-weapon offer
+    expect(after15.pendingCuratedPick).not.toBeNull();
+
+    const stonesBeforeCashout = after15.spiritStones;
+    const finished = useWorldStore.getState().finishGrandChain('voluntary');
+    expect(finished).not.toBeNull();
+    expect(useWorldStore.getState().spiritStones).toBeGreaterThanOrEqual(stonesBeforeCashout);
+  });
+
+  it('enforces grandTowerWorldLimit at domain boundary 1-50 until breakthrough', () => {
+    useWorldStore.getState().ensureGrandTower600();
+    useWorldStore.setState({
+      unlockedSystems: Array.from(new Set([...useWorldStore.getState().unlockedSystems, 'combat'])),
+      realmIndex: 0,
+      bestTowerWave: 50,
+    });
+    // Domain 1 cap is 50 -> cannot start 2-1 (stage 51) before breaking through to Domain 2
+    expect(useWorldStore.getState().beginGrandChain(DEFAULT_PLAN, 51)).toBeNull();
+    // Can still replay 1-50
+    const replay = useWorldStore.getState().beginGrandChain(DEFAULT_PLAN, 50);
+    expect(replay).not.toBeNull();
+    useWorldStore.getState().finishGrandChain('voluntary');
+  });
+
+  it('supports heart demon ignite/calm, pending loot boxes, and 5-minute sealed idle chest claims', () => {
+    useWorldStore.getState().ensureGrandTower600();
+    useWorldStore.setState({
+      bestTowerWave: 15,
+      spiritStones: 500,
+    });
+
+    useWorldStore.getState().igniteHeartDemon(70);
+    expect(useWorldStore.getState().heartDemonGauge).toBe(70);
+    useWorldStore.getState().calmHeartDemon();
+    expect(useWorldStore.getState().heartDemonGauge).toBe(0);
+
+    // Seed idle chest bank with 3 sealed 5-minute units (one double golden crit = +100 bonus) + 25 loose stones
+    useWorldStore.setState({
+      idleChestBank: {
+        nextUnitSeq: 4,
+        carrySec: 30,
+        carryBaseStones: 10,
+        sealedUnits: [
+          { seq: 1, baseStones: 100, crit: 'none' },
+          { seq: 2, baseStones: 100, crit: 'double' },
+          { seq: 3, baseStones: 100, crit: 'none' },
+        ],
+        looseStones: 25,
+        pendingEssence: 0,
+      },
+    });
+    const beforeClaimStones = useWorldStore.getState().spiritStones;
+    const claim = useWorldStore.getState().claimIdleChest();
+    expect(claim).not.toBeNull();
+    expect(claim!.stones).toBe(125);
+    expect(claim!.bonusStones).toBe(100);
+    expect(useWorldStore.getState().spiritStones).toBe(beforeClaimStones + 125);
+
+    // Seed a pending loot box and open it
+    useWorldStore.setState({
+      heartDemonPool: {
+        unlockedStones: 0,
+        lockedStones: 0,
+        rollingCashMinUsed: 0,
+        effectiveMinutes: 10,
+        lastGoblinCashMin: -999,
+        lastAvatarCashMin: -999,
+        qualifiedFrontierClears: 0,
+        lastEmbryoMin: -999,
+        lastMaterialPackMin: -999,
+        pendingBoxes: [{
+          id: 'test-box-1',
+          kind: 'idle_fortune_box',
+          stage: 15,
+          rarity: 'gold',
+          stones: 300,
+          essence: 0,
+          label: '金光机缘匣',
+        }],
+      },
+    });
+    const beforeBoxStones = useWorldStore.getState().spiritStones;
+    const opened = useWorldStore.getState().openGrandLootBox('test-box-1');
+    expect(opened).not.toBeNull();
+    expect(opened!.id).toBe('test-box-1');
+    expect(useWorldStore.getState().spiritStones).toBe(beforeBoxStones + 300);
+    expect(useWorldStore.getState().heartDemonPool?.pendingBoxes).toHaveLength(0);
+  });
+
+  it('routes cultivationGoal and 以魔炼道 breakthrough through V9 grand progression', () => {
+    useWorldStore.getState().ensureGrandTower600();
+    const state = useWorldStore.getState();
+    const goal = cultivationGoal(state);
+    expect(goal.gates.length).toBeGreaterThan(0);
+
+    // Prepare Foundation 2 -> Golden Core lightning breakthrough (realmIndex 3 -> 4) with heartDemonGauge >= 70
+    useWorldStore.setState({
+      realmIndex: 3,
+      domainSegment: 0,
+      minorSubStage: 3,
+      realmSubStage: 2,
+      qi: 1e12,
+      spirit: 1e6,
+      spiritStones: 1e12,
+      bestTowerWave: 150,
+      heartDemonGauge: 70,
+      unlockedMeridians: ['linghai', 'small_cycle'],
+      unlockedSystems: ['meridian', 'combat', 'cave', 'market', 'alchemy'],
+    });
+    const readyGoal = cultivationGoal(useWorldStore.getState());
+    expect(readyGoal.ready).toBe(true);
+    expect(readyGoal.requiresLightning).toBe(true);
+
+    useWorldStore.getState().attemptBreakthrough(true);
+    const post = useWorldStore.getState();
+    expect(post.tribulation).not.toBeNull();
+    expect((post.tribulation as { demonRite?: number } | null)?.demonRite).toBe(0.25);
+  });
+});

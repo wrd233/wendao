@@ -3,6 +3,10 @@ import { lazy, useState, memo, Suspense, useEffect, useRef } from 'react';
 import './towerThreshold.css';
 import { ChevronRight, Compass, Feather, Gem, Hand, Mountain, ScrollText, Sparkles, Stamp, Swords, Wind } from 'lucide-react';
 import { ABYSS_START } from '../../../data/abyss';
+import { GRAND_DOMAINS, grandIdleStonesPerMin } from '../../../data/grandTower';
+import { GRAND_ABYSS_START, toGrandStageRef } from '../../../data/grandTowerContract';
+import { formatNumber } from '../../../utils/format';
+import { HeartDemonBar, HorizonBar } from './GrandTowerWidgets';
 import { inkMedicine, towerRegion, type TowerPlan } from '../../../engine/towerFusion';
 import { DAO_ATTACH_META, effectiveAttachStage, resolveAttachedDao } from '../../../data/daoAttachment';
 import { daoTier } from '../../../engine/daoLadderEngine';
@@ -83,6 +87,7 @@ interface ThresholdProps {
   sprint: () => void;
   openKit: () => void;
   onRoute: (route: TowerRoute) => void;
+  onOpenBoxes?: () => void;
 }
 
 function Report({ report, start, lobby, limit, onRoute }: Omit<ThresholdProps, 'report'> & {report: Passage}) {
@@ -152,11 +157,15 @@ function Footer({ floor, report, openKit, lobby }: ThresholdProps) {
 }
 
 export function TowerThreshold(props: ThresholdProps) {
-  const { floor, plan, report, start, sprint, openKit, limit } = props;
+  const { floor, plan, report, start, sprint, openKit, limit, onOpenBoxes } = props;
+  const grandScale = useGameStore(s => s.grandTowerScale === 600);
+  const grandRef = grandScale ? toGrandStageRef(floor) : null;
+  const grandDomain = grandRef ? GRAND_DOMAINS[grandRef.domain - 1] : null;
   const region = towerRegion(floor);
   const last = Math.min(limit, Math.ceil(floor / 5) * 5);
   const { guide, openSheet } = useSceneUi();
   const best = useGameStore(s => s.bestTowerWave);
+  const idleRate = grandScale ? grandIdleStonesPerMin(best) : 0;
   const momentum = useGameStore(s => Math.floor(s.towerInk.momentum));
   const encountered = useGameStore(s => s.towerInk.seen.includes(floor));
   const change = useGameStore(s => s.setPlan);
@@ -169,30 +178,50 @@ export function TowerThreshold(props: ThresholdProps) {
   const attachTitle = attachDao && attachMeta ? attachMeta.stages[effectiveAttachStage(attachDao, attachTier) - 1].title : '';
   const show = expanded || guide?.anchor === 'tower-imprint';
   const power = useGameStore(s => battlePower(computeDerivedStats(s)));
-  const heading = floor >= ABYSS_START ? '深渊' : region.gate && !encountered ? '初见' : floor <= best ? '已通关' : region.boss ? '首领关' : '下一关';
-  return <div className="vt-gate ink-enter" data-tower-floor={floor} data-king={region.boss} data-return={!!report}>
-    <TowerSky domain={region.domainId} />
+  const roleNames: Record<string, string> = {
+    blitz: '割草疾行', formation: '阵型对抗', elite: '精英突袭', anomaly: '机缘变数',
+    miniboss: '镇阶头目', hardwall: '硬墙试炼', domain_boss: '镇域大妖王',
+  };
+  const heading = grandRef
+    ? roleNames[grandRef.role] ?? '下一关'
+    : floor >= ABYSS_START ? '深渊' : region.gate && !encountered ? '初见' : floor <= best ? '已通关' : region.boss ? '首领关' : '下一关';
+  const domainLabel = grandDomain ? grandDomain.name : grandRef?.abyss ? `深渊第 ${grandRef.domain - 12} 域` : region.domain;
+  const foeName = grandRef?.isDomainBoss && grandDomain ? grandDomain.bossName : region.enemy;
+  const isBossStage = grandRef ? (grandRef.isMiniBoss || grandRef.isHardWall || grandRef.isDomainBoss) : region.boss;
+  return <div className="vt-gate ink-enter" data-tower-floor={floor} data-king={isBossStage} data-return={!!report}>
+    <TowerSky domain={grandRef ? Math.min(14, grandRef.domain) : region.domainId} />
     {report ? <Report {...props} report={report} /> : <>
       <div className="vt-scape">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" className="vt-place" disabled={first} aria-label={'查看塔图 · ' + region.domain} onClick={() => openSheet('combat:atlas')}>
-            <TowerBadge floor={floor} size={38} /><strong>{region.domain}</strong><i>{heading}</i>
-          </button>
+        <button type="button" className="vt-place" disabled={first} aria-label={'查看塔图 · ' + domainLabel} onClick={() => openSheet('combat:atlas')}>
+          <TowerBadge floor={floor} size={38} /><strong>{domainLabel}</strong><i>{heading}</i>
+        </button>
+        <div className="gt-scape-top-pills">
           <PowerBadge power={power} compact />
+          {grandScale && best > 0 && (
+            <span className="ink-tag ink-tag-jade" data-v9="idle-rate">挂机 {formatNumber(idleRate)} 石/分</span>
+          )}
         </div>
         <button type="button" className="vt-level" disabled={first} data-tower="floor" onClick={() => openSheet('combat:atlas')}>
-          <span>第</span><b>{floor}</b><span>层</span>
+          <span>第</span><b>{grandRef ? grandRef.label : floor}</b><span>{grandRef ? '关' : '层'}</span>
         </button>
         <div className="vt-foe">
-          <strong>{region.enemy}</strong>
-          <span>{region.boss ? (floor === 5 ? '白光闪过时格挡，红圈合拢前闪避' : region.phase) :
+          <strong>{foeName}</strong>
+          <span>{grandRef
+            ? (grandRef.isDomainBoss ? '镇域守门大妖王 · 破境后返场可享境界威压' : `不停顿无缝连闯 · 通关即刻抬升挂机产速`)
+            : region.boss ? (floor === 5 ? '白光闪过时格挡，红圈合拢前闪避' : region.phase) :
             '连闯至第 ' + last + ' 层首领 · ' + towerRegion(last).enemy}</span>
         </div>
-        {momentum > 0 && <span className="vt-credit">剑势 +{momentum}</span>}
-        {familiar && <button type="button" className="vt-shortcut" data-tower="sprint" onClick={sprint}>
+        {momentum > 0 && !grandScale && <span className="vt-credit">剑势 +{momentum}</span>}
+        {familiar && !grandScale && <button type="button" className="vt-shortcut" data-tower="sprint" onClick={sprint}>
           <Wind size={17} aria-hidden="true" />快速扫过
         </button>}
       </div>
+      {grandScale && (
+        <div className="gt-threshold-dock">
+          <HorizonBar />
+          <HeartDemonBar onOpenBoxes={onOpenBoxes} />
+        </div>
+      )}
       {show && <Discipline plan={plan} />}
       {show && attachMeta && (
         <button type="button" className="vt-dao-pill" data-tower="dao-attach" onClick={openKit}>
@@ -211,7 +240,9 @@ export function TowerThreshold(props: ThresholdProps) {
         <button type="button" className="vt-enter afk-btn-gem" data-guide={guide?.anchor === 'abyss-enter' ? 'abyss-enter' : 'tower-enter'}
           onClick={() => start(floor)}>
           <Swords size={18} aria-hidden="true" />
-          <span>{floor <= best ? '再次挑战' : floor === 1 ? '挑战锁妖塔' : floor === ABYSS_START ? '挑战深渊' : '挑战第 ' + floor + ' 层'}
+          <span>{grandRef
+            ? (floor <= best ? `重闯第 ${grandRef.label} 关` : floor === 1 ? '无缝连闯 · 1-1' : floor === GRAND_ABYSS_START ? '直闯混沌深渊' : `无缝连闯 · ${grandRef.label}`)
+            : (floor <= best ? '再次挑战' : floor === 1 ? '挑战锁妖塔' : floor === ABYSS_START ? '挑战深渊' : '挑战第 ' + floor + ' 层')}
             <small>{first ? '' : plan.auto ? '自动' : '手动'}</small><Dose floor={floor} /></span>
         </button>
         {show && <button type="button" className="vt-side" data-tower="prepare" onClick={openKit}>

@@ -98,13 +98,14 @@ function GameApp() {
 
   const state = useGameStore(useShallow(s => ({
     pendingRoll: !!s.pendingRelicRoll, saveEpoch: s.saveEpoch, saveStatus: s.saveStatus, soundEnabled: s.soundEnabled,
+    grandTowerScale: s.grandTowerScale, bestTowerWave: s.bestTowerWave, domainSegment: s.domainSegment,
     realmCelebration: s.realmCelebration, pendingDestinyChoices: s.pendingDestinyChoices,
     pendingOfflineSummary: s.pendingOfflineSummary, pendingCuratedPick: s.pendingCuratedPick,
     tribulation: s.tribulation, tribulationResult: s.tribulationResult,
     refiningTrial: s.refiningTrial, refiningResult: s.refiningResult,
     ascensionTrial: s.ascensionTrial, ascensionResult: s.ascensionResult,
     realmIndex: s.realmIndex, unlockedSystems: s.unlockedSystems, sceneIntrosSeen: s.sceneIntrosSeen,
-    bestTowerWave: s.bestTowerWave, imprintedSweepWave: s.imprintedSweepWave,
+    imprintedSweepWave: s.imprintedSweepWave,
     meridianCount: s.unlockedMeridians.length, meditated: !!s.mainQuest.meditate,
     skipStoryBeats: !!s.storyJournal?.skipStoryBeats,
     rememberSceneIntro: s.rememberSceneIntro, setActiveTab: s.setActiveTab,
@@ -487,10 +488,16 @@ function GameApp() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeView, visit, openWorld, sheet, showSave, blocking, returnToHub]);
 
-  const attemptRite = () => {
+  useEffect(() => {
+    if (state.saveStatus === 'ready' && state.grandTowerScale !== 600) {
+      useGameStore.getState().ensureGrandTower600();
+    }
+  }, [state.saveStatus, state.grandTowerScale]);
+
+  const attemptRite = (useDemonRite = false) => {
     const beforeState = useGameStore.getState();
     const beforePower = battlePower(computeDerivedStats(beforeState));
-    const rite = state.attemptBreakthrough();
+    const rite = state.attemptBreakthrough(useDemonRite);
     if (rite === 'ascension') {
       followGuide({ system: 'prestige', anchor: 'ascend-start', hint: '选纪元传承，叩仙门', stepHint: '点【选择纪元传承】选定传承后，点【引九霄仙劫】飞升' });
       return;
@@ -743,7 +750,24 @@ function GameApp() {
                     <p>{currentRealm.description}</p>
                   </section>
                   <div className="ui-bar">
-                    <ActionForgeButton tone="gold" onClick={state.dismissRealmCelebration}>
+                    {state.grandTowerScale === 600 && (
+                      <ActionForgeButton
+                        tone="gold"
+                        onClick={() => {
+                          const s = useGameStore.getState();
+                          const domainBossStage = Math.max(50, Math.floor(s.bestTowerWave / 50) * 50);
+                          const targetStage = s.bestTowerWave >= domainBossStage && domainBossStage >= 50
+                            ? domainBossStage
+                            : Math.max(1, s.bestTowerWave + 1);
+                          state.dismissRealmCelebration();
+                          setTowerChallenge(targetStage);
+                          navigate('combat');
+                        }}
+                      >
+                        破境试剑 · 直闯锁妖塔
+                      </ActionForgeButton>
+                    )}
+                    <ActionForgeButton tone={state.grandTowerScale === 600 ? 'jade' : 'gold'} onClick={state.dismissRealmCelebration}>
                       收功出关
                     </ActionForgeButton>
                   </div>
@@ -802,7 +826,7 @@ function Mountain(props: Pick<React.ComponentProps<typeof HubMountain>,
     />;
 }
 
-function Gates({ onGuide, onBreakthrough }: { onGuide: (target: QuestRoute) => void; onBreakthrough: () => void }) {
+function Gates({ onGuide, onBreakthrough }: { onGuide: (target: QuestRoute) => void; onBreakthrough: (useDemonRite?: boolean) => void }) {
   const state = useGameStore();
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);

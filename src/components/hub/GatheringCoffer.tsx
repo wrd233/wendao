@@ -12,6 +12,8 @@ import type { CaveEvalSummary } from '../../engine/caveGrid';
 import { overflowQiAmount } from '../../engine/glossaryCounters';
 import { nextSecondQi } from '../../engine/progressionEngine';
 import { pickSmartNextAction } from '../../engine/smartNextAction';
+import { grandIdleStonesPerMin } from '../../data/grandTower';
+import { previewIdleChest } from '../../engine/idleChestEngine';
 import { towerIncome } from '../../engine/towerProgress';
 import type { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { SystemId } from '../../types/game';
@@ -79,21 +81,42 @@ export function GatheringCoffer({
   }, [open]);
 
   const qiPerSec = nextSecondQi(state, stats.qiPerSec);
+  const grandScale = state.grandTowerScale === 600;
+  const idleChest = grandScale ? previewIdleChest(state) : null;
   const sweepWave = Math.max(state.imprintedSweepWave, state.bestTowerWave);
-  const sweepHourly = sweepWave > 0
-    ? (towerIncome(sweepWave) * OFFLINE_ECONOMY.sweepShare) / (OFFLINE_ECONOMY.referenceSeconds / 3600)
-    : 0;
+  const towerHourly = grandScale
+    ? grandIdleStonesPerMin(state.bestTowerWave) * 60
+    : sweepWave > 0
+      ? (towerIncome(sweepWave) * OFFLINE_ECONOMY.sweepShare) / (OFFLINE_ECONOMY.referenceSeconds / 3600)
+      : 0;
   const caveHourly = cave.totalStonesPerSec * 3600;
-  const hourlyStones = sweepHourly + caveHourly;
+  const hourlyStones = towerHourly + caveHourly;
   const overflowQi = overflowQiAmount(state);
 
-  const pendingTotal = pendingPicks + pendingChests;
+  const idleReadyCount = idleChest ? (idleChest.stones > 0 || idleChest.boxes.length > 0 ? Math.max(1, idleChest.unitCount) : 0) : 0;
+  const pendingTotal = pendingPicks + pendingChests + (grandScale && idleChest && (idleChest.unitCount > 0 || idleChest.stones >= 30) ? idleReadyCount : 0);
   const chestFill = pendingTotal > 0
     ? 1
-    : Math.max(0.06, Math.min(1, state.longevityChestProgressSec / LONGEVITY_CHEST_INTERVAL_SEC));
-  const chestPct = Math.round((state.longevityChestProgressSec / LONGEVITY_CHEST_INTERVAL_SEC) * 100);
+    : grandScale && idleChest
+      ? Math.max(0.06, Math.min(1, idleChest.carrySec / 300))
+      : Math.max(0.06, Math.min(1, state.longevityChestProgressSec / LONGEVITY_CHEST_INTERVAL_SEC));
+  const chestPct = grandScale && idleChest
+    ? Math.round((idleChest.carrySec / 300) * 100)
+    : Math.round((state.longevityChestProgressSec / LONGEVITY_CHEST_INTERVAL_SEC) * 100);
   const smart = pickSmartNextAction(state);
   const hasGoldReady = pendingTotal > 0 || (!quiet && smart?.tone === 'gold');
+
+  function handleClaimIdleChest() {
+    const out = state.claimIdleChest();
+    if (!out) return;
+    emitJuiceFly({ kind: 'stones', count: out.bonusStones > 0 ? 10 : 6 });
+    setToast(
+      out.bonusStones > 0 || out.boxes.length
+        ? `金光奇遇！灵石 +${formatNumber(out.stones)}${out.boxes.length ? ` · 秘匣 ×${out.boxes.length}` : ''}`
+        : `已收挂机灵石 +${formatNumber(out.stones)}${out.essence ? ` · 器魄 +${out.essence}` : ''}`,
+    );
+    window.setTimeout(() => setToast(''), 2600);
+  }
 
   function handleWarp() {
     if (!canWarp) return;
@@ -172,9 +195,30 @@ export function GatheringCoffer({
             </div>
             <div>
               <small>灵石产出</small>
-              <strong>{hourlyStones > 0 ? `+${formatNumber(Math.round(hourlyStones))}/时` : '首破锁妖塔后开启'}</strong>
+              <strong>
+                {grandScale && state.bestTowerWave > 0
+                  ? `+${formatNumber(grandIdleStonesPerMin(state.bestTowerWave))}/分`
+                  : hourlyStones > 0 ? `+${formatNumber(Math.round(hourlyStones))}/时` : '首破锁妖塔后开启'}
+              </strong>
             </div>
           </div>
+
+          {grandScale && idleChest && (idleChest.stones > 0 || idleChest.essence > 0 || idleChest.boxes.length > 0) && (
+            <button
+              type="button"
+              className={`coffer-harvest ${idleChest.bonusStones > 0 || idleChest.boxes.length ? 'is-gold' : ''}`}
+              data-v9="claim-idle-chest"
+              onClick={handleClaimIdleChest}
+            >
+              <img src={cofferIconAsset()} className="coffer-art-icon" alt="" aria-hidden="true" />
+              <span>
+                收取挂机聚宝匣（+{formatNumber(idleChest.stones)}石
+                {idleChest.essence > 0 ? ` · +${idleChest.essence}魄` : ''}
+                {idleChest.unitCount > 0 ? ` · ${idleChest.unitCount}个金光单元` : ''}）
+              </span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          )}
 
           {(sessionQi > 0 || sessionStones > 0) && (
             <p className="coffer-session num-tabular">

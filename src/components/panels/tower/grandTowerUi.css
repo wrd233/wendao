@@ -1,0 +1,599 @@
+/* V9 大盘 600 关 · 前方目标预告带、心魔刻度仪、无缝连闯落印、战报与秘匣手拆 */
+
+/* 塔前顶部战力与挂机产速居中胶囊条（不与左右 .vt-place / .vt-level 冲突） */
+.gt-scape-top-pills {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  pointer-events: none;
+}
+
+.gt-scape-top-pills > * {
+  pointer-events: auto;
+}
+
+/* 塔前独立停泊区：置于 .vt-scape 下方，绝不遮挡域匾与关印 */
+.gt-threshold-dock {
+  width: min(calc(100% - 20px), 580px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 2;
+}
+
+.gt-horizon {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.gt-horizon-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.gt-horizon-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(229, 185, 92, 0.34);
+  background: linear-gradient(135deg, rgba(24, 29, 36, 0.9), rgba(17, 21, 27, 0.94));
+  color: #eae3d2;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.gt-horizon-card:hover {
+  border-color: rgba(229, 185, 92, 0.72);
+  transform: translateY(-1px);
+}
+
+.gt-horizon-card.is-demon {
+  border-color: rgba(168, 85, 247, 0.48);
+}
+
+.gt-horizon-card.is-boss {
+  border-color: rgba(229, 83, 75, 0.56);
+}
+
+.gt-horizon-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gt-horizon-kicker {
+  font-size: 11px;
+  color: #e5b95c;
+  letter-spacing: 0.04em;
+}
+
+.gt-horizon-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f3ecdc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gt-horizon-badge {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(229, 185, 92, 0.16);
+  color: #f2cf7e;
+  border: 1px solid rgba(229, 185, 92, 0.36);
+}
+
+/* 仙山主页单行目标预告胶囊 */
+.gt-hub-horizon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 185, 92, 0.42);
+  background: rgba(18, 22, 28, 0.86);
+  color: #f2e8d2;
+  font-size: 12px;
+  cursor: pointer;
+  max-width: min(92vw, 360px);
+}
+
+.gt-hub-horizon-pill strong {
+  color: #e5b95c;
+  font-weight: 600;
+}
+
+.gt-hub-horizon-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 外部心魔三档刻度仪 */
+.gt-demon-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 142, 130, 0.28);
+  background: rgba(16, 19, 25, 0.9);
+  color: #eae3d2;
+}
+
+.gt-demon-bar[data-tier='restless'] {
+  border-color: rgba(168, 85, 247, 0.56);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.15);
+}
+
+.gt-demon-bar[data-tier='calamity'] {
+  border-color: rgba(229, 83, 75, 0.72);
+  box-shadow: 0 0 22px rgba(229, 83, 75, 0.22);
+}
+
+.gt-demon-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gt-demon-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.gt-demon-tier[data-tier='clear'] { color: #4fd1c5; }
+.gt-demon-tier[data-tier='restless'] { color: #c084fc; }
+.gt-demon-tier[data-tier='calamity'] { color: #ff6b63; }
+
+.gt-demon-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.gt-demon-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.gt-demon-fill[data-tier='clear'] { background: linear-gradient(90deg, #2c8f85, #4fd1c5); }
+.gt-demon-fill[data-tier='restless'] { background: linear-gradient(90deg, #7c3aed, #c084fc); }
+.gt-demon-fill[data-tier='calamity'] { background: linear-gradient(90deg, #b91c1c, #ff5e57); }
+
+.gt-demon-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gt-demon-ticks i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.gt-demon-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: #b7afa0;
+  flex-wrap: wrap;
+}
+
+.gt-demon-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.gt-demon-btn {
+  padding: 5px 10px;
+  min-height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(28, 33, 42, 0.92);
+  color: #eae3d2;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.gt-demon-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.gt-demon-btn.is-violet {
+  border-color: rgba(168, 85, 247, 0.55);
+  color: #e9d5ff;
+}
+
+.gt-demon-btn.is-crimson {
+  border-color: rgba(229, 83, 75, 0.65);
+  color: #fecaca;
+}
+
+.gt-demon-btn.is-gold {
+  border-color: rgba(229, 185, 92, 0.72);
+  background: rgba(229, 185, 92, 0.16);
+  color: #fde68a;
+  font-weight: 600;
+}
+
+/* 战内单画布无缝连闯叠加层（置于 .ti-health / .ti-verse / .ti-cue 之下，不遮挡战报横幅） */
+.gt-chain-hud {
+  position: absolute;
+  top: 88px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.ti-stage[data-grand-chain='true'] .ti-squad-bar {
+  top: 132px;
+}
+
+.gt-chain-left {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100% - 118px);
+}
+
+.gt-chain-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(14, 17, 22, 0.82);
+  border: 1px solid rgba(229, 185, 92, 0.36);
+  color: #f4ead3;
+  font-size: 12px;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+}
+
+.gt-chain-chip.is-jade {
+  border-color: rgba(79, 209, 197, 0.45);
+  color: #a7f3d0;
+}
+
+.gt-chain-chip.is-demon {
+  border-color: rgba(229, 83, 75, 0.65);
+  color: #fca5a5;
+}
+
+.gt-withdraw-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  min-height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 185, 92, 0.72);
+  background: linear-gradient(135deg, rgba(44, 34, 18, 0.94), rgba(22, 18, 12, 0.94));
+  color: #fde68a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.gt-withdraw-btn small {
+  color: #4fd1c5;
+  font-weight: 600;
+}
+
+/* 0.7s 无阻塞朱砂落印 */
+.gt-stage-stamp {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 22px;
+  border-radius: 8px;
+  border: 2px solid #e5534b;
+  background: rgba(24, 12, 14, 0.9);
+  color: #fde68a;
+  font-family: var(--font-serif, serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  pointer-events: none;
+  z-index: 8;
+  box-shadow: 0 0 28px rgba(229, 83, 75, 0.45);
+  animation: gtStampIn 0.65s ease-out both;
+}
+
+/* 心魔乱入朱砂警报横幅 */
+.gt-intrusion-banner {
+  position: absolute;
+  top: 132px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 94, 87, 0.85);
+  background: linear-gradient(90deg, rgba(58, 12, 18, 0.94), rgba(28, 10, 22, 0.94));
+  color: #ffd6d6;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  z-index: 8;
+  box-shadow: 0 0 24px rgba(229, 83, 75, 0.45);
+}
+
+@media (max-width: 520px) {
+  .gt-threshold-dock {
+    width: calc(100% - 16px);
+    gap: 5px;
+  }
+  .gt-horizon-row {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .gt-horizon-card {
+    padding: 6px 10px;
+  }
+  .gt-demon-bar {
+    margin: 0 auto;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+}
+
+@container ink-stage (max-width: 619px) {
+  .gt-chain-hud {
+    top: 86px;
+    left: 8px;
+    right: 8px;
+    gap: 6px;
+  }
+  .gt-chain-left {
+    max-width: calc(100% - 96px);
+    gap: 4px;
+  }
+  .gt-chain-chip {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  .gt-withdraw-btn {
+    padding: 4px 10px;
+    min-height: 32px;
+    font-size: 11px;
+  }
+  .gt-intrusion-banner {
+    top: 124px;
+    font-size: 12px;
+    padding: 5px 12px;
+  }
+}
+
+/* 战内心魔二档/三档氛围光晕 */
+.ti-stage[data-demon-tier='restless']::after,
+.ti-stage[data-demon-tier='calamity']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.ti-stage[data-demon-tier='restless']::after {
+  box-shadow: inset 0 0 42px rgba(168, 85, 247, 0.34);
+}
+
+.ti-stage[data-demon-tier='calamity']::after {
+  box-shadow: inset 0 0 64px rgba(229, 83, 75, 0.48);
+  animation: gtCalamityPulse 1.6s ease-in-out infinite;
+}
+
+/* 斩魔泄洪闪屏 */
+.gt-demon-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9;
+  background: radial-gradient(circle, rgba(229, 185, 92, 0.45) 0%, rgba(229, 83, 75, 0.18) 55%, transparent 80%);
+  animation: gtBurstFade 0.7s ease-out forwards;
+}
+
+/* 连闯总战报 */
+.gt-report-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(9, 11, 15, 0.78);
+  backdrop-filter: blur(5px);
+  z-index: 12;
+}
+
+.gt-report-card {
+  width: min(100%, 440px);
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(229, 185, 92, 0.45);
+  background: linear-gradient(180deg, #1b2029, #12151c);
+  color: #eae3d2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.6);
+}
+
+.gt-report-surge {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(229, 185, 92, 0.55);
+  background: linear-gradient(135deg, rgba(229, 185, 92, 0.14), rgba(79, 209, 197, 0.08));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gt-report-surge small {
+  font-size: 11px;
+  color: #e5b95c;
+  letter-spacing: 0.06em;
+}
+
+.gt-report-surge strong {
+  font-size: 18px;
+  color: #fff6dc;
+}
+
+.gt-report-surge em {
+  font-style: normal;
+  color: #4fd1c5;
+  font-weight: 700;
+  margin-left: 6px;
+}
+
+.gt-report-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gt-report-stat {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gt-report-stat span {
+  font-size: 11px;
+  color: #9e9688;
+}
+
+.gt-report-stat strong {
+  font-size: 14px;
+  color: #f3ecdc;
+}
+
+/* 秘匣跳色手拆演出 */
+.gt-box-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 4px;
+  text-align: center;
+}
+
+.gt-box-orb {
+  width: 92px;
+  height: 92px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif, serif);
+  font-size: 26px;
+  font-weight: 700;
+  border: 2px solid #4fd1c5;
+  background: radial-gradient(circle, rgba(79, 209, 197, 0.25), rgba(16, 22, 28, 0.96));
+  color: #a7f3d0;
+  transition: all 0.28s ease;
+}
+
+.gt-box-orb[data-step='gold'] {
+  border-color: #e5b95c;
+  background: radial-gradient(circle, rgba(229, 185, 92, 0.34), rgba(28, 22, 12, 0.96));
+  color: #fde68a;
+  box-shadow: 0 0 28px rgba(229, 185, 92, 0.45);
+}
+
+.gt-box-orb[data-step='crimson'] {
+  border-color: #ff5e57;
+  background: radial-gradient(circle, rgba(229, 83, 75, 0.42), rgba(34, 12, 16, 0.96));
+  color: #fecaca;
+  box-shadow: 0 0 36px rgba(229, 83, 75, 0.6);
+}
+
+.gt-box-rewards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.gt-box-rewards span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(229, 185, 92, 0.14);
+  border: 1px solid rgba(229, 185, 92, 0.35);
+  color: #fde68a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@keyframes gtStampIn {
+  0% { opacity: 0; transform: translateX(-50%) scale(1.38); }
+  25% { opacity: 1; transform: translateX(-50%) scale(1); }
+  85% { opacity: 1; transform: translateX(-50%) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) scale(0.95); }
+}
+
+@keyframes gtCalamityPulse {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+@keyframes gtBurstFade {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gt-stage-stamp,
+  .ti-stage[data-demon-tier='calamity']::after,
+  .gt-demon-burst {
+    animation: none;
+  }
+}

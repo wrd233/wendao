@@ -4,7 +4,8 @@ import type { ReactNode, RefObject } from 'react'
 import { Pause } from 'lucide-react'
 import { inkSynth } from '../../audio/inkSynth'
 import { useInkScene } from '../../audio/useInkScene'
-import { createArena, inkResult, queueInput, stepArena, type ArenaInput } from '../../engine/towerInk'
+import { advanceChainStage, createArena, inkResult, queueInput, stepArena, type ArenaInput, type ArenaState } from '../../engine/towerInk'
+import { toGrandStageRef } from '../../data/grandTowerContract'
 import type { InkResult, InkSetup } from '../../engine/towerFusion'
 import { getPowerMode, PaintCadence, subscribePower } from '../../utils/powerProfile'
 import { formatNumber } from '../../utils/format'
@@ -20,6 +21,14 @@ import { callout, readout, reflect } from './readout'
 import { BattleScore } from './score'
 import './duel.css'
 
+export interface GrandChainHandlers {
+  sessionId: number
+  onStageWin: (battle: ArenaState) => InkSetup | null
+  onChainEnd: (reason: 'voluntary' | 'domain_clear' | 'defeat', battle: ArenaState) => void
+  unlockedPoolStones?: number
+  lockedPoolStones?: number
+}
+
 interface InkDuelProps {
   setup: InkSetup
   onStart: () => boolean
@@ -31,6 +40,7 @@ interface InkDuelProps {
   visualRank?: number
   shakeEnabled?: boolean
   blitz?: boolean
+  grandChain?: GrandChainHandlers
   children?: ReactNode
 }
 
@@ -88,17 +98,32 @@ export function InkDuel(props: InkDuelProps) {
   const enemy = useRef<HTMLDivElement>(null)
   const command = useRef<(input: ArenaInput) => void>(() => {})
   const [hud, show] = useState(() => readout(createArena(setup)))
+  const [liveSetup, setLiveSetup] = useState(setup)
+  const [chainUi, setChainUi] = useState<{
+    stamp: string | null
+    momentumStacks: number
+    atkSpdPct: number
+    demonTier: string | undefined
+    intruderName: string | null
+    burstKey: number
+  }>({ stamp: null, momentumStacks: 0, atkSpdPct: 0, demonTier: undefined, intruderName: null, burstKey: 0 })
+  const withdrawRef = useRef<() => void>(() => {})
   const [paused, setPaused] = useState(false)
   const rest = useRef(false)
   const wake = useRef<() => void>(() => {})
   useLayoutEffect(() => { callbacks.current = props; rest.current = paused })
+
+  const activeSetup = props.grandChain ? liveSetup : setup
+  const chainKey = props.grandChain ? props.grandChain.sessionId : setup
 
   // One paper for the entire ascent. A fresh setup replaces only the fight,
   // its input tape and clock; never key or remount the canvas between waves.
   useLayoutEffect(() => {
     const stage = host.current!, field = canvas.current!, thumb = stick.current!
     const brush = painter.current ??= createPainter(field)
-    const battle = createArena(setup)
+    const initialSetup = callbacks.current.setup
+    setLiveSetup(initialSetup)
+    const battle = createArena(initialSetup)
     if (callbacks.current.initialHold) queueInput(battle, { type: 'hold', hold: true })
     const ink = new InkMotion(battle)
     const timer = new ArenaClock()
@@ -107,10 +132,36 @@ export function InkDuel(props: InkDuelProps) {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let hasBegun = false, finished = false, blurred = !document.hasFocus(), notify = false
     let frame: number | null = null
-    let lastHud = -1, lastCue = '', alpha = 0
+    let lastHud = -1, lastCue = '', alpha = 0, lastBurst = 0
     let dialog: MutationObserver | undefined
     setPaused(false)
     show(readout(battle))
+
+    function syncChainOverlay() {
+      if (!callbacks.current.grandChain) return
+      const activeIntruder = battle.enemies.find((e) => e.hp > 0 && e.intrusion)
+      const nextBurst = battle.demonBurstTick && battle.demonBurstTick > lastBurst ? battle.demonBurstTick : lastBurst
+      if (nextBurst > lastBurst) {
+        lastBurst = nextBurst
+        inkSynth.playBreakthrough()
+      }
+      setChainUi({
+        stamp: battle.chainTransition?.stampLabel ?? null,
+        momentumStacks: battle.chainMomentum.stacks,
+        atkSpdPct: Math.round(battle.chainMomentum.atkSpdBonus * 100),
+        demonTier: battle.demonTier,
+        intruderName: activeIntruder?.name ?? null,
+        burstKey: lastBurst,
+      })
+    }
+
+    withdrawRef.current = () => {
+      if (finished || !callbacks.current.grandChain) return
+      finished = true
+      freeze()
+      hands.release()
+      callbacks.current.grandChain.onChainEnd('voluntary', battle)
+    }
 
     function blocked() {
       return finished || callbacks.current.stopped || rest.current || callbacks.current.suspended ||
@@ -223,17 +274,42 @@ export function InkDuel(props: InkDuelProps) {
         if (changed || terminal || notify || lastHud < 0 || battle.tick - lastHud >= 8) {
           if (changed || terminal || notify) flushSync(() => show(readout(battle)))
           else show(readout(battle))
+          syncChainOverlay()
           lastHud = battle.tick
           lastCue = cue
           notify = false
         }
       }
       if (terminal) {
+        const chain = callbacks.current.grandChain
+        if (chain) {
+          if (battle.status === 'win') {
+            if (battle.setup.enemy.boss) inkSynth.playBreakthrough()
+            else inkSynth.playChime(1 + (battle.chainMomentum.stacks % 5))
+            const nextSetup = chain.onStageWin(battle)
+            if (nextSetup) {
+              advanceChainStage(battle, nextSetup)
+              setLiveSetup(battle.setup)
+              syncChainOverlay()
+              show(readout(battle))
+              schedule(false)
+              return
+            }
+            finished = true
+            hands.release()
+            chain.onChainEnd('domain_clear', battle)
+            return
+          }
+          finished = true
+          hands.release()
+          chain.onChainEnd('defeat', battle)
+          return
+        }
         finished = true
         hands.release()
         if (battle.status === 'win') {
-          if (setup.enemy.boss) inkSynth.playBreakthrough()
-          else inkSynth.playChime(setup.floor % 5)
+          if (battle.setup.enemy.boss) inkSynth.playBreakthrough()
+          else inkSynth.playChime(battle.setup.floor % 5)
         }
         callbacks.current.onFinish(inkResult(battle), { auto: battle.mode === 'auto', hold: battle.hold })
         return
@@ -257,6 +333,7 @@ export function InkDuel(props: InkDuelProps) {
     schedule()
     return () => {
       finished = true
+      withdrawRef.current = () => {}
       if (frame !== null) cancelAnimationFrame(frame)
       wake.current = () => {}
       unsubscribe()
@@ -268,17 +345,22 @@ export function InkDuel(props: InkDuelProps) {
       window.removeEventListener('blur', blur)
       window.removeEventListener('focus', focus)
     }
-  }, [setup])
+  }, [chainKey])
   useLayoutEffect(() => wake.current(), [paused, props.suspended, stopped])
 
+  const stageLabel = activeSetup.grandStage ? toGrandStageRef(activeSetup.floor).label : String(activeSetup.floor)
+  const poolDisplay = Math.floor((props.grandChain?.lockedPoolStones ?? 0) + (props.grandChain?.unlockedPoolStones ?? 0))
+
   return <div ref={host} className="ti-stage ink-enter" data-ink-duel="" data-paused={paused || props.suspended}
-    data-stopped={stopped} data-blitz={props.blitz || undefined} data-floor={setup.floor}
-    data-enemy={setup.enemy.name} data-max-enemy-hp={setup.enemy.hp} data-form={setup.form} data-stance={setup.stance}>
+    data-stopped={stopped} data-blitz={props.blitz || undefined} data-floor={activeSetup.floor}
+    data-grand-chain={props.grandChain ? 'true' : undefined}
+    data-demon-tier={chainUi.demonTier}
+    data-enemy={activeSetup.enemy.name} data-max-enemy-hp={activeSetup.enemy.hp} data-form={activeSetup.form} data-stance={activeSetup.stance}>
     <div className="ti-paper" inert={stopped}>
       <canvas ref={canvas} data-ink="canvas" tabIndex={0}
-        aria-label={'锁妖塔第' + setup.floor + '层，' + setup.enemy.name + '。左下摇杆移步，鼠标点地、右键择敌。方向键身法，Shift 极闪，E 化解，Q 战技，R 老祖神通。'} />
+        aria-label={'锁妖塔第' + stageLabel + '关，' + activeSetup.enemy.name + '。左下摇杆移步，鼠标点地、右键择敌。方向键身法，Shift 极闪，E 化解，Q 战技，R 老祖神通。'} />
       <div className="ti-health">
-        <Vitality meter={self} name="自身" hp={hud.hp} max={setup.player.hp} shield={hud.shield}
+        <Vitality meter={self} name="自身" hp={hud.hp} max={activeSetup.player.hp} shield={hud.shield}
           blueShield={hud.blueShield} blueShieldMax={hud.blueShieldMax}>
           {!stopped && (hud.waves > 1 || hud.momentum > 0) &&
             <SwordBreath momentum={hud.momentum} streak={hud.streak} />}
@@ -289,11 +371,31 @@ export function InkDuel(props: InkDuelProps) {
         })}>
           <Pause size={18} fill="currentColor" strokeWidth={1.5} />
         </button>
-        <Vitality meter={enemy} enemy name={(hud.angry ? '怒 · ' : '') + setup.enemy.name}
-          hp={hud.enemyHp} max={setup.enemy.hp}>
+        <Vitality meter={enemy} enemy name={(hud.angry ? '怒 · ' : '') + activeSetup.enemy.name}
+          hp={hud.enemyHp} max={activeSetup.enemy.hp}>
           {!stopped && hud.waves > 1 && <span className="ti-tide">妖潮 {hud.wave} / {hud.waves}</span>}
         </Vitality>
       </div>
+      {props.grandChain && !stopped && (
+        <div className="gt-chain-hud">
+          <div className="gt-chain-left">
+            <span className="gt-chain-chip">第 {stageLabel} 关</span>
+            {chainUi.momentumStacks > 0 && (
+              <span className="gt-chain-chip is-jade">战意 ×{chainUi.momentumStacks} · 节拍 +{chainUi.atkSpdPct}%</span>
+            )}
+            {chainUi.demonTier && chainUi.demonTier !== 'clear' && (
+              <span className="gt-chain-chip is-demon">{chainUi.demonTier === 'calamity' ? '魔劫高压' : '心魔躁动'}</span>
+            )}
+          </div>
+          <button type="button" className="gt-withdraw-btn" data-v9="withdraw-chain" onClick={() => withdrawRef.current()}>
+            见好就收
+            {poolDisplay > 0 && <small>+{formatNumber(poolDisplay)}石</small>}
+          </button>
+        </div>
+      )}
+      {chainUi.stamp && <div key={chainUi.stamp} className="gt-stage-stamp">{chainUi.stamp}</div>}
+      {chainUi.intruderName && <div className="gt-intrusion-banner">心魔异变 · {chainUi.intruderName} 现世！</div>}
+      {chainUi.burstKey > 0 && <div key={chainUi.burstKey} className="gt-demon-burst" aria-hidden="true" />}
       {!stopped && hud.guardians.length > 0 && (
         <div className="ti-squad-bar" aria-label="护道人战阵状态">
           {hud.guardians.map((g) => (

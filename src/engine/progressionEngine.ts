@@ -93,8 +93,7 @@ export function cultivationRate(state: GameState, derivedRate: number) {
     row.label === '境内修为' || row.label === '周天气海' ? sum + row.value : sum, 0);
   const neutral = 1 + .22 * hyperbolic(Math.max(0, qiPower.value - ATTRIBUTE_BASE - legacy), 800);
   const base = derivedRate / old * ((flat - cycle) / flat) * neutral / qiPower.effects.qiRateMultiplier;
-  return base * grandCultivationBarView(state).cultivationMultiplier *
-    (1 + .25 * hyperbolic(state.demonTribulationBonus ?? 0, .25));
+  return base * grandCultivationBarView(state).cultivationMultiplier;
 }
 
 export const meditationSeconds = (rate: number) => Math_max(6 / rate, 1.4);

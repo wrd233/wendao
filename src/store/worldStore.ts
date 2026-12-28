@@ -1,4 +1,13 @@
 import { applyHerbImmediateUsePatch } from '../engine/herbImmediateUse';
+import { grandLifeDefaults, migrateSaveToGrandTower600 } from '../engine/grandMigration';
+import {
+  calmHeartDemonPatch,
+  igniteHeartDemonPatch,
+  openGrandLootBoxPatch,
+  recordExternalDemonSourcePatch,
+} from '../engine/heartDemonEngine';
+import { claimIdleChestPatch, previewIdleChest } from '../engine/idleChestEngine';
+import type { GrandLootBox } from '../data/grandTowerContract';
 import { gateLoot, towerHerbDropUnlocked } from '../engine/resourceDisclosure';
 import { equipmentDisclosure } from '../engine/equipmentDisclosure';
 import { K_bestTowerWave, K_lastSavedAt, K_saveEpoch, K_spiritStones } from '../engine/natalCraft/sharedKeys';
@@ -163,7 +172,10 @@ import { activePracticeTrial, completePracticeTrial, techniqueSlots } from '../e
 import { canInheritRelic, canReincarnate, canReturnToMortalRealm, designateDestiny, reincarnationBagLimits, rerollDestinyChoices,
   resetMortalLife } from '../engine/prestigeEngine';
 import {
+  advanceGrandTribulationPatch,
   advanceTribulation,
+  beginGrandBreakthroughPatch,
+  completeGrandAscension,
   gradeGoldenCore,
   spiritGuardCost,
   startTribulation,
@@ -458,7 +470,12 @@ export interface GameActions extends TowerActions {
   createArenaGauntlet: (mode?: GauntletMode) => ArenaGauntlet | null;
   overclockMeridian: () => boolean;
   setMeridianFlowFocus: (focus: 'qi' | 'sword' | 'spirit') => void;
-  attemptBreakthrough: () => 'mirror' | 'ascension' | undefined;
+  attemptBreakthrough: (useDemonRite?: boolean) => 'mirror' | 'ascension' | undefined;
+  ensureGrandTower600: () => void;
+  igniteHeartDemon: (targetTier: 30 | 70) => boolean;
+  calmHeartDemon: () => boolean;
+  claimIdleChest: () => { stones: number; essence: number; bonusStones: number; boxes: GrandLootBox[] } | null;
+  openGrandLootBox: (boxId: string) => GrandLootBox | null;
   createCultivationDuel: (kind: CultivationDuelKind, options?: DuelOptions) => DuelEngine | null;
   dismissRealmCelebration: () => void;
   guardTribulation: (guard: 'spirit' | 'relic') => void;
@@ -842,7 +859,9 @@ const store = create<Session>((set, get) => {
     if (state.ascensionTrial) {
       const { trial, outcome } = advanceAscension(state.ascensionTrial, dtSec);
       if (outcome === 'success') {
-        const next = completeAscension(state, trial, createInitialState(Date.now(), Math.random));
+        const next = state.grandTowerScale === 600
+          ? completeGrandAscension(state, trial, createInitialState(Date.now(), Math.random))
+          : completeAscension(state, trial, createInitialState(Date.now(), Math.random));
         if (next) {
           set({ ...next, realmCelebration: celebration(state, next), saveEpoch: state[K_saveEpoch] + 1, logs: [makeLog('prestige',
             `九霄仙劫已过，登临太初真仙。第 ${next.ascensionCount} 纪元，仙源 +${next.ascensionResult?.source ?? 0}。`)] });
@@ -880,6 +899,32 @@ const store = create<Session>((set, get) => {
     const immune = goldenPill(state) || state.activeDestinyId && DESTINY_MAP[state.activeDestinyId]?.specialFlags?.toxicImmunityAndBoost;
     const strain = state.activeSchoolId === 'jiuyou' || goldenPill(state) ? 0 : Math.max(0, Math.min(4, Math.floor(((immune ? 0 : state.pillToxicity) + state.heartDemon) / 120))
       - Math.floor(state.tribulationFoundation / 4));
+    if (state.grandTowerScale === 600) {
+      const patch = advanceGrandTribulationPatch(state, dtSec, strain);
+      if (!patch) return;
+      if (patch.tribulationResult) {
+        const after: GameState = { ...state, ...patch };
+        if (patch.tribulationResult.success) {
+          set({
+            ...patch,
+            realmCelebration: celebration(state, after),
+            logs: worldLog('breakthrough', `渡劫成功，晋升【${getRealmByIndex(after.realmIndex).name}】！`, after),
+          });
+          inkSynth.playBreakthrough();
+        } else {
+          set({ ...patch, logs: worldLog('info', '天雷未过，调息再战。', state) });
+          inkSynth.playThunder();
+        }
+        persistWorld();
+      } else {
+        set(patch);
+        if (patch.tribulation && patch.tribulation.strike > previousTrial.strike) {
+          inkSynth.playThunder();
+          persistWorld();
+        }
+      }
+      return;
+    }
     const { trial, outcome } = advanceTribulation(previousTrial, dtSec, strain);
     if (outcome === 'waiting') {
       set({ tribulation: trial });
@@ -1513,8 +1558,23 @@ const store = create<Session>((set, get) => {
     set({ meridianFlowFocus: focus });
   },
 
-  attemptBreakthrough: () => {
+  attemptBreakthrough: (useDemonRite = false) => {
     const state = get();
+    if (state.grandTowerScale === 600) {
+      if (state.realmCelebration) return;
+      const patch = beginGrandBreakthroughPatch(state, useDemonRite);
+      if (!patch) return;
+      const after: GameState = { ...state, ...patch };
+      const crossed = after.realmIndex > state.realmIndex || (after.domainSegment ?? 0) > (state.domainSegment ?? 0);
+      set({
+        ...patch,
+        ...(crossed && !patch.tribulation && !patch.ascensionTrial ? { realmCelebration: celebration(state, after) } : {}),
+      });
+      if (crossed && !patch.tribulation && !patch.ascensionTrial) inkSynth.playBreakthrough();
+      else inkSynth.playChime(4);
+      persistWorld();
+      return patch.ascensionTrial ? 'ascension' : undefined;
+    }
     if (!meetsPathRequirements(state) || state.realmCelebration) return;
     if (isGreaterPass(state.realmIndex) && state.realmSubStage < 2) {
       set({ realmSubStage: state.realmSubStage === 0 ? 1 : 2, qi: state.qi - subStageCost(state) });
@@ -1529,6 +1589,61 @@ const store = create<Session>((set, get) => {
     }
     persistWorld();
     return;
+  },
+
+  ensureGrandTower600: () => {
+    const state = get();
+    if (state.grandTowerScale === 600 || state.saveStatus !== 'ready') return;
+    const fresh = state.bestTowerWave === 0 && state.realmIndex === 0 && state.towerPeakWave === 0 && state.reincarnationCount === 0 && state.ascensionCount === 0;
+    const next = fresh ? { ...state, ...grandLifeDefaults() } : migrateSaveToGrandTower600(state);
+    set(next);
+    persistWorld();
+  },
+
+  igniteHeartDemon: (targetTier) => {
+    const state = get();
+    const patch = igniteHeartDemonPatch(state, targetTier);
+    if (!Object.keys(patch).length || patch.heartDemonGauge === state.heartDemonGauge) return false;
+    return persistChime({ ...patch, logs: worldLog('info', `主动引煞燃魔，当前心魔升至 ${patch.heartDemonGauge}。`, state) }, 3);
+  },
+
+  calmHeartDemon: () => {
+    const state = get();
+    const patch = calmHeartDemonPatch(state);
+    if (!Object.keys(patch).length || (state.heartDemonGauge ?? 0) === 0) return false;
+    return persistChime({ ...patch, logs: worldLog('info', '静心涤魔，心魔尽散，复归清澄。', state) }, 1);
+  },
+
+  claimIdleChest: () => {
+    const state = get();
+    if (state.grandTowerScale !== 600) return null;
+    const prev = previewIdleChest(state);
+    if (prev.stones <= 0 && prev.essence <= 0 && !prev.boxes.length) return null;
+    const patch = claimIdleChestPatch(state, false);
+    if (!Object.keys(patch).length) return null;
+    persistPatch({
+      ...patch,
+      logs: worldLog('loot', prev.bonusStones > 0 || prev.boxes.length
+        ? `开启挂机聚宝匣触发金光奇遇！得灵石 +${formatNumber(prev.stones)}${prev.boxes.length ? `、金光秘匣 ×${prev.boxes.length}` : ''}。`
+        : `收取挂机灵石 +${formatNumber(prev.stones)}${prev.essence ? `、器魄 +${prev.essence}` : ''}。`, state),
+    });
+    if (prev.bonusStones > 0 || prev.boxes.length) inkSynth.playBreakthrough();
+    else inkSynth.playChime(3);
+    return { stones: prev.stones, essence: prev.essence, bonusStones: Math.floor(prev.bonusStones), boxes: prev.boxes };
+  },
+
+  openGrandLootBox: (boxId) => {
+    const state = get();
+    const target = state.heartDemonPool?.pendingBoxes.find((b) => b.id === boxId);
+    if (!target) return null;
+    const patch = openGrandLootBoxPatch(state, boxId);
+    if (!patch) return null;
+    persistPatch({
+      ...patch,
+      logs: worldLog('loot', `启封【${target.label}】！`, state),
+    });
+    inkSynth.playBreakthrough();
+    return target;
   },
 
   createCultivationDuel: (kind, options) => {
@@ -1883,6 +1998,7 @@ const store = create<Session>((set, get) => {
     const stable = stabilizeFirstFire(trial, carriesUnusedProof(state, 'alchemy_sage'));
     const batch = signature ? { ...stable, signature } : stable;
     persistChime({
+      ...(fireMode === 'demonic' ? recordExternalDemonSourcePatch(state, 'demonic_fire') : {}),
       ...(stable !== trial ? { daoEvidence: { ...state.daoEvidence, carriedProofSpent: true } } : {}),
       herbs: started.herbs,
       alchemy: { ...state.alchemy, batch, ...(signature ? { autoCraft: false, entrusted: false } : {}) },
@@ -1951,6 +2067,7 @@ const store = create<Session>((set, get) => {
       const qiPart = effect.totalQi > 0 ? `，灵气 +${formatNumber(effect.totalQi)}` : '';
       const spiritPart = effect.totalSpirit > 0 ? `，神识 +${formatNumber(effect.totalSpirit)}` : '';
       return {
+        ...(pill.isWaste ? recordExternalDemonSourcePatch(state, 'waste_pill') : {}),
         pills: { ...state.pills, [pillId]: state.pills[pillId] - amount },
         combinedFinePills: effect.combinedUsed
           ? { ...state.combinedFinePills, [pillId]: (state.combinedFinePills[pillId] ?? 0) - effect.combinedUsed }
@@ -2303,7 +2420,8 @@ const store = create<Session>((set, get) => {
     const state = get();
     if (isBattleActive() || !canReincarnate(state) || !canSelectCalamity(state, calamityLevel) || (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return false;
     const next = resetMortalLife(state, createInitialState(Date.now(), Math.random), trialId, calamityLevel, state.nextLifeDoctrine, state.nextProofId);
-    const saved = keepMoment(state, { ...next, ...newLifeSelections, saveEpoch: state[K_saveEpoch] + 1,
+    const grand = state.grandTowerScale === 600 ? grandLifeDefaults(state) : {};
+    const saved = keepMoment(state, { ...next, ...grand, ...newLifeSelections, saveEpoch: state[K_saveEpoch] + 1,
       logs: [makeLog('prestige', `兵解重修，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] }, set);
     if (saved) inkSynth.playBreakthrough();
     return saved;
@@ -2348,7 +2466,9 @@ const store = create<Session>((set, get) => {
     const rumor = state.daoClues.find(({ dao }) => dao === 'sect_court');
     const trace = chosen && rumor && serial > (rumor.afterTrip ?? 0)
       ? verifyDaoClue({ ...state, ...market }, 'sect_court', 'clones') : {};
-    persistChime({ ...result.nextState, ...market, ...trace,
+    const seizeDemon = chosen && (decision.choice === 'seize' || decision.choice === 'intimidate')
+      ? recordExternalDemonSourcePatch(state, 'auction_seize') : {};
+    persistChime({ ...result.nextState, ...seizeDemon, ...market, ...trace,
       ...(chosen ? { daoEvidence: { ...state.daoEvidence, journeyChoice: true } } : {}), mainQuest: rememberQuest(state.mainQuest, 'journey_letter'), logs: worldLog('loot', result.text, state) }, 4);
   },
 
@@ -2646,7 +2766,8 @@ const store = create<Session>((set, get) => {
     if (isBattleActive()) return false;
     const next = returnToMortalRealm(state, createInitialState(Date.now(), Math.random), trialId, calamityLevel, state.nextLifeDoctrine, state.nextProofId);
     if (!next) return false;
-    return keepMoment(state, { ...next, ...newLifeSelections, saveEpoch: state[K_saveEpoch] + 1,
+    const grand = state.grandTowerScale === 600 ? grandLifeDefaults(state) : {};
+    return keepMoment(state, { ...next, ...grand, ...newLifeSelections, saveEpoch: state[K_saveEpoch] + 1,
       logs: [makeLog('prestige', `重入凡尘，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] }, set);
   },
 
@@ -2692,7 +2813,8 @@ const store = create<Session>((set, get) => {
   },
 
   hardReset: () => {
-    const initial = createInitialState();
+    const wasGrand = get().grandTowerScale === 600;
+    const initial = wasGrand ? { ...createInitialState(), ...grandLifeDefaults() } : createInitialState();
     const saveStatus = saveSession.write(serializeSave(initial), true);
     if (saveStatus !== 'ready') return set({ saveStatus });
     inkSynth.enabled = initial.soundEnabled;

@@ -1,7 +1,9 @@
-import { ArrowUpRight, Check, Zap } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, Check, Flame, Zap } from 'lucide-react';
 import type { AttentionItem, cultivationGoal } from '../../engine/attentionEngine';
 import type { mainQuestView, QuestRoute } from '../../engine/questEngine';
 import type { BreakthroughGate } from '../../engine/tribulationEngine';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { formatNumber } from '../../utils/format';
 import { InkSheet } from '../modals/InkSheet';
 import { RichRuleText } from '../glossary/RichRuleText';
@@ -27,7 +29,7 @@ interface BreakthroughGatesSheetProps {
   shortcut?: AttentionItem;
   onGuide: (route: QuestRoute) => void;
   onGate: (gate: BreakthroughGate) => void;
-  onBreakthrough: () => void;
+  onBreakthrough: (useDemonRite?: boolean) => void;
 }
 
 export function BreakthroughGatesSheet({
@@ -38,6 +40,11 @@ export function BreakthroughGatesSheet({
   onGate,
   onBreakthrough,
 }: BreakthroughGatesSheetProps) {
+  const [useDemonRite, setUseDemonRite] = useState(false);
+  const grandScale = useGameStore((s) => s.grandTowerScale === 600);
+  const demonGauge = useGameStore((s) => s.heartDemonGauge ?? 0);
+  const canDemonRite = grandScale && !goal.minor && goal.requiresLightning && demonGauge >= 30;
+  const demonTier = demonGauge >= 70 ? 3 : 2;
   const actionLabel = goal.minor ? '境内冲关' : goal.requiresAscension ? '飞升上界' : goal.requiresLightning ? '引雷破境' : '凝气破境';
 
   const next = goal.gates.find(gate => gate.current < gate.required);
@@ -88,9 +95,35 @@ export function BreakthroughGatesSheet({
             打开轮回推演镜 <ArrowUpRight size={15} aria-hidden="true" />
           </button>
         )}
+        {goal.ready && canDemonRite && (
+          <label
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '8px 10px',
+              borderRadius: 8,
+              border: '1px solid rgba(229, 83, 75, 0.5)',
+              background: 'rgba(229, 83, 75, 0.1)',
+              color: '#fecaca',
+              fontSize: 12,
+              cursor: 'pointer',
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={useDemonRite}
+              onChange={(e) => setUseDemonRite(e.target.checked)}
+            />
+            <Flame size={15} aria-hidden="true" />
+            <span>
+              <strong>以魔炼道</strong>（{demonTier === 3 ? '三档魔劫 · 雷压 ×1.40 → 本世成色 +25%' : '二档躁动 · 雷压 ×1.20 → 本世成色 +12%'} + 渡劫秘匣）
+            </span>
+          </label>
+        )}
         {goal.ready && (
-          <button className="ink-primary" style={{ minHeight: 44 }} onClick={onBreakthrough}>
-            <Zap size={16} aria-hidden="true" />{actionLabel}
+          <button className="ink-primary" style={{ minHeight: 44 }} onClick={() => onBreakthrough(canDemonRite && useDemonRite)}>
+            <Zap size={16} aria-hidden="true" />{canDemonRite && useDemonRite ? `以魔炼道 · ${actionLabel}` : actionLabel}
           </button>
         )}
       </div>

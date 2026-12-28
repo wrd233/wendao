@@ -20,7 +20,9 @@ import { firstNascentStarReady, nascentCloneProgress, pathGates } from './questP
 export { daoPaths, pathRealm } from './questProgressFacts';
 import { canManifestAtVein } from './sectEngine';
 import { activePracticeTrial, practiceTrialProgress } from './trialEngine';
-import type { BreakthroughGate } from './tribulationEngine';
+import { grandCultivationGoal, type BreakthroughGate } from './tribulationEngine';
+import { grandMinorStage } from '../data/grandTower';
+import { nextGrandRealm } from '../data/realms';
 
 export interface AttentionItem {
   action?: 'ascend' | 'destiny' | 'manifest' | 'suppress' | 'letters';
@@ -35,6 +37,32 @@ export function meetsPathRequirements(state: GameState) {
 }
 
 export function cultivationGoal(state: GameState, caveQiPerSec?: number, evaluated?: CaveEvalSummary) {
+  if (state.grandTowerScale === 600) {
+    const grand = grandCultivationGoal(state);
+    const nextSpec = nextGrandRealm(state);
+    const nextRealm = REALMS[nextSpec.realmIndex];
+    const minorNames = ['初期', '中期', '后期', '圆满'] as const;
+    const nextMinor = minorNames[Math.min(3, grandMinorStage(state) + 1)];
+    const sameRealmNext = nextSpec.realmIndex === state.realmIndex && nextSpec.domainSegment !== (state.domainSegment ?? 0);
+    const title = grand.minor
+      ? `境内冲关 · ${nextMinor}`
+      : sameRealmNext
+        ? `域境跃升 · ${REALMS[state.realmIndex].name}后段`
+        : nextRealm && nextSpec.realmIndex !== state.realmIndex
+          ? `下一境 · ${nextRealm.name}`
+          : `本世境界 · ${REALMS[state.realmIndex].name}`;
+    return {
+      title,
+      detail: grand.requiresAscension ? '登仙另有九霄仙劫，大乘圆满可启仙门。' : '',
+      paths: undefined,
+      gates: grand.gates,
+      trialGate: undefined,
+      ready: grand.ready,
+      requiresLightning: !grand.minor && !sameRealmNext && (!!nextRealm?.tribulation || grand.requiresAscension),
+      minor: grand.minor,
+      requiresAscension: grand.requiresAscension,
+    };
+  }
   const next = REALMS[state.realmIndex + 1];
   const { paths, gates, minor, requiresAscension, ready } = pathGates(state, canStartAscension, caveQiPerSec, evaluated);
   const trial = activePracticeTrial(state);

@@ -49,6 +49,8 @@ import type { SceneSheet } from '../layout/sceneRouting';
 import { InkSheet } from '../modals/InkSheet';
 import { useSceneUi } from '../layout/SceneUi';
 import { CueText } from '../visuals/CueText';
+import { grandCultivationBarView } from '../../data/grandTower';
+import { GrandLootBoxModal, HorizonBar } from '../panels/tower/GrandTowerWidgets';
 import { CloudSeat, Peak, MountainAir, landscapes } from './CloudSeat';
 
 // A failed optional scene must leave the mountain usable.
@@ -113,6 +115,7 @@ export function HubMountain({
   const floatSeq = useRef(0);
   const [watching, setWatching] = useState(false);
   const [swordDeckOpen, setSwordDeckOpen] = useState(false);
+  const [boxOpen, setBoxOpen] = useState(false);
   const [breath, setBreath] = useState(0);
   const lastBreath = useRef(-Infinity);
   const [floats, setFloats] = useState<FloatingNote[]>([]);
@@ -591,7 +594,7 @@ export function HubMountain({
           {temperPulse > 0 && <span key={temperPulse} className="hub-temper-shockwave" aria-hidden="true" />}
 
           <CloudSeat state={state} breath={breath}
-            fill={state.qi / realm.qiCap}
+            fill={state.grandTowerScale === 600 ? grandCultivationBarView(state).progress : state.qi / realm.qiCap}
             gain={meditateGain}
             buttonRef={meditateRef}
             hold={meditateHold} onMeditate={handleMeditate}
@@ -712,6 +715,16 @@ export function HubMountain({
       )}
 
       <div className="hub-quest-dock">
+        {!firstBreath && !watching && !sheet && state.grandTowerScale === 600 && (
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
+            <HorizonBar compact onJumpTower={() => onEnterScene('combat')} />
+            {(state.heartDemonPool?.pendingBoxes.length ?? 0) > 0 && (
+              <button type="button" className="gt-demon-btn is-gold" onClick={() => setBoxOpen(true)}>
+                待启秘匣 ×{state.heartDemonPool!.pendingBoxes.length}
+              </button>
+            )}
+          </div>
+        )}
         {!watching && !sheet && <p className="hub-hero-bark">{heroBark}</p>}
         {firstBreath && <button className="skip-breath" onClick={()=>patchOpening({dismissed:true})}>跳过引导</button>}
         {pursuit && <button type="button" data-hub-entry="quest" data-next={pursuit.nextSystem} className={`hub-quest-slip${pursuitFocusGold || goal.ready ? ' is-smart-gold glow-gold-ready' : ''}`}
@@ -775,6 +788,7 @@ export function HubMountain({
           <RedDotBadge show={questSignal && !qiPhase} />
         </button>
       </nav>
+      {boxOpen && <GrandLootBoxModal onClose={() => setBoxOpen(false)} />}
     </section>
     </>
   );

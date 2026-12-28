@@ -299,6 +299,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
     let lastLevel = level;
     let totalGainPct = 0;
     let hitMilestone = 0;
+    let maxCritJump = 0;
     for (let i = 0; i < steps; i++) {
       const action: api.OriginalAction23 = { type: 'growth', action: { kind: 'enhance', objectId: id } };
       const q = api.previewOriginalAction23(action);
@@ -312,6 +313,8 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
         break;
       }
       const nextLv = r.receipt?.after ?? lastLevel + 1;
+      const jump = (r.receipt as { critJump?: number } | undefined)?.critJump ?? 0;
+      if (jump > maxCritJump) maxCritJump = jump;
       totalGainPct += enhanceStepDelta(nextLv) * 100;
       if (isEnhanceMilestone(nextLv)) hitMilestone = nextLv;
       lastLevel = nextLv;
@@ -321,12 +324,18 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
       if (damage) totalGainPct = (after.swordDamage / damage - 1) * 100;
       const afterPower = battlePower(after);
       if (afterPower - beforePower >= 1) {
-        emitPowerBanner({ delta: afterPower - beforePower, label: hitMilestone ? `淬锋跃迁 Lv.${hitMilestone}` : '强化道行' });
+        emitPowerBanner({
+          delta: afterPower - beforePower,
+          label: maxCritJump >= 2 ? '神匠顿悟 · 连跳 +2 级' : maxCritJump === 1 ? '剑鸣大成 · 免费 +1 级' : hitMilestone ? `淬锋跃迁 Lv.${hitMilestone}` : '强化道行',
+        });
       }
       const now = performance.now();
       const streak = now - enhanceStreak.current.at < 2400 ? enhanceStreak.current.count + 1 : 0;
       enhanceStreak.current = { count: streak, at: now };
-      if (hitMilestone) {
+      if (maxCritJump > 0) {
+        inkSynth.playBreakthrough();
+        shine(maxCritJump >= 2 ? `神匠顿悟！免费连跳 +2 级 · ${statLabel} +${totalGainPct.toFixed(1)}% ▲` : `剑鸣大成！免费多跳 +1 级 · ${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
+      } else if (hitMilestone) {
         inkSynth.playForge();
         shine(hitMilestone === 5 && weapon ? '剑锋初开 · 伤害翻倍' : `Lv.${hitMilestone} 淬锋跃迁 · ${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
       } else {
