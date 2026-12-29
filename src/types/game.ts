@@ -326,6 +326,9 @@ export interface TowerAutoState {
 }
 
 export interface IdleClock {
+  /** V21 可选，当世有效时长保底与首次工艺备料。 */
+  frontierRush?: { through: number; serial: number };
+  cofferEvolution?: { serial: number; carrySec: number; starterStage: number };
   seed: number;
   farms: number;
   furnace: number;

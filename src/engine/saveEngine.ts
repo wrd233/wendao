@@ -1,3 +1,5 @@
+import { COFFER_PERIOD_SEC, RUSH_PERIODS, RUSH_STAGES } from '../data/balance';
+import { DISCLOSURE_NODE_MAP as nodes } from '../data/fiveDomainsContract';
 import { DAO_MASTERY_EXP_THRESHOLDS, MAX_ARTIFACT_STARS, REINCARNATION_ARTIFACT_MAP, REINCARNATION_GATE_SPECS,
   WORLD_BOSS_BAR_MILESTONES, WORLD_BOSS_MAP, WORLD_BOSS_MAX_BARS } from '../data/playerLoopContract';
 import { daoExpToTier } from './daoMasteryEngine';
@@ -443,6 +445,12 @@ function validGrandFields(s: GameState) {
         !inIntegerRange(e.gauge,0,100) || e.qualified !== true || !amount(e.pressureZ) || !amount(e.q) || e.q > 1 ||
         !amount(e.rate) || !e.rate || ![null,'light_pouch','crimson_goblin','corrupted_general','demon_avatar'].includes(e.intrusion))) return false;
   }
+  const coffer = s.idleClock?.cofferEvolution;
+  if (coffer !== undefined && (!objectRecord(coffer) || !nat(coffer.serial) ||
+      !amount(coffer.carrySec) || coffer.carrySec >= COFFER_PERIOD_SEC || ![0, nodes.gear_forge_star.unlockStage, nodes.gear_affix_reforge.unlockStage].includes(coffer.starterStage))) return false;
+  const rush = s.idleClock?.frontierRush;
+  if (rush !== undefined && (!objectRecord(rush) || !coffer || !nat(rush.serial) ||
+      rush.serial < RUSH_PERIODS || rush.serial > coffer.serial || !inIntegerRange(rush.through, 1, Math.min(600, s.bestTowerWave + RUSH_STAGES)))) return false;
   const bank = s.idleChestBank;
   if (bank === undefined) return true;
   return objectRecord(bank) && nat(bank.nextUnitSeq) && amount(bank.carrySec) && bank.carrySec < 300 &&

@@ -6,7 +6,7 @@
  * - 12g2 · Codex 工程线：只写 src/engine/disclosureEngine.ts、src/engine/realmSuppression.ts 及战斗/破限接入与测试
  * - 12g3 · Antigravity 前端线：只写 src/App.tsx、五域底栏、演武默认主页、修行合一、器阵合一与可缩放仙山画卷
  *
- * 并行开发期间严禁修改本文件与 src/types/game.ts，以保证合拢零冲突。
+ * 13g2 沿用五域顺序、首访条件与越境破限，仅调整域内节奏。
  */
 
 import type { SystemId } from '../types/game';
@@ -362,6 +362,9 @@ export type DisclosureNodeId =
   // 1 域 · 炼气入道 (1-1 ~ 1-50)
   | 'core_tower_cultivation'
   | 'tower_auto_push'
+  | 'coffer_jade'
+  | 'coffer_golden'
+  | 'coffer_creation'
   | 'gear_enhance_main'
   | 'star_call_altar'
   | 'gear_form_compare'
@@ -492,18 +495,18 @@ export const DISCLOSURE_REGISTRY: readonly DisclosureNodeSpec[] = [
   },
   {
     id: 'gear_form_compare',
-    name: '藏剑阁 · 机制兵形对比',
+    name: '藏剑阁 · 机制兵形对比与共鸣试剑',
     tier: 'L1',
     domain: 'armory',
     system: 'gear',
     unlockKind: 'stage',
-    unlockStage: 15,
+    unlockStage: 13,
     unlockRealmIndex: 1,
     teaserStage: 10,
     teaserRealmIndex: 0,
     gearSubTab: 'form',
     teachingTier: 'T1',
-    unlockConditionLabel: '通关 1-15',
+    unlockConditionLabel: '通关 1-13',
   },
   {
     id: 'heart_demon_ignite',
@@ -520,18 +523,32 @@ export const DISCLOSURE_REGISTRY: readonly DisclosureNodeSpec[] = [
     unlockConditionLabel: '通关 1-25',
   },
   {
+    id: 'coffer_jade',
+    name: '聚宝盆 · 灵玉鼎',
+    tier: 'L2',
+    domain: 'tower',
+    system: 'combat',
+    unlockKind: 'stage',
+    unlockStage: 28,
+    unlockRealmIndex: 1,
+    teaserStage: 23,
+    teaserRealmIndex: 1,
+    teachingTier: 'T0',
+    unlockConditionLabel: '通关 1-28',
+  },
+  {
     id: 'meridian_small_cycle',
     name: '经脉小周天与导流',
     tier: 'L2',
     domain: 'cultivation',
     system: 'meridian',
     unlockKind: 'stage_or_realm',
-    unlockStage: 35,
+    unlockStage: 28,
     unlockRealmIndex: 1,
     teaserStage: 15,
     teaserRealmIndex: 1,
     teachingTier: 'T2',
-    unlockConditionLabel: '通关 1-35 或 炼气圆满',
+    unlockConditionLabel: '通关 1-28 或 炼气圆满',
     retiresOrAutomates: '三脉贯通后日常静默',
   },
   {
@@ -559,13 +576,13 @@ export const DISCLOSURE_REGISTRY: readonly DisclosureNodeSpec[] = [
     domain: 'armory',
     system: 'gear',
     unlockKind: 'stage',
-    unlockStage: 60,
+    unlockStage: 63,
     unlockRealmIndex: 2,
     teaserStage: 45,
     teaserRealmIndex: 1,
     gearSubTab: 'form',
     teachingTier: 'T2',
-    unlockConditionLabel: '通关 2-10',
+    unlockConditionLabel: '通关 2-13',
   },
   {
     id: 'sword_deck_practice',
@@ -599,18 +616,32 @@ export const DISCLOSURE_REGISTRY: readonly DisclosureNodeSpec[] = [
     unlockConditionLabel: '通关 2-15',
   },
   {
+    id: 'coffer_golden',
+    name: '聚宝盆 · 紫金聚宝盆',
+    tier: 'L2',
+    domain: 'tower',
+    system: 'combat',
+    unlockKind: 'stage',
+    unlockStage: 78,
+    unlockRealmIndex: 2,
+    teaserStage: 73,
+    teaserRealmIndex: 2,
+    teachingTier: 'T0',
+    unlockConditionLabel: '通关 2-28',
+  },
+  {
     id: 'meridian_regular_and_advisor',
     name: '洞府阵谱与十二正经',
     tier: 'L2',
     domain: 'cultivation',
     system: 'meridian',
     unlockKind: 'stage',
-    unlockStage: 80,
+    unlockStage: 78,
     unlockRealmIndex: 2,
     teaserStage: 65,
     teaserRealmIndex: 2,
     teachingTier: 'T3',
-    unlockConditionLabel: '通关 2-30',
+    unlockConditionLabel: '通关 2-28',
   },
   {
     id: 'world_boss_1',
@@ -665,12 +696,12 @@ export const DISCLOSURE_REGISTRY: readonly DisclosureNodeSpec[] = [
     domain: 'mountain',
     system: 'market',
     unlockKind: 'stage',
-    unlockStage: 110,
+    unlockStage: 113,
     unlockRealmIndex: 3,
     teaserStage: 100,
     teaserRealmIndex: 3,
     teachingTier: 'T3',
-    unlockConditionLabel: '通关 3-10',
+    unlockConditionLabel: '通关 3-13',
   },
   {
     id: 'market_night_poker',
@@ -693,12 +724,12 @@ export const DISCLOSURE_REGISTRY: readonly DisclosureNodeSpec[] = [
     domain: 'mountain',
     system: 'cave',
     unlockKind: 'stage',
-    unlockStage: 130,
+    unlockStage: 128,
     unlockRealmIndex: 3,
     teaserStage: 115,
     teaserRealmIndex: 3,
     teachingTier: 'T2',
-    unlockConditionLabel: '通关 3-30',
+    unlockConditionLabel: '通关 3-28',
   },
   {
     id: 'alchemy_furnace',
@@ -731,6 +762,20 @@ export const DISCLOSURE_REGISTRY: readonly DisclosureNodeSpec[] = [
     teaserRealmIndex: 3,
     teachingTier: 'T2',
     unlockConditionLabel: '通关 3-50（斩伏灯山魈）',
+  },
+  {
+    id: 'coffer_creation',
+    name: '聚宝盆 · 太初造化鼎',
+    tier: 'L2',
+    domain: 'tower',
+    system: 'combat',
+    unlockKind: 'stage',
+    unlockStage: 163,
+    unlockRealmIndex: 4,
+    teaserStage: 158,
+    teaserRealmIndex: 4,
+    teachingTier: 'T0',
+    unlockConditionLabel: '通关 4-13',
   },
   {
     id: 'school_sects',
@@ -769,12 +814,12 @@ export const DISCLOSURE_REGISTRY: readonly DisclosureNodeSpec[] = [
     domain: 'mountain',
     system: 'alchemy',
     unlockKind: 'stage_and_realm',
-    unlockStage: 165,
+    unlockStage: 163,
     unlockRealmIndex: 4,
     teaserStage: 150,
     teaserRealmIndex: 4,
     teachingTier: 'T3',
-    unlockConditionLabel: '金丹且通关 4-15',
+    unlockConditionLabel: '金丹且通关 4-13',
   },
   {
     id: 'combat_counter_spell_and_gu',
@@ -800,7 +845,7 @@ export const DISCLOSURE_REGISTRY: readonly DisclosureNodeSpec[] = [
     unlockKind: 'stage_and_realm',
     unlockStage: 200,
     unlockRealmIndex: 4,
-    teaserStage: 100,
+    teaserStage: 98,
     teaserRealmIndex: 3,
     mountainBuildingId: 'rebirth_gate',
     teachingTier: 'T1',
@@ -829,13 +874,13 @@ export const DISCLOSURE_REGISTRY: readonly DisclosureNodeSpec[] = [
     domain: 'armory',
     system: 'gear',
     unlockKind: 'stage',
-    unlockStage: 230,
+    unlockStage: 228,
     unlockRealmIndex: 4,
     teaserStage: 200,
     teaserRealmIndex: 4,
     gearSubTab: 'form',
     teachingTier: 'T2',
-    unlockConditionLabel: '通关 5-30',
+    unlockConditionLabel: '通关 5-28',
   },
   {
     id: 'nascent_clones',

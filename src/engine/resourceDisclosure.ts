@@ -1,3 +1,5 @@
+import { DISCLOSURE_NODE_MAP } from '../data/fiveDomainsContract';
+import { starPoolUnlocked } from './starGuardians/engine';
 import { grandIdleStonesPerMin, grandIdleEssencePerMin } from '../data/grandTower';
 import { readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
 import { HEART_DEMON_LIMITS } from '../data/grandTowerContract';
@@ -25,7 +27,7 @@ import { suppressionYield } from './towerSuppression';
 import { canDissolveRelic, relicDissolveEssence } from './natalCraft/growth/legacyRules';
 import { originalMaturity, wornOriginals23 } from './natalCraft/growth/battle';
 import { nextEnhanceMilestone, enhanceCapFor } from './natalCraft/growth/training';
-import { OFFLINE_ECONOMY, RETREAT_INTENTS } from '../data/balance';
+import { COFFER_PERIOD_SEC, OFFLINE_ECONOMY, RETREAT_INTENTS } from '../data/balance';
 import { towerIncome } from './towerProgress';
 import { equipmentDisclosure, isResourceSinkUnlocked as legacySink } from './equipmentDisclosure';
 import type { GameState, SystemId } from '../types/game';
@@ -60,6 +62,9 @@ export interface ResourceEfficiencyReadout {
 
 export function isResourceSinkUnlocked(state: GameState, resource: ItemResourceId | 'herb') {
   if (state.grandTowerScale === 600) {
+    // 首礼领取后，普通请星已经是真实消耗口，无须再等万宝仙坊。
+    if (resource === 'immortalSeekTokens' && state.starterGuardianPicked && starPoolUnlocked(state, 'standard')) return true;
+    if (resource === 'reforgeStones' && state.bestTowerWave >= DISCLOSURE_NODE_MAP.gear_affix_reforge.unlockStage) return true;
     if (resource === 'relicEssence') return towerEssenceDropUnlocked(state, state.bestTowerWave);
     if (resource === 'daoEssence') return state.unlockedSystems.includes('laws') || state.realmIndex >= 8;
   }
@@ -98,10 +103,34 @@ export function gateLoot(state: GameState, loot: Partial<Record<Exclude<GatedLoo
   }
   const herb = keep('herb', floor === undefined ? isResourceSinkUnlocked(state, 'herb') : towerHerbDropUnlocked(state, floor));
   const essence = keep('essence', !loot.essence || towerEssenceDropUnlocked(state, floor ?? (state.grandTowerScale === 600 ? state.bestTowerWave : 0)));
-  const token = keep('token', isResourceSinkUnlocked(state, 'immortalSeekTokens'));
+  let token = keep('token', isResourceSinkUnlocked(state, 'immortalSeekTokens'));
+  // Before the market, a 5/10-token first-clear pulse pays 1/2 tokens and keeps the
+  // rest as forge capital. Never discount a gift, a stored box or the idle guarantee.
+  if (token >= 5 && floor !== undefined && state.grandTowerScale === 600 &&
+      floor < DISCLOSURE_NODE_MAP.market_bazaar.unlockStage && !legacySink(state, 'immortalSeekTokens')) {
+    const cash = 4 * Math.floor(token / 5);
+    token -= cash;
+    stones += convertBlockedLootToStones('token', cash, floor);
+  }
   const reforge = keep('reforge', !loot.reforge || isResourceSinkUnlocked(state, 'reforgeStones'));
   const daoEssence = keep('daoEssence', (state.grandTowerScale !== 600 && (floor ?? 0) >= 50) || isResourceSinkUnlocked(state, 'daoEssence'));
   return { herb, essence, token, reforge, daoEssence, stones };
+}
+
+// Raw guarantee. The loot gate still owns any conversion to stones.
+export function cofferGuaranteedTokens(state: GameState) {
+  if (state.grandTowerScale !== 600 || state.bestTowerWave < DISCLOSURE_NODE_MAP.tower_auto_push.unlockStage) return 0;
+  // Four rolls plus the existing two offline tokens fund one ten-pull even at 1-10.
+  return 2;
+}
+
+// New coffer rolls also respect the V12 wash gate. Legacy chests keep their own contract.
+export function gateCofferLoot(state: GameState, loot: { token: number; essence?: number; reforge?: number }) {
+  const blocked = state.bestTowerWave < DISCLOSURE_NODE_MAP.gear_affix_reforge.unlockStage;
+  if (!blocked || !loot.reforge) return gateLoot(state, loot);
+  const paid = gateLoot(state, { ...loot, reforge: 0 });
+  paid.stones += convertBlockedLootToStones('reforge', loot.reforge, state.realmIndex);
+  return paid;
 }
 
 export function economySideRoutes(state: GameState, caveStonesRate: number) {
@@ -281,7 +310,11 @@ export function readResourceEfficiency(state: GameState, resource: ItemResourceI
       out.ratePerSec = settleCultivation(state, cultivationRate(state, stats.qiPerSec), 1).timeDew - state.timeDew;
       break;
     case 'immortalSeekTokens':
-      out.ratePerSec = tokenRate + (hasTalent(state, 'spirit_echo') ? (travel + tower) / 6 : 0);
+      if (grand && starPoolUnlocked(state, 'standard')) {
+        out.primarySinkSystem = 'talents';
+        out.primarySinkAnchor = '';
+      }
+      out.ratePerSec = cofferGuaranteedTokens(state) / COFFER_PERIOD_SEC + tokenRate + (hasTalent(state, 'spirit_echo') ? (travel + tower) / 6 : 0);
       out.totalEfficiency = marketTokenMultiplier(state) * sweep.school;
       add('seek', '寻仙收益', out.totalEfficiency, 'market');
       break;

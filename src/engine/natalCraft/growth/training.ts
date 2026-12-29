@@ -52,8 +52,12 @@ export function enhanceMultiplierFor(level: number): number {
  const immortal = Math.max(0, lv - 100)
  const target = 1.02 ** 100 * 1.05 ** 10
  const step = (target / (3 * 1.05 ** 9)) ** (1 / 90)
- const mult = 3 * step ** mortal * 1.05 ** Math.floor(mortal / 10)
- return Number((mult * 1.012 ** immortal * 1.03 ** Math.floor(immortal / 10)).toFixed(6))
+ // 各段终值保持原曲线。将段内部分复利留给整十级，避免抬高下一域入场怪物。
+ const cycles = Math.floor(mortal / 10)
+ const share = lv < 20 ? .18 : .32
+ const mult = 3 * step ** (cycles * 10 + mortal % 10 * share) * 1.05 ** cycles
+ const upper = Math.floor(immortal / 10)
+ return Number((mult * 1.012 ** (upper * 10 + immortal % 10 * .4) * 1.03 ** upper).toFixed(6))
 }
 
 export function isEnhanceMilestone(level: number): boolean {

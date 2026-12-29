@@ -54,7 +54,7 @@ export const GRAND_DOMAINS = [
       [10, 'system', '炼气圆满', '开启藏剑阁'],
       [15, 'weapon', '机制神兵二选一', '剑冢遗兵'],
       [25, 'demon', '心魔初启', '引煞燃魔'],
-      [35, 'system', '小周天试锋', '三脉贯通'],
+      [28, 'system', '小周天试锋', '三脉贯通'],
     ],
     '渡劫筑基 · 五方洞府',
   ),
@@ -70,9 +70,9 @@ export const GRAND_DOMAINS = [
     'chisha',
     '赤煞虎王',
     [
-      [10, 'weapon', '二阶兵形试锋', '弹道进化'],
+      [10, 'system', '问剑牌局', '2-13 二阶兵形试锋'],
       [15, 'weapon', '铸剑炉炼魄升星', '2★ · Lv.40'],
-      [30, 'system', '洞府相生共鸣碑', '五行共鸣'],
+      [28, 'system', '洞府相生共鸣碑', '五行共鸣'],
     ],
     '筑基圆满 · 万宝仙坊与仙录',
   ),
@@ -88,9 +88,9 @@ export const GRAND_DOMAINS = [
     'fudeng',
     '伏灯山魈',
     [
-      [10, 'system', '黑市锁货与秘匣', '万宝仙坊'],
+      [13, 'system', '黑市锁货与秘匣', '万宝仙坊'],
       [15, 'system', '掌眼乘局', '商道'],
-      [30, 'system', '护山大阵', '阵道'],
+      [28, 'system', '护山大阵', '阵道'],
     ],
     '渡劫结丹 · 丹房与论道台',
   ),
@@ -106,7 +106,7 @@ export const GRAND_DOMAINS = [
     'chilu',
     '赤炉骨君',
     [
-      [15, 'system', '异火与双战备丹位', '战备丹'],
+      [13, 'system', '异火与双战备丹位', '战备丹'],
       [30, 'system', '战前克制法术槽', '永久解锁'],
     ],
     '金丹后期',
@@ -124,9 +124,9 @@ export const GRAND_DOMAINS = [
     '镇狱玄甲将',
     [
       [15, 'weapon', '破甲、毒爆与雷链', '流派试炼'],
-      [30, 'weapon', '三阶兵形试锋', '武器法域'],
+      [28, 'weapon', '三阶兵形试锋', '武器法域'],
     ],
-    '元婴 · 星盘、名门、分身与轮回',
+    '元婴 · 化身崖与分身托管',
   ),
   domain(
     '寒潭冰狱',
@@ -275,7 +275,16 @@ export function grandIdleStonesPerMin(stage: number) {
     lo * (hi / lo) ** ((weight(j) - weight(a)) / (weight(b) - weight(a)));
   if (ref.domain === 1 && j <= 5) return interpolate(1, 5, first, 36);
   const jump = ref.domain === 1 ? 1.42 : ref.domain <= 5 ? 1.32 : 1.16;
-  return interpolate(ref.domain === 1 ? 5 : 1, 49, ref.domain === 1 ? 36 : first, last / jump);
+  // 端点和破王收益不动。把普通关的一部分增量集中到首次请星、试剑和引煞。
+  if (ref.domain === 1) {
+    if (j < 10) return interpolate(5, 9, 36, 41);
+    if (j < 15) return interpolate(10, 14, 50, 56);
+    if (j < 25) return interpolate(15, 24, 68, 78);
+    return interpolate(25, 49, 92, last / jump);
+  }
+  // 每一段预算的 30% 留给三堵墙，剩余部分仍保证逐关上涨。
+  const progress = (weight(j) - weight(1)) / (weight(49) - weight(1));
+  return first * (last / jump / first) ** (.7 * progress + .1 * Math.floor(j / 15));
 }
 
 export function grandIdleEssencePerMin(state: GameState, stage: number) {

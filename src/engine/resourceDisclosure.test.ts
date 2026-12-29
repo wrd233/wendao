@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { REALMS } from '../data/realms';
-import { createInitialState, parseSave, serializeSave } from './saveEngine';
+import { createGrandInitialState, createInitialState, parseSave, serializeSave } from './saveEngine';
 import { advanceLivingTower, advanceTowerAuto, towerAutoRates } from './towerAutoEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { dispatchSuppression, suppressionYield } from './towerSuppression';
 import { calculateOfflineProgress, redeemLongevityChests } from './offlineEngine';
 import { createStarterCaveGrid, evaluateGameCave } from './caveGrid';
 import { caveEfficiencyProfile } from './farmEngine';
-import { convertBlockedLootToStones, isResourceSinkUnlocked, readResourceEfficiency, towerEssenceDropUnlocked, towerHerbDropUnlocked } from './resourceDisclosure';
+import { gateLoot, convertBlockedLootToStones, isResourceSinkUnlocked, readResourceEfficiency, towerEssenceDropUnlocked, towerHerbDropUnlocked } from './resourceDisclosure';
 
 const at = (realmIndex = 0) => ({ ...createInitialState(123), realmIndex, unlockedSystems: REALMS[realmIndex].unlocksSystems });
 describe('V8-40A 渐进经济', () => {
@@ -101,4 +101,16 @@ describe('V8-40A 渐进经济', () => {
     expect(readResourceEfficiency(t, 'spiritStones').ratePerSec).toBe(towerAutoRates(t).stones);
     expect(readResourceEfficiency(t, 'relicEssence').ratePerSec).toBe(0);
   });
+});
+
+it('仙坊前已领首礼的首破脉冲仅保留五分之一令，折价守恒且不折礼盒', () => {
+  const s = { ...createGrandInitialState(7), realmIndex: 1, bestTowerWave: 15, starterGuardianPicked: true };
+  expect(gateLoot(s, { token: 10 }, 15)).toMatchObject({ token: 2, stones: 8 * 88 });
+  expect(gateLoot(s, { token: 5 }, 20)).toMatchObject({ token: 1, stones: 4 * 88 });
+  expect(gateLoot(s, { token: 10 })).toMatchObject({ token: 10, stones: 0 });
+  expect(gateLoot(s, { token: 5 }, 100)).toMatchObject({ token: 5, stones: 0 });
+  expect(gateLoot({ ...s, starterGuardianPicked: false }, { token: 10 }, 15)).toMatchObject({ token: 0, stones: 880 });
+  expect(gateLoot({ ...s, realmIndex: 3 }, { token: 5 }, 95)).toMatchObject({ token: 5, stones: 0 });
+  expect(readResourceEfficiency(s, 'immortalSeekTokens').ratePerSec).toBeCloseTo(2 / 7200, 9);
+  expect(readResourceEfficiency(s, 'immortalSeekTokens').primarySinkSystem).toBe('talents');
 });

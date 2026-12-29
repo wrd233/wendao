@@ -19,6 +19,9 @@ function hasHistory(s: GameState, id: DisclosureNodeId): boolean {
   const items = s.relicLifetime?.items
   switch (id) {
     case 'core_tower_cultivation': return false // 起始节点始终按第零关解锁
+    case 'coffer_jade':
+    case 'coffer_golden':
+    case 'coffer_creation': return false // 随当世产区进化，不用历世峰值预支。
     case 'tower_auto_push': return s.towerAuto.currentWave > 5
     case 'gear_enhance_main':
       return reborn || held('gear') || !!items?.some(o => o.enhance || o.stars > 1) ||
@@ -134,6 +137,9 @@ export function evaluateDisclosureNode(state: GameState, id: DisclosureNodeId): 
       } else if (stage && realm) return open('both')
   }
   if (hasHistory(state, id)) return open('legacy')
+  // 预告同时告诉玩家第一笔投入，不能将预告当成发奖或绕过四印的凭据。
+  if (id === 'gear_affix_reforge') missing.push('强化洗练另备 1 洗练石')
+  if (id === 'alchemy_fire_and_pills') missing.push('灵田先留 20 株青灵草')
   const teaser = state.bestTowerWave >= spec.teaserStage || state.realmIndex >= spec.teaserRealmIndex
   return { spec, state: teaser ? 'teaser' : 'shrouded', unlocked: false, reason: 'locked',
     progressHint: missing.join(spec.unlockKind === 'stage_or_realm' ? ' 或 ' : '，') || spec.unlockConditionLabel }
