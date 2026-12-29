@@ -1,3 +1,4 @@
+import { DISCLOSURE_REGISTRY, type DisclosureNodeSpec } from '../data/fiveDomainsContract';
 import { DAO_IDS, DAO_LADDER, DAO_ORDINALS } from '../data/daoLadder';
 import { GUARDIAN_RANKS } from '../data/starGuardians';
 import {
@@ -10,13 +11,24 @@ import { readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
 
 export { effectiveDaoTier };
 type CapsInput = Pick<GameState, 'realmIndex'> & Partial<Pick<GameState,
-  'daoTiers' | 'daoMastery' | 'reincarnationArtifacts' | 'bestTowerWave' | 'activeSingularities' | 'starGuardians'>>;
+  'grandTowerScale' | 'daoTiers' | 'daoMastery' | 'reincarnationArtifacts' | 'bestTowerWave' | 'activeSingularities' | 'starGuardians'>>;
 
 export function getUnifiedRealmCaps(state: Pick<GameState, 'realmIndex'>) {
   return realmCapFor(state.realmIndex);
 }
 
-export function getEffectiveCapsWithDao(state: CapsInput): EffectiveCapsSnapshot {
+const bypassFloors = {
+  weapon_star_2: { stars: 2, slots: 0 },
+  weapon_star_3: { stars: 3, slots: 0 },
+  weapon_star_4: { stars: 4, slots: 0 },
+  guardian_slot_2: { stars: 0, slots: 2 },
+  guardian_slot_3: { stars: 0, slots: 3 },
+} satisfies Record<NonNullable<DisclosureNodeSpec['crossRealmCapBypass']>, { stars: number; slots: number }>;
+
+const stageFloors = DISCLOSURE_REGISTRY.flatMap(node => node.crossRealmCapBypass
+  ? [{ stage: node.unlockStage, ...bypassFloors[node.crossRealmCapBypass] }] : []);
+
+export function getEffectiveCapsWithDao(state: CapsInput): EffectiveCapsSnapshot & { weaponStarCap: number } {
   const realm = getUnifiedRealmCaps(state);
   const r = realm.realmIndex;
   const a = readArtifactAggregateBonuses(state);
@@ -32,7 +44,21 @@ export function getEffectiveCapsWithDao(state: CapsInput): EffectiveCapsSnapshot
   }
   const relief = r < 11 ? a.mortalSealRelief : 0;
   const sword = lift('gear_soul', table.swordWeaponLevelLift, true);
-  const weaponLevelCap = realm.weaponLevelCap + sword + a.weaponLevelLift;
+  let weaponStarCap = realm.weaponStarCap;
+  let slotFloor = 0;
+  if (state.grandTowerScale === 600) {
+    for (const floor of stageFloors) {
+      if ((state.bestTowerWave ?? 0) < floor.stage) continue;
+      weaponStarCap = Math.max(weaponStarCap, floor.stars);
+      slotFloor = Math.max(slotFloor, floor.slots);
+    }
+  }
+  const starBypass = weaponStarCap > realm.weaponStarCap;
+  const originalLevel = realm.weaponLevelCap + sword + a.weaponLevelLift;
+  const weaponLevelCap = starBypass ? Math.max(originalLevel, weaponStarCap * 20) : originalLevel;
+  // training 按“星阶截断后的境界基线 + 额外等级”计价。只抬高基线，避免一星也吃到二星的额度。
+  const effectiveRealm = starBypass ? { ...realm, weaponStarCap,
+    weaponLevelCap: realm.weaponLevelCap + (weaponLevelCap - originalLevel) } : realm;
   const weaponSealDecayRelief = 1 - (1 - Math.min(1, lift('gear_soul', table.swordSealDecayRelief))) * (1 - relief);
   const star = tier('talent_sovereign');
   const rankLift = lift('talent_sovereign', table.starGuardianRankLift, true);
@@ -42,7 +68,8 @@ export function getEffectiveCapsWithDao(state: CapsInput): EffectiveCapsSnapshot
   const guardianRankCap = full ? 11 : Math.min(11, rank);
   const opened = r > 0 || (state.bestTowerWave ?? 0) >= STARTER_GUARDIAN_UNLOCK_STAGE;
   const seats = r >= 5 || star >= 6 ? 4 : Math.max(Number(opened), realm.guardianSlots);
-  const guardianSlots = Math.min(4, seats + Number(!!state.starGuardians?.activeReflections.includes('sect')));
+  const originalSlots = Math.min(4, seats + Number(!!state.starGuardians?.activeReflections.includes('sect')));
+  const guardianSlots = Math.max(originalSlots, slotFloor);
   const guardianGuCap = full ? 30 : Math.max(realm.guardianGuCap, star >= 4 && r >= 3 ? 20 : 0,
     seal && rank >= 4 ? 30 : 0);
   const guardianApertureCap = full || (star >= 6 && r >= 4) || (seal && rank >= 6) ? 9 : realm.guardianApertureCap;
@@ -70,14 +97,17 @@ export function getEffectiveCapsWithDao(state: CapsInput): EffectiveCapsSnapshot
   const pct = (x: number) => Math.round(x * 100) + '%';
   const mult = (x: number) => '×' + Number(x.toFixed(2));
   const seatsText = (x: number) => '+' + x + ' 席';
-  return { realm, weaponLevelCap, weaponSealDecayRelief, guardianRankCap, guardianSlots, guardianGuCap,
+  return { realm: effectiveRealm, weaponStarCap, weaponLevelCap, weaponSealDecayRelief, guardianRankCap, guardianSlots, guardianGuCap,
     guardianApertureCap, guardianEngraveCap, guardianPowerCapBonus, formationPracticeCap, caveGridCap,
     pillTierCap, alchemyDoseCapMult, meridianCapBonus, sectSlotLift, marketRealmLift,
     lines: {
       weapon: line('weapon', 'gear_soul', realm.weaponLevelCap, weaponLevelCap, x => 'Lv.' + x, '+' + sword,
-        [a.weaponLevelLift && '昆仑锻神砧 +' + a.weaponLevelLift, relief && '长生录压制减半'].filter(Boolean).join(' · ')),
+        [a.weaponLevelLift && '昆仑锻神砧 +' + a.weaponLevelLift, relief && '长生录压制减半',
+          starBypass && '越境破限至 ' + weaponStarCap + '★'].filter(Boolean).join(' · ')),
       guardian: line('guardian', 'talent_sovereign', realm.guardianRankCap, guardianRankCap, x => GUARDIAN_RANKS[x].label,
-        full ? '九转满威' : '+' + rankLift + ' 阶，承载 +' + pct(guardianPowerCapBonus), seal ? '万灵印 +' + seal + ' 阶' : ''),
+        full ? '九转满威' : '+' + rankLift + ' 阶，承载 +' + pct(guardianPowerCapBonus), [
+          seal && '万灵印 +' + seal + ' 阶', guardianSlots > originalSlots && '越境破限至 ' + guardianSlots + ' 席',
+        ].filter(Boolean).join(' · ')),
       formation: line('formation', 'cave_world', realm.formationPracticeCap, formationPracticeCap, mult, '+' + pct(arrayBonus)),
       alchemy: line('alchemy', 'alchemy_sage', realm.pillTierCap, pillTierCap, x => x ? x + ' 品' : '未开',
         '+' + (pillTierCap - realm.pillTierCap) + ' 品，承载 ' + mult(alchemyDoseCapMult)),

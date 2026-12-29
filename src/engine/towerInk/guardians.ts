@@ -1084,7 +1084,8 @@ export function stepGuardiansAndField(s: ArenaState) {
     if (s.tick % 48 === 0) {
       for (const e of foes) {
         if (distance(g, e) <= e.radius + 0.55) {
-          damageGuardian(s, g, s.setup.enemy.attack * (g.role === 'tank' ? 0.16 : 0.24));
+          damageGuardian(s, g, s.setup.enemy.attack * (g.role === 'tank' ? 0.16 : 0.24)
+            * (s.setup.barrier?.suppression.damageTakenMult ?? 1));
           break;
         }
       }

@@ -342,3 +342,20 @@ describe('600 关独立战术', () => {
     expect(slide()).toEqual({ x: .1, y: 0 });
   });
 });
+
+it('护道人贴身承伤在跨境时乘一次道压，同境保持原值', () => {
+  for (const [realmIndex, taken] of [[1, 1.18], [2, 1]]) {
+    const state = equippedState(['bo_qing'], { realmIndex, starTier: 1, guLevel: 0, reflections: [] });
+    state.grandTowerScale = 600;
+    const setup = makeHordeSetup(state, state.towerInk, 51);
+    const arena = createArena(setup);
+    const g = arena.guardians![0];
+    arena.tick = 48;
+    g.invulnUntil = 0;
+    g.cdBasic = g.cdSkill = 100;
+    Object.assign(arena.enemies[0], { x: g.x, y: g.y, spawnTick: 0 });
+    const before = g.hp + g.shield;
+    stepGuardiansAndField(arena);
+    expect(before - g.hp - g.shield).toBeCloseTo(setup.enemy.attack * .24 * taken);
+  }
+});

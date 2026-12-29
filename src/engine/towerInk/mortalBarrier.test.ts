@@ -28,15 +28,21 @@ describe('凡胎界壁', () => {
     expect(mortalBarrier(s, stage).active).toBe(gate.rebirthNumber === 4)
   })
 
-  it('取实证与自然阶位之高，多道可合力破界，直接命中与派生伤害均只折算一次', () => {
+  it.each([[4, 18], [0, 6.48]])('境界 %i：界壁与道压对直接命中各折算一次，派生伤害不重复折算', (realm, expected) => {
     const s = createInitialState(1)
     s.grandTowerScale = 600
+    s.realmIndex = realm
     s.daoTiers = {}
     const a = createArena(makeHordeSetup(s, s.towerInk, 201))
     const e = a.enemies[0]
     const first = impact(a, e, '试剑', 100, 0, { absolute: 100, trueDamage: true })!
-    expect(first.actual).toBe(18)
-    expect(impact(a, e, '回响', 100, 0, { absolute: first.actual / 2, settled: true, derived: true })!.actual).toBe(9)
+    expect(first.actual).toBe(expected)
+    expect(impact(a, e, '回响', 100, 0, { absolute: first.actual / 2, settled: true, derived: true })!.actual).toBe(expected / 2)
+  })
+
+  it('取实证与自然阶位之高，多道可合力破界', () => {
+    const s = createInitialState(1)
+    s.grandTowerScale = 600
     s.realmIndex = 8
     const curve = [4, 5, 6, 7].map(tier => {
       s.daoMastery = { exp: { gear_soul: [4800, 13500, 36000, 90000][tier - 4] }, naturalTier: { gear_soul: tier } }

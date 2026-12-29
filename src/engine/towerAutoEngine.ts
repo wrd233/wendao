@@ -1,3 +1,4 @@
+import { majorRealmTierOf } from '../data/fiveDomainsContract';
 import { rankGateWave, subStageGains } from '../data/heartDemon';
 import { GRAND_DOMAINS, grandMigrationWeaponFloor, grandDomainIndex, isEligibleForOldDomainBossAwe } from '../data/grandTower';
 import { GRAND_ABYSS_START, GRAND_ABYSS_BAND_SIZE, MORTAL_GRAND_CAP, OLD_DOMAIN_BOSS_AWE_MULT,
@@ -271,7 +272,15 @@ export function towerRewardUpdate(state: GameState, wave: number): Partial<GameS
 
 export function grandTowerWorldLimit(state: GameState) {
   if (state.realmIndex < 11 || !state.ascensionCount) {
-    return Math.min(MORTAL_GRAND_CAP, (grandDomainIndex(state) + 1) * STAGES_PER_DOMAIN);
+    const domainLimit = (grandDomainIndex(state) + 1) * STAGES_PER_DOMAIN;
+    if (state.grandTowerScale !== 600) return Math.min(MORTAL_GRAND_CAP, domainLimit);
+    // 只放行跨大境挑战。同境内部的换段仍走原修行门槛，例如筑基初期到筑基圆满。
+    const next = state.bestTowerWave + 1;
+    const target = GRAND_DOMAINS[Math.floor(state.bestTowerWave / STAGES_PER_DOMAIN)];
+    const crossing = state.realmIndex >= 1 && target &&
+      majorRealmTierOf(target.realmIndex) > majorRealmTierOf(state.realmIndex);
+    const limit = crossing ? next : state.bestTowerWave;
+    return Math.min(MORTAL_GRAND_CAP, Math.max(domainLimit, limit));
   }
   return state.immortalRank >= 5 ? Infinity : rankGateWave(state.immortalRank + 1, state);
 }

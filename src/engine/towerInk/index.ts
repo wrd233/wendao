@@ -229,11 +229,14 @@ export function stepArena(s: ArenaState, ticks = 1) {
   return s
 }
 
-export function inkResult(s: ArenaState): InkResult {
+type TowerResult = InkResult & { suppression?: NonNullable<InkSetup['barrier']>['suppression'] }
+
+export function inkResult(s: ArenaState): TowerResult {
   if (s[K_status] === 'running' || s.cursor !== s.inputs[K_length]) throw new Error('胜负未分或出招已过终局')
   const carry = s[K_status] === 'win' && s.flow.waves > 1
   const { dodges, counters, interrupts, casts, breaks, enraged, [K_manual]: manual, [K_lastMove]: lastMove, [K_lastHit]: lastHit } = s[K_tally]
   return {
+    ...(s.setup.barrier && { suppression: s.setup.barrier.suppression }),
     ...(s.intrusionOutcome && { intrusionOutcome: s.intrusionOutcome }),
     ...(s.demonBurstTick !== undefined && { demonBurstTick: s.demonBurstTick }),
     ...(s.treasureSlain && { treasureSlain: true }),
@@ -252,7 +255,7 @@ export function inkResult(s: ArenaState): InkResult {
 
 // Optional read-only observer after the complete replay passes inkResult's terminal/tape checks.
 // A caller-created simulation is not itself authority to grant anything; the Store compares its own ticket.
-export function runInkDuel(setup: InkSetup, tape: readonly RecordedInput[] = [], observe?: (s:ArenaState)=>void): InkResult {
+export function runInkDuel(setup: InkSetup, tape: readonly RecordedInput[] = [], observe?: (s:ArenaState)=>void): TowerResult {
   const s = createArena(setup)
   for (const { tick, input } of tape) append(s, tick, input)
   const result=inkResult(stepArena(s, ARENA_LIMIT))

@@ -105,7 +105,11 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   const inherited = hit.settled && !hit.independent
   const power = hit.trueDamage ? raw * (s.raid?.bellActive ? player.critDamage : 1) : magnitude
   const raidScale = s.raid ? s.raid.damageScale(e, tick, !!hit.trueDamage) : 1
-  const incoming = rounded(power * (inherited ? 1 : awe * (setup.barrier?.barrierDamageTakenMult ?? 1) * raidScale))
+  // 已结算的回响沿用实伤。星回仍需重算新目标防御，但其基数也已包含道压。
+  // 10e 返场妖王已有独立的 ×2.6 境界威压，不能再叠一层。乱入者照常按本域计算。
+  const king = setup.barrier?.returningKing && e.role === '王' && !e.intrusion
+  const suppression = king ? 1 : setup.barrier?.suppression.damageDealtMult ?? 1
+  const incoming = rounded(power * (inherited ? 1 : awe * (setup.barrier?.barrierDamageTakenMult ?? 1) * raidScale * suppression))
   const absorbed = Math.min(e.wardHp ?? 0, incoming)
   if (absorbed) e.wardHp! -= absorbed
   const damage = !absorbed && execute && e.hp <= e[K_maxHp] * execute ? e.hp : incoming - absorbed
@@ -248,7 +252,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
     const next = nearest(e, active(s)[K_filter](other => other !== e))[0]
     if (next) {
       cue(s, '束', e, next, .5)
-      echoStrike(s, next, '星回', actual / awe * (laws?.laserEcho || .55))
+      echoStrike(s, next, '星回', actual / awe / suppression * (laws?.laserEcho || .55))
       if (laws?.laserEcho) s[K_witnesses].add('astral_echo')
     }
   }
@@ -282,7 +286,8 @@ export function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: numbe
   const guard = s.mountainGuard && s.tick < s.mountainGuard.until ? s.mountainGuard : undefined
   const starMit = guardianDamageMitigation(s)
   if (e.affix === 'frenzy') power *= 1.25
-  let damage = rounded(power * ward * (1 - intercept) * (guard ? .65 : 1) * starMit * daoAspectIncomingMult(s))
+  let damage = rounded(power * ward * (1 - intercept) * (guard ? .65 : 1) * starMit * daoAspectIncomingMult(s)
+    * (s.setup.barrier?.suppression.damageTakenMult ?? 1))
   // 陆畏因 30 级仙蛊：单次超 25% 血量重击削半转由石壁硬扛
   const lu30 = s.guardians?.find((g) => g.alive && g.id === 'lu_weiyin' && g.guLevel >= 30)
   if (lu30 && damage >= p[K_maxHp] * 0.25) {

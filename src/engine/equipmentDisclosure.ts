@@ -2,6 +2,7 @@ import { chestSinks } from '../data/longevity';
 import type { GameState, SystemId } from '../types/game';
 import type { ItemResourceId } from './itemCatalog';
 import { HERBS } from '../data/herbs';
+import { evaluateDisclosureNode, isGearSubTabUnlocked } from './disclosureEngine';
 import { enhanceCapFor } from './natalCraft/growth/training';
 
 export interface EquipmentDisclosure {
@@ -113,16 +114,17 @@ export const CURRENCY_LOOPS: Partial<Record<ItemResourceId, Omit<CurrencyLoopEnt
 };
 
 export function equipmentDisclosure(state: GameState): EquipmentDisclosure {
+  const grand = state.grandTowerScale === 600;
   const items = state.relicLifetime?.items ?? [];
   const ownedBodies = items.filter((o) => o.owner === 'self' && o.phase === 'body');
   const maxEnhance = ownedBodies.reduce((max, o) => Math.max(max, o.enhance ?? 0), 0);
-  const anyAtCap = ownedBodies.some((o) => (o.enhance ?? 0) >= enhanceCapFor(o, state));
+  const anyAtCap = !grand && ownedBodies.some((o) => (o.enhance ?? 0) >= enhanceCapFor(o, state));
   const anyMultiStar = ownedBodies.some((o) => o.stars > 1) || Object.values(state.relicStars).some((s) => s > 1);
   const hasManySpares = ownedBodies.length >= 4 || state.ownedRelics.length >= 4;
   const hasEssence = (state.relicEssence ?? 0) > 0;
 
   // 炼气期刚拿到第 2 把武器时只专注换装与淬锋强化，不提前引爆铸剑炉/炼魄/器魄概念。
-  const showForgeHall =
+  const showForgeHall = grand ? isGearSubTabUnlocked(state, 'forge') :
     maxEnhance >= 15 ||
     anyAtCap ||
     state.realmIndex >= 2 ||
@@ -131,7 +133,7 @@ export function equipmentDisclosure(state: GameState): EquipmentDisclosure {
     state.reincarnationCount > 0 ||
     state.ascensionCount > 0;
 
-  const showInscribeHall =
+  const showInscribeHall = grand ? isGearSubTabUnlocked(state, 'inscribe') :
     state.realmIndex >= 3 ||
     state.unlockedSystems.includes('refining') ||
     (state.reforgeStones ?? 0) > 0 ||
@@ -140,7 +142,7 @@ export function equipmentDisclosure(state: GameState): EquipmentDisclosure {
     !!state.pendingRelicRoll ||
     items.some((o) => o.scars.length > 0 || !!o.inscription || !!o.affixes || !!o.swordSpirit);
 
-  const showAnnalsHall =
+  const showAnnalsHall = grand ? isGearSubTabUnlocked(state, 'annals') :
     state.realmIndex >= 4 ||
     !!state.natalWeaponId ||
     !!state.relicLifetime?.contract ||
@@ -149,12 +151,12 @@ export function equipmentDisclosure(state: GameState): EquipmentDisclosure {
     state.inheritedRelicIds.length > 0 ||
     state.phantomRelicIds.length > 0;
 
-  const showStarBreakthrough = showForgeHall || anyAtCap || anyMultiStar;
+  const showStarBreakthrough = showForgeHall || (!grand && (anyAtCap || anyMultiStar));
   const showEssenceCurrency = showForgeHall || hasEssence;
   const showSpiritExp = showInscribeHall || Object.values(state.relicSpiritExp).some((v) => v > 0);
   const showTechniques = state.unlockedTechniques.length > 0 || state.realmIndex >= 1;
   const showCombatLedger = state.bestTowerWave > 0 || state.realmIndex >= 1 || state.reincarnationCount > 0;
-  const showSwordDeckInGates = state.realmIndex >= 1;
+  const showSwordDeckInGates = grand ? evaluateDisclosureNode(state, 'sword_deck_practice').unlocked : state.realmIndex >= 1;
 
   return {
     showForgeHall,
@@ -189,7 +191,8 @@ export function isResourceSinkUnlocked(state: GameState, resource: ItemResourceI
   switch (resource) {
     case 'herb': return chestSinks(state).herb;
     case 'relicEssence': return equipmentDisclosure(state).showForgeHall || state.bestTowerWave >= 10;
-    case 'reforgeStones': return equipmentDisclosure(state).showInscribeHall;
+    // 筑基圆满可先囤劫匣洗练石，实际洗练仍由 4-15 的披露节点裁定。
+    case 'reforgeStones': return state.realmIndex >= 3 || equipmentDisclosure(state).showInscribeHall;
     case 'heavenShards': case 'immortalSeekTokens': return chestSinks(state).token;
     case 'starCoreShards': case 'starDust': case 'talentPoints': return has('talents') || state.realmIndex >= 5;
     case 'daoEssence': return chestSinks(state).daoEssence;

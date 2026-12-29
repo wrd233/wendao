@@ -1,4 +1,5 @@
 import { GOLDEN_CORE_REALM_INDEX, VOID_REALM_INDEX } from '../data/realms';
+import { evaluateDisclosureNode } from './disclosureEngine';
 import { daoTier, type DaoState } from './daoLadderEngine';
 import type { GameState, SingularityId } from '../types/game';
 
@@ -13,8 +14,9 @@ const sect = requires('sect_court'), market = requires('market_tycoon');
 export const gearCombosUnlocked = gear(2, 1);
 export const gearRefiningUnlocked = (state: Pick<GameState, 'realmIndex'>) => state.realmIndex >= GOLDEN_CORE_REALM_INDEX;
 export const gearSoulLockUnlocked = gear(2, 1);
-export const gearReforgeUnlocked = (state: DaoProgress & Pick<GameState, 'natalWeaponId'>, id: string) =>
-  gearRefiningUnlocked(state) || state.natalWeaponId === id && gearSoulLockUnlocked(state);
+export const gearReforgeUnlocked = (state: GameState, id: string) =>
+  state.grandTowerScale === 600 ? evaluateDisclosureNode(state, 'gear_affix_reforge').unlocked :
+    gearRefiningUnlocked(state) || state.natalWeaponId === id && gearSoulLockUnlocked(state);
 export const gearFourPiecesUnlocked = gear(3, 2);
 const natalSlotGate = gear(4, 4);
 export const natalSlotUnlocked = (state: LegacyProgress) => !!state.legacyV20Privileges?.natalSlot || natalSlotGate(state);

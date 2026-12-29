@@ -114,3 +114,51 @@ it('四星兵 210 级换装后，原兵首训履历和新兵等级仍能存取�
   held.enhance = 211;
   expect(parseSave(serializeSave(loaded))).toBeNull();
 });
+
+it.each([
+  [64, 1, 20, 1], [65, 2, 40, 1], [99, 2, 40, 1], [100, 3, 60, 2],
+  [164, 3, 60, 2], [165, 4, 80, 2], [179, 4, 80, 2], [180, 4, 80, 3],
+])('炼气通关 %i 后只按当世关位放宽星阶、等级和护道席', (bestTowerWave, stars, level, seats) => {
+  const s = { ...base, realmIndex: 1, bestTowerWave, towerPeakWave: 600 };
+  const result = caps(s);
+  expect(result.weaponStarCap).toBe(stars);
+  expect(result.realm.weaponStarCap).toBe(stars);
+  expect(result.weaponLevelCap).toBe(level);
+  expect(result.guardianSlots).toBe(seats);
+  expect(result.lines.weapon.effectiveLabel.includes('越境破限')).toBe(stars > 1);
+  expect(result.lines.guardian.effectiveLabel.includes('越境破限')).toBe(seats > 1);
+  expect(effectiveWeaponEnhanceCap(s, 1)).toBe(20);
+  expect(effectiveWeaponEnhanceCap(s, stars)).toBe(level);
+  expect(getUnifiedRealmCaps(s).weaponStarCap).toBe(1);
+});
+
+it('破限不吞大道和神器增益，百层模式不跟随关位抬升', () => {
+  const s = { ...base, bestTowerWave: 180, realmIndex: 2, daoTiers: { gear_soul: 7, talent_sovereign: 6 },
+    reincarnationArtifacts: { owned: { kunlun_forge_anvil: 5 }, pendingChoices: [] } };
+  expect(caps(s)).toMatchObject({ weaponLevelCap: 170, weaponStarCap: 4, guardianSlots: 4 });
+  expect(caps({ ...base, realmIndex: 2, bestTowerWave: 100 })).toMatchObject({ weaponLevelCap: 60, weaponStarCap: 3, guardianSlots: 2 });
+  expect(caps({ ...base, realmIndex: 1, bestTowerWave: 100, grandTowerScale: undefined }))
+    .toMatchObject({ weaponLevelCap: 20, weaponStarCap: 1, guardianSlots: 1 });
+  expect(caps({ ...base, realmIndex: 5, bestTowerWave: 180 }).lines.weapon.overrideLabel).toBeNull();
+});
+
+it('炼气实付 2★ 后能强化至 Lv.40，原件、扣款和越境上限随 V21 保存', () => {
+  const s = { ...base, realmIndex: 1, bestTowerWave: 65, towerPeakWave: 65, spiritStones: 1e7, relicEssence: 500 };
+  const b = readLifetime(s);
+  const weapon = b.items.find(o => o.id === b.slots.weapon)!;
+  const objectId = weapon.id;
+  weapon.enhance = 20;
+  Object.assign(s, projectLifetime(s, b));
+  expect(applyGrowth(s, { kind: 'enhance', objectId })).toEqual({ ok: false, reason: 'enhance-cap' });
+  const star = applyGrowth(s, { kind: 'star', objectId });
+  if (!star.ok) throw Error(star.reason);
+  expect(star.patch.relicEssence).toBe(s.relicEssence - trainingPrice24('star', 2).essence);
+  Object.assign(s, star.patch);
+  const training = applyGrowth(s, { kind: 'train-to', axis: 'enhance', objectId, to: 40, goal: 'own', credits: 'preserve' });
+  if (!training.ok) throw Error(training.reason);
+  expect(training.patch.spiritStones).toBeLessThan(s.spiritStones);
+  const loaded = parseSave(serializeSave({ ...s, ...training.patch }, 100), 100)!;
+  expect(loaded.relicLifetime!.items.find(o => o.id === objectId)).toMatchObject({ stars: 2, enhance: 40 });
+  expect(caps(loaded).weaponStarCap).toBe(2);
+  expect(applyGrowth(loaded, { kind: 'enhance', objectId })).toEqual({ ok: false, reason: 'enhance-cap' });
+});
