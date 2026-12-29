@@ -427,6 +427,8 @@ export function GearPanel() {
                 return item ? (
                   <ItemTile
                     key={index}
+                    data-technique={item.id}
+                    data-deduce={deduceTechniqueMastery(state, item.id, 'spirit') || deduceTechniqueMastery(state, item.id, 'deduction') ? 'ready' : undefined}
                     name={item.name}
                     glyph={{ kind: 'book', tone: archetypeTones[item.archetype] }}
                     artwork={<ItemMark id={item.id} kind="technique" size={42}/>} rank={TECHNIQUE_TREASURE_RARITIES[item.id]}
@@ -524,6 +526,7 @@ export function GearPanel() {
                     key={item.id}
                     data-technique={item.id}
                     data-deduce={canDeduce ? 'ready' : undefined}
+                    data-learnable={ready ? 'ready' : undefined}
                     name={item.name}
                     glyph={{ kind: 'book', tone: archetypeTones[item.archetype] }}
                     artwork={<ItemMark id={item.id} kind="technique" size={42}/>} rank={TECHNIQUE_TREASURE_RARITIES[item.id]}

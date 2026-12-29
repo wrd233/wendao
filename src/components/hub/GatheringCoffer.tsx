@@ -175,7 +175,11 @@ export function GatheringCoffer({
               data-v9="claim-idle-chest" onClick={handleClaimIdleChest}>
               <img src={cofferIconAsset()} className="coffer-art-icon" alt="" />
               <span><strong>一键收取</strong>
-                灵石 +{formatNumber(idleChest.stones)} · 器魄 +{idleChest.essence} · 秘匣 ×{idleChest.boxes.length}
+                {[
+                  idleChest.stones > 0 && `灵石 +${formatNumber(idleChest.stones)}`,
+                  idleChest.essence > 0 && `器魄 +${formatNumber(idleChest.essence)}`,
+                  idleChest.boxes.length > 0 && `秘匣 ×${idleChest.boxes.length}`,
+                ].filter(Boolean).join(' · ')}
               </span>
               <ArrowRight size={16} aria-hidden="true" />
             </button>
