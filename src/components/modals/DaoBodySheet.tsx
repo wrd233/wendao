@@ -21,7 +21,7 @@ import { GLOSSARY } from '../../data/glossary';
 import { TermText } from '../glossary/TermText';
 import { useState, type CSSProperties } from 'react';
 import { Check, Flame, Orbit, Sword, Zap, ArrowUpRight, Award, Backpack, Compass, ScrollText, Sparkles } from 'lucide-react';
-import { DESTINY_MAP } from '../../data/destinies';
+import { activeDestinies } from '../../data/destinies';
 import { getRealmByIndex } from '../../data/realms';
 import { SCHOOL_LIST, SCHOOLS, type SchoolId } from '../../data/schools';
 import { TALENT_BRANCHES, TALENT_MAP, TALENT_NODES, type TalentBranch } from '../../data/talents';
@@ -279,7 +279,7 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
   const stats = computeDerivedStats(state, cave);
   const paths = view === 'attributes' ? daoPaths(state, cave) : null;
   const realm = getRealmByIndex(state.realmIndex);
-  const destiny = state.activeDestinyId ? DESTINY_MAP[state.activeDestinyId] : null;
+  const destinies = activeDestinies(state);
   const trial = activePracticeTrial(state);
 
   const totalDaoPower = Math.round(
@@ -513,7 +513,11 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
               <div className="ink-tags">
                 {state.goldenCoreGrade > 0 && <span className="ink-tag ink-tag-gold">{state.goldenCoreGrade}品金丹</span>}
                 {state.ascensionCount > 0 && <span className="ink-tag ink-tag-violet">第 {state.ascensionCount} 纪元</span>}
-                {destiny && <span className="ink-tag">{destiny.name}</span>}
+                {destinies.map((d, idx) => (
+                  <span key={d.id} className={idx === 0 ? 'ink-tag' : 'ink-tag ink-tag-gold'}>
+                    {idx === 0 ? d.name : `长生录·${d.name}`}
+                  </span>
+                ))}
                 {trial && <span className="ink-tag ink-tag-violet">{trial.name}</span>}
               </div>
 

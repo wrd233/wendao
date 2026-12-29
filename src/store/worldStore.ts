@@ -13,6 +13,7 @@ import { STAR_GUARDIAN_MAP } from '../data/starGuardians';
 import {
   buyWorldBossShopItemPatch,
   markDailyBeatPatch,
+  readDailyRoutineSummary,
   readWorldBossState,
   settleWorldBossBattlePatch,
   sweepWorldBossPatch,
@@ -141,7 +142,7 @@ import { ASCENSION_RITE, IMMORTAL_TALENT_MAP } from '../data/ascension';
 import { canBuildCaveBuilding, CAVE_BUILDING_MAP, MAX_BUILDING_LEVEL, POCKET_CORE_BUILDING } from '../data/buildings';
 import { CODEX_MAP } from '../data/codex';
 import { TOWER_CODEX_MILESTONES } from '../data/roguelike';
-import { daoUpgradeCost, DAO_UPGRADE_MAP, destinyBonuses, DESTINY_MAP } from '../data/destinies';
+import { daoUpgradeCost, DAO_UPGRADE_MAP, destinyBonuses, DESTINY_MAP, hasDestinyFlag } from '../data/destinies';
 import { TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { HERB_MAP } from '../data/herbs';
 import { LAW_MAP, lawCodexId } from '../data/laws';
@@ -162,7 +163,7 @@ import { advanceAscension, buyImmortalTalent, completeAscension, guardAscension,
 import { addSchoolBazaarSlot, buyBazaarSlot, createBazaarState, rerollBazaar, syncTycoonOddity, toggleLockBazaarSlot } from '../engine/bazaarEngine';
 import { createVaultPayments28 } from './natalCraft/vault28';
 import { setTreasureUp } from '../engine/gachaEngine';
-import { tendCave, type CaveCareAction, infusionCost, canPlantHerb, herbSeedPrice } from '../engine/farmEngine';
+import { applyBottleDailyRipenPatch, tendCave, type CaveCareAction, infusionCost, canPlantHerb, herbSeedPrice } from '../engine/farmEngine';
 import { planCaveTemplate, type CaveTemplateId } from '../engine/caveAdvisor';
 import { caveOccupants, cavePositionKey, expandCave, moveCaveFootprint, withPlacement } from '../engine/caveFootprint';
 import { caveBuildPayment, caveDemolitionRefund, caveUpgradeCost, createStarterCaveGrid, evaluateGameCave, recordCaveClue, recordCaveProof } from '../engine/caveGrid';
@@ -949,7 +950,7 @@ const store = create<Session>((set, get) => {
       return;
     }
     if (!previousTrial) return;
-    const immune = goldenPill(state) || state.activeDestinyId && DESTINY_MAP[state.activeDestinyId]?.specialFlags?.toxicImmunityAndBoost;
+    const immune = goldenPill(state) || hasDestinyFlag(state, 'toxicImmunityAndBoost');
     const strain = state.activeSchoolId === 'jiuyou' || goldenPill(state) ? 0 : Math.max(0, Math.min(4, Math.floor(((immune ? 0 : state.pillToxicity) + state.heartDemon) / 120))
       - Math.floor(state.tribulationFoundation / 4));
     if (state.grandTowerScale === 600) {
@@ -958,10 +959,13 @@ const store = create<Session>((set, get) => {
       if (patch.tribulationResult) {
         const after: GameState = { ...state, ...patch };
         if (patch.tribulationResult.success) {
+          const tribXp = grantDaoPracticeExpPatch(after, 'meridian_innate', DAO_PRACTICE_XP_EVENTS.meridian_innate.tribulation, 'tribulation');
+          const afterXp: GameState = { ...after, ...tribXp };
           set({
             ...patch,
-            realmCelebration: celebration(state, after),
-            logs: worldLog('breakthrough', `渡劫成功，晋升【${getRealmByIndex(after.realmIndex).name}】！`, after),
+            ...tribXp,
+            realmCelebration: celebration(state, afterXp),
+            logs: worldLog('breakthrough', `渡劫成功，晋升【${getRealmByIndex(afterXp.realmIndex).name}】！`, afterXp),
           });
           inkSynth.playBreakthrough();
         } else {
@@ -1161,8 +1165,17 @@ const store = create<Session>((set, get) => {
     if (!changed) return;
     if (claimed.size) nextEvidence.caveTdClaimedMilestones = [...claimed];
     if (claimedChapters.size) nextEvidence.caveTdClaimedChapters = [...claimedChapters];
+    const tdProgressDelta = Math.max(
+      0,
+      ((nextEvidence.caveTdChapters ?? 0) - (e.caveTdChapters ?? 0)) +
+      ((nextEvidence.caveTdBossesCleared ?? 0) - (e.caveTdBossesCleared ?? 0)),
+    );
+    const tdXp = state.grandTowerScale === 600 && tdProgressDelta > 0
+      ? grantDaoPracticeExpPatch(state, 'cave_world', DAO_PRACTICE_XP_EVENTS.cave_world.defense * tdProgressDelta, 'defense')
+      : {};
     const patch: Partial<GameState> = {
       daoEvidence: nextEvidence,
+      ...tdXp,
       ...(relicEssence !== state.relicEssence ? { relicEssence } : {}),
       ...(spiritStones !== state.spiritStones ? { spiritStones } : {}),
       ...(blueprints !== state.bazaar.blueprints ? { bazaar: { ...state.bazaar, blueprints } } : {}),
@@ -1224,8 +1237,13 @@ const store = create<Session>((set, get) => {
     }
     if (!changed) return;
     if (claimed.size) nextEvidence.marketPokerClaimedMilestones = [...claimed];
+    const pokerWinDelta = Math.max(0, (nextEvidence.marketPokerWins ?? 0) - (e.marketPokerWins ?? 0));
+    const pokerXp = state.grandTowerScale === 600 && pokerWinDelta > 0
+      ? grantDaoPracticeExpPatch(state, 'market_tycoon', DAO_PRACTICE_XP_EVENTS.market_tycoon.appraisal * pokerWinDelta, 'appraisal')
+      : {};
     const patch: Partial<GameState> = {
       daoEvidence: nextEvidence,
+      ...pokerXp,
       ...(relicEssence !== state.relicEssence ? { relicEssence } : {}),
       ...(spiritStones !== state.spiritStones ? { spiritStones } : {}),
       ...(draft.ownedCurios !== state.ownedCurios ? {
@@ -1386,9 +1404,24 @@ const store = create<Session>((set, get) => {
 
   buyBazaarSlot: (index) => {
     const state = get();
+    const wasLocked = index < state.bazaar.slots.length ? !!state.bazaar.slots[index]?.locked : !!state.bazaar.oddity?.slot?.locked;
     const next = buyBazaarSlot(state, index);
     if (!next) return false;
-    return persistPatch(singularityActive(state, 'market_tycoon') ? { ...next, bazaar: syncTycoonOddity({ ...state, ...next }) } : next);
+    const merged: GameState = { ...state, ...next };
+    const marketXp = state.grandTowerScale === 600
+      ? grantDaoPracticeExpPatch(
+        merged,
+        'market_tycoon',
+        wasLocked ? DAO_PRACTICE_XP_EVENTS.market_tycoon.lockPurchase : DAO_PRACTICE_XP_EVENTS.market_tycoon.buy,
+        wasLocked ? 'lockPurchase' : 'buy',
+      )
+      : {};
+    const afterXp: GameState = { ...merged, ...marketXp };
+    return persistPatch({
+      ...next,
+      ...marketXp,
+      ...(singularityActive(afterXp, 'market_tycoon') ? { bazaar: syncTycoonOddity(afterXp) } : {}),
+    });
   },
 
   drawTreasurePool: (count, currency) => {
@@ -1595,7 +1628,13 @@ const store = create<Session>((set, get) => {
   },
 
   temperBody: (fraction) => {
-    return persistQuote(temperBody(get(), fraction));
+    const state = get();
+    const res = temperBody(state, fraction);
+    if (!res) return false;
+    const xp = state.grandTowerScale === 600
+      ? grantDaoPracticeExpPatch({ ...state, ...res }, 'meridian_innate', DAO_PRACTICE_XP_EVENTS.meridian_innate.temper, 'temper')
+      : {};
+    return persistQuote({ ...res, ...xp });
   },
 
   myriadDeduce: (fraction) => {
@@ -1800,15 +1839,21 @@ const store = create<Session>((set, get) => {
     if (prev.stones <= 0 && prev.essence <= 0 && !prev.boxes.length) return null;
     const patch = claimIdleChestPatch(state, false);
     if (!Object.keys(patch).length) return null;
-    const beat = state.grandTowerScale === 600 ? markDailyBeatPatch(state, 'coffer_harvest', Date.now()) : {};
+    const now = Date.now();
+    const firstHarvestToday = state.grandTowerScale === 600 &&
+      !readDailyRoutineSummary(state, now).beats.some((b) => b.id === 'coffer_harvest' && b.done);
+    const bottle = firstHarvestToday ? applyBottleDailyRipenPatch({ ...state, ...patch }) : null;
+    const beat = state.grandTowerScale === 600 ? markDailyBeatPatch(state, 'coffer_harvest', now) : {};
+    const bottleNote = bottle ? ` 掌天青瓶 5★ 催熟灵田，获赠【${bottle.herbName}】×1。` : '';
     if (!keepMoment(state, {
       ...patch,
+      ...(bottle ? bottle.patch : {}),
       ...beat,
-      logs: worldLog('loot', prev.bonusStones > 0 || prev.boxes.length
+      logs: worldLog('loot', (prev.bonusStones > 0 || prev.boxes.length
         ? `开启挂机聚宝匣触发金光奇遇！得灵石 +${formatNumber(prev.stones)}${prev.boxes.length ? `、金光秘匣 ×${prev.boxes.length}` : ''}。`
-        : `收取挂机灵石 +${formatNumber(prev.stones)}${prev.essence ? `、器魄 +${prev.essence}` : ''}。`, state),
+        : `收取挂机灵石 +${formatNumber(prev.stones)}${prev.essence ? `、器魄 +${prev.essence}` : ''}。`) + bottleNote, state),
     }, set)) return null;
-    if (prev.bonusStones > 0 || prev.boxes.length) inkSynth.playBreakthrough();
+    if (prev.bonusStones > 0 || prev.boxes.length || bottle) inkSynth.playBreakthrough();
     else inkSynth.playChime(3);
     return { stones: prev.stones, essence: prev.essence, bonusStones: Math.floor(prev.bonusStones), boxes: prev.boxes };
   },
@@ -1967,7 +2012,8 @@ const store = create<Session>((set, get) => {
     const caveGrid = withPlacement(state.caveGrid, placement);
     if (!caveGrid) return false;
     const proof = recordCaveProof(state, caveGrid, building.footprint ? { row, col } : undefined);
-    set({ caveGrid, ...proof, ...(freeWonder ? { daoEvidence: { ...proof.daoEvidence, carriedProofSpent: true } } : {}),
+    const beat = state.grandTowerScale === 600 ? markDailyBeatPatch(state, 'star_dao_craft', Date.now()) : {};
+    set({ caveGrid, ...proof, ...beat, ...(freeWonder ? { daoEvidence: { ...proof.daoEvidence, carriedProofSpent: true } } : {}),
       ...(boundStones ? { sectLegacySupplies: { ...state.sectLegacySupplies, stones: state.sectLegacySupplies.stones - boundStones } } : {}),
       spiritStones: state[K_spiritStones] - costStones, mainQuest: rememberCaveGeneration(state, caveGrid) });
     if (freeWonder || boundStones) persistWorld();
@@ -2178,9 +2224,11 @@ const store = create<Session>((set, get) => {
     const trial = mutationTrialBatch(state, started.batch, Object.keys(recipe.ingredients));
     const stable = stabilizeFirstFire(trial, carriesUnusedProof(state, 'alchemy_sage'));
     const batch = signature ? { ...stable, signature } : stable;
+    const beat = state.grandTowerScale === 600 ? markDailyBeatPatch(state, 'star_dao_craft', Date.now()) : {};
     persistChime({
       ...(fireMode === 'demonic' ? recordExternalDemonSourcePatch(state, 'demonic_fire') : {}),
       ...(stable !== trial ? { daoEvidence: { ...state.daoEvidence, carriedProofSpent: true } } : {}),
+      ...beat,
       herbs: started.herbs,
       alchemy: { ...state.alchemy, batch, ...(signature ? { autoCraft: false, entrusted: false } : {}) },
       logs: worldLog('alchemy', `投药入炉，开始炼制【${recipe.name}】。`, state),
@@ -2222,9 +2270,10 @@ const store = create<Session>((set, get) => {
     const name = PILL_MAP[result.pillId].name;
     const message = batch.mutationTrial ? `镇住异变丹劫，【${name}】出炉 ×${result.count}！` : PILL_MAP[result.pillId].isWaste ? `试药无成，炉底留下【${name}】。`
       : `神识镇住赤焰，【${name}】出炉 ×${result.count}！${credited.learnedRecipes !== state.learnedRecipes ? '已收录古丹方。' : ''}`;
+    const beat = state.grandTowerScale === 600 ? markDailyBeatPatch(state, 'star_dao_craft', Date.now()) : {};
     set({
       ...credited,
-      ...proof, ...trialSuccess, ...trace,
+      ...proof, ...trialSuccess, ...trace, ...beat,
       alchemyBrewCount: state.alchemyBrewCount + successfulBrews([result]),
       mainQuest: rememberPillBrewed(state.mainQuest, [result]),
       spirit: state.spirit - suppressionCost(batch) + (PILL_MAP[result.pillId].isWaste ? 0 : privileges.spiritPerPill * result.count + fireSpiritRefund(batch, result, privileges.firePower)),
@@ -2247,8 +2296,12 @@ const store = create<Session>((set, get) => {
       inkSynth.playChime(2);
       const qiPart = effect.totalQi > 0 ? `，灵气 +${formatNumber(effect.totalQi)}` : '';
       const spiritPart = effect.totalSpirit > 0 ? `，神识 +${formatNumber(effect.totalSpirit)}` : '';
+      const alchemyXp = state.grandTowerScale === 600 && !pill.isWaste
+        ? grantDaoPracticeExpPatch(state, 'alchemy_sage', DAO_PRACTICE_XP_EVENTS.alchemy_sage.consume * amount, 'consume')
+        : {};
       return {
         ...(pill.isWaste ? recordExternalDemonSourcePatch(state, 'waste_pill') : {}),
+        ...alchemyXp,
         pills: { ...state.pills, [pillId]: state.pills[pillId] - amount },
         combinedFinePills: effect.combinedUsed
           ? { ...state.combinedFinePills, [pillId]: (state.combinedFinePills[pillId] ?? 0) - effect.combinedUsed }
@@ -2651,7 +2704,10 @@ const store = create<Session>((set, get) => {
       ? verifyDaoClue({ ...state, ...market }, 'sect_court', 'clones') : {};
     const seizeDemon = chosen && (decision.choice === 'seize' || decision.choice === 'intimidate')
       ? recordExternalDemonSourcePatch(state, 'auction_seize') : {};
-    persistChime({ ...result.nextState, ...seizeDemon, ...market, ...trace,
+    const sectXp = state.grandTowerScale === 600
+      ? grantDaoPracticeExpPatch(state, 'sect_court', DAO_PRACTICE_XP_EVENTS.sect_court.dispatch, 'dispatch')
+      : {};
+    persistChime({ ...result.nextState, ...seizeDemon, ...market, ...trace, ...sectXp,
       ...(chosen ? { daoEvidence: { ...state.daoEvidence, journeyChoice: true } } : {}), mainQuest: rememberQuest(state.mainQuest, 'journey_letter'), logs: worldLog('loot', result.text, state) }, 4);
   },
 
@@ -2675,7 +2731,10 @@ const store = create<Session>((set, get) => {
     const state = get();
     const entry = recruitDisciple(state);
     if (!entry) return;
-    persistPatch({ ...entry.nextState, logs: worldLog('info', `【${entry.disciple.name}】拜入宗门。`, state) });
+    const sectXp = state.grandTowerScale === 600
+      ? grantDaoPracticeExpPatch(state, 'sect_court', DAO_PRACTICE_XP_EVENTS.sect_court.disciple, 'disciple')
+      : {};
+    persistPatch({ ...entry.nextState, ...sectXp, logs: worldLog('info', `【${entry.disciple.name}】拜入宗门。`, state) });
   },
 
   ensureSectRecruitPool: () => {
@@ -2704,7 +2763,10 @@ const store = create<Session>((set, get) => {
     const entry = recruitFromPool(state, uid);
     if (!entry) return false;
     const tag = (entry.disciple.tier ?? 'inner') === 'inner' ? '列为内门真传' : '入外门执事';
-    return persistChime({ ...entry.nextState, logs: worldLog('info', `【${entry.disciple.name}】拜入山门，${tag}。`, state) }, 4);
+    const sectXp = state.grandTowerScale === 600
+      ? grantDaoPracticeExpPatch(state, 'sect_court', DAO_PRACTICE_XP_EVENTS.sect_court.disciple, 'disciple')
+      : {};
+    return persistChime({ ...entry.nextState, ...sectXp, logs: worldLog('info', `【${entry.disciple.name}】拜入山门，${tag}。`, state) }, 4);
   },
 
   setSectDiscipleTier: (id, tier) => {
@@ -2895,7 +2957,10 @@ const store = create<Session>((set, get) => {
     const state = get();
     const updates = manifestAtVein(state, computeDerivedStats(state));
     if (!updates) return;
-    set({ ...updates, logs: worldLog('loot', `法相降临，夺得【${VEIN_MAP[state.sect.expedition!.veinId].name}】。`, state) });
+    const sectXp = state.grandTowerScale === 600
+      ? grantDaoPracticeExpPatch(state, 'sect_court', DAO_PRACTICE_XP_EVENTS.sect_court.vein, 'vein')
+      : {};
+    set({ ...updates, ...sectXp, logs: worldLog('loot', `法相降临，夺得【${VEIN_MAP[state.sect.expedition!.veinId].name}】。`, state) });
     inkSynth.playBreakthrough();
     persistWorld();
   },

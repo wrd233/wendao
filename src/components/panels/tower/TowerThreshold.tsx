@@ -5,6 +5,8 @@ import { ChevronRight, Compass, Feather, Gem, Hand, Mountain, ScrollText, Sparkl
 import { ABYSS_START } from '../../../data/abyss';
 import { GRAND_DOMAINS, grandIdleStonesPerMin } from '../../../data/grandTower';
 import { GRAND_ABYSS_START, toGrandStageRef } from '../../../data/grandTowerContract';
+import { readArtifactAggregateBonuses } from '../../../engine/reincarnationArtifactEngine';
+import { mortalBarrier } from '../../../engine/towerInk/mortalBarrier';
 import { formatNumber } from '../../../utils/format';
 import { HeartDemonBar, HorizonBar } from './GrandTowerWidgets';
 import { inkMedicine, towerRegion, type TowerPlan } from '../../../engine/towerFusion';
@@ -165,7 +167,8 @@ export function TowerThreshold(props: ThresholdProps) {
   const last = Math.min(limit, Math.ceil(floor / 5) * 5);
   const { guide, openSheet } = useSceneUi();
   const best = useGameStore(s => s.bestTowerWave);
-  const idleRate = grandScale ? grandIdleStonesPerMin(best) : 0;
+  const idleRate = useGameStore(s => (grandScale ? grandIdleStonesPerMin(s.bestTowerWave) * readArtifactAggregateBonuses(s).idleStonesMult : 0));
+  const barrier = useGameStore(s => (grandScale ? mortalBarrier(s, floor) : null));
   const momentum = useGameStore(s => Math.floor(s.towerInk.momentum));
   const encountered = useGameStore(s => s.towerInk.seen.includes(floor));
   const change = useGameStore(s => s.setPlan);
@@ -218,6 +221,18 @@ export function TowerThreshold(props: ThresholdProps) {
       </div>
       {grandScale && !show && (
         <div className="gt-threshold-dock">
+          {barrier?.active && barrier.hint && (
+            <div className="vt-mortal-barrier" data-v11="mortal-barrier" role="status">
+              <span className="vt-mortal-barrier-text">{barrier.hint}</span>
+              <button
+                type="button"
+                className="vt-mortal-barrier-btn"
+                onClick={() => openSheet('shell:world-boss')}
+              >
+                前往镇世碑
+              </button>
+            </div>
+          )}
           <HorizonBar />
           <HeartDemonBar onOpenBoxes={onOpenBoxes} />
         </div>

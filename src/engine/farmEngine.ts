@@ -5,7 +5,8 @@ import { singularityActive } from '../data/singularities';
 import { getActiveSynergies } from '../data/codex';
 import { immortalTalentRank } from '../data/ascension';
 import { destinyBonuses } from '../data/destinies';
-import { HERB_MAP } from '../data/herbs';
+import { HERB_MAP, HERBS } from '../data/herbs';
+import { readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
 import { reconcileCurios } from './curioEngine';
 import { evaluateGameCave } from './caveGrid';
 import { lawRules } from './lawEngine';
@@ -61,6 +62,56 @@ export function canPlantHerb(herb: HerbConfig | undefined, state: SeedState & Pi
 export function herbSeedPrice(herb: HerbConfig, state: Pick<GameState, 'bazaar'> & Partial<Pick<GameState, 'sectLegacySupplies'>>): number {
   if (herb.id === 'green_spirit_grass' && state.sectLegacySupplies?.grass) return 0;
   return state.bazaar.seeds[herb.id] > 0 ? 0 : herb.seedCostStones;
+}
+
+/**
+ * 掌天青瓶 5★ 每日免费催熟：
+ * - 将所有已栽种灵田瞬间推进至成熟态；
+ * - 按当前灵田（或已解锁）最高品阶灵草，额外直赠 1 株极品变异仙草并收录图鉴。
+ */
+export function applyBottleDailyRipenPatch(state: GameState): { patch: Partial<GameState>; herbName: string } | null {
+  if (state.grandTowerScale !== 600 || !state.unlockedSystems.includes('cave')) return null;
+  if (!readArtifactAggregateBonuses(state).guaranteedFine) return null;
+  let maturedPlots = false;
+  let bestCandidate: HerbConfig | null = null;
+  const caveGrid = state.caveGrid.map((row) =>
+    row.map((cell) => {
+      const herb = cell.buildingId === 'herb_plot' && cell.farm?.herbId ? HERB_MAP[cell.farm.herbId] : undefined;
+      if (!herb || !cell.farm) return cell;
+      if (herb.mutatesIntoId && (!bestCandidate || herb.growthSec >= bestCandidate.growthSec)) {
+        bestCandidate = herb;
+      }
+      if (cell.farm.progressSec < herb.growthSec) {
+        maturedPlots = true;
+        return { ...cell, farm: { ...cell.farm, progressSec: herb.growthSec } };
+      }
+      return cell;
+    }),
+  );
+  if (!bestCandidate) {
+    for (let i = HERBS.length - 1; i >= 0; i--) {
+      const h = HERBS[i];
+      if (h.mutatesIntoId && canPlantHerb(h, state)) {
+        bestCandidate = h;
+        break;
+      }
+    }
+  }
+  const mutatedId = bestCandidate?.mutatesIntoId ?? 'star_purple_lingzhi';
+  const mutatedHerb = HERB_MAP[mutatedId];
+  if (!mutatedHerb) return null;
+  const herbs = { ...state.herbs, [mutatedHerb.id]: (state.herbs[mutatedHerb.id] ?? 0) + 1 };
+  const discoveredCodex = state.discoveredCodex.includes(mutatedHerb.codexId)
+    ? state.discoveredCodex
+    : [...state.discoveredCodex, mutatedHerb.codexId];
+  return {
+    patch: {
+      ...(maturedPlots ? { caveGrid } : {}),
+      herbs,
+      discoveredCodex,
+    },
+    herbName: mutatedHerb.name,
+  };
 }
 
 export function infusionCost(qi: number) {

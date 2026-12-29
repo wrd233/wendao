@@ -76,7 +76,7 @@ class Run {
       assert(this.remaining >= -1e-6);
     }
     const s = this.s, a = readArtifactAggregateBonuses(s), stats = computeDerivedStats(s);
-    const rate = cultivationRate(s, stats.qiPerSec) * a.cultivationMult;
+    const rate = cultivationRate(s, stats.qiPerSec);
     this.put({ ...settleCultivation(s, rate, sec),
       spirit: s.spirit + spiritRecovery(s.spirit, realmSpiritReference(s.realmIndex, s), stats.spiritPerSec, sec),
       ...accrueIdleChestPatch(s, sec, grandIdleStonesPerMin(s.bestTowerWave) * a.idleStonesMult / 60,

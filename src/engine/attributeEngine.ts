@@ -24,7 +24,7 @@ import { INSCRIPTION_MAP } from '../data/refining';
 import { inscriptionModifiers } from './refiningEngine';
 import { sectFormationBasis } from './sectEngine';
 import { CODEX_ENTRIES, getActiveSynergies } from '../data/codex';
-import { DESTINY_MAP, sectResonance } from '../data/destinies';
+import { activeDestinies, destinyBonuses, DESTINY_MAP, sectResonance } from '../data/destinies';
 import { CAVE_FORMATIONS } from '../data/formations';
 import { ALL_MERIDIANS, GREATER_MERIDIANS } from '../data/meridians';
 import { immortalTalentRank } from '../data/ascension';
@@ -186,6 +186,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
 
   // 2. 洞府五行阵产出
   const destiny = state.activeDestinyId ? DESTINY_MAP[state.activeDestinyId] : null;
+  const destinies = activeDestinies(state);
   if (caveEval.totalQiPerSec > 0) {
     modifiers.push({
       id: 'cave_qi',
@@ -295,9 +296,9 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   }
 
   // 5. 先天命格与永久道果
-  if (destiny) {
-    modifiers.push(...destiny.modifiers);
-    if (destiny.specialFlags?.toxicImmunityAndBoost) hasPoisonBridge = true;
+  for (const d of destinies) {
+    modifiers.push(...d.modifiers);
+    if (d.specialFlags?.toxicImmunityAndBoost) hasPoisonBridge = true;
   }
 
   const daoQiLv = state.daoUpgrades.dao_qi_mult ?? 0;
@@ -350,7 +351,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     { id: 'tower_herbs', source: '镇妖碑', stat: 'herbGrowthSpeed', bucket: 'more', value: tower.farmRate },
   );
   const sectMore = daoSwordMultiplier * scaleBonus(sectResonance(state.daoUpgrades.dao_sect_resonance), legacyScale) *
-    (1 + discoveredSet.size * .01 * legacyScale) * (destiny?.bonuses?.sectFormation ?? 1) * celestialMight *
+    (1 + discoveredSet.size * .01 * legacyScale) * (destinyBonuses(state)?.sectFormation ?? 1) * celestialMight *
     spiritResonance(state) * (hasTalent(state, 'spirit_faith') ? 1.35 : 1);
   const sect = sectFormationBasis(state, sectMore);
   const baneToxicity = goldenPill(state) && !singularityActive(state, 'alchemy_sage') ? 0 : effectiveToxicity(state.pillToxicity, rules.toxinThreshold);

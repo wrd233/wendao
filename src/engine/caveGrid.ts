@@ -14,7 +14,7 @@ import {
   POCKET_CORE_BUILDING,
 } from '../data/buildings';
 import { getActiveSynergies } from '../data/codex';
-import { DESTINY_MAP } from '../data/destinies';
+import { hasDestinyFlag } from '../data/destinies';
 import { hasKarmaClear } from '../data/karmaRealms';
 import {
   CAVE_FORMATIONS, CAVE_LEYLINES, CAVE_LEYLINE_COUNT, CAVE_LEYLINE_KINDS, LEYLINE_OUTPUT_MULTIPLIER, type CaveFormationId,
@@ -177,7 +177,7 @@ export function elementGenerationBonus(boosted: boolean | number = false): numbe
 }
 
 function elementBoostScale(state: GameState): number {
-  if (state.activeDestinyId && DESTINY_MAP[state.activeDestinyId]?.specialFlags?.caveElementBoost) return 1;
+  if (hasDestinyFlag(state, 'caveElementBoost')) return 1;
   return getActiveSynergies(state.discoveredCodex, state.realmIndex).some((synergy) => synergy.elementBoost)
     ? legacyUnsealScale(state.realmIndex) : 0;
 }

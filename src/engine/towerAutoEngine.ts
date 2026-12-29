@@ -8,7 +8,8 @@ import { enhanceMultiplierFor } from './natalCraft/growth/training';
 import { originalStarMultiplier } from './natalCraft/growth/battle';
 import { readLifetime } from './natalCraft/lifetime/core';
 import { towerWeaponOffer } from './curatedPickEngine';
-import { cashOutDemonPoolPatch, settleDemonStageClearPatch, type DemonClear } from './heartDemonEngine';
+import { type DemonClear } from './heartDemonEngine';
+import { cashOutChainPatch, settleChainClearPatch } from './towerInk/chainPush';
 import { accrueIdleChestPatch, claimIdleChestPatch } from './idleChestEngine';
 import { clarityFactor } from './resourceDisclosure';
 import { LAST_RANK_SEAL, passage, passed, RETRY_BUDGET, waitAtDoor } from './towerPassage';
@@ -336,7 +337,7 @@ export function settleGrandTowerClearPatch(state: GameState, payload: DemonClear
     Object.assign(s, delta);
     Object.assign(patch, delta);
   }
-  const clear = settleDemonStageClearPatch(s, payload);
+  const clear = settleChainClearPatch(s, payload);
   if (clear.bestTowerWave === undefined) return null;
   apply(clear);
   if (stage > state.bestTowerWave) {
@@ -349,6 +350,6 @@ export function settleGrandTowerClearPatch(state: GameState, payload: DemonClear
     apply({ lifeManualTowerWave: Math.max(stage, s.lifeManualTowerWave),
       towerManualFirstClears: s.towerManualFirstClears.includes(stage) ? s.towerManualFirstClears : [...s.towerManualFirstClears, stage] });
   }
-  if (toGrandStageRef(stage).isDomainBoss) apply(cashOutDemonPoolPatch(s, 'domain_clear'));
+  if (toGrandStageRef(stage).isDomainBoss) apply(cashOutChainPatch(s, 'domain_clear'));
   return patch;
 }

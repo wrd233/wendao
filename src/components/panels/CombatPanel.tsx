@@ -9,6 +9,8 @@ import { ABYSS_START } from '../../data/abyss';
 import { grandIdleStonesPerMin } from '../../data/grandTower';
 import { GRAND_ABYSS_START, toGrandStageRef } from '../../data/grandTowerContract';
 import { grandTowerWorldLimit } from '../../engine/towerAutoEngine';
+import { readArtifactAggregateBonuses } from '../../engine/reincarnationArtifactEngine';
+import { BATTLE_HZ } from '../../engine/towerInk/moves';
 import { GrandChainReport, GrandLootBoxModal, type GrandChainReportData } from './tower/GrandTowerWidgets';
 import type { InkSetup } from '../../engine/towerFusion';
 import { setBattleActive } from '../../engine/combat/battleActivity';
@@ -251,29 +253,35 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
             onStageWin: (battle) => {
               const stage = battle.setup.floor;
               const intrusionKilled = !!battle.intrusionOutcome && battle.intrusionOutcome !== 'escaped';
+              const clearSec = Math.max(0.1, (battle.tick - battle.stageStartTick) / BATTLE_HZ);
               const res = useGameStore.getState().commitGrandChainStage(stage, true, {
                 intrusionKilled,
                 treasureSlain: battle.treasureSlain,
                 manual: battle.tally.manual,
+                clearSec,
                 plan: { ...useGameStore.getState().towerInk, ecology: true },
               });
               if (!res) return null;
+              const clearedCount = 1 + (res.skippedStages?.length ?? 0);
+              const topCleared = res.highestStage ?? stage;
               setGrandChain(prev => prev ? {
                 ...prev,
                 setup: res.nextSetup ?? prev.setup,
-                clears: prev.clears + 1,
-                lastCleared: stage,
+                clears: prev.clears + clearedCount,
+                lastCleared: Math.max(prev.lastCleared, topCleared),
                 stonesGained: prev.stonesGained + res.stonesGained,
                 boxesEarned: prev.boxesEarned + res.newBoxes.length,
                 intrusionsSlain: prev.intrusionsSlain + (intrusionKilled ? 1 : 0),
               } : null);
-              setSelected(res.nextSetup ? res.nextSetup.floor : stage);
+              setSelected(res.nextSetup ? res.nextSetup.floor : topCleared);
               return res.nextSetup ?? null;
             },
             onChainEnd: (reason) => {
               const out = useGameStore.getState().finishGrandChain(reason);
               setBattleActive(grandBattleToken, false);
-              const afterBest = useGameStore.getState().bestTowerWave;
+              const afterState = useGameStore.getState();
+              const afterBest = afterState.bestTowerWave;
+              const idleMult = readArtifactAggregateBonuses(afterState).idleStonesMult;
               setGrandChain(prev => {
                 if (prev) {
                   setChainReport({
@@ -284,7 +292,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
                     stonesGained: prev.stonesGained,
                     poolPayout: out?.poolPayout ?? 0,
                     idleStart: prev.idleStart,
-                    idleEnd: grandIdleStonesPerMin(afterBest),
+                    idleEnd: grandIdleStonesPerMin(afterBest) * idleMult,
                     boxesEarned: prev.boxesEarned,
                     intrusionsSlain: prev.intrusionsSlain,
                   });

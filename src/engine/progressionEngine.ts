@@ -12,6 +12,7 @@ import { singularityActive } from '../data/singularities';
 import { DEDUCTION_SPIRIT_COST } from '../data/attributes';
 import { destinyBonuses, DESTINY_MAP } from '../data/destinies';
 import { grandCultivationBarView, migrateLegacyFloorToGrandStage } from '../data/grandTower';
+import { readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
 import { getRealmByIndex, nextGrandRealm, realmForState } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { GameState, TechniqueConfig } from '../types/game';
@@ -76,7 +77,8 @@ function producedQi(state: GameState, qiRate: number, seconds: number) {
 // assembly so the new rate does not also raise qiPower and compound itself.
 export function cultivationRate(state: GameState, derivedRate: number) {
   if (state.grandTowerScale !== 600) return derivedRate;
-  if (state.realmIndex === 0) return derivedRate;
+  const artMult = readArtifactAggregateBonuses(state).cultivationMult;
+  if (state.realmIndex === 0) return derivedRate * artMult;
   const realm = getRealmByIndex(state.realmIndex);
   const old = (realm.cultivationMultiplier ?? 1) * subStageGains(state.realmIndex, state.realmSubStage).breath;
   const { attributes: { qiPower }, modifiers } = computeAttributeBasis(state, evaluateGameCave(state));
@@ -93,7 +95,7 @@ export function cultivationRate(state: GameState, derivedRate: number) {
     row.label === '境内修为' || row.label === '周天气海' ? sum + row.value : sum, 0);
   const neutral = 1 + .22 * hyperbolic(Math.max(0, qiPower.value - ATTRIBUTE_BASE - legacy), 800);
   const base = derivedRate / old * ((flat - cycle) / flat) * neutral / qiPower.effects.qiRateMultiplier;
-  return base * grandCultivationBarView(state).cultivationMultiplier;
+  return base * grandCultivationBarView(state).cultivationMultiplier * artMult;
 }
 
 export const meditationSeconds = (rate: number) => Math_max(6 / rate, 1.4);

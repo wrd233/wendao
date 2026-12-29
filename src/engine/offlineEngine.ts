@@ -32,7 +32,9 @@ import type { ChestFocus, GameState, IdleClock, LongevityChestRewards, OfflineSu
 import { advanceFurnace, alchemyPrivileges, canAutoWarm, furnaceReserveStop, furnaceStock, herbBill, warmSeconds } from './alchemyEngine';
 import { divinedEssence, rollUpperRelic } from './ascensionEngine';
 import { advanceClones, emptyCloneReport, hasFurnaceClone } from './cloneEngine';
-import { evaluateGameCave } from './caveGrid';
+import { evaluateGameCave, practiceArrayExpPatch } from './caveGrid';
+import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch } from './daoMasteryEngine';
+import { readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
 import { advanceGarden, rollFarmMutations } from './farmEngine';
 import { creditDaoEssence, lawRules, sweepEssence } from './lawEngine';
 import { computeDerivedStats } from './modifierEngine';
@@ -414,7 +416,8 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
     const batch = s.alchemy.batch;
     // A hand-fired batch uses its real danger window, never a sped-up UI clock.
     const rate = batch && !batch.autoWarm ? 1 : stats.tower.offlineRate;
-    const growth = rate * stats.herbGrowthSpeed * sectElderSpeed(s);
+    const bottleHerbMult = s.grandTowerScale === 600 ? readArtifactAggregateBonuses(s).arrayAndHerbMult : 1;
+    const growth = rate * stats.herbGrowthSpeed * sectElderSpeed(s) * bottleHerbMult;
     const privileges = alchemyPrivileges(s);
     const bounty = rules.offlineBounty;
     const patrol = s.towerInk.suppression;
@@ -536,6 +539,11 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
   const offset = (priorSeconds + effectiveSec) % OFFLINE_ECONOMY.referenceSeconds;
   watch.seconds = OFFLINE_ECONOMY.referenceSeconds - offset <= EPS ? 0 : offset;
   clock.breath = watch;
+  // V11：洞府练功大阵在线/离线按 8 秒整数槽持续累积阵道自然经验，避免短帧小数取整丢经验。
+  if (before.grandTowerScale === 600) {
+    const crossedPracticeSlots = Math.floor((priorSeconds + effectiveSec) / 8) - Math.floor(priorSeconds / 8);
+    if (crossedPracticeSlots > 0) apply(practiceArrayExpPatch(s, crossedPracticeSlots * 8));
+  }
   // Before the market opens the guardian share joins ordinary stone income.
   // Pay only newly crossed thresholds, including across reloads and foreground ticks.
   if (before.grandTowerScale !== 600 && !isResourceSinkUnlocked(before, 'immortalSeekTokens')) {
@@ -567,6 +575,9 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
   const clones = advanceClones(s, effectiveSec, stats.dropRateMultiplier, random, travel);
   summary.clones = { ...clones.report, suppressions: summary.clones.suppressions };
   apply(clones.nextState);
+  if (before.grandTowerScale === 600 && clones.report.trips > 0) {
+    apply(grantDaoPracticeExpPatch(s, 'sect_court', DAO_PRACTICE_XP_EVENTS.sect_court.dispatch * clones.report.trips, 'dispatch'));
+  }
   apply(recordLawProof(s, [
     ...(total ? ['emerald_rebirth'] : []),
     ...(cave.relations.some(({ kind }) => kind === 'resonate') ? ['inverted_elements'] : []),
@@ -582,6 +593,9 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
   const sect = advanceSect(s, effectiveSec, random);
   summary.sect = sect.report;
   apply(sect.nextState);
+  if (before.grandTowerScale === 600 && sect.report.securedVeinId) {
+    apply(grantDaoPracticeExpPatch(s, 'sect_court', DAO_PRACTICE_XP_EVENTS.sect_court.vein, 'vein'));
+  }
   const side = settleSideIncome(before, effectiveSec, 0, clones.report.stones, sect.report.stones);
   summary.clones.stones = summary.spiritStonesBreakdown.clones = side.cloneStones;
   summary.sect.stones = summary.spiritStonesBreakdown.sect = side.sectStones;

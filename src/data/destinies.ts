@@ -140,8 +140,62 @@ export const DESTINY_MAP = Object.fromEntries(DESTINIES.map((d) => [d.id, d]));
 export const DAO_UPGRADE_MAP = Object.fromEntries(DAO_UPGRADES.map((upgrade) => [upgrade.id, upgrade]));
 export const daoUpgradeCost = (upgrade: DaoUpgradeConfig, level: number) => Math.floor(upgrade.baseCost * upgrade.costMult ** level);
 
-export function destinyBonuses(state: { activeDestinyId: string | null }) {
-  return state.activeDestinyId ? DESTINY_MAP[state.activeDestinyId]?.bonuses : undefined;
+export interface ActiveDestinySource {
+  activeDestinyId: string | null;
+  reincarnationArtifacts?: { owned?: { eternal_chronicle?: number } };
+  reincarnationChronicle?: readonly { destinyId: string | null }[];
+}
+
+/**
+ * 返回当前生效的全部先天命格：
+ * - 常态下为当世 `activeDestinyId`（0 或 1 道）；
+ * - 持有太古神器「轮回长生录（eternal_chronicle）」时，自动保留上一世命格并行生效（零存档字段扩张）。
+ */
+export function activeDestinies(state: ActiveDestinySource): DestinyConfig[] {
+  const result: DestinyConfig[] = [];
+  if (state.activeDestinyId && DESTINY_MAP[state.activeDestinyId]) {
+    result.push(DESTINY_MAP[state.activeDestinyId]);
+  }
+  if ((state.reincarnationArtifacts?.owned?.eternal_chronicle ?? 0) >= 1 && state.reincarnationChronicle?.length) {
+    for (let i = state.reincarnationChronicle.length - 1; i >= 0; i--) {
+      const prevId = state.reincarnationChronicle[i]?.destinyId;
+      if (prevId && prevId !== state.activeDestinyId && DESTINY_MAP[prevId]) {
+        result.push(DESTINY_MAP[prevId]);
+        break;
+      }
+    }
+  }
+  return result;
+}
+
+export function hasDestinyFlag(
+  state: ActiveDestinySource,
+  flag: keyof NonNullable<DestinyConfig['specialFlags']>,
+): boolean {
+  return activeDestinies(state).some((d) => !!d.specialFlags?.[flag]);
+}
+
+export function destinyBonuses(state: ActiveDestinySource): DestinyConfig['bonuses'] {
+  const list = activeDestinies(state);
+  if (list.length === 0) return undefined;
+  if (list.length === 1) return list[0].bonuses;
+  const merged: NonNullable<DestinyConfig['bonuses']> = {};
+  let any = false;
+  for (const d of list) {
+    const b = d.bonuses;
+    if (!b) continue;
+    any = true;
+    if (b.refiningCost !== undefined) merged.refiningCost = (merged.refiningCost ?? 1) * b.refiningCost;
+    if (b.furnaceSpeed !== undefined) merged.furnaceSpeed = (merged.furnaceSpeed ?? 1) * b.furnaceSpeed;
+    if (b.bonusPills !== undefined) merged.bonusPills = (merged.bonusPills ?? 0) + b.bonusPills;
+    if (b.sectFormation !== undefined) merged.sectFormation = (merged.sectFormation ?? 1) * b.sectFormation;
+    if (b.manifestationPower !== undefined) merged.manifestationPower = (merged.manifestationPower ?? 1) * b.manifestationPower;
+    if (b.travelSpeed !== undefined) merged.travelSpeed = (merged.travelSpeed ?? 1) * b.travelSpeed;
+    if (b.offlineHours !== undefined) merged.offlineHours = (merged.offlineHours ?? 0) + b.offlineHours;
+    if (b.dewYield !== undefined) merged.dewYield = (merged.dewYield ?? 1) * b.dewYield;
+    if (b.mutationChance !== undefined) merged.mutationChance = (merged.mutationChance ?? 0) + b.mutationChance;
+  }
+  return any ? merged : undefined;
 }
 
 export function sectResonance(level = 0) {

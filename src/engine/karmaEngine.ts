@@ -3,6 +3,7 @@ import { DAO_PRESSURE_REQUIREMENTS, hasKarmaClear, KARMA_REALM_MAP, KARMA_REALMS
 import type { GearSetId } from '../data/gearSets';
 import type { GameState } from '../types/game';
 import { grantStarCore } from './constellationEngine';
+import { activeDestinies } from '../data/destinies';
 import { activeGearSets } from './gearSetEngine';
 import { activeRelicInscription } from './phantomEngine';
 import { permanentCaveLeylines } from './caveGrid';
@@ -50,14 +51,14 @@ export const canSelectCalamity = (state: GameState, level: number) =>
   Number.isInteger(level) && level >= 0 && level <= maxSelectableCalamity(state);
 
 export function karmaRealmStatus(state: GameState, id: KarmaRealmId) {
-  const { activeDestinyId: destiny } = state;
+  const hasDestiny = (target: string) => activeDestinies(state).some((d) => d.id === target);
   const pieces = (set: GearSetId) => activeGearSets(state).find((gear) => gear.id === set)?.count ?? 0;
   let meetsCondition: boolean;
   switch (id) {
-    case 'sword_abyss': meetsCondition = destiny === 'destiny_sword_fetus' || pieces('qingming') >= 4; break;
-    case 'venom_chasm': meetsCondition = destiny === 'destiny_toxic_body' || pieces('jiuyou') >= 2 && state.spiritFire === 'nether'; break;
-    case 'five_ruins': meetsCondition = destiny === 'destiny_five_elements' || state.trials.completed.includes('reversed_elements'); break;
-    case 'thunder_pool': meetsCondition = destiny === 'destiny_thunder_body' || pieces('jiuxiao') >= 2 &&
+    case 'sword_abyss': meetsCondition = hasDestiny('destiny_sword_fetus') || pieces('qingming') >= 4; break;
+    case 'venom_chasm': meetsCondition = hasDestiny('destiny_toxic_body') || pieces('jiuyou') >= 2 && state.spiritFire === 'nether'; break;
+    case 'five_ruins': meetsCondition = hasDestiny('destiny_five_elements') || state.trials.completed.includes('reversed_elements'); break;
+    case 'thunder_pool': meetsCondition = hasDestiny('destiny_thunder_body') || pieces('jiuxiao') >= 2 &&
       state.ownedRelics.some((relic) => activeRelicInscription(state, relic)); break;
     case 'astral_palace': meetsCondition = state.reincarnationCount >= 2 && state.litConstellations.length >= 3; break;
   }

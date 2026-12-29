@@ -1,16 +1,25 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { GameState } from '../types/game';
+import { activeDestinies, destinyBonuses } from '../data/destinies';
 import { formatCapOverrideCopy } from '../data/v11StoryCopy';
+import { buildCaveCell } from '../engine/caveBlueprint';
+import { withPlacement } from '../engine/caveFootprint';
 import {
   MAX_WORLD_BOSS_INK_PARTICLES,
   WorldBossCanvasRenderer,
 } from '../engine/combat/worldBossRenderer';
 import { readFutureHorizonStations } from '../engine/futureHorizonEngine';
 import { grandLifeDefaults } from '../engine/grandMigration';
+import { computeDerivedStats } from '../engine/modifierEngine';
+import { advanceIdleProduction, calculateOfflineProgress } from '../engine/offlineEngine';
+import { cultivationRate } from '../engine/progressionEngine';
 import { getEffectiveCapsWithDao } from '../engine/realmCapEngine';
 import { evaluateReincarnationGate } from '../engine/reincarnationArtifactEngine';
+import { materialRates } from '../engine/resourceDisclosure';
 import { createInitialState, parseSave, serializeSave } from '../engine/saveEngine';
 import { canClaimStarterGuardian } from '../engine/starGuardians/engine';
 import { makeWorldBossSetup } from '../engine/towerFusion';
+import { mortalBarrier } from '../engine/towerInk/mortalBarrier';
 import {
   createWorldBossArena,
   readWorldBossRenderSnapshot,
@@ -51,7 +60,16 @@ function mockCanvasCtx(): CanvasRenderingContext2D {
 describe('V11 三路合拢全链路集成测试（Codex A + Codex B + Antigravity）', () => {
   beforeEach(() => {
     const base = { ...createInitialState(1_700_000_000_000), ...grandLifeDefaults() };
-    useWorldStore.setState({ ...base, saveEpoch: 1, saveStatus: 'ready' });
+    useWorldStore.setState({
+      ...base,
+      starterGuardianPicked: undefined,
+      worldBoss: undefined,
+      reincarnationArtifacts: undefined,
+      daoMastery: undefined,
+      dailyRoutine: undefined,
+      saveEpoch: 1,
+      saveStatus: 'ready',
+    });
   });
 
   it('开局 10 分钟首发护道人 3 选 1：过 1-10 解锁、领走武庸 +10 请星令且 V21 存档幂等', () => {
@@ -212,5 +230,191 @@ describe('V11 三路合拢全链路集成测试（Codex A + Codex B + Antigravit
     const stations = readFutureHorizonStations(state, 3);
     expect(stations.length).toBeGreaterThan(0);
     expect(stations.length).toBeLessThanOrEqual(3);
+  });
+
+  it('春秋轮回镜真机实装：挂机灵石与修为倍率生效，旧域速通触发缩地连跳且补齐剑道与心道经验', () => {
+    const plain = { ...createInitialState(1_700_000_000_000), ...grandLifeDefaults(), realmIndex: 2, bestTowerWave: 50 };
+    const withMirror = {
+      ...plain,
+      reincarnationArtifacts: { owned: { spring_autumn_mirror: 1 as const }, pendingChoices: [] },
+    };
+
+    const ratePlain = materialRates(plain, 50, 0, false);
+    const rateMirror = materialRates(withMirror, 50, 0, false);
+    expect(rateMirror.stones).toBeCloseTo(ratePlain.stones * 2.0, 5);
+
+    const qiPlain = cultivationRate(plain, computeDerivedStats(plain).qiPerSec);
+    const qiMirror = cultivationRate(withMirror, computeDerivedStats(withMirror).qiPerSec);
+    expect(qiMirror).toBeCloseTo(qiPlain * 2.0, 5);
+
+    // 旧域缩地成寸连跳（1-1 清关 2 秒 → 连跳 2~6，下关直指 1-7，且同时加剑道与心道经验）
+    useWorldStore.setState({
+      ...withMirror,
+      realmIndex: 4,
+      bestTowerWave: 10,
+      towerPeakWave: 200,
+      saveEpoch: 1,
+      saveStatus: 'ready',
+    });
+    expect(useWorldStore.getState().claimStarterGuardian('wu_yong')).toBe(true);
+    useWorldStore.setState({ bestTowerWave: 0 });
+    const started = useWorldStore.getState().beginGrandChain({ form: 'sword', stance: 'A', auto: true }, 1);
+    expect(started).toBeTruthy();
+
+    const beforeSwordExp = useWorldStore.getState().daoMastery?.exp.gear_soul ?? 0;
+    const beforeHeartExp = useWorldStore.getState().daoMastery?.exp.talent_sovereign ?? 0;
+    const out = useWorldStore.getState().commitGrandChainStage(1, true, {
+      plan: { form: 'sword', stance: 'A', auto: true },
+      clearSec: 2.0,
+    });
+    expect(out).toBeTruthy();
+    expect(out!.skippedStages).toEqual([2, 3, 4, 5, 6]);
+    expect(out!.highestStage).toBe(6);
+    expect(out!.nextSetup?.floor).toBe(7);
+    expect(useWorldStore.getState().bestTowerWave).toBe(6);
+    expect((useWorldStore.getState().daoMastery?.exp.gear_soul ?? 0) - beforeSwordExp).toBe(32 * 6);
+    expect((useWorldStore.getState().daoMastery?.exp.talent_sovereign ?? 0) - beforeHeartExp).toBe(12 * 6);
+  });
+
+  it('噬魔血葫芦真机连闯：战败劫池折损从 50% 降至 15%', () => {
+    const baseState = {
+      ...createInitialState(1_700_000_000_000),
+      ...grandLifeDefaults(),
+      realmIndex: 4,
+      bestTowerWave: 60,
+      heartDemonGauge: 50,
+      heartDemonPool: {
+        lockedStones: 0,
+        unlockedStones: 1000,
+        rollingCashMinUsed: 0,
+        effectiveMinutes: 10,
+        lastGoblinCashMin: -360,
+        lastAvatarCashMin: -720,
+        qualifiedFrontierClears: 2,
+        lastEmbryoMin: -30,
+        lastMaterialPackMin: -10,
+        pendingBoxes: [],
+      },
+      reincarnationArtifacts: { owned: { demon_blood_gourd: 1 as const }, pendingChoices: [] },
+      saveEpoch: 1,
+      saveStatus: 'ready' as const,
+    };
+    useWorldStore.setState(baseState);
+    const res = useWorldStore.getState().finishGrandChain('defeat');
+    expect(res).toBeTruthy();
+    expect(res!.poolPayout).toBe(850);
+  });
+
+  it('练功大阵在线/离线按 8 秒整数槽持续累积阵道自然经验，掌天青瓶加速灵草生长并触发 5★ 每日催熟', () => {
+    const seed = createInitialState(1_700_000_000_000);
+    let base: GameState = {
+      ...seed,
+      ...grandLifeDefaults(),
+      realmIndex: 2,
+      unlockedSystems: [...new Set([...seed.unlockedSystems, 'cave' as const])],
+      bestTowerWave: 60,
+      reincarnationArtifacts: { owned: { heaven_palm_bottle: 5 }, pendingChoices: [] },
+    };
+    // 相生阵：水泉旁摆灵田并种青灵草
+    let grid = withPlacement(base.caveGrid, buildCaveCell(1, 1, 'spirit_spring', 1_700_000_000_000))!;
+    grid = withPlacement(grid, {
+      ...buildCaveCell(1, 2, 'herb_plot', 1_700_000_000_000),
+      farm: { herbId: 'green_spirit_grass', progressSec: 0, plantedAt: 1_700_000_000_000 },
+    })!;
+    base = { ...base, caveGrid: grid };
+
+    // 连续 32 次 0.5 秒在线 tick（总计 16 秒 = 2 个 8 秒整数槽），不因短帧小数取整丢经验
+    let cur: GameState = base;
+    for (let i = 0; i < 32; i++) {
+      cur = { ...cur, ...advanceIdleProduction(cur, 0.5) };
+    }
+    expect(cur.daoMastery?.exp.cave_world ?? 0).toBeGreaterThanOrEqual(4); // 2 XP × 2.0 (5★ 掌天青瓶 100% 丹阵经验加成)
+
+    // 离线 1 小时同样累积阵道经验 + 掌天青瓶加速灵草收成显著高于无瓶对照组
+    const offlineBottle = calculateOfflineProgress(base, 3600);
+    const plainCave = { ...base, reincarnationArtifacts: { owned: {}, pendingChoices: [] } };
+    const offlinePlain = calculateOfflineProgress(plainCave, 3600);
+    expect(offlineBottle.nextState.daoMastery?.exp.cave_world ?? 0).toBeGreaterThan(
+      offlinePlain.nextState.daoMastery?.exp.cave_world ?? 0,
+    );
+    expect(offlineBottle.summary.herbsHarvested.green_spirit_grass ?? 0).toBeGreaterThan(
+      (offlinePlain.summary.herbsHarvested.green_spirit_grass ?? 0) * 2,
+    );
+
+    // 5★ 掌天青瓶：每日首次收菜自动催熟灵田并直赠变异仙草，当日二次收菜不重复发放
+    useWorldStore.setState({
+      ...base,
+      idleChestBank: { nextUnitSeq: 1, carrySec: 0, carryBaseStones: 0, sealedUnits: [], looseStones: 500, pendingEssence: 0 },
+      saveEpoch: 1,
+      saveStatus: 'ready',
+    });
+    const first = useWorldStore.getState().claimIdleChest();
+    expect(first).toBeTruthy();
+    const afterFirst = useWorldStore.getState();
+    const mutatedCount1 = afterFirst.herbs.jade_dew_orchid ?? 0;
+    expect(mutatedCount1).toBe(1);
+    expect(afterFirst.caveGrid[1][2].farm?.progressSec).toBeGreaterThan(0);
+
+    // 同日第二次收菜不再重复催熟发草
+    useWorldStore.setState({
+      idleChestBank: { nextUnitSeq: 2, carrySec: 0, carryBaseStones: 0, sealedUnits: [], looseStones: 300, pendingEssence: 0 },
+    });
+    expect(useWorldStore.getState().claimIdleChest()).toBeTruthy();
+    expect(useWorldStore.getState().herbs.jade_dew_orchid ?? 0).toBe(mutatedCount1);
+  });
+
+  it('轮回长生录并行保留上一世先天命格（零 V21 存档扩字段）+ 凡胎界壁战前提示正确切换', () => {
+    const seedState = createInitialState(1_700_000_000_000);
+    const base: GameState = {
+      ...seedState,
+      ...grandLifeDefaults(),
+      realmIndex: 4,
+      reincarnationCount: 1,
+      activeDestinyId: 'destiny_sword_fetus',
+      reincarnationChronicle: [
+        {
+          lifeNumber: 1,
+          ending: 'rebirth',
+          doctrine: seedState.lifeDoctrine,
+          destinyId: 'destiny_pill_master',
+          peakRealmIndex: 4,
+          peakTowerWave: 200,
+          natalWeaponId: null,
+          natalForgeTier: 0,
+          awakenedSingularities: [],
+          clearedKarmaCount: 0,
+          timestamp: 1_700_000_000_000,
+        },
+      ],
+      reincarnationArtifacts: { owned: { eternal_chronicle: 1 }, pendingChoices: [] },
+    };
+
+    const list = activeDestinies(base);
+    expect(list.map((d) => d.id)).toEqual(['destiny_sword_fetus', 'destiny_pill_master']);
+    expect(destinyBonuses(base)?.bonusPills).toBe(1);
+    expect(destinyBonuses(base)?.furnaceSpeed).toBe(1.5);
+
+    // 剑胎与丹道宗师修饰同时生效，且 V21 存档往返完全无损
+    const withoutChronicle = { ...base, reincarnationArtifacts: { owned: {}, pendingChoices: [] } };
+    expect(computeDerivedStats(base).spiritMax).toBeGreaterThan(computeDerivedStats(withoutChronicle).spiritMax);
+    expect(parseSave(serializeSave(base))).toBeTruthy();
+
+    // 第 1 世 201 关凡胎界壁生效并返回战前提示；斩杀赤炉冥渊主后解除
+    const life1 = { ...createInitialState(1_700_000_000_000), ...grandLifeDefaults(), reincarnationCount: 0 };
+    const sealed = mortalBarrier(life1, 201);
+    expect(sealed.active).toBe(true);
+    expect(sealed.hint).toContain('凡胎界壁');
+    const broken = mortalBarrier({
+      ...life1,
+      worldBoss: {
+        tickets: 2,
+        lastTicketAt: 1_700_000_000_000,
+        crystals: 0,
+        lifeRebirthSeals: 0,
+        records: { red_furnace_lord: { bestBarsBroken: 10, claimedBarMilestones: [1, 3, 5, 8], everSlain: true, lifeSlain: true, totalRaids: 1 } },
+      },
+    }, 201);
+    expect(broken.active).toBe(false);
+    expect(broken.hint).toBeNull();
   });
 });

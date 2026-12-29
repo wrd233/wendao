@@ -1,4 +1,5 @@
 import { grandIdleStonesPerMin, grandIdleEssencePerMin } from '../data/grandTower';
+import { readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
 import { HEART_DEMON_LIMITS } from '../data/grandTowerContract';
 import { DISSOLVE_RELIC_ESSENCE } from '../data/gearDepth';
 import { blockedLootPrices } from '../data/longevity';
@@ -112,8 +113,11 @@ export function economySideRoutes(state: GameState, caveStonesRate: number) {
 
 export function materialRates(state: GameState, wave: number, sides: number, treasure: boolean) {
   if (wave < 1) return { stones: 0, essence: 0, herbs: 0 };
-  if (state.grandTowerScale === 600) return { stones: grandIdleStonesPerMin(wave) / 60,
-    essence: grandIdleEssencePerMin(state, wave) / 60, herbs: 0 };
+  if (state.grandTowerScale === 600) {
+    const idleMult = readArtifactAggregateBonuses(state).idleStonesMult;
+    return { stones: grandIdleStonesPerMin(wave) * idleMult / 60,
+      essence: grandIdleEssencePerMin(state, wave) / 60, herbs: 0 };
+  }
   const base = {
     stones: (OFFLINE_ECONOMY.farmShare - .01 * sides) * towerIncome(wave) / OFFLINE_ECONOMY.referenceSeconds,
     essence: (8 + 16 * Math.max(0, wave - 4) ** 1.39) / OFFLINE_ECONOMY.referenceSeconds *

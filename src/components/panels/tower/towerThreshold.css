@@ -34,3 +34,35 @@
 
 .vt-await { min-height:10rem; display:grid; place-items:center; color:#b8d6c9; }
 @container vt-gate (max-height:535px) { .vt-await { min-height:6rem; } }
+
+.vt-mortal-barrier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.48rem 0.72rem;
+  border-radius: 0.55rem;
+  background: linear-gradient(96deg, rgba(132, 34, 24, 0.92), rgba(74, 24, 18, 0.94));
+  border: 1px solid rgba(242, 198, 126, 0.55);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.34);
+  color: #f9ebd0;
+  font: 500 0.78rem/1.4 var(--font-ui);
+}
+.vt-mortal-barrier-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.vt-mortal-barrier-btn {
+  flex: 0 0 auto;
+  padding: 0.28rem 0.62rem;
+  border-radius: 0.42rem;
+  border: 1px solid rgba(247, 212, 138, 0.72);
+  background: rgba(242, 198, 126, 0.16);
+  color: #fde9be;
+  font: 600 0.75rem/1.2 var(--font-ui);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.vt-mortal-barrier-btn:hover {
+  background: rgba(242, 198, 126, 0.28);
+}

@@ -2,14 +2,13 @@ import { gateLoot, towerHerbDropUnlocked, convertBlockedLootToStones } from '../
 import { grandIdleStonesPerMin } from '../data/grandTower';
 import { grandStageHpBudget, toGrandStageRef, type GrandLootBox } from '../data/grandTowerContract';
 import {
-  cashOutDemonPoolPatch,
-  rollStageDemonEncounter,
   type DemonEncounter,
 } from '../engine/heartDemonEngine';
 import { grandTowerWorldLimit, settleGrandTowerClearPatch } from '../engine/towerAutoEngine';
 import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch } from '../engine/daoMasteryEngine';
 import { recoverOldDomainPatch } from '../engine/prestigeEngine';
 import { planOldDomainSpeedSkip } from '../engine/towerInk/artifactCombat';
+import { cashOutChainPatch, rollChainEncounter } from '../engine/towerInk/chainPush';
 import { markDailyBeatPatch } from '../engine/worldBossMetaEngine';
 import { towerWeaponOffer } from '../engine/curatedPickEngine';
 import { rememberAcceptedTower28 } from './hunt27/accepted28';
@@ -69,6 +68,8 @@ export interface GrandChainStageOutcome {
   nextSetup?: InkSetup;
   nextEncounter?: DemonEncounter;
   domainCleared: boolean;
+  skippedStages?: number[];
+  highestStage?: number;
 }
 
 export interface TowerActions {
@@ -273,7 +274,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
     const targetSec = grandStageHpBudget(ref.slot);
     const predictedZ = Math.min(2.4, Math.max(0.15, raw.enemy.hp / (playerDps * targetSec)));
     const seed = Math_imul(stage, 0x6d2b79f5) ^ Math_imul(state[K_reincarnationCount] + 1, 0x9e3779b1);
-    const encounter = rollStageDemonEncounter(state, stage, predictedZ, seed >>> 0);
+    const encounter = rollChainEncounter(state, stage, predictedZ, seed >>> 0);
     const setup: InkSetup = encounter.intrusion
       ? { ...raw, demonIntrusion: { kind: encounter.intrusion, seed: encounter.seed } }
       : raw;
@@ -361,8 +362,12 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       const { setup, encounter } = buildGrandStageSetup(state, plan, startStage, true);
       const { pills, spent } = inkMedicine(state, startStage);
       const towerInk = { ...state[K_towerInk], ...planOf(plan), started: true, bouts: state[K_towerInk].bouts + 1 };
+      const battlePillXp = spent[K_length]
+        ? grantDaoPracticeExpPatch(state, 'alchemy_sage', DAO_PRACTICE_XP_EVENTS.alchemy_sage.battlePill * spent[K_length], 'battlePill')
+        : {};
       const patch: Partial<GameState> = {
         ...encounter.patch,
+        ...battlePillXp,
         [K_towerInk]: towerInk,
         ...(spent[K_length] ? {
           pills,
@@ -469,15 +474,26 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
         finalPatch[K_bestTowerWave] = highestReached;
       }
       const postSkipState: GameState = { ...afterDraft, ...finalPatch };
+      const clearedCount = 1 + skip.skippedStages.length;
       const swordXp = grantDaoPracticeExpPatch(
         postSkipState,
         'gear_soul',
-        DAO_PRACTICE_XP_EVENTS.gear_soul.stage * (1 + skip.skippedStages.length),
+        DAO_PRACTICE_XP_EVENTS.gear_soul.stage * clearedCount,
         'stage',
       );
-      const dailyBeat = markDailyBeatPatch(postSkipState, 'core_upgrade_push', Date.now(), 1 + skip.skippedStages.length);
-      const recovered = recoverOldDomainPatch({ ...postSkipState, ...swordXp, ...dailyBeat });
-      Object.assign(finalPatch, swordXp, dailyBeat, recovered ?? {});
+      const afterSwordState: GameState = { ...postSkipState, ...swordXp };
+      const guardianXp = (afterSwordState.starGuardians?.activeSquad.length ?? 0) > 0
+        ? grantDaoPracticeExpPatch(
+          afterSwordState,
+          'talent_sovereign',
+          DAO_PRACTICE_XP_EVENTS.talent_sovereign.lead * clearedCount,
+          'lead',
+        )
+        : {};
+      const afterDaoState: GameState = { ...afterSwordState, ...guardianXp };
+      const dailyBeat = markDailyBeatPatch(afterDaoState, 'core_upgrade_push', Date.now(), clearedCount);
+      const recovered = recoverOldDomainPatch({ ...afterDaoState, ...dailyBeat });
+      Object.assign(finalPatch, swordXp, guardianXp, dailyBeat, recovered ?? {});
 
       if (!commit(finalPatch)) return null;
       const after = get();
@@ -508,6 +524,8 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
         nextSetup,
         nextEncounter,
         domainCleared,
+        skippedStages: skip.skippedStages,
+        highestStage: Math_max(stage, ...skip.skippedStages),
       };
     },
 
@@ -516,7 +534,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       grandChain = null;
       if (state.grandTowerScale !== 600) return { poolPayout: 0 };
       const beforeStones = state[K_spiritStones];
-      const patch = cashOutDemonPoolPatch(state, reason);
+      const patch = cashOutChainPatch(state, reason);
       if (Object_keys(patch).length > 0 && !commit(patch)) return null;
       return { poolPayout: Math_max(0, get()[K_spiritStones] - beforeStones) };
     },
