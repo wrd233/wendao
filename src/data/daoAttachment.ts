@@ -135,9 +135,9 @@ export function daoAttachStage(tier: number): 1 | 2 | 3 {
   return 1;
 }
 
-/** 4 重封顶型大道（丹/脉）在 4 重满阶时解锁 3 阶尊者特效 */
+/** 丹、脉扩到七重后，仍在原四重节点解锁三阶特效 */
 export function effectiveAttachStage(dao: SingularityId, tier: number): 1 | 2 | 3 {
-  if (DAO_LADDER[dao].maxTier === 4) {
+  if (dao === 'alchemy_sage' || dao === 'meridian_innate') {
     if (tier >= 4) return 3;
     if (tier >= 3) return 2;
     return 1;

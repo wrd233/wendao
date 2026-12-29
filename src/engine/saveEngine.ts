@@ -1,3 +1,7 @@
+import { DAO_MASTERY_EXP_THRESHOLDS, MAX_ARTIFACT_STARS, REINCARNATION_ARTIFACT_MAP, REINCARNATION_GATE_SPECS,
+  WORLD_BOSS_BAR_MILESTONES, WORLD_BOSS_MAP, WORLD_BOSS_MAX_BARS } from '../data/playerLoopContract';
+import { daoExpToTier } from './daoMasteryEngine';
+import { DAILY_BEATS, WORLD_BOSS_SHOP_ITEMS, worldBossTicketCap } from './worldBossMetaEngine';
 import { grandLifeDefaults } from './grandMigration';
 export { migrateSaveToGrandTower600 } from './grandMigration';
 import type { DemonLedger } from './heartDemonEngine';
@@ -267,7 +271,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
         !Object_hasOwn(PILL_MAP, data[K_alchemy]?.selectedRecipeId) ||
         (data[K_alchemy].batch && (!Object_hasOwn(PILL_MAP, data[K_alchemy].batch.recipeId) ||
           !Number_isFinite(data[K_alchemy].batch.durationSec) || data[K_alchemy].batch.durationSec <= 0))) return null;
-    if (!validGrandFields(data)) return null;
+    if (!validGrandFields(data) || !validPlayerLoop(data)) return null;
     const clock = data.idleClock;
     if (clock !== undefined && (!objectRecord(clock) ||
         ![clock.seed, clock.farms, clock.furnace, clock.sweepRuns, clock.drops][K_every](n => Number_isSafeInteger(n) && n >= 0) ||
@@ -353,7 +357,8 @@ export function createGrandInitialState(now = Date.now(), previousLife?: GameSta
     towerAuto: { ...initial.towerAuto, mode: 'farm' } };
 }
 
-const SAVE_FIELDS = Object_keys({ ...createInitialState(), ...grandLifeDefaults(), legacyMigrationFloorCap: 0 }) as (keyof GameState)[];
+const SAVE_FIELDS = Object_keys({ ...createInitialState(), ...grandLifeDefaults(), legacyMigrationFloorCap: 0,
+  worldBoss: undefined, reincarnationArtifacts: undefined, daoMastery: undefined, dailyRoutine: undefined, starterGuardianPicked: undefined }) as (keyof GameState)[];
 
 export function serializeSave(state: GameState, now = Date.now()): string {
   const values = Object_fromEntries(SAVE_FIELDS.map((key) => [key, state[key]]));
@@ -445,4 +450,56 @@ function validGrandFields(s: GameState) {
     bank.sealedUnits.every((u,i,units) => objectRecord(u) && nat(u.seq) && u.seq < bank.nextUnitSeq &&
       (!i || u.seq > units[i-1].seq) && amount(u.baseStones) && ['none','double','box'].includes(u.crit) &&
       (u.crit === 'box' ? u.box !== undefined && box(u.box) && u.box.kind === 'idle_fortune_box' : u.box === undefined));
+}
+
+function validPlayerLoop(s: GameState) {
+  const nat = (x: number, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(x) && x >= 0 && x <= max;
+  const unique = (a: unknown[]) => Array.isArray(a) && new Set(a).size === a.length;
+  const keys = (obj: object, allowed: readonly string[]) => objectRecord(obj) && Object.keys(obj).every(k => allowed.includes(k));
+  if (s.starterGuardianPicked !== undefined && typeof s.starterGuardianPicked !== 'boolean') return false;
+  const m = s.daoMastery;
+  if (m !== undefined) {
+    if (!keys(m, ['exp', 'naturalTier']) || !keys(m.exp, DAO_IDS) || !keys(m.naturalTier, DAO_IDS)) return false;
+    for (const dao of DAO_IDS) {
+      const exp = m.exp[dao] === undefined ? 0 : m.exp[dao];
+      const tier = m.naturalTier[dao] === undefined ? 0 : m.naturalTier[dao];
+      if (!nat(exp) || !nat(tier, DAO_MASTERY_EXP_THRESHOLDS.length - 1) || daoExpToTier(exp) !== tier) return false;
+    }
+  }
+  const a = s.reincarnationArtifacts;
+  if (a !== undefined) {
+    if (!keys(a, ['owned', 'pendingChoices']) || !keys(a.owned, Object.keys(REINCARNATION_ARTIFACT_MAP)) ||
+      Object.values(a.owned).some(n => !nat(n, MAX_ARTIFACT_STARS) || n < 1) ||
+      !unique(a.pendingChoices) || a.pendingChoices.length > 3) return false;
+    const canUpgrade = Object.keys(a.owned).length === Object.keys(REINCARNATION_ARTIFACT_MAP).length;
+    for (const id of a.pendingChoices) {
+      if (typeof id !== 'string' || !Object.hasOwn(REINCARNATION_ARTIFACT_MAP, id) ||
+        (a.owned[id] && (!canUpgrade || a.owned[id] === MAX_ARTIFACT_STARS))) return false;
+    }
+  }
+  const w = s.worldBoss;
+  if (w !== undefined) {
+    if (!keys(w, ['records', 'crystals', 'tickets', 'lastTicketAt', 'lifeRebirthSeals', 'shopPurchases']) ||
+      !nat(w.tickets, worldBossTicketCap(s)) || !nat(w.lastTicketAt, 8640000000000000) || !nat(w.crystals) ||
+      !nat(w.lifeRebirthSeals, REINCARNATION_GATE_SPECS[Math.min(3, s.reincarnationCount)].requiredRebirthSeals) ||
+      !keys(w.records, Object.keys(WORLD_BOSS_MAP))) return false;
+    if (w.shopPurchases !== undefined && (!keys(w.shopPurchases, WORLD_BOSS_SHOP_ITEMS.map(i => i.id)) ||
+      Object.values(w.shopPurchases).some(n => !nat(n)))) return false;
+    for (const rec of Object.values(w.records)) {
+      if (!keys(rec, ['bestBarsBroken', 'claimedBarMilestones', 'lifeSlain', 'everSlain', 'totalRaids']) ||
+        typeof rec.everSlain !== 'boolean' || typeof rec.lifeSlain !== 'boolean' || (rec.lifeSlain && !rec.everSlain) ||
+        !nat(rec.bestBarsBroken, WORLD_BOSS_MAX_BARS) || !nat(rec.totalRaids) || !unique(rec.claimedBarMilestones) ||
+        (rec.bestBarsBroken > 0 && !rec.totalRaids) ||
+        rec.claimedBarMilestones.length !== WORLD_BOSS_BAR_MILESTONES.filter(n => n <= rec.bestBarsBroken).length ||
+        rec.claimedBarMilestones.some(n => n > rec.bestBarsBroken || !WORLD_BOSS_BAR_MILESTONES.some(k => k === n))) return false;
+    }
+  }
+  const d = s.dailyRoutine;
+  if (d !== undefined) {
+    if (!keys(d, ['dayKey', 'completedBeats', 'raidsDoneToday', 'stagesPushedToday']) ||
+      typeof d.dayKey !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.dayKey) ||
+      new Date(d.dayKey).toISOString().slice(0, 10) !== d.dayKey || !nat(d.raidsDoneToday) ||
+      !nat(d.stagesPushedToday) || !unique(d.completedBeats) || !d.completedBeats.every(id => DAILY_BEATS.includes(id))) return false;
+  }
+  return true;
 }

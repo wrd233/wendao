@@ -1,3 +1,6 @@
+import { getEffectiveCapsWithDao } from './realmCapEngine';
+import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch } from './daoMasteryEngine';
+import { readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
 import { alchemyTrialUnlocked } from './progressionUnlocks';
 import { recordDaoActivity, verifyDaoClue } from './daoLadderEngine';
 import { doctrineCost, singularityActive } from '../data/singularities';
@@ -19,7 +22,7 @@ export const SUPPRESSION_THRESHOLD = 74;
 const EXPERIMENT_SPIRIT_COST = 32;
 const MUTATION_HERBS = new Set(Object.values(HERB_MAP).flatMap(({ mutatesIntoId, ascendedMutationId }) =>
   [mutatesIntoId, ascendedMutationId].filter(Boolean)));
-type AlchemyInventory = Pick<GameState, 'herbs' | 'pills' | 'learnedRecipes' | 'discoveredCodex'>;
+type AlchemyInventory = Pick<GameState, 'herbs' | 'pills' | 'learnedRecipes' | 'discoveredCodex' | 'reincarnationArtifacts'>;
 
 export function collectSpiritFire(state: Pick<GameState, 'spiritFires' | 'discoveredSpiritFires'>, id: SpiritFireId) {
   return {
@@ -239,6 +242,11 @@ export function purifyAlchemyResult(result: AlchemyResult, enabled = false): Alc
 }
 
 export function creditAlchemyResult(state: AlchemyInventory, { pillId, count }: AlchemyResult) {
+  if (state.reincarnationArtifacts && !PILL_MAP[pillId].isWaste) {
+    const bonus = readArtifactAggregateBonuses(state);
+    count *= bonus.alchemyYieldMult;
+    if (bonus.guaranteedFine && Object.hasOwn(PILL_MAP, pillId + '_fine')) pillId += '_fine';
+  }
   const recipeId = PILL_MAP[pillId].basePillId ?? pillId;
   const hidden = PILL_MAP[recipeId].hidden;
   const learned = !!hidden && !state.learnedRecipes.includes(recipeId);
@@ -316,7 +324,10 @@ export function recordAlchemyProof(state: GameState, results: readonly { pillId:
       } };
     }
   }
-  return { daoEvidence: next.daoEvidence, daoClues: next.daoClues };
+  const xp = DAO_PRACTICE_XP_EVENTS.alchemy_sage;
+  const total = results.reduce((sum, row) => sum + xp.brew + (row.manualGold ? xp.suppress : 0), 0);
+  return { daoEvidence: next.daoEvidence, daoClues: next.daoClues,
+    ...(state.grandTowerScale === 600 && total ? grantDaoPracticeExpPatch(state, 'alchemy_sage', total, 'brew') : {}) };
 }
 
 export function manualAlchemyProof(state: GameState, batch: AlchemyBatch, result: AlchemyResult) {
@@ -495,9 +506,29 @@ export function pillManualQiShare(pillId: string): number {
   return PLAIN_PILL_QI_SHARE[baseId] ?? 0.0004;
 }
 
+// 配方没有显式品阶。沿用基础丹方归类，落款不改变品阶，上品和仙品各自再抬一档。
+export function canConsumePillTier(state: GameState, pillId: string) {
+  if (!Object.hasOwn(PILL_MAP, pillId)) return false;
+  const pill = PILL_MAP[pillId];
+  const id = pill.basePillId ?? pillId;
+  const tier = pill.isWaste ? 1 : id === 'hidden_void_bloom' ? 5 :
+    id === 'hidden_reverie_pill' || id === 'hidden_crimson_light' ? 4 :
+    pill.hidden || pill.battleOnly || id === 'star_breakthrough_pill' || id === 'frost_thunder_pill' ? 3 :
+    id === 'qi_gathering_pill' ? 1 : 2;
+  const extra = pillId.includes('_celestial') ? 2 : pillId.includes('_fine') ? 1 : 0;
+  return tier + extra <= getEffectiveCapsWithDao(state).pillTierCap;
+}
+
+export function effectiveAlchemyCap(state: GameState) {
+  const { pillTierCap, alchemyDoseCapMult, realm } = getEffectiveCapsWithDao(state);
+  return { pillTierCap, alchemyDoseCapMult, battlePillSlotsCap: realm.battlePillSlotsCap,
+    toxicityCap: 600 * Math.max(1, pillTierCap) * alchemyDoseCapMult,
+    fineQiAllowance: retreatQiAllowance(state) * alchemyDoseCapMult };
+}
+
 export function evaluatePillConsume(state: GameState, pillId: string, count = 1, options?: { ignoreInventory?: boolean }): PillConsumePreview | null {
   const pill = PILL_MAP[pillId];
-  if (!pill || pill.battleOnly) return null;
+  if (!pill || pill.battleOnly || (state.grandTowerScale === 600 && !canConsumePillTier(state, pillId))) return null;
   const requested = Math.max(0, Math.floor(count));
   const amount = options?.ignoreInventory ? requested : Math.min(requested, state.pills[pillId] ?? 0);
   if (!amount) return null;
@@ -521,7 +552,9 @@ export function evaluatePillConsume(state: GameState, pillId: string, count = 1,
   const uncappedScaledBonus = baseQi > 0 && !pill.isWaste
     ? realmQiReq * (combinedShare * combinedUsed + manualShare * (amount - combinedUsed))
     : 0;
-  const remainingAllowance = Math.max(0, retreatQiAllowance(state) - state.retreatBonusQi);
+  const cap = state.grandTowerScale === 600 ? effectiveAlchemyCap(state) : null;
+  if (cap && toxicityDelta > 0 && nextToxicity > cap.toxicityCap && !singularityActive(state, 'alchemy_sage')) return null;
+  const remainingAllowance = Math.max(0, (cap?.fineQiAllowance ?? retreatQiAllowance(state)) - state.retreatBonusQi);
   const scaledBonus = Math.min(uncappedScaledBonus, remainingAllowance);
 
   return {

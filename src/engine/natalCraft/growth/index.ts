@@ -1,3 +1,6 @@
+import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch } from '../../daoMasteryEngine'
+import { readArtifactAggregateBonuses } from '../../reincarnationArtifactEngine'
+export { effectiveWeaponEnhanceCap } from './training'
 import { MAX_ITEM_REFINE,MAX_ITEM_STARS } from '../../../data/gacha'
 import { matrix,ore,stocks,isStock } from '../../../data/natalCraft/lifetimeGrowth/templates'
 import { RELICS,RELIC_MAP } from '../../../data/relicsAndTechniques'
@@ -6,7 +9,7 @@ import { currentSmith,forgeRoll,hashFurnace } from './smith'
 import { mark27,robeHit27 } from '../../treasures27/aspect'
 import { body23,newOriginal,projectLifetime,readLifetime,resolveOriginal } from '../lifetime/core'
 import type { Original23,Lifetime23 } from '../lifetime/types'
-import { trainingPrice24, qualityWays24, smithPrice24, enhanceCapFor, enhanceBonusFor, enhanceStepDelta, MAX_ENHANCE_LEVEL } from './training'
+import { trainingPrice24, qualityWays24, smithPrice24, MAX_LIFTED_ENHANCE, enhanceCapFor, enhanceBonusFor, enhanceStepDelta, MAX_ENHANCE_LEVEL } from './training'
 export { enhanceCapFor, enhanceBonusFor, enhanceStepDelta, MAX_ENHANCE_LEVEL }
 import { gearReforgeUnlocked } from '../../progressionUnlocks'
 import { bindSwordSpirit } from '../../swordDaoEngine'
@@ -120,7 +123,7 @@ export const enhancementJump = (roll:number):0|1|2 => roll < .015 ? 2 : roll < .
 export function applyGrowth(s:GameState,cmd:GrowthCommand):Result {
  return growStep(s,cmd)
 }
-function growStep(s:GameState,cmd:GrowthCommand,target=MAX_ENHANCE_LEVEL):Result {
+function growStep(s:GameState,cmd:GrowthCommand,target=MAX_LIFTED_ENHANCE):Result {
  if(!cmd||typeof cmd!=='object')return reject('invalid-command')
  if(s.pendingDestinyChoices.length||s.tribulation||s.refiningTrial||s.ascensionTrial||s.tribulationResult||s.refiningResult||s.ascensionResult)return reject('rite-in-progress')
  if(cmd.kind==='train-to')return trainTo26(s,cmd,growStep)
@@ -138,10 +141,11 @@ function growStep(s:GameState,cmd:GrowthCommand,target=MAX_ENHANCE_LEVEL):Result
      !/^smith:plain:[1-9]\d*$/.test(o.source)||o.form!==o.species||o.guardedNine||o.journal?.some(row=>row[0]!=='acquire')||
      !b.items.some(x=>x.id!==o.id&&x.species===o.species&&x.form===x.species&&body23(x)))
    return reject('protected-original')
-  if(!exactTransfer28(s.relicEssence,2))return reject('unrepresentable-payment')
+  const returned=Math.round(2*readArtifactAggregateBonuses(s).salvageMult)
+  if(!exactTransfer28(s.relicEssence,returned))return reject('unrepresentable-payment')
   b.items=b.items.filter(x=>x.id!==o.id)
   if(b.focus?.[o.species]===o.id)delete b.focus[o.species]
-  r.forfeited=structuredClone(o);r.essenceReturned=2
+  r.forfeited=structuredClone(o);r.essenceReturned=returned
   return {ok:true,patch:{...projectLifetime(s,b),relicEssence:s.relicEssence+r.essenceReturned},receipt:r}
  }
  if(cmd.kind==='lock-affix'){
@@ -244,14 +248,17 @@ function growStep(s:GameState,cmd:GrowthCommand,target=MAX_ENHANCE_LEVEL):Result
  if(cmd.kind==='enhance'&&s.grandTowerScale===600){
   const f=currentSmith(s,b)
   if(f.n>=1_000_000_000)return reject('smith-limit')
-  const jump=enhancementJump(hashFurnace(f.seed,f.n+1,'enhance:'+o.id)/4294967296)
+  const jump=enhancementJump(hashFurnace(f.seed,f.n+1,'enhance:'+o.id)/4294967296/readArtifactAggregateBonuses(s).forgeJumpChanceMult)
   b.smith={...f,n:f.n+1}
   value=Math.min(value+jump,enhanceCapFor(o,s),target)
   r.critJump=(value-paidLevel) as 0|1|2
  }
  r.before=o[field]??0;r.after=value;o[field]=value
  if(!cmd.kind.startsWith('allocate-'))noteTrail28(o,s,'trained',[cmd.kind,r.before,paidLevel].join(':'))
- return {ok:true,patch:{...projectLifetime(s,b),...paid(s,cost),...extra},receipt:r}
+ const practice = s.grandTowerScale === 600 && RELIC_MAP[o.species].slot === 'weapon' &&
+   (cmd.kind === 'enhance' || cmd.kind === 'star')
+   ? grantDaoPracticeExpPatch(s, 'gear_soul', DAO_PRACTICE_XP_EVENTS.gear_soul[cmd.kind], cmd.kind) : {}
+ return {ok:true,patch:{...projectLifetime(s,b),...paid(s,cost),...extra,...practice},receipt:r}
 }
 export function catalogueFit(){
  return RELICS.map(r=>({species:r.id,name:r.name,slot:r.slot,rarity:r.rarity,archetype:r.archetype,set:r.gearSet??null,

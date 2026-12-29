@@ -1,5 +1,6 @@
 // A small permanent record of four FIRST observations. No combat bonus or independent grant;
 // old saves omit it. Moving a body to another occupied seat is not a period in storage.
+import { historicalEnhanceCap } from '../growth/training'
 import type {EquipmentSlot} from '../../../data/gearSets'
 import type {GameState} from '../../../types/game'
 import type {Original23,Lifetime23} from './types'
@@ -32,7 +33,7 @@ export function seats28(b:Lifetime23,older:Lifetime23['slots'],newer:Lifetime23[
 }
 
 const slot=['weapon','artifact','armor','ornament','natal']
-export function validTrail28(o:Original23,s:Moment):boolean {
+export function validTrail28(o:Original23,s:Moment & Pick<GameState,'grandTowerScale'>):boolean {
  const t=o.trail28
  if(t===undefined)return true
  if(!t||typeof t!=='object'||Array.isArray(t))return false
@@ -45,7 +46,7 @@ export function validTrail28(o:Original23,s:Moment):boolean {
    if(v[2]!=='tower:nonvictory'||!o.used)return false
   }else if(k==='trained'){
    const m=/^(enhance|star|refine|quality|consecrate):(0|[1-9]\d*):([1-9]\d*)$/.exec(v[2])
-   if(!m||+m[3]!==+m[2]+1||+m[3]>({enhance:200,star:5,refine:10,quality:3,consecrate:3} as Record<string,number>)[m[1]])return false
+   if(!m||+m[3]!==+m[2]+1||+m[3]>({enhance:historicalEnhanceCap(s,o),star:5,refine:10,quality:3,consecrate:3} as Record<string,number>)[m[1]])return false
   }else return false
  }
  return true

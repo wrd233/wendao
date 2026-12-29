@@ -1,3 +1,5 @@
+import { canReincarnateByGate, rollArtifactChoices } from './reincarnationArtifactEngine';
+export { canReincarnateByGate } from './reincarnationArtifactEngine';
 import { Math_floor, Math_max, Math_min, Object_entries, Object_fromEntries, Object_hasOwn, Object_keys } from '../data/natalCraft/builtinRules';
 import { K_activeDestinyId, K_ascensionCount, K_ascensionResult, K_ascensionTrial, K_awakenedSingularities, K_bestTowerWave, K_bodyTemperExp, K_boundSwordSpirits, K_carriedProofName, K_clearedKarmaCount, K_daoEssence, K_daoFruits, K_discoveredCodex, K_equippedRelics, K_everAwakenedSingularities, K_everDaoTiers, K_filter, K_firstClearedVeins, K_holder, K_includes, K_inheritedRelicIds, K_inheritedSpiritFire, K_items, K_length, K_lifeDoctrine, K_lifeManualTowerWave, K_lifeNumber, K_lifeStartCodexCount, K_lives, K_natalWeaponId, K_ownedRelics, K_owner, K_peakTowerWave, K_pendingDestinyChoices, K_phantomRelicIds, K_phase, K_realmIndex, K_refiningResult, K_refiningTrial, K_reincarnationChronicle, K_reincarnationCount, K_relicAffixes, K_relicInscriptions, K_relicLifetime, K_relicLockedAffix, K_relicRefineLevels, K_relicSpiritExp, K_relicStars, K_screenShakeEnabled, K_sectRts, K_slice, K_species, K_starterReplicaIds, K_towerInk, K_trials, K_tribulation, K_unlockedSystems, K_unlockedTechniques, K_weaponForgeTier, V_ascension } from '../data/natalCraft/compactKeys';
 import { retainFields } from './natalCraft/lifetime/retention';
@@ -11,7 +13,11 @@ import { hyperbolic } from './mathCurves';
 import { activeRelicInscription } from './phantomEngine';
 import { availableDaoProofs, daoProofName, unlockCarriedProof } from './daoInheritanceEngine';
 import { DESTINIES, DESTINY_MAP } from '../data/destinies';
-import { IMMORTAL_REALM_INDEX } from '../data/realms';
+import { DAO_IDS } from '../data/daoLadder';
+import { grandDomainIndex, grandMinorStage } from '../data/grandTower';
+import { STAGES_PER_DOMAIN } from '../data/grandTowerContract';
+import { createStarterCaveGrid } from './caveGrid';
+import { IMMORTAL_REALM_INDEX, REALMS, nextGrandRealm } from '../data/realms';
 import type { GameState, ReincarnationEntry } from '../types/game';
 import { startingEquipment } from './gearSetEngine';
 import { rememberBeforeRebirth, rememberStoryAchievements } from './questEngine';
@@ -25,7 +31,7 @@ export const DESTINY_REROLL_COST = 5;
 export const DESTINY_DESIGNATION_COST = 15;
 
 export function canReincarnate(state: GameState): boolean {
-  return state[K_realmIndex] >= 5 && state[K_realmIndex] < IMMORTAL_REALM_INDEX && state[K_pendingDestinyChoices][K_length] === 0 &&
+  return (state.grandTowerScale === 600 ? canReincarnateByGate(state) : state[K_realmIndex] >= 5) && state[K_realmIndex] < IMMORTAL_REALM_INDEX && state[K_pendingDestinyChoices][K_length] === 0 &&
     !state[K_tribulation] && !state[K_refiningTrial] && !state[K_ascensionTrial] && !state[K_ascensionResult];
 }
 
@@ -93,6 +99,7 @@ export function designateDestiny(state: GameState, id: string) {
 export function rebirthLegacy(state: GameState, base: GameState) {
   return {
     ...schoolLegacy(state, base),
+    ...retainFields(state, 'worldBoss daoMastery reincarnationArtifacts starterGuardianPicked dailyRoutine'),
     // Ascension stays in this life. Only a mortal reset closes the leaf.
     [K_lives]: state[K_lives] && { ...state[K_lives], finds: undefined, plan: {} }, ...retainFields(state, 'tiandao retreatIntent sweepRelicPity sweepSerial towerManualFirstClears'),
     ...rememberStoryAchievements(state),
@@ -163,7 +170,7 @@ export function packedInheritance(state: GameState) {
   return { [K_inheritedRelicIds]: inheritedRelicIds, inheritedStarCores, inheritedCurios, [K_inheritedSpiritFire]: inheritedSpiritFire };
 }
 
-export function resetMortalLife(state: GameState, base: GameState, trialId: string | null, calamityLevel: number, lifeDoctrine = state[K_lifeDoctrine], selected: GameState['carriedProofId'] = null): GameState {
+export function resetMortalLife(state: GameState, base: GameState, trialId: string | null, calamityLevel: number, lifeDoctrine = state[K_lifeDoctrine], selected: GameState['carriedProofId'] = null, random = Math.random): GameState {
   const { [K_inheritedRelicIds]: inheritedRelicIds, inheritedStarCores, inheritedCurios, [K_inheritedSpiritFire]: inheritedSpiritFire } = packedInheritance(state);
   const trials = { ...state[K_trials], activeId: trialId };
   const leaving = departingItem(state);
@@ -183,6 +190,8 @@ export function resetMortalLife(state: GameState, base: GameState, trialId: stri
     ...sectLegacyAtRebirth(state),
     [K_sectRts]: { ...state[K_sectRts], [K_firstClearedVeins]: [] },
     ...legacy, [K_lives]: nextLives(state),
+    ...playerLoopRebirthPatch(state, random),
+    ...(state.daoMastery && { awakenedSingularities: DAO_IDS.filter(id => (state.daoMastery?.naturalTier[id] ?? 0) >= 4) }),
     ...traits, [K_relicSpiritExp]: { ...base[K_relicSpiritExp], ...traits[K_relicSpiritExp] },
     ...startingEquipment({ ...base, [K_realmIndex]: base[K_realmIndex], [K_trials]: trials }, [...inheritedRelicIds, ...base[K_equippedRelics]]),
     [K_ownedRelics]: [...new Set([...base[K_ownedRelics], ...inheritedRelicIds])],
@@ -200,7 +209,51 @@ export function resetMortalLife(state: GameState, base: GameState, trialId: stri
     [K_trials]: trials,
     [K_unlockedSystems]: [...base[K_unlockedSystems], 'prestige'],
     activeTab: 'prestige',
-    [K_pendingDestinyChoices]: rollDestinyChoices(),
+    [K_pendingDestinyChoices]: rollDestinyChoices(3, random),
   };
   return crossLife23(state,{ ...next, ...unlockCarriedProof(next) },inheritedRelicIds);
+}
+
+
+// 飞升仍在同一世。只有兵解或重入凡尘才清本世印记、结算一次神器。
+export function playerLoopRebirthPatch(state: GameState, random = Math.random): Partial<GameState> {
+  const patch: Partial<GameState> = {};
+  const world = state.worldBoss;
+  if (world) {
+    const records = Object.fromEntries(Object.entries(world.records).map(([id, record]) =>
+      [id, { ...record, lifeSlain: false }]));
+    patch.worldBoss = { ...world, records, lifeRebirthSeals: 0 };
+  }
+  if (state.grandTowerScale === 600) {
+    const pendingChoices = rollArtifactChoices(state, random);
+    patch.reincarnationArtifacts = { owned: state.reincarnationArtifacts?.owned ?? {}, pendingChoices };
+    if (!pendingChoices.length && patch.worldBoss) patch.worldBoss.crystals += 24;
+  }
+  return patch;
+}
+
+// 旧域重修只复得前世已证的境界。每个小境仍要本人打到对应塔段，域王必须重打。
+// 不产生货币、渡劫奖励或首通掉落，不把旧域灵气带入新域。前世最后一域按普通流程破境。
+export function recoverOldDomainPatch(s: GameState): Partial<GameState> | null {
+  const last = s.reincarnationChronicle.at(-1);
+  if (s.grandTowerScale !== 600 || !last || last.lifeNumber !== s.reincarnationCount ||
+    !s.reincarnationArtifacts || !Object.keys(s.reincarnationArtifacts.owned).length ||
+    s.reincarnationArtifacts.pendingChoices.length || s.pendingDestinyChoices.length ||
+    s.realmIndex < 1 || s.realmIndex >= 10 || s.tribulation || s.tribulationResult ||
+    s.realmCelebration || s.ascensionTrial || s.refiningTrial || s.refiningResult || s.ascensionResult) return null;
+  const start = grandDomainIndex(s) * STAGES_PER_DOMAIN;
+  const end = start + STAGES_PER_DOMAIN;
+  const next = nextGrandRealm(s);
+  if (end >= last.peakTowerWave || end >= s.towerPeakWave || next.realmIndex > last.peakRealmIndex) return null;
+  const k = grandMinorStage(s);
+  if (k < 3) {
+    const minorSubStage = (k + 1) as 1 | 2 | 3;
+    return s.bestTowerWave < start + 15 * minorSubStage ? null :
+      { minorSubStage, realmSubStage: minorSubStage === 3 ? 2 : 1 };
+  }
+  if (s.bestTowerWave < end || (s.realmIndex === 1 && !s.unlockedMeridians.includes('small_cycle'))) return null;
+  return { ...next, minorSubStage: 0, realmSubStage: 0, qi: 0, retreatBonusQi: 0,
+    unlockedSystems: [...new Set([...s.unlockedSystems, ...REALMS[next.realmIndex].unlocksSystems])],
+    ...(next.realmIndex === 2 && !s.caveGrid.flat().some(c => c.buildingId) &&
+      { caveGrid: createStarterCaveGrid(s.caveGrid.length, s.lastSavedAt) }) };
 }

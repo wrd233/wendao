@@ -73,8 +73,8 @@ import { hashFurnace } from './smith'
 import { trainingPrice24 } from './training'
 
 describe('剑鸣大成',()=>{
- function setup(enhance:number,stars:number,crit:0|1|2) {
-  const s:GameState={...init(),grandTowerScale:600,realmIndex:8,spiritStones:1e8}
+ function setup(enhance:number,stars:number,crit:0|1|2,realmIndex=10) {
+  const s:GameState={...init(),grandTowerScale:600,realmIndex,spiritStones:1e8}
   const book=readLifetime(s)
   Object.assign(book.items.find(x=>x.id===old)!,{enhance,stars})
   let seed=0
@@ -82,6 +82,13 @@ describe('剑鸣大成',()=>{
   book.smith={seed,n:0}
   return {...s,...projectLifetime(s,book)}
  }
+ it('炼虚五星在 180 截断',()=>{
+  const c={kind:'enhance',objectId:old} as const
+  const r=applyGrowth(setup(179,5,2,8),c)
+  if(!r.ok)throw Error(r.reason)
+  expect(r.receipt.after).toBe(180)
+  expect(applyGrowth(setup(180,5,0,8),c)).toEqual({ok:false,reason:'enhance-cap'})
+ })
  it('抽样边界、星限硬截断和 V21 单次履历',()=>{
   expect([0,.01499,.015,.09999,.1,.999].map(enhancementJump)).toEqual([2,2,1,1,0,0])
   for(const stars of [1,2,3,4,5])for(const left of [1,2,3]){

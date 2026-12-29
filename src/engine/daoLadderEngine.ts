@@ -1,3 +1,4 @@
+import { effectiveDaoTier } from './daoMasteryEngine';
 import type { DaoAction } from './singularityEngine';
 import { MORTAL_MASTERS } from '../data/arena';
 import { getRealmByIndex } from '../data/realms';
@@ -19,8 +20,8 @@ import { readStarGuardians } from './starGuardians/engine';
 import { natalForgeTier, techniqueMasteryRank } from './gearDepthEngine';
 import { awakenSingularity, singularityStatus, swordPathProofs } from './singularityEngine';
 
-export type DaoState = Pick<GameState, 'daoTiers' | 'awakenedSingularities'>;
-export const daoTier = (state: DaoState, id: SingularityId) => state.daoTiers[id] ?? 0;
+export type DaoState = Pick<GameState, 'daoTiers' | 'awakenedSingularities' | 'daoMastery'>;
+export const daoTier = (state: DaoState, id: SingularityId) => effectiveDaoTier(state, id);
 
 export const daoGap = (state: Pick<GameState, 'realmIndex'>, id: SingularityId, tier: DaoTargetTier) =>
   Math.max(0, DAO_LADDER[id].tiers[tier - 1][1] - state.realmIndex);
@@ -363,6 +364,10 @@ export function daoTierDetail(state: GameState, id: SingularityId, targetTier: D
   const multiplier = terms?.mReq ?? 1;
   const checklist: DaoProof[] = targetTier <= 3
     ? priorProofs(state, id, targetTier as 1 | 2 | 3, multiplier)
+    : targetTier > 4 && id === 'alchemy_sage'
+      ? [proof('practice', '本世成丹炉数', state.alchemyBrewCount, Math.ceil([30, 60, 100][targetTier - 5] * multiplier), system)]
+    : targetTier > 4 && id === 'meridian_innate'
+      ? [proof('temper', '溢灵淬体', state.bodyTemperExp, Math.ceil(21000 * 2 ** (targetTier - 5) * multiplier), system)]
     : (id === 'gear_soul'
       ? swordProofs(state, targetTier, multiplier)
       : id === 'sect_court' ? sectProofs(state, targetTier)
@@ -384,7 +389,7 @@ export function daoTierDetail(state: GameState, id: SingularityId, targetTier: D
         : id === 'talent_sovereign' ? STAR_TIER_EFFECTS[targetTier as keyof typeof STAR_TIER_EFFECTS]
           : id === 'cave_world' ? CAVE_TIER_EFFECTS[targetTier as keyof typeof CAVE_TIER_EFFECTS]
             : id === 'market_tycoon' ? MARKET_TIER_EFFECTS[targetTier as keyof typeof MARKET_TIER_EFFECTS]
-              : SINGULARITIES[id].effect,
+              : targetTier > 4 ? unlockBenefit : SINGULARITIES[id].effect,
     usesClues: DAO_CLUE_TIERS[id].includes(targetTier),
   };
 }
