@@ -800,6 +800,13 @@ export interface GameState {
   demonSlayCount?: number;
   daoClarityUntil?: number;
   legacyMigrationFloorCap?: number;
+
+  // V11 玩家视角每日循环、世界 BOSS 割草攻坚、太古轮回神器与大道自然经验（均为 V21 可选字段，零老档破坏）
+  worldBoss?: import('../data/playerLoopContract').WorldBossState;
+  reincarnationArtifacts?: import('../data/playerLoopContract').ReincarnationArtifactState;
+  daoMastery?: import('../data/playerLoopContract').DaoMasteryState;
+  dailyRoutine?: import('../data/playerLoopContract').DailyRoutineState;
+  starterGuardianPicked?: boolean;
   clones: CloneState;
   sect: SectState;
   sectRts: SectRtsProgress;
