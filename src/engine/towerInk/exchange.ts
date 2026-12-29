@@ -51,7 +51,7 @@ function rhythm(s: ArenaState, lane: keyof ArenaState['fractions'], chance: numb
 type Strike = {
   kind: string; percent: number; poise: number; weight?: number; q?: boolean
   absolute?: number; settled?: boolean; independent?: boolean; divine?: boolean; at?: Point; derived?: boolean
-  shardCritical?: boolean; infectionDepth?: number
+  trueDamage?: boolean; shardCritical?: boolean; infectionDepth?: number
 }
 
 /** Base damage already incorporates the first edition's equipment multipliers.
@@ -85,10 +85,10 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   const { weight = 100, q = false } = hit
   const { [K_stars]: stars, gear, lawRules: laws, [K_player]: player, [K_enemy]: enemy, tech } = setup
   const open = tick < e[K_openUntil]
-  const phase = e.role !== '王' || (!setup.grandStage && setup[K_floor] === 5) || kind === '追'
+  const phase = s.raid || e.role !== '王' || (!setup.grandStage && setup[K_floor] === 5) || kind === '追'
     ? NEUTRAL : domainPhase(s[K_floor].domain, tick - s.stageStartTick, kind, percent)
   const base = hit.divine ? s[K_config].magicPower : s[K_config][K_attack]
-  const critical = hit[K_derived] ? !!hit.shardCritical : s.redDash || rhythm(s, 'crit', player.crit)
+  const critical = s.raid?.bellActive || (hit[K_derived] ? !!hit.shardCritical : s.redDash || rhythm(s, 'crit', player.crit))
   const opening = !tally[K_lastHit]
   if (critical && !hit[K_derived]) s.redDash = false
   const raw = hit.absolute ?? base * percent / 100
@@ -99,10 +99,13 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   const magnitude = hit.settled ? raw : raw * weight / 100 * phase.percent / 100 * (open ? 1.25 : 1) * ward * erosion * ecoMult * daoDmg
     * (critical ? player.critDamage : 1) * (opening ? (stars?.firstStrike ?? 1) * (setup.openingStrike ?? 1) : 1)
   const baseExec = hit.divine ? gear?.executeUltimate : gear?.[K_execution]
-  const execute = Math_max(baseExec ?? 0, daoAspectExecuteThreshold(s, e))
+  const execute = s.raid && e.role === '王' ? 0 : Math_max(baseExec ?? 0, daoAspectExecuteThreshold(s, e))
   const awe = setup.oldBossAwe && setup.grandStage?.isDomainBoss && e.role === '王' && !e.intrusion
     ? OLD_DOMAIN_BOSS_AWE_MULT : 1
-  const incoming = rounded(magnitude * (hit.settled && !hit.independent ? 1 : awe))
+  const inherited = hit.settled && !hit.independent
+  const power = hit.trueDamage ? raw * (s.raid?.bellActive ? player.critDamage : 1) : magnitude
+  const raidScale = s.raid ? s.raid.damageScale(e, tick, !!hit.trueDamage) : 1
+  const incoming = rounded(power * (inherited ? 1 : awe * (setup.barrier?.barrierDamageTakenMult ?? 1) * raidScale))
   const absorbed = Math.min(e.wardHp ?? 0, incoming)
   if (absorbed) e.wardHp! -= absorbed
   const damage = !absorbed && execute && e.hp <= e[K_maxHp] * execute ? e.hp : incoming - absorbed
@@ -168,7 +171,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   const pressure = dao ? dao.poiseRate * (1 + dao.poiseShare) : 1
   const intent = personal && !tally.breaks ? .18 * (setup[K_intentStacks] ?? 0) : 0
   const poiseScale = e.role === '王' ? 1 + Math_min(.94, (setup.breakBonus ?? 0) + intent) : 1
-  const poise = open ? 0 : Math_min(e[K_poise], pressureLoss * (tech?.poiseMult ?? 1) * poiseScale * pressure * daoAspectSkillPoiseMult(s, q))
+  const poise = open ? 0 : Math_min(e[K_poise], pressureLoss * (setup.artifacts?.poise ?? 1) * (tech?.poiseMult ?? 1) * poiseScale * pressure * daoAspectSkillPoiseMult(s, q))
   e[K_poise] = Math_round((e[K_poise] - poise) * 1000) / 1000
   const broken = !open && e[K_poise] === 0
   if (broken) {
@@ -187,6 +190,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
       sequence: e.sequence, name: '魔棘反震', white: false })
   }
   if (beforeHp > 0 && e.hp === 0) {
+    if (setup.artifacts?.swordRain && e.role !== '王' && e.raidKind !== 'pillar') s.swordKills = (s.swordKills ?? 0) + 1
     resolveIntrusionKill(s, e)
     onEcologyEnemyDefeated(s, e)
   }
@@ -195,7 +199,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
     [K_target]: e.id, [K_damage]: damage, [K_actual]: actual, [K_poise]: poise, [K_phase]: open ? '空门' : phase.name, broken, q, critical,
   }, hit.at ?? e)
   if(hit.derived&&kind.length===1)secondaryPulses26.add(result)
-  if (e.role === '王' && !e.intrusion && !setup.grandStage?.isMiniBoss && e.hp > 0 && e.hp <= e[K_maxHp] / 2 && !tally.enraged) {
+  if (!s.raid && e.role === '王' && !e.intrusion && !setup.grandStage?.isMiniBoss && e.hp > 0 && e.hp <= e[K_maxHp] / 2 && !tally.enraged) {
     tally.enraged = true
     e[K_nextCast] = Math_min(e[K_nextCast], tick + 98)
     cue(s, '怒', e, e, 1.6, 72)
@@ -256,6 +260,10 @@ function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number, kind
     if (s.tick < p[K_dashUntil] && s[K_setup].wideArena && !p[K_perfectSpent]) {
       p[K_perfectSpent] = true
       onPlayerGraze(s, p)
+      if (kind === 'hazard' && s.raid?.boss === e) {
+        s.raid.counterUntil = s.tick + (s.raid.mechanics.length > 1 ? 360 : 240)
+        cue(s, '极闪反击', p, e, 1.5, 60)
+      }
     } else {
       s[K_tally].dodges++
       record(s, '闪避', '避过' + name, { [K_source]: e.id, [K_phase]: '避' })
@@ -421,13 +429,21 @@ export function receive(s: ArenaState, previous: Point) {
   if (!s.shots[K_length]) return
   const bulletSlow = ((s.starBuffs?.hongTimeUntil ?? 0) > s.tick || (s.starBuffs?.baiFrostUntil ?? 0) > s.tick) ? 0.22 : 1
   const baiShatter = (s.starBuffs?.baiFrostUntil ?? 0) > s.tick && s.guardians?.some((g) => g.alive && g.id === 'bai_ningbing' && g.guLevel >= 10)
-  const hx = arenaHalfX(s) + 1, hy = arenaHalfY(s) + 1
+  const margin = s.raid ? 0 : 1
+  const hx = arenaHalfX(s) + margin, hy = arenaHalfY(s) + margin
   s.shots = s.shots[K_filter](shot => {
     const enemy = s[K_enemies].find(e => e.id === shot[K_source])
     if (!enemy?.hp || shot.until <= s.tick) return false
     shot.x += shot.vx * bulletSlow; shot.y += shot.vy * bulletSlow
     if (Math_abs(shot.x) > hx || Math_abs(shot.y) > hy) return false
     const d = distance(p, shot)
+    if (s.raid?.starCore && d <= .72 && s.tick < p.dashUntil && !p.perfectSpent) {
+      p.perfectSpent = true
+      s.raid.starCore.charge += 14
+      s.raid.grazes++
+      onPlayerGraze(s, p)
+      return false
+    }
     if (d <= 0.72 && s.tick < p[K_dashUntil] && baiShatter) {
       onPlayerGraze(s, p)
       return false

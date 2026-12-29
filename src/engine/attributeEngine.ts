@@ -1,3 +1,4 @@
+import { artifactCombatModifiers } from './towerInk/artifactCombat'
 import { swordShare } from './swordDaoEngine';
 import { activeSealRelease, daoTierRelease } from './daoLadderEngine';
 import { activeGearSets, effectiveRelics } from './gearSetEngine';
@@ -61,6 +62,14 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   const pool = (modifier: StatModifier): StatModifier => modifier.bucket === 'more' && modifier.value >= 1 ?
     { ...modifier, bucket: 'additive', value: modifier.value - 1 } : modifier;
   const modifiers: StatModifier[] = [...talentModifiers(state), ...curioModifiers(state)].map(pool);
+  const combat = artifactCombatModifiers(state)
+  for (const [source, value] of [
+    ['太古收藏', combat.bond], ['轮回长生录', combat.chronicle], ['镇世碑', combat.aura],
+    ['鸿蒙悟道碑', combat.stele], ['剑道', combat.swordDamage], ['锻神破甲', 1 + combat.armorBreak],
+  ] as const) {
+    if (value > 1) for (const stat of ['swordDamage', 'caveLaserDps'] as const)
+      modifiers.push({ id: source + stat, source, stat, bucket: 'more', value })
+  }
   const curioPower = hasStarCore(state, 'curio_core') ? activeCurioResonances(state).length : 0;
   if (curioPower) modifiers.push({ id: 'curio_core', source: '博古映星核', stat: 'ultimateDamageMultiplier', bucket: 'additive', value: .18 * curioPower });
   const comboShare = swordShare(state, 'combo');
@@ -232,7 +241,9 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     const natalScale = (natal ? 1.20 : 1) * forgeScale;
     const ancientDouble = isNatalWeapon && forgeTier >= 2 && stage >= 3 ? 2 : 1;
     const refinement = stage === 4 ? refineMultiplier(training.refinement + (natal ? 2 : 0)) : 1;
-    const scale = PHANTOM_STAGES[stage].baseScale *
+    const baseScale = PHANTOM_STAGES[stage].baseScale
+    const relief = r.slot === 'weapon' ? combat.sealRelief : 0
+    const scale = (baseScale + (1 - baseScale) * relief) *
       combatMaturity((1 + starBonus * (hasTalent(state, 'alchemy_stars') ? 1.65 : 1)) * refinement * natalScale);
     modifiers.push(...r.modifiers.map((modifier) => pool(scaleModifier(modifier, scale))));
     if (stage >= 3) {
@@ -348,7 +359,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     baneToxicity, baneHeartDemon, tower, sectDamage: sect.damage,
     codexCount: discoveredSet.size, destiny, synergies,
   });
-  return { attributes, modifiers, activeTriggers, hasPoisonBridge, hasCaveLaserBridge, rules, tower,
+  return { combat, attributes, modifiers, activeTriggers, hasPoisonBridge, hasCaveLaserBridge, rules, tower,
     baneToxicity, baneHeartDemon, sect, sectMore, codexCritBonus, destiny, gearSets };
 }
 

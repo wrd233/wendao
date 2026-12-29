@@ -83,7 +83,11 @@ function referenceResponse(setup: InkSetup, domain: number, slot = 50): Response
   const ref = toGrandStageRef((Math.min(13, domain) - 1) * 50 + slot)
   const attack = 10000
   const dummy: InkSetup = {
-    ...setup, grandStage: ref, floor: ref.stage, oldBossAwe: false, auto: true,
+    ...setup,
+    // Old-domain executions are not a source of reference DPS. Calibrating a
+    // one-hit kill against the inexhaustible dummy would erase the rematch bonus.
+    artifacts: setup.artifacts?.old ? { ...setup.artifacts, swordRadius: 0, swordRain: false } : setup.artifacts,
+    grandStage: ref, floor: ref.stage, oldBossAwe: false, auto: true,
     fingerprint: '', eventSeed: 1024 ^ 0x513ab, chainStacks: 0, carryCharge: undefined, carryMomentum: undefined,
     demonIntrusion: null, heartDemonGauge: 0,
     player: { ...setup.player, attack },
@@ -200,11 +204,24 @@ export function freezeDomainBudget(s: GameState, stats: DerivedStats, setup: Ink
   const att = setup.daoAttach
   const active = att?.awakened ? [att.dao, ...s.activeSingularities.filter(id => id !== att.dao)] : s.activeSingularities
   const seals = sealChannels({ ...s, activeSingularities: active })
-  const primary = att && att.tier < 4 ? (att.tier === 3 ? .12 * att.release : 0) : seals.mastery
+  const sealPrimary = att && att.tier < 4 ? (att.tier === 3 ? .12 * att.release : 0) : seals.mastery
+  // Exactly one equipped main path, even when natural practice exceeds the exam tier.
+  const primary = Math.max(sealPrimary, att && s.daoMastery ? [0, 0, 0, .12, .22, .32, .44, .60][att.tier] : 0)
   const pool = seals.base - 1 + seals.secondary + tribulationGrade(s) +
     increments.reduce((sum, value) => sum + value, 0)
   const budget = domainBudget(domain, primary, pool, response.ehp / reference.response.ehp - 1)
-  const targetDps = baseDps * budget.spread
+  // The reference fight prices pet attacks, skill timing and sword pulses. Only already
+  // conquered stages may release the uncompressed channels, after this measurement.
+  const m = setup.artifacts
+  // An empty collection or the box alone must not uncap unrelated channels.
+  // The box has its own exact multiplier below.
+  const premium = s.reincarnationArtifacts?.owned.star_myriad_seal ||
+    (s.daoMastery && Object.values(s.daoMastery.naturalTier).some(tier => tier > 0))
+  const release = m?.old && (premium || m.bond > 1 || m.stele > 1 || m.armorBreak)
+    ? Math.max(budget.spread, m.team * m.stele * m.swordDamage * (1 + m.armorBreak) *
+      channels.edge * channels.star * Math.max(1, channels.triggers / reference.channels.triggers))
+    : budget.spread
+  const targetDps = baseDps * release * (m?.oldDamage ?? 1)
   const targetEhp = baseEhp * budget.survival
   const sample = sampleSlot(ref)
   const unit = sample === 50 ? response.dps : referenceResponse(setup, ref.domain, sample).dps

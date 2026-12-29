@@ -159,7 +159,7 @@ function strikeFromGuardian(s: ArenaState, g: ArenaGuardian, e: ArenaEnemy, labe
   const dmg = guardianDamage(s, g, mult);
   const ratio = (dmg / Math_max(1, s.config.attack)) * 100;
   // 薄青 30 级本命仙蛊斩杀
-  const boqingExec = g.id === 'bo_qing' && g.guLevel >= 30
+  const boqingExec = g.id === 'bo_qing' && g.guLevel >= 30 && e.raidKind !== 'boss'
     ? (e.role === '王' ? (g.engraveLevel >= 30 ? 0.14 : 0.10) : (g.engraveLevel >= 30 ? 0.22 : 0.16))
     : 0;
   const boqingBrokenBoost = s.guardians?.some((m) => m.alive && m.id === 'bo_qing' && m.apertureCount >= 9) && s.tick < e.openUntil ? 1.35 : 1;
@@ -703,6 +703,7 @@ export function stepGuardiansAndField(s: ArenaState) {
 
   // 1. 推进敌人击退衰减与减速
   for (const e of foes) {
+    if (e.raidKind === 'pillar') continue
     if (e.kx || e.ky) {
       const next = boundedFor(s, { x: e.x + (e.kx ?? 0), y: e.y + (e.ky ?? 0) });
       e.x = next.x;
@@ -919,12 +920,15 @@ export function stepGuardiansAndField(s: ArenaState) {
     }
 
     // 护道人自然回怒
-    g.energy = Math_min(100, g.energy + (0.085 * dongfangEnergyBoost));
-    if (g.cdBasic > 0) g.cdBasic--;
-    if (g.cdSkill > 0) g.cdSkill--;
+    const haste = s.raid?.haste ?? 1
+    g.energy = Math_min(100, g.energy + .085 * dongfangEnergyBoost * (s.setup.artifacts?.guardianCharge ?? 1));
+    if (g.cdBasic > 0) g.cdBasic -= haste;
+    if (g.cdSkill > 0) g.cdSkill -= haste;
 
     // AI 站位决策
-    const primaryFoe = foes.find((e) => e.role === '王') ?? nearest(p, foes)[0];
+    const priority = s.raid?.priority
+    const primaryFoe = (priority?.hp && !g.blocksProjectiles ? priority : undefined)
+      ?? foes.find((e) => e.role === '王') ?? nearest(p, foes)[0];
     let targetPos: Point = point(g);
 
     // 危险红圈规避（高优先级）
@@ -970,6 +974,7 @@ export function stepGuardiansAndField(s: ArenaState) {
       for (const shot of s.shots) {
         if (distance(g, shot) <= wallR) {
           g.blockedShots++;
+          if (s.raid?.starCore && (g.id === 'long_gong' || g.id === 'qihai_laozu')) s.raid.starCore.charge += 3
           if (g.id === 'long_gong') {
             if (g.guLevel >= 10) g.shield = Math_min(g.maxShield, g.shield + g.maxShield * 0.04);
             if (g.engraveLevel >= 60 && g.blockedShots % 8 === 0 && primaryFoe) {
@@ -1023,7 +1028,7 @@ export function stepGuardiansAndField(s: ArenaState) {
     }
 
     // 普攻
-    if (g.cdBasic <= 0 && primaryFoe && distance(g, primaryFoe) <= g.attackRange) {
+    if (g.cdBasic <= 0 && primaryFoe && distance(g, primaryFoe) <= g.attackRange * (s.raid?.range ?? 1)) {
       const haste = (s.starBuffs?.fengSongUntil ?? 0) > s.tick ? 0.82 : 1;
       g.cdBasic = Math_max(20, Math.round(g.basicInterval * haste));
       g.lastAttackTick = s.tick;

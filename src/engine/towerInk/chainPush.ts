@@ -1,5 +1,11 @@
-import { CHAIN_MOMENTUM_LIMITS as limits, chainMomentumAt, toGrandStageRef } from '../../data/grandTowerContract'
+import type { GameState } from '../../types/game'
+import { hashFurnace } from '../natalCraft/growth/furnaceKey'
+import { createIdleChestBank } from '../idleChestEngine'
+import { cashOutDemonPoolPatch, grandLootBox, readDemonPool, rollStageDemonEncounter,
+  settleDemonStageClearPatch, type DemonClear } from '../heartDemonEngine'
+import { HEART_DEMON_LIMITS, CHAIN_MOMENTUM_LIMITS as limits, chainMomentumAt, toGrandStageRef } from '../../data/grandTowerContract'
 import type { InkSetup } from '../towerFusion'
+import { artifactCombatModifiers, planOldDomainSpeedSkip } from './artifactCombat'
 import { deployIntrusion, type DemonIntrusionSpec, type IntrusionOutcome } from './demonIntrusion'
 import { gatherDaoGold } from './daoAspect'
 import { deployEcologyEncounter, tagLegacyEnemies } from './ecology'
@@ -17,6 +23,7 @@ export const TRANSITION_TICKS = Math.round(limits.transitionSec * BATTLE_HZ)
 export interface ChainTransition {
   fromStage: number
   toStage: number
+  skippedStages?: number[]
   remainingTicks: number
   stampLabel: string
 }
@@ -66,9 +73,15 @@ export function setChainMomentum(s: ArenaState, stacks: number) {
   if (s.windup) s.windup.at = s.tick + remaining
 }
 
+export function planChainAdvance(s: ArenaState, state: GameState) {
+  if (s.status !== 'win' || s.chainTransition) throw new RangeError('此关尚未打通')
+  return planOldDomainSpeedSkip(state, s.setup.floor, (s.tick - s.stageStartTick) / BATTLE_HZ)
+}
+
 export function advanceChainStage(s: ArenaState, nextSetup: InkSetup,
-  options: { isBossClear?: boolean; intrusion?: DemonIntrusionSpec | null } = {}) {
-  if (s.status !== 'win' || s.chainTransition || nextSetup.floor !== s.setup.floor + 1)
+  options: { state?: GameState; isBossClear?: boolean; intrusion?: DemonIntrusionSpec | null } = {}) {
+  const skip = options.state && nextSetup.floor > s.setup.floor + 1 ? planChainAdvance(s, options.state) : undefined
+  if (s.status !== 'win' || s.chainTransition || nextSetup.floor !== (skip?.nextStage ?? s.setup.floor + 1))
     throw new RangeError('只能从已通关的战场续闯下一关')
   const boss = options.isBossClear ?? (s.setup.floor % 5 === 0)
   const p = s.player
@@ -99,7 +112,11 @@ export function advanceChainStage(s: ArenaState, nextSetup: InkSetup,
   }
   p.maxHp = next.player.hp
   p.hp = Math.min(p.maxHp, p.hp + p.maxHp * (boss ? limits.bossClearHealRatio : limits.normalClearHealRatio))
-  s.chainTransition = { fromStage, toStage: next.floor, remainingTicks: TRANSITION_TICKS,
+  if (skip) {
+    s.chainRun.clears += skip.skippedStages.length
+    s.chainRun.lastCleared = next.floor - 1
+  }
+  s.chainTransition = { fromStage, ...(skip && { skippedStages: skip.skippedStages }), toStage: next.floor, remainingTicks: TRANSITION_TICKS,
     stampLabel: toGrandStageRef(fromStage).label + ' · 破' }
   s.status = 'running'
   s.hazards = []
@@ -163,4 +180,62 @@ export function stepChainTransition(s: ArenaState) {
   }
   s.nextDecision = s.tick + 1
   s.chainTransition = undefined
+}
+
+// Round 2 entry points. The original ledger still owns eligibility, replay, cooldowns
+// and the rolling six-minute ceiling. No combat frame can pay an award.
+export function rollChainEncounter(s: GameState, stage: number, pressure: number, seed: number) {
+  const base = rollStageDemonEncounter(s, stage, pressure, seed)
+  if (!s.reincarnationArtifacts?.owned.demon_blood_gourd || !base.qualified || base.intrusion ||
+      base.tier.id === 'clear' || readDemonPool(s).encounter?.stage === stage) return base
+  const rate = stage % 5 === 4 ? base.tier.anomalyIntrusionRate : base.tier.baseIntrusionRate
+  const extra = rate * (base.tier.id === 'calamity' ? .8 : 1)
+  if (hashFurnace(seed, stage, 'gourd') / 2 ** 32 >= extra / (1 - rate)) return base
+  // Select a single replayable native ticket. Never resample a locked encounter,
+  // promote a pouch, or increase avatar probability.
+  for (let i = 1; i <= 96; i++) {
+    const event = rollStageDemonEncounter(s, stage, pressure, hashFurnace(seed, i, 'gourd-ticket'))
+    if (event.intrusion === 'crimson_goblin' || event.intrusion === 'corrupted_general') return event
+  }
+  return base
+}
+
+export function settleChainClearPatch(s: GameState, clear: DemonClear): Partial<GameState> {
+  if (!s.reincarnationArtifacts?.owned.demon_blood_gourd) return settleDemonStageClearPatch(s, clear)
+  const pool = readDemonPool(s)
+  const saved = pool.encounter?.stage === clear.stage ? pool.encounter : clear.encounter
+  // Reconstruct the ledger's ticket. Never use a caller's claimed drop, pressure
+  // share or stone rate to price the bonus.
+  const ticket = rollStageDemonEncounter(saved ? { ...s, heartDemonGauge: saved.gauge } : s, clear.stage,
+    saved?.pressureZ ?? clear.predictedPressureZ ?? 0, saved?.seed ?? clear.seed ?? 0)
+  if (!ticket.qualified || !ticket.q || ticket.tier.id === 'clear') return settleDemonStageClearPatch(s, clear)
+  const m = artifactCombatModifiers(s)
+  const killed = clear.intrusionKilled === false ? null : ticket.intrusion
+  const avatar = killed === 'demon_avatar'
+  // The native lock multiplies a carried stake by 1.25, but a full-gauge
+  // avatar's new stake is locked at face value. Preserve the rolling cap.
+  const extra = m.poolBonus * ticket.q * (killed === 'corrupted_general' ? 9 : 1) /
+    (avatar && ticket.gauge === 100 ? HEART_DEMON_LIMITS.slayBonusMult : 1)
+  pool.unlockedMinutes = (pool.unlockedMinutes ?? pool.unlockedStones / ticket.rate) + extra
+  pool.unlockedStones += extra * ticket.rate
+  const patch = settleDemonStageClearPatch({ ...s, heartDemonPool: pool }, clear)
+  if (patch.heartDemonPool && avatar && ticket.q >= HEART_DEMON_LIMITS.minPressureForCash && m.avatarReward && s.worldBoss) {
+    patch.worldBoss = { ...s.worldBoss, crystals: s.worldBoss.crystals + 1 }
+    const bank = s.idleChestBank ?? createIdleChestBank()
+    const seq = bank.nextUnitSeq
+    const box = grandLootBox(s, 'idle_fortune_box', clear.stage, 'idle-' + seq)
+    patch.idleChestBank = { ...bank, nextUnitSeq: seq + 1,
+      sealedUnits: [...bank.sealedUnits, { seq, crit: 'box', baseStones: 0, box }] }
+  }
+  return patch
+}
+
+export function cashOutChainPatch(s: GameState, reason: Parameters<typeof cashOutDemonPoolPatch>[1]) {
+  if (reason !== 'defeat' || !s.reincarnationArtifacts?.owned.demon_blood_gourd) return cashOutDemonPoolPatch(s, reason)
+  const pool = readDemonPool(s)
+  // Adjust both units before the native half-share and rolling cap, never the final wallet.
+  const factor = (1 - artifactCombatModifiers(s).loss) / .5
+  pool.unlockedStones *= factor
+  if (pool.unlockedMinutes !== undefined) pool.unlockedMinutes *= factor
+  return cashOutDemonPoolPatch({ ...s, heartDemonPool: pool }, reason)
 }
