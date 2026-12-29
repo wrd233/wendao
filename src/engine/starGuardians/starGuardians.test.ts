@@ -11,7 +11,7 @@ import {
   REGULAR_FACTIONS,
   SHARD_EXCHANGE_COST,
   STAR_CHESS_STAGES,
-  STAR_GUARDIANS,
+  STAR_GUARDIANS, STAR_GUARDIAN_MAP,
   STAR_REFLECTIONS,
   type GuardianId,
 } from '../../data/starGuardians';
@@ -432,4 +432,52 @@ describe('诸道映星、预设阵型、星穹棋局与资源脉冲', () => {
     expect(offline.tokens).toBeGreaterThan(0);
     expect(offline.guMortal + offline.apertureMat).toBeGreaterThan(0);
   });
+});
+
+import { canClaimStarterGuardian, claimStarterGuardianPatch, starPoolUnlocked } from './engine';
+import { createGrandInitialState } from '../saveEngine';
+import { STARTER_GUARDIAN_CHOICE_IDS } from '../../data/playerLoopContract';
+
+it.each(STARTER_GUARDIAN_CHOICE_IDS)('第十关首礼 %s 入首席，首十抽另得一人', id => {
+  const before = { ...createGrandInitialState(123), bestTowerWave: 9 };
+  expect(canClaimStarterGuardian(before)).toBe(false);
+  expect(starPoolUnlocked(before, 'standard')).toBe(false);
+  expect(claimStarterGuardianPatch(before, id)).toBeNull();
+  const s = { ...before, bestTowerWave: 10 };
+  expect(starPoolUnlocked(s, 'standard')).toBe(true);
+  expect(claimStarterGuardianPatch(s, 'chen_yi' as typeof id)).toBeNull();
+  const picked = withPatch(s, claimStarterGuardianPatch(s, id));
+  expect(picked.starGuardians?.owned[id]?.rank).toBe(0);
+  expect(picked.starGuardians?.activeSquad).toEqual([id]);
+  expect(picked.immortalSeekTokens).toBe(s.immortalSeekTokens + 10);
+  expect(picked.daoMastery?.naturalTier.talent_sovereign).toBe(1);
+  expect(claimStarterStarGift(picked)).toBeNull();
+  expect(claimStarterGuardianPatch(parseSave(serializeSave(picked))!, 'long_gong')).toBeNull();
+  const pulled = performStarCall(picked, 'standard', 10, () => .99)!;
+  expect(Object.keys(pulled.nextState.starGuardians!.owned)).toHaveLength(2);
+  expect(pulled.nextState.daoMastery?.exp.talent_sovereign).toBe(300);
+});
+it('席位按境界、星道、过关各自开放，封印不改写持有进度', () => {
+  const s = createGrandInitialState(100);
+  expect([0, 1, 2, 3, 4, 5, 6].map(realmIndex => unlockedGuardianSlots({ ...s, realmIndex }))).toEqual([0, 1, 2, 2, 3, 4, 4]);
+  expect(canClaimStarterGuardian({ ...s, realmIndex: 1 })).toBe(true);
+  const sg = grantGuardianCopy(readStarGuardians(s), 'long_gong').sg;
+  const owned = { ...sg.owned.long_gong!, rank: 11, natalGuLevel: 30, apertureCount: 9, engraveLevel: 60 };
+  const at = (realmIndex: number, t: number) => ({ ...s, realmIndex, daoTiers: { talent_sovereign: t } });
+  expect(unlockedGuardianSlots(at(2, 6))).toBe(4);
+  expect(effectiveGuardianProgression(at(3, 4), owned).guLevel).toBe(20);
+  expect(effectiveGuardianProgression(at(4, 6), owned).apertureCount).toBe(9);
+  expect(effectiveGuardianProgression(at(2, 7), owned)).toEqual({ rank: 11, guLevel: 30, apertureCount: 9, engraveLevel: 60, sealed: false });
+  expect(effectiveGuardianProgression({ ...at(2, 0), reincarnationArtifacts: { owned: { star_myriad_seal: 1 }, pendingChoices: [] } }, owned)).toMatchObject({ rank: 4, guLevel: 30 });
+});
+it('600 关新档不能叠领旧首礼，清空心愿单时十连仍有第二人且阵营相符', () => {
+  const base = { ...createGrandInitialState(123), bestTowerWave: 10 };
+  expect(claimStarterStarGift(base)).toBeNull();
+  const s = withPatch(base, claimStarterGuardianPatch(base, 'long_gong'));
+  s.starGuardians!.wishlist = { court: [], shadow: [], domains: [], rogue: [] };
+  const result = performStarCall(s, 'standard', 10, () => .99)!;
+  expect(Object.keys(result.nextState.starGuardians!.owned)).toHaveLength(2);
+  const last = result.outcomes.at(-1)!;
+  expect(last.kind).toBe('guardian');
+  if (last.kind === 'guardian') expect(last.faction).toBe(STAR_GUARDIAN_MAP[last.guardianId!].faction);
 });

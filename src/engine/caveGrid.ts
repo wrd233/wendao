@@ -1,3 +1,6 @@
+import { getEffectiveCapsWithDao } from './realmCapEngine';
+import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch } from './daoMasteryEngine';
+import { readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
 import { leylineBonuses } from './sinkEngine';
 import { caveClueAnchor } from './daoInheritanceEngine';
 import { caveExpansionUnlocked } from './progressionUnlocks';
@@ -146,7 +149,27 @@ export function caveUpgradeCost(state: Pick<GameState, 'activeSchoolId' | 'schoo
 }
 
 export function evaluateGameCave(state: GameState): CaveEvalSummary {
-  return evaluateCaveGrid(state.caveGrid, caveRules(state));
+  const summary = evaluateCaveGrid(state.caveGrid, caveRules(state));
+  if (state.grandTowerScale !== 600) return summary;
+  const mult = evaluatePracticeArrayBonus(state, summary);
+  if (mult === 1) return summary;
+  return { ...summary, totalQiPerSec: summary.totalQiPerSec * mult, totalStonesPerSec: summary.totalStonesPerSec * mult,
+    cells: summary.cells.map(row => row.map(cell => ({ ...cell, qiPerSec: cell.qiPerSec * mult, stonesPerSec: cell.stonesPerSec * mult }))) };
+}
+
+export function evaluatePracticeArrayBonus(state: GameState, summary: CaveEvalSummary): number {
+  if (state.realmIndex < 2) return 1;
+  const links = summary.relations.filter(edge => edge.kind === 'generate').length;
+  if (!links) return 1;
+  const power = links * .16 + Number(summary.hasFiveElementCycle) * 1.2 + summary.formations.length * .3;
+  return Math.min(getEffectiveCapsWithDao(state).formationPracticeCap,
+    1 + power * readArtifactAggregateBonuses(state).arrayAndHerbMult);
+}
+
+export function practiceArrayExpPatch(state: GameState, effectiveSeconds: number): Partial<GameState> {
+  if (evaluatePracticeArrayBonus(state, evaluateGameCave(state)) <= 1 || !(effectiveSeconds > 0)) return {};
+  return grantDaoPracticeExpPatch(state, 'cave_world',
+    DAO_PRACTICE_XP_EVENTS.cave_world.practiceHour * effectiveSeconds / 3600, 'practiceHour');
 }
 
 export function elementGenerationBonus(boosted: boolean | number = false): number {
@@ -438,6 +461,8 @@ export function recordCaveProof(state: GameState, caveGrid: CaveCellState[][], w
     cave.hasFiveElementCycle && findCycle(caveLayout(caveGrid, state.pocketCores), generationOrder(caveRules(state).reversed), embedded).length >= 10);
   return {
     ...active.length ? recordCaveClue(staged) : {},
+    ...(state.grandTowerScale === 600 && active.some(id => !e.formations?.includes(id))
+      ? grantDaoPracticeExpPatch(state, 'cave_world', DAO_PRACTICE_XP_EVENTS.cave_world.formation, 'formation') : {}),
     ...proof,
     daoEvidence: { ...e, formations: [...new Set([...(e.formations ?? []), ...active])],
       placedWonder, wonderAtCrossing, secondaryCycle, reversedResonance: !!e.reversedResonance || cave.relations.some(({ kind }) => kind === 'resonate') },

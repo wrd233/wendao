@@ -1,3 +1,8 @@
+import { STARTER_GUARDIAN_BONUS_TOKENS, STARTER_GUARDIAN_CHOICE_IDS, STARTER_GUARDIAN_UNLOCK_REALM,
+  STARTER_GUARDIAN_UNLOCK_STAGE, type StarterGuardianChoiceId } from '../../data/playerLoopContract';
+import { getEffectiveCapsWithDao } from '../realmCapEngine';
+import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch } from '../daoMasteryEngine';
+import { readArtifactAggregateBonuses } from '../reincarnationArtifactEngine';
 import {
   APERTURE_CRAFT_COST,
   APERTURE_PITY_SELECT,
@@ -110,16 +115,31 @@ export function readStarGuardians(state: Pick<GameState, 'starGuardians'>): Star
 
 export function starPoolUnlocked(state: GameState, pool: GuardianPoolId): boolean {
   const cfg = STAR_CALL_POOLS[pool];
-  if (pool === 'standard') return state.unlockedSystems.includes('talents') || state.realmIndex >= cfg.unlockRealm;
+  if (pool === 'standard') return state.realmIndex >= STARTER_GUARDIAN_UNLOCK_REALM ||
+    state.bestTowerWave >= STARTER_GUARDIAN_UNLOCK_STAGE || (state.grandTowerScale !== 600 && state.unlockedSystems.includes('talents'));
   return daoTier(state, 'talent_sovereign') >= cfg.unlockStarTier || state.realmIndex >= cfg.unlockRealm;
 }
 
 export function unlockedGuardianSlots(state: GameState): number {
-  const sg = readStarGuardians(state);
-  const starTier = daoTier(state, 'talent_sovereign');
-  let slots = state.realmIndex < 2 ? 1 : state.realmIndex < 4 && starTier < 2 ? 2 : 3;
-  if (starTier >= 6 || sg.activeReflections.includes('sect')) slots = Math.min(4, slots + 1);
-  return slots;
+  return getEffectiveCapsWithDao(state).guardianSlots;
+}
+
+function practice(state: GameState, event: keyof typeof DAO_PRACTICE_XP_EVENTS.talent_sovereign, count = 1) {
+  return grantDaoPracticeExpPatch(state, 'talent_sovereign', DAO_PRACTICE_XP_EVENTS.talent_sovereign[event] * count, event);
+}
+
+export function canClaimStarterGuardian(state: GameState) {
+  return !state.starterGuardianPicked && (state.realmIndex >= STARTER_GUARDIAN_UNLOCK_REALM ||
+    state.bestTowerWave >= STARTER_GUARDIAN_UNLOCK_STAGE);
+}
+
+export function claimStarterGuardianPatch(state: GameState, choice: StarterGuardianChoiceId): Partial<GameState> | null {
+  if (!canClaimStarterGuardian(state) || !STARTER_GUARDIAN_CHOICE_IDS.includes(choice)) return null;
+  const { sg } = grantGuardianCopy(readStarGuardians(state), choice);
+  const activeSquad = [choice, ...sg.activeSquad.filter(id => id !== choice)].slice(0, 4);
+  return { ...practice(state, 'starter'), starterGuardianPicked: true,
+    immortalSeekTokens: state.immortalSeekTokens + STARTER_GUARDIAN_BONUS_TOKENS,
+    starGuardians: { ...sg, starterGiftClaimed: true, activeSquad } };
 }
 
 export function maxReflectionSlots(state: GameState): number {
@@ -132,15 +152,16 @@ export function maxReflectionSlots(state: GameState): number {
 
 /** 根据本世境界逐段解封（跨轮回不丢养成，新世炼气不秒天秒地） */
 export function effectiveGuardianProgression(
-  state: Pick<GameState, 'realmIndex'>,
+  state: Pick<GameState, 'realmIndex'> & Partial<GameState>,
   owned: OwnedGuardian,
 ): { rank: number; guLevel: number; apertureCount: number; engraveLevel: number; sealed: boolean } {
-  const r = state.realmIndex;
-  const rankCap = r < 2 ? 1 : r < 4 ? 3 : r < 5 ? 5 : r < 6 ? 6 : MAX_GUARDIAN_RANK;
-  const rank = Math.min(owned.rank, rankCap);
-  const guLevel = r >= 4 && rank >= 4 ? owned.natalGuLevel : 0;
-  const apertureCount = r >= 5 && rank >= 6 ? owned.apertureCount : 0;
-  const engraveLevel = r >= 6 && rank >= 7 ? owned.engraveLevel : 0;
+  const caps = getEffectiveCapsWithDao(state);
+  const rank = Math.min(owned.rank, caps.guardianRankCap);
+  const guLevel = rank >= 4 ? Math.min(owned.natalGuLevel, caps.guardianGuCap) : 0;
+  const apertureCount = rank >= 6 ? Math.min(owned.apertureCount, caps.guardianApertureCap) : 0;
+  // 旧版仅传境界的预览在化神就已展示全部铭刻。
+  const engraveCap = !state.daoTiers && state.realmIndex >= 6 ? MAX_ENGRAVE_LEVEL : caps.guardianEngraveCap;
+  const engraveLevel = rank >= 7 ? Math.min(owned.engraveLevel, engraveCap) : 0;
   const sealed = rank < owned.rank || guLevel < owned.natalGuLevel ||
     apertureCount < owned.apertureCount || engraveLevel < owned.engraveLevel;
   return { rank, guLevel, apertureCount, engraveLevel, sealed };
@@ -202,7 +223,7 @@ export function grantGuardianCopy(
 
 export function claimStarterStarGift(state: GameState): Partial<GameState> | null {
   const sg = readStarGuardians(state);
-  if (sg.starterGiftClaimed || !starPoolUnlocked(state, 'standard')) return null;
+  if (state.grandTowerScale === 600 || sg.starterGiftClaimed || !starPoolUnlocked(state, 'standard')) return null;
   return {
     immortalSeekTokens: state.immortalSeekTokens + 20,
     starGuardians: {
@@ -250,7 +271,9 @@ export function performStarCall(
       const nextTen = sg.pity.standardTenPity + 1;
       const roll = random();
       const hitVenerable = nextPity < poolCfg.pity && roll < poolCfg.baseVenerableRate;
-      const hitElite = nextPity >= poolCfg.pity || (!hitVenerable && roll < poolCfg.baseVenerableRate + poolCfg.baseEliteRate);
+      const starterGuarantee = state.starterGuardianPicked && sg.pity.totalCalls === 10 &&
+        Object.keys(sg.owned).length === 1 && !hitVenerable;
+      const hitElite = starterGuarantee || nextPity >= poolCfg.pity || (!hitVenerable && roll < poolCfg.baseVenerableRate + poolCfg.baseEliteRate);
 
       if (hitVenerable) {
         const gid = pickFrom(VENERABLE_GUARDIAN_IDS, random);
@@ -264,12 +287,14 @@ export function performStarCall(
         const faction = pickFrom(REGULAR_FACTIONS, random);
         const wished = sg.wishlist[faction].filter((id) => STAR_GUARDIAN_MAP[id]?.faction === faction);
         const candidates = wished.length > 0 ? wished : ELITE_GUARDIAN_IDS.filter((id) => STAR_GUARDIAN_MAP[id].faction === faction);
-        const gid = pickFrom(candidates, random);
+        const missing = starterGuarantee ? ELITE_GUARDIAN_IDS.filter(id => !sg.owned[id]) : [];
+        const preferred = REGULAR_FACTIONS.flatMap(f => sg.wishlist[f]).filter(id => missing.includes(id));
+        const gid = pickFrom(preferred.length ? preferred : missing.length ? missing : candidates, random);
         const granted = grantGuardianCopy(sg, gid);
         sg = { ...granted.sg, pity: { ...granted.sg.pity, standardPity: 0, standardTenPity: 0 } };
         outcomes.push({
-          kind: 'guardian', guardianId: gid, faction,
-          isNew: granted.isNew, onWishlist: wished.includes(gid), convertedShards: granted.convertedShards,
+          kind: 'guardian', guardianId: gid, faction: STAR_GUARDIAN_MAP[gid].faction,
+          isNew: granted.isNew, onWishlist: wished.includes(gid) || preferred.includes(gid), convertedShards: granted.convertedShards,
         });
       } else {
         const faction = pickFrom(REGULAR_FACTIONS, random);
@@ -378,6 +403,7 @@ export function performStarCall(
   return {
     outcomes,
     nextState: {
+      ...practice(state, 'call', count),
       immortalSeekTokens: tokens,
       spiritStones: stones,
       starGuardians: sg,
@@ -427,6 +453,7 @@ export function promoteGuardianRank(state: GameState, id: GuardianId): Partial<G
     ? { ...sg.materials.traces, [faction]: sg.materials.traces[faction] - cost.traces }
     : sg.materials.traces;
   return {
+    ...practice(state, 'promote'),
     starGuardians: {
       ...sg,
       owned: {
@@ -466,6 +493,7 @@ export function upgradeGuardianGu(state: GameState, id: GuardianId, steps = 1): 
   }
   if (!applied) return null;
   return {
+    ...practice(state, 'gu', applied),
     starGuardians: {
       ...sg,
       owned: { ...sg.owned, [id]: { ...owned, natalGuLevel: level } },
@@ -485,6 +513,7 @@ export function craftGuardianAperture(
   if (useScroll) {
     if (sg.materials.apertureSelectScrolls < 1) return null;
     return {
+      ...practice(state, 'aperture'),
       starGuardians: {
         ...sg,
         owned: { ...sg.owned, [targetId]: { ...owned, apertureCount: owned.apertureCount + 1 } },
@@ -496,6 +525,7 @@ export function craftGuardianAperture(
   const nextCount = sg.pity.apertureCraftCount + 1;
   const bonusScroll = nextCount % APERTURE_PITY_SELECT === 0 ? 1 : 0;
   return {
+    ...practice(state, 'aperture'),
     starGuardians: {
       ...sg,
       owned: { ...sg.owned, [targetId]: { ...owned, apertureCount: owned.apertureCount + 1 } },
@@ -537,6 +567,7 @@ export function engraveGuardian(state: GameState, id: GuardianId, steps = 1): Pa
   }
   if (!applied) return null;
   return {
+    ...practice(state, 'engrave', applied),
     starGuardians: {
       ...sg,
       owned: {
@@ -770,6 +801,7 @@ export function buildStarBattleSquad(
 ): StarBattleSquad {
   const sg = readStarGuardians(state);
   const slotCap = unlockedGuardianSlots(state);
+  const statScale = 1 + readArtifactAggregateBonuses(state).guardianStatBonus;
   const activeRefs = sg.activeReflections.slice(0, maxReflectionSlots(state));
   const members: GuardianBattleSpec[] = [];
 
@@ -794,9 +826,9 @@ export function buildStarBattleSquad(
       guLevel: eff.guLevel,
       apertureCount: eff.apertureCount,
       engraveLevel: eff.engraveLevel,
-      maxHp: Math.round(playerBase.hp * cfg.combat.hpScale * (0.85 + 0.15 * rankMult)),
-      maxShield: Math.round(playerBase.hp * 0.30 * cfg.combat.shieldScale * (0.9 + 0.1 * rankMult)),
-      attack: Math.max(1, playerBase.attack * cfg.combat.attackScale * 0.58 * totalScale),
+      maxHp: Math.round(statScale * playerBase.hp * cfg.combat.hpScale * (0.85 + 0.15 * rankMult)),
+      maxShield: Math.round(statScale * playerBase.hp * 0.30 * cfg.combat.shieldScale * (0.9 + 0.1 * rankMult)),
+      attack: Math.max(1, playerBase.attack * cfg.combat.attackScale * 0.58 * totalScale * statScale),
       color: cfg.combat.color,
       accent: cfg.combat.accent,
       anchorDistance: cfg.combat.anchorDistance,
@@ -826,9 +858,9 @@ export function buildStarBattleSquad(
         apertureCount: 0,
         engraveLevel: 0,
         isGuest: true,
-        maxHp: Math.round(playerBase.hp * cfg.combat.hpScale * (0.85 + 0.15 * rankMult)),
-        maxShield: Math.round(playerBase.hp * 0.30 * cfg.combat.shieldScale),
-        attack: Math.max(1, playerBase.attack * cfg.combat.attackScale * 0.58 * totalScale),
+        maxHp: Math.round(statScale * playerBase.hp * cfg.combat.hpScale * (0.85 + 0.15 * rankMult)),
+        maxShield: Math.round(statScale * playerBase.hp * 0.30 * cfg.combat.shieldScale),
+        attack: Math.max(1, playerBase.attack * cfg.combat.attackScale * 0.58 * totalScale * statScale),
         color: cfg.combat.color,
         accent: cfg.combat.accent,
         anchorDistance: cfg.combat.anchorDistance,

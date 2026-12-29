@@ -130,3 +130,44 @@ it('V19 冻结原文及备份码经实际导入路径补空剑意，首胜写回
     expect(parseSave(saved, v19.lastSavedAt)?.swordTrials).toMatchObject(progress);
   }
 });
+
+describe('V21 五项玩家循环增量', () => {
+  const state: GameState = { ...createGrandInitialState(100), starterGuardianPicked: true,
+    worldBoss: { tickets: 2, crystals: 8, lastTicketAt: 100, lifeRebirthSeals: 1, shopPurchases: { rebirth_seal: 1 },
+      records: { red_furnace_lord: { bestBarsBroken: 3, claimedBarMilestones: [1, 3], everSlain: true, lifeSlain: true, totalRaids: 2 } } },
+    reincarnationArtifacts: { owned: { star_myriad_seal: 3 }, pendingChoices: ['spring_autumn_mirror'] },
+    dailyRoutine: { dayKey: '2028-02-29', completedBeats: ['core_upgrade_push'], stagesPushedToday: 5, raidsDoneToday: 0 },
+    daoMastery: { exp: { gear_soul: 120 }, naturalTier: { gear_soul: 1 } } };
+  it('缺省不写入旧档，五项非空及显式 false 均能往返', () => {
+    const old = JSON.parse(serializeSave(createInitialState(100)));
+    expect(old.schemaVersion).toBe(21);
+    const loaded = parseSave(serializeSave(state, 100), 100)!;
+    for (const k of ['worldBoss', 'daoMastery', 'reincarnationArtifacts', 'dailyRoutine', 'starterGuardianPicked'] as const) {
+      expect(old[k]).toBeUndefined();
+      expect(loaded[k]).toEqual(state[k]);
+    }
+    expect(parseSave(serializeSave({ ...state, starterGuardianPicked: false }))?.starterGuardianPicked).toBe(false);
+  });
+  it.each([
+    ['starterGuardianPicked', 1], ['worldBoss', null], ['worldBoss.tickets', 7], ['worldBoss.crystals', -1],
+    ['worldBoss.lifeRebirthSeals', 4], ['worldBoss.lastTicketAt', 1.2], ['worldBoss.shopPurchases', { fake: 1 }],
+    ['worldBoss.records', { fake: {} }], ['worldBoss.records.red_furnace_lord.bestBarsBroken', 31],
+    ['worldBoss.records.red_furnace_lord.totalRaids', -1], ['worldBoss.records.red_furnace_lord.everSlain', false],
+    ['worldBoss.records.red_furnace_lord.claimedBarMilestones', [1, 1]], ['worldBoss.records.red_furnace_lord.claimedBarMilestones', [2]],
+    ['worldBoss.records.red_furnace_lord.claimedBarMilestones', [5]],
+    ['worldBoss.records.red_furnace_lord.claimedBarMilestones', [1]], ['worldBoss.records.red_furnace_lord.totalRaids', 0],
+    ['daoMastery.exp.gear_soul', 119], ['daoMastery.exp.gear_soul', -1], ['daoMastery.naturalTier', { gear_soul: 8 }],
+    ['daoMastery.exp', { fake: 100 }], ['daoMastery.naturalTier', []], ['reincarnationArtifacts.owned', { fake: 5 }],
+    ['reincarnationArtifacts.owned.star_myriad_seal', 6], ['reincarnationArtifacts.owned.star_myriad_seal', 0],
+    ['reincarnationArtifacts.pendingChoices', ['world_bell', 'world_bell']], ['reincarnationArtifacts.pendingChoices', ['fake']],
+    ['dailyRoutine.dayKey', '2026-02-29'], ['dailyRoutine.completedBeats', ['unknown']],
+    ['dailyRoutine.completedBeats', ['star_dao_craft', 'star_dao_craft']], ['dailyRoutine.raidsDoneToday', 1.1],
+    ['dailyRoutine.stagesPushedToday', -1], ['dailyRoutine', []],
+  ] as const)('非法字段 %s 安全拒绝', (path, value) => {
+    const data = JSON.parse(serializeSave(state, 100));
+    const keys = path.split('.');
+    const key = keys.pop()!;
+    keys.reduce((obj, k) => obj[k], data)[key] = value;
+    expect(parseSave(JSON.stringify(data))).toBeNull();
+  });
+});

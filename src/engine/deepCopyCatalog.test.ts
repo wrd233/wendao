@@ -20,8 +20,9 @@ it.each(DAO_IDS)('%s 各阶目标取自现行阶途',id=>{
   expect(rows).toHaveLength(DAO_LADDER[id].maxTier);
   rows.forEach((row,i)=>{check(row);expect(row).toContain(DAO_LADDER[id].tiers[i][2]);});
 });
-it('寒潭到借雷共六试，短道不伪造第五阶',()=>{
+it('寒潭到借雷共六试，脉道有第五阶且止于第七阶',()=>{
   expect(meridianTrialCopy).toHaveLength(6);
   for(const t of meridianTrialCopy) check(t.richText);
-  expect(daoTierCopy('meridian_innate',5)).toBeUndefined();
+  expect(daoTierCopy('meridian_innate',5)).toContain(DAO_LADDER.meridian_innate.tiers[4][2]);
+  expect(daoTierCopy('meridian_innate',8 as Parameters<typeof daoTierCopy>[1])).toBeUndefined();
 });

@@ -1,13 +1,26 @@
+import { getEffectiveCapsWithDao } from '../../realmCapEngine'
+import { RELIC_MAP } from '../../../data/relicsAndTechniques'
+import { DAO_CAP_OVERRIDE_TABLE, REALM_CAP_TABLE, REINCARNATION_ARTIFACT_MAP } from '../../../data/playerLoopContract'
 import { MAX_ITEM_STARS } from '../../../data/gacha'
 import type { GameState } from '../../../types/game'
 import type { Original23 } from '../lifetime/types'
 
 export const MAX_ENHANCE_LEVEL = 200
 
+export function effectiveWeaponEnhanceCap(state: Parameters<typeof getEffectiveCapsWithDao>[0], stars: number): number {
+ const caps = getEffectiveCapsWithDao(state)
+ const starLimit = stars >= MAX_ITEM_STARS ? caps.realm.weaponLevelCap : Math.max(1, Math.floor(stars)) * 20
+ return Math.min(starLimit, caps.realm.weaponLevelCap) + (caps.weaponLevelCap - caps.realm.weaponLevelCap)
+}
+
+// Legacy quotes only supply stars and realm. A V11 purchase/target quote also has a physical weapon.
 export function enhanceCapFor(
- o: Pick<Original23, 'stars'>,
- s: Pick<GameState, 'realmIndex' | 'ascensionCount'>,
+ o: Pick<Original23, 'stars'> & Partial<Pick<Original23, 'species'>>,
+ s: Pick<GameState, 'realmIndex' | 'ascensionCount'> & Partial<GameState>,
 ): number {
+ if (s.grandTowerScale === 600 && o.species && RELIC_MAP[o.species]?.slot === 'weapon') {
+  return effectiveWeaponEnhanceCap(s, o.stars)
+ }
  const stars = Math.max(1, Math.min(MAX_ITEM_STARS, o.stars))
  if (stars < MAX_ITEM_STARS) return stars * 20
  if (s.realmIndex >= 7 || s.ascensionCount > 0) return 200
@@ -15,8 +28,21 @@ export function enhanceCapFor(
  return 100
 }
 
+// Beyond the old Lv.200 curve continue the marginal gain on a logarithmic slope.
+const MAX_LIFT = Math.max(...DAO_CAP_OVERRIDE_TABLE.swordWeaponLevelLift) +
+ Math.max(...REINCARNATION_ARTIFACT_MAP.kunlun_forge_anvil.starValues)
+export const MAX_LIFTED_ENHANCE = Math.max(...REALM_CAP_TABLE.map(r => r.weaponLevelCap)) + MAX_LIFT
+
+// 当前境界会随轮回降回炼气，换兵也会移走强化。存档和首次履历只核对该星阶历世可能达到的上界。
+export function historicalEnhanceCap(s: Pick<GameState, 'grandTowerScale'>, o: Pick<Original23, 'stars' | 'species'>) {
+ if (s.grandTowerScale !== 600 || RELIC_MAP[o.species]?.slot !== 'weapon') return MAX_ENHANCE_LEVEL
+ return o.stars === MAX_ITEM_STARS ? MAX_LIFTED_ENHANCE : Math.max(MAX_ENHANCE_LEVEL, o.stars * 20 + MAX_LIFT)
+}
+
 export function enhanceMultiplierFor(level: number): number {
- const lv = Math.max(0, Math.min(MAX_ENHANCE_LEVEL, Math.floor(level)))
+ const lv = Math.max(0, Math.min(MAX_LIFTED_ENHANCE, Math.floor(level)))
+ if (lv > MAX_ENHANCE_LEVEL) return Number((enhanceMultiplierFor(MAX_ENHANCE_LEVEL) *
+  (1 + .24 * Math.log1p((lv - MAX_ENHANCE_LEVEL) / 20))).toFixed(6))
  if (lv <= 0) return 1
  if (lv < 5) return Number((1.12 ** lv).toFixed(6))
  if (lv < 10) return Number((2 * 1.065 ** (lv - 5)).toFixed(6))
@@ -31,7 +57,7 @@ export function enhanceMultiplierFor(level: number): number {
 }
 
 export function isEnhanceMilestone(level: number): boolean {
- return level === 5 || level > 0 && level <= MAX_ENHANCE_LEVEL && level % 10 === 0
+ return level === 5 || level > 0 && level <= MAX_LIFTED_ENHANCE && level % 10 === 0
 }
 
 export function nextEnhanceMilestone(level: number, cap: number): number | null {
@@ -40,7 +66,7 @@ export function nextEnhanceMilestone(level: number, cap: number): number | null 
 }
 
 export function enhanceStepDelta(next: number): number {
- if (next <= 0 || next > MAX_ENHANCE_LEVEL) return 0
+ if (next <= 0 || next > MAX_LIFTED_ENHANCE) return 0
  return Number((enhanceMultiplierFor(next) - enhanceMultiplierFor(next - 1)).toFixed(6))
 }
 
@@ -49,7 +75,7 @@ export function enhanceBonusFor(level: number): number {
 }
 
 export function enhanceCumulativeCost(level: number): number {
- const lv = Math.max(0, Math.min(MAX_ENHANCE_LEVEL, Math.floor(level)))
+ const lv = Math.max(0, Math.min(MAX_LIFTED_ENHANCE, Math.floor(level)))
  let sum = 0
  for (let i = 1; i <= lv; i++) sum += trainingPrice24('enhance', i).stones
  return sum
