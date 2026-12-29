@@ -1,5 +1,5 @@
 import { COMBAT_FORMS } from '../../engine/combat/combatForm';
-import { daoTier } from '../../engine/daoLadderEngine';
+import { canExpedition, canEnterSwordTomb } from '../../engine/swordDaoEngine';
 import { closedDaoTrial, swordTombBoonChoices } from '../../engine/daoExamEngine';
 import { CAMP_CHOICES } from '../../data/swordDeck/routes';
 import {
@@ -56,23 +56,31 @@ export function recordOutcome(j: Journey, p: Profile): Profile {
 export function startJourney(s: GameState, p: Profile, plan: Plan): Journey | undefined {
   const { mode, form, secondary, index, from, seed } = plan;
   const base = { mode, form, secondary, index, from, seed, actions: [], formal: false, gap: 0 };
+  if (!Number.isInteger(index) || !Number.isInteger(from)) return;
   if (mode === 'trial') {
     return index > 0 && index <= 5 ? { ...base, battle: createTrial(index) } : undefined;
   }
-  const rank = daoTier(s, 'gear_soul');
+
   const kit = swordKit(s, form, secondary, p.scrolls);
   if (kit.form !== form) return; // A locked primary cannot claim another form's scroll.
   if (mode === 'exam' && index >= 1 && index <= 7) {
     const ticket = closedDaoTrial(s, exam);
     const formal = ticket?.tier === index;
+    if (s.realmIndex < 4 && !formal) return;
     const gap = formal ? ticket.terms.gap : 0;
     return { ...base, formal, gap, battle: createBattle({
       ...kit, mode, seed, enemyRank: index, proofGap: formal ? gap : undefined,
     }) };
   }
-  if (mode !== 'tomb' || !openTomb(s) || (index !== 6 && index !== 15) || (index === 15 && rank < 5)) return;
+  if (mode !== 'tomb' || !openTomb(s) || (index !== 6 && index !== 15) || (index === 15 && !canExpedition(s))) return;
   if (from < 0 || from > 5 || from > s.swordTrials.tombCleared || (index === 15 && from !== 0)) return;
-  const formal = index === 6 && s.swordTrials.tombCleared < 6;
+  const formal = index === 6 && canEnterSwordTomb(s) && !!s.tamedSwordSpirits.includes(s.boundSwordSpirits[s.natalWeaponId!]);
+  // 深冢借势只在这一次远征生效，绝不把牌局临时权限写回道阶。
+  if (index === 15) {
+    kit.playerRank = 7;
+    kit.soul = true;
+    kit.secondary = secondary !== form ? secondary : form === 'flying_sword' ? 'heavy_melee' : 'flying_sword';
+  }
   // Pending boons may arise legitimately *after* a stage on reload. Before
   // entering another node they must be resolved against the main world.
   const embers = plan.embers ?? 0;

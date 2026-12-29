@@ -154,11 +154,7 @@ export function equipmentDisclosure(state: GameState): EquipmentDisclosure {
   const showSpiritExp = showInscribeHall || Object.values(state.relicSpiritExp).some((v) => v > 0);
   const showTechniques = state.unlockedTechniques.length > 0 || state.realmIndex >= 1;
   const showCombatLedger = state.bestTowerWave > 0 || state.realmIndex >= 1 || state.reincarnationCount > 0;
-  const showSwordDeckInGates =
-    state.realmIndex >= 2 ||
-    state.bestTowerWave >= 5 ||
-    state.reincarnationCount > 0 ||
-    state.ascensionCount > 0;
+  const showSwordDeckInGates = state.realmIndex >= 1;
 
   return {
     showForgeHall,

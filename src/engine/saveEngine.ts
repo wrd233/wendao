@@ -36,6 +36,8 @@ import { DISCIPLE_TRAITS, SECT_FIELD_SUPPLY, SECT_STELE_LIMIT, SPIRIT_ROOTS, VEI
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 
 export { SAVE_KEY } from '../saveKey';
+import { permanentSwordProgress } from './swordDaoEngine';
+
 export const SCHEMA_VERSION = 21;
 
 export { makeLog };
@@ -133,7 +135,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     [K_daoTiers]: {}, [K_everDaoTiers]: {}, daoClues: [], daoPity: {}, tracking: 'main', trackedDaoId: null, carriedProofId: null, [K_daoEvidence]: {},
     [K_crossRealmRecords]: [], [K_swordGrimoire]: [], [K_equippedGrimoire]: [],
     [K_tamedSwordSpirits]: [], [K_boundSwordSpirits]: {}, swordBreakerStance: false,
-    [K_swordTrials]: { exams: {}, [K_tombCleared]: 0, tombBoons: [], [K_thunderProof]: false, [K_nineThunderRelics]: [] },
+    [K_swordTrials]: { puzzlesCleared: [], shallowBestStage: 0, examinersCleared: [], deepClearedCount: 0, exams: {}, [K_tombCleared]: 0, tombBoons: [], [K_thunderProof]: false, [K_nineThunderRelics]: [] },
     [K_legacyV20Privileges]: null,
     [K_lifeDoctrine]: 'free', [K_awakenedSingularities]: [], [K_activeSingularities]: [], [K_everAwakenedSingularities]: [],
     alchemyBrewCount: 0, marketTurnover: 0,
@@ -226,7 +228,7 @@ export function migrateV20ToV21(data: GameState): GameState {
     ...data, [K_schemaVersion]: SCHEMA_VERSION, [K_daoTiers]: daoTiers, [K_everDaoTiers]: everDaoTiers,
     [K_crossRealmRecords]: [], [K_swordGrimoire]: [], [K_equippedGrimoire]: [],
     [K_tamedSwordSpirits]: [], [K_boundSwordSpirits]: {}, swordBreakerStance: false,
-    [K_swordTrials]: { exams: {}, [K_tombCleared]: 0, tombBoons: [], [K_thunderProof]: false, [K_nineThunderRelics]: [] },
+    [K_swordTrials]: { puzzlesCleared: [], shallowBestStage: 0, examinersCleared: [], deepClearedCount: 0, exams: {}, [K_tombCleared]: 0, tombBoons: [], [K_thunderProof]: false, [K_nineThunderRelics]: [] },
     [K_legacyV20Privileges]: {
       natalSlot: data[K_realmIndex] >= 6 && (daoTiers[K_gear_soul] ?? 0) >= 3,
       fullSeals: [...data[K_awakenedSingularities]],
@@ -302,6 +304,9 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       // Old rolls did not keep dispatch memoir counters beside the assignments.
       [K_clones]: { ...base[K_clones], ...data[K_clones] }, [K_lastSavedAt]: Math_min(now, data[K_lastSavedAt]),
     };
+    const trials = loaded.swordTrials;
+    loaded.swordTrials = { ...trials, ...permanentSwordProgress(trials) };
+    if (!Number.isSafeInteger(trials.lastDeepRun)) delete loaded.swordTrials.lastDeepRun;
     if((data[K_relicLifetime]!==undefined&&(data[K_schemaVersion]!==21||!validLifetime23(loaded)))||!validRites23(loaded))return null;
     if (loaded[K_lives] !== undefined && !checkLives(loaded)) return null;
     if (loaded.tiandao !== undefined) loaded.tiandao = readTiandao(loaded.tiandao, loaded);
@@ -343,6 +348,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
 export function createGrandInitialState(now = Date.now(), previousLife?: GameState): GameState {
   const initial = createInitialState(now);
   return { ...initial, ...grandLifeDefaults(previousLife),
+    swordTrials: { ...initial.swordTrials, ...previousLife && permanentSwordProgress(previousLife.swordTrials) },
     idleClock: { seed: previousLife?.idleClock?.seed ?? (now >>> 0), farms: 0, furnace: 0, bountySec: 0, sweepRuns: 0, dropSec: 0, drops: 0 },
     towerAuto: { ...initial.towerAuto, mode: 'farm' } };
 }
@@ -351,6 +357,11 @@ const SAVE_FIELDS = Object_keys({ ...createInitialState(), ...grandLifeDefaults(
 
 export function serializeSave(state: GameState, now = Date.now()): string {
   const values = Object_fromEntries(SAVE_FIELDS.map((key) => [key, state[key]]));
+  // No victories yet: preserve the original save bytes, including field order.
+  const { puzzlesCleared, shallowBestStage, examinersCleared, deepClearedCount, ...life } = state.swordTrials;
+  if (!puzzlesCleared?.length && !shallowBestStage && !examinersCleared?.length && !deepClearedCount) {
+    values[K_swordTrials] = life;
+  }
   return JSON_stringify({
     ...values, ...(state[K_relicLifetime]&&{[K_relicLifetime]:readLifetime(state)}), ...(state.starGuardians&&{starGuardians:state.starGuardians}), ...(state.storyJournal&&{storyJournal:state.storyJournal}), ...transientState, [K_schemaVersion]: SCHEMA_VERSION, [K_lastSavedAt]: now, logs: state.logs[K_slice](0, 25),
   });

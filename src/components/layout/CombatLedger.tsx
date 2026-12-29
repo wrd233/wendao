@@ -1,3 +1,5 @@
+import { swordIntentSummary } from '../../engine/swordDaoEngine';
+import { useWorldStore } from '../../store/worldStore';
 import { useViewSelection } from './SceneUi';
 import { COMBAT_FORMS } from '../../engine/combat/combatForm';
 import { LAW_MAP } from '../../data/laws';
@@ -18,6 +20,7 @@ const DAMAGE_ROWS = [
 const factor = (value: number) => `×${value.toLocaleString('zh-CN', { maximumFractionDigits: 4 })}`;
 
 export function CombatLedger({ stats }: { stats: DerivedStats & { combatLayers: CombatLayers } }) {
+  const trials = useWorldStore(s => s.swordTrials);
   const [selected, setSelected] = useViewSelection<keyof CombatLayers>('damage-source', stats.combatForm.id === 'venom_aura' ? 'poison' :
     stats.combatForm.id === 'thunder_cast' ? 'thunder' : stats.combatForm.id === 'orbit_array' ? 'laser' : 'sword');
   const bridgeNote: Record<keyof CombatLayers, string> = {
@@ -31,6 +34,9 @@ export function CombatLedger({ stats }: { stats: DerivedStats & { combatLayers: 
   return (
     <div className="ledger-sheet" aria-label="战力明细">
       <strong>兵形 · {COMBAT_FORMS[stats.combatForm.id].name} · 各项分列，不计为总秒伤</strong>
+      <StoryDescCard surface="parchment" title="问剑剑意（永久）">
+        <p className="sb-desc-para">{swordIntentSummary(trials)}</p>
+      </StoryDescCard>
       <div className="ledger-index"  role="group" aria-label="伤害来源">
         {DAMAGE_ROWS.map(({ id, title, unit }) => {
           const value = stats.combatLayers[id].result;

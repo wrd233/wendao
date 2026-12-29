@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import v19 from '../../scripts/v8-01/fixtures/v19.json';
+import { readGameBackup } from './historicalSave';
 import { PILL_MAP } from '../data/pills';
 import type { GameState } from '../types/game';
 import { alchemyPlan } from './alchemyEngine';
 import { evaluateCaveGrid } from './caveGrid';
-import { createInitialState, decodeSave, encodeSave, parseSave, SAVE_KEY, SCHEMA_VERSION, serializeSave } from './saveEngine';
+import { IMMORTAL_REALM_INDEX } from '../data/realms';
+import { returnToMortalRealm } from './ascensionEngine';
+import { resetMortalLife } from './prestigeEngine';
+import { swordDeckPermanentBonuses } from './swordDaoEngine';
+import { createGrandInitialState, createInitialState, decodeSave, encodeSave, parseSave, SAVE_KEY, SCHEMA_VERSION, serializeSave } from './saveEngine';
 
 describe('V21 存档', () => {
   it('原键名往返保留设置、装备、后台镇妖、已投药炉与时间戳', () => {
@@ -78,4 +84,49 @@ it('RTS V5 新战绩跨刷新完整往返并拒绝非法范围和悬空 ID', () 
     { clearedRivalStages: ['taixuan_4'] }, { clearedRivalSects: 'chixiao' }, { clearedDrills: ['drill_flank', 'drill_flank'] },
     { maxUpsetGap: -1 }, { maxUpsetGap: 8 }, { maxUpsetGap: 1.5 }, { maxUpsetGap: null },
   ]) expect(parseSave(JSON.stringify({ ...state, sectRts: { ...state.sectRts, ...invalid } }), 8123)).toBeNull();
+});
+
+it('旧主卷缺省剑意补空，往返去重并排除非法编号和关数', () => {
+  const s = createInitialState(800);
+  s.swordTrials = { exams:{}, tombCleared:0, tombBoons:[], thunderProof:false, nineThunderRelics:[] };
+  expect(parseSave(serializeSave(s,800),800)?.swordTrials).toEqual(createInitialState(800).swordTrials);
+  Object.assign(s.swordTrials,{ puzzlesCleared:[2,2,0,1.2,6,5], examinersCleared:[7,1,8,1], shallowBestStage:7, deepClearedCount:-1 });
+  expect(parseSave(serializeSave(s,800),800)?.swordTrials).toMatchObject({
+    puzzlesCleared:[2,5], examinersCleared:[7,1], shallowBestStage:0, deepClearedCount:0,
+  });
+});
+
+it('以前世初始化的六百层新世继承永久剑意，不带走道证、借招或局号', () => {
+  const s = createGrandInitialState(1000);
+  Object.assign(s.swordTrials, {
+    puzzlesCleared: [1, 3], examinersCleared: [1], shallowBestStage: 6, deepClearedCount: 2,
+    tombCleared: 1, tombBoons: ['quick_skill'], exams: { gear_soul: { 1: 1 } }, lastDeepRun: 42,
+  });
+  const next = resetMortalLife(s, createGrandInitialState(2000, s), null, 0);
+  expect(next.swordTrials).toEqual({
+    ...createInitialState().swordTrials, puzzlesCleared: [1, 3], examinersCleared: [1],
+    shallowBestStage: 6, deepClearedCount: 2,
+  });
+  expect(swordDeckPermanentBonuses(next)).toEqual(swordDeckPermanentBonuses(s));
+  const base = createInitialState(2000, Math.random);
+  const reborn = resetMortalLife(s, base, null, 0);
+  const returned = returnToMortalRealm({ ...s, realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1 }, base);
+  expect(reborn.swordTrials).toEqual(next.swordTrials);
+  expect(returned?.swordTrials).toEqual(next.swordTrials);
+  expect(reborn.swordTrials.puzzlesCleared).not.toBe(s.swordTrials.puzzlesCleared);
+  expect(parseSave(serializeSave(next, 2000), 2000)?.swordTrials).toEqual(next.swordTrials);
+});
+
+it('V19 冻结原文及备份码经实际导入路径补空剑意，首胜写回后再导入不丢失', () => {
+  const raw = JSON.stringify(v19);
+  for (const old of [raw, encodeSave(raw)]) {
+    const imported = readGameBackup(old, v19.lastSavedAt)!;
+    expect(imported.historical).toBe(true);
+    expect(imported.state.swordTrials).toEqual(createInitialState().swordTrials);
+    const progress = { puzzlesCleared: [1], shallowBestStage: 3, examinersCleared: [], deepClearedCount: 0 };
+    Object.assign(imported.state.swordTrials, progress);
+    const saved = serializeSave(imported.state, v19.lastSavedAt);
+    expect(readGameBackup(encodeSave(saved), v19.lastSavedAt)?.state).toEqual(imported.state);
+    expect(parseSave(saved, v19.lastSavedAt)?.swordTrials).toMatchObject(progress);
+  }
 });

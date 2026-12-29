@@ -1,6 +1,16 @@
 import '../../styles/requirements.css';
+import '../../styles/gear-redesign.css';
+import '../../styles/bag-redesign.css';
+import { readLifetime } from '../../engine/natalCraft/lifetime/core';
+import { grades, relicOrigin } from '../relic/NextRelic';
+import { RELIC_MAP, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
+import { techniqueMasteryInfo } from '../../engine/gearDepthEngine';
+import { GrandLootBoxModal } from '../panels/tower/GrandTowerWidgets';
+import { patchOpening } from '../opening';
+import { totalLongevityChests } from '../../engine/glossaryEngine';
+import type { ItemKind } from '../../engine/itemCatalog';
 import { ItemMark } from '../ItemMark';
-import { getItemIdentity } from '../../engine/itemCatalog';
+import { getItemIdentity, ITEM_RESOURCES } from '../../engine/itemCatalog';
 import { visibleCurrencies, visibleHerbs } from '../../engine/equipmentDisclosure';
 import { readResourceEfficiency } from '../../engine/resourceDisclosure';
 import { previewHerbImmediateUse } from '../../engine/herbImmediateUse';
@@ -30,7 +40,7 @@ import { CombatLedger } from '../layout/CombatLedger';
 import { useViewSelection, useSceneUi } from '../layout/SceneUi';
 import { SCHOOL_THEME } from '../visuals/schoolTheme';
 import { ATTRIBUTE_META, ATTRIBUTE_ORDER, SixAttrRadar } from '../visuals/SixAttrRadar';
-import { ActionForgeButton, JadePopover, LootGrid, PowerBadge, type LootSlot } from '../gameUi';
+import { ActionForgeButton, JadePopover, PowerBadge } from '../gameUi';
 import { battlePower } from '../../engine/arenaRules';
 import { InkSheet } from './InkSheet';
 
@@ -189,7 +199,76 @@ export function DaoPathSheet({ goal, onGuide, onBreakthrough }: {
 
 export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) => void }) {
   const state = useGameStore();
-  const { followGuide } = useSceneUi();
+  const { followGuide, openSheet, memory } = useSceneUi();
+  const [filter, select] = useState<string>('全部');
+  const [boxes, showBoxes] = useState(false);
+  const show = (name: string) => filter === '全部' || filter === name;
+  const chests = totalLongevityChests(state.longevityChests);
+  const picks = state.pendingCuratedPick ? 1 + state.queuedCuratedPicks.length : 0;
+  const mysteries = state.heartDemonPool?.pendingBoxes.length ?? 0;
+  const currencies = visibleCurrencies(state).filter(entry => entry.id !== 'reforgeStones');
+  const bag = viewBag();
+  function viewBag() {
+    if (!show('装备功法')) return;
+    const book = readLifetime(state);
+    return book.items.filter(o => o.owner === 'self' && o.phase !== 'absent' && RELIC_MAP[o.species]).map(o => {
+      const r = RELIC_MAP[o.species];
+      return { ...o, worn: Object.values(book.slots).includes(o.id), r };
+    });
+  }
+
+  function gear(id: string, original?: string) {
+    if (original) memory.current.set('exact-original', original);
+    patchOpening({ inspectId: id });
+    onNavigate('gear');
+  }
+
+  const stock = (values: Record<string, number>) => Object.entries(values).filter(([, n]) => n > 0);
+  function herbUse(id: string) {
+    const qi = previewHerbImmediateUse(state, id, 'qi', 1);
+    const stones = previewHerbImmediateUse(state, id, 'stones', 1);
+    return <>
+      <p>{qi.alchemyUnlocked ? '可在控火丹房炼丹，急用时也可汲灵或换石。'
+        : '筑基可直接汲灵或换石，金丹开炉炼丹价值约 ×' + qi.alchemyValueMultiplier + '。'}</p>
+      <div className="flex flex-wrap gap-2">
+        {qi.ok && <button className="ink-action" onClick={() => state.convertHerb(id, 'qi', 1)}>汲灵 +{formatNumber(qi.qiGain)} 灵气</button>}
+        {stones.ok && <button className="ink-action" onClick={() => state.convertHerb(id, 'stones', 1)}>换石 +{formatNumber(stones.stonesGain)} 灵石</button>}
+      </div>
+    </>;
+  }
+
+  function group(label: string, kind: ItemKind, entries: [string, number][]) {
+    if (!entries.length) return null;
+    const efficiency = kind === 'herb' ? readResourceEfficiency(state, 'herb') : null;
+    return <section className="gb-assets" aria-label={label}>
+      <h3>{label}{efficiency?.unlocked && <small> · 效率 ×{efficiency.totalEfficiency.toFixed(2)}</small>}</h3><div>{entries.map(([id,n]) => {
+        const info = getItemIdentity(kind, id);
+        const tech = kind === 'technique' || kind === 'scroll' ? TECHNIQUE_MAP[id] : undefined;
+        const labels: Record<string,string> = { fragments:'古宝碎片', reforgeStones:'洗炼石', starCoreShards:'星核碎片', memoirs:'游历手札', pillRefinedEssence:'丹药精华', faith:'香火', deductionPoints:'推演点', daoFruits:'历世道果' };
+        const name = labels[id] ?? info?.name ?? tech?.name ?? id;
+        const destination = info?.system;
+        const badge = kind === 'scroll' ? n + '/3 卷' : kind === 'technique'
+          ? (state.equippedTechniques.includes(id) ? '运转中 · ' : '') + techniqueMasteryInfo(state,id).rank + '重'
+          : '×' + formatNumber(n);
+        const rank = info?.rarity ?? 'common';
+        return <JadePopover key={id} title={name + ' · ' + badge} className="gb-cell"
+          trigger={<span data-grade={rank} data-asset={kind + ':' + id}>
+            <ItemMark kind={kind} id={id} size={44}/><b>{name}</b><small>{badge}</small>
+          </span>}>
+          <div className="gb-detail">
+            <ItemMark kind={kind} id={id} size={68}/>
+            <p>{name} · {badge}</p>
+            {kind === 'pill' && <p>可在控火丹房服用或装配为战备丹。</p>}
+            {id === 'reforgeStones' && <p>万宝仙坊与秘匣所得，用于铭纹殿定向洗练高阶词条。</p>}
+            {kind === 'herb' ? herbUse(id) : tech ? <><p>{tech.description}</p>{kind === 'scroll' && <p>集齐三卷，自动合卷。</p>}
+              <button className="ink-primary" onClick={() => gear(id)}>前往藏剑阁 · 功法秘籍</button></> :
+              destination && <><p>可在{SYSTEM_LABELS[destination]}查看用途。</p>
+                {state.unlockedSystems.includes(destination) && <button className="ink-action" onClick={() => jumpTo(destination)}>前往{SYSTEM_LABELS[destination]}</button>}</>}
+          </div>
+        </JadePopover>;
+      })}</div>
+    </section>;
+  }
   const [query, search] = useViewSelection('term-query', '');
   const matches = Object.values(GLOSSARY).filter(e => state.unlockedSystems.includes(e.system) &&
     (e.term + e.summary + e.howToGain).includes(query.trim()));
@@ -319,10 +398,21 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
             </JadePopover>
           </div>
 
-          <section className="daobody-bag-section" aria-label="随身灵资">
+          <nav className="gb-categories" aria-label="行囊分类">
+            {['全部','灵资','装备功法','丹草种子','奇珍图纸'].map(name =>
+              <button key={name} aria-pressed={filter === name} onClick={() => select(name)}>{name}</button>)}
+          </nav>
+          {show('灵资') && <>
+            {(chests > 0 || picks > 0 || mysteries > 0) && <div className="gb-chests">
+              {chests > 0 && <button onClick={() => openSheet('shell:chests')}><ItemMark id="longevityChests" size={30}/>长生宝匣 ×{chests}　开启 ›</button>}
+              {picks > 0 && <button onClick={() => openSheet('shell:curated')}><ItemMark id="pendingCuratedPicks" size={30}/>天机择宝 ×{picks}　择宝 ›</button>}
+              {mysteries > 0 && <button onClick={() => showBoxes(true)}><ItemMark id="longevityChests" size={30}/>奇遇秘匣 ×{mysteries}　启封 ›</button>}
+            </div>}
+            {boxes && <GrandLootBoxModal onClose={() => showBoxes(false)}/>}
+          {currencies.length > 0 && <section className="daobody-bag-section" aria-label="随身灵资">
             <h3 className="daobody-section-title">随身灵资</h3>
             <div className="daobody-res-grid num-tabular">
-              {visibleCurrencies(state).map(({ id, label, amount, oneLiner }) => {
+              {currencies.map(({ id, label, amount, oneLiner }) => {
                 const eff = readResourceEfficiency(state, id);
                 return (
                   <JadePopover
@@ -338,13 +428,13 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
                       </span>
                     }
                   >
-                    <p>{oneLiner}</p>
-                    <p className="text-xs text-[#b8ddd0]">
+                    <p className="daobody-res-detail">{oneLiner}</p>
+                    <p className="text-xs">
                       当前效率 <strong>×{eff.totalEfficiency.toFixed(2)}</strong>
                       {eff.ratePerSec > 0 && ` · ${idleRateLabel(eff.ratePerSec)}`}
                     </p>
                     {eff.factors.length > 0 && (
-                      <ul className="my-1.5 space-y-1 text-xs text-[#d6ceb9]">
+                      <ul className="my-1.5 space-y-1 text-xs">
                         {eff.factors.map((f) => (
                           <li key={f.id}>
                             {f.active ? '✓ ' : '○ '}
@@ -371,98 +461,42 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
                 );
               })}
             </div>
-          </section>
-
-          {(() => {
-            const heldHerbs = visibleHerbs(state);
-            const herbEff = readResourceEfficiency(state, 'herb');
-            const herbSlots: LootSlot[] = heldHerbs.map(({ id, amount: n }) => {
-              const info = getItemIdentity('herb', id);
-              const name = info?.name ?? id;
-              const qiPrev = previewHerbImmediateUse(state, id, 'qi', 1);
-              const stonePrev = previewHerbImmediateUse(state, id, 'stones', 1);
-              return {
-                id: `herb:${id}`,
-                name,
-                badge: `×${n}`,
-                rank: info?.rarity ?? 'common',
-                icon: <ItemMark kind="herb" id={id} size={42} />,
-                detail: (
-                  <>
-                    <p>{name} · 持有 {n} 株</p>
-                    <p>
-                      {qiPrev.alchemyUnlocked
-                        ? '已开控火丹房：入炉压上品丹收益约为直用 ×3；急用时亦可立刻汲灵或换石。'
-                        : `筑基期当下即可汲灵或换石；留至金丹开丹房炼丹价值约 ×${qiPrev.alchemyValueMultiplier}。`}
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {qiPrev.ok && (
-                        <button
-                          type="button"
-                          className="ink-action"
-                          onClick={() => useGameStore.getState().convertHerb(id, 'qi', 1)}
-                        >
-                          汲灵 +{formatNumber(qiPrev.qiGain)} 灵气
-                        </button>
-                      )}
-                      {stonePrev.ok && (
-                        <button
-                          type="button"
-                          className="ink-action"
-                          onClick={() => useGameStore.getState().convertHerb(id, 'stones', 1)}
-                        >
-                          换石 +{formatNumber(stonePrev.stonesGain)} 灵石
-                        </button>
-                      )}
-                    </div>
-                  </>
-                ),
-              };
-            });
-            const heldPills = Object.entries(state.pills).filter(([, n]) => n > 0);
-            const pillSlots: LootSlot[] = heldPills.map(([id, n]) => {
-              const info = getItemIdentity('pill', id);
-              const name = info?.name ?? id;
-              return {
-                id: `pill:${id}`,
-                name,
-                badge: `×${n}`,
-                rank: info?.rarity ?? 'rare',
-                icon: <ItemMark kind="pill" id={id} size={42} />,
-                detail: (
-                  <>
-                    <p>{name} · 持有 {n}</p>
-                    <p>可在控火丹房服用或装配为战备丹。</p>
-                    <ItemMark kind="pill" id={id} size={56} interactive />
-                  </>
-                ),
-              };
-            });
-            return (
-              <>
-                {herbSlots.length > 0 && (
-                  <section className="daobody-bag-section" aria-label="灵草">
-                    <h3 className="daobody-section-title">
-                      灵草
-                      <small className="num-tabular">
-                        {herbSlots.length} 种{herbEff.unlocked ? ` · 效率 ×${herbEff.totalEfficiency.toFixed(2)}` : ''}
-                      </small>
-                    </h3>
-                    <LootGrid items={herbSlots} columns={Math.min(Math.max(herbSlots.length, 3), 5)} />
-                  </section>
-                )}
-                {pillSlots.length > 0 && (
-                  <section className="daobody-bag-section" aria-label="丹药">
-                    <h3 className="daobody-section-title">
-                      丹药
-                      <small className="num-tabular">{pillSlots.length} 种</small>
-                    </h3>
-                    <LootGrid items={pillSlots} columns={Math.min(Math.max(pillSlots.length, 3), 5)} />
-                  </section>
-                )}
-              </>
-            );
-          })()}
+          </section>}
+          {group('其他灵资', 'resource', (['starCoreShards','deductionPoints','daoFruits','starDust','memoirs','faith','pillRefinedEssence'] as const)
+            .flatMap(id => ITEM_RESOURCES[id].read(state) > 0 ? [[id, ITEM_RESOURCES[id].read(state)] as [string, number]] : []))}
+          </>}
+          {show('装备功法') && <>
+            {!!bag?.length && <section className="gb-assets" aria-label="兵刃与法宝">
+              <h3>兵刃与法宝</h3><div>{bag.map(({id, r, name, enhance, stars, worn, phase, holder}) =>
+                <JadePopover key={id} title={(name || r.name) + ' · ' + grades[r.rarity]} className="gb-cell"
+                  trigger={<span data-grade={r.rarity} data-asset={'relic:' + r.id}>
+                    <ItemMark id={r.id} size={46}/><b>{name || r.name}</b>
+                    <small>★{stars}　+{enhance ?? 0}</small>
+                    {worn && <em>已佩</em>}
+                  </span>}>
+                  <div className="gb-detail">
+                    <ItemMark id={r.id} size={80}/>
+                    <p>★{stars} · 强化 +{enhance ?? 0} · {worn ? '已佩' : holder !== 'self' ? '借出' : phase === 'body' ? '真品' : '虚影'}</p>
+                    <p>{r.description}</p><p>出处 · {relicOrigin(r)}</p>
+                    <button className="ink-primary" onClick={() => gear(r.id, id)}>前往藏剑阁</button>
+                  </div>
+                </JadePopover>)}</div>
+            </section>}
+            {group('已参悟功法','technique',state.unlockedTechniques.map(id => [id,1]))}
+            {group('功法残卷','scroll',stock(state.bazaar.scrolls))}
+          </>}
+          {show('丹草种子') && <>
+            {group('灵草', 'herb', visibleHerbs(state).map(({id,amount}) => [id,amount]))}
+            {group('丹药', 'pill', stock(state.pills))}
+          </>}
+          {show('丹草种子') && group('洞府种子袋','seed',stock(state.bazaar.seeds))}
+          {show('奇珍图纸') && <>
+            {group('奇观图纸','blueprint',stock(state.bazaar.blueprints))}
+            {group('奇珍','curio',state.ownedCurios.map(id => [id,1]))}
+            {group('星核','star-core',state.ownedStarCores.map(id => [id,1]))}
+            {group('异火','spirit-fire',state.spiritFires.map(id => [id,1]))}
+            {group('洗炼石与古宝碎片','resource',stock({reforgeStones:state.reforgeStones,fragments:state.clones.fragments}))}
+          </>}
         </div>
       ) : view === 'ledger' ? (
         <CombatLedger stats={stats} />

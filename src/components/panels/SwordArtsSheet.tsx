@@ -16,13 +16,8 @@ import { ItemTile, SheetItem } from '../visuals/ItemTile';
 
 const SwordDeck = lazy(() => import('../swordDeck/SwordDeck'));
 
-type Entry = 'trial' | 'exam' | 'tomb' | 'tutorial';
+type Entry = 'tomb';
 const row: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '.45rem' };
-const acts = [
-  ['trial', '问剑五试', '五道残局，不花丹石。', '破局'],
-  ['exam', '寒山试剑台', '挑战考官，赢取升阶所需的道证。', '试剑'],
-] as const;
-
 export function SwordArtsSheet() {
   const { sheet } = useSceneUi();
   const epoch = useGameStore(s => s.saveEpoch);
@@ -36,8 +31,7 @@ export function SwordArtsSheet() {
   }, [game, sheet]);
   if (game && sheet === 'gear:sword-arts') {
     return <Suspense fallback={<InkSheet id={sheet} title="问剑牌局" onClose={() => setGame(null)}>临水拂剑……</InkSheet>}>
-      <SwordDeck key={epoch} mode={game === 'tutorial' ? 'tomb' : game}
-        startTutorial={game === 'tutorial'} onExit={() => setGame(null)} />
+      <SwordDeck key={epoch} mode={game} onExit={() => setGame(null)} />
     </Suspense>;
   }
   return <SwordShelf enter={setGame} />;
@@ -123,38 +117,19 @@ function SwordShelf({ enter }: { enter: (game: Entry) => void }) {
         <StoryDescCard
           surface="parchment"
           title="问剑牌局 · 古剑冢"
-          badge={`浅潭 ${stages}/${SWORD_TOMB_STAGES.length} 关`}
+          badge={`浅潭 ${state.swordTrials.shallowBestStage ?? 0}/${SWORD_TOMB_STAGES.length} 关`}
           footer={
             <div style={row}>
-              <ActionForgeButton tone="gem" data-sword="open-tomb" style={{ flex: 1 }} onClick={() => enter('tomb')}>
+              <ActionForgeButton tone="gem" disabled={state.realmIndex < 1} data-sword="open-tomb" style={{ flex: 1 }} onClick={() => enter('tomb')}>
                 进入牌局
-              </ActionForgeButton>
-              <ActionForgeButton tone="gold" data-sword="open-tutorial" style={{ flex: 1 }} onClick={() => enter('tutorial')}>
-                聚光演练
               </ActionForgeButton>
             </div>
           }
         >
-          <p className="sb-desc-para">
-            <StoryRichText
-              text={`观察来招出牌拆解，先打空对手 **定力** 再挥出 ++重招爆发++。${
-                boons.length
-                  ? '当前可先 **借招入冢** 再出发。'
-                  : stages < SWORD_TOMB_STAGES.length
-                    ? '通关收集 **剑谱**，助你顺利升阶。'
-                    : tier >= 5
-                      ? '深入剑冢通关可拓印 ++剑意残卷++。'
-                      : '剑冢已有 **器魂** 助阵。'
-              }`}
-            />
-          </p>
+          <p className="sb-desc-para"><StoryRichText text="破定断蓄，择路入潭。**首破剑意计入战力**，金丹可赴寒山试剑。" /></p>
         </StoryDescCard>
       </li>
-      {acts.map(([key, name, hint, label]) => <li key={key} style={row}>
-        <div><strong>{name}</strong><p>{hint}</p></div>
-        <button data-sword={'open-' + key} className="ink-action" style={{ minHeight: 44, flexShrink: 0 }}
-          onClick={() => enter(key)}>{label}</button>
-      </li>)}
+      <li style={row}><strong>沉潭道考 · {stages}/6</strong><button className="ink-action" onClick={() => openSheet('gear:sword-tomb')}>查道证</button></li>
       <li style={row}><strong>剑格绑定</strong><button className="ink-action" onClick={() => openSheet('gear:sword-spirits')}>问格</button></li>
       <li style={row}><strong>剑意残卷</strong><button className="ink-action" onClick={() => openSheet('gear:sword-scrolls')}>阅卷</button></li>
     </ul>

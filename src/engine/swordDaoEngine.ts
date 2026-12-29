@@ -53,6 +53,54 @@ export function bindSwordSpirit(state: GameState, relic: string, spirit: SwordSp
   return Object.fromEntries([...pairs.slice(0, capacity - 1), [relic, spirit]]);
 }
 
+export function permanentSwordProgress(t: GameState['swordTrials']) {
+  const victories = (ids: number[] | undefined, max: number) => Array.isArray(ids)
+    ? [...new Set(ids.filter(n => Number.isInteger(n) && n >= 1 && n <= max))] : [];
+  const count = (n = 0, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(n) && n >= 0 && n <= max ? n : 0;
+  return {
+    puzzlesCleared: victories(t.puzzlesCleared, 5),
+    shallowBestStage: count(t.shallowBestStage, 6),
+    examinersCleared: victories(t.examinersCleared, 7),
+    deepClearedCount: count(t.deepClearedCount),
+  };
+}
+
+export function swordDeckPermanentBonuses({ swordTrials: t }: Pick<GameState, 'swordTrials'>) {
+  const puzzles = t.puzzlesCleared?.length ?? 0;
+  const shallow = t.shallowBestStage ?? 0;
+  const deep = !!t.deepClearedCount;
+  return {
+    swordDamage: (1 + puzzles * .06) * (deep ? 1.15 : 1),
+    critChance: puzzles * .015,
+    swordAttackSpeed: 1 + shallow * .04,
+    swordTrueFraction: shallow * .01,
+    swordCount: Number(shallow === 6),
+    critMultiplier: (t.examinersCleared?.length ?? 0) * .08,
+    ultimate: deep ? 1.1 : 1,
+    poise: deep ? 1.1 : 1,
+  };
+}
+
+export function swordIntentSummary(t: GameState['swordTrials']) {
+  const b = swordDeckPermanentBonuses({ swordTrials: t });
+  const pct = (n: number) => +(100 * n).toFixed(1) + '%';
+  return [
+    b.swordDamage > 1 && '飞剑伤害 ×' + +b.swordDamage.toFixed(3),
+    b.critChance && '暴击率 +' + pct(b.critChance),
+    b.swordAttackSpeed > 1 && '攻速 +' + pct(b.swordAttackSpeed - 1),
+    b.swordTrueFraction && '真伤穿透 +' + pct(b.swordTrueFraction),
+    b.swordCount && '飞剑 +1',
+    b.critMultiplier && '暴伤 +' + b.critMultiplier.toFixed(2),
+    b.ultimate > 1 && '破定、神通 ×1.1',
+  ].filter(Boolean).join(' · ') || '尚未破局 · 首胜可得永久剑意';
+}
+
+export function canExpedition(state: GameState) {
+  return state.realmIndex >= 6 && (state.swordTrials.shallowBestStage === 6 ||
+    state.swordTrials.tombCleared === 6 || swordTier(state) >= 5);
+}
+
+// 正式沉潭道考。浅潭历练有独立入口，不放宽这里的发证条件。
 export function canEnterSwordTomb(state: GameState) {
   const natal = state.natalWeaponId;
   return swordTier(state) >= 4 && state.realmIndex >= 6 && !!natal &&

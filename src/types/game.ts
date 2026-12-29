@@ -559,6 +559,12 @@ export interface CrossRealmRecord {
 }
 
 export interface SwordTrials {
+  /** 跨世剑意，独立于本世道证、借招与剑谱。 */
+  puzzlesCleared?: number[];
+  shallowBestStage?: number;
+  examinersCleared?: number[];
+  deepClearedCount?: number;
+  lastDeepRun?: number;
   exams: Partial<Record<SingularityId, Partial<Record<import('../data/daoLadder').DaoTargetTier, import('../data/daoLadder').DaoGap>>>>;
   tombCleared: number;
   tombBoons: import('../data/arena').GauntletBoonId[];

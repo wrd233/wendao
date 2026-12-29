@@ -1,0 +1,37 @@
+[data-sheet="shell:daobody"] .daobody-bag-panel { display:grid; gap:10px; color:#40321f; min-width:0; }
+.gb-categories { display:flex; flex-wrap:wrap; gap:5px; }
+.gb-categories button { min-height:34px; padding:5px 12px; font:600 14px var(--font-ui); color:#574328; border:1px solid #bfa273; background:#fff8e7; border-radius:20px; cursor:pointer; }
+.gb-categories button[aria-pressed=true] { background:#205d4e; color:#fff6dc; border-color:#1b5144; }
+.gb-assets h3 { font:700 17px/1.6 var(--font-display); color:#583817; margin:3px 0 6px; }
+.gb-assets > div,.gb-chests { display:grid; grid-template-columns:repeat(auto-fill,minmax(94px,1fr)); gap:8px; }
+.gb-chests { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
+.gb-chests button { display:flex; gap:5px; align-items:center; justify-content:center; color:#703e0f; background:linear-gradient(#fff7d7,#efd393); padding:7px; border:1px solid #c29645; border-radius:12px; font:600 14px var(--font-ui); }
+.gb-assets .gb-cell.ui-info { padding:0; border:none; height:100%; min-width:0; width:100%; background:none; white-space:normal; text-align:center; cursor:pointer; }
+.gb-cell > span[data-asset] {
+  display:flex; position:relative; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  padding:7px 2px; border-radius:12px; background:linear-gradient(150deg,#fffdf2,#f2dfb8);
+  border:1.5px solid var(--tone,#b29a72); box-shadow:inset 0 0 0 3px #fffcf0a6,0 2px 4px #67420d24;
+  height:100%; width:100%; text-shadow:none; font:14px/1.3 var(--font-ui);
+}
+.gb-cell b { color:#46331e; overflow-wrap:anywhere; }
+.gb-cell small { color:#185444; font:600 12px/1.25 var(--font-ui); }
+.gb-cell em { position:absolute; top:2px; right:2px; padding:2px 4px; color:#fff6d8; border-radius:6px; font:11px var(--font-ui); background:#226451; }
+.gb-detail { display:grid; justify-items:center; gap:10px; }
+.ink-dialog .ui-jade:has(.gb-detail,.specialty-slip,.term-book-list,.daobody-res-detail) :is(.gb-detail,p,ul,li,.specialty-slip,.term-book-list) { color:#49311d; text-shadow:none; }
+.ink-dialog .ui-jade:has(.gb-detail,.specialty-slip,.term-book-list,.daobody-res-detail) :is(.specialty-slip,.term-book-list) { background:#fff6dc; }
+@media(max-width:440px) {
+  .gb-assets > div { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .gb-categories { gap:3px; justify-content:space-between; }
+  .gb-categories button { flex:auto; font-size:12px; padding:4px; }
+}
+dialog.ink-dialog .ui-jade :is(.term-book input,.term-book-list .glossary-term,.specialty-slip .glossary-term) {
+  background:#fffaeb; color:#583512; border:1px solid #bb925b; text-shadow:none;
+}
+dialog.ink-dialog .ui-jade .term-book input::placeholder { color:#705737; }
+@media(max-width:440px) {
+  .gb-chests { grid-template-columns:1fr; }
+  .gb-chests button { padding:5px; white-space:nowrap; }
+}
+/* 秘匣内联字色沿用深色塔景，背包里的纸面需要深墨。 */
+.daobody-bag-panel .gt-box-stage > p { color:#51361b !important; text-shadow:none; }
+.daobody-bag-panel .gt-box-orb { color:#fff4cd; text-shadow:0 1px 3px #271a0e; }

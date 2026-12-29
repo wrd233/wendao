@@ -309,3 +309,29 @@ it('旧档有草仍可查，未开星盘的累计悟道点与未开仙坊的令�
   expect(visibleCurrencies({ ...s, realmIndex: 3 }).map(c => c.id)).toContain('immortalSeekTokens');
   expect(visibleCurrencies({ ...s, realmIndex: 5 }).map(c => c.id)).toContain('talentPoints');
 });
+
+it('炼气圆满开放问剑，功法与兵刃入口平级，背包按真实库存出图', () => {
+  const s = createInitialState(808);
+  s.realmIndex = 1;
+  s.unlockedSystems = ['meridian','combat','gear'];
+  s.herbs = { green_spirit_grass: 9 };
+  s.pills = { qi_gathering_pill: 5 };
+  s.bazaar.seeds = { crimson_ginseng: 3 };
+  s.bazaar.blueprints = { wind_bell_pavilion: 1 };
+  s.bazaar.scrolls = { tech_wind_edge: 2 };
+  s.ownedCurios = ['bronze_mirror'];
+  s.ownedStarCores = ['sword_core'];
+  s.reforgeStones = 7;
+  s.clones.fragments = 11;
+  s.longevityChests = { 1: 1 };
+  expect(equipmentDisclosure(s).showSwordDeckInGates).toBe(true);
+  useWorldStore.setState(s);
+  const view = renderToStaticMarkup(<SceneUiContext.Provider value={sceneCtx}>
+    <GearPanel/><DaoBodySheet onNavigate={noop}/>
+  </SceneUiContext.Provider>);
+  for (const label of ['兵刃法宝','功法秘籍','长生宝匣','运转中','2/3 卷','洗炼石','古宝碎片','照妖铜镜','剑道星核']) expect(view).toContain(label);
+  for (const asset of ['relic:relic_wooden_sword','technique:tech_qingyun_sword','seed:crimson_ginseng',
+    'herb:green_spirit_grass','pill:qi_gathering_pill','scroll:tech_wind_edge','blueprint:wind_bell_pavilion','resource:reforgeStones','resource:fragments','curio:bronze_mirror','star-core:sword_core']) {
+    expect(view.split('data-asset="' + asset + '"')[1]?.split('</button>')[0]).toContain('<img');
+  }
+});

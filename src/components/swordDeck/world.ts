@@ -14,7 +14,7 @@ import { SAVE_KEY } from '../../saveKey';
 import { saveSession } from '../../store/saveSession';
 import { useWorldStore } from '../../store/worldStore';
 import type { GameState } from '../../types/game';
-import type { Battle, BattleOptions, CombatFormId } from '../../engine/swordDeck/types';
+import type { Battle, BattleOptions, CombatFormId, TombRun } from '../../engine/swordDeck/types';
 
 export const exam = { kind: 'exam', dao: 'gear_soul' } as const;
 export const tomb = { kind: 'tomb' } as const;
@@ -69,9 +69,7 @@ export function swordKit(s: GameState, form: CombatFormId, secondary: CombatForm
 }
 
 export function openTomb(s: GameState) {
-  const n = s.natalWeaponId;
-  return daoTier(s, 'gear_soul') >= 4 && s.realmIndex >= 6 && !!n && effectiveRelics(s).includes(n)
-    && phantomStage(s, n) >= 3 && !!s.boundSwordSpirits[n] && s.tamedSwordSpirits.includes(s.boundSwordSpirits[n]);
+  return s.realmIndex >= 1;
 }
 
 export function worldReady(epoch: number) {
@@ -103,6 +101,10 @@ export function sealVictory(epoch: number, ticket: Ticket, b: Battle) {
   const current = useWorldStore.getState();
   const patch = proofPatch(current, ticket, b);
   if (!patch) return false;
+  return writeVictory(current, patch);
+}
+
+function writeVictory(current: ReturnType<typeof useWorldStore.getState>, patch: Partial<GameState>) {
   const lastSavedAt = Date.now();
   const saveStatus = saveSession.write(serializeSave({ ...current, ...patch }, lastSavedAt));
   if (saveStatus !== 'ready') {
@@ -121,4 +123,38 @@ export function takeBoon(epoch: number, id: GauntletBoonId) {
   // This older action mutates before saveNow. Never leave an unsaved boon active.
   useWorldStore.setState({ swordTrials: s.swordTrials });
   return false;
+}
+
+// Commit the proof, permanent progress and consumables as one world snapshot.
+// Only a live playing → won edge may enter this path. Replaying a checkpoint
+// never calls it. A failed side-page write cannot repay a recorded victory.
+export function commitSwordVictory(epoch: number, b: Battle, ticket?: Ticket, run?: TombRun) {
+  if (b.result !== 'won' || !worldReady(epoch)) return null;
+  const s = useWorldStore.getState();
+  const patch: Partial<GameState> | null = ticket ? proofPatch(s, ticket, b) : {};
+  if (!patch) return null;
+  const t = { ...(patch.swordTrials ?? s.swordTrials) };
+  let reward = '';
+  if (b.mode === 'trial' && b.trial && !t.puzzlesCleared?.includes(b.trial)) {
+    t.puzzlesCleared = [...(t.puzzlesCleared ?? []), b.trial];
+    const stones = b.trial * 100;
+    const essence = b.trial * 2;
+    patch.spiritStones = s.spiritStones + stones;
+    patch.relicEssence = (s.relicEssence ?? 0) + essence;
+    reward = '飞剑伤害 +6% · 暴击率 +1.5% · 灵石 +' + stones + ' · 器魄 +' + essence;
+  } else if (b.mode === 'exam' && s.realmIndex >= 4 && !t.examinersCleared?.includes(b.enemy.rank)) {
+    t.examinersCleared = [...(t.examinersCleared ?? []), b.enemy.rank];
+    reward = '暴击倍率 +0.08';
+  } else if (b.mode === 'tomb' && run?.battle === b && openTomb(s)) {
+    if (run.depth === 6 && run.floor > (t.shallowBestStage ?? 0)) {
+      t.shallowBestStage = run.floor;
+      reward = '飞剑攻速 +4% · 真伤穿透 +1%' + (run.floor === 6 ? ' · 飞剑 +1' : '');
+    } else if (run.depth === 15 && run.floor === 15 && t.lastDeepRun !== b.seed) {
+      t.lastDeepRun = b.seed;
+      t.deepClearedCount = (t.deepClearedCount ?? 0) + 1;
+      if (t.deepClearedCount === 1) reward = '飞剑伤害 ×1.15 · 破定、神通 ×1.1';
+    }
+  }
+  if (!ticket && !reward && t.deepClearedCount === s.swordTrials.deepClearedCount) return { reward };
+  return writeVictory(s, { ...patch, swordTrials: t }) ? { reward } : null;
 }

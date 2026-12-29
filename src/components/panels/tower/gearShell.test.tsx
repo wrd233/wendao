@@ -47,9 +47,14 @@ it.each([
         dismissGuide: noop,
       }}
     >
-      <Stage inspect={noop} climb={noop} />
+      <Stage inspect={noop} library={noop} />
     </SceneUiContext.Provider>,
   )
+  expect(html).toContain('全身装备槽位')
+  expect(html).toContain('金丹启')
+  expect(html).toContain('元婴启')
+  expect(html).toContain('全部法宝图录')
+  expect(html).toContain('下一阶')
   expect(html).toContain(progressText)
   expect(html).toContain(ctaText)
   expect(html).toContain('data-relic-grow')

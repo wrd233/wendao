@@ -2,7 +2,7 @@ import { Math_floor, Math_max, Math_min, Math_sqrt } from '../data/natalCraft/bu
 import { K_activeSchoolId, K_additive, K_alchemyQualityBonus, K_archetype, K_bodyTemperExp, K_bonuses, K_bucket, K_caveLaserDps, K_critChance, K_critMultiplier, K_damage, K_damageReduction, K_discoveredCodex, K_dropRateMultiplier, K_effect, K_effects, K_equippedTechniques, K_filter, K_guard, K_herbGrowthSpeed, K_includes, K_legacyV20Privileges, K_length, K_modifiers, K_ownedRelics, K_phantomRelicIds, K_poison, K_poisonDamageMultiplier, K_qiPerSec, K_realmIndex, K_realmSubStage, K_result, K_schoolRank, K_shield, K_source, K_spiritPerSec, K_spiritStones, K_stars, K_starterReplicaIds, K_style, K_sword, K_swordAttackSpeed, K_swordCount, K_swordDamage, K_swordTrueFraction, K_thunder, K_thunderDamageMultiplier, K_totalQiPerSec, K_ultimateDamageMultiplier, K_value, V_additive, V_alchemyQualityBonus, V_caveLaserDps, V_critChance, V_critMultiplier, V_dropRateMultiplier, V_gear_soul, V_herbGrowthSpeed, V_poisonDamageMultiplier, V_qiPerSec, V_spiritPerSec, V_swordAttackSpeed, V_swordCount, V_swordDamage, V_swordTrueFraction, V_tech_earth_manual, V_tech_five_elements_cannon, V_thunder, V_thunderDamageMultiplier, V_ultimateDamageMultiplier } from '../data/natalCraft/compactKeys';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { activeSealRelease } from './daoLadderEngine';
-import { swordCombat, swordShare } from './swordDaoEngine';
+import { swordCombat, swordShare, swordDeckPermanentBonuses } from './swordDaoEngine';
 import { OFFLINE_ECONOMY } from '../data/balance';
 import { leylineBonuses, starDustBonuses, swordVaultBonuses } from './sinkEngine';
 import { resolveCombatForm } from './combat/combatForm';
@@ -184,15 +184,16 @@ export function computeDerivedStats(
     (1 + .23 * hyperbolic(active.size, 2));
   const spiritMax = computeStat('spiritMax', modifiers);
   // 升星带来的小数剑数转入攻速，使整柄飞剑之间仍有成长。
+  const intent = swordDeckPermanentBonuses(state);
   const effectiveSwordCount = 1 + boundedIncrease(computeStat(V_swordCount, modifiers) - 1, 4.2);
   const swordCount = style.heavySword ? 1 : Math_max(1, Math_floor(effectiveSwordCount / (star('qisha') ? 2 : 1)));
   const swordAttackSpeed = maturity.edgeSpeed * (1.1 + boundedIncrease(computeStat(V_swordAttackSpeed, modifiers) - 1.1, .85)) * swordDao[K_effects].attackSpeedMultiplier *
     (style.heavySword ? 1 : Math_max(1, effectiveSwordCount / (star('qisha') ? 2 : 1)) / swordCount) * (star('qisha') ? 1.85 : 1);
   const fortuneConversion = (hasTalent(state, 'fortune_embodied') || hasTalent(state, 'fortune_weapon')) ? fortunePotential(fortune[K_value]) : 0;
   const rawCrit = computeStat(V_critChance, modifiers) + spiritSense[K_effects].critChanceBonus + (swordArray?.critChanceBonus ?? 0) + .18 * fortuneConversion;
-  const critChance = Math_min(.95, rawCrit);
+  const critChance = Math_min(.95, rawCrit + intent.critChance);
   const stars = constellationCombat(state, Math_max(0, rawCrit - .95), active.size);
-  const critMultiplier = 1.75 + boundedIncrease(computeStat(V_critMultiplier, modifiers) - 1.75 + spiritSense[K_effects].critMultiplierBonus + .95 * fortuneConversion, 1.45);
+  const critMultiplier = intent.critMultiplier + 1.75 + boundedIncrease(computeStat(V_critMultiplier, modifiers) - 1.75 + spiritSense[K_effects].critMultiplierBonus + .95 * fortuneConversion, 1.45);
   const herbGrowthSpeed = leyline.farming * computeStat(V_herbGrowthSpeed, modifiers) * (waterWood?.herbGrowthMultiplier ?? 1) * (star('qinglong') ? 1.50 : 1) *
     (hasStarCore(state, 'dawn_core') ? 1 + .25 * spiritMax / (spiritMax + 500) : 1);
   const alchemyQualityBonus = computeStat(V_alchemyQualityBonus, modifiers);
@@ -218,6 +219,8 @@ export function computeDerivedStats(
     const tail = excess > 3.2 ? .42 * softcap(excess - 3.2, 1.8, .62) : 0;
     return { ...layer, [K_result]: 1 + boundedIncrease(excess, 1.35) + tail };
   };
+  if (intent.swordDamage > 1) modifiers.push({ id: 'sword_deck', source: '问剑剑意（永久）',
+    stat: V_swordDamage, bucket: 'more', value: intent.swordDamage });
   const combatLayers = {
     [K_sword]: statLayers(V_swordDamage, modifiers, 0, swordDao[K_effects].swordDamageMultiplier * (resonance + temperedMight - 1) *
       damageMore * (1 + .24 * hyperbolic(idleRelics, 4) * swordShare(state, 'idle')) * natalResonance),
@@ -243,16 +246,16 @@ export function computeDerivedStats(
     [K_spiritPerSec]: spiritPerSec,
     spiritMax,
     [K_swordDamage]: combatLayers[K_sword][K_result],
-    [K_swordCount]: swordCount,
-    [K_swordAttackSpeed]: swordAttackSpeed,
+    [K_swordCount]: swordCount + intent.swordCount,
+    [K_swordAttackSpeed]: swordAttackSpeed * intent.swordAttackSpeed,
     [K_critChance]: critChance,
     [K_critMultiplier]: critMultiplier,
     [K_poisonDamageMultiplier]: combatLayers[K_poison][K_result],
     [K_caveLaserDps]: combatLayers.laser[K_result],
     sectFormationDps: combatLayers.sect[K_result],
     [K_thunderDamageMultiplier]: combatLayers[K_thunder][K_result],
-    [K_ultimateDamageMultiplier]: 1 + boundedIncrease(computeStat(V_ultimateDamageMultiplier, modifiers) * karmaBane[K_effects].ultimateMultiplier - 1 + .30 * Number(star('ziwei')), 1.35),
-    [K_swordTrueFraction]: Math_min(.6, computeStat(V_swordTrueFraction, modifiers) + (star('qisha') ? .30 : 0) + (dual ? .10 : 0) +
+    [K_ultimateDamageMultiplier]: intent.ultimate * (1 + boundedIncrease(computeStat(V_ultimateDamageMultiplier, modifiers) * karmaBane[K_effects].ultimateMultiplier - 1 + .30 * Number(star('ziwei')), 1.35)),
+    [K_swordTrueFraction]: Math_min(.6, intent.swordTrueFraction + computeStat(V_swordTrueFraction, modifiers) + (star('qisha') ? .30 : 0) + (dual ? .10 : 0) +
       (hasStarCore(state, 'eclipse_core') ? .06 * Math_min(4, computeStat(V_ultimateDamageMultiplier, modifiers)) : 0)),
     [K_herbGrowthSpeed]: herbGrowthSpeed,
     furnaceSpeed: (destiny?.[K_bonuses]?.furnaceSpeed ?? 1) * tower.furnaceRate * (hasFurnaceClone(state) ? cloneJobSpeed(state, 'furnace') : 1),
@@ -266,7 +269,7 @@ export function computeDerivedStats(
     combatForm: resolveCombatForm(state, sets),
     techCombat,
     chief: chiefDiscipleCombat(state),
-    swordDao: swordEffects,
+    swordDao: { ...swordEffects, poiseRate: swordEffects.poiseRate * intent.poise },
     singularities: {
       multiplier: sealMight,
       swordExecution: swordShare(state, 'execute'),
