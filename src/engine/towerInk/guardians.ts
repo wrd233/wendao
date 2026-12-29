@@ -62,11 +62,19 @@ export function buildArenaObstacles(floor: number, boss: boolean): ArenaObstacle
   return obstacles;
 }
 
-export function spawnArenaGuardians(squad: StarBattleSquad, player: Point): ArenaGuardian[] {
+// 战场分工独立于图鉴职业，保留图鉴原有的养成属性。
+const tacticalRoles: Partial<Record<ArenaGuardian['id'], ArenaGuardian['role']>> = {
+  lu_weiyin: 'tank', qihai_laozu: 'tank', hei_loulan: 'dps', chu_du: 'dps', wu_yong: 'control',
+  xing_su: 'control', you_hun: 'control', zi_shan: 'support',
+}
+export const towerRole = (g: GuardianBattleSpec) => tacticalRoles[g.id] ?? g.role
+
+export function spawnArenaGuardians(squad: StarBattleSquad, player: Point, tower = true): ArenaGuardian[] {
   const total = squad.members.length;
   return squad.members.map((spec: GuardianBattleSpec, idx: number) => {
     const angle = (idx / Math_max(1, total)) * Math_PI * 2 - Math_PI * 0.5;
-    const dist = spec.role === 'tank' ? 1.8 : 2.5;
+    const role = tower ? towerRole(spec) : spec.role
+    const dist = role === 'tank' ? 1.8 : 2.5;
     const x = clamp(player.x + Math_cos(angle) * dist, WIDE_HALF_X - 1);
     const y = clamp(player.y + Math_sin(angle) * dist, WIDE_HALF_Y - 1);
     const openingShield = spec.id === 'long_gong' && spec.apertureCount >= 3
@@ -78,7 +86,7 @@ export function spawnArenaGuardians(squad: StarBattleSquad, player: Point): Aren
       name: spec.name,
       sigil: spec.sigil,
       faction: spec.faction,
-      role: spec.role,
+      role,
       rank: spec.effectiveRank,
       guLevel: spec.guLevel,
       apertureCount: spec.apertureCount,
@@ -104,7 +112,7 @@ export function spawnArenaGuardians(squad: StarBattleSquad, player: Point): Aren
       speedScale: spec.speedScale,
       basicInterval: spec.basicInterval,
       skillCooldown: spec.skillCooldown,
-      blocksProjectiles: spec.blocksProjectiles,
+      blocksProjectiles: tower ? role === 'tank' : spec.blocksProjectiles,
       specialUsed: false,
       firstBurstUsed: false,
       stacks: 0,
@@ -178,11 +186,57 @@ function strikeFromGuardian(s: ArenaState, g: ArenaGuardian, e: ArenaEnemy, labe
   if (g.id === 'bo_qing' && g.guLevel >= 20) e.erosionUntil = Math_max(e.erosionUntil ?? 0, s.tick + 300);
 }
 
+// 移动和击退共用切向滑动，灵泉可穿行。投影修正落在障碍内的出生点。
+export function steerAroundPillars(s: ArenaState, from: Point, velocity: Point, radius: number) {
+  let next = boundedFor(s, offset(from, velocity, 1))
+  for (const ob of s.obstacles ?? []) {
+    if (ob.kind === 'spring' || !ob.hp || ob.until <= s.tick) continue
+    const clearance = radius + ob.radius + .05
+    if (distance(next, ob) >= clearance) continue
+    const normal = toward(ob, from)
+    const tangent = clockwise(normal)
+    const along = velocity.x * tangent.x + velocity.y * tangent.y
+    const travel = Math.sqrt(velocity.x ** 2 + velocity.y ** 2)
+    next = boundedFor(s, offset(offset(ob, normal, clearance), tangent, along < 0 ? -travel : travel))
+  }
+  return next
+}
+
+function densePack(foes: ArenaEnemy[]) {
+  let count = 0, center: Point | undefined
+  for (const focus of foes) {
+    let x = 0, y = 0, n = 0
+    for (const e of foes) {
+      if ((focus.x - e.x) ** 2 + (focus.y - e.y) ** 2 > 3.2 ** 2) continue
+      x += e.x
+      y += e.y
+      n++
+    }
+    if (n > count) {
+      count = n
+      center = { x: x / n, y: y / n }
+    }
+  }
+  return center
+}
+
+function tacticalTarget(g: ArenaGuardian, foes: ArenaEnemy[], pack?: Point) {
+  const king = foes.find(e => e.role === '王')
+  if (g.role === 'control' && pack) return nearest(pack, foes)[0]
+  if (g.role === 'dps') {
+    const rear = foes.filter(e => e.archetype === 'shaman_lantern' || e.archetype === 'brood_mother' ||
+      e.archetype === 'archer_spirit' || e.archetype === 'laser_obelisk')
+    return nearest(g, rear)[0] ?? king ?? nearest(g, foes)[0]
+  }
+  return king ?? nearest(pack ?? g, foes)[0]
+}
+
 /** 护道人大招释放（全 15 位大能各具独立机制与演出） */
 function castGuardianUltimate(s: ArenaState, g: ArenaGuardian, foes: ArenaEnemy[]) {
   g.energy = 0;
   g.lastCastTick = s.tick;
-  const target = foes.find((e) => e.role === '王') ?? nearest(g, foes)[0];
+  const target = s.raid ? foes.find(e => e.role === '王') ?? nearest(g, foes)[0]
+    : tacticalTarget(g, foes, densePack(foes));
   const p = s.player;
   const buffs = (s.starBuffs ??= {});
 
@@ -705,7 +759,8 @@ export function stepGuardiansAndField(s: ArenaState) {
   for (const e of foes) {
     if (e.raidKind === 'pillar') continue
     if (e.kx || e.ky) {
-      const next = boundedFor(s, { x: e.x + (e.kx ?? 0), y: e.y + (e.ky ?? 0) });
+      const push = { x: e.kx ?? 0, y: e.ky ?? 0 }
+      const next = s.raid ? boundedFor(s, offset(e, push, 1)) : steerAroundPillars(s, e, push, e.radius);
       e.x = next.x;
       e.y = next.y;
       e.kx = (e.kx ?? 0) * 0.78;
@@ -718,7 +773,7 @@ export function stepGuardiansAndField(s: ArenaState) {
   // 2. 元气骑士双层蓝盾脱战自动回复 + 灵泉加成
   if (s.setup.wideArena && (s.blueShieldMax ?? 0) > 0) {
     const onSpring = (s.obstacles ?? []).some((o) => o.kind === 'spring' && distance(p, o) <= o.radius + 0.3);
-    const outOfCombat = s.tick - (s.lastDamageTick ?? -999) >= 420; // 3.5 秒脱战
+    const outOfCombat = s.tick - (s.lastDamageTick ?? -999) >= (s.raid ? 420 : 660); // 锁妖塔脱战 5.5 秒，独立讨伐保留原节奏
     if (outOfCombat && (s.blueShield ?? 0) < (s.blueShieldMax ?? 0)) {
       const rate = (s.blueShieldMax ?? 0) * (onSpring ? 0.375 : 0.25) / 120;
       s.blueShield = Math_min(s.blueShieldMax ?? 0, (s.blueShield ?? 0) + rate);
@@ -872,7 +927,8 @@ export function stepGuardiansAndField(s: ArenaState) {
   }
 
   const meridian = !!squad?.reflections.includes('meridian');
-  const order = s.guardianOrder ?? 'focus';
+  const order = !s.raid && p.hp < p.maxHp * .35 ? 'protect' : s.guardianOrder ?? 'focus';
+  const pack = !s.raid && order === 'focus' ? densePack(foes) : undefined;
   const zishanCdMult = list.some((g) => g.alive && g.id === 'zi_shan' && g.guLevel >= 20) ? 0.82 : 1;
   const dongfangEnergyBoost = list.some((g) => g.alive && g.id === 'dongfang_changfan') ? 1.20 : 1;
   const dongfangGu30 = list.find((g) => g.alive && g.id === 'dongfang_changfan' && g.guLevel >= 30 && !g.firstBurstUsed);
@@ -925,43 +981,69 @@ export function stepGuardiansAndField(s: ArenaState) {
     if (g.cdBasic > 0) g.cdBasic -= haste;
     if (g.cdSkill > 0) g.cdSkill -= haste;
 
-    // AI 站位决策
     const priority = s.raid?.priority
-    const primaryFoe = (priority?.hp && !g.blocksProjectiles ? priority : undefined)
-      ?? foes.find((e) => e.role === '王') ?? nearest(p, foes)[0];
-    let targetPos: Point = point(g);
-
-    // 危险红圈规避（高优先级）
-    const imminent = s.hazards.find((h) => h.end - s.tick <= 48 && distance(g, h.to) <= h.radius + 0.6);
-    if (imminent && g.role !== 'tank') {
-      targetPos = boundedFor(s, offset(g, toward(imminent.to, g), 1.8));
-    } else if (order === 'protect') {
-      const angle = (list.indexOf(g) / list.length) * Math_PI * 2;
-      targetPos = boundedFor(s, { x: p.x + Math_cos(angle) * 1.7, y: p.y + Math_sin(angle) * 1.7 });
-    } else if (g.role === 'tank' && primaryFoe) {
-      // 坦克主动卡在主角与最近威胁之间挡子弹！
-      const dir = toward(p, primaryFoe);
-      targetPos = boundedFor(s, offset(p, dir, Math_min(g.anchorDistance, distance(p, primaryFoe) * 0.55)));
-    } else if ((g.role === 'healer' || g.role === 'support') && primaryFoe) {
-      const away = toward(primaryFoe, p);
-      const side = clockwise(away);
-      const sign = list.indexOf(g) % 2 === 0 ? 1 : -1;
-      targetPos = boundedFor(s, offset(offset(p, away, g.anchorDistance * 0.7), side, sign * 1.3));
-    } else if (primaryFoe) {
-      // 输出/控场保持理想输出射程绕侧翼
-      const toFoe = toward(primaryFoe, g);
-      const ideal = Math_min(g.attackRange * 0.78, g.anchorDistance + 1.2);
-      targetPos = boundedFor(s, offset(primaryFoe, toFoe, ideal));
+    const primaryFoe = s.raid
+      ? (priority?.hp && !g.blocksProjectiles ? priority : undefined) ?? foes.find(e => e.role === '王') ?? nearest(p, foes)[0]
+      : order === 'protect' ? nearest(p, foes)[0] : tacticalTarget(g, foes, pack)
+    let targetPos: Point = point(g)
+    const slot = list.indexOf(g)
+    const sign = slot % 2 ? -1 : 1
+    if (s.raid) {
+      // 危险红圈规避（高优先级）
+      const imminent = s.hazards.find((h) => h.end - s.tick <= 48 && distance(g, h.to) <= h.radius + 0.6);
+      if (imminent && g.role !== 'tank') {
+        targetPos = boundedFor(s, offset(g, toward(imminent.to, g), 1.8));
+      } else if (order === 'protect') {
+        const angle = (list.indexOf(g) / list.length) * Math_PI * 2;
+        targetPos = boundedFor(s, { x: p.x + Math_cos(angle) * 1.7, y: p.y + Math_sin(angle) * 1.7 });
+      } else if (g.role === 'tank' && primaryFoe) {
+        // 坦克主动卡在主角与最近威胁之间挡子弹！
+        const dir = toward(p, primaryFoe);
+        targetPos = boundedFor(s, offset(p, dir, Math_min(g.anchorDistance, distance(p, primaryFoe) * 0.55)));
+      } else if ((g.role === 'healer' || g.role === 'support') && primaryFoe) {
+        const away = toward(primaryFoe, p);
+        const side = clockwise(away);
+        const sign = list.indexOf(g) % 2 === 0 ? 1 : -1;
+        targetPos = boundedFor(s, offset(offset(p, away, g.anchorDistance * 0.7), side, sign * 1.3));
+      } else if (primaryFoe) {
+        // 输出/控场保持理想输出射程绕侧翼
+        const toFoe = toward(primaryFoe, g);
+        const ideal = Math_min(g.attackRange * 0.78, g.anchorDistance + 1.2);
+        targetPos = boundedFor(s, offset(primaryFoe, toFoe, ideal));
+      } else {
+        targetPos = boundedFor(s, offset(p, { x: 1, y: 0 }, g.anchorDistance));
+      }
     } else {
-      targetPos = boundedFor(s, offset(p, { x: 1, y: 0 }, g.anchorDistance));
+      const imminent = s.hazards.find(h => h.end - s.tick <= 72 && distance(g, h.to) <= h.radius + .6)
+      if (imminent && g.role !== 'tank') {
+        targetPos = boundedFor(s, offset(imminent.to, toward(imminent.to, g), imminent.radius + 1))
+      } else if (order === 'protect') {
+        const angle = slot / list.length * Math_PI * 2
+        targetPos = boundedFor(s, offset(p, { x: Math_cos(angle), y: Math_sin(angle) }, 1.7))
+      } else if (primaryFoe) {
+        const front = foes.find(e => e.role === '王') ?? pack ?? primaryFoe
+        const dir = toward(p, front)
+        const side = clockwise(dir)
+        if (g.role === 'tank') {
+          targetPos = offset(front, dir, primaryFoe.role === '王' ? -1.15 : -.35)
+        } else if (g.role === 'healer' || g.role === 'support') {
+          const tank = list.find(m => m.alive && m.role === 'tank')
+          const mid = offset(p, toward(p, tank ?? front), distance(p, tank ?? front) * .55)
+          targetPos = offset(mid, side, sign * (1.6 + .4 * Math_sin(s.tick / 90)))
+        } else if (g.role === 'control') {
+          targetPos = offset(pack ?? primaryFoe, side, sign * Math_min(3.7, g.attackRange * .76))
+        } else {
+          targetPos = offset(offset(primaryFoe, dir, primaryFoe.role === '王' ? .75 : 0), side, sign * Math_min(1.6, g.attackRange * .65))
+        }
+        targetPos = boundedFor(s, targetPos)
+      }
     }
-
     const stepDist = 0.032 * g.speedScale;
     const distToGoal = distance(g, targetPos);
     g.moving = distToGoal > 0.12;
     if (g.moving) {
       const u = toward(g, targetPos);
-      const next = boundedFor(s, offset(g, u, Math_min(stepDist, distToGoal)));
+      const next = s.raid ? boundedFor(s, offset(g, u, Math_min(stepDist, distToGoal))) : steerAroundPillars(s, g, { x: u.x * stepDist, y: u.y * stepDist }, .32);
       g.x = next.x;
       g.y = next.y;
       g.facing = u;

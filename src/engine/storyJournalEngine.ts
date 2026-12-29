@@ -16,12 +16,14 @@ import { makeLog } from '../utils/gameLog';
 export const MILESTONE_BEAT_IDS = [
   'prologue_snow_night',      // 0. 新档雪夜序幕
   'beat_first_meridian',      // 1. 冲开首穴灵海穴（产灵翻倍）
-  'beat_first_tower_win',     // 2. 过第 1 层（初见灵石，可破炼气圆满）
+  'beat_first_tower_win',     // 1-1 初见灵石
   'beat_gear_hall_open',      // 3. 首进藏剑阁（主兵淬锋教学）
-  'beat_tower_two_shenlv',    // 4. 过第 2 层归山（沈律塔前盘查，对应 awakening:climax）
+  'beat_tower_two_shenlv',    // 1-5 沈律初警，旧塔对应 awakening:climax
+  'beat_star_altar_open',     // 1-10 请星台首十连
   'beat_sword_bone_dual',     // 5. 冲开剑骨穴（凝聚第 2 柄飞剑）
-  'beat_tower_three_weapon',  // 6. 过第 3 层（剑冢遗兵二选一）
-  'beat_small_cycle_boss5',   // 7. 通百会小周天或抵第 5 层前（首关妖王前奏）
+  'beat_tower_three_weapon',  // 1-15 剑冢遗兵二选一
+  'beat_heart_demon_open',    // 1-25 心魔初启
+  'beat_small_cycle_boss5',   // 1-50 镇域首胜，旧塔为妖王前奏
   'beat_foundation_cave',     // 8. 筑基首入五方洞府（地底残窍、五行相生与灵田初种）
   'beat_forge_hall_star',     // 9. 首开/首入铸剑炉（武器近满级，炼魄升星破 20 级上限）
   'beat_tower_ten_stele',     // 10. 过第 10 层（镇妖碑震响与拓印扫荡）
@@ -119,11 +121,11 @@ export function isStoryBeatsSkipped(state: Pick<GameState, 'storyJournal'>): boo
   return state.storyJournal?.skipStoryBeats === true;
 }
 
-export function hasSeenMilestoneBeat(state: Pick<GameState, 'storyJournal'>, beatId: MilestoneBeatId): boolean {
+export function hasSeenMilestoneBeat(state: Pick<GameState, 'storyJournal' | 'grandTowerScale'>, beatId: MilestoneBeatId): boolean {
   const journal = state.storyJournal;
   if (journal?.seenBeats?.includes(beatId)) return true;
   if (beatId === 'beat_first_meridian') return !!journal?.seenActs.includes('awakening:intro');
-  if (beatId === 'beat_tower_two_shenlv') return !!journal?.seenActs.includes('awakening:climax');
+  if (beatId === 'beat_tower_two_shenlv' && state.grandTowerScale !== 600) return !!journal?.seenActs.includes('awakening:climax');
   return false;
 }
 

@@ -163,18 +163,20 @@ export function stepChainTransition(s: ArenaState) {
   deployIntrusion(s)
   for (const e of s.enemies) {
     const delay = e.spawnTick
-    e.spawnTick = s.tick
-    e.nextCast += s.tick - delay
-    if (e.abilityCd) e.abilityCd += s.tick - delay
+    const shift = s.tick - (setup.grandStage ? 0 : delay)
+    e.spawnTick += shift
+    e.nextCast += shift
+    if (e.abilityCd) e.abilityCd += shift
     // Keep formation spacing. At an edge, project unsafe portals towards the open half.
     const candidate = boundedFor(s, { x: e.x + s.player.x, y: e.y + s.player.y })
-    const crowded = s.enemies.some(other => other !== e && other.spawnTick === s.tick &&
+    const crowded = s.enemies.some(other => other !== e && other.spawnTick === e.spawnTick &&
       distance(candidate, other) < e.radius + other.radius)
     if (!crowded && distance(candidate, s.player) >= 4) Object.assign(e, candidate)
     else {
       const angle = Math.atan2(-s.player.y, -s.player.x) + (e.id / s.enemies.length - .5) * 2
       Object.assign(e, boundedFor(s, { x: s.player.x + 6 * Math.cos(angle), y: s.player.y + 6 * Math.sin(angle) }))
     }
+    if (e.spawnTick > s.tick) continue
     s.effects.push({ kind: '墨涡', start: s.tick, end: s.tick + 36, from: point(e), to: point(e),
       radius: e.radius + .55, q: false, windup: false })
   }

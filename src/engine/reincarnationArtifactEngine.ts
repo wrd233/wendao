@@ -1,3 +1,4 @@
+import { effectiveDaoTier } from './daoMasteryEngine';
 import { DAO_IDS } from '../data/daoLadder';
 import {
   ARTIFACT_UPGRADE_CRYSTAL_COST, MAX_ARTIFACT_STARS, REINCARNATION_ARTIFACT_MAP,
@@ -74,7 +75,7 @@ export function upgradeReincarnationArtifactPatch(state: GameState, id: Artifact
 }
 
 // 各维度分别交给收益端或战前预算消费，避免把收藏、长生录重复乘入同一通道。
-export function readArtifactAggregateBonuses(state: Collection & Partial<Pick<GameState, 'daoTiers' | 'daoMastery'>>) {
+export function readArtifactAggregateBonuses(state: Collection & Partial<Pick<GameState, 'daoTiers' | 'daoMastery' | 'realmIndex'>>) {
   const owned = state.reincarnationArtifacts?.owned ?? {};
   const value = (id: ArtifactId) => artifactValue(state, id);
   const full = (id: ArtifactId) => owned[id] === MAX_ARTIFACT_STARS;
@@ -83,7 +84,7 @@ export function readArtifactAggregateBonuses(state: Collection & Partial<Pick<Ga
   const collectionBonus = bonds.length * .05;
   const teamBonus = collectionBonus + Math.max(0, count - 1) * value('eternal_chronicle');
   const totalTier = DAO_IDS.reduce((n, id) =>
-    n + Math.max(state.daoTiers?.[id] ?? 0, state.daoMastery?.naturalTier[id] ?? 0), 0);
+    n + effectiveDaoTier(state, id), 0);
   const mirror = value('spring_autumn_mirror') || 1;
   const bell = value('world_bell');
   const seal = value('star_myriad_seal');

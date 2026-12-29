@@ -10,13 +10,13 @@ import type { GuardianId } from './starGuardians';
 import type { SingularityId, SystemId } from '../types/game';
 
 /* ============================================================================
- * 一、开局前 15 分钟首位护道人 3 选 1 冻结常数
+ * 一、请星台首礼与旧塔三选一兼容常数
  * ========================================================================== */
 
-/** 炼气圆满 / 过 1-10 关即刻解锁护道人，三选一领走首位招牌五转护道人 */
+/** 炼气圆满或打通 1-10 解锁请星台，600 关首礼用于常驻十连 */
 export const STARTER_GUARDIAN_UNLOCK_STAGE = 10;
 export const STARTER_GUARDIAN_UNLOCK_REALM = 1; // 炼气圆满
-export const STARTER_GUARDIAN_BONUS_TOKENS = 10; // 首领即赠 10 张请星令直出第 2 位
+export const STARTER_GUARDIAN_BONUS_TOKENS = 10; // 600 关首礼只赠请星令
 
 export const STARTER_GUARDIAN_CHOICE_IDS = ['long_gong', 'wu_yong', 'bo_qing'] as const satisfies readonly GuardianId[];
 export type StarterGuardianChoiceId = (typeof STARTER_GUARDIAN_CHOICE_IDS)[number];
@@ -626,7 +626,7 @@ export const FUTURE_HORIZON_SYSTEMS: readonly FutureHorizonStation[] = [
     unlockStage: 10,
     unlockRealmIndex: 1,
     unlockConditionText: '打通第 1-10 关或破炼气圆满',
-    rewardHook: '免费 3 选 1 领走招牌五转护道人 + 送十连请星令，开启三核割草！',
+    rewardHook: '领 10 张请星令，常驻首十连必得护道人，首位自动入阵。',
     hoardTip: '前期灵石优先强化主兵至 Lv.5，10 分钟即可直破 1-10',
     system: 'talents',
   },

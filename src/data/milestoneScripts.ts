@@ -43,31 +43,49 @@ export const MILESTONE_SCRIPTS: Record<MilestoneBeatId, MilestoneScript> = {
     beats: [
       { text: '丹田微微一震，灵海穴像破冰的泉眼，四周寒气瞬间化作灵流倒灌进来。', pause: 300 },
       { speaker: '老陈', portrait: 'keeper', side: 'left', mood: 'still', text: '吐纳翻了三倍，总算有了点修士的样子。光坐着挨打可不够，往暗门后面走。' },
-      { speaker: '老陈', portrait: 'keeper', side: 'left', mood: 'lamp', text: '锁妖塔底全是低阶妖兽。砍倒第一层，就能捡到你头一批「灵石」。' },
+      { speaker: '老陈', portrait: 'keeper', side: 'left', mood: 'lamp', text: '锁妖塔底全是低阶妖兽。闯过第一关，就能捡到你头一批「灵石」。' },
     ],
     onboarding: {
       mechanic: '初探锁妖塔',
-      firstStep: '进入锁妖塔斩破第 1 层，获取第一批灵石。',
+      firstStep: '进入锁妖塔通关 1-1，获取第一批灵石。',
       payoff: '灵气产速 ×3.25 · 开启灵石来源',
       ctaLabel: '前往锁妖塔',
     },
   },
 
   beat_first_tower_win: {
-    id: 'beat_first_tower_win',
-    title: '首刃见石',
-    subtitle: '锁妖塔捷报 · 炼气圆满在望',
-    mood: 'blade',
+    id: 'beat_first_tower_win', title: '首刃见石', subtitle: '1-1 · 初战', mood: 'blade',
     beats: [
-      { text: '塔底妖影碎散，青石阶上滚落一串温润灵石。你掌心的木剑嗡嗡轻颤。', pause: 300 },
-      { speaker: '老陈', portrait: 'keeper', side: 'left', mood: 'smile', text: '手脚比我想的利索。这点灵气和战绩，刚好够把境界推到「炼气圆满」。' },
-      { speaker: '老陈', portrait: 'keeper', side: 'left', mood: 'lamp', text: '一旦圆满，后山「藏剑阁」就为你敞开——把塔里赚的灵石砸进兵器里，你会明白什么叫脱胎换骨。' },
+      { text: '妖影散去，几粒灵石滚到你脚边。拾起最后一粒时，石缝里又亮起一点微光。' },
+      { speaker: '老陈', portrait: 'keeper', side: 'left', mood: 'lamp', text: '听见了么？塔下的石脉醒了。你回山打坐，它也照样出石。' },
     ],
     onboarding: {
-      mechanic: '破境入圆满 · 开藏剑阁',
-      firstStep: '点山顶「破境印」晋升炼气圆满，随即进藏剑阁花灵石淬锋主兵。',
-      payoff: '解锁藏剑阁 · 强化伤害立涨',
-      ctaLabel: '准备破境',
+      mechanic: '挂机产石', firstStep: '继续推至 1-5，打通第一道石脉。',
+      payoff: '挂机也能攒灵石', ctaLabel: '继续闯关',
+    },
+  },
+
+  beat_star_altar_open: {
+    id: 'beat_star_altar_open', title: '星盘裂隙', subtitle: '1-10 · 藏剑阁与请星台', mood: 'lantern',
+    beats: [
+      { text: '藏剑阁石门开了。门楣上的星盘裂出一道细缝，有人隔着万年风雪，应了一声。' },
+      { speaker: '老陈', portrait: 'keeper', side: 'left', mood: 'lamp', text: '拿这十张请星令去试试。星光落在哪一位肩头，就看你和谁有缘了。' },
+    ],
+    onboarding: {
+      mechanic: '请星台首十连', firstStep: '在请星台领取十张请星令，选定心愿后进行常驻十连。',
+      payoff: '首位护道人自动入阵 · 藏剑阁可淬锋', ctaLabel: '前往请星台',
+    },
+  },
+
+  beat_heart_demon_open: {
+    id: 'beat_heart_demon_open', title: '影中来客', subtitle: '1-25 · 心魔初启', mood: 'rain',
+    beats: [
+      { text: '你收剑入鞘，地上的影子却迟了一步。劫煞沿剑锋倒流，影中人又拔出了剑。' },
+      { speaker: '老陈', portrait: 'keeper', side: 'left', mood: 'still', text: '那是你的心魔。劫池里的东西带得走多少，要看你肯不肯及时收手。' },
+    ],
+    onboarding: {
+      mechanic: '劫煞与心魔', firstStep: '留意劫煞积累。继续连闯争取更多战利品，或主动撤回结算劫池。',
+      payoff: '战败会折损劫池收益', ctaLabel: '查看锁妖塔',
     },
   },
 
@@ -92,19 +110,19 @@ export const MILESTONE_SCRIPTS: Record<MilestoneBeatId, MilestoneScript> = {
   beat_tower_two_shenlv: {
     id: 'beat_tower_two_shenlv',
     title: '塔前盘查',
-    subtitle: '执律司拦路 · 无字册风波',
+    subtitle: '1-5 · 沈律初警',
     mood: 'rain',
     beats: [
-      { text: '刚踏出锁妖塔二层，石阶下横着两杆黑漆封旗。执律司巡察使沈律抖了抖雨衣。', pause: 320 },
-      { speaker: '沈律', portrait: 'ferryman-guest', side: 'left', mood: 'still', text: '炼气散修能从二层活着出来，石碑刚才还跳了半寸。怀里藏着什么旧历脏东西，交出来登记。' },
+      { text: '刚踏出塔门，石阶下横着两杆黑漆封旗。执律司巡察使沈律抖了抖雨衣。', pause: 320 },
+      { speaker: '沈律', portrait: 'ferryman-guest', side: 'left', mood: 'still', text: '炼气散修能闯过第一道封关，石碑刚才还跳了半寸。怀里藏着什么旧历脏东西，交出来登记。' },
       { speaker: '你', portrait: 'traveler', side: 'right', mood: 'lowered', text: '上个月山下收的六百修塔钱，公账只记了二百。沈大人查我前，要不要先核核自家袖口？' },
-      { speaker: '沈律', portrait: 'ferryman-guest', side: 'left', mood: 'sword', text: '好一张利嘴。这笔账我记下了——等你在塔里再撑几层，咱们连人带册子一起算。' },
+      { speaker: '沈律', portrait: 'ferryman-guest', side: 'left', mood: 'sword', text: '好一张利嘴。这笔账我记下了——等你在塔里再过几关，咱们连人带册子一起算。' },
       { speaker: '老陈', portrait: 'keeper', side: 'left', mood: 'lamp', text: '他回去必调人手。趁现在灵气涨得快，快去经脉冲开「剑骨穴」，多凝一柄飞剑压阵。' },
     ],
     onboarding: {
-      mechanic: '经脉双剑质变',
+      mechanic: '挂机灵石翻倍 · 剑骨穴',
       firstStep: '前往气海经脉冲开「剑骨穴」，立刻多凝聚 1 柄飞剑并肩输出。',
-      payoff: '飞剑 +1 · 输出形态肉眼跃迁',
+      payoff: '挂机灵石 ×2 · 飞剑 +1',
       ctaLabel: '去冲剑骨穴',
     },
   },
@@ -116,27 +134,27 @@ export const MILESTONE_SCRIPTS: Record<MilestoneBeatId, MilestoneScript> = {
     mood: 'blade',
     beats: [
       { text: '剑骨穴一声轻响，脊背寒气凝成剑影——第二柄飞剑凭空悬在肩侧，与主兵一左一右交错轻鸣。', pause: 300 },
-      { speaker: '老陈', portrait: 'keeper', side: 'left', mood: 'smile', text: '单剑是防身，双剑才算起势。现在回锁妖塔冲破第 3 层，那一层封着两件截然不同的古兵。' },
+      { speaker: '老陈', portrait: 'keeper', side: 'left', mood: 'smile', text: '单剑是防身，双剑才算起势。现在回锁妖塔冲破 1-15，那一关封着两件截然不同的古兵。' },
     ],
     onboarding: {
-      mechanic: '双剑闯第 3 层',
-      firstStep: '携双剑杀进锁妖塔第 3 层，通关即可自选一件专属机制神兵。',
+      mechanic: '双剑闯 1-15',
+      firstStep: '携双剑杀进锁妖塔 1-15，通关即可自选一件专属机制神兵。',
       payoff: '双剑清怪提速 · 必得机制新兵',
-      ctaLabel: '杀入第 3 层',
+      ctaLabel: '杀入 1-15',
     },
   },
 
   beat_tower_three_weapon: {
     id: 'beat_tower_three_weapon',
     title: '剑冢择锋',
-    subtitle: '第 3 层首破 · 兵刃分化',
+    subtitle: '1-15 首破 · 兵刃分化',
     mood: 'blade',
     beats: [
-      { text: '第三层石匣崩开，两件带不同器性的古兵浮在眼前——一轻灵连斩，一重锋破定。', pause: 300 },
+      { text: '剑冢石匣崩开，两件带不同器性的古兵浮在眼前——一轻灵连斩，一重锋破定。', pause: 300 },
       { speaker: '铸剑师', portrait: 'liu-tingchao', side: 'left', mood: 'sword', text: '兵器不是冷冰冰的数字，选趁手的换上，再花灵石把淬锋顶到 Lv.5 质变，你就能听见剑鸣变了调。' },
     ],
     onboarding: {
-      mechanic: '新兵换装与 Lv.5 质变',
+      mechanic: '机制神兵二选一与 Lv.5 质变',
       firstStep: '在藏剑阁对比换上刚得的新兵，并把它淬锋到 Lv.5 迎来首轮大爆发。',
       payoff: '全新机制手感 · Lv.5 伤害 ×2.0',
       ctaLabel: '回阁换兵淬锋',
@@ -144,20 +162,14 @@ export const MILESTONE_SCRIPTS: Record<MilestoneBeatId, MilestoneScript> = {
   },
 
   beat_small_cycle_boss5: {
-    id: 'beat_small_cycle_boss5',
-    title: '小周天成 · 妖王压境',
-    subtitle: '筑基前最后一关 · 第 5 层镇关首领',
-    mood: 'rain',
+    id: 'beat_small_cycle_boss5', title: '鳞尽雷生', subtitle: '1-50 · 镇域妖王', mood: 'rain',
     beats: [
-      { text: '吐纳、剑心、神识三脉在头顶百会交汇，灵流首尾相连成圆——小周天已通，塔底五层却传来沉闷兽吼。', pause: 320 },
-      { speaker: '老陈', portrait: 'keeper', side: 'left', mood: 'still', text: '小周天一通，灵气和剑威都迈了大台阶。前面第 5 层守着头一尊镇关妖王。' },
-      { speaker: '老陈', portrait: 'keeper', side: 'left', mood: 'lamp', text: '红圈快合拢时闪避，白光一闪就格挡。砍翻它，九雷一过，你便正式踏入筑基！' },
+      { text: '玄鳞妖蟒最后一片鳞甲碎在脚下。塔顶裂开一道白光，雷声顺着脊骨滚进丹田。' },
+      { speaker: '老陈', portrait: 'keeper', side: 'left', mood: 'lamp', text: '妖蟒没守住这道关，天雷可不会让路。运起小周天，把这口气接稳了。' },
     ],
     onboarding: {
-      mechanic: '首关妖王与筑基门槛',
-      firstStep: '直闯第 5 层击败妖王，凑齐灵气与灵石后渡雷劫突破筑基。',
-      payoff: '小周天全产 ×1.6 · 击败妖王开筑基',
-      ctaLabel: '挑战第 5 层妖王',
+      mechanic: '镇域首胜 · 筑基', firstStep: '回山查看破境印，备齐灵气与灵石后渡九雷。',
+      payoff: '筑基开启五方洞府', ctaLabel: '查看破境',
     },
   },
 
@@ -242,7 +254,7 @@ export const MILESTONE_SCRIPTS: Record<MilestoneBeatId, MilestoneScript> = {
     beats: [
       { text: '金丹落成，丹田神识骤宽。洞府攒下的药草终于等来真正的去处——地火炉盖嗡然弹开。', pause: 320 },
       { speaker: '芷药', portrait: 'zhiyao', side: 'left', mood: 'lamp', text: '生啃灵草太糟践东西了。进了地火炉，同样的青灵草炼成上品丹，药效和战力增益直接翻三倍。' },
-      { speaker: '芷药', portrait: 'zhiyao', side: 'left', mood: 'smile', text: '盯紧进度条的金色区间，拿神识亲手「压炉」必出上品；往后锁妖塔 25 层以上的毒火域，也会开始长出罕见野生药材。' },
+      { speaker: '芷药', portrait: 'zhiyao', side: 'left', mood: 'smile', text: '盯紧进度条的金色区间，拿神识亲手「压炉」必出上品；往后锁妖塔深处的毒火域，也会开始长出罕见野生药材。' },
     ],
     onboarding: {
       mechanic: '控火压炉与战备丹',
@@ -350,7 +362,7 @@ export const MILESTONE_SCRIPTS: Record<MilestoneBeatId, MilestoneScript> = {
     onboarding: {
       mechanic: '九霄飞升与仙源',
       firstStep: '选定纪元传承，备齐护法后点【引九霄仙劫】飞升太初真仙。',
-      payoff: '解锁仙源天赋与无尽深渊（101 层+）',
+      payoff: '解锁仙源天赋与无尽深渊',
       ctaLabel: '叩响仙门',
     },
   },

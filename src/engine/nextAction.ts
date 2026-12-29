@@ -88,6 +88,14 @@ const SIDE_SYSTEM: Record<Side['metric'], SystemId> = {
 };
 /** Mirrors the real quest-scroll predicates; not a probe of the DOM or a restriction on the settlement engine. */
 export function sideVisibleInScroll(state: GameState, side: Side) {
+  if (state.grandTowerScale === 600) {
+    const minRealm: Record<Side['metric'], number> = {
+      meridians: 2, qingming: 2, jiuyou: 3, curios: 3, masters: 3, fires: 4, recipes: 4,
+      journeys: 5, constellations: 5, disciples: 6, veins: 6, depth: 11,
+    };
+    return state.realmIndex >= minRealm[side.metric] && state.unlockedSystems.includes(SIDE_SYSTEM[side.metric]) &&
+      (side.metric !== 'depth' || state.bestTowerWave >= 600);
+  }
   return state.unlockedSystems.includes(SIDE_SYSTEM[side.metric]) &&
     (side.metric !== 'depth' || checkpointUnlocked(ABYSS_START, state.bestTowerWave) || side.current >= ABYSS_START);
 }
@@ -131,8 +139,8 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
       return action(target, 'continue', 'pending-ritual');
     if (!REALMS[state.realmIndex + 1]) {
       if (state.immortalRank >= 5) return action(target, 'complete', 'immortal-complete', progress(state.immortalRank, 5));
-      const p = progress(state.abyssBestWave, rankGateWave(state.immortalRank + 1));
-      const way = p.gap ? { system: 'combat' as const, anchor: checkpointUnlocked(ABYSS_START, state.bestTowerWave) ? 'abyss-enter' : 'tower-enter' } : cultivationRoute(state, cave);
+      const p = progress(state.abyssBestWave, rankGateWave(state.immortalRank + 1, state));
+      const way = p.gap ? { system: 'combat' as const, anchor: state.grandTowerScale !== 600 && checkpointUnlocked(ABYSS_START, state.bestTowerWave) ? 'abyss-enter' : 'tower-enter' } : cultivationRoute(state, cave);
       return action(target, p.gap ? 'locate' : 'ready', 'immortal-rank', p, way);
     }
     const goal = cultivationGoal(state, cave.totalQiPerSec, cave);
@@ -296,6 +304,8 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
         : chain.id === 'cave_first_generation' ? 'first_generation' : 'plant_herb';
       return { ...action({ kind: 'goal', id }, 'locate', anchor === 'tower-imprint' ? 'needs-imprint' : 'goal-progress', null, way), chain };
     }
+    if (system === 'combat' && state.grandTowerScale === 600 && state.bestTowerWave > 0)
+      return { ...action({ kind: 'system', id: 'combat' }, 'continue', 'goal-progress', null, way), chain };
     const skill = system === 'gear' ? 'gear' : system === 'combat' ? 'tower' : chain.id === 'meditate_first' ? 'meditate' : 'meridian';
     const reason = skill === 'gear' ? anchor === 'gear-enhance' ? 'enhance-gear' : 'compare-gear' :
       skill === 'tower' ? 'try-tower' : skill === 'meditate' ? 'first-breath' : anchor === 'dantian' ? 'gather-for-node' : 'open-node';

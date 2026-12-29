@@ -118,7 +118,9 @@ export function onboardingProgress(state: GameState, events: OnboardingEvents = 
   const handEntry = !!events.towerAttempt || state.towerInk.bouts > 0 || manualFloor > 0;
   const learning = !state.reincarnationCount && !state.ascensionCount &&
     (events.firstOpening || state.realmIndex < 2) && !state.storyBossVictories.length;
-  const towerKnown = handEntry || !!comparison?.retriedTower || !learning && state.bestTowerWave > 0;
+  const chainCleared = state.grandTowerScale === 600 &&
+    (state.bestTowerWave > 0 || manualFloor > 0 || state.towerManualFirstClears.length > 0);
+  const towerKnown = chainCleared || handEntry || !!comparison?.retriedTower || !learning && state.bestTowerWave > 0;
   // A player may learn a node and willingly fight on passive qi. Stop asking for
   // an earlier gesture; never turn this route preference into a meditation receipt.
   const bypassBreath = nodeOpen && (manualFloor > 0 || state.towerInk.bouts > 0 || !!events.towerAttempt);
@@ -156,6 +158,7 @@ export function onboardingProgress(state: GameState, events: OnboardingEvents = 
       next = firstEnhancement(state, events) ?? step('tower', 'retry-tower', 'combat', 'tower-enter', acquired);
     } else if (!decision && candidate) next = compare('compare-gear', candidate);
   }
+  if (chainCleared && next?.skill === 'tower') next = null;
   let blocked: InvitationBlock | null = muted ?? (events.pendingConfirmation ? 'confirmation' :
     !practiced && (!breathQuiet || !nodeOpen || !towerKnown || !decision?.retriedTower) ? 'opening-incomplete' :
     !events.returnedHome || !decision?.retriedTower ? 'not-home' : !state.unlockedSystems.includes('cave') ? 'cave-locked' : null);

@@ -17,7 +17,7 @@ import { getEffectiveCapsWithDao } from '../engine/realmCapEngine';
 import { evaluateReincarnationGate } from '../engine/reincarnationArtifactEngine';
 import { materialRates } from '../engine/resourceDisclosure';
 import { createInitialState, parseSave, serializeSave } from '../engine/saveEngine';
-import { canClaimStarterGuardian } from '../engine/starGuardians/engine';
+import { canClaimStarterGuardian, canClaimFirstStarCallGift, claimFirstStarCallGiftPatch, performStarCall } from '../engine/starGuardians/engine';
 import { makeWorldBossSetup } from '../engine/towerFusion';
 import { mortalBarrier } from '../engine/towerInk/mortalBarrier';
 import {
@@ -72,27 +72,32 @@ describe('V11 三路合拢全链路集成测试（Codex A + Codex B + Antigravit
     });
   });
 
-  it('开局 10 分钟首发护道人 3 选 1：过 1-10 解锁、领走武庸 +10 请星令且 V21 存档幂等', () => {
+  it('开局 10 分钟过 1-10 赠令实抽首位护道人且 V21 存档幂等', () => {
     expect(canClaimStarterGuardian(useWorldStore.getState())).toBe(false);
 
     useWorldStore.setState({ bestTowerWave: 10 });
-    expect(canClaimStarterGuardian(useWorldStore.getState())).toBe(true);
+    expect(canClaimStarterGuardian(useWorldStore.getState())).toBe(false);
+    expect(canClaimFirstStarCallGift(useWorldStore.getState())).toBe(true);
 
     const beforeTokens = useWorldStore.getState().immortalSeekTokens;
-    expect(useWorldStore.getState().claimStarterGuardian('wu_yong')).toBe(true);
+    useWorldStore.setState(claimFirstStarCallGiftPatch(useWorldStore.getState())!);
 
     const after = useWorldStore.getState();
     expect(after.starterGuardianPicked).toBe(true);
-    expect(after.starGuardians?.owned.wu_yong).toBeTruthy();
-    expect(after.starGuardians?.activeSquad).toContain('wu_yong');
+    expect(after.starGuardians?.owned).toEqual({});
+    expect(after.starGuardians?.activeSquad).toEqual([]);
     expect(after.immortalSeekTokens).toBe(beforeTokens + 10);
-    expect(after.unlockedSystems).toContain('talents');
+    expect(claimFirstStarCallGiftPatch(after)).toBeNull();
 
     // 幂等防重领 + V21 存档往返保留
     expect(useWorldStore.getState().claimStarterGuardian('long_gong')).toBe(false);
     const restored = parseSave(serializeSave(after))!;
     expect(restored.starterGuardianPicked).toBe(true);
-    expect(restored.starGuardians?.owned.wu_yong).toBeTruthy();
+    expect(restored.starGuardians?.starterGiftClaimed).toBe(true);
+    const calls = useWorldStore.getState().performStarCall('standard', 10);
+    const first = calls.find(call => call.kind === 'guardian');
+    expect(first).toBeDefined();
+    expect(useWorldStore.getState().starGuardians?.activeSquad[0]).toBe(first!.guardianId);
   });
 
   it('世界 BOSS 实机战斗引擎 → Canvas 渲染器 → 局外结算/扫荡/魂晶商店 → 四印轮回 → 太古神器 3 选 1 与升星', () => {
@@ -224,7 +229,7 @@ describe('V11 三路合拢全链路集成测试（Codex A + Codex B + Antigravit
     const formatted = formatCapOverrideCopy(caps.lines.weapon, caps.realm.realmName);
 
     // 不出现重复的「金丹大道 金丹大道」或重复破限词
-    expect(formatted.formula).toBe('金丹大道 Lv.100 + 剑道大宗师破限 +42 = Lv.142');
+    expect(formatted.formula).toBe('金丹大道 Lv.100 + 剑道宗师破限 +28 = Lv.128');
     expect(formatted.formula.indexOf('金丹大道')).toBe(formatted.formula.lastIndexOf('金丹大道'));
 
     const stations = readFutureHorizonStations(state, 3);
@@ -256,7 +261,9 @@ describe('V11 三路合拢全链路集成测试（Codex A + Codex B + Antigravit
       saveEpoch: 1,
       saveStatus: 'ready',
     });
-    expect(useWorldStore.getState().claimStarterGuardian('wu_yong')).toBe(true);
+    useWorldStore.setState(claimFirstStarCallGiftPatch(useWorldStore.getState())!);
+    useWorldStore.setState(performStarCall(useWorldStore.getState(), 'standard', 10, () => .99)!.nextState);
+    expect(useWorldStore.getState().starGuardians?.activeSquad).toHaveLength(1);
     useWorldStore.setState({ bestTowerWave: 0 });
     const started = useWorldStore.getState().beginGrandChain({ form: 'sword', stance: 'A', auto: true }, 1);
     expect(started).toBeTruthy();
@@ -272,7 +279,7 @@ describe('V11 三路合拢全链路集成测试（Codex A + Codex B + Antigravit
     expect(out!.highestStage).toBe(6);
     expect(out!.nextSetup?.floor).toBe(7);
     expect(useWorldStore.getState().bestTowerWave).toBe(6);
-    expect((useWorldStore.getState().daoMastery?.exp.gear_soul ?? 0) - beforeSwordExp).toBe(32 * 6);
+    expect((useWorldStore.getState().daoMastery?.exp.gear_soul ?? 0) - beforeSwordExp).toBe(12 * 6);
     expect((useWorldStore.getState().daoMastery?.exp.talent_sovereign ?? 0) - beforeHeartExp).toBe(12 * 6);
   });
 

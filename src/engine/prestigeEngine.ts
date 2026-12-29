@@ -13,6 +13,7 @@ import { hyperbolic } from './mathCurves';
 import { activeRelicInscription } from './phantomEngine';
 import { availableDaoProofs, daoProofName, unlockCarriedProof } from './daoInheritanceEngine';
 import { DESTINIES, DESTINY_MAP } from '../data/destinies';
+import { daoMasteryDetail } from './daoMasteryEngine';
 import { DAO_IDS } from '../data/daoLadder';
 import { grandDomainIndex, grandMinorStage } from '../data/grandTower';
 import { STAGES_PER_DOMAIN } from '../data/grandTowerContract';
@@ -191,7 +192,7 @@ export function resetMortalLife(state: GameState, base: GameState, trialId: stri
     [K_sectRts]: { ...state[K_sectRts], [K_firstClearedVeins]: [] },
     ...legacy, [K_lives]: nextLives(state),
     ...playerLoopRebirthPatch(state, random),
-    ...(state.daoMastery && { awakenedSingularities: DAO_IDS.filter(id => (state.daoMastery?.naturalTier[id] ?? 0) >= 4) }),
+    ...(state.daoMastery && { awakenedSingularities: DAO_IDS.filter(id => daoMasteryDetail({ ...base, daoMastery: state.daoMastery }, id).cappedNaturalTier >= 4) }),
     ...traits, [K_relicSpiritExp]: { ...base[K_relicSpiritExp], ...traits[K_relicSpiritExp] },
     ...startingEquipment({ ...base, [K_realmIndex]: base[K_realmIndex], [K_trials]: trials }, [...inheritedRelicIds, ...base[K_equippedRelics]]),
     [K_ownedRelics]: [...new Set([...base[K_ownedRelics], ...inheritedRelicIds])],

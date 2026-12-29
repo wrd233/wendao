@@ -54,7 +54,7 @@ it.each([20, 200])('真实付费批量越过 Lv.%i，原件可往返，余额不
   const result = applyGrowth(s, cmd);
   if (!result.ok) throw Error(result.reason);
   expect(result.patch.spiritStones).toBe(s.spiritStones - trainingPrice24('enhance', before + 1).stones);
-  expect(result.patch.daoMastery?.exp.gear_soul).toBe(48);
+  expect(result.patch.daoMastery?.exp.gear_soul).toBe(16);
   expect(enhanceMultiplierFor(before + 1)).toBeGreaterThan(enhanceMultiplierFor(before));
   const loaded = parseSave(serializeSave({ ...s, ...result.patch }));
   expect(loaded?.relicLifetime?.items[0].enhance).toBe(before + 1);

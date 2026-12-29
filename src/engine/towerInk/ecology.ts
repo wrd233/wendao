@@ -9,7 +9,8 @@ import { heartDemonTierFor, grandStageHpBudget } from '../../data/grandTowerCont
 import { stepIntruder } from './demonIntrusion';
 import type { InkSetup } from '../towerFusion';
 import { active, arenaHalfX, arenaHalfY, boundedFor, clamp, clockwise, distance, offset, point, toward } from './geometry';
-import { cue, gainCharge, record, sealStrike } from './exchange';
+import { steerAroundPillars } from './guardians';
+import { cue, gainCharge, record, takeHit, impact } from './exchange';
 import type { ArenaEnemy, ArenaState, EnemyLink, Point, SpriteEcho } from './types';
 
 export const PORTAL_TELEGRAPH_TICKS = 84; // 0.7 秒地面墨涡预警后落怪，绝不糊脸
@@ -91,6 +92,74 @@ function entryCoordinate(
   return { x: Math_cos(angle) * rx, y: Math_sin(angle) * ry };
 }
 
+function grandWaves(setup: InkSetup, ref: NonNullable<InkSetup['grandStage']>, grand: ReturnType<typeof grandEcologyFor>) {
+  let seed = setup.eventSeed ?? ref.stage
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
+  const { count, arch } = grand
+  const { role, stage } = ref
+  const waves = role === 'blitz' && count >= 30 ? 3 : 2
+  const elites = role === 'elite' ? count - 12 : 0
+  const enemies: ArenaEnemy[] = []
+  const variants = ['妖狼奔袭', '母巢虫海', '赤炎连爆潮', '影刺袭阵']
+  const variant = (seed >>> 0) % (stage >= 22 ? 4 : stage >= 12 ? 3 : 2)
+  const title = role === 'anomaly' ? variants[variant] : role === 'formation' ? '玄甲推阵' :
+    role === 'elite' ? '精英·' + grand.title : '蛊狼奔潮'
+  const angle = random() * Math.PI * 2
+  // 同一波的盾卫先行，后列跟进。其余关型轮换扇区，种子只决定本关的编队与落点。
+  function typeAt(i: number, slot: number, elite: boolean): EnemyArchetypeId {
+    if (elite) return arch
+    if (role === 'formation') {
+      if (slot < 3) return 'shield_guard'
+      if (slot === 3 && stage >= 22) return 'shaman_lantern'
+      if (slot === 4 && stage >= 12) return 'bomber_spider'
+      if (slot === 5 && stage >= 22 && ref.domain === 1) return 'blink_assassin'
+      if (slot === 6 && ref.domain > 1) return grand.theme.formation
+      if (stage >= 6) return 'archer_spirit'
+    }
+    if (role === 'anomaly') {
+      if (variant === 1) return slot === 0 ? 'brood_mother' : 'swarm_mite'
+      if (variant === 2 && slot % 2 === 0) return 'bomber_spider'
+      if (variant === 3 && slot % 3 === 0) return 'blink_assassin'
+      if (variant === 0 && slot % 3) return 'wolf_stalker'
+    }
+    if (stage >= 6 && slot === 2) return 'archer_spirit'
+    if (stage >= 12 && (slot === 4 || (slot > 7 && random() < .08))) return 'bomber_spider'
+    if (stage >= 22 && role === 'elite' && slot === 3) return 'shaman_lantern'
+    return slot < 2 ? (i % 2 ? 'wolf_stalker' : 'swarm_mite') : random() < .6 ? 'swarm_mite' : 'wolf_stalker'
+  }
+  let weight = 0
+  for (let i = 0; i < count; i++) {
+    const w = Math.floor(i * waves / count)
+    const start = Math.ceil(w * count / waves)
+    const size = Math.ceil((w + 1) * count / waves) - start
+    const slot = i - start
+    const elite = slot === 0 && w < elites
+    const archetype = typeAt(i, slot, elite)
+    const cfg = ENEMY_ARCHETYPES[archetype]
+    const yaw = angle + (slot + random() * .72) * Math.PI * 2 / size + w * 1.3
+    const radius = 7.2 + random() * 1.8
+    const side = w ? -1 : 1
+    const pos = role === 'formation'
+      ? { x: side * ((slot < 3 ? 6.9 : 9.2) + random() * .5), y: (slot < 3 ? slot - 1 : slot - 4.5) * 1.85 }
+      : { x: radius * 1.16 * Math.cos(yaw), y: radius * Math.sin(yaw) }
+    const spawnTick = w * (setup.artifacts?.old && setup.artifacts.swordRadius ? PORTAL_TELEGRAPH_TICKS : 350)
+    const poise = elite ? Math.max(10, cfg.poise) : role === 'blitz' ? 1 : cfg.poise
+    const share = elite ? 8 : cfg.hpWeight
+    weight += share
+    enemies.push({ ...pos, id: i + 1, name: elite ? title : cfg.name, archetype,
+      role: cfg.role, radius: cfg.radius * (elite ? 1.25 : 1), visualScale: cfg.visualScale * (elite ? 1.4 : 1),
+      hp: share, maxHp: share, poise, maxPoise: poise, openUntil: 0, spawnTick, wave: w + 1,
+      markUntil: 0, venomUntil: 0, sequence: 0, nextCast: spawnTick + 120,
+      abilityCd: spawnTick + (elite ? 70 : 120 + slot * 12), facing: pos.x > 0 ? -1 : 1 })
+  }
+  let assigned = 0
+  for (const e of enemies) {
+    e.hp = e.maxHp = e.id === count ? setup.enemy.hp - assigned : setup.enemy.hp * (e.hp / weight)
+    assigned += e.hp
+  }
+  return { enemies, waves, themeTitle: title, themeSubtitle: ENEMY_ARCHETYPES[arch].hint }
+}
+
 /** 锁妖塔 2.0 空间波次导演：20~35 秒一关，3~4 波递进 + 精英机制穿插，外圈传送门分流刷新 */
 export function deployEcologyEncounter(setup: InkSetup): {
   enemies: ArenaEnemy[];
@@ -101,28 +170,7 @@ export function deployEcologyEncounter(setup: InkSetup): {
   const floor = setup.floor;
   const ref = setup.grandStage;
   const grand = ref && grandEcologyFor(ref);
-  if (grand && ref && grand.count) {
-    const { arch, title, count } = grand
-    const cfg = ENEMY_ARCHETYPES[arch]
-    const enemies: ArenaEnemy[] = []
-    const health = setup.enemy.hp / count
-    let assigned = 0
-    for (let i = 0; i < count; i++) {
-      const elite = ref.role === 'elite'
-      const formation = ref.role === 'formation'
-      const angle = 2 * Math.PI * i / count
-      const pos = formation ? { x: 6.4 + Math.abs(i - 2) * .5, y: (i - 2) * 1.8 }
-        : { x: 5.8 * Math.cos(angle), y: 5 * Math.sin(angle) }
-      const hp = i === count - 1 ? setup.enemy.hp - assigned : health
-      assigned += hp
-      const poise = elite ? Math.max(8, cfg.poise) : ref.role === 'blitz' ? 1 : cfg.poise
-      enemies.push({ ...pos, id: i + 1, name: elite ? '精英·' + title : title, archetype: arch,
-        role: cfg.role, radius: cfg.radius * (elite ? 1.25 : 1), visualScale: cfg.visualScale * (elite ? 1.4 : 1),
-        hp, maxHp: hp, poise, maxPoise: poise, openUntil: 0, spawnTick: 0, wave: 1,
-        markUntil: 0, venomUntil: 0, sequence: 0, nextCast: 120, abilityCd: 96 + i * 8, facing: -1 })
-    }
-    return { enemies, waves: 1, themeTitle: title, themeSubtitle: cfg.hint }
-  }
+  if (grand && ref && grand.count) return grandWaves(setup, ref, grand)
   if (setup.enemy.boss || grand) {
     const spec = grand?.spec ?? bossSpecForFloor(floor);
     const poise = ref?.isHardWall ? 32 : floor === 5 ? 10 : floor % 50 === 0 ? 22 : 14;
@@ -244,37 +292,62 @@ function detonateBomber(s: ArenaState, bomber: ArenaEnemy) {
   record(s, '爆蛊', `${bomber.name} 剧烈自爆！`, { source: bomber.id }, bomber);
   s.hitstopTicks = Math_max(s.hitstopTicks ?? 0, 2);
 
-  // 对主角生成瞬时落地红圈（仅在主角未躲开时生效）
-  if (distance(s.player, bomber) <= radius - 0.15) {
-    s.hazards.push({
-      source: bomber.id,
-      shape: 'circle',
-      start: s.tick - 1,
-      end: s.tick + 1,
-      from: point(bomber),
-      to: point(bomber),
-      radius: radius - 0.15,
-      white: false,
-      damage: s.setup.enemy.attack * 0.42,
-      sequence: ++bomber.sequence,
-      name: '赤炎爆蛊',
-    });
+  // 自爆读条结束才伤玩家；抢先斩杀仍可引爆周围怪群。
+  if (bomber.hp > 0 && distance(s.player, bomber) <= radius) {
+    takeHit(s, bomber, '赤炎爆蛊', s.setup.enemy.attack * .55)
   }
+  bomber.hp = 0
 
   // 友军误伤：炸伤并破定附近其他妖兽！
   for (const other of active(s)) {
     if (other === bomber || other.hp <= 0) continue;
     if (distance(bomber, other) <= radius + 0.45) {
-      const blastDmg = Math_max(s.config.attack * 1.4, other.maxHp * 0.22);
-      const pct = (blastDmg / Math_max(1, s.config.attack)) * 100;
-      sealStrike(s, other, '爆蛊反噬', pct, 3.0);
+      const blastDmg = Math_max(s.config.attack * 1.4, other.maxHp * (other.archetype === 'bomber_spider' ? 1.1 : other.role === '王' ? .025 : .65));
+      impact(s, other, '爆蛊反噬', 0, 3, { absolute: blastDmg, derived: true });
     }
   }
+}
+
+// 只随本关妖王保存，不进入存档。鳞卫击杀由死亡事件结算一次。
+type King = ArenaEnemy & { scalesUntil?: number; summonAt?: number }
+
+function summonScaleGuard(s: ArenaState, boss: King) {
+  if ((boss.summonAt ?? 0) > s.tick) return
+  const count = 4 + (s.floor.domain + boss.sequence) % 3
+  boss.summonAt = s.tick + 960
+  boss.scalesUntil = s.tick + 600
+  // 重甲冲锋型妖王的鳞卫更耐打。
+  const hp = boss.maxHp * (boss.bossId && TOWER_BOSS_MAP[boss.bossId].signature === 'iron_charge' ? .018 : .012)
+  for (let i = 0; i < count; i++) {
+    const yaw = i * Math.PI * 2 / count
+    const pos = boundedFor(s, offset(boss, { x: Math_cos(yaw), y: Math_sin(yaw) }, 1.9))
+    const guard: ArenaEnemy & { scaleGuard: true } = {
+      ...pos, scaleGuard: true, id: s.enemies.length + 1, role: '追', archetype: 'swarm_mite', name: '毒瘴鳞卫',
+      radius: .25, visualScale: .8, hp, maxHp: hp, poise: 1, maxPoise: 1, openUntil: 0, spawnTick: s.tick + 24,
+      wave: 1, venomUntil: 0, markUntil: 0, nextCast: s.tick + 140, sequence: 0, summoned: true }
+    s.enemies.push(guard)
+  }
+  cue(s, '护', boss, boss, 2.5, 60)
+  record(s, '鳞甲', '斩杀鳞卫，反震鳞甲并回怒', { source: boss.id }, boss)
 }
 
 /** 敌人死亡瞬间的生态触发（赤炎爆蛊蛛临死引爆、莲灯巫祝倒地回怒） */
 export function onEcologyEnemyDefeated(s: ArenaState, foe: ArenaEnemy) {
   if (!s.setup.ecologyV2) return;
+  if (s.setup.grandStage?.isDomainBoss && 'scaleGuard' in foe) {
+    const boss: King = s.enemies[0]
+    if (boss.hp) {
+      gainCharge(s, 9)
+      if (boss.scalesUntil && boss.scalesUntil > s.tick) boss.scalesUntil = Math_max(s.tick + 1, boss.scalesUntil - 150)
+      impact(s, boss, '鳞甲反噬', 0, 2, { absolute: boss.maxHp * .005, derived: true, trueDamage: true })
+    }
+  }
+  if (foe.role === '王' && s.setup.grandStage?.isDomainBoss && !foe.intrusion) {
+    for (const guard of s.enemies) if ('scaleGuard' in guard && guard.hp > 0) {
+      guard.hp = 0
+      guard.escaped = true
+    }
+  }
   if (foe.archetype === 'bomber_spider') {
     detonateBomber(s, foe);
   } else if (foe.archetype === 'shaman_lantern') {
@@ -361,16 +434,17 @@ function stepBossSignature(s: ArenaState, boss: ArenaEnemy, speed: number) {
   if (!boss.bossId || (boss.stunUntil ?? 0) > s.tick) return;
   const spec = TOWER_BOSS_MAP[boss.bossId];
   if (!spec) return;
-  const enraged = boss.hp <= boss.maxHp * 0.5;
+  const mini = s.setup.grandStage?.isMiniBoss
+  const enraged = !mini && boss.hp <= boss.maxHp * 0.5;
 
   if (s.tick < (boss.abilityCd ?? 240)) return;
-  boss.abilityCd = s.tick + Math_round((enraged ? 300 : 420) / Math_max(0.6, speed));
+  boss.abilityCd = s.tick + Math_round((mini ? 560 : enraged ? 300 : 420) / Math_max(0.6, speed));
   boss.lastCastTick = s.tick;
 
   const p = s.player;
   const baseYaw = Math_atan2(p.y - boss.y, p.x - boss.x);
   const boltSpeed = (enraged ? 0.072 : 0.058) * speed;
-  const boltDmg = castDamage(s, boss) * (enraged ? 0.32 : 0.25);
+  const boltDmg = castDamage(s, boss) * (mini ? .13 : enraged ? .32 : .25);
 
   switch (spec.signature) {
     case 'venom_ambush': {
@@ -394,14 +468,14 @@ function stepBossSignature(s: ArenaState, boss: ArenaEnemy, speed: number) {
       s.hazards.push({
         source: boss.id, shape: 'circle', start: s.tick, end: s.tick + 54,
         from: point(boss), to: point(boss), radius: enraged ? 2.6 : 2.1,
-        white: false, damage: castDamage(s, boss) * 0.72, sequence: ++boss.sequence, name: '虎跃震地',
+        white: false, damage: castDamage(s, boss) * (mini ? .38 : .72), sequence: ++boss.sequence, name: '虎跃震地',
       });
       break;
     }
     case 'iron_charge': {
       const dir = toward(boss, p);
       boss.chargeDir = dir;
-      boss.chargeUntil = s.tick + 56;
+      boss.chargeUntil = s.tick + (mini ? 34 : 56);
       record(s, '狂冲', `${boss.name} 低头冲锋！可引向石柱撞晕`, { source: boss.id }, boss);
       break;
     }
@@ -506,6 +580,12 @@ export function stepEcologyEnemies(s: ArenaState) {
     if (e.openUntil && e.openUntil <= s.tick) {
       e.poise = e.maxPoise;
       e.openUntil = 0;
+      if (s.setup.grandStage?.isHardWall && e.role === '王' && !e.intrusion) {
+        e.chargeDir = toward(e, p)
+        e.chargeUntil = s.tick + 48
+        e.nextCast = s.tick + 96
+        record(s, '重铸', '重铸护甲 · 引向石柱打断反扑', { source: e.id }, e)
+      }
     }
     if (e.treasure || e.intrusion === 'crimson_goblin' || e.intrusion === 'light_pouch') {
       stepIntruder(s, e, speed)
@@ -519,15 +599,15 @@ export function stepEcologyEnemies(s: ArenaState) {
     if ((e.stunUntil ?? 0) > s.tick) continue;
 
     // 冲锋中的重锤巨兽/妖王
-    if (stepJuggernautCharge(s, e)) continue;
+    if (!e.hp) continue
+    if (e.archetype !== 'wolf_stalker' && stepJuggernautCharge(s, e)) continue;
 
     // 自爆蛊蛛引爆倒计时
     if (e.archetype === 'bomber_spider' && e.fuseUntil) {
       if (s.tick >= e.fuseUntil) {
-        e.hp = 0;
         detonateBomber(s, e);
-        continue;
       }
+      continue;
     }
 
     const timeSlow = ((s.starBuffs?.hongTimeUntil ?? 0) > s.tick || (s.starBuffs?.baiFrostUntil ?? 0) > s.tick || (e.slowUntil ?? 0) > s.tick) ? 0.28 : 1;
@@ -545,7 +625,12 @@ export function stepEcologyEnemies(s: ArenaState) {
         e.x = next.x;
         e.y = next.y;
       }
-      if (!s.setup.grandStage?.isMiniBoss) stepBossSignature(s, e, effSpeed);
+      if (s.setup.grandStage?.isHardWall && e.openUntil > s.tick) continue
+      if (s.setup.grandStage?.isDomainBoss && e.hp <= e.maxHp / 2) {
+        s.tally.enraged = true
+        summonScaleGuard(s, e)
+      }
+      stepBossSignature(s, e, effSpeed);
       if (s.tick >= e.nextCast) {
         triggerBossCoreHazard(s, e, effSpeed);
       }
@@ -554,15 +639,52 @@ export function stepEcologyEnemies(s: ArenaState) {
 
     const arch = e.archetype ?? 'wolf_stalker';
     const cfg = ENEMY_ARCHETYPES[arch];
-    const distP = distance(e, p);
-    const toP = toward(e, p);
+    const tank = cfg.role !== '射' && arch !== 'blink_assassin' &&
+      s.guardians?.find(g => g.alive && g.role === 'tank' && distance(g, e) < 3.6)
+    const target = tank || p
+    const distP = distance(e, target);
+    const toP = toward(e, target);
     const side = clockwise(toP);
     const basePace = (0.028 * cfg.speedScale * effSpeed);
 
     // 差异化移动逻辑
     let vx = 0, vy = 0;
-    if (arch === 'swarm_mite') {
-      const weave = Math_sin(s.tick * 0.09 + e.id * 1.7) * 0.55;
+    // 盾阵未散时爆蛛随盾后压，缺口出现才脱队冲向目标。
+    const screened = arch === 'bomber_spider' && s.setup.grandStage?.role === 'formation' &&
+      live.some(g => g.wave === e.wave && g.archetype === 'shield_guard' && g.hp > 0)
+    if (screened) {
+      const radial = distP > 5 ? .65 : distP < 4 ? -.9 : 0
+      vx = toP.x * radial * basePace
+      vy = toP.y * radial * basePace
+    } else if (arch === 'wolf_stalker') {
+      // 锁定方向后蓄势 36 帧、扑击 32 帧、收招 50 帧。
+      if (e.chargeDir && e.chargeUntil) {
+        const left = e.chargeUntil - s.tick
+        if (left > 32) continue
+        if (left > 0) {
+          const next = steerAroundPillars(s, e, { x: e.chargeDir.x * .135, y: e.chargeDir.y * .135 }, e.radius)
+          Object.assign(e, next)
+          continue
+        }
+        e.chargeDir = undefined
+        e.stunUntil = s.tick + 50
+        continue
+      }
+      if (distP <= 4.6 && s.tick >= (e.abilityCd ?? 0)) {
+        e.chargeDir = toP
+        e.chargeUntil = s.tick + 68
+        e.abilityCd = s.tick + 310
+        s.hazards.push({ source: e.id, shape: 'line', start: s.tick, end: s.tick + 62,
+          from: point(e), to: offset(e, toP, 4.32), radius: .38, white: true,
+          damage: s.setup.enemy.attack * (e.maxPoise >= 10 ? .38 : .13), sequence: ++e.sequence, name: '疾影扑击' })
+        continue
+      }
+      const radial = distP > 3.9 ? .9 : distP < 3 ? -.65 : 0
+      const orbit = e.id % 2 ? .68 : -.68
+      vx = (toP.x * radial + side.x * orbit) * basePace
+      vy = (toP.y * radial + side.y * orbit) * basePace
+    } else if (arch === 'swarm_mite') {
+      const weave = Math_sin(s.tick * 0.045 + e.id * 1.7) * 0.72 + (e.id % 2 ? .24 : -.24);
       vx = (toP.x + side.x * weave) * basePace;
       vy = (toP.y + side.y * weave) * basePace;
     } else if (arch === 'shaman_lantern' || arch === 'archer_spirit') {
@@ -579,7 +701,7 @@ export function stepEcologyEnemies(s: ArenaState) {
       vy = (toP.y * radial + side.y * orbit) * basePace;
     } else {
       const radial = distP > cfg.preferredRange ? 1 : distP < cfg.preferredRange * 0.65 ? -0.35 : 0;
-      const flank = (e.id % 2 === 0 ? 1 : -1) * (arch === 'wolf_stalker' ? 0.35 : 0.16);
+      const flank = (e.id % 2 === 0 ? 1 : -1) * (arch === 'shield_guard' ? 0 : 0.16);
       vx = (toP.x * radial + side.x * flank) * basePace;
       vy = (toP.y * radial + side.y * flank) * basePace;
     }
@@ -598,8 +720,10 @@ export function stepEcologyEnemies(s: ArenaState) {
       }
     }
 
-    e.x = clamp(e.x + vx, hx);
-    e.y = clamp(e.y + vy, hy);
+    const pace = Math_min(1, .029 / (Math_sqrt(vx * vx + vy * vy) || 1))
+    const step = steerAroundPillars(s, e, { x: vx * pace, y: vy * pace }, e.radius)
+    e.x = clamp(step.x, hx);
+    e.y = clamp(step.y, hy);
     if (Math_abs(vx) > 0.002) e.facing = vx >= 0 ? 1 : -1;
     else e.facing = p.x >= e.x ? 1 : -1;
 
@@ -630,17 +754,9 @@ export function stepEcologyEnemies(s: ArenaState) {
     const cd = e.abilityCd ?? 180;
     if (s.tick >= cd && e.openUntil <= s.tick) {
       switch (arch) {
+        case 'wolf_stalker': break;
         case 'bomber_spider':
-          if (distP <= 1.85 && !e.fuseUntil) {
-            // Formation spiders plant a mine. Only a kill detonates the body,
-            // otherwise waiting for the five fuses would clear the entire stage.
-            if (s.setup.grandStage) {
-              e.abilityCd = s.tick + Math.round(300 / effSpeed)
-              s.hazards.push({ source: e.id, shape: 'circle', start: s.tick, end: s.tick + 108,
-                from: point(e), to: point(e), radius: 2.5, white: false, damage: s.setup.enemy.attack * .42,
-                sequence: ++e.sequence, name: '赤炎链雷' })
-              break
-            }
+          if (!screened && distP <= 1.85 && !e.fuseUntil) {
             e.fuseUntil = s.tick + 108; // 0.9 秒红脉警报自爆
             cue(s, '来', e, e, 2.5, 108);
           }
@@ -662,12 +778,12 @@ export function stepEcologyEnemies(s: ArenaState) {
         case 'shaman_lantern': {
           e.abilityCd = s.tick + Math_round(360 / effSpeed);
           const patient = live
-            .filter((x) => x !== e && x.archetype !== 'shaman_lantern' && x.hp < x.maxHp && distance(e, x) <= 10.5)
+            .filter((x) => x !== e && x.archetype !== 'shaman_lantern' && x.hp > 0 && x.hp < x.maxHp && distance(e, x) <= 10.5)
             .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]
-            ?? live.find((x) => x !== e && distance(e, x) <= 10.5);
+            ?? live.find((x) => x !== e && x.hp > 0 && distance(e, x) <= 10.5);
           if (patient) {
             e.lastCastTick = s.tick;
-            patient.hp = Math_min(patient.maxHp, patient.hp + patient.maxHp * 0.14);
+            patient.hp = Math_min(patient.maxHp, patient.hp + Math_min(patient.maxHp * .14, s.setup.enemy.attack * .6));
             patient.poise = Math_min(patient.maxPoise, patient.poise + 2);
             e.beamUntil = s.tick + 132;
             e.beamAngle = patient.id; // 复用存受疗目标 ID 用于持续画治疗链
@@ -697,7 +813,7 @@ export function stepEcologyEnemies(s: ArenaState) {
           e.abilityCd = s.tick + Math_round(580 / effSpeed);
           if (distP <= 10.5) {
             e.lastCastTick = s.tick;
-            e.chargeDir = toward(e, p);
+            e.chargeDir = toP;
             e.chargeUntil = s.tick + 54;
             cue(s, '闪', e, boundedFor(s, offset(e, e.chargeDir, 6.2)), 0.65, 36);
           }
@@ -744,7 +860,7 @@ export function stepEcologyEnemies(s: ArenaState) {
               start: s.tick,
               end: s.tick + 68,
               from: point(e),
-              to: arch === 'shield_guard' ? offset(e, toP, 2.5) : point(p),
+              to: arch === 'shield_guard' ? offset(e, toP, 2.5) : point(target),
               radius: arch === 'shield_guard' ? 2.5 : 1.05,
               white: false,
               damage: s.setup.enemy.attack * 0.16,
@@ -781,14 +897,16 @@ function triggerBossCoreHazard(s: ArenaState, e: ArenaEnemy, speed: number) {
     // The armoured gatekeeper pounds a broad circle while its poise holds.
     // Breaking it cancels the wind-up. A manual dash can leave the locked circle.
     e.nextCast = s.tick + Math.round(372 / speed)
-    if (e.poise > 0) s.hazards.push({
+    if (e.poise > 0 && sequence % 2) s.hazards.push({
       source: e.id, shape: 'circle', start: s.tick, end: s.tick + charge, from: point(e), to: lock,
       radius: 4.1, white: false, damage, sequence, name: '重甲震地',
     })
+    else if (e.poise > 0) s.hazards.push({ source: e.id, shape: 'line', start: s.tick, end: s.tick + charge,
+      from: point(e), to: offset(e, dir, 13), radius: 1.1, white: true, damage, sequence, name: '重甲贯穿' })
     return
   }
   const mini = s.setup.grandStage?.isMiniBoss
-  const pattern = mini ? (s.setup.grandStage!.slot / 5) % 3 : furious ? (sequence + s.floor.domain) % 4 : (sequence - 1) % 3;
+  const pattern = mini ? (s.setup.grandStage!.slot / 5 + (sequence - 1) % 2) % 3 : furious ? (sequence + s.floor.domain) % 4 : (sequence - 1) % 3;
   if (pattern === 0) {
     s.hazards.push({
       source: e.id, shape: 'line', start: s.tick, end: s.tick + charge,
@@ -816,11 +934,19 @@ function triggerBossCoreHazard(s: ArenaState, e: ArenaEnemy, speed: number) {
   }
 }
 
-/** 计算敌方护甲/破防修正（重盾未破定减伤 35%、不动明王金钟减伤 40%、撞柱眩晕易伤 +60%） */
+/** 计算敌方护甲/破防修正（重盾未破定减伤 35%、不动明王金钟减伤 40%、撞柱眩晕易伤，镇域王 +20%、其余 +60%） */
 export function ecologyDamageMultiplier(s: ArenaState, e: ArenaEnemy): number {
-  if ((e.stunUntil ?? 0) > s.tick) return 1.60;
+  if (s.setup.grandStage?.isDomainBoss && ((e as King).scalesUntil ?? 0) > s.tick) {
+    // 召魂与重甲冲锋型妖王借护卫维系甲壳，优先清掉鳞卫。
+    const armored = e.bossId && ['lantern_summon', 'iron_charge'].includes(TOWER_BOSS_MAP[e.bossId].signature)
+    if (armored) return s.setup.oldBossAwe ? .70 : .18
+    return s.setup.oldBossAwe ? .89 : .30
+  }
+  if ((e.stunUntil ?? 0) > s.tick && (e.role === '王' || e.archetype === 'juggernaut_ram')) return s.setup.grandStage?.isDomainBoss && e.role === '王' ? 1.2 : 1.60;
   if (!s.setup.ecologyV2) return 1;
   if (s.setup.grandStage?.isHardWall && e.role === '王' && !e.intrusion && e.poise > 0) return .65
+  if (e.role === '射' && s.enemies.some(g => g.archetype === 'shield_guard' && g.hp && g.spawnTick <= s.tick &&
+    g.poise > 0 && distance(g, e) < 4 && distance(s.player, g) < distance(s.player, e))) return .78
   if (e.archetype === 'shield_guard' && e.openUntil <= s.tick && e.poise > 0) return 0.65;
   if (!s.setup.grandStage?.isMiniBoss && e.bossId && TOWER_BOSS_MAP[e.bossId]?.signature === 'golden_bell' && e.openUntil <= s.tick && e.poise > 0) return 0.60;
   return 1;

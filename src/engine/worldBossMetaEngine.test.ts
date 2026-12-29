@@ -57,7 +57,7 @@ it('按纪录九折扫荡，首破阶梯只给一次，两道同时入账', () =
   const high = { ...s, ...settle(s, raid(8), now) };
   expect(high.worldBoss?.records[id]?.claimedBarMilestones).toEqual([1, 3, 5, 8]);
   expect(high.worldBoss?.crystals).toBe(7);
-  expect(high.daoMastery?.exp).toMatchObject({ gear_soul: 96, talent_sovereign: 120 });
+  expect(high.daoMastery?.exp).toMatchObject({ gear_soul: 80, talent_sovereign: 120 });
   expect(high.starGuardians?.materials.guMortal).toBe(0);
   const swept = { ...high, ...sweepWorldBossPatch(high, id, now) };
   expect(swept.worldBoss).toEqual(settle(high, raid(7), now)?.worldBoss);

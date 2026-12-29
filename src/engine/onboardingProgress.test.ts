@@ -152,3 +152,19 @@ it('本次聚光静音不写入追踪或任务状态', () => {
   expect(onboardingProgress(s).next?.reason).toBe('first-breath');
   expect(s.tracking).toBe('main');
 });
+
+it('600 关连闯首胜后不再提示旧版试塔和重试，包括换装后归山', () => {
+  const s = armed();
+  s.realmIndex = 1;
+  s.grandTowerScale = 600;
+  s.mainQuest.meditate = 'complete';
+  s.spiritStones = 0;
+  for (const best of [1, 4, 5, 10, 15, 25, 50, 600]) {
+    s.bestTowerWave = best;
+    for (const events of [{}, { gear: { id: sword, comparison: 'kept' } } as const]) {
+      const result = onboardingProgress(s, events);
+      expect(result.skipped).toContain('tower');
+      expect(['retry-tower', 'try-tower']).not.toContain(result.next?.reason);
+    }
+  }
+});

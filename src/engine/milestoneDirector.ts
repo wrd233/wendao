@@ -34,9 +34,38 @@ function allowed(s: Snapshot, c: MilestoneDirectorContext) {
   return !c.blocked && milestoneStoryAllowed(s, c.search ?? '', c.automated ?? false);
 }
 
-/** A later floor supersedes earlier lessons. Never drain a backlog from a veteran save. */
+const grandBeats = [
+  [1, 'beat_first_tower_win', 'combat', 'tower-enter'],
+  [5, 'beat_tower_two_shenlv', 'meridian', 'meridian-sword_1'],
+  [10, 'beat_star_altar_open', 'talents', 'nascent-first-star'],
+  [15, 'beat_tower_three_weapon', 'gear', 'gear-inspect'],
+  [25, 'beat_heart_demon_open', 'combat', 'tower-enter'],
+  [50, 'beat_small_cycle_boss5', 'hub', 'breakthrough'],
+] as const;
+
+export function nextGrandTowerMilestoneBeat(state: GameState, clearedStage: number): MilestoneBeatTrigger | null {
+  if (state.grandTowerScale !== 600 || state.storyJournal?.skipStoryBeats) return null;
+  const node = grandBeats.find(([stage]) => stage === clearedStage);
+  if (!node || hasSeenMilestoneBeat(state, node[1])) return null;
+  const [, beatId, system, followAnchor] = node;
+  return { kind: 'milestone-beat', beatId, system, followAnchor, surface: 'hub' };
+}
+
+/** 600 关逐次补播，旧塔仍由当前进度决定提示。 */
 export function nextHubMilestoneBeat(state: Snapshot, context: MilestoneDirectorContext): MilestoneBeatTrigger | null {
-  if (!allowed(state, context) || state.reincarnationCount || state.ascensionCount || state.realmIndex > 2) return null;
+  if (!allowed(state, context)) return null;
+  if (state.grandTowerScale === 600 && state.bestTowerWave > 0) {
+    for (const [stage] of grandBeats) {
+      if (stage > state.bestTowerWave) break;
+      const beat = nextGrandTowerMilestoneBeat(state, stage);
+      if (beat) return beat;
+    }
+    return state.realmIndex === 2 && !state.mainQuest.plant_herb && state.unlockedSystems.includes('cave') &&
+      !hasSeenMilestoneBeat(state, 'beat_foundation_cave') ? {
+      kind: 'milestone-beat', beatId: 'beat_foundation_cave', system: 'cave', followAnchor: 'cave-grid', surface: 'hub',
+    } : null;
+  }
+  if (state.reincarnationCount || state.ascensionCount || state.realmIndex > 2) return null;
   const { realmIndex, bestTowerWave: floor, unlockedMeridians: nodes } = state;
   const seen = (id: MilestoneBeatId) => hasSeenMilestoneBeat(state, id);
   const hub = (beatId: MilestoneBeatId, system: MilestoneBeatTrigger['system'], followAnchor: string,
@@ -55,7 +84,7 @@ export function nextHubMilestoneBeat(state: Snapshot, context: MilestoneDirector
       nodes.includes('sword_1') ? 'tower-enter' : 'meridian-sword_1', 'climax');
   if (floor === 3 && !seen('beat_tower_three_weapon')) return hub('beat_tower_three_weapon',
     state.unlockedSystems.includes('gear') ? 'gear' : 'combat', state.unlockedSystems.includes('gear') ? 'gear-inspect' : 'tower-enter');
-  if (floor === 4 || nodes.includes('small_cycle')) return hub('beat_small_cycle_boss5', 'combat', 'tower-enter');
+  if (state.grandTowerScale !== 600 && (floor === 4 || nodes.includes('small_cycle'))) return hub('beat_small_cycle_boss5', 'combat', 'tower-enter');
   if (floor >= 3) return null;
   if (floor === 1 && !seen('beat_first_tower_win')) return realmIndex
     ? hub('beat_first_tower_win', 'gear', 'gear-enhance') : hub('beat_first_tower_win', 'hub', 'breakthrough');
@@ -84,7 +113,8 @@ export function nextSceneMilestoneBeat(state: Snapshot, scene: SystemId, context
     case 'refining': return show('beat_refining_hall', 'refine-start',
       open || state.unlockedSystems.includes('gear') && equipmentDisclosure(state).showInscribeHall);
     case 'clones': return show('beat_nascent_clones', 'clone-job-0');
-    case 'talents': return show('beat_nascent_clones', 'nascent-first-star');
+    case 'talents': return state.grandTowerScale === 600 && level < 5
+      ? show('beat_star_altar_open', 'nascent-first-star', state.bestTowerWave >= 10) : show('beat_nascent_clones', 'nascent-first-star');
     case 'sect': return show('beat_deity_sect', 'sect-found');
     case 'laws': return show('beat_concord_laws', 'law-essence');
     case 'prestige': return show('beat_mahayana_ascension', 'ascend-start', open && level === 10);

@@ -118,10 +118,13 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
       if (hit.divine || q) p.lastCastTick = tick
       else p.lastAttackTick = tick
     }
-    // 贴脸防蹭血物理击退（仅推开冲脸怪，不把中距离怪推出范围技）与精英/妖王分级微顿帧
-    if (!hit[K_derived] && s[K_setup].wideArena && e.role !== '王' && e.hp > 0 && distance(p, e) < 1.55) {
+    // 近身重刃扫开怪群，远端剑气只轻推。派生伤害不叠加硬直。
+    if (!hit[K_derived] && s[K_setup].wideArena && e.role !== '王' && e.hp > 0 && !e.fuseUntil &&
+        (setup.ecologyV2 && !s.raid || distance(p, e) < 1.55)) {
       const push = toward(p, e)
-      const force = s[K_config].form === '斩岳' ? 0.14 : 0.05
+      const heavy = s[K_config].form === '斩岳'
+      const force = !setup.ecologyV2 || s.raid ? (heavy ? .14 : .05) : (heavy ? .32 : .11) * (distance(p, e) < 3.5 ? 1 : .45) * (e.role === '挡' ? .45 : 1)
+      if (setup.ecologyV2 && !s.raid) e.stunUntil = Math_max(e.stunUntil ?? 0, tick + (heavy ? 14 : 6))
       e.kx = (e.kx ?? 0) + push.x * force
       e.ky = (e.ky ?? 0) + push.y * force
     }
@@ -252,7 +255,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   return result
 }
 
-function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number, kind:'hazard'|'shot'='hazard') {
+export function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number, kind:'hazard'|'shot'='hazard') {
   const p = s[K_player], { lawRules, [K_player]: player, gear, [K_formTraits]: formTraits } = s[K_setup]
   if (p.hp <= 0 || e.hp <= 0) return
   if (s.tick < (s.breakInvulnUntil ?? 0)) return

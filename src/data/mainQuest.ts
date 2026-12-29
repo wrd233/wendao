@@ -1,3 +1,4 @@
+import { GRAND_ABYSS_START, toGrandStageRef } from './grandTowerContract';
 import type { CurioId } from './curios';
 import type { StarCoreId } from './starCores';
 import type { DuelArenaTheme, DuelOpponent } from '../engine/combat/duelPatterns';
@@ -76,7 +77,7 @@ export const MAIN_QUEST = QUEST_VOLUMES.flatMap(({ name, realm, steps }) =>
   steps.map((step) => ({ ...step, volume: name, realm })));
 
 export type MainQuestId = (typeof MAIN_QUEST)[number]['id'];
-export type MainQuestStep = (typeof MAIN_QUEST)[number];
+export type MainQuestStep = Omit<(typeof MAIN_QUEST)[number], 'title'> & { title: string };
 export type MainQuestProgress = Partial<Record<MainQuestId, 'complete' | 'claimed' | 'archived'>>;
 
 export function questRewardLabel({ kind, amount }: QuestReward) {
@@ -86,6 +87,17 @@ export function questRewardLabel({ kind, amount }: QuestReward) {
     case 'grass': return `青灵草 ×${amount}`;
     case 'spirit': return `神识 +${amount}`;
   }
+}
+
+export const GRAND_QUEST_STAGES = {
+  tower_two: 5, tower_ten: 25, imprint_ten: 15, tower_twenty: 100, tower_fifty: 250,
+  abyss_first: GRAND_ABYSS_START, abyss_imprint: GRAND_ABYSS_START, abyss_hundred: GRAND_ABYSS_START + 99,
+} as const;
+
+export function grandQuestTitle(id: keyof typeof GRAND_QUEST_STAGES) {
+  const label = toGrandStageRef(GRAND_QUEST_STAGES[id]).label;
+  if (id === 'imprint_ten' || id === 'abyss_imprint') return `通关 ${label}，自动记录挂机战绩`;
+  return `通关${id.startsWith('abyss') ? '混沌深渊' : '锁妖塔'} ${label}`;
 }
 
 export type StoryGoal = MainQuestId | 'chief_appointed' | 'star_home' | 'two_constellations' |

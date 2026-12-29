@@ -37,8 +37,9 @@ describe('凡胎界壁', () => {
     const first = impact(a, e, '试剑', 100, 0, { absolute: 100, trueDamage: true })!
     expect(first.actual).toBe(18)
     expect(impact(a, e, '回响', 100, 0, { absolute: first.actual / 2, settled: true, derived: true })!.actual).toBe(9)
+    s.realmIndex = 8
     const curve = [4, 5, 6, 7].map(tier => {
-      s.daoMastery = { exp: {}, naturalTier: { gear_soul: tier } }
+      s.daoMastery = { exp: { gear_soul: [4800, 13500, 36000, 90000][tier - 4] }, naturalTier: { gear_soul: tier } }
       return mortalBarrier(s, 201).barrierDamageTakenMult
     })
     expect(curve[0]).toBe(.18)
@@ -46,7 +47,7 @@ describe('凡胎界壁', () => {
     expect(curve[2]).toBeGreaterThan(curve[1])
     expect(curve[3]).toBe(1)
     s.daoTiers.gear_soul = 6
-    s.daoMastery = { exp: {}, naturalTier: { gear_soul: 5, talent_sovereign: 6 } }
+    s.daoMastery = { exp: { gear_soul: 13500, talent_sovereign: 36000 }, naturalTier: { gear_soul: 5, talent_sovereign: 6 } }
     expect(mortalBarrier(s, 201).active).toBe(false)
   })
 })

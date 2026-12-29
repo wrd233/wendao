@@ -35,9 +35,17 @@ describe('外魔只产出战斗事件', () => {
   it('猩红贪宝妖高速绕场，12 秒逃逸不判负，不获得击杀', () => {
     const a = encounter(1, 30, { kind: 'crimson_goblin', seed: 81 })
     const goblin = a.enemies.at(-1)!
-    for (const e of a.enemies.slice(0, -1)) strike(a, e, lethal)
     const start = goblin.x
-    stepArena(a, 1439)
+    for (let wave = 1; wave <= a.flow.waves; wave++) {
+      const mobs = a.enemies.filter(e => e !== goblin && e.wave === wave)
+      if (wave > 1) {
+        stepArena(a) // 清场后引擎将下一波提前至传送门预警末尾。
+        stepArena(a, mobs[0].spawnTick - a.tick)
+      }
+      for (const e of mobs) strike(a, e, lethal)
+      expect(mobs.every(e => e.hp === 0)).toBe(true)
+    }
+    stepArena(a, 1439 - a.tick)
     expect(goblin.x).not.toBe(start)
     expect(goblin.hp).toBeGreaterThan(0)
     expect(a.player.blows).toBe(0)
@@ -98,6 +106,6 @@ describe('外魔只产出战斗事件', () => {
       stepArena(a)
     }
     expect(haste.enemies[0].nextCast).toBeLessThan(frenzy.enemies[0].nextCast)
-    expect(frenzy.player.hp).toBeLessThan(haste.player.hp)
+    expect(frenzy.player.hp + frenzy.blueShield!).toBeLessThan(haste.player.hp + haste.blueShield!)
   })
 })

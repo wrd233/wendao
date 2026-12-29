@@ -17,7 +17,7 @@ import { playForm } from './forms'
 import { intent, moveEnemies, movePlayer, think } from './motion'
 import { domainForecast, QUIET } from './phases'
 import { castArt, executeQ, prepareQ } from './skills'
-import { buildArenaObstacles, spawnArenaGuardians, stepGuardiansAndField, triggerStarShift } from './guardians'
+import { buildArenaObstacles, towerRole, spawnArenaGuardians, stepGuardiansAndField, triggerStarShift } from './guardians'
 import { applyDaoOpening, computeDaoGoldBonus, initDaoAspect, stepDaoAspect } from './daoAspect'
 import { deployEcologyEncounter, stepEcologyEnemies, tagLegacyEnemies } from './ecology'
 import type { ArenaForm, ArenaInput, ArenaState, RecordedInput } from './types'
@@ -55,9 +55,12 @@ export function createArena(setup: InkSetup): ArenaState {
   const mode = setup.auto ? 'auto' : V_manual
   const startPlayer = { x: enemy.boss ? -1.6 : 0, y: 0 }
   const wide = !!setup.wideArena
-  const shield = wide && setup.starSquad ? player.hp * (.25 + (setup.starSquad.aura.shieldBonus ?? 0)) : 0
+  const auraShield = setup.starSquad?.aura.shieldBonus ?? 0
+  const tower = !('bossId' in setup)
+  const shielded = !tower || auraShield > 0 || setup.starSquad?.members.some(g => towerRole(g) === 'tank')
+  const shield = wide && setup.ecologyV2 ? player.hp * ((shielded ? .25 : .10) + auraShield) : 0
   const blueMax = setup.grandStage ? shield : Math_round(shield)
-  const guardians = setup.starSquad?.members.length ? spawnArenaGuardians(setup.starSquad, startPlayer) : undefined
+  const guardians = setup.starSquad?.members.length ? spawnArenaGuardians(setup.starSquad, startPlayer, tower) : undefined
   const obstacles = wide && (setup.starSquad || setup.ecologyV2) ? buildArenaObstacles(floor, enemy.boss) : undefined
   const eco = setup.ecologyV2 ? deployEcologyEncounter(setup) : null
   if (eco) flow.waves = eco.waves

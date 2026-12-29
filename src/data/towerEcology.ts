@@ -66,7 +66,7 @@ export const ENEMY_ARCHETYPES: Record<EnemyArchetypeId, EnemyArchetypeConfig> = 
     role: '追',
     radius: 0.21,
     visualScale: 0.62,
-    speedScale: 1.48,
+    speedScale: 1.02,
     hpWeight: 1.6,
     poise: 1,
     preferredRange: 1.0,
@@ -81,7 +81,7 @@ export const ENEMY_ARCHETYPES: Record<EnemyArchetypeId, EnemyArchetypeConfig> = 
     role: '追',
     radius: 0.28,
     visualScale: 0.88,
-    speedScale: 1.32,
+    speedScale: 0.95,
     hpWeight: 3.6,
     poise: 2,
     preferredRange: 1.35,
@@ -96,7 +96,7 @@ export const ENEMY_ARCHETYPES: Record<EnemyArchetypeId, EnemyArchetypeConfig> = 
     role: '追',
     radius: 0.30,
     visualScale: 0.94,
-    speedScale: 1.18,
+    speedScale: 0.90,
     hpWeight: 2.8,
     poise: 2,
     preferredRange: 1.1,
@@ -112,7 +112,7 @@ export const ENEMY_ARCHETYPES: Record<EnemyArchetypeId, EnemyArchetypeConfig> = 
     role: '挡',
     radius: 0.38,
     visualScale: 1.18,
-    speedScale: 0.76,
+    speedScale: 0.62,
     hpWeight: 6.8,
     poise: 5,
     preferredRange: 2.1,
@@ -482,8 +482,8 @@ export function grandEcologyFor(ref: import('./grandTowerContract').GrandStageRe
   const captain = theme.captain + '·' + ['破军','贪狼','铁壁','七杀','伏虎','镇关','逐日','天枢','绝阵'][ref.slot / 5 - 1]
   const rush = (ref.domain + Math.floor(ref.slot / 5)) % 2 ? 'swarm_mite' : 'wolf_stalker'
   const arch = ref.role === 'formation' ? theme.formation : ref.role === 'elite' ? theme.elite : rush
-  const count = ref.role === 'blitz' ? 12 : ref.role === 'formation' ? 5 :
-    ref.role === 'elite' ? (arch === 'blink_assassin' ? 2 : 1) : ref.role === 'anomaly' ? 6 : 0
+  const count = ref.role === 'blitz' ? 24 + ref.slot % 13 : ref.role === 'formation' ? 14 :
+    ref.role === 'elite' ? 12 + (arch === 'blink_assassin' ? 2 : 1) : ref.role === 'anomaly' ? 14 + ref.slot % 9 : 0
   const title = ref.isDomainBoss ? spec.name : ref.isMiniBoss ? captain : ENEMY_ARCHETYPES[arch].name
   return { theme, spec, arch, count, title }
 }

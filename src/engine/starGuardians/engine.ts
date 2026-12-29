@@ -128,8 +128,18 @@ function practice(state: GameState, event: keyof typeof DAO_PRACTICE_XP_EVENTS.t
   return grantDaoPracticeExpPatch(state, 'talent_sovereign', DAO_PRACTICE_XP_EVENTS.talent_sovereign[event] * count, event);
 }
 
+export function canClaimFirstStarCallGift(state: GameState): boolean {
+  return state.grandTowerScale === 600 && !state.starterGuardianPicked && starPoolUnlocked(state, 'standard');
+}
+
+export function claimFirstStarCallGiftPatch(state: GameState): Partial<GameState> | null {
+  if (!canClaimFirstStarCallGift(state)) return null;
+  return { immortalSeekTokens: state.immortalSeekTokens + STARTER_GUARDIAN_BONUS_TOKENS,
+    starterGuardianPicked: true, starGuardians: { ...readStarGuardians(state), starterGiftClaimed: true } };
+}
+
 export function canClaimStarterGuardian(state: GameState) {
-  return !state.starterGuardianPicked && (state.realmIndex >= STARTER_GUARDIAN_UNLOCK_REALM ||
+  return state.grandTowerScale !== 600 && !state.starterGuardianPicked && (state.realmIndex >= STARTER_GUARDIAN_UNLOCK_REALM ||
     state.bestTowerWave >= STARTER_GUARDIAN_UNLOCK_STAGE);
 }
 
@@ -270,9 +280,10 @@ export function performStarCall(
       const nextPity = sg.pity.standardPity + 1;
       const nextTen = sg.pity.standardTenPity + 1;
       const roll = random();
-      const hitVenerable = nextPity < poolCfg.pity && roll < poolCfg.baseVenerableRate;
-      const starterGuarantee = state.starterGuardianPicked && sg.pity.totalCalls === 10 &&
-        Object.keys(sg.owned).length === 1 && !hitVenerable;
+      const firstElite = state.grandTowerScale === 600 && sg.pity.totalCalls === 10 && !Object.keys(sg.owned).length;
+      const hitVenerable = !firstElite && nextPity < poolCfg.pity && roll < poolCfg.baseVenerableRate;
+      const starterGuarantee = firstElite || (state.grandTowerScale !== 600 && state.starterGuardianPicked &&
+        sg.pity.totalCalls === 10 && Object.keys(sg.owned).length === 1 && !hitVenerable);
       const hitElite = starterGuarantee || nextPity >= poolCfg.pity || (!hitVenerable && roll < poolCfg.baseVenerableRate + poolCfg.baseEliteRate);
 
       if (hitVenerable) {
