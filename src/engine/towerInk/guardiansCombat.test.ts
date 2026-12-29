@@ -4,6 +4,9 @@ import { createInitialState } from '../saveEngine';
 import { makeHordeSetup } from '../towerFusion';
 import { buildStarBattleSquad, grantGuardianCopy, readStarGuardians } from '../starGuardians/engine';
 import { createArena, queueInput, runInkDuel, stepArena, type ArenaInput } from './index';
+import { stepGuardiansAndField, steerAroundPillars } from './guardians';
+import { stepEcologyEnemies } from './ecology';
+import { distance } from './geometry';
 import type { GameState } from '../../types/game';
 
 function equippedState(
@@ -125,9 +128,11 @@ describe('宽阔战场、元气骑士手感与护道人实机 AI 确定性模拟
     stepArena(s, 2);
     expect(s.player.hp).toBe(hpStart);
 
-    // 3. 脱战超过 3.5s (420刻) 后蓝盾自动回充
-    s.lastDamageTick = s.tick - 450;
-    stepArena(s, 60);
+    // 3. 脱战超过 5.5s (660刻) 后蓝盾自动回充
+    s.lastDamageTick = s.tick - 600;
+    stepArena(s, 59);
+    expect(s.blueShield).toBe(0);
+    stepArena(s);
     expect(s.blueShield).toBeGreaterThan(0);
 
     // 4. 2 段充能翻滚疾闪
@@ -277,5 +282,63 @@ describe('宽阔战场、元气骑士手感与护道人实机 AI 确定性模拟
       stepArena(s, 600);
       expect(['running', 'win', 'lose']).toContain(s.status);
     }
+  });
+});
+
+describe('600 关独立战术', () => {
+  function skirmish() {
+    const s = equippedState(['long_gong', 'bo_qing', 'wu_yong', 'chen_yi'], { guLevel: 1, reflections: [] });
+    s.grandTowerScale = 600;
+    const a = createArena(makeHordeSetup(s, { form: 'sword', auto: true, stance: 'A' }, 6));
+    a.obstacles = [];
+    a.enemies = a.enemies.slice(0, 6);
+    for (const [i, e] of a.enemies.entries()) {
+      Object.assign(e, { x: i === 0 ? 1 : i === 5 ? 11 : 7, y: (i - 2.5) * .3,
+        archetype: i === 5 ? 'shaman_lantern' : 'swarm_mite', spawnTick: 0 });
+    }
+    for (const g of a.guardians!) g.cdBasic = g.cdSkill = 10000;
+    return a;
+  }
+
+  it.each(['protect', 'lowHP'])('前顶、切后、侧翼、中场分开，%s 收队', reason => {
+    const a = skirmish();
+    const [tank, dps, control, healer] = a.guardians!;
+    const march = () => {
+      for (let i = 0; i < 500; i++) {
+        a.tick++;
+        for (const g of a.guardians!) g.energy = 0;
+        stepGuardiansAndField(a);
+      }
+    };
+    march();
+    expect(tank.x).toBeCloseTo(6.65, 0);
+    expect(dps.x).toBeGreaterThan(10);
+    expect(control.x).toBeGreaterThan(6);
+    expect(Math.abs(control.y)).toBeGreaterThan(1.5);
+    expect(healer.x).toBeGreaterThan(2);
+    expect(healer.x).toBeLessThan(tank.x);
+    a.zones = []; // 排除陈衣开场治疗，保持残血回护条件。
+    if (reason === 'protect') a.guardianOrder = 'protect';
+    else a.player.hp = a.player.maxHp * .1;
+    march();
+    for (const g of a.guardians!) expect(distance(g, a.player)).toBeLessThan(2);
+  });
+
+  it('近战怪转向前排，绕开石柱但可穿过灵泉', () => {
+    const a = skirmish();
+    const e = a.enemies[0];
+    a.enemies = [e];
+    Object.assign(e, { x: 2, y: 0, abilityCd: 0 });
+    Object.assign(a.guardians![0], { x: 4, y: 0 });
+    stepEcologyEnemies(a);
+    expect(e.x).toBeGreaterThan(2);
+    expect(a.hazards[0].to).toEqual({ x: 4, y: 0 });
+    const pillar = { kind: 'pillar' as const, id: 1, x: 1, y: 0, radius: .6, hp: 1, maxHp: 1, until: 1000, color: '' };
+    a.obstacles = [pillar];
+    const slide = () => steerAroundPillars(a, a.player, { x: .1, y: 0 }, .35);
+    expect(distance(slide(), pillar)).toBeGreaterThanOrEqual(.95);
+    expect(slide().y).not.toBe(0);
+    a.obstacles = [{ ...pillar, kind: 'spring' }];
+    expect(slide()).toEqual({ x: .1, y: 0 });
   });
 });

@@ -30,7 +30,10 @@ describe('太古神器 · 规则与实战', () => {
       expect(artifactCombatModifiers(s).bond).toBeCloseTo(1 + n / 3 * .06)
     }
     s.daoTiers = { gear_soul: 4 }
-    s.daoMastery = { naturalTier: { gear_soul: 3, meridian_innate: 7, alchemy_sage: 7 }, exp: {} }
+    s.realmIndex = 8
+    s.daoMastery = { naturalTier: { gear_soul: 3, meridian_innate: 7, alchemy_sage: 7 },
+      exp: { gear_soul: 1600, meridian_innate: 90000, alchemy_sage: 90000 } }
+    expect(artifactCombatModifiers({ ...s, realmIndex: 1 }).stele).toBeCloseTo(1 + 8 * .03)
     s.worldBoss = { lastTicketAt: 1, tickets: 0, crystals: 0, lifeRebirthSeals: 0, records: {
       abyss_kun: { everSlain: true, lifeSlain: false, bestBarsBroken: 30, totalRaids: 30, claimedBarMilestones: [] },
     } }

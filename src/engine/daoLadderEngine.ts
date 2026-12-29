@@ -20,7 +20,7 @@ import { readStarGuardians } from './starGuardians/engine';
 import { natalForgeTier, techniqueMasteryRank } from './gearDepthEngine';
 import { awakenSingularity, singularityStatus, swordPathProofs } from './singularityEngine';
 
-export type DaoState = Pick<GameState, 'daoTiers' | 'awakenedSingularities' | 'daoMastery'>;
+export type DaoState = Pick<GameState, 'daoTiers' | 'awakenedSingularities' | 'daoMastery'> & Partial<Pick<GameState, 'realmIndex'>>;
 export const daoTier = (state: DaoState, id: SingularityId) => effectiveDaoTier(state, id);
 
 export const daoGap = (state: Pick<GameState, 'realmIndex'>, id: SingularityId, tier: DaoTargetTier) =>

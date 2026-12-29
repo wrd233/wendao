@@ -97,11 +97,13 @@ export function intent(s: ArenaState, input: ArenaInput) {
 /** G2. Information boundary: only active bodies and visible, already-locked threats. */
 export function think(s: ArenaState) {
   if (s.mode !== 'auto' || s.tick < s[K_nextDecision]) return
-  s[K_nextDecision] = s.tick + 24
   const p = s[K_player]
   const enemies = nearest(p, active(s))
+  const pressured = !s.raid && s.setup.grandStage && (s.tally.enraged || enemies.length >= 9 || s.shots.length >= 6)
+  const reaction = pressured ? 38 : 24
+  s[K_nextDecision] = s.tick + reaction
   const target = s.raid?.pickup ?? s.raid?.priority ?? enemies.find(e => e.role === '王' && distance(p, e) <= 8) ?? enemies[0]
-  const hazards = s[K_hazards][K_filter](h => !h.barrage && h.end >= s.tick && h.end - s.tick <= 54)
+  const hazards = s[K_hazards][K_filter](h => !h.barrage && h.end >= s.tick && h.end - s.tick <= (pressured ? 32 : 54))
   const ideal = s.raid?.pickup ? 0 : s.raid?.priority ? 1.35 : preferences[s[K_config].form]
   if (s.raid) p.aim = s.raid.priority ? point(s.raid.priority) : undefined
   // A fixed-order minimum is the same as sorting nine choices, without
@@ -110,7 +112,7 @@ export function think(s: ArenaState) {
     let best: { to: Point; v: Point; i: number; risk: number; difference: number } | undefined
     for (let i = Number(exit); i < directions[K_length]; i++) {
       const v = directions[i], to = offset(p, v, length)
-      if (!inside(to, s.raid || s[K_setup].starSquad ? s : undefined)) continue
+      if (!inside(to, s.raid || s[K_setup].starSquad || s.setup.grandStage ? s : undefined)) continue
       let risk = 0
       for (const h of hazards) {
         const elapsed = h.end - s.tick
@@ -127,7 +129,7 @@ export function think(s: ArenaState) {
     }
     return best
   }
-  let best = choose(24 * stride(s), 24)!
+  let best = choose(reaction * stride(s), reaction)!
   // A visible fan can be grazed instead of retreating into the next ring.
   if (s.raid?.starCore && s.tick >= p.ready.dash && !hazards.length &&
     s.shots.some(shot => distance(shot, p) < .85)) {

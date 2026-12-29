@@ -12,8 +12,9 @@ import { createInitialState } from './saveEngine'
 import { makeHordeSetup, makeInkSetup, type InkSetup } from './towerFusion'
 import { advanceChainStage, createArena, runInkDuel, stepArena } from './towerInk'
 import { towerTrainingState } from './towerInk/attunement'
-import { impact } from './towerInk/exchange'
-import { ecologyDamageMultiplier } from './towerInk/ecology'
+import { gainCharge, impact } from './towerInk/exchange'
+import { stepGuardiansAndField } from './towerInk/guardians'
+import { ecologyDamageMultiplier, stepEcologyEnemies } from './towerInk/ecology'
 
 const weapon = 'relic_wooden_sword'
 const plan = { form: 'sword', stance: 'A', auto: true, ecology: true } as const
@@ -167,16 +168,26 @@ function battlefield(floor: number): InkSetup {
 }
 
 describe('微观关谱', () => {
-  it('600 关守恒、单波、五关换型，十二王与三道硬墙', () => {
+  it('600 关守恒、多波、五关换型，十二王与三道硬墙', () => {
     const kings = new Set()
     for (let floor = 1; floor <= 600; floor++) {
       const setup = battlefield(floor)
       const ref = setup.grandStage!
       const a = createArena(setup)
       const row = a.enemies.filter(e => !e.treasure)
-      expect(a.flow.waves).toBe(1)
-      expect(new Set(row.map(e => e.archetype)).size).toBe(1)
-      expect(row.reduce((n, e) => n + e.hp, 0) / setup.enemy.hp).toBeCloseTo(1, 10)
+      expect(new Set(row.map(e => e.wave)).size).toBe(a.flow.waves)
+      expect(new Set(row.map(e => e.spawnTick)).size).toBe(a.flow.waves)
+      expect(row.reduce((n, e) => n + e.hp, 0)).toBe(setup.enemy.hp)
+      if (!setup.enemy.boss) {
+        expect(new Set(row.map(e => e.archetype)).size).toBeGreaterThan(1)
+        expect(a.flow.waves).toBeGreaterThanOrEqual(2)
+        expect(a.flow.waves).toBeLessThanOrEqual(3)
+        if (ref.domain === 1) {
+          expect(row.some(e => e.archetype === 'archer_spirit') && floor < 6).toBe(false)
+          expect(row.some(e => e.archetype === 'bomber_spider') && floor < 12).toBe(false)
+          expect(row.some(e => ['shaman_lantern','blink_assassin'].includes(e.archetype!)) && floor < 22).toBe(false)
+        }
+      }
       const entry = grandEnemy(toGrandStageRef(floor - ref.slot + 1))
       const shape = setup.enemy.hp / entry.hp * 7 / grandStageHpBudget(ref.slot)
       if (ref.domain <= 5 || ref.slot <= 35) expect(shape).toBeCloseTo(grandDomShape(ref.slot))
@@ -187,8 +198,18 @@ describe('微观关谱', () => {
         if (ref.slot === 50) expect(shape / (prev.hp / entry.hp * 7 / 12)).toBeCloseTo(
           grandDomShape(50) / grandDomShape(49), 10)
       }
-      if (ref.role === 'blitz') expect(row.length).toBeGreaterThanOrEqual(10)
-      if (ref.role === 'elite') expect(row.length).toBeLessThanOrEqual(2)
+      if (ref.role === 'blitz') expect(row.length >= 24 && row.length <= 36).toBe(true)
+      if (ref.role === 'formation') {
+        expect(row.length >= 12 && row.length <= 16).toBe(true)
+        expect(a.flow.waves).toBe(2)
+        for (const wave of [1, 2]) expect(row.some(e => e.wave === wave && e.archetype === 'shield_guard')).toBe(true)
+      }
+      if (ref.role === 'anomaly') expect(row.length >= 14 && row.length <= 22).toBe(true)
+      if (ref.role === 'elite') {
+        const elite = row.filter(e => e.name.startsWith('精英·')).length
+        expect([1,2]).toContain(elite)
+        expect(row.length - elite >= 10 && row.length - elite <= 14).toBe(true)
+      }
       if (ref.isMiniBoss) {
         expect(row).toHaveLength(1)
         expect(setup.enemy.attack / battlefield(floor - ref.slot + 5).enemy.attack).toBeCloseTo(grandStageThreatMult(ref.slot) / 1.12)
@@ -242,6 +263,143 @@ describe('微观关谱', () => {
         expect(a.status).toBe('lose')
         expect(rematch.won).toBe(true)
       }
+    }
+  })
+})
+
+describe('首域战场行为', () => {
+  it('扇区与变数按种子复现，弩、蛛、巫祝和刺客分段加入', () => {
+    const deploy = (stage: number, eventSeed = 1) => createArena({ ...battlefield(stage), eventSeed })
+    const positions = (seed: number) => deploy(6, seed).enemies.map(e => [e.x, e.y, e.spawnTick])
+    expect(positions(1)).toEqual(positions(1))
+    expect(positions(1)).not.toEqual(positions(2))
+    const types = (stage: number) => deploy(stage).enemies.map(e => e.archetype)
+    expect(types(6)).toContain('archer_spirit')
+    expect(types(12)).toContain('bomber_spider')
+    expect(types(22)).toEqual(expect.arrayContaining(['blink_assassin', 'shaman_lantern']))
+    expect(types(24)).toContain('brood_mother')
+    expect(deploy(24, 2).enemies.filter(e => e.archetype === 'bomber_spider').length).toBeGreaterThan(4)
+    expect(deploy(24, 3).enemies.filter(e => e.archetype === 'blink_assassin').length).toBeGreaterThan(4)
+  })
+
+  it('狼锁向蓄势、直扑后收招，弩妖与巫祝主动后撤', () => {
+    const a = createArena(battlefield(22))
+    a.obstacles = []
+    const wolf = a.enemies[0]
+    a.enemies = [wolf]
+    Object.assign(wolf, { x: 4, y: 0, archetype: 'wolf_stalker', abilityCd: 0 })
+    stepEcologyEnemies(a)
+    expect(wolf.chargeUntil).toBe(68)
+    a.player.y = 2
+    for (a.tick = 1; a.tick < 36; a.tick++) stepEcologyEnemies(a)
+    expect(wolf.x).toBe(4)
+    for (; a.tick <= 68; a.tick++) stepEcologyEnemies(a)
+    expect(wolf.x).toBeCloseTo(-.32)
+    expect(wolf.y).toBe(0)
+    expect(wolf.stunUntil).toBe(118)
+    for (const archetype of ['archer_spirit', 'shaman_lantern'] as const) {
+      Object.assign(wolf, { x: 1, y: 2, archetype, stunUntil: 0 })
+      stepEcologyEnemies(a)
+      expect(wolf.x).toBeGreaterThan(1)
+      expect(Math.hypot(wolf.x - 1, wolf.y - 2)).toBeLessThan(.03)
+    }
+  })
+
+  it('爆蛛有 108 帧预警，抢杀可引爆同伴并保护主角', () => {
+    for (const kill of [true, false]) {
+      const a = createArena(battlefield(16))
+      const [first, second] = a.enemies.filter(e => e.archetype === 'bomber_spider')
+      a.enemies = [first, second]
+      Object.assign(first, { x: 1, y: 0, abilityCd: 0 })
+      Object.assign(second, { x: 2, y: 0, spawnTick: 0 })
+      const shield = a.blueShield!
+      stepEcologyEnemies(a)
+      expect(first.fuseUntil).toBe(108)
+      if (kill) impact(a, first, '斩', 0, 0, { absolute: first.hp * 2 })
+      else {
+        a.tick = 108
+        stepEcologyEnemies(a)
+      }
+      expect([first.hp, second.hp]).toEqual([0, 0])
+      expect(a.blueShield === shield).toBe(kill)
+    }
+  })
+
+  it('重刃击退与硬直强于飞剑，蓝盾脱战 5.5 秒才回', () => {
+    const push = (form: 'sword' | 'blade') => {
+      const a = createArena({ ...battlefield(1), form })
+      const e = a.enemies[0]
+      Object.assign(e, { x: 2, y: 0 })
+      impact(a, e, '斩', 0, 0, { absolute: 1 })
+      expect(e.kx).toBeGreaterThan(0)
+      expect(a.blueShield).toBe(a.player.maxHp * .1)
+      a.blueShield = a.lastDamageTick = 0
+      a.tick = 659
+      stepGuardiansAndField(a)
+      expect(a.blueShield).toBe(0)
+      a.tick++
+      stepGuardiansAndField(a)
+      expect(a.blueShield).toBeGreaterThan(0)
+      return { shift: e.x - 2, stop: e.stunUntil! }
+    }
+    const heavy = push('blade'), light = push('sword')
+    expect(heavy.shift).toBeGreaterThan(light.shift)
+    expect(heavy.stop).toBeGreaterThan(light.stop)
+  })
+
+  it.each([5,10,20,25,35,40])('头目 %i 周期吐毒并轮换两招', floor => {
+    const a = createArena(battlefield(floor))
+    const boss = a.enemies[0]
+    a.tick = 240
+    stepEcologyEnemies(a)
+    expect(a.shots).toHaveLength(3)
+    a.tick = boss.nextCast
+    stepEcologyEnemies(a)
+    expect(new Set(a.hazards.map(h => h.name)).size).toBe(2)
+    a.tick = boss.abilityCd!
+    stepEcologyEnemies(a)
+    expect(a.shots).toHaveLength(6)
+  })
+
+  it.each([15,30,45])('重甲 %i 破定后重铸反扑，撞柱再晕', floor => {
+    const a = createArena(battlefield(floor))
+    const boss = a.enemies[0]
+    impact(a, boss, '斩', 0, 100, { absolute: 1 })
+    expect(boss.poise).toBe(0)
+    a.tick = boss.openUntil
+    stepEcologyEnemies(a)
+    expect(boss.poise).toBe(boss.maxPoise)
+    expect(boss.chargeUntil).toBeGreaterThan(a.tick)
+    Object.assign(a.obstacles![0], { x: boss.x - 1, y: boss.y })
+    a.tick++
+    stepEcologyEnemies(a)
+    expect(boss.stunUntil).toBeGreaterThan(a.tick)
+    expect(ecologyDamageMultiplier(a, boss)).toBeGreaterThan(1)
+  })
+
+  it('十二域王半血召卫，清卫反噬、回怒、破甲，下一周期重召', () => {
+    for (let floor = 50; floor <= 600; floor += 50) {
+      const a = createArena(battlefield(floor))
+      const boss = a.enemies[0]
+      impact(a, boss, '斩', 0, 0, { absolute: boss.hp * .6, settled: true })
+      stepEcologyEnemies(a)
+      const guards = a.enemies.filter(e => e.summoned)
+      expect([4, 5, 6]).toContain(guards.length)
+      const armor = ecologyDamageMultiplier(a, boss)
+      expect(armor).toBeLessThan(1)
+      a.tick = 24
+      for (const e of guards) {
+        gainCharge(a, -100)
+        const hp = boss.hp
+        impact(a, e, '斩', 0, 0, { absolute: e.hp * 2 })
+        expect(boss.hp).toBeLessThan(hp)
+        expect(a.player.charge).toBeGreaterThanOrEqual(9)
+      }
+      a.tick++
+      expect(ecologyDamageMultiplier(a, boss)).toBeGreaterThan(armor)
+      a.tick = 960
+      stepEcologyEnemies(a)
+      expect(a.enemies.filter(e => e.summoned && e.hp > 0).length).toBeGreaterThanOrEqual(4)
     }
   })
 })

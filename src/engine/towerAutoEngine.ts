@@ -263,7 +263,7 @@ export function towerRewardUpdate(state: GameState, wave: number): Partial<GameS
     daoEssence: creditDaoEssence(state.daoEssence, payout.essence),
     immortalSource: Math.min(Number.MAX_SAFE_INTEGER, state.immortalSource + payout.source),
     logs: [
-      makeLog('loot', `镇妖碑第 ${payout.through} 层 · 【${title}】等 ${payout.count} 份秘宝入库。\n${items.join(' · ')}`),
+      makeLog('loot', `镇妖碑${state.grandTowerScale === 600 ? toGrandStageRef(payout.through).label : `第 ${payout.through} 层`} · 【${title}】等 ${payout.count} 份秘宝入库。\n${items.join(' · ')}`),
       ...state.logs,
     ].slice(0, 40),
   };

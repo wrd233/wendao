@@ -88,7 +88,7 @@ function referenceResponse(setup: InkSetup, domain: number, slot = 50): Response
     // one-hit kill against the inexhaustible dummy would erase the rematch bonus.
     artifacts: setup.artifacts?.old ? { ...setup.artifacts, swordRadius: 0, swordRain: false } : setup.artifacts,
     grandStage: ref, floor: ref.stage, oldBossAwe: false, auto: true,
-    fingerprint: '', eventSeed: 1024 ^ 0x513ab, chainStacks: 0, carryCharge: undefined, carryMomentum: undefined,
+    fingerprint: '', eventSeed: ref.role === 'formation' ? setup.eventSeed : 1024 ^ 0x513ab, chainStacks: 0, carryCharge: undefined, carryMomentum: undefined,
     demonIntrusion: null, heartDemonGauge: 0,
     player: { ...setup.player, attack },
     starSquad: scaleSquad(setup.starSquad, attack / setup.player.attack),
@@ -98,15 +98,20 @@ function referenceResponse(setup: InkSetup, domain: number, slot = 50): Response
   const prior = responses.get(key)
   if (prior) return prior
   const a = createArena(dummy)
-  const ehp = (a.player.maxHp + a.player.shield + (a.blueShield ?? 0)) /
+  // 固定 V11 练度基准，避免蓝盾削减被反向补成红血，也不把免费护盾计入养成。
+  const pricedShield = dummy.wideArena && dummy.starSquad ? dummy.player.hp * (.25 + (dummy.starSquad.aura.shieldBonus ?? 0)) : 0
+  const ehp = (a.player.maxHp + a.player.shield + pricedShield) /
     ((1 - dummy.player.defense) * guardianDamageMitigation(a) * daoAspectIncomingMult(a))
-  stepArena(a, 30 * ARENA_HZ)
+  const originalCount = a.enemies.filter(e => !e.intrusion && !e.treasure).length
+  // 游击群按当关预算取样，覆盖全部增援。持盾阵型、头目、域王仍取完整 30 秒攻防周期。
+  const seconds = ref.role === 'blitz' || ref.role === 'elite' || ref.role === 'anomaly'
+    ? grandStageHpBudget(slot) : 30
+  stepArena(a, seconds * ARENA_HZ)
   // Count only the original roster. Adds, escapes and friendly fire cannot
   // inflate player output or charge the same attack against a second pool.
-  const count = grandEcologyFor(ref).count || 1
-  const dealt = a.log.reduce((sum, hit) => hit.target > 0 && hit.target <= count && hit.kind !== '爆蛊反噬'
+  const dealt = a.log.reduce((sum, hit) => hit.target > 0 && hit.target <= originalCount && hit.kind !== '爆蛊反噬'
     ? sum + hit.actual : sum, 0)
-  const dps = dealt / (30 * attack)
+  const dps = dealt / (seconds * attack)
   if (!(dps > 0)) return slot === 50 ? { dps: 1, ehp, opening: 1 } : referenceResponse(setup, domain)
   const opening = a.log.reduce((sum, hit) => hit.target === 1 && hit.tick <= returnWindow * ARENA_HZ
     ? sum + hit.actual : sum, 0) / (returnWindow * attack)
@@ -123,7 +128,7 @@ function sampleSlot(ref: GrandStageRef) {
   switch (ref.role) {
     case 'hardwall': return 15
     case 'miniboss': return ref.slot % 15
-    case 'formation': return 12
+    case 'formation': return ref.slot
     case 'elite': return 13
     case 'blitz': return ref.slot % 10 === 1 ? 11 : 6
     case 'anomaly': return ref.slot % 10 === 4 ? 14 : 9

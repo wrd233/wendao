@@ -106,7 +106,8 @@ export function resolveEarlyChainStep(state: GameState, events?: OnboardingEvent
   if (!realm && !floor && !meditationMastered(state) && nodes.length === 1)
     return step('meditate_first', 'meridian', 'dantian', '点人物打坐吐纳', '聚第一口灵气，准备冲穴', '获得灵气');
   if (!nodes.includes('qi_1')) return nodeStep(state, 'open_qi_1', 'qi_1', '灵气 ×3.25');
-  if (grand && !realm && floor < 10) return forward(floor < 5 ? 'clear_tower_1' : 'clear_tower_2');
+  if (grand && !floor) return step('clear_tower_1', 'combat', 'tower-enter', '从 1-1 闯至 1-5', '入塔试剑，斩妖赚灵石', '首得灵石');
+  if (grand && floor < 10) return forward('clear_tower_2');
   if (floor < 1) return step('clear_tower_1', 'combat', 'tower-enter', '打通第 1 层', '入塔试剑，斩妖赚灵石', '首得灵石');
 
   function preparePass() {

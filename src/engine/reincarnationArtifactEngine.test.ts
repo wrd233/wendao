@@ -108,8 +108,10 @@ it('旧域重修要逐段过塔，不能跨前沿、绕开小周天、复制渡�
   expect(recoverOldDomainPatch({ ...s, bestTowerWave: 200, realmIndex: 4 })).toBeNull();
   expect(recoverOldDomainPatch({ ...s, reincarnationArtifacts: undefined })).toBeNull();
 });
-it('跨世恢复自然四重印，不越权开启本世未证的考官印', () => {
+it('跨世保留经验，炼气不提前觉醒自然四重印', () => {
   const s = { ...ready(), daoMastery: { exp: { gear_soul: 4800 }, naturalTier: { gear_soul: 4 } },
     awakenedSingularities: ['gear_soul', 'cave_world'] as GameState['awakenedSingularities'] };
-  expect(resetMortalLife(s, createGrandInitialState(101, s), null, 0).awakenedSingularities).toEqual(['gear_soul']);
+  const next = resetMortalLife(s, createGrandInitialState(101, s), null, 0);
+  expect(next.awakenedSingularities).toEqual([]);
+  expect(next.daoMastery).toEqual(s.daoMastery);
 });

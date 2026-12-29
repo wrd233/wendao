@@ -1,8 +1,9 @@
+import { MILESTONE_SCRIPTS } from '../data/milestoneScripts';
 import { expect, it } from 'vitest';
 import { REALMS } from '../data/realms';
-import { createInitialState, parseSave, serializeSave } from './saveEngine';
-import { markMilestoneBeatSeenPatch, setSkipStoryBeatsPatch } from './storyJournalEngine';
-import { MILESTONE_BEAT_IDS, nextHubMilestoneBeat, nextSceneMilestoneBeat } from './milestoneDirector';
+import { createGrandInitialState, createInitialState, parseSave, serializeSave } from './saveEngine';
+import { getStoryJournal, markMilestoneBeatSeenPatch, setSkipStoryBeatsPatch } from './storyJournalEngine';
+import { nextGrandTowerMilestoneBeat, MILESTONE_BEAT_IDS, nextHubMilestoneBeat, nextSceneMilestoneBeat } from './milestoneDirector';
 
 const enter = { blocked: false };
 const at = (realmIndex: number, bestTowerWave = 0) => ({ ...createInitialState(100), realmIndex, bestTowerWave,
@@ -11,7 +12,7 @@ const at = (realmIndex: number, bestTowerWave = 0) => ({ ...createInitialState(1
 it('归山只读当下进度，跨保存恢复，旧章节兼容', () => {
   const s = at(0);
   const beat = () => nextHubMilestoneBeat(s, enter)?.beatId;
-  expect(MILESTONE_BEAT_IDS).toHaveLength(19);
+  expect(MILESTONE_BEAT_IDS).toHaveLength(21);
   expect(beat()).toBe('prologue_snow_night');
   s.unlockedMeridians.push('qi_1');
   expect(beat()).toBe('beat_first_meridian');
@@ -64,4 +65,35 @@ it('阻塞和略过开关同时保护两个入口，不消耗待播记录', () =
   // 连闯或后台推至第 3~4 层再归山，沈律塔前盘查仍优先补播，不被漏吞。
   expect(nextHubMilestoneBeat(at(1, 3), enter)?.beatId).toBe('beat_tower_two_shenlv');
   expect(nextHubMilestoneBeat(at(1, 4), enter)?.beatId).toBe('beat_tower_two_shenlv');
+});
+
+
+it('连闯六个首域节点精确触发，回山按序补看，落档不重播', () => {
+  let s = createGrandInitialState(100);
+  s.storyJournal = getStoryJournal(s);
+  s.storyJournal.seenActs.push('awakening:climax');
+  const milestones = [
+    [1, 'beat_first_tower_win', '灵石'], [5, 'beat_tower_two_shenlv', '翻倍'],
+    [10, 'beat_star_altar_open', '首十连'], [15, 'beat_tower_three_weapon', '二选一'],
+    [25, 'beat_heart_demon_open', '劫煞'], [50, 'beat_small_cycle_boss5', '玄鳞妖蟒'],
+  ] as const;
+  for (let stage = 1; stage <= 50; stage++) {
+    const id = milestones.find(([n]) => n === stage)?.[1];
+    expect(nextGrandTowerMilestoneBeat(s, stage)?.beatId).toBe(id);
+  }
+  s.realmIndex = 1;
+  s.bestTowerWave = 9;
+  expect(nextSceneMilestoneBeat(s, 'talents', enter)).toBeNull();
+  s.bestTowerWave = 10;
+  expect(nextSceneMilestoneBeat(s, 'talents', enter)?.beatId).toBe('beat_star_altar_open');
+  s.bestTowerWave = 50;
+  s.realmIndex = 3;
+  expect(nextHubMilestoneBeat(s, { blocked: true })).toBeNull();
+  for (const [stage, id, copy] of milestones) {
+    expect(nextHubMilestoneBeat(s, enter)?.beatId).toBe(id);
+    expect(JSON.stringify(MILESTONE_SCRIPTS[id])).toContain(copy);
+    s = parseSave(serializeSave({ ...s, ...markMilestoneBeatSeenPatch(s, id) }))!;
+    expect(nextGrandTowerMilestoneBeat(s, stage)).toBeNull();
+  }
+  expect(nextHubMilestoneBeat(s, enter)).toBeNull();
 });

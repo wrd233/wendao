@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest';
 import { DAO_IDS, DAO_LADDER, DAO_MIN_REALMS } from '../data/daoLadder';
 import { DAO_MASTERY_EXP_THRESHOLDS } from '../data/playerLoopContract';
-import { daoExpToTier, daoMasteryProgress, grantDaoPracticeExpPatch, readDaoMastery, DAO_PRACTICE_XP_EVENTS } from './daoMasteryEngine';
+import { daoMasteryDetail, daoNaturalTierCapForRealm, daoExpToTier, daoMasteryProgress, grantDaoPracticeExpPatch, readDaoMastery, DAO_PRACTICE_XP_EVENTS } from './daoMasteryEngine';
 import { daoTier, daoTierDetail } from './daoLadderEngine';
-import { createGrandInitialState } from './saveEngine';
+import { getEffectiveCapsWithDao } from './realmCapEngine';
+import { createGrandInitialState, parseSave, serializeSave } from './saveEngine';
 
-const base = createGrandInitialState(123);
+const base = { ...createGrandInitialState(123), realmIndex: 8 };
 it.each(DAO_IDS)('%s 七重均有实证、最低境界和实践入口', id => {
   expect(DAO_LADDER[id].maxTier).toBe(7);
   expect(DAO_LADDER[id].tiers).toHaveLength(7);
@@ -53,4 +54,40 @@ it('自然经验跳过四重时保留可装配权，不覆盖或重复添加已�
   const again = { ...s, ...grantDaoPracticeExpPatch(s, 'gear_soul', 10) };
   expect(again.awakenedSingularities).toEqual(['gear_soul']);
   expect(again.everAwakenedSingularities).toEqual(['gear_soul']);
+});
+
+it.each(DAO_IDS)('%s 跨境才释放溢出经验，渡劫时同步觉醒，历史原始阶位可往返', id => {
+  const early = { ...base, realmIndex: 1 };
+  const s = { ...early, ...grantDaoPracticeExpPatch(early, id, 90000) };
+  expect(s.awakenedSingularities).toEqual([]);
+  expect(s.everDaoTiers[id]).toBe(2);
+  const restored = parseSave(serializeSave(s))!;
+  expect(restored.daoMastery).toEqual({ exp: { [id]: 90000 }, naturalTier: { [id]: 7 } });
+  [2, 2, 3, 3, 4, 5, 6, 6, 7, 7, 7, 7].forEach((cap, realmIndex) => {
+    const next = { ...restored, realmIndex };
+    expect(daoNaturalTierCapForRealm(realmIndex)).toBe(cap);
+    expect(daoTier(next, id)).toBe(cap);
+    expect(daoMasteryDetail(next, id)).toEqual({ exp: 90000, rawNaturalTier: 7, cappedNaturalTier: cap,
+      examTier: 0, effectiveTier: cap, realmCap: cap, cappedByRealm: cap < 7, nextThreshold: null, progress: 1, achievedViaNatural: true });
+    const after = { ...next, ...grantDaoPracticeExpPatch(next, 'meridian_innate', 300, 'tribulation') };
+    expect(after.awakenedSingularities.includes(id)).toBe(cap >= 4);
+  });
+});
+
+it('炼气圆满循环强化到上限并推完 49 关，再重复刷关也只破一阶', () => {
+  const s = { ...base, realmIndex: 1 };
+  const xp = DAO_PRACTICE_XP_EVENTS.gear_soul;
+  let level = 0;
+  for (let stage = 1; stage <= 49; ++stage) {
+    Object.assign(s, grantDaoPracticeExpPatch(s, 'gear_soul', xp.stage));
+    while (level < getEffectiveCapsWithDao(s).weaponLevelCap) {
+      Object.assign(s, grantDaoPracticeExpPatch(s, 'gear_soul', xp.enhance));
+      level++;
+    }
+    expect(daoTier(s, 'gear_soul')).toBeLessThanOrEqual(2);
+  }
+  expect(s.daoMastery?.exp.gear_soul).toBe(49 * 12 + level * 16);
+  Object.assign(s, grantDaoPracticeExpPatch(s, 'gear_soul', 5000));
+  expect(getEffectiveCapsWithDao(s).weaponLevelCap).toBe(level);
+  expect(s.awakenedSingularities).toEqual([]);
 });

@@ -22,7 +22,7 @@ import { IMMORTAL_TALENTS } from '../data/ascension';
 import { DEDUCTION_SPIRIT_COST } from '../data/attributes';
 import { CAVE_BUILDING_MAP, CAVE_BUILDINGS } from '../data/buildings';
 import { HERB_MAP, PLANTABLE_HERBS } from '../data/herbs';
-import { MAIN_QUEST, type MainQuestId, type MainQuestProgress, type MainQuestStep } from '../data/mainQuest';
+import { GRAND_QUEST_STAGES, grandQuestTitle, MAIN_QUEST, type MainQuestId, type MainQuestProgress, type MainQuestStep } from '../data/mainQuest';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { HIDDEN_PILLS, PILL_MAP } from '../data/pills';
 import { CONCORD_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
@@ -60,6 +60,7 @@ const route = (system: SystemId, anchor: string, hint: string, stepHint?: string
 const tower = (hint = '点击入塔试剑') => route('combat', 'tower-enter', hint);
 const abyss = (state: GameState) => {
   if (!state.ascensionCount) return cultivationRoute(state);
+  if (state.grandTowerScale === 600) return tower(grandQuestTitle('abyss_first'));
   return checkpointUnlocked(ABYSS_START, state.bestTowerWave)
     ? route('combat', 'abyss-enter', `从第 ${ABYSS_START} 层进入深渊`)
     : tower(`先打通锁妖塔第 ${ABYSS_START - 1} 层`);
@@ -119,10 +120,13 @@ export function rememberBeforeRebirth(state: GameState): MainQuestProgress {
     ? rememberQuest(progress, step.id) : progress, state.mainQuest);
 }
 
-export const currentStep = (state: GameState) => MAIN_QUEST.find((step) => {
-  const status = state.mainQuest[step.id];
-  return status !== 'claimed' && status !== 'archived';
-});
+export function currentStep(state: GameState) {
+  const step = MAIN_QUEST.find(({ id }) => {
+    const status = state.mainQuest[id];
+    return status !== 'claimed' && status !== 'archived';
+  });
+  return step && state.grandTowerScale === 600 ? { ...step, title: titleFor(state, step.id, step.title) } : step;
+}
 
 // Keep UI-facing diagnostics in the on-demand preview. These are internal
 // finite rule outcomes, not persisted IDs or a configurable rule table.
@@ -405,7 +409,18 @@ function furnaceRoute(state: GameState, experiment: boolean) {
 const binary = (met: boolean): Progress => [Number(met), 1];
 const manualMark: Measure = () => [0, 1]; // only the recorded action can satisfy it
 const realmMilestone = (index: number): [Measure, Locate] => [s => binary(s.realmIndex >= index), cultivationRoute];
-const towerMilestone = (wave: number): [Measure, Locate] => [s => [s.bestTowerWave, wave], () => tower()];
+type GrandGoal = keyof typeof GRAND_QUEST_STAGES;
+function towerMilestone(id: GrandGoal, legacy: number | [Measure, Locate]): [Measure, Locate] {
+  const [read, locate]: [Measure, Locate] = typeof legacy === 'number' ? [s => [s.bestTowerWave, legacy], () => tower()] : legacy;
+  return [
+    (s, cave) => s.grandTowerScale === 600
+      ? [id.startsWith('abyss') ? s.abyssBestWave : s.bestTowerWave, GRAND_QUEST_STAGES[id]] : read(s, cave),
+    (s, cave, pass) => s.grandTowerScale === 600 ? tower(grandQuestTitle(id)) : locate(s, cave, pass),
+  ];
+}
+function titleFor(state: GameState, id: StoryGoal, title: string) {
+  return state.grandTowerScale === 600 && Object.hasOwn(GRAND_QUEST_STAGES, id) ? grandQuestTitle(id as GrandGoal) : title;
+}
 const imprintMilestone = (wave: number, hint: string): [Measure, Locate] => [
   s => [s.imprintedSweepWave, wave],
   s => s.imprintedSweepWave < wave && s.bestTowerWave >= wave ? route('combat', 'tower-imprint', hint)
@@ -415,7 +430,7 @@ const nonStarter = (id: string) => id !== STARTER_TECHNIQUE;
 const FIXED_GOALS: Record<MainQuestId, [Measure, Locate]> = {
   meditate: [manualMark, meditate],
   first_meridian: [s => [s.unlockedMeridians.length - 1, 1], meridianRoute],
-  tower_two: towerMilestone(2),
+  tower_two: towerMilestone('tower_two', 2),
   small_cycle: [
     s => [s.unlockedMeridians.includes('small_cycle') ? CYCLE_NODE_COUNT
       : Math.min(s.unlockedMeridians.length - 1, CYCLE_NODE_COUNT - 1), CYCLE_NODE_COUNT],
@@ -427,8 +442,8 @@ const FIXED_GOALS: Record<MainQuestId, [Measure, Locate]> = {
     : Number(s.caveGrid.flat().some(cell => cell.buildingId)), 2], generationRoute ],
   plant_herb: [manualMark, plantRoute],
   inspect_sword: [manualMark, () => route('gear', 'gear-inspect', '展开法宝详情')],
-  tower_ten: towerMilestone(10),
-  imprint_ten: imprintMilestone(10, '点此拓印战绩'),
+  tower_ten: towerMilestone('tower_ten', 10),
+  imprint_ten: towerMilestone('imprint_ten', imprintMilestone(10, '点此拓印战绩')),
   golden_core: realmMilestone(4),
   first_pill: [s => binary(s.learnedRecipes.length > 0 ||
     Object.entries(s.pills).some(([id, count]) => count > 0 && PILL_MAP[id] && !PILL_MAP[id].isWaste)), s => furnaceRoute(s, false)],
@@ -441,7 +456,7 @@ const FIXED_GOALS: Record<MainQuestId, [Measure, Locate]> = {
       return next ? route('gear', `gear-technique-${next}`, learned ? '点此运转功法' : '点此参悟新功法') : restoreStones();
     },
   ],
-  tower_twenty: towerMilestone(20),
+  tower_twenty: towerMilestone('tower_twenty', 20),
   nascent_soul: realmMilestone(5),
   dispatch_clone: [s => [nascentCloneProgress(s), 2], s => cloneRoute(s)],
   journey_letter: [
@@ -469,8 +484,8 @@ const FIXED_GOALS: Record<MainQuestId, [Measure, Locate]> = {
     const first = IMMORTAL_TALENTS.find(t => s.immortalSource >= immortalTalentCost(t, 0));
     return first ? route('prestige', `immortal-talent-${first.id}`, '用仙源铭刻天赋') : abyss(s);
   }],
-  abyss_first: [s => [s.abyssBestWave, ABYSS_START], abyss],
-  abyss_imprint: imprintMilestone(ABYSS_START, '点此拓印深渊战绩'),
+  abyss_first: towerMilestone('abyss_first', [s => [s.abyssBestWave, ABYSS_START], abyss]),
+  abyss_imprint: towerMilestone('abyss_imprint', imprintMilestone(ABYSS_START, '点此拓印深渊战绩')),
 };
 
 function stepRoute(state: GameState, step: MainQuestStep, cave?: CaveEvalSummary, pass?: PathFacts): QuestRoute {
@@ -498,7 +513,7 @@ export function mainQuestView(state: GameState, cave = evaluateGameCave(state), 
   const gates = pass?.gates;
   return {
     step, current: value, required: max,
-    position: MAIN_QUEST.indexOf(step) + 1,
+    position: MAIN_QUEST.findIndex(({ id }) => id === step.id) + 1,
     total: MAIN_QUEST.length,
     ready,
     progress: ready ? 1 : gates?.length ? gates.filter(g => g.current >= g.required).length / gates.length : value / max,
@@ -516,10 +531,10 @@ const chapterReadings: Record<ChapterOnlyGoal, Measure> = {
   socket_core: s => [s.starCoreSockets.filter(Boolean).length, 1],
   meridian_route: s => binary(s.greaterMeridianRoute !== null),
   two_laws: s => [s.learnedLaws.length, 2], three_laws: s => [s.learnedLaws.length, 3],
-  tower_fifty: s => [s.towerPeakWave, 50],
+  tower_fifty: s => s.grandTowerScale === 600 ? [Math.max(s.towerPeakWave, s.bestTowerWave), GRAND_QUEST_STAGES.tower_fifty] : [s.towerPeakWave, 50],
   fourth_star: s => [s.activeConstellations.length, 4],
   abyss_rank_one: s => [s.immortalRank, 1], abyss_rank_three: s => [s.immortalRank, 3], abyss_rank_five: s => [s.immortalRank, 5],
-  abyss_hundred: s => [s.abyssBestWave, 100],
+  abyss_hundred: s => [s.abyssBestWave, s.grandTowerScale === 600 ? GRAND_QUEST_STAGES.abyss_hundred : 100],
   codex_eighty: s => [s.discoveredCodex.length, 80],
   arena_streak: s => [s.arenaGauntletWins, 1],
 };
@@ -537,7 +552,7 @@ function readChapter(state: GameState, chapter: typeof STORY_CHAPTERS[number], c
     const [current, target] = storyGoalProgress(state, id, cave);
     const step = MAIN_QUEST.find(step => step.id === id);
     const { title, system } = step ?? STORY_GOAL_DETAILS[id as keyof typeof STORY_GOAL_DETAILS];
-    return { id, title, system, current, target, completed: current >= target };
+    return { id, title: titleFor(state, id, title), system, current, target, completed: current >= target };
   });
   const choice = state.storyChoices[chapter.id];
   const won = state.storyBossVictories.includes(chapter.id);
@@ -607,7 +622,9 @@ export function sideQuestView(state: GameState) {
   return SIDE_QUESTS.map((quest) => {
     const claimed = state.sideQuestProgress[quest.id] ?? 0;
     const current = Math.max(metrics[quest.metric], state.sideQuestBest[quest.id] ?? 0);
-    return { ...quest, current, claimed, ready: claimed < quest.goals.length && current >= quest.goals[claimed] };
+    const goals = state.grandTowerScale === 600 && quest.metric === 'depth'
+      ? [GRAND_QUEST_STAGES.abyss_first, rankGateWave(1, state), rankGateWave(2, state)] as const : quest.goals;
+    return { ...quest, goals, current, claimed, ready: claimed < goals.length && current >= goals[claimed] };
   });
 }
 
@@ -664,7 +681,7 @@ function clueCandidate(state: GameState, clue: DaoClue): QuestRoute {
     if (clue.verified) return route('market', 'market-oddity', '回坊半价购入蒙尘奇匣');
     if (clue.source === 'alchemy') return route('alchemy', 'furnace-start', '手压上品丹验真');
     if (clue.source === 'clones') return route('clones', 'clone-job-0', '遣分身游历验真');
-    return route('combat', 'tower-enter', '斩锁妖塔第 10 层以上妖王验真');
+    return route('combat', 'tower-enter', state.grandTowerScale === 600 ? '击败 1-25 及之后的妖王验真' : '斩锁妖塔第 10 层以上妖王验真');
   }
   if (clue.dao === 'cave_world') {
     const anchor = clue.anchor ? `cave-cell-${clue.anchor.row}-${clue.anchor.col}` : 'cave-wonders';
@@ -852,15 +869,15 @@ export function storyProgressRoute(state: GameState, goalId: StoryGoal): QuestRo
     case 'three_laws':
       return lawRoute(state);
     case 'tower_fifty':
-      return route('combat', 'tower-enter', '攻破锁妖塔第 50 层');
+      return route('combat', 'tower-enter', titleFor(state, 'tower_fifty', '攻破锁妖塔第 50 层'));
     case 'abyss_rank_one':
     case 'abyss_rank_three':
     case 'abyss_rank_five':
       if (REALMS[state.realmIndex + 1]) return cultivationRoute(state);
-      return state.immortalRank < 5 && state.abyssBestWave < rankGateWave(state.immortalRank + 1) ? abyss(state)
+      return state.immortalRank < 5 && state.abyssBestWave < rankGateWave(state.immortalRank + 1, state) ? abyss(state)
         : route('prestige', 'ascend-ranks', '查看上界五重仙阶并叩关');
     case 'abyss_hundred':
-      return abyss(state);
+      return state.grandTowerScale === 600 ? tower(grandQuestTitle(extra)) : abyss(state);
     case 'codex_eighty':
       return route('codex', 'codex-collection', '在万象仙录收录八十条');
     case 'arena_streak':

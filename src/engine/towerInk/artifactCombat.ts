@@ -1,3 +1,4 @@
+import { effectiveDaoTier } from '../daoMasteryEngine'
 import { DAO_IDS } from '../../data/daoLadder'
 import { STAGES_PER_DOMAIN } from '../../data/grandTowerContract'
 import {
@@ -10,7 +11,7 @@ import { cue, impact } from './exchange'
 import { distance, offset, toward } from './geometry'
 
 export function combatTier(s: GameState, id: SingularityId) {
-  return Math.max(s.daoTiers[id] ?? 0, s.daoMastery?.naturalTier[id] ?? 0)
+  return effectiveDaoTier(s, id)
 }
 
 export function artifactCombatModifiers(s: GameState, context: { stage?: number; worldBoss?: boolean } = {}) {

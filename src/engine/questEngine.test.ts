@@ -14,7 +14,7 @@ import { alchemyPlan } from './alchemyEngine';
 import { buildCaveCell } from './caveBlueprint';
 import { evaluateGameCave } from './caveGrid';
 import { calculateOfflineProgress } from './offlineEngine';
-import { questSupplies, cultivationRoute, daoClueProgressRoute, daoProgressRoute, gateRoute, mainQuestStepRoute, sideProgressRoute, storyGoalProgress, storyProgressRoute, fixedRewardReady, claimQuestReward, mainQuestView, rememberBeforeRebirth, rememberCaveGeneration, rememberQuest } from './questEngine';
+import { storyChaptersView, questSupplies, cultivationRoute, daoClueProgressRoute, daoProgressRoute, gateRoute, mainQuestStepRoute, sideProgressRoute, storyGoalProgress, storyProgressRoute, fixedRewardReady, claimQuestReward, mainQuestView, rememberBeforeRebirth, rememberCaveGeneration, rememberQuest } from './questEngine';
 import { TIME_DEW_CAP } from './progressionEngine';
 import { followImprint } from './towerAutoEngine';
 import { createInitialState } from './saveEngine';
@@ -307,4 +307,28 @@ it('未开放的补给只折算当笔，开放后实发原资源', () => {
   expect(questSupplies(s, reward)).toMatchObject({ stones: 414, essence: 0, grass: 0 });
   expect(questSupplies({ ...s, realmIndex: 2 }, reward)).toMatchObject(reward);
   expect(questSupplies({ ...s, unlockedSystems: ['cave'] }, reward)).toMatchObject({ stones: 360, essence: 0, grass: 3 });
+});
+
+it.each([
+  ['tower_two', 5, '1-5'], ['tower_ten', 25, '1-25'], ['imprint_ten', 15, '1-15'],
+  ['tower_twenty', 100, '2-50'], ['tower_fifty', 250, '5-50'], ['abyss_first', 601, '13-1'],
+  ['abyss_imprint', 601, '13-1'], ['abyss_hundred', 700, '14-50'],
+] as const)('600 关 %s 的进度、文案、定位和完成条件一致', (id, stage, label) => {
+  const s = atRealm(11);
+  s.grandTowerScale = 600;
+  s.bestTowerWave = s.abyssBestWave = stage - 1;
+  expect(storyGoalProgress(s, id)).toEqual([stage - 1, stage]);
+  expect(storyProgressRoute(s, id)).toMatchObject({ anchor: 'tower-enter', hint: expect.stringContaining(label) });
+  const chapterSteps = storyChaptersView(s).flatMap(c => c.steps.filter(x => x.id === id));
+  for (const step of chapterSteps) expect(step.title).toContain(label);
+  if (id !== 'tower_fifty' && id !== 'abyss_hundred') {
+    s.mainQuest = claimedBefore(id);
+    expect(mainQuestView(s)?.step.title).toContain(label);
+    expect(mainQuestView(s)?.ready).toBe(false);
+    s.bestTowerWave = s.abyssBestWave = stage;
+    expect(mainQuestView(s)?.ready).toBe(true);
+  }
+  s.bestTowerWave = s.abyssBestWave = stage;
+  expect(storyGoalProgress(s, id)).toEqual([stage, stage]);
+  expect(s.imprintedSweepWave).toBe(0);
 });

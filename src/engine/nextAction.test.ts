@@ -1,4 +1,4 @@
-import { chooseStoryPath, recordStoryVictory, storyChaptersView } from './questEngine';
+import { sideQuestView, chooseStoryPath, recordStoryVictory, storyChaptersView } from './questEngine';
 import { detailFor, destination, guideFor, titleFor } from '../components/nextStep';
 import { resetOpening } from '../components/opening';
 import { createStarterCaveGrid } from './caveGrid';
@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { MAIN_QUEST, STORY_CHAPTERS, type MainQuestId } from '../data/mainQuest';
 import { REALMS } from '../data/realms';
 import { previewChapterReward } from './chapterRewards';
-import { nextAction, type NextQuery } from './nextAction';
+import { sideVisibleInScroll, nextAction, type NextQuery } from './nextAction';
 import { createInitialState } from './saveEngine';
 
 const chapterId = STORY_CHAPTERS[0].id;
@@ -246,4 +246,20 @@ it('赴约领赏就翻篇，暂缓的精英能补战且仅发一次首杀', () =
   expect(s.spiritStones).toBeGreaterThan(before);
   expect(recordStoryVictory(s,chapterId)).toBeNull();
   expect(storyChaptersView(s)[0].challengeReady).toBe(false);
+});
+
+it('600 关提前开请星台不会泄露后期收集支线，连闯提示不再复用旧试塔', () => {
+  const s = atRealm(1);
+  s.grandTowerScale = 600;
+  s.bestTowerWave = 10;
+  s.unlockedSystems.push('talents', 'codex');
+  s.unlockedMeridians.push('qi_1');
+  const visible = () => sideQuestView(s).filter(q => sideVisibleInScroll(s, q)).map(q => q.metric);
+  expect(visible()).toEqual([]);
+  expect(['try-tower', 'retry-tower']).not.toContain(nextAction(s).primary?.reason);
+  s.realmIndex = 2;
+  expect(visible()).toEqual(['qingming', 'meridians']);
+  s.realmIndex = 5;
+  expect(visible()).toContain('constellations');
+  expect(visible()).not.toContain('veins');
 });

@@ -18,8 +18,11 @@ function stage(floor: number): InkSetup {
 }
 
 function clear(a: ReturnType<typeof createArena>) {
-  for (const e of a.enemies) strike(a, e, { kind: '清场', poise: 0, percent: 100, absolute: 1e24 })
-  stepArena(a)
+  for (let wave = 1; wave <= a.flow.waves; wave++) {
+    if (wave > 1) stepArena(a, 84)
+    for (const e of a.enemies) strike(a, e, { kind: '清场', poise: 0, percent: 100, absolute: 1e24 })
+    stepArena(a)
+  }
   expect(a.status).toBe('win')
 }
 
@@ -50,18 +53,18 @@ describe('同画布推进', () => {
     expect(a.enemies.every(e => !e.hp)).toBe(true)
     expect(a.chainTransition?.remainingTicks).toBe(1)
     stepArena(a)
-    expect(a.tick).toBe(85)
+    expect(a.tick).toBe(170)
     expect(a.chainTransition).toBeUndefined()
     expect(a.pickups).toHaveLength(0)
     expect(p.charge).toBeGreaterThan(40)
     expect(p.ready.art).toBe(900)
-    expect(a.enemies).toHaveLength(5)
+    expect(a.enemies).toHaveLength(14)
     for (const e of a.enemies) {
-      expect(e.spawnTick).toBe(85)
+      expect(e.spawnTick).toBe(a.tick + (e.wave === 1 ? 0 : 350))
       expect(distance(p, e)).toBeGreaterThanOrEqual(4)
     }
     const snapshot = chainSnapshot(a)
-    expect(snapshot.summary).toMatchObject({ clears: 1, lastCleared: 1, kills: 12 })
+    expect(snapshot.summary).toMatchObject({ clears: 1, lastCleared: 1, kills: 25 })
     snapshot.momentum.stacks = 0
     expect(a.chainMomentum.stacks).toBe(1)
     expect(a.status).toBe('running')
