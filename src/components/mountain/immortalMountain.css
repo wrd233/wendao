@@ -1,0 +1,345 @@
+/* ==========================================================================
+   可缩放、可拖动的「仙山圣境全景画卷」（1920 × 1280 逻辑画布）
+   ========================================================================== */
+
+.im-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: #1c1610;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.im-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.im-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1280px;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.im-canvas.is-animating {
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.im-panorama {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* 建筑交互节点 */
+.im-building {
+  position: absolute;
+  transform: translate(-50%, -62%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  z-index: 4;
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.im-building:hover:not(.is-shrouded) {
+  transform: translate(-50%, -65%) scale(1.05);
+  z-index: 12;
+}
+
+.im-building:focus-visible {
+  outline: 2.5px solid #ffd978;
+  outline-offset: 6px;
+  border-radius: 16px;
+}
+
+.im-building-art-box {
+  position: relative;
+  width: calc(220px * var(--b-scale, 1));
+  height: calc(220px * var(--b-scale, 1));
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.im-building-art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 16px rgba(16, 10, 4, 0.52));
+}
+
+.im-building.is-highlight .im-building-art {
+  filter:
+    drop-shadow(0 0 18px rgba(255, 214, 108, 0.65))
+    drop-shadow(0 12px 16px rgba(16, 10, 4, 0.55));
+}
+
+/* Teaser 态：水墨剪影 + 漂浮仙雾 */
+.im-building.is-teaser .im-building-art {
+  filter: grayscale(0.92) sepia(0.22) brightness(0.68) contrast(0.92);
+  opacity: 0.78;
+}
+
+.im-mist-overlay {
+  position: absolute;
+  inset: 14% -8% -6%;
+  width: 116%;
+  height: 92%;
+  object-fit: contain;
+  opacity: 0.86;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.32));
+}
+
+/* Shrouded 极远期态：仅留厚重云团，不挂文字牌，不制造早期认知噪音 */
+.im-building.is-shrouded {
+  cursor: default;
+  z-index: 2;
+}
+
+.im-building.is-shrouded .im-mist-overlay {
+  inset: 0;
+  width: 112%;
+  height: 100%;
+  opacity: 0.92;
+}
+
+/* 建筑铭牌 */
+.im-plaque {
+  margin-top: -18px;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #e3b560;
+  background: linear-gradient(180deg, rgba(48, 32, 18, 0.94), rgba(26, 17, 10, 0.96));
+  color: #fff2d1;
+  box-shadow:
+    0 3px 0 #150b04,
+    0 6px 14px rgba(0, 0, 0, 0.48);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.im-plaque strong {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.im-plaque small {
+  font-size: 12px;
+  color: #b7e6cd;
+  font-weight: 600;
+}
+
+.im-building.is-teaser .im-plaque {
+  border-color: rgba(196, 174, 134, 0.62);
+  background: linear-gradient(180deg, rgba(38, 32, 26, 0.88), rgba(22, 18, 15, 0.92));
+  color: #dfd0b4;
+}
+
+.im-building.is-teaser .im-plaque small {
+  color: #f4cd7c;
+}
+
+.im-building.is-highlight .im-plaque {
+  border-color: #ffe082;
+  box-shadow:
+    0 3px 0 #150b04,
+    0 0 18px rgba(255, 212, 106, 0.48);
+}
+
+.im-plaque-dot {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+}
+
+.im-plaque-jade {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: #48d5a4;
+  border: 2px solid #e9fff7;
+  box-shadow: 0 0 8px rgba(72, 213, 164, 0.78);
+}
+
+/* 画卷悬浮控制条 */
+.im-controls-top {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.im-altitude-pills,
+.im-todo-cluster {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+  flex-wrap: wrap;
+}
+
+.im-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(226, 184, 104, 0.56);
+  background: linear-gradient(180deg, rgba(46, 31, 18, 0.92), rgba(24, 16, 10, 0.94));
+  color: #f8e9c8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+}
+
+.im-chip-btn:hover {
+  filter: brightness(1.1);
+}
+
+.im-chip-btn.is-gold {
+  border-color: #ffd877;
+  background: linear-gradient(180deg, #6d4919 0%, #3f280c 100%);
+  color: #ffefba;
+}
+
+.im-controls-bottom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.im-zoom-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(226, 184, 104, 0.56);
+  background: linear-gradient(180deg, rgba(46, 31, 18, 0.92), rgba(24, 16, 10, 0.94));
+  color: #ffe9b4;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+.im-zoom-btn:hover {
+  filter: brightness(1.12);
+}
+
+.im-gesture-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 18;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(20, 14, 9, 0.74);
+  border: 1px solid rgba(215, 176, 104, 0.28);
+  color: #d9c5a0;
+  font-size: 0.72rem;
+  pointer-events: none;
+}
+
+/* 望山预告卡（Teaser Sheet） */
+.im-teaser-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.im-teaser-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(34, 24, 16, 0.68);
+  border: 1px solid rgba(218, 178, 104, 0.32);
+}
+
+.im-teaser-hero img {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+}
+
+.im-teaser-hero h4 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  color: #ffeab4;
+}
+
+.im-teaser-hero p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #e4d4b7;
+  line-height: 1.5;
+}
+
+.im-teaser-box {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(22, 16, 11, 0.62);
+  border: 1px solid rgba(196, 162, 102, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: #dfd0b4;
+}
+
+.im-teaser-box strong {
+  color: #ffd97c;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .im-mist-overlay {
+    animation: im-mist-drift 7s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes im-mist-drift {
+  0% { transform: translateX(-4px) scale(1); }
+  100% { transform: translateX(4px) scale(1.03); }
+}

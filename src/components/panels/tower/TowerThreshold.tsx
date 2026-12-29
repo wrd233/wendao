@@ -2,13 +2,18 @@ import { TowerBadge } from '../../visuals/Badges';
 import { lazy, useState, memo, Suspense, useEffect, useRef } from 'react';
 import './towerThreshold.css';
 import { ChevronRight, Compass, Feather, Gem, Hand, Mountain, ScrollText, Sparkles, Stamp, Swords, Wind } from 'lucide-react';
+import { MOUNTAIN_ART_PATHS } from '../../../data/fiveDomainsContract';
 import { ABYSS_START } from '../../../data/abyss';
 import { GRAND_DOMAINS, grandIdleStonesPerMin } from '../../../data/grandTower';
 import { GRAND_ABYSS_START, toGrandStageRef } from '../../../data/grandTowerContract';
+import { cultivationGoal } from '../../../engine/attentionEngine';
+import { evaluateGameCave } from '../../../engine/caveGrid';
+import { readNextDisclosureMilestones } from '../../../engine/disclosureEngine';
+import { evaluateRealmSuppression } from '../../../engine/realmSuppression';
 import { readArtifactAggregateBonuses } from '../../../engine/reincarnationArtifactEngine';
 import { mortalBarrier } from '../../../engine/towerInk/mortalBarrier';
 import { formatNumber } from '../../../utils/format';
-import { HeartDemonBar, HorizonBar } from './GrandTowerWidgets';
+import { HeartDemonBar } from './GrandTowerWidgets';
 import { inkMedicine, towerRegion, type TowerPlan } from '../../../engine/towerFusion';
 import { DAO_ATTACH_META, effectiveAttachStage, resolveAttachedDao } from '../../../data/daoAttachment';
 import { daoTier } from '../../../engine/daoLadderEngine';
@@ -165,10 +170,20 @@ export function TowerThreshold(props: ThresholdProps) {
   const grandDomain = grandRef ? GRAND_DOMAINS[grandRef.domain - 1] : null;
   const region = towerRegion(floor);
   const last = Math.min(limit, Math.ceil(floor / 5) * 5);
-  const { guide, openSheet } = useSceneUi();
-  const best = useGameStore(s => s.bestTowerWave);
-  const idleRate = useGameStore(s => (grandScale ? grandIdleStonesPerMin(s.bestTowerWave) * readArtifactAggregateBonuses(s).idleStonesMult : 0));
-  const barrierHint = useGameStore(s => (grandScale ? mortalBarrier(s, floor).hint : null));
+  const { guide, openSheet, navigateTo } = useSceneUi();
+  const fullState = useGameStore();
+  const best = fullState.bestTowerWave;
+  const idleRate = grandScale ? grandIdleStonesPerMin(best) * readArtifactAggregateBonuses(fullState).idleStonesMult : 0;
+  const barrierHint = grandScale ? mortalBarrier(fullState, floor).hint : null;
+  const suppression = grandScale ? evaluateRealmSuppression(fullState, floor) : null;
+  const nextUnlock = grandScale ? readNextDisclosureMilestones(fullState, 1)[0] : null;
+  const pendingBoxes = fullState.heartDemonPool?.pendingBoxes.length ?? 0;
+  const goalReady = (() => {
+    const cave = evaluateGameCave(fullState);
+    const stats = computeDerivedStats(fullState, cave);
+    return cultivationGoal(fullState, stats.caveQiPerSec, cave).ready;
+  })();
+  const prioritizeBreakthrough = Boolean(suppression && suppression.majorGap >= 1 && goalReady);
   const momentum = useGameStore(s => Math.floor(s.towerInk.momentum));
   const encountered = useGameStore(s => s.towerInk.seen.includes(floor));
   const change = useGameStore(s => s.setPlan);
@@ -221,6 +236,39 @@ export function TowerThreshold(props: ThresholdProps) {
       </div>
       {grandScale && !show && (
         <div className="gt-threshold-dock">
+          {nextUnlock && (
+            <button
+              type="button"
+              className="fd-tower-disclosure-strip"
+              data-v12="next-unlock-strip"
+              onClick={() => openSheet('shell:future-horizon')}
+            >
+              <span>下一解锁 · <strong>{nextUnlock.spec.name}</strong></span>
+              <small>{nextUnlock.progressHint} ▸</small>
+            </button>
+          )}
+          {suppression && (
+            <div
+              className={`fd-suppression-pill is-${suppression.tone}`}
+              data-v12="realm-suppression"
+              data-suppression-kind={suppression.kind}
+              title={suppression.detailText}
+              role="status"
+            >
+              <span>敌境：{suppression.enemyRealmLabel}</span>
+              <span>·</span>
+              <strong>{suppression.badgeText}</strong>
+              {suppression.majorGap >= 1 && (
+                <button
+                  type="button"
+                  className={`fd-suppression-jump${prioritizeBreakthrough ? ' glow-gold-ready' : ''}`}
+                  onClick={() => navigateTo('meridian')}
+                >
+                  {prioritizeBreakthrough ? '破境消压' : '去修行'}
+                </button>
+              )}
+            </div>
+          )}
           {barrierHint && (
             <div className="vt-mortal-barrier" data-v11="mortal-barrier" role="status">
               <span className="vt-mortal-barrier-text">{barrierHint}</span>
@@ -233,7 +281,6 @@ export function TowerThreshold(props: ThresholdProps) {
               </button>
             </div>
           )}
-          <HorizonBar />
           <HeartDemonBar onOpenBoxes={onOpenBoxes} />
         </div>
       )}
@@ -245,6 +292,22 @@ export function TowerThreshold(props: ThresholdProps) {
         </button>
       )}
       <div className="vt-actions">
+        {!first && grandScale && best > 0 && !show && (
+          <button
+            type="button"
+            className="fd-tower-coffer-btn"
+            data-v12="tower-coffer"
+            onClick={() => (pendingBoxes > 0 && onOpenBoxes ? onOpenBoxes() : openSheet('shell:chests'))}
+            aria-label={`挂机聚宝盆，每分产 ${formatNumber(idleRate)} 灵石`}
+          >
+            <img src={MOUNTAIN_ART_PATHS.cofferVessel} alt="" aria-hidden="true" draggable={false} />
+            <span>
+              <strong>聚宝盆</strong>
+              <small className="num-tabular">{formatNumber(idleRate)}/分</small>
+            </span>
+            {pendingBoxes > 0 && <RedDotBadge count={pendingBoxes} />}
+          </button>
+        )}
         {!first && <button type="button" className="vt-side" data-tower="options" aria-expanded={show}
           onClick={() => toggle(!expanded)}>{show ? '收起' : '配置'}</button>}
         {show && <button type="button" className="vt-side" data-tower="auto" aria-pressed={plan.auto}
@@ -252,7 +315,7 @@ export function TowerThreshold(props: ThresholdProps) {
           {plan.auto ? <Wind size={17} aria-hidden="true" /> : <Hand size={17} aria-hidden="true" />}
           {plan.auto ? '自动战斗' : '手动操作'}
         </button>}
-        <button type="button" className="vt-enter afk-btn-gem" data-guide={guide?.anchor === 'abyss-enter' ? 'abyss-enter' : 'tower-enter'}
+        <button type="button" className={`vt-enter afk-btn-gem${!prioritizeBreakthrough ? ' glow-gold-ready' : ''}`} data-guide={guide?.anchor === 'abyss-enter' ? 'abyss-enter' : 'tower-enter'}
           onClick={() => start(floor)}>
           <Swords size={18} aria-hidden="true" />
           <span>{grandRef

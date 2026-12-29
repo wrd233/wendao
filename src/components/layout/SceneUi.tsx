@@ -19,6 +19,7 @@ interface SceneUi {
   track: (goal: Tracking) => void;
   sheet: SceneSheet | null;
   guide: SpotlightRequest | null;
+  embeddedInDomain?: boolean;
   openSheet: (sheet: SceneSheet) => void;
   closeSheet: () => void;
   returnToHub: () => void;
@@ -118,7 +119,7 @@ export function SceneFrame({ variant, title, status, children, tools, onBack, on
   onInfo?: () => void;
   daoId?: SingularityId;
 }) {
-  const { back, sheet, guide, openSheet, returnToHub } = useSceneUi();
+  const { back, sheet, guide, embeddedInDomain, openSheet, returnToHub } = useSceneUi();
   const systemKey: SystemId = variant === 'ascension' ? 'prestige' : variant;
   const singularity = daoId ?? (Object.keys(SINGULARITIES) as SingularityId[]).find((id) => SINGULARITIES[id].system === variant);
   const infoSheetId: SceneSheet | null = isSceneIntroId(systemKey) ? `${systemKey}:intro` : null;
@@ -126,12 +127,12 @@ export function SceneFrame({ variant, title, status, children, tools, onBack, on
 
 
   return (
-    <section className="game-scene" data-surface="lacquer" data-scene={variant} data-guided={activeGuide?.sheet ? 'true' : undefined} aria-label={title}>
+    <section className={`game-scene${embeddedInDomain ? ' is-domain-embedded' : ''}`} data-surface="lacquer" data-scene={variant} data-guided={activeGuide?.sheet ? 'true' : undefined} aria-label={title}>
       <SceneBackdrop variant={variant} />
 
       <header className="scene-topbar" data-surface="lacquer">
         <div className="scene-topbar-left">
-          <ReturnHome onBack={onBack ?? returnToHub} />
+          {!embeddedInDomain && <ReturnHome onBack={onBack ?? returnToHub} />}
           <h2 className="scene-topbar-title">{title}</h2>
         </div>
 

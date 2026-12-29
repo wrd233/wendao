@@ -1,9 +1,11 @@
+import './components/shell/fiveDomains.css';
 import { VictoryStamp } from './components/gameUi/VictoryStamp';
 import { patchOpening, resetOpening } from './components/opening';
 import './cloud/recovery';
 import { getPowerMode, mountPower } from './utils/powerProfile';
 import { useShallow } from 'zustand/react/shallow';
 import { questRewardLabel } from './data/mainQuest';
+import type { ArmorySectionId, GearSubTabId, PrimaryDomainId } from './data/fiveDomainsContract';
 import type { Tracking } from './components/layout/SceneUi';
 import { useReturnPath } from './components/layout/useReturnPath';
 import { DAO_IDS, DAO_LADDER, DAO_ORDINALS } from './data/daoLadder';
@@ -14,7 +16,12 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { inkSynth } from './audio/inkSynth';
 import { useInkScene } from './audio/useInkScene';
 import { GlossaryProvider, useGlossary } from './components/glossary/GlossaryContext';
-import { HubMountain } from './components/hub/HubMountain';
+import { DomainTopHud } from './components/shell/DomainTopHud';
+import { FiveDomainDock } from './components/shell/FiveDomainDock';
+import { ImmortalMountainMap } from './components/mountain/ImmortalMountainMap';
+import { WorldDomainHub } from './components/world/WorldDomainHub';
+import { CultivationHub } from './components/panels/CultivationHub';
+import { ArmoryDomainHub } from './components/panels/ArmoryDomainHub';
 import { preload } from 'react-dom';
 import { SceneArrival, SceneUiContext } from './components/layout/SceneUi';
 import type { WorldRoute } from './components/layout/sceneRouting';
@@ -55,6 +62,9 @@ import {
 
 const SaveModal = lazy(() => import('./components/modals/SaveModal').then(m => ({ default: m.SaveModal })));
 const JadeDispatch = lazy(() => import('./components/layout/JadeDispatch').then(m => ({ default: m.JadeDispatch })));
+const StoryHub = lazy(() => import('./components/chronicle/StoryHub'));
+const ChronicleBook = lazy(() => import('./components/chronicle/ChronicleBook'));
+const DaoPathSheet = lazy(() => import('./components/modals/DaoBodySheet').then(m => ({ default: m.DaoPathSheet })));
 const OpeningPrologue = lazy<React.ComponentType<OpeningProps>>(() =>
   import('./components/chronicle/OpeningPrologue').catch(() => ({ default: () => null })));
 const StoryTheatreModal = lazy(() =>
@@ -134,10 +144,15 @@ function GameApp() {
   const tracking = useGameStore(s => s.tracking);
   const track = useCallback((tracking: Tracking) => { patchOpening({dismissed: tracking === 'off'}); useGameStore.setState({tracking}); useGameStore.getState().saveNow(); }, []);
   const [location, setActiveView] = useState<ActiveView>(() =>
-    state.pendingDestinyChoices.length > 0 ? 'prestige' : 'hub',
+    state.pendingDestinyChoices.length > 0 ? 'prestige' : 'combat',
   );
   const visit = typeof location === 'object' ? location : null;
   const activeView = typeof location === 'string' ? location : location.system;
+  const [armorySection, setArmorySection] = useState<ArmorySectionId>('gear');
+  const [armoryGearTab, setArmoryGearTab] = useState<GearSubTabId>('enhance');
+  const [armoryFromMountain, setArmoryFromMountain] = useState(false);
+  const [worldScrollOpen, setWorldScrollOpen] = useState(false);
+  const [battleFullscreen, setBattleFullscreen] = useState(false);
   const [towerChallenge, setTowerChallenge] = useState<boolean | number>(false);
   const [sheetRequest, setSheet] = useState<SceneSheet | null>(() => state.saveStatus === 'ready' ? null : 'shell:save');
   const [guideRequest, setGuide] = useState<SpotlightRequest | null>(null);
@@ -384,7 +399,12 @@ function GameApp() {
     setTowerChallenge(false);
     setSheet(null);
     setGuide(null);
-    setActiveView(useGameStore.getState().pendingDestinyChoices.length > 0 ? 'prestige' : 'hub');
+    setArmorySection('gear');
+    setArmoryGearTab('enhance');
+    setArmoryFromMountain(false);
+    setWorldScrollOpen(false);
+    setBattleFullscreen(false);
+    setActiveView(useGameStore.getState().pendingDestinyChoices.length > 0 ? 'prestige' : 'combat');
   }, [saveEpoch]);
 
   // Auto-open prestige scene if player just reincarnated and must choose innate destiny
@@ -415,9 +435,15 @@ function GameApp() {
     forget();
     setSheet(null);
     setGuide(null);
-    setActiveView('hub');
     setTowerChallenge(false);
-  }, []);
+    setArmoryFromMountain(false);
+    if (activeView === 'arena' || activeView === 'school') {
+      setWorldScrollOpen(false);
+      setActiveView('world');
+      return;
+    }
+    setActiveView('hub');
+  }, [activeView, forget]);
 
   const openWorld = useCallback(() => {
     // A first-visit intro can itself contain the return link. Do not
@@ -425,6 +451,7 @@ function GameApp() {
     setArriving(null);
     setSheet(null);
     setGuide(null);
+    setWorldScrollOpen(false);
     setActiveView('world');
   }, []);
 
@@ -433,14 +460,66 @@ function GameApp() {
     remember(system);
     setSheet(typeof target === 'string' ? null : sheetForWorldVisit(target, useGameStore.getState().activeSchoolId));
     setGuide(null);
+    setWorldScrollOpen(false);
+    setArmoryFromMountain(false);
+    if (system === 'talents') {
+      setArmorySection('stars');
+    } else if (system === 'gear') {
+      setArmorySection('gear');
+      setArmoryGearTab('enhance');
+    } else if (system === 'forge') {
+      setArmorySection('gear');
+      setArmoryGearTab('forge');
+    } else if (system === 'refining') {
+      setArmorySection('gear');
+      setArmoryGearTab('inscribe');
+    } else if (system === 'annals') {
+      setArmorySection('gear');
+      setArmoryGearTab('annals');
+    }
     setActiveTab(system);
     setActiveView(target);
   }, [setActiveTab, remember]);
 
-  const startTowerChallenge = () => {
-    setTowerChallenge(true);
-    navigate('combat');
-  };
+  const enterMountainBuilding = useCallback((targetSystem: SystemId, targetGearTab?: GearSubTabId) => {
+    setSheet(null);
+    setGuide(null);
+    setWorldScrollOpen(false);
+    if (targetGearTab) {
+      setArmorySection('gear');
+      setArmoryGearTab(targetGearTab);
+      setArmoryFromMountain(true);
+      setActiveTab('gear');
+      setActiveView('gear');
+      return;
+    }
+    setArmoryFromMountain(false);
+    setActiveTab(targetSystem);
+    setActiveView(targetSystem);
+  }, [setActiveTab]);
+
+  const selectPrimaryDomain = useCallback((domain: PrimaryDomainId) => {
+    setSheet(null);
+    setGuide(null);
+    setTowerChallenge(false);
+    setArmoryFromMountain(false);
+    setWorldScrollOpen(false);
+    if (domain === 'mountain') {
+      setActiveView('hub');
+    } else if (domain === 'world') {
+      setActiveView('world');
+    } else if (domain === 'tower') {
+      setActiveTab('combat');
+      setActiveView('combat');
+    } else if (domain === 'cultivation') {
+      setActiveTab('meridian');
+      setActiveView('meridian');
+    } else if (domain === 'armory') {
+      setActiveTab(armorySection === 'stars' ? 'talents' : 'gear');
+      setActiveView(armorySection === 'stars' ? 'talents' : 'gear');
+    }
+  }, [armorySection, setActiveTab]);
+
   const clearTowerChallenge = useCallback(() => setTowerChallenge(false), []);
 
   const navigateToGoal = useCallback((system: SystemId) => {
@@ -452,23 +531,33 @@ function GameApp() {
     if (next === 'shell:temper') {
       setGuide(null);
       setSheet(null);
-      setActiveView('hub');
+      setActiveTab('meridian');
+      setActiveView('meridian');
       return;
     }
     setGuide((current) => (current && (current.sheet === next || next === `${current.system}:intro`) ? current : null));
     setSheet(next);
-  }, []);
+  }, [setActiveTab]);
 
   const followGuide = useCallback((target: QuestRoute) => {
     setArriving(null);
     remember(target.system);
-    const stayOnHub = target.anchor !== 'practice' && target.system === 'meridian' &&
-      (target.anchor === 'dantian' || target.anchor === 'breakthrough');
-    if (stayOnHub) {
-      setActiveView('hub');
-      setSheet(null);
-      setGuide({ ...target, sheet: null, epoch: state.saveEpoch });
-      return;
+    setWorldScrollOpen(false);
+    setArmoryFromMountain(false);
+    if (target.system === 'talents') {
+      setArmorySection('stars');
+    } else if (target.system === 'gear') {
+      setArmorySection('gear');
+      setArmoryGearTab('enhance');
+    } else if (target.system === 'forge') {
+      setArmorySection('gear');
+      setArmoryGearTab('forge');
+    } else if (target.system === 'refining') {
+      setArmorySection('gear');
+      setArmoryGearTab('inscribe');
+    } else if (target.system === 'annals') {
+      setArmorySection('gear');
+      setArmoryGearTab('annals');
     }
     const next = sheetForGuide(target);
     setActiveTab(target.system);
@@ -646,13 +735,27 @@ function GameApp() {
     };
   }, []);
 
+  const activeDomain: PrimaryDomainId =
+    activeView === 'combat' ? 'tower'
+      : activeView === 'meridian' ? 'cultivation'
+      : activeView === 'gear' || activeView === 'forge' || activeView === 'refining' || activeView === 'annals' || activeView === 'talents' ? 'armory'
+      : activeView === 'world' || activeView === 'arena' || activeView === 'school' ? 'world'
+      : 'mountain';
+  const isArmoryView = activeView === 'gear' || activeView === 'forge' || activeView === 'refining' || activeView === 'annals' || activeView === 'talents';
+  const isPrimaryDomainView = activeView === 'hub' || activeView === 'world' || activeView === 'combat' || activeView === 'meridian' || isArmoryView;
+  const isFullscreenOverlay = Boolean(
+    closedDaoId || worldBossOpen || storyDuelId || duelKind || ritual || battleFullscreen || (activeView === 'world' && worldScrollOpen),
+  );
+  const showDomainChrome = isPrimaryDomainView && !isFullscreenOverlay;
+
   return (
     <GlossaryProvider onNavigate={navigateToGoal} onOpenSheet={openSheet}>
       <SceneUiContext.Provider value={sceneUi}>
         <div
           ref={shell}
-          className="app-shell v5-shell"
+          className="app-shell v5-shell is-five-domain"
           data-view={activeView}
+          data-domain={activeDomain}
           data-update-ready={onMountain && !sheet && !showSave && !guide && !showReceipt && !state.pendingCuratedPick ? '' : undefined}
           data-quest-ready={false}
           onLoad={event => {
@@ -663,6 +766,7 @@ function GameApp() {
             }
           }}
         >
+          {showDomainChrome && <DomainTopHudSlot onOpenSheet={openSheet} />}
           <main
             ref={main}
             tabIndex={-1}
@@ -685,38 +789,76 @@ function GameApp() {
               : closedDao ? <ClosedDaoDuel key={closedDao} trial={{ kind: 'exam', dao: closedDao }} onExit={returnFromDaoTrial} />
               : worldBossOpen ? <WorldBossStage onBack={closeDuel} />
               : storyDuelId ? <StoryDuel chapterId={storyDuelId} onExit={closeDuel} /> : duelKind ? <CultivationDuel kind={duelKind} onExit={closeDuel} />
-              : activeView === 'world' ? <panels.world onBack={returnToHub} onVisit={navigate} /> : activeView === 'hub' ? (
-              <Mountain
-                onTowerChallenge={startTowerChallenge}
-                onEnterScene={navigate}
-                onOpenWorld={openWorld}
-                onOpenSheet={openSheet}
-                onGuide={followGuide}
+              : activeView === 'world' ? (
+                worldScrollOpen ? (
+                  <panels.world onBack={() => setWorldScrollOpen(false)} onVisit={navigate} />
+                ) : (
+                  <WorldDomainSlot
+                    onEnterScene={navigate}
+                    onOpenWorldScroll={() => setWorldScrollOpen(true)}
+                    onOpenSheet={openSheet}
+                  />
+                )
+              ) : activeView === 'hub' ? (
+              <MountainSlot
+                onEnterBuilding={enterMountainBuilding}
+                onJumpToTower={() => selectPrimaryDomain('tower')}
+                onJumpToCultivation={() => selectPrimaryDomain('cultivation')}
+              />
+            ) : activeView === 'combat' ? (
+              <SceneUiContext.Provider value={{ ...sceneUi, embeddedInDomain: true }}>
+                <panels.combat
+                  suspended={!!sheet || showSave || blocking}
+                  challenge={towerChallenge}
+                  onChallengeStart={clearTowerChallenge}
+                  onBattleFullscreenChange={setBattleFullscreen}
+                />
+              </SceneUiContext.Provider>
+            ) : activeView === 'meridian' ? (
+              <CultivationHub
                 onBreakthrough={attemptRite}
+                onGuide={followGuide}
+                onOpenSheet={openSheet}
+              />
+            ) : isArmoryView ? (
+              <ArmoryDomainHub
+                section={armorySection}
+                gearTab={armoryGearTab}
+                fromMountain={armoryFromMountain}
+                onChangeSection={(nextSection) => {
+                  setArmorySection(nextSection);
+                  setActiveTab(nextSection === 'stars' ? 'talents' : 'gear');
+                }}
+                onChangeGearTab={(nextTab) => {
+                  setArmoryGearTab(nextTab);
+                }}
+                onReturnMountain={() => {
+                  setArmoryFromMountain(false);
+                  setActiveView('hub');
+                }}
               />
             ) : (
               <>
-                {activeView === 'talents' && <panels.talents />}
                 {activeView === 'school' && <panels.school />}
                 {activeView === 'arena' && <panels.arena opponentId={visit?.system === 'arena' ? visit.opponentId : undefined} />}
                 {activeView === 'market' && <panels.market />}
-                {activeView === 'meridian' && <panels.meridian onBreakthrough={attemptRite} onGuide={followGuide} />}
-                {activeView === 'combat' && <panels.combat suspended={!!sheet || showSave || blocking} challenge={towerChallenge} onChallengeStart={clearTowerChallenge} />}
                 {activeView === 'cave' && <panels.cave />}
-                {activeView === 'gear' && <panels.gear />}
-                {activeView === 'forge' && <panels.forge />}
-                {activeView === 'annals' && <panels.annals />}
                 {activeView === 'alchemy' && <panels.alchemy />}
                 {activeView === 'codex' && <panels.codex />}
                 {activeView === 'clones' && <panels.clones />}
                 {activeView === 'sect' && <panels.sect />}
-                {activeView === 'refining' && <panels.refining />}
                 {activeView === 'prestige' && <panels.prestige />}
                 {activeView === 'laws' && <panels.laws />}
               </>
             )}
             </SceneOpening>
           </main>
+          {showDomainChrome && (
+            <FiveDomainDockSlot
+              activeDomain={activeDomain}
+              onSelectDomain={selectPrimaryDomain}
+            />
+          )}
 
           <QuestReceipts />
           <GameJuiceLayer />
@@ -729,9 +871,23 @@ function GameApp() {
               onBreakthrough={attemptRite}
             />
           )}
+          {sheet === 'shell:dao-paths' && <DaoPathsSlot onGuide={followGuide} onBreakthrough={attemptRite} />}
+          {sheet === 'shell:chronicle' && (
+            <ChronicleBook onClose={closeSheet} onStory={() => setSheet('shell:tiandao-letter')} />
+          )}
+          {(sheet === 'shell:letters' || sheet === 'shell:tiandao-letter') && (
+            <StoryHub openLetter={sheet === 'shell:tiandao-letter'} />
+          )}
+          {sheet?.startsWith('shell:climax:') && (
+            <StoryTheatreModal
+              target={{ kind: 'main', chapterId: sheet.slice('shell:climax:'.length) as StoryChapterId, act: 'climax' }}
+              onClose={closeSheet}
+              onStartStoryDuel={(id) => setSheet(`shell:story-duel:${id}`)}
+            />
+          )}
           {sheet === 'shell:dispatch' && <JadeDispatch logs={useGameStore.getState().logs}
             recap={lastReturn ? () => setSheet('shell:recap') : undefined} />}
-          {showReceipt && lastReturn && isQuietReturn(lastReturn) && !sheet && activeView === 'hub' &&
+          {showReceipt && lastReturn && isQuietReturn(lastReturn) && !sheet && (activeView === 'combat' || activeView === 'hub') &&
             <button className="ink-action quiet-return" onClick={() => setSheet('shell:recap')}>已到账 · 灵石 +{formatNumber(lastReturn.spiritStonesGained)} · 查看简报</button>}
           {DAO_IDS.map((id) => sheet === daoSheetId(id) && <DaoLadderSheet key={id} id={id} />)}
           {sheet === 'shell:story' && (
@@ -919,18 +1075,54 @@ function GameApp() {
   );
 }
 
-function Mountain(props: Pick<React.ComponentProps<typeof HubMountain>,
-  'onTowerChallenge' | 'onEnterScene' | 'onOpenWorld' | 'onOpenSheet' | 'onGuide' | 'onBreakthrough'>) {
+function DomainTopHudSlot({ onOpenSheet }: { onOpenSheet: (sheet: SceneSheet) => void }) {
   const state = useGameStore();
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
-  const goal = cultivationGoal(state, stats.caveQiPerSec);
-  return <HubMountain {...props} state={state} cave={cave} stats={stats} goal={goal}
-    quest={mainQuestView(state, cave, goal.gates)} attention={gameAttention(state, stats, goal.ready, cave)}
-    pendingChests={totalLongevityChests(state.longevityChests)}
-    pendingPicks={state.pendingCuratedPick ? 1 + state.queuedCuratedPicks.length : 0}
-    canWarp={state.timeDew >= 1 && state.timeWarpRemainingSec <= MAX_WARP_SECONDS - DEW_SECONDS}
-    />;
+  const pendingChests = totalLongevityChests(state.longevityChests);
+  const pendingPicks = state.pendingCuratedPick ? 1 + state.queuedCuratedPicks.length : 0;
+  const canWarp = state.timeDew >= 1 && state.timeWarpRemainingSec <= MAX_WARP_SECONDS - DEW_SECONDS;
+  return (
+    <DomainTopHud
+      state={state}
+      stats={stats}
+      pendingChests={pendingChests}
+      pendingPicks={pendingPicks}
+      canWarp={canWarp}
+      onOpenSheet={onOpenSheet}
+      onUseDew={state.useTimeDewWarp}
+      onToggleSound={state.toggleSound}
+    />
+  );
+}
+
+function FiveDomainDockSlot({
+  activeDomain,
+  onSelectDomain,
+}: {
+  activeDomain: PrimaryDomainId;
+  onSelectDomain: (domain: PrimaryDomainId) => void;
+}) {
+  const state = useGameStore();
+  return <FiveDomainDock state={state} activeDomain={activeDomain} onSelectDomain={onSelectDomain} />;
+}
+
+function MountainSlot(props: {
+  onEnterBuilding: (targetSystem: SystemId, targetGearTab?: GearSubTabId) => void;
+  onJumpToTower: () => void;
+  onJumpToCultivation: () => void;
+}) {
+  const state = useGameStore();
+  return <ImmortalMountainMap state={state} {...props} />;
+}
+
+function WorldDomainSlot(props: {
+  onEnterScene: (system: SystemId) => void;
+  onOpenWorldScroll: () => void;
+  onOpenSheet: (sheet: SceneSheet) => void;
+}) {
+  const state = useGameStore();
+  return <WorldDomainHub state={state} {...props} />;
 }
 
 function Gates({ onGuide, onBreakthrough }: { onGuide: (target: QuestRoute) => void; onBreakthrough: (useDemonRite?: boolean) => void }) {
@@ -941,6 +1133,14 @@ function Gates({ onGuide, onBreakthrough }: { onGuide: (target: QuestRoute) => v
   return <BreakthroughGatesSheet quest={mainQuestView(state, cave, goal.gates)} goal={goal}
     shortcut={gameAttention(state, stats, goal.ready, cave).shortcut} onGuide={onGuide}
     onGate={gate => onGuide(gateRoute(state, gate))} onBreakthrough={onBreakthrough} />;
+}
+
+function DaoPathsSlot({ onGuide, onBreakthrough }: { onGuide: (target: QuestRoute) => void; onBreakthrough: (useDemonRite?: boolean) => void }) {
+  const state = useGameStore();
+  const cave = evaluateGameCave(state);
+  const stats = computeDerivedStats(state, cave);
+  const goal = cultivationGoal(state, stats.caveQiPerSec);
+  return <DaoPathSheet goal={goal} onGuide={onGuide} onBreakthrough={onBreakthrough} />;
 }
 
 function QuestReceipts() {

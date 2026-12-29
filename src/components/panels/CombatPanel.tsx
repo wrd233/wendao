@@ -42,9 +42,10 @@ interface Props {
   suspended: boolean;
   challenge: boolean | number;
   onChallengeStart: () => void;
+  onBattleFullscreenChange?: (fullscreen: boolean) => void;
 }
 
-export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onChallengeStart }: Props) {
+export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onChallengeStart, onBattleFullscreenChange }: Props) {
   useVisitedAssets();
   const { sheet, guide, openSheet, closeSheet, dismissGuide, navigateTo, returnToHub } = useSceneUi();
   useEffect(()=>{ journey.beginNavigation()('combat',guide?'guide':'chosen'); },[]);
@@ -226,6 +227,10 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
   const shown = duel ?? passage?.setup ?? plan;
   const isDream = !duel && route === 'dream';
   const isClimb = route === 'climb' && !duel;
+  useEffect(() => {
+    onBattleFullscreenChange?.(Boolean(duel || isDream));
+    return () => onBattleFullscreenChange?.(false);
+  }, [duel, isDream, onBattleFullscreenChange]);
   const title = isDream ? '幻境试炼' : route === 'climb' && floor >= (grandScale ? GRAND_ABYSS_START : ABYSS_START) ? '无尽混沌深渊' : '锁妖塔';
   const loading = <div className="vt-loading" role="status">云开见山…</div>;
   const headerBadge = grandScale
