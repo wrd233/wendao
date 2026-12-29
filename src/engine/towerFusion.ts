@@ -1,3 +1,7 @@
+import { DAO_IDS } from '../data/daoLadder'
+import { WORLD_BOSS_MAP, type WorldBossId, type WorldBossBattleMode } from '../data/playerLoopContract'
+import { artifactCombatModifiers, combatTier, type CombatModifiers } from './towerInk/artifactCombat'
+import { mortalBarrier } from './towerInk/mortalBarrier'
 import { JSON_stringify, Math_imul, Math_max, Math_min, Math_round, Number_isFinite } from '../data/natalCraft/builtinRules';
 import { K_ascensionCount, K_attack, K_battlePillSlots, K_bestTowerWave, K_blockedBossWave, K_bossBreakStacks, K_carryCharge, K_carryMomentum, K_caveLaserDps, K_charCodeAt, K_conquered, K_creatures, K_critChance, K_critMultiplier, K_domainId, K_effectKey, K_effects, K_enemy, K_equippedBySlot, K_equippedTechniques, K_fingerprint, K_floor, K_formTraits, K_immortalRank, K_includes, K_intentStacks, K_length, K_mechanisms, K_momentum, K_phase, K_player, K_poisonDamageMultiplier, K_realmIndex, K_setup, K_shield, K_spirit, K_stance, K_stars, K_start, K_style, K_sword, K_swordAttackSpeed, K_swordCount, K_swordDamage, K_swordTrueFraction, K_thunder, K_thunderDamageMultiplier, K_towerAuto, K_towerInk, K_ultimateDamageMultiplier, K_unlockedSystems, V_poison, V_sword, V_thunder } from '../data/natalCraft/compactKeys';
 import { createInitialState } from './saveEngine'
@@ -40,6 +44,8 @@ export interface InkCarry {
 }
 
 export interface InkSetup extends TowerPlan, Partial<InkCarry> {
+  artifacts?: CombatModifiers
+  barrier?: ReturnType<typeof mortalBarrier>
   budget?: ReturnType<typeof freezeDomainBudget>['budget']
   grandStage?: import('../data/grandTowerContract').GrandStageRef
   oldBossAwe?: boolean
@@ -215,6 +221,14 @@ function rawInkSetup(state: GameState, plan: TowerPlan, floor: number,
   const grand = grandStage && grandEnemy(grandStage)
   const region = grand ? { ...grand, enemy: grand.name } : towerRegion(floor);
   const { [K_effects]: effects, used } = inkMedicine(state, floor);
+  const artifacts = artifactCombatModifiers(state, { stage: floor })
+  if (used.length && grandStage) {
+    effects.fury *= artifacts.dose
+    effects.wind = Math.min(.7, effects.wind * artifacts.dose)
+    effects.pierce = Math.min(1, effects.pierce * artifacts.dose)
+    effects.revive = Math.min(1, effects.revive * artifacts.dose)
+    if (effects.focusReserve) effects.focusReserve *= artifacts.dose
+  }
   const { form, [K_stance]: stance, auto } = plan;
   const segment = getTowerSegment(grand ? 1 : floor);
   const affixes = segment.abyss?.threat;
@@ -253,6 +267,7 @@ function rawInkSetup(state: GameState, plan: TowerPlan, floor: number,
   const rage = (stats[K_style]?.rageRate ?? 1) * (stats.gear?.rageRate ?? 1);
   const critical = battleCritical(stats[K_critChance], stats[K_critMultiplier], effects.fury);
   const setup = {
+    ...(state.reincarnationArtifacts || state.worldBoss || state.daoMastery || Object.keys(state.daoTiers).length ? { artifacts } : {}),
     ...(grandStage && { grandStage, wideArena: true, ecologyV2: true, heartDemonGauge: state.heartDemonGauge ?? 0,
       eventSeed: Math_imul(grandStage.stage, 0x6d2b79f5) >>> 0 }),
     form, [K_stance]: stance, auto, [K_floor]: floor,
@@ -260,7 +275,7 @@ function rawInkSetup(state: GameState, plan: TowerPlan, floor: number,
       hp, [K_attack]: attack, defense: stats.playerDamageReduction, crit: critical.crit,
       critDamage: critical.critDamage, speed, dodge: effects.wind * .4,
       lifesteal: Math_min(.5, (stats.gear?.siphon ?? 0) + (stats[K_stars]?.leech ?? 0) + (stats[K_style]?.leech ? .013 : 0)),
-      [K_shield]: steleShield + hp * (stats.singularities?.toxinShield ?? 0), regen: 0, cdr: Math_min(.6, 1 - 1 / rage),
+      [K_shield]: steleShield + hp * ((stats.singularities?.toxinShield ?? 0) + .15 * artifacts.meridian), regen: 0, cdr: Math_min(.6, 1 - 1 / rage),
     },
     [K_enemy]: grand ?? {
       name: region[K_enemy], hp: enemyHp, defense: 0, boss: region.boss,
@@ -310,9 +325,18 @@ function coreLoadout(state: GameState, setup: InkSetup, level: number, stars: nu
 }
 
 function finishSetup(state: GameState, stats: DerivedStats, setup: InkSetup): InkSetup {
-  if (!setup.grandStage) return setup
+  if (!setup.grandStage) {
+    const mult = setup.artifacts?.oldDamage ?? 1
+    if (mult === 1) return setup
+    const player = { ...setup.player, attack: setup.player.attack * mult }
+    const starSquad = setup.starSquad && { ...setup.starSquad,
+      members: setup.starSquad.members.map(g => ({ ...g, attack: g.attack * mult })) }
+    const boosted = { ...setup, player, starSquad }
+    return { ...boosted, fingerprint: fingerprint(boosted) }
+  }
   const frozen = freezeDomainBudget(state, stats, setup, coreLoadout)
-  return { ...frozen, fingerprint: fingerprint(frozen) }
+  const barrier = mortalBarrier(state, setup.floor)
+  return { ...frozen, barrier, fingerprint: fingerprint({ frozen, barrier }) }
 }
 
 export function makeInkSetup(state: GameState, plan: TowerPlan, floor: number,
@@ -323,11 +347,14 @@ export function makeInkSetup(state: GameState, plan: TowerPlan, floor: number,
 /** The live climb uses the same equipment snapshot as the tower preparation paper.
  * Slot attunement only feeds derived stats: it cannot alter a piece or its inscription. */
 export function makeHordeSetup(state: GameState, plan: TowerPlan, floor: number,
-  stats?: DerivedStats, carry?: InkCarry): InkSetup {
+  stats?: DerivedStats, carry?: InkCarry, worldBoss = false): InkSetup {
   const trained = towerTrainingState(state);
   const resolvedStats = trained === state && stats ? stats : computeDerivedStats(trained);
   const { [K_fingerprint]: legacy, ...snapshot } = rawInkSetup(trained, plan, floor, resolvedStats);
-  const daoAttach = buildDaoAttachment(state, resolvedStats, plan.attachedDao);
+  if (worldBoss) snapshot.artifacts = artifactCombatModifiers(state, { worldBoss: true })
+  const attuned = state.daoMastery ? { ...state, daoTiers: Object.fromEntries(
+    DAO_IDS.map(id => [id, combatTier(state, id)])) } : state
+  const daoAttach = buildDaoAttachment(attuned, resolvedStats, plan.attachedDao);
   const opening = (floor - 1) % TOWER_BOSS_INTERVAL === 0;
   const living=readLiveRelics(state);
   const sg = readStarGuardians(state);
@@ -335,6 +362,12 @@ export function makeHordeSetup(state: GameState, plan: TowerPlan, floor: number,
   const starSquad = hasStarFeatures
     ? buildStarBattleSquad(state, { hp: snapshot.player.hp, attack: snapshot.player.attack }, stats)
     : undefined;
+  const guardian = snapshot.artifacts?.guardian ?? 1
+  if (starSquad && guardian > 1) for (const member of starSquad.members) {
+    member.attack *= guardian
+    member.maxHp *= guardian
+    member.maxShield *= guardian
+  }
   const lone = starSquad?.loneStar;
   const aura = starSquad?.aura;
   const boostedPlayer = (lone && lone.emptySlots > 0) || (aura && (aura.hpBonus > 0 || aura.damageBonus > 0 || aura.critDamageBonus > 0))
@@ -389,4 +422,27 @@ export function canSprint(state: GameState, plan: TowerPlan, floor: number): boo
   const current = autoHordeSetup(state, plan, floor);
   // Stored records are not authority: even an unchanged loadout must defeat the current enemy again.
   return runInkDuel(current).won;
+}
+
+export interface WorldBossSetup extends InkSetup {
+  bossId: WorldBossId
+  mode: WorldBossBattleMode
+  barBaseHp: number
+  trueKillHp: number
+}
+
+export function makeWorldBossSetup(state: GameState, bossId: WorldBossId, mode: WorldBossBattleMode): WorldBossSetup {
+  const spec = WORLD_BOSS_MAP[bossId]
+  const stage = mode === 'daily_raid' ? spec.raidUnlockStage : spec.killUnlockStage
+  const setup = makeHordeSetup({ ...state, grandTowerScale: 600, heartDemonGauge: 0 },
+    state.towerInk, stage, undefined, undefined, true)
+  const king = grandEnemy(toGrandStageRef(spec.killUnlockStage))
+  const raid = grandEnemy(toGrandStageRef(spec.raidUnlockStage))
+  const snapshot = {
+    ...setup, bossId, mode, oldBossAwe: false, barrier: undefined,
+    enemy: { ...setup.enemy, boss: true, name: spec.name, phase: spec.mechanicName },
+    barBaseHp: raid.hp * spec.barHpBaseScale,
+    trueKillHp: king.hp * spec.trueKillHpScale,
+  }
+  return { ...snapshot, fingerprint: fingerprint(snapshot) }
 }

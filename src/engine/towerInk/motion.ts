@@ -100,16 +100,17 @@ export function think(s: ArenaState) {
   s[K_nextDecision] = s.tick + 24
   const p = s[K_player]
   const enemies = nearest(p, active(s))
-  const target = enemies.find(e => e.role === '王' && distance(p, e) <= 8) ?? enemies[0]
+  const target = s.raid?.pickup ?? s.raid?.priority ?? enemies.find(e => e.role === '王' && distance(p, e) <= 8) ?? enemies[0]
   const hazards = s[K_hazards][K_filter](h => !h.barrage && h.end >= s.tick && h.end - s.tick <= 54)
-  const ideal = preferences[s[K_config].form]
+  const ideal = s.raid?.pickup ? 0 : s.raid?.priority ? 1.35 : preferences[s[K_config].form]
+  if (s.raid) p.aim = s.raid.priority ? point(s.raid.priority) : undefined
   // A fixed-order minimum is the same as sorting nine choices, without
   // allocating and sorting a list for each extra dodge evaluation.
   function choose(length: number, duration: number, exit = false) {
     let best: { to: Point; v: Point; i: number; risk: number; difference: number } | undefined
     for (let i = Number(exit); i < directions[K_length]; i++) {
       const v = directions[i], to = offset(p, v, length)
-      if (!inside(to, s[K_setup].starSquad ? s : undefined)) continue
+      if (!inside(to, s.raid || s[K_setup].starSquad ? s : undefined)) continue
       let risk = 0
       for (const h of hazards) {
         const elapsed = h.end - s.tick
@@ -127,6 +128,12 @@ export function think(s: ArenaState) {
     return best
   }
   let best = choose(24 * stride(s), 24)!
+  // A visible fan can be grazed instead of retreating into the next ring.
+  if (s.raid?.starCore && s.tick >= p.ready.dash && !hazards.length &&
+    s.shots.some(shot => distance(shot, p) < .85)) {
+    dash(s, toward(p, s.raid.boss))
+    return
+  }
   const urgent = hazards.some(h => h.white && h.end - s.tick < 24 && touches(h, p))
   let action: 'wait' | 'step' | 'dash' | 'guard' = best.i ? 'step' : 'wait'
   if (urgent && s.tick >= p[K_ready][K_guard]) {

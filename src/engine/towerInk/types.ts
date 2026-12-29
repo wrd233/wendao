@@ -29,6 +29,7 @@ export type ArenaPlayer = Point & {
   lastAttackTick?: number; lastCastTick?: number
 }
 export type ArenaEnemy = Point & {
+  raidKind?: 'boss' | 'furnace' | 'bone' | 'gold' | 'pillar' | 'spirit' | 'calf'
   intrusion?: import('../../data/grandTowerContract').HeartDemonIntrusionKind
   treasure?: boolean
   affix?: import('./demonIntrusion').DemonAffix
@@ -214,6 +215,8 @@ export type InkFlow = {
   shield: number; shieldUntil: number; leechAt: number
 }
 export type ArenaState = {
+  raid?: import('./worldBossArena').RaidState
+  swordKills?: number
   demonTier?: import('../../data/grandTowerContract').HeartDemonTierId
   demonAffix?: import('./demonIntrusion').DemonAffix
   intrusionOutcome?: import('./demonIntrusion').IntrusionOutcome

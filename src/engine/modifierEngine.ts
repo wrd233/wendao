@@ -97,7 +97,7 @@ export function computeDerivedStats(
   state: GameState,
   caveEval = evaluateGameCave(state),
 ): DerivedStats & { combatLayers: CombatLayers; caveProjection: number } {
-  const { attributes, [K_modifiers]: modifiers, activeTriggers, hasPoisonBridge, hasCaveLaserBridge, rules, tower,
+  const { combat, attributes, [K_modifiers]: modifiers, activeTriggers, hasPoisonBridge, hasCaveLaserBridge, rules, tower,
     baneToxicity, baneHeartDemon, sect, sectMore, codexCritBonus, destiny, gearSets: sets } = computeAttributeBasis(state, caveEval);
   const gains = subStageGains(state[K_realmIndex], state[K_realmSubStage]);
   // Replace the existing realm factors once, before resolving combat layers.
@@ -182,12 +182,12 @@ export function computeDerivedStats(
 
   const spiritPerSec = computeStat(V_spiritPerSec, modifiers) * OFFLINE_ECONOMY.spiritRate[state[K_realmIndex]] / BASE_STATS[K_spiritPerSec] *
     (1 + .23 * hyperbolic(active.size, 2));
-  const spiritMax = computeStat('spiritMax', modifiers);
+  const spiritMax = computeStat('spiritMax', modifiers) * (1 + combat.meridian);
   // 升星带来的小数剑数转入攻速，使整柄飞剑之间仍有成长。
   const intent = swordDeckPermanentBonuses(state);
   const effectiveSwordCount = 1 + boundedIncrease(computeStat(V_swordCount, modifiers) - 1, 4.2);
   const swordCount = style.heavySword ? 1 : Math_max(1, Math_floor(effectiveSwordCount / (star('qisha') ? 2 : 1)));
-  const swordAttackSpeed = maturity.edgeSpeed * (1.1 + boundedIncrease(computeStat(V_swordAttackSpeed, modifiers) - 1.1, .85)) * swordDao[K_effects].attackSpeedMultiplier *
+  const swordAttackSpeed = (1 + (combat.swordDamage - 1) * .25) * maturity.edgeSpeed * (1.1 + boundedIncrease(computeStat(V_swordAttackSpeed, modifiers) - 1.1, .85)) * swordDao[K_effects].attackSpeedMultiplier *
     (style.heavySword ? 1 : Math_max(1, effectiveSwordCount / (star('qisha') ? 2 : 1)) / swordCount) * (star('qisha') ? 1.85 : 1);
   const fortuneConversion = (hasTalent(state, 'fortune_embodied') || hasTalent(state, 'fortune_weapon')) ? fortunePotential(fortune[K_value]) : 0;
   const rawCrit = computeStat(V_critChance, modifiers) + spiritSense[K_effects].critChanceBonus + (swordArray?.critChanceBonus ?? 0) + .18 * fortuneConversion;
@@ -235,8 +235,8 @@ export function computeDerivedStats(
 
   return {
     attributes,
-    playerHealthMultiplier: physique[K_effects].healthMultiplier * (1 + style.jadeBody) * (style.frenzy ? .7 : 1) * (dual ? 1 + .4 * state.qi / (state.qi + 2500) : 1) * (meridianInnate ? 1 + 2.8 * meridianInnate : hasGreaterMeridianRoute(state, 'body') ? 1.23 : 1) * techCombat.hpMult,
-    playerDamageReduction: Math_min(.65, physique[K_effects][K_damageReduction] + style[K_guard] + (hasGreaterMeridianRoute(state, 'body') ? .08 : 0) + techCombat[K_damageReduction]),
+    playerHealthMultiplier: combat.team * (1 + combat.meridian) * physique[K_effects].healthMultiplier * (1 + style.jadeBody) * (style.frenzy ? .7 : 1) * (dual ? 1 + .4 * state.qi / (state.qi + 2500) : 1) * (meridianInnate ? 1 + 2.8 * meridianInnate : hasGreaterMeridianRoute(state, 'body') ? 1.23 : 1) * techCombat.hpMult,
+    playerDamageReduction: Math_min(.65, 1 - 1 / combat.team + physique[K_effects][K_damageReduction] + style[K_guard] + (hasGreaterMeridianRoute(state, 'body') ? .08 : 0) + techCombat[K_damageReduction]),
     suppressionHeatRelief: spiritSense[K_effects].suppressionHeatRelief,
     farmMutationBonus: leyline.mutation + mutationBonus(state) + (waterWood?.farmMutationBonus ?? 0) + (rules.mutationChance ?? 0) + tower.mutChance + fortune[K_effects].mutationChanceBonus +
       .08 * Number(hasTalent(state, 'alchemy_herbs')) + .24 * Number(hasTalent(state, 'cave_garden')) + .16 * Number(state[K_activeSchoolId] === 'baicao') * schoolRankScale(state[K_schoolRank]) +

@@ -3,8 +3,10 @@ import { K_attack, K_carryCharge, K_carryMomentum, K_charge, K_charge12, K_confi
 import type { InkResult, InkSetup } from '../towerFusion'
 import { chainMomentumAt, grandStageTimeLimitSec } from '../../data/grandTowerContract'
 import { condensedAttack, stepChainTransition } from './chainPush'
+import { stepArtifactCombat } from './artifactCombat'
 import { deployIntrusion } from './demonIntrusion'
-export { advanceChainStage, chainSnapshot, setChainMomentum, type ChainRunSummary } from './chainPush'
+export { advanceChainStage, chainSnapshot, setChainMomentum, planChainAdvance, rollChainEncounter,
+  settleChainClearPatch, cashOutChainPatch, type ChainRunSummary } from './chainPush'
 export type { DemonIntrusionSpec, IntrusionOutcome } from './demonIntrusion'
 import {driveRelics,newLanes} from './lifetime'
 import { muster } from './encounters'
@@ -106,6 +108,7 @@ export function createArena(setup: InkSetup): ArenaState {
     hitstopTicks: 0,
     playerHistory: [],
   }
+  if (setup.artifacts?.fullRage) for (const g of guardians ?? []) g.energy = 100
   deployIntrusion(arena)
   applyDaoOpening(arena)
   return arena
@@ -140,7 +143,7 @@ function advance(s: ArenaState) {
   const p = s[K_player]
   const openingLog=s.log[K_length]
   s.tick++
-  if (!s.chainTransition && s.setup.enemy.boss && (s.setup.grandStage || s.setup.floor !== 5))
+  if (!s.raid && !s.chainTransition && s.setup.enemy.boss && (s.setup.grandStage || s.setup.floor !== 5))
     s.forecast = domainForecast(s.floor.domain, s.tick - s.stageStartTick)
   if (s[K_orbit] && s[K_orbit].until <= s.tick) s[K_orbit] = undefined
   if (s[K_effects][K_length]) {
@@ -167,6 +170,11 @@ function advance(s: ArenaState) {
       const alt = forms[s.setup.altForm]
       const main = forms[s.setup.form]
       s.config.form = s.config.form === main ? alt : main
+      if (s.raid) {
+        s.nextPart = 0
+        s.beatOrigin = s.tick
+        s.windup = s.sword = undefined
+      }
       s.tally.manual = true
     }
   }
@@ -177,19 +185,26 @@ function advance(s: ArenaState) {
   }
   think(s)
   const previous = movePlayer(s)
-  if (s[K_setup].ecologyV2) stepEcologyEnemies(s)
+  if (s.raid) s.raid.advanceEnemies(s)
+  else if (s[K_setup].ecologyV2) stepEcologyEnemies(s)
   else moveEnemies(s)
   if (q || s.mode === 'auto') prepareQ(s, q)
   playForm(s)
   executeQ(s)
   castArt(s, art)
   advanceSupport(s)
+  stepArtifactCombat(s)
   if (s.setup.wideArena || s.setup.ecologyV2 || s.guardians?.length) stepGuardiansAndField(s)
   if (s.daoState) stepDaoAspect(s)
   if (s[K_setup][K_mechanisms]) stepSeals(s, previous)
   receive(s, previous)
   if (p.hp > 0 && s.flow.roots[K_length]) stepSeals(s, previous, true)
   // The player resolves before the locked strike; an owner who fell cannot deal a final ghost blow.
+  if (s.raid) {
+    gather(s, false)
+    if (s.living) driveRelics(s, openingLog)
+    return
+  }
   const clear = waveCleared(s)
   if (s.flow.waves > 1 || s.setup.grandStage) gather(s, clear && !s.setup.grandStage)
   if (clear) s[K_status] = 'win'

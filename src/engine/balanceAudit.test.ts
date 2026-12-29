@@ -1,3 +1,7 @@
+import { WORLD_BOSS_SPECS, REINCARNATION_ARTIFACTS, type WorldBossSpec } from '../data/playerLoopContract'
+import { createWorldBossArena, finalizeWorldBossOutcome, stepWorldBossArena, type WorldBossArena } from './towerInk/worldBossArena'
+import { distance, nearest, point } from './towerInk/geometry'
+import type { ArenaInput } from './towerInk/types'
 import { DAO_MIN_REALMS, DAO_IDS } from '../data/daoLadder'
 import { domainBudgetFor } from '../data/grandTowerContract'
 import { daoMasteryScale } from '../data/daoAttachment'
@@ -6,7 +10,7 @@ import { originalMaturity, originalStarMultiplier, wornOriginals23 } from './nat
 import { enhanceCapFor } from './natalCraft/growth/training'
 import { startingEquipment } from './gearSetEngine'
 import { createStarGuardiansState, grantGuardianCopy } from './starGuardians/engine'
-import { makeHordeSetup, type InkSetup, type TowerPlan } from './towerFusion'
+import { makeHordeSetup, makeWorldBossSetup, type InkSetup, type TowerPlan } from './towerFusion'
 import { createArena, stepArena } from './towerInk'
 import { guardianDamageMitigation } from './towerInk/guardians'
 import { daoAspectIncomingMult } from './towerInk/daoAspect'
@@ -928,6 +932,7 @@ function profile(i: number, b: Build, kit = 'qingming') {
     s.reincarnationCount = d ? 3 : 1
     if (d) s.daoUpgrades = { dao_sword_mult: 4, dao_sect_resonance: 2 }
   }
+  if (floor > 200) s.worldBoss = clearedGate(s)
   const sword = s.daoTiers.gear_soul ?? 0
   s.awakenedSingularities = DAO_IDS.filter((id) => (s.daoTiers[id] ?? 0) >= 4)
   const priority: SingularityId[] = ['gear_soul', 'meridian_innate', 'cave_world', 'alchemy_sage', 'talent_sovereign']
@@ -1149,6 +1154,7 @@ describe('10e 实战防崩坏', () => {
     s.relicStars[main.species] = main.stars = Math.min(5, d)
     main.enhance = [20, 40, 60, 80, 100, 116, 132, 148, 164, 180, 190, 200][d - 1]
     const floor = d * 50
+    if (floor > 200) s.worldBoss = clearedGate(s)
     s.bossInsightLevels['tower:' + floor] = 3
     for (const cleared of [false, true]) {
       const domain = cleared ? d + 1 : d
@@ -1227,3 +1233,172 @@ it('问剑首破加成按关累计，深冢只乘一次，空进度与旧档等�
   expect(after.swordDao!.poiseRate).toBeCloseTo(before.swordDao!.poiseRate * 1.1);
   expect(battlePower(after)).toBeGreaterThan(battlePower(before));
 });
+
+// 10e compares equal resistance. Test sealed and unsealed states independently below.
+function clearedGate(s: GameState): GameState['worldBoss'] {
+  const id = WORLD_BOSS_SPECS[Math.min(3, s.reincarnationCount)].id
+  return { tickets: 0, lastTicketAt: 0, crystals: 0, lifeRebirthSeals: 0, records: {
+    [id]: { lifeSlain: true, everSlain: true, totalRaids: 0, bestBarsBroken: 0, claimedBarMilestones: [] },
+  } }
+}
+
+function raidParty(b: WorldBossSpec) {
+  const { s } = profile(0, 'A')
+  if (b.order === 5) s.minorSubStage = 0
+  s.realmIndex = [2, 4, 6, 9, 11][b.order - 1]
+  s.domainSegment = b.order === 2 ? 1 : 0
+  s.bestTowerWave = s.towerPeakWave = b.raidUnlockStage
+  const main = wornOriginals23(s)[0]
+  s.relicStars[main.species] = main.stars = Math.min(5, Math.ceil(b.raidUnlockStage / 50))
+  main.enhance = [40, 100, 148, 190, 200][b.order - 1]
+  let squad = createStarGuardiansState()
+  for (const id of ['wu_yong', 'bo_qing'] as const) squad = grantGuardianCopy(squad, id).sg
+  squad.activeSquad = ['wu_yong', 'bo_qing']
+  s.starGuardians = squad
+  return s
+}
+
+// Uses only visible geometry and ready skills, exactly like a recorded input tape.
+function pilot(a: WorldBossArena): ArenaInput[] {
+  const p = a.player
+  const r = a.raid
+  const pillar = nearest(p, a.enemies.filter(e => e.raidKind === 'pillar'))[0]
+  const commands: ArenaInput[] = []
+  const chaos = r.mechanics.length > 1
+  const holdForDodge = chaos && a.hazards.some(h => h.source === r.boss.id)
+  if (a.tick % 12 === 0) {
+    const dest = pillar ?? { x: -.4, y: 0 }
+    commands.push({ type: 'point', ...point(dest) }, { type: 'aim', ...point(pillar ?? r.boss) })
+    if (pillar && distance(p, pillar) > 4 && a.tick >= p.ready.dash) commands.push({ type: 'dash' })
+    if (a.tick >= p.ready.q) commands.push({ type: 'q' })
+    if (p.charge === 100 && a.tick >= p.ready.art && !holdForDodge && (!r.shieldHp || pillar)) commands.push({ type: 'art' })
+  }
+  const tell = a.hazards.find(h => h.source === r.boss.id && h.end - a.tick === 4 && distance(p, h.to) < h.radius)
+  if (tell || (r.starCore && !holdForDodge && (!chaos || (a.dashCharges ?? 0) === 2) && a.tick >= p.ready.dash && a.shots.some(b => distance(p, b) < .78)))
+    commands.push({ type: 'point', ...point(r.boss) }, { type: 'dash' })
+  return commands
+}
+
+describe('V11 讨伐与前沿', () => {
+  it.each(WORLD_BOSS_SPECS)('$name 两种战法', b => {
+    const setup = makeWorldBossSetup(raidParty(b), b.id, 'daily_raid')
+    for (const seed of [7, 13, 19]) {
+      const runs = [false, true].map(manual => {
+        const a = createWorldBossArena(setup, seed)
+        while (a.status === 'running') stepWorldBossArena(a, manual ? pilot(a) : undefined)
+        const r = a.raid
+        const out = finalizeWorldBossOutcome(a)
+        expect(out.usedManual).toBe(manual)
+        expect(out.durationSec).toBe(75)
+        expect(out.victory).toBe(true)
+        return { damage: out.totalDamage, bars: out.barsBroken, kills: out.hordeKills, breaks: r.shieldBreaks,
+          volleys: r.volleys, interrupts: r.interrupts, blasts: r.starCoreBlasts, grazes: r.grazes }
+      })
+      const ratio = runs[0].damage / runs[1].damage
+      console.info('RAID', b.order, seed, ratio, JSON.stringify(runs))
+      expect(ratio).toBeGreaterThanOrEqual(1 / 1.28)
+      expect(ratio).toBeLessThanOrEqual(1 / 1.15)
+    }
+  })
+  it.each(WORLD_BOSS_SPECS)('$name 真身解锁段实战', b => {
+    const s = raidParty(b)
+    s.realmIndex = [4, 5, 8, 10, 11][b.order - 1]
+    s.domainSegment = b.order === 2 ? 1 : 0
+    s.minorSubStage = 3
+    s.bestTowerWave = s.towerPeakWave = b.killUnlockStage
+    const main = wornOriginals23(s)[0]
+    s.relicStars[main.species] = main.stars = Math.min(5, b.killUnlockStage / 50)
+    main.enhance = [80, 132, 180, 200, 200][b.order - 1]
+    const a = createWorldBossArena(makeWorldBossSetup(s, b.id, 'true_kill'), 7)
+    while (a.status === 'running') stepWorldBossArena(a, pilot(a))
+    const out = finalizeWorldBossOutcome(a)
+    console.info('TRUE', b.order, a.status, a.raid.phase, out.durationSec, a.raid.boss.hp / a.raid.boss.maxHp)
+    expect(a.raid.phase).toBe(3)
+    expect(out.victory).toBe(true)
+    expect(out.durationSec).toBeLessThanOrEqual(120)
+  })
+  it.each(WORLD_BOSS_SPECS.slice(0, 4))('$name 同装备只打王与割草对照', b => {
+    const setup = makeWorldBossSetup(raidParty(b), b.id, 'daily_raid')
+    const rows = [false, true].map(cleave => {
+      const a = createWorldBossArena(setup, 7)
+      // Counterfactual: keep the same boss, casts, incoming waves and pilot. Only
+      // suppress the hits on secondary targets, including guardian and splash damage.
+      const scale = a.raid.damageScale.bind(a.raid)
+      if (!cleave) a.raid.damageScale = (e, t, bypass) => e === a.raid.boss ? scale(e, t, bypass) : 0
+      while (a.status === 'running') stepWorldBossArena(a, pilot(a))
+      const out = finalizeWorldBossOutcome(a)
+      const r = a.raid
+      return { dps: out.totalDamage / out.durationSec, kills: out.hordeKills, duration: out.durationSec,
+        triggers: [r.shieldBreaks, r.volleys, r.interrupts, r.starCoreBlasts][b.order - 1] }
+    })
+    console.info('CLEAVE', b.order, JSON.stringify(rows))
+    expect(rows[0].kills).toBe(0)
+    expect(rows[1].kills).toBeGreaterThan(0)
+    expect(rows[1].triggers).toBeGreaterThan(rows[0].triggers)
+    expect(rows[1].dps).toBeGreaterThan(rows[0].dps * 1.15)
+  })
+  it('200 关实战计时', () => {
+    const { s, plan } = profile(0, 'A')
+    s.reincarnationCount = 1
+    s.towerPeakWave = 200
+    s.worldBoss = clearedGate({ ...s, reincarnationCount: 0 })
+    s.worldBoss!.records.red_furnace_lord!.lifeSlain = false
+    s.starGuardians = grantGuardianCopy(createStarGuardiansState(), 'wu_yong').sg
+    s.starGuardians.activeSquad = ['wu_yong']
+    const main = wornOriginals23(s)[0]
+    const times = [0, 0]
+    for (let floor = 1; floor <= 200; floor++) {
+      const d = Math.ceil(floor / 50)
+      s.realmIndex = d
+      s.bestTowerWave = floor - 1
+      s.relicStars[main.species] = main.stars = d
+      main.enhance = 20 * d
+      for (const i of [0, 1]) {
+        s.reincarnationArtifacts = { owned: i ? { ten_thousand_swords_box: 1 } : {}, pendingChoices: [] }
+        const a = runInkDuel(makeHordeSetup(s, plan, floor))
+        expect(a.won, 'stage ' + floor + ' box ' + i).toBe(true)
+        times[i] += a.ticks / ARENA_HZ
+      }
+      if (floor % 50 === 0) console.info('OLD', floor, times, times[1] / times[0])
+    }
+    const transition = 199 * .7
+    expect(times[1] + transition).toBeLessThanOrEqual((times[0] + transition) * .4)
+    expect(times[1] + transition).toBeLessThan(1200)
+  }, 30000)
+  it.each([582, 585, 595, 600])('大乘新前沿 %i · 五兵形同域实战', stage => {
+    for (const [, form] of variants.slice(0, 5)) {
+      const rows = builds.map(b => {
+        const { s, plan } = profile(7, b)
+        s.bestTowerWave = s.towerPeakWave = stage - 1
+        s.reincarnationCount = 3
+        delete s.worldBoss
+        if (b === 'D') {
+          s.starGuardians = grantGuardianCopy(s.starGuardians!, 'bo_qing').sg
+          s.starGuardians.activeSquad.push('bo_qing')
+          for (const g of Object.values(s.starGuardians.owned)) {
+            Object.assign(g, { rank: 11, natalGuLevel: 30, apertureCount: 9, engraveLevel: 60 })
+          }
+          s.reincarnationArtifacts = { owned: Object.fromEntries(REINCARNATION_ARTIFACTS.map(a => [a.id, 5])), pendingChoices: [] }
+          s.daoMastery = { exp: {}, naturalTier: Object.fromEntries(DAO_IDS.map(id => [id, 7])) }
+        }
+        const setup = makeHordeSetup(s, { ...plan, form }, stage)
+        expect(setup.budget!.spread).toBeLessThanOrEqual(5.8)
+        expect(setup.artifacts?.oldDamage ?? 1).toBe(1)
+        if (stage === 600) return referenceFight(setup).dps
+        // Match domainBudget's 1e10 / 1e4 reference. Four full guardians
+        // can execute a formation member on a shorter dummy during the sample.
+        const hp = setup.player.attack * 1e6
+        const arena = createArena({ ...setup, enemy: { ...setup.enemy, attack: 1, hp } })
+        const roster = arena.enemies.slice()
+        stepArena(arena, ARENA_HZ * 30)
+        expect(roster.every(e => e.hp > 0)).toBe(true)
+        return roster.reduce((n, e) => n + e.maxHp - e.hp, 0) / 30
+      })
+      expect(rows[1]).toBeGreaterThan(rows[0])
+      expect(rows[2]).toBeGreaterThan(rows[1])
+      expect(rows[3]).toBeGreaterThan(rows[2])
+      expect(rows[3] / rows[0]).toBeLessThanOrEqual(5.8)
+      console.info('CAP', stage, form, rows.map(n => n / rows[0]))
+    }
+  })
+})
