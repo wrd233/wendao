@@ -20,11 +20,14 @@ import {
   type GuardianId,
 } from '../../../data/starGuardians';
 import {
+  canClaimStarterGuardian,
   computeSquadAura,
   effectiveGuardianProgression,
   readStarGuardians,
   unlockedGuardianSlots,
 } from '../../../engine/starGuardians/engine';
+import { getEffectiveCapsWithDao } from '../../../engine/realmCapEngine';
+import { CapOverrideBadge } from '../../playerLoop/CapOverrideBadge';
 import { factionEmblemAsset, guardianUltAsset, starIconAsset } from '../../../data/towerEcology';
 import { useWorldStore } from '../../../store/worldStore';
 import { InkSheet } from '../../modals/InkSheet';
@@ -103,6 +106,28 @@ export function StarGuardianRoster({ initialGuardianId, onGoCall }: StarGuardian
               星台共鸣生效中：所有护道人基础修为自动同步主角当世境界，抽到当天即可直接上锁妖塔！
               {loneActive && ` 当前「孤星破军」空出 ${Math.max(0, slotCap - sg.activeSquad.length)} 席，主角增伤 +${Math.max(0, slotCap - sg.activeSquad.length) * 32}%！`}
             </p>
+            <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+              {(() => {
+                const caps = getEffectiveCapsWithDao(state);
+                return (
+                  <CapOverrideBadge
+                    line={caps.lines.guardian}
+                    realmName={caps.realm.realmName}
+                    compact
+                    theme="ink"
+                  />
+                );
+              })()}
+              {canClaimStarterGuardian(state) && (
+                <button
+                  type="button"
+                  className="ink-primary glow-gold-ready"
+                  onClick={() => openSheet('shell:starter-guardian')}
+                >
+                  免费 3 选 1 领首发护道人 + 10 抽
+                </button>
+              )}
+            </div>
           </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {Array.from({ length: GUARDIAN_PRESET_LIMIT }, (_, idx) => {

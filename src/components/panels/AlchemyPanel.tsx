@@ -19,6 +19,8 @@ import { evaluateGameCave } from '../../engine/caveGrid';
 import { hasFurnaceClone } from '../../engine/cloneEngine';
 import { effectiveToxicity } from '../../engine/mathCurves';
 import { computeDerivedStats } from '../../engine/modifierEngine';
+import { getEffectiveCapsWithDao } from '../../engine/realmCapEngine';
+import { CapOverrideBadge } from '../playerLoop/CapOverrideBadge';
 import { activePracticeTrial, pillMultiplier } from '../../engine/trialEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { FireMode, GameState, PillConfig, RecipeSignature } from '../../types/game';
@@ -373,6 +375,10 @@ export function AlchemyPanel() {
           </button>
           {batch ? <span>{batch.entrusted ? '托管 · ' : batch.autoWarm ? '温炉 · ' : ''}{FIRE_LABELS[batch.fireMode]} · 余 <CraftCueText kind="number">{(batch.durationSec - batch.elapsedSec).toFixed(1)} 秒</CraftCueText></span>
             : reading ? <FireReading plan={nextPlan} /> : pill.battleOnly ? <CraftCueText kind="benefit">{pill.description}</CraftCueText> : <PillEffects effect={effect} />}
+          {state.grandTowerScale === 600 && (() => {
+            const caps = getEffectiveCapsWithDao(state);
+            return <CapOverrideBadge line={caps.lines.alchemy} realmName={caps.realm.realmName} compact theme="ink" />;
+          })()}
         </div>
         <div className="kiln-space">
           <div className="kiln-art">

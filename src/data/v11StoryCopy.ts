@@ -431,21 +431,31 @@ export function formatCapOverrideCopy(
   const daoName = DAO_DISPLAY_NAMES[line.dao];
   const rankName = daoRankTitle(line.daoTier);
   const dimName = CAP_DIMENSION_NAMES[line.dimension];
-  const realmPrefix = realmName ? `${realmName} ` : '';
+  const hasRealmPrefix = Boolean(realmName && line.baseLabel.startsWith(realmName));
+  const baseWithRealm = !realmName || hasRealmPrefix ? line.baseLabel : `${realmName} ${line.baseLabel}`;
 
   if (!line.lifted) {
     return {
       headline: `${dimName}：${line.effectiveLabel}`,
-      formula: `${realmPrefix}${line.baseLabel}`,
+      formula: baseWithRealm,
       hint: `受当前境界限制 · 突破下境或提升${daoName}（当前${rankName}）即可放开天花板`,
       daoBadge: `${daoName} · ${rankName}`,
     };
   }
 
-  const overridePart = line.overrideLabel ?? '';
-  const formula = overridePart
-    ? `${realmPrefix}${line.baseLabel} + ${daoName}${rankName}破限 ${overridePart} = ${line.effectiveLabel}`
-    : `${realmPrefix}${line.baseLabel} → ${line.effectiveLabel}`;
+  // realmCapEngine 已在 effectiveLabel 拼好完整等式（如「金丹大道 Lv.100 + 剑道大宗师破限 +42 = Lv.142」）时直接复用
+  let formula: string;
+  if (line.effectiveLabel.includes(' = ')) {
+    formula = line.effectiveLabel;
+  } else if (line.overrideLabel) {
+    const overrideHasDao = line.overrideLabel.includes(daoName) || line.overrideLabel.includes('破限');
+    const overrideSegment = overrideHasDao
+      ? line.overrideLabel
+      : `${daoName}${rankName}破限 ${line.overrideLabel}`;
+    formula = `${baseWithRealm} + ${overrideSegment} = ${line.effectiveLabel}`;
+  } else {
+    formula = `${baseWithRealm} → ${line.effectiveLabel}`;
+  }
 
   return {
     headline: `${dimName}已破限：${line.effectiveLabel}`,

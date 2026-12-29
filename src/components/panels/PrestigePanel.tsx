@@ -14,6 +14,8 @@ import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { calamityModifiers, karmaBreakPower, karmaRealmsView, maxSelectableCalamity } from '../../engine/karmaEngine';
 import { canReincarnate, canReturnToMortalRealm, chronicleTotals, lifeEpithet, DESTINY_DESIGNATION_COST, prestigeBreakdown } from '../../engine/prestigeEngine';
+import { evaluateReincarnationGate } from '../../engine/reincarnationArtifactEngine';
+import { RebirthGateCard } from '../artifacts/RebirthGateCard';
 import { ferryTier } from '../../engine/prestige/ferry';
 import { ferryCourse, type Shore } from '../../engine/prestige/course';
 import { destinyAdvice } from '../../data/prestige/destiny';
@@ -47,7 +49,7 @@ function doctrineNote(doctrine: LifeDoctrine) {
 
 export function PrestigePanel() {
   const state = useGameStore();
-  const { sheet, guide, openSheet, closeSheet } = useSceneUi();
+  const { sheet, guide, openSheet, closeSheet, navigateTo, returnToHub } = useSceneUi();
   const [shore, setShore] = useState<Shore>();
   const [leg, setLeg] = useState<'review' | 'destinations' | 'quick'>('review');
   const [coach, setCoach] = useState<'new' | 'open' | 'seen'>('new');
@@ -187,9 +189,44 @@ export function PrestigePanel() {
             <FerryGuideTrigger revisit={coach === 'seen'} open={() => setCoach('open')} /></>}>
       {pending
         ? <DestinyStage doctrine={renderDoctrinePicker('本世道途', state.lifeDoctrine, state.selectLifeDoctrine)} />
-        : <FerryStage state={state} tier={tier} available={available} fruits={prestige.fruits}
-          readyRealm={karmaRealms.find(r => !r.cleared && r.canEnter)?.name}
-          onSail={embark} onSky={() => setShore('sky')} />}
+        : state.grandTowerScale === 600 && !immortal ? (
+          <div
+            data-local-scroll
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+              flex: '1 1 0',
+              minHeight: 0,
+              overflowY: 'auto',
+              width: '100%',
+              paddingBottom: 18,
+            }}
+          >
+            <div style={{ padding: '4px 12px 0', maxWidth: 880, margin: '0 auto', width: '100%', flexShrink: 0 }}>
+              <RebirthGateCard
+                variant="full"
+                gateStatus={evaluateReincarnationGate(state)}
+                onJump={(target) => {
+                  if (target === 'world_boss') openSheet('shell:world-boss');
+                  else if (target === 'hub') returnToHub();
+                  else navigateTo(target);
+                }}
+                onTriggerRebirth={() => embark('review')}
+                onOpenArtifactHall={() => openSheet('shell:artifacts')}
+              />
+            </div>
+            <div style={{ minHeight: 360, flexShrink: 0 }}>
+              <FerryStage state={state} tier={tier} available={available} fruits={prestige.fruits}
+                readyRealm={karmaRealms.find(r => !r.cleared && r.canEnter)?.name}
+                onSail={embark} onSky={() => setShore('sky')} />
+            </div>
+          </div>
+        ) : (
+          <FerryStage state={state} tier={tier} available={available} fruits={prestige.fruits}
+            readyRealm={karmaRealms.find(r => !r.cleared && r.canEnter)?.name}
+            onSail={embark} onSky={() => setShore('sky')} />
+        )}
       {coach === 'open' && !pending && <PrestigeSpotlight onClose={() => setCoach('seen')} />}
       {!pending && <UnripeGate />}
       {sheet === 'prestige:reading' && <InkSheet id="prestige:reading" title="命格三选一">

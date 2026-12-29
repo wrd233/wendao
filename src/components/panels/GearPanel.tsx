@@ -69,6 +69,8 @@ import { equipmentTraining } from '../../engine/equipmentCollection';
 import { BuildChanges, GearReadings } from './BuildChanges';
 import { equipRelicSlot, activeGearSets, gearSlots, natalRelicBonus } from '../../engine/gearSetEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
+import { getEffectiveCapsWithDao } from '../../engine/realmCapEngine';
+import { CapOverrideBadge } from '../playerLoop/CapOverrideBadge';
 import { activeRelicInscription, PHANTOM_STAGES, phantomStage, refineMultiplier } from '../../engine/phantomEngine';
 import { canLearnTechnique, MAX_RELIC_LEVEL, relicSpiritLevel } from '../../engine/progressionEngine';
 import { techniqueSlots } from '../../engine/trialEngine';
@@ -415,6 +417,19 @@ export function GearPanel() {
             {(badges.technique?.dot || badges.deduce?.dot) && <i aria-label="可参悟或推演"/>}
           </button>
         </nav>
+        {state.grandTowerScale === 600 && (() => {
+          const caps = getEffectiveCapsWithDao(state);
+          return (
+            <div style={{ padding: '0 10px 6px' }}>
+              <CapOverrideBadge
+                line={caps.lines.weapon}
+                realmName={caps.realm.realmName}
+                compact
+                theme="ink"
+              />
+            </div>
+          );
+        })()}
       {hall ? <WeaponHall inspect={inspect} library={openLibrary}/> : <div className="gb-library" data-local-scroll>
           {library === 'technique' && <section className="gb-equipped">
             <div

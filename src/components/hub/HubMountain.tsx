@@ -52,6 +52,11 @@ import { InkSheet } from '../modals/InkSheet';
 import { useSceneUi } from '../layout/SceneUi';
 import { CueText } from '../visuals/CueText';
 import { grandCultivationBarView } from '../../data/grandTower';
+import { WORLD_BOSS_SPECS } from '../../data/playerLoopContract';
+import { evaluateReincarnationGate } from '../../engine/reincarnationArtifactEngine';
+import { canClaimStarterGuardian } from '../../engine/starGuardians/engine';
+import { readDailyRoutineSummary } from '../../engine/worldBossMetaEngine';
+import { RebirthGateCard } from '../artifacts/RebirthGateCard';
 import { GrandLootBoxModal, HorizonBar } from '../panels/tower/GrandTowerWidgets';
 import { CloudSeat, Peak, MountainAir, landscapes } from './CloudSeat';
 
@@ -714,6 +719,36 @@ export function HubMountain({
                 setSwordDeckOpen(true);
               }}
             />
+            {state.grandTowerScale === 600 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+                {state.bestTowerWave >= WORLD_BOSS_SPECS[0].raidUnlockStage && (
+                  <button
+                    type="button"
+                    className="ink-primary"
+                    data-hub-entry="world-boss"
+                    onClick={() => onOpenSheet('shell:world-boss')}
+                  >
+                    镇世碑 · 世界 BOSS
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="ink-action"
+                  data-hub-entry="artifacts"
+                  onClick={() => onOpenSheet('shell:artifacts')}
+                >
+                  太古神器殿
+                </button>
+                <button
+                  type="button"
+                  className="ink-action"
+                  data-hub-entry="future-horizon"
+                  onClick={() => onOpenSheet('shell:future-horizon')}
+                >
+                  仙途前瞻 · 未来三站
+                </button>
+              </div>
+            )}
           </Suspense>
         </InkSheet>
       )}
@@ -724,16 +759,73 @@ export function HubMountain({
       )}
 
       <div className="hub-quest-dock">
-        {!firstBreath && !watching && !sheet && state.grandTowerScale === 600 && (
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
-            <HorizonBar compact onJumpTower={() => onEnterScene('combat')} />
-            {(state.heartDemonPool?.pendingBoxes.length ?? 0) > 0 && (
-              <button type="button" className="gt-demon-btn is-gold" onClick={() => setBoxOpen(true)}>
-                待启秘匣 ×{state.heartDemonPool!.pendingBoxes.length}
-              </button>
-            )}
-          </div>
-        )}
+        {!firstBreath && !watching && !sheet && state.grandTowerScale === 600 && (() => {
+          const starterReady = canClaimStarterGuardian(state);
+          const gate = evaluateReincarnationGate(state);
+          const showGate = state.bestTowerWave >= 50 || gate.metCount > 0 || gate.hasPendingArtifactChoice;
+          const worldBossUnlocked = state.bestTowerWave >= WORLD_BOSS_SPECS[0].raidUnlockStage;
+          const routineSummary = worldBossUnlocked ? readDailyRoutineSummary(state) : null;
+          const handleLoopJump = (target: SystemId | 'world_boss' | 'hub') => {
+            if (target === 'world_boss') onOpenSheet('shell:world-boss');
+            else if (target === 'hub') onOpenSheet('shell:daobody');
+            else onEnterScene(target);
+          };
+          return (
+            <div style={{ position: 'relative', zIndex: 4, display: 'flex', justifyContent: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
+              {starterReady && (
+                <button
+                  type="button"
+                  className="gt-demon-btn is-gold glow-gold-ready"
+                  style={{ background: '#3e2611' }}
+                  data-v11-starter-trigger
+                  onClick={() => onOpenSheet('shell:starter-guardian')}
+                >
+                  星宿初降 · 领首发护道人
+                </button>
+              )}
+              {routineSummary && (
+                <>
+                  <button
+                    type="button"
+                    className="gt-demon-btn is-gold num-tabular"
+                    style={{ background: '#352212' }}
+                    data-routine-tickets
+                    onClick={() => onOpenSheet('shell:world-boss')}
+                  >
+                    镇世碑 · 令 {routineSummary.worldBossTickets}/{routineSummary.worldBossTicketCap}
+                  </button>
+                  <button
+                    type="button"
+                    className="gt-demon-btn num-tabular"
+                    style={{ background: '#231912' }}
+                    data-daily-routine
+                    onClick={() => onOpenSheet('shell:daily-routine')}
+                  >
+                    四拍 {routineSummary.doneCount}/{routineSummary.unlockedCount}
+                  </button>
+                </>
+              )}
+              {showGate && (
+                <RebirthGateCard
+                  variant="compact"
+                  gateStatus={gate}
+                  onJump={handleLoopJump}
+                  onTriggerRebirth={() => onEnterScene('prestige')}
+                  onOpenArtifactHall={() => onOpenSheet('shell:artifacts')}
+                  onExpand={() => onEnterScene('prestige')}
+                />
+              )}
+              {!routineSummary && (
+                <HorizonBar compact onJumpTower={() => onOpenSheet('shell:future-horizon')} />
+              )}
+              {(state.heartDemonPool?.pendingBoxes.length ?? 0) > 0 && (
+                <button type="button" className="gt-demon-btn is-gold" onClick={() => setBoxOpen(true)}>
+                  待启秘匣 ×{state.heartDemonPool!.pendingBoxes.length}
+                </button>
+              )}
+            </div>
+          );
+        })()}
         {!watching && !sheet && <p className="hub-hero-bark">{heroBark}</p>}
         {firstBreath && <button className="skip-breath" onClick={()=>patchOpening({dismissed:true})}>跳过引导</button>}
         {pursuit && <button type="button" data-hub-entry="quest" data-next={pursuit.nextSystem} className={`hub-quest-slip${pursuitFocusGold || goal.ready ? ' is-smart-gold glow-gold-ready' : ''}`}

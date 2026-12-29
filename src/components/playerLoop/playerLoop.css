@@ -16,6 +16,7 @@
    ========================================================================== */
 
 .pl-starter {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -313,6 +314,7 @@
    ========================================================================== */
 
 .pl-routine-bar {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   border-radius: 13px;
@@ -546,6 +548,7 @@
    ========================================================================== */
 
 .pl-horizon {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -989,6 +992,23 @@
    ========================================================================== */
 
 @media (max-width: 760px) {
+  .pl-starter-grid,
+  .pl-beats-grid,
+  .pl-cap-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .pl-horizon-row {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+
+  .pl-starter-confirm {
+    width: 100%;
+  }
+}
+
+@container (max-width: 660px) {
   .pl-starter-grid,
   .pl-beats-grid,
   .pl-cap-strip {

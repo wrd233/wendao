@@ -39,6 +39,8 @@ import { DEW_SECONDS, MAX_WARP_SECONDS } from './engine/progressionEngine';
 import { fixedRewardReady, gateRoute, mainQuestView, type QuestRoute } from './engine/questEngine';
 import { firstSceneIntro } from './engine/sceneIntroProgress';
 import { nextHubMilestoneBeat, nextSceneMilestoneBeat, type MilestoneBeatTrigger } from './engine/milestoneDirector';
+import { readFutureHorizonStations } from './engine/futureHorizonEngine';
+import { readDailyRoutineSummary, readWorldBossState } from './engine/worldBossMetaEngine';
 import { saveSession } from './store/saveSession';
 import { useWorldStore as useGameStore } from './store/worldStore';
 import type { OpeningProps } from './components/chronicle/OpeningPrologue';
@@ -55,6 +57,18 @@ const OpeningPrologue = lazy<React.ComponentType<OpeningProps>>(() =>
   import('./components/chronicle/OpeningPrologue').catch(() => ({ default: () => null })));
 const StoryTheatreModal = lazy(() =>
   import('./components/modals/StoryTheatreModal').then(m => ({ default: m.StoryTheatreModal })));
+const WorldBossStage = lazy(() =>
+  import('./components/worldBoss/WorldBossStage').then(m => ({ default: m.WorldBossStage })));
+const StarterGuardianModal = lazy(() =>
+  import('./components/playerLoop/StarterGuardianModal').then(m => ({ default: m.StarterGuardianModal })));
+const ArtifactHallModal = lazy(() =>
+  import('./components/artifacts/ArtifactHallModal').then(m => ({ default: m.ArtifactHallModal })));
+const FutureHorizonSheet = lazy(() =>
+  import('./components/playerLoop/FutureHorizonSheet').then(m => ({ default: m.FutureHorizonSheet })));
+const DailyRoutineBar = lazy(() =>
+  import('./components/playerLoop/DailyRoutineBar').then(m => ({ default: m.DailyRoutineBar })));
+const V11ShowcaseHarness = lazy(() =>
+  import('./components/playerLoop/V11ShowcaseHarness').then(m => ({ default: m.V11ShowcaseHarness })));
 
 function SceneOpening({ label, fallback, children }: { label: string; fallback?: ReactNode; children: ReactNode }) {
   return <Suspense fallback={fallback ?? <p className="panel-loading" role="status">{label}</p>}>{children}</Suspense>;
@@ -76,8 +90,12 @@ function OpenGlossary() {
 export type ActiveView = 'hub' | 'world' | SystemId | WorldRoute;
 
 export default function App() {
-  if (new URLSearchParams(window.location.search).get('sandbox') === 'sect-rts') {
+  const sandbox = new URLSearchParams(window.location.search).get('sandbox');
+  if (sandbox === 'sect-rts') {
     return <SceneOpening label="夺脉演武开启中…"><SectRtsStage /></SceneOpening>;
+  }
+  if (sandbox === 'v11-showcase') {
+    return <SceneOpening label="演播台开启中…"><V11ShowcaseHarness /></SceneOpening>;
   }
   return <GameApp />;
 }
@@ -100,6 +118,7 @@ function GameApp() {
     pendingRoll: !!s.pendingRelicRoll, saveEpoch: s.saveEpoch, saveStatus: s.saveStatus, soundEnabled: s.soundEnabled,
     grandTowerScale: s.grandTowerScale, bestTowerWave: s.bestTowerWave, domainSegment: s.domainSegment,
     realmCelebration: s.realmCelebration, pendingDestinyChoices: s.pendingDestinyChoices,
+    pendingArtifactCount: s.reincarnationArtifacts?.pendingChoices.length ?? 0,
     pendingOfflineSummary: s.pendingOfflineSummary, pendingCuratedPick: s.pendingCuratedPick,
     tribulation: s.tribulation, tribulationResult: s.tribulationResult,
     refiningTrial: s.refiningTrial, refiningResult: s.refiningResult,
@@ -194,6 +213,9 @@ function GameApp() {
   const storyDuelId = !blocking && sheetRequest?.startsWith('shell:story-duel:')
     ? (sheetRequest.slice('shell:story-duel:'.length) as StoryChapterId)
     : null;
+  const worldBossOpen = !blocking && sheetRequest === 'shell:world-boss';
+  const pendingArtifactCeremony = !blocking && !showSave && state.pendingDestinyChoices.length === 0 &&
+    state.pendingArtifactCount > 0;
   // 新场景不再全屏弹说明书打断心流；静默记录已访，右上角 (!) 随时可点开查看三步速查。
   const autoIntro: SceneIntroId | null = canArrive && arriving?.scene === activeView && arriving.epoch === state.saveEpoch
     ? arriving.scene : null;
@@ -636,6 +658,7 @@ function GameApp() {
             }>
             {closedDaoId === 'tomb' ? <ClosedDaoDuel key="tomb" trial={{ kind: 'tomb' }} onExit={returnFromDaoTrial} />
               : closedDao ? <ClosedDaoDuel key={closedDao} trial={{ kind: 'exam', dao: closedDao }} onExit={returnFromDaoTrial} />
+              : worldBossOpen ? <WorldBossStage onBack={closeDuel} />
               : storyDuelId ? <StoryDuel chapterId={storyDuelId} onExit={closeDuel} /> : duelKind ? <CultivationDuel kind={duelKind} onExit={closeDuel} />
               : activeView === 'world' ? <panels.world onBack={returnToHub} onVisit={navigate} /> : activeView === 'hub' ? (
               <Mountain
@@ -694,6 +717,69 @@ function GameApp() {
           {sheet === 'shell:daobody' && <DaoBodySheet onNavigate={navigateToGoal} />}
           {sheet === 'shell:chests' && <LongevityChestSheet />}
           {sheet === 'shell:curated' && state.pendingCuratedPick && <CuratedPickModal />}
+          {sheet === 'shell:starter-guardian' && (
+            <StarterGuardianModal
+              onPickStarterGuardian={(choice) => {
+                useGameStore.getState().claimStarterGuardian(choice);
+                closeSheet();
+              }}
+              onClose={closeSheet}
+            />
+          )}
+          {sheet === 'shell:future-horizon' && (() => {
+            const live = useGameStore.getState();
+            return (
+              <FutureHorizonSheet
+                stations={readFutureHorizonStations(live, 3)}
+                currentStage={live.bestTowerWave}
+                currentRealmName={getRealmByIndex(live.realmIndex).name}
+                onJump={(target) => {
+                  closeSheet();
+                  if (target === 'world_boss') setSheet('shell:world-boss');
+                  else navigateToGoal(target);
+                }}
+                onClose={closeSheet}
+              />
+            );
+          })()}
+          {sheet === 'shell:daily-routine' && (() => {
+            const live = useGameStore.getState();
+            return (
+              <InkSheet id="shell:daily-routine" title="每日 15 分钟四拍" eyebrow="四拍爽感循环 · 3日蓄积防焦虑" onClose={closeSheet}>
+                <DailyRoutineBar
+                  summary={readDailyRoutineSummary(live)}
+                  defaultExpanded
+                  onJump={(target) => {
+                    closeSheet();
+                    if (target === 'world_boss') setSheet('shell:world-boss');
+                    else if (target === 'hub') setSheet('shell:daobody');
+                    else navigateToGoal(target);
+                  }}
+                  onOpenHorizon={() => setSheet('shell:future-horizon')}
+                />
+              </InkSheet>
+            );
+          })()}
+          {(sheet === 'shell:artifacts' || pendingArtifactCeremony) && (() => {
+            const live = useGameStore.getState();
+            const wb = readWorldBossState(live);
+            const artState = live.reincarnationArtifacts ?? { owned: {}, pendingChoices: [] };
+            return (
+              <ArtifactHallModal
+                artifactState={artState}
+                crystals={wb.crystals}
+                mode={pendingArtifactCeremony ? 'ceremony' : 'auto'}
+                onPickArtifact={(id) => {
+                  useGameStore.getState().pickReincarnationArtifact(id);
+                  if (sheet === 'shell:artifacts') closeSheet();
+                }}
+                onUpgradeArtifact={(id) => {
+                  useGameStore.getState().upgradeReincarnationArtifact(id);
+                }}
+                onClose={pendingArtifactCeremony ? undefined : closeSheet}
+              />
+            );
+          })()}
           {introScene && (
             <SceneIntroSheet
               key={`${introScene}-${saveEpoch}`}

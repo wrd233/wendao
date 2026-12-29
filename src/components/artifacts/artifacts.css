@@ -5,6 +5,7 @@
 
 .art-ceremony,
 .art-codex {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -571,6 +572,7 @@
 }
 
 .rg-card {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -801,6 +803,24 @@
 }
 
 @media (max-width: 780px) {
+  .art-choice-grid,
+  .art-bonds-strip,
+  .art-codex-layout,
+  .rg-seals-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .art-codex-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: 290px;
+  }
+
+  .art-confirm-btn {
+    width: 100%;
+  }
+}
+
+@container (max-width: 660px) {
   .art-choice-grid,
   .art-bonds-strip,
   .art-codex-layout,

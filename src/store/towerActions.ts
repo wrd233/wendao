@@ -7,6 +7,10 @@ import {
   type DemonEncounter,
 } from '../engine/heartDemonEngine';
 import { grandTowerWorldLimit, settleGrandTowerClearPatch } from '../engine/towerAutoEngine';
+import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch } from '../engine/daoMasteryEngine';
+import { recoverOldDomainPatch } from '../engine/prestigeEngine';
+import { planOldDomainSpeedSkip } from '../engine/towerInk/artifactCombat';
+import { markDailyBeatPatch } from '../engine/worldBossMetaEngine';
 import { towerWeaponOffer } from '../engine/curatedPickEngine';
 import { rememberAcceptedTower28 } from './hunt27/accepted28';
 import { JSON_stringify, Math_floor, Math_imul, Math_max, Math_min, Object_fromEntries, Object_keys } from '../data/natalCraft/builtinRules';
@@ -77,7 +81,7 @@ export interface TowerActions {
   commitGrandChainStage: (
     stage: number,
     won: boolean,
-    meta: { intrusionKilled?: boolean; treasureSlain?: boolean; manual?: boolean; plan: TowerPlan },
+    meta: { intrusionKilled?: boolean; treasureSlain?: boolean; manual?: boolean; plan: TowerPlan; clearSec?: number },
   ) => GrandChainStageOutcome | null;
   finishGrandChain: (reason: 'voluntary' | 'domain_clear' | 'defeat') => { poolPayout: number } | null;
   sprintInk: (plan: TowerPlan, floor: number) => boolean;
@@ -449,6 +453,32 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
         ...(newlyCleared ? { [K_towerStartWave]: null } : {}),
         ...extraPatch,
       };
+      // V11：推塔自然增长剑道经验 + 登记今日第三拍「三核推塔」 + 春秋轮回镜旧域缩地连跳 + 二世旧域破境复得
+      const afterDraft: GameState = { ...state, ...finalPatch };
+      const skip = !ref.isDomainBoss && meta.clearSec !== undefined
+        ? planOldDomainSpeedSkip(afterDraft, stage, meta.clearSec)
+        : { nextStage: stage + 1, skippedStages: [] as number[] };
+      let skipStones = 0;
+      let highestReached = afterDraft[K_bestTowerWave];
+      if (skip.skippedStages.length > 0) {
+        for (const sk of skip.skippedStages) {
+          skipStones += Math_floor(grandIdleStonesPerMin(sk) * 0.22);
+          highestReached = Math_max(highestReached, sk);
+        }
+        finalPatch[K_spiritStones] = (finalPatch[K_spiritStones] ?? afterDraft[K_spiritStones]) + skipStones;
+        finalPatch[K_bestTowerWave] = highestReached;
+      }
+      const postSkipState: GameState = { ...afterDraft, ...finalPatch };
+      const swordXp = grantDaoPracticeExpPatch(
+        postSkipState,
+        'gear_soul',
+        DAO_PRACTICE_XP_EVENTS.gear_soul.stage * (1 + skip.skippedStages.length),
+        'stage',
+      );
+      const dailyBeat = markDailyBeatPatch(postSkipState, 'core_upgrade_push', Date.now(), 1 + skip.skippedStages.length);
+      const recovered = recoverOldDomainPatch({ ...postSkipState, ...swordXp, ...dailyBeat });
+      Object.assign(finalPatch, swordXp, dailyBeat, recovered ?? {});
+
       if (!commit(finalPatch)) return null;
       const after = get();
       const idleAfter = grandIdleStonesPerMin(after[K_bestTowerWave]);
@@ -456,8 +486,9 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       const domainCleared = ref.isDomainBoss;
       let nextSetup: InkSetup | undefined;
       let nextEncounter: DemonEncounter | undefined;
-      if (!domainCleared && stage + 1 <= grandTowerWorldLimit(after) && openInkFloor(after, stage + 1)) {
-        const nextBuilt = buildGrandStageSetup(after, meta.plan, stage + 1, false);
+      const landingStage = skip.nextStage;
+      if (!domainCleared && landingStage <= grandTowerWorldLimit(after) && openInkFloor(after, landingStage)) {
+        const nextBuilt = buildGrandStageSetup(after, meta.plan, landingStage, false);
         if (Object_keys(nextBuilt.encounter.patch).length > 0) commit(nextBuilt.encounter.patch);
         grandChain = { epoch: after[K_saveEpoch], encounter: nextBuilt.encounter, startStage: grandChain.startStage };
         nextSetup = nextBuilt.setup;

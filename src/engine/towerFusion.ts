@@ -27,6 +27,7 @@ import { bossInsightBonuses } from './sinkEngine';
 import { runInkDuel } from './towerInk';
 import { readLiveRelics, type LiveRelics } from './towerInk/lifetime';
 import { buildStarBattleSquad, readStarGuardians } from './starGuardians/engine';
+import { readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
 import type { StarBattleSquad } from './starGuardians/types';
 import { buildDaoAttachment, type DaoAttachmentSnapshot } from '../data/daoAttachment';
 import type { RecordedInput } from './towerInk/types';
@@ -362,7 +363,9 @@ export function makeHordeSetup(state: GameState, plan: TowerPlan, floor: number,
   const starSquad = hasStarFeatures
     ? buildStarBattleSquad(state, { hp: snapshot.player.hp, attack: snapshot.player.attack }, stats)
     : undefined;
-  const guardian = snapshot.artifacts?.guardian ?? 1
+  // buildStarBattleSquad 已乘入 star_myriad_seal 的全属性加成；此处剥离已计倍率，仅补乘星道破限承载系数防双乘。
+  const sealScale = 1 + readArtifactAggregateBonuses(state).guardianStatBonus;
+  const guardian = (snapshot.artifacts?.guardian ?? 1) / sealScale;
   if (starSquad && guardian > 1) for (const member of starSquad.members) {
     member.attack *= guardian
     member.maxHp *= guardian

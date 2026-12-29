@@ -35,6 +35,8 @@ import {
 import { previewHerbImmediateUse } from '../../engine/herbImmediateUse';
 import { caveInfusionRate } from '../../engine/mathCurves';
 import { placePocketCore } from '../../engine/pocketCosmosEngine';
+import { getEffectiveCapsWithDao } from '../../engine/realmCapEngine';
+import { CapOverrideBadge } from '../playerLoop/CapOverrideBadge';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { AttributeId } from '../../types/attributes';
 import type { CaveBuildingConfig, CaveCellState, CaveLeyline, ElementType, HerbConfig } from '../../types/game';
@@ -721,6 +723,10 @@ export function CavePanel() {
     <SceneFrame variant="cave" title={caveTitle} status={<>
       <span className="cave-tally" title="灵石"><Gem size={14} aria-hidden="true"/><CraftCueText kind="number">{formatNumber(state.spiritStones)}</CraftCueText></span>
       <span className="cave-tally" title="洞府聚灵"><Droplets size={14} aria-hidden="true"/><CraftCueText kind="benefit">+{rate(cave.totalQiPerSec)}/秒</CraftCueText></span>
+      {state.grandTowerScale === 600 && (() => {
+        const caps = getEffectiveCapsWithDao(state);
+        return <CapOverrideBadge line={caps.lines.formation} realmName={caps.realm.realmName} compact theme="ink" />;
+      })()}
     </>} tools={
       <div className="cave-toolset" ref={dockRef}>
         <nav className="cave-tools" aria-label="洞府">

@@ -72,6 +72,32 @@ export interface WorldBossEnemyBulletVisual {
   tone?: 'crimson' | 'violet' | 'gold';
 }
 
+export interface WorldBossMobVisual {
+  id: string;
+  x: number;
+  y: number;
+  radius: number;
+  hpRatio: number;
+  alive: boolean;
+  kind?: string;
+}
+
+export interface WorldBossGuardianVisual {
+  id: string;
+  x: number;
+  y: number;
+  hp?: number;
+  maxHp?: number;
+  downed?: boolean;
+  color?: string;
+}
+
+export interface WorldBossTetherVisual {
+  color: string;
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+}
+
 export interface WorldBossVisualFrame {
   /** 逻辑世界尺寸（默认 800×480，支持 1680×1050 大战场与相机视口） */
   worldWidth?: number;
@@ -105,6 +131,12 @@ export interface WorldBossVisualFrame {
     frenzyStacks: number;
     frenzyMax: number;
   };
+  /** 实战小怪群（与 Codex B readWorldBossRenderSnapshot 直接对齐） */
+  mobs?: readonly WorldBossMobVisual[];
+  /** 实战实体 AI 护道人小队 */
+  guardians?: readonly WorldBossGuardianVisual[];
+  /** 阵线/灵链连接 */
+  tethers?: readonly WorldBossTetherVisual[];
   pillars?: readonly WorldBossPillarVisual[];
   curseFlames?: readonly WorldBossCurseFlameVisual[];
   orbs?: readonly WorldBossGroundOrbVisual[];
@@ -503,6 +535,21 @@ function drawGroundAurasLayer2(
     ctx.stroke();
     ctx.restore();
   }
+
+  // 5) 护道人阵线/灵链（低透明度铺底）
+  if (frame.tethers && frame.tethers.length > 0) {
+    ctx.save();
+    ctx.globalAlpha = 0.34;
+    ctx.lineWidth = 2.4;
+    for (const tether of frame.tethers) {
+      ctx.strokeStyle = tether.color || '#5ad6b0';
+      ctx.beginPath();
+      ctx.moveTo(tether.from.x, tether.from.y);
+      ctx.lineTo(tether.to.x, tether.to.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 }
 
 /* ============================================================================
@@ -527,6 +574,45 @@ function drawEntitiesLayer3(
   // 反噬星核本体
   if (frame.starCore) {
     drawStarCoreOrb(ctx, frame.starCore, nowSec, Boolean(reducedMotion));
+  }
+
+  // 割草妖潮小怪（清晰暗墨剪影，与主角/护道人色系明显区分）
+  if (frame.mobs && frame.mobs.length > 0) {
+    ctx.save();
+    for (const mob of frame.mobs) {
+      if (!mob.alive) continue;
+      const isGold = mob.kind === 'gold';
+      const mr = Math.max(7, Math.min(20, mob.radius));
+      ctx.fillStyle = isGold ? '#e5b95c' : '#3a221d';
+      ctx.strokeStyle = isGold ? '#fff2b2' : primary;
+      ctx.lineWidth = isGold ? 2 : 1.5;
+      ctx.beginPath();
+      ctx.arc(mob.x, mob.y, mr, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 实体 AI 护道人小队
+  if (frame.guardians && frame.guardians.length > 0) {
+    ctx.save();
+    for (const g of frame.guardians) {
+      const tone = g.color || '#f0be52';
+      ctx.globalAlpha = g.downed ? 0.45 : 0.92;
+      ctx.fillStyle = g.downed ? '#241b16' : '#1f2826';
+      ctx.strokeStyle = tone;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(g.x, g.y, 13, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = tone;
+      ctx.beginPath();
+      ctx.arc(g.x, g.y, 5, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   // 五尊差异化水墨巨兽

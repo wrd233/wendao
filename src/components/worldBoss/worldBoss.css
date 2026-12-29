@@ -4,6 +4,7 @@
    ========================================================================== */
 
 .wb-hall {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1069,6 +1070,7 @@
    ========================================================================== */
 
 .wb-report-scroll {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1332,6 +1334,33 @@
 
   .wb-shop-buy-btn {
     width: 100%;
+  }
+
+  .wb-compare-delta {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@container (max-width: 660px) {
+  .wb-hall-header {
+    padding: 10px 12px;
+  }
+
+  .wb-boss-rail {
+    grid-template-columns: repeat(5, minmax(112px, 1fr));
+  }
+
+  .wb-milestone-track {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .wb-action-dock {
+    grid-template-columns: 1fr;
+  }
+
+  .wb-report-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .wb-compare-delta {

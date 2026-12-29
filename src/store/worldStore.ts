@@ -1,4 +1,29 @@
 import { applyHerbImmediateUsePatch } from '../engine/herbImmediateUse';
+import {
+  REINCARNATION_ARTIFACT_MAP,
+  WORLD_BOSS_MAP,
+  WORLD_BOSS_SWEEP_RATIO,
+  type DailyBeatId,
+  type ReincarnationArtifactId,
+  type StarterGuardianChoiceId,
+  type WorldBossBattleOutcome,
+  type WorldBossId,
+} from '../data/playerLoopContract';
+import { STAR_GUARDIAN_MAP } from '../data/starGuardians';
+import {
+  buyWorldBossShopItemPatch,
+  markDailyBeatPatch,
+  readWorldBossState,
+  settleWorldBossBattlePatch,
+  sweepWorldBossPatch,
+  syncWorldBossTicketsPatch,
+  WORLD_BOSS_SHOP_ITEMS,
+} from '../engine/worldBossMetaEngine';
+import {
+  pickReincarnationArtifactPatch,
+  upgradeReincarnationArtifactPatch,
+} from '../engine/reincarnationArtifactEngine';
+import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch } from '../engine/daoMasteryEngine';
 import { grandLifeDefaults, migrateSaveToGrandTower600 } from '../engine/grandMigration';
 import {
   calmHeartDemonPatch,
@@ -67,6 +92,7 @@ import type {
 import type { StarCallOutcome } from '../engine/starGuardians/types';
 import {
   applyGuardianPreset as applyGuardianPresetEngine,
+  claimStarterGuardianPatch as claimStarterGuardianEngine,
   claimStarterStarGift as claimStarterStarGiftEngine,
   completeStarChessStage as completeStarChessStageEngine,
   craftGuardianAperture as craftGuardianApertureEngine,
@@ -476,6 +502,24 @@ export interface GameActions extends TowerActions {
   calmHeartDemon: () => boolean;
   claimIdleChest: () => { stones: number; essence: number; bonusStones: number; boxes: GrandLootBox[] } | null;
   openGrandLootBox: (boxId: string) => GrandLootBox | null;
+  // V11 玩家循环：开局 10 分钟护道人、世界 BOSS、太古轮回神器与每日四拍
+  claimStarterGuardian: (choice: StarterGuardianChoiceId) => boolean;
+  syncWorldBossTickets: () => void;
+  settleWorldBossBattle: (outcome: WorldBossBattleOutcome) => {
+    crystalsEarned: number;
+    previousBestBars: number;
+    milestonesUnlocked: number[];
+    firstKillSealLit: boolean;
+  } | null;
+  sweepWorldBoss: (bossId: WorldBossId) => {
+    barsBroken: number;
+    crystalsEarned: number;
+    previousBestBars: number;
+  } | null;
+  buyWorldBossShopItem: (itemId: string) => boolean;
+  pickReincarnationArtifact: (id: ReincarnationArtifactId) => boolean;
+  upgradeReincarnationArtifact: (id: ReincarnationArtifactId) => boolean;
+  markDailyBeat: (beatId: DailyBeatId, stagesPushed?: number) => void;
   createCultivationDuel: (kind: CultivationDuelKind, options?: DuelOptions) => DuelEngine | null;
   dismissRealmCelebration: () => void;
   guardTribulation: (guard: 'spirit' | 'relic') => void;
@@ -860,7 +904,8 @@ const store = create<Session>((set, get) => {
     set((before) => {
       const inheritance = unlockCarriedProof(before);
       const next = { ...before, ...inheritance };
-      return { ...inheritance, ...advanceIdleProduction(next, dtSec, isTowerPaused()), ...regularIdleChest(next, dtSec) };
+      const tickets = next.grandTowerScale === 600 ? syncWorldBossTicketsPatch(next, Date.now()) : {};
+      return { ...inheritance, ...advanceIdleProduction(next, dtSec, isTowerPaused()), ...regularIdleChest(next, dtSec), ...tickets };
     });
     const state = get();
     if (state.rescueEvent && !currentRescue) state.saveNow();
@@ -1360,12 +1405,130 @@ const store = create<Session>((set, get) => {
     return receipt.ok ? receipt.result : null;
   },
 
+  claimStarterGuardian: (choice) => {
+    const state = get();
+    const patch = claimStarterGuardianEngine(state, choice);
+    if (!patch) return false;
+    const unlockedSystems = state.unlockedSystems.includes('talents')
+      ? state.unlockedSystems
+      : [...state.unlockedSystems, 'talents' as const];
+    const ok = persistPatch({
+      ...patch,
+      unlockedSystems,
+      logs: worldLog(
+        'loot',
+        `星宿初降！迎请五转护道人【${STAR_GUARDIAN_MAP[choice].name}】入阵，获赠 10 张请星令！`,
+        state,
+      ),
+    });
+    if (ok) inkSynth.playBreakthrough();
+    return ok;
+  },
+
+  syncWorldBossTickets: () => {
+    const state = get();
+    const patch = syncWorldBossTicketsPatch(state, Date.now());
+    if (Object.keys(patch).length > 0) set(patch);
+  },
+
+  settleWorldBossBattle: (outcome) => {
+    const state = get();
+    const now = Date.now();
+    const prevWorld = readWorldBossState(state, now);
+    const prevRec = prevWorld.records[outcome.bossId];
+    const previousBestBars = prevRec?.bestBarsBroken ?? 0;
+    const prevClaimed = new Set(prevRec?.claimedBarMilestones ?? []);
+    const wasLifeSlain = !!prevRec?.lifeSlain;
+    const patch = settleWorldBossBattlePatch(state, outcome, now);
+    if (!patch || !patch.worldBoss) return null;
+    const nextRec = patch.worldBoss.records[outcome.bossId];
+    const crystalsEarned = Math.max(0, patch.worldBoss.crystals - prevWorld.crystals);
+    const milestonesUnlocked = (nextRec?.claimedBarMilestones ?? []).filter((m) => !prevClaimed.has(m));
+    const firstKillSealLit = outcome.mode === 'true_kill' && !wasLifeSlain && !!nextRec?.lifeSlain;
+    const spec = WORLD_BOSS_MAP[outcome.bossId];
+    const logMsg = outcome.mode === 'true_kill'
+      ? `真身斩杀【${spec.name}】！点亮本世轮回「镇世印」${crystalsEarned > 0 ? `，镇世魂晶 +${crystalsEarned}` : ''}。`
+      : `世界 BOSS 讨伐【${spec.name}】打碎 ${outcome.barsBroken} 管血，镇世魂晶 +${crystalsEarned}。`;
+    if (!persistPatch({ ...patch, logs: worldLog('loot', logMsg, state) })) return null;
+    if (firstKillSealLit || milestonesUnlocked.length > 0) inkSynth.playBreakthrough();
+    else inkSynth.playChime(4);
+    return { crystalsEarned, previousBestBars, milestonesUnlocked, firstKillSealLit };
+  },
+
+  sweepWorldBoss: (bossId) => {
+    const state = get();
+    const now = Date.now();
+    const prevWorld = readWorldBossState(state, now);
+    const previousBestBars = prevWorld.records[bossId]?.bestBarsBroken ?? 0;
+    const patch = sweepWorldBossPatch(state, bossId, now);
+    if (!patch || !patch.worldBoss) return null;
+    const barsBroken = Math.max(1, Math.floor(previousBestBars * WORLD_BOSS_SWEEP_RATIO));
+    const crystalsEarned = Math.max(0, patch.worldBoss.crystals - prevWorld.crystals);
+    const spec = WORLD_BOSS_MAP[bossId];
+    if (!persistPatch({
+      ...patch,
+      logs: worldLog('loot', `一键扫荡【${spec.name}】（90% 基准 ${barsBroken} 管），镇世魂晶 +${crystalsEarned}。`, state),
+    })) return null;
+    inkSynth.playChime(3);
+    return { barsBroken, crystalsEarned, previousBestBars };
+  },
+
+  buyWorldBossShopItem: (itemId) => {
+    const state = get();
+    const patch = buyWorldBossShopItemPatch(state, itemId);
+    if (!patch) return false;
+    const item = WORLD_BOSS_SHOP_ITEMS.find((i) => i.id === itemId);
+    const ok = persistPatch({
+      ...patch,
+      logs: worldLog('loot', `镇世珍宝阁兑换【${item?.name ?? itemId}】。`, state),
+    });
+    if (ok) inkSynth.playChime(4);
+    return ok;
+  },
+
+  pickReincarnationArtifact: (id) => {
+    const state = get();
+    const patch = pickReincarnationArtifactPatch(state, id);
+    if (!patch) return false;
+    const spec = REINCARNATION_ARTIFACT_MAP[id];
+    const ok = persistPatch({
+      ...patch,
+      logs: worldLog('prestige', `太古神器【${spec.name}】入魂！跨世永不封印，开局即生效。`, state),
+    });
+    if (ok) inkSynth.playBreakthrough();
+    return ok;
+  },
+
+  upgradeReincarnationArtifact: (id) => {
+    const state = get();
+    const patch = upgradeReincarnationArtifactPatch(state, id);
+    if (!patch) return false;
+    const spec = REINCARNATION_ARTIFACT_MAP[id];
+    const nextStars = patch.reincarnationArtifacts?.owned[id] ?? 1;
+    const ok = persistPatch({
+      ...patch,
+      logs: worldLog('prestige', `太古神器【${spec.name}】升至 ${nextStars}★！`, state),
+    });
+    if (ok) inkSynth.playBreakthrough();
+    return ok;
+  },
+
+  markDailyBeat: (beatId, stagesPushed = 0) => {
+    const state = get();
+    const patch = markDailyBeatPatch(state, beatId, Date.now(), stagesPushed);
+    if (Object.keys(patch).length > 0) persistPatch(patch);
+  },
+
   claimStarterStarGift: () => persistQuote(claimStarterStarGiftEngine(get())),
 
   performStarCall: (pool, count) => {
-    const res = performStarCallEngine(get(), pool, count, Math.random);
+    const state = get();
+    const res = performStarCallEngine(state, pool, count, Math.random);
     if (!res) return [];
-    return persistPatch(res.nextState) ? res.outcomes : [];
+    const beat = state.grandTowerScale === 600
+      ? markDailyBeatPatch({ ...state, ...res.nextState }, 'star_dao_craft', Date.now())
+      : {};
+    return persistPatch({ ...res.nextState, ...beat }) ? res.outcomes : [];
   },
 
   exchangeGuardianShard: (id) => {
@@ -1547,9 +1710,13 @@ const store = create<Session>((set, get) => {
       const node = meridianUnlockStatus(s, nodeId);
       if (!node) return s;
       inkSynth.playChime(3);
+      const meridianXp = s.grandTowerScale === 600
+        ? grantDaoPracticeExpPatch(s, 'meridian_innate', DAO_PRACTICE_XP_EVENTS.meridian_innate.node, 'node')
+        : {};
       return {
         qi: s.qi - node.qiCost,
         unlockedMeridians: [...s.unlockedMeridians, nodeId],
+        ...meridianXp,
         ...(nodeId === 'great_cycle' && s.carriedProofId === 'meridian_innate' && s.daoEvidence.selectedMeridianRoute
           ? { greaterMeridianRoute: s.daoEvidence.selectedMeridianRoute } : {}),
         logs: worldLog('info', `冲开穴位【${node.name}】：${node.description}`, s),
@@ -1633,8 +1800,10 @@ const store = create<Session>((set, get) => {
     if (prev.stones <= 0 && prev.essence <= 0 && !prev.boxes.length) return null;
     const patch = claimIdleChestPatch(state, false);
     if (!Object.keys(patch).length) return null;
+    const beat = state.grandTowerScale === 600 ? markDailyBeatPatch(state, 'coffer_harvest', Date.now()) : {};
     if (!keepMoment(state, {
       ...patch,
+      ...beat,
       logs: worldLog('loot', prev.bonusStones > 0 || prev.boxes.length
         ? `开启挂机聚宝匣触发金光奇遇！得灵石 +${formatNumber(prev.stones)}${prev.boxes.length ? `、金光秘匣 ×${prev.boxes.length}` : ''}。`
         : `收取挂机灵石 +${formatNumber(prev.stones)}${prev.essence ? `、器魄 +${prev.essence}` : ''}。`, state),
