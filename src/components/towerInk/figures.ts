@@ -1,5 +1,7 @@
 import type { View } from './view'
+import type { WorldBossId } from '../../data/playerLoopContract'
 import { ENEMY_ARCHETYPES, TOWER_BOSS_MAP } from '../../data/towerEcology'
+import { raidMobVisual, WORLD_BOSS_ART } from '../../data/worldBossArt'
 import type { ArenaEnemy, ArenaState, Point } from '../../engine/towerInk/types'
 import type { PaintBudget } from './clock'
 import type { InkFrame, Pose } from './motion'
@@ -383,18 +385,21 @@ function monster(c: Pen, e: ArenaEnemy, angry: boolean, flash: boolean, tick: nu
 // At a crossing the two heads can be closer than the diameter of one
 // seal. Fan their shoulders apart, leaving both feet at their true marks.
 export function parting(view: View, e: ArenaEnemy, crowd: readonly ArenaEnemy[]) {
+  if (crowd.length > 28) return 0
   let lean = 0
+  let hits = 0
   for (const other of crowd) {
     if (other === e) continue
     const dx = view.px(e) - view.px(other), dy = view.py(e) - view.py(other)
     if (Math.abs(dx) >= 36 || Math.abs(dy) >= 36) continue
     const gap = Math.hypot(dx, dy)
     lean += dx / Math.max(gap, 9) * Math.max(0, 36 - gap) * .022
+    if (++hits >= 6) break
   }
   return Math.max(-.25, Math.min(.25, lean))
 }
 
-export function foe(view: View, c: Pen, e: ArenaEnemy, tick: number, player: Point, pose?: Pose, lean = 0, quiet = false) {
+export function foe(view: View, c: Pen, e: ArenaEnemy, tick: number, player: Point, pose?: Pose, lean = 0, quiet = false, worldBossId?: WorldBossId) {
   const { px, py } = view
   const boss = e.role === '王'
   const broken = e.openUntil > tick
@@ -402,10 +407,15 @@ export function foe(view: View, c: Pen, e: ArenaEnemy, tick: number, player: Poi
   const unitPx = Math.abs(px({ x: 1, y: 0 }) - px({ x: 0, y: 0 })) || Math.abs(py({ x: 1, y: 0 }) - py({ x: 0, y: 0 })) || 40
   const r = e.radius * unitPx
   const y = py(e)
-  const archCfg = e.archetype ? ENEMY_ARCHETYPES[e.archetype] : null
+  const raidMob = !boss && e.raidKind ? raidMobVisual(e.raidKind) : null
+  const raidBossArt = boss && e.raidKind === 'boss' && worldBossId ? WORLD_BOSS_ART[worldBossId] : null
+  const effectiveArchetype = e.archetype ?? raidMob?.archetype
+  const effectiveBossId = e.bossId ?? raidBossArt?.bossSpriteId
+  const effectiveScale = e.visualScale ?? raidBossArt?.visualScale ?? raidMob?.visualScale
+  const archCfg = effectiveArchetype ? ENEMY_ARCHETYPES[effectiveArchetype] : null
   const accent = boss
-    ? (e.bossId ? TOWER_BOSS_MAP[e.bossId]?.accentColor ?? '#edb676' : '#edb676')
-    : (archCfg?.accentColor ?? '#cb755d')
+    ? (raidBossArt?.accentColor ?? (effectiveBossId ? TOWER_BOSS_MAP[effectiveBossId]?.accentColor ?? '#edb676' : '#edb676'))
+    : (raidMob?.accent ?? archCfg?.accentColor ?? '#cb755d')
   const flash = !!pose?.flash || (e.flashUntil ?? 0) > tick
 
   c.save()
@@ -421,8 +431,33 @@ export function foe(view: View, c: Pen, e: ArenaEnemy, tick: number, player: Poi
     arc(c, 0, 0, blastR * prog, '#ffe19c', 2.5)
   }
 
+  // 割草击退动势线：非妖王受强击退时绘出墨尘拖尾与后仰倾角，增强清屏打击感
+  const knockMag = !boss ? Math.hypot(e.kx ?? 0, e.ky ?? 0) : 0
+  if (!quiet && knockMag > 0.025) {
+    const kdx = -(e.kx ?? 0) / knockMag
+    const kdy = -(e.ky ?? 0) / knockMag
+    const streak = Math.min(28, knockMag * 170)
+    c.save()
+    c.globalAlpha = Math.min(0.75, knockMag * 6)
+    line(c, 0, -10, kdx * streak, -10 + kdy * streak, '#f5e6c4', 2.4)
+    line(c, kdx * 4, -4, kdx * streak * 0.72, -4 + kdy * streak * 0.72, accent, 1.5)
+    c.restore()
+  }
+
   dot(c, 0, 0, r, '#150e19b0')
   arc(c, 0, 0, r, accent + 'b8', boss || (e.visualScale ?? 1) >= 1.3 ? 1.8 : 1.2)
+
+  // 妖王鳞甲/护体真元罩（支持阶段二召怪破甲机制的清晰视觉可读性）
+  if (boss && (e.wardHp ?? 0) > 0) {
+    const pulse = 1 + 0.05 * Math.sin(tick * 0.16)
+    c.save()
+    c.fillStyle = 'rgba(235, 192, 102, 0.13)'
+    c.beginPath(); c.arc(0, -16, (r + 14) * pulse, 0, tau); c.fill()
+    arc(c, 0, -16, (r + 14) * pulse, '#f6d17a', 2.6)
+    arc(c, 0, -16, (r + 19) * pulse, '#6be6ccaa', 1.5, tick * 0.04, tick * 0.04 + 4.2)
+    c.restore()
+  }
+
   if (broken) {
     for (let i = 0; i < 4; i++) {
       arc(c, 0, 0, r + 4, pale, 3, i * tau / 4 + .18, (i + 1) * tau / 4 - .18)
@@ -448,15 +483,17 @@ export function foe(view: View, c: Pen, e: ArenaEnemy, tick: number, player: Poi
       c.restore()
     }
   }
-  if (lean) c.transform(1, 0, -lean, 1, 0, 0)
+  const recoilLean = !quiet && knockMag > 0.025 ? Math.sign(e.kx ?? 1) * Math.min(0.28, knockMag * 2.1) : 0
+  const totalLean = lean + recoilLean
+  if (totalLean) c.transform(1, 0, -totalLean, 1, 0, 0)
 
   const screenFacing = (px(player) - px(e)) >= 0 ? 1 : -1
   const spriteImg = boss
-    ? (e.bossId ? resolveBossSprite(e.bossId, angry) : null)
-    : (e.archetype ? resolveEnemySprite(e.archetype) : null)
+    ? (effectiveBossId ? resolveBossSprite(effectiveBossId, angry) : null)
+    : (effectiveArchetype ? resolveEnemySprite(effectiveArchetype) : null)
 
   if (spriteImg) {
-    const scale = e.visualScale ?? (boss ? 1.75 : 1)
+    const scale = effectiveScale ?? (boss ? 1.75 : 1)
     const castAge = tick - (e.lastCastTick ?? -999)
     const atkAge = tick - (e.lastAttackTick ?? -999)
     const isCasting = !!(e.fuseUntil && e.fuseUntil > tick)
@@ -493,22 +530,28 @@ export function foe(view: View, c: Pen, e: ArenaEnemy, tick: number, player: Poi
   c.restore()
 
   // 眩晕星环 / 高危优先目标标识 / 精英小血条
-  const topY = -((boss ? 68 : 34) * (e.visualScale ?? 1)) - 10
+  const topY = -((boss ? 68 : 34) * (effectiveScale ?? 1)) - 10
   if (stunned) {
     const a = tick * 0.15
     for (let k = 0; k < 3; k++) {
       dot(c, Math.cos(a + k * 2.1) * 16, topY + Math.sin(a + k * 2.1) * 5, 3, '#ffe082')
     }
     legend(c, '撞柱眩晕 +60%', 0, topY - 11, '#ffe082', 11)
+  } else if (boss && (e.wardHp ?? 0) > 0) {
+    legend(c, '鳞甲护体 · 斩护卫破盾', 0, topY - 6, '#f6d17a', 11)
+  } else if (e.raidKind === 'pillar') {
+    legend(c, '先斩妖柱', 0, topY, '#ffba6b', 11)
+  } else if (e.raidKind === 'gold') {
+    legend(c, '金骨贪灵', 0, topY, '#ffe17a', 11)
   } else if (!boss && archCfg?.priorityTag) {
     legend(c, archCfg.priorityTag, 0, topY, accent, 10)
   }
 
-  if (!boss && (e.hp < e.maxHp || (e.visualScale ?? 1) >= 1.2 || e.archetype === 'shaman_lantern')) {
+  if (!boss && (e.hp < e.maxHp || (effectiveScale ?? 1) >= 1.2 || effectiveArchetype === 'shaman_lantern' || e.raidKind === 'pillar')) {
     const bw = Math.max(24, Math.min(48, r * 1.9))
     c.fillStyle = '#071216cc'
     c.fillRect(-bw / 2, r + 5, bw, 3.5)
-    c.fillStyle = e.archetype === 'shaman_lantern' ? '#4fd1c5' : accent
+    c.fillStyle = effectiveArchetype === 'shaman_lantern' ? '#4fd1c5' : accent
     c.fillRect(-bw / 2, r + 5, bw * Math.max(0, Math.min(1, e.hp / e.maxHp)), 3.5)
   }
   c.restore()

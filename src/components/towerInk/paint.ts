@@ -9,6 +9,8 @@ import {
   paintEdgeGuidesAndBanners, paintEnemyLinksAndEchoes, paintGuardians, paintHeroBlueShield, paintObstaclesAndPickups, paintPortalSpawns, paintWideField, paintZonesAndTethers,
 } from './guardiansPaint'
 import { paintDaoAspect } from './daoAspectPaint'
+import { paintWorldBossRaidOverlay, paintWorldBossRaidUnderlay } from './worldBossRaidPaint'
+import type { WorldBossId } from '../../data/playerLoopContract'
 import { washLandscape } from './landscape'
 import { technique, warning } from './techniques'
 import { drawCenteredSprite, resolveVfxImpact, resolveVfxProjectile } from './sprites'
@@ -152,6 +154,7 @@ export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, qu
   c.lineCap = 'round'
   paintWideField(view, c, s)
   paintZonesAndTethers(view, c, s, time)
+  if (s.raid) paintWorldBossRaidUnderlay(view, c, s, time, quiet)
   paintPortalSpawns(view, c, s, time)
   paintObstaclesAndPickups(view, c, s, time)
   paintEnemyLinksAndEchoes(view, c, s, time)
@@ -216,14 +219,16 @@ export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, qu
   for (const h of warnings) warning(view, c, h, s, small, plan.reserved, budget)
   // Draw the near bank last. Sort only this projection, never the combat array.
   present.sort((a, b) => view.py(a) - view.py(b))
+  const worldBossId = (s.setup as { bossId?: WorldBossId }).bossId
   for (const e of present) {
     const lean = quiet || e.role === '王' ? 0 : parting(view, e, present)
-    foe(view, c, e, s.tick, s.player, frame?.actors[e.id], lean, quiet)
+    foe(view, c, e, s.tick, s.player, frame?.actors[e.id], lean, quiet, worldBossId)
   }
   paintGuardians(view, c, s, time, quiet)
   hero(view, c, s, budget, frame?.actors[0], quiet)
   paintHeroBlueShield(view, c, s, time)
   paintDaoAspect(view, c, s, time, quiet)
+  if (s.raid) paintWorldBossRaidOverlay(view, c, s, time, quiet)
   drawBadges(c, plan, budget, frame)
   const markLimit = (DRAW_CAPS.labels - budget.used.labels) * (sparse ? .5 : 1)
   let marks = 0

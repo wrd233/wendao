@@ -87,10 +87,16 @@ import { activeGearSets, equipRelicSlot, equipmentPatch, gearSlots } from '../en
 import type { ConstellationId } from '../data/constellations';
 import { TOWER_STAR_CORES, type StarCoreId } from '../data/starCores';
 import { grantStarCore, lightConstellation, setConstellationActive, socketStarCore } from '../engine/constellationEngine';
-import type {
-  GuardianId, GuardianPoolId, GuardianRegularFaction, StarReflectionId, StarTacticMode,
+import {
+  ELITE_GUARDIAN_IDS,
+  type GuardianId,
+  type GuardianPoolId,
+  type GuardianRegularFaction,
+  type StarReflectionId,
+  type StarTacticMode,
 } from '../data/starGuardians';
 import type { StarCallOutcome } from '../engine/starGuardians/types';
+import * as starGuardiansEngine from '../engine/starGuardians/engine';
 import {
   applyGuardianPreset as applyGuardianPresetEngine,
   claimStarterGuardianPatch as claimStarterGuardianEngine,
@@ -99,10 +105,12 @@ import {
   craftGuardianAperture as craftGuardianApertureEngine,
   engraveGuardian as engraveGuardianEngine,
   exchangeGuardianWithShards as exchangeGuardianWithShardsEngine,
+  grantGuardianCopy as grantGuardianCopyEngine,
   hireMerchantGuest as hireMerchantGuestEngine,
   observeStarTide as observeStarTideEngine,
   performStarCall as performStarCallEngine,
   promoteGuardianRank as promoteGuardianRankEngine,
+  readStarGuardians as readStarGuardiansEngine,
   realmBreakGuardianTokens,
   resetGuardianEngrave as resetGuardianEngraveEngine,
   saveGuardianPreset as saveGuardianPresetEngine,
@@ -113,6 +121,7 @@ import {
   setStarTactic as setStarTacticEngine,
   setVenerableTarget as setVenerableTargetEngine,
   toggleStarReflection as toggleStarReflectionEngine,
+  unlockedGuardianSlots as unlockedGuardianSlotsEngine,
   upgradeGuardianGu as upgradeGuardianGuEngine,
 } from '../engine/starGuardians/engine';
 import { type CombatFormId } from '../engine/combat/combatForm';
@@ -487,6 +496,7 @@ export interface GameActions extends TowerActions {
   chooseStoryPath: (id: StoryChapterId, choice: HeartChoice) => boolean;
   markStoryActSeen: (chapterId: StoryChapterId, act: StoryActKind) => void;
   markMilestoneBeatSeen: (beatId: MilestoneBeatId) => void;
+  markGrandBeatSeen: (beatId: string) => void;
   setSkipStoryBeats: (skip: boolean) => void;
   chooseSageEcho: (echoId: SageEchoId, choiceId: string) => boolean;
   createStoryDuel: (id: StoryChapterId, options?: DuelOptions) => DuelEngine | null;
@@ -503,8 +513,9 @@ export interface GameActions extends TowerActions {
   calmHeartDemon: () => boolean;
   claimIdleChest: () => { stones: number; essence: number; bonusStones: number; boxes: GrandLootBox[] } | null;
   openGrandLootBox: (boxId: string) => GrandLootBox | null;
-  // V11 玩家循环：开局 10 分钟护道人、世界 BOSS、太古轮回神器与每日四拍
+  // V11/V12 玩家循环：请星台首十连、世界 BOSS、太古轮回神器与每日四拍
   claimStarterGuardian: (choice: StarterGuardianChoiceId) => boolean;
+  claimFirstStarCallGift: () => boolean;
   syncWorldBossTickets: () => void;
   settleWorldBossBattle: (outcome: WorldBossBattleOutcome) => {
     crystalsEarned: number;
@@ -1458,6 +1469,43 @@ const store = create<Session>((set, get) => {
     return ok;
   },
 
+  claimFirstStarCallGift: () => {
+    const state = get();
+    const api = starGuardiansEngine as typeof starGuardiansEngine & {
+      claimFirstStarCallGiftPatch?: (s: GameState) => Partial<GameState> | null;
+    };
+    let patch: Partial<GameState> | null = null;
+    if (typeof api.claimFirstStarCallGiftPatch === 'function') {
+      patch = api.claimFirstStarCallGiftPatch(state);
+    } else if (
+      state.grandTowerScale === 600 &&
+      !state.starterGuardianPicked &&
+      (state.realmIndex >= 1 || state.bestTowerWave >= 10)
+    ) {
+      const sg = readStarGuardiansEngine(state);
+      patch = {
+        starterGuardianPicked: true,
+        immortalSeekTokens: state.immortalSeekTokens + 10,
+        starGuardians: { ...sg, starterGiftClaimed: true },
+      };
+    }
+    if (!patch) return false;
+    const unlockedSystems = state.unlockedSystems.includes('talents')
+      ? state.unlockedSystems
+      : [...state.unlockedSystems, 'talents' as const];
+    const ok = persistPatch({
+      ...patch,
+      unlockedSystems,
+      logs: worldLog(
+        'loot',
+        '星盘裂隙初开！请星台已启，获赠 10 张请星令——首十连必得一位随机核心五转护道人！',
+        state,
+      ),
+    });
+    if (ok) inkSynth.playBreakthrough();
+    return ok;
+  },
+
   syncWorldBossTickets: () => {
     const state = get();
     const patch = syncWorldBossTicketsPatch(state, Date.now());
@@ -1556,12 +1604,57 @@ const store = create<Session>((set, get) => {
 
   performStarCall: (pool, count) => {
     const state = get();
+    const beforeSg = readStarGuardiansEngine(state);
+    const hadZeroGuardians = Object.keys(beforeSg.owned).length === 0;
     const res = performStarCallEngine(state, pool, count, Math.random);
     if (!res) return [];
+    const outcomes = [...res.outcomes];
+    let nextState = { ...res.nextState };
+    let nextSg = nextState.starGuardians
+      ? readStarGuardiansEngine({ starGuardians: nextState.starGuardians })
+      : beforeSg;
+
+    // 兜底保障（合并 Codex 前后均生效）：全账号首十连（原本 0 护道人）必随机出 1 位核心五转护道人
+    if (
+      state.grandTowerScale === 600 &&
+      pool === 'standard' &&
+      count === 10 &&
+      hadZeroGuardians &&
+      !outcomes.some((o) => o.kind === 'guardian')
+    ) {
+      const idx = Math.floor(Math.random() * ELITE_GUARDIAN_IDS.length);
+      const gid = ELITE_GUARDIAN_IDS[Math.min(ELITE_GUARDIAN_IDS.length - 1, idx)];
+      const granted = grantGuardianCopyEngine(nextSg, gid);
+      nextSg = {
+        ...granted.sg,
+        pity: { ...granted.sg.pity, standardPity: 0, standardTenPity: 0 },
+      };
+      outcomes[outcomes.length - 1] = {
+        kind: 'guardian',
+        guardianId: gid,
+        faction: STAR_GUARDIAN_MAP[gid].faction,
+        isNew: granted.isNew,
+        convertedShards: granted.convertedShards,
+      };
+      nextState = { ...nextState, starGuardians: nextSg };
+    }
+
+    // 抽到首位护道人且出战席为空时，自动编入出战席，进塔即可并肩作战
+    const firstHero = outcomes.find((o) => o.kind === 'guardian' && o.guardianId)?.guardianId;
+    const previewState = { ...state, ...nextState };
+    if (
+      firstHero &&
+      nextSg.activeSquad.length === 0 &&
+      unlockedGuardianSlotsEngine(previewState) >= 1
+    ) {
+      nextSg = { ...nextSg, activeSquad: [firstHero] };
+      nextState = { ...nextState, starGuardians: nextSg };
+    }
+
     const beat = state.grandTowerScale === 600
-      ? markDailyBeatPatch({ ...state, ...res.nextState }, 'star_dao_craft', Date.now())
+      ? markDailyBeatPatch({ ...state, ...nextState }, 'star_dao_craft', Date.now())
       : {};
-    return persistPatch({ ...res.nextState, ...beat }) ? res.outcomes : [];
+    return persistPatch({ ...nextState, ...beat }) ? outcomes : [];
   },
 
   exchangeGuardianShard: (id) => {
@@ -1667,6 +1760,19 @@ const store = create<Session>((set, get) => {
   markMilestoneBeatSeen: (beatId) => {
     const patch = markMilestoneBeatSeenPatch(get(), beatId);
     if (patch) persistPatch(patch);
+  },
+
+  markGrandBeatSeen: (beatId) => {
+    const s = get();
+    const journal = s.storyJournal ?? { seenActs: [], seenBeats: [], sageChoices: {}, skipStoryBeats: false };
+    const seenBeats = journal.seenBeats ?? [];
+    if (seenBeats.includes(beatId)) return;
+    persistPatch({
+      storyJournal: {
+        ...journal,
+        seenBeats: [...seenBeats, beatId],
+      },
+    });
   },
 
   setSkipStoryBeats: (skip) => {

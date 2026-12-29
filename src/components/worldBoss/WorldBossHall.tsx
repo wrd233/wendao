@@ -25,6 +25,7 @@ import {
   type WorldBossSpec,
   type WorldBossState,
 } from '../../data/playerLoopContract';
+import { WORLD_BOSS_ART, worldBossPortraitAsset } from '../../data/worldBossArt';
 import { WORLD_BOSS_COPY, WORLD_BOSS_SHOP_CATALOG, type WorldBossShopItemSpec } from '../../data/v11StoryCopy';
 import { formatDuration } from '../../utils/format';
 import { InkDialog } from '../modals/InkDialog';
@@ -57,7 +58,6 @@ export interface WorldBossHallProps {
   className?: string;
 }
 
-/** 根据 1-1 ~ 12-50 惯例格式化关口标签 */
 function formatStageAnchor(stage: number): string {
   if (stage <= 0) return '1-1';
   const domain = Math.floor((stage - 1) / 50) + 1;
@@ -65,7 +65,6 @@ function formatStageAnchor(stage: number): string {
   return `${domain}-${sub}（第 ${stage} 关）`;
 }
 
-/** 估算扫荡可落袋的碎管与魂晶（纯 UI 展示预估，实际结算由引擎拍板） */
 export function estimateSweepPreview(spec: WorldBossSpec, bestBarsBroken: number): {
   bars: number;
   crystals: number;
@@ -77,7 +76,7 @@ export function estimateSweepPreview(spec: WorldBossSpec, bestBarsBroken: number
   return { bars, crystals };
 }
 
-/** 五尊世界 BOSS 专属高辨识度水墨矢量徽章 */
+/** 五尊世界 BOSS 专属矢量回退徽章（供图集未就绪或独立测试使用） */
 export function WorldBossCrest({ bossId, size = 34 }: { bossId: WorldBossId; size?: number }) {
   switch (bossId) {
     case 'red_furnace_lord':
@@ -124,6 +123,39 @@ export function WorldBossCrest({ bossId, size = 34 }: { bossId: WorldBossId; siz
   }
 }
 
+export function WorldBossPortrait({
+  bossId,
+  enraged = false,
+  className = '',
+}: {
+  bossId: WorldBossId;
+  enraged?: boolean;
+  className?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setFailed(false);
+  }, [bossId, enraged]);
+
+  if (failed) {
+    return (
+      <span className={`wb-portrait-fallback ${className}`}>
+        <WorldBossCrest bossId={bossId} size={42} />
+      </span>
+    );
+  }
+  return (
+    <img
+      src={worldBossPortraitAsset(bossId, enraged)}
+      alt=""
+      aria-hidden="true"
+      className={`wb-portrait-img ${className}`}
+      draggable={false}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 const EMPTY_RECORD: WorldBossRecord = {
   bestBarsBroken: 0,
   claimedBarMilestones: [],
@@ -163,6 +195,7 @@ export function WorldBossHall({
   const activeBossId = selectedBossId ?? internalBossId;
   const activeSpec = WORLD_BOSS_SPECS.find((b) => b.id === activeBossId) ?? WORLD_BOSS_SPECS[0];
   const activeCopy = WORLD_BOSS_COPY[activeSpec.id];
+  const activeArt = WORLD_BOSS_ART[activeSpec.id];
   const activeRecord = worldBoss.records[activeSpec.id] ?? EMPTY_RECORD;
 
   const ticketCap = WORLD_BOSS_TICKET_CAP + Math.max(0, ticketCapBonus);
@@ -192,21 +225,16 @@ export function WorldBossHall({
       aria-label="镇世碑 · 世界 BOSS 总殿"
       style={{ '--wb-primary': activeSpec.color, '--wb-accent': activeSpec.accent } as CSSProperties}
     >
-      {/* 顶部深漆金匾 + 3日蓄积讨伐令槽 + 魂晶口袋 */}
-      <header className="wb-hall-header" data-surface="lacquer">
-        <div className="wb-hall-brand">
-          <span className="wb-hall-eyebrow">镇世碑 · 纪元巨兽讨伐殿</span>
-          <h2 className="wb-hall-title">世界 BOSS 割草攻坚</h2>
-        </div>
-
-        <div className="wb-hall-wallet">
-          <div className="wb-ticket-gauge" aria-label={`讨伐令 ${tickets} 枚，上限 ${ticketCap} 枚`}>
-            <div className="wb-ticket-head">
-              <Ticket size={14} aria-hidden="true" />
-              <strong>讨伐令</strong>
-              <span className="num-tabular">{tickets}/{ticketCap}</span>
-              <span className="wb-ticket-hint">最多蓄 3 日</span>
-            </div>
+      {/* 极简顶部战令栏（单行紧凑：讨伐令槽 + 魂晶 + 珍宝阁） */}
+      <header className="wb-hall-bar" data-surface="lacquer">
+        <div className="wb-ticket-gauge" aria-label={`讨伐令 ${tickets} 枚，上限 ${ticketCap} 枚`}>
+          <div className="wb-ticket-head">
+            <Ticket size={13} aria-hidden="true" />
+            <strong>讨伐令</strong>
+            <span className="num-tabular">{tickets}/{ticketCap}</span>
+            <span className="wb-ticket-hint">最多蓄 3 日</span>
+          </div>
+          <div className="wb-ticket-bottom">
             <div className="wb-ticket-slots" aria-hidden="true">
               {Array.from({ length: ticketCap }).map((_, idx) => (
                 <span key={idx} className={`wb-ticket-pip ${idx < tickets ? 'is-filled' : ''}`} />
@@ -214,18 +242,18 @@ export function WorldBossHall({
             </div>
             {nextTicketInSec != null && nextTicketInSec > 0 && tickets < ticketCap && (
               <span className="wb-ticket-regen num-tabular">
-                <Clock size={11} aria-hidden="true" />
-                {formatDuration(nextTicketInSec)}后补 1 枚
+                <Clock size={10} aria-hidden="true" />
+                {formatDuration(nextTicketInSec)}后+1
               </span>
             )}
           </div>
+        </div>
 
+        <div className="wb-bar-right">
           <div className="wb-crystal-chip" aria-label={`镇世魂晶 ${worldBoss.crystals}`}>
-            <Sparkles size={15} aria-hidden="true" />
-            <div>
-              <small>镇世魂晶</small>
-              <strong className="num-tabular">{worldBoss.crystals}</strong>
-            </div>
+            <Sparkles size={14} aria-hidden="true" />
+            <strong className="num-tabular">{worldBoss.crystals}</strong>
+            <small>魂晶</small>
           </div>
 
           <button
@@ -234,8 +262,8 @@ export function WorldBossHall({
             data-wb-shop-open
             onClick={() => setShopOpen(true)}
           >
-            <ShoppingBag size={15} aria-hidden="true" />
-            <span>魂晶珍宝阁</span>
+            <ShoppingBag size={14} aria-hidden="true" />
+            <span>珍宝阁</span>
             <em className="wb-seal-counter num-tabular">信物 {worldBoss.lifeRebirthSeals}</em>
           </button>
 
@@ -247,7 +275,7 @@ export function WorldBossHall({
         </div>
       </header>
 
-      {/* 五尊巨兽卷轴导轨 */}
+      {/* 五尊巨兽紧致横向印章轨 */}
       <nav className="wb-boss-rail" aria-label="五尊世界巨兽" data-local-scroll>
         {WORLD_BOSS_SPECS.map((boss) => {
           const rec = worldBoss.records[boss.id] ?? EMPTY_RECORD;
@@ -260,90 +288,95 @@ export function WorldBossHall({
               role="tab"
               aria-selected={isSelected}
               data-boss-tab={boss.id}
-              className={`wb-boss-scroll-card ${isSelected ? 'is-active' : ''} ${isUnlocked ? '' : 'is-locked'}`}
+              className={`wb-boss-pill ${isSelected ? 'is-active' : ''} ${isUnlocked ? '' : 'is-locked'}`}
               style={{ '--wb-card-color': boss.color, '--wb-card-accent': boss.accent } as CSSProperties}
               onClick={() => handleSelectBoss(boss.id)}
             >
-              <span className="wb-boss-order">第 {boss.order} 尊</span>
-              <span className="wb-boss-crest-wrap">
-                <WorldBossCrest bossId={boss.id} size={30} />
+              <span className="wb-boss-mini-portrait">
+                <WorldBossPortrait bossId={boss.id} />
               </span>
-              <strong className="wb-boss-card-name">{boss.name}</strong>
-              <span className="wb-boss-card-meta num-tabular">
-                {rec.lifeSlain ? (
-                  <em className="wb-pill-slain">本世已斩</em>
-                ) : isUnlocked ? (
-                  `最高 ${rec.bestBarsBroken}/${WORLD_BOSS_MAX_BARS} 管`
-                ) : (
-                  <em className="wb-pill-lock">
-                    <Lock size={11} aria-hidden="true" />
-                    过 {boss.raidUnlockStage} 关启
-                  </em>
-                )}
+              <span className="wb-boss-pill-meta">
+                <strong className="wb-boss-card-name">{boss.name}</strong>
+                <span className="wb-boss-card-meta num-tabular">
+                  {rec.lifeSlain ? (
+                    <em className="wb-pill-slain">本世已斩</em>
+                  ) : isUnlocked ? (
+                    `${rec.bestBarsBroken}/${WORLD_BOSS_MAX_BARS} 管`
+                  ) : (
+                    <em className="wb-pill-lock">
+                      <Lock size={10} aria-hidden="true" />
+                      {boss.raidUnlockStage} 关启
+                    </em>
+                  )}
+                </span>
               </span>
             </button>
           );
         })}
       </nav>
 
-      {/* 选中巨兽主卷轴区（暖宣纸高可读卡片） */}
-      <article className="wb-stage-scroll" data-local-scroll>
-        {/* 顶部水墨巨兽横幅 */}
-        <div className="wb-stage-banner" data-surface="lacquer">
-          <div className="wb-stage-identity">
-            <span className="wb-stage-crest">
-              <WorldBossCrest bossId={activeSpec.id} size={46} />
-            </span>
-            <div className="wb-stage-titles">
-              <div className="wb-stage-kicker-row">
-                <span className="wb-stage-kicker">{activeSpec.title}</span>
-                <span className="wb-mechanic-chip">{activeSpec.mechanicName}</span>
-                {activeRecord.lifeSlain && (
-                  <span className="wb-slain-seal">
-                    <Trophy size={12} aria-hidden="true" />
-                    本世镇世印已亮
-                  </span>
-                )}
-                {!activeRecord.lifeSlain && activeRecord.everSlain && (
-                  <span className="wb-history-seal">历世曾斩</span>
-                )}
+      {/* 沉浸式暗黑水墨巨兽祭坛主舞台（真立绘 + 战绩石碑 + 一句破局口诀 + 阶梯奖励轨） */}
+      <article className="wb-altar-stage" data-surface="lacquer" style={{ backgroundImage: activeArt.arenaBackdrop }}>
+        <div className="wb-altar-hero">
+          <div className="wb-altar-portrait-box">
+            <span className="wb-altar-halo" aria-hidden="true" />
+            <WorldBossPortrait bossId={activeSpec.id} enraged={activeRecord.lifeSlain} className="is-stage" />
+            <span className="wb-altar-order-tag">第 {activeSpec.order} 尊</span>
+          </div>
+
+          <div className="wb-altar-info">
+            <div className="wb-stage-kicker-row">
+              <span className="wb-stage-kicker">{activeSpec.title}</span>
+              <span className="wb-mechanic-chip">{activeSpec.mechanicName}</span>
+              {activeRecord.lifeSlain && (
+                <span className="wb-slain-seal">
+                  <Trophy size={11} aria-hidden="true" />
+                  镇世印已亮
+                </span>
+              )}
+              {!activeRecord.lifeSlain && activeRecord.everSlain && (
+                <span className="wb-history-seal">历世曾斩</span>
+              )}
+            </div>
+
+            <h2 className="wb-altar-name">{activeSpec.name}</h2>
+            <p className="wb-entrance-quote">「{activeCopy.entranceBanner}」</p>
+
+            <div className="wb-altar-stats num-tabular">
+              <div className="wb-stat-chip">
+                <span>最高碎管</span>
+                <strong>{activeRecord.bestBarsBroken}<small>/{WORLD_BOSS_MAX_BARS}</small></strong>
               </div>
-              <h3>{activeSpec.name}</h3>
-              <p className="wb-entrance-quote">「{activeCopy.entranceBanner}」</p>
+              <div className="wb-stat-chip">
+                <span>基准魂晶</span>
+                <strong>+{activeSpec.baseCrystalsPerRaid}/场</strong>
+              </div>
+              <div className="wb-stat-chip">
+                <span>累计讨伐</span>
+                <strong>{activeRecord.totalRaids} 场</strong>
+              </div>
             </div>
           </div>
+        </div>
 
-          <div className="wb-record-box">
-            <span className="wb-record-label">历史最高碎管</span>
-            <strong className="wb-record-value num-tabular">
-              {activeRecord.bestBarsBroken}
-              <small>/{WORLD_BOSS_MAX_BARS} 管</small>
-            </strong>
-            <span className="wb-record-sub num-tabular">累计讨伐 {activeRecord.totalRaids} 场</span>
+        {/* 一眼看懂核心破局口诀 */}
+        <div className="wb-mantra-bar">
+          <ShieldAlert size={16} aria-hidden="true" className="wb-mantra-svg" />
+          <div className="wb-mantra-text">
+            <strong>破局口诀：</strong>
+            <span>{activeCopy.counterMantra}</span>
           </div>
         </div>
 
-        {/* 一眼看懂破局口诀 */}
-        <div className="wb-mantra-strip">
-          <span className="wb-mantra-icon" aria-hidden="true">
-            <ShieldAlert size={18} />
-          </span>
-          <div className="wb-mantra-body">
-            <strong>核心破局口诀</strong>
-            <p>{activeCopy.counterMantra}</p>
-            <small>{activeCopy.loreHook}</small>
-          </div>
-        </div>
-
-        {/* 八阶碎管首破阶梯箱进度轨 */}
-        <div className="wb-milestone-box">
+        {/* 单行八阶碎管首破奖励轨 */}
+        <div className="wb-milestone-strip">
           <div className="wb-milestone-head">
-            <span>日常碎管首破阶梯箱（破纪录即领一次性镇世魂晶）</span>
+            <span>首破碎管魂晶箱</span>
             <strong className="num-tabular">
               已破 {activeRecord.claimedBarMilestones.length}/{WORLD_BOSS_BAR_MILESTONES.length} 阶
             </strong>
           </div>
-          <div className="wb-milestone-track" role="list" aria-label="碎管里程碑">
+          <div className="wb-milestone-row" role="list" aria-label="碎管里程碑">
             {WORLD_BOSS_BAR_MILESTONES.map((barTarget) => {
               const claimed = activeRecord.claimedBarMilestones.includes(barTarget);
               const reached = activeRecord.bestBarsBroken >= barTarget;
@@ -351,62 +384,39 @@ export function WorldBossHall({
                 <div
                   key={barTarget}
                   role="listitem"
-                  className={`wb-milestone-node ${claimed ? 'is-claimed' : reached ? 'is-reached' : ''}`}
+                  className={`wb-ms-chip num-tabular ${claimed ? 'is-claimed' : reached ? 'is-reached' : ''}`}
                 >
-                  <span className="wb-milestone-dot">
-                    {claimed ? <CheckCircle2 size={13} aria-hidden="true" /> : barTarget}
-                  </span>
-                  <small className="num-tabular">{barTarget} 管</small>
+                  {claimed ? <CheckCircle2 size={11} aria-hidden="true" /> : null}
+                  <span>{barTarget}管</span>
                 </div>
               );
             })}
           </div>
         </div>
 
-        {/* 三态入口操作坞：75s 日常讨伐 / 90% 护肝扫荡 / 120s 真身斩杀 */}
-        <div className="wb-action-dock">
-          {/* 入口 A：日常 75s 割草讨伐 */}
-          <div className="wb-mode-card">
-            <div className="wb-mode-head">
-              <span className="wb-mode-tag is-gold">日常冲榜 · {WORLD_BOSS_RAID_DURATION_SEC}秒</span>
-              <span className="wb-mode-cost num-tabular">消耗 1 枚讨伐令</span>
-            </div>
-            <h4>多管血割草讨伐</h4>
-            <p>
-              手操或托管爽打满 {WORLD_BOSS_RAID_DURATION_SEC} 秒，基准产 <strong>{activeSpec.baseCrystalsPerRaid}+ 镇世魂晶</strong>；刷新最高碎管数立刻领首破箱并永久抬高扫荡基准！
-            </p>
+        {/* 游戏化锻造操作坞（2 + 1 紧致战钮，一屏不滚即可直接开战！） */}
+        <footer className="wb-forge-dock">
+          <div className="wb-forge-primary-row">
             <button
               type="button"
-              className="wb-cta-btn is-gold"
+              className={`wb-cta-btn is-gold ${canRaid ? 'glow-gold-ready' : ''}`}
               data-wb-action="raid"
               disabled={!canRaid}
               onClick={() => onStartRaid(activeSpec.id)}
             >
-              <Swords size={16} aria-hidden="true" />
-              {!raidUnlocked
-                ? `通关 ${formatStageAnchor(activeSpec.raidUnlockStage)} 解锁`
-                : tickets <= 0
-                  ? '讨伐令不足（每 12h 补 1 枚）'
-                  : '发起 75 秒割草讨伐'}
+              <Swords size={17} aria-hidden="true" />
+              <span className="wb-cta-copy">
+                <strong>
+                  {!raidUnlocked
+                    ? `过 ${formatStageAnchor(activeSpec.raidUnlockStage)} 解锁`
+                    : tickets <= 0
+                      ? '讨伐令不足'
+                      : `发起 ${WORLD_BOSS_RAID_DURATION_SEC} 秒割草讨伐`}
+                </strong>
+                <small className="num-tabular">消耗 1 讨伐令 · 基准 {activeSpec.baseCrystalsPerRaid}+ 魂晶</small>
+              </span>
             </button>
-          </div>
 
-          {/* 入口 B：90% 护肝一键扫荡 */}
-          <div className="wb-mode-card">
-            <div className="wb-mode-head">
-              <span className="wb-mode-tag is-jade">护肝扫荡 · 瞬结</span>
-              <span className="wb-mode-cost num-tabular">消耗 1 枚讨伐令</span>
-            </div>
-            <h4>90% 历史基准一键扫荡</h4>
-            <p>
-              {activeRecord.bestBarsBroken > 0 ? (
-                <>
-                  按历史最高 {activeRecord.bestBarsBroken} 管的 90% 瞬结 <strong>{sweepPreview.bars} 管战果</strong>（约 <strong>+{sweepPreview.crystals} 魂晶</strong>），忙时 3 秒收菜不丢大头。
-                </>
-              ) : (
-                '先亲手打通 1 场日常讨伐创下碎管纪录，之后即可随时消耗讨伐令一键 90% 护肝扫荡。'
-              )}
-            </p>
             <button
               type="button"
               className="wb-cta-btn is-jade"
@@ -415,45 +425,49 @@ export function WorldBossHall({
               onClick={() => onSweep(activeSpec.id)}
             >
               <FastForward size={16} aria-hidden="true" />
-              {activeRecord.bestBarsBroken <= 0
-                ? '首次手打后开启扫荡'
-                : tickets <= 0
-                  ? '讨伐令不足'
-                  : `一键扫荡（约 ${sweepPreview.bars} 管）`}
+              <span className="wb-cta-copy">
+                <strong>
+                  {activeRecord.bestBarsBroken <= 0
+                    ? '首打后开启扫荡'
+                    : tickets <= 0
+                      ? '讨伐令不足'
+                      : `扫荡约 ${sweepPreview.bars} 管`}
+                </strong>
+                <small className="num-tabular">
+                  {activeRecord.bestBarsBroken > 0
+                    ? `90% 瞬结 · 约 +${sweepPreview.crystals} 魂晶`
+                    : '创纪录后 3 秒护肝收菜'}
+                </small>
+              </span>
             </button>
           </div>
 
-          {/* 入口 C：120s 真身斩杀战 */}
-          <div className={`wb-mode-card ${killUnlocked && !activeRecord.lifeSlain ? 'is-featured' : ''}`}>
-            <div className="wb-mode-head">
-              <span className="wb-mode-tag is-crimson">真身大考 · {WORLD_BOSS_KILL_DURATION_SEC}秒</span>
-              <span className="wb-mode-cost">免费无限次</span>
-            </div>
-            <h4>斩杀巨兽真身</h4>
-            <p>
-              {activeRecord.lifeSlain
-                ? '本世已将此尊真身彻底斩落，镇世碑留名且本世轮回「镇世印」已点亮！可随时重战切磋极限手速。'
-                : `彻底打穿三阶段真身血条，首杀即赠 +${activeSpec.firstKillCrystals} 镇世魂晶，并点亮本世轮回天门「镇世印」！`}
-            </p>
-            <button
-              type="button"
-              className="wb-cta-btn is-crimson"
-              data-wb-action="true_kill"
-              disabled={!killUnlocked}
-              onClick={() => onStartTrueKill(activeSpec.id)}
-            >
-              <Flame size={16} aria-hidden="true" />
-              {!killUnlocked
-                ? `通关 ${formatStageAnchor(activeSpec.killUnlockStage)} 开启`
-                : activeRecord.lifeSlain
-                  ? '重战真身切磋'
-                  : '决战真身 · 点亮镇世印'}
-            </button>
-          </div>
-        </div>
+          <button
+            type="button"
+            className="wb-cta-btn is-crimson wb-true-kill-btn"
+            data-wb-action="true_kill"
+            disabled={!killUnlocked}
+            onClick={() => onStartTrueKill(activeSpec.id)}
+          >
+            <Flame size={16} aria-hidden="true" />
+            <span className="wb-cta-copy is-inline">
+              <strong>
+                {!killUnlocked
+                  ? `真身斩杀 · 通关 ${formatStageAnchor(activeSpec.killUnlockStage)} 开启`
+                  : activeRecord.lifeSlain
+                    ? '重战真身切磋（本世镇世印已亮）'
+                    : '决战真身 · 点亮镇世印'}
+              </strong>
+              <small>
+                {WORLD_BOSS_KILL_DURATION_SEC}秒三阶大考 · 免费无限次
+                {!activeRecord.lifeSlain ? ` · 首杀 +${activeSpec.firstKillCrystals} 魂晶` : ''}
+              </small>
+            </span>
+          </button>
+        </footer>
       </article>
 
-      {/* 镇世魂晶商店抽屉（复用 InkDialog） */}
+      {/* 镇世魂晶商店抽屉 */}
       {shopOpen && (
         <InkDialog
           title="镇世魂晶珍宝阁"
@@ -463,7 +477,7 @@ export function WorldBossHall({
         >
           <div className="ink-dialog-body wb-shop-body">
             <p className="wb-shop-lead">
-              镇世魂晶是每日世界 BOSS 限量产出的核心硬通货，跨世永久保留。优先凑齐本世轮回信物推开天门，余晶可直换尊者星陨玉或为太古神器升星。
+              镇世魂晶跨世永久保留。优先凑齐本世轮回信物推开天门，余晶可换尊者星陨玉或为太古神器升星。
             </p>
             <ul className="wb-shop-list" data-local-scroll>
               {resolvedShopItems.map((item) => {

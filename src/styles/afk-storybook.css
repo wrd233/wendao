@@ -3231,7 +3231,7 @@ dialog.sd-desk {
   padding-inline: 4px;
 }
 
-/* Fix B: 铭纹殿 / 工坊顶部 3 页签全宽等分居中 */
+/* Fix B: 铭纹殿 / 铸剑炉 / 器传阁 顶部页签自适应全宽等分（2签50/50、3签33/33/33，零空白缺口） */
 .app-shell.v5-shell .workshop-header-bar {
   width: 100%;
 }
@@ -3239,12 +3239,16 @@ dialog.sd-desk {
 .app-shell.v5-shell .workshop-header-bar .ui-tabs {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 5px;
 }
 
 .app-shell.v5-shell .workshop-header-bar .ui-tabs button {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
+  gap: 6px;
   white-space: nowrap;
   padding: 7px 6px;
 }
@@ -3861,4 +3865,235 @@ dialog.ink-dialog[data-surface="paper"] .ink-dialog-scroll .afk-red-dot,
   border: solid currentColor;
   border-width: 0 0 2px 2px;
   transform: translateY(-50%) rotate(45deg);
+}
+
+/* ==========================================================================
+   24. 全站去网页化与暗底暗字对比度根治（阶碑 / 阵法参谋 / 仙山右侧秘印 / 漆木兜底）
+   ========================================================================== */
+
+/* 24.1 仙山右侧秘印栏扩展样式（镇世碑 / 四拍 / 天门 / 秘匣统一归入右侧立体印章栏） */
+.app-shell.v5-shell .hub-right-rail {
+  gap: 6px;
+}
+
+.app-shell.v5-shell .hub-rail-btn {
+  width: 54px;
+  padding: 5px 3px 4px;
+  gap: 1.5px;
+}
+
+.app-shell.v5-shell .hub-rail-btn.is-seal-gold {
+  border-color: #f4c864;
+  background: linear-gradient(180deg, rgba(102, 62, 26, 0.96) 0%, rgba(56, 32, 14, 0.98) 100%);
+}
+
+.app-shell.v5-shell .hub-rail-btn.is-ready-seal {
+  border-color: #ffe285;
+  box-shadow: 0 3px 0 #211208, 0 0 12px rgba(245, 195, 86, 0.45), inset 0 1px 0 rgba(255, 248, 214, 0.45);
+}
+
+.app-shell.v5-shell .hub-rail-sub {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 1px 4px;
+  border-radius: 999px;
+  background: rgba(14, 10, 6, 0.65);
+  color: #ffe399;
+}
+
+.app-shell.v5-shell .hub-rail-art {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+}
+
+.app-shell.v5-shell .hub-ceremony-strip {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.app-shell.v5-shell .hub-starter-banner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 2px solid #fff2ba;
+  background: linear-gradient(90deg, #9c2b1e 0%, #c97714 52%, #9c2b1e 100%);
+  color: #fff8e2;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 3px rgba(34, 12, 4, 0.85);
+  box-shadow: 0 3px 0 #4d160b, 0 6px 16px rgba(156, 43, 30, 0.42);
+  cursor: pointer;
+}
+
+/* 24.2 根治大道阶碑（脉道阶碑/商道阶碑等）.dao-proof-card 暗底暗字 Bug */
+dialog.ink-dialog[data-surface="paper"] .dao-proof-card {
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e4c4 100%) !important;
+  border: 1.5px solid #c9a266 !important;
+  color: #2f1b08 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 253, 245, 0.9);
+}
+
+dialog.ink-dialog[data-surface="paper"] .dao-proof-card-head {
+  border-bottom-color: rgba(181, 139, 84, 0.35);
+}
+
+dialog.ink-dialog[data-surface="paper"] .dao-proof-card-head strong {
+  color: #784009 !important;
+  font-weight: 800;
+}
+
+dialog.ink-dialog[data-surface="paper"] .dao-proof-card-head small {
+  color: #5d4329 !important;
+  font-weight: 700;
+}
+
+dialog.ink-dialog[data-surface="paper"] .dao-proof-card .dao-proof-list li {
+  color: #2f1b08 !important;
+  border-bottom-color: rgba(181, 139, 84, 0.25);
+  font-weight: 600;
+}
+
+dialog.ink-dialog[data-surface="paper"] .dao-proof-card .dao-proof-list li[data-met='true'] {
+  color: #105844 !important;
+  font-weight: 800;
+}
+
+dialog.ink-dialog[data-surface="paper"] .dao-proof-card .dao-proof-list li small {
+  color: #5d4329 !important;
+}
+
+dialog.ink-dialog[data-surface="paper"] .dao-proof-card .dao-proof-go {
+  border: 1.5px solid #9e6c33 !important;
+  background: linear-gradient(180deg, #fcf4e0, #e8d2a7) !important;
+  color: #3a220c !important;
+  font-weight: 800;
+}
+
+.dao-natural-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(154, 118, 68, 0.45);
+  background: linear-gradient(180deg, #fef9ec 0%, #f1e2c2 100%);
+  color: #2f1b08;
+}
+
+.dao-natural-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dao-natural-head strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #6b3b09;
+}
+
+.dao-natural-head small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #5c4228;
+}
+
+.dao-natural-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(112, 78, 36, 0.16);
+  overflow: hidden;
+}
+
+.dao-natural-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2f8b73, #d2942c);
+  transition: width 220ms ease;
+}
+
+.dao-natural-meta {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #4a331d;
+}
+
+.dao-natural-cleared-note {
+  margin: 8px 0 2px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #155c47;
+  font-weight: 600;
+}
+
+/* 24.3 根治洞府「阵法参谋」.cave-advisor-plan 与 .cave-upgrade 暗底暗字 Bug */
+dialog.ink-dialog[data-surface="paper"] .cave-advisor-plan,
+dialog.ink-dialog[data-surface="paper"] .cave-upgrade {
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e4c4 100%) !important;
+  border: 1.5px solid #c9a266 !important;
+  color: #2f1b08 !important;
+  box-shadow: 0 3px 10px rgba(68, 42, 16, 0.1), inset 0 1px 0 rgba(255, 253, 245, 0.9);
+}
+
+dialog.ink-dialog[data-surface="paper"] .cave-advisor-plan h3,
+dialog.ink-dialog[data-surface="paper"] .cave-upgrade strong {
+  color: #361d08 !important;
+  font-weight: 800;
+}
+
+dialog.ink-dialog[data-surface="paper"] .cave-advisor-plan p,
+dialog.ink-dialog[data-surface="paper"] .cave-cell-notes,
+dialog.ink-dialog[data-surface="paper"] .formation-cond,
+dialog.ink-dialog[data-surface="paper"] .formation-eff {
+  color: #4b3119 !important;
+}
+
+dialog.ink-dialog[data-surface="paper"] .formation-card-head strong {
+  color: #361d08 !important;
+}
+
+dialog.ink-dialog[data-surface="paper"] .formation-state {
+  color: #6b4e31 !important;
+}
+
+dialog.ink-dialog[data-surface="paper"] .formation-state.is-active {
+  color: #105844 !important;
+  font-weight: 800;
+}
+
+/* 24.4 全局深漆区防覆盖护盾：任何宣纸弹窗内的 [data-surface="lacquer"] 永保暖白高对比亮字 */
+dialog.ink-dialog[data-surface="paper"] [data-surface="lacquer"] {
+  --sf-fg: #fff4dc;
+  --sf-fg-secondary: #e8d8ba;
+  --sf-fg-muted: #cbbba0;
+  color: #fff4dc;
+}
+
+dialog.ink-dialog[data-surface="paper"] [data-surface="lacquer"] :is(h2, h3, h4) {
+  color: #fff5dc;
+}
+
+/* 24.5 铸剑炉/铭纹殿等工坊顶栏货币在窄屏单行紧致排布 */
+.app-shell.v5-shell [data-scene='forge'] .scene-topbar .scene-status,
+.app-shell.v5-shell [data-scene='refining'] .scene-topbar .scene-status,
+.app-shell.v5-shell [data-scene='annals'] .scene-topbar .scene-status {
+  gap: 5px;
+  flex-wrap: nowrap;
 }

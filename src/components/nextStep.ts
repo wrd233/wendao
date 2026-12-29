@@ -60,7 +60,7 @@ export function titleFor(d: NextDecision) {
     STORY_GOAL_DETAILS[id as keyof typeof STORY_GOAL_DETAILS]?.title)) ?? (d.system && SYSTEM_LABELS[d.system]) ?? '继续修行';
 }
 
-export function detailFor(d: NextDecision) {
+export function detailFor(d: NextDecision, grandScale = false) {
   if (d.chain) return d.chain.tip;
   const need = d.requirement;
   if (need?.id === 'realm') return '修至' + REALMS[need.progress.required].name;
@@ -77,12 +77,12 @@ export function detailFor(d: NextDecision) {
     if (d.entityId === 'sword_1') return '凝聚第 2 柄飞剑，输出质变';
     return MERIDIAN_NODES.find(n => n.id === d.entityId)?.description ?? '打通下一段经脉';
   }
-  if (d.reason === 'try-tower') return '斩妖赚灵石，首通第 3 层选兵刃';
+  if (d.reason === 'try-tower') return grandScale ? '闯锁妖塔赚灵石，迈向下一里程碑' : '斩妖赚灵石，首通第 3 层选兵刃';
   if (d.reason === 'compare-gear') return '对比伤害后立即可装备';
   if (d.reason === 'decide-gear') return '看清伤害，换新剑或保留原装';
   if (d.reason === 'enhance-gear')
     return `花 ${trainingPrice24('enhance', 1).stones} 灵石，主兵刃攻势 +${Math.round(enhanceStepDelta(1) * 100)}%`;
-  if (d.reason === 'retry-tower') return '试试剑威，直冲第 5 层妖王';
+  if (d.reason === 'retry-tower') return grandScale ? '携新剑威进塔连闯，直推前方守关强敌' : '试试剑威，直冲第 5 层妖王';
   if (d.reason === 'major-pass' && d.entityId === REALMS[1].id) return '解锁藏剑阁，花灵石强化兵刃';
   if (d.reason === 'minor-pass') return '消耗灵气，向大境突破再进一步';
   if (d.reason === 'chapter-choice' && d.target.kind === 'chapter')

@@ -6,13 +6,13 @@ import {
   type StarterGuardianChoiceId,
 } from '../../data/playerLoopContract';
 import { GUARDIAN_FACTIONS, GUARDIAN_ROLES, STAR_GUARDIAN_MAP } from '../../data/starGuardians';
+import { factionEmblemAsset, guardianPortraitAsset, guardianUltAsset } from '../../data/towerEcology';
 import { STARTER_CEREMONY_COPY, STARTER_GUARDIAN_PITCHES } from '../../data/v11StoryCopy';
 import { InkDialog } from '../modals/InkDialog';
-import { GuardianPortrait } from '../panels/star/GuardianPortrait';
 import './playerLoop.css';
 
 export interface StarterGuardianModalProps {
-  /** 可选默认高亮的首发护道人（默认武庸或龙公） */
+  /** 可选默认高亮的首发护道人（默认龙公） */
   initialSelectedId?: StarterGuardianChoiceId;
   onPickStarterGuardian: (guardianId: StarterGuardianChoiceId) => void;
   onClose?: () => void;
@@ -24,11 +24,11 @@ export interface StarterGuardianModalProps {
 function PitchIcon({ id }: { id: StarterGuardianChoiceId }) {
   switch (id) {
     case 'long_gong':
-      return <Shield size={15} aria-hidden="true" />;
+      return <Shield size={14} aria-hidden="true" />;
     case 'wu_yong':
-      return <Wind size={15} aria-hidden="true" />;
+      return <Wind size={14} aria-hidden="true" />;
     case 'bo_qing':
-      return <Swords size={15} aria-hidden="true" />;
+      return <Swords size={14} aria-hidden="true" />;
   }
 }
 
@@ -44,6 +44,8 @@ export function StarterGuardianModal({
 
   const selectedGuardian = STAR_GUARDIAN_MAP[selectedId];
   const selectedPitch = STARTER_GUARDIAN_PITCHES[selectedId];
+  const selectedFaction = GUARDIAN_FACTIONS[selectedGuardian.faction];
+  const selectedRole = GUARDIAN_ROLES[selectedGuardian.role];
 
   function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     const idx = STARTER_GUARDIAN_CHOICE_IDS.indexOf(selectedId);
@@ -62,7 +64,7 @@ export function StarterGuardianModal({
 
   const body = (
     <div className={`pl-starter ${className}`} data-starter-ceremony>
-      {/* 顶部 3 句干脆初见短剧引子（可一键跳过） */}
+      {/* 紧凑 3 句星穹初降引子（可一键跳过） */}
       {!introSkipped && (
         <section className="pl-starter-intro" data-surface="lacquer" data-starter-intro>
           <div className="pl-starter-intro-head">
@@ -73,7 +75,7 @@ export function StarterGuardianModal({
               data-starter-skip-intro
               onClick={() => setIntroSkipped(true)}
             >
-              <FastForward size={13} aria-hidden="true" />
+              <FastForward size={12} aria-hidden="true" />
               {STARTER_CEREMONY_COPY.skipIntroLabel}
             </button>
           </div>
@@ -85,21 +87,64 @@ export function StarterGuardianModal({
         </section>
       )}
 
-      {/* 首领即送 10 张请星令高亮徽章 */}
-      <div className="pl-bonus-ribbon" role="note">
-        <span className="pl-bonus-icon" aria-hidden="true">
-          <Gift size={18} />
-        </span>
-        <div className="pl-bonus-copy">
-          <strong>{STARTER_CEREMONY_COPY.bonusBannerTitle}（×{STARTER_GUARDIAN_BONUS_TOKENS}）</strong>
-          <span>{STARTER_CEREMONY_COPY.bonusBannerDesc}</span>
-        </div>
-        <span className="pl-bonus-pill num-tabular">+{STARTER_GUARDIAN_BONUS_TOKENS} 请星令</span>
-      </div>
+      {/* 沉浸式主舞台：当前选中大能全幅立绘 + 招牌神通与大白话定位（一屏呈现） */}
+      <article
+        className="pl-starter-stage"
+        data-surface="lacquer"
+        style={{
+          '--pl-accent': selectedGuardian.combat.color,
+          '--pl-glow': selectedGuardian.combat.accent,
+        } as CSSProperties}
+      >
+        <div
+          className="pl-starter-stage-bg"
+          style={{ backgroundImage: `url("${guardianUltAsset(selectedId)}")` }}
+          aria-hidden="true"
+        />
 
-      {/* 龙公 / 武庸 / 薄青 三张高辨识度立绘自选卡 */}
+        <div className="pl-starter-stage-inner">
+          <div className="pl-starter-portrait-frame">
+            <img
+              src={guardianPortraitAsset(selectedId, false)}
+              alt={selectedGuardian.name}
+              className="pl-starter-portrait-img"
+              draggable={false}
+            />
+            <span className="pl-starter-rank-tag">五转大能</span>
+          </div>
+
+          <div className="pl-starter-hero-info">
+            <div className="pl-starter-badges">
+              <span className="pl-hook-badge">
+                <PitchIcon id={selectedId} />
+                {selectedPitch.hookBadge}
+              </span>
+              <span className="pl-rec-pill">{selectedPitch.recommendLabel}</span>
+            </div>
+
+            <div className="pl-starter-name-row">
+              <strong className="pl-starter-hero-name">{selectedGuardian.name}</strong>
+              <span className="pl-starter-faction-chip" style={{ borderColor: selectedFaction.color, color: selectedFaction.color }}>
+                <img src={factionEmblemAsset(selectedGuardian.faction)} className="pl-starter-faction-icon" alt="" aria-hidden="true" />
+                {selectedFaction.short} · {selectedRole.short}
+              </span>
+            </div>
+
+            <p className="pl-starter-pitch">{selectedPitch.pitchLine}</p>
+
+            <div className="pl-starter-ult-strip">
+              <small>招牌大招 · {selectedGuardian.ultimateName}</small>
+              <span>{selectedGuardian.ultimateDesc}</span>
+            </div>
+
+            <blockquote className="pl-starter-quote">「{selectedPitch.joinQuote}」</blockquote>
+          </div>
+        </div>
+      </article>
+
+      {/* 三位大能横向并排速切席（手机 390px 一屏同框，零滚动比较三强！） */}
       <div
-        className="pl-starter-grid"
+        className="pl-starter-picker"
         role="radiogroup"
         aria-label="首发五转护道人三选一"
         onKeyDown={handleKeyDown}
@@ -107,8 +152,6 @@ export function StarterGuardianModal({
         {STARTER_GUARDIAN_CHOICE_IDS.map((id) => {
           const cfg = STAR_GUARDIAN_MAP[id];
           const pitch = STARTER_GUARDIAN_PITCHES[id];
-          const faction = GUARDIAN_FACTIONS[cfg.faction];
-          const role = GUARDIAN_ROLES[cfg.role];
           const isSelected = id === selectedId;
           return (
             <button
@@ -117,58 +160,36 @@ export function StarterGuardianModal({
               role="radio"
               aria-checked={isSelected}
               data-starter-choice={id}
-              className={`pl-guardian-card ${isSelected ? 'is-selected' : ''}`}
+              className={`pl-starter-tile ${isSelected ? 'is-selected' : ''}`}
               style={{ '--pl-accent': cfg.combat.color } as CSSProperties}
               onClick={() => setSelectedId(id)}
             >
-              <div className="pl-guardian-card-top">
-                <span className="pl-hook-badge">
-                  <PitchIcon id={id} />
-                  {pitch.hookBadge}
-                </span>
-                <span className="pl-rec-pill">{pitch.recommendLabel}</span>
-              </div>
-
-              <div className="pl-guardian-hero-row">
-                <GuardianPortrait id={id} rank={0} size="lg" />
-                <div className="pl-guardian-ident">
-                  <strong className="pl-guardian-name">{cfg.name}</strong>
-                  <span className="pl-guardian-sub">
-                    {faction.short} · {role.short} · 五转大能
+              <span className="pl-starter-tile-avatar">
+                <img src={guardianPortraitAsset(id, false)} alt="" aria-hidden="true" draggable={false} />
+                {isSelected && (
+                  <span className="pl-starter-tile-check" aria-hidden="true">
+                    <CheckCircle2 size={14} />
                   </span>
-                  <div className="pl-strength-tags">
-                    {pitch.strengthTags.map((tag) => (
-                      <span key={tag}>{tag}</span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <p className="pl-guardian-pitch">{pitch.pitchLine}</p>
-
-              <div className="pl-guardian-ult">
-                <small>招牌大招 · {cfg.ultimateName}</small>
-                <span>{cfg.ultimateDesc}</span>
-              </div>
-
-              <blockquote className="pl-guardian-quote">「{pitch.joinQuote}」</blockquote>
-
-              <span className={`pl-select-indicator ${isSelected ? 'is-selected' : ''}`}>
-                <CheckCircle2 size={14} aria-hidden="true" />
-                {isSelected ? '已选中此大能' : '点击选择'}
+                )}
+              </span>
+              <strong className="pl-starter-tile-name">{cfg.name}</strong>
+              <span className="pl-starter-tile-hook">
+                <PitchIcon id={id} />
+                {pitch.hookBadge}
               </span>
             </button>
           );
         })}
       </div>
 
-      {/* 底部确认领走主按钮 */}
+      {/* 精炼首领附赠 10 请星令条 + 底部鎏金确认大钮 */}
       <footer className="pl-starter-footer">
-        <div className="pl-starter-picked-note">
-          <span>已选：</span>
-          <strong>{selectedGuardian.name}</strong>
-          <small>（{selectedPitch.hookBadge} · {selectedPitch.recommendLabel}）</small>
+        <div className="pl-bonus-ribbon is-compact" role="note">
+          <Gift size={15} aria-hidden="true" />
+          <span>{STARTER_CEREMONY_COPY.bonusBannerTitle}</span>
+          <strong className="pl-bonus-pill num-tabular">+{STARTER_GUARDIAN_BONUS_TOKENS} 请星令</strong>
         </div>
+
         <button
           type="button"
           className="pl-starter-confirm glow-gold-ready"

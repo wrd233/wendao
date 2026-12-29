@@ -741,9 +741,9 @@ button.ui-action[data-tone='crimson']:not(:disabled) {
 .v5-shell .hub-mountain .peak-combat { left: 85%; top: 31%; }
 .v5-shell .hub-mountain .peak-cave { left: 15%; top: 47%; }
 .v5-shell .hub-mountain .peak-gear { left: 85%; top: 47%; }
-.v5-shell .hub-mountain .peak-workshop[data-hub-entry='forge'] { left: 16%; top: calc(63% - env(safe-area-inset-bottom, 0px)); }
-.v5-shell .hub-mountain .peak-workshop[data-hub-entry='refining'] { left: 84%; top: calc(63% - env(safe-area-inset-bottom, 0px)); }
-.v5-shell .hub-mountain .peak-workshop[data-hub-entry='annals'] { left: 50%; top: max(20%, calc(178px + env(safe-area-inset-top))); }
+.v5-shell .hub-mountain .peak-workshop[data-hub-entry='forge'] { left: 15%; top: 45%; }
+.v5-shell .hub-mountain .peak-workshop[data-hub-entry='refining'] { left: 72%; top: 26%; }
+.v5-shell .hub-mountain .peak-workshop[data-hub-entry='annals'] { left: 15%; top: 55.5%; }
 
 .v5-shell .hub-mountain .peak-workshop {
   padding: 5px 10px;
@@ -757,9 +757,11 @@ button.ui-action[data-tone='crimson']:not(:disabled) {
   width: clamp(540px, 145cqw, 680px);
 }
 
+/* 手机端「淬体」移至打坐人物右侧开阔空位，彻底消除与左侧「铸剑炉」的重叠遮挡 */
 .v5-shell .hub-mountain .hub-temper-orb {
-  top: 52%;
-  left: -9%;
+  top: 48%;
+  left: auto;
+  right: -12%;
   width: 48px;
   height: 48px;
   font-size: 0.72rem;

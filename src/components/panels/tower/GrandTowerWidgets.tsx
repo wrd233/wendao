@@ -1,8 +1,10 @@
 import './grandTowerUi.css';
 import { useEffect, useState } from 'react';
 import { Flame, Gift, ShieldAlert, Sparkles, Swords } from 'lucide-react';
+import { inkSynth } from '../../../audio/inkSynth';
 import { grandIdleStonesPerMin } from '../../../data/grandTower';
 import { type GrandLootBox, type HorizonMilestone, toGrandStageRef } from '../../../data/grandTowerContract';
+import { resolveUnifiedAsset, UNIFIED_RARITY_FRAMES } from '../../../data/unifiedArtManifest';
 import { readHeartDemonSnapshot } from '../../../engine/heartDemonEngine';
 import { readHorizonMilestones } from '../../../engine/horizonMilestones';
 import { useWorldStore as useGameStore } from '../../../store/worldStore';
@@ -55,11 +57,11 @@ export function HorizonBar({ compact = false, onJumpTower }: { compact?: boolean
       </div>
       {preview && (
         <InkDialog title={`前方目标 · 第 ${preview.label} 关`} eyebrow={`还差 ${preview.stagesAway} 关`} onClose={() => setPreview(null)}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <p style={{ margin: 0, color: '#f3ecdc', fontWeight: 600 }}>{preview.title}（{preview.badge}）</p>
-            <p style={{ margin: 0, color: '#b7afa0', fontSize: 13 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '6px 14px 14px' }}>
+            <p style={{ margin: 0, color: '#2f1b08', fontWeight: 800, fontSize: 15 }}>{preview.title}（{preview.badge}）</p>
+            <p style={{ margin: 0, color: '#53391f', fontSize: 13.5, lineHeight: 1.55 }}>
               通关第 {preview.label} 关后，挂机灵石产速将升至{' '}
-              <strong style={{ color: '#e5b95c' }}>{formatNumber(grandIdleStonesPerMin(preview.stage))}/分</strong>
+              <strong style={{ color: '#8a4606' }}>{formatNumber(grandIdleStonesPerMin(preview.stage))}/分</strong>
               ，并解锁对应里程碑节点。
             </p>
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -130,11 +132,22 @@ export function HeartDemonBar({ onOpenBoxes }: { onOpenBoxes?: () => void }) {
   );
 }
 
+const EMPTY_LOOT_BOXES: GrandLootBox[] = [];
+
 export function GrandLootBoxModal({ onClose }: { onClose: () => void }) {
-  const boxes = useGameStore((s) => s.heartDemonPool?.pendingBoxes ?? []);
+  const boxes = useGameStore((s) => s.heartDemonPool?.pendingBoxes ?? EMPTY_LOOT_BOXES);
   const openBox = useGameStore((s) => s.openGrandLootBox);
   const [step, setStep] = useState<'jade' | 'gold' | 'crimson'>('jade');
   const [revealed, setRevealed] = useState<GrandLootBox | null>(null);
+  const [batchSummary, setBatchSummary] = useState<{
+    opened: number;
+    stones: number;
+    essence: number;
+    reforgeStones: number;
+    seekTokens: number;
+    embryos: number;
+    highest: 'jade' | 'gold' | 'crimson';
+  } | null>(null);
   const [blockedNote, setBlockedNote] = useState<string>('');
   const current = revealed ?? boxes[0] ?? null;
 
@@ -153,12 +166,23 @@ export function GrandLootBoxModal({ onClose }: { onClose: () => void }) {
     };
   }, [revealed]);
 
-  if (!current) return null;
+  if (!current && !batchSummary) return null;
+
+  const visualTier = batchSummary ? batchSummary.highest : revealed ? step : current!.rarity;
+  const frameSrc =
+    visualTier === 'crimson'
+      ? UNIFIED_RARITY_FRAMES.mythic.src
+      : visualTier === 'gold'
+        ? UNIFIED_RARITY_FRAMES.legendary.src
+        : UNIFIED_RARITY_FRAMES.rare.src;
+  const chestSrc = resolveUnifiedAsset('hud', 'chest_full').src;
 
   function handleCrack() {
     if (!boxes[0]) return;
+    setBatchSummary(null);
     const opened = openBox(boxes[0].id);
     if (opened) {
+      inkSynth.playChime(opened.rarity === 'crimson' ? 5 : opened.rarity === 'gold' ? 4 : 2);
       setBlockedNote('');
       setRevealed(opened);
     } else {
@@ -166,15 +190,75 @@ export function GrandLootBoxModal({ onClose }: { onClose: () => void }) {
     }
   }
 
+  function handleCrackAll() {
+    const queue = [...useGameStore.getState().heartDemonPool?.pendingBoxes ?? []];
+    if (!queue.length) return;
+    let opened = 0;
+    let stones = 0;
+    let essence = 0;
+    let reforgeStones = 0;
+    let seekTokens = 0;
+    let embryos = 0;
+    let highest: 'jade' | 'gold' | 'crimson' = 'jade';
+    for (const box of queue) {
+      const res = openBox(box.id);
+      if (!res) continue;
+      opened++;
+      stones += res.stones;
+      essence += res.essence;
+      reforgeStones += res.reforgeStones ?? 0;
+      seekTokens += res.seekTokens ?? 0;
+      if (res.embryo) embryos++;
+      if (res.rarity === 'crimson') highest = 'crimson';
+      else if (res.rarity === 'gold' && highest === 'jade') highest = 'gold';
+    }
+    if (opened > 0) {
+      inkSynth.playBreakthrough();
+      setRevealed(null);
+      setBlockedNote('');
+      setBatchSummary({ opened, stones, essence, reforgeStones, seekTokens, embryos, highest });
+    } else {
+      setBlockedNote('当前秘匣需先佩带未满阶本命主兵方可启封');
+    }
+  }
+
   return (
-    <InkDialog title={revealed ? `已启封 · ${revealed.label}` : `待启秘匣（余 ${boxes.length} 只）`} eyebrow="机缘开匣" onClose={onClose}>
+    <InkDialog
+      title={
+        batchSummary
+          ? `连开 ${batchSummary.opened} 只秘匣`
+          : revealed
+            ? `已启封 · ${revealed.label}`
+            : `待启秘匣（余 ${boxes.length} 只）`
+      }
+      eyebrow="机缘开匣"
+      onClose={onClose}
+    >
       <div className="gt-box-stage">
-        <div className="gt-box-orb" data-step={revealed ? step : current.rarity}>
-          {revealed ? (step === 'crimson' ? '红' : step === 'gold' ? '金' : '青') : '匣'}
+        <div className="gt-box-orb" data-step={visualTier}>
+          <img src={frameSrc} className="gt-box-frame" alt="" aria-hidden="true" draggable={false} />
+          <img src={chestSrc} className="gt-box-chest" alt="" aria-hidden="true" draggable={false} />
+          <span className="gt-box-tier-seal">
+            {visualTier === 'crimson' ? '仙红' : visualTier === 'gold' ? '金光' : '青玉'}
+          </span>
         </div>
-        <p style={{ margin: 0, fontWeight: 700, color: '#f3ecdc' }}>{current.label} · 第 {toGrandStageRef(current.stage).label} 关</p>
-        {revealed ? (
-          <div className="gt-box-rewards">
+
+        <p className="gt-box-title">
+          {batchSummary
+            ? `共启封 ${batchSummary.opened} 只秘匣，全部战利品已落袋！`
+            : `${current!.label} · 第 ${toGrandStageRef(current!.stage).label} 关`}
+        </p>
+
+        {batchSummary ? (
+          <div className="gt-box-rewards num-tabular">
+            {batchSummary.stones > 0 && <span>灵石 +{formatNumber(batchSummary.stones)}</span>}
+            {batchSummary.essence > 0 && <span>器魄 +{formatNumber(batchSummary.essence)}</span>}
+            {batchSummary.reforgeStones > 0 && <span>洗练石 +{batchSummary.reforgeStones}</span>}
+            {batchSummary.seekTokens > 0 && <span>请星令 +{batchSummary.seekTokens}</span>}
+            {batchSummary.embryos > 0 && <span>主兵跨阶胚 ×{batchSummary.embryos}</span>}
+          </div>
+        ) : revealed ? (
+          <div className="gt-box-rewards num-tabular">
             {revealed.stones > 0 && <span>灵石 +{formatNumber(revealed.stones)}</span>}
             {revealed.essence > 0 && <span>器魄 +{revealed.essence}</span>}
             {(revealed.reforgeStones ?? 0) > 0 && <span>洗练石 +{revealed.reforgeStones}</span>}
@@ -185,15 +269,32 @@ export function GrandLootBoxModal({ onClose }: { onClose: () => void }) {
             )}
           </div>
         ) : (
-          <p style={{ margin: 0, fontSize: 12, color: blockedNote ? '#e8b365' : '#b7afa0' }}>
+          <p className={`gt-box-hint ${blockedNote ? 'is-warn' : ''}`}>
             {blockedNote || '轻启秘匣，品阶随灵光逐重升华'}
           </p>
         )}
-        <div style={{ display: 'flex', gap: 10 }}>
-          {!revealed ? (
-            <button type="button" className="ink-primary" onClick={handleCrack}>启封秘匣</button>
+
+        <div className="gt-box-actions">
+          {!revealed && !batchSummary ? (
+            <>
+              <button type="button" className="ink-primary" onClick={handleCrack}>启封秘匣</button>
+              {boxes.length > 1 && (
+                <button type="button" className="ink-action" onClick={handleCrackAll}>
+                  一键全开（×{boxes.length}）
+                </button>
+              )}
+            </>
           ) : boxes.length > 0 ? (
-            <button type="button" className="ink-primary" onClick={() => setRevealed(null)}>启封下一只（余 {boxes.length}）</button>
+            <>
+              <button type="button" className="ink-primary" onClick={() => { setRevealed(null); setBatchSummary(null); }}>
+                继续启封（余 {boxes.length}）
+              </button>
+              {boxes.length > 1 && (
+                <button type="button" className="ink-action" onClick={handleCrackAll}>
+                  全开余下 ×{boxes.length}
+                </button>
+              )}
+            </>
           ) : null}
           <button type="button" className="ink-action" onClick={onClose}>收囊</button>
         </div>

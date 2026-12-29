@@ -44,8 +44,8 @@ export function DailyRoutineBar({
       aria-label={DAILY_ROUTINE_COPY.title}
       data-daily-routine
     >
-      {/* 极简折叠顶栏（纯按钮驱动展开，零原生折叠条） */}
-      <div className="pl-routine-head">
+      {/* 极简折叠顶栏（显式深漆底面，杜绝宣纸弹窗暗底暗字） */}
+      <div className="pl-routine-head" data-surface="lacquer">
         <button
           type="button"
           className="pl-routine-toggle"

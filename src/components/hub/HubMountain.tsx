@@ -14,7 +14,7 @@ import { useEffect } from 'react';
 import { patchOpening, useOpening } from '../opening';
 import { lazy, Suspense, useRef, useState, type CSSProperties } from 'react';
 import {
-  Activity, Eye, ArrowRight, BookMarked, Hammer, Zap,
+  Activity, Compass, DoorOpen, Eye, ArrowRight, BookMarked, Hammer, Sparkles, Star, Swords, Zap,
 } from 'lucide-react';
 import {
   BagIcon, BreakthroughBoltIcon, ChronicleBookIcon, CofferChestIcon, CompassSealIcon,
@@ -53,10 +53,12 @@ import { useSceneUi } from '../layout/SceneUi';
 import { CueText } from '../visuals/CueText';
 import { grandCultivationBarView } from '../../data/grandTower';
 import { WORLD_BOSS_SPECS } from '../../data/playerLoopContract';
+import { resolveUnifiedAsset } from '../../data/unifiedArtManifest';
+import { readHorizonMilestones } from '../../engine/horizonMilestones';
 import { evaluateReincarnationGate } from '../../engine/reincarnationArtifactEngine';
-import { canClaimStarterGuardian } from '../../engine/starGuardians/engine';
+import { readStarGuardians } from '../../engine/starGuardians/engine';
 import { readDailyRoutineSummary } from '../../engine/worldBossMetaEngine';
-import { RebirthGateCard } from '../artifacts/RebirthGateCard';
+import { requestStarHallTab } from '../panels/star/starTabIntent';
 import { GrandLootBoxModal, HorizonBar } from '../panels/tower/GrandTowerWidgets';
 import { CloudSeat, Peak, MountainAir, landscapes } from './CloudSeat';
 
@@ -184,6 +186,31 @@ export function HubMountain({
   });
   const meridianSignal = attention.systems.meridian?.find(item => item.label === '可冲穴');
   const worldSignal = tracking !== 'off' && (state.rescueEvent || state.sectInvasion || state.clones.urgentNotice);
+  const grandLoopActive = !firstBreath && state.grandTowerScale === 600;
+  const sg = readStarGuardians(state);
+  const ownedGuardianCount = Object.keys(sg.owned).length;
+  const starAltarReadyToUnlock = grandLoopActive && (state.realmIndex >= 1 || state.bestTowerWave >= 10);
+  const firstTenGiftPending = starAltarReadyToUnlock && !state.starterGuardianPicked;
+  const firstTenPullReady =
+    starAltarReadyToUnlock &&
+    state.starterGuardianPicked &&
+    ownedGuardianCount === 0 &&
+    state.immortalSeekTokens >= 10;
+  const showStarAltarRail =
+    grandLoopActive && (state.unlockedSystems.includes('talents') || starAltarReadyToUnlock);
+  const openStarAltar = () => {
+    if (firstTenGiftPending) state.claimFirstStarCallGift();
+    requestStarHallTab('call');
+    onEnterScene('talents');
+  };
+  const rebirthGate = grandLoopActive ? evaluateReincarnationGate(state) : null;
+  const showRebirthRail = Boolean(
+    rebirthGate && (state.bestTowerWave >= 50 || rebirthGate.metCount > 0 || rebirthGate.hasPendingArtifactChoice),
+  );
+  const worldBossUnlocked = grandLoopActive && state.bestTowerWave >= WORLD_BOSS_SPECS[0].raidUnlockStage;
+  const routineSummary = worldBossUnlocked ? readDailyRoutineSummary(state) : null;
+  const pendingBoxCount = state.heartDemonPool?.pendingBoxes.length ?? 0;
+  const chestArtSrc = resolveUnifiedAsset('hud', 'chest_full').src;
 
   function pushFloat(text: string, tone: 'qi' | 'gold') {
     const id = ++floatSeq.current;
@@ -377,16 +404,25 @@ export function HubMountain({
       else if (d.anchor) onGuide(guideFor(d));
       else onEnterScene(d.system);
     };
-    const tip = d.anchor === 'dantian' ? '吐纳 +' + formatNumber(meditateGain) + ' 灵气' : detailFor(d) || destination(d);
+    const isLegacyTowerPrompt =
+      state.grandTowerScale === 600 && (d.reason === 'retry-tower' || d.reason === 'try-tower');
+    const nextHorizon = isLegacyTowerPrompt ? readHorizonMilestones(state, 1)[0] : undefined;
+    const tip = d.anchor === 'dantian'
+      ? '吐纳 +' + formatNumber(meditateGain) + ' 灵气'
+      : nextHorizon
+        ? `再破 ${nextHorizon.stagesAway} 关直抵 ${nextHorizon.label} · ${nextHorizon.previewSummary}`
+        : detailFor(d, state.grandTowerScale === 600) || destination(d);
     const badge = d.reason === 'enhance-gear'
       ? (smart?.kind === 'enhance' ? smart.badge : '伤害立涨')
       : d.reason === 'open-node' && smart?.kind === 'meridian'
         ? smart.badge
-        : undefined;
+        : nextHorizon
+          ? nextHorizon.label
+          : undefined;
     const tone: 'gold' | 'jade' | undefined =
       d.target.kind === 'opening' || d.status === 'claim' || d.reason === 'chapter-boss' ? 'gold' : undefined;
     return {
-      title: titleFor(d),
+      title: nextHorizon ? `直推锁妖塔 · ${nextHorizon.label}` : titleFor(d),
       tip,
       act,
       badge,
@@ -533,30 +569,107 @@ export function HubMountain({
           >
             <CompassSealIcon size={19} />
           </button>
-          {(!early || lit) && (
-            <nav className="hub-right-rail" aria-label="故事与来信">
-              <button
-                type="button"
-                className="hub-rail-btn"
-                data-story="lamp"
-                data-lit={lit}
-                onClick={() => onOpenSheet('shell:letters')}
-                aria-label={lit ? '来信 · 有新来信可查看' : '来信'}
-              >
-                <DispatchSlipIcon size={20} />
-                <span>来信</span>
-                <RedDotBadge show={lit} />
-              </button>
-              <button
-                type="button"
-                className="hub-rail-btn"
-                data-story="book"
-                onClick={() => onOpenSheet('shell:chronicle')}
-                aria-label="故事与传记"
-              >
-                <StoryBookIcon size={20} />
-                <span>故事</span>
-              </button>
+          {(!early || lit || grandLoopActive) && (
+            <nav className="hub-right-rail" aria-label="仙山秘印与来信">
+              {(!early || lit) && (
+                <>
+                  <button
+                    type="button"
+                    className="hub-rail-btn"
+                    data-story="lamp"
+                    data-lit={lit}
+                    onClick={() => onOpenSheet('shell:letters')}
+                    aria-label={lit ? '来信 · 有新来信可查看' : '来信'}
+                  >
+                    <DispatchSlipIcon size={20} />
+                    <span>来信</span>
+                    <RedDotBadge show={lit} />
+                  </button>
+                  <button
+                    type="button"
+                    className="hub-rail-btn"
+                    data-story="book"
+                    onClick={() => onOpenSheet('shell:chronicle')}
+                    aria-label="故事与传记"
+                  >
+                    <StoryBookIcon size={20} />
+                    <span>故事</span>
+                  </button>
+                </>
+              )}
+              {showStarAltarRail && (
+                <button
+                  type="button"
+                  className={`hub-rail-btn ${firstTenGiftPending || firstTenPullReady || state.immortalSeekTokens >= 10 ? 'is-seal-gold is-ready-seal glow-gold-ready' : ''}`}
+                  data-hub-star-altar
+                  onClick={openStarAltar}
+                  aria-label={`请星台抽卡，当前请星令 ${state.immortalSeekTokens} 枚`}
+                >
+                  <Star size={18} aria-hidden="true" />
+                  <span>请星台</span>
+                  <em className="hub-rail-sub num-tabular">
+                    {firstTenGiftPending ? '+10令' : `${state.immortalSeekTokens}令`}
+                  </em>
+                  <RedDotBadge show={firstTenGiftPending || state.immortalSeekTokens >= 10} />
+                </button>
+              )}
+              {routineSummary && (
+                <>
+                  <button
+                    type="button"
+                    className={`hub-rail-btn is-seal-gold ${routineSummary.worldBossTickets > 0 ? 'is-ready-seal' : ''}`}
+                    data-routine-tickets
+                    onClick={() => onOpenSheet('shell:world-boss')}
+                    aria-label={`镇世碑世界 BOSS，讨伐令 ${routineSummary.worldBossTickets}/${routineSummary.worldBossTicketCap}`}
+                  >
+                    <Swords size={18} aria-hidden="true" />
+                    <span>镇世碑</span>
+                    <em className="hub-rail-sub num-tabular">{routineSummary.worldBossTickets}/{routineSummary.worldBossTicketCap}</em>
+                    <RedDotBadge show={routineSummary.worldBossTickets >= routineSummary.worldBossTicketCap} />
+                  </button>
+                  <button
+                    type="button"
+                    className="hub-rail-btn"
+                    data-daily-routine
+                    onClick={() => onOpenSheet('shell:daily-routine')}
+                    aria-label={`每日四拍，已完成 ${routineSummary.doneCount}/${routineSummary.unlockedCount}`}
+                  >
+                    <Compass size={18} aria-hidden="true" />
+                    <span>四拍</span>
+                    <em className="hub-rail-sub num-tabular">{routineSummary.doneCount}/{routineSummary.unlockedCount}</em>
+                  </button>
+                </>
+              )}
+              {showRebirthRail && rebirthGate && (
+                <button
+                  type="button"
+                  className={`hub-rail-btn ${rebirthGate.ready || rebirthGate.hasPendingArtifactChoice ? 'is-ready-seal glow-gold-ready' : ''}`}
+                  data-rebirth-compact
+                  data-ready={rebirthGate.ready || rebirthGate.hasPendingArtifactChoice ? 'true' : 'false'}
+                  onClick={() => {
+                    if (rebirthGate.hasPendingArtifactChoice) onOpenSheet('shell:artifacts');
+                    else onEnterScene('prestige');
+                  }}
+                  aria-label={rebirthGate.hasPendingArtifactChoice ? '太古神器三选一待领' : `轮回天门 ${rebirthGate.metCount}/${rebirthGate.seals.length}`}
+                >
+                  <DoorOpen size={18} aria-hidden="true" />
+                  <span>{rebirthGate.hasPendingArtifactChoice ? '神器' : '天门'}</span>
+                  <em className="hub-rail-sub num-tabular">{rebirthGate.metCount}/{rebirthGate.seals.length}</em>
+                  <RedDotBadge show={rebirthGate.ready || rebirthGate.hasPendingArtifactChoice} />
+                </button>
+              )}
+              {grandLoopActive && pendingBoxCount > 0 && (
+                <button
+                  type="button"
+                  className="hub-rail-btn is-seal-gold"
+                  onClick={() => setBoxOpen(true)}
+                  aria-label={`待启秘匣 ${pendingBoxCount} 只`}
+                >
+                  <img src={chestArtSrc} className="hub-rail-art" alt="" aria-hidden="true" draggable={false} />
+                  <span>秘匣</span>
+                  <RedDotBadge count={pendingBoxCount} />
+                </button>
+              )}
             </nav>
           )}
         </div>
@@ -759,73 +872,29 @@ export function HubMountain({
       )}
 
       <div className="hub-quest-dock">
-        {!firstBreath && !watching && !sheet && state.grandTowerScale === 600 && (() => {
-          const starterReady = canClaimStarterGuardian(state);
-          const gate = evaluateReincarnationGate(state);
-          const showGate = state.bestTowerWave >= 50 || gate.metCount > 0 || gate.hasPendingArtifactChoice;
-          const worldBossUnlocked = state.bestTowerWave >= WORLD_BOSS_SPECS[0].raidUnlockStage;
-          const routineSummary = worldBossUnlocked ? readDailyRoutineSummary(state) : null;
-          const handleLoopJump = (target: SystemId | 'world_boss' | 'hub') => {
-            if (target === 'world_boss') onOpenSheet('shell:world-boss');
-            else if (target === 'hub') onOpenSheet('shell:daobody');
-            else onEnterScene(target);
-          };
-          return (
-            <div style={{ position: 'relative', zIndex: 4, display: 'flex', justifyContent: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
-              {starterReady && (
-                <button
-                  type="button"
-                  className="gt-demon-btn is-gold glow-gold-ready"
-                  style={{ background: '#3e2611' }}
-                  data-v11-starter-trigger
-                  onClick={() => onOpenSheet('shell:starter-guardian')}
-                >
-                  星宿初降 · 领首发护道人
-                </button>
-              )}
-              {routineSummary && (
-                <>
-                  <button
-                    type="button"
-                    className="gt-demon-btn is-gold num-tabular"
-                    style={{ background: '#352212' }}
-                    data-routine-tickets
-                    onClick={() => onOpenSheet('shell:world-boss')}
-                  >
-                    镇世碑 · 令 {routineSummary.worldBossTickets}/{routineSummary.worldBossTicketCap}
-                  </button>
-                  <button
-                    type="button"
-                    className="gt-demon-btn num-tabular"
-                    style={{ background: '#231912' }}
-                    data-daily-routine
-                    onClick={() => onOpenSheet('shell:daily-routine')}
-                  >
-                    四拍 {routineSummary.doneCount}/{routineSummary.unlockedCount}
-                  </button>
-                </>
-              )}
-              {showGate && (
-                <RebirthGateCard
-                  variant="compact"
-                  gateStatus={gate}
-                  onJump={handleLoopJump}
-                  onTriggerRebirth={() => onEnterScene('prestige')}
-                  onOpenArtifactHall={() => onOpenSheet('shell:artifacts')}
-                  onExpand={() => onEnterScene('prestige')}
-                />
-              )}
-              {!routineSummary && (
-                <HorizonBar compact onJumpTower={() => onOpenSheet('shell:future-horizon')} />
-              )}
-              {(state.heartDemonPool?.pendingBoxes.length ?? 0) > 0 && (
-                <button type="button" className="gt-demon-btn is-gold" onClick={() => setBoxOpen(true)}>
-                  待启秘匣 ×{state.heartDemonPool!.pendingBoxes.length}
-                </button>
-              )}
-            </div>
-          );
-        })()}
+        {!firstBreath && !watching && !sheet && grandLoopActive && (firstTenGiftPending || firstTenPullReady || !routineSummary) && (
+          <div className="hub-ceremony-strip">
+            {(firstTenGiftPending || firstTenPullReady) && (
+              <button
+                type="button"
+                className="hub-starter-banner glow-gold-ready"
+                data-v12-star-call-trigger
+                onClick={openStarAltar}
+              >
+                <Sparkles size={15} aria-hidden="true" />
+                <span>
+                  {firstTenGiftPending
+                    ? '星盘裂隙初开 · 领 10 请星令赴请星台（首十连必出随机大能）'
+                    : '请星台首十连就绪 · 亲手召唤首位随机五转护道人！'}
+                </span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </button>
+            )}
+            {!firstTenGiftPending && !firstTenPullReady && !routineSummary && (
+              <HorizonBar compact onJumpTower={() => onOpenSheet('shell:future-horizon')} />
+            )}
+          </div>
+        )}
         {!watching && !sheet && <p className="hub-hero-bark">{heroBark}</p>}
         {firstBreath && <button className="skip-breath" onClick={()=>patchOpening({dismissed:true})}>跳过引导</button>}
         {pursuit && <button type="button" data-hub-entry="quest" data-next={pursuit.nextSystem} className={`hub-quest-slip${pursuitFocusGold || goal.ready ? ' is-smart-gold glow-gold-ready' : ''}`}

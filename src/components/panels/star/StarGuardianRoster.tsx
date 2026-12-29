@@ -20,7 +20,6 @@ import {
   type GuardianId,
 } from '../../../data/starGuardians';
 import {
-  canClaimStarterGuardian,
   computeSquadAura,
   effectiveGuardianProgression,
   readStarGuardians,
@@ -118,13 +117,13 @@ export function StarGuardianRoster({ initialGuardianId, onGoCall }: StarGuardian
                   />
                 );
               })()}
-              {canClaimStarterGuardian(state) && (
+              {Object.keys(sg.owned).length === 0 && (
                 <button
                   type="button"
                   className="ink-primary glow-gold-ready"
-                  onClick={() => openSheet('shell:starter-guardian')}
+                  onClick={onGoCall}
                 >
-                  免费 3 选 1 领首发护道人 + 10 抽
+                  前往请星台 · 亲手抽首位大能
                 </button>
               )}
             </div>

@@ -383,3 +383,107 @@ dialog.ink-dialog[data-surface=paper] .pick-scroll :is(.curated-card,.pick-evo-b
 dialog.ink-dialog[data-surface=paper] .pick-scroll .curated-card :is(h3,small,p,strong,span) { color: var(--sf-fg-secondary); text-shadow: none; }
 dialog.ink-dialog[data-surface=paper] .pick-scroll .curated-card :is(.pick-gain,.pick-evo-box strong,.pick-stance-pill) { color: var(--sf-accent-jade); }
 dialog.ink-dialog[data-surface=paper] .pick-warning { color: var(--sf-accent-red); }
+
+/* 择宝入鞘确认卡：直观看到已收入行囊并支持一键佩戴 */
+.pick-claimed-card {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(229, 185, 92, 0.45);
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(229, 185, 92, 0.2), transparent 62%),
+    linear-gradient(172deg, rgba(22, 28, 32, 0.96), rgba(10, 14, 19, 0.99));
+  text-align: center;
+}
+
+.pick-claimed-card[data-weapon-tone='sword'] {
+  border-color: rgba(94, 201, 188, 0.52);
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(94, 201, 188, 0.24), transparent 62%),
+    linear-gradient(172deg, rgba(16, 31, 35, 0.96), rgba(10, 16, 22, 0.99));
+}
+
+.pick-claimed-card[data-weapon-tone='blade'] {
+  border-color: rgba(236, 158, 92, 0.52);
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(224, 126, 68, 0.24), transparent 62%),
+    linear-gradient(172deg, rgba(33, 24, 20, 0.96), rgba(13, 15, 20, 0.99));
+}
+
+.pick-claimed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(110, 231, 183, 0.48);
+  background: rgba(16, 46, 39, 0.78);
+  color: #8eeadd;
+  font: 600 12.5px var(--font-display);
+  letter-spacing: 0.08em;
+}
+
+.pick-claimed-title {
+  margin: 0;
+  font: 700 24px/1.2 var(--font-display);
+  letter-spacing: 0.08em;
+  color: #fae1a4;
+}
+
+.pick-claimed-sub {
+  margin: 0;
+  font-size: 13.5px;
+  color: #d6cebc;
+  max-width: 36ch;
+  line-height: 1.55;
+}
+
+.pick-claimed-gain {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #8ee2c8;
+}
+
+.pick-claimed-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(110, 231, 183, 0.36);
+  background: rgba(18, 44, 38, 0.6);
+  color: #9bf2da;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pick-claimed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.pick-claimed-actions > button {
+  min-width: 148px;
+}
+
+dialog.ink-dialog[data-surface=paper] .pick-claimed-card {
+  background: var(--paper-card);
+  border-color: var(--paper-edge);
+  color: var(--sf-fg);
+}
+dialog.ink-dialog[data-surface=paper] .pick-claimed-title { color: var(--sf-fg); }
+dialog.ink-dialog[data-surface=paper] .pick-claimed-sub { color: var(--sf-fg-secondary); }
+dialog.ink-dialog[data-surface=paper] .pick-claimed-gain,
+dialog.ink-dialog[data-surface=paper] .pick-claimed-badge,
+dialog.ink-dialog[data-surface=paper] .pick-claimed-status {
+  color: var(--sf-accent-jade);
+  background: rgba(46, 132, 108, 0.12);
+  border-color: rgba(46, 132, 108, 0.36);
+}

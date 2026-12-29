@@ -12,6 +12,12 @@ import { grandTowerWorldLimit } from '../../engine/towerAutoEngine';
 import { readArtifactAggregateBonuses } from '../../engine/reincarnationArtifactEngine';
 import { BATTLE_HZ } from '../../engine/towerInk/moves';
 import { GrandChainReport, GrandLootBoxModal, type GrandChainReportData } from './tower/GrandTowerWidgets';
+import {
+  GrandMilestoneBanner,
+  pickGrandMilestoneBeatForClear,
+  type GrandMilestoneBeatDef,
+} from './tower/GrandMilestoneBanner';
+import { requestStarHallTab } from './star/starTabIntent';
 import type { InkSetup } from '../../engine/towerFusion';
 import { setBattleActive } from '../../engine/combat/battleActivity';
 import { checkpointUnlocked, towerWorldLimit } from '../../engine/combat/runRules';
@@ -40,7 +46,7 @@ interface Props {
 
 export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onChallengeStart }: Props) {
   useVisitedAssets();
-  const { sheet, guide, openSheet, closeSheet, dismissGuide } = useSceneUi();
+  const { sheet, guide, openSheet, closeSheet, dismissGuide, navigateTo, returnToHub } = useSceneUi();
   useEffect(()=>{ journey.beginNavigation()('combat',guide?'guide':'chosen'); },[]);
   const plan = useGameStore(useShallow(({ towerInk: { form, stance, auto, attachedDao } }): TowerPlan => ({
     form, stance, auto, ...(attachedDao !== undefined ? { attachedDao } : {}),
@@ -68,6 +74,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
   } | null>(null);
   const [chainReport, setChainReport] = useState<GrandChainReportData | null>(null);
   const [boxModalOpen, setBoxModalOpen] = useState(false);
+  const [activeMilestone, setActiveMilestone] = useState<GrandMilestoneBeatDef | null>(null);
   const weaponStars = useGameStore(s => {
     const bag = s.relicLifetime ? readLifetime(s) : null;
     const oid = bag?.slots.weapon;
@@ -185,6 +192,14 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
     setPassage({ setup, spoils: spoils(before, useGameStore.getState()) });
   }
 
+  useLayoutEffect(() => {
+    // 弹出 1-15 神兵二选一、天机择宝或 600 关节点解封弹窗时，InkDuel 已被 suspended 暂停；
+    // 必须同步释放战斗事务锁，否则 chronicleAction 会拒绝提交导致二选一/领礼卡死！
+    const modalPaused = sheet === 'shell:curated' || activeMilestone?.mode === 'modal';
+    const active = Boolean(grandChain && !chainReport && !modalPaused);
+    setBattleActive(grandBattleToken, active);
+  }, [grandChain, chainReport, sheet, activeMilestone, grandBattleToken]);
+
   useLayoutEffect(() => () => {
     run.leave();
     setBattleActive(grandBattleToken, false);
@@ -241,7 +256,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
       <Suspense fallback={loading}>
         {grandChain && <InkDuel
           setup={grandChain.setup}
-          suspended={suspended}
+          suspended={suspended || activeMilestone?.mode === 'modal'}
           stopped={!!chainReport}
           visualRank={weaponStars}
           shakeEnabled={shakeEnabled}
@@ -262,6 +277,16 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
                 plan: { ...useGameStore.getState().towerInk, ecology: true },
               });
               if (!res) return null;
+              const liveAfter = useGameStore.getState();
+              if (liveAfter.pendingCuratedPick) {
+                setBattleActive(grandBattleToken, false);
+              } else {
+                const beat = pickGrandMilestoneBeatForClear(liveAfter, stage, res.skippedStages);
+                if (beat) {
+                  if (beat.mode === 'modal') setBattleActive(grandBattleToken, false);
+                  setActiveMilestone(beat);
+                }
+              }
               const clearedCount = 1 + (res.skippedStages?.length ?? 0);
               const topCleared = res.highestStage ?? stage;
               setGrandChain(prev => prev ? {
@@ -308,7 +333,36 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
           onLeave={() => lobby(null)}
           onFinish={() => {}}
         >
-          {chainReport && (
+          {activeMilestone && (!chainReport || activeMilestone.stage === 50) && (
+            <GrandMilestoneBanner
+              beat={activeMilestone}
+              onPrimary={(beat) => {
+                const store = useGameStore.getState();
+                store.markGrandBeatSeen(beat.id);
+                if (beat.stage === 10 && !store.starterGuardianPicked) {
+                  store.claimFirstStarCallGift();
+                }
+                setActiveMilestone(null);
+                if (beat.primaryAction === 'star-call') {
+                  lobby(null);
+                  requestStarHallTab('call');
+                  navigateTo('talents');
+                } else if (beat.primaryAction === 'hub-breakthrough') {
+                  lobby(null);
+                  returnToHub();
+                }
+              }}
+              onSecondary={(beat) => {
+                const store = useGameStore.getState();
+                store.markGrandBeatSeen(beat.id);
+                if (beat.stage === 10 && !store.starterGuardianPicked) {
+                  store.claimFirstStarCallGift();
+                }
+                setActiveMilestone(null);
+              }}
+            />
+          )}
+          {chainReport && !(activeMilestone?.stage === 50) && (
             <GrandChainReport
               data={chainReport}
               onContinue={() => {

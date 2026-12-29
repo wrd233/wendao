@@ -17,7 +17,7 @@ import {
 import { WORLD_BOSS_COPY } from '../../data/v11StoryCopy';
 import { formatDuration, formatNumber } from '../../utils/format';
 import { InkDialog } from '../modals/InkDialog';
-import { WorldBossCrest } from './WorldBossHall';
+import { WorldBossPortrait } from './WorldBossHall';
 import './worldBoss.css';
 
 export interface WorldBossLootEntry {
@@ -94,7 +94,7 @@ export function WorldBossReport({
       {/* 顶栏朱砂印章 + 巨兽头像 */}
       <div className={`wb-report-hero ${outcome.victory || isRaid ? 'is-win' : 'is-defeat'}`} data-surface="lacquer">
         <span className="wb-report-crest">
-          <WorldBossCrest bossId={outcome.bossId} size={44} />
+          <WorldBossPortrait bossId={outcome.bossId} />
         </span>
         <div className="wb-report-head-text">
           <span className="wb-report-eyebrow">

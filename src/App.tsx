@@ -6,8 +6,9 @@ import { useShallow } from 'zustand/react/shallow';
 import { questRewardLabel } from './data/mainQuest';
 import type { Tracking } from './components/layout/SceneUi';
 import { useReturnPath } from './components/layout/useReturnPath';
-import { DAO_IDS } from './data/daoLadder';
+import { DAO_IDS, DAO_LADDER, DAO_ORDINALS } from './data/daoLadder';
 import { daoSheetId } from './components/layout/SingularityEntry';
+import { readDaoMasteryView } from './components/layout/daoMasteryView';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { inkSynth } from './audio/inkSynth';
 import { useInkScene } from './audio/useInkScene';
@@ -59,8 +60,6 @@ const StoryTheatreModal = lazy(() =>
   import('./components/modals/StoryTheatreModal').then(m => ({ default: m.StoryTheatreModal })));
 const WorldBossStage = lazy(() =>
   import('./components/worldBoss/WorldBossStage').then(m => ({ default: m.WorldBossStage })));
-const StarterGuardianModal = lazy(() =>
-  import('./components/playerLoop/StarterGuardianModal').then(m => ({ default: m.StarterGuardianModal })));
 const ArtifactHallModal = lazy(() =>
   import('./components/artifacts/ArtifactHallModal').then(m => ({ default: m.ArtifactHallModal })));
 const FutureHorizonSheet = lazy(() =>
@@ -125,6 +124,7 @@ function GameApp() {
     ascensionTrial: s.ascensionTrial, ascensionResult: s.ascensionResult,
     realmIndex: s.realmIndex, unlockedSystems: s.unlockedSystems, sceneIntrosSeen: s.sceneIntrosSeen,
     imprintedSweepWave: s.imprintedSweepWave,
+    daoTiers: s.daoTiers, daoMastery: s.daoMastery,
     meridianCount: s.unlockedMeridians.length, meditated: !!s.mainQuest.meditate,
     skipStoryBeats: !!s.storyJournal?.skipStoryBeats,
     rememberSceneIntro: s.rememberSceneIntro, setActiveTab: s.setActiveTab,
@@ -516,6 +516,30 @@ function GameApp() {
     }
   }, [state.saveStatus, state.grandTowerScale]);
 
+  // 七大道自然修习/证道升阶时弹出轻提示横幅，让玩家明确知道何时升阶、不再莫名多出阶位
+  const prevDaoSnapshotRef = useRef<{ epoch: number; tiers: Record<string, number> } | null>(null);
+  useEffect(() => {
+    const currentTiers: Record<string, number> = {};
+    for (const id of DAO_IDS) {
+      currentTiers[id] = readDaoMasteryView(state, id).effectiveTier;
+    }
+    const prev = prevDaoSnapshotRef.current;
+    prevDaoSnapshotRef.current = { epoch: state.saveEpoch, tiers: currentTiers };
+    if (!prev || prev.epoch !== state.saveEpoch) return;
+    for (const id of DAO_IDS) {
+      const before = prev.tiers[id] ?? 0;
+      const after = currentTiers[id] ?? 0;
+      if (after > before) {
+        inkSynth.playChime(4);
+        emitPowerBanner({
+          label: `${DAO_LADDER[id].name}晋升 ${after} 阶 · ${DAO_ORDINALS[after]}`,
+          delta: 0,
+        });
+        break;
+      }
+    }
+  }, [state.saveEpoch, state.realmIndex, state.daoTiers, state.daoMastery]);
+
   const attemptRite = (useDemonRite = false) => {
     const beforeState = useGameStore.getState();
     const beforePower = battlePower(computeDerivedStats(beforeState));
@@ -716,16 +740,7 @@ function GameApp() {
           )}
           {sheet === 'shell:daobody' && <DaoBodySheet onNavigate={navigateToGoal} />}
           {sheet === 'shell:chests' && <LongevityChestSheet />}
-          {sheet === 'shell:curated' && state.pendingCuratedPick && <CuratedPickModal />}
-          {sheet === 'shell:starter-guardian' && (
-            <StarterGuardianModal
-              onPickStarterGuardian={(choice) => {
-                useGameStore.getState().claimStarterGuardian(choice);
-                closeSheet();
-              }}
-              onClose={closeSheet}
-            />
-          )}
+          {sheet === 'shell:curated' && <CuratedPickModal />}
           {sheet === 'shell:future-horizon' && (() => {
             const live = useGameStore.getState();
             return (

@@ -22,6 +22,8 @@ export interface WorldBossHudProps {
   onToggleControlMode: () => void;
   /** 可选退出/撤退回调 */
   onRetreat?: () => void;
+  /** 叠加在实时全屏战场顶部的极简半透明浮层模式 */
+  compactOverlay?: boolean;
   className?: string;
 }
 
@@ -44,6 +46,7 @@ export function WorldBossHud({
   controlMode,
   onToggleControlMode,
   onRetreat,
+  compactOverlay = false,
   className = '',
 }: WorldBossHudProps) {
   const spec = WORLD_BOSS_MAP[hud.bossId];
@@ -82,7 +85,7 @@ export function WorldBossHud({
 
   return (
     <section
-      className={`wb-hud ${shatterFlash ? 'is-shatter-flash' : ''} ${className}`}
+      className={`wb-hud ${compactOverlay ? 'is-overlay' : ''} ${shatterFlash ? 'is-shatter-flash' : ''} ${className}`}
       aria-label={`${spec.name} 实战战况`}
       data-boss-id={hud.bossId}
       data-mode={hud.mode}

@@ -1,5 +1,6 @@
 import { readArenaChoice, claimArenaChoice } from '../../store/firstJourney/arena';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { CheckCircle2, Swords } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { CAVE_BUILDING_MAP } from '../../data/buildings';
 import { CODEX_MAP } from '../../data/codex';
@@ -7,10 +8,14 @@ import { HERB_MAP } from '../../data/herbs';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { getRealmByIndex } from '../../data/realms';
+import { battlePower } from '../../engine/arenaRules';
+import { computeDerivedStats } from '../../engine/modifierEngine';
 import { previewCuratedOption, previewCuratedPick } from '../../engine/treasurePreview';
 import { useWorldStore } from '../../store/worldStore';
+import type { EquipmentSlot } from '../../data/gearSets';
 import { formatDuration } from '../../utils/format';
 import { ActionForgeButton, JadePopover } from '../gameUi';
+import { emitPowerBanner } from '../gameUi/GameJuice';
 import { useSceneUi } from '../layout/SceneUi';
 import { RANK_NAMES } from '../visuals/ItemTile';
 import { InkDialog } from './InkDialog';
@@ -98,16 +103,130 @@ function gain(c: Choice) {
   return parts.join(' · ');
 }
 
+interface ClaimedSummary {
+  choice: Choice;
+  label: string;
+  gainText: string;
+  pairMeta?: PairMeta;
+  slot?: EquipmentSlot;
+  canEquipNow: boolean;
+  equipped: boolean;
+}
+
 export function CuratedPickModal() {
   const state = useWorldStore();
   const { closeSheet } = useSceneUi();
   const [warning, setWarning] = useState('');
+  const [claimed, setClaimed] = useState<ClaimedSummary | null>(null);
   const pick = state.pendingCuratedPick;
   const ticket = readArenaChoice();
+
+  useEffect(() => {
+    if (!pick && !claimed) closeSheet();
+  }, [pick, claimed, closeSheet]);
+
+  if (claimed) {
+    const c = claimed.choice;
+    const moreCount = (state.pendingCuratedPick ? 1 : 0) + state.queuedCuratedPicks.length;
+    const equipNow = () => {
+      if (!claimed.slot || claimed.equipped) return;
+      const before = useWorldStore.getState();
+      const beforePower = battlePower(computeDerivedStats(before));
+      const ok = before.equipRelicSlot(claimed.slot, c.targetId);
+      if (!ok) {
+        setWarning('当前状态暂无法切换装备，已存入藏剑阁行囊，可随时前往穿戴。');
+        return;
+      }
+      const after = useWorldStore.getState();
+      const delta = Math.max(0, Math.round(battlePower(computeDerivedStats(after)) - beforePower));
+      inkSynth.playBreakthrough();
+      emitPowerBanner({ label: `已佩戴 · ${claimed.label}`, delta });
+      setWarning('');
+      setClaimed((prev) => (prev ? { ...prev, equipped: true } : prev));
+    };
+
+    return (
+      <InkDialog
+        title={claimed.pairMeta ? '神兵入鞘 · 已获得' : '宝匣落袋 · 已获得'}
+        sheetId="shell:curated"
+        wide
+        onClose={closeSheet}
+        eyebrow={claimed.pairMeta ? '已收入藏剑阁行囊' : '已收纳至行囊'}
+      >
+        <div
+          className="pick-claimed-card"
+          data-curated-claimed={c.targetId}
+          data-weapon-tone={claimed.pairMeta?.tone}
+        >
+          <span className="pick-claimed-badge">
+            <CheckCircle2 size={14} aria-hidden="true" />
+            已收入行囊
+          </span>
+
+          <div className="pick-art-stage">
+            <ItemMark kind={c.kind} id={c.targetId} size={claimed.pairMeta ? 132 : 112} />
+          </div>
+
+          <h3 className="pick-claimed-title">{claimed.label}</h3>
+          <p className="pick-claimed-gain num-tabular">{claimed.gainText}</p>
+          <p className="pick-claimed-sub">
+            {claimed.pairMeta ? claimed.pairMeta.summary : effect(c)}
+          </p>
+
+          {warning && (
+            <p className="pick-warning" role="alert">
+              {warning}
+            </p>
+          )}
+
+          {claimed.equipped ? (
+            <div className="pick-claimed-status" role="status">
+              <Swords size={15} aria-hidden="true" />
+              已佩戴出战 · 下关起立刻生效
+            </div>
+          ) : null}
+
+          <div className="pick-claimed-actions">
+            {claimed.slot && claimed.canEquipNow && !claimed.equipped && (
+              <ActionForgeButton
+                tone="gold"
+                data-curated-equip-now
+                onClick={equipNow}
+              >
+                立即佩戴此兵
+              </ActionForgeButton>
+            )}
+            {moreCount > 0 ? (
+              <ActionForgeButton
+                tone="jade"
+                data-curated-next-box
+                onClick={() => {
+                  setWarning('');
+                  setClaimed(null);
+                }}
+              >
+                开启下一匣（余 {moreCount}）
+              </ActionForgeButton>
+            ) : (
+              <ActionForgeButton
+                tone={claimed.slot && claimed.canEquipNow && !claimed.equipped ? 'jade' : 'gold'}
+                data-curated-done
+                onClick={closeSheet}
+              >
+                收鞘继续
+              </ActionForgeButton>
+            )}
+          </div>
+        </div>
+      </InkDialog>
+    );
+  }
+
   if (!pick) return null;
   const { options } = previewCuratedPick(state);
   const pair = options.length === 2;
-  const origin = pair ? '锁妖塔 · 第三层首通' : headOrigin.get(pick);
+  const grandScale = state.grandTowerScale === 600;
+  const origin = pair ? (grandScale ? '锁妖塔 · 1-15 首通' : '锁妖塔 · 第三层首通') : headOrigin.get(pick);
 
   function choose(c: Choice) {
     const now = useWorldStore.getState();
@@ -118,16 +237,34 @@ export function CuratedPickModal() {
       !fresh ||
       gain(fresh) !== gain(c) ||
       usability(fresh) !== usability(c) ||
-      !ticket ||
-      !claimArenaChoice(ticket, c.optionId).ok
+      !ticket
     ) {
       setWarning('宝匣已有变化，请再看一眼。');
       return;
     }
-    if (c.rarity === 'mythic') inkSynth.playBreakthrough();
+    const res = claimArenaChoice(ticket, c.optionId);
+    if (!res.ok) {
+      setWarning(res.reason === 'cannot-commit' ? '战阵交接中，请稍候半息再点一次。' : '宝匣已有变化，请再看一眼。');
+      return;
+    }
+    const after = useWorldStore.getState();
+    const item = c.availability?.identity;
+    const label = item?.name ?? kinds[c.kind];
+    const slot = c.kind === 'relic' ? RELIC_MAP[c.targetId]?.slot : undefined;
+    const alreadyEquipped = Boolean(slot && after.equippedBySlot[slot] === c.targetId);
+    if (c.rarity === 'mythic' || pair) inkSynth.playBreakthrough();
     else inkSynth.playChime(4);
-    // Deliberately return control before the next box, even for identical draws.
-    closeSheet();
+    emitPowerBanner({ label: `获得 · ${label}`, delta: 0 });
+    setWarning('');
+    setClaimed({
+      choice: c,
+      label,
+      gainText: gain(c),
+      pairMeta: pair ? PAIR_WEAPON_META[c.targetId] : undefined,
+      slot,
+      canEquipNow: Boolean(slot && c.availabilityIfClaimed?.canEquipNow && c.availabilityIfClaimed?.equip?.native.canEquip),
+      equipped: alreadyEquipped,
+    });
   }
 
   return (
@@ -141,7 +278,9 @@ export function CuratedPickModal() {
       <div className="pick-tools">
         {pair ? (
           <p className="pick-subtitle">
-            两种截然不同的战斗流派，择一入鞘；未选之兵在第 4、5 层仍有机会获得。
+            {grandScale
+              ? '两种截然不同的战斗流派，择一入鞘并可当场换装；未选之兵后续闯关与铸剑仍可获得。'
+              : '两种截然不同的战斗流派，择一入鞘；未选之兵在第 4、5 层仍有机会获得。'}
           </p>
         ) : (
           <JadePopover title="择宝须知" trigger="择宝须知">

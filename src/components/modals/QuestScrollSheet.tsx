@@ -12,6 +12,7 @@ import { DAO_CLUE_TIERS, DAO_IDS, DAO_LADDER, DAO_ORDINALS, type DaoTargetTier }
 import { daoTierCopy } from '../../engine/deepCopyCatalog';
 import { daoPity, daoTier, daoTierStatus } from '../../engine/daoLadderEngine';
 import { daoSheetId } from '../layout/SingularityEntry';
+import { readDaoMasteryView } from '../layout/daoMasteryView';
 import { useState } from 'react';
 import { daoVisibleInScroll, sideVisibleInScroll, type NextTarget, type NextDecision } from '../../engine/nextAction';
 import { isResourceSinkUnlocked } from '../../engine/resourceDisclosure';
@@ -256,7 +257,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
           <section data-current-task={decision?.reason ?? 'journal'}>
             <div className="quest-hero-eyebrow">{chapter.name} · 行迹 {completed.length}/{chapter.steps.length}</div>
             <h3>{decision ? titleFor(decision) : chapter.resolved ? '十二卷已读尽' : '循迹修行'}</h3>
-            <p>{decision?.choices ? detailFor(decision) : chapter.epigraph}</p>
+            <p>{decision?.choices ? detailFor(decision, state.grandTowerScale === 600) : chapter.epigraph}</p>
             <Meter value={completed.length} total={chapter.steps.length} label="本章行迹" />
             {decision?.choices && !chapter.choice ?
               <ActionForgeButton tone="gold" redDot={decision.status === 'claim'} onClick={() => setTheatre({kind:'main',chapterId:chapter.id,act:'climax'})}>
@@ -371,48 +372,53 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
           {badges.side > 0 && <button type="button" className="ink-action story-side-jump" onClick={event => {
             event.currentTarget.parentElement?.querySelector<HTMLButtonElement>('.story-side-list .ui-ready')?.focus();
           }}>前往支线领赏 · {badges.side}<RedDotBadge compact /></button>}
-          <section className="sage-echo-section" aria-label="先贤星影机缘">
-            <header className="sage-echo-head">
-              <strong><Sparkles size={14} aria-hidden="true" />先贤星影 · 支线机缘</strong>
-              <small>一万年前大时代陨落诸豪留在星盘里的残影，其指点与抉择会影响后续主线。</small>
-            </header>
-            <ul className="sage-echo-list">
-              {sageList.sort((a,b) => Number(b.unlocked && !b.completed) - Number(a.unlocked && !a.completed)).map(({ echo, unlocked, chosenId, completed }) => {
-                const chosen = chosenId ? echo.choices.find((c) => c.id === chosenId) : null;
-                const portrait = portraitFile(echo.portrait);
-                return (
-                  <li key={echo.id} className={`sage-echo-card ${unlocked && !completed ? 'is-ready' : ''} ${!unlocked ? 'is-locked' : ''}`}>
-                    {portrait && (
-                      <img
-                        className="sage-echo-avatar"
-                        src={import.meta.env.BASE_URL + portrait}
-                        alt={echo.sageName}
-                        loading="lazy"
-                      />
-                    )}
-                    <div className="sage-echo-body">
-                      <div className="sage-echo-title">
-                        <strong>{echo.title}</strong>
-                        <small>{echo.sageName} · {echo.sageTitle}</small>
-                      </div>
-                      <p>{unlocked ? echo.teaser : `解锁条件：${echo.unlockHint}`}</p>
-                      {chosen && <small className="sage-echo-picked">已择「{chosen.label}」· {STORY_AXIS_LABELS[chosen.axis].short}</small>}
-                    </div>
-                    {unlocked ? (
-                      <ActionForgeButton
-                        redDot={!completed} tone={completed ? 'jade' : 'gold'}
-                        onClick={() => setTheatre({ kind: 'sage', echoId: echo.id })}
-                      >
-                        {completed ? '重温' : '拆阅'}
-                      </ActionForgeButton>
-                    ) : (
-                      <span className="sage-echo-lock">未逢</span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+          {(() => {
+            // 未解锁的先贤星影彻底隐藏，不再提前剧透陌生人物
+            const unlockedSages = sageList
+              .filter((item) => item.unlocked)
+              .sort((a, b) => Number(!b.completed) - Number(!a.completed));
+            if (!unlockedSages.length) return null;
+            return (
+              <section className="sage-echo-section" aria-label="先贤星影机缘">
+                <header className="sage-echo-head">
+                  <strong><Sparkles size={14} aria-hidden="true" />先贤星影 · 支线机缘</strong>
+                  <small>已在星盘与山河间结缘的古修残影，其指点与抉择会影响后续主线。</small>
+                </header>
+                <ul className="sage-echo-list">
+                  {unlockedSages.map(({ echo, chosenId, completed }) => {
+                    const chosen = chosenId ? echo.choices.find((c) => c.id === chosenId) : null;
+                    const portrait = portraitFile(echo.portrait);
+                    return (
+                      <li key={echo.id} className={`sage-echo-card ${!completed ? 'is-ready' : ''}`}>
+                        {portrait && (
+                          <img
+                            className="sage-echo-avatar"
+                            src={import.meta.env.BASE_URL + portrait}
+                            alt={echo.sageName}
+                            loading="lazy"
+                          />
+                        )}
+                        <div className="sage-echo-body">
+                          <div className="sage-echo-title">
+                            <strong>{echo.title}</strong>
+                            <small>{echo.sageName} · {echo.sageTitle}</small>
+                          </div>
+                          <p>{echo.teaser}</p>
+                          {chosen && <small className="sage-echo-picked">已择「{chosen.label}」· {STORY_AXIS_LABELS[chosen.axis].short}</small>}
+                        </div>
+                        <ActionForgeButton
+                          redDot={!completed} tone={completed ? 'jade' : 'gold'}
+                          onClick={() => setTheatre({ kind: 'sage', echoId: echo.id })}
+                        >
+                          {completed ? '重温' : '拆阅'}
+                        </ActionForgeButton>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })()}
           <ul className="sheet-list story-side-list num-tabular">
             {sideQuests.map(q => {
               const done = q.claimed >= q.goals.length;
@@ -452,11 +458,14 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
         <>
           <ul className="sheet-list sb-dao-list">
             {visibleDaos.sort((a, b) => Number(daoTierStatus(state,b).ready) - Number(daoTierStatus(state,a).ready) || Number(b === pinned) - Number(a === pinned)).map(id => {
-              const { tier, next, ready, system } = daoTierStatus(state, id);
+              const { tier: rawTier, ready, system } = daoTierStatus(state, id);
+              const mastery = readDaoMasteryView(state, id);
+              const tier = state.grandTowerScale === 600 ? mastery.effectiveTier : rawTier;
               const tracked = id === pinned;
               const def = DAO_LADDER[id];
-              const summaryText = next
-                ? (daoTierCopy(id, (tier + 1) as DaoTargetTier) ?? `下一阶 **${next[0]}**：${next[2]}${next[3] ? `；晋阶解锁 ++${next[3]}++。` : '。'}`)
+              const nextTierRow = tier < def.maxTier ? def.tiers[tier] : null;
+              const summaryText = nextTierRow
+                ? (daoTierCopy(id, (tier + 1) as DaoTargetTier) ?? `下一阶 **${nextTierRow[0]}**：${nextTierRow[2]}${nextTierRow[3] ? `；晋阶解锁 ++${nextTierRow[3]}++。` : '。'}`)
                 : `此道已臻 **${def.maxTier} 阶圆满**，${practiceStatus(state, id)}。`;
               return (
                 <li key={id} className={`dao-scroll-row sb-dao-card ${ready ? 'is-ready' : ''} ${tracked ? 'is-tracked' : ''}`}>

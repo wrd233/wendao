@@ -168,7 +168,7 @@ export function TowerThreshold(props: ThresholdProps) {
   const { guide, openSheet } = useSceneUi();
   const best = useGameStore(s => s.bestTowerWave);
   const idleRate = useGameStore(s => (grandScale ? grandIdleStonesPerMin(s.bestTowerWave) * readArtifactAggregateBonuses(s).idleStonesMult : 0));
-  const barrier = useGameStore(s => (grandScale ? mortalBarrier(s, floor) : null));
+  const barrierHint = useGameStore(s => (grandScale ? mortalBarrier(s, floor).hint : null));
   const momentum = useGameStore(s => Math.floor(s.towerInk.momentum));
   const encountered = useGameStore(s => s.towerInk.seen.includes(floor));
   const change = useGameStore(s => s.setPlan);
@@ -221,9 +221,9 @@ export function TowerThreshold(props: ThresholdProps) {
       </div>
       {grandScale && !show && (
         <div className="gt-threshold-dock">
-          {barrier?.active && barrier.hint && (
+          {barrierHint && (
             <div className="vt-mortal-barrier" data-v11="mortal-barrier" role="status">
-              <span className="vt-mortal-barrier-text">{barrier.hint}</span>
+              <span className="vt-mortal-barrier-text">{barrierHint}</span>
               <button
                 type="button"
                 className="vt-mortal-barrier-btn"

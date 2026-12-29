@@ -74,7 +74,8 @@ function lantern(c: Pen, x: number, y: number, tone: string) {
 }
 
 export function washLandscape(canvas: HTMLCanvasElement, domain: number) {
-  const c = canvas.getContext('2d', { alpha: false })!
+  const c = canvas.getContext('2d', { alpha: false })
+  if (!c) return
   const ratio = canvas.width / canvas.height
   const FIELD_W = Math.max(480, 480 * ratio)
   const FIELD_H = FIELD_W / ratio

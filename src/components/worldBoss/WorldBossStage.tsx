@@ -1,6 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { Pause } from 'lucide-react';
+import { inkSynth } from '../../audio/inkSynth';
+import { useInkScene } from '../../audio/useInkScene';
 import {
   WORLD_BOSS_DAILY_TICKETS,
+  WORLD_BOSS_MAP,
   WORLD_BOSS_TICKET_REGEN_MS,
   type WorldBossBattleMode,
   type WorldBossBattleOutcome,
@@ -8,18 +13,18 @@ import {
   type WorldBossLiveHud,
 } from '../../data/playerLoopContract';
 import { STAR_GUARDIAN_MAP } from '../../data/starGuardians';
-import { WorldBossCanvasRenderer } from '../../engine/combat/worldBossRenderer';
+import { guardianPortraitAsset, propSpriteAsset } from '../../data/towerEcology';
+import { setBattleActive } from '../../engine/combat/battleActivity';
+import { readLifetime } from '../../engine/natalCraft/lifetime/core';
 import { readArtifactAggregateBonuses } from '../../engine/reincarnationArtifactEngine';
 import { makeWorldBossSetup } from '../../engine/towerFusion';
-import { BATTLE_HZ } from '../../engine/towerInk/moves';
+import { queueInput } from '../../engine/towerInk';
 import type { ArenaInput } from '../../engine/towerInk/types';
 import {
   createWorldBossArena,
   finalizeWorldBossOutcome,
   readWorldBossLiveHud,
-  readWorldBossRenderSnapshot,
   stepWorldBossArena,
-  worldBossPoint,
   type WorldBossArena,
 } from '../../engine/towerInk/worldBossArena';
 import {
@@ -29,13 +34,26 @@ import {
   worldBossTicketCap,
 } from '../../engine/worldBossMetaEngine';
 import { useWorldStore } from '../../store/worldStore';
+import { formatNumber } from '../../utils/format';
+import { getPowerMode, PaintCadence, subscribePower } from '../../utils/powerProfile';
 import { SceneFrame } from '../layout/SceneUi';
+import { InkDialog } from '../modals/InkDialog';
+import { press } from '../towerControls/ControlDeck';
+import { ArenaClock } from '../towerInk/clock';
+import { DuelControls } from '../towerInk/DuelControls';
+import { bindHands } from '../towerInk/hands';
+import { InkMotion } from '../towerInk/motion';
+import { createPainter } from '../towerInk/paint';
+import { readout, reflect } from '../towerInk/readout';
+import { BattleScore } from '../towerInk/score';
+import '../towerInk/duel.css';
 import { WorldBossHall, type WorldBossShopItemView } from './WorldBossHall';
 import { WorldBossHud } from './WorldBossHud';
 import { WorldBossReport } from './WorldBossReport';
 import './worldBoss.css';
 
 interface ActiveBattle {
+  id: number;
   bossId: WorldBossId;
   mode: WorldBossBattleMode;
   arena: WorldBossArena;
@@ -51,28 +69,397 @@ interface ReportReceipt {
 }
 
 /**
- * 镇世碑 · 世界 BOSS 完整可玩场景（Round 2 合拢连线）
- * - 串联 Codex A 局外经济/3日蓄积/商店、Codex B 120Hz 实时割草战斗引擎与 Antigravity 水墨 UI/Canvas 渲染器。
+ * 镇世碑 · 世界 BOSS 实战画卷（统一复用 towerInk 主战场渲染器、护道人小队、摇杆/神通控制坞与音效）
  */
-export function WorldBossStage({ onBack }: { onBack?: () => void }) {
+function WorldBossInkBattle({
+  battle,
+  visualRank,
+  shakeEnabled,
+  onSettle,
+  onRetreat,
+}: {
+  battle: ActiveBattle;
+  visualRank: number;
+  shakeEnabled: boolean;
+  onSettle: (outcome: WorldBossBattleOutcome) => void;
+  onRetreat: () => void;
+}) {
+  useInkScene('battle');
+  const hostRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stickRef = useRef<HTMLButtonElement>(null);
+  const pauseBtnRef = useRef<HTMLButtonElement>(null);
+  const painterRef = useRef<ReturnType<typeof createPainter> | null>(null);
+  const commandRef = useRef<(input: ArenaInput) => void>(() => {});
+  const pauseRef = useRef<() => void>(() => {});
+  const wakeRef = useRef<() => void>(() => {});
+  const pausedRef = useRef(false);
+  const callbacksRef = useRef({ visualRank, shakeEnabled, onSettle, onRetreat });
+  useLayoutEffect(() => {
+    callbacksRef.current = { visualRank, shakeEnabled, onSettle, onRetreat };
+  });
+
+  const [paused, setPaused] = useState(false);
+  const [liveHud, setLiveHud] = useState<WorldBossLiveHud>(() => readWorldBossLiveHud(battle.arena));
+  const [duelHud, setDuelHud] = useState(() => readout(battle.arena));
+  useLayoutEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
+
+  useLayoutEffect(() => {
+    const stage = hostRef.current!;
+    const field = canvasRef.current!;
+    const thumb = stickRef.current!;
+    const brush = (painterRef.current ??= createPainter(field));
+    const arena = battle.arena;
+    const ink = new InkMotion(arena);
+    const timer = new ArenaClock();
+    const cadence = new PaintCadence();
+    const score = new BattleScore();
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const token = {};
+    setBattleActive(token, true);
+
+    let finished = false;
+    let blurred = !document.hasFocus();
+    let frame: number | null = null;
+    let alpha = 0;
+    let lastHudTick = -1;
+    let lastBarsBroken = arena.raid.barsBroken;
+    let dialogObserver: MutationObserver | undefined;
+
+    setPaused(false);
+    setLiveHud(readWorldBossLiveHud(arena));
+    setDuelHud(readout(arena));
+
+    function blocked() {
+      return finished || pausedRef.current || document.hidden || blurred || !!document.querySelector('dialog[open]');
+    }
+
+    function paint() {
+      if (document.hidden) return;
+      brush.draw(
+        arena,
+        motion.matches,
+        ink,
+        alpha,
+        getPowerMode(),
+        callbacksRef.current.visualRank,
+        callbacksRef.current.shakeEnabled,
+      );
+      reflect(stage, arena);
+    }
+
+    function send(input: ArenaInput) {
+      if (blocked() && !(input.type === 'move' && !input.x && !input.y)) return;
+      if (input.type === 'mode') hands.release();
+      if ((input.type === 'guard' || input.type === 'dash') && arena.mode === 'auto') {
+        queueInput(arena, { type: 'mode', mode: 'manual' });
+      }
+      queueInput(arena, input);
+    }
+
+    function halt() {
+      if (blocked()) return;
+      pausedRef.current = true;
+      freeze();
+      setPaused(true);
+    }
+
+    const hands = bindHands(field, thumb, {
+      blocked,
+      send,
+      pause: halt,
+      getCamera: () => brush.getCamera(),
+    });
+    commandRef.current = send;
+    pauseRef.current = halt;
+
+    function freeze() {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      hands.release();
+      timer.freeze();
+      cadence.reset();
+    }
+
+    function schedule(inspectModal = true) {
+      if (frame !== null || document.hidden || blurred || finished || pausedRef.current) return;
+      if (inspectModal) {
+        const modal = document.querySelector('dialog[open]');
+        dialogObserver?.disconnect();
+        if (modal) {
+          dialogObserver ??= new MutationObserver(() => schedule());
+          dialogObserver.observe(modal, { attributes: true, attributeFilter: ['open'] });
+          return;
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    }
+
+    function onBlur() {
+      blurred = true;
+      freeze();
+    }
+    function onFocus() {
+      blurred = false;
+      timer.freeze();
+      schedule();
+    }
+    function onVisibility() {
+      freeze();
+      if (!document.hidden) {
+        resize();
+        schedule();
+      }
+    }
+
+    wakeRef.current = () => {
+      if (blocked()) freeze();
+      else schedule();
+    };
+
+    function tick(now: number) {
+      frame = null;
+      if (finished) return;
+      if (blocked()) {
+        freeze();
+        schedule();
+        return;
+      }
+      const sample = timer.sample(now, 1);
+      alpha = sample.alpha;
+      const prevMode = arena.mode;
+      const prevHold = arena.hold;
+
+      for (let i = 0; i < sample.ticks && arena.status === 'running'; i++) {
+        stepWorldBossArena(arena);
+        ink.observe(arena);
+        score.listen(arena);
+      }
+
+      if (arena.raid.barsBroken > lastBarsBroken) {
+        lastBarsBroken = arena.raid.barsBroken;
+        inkSynth.playChime(Math.min(5, 2 + (lastBarsBroken % 4)));
+      }
+
+      const terminal = arena.status !== 'running';
+      if (sample.draw || terminal) {
+        if (terminal || cadence.due(now)) paint();
+        const modeChanged = prevMode !== arena.mode || prevHold !== arena.hold;
+        if (terminal || modeChanged || lastHudTick < 0 || arena.tick - lastHudTick >= 6) {
+          const nextWbHud = readWorldBossLiveHud(arena);
+          const nextDuelHud = readout(arena);
+          if (terminal || modeChanged) {
+            flushSync(() => {
+              setLiveHud(nextWbHud);
+              setDuelHud(nextDuelHud);
+            });
+          } else {
+            setLiveHud(nextWbHud);
+            setDuelHud(nextDuelHud);
+          }
+          lastHudTick = arena.tick;
+        }
+      }
+
+      if (terminal) {
+        finished = true;
+        hands.release();
+        if (arena.status === 'win') inkSynth.playBreakthrough();
+        callbacksRef.current.onSettle(finalizeWorldBossOutcome(arena));
+        return;
+      }
+
+      schedule(false);
+    }
+
+    function resize() {
+      if (document.hidden) return;
+      brush.resize();
+      paint();
+    }
+
+    const observer = new ResizeObserver(resize);
+    observer.observe(field);
+    resize();
+    const repaint = () => {
+      cadence.reset();
+      resize();
+    };
+    const unsubscribe = subscribePower(repaint);
+    motion.addEventListener('change', repaint);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    schedule();
+
+    return () => {
+      finished = true;
+      setBattleActive(token, false);
+      if (frame !== null) cancelAnimationFrame(frame);
+      wakeRef.current = () => {};
+      unsubscribe();
+      hands.destroy();
+      dialogObserver?.disconnect();
+      observer.disconnect();
+      motion.removeEventListener('change', repaint);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [battle.id]);
+
+  useLayoutEffect(() => wakeRef.current(), [paused]);
+
+  const spec = WORLD_BOSS_MAP[battle.bossId];
+  const controlMode: 'auto' | 'manual' = duelHud.auto ? 'auto' : 'manual';
+  const hpPct = Math.max(0, Math.min(1, duelHud.hp / Math.max(1, battle.arena.setup.player.hp)));
+  const bluePct = duelHud.blueShieldMax > 0 ? Math.max(0, Math.min(1, duelHud.blueShield / duelHud.blueShieldMax)) : 0;
+
+  return (
+    <div
+      ref={hostRef}
+      className="ti-stage wb-live-stage ink-enter"
+      data-ink-duel=""
+      data-world-boss-stage="true"
+      data-paused={paused}
+      data-stopped={false}
+      data-enemy={spec.name}
+      data-form={battle.arena.setup.form}
+      data-stance={battle.arena.setup.stance}
+    >
+      <div className="ti-paper">
+        <canvas
+          ref={canvasRef}
+          data-ink="canvas"
+          tabIndex={0}
+          aria-label={`镇世碑世界 BOSS 实战：${spec.name}。左下摇杆移步，右侧释放极闪、化解、战技与老祖神通。`}
+        />
+
+        {/* 顶部悬浮式紧凑世界 BOSS 战况 HUD + 自身气血条 */}
+        <div className="wb-overlay-top">
+          <WorldBossHud
+            hud={liveHud}
+            controlMode={controlMode}
+            compactOverlay
+            onToggleControlMode={() => commandRef.current({ type: 'mode', mode: duelHud.auto ? 'manual' : 'auto' })}
+            onRetreat={() => {
+              pauseBtnRef.current?.focus({ preventScroll: true });
+              pauseRef.current();
+            }}
+          />
+
+          <div className="wb-self-strip" aria-label="自身气血与暂停">
+            <div className="wb-self-vital">
+              <div className="wb-self-vital-head num-tabular">
+                <strong>自身</strong>
+                <span>
+                  {formatNumber(Math.ceil(duelHud.hp))}
+                  {duelHud.blueShieldMax > 0 && <em className="ti-blue-num"> 盾 {formatNumber(duelHud.blueShield)}</em>}
+                </span>
+              </div>
+              <div className="wb-self-bars">
+                <span className="wb-self-hp">
+                  <i style={{ transform: `scaleX(${hpPct})` }} />
+                </span>
+                {duelHud.blueShieldMax > 0 && (
+                  <span className="wb-self-shield">
+                    <i style={{ transform: `scaleX(${bluePct})` }} />
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <button
+              ref={pauseBtnRef}
+              type="button"
+              className="wb-pause-seal"
+              data-ink="pause"
+              aria-label="暂停讨伐"
+              {...press(() => {
+                pauseBtnRef.current?.focus({ preventScroll: true });
+                pauseRef.current();
+              })}
+            >
+              <Pause size={15} fill="currentColor" strokeWidth={1.6} />
+            </button>
+          </div>
+        </div>
+
+        {/* 右侧护道人小队实时气血/怒气条（复用锁妖塔主战 HUD） */}
+        {duelHud.guardians.length > 0 && (
+          <div className="ti-squad-bar wb-squad-bar" aria-label="护道人战阵状态">
+            {duelHud.guardians.map((g) => (
+              <span key={g.id} className={`ti-guardian-pill ${!g.alive ? 'is-down' : ''}`} style={{ borderColor: g.color }}>
+                <img
+                  src={g.alive ? guardianPortraitAsset(g.id, g.awakened) : propSpriteAsset('star_lantern')}
+                  className="ti-gp-avatar"
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                />
+                <span className="ti-gp-meta">
+                  <em>{g.name}{!g.alive ? ' · 灯' : ''}</em>
+                  <span className="ti-gp-bars">
+                    <i className="is-hp" style={{ transform: `scaleX(${Math.max(0, Math.min(1, g.hp / g.maxHp))})` }} />
+                    <i className="is-en" style={{ transform: `scaleX(${Math.max(0, Math.min(1, g.energy / 100))})` }} />
+                  </span>
+                </span>
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* 底部全套主战操控坞：触屏摇杆 + 极闪/化解/战技/神通 + 集火/星移/兵形切换 */}
+        <DuelControls
+          hud={duelHud}
+          stick={stickRef}
+          stopped={paused}
+          send={(input) => commandRef.current(input)}
+        />
+      </div>
+
+      {paused && (
+        <InkDialog title="暂歇讨伐" eyebrow={`${spec.name} · ${battle.mode === 'daily_raid' ? '日常割草讨伐' : '真身斩杀'}`} onClose={() => setPaused(false)}>
+          <div className="ti-rest">
+            <p>左下摇杆可随时手操接管，右侧施放极闪、化解、战技与老祖神通，或保持「托管」自动追机制破盾。</p>
+            <p>若现在撤出讨伐，本场未结算战果将不计入纪录。</p>
+            <div>
+              <button type="button" className="ink-action" onClick={onRetreat}>撤回总殿</button>
+              <button type="button" className="ink-primary" onClick={() => setPaused(false)}>继续讨伐</button>
+            </div>
+          </div>
+        </InkDialog>
+      )}
+    </div>
+  );
+}
+
+/**
+ * 镇世碑 · 世界 BOSS 完整可玩场景
+ */
+export function WorldBossStage({ onBack: _onBack }: { onBack?: () => void }) {
   const state = useWorldStore();
   const [selectedBossId, setSelectedBossId] = useState<WorldBossId | undefined>(undefined);
   const [battle, setBattle] = useState<ActiveBattle | null>(null);
-  const [liveHud, setLiveHud] = useState<WorldBossLiveHud | null>(null);
-  const [controlMode, setControlMode] = useState<'auto' | 'manual'>('auto');
   const [report, setReport] = useState<ReportReceipt | null>(null);
-
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const rendererRef = useRef<WorldBossCanvasRenderer | null>(null);
-  const arenaRef = useRef<WorldBossArena | null>(null);
-  const inputQueueRef = useRef<ArenaInput[]>([]);
-  const keysRef = useRef<Set<string>>(new Set());
   const settledRef = useRef(false);
+  const seqRef = useRef(1);
 
   const now = Date.now();
   const worldBoss = useMemo(() => readWorldBossState(state, now), [state, now]);
   const bonuses = useMemo(() => readArtifactAggregateBonuses(state), [state]);
   const ticketCap = worldBossTicketCap(state);
+
+  const weaponStars = useMemo(() => {
+    const bag = state.relicLifetime ? readLifetime(state) : null;
+    const oid = bag?.slots.weapon;
+    const item = oid ? bag?.items.find((o) => o.id === oid) : undefined;
+    if (item) return item.stars;
+    const sp = state.equippedBySlot.weapon;
+    return sp ? (state.relicStars[sp] ?? 1) : 1;
+  }, [state]);
 
   const nextTicketInSec = useMemo(() => {
     if (worldBoss.tickets >= ticketCap) return 0;
@@ -86,12 +473,15 @@ export function WorldBossStage({ onBack }: { onBack?: () => void }) {
     state.syncWorldBossTickets();
   }, []);
 
-  // 将 Codex A 真实商品表映射到 WorldBossHall 商店视图（保持 ID 与 canBuyWorldBossShopItem 100% 同步）
   const shopItems = useMemo<readonly WorldBossShopItemView[]>(() => {
     return WORLD_BOSS_SHOP_ITEMS.filter((item) => {
-      if (item.id === 'rebirth_seal' || item.id === 'star_tokens' || item.id === 'star_jade' ||
-        item.id === 'gu_essence' || item.id === 'aperture_mat') return true;
-      // 碎片项仅展示已解锁对应池且未满转的大能，防止列表过长
+      if (
+        item.id === 'rebirth_seal' ||
+        item.id === 'star_tokens' ||
+        item.id === 'star_jade' ||
+        item.id === 'gu_essence' ||
+        item.id === 'aperture_mat'
+      ) return true;
       return canBuyWorldBossShopItem({ ...state, worldBoss: { ...worldBoss, crystals: 9999 } }, item);
     }).map((item) => {
       const bought = worldBoss.shopPurchases?.[item.id] ?? 0;
@@ -126,7 +516,9 @@ export function WorldBossStage({ onBack }: { onBack?: () => void }) {
         tag,
         costCrystals: item.cost,
         desc,
-        limitLabel: available ? (item.fragments ? `已集 ${bought % item.fragments}/${item.fragments}` : '本世可兑') : '当前阶段未开放',
+        limitLabel: available
+          ? (item.fragments ? `已集 ${bought % item.fragments}/${item.fragments}` : '本世可兑')
+          : '当前阶段未开放',
         maxPurchases: available ? undefined : bought,
         purchasedCount: bought,
         highlight,
@@ -139,14 +531,26 @@ export function WorldBossStage({ onBack }: { onBack?: () => void }) {
     const setup = makeWorldBossSetup(liveState, bossId, mode);
     const weekSeed = Math.floor(Date.now() / (7 * 24 * 3600 * 1000)) + liveState.saveEpoch;
     const arena = createWorldBossArena(setup, weekSeed);
-    arenaRef.current = arena;
     settledRef.current = false;
-    inputQueueRef.current = [];
-    keysRef.current.clear();
-    setControlMode('auto');
     setReport(null);
-    setLiveHud(readWorldBossLiveHud(arena));
-    setBattle({ bossId, mode, arena });
+    setBattle({ id: ++seqRef.current, bossId, mode, arena });
+  }, []);
+
+  const handleSettle = useCallback((outcome: WorldBossBattleOutcome) => {
+    if (settledRef.current) return;
+    settledRef.current = true;
+    const receipt = useWorldStore.getState().settleWorldBossBattle(outcome);
+    setBattle(null);
+    setReport({
+      outcome,
+      previousBestBars:
+        receipt?.previousBestBars ??
+        (useWorldStore.getState().worldBoss?.records[outcome.bossId]?.bestBarsBroken ?? 0),
+      crystalsEarned: receipt?.crystalsEarned ?? 0,
+      milestonesUnlocked: receipt?.milestonesUnlocked ?? [],
+      firstKillSealLit: receipt?.firstKillSealLit ?? false,
+      isSweep: false,
+    });
   }, []);
 
   const handleSweep = useCallback((bossId: WorldBossId) => {
@@ -174,246 +578,35 @@ export function WorldBossStage({ onBack }: { onBack?: () => void }) {
     });
   }, []);
 
-  const toggleControlMode = useCallback(() => {
-    setControlMode((prev) => {
-      const next = prev === 'auto' ? 'manual' : 'auto';
-      inputQueueRef.current.push({ type: 'mode', mode: next });
-      return next;
-    });
-  }, []);
-
-  // 键盘手操接入（WASD / 方向键移动、Space 闪避、E 大招）
-  useEffect(() => {
-    if (!battle) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      const k = e.key.toLowerCase();
-      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
-        e.preventDefault();
-        keysRef.current.add(k);
-        setControlMode('manual');
-      } else if (k === ' ') {
-        e.preventDefault();
-        inputQueueRef.current.push({ type: 'dash' });
-        setControlMode('manual');
-      } else if (k === 'e') {
-        e.preventDefault();
-        inputQueueRef.current.push({ type: 'art' });
-        setControlMode('manual');
-      } else if (k === 'q') {
-        e.preventDefault();
-        inputQueueRef.current.push({ type: 'q' });
-        setControlMode('manual');
-      } else if (k === 'r') {
-        e.preventDefault();
-        inputQueueRef.current.push({ type: 'starShift' });
-        setControlMode('manual');
-      }
-    };
-    const onKeyUp = (e: KeyboardEvent) => {
-      const k = e.key.toLowerCase();
-      if (keysRef.current.delete(k) && keysRef.current.size === 0) {
-        inputQueueRef.current.push({ type: 'move', x: 0, y: 0 });
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-    };
-  }, [battle]);
-
-  // 120Hz 实时战斗推进 + 60 FPS 水墨 Canvas 渲染循环
-  useEffect(() => {
-    if (!battle) return;
-    const arena = battle.arena;
-    if (!rendererRef.current) rendererRef.current = new WorldBossCanvasRenderer();
-    rendererRef.current.reset();
-
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    let rafId = 0;
-    let lastMs = performance.now();
-    let accSec = 0;
-    let hudTick = 0;
-    const stepSec = 1 / BATTLE_HZ;
-
-    const frameLoop = (nowMs: number) => {
-      const dtSec = Math.min(0.05, Math.max(0, (nowMs - lastMs) / 1000));
-      lastMs = nowMs;
-      accSec += dtSec;
-
-      // 连续按键转平滑位移目标
-      const keys = keysRef.current;
-      let mx = 0;
-      let my = 0;
-      if (keys.has('w') || keys.has('arrowup')) my -= 1;
-      if (keys.has('s') || keys.has('arrowdown')) my += 1;
-      if (keys.has('a') || keys.has('arrowleft')) mx -= 1;
-      if (keys.has('d') || keys.has('arrowright')) mx += 1;
-      if (mx !== 0 || my !== 0) {
-        const len = Math.hypot(mx, my) || 1;
-        inputQueueRef.current.push({
-          type: 'move',
-          x: mx / len,
-          y: my / len,
-        });
-      }
-
-      let steps = 0;
-      while (accSec >= stepSec && steps < 6 && arena.status === 'running') {
-        const batch = inputQueueRef.current.length > 0 ? inputQueueRef.current.splice(0) : undefined;
-        stepWorldBossArena(arena, batch);
-        accSec -= stepSec;
-        steps++;
-      }
-
-      const snap = readWorldBossRenderSnapshot(arena);
-      const canvas = canvasRef.current;
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          const camX = (snap.player.x * 0.62 + snap.boss.x * 0.38);
-          const camY = (snap.player.y * 0.62 + snap.boss.y * 0.38);
-          rendererRef.current?.render(ctx, canvas.width, canvas.height, {
-            worldWidth: snap.worldWidth,
-            worldHeight: snap.worldHeight,
-            camera: { x: camX, y: camY, zoom: 0.56 },
-            nowSec: snap.nowSec,
-            reducedMotion,
-            mode: snap.mode,
-            mechanic: snap.mechanic,
-            boss: {
-              id: snap.boss.id,
-              x: snap.boss.x,
-              y: snap.boss.y,
-              radius: snap.boss.radius,
-              hpRatio: snap.boss.hpRatio,
-              phase: snap.boss.phase,
-              hitFlash: snap.boss.hitFlash,
-              shieldActive: snap.boss.shieldActive,
-              shieldRatio: snap.boss.shieldRatio,
-              vulnerableSec: snap.boss.vulnerableSec,
-              nirvanaCastRatio: snap.boss.nirvanaCastRatio,
-              enraged: snap.boss.enraged,
-            },
-            player: {
-              x: snap.player.x,
-              y: snap.player.y,
-              radius: Math.max(12, snap.player.radius),
-              frenzyStacks: snap.player.frenzyStacks,
-              frenzyMax: snap.player.frenzyMax,
-            },
-            mobs: snap.mobs,
-            guardians: snap.guardians,
-            tethers: snap.tethers,
-            pillars: snap.pillars,
-            curseFlames: snap.curseFlames,
-            orbs: snap.orbs,
-            starCore: snap.starCore ?? null,
-            dangerZones: snap.dangerZones,
-            enemyBullets: snap.enemyBullets,
-            pulses: snap.pulses,
-          });
-        }
-      }
-
-      hudTick++;
-      if (hudTick % 4 === 0 || arena.status !== 'running') {
-        setLiveHud(snap.hud);
-      }
-
-      if (arena.status !== 'running') {
-        if (!settledRef.current) {
-          settledRef.current = true;
-          const outcome = finalizeWorldBossOutcome(arena);
-          const receipt = useWorldStore.getState().settleWorldBossBattle(outcome);
-          setBattle(null);
-          setReport({
-            outcome,
-            previousBestBars:
-              receipt?.previousBestBars ??
-              (useWorldStore.getState().worldBoss?.records[outcome.bossId]?.bestBarsBroken ?? 0),
-            crystalsEarned: receipt?.crystalsEarned ?? 0,
-            milestonesUnlocked: receipt?.milestonesUnlocked ?? [],
-            firstKillSealLit: receipt?.firstKillSealLit ?? false,
-            isSweep: false,
-          });
-        }
-        return;
-      }
-
-      rafId = window.requestAnimationFrame(frameLoop);
-    };
-
-    rafId = window.requestAnimationFrame(frameLoop);
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [battle]);
-
-  function handleCanvasPointer(e: React.PointerEvent<HTMLCanvasElement>) {
-    const arena = arenaRef.current;
-    const canvas = canvasRef.current;
-    if (!arena || !canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
-    const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
-    const snap = readWorldBossRenderSnapshot(arena);
-    const camX = snap.player.x * 0.62 + snap.boss.x * 0.38;
-    const camY = snap.player.y * 0.62 + snap.boss.y * 0.38;
-    const worldPxX = camX + (nx * canvas.width - canvas.width * 0.5) / 0.56;
-    const worldPxY = camY + (ny * canvas.height - canvas.height * 0.5) / 0.56;
-    setControlMode('manual');
-    const pt = worldBossPoint(worldPxX, worldPxY);
-    inputQueueRef.current.push({ type: 'point', x: pt.x, y: pt.y });
-  }
+  const activeBossTitle = battle
+    ? `${WORLD_BOSS_MAP[battle.bossId].name} · ${battle.mode === 'daily_raid' ? '割草讨伐' : '真身斩杀'}`
+    : '镇世碑 · 世界 BOSS';
 
   return (
-    <SceneFrame variant="combat" title="镇世碑 · 世界 BOSS" status={
-      <span className="ink-tag ink-tag-gold num-tabular">
-        令 {worldBoss.tickets}/{ticketCap} · 晶 {worldBoss.crystals}
-      </span>
-    }>
-      <div className="wb-stage-shell" data-local-scroll style={{ padding: '8px 12px 24px', overflowY: 'auto', flex: 1 }}>
-        {battle && liveHud ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 960, margin: '0 auto' }}>
-            <WorldBossHud
-              hud={liveHud}
-              controlMode={controlMode}
-              onToggleControlMode={toggleControlMode}
-              onRetreat={() => {
-                settledRef.current = true;
-                arenaRef.current = null;
-                setBattle(null);
-                setLiveHud(null);
-              }}
-            />
-            <canvas
-              ref={canvasRef}
-              width={800}
-              height={480}
-              onPointerDown={handleCanvasPointer}
-              style={{
-                width: '100%',
-                height: 'auto',
-                display: 'block',
-                borderRadius: 12,
-                border: '1.5px solid rgba(240, 190, 82, 0.45)',
-                background: '#120d0a',
-                touchAction: 'none',
-                cursor: 'crosshair',
-              }}
-              aria-label="世界 BOSS 实时水墨战场"
-            />
-            <p style={{ margin: 0, textAlign: 'center', fontSize: 12, color: '#d6c5a8' }}>
-              全托管自动清怪破机制；随时按 WASD / 点击地面接管走位，Space 闪避，E 放大招。
-            </p>
-          </div>
-        ) : (
+    <SceneFrame
+      variant="combat"
+      title={activeBossTitle}
+      status={
+        <span className="ink-tag ink-tag-gold num-tabular">
+          令 {worldBoss.tickets}/{ticketCap} · 晶 {worldBoss.crystals}
+        </span>
+      }
+    >
+      {battle ? (
+        <div className="wb-battle-fullscreen">
+          <WorldBossInkBattle
+            battle={battle}
+            visualRank={weaponStars}
+            shakeEnabled={state.screenShakeEnabled}
+            onSettle={handleSettle}
+            onRetreat={() => {
+              settledRef.current = true;
+              setBattle(null);
+            }}
+          />
+        </div>
+      ) : (
+        <div className="wb-stage-shell" data-local-scroll>
           <WorldBossHall
             worldBoss={worldBoss}
             bestTowerStage={state.bestTowerWave}
@@ -426,28 +619,27 @@ export function WorldBossStage({ onBack }: { onBack?: () => void }) {
             onSweep={handleSweep}
             onStartTrueKill={(id) => startBattle(id, 'true_kill')}
             onBuyShopItem={(itemId) => state.buyWorldBossShopItem(itemId)}
-            onClose={onBack}
           />
-        )}
+        </div>
+      )}
 
-        {report && (
-          <WorldBossReport
-            outcome={report.outcome}
-            previousBestBars={report.previousBestBars}
-            crystalsEarned={report.crystalsEarned}
-            milestonesUnlocked={report.milestonesUnlocked}
-            firstKillSealLit={report.firstKillSealLit}
-            isSweep={report.isSweep}
-            remainingTickets={worldBoss.tickets}
-            onRetry={() => {
-              const { bossId, mode } = report.outcome;
-              setReport(null);
-              startBattle(bossId, mode);
-            }}
-            onReturnHome={() => setReport(null)}
-          />
-        )}
-      </div>
+      {report && (
+        <WorldBossReport
+          outcome={report.outcome}
+          previousBestBars={report.previousBestBars}
+          crystalsEarned={report.crystalsEarned}
+          milestonesUnlocked={report.milestonesUnlocked}
+          firstKillSealLit={report.firstKillSealLit}
+          isSweep={report.isSweep}
+          remainingTickets={worldBoss.tickets}
+          onRetry={() => {
+            const { bossId, mode } = report.outcome;
+            setReport(null);
+            startBattle(bossId, mode);
+          }}
+          onReturnHome={() => setReport(null)}
+        />
+      )}
     </SceneFrame>
   );
 }

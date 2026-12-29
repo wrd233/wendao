@@ -4,6 +4,7 @@ import { StarChart, BRANCH_STYLE } from '../visuals/StarChart';
 import { StarCallAltar } from './star/StarCallAltar';
 import { StarGuardianRoster } from './star/StarGuardianRoster';
 import { StarReflectionHall } from './star/StarReflectionHall';
+import { consumeStarHallTab } from './star/starTabIntent';
 import { readStarGuardians, starPoolUnlocked } from '../../engine/starGuardians/engine';
 import { GUARDIAN_RANKS, MAX_GUARDIAN_RANK, STAR_GUARDIAN_MAP, type GuardianId } from '../../data/starGuardians';
 import { LevelSinkSheet } from '../layout/RetreatActions';
@@ -97,11 +98,36 @@ function SkySession() {
   const { sheet, guide, openSheet, closeSheet, navigateTo, followGuide, dismissGuide } = useSceneUi();
   const [selectedView, setView] = useViewSelection<StarView>('star-view', 'path');
   const [selected, select] = useViewSelection('sky-selection', '');
-  const [hallTab, setHallTab] = useState<StarHallTab>('chart');
+  const sg = readStarGuardians(state);
+  const [hallTab, setHallTab] = useState<StarHallTab>(() => {
+    const requested = consumeStarHallTab();
+    if (requested) return requested;
+    // 600 关开启请星台后，若尚无护道人或手里握着 10 连，直接默认落在「请星」抽卡台，不再藏在星盘天赋后面
+    if (
+      starPoolUnlocked(state, 'standard') &&
+      (Object.keys(sg.owned).length === 0 || state.immortalSeekTokens >= 10)
+    ) {
+      return 'call';
+    }
+    return 'chart';
+  });
   const [focusGuardian, setFocusGuardian] = useState<GuardianId | null>(null);
   const [reading, setReading] = useState<Reading | null>(null);
-  const sg = readStarGuardians(state);
-  const callReady = starPoolUnlocked(state, 'standard') && (!sg.starterGiftClaimed || state.immortalSeekTokens >= 1 || sg.materials.factionTickets >= 1 || sg.materials.starJade >= 1);
+  useEffect(() => {
+    const requested = consumeStarHallTab();
+    if (requested) setHallTab(requested);
+  });
+  const firstTenGiftReady =
+    state.grandTowerScale === 600 &&
+    !state.starterGuardianPicked &&
+    (state.realmIndex >= 1 || state.bestTowerWave >= 10);
+  const callReady =
+    starPoolUnlocked(state, 'standard') &&
+    (firstTenGiftReady ||
+      (state.grandTowerScale !== 600 && !sg.starterGiftClaimed) ||
+      state.immortalSeekTokens >= 1 ||
+      sg.materials.factionTickets >= 1 ||
+      sg.materials.starJade >= 1);
   const rosterReady = Object.values(sg.owned).some((o) => {
     if (!o || o.rank >= MAX_GUARDIAN_RANK) return false;
     const cfg = STAR_GUARDIAN_MAP[o.id];
@@ -290,10 +316,9 @@ function SkySession() {
   const statusBar = (
     <>
       <span className="talent-points-pill num-tabular"
-        title={idle.remaining > 0 ? `观星每 ${idle.interval / 60} 分钟得 1 点，还可得 ${idle.remaining} 点` : '观星已满，继续积攒星辉'}>
-        <Sparkles size={15} aria-hidden="true" />
+        title={idle.remaining > 0 ? `观星每 ${idle.interval / 60} 分钟得 1 点，还可得 ${idle.remaining} 点（${wait < 60 ? wait + ' 秒' : Math.ceil(wait / 60) + ' 分'}后 +1）` : '观星已满，继续积攒星辉'}>
+        <Sparkles size={14} aria-hidden="true" />
         悟道点 <RichRuleText tone="number">{state.talentPoints}</RichRuleText>
-        <small>{idle.remaining > 0 ? `${wait < 60 ? wait + ' 秒' : Math.ceil(wait / 60) + ' 分'}后 +1` : '观星已满'}</small>
       </span>
       <span className="sky-spirit num-tabular">神识 <RichRuleText tone="number">{formatNumber(state.spirit)}</RichRuleText></span>
       {pendingPicks > 0 && (
@@ -348,7 +373,7 @@ function SkySession() {
   );
 
   return (
-    <SceneFrame variant="talents" title="星道 · 问道星盘" status={statusBar} tools={hallTab === 'chart' ? toolsBar : undefined}>
+    <SceneFrame variant="talents" title="问道星盘" status={statusBar} tools={hallTab === 'chart' ? toolsBar : undefined}>
       <div className="star-hall-shell">
         <nav className="star-top-tabs" role="tablist" aria-label="星道模块切换">
           <button type="button" role="tab" style={{ position: 'relative' }} className="star-top-tab" data-star-tab="chart" aria-selected={hallTab === 'chart'} onClick={() => setHallTab('chart')}>

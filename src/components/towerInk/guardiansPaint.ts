@@ -204,11 +204,13 @@ export function paintObstaclesAndPickups(view: View, c: Pen, s: ArenaState, time
   }
 }
 
-/** Layer 2b: 外圈墨涡刷怪传送圈预警（提前 0.7 秒看清即将落地的妖兽分布） */
+/** Layer 2b: 外圈墨涡刷怪传送圈预警（提前 0.7 秒看清即将落地的妖兽分布，适配 24~36 只割草波次性能） */
 export function paintPortalSpawns(view: View, c: Pen, s: ArenaState, time: number) {
   if (!s.setup.ecologyV2) return
+  let drawn = 0
   for (const e of s.enemies) {
     if (e.hp <= 0 || e.spawnTick <= s.tick || e.spawnTick - s.tick > 96) continue
+    if (++drawn > 28) break
     const x = view.px(e), y = view.py(e)
     const left = (e.spawnTick - s.tick) / 96
     const cfg = e.archetype ? ENEMY_ARCHETYPES[e.archetype] : null
@@ -216,7 +218,7 @@ export function paintPortalSpawns(view: View, c: Pen, s: ArenaState, time: numbe
     const baseR = (e.role === '王' ? 42 : 18 * (e.visualScale ?? 1))
     c.save()
     c.translate(x, y)
-    const vortexImg = resolveVfxZone('spawn_vortex')
+    const vortexImg = drawn <= 16 ? resolveVfxZone('spawn_vortex') : null
     if (vortexImg) {
       drawCenteredSprite(c, vortexImg, 0, 0, baseR * 2.35 * (0.55 + 0.55 * left), {
         angle: time * 0.11 + e.id,
@@ -318,11 +320,14 @@ export function paintGuardians(view: View, c: Pen, s: ArenaState, time: number, 
       continue
     }
 
-    // 挡弹气墙可视圈（龙公 / 气海老祖）
-    if (g.blocksProjectiles) {
+    // 挡弹气墙可视圈（龙公 / 气海老祖 / 陆畏因前排顶阵护盾弧）
+    if (g.blocksProjectiles || g.role === 'tank') {
       const wallR = (g.id === 'long_gong' && g.engraveLevel >= 30 ? 2.1 : 1.45) * unitPx
       const ang = Math.atan2(g.facing.y, g.facing.x)
-      arc(c, 0, 0, wallR * 0.72, g.color + '88', 3, ang - 1.1, ang + 1.1)
+      arc(c, 0, 0, wallR * 0.72, g.color + '99', g.blocksProjectiles ? 3.2 : 2.2, ang - 1.15, ang + 1.15)
+      if (!quiet && g.blocksProjectiles) {
+        arc(c, 0, 0, wallR * 0.78, g.accent + '55', 1.4, ang - 0.9, ang + 0.9)
+      }
     }
 
     const awakened = g.rank >= 4 || g.guLevel > 0

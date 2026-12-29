@@ -16,6 +16,8 @@ import { DaoEmblemIcon } from '../visuals/GameIcons';
 import { RichRuleText } from '../glossary/RichRuleText';
 import { DaoClueRow } from '../modals/DaoClueRow';
 import { InkSheet } from '../modals/InkSheet';
+import { getRealmByIndex } from '../../data/realms';
+import { readDaoMasteryView } from './daoMasteryView';
 import { daoProofRoute } from './sceneRouting';
 import { useSceneUi, useViewSelection } from './SceneUi';
 import { daoSheetId, daoExamSheetId } from './SingularityEntry';
@@ -46,13 +48,17 @@ export function DaoLadderSheet({ id }: { id: SingularityId }) {
   const tracked = state.tracking === 'dao' && state.trackedDaoId === id;
   const definition = DAO_LADDER[id];
   const { followGuide, openSheet, navigateTo, closeSheet } = useSceneUi();
-  const { tier, system, ready, familiar, canExam } = daoTierStatus(state, id);
+  const { tier: rawStatusTier, system, ready, familiar, canExam } = daoTierStatus(state, id);
+  const mastery = readDaoMasteryView(state, id);
+  const tier = state.grandTowerScale === 600 ? mastery.effectiveTier : rawStatusTier;
   const next = Math.min(definition.maxTier, tier + 1) as DaoTargetTier;
   const [preview, setPreview] = useViewSelection<DaoTargetTier | null>(daoSheetId(id), null);
   const selected = preview ?? next;
   const detail = daoTierDetail(state, id, selected);
   const isNext = selected === tier + 1;
   const proven = selected <= tier;
+  const provenByNatural = proven && state.grandTowerScale === 600 && selected > mastery.examTier && selected <= mastery.cappedNaturalTier;
+  const realmNameNow = getRealmByIndex(state.realmIndex).name;
   const systemMet = state.unlockedSystems.includes(detail.system);
   const pending = detail.checklist.filter(({ met }) => !met);
   const seats = singularitySeats(state);
@@ -217,36 +223,74 @@ export function DaoLadderSheet({ id }: { id: SingularityId }) {
           </p>
         )}
 
+        {state.grandTowerScale === 600 && (
+          <section className="dao-natural-card" aria-label="日常修行自然积蓄">
+            <header className="dao-natural-head">
+              <strong>日常修行 · 自然破限</strong>
+              <small className="num-tabular">
+                {realmNameNow}自然上限 {mastery.realmCap}/{definition.maxTier} 阶（含跨 1 阶）
+              </small>
+            </header>
+            <div className="dao-natural-bar" role="progressbar" aria-label="自然修行经验" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(mastery.progress * 100)}>
+              <i style={{ width: `${Math.round(mastery.progress * 100)}%` }} />
+            </div>
+            <p className="dao-natural-meta num-tabular">
+              {mastery.cappedByRealm ? (
+                <>
+                  已累计修习经验 <strong>{formatNumber(mastery.exp)}</strong>，已触达{realmNameNow}跨阶天花板（{mastery.realmCap} 阶）；溢出经验完整暂存，突破下境立刻释放！
+                </>
+              ) : mastery.nextThreshold !== null ? (
+                <>
+                  日常修习经验 <strong>{formatNumber(mastery.exp)} / {formatNumber(mastery.nextThreshold)}</strong>（下重：{DAO_ORDINALS[Math.min(definition.maxTier, mastery.rawNaturalTier + 1)]}）
+                </>
+              ) : (
+                <>日常修习经验已至满阶圆满（{formatNumber(mastery.exp)}）</>
+              )}
+            </p>
+          </section>
+        )}
+
         <section className="dao-proof-card" aria-label={`第 ${selected} 阶条件`}>
           <header className="dao-proof-card-head">
-            <strong>证道条件 · {DAO_ORDINALS[selected]}</strong>
+            <strong>
+              {provenByNatural
+                ? `日常修行已修成 · ${DAO_ORDINALS[selected]}`
+                : `${state.grandTowerScale === 600 ? '证道捷径' : '证道条件'} · ${DAO_ORDINALS[selected]}`}
+            </strong>
             <small>
-              到{detail.minRealmName}可试
-              {detail.minRealmName !== detail.realmName && ` · 建议${detail.realmName}`}
+              {provenByNatural
+                ? '已通过日常实战积累达成，无需补做下方考官证道'
+                : <>到{detail.minRealmName}可试{detail.minRealmName !== detail.realmName && ` · 建议${detail.realmName}`}</>}
             </small>
           </header>
-          <ul className="dao-proof-list num-tabular">
-            {detail.checklist.map((proof) => (
-              <li key={proof.label} data-met={proof.met}>
-                <span>
-                  {proof.met ? '✓ ' : ''}
-                  <RichRuleText text={instruction(proof)} />
-                  {proof.progressLabel && <small>当前按{proof.progressLabel}计算</small>}
-                </span>
-                <RichRuleText tone={proof.met ? 'gain' : 'number'} text={count(proof)} />
-                {!proof.met && canVisit(proof) && (
-                  <button
-                    type="button"
-                    className="dao-proof-go"
-                    aria-label={`前往：${instruction(proof)}`}
-                    onClick={() => followGuide(daoProofRoute(state, id, proof))}
-                  >
-                    前往
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
+          {provenByNatural ? (
+            <p className="dao-natural-cleared-note">
+              此阶权限与破限上限均已生效；考官证道为高境提前跳阶的可选捷径，已自然修成后不再强制要求补齐。
+            </p>
+          ) : (
+            <ul className="dao-proof-list num-tabular">
+              {detail.checklist.map((proof) => (
+                <li key={proof.label} data-met={proof.met}>
+                  <span>
+                    {proof.met ? '✓ ' : ''}
+                    <RichRuleText text={instruction(proof)} />
+                    {proof.progressLabel && <small>当前按{proof.progressLabel}计算</small>}
+                  </span>
+                  <RichRuleText tone={proof.met ? 'gain' : 'number'} text={count(proof)} />
+                  {!proof.met && canVisit(proof) && (
+                    <button
+                      type="button"
+                      className="dao-proof-go"
+                      aria-label={`前往：${instruction(proof)}`}
+                      onClick={() => followGuide(daoProofRoute(state, id, proof))}
+                    >
+                      前往
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <div className="dao-ladder-tools">

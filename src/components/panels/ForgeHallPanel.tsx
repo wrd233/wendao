@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Flame, Hammer } from 'lucide-react';
 import { isStock, matrix } from '../../data/natalCraft/lifetimeGrowth/templates';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
+import { resolveUnifiedAsset } from '../../data/unifiedArtManifest';
 import { CURRENCY_LOOPS } from '../../engine/equipmentDisclosure';
 import { idleMinorRelics, relicDissolveEssence } from '../../engine/gearDepthEngine';
 import { sacrificeBarriers } from '../../engine/natalCraft/growth';
@@ -159,31 +160,22 @@ export function ForgeHallPanel() {
 
         <div className="workshop-body">
           <aside className="workshop-centerpiece" aria-label="暗金铸剑炉">
-            <svg className="workshop-furnace-svg" viewBox="0 0 160 160" aria-hidden="true">
-              <defs>
-                <radialGradient id="forge-glow" cx="50%" cy="55%" r="50%">
-                  <stop offset="0%" stopColor="#ffcf78" stopOpacity="0.85" />
-                  <stop offset="55%" stopColor="#c46b2b" stopOpacity="0.45" />
-                  <stop offset="100%" stopColor="#1b1410" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <circle cx="80" cy="86" r="64" fill="url(#forge-glow)" />
-              <path
-                d="M44 64 L116 64 L126 112 Q80 132 34 112 Z"
-                fill="#1f2328"
-                stroke="#d6b16a"
-                strokeWidth="2"
+            <div className="workshop-furnace-medallion" aria-hidden="true">
+              <img
+                src={resolveUnifiedAsset('building', 'bagua_furnace').src}
+                className="workshop-furnace-art"
+                alt=""
+                draggable={false}
               />
-              <ellipse cx="80" cy="64" rx="36" ry="10" fill="#2c241d" stroke="#e7c37c" strokeWidth="1.6" />
-              <path d="M62 60 Q80 28 98 60 Q80 50 62 60 Z" fill="#f3be62" fillOpacity="0.85" />
-              <path d="M52 118 L44 140 M108 118 L116 140 M80 124 L80 144" stroke="#b99352" strokeWidth="3.5" strokeLinecap="round" />
-            </svg>
-            <h3>寒山暗金炉</h3>
-            <p>
-              当前器魄 <strong className="num-tabular">{formatNumber(state.relicEssence ?? 0)}</strong> · 馆藏兵刃{' '}
-              <strong className="num-tabular">{book.items.length}</strong> 件
-            </p>
-            <p>熔炼闲置旧兵化为器魄，回藏剑阁助主兵升星破限。</p>
+            </div>
+            <div className="workshop-centerpiece-copy">
+              <h3>寒山暗金炉</h3>
+              <p>
+                当前器魄 <strong className="num-tabular">{formatNumber(state.relicEssence ?? 0)}</strong> · 馆藏兵刃{' '}
+                <strong className="num-tabular">{book.items.length}</strong> 件
+              </p>
+              <p>熔炼闲置旧兵化为器魄，回藏剑阁助主兵升星破限。</p>
+            </div>
           </aside>
 
           <section className="workshop-content" data-local-scroll aria-label={tab === 'dissolve' ? '炼魄台' : '铸兵台'}>
