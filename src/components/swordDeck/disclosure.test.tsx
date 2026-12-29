@@ -5,11 +5,11 @@ import { legalActions } from '../../engine/swordDeck';
 import { decide } from '../../engine/swordDeck/audit';
 import type { GameState } from '../../types/game';
 import { owner, packPage, readPage } from './checkpoint';
-import { artsLesson, chapterBook, recommendation, revealArts, swordPhase } from './disclosure';
+import { artsLesson, chapterBook, revealArts, swordPhase } from './disclosure';
 import { advance, currentBattle, emptyProfile, settlement, startJourney, type Plan } from './journey';
 import { Loadout } from './Loadout';
 import { ReplayMenu, SwordGate } from './SwordGate';
-import { openTomb, proofPatch } from './world';
+import { proofPatch } from './world';
 
 const sword = 'relic_wooden_sword';
 const profile = emptyProfile();
@@ -23,13 +23,10 @@ function world(rank: 4 | 5 | 7, cleared: number): GameState {
       tombBoons: cleared >= 5 ? ['quick_skill', 'low_hp_poise', 'dodge_phantom', 'parry_heal', 'crit_storm'] : [] } };
 }
 const noop = () => {};
-function markup(s: GameState, offer = true, preferShallow = false) {
-  const phase = swordPhase(s);
-  const cleared = s.swordTrials.tombCleared;
-  const main = recommendation(phase, cleared, offer, preferShallow);
-  return renderToStaticMarkup(<SwordGate phase={phase} cleared={cleared} main={main}
-    book={chapterBook(owner(s, null))} eligible={openTomb(s)} form={plan.form}
-    start={noop} skip={noop} change={noop} loadout={noop} more={noop} study={noop} />);
+function markup(s: GameState) {
+  return renderToStaticMarkup(<SwordGate phase={swordPhase(s)} world={s}
+    book={chapterBook(owner(s, null))} form={plan.form}
+    start={noop} duel={noop} loadout={noop} more={noop} study={noop} />);
 }
 function kit(s: GameState) {
   return renderToStaticMarkup(<Loadout world={s} phase={swordPhase(s)} tomb form={plan.form}
@@ -39,36 +36,27 @@ function kit(s: GameState) {
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('问剑 · 三阶披露与旧剑笺', () => {
-  it('七阶也不能凭阶位、演练或旧记提前跳关；未练先聚光，跳过或已过一关只荐浅潭', () => {
-    const s = world(7, 0);
-    const fresh = markup(s);
-    expect(fresh).toContain('data-sword-main="rehearse"');
-    expect(fresh).not.toMatch(/data-sword="(?:shallow|deep|loadout|more)"/);
-    for (const html of [markup(s, false), markup(world(7, 1)), markup(world(5, 5))]) {
-      expect(html).toContain('data-sword-main="shallow"');
-      expect(html).not.toMatch(/深冢|易兵|副兵形|器魂|data-sword-form/);
-    }
-    expect(kit(s)).not.toMatch(/data-sword-form|副兵形|器魂出击/);
+  it('主殿始终陈列四条路，炼气开两门、金丹开第三门', () => {
+    const early = { ...world(4, 0), realmIndex: 1 };
+    const html = markup(early);
+    for (const name of ['问剑五试','浅潭试剑','寒山试剑台','深冢远征','问剑剑意（永久）']) expect(html).toContain(name);
+    expect(html.match(/disabled=""/g)).toHaveLength(2);
+    expect(markup({ ...early, realmIndex: 4 }).match(/disabled=""/g)).toHaveLength(1);
+    expect(kit(early)).not.toMatch(/data-sword-form|副兵形|器魂出击/);
   });
 
-  it('四阶初捷不代授五阶易兵，五阶深门只挂一张主卡，兵形与旧卷不堆在正面', () => {
+  it('化神后浅潭通关或剑道五阶均可入深冢，不再强制本命绑定', () => {
     const first = world(4, 6);
-    expect(swordPhase(first)).toBe(2);
+    expect(swordPhase(first)).toBe(3);
     expect(markup(first)).toContain('data-sword-story="shallow"');
-    expect(markup(first)).not.toContain('深冢');
-    expect(kit(first)).not.toContain('data-sword-form');
-    const later = world(5, 6);
-    const html = markup(later);
-    expect(html).toContain('data-sword-story="deep"');
-    expect(html).toContain('data-sword-main="deep"');
-    expect(html).not.toMatch(/data-sword-form|sd-set|归雁笺/);
-    for (const page of [html, markup(later, false, true)]) expect(page.match(/data-sword-main=/g)).toHaveLength(1);
-    expect(markup(later, false, true)).toContain('data-sword-main="shallow"');
+    expect(swordPhase({ ...first, realmIndex: 5 })).toBe(2);
+    const later = world(5, 0);
+    expect(markup(later)).toContain('data-sword-story="deep"');
+    expect(markup(later)).not.toContain('浅潭初捷');
+    expect(markup(later)).toContain('data-sword-main="deep"');
     expect(kit(later).match(/data-sword-form=/g)).toHaveLength(5);
     expect(kit(later)).toContain('aria-label="副兵形"');
-    const locked = markup({ ...later, boundSwordSpirits: {} });
-    expect(locked).toContain('disabled=""');
-    expect(locked).toContain('data-sword="study"');
+    expect(markup({ ...later, boundSwordSpirits: {} })).not.toContain('disabled=""');
   });
 
   it('补完第六关才揭幕，未落进主卷前不把战果或器魂提示当作通关', () => {
@@ -88,7 +76,7 @@ describe('问剑 · 三阶披露与旧剑笺', () => {
         expect(serializeSave(s, s.lastSavedAt)).toBe(untouched);
         const patch = proofPatch(s, ticket, currentBattle(next)!);
         expect(patch?.swordTrials?.tombCleared).toBe(6);
-        expect(swordPhase({ ...s, ...patch })).toBe(2);
+        expect(swordPhase({ ...s, ...patch })).toBe(3);
         return;
       }
       j = next;
@@ -104,7 +92,7 @@ describe('问剑 · 三阶披露与旧剑笺', () => {
     const resumed = readPage(s, who, packPage(who, profile, active)).active!;
     expect(resumed).toEqual(active);
     expect(revealArts(swordPhase(s), resumed)).toBe(true);
-    expect(swordPhase(s)).toBe(1);
+    expect(swordPhase(s)).toBe(3);
     const b = currentBattle(resumed)!;
     const actions = legalActions(b).map(a => a.type);
     expect(actions).toEqual(expect.arrayContaining(['switch', 'soul', 'domain']));
@@ -148,6 +136,6 @@ describe('问剑 · 三阶披露与旧剑笺', () => {
     book.remember('shallow', 'arts');
     expect(book.has('arts')).toBe(true);
     expect(markup(s)).toContain('data-sword-main="deep"');
-    expect(markup(world(5, 5))).not.toContain('深冢');
+    expect(markup(world(5, 5))).toContain('深冢远征');
   });
 });

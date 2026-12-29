@@ -1,6 +1,10 @@
-import { AnimatedNumber } from '../gameUi/AnimatedNumber';
+import { Lock, ScrollText, Swords, BookOpen } from 'lucide-react';
+import { mechanismSummary } from '../../engine/gearMechanisms';
+import { COMBAT_FORMS, resolveCombatForm } from '../../engine/combat/combatForm';
+import type { RelicSlot } from '../../data/gearSets';
+import { grades, NextRelic, nextRelic } from './NextRelic';
 import { useEffect, useRef, useState } from 'react';
-import { ActionForgeButton, GameSlotGrid, JadeCard, JadePopover, PowerBadge, StatDeltaRow, StoryDescCard, StoryRichText } from '../gameUi';
+import { ActionForgeButton, JadeCard, JadePopover, StoryDescCard, StoryRichText } from '../gameUi';
 import { emitJuiceFly, emitPowerBanner } from '../gameUi/GameJuice';
 import { weaponDamageRatio } from '../../engine/natalCraft/growth/battle';
 import { battlePower } from '../../engine/arenaRules';
@@ -13,7 +17,6 @@ import {
 import { relicCombatForm } from '../../engine/combat/combatForm';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { projectLifetime, readLifetime } from '../../engine/natalCraft/lifetime/core';
-import { RANK_NAMES } from '../visuals/ItemTile';
 import { useVisitedAssets } from '../layout/useVisitedAssets';
 import { inkSynth } from '../../audio/inkSynth';
 import {
@@ -26,8 +29,7 @@ import {
   trainingPrice24,
 } from '../../engine/natalCraft/growth/training';
 import { relicStarMultiplier } from '../../engine/attributeEngine';
-import { originalGrade } from '../../engine/natalCraft/growth';
-import { CURRENCY_LOOPS, equipmentDisclosure } from '../../engine/equipmentDisclosure';
+import { equipmentDisclosure } from '../../engine/equipmentDisclosure';
 import { Portrait } from './Portrait';
 import { witness } from '../layout/lessonBridge';
 import { useWorldStore } from '../../store/worldStore';
@@ -41,11 +43,12 @@ import { useSceneUi } from '../layout/SceneUi';
 import { formatNumber } from '../../utils/format';
 import './stage.css';
 
-const SLOT_LABELS: Record<'weapon' | 'artifact' | 'armor' | 'ornament', string> = {
+const SLOT_LABELS: Record<RelicSlot | 'natal', string> = {
   weapon: '主兵',
   artifact: '法器',
-  armor: '防具',
-  ornament: '饰品',
+  armor: '法衣',
+  natal: '本命',
+  ornament: '佩饰',
 };
 
 const EVOLUTION = {
@@ -88,9 +91,7 @@ function EvolutionStrip({ species, realmIndex }: { species: string; realmIndex: 
   );
 }
 
-const grade = (x: Piece) => (['rare', 'epic', 'mythic', 'immortal'] as const)[originalGrade(x)];
-const seal = (o: Piece) =>
-  ['◈', '◇', '✧', '◉', '❖'][Array.from(o.id).reduce((h, v) => h + v.charCodeAt(0), 0) % 5];
+const grade = (piece: Piece) => RELIC_MAP[piece.species].rarity;
 const bamboo = 'relic_wooden_sword';
 
 function starGlyphs(stars: number): string {
@@ -98,8 +99,8 @@ function starGlyphs(stars: number): string {
   return '★'.repeat(s) + '☆'.repeat(5 - s);
 }
 
-export default function Stage(_props: { inspect?: (id: string) => void; climb?: () => void }) {
-  const { memory, navigateTo, guide } = useSceneUi();
+export default function Stage({ inspect, library }: { inspect?: (id: string) => void; library?: (slot: RelicSlot, empty?: boolean) => void }) {
+  const { memory, navigateTo, guide, openSheet } = useSceneUi();
   useVisitedAssets();
   const state = useWorldStore();
   const book = api.listOriginals23();
@@ -110,15 +111,16 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
     () => memory.current.get('exact-original') as string | undefined,
   );
   useEffect(() => {
-    memory.current.delete('exact-original');
+    if (!incoming) memory.current.delete('exact-original');
   }, [memory]);
 
   useEffect(() => {
-    if (!incoming) return;
-    const options = book.items.filter((x) => x.species === incoming);
+    if (!incoming || !RELIC_MAP[incoming]) return;
+    const exact = memory.current.get('exact-original');
+    const options = book.items.filter((x) => x.species === incoming && x.owner === 'self' && x.phase !== 'absent');
     pick(
-      options.find((x) => Object.values(book.slots).includes(x.id))?.id ??
-        (options.length === 1 ? options[0].id : undefined),
+      options.find(x => x.id === exact)?.id ?? options.find((x) => Object.values(book.slots).includes(x.id))?.id ??
+        options[0]?.id,
     );
     patchOpening({ inspectId: undefined });
   }, [incoming]);
@@ -128,7 +130,6 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
   const [pulse, bumpPulse] = useState(0);
   const [inheritEnhance, setInheritEnhance] = useState(true);
   const [essenceShortPrompt, setEssenceShortPrompt] = useState<{ need: number; have: number } | null>(null);
-  const pane = useRef<HTMLElement>(null);
   const enhanceStreak = useRef({ count: 0, at: 0 });
 
   useEffect(() => {
@@ -151,7 +152,6 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
   const worn = Object.values(book.slots).includes(id);
   const bound = book.contract === id;
   const owned = stateOf(o) === '真品';
-  const distinct = book.items.filter((x) => x.species === species && stateOf(x) === '真品').length <= 1;
   const mark = (piece: Piece) =>
     originalMark(piece) === '旧藏' &&
     piece.species === bamboo &&
@@ -172,7 +172,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
   const starCost = o.stars < 5 ? trainingPrice24('star', o.stars + 1) : { stones: 0, essence: 0 };
 
   const weapon = worn && owned && o.nativeSlot === 'weapon';
-  const target = Math.min(level + 5, nextEnhanceMilestone(level, cap) ?? cap);
+  const target = Math.min(level + 5, cap);
   let batch = 0;
   let batchCost = 0;
   for (let next = level + 1; next <= target; next++) {
@@ -186,7 +186,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
     const ratio = weaponDamageRatio(state, id, level + steps);
     return (
       <div>
-        强化 +{steps} <span>{formatNumber(Math.round(damage))}</span> →
+        飞剑伤害 <span>{formatNumber(Math.round(damage))}</span> →
         <b data-sign={Math.sign(ratio - 1)}>{formatNumber(Math.round(damage * ratio))}（+{Math.round((ratio - 1) * 1000) / 10}%）</b>
       </div>
     );
@@ -197,7 +197,6 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
   const currentBoostPct = (enhanceBonusFor(level) + (o.quality ?? 0) * qualityWeight) * 100;
   const nextStepPct = !atCap && owned ? enhanceStepDelta(level + 1) * 100 : 0;
   const nextMilestone = !atCap && owned ? nextEnhanceMilestone(level, cap) : null;
-  const nextIsMilestone = nextMilestone !== null && level + 1 === nextMilestone;
 
   // Compare delta when previewing an unworn item against currently equipped in same slot
   const equippedInSlot = book.items.find((x) => x.id === book.slots[o.nativeSlot]);
@@ -231,17 +230,11 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
       equippedRelics: Array.from(new Set([...state.equippedRelics.filter((r) => r !== equippedInSlot?.species), o.species])),
     };
     const afterStats = computeDerivedStats(simulated);
-    const curRank = equippedInSlot ? (RANK_NAMES[RELIC_MAP[equippedInSlot.species]?.rarity ?? 'common'] ?? '凡品') : '无';
-    const nextRank = RANK_NAMES[RELIC_MAP[o.species]?.rarity ?? 'common'] ?? '凡品';
-    const nextForm = relicCombatForm(o.species);
     return {
       beforeDamage: Math.round(beforeStats.swordDamage),
       afterDamage: Math.round(afterStats.swordDamage),
       beforeSpeed: beforeStats.swordAttackSpeed,
       afterSpeed: afterStats.swordAttackSpeed,
-      curRank,
-      nextRank,
-      formLabel: nextForm === 'heavy_melee' ? '重刃破盾流派' : o.species === 'relic_silk_sword' ? '游龙高频御剑' : '主兵替换',
     };
   })() : null;
 
@@ -386,10 +379,12 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
     say(`升星突破至 ${nextStars}★ · 强化上限开启至 ${nextCap} 级`);
   }
 
-  const unlockedSlots = (['weapon', 'artifact', 'armor', 'ornament'] as const).filter((slot) =>
-    book.allowedSlots.includes(slot),
-  );
-
+  const slots = (['weapon', 'artifact', 'armor', 'ornament', 'natal'] as const)
+    .filter(slot => slot !== 'natal' || book.allowedSlots.includes(slot) || state.realmIndex >= 5 || (state.daoTiers.gear_soul ?? 0) >= 3);
+  const form = COMBAT_FORMS[resolveCombatForm(state).id];
+  const seals = mechanismSummary(state).stamps.length;
+  const pieces = book.items.filter(x => x.nativeSlot === o.nativeSlot && x.owner === 'self' && x.phase !== 'absent');
+  const inspectItem = inspect ?? ((key: string) => openSheet(`gear:relic:${key}`));
   const capStatusLabel =
     cap >= 200
       ? '仙阶圆满 · 锋芒已极'
@@ -409,7 +404,7 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
     : null;
 
   const primaryBar = (
-    <div className="ui-bar v8-gear-cta" data-guide={worn ? 'gear-inspect' : undefined}>
+    <div className="ui-bar gb-cta" data-guide={worn ? 'gear-inspect' : undefined}>
       {!owned ? (
         <ActionForgeButton tone="jade" disabled>
           非本世真身
@@ -434,11 +429,11 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
             className="main"
             data-try-equip
             data-guide="gear-inspect"
-            disabled={!book.canWrite}
-            redDot={book.canWrite}
+            disabled={!book.canWrite || !book.allowedSlots.includes(o.nativeSlot)}
+            redDot={book.canWrite && book.allowedSlots.includes(o.nativeSlot)}
             onClick={quickEquip}
           >
-            {o.nativeSlot === 'weapon' ? '换上此兵' : '换上此物'}
+            {!book.allowedSlots.includes(o.nativeSlot) ? '槽位未开' : o.nativeSlot === 'weapon' ? '换上此兵' : '换上此物'}
           </ActionForgeButton>
         </div>
       ) : canStarUp ? (
@@ -513,225 +508,74 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
     </div>
   );
 
+  const preview = !worn && unwornCompare
+    ? <>飞剑伤害 {formatNumber(unwornCompare.beforeDamage)} → <b>{formatNumber(unwornCompare.afterDamage)}</b>　攻速 {unwornCompare.beforeSpeed.toFixed(2)} → {unwornCompare.afterSpeed.toFixed(2)}</>
+    : !worn && equippedBoostPct === previewUnwornBoostPct ? RELIC_MAP[species].description
+    : !worn ? <>{statLabel} {equippedBoostPct.toFixed(1)}% → <b>{previewUnwornBoostPct.toFixed(1)}%</b></>
+    : canStarUp ? <>星威 ×{relicStarMultiplier(o.stars).toFixed(2)} → <b>×{relicStarMultiplier(o.stars + 1).toFixed(2)}</b>　上限 {enhanceCapFor({ stars: o.stars + 1 }, state)} 级</>
+    : damage ? damagePreview(1)
+    : powerDelta?.deltaPower ? <>战力 {formatNumber(powerDelta.beforePower)} → <b>{formatNumber(powerDelta.afterPower)}</b></>
+    : <>{statLabel} {currentBoostPct.toFixed(1)}%{!atCap && <> → <b>{(currentBoostPct + nextStepPct).toFixed(1)}%</b></>}</>;
   return (
-    <div
-      className="zz v8-minimal-stage"
-      data-relic-id={id}
-      data-slot={o.nativeSlot}
-      data-phase={o.phase}
-      data-coach-scope=""
-      data-page="minimal"
-      data-deal="false"
-    >
-      <div className="alcove" data-surface="lacquer" data-grade={grade(o)} data-flash={!!flash} data-pulse={pulse}>
-        <div
-          className="worn-strip"
-          style={{ gridTemplateColumns: `repeat(${Math.max(1, unlockedSlots.length)}, minmax(0, 1fr))` }}
-          aria-label="已启装备槽位"
-        >
-          {unlockedSlots.map((slot) => {
-            const x = book.items.find((item) => item.id === book.slots[slot]);
-            return (
-              <button
-                key={slot}
-                type="button"
-                disabled={!x}
-                aria-pressed={x?.id === id}
-                onClick={() => x && choose(x)}
-              >
-                {SLOT_LABELS[slot]}
-                <small>{x ? nameOf(x) : '未佩'}</small>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="portrait-wrap" key={pulse ? 'p-' + pulse : 'p-0'}>
-          <JadePopover title={`${nameOf(o)} · 兵器玉简`} trigger="ⓘ">
-            <p>
-              {stateOf(o)} · {source(o)} · {bodyTrait(species, o.innate, o.aspect27)}
-            </p>
-            <p>
-              {starGlyphs(o.stars)} · 强化 {level} / {cap} 级
-            </p>
-            <p>
-              每星解锁 20 级强化，满级后可升星突破。
-              {state.realmIndex < 2 && weapon
-                ? '前五级每级额外提高 5% 攻速，筑基初期减半，之后消退。'
-                : '化神期开启 150 级破限，大乘或飞升开启 200 级仙阶破限。'}
-            </p>
+    <div className="gb-stage" data-relic-id={id} data-slot={o.nativeSlot} data-phase={o.phase} data-coach-scope="" data-page="minimal" data-grade={grade(o)}>
+      <div className="gb-hero">
+        <div className="gb-corners">
+          <button data-gear="seals" aria-label="实战流派与特效" onClick={() => openSheet('gear:seals')}><Swords size={16}/>{form.name} · {seals}特效</button>
+          {disclosure.showSwordDeckInGates && <button data-sword-entry="" onClick={() => openSheet('gear:sword-arts')}>剑道</button>}
+          <button aria-label="战力明细" onClick={() => openSheet('gear:ledger')}><ScrollText size={17}/></button>
+          <JadePopover title={nameOf(o) + ' · 兵器玉简'} trigger="ⓘ">
+            <p className="gb-weapon-copy">{stateOf(o)} · {source(o)} · {bodyTrait(species, o.innate, o.aspect27)}</p>
+            <p>{starGlyphs(o.stars)} · 强化 {level} / {cap} 级</p>
+            <p>{RELIC_MAP[species].description}</p>
+            <p>每星解锁 20 级强化。化神可破限至 150 级，大乘或飞升可至 200 级。</p>
+            <EvolutionStrip species={species} realmIndex={state.realmIndex}/>
           </JadePopover>
-          {flash && (
-            <span key={pulse} className="ui-float" role="status">
-              {flash}
-            </span>
-          )}
-          <div className="blade" data-sign={seal(o)} aria-label={`${identity(o)} 立绘`}>
-            <span className="moon" />
-            <Portrait o={o} bound={bound} />
-            {o.aspect27 && (
-              <span className="aspect-inscription">{bodyTrait(species, 'ordinary', o.aspect27)}</span>
-            )}
-            <span className="stamp num-tabular">
-              +{level}
-            </span>
-            {bound && <span className="votive">本命契</span>}
-          </div>
         </div>
-
-        {worn ? (
-          canStarUp ? (
-            <StatDeltaRow
-              rows={[
-                { label: '星级', before: o.stars, after: o.stars + 1, unit: '★' },
-                {
-                  label: '星威倍增',
-                  before: relicStarMultiplier(o.stars),
-                  after: relicStarMultiplier(o.stars + 1),
-                  unit: '×',
-                  format: (n) => n.toFixed(2),
-                },
-                { label: '强化上限', before: cap, after: enhanceCapFor({ stars: o.stars + 1 }, state), unit: '级' },
-              ]}
-            />
-          ) : damage ? (
-            <div className="ui-stats num-tabular" style={{ flexDirection: 'column', gap: 3 }}>
-              <strong>飞剑伤害</strong>
-              {damagePreview(1)}
-              {batch > 1 && damagePreview(batch)}
-            </div>
-          ) : (
-            <StatDeltaRow
-              rows={[
-                {
-                  label: statLabel,
-                  before: currentBoostPct,
-                  after: currentBoostPct + nextStepPct,
-                  unit: '%',
-                  format: (n) => n.toFixed(1),
-                },
-                { label: '强化', before: level, after: level + Number(!atCap && owned) },
-              ]}
-            />
-          )
-        ) : unwornCompare ? (
-          <StatDeltaRow
-            rows={[
-              {
-                label: '飞剑伤害',
-                before: unwornCompare.beforeDamage,
-                after: unwornCompare.afterDamage,
-                format: formatNumber,
-              },
-              ...(Math.abs(unwornCompare.afterSpeed - unwornCompare.beforeSpeed) >= 0.02
-                ? [{
-                    label: '攻速',
-                    before: unwornCompare.beforeSpeed,
-                    after: unwornCompare.afterSpeed,
-                    unit: '/秒',
-                    format: (n: number) => n.toFixed(2),
-                  }]
-                : [{
-                    label: `${unwornCompare.curRank} → ${unwornCompare.nextRank} · ${unwornCompare.formLabel}`,
-                    before: equippedEnhance,
-                    after: previewUnwornLevel,
-                    unit: '级',
-                  }]),
-            ]}
-          />
-        ) : (
-          <StatDeltaRow
-            rows={[
-              {
-                label: statLabel,
-                before: equippedBoostPct,
-                after: previewUnwornBoostPct,
-                unit: '%',
-                format: (n) => n.toFixed(1),
-              },
-              {
-                label: '强化',
-                before: equippedEnhance,
-                after: previewUnwornLevel,
-              },
-            ]}
-          />
-        )}
+        <button className="gb-portrait" aria-label={identity(o) + ' 立绘 · 查看详情'} onClick={() => inspectItem(species)}>
+          <Portrait o={o} bound={bound}/>
+          <strong>+{level}</strong>
+        </button>
+        {flash && <span key={pulse} role="status" className="gb-flash">{flash}</span>}
+        <h2><small>{grades[grade(o)]}</small>{nameOf(o)}{bound && ' · 本命'}<em>{'★'.repeat(o.stars)}</em></h2>
+        <div className="gb-preview num-tabular">{preview}</div>
       </div>
-
-      <section ref={pane} data-local-scroll aria-label="藏剑台" tabIndex={0}>
-        <div data-surface="paper" className="stage-head sb-gear-hero-card">
-          <div className="sb-gear-title-row">
-            <h2>{nameOf(o)}</h2>
-            <PowerBadge power={battlePower(computeDerivedStats(state))} compact />
-          </div>
-          <div className="v8-star-progress num-tabular" aria-label={`星级与强化进度 ${o.stars} 星 ${level} 级 / 上限 ${cap} 级`}>
-            <div className="v8-star-row">
-              <span className="v8-stars" aria-hidden="true">
-                {starGlyphs(o.stars)}
-              </span>
-              <strong>
-                强化 {level} / {cap}
-              </strong>
-            </div>
-            <div className="v8-progress-track" aria-hidden="true">
-              <span className={`v8-progress-fill ${atCap ? 'is-cap' : ''}`} style={{ width: `${progressPct}%` }} />
-            </div>
-            {powerDelta && powerDelta.canAfford && Math.abs(powerDelta.deltaPower) > 0 && (
-              <p className="v8-milestone-hint sb-power-delta-line">
-                <StoryRichText text={powerDelta.summaryRichText} />
-              </p>
-            )}
-            {worn && nextMilestone !== null && !atCap && !(powerDelta && powerDelta.canAfford && powerDelta.nextMilestone) && (
-              <p className={`v8-milestone-hint ${nextIsMilestone ? 'is-imminent' : ''}`}>
-                <StoryRichText
-                  text={
-                    nextIsMilestone
-                      ? `下一次强化即达成 **Lv.${nextMilestone} 小淬锋跃迁**，带来 ++显著伤害爆发++！`
-                      : `距离 **Lv.${nextMilestone} 小淬锋跃迁** 还差 [[${nextMilestone - level} 级]]，每强化一级皆即时提升实战伤害。`
-                  }
-                />
-              </p>
-            )}
-            {atCap && o.stars === 5 && <small className="v8-cap-badge">{capStatusLabel}</small>}
-          </div>
+      <div className="gb-slots" aria-label="全身装备槽位">
+        {slots.map(slot => {
+          const item = book.items.find(x => x.id === book.slots[slot]);
+          const locked = !book.allowedSlots.includes(slot);
+          const spare = book.items.find(x => x.nativeSlot === slot && stateOf(x) === '真品' && !Object.values(book.slots).includes(x.id));
+          return <button key={slot} disabled={locked} aria-pressed={item ? item.id === id : slot === o.nativeSlot}
+            data-grade={item && grade(item)} onClick={() => {
+              if (item || spare) choose((item ?? spare)!);
+              else if (slot === 'natal') inspectItem(current?.species ?? species);
+              else library?.(slot, true);
+            }}>
+            {locked ? <Lock size={19}/> : item ? <><ItemMark id={item.species} size={34}/><b>+{item.enhance ?? 0}</b></> : <strong>+{spare && <i/>}</strong>}
+            <span>{SLOT_LABELS[slot]}{locked && <small>{{armor:'金丹启',ornament:'元婴启',natal:'剑道四阶',weapon:'',artifact:''}[slot]}</small>}</span>
+          </button>;
+        })}
+      </div>
+      <section className="gb-bag" data-local-scroll aria-label="藏剑台">
+        <div className="gb-progress">
+          强化 {level} / {cap}<span><i style={{width: progressPct + '%'}}/></span>
+          {nextMilestone ? '距淬锋 ' + (nextMilestone - level) + ' 级' : canStarUp ? '满级 · 可突破' : '已至上限'}
         </div>
-
-        {state.realmIndex >= 2 && <EvolutionStrip species={species} realmIndex={state.realmIndex} />}
-
-        <div className="stage-wallet num-tabular" aria-label="当前灵资">
-          <JadePopover
-            title="灵石 · 来源与用途"
-            trigger={
-              <span className="v8-wallet-pill" data-hud-target="stones">
-                <ItemMark id="spiritStones" size={14} />
-                灵石 <AnimatedNumber value={Math.floor(state.spiritStones)} />
-              </span>
-            }
-          >
-            <p>{CURRENCY_LOOPS.spiritStones?.oneLiner}</p>
-          </JadePopover>
-          {disclosure.showEssenceCurrency && (
-            <JadePopover
-              title="器魄 · 来源与用途"
-              trigger={
-                <span className="v8-wallet-pill">
-                  <ItemMark id="relicEssence" size={14} />
-                  器魄 {formatNumber(state.relicEssence ?? 0)}
-                </span>
-              }
-            >
-              <p>{CURRENCY_LOOPS.relicEssence?.oneLiner}</p>
-            </JadePopover>
-          )}
+        <div className="gb-stock">
+          <b>{SLOT_LABELS[o.nativeSlot]} · {pieces.length}</b>
+          <span data-hud-target="stones"><ItemMark id="spiritStones" size={17}/>{formatNumber(state.spiritStones)}</span>
+          {disclosure.showEssenceCurrency && <span><ItemMark id="relicEssence" size={17}/>{formatNumber(state.relicEssence)}</span>}
+          <button data-gear="library" onClick={() => library?.(o.nativeSlot)}><BookOpen size={15}/>全部法宝图录</button>
         </div>
-
-        {note && (
-          <p className="stage-note" role="status">
-            {note}
-          </p>
-        )}
-
+        <div className="gb-row" data-local-scroll aria-label="兵刃行囊">
+          {pieces.map(x => <button key={x.id} data-grade={grade(x)} data-original={x.id} data-weapon={x.species}
+            aria-label={identity(x) + ' +' + (x.enhance ?? 0) + ' ' + stateOf(x)} aria-pressed={x.id === id} onClick={() => choose(x)}>
+            <ItemMark id={x.species} size={48}/>
+            <b>+{x.enhance ?? 0}</b>{Object.values(book.slots).includes(x.id) && <em>已佩</em>}
+            <span>{nameOf(x)}</span>
+          </button>)}
+          <NextRelic item={nextRelic(state, o.nativeSlot, species)} inspect={inspectItem}/>
+        </div>
+        {note && <small role="status">{note}</small>}
         {essenceShortPrompt && (
           <JadeCard title="器魄不足" onClose={() => setEssenceShortPrompt(null)}>
             <p>
@@ -755,37 +599,6 @@ export default function Stage(_props: { inspect?: (id: string) => void; climb?: 
           </JadeCard>
         )}
 
-        {book.items.length > 0 && (
-          <div className="armory-box" data-local-scroll>
-            <GameSlotGrid
-              label="兵刃行囊"
-              columns={Math.max(1, book.items.length)}
-              selected={id}
-              onPick={(key) => choose(book.items.find((x) => x.id === key)!)}
-              items={book.items.map((x) => ({
-                id: x.id,
-                name: nameOf(x),
-                label:
-                  identity(x) +
-                  ' +' +
-                  (x.enhance ?? 0) +
-                  ' ' +
-                  stateOf(x) +
-                  (x.locked ? ' 锁' : '') +
-                  (Object.values(book.slots).includes(x.id) ? ' 已佩' : ''),
-                icon: <ItemMark id={x.species} name={nameOf(x)} size={36} />,
-                rank: grade(x),
-                badge: (x.locked ? '锁 ' : '') + '+' + (x.enhance ?? 0),
-                short:
-                  distinct || x.species !== species
-                    ? undefined
-                    : nameOf(x).slice(0, 3) + '·' + mark(x).replace(/第 (\d+) 印/, '$1'),
-                dot: Object.values(book.slots).includes(x.id) ? 'worn' : undefined,
-                attrs: { 'data-original': x.id, 'data-weapon': x.species },
-              }))}
-            />
-          </div>
-        )}
       </section>
 
       {primaryBar}

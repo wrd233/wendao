@@ -1,5 +1,5 @@
 import { SWORD_TOMB_STAGES } from '../../data/swordDao';
-import { daoTier } from '../../engine/daoLadderEngine';
+import { canExpedition } from '../../engine/swordDaoEngine';
 import type { Battle } from '../../engine/swordDeck';
 import type { GameState } from '../../types/game';
 import type { Journey } from './journey';
@@ -9,16 +9,9 @@ export type Phase = 1 | 2 | 3;
 export type Chapter = 'shallow' | 'deep' | 'arts';
 export type ChapterBook = ReturnType<typeof chapterBook>;
 
-// Neither a practice victory nor a local recollection confers a right.
-// The main save's actual six victories and current rank are authoritative.
 export function swordPhase(world: GameState): Phase {
-  if (world.swordTrials.tombCleared < SWORD_TOMB_STAGES.length) return 1;
-  return daoTier(world, 'gear_soul') >= 5 ? 3 : 2;
-}
-
-export function recommendation(phase: Phase, cleared: number, offer: boolean, preferShallow: boolean) {
-  if (phase === 1 && cleared === 0 && offer) return 'rehearse';
-  return phase === 3 && !preferShallow ? 'deep' : 'shallow';
+  if (canExpedition(world)) return 3;
+  return Math.max(world.swordTrials.shallowBestStage ?? 0, world.swordTrials.tombCleared) >= SWORD_TOMB_STAGES.length ? 2 : 1;
 }
 
 // An older admissible deep run may predate the new six-victory entrance.

@@ -289,3 +289,12 @@ export function campScene(id: number): SwordScene {
   if (!scene) throw new RangeError('这条路上并无此火。');
   return scene;
 }
+
+export const FIRST_MEETING = [
+  '寒潭无风，一片竹叶却在水心断作两截。',
+  '沈迟收起钓竿，问你可看清了那一剑。',
+  '「锁妖塔里，你有满身灵气，一柄利剑。可若剑还在鞘中呢？」',
+  '「看水纹。对手起手之前，肩头先动，正是你破定、断他蓄势的时机。」',
+  '他将半片竹叶推到你面前。水面浮出一手剑牌。',
+  '「来。趁另一半还没漂远。」',
+] as const;

@@ -3,8 +3,8 @@ import type { GameState } from '../../types/game';
 import { openTomb } from './world';
 
 const key = 'wendao:sword-deck:intro:v1';
-// Declining is not a victory. Suppress the large invitation for this visit
-// without writing anything. Only a finished exercise gets a device marker.
+// This device marker only records that the introduction was seen or skipped.
+// It never grants a puzzle victory or alters the main save.
 let dismissed = false;
 
 export function offerIntro() {

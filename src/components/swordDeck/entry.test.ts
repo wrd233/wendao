@@ -58,7 +58,7 @@ it('直入浅潭不绕过入冢条件、续局或守剑人借招', () => {
   const s = eligible();
   expect(canStartShallow(s, false)).toBe(true);
   expect(canStartShallow(s, true)).toBe(false);
-  expect(canStartShallow({ ...s, realmIndex: 5 }, false)).toBe(false);
+  expect(canStartShallow({ ...s, realmIndex: 0 }, false)).toBe(false);
   const cleared = { ...s, swordTrials: { ...s.swordTrials, tombCleared: 1 } };
   expect(canStartShallow(cleared, false)).toBe(false);
   expect(canStartShallow({ ...cleared,

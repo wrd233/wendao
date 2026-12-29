@@ -101,7 +101,14 @@ export function BuildRibbon({ summary, onRead, hint, attire }: {
   </div>;
 }
 
-export function MechanismDetails({ summary: { stamps, reactions } }: {summary: Summary}) {
+export function MechanismDetails({ summary: { stamps, reactions }, cards }: {summary: Summary; cards?: boolean}) {
+  if (cards) return <>
+    {stamps.map(stamp => <article key={stamp.key} className="gb-effect">
+      <Mark kind={stamp.key}/><div><strong>{stamp.name}{stamp.rank === 2 && ' · 加强'}</strong>
+      <small>{stamp.sources.join('、')}</small><p>{stamp.line}</p></div>
+    </article>)}
+    {reactions.map(line => <div key={line} className="gb-resonance">{line}</div>)}
+  </>;
   return <div className="gf-origin">
     {!!reactions.length && <ul className="gf-links" aria-label="招式相合">
       {reactions.map(line => <li key={line}>{line}</li>)}

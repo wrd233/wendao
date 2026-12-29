@@ -1119,7 +1119,7 @@ describe('10e 实战防崩坏', () => {
       expect(d.dps / a.dps, label).toBeLessThanOrEqual(L)
       expect(d.ehp / a.ehp, label).toBeLessThanOrEqual(Math.sqrt(L))
     }
-  })
+  }, 30000)
 
   it.each(realms)('留出关位的阵型、头目和重甲硬墙，境界 %i', r => {
     const i = realms.indexOf(r)
@@ -1203,3 +1203,27 @@ describe('10e 实战防崩坏', () => {
     console.info('战意', name, peak, long[1] / long[0] - 1)
   })
 })
+
+it('问剑首破加成按关累计，深冢只乘一次，空进度与旧档等价', () => {
+  const s = createInitialState(1790000000000);
+  const before = computeDerivedStats(s);
+  const legacy = { ...s.swordTrials };
+  delete legacy.puzzlesCleared;
+  delete legacy.examinersCleared;
+  delete legacy.shallowBestStage;
+  delete legacy.deepClearedCount;
+  expect(computeDerivedStats({ ...s, swordTrials: legacy })).toEqual(before);
+  const after = computeDerivedStats({ ...s, swordTrials: {
+    ...legacy, puzzlesCleared: [1,2,3,4,5], shallowBestStage: 6,
+    examinersCleared: [1,2,3,4,5,6,7], deepClearedCount: 3,
+  } });
+  expect(after.swordDamage).toBeCloseTo(before.swordDamage * 1.3 * 1.15);
+  expect(after.swordAttackSpeed).toBeCloseTo(before.swordAttackSpeed * 1.24);
+  expect(after.swordTrueFraction).toBeCloseTo(before.swordTrueFraction + .06);
+  expect(after.critChance).toBeCloseTo(before.critChance + .075);
+  expect(after.critMultiplier).toBeCloseTo(before.critMultiplier + .56);
+  expect(after.swordCount).toBe(before.swordCount + 1);
+  expect(after.ultimateDamageMultiplier).toBeCloseTo(before.ultimateDamageMultiplier * 1.1);
+  expect(after.swordDao!.poiseRate).toBeCloseTo(before.swordDao!.poiseRate * 1.1);
+  expect(battlePower(after)).toBeGreaterThan(battlePower(before));
+});

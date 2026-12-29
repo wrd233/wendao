@@ -4,7 +4,9 @@ import { COMBAT_FORMS, type CombatFormId } from '../../engine/combat/combatForm'
 import type { Battle } from '../../engine/swordDeck';
 import type { LessonChapter } from '../../engine/swordDeck/tutorial';
 import { InkDialog } from '../modals/InkDialog';
-import { artsLesson, type ChapterBook, type Phase, type recommendation } from './disclosure';
+import { swordIntentSummary } from '../../engine/swordDaoEngine';
+import type { GameState } from '../../types/game';
+import { artsLesson, type ChapterBook, type Phase } from './disclosure';
 import { SpotlightCoach } from './SpotlightCoach';
 import { SwordChoice } from './useSwordPress';
 
@@ -24,12 +26,12 @@ function RouteSeal({ deep }: { deep: boolean }) {
 
 // Two milestones can surface together on a returning save. Show them as one
 // short inscription alongside the main action, never two blocking scenes.
-export function GateStory({ phase, book }: { phase: Phase; book: ChapterBook }) {
-  const [first] = useState(() => phase >= 2 && !book.has('shallow'));
+export function GateStory({ phase, book, cleared = true }: { phase: Phase; book: ChapterBook; cleared?: boolean }) {
+  const [first] = useState(() => cleared && phase >= 2 && !book.has('shallow'));
   const [opened] = useState(() => phase === 3 && !book.has('deep'));
   useEffect(() => {
-    if (opened) book.remember('shallow', 'deep');
-    else if (first) book.remember('shallow');
+    if (opened) book.remember('deep');
+    if (first) book.remember('shallow');
   }, [first, opened, book]);
   if (!first && !opened) return null;
   return <div className="sd-reveal">
@@ -37,9 +39,9 @@ export function GateStory({ phase, book }: { phase: Phase; book: ChapterBook }) 
       <cite>陆青松 · 浅潭初捷</cite>
       <span>「剑已回鞘，水里怎还有一剑？</span>
       <span>那是器魂在应你。</span>
-      <span>一剑有双势，五阶便能临阵易兵。」</span>
+      <span>到了深冢，便可借它临阵易兵。」</span>
     </blockquote>}
-    {opened && <p data-sword-story="deep">石门应声而开。五种兵形，任选一道入冢。</p>}
+    {opened && <p data-sword-story="deep">石门应声而开。携双兵形入冢，可唤器魂、展剑域。</p>}
   </div>;
 }
 
@@ -59,54 +61,42 @@ export function ArtsGlimpse({ book, battle }: { book: ChapterBook; battle: Battl
 }
 
 type GateProps = {
-  phase: Phase; main: ReturnType<typeof recommendation>; cleared: number; eligible: boolean; book: ChapterBook;
-  form: CombatFormId; start: () => void; skip: () => void; change: () => void;
+  phase: Phase; world: GameState; book: ChapterBook; form: CombatFormId;
+  start: (depth: 6 | 15) => void; duel: () => void;
   loadout: () => void; more: () => void; study: () => void;
 };
 
-export function SwordGate({ phase, main, cleared, eligible, book, form, start, skip, change, loadout, more, study }: GateProps) {
-  const practice = main === 'rehearse';
-  const deep = main === 'deep';
-  const locked = !practice && !eligible;
-  const title = practice ? '聚光演练' : deep ? '深冢远征 · 15 关' : '浅潭试剑 · 6 关';
-  const subtitle = practice ? '约 2 分钟 · 两回合学出牌与组牌'
-    : deep ? '寻古器，战剑主，得兵形残卷'
-    : phase > 1 ? '重游旧路，不重授剑谱'
-    : cleared ? '从第 ' + (cleared + 1) + ' 关继续 · 收集剑谱' : '闯过六道剑影，取谱助升阶';
-  return <section className="sd-leaf sd-gate" data-sword-phase={phase} aria-labelledby="sword-title">
-    <div className="sd-frontispiece">
-      <span className="sd-kicker">古剑冢 · {phase === 1 ? '初临' : phase === 2 ? '浅潭初捷' : '深门洞开'}</span>
-      <h2 id="sword-title">问剑牌局</h2>
-      {phase === 1 ? <p>看势出牌，挡住来剑。<br />打空定力，截断蓄力再追击。</p>
-        : <GateStory book={book} phase={phase} />}
+export function SwordGate({ phase, world, book, form, start, duel, loadout, more, study }: GateProps) {
+  const t = world.swordTrials;
+  const puzzles = t.puzzlesCleared?.length ?? 0;
+  const shallow = t.shallowBestStage ?? 0;
+  const exams = t.examinersCleared?.length ?? 0;
+  const paths = [
+    { id: 'puzzles', title: '问剑五试', score: puzzles + '/5', action: study,
+      hint: puzzles < 5 ? '首破 · 剑伤 +6%　暴击率 +1.5%　灵石、器魄' : '五试皆破 · 重温残局' },
+    { id: 'shallow', title: '浅潭试剑 · 6 关', score: shallow + '/6', action: () => start(6),
+      hint: shallow < 6 ? '攻速 +4%　真伤 +1%　全通飞剑 +1' : '飞剑 +1 已得 · 重走潭畔' },
+    { id: 'exam', title: '寒山试剑台', score: exams + '/7', action: duel,
+      lock: world.realmIndex < 4 && '金丹期开放', hint: exams < 7 ? '首胜 · 暴击倍率 +0.08' : '七剑皆胜 · 切磋招式' },
+    { id: 'deep', title: '深冢远征 · 15 关', score: (t.deepClearedCount ?? 0) + ' 次', action: () => start(15),
+      lock: phase !== 3 && '化神期，浅潭全通或剑道五阶', hint: t.deepClearedCount ? '拓印兵形残卷' : '首通 · 剑伤 ×1.15　破定、神通 ×1.1' },
+  ];
+  return <section className="sd-leaf sd-palace" data-sword-phase={phase} aria-labelledby="sword-title">
+    <span className="sd-kicker">寒潭 · 主殿</span>
+    <h2 id="sword-title">问剑牌局</h2>
+    <div className="sd-intent"><b>问剑剑意（永久）</b><span>{swordIntentSummary(t)}</span></div>
+    <div className="sd-doors">{paths.map(path =>
+      <SwordChoice key={path.id} data-sword={path.id} disabled={!!path.lock || world.realmIndex < 1}
+        data-sword-main={path.id === (phase === 3 ? 'deep' : 'shallow') ? path.id : undefined} onClick={path.action}>
+        <RouteSeal deep={path.id === 'deep' || path.id === 'exam'} />
+        <b>{path.title}</b><em>{path.score}</em>
+        <span>{world.realmIndex < 1 ? '炼气圆满开放' : path.lock || path.hint}</span>
+      </SwordChoice>)}</div>
+    <div className="sd-sidepaths">
+      <SwordChoice data-sword="loadout" aria-haspopup="dialog" onClick={loadout}>行装 · {COMBAT_FORMS[form].name}</SwordChoice>
+      <SwordChoice data-sword="more" aria-haspopup="dialog" onClick={more}>兵形残卷</SwordChoice>
     </div>
-    <div className="sd-routes">
-      <SwordChoice data-sword={main} data-sword-main={main} disabled={locked} onClick={start}>
-        <RouteSeal deep={deep} />
-        <b>{title}</b><span>{subtitle}</span>
-        <i aria-hidden="true">›</i>
-      </SwordChoice>
-      {practice ? <SwordChoice data-sword="skip-tutorial" onClick={skip}>我已熟悉，跳过演练</SwordChoice>
-        : <>
-          {locked ? <div className="sd-hint">
-            <p>入冢需剑道四阶、化神初期，并给佩戴的本命真身绑上剑格。</p>
-            <SwordChoice data-sword="study" onClick={study}>先试五道残局</SwordChoice>
-          </div> : phase === 3 ?
-            <SwordChoice data-sword={deep ? 'to-shallow' : 'to-deep'} onClick={change}>
-              {deep ? '改走浅潭 · 6 关' : '改走深冢 · 15 关'}
-            </SwordChoice> : phase === 2 ?
-              <p className="sd-hint">器魂可助阵。剑道五阶后，可在战中易兵。</p> :
-              <p className="sd-hint">过关须亲自出牌，在对手半血前后各击中一次。</p>}
-          <div className="sd-sidepaths">
-            <SwordChoice data-sword="loadout" aria-haspopup="dialog" onClick={loadout}>
-              {phase === 3 ? '调配兵形' : '行装'} · {COMBAT_FORMS[form].name}
-            </SwordChoice>
-            <SwordChoice data-sword="more" aria-haspopup="dialog" onClick={more}>
-              {phase > 1 ? '残卷与试炼' : '更多试炼'}
-            </SwordChoice>
-          </div>
-        </>}
-    </div>
+    <GateStory phase={phase} book={book} cleared={shallow === 6 || t.tombCleared === 6} />
   </section>;
 }
 
@@ -120,19 +110,17 @@ export function ReplayMenu({ close, start }: { close: () => void; start: (at: Le
   </InkDialog>;
 }
 
-export function SidePaths({ close, study, duel, scrolls, phase }: {
-  close: () => void; study: () => void; duel: () => void; scrolls: CombatFormId[]; phase: Phase;
+export function SidePaths({ close, scrolls, phase }: {
+  close: () => void; scrolls: CombatFormId[]; phase: Phase;
 }) {
-  return <InkDialog title={phase > 1 ? '残卷与试炼' : '更多试炼'} eyebrow="溪上别径" onClose={close}>
+  return <InkDialog title="兵形残卷" eyebrow="溪上别径" onClose={close}>
     <div className="sd-pages" data-sword="paths">
-      <SwordChoice data-sword="puzzles" onClick={study}><b>问剑五试</b><span>五道残局，不耗丹石</span></SwordChoice>
-      <SwordChoice data-sword="exam" onClick={duel}><b>寒山试剑台</b><span>向考官问剑，求升阶道证</span></SwordChoice>
-      {phase > 1 && <div className="sd-remnants">
+      <div className="sd-remnants">
         <h3>历次兵形残卷 · {scrolls.length} 种</h3>
-        {phase === 2 && !scrolls.length && <p>再进一步，方能拓下兵形残卷。</p>}
+        {phase < 3 && !scrolls.length && <p>再进一步，方能拓下兵形残卷。</p>}
         {phase === 3 && !scrolls.length && <p>携主兵形通关深冢，就能拓下相应残卷。</p>}
         {scrolls.map(id => <p key={id}><b>{SCROLLS[id].name}</b>　{SCROLLS[id].description}</p>)}
-      </div>}
+      </div>
     </div>
   </InkDialog>;
 }

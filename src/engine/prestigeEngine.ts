@@ -5,6 +5,7 @@ import {ambiguous23} from './natalCraft/lifetime/core';
 import {crossLife23} from './natalCraft/lifetime/carry';
 import { departingItem, nextLives } from './chronicle/livesCarry';
 import { initialTowerInk } from './towerInkState';
+import { permanentSwordProgress } from './swordDaoEngine';
 import { crossRealmDaoFruits } from './daoLadderEngine';
 import { hyperbolic } from './mathCurves';
 import { activeRelicInscription } from './phantomEngine';
@@ -178,6 +179,7 @@ export function resetMortalLife(state: GameState, base: GameState, trialId: stri
   const carriedProofId = selected && availableDaoProofs(state)[K_includes](selected) ? selected : null;
   const next: GameState = {
     ...base, carriedProofId,
+    swordTrials: { ...base.swordTrials, ...permanentSwordProgress(state.swordTrials) },
     ...sectLegacyAtRebirth(state),
     [K_sectRts]: { ...state[K_sectRts], [K_firstClearedVeins]: [] },
     ...legacy, [K_lives]: nextLives(state),
