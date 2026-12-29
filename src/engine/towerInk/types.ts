@@ -34,6 +34,8 @@ export type ArenaEnemy = Point & {
   treasure?: boolean
   affix?: import('./demonIntrusion').DemonAffix
   wardHp?: number
+  scalesUntil?: number
+  scaleGuard?: boolean
   escaped?: boolean
   id: number; name: string; role: '王' | '追' | '挡' | '射'; radius: number
   hp: number; maxHp: number; poise: number; maxPoise: number; openUntil: number

@@ -445,16 +445,21 @@ export function foe(view: View, c: Pen, e: ArenaEnemy, tick: number, player: Poi
   }
 
   dot(c, 0, 0, r, '#150e19b0')
-  arc(c, 0, 0, r, accent + 'b8', boss || (e.visualScale ?? 1) >= 1.3 ? 1.8 : 1.2)
+  arc(c, 0, 0, r, e.scaleGuard ? '#7bf2c9' : accent + 'b8', boss || e.scaleGuard || (e.visualScale ?? 1) >= 1.3 ? 1.8 : 1.2)
+  if (e.scaleGuard) {
+    arc(c, 0, 0, r + 5, '#f6d17a', 1.7, tick * 0.06, tick * 0.06 + 4.4)
+  }
 
-  // 妖王鳞甲/护体真元罩（支持阶段二召怪破甲机制的清晰视觉可读性）
-  if (boss && (e.wardHp ?? 0) > 0) {
+  // 妖王鳞甲（镇域王二阶段召鳞卫减伤）或真元护盾（魔将/世界BOSS护盾）
+  const scalesActive = boss && (e.scalesUntil ?? 0) > tick
+  const wardActive = boss && (e.wardHp ?? 0) > 0
+  if (scalesActive || wardActive) {
     const pulse = 1 + 0.05 * Math.sin(tick * 0.16)
     c.save()
-    c.fillStyle = 'rgba(235, 192, 102, 0.13)'
+    c.fillStyle = scalesActive ? 'rgba(116, 234, 198, 0.13)' : 'rgba(235, 192, 102, 0.13)'
     c.beginPath(); c.arc(0, -16, (r + 14) * pulse, 0, tau); c.fill()
-    arc(c, 0, -16, (r + 14) * pulse, '#f6d17a', 2.6)
-    arc(c, 0, -16, (r + 19) * pulse, '#6be6ccaa', 1.5, tick * 0.04, tick * 0.04 + 4.2)
+    arc(c, 0, -16, (r + 14) * pulse, scalesActive ? '#7bf2c9' : '#f6d17a', 2.6)
+    arc(c, 0, -16, (r + 19) * pulse, '#f6d17acc', 1.5, tick * 0.04, tick * 0.04 + 4.2)
     c.restore()
   }
 
@@ -537,8 +542,12 @@ export function foe(view: View, c: Pen, e: ArenaEnemy, tick: number, player: Poi
       dot(c, Math.cos(a + k * 2.1) * 16, topY + Math.sin(a + k * 2.1) * 5, 3, '#ffe082')
     }
     legend(c, '撞柱眩晕 +60%', 0, topY - 11, '#ffe082', 11)
-  } else if (boss && (e.wardHp ?? 0) > 0) {
-    legend(c, '鳞甲护体 · 斩护卫破盾', 0, topY - 6, '#f6d17a', 11)
+  } else if (scalesActive) {
+    legend(c, '鳞甲护体 · 斩鳞卫破盾', 0, topY - 6, '#7bf2c9', 11)
+  } else if (wardActive) {
+    legend(c, '真元护体', 0, topY - 6, '#f6d17a', 11)
+  } else if (e.scaleGuard) {
+    legend(c, '斩此破鳞', 0, topY, '#7bf2c9', 10)
   } else if (e.raidKind === 'pillar') {
     legend(c, '先斩妖柱', 0, topY, '#ffba6b', 11)
   } else if (e.raidKind === 'gold') {

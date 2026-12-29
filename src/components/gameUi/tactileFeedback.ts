@@ -24,7 +24,10 @@ export function triggerTactile(kind: TactileKind, point?: Point) {
   inkSynth.playMaterial(sounds[kind]);
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   try {
-    navigator.vibrate?.(kind === 'seal' ? [12, 24, 16] : kind === 'deny' ? [14, 28, 14] : 8);
+    const ua = (navigator as Navigator & { userActivation?: { hasBeenActive?: boolean } }).userActivation;
+    if (!ua || ua.hasBeenActive) {
+      navigator.vibrate?.(kind === 'seal' ? [12, 24, 16] : kind === 'deny' ? [14, 28, 14] : 8);
+    }
   } catch {
     /* A sandboxed embedding can deny vibration. */
   }

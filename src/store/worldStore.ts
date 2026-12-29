@@ -96,9 +96,9 @@ import {
   type StarTacticMode,
 } from '../data/starGuardians';
 import type { StarCallOutcome } from '../engine/starGuardians/types';
-import * as starGuardiansEngine from '../engine/starGuardians/engine';
 import {
   applyGuardianPreset as applyGuardianPresetEngine,
+  claimFirstStarCallGiftPatch as claimFirstStarCallGiftEngine,
   claimStarterGuardianPatch as claimStarterGuardianEngine,
   claimStarterStarGift as claimStarterStarGiftEngine,
   completeStarChessStage as completeStarChessStageEngine,
@@ -735,6 +735,33 @@ export function withDuels(runtime: DuelRuntime) {
 }
 
 type Session = GameState & GameActions & GameSession;
+const OPTIONAL_GAME_STATE_RESET = {
+  relicLifetime: undefined,
+  lives: undefined,
+  tiandao: undefined,
+  storyJournal: undefined,
+  starGuardians: undefined,
+  caveCare: undefined,
+  idleClock: undefined,
+  grandTowerScale: undefined,
+  domainSegment: undefined,
+  minorSubStage: undefined,
+  heartDemonGauge: undefined,
+  heartDemonFrontier: undefined,
+  heartDemonPool: undefined,
+  idleChestBank: undefined,
+  demonTribulationBonus: undefined,
+  demonTribulationBoxRealms: undefined,
+  chainPushBest: undefined,
+  demonSlayCount: undefined,
+  daoClarityUntil: undefined,
+  legacyMigrationFloorCap: undefined,
+  worldBoss: undefined,
+  reincarnationArtifacts: undefined,
+  daoMastery: undefined,
+  dailyRoutine: undefined,
+  starterGuardianPicked: undefined,
+} as const;
 const newLifeSelections = { lastHarvest: '', nextLifeDoctrine: 'free' as const, nextProofId: null };
 const newArchiveSelections = { ...newLifeSelections, trackedGearSetId: null };
 
@@ -1471,24 +1498,7 @@ const store = create<Session>((set, get) => {
 
   claimFirstStarCallGift: () => {
     const state = get();
-    const api = starGuardiansEngine as typeof starGuardiansEngine & {
-      claimFirstStarCallGiftPatch?: (s: GameState) => Partial<GameState> | null;
-    };
-    let patch: Partial<GameState> | null = null;
-    if (typeof api.claimFirstStarCallGiftPatch === 'function') {
-      patch = api.claimFirstStarCallGiftPatch(state);
-    } else if (
-      state.grandTowerScale === 600 &&
-      !state.starterGuardianPicked &&
-      (state.realmIndex >= 1 || state.bestTowerWave >= 10)
-    ) {
-      const sg = readStarGuardiansEngine(state);
-      patch = {
-        starterGuardianPicked: true,
-        immortalSeekTokens: state.immortalSeekTokens + 10,
-        starGuardians: { ...sg, starterGiftClaimed: true },
-      };
-    }
+    const patch = claimFirstStarCallGiftEngine(state);
     if (!patch) return false;
     const unlockedSystems = state.unlockedSystems.includes('talents')
       ? state.unlockedSystems
@@ -3165,7 +3175,7 @@ const store = create<Session>((set, get) => {
       return false;
     }
     inkSynth.enabled = next.soundEnabled;
-    set({ ...next, idleChestBank: next.idleChestBank, ...newArchiveSelections, saveEpoch: get()[K_saveEpoch] + 1, saveStatus: 'ready' });
+    set({ ...OPTIONAL_GAME_STATE_RESET, ...next, ...newArchiveSelections, saveEpoch: get()[K_saveEpoch] + 1, saveStatus: 'ready' });
     return true;
   },
 
@@ -3175,7 +3185,7 @@ const store = create<Session>((set, get) => {
     const saveStatus = saveSession.write(serializeSave(initial), true);
     if (saveStatus !== 'ready') return set({ saveStatus });
     inkSynth.enabled = initial.soundEnabled;
-    set({ ...initial, idleChestBank: initial.idleChestBank, ...newArchiveSelections, saveStatus: 'ready', saveEpoch: get()[K_saveEpoch] + 1 });
+    set({ ...OPTIONAL_GAME_STATE_RESET, ...initial, ...newArchiveSelections, saveStatus: 'ready', saveEpoch: get()[K_saveEpoch] + 1 });
   },
   };
 });

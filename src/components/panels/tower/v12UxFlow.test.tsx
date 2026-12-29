@@ -2,7 +2,8 @@
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createInitialState } from '../../../engine/saveEngine';
+import { createInitialState, encodeSave, serializeSave } from '../../../engine/saveEngine';
+import { createStarGuardiansState, grantGuardianCopy } from '../../../engine/starGuardians/engine';
 import { useWorldStore } from '../../../store/worldStore';
 import { readDaoMasteryView } from '../../layout/daoMasteryView';
 import { pickGrandMilestoneBeatForClear } from './GrandMilestoneBanner';
@@ -200,5 +201,39 @@ describe('V12 前端体验闭环与边界测试', () => {
     expect(host.textContent).not.toContain('凤九歌');
     expect(host.textContent).not.toContain('龙公');
     expect(host.textContent).not.toContain('红莲魔尊');
+  });
+
+  it('导入新档与重开新档不会残留旧档的护道人、剑道修为或首礼状态（可选字段归零防串档）', () => {
+    const sg = grantGuardianCopy(createStarGuardiansState(), 'long_gong').sg;
+    const oldSave = {
+      ...createInitialState(1700000000000),
+      grandTowerScale: 600 as const,
+      realmIndex: 1,
+      bestTowerWave: 49,
+      starterGuardianPicked: true,
+      daoMastery: { exp: { gear_soul: 9999 }, naturalTier: { gear_soul: 4 } },
+      starGuardians: { ...sg, activeSquad: ['long_gong' as const], starterGiftClaimed: true },
+      saveStatus: 'ready' as const,
+    };
+    useWorldStore.setState(oldSave);
+
+    const fresh = { ...createInitialState(1700000001000), grandTowerScale: 600 as const, realmIndex: 1, bestTowerWave: 10 };
+    const code = encodeSave(serializeSave(fresh, 1700000001000));
+    expect(useWorldStore.getState().importSaveBase64(code)).toBe(true);
+
+    const imported = useWorldStore.getState();
+    expect(imported.starGuardians?.owned ?? {}).toEqual({});
+    expect(imported.starGuardians?.activeSquad ?? []).toEqual([]);
+    expect(imported.daoMastery).toBeUndefined();
+    expect(imported.starterGuardianPicked).toBeUndefined();
+
+    // hardReset 同样彻底清空旧档残留护道人与剑道经验
+    useWorldStore.setState(oldSave);
+    useWorldStore.getState().hardReset();
+    const reset = useWorldStore.getState();
+    expect(reset.starGuardians?.owned ?? {}).toEqual({});
+    expect(reset.starGuardians?.activeSquad ?? []).toEqual([]);
+    expect(reset.daoMastery).toBeUndefined();
+    expect(reset.starterGuardianPicked).toBeUndefined();
   });
 });

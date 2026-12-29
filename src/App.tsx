@@ -9,6 +9,7 @@ import { useReturnPath } from './components/layout/useReturnPath';
 import { DAO_IDS, DAO_LADDER, DAO_ORDINALS } from './data/daoLadder';
 import { daoSheetId } from './components/layout/SingularityEntry';
 import { readDaoMasteryView } from './components/layout/daoMasteryView';
+import { requestStarHallTab } from './components/panels/star/starTabIntent';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { inkSynth } from './audio/inkSynth';
 import { useInkScene } from './audio/useInkScene';
@@ -889,7 +890,12 @@ function GameApp() {
                   target={openingBeat}
                   onClose={closeOpeningBeat}
                   onFollowMilestone={(trigger) => {
-                    useGameStore.getState().markMilestoneBeatSeen(trigger.beatId);
+                    const store = useGameStore.getState();
+                    store.markMilestoneBeatSeen(trigger.beatId);
+                    if (trigger.beatId === 'beat_star_altar_open') {
+                      if (!store.starterGuardianPicked) store.claimFirstStarCallGift();
+                      requestStarHallTab('call');
+                    }
                     setOpeningBeat(null);
                     if (trigger.system === 'hub') {
                       followGuide({ system: 'meridian', anchor: trigger.followAnchor ?? 'breakthrough', hint: '点破境印突破' });
