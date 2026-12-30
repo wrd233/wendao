@@ -12,7 +12,7 @@ import type { GuardianId } from '../../../src/data/starGuardians'
 export const write = (name: string, data: unknown) =>
   writeFileSync(
     LAB_DIR + '/' + LAB_VERSION + '-' + name,
-    typeof data === 'string' ? data : JSON.stringify(data, null, 2) + '\n',
+    typeof data === 'string' ? data : JSON.stringify(data) + '\n',
   )
 export const read = (name: string) => JSON.parse(readFileSync(LAB_DIR + '/' + name, 'utf8'))
 export const start = (minute = 120, version = 'v13', seed = 13): GameState =>
@@ -67,6 +67,7 @@ export function fight(z: InkSetup, detail = false) {
   let heal: number | undefined, control: number | undefined
   const deaths: [number, number][] = []
   const seen = new Set<number>()
+  const actorsById = new Map<number, unknown[]>()
   const gates: [number, number, number][] = []
   for (let i = 0; a.status === 'running' && i < hz * 120; i++) {
     const hp = a.player.hp
@@ -81,11 +82,13 @@ export function fight(z: InkSetup, detail = false) {
       control = a.tick
     for (const w of waves) if (!w.clear && w.enemies.every((e) => e.hp <= 0)) w.clear = a.tick
     if (detail) {
-      for (const e of a.enemies)
+      for (const e of a.enemies) {
+        if (!actorsById.has(e.id)) actorsById.set(e.id,[e.id, e.name, e.archetype, e.wave, e.spawnTick, e.treasure, e.intrusion])
         if (e.hp <= 0 && !seen.has(e.id)) {
           seen.add(e.id)
           deaths.push([a.tick, e.id])
         }
+      }
       if (a.tick % hz === 0) gates.push([a.tick, a.player.hp, roster.reduce((n, e) => n + e.hp, 0)])
     }
   }
@@ -107,6 +110,8 @@ export function fight(z: InkSetup, detail = false) {
     domain: b.domain,
     X: b.X,
     spread: b.spread,
+    fingerprint: z.fingerprint,
+    engagement: b.allocation?.encounter ?? 0,
     limit: b.L,
     base: b.baseDps,
     dps: b.targetDps,
@@ -142,6 +147,7 @@ export function fight(z: InkSetup, detail = false) {
     lostAlly: first(/^星灯$/),
     cast: detail ? cast : cast.slice(0, 3),
     ...(detail && {
+      actors:[...actorsById.values()],
       deaths,
       gates,
       hits: hits.map((h) => [h.tick, h.kind, h.target, h.actual, h.broken, h.enemyHp]),

@@ -8,7 +8,7 @@ const rows = []
 function run(s, floor, p, label, detail = false) {
   const z = setup(s, floor, p)
   const comparison = globalThis.comparison
-  const r = fight(z, detail)
+  const r = fight(z, detail || phase === 'builds')
   const a = createArena(z)
   const initial = a.enemies.filter(
     (e) => !e.treasure && !e.intrusion && (e.wave ?? 1) === (a.enemies[0].wave ?? 1),

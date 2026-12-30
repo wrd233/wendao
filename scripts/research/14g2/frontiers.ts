@@ -18,7 +18,7 @@ for (const minute of [5, 15, 30, 60]) {
   pilot.time = minute * 60
   for (let i = 0; i < 6; i++) {
     const floor = state.bestTowerWave + 1
-    if (floor === 165) break
+    if (floor === 165 || floor === 17) break
     const limit = grandTowerWorldLimit(state)
     if (floor > limit) {
       denied.push({ minute, floor, limit })
@@ -40,7 +40,7 @@ for (const minute of [5, 15, 30, 60]) {
               cost: state.spiritStones - s.spiritStones,
               cash: s.spiritStones,
               level: main(s).enhance,
-              ...fight(entry.setup),
+              ...fight(entry.setup,true),
             }
             get().finishGrandChain('voluntary')
             trials.push(row)

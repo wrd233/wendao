@@ -1,12 +1,12 @@
-import { OLD_DOMAIN_BOSS_AWE_MULT, domainBudgetFor, grandDomShape, grandStageHpBudget, grandStageThreatMult,
+import { OLD_DOMAIN_BOSS_AWE_MULT, STAGES_PER_DOMAIN, grandDomShape, grandStageHpBudget, grandStageThreatMult,
   toGrandStageRef, type GrandStageRef } from '../data/grandTowerContract'
 import { GRAND_DOMAINS, GRAND_MINOR_FORCE as subStage, grandDomainIndex } from '../data/grandTower'
-import { STAGES_PER_DOMAIN } from '../data/grandTowerContract'
 import { grandEcologyFor } from '../data/towerEcology'
 import type { GameState } from '../types/game'
 import type { DerivedStats } from '../types/modifiers'
 import { battleCritical } from './battleMedicine'
-import { hyperbolic } from './mathCurves'
+import { channelIncrements, domainBudget, encounterIncrement, weaponAllocation } from './combatBudget/pricing'
+import { readResonanceView } from './resonanceEngine'
 import { computeDerivedStats, coreMeridians, tribulationGrade } from './modifierEngine'
 import { originalMaturity, originalStarMultiplier, wornOriginals23 } from './natalCraft/growth/battle'
 import { enhanceMultiplierFor } from './natalCraft/growth/training'
@@ -34,17 +34,11 @@ export function mainCredit(s: GameState, domain = combatDomain(s)) {
   const starCap = Math.min(5, domain, 1 + Math.floor(level / 20))
   const stars = Math.min(Math.max(main?.stars ?? 1, proved), starCap)
   const migration = level > fullCreditLevel || stars > (main?.stars ?? 1)
-  return { main, mainLevel, level, stars, fullCreditLevel, excessLevel: mainLevel - fullCreditLevel, migration }
+  return { main, mainLevel, level, stars, ceiling: levels[index], fullCreditLevel, excessLevel: mainLevel - fullCreditLevel, migration }
 }
 
-export function domainBudget(domain: number, primaryOnly: number, pool: number, deltaEhp: number) {
-  const { maxSpreadL: L, primaryCapS: S, halfSatK: K } = domainBudgetFor(domain)
-  const P = 1 + Math.min(S - 1, Math.max(0, primaryOnly))
-  const X = Math.max(0, pool)
-  const B = 1 + (L / S - 1) * hyperbolic(X, K)
-  const survival = 1 + (Math.sqrt(L) - 1) * hyperbolic(Math.max(0, deltaEhp), 1.5)
-  return { domain, L, P, X, B, spread: P * B, survival }
-}
+export { domainBudget }
+
 const abyssFactor = (band: number) =>
   3.4 ** (Math.min(5, band) + 3 * Math.log1p(Math.max(0, band - 5) / 3))
 
@@ -164,7 +158,7 @@ function kingPacing(ref: GrandStageRef, core: Response) {
   return nominal / firstWindow * Math.min(1, core.dps / core.opening)
 }
 
-function channelPrices(s: GameState, stats: DerivedStats, setup: InkSetup, level: number, stars: number) {
+function channelPrices(s: GameState, stats: DerivedStats, setup: InkSetup, level: number, stars: number, trialEdge = 0) {
   const core = coreMeridians(s.unlockedMeridians)
   const { player } = setup
   const response = referenceResponse(setup, setup.grandStage!.domain)
@@ -176,7 +170,7 @@ function channelPrices(s: GameState, stats: DerivedStats, setup: InkSetup, level
   const crit = battleCritical(player.crit, player.critDamage)
   const tempo = player.speed * crit.expected * stats.swordCount ** (setup.form === 'sword' || setup.form === 'blade'
     ? .87 : setup.form === 'thunder' ? .72 : .65)
-  const bridges = (1 + mat.edge) * mat.starLayer * layers.starMight * layers.sinkMight *
+  const bridges = (1 + mat.edge + trialEdge) * mat.starLayer * layers.starMight * layers.sinkMight *
     (stats.singularities?.multiplier ?? 1) * full.caveProjection * (stats.swordDao?.layer ?? 1)
   // Strip the spine and the already priced channels before taking each relative increment.
   // This keeps e.g. the same codex entry out of the pool a second time.
@@ -205,15 +199,20 @@ export function freezeDomainBudget(s: GameState, stats: DerivedStats, setup: Ink
   const domain = combatDomain(s)
   const { player } = setup
   const core = coreMeridians(s.unlockedMeridians)
-  const { level, stars } = mainCredit(s, domain)
+  const { level, stars, ceiling, mainLevel } = mainCredit(s, domain)
+  const resonance = readResonanceView(s)
+  const weapon = weaponAllocation(domain, level, ceiling, mainLevel, resonance.effective)
   const k = s.minorSubStage ?? (s.realmSubStage === 2 ? 3 : s.realmSubStage)
   const baseDps = spine(domain, k, level, stars, core.dps)
   const baseEhp = 150 + 33 * s.realmIndex
-  const { channels, response, crit } = channelPrices(s, stats, setup, level, stars)
+  const { channels, response, crit } = channelPrices(s, stats, setup, level, stars, resonance.extraEdge)
   const base = baseline(s, setup, level, stars)
   const reference = channelPrices(base.s, base.stats, base.setup, level, stars)
-  const increments = (Object.keys(channels) as (keyof typeof channels)[]).map(key =>
-    Math.max(0, channels[key] / reference.channels[key] - 1))
+  const sample = sampleSlot(ref)
+  const unit = sample === 50 ? response.dps : referenceResponse(setup, ref.domain, sample).dps
+  const pacing = sample === 50 ? kingPacing(ref, reference.response) : referenceResponse(base.setup, ref.domain, sample).dps / reference.response.dps
+  const encounter = sample === 50 ? 0 : encounterIncrement(unit / response.dps / pacing)
+  const increments = channelIncrements(channels, reference.channels, weapon.paid)
   const att = setup.daoAttach
   const active = att?.awakened ? [att.dao, ...s.activeSingularities.filter(id => id !== att.dao)] : s.activeSingularities
   const seals = sealChannels({ ...s, activeSingularities: active })
@@ -221,8 +220,8 @@ export function freezeDomainBudget(s: GameState, stats: DerivedStats, setup: Ink
   // Exactly one equipped main path, even when natural practice exceeds the exam tier.
   const primary = Math.max(sealPrimary, att && s.daoMastery ? [0, 0, 0, .12, .22, .32, .44, .60][att.tier] : 0)
   const pool = seals.base - 1 + seals.secondary + tribulationGrade(s) +
-    increments.reduce((sum, value) => sum + value, 0)
-  const budget = domainBudget(domain, primary, pool, response.ehp / reference.response.ehp - 1)
+    Object.values(increments).reduce((sum, value) => sum + value, 0) + weapon.trial + encounter
+  const budget = domainBudget(domain, primary, pool, response.ehp / reference.response.ehp - 1, weapon.excess)
   // The reference fight prices pet attacks, skill timing and sword pulses. Only already
   // conquered stages may release the uncompressed channels, after this measurement.
   const m = setup.artifacts
@@ -236,14 +235,12 @@ export function freezeDomainBudget(s: GameState, stats: DerivedStats, setup: Ink
     : budget.spread
   const targetDps = baseDps * release * (m?.oldDamage ?? 1)
   const targetEhp = baseEhp * budget.survival
-  const sample = sampleSlot(ref)
-  const unit = sample === 50 ? response.dps : referenceResponse(setup, ref.domain, sample).dps
-  const pacing = sample === 50 ? kingPacing(ref, reference.response) : referenceResponse(base.setup, ref.domain, sample).dps / reference.response.dps
   const attack = targetDps * pacing / unit
   const defenseScale = targetEhp / response.ehp
   const oldBossAwe = ref.isDomainBoss && ref.domain < domain && s.bestTowerWave >= ref.stage
   return {
-    ...setup, oldBossAwe, budget: { ...budget, baseDps, targetDps, targetEhp, pacing, channels, crit },
+    ...setup, oldBossAwe, budget: { ...budget, baseDps, targetDps, targetEhp, pacing, channels, crit,
+      ...(weapon.excess || weapon.trial || encounter ? { allocation: { ...weapon, encounter, increments } } : {}) },
     player: { ...player, attack, hp: player.hp * defenseScale, shield: player.shield * defenseScale },
     steleShield: (setup.steleShield ?? 0) * defenseScale,
     starSquad: scaleSquad(setup.starSquad, attack / player.attack),
