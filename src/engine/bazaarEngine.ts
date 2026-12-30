@@ -1,3 +1,4 @@
+import { getEffectiveCapsWithDao } from './realmCapEngine';
 import { realmSpiritReference, realmStonePrice } from '../data/realms';
 import { carriesUnusedProof } from './daoInheritanceEngine';
 import { DAO_CLUES } from '../data/daoLadder';
@@ -71,7 +72,8 @@ export function isBazaarProductEligible(product: BazaarProduct, state: GameState
     case 'pill': return has('alchemy');
     case 'blueprint':
       return has('cave') && caveWondersUnlocked(state) && !state.bazaar.blueprints[id] &&
-        realm >= (product.rarity === 'mythic' ? 5 : product.rarity === 'epic' ? 4 : 2);
+        realm + (state.grandTowerScale === 600 ? getEffectiveCapsWithDao(state).marketRealmLift : 0) >=
+          (product.rarity === 'mythic' ? 5 : product.rarity === 'epic' ? 4 : 2);
     case 'token': return marketDisclosure(state).seeking && isResourceSinkUnlocked(state, 'immortalSeekTokens');
     case 'scroll':
     case 'technique': {

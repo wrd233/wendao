@@ -1,3 +1,4 @@
+import { getEffectiveCapsWithDao } from './realmCapEngine';
 import { grandCultivationGoal } from './tribulationEngine';
 import { grandIdleEssencePerMin, grandIdleStonesPerMin } from '../data/grandTower';
 import { readHorizonMilestones } from './horizonMilestones';
@@ -22,6 +23,7 @@ import type { GameState, SystemId } from '../types/game';
 import type { ItemResourceId } from './itemCatalog';
 
 export type BottleneckKind =
+  | 'breakthrough_wait'
   | 'weapon_star_cap'      // 主兵刃达到当前星级上限，缺器魄升星破限
   | 'weapon_enhance_spike' // 灵石足够或接近下一淬锋阶跃（Lv.5/10/20）
   | 'meridian_node'        // 关键经脉穴位可冲（灵海/剑骨/小周天/正经）
@@ -90,6 +92,15 @@ export function diagnosePrimaryBottleneck(state: GameState, context?: Bottleneck
   };
   if (grand && gap('tower') && (!blocked || !state.realmIndex)) return advance();
   const stats = computeDerivedStats(state);
+  if (grand && missing.length === 1 && gap('spirit')) {
+    const shortfall = gap('spirit');
+    const minutes = Math.ceil(shortfall / (60 * stats.spiritPerSec * stats.tower.offlineRate));
+    const estimate = state.alchemy.batch || !Number.isFinite(minutes) ? '丹炉会影响恢复，先看破境条件' :
+      '按当前恢复约需 ' + minutes + ' 分钟，攒够后再冲关';
+    return { kind: 'breakthrough_wait', focusResource: 'spirit', shortfall, expectedGainPct: null,
+      system: goal.requiresAscension ? 'prestige' : 'meridian', anchor: goal.requiresAscension ? 'ascend-start' : 'breakthrough',
+      headline: '留神识冲关', causeAction: '只差 ' + shortfall + ' 神识。' + estimate + '。', tone: 'jade' };
+  }
   const pct = (ratio: number) => Math.round((ratio - 1) * 1000) / 10;
   const candidates: { score: number; action: BottleneckDiagnosis }[] = [];
   // Prefer a gain the player can realize now. When stuck, compare combat changes first.
@@ -103,7 +114,7 @@ export function diagnosePrimaryBottleneck(state: GameState, context?: Bottleneck
       const level = weapon.enhance ?? 0;
       const cap = enhanceCapFor(weapon, state);
       const target = nextEnhanceMilestone(level, cap);
-      if (level >= cap && weapon.stars < 5) {
+      if (level >= cap && weapon.stars < (grand ? getEffectiveCapsWithDao(state).weaponStarCap : 5)) {
         if (grand && !grandIdleEssencePerMin(state, state.bestTowerWave)) {
           if (gap('qi')) return { kind: 'meridian_node', focusResource: 'qi', shortfall: gap('qi'), expectedGainPct: null,
             system: 'meridian', anchor: 'dantian', headline: '吐纳蓄力', tone: 'jade',
@@ -123,7 +134,7 @@ export function diagnosePrimaryBottleneck(state: GameState, context?: Bottleneck
         return { kind: 'weapon_star_cap', focusResource: 'relicEssence', shortfall: essence, expectedGainPct: gain,
           system: !essence ? 'gear' : spare ? 'forge' : 'combat', anchor: !essence ? 'gear-enhance' : spare ? 'forge-trial' : 'tower-enter',
           headline: '主兵升星破限', tone: essence ? 'jade' : 'gold',
-          causeAction: `淬锋已满，${essence ? '还差' + essence + '器魄，' + route : credit ? '用已有星数升星' : '升星可继续强化'}，伤害提升${gain}%。` };
+          causeAction: `淬锋已满，${essence ? '还差' + essence + '器魄，' + route : credit ? '用已有星数升星' : '升星可继续强化'}，星威提升${gain}%。` };
       }
       if (target) {
         const cost = enhanceCumulativeCost(target) - enhanceCumulativeCost(level);
@@ -133,8 +144,8 @@ export function diagnosePrimaryBottleneck(state: GameState, context?: Bottleneck
         const near = state.spiritStones >= trainingPrice24('enhance', level + 1).stones && shortfall <= cost * .2;
         if (!shortfall || near) offer({ kind: 'weapon_enhance_spike', focusResource: 'spiritStones', shortfall,
           expectedGainPct: gain, system: 'gear', anchor: 'gear-enhance', headline: title,
-          causeAction: shortfall ? `可先淬锋一级，再攒${shortfall}灵石到${target}级，累计增伤${gain}%。`
-            : `花${cost}灵石强化主兵，伤害提升${gain}%。` }, gain * (blocked ? 2 : 1));
+          causeAction: shortfall ? `可先淬锋一级，再攒${shortfall}灵石到${target}级，主兵倍率提升${gain}%。`
+            : `至多花${cost}灵石，主兵倍率提升${gain}%。` }, gain * (blocked ? 2 : 1));
         else if (open('combat')) candidates.push({ score: blocked ? 30 : 5, action: farm(shortfall, title, gain) });
       }
     }

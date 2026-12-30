@@ -1,3 +1,4 @@
+import { getEffectiveCapsWithDao } from './realmCapEngine';
 import { hasSetBonus } from './gearSetEngine';
 import { hasConstellation } from './constellationEngine';
 import { hasTalent, spiritResonance } from './talentEngine';
@@ -23,9 +24,12 @@ export function emptyCloneReport(): CloneReport {
   return { towerRuns: 0, trips: 0, stones: 0, herbs: {}, fragments: 0, notices: [], suppressions: 0 };
 }
 
-export function cloneCapacity(state: Pick<GameState, 'realmIndex' | 'daoUpgrades'>): number {
+export function cloneCapacity(state: Pick<GameState, 'realmIndex' | 'daoUpgrades'> &
+  Parameters<typeof getEffectiveCapsWithDao>[0]): number {
   if (state.realmIndex < 5) return 0;
-  return state.realmIndex >= 6 || state.daoUpgrades.dao_clone_slot > 0 ? 3 : 2;
+  if (state.realmIndex >= 6 || state.daoUpgrades.dao_clone_slot > 0) return 3;
+  // A sect specialist may open the third existing post in 元婴. Never create a fourth slot.
+  return state.grandTowerScale === 600 && getEffectiveCapsWithDao(state).sectSlotLift > 0 ? 3 : 2;
 }
 
 export function hasFurnaceClone(state: GameState): boolean {
