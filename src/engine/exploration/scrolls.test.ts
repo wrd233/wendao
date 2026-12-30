@@ -100,25 +100,23 @@ describe('五门无序，旧游可温', () => {
     expect(explorationView(visitor, 'pool').unlocked).toBe(false);
   });
 
-  it('原有七迹保持原序、原产物，兼容 V20 与 V21；今生未破关只读，不可再领', () => {
+  it('原有七迹保持原序、原产物，V22 读取；今生未破关只读，不可再领', () => {
     for (const key of TOWER_DISCOVERIES) {
       expect(POOL_SITES[key]).toBe(POOL_READINGS[key].spot);
       expect(POOL_HERBS[key]).toBe(POOL_READINGS[key].herb);
     }
     const s = begin(5);
     const discoveries = ['plum', 'return', 'pool', 'stele', 'root', 'echo', 'frost'];
-    for (const schemaVersion of [20, 21]) {
-      const legacy = parseSave(JSON.stringify({ ...s, schemaVersion, towerInk: { ...s.towerInk, discoveries } }))!;
-      expect(legacy.towerInk.scrolls).toBeUndefined();
-      expect(legacy.towerInk.discoveries).toEqual(discoveries);
-      const core = take(legacy, choice(legacy, 'pool', 'core', 0));
-      const deep = take(core, choice(core, 'pool', 'deep', 1));
-      expect(deep.herbs).toEqual(legacy.herbs);
-      const old = again(deep);
-      expect(explorationView(old, 'pool')).toMatchObject({ active: false, unlocked: true, history: discoveries });
-      expect(explorationView(old, 'pool').deep).toEqual(explorationView(deep, 'pool').deep);
-      for (const spot of [0, 1, 2] as const) expect(applyExploration(old, see(old, 'pool', spot))).toBeNull();
-    }
+    const legacy = parseSave(JSON.stringify({ ...s, towerInk: { ...s.towerInk, discoveries } }))!;
+    expect(legacy.towerInk.scrolls).toBeUndefined();
+    expect(legacy.towerInk.discoveries).toEqual(discoveries);
+    const core = take(legacy, choice(legacy, 'pool', 'core', 0));
+    const deep = take(core, choice(core, 'pool', 'deep', 1));
+    expect(deep.herbs).toEqual(legacy.herbs);
+    const old = again(deep);
+    expect(explorationView(old, 'pool')).toMatchObject({ active: false, unlocked: true, history: discoveries });
+    expect(explorationView(old, 'pool').deep).toEqual(explorationView(deep, 'pool').deep);
+    for (const spot of [0, 1, 2] as const) expect(applyExploration(old, see(old, 'pool', spot))).toBeNull();
   });
 
   it('初见三景不偷拿花：须另行采花、寻根、辨霜、问梅，迟来的同一指不作两次', () => {

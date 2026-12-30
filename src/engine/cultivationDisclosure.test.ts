@@ -22,13 +22,12 @@ describe('修身三境 · 现有进度只加不减，是否能用仍看原规则
     expect(JSON.stringify(s)).toBe(before);
   });
 
-  it('历世高阶、已觉醒或旧版完整道印都可回看，不能凭回忆越阶操作', () => {
+  it('历世高阶或已觉醒都可回看，不能凭回忆越阶操作', () => {
     const seals: GameState['awakenedSingularities'] = ['gear_soul', 'meridian_innate', 'talent_sovereign'];
     const full = disclosed(fresh({ daoTiers: ranks(4) }));
     for (const s of [
       fresh({ everDaoTiers: ranks(3) }), fresh({ everAwakenedSingularities: seals }),
       fresh({ awakenedSingularities: seals }),
-      fresh({ legacyV20Privileges: { fullSeals: seals, natalSlot: false, sectInfusion: false } }),
     ]) {
       expect(disclosed(s)).toEqual(full);
       expect(natalSlotUnlocked(s) || starExtensionsUnlocked(s) || extraordinaryMeridiansUnlocked(s)).toBe(false);
@@ -54,7 +53,7 @@ describe('修身三境 · 现有进度只加不减，是否能用仍看原规则
     expect(swordDisclosure(fresh({ pendingRelicRoll: {
       relicId: 'relic_cloud_sword', affixes: [{ id: 'keen', grade: 1 }, { id: 'qi', grade: 2 }],
     } })).lock).toBe(true);
-    expect(swordDisclosure(fresh({ legacyV20Privileges: { fullSeals: [], natalSlot: true, sectInfusion: false } })))
+    expect(swordDisclosure(fresh({ equippedBySlot: { ...s.equippedBySlot, natal: 'relic_cloud_sword' } })))
       .toMatchObject({ natal: true, combos: false });
     expect(swordDisclosure({ ...s, trackedGearSetId: 'qingming' }).sets).toBe(true);
     expect(swordDisclosure(fresh({ boundSwordSpirits: { relic_cloud_sword: 'lone' } })).scrolls).toBe(true);

@@ -147,20 +147,20 @@ describe('eligibility, scenes and claims', () => {
     }
   }, 30_000);
 
-  it('respects gift, lone-sword occupancy, independent early natal and legacy privileges', () => {
+  it('respects gift, lone-sword occupancy, independent natal slot and its binding', () => {
     const s=start(2,[silk,box,robe]);
     expect(previewLoadout(s,owned('constructor'),ctx)).toMatchObject({reason:'unknown-relic'});
     expect(previewLoadout({...s,sectTeaching:{1:{relicId:silk}}},owned(silk),ctx)).toMatchObject({reason:'disciple-held'});
     expect(previewLoadout({...s,trials:{...s.trials,activeId:'lone_sword'}},owned(box),ctx)).toMatchObject({reason:'equipment-limit'});
     expect(previewLoadout(s,owned(robe),ctx)).toMatchObject({reason:'locked-slot'});
     expect(ready({...s,trials:{...s.trials,completed:['lone_sword']}},owned(robe)).slot).toBe('armor');
-    const legacy={...s,legacyV20Privileges:{natalSlot:true,fullSeals:[],sectInfusion:false}};
-    expect(previewLoadout(legacy,{kind:'owned',id:silk,slot:'natal'},ctx)).toMatchObject({reason:'bound-only'});
-    const p=ready({...legacy,natalWeaponId:wood},{kind:'owned',id:wood,slot:'natal'});
+    const unlocked={...s, realmIndex: 4, daoTiers: { gear_soul: 4 }};
+    expect(previewLoadout(unlocked,{kind:'owned',id:silk,slot:'natal'},ctx)).toMatchObject({reason:'bound-only'});
+    const p=ready({...unlocked,natalWeaponId:wood},{kind:'owned',id:wood,slot:'natal'});
     expect(p.movedFrom).toBe('weapon'); expect(p.after.natal.independentOccupant).toBe(wood);
     expect(p.after.natal.slotBonus).toBe(false);
-    expect(p.after.tower).toEqual(makeHordeSetup({...legacy,natalWeaponId:wood,
-      ...equipRelicSlot({...legacy,natalWeaponId:wood},'natal',wood)},plan,10));
+    expect(p.after.tower).toEqual(makeHordeSetup({...unlocked,natalWeaponId:wood,
+      ...equipRelicSlot({...unlocked,natalWeaponId:wood},'natal',wood)},plan,10));
   });
 
   it('compares a synthetic pair through the receipt interface; recommendations are not ownership or rarity', () => {

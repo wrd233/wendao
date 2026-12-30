@@ -117,7 +117,6 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
   const [requested, setPage] = useState<Page>(() => status === 'ready' ? 'cloud' : 'local');
   const page = status !== 'ready' && requested === 'cloud' ? 'local' : requested;
   const [writing, setWriting] = useState(false);
-  const [originalJourney] = useState(saveSession.originalJourney);
   const [backup, setBackup] = useState('');
   const [incoming, setIncoming] = useState('');
   const [message, setMessage] = useState('');
@@ -279,10 +278,6 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
               <div className="flex flex-wrap gap-2">
                 {status === 'ready' && <button className="ink-action" onClick={() => recover(saveSession.beforeReplace,
                   '已填入替换前的存档。若恢复的是引云前的旧卷，本机会忘记道印，请先另存四词。', '还没有替换记录。')}>找回替换前进度</button>}
-                {originalJourney && <button className="ink-action" onClick={() => {
-                  setIncoming(originalJourney);
-                  setMessage('已填入归山前的旧存档，确认导入后恢复。');
-                }}>找回旧存档</button>}
                 <button className="ink-action" onClick={pasteBackup}><Clipboard size={15} /> 粘贴存档码</button>
                 <button className="ink-action" onClick={() => fileInput.current?.click()}>读取备份文件</button>
               </div>

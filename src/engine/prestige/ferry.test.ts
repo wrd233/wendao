@@ -316,7 +316,7 @@ describe('渡口 · 三条入口共用的真实写入', () => {
     saveSession.load();
   });
 
-  it('同一时刻与随机流下，阅读 35 秒、中途跳过、直接签下，所得完整 V21 字节一致且可重读', () => {
+  it('同一时刻与随机流下，阅读 35 秒、中途跳过、直接签下，所得完整 V22 字节一致且可重读', () => {
     const inputs = new Set<string>();
     const snapshots = [35, 3, 0].map(seconds => {
       const { source, files, write } = memory();
@@ -336,7 +336,7 @@ describe('渡口 · 三条入口共用的真实写入', () => {
       const raw = files.get(SAVE_KEY)!;
       const saved = parseSave(raw, now);
       expect(saved).toMatchObject({
-        schemaVersion: 21, reincarnationCount: 2, lifeDoctrine: 'sword', daoFruits: view.balance,
+        schemaVersion: 22, reincarnationCount: 2, lifeDoctrine: 'sword', daoFruits: view.balance,
         trials: { activeId: 'no_pills' }, calamityLevel: 1, phantomRelicIds: [vessel],
       });
       expect(saved?.pendingDestinyChoices).toHaveLength(3);

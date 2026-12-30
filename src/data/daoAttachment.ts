@@ -248,9 +248,7 @@ export function buildDaoAttachment(
   if (tier < 1) return undefined;
   const stage = effectiveAttachStage(dao, tier);
   const clampedTier = Math.min(DAO_LADDER[dao].maxTier, tier) as DaoTargetTier;
-  const release = state.legacyV20Privileges?.fullSeals.includes(dao)
-    ? 1
-    : daoTierRelease(state, dao, clampedTier);
+  const release = daoTierRelease(state, dao, clampedTier);
   const awakened = tier >= 4 && state.awakenedSingularities.includes(dao) && state.activeSingularities.includes(dao);
   const masteryScale = daoMasteryScale(state, dao);
   const payload: DaoAttachmentSnapshot['payload'] = {};

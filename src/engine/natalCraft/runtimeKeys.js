@@ -28,7 +28,7 @@ export const [
   K_guard, K_guardCost, K_guardUntil, K_hazards, K_heartDemon, K_heavenShards, K_herbGrowthSpeed, K_hereditaryVeinId, K_historicalRelics,
   K_historicalTechniques, K_history, K_holder, K_immortalRank, K_immortalReforge, K_immortalSource, K_imprintedSweepWave, K_includes, K_inheritedRelicIds,
   K_inheritedSpiritFire, K_innate, K_inscription, K_intentStacks, K_items, K_kill_shield, K_lastHit, K_lastMove, K_lastSavedAt,
-  K_legacyRank, K_legacyRefine, K_legacyV20Privileges, K_legendaryEffect, K_length, K_lifeDoctrine, K_lifeManualTowerWave, K_lifeNumber, K_lifeStartCodexCount,
+  K_legacyRank, K_legacyRefine, K_legendaryEffect, K_length, K_lifeDoctrine, K_lifeManualTowerWave, K_lifeNumber, K_lifeStartCodexCount,
   K_lightning, K_lives, K_mainTechniqueId, K_manual, K_maxEquippedRelics, K_maxHp, K_mechanisms, K_methods, K_minSpirit,
   K_mireUntil, K_modifiers, K_moments, K_momentum, K_mythic, K_natalWeaponId, K_nextCast, K_nextDecision, K_nextState,
   K_nineThunderRelics, K_object, K_objectId, K_objects, K_openUntil, K_orbit, K_origin, K_original23, K_originalId,
@@ -61,7 +61,7 @@ export const [
   "$ngerprint$rstClearedVeins#lags%tMap$ights$oor#ormTraits&ation#ragmentCrit$eeze!gacha#ear_soul" +
   "#uard(Cost(Until!hazards#eartDemon%venShards$rbGrowthSpeed%editaryVeinId#istoricalRelics-Techniques)y#older" +
   "!immortalRank,eforge+Source$printedSweepWave#ncludes$heritedRelicIds,SpiritFire$nate$scription$tentStacks#tems!kill_shield" +
-  "!lastHit&Move&SavedAt#egacyRank*efine)V20Privileges%endaryEffect$ngth#ifeDoctrine&ManualTowerWave&Number&StartCodexCount" +
+  "!lastHit&Move&SavedAt#egacyRank*efine%endaryEffect$ngth#ifeDoctrine&ManualTowerWave&Number&StartCodexCount" +
   "$ghtning$ves!mainTechniqueId$nual$xEquippedRelics%Hp#echanisms$thods#inSpirit$reUntil#odifiers$ments" +
   ")um#ythic!natalWeaponId#extCast&Decision&State#ineThunderRelics!object)Id)s#penUntil#rbit" +
   "$igin)al23+Id#wnedRelics&r!participants$yload#eakTowerWave$ndingDestinyChoices*OfflineSummary*Q*RelicRoll" +
@@ -105,7 +105,6 @@ export { K_historicalTechniques as V_historicalTechniques };
 export { K_innate as V_innate };
 export { K_inscription as V_inscription };
 export { K_kill_shield as V_kill_shield };
-export { K_legacyV20Privileges as V_legacyV20Privileges };
 export { K_manual as V_manual };
 export { K_mythic as V_mythic };
 export { K_object as V_object };

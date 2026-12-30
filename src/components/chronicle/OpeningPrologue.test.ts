@@ -51,13 +51,11 @@ describe('初入山门', () => {
     expect(canOpenPrologue({ ...s, saveEpoch: 3 }, serializeSave(s), optIn, true)).toBe(true);
   });
 
-  it('无人值守的旧档快照不因显式演出而启动剧情', () => {
-    for (const schemaVersion of [20, 21]) {
-      const raw = JSON.stringify({ ...seed(), schemaVersion });
-      const loaded = parseSave(raw)!;
-      expect(loaded).not.toBeNull();
-      expect(canOpenPrologue({ ...fresh(), ...loaded }, raw, optIn, true)).toBe(false);
-    }
+  it('无人值守的 V22 快照不因显式演出而启动剧情', () => {
+    const raw = JSON.stringify({ ...seed() });
+    const loaded = parseSave(raw)!;
+    expect(loaded).not.toBeNull();
+    expect(canOpenPrologue({ ...fresh(), ...loaded }, raw, optIn, true)).toBe(false);
     for (const original of ['', '{}', 'bad']) expect(canOpenPrologue(fresh(), original, optIn, true)).toBe(false);
   });
 

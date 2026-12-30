@@ -50,7 +50,7 @@ export function singularityContributions(state: GameState) {
 export function effectiveTierScale(state: GameState, id: SingularityId) {
   const tier = daoTier(state, id);
   const cap = DAO_LADDER[id].maxTier;
-  let scale = state.legacyV20Privileges?.fullSeals.includes(id) ? 1 : 0;
+  let scale = 0;
   for (let level = 4; level <= Math.min(tier, cap); level++) {
     const release = daoTierRelease(state, id, level as DaoTargetTier);
     scale = Math.max(scale, (cap === 7 ? TWO_DAO_SCALE[level] : 1) * release);
@@ -60,7 +60,6 @@ export function effectiveTierScale(state: GameState, id: SingularityId) {
 
 export function sectSealProduction(state: GameState) {
   if (!singularityActive(state, 'sect_court')) return { court: 1, faith: 1 };
-  if (state.legacyV20Privileges?.fullSeals.includes('sect_court')) return { court: 2.5, faith: 2.5 };
   const tier = daoTier(state, 'sect_court');
   if (tier < 4) return { court: 1, faith: 1 };
   const stage = [.72, .13, .09, .06].slice(0, tier - 3).reduce((sum, delta, index) =>

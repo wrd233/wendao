@@ -220,9 +220,9 @@ it('极境求和先去重复与未觉醒项再按六权重截断，终局三池�
   expect(starMight * sealMight * sinkMight).toBeLessThanOrEqual(5.90);
 });
 
-it('V20 旧键首载、导入码和 V21 回读保留已付本命、装备、极境、账本及仪轨', () => {
+it('V22 原键首载、导入码和 V22 回读保留已付本命、装备、极境、账本及仪轨', () => {
   const saveTime = Date.now();
-  const state = atRealm(7, { ...build, daoTiers: { gear_soul: 3, sect_court: 3 },
+  const state = atRealm(7, { ...build, daoTiers: { gear_soul: 4, sect_court: 4 },
     awakenedSingularities: ['sect_court', 'gear_soul'], activeSingularities: ['gear_soul', 'sect_court'],
     everAwakenedSingularities: ['market_tycoon'], weaponForgeTier: { [natal]: 3 },
     ...equipmentPatch({ weapon: null, armor: null, artifact: null, ornament: null, natal }),
@@ -230,30 +230,29 @@ it('V20 旧键首载、导入码和 V21 回读保留已付本命、装备、极�
     sectRts: { ...createInitialState().sectRts, firstClearedVeins: ['jade_spring'] },
     spirit: 8000, spiritStones: 200_000, lastSavedAt: saveTime,
   });
-  const raw = JSON.stringify({ ...state, ...startRefining(state, natal, 'silver', 'stones', () => 0), schemaVersion: 20 });
+  const raw = JSON.stringify({ ...state, ...startRefining(state, natal, 'silver', 'stones', () => 0) });
   const loaded = parseSave(raw, saveTime)!;
   const auto = advanceTowerAuto({ ...loaded, bestTowerWave: 29 }, 12, { ...computeDerivedStats(loaded), swordDamage: 1e9 });
   expect(parseSave(serializeSave({ ...loaded, ...auto }), saveTime)).toMatchObject({
     bestTowerWave: 30, towerPeakWave: 30, towerRewardWave: 30, towerManualFirstClears: [5, 25, 80],
   });
-  expect(loaded).toMatchObject({ schemaVersion: 21, daoTiers: { gear_soul: 4, sect_court: 4 }, everDaoTiers: { market_tycoon: 4 },
-    legacyV20Privileges: { natalSlot: true, sectInfusion: true, fullSeals: ['sect_court', 'gear_soul'] },
+  expect(loaded).toMatchObject({ schemaVersion: 22, daoTiers: { gear_soul: 4, sect_court: 4 }, everDaoTiers: state.everDaoTiers,
     equippedBySlot: state.equippedBySlot, activeSingularities: state.activeSingularities, retreatBonusQi: 71.25,
     towerManualFirstClears: state.towerManualFirstClears, sectRts: state.sectRts, swordGrimoire: [], tamedSwordSpirits: [], crossRealmRecords: [],
     refiningTrial: { relicId: natal, strike: 0 } });
   expect(SAVE_KEY).toBe('wendao_changsheng_save_v1');
   expect(effectiveNatalForgeTier(loaded, natal)).toBe(3);
-  expect(effectiveTierScale(loaded, 'gear_soul')).toBe(1);
+  expect(effectiveTierScale(loaded, 'gear_soul')).toBe(.72);
   const advanced = { ...loaded, daoTiers: { ...loaded.daoTiers, gear_soul: 5 } };
-  expect(effectiveTierScale(advanced, 'gear_soul')).toBe(1);
-  expect(swordShare(advanced, 'combo')).toBe(1);
+  expect(effectiveTierScale(advanced, 'gear_soul')).toBe(.72);
+  expect(swordShare(advanced, 'combo')).toBeCloseTo(.35 + .20 * .57);
   expect(decodeSave(encodeSave(raw))).toEqual(loaded);
   expect(parseSave(serializeSave(loaded, saveTime), saveTime)).toEqual(loaded);
-  expect(resetMortalLife(loaded, createInitialState(), null, 0).legacyV20Privileges).toBeNull();
 
   const prior = useGameStore.getState();
   try {
     const storage = new Map<string, string>();
+    vi.spyOn(Date, 'now').mockReturnValue(saveTime);
     vi.stubGlobal('localStorage', {
       setItem: (key: string, value: string) => storage.set(key, value),
       getItem: (key: string) => storage.get(key) ?? null,
@@ -262,8 +261,8 @@ it('V20 旧键首载、导入码和 V21 回读保留已付本命、装备、极�
     expect(useGameStore.getState().daoTiers).toEqual(loaded.daoTiers);
     expect(useGameStore.getState().refiningTrial).toEqual(loaded.refiningTrial);
     expect(useGameStore.getState().importSaveBase64(raw)).toBe(true);
-    expect(useGameStore.getState().legacyV20Privileges).toEqual(loaded.legacyV20Privileges);
   } finally {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     useGameStore.setState(prior, true);
   }

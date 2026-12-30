@@ -1,3 +1,4 @@
+import { collectIdleDividend } from '../engine/idleChestEngine';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GameState } from '../types/game';
 import { activeDestinies, destinyBonuses } from '../data/destinies';
@@ -355,8 +356,10 @@ describe('V11 三路合拢全链路集成测试（Codex A + Codex B + Antigravit
       saveEpoch: 1,
       saveStatus: 'ready',
     });
-    const first = useWorldStore.getState().claimIdleChest();
+    const now = Date.now();
+    const first = collectIdleDividend(useWorldStore.getState(), now);
     expect(first).toBeTruthy();
+    useWorldStore.setState(first!);
     const afterFirst = useWorldStore.getState();
     const mutatedCount1 = afterFirst.herbs.jade_dew_orchid ?? 0;
     expect(mutatedCount1).toBe(1);
@@ -366,7 +369,9 @@ describe('V11 三路合拢全链路集成测试（Codex A + Codex B + Antigravit
     useWorldStore.setState({
       idleChestBank: { nextUnitSeq: 2, carrySec: 0, carryBaseStones: 0, sealedUnits: [], looseStones: 300, pendingEssence: 0 },
     });
-    expect(useWorldStore.getState().claimIdleChest()).toBeTruthy();
+    const second = collectIdleDividend(useWorldStore.getState(), now);
+    expect(second).toBeTruthy();
+    useWorldStore.setState(second!);
     expect(useWorldStore.getState().herbs.jade_dew_orchid ?? 0).toBe(mutatedCount1);
   });
 

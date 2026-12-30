@@ -1,3 +1,4 @@
+import { SCHEMA_VERSION } from '../../saveEngine';
 import type { GameState } from '../../../types/game';
 import { RELICS, RELIC_MAP, TECHNIQUE_MAP } from '../../../data/relicsAndTechniques';
 import { REALMS } from '../../../data/realms';
@@ -14,11 +15,11 @@ import type { Event, Ledger, Original, Policy, RiteKind, Update } from './types'
 
 export function openV21Laboratory(s:GameState,scope:string,hero:string,policy:Policy='archive',
   reserve={stones:0,essence:0}){
-  if(s.schemaVersion!==21||reserve.stones>s.spiritStones||reserve.essence>s.relicEssence)throw new Error('wrong-schema-or-unfunded-allocation');
+  if(s.schemaVersion!==SCHEMA_VERSION||reserve.stones>s.spiritStones||reserve.essence>s.relicEssence)throw new Error('wrong-schema-or-unfunded-allocation');
   return emptyLedger({format:'wendao.natal.identity/1',scope,hero,policy,firstV21Reincarnation:s.reincarnationCount,firstV21Ascension:s.ascensionCount,...reserve});
 }
 export function matchesNativeLifetime(l:Ledger,s:GameState){
-  return s.schemaVersion===21 && s.reincarnationCount===l.header.firstV21Reincarnation+l.life-1 &&
+  return s.schemaVersion===SCHEMA_VERSION && s.reincarnationCount===l.header.firstV21Reincarnation+l.life-1 &&
     s.ascensionCount===l.header.firstV21Ascension+l.completed.filter(c=>c.kind==='ascension'&&c.result==='success').length;
 }
 // Catalog keys group a kind. Positive historical evidence can extend only as far as
@@ -45,7 +46,7 @@ export function readV21OriginalFacts(s:GameState){
       instanceFromV21:null,stormHistoryFromV21:null};
   });
 }
-const currentBody=(s:GameState,species:string)=>s.schemaVersion===21&&holdsTrueRelic(s,species)&&!s.starterReplicaIds.includes(species)&&!isSectRelicGifted(s,species);
+const currentBody=(s:GameState,species:string)=>s.schemaVersion===SCHEMA_VERSION&&holdsTrueRelic(s,species)&&!s.starterReplicaIds.includes(species)&&!isSectRelicGifted(s,species);
 export function registerV21Object(l:Ledger,before:GameState|null,s:GameState,args:{
   objectId:string;speciesId:string;receipt:string;from:'observed-now'|'acquisition'|'starter';name?:string;
 }):Update {
@@ -55,7 +56,7 @@ export function registerV21Object(l:Ledger,before:GameState|null,s:GameState,arg
   const verified=s.relicLifetime?.items.find(o=>o.id===objectId&&o.species===speciesId&&o.owner==='self'&&o.holder==='self'&&o.phase==='body');
   if(!verified&&(s.relicLifetime?.items.filter(o=>o.species===speciesId&&o.owner==='self'&&o.holder==='self'&&o.phase==='body').length??0)>1)return rejected(l,'ambiguous-live-species');
   const acquired=!!verified&&!!before?.relicLifetime&&!before.relicLifetime.items.some(o=>o.id===objectId);
-  if(from==='acquisition'&&!acquired&&(!before||before.schemaVersion!==21||before.reincarnationCount!==s.reincarnationCount||
+  if(from==='acquisition'&&!acquired&&(!before||before.schemaVersion!==SCHEMA_VERSION||before.reincarnationCount!==s.reincarnationCount||
     before.ascensionCount!==s.ascensionCount||(before.ownedRelics.includes(speciesId)&&!before.starterReplicaIds.includes(speciesId))||!currentBody(s,speciesId)))return rejected(l,'not-a-fresh-acquisition-edge');
   if(from==='starter'&&(before!==null||speciesId!=='relic_wooden_sword'||s.reincarnationCount!==0||s.ascensionCount!==0||
     s.bestTowerWave!==0||s.realmIndex!==0||s.lives?.finds?.[speciesId]||s.phantomRelicIds.includes(speciesId)))return rejected(l,'not-a-clean-fresh-start');
@@ -148,7 +149,7 @@ export function interruptRite(l:Ledger,scope:string,attempt:string):Update{
 }
 export function observeRiteStep(l:Ledger,before:GameState,after:GameState,
   ctx:{scope:string;attempt:string;kind:RiteKind;mode:'foreground'|'auto'|'offline'}):Update{
-  if(ctx.scope!==l.header.scope||before.schemaVersion!==21||after.schemaVersion!==21)return rejected(l,'wrong-scope');
+  if(ctx.scope!==l.header.scope||before.schemaVersion!==SCHEMA_VERSION||after.schemaVersion!==SCHEMA_VERSION)return rejected(l,'wrong-scope');
   const {attempt,kind}=ctx,pre=frame(before,kind), previous=live(before,kind),post=live(after,kind);
   if(!pre||!previous)return rejected(l,'no-witnessed-trial');
   const a=l.active;

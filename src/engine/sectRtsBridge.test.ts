@@ -145,7 +145,7 @@ describe('宗道 V5 主线桥接', () => {
     const launch = buildSectRtsContext(loaded, 1, 'jade_spring', 'conquest')!;
     const next = { ...loaded, ...settleSectRts(loaded, launch, win) };
     expect(parseSave(serializeSave(next, 1000), 1000)).toMatchObject({
-      schemaVersion: 21, sect: { controlledVeins: ['jade_spring'] }, sectRts: next.sectRts, daoEvidence: next.daoEvidence,
+      schemaVersion: 22, sect: { controlledVeins: ['jade_spring'] }, sectRts: next.sectRts, daoEvidence: next.daoEvidence,
     });
   });
 });

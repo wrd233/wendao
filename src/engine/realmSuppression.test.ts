@@ -48,9 +48,9 @@ describe('五域道压', () => {
     expect(pressure(s, 165).detailText).toContain('长生录')
     expect(pressure({ ...s, realmIndex: 5 }, 1).damageDealtMult).toBe(1.15)
   })
-  it('V21 百层档无道压，世界 BOSS 不带塔内结算上下文', () => {
+  it('V22 非大塔模式无道压，世界 BOSS 不带塔内结算上下文', () => {
     const s = parseSave(serializeSave(createInitialState(1), 1), 1)!
-    expect(s.schemaVersion).toBe(21)
+    expect(s.schemaVersion).toBe(22)
     expect(pressure(s, 100)).toMatchObject({ kind: 'even', damageDealtMult: 1, damageTakenMult: 1 })
     expect(makeHordeSetup(s, s.towerInk, 100).barrier).toBeUndefined()
     expect(makeWorldBossSetup(s, 'red_furnace_lord', 'daily_raid').barrier).toBeUndefined()

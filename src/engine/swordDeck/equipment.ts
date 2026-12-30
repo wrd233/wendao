@@ -57,10 +57,7 @@ export function swordForms(s: GameState) {
     const form = lineage(TECHNIQUE_MAP[id]?.archetype);
     if (form) learned.add(form);
   }
-  // Fifth-rank veterans already earned free secondary-form switches. A V20
-  // sword master with the old full seal must likewise keep those choices.
-  const master = Math.max(s.daoTiers.gear_soul ?? 0, s.everDaoTiers.gear_soul ?? 0) >= 5 ||
-    !!s.legacyV20Privileges?.fullSeals.includes('gear_soul');
+  const master = Math.max(s.daoTiers.gear_soul ?? 0, s.everDaoTiers.gear_soul ?? 0) >= 5;
   const access = (id: CombatFormId) => ({
     learned: master || learned.has(id), second: master || (learned.has(id) && second), hint: hints[id],
     secondHint: '筑基、真器升星祭炼、成双器或合击，可悟乙式。',

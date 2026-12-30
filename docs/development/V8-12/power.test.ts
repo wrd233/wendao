@@ -242,7 +242,7 @@ describe('画卷与道行 · 三档同算', () => {
       expect(s.alchemy.batch).toBeTruthy();
       return { save: serializeSave(s, s.lastSavedAt), qi: s.qi, garden: s.pendingOfflineSummary?.garden, batch: s.alchemy.batch };
     });
-    expect(await digest(rows[0].save)).toBe('075e285d3e64161f458d8ec7c87a5de02c2f4bc7706cecbcd47072768134397b');
+    expect(await digest(rows[0].save)).toBe('f2fbe37c19a4cb6432202f7d11bf725da7bbf66e0174fc2f00c4152eaa4cb334');
     expect(rows[1]).toEqual(rows[0]);
     expect(rows[2]).toEqual(rows[0]);
     console.info('离线', JSON.stringify({ qi: rows[0].qi, garden: rows[0].garden }));

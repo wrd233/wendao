@@ -1,10 +1,18 @@
-import { previewIdleChest } from '../engine/idleChestEngine';
+import { collectIdleDividend, previewIdleChest } from '../engine/idleChestEngine';
 import { saveSession } from './saveSession';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { grandIdleStonesPerMin } from '../data/grandTower';
 import { cultivationGoal } from '../engine/attentionEngine';
 import { createInitialState } from '../engine/saveEngine';
 import { useWorldStore } from './worldStore';
+
+function collect() {
+  const state = useWorldStore.getState();
+  const patch = collectIdleDividend(state, Date.now());
+  if (!patch) return null;
+  useWorldStore.setState(patch);
+  return previewIdleChest(state);
+}
 
 const DEFAULT_PLAN = { form: 'sword', stance: 'A', auto: true, ecology: true } as const;
 
@@ -20,7 +28,6 @@ describe('V9 Grand Tower 600 store integration', () => {
       heartDemonFrontier: undefined,
       heartDemonPool: undefined,
       idleChestBank: undefined,
-      legacyMigrationFloorCap: undefined,
       saveStatus: 'ready',
       saveEpoch: useWorldStore.getState().saveEpoch + 1,
     });
@@ -30,25 +37,25 @@ describe('V9 Grand Tower 600 store integration', () => {
     const store = useWorldStore.getState;
     if (grand) store().ensureGrandTower600();
     store().tick(240);
-    expect(store().claimIdleChest()).toBeNull();
+    expect(collect()).toBeNull();
     store().simulateOfflineHours(1/60);
     expect(previewIdleChest(store()).unitCount).toBe(1);
     const before = store().spiritStones;
-    const claimed = store().claimIdleChest()!;
+    const claimed = collect()!;
     expect(claimed.stones).toBeGreaterThan(0);
     expect(store().spiritStones).toBe(before + claimed.stones);
-    expect(store().claimIdleChest()).toBeNull();
+    expect(collect()).toBeNull();
   });
 
-  it('迁入六百关后仍能收取旧匣一次，重置不串账', () => {
+  it('启用六百关后仍能收取封匣一次，重置不串账', () => {
     const store = useWorldStore.getState;
     store().tick(310);
     const due = previewIdleChest(store());
     expect(due.unitCount).toBe(1);
     store().ensureGrandTower600();
     expect(previewIdleChest(store())).toMatchObject({unitCount:1,carrySec:10});
-    expect(store().claimIdleChest()!.stones).toBeGreaterThanOrEqual(due.stones);
-    expect(store().claimIdleChest()).toBeNull();
+    expect(collect()!.stones).toBeGreaterThanOrEqual(due.stones);
+    expect(collect()).toBeNull();
     store().tick(310);
     const storage = new Map<string, string>();
     vi.stubGlobal('localStorage', {
@@ -59,21 +66,20 @@ describe('V9 Grand Tower 600 store integration', () => {
       saveSession.load();
       store().hardReset();
       expect(store().saveStatus).toBe('ready');
-      expect(store().claimIdleChest()).toBeNull();
+      expect(collect()).toBeNull();
     } finally {
       vi.unstubAllGlobals();
       saveSession.load();
     }
   });
 
-  it('migrates fresh and legacy saves into grandTowerScale 600', () => {
+  it('initializes the 600-stage rules without mapping or inflating any floor', () => {
     const store = useWorldStore.getState();
     expect(store.grandTowerScale).toBeUndefined();
     store.ensureGrandTower600();
     expect(useWorldStore.getState().grandTowerScale).toBe(600);
     expect(useWorldStore.getState().domainSegment).toBe(0);
 
-    // Legacy mid-game state migrates bestTowerWave and preserves floor cap
     const legacy = createInitialState(1_700_000_000_000);
     useWorldStore.setState({
       ...legacy,
@@ -87,8 +93,8 @@ describe('V9 Grand Tower 600 store integration', () => {
     useWorldStore.getState().ensureGrandTower600();
     const migrated = useWorldStore.getState();
     expect(migrated.grandTowerScale).toBe(600);
-    expect(migrated.bestTowerWave).toBeGreaterThan(25);
-    expect(migrated.legacyMigrationFloorCap).toBeDefined();
+    expect(migrated.bestTowerWave).toBe(25);
+    expect(migrated.towerPeakWave).toBe(25);
   });
 
   it('chains seamlessly from 1-1 through 1-15, raises idle stones, offers stage-15 weapon, and cashes out voluntarily', () => {
@@ -176,7 +182,7 @@ describe('V9 Grand Tower 600 store integration', () => {
       },
     });
     const beforeClaimStones = useWorldStore.getState().spiritStones;
-    const claim = useWorldStore.getState().claimIdleChest();
+    const claim = collect();
     expect(claim).not.toBeNull();
     expect(claim!.stones).toBe(125 + 3 * 5);
     expect(claim!.bonusStones).toBe(100);

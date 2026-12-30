@@ -13,7 +13,6 @@ import { STAR_GUARDIAN_MAP } from '../data/starGuardians';
 import {
   buyWorldBossShopItemPatch,
   markDailyBeatPatch,
-  readDailyRoutineSummary,
   readWorldBossState,
   settleWorldBossBattlePatch,
   sweepWorldBossPatch,
@@ -25,14 +24,14 @@ import {
   upgradeReincarnationArtifactPatch,
 } from '../engine/reincarnationArtifactEngine';
 import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch } from '../engine/daoMasteryEngine';
-import { grandLifeDefaults, migrateSaveToGrandTower600 } from '../engine/grandMigration';
+import { grandLifeDefaults } from '../engine/grandMigration';
 import {
   calmHeartDemonPatch,
   igniteHeartDemonPatch,
   openGrandLootBoxPatch,
   recordExternalDemonSourcePatch,
 } from '../engine/heartDemonEngine';
-import { claimIdleChestPatch, previewIdleChest, regularIdleChest } from '../engine/idleChestEngine';
+import { regularIdleChest } from '../engine/idleChestEngine';
 import type { GrandLootBox } from '../data/grandTowerContract';
 import { gateLoot, towerHerbDropUnlocked } from '../engine/resourceDisclosure';
 import { equipmentDisclosure } from '../engine/equipmentDisclosure';
@@ -172,7 +171,7 @@ import { advanceAscension, buyImmortalTalent, completeAscension, guardAscension,
 import { addSchoolBazaarSlot, buyBazaarSlot, createBazaarState, rerollBazaar, syncTycoonOddity, toggleLockBazaarSlot } from '../engine/bazaarEngine';
 import { createVaultPayments28 } from './natalCraft/vault28';
 import { setTreasureUp } from '../engine/gachaEngine';
-import { applyBottleDailyRipenPatch, tendCave, type CaveCareAction, infusionCost, canPlantHerb, herbSeedPrice } from '../engine/farmEngine';
+import { tendCave, type CaveCareAction, infusionCost, canPlantHerb, herbSeedPrice } from '../engine/farmEngine';
 import { planCaveTemplate, type CaveTemplateId } from '../engine/caveAdvisor';
 import { caveOccupants, cavePositionKey, expandCave, moveCaveFootprint, withPlacement } from '../engine/caveFootprint';
 import { caveBuildPayment, caveDemolitionRefund, caveUpgradeCost, createStarterCaveGrid, evaluateGameCave, recordCaveClue, recordCaveProof } from '../engine/caveGrid';
@@ -201,7 +200,7 @@ import { claimSectLegacy, isSectRelicGifted, sectLegacyElderChoices } from '../e
 import { canInscribeSectStele, inscribeSectStele, sectGiftCandidates, sectSupplyChoices, sectSupplyUses, sectTeachingUnlocked,
   spendSectSupplies, teachableSectArts } from '../engine/sectTeachingEngine';
 import { canStartSectTournament, createSectTournament, finishMeet, prepareSectBout, sectEntrants, settleSectExchange } from '../engine/sectTournamentEngine';
-import { advancePaidRefining, openImportedClock } from '../engine/returnLedger/strike';
+import { advancePaidRefining } from '../engine/returnLedger/strike';
 import { guardRefining, startRefining, swordThunderExamOffer } from '../engine/refiningEngine';
 import type { RefiningPayment } from '../engine/refiningEngine';
 import { activePracticeTrial, completePracticeTrial, techniqueSlots } from '../engine/trialEngine';
@@ -522,7 +521,6 @@ export interface GameActions extends TowerActions {
   ensureGrandTower600: () => void;
   igniteHeartDemon: (targetTier: 30 | 70) => boolean;
   calmHeartDemon: () => boolean;
-  claimIdleChest: () => { stones: number; essence: number; bonusStones: number; boxes: GrandLootBox[] } | null;
   openGrandLootBox: (boxId: string) => GrandLootBox | null;
   // V11/V12 玩家循环：请星台首十连、世界 BOSS、太古轮回神器与每日四拍
   claimStarterGuardian: (choice: StarterGuardianChoiceId) => boolean;
@@ -722,7 +720,7 @@ const loaded = saveSession.load();
 function withRegularIdle(state: GameState, seconds: number) {
   return { ...state, ...regularIdleChest(state, Math.min(seconds, offlineEfficiencyCap(state))) };
 }
-// Older saves have no coffer clock. Credit only the span that the loader just settled.
+// Credit only the span that the loader just settled.
 if (loaded.saveStatus === 'ready' && loaded.state.grandTowerScale !== 600 && saveSession.original()) {
   const prior = readGameBackup(saveSession.original()!, loaded.state.lastSavedAt)?.state;
   if (prior) loaded.state = withRegularIdle(loaded.state, (loaded.state.lastSavedAt - prior.lastSavedAt) / 1000);
@@ -766,7 +764,6 @@ const OPTIONAL_GAME_STATE_RESET = {
   chainPushBest: undefined,
   demonSlayCount: undefined,
   daoClarityUntil: undefined,
-  legacyMigrationFloorCap: undefined,
   worldBoss: undefined,
   reincarnationArtifacts: undefined,
   daoMastery: undefined,
@@ -1996,14 +1993,7 @@ const store = create<Session>((set, get) => {
   ensureGrandTower600: () => {
     const state = get();
     if (state.grandTowerScale === 600 || state.saveStatus !== 'ready') return;
-    const fresh = state.bestTowerWave === 0 && state.realmIndex === 0 && state.towerPeakWave === 0 && state.reincarnationCount === 0 && state.ascensionCount === 0;
-    const next = fresh ? { ...state, ...grandLifeDefaults() } : migrateSaveToGrandTower600(state);
-    if (state.idleChestBank) {
-      next.idleChestBank = { ...state.idleChestBank,
-        looseStones: state.idleChestBank.looseStones + (next.idleChestBank?.looseStones ?? 0),
-        pendingEssence: state.idleChestBank.pendingEssence + (next.idleChestBank?.pendingEssence ?? 0) };
-    }
-    set(next);
+    set(grandLifeDefaults(state));
     persistWorld();
   },
 
@@ -2019,31 +2009,6 @@ const store = create<Session>((set, get) => {
     const patch = calmHeartDemonPatch(state);
     if (!Object.keys(patch).length || (state.heartDemonGauge ?? 0) === 0) return false;
     return persistChime({ ...patch, logs: worldLog('info', '静心涤魔，心魔尽散，复归清澄。', state) }, 1);
-  },
-
-  claimIdleChest: () => {
-    const state = get();
-    const prev = previewIdleChest(state);
-    if (prev.stones <= 0 && prev.essence <= 0 && !prev.boxes.length) return null;
-    const patch = claimIdleChestPatch(state, false);
-    if (!Object.keys(patch).length) return null;
-    const now = Date.now();
-    const firstHarvestToday = state.grandTowerScale === 600 &&
-      !readDailyRoutineSummary(state, now).beats.some((b) => b.id === 'coffer_harvest' && b.done);
-    const bottle = firstHarvestToday ? applyBottleDailyRipenPatch({ ...state, ...patch }) : null;
-    const beat = state.grandTowerScale === 600 ? markDailyBeatPatch(state, 'coffer_harvest', now) : {};
-    const bottleNote = bottle ? ` 掌天青瓶 5★ 催熟灵田，获赠【${bottle.herbName}】×1。` : '';
-    if (!keepMoment(state, {
-      ...patch,
-      ...(bottle ? bottle.patch : {}),
-      ...beat,
-      logs: worldLog('loot', (prev.bonusStones > 0 || prev.boxes.length
-        ? `开启挂机聚宝匣触发金光奇遇！得灵石 +${formatNumber(prev.stones)}${prev.boxes.length ? `、金光秘匣 ×${prev.boxes.length}` : ''}。`
-        : `收取挂机灵石 +${formatNumber(prev.stones)}${prev.essence ? `、器魄 +${prev.essence}` : ''}。`) + bottleNote, state),
-    }, set)) return null;
-    if (prev.bonusStones > 0 || prev.boxes.length || bottle) inkSynth.playBreakthrough();
-    else inkSynth.playChime(3);
-    return { stones: prev.stones, essence: prev.essence, bonusStones: Math.floor(prev.bonusStones), boxes: prev.boxes };
   },
 
   openGrandLootBox: (boxId) => {
@@ -3236,11 +3201,9 @@ const store = create<Session>((set, get) => {
   importSaveBase64: (code) => {
     const validated = readGameBackup(code)?.state;
     if (!validated) return false;
-    const next = openImportedClock(validated, code, state => {
-      const resumed = resumeSnapshot(state);
-      return resumed && withRegularIdle(resumed, (resumed.lastSavedAt - state.lastSavedAt) / 1000);
-    });
-    if (!next) return false;
+    const resumed = resumeSnapshot(validated);
+    if (!resumed) return false;
+    const next = withRegularIdle(resumed, (resumed.lastSavedAt - validated.lastSavedAt) / 1000);
     const saveStatus = saveSession.write(serializeSave(next, next[K_lastSavedAt]), true);
     if (saveStatus !== 'ready') {
       set({ saveStatus });

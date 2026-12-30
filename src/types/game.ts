@@ -579,12 +579,6 @@ export interface SwordTrials {
   nineThunderRelics: string[];
 }
 
-export interface LegacyV20Privileges {
-  natalSlot: boolean;
-  fullSeals: SingularityId[];
-  sectInfusion: boolean;
-}
-
 export interface GameState {
   relicLifetime?: import('../engine/natalCraft/lifetime/types').Lifetime23;
   reincarnationChronicle: ReincarnationEntry[];
@@ -597,7 +591,6 @@ export interface GameState {
   boundSwordSpirits: Record<string, import('../data/swordDao').SwordSpiritId>;
   swordTrials: SwordTrials;
   swordBreakerStance: boolean;
-  legacyV20Privileges: LegacyV20Privileges | null;
   daoClues: DaoClue[];
   daoPity: Partial<Record<SingularityId, number>>;
   tracking: Tracking;
@@ -794,7 +787,7 @@ export interface GameState {
   sceneIntrosSeen: SceneIntroId[];
   imprintedSweepWave: number;
 
-  // V9 大盘 600 关、外部心魔劫煞与 5 分钟封存挂机箱（均为 V21 可选字段，零老档破坏）
+  // V9 大盘 600 关、外部心魔劫煞与 5 分钟封存挂机箱
   grandTowerScale?: 600;
   domainSegment?: 0 | 1;
   minorSubStage?: 0 | 1 | 2 | 3;
@@ -807,9 +800,9 @@ export interface GameState {
   chainPushBest?: number;
   demonSlayCount?: number;
   daoClarityUntil?: number;
-  legacyMigrationFloorCap?: number;
+  /** @deprecated Wave2移除 */ legacyMigrationFloorCap?: number;
 
-  // V11 玩家视角每日循环、世界 BOSS 割草攻坚、太古轮回神器与大道自然经验（均为 V21 可选字段，零老档破坏）
+  // V11 玩家视角每日循环、世界 BOSS 割草攻坚、太古轮回神器与大道自然经验
   worldBoss?: import('../data/playerLoopContract').WorldBossState;
   reincarnationArtifacts?: import('../data/playerLoopContract').ReincarnationArtifactState;
   daoMastery?: import('../data/playerLoopContract').DaoMasteryState;

@@ -1,13 +1,12 @@
 import { majorRealmTierOf } from '../data/fiveDomainsContract';
 import { rankGateWave, subStageGains } from '../data/heartDemon';
-import { GRAND_DOMAINS, grandMigrationWeaponFloor, grandDomainIndex, isEligibleForOldDomainBossAwe } from '../data/grandTower';
+import { GRAND_DOMAINS, grandDomainIndex, isEligibleForOldDomainBossAwe } from '../data/grandTower';
 import { GRAND_ABYSS_START, GRAND_ABYSS_BAND_SIZE, MORTAL_GRAND_CAP, OLD_DOMAIN_BOSS_AWE_MULT,
   STAGES_PER_DOMAIN, toGrandStageRef } from '../data/grandTowerContract';
 import { grandAbyssMultiplier } from '../data/abyss';
 import { grandStageBudget } from './towerProgress';
 import { enhanceMultiplierFor } from './natalCraft/growth/training';
 import { originalStarMultiplier } from './natalCraft/growth/battle';
-import { readLifetime } from './natalCraft/lifetime/core';
 import { towerWeaponOffer } from './curatedPickEngine';
 import { type DemonClear } from './heartDemonEngine';
 import { cashOutChainPatch, settleChainClearPatch } from './towerInk/chainPush';
@@ -300,17 +299,11 @@ function grandProbe(s: GameState, stats: DerivedStats, wave: number) {
   // Neutral sword benchmarks measured at 灵海 / 小周天 (10c §2).
   const base = domain === 0 ? 54.675645608130914 : 132.171 * (domain === 1 ? 1.125 : 1);
   const { required } = grandStageBudget(wave, base * entry);
-  const book = readLifetime(s);
-  const weapon = book.items.find(o => o.id === book.slots.weapon);
-  const lv = weapon?.enhance ?? 0;
-  const star = weapon?.stars ?? 1;
-  const floor = grandMigrationWeaponFloor(s, lv, star);
   const legacy = subStageGains(s.realmIndex, s.realmSubStage).martial;
   const martial = subStageGains(s.realmIndex, s.realmSubStage, s).martial;
   const abyss = s.realmIndex === 11 ? grandAbyssMultiplier(GRAND_ABYSS_START + s.immortalRank * GRAND_ABYSS_BAND_SIZE) : 1;
   const power = stats.swordDamage * stats.swordAttackSpeed * (1 + stats.critChance * (stats.critMultiplier - 1)) *
-    martial / legacy * enhanceMultiplierFor(floor.level) / enhanceMultiplierFor(lv) *
-    originalStarMultiplier(floor.stars) / originalStarMultiplier(star) * abyss *
+    martial / legacy * abyss *
     (isEligibleForOldDomainBossAwe(s, wave) ? OLD_DOMAIN_BOSS_AWE_MULT : 1);
   return { required, ratio: power / required, worldOpen: wave <= grandTowerWorldLimit(s),
     kind: ref.isDomainBoss ? 'major_boss' : ref.isMiniBoss ? 'minor_boss' : 'normal' } as const;

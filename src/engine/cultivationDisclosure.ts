@@ -8,11 +8,10 @@ import { overflowQiAmount } from './glossaryCounters';
 // 只决定初次展开哪些内容，不授予操作权限。新一世仍看得见曾经修到的内容；
 // 消耗、境界、可穿戴位置和实际生效条件一律交还原引擎。
 type History = Pick<GameState, 'daoTiers' | 'everDaoTiers' | 'awakenedSingularities' |
-  'everAwakenedSingularities' | 'legacyV20Privileges' | 'daoEvidence'>;
+  'everAwakenedSingularities' | 'daoEvidence'>;
 
 function knownTier(state: History, id: SingularityId) {
-  const sealed = state.awakenedSingularities.includes(id) || state.everAwakenedSingularities.includes(id) ||
-    state.legacyV20Privileges?.fullSeals.includes(id);
+  const sealed = state.awakenedSingularities.includes(id) || state.everAwakenedSingularities.includes(id);
   return Math.max(state.daoTiers[id] ?? 0, state.everDaoTiers[id] ?? 0, sealed ? 4 : 0);
 }
 
@@ -32,7 +31,7 @@ export function swordDisclosure(s: SwordPage) {
   const lock = tier >= 2 || forged || !!s.pendingRelicRoll || !!proof.lockedMythic ||
     Object.keys(s.relicLockedAffix).length > 0 || Object.keys(s.relicAffixes).length > 0;
   const combos = tier >= 2 || !!proof.combatCombos?.length || Object.keys(s.techniqueBranch).length > 0;
-  const natal = tier >= 3 || forged || !!s.equippedBySlot.natal || !!s.legacyV20Privileges?.natalSlot;
+  const natal = tier >= 3 || forged || !!s.equippedBySlot.natal;
   const inscriptions = tier >= 3 || Object.keys(s.relicInscriptions).length > 0 ||
     !!proof.thunderInscribed || s.swordTrials.thunderProof || s.swordTrials.nineThunderRelics.length > 0;
   const scrolls = tier >= 3 || s.swordGrimoire.length > 0 || s.equippedGrimoire.length > 0 ||

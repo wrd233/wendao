@@ -39,7 +39,7 @@ function append(s: GameState, keys: string[]): Partial<GameState> | null {
 export function initializeTutorials(s: GameState) {
   if (s.grandTowerScale !== 600 || tutorialSeen(s, 'tut_ready')) return null;
   const keys = ['tut_ready'];
-  const old = veteran(s) || s.legacyMigrationFloorCap !== undefined || s.realmIndex > 0 ||
+  const old = veteran(s) || s.realmIndex > 0 ||
     s.bestTowerWave > 0 || s.towerInk.bouts > 0 || s.towerPeakWave > 0;
   if (old) {
     for (const node of DISCLOSURE_REGISTRY) {

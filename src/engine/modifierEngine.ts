@@ -1,6 +1,6 @@
 import { readResonanceView } from './resonanceEngine';
 import { Math_floor, Math_max, Math_min, Math_sqrt } from '../data/natalCraft/builtinRules';
-import { K_activeSchoolId, K_additive, K_alchemyQualityBonus, K_archetype, K_bodyTemperExp, K_bonuses, K_bucket, K_caveLaserDps, K_critChance, K_critMultiplier, K_damage, K_damageReduction, K_discoveredCodex, K_dropRateMultiplier, K_effect, K_effects, K_equippedTechniques, K_filter, K_guard, K_herbGrowthSpeed, K_includes, K_legacyV20Privileges, K_length, K_modifiers, K_ownedRelics, K_phantomRelicIds, K_poison, K_poisonDamageMultiplier, K_qiPerSec, K_realmIndex, K_realmSubStage, K_result, K_schoolRank, K_shield, K_source, K_spiritPerSec, K_spiritStones, K_stars, K_starterReplicaIds, K_style, K_sword, K_swordAttackSpeed, K_swordCount, K_swordDamage, K_swordTrueFraction, K_thunder, K_thunderDamageMultiplier, K_totalQiPerSec, K_ultimateDamageMultiplier, K_value, V_additive, V_alchemyQualityBonus, V_caveLaserDps, V_critChance, V_critMultiplier, V_dropRateMultiplier, V_gear_soul, V_herbGrowthSpeed, V_poisonDamageMultiplier, V_qiPerSec, V_spiritPerSec, V_swordAttackSpeed, V_swordCount, V_swordDamage, V_swordTrueFraction, V_tech_earth_manual, V_tech_five_elements_cannon, V_thunder, V_thunderDamageMultiplier, V_ultimateDamageMultiplier } from '../data/natalCraft/compactKeys';
+import { K_activeSchoolId, K_additive, K_alchemyQualityBonus, K_archetype, K_bodyTemperExp, K_bonuses, K_bucket, K_caveLaserDps, K_critChance, K_critMultiplier, K_damage, K_damageReduction, K_discoveredCodex, K_dropRateMultiplier, K_effect, K_effects, K_equippedTechniques, K_filter, K_guard, K_herbGrowthSpeed, K_includes, K_length, K_modifiers, K_ownedRelics, K_phantomRelicIds, K_poison, K_poisonDamageMultiplier, K_qiPerSec, K_realmIndex, K_realmSubStage, K_result, K_schoolRank, K_shield, K_source, K_spiritPerSec, K_spiritStones, K_stars, K_starterReplicaIds, K_style, K_sword, K_swordAttackSpeed, K_swordCount, K_swordDamage, K_swordTrueFraction, K_thunder, K_thunderDamageMultiplier, K_totalQiPerSec, K_ultimateDamageMultiplier, K_value, V_additive, V_alchemyQualityBonus, V_caveLaserDps, V_critChance, V_critMultiplier, V_dropRateMultiplier, V_gear_soul, V_herbGrowthSpeed, V_poisonDamageMultiplier, V_qiPerSec, V_spiritPerSec, V_swordAttackSpeed, V_swordCount, V_swordDamage, V_swordTrueFraction, V_tech_earth_manual, V_tech_five_elements_cannon, V_thunder, V_thunderDamageMultiplier, V_ultimateDamageMultiplier } from '../data/natalCraft/compactKeys';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { activeSealRelease } from './daoLadderEngine';
 import { swordCombat, swordShare, swordDeckPermanentBonuses } from './swordDaoEngine';
@@ -125,8 +125,7 @@ export function computeDerivedStats(
   const wornRelics = effectiveRelics(state);
   const swordArchetypes = gearSoul ? new Set(wornRelics.map((id) => RELIC_MAP[id][K_archetype])) : null;
   const idleRelics = swordArchetypes ? [...new Set(state[K_ownedRelics])][K_filter]((id) =>
-    !wornRelics[K_includes](id) && (state[K_legacyV20Privileges]?.fullSeals[K_includes](V_gear_soul) ||
-      !state[K_phantomRelicIds][K_includes](id) && !state[K_starterReplicaIds][K_includes](id)) &&
+    !wornRelics[K_includes](id) && !state[K_phantomRelicIds][K_includes](id) && !state[K_starterReplicaIds][K_includes](id) &&
     swordArchetypes.has(RELIC_MAP[id][K_archetype]))[K_length] : 0;
   const waterWood = active.has('water_wood') ? CAVE_FORMATIONS.water_wood : null;
   const swordArray = active.has('yin_yang_swords') ? CAVE_FORMATIONS.yin_yang_swords : null;

@@ -1,21 +1,13 @@
 import { expect, it } from 'vitest';
 import {
   createGrandInitialState,
-  createInitialState,
   decodeSave,
   encodeSave,
   parseSave,
   serializeSave,
 } from './saveEngine';
-import {
-  grandMigrationWeaponFloor,
-  migrateLegacyFloorToGrandStage as map,
-  migrateSaveToGrandTower600 as migrate,
-} from './grandMigration';
-import { calculateOfflineProgress } from './offlineEngine';
-import { inscribeLife, resetMortalLife } from './prestigeEngine';
-import { startTribulation } from './tribulationEngine';
-import { towerRewardUpdate, settleGrandTowerClearPatch } from './towerAutoEngine';
+import { migrateLegacyFloorToGrandStage as map } from '../data/grandTower';
+import { towerRewardUpdate } from './towerAutoEngine';
 import {
   towerBenefits,
   towerChronicleCount,
@@ -35,48 +27,6 @@ it('十五个落点、插值舍入、深渊百带无漂移', () => {
   expect([2, 3, 4, 101, 130].map(map)).toEqual([13, 26, 38, 603, 700]);
   for (let i = 1; i <= 1000; i++) expect(map(i)).toBeGreaterThan(map(i - 1));
   for (let i = 1; i <= 100; i++) expect(map(100 + i * 15)).toBe(600 + i * 50);
-});
-
-it.each([5, 10, 25, 40, 55, 70, 80, 90, 100, 130])('V21 旧 %i 层，保原钱包与独立已领、峰值、仙阶', (wave) => {
-  const old = createInitialState(123);
-  Object.assign(old, {
-    bestTowerWave: wave,
-    realmIndex: wave === 130 ? 11 : wave >= 90 ? 8 : wave >= 55 ? 5 : wave >= 40 ? 4 : 2,
-    realmSubStage: 2,
-    spiritStones: 123456,
-    heartDemon: 601,
-    towerPeakWave: 130,
-    towerRewardWave: 20,
-    imprintedSweepWave: 10,
-    abyssBestWave: 115,
-    immortalRank: 1,
-    towerManualFirstClears: [1, 5],
-    towerStartWave: 6,
-  });
-  const s = migrate(old);
-  expect(s).toMatchObject({
-    bestTowerWave: map(wave),
-    towerPeakWave: 700,
-    heartDemonFrontier: 700,
-    abyssBestWave: 650,
-    towerRewardWave: 125,
-    immortalRank: 1,
-    spiritStones: 123456,
-    heartDemon: 601,
-    heartDemonGauge: 0,
-    imprintedSweepWave: 70,
-    legacyMigrationFloorCap: map(wave),
-    towerStartWave: 51,
-    towerManualFirstClears: [1, 50],
-  });
-  expect(old.grandTowerScale).toBeUndefined();
-  expect(migrate(s)).toBe(s);
-  const loaded = decodeSave(encodeSave(serializeSave(s, 123)))!;
-  expect(migrate(loaded)).toEqual(s);
-  expect(parseSave(serializeSave(loaded, 123), 123)).toEqual(s);
-  expect(grandMigrationWeaponFloor(s, 200, 5)).toEqual({ level: 200, stars: 5 });
-  expect(grandMigrationWeaponFloor(s, 0, 1).level).toBeGreaterThanOrEqual(20);
-  expect(grandMigrationWeaponFloor(old, 0, 1)).toEqual({ level: 0, stars: 1 });
 });
 
 it('已领取的 10 个永久身份各对齐一次，深渊仙印按新带宽追加', () => {
@@ -100,68 +50,7 @@ it('已领取的 10 个永久身份各对齐一次，深渊仙印按新带宽追
   expect(towerRewardUpdate({ ...s, ...reward }, 600)).toBeNull();
 });
 
-it('镇守向下对齐、保留余秒，委托和旧战力指纹不作为新关通关凭证', () => {
-  const s = createInitialState(2);
-  s.realmIndex = 4;
-  s.bestTowerWave = 35;
-  s.reincarnationChronicle = inscribeLife(s, 'rebirth');
-  s.towerInk = {
-    ...s.towerInk,
-    started: true,
-    seen: [5, 36],
-    conquered: [5],
-    requested: 36,
-    trusted: 36,
-    proofs: { 5: 'a' },
-    suppression: 35,
-    suppressionSeconds: 42,
-    suppressionCarry: { 5: 17 },
-  };
-  const next = migrate(s);
-  expect(next.reincarnationChronicle[0].peakTowerWave).toBe(map(35));
-  expect(next.towerInk).toMatchObject({
-    suppression: 215,
-    suppressionSeconds: 42,
-    suppressionCarry: { 50: 17 },
-    trusted: null,
-    requested: map(35) + 1,
-    proofs: {},
-  });
-  expect(parseSave(serializeSave(next, 2), 2)).toEqual(next);
-  const stage = map(35) + 1;
-  const after = { ...next, ...settleGrandTowerClearPatch(next, { stage }) };
-  expect(parseSave(serializeSave(after, 3), 3)).toMatchObject({
-    bestTowerWave: stage,
-    heartDemonFrontier: stage,
-    towerInk: { requested: null, trusted: null },
-  });
-});
-
-it('旧离线按旧路径只结一次；渡劫、V20 与重生高水位分别保留', () => {
-  const old = createInitialState(10);
-  old.bestTowerWave = 5;
-  const expected = calculateOfflineProgress(old, 100).nextState;
-  const m = migrate(old, 100010);
-  expect(m.spiritStones).toBe(expected.spiritStones);
-  expect(m.lastSavedAt).toBe(100010);
-  expect(migrate(m, 200010)).toBe(m);
-  old.realmIndex = 1;
-  old.tribulation = startTribulation(old);
-  expect(parseSave(serializeSave(migrate(old), 10), 10)?.tribulation).toEqual(old.tribulation);
-  const v20 = parseSave(JSON.stringify({ ...createInitialState(10), schemaVersion: 20 }), 10)!;
-  expect(migrate(v20).schemaVersion).toBe(21);
-  const prior = { ...m, towerPeakWave: 500, heartDemonFrontier: 513, demonTribulationBonus: 0.25, heartDemonGauge: 96 };
-  const reset = resetMortalLife(prior, createGrandInitialState(10, prior), null, 0);
-  expect(reset).toMatchObject({
-    grandTowerScale: 600,
-    bestTowerWave: 0,
-    heartDemonFrontier: 513,
-    demonTribulationBonus: 0,
-    heartDemonGauge: 0,
-  });
-});
-
-it('V21 往返包含封存残余、劫池、入场锁、匣和可选字段，拒收越界与破损嵌套值', () => {
+it('V22 往返包含封存残余、劫池、入场锁、匣和可选字段，拒收越界与破损嵌套值', () => {
   const s: GameState = {
     ...createGrandInitialState(120),
     realmIndex: 4,
@@ -170,7 +59,6 @@ it('V21 往返包含封存残余、劫池、入场锁、匣和可选字段，拒
     heartDemonGauge: 85,
     demonTribulationBoxRealms: [2, 4],
     demonTribulationBonus: 0.25,
-    legacyMigrationFloorCap: 200,
     heartDemonFrontier: 250,
     chainPushBest: 15,
     demonSlayCount: 4,
@@ -190,7 +78,6 @@ it('V21 往返包含封存残余、劫池、入场锁、匣和可选字段，拒
     'heartDemonFrontier',
     'chainPushBest',
     'demonSlayCount',
-    'legacyMigrationFloorCap',
     'daoClarityUntil',
   ])
     bad({ [key]: -1 });

@@ -21,7 +21,7 @@ export const relicSlots = (state: TrialHistory & Pick<GameState, 'realmIndex' | 
   Math_min(gearSlots(state, state[K_trials][K_completed])[K_length], activePracticeTrial(state)?.rules[K_maxEquippedRelics] ?? Infinity);
 export const techniqueSlots = (state: TrialHistory) => 3 + permanentBonus(state, 'techniqueSlots');
 export const inheritanceSlots = (state: TrialHistory) => 1 + permanentBonus(state, 'inheritanceSlots');
-export const pillMultiplier = (state: TrialHistory & Pick<GameState, 'unlockedTalents' | 'activeSingularities' | 'lifeDoctrine' | 'legacyV20Privileges' | 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>) =>
+export const pillMultiplier = (state: TrialHistory & Pick<GameState, 'unlockedTalents' | 'activeSingularities' | 'lifeDoctrine' | 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>) =>
   (alchemyTrialUnlocked(state) ? 1.25 : 1) * (1 + permanentBonus(state, 'pillEffect')) * (goldenPill(state) ? 2.5 : 1) *
   (1 + 2.5 * activeSealRelease(state, 'alchemy_sage'));
 export const cycleBonus = (state: TrialHistory) => permanentBonus(state, 'cycleBonus');

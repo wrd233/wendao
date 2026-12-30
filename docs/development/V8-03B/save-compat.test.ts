@@ -16,41 +16,14 @@ import v21 from './v21-paid-kiln.json';
 // Nondefault tower, sect, resources and progression are fixed test conditions.
 const now = v21.lastSavedAt;
 
-// This history jumps from V19 to V21 (358a27d). Reconstruct the older wire
-// format from the historical V19 serializer's common fields plus the V20
-// witnesses in saveEngine.test.ts / v21DaoPhase1.test.ts. No V21 defaults,
-// sword trials, towerInk, or V5 RTS fields are copied into this input.
-const v20 = {
-  ...v19, schemaVersion: 20, lastSavedAt: now, realmIndex: 7,
-  unlockedSystems: ['meridian', 'combat', 'gear', 'cave', 'market', 'codex', 'alchemy', 'arena',
-    'talents', 'school', 'clones', 'prestige', 'sect', 'refining'],
-  spirit: 8000, spiritStones: 200_000, retreatIntent: 'alchemy', retreatBonusQi: 71.25,
-  leylineLevel: 8, swordVaultLevel: 6, caveStoneCarry: .125, dispatchStoneCarry: .625,
-  bossInsightLevels: { 'tower:25': 2 }, bossBreakStacks: 3, sweepRelicPity: 43.5, sweepSerial: 96,
-  starDust: 24, starDustLevel: 5, towerManualFirstClears: [5, 10, 15, 20, 25],
-  bestTowerWave: 25, towerPeakWave: 35, towerRewardWave: 25,
-  daoTiers: { gear_soul: 3, sect_court: 3 }, awakenedSingularities: ['sect_court', 'gear_soul'],
-  activeSingularities: ['gear_soul', 'sect_court'], everAwakenedSingularities: ['market_tycoon'],
-  sect: { ...v19.sect, name: '旧山门', controlledVeins: ['jade_spring', 'broken_tide'], faith: 3201 },
-  sectRts: { firstClearedVeins: ['jade_spring', 'broken_tide'], everVictories: 17,
-    everClearedRoots: ['wood', 'metal'], bestClearSec: { jade_spring: 41.28, broken_tide: 162 } },
-  // Two herbs already charged, one automatic batch in progress.
-  herbs: { ...v19.herbs, green_spirit_grass: 2 },
-  alchemy: { ...v19.alchemy, batch: { recipeId: 'qi_gathering_pill', fireMode: 'gentle',
-    autoWarm: true, elapsedSec: 42.25, durationSec: 105, failChance: 0, corrupted: false } },
-};
+// Reuse only the paid batch and its inputs as a V22 scenario.
+function paidKiln() {
+  const state = createInitialState(now);
+  return parseSave(JSON.stringify({ ...state, realmIndex: v21.realmIndex, unlockedSystems: v21.unlockedSystems,
+    herbs: v21.herbs, pills: v21.pills, spirit: v21.spirit, caveGrid: v21.caveGrid,
+    alchemy: v21.alchemy, clones: { ...state.clones, slots: v21.clones.slots } }), now)!;
+}
 
-const migrated = {
-  ...v20, schemaVersion: 21,
-  daoTiers: { gear_soul: 4, sect_court: 4 },
-  everDaoTiers: { gear_soul: 4, sect_court: 4, market_tycoon: 4 },
-  sectRts: { ...v20.sectRts, clearedRivalStages: [], clearedRivalSects: [], clearedDrills: [], maxUpsetGap: 0 },
-  legacyV20Privileges: { natalSlot: true, sectInfusion: true, fullSeals: ['sect_court', 'gear_soul'] },
-  towerInk: { started: true, seen: [], conquered: [], trusted: null, momentum: 0 },
-  swordGrimoire: [], crossRealmRecords: [], tamedSwordSpirits: [],
-};
-
-const cloneDefaults = { overflowTrips: 0, memoirs: 0, memoirExchanges: 0, urgentNotice: null };
 const storage = new Map<string, string>();
 beforeEach(() => {
   storage.clear();
@@ -63,32 +36,22 @@ beforeEach(() => {
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-describe.each([
-  { version: 20, input: v20, expected: migrated },
-  { version: 21, input: v21, expected: v21 },
-])('V8-03B 旧卷 V$version', ({ input, expected }) => {
-  const raw = JSON.stringify(input);
+describe('V22 版本边界', () => {
+  it.each([v19, { ...v19, schemaVersion: 20 }, v21])('V$schemaVersion 不导入且原文不变', input => {
+    const raw = JSON.stringify(input);
+    for (const code of [raw, encodeSave(raw)]) expect(readGameBackup(code, now)).toBeNull();
+    storage.set(SAVE_KEY, raw);
+    const session = createSaveSession();
+    expect(session.load().saveStatus).toBe('invalid');
+    expect(session.write(serializeSave(createInitialState(now), now))).toBe('invalid');
+    expect([...storage]).toEqual([[SAVE_KEY, raw]]);
+  });
 
-  it('原文与备份码保留全部旧字段及既付药材，既有特权按原规则迁入', () => {
-    const parsed = parseSave(raw, now);
-    expect(parsed).toMatchObject(expected);
-    for (const text of [raw, encodeSave(raw)]) {
-      expect(readGameBackup(text, now)).toEqual({ state: parsed, historical: false });
-    }
-    const saved = serializeSave(parsed!, now);
-    const written = JSON.parse(saved);
-    expect(written).toMatchObject(expected);
-    // A partial matcher alone would miss extra rewards in a formerly empty inventory.
-    for (const key of Object.keys(input)) {
-      if (key === 'clones') {
-        // The baseline omits these four counters on older records. Only their
-        // neutral values can be supplied; all persisted fields still match.
-        expect({ ...cloneDefaults, ...written.clones }).toEqual({ ...cloneDefaults, ...input.clones });
-      } else expect(written[key], key).toEqual(Reflect.get(expected, key));
-    }
-    expect(written).not.toHaveProperty('caveCare');
-    expect(written).not.toHaveProperty('idleClock');
-    expect(parseSave(saved, now)).toEqual(parsed);
+  const input = paidKiln();
+  const raw = serializeSave(input, now);
+  it('已付药材、在炉进度与各项物权完整往返', () => {
+    expect(input.alchemy.batch).toMatchObject(v21.alchemy.batch!);
+    for (const code of [raw, encodeSave(raw)]) expect(readGameBackup(code, now)?.state).toEqual(input);
     expect(storage.size).toBe(0);
   });
 
@@ -97,13 +60,13 @@ describe.each([
     storage.set(SAVE_KEY, raw);
     const session = createSaveSession();
     const loaded = session.load();
-    expect(loaded).toMatchObject({ state: expected, saveStatus: 'ready' });
+    expect(loaded).toMatchObject({ state: input, saveStatus: 'ready' });
     expect([...storage]).toEqual([[SAVE_KEY, raw]]);
     expect(session.write(serializeSave(loaded.state, now))).toBe('ready');
     const reopened = createSaveSession();
     expect(reopened.load()).toEqual(loaded);
     expect(reopened.previous()).toBe(raw);
-    expect(readGameBackup(reopened.previous()!, now)?.state).toMatchObject(expected);
+    expect(readGameBackup(reopened.previous()!, now)?.state).toEqual(input);
   });
 
   it('在制丹方损坏时拒绝替换原档', () => {
@@ -124,8 +87,8 @@ function fire(state: GameState, seconds: number) {
 }
 
 function expandedSave() {
-  const old = parseSave(JSON.stringify(v21), now)!;
-  // Finish the paid V21 batch. No repeat debit and no advance grant of mastery.
+  const old = paidKiln();
+  // Finish the paid batch. No repeat debit and no advance grant of mastery.
   expect(old.alchemy.mastered).toBeUndefined();
   const done = fire(old, 2.4);
   expect(done.herbs).toEqual(v21.herbs);
@@ -141,9 +104,10 @@ function expandedSave() {
 }
 
 describe('V8-03B 续卷', () => {
-  it('旧分身缺省计数可继续结算十分钟，原有游记不归零或落成 null', () => {
+  it('分身计数可继续结算十分钟，原有游记不归零或落成 null', () => {
     for (const extra of [{}, { overflowTrips: 7, memoirs: 11, memoirExchanges: 2 }]) {
-      const prior = { ...v20, clones: { ...v20.clones, ...extra } };
+      const s = paidKiln();
+      const prior = { ...s, clones: { ...s.clones, ...extra } };
       const opened = parseSave(JSON.stringify(prior), now)!;
       const { nextState, summary } = calculateOfflineProgress(opened, 600, () => .99);
       const after = { ...opened, ...nextState };

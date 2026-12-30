@@ -5,7 +5,6 @@ import type { GameState } from '../types/game';
 export type SaveStatus = 'ready' | 'invalid' | 'unavailable' | 'stale';
 const backupKey = SAVE_KEY + ':previous';
 const restoreKey = SAVE_KEY + ':beforeReplace';
-const historicalKey = SAVE_KEY + ':v19-original';
 const damagedKey = SAVE_KEY + ':damaged';
 // Only SAVE_KEY grants game rights. A receipt is private to this origin: its
 // short, per-publication address is *not* a save identity. Match the entire
@@ -97,11 +96,10 @@ export function createSaveSession() {
   // mis-set device year cannot pay those same hours again.
   const discontinuity = 32 * 86_400_000;
   let returned = false;
-  let historical = false;
   let invalid = false;
   let unreadable = false;
   function load(): { state: GameState; saveStatus: SaveStatus } {
-    returned = historical = invalid = unreadable = false;
+    returned = invalid = unreadable = false;
     witness = witnessValue = '';
     paid = opened = otherClock = 0;
     hidden = null;
@@ -132,7 +130,6 @@ export function createSaveSession() {
     if (data && witness) data.state.lastSavedAt = paid; // validated local snapshot; only its time coordinate changes
     const state = data && resumeSnapshot(data.state);
     returned = !!state && !!data && state.lastSavedAt > data.state.lastSavedAt;
-    historical = !!state && !!data?.historical;
     invalid = !state;
     paid = opened = state?.lastSavedAt ?? 0;
     return { state: state ?? createInitialState(), saveStatus: invalid ? 'invalid' : 'ready' };
@@ -148,12 +145,8 @@ export function createSaveSession() {
       return (live?.key ?? '') !== witness || (live?.value ?? '') !== witnessValue;
     };
     try {
-      // Compare the complete original, including V20 and equal-timestamp imports.
+      // Compare the complete original, including equal-timestamp imports.
       if (localStorage.getItem(SAVE_KEY) !== expected || moved()) return 'stale';
-      if (historical && expected !== null) {
-        localStorage.setItem(historicalKey, expected);
-        if (localStorage.getItem(historicalKey) !== expected) return 'unavailable';
-      }
       if (expected !== null) {
         const previous = invalid ? damagedKey : backupKey;
         if (localStorage.getItem(previous) !== expected) localStorage.setItem(previous, expected);
@@ -233,7 +226,7 @@ export function createSaveSession() {
       paid = trusted ? through : 0;
       if (replace) opened = paid;
       expected = raw;
-      returned = historical = invalid = false;
+      returned = invalid = false;
       return 'ready';
     } catch {
       if (staged) discardWitness(staged, raw);
@@ -241,14 +234,6 @@ export function createSaveSession() {
     }
   }
 
-  function originalJourney() {
-    try {
-      return historical ? expected : localStorage.getItem(historicalKey);
-    } catch {
-      return null;
-    }
-  }
-
-  return { load, write, pause: (wall: number) => { hidden ??= wall; }, pauseStart: () => hidden, endPause: () => { hidden = null; }, paidThrough: (atOpen = false) => atOpen ? opened : paid, originalJourney, beforeReplace: () => localStorage.getItem(restoreKey), previous: () => localStorage.getItem(backupKey), original: () => expected };
+  return { load, write, pause: (wall: number) => { hidden ??= wall; }, pauseStart: () => hidden, endPause: () => { hidden = null; }, paidThrough: (atOpen = false) => atOpen ? opened : paid, beforeReplace: () => localStorage.getItem(restoreKey), previous: () => localStorage.getItem(backupKey), original: () => expected };
 }
 export const saveSession = createSaveSession();

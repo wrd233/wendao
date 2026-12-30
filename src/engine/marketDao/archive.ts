@@ -99,7 +99,7 @@ export function matchesMain(owner: Owner, raw: string | null) {
   if (raw === null) return false
   const main: unknown = JSON.parse(raw)
   if (!row(main) || !nat(main.lastSavedAt) || !nat(main.reincarnationCount) || !nat(main.ascensionCount) ||
-      main.schemaVersion !== 21 || (main.lives !== undefined && !row(main.lives)) ||
+      main.schemaVersion !== 22 || (main.lives !== undefined && !row(main.lives)) ||
       (main.idleClock !== undefined && !row(main.idleClock))) return false
   return owner.life === main.reincarnationCount + 1 && owner.era === main.ascensionCount &&
     owner.start === (main.lives?.start ?? 1) && owner.seed === (main.idleClock?.seed ?? main.lastSavedAt >>> 0)

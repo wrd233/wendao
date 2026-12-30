@@ -1,3 +1,5 @@
+import { markDailyBeatPatch, readDailyRoutineSummary } from './worldBossMetaEngine';
+import { applyBottleDailyRipenPatch } from './farmEngine';
 import type { GameState } from '../types/game';
 import { HEART_DEMON_LIMITS, type IdleChestBankState, type IdleChestUnit } from '../data/grandTowerContract';
 import { grandIdleEssencePerMin } from '../data/grandTower';
@@ -107,4 +109,16 @@ export function claimIdleChestPatch(state: GameState, principalOnly = false): Pa
     patch.heartDemonPool = { ...pool, pendingBoxes: pool.pendingBoxes.concat(boxes) };
   }
   return patch;
+}
+
+// Explicit collection only. The automatic principal payment must never trigger
+// a daily harvest, break a seal, or ripen a field.
+export function collectIdleDividend(state: GameState, now: number): Partial<GameState> | null {
+  if (!claimableIdle(state)) return null;
+  const income = claimIdleChestPatch(state);
+  if (state.grandTowerScale !== 600) return income;
+  const first = !readDailyRoutineSummary(state, now).beats.some(b => b.id === 'coffer_harvest' && b.done);
+  if (!first) return income;
+  const ripened = applyBottleDailyRipenPatch({ ...state, ...income });
+  return { ...income, ...ripened?.patch, ...markDailyBeatPatch(state, 'coffer_harvest', now) };
 }

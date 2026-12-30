@@ -22,9 +22,7 @@ export function swordShare(state: GameState, key: Share) {
     total += (share - previous) * daoTierRelease(state, 'gear_soul', tier as DaoTargetTier);
     previous = share;
   }
-  const legacy = state.legacyV20Privileges?.fullSeals.includes('gear_soul');
-  const floor = legacy ? key === 'execute' ? .15 : key === 'poise' ? 0 : 1 : 0;
-  return Math.max(total, floor);
+  return total;
 }
 
 export const grimoireSeats = (state: GameState) => swordTier(state) >= 6 ? 3 : swordTier(state) >= 5 ? 2 : 0;

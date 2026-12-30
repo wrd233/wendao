@@ -42,7 +42,7 @@ describe('V8-40A 筑基灵草', () => {
     expect(get().convertHerb(grass, 'stones', 4)).toBe(true);
     const raw = storage.get(SAVE_KEY)!;
     const saved = parseSave(raw)!;
-    expect(saved).toMatchObject({ schemaVersion: 21, spiritStones: 99 });
+    expect(saved).toMatchObject({ schemaVersion: 22, spiritStones: 99 });
     expect(saved.herbs).toEqual({ corrosive_vine: 2 });
     useWorldStore.setState(saved);
     expect(get().convertHerb(grass, 'stones')).toBe(false);
