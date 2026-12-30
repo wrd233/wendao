@@ -1,0 +1,118 @@
+{
+  "schema": "14g6.w1f.v1",
+  "asOf": "2026-12-30",
+  "factsScope": "开发者一手材料与学术分类，不是玩家首局录像和留存数据。",
+  "sources": [
+    {
+      "id": "F01",
+      "fact": "寻道大千：砍树装备、仙树、渡劫",
+      "url": "https://apps.apple.com/cn/app/%E5%AF%BB%E9%81%93%E5%A4%A7%E5%8D%83-%E5%B0%8F%E5%A6%96%E7%A0%8D%E6%A0%91%E8%83%BD%E4%BF%AE%E4%BB%99/id6450645450"
+    },
+    {
+      "id": "F02",
+      "fact": "咸鱼之王：连续开箱、阵容、挂机",
+      "url": "https://apps.apple.com/cn/app/%E5%92%B8%E9%B1%BC%E4%B9%8B%E7%8E%8B/id1579028199"
+    },
+    {
+      "id": "F03",
+      "fact": "TT2：6.0 已领里程碑高级起点",
+      "url": "https://gamehive.helpshift.com/hc/en/3-tap-titans-2/faq/77-how-does-advanced-start-work/"
+    },
+    {
+      "id": "F04",
+      "fact": "AD：挑战、可暂停的自动购买、Reality 与策略编排",
+      "url": "https://github.com/IvarK/AntimatterDimensionsSourceCode/blob/master/src/core/secret-formula/h2p.js"
+    },
+    {
+      "id": "F05",
+      "fact": "Melvor Idle：可切换的烹饪便利与主动/被动差别",
+      "url": "https://steamcommunity.com/games/1267910/announcements/detail/2855835498367526660"
+    },
+    {
+      "id": "F06",
+      "fact": "CHI 2018：66 款游戏的扎根分类，执行转规划",
+      "url": "https://doi.org/10.1145/3173574.3174195"
+    }
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "title": "让第一件变化在同一战场可见",
+      "evidence": [
+        "F01",
+        "F02"
+      ],
+      "when": "首15分钟",
+      "falsifier": "问玩家刚才哪一下与原来不同；只会背战力数，失败。",
+      "status": "设计验收题，尚非玩家测试"
+    },
+    {
+      "id": "R2",
+      "title": "一次只教一个眼前可做的动作",
+      "evidence": [
+        "F01",
+        "F02",
+        "F06"
+      ],
+      "when": "首30分钟",
+      "falsifier": "无主兵/未达条件也教操作，或强引导重叠即失败。",
+      "status": "设计验收题，尚非玩家测试"
+    },
+    {
+      "id": "R3",
+      "title": "旧证明免重复，不能冒充新胜再得奖",
+      "evidence": [
+        "F03",
+        "F04"
+      ],
+      "when": "首转",
+      "falsifier": "同一证明读两次多发首赏，或从未打过的前沿被记胜即失败。",
+      "status": "设计验收题，尚非玩家测试"
+    },
+    {
+      "id": "R4",
+      "title": "基本免劳役不绑单件神器",
+      "evidence": [
+        "F03",
+        "F04"
+      ],
+      "when": "二至五世",
+      "falsifier": "相同资格下三种首转神器存在一种完全不能免去已证日课即失败。",
+      "status": "设计验收题，尚非玩家测试"
+    },
+    {
+      "id": "R5",
+      "title": "托管可暂停，只花授权内的物资",
+      "evidence": [
+        "F04",
+        "F05"
+      ],
+      "when": "中世",
+      "falsifier": "开关、换方、断料、珍株保留、刷新后任一未守约即失败。",
+      "status": "设计验收题，尚非玩家测试"
+    },
+    {
+      "id": "R6",
+      "title": "新策略出现后仍可玩旧手艺",
+      "evidence": [
+        "F04",
+        "F05",
+        "F06"
+      ],
+      "when": "多世/飞升",
+      "falsifier": "手玩后丢设置、自动机替打未知战或发生双奖即失败。",
+      "status": "设计验收题，尚非玩家测试"
+    },
+    {
+      "id": "R7",
+      "title": "离开/回归围绕一个已知目标",
+      "evidence": [
+        "F01",
+        "F06"
+      ],
+      "when": "2h/8h/24h",
+      "falsifier": "3分钟内既无法行动又无法说明阻碍则失败；缺证不可报零。",
+      "status": "设计验收题，尚非玩家测试"
+    }
+  ]
+}

@@ -1,0 +1,683 @@
+{
+  "schema": "14G6-W2D-automation-v1",
+  "base": "14891402409462bacffde61cc5507634e59dd128",
+  "seed": 14062604,
+  "epoch": 1767571200000,
+  "scope": "V13真函数+授权候选策略的受控对照；胜时与逐关亲证是输入，不是观测的自然耗时/胜率。不是点击、留存或已发布功能。",
+  "stages": [
+    {
+      "id": "life1",
+      "label": "第一世·一招是自己学的",
+      "mastery": "亲手出剑、开穴、亲守九雷；首次做成再记作已会，看到过不算。",
+      "delegates": [
+        "第一次不代做；已有的常温炼丹、托管和旧权益照常可用"
+      ],
+      "chooses": [
+        "挑第一柄兵与一次愿意再试的打法",
+        "自己的首劫、未来想留下的器"
+      ],
+      "artifacts": [],
+      "control": "当前就能开拓的四印分别判定，四缺一不可转。",
+      "measured": {
+        "unit": "轮回资格条件",
+        "manual": 4,
+        "assisted": 4,
+        "saved": 0,
+        "denominator": "第一世4印",
+        "caveat": "少做0项；认可玩家首见，不虚造开场减负。"
+      }
+    },
+    {
+      "id": "life2",
+      "label": "第二世·不重抄走过的山路",
+      "mastery": "同域逐关亲胜记录，当前先赢一场；旧基础穴已亲开，同步留气线。",
+      "delegates": [
+        "旧域非王每次真胜最多续过两段已有实证的路；老镜按更优原权益",
+        "已证基础冲穴按原价、原顺序与留底预授权；记住两至三名分身的已有分工意向，重开席位前不运行"
+      ],
+      "chooses": [
+        "尝试新兵形或亲打域王",
+        "修为留给破境，还是先开旧穴"
+      ],
+      "artifacts": [
+        "万剑归宗匣",
+        "春秋轮回镜",
+        "星宿万灵印"
+      ],
+      "control": "新关、缺记录、断档处亲打；四印/本世真杀不自动。",
+      "measured": {
+        "unit": "需实战场数",
+        "manual": 200,
+        "assisted": 72,
+        "saved": 128,
+        "denominator": "旧峰200，每场条件胜3.001秒、无镜、证据齐",
+        "caveat": "模拟路由不是人手点击；当世首次遇敌不计入便利。"
+      }
+    },
+    {
+      "id": "life3",
+      "label": "第三世·留下炉方与阵图",
+      "mastery": "上世亲建两格蓝图、明示最多330石且留20石；旧方确有手炼记录，新世仍具备配方与材料。",
+      "delegates": [
+        "洞府重开且阵图匹配时复建旧布局",
+        "同一旧方、普通库存和相同火候才续炉；有旧战绩可委托一轮资源讨伐，不代真杀"
+      ],
+      "chooses": [
+        "是否为新阵挪格",
+        "首炉试一种新火或留珍株待用"
+      ],
+      "artifacts": [
+        "掌天青瓶",
+        "噬魔血葫芦",
+        "昆仑锻神砧"
+      ],
+      "control": "无草、珍株、冲突/少一石都停。早已付费的一键复建仍在；无预授权须亲自确认。",
+      "measured": {
+        "unit": "再次下达复建指令",
+        "manual": 1,
+        "assisted": 0,
+        "saved": 1,
+        "denominator": "一个两格旧阵、已授权；现有一键本来就只需一次",
+        "caveat": "省1个复建命令，不是2次摆格；本来就可自动的三炉不重复算省。"
+      }
+    },
+    {
+      "id": "life4",
+      "label": "第四世·让山门自己开门",
+      "mastery": "三个非具名分身旧岗有履历，新世席位开满而且空闲。",
+      "delegates": [
+        "原三岗在开席后恢复，外门仅沿用已批准的岗位方针",
+        "普通词条只按已设目标分组供看，不替人洗、卖、熔；亲传、器主与借物不在规则内"
+      ],
+      "chooses": [
+        "让哪一支道在此世领头",
+        "亲传去留、危急来信和旧器归属亲断"
+      ],
+      "artifacts": [
+        "鸿蒙悟道碑",
+        "镇世镇魂钟",
+        "轮回长生录"
+      ],
+      "control": "少一席、已有新岗、在外人物或身份不明一律暂停；不凭名字认人。",
+      "measured": {
+        "unit": "须重发的分身岗位指令",
+        "manual": 3,
+        "assisted": 0,
+        "saved": 3,
+        "denominator": "三条已证分身旧岗、重开后均闲",
+        "caveat": "不计真实人物的意向。三次真实assignClone结果与按意向恢复相同。"
+      }
+    },
+    {
+      "id": "life5",
+      "label": "第五世·只定轻重缓急",
+      "mastery": "同一世界首领已有破管，已授权该首领、一次四令封顶，身上留二令。",
+      "delegates": [
+        "批处理已证旧讨伐，不补票不碰本世真杀",
+        "只提超出偏好的例外：满箱、未见词缀、稀有物、首次席位；不按总战力擅换装"
+      ],
+      "chooses": [
+        "两令花在新首领还是改用别的路攻坚",
+        "定本周主修、支援与一条宁可不做的支线"
+      ],
+      "artifacts": [
+        "镇世镇魂钟",
+        "鸿蒙悟道碑"
+      ],
+      "control": "白注旧赏不再发、首领真身必须本人；自动扫荡仍只认原版的历史破管比例，不按满管发。",
+      "measured": {
+        "unit": "下达普通扫荡指令",
+        "manual": 4,
+        "assisted": 1,
+        "saved": 3,
+        "denominator": "六令留二，四笔真实奇功录结算",
+        "caveat": "省3次重复下令，不省4张令；无余令/无旧成绩时0次执行。"
+      }
+    },
+    {
+      "id": "ascended",
+      "label": "飞升·在上界决定上界的事",
+      "mastery": "升仙须真实渡九雷；五世不是硬门槛。旧务只有确证且已明确携带的意向才可合并重启。",
+      "delegates": [
+        "凡间已证的稳定旧务合成一条可关的委托",
+        "新上界词缀、携核/携器与首战都不预测；三条流派作业只显示可选的试演入口"
+      ],
+      "chooses": [
+        "携带哪个核或器、如何对付新词缀",
+        "推新段、研究打法，或安心离开"
+      ],
+      "artifacts": [
+        "轮回长生录",
+        "春秋轮回镜"
+      ],
+      "control": "零转上界缺托管履历也能飞升；不从飞升反推所有凡间微操皆已掌握。",
+      "measured": {
+        "unit": "重下凡间旧务指令",
+        "manual": 7,
+        "assisted": 1,
+        "saved": 6,
+        "denominator": "分别下三岗、四讨伐 vs 一个两类已授权委托",
+        "caveat": "与V13同初态差6；与候选五世在两类均已托管后绝不再把6算一遍。首登九雷9→9。"
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "ten_thousand_swords_box",
+      "title": "万剑归宗匣",
+      "minRebirthIndex": 1,
+      "existing": "昔日敌人承受剑域，基础旧关伤害1★×2.5",
+      "extra": "保留剑域斩杂兵、旧域伤害与满星剑雨；安全熟路后可随时亲自出剑。",
+      "notRequiredFor": "旧域基本接管",
+      "gains": {
+        "oldStageDamageMult": 2.5,
+        "swordDomain": true
+      }
+    },
+    {
+      "id": "spring_autumn_mirror",
+      "title": "春秋轮回镜",
+      "minRebirthIndex": 1,
+      "existing": "旧关3秒内1★跳至多5个中间关、5★至多10个",
+      "extra": "保留原曲线、放置石与修为；慢于3秒也有人人可得的较短熟路，不抢镜主快路。",
+      "notRequiredFor": "旧域基本接管",
+      "gains": {
+        "oldStageStride": 5,
+        "idleStonesMult": 2,
+        "cultivationMult": 2
+      }
+    },
+    {
+      "id": "star_myriad_seal",
+      "title": "星宿万灵印",
+      "minRebirthIndex": 1,
+      "existing": "已有护道人解阶与属性提高",
+      "extra": "已同意的旧阵按拥有者本人实物重配；缺人留空，不生出另一名护道人。",
+      "notRequiredFor": "旧域基本接管",
+      "gains": {
+        "guardianRankLift": 2,
+        "guardianStatBonus": 0.35,
+        "raidCrystalBonus": 0.25
+      }
+    },
+    {
+      "id": "heaven_palm_bottle",
+      "title": "掌天青瓶",
+      "minRebirthIndex": 2,
+      "existing": "阵草1★×2.2，成丹份数×2",
+      "extra": "依法在丹阵产出端加成；手炼新方与主动品质仍有价值，跨在线离线差异待同账。",
+      "notRequiredFor": "已证旧方续炉",
+      "gains": {
+        "arrayAndHerbMult": 2.2,
+        "alchemyYieldMult": 2,
+        "alchemyFormationExpMult": 1.8
+      }
+    },
+    {
+      "id": "demon_blood_gourd",
+      "title": "噬魔血葫芦",
+      "minRebirthIndex": 2,
+      "existing": "相遇倍率×2、心魔池与损失率改变",
+      "extra": "保留心魔取舍；只将异事列为例外，不自动受劫、代领未触发的奖励。",
+      "notRequiredFor": "普通阵图恢复",
+      "gains": {
+        "demonEncounterMult": 2,
+        "demonPoolBonus": 0.5,
+        "demonLossRate": 0.15
+      }
+    },
+    {
+      "id": "kunlun_forge_anvil",
+      "title": "昆仑锻神砧",
+      "minRebirthIndex": 2,
+      "existing": "1★强化上限+25、淬锋/回收加成",
+      "extra": "按旧上限与已得实物留优，锻造/回收仍由主人；不把自动化当成拆老器授权。",
+      "notRequiredFor": "普通器物分组",
+      "gains": {
+        "weaponLevelLift": 25,
+        "forgeJumpChanceMult": 2,
+        "salvageMult": 1.6
+      }
+    },
+    {
+      "id": "primordial_dao_stele",
+      "title": "鸿蒙悟道碑",
+      "minRebirthIndex": 3,
+      "existing": "1★大道自然经验×2，满星有副道共享",
+      "extra": "修行回报仍归对应有效大道；托管只代做已证步骤，不将进度条变为新实证。",
+      "notRequiredFor": "恢复旧分工",
+      "gains": {
+        "daoExpMult": 2
+      }
+    },
+    {
+      "id": "world_bell",
+      "title": "镇世镇魂钟",
+      "minRebirthIndex": 3,
+      "existing": "讨伐令容量+2、每24h多1、首领机制独立倍率",
+      "extra": "按钟主真实票仓与阈值计划；只用历史破管扫荡，不发真杀、不超储。",
+      "notRequiredFor": "已授权的普通讨伐",
+      "gains": {
+        "ticketCapBonus": 2,
+        "extraTicketsPerDay": 1,
+        "worldBossMechanicMult": 2
+      }
+    },
+    {
+      "id": "eternal_chronicle",
+      "title": "轮回长生录",
+      "minRebirthIndex": 3,
+      "existing": "额外命格席，联动按其他神器计",
+      "extra": "保留席位与联动；可以多看一种人生目标，但不能替玩家做跨世托付。",
+      "notRequiredFor": "凡间旧务重启",
+      "gains": {
+        "extraDestinySlots": 1
+      }
+    }
+  ],
+  "controls": [
+    {
+      "id": "D01",
+      "passed": true,
+      "reason": "首次亲手、无履历仍需真打；旧峰以外与逢50域王不能被新便利跳过"
+    },
+    {
+      "id": "D02",
+      "passed": true,
+      "reason": "即使知道旧峰，跳过范围内无亲证的第2关仍须打；不是读取最大峰就替补历史"
+    },
+    {
+      "id": "D03",
+      "passed": true,
+      "reason": "3.000/3.001阈值两侧均保留既有镜权；无镜且具备熟路证据也得到便利"
+    },
+    {
+      "id": "D04",
+      "passed": true,
+      "reason": "老镜用户资料不完整，已有3秒快通不因新证明要求被收回"
+    },
+    {
+      "id": "D16",
+      "passed": true,
+      "reason": "同一证据首转三器均获普惠；撤回后恢复原引擎，不撤已购快镜"
+    },
+    {
+      "id": "D17",
+      "passed": true,
+      "reason": "同峰同条件：已有镜额保留；新增普惠跳过不加石，终点每分基础相同；不同抵达时刻不可说总收益相同"
+    },
+    {
+      "id": "D18",
+      "passed": true,
+      "reason": "实测镇妖碑：旧200已付再次读无新赏；同高但历史领奖未结清有应给项，普惠不能跳过或自作已付"
+    },
+    {
+      "id": "D05",
+      "passed": true,
+      "reason": "五种世次各移走四印之一共二十例，历史峰与历史真杀均不可替"
+    },
+    {
+      "id": "D06",
+      "passed": true,
+      "reason": "未重开元婴、只有两席、已安排新岗，均不抢席；授权撤回、权限版本旧、无确证、换世后旧请求均零写"
+    },
+    {
+      "id": "D07",
+      "passed": true,
+      "reason": "同一委托号重放不会跑第二次；记住三岗不会凭空带来新人物、丹药或器物"
+    },
+    {
+      "id": "D08",
+      "passed": true,
+      "reason": "原蓝图两格付330石；留底20，缺一石、已有占格冲突或再次执行均不部分拆建"
+    },
+    {
+      "id": "D09",
+      "passed": true,
+      "reason": "六株可用草实际只出三炉，留底20、珍株1不变；缺实付、未收证或保种都不代煮"
+    },
+    {
+      "id": "D10",
+      "passed": true,
+      "reason": "六令请留二：四笔按原扫荡结算，不给本世真杀/四印，没首破实证、留够或容量超安全整数均停"
+    },
+    {
+      "id": "D11",
+      "passed": true,
+      "reason": "批量只免重复确认，不少扣、不多收；同一意向再派零回报"
+    },
+    {
+      "id": "D12",
+      "passed": true,
+      "reason": "迁移试读不写原状态，保管只读，不从峰值、已领奖或神器倒填可代做，更不销毁实物"
+    },
+    {
+      "id": "D13",
+      "passed": true,
+      "reason": "九霄入口不绑第五世或九神器：上轮实测零轮回、九雷实护、601首发3复发0"
+    },
+    {
+      "id": "D14",
+      "passed": true,
+      "reason": "封住旧牌局跨世冒领类：权限不是首胜；本方案不调用任何牌局首胜派发，其反例仍是原版风险、未修线上"
+    },
+    {
+      "id": "D15",
+      "passed": true,
+      "reason": "可零转先飞升，若无相应掌握记录则不上岗；仙凡九雷、上界第一战仍由人决定"
+    }
+  ],
+  "oldRoad": [
+    {
+      "peak": 200,
+      "star": 0,
+      "seconds": 3,
+      "v13OrdinaryStone": 100821,
+      "v15OrdinaryStone": 42900,
+      "existingMirrorStone": 0,
+      "basicSkipStone": 0,
+      "waivedImmediateStone": 57921,
+      "terminalBaseStonePerMinute": 10371.3,
+      "v13Fights": 200,
+      "v15Fights": 72,
+      "remainingDomainKings": 4,
+      "provenAvoided": 128
+    },
+    {
+      "peak": 200,
+      "star": 0,
+      "seconds": 3.001,
+      "v13OrdinaryStone": 100821,
+      "v15OrdinaryStone": 42900,
+      "existingMirrorStone": 0,
+      "basicSkipStone": 0,
+      "waivedImmediateStone": 57921,
+      "terminalBaseStonePerMinute": 10371.3,
+      "v13Fights": 200,
+      "v15Fights": 72,
+      "remainingDomainKings": 4,
+      "provenAvoided": 128
+    },
+    {
+      "peak": 200,
+      "star": 1,
+      "seconds": 3,
+      "v13OrdinaryStone": 87923,
+      "v15OrdinaryStone": 87923,
+      "existingMirrorStone": 60205,
+      "basicSkipStone": 0,
+      "waivedImmediateStone": 0,
+      "terminalBaseStonePerMinute": 10371.3,
+      "v13Fights": 40,
+      "v15Fights": 40,
+      "remainingDomainKings": 4,
+      "provenAvoided": 0
+    },
+    {
+      "peak": 200,
+      "star": 1,
+      "seconds": 3.001,
+      "v13OrdinaryStone": 100821,
+      "v15OrdinaryStone": 42900,
+      "existingMirrorStone": 0,
+      "basicSkipStone": 0,
+      "waivedImmediateStone": 57921,
+      "terminalBaseStonePerMinute": 10371.3,
+      "v13Fights": 200,
+      "v15Fights": 72,
+      "remainingDomainKings": 4,
+      "provenAvoided": 128
+    },
+    {
+      "peak": 200,
+      "star": 5,
+      "seconds": 3,
+      "v13OrdinaryStone": 88760,
+      "v15OrdinaryStone": 88760,
+      "existingMirrorStone": 66424,
+      "basicSkipStone": 0,
+      "waivedImmediateStone": 0,
+      "terminalBaseStonePerMinute": 10371.3,
+      "v13Fights": 24,
+      "v15Fights": 24,
+      "remainingDomainKings": 4,
+      "provenAvoided": 0
+    },
+    {
+      "peak": 200,
+      "star": 5,
+      "seconds": 3.001,
+      "v13OrdinaryStone": 100821,
+      "v15OrdinaryStone": 42900,
+      "existingMirrorStone": 0,
+      "basicSkipStone": 0,
+      "waivedImmediateStone": 57921,
+      "terminalBaseStonePerMinute": 10371.3,
+      "v13Fights": 200,
+      "v15Fights": 72,
+      "remainingDomainKings": 4,
+      "provenAvoided": 128
+    },
+    {
+      "peak": 600,
+      "star": 0,
+      "seconds": 3,
+      "v13OrdinaryStone": 14221432,
+      "v15OrdinaryStone": 5649533,
+      "existingMirrorStone": 0,
+      "basicSkipStone": 0,
+      "waivedImmediateStone": 8571899,
+      "terminalBaseStonePerMinute": 337435.5,
+      "v13Fights": 600,
+      "v15Fights": 216,
+      "remainingDomainKings": 12,
+      "provenAvoided": 384
+    },
+    {
+      "peak": 600,
+      "star": 0,
+      "seconds": 3.001,
+      "v13OrdinaryStone": 14221432,
+      "v15OrdinaryStone": 5649533,
+      "existingMirrorStone": 0,
+      "basicSkipStone": 0,
+      "waivedImmediateStone": 8571899,
+      "terminalBaseStonePerMinute": 337435.5,
+      "v13Fights": 600,
+      "v15Fights": 216,
+      "remainingDomainKings": 12,
+      "provenAvoided": 384
+    },
+    {
+      "peak": 600,
+      "star": 1,
+      "seconds": 3,
+      "v13OrdinaryStone": 12343152,
+      "v15OrdinaryStone": 12343152,
+      "existingMirrorStone": 8951251,
+      "basicSkipStone": 0,
+      "waivedImmediateStone": 0,
+      "terminalBaseStonePerMinute": 337435.5,
+      "v13Fights": 120,
+      "v15Fights": 120,
+      "remainingDomainKings": 12,
+      "provenAvoided": 0
+    },
+    {
+      "peak": 600,
+      "star": 1,
+      "seconds": 3.001,
+      "v13OrdinaryStone": 14221432,
+      "v15OrdinaryStone": 5649533,
+      "existingMirrorStone": 0,
+      "basicSkipStone": 0,
+      "waivedImmediateStone": 8571899,
+      "terminalBaseStonePerMinute": 337435.5,
+      "v13Fights": 600,
+      "v15Fights": 216,
+      "remainingDomainKings": 12,
+      "provenAvoided": 384
+    },
+    {
+      "peak": 600,
+      "star": 5,
+      "seconds": 3,
+      "v13OrdinaryStone": 12359280,
+      "v15OrdinaryStone": 12359280,
+      "existingMirrorStone": 9850786,
+      "basicSkipStone": 0,
+      "waivedImmediateStone": 0,
+      "terminalBaseStonePerMinute": 337435.5,
+      "v13Fights": 72,
+      "v15Fights": 72,
+      "remainingDomainKings": 12,
+      "provenAvoided": 0
+    },
+    {
+      "peak": 600,
+      "star": 5,
+      "seconds": 3.001,
+      "v13OrdinaryStone": 14221432,
+      "v15OrdinaryStone": 5649533,
+      "existingMirrorStone": 0,
+      "basicSkipStone": 0,
+      "waivedImmediateStone": 8571899,
+      "terminalBaseStonePerMinute": 337435.5,
+      "v13Fights": 600,
+      "v15Fights": 216,
+      "remainingDomainKings": 12,
+      "provenAvoided": 384
+    }
+  ],
+  "firstChoices": [
+    {
+      "artifact": "万剑归宗匣",
+      "at3": 72,
+      "at3001": 72,
+      "revoked": 200
+    },
+    {
+      "artifact": "春秋轮回镜",
+      "at3": 40,
+      "at3001": 72,
+      "revoked": 40
+    },
+    {
+      "artifact": "星宿万灵印",
+      "at3": 72,
+      "at3001": 72,
+      "revoked": 200
+    }
+  ],
+  "alternatives": {
+    "ordinary": "默认保留现行连推：原战斗一场场结算，有代价与战败；不为免重复操作而少发该得的底收。",
+    "haste": "主动选择赶路：每次真胜最多额外通过已经实胜、已核首赏的两段，每段新增普惠不产石和物；可撤回，保原镜补石与经验。",
+    "blocked": "奖励旧账不明、关纪录仅峰值/仅跳过、阵型物权不符、新关或域王时，通用赶路即止；仍可正常实打，原镜旧权不撤。",
+    "equalClock": "终点同一基础分产不是整个路段总收益相等，抵达时刻不同；无外部遥测与自然通关时长，不能据此许诺收益。"
+  },
+  "gates": [
+    {
+      "life": 1,
+      "realm": 4,
+      "tower": 200,
+      "boss": "red_furnace_lord",
+      "marks": 3,
+      "missingRejected": 4
+    },
+    {
+      "life": 2,
+      "realm": 5,
+      "tower": 350,
+      "boss": "nether_bone_emperor",
+      "marks": 4,
+      "missingRejected": 4
+    },
+    {
+      "life": 3,
+      "realm": 8,
+      "tower": 500,
+      "boss": "vermilion_phoenix",
+      "marks": 5,
+      "missingRejected": 4
+    },
+    {
+      "life": 4,
+      "realm": 10,
+      "tower": 600,
+      "boss": "abyss_kun",
+      "marks": 6,
+      "missingRejected": 4
+    },
+    {
+      "life": 5,
+      "realm": 10,
+      "tower": 600,
+      "boss": "abyss_kun",
+      "marks": 6,
+      "missingRejected": 4
+    }
+  ],
+  "operational": {
+    "kiln": {
+      "batches": 3,
+      "left": 20,
+      "rare": 1,
+      "used": 6
+    },
+    "blueprint": {
+      "restored": 2,
+      "cost": 330,
+      "reserve": 20
+    },
+    "clones": [
+      "travel",
+      "tower",
+      "furnace"
+    ],
+    "raid": {
+      "ticketFrom": 6,
+      "ticketTo": 2,
+      "crystalDelta": 24,
+      "livesSlain": false
+    },
+    "legacy": {
+      "life": 5,
+      "peak": 350,
+      "oldJobs": [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "everSlain": true,
+      "protected": 1,
+      "permissions": []
+    },
+    "preAscend": {
+      "rebirths": 0,
+      "newFirst": 3,
+      "repeat": 0
+    }
+  },
+  "savePolicy": {
+    "default": "只读迁移偏好与证据；推断或缺证不给新执行权限",
+    "identity": "精确物/方/岗位/关，规则组版本+世+纪元+操作号",
+    "grant": "已证、当世已开、明确选择、数量/保留下限/所有人相符",
+    "stop": "撤回、断料、过期、同一操作重放、奖励已领、容量不足或身份不明均不写",
+    "never": "新方、珍株、具名人物裁决、赠剑、换器、强卖、手炼首证、首通、真杀、四印、九雷与飞升确认"
+  },
+  "references": {
+    "upstreamG3": "01baad0bd137049e746b111cd912eb5243067d86",
+    "upstreamG4": "d2314518422fb958b5a606eda9936bc9508a5b9f",
+    "precedents": [
+      "R3",
+      "R4",
+      "R5",
+      "R6"
+    ],
+    "redTeam": [
+      "B01",
+      "B05",
+      "B06"
+    ]
+  }
+}

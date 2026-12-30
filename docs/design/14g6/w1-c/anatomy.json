@@ -1,0 +1,2063 @@
+{
+  "schema": "14g6.anatomy.v1",
+  "baseline": "14891402409462bacffde61cc5507634e59dd128",
+  "g4": "d2314518422fb958b5a606eda9936bc9508a5b9f",
+  "g3": "01baad0bd137049e746b111cd912eb5243067d86",
+  "methods": {
+    "scores": "设计裁量 1..4，绝非留存/点击实测",
+    "sourceTags": "生产物品目录的显式标签，不是整个经济网；未登记的15项不进入分母",
+    "sourceAndSink": "14G4 固定矩阵扼要事实原列；本轮不重算价格或存量"
+  },
+  "summary": {
+    "totalResources": 40,
+    "totalGames": 7,
+    "catalogMeasured": 25,
+    "catalogPairs": 300,
+    "sharedSourceTagPairs": 25,
+    "sharedUseTagPairs": 9,
+    "sharedBothPairs": 7,
+    "highCostLowEcho": [
+      "ginseng",
+      "snowbell",
+      "starDust",
+      "faith",
+      "daoEssence",
+      "deduction",
+      "heavenShards",
+      "starCoreShards",
+      "fragments",
+      "guMortal",
+      "guImmortal",
+      "guVenerable",
+      "aperture",
+      "sandCyan",
+      "sandViolet",
+      "factionTickets",
+      "starJade",
+      "traces",
+      "longevity"
+    ],
+    "gamesHighCostLowEcho": [
+      "cards",
+      "starBattle"
+    ],
+    "lifecycleSealsFromReference": [
+      {
+        "life": 1,
+        "boss": "red_furnace_lord",
+        "seals": 3
+      },
+      {
+        "life": 2,
+        "boss": "nether_bone_emperor",
+        "seals": 4
+      },
+      {
+        "life": 3,
+        "boss": "vermilion_phoenix",
+        "seals": 5
+      },
+      {
+        "life": 4,
+        "boss": "abyss_kun",
+        "seals": 6
+      },
+      {
+        "life": 5,
+        "boss": "abyss_kun",
+        "seals": 6
+      }
+    ],
+    "inheritedWarnings": [
+      {
+        "id": "B01",
+        "title": "上一世商道首胜，下一世未胜却再收赏"
+      },
+      {
+        "id": "B06",
+        "title": "第二把铜钥不入袋，却照价收料"
+      },
+      {
+        "id": "B11",
+        "title": "十五位全满，魂晶仍能买无处使用的材料"
+      },
+      {
+        "id": "B13",
+        "title": "香火满了，后六脉不能继续算作被动扩产"
+      },
+      {
+        "id": "B15",
+        "title": "七道若全列每日课，慢道将被做成第二份工"
+      }
+    ],
+    "globalTagsMissing": [
+      "crystals",
+      "bossTickets",
+      "guMortal",
+      "guImmortal",
+      "guVenerable",
+      "aperture",
+      "sandCyan",
+      "sandViolet",
+      "starShards",
+      "factionTickets",
+      "starJade",
+      "apertureScrolls",
+      "traces",
+      "ghostCurrency",
+      "pokerCurrency"
+    ]
+  },
+  "resources": [
+    {
+      "id": "spiritStones",
+      "name": "灵石",
+      "scope": "通用余额",
+      "ledger": "spiritStones",
+      "flow": 3,
+      "cost": 4,
+      "feedback": 4,
+      "labor": 2,
+      "source": "大塔随进度生产；五分钟红利待领；洞府另产；溢出改道",
+      "sink": "破境、灵脉、市场、建造；客卿3600灵石（有准入）",
+      "reason": "一次破境留款与即时强化、买货同用一袋石；值得看的是花完能否按时渡劫。",
+      "protect": "保每一枚及已付未交订单；保护线不是硬冻结。",
+      "sourceTags": [
+        "chapter:awakening:resolve",
+        "chapter:awakening:mercy",
+        "chapter:foundation_sword:resolve",
+        "chapter:foundation_sword:mercy",
+        "chapter:golden_truth:resolve",
+        "chapter:golden_truth:mercy",
+        "quest:meditate",
+        "quest:first_meridian",
+        "quest:tower_two",
+        "quest:foundation",
+        "quest:first_generation",
+        "quest:inspect_sword",
+        "quest:tower_ten",
+        "quest:hidden_recipe",
+        "quest:new_technique",
+        "quest:nascent_soul",
+        "quest:dispatch_clone",
+        "quest:deity_or_rebirth",
+        "quest:found_sect",
+        "quest:recruit_disciple",
+        "quest:seal_pocket",
+        "quest:place_pocket",
+        "quest:nest_pocket",
+        "quest:immortal_talent",
+        "quest:abyss_imprint",
+        "tower",
+        "cave-production",
+        "arena",
+        "quest"
+      ],
+      "useTags": [
+        "building",
+        "market",
+        "breakthrough"
+      ],
+      "catalogId": "resource:spiritStones",
+      "evidence": [
+        "src/engine/resourceDisclosure.ts:143 (function materialRates)"
+      ],
+      "baselineStageStatus": {
+        "early": "open",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "qi",
+      "name": "灵气",
+      "scope": "修行进度",
+      "ledger": "qi",
+      "flow": 2,
+      "cost": 3,
+      "feedback": 3,
+      "labor": 1,
+      "source": "自然吐纳/洞府/丹药；满后入炼体",
+      "sink": "小境、贯脉、运转、炼体",
+      "reason": "看离下个小境还差几息；饱和后溢出炼体，不能当第二袋随意花的石。",
+      "protect": "小境、当前量、溢出及既有炼体分开保留。",
+      "sourceTags": [
+        "meditation",
+        "cave-production",
+        "pill"
+      ],
+      "useTags": [
+        "meridian",
+        "breakthrough"
+      ],
+      "catalogId": "resource:qi",
+      "evidence": [
+        "src/engine/progressionEngine.ts:121 (function settleCultivation)"
+      ],
+      "baselineStageStatus": {
+        "early": "open",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "spirit",
+      "name": "神识",
+      "scope": "行动储备",
+      "ledger": "spirit",
+      "flow": 3,
+      "cost": 3,
+      "feedback": 3,
+      "labor": 2,
+      "source": "神识恢复；持有至 2.5 参考后回复仅四分一",
+      "sink": "破境压炉/贯脉超载/演法",
+      "reason": "压炉会花神识，门槛多为持有；要自己决定是否留给近在眼前的破境。",
+      "protect": "保实额与恢复状态；不要把持有线当已扣款。",
+      "sourceTags": [
+        "quest:first_inscription",
+        "cultivation",
+        "pill",
+        "quest"
+      ],
+      "useTags": [
+        "alchemy-suppression",
+        "technique-deduction"
+      ],
+      "catalogId": "resource:spirit",
+      "evidence": [
+        "src/engine/progressionEngine.ts:148 (function spiritRecovery)"
+      ],
+      "baselineStageStatus": {
+        "early": "open",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "relicEssence",
+      "name": "器魄",
+      "scope": "养器余额",
+      "ledger": "relicEssence",
+      "flow": 3,
+      "cost": 3,
+      "feedback": 3,
+      "labor": 2,
+      "source": "大塔缓产、造化鼎、分解、首通，世界讨伐另计",
+      "sink": "兵养/强化/剑匣旧槽与雅集",
+      "reason": "旧兵炼魄和养本命兵之间是有代价的选择，与永久取得该实物不是一回事。",
+      "protect": "护住逐件法宝及已用投入；绝不代分解。",
+      "sourceTags": [
+        "chapter:awakening:resolve",
+        "chapter:foundation_sword:mercy",
+        "chapter:golden_truth:resolve",
+        "tower",
+        "relic-dissolution",
+        "duplicate-relic",
+        "chapter"
+      ],
+      "useTags": [
+        "upgradeNatalWeapon",
+        "gathering-payment"
+      ],
+      "catalogId": "resource:relicEssence",
+      "evidence": [
+        "src/engine/natalCraft/growth/legacyRules.ts:76 (function upgradeNatalWeapon)"
+      ],
+      "baselineStageStatus": {
+        "early": "open",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "tokens",
+      "name": "请星令",
+      "scope": "共用票据",
+      "ledger": "immortalSeekTokens",
+      "flow": 3,
+      "cost": 4,
+      "feedback": 3,
+      "labor": 2,
+      "source": "首礼、锁妖塔首奖、造化鼎与离线星材；魂晶商店限单向",
+      "sink": "宝物抽取与普通请星共用",
+      "reason": "同一枚令在两座池中择一，默认进一池会牺牲另一种期待。",
+      "protect": "两池只保一份真票；不同池的愿单、计数、保底各保原貌。",
+      "sourceTags": [
+        "tower-boss",
+        "arena",
+        "chest",
+        "market:token:small",
+        "market:token:large"
+      ],
+      "useTags": [
+        "treasure-draw"
+      ],
+      "catalogId": "resource:immortalSeekTokens",
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:251 (function performStarCall)",
+        "src/engine/gachaEngine.ts:166 (function drawTreasurePool)"
+      ],
+      "baselineStageStatus": {
+        "early": "open",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "crystals",
+      "name": "镇世魂晶",
+      "scope": "首领赏金",
+      "ledger": "worldBoss.crystals",
+      "flow": 3,
+      "cost": 4,
+      "feedback": 3,
+      "labor": 3,
+      "source": "讨伐碎管（券）/首杀/首破",
+      "sink": "轮回信物、请星令、星玉、护道人",
+      "reason": "再攒一次轮回信物，还是先给护道人添料？让当前四印缺口在付款前出现。",
+      "protect": "留所持晶与已购信物、逐人魂印及购买计数；不把首杀当可扫工资。",
+      "sourceTags": [],
+      "useTags": [],
+      "catalogId": null,
+      "evidence": [
+        "src/engine/worldBossMetaEngine.ts:89 (function settleWorldBossBattlePatch)",
+        "src/engine/worldBossMetaEngine.ts:188 (function buyWorldBossShopItemPatch)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "bossTickets",
+      "name": "讨伐令",
+      "scope": "时间配额",
+      "ledger": "worldBoss.tickets",
+      "flow": 1,
+      "cost": 2,
+      "feedback": 2,
+      "labor": 3,
+      "source": "每12小时恢复1，基础封顶6",
+      "sink": "75秒讨伐/有历史可扫",
+      "reason": "何时挑战有意义；为了避免满券而点已赢的场次不应成为每日工作。",
+      "protect": "留补令时钟、现券、扩容权益与各首领最高真成绩。",
+      "sourceTags": [],
+      "useTags": [],
+      "catalogId": null,
+      "evidence": [
+        "src/engine/worldBossMetaEngine.ts:89 (function settleWorldBossBattlePatch)",
+        "src/engine/worldBossMetaEngine.ts:188 (function buyWorldBossShopItemPatch)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "grass",
+      "name": "青灵草",
+      "scope": "配方实物",
+      "ledger": "herbs.green_spirit_grass",
+      "flow": 2,
+      "cost": 2,
+      "feedback": 2,
+      "labor": 3,
+      "source": "固定灵田、采集",
+      "sink": "常用丹方/卖出",
+      "reason": "缺的是几炉的草，不是总库存榜；仍有种植、制丹、留养与卖出的取舍。",
+      "protect": "原品种原数量；田里在养的活株另保坐标/年龄，不自动收割。",
+      "sourceTags": [
+        "chapter:foundation_sword:resolve",
+        "chapter:golden_truth:mercy",
+        "quest:plant_herb",
+        "quest:golden_core",
+        "quest:first_pill",
+        "tower-drop",
+        "farm-harvest"
+      ],
+      "useTags": [
+        "alchemy:qi_gathering_pill",
+        "alchemy:spirit_focus_pill",
+        "alchemy:hidden_frost_breath",
+        "alchemy:battle_fury",
+        "alchemy:battle_life",
+        "alchemy:battle_wind",
+        "alchemy:battle_pierce",
+        "alchemy:battle_focus"
+      ],
+      "catalogId": "herb:green_spirit_grass",
+      "evidence": [
+        "src/data/pills.ts:133 (const CRAFTABLE_PILLS)",
+        "src/engine/gatheringEngine.ts:252 (function gatheringView)"
+      ],
+      "baselineStageStatus": {
+        "early": "open",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "ginseng",
+      "name": "赤血参",
+      "scope": "配方实物",
+      "ledger": "herbs.crimson_ginseng",
+      "flow": 3,
+      "cost": 3,
+      "feedback": 2,
+      "labor": 3,
+      "source": "外门药圃/分身游历等",
+      "sink": "丹方、合成洗练石",
+      "reason": "同一参可进丹炉或合洗练石，两项需求不可同时满足。",
+      "protect": "配方预留及植物身份分账；禁止按同株折草。",
+      "sourceTags": [
+        "tower-drop",
+        "farm-harvest"
+      ],
+      "useTags": [
+        "alchemy:spirit_focus_pill",
+        "alchemy:star_breakthrough_pill",
+        "alchemy:hidden_crimson_light",
+        "alchemy:battle_fury",
+        "synthesis:rare_reforge"
+      ],
+      "catalogId": "herb:crimson_ginseng",
+      "evidence": [
+        "src/data/pills.ts:133 (const CRAFTABLE_PILLS)",
+        "src/engine/gatheringEngine.ts:252 (function gatheringView)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "locked",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "snowbell",
+      "name": "冰霜铃花",
+      "scope": "配方实物",
+      "ledger": "herbs.snowbell",
+      "flow": 2,
+      "cost": 3,
+      "feedback": 2,
+      "labor": 3,
+      "source": "分身游历与奇遇",
+      "sink": "丹方",
+      "reason": "冰霜丹材与渡口人情用同一味花；和赤参同路归来不等于可换。",
+      "protect": "保花种与份数；赠人、卖出都须明确。",
+      "sourceTags": [
+        "tower-drop",
+        "farm-harvest"
+      ],
+      "useTags": [
+        "alchemy:hidden_frost_breath"
+      ],
+      "catalogId": "herb:snowbell",
+      "evidence": [
+        "src/data/pills.ts:133 (const CRAFTABLE_PILLS)",
+        "src/engine/gatheringEngine.ts:252 (function gatheringView)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "locked",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "orchid",
+      "name": "凝露玉兰",
+      "scope": "配方实物",
+      "ledger": "herbs.jade_dew_orchid",
+      "flow": 3,
+      "cost": 3,
+      "feedback": 3,
+      "labor": 2,
+      "source": "青灵草变异；奇遇/长生匣",
+      "sink": "高阶丹方/奇珍",
+      "reason": "田间变种可入丹也可赴雅集；一次抉择值得讲清换到什么。",
+      "protect": "保已变异库存、活株的留养记录和单次交易。",
+      "sourceTags": [
+        "mutation:green_spirit_grass",
+        "mutation:moon_spirit_rice",
+        "farm-harvest"
+      ],
+      "useTags": [
+        "alchemy:hidden_reverie_pill",
+        "alchemy:battle_life",
+        "synthesis:verdant_core"
+      ],
+      "catalogId": "herb:jade_dew_orchid",
+      "evidence": [
+        "src/data/pills.ts:133 (const CRAFTABLE_PILLS)",
+        "src/engine/gatheringEngine.ts:252 (function gatheringView)"
+      ],
+      "baselineStageStatus": {
+        "early": "open",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "lotus",
+      "name": "上古星莲",
+      "scope": "配方实物",
+      "ledger": "herbs.ancient_star_lotus",
+      "flow": 3,
+      "cost": 4,
+      "feedback": 3,
+      "labor": 2,
+      "source": "游记兑换/拍卖/法则",
+      "sink": "高阶炼丹/锻造",
+      "reason": "一炉破境丹、一件法器和雅集纪念都要真莲；珍贵时不应用自动收菜替人花掉。",
+      "protect": "原品种逐株记，种子、活株与成品草分开。",
+      "sourceTags": [
+        "tower-drop",
+        "farm-harvest"
+      ],
+      "useTags": [
+        "alchemy:star_breakthrough_pill",
+        "alchemy:hidden_reverie_pill",
+        "alchemy:battle_focus",
+        "synthesis:dawn_core",
+        "synthesis:lotus_beads"
+      ],
+      "catalogId": "herb:ancient_star_lotus",
+      "evidence": [
+        "src/data/pills.ts:133 (const CRAFTABLE_PILLS)",
+        "src/engine/gatheringEngine.ts:252 (function gatheringView)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "locked",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "reforge",
+      "name": "洗练石",
+      "scope": "定向耗材",
+      "ledger": "reforgeStones",
+      "flow": 3,
+      "cost": 4,
+      "feedback": 3,
+      "labor": 3,
+      "source": "造化鼎、合成、资源回收",
+      "sink": "器物词条重铸",
+      "reason": "一颗洗练石换一次有风险的尝试，不等于换到目标词；应留在试洗现场。",
+      "protect": "库存连同原物原词、锁词条件、已付待选结果单列。",
+      "sourceTags": [
+        "market",
+        "chest",
+        "synthesis",
+        "market:reforge-stone:superb"
+      ],
+      "useTags": [
+        "reforge"
+      ],
+      "catalogId": "resource:reforgeStones",
+      "evidence": [
+        "src/engine/natalCraft/growth/legacyRules.ts:155 (function reforgeCost)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "timeDew",
+      "name": "岁月凝露",
+      "scope": "时间燃料",
+      "ledger": "timeDew",
+      "flow": 2,
+      "cost": 2,
+      "feedback": 2,
+      "labor": 3,
+      "source": "吐纳盈余转化/超时长生匣/部分里程碑与法则",
+      "sink": "时间加速",
+      "reason": "只要看提前到达哪个真实动作；没有目标时无需逐滴点加速。",
+      "protect": "留原滴数和在途加速秒数，二者不能重复结算。",
+      "sourceTags": [
+        "chapter:awakening:mercy",
+        "quest:small_cycle",
+        "quest:imprint_ten",
+        "quest:tower_twenty",
+        "quest:journey_letter",
+        "quest:first_vein",
+        "quest:void_refiner",
+        "quest:concord_realm",
+        "quest:weave_law",
+        "quest:mahayana_realm",
+        "quest:ascend_immortal",
+        "quest:abyss_first",
+        "qi-overflow",
+        "chapter",
+        "tower-milestone"
+      ],
+      "useTags": [
+        "time-warp"
+      ],
+      "catalogId": "resource:timeDew",
+      "evidence": [
+        "src/engine/progressionEngine.ts:26 (const DEW_SECONDS)"
+      ],
+      "baselineStageStatus": {
+        "early": "open",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "starDust",
+      "name": "星尘",
+      "scope": "剩余养成料",
+      "ledger": "starDust",
+      "flow": 1,
+      "cost": 4,
+      "feedback": 1,
+      "labor": 4,
+      "source": "静观天赋点产满后的余时",
+      "sink": "星尘层养成",
+      "reason": "静观天赋额度满后才产尘；末段无底池加成渐薄，不值得每日查余额。",
+      "protect": "保现存尘和已购层，绝不换走已购效果。",
+      "sourceTags": [
+        "star-idle-overflow"
+      ],
+      "useTags": [
+        "star-dust-upgrade"
+      ],
+      "catalogId": "resource:starDust",
+      "evidence": [
+        "src/engine/sinkEngine.ts:22 (function buySinkLevels)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "locked",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "faith",
+      "name": "宗门香火",
+      "scope": "宗门公账",
+      "ledger": "sect.faith",
+      "flow": 3,
+      "cost": 3,
+      "feedback": 2,
+      "labor": 4,
+      "source": "持有灵脉/护山弟子",
+      "sink": "宗门门槛、洗性情/灌顶；后期溢转道韵",
+      "reason": "达香火线和实际花香火是两回事；满后不应靠反复点收取来守宗门。",
+      "protect": "留已占脉、香火、增长余量、先前门槛与历史首胜。",
+      "sourceTags": [
+        "sect-vein"
+      ],
+      "useTags": [
+        "applyDiscipleTraitReroll"
+      ],
+      "catalogId": "resource:faith",
+      "evidence": [
+        "src/engine/sectEngine.ts:338 (function infuseDisciple)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "locked",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "daoFruits",
+      "name": "道果",
+      "scope": "跨世余额",
+      "ledger": "daoFruits",
+      "flow": 4,
+      "cost": 4,
+      "feedback": 3,
+      "labor": 1,
+      "source": "符合资格的兵解、图鉴等一次性",
+      "sink": "跨世设施与先天命格；天赋传承",
+      "reason": "兵解想带走什么比展示道果总数更重要；此时才看升级与改命的竞争开销。",
+      "protect": "不回收已投入设施/命格，不把一世终礼改成日薪。",
+      "sourceTags": [
+        "reincarnation",
+        "codex-milestone"
+      ],
+      "useTags": [
+        "dao-upgrade"
+      ],
+      "catalogId": "resource:daoFruits",
+      "evidence": [
+        "src/engine/prestigeEngine.ts:90 (function rerollDestinyChoices)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "locked",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "daoEssence",
+      "name": "道韵",
+      "scope": "法则材料",
+      "ledger": "daoEssence",
+      "flow": 3,
+      "cost": 3,
+      "feedback": 2,
+      "labor": 2,
+      "source": "法则、洞天、香火后期转化、上界 divination",
+      "sink": "法则逐项学习",
+      "reason": "要学的那一条法则还差多少；全学完时库存高不是可以买无限战力。",
+      "protect": "分存未花和已学、已装备法则；不得自动选法。",
+      "sourceTags": [
+        "tower",
+        "cave-seal",
+        "incense"
+      ],
+      "useTags": [
+        "law-study"
+      ],
+      "catalogId": "resource:daoEssence",
+      "evidence": [
+        "src/engine/lawEngine.ts:62 (function learnLaw)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "locked",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "immortalSource",
+      "name": "仙源",
+      "scope": "上界余额",
+      "ledger": "immortalSource",
+      "flow": 3,
+      "cost": 4,
+      "feedback": 3,
+      "labor": 1,
+      "source": "飞升结算、渊增量、上界讨伐",
+      "sink": "仙源天赋",
+      "reason": "飞升后的天赋与凡间下次点星不是一回事，凡间首日无需见。",
+      "protect": "保上界原权、历史渊层与已购天赋，不做跨世币互换。",
+      "sourceTags": [
+        "ascension",
+        "abyss"
+      ],
+      "useTags": [
+        "immortal-talent"
+      ],
+      "catalogId": "resource:immortalSource",
+      "evidence": [
+        "src/engine/ascensionEngine.ts:161 (function buyImmortalTalent)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "locked",
+        "late": "locked",
+        "end": "open"
+      }
+    },
+    {
+      "id": "talentPoints",
+      "name": "天赋点",
+      "scope": "星盘额度",
+      "ledger": "talentPoints",
+      "flow": 3,
+      "cost": 3,
+      "feedback": 3,
+      "labor": 2,
+      "source": "层奖/前若干静观周期",
+      "sink": "点星与星宿",
+      "reason": "择星与点哪宫有意义；要亮的是能改变手法的一颗，不是催清点数。",
+      "protect": "保原余额及星宫、星宿、预设，额度上限不是折现价。",
+      "sourceTags": [
+        "side-quest:hidden_pills",
+        "star-idle",
+        "tower",
+        "quest"
+      ],
+      "useTags": [
+        "talent-rank",
+        "constellation"
+      ],
+      "catalogId": "resource:talentPoints",
+      "evidence": [
+        "src/engine/talentEngine.ts:87 (function unlockTalent)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "locked",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "deduction",
+      "name": "推演点",
+      "scope": "定向机会",
+      "ledger": "deductionPoints",
+      "flow": 2,
+      "cost": 3,
+      "feedback": 2,
+      "labor": 3,
+      "source": "主动 100 神识/点（天赋另增）",
+      "sink": "推演属性/天赋互换",
+      "reason": "花神识推演，再决定补功法或换天赋；在需求出现前不值得单设入口。",
+      "protect": "保已演所得，撤回其它试算不能退已发生的神识账。",
+      "sourceTags": [
+        "deduction",
+        "tower-event"
+      ],
+      "useTags": [
+        "talent-exchange",
+        "technique-deduction"
+      ],
+      "catalogId": "resource:deductionPoints",
+      "evidence": [
+        "src/engine/progressionEngine.ts:63 (function myriadDeduce)"
+      ],
+      "baselineStageStatus": {
+        "early": "open",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "heavenShards",
+      "name": "天机碎片（旧宝池）",
+      "scope": "旧宝池定向",
+      "ledger": "gacha.heavenShards",
+      "flow": 2,
+      "cost": 4,
+      "feedback": 1,
+      "labor": 3,
+      "source": "宝物已满5星后的重复出货（保底本身不发）",
+      "sink": "固定12片指定兑换",
+      "reason": "满星宝物余下的指定兑换权；和护道人碎玉只差字形，选错目标却完全不同。",
+      "protect": "原宝池券种、整单与余数保留，不按护道价格折算。",
+      "sourceTags": [
+        "full-star-duplicate",
+        "duplicate-codex-pick"
+      ],
+      "useTags": [
+        "treasure-exchange"
+      ],
+      "catalogId": "resource:heavenShards",
+      "evidence": [
+        "src/engine/gachaEngine.ts:212 (function exchangeHeavenShards)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "starCoreShards",
+      "name": "星核碎片",
+      "scope": "配方耗材",
+      "ledger": "starCoreShards",
+      "flow": 1,
+      "cost": 3,
+      "feedback": 2,
+      "labor": 3,
+      "source": "特殊塔层/里程碑",
+      "sink": "星核合成",
+      "reason": "能合哪颗核比又多一碎片更有用；进到实际装配方案再揭账。",
+      "protect": "保余额和已合成的核、槽位；不能把碎片算成已装核。",
+      "sourceTags": [
+        "tower-special-floor"
+      ],
+      "useTags": [
+        "synthesis"
+      ],
+      "catalogId": "resource:starCoreShards",
+      "evidence": [
+        "src/data/curios.ts:84 (const SYNTHESIS_RECIPES)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "locked",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "memoirs",
+      "name": "游记",
+      "scope": "分身所得",
+      "ledger": "clones.memoirs",
+      "flow": 2,
+      "cost": 3,
+      "feedback": 3,
+      "labor": 3,
+      "source": "普通远游溢出、侧产超额",
+      "sink": "免费招募刷新或星莲",
+      "reason": "换星莲还是省一次招募刷新，是本页仅有的取舍；不必每日清信。",
+      "protect": "保游记数量与已兑次数，不能重置递增价。",
+      "sourceTags": [
+        "clone-travel"
+      ],
+      "useTags": [
+        "memoir-exchange"
+      ],
+      "catalogId": "resource:memoirs",
+      "evidence": [
+        "src/engine/cloneEngine.ts:227 (function exchangeTravelMemoirs)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "locked",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "fragments",
+      "name": "古宝碎片",
+      "scope": "配方耗材",
+      "ledger": "clones.fragments",
+      "flow": 2,
+      "cost": 4,
+      "feedback": 2,
+      "labor": 3,
+      "source": "真实拓印分身塔岗、合成边料",
+      "sink": "12碎片铸游印；多种其他合成",
+      "reason": "看正要制的器物是否还缺几片；同名“碎片”不意味与天机碎片通用。",
+      "protect": "保份数和已铸实物来源；重复唯一制物不得再扣料。",
+      "sourceTags": [
+        "clone-tower"
+      ],
+      "useTags": [
+        "synthesis",
+        "fragment-forge"
+      ],
+      "catalogId": "resource:fragments",
+      "evidence": [
+        "src/data/curios.ts:84 (const SYNTHESIS_RECIPES)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "locked",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "guMortal",
+      "name": "凡阶仙蛊精粹",
+      "scope": "护道专料",
+      "ledger": "starGuardians.materials.guMortal",
+      "flow": 1,
+      "cost": 3,
+      "feedback": 2,
+      "labor": 4,
+      "source": "造化礼、离线、讨伐；魂晶8→60",
+      "sink": "护道人命蛊",
+      "reason": "凡蛊只在相应养蛊阶段花；第一夜虽已到账，消费不一定已开。",
+      "protect": "逐品级、逐人已投资等级；不可升阶通兑。",
+      "sourceTags": [],
+      "useTags": [],
+      "catalogId": null,
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:479 (function upgradeGuardianGu)"
+      ],
+      "baselineStageStatus": {
+        "early": "sink_locked_but_accruing",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "guImmortal",
+      "name": "仙阶仙蛊精粹",
+      "scope": "护道专料",
+      "ledger": "starGuardians.materials.guImmortal",
+      "flow": 1,
+      "cost": 3,
+      "feedback": 2,
+      "labor": 4,
+      "source": "离线、进阶讨伐条件",
+      "sink": "高级命蛊",
+      "reason": "开到仙阶用量才值得展示，早期多一行不带来另一个抉择。",
+      "protect": "保仙阶独立余额和既付养蛊投入，不兑凡精。",
+      "sourceTags": [],
+      "useTags": [],
+      "catalogId": null,
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:479 (function upgradeGuardianGu)"
+      ],
+      "baselineStageStatus": {
+        "early": "sink_locked_but_accruing",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "guVenerable",
+      "name": "尊阶仙蛊精粹",
+      "scope": "护道专料",
+      "ledger": "starGuardians.materials.guVenerable",
+      "flow": 1,
+      "cost": 4,
+      "feedback": 2,
+      "labor": 4,
+      "source": "高层首奖、离线、后续讨伐",
+      "sink": "命蛊最高段",
+      "reason": "最高一段暂不能用，提前反复报到货让人误以为今天必须配额。",
+      "protect": "尊精保原品级，未开不扣、满阶不自购。",
+      "sourceTags": [],
+      "useTags": [],
+      "catalogId": null,
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:479 (function upgradeGuardianGu)"
+      ],
+      "baselineStageStatus": {
+        "early": "sink_locked_but_accruing",
+        "mid": "sink_locked_but_accruing",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "aperture",
+      "name": "仙窍灵材",
+      "scope": "护道专料",
+      "ledger": "starGuardians.materials.apertureMat",
+      "flow": 2,
+      "cost": 3,
+      "feedback": 2,
+      "labor": 3,
+      "source": "离线、讨伐、魂晶12→30",
+      "sink": "仙窍组合",
+      "reason": "孔位选择有打法，素材本身无；制窍时才给还差多少和是否快保底。",
+      "protect": "料、已有仙窍、选择券、制窍保底分别保留。",
+      "sourceTags": [],
+      "useTags": [],
+      "catalogId": null,
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:516 (function craftGuardianAperture)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "sink_locked_but_accruing",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "sandCyan",
+      "name": "青星砂",
+      "scope": "护道专料",
+      "ledger": "starGuardians.materials.sandCyan",
+      "flow": 1,
+      "cost": 4,
+      "feedback": 2,
+      "labor": 4,
+      "source": "离线、讨伐、首奖",
+      "sink": "低阶铭刻",
+      "reason": "青砂已有而铭刻未开，不该进回归摘要；洗回再刻也不应变每日课。",
+      "protect": "保青砂余额和逐人已耗青砂，洗回时只返同色。",
+      "sourceTags": [],
+      "useTags": [],
+      "catalogId": null,
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:553 (function engraveGuardian)",
+        "src/engine/starGuardians/engine.ts:593 (function resetGuardianEngrave)"
+      ],
+      "baselineStageStatus": {
+        "early": "sink_locked_but_accruing",
+        "mid": "sink_locked_but_accruing",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "sandViolet",
+      "name": "紫星砂",
+      "scope": "护道专料",
+      "ledger": "starGuardians.materials.sandViolet",
+      "flow": 1,
+      "cost": 4,
+      "feedback": 2,
+      "labor": 3,
+      "source": "高层首奖/铭刻深养成",
+      "sink": "高级铭刻",
+      "reason": "紫砂负责后段铭刻，界面只在能动下一阶时露出。",
+      "protect": "青紫不可通兑；保逐人投入、返还与历史最高。",
+      "sourceTags": [],
+      "useTags": [],
+      "catalogId": null,
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:553 (function engraveGuardian)",
+        "src/engine/starGuardians/engine.ts:593 (function resetGuardianEngrave)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "locked",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "starShards",
+      "name": "天机碎玉（护道人）",
+      "scope": "护道定向",
+      "ledger": "starGuardians.materials.starShards",
+      "flow": 3,
+      "cost": 4,
+      "feedback": 3,
+      "labor": 3,
+      "source": "满转溢出等",
+      "sink": "定向兑换",
+      "reason": "换普通或尊者是有分量的决定；满转无新增的目标不能默认购。",
+      "protect": "保碎玉及旧持有人物；已满不扣，不串旧宝池。",
+      "sourceTags": [],
+      "useTags": [],
+      "catalogId": null,
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:425 (function exchangeGuardianWithShards)"
+      ],
+      "baselineStageStatus": {
+        "early": "open",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "factionTickets",
+      "name": "阵营星帖",
+      "scope": "限定票据",
+      "ledger": "starGuardians.materials.factionTickets",
+      "flow": 2,
+      "cost": 3,
+      "feedback": 2,
+      "labor": 2,
+      "source": "每段里程碑/配置活动",
+      "sink": "阵营池",
+      "reason": "只进阵营池；有货可做选择，不应为每日空钱包增一个角标。",
+      "protect": "保原票、目标和该池独立的歪池进度。",
+      "sourceTags": [],
+      "useTags": [],
+      "catalogId": null,
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:251 (function performStarCall)",
+        "src/engine/gachaEngine.ts:166 (function drawTreasurePool)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "starJade",
+      "name": "尊者星陨玉",
+      "scope": "限定票据",
+      "ledger": "starGuardians.materials.starJade",
+      "flow": 3,
+      "cost": 3,
+      "feedback": 2,
+      "labor": 2,
+      "source": "首层脉冲/部分讨伐、魂晶12→3",
+      "sink": "尊者占星",
+      "reason": "尊者池想要哪位才是决定，不能用普通票替代。",
+      "protect": "保原玉、指定目标与尊者池保底；不自动消费稀有票。",
+      "sourceTags": [],
+      "useTags": [],
+      "catalogId": null,
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:251 (function performStarCall)",
+        "src/engine/gachaEngine.ts:166 (function drawTreasurePool)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "locked",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "apertureScrolls",
+      "name": "仙窍自选秘卷",
+      "scope": "保底选择权",
+      "ledger": "starGuardians.materials.apertureSelectScrolls",
+      "flow": 3,
+      "cost": 4,
+      "feedback": 3,
+      "labor": 1,
+      "source": "每30次制窍保底",
+      "sink": "定向选窍",
+      "reason": "留给最缺的那一窍；自选机会比普通料重要，绝不能自动替人用。",
+      "protect": "逐卷保留并分开累计制窍次数，不重复生成。",
+      "sourceTags": [],
+      "useTags": [],
+      "catalogId": null,
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:516 (function craftGuardianAperture)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "locked",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "traces",
+      "name": "阵营道痕（合计展示）",
+      "scope": "分阵营素材",
+      "ledger": "starGuardians.materials.traces[阵营]",
+      "flow": 2,
+      "cost": 4,
+      "feedback": 2,
+      "labor": 4,
+      "source": "抽卡材料盘产生，各阵营独立",
+      "sink": "本阵营升转",
+      "reason": "四派痕只能给本派，展示合计会让人误以为可以升转；只报所选一人缺口。",
+      "protect": "四个余额各自原样，禁止以总额抵他派欠额。",
+      "sourceTags": [],
+      "useTags": [],
+      "catalogId": null,
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:449 (function promoteGuardianRank)"
+      ],
+      "baselineStageStatus": {
+        "early": "open",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "longevity",
+      "name": "长生匣",
+      "scope": "分档补偿箱",
+      "ledger": "longevityChests[原桶]",
+      "flow": 3,
+      "cost": 3,
+      "feedback": 2,
+      "labor": 2,
+      "source": "超过离线有效期的每4小时发1匣",
+      "sink": "选择偏草/器魄/道韵或均衡领",
+      "reason": "超出有效闭关才生的补偿；开箱选草、魄或道韵，不应诱导故意迟到。",
+      "protect": "保每个箱龄/境界桶与进度秒，合计只读，选择奖励只一次。",
+      "sourceTags": [
+        "offline-overflow"
+      ],
+      "useTags": [
+        "chest-redemption"
+      ],
+      "catalogId": "resource:longevityChests",
+      "evidence": [
+        "src/engine/offlineEngine.ts:70 (function redeemLongevityChests)"
+      ],
+      "baselineStageStatus": {
+        "early": "open",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "body",
+      "name": "炼体经验",
+      "scope": "累计事实",
+      "ledger": "bodyTemperExp",
+      "flow": 1,
+      "cost": 2,
+      "feedback": 2,
+      "labor": 3,
+      "source": "溢出气力按境界转化",
+      "sink": "根骨的非交易累计",
+      "reason": "炼体经验是已发生的成长，不是一袋能消费的钱；只在说明气血来源时看。",
+      "protect": "累计量与真实根骨保留，无提现、无自动加钱。",
+      "sourceTags": [
+        "temper",
+        "pill-refinement"
+      ],
+      "useTags": [
+        "permanent-growth"
+      ],
+      "catalogId": "resource:bodyTemperExp",
+      "evidence": [
+        "src/engine/progressionEngine.ts:58 (function temperBody)"
+      ],
+      "baselineStageStatus": {
+        "early": "open",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "ghostCurrency",
+      "name": "夜渡 / 雅集",
+      "scope": "无统一钱包",
+      "ledger": "无独立钱包：原付款科目／交游凭证／关系独立",
+      "flow": 4,
+      "cost": 4,
+      "feedback": 3,
+      "labor": 2,
+      "source": "真实使用石、草、器魄；关系/余烬独立，余烬三片合火",
+      "sink": "单次货单、故事准入",
+      "reason": "鬼市和雅集用原石、草、器魄；私谊、余烬与交易凭证不是同一通货。",
+      "protect": "保原货款、真草或活株、关系、余烬、已兑礼与收据。",
+      "sourceTags": [],
+      "useTags": [],
+      "catalogId": null,
+      "evidence": [
+        "src/engine/gatheringEngine.ts:339 (function resolveGathering)",
+        "src/engine/ghostMarketEngine.ts:256 (function resolveGhost)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    },
+    {
+      "id": "pokerCurrency",
+      "name": "牌局局内钱",
+      "scope": "局内钱包",
+      "ledger": "V3Session.silver（局内；不是主线余额）",
+      "flow": 4,
+      "cost": 4,
+      "feedback": 3,
+      "labor": 3,
+      "source": "局内得分、利息、卖出",
+      "sink": "本局购买/刷新/升牌；回主线只首次里程碑",
+      "reason": "银两决定本局买牌、加注和换货；退出时只传真实胜绩，不兑主线钱。",
+      "protect": "保合法未完局和封签；局内银不入主钱包，历史奖只发一次。",
+      "sourceTags": [],
+      "useTags": [],
+      "catalogId": null,
+      "evidence": [
+        "src/engine/marketDao/pokerV3Shop.ts:71 (function shopAction)",
+        "src/engine/marketDao/worldBridge.ts:42 (function buildMarketDaoSyncPayload)"
+      ],
+      "baselineStageStatus": {
+        "early": "locked",
+        "mid": "open",
+        "late": "open",
+        "end": "open"
+      }
+    }
+  ],
+  "games": [
+    {
+      "id": "towerDefense",
+      "name": "塔防",
+      "flow": 4,
+      "cost": 4,
+      "feedback": 3,
+      "labor": 3,
+      "reason": "选择塔位与守哪一路的布置是真玩法；交已过章节的领赏不是。",
+      "recommendation": "以章选局，不要求重清旧图。",
+      "protect": "守台星图、25图三种难度记录、领过的里程碑与已有图纸分别保。",
+      "evidence": [
+        "src/engine/caveDao/campaignRecord.ts:24 (const firstMap)",
+        "src/engine/caveDao/worldBridge.ts:23 (function buildCaveDaoSyncPayload)"
+      ]
+    },
+    {
+      "id": "cards",
+      "name": "牌局",
+      "flow": 4,
+      "cost": 4,
+      "feedback": 2,
+      "labor": 3,
+      "reason": "买卖、注码、构筑有独立乐趣；长局结束才回流，用不了三分钟的玩家不该错过底薪。",
+      "recommendation": "在周闲时约一局；离桌留封签。",
+      "protect": "保每个牌匣的注码与已领奖；局内银不兑石，未赢不得补发。",
+      "evidence": [
+        "src/engine/marketDao/pokerV3Shop.ts:71 (function shopAction)",
+        "src/engine/marketDao/worldBridge.ts:42 (function buildMarketDaoSyncPayload)"
+      ]
+    },
+    {
+      "id": "rts",
+      "name": "宗门大战",
+      "flow": 4,
+      "cost": 4,
+      "feedback": 3,
+      "labor": 4,
+      "reason": "兵种地形能教人以弱胜强；旧十脉满额后，再打六地不是六份每日租。",
+      "recommendation": "保首占和战报；常规征收默认合报、满产不催。",
+      "protect": "逐脉已占、本人战绩、首胜礼不重算，新增六图的首通作品还在。",
+      "evidence": [
+        "src/data/sect.ts:136 (function rtsVeinIncome)",
+        "src/engine/sectRtsBridge.ts:45 (const SECT_RTS_FIRST_CLEAR)"
+      ]
+    },
+    {
+      "id": "alchemy",
+      "name": "炼丹",
+      "flow": 4,
+      "cost": 3,
+      "feedback": 3,
+      "labor": 4,
+      "reason": "救火或赌金窗值得亲手做；第十炉同丹再催压炉，则是把手艺变值班。",
+      "recommendation": "熟方委托、锁定主药下限；新方与试火永远可亲手。",
+      "protect": "丹方原材料、真实成品、丹炉在制及药田活株逐一保留。",
+      "evidence": [
+        "src/engine/alchemyEngine.ts:153 (function hasIngredients)",
+        "src/engine/alchemyEngine.ts:431 (function canAutoWarm)"
+      ]
+    },
+    {
+      "id": "cave",
+      "name": "洞府",
+      "flow": 4,
+      "cost": 4,
+      "feedback": 3,
+      "labor": 3,
+      "reason": "挪一眼灵泉改变地貌与邻地收益，是空间策略；转世按老图抄二十五格没有新决策。",
+      "recommendation": "默认留熟阵图，改变一格即时看受益的药田。",
+      "protect": "阵图不是已付建筑；先核现世费用，保灵田位置、生长与未采。",
+      "evidence": [
+        "src/engine/caveGrid.ts:282 (function evaluateCaveGrid)",
+        "src/engine/caveBlueprint.ts:29 (function planCaveRestoration)"
+      ]
+    },
+    {
+      "id": "swordDeck",
+      "name": "剑匣",
+      "flow": 4,
+      "cost": 4,
+      "feedback": 3,
+      "labor": 2,
+      "reason": "反事实中放任过合则败、按牌意可胜；把有选择的独门手艺保下来。",
+      "recommendation": "保五试与自选剑冢；通过一次的教学不列当日清单。",
+      "protect": "保五试、镇冢高水位与逐器收藏；不把离局当新胜。",
+      "evidence": [
+        "src/engine/swordDeck/trials.ts:28 (function createTrial)",
+        "src/engine/swordDeck/battle.ts:270 (function stepBattle)",
+        "src/engine/swordDaoEngine.ts:68 (function swordDeckPermanentBonuses)"
+      ]
+    },
+    {
+      "id": "starBattle",
+      "name": "星战／星穹棋局",
+      "flow": 4,
+      "cost": 4,
+      "feedback": 2,
+      "labor": 4,
+      "reason": "护道搭配能进实战；棋局此入口却只检有队员与序号，并不校验破阵。",
+      "recommendation": "将这六次一次性领物移出必押的配阵检验；重新有可败阻力前称观阵，编队和试影不删。",
+      "protect": "已破序号与领过的令、精粹永久认账，不叫老玩家再领六份。",
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:808 (function buildStarBattleSquad)",
+        "src/engine/starGuardians/engine.ts:756 (function completeStarChessStage)",
+        "src/components/panels/star/StarReflectionHall.tsx:153 (onClick={() => state.completeStarChessStage)",
+        "src/store/worldStore.ts:1719 (completeStarChessStageEngine(get(), stage))"
+      ]
+    }
+  ],
+  "probes": {
+    "herbByRecipe": {
+      "grass": {
+        "pill": [
+          "qi_gathering_pill",
+          "spirit_focus_pill",
+          "hidden_frost_breath",
+          "battle_fury",
+          "battle_life",
+          "battle_wind",
+          "battle_pierce",
+          "battle_focus"
+        ],
+        "synthesis": []
+      },
+      "ginseng": {
+        "pill": [
+          "spirit_focus_pill",
+          "star_breakthrough_pill",
+          "hidden_crimson_light",
+          "battle_fury"
+        ],
+        "synthesis": [
+          "rare_reforge"
+        ]
+      },
+      "snowbell": {
+        "pill": [
+          "hidden_frost_breath"
+        ],
+        "synthesis": []
+      },
+      "orchid": {
+        "pill": [
+          "hidden_reverie_pill",
+          "battle_life"
+        ],
+        "synthesis": [
+          "verdant_core"
+        ]
+      },
+      "lotus": {
+        "pill": [
+          "star_breakthrough_pill",
+          "hidden_reverie_pill",
+          "battle_focus"
+        ],
+        "synthesis": [
+          "dawn_core",
+          "lotus_beads"
+        ]
+      }
+    },
+    "recipeNegativeControl": [
+      {
+        "id": "qi_gathering_pill",
+        "exclusiveKinds": 1,
+        "wrongSpecies": "crimson_ginseng",
+        "totalCountLooksSufficient": 2,
+        "wrongSpeciesAccepted": false
+      },
+      {
+        "id": "spirit_focus_pill",
+        "exclusiveKinds": 2,
+        "wrongSpecies": "snowbell",
+        "totalCountLooksSufficient": 3,
+        "wrongSpeciesAccepted": false
+      },
+      {
+        "id": "toxic_fiend_pill",
+        "exclusiveKinds": 1,
+        "wrongSpecies": "green_spirit_grass",
+        "totalCountLooksSufficient": 2,
+        "wrongSpeciesAccepted": false
+      },
+      {
+        "id": "star_breakthrough_pill",
+        "exclusiveKinds": 2,
+        "wrongSpecies": "green_spirit_grass",
+        "totalCountLooksSufficient": 2,
+        "wrongSpeciesAccepted": false
+      },
+      {
+        "id": "frost_thunder_pill",
+        "exclusiveKinds": 2,
+        "wrongSpecies": "green_spirit_grass",
+        "totalCountLooksSufficient": 2,
+        "wrongSpeciesAccepted": false
+      },
+      {
+        "id": "hidden_venom_pill",
+        "exclusiveKinds": 2,
+        "wrongSpecies": "green_spirit_grass",
+        "totalCountLooksSufficient": 2,
+        "wrongSpeciesAccepted": false
+      },
+      {
+        "id": "hidden_reverie_pill",
+        "exclusiveKinds": 2,
+        "wrongSpecies": "green_spirit_grass",
+        "totalCountLooksSufficient": 2,
+        "wrongSpeciesAccepted": false
+      },
+      {
+        "id": "hidden_frost_breath",
+        "exclusiveKinds": 2,
+        "wrongSpecies": "crimson_ginseng",
+        "totalCountLooksSufficient": 2,
+        "wrongSpeciesAccepted": false
+      },
+      {
+        "id": "hidden_crimson_light",
+        "exclusiveKinds": 2,
+        "wrongSpecies": "green_spirit_grass",
+        "totalCountLooksSufficient": 2,
+        "wrongSpeciesAccepted": false
+      },
+      {
+        "id": "hidden_void_bloom",
+        "exclusiveKinds": 2,
+        "wrongSpecies": "green_spirit_grass",
+        "totalCountLooksSufficient": 2,
+        "wrongSpeciesAccepted": false
+      },
+      {
+        "id": "battle_fury",
+        "exclusiveKinds": 2,
+        "wrongSpecies": "snowbell",
+        "totalCountLooksSufficient": 6,
+        "wrongSpeciesAccepted": false
+      },
+      {
+        "id": "battle_life",
+        "exclusiveKinds": 2,
+        "wrongSpecies": "crimson_ginseng",
+        "totalCountLooksSufficient": 6,
+        "wrongSpeciesAccepted": false
+      },
+      {
+        "id": "battle_wind",
+        "exclusiveKinds": 2,
+        "wrongSpecies": "crimson_ginseng",
+        "totalCountLooksSufficient": 6,
+        "wrongSpeciesAccepted": false
+      },
+      {
+        "id": "battle_pierce",
+        "exclusiveKinds": 2,
+        "wrongSpecies": "crimson_ginseng",
+        "totalCountLooksSufficient": 6,
+        "wrongSpeciesAccepted": false
+      },
+      {
+        "id": "battle_focus",
+        "exclusiveKinds": 2,
+        "wrongSpecies": "crimson_ginseng",
+        "totalCountLooksSufficient": 6,
+        "wrongSpeciesAccepted": false
+      }
+    ],
+    "fireModes": [
+      "gentle",
+      "fierce",
+      "demonic"
+    ],
+    "cave": {
+      "close": {
+        "targetEffect": 1.6,
+        "activeRelations": 1,
+        "qiPerSec": 15.4
+      },
+      "apart": {
+        "targetEffect": 1,
+        "activeRelations": 0,
+        "qiPerSec": 13
+      }
+    },
+    "towerDefense": {
+      "maps": 25,
+      "heroic": 25,
+      "iron": 25,
+      "firstChapter": [
+        {
+          "id": "cave_ch1",
+          "relicEssence": 40,
+          "spiritStones": 55
+        }
+      ]
+    },
+    "cards": {
+      "firstStake": [
+        {
+          "id": "poker_stake_1",
+          "curioId": "merchant_weights",
+          "relicEssence": 35,
+          "spiritStones": 500
+        }
+      ],
+      "equalAfterChangingLocalSilver": true,
+      "comparedLocalSilver": [
+        0,
+        999999
+      ]
+    },
+    "rts": {
+      "maps": 16,
+      "uniqueFirstClear": 16,
+      "legacyCount": 10,
+      "firstTenCap": {
+        "faith": 2.351,
+        "stones": 14.526666666666666
+      },
+      "allVeins": {
+        "faith": 2.351,
+        "stones": 14.526666666666666
+      }
+    },
+    "swords": [
+      {
+        "id": 1,
+        "chosenActions": 2,
+        "play": "won",
+        "pass": "lost"
+      },
+      {
+        "id": 2,
+        "chosenActions": 3,
+        "play": "won",
+        "pass": "lost"
+      },
+      {
+        "id": 3,
+        "chosenActions": 2,
+        "play": "won",
+        "pass": "lost"
+      },
+      {
+        "id": 4,
+        "chosenActions": 3,
+        "play": "won",
+        "pass": "lost"
+      },
+      {
+        "id": 5,
+        "chosenActions": 4,
+        "play": "won",
+        "pass": "lost"
+      }
+    ],
+    "stars": {
+      "towerLineup": [
+        {
+          "id": "bo_qing",
+          "role": "dps",
+          "attack": 85.83999999999999,
+          "maxHp": 980
+        }
+      ],
+      "rank": 0,
+      "natalGu": 0,
+      "noSquadRejected": true,
+      "outOfOrderRejected": true,
+      "stages": [
+        {
+          "stage": 1,
+          "ratioDeclared": 0.75,
+          "tokens": 2,
+          "payoutCores": {
+            "guMortal": 15
+          }
+        },
+        {
+          "stage": 2,
+          "ratioDeclared": 0.85,
+          "tokens": 2,
+          "payoutCores": {
+            "guMortal": 20
+          }
+        },
+        {
+          "stage": 3,
+          "ratioDeclared": 0.95,
+          "tokens": 3,
+          "payoutCores": {
+            "guImmortal": 15
+          }
+        },
+        {
+          "stage": 4,
+          "ratioDeclared": 1.05,
+          "tokens": 3,
+          "payoutCores": {
+            "guImmortal": 20
+          }
+        },
+        {
+          "stage": 5,
+          "ratioDeclared": 1.15,
+          "tokens": 4,
+          "payoutCores": {
+            "guVenerable": 15
+          }
+        },
+        {
+          "stage": 6,
+          "ratioDeclared": 1.25,
+          "tokens": 5,
+          "payoutCores": {
+            "guVenerable": 25
+          }
+        }
+      ],
+      "replayRejected": true,
+      "retainedAfterRebirth": 6,
+      "tokens": 19
+    },
+    "coProduction": {
+      "scope": "炼虚、465关合成状态，传入有效8小时；只测同一函数的出料集合，不外推回归总产",
+      "coProduced": [
+        "tokens",
+        "guMortal",
+        "guImmortal",
+        "guVenerable",
+        "apertureMat",
+        "sandCyan"
+      ],
+      "count": 6,
+      "pairwiseSharedSource": 15
+    },
+    "distinctFactions": [
+      "court",
+      "shadow",
+      "domains",
+      "rogue"
+    ]
+  },
+  "catalogPairWitnesses": [
+    {
+      "a": "spiritStones",
+      "b": "qi",
+      "sources": [
+        "cave-production"
+      ],
+      "uses": [
+        "breakthrough"
+      ]
+    },
+    {
+      "a": "spiritStones",
+      "b": "spirit",
+      "sources": [
+        "quest"
+      ],
+      "uses": []
+    },
+    {
+      "a": "spiritStones",
+      "b": "relicEssence",
+      "sources": [
+        "chapter:awakening:resolve",
+        "chapter:foundation_sword:mercy",
+        "chapter:golden_truth:resolve",
+        "tower"
+      ],
+      "uses": []
+    },
+    {
+      "a": "spiritStones",
+      "b": "tokens",
+      "sources": [
+        "arena"
+      ],
+      "uses": []
+    },
+    {
+      "a": "spiritStones",
+      "b": "grass",
+      "sources": [
+        "chapter:foundation_sword:resolve",
+        "chapter:golden_truth:mercy"
+      ],
+      "uses": []
+    },
+    {
+      "a": "spiritStones",
+      "b": "timeDew",
+      "sources": [
+        "chapter:awakening:mercy"
+      ],
+      "uses": []
+    },
+    {
+      "a": "spiritStones",
+      "b": "daoEssence",
+      "sources": [
+        "tower"
+      ],
+      "uses": []
+    },
+    {
+      "a": "spiritStones",
+      "b": "talentPoints",
+      "sources": [
+        "tower",
+        "quest"
+      ],
+      "uses": []
+    },
+    {
+      "a": "qi",
+      "b": "spirit",
+      "sources": [
+        "pill"
+      ],
+      "uses": []
+    },
+    {
+      "a": "spirit",
+      "b": "talentPoints",
+      "sources": [
+        "quest"
+      ],
+      "uses": []
+    },
+    {
+      "a": "spirit",
+      "b": "deduction",
+      "sources": [],
+      "uses": [
+        "technique-deduction"
+      ]
+    },
+    {
+      "a": "relicEssence",
+      "b": "timeDew",
+      "sources": [
+        "chapter"
+      ],
+      "uses": []
+    },
+    {
+      "a": "relicEssence",
+      "b": "daoEssence",
+      "sources": [
+        "tower"
+      ],
+      "uses": []
+    },
+    {
+      "a": "relicEssence",
+      "b": "talentPoints",
+      "sources": [
+        "tower"
+      ],
+      "uses": []
+    },
+    {
+      "a": "tokens",
+      "b": "reforge",
+      "sources": [
+        "chest"
+      ],
+      "uses": []
+    },
+    {
+      "a": "grass",
+      "b": "ginseng",
+      "sources": [
+        "tower-drop",
+        "farm-harvest"
+      ],
+      "uses": [
+        "alchemy:spirit_focus_pill",
+        "alchemy:battle_fury"
+      ]
+    },
+    {
+      "a": "grass",
+      "b": "snowbell",
+      "sources": [
+        "tower-drop",
+        "farm-harvest"
+      ],
+      "uses": [
+        "alchemy:hidden_frost_breath"
+      ]
+    },
+    {
+      "a": "grass",
+      "b": "orchid",
+      "sources": [
+        "farm-harvest"
+      ],
+      "uses": [
+        "alchemy:battle_life"
+      ]
+    },
+    {
+      "a": "grass",
+      "b": "lotus",
+      "sources": [
+        "tower-drop",
+        "farm-harvest"
+      ],
+      "uses": [
+        "alchemy:battle_focus"
+      ]
+    },
+    {
+      "a": "ginseng",
+      "b": "snowbell",
+      "sources": [
+        "tower-drop",
+        "farm-harvest"
+      ],
+      "uses": []
+    },
+    {
+      "a": "ginseng",
+      "b": "orchid",
+      "sources": [
+        "farm-harvest"
+      ],
+      "uses": []
+    },
+    {
+      "a": "ginseng",
+      "b": "lotus",
+      "sources": [
+        "tower-drop",
+        "farm-harvest"
+      ],
+      "uses": [
+        "alchemy:star_breakthrough_pill"
+      ]
+    },
+    {
+      "a": "snowbell",
+      "b": "orchid",
+      "sources": [
+        "farm-harvest"
+      ],
+      "uses": []
+    },
+    {
+      "a": "snowbell",
+      "b": "lotus",
+      "sources": [
+        "tower-drop",
+        "farm-harvest"
+      ],
+      "uses": []
+    },
+    {
+      "a": "orchid",
+      "b": "lotus",
+      "sources": [
+        "farm-harvest"
+      ],
+      "uses": [
+        "alchemy:hidden_reverie_pill"
+      ]
+    },
+    {
+      "a": "daoEssence",
+      "b": "talentPoints",
+      "sources": [
+        "tower"
+      ],
+      "uses": []
+    },
+    {
+      "a": "starCoreShards",
+      "b": "fragments",
+      "sources": [],
+      "uses": [
+        "synthesis"
+      ]
+    }
+  ]
+}

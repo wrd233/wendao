@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-30",
+  "repositoryBase": "14891402409462bacffde61cc5507634e59dd128",
+  "scope": "E01–E08是拟议验收，非线上成效；无玩家留存率、实测日课时长或可外推的达章天数。",
+  "sources": [
+    {
+      "id": "C1",
+      "title": "经典版英雄逐级耗材（数据表的发布者，不是官方）",
+      "date": "表无发布日期",
+      "url": "https://gacha-data.com/afk-arena/level_costs/",
+      "kind": "独立数据表",
+      "fact": "10→11 耗金 1116、经验 417、粉尘 10；11→12 为 1300/456/0；20→21 为 4172/888/40。",
+      "limit": "这是门槛材料的间歇性，不是全体玩家的真实库存或卡关天数。"
+    },
+    {
+      "id": "C2",
+      "title": "Alexandre Macmillan，Idle mechanics and monetizing progression in AFK Arena",
+      "date": "2019-06-13",
+      "url": "https://alexandremacmillan.com/2019/06/13/idle-mechanics-and-monetizing-progession-in-afk-arena/",
+      "kind": "原作者体验分析",
+      "fact": "作者自己描述的前段体验中，英雄经验先成为约束；资源定时获取与推图的边际收益相互影响。",
+      "limit": "单个版本、单个账户的体感，不足以给全服玩家指定何日卡粉尘。"
+    },
+    {
+      "id": "C3",
+      "title": "经典版玩家的 7 天速推日记",
+      "date": "2024-01-02",
+      "url": "https://www.reddit.com/r/afkarena/comments/18wt6pd/",
+      "kind": "玩家原始自报",
+      "fact": "老玩家挑战号自报第 1/3/5/7 日分别到第 12/21/26/30 章。",
+      "limit": "刻意速推，无原始客户端遥测；不可代表普通新玩家日历。"
+    },
+    {
+      "id": "C4",
+      "title": "Volkin 的纯绿裔账号第 30 日记录",
+      "date": "2022-10-04",
+      "url": "https://www.youtube.com/watch?v=OnJfQvK6iZ8",
+      "kind": "玩家原始自报",
+      "fact": "创作者当期标题标明 30 日到第 27 章。",
+      "limit": "只采用公开标题；版本、玩法限制、熟练度均与 C3 不同，不能归因为产品改版。"
+    },
+    {
+      "id": "J1",
+      "title": "启程制作组：下季成长与赛季手册设计",
+      "date": "2025-09-05",
+      "url": "https://afkjourney.farlightgames.com/news/a0ae0b8ad8c35da97805079b672b7287",
+      "kind": "开发者官方说明",
+      "fact": "部分原靠一次性领取的季节成长物改入分期手册，前置部分成长材料，并提供自选装备箱。",
+      "limit": "改变的是获取路径与开放节拍，不是为所有赛季内容承诺永久追补。"
+    },
+    {
+      "id": "J2",
+      "title": "启程制作组：1.6.1 更新",
+      "date": "2026-01",
+      "url": "https://afkjourney.farlightgames.com/news/d4a5602e25abfa01e58629c489bf101b",
+      "kind": "官方版本公告",
+      "fact": "家园农田、伐木、矿场、祭坛可一键收取；经指定剧情开启时光之峰后可回旧季地图与剧情，已玩进度保留、原季成长不可用；新增指定模式跳过重复战斗。",
+      "limit": "并非全系统自动采收、全部赛季奖励保留，亦未提供全体玩家每日耗时。"
+    },
+    {
+      "id": "J3",
+      "title": "启程制作组：1.1.16 更新",
+      "date": "2024-07",
+      "url": "https://www.reddit.com/r/AFKJourney/comments/1dtl23w/patch_notes_1116/",
+      "kind": "官方更新公告社区刊载",
+      "fact": "挂机关卡的自动推进可在游戏内后台运行，离开本模式时能继续探索地图或参加其他战斗。",
+      "limit": "游戏内离场并不等于手机进后台或关闭程序仍运行。"
+    },
+    {
+      "id": "J4",
+      "title": "启程制作组：养成共鸣与阵容选择",
+      "date": "2025-01",
+      "url": "https://afkjourney.farlightgames.com/news/b97c15e2740727fe49fc689080d5f395/",
+      "kind": "开发者官方说明",
+      "fact": "英雄间等级与装备共享，让新英雄更容易进入试阵。",
+      "limit": "不代表专属成长、升阶、战力等全部投入都等效继承。"
+    },
+    {
+      "id": "N1",
+      "title": "妮姬制作人开服信（原文社区存档）",
+      "date": "2022-11-03",
+      "url": "https://nikke.gg/developers-notes/",
+      "kind": "开发者原文社区刊载",
+      "fact": "拦截关卡首场后可快速完成剩余两场并获得奖励。",
+      "limit": "这是开服语境中的拦截规则，不能外推到所有历史与当前模式。"
+    },
+    {
+      "id": "N2",
+      "title": "妮姬官方：异常拦截、模拟室与周周期调整",
+      "date": "2025-10-30",
+      "url": "https://nikke.hotcool.tw/m/News_detail-167",
+      "kind": "官方版本公告",
+      "fact": "异常拦截快速战斗的资格由每日首战改为每周首战；与周任务同步刷新。模拟室通关主线 20 章后另设不进行战斗及增益收集的即时领取选项。",
+      "limit": "资格周期与收益可积存周期不是一回事；不是所有拦截或模拟室全免战斗。"
+    },
+    {
+      "id": "N3",
+      "title": "妮姬官方：前哨基地放置储存延长",
+      "date": "2023-11",
+      "url": "https://nikke.hotcool.tw/m/News_detail-61",
+      "kind": "官方版本公告",
+      "fact": "前哨基地基础储存上限从 12h 延到 24h；切换时按原实际累积报酬处理，而非把历史时长按新规则重新发一遍。",
+      "limit": "不能推断问鼎所有离线循环也应同一上限，或 24h 一定无损。"
+    },
+    {
+      "id": "C5",
+      "title": "经典版功能触发点（数据发布者的检查表）",
+      "date": "表无发布日期",
+      "url": "https://www.gacha.gg/afk-arena/modes",
+      "kind": "独立游戏条件数据表",
+      "fact": "旧开局口径中，王座塔 2-12、悬赏栏 3-12、共鸣水晶 4-36。",
+      "limit": "开局分支与版本可改变入口，不按自然日发放；本文不外推所有开局。"
+    },
+    {
+      "id": "C6",
+      "title": "经典版 1.35 更新公告（当时社区留存）",
+      "date": "2020-03",
+      "url": "https://www.reddit.com/r/afkarena/comments/fkn8an/update_135_patch_notes/",
+      "kind": "版本公告原文社区刊载",
+      "fact": "悬赏栏的一键派遣与一键收取在 12-40 或 VIP 6 解锁。",
+      "limit": "只借后置自动化结构，不建议复制付费提前解锁的生意。"
+    }
+  ],
+  "rules": [
+    {
+      "id": "E01",
+      "title": "以可做的事解锁，不按自然日追赶",
+      "sources": [
+        "C3",
+        "C4",
+        "J1",
+        "C5"
+      ],
+      "take": "玩家做成一次可察觉的突破，再递下一件新事；其余候选合为可展开预告。短会话次日继续，不追加“昨欠今日”。",
+      "anchor": "src/data/fiveDomainsContract.ts:DISCLOSURE_REGISTRY",
+      "criterion": "同一进度的第 1 日速推号与第 7 日短会话号，首屏下一步一致；一次跨多级只聚光一件，其余仍可找回。",
+      "reject": "跨日清预告、漏一个系统，或把人群的 D1 固定到某一章。"
+    },
+    {
+      "id": "E02",
+      "title": "交替的是当下问题，不是再添一种钱",
+      "sources": [
+        "C1",
+        "C2"
+      ],
+      "take": "普通成长主要由常规积累驱动，里程碑再把稀缺条件推到眼前；同一时刻前台只解释一个会改变抉择的主要瓶颈。",
+      "anchor": "src/engine/bottleneckDiagnosis.ts",
+      "criterion": "同装备、同目标建立材料不足与机制失败两档，前者指一条可用来源，后者给可试反制；换一项事实后诊断可改变。",
+      "reject": "两档都说去刷粉、用全资源总值刷高目标，或声称有库存却无真实来源。"
+    },
+    {
+      "id": "E03",
+      "title": "收已经属于我的，不替我花",
+      "sources": [
+        "J2",
+        "J3"
+      ],
+      "take": "一键收起已确认且确定的产物；选路、稀缺支出与首次战斗不能被代选。5 分钟维护路径提议上限 3 个场景、10 次主动操作，必需维护有效收益保留率目标≥80%，不是在线时长实测。",
+      "anchor": "src/engine/offlineReturnEngine.ts:offlineReturnFacts",
+      "criterion": "同存档同截止时刻逐项领取与合并领取比较各去向、库存和已领标记；两次点击不能二发，先定收益分母再测预算。",
+      "reject": "合并领取连带消耗、吞掉随机决策，或把可选的手玩时间混成日课。"
+    },
+    {
+      "id": "E04",
+      "title": "证明一次获得捷径，新难题仍须亲手过",
+      "sources": [
+        "N1",
+        "N2",
+        "J2"
+      ],
+      "take": "熟练或真胜开启代办，资格与奖励次数分账；已经打过的同条件内容不要求每日反复证明。新品阶与新目标仍需验证。",
+      "anchor": "src/engine/worldBossMetaEngine.ts:sweepWorldBossPatch",
+      "criterion": "无历史最优的目标、已有历史目标、新难度各测一档；同一有效凭据再交不得重复付奖；扫荡不能生成新纪录。",
+      "reject": "用旧章证明秒清新章、预演替代真胜，或把资格周重置误当七天票可叠加。"
+    },
+    {
+      "id": "E05",
+      "title": "把不可错过留给故事，不把日课伪装成赛季",
+      "sources": [
+        "J1",
+        "J2"
+      ],
+      "take": "可选深玩做阶段手册；过场、人物与已发现地图可回看，不补发排名奖、不把当季属性带回主线。",
+      "anchor": "src/data/fiveDomainsContract.ts:DISCLOSURE_REGISTRY",
+      "criterion": "常玩号与久归号都能找到旧篇入口；看完旧篇前后资源账本和排行榜不变；手册每阶段只有一个新焦点。",
+      "reject": "错过一周便永失核心机制或回看触发第二份奖励。"
+    },
+    {
+      "id": "E06",
+      "title": "离线摘要讲实际所得，再给一个动作",
+      "sources": [
+        "N3",
+        "J2"
+      ],
+      "take": "2/8/24 小时回来分别讲清哪项已收、哪项被上限截住、哪项只留待选择，首屏最多给一个主动作。各子系统各算各的，不自动新开消耗。",
+      "anchor": "src/engine/offlineReturnEngine.ts:offlineReturnFacts;src/engine/worldBossMetaEngine.ts:readWorldBossState",
+      "criterion": "以相同起点冻结时钟测试 2/8/24h 和封顶边界，按真实回执逐币验算、刷新不重领；三分钟内可做一次有效决定为待测目标。",
+      "reject": "统一宣称“离线 24h 所有玩法领满”、跳层补高倍率，或一句“有进展”后没有事实。"
+    },
+    {
+      "id": "E07",
+      "title": "轮回送工具，不送替玩家选的答案",
+      "sources": [
+        "J4",
+        "J3",
+        "C6"
+      ],
+      "take": "把已学会的配置复用、补给、稳定路线等逐步变成历世奖励；能看、能停、能撤授权。试新流派有立即上场机会，不自动耗稀缺资源。",
+      "anchor": "src/engine/prestigeEngine.ts:canReincarnate;src/engine/reincarnationArtifactEngine.ts",
+      "criterion": "同种子开关自动化比对：相同已知操作的结果一致、所需重复点击下降；新目标、赠送、洗练和不可逆消耗停在确认前。",
+      "reject": "保留配置被误当作免费上限突破，或跨世本该消失的奖励再次发放。"
+    },
+    {
+      "id": "E08",
+      "title": "把刷榜与玩深分离，短线玩家也能离开",
+      "sources": [
+        "J2",
+        "N2"
+      ],
+      "take": "日常保障、为兴趣延长的精研、比成绩的挑战各有边界；继续玩有新决策而不是再收一遍基础产出。",
+      "anchor": "src/data/playerLoopContract.ts:WORLD_BOSS_TICKET_CAP;src/engine/worldBossMetaEngine.ts",
+      "criterion": "同存档跑 5/15/45 分钟；逐项说明额外时间买到的选择、技巧练习、试阵或纪录，短线主循环不因未排行被封锁。",
+      "reject": "出现七副玩法每日全清方能正常前进，或反复挑战无上限领取同一奖金。"
+    }
+  ]
+}

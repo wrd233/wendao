@@ -1,0 +1,2263 @@
+{
+  "anchors": [
+    {
+      "path": "src/App.tsx",
+      "line": 1148,
+      "needle": "return <ImmortalMountainMap state="
+    },
+    {
+      "path": "src/components/hub/GatheringCoffer.tsx",
+      "line": 97,
+      "needle": "state.claimIdleChest()"
+    },
+    {
+      "path": "src/engine/towerAutoEngine.ts",
+      "line": 119,
+      "needle": "claimIdleChestPatch({ ...state, ...accrued }, true)"
+    },
+    {
+      "path": "src/components/panels/tower/CofferAndRushSheets.tsx",
+      "line": 204,
+      "needle": "state.activateFrontierRush()"
+    },
+    {
+      "path": "src/engine/returnLedger/readiness28.ts",
+      "line": 97,
+      "needle": "after.bestTowerWave >= worldLimit"
+    }
+  ],
+  "claimCallers": [
+    "src/components/hub/GatheringCoffer.tsx"
+  ],
+  "schema": "14g6.w1d.v1",
+  "base": "14891402409462bacffde61cc5507634e59dd128",
+  "seed": 14060604,
+  "epoch": 1767571200000,
+  "netFields": [
+    "spiritStones",
+    "qi",
+    "relicEssence",
+    "immortalSeekTokens"
+  ],
+  "hours": [
+    2,
+    8,
+    24
+  ],
+  "profiles": [
+    "unstarted",
+    "before10",
+    "crossNoGuard",
+    "crossWithGuard",
+    "at150"
+  ],
+  "rows": [
+    {
+      "profile": "unstarted",
+      "hours": 2,
+      "stage": 0,
+      "realm": 0,
+      "worldLimit": 50,
+      "offline": {
+        "elapsed": 7200,
+        "effective": 7200,
+        "overflow": 0,
+        "net": [
+          0,
+          430,
+          0,
+          0
+        ],
+        "earnedFloor": 0,
+        "cofferSerial": 0,
+        "bankUnits": 24,
+        "claimDelta": [
+          24,
+          0,
+          0,
+          0
+        ],
+        "claimBoxes": 0,
+        "repeatClaimNet": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sameTimestampNet": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "goals": {
+        "before": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "qi",
+              "gap": 340
+            },
+            {
+              "id": "tower",
+              "gap": 10
+            }
+          ]
+        },
+        "after": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "tower",
+              "gap": 10
+            }
+          ]
+        },
+        "receipt": "missing_setup",
+        "receiptLabel": "去锁妖塔试剑",
+        "smart": "meridian",
+        "smartLabel": "冲开灵海穴",
+        "blockedHint": "tower_farm_stones",
+        "blockedLabel": "挑战 1-5"
+      },
+      "rush": {
+        "crossing": false,
+        "guard": false,
+        "periodsLeft": 4,
+        "readyAfterResume": false,
+        "price": null,
+        "qiPrice": null,
+        "breakthroughStonesReserve": 0,
+        "opportunitiesBought": 0,
+        "immediateWins": 0
+      },
+      "actions": {
+        "bankClaimEngineOnly": true,
+        "activateRush": false,
+        "beatNewStage": true,
+        "executedTypes": 1
+      },
+      "cultivation": {
+        "opened": [
+          "qi_1"
+        ],
+        "entered": false,
+        "guards": 0,
+        "guardCost": 0,
+        "logicSeconds": 0,
+        "realmFrom": 0,
+        "realmTo": 0,
+        "minorFrom": 0,
+        "minorTo": 0,
+        "breakthroughCompleted": false,
+        "distinctCompletedKinds": 1,
+        "remaining": [
+          "tower"
+        ]
+      },
+      "arena": {
+        "plan": "sword:A:auto",
+        "ticksPerSecond": 120,
+        "plain": {
+          "admitted": true,
+          "won": 4,
+          "ticks": 9788,
+          "stop": "slain",
+          "logs": [
+            {
+              "stage": 1,
+              "ticks": 1218,
+              "result": "win"
+            },
+            {
+              "stage": 2,
+              "ticks": 1902,
+              "result": "win"
+            },
+            {
+              "stage": 3,
+              "ticks": 2059,
+              "result": "win"
+            },
+            {
+              "stage": 4,
+              "ticks": 2309,
+              "result": "win"
+            },
+            {
+              "stage": 5,
+              "ticks": 2300,
+              "result": "slain"
+            }
+          ]
+        },
+        "charged": null
+      }
+    },
+    {
+      "profile": "unstarted",
+      "hours": 8,
+      "stage": 0,
+      "realm": 0,
+      "worldLimit": 50,
+      "offline": {
+        "elapsed": 28800,
+        "effective": 28800,
+        "overflow": 0,
+        "net": [
+          0,
+          430,
+          0,
+          0
+        ],
+        "earnedFloor": 0,
+        "cofferSerial": 0,
+        "bankUnits": 96,
+        "claimDelta": [
+          96,
+          0,
+          0,
+          0
+        ],
+        "claimBoxes": 0,
+        "repeatClaimNet": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sameTimestampNet": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "goals": {
+        "before": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "qi",
+              "gap": 340
+            },
+            {
+              "id": "tower",
+              "gap": 10
+            }
+          ]
+        },
+        "after": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "tower",
+              "gap": 10
+            }
+          ]
+        },
+        "receipt": "missing_setup",
+        "receiptLabel": "去锁妖塔试剑",
+        "smart": "meridian",
+        "smartLabel": "冲开灵海穴",
+        "blockedHint": "tower_farm_stones",
+        "blockedLabel": "挑战 1-5"
+      },
+      "rush": {
+        "crossing": false,
+        "guard": false,
+        "periodsLeft": 4,
+        "readyAfterResume": false,
+        "price": null,
+        "qiPrice": null,
+        "breakthroughStonesReserve": 0,
+        "opportunitiesBought": 0,
+        "immediateWins": 0
+      },
+      "actions": {
+        "bankClaimEngineOnly": true,
+        "activateRush": false,
+        "beatNewStage": true,
+        "executedTypes": 1
+      },
+      "cultivation": {
+        "opened": [
+          "qi_1"
+        ],
+        "entered": false,
+        "guards": 0,
+        "guardCost": 0,
+        "logicSeconds": 0,
+        "realmFrom": 0,
+        "realmTo": 0,
+        "minorFrom": 0,
+        "minorTo": 0,
+        "breakthroughCompleted": false,
+        "distinctCompletedKinds": 1,
+        "remaining": [
+          "tower"
+        ]
+      },
+      "arena": {
+        "plan": "sword:A:auto",
+        "ticksPerSecond": 120,
+        "plain": {
+          "admitted": true,
+          "won": 4,
+          "ticks": 9260,
+          "stop": "slain",
+          "logs": [
+            {
+              "stage": 1,
+              "ticks": 1374,
+              "result": "win"
+            },
+            {
+              "stage": 2,
+              "ticks": 1830,
+              "result": "win"
+            },
+            {
+              "stage": 3,
+              "ticks": 1621,
+              "result": "win"
+            },
+            {
+              "stage": 4,
+              "ticks": 2376,
+              "result": "win"
+            },
+            {
+              "stage": 5,
+              "ticks": 2059,
+              "result": "slain"
+            }
+          ]
+        },
+        "charged": null
+      }
+    },
+    {
+      "profile": "unstarted",
+      "hours": 24,
+      "stage": 0,
+      "realm": 0,
+      "worldLimit": 50,
+      "offline": {
+        "elapsed": 86400,
+        "effective": 86400,
+        "overflow": 0,
+        "net": [
+          0,
+          430,
+          0,
+          0
+        ],
+        "earnedFloor": 0,
+        "cofferSerial": 0,
+        "bankUnits": 288,
+        "claimDelta": [
+          288,
+          0,
+          0,
+          0
+        ],
+        "claimBoxes": 0,
+        "repeatClaimNet": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sameTimestampNet": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "goals": {
+        "before": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "qi",
+              "gap": 340
+            },
+            {
+              "id": "tower",
+              "gap": 10
+            }
+          ]
+        },
+        "after": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "tower",
+              "gap": 10
+            }
+          ]
+        },
+        "receipt": "missing_setup",
+        "receiptLabel": "去锁妖塔试剑",
+        "smart": "meridian",
+        "smartLabel": "冲开灵海穴",
+        "blockedHint": "tower_farm_stones",
+        "blockedLabel": "挑战 1-5"
+      },
+      "rush": {
+        "crossing": false,
+        "guard": false,
+        "periodsLeft": 4,
+        "readyAfterResume": false,
+        "price": null,
+        "qiPrice": null,
+        "breakthroughStonesReserve": 0,
+        "opportunitiesBought": 0,
+        "immediateWins": 0
+      },
+      "actions": {
+        "bankClaimEngineOnly": true,
+        "activateRush": false,
+        "beatNewStage": true,
+        "executedTypes": 1
+      },
+      "cultivation": {
+        "opened": [
+          "qi_1"
+        ],
+        "entered": false,
+        "guards": 0,
+        "guardCost": 0,
+        "logicSeconds": 0,
+        "realmFrom": 0,
+        "realmTo": 0,
+        "minorFrom": 0,
+        "minorTo": 0,
+        "breakthroughCompleted": false,
+        "distinctCompletedKinds": 1,
+        "remaining": [
+          "tower"
+        ]
+      },
+      "arena": {
+        "plan": "sword:A:auto",
+        "ticksPerSecond": 120,
+        "plain": {
+          "admitted": true,
+          "won": 4,
+          "ticks": 8841,
+          "stop": "slain",
+          "logs": [
+            {
+              "stage": 1,
+              "ticks": 1374,
+              "result": "win"
+            },
+            {
+              "stage": 2,
+              "ticks": 1593,
+              "result": "win"
+            },
+            {
+              "stage": 3,
+              "ticks": 1857,
+              "result": "win"
+            },
+            {
+              "stage": 4,
+              "ticks": 1958,
+              "result": "win"
+            },
+            {
+              "stage": 5,
+              "ticks": 2059,
+              "result": "slain"
+            }
+          ]
+        },
+        "charged": null
+      }
+    },
+    {
+      "profile": "before10",
+      "hours": 2,
+      "stage": 9,
+      "realm": 0,
+      "worldLimit": 50,
+      "offline": {
+        "elapsed": 7200,
+        "effective": 7200,
+        "overflow": 0,
+        "net": [
+          5216,
+          430,
+          0,
+          0
+        ],
+        "earnedFloor": 0,
+        "cofferSerial": 1,
+        "bankUnits": 24,
+        "claimDelta": [
+          240,
+          0,
+          0,
+          0
+        ],
+        "claimBoxes": 2,
+        "repeatClaimNet": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sameTimestampNet": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "goals": {
+        "before": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "qi",
+              "gap": 340
+            },
+            {
+              "id": "tower",
+              "gap": 1
+            }
+          ]
+        },
+        "after": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "tower",
+              "gap": 1
+            }
+          ]
+        },
+        "receipt": "steady_claim",
+        "receiptLabel": "回到仙山",
+        "smart": "meridian",
+        "smartLabel": "冲开灵海穴",
+        "blockedHint": "tower_farm_stones",
+        "blockedLabel": "挑战 1-10"
+      },
+      "rush": {
+        "crossing": false,
+        "guard": false,
+        "periodsLeft": 3,
+        "readyAfterResume": false,
+        "price": null,
+        "qiPrice": null,
+        "breakthroughStonesReserve": 0,
+        "opportunitiesBought": 0,
+        "immediateWins": 0
+      },
+      "actions": {
+        "bankClaimEngineOnly": true,
+        "activateRush": false,
+        "beatNewStage": false,
+        "executedTypes": 0
+      },
+      "cultivation": {
+        "opened": [
+          "qi_1"
+        ],
+        "entered": false,
+        "guards": 0,
+        "guardCost": 0,
+        "logicSeconds": 0,
+        "realmFrom": 0,
+        "realmTo": 0,
+        "minorFrom": 0,
+        "minorTo": 0,
+        "breakthroughCompleted": false,
+        "distinctCompletedKinds": 1,
+        "remaining": [
+          "tower"
+        ]
+      },
+      "arena": {
+        "plan": "sword:A:auto",
+        "ticksPerSecond": 120,
+        "plain": {
+          "admitted": true,
+          "won": 0,
+          "ticks": 4666,
+          "stop": "slain",
+          "logs": [
+            {
+              "stage": 10,
+              "ticks": 4666,
+              "result": "slain"
+            }
+          ]
+        },
+        "charged": null
+      }
+    },
+    {
+      "profile": "before10",
+      "hours": 8,
+      "stage": 9,
+      "realm": 0,
+      "worldLimit": 50,
+      "offline": {
+        "elapsed": 28800,
+        "effective": 28800,
+        "overflow": 0,
+        "net": [
+          20744,
+          430,
+          0,
+          0
+        ],
+        "earnedFloor": 0,
+        "cofferSerial": 4,
+        "bankUnits": 96,
+        "claimDelta": [
+          1370,
+          0,
+          0,
+          0
+        ],
+        "claimBoxes": 2,
+        "repeatClaimNet": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sameTimestampNet": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "goals": {
+        "before": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "qi",
+              "gap": 340
+            },
+            {
+              "id": "tower",
+              "gap": 1
+            }
+          ]
+        },
+        "after": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "tower",
+              "gap": 1
+            }
+          ]
+        },
+        "receipt": "steady_claim",
+        "receiptLabel": "回到仙山",
+        "smart": "meridian",
+        "smartLabel": "冲开灵海穴",
+        "blockedHint": "tower_farm_stones",
+        "blockedLabel": "挑战 1-10"
+      },
+      "rush": {
+        "crossing": false,
+        "guard": false,
+        "periodsLeft": 0,
+        "readyAfterResume": false,
+        "price": null,
+        "qiPrice": null,
+        "breakthroughStonesReserve": 0,
+        "opportunitiesBought": 0,
+        "immediateWins": 0
+      },
+      "actions": {
+        "bankClaimEngineOnly": true,
+        "activateRush": false,
+        "beatNewStage": false,
+        "executedTypes": 0
+      },
+      "cultivation": {
+        "opened": [
+          "qi_1"
+        ],
+        "entered": false,
+        "guards": 0,
+        "guardCost": 0,
+        "logicSeconds": 0,
+        "realmFrom": 0,
+        "realmTo": 0,
+        "minorFrom": 0,
+        "minorTo": 0,
+        "breakthroughCompleted": false,
+        "distinctCompletedKinds": 1,
+        "remaining": [
+          "tower"
+        ]
+      },
+      "arena": {
+        "plan": "sword:A:auto",
+        "ticksPerSecond": 120,
+        "plain": {
+          "admitted": true,
+          "won": 0,
+          "ticks": 4666,
+          "stop": "slain",
+          "logs": [
+            {
+              "stage": 10,
+              "ticks": 4666,
+              "result": "slain"
+            }
+          ]
+        },
+        "charged": null
+      }
+    },
+    {
+      "profile": "before10",
+      "hours": 24,
+      "stage": 9,
+      "realm": 0,
+      "worldLimit": 50,
+      "offline": {
+        "elapsed": 86400,
+        "effective": 86400,
+        "overflow": 0,
+        "net": [
+          62264,
+          430,
+          0,
+          0
+        ],
+        "earnedFloor": 0,
+        "cofferSerial": 12,
+        "bankUnits": 288,
+        "claimDelta": [
+          6775,
+          0,
+          0,
+          0
+        ],
+        "claimBoxes": 22,
+        "repeatClaimNet": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sameTimestampNet": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "goals": {
+        "before": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "qi",
+              "gap": 340
+            },
+            {
+              "id": "tower",
+              "gap": 1
+            }
+          ]
+        },
+        "after": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "tower",
+              "gap": 1
+            }
+          ]
+        },
+        "receipt": "steady_claim",
+        "receiptLabel": "回到仙山",
+        "smart": "meridian",
+        "smartLabel": "冲开灵海穴",
+        "blockedHint": "tower_farm_stones",
+        "blockedLabel": "挑战 1-10"
+      },
+      "rush": {
+        "crossing": false,
+        "guard": false,
+        "periodsLeft": 0,
+        "readyAfterResume": false,
+        "price": null,
+        "qiPrice": null,
+        "breakthroughStonesReserve": 0,
+        "opportunitiesBought": 0,
+        "immediateWins": 0
+      },
+      "actions": {
+        "bankClaimEngineOnly": true,
+        "activateRush": false,
+        "beatNewStage": false,
+        "executedTypes": 0
+      },
+      "cultivation": {
+        "opened": [
+          "qi_1"
+        ],
+        "entered": false,
+        "guards": 0,
+        "guardCost": 0,
+        "logicSeconds": 0,
+        "realmFrom": 0,
+        "realmTo": 0,
+        "minorFrom": 0,
+        "minorTo": 0,
+        "breakthroughCompleted": false,
+        "distinctCompletedKinds": 1,
+        "remaining": [
+          "tower"
+        ]
+      },
+      "arena": {
+        "plan": "sword:A:auto",
+        "ticksPerSecond": 120,
+        "plain": {
+          "admitted": true,
+          "won": 0,
+          "ticks": 4666,
+          "stop": "slain",
+          "logs": [
+            {
+              "stage": 10,
+              "ticks": 4666,
+              "result": "slain"
+            }
+          ]
+        },
+        "charged": null
+      }
+    },
+    {
+      "profile": "crossNoGuard",
+      "hours": 2,
+      "stage": 64,
+      "realm": 1,
+      "worldLimit": 65,
+      "offline": {
+        "elapsed": 7200,
+        "effective": 7200,
+        "overflow": 0,
+        "net": [
+          32289,
+          53643,
+          0,
+          0
+        ],
+        "earnedFloor": 0,
+        "cofferSerial": 1,
+        "bankUnits": 24,
+        "claimDelta": [
+          1584,
+          0,
+          0,
+          0
+        ],
+        "claimBoxes": 2,
+        "repeatClaimNet": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sameTimestampNet": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "goals": {
+        "before": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "qi",
+              "gap": 42910
+            },
+            {
+              "id": "cycle",
+              "gap": 1
+            },
+            {
+              "id": "spirit",
+              "gap": 594
+            },
+            {
+              "id": "stones",
+              "gap": 886
+            }
+          ]
+        },
+        "after": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "cycle",
+              "gap": 1
+            }
+          ]
+        },
+        "receipt": "steady_claim",
+        "receiptLabel": "回到仙山",
+        "smart": "meridian",
+        "smartLabel": "冲开灵海穴",
+        "blockedHint": "meridian_node",
+        "blockedLabel": "冲开印堂穴"
+      },
+      "rush": {
+        "crossing": true,
+        "guard": false,
+        "periodsLeft": 3,
+        "readyAfterResume": false,
+        "price": null,
+        "qiPrice": null,
+        "breakthroughStonesReserve": 961,
+        "opportunitiesBought": 0,
+        "immediateWins": 0
+      },
+      "actions": {
+        "bankClaimEngineOnly": true,
+        "activateRush": false,
+        "beatNewStage": false,
+        "executedTypes": 0
+      },
+      "cultivation": {
+        "opened": [
+          "qi_1",
+          "qi_2",
+          "sword_1",
+          "sword_2",
+          "spirit_1",
+          "spirit_2",
+          "small_cycle"
+        ],
+        "entered": true,
+        "guards": 9,
+        "guardCost": 90,
+        "logicSeconds": 14.85,
+        "realmFrom": 1,
+        "realmTo": 2,
+        "minorFrom": 3,
+        "minorTo": 0,
+        "breakthroughCompleted": true,
+        "distinctCompletedKinds": 2,
+        "remaining": [
+          "qi"
+        ]
+      },
+      "arena": {
+        "plan": "sword:A:auto",
+        "ticksPerSecond": 120,
+        "plain": {
+          "admitted": true,
+          "won": 0,
+          "ticks": 2290,
+          "stop": "slain",
+          "logs": [
+            {
+              "stage": 65,
+              "ticks": 2290,
+              "result": "slain"
+            }
+          ]
+        },
+        "charged": null
+      }
+    },
+    {
+      "profile": "crossNoGuard",
+      "hours": 8,
+      "stage": 64,
+      "realm": 1,
+      "worldLimit": 65,
+      "offline": {
+        "elapsed": 28800,
+        "effective": 28800,
+        "overflow": 0,
+        "net": [
+          129279,
+          53643,
+          0,
+          0
+        ],
+        "earnedFloor": 0,
+        "cofferSerial": 4,
+        "bankUnits": 96,
+        "claimDelta": [
+          9002,
+          0,
+          0,
+          0
+        ],
+        "claimBoxes": 2,
+        "repeatClaimNet": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sameTimestampNet": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "goals": {
+        "before": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "qi",
+              "gap": 42910
+            },
+            {
+              "id": "cycle",
+              "gap": 1
+            },
+            {
+              "id": "spirit",
+              "gap": 594
+            },
+            {
+              "id": "stones",
+              "gap": 886
+            }
+          ]
+        },
+        "after": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "cycle",
+              "gap": 1
+            }
+          ]
+        },
+        "receipt": "steady_claim",
+        "receiptLabel": "回到仙山",
+        "smart": "meridian",
+        "smartLabel": "冲开灵海穴",
+        "blockedHint": "meridian_node",
+        "blockedLabel": "冲开印堂穴"
+      },
+      "rush": {
+        "crossing": true,
+        "guard": false,
+        "periodsLeft": 0,
+        "readyAfterResume": false,
+        "price": null,
+        "qiPrice": null,
+        "breakthroughStonesReserve": 961,
+        "opportunitiesBought": 0,
+        "immediateWins": 0
+      },
+      "actions": {
+        "bankClaimEngineOnly": true,
+        "activateRush": false,
+        "beatNewStage": false,
+        "executedTypes": 0
+      },
+      "cultivation": {
+        "opened": [
+          "qi_1",
+          "qi_2",
+          "sword_1",
+          "sword_2",
+          "spirit_1",
+          "spirit_2",
+          "small_cycle"
+        ],
+        "entered": true,
+        "guards": 9,
+        "guardCost": 90,
+        "logicSeconds": 14.85,
+        "realmFrom": 1,
+        "realmTo": 2,
+        "minorFrom": 3,
+        "minorTo": 0,
+        "breakthroughCompleted": true,
+        "distinctCompletedKinds": 2,
+        "remaining": [
+          "qi"
+        ]
+      },
+      "arena": {
+        "plan": "sword:A:auto",
+        "ticksPerSecond": 120,
+        "plain": {
+          "admitted": true,
+          "won": 0,
+          "ticks": 2290,
+          "stop": "slain",
+          "logs": [
+            {
+              "stage": 65,
+              "ticks": 2290,
+              "result": "slain"
+            }
+          ]
+        },
+        "charged": null
+      }
+    },
+    {
+      "profile": "crossNoGuard",
+      "hours": 24,
+      "stage": 64,
+      "realm": 1,
+      "worldLimit": 65,
+      "offline": {
+        "elapsed": 86400,
+        "effective": 86400,
+        "overflow": 0,
+        "net": [
+          387551,
+          53643,
+          0,
+          0
+        ],
+        "earnedFloor": 0,
+        "cofferSerial": 12,
+        "bankUnits": 288,
+        "claimDelta": [
+          44336,
+          0,
+          0,
+          0
+        ],
+        "claimBoxes": 22,
+        "repeatClaimNet": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sameTimestampNet": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "goals": {
+        "before": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "qi",
+              "gap": 42910
+            },
+            {
+              "id": "cycle",
+              "gap": 1
+            },
+            {
+              "id": "spirit",
+              "gap": 594
+            },
+            {
+              "id": "stones",
+              "gap": 886
+            }
+          ]
+        },
+        "after": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "cycle",
+              "gap": 1
+            }
+          ]
+        },
+        "receipt": "steady_claim",
+        "receiptLabel": "回到仙山",
+        "smart": "meridian",
+        "smartLabel": "冲开灵海穴",
+        "blockedHint": "meridian_node",
+        "blockedLabel": "冲开印堂穴"
+      },
+      "rush": {
+        "crossing": true,
+        "guard": false,
+        "periodsLeft": 0,
+        "readyAfterResume": false,
+        "price": null,
+        "qiPrice": null,
+        "breakthroughStonesReserve": 961,
+        "opportunitiesBought": 0,
+        "immediateWins": 0
+      },
+      "actions": {
+        "bankClaimEngineOnly": true,
+        "activateRush": false,
+        "beatNewStage": false,
+        "executedTypes": 0
+      },
+      "cultivation": {
+        "opened": [
+          "qi_1",
+          "qi_2",
+          "sword_1",
+          "sword_2",
+          "spirit_1",
+          "spirit_2",
+          "small_cycle"
+        ],
+        "entered": true,
+        "guards": 9,
+        "guardCost": 90,
+        "logicSeconds": 14.85,
+        "realmFrom": 1,
+        "realmTo": 2,
+        "minorFrom": 3,
+        "minorTo": 0,
+        "breakthroughCompleted": true,
+        "distinctCompletedKinds": 2,
+        "remaining": [
+          "qi"
+        ]
+      },
+      "arena": {
+        "plan": "sword:A:auto",
+        "ticksPerSecond": 120,
+        "plain": {
+          "admitted": true,
+          "won": 0,
+          "ticks": 2290,
+          "stop": "slain",
+          "logs": [
+            {
+              "stage": 65,
+              "ticks": 2290,
+              "result": "slain"
+            }
+          ]
+        },
+        "charged": null
+      }
+    },
+    {
+      "profile": "crossWithGuard",
+      "hours": 2,
+      "stage": 64,
+      "realm": 1,
+      "worldLimit": 65,
+      "offline": {
+        "elapsed": 7200,
+        "effective": 7200,
+        "overflow": 0,
+        "net": [
+          32113,
+          53643,
+          0,
+          2
+        ],
+        "earnedFloor": 0,
+        "cofferSerial": 1,
+        "bankUnits": 24,
+        "claimDelta": [
+          1584,
+          0,
+          0,
+          0
+        ],
+        "claimBoxes": 2,
+        "repeatClaimNet": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sameTimestampNet": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "goals": {
+        "before": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "qi",
+              "gap": 42910
+            },
+            {
+              "id": "cycle",
+              "gap": 1
+            },
+            {
+              "id": "spirit",
+              "gap": 594
+            },
+            {
+              "id": "stones",
+              "gap": 886
+            }
+          ]
+        },
+        "after": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "cycle",
+              "gap": 1
+            }
+          ]
+        },
+        "receipt": "steady_claim",
+        "receiptLabel": "回到仙山",
+        "smart": "meridian",
+        "smartLabel": "冲开灵海穴",
+        "blockedHint": "meridian_node",
+        "blockedLabel": "冲开印堂穴"
+      },
+      "rush": {
+        "crossing": true,
+        "guard": true,
+        "periodsLeft": 3,
+        "readyAfterResume": false,
+        "price": null,
+        "qiPrice": null,
+        "breakthroughStonesReserve": 961,
+        "opportunitiesBought": 0,
+        "immediateWins": 0
+      },
+      "actions": {
+        "bankClaimEngineOnly": true,
+        "activateRush": false,
+        "beatNewStage": false,
+        "executedTypes": 0
+      },
+      "cultivation": {
+        "opened": [
+          "qi_1",
+          "qi_2",
+          "sword_1",
+          "sword_2",
+          "spirit_1",
+          "spirit_2",
+          "small_cycle"
+        ],
+        "entered": true,
+        "guards": 9,
+        "guardCost": 90,
+        "logicSeconds": 14.85,
+        "realmFrom": 1,
+        "realmTo": 2,
+        "minorFrom": 3,
+        "minorTo": 0,
+        "breakthroughCompleted": true,
+        "distinctCompletedKinds": 2,
+        "remaining": [
+          "qi"
+        ]
+      },
+      "arena": {
+        "plan": "sword:A:auto",
+        "ticksPerSecond": 120,
+        "plain": {
+          "admitted": true,
+          "won": 0,
+          "ticks": 1926,
+          "stop": "slain",
+          "logs": [
+            {
+              "stage": 65,
+              "ticks": 1926,
+              "result": "slain"
+            }
+          ]
+        },
+        "charged": null
+      }
+    },
+    {
+      "profile": "crossWithGuard",
+      "hours": 8,
+      "stage": 64,
+      "realm": 1,
+      "worldLimit": 65,
+      "offline": {
+        "elapsed": 28800,
+        "effective": 28800,
+        "overflow": 0,
+        "net": [
+          128575,
+          53643,
+          0,
+          10
+        ],
+        "earnedFloor": 0,
+        "cofferSerial": 4,
+        "bankUnits": 96,
+        "claimDelta": [
+          9002,
+          0,
+          0,
+          0
+        ],
+        "claimBoxes": 2,
+        "repeatClaimNet": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sameTimestampNet": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "goals": {
+        "before": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "qi",
+              "gap": 42910
+            },
+            {
+              "id": "cycle",
+              "gap": 1
+            },
+            {
+              "id": "spirit",
+              "gap": 594
+            },
+            {
+              "id": "stones",
+              "gap": 886
+            }
+          ]
+        },
+        "after": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "cycle",
+              "gap": 1
+            }
+          ]
+        },
+        "receipt": "steady_claim",
+        "receiptLabel": "回到仙山",
+        "smart": "meridian",
+        "smartLabel": "冲开灵海穴",
+        "blockedHint": "meridian_node",
+        "blockedLabel": "冲开印堂穴"
+      },
+      "rush": {
+        "crossing": true,
+        "guard": true,
+        "periodsLeft": 0,
+        "readyAfterResume": true,
+        "price": 47991,
+        "qiPrice": 4293,
+        "breakthroughStonesReserve": 961,
+        "opportunitiesBought": 1,
+        "immediateWins": 0
+      },
+      "actions": {
+        "bankClaimEngineOnly": true,
+        "activateRush": true,
+        "beatNewStage": false,
+        "executedTypes": 1
+      },
+      "cultivation": {
+        "opened": [
+          "qi_1",
+          "qi_2",
+          "sword_1",
+          "sword_2",
+          "spirit_1",
+          "spirit_2",
+          "small_cycle"
+        ],
+        "entered": true,
+        "guards": 9,
+        "guardCost": 90,
+        "logicSeconds": 14.85,
+        "realmFrom": 1,
+        "realmTo": 2,
+        "minorFrom": 3,
+        "minorTo": 0,
+        "breakthroughCompleted": true,
+        "distinctCompletedKinds": 2,
+        "remaining": [
+          "qi"
+        ]
+      },
+      "arena": {
+        "plan": "sword:A:auto",
+        "ticksPerSecond": 120,
+        "plain": {
+          "admitted": true,
+          "won": 0,
+          "ticks": 1926,
+          "stop": "slain",
+          "logs": [
+            {
+              "stage": 65,
+              "ticks": 1926,
+              "result": "slain"
+            }
+          ]
+        },
+        "charged": {
+          "admitted": true,
+          "won": 0,
+          "ticks": 2298,
+          "stop": "slain",
+          "logs": [
+            {
+              "stage": 65,
+              "ticks": 2298,
+              "result": "slain"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "profile": "crossWithGuard",
+      "hours": 24,
+      "stage": 64,
+      "realm": 1,
+      "worldLimit": 65,
+      "offline": {
+        "elapsed": 86400,
+        "effective": 86400,
+        "overflow": 0,
+        "net": [
+          385087,
+          53643,
+          0,
+          32
+        ],
+        "earnedFloor": 0,
+        "cofferSerial": 12,
+        "bankUnits": 288,
+        "claimDelta": [
+          44336,
+          0,
+          0,
+          0
+        ],
+        "claimBoxes": 22,
+        "repeatClaimNet": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sameTimestampNet": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "goals": {
+        "before": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "qi",
+              "gap": 42910
+            },
+            {
+              "id": "cycle",
+              "gap": 1
+            },
+            {
+              "id": "spirit",
+              "gap": 594
+            },
+            {
+              "id": "stones",
+              "gap": 886
+            }
+          ]
+        },
+        "after": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "cycle",
+              "gap": 1
+            }
+          ]
+        },
+        "receipt": "steady_claim",
+        "receiptLabel": "回到仙山",
+        "smart": "meridian",
+        "smartLabel": "冲开灵海穴",
+        "blockedHint": "meridian_node",
+        "blockedLabel": "冲开印堂穴"
+      },
+      "rush": {
+        "crossing": true,
+        "guard": true,
+        "periodsLeft": 0,
+        "readyAfterResume": true,
+        "price": 47991,
+        "qiPrice": 4293,
+        "breakthroughStonesReserve": 961,
+        "opportunitiesBought": 1,
+        "immediateWins": 0
+      },
+      "actions": {
+        "bankClaimEngineOnly": true,
+        "activateRush": true,
+        "beatNewStage": false,
+        "executedTypes": 1
+      },
+      "cultivation": {
+        "opened": [
+          "qi_1",
+          "qi_2",
+          "sword_1",
+          "sword_2",
+          "spirit_1",
+          "spirit_2",
+          "small_cycle"
+        ],
+        "entered": true,
+        "guards": 9,
+        "guardCost": 90,
+        "logicSeconds": 14.85,
+        "realmFrom": 1,
+        "realmTo": 2,
+        "minorFrom": 3,
+        "minorTo": 0,
+        "breakthroughCompleted": true,
+        "distinctCompletedKinds": 2,
+        "remaining": [
+          "qi"
+        ]
+      },
+      "arena": {
+        "plan": "sword:A:auto",
+        "ticksPerSecond": 120,
+        "plain": {
+          "admitted": true,
+          "won": 0,
+          "ticks": 1926,
+          "stop": "slain",
+          "logs": [
+            {
+              "stage": 65,
+              "ticks": 1926,
+              "result": "slain"
+            }
+          ]
+        },
+        "charged": {
+          "admitted": true,
+          "won": 0,
+          "ticks": 2298,
+          "stop": "slain",
+          "logs": [
+            {
+              "stage": 65,
+              "ticks": 2298,
+              "result": "slain"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "profile": "at150",
+      "hours": 2,
+      "stage": 150,
+      "realm": 3,
+      "worldLimit": 151,
+      "offline": {
+        "elapsed": 7200,
+        "effective": 7200,
+        "overflow": 0,
+        "net": [
+          330924,
+          2965643,
+          8,
+          2
+        ],
+        "earnedFloor": 0,
+        "cofferSerial": 1,
+        "bankUnits": 24,
+        "claimDelta": [
+          16536,
+          0,
+          0,
+          0
+        ],
+        "claimBoxes": 2,
+        "repeatClaimNet": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sameTimestampNet": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "goals": {
+        "before": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "qi",
+              "gap": 2372510
+            },
+            {
+              "id": "spirit",
+              "gap": 17384
+            },
+            {
+              "id": "stones",
+              "gap": 121053
+            }
+          ]
+        },
+        "after": {
+          "ready": true,
+          "unmet": []
+        },
+        "receipt": "breakthrough_ready",
+        "receiptLabel": "去破境",
+        "smart": "breakthrough",
+        "smartLabel": "破境条件已齐 · 归山破境",
+        "blockedHint": "breakthrough_ready",
+        "blockedLabel": "可以破境"
+      },
+      "rush": {
+        "crossing": true,
+        "guard": false,
+        "periodsLeft": 3,
+        "readyAfterResume": false,
+        "price": null,
+        "qiPrice": null,
+        "breakthroughStonesReserve": 121128,
+        "opportunitiesBought": 0,
+        "immediateWins": 0
+      },
+      "actions": {
+        "bankClaimEngineOnly": true,
+        "activateRush": false,
+        "beatNewStage": false,
+        "executedTypes": 0
+      },
+      "cultivation": {
+        "opened": [],
+        "entered": true,
+        "guards": 9,
+        "guardCost": 144,
+        "logicSeconds": 14.85,
+        "realmFrom": 3,
+        "realmTo": 4,
+        "minorFrom": 3,
+        "minorTo": 0,
+        "breakthroughCompleted": true,
+        "distinctCompletedKinds": 1,
+        "remaining": [
+          "qi"
+        ]
+      },
+      "arena": {
+        "plan": "sword:A:auto",
+        "ticksPerSecond": 120,
+        "plain": {
+          "admitted": true,
+          "won": 0,
+          "ticks": 3600,
+          "stop": "timeout",
+          "logs": [
+            {
+              "stage": 151,
+              "ticks": 3600,
+              "result": "timeout"
+            }
+          ]
+        },
+        "charged": null
+      }
+    },
+    {
+      "profile": "at150",
+      "hours": 8,
+      "stage": 150,
+      "realm": 3,
+      "worldLimit": 151,
+      "offline": {
+        "elapsed": 28800,
+        "effective": 28800,
+        "overflow": 0,
+        "net": [
+          1323336,
+          2965643,
+          42,
+          10
+        ],
+        "earnedFloor": 0,
+        "cofferSerial": 4,
+        "bankUnits": 96,
+        "claimDelta": [
+          93711,
+          0,
+          0,
+          0
+        ],
+        "claimBoxes": 2,
+        "repeatClaimNet": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sameTimestampNet": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "goals": {
+        "before": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "qi",
+              "gap": 2372510
+            },
+            {
+              "id": "spirit",
+              "gap": 17384
+            },
+            {
+              "id": "stones",
+              "gap": 121053
+            }
+          ]
+        },
+        "after": {
+          "ready": true,
+          "unmet": []
+        },
+        "receipt": "breakthrough_ready",
+        "receiptLabel": "去破境",
+        "smart": "breakthrough",
+        "smartLabel": "破境条件已齐 · 归山破境",
+        "blockedHint": "breakthrough_ready",
+        "blockedLabel": "可以破境"
+      },
+      "rush": {
+        "crossing": true,
+        "guard": false,
+        "periodsLeft": 0,
+        "readyAfterResume": false,
+        "price": null,
+        "qiPrice": null,
+        "breakthroughStonesReserve": 121128,
+        "opportunitiesBought": 0,
+        "immediateWins": 0
+      },
+      "actions": {
+        "bankClaimEngineOnly": true,
+        "activateRush": false,
+        "beatNewStage": false,
+        "executedTypes": 0
+      },
+      "cultivation": {
+        "opened": [],
+        "entered": true,
+        "guards": 9,
+        "guardCost": 144,
+        "logicSeconds": 14.85,
+        "realmFrom": 3,
+        "realmTo": 4,
+        "minorFrom": 3,
+        "minorTo": 0,
+        "breakthroughCompleted": true,
+        "distinctCompletedKinds": 1,
+        "remaining": [
+          "qi"
+        ]
+      },
+      "arena": {
+        "plan": "sword:A:auto",
+        "ticksPerSecond": 120,
+        "plain": {
+          "admitted": true,
+          "won": 0,
+          "ticks": 3600,
+          "stop": "timeout",
+          "logs": [
+            {
+              "stage": 151,
+              "ticks": 3600,
+              "result": "timeout"
+            }
+          ]
+        },
+        "charged": null
+      }
+    },
+    {
+      "profile": "at150",
+      "hours": 24,
+      "stage": 150,
+      "realm": 3,
+      "worldLimit": 151,
+      "offline": {
+        "elapsed": 86400,
+        "effective": 86400,
+        "overflow": 0,
+        "net": [
+          3970008,
+          2965643,
+          116,
+          32
+        ],
+        "earnedFloor": 0,
+        "cofferSerial": 12,
+        "bankUnits": 288,
+        "claimDelta": [
+          460318,
+          0,
+          0,
+          0
+        ],
+        "claimBoxes": 22,
+        "repeatClaimNet": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sameTimestampNet": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "goals": {
+        "before": {
+          "ready": false,
+          "unmet": [
+            {
+              "id": "qi",
+              "gap": 2372510
+            },
+            {
+              "id": "spirit",
+              "gap": 17384
+            },
+            {
+              "id": "stones",
+              "gap": 121053
+            }
+          ]
+        },
+        "after": {
+          "ready": true,
+          "unmet": []
+        },
+        "receipt": "breakthrough_ready",
+        "receiptLabel": "去破境",
+        "smart": "breakthrough",
+        "smartLabel": "破境条件已齐 · 归山破境",
+        "blockedHint": "breakthrough_ready",
+        "blockedLabel": "可以破境"
+      },
+      "rush": {
+        "crossing": true,
+        "guard": false,
+        "periodsLeft": 0,
+        "readyAfterResume": false,
+        "price": null,
+        "qiPrice": null,
+        "breakthroughStonesReserve": 121128,
+        "opportunitiesBought": 0,
+        "immediateWins": 0
+      },
+      "actions": {
+        "bankClaimEngineOnly": true,
+        "activateRush": false,
+        "beatNewStage": false,
+        "executedTypes": 0
+      },
+      "cultivation": {
+        "opened": [],
+        "entered": true,
+        "guards": 9,
+        "guardCost": 144,
+        "logicSeconds": 14.85,
+        "realmFrom": 3,
+        "realmTo": 4,
+        "minorFrom": 3,
+        "minorTo": 0,
+        "breakthroughCompleted": true,
+        "distinctCompletedKinds": 1,
+        "remaining": [
+          "qi"
+        ]
+      },
+      "arena": {
+        "plan": "sword:A:auto",
+        "ticksPerSecond": 120,
+        "plain": {
+          "admitted": true,
+          "won": 0,
+          "ticks": 3600,
+          "stop": "timeout",
+          "logs": [
+            {
+              "stage": 151,
+              "ticks": 3600,
+              "result": "timeout"
+            }
+          ]
+        },
+        "charged": null
+      }
+    }
+  ],
+  "rebirth": {
+    "from": {
+      "realm": 5,
+      "stage": 350,
+      "life": 2,
+      "peak": 350,
+      "cloneCapacity": 3,
+      "cloneJobs": [
+        "travel",
+        "tower",
+        "furnace"
+      ],
+      "meridians": 9,
+      "blueprintCells": 2,
+      "battlePillSlots": [
+        "battle_fury",
+        null
+      ],
+      "retreatIntent": "breakthrough",
+      "seals": 4,
+      "artifacts": {
+        "spring_autumn_mirror": 1
+      }
+    },
+    "to": {
+      "realm": 0,
+      "stage": 0,
+      "life": 3,
+      "peak": 350,
+      "cloneCapacity": 0,
+      "cloneJobs": [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "meridians": 1,
+      "blueprintCells": 2,
+      "battlePillSlots": [
+        null,
+        null
+      ],
+      "retreatIntent": "breakthrough",
+      "seals": 0,
+      "artifacts": {
+        "spring_autumn_mirror": 1
+      }
+    },
+    "cave": {
+      "canRestoreOnReturn": false,
+      "whenReopenedCanRestore": true,
+      "unfundedPlacements": 0,
+      "fundedPlacements": 2,
+      "cost": 330
+    },
+    "clones": {
+      "whenReopened": 3,
+      "jobs": [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "restoredByHistory": 0
+    },
+    "meridians": {
+      "at2hWithMemory": [
+        "灵海穴",
+        "印堂穴",
+        "剑骨穴",
+        "涌泉脉",
+        "泥丸宫",
+        "锋芒脉",
+        "百会·小周天"
+      ],
+      "at2hWithout": []
+    },
+    "paidGates": [
+      "realm",
+      "tower",
+      "world_boss",
+      "rebirth_seals"
+    ],
+    "newArtifactCandidates": [
+      "heaven_palm_bottle",
+      "ten_thousand_swords_box",
+      "kunlun_forge_anvil"
+    ]
+  },
+  "artifactEvidence": [
+    {
+      "id": "ten_thousand_swords_box",
+      "name": "万剑归宗匣",
+      "minRebirthIndex": 1,
+      "firstStarChanged": {
+        "oldStageDamageMult": 2.5,
+        "swordDomain": true
+      }
+    },
+    {
+      "id": "spring_autumn_mirror",
+      "name": "春秋轮回镜",
+      "minRebirthIndex": 1,
+      "firstStarChanged": {
+        "oldStageStride": 5,
+        "idleStonesMult": 2,
+        "cultivationMult": 2
+      }
+    },
+    {
+      "id": "star_myriad_seal",
+      "name": "星宿万灵印",
+      "minRebirthIndex": 1,
+      "firstStarChanged": {
+        "guardianRankLift": 2,
+        "guardianStatBonus": 0.35,
+        "raidCrystalBonus": 0.25
+      }
+    },
+    {
+      "id": "heaven_palm_bottle",
+      "name": "掌天青瓶",
+      "minRebirthIndex": 2,
+      "firstStarChanged": {
+        "arrayAndHerbMult": 2.2,
+        "alchemyYieldMult": 2,
+        "alchemyFormationExpMult": 1.8
+      }
+    },
+    {
+      "id": "demon_blood_gourd",
+      "name": "噬魔血葫芦",
+      "minRebirthIndex": 2,
+      "firstStarChanged": {
+        "demonEncounterMult": 2,
+        "demonPoolBonus": 0.5,
+        "demonLossRate": 0.15
+      }
+    },
+    {
+      "id": "kunlun_forge_anvil",
+      "name": "昆仑锻神砧",
+      "minRebirthIndex": 2,
+      "firstStarChanged": {
+        "weaponLevelLift": 25,
+        "forgeJumpChanceMult": 2,
+        "salvageMult": 1.6
+      }
+    },
+    {
+      "id": "primordial_dao_stele",
+      "name": "鸿蒙悟道碑",
+      "minRebirthIndex": 3,
+      "firstStarChanged": {
+        "daoExpMult": 2
+      }
+    },
+    {
+      "id": "world_bell",
+      "name": "镇世镇魂钟",
+      "minRebirthIndex": 3,
+      "firstStarChanged": {
+        "ticketCapBonus": 2,
+        "extraTicketsPerDay": 1,
+        "worldBossMechanicMult": 2
+      }
+    },
+    {
+      "id": "eternal_chronicle",
+      "name": "轮回长生录",
+      "minRebirthIndex": 3,
+      "firstStarChanged": {
+        "extraDestinySlots": 1
+      }
+    }
+  ],
+  "upstream": {
+    "lifespan": "01baad0bd137049e746b111cd912eb5243067d86",
+    "ledger": "d2314518422fb958b5a606eda9936bc9508a5b9f",
+    "oldStage200": [
+      {
+        "seconds": 3,
+        "fights": 40,
+        "skipped": 160
+      },
+      {
+        "seconds": 3.001,
+        "fights": 200,
+        "skipped": 0
+      }
+    ],
+    "resourceCount": 40,
+    "srcTree": "674da38719df3b6849aa80889c913075cdf021db"
+  },
+  "negativeControls": [
+    "same time no second income",
+    "second chest claim net zero",
+    "unrecorded receipt unknown",
+    "same 64 without squad no rush",
+    "rush does not directly clear stage",
+    "even charged 65 can lose",
+    "clone assignment not inherited",
+    "unfunded blueprint no free construction",
+    "without old meridian memory no passive opens"
+  ]
+}

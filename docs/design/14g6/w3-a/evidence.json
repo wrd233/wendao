@@ -1,0 +1,358 @@
+{
+  "schema": 1,
+  "seed": 1463001,
+  "baseline": "14891402409462bacffde61cc5507634e59dd128",
+  "pinned14g4": "d2314518422fb958b5a606eda9936bc9508a5b9f",
+  "full": true,
+  "production": {
+    "birth": {
+      "first": "core_tower_cultivation",
+      "paidResume": "star_call_altar",
+      "reissuedPaidGift": false,
+      "stage10Live": [
+        [
+          "star_call_altar",
+          true
+        ],
+        [
+          "gear_enhance_main",
+          true
+        ],
+        [
+          "meridian_small_cycle",
+          true
+        ]
+      ],
+      "teachingStarterConflict": {
+        "headAtTen": "gear_enhance_main",
+        "wrongLessonStarter": false,
+        "directGiftGranted": 10,
+        "directGiftReplayRejected": true,
+        "rawFirstTenPossible": true,
+        "firstTenDoesNotAdvanceLesson": true,
+        "mountedDirectPaths": [
+          [
+            "src/components/hub/HubMountain.tsx",
+            true
+          ],
+          [
+            "src/components/panels/star/StarCallAltar.tsx",
+            true
+          ]
+        ],
+        "initialEnhancementGrantStones": 12,
+        "gearGiftReplayRejected": true,
+        "nextAfterRealTraining": "star_call_altar",
+        "secondStarGiftTokens": 0,
+        "deploymentGate": "保留真实强化队首先，或拆分现有课堂领料合同与提示；独立首十连原路径始终保留。不凭虚构结课推进队首。"
+      }
+    },
+    "gate": {
+      "at200Realm4": [
+        [
+          "realm",
+          true
+        ],
+        [
+          "tower",
+          true
+        ],
+        [
+          "world_boss",
+          false
+        ],
+        [
+          "rebirth_seals",
+          false
+        ]
+      ],
+      "noEvidenceLedger": null
+    },
+    "chess": {
+      "recordedStage": 1,
+      "tokens": 2,
+      "oldStageCount": 6,
+      "newBattleInputs": 0,
+      "mountedMarker": true
+    },
+    "week": {
+      "supplyWithoutCap": 14,
+      "threeDays": 6,
+      "sevenDays": 6,
+      "spentBeforeClaim": 0,
+      "sevenDaysCalendarCoverage": 42.86,
+      "noInstantSoulCrystals": 0
+    },
+    "sky": {
+      "witnessFull": 6,
+      "wateredDown": 4,
+      "declined": 0,
+      "reference": 6
+    },
+    "fatigue": {
+      "before": 56,
+      "afterDifferentGoal": 17,
+      "afterSameGoal": 49,
+      "propFirstDay45": 13
+    },
+    "cash": {
+      "v13PerHourStones": 3600,
+      "unmountedLegacyBonus": 780,
+      "mountedClaimCallers": 0
+    },
+    "sevenGames": [
+      [
+        "towerDefense",
+        "playground"
+      ],
+      [
+        "cards",
+        "playground"
+      ],
+      [
+        "rts",
+        "playground"
+      ],
+      [
+        "alchemy",
+        "automation"
+      ],
+      [
+        "cave",
+        "automation"
+      ],
+      [
+        "swordDeck",
+        "playground"
+      ],
+      [
+        "starBattle",
+        "playground"
+      ]
+    ],
+    "protectedAssets": [
+      7,
+      13
+    ],
+    "threeMinuteZeroWinAtEightHours": [
+      [
+        "before10",
+        9,
+        "slain"
+      ],
+      [
+        "crossNoGuard",
+        64,
+        "slain"
+      ],
+      [
+        "crossWithGuard",
+        64,
+        "slain"
+      ],
+      [
+        "at150",
+        150,
+        "timeout"
+      ]
+    ],
+    "knownDuplicate": {
+      "sameLife": 0,
+      "noSecondVictoryNextLife": {
+        "stones": 500,
+        "essence": 35,
+        "xp": 420,
+        "curios": 1,
+        "weights": 1
+      }
+    },
+    "oldRoad": {
+      "peak": 200,
+      "star": 0,
+      "seconds": 3,
+      "v13OrdinaryStone": 100821,
+      "v15OrdinaryStone": 42900,
+      "existingMirrorStone": 0,
+      "basicSkipStone": 0,
+      "waivedImmediateStone": 57921,
+      "terminalBaseStonePerMinute": 10371.3,
+      "v13Fights": 200,
+      "v15Fights": 72,
+      "remainingDomainKings": 4,
+      "provenAvoided": 128
+    }
+  },
+  "crossChecks": {
+    "firstLayer": {
+      "remainingStage10": 3,
+      "permittedAt13": true,
+      "invitedAt15": 15,
+      "activeInvites": 6,
+      "locationOrSilent": 37,
+      "educationalCount": 15,
+      "wonVsPrompt": "13关可用；15关才邀约，有库存才教。"
+    },
+    "perChance": {
+      "feedbackCases": 13,
+      "checkCount": 31,
+      "route": "meridianPath",
+      "expendsOnOpen": false,
+      "needFreshTime": true
+    },
+    "rights": {
+      "unsafeCounterValuesRefused": 8,
+      "illTypedMandatesNoSpend": 10,
+      "continuousValuesUnaffected": [
+        1.5,
+        2.375
+      ],
+      "immutableAux": true
+    },
+    "artAndPlay": {
+      "firstLifeDefaultDelegation": 0,
+      "distinctLateChoices": true,
+      "playgrounds": 5,
+      "autoButPlayStillExists": 2,
+      "winNotEarnedByMarker": true
+    },
+    "eligibleNotRetention": {
+      "matched18": 18,
+      "purchaseNegatives": 32,
+      "singleProofPassingLate": 0,
+      "realRetentionMeasured": false,
+      "naturalUserClearTime": null
+    }
+  },
+  "issues": [
+    {
+      "id": "R01",
+      "target": "首次体验/强引导",
+      "status": "领料队列实证：未拆前保原序",
+      "boundary": "现有队首强化拒绝越级请星教学备料；直接星台首礼仍可领。改教学不得隐藏原队首造成无路领料，也不伪造结课重发。先保原领料链或改导演契约。"
+    },
+    {
+      "id": "R02",
+      "target": "深玩家与低频玩家的选择",
+      "status": "需真人",
+      "boundary": "停在同敌试阵是新目标，不等于保留原欲望后的净节约；七个副玩法仍可亲手重进。"
+    },
+    {
+      "id": "R03",
+      "target": "三日/七日容量与恢复",
+      "status": "反例保留",
+      "boundary": "7天空仓只有6/14次；周末不能跨系统凭空补足上周收益。"
+    },
+    {
+      "id": "R04",
+      "target": "8管/18管扫荡与分母",
+      "status": "需经济签字",
+      "boundary": "原两令4/6、拒花0/6；三证同档只能另案默认关。"
+    },
+    {
+      "id": "R05",
+      "target": "旧历/物权/授权",
+      "status": "修正后通过",
+      "boundary": "不可拆物和授权数量须安全整数；连续修为不强取整。"
+    },
+    {
+      "id": "R06",
+      "target": "快读历史或试影不能发初赏",
+      "status": "原版反例仍在",
+      "boundary": "快照仅作纪念，不作首胜凭据；跨世须终身收据。"
+    },
+    {
+      "id": "R07",
+      "target": "聚宝匣原入口未挂",
+      "status": "原版阻塞",
+      "boundary": "快照显示已封存≠已领取，只有生产接线和真实回执才能公布新入口。"
+    },
+    {
+      "id": "R08",
+      "target": "普通熟路少战与底收",
+      "status": "需经济签字",
+      "boundary": "200→72战有机会损失，不得强取代旧有连推或镜子权益。"
+    },
+    {
+      "id": "R09",
+      "target": "8h回来仍0胜与一步诊断",
+      "status": "已分栏",
+      "boundary": "同构型、终局、旧进度和实际净入都要匹配；预览不得代扣，0胜承认。"
+    },
+    {
+      "id": "R10",
+      "target": "43节点/11时窗和单文件",
+      "status": "发布门禁",
+      "boundary": "资格、自然观测、拟议教学必须三列，事件型不能画成某一固定关。"
+    },
+    {
+      "id": "R11",
+      "target": "天数/点击≠真实留存",
+      "status": "需真人",
+      "boundary": "三种画像不是3组遥测；只有真实受试与留存队列能判知效果。"
+    },
+    {
+      "id": "R12",
+      "target": "提案重放、收益与实现责任",
+      "status": "修正后通过",
+      "boundary": "六令许可两次后刷新不能再扣；缺联合快照/身份不同只读。"
+    }
+  ],
+  "workbench": {
+    "d1QueueContractChecked": true,
+    "admissionCandidatesNotPopups": [
+      {
+        "strategy": "休闲",
+        "firstHour": [
+          7,
+          3
+        ],
+        "gapOnly": 4,
+        "rollingActiveMaximum": 3,
+        "sevenDays": [
+          11,
+          5
+        ]
+      },
+      {
+        "strategy": "巧搭",
+        "firstHour": [
+          7,
+          3
+        ],
+        "gapOnly": 4,
+        "rollingActiveMaximum": 3,
+        "sevenDays": [
+          11,
+          5
+        ]
+      }
+    ],
+    "paidOfferProgression": {
+      "dailyFive": [
+        12,
+        6
+      ],
+      "afterThreeDayAbsence": [
+        14,
+        8
+      ],
+      "ticketsActuallySpent": 12,
+      "missingHistoricalSweep": null,
+      "note": "只计已达200关且当世已杀的截面；不提高单位令价格，不从零预测首转日。"
+    },
+    "standalone": true,
+    "externalScriptCount": 0,
+    "parsedInline": 1,
+    "profiles": 18,
+    "sourceFingerprintsMatched": 13,
+    "excludedEventOnlyFromChart": 37,
+    "matchedGoalClicks": 49,
+    "differentGoalClicks": 17,
+    "decisionCards": 8,
+    "checksPassed": "结构+可执行脚本+嵌入数据独立核验；真实双端操作另见W2-F证据"
+  },
+  "limitations": [
+    "独立合成负控与文稿交叉审查，不是真人留存实验或经济部署许可。",
+    "同一研究员编制W2-C，W3对这一项用生产原函数和其它作者证据交叉复核，仍需主控独立重跑；没有两位独立真人。"
+  ]
+}

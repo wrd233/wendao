@@ -1,0 +1,606 @@
+{
+  "schemaVersion": 1,
+  "base": "14891402409462bacffde61cc5507634e59dd128",
+  "seed": 14063062,
+  "clock": 1798603200000,
+  "scope": "研究证据与离线试算桌交叉审，不代表真实游戏新增功能、用户操作速度或留存。",
+  "results": [
+    {
+      "id": "same-destination-18-cells",
+      "observed": [
+        {
+          "stage": "day1",
+          "minutes": 5,
+          "current": 5,
+          "proposal": 3,
+          "sameGoal": 5,
+          "currentScreens": 4,
+          "sameGoalScreens": 4,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "day1",
+          "minutes": 15,
+          "current": 9,
+          "proposal": 7,
+          "sameGoal": 9,
+          "currentScreens": 7,
+          "sameGoalScreens": 7,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "day1",
+          "minutes": 45,
+          "current": 9,
+          "proposal": 13,
+          "sameGoal": 9,
+          "currentScreens": 7,
+          "sameGoalScreens": 7,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "day3",
+          "minutes": 5,
+          "current": 5,
+          "proposal": 3,
+          "sameGoal": 5,
+          "currentScreens": 4,
+          "sameGoalScreens": 4,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "day3",
+          "minutes": 15,
+          "current": 12,
+          "proposal": 7,
+          "sameGoal": 11,
+          "currentScreens": 9,
+          "sameGoalScreens": 8,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "day3",
+          "minutes": 45,
+          "current": 18,
+          "proposal": 13,
+          "sameGoal": 17,
+          "currentScreens": 11,
+          "sameGoalScreens": 10,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "day7",
+          "minutes": 5,
+          "current": 9,
+          "proposal": 5,
+          "sameGoal": 8,
+          "currentScreens": 7,
+          "sameGoalScreens": 6,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "day7",
+          "minutes": 15,
+          "current": 15,
+          "proposal": 9,
+          "sameGoal": 12,
+          "currentScreens": 9,
+          "sameGoalScreens": 7,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "day7",
+          "minutes": 45,
+          "current": 33,
+          "proposal": 17,
+          "sameGoal": 29,
+          "currentScreens": 16,
+          "sameGoalScreens": 14,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "day14",
+          "minutes": 5,
+          "current": 9,
+          "proposal": 5,
+          "sameGoal": 8,
+          "currentScreens": 7,
+          "sameGoalScreens": 6,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "day14",
+          "minutes": 15,
+          "current": 19,
+          "proposal": 9,
+          "sameGoal": 15,
+          "currentScreens": 10,
+          "sameGoalScreens": 8,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "day14",
+          "minutes": 45,
+          "current": 41,
+          "proposal": 17,
+          "sameGoal": 36,
+          "currentScreens": 17,
+          "sameGoalScreens": 15,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "day30",
+          "minutes": 5,
+          "current": 10,
+          "proposal": 5,
+          "sameGoal": 9,
+          "currentScreens": 7,
+          "sameGoalScreens": 6,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "day30",
+          "minutes": 15,
+          "current": 20,
+          "proposal": 9,
+          "sameGoal": 16,
+          "currentScreens": 10,
+          "sameGoalScreens": 8,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "day30",
+          "minutes": 45,
+          "current": 50,
+          "proposal": 17,
+          "sameGoal": 44,
+          "currentScreens": 19,
+          "sameGoalScreens": 17,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "life3",
+          "minutes": 5,
+          "current": 10,
+          "proposal": 5,
+          "sameGoal": 9,
+          "currentScreens": 7,
+          "sameGoalScreens": 6,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "life3",
+          "minutes": 15,
+          "current": 20,
+          "proposal": 9,
+          "sameGoal": 16,
+          "currentScreens": 10,
+          "sameGoalScreens": 8,
+          "fullWallSeconds": null
+        },
+        {
+          "stage": "life3",
+          "minutes": 45,
+          "current": 56,
+          "proposal": 17,
+          "sameGoal": 49,
+          "currentScreens": 22,
+          "sameGoalScreens": 20,
+          "fullWallSeconds": null
+        }
+      ]
+    },
+    {
+      "id": "less-duty-not-pure-speedup",
+      "observed": {
+        "life3": {
+          "stage": "life3",
+          "minutes": 45,
+          "current": 56,
+          "proposal": 17,
+          "sameGoal": 49,
+          "currentScreens": 22,
+          "sameGoalScreens": 20,
+          "fullWallSeconds": null
+        },
+        "day1": {
+          "stage": "day1",
+          "minutes": 45,
+          "current": 9,
+          "proposal": 13,
+          "sameGoal": 9,
+          "currentScreens": 7,
+          "sameGoalScreens": 7,
+          "fullWallSeconds": null
+        }
+      }
+    },
+    {
+      "id": "8-stable-vectors-not-8-guaranteed",
+      "observed": [
+        {
+          "bars": 1,
+          "actualQuickBars": 1,
+          "paid": 2,
+          "vanilla": 4,
+          "conditionalManual": 4
+        },
+        {
+          "bars": 3,
+          "actualQuickBars": 2,
+          "paid": 2,
+          "vanilla": 4,
+          "conditionalManual": 4
+        },
+        {
+          "bars": 5,
+          "actualQuickBars": 4,
+          "paid": 2,
+          "vanilla": 4,
+          "conditionalManual": 4
+        },
+        {
+          "bars": 8,
+          "actualQuickBars": 7,
+          "paid": 2,
+          "vanilla": 4,
+          "conditionalManual": 6
+        },
+        {
+          "bars": 12,
+          "actualQuickBars": 10,
+          "paid": 2,
+          "vanilla": 6,
+          "conditionalManual": 6
+        },
+        {
+          "bars": 18,
+          "actualQuickBars": 16,
+          "paid": 2,
+          "vanilla": 6,
+          "conditionalManual": 8
+        },
+        {
+          "bars": 25,
+          "actualQuickBars": 22,
+          "paid": 2,
+          "vanilla": 8,
+          "conditionalManual": 8
+        },
+        {
+          "bars": 30,
+          "actualQuickBars": 27,
+          "paid": 2,
+          "vanilla": 8,
+          "conditionalManual": 8
+        }
+      ]
+    },
+    {
+      "id": "growth-conditional-not-shipped",
+      "observed": {
+        "singleExisting": 0.333,
+        "oldSweepTwo": 0.667,
+        "onlySingleEvidence": 0.667,
+        "tripleCandidate": 1,
+        "refuses": 0
+      }
+    },
+    {
+      "id": "zero-paid-completions",
+      "observed": {
+        "spentTickets": 2,
+        "crystals": 0,
+        "checkbox": true
+      }
+    },
+    {
+      "id": "trusted-runs-are-not-bands",
+      "observed": [
+        "duplicate-battle-key",
+        "fabricated-receipt-id",
+        "trial-not-proof",
+        "non-debited-battle",
+        "includes-first-prize",
+        "foreign-owner",
+        "different-ascension",
+        "stale-configuration",
+        "stale-economy",
+        "different-opponent",
+        "new-artifact-no-retroclaim",
+        "original-receipt-vector-not-bars",
+        "legacy-single-proof",
+        "decline",
+        "zero-denominator",
+        "no-offset"
+      ]
+    },
+    {
+      "id": "two-tickets-is-not-up-to-two",
+      "observed": [
+        {
+          "id": "one-ticket-no-partial",
+          "pass": true,
+          "observed": "只剩一令时拒绝整笔两令，不花一令、不标为已办。"
+        },
+        {
+          "id": "same-balance-changed-quote",
+          "pass": true,
+          "observed": "仍有六令但换5星钟，原预览许可不能按新报酬自动扣两令。"
+        },
+        {
+          "id": "changed-operator-no-debit",
+          "pass": true,
+          "observed": "余额和配装不变，换自己以外的主体，不代扣。"
+        },
+        {
+          "id": "changed-original-receipts-no-debit",
+          "pass": true,
+          "observed": "仍有六令但三证原元账回报已改变，即使配置不变也要重新展示报价。"
+        },
+        {
+          "id": "stale-time-no-debit",
+          "pass": true,
+          "observed": "旧时刻的许可不能跨新的审阅步骤自动扣。"
+        },
+        {
+          "id": "six-ticket-reload",
+          "pass": true,
+          "observed": "起始六令只准二次。状态与凭据共同序列化后重载同一批，仍四令、魂晶不增长。"
+        }
+      ]
+    },
+    {
+      "id": "windows-are-not-appointments",
+      "observed": [
+        {
+          "minute": 120,
+          "floor": 164,
+          "newNodes": 1,
+          "events": {
+            "常驻十连": 1,
+            "小境": 1,
+            "Lv.60": 1
+          }
+        },
+        {
+          "minute": 150,
+          "floor": 200,
+          "newNodes": 4,
+          "events": {
+            "常驻十连": 6,
+            "金丹大道": 1,
+            "升转": 2,
+            "4★": 1,
+            "小境": 3
+          }
+        },
+        {
+          "minute": 180,
+          "floor": 200,
+          "newNodes": 0,
+          "events": {
+            "斩赤炉主": 1,
+            "信物": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-wallet-distinct-ledgers",
+      "observed": {
+        "core": [
+          "spiritStones",
+          "qi",
+          "relicEssence"
+        ],
+        "token": "immortalSeekTokens",
+        "holdings": 9,
+        "rawShardLedgers": [
+          "gacha.heavenShards",
+          "starCoreShards"
+        ],
+        "separateAmounts": [
+          7,
+          13
+        ],
+        "factions": {
+          "court": 11,
+          "shadow": 7,
+          "domains": 5,
+          "rogue": 3
+        },
+        "actualOldSpend": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "return-is-not-spend-or-flip",
+      "observed": {
+        "pathCost": 2730,
+        "entry": 961,
+        "guards": 9,
+        "hitsReserve": 90,
+        "actualRealm": 2,
+        "charged": 47991,
+        "delayed": 3.1,
+        "validatedPlainWins": 0,
+        "validatedPaidWins": 0,
+        "proposedListedWins": true,
+        "noGuardCharger": null
+      }
+    },
+    {
+      "id": "one-action-fail-closed",
+      "observed": [
+        "missing",
+        "pending",
+        "wrong-enemy",
+        "unreachable-sealed",
+        "actual-midnight",
+        "identity-bound",
+        "empty-click-no-side-effects"
+      ]
+    },
+    {
+      "id": "pricing-is-not-power",
+      "observed": {
+        "additionalStones": 22433,
+        "extraWait": 318,
+        "fightGainSec": 0.275
+      }
+    },
+    {
+      "id": "starter-grant-is-not-a-spotlight",
+      "observed": {
+        "head": "gear_enhance_main",
+        "starBeforeGear": null,
+        "actualExistingGrantStones": 12,
+        "grantMarkerExists": true,
+        "secondGrant": null,
+        "starAfterOnlyPayment": null,
+        "stillHead": "gear_enhance_main",
+        "source15": [
+          {
+            "id": "core_tower_cultivation",
+            "starter": "breath"
+          },
+          {
+            "id": "gear_enhance_main",
+            "starter": "enhance"
+          },
+          {
+            "id": "star_call_altar",
+            "starter": "ten"
+          },
+          {
+            "id": "gear_form_compare",
+            "starter": "offer"
+          },
+          {
+            "id": "cave_formation",
+            "starter": "spring"
+          },
+          {
+            "id": "gear_forge_star",
+            "starter": "forge"
+          },
+          {
+            "id": "world_boss_1",
+            "starter": "raid"
+          },
+          {
+            "id": "alchemy_furnace",
+            "starter": "pill"
+          },
+          {
+            "id": "rebirth_gate_first",
+            "starter": "free"
+          },
+          {
+            "id": "nascent_clones",
+            "starter": "clone"
+          },
+          {
+            "id": "sect_founding",
+            "starter": "sect"
+          },
+          {
+            "id": "gear_thunder_inscribe",
+            "starter": "thunder"
+          },
+          {
+            "id": "pocket_cosmos_seal",
+            "starter": "seal"
+          },
+          {
+            "id": "concord_laws",
+            "starter": "law"
+          },
+          {
+            "id": "mahayana_ascension",
+            "starter": "free"
+          }
+        ]
+      }
+    },
+    {
+      "id": "direct-star-gift-exists-outside-tutorial-queue",
+      "observed": {
+        "tokens": 10,
+        "replay": null,
+        "headStillPending": "gear_enhance_main",
+        "actualGearGrantStones": 12
+      }
+    },
+    {
+      "id": "minimum-gap-alone-is-not-hourly-cap",
+      "observed": [
+        {
+          "strategy": "休闲",
+          "firstHour": [
+            7,
+            4,
+            3
+          ],
+          "rollingActivePeaks": [
+            4,
+            3
+          ],
+          "d7": [
+            11,
+            5,
+            5
+          ],
+          "source": "same production timeline, candidate invitation upper bounds"
+        },
+        {
+          "strategy": "巧搭",
+          "firstHour": [
+            7,
+            4,
+            3
+          ],
+          "rollingActivePeaks": [
+            4,
+            3
+          ],
+          "d7": [
+            11,
+            5,
+            5
+          ],
+          "source": "same production timeline, candidate invitation upper bounds"
+        }
+      ]
+    },
+    {
+      "id": "no-blanket-signoff",
+      "observed": {
+        "cards": [
+          true,
+          true
+        ],
+        "nonProduction": true
+      }
+    },
+    {
+      "id": "published-D1-protects-payment-and-lessons",
+      "observed": {
+        "impact": "10关强化在队首，抢先领请星教学备料会被拒；星台独立首礼仍可领10令。保留两条原路，不假结课、不重发。"
+      }
+    },
+    {
+      "id": "standalone-no-counterfeit-units",
+      "observed": {
+        "tickets": true,
+        "crystals": true,
+        "unopened": true,
+        "unknownTime": true,
+        "conditional": true
+      }
+    }
+  ]
+}
