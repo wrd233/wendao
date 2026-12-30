@@ -1,3 +1,5 @@
+> **[历史归档 · 只读]** 本文档为 V15 重构前的历史说明，仅供参考；V15 施工唯一真相源请见根目录 [`AGENTS.md`](AGENTS.md)、[`docs/V15_DECISION_CHARTER.md`](docs/V15_DECISION_CHARTER.md) 与 [`docs/contracts/V15_NUMERICAL_COMBAT_CONTRACT.md`](docs/contracts/V15_NUMERICAL_COMBAT_CONTRACT.md)。
+
 # 问鼎长生录
 
 V7 轮回因果 · 神器虚影 · 天命定轨
