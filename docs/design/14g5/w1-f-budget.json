@@ -1,0 +1,2624 @@
+{
+  "schema": "14g5/w1-f@1",
+  "baseline": "14891402409462bacffde61cc5507634e59dd128",
+  "hz": 120,
+  "fixture": "R10 minor3, five-star wooden sword 180, R9 own guardian, talent_sovereign 7, no history and no economy path asserted; D12/D13 placements use V13 stage eventSeed",
+  "arms": "ap2-v13, ap3-v13=unchanged production snapshots; ap3-fixed-ap2-unit=post-budget counterfactual only",
+  "rows": [
+    {
+      "stage": 565,
+      "results": [
+        {
+          "arm": "ap2-v13",
+          "setup": {
+            "stage": 565,
+            "role": "hardwall",
+            "targetDps": 124070662106189.62,
+            "pacing": 1.057265,
+            "budgetAttack": 4428053652794.054,
+            "targetEhp": 576.57044,
+            "spread": 3.133845,
+            "limit": 5.8,
+            "inferredUnit": 29.623748,
+            "effective": {
+              "id": "wu_yong",
+              "rank": 9,
+              "gu": 20,
+              "ap": 2,
+              "engr": 0
+            },
+            "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+          },
+          "status": "win",
+          "ticks": 600,
+          "enemyHp": 0,
+          "playerHp": 422.8218,
+          "firstVortex": 309,
+          "birthWithoutWarning": [
+            309,
+            529
+          ],
+          "casts": [
+            309,
+            529
+          ],
+          "firstRadius": 2.6,
+          "peakTargetsInsideRadius": 1,
+          "firstVortexDamage": 330,
+          "distinctVortexDamaged": [
+            1
+          ],
+          "vortexDamage": 122463785798126.3,
+          "actualShifts": [],
+          "logCount": 51,
+          "logSha256": "fdb0b6a5f714f3fa71323df90abc2956a81a63aaca76dbf3bed16e1d7e74b679"
+        },
+        {
+          "arm": "ap3-v13",
+          "setup": {
+            "stage": 565,
+            "role": "hardwall",
+            "targetDps": 124685684927820.98,
+            "pacing": 1.057265,
+            "budgetAttack": 4290514922768.667,
+            "targetEhp": 576.57044,
+            "spread": 3.14938,
+            "limit": 5.8,
+            "inferredUnit": 30.724934,
+            "effective": {
+              "id": "wu_yong",
+              "rank": 9,
+              "gu": 20,
+              "ap": 3,
+              "engr": 0
+            },
+            "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+          },
+          "status": "win",
+          "ticks": 600,
+          "enemyHp": 0,
+          "playerHp": 422.8218,
+          "firstVortex": 309,
+          "birthWithoutWarning": [
+            309,
+            529
+          ],
+          "casts": [
+            309,
+            529
+          ],
+          "firstRadius": 3.5,
+          "peakTargetsInsideRadius": 1,
+          "firstVortexDamage": 330,
+          "distinctVortexDamaged": [
+            1
+          ],
+          "vortexDamage": 122213639366771.9,
+          "actualShifts": [],
+          "logCount": 51,
+          "logSha256": "952d883139e5f64e65cb2d2a7707c7f616c18c7755d31f7c6192b151446d7894"
+        },
+        {
+          "arm": "ap3-fixed-ap2-unit",
+          "setup": {
+            "stage": 565,
+            "role": "hardwall",
+            "targetDps": 124685684927820.98,
+            "pacing": 1.057265,
+            "budgetAttack": 4450003677124.1045,
+            "targetEhp": 576.57044,
+            "spread": 3.14938,
+            "limit": 5.8,
+            "inferredUnit": 29.623748,
+            "effective": {
+              "id": "wu_yong",
+              "rank": 9,
+              "gu": 20,
+              "ap": 3,
+              "engr": 0
+            },
+            "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+          },
+          "status": "win",
+          "ticks": 573,
+          "enemyHp": 0,
+          "playerHp": 422.8218,
+          "firstVortex": 309,
+          "birthWithoutWarning": [
+            309,
+            529
+          ],
+          "casts": [
+            309,
+            529
+          ],
+          "firstRadius": 3.5,
+          "peakTargetsInsideRadius": 1,
+          "firstVortexDamage": 330,
+          "distinctVortexDamaged": [
+            1
+          ],
+          "vortexDamage": 113302551971180.7,
+          "actualShifts": [],
+          "logCount": 49,
+          "logSha256": "2db35b3bb3e2526d45591b661baa3e1a428574252037289b6e8745d9c35751d1"
+        }
+      ]
+    },
+    {
+      "stage": 580,
+      "results": [
+        {
+          "arm": "ap2-v13",
+          "setup": {
+            "stage": 580,
+            "role": "hardwall",
+            "targetDps": 124070662106189.62,
+            "pacing": 1.057265,
+            "budgetAttack": 4428053652794.054,
+            "targetEhp": 576.57044,
+            "spread": 3.133845,
+            "limit": 5.8,
+            "inferredUnit": 29.623748,
+            "effective": {
+              "id": "wu_yong",
+              "rank": 9,
+              "gu": 20,
+              "ap": 2,
+              "engr": 0
+            },
+            "opponent": "d321ba78a81ab37352b6274d1c2dbe1c50dd73b6c6f0d4bca2885546d373de1a"
+          },
+          "status": "win",
+          "ticks": 990,
+          "enemyHp": 0,
+          "playerHp": 422.8218,
+          "firstVortex": 309,
+          "birthWithoutWarning": [
+            309,
+            529,
+            837
+          ],
+          "casts": [
+            309,
+            529,
+            837
+          ],
+          "firstRadius": 2.6,
+          "peakTargetsInsideRadius": 1,
+          "firstVortexDamage": 330,
+          "distinctVortexDamaged": [
+            1
+          ],
+          "vortexDamage": 357634350886682.44,
+          "actualShifts": [],
+          "logCount": 96,
+          "logSha256": "25cc29a82f2ce54ad5932b7e0dcfd70dc1e37c6d21709174db451f21373b4cc8"
+        },
+        {
+          "arm": "ap3-v13",
+          "setup": {
+            "stage": 580,
+            "role": "hardwall",
+            "targetDps": 124685684927820.98,
+            "pacing": 1.057265,
+            "budgetAttack": 4290514922768.667,
+            "targetEhp": 576.57044,
+            "spread": 3.14938,
+            "limit": 5.8,
+            "inferredUnit": 30.724934,
+            "effective": {
+              "id": "wu_yong",
+              "rank": 9,
+              "gu": 20,
+              "ap": 3,
+              "engr": 0
+            },
+            "opponent": "d321ba78a81ab37352b6274d1c2dbe1c50dd73b6c6f0d4bca2885546d373de1a"
+          },
+          "status": "win",
+          "ticks": 990,
+          "enemyHp": 0,
+          "playerHp": 422.8218,
+          "firstVortex": 309,
+          "birthWithoutWarning": [
+            309,
+            529,
+            837
+          ],
+          "casts": [
+            309,
+            529,
+            837
+          ],
+          "firstRadius": 3.5,
+          "peakTargetsInsideRadius": 1,
+          "firstVortexDamage": 330,
+          "distinctVortexDamaged": [
+            1
+          ],
+          "vortexDamage": 357113980935487.06,
+          "actualShifts": [],
+          "logCount": 96,
+          "logSha256": "e9b515c1f007e93b7d068fab5604d24c432aaa79b21d8b735850020f27925bd8"
+        },
+        {
+          "arm": "ap3-fixed-ap2-unit",
+          "setup": {
+            "stage": 580,
+            "role": "hardwall",
+            "targetDps": 124685684927820.98,
+            "pacing": 1.057265,
+            "budgetAttack": 4450003677124.1045,
+            "targetEhp": 576.57044,
+            "spread": 3.14938,
+            "limit": 5.8,
+            "inferredUnit": 29.623748,
+            "effective": {
+              "id": "wu_yong",
+              "rank": 9,
+              "gu": 20,
+              "ap": 3,
+              "engr": 0
+            },
+            "opponent": "d321ba78a81ab37352b6274d1c2dbe1c50dd73b6c6f0d4bca2885546d373de1a"
+          },
+          "status": "win",
+          "ticks": 969,
+          "enemyHp": 0,
+          "playerHp": 422.8218,
+          "firstVortex": 309,
+          "birthWithoutWarning": [
+            309,
+            529,
+            837
+          ],
+          "casts": [
+            309,
+            529,
+            837
+          ],
+          "firstRadius": 3.5,
+          "peakTargetsInsideRadius": 1,
+          "firstVortexDamage": 330,
+          "distinctVortexDamaged": [
+            1
+          ],
+          "vortexDamage": 362735654339709.1,
+          "actualShifts": [],
+          "logCount": 94,
+          "logSha256": "cb3f0d993301730ee12db65b609ca090e87f0cd00dc475dfd5a5db312e0ec98a"
+        }
+      ]
+    },
+    {
+      "stage": 595,
+      "results": [
+        {
+          "arm": "ap2-v13",
+          "setup": {
+            "stage": 595,
+            "role": "hardwall",
+            "targetDps": 124070662106189.62,
+            "pacing": 1.057265,
+            "budgetAttack": 4428053652794.054,
+            "targetEhp": 576.57044,
+            "spread": 3.133845,
+            "limit": 5.8,
+            "inferredUnit": 29.623748,
+            "effective": {
+              "id": "wu_yong",
+              "rank": 9,
+              "gu": 20,
+              "ap": 2,
+              "engr": 0
+            },
+            "opponent": "545223ba160cc974bdac9d1371ad897d97b4c1c6dfccb53112e03c3279bbcda7"
+          },
+          "status": "win",
+          "ticks": 1186,
+          "enemyHp": 0,
+          "playerHp": 422.8218,
+          "firstVortex": 309,
+          "birthWithoutWarning": [
+            309,
+            529,
+            837,
+            1145
+          ],
+          "casts": [
+            309,
+            529,
+            837,
+            1145
+          ],
+          "firstRadius": 2.6,
+          "peakTargetsInsideRadius": 1,
+          "firstVortexDamage": 330,
+          "distinctVortexDamaged": [
+            1
+          ],
+          "vortexDamage": 504466947064897.06,
+          "actualShifts": [],
+          "logCount": 111,
+          "logSha256": "72fbd8d693cb40bea95829e5a093c0d92bb107d3c616511a3d635258ed3b1589"
+        },
+        {
+          "arm": "ap3-v13",
+          "setup": {
+            "stage": 595,
+            "role": "hardwall",
+            "targetDps": 124685684927820.98,
+            "pacing": 1.057265,
+            "budgetAttack": 4290514922768.667,
+            "targetEhp": 576.57044,
+            "spread": 3.14938,
+            "limit": 5.8,
+            "inferredUnit": 30.724934,
+            "effective": {
+              "id": "wu_yong",
+              "rank": 9,
+              "gu": 20,
+              "ap": 3,
+              "engr": 0
+            },
+            "opponent": "545223ba160cc974bdac9d1371ad897d97b4c1c6dfccb53112e03c3279bbcda7"
+          },
+          "status": "win",
+          "ticks": 1170,
+          "enemyHp": 0,
+          "playerHp": 422.8218,
+          "firstVortex": 309,
+          "birthWithoutWarning": [
+            309,
+            529,
+            837,
+            1145
+          ],
+          "casts": [
+            309,
+            529,
+            837,
+            1145
+          ],
+          "firstRadius": 3.5,
+          "peakTargetsInsideRadius": 1,
+          "firstVortexDamage": 330,
+          "distinctVortexDamaged": [
+            1
+          ],
+          "vortexDamage": 505925898791217.8,
+          "actualShifts": [],
+          "logCount": 110,
+          "logSha256": "f63f6cd4a0ac1b4ba4a6eb879ab8b49ebc17eac0cb3edb9b7ce4e13c56d0c050"
+        },
+        {
+          "arm": "ap3-fixed-ap2-unit",
+          "setup": {
+            "stage": 595,
+            "role": "hardwall",
+            "targetDps": 124685684927820.98,
+            "pacing": 1.057265,
+            "budgetAttack": 4450003677124.1045,
+            "targetEhp": 576.57044,
+            "spread": 3.14938,
+            "limit": 5.8,
+            "inferredUnit": 29.623748,
+            "effective": {
+              "id": "wu_yong",
+              "rank": 9,
+              "gu": 20,
+              "ap": 3,
+              "engr": 0
+            },
+            "opponent": "545223ba160cc974bdac9d1371ad897d97b4c1c6dfccb53112e03c3279bbcda7"
+          },
+          "status": "win",
+          "ticks": 1145,
+          "enemyHp": 0,
+          "playerHp": 422.8218,
+          "firstVortex": 309,
+          "birthWithoutWarning": [
+            309,
+            529,
+            837,
+            1145
+          ],
+          "casts": [
+            309,
+            529,
+            837,
+            1145
+          ],
+          "firstRadius": 3.5,
+          "peakTargetsInsideRadius": 1,
+          "firstVortexDamage": 330,
+          "distinctVortexDamaged": [
+            1
+          ],
+          "vortexDamage": 489127085843284.6,
+          "actualShifts": [],
+          "logCount": 108,
+          "logSha256": "d446605626e0e198668cd2c55c5ce164a383f347a2ac003a55ea63957cc8ea03"
+        }
+      ]
+    },
+    {
+      "stage": 600,
+      "results": [
+        {
+          "arm": "ap2-v13",
+          "setup": {
+            "stage": 600,
+            "role": "domain_boss",
+            "targetDps": 124070662106189.62,
+            "pacing": 2.180315,
+            "budgetAttack": 8011624377744.869,
+            "targetEhp": 576.57044,
+            "spread": 3.133845,
+            "limit": 5.8,
+            "inferredUnit": 33.765075,
+            "effective": {
+              "id": "wu_yong",
+              "rank": 9,
+              "gu": 20,
+              "ap": 2,
+              "engr": 0
+            },
+            "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+          },
+          "status": "win",
+          "ticks": 1290,
+          "enemyHp": 0,
+          "playerHp": 415.2338,
+          "firstVortex": 309,
+          "birthWithoutWarning": [
+            309,
+            529,
+            780,
+            1290
+          ],
+          "casts": [
+            309,
+            529,
+            780,
+            1057,
+            1290
+          ],
+          "firstRadius": 2.6,
+          "peakTargetsInsideRadius": 5,
+          "firstVortexDamage": 330,
+          "distinctVortexDamaged": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "vortexDamage": 1332946968039404,
+          "actualShifts": [],
+          "logCount": 155,
+          "logSha256": "cd40ae51fe8c796eba8f3c041e76197aff029608fa2a13ba07e9fb91d8efcb45"
+        },
+        {
+          "arm": "ap3-v13",
+          "setup": {
+            "stage": 600,
+            "role": "domain_boss",
+            "targetDps": 124685684927820.98,
+            "pacing": 2.180315,
+            "budgetAttack": 7764051546226.88,
+            "targetEhp": 576.57044,
+            "spread": 3.14938,
+            "limit": 5.8,
+            "inferredUnit": 35.014456,
+            "effective": {
+              "id": "wu_yong",
+              "rank": 9,
+              "gu": 20,
+              "ap": 3,
+              "engr": 0
+            },
+            "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+          },
+          "status": "win",
+          "ticks": 1290,
+          "enemyHp": 0,
+          "playerHp": 415.2338,
+          "firstVortex": 309,
+          "birthWithoutWarning": [
+            309,
+            529,
+            780,
+            1290
+          ],
+          "casts": [
+            309,
+            529,
+            780,
+            1057,
+            1290
+          ],
+          "firstRadius": 3.5,
+          "peakTargetsInsideRadius": 5,
+          "firstVortexDamage": 330,
+          "distinctVortexDamaged": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "vortexDamage": 1337879332091781.2,
+          "actualShifts": [],
+          "logCount": 154,
+          "logSha256": "58455da5ace315d79889fa19791c89a0c9ead53bf736a62b85b14deaa4626379"
+        },
+        {
+          "arm": "ap3-fixed-ap2-unit",
+          "setup": {
+            "stage": 600,
+            "role": "domain_boss",
+            "targetDps": 124685684927820.98,
+            "pacing": 2.180315,
+            "budgetAttack": 8051338293565.1455,
+            "targetEhp": 576.57044,
+            "spread": 3.14938,
+            "limit": 5.8,
+            "inferredUnit": 33.765075,
+            "effective": {
+              "id": "wu_yong",
+              "rank": 9,
+              "gu": 20,
+              "ap": 3,
+              "engr": 0
+            },
+            "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+          },
+          "status": "win",
+          "ticks": 1230,
+          "enemyHp": 0,
+          "playerHp": 405.6769,
+          "firstVortex": 309,
+          "birthWithoutWarning": [
+            309,
+            529,
+            780
+          ],
+          "casts": [
+            309,
+            529,
+            780,
+            1057
+          ],
+          "firstRadius": 3.5,
+          "peakTargetsInsideRadius": 5,
+          "firstVortexDamage": 330,
+          "distinctVortexDamaged": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "vortexDamage": 1285973992664280.2,
+          "actualShifts": [],
+          "logCount": 150,
+          "logSha256": "a51730970908485702955d5cdcb58b2631b37c35b83597e771702ce4a96aad51"
+        }
+      ]
+    },
+    {
+      "stage": 601,
+      "results": [
+        {
+          "arm": "ap2-v13",
+          "setup": {
+            "stage": 601,
+            "role": "blitz",
+            "targetDps": 119208579979539.72,
+            "pacing": 2.653529,
+            "budgetAttack": 1633972340302.2207,
+            "targetEhp": 576.57044,
+            "spread": 3.011036,
+            "limit": 5.8,
+            "inferredUnit": 193.591687,
+            "effective": {
+              "id": "wu_yong",
+              "rank": 9,
+              "gu": 20,
+              "ap": 2,
+              "engr": 0
+            },
+            "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+          },
+          "status": "win",
+          "ticks": 908,
+          "enemyHp": 0,
+          "playerHp": 449.734674,
+          "firstVortex": 324,
+          "birthWithoutWarning": [
+            324,
+            527,
+            711
+          ],
+          "casts": [
+            324,
+            527,
+            711
+          ],
+          "firstRadius": 2.6,
+          "peakTargetsInsideRadius": 9,
+          "firstVortexDamage": 330,
+          "distinctVortexDamaged": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            19,
+            21,
+            22,
+            24,
+            25
+          ],
+          "vortexDamage": 235000789946948.06,
+          "actualShifts": [],
+          "logCount": 152,
+          "logSha256": "6e4a9dbd6f24fdf28ae7c65ccd682a9933c27b5230a0cff23ac45bf20e3b1862"
+        },
+        {
+          "arm": "ap3-v13",
+          "setup": {
+            "stage": 601,
+            "role": "blitz",
+            "targetDps": 120166347113820.84,
+            "pacing": 2.653529,
+            "budgetAttack": 978724438329.2509,
+            "targetEhp": 576.57044,
+            "spread": 3.035228,
+            "limit": 5.8,
+            "inferredUnit": 325.796428,
+            "effective": {
+              "id": "wu_yong",
+              "rank": 9,
+              "gu": 20,
+              "ap": 3,
+              "engr": 0
+            },
+            "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+          },
+          "status": "win",
+          "ticks": 1164,
+          "enemyHp": 0,
+          "playerHp": 449.734674,
+          "firstVortex": 316,
+          "birthWithoutWarning": [
+            690,
+            948
+          ],
+          "casts": [
+            316,
+            491,
+            690,
+            948
+          ],
+          "firstRadius": 3.5,
+          "peakTargetsInsideRadius": 11,
+          "firstVortexDamage": 330,
+          "distinctVortexDamaged": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "vortexDamage": 292247068094844.9,
+          "actualShifts": [],
+          "logCount": 224,
+          "logSha256": "f0b30082c7fffe98033a6887c8cd229847b9a989a77e0c924d54a656d0836f3b"
+        },
+        {
+          "arm": "ap3-fixed-ap2-unit",
+          "setup": {
+            "stage": 601,
+            "role": "blitz",
+            "targetDps": 120166347113820.84,
+            "pacing": 2.653529,
+            "budgetAttack": 1647100296411.8772,
+            "targetEhp": 576.57044,
+            "spread": 3.035228,
+            "limit": 5.8,
+            "inferredUnit": 193.591687,
+            "effective": {
+              "id": "wu_yong",
+              "rank": 9,
+              "gu": 20,
+              "ap": 3,
+              "engr": 0
+            },
+            "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+          },
+          "status": "win",
+          "ticks": 840,
+          "enemyHp": 0,
+          "playerHp": 449.734674,
+          "firstVortex": 324,
+          "birthWithoutWarning": [
+            324,
+            537,
+            690
+          ],
+          "casts": [
+            324,
+            537,
+            690
+          ],
+          "firstRadius": 3.5,
+          "peakTargetsInsideRadius": 10,
+          "firstVortexDamage": 330,
+          "distinctVortexDamaged": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "vortexDamage": 289856721988840.25,
+          "actualShifts": [],
+          "logCount": 153,
+          "logSha256": "2ef3085bcbe93eb7de58b8a5191daa2f1aa4cc8667072fdf551a9760d714a340"
+        }
+      ]
+    }
+  ],
+  "heldPairs": [
+    {
+      "floor": 565,
+      "level": 0,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "lose",
+          "ticks": 5292,
+          "hpLeft": 0,
+          "enemyLeft": 413593985129756.3,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "7af79b47100e46352c5edb1f81e42621ad0ece3f2532f06eb1eebc42a6a5ad9e",
+          "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+        },
+        {
+          "ap": 3,
+          "status": "lose",
+          "ticks": 5292,
+          "hpLeft": 0,
+          "enemyLeft": 413476897259329.6,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "873f884001b4c9733d0206a6e1c746900b14bc181afe4f6f64ea2b207c99ad64",
+          "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+        }
+      ]
+    },
+    {
+      "floor": 565,
+      "level": 30,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "lose",
+          "ticks": 5292,
+          "hpLeft": 0,
+          "enemyLeft": 218464085029145.3,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "92c9d94abb869f033a9941d29f63a2afdae3d846a80cf0aa9c68a3a03c8d5086",
+          "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+        },
+        {
+          "ap": 3,
+          "status": "lose",
+          "ticks": 5292,
+          "hpLeft": 0,
+          "enemyLeft": 217757357162430.28,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "c23d7b5b04f411b8acba8f192ac765c05b3b5db7f780bf341fa9f0589793fa5e",
+          "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+        }
+      ]
+    },
+    {
+      "floor": 565,
+      "level": 60,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 3840,
+          "hpLeft": 182.3887,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "227eaf2152f38d5db001ff1225a3fe2fada7610ea7e261a9b9a3aaa78c9c94ea",
+          "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 3829,
+          "hpLeft": 182.3887,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "f0115f7851775975a1b71fff46cd555fd38e53f3b530ab2f9f261482ed00cf25",
+          "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+        }
+      ]
+    },
+    {
+      "floor": 565,
+      "level": 90,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 1629,
+          "hpLeft": 341.6872,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "3feaeb7180bb6ee86ffde859134ec50a3b97d2430ece7af7f52efe60bdd46c09",
+          "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 1629,
+          "hpLeft": 341.6872,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "a8891130660f53c0565e613cc2772dda8e62cf8d1edbeaad8d6d3a54e9e914e2",
+          "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+        }
+      ]
+    },
+    {
+      "floor": 565,
+      "level": 120,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 1110,
+          "hpLeft": 422.8218,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "02a744dc4a6f26003921e1ca12c9ee26181aea53934731cc3adc1d4b74e99c01",
+          "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 1110,
+          "hpLeft": 422.8218,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "9cf7db4005dd5e3cdd73299be5749f1ff0271a24880aa3f5cec75b6059c26a00",
+          "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+        }
+      ]
+    },
+    {
+      "floor": 565,
+      "level": 150,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 837,
+          "hpLeft": 422.8218,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "b628940214a1371621fd6433b8290174d955039162d5087329a758618032f792",
+          "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 837,
+          "hpLeft": 422.8218,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "42219a1e2625ed23a9fdbc4b6adecae8b45bf43d7532a63baf88acdf53407b39",
+          "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+        }
+      ]
+    },
+    {
+      "floor": 565,
+      "level": 180,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 600,
+          "hpLeft": 422.8218,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "fdb0b6a5f714f3fa71323df90abc2956a81a63aaca76dbf3bed16e1d7e74b679",
+          "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 600,
+          "hpLeft": 422.8218,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "952d883139e5f64e65cb2d2a7707c7f616c18c7755d31f7c6192b151446d7894",
+          "opponent": "14020296d8d4ad0a85cd21b6ea3a5e1edf831357e66763a3351144c6758c1b09"
+        }
+      ]
+    },
+    {
+      "floor": 600,
+      "level": 0,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "timeout",
+          "ticks": 7200,
+          "hpLeft": 128.2516,
+          "enemyLeft": 2647176804976600.5,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "bde584592032807c5a5082a3d7d7b0bf15954bb24ae13e69b99893ef1f5045f0",
+          "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+        },
+        {
+          "ap": 3,
+          "status": "timeout",
+          "ticks": 7200,
+          "hpLeft": 128.2516,
+          "enemyLeft": 2646800747961731,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "076765d16e2709cd3038c046ae370e120309fdfca68a1afbe75b10511a7b3687",
+          "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+        }
+      ]
+    },
+    {
+      "floor": 600,
+      "level": 30,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "timeout",
+          "ticks": 7200,
+          "hpLeft": 128.2516,
+          "enemyLeft": 2076531048032691.8,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "656b47ecb57b964356f3e07317ecc61c128d5cb4e13055212da6999f8dc5fc91",
+          "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+        },
+        {
+          "ap": 3,
+          "status": "timeout",
+          "ticks": 7200,
+          "hpLeft": 128.2516,
+          "enemyLeft": 2074306360437712,
+          "firstVortex": 309,
+          "vortexTargets": 1,
+          "hitSha256": "2db376c4df4020cfb16137cd457d06185aebf6925dde5656ba733d4fc2a7838e",
+          "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+        }
+      ]
+    },
+    {
+      "floor": 600,
+      "level": 60,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "lose",
+          "ticks": 6807,
+          "hpLeft": 0,
+          "enemyLeft": 742081437770249.5,
+          "firstVortex": 309,
+          "vortexTargets": 12,
+          "hitSha256": "6f2a9f3767e47f03b69ba43fd9874e9e4c17f28562cee8a299e5f01a5113de66",
+          "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+        },
+        {
+          "ap": 3,
+          "status": "lose",
+          "ticks": 6067,
+          "hpLeft": 0,
+          "enemyLeft": 1094575958802291.9,
+          "firstVortex": 309,
+          "vortexTargets": 12,
+          "hitSha256": "20d40cb97f1335695bfc9f08f2ec95fb5e8e0de9fc84e05cd95ca30c5131fad4",
+          "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+        }
+      ]
+    },
+    {
+      "floor": 600,
+      "level": 90,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 4380,
+          "hpLeft": 221.7842,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 16,
+          "hitSha256": "e18296224521fff986f7e57ebe6adfb0ecbff1dcbcf6947057bf567de93c5677",
+          "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 4290,
+          "hpLeft": 197.287,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 10,
+          "hitSha256": "f2fc124782e0b97b9b76ae931d5b044443ae679dfc06295ea129c7df8d66650d",
+          "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+        }
+      ]
+    },
+    {
+      "floor": 600,
+      "level": 120,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 2830,
+          "hpLeft": 334.5571,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 10,
+          "hitSha256": "5a88a0e6336f98d0c289447f08c9ae5ded189760c6e5d8cdb0b486f76d2a9b0f",
+          "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 2861,
+          "hpLeft": 256.6702,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 9,
+          "hitSha256": "c457c3d81a002c2f657cae60a5174e20af67e791f14162277b9d9cac2cff1c0a",
+          "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+        }
+      ]
+    },
+    {
+      "floor": 600,
+      "level": 150,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 1800,
+          "hpLeft": 419.1814,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 6,
+          "hitSha256": "a7d1dd0820d74c0cefd5dcc04b180fd8180712a8cccd596d0e9655020b486ac9",
+          "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 1768,
+          "hpLeft": 419.1814,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 6,
+          "hitSha256": "02d38dfbb55007b5c78fd0e6c2783021919ed4ea7470eb17d7e74a92f3580e2a",
+          "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+        }
+      ]
+    },
+    {
+      "floor": 600,
+      "level": 180,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 1290,
+          "hpLeft": 415.2338,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 5,
+          "hitSha256": "cd40ae51fe8c796eba8f3c041e76197aff029608fa2a13ba07e9fb91d8efcb45",
+          "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 1290,
+          "hpLeft": 415.2338,
+          "enemyLeft": 0,
+          "firstVortex": 309,
+          "vortexTargets": 5,
+          "hitSha256": "58455da5ace315d79889fa19791c89a0c9ead53bf736a62b85b14deaa4626379",
+          "opponent": "975353eb1c28e2ecbf1b04d64f9f5b710616fe4ee3a8d32e3d99e5dc7215248c"
+        }
+      ]
+    },
+    {
+      "floor": 601,
+      "level": 0,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "timeout",
+          "ticks": 3600,
+          "hpLeft": 449.734674,
+          "enemyLeft": 131766379801138.9,
+          "firstVortex": 316,
+          "vortexTargets": 24,
+          "hitSha256": "a4ab4e5e524d296adc1b539eae0e841e5af3d6402b53d2e5ff4c762c994203d7",
+          "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+        },
+        {
+          "ap": 3,
+          "status": "timeout",
+          "ticks": 3600,
+          "hpLeft": 449.734674,
+          "enemyLeft": 81629483451194.84,
+          "firstVortex": 316,
+          "vortexTargets": 25,
+          "hitSha256": "65949b816089290b5ca500dc8921dc677c0c903340efa2bb3053b2fe3e1a87d8",
+          "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+        }
+      ]
+    },
+    {
+      "floor": 601,
+      "level": 30,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "timeout",
+          "ticks": 3600,
+          "hpLeft": 415.7381,
+          "enemyLeft": 49738888222626.36,
+          "firstVortex": 316,
+          "vortexTargets": 24,
+          "hitSha256": "5723fcb55668fea836ea6f53bdd2d49ceaa79ed925f86178b96b9310acfae47f",
+          "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+        },
+        {
+          "ap": 3,
+          "status": "timeout",
+          "ticks": 3600,
+          "hpLeft": 438.4025,
+          "enemyLeft": 20647000442873.49,
+          "firstVortex": 316,
+          "vortexTargets": 25,
+          "hitSha256": "344a72225e2c5cd2678fd6e722fdb0d4b3e5ea20636a3cdbaf40ddfd703de42e",
+          "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+        }
+      ]
+    },
+    {
+      "floor": 601,
+      "level": 60,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 2400,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 316,
+          "vortexTargets": 25,
+          "hitSha256": "60cbd4388a813a80594c791d1e42859fa023d81c9f2b278a770c324abdd8aa73",
+          "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 2755,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 316,
+          "vortexTargets": 25,
+          "hitSha256": "cf3cd4013179148b92753602705c8a20f0824a6b72affbe81408f73b34a2ea51",
+          "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+        }
+      ]
+    },
+    {
+      "floor": 601,
+      "level": 90,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 1620,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 316,
+          "vortexTargets": 25,
+          "hitSha256": "c9a67a9936eb8b370434ac9e68e7f283d1923957a0e8782019ff8e88c6ff7289",
+          "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 1240,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 316,
+          "vortexTargets": 25,
+          "hitSha256": "c1d86dd074fa97de2bc556b707996d6d6534f0b85ce28e854aac3f3bd2d419ee",
+          "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+        }
+      ]
+    },
+    {
+      "floor": 601,
+      "level": 120,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 1724,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 316,
+          "vortexTargets": 24,
+          "hitSha256": "ca1b9be3d77b93fa06bce57671e50dbdd682c511019625b87b440a9bb631ef2f",
+          "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 1830,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 316,
+          "vortexTargets": 25,
+          "hitSha256": "4af56e9e31e033a9e9d5ad983e920dcad3b5542b3f8be683f20876134c8bf55b",
+          "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+        }
+      ]
+    },
+    {
+      "floor": 601,
+      "level": 150,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 1200,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 316,
+          "vortexTargets": 24,
+          "hitSha256": "160d9be360b5c594b17be4e06b84ab88678a4f0a7e829022f2de84c6ec574db7",
+          "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 1334,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 316,
+          "vortexTargets": 25,
+          "hitSha256": "6244f75e02ac604c7073e17c441dfe18149a11ed15496ed477789cba46b28cb9",
+          "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+        }
+      ]
+    },
+    {
+      "floor": 601,
+      "level": 180,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 908,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 324,
+          "vortexTargets": 20,
+          "hitSha256": "6e4a9dbd6f24fdf28ae7c65ccd682a9933c27b5230a0cff23ac45bf20e3b1862",
+          "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 1164,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 316,
+          "vortexTargets": 24,
+          "hitSha256": "f0b30082c7fffe98033a6887c8cd229847b9a989a77e0c924d54a656d0836f3b",
+          "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435"
+        }
+      ]
+    },
+    {
+      "floor": 606,
+      "level": 0,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "timeout",
+          "ticks": 3600,
+          "hpLeft": 438.4025,
+          "enemyLeft": 489319909417705.06,
+          "firstVortex": 290,
+          "vortexTargets": 29,
+          "hitSha256": "01efdd3ac02891f5cd99b161fbb55a2815799da7fbf3ee74fee572a87c5c3fdb",
+          "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106"
+        },
+        {
+          "ap": 3,
+          "status": "timeout",
+          "ticks": 3600,
+          "hpLeft": 449.734674,
+          "enemyLeft": 55855324944717.125,
+          "firstVortex": 290,
+          "vortexTargets": 29,
+          "hitSha256": "83cc4e96969cadb3062e4352aa2a0c38f0de9fe941ad7eab927d6dc8d2040715",
+          "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106"
+        }
+      ]
+    },
+    {
+      "floor": 606,
+      "level": 30,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 3222,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 290,
+          "vortexTargets": 29,
+          "hitSha256": "0956b0bf4e06fca99ad8f81d327dc7a11726b8bfd0762db0757bc84a9836934e",
+          "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106"
+        },
+        {
+          "ap": 3,
+          "status": "timeout",
+          "ticks": 3600,
+          "hpLeft": 342.4317,
+          "enemyLeft": 23538544918645.59,
+          "firstVortex": 290,
+          "vortexTargets": 29,
+          "hitSha256": "f2040d625fc8c3b6eac02973411f9379e8c9cb742b8c77799d2751b715588e2a",
+          "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106"
+        }
+      ]
+    },
+    {
+      "floor": 606,
+      "level": 60,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 1742,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 290,
+          "vortexTargets": 26,
+          "hitSha256": "8f42bfd95389758a679eb3dccc7249c0cf03b2e84cd0c0dad54e89f779c44c0f",
+          "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 1950,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 290,
+          "vortexTargets": 29,
+          "hitSha256": "c2ccd777741b7f0387d9470556ff1a0bee2cf43af6b6df689b0fb29345c2f499",
+          "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106"
+        }
+      ]
+    },
+    {
+      "floor": 606,
+      "level": 90,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 1590,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 290,
+          "vortexTargets": 27,
+          "hitSha256": "04a73588c3081541cdb2943d5d68118d37f97c374feff854478d26ffa52362a2",
+          "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 1768,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 290,
+          "vortexTargets": 28,
+          "hitSha256": "d851e4494ab3b0d142decc1fb22ec371515f8ae5fbc8ffa87cab06a1f7b2665d",
+          "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106"
+        }
+      ]
+    },
+    {
+      "floor": 606,
+      "level": 120,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 1320,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 288,
+          "vortexTargets": 21,
+          "hitSha256": "ff55db7c4fe8887fd66a2d70167bd7b2b35b701c4177cbb685a5eb3ffbc27c67",
+          "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 1380,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 290,
+          "vortexTargets": 28,
+          "hitSha256": "ccaccb799d8af79fde78cec6b8a5d57d002f72f8ccce1d868549c2f6797bc9f3",
+          "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106"
+        }
+      ]
+    },
+    {
+      "floor": 606,
+      "level": 150,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 1144,
+          "hpLeft": 433.0893,
+          "enemyLeft": 0,
+          "firstVortex": 276,
+          "vortexTargets": 20,
+          "hitSha256": "8d0334e6f4f9926869e40c4a616aa7ea2b6c0926774812c36e57320f06393098",
+          "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 1258,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 288,
+          "vortexTargets": 25,
+          "hitSha256": "61179315610f8e2752c1efc34d18a5827e75b2f936a259f0256e4ce1b9c69324",
+          "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106"
+        }
+      ]
+    },
+    {
+      "floor": 606,
+      "level": 180,
+      "arms": [
+        {
+          "ap": 2,
+          "status": "win",
+          "ticks": 1186,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 290,
+          "vortexTargets": 14,
+          "hitSha256": "46c3109c486e38ffc71343accdbaabcd9d706bfca0f7a8123eaca8627c1abf59",
+          "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106"
+        },
+        {
+          "ap": 3,
+          "status": "win",
+          "ticks": 1097,
+          "hpLeft": 449.734674,
+          "enemyLeft": 0,
+          "firstVortex": 276,
+          "vortexTargets": 25,
+          "hitSha256": "afd1ad2ae629c59b1160bee71836b0193735accbb8a7e026c904f8ecfb5229b2",
+          "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106"
+        }
+      ]
+    }
+  ],
+  "tapePanel": [
+    {
+      "floor": 601,
+      "level": 30,
+      "ap": 2,
+      "setupFingerprint": "edurug",
+      "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435",
+      "arms": [
+        {
+          "tape": [],
+          "accepted": [],
+          "status": "timeout",
+          "ticks": 3600,
+          "enemyLeft": 49738888222626.36,
+          "aliveHp": 415.7381,
+          "firstVortex": 316,
+          "vortexTargets": 24,
+          "logSha256": "5723fcb55668fea836ea6f53bdd2d49ceaa79ed925f86178b96b9310acfae47f"
+        },
+        {
+          "tape": [
+            240,
+            1680,
+            3120
+          ],
+          "accepted": [
+            240,
+            1680,
+            3120
+          ],
+          "status": "timeout",
+          "ticks": 3600,
+          "enemyLeft": 28443452955849.848,
+          "aliveHp": 365.4514,
+          "firstVortex": 240,
+          "vortexTargets": 25,
+          "logSha256": "2b5e6ddb672bf4b2176d3ed02204529975377c3d2c49fda1d6158559c8889572"
+        }
+      ]
+    },
+    {
+      "floor": 601,
+      "level": 30,
+      "ap": 3,
+      "setupFingerprint": "1ojx4gk",
+      "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435",
+      "arms": [
+        {
+          "tape": [],
+          "accepted": [],
+          "status": "timeout",
+          "ticks": 3600,
+          "enemyLeft": 20647000442873.49,
+          "aliveHp": 438.4025,
+          "firstVortex": 316,
+          "vortexTargets": 25,
+          "logSha256": "344a72225e2c5cd2678fd6e722fdb0d4b3e5ea20636a3cdbaf40ddfd703de42e"
+        },
+        {
+          "tape": [
+            240,
+            1680,
+            3120
+          ],
+          "accepted": [
+            240,
+            1680,
+            3120
+          ],
+          "status": "timeout",
+          "ticks": 3600,
+          "enemyLeft": 20731276924511.18,
+          "aliveHp": 449.734674,
+          "firstVortex": 240,
+          "vortexTargets": 25,
+          "logSha256": "719f2ec60780883a7f84e647e921b3ca0a2501af3e11cf2489d28c4fbae24589"
+        }
+      ]
+    },
+    {
+      "floor": 601,
+      "level": 40,
+      "ap": 2,
+      "setupFingerprint": "1nuwqej",
+      "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435",
+      "arms": [
+        {
+          "tape": [],
+          "accepted": [],
+          "status": "timeout",
+          "ticks": 3600,
+          "enemyLeft": 19110784327189.484,
+          "aliveHp": 449.734674,
+          "firstVortex": 316,
+          "vortexTargets": 24,
+          "logSha256": "463290e475660c5c9afd4d69f0b4e8b396e91775029371bccbfe93c0a962ba37"
+        },
+        {
+          "tape": [
+            240,
+            1680,
+            3120
+          ],
+          "accepted": [
+            240,
+            1680,
+            3120
+          ],
+          "status": "timeout",
+          "ticks": 3600,
+          "enemyLeft": 10987622737139.576,
+          "aliveHp": 415.7381,
+          "firstVortex": 240,
+          "vortexTargets": 25,
+          "logSha256": "882fcb48e1e9c81bf348089248edff8bc35012f80a5723cd8848775d1776c4c3"
+        }
+      ]
+    },
+    {
+      "floor": 601,
+      "level": 40,
+      "ap": 3,
+      "setupFingerprint": "1bsqesx",
+      "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435",
+      "arms": [
+        {
+          "tape": [],
+          "accepted": [],
+          "status": "timeout",
+          "ticks": 3600,
+          "enemyLeft": 607202448399.0609,
+          "aliveHp": 404.4059,
+          "firstVortex": 316,
+          "vortexTargets": 25,
+          "logSha256": "eb3f7e632cf0ee46f7b35ab56e4821e64e31980b374a7697d4ddb081dc143920"
+        },
+        {
+          "tape": [
+            240,
+            1680,
+            3120
+          ],
+          "accepted": [
+            240,
+            1680,
+            3120
+          ],
+          "status": "timeout",
+          "ticks": 3600,
+          "enemyLeft": 2509366095956.3,
+          "aliveHp": 449.734674,
+          "firstVortex": 240,
+          "vortexTargets": 25,
+          "logSha256": "c1bad57987555a3868f3db17972c4760c27037ad7daeb5f05a355388a2de2261"
+        }
+      ]
+    },
+    {
+      "floor": 601,
+      "level": 50,
+      "ap": 2,
+      "setupFingerprint": "1b7jw7j",
+      "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435",
+      "arms": [
+        {
+          "tape": [],
+          "accepted": [],
+          "status": "timeout",
+          "ticks": 3600,
+          "enemyLeft": 5856690079449.661,
+          "aliveHp": 449.734674,
+          "firstVortex": 316,
+          "vortexTargets": 24,
+          "logSha256": "c9cc847f548ea41d9640c4b64a3b00d7250ae7248ab8ed04bcd850f24ce8b12a"
+        },
+        {
+          "tape": [
+            240,
+            1680,
+            3120
+          ],
+          "accepted": [
+            240,
+            1680,
+            3120
+          ],
+          "status": "timeout",
+          "ticks": 3600,
+          "enemyLeft": 5821574775724.023,
+          "aliveHp": 404.4059,
+          "firstVortex": 240,
+          "vortexTargets": 25,
+          "logSha256": "292b19a804804e9f80dbb74e59cf8f3d616c969718b834fffca5095cd30d0b15"
+        }
+      ]
+    },
+    {
+      "floor": 601,
+      "level": 50,
+      "ap": 3,
+      "setupFingerprint": "1xxpbyl",
+      "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435",
+      "arms": [
+        {
+          "tape": [],
+          "accepted": [],
+          "status": "win",
+          "ticks": 3504,
+          "enemyLeft": 0,
+          "aliveHp": 427.0703,
+          "firstVortex": 316,
+          "vortexTargets": 25,
+          "logSha256": "6bdef51bcdd1c8a20d1ac085ead8e014a12393bfa5585ac2d86ace91c7a6ee03"
+        },
+        {
+          "tape": [
+            240,
+            1680,
+            3120
+          ],
+          "accepted": [
+            240,
+            1680,
+            3120
+          ],
+          "status": "win",
+          "ticks": 3557,
+          "enemyLeft": 0,
+          "aliveHp": 449.734674,
+          "firstVortex": 240,
+          "vortexTargets": 25,
+          "logSha256": "6af538cb30acbca89c6eac887b74ad72708ea77c512a4743fd7b285e8369100d"
+        }
+      ]
+    },
+    {
+      "floor": 601,
+      "level": 60,
+      "ap": 2,
+      "setupFingerprint": "yfis1",
+      "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435",
+      "arms": [
+        {
+          "tape": [],
+          "accepted": [],
+          "status": "win",
+          "ticks": 2400,
+          "enemyLeft": 0,
+          "aliveHp": 449.734674,
+          "firstVortex": 316,
+          "vortexTargets": 25,
+          "logSha256": "60cbd4388a813a80594c791d1e42859fa023d81c9f2b278a770c324abdd8aa73"
+        },
+        {
+          "tape": [
+            240,
+            1680,
+            3120
+          ],
+          "accepted": [
+            240,
+            1680
+          ],
+          "status": "win",
+          "ticks": 3111,
+          "enemyLeft": 0,
+          "aliveHp": 449.734674,
+          "firstVortex": 240,
+          "vortexTargets": 25,
+          "logSha256": "66faecb5263cbd2d9a12cccf236ffc285ffc06dede812b68121811f384a5767d"
+        }
+      ]
+    },
+    {
+      "floor": 601,
+      "level": 60,
+      "ap": 3,
+      "setupFingerprint": "11f6ay2",
+      "opponent": "7781fefcbb6633641b9bd415ce31335ec54b288da0d0766bcca2455b1ef23435",
+      "arms": [
+        {
+          "tape": [],
+          "accepted": [],
+          "status": "win",
+          "ticks": 2755,
+          "enemyLeft": 0,
+          "aliveHp": 449.734674,
+          "firstVortex": 316,
+          "vortexTargets": 25,
+          "logSha256": "cf3cd4013179148b92753602705c8a20f0824a6b72affbe81408f73b34a2ea51"
+        },
+        {
+          "tape": [
+            240,
+            1680,
+            3120
+          ],
+          "accepted": [
+            240,
+            1680,
+            3120
+          ],
+          "status": "win",
+          "ticks": 3352,
+          "enemyLeft": 0,
+          "aliveHp": 449.734674,
+          "firstVortex": 240,
+          "vortexTargets": 25,
+          "logSha256": "ae7286a6f3788cf57b34157f62b2818ef1bf9874ab4f710f561df9cedcee6c38"
+        }
+      ]
+    },
+    {
+      "floor": 606,
+      "level": 30,
+      "ap": 2,
+      "setupFingerprint": "tearq1",
+      "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106",
+      "arms": [
+        {
+          "tape": [],
+          "accepted": [],
+          "status": "win",
+          "ticks": 3222,
+          "enemyLeft": 0,
+          "aliveHp": 449.734674,
+          "firstVortex": 290,
+          "vortexTargets": 29,
+          "logSha256": "0956b0bf4e06fca99ad8f81d327dc7a11726b8bfd0762db0757bc84a9836934e"
+        },
+        {
+          "tape": [
+            240,
+            1680,
+            3120
+          ],
+          "accepted": [
+            240,
+            1680
+          ],
+          "status": "win",
+          "ticks": 3018,
+          "enemyLeft": 0,
+          "aliveHp": 410.4249,
+          "firstVortex": 240,
+          "vortexTargets": 28,
+          "logSha256": "7b3c30cb574c1f17787bffad2ad4c71d85160cc2f57d9cbe4d4401c5436b1a2d"
+        }
+      ]
+    },
+    {
+      "floor": 606,
+      "level": 30,
+      "ap": 3,
+      "setupFingerprint": "1uptw89",
+      "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106",
+      "arms": [
+        {
+          "tape": [],
+          "accepted": [],
+          "status": "timeout",
+          "ticks": 3600,
+          "enemyLeft": 23538544918645.59,
+          "aliveHp": 342.4317,
+          "firstVortex": 290,
+          "vortexTargets": 29,
+          "logSha256": "f2040d625fc8c3b6eac02973411f9379e8c9cb742b8c77799d2751b715588e2a"
+        },
+        {
+          "tape": [
+            240,
+            1680,
+            3120
+          ],
+          "accepted": [
+            240,
+            1680,
+            3120
+          ],
+          "status": "win",
+          "ticks": 3540,
+          "enemyLeft": 0,
+          "aliveHp": 449.734674,
+          "firstVortex": 240,
+          "vortexTargets": 29,
+          "logSha256": "e5e4f24f20f4513a7f1cb786f54ca2acd2279e59465d28306efcd58330e75e52"
+        }
+      ]
+    },
+    {
+      "floor": 606,
+      "level": 40,
+      "ap": 2,
+      "setupFingerprint": "1181uu6",
+      "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106",
+      "arms": [
+        {
+          "tape": [],
+          "accepted": [],
+          "status": "win",
+          "ticks": 2322,
+          "enemyLeft": 0,
+          "aliveHp": 449.734674,
+          "firstVortex": 290,
+          "vortexTargets": 29,
+          "logSha256": "c8a41251ca9c01e686fd2fc60cf56509076efd675388dcad1f56218749c040f9"
+        },
+        {
+          "tape": [
+            240,
+            1680,
+            3120
+          ],
+          "accepted": [
+            240,
+            1680
+          ],
+          "status": "win",
+          "ticks": 3034,
+          "enemyLeft": 0,
+          "aliveHp": 427.0703,
+          "firstVortex": 240,
+          "vortexTargets": 29,
+          "logSha256": "39fbbb34e88b65e6d96418b86d4574fbefb7acdd5882a8e9966e76195d3f64e9"
+        }
+      ]
+    },
+    {
+      "floor": 606,
+      "level": 40,
+      "ap": 3,
+      "setupFingerprint": "br8ln7",
+      "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106",
+      "arms": [
+        {
+          "tape": [],
+          "accepted": [],
+          "status": "win",
+          "ticks": 2670,
+          "enemyLeft": 0,
+          "aliveHp": 449.734674,
+          "firstVortex": 290,
+          "vortexTargets": 29,
+          "logSha256": "6c299e630fd190b9f9869445ac2b527a6502deb77f8b0e4fc03464c07dd0a51a"
+        },
+        {
+          "tape": [
+            240,
+            1680,
+            3120
+          ],
+          "accepted": [
+            240,
+            1680,
+            3120
+          ],
+          "status": "win",
+          "ticks": 3240,
+          "enemyLeft": 0,
+          "aliveHp": 449.734674,
+          "firstVortex": 240,
+          "vortexTargets": 29,
+          "logSha256": "d535fe9d6d886d6f44302d243f95984852ad8e27804aa0be36bdb56fc13c34f2"
+        }
+      ]
+    },
+    {
+      "floor": 606,
+      "level": 50,
+      "ap": 2,
+      "setupFingerprint": "5ojrvt",
+      "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106",
+      "arms": [
+        {
+          "tape": [],
+          "accepted": [],
+          "status": "win",
+          "ticks": 2700,
+          "enemyLeft": 0,
+          "aliveHp": 412.5497,
+          "firstVortex": 290,
+          "vortexTargets": 26,
+          "logSha256": "90683e44783fcab27c18ab58ec7ff24bb4b86ab88104a2d797eee48299fe3b8d"
+        },
+        {
+          "tape": [
+            240,
+            1680,
+            3120
+          ],
+          "accepted": [
+            240,
+            1680
+          ],
+          "status": "win",
+          "ticks": 2520,
+          "enemyLeft": 0,
+          "aliveHp": 412.9038,
+          "firstVortex": 240,
+          "vortexTargets": 27,
+          "logSha256": "e48d48e380b43e097e0e3d150aa4b104a5925c611e80070502a4db976f9278d2"
+        }
+      ]
+    },
+    {
+      "floor": 606,
+      "level": 50,
+      "ap": 3,
+      "setupFingerprint": "18n3pk0",
+      "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106",
+      "arms": [
+        {
+          "tape": [],
+          "accepted": [],
+          "status": "win",
+          "ticks": 2640,
+          "enemyLeft": 0,
+          "aliveHp": 449.734674,
+          "firstVortex": 290,
+          "vortexTargets": 28,
+          "logSha256": "d2ce77a378a351f123d8df19d9e7cfaf5c931d63122804d3f9dcc879abaa3719"
+        },
+        {
+          "tape": [
+            240,
+            1680,
+            3120
+          ],
+          "accepted": [
+            240,
+            1680
+          ],
+          "status": "win",
+          "ticks": 2490,
+          "enemyLeft": 0,
+          "aliveHp": 449.734674,
+          "firstVortex": 240,
+          "vortexTargets": 29,
+          "logSha256": "7949ceb054bb632a8d57e4c8908e0f63e8d6b65a1c9c3141d4479df3d34c6c02"
+        }
+      ]
+    },
+    {
+      "floor": 606,
+      "level": 60,
+      "ap": 2,
+      "setupFingerprint": "lfbc7c",
+      "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106",
+      "arms": [
+        {
+          "tape": [],
+          "accepted": [],
+          "status": "win",
+          "ticks": 1742,
+          "enemyLeft": 0,
+          "aliveHp": 449.734674,
+          "firstVortex": 290,
+          "vortexTargets": 26,
+          "logSha256": "8f42bfd95389758a679eb3dccc7249c0cf03b2e84cd0c0dad54e89f779c44c0f"
+        },
+        {
+          "tape": [
+            240,
+            1680,
+            3120
+          ],
+          "accepted": [
+            240,
+            1680
+          ],
+          "status": "win",
+          "ticks": 2248,
+          "enemyLeft": 0,
+          "aliveHp": 449.734674,
+          "firstVortex": 240,
+          "vortexTargets": 28,
+          "logSha256": "03483dc78af35dca6a061ad6a69a41c36f3c8322f381bb3364f320cbf95a7ee7"
+        }
+      ]
+    },
+    {
+      "floor": 606,
+      "level": 60,
+      "ap": 3,
+      "setupFingerprint": "1nnvyi",
+      "opponent": "fb1251f0cbc97b02e8db47ad623ab7e4ea23eb61f66bcfed33966d72ae888106",
+      "arms": [
+        {
+          "tape": [],
+          "accepted": [],
+          "status": "win",
+          "ticks": 1950,
+          "enemyLeft": 0,
+          "aliveHp": 449.734674,
+          "firstVortex": 290,
+          "vortexTargets": 29,
+          "logSha256": "c2ccd777741b7f0387d9470556ff1a0bee2cf43af6b6df689b0fb29345c2f499"
+        },
+        {
+          "tape": [
+            240,
+            1680,
+            3120
+          ],
+          "accepted": [
+            240,
+            1680
+          ],
+          "status": "win",
+          "ticks": 2182,
+          "enemyLeft": 0,
+          "aliveHp": 410.7802,
+          "firstVortex": 240,
+          "vortexTargets": 29,
+          "logSha256": "6f6e48980fbf7b5006f4544e0ba7733a7a5080acefa8a3a8b1680c7c1c72c16b"
+        }
+      ]
+    }
+  ],
+  "interruptNeutral": [
+    {
+      "stage": 565,
+      "referenceTactic": "balanced",
+      "variantTactic": "interrupt",
+      "sameCompleteHitLog": "952d883139e5f64e65cb2d2a7707c7f616c18c7755d31f7c6192b151446d7894",
+      "events": 51,
+      "casts": [
+        309,
+        529
+      ],
+      "birthWithoutWarning": [
+        309,
+        529
+      ],
+      "role": "hardwall"
+    },
+    {
+      "stage": 580,
+      "referenceTactic": "balanced",
+      "variantTactic": "interrupt",
+      "sameCompleteHitLog": "e9b515c1f007e93b7d068fab5604d24c432aaa79b21d8b735850020f27925bd8",
+      "events": 96,
+      "casts": [
+        309,
+        529,
+        837
+      ],
+      "birthWithoutWarning": [
+        309,
+        529,
+        837
+      ],
+      "role": "hardwall"
+    },
+    {
+      "stage": 595,
+      "referenceTactic": "balanced",
+      "variantTactic": "interrupt",
+      "sameCompleteHitLog": "f63f6cd4a0ac1b4ba4a6eb879ab8b49ebc17eac0cb3edb9b7ce4e13c56d0c050",
+      "events": 110,
+      "casts": [
+        309,
+        529,
+        837,
+        1145
+      ],
+      "birthWithoutWarning": [
+        309,
+        529,
+        837,
+        1145
+      ],
+      "role": "hardwall"
+    },
+    {
+      "stage": 600,
+      "referenceTactic": "balanced",
+      "variantTactic": "interrupt",
+      "sameCompleteHitLog": "58455da5ace315d79889fa19791c89a0c9ead53bf736a62b85b14deaa4626379",
+      "events": 154,
+      "casts": [
+        309,
+        529,
+        780,
+        1057,
+        1290
+      ],
+      "birthWithoutWarning": [
+        309,
+        529,
+        780,
+        1290
+      ],
+      "role": "domain_boss"
+    },
+    {
+      "stage": 601,
+      "referenceTactic": "balanced",
+      "variantTactic": "interrupt",
+      "sameCompleteHitLog": "f0b30082c7fffe98033a6887c8cd229847b9a989a77e0c924d54a656d0836f3b",
+      "events": 224,
+      "casts": [
+        316,
+        491,
+        690,
+        948
+      ],
+      "birthWithoutWarning": [
+        690,
+        948
+      ],
+      "role": "blitz"
+    }
+  ],
+  "controlledBoundaries": {
+    "shifts": [
+      {
+        "effective": 8,
+        "startEnergy": 65,
+        "attachedDao": null,
+        "daoRefunds": [],
+        "trials": [
+          {
+            "tick": 1,
+            "inputs": 3,
+            "accepted": 1,
+            "newChess": 1,
+            "nextReady": 1441,
+            "energy": 0.1088
+          },
+          {
+            "tick": 2,
+            "inputs": 1,
+            "accepted": 0,
+            "newChess": 0,
+            "nextReady": 1441,
+            "energy": 0.2176
+          },
+          {
+            "tick": 1440,
+            "inputs": 1,
+            "accepted": 0,
+            "newChess": 0,
+            "nextReady": 1441,
+            "energy": 49.5168
+          },
+          {
+            "tick": 1441,
+            "inputs": 1,
+            "accepted": 1,
+            "newChess": 0,
+            "nextReady": 2881,
+            "energy": 84.6256
+          }
+        ]
+      },
+      {
+        "effective": 9,
+        "startEnergy": 65,
+        "attachedDao": null,
+        "daoRefunds": [],
+        "trials": [
+          {
+            "tick": 1,
+            "inputs": 3,
+            "accepted": 1,
+            "newChess": 2,
+            "nextReady": 1441,
+            "energy": 0.1088
+          },
+          {
+            "tick": 2,
+            "inputs": 1,
+            "accepted": 0,
+            "newChess": 0,
+            "nextReady": 1441,
+            "energy": 0.2176
+          },
+          {
+            "tick": 1440,
+            "inputs": 1,
+            "accepted": 0,
+            "newChess": 0,
+            "nextReady": 1441,
+            "energy": 49.5168
+          },
+          {
+            "tick": 1441,
+            "inputs": 1,
+            "accepted": 1,
+            "newChess": 1,
+            "nextReady": 2881,
+            "energy": 0.1088
+          }
+        ]
+      },
+      {
+        "effective": 9,
+        "startEnergy": 64,
+        "attachedDao": null,
+        "daoRefunds": [],
+        "trials": [
+          {
+            "tick": 1,
+            "inputs": 3,
+            "accepted": 1,
+            "newChess": 1,
+            "nextReady": 1441,
+            "energy": 0.1088
+          },
+          {
+            "tick": 2,
+            "inputs": 1,
+            "accepted": 0,
+            "newChess": 0,
+            "nextReady": 1441,
+            "energy": 0.2176
+          },
+          {
+            "tick": 1440,
+            "inputs": 1,
+            "accepted": 0,
+            "newChess": 0,
+            "nextReady": 1441,
+            "energy": 49.5168
+          },
+          {
+            "tick": 1441,
+            "inputs": 1,
+            "accepted": 1,
+            "newChess": 1,
+            "nextReady": 2881,
+            "energy": 0.1088
+          }
+        ]
+      },
+      {
+        "effective": 9,
+        "startEnergy": 65,
+        "attachedDao": "talent_sovereign",
+        "daoRefunds": [
+          13,
+          853
+        ],
+        "trials": [
+          {
+            "tick": 1,
+            "inputs": 3,
+            "accepted": 1,
+            "newChess": 2,
+            "nextReady": 1441,
+            "energy": 0.1088
+          },
+          {
+            "tick": 2,
+            "inputs": 1,
+            "accepted": 0,
+            "newChess": 0,
+            "nextReady": 1441,
+            "energy": 0.2176
+          },
+          {
+            "tick": 1440,
+            "inputs": 1,
+            "accepted": 1,
+            "newChess": 1,
+            "nextReady": 2880,
+            "energy": 0.1088
+          },
+          {
+            "tick": 1441,
+            "inputs": 1,
+            "accepted": 0,
+            "newChess": 0,
+            "nextReady": 2880,
+            "energy": 0.2176
+          }
+        ]
+      }
+    ],
+    "rescues": [
+      {
+        "id": "chu_du",
+        "gu": 29,
+        "engraving": 0,
+        "first": "oneShot",
+        "initial": {
+          "tick": 1,
+          "alive": false,
+          "hp": 0,
+          "spent": false,
+          "until": 0
+        },
+        "boundary": []
+      },
+      {
+        "id": "chu_du",
+        "gu": 30,
+        "engraving": 0,
+        "first": "oneShot",
+        "initial": {
+          "tick": 1,
+          "alive": true,
+          "hp": 1,
+          "spent": true,
+          "until": 721
+        },
+        "boundary": [
+          {
+            "tick": 720,
+            "alive": true
+          },
+          {
+            "tick": 721,
+            "alive": false
+          }
+        ]
+      },
+      {
+        "id": "chu_du",
+        "gu": 30,
+        "engraving": 30,
+        "first": "oneShot",
+        "initial": {
+          "tick": 1,
+          "alive": true,
+          "hp": 1,
+          "spent": true,
+          "until": 961
+        },
+        "boundary": [
+          {
+            "tick": 960,
+            "alive": true
+          },
+          {
+            "tick": 961,
+            "alive": false
+          }
+        ]
+      },
+      {
+        "id": "bai_ningbing",
+        "gu": 30,
+        "engraving": 0,
+        "first": "oneShot",
+        "initial": {
+          "tick": 1,
+          "alive": false,
+          "hp": 0,
+          "spent": false,
+          "until": 0
+        },
+        "boundary": []
+      },
+      {
+        "id": "bai_ningbing",
+        "gu": 30,
+        "engraving": 0,
+        "first": "threshold",
+        "initial": {
+          "tick": 1,
+          "alive": true,
+          "hp": 342.16,
+          "spent": true,
+          "until": 481
+        },
+        "boundary": [
+          {
+            "tick": 480,
+            "alive": true
+          },
+          {
+            "tick": 481,
+            "alive": false
+          }
+        ]
+      }
+    ]
+  },
+  "candidateExample": {
+    "classification": "V15 illustrative candidate model only; non-CC interactions need separate caps",
+    "observed": [
+      "SECONDARY",
+      "NOT_ELIGIBLE",
+      "NOT_ELIGIBLE",
+      "NOT_ELIGIBLE",
+      "ACCEPT",
+      "SAME_CAST",
+      "TEAM_REFRACTORY",
+      "ACCEPT",
+      "SAME_CAST",
+      "INVALID"
+    ],
+    "order": [
+      "derived",
+      "towerBoss",
+      "raid",
+      "noCast",
+      "eligible",
+      "otherOwnerSameCast",
+      "240tooEarly",
+      "241ready",
+      "oldCastReplay",
+      "foreignBattle"
+    ],
+    "stress": {
+      "tryCount": 28800,
+      "legalCount": 30,
+      "controlledTicks": 1440,
+      "totalTicks": 7200,
+      "occupiedFraction": 0.2,
+      "first": 1,
+      "last": 6961
+    }
+  }
+}

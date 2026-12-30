@@ -1,0 +1,1076 @@
+{
+  "version": "14G5-W2-C-CANDIDATE-1",
+  "type": "candidate schedule and telemetry contracts; no V15 match simulated or awarded",
+  "hz": 120,
+  "questions": [
+    {
+      "id": "Q1",
+      "title": "密群合围",
+      "axes": [
+        "F276",
+        "red_furnace_lord"
+      ],
+      "autoPass": "同批6个小妖入场后360t内击破3个；未达只延后小窗，不锁血。",
+      "manualMastery": "一次已发攻击命中≥3个不同且活着的同波目标，并在240t内用另一个动作收尾；同tick多段不算多目标。",
+      "event": "waveEntered/targetHit/actorDied/windowOpened",
+      "fallback": "无护道人：蓄一次范围Q等怪入圈；次选诱爆蜘蛛，非射程全屏吸。",
+      "counter": "分散后排、王与桩不可被强聚。",
+      "routes": [
+        {
+          "kit": "K1",
+          "carrier": "武庸或玩家范围技",
+          "technique": "拢近后星轨同时收线"
+        },
+        {
+          "kit": "K5",
+          "carrier": "白凝冰或毒雾兵形",
+          "technique": "放慢入圈脚步，毒场收尾"
+        }
+      ]
+    },
+    {
+      "id": "Q2",
+      "title": "分散远程与后排",
+      "axes": [
+        "F277"
+      ],
+      "autoPass": "两个点位的治疗/射手中，首轮内打断或击倒任一威胁，或挡掉同轮两发有效弹。",
+      "manualMastery": "先点射手再换位断治疗，360t内分别记录两个不同发起者的被打断/受击。",
+      "event": "threatCast/targetFocus/shotBlocked/backlineInterrupted",
+      "fallback": "无抽卡：横移到侧路避开盾列掩护，保留一次Q给发光的后排。",
+      "counter": "没有可拦截弹的光束、无后排的孤王。",
+      "routes": [
+        {
+          "kit": "K2",
+          "carrier": "东方长凡或角色Q",
+          "technique": "锁后排读条，而非集火最近盾"
+        },
+        {
+          "kit": "K6",
+          "carrier": "龙公或地形掩体",
+          "technique": "挡住第二射角，利用掩体贴边突入"
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "title": "重盾与定力",
+      "axes": [
+        "F277",
+        "F280",
+        "red_furnace_lord"
+      ],
+      "autoPass": "360t内打出一次真实空门，或诱使重装冲到原生柱；普通伤害始终可打。",
+      "manualMastery": "同一空门内命中≥2次，红圈未结算就断，或重铸反冲被第二次诱撞；无永久破甲。",
+      "event": "poiseBefore/poiseAfter/castCancelled/collision/windowHits",
+      "fallback": "无专卡：基础削定+擎住一次白光，或用预置石柱；只有已读条红圈被取消才算打断。",
+      "counter": "无定力的分散杂兵；后移、回铸，限制多段剥盾。",
+      "routes": [
+        {
+          "kit": "K3",
+          "carrier": "薄青或玩家重刃",
+          "technique": "集中削定后兑现限定窗口"
+        },
+        {
+          "kit": "K4",
+          "carrier": "楚度或自然石柱",
+          "technique": "顶住第一拍，让重铸冲撞撞柱"
+        }
+      ]
+    },
+    {
+      "id": "Q4",
+      "title": "斩首突袭与存活窗",
+      "axes": [
+        "F280"
+      ],
+      "autoPass": "两次不同伤害事件中避/化解/代承其一；允许自动进安全位，不要求付费保命。",
+      "manualMastery": "在首个敌将已锁向后再换防，使后排存活至第二轮；记录第2次威胁落地后生命、真实护盾消耗。",
+      "event": "dangerLocked/bodyguardAbsorb/guardedStrike/secondImpactSurvived",
+      "fallback": "无专卡：保留初始两段位移，白光方向对准再化解，不接受预锁无敌。",
+      "counter": "拖钟会超时；低压无致命门槛时锁血不产生分数。",
+      "routes": [
+        {
+          "kit": "K4",
+          "carrier": "陈衣或两次走位",
+          "technique": "自救/换防跨过两个独立压力点"
+        },
+        {
+          "kit": "K2",
+          "carrier": "紫山或玩家反击",
+          "technique": "在可打断的前摇切断突袭"
+        }
+      ]
+    },
+    {
+      "id": "Q5",
+      "title": "长线孤王与相位",
+      "axes": [
+        "F300"
+      ],
+      "autoPass": "连续两个不同相位各有一次有效接触；不要求硬撑固定时长，碾压可直接击倒。",
+      "manualMastery": "同预算避开抗性窗，在两次暴露窗各命中，不触发同一招的重复计数。",
+      "event": "phaseChanged/contactPhase/phaseEligibleHit/endState",
+      "fallback": "无专卡：读地形预告，保住兵形一段爆发到下一窗；不是额外伤害乘区。",
+      "counter": "无小兵给溅射或回能；高爆发者可提前杀但不获虚构机制分。",
+      "routes": [
+        {
+          "kit": "K5",
+          "carrier": "白凝冰或毒雾/普通定点攻击",
+          "technique": "维持真实可命中区，择相位引爆"
+        },
+        {
+          "kit": "K3",
+          "carrier": "黑楼兰或原生重刃",
+          "technique": "保单体压定动作到第二窗"
+        }
+      ]
+    },
+    {
+      "id": "Q6",
+      "title": "限时部件与读条",
+      "axes": [
+        "vermilion_phoenix"
+      ],
+      "autoPass": "同次读条至少破一个部件或打断一个明示可断的分身；超时照常战，不跳过真阶段。",
+      "manualMastery": "同次完整阻断各指定部件，最后一次距截止≥60t；只记部件ID最终死亡/正式取消。",
+      "event": "castToken/partHp/partDeath/interrupt/timeout",
+      "fallback": "无专卡：原生选点贴近部件，范围荡妖/普通出手；不可直接打断免控的献祭本体。",
+      "counter": "无部件的纯本体不可套用此断条；剩一柱也是完整失败。",
+      "routes": [
+        {
+          "kit": "K2",
+          "carrier": "东方长凡或原生点射",
+          "technique": "控可断的护柱者、抢先清第一柱"
+        },
+        {
+          "kit": "K3",
+          "carrier": "薄青或基础主手",
+          "technique": "换目标点杀承压最重部件"
+        }
+      ]
+    },
+    {
+      "id": "Q7",
+      "title": "召唤、续命与回收",
+      "axes": [
+        "F277",
+        "F300",
+        "nether_bone_emperor"
+      ],
+      "autoPass": "截掉一轮续命/孵化，或用一次合法击杀/拾取兑现机制（非小兵自然消失）。",
+      "manualMastery": "记录一个生产者、两批召唤物及其终局：控源或清收之一达标；被动掉物不是已拾。",
+      "event": "spawnSource/summonDeath/healActual/pickupAccepted",
+      "fallback": "无专卡：点杀母体或奶位；需要捡魂的图自动靠近脱手的珠子。",
+      "counter": "无可杀副目标时不得继承击杀收益；深度/并发上限必须真的生效。",
+      "routes": [
+        {
+          "kit": "K1",
+          "carrier": "凤九歌或队伍范围出手",
+          "technique": "限时成批收召唤物"
+        },
+        {
+          "kit": "K5",
+          "carrier": "陆畏因或主角指定目标",
+          "technique": "封控产兵点后留下区域技"
+        }
+      ]
+    },
+    {
+      "id": "Q8",
+      "title": "弹幕、拦截与反射",
+      "axes": [
+        "abyss_kun"
+      ],
+      "autoPass": "同一弹列内完成一次有效拦截、擦弹或离开危险扇；清空时仅计真实存在的弹。",
+      "manualMastery": "两轮利用不同发射者/不同弹序安全通过；若有星核则区分充能来源和实际吞弹。",
+      "event": "volleyId/projectileId/graze/intercept/realAbsorbed",
+      "fallback": "无专卡：扇口横移/留一段闪，幼鲲可给星核充能，不绑特定挡弹人。",
+      "counter": "激光/地火不是可反射飞弹；空屏开技能不能计护队功劳。",
+      "routes": [
+        {
+          "kit": "K6",
+          "carrier": "气海/龙公或实体掩体",
+          "technique": "截弹留反击位"
+        },
+        {
+          "kit": "K4",
+          "carrier": "陈衣或基础疾闪",
+          "technique": "保命过弹后抢下一段几何空隙"
+        }
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "stage": 15,
+      "slot": 15,
+      "domain": 1,
+      "q": "Q1",
+      "actor": "captain:青鳞先锋",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 30,
+      "slot": 30,
+      "domain": 1,
+      "q": "Q2",
+      "actor": "captain:青鳞先锋",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 45,
+      "slot": 45,
+      "domain": 1,
+      "q": "Q3",
+      "actor": "captain:青鳞先锋",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 50,
+      "slot": 50,
+      "domain": 1,
+      "q": "Q8",
+      "actor": "python_king",
+      "title": "镇域",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 65,
+      "slot": 15,
+      "domain": 2,
+      "q": "Q4",
+      "actor": "captain:踏雾山君",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 80,
+      "slot": 30,
+      "domain": 2,
+      "q": "Q7",
+      "actor": "captain:踏雾山君",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 95,
+      "slot": 45,
+      "domain": 2,
+      "q": "Q5",
+      "actor": "captain:踏雾山君",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 100,
+      "slot": 50,
+      "domain": 2,
+      "q": "Q4",
+      "actor": "tiger_king",
+      "title": "镇域",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 115,
+      "slot": 15,
+      "domain": 3,
+      "q": "Q1",
+      "actor": "captain:引灯鬼差",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 130,
+      "slot": 30,
+      "domain": 3,
+      "q": "Q8",
+      "actor": "captain:引灯鬼差",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 145,
+      "slot": 45,
+      "domain": 3,
+      "q": "Q6",
+      "actor": "captain:引灯鬼差",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 150,
+      "slot": 50,
+      "domain": 3,
+      "q": "Q7",
+      "actor": "lantern_ape",
+      "title": "镇域",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 165,
+      "slot": 15,
+      "domain": 4,
+      "q": "Q2",
+      "actor": "captain:熔炉狱卒",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 180,
+      "slot": 30,
+      "domain": 4,
+      "q": "Q4",
+      "actor": "captain:熔炉狱卒",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 195,
+      "slot": 45,
+      "domain": 4,
+      "q": "Q1",
+      "actor": "calamity_lotus",
+      "title": "原墙客座（同一奖励）",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 200,
+      "slot": 50,
+      "domain": 4,
+      "q": "Q6",
+      "actor": "bone_furnace",
+      "title": "镇域",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 215,
+      "slot": 15,
+      "domain": 5,
+      "q": "Q7",
+      "actor": "captain:玄甲校尉",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 230,
+      "slot": 30,
+      "domain": 5,
+      "q": "Q5",
+      "actor": "captain:玄甲校尉",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 245,
+      "slot": 45,
+      "domain": 5,
+      "q": "Q8",
+      "actor": "captain:玄甲校尉",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 250,
+      "slot": 50,
+      "domain": 5,
+      "q": "Q3",
+      "actor": "iron_general",
+      "title": "镇域",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 265,
+      "slot": 15,
+      "domain": 6,
+      "q": "Q6",
+      "actor": "captain:寒潭夜叉",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 280,
+      "slot": 30,
+      "domain": 6,
+      "q": "Q3",
+      "actor": "captain:寒潭夜叉",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 295,
+      "slot": 45,
+      "domain": 6,
+      "q": "Q1",
+      "actor": "captain:寒潭夜叉",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 300,
+      "slot": 50,
+      "domain": 6,
+      "q": "Q2",
+      "actor": "mirage_immortal",
+      "title": "镇域",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 315,
+      "slot": 15,
+      "domain": 7,
+      "q": "Q5",
+      "actor": "captain:瘴气使",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 330,
+      "slot": 30,
+      "domain": 7,
+      "q": "Q2",
+      "actor": "captain:瘴气使",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 345,
+      "slot": 45,
+      "domain": 7,
+      "q": "Q4",
+      "actor": "captain:瘴气使",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 350,
+      "slot": 50,
+      "domain": 7,
+      "q": "Q7",
+      "actor": "nether_dragon",
+      "title": "镇域",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 365,
+      "slot": 15,
+      "domain": 8,
+      "q": "Q3",
+      "actor": "captain:碎玉仙使",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 380,
+      "slot": 30,
+      "domain": 8,
+      "q": "Q1",
+      "actor": "captain:碎玉仙使",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 395,
+      "slot": 45,
+      "domain": 8,
+      "q": "Q6",
+      "actor": "abyss_lord",
+      "title": "原墙客座（同一奖励）",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 400,
+      "slot": 50,
+      "domain": 8,
+      "q": "Q8",
+      "actor": "glaze_crow",
+      "title": "镇域",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 415,
+      "slot": 15,
+      "domain": 9,
+      "q": "Q2",
+      "actor": "captain:守冢剑傀",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 430,
+      "slot": 30,
+      "domain": 9,
+      "q": "Q7",
+      "actor": "captain:守冢剑傀",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 445,
+      "slot": 45,
+      "domain": 9,
+      "q": "Q5",
+      "actor": "captain:守冢剑傀",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 450,
+      "slot": 50,
+      "domain": 9,
+      "q": "Q4",
+      "actor": "iron_rhino",
+      "title": "镇域",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 465,
+      "slot": 15,
+      "domain": 10,
+      "q": "Q8",
+      "actor": "captain:鸣雷使",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 480,
+      "slot": 30,
+      "domain": 10,
+      "q": "Q5",
+      "actor": "captain:鸣雷使",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 495,
+      "slot": 45,
+      "domain": 10,
+      "q": "Q3",
+      "actor": "captain:鸣雷使",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 500,
+      "slot": 50,
+      "domain": 10,
+      "q": "Q6",
+      "actor": "tribulation_corpse",
+      "title": "镇域",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 515,
+      "slot": 15,
+      "domain": 11,
+      "q": "Q1",
+      "actor": "captain:金刚力士",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 530,
+      "slot": 30,
+      "domain": 11,
+      "q": "Q6",
+      "actor": "captain:金刚力士",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 545,
+      "slot": 45,
+      "domain": 11,
+      "q": "Q8",
+      "actor": "captain:金刚力士",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 550,
+      "slot": 50,
+      "domain": 11,
+      "q": "Q3",
+      "actor": "immovable_king",
+      "title": "镇域",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 565,
+      "slot": 15,
+      "domain": 12,
+      "q": "Q4",
+      "actor": "captain:守门天将",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 580,
+      "slot": 30,
+      "domain": 12,
+      "q": "Q2",
+      "actor": "captain:守门天将",
+      "title": "守关将",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 595,
+      "slot": 45,
+      "domain": 12,
+      "q": "Q7",
+      "actor": "star_devourer",
+      "title": "原墙客座（同一奖励）",
+      "rewardRoute": "original-stage-id"
+    },
+    {
+      "stage": 600,
+      "slot": 50,
+      "domain": 12,
+      "q": "Q5",
+      "actor": "ancient_emperor",
+      "title": "镇域",
+      "rewardRoute": "original-stage-id"
+    }
+  ],
+  "kings": [
+    {
+      "id": "python_king",
+      "q": "Q8",
+      "name": "玄鳞妖蟒",
+      "v13": "venom_ambush",
+      "title": "三吐之间的缺口",
+      "trigger": "每720t预告72t，扇形三吐→毒瘴鳞卫至多4个；给玩家保留一条横向缺口。",
+      "pass": "截或穿过首扇；下一扇不在同一位置；记录真实弹数。",
+      "stage": 50
+    },
+    {
+      "id": "tiger_king",
+      "q": "Q4",
+      "name": "赤煞虎王",
+      "v13": "leap_quake",
+      "title": "双印落点",
+      "trigger": "每840t锁落点两次，间隔180t；第二印在首印结算后才重锁，不追踪已锁印。",
+      "pass": "引走第一印，躲/接第二印；一人若连吃两印则保命受限。",
+      "stage": 100
+    },
+    {
+      "id": "lantern_ape",
+      "q": "Q7",
+      "name": "伏灯山魈",
+      "v13": "lantern_summon",
+      "title": "先杀灯，还是先清魂",
+      "trigger": "灯每720t点名两魂；灯在360t内破则下一轮不生；最大两轮，绝无复活掉落。",
+      "pass": "清灯或清齐两魂收小窗；不同方案拥有独立可见记录。",
+      "stage": 150
+    },
+    {
+      "id": "bone_furnace",
+      "q": "Q6",
+      "name": "赤炉骨君",
+      "v13": "fire_nova",
+      "title": "双炉风口",
+      "trigger": "每960t亮两个风口，读条360t。关任一口减半圈数；全关停一轮，免打散的炉心不吃软控。",
+      "pass": "先关近口保命，双口全关才算完全阻断。",
+      "stage": 200
+    },
+    {
+      "id": "iron_general",
+      "q": "Q3",
+      "name": "镇狱玄甲将",
+      "v13": "iron_charge",
+      "title": "冲锋撞自然柱",
+      "trigger": "每840t锁目标，72t预告后有限长冲撞；撞柱开240t空门，每轮只认一根柱。",
+      "pass": "诱撞或先削定；击穿空门而非叠永久破甲。",
+      "stage": 250
+    },
+    {
+      "id": "mirage_immortal",
+      "q": "Q2",
+      "name": "镜海蜃仙",
+      "v13": "mirage_barrage",
+      "title": "镜海两端留影",
+      "trigger": "每960t镜闪一次，两个投影相距≥5单位，显影96t；影可点破、真身仍可打。",
+      "pass": "切外侧实像或在重合线挡反射；错点不倒扣财物。",
+      "stage": 300
+    },
+    {
+      "id": "nether_dragon",
+      "q": "Q7",
+      "name": "九幽骨龙",
+      "v13": "venom_ambush",
+      "title": "骨火系命",
+      "trigger": "每840t标两只鳞卫，360t后有一个存活就引一次回复；本轮每卫只能供火1次。",
+      "pass": "先清标记或断龙引，不以所有杂兵死亡换无上限增伤。",
+      "stage": 350
+    },
+    {
+      "id": "glaze_crow",
+      "q": "Q8",
+      "name": "琉璃鸦后",
+      "v13": "feather_fan",
+      "title": "交叉羽扇",
+      "trigger": "每720t先实线后空扇，各72t预告；两扇之间留≥1个不消耗闪避的安全扇区。",
+      "pass": "挡第一次、换边第二次；站桩被交叉线打穿。",
+      "stage": 400
+    },
+    {
+      "id": "iron_rhino",
+      "q": "Q4",
+      "name": "吞铁古犀",
+      "v13": "iron_charge",
+      "title": "双冲保后排",
+      "trigger": "每900t先投首冲再锁一次后排冲，间隔240t；一轮只许撞晕一次，预置墙可用。",
+      "pass": "带出首冲后换位掩护第二冲；不同于玄甲将的单冲破甲。",
+      "stage": 450
+    },
+    {
+      "id": "tribulation_corpse",
+      "q": "Q6",
+      "name": "渡劫尸仙",
+      "v13": "feather_fan",
+      "title": "雷印承接台",
+      "trigger": "每1080t显两个地印，读条480t；占住一印120t或点破两印截半/全雷列。",
+      "pass": "保留移动承印或针对部件点杀；无合法接触不触发。",
+      "stage": 500
+    },
+    {
+      "id": "immovable_king",
+      "q": "Q3",
+      "name": "不动明王",
+      "v13": "golden_bell",
+      "title": "金钟换息",
+      "trigger": "每840t有120t显纹，维持定力者转下一面；首破后360t内最多一个空门。",
+      "pass": "常规削定或抓显纹换面；空门结束不接自循环重开。",
+      "stage": 550
+    },
+    {
+      "id": "ancient_emperor",
+      "q": "Q5",
+      "name": "太古残帝",
+      "v13": "golden_bell",
+      "title": "残碑两相",
+      "trigger": "每960t切收/放相，预告72t；孤王不常驻召唤。破定/精准走位能保下一次露相。",
+      "pass": "两个不同露相有实击；越阶纯面板碾压按胜利另记。",
+      "stage": 600
+    },
+    {
+      "id": "calamity_lotus",
+      "q": "Q1",
+      "name": "太古劫主",
+      "v13": "fire_nova",
+      "title": "莲种共鸣（客座）",
+      "trigger": "每840t仅生一批6枚莲种；240t内同击3枚断本轮花雨，至多一次。",
+      "pass": "合潮清种或诱爆；现场空间断开时连锁自然失败。",
+      "stage": 195
+    },
+    {
+      "id": "abyss_lord",
+      "q": "Q6",
+      "name": "镇渊魔主",
+      "v13": "mirage_barrage",
+      "title": "双镜读条（客座）",
+      "trigger": "每960t生成2个可选镜阵，360t内任破一镜去掉一束，全破即中断，王本体不吃无条件中断。",
+      "pass": "分头击破两镜比单体顶王多一个窗口。",
+      "stage": 395
+    },
+    {
+      "id": "star_devourer",
+      "q": "Q7",
+      "name": "噬星蜮皇",
+      "v13": "lantern_summon",
+      "title": "择食噬星（客座）",
+      "trigger": "每840t标两颗小星，360t后吃到任一只延长下一轮束；最多一次，不改全局价格。",
+      "pass": "清标两只或打断进食，穿透未标小怪不算。",
+      "stage": 595
+    }
+  ],
+  "bosses": [
+    {
+      "id": "red_furnace_lord",
+      "q": [
+        "Q1",
+        "Q3"
+      ],
+      "autoPass": "至少一轮正耗壳并首破；报飞抵时间与之后8秒实击，不要求30管。",
+      "manualMastery": "同seed同配置，比托管首破早≥60t且8s窗内正伤害高于基准；二者都满足才评精通。",
+      "miss": "未杀/未飞抵不算破；只攒硬控不击小妖，盾量不变。",
+      "event": "flameArrived→shieldBreak→windowActual",
+      "routes": [
+        {
+          "kit": "K1",
+          "carrier": "武庸/范围兵形",
+          "technique": "聚拢冥炉怪快速送煞火"
+        },
+        {
+          "kit": "K3",
+          "carrier": "薄青/普通点射",
+          "technique": "先杀低血炉妖，留爆发给破后窗口"
+        }
+      ],
+      "v13Stamp": "horde_shield_shatter",
+      "rankRequiredForAnswer": null
+    },
+    {
+      "id": "nether_bone_emperor",
+      "q": [
+        "Q7",
+        "Q1"
+      ],
+      "autoPass": "有实际拾取并至少触发一次五魂齐射；记录存活与末层，不用杀数代替。",
+      "manualMastery": "相同正面进攻时间内，较本人的托管基准至少多一次齐射且未以更早死亡换分；也允许托管达到精通。",
+      "miss": "掉5个未拾0射；召唤到期、斩魔清场皆不能发魂。",
+      "event": "boneKilled→orbPicked(5 unique)→volleyHit",
+      "routes": [
+        {
+          "kit": "K1",
+          "carrier": "凤九歌/范围Q",
+          "technique": "多杀后转走真正落珠处"
+        },
+        {
+          "kit": "K5",
+          "carrier": "陆畏因/安全区域手段",
+          "technique": "守住魂火入口，边清边拾"
+        }
+      ],
+      "v13Stamp": "bone_tide_snowball",
+      "rankRequiredForAnswer": null
+    },
+    {
+      "id": "vermilion_phoenix",
+      "q": [
+        "Q6",
+        "Q2"
+      ],
+      "autoPass": "三柱一轮9秒内全破，出现真实interrupt和7秒坠地；未断仍能凭硬实力存活。",
+      "manualMastery": "同档在两次读条中各全拆；最后一柱比本轮截止早≥120t且首次坠地额外一次有效命中。",
+      "miss": "2/3算失败，火雨和0.6管护盾照常产生；回怒珠未拾不记全队满怒。",
+      "event": "castId→partDead(3 unique)→interrupt/windowHit | rain",
+      "routes": [
+        {
+          "kit": "K2",
+          "carrier": "东方长凡/原生切目标",
+          "technique": "切最远柱，控护柱灵而非控王"
+        },
+        {
+          "kit": "K3",
+          "carrier": "薄青/普通近身荡妖",
+          "technique": "近柱速拆随后换点"
+        }
+      ],
+      "v13Stamp": "fire_pillars_nirvana",
+      "rankRequiredForAnswer": null
+    },
+    {
+      "id": "abyss_kun",
+      "q": [
+        "Q8",
+        "Q1"
+      ],
+      "autoPass": "一次100能的有效星爆；分别记幼鲲杀、挡弹、擦弹来源与真实消弹数。",
+      "manualMastery": "连续两个非空星爆、至少两种合法充能来源，且不比本局托管更早死；无强制龙公。",
+      "miss": "同弹只可挡/擦一次；无子弹的爆可有基础真伤但不能算防御贡献。",
+      "event": "calfKilled|graze|guardianIntercept→coreBlast(absorbedIds)",
+      "routes": [
+        {
+          "kit": "K6",
+          "carrier": "气海或龙公/主角擦弹",
+          "technique": "等扇弹到场再对齐充能"
+        },
+        {
+          "kit": "K1",
+          "carrier": "武庸/基础群伤",
+          "technique": "清幼鲲，手动只负责错峰充满"
+        }
+      ],
+      "v13Stamp": "bullet_star_core",
+      "rankRequiredForAnswer": null
+    },
+    {
+      "id": "chaos_sovereign",
+      "q": [
+        "Q1",
+        "Q3",
+        "Q6",
+        "Q7",
+        "Q8"
+      ],
+      "autoPass": "分别满足本周两个原生机制的及格事件且存活；碎管胜败使用原结算。",
+      "manualMastery": "两道题至少各一次独立高质量事件；只读当周，不要求补齐六周，不以伤害代替第二项。",
+      "miss": "同帧全屏斩不得双算两个资源事件；先相撞后比较同seed/相同两相，不跨周排玩家。",
+      "event": "mechanicPair→primaryReceipt & secondaryReceipt→terminal",
+      "routes": [
+        {
+          "kit": "K6",
+          "carrier": "截弹/手动近身交互",
+          "technique": "弹相靠擦/截、另一相靠拆柱或收魂；无弹周不优先"
+        },
+        {
+          "kit": "K1",
+          "carrier": "范围兵形/两种基底操作",
+          "technique": "割草破壳或收魂；无杂单体窗口需换路线"
+        }
+      ],
+      "v13Stamp": "chaos_dual_rotation",
+      "rankRequiredForAnswer": null
+    }
+  ],
+  "chaosPairs": [
+    {
+      "seedResidue": 0,
+      "pair": [
+        "red_furnace_lord",
+        "nether_bone_emperor"
+      ],
+      "axes": [
+        "Q1",
+        "Q3",
+        "Q7"
+      ],
+      "routes": [
+        [
+          "K1",
+          "K3"
+        ],
+        [
+          "K1",
+          "K5"
+        ]
+      ]
+    },
+    {
+      "seedResidue": 1,
+      "pair": [
+        "vermilion_phoenix",
+        "abyss_kun"
+      ],
+      "axes": [
+        "Q6",
+        "Q2",
+        "Q8",
+        "Q1"
+      ],
+      "routes": [
+        [
+          "K2",
+          "K3"
+        ],
+        [
+          "K6",
+          "K1"
+        ]
+      ]
+    },
+    {
+      "seedResidue": 2,
+      "pair": [
+        "red_furnace_lord",
+        "vermilion_phoenix"
+      ],
+      "axes": [
+        "Q1",
+        "Q3",
+        "Q6",
+        "Q2"
+      ],
+      "routes": [
+        [
+          "K1",
+          "K3"
+        ],
+        [
+          "K2",
+          "K3"
+        ]
+      ]
+    },
+    {
+      "seedResidue": 3,
+      "pair": [
+        "nether_bone_emperor",
+        "abyss_kun"
+      ],
+      "axes": [
+        "Q7",
+        "Q1",
+        "Q8"
+      ],
+      "routes": [
+        [
+          "K1",
+          "K5"
+        ],
+        [
+          "K6",
+          "K1"
+        ]
+      ]
+    },
+    {
+      "seedResidue": 4,
+      "pair": [
+        "red_furnace_lord",
+        "abyss_kun"
+      ],
+      "axes": [
+        "Q1",
+        "Q3",
+        "Q8"
+      ],
+      "routes": [
+        [
+          "K1",
+          "K3"
+        ],
+        [
+          "K6",
+          "K1"
+        ]
+      ]
+    },
+    {
+      "seedResidue": 5,
+      "pair": [
+        "nether_bone_emperor",
+        "vermilion_phoenix"
+      ],
+      "axes": [
+        "Q7",
+        "Q1",
+        "Q6",
+        "Q2"
+      ],
+      "routes": [
+        [
+          "K1",
+          "K5"
+        ],
+        [
+          "K2",
+          "K3"
+        ]
+      ]
+    }
+  ],
+  "tracks": [
+    "T1 主塔·过墙",
+    "T2 镇世·答题",
+    "T3 心魔·救险",
+    "T4 变局·塔签×深渊"
+  ],
+  "negativeControls": [
+    "missing-slot",
+    "same-adjacent-across-domain",
+    "duplicate-stage-reward",
+    "one-kit-only",
+    "no-free-input-route",
+    "missing-visitor"
+  ],
+  "baselineProbe": {
+    "tick": 1,
+    "f15Poise": 32,
+    "catalogue": 15
+  }
+}

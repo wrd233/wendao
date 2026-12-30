@@ -1,0 +1,722 @@
+{
+  "base": "14891402409462bacffde61cc5507634e59dd128",
+  "pressure": "frontier",
+  "hz": 120,
+  "entry": "V13 makeHordeSetup or makeWorldBossSetup(true_kill); native auto only",
+  "seedPolicy": "tower native stage seed once; raid seeds 17/42 separately",
+  "cost": {
+    "copiesGranted": 60,
+    "copiesLeft": 0,
+    "traces": {
+      "court": 1080,
+      "shadow": 1080,
+      "domains": 1080,
+      "rogue": 1080
+    },
+    "guMortal": 1900,
+    "guImmortal": 2040,
+    "guVenerable": 660,
+    "apertureMat": 240,
+    "earnedSelectScrolls": 0
+  },
+  "kits": [
+    [
+      "T1",
+      "引雷截阵",
+      "thunder",
+      "wu_yong",
+      "feng_jiuge"
+    ],
+    [
+      "T2",
+      "重刃斩首",
+      "blade",
+      "bo_qing",
+      "bai_ningbing"
+    ],
+    [
+      "T3",
+      "御剑护后",
+      "sword",
+      "long_gong",
+      "dongfang_changfan"
+    ],
+    [
+      "T4",
+      "瘟域荒林",
+      "gu",
+      "chen_yi",
+      "zi_shan"
+    ],
+    [
+      "T5",
+      "周天壁垒",
+      "star",
+      "lu_weiyin",
+      "qihai_laozu"
+    ],
+    [
+      "T6",
+      "斩岳血战",
+      "blade",
+      "hei_loulan",
+      "chu_du"
+    ]
+  ],
+  "scenes": [
+    {
+      "id": "H",
+      "title": "环形密集群体",
+      "floor": 276
+    },
+    {
+      "id": "R",
+      "title": "前排盾阵与分散远程",
+      "floor": 277
+    },
+    {
+      "id": "W",
+      "title": "破定硬墙／前排承压",
+      "floor": 280
+    },
+    {
+      "id": "K",
+      "title": "单王持久／域王",
+      "floor": 300
+    },
+    {
+      "id": "F",
+      "title": "赤炉冥渊主",
+      "boss": "red_furnace_lord"
+    },
+    {
+      "id": "N",
+      "title": "九幽万骨皇",
+      "boss": "nether_bone_emperor"
+    },
+    {
+      "id": "P",
+      "title": "焚天朱雀残灵",
+      "boss": "vermilion_phoenix"
+    },
+    {
+      "id": "A",
+      "title": "太古噬界鲲",
+      "boss": "abyss_kun"
+    }
+  ],
+  "packages": [
+    [
+      0,
+      0
+    ],
+    [
+      10,
+      0
+    ],
+    [
+      20,
+      0
+    ],
+    [
+      30,
+      0
+    ],
+    [
+      20,
+      3
+    ],
+    [
+      20,
+      9
+    ]
+  ],
+  "rows": 864,
+  "byStatus": {
+    "win": 846,
+    "lose": 18
+  },
+  "heat": [
+    {
+      "scene": "H",
+      "kit": "T1",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "H",
+      "kit": "T2",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "H",
+      "kit": "T3",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "H",
+      "kit": "T4",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "H",
+      "kit": "T5",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "H",
+      "kit": "T6",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "R",
+      "kit": "T1",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "R",
+      "kit": "T2",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "R",
+      "kit": "T3",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "R",
+      "kit": "T4",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "R",
+      "kit": "T5",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "R",
+      "kit": "T6",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "W",
+      "kit": "T1",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "W",
+      "kit": "T2",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "W",
+      "kit": "T3",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "W",
+      "kit": "T4",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "W",
+      "kit": "T5",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "W",
+      "kit": "T6",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "K",
+      "kit": "T1",
+      "n": 12,
+      "wins": 9,
+      "loss": 3,
+      "timeouts": 0
+    },
+    {
+      "scene": "K",
+      "kit": "T2",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "K",
+      "kit": "T3",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "K",
+      "kit": "T4",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "K",
+      "kit": "T5",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "K",
+      "kit": "T6",
+      "n": 12,
+      "wins": 12,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "F",
+      "kit": "T1",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "F",
+      "kit": "T2",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "F",
+      "kit": "T3",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "F",
+      "kit": "T4",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "F",
+      "kit": "T5",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "F",
+      "kit": "T6",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "N",
+      "kit": "T1",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "N",
+      "kit": "T2",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "N",
+      "kit": "T3",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "N",
+      "kit": "T4",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "N",
+      "kit": "T5",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "N",
+      "kit": "T6",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "P",
+      "kit": "T1",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "P",
+      "kit": "T2",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "P",
+      "kit": "T3",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "P",
+      "kit": "T4",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "P",
+      "kit": "T5",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "P",
+      "kit": "T6",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "A",
+      "kit": "T1",
+      "n": 24,
+      "wins": 23,
+      "loss": 1,
+      "timeouts": 0
+    },
+    {
+      "scene": "A",
+      "kit": "T2",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "A",
+      "kit": "T3",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "A",
+      "kit": "T4",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "A",
+      "kit": "T5",
+      "n": 24,
+      "wins": 24,
+      "loss": 0,
+      "timeouts": 0
+    },
+    {
+      "scene": "A",
+      "kit": "T6",
+      "n": 24,
+      "wins": 10,
+      "loss": 14,
+      "timeouts": 0
+    }
+  ],
+  "flips": [
+    {
+      "from": [
+        0,
+        0
+      ],
+      "to": [
+        10,
+        0
+      ],
+      "paired": 144,
+      "gain": 1,
+      "loss": 1,
+      "bothWin": 137,
+      "bothFail": 5,
+      "contrasts": [
+        {
+          "key": "K|T1|A|4008897308",
+          "from": "lose",
+          "to": "win",
+          "ticks": [
+            4085,
+            4050
+          ]
+        },
+        {
+          "key": "A|T1|A|17",
+          "from": "win",
+          "to": "lose",
+          "ticks": [
+            7675,
+            6881
+          ]
+        }
+      ]
+    },
+    {
+      "from": [
+        10,
+        0
+      ],
+      "to": [
+        20,
+        0
+      ],
+      "paired": 144,
+      "gain": 3,
+      "loss": 0,
+      "bothWin": 138,
+      "bothFail": 3,
+      "contrasts": [
+        {
+          "key": "K|T1|B|4008897308",
+          "from": "lose",
+          "to": "win",
+          "ticks": [
+            4306,
+            4590
+          ]
+        },
+        {
+          "key": "A|T1|A|17",
+          "from": "lose",
+          "to": "win",
+          "ticks": [
+            6881,
+            7470
+          ]
+        },
+        {
+          "key": "A|T6|B|42",
+          "from": "lose",
+          "to": "win",
+          "ticks": [
+            6215,
+            7635
+          ]
+        }
+      ]
+    },
+    {
+      "from": [
+        20,
+        0
+      ],
+      "to": [
+        30,
+        0
+      ],
+      "paired": 144,
+      "gain": 1,
+      "loss": 1,
+      "bothWin": 140,
+      "bothFail": 2,
+      "contrasts": [
+        {
+          "key": "A|T6|B|17",
+          "from": "lose",
+          "to": "win",
+          "ticks": [
+            6608,
+            7821
+          ]
+        },
+        {
+          "key": "A|T6|B|42",
+          "from": "win",
+          "to": "lose",
+          "ticks": [
+            7635,
+            7058
+          ]
+        }
+      ]
+    },
+    {
+      "from": [
+        20,
+        0
+      ],
+      "to": [
+        20,
+        3
+      ],
+      "paired": 144,
+      "gain": 3,
+      "loss": 0,
+      "bothWin": 141,
+      "bothFail": 0,
+      "contrasts": [
+        {
+          "key": "A|T6|A|17",
+          "from": "lose",
+          "to": "win",
+          "ticks": [
+            6991,
+            7549
+          ]
+        },
+        {
+          "key": "A|T6|A|42",
+          "from": "lose",
+          "to": "win",
+          "ticks": [
+            6768,
+            7890
+          ]
+        },
+        {
+          "key": "A|T6|B|17",
+          "from": "lose",
+          "to": "win",
+          "ticks": [
+            6608,
+            7688
+          ]
+        }
+      ]
+    },
+    {
+      "from": [
+        20,
+        3
+      ],
+      "to": [
+        20,
+        9
+      ],
+      "paired": 144,
+      "gain": 0,
+      "loss": 0,
+      "bothWin": 144,
+      "bothFail": 0,
+      "contrasts": []
+    }
+  ],
+  "dominance": {
+    "matchedBlocks": 144,
+    "bestIncludingTies": {
+      "T6": 28,
+      "T1": 27,
+      "T4": 6,
+      "T3": 10,
+      "T2": 40,
+      "T5": 33
+    },
+    "strictBest": {
+      "T6": 28,
+      "T1": 27,
+      "T4": 6,
+      "T3": 10,
+      "T2": 40,
+      "T5": 33
+    },
+    "tiedBlocks": 0,
+    "onlyWinningKit": {}
+  }
+}

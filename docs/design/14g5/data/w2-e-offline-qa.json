@@ -1,0 +1,42 @@
+{
+  "schema": "14g5/w2-e-qa/1",
+  "sha256": "ae9c1fd04d6315a376bfcede18a70e4d683b9ce8474e4c0ae40bfb3fe8041c12",
+  "bytes": 268589,
+  "chromium": "158.0.8127.0",
+  "inlineScriptsChecked": 1,
+  "base": "14891402409462bacffde61cc5507634e59dd128",
+  "sources": 10,
+  "rawRows": 864,
+  "profiles": [
+    {
+      "profile": "desktop",
+      "viewport": [
+        1280,
+        800
+      ],
+      "hasTouch": false,
+      "gestures": 132,
+      "heroNodeComparisons": 105,
+      "matrixCellComparisons": 720,
+      "zeroSampleFilters": 1,
+      "viewportChecks": 5,
+      "externalRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "profile": "touch",
+      "viewport": [
+        390,
+        844
+      ],
+      "hasTouch": true,
+      "gestures": 132,
+      "heroNodeComparisons": 105,
+      "matrixCellComparisons": 720,
+      "zeroSampleFilters": 1,
+      "viewportChecks": 5,
+      "externalRequests": 0,
+      "pageErrors": 0
+    }
+  ]
+}

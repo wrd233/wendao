@@ -1,0 +1,3830 @@
+{
+  "schema": "14g5/w2-a/1",
+  "source": "V13 frozen plus separately labelled V15 candidate",
+  "hz": 120,
+  "sourceRefs": {
+    "v13": "14891402409462bacffde61cc5507634e59dd128",
+    "horizontal": "d2314518422fb958b5a606eda9936bc9508a5b9f",
+    "macro": "01baad0bd137049e746b111cd912eb5243067d86"
+  },
+  "costs": {
+    "R4": "rank 4 / 七转启蛊",
+    "R6": "rank 6 / 八转启窍",
+    "R7": "rank 7 / 九转一重启铭",
+    "G10": {
+      "mortal": 190
+    },
+    "G20": {
+      "mortal": 190,
+      "immortal": 255
+    },
+    "G30": {
+      "mortal": 190,
+      "immortal": 255,
+      "venerable": 330
+    },
+    "A3": 30,
+    "A9": 90,
+    "E30": {
+      "cyan": 1125
+    },
+    "E60": {
+      "cyan": 1125,
+      "violet": 1410
+    },
+    "guestStones": 3600
+  },
+  "familyCaps": {
+    "intercept": 3,
+    "clock": 2,
+    "revive": 1,
+    "opening": 3,
+    "projectile": 3,
+    "control": 2,
+    "geometry": 3,
+    "survival": 1,
+    "movement": 2,
+    "conversion": 3
+  },
+  "nodeKeys": [
+    "G10",
+    "G20",
+    "G30",
+    "A3",
+    "A9",
+    "E30",
+    "E60"
+  ],
+  "v13FirstTick": [
+    {
+      "id": "long_gong",
+      "rankOnFirstCopy": 0,
+      "presentAtTick": 1,
+      "role": "tank",
+      "effective": {
+        "rank": 0,
+        "guLevel": 0,
+        "apertureCount": 0,
+        "engraveLevel": 0,
+        "sealed": false
+      }
+    },
+    {
+      "id": "feng_jiuge",
+      "rankOnFirstCopy": 0,
+      "presentAtTick": 1,
+      "role": "support",
+      "effective": {
+        "rank": 0,
+        "guLevel": 0,
+        "apertureCount": 0,
+        "engraveLevel": 0,
+        "sealed": false
+      }
+    },
+    {
+      "id": "chen_yi",
+      "rankOnFirstCopy": 0,
+      "presentAtTick": 1,
+      "role": "healer",
+      "effective": {
+        "rank": 0,
+        "guLevel": 0,
+        "apertureCount": 0,
+        "engraveLevel": 0,
+        "sealed": false
+      }
+    },
+    {
+      "id": "bo_qing",
+      "rankOnFirstCopy": 0,
+      "presentAtTick": 1,
+      "role": "dps",
+      "effective": {
+        "rank": 0,
+        "guLevel": 0,
+        "apertureCount": 0,
+        "engraveLevel": 0,
+        "sealed": false
+      }
+    },
+    {
+      "id": "bai_ningbing",
+      "rankOnFirstCopy": 0,
+      "presentAtTick": 1,
+      "role": "control",
+      "effective": {
+        "rank": 0,
+        "guLevel": 0,
+        "apertureCount": 0,
+        "engraveLevel": 0,
+        "sealed": false
+      }
+    },
+    {
+      "id": "zi_shan",
+      "rankOnFirstCopy": 0,
+      "presentAtTick": 1,
+      "role": "support",
+      "effective": {
+        "rank": 0,
+        "guLevel": 0,
+        "apertureCount": 0,
+        "engraveLevel": 0,
+        "sealed": false
+      }
+    },
+    {
+      "id": "wu_yong",
+      "rankOnFirstCopy": 0,
+      "presentAtTick": 1,
+      "role": "control",
+      "effective": {
+        "rank": 0,
+        "guLevel": 0,
+        "apertureCount": 0,
+        "engraveLevel": 0,
+        "sealed": false
+      }
+    },
+    {
+      "id": "lu_weiyin",
+      "rankOnFirstCopy": 0,
+      "presentAtTick": 1,
+      "role": "tank",
+      "effective": {
+        "rank": 0,
+        "guLevel": 0,
+        "apertureCount": 0,
+        "engraveLevel": 0,
+        "sealed": false
+      }
+    },
+    {
+      "id": "hei_loulan",
+      "rankOnFirstCopy": 0,
+      "presentAtTick": 1,
+      "role": "dps",
+      "effective": {
+        "rank": 0,
+        "guLevel": 0,
+        "apertureCount": 0,
+        "engraveLevel": 0,
+        "sealed": false
+      }
+    },
+    {
+      "id": "dongfang_changfan",
+      "rankOnFirstCopy": 0,
+      "presentAtTick": 1,
+      "role": "support",
+      "effective": {
+        "rank": 0,
+        "guLevel": 0,
+        "apertureCount": 0,
+        "engraveLevel": 0,
+        "sealed": false
+      }
+    },
+    {
+      "id": "qihai_laozu",
+      "rankOnFirstCopy": 0,
+      "presentAtTick": 1,
+      "role": "tank",
+      "effective": {
+        "rank": 0,
+        "guLevel": 0,
+        "apertureCount": 0,
+        "engraveLevel": 0,
+        "sealed": false
+      }
+    },
+    {
+      "id": "chu_du",
+      "rankOnFirstCopy": 0,
+      "presentAtTick": 1,
+      "role": "dps",
+      "effective": {
+        "rank": 0,
+        "guLevel": 0,
+        "apertureCount": 0,
+        "engraveLevel": 0,
+        "sealed": false
+      }
+    },
+    {
+      "id": "xing_su",
+      "rankOnFirstCopy": 2,
+      "presentAtTick": 1,
+      "role": "control",
+      "effective": {
+        "rank": 2,
+        "guLevel": 0,
+        "apertureCount": 0,
+        "engraveLevel": 0,
+        "sealed": false
+      }
+    },
+    {
+      "id": "hong_lian",
+      "rankOnFirstCopy": 2,
+      "presentAtTick": 1,
+      "role": "control",
+      "effective": {
+        "rank": 2,
+        "guLevel": 0,
+        "apertureCount": 0,
+        "engraveLevel": 0,
+        "sealed": false
+      }
+    },
+    {
+      "id": "you_hun",
+      "rankOnFirstCopy": 2,
+      "presentAtTick": 1,
+      "role": "control",
+      "effective": {
+        "rank": 2,
+        "guLevel": 0,
+        "apertureCount": 0,
+        "engraveLevel": 0,
+        "sealed": false
+      }
+    }
+  ],
+  "heroes": [
+    {
+      "id": "long_gong",
+      "primitive": "LG_INTERCEPT",
+      "label": "龙门截潮：站到射线中，替身挡一弹",
+      "questions": [
+        "Q8",
+        "Q4"
+      ],
+      "weakness": [
+        "Q5",
+        "Q6"
+      ],
+      "alternative": "气海转弹；无护道人也可贴柱换线",
+      "early": "入队即已有基础挡弹，鲜明变化不必等九窍。见射源→掩体→跟随盾位。",
+      "core": {
+        "family": "intercept",
+        "range": 2.4,
+        "cd": 240,
+        "limit": 3,
+        "until": 30,
+        "maxTargets": 1,
+        "action": "projectile.block"
+      },
+      "nodes": [
+        {
+          "key": "G10",
+          "kind": "细控",
+          "trigger": "前方可拦弹进入1.45半径",
+          "effect": "格挡后在原位留30刻弹线方向；下次集火可转朝源头",
+          "cap": "一次1条，240刻同族冷却",
+          "counter": "地面红圈不属实体弹",
+          "metric": "blockLine.direction"
+        },
+        {
+          "key": "G20",
+          "kind": "质变",
+          "trigger": "有可拦弹将穿过主角前2.4单位防线且龙公可达",
+          "effect": "本人横移至交点挡该弹，30刻内不能再移动；牺牲跟队输出",
+          "cap": "每240刻一次、每场3次，薄墙不可穿",
+          "counter": "多角交叉、不可拦波、圈伤",
+          "metric": "projectile.block:rootUID/allySaved"
+        },
+        {
+          "key": "G30",
+          "kind": "旧保留",
+          "trigger": "本人真实致死且有本场旧保命权",
+          "effect": "按原龙公资格保本人，不借全队护命；新设计只加可读凭记",
+          "cap": "旧满配救命一次，经典重放不改",
+          "counter": "第二轮致命击",
+          "metric": "oldSave.hpBeforeAfter"
+        },
+        {
+          "key": "A3",
+          "kind": "几何",
+          "trigger": "保护指令下龙公与主角同条拦截线",
+          "effect": "允许把横移交点后挪0.6单位；非延长拦截窗",
+          "cap": "每次仍只拦一枚原弹",
+          "counter": "绕后弹夺线",
+          "metric": "intercept.offset"
+        },
+        {
+          "key": "A9",
+          "kind": "站位",
+          "trigger": "已实扣一次格挡且队友在身后2.6内",
+          "effect": "给一人30刻抗击退，移出即止，不增加盾量",
+          "cap": "同事由一席一券，不叠无敌",
+          "counter": "侧打/移动离线",
+          "metric": "stable.ticks"
+        },
+        {
+          "key": "E30",
+          "kind": "选距",
+          "trigger": "格挡成功后下一弹将从另一侧到达",
+          "effect": "开战可选宽拦2.1或窄拦1.45且少停12刻",
+          "cap": "二选一；不扩大G20的最大横移",
+          "counter": "长距离分叉",
+          "metric": "block.radius"
+        },
+        {
+          "key": "E60",
+          "kind": "换形",
+          "trigger": "单场累计第8次有效原弹格挡",
+          "effect": "把旧反击改为可选朝来向扇推最多2个小怪0.8单位；保留旧式可选",
+          "cap": "每场1次；王免位移",
+          "counter": "无弹或固定王",
+          "metric": "reply.displaced"
+        }
+      ],
+      "name": "龙公",
+      "faction": "court",
+      "role": "tank",
+      "towerRole": "tank",
+      "rarity": "elite",
+      "v13Ref": "data/w1-a-guardians.json#heroes[id=long_gong]",
+      "v13Nodes": [
+        {
+          "key": "G10",
+          "claim": "气墙每挡下 1 发敌方子弹，回复自身 4% 最大护盾。",
+          "type": "兑现",
+          "actual": "每挡一弹回自身盾上限的4%，受上限截断。"
+        },
+        {
+          "key": "G20",
+          "claim": "开气墙时强制拉住全屏精英和冲锋怪仇恨，保护主角安稳输出。",
+          "type": "无专属",
+          "actual": "未找到全屏嘲讽或改变冲锋目标的+20分支；站到弹线是基础职业动作。"
+        },
+        {
+          "key": "G30",
+          "claim": "每场首次濒死强制触发满额《三气归来》，满血满盾并炸飞全屏小怪！",
+          "type": "部分",
+          "actual": "一次致死回满自身血盾，额外无敌120 tick，震退仅半径4.8而非全屏。"
+        },
+        {
+          "key": "A3",
+          "claim": "进场直接自带 45% 气血厚盾，开局就能顶脸吃伤害。",
+          "type": "兑现",
+          "actual": "入场盾改为规格HP的45%；并非再叠45%。"
+        },
+        {
+          "key": "A9",
+          "claim": "主角站在龙公身后近距离输出时，同步享受 40% 减伤与免控。",
+          "type": "部分",
+          "actual": "距离≤2.6主角受伤×.6，不判前后或免控。"
+        },
+        {
+          "key": "E30",
+          "claim": "弹幕拦截范围扩大 45%，能替全队挡住成片扇形弹幕。",
+          "type": "兑现",
+          "actual": "拦弹半径1.45→2.1，约+44.83%。"
+        },
+        {
+          "key": "E60",
+          "claim": "累计挡满 8 发子弹自动震出龙息波，击晕小怪并削减妖王定力。",
+          "type": "部分",
+          "actual": "每8次拦弹，打当前一目标并破定/击退；未见范围眩晕。"
+        }
+      ],
+      "minOwned": {
+        "G10": 4,
+        "G20": 4,
+        "G30": 4,
+        "A3": 6,
+        "A9": 6,
+        "E30": 7,
+        "E60": 7
+      },
+      "candidateTest": {
+        "input": {
+          "id": "long_gong",
+          "family": "intercept",
+          "paidRank": 4,
+          "paidGu": 20,
+          "effectiveRank": 4,
+          "effectiveGu": 20,
+          "oldMode": false,
+          "tick": 100,
+          "expiry": 101,
+          "targets": 3,
+          "range": 2.4,
+          "targetUID": "T1",
+          "rootUID": "R1",
+          "phase": "A",
+          "mode": "shadow",
+          "lineage": "primary",
+          "leased": false,
+          "real": true,
+          "ready": true,
+          "hostile": false,
+          "guard": true,
+          "wall": true,
+          "playerHP": 1000,
+          "before": 65,
+          "amount": 650,
+          "castRemaining": 48,
+          "fired": true
+        },
+        "positive": {
+          "ok": true,
+          "seen": [
+            "interceptableCrossing"
+          ],
+          "action": "projectile.block",
+          "delta": {
+            "originalBulletsRemoved": 1,
+            "repositionPause": 30,
+            "lifeRefund": 0
+          },
+          "record": {
+            "period": 1,
+            "from": 100,
+            "to": 130,
+            "targets": 1,
+            "parent": "R1",
+            "id": "T1",
+            "phase": "A",
+            "trial": true
+          }
+        },
+        "negative": {
+          "nanTick": "invalidEnvelope",
+          "infiniteTick": "invalidEnvelope",
+          "unsafeTick": "invalidEnvelope",
+          "negativeTick": "invalidEnvelope",
+          "nanRange": "invalidEnvelope",
+          "negativeRange": "invalidEnvelope",
+          "fractionTargets": "invalidEnvelope",
+          "negativeTargets": "invalidEnvelope",
+          "nanExpiry": "invalidEnvelope",
+          "emptyRoot": "invalidEnvelope",
+          "blankTarget": "invalidEnvelope",
+          "missingSource": "invalidEnvelope",
+          "unknownMode": "invalidEnvelope",
+          "nanOwned": "invalidEnvelope",
+          "nanDamage": "invalidEnvelope",
+          "badCauseFlag": "invalidEnvelope",
+          "sameRootTwice": "rootAlreadySpent",
+          "notOwnedRank": "notOwned",
+          "notOwnedGu": "notOwned",
+          "deployedRankCapped": "sealed",
+          "deployedGuCapped": "sealed",
+          "originalModeMayNotUseNewTicket": "oldModeDoesNotMintNewTicket",
+          "differentGuardianSameNumber": "sourceMismatch",
+          "secondary": "secondaryNoRoot",
+          "expiresAtTick": "expired",
+          "oneUnitOutside": "outOfReach",
+          "differentPhase": "staleGeneration",
+          "noCause": "noMatchingCause",
+          "noEligibleRecipient": "immuneOrWrongTarget",
+          "shadowCannotEnterLive": "trialNotOwned",
+          "oneTickBeforeCD": "teamFamilyICD",
+          "finiteBudgetAtNextCD": "teamFamilySpent",
+          "afterSettlement": "terminal"
+        },
+        "acceptedBeforeTeamCap": 3
+      }
+    },
+    {
+      "id": "feng_jiuge",
+      "primitive": "FJ_RELAY",
+      "label": "合拍递音：让指定队友情愿晚开或抢一拍",
+      "questions": [
+        "Q6",
+        "Q3"
+      ],
+      "weakness": [
+        "Q4",
+        "Q8"
+      ],
+      "alternative": "东方球；无卡手动预留原生能量",
+      "early": "基础歌有节奏；首次开大给玩家看到下一次友方小技倒计时。",
+      "core": {
+        "family": "clock",
+        "range": 5,
+        "cd": 480,
+        "limit": 2,
+        "until": 36,
+        "maxTargets": 1,
+        "action": "ally.skillAdvance"
+      },
+      "nodes": [
+        {
+          "key": "G10",
+          "kind": "细控",
+          "trigger": "本人大招启动、近5单位有活队友",
+          "effect": "广播可接拍的单一队友与小技剩时，先显示再选",
+          "cap": "1目标/歌，不返怒",
+          "counter": "孤身无队友",
+          "metric": "relay.preview"
+        },
+        {
+          "key": "G20",
+          "kind": "质变",
+          "trigger": "本人歌有效且受标队友的小技原剩24–72刻",
+          "effect": "把该技能待办前移最多36刻、但不早于下一刻；原待办取消，不加能",
+          "cap": "每480刻1次、每场2次；不改大招/全队CD",
+          "counter": "诅咒沉默、错过目标窗口",
+          "metric": "ally.skillAdvance:oldTick/newTick"
+        },
+        {
+          "key": "G30",
+          "kind": "取舍",
+          "trigger": "队友处在唱拍窗但下一次敌读条尚未起",
+          "effect": "可选择把同一待办延后最多36刻取代抢拍",
+          "cap": "同一券，不可先延后再前移",
+          "counter": "敌人改变读条顺序",
+          "metric": "relay.delay"
+        },
+        {
+          "key": "A3",
+          "kind": "质变",
+          "trigger": "两个队友同时待发且受标者处在不可达区",
+          "effect": "把同一接拍标记交给5单位内另一人，不复制",
+          "cap": "每首1次，交接耗12刻",
+          "counter": "全部离圈/同刻两人争同一票",
+          "metric": "relay.receiverUID"
+        },
+        {
+          "key": "A9",
+          "kind": "保留",
+          "trigger": "己方原创大招播放完、有接歌目标",
+          "effect": "选择原有回能式或额外提前24刻的无能量续句，二者互斥",
+          "cap": "每歌只1人，团队充能券不可由子事件回充",
+          "counter": "零能封锁、单人",
+          "metric": "relay.route"
+        },
+        {
+          "key": "E30",
+          "kind": "可读",
+          "trigger": "目标的小技因硬控不能开",
+          "effect": "可将指挥标记保留24刻供手动重新指定，不缩剩余CD",
+          "cap": "1次不刷新歌长",
+          "counter": "超窗仍拒绝",
+          "metric": "relay.expireTick"
+        },
+        {
+          "key": "E60",
+          "kind": "取舍",
+          "trigger": "歌将结束且最近目标刚已收过一次接拍",
+          "effect": "维持旧时长，或消耗尾拍提前结束替另一人预报威胁方向",
+          "cap": "无额外技、能量或攻击倍率",
+          "counter": "连续双读条仍需两次应对",
+          "metric": "song.endOrWarn"
+        }
+      ],
+      "name": "凤九歌",
+      "faction": "court",
+      "role": "support",
+      "towerRole": "support",
+      "rarity": "elite",
+      "v13Ref": "data/w1-a-guardians.json#heroes[id=feng_jiuge]",
+      "v13Nodes": [
+        {
+          "key": "G10",
+          "claim": "《九音连环》每次命中叠加全队 3% 攻速（最多 10 层）。",
+          "type": "无专属",
+          "actual": "未见按命中叠10层攻速，普攻加速来自基础歌。"
+        },
+        {
+          "key": "G20",
+          "claim": "唱响《命运歌》时净化全队负面状态并瞬间补 15% 护盾。",
+          "type": "部分",
+          "actual": "放大给主角15%最大血量作盾、活护道人各25%盾；未找到净化。"
+        },
+        {
+          "key": "G30",
+          "claim": "《命运歌》期间全队暴击率 +25%，敌人攻击有 25% 概率直接打偏！",
+          "type": "仅写标记",
+          "actual": "写fengBiasUntil，无实战读者；不发生明示的25%闪避或暴击。"
+        },
+        {
+          "key": "A3",
+          "claim": "开场 3 秒立刻自动甩出一轮小音刃，让全队抢先起速。",
+          "type": "部分",
+          "actual": "tick180即1.5秒挂300 tick歌，不发文案所说3秒音刃。"
+        },
+        {
+          "key": "A9",
+          "claim": "任意队友放大招后，凤九歌免费补炸一道音爆并给全队回 15% 怒气。",
+          "type": "部分",
+          "actual": "别人开大时主角回10、活护道人各回15；没有独立音爆。"
+        },
+        {
+          "key": "E30",
+          "claim": "普攻音波变为直线贯穿伤害，顺带帮队伍收割远程脆皮。",
+          "type": "无专属",
+          "actual": "普通攻击仍单目标；无此级贯穿判定。"
+        },
+        {
+          "key": "E60",
+          "claim": "《命运歌》持续时间延长 50%，几乎全程覆盖高难 Boss 战。",
+          "type": "兑现",
+          "actual": "基础歌持续480→720 tick（4→6秒）；不保证永久覆盖。"
+        }
+      ],
+      "minOwned": {
+        "G10": 4,
+        "G20": 4,
+        "G30": 4,
+        "A3": 6,
+        "A9": 6,
+        "E30": 7,
+        "E60": 7
+      },
+      "candidateTest": {
+        "input": {
+          "id": "feng_jiuge",
+          "family": "clock",
+          "paidRank": 4,
+          "paidGu": 20,
+          "effectiveRank": 4,
+          "effectiveGu": 20,
+          "oldMode": false,
+          "tick": 100,
+          "expiry": 101,
+          "targets": 3,
+          "range": 5,
+          "targetUID": "T1",
+          "rootUID": "R1",
+          "phase": "A",
+          "mode": "shadow",
+          "lineage": "primary",
+          "leased": false,
+          "real": true,
+          "ready": true,
+          "hostile": false,
+          "guard": true,
+          "wall": true,
+          "playerHP": 1000,
+          "before": 65,
+          "amount": 650,
+          "castRemaining": 48,
+          "fired": true
+        },
+        "positive": {
+          "ok": true,
+          "seen": [
+            "pendingAllySkill"
+          ],
+          "action": "ally.skillAdvance",
+          "delta": {
+            "oldTick": 148,
+            "newTick": 112,
+            "energyDelta": 0
+          },
+          "record": {
+            "period": 1,
+            "from": 100,
+            "to": 136,
+            "targets": 1,
+            "parent": "R1",
+            "id": "T1",
+            "phase": "A",
+            "trial": true
+          }
+        },
+        "negative": {
+          "nanTick": "invalidEnvelope",
+          "infiniteTick": "invalidEnvelope",
+          "unsafeTick": "invalidEnvelope",
+          "negativeTick": "invalidEnvelope",
+          "nanRange": "invalidEnvelope",
+          "negativeRange": "invalidEnvelope",
+          "fractionTargets": "invalidEnvelope",
+          "negativeTargets": "invalidEnvelope",
+          "nanExpiry": "invalidEnvelope",
+          "emptyRoot": "invalidEnvelope",
+          "blankTarget": "invalidEnvelope",
+          "missingSource": "invalidEnvelope",
+          "unknownMode": "invalidEnvelope",
+          "nanOwned": "invalidEnvelope",
+          "nanDamage": "invalidEnvelope",
+          "badCauseFlag": "invalidEnvelope",
+          "sameRootTwice": "rootAlreadySpent",
+          "notOwnedRank": "notOwned",
+          "notOwnedGu": "notOwned",
+          "deployedRankCapped": "sealed",
+          "deployedGuCapped": "sealed",
+          "originalModeMayNotUseNewTicket": "oldModeDoesNotMintNewTicket",
+          "differentGuardianSameNumber": "sourceMismatch",
+          "secondary": "secondaryNoRoot",
+          "expiresAtTick": "expired",
+          "oneUnitOutside": "outOfReach",
+          "differentPhase": "staleGeneration",
+          "noCause": "noMatchingCause",
+          "noEligibleRecipient": "immuneOrWrongTarget",
+          "shadowCannotEnterLive": "trialNotOwned",
+          "oneTickBeforeCD": "teamFamilyICD",
+          "finiteBudgetAtNextCD": "teamFamilySpent",
+          "afterSettlement": "terminal",
+          "relay23": "outOfRelayWindow",
+          "relay73": "outOfRelayWindow"
+        },
+        "acceptedBeforeTeamCap": 2
+      }
+    },
+    {
+      "id": "chen_yi",
+      "primitive": "CY_LANTERN",
+      "label": "木灯续阵：拉灯争取复位，不是无限复活",
+      "questions": [
+        "Q4",
+        "Q7"
+      ],
+      "weakness": [
+        "Q5",
+        "Q6"
+      ],
+      "alternative": "楚度撑线+主角近身救灯；无卡贴灯原救援",
+      "early": "基础树/近身救援均能试解；初期不许把树写成无限替死。",
+      "core": {
+        "family": "revive",
+        "range": 4,
+        "cd": 720,
+        "limit": 1,
+        "until": 120,
+        "maxTargets": 1,
+        "action": "lantern.pull"
+      },
+      "nodes": [
+        {
+          "key": "G10",
+          "kind": "细控",
+          "trigger": "本人小技时有一盏已倒星灯",
+          "effect": "在最近灯和主角之间划4单位援线，提示可回撤方向",
+          "cap": "每600刻1个指示",
+          "counter": "本人也倒地不画",
+          "metric": "revive.line"
+        },
+        {
+          "key": "G20",
+          "kind": "质变",
+          "trigger": "活着的陈衣在4单位内找到倒地灯、玩家保护指令",
+          "effect": "拉灯向主角1.2单位并计入最多54救援进度；再需玩家或队友持续补足",
+          "cap": "每场1盏、不直接复活，720刻冷却，120刻内必须靠近",
+          "counter": "抢杀陈衣、隔墙、超时",
+          "metric": "lantern.pull:distance/progress"
+        },
+        {
+          "key": "G30",
+          "kind": "旧保留",
+          "trigger": "主角真致死且陈衣存活/持有旧替死资格",
+          "effect": "保留一次原救命，本人的树不会复制资格；与红莲同根只发一票",
+          "cap": "旧模式用旧顺序；不重置累计/奖励",
+          "counter": "再次致命、治疗封印",
+          "metric": "player.saveTicket"
+        },
+        {
+          "key": "A3",
+          "kind": "质变",
+          "trigger": "救援线已建立且主角停在树内连续60刻",
+          "effect": "替主角把54进度交给同一盏灯；不增加进度总额度",
+          "cap": "一次/灯；离圈清掉连续计数",
+          "counter": "推离树圈/高频AOE",
+          "metric": "tree.relayTicks"
+        },
+        {
+          "key": "A9",
+          "kind": "选路",
+          "trigger": "场上两盏候选灯",
+          "effect": "开战选最靠近主角/最低倒地次序，有效距离4不变",
+          "cap": "仍只拉一盏，不同时救两个",
+          "counter": "最佳目标在墙外",
+          "metric": "lantern.pickUID"
+        },
+        {
+          "key": "E30",
+          "kind": "取舍",
+          "trigger": "种树时",
+          "effect": "二选半径3.2或半径2.5并把树挪向受阻灯0.8单位",
+          "cap": "一次定位，不能跟人移动",
+          "counter": "远程分散",
+          "metric": "tree.center"
+        },
+        {
+          "key": "E60",
+          "kind": "旧保留",
+          "trigger": "同时施放第二棵时",
+          "effect": "旧档可维持双树；候选两区重合只按最近一树积救援进度",
+          "cap": "有效救援最多1份/灯/tick，全队公用救命券",
+          "counter": "频繁离圈",
+          "metric": "tree.overlapSuppressed"
+        }
+      ],
+      "name": "陈衣",
+      "faction": "court",
+      "role": "healer",
+      "towerRole": "healer",
+      "rarity": "elite",
+      "v13Ref": "data/w1-a-guardians.json#heroes[id=chen_yi]",
+      "v13Nodes": [
+        {
+          "key": "G10",
+          "claim": "溢出的治疗量 70% 自动转化为护体护盾，永不浪费。",
+          "type": "兑现",
+          "actual": "神树治疗主角溢出才有70%转蓝盾；队友溢疗不走此分支。"
+        },
+        {
+          "key": "G20",
+          "claim": "站在神树圈内的友军移速 +25%，免疫减速与毒伤。",
+          "type": "无专属",
+          "actual": "未见神树范围内加移速、抗减速和免毒。"
+        },
+        {
+          "key": "G30",
+          "claim": "主角吃致命一击时神树自动枯萎替死：锁血无敌 2 秒并瞬间回 50% 血！",
+          "type": "部分",
+          "actual": "一次救主回50%HP+至少25%盾、240tick无敌；不必已有树或消耗树。"
+        },
+        {
+          "key": "A3",
+          "claim": "进场 2 秒直接种下首棵因果神树，无需苦等攒怒。",
+          "type": "部分",
+          "actual": "入场tick180=1.5秒种树，持续600tick，不是2秒。"
+        },
+        {
+          "key": "A9",
+          "claim": "护道人倒地化成星灯时，陈衣远程射出木藤直接将其拉起满盾复活！",
+          "type": "部分",
+          "actual": "远处倒地者每tick累加.45救援而非瞬间复活；无脉道约4秒。"
+        },
+        {
+          "key": "E30",
+          "claim": "神树范围扩大 30%，单次治疗量再提高 35%。",
+          "type": "兑现",
+          "actual": "非开场的大树半径2.5→3.2、强度1→1.35。"
+        },
+        {
+          "key": "E60",
+          "claim": "场上最多可同时存在两棵神树，全图覆盖永动机续航。",
+          "type": "兑现",
+          "actual": "大招替换最旧树前上限1→2；仍受有效期、位置限制。"
+        }
+      ],
+      "minOwned": {
+        "G10": 4,
+        "G20": 4,
+        "G30": 4,
+        "A3": 6,
+        "A9": 6,
+        "E30": 7,
+        "E60": 7
+      },
+      "candidateTest": {
+        "input": {
+          "id": "chen_yi",
+          "family": "revive",
+          "paidRank": 4,
+          "paidGu": 20,
+          "effectiveRank": 4,
+          "effectiveGu": 20,
+          "oldMode": false,
+          "tick": 100,
+          "expiry": 101,
+          "targets": 3,
+          "range": 4,
+          "targetUID": "T1",
+          "rootUID": "R1",
+          "phase": "A",
+          "mode": "shadow",
+          "lineage": "primary",
+          "leased": false,
+          "real": true,
+          "ready": true,
+          "hostile": false,
+          "guard": true,
+          "wall": true,
+          "playerHP": 1000,
+          "before": 65,
+          "amount": 650,
+          "castRemaining": 48,
+          "fired": true
+        },
+        "positive": {
+          "ok": true,
+          "seen": [
+            "downedLantern"
+          ],
+          "action": "lantern.pull",
+          "delta": {
+            "move": 1.2,
+            "progress": 54,
+            "revived": false
+          },
+          "record": {
+            "period": 1,
+            "from": 100,
+            "to": 220,
+            "targets": 1,
+            "parent": "R1",
+            "id": "T1",
+            "phase": "A",
+            "trial": true
+          }
+        },
+        "negative": {
+          "nanTick": "invalidEnvelope",
+          "infiniteTick": "invalidEnvelope",
+          "unsafeTick": "invalidEnvelope",
+          "negativeTick": "invalidEnvelope",
+          "nanRange": "invalidEnvelope",
+          "negativeRange": "invalidEnvelope",
+          "fractionTargets": "invalidEnvelope",
+          "negativeTargets": "invalidEnvelope",
+          "nanExpiry": "invalidEnvelope",
+          "emptyRoot": "invalidEnvelope",
+          "blankTarget": "invalidEnvelope",
+          "missingSource": "invalidEnvelope",
+          "unknownMode": "invalidEnvelope",
+          "nanOwned": "invalidEnvelope",
+          "nanDamage": "invalidEnvelope",
+          "badCauseFlag": "invalidEnvelope",
+          "sameRootTwice": "rootAlreadySpent",
+          "notOwnedRank": "notOwned",
+          "notOwnedGu": "notOwned",
+          "deployedRankCapped": "sealed",
+          "deployedGuCapped": "sealed",
+          "originalModeMayNotUseNewTicket": "oldModeDoesNotMintNewTicket",
+          "differentGuardianSameNumber": "sourceMismatch",
+          "secondary": "secondaryNoRoot",
+          "expiresAtTick": "expired",
+          "oneUnitOutside": "outOfReach",
+          "differentPhase": "staleGeneration",
+          "noCause": "noMatchingCause",
+          "noEligibleRecipient": "immuneOrWrongTarget",
+          "shadowCannotEnterLive": "trialNotOwned",
+          "oneTickBeforeCD": "teamFamilyICD",
+          "finiteBudgetAtNextCD": "teamFamilySpent",
+          "afterSettlement": "terminal"
+        },
+        "acceptedBeforeTeamCap": 1
+      }
+    },
+    {
+      "id": "bo_qing",
+      "primitive": "BQ_FRACTURE",
+      "label": "裂隙点杀：把空门那一拍留给刀口",
+      "questions": [
+        "Q3",
+        "Q6"
+      ],
+      "weakness": [
+        "Q1",
+        "Q8"
+      ],
+      "alternative": "黑楼兰拆盾或原生重刃破定",
+      "early": "基础破定大能练；未获薄青亦可靠重刃打出空门。",
+      "core": {
+        "family": "opening",
+        "range": 4.5,
+        "cd": 360,
+        "limit": 3,
+        "until": 72,
+        "maxTargets": 1,
+        "action": "break.exposeSeam"
+      },
+      "nodes": [
+        {
+          "key": "G10",
+          "kind": "细控",
+          "trigger": "原生攻击命中可破定目标",
+          "effect": "给该目标显示距破定的余格及下一次重剑预计帧，不造新易伤",
+          "cap": "1目标，非永久叠层",
+          "counter": "不可破王显示拒绝",
+          "metric": "break.predictedTick"
+        },
+        {
+          "key": "G20",
+          "kind": "质变",
+          "trigger": "非派生破定落地，目标有本阶段合法壳/空门",
+          "effect": "冻结一个72刻的可瞄破绽坐标；下一原创手动重击可沿坐标命中刚转身的目标，不叠伤",
+          "cap": "每360刻1，最多3壳代/场，绝不刷新王窗",
+          "counter": "新护盾覆盖、换相、错过72刻",
+          "metric": "break.exposeSeam:firstHitLag"
+        },
+        {
+          "key": "G30",
+          "kind": "旧保留",
+          "trigger": "低血真敌且正常命中",
+          "effect": "旧斩首阈保留；候选可换“保留斩首，转向下一活敌”的手动确认，不穿专属王盾",
+          "cap": "1根1目标，世界Boss仍免斩",
+          "counter": "残盾、满血小怪",
+          "metric": "execute.eligible"
+        },
+        {
+          "key": "A3",
+          "kind": "质变",
+          "trigger": "窗内第一次命中来自另一护道人/主形",
+          "effect": "可把裂隙准星沿旧目标移动方向移1单位，仅保留余下窗口",
+          "cap": "每壳代1次，过墙拒绝",
+          "counter": "固定王地理无收益",
+          "metric": "seam.retarget"
+        },
+        {
+          "key": "A9",
+          "kind": "取舍",
+          "trigger": "同一空门上序列中首个延迟攻击落地",
+          "effect": "可选为这段留最后24刻瞄点，别人不再使用；不和旧伤倍率双计",
+          "cap": "窗口总长不变",
+          "counter": "被诱饵先消费",
+          "metric": "seam.reserved"
+        },
+        {
+          "key": "E30",
+          "kind": "旧保留",
+          "trigger": "已有旧斩首资格",
+          "effect": "保留普通/王的原阈；提示“伤害被盾实扣”而非假斩杀",
+          "cap": "只记实际死亡一次",
+          "counter": "世界首领无资格",
+          "metric": "execute.absorbed"
+        },
+        {
+          "key": "E60",
+          "kind": "招式",
+          "trigger": "刺中裂隙后、旧目标仍活",
+          "effect": "二选旧同帧二击或末段延迟24刻回斩原点，不复制伤包",
+          "cap": "2段总预算不变，不对已死目标补新包",
+          "counter": "快移/无敌穿窗",
+          "metric": "echo.hitLag"
+        }
+      ],
+      "name": "薄青",
+      "faction": "shadow",
+      "role": "dps",
+      "towerRole": "dps",
+      "rarity": "elite",
+      "v13Ref": "data/w1-a-guardians.json#heroes[id=bo_qing]",
+      "v13Nodes": [
+        {
+          "key": "G10",
+          "claim": "对妖王与盾妖的破定速度直接提高 50%。",
+          "type": "部分",
+          "actual": "仅大招破定系数2.0→3.2，非“任意打盾打王+50%”。"
+        },
+        {
+          "key": "G20",
+          "claim": "每次剑气命中永久削减目标 4% 防御（上限 48%）。",
+          "type": "部分",
+          "actual": "每击写300tick的erosionUntil，非永久叠12层。"
+        },
+        {
+          "key": "G30",
+          "claim": "敌人血量低于 16%（妖王 10%）时，五指拳心剑直接无视护盾一刀秒杀！",
+          "type": "部分",
+          "actual": "所有本人的攻击均可触发，普通/王阈16%/10%；raidKind=boss排除，仍走sealStrike，不保证穿盾必杀。"
+        },
+        {
+          "key": "A3",
+          "claim": "登场第一发剑气必定触发 3 倍破甲红暴。",
+          "type": "无专属",
+          "actual": "未找到首剑三倍。"
+        },
+        {
+          "key": "A9",
+          "claim": "薄青在场时，全队打在破定妖王身上的伤害独立 ×1.35。",
+          "type": "部分",
+          "actual": "破定窗口所有护道人击中×1.35；非所有主角动作。"
+        },
+        {
+          "key": "E30",
+          "claim": "妖王斩杀线放宽至 14%，小怪斩杀线放宽至 22%。",
+          "type": "兑现",
+          "actual": "配合蛊30，普通/王阈16/10→22/14%；不放开讨伐王。"
+        },
+        {
+          "key": "E60",
+          "claim": "释放《五指拳心剑》后 1 秒免费追加一道 65% 威力的余韵剑光。",
+          "type": "部分",
+          "actual": "有活目标时同tick追加一段2.1（前段3.4），不延迟1秒。"
+        }
+      ],
+      "minOwned": {
+        "G10": 4,
+        "G20": 4,
+        "G30": 4,
+        "A3": 6,
+        "A9": 6,
+        "E30": 7,
+        "E60": 7
+      },
+      "candidateTest": {
+        "input": {
+          "id": "bo_qing",
+          "family": "opening",
+          "paidRank": 4,
+          "paidGu": 20,
+          "effectiveRank": 4,
+          "effectiveGu": 20,
+          "oldMode": false,
+          "tick": 100,
+          "expiry": 101,
+          "targets": 3,
+          "range": 4.5,
+          "targetUID": "T1",
+          "rootUID": "R1",
+          "phase": "A",
+          "mode": "shadow",
+          "lineage": "primary",
+          "leased": false,
+          "real": true,
+          "ready": true,
+          "hostile": false,
+          "guard": true,
+          "wall": true,
+          "playerHP": 1000,
+          "before": 65,
+          "amount": 650,
+          "castRemaining": 48,
+          "fired": true
+        },
+        "positive": {
+          "ok": true,
+          "seen": [
+            "sameShieldBroke"
+          ],
+          "action": "break.exposeSeam",
+          "delta": {
+            "seamUntil": 172,
+            "addDamage": 0,
+            "extraPoise": 0
+          },
+          "record": {
+            "period": 1,
+            "from": 100,
+            "to": 172,
+            "targets": 1,
+            "parent": "R1",
+            "id": "T1",
+            "phase": "A",
+            "trial": true
+          }
+        },
+        "negative": {
+          "nanTick": "invalidEnvelope",
+          "infiniteTick": "invalidEnvelope",
+          "unsafeTick": "invalidEnvelope",
+          "negativeTick": "invalidEnvelope",
+          "nanRange": "invalidEnvelope",
+          "negativeRange": "invalidEnvelope",
+          "fractionTargets": "invalidEnvelope",
+          "negativeTargets": "invalidEnvelope",
+          "nanExpiry": "invalidEnvelope",
+          "emptyRoot": "invalidEnvelope",
+          "blankTarget": "invalidEnvelope",
+          "missingSource": "invalidEnvelope",
+          "unknownMode": "invalidEnvelope",
+          "nanOwned": "invalidEnvelope",
+          "nanDamage": "invalidEnvelope",
+          "badCauseFlag": "invalidEnvelope",
+          "sameRootTwice": "rootAlreadySpent",
+          "notOwnedRank": "notOwned",
+          "notOwnedGu": "notOwned",
+          "deployedRankCapped": "sealed",
+          "deployedGuCapped": "sealed",
+          "originalModeMayNotUseNewTicket": "oldModeDoesNotMintNewTicket",
+          "differentGuardianSameNumber": "sourceMismatch",
+          "secondary": "secondaryNoRoot",
+          "expiresAtTick": "expired",
+          "oneUnitOutside": "outOfReach",
+          "differentPhase": "staleGeneration",
+          "noCause": "noMatchingCause",
+          "noEligibleRecipient": "immuneOrWrongTarget",
+          "shadowCannotEnterLive": "trialNotOwned",
+          "oneTickBeforeCD": "teamFamilyICD",
+          "finiteBudgetAtNextCD": "teamFamilySpent",
+          "afterSettlement": "terminal"
+        },
+        "acceptedBeforeTeamCap": 3
+      }
+    },
+    {
+      "id": "bai_ningbing",
+      "primitive": "BN_FROST",
+      "label": "北冥踏冰：穿一道弹线，保命而不硬吃致死",
+      "questions": [
+        "Q8",
+        "Q2"
+      ],
+      "weakness": [
+        "Q5",
+        "Q3"
+      ],
+      "alternative": "气海清普通弹；没有卡可闪避或用地形",
+      "early": "入队即有霜区和子弹减速，先教会分辨可消弹和地板。",
+      "core": {
+        "family": "projectile",
+        "range": 1.8,
+        "cd": 360,
+        "limit": 3,
+        "until": 48,
+        "maxTargets": 2,
+        "action": "frost.channel"
+      },
+      "nodes": [
+        {
+          "key": "G10",
+          "kind": "细控",
+          "trigger": "冰潮内主角冲刺擦过实体弹",
+          "effect": "保留原可碎弹行为，为来源标一条48刻可通行线",
+          "cap": "同一弹1次；只记擦过的普通弹",
+          "counter": "地火/光束不可消",
+          "metric": "frost.crossed"
+        },
+        {
+          "key": "G20",
+          "kind": "质变",
+          "trigger": "冰潮中踏过上一条霜纹、前方1.8内有普通弹",
+          "effect": "沿冲刺轨冻结最近至多2枚48刻，解冻沿原速原向继续；不是免费清屏",
+          "cap": "每360刻1次、每场3；首领光束免疫",
+          "counter": "错运动线、再曝弹幕、持续AOE",
+          "metric": "frost.channel:uids/expiry"
+        },
+        {
+          "key": "G30",
+          "kind": "旧保留",
+          "trigger": "血降到≤30%且仍活",
+          "effect": "保留本人480刻免伤，直接致零不复活；不向队友传播",
+          "cap": "每场1次",
+          "counter": "从阈外一击清零、次轮",
+          "metric": "frost.selfSurvived"
+        },
+        {
+          "key": "A3",
+          "kind": "质变",
+          "trigger": "通道中首弹将解冻",
+          "effect": "可让其中1枚冻结延长24刻，另一枚等量提前解冻",
+          "cap": "不增加总冻结tick，1次/通道",
+          "counter": "只有1弹不能调度",
+          "metric": "frost.redistribute"
+        },
+        {
+          "key": "A9",
+          "kind": "取舍",
+          "trigger": "冻弹解冻且擦身",
+          "effect": "可选第一枚碎裂或保留给气海返核，后者消耗同一弹UID",
+          "cap": "一弹一归属、不当两次弹线贡献",
+          "counter": "队友抢先处理",
+          "metric": "frost.transfer"
+        },
+        {
+          "key": "E30",
+          "kind": "范围",
+          "trigger": "开战定霜阵",
+          "effect": "选旧广圈或窄圈改狭长3.2×1.8走廊；不用另一组乘区",
+          "cap": "一次形状/局，墙切断",
+          "counter": "包围/非直线弹",
+          "metric": "zone.shape"
+        },
+        {
+          "key": "E60",
+          "kind": "保留",
+          "trigger": "旧冰潮生效",
+          "effect": "原来较长的场效仍可选；新通道仅可在这次场效内重定位一次至1.2单位",
+          "cap": "不叠冻结、不重置免伤",
+          "counter": "高频移动敌弹",
+          "metric": "frost.relocate"
+        }
+      ],
+      "name": "白凝冰",
+      "faction": "shadow",
+      "role": "control",
+      "towerRole": "control",
+      "rarity": "elite",
+      "v13Ref": "data/w1-a-guardians.json#heroes[id=bai_ningbing]",
+      "v13Nodes": [
+        {
+          "key": "G10",
+          "claim": "被白凝冰冻住的敌方子弹，主角闪避穿过时可以直接撞碎清屏！",
+          "type": "兑现",
+          "actual": "冰潮生效时，冲刺擦近弹可碎；未开冰潮不是无条件消弹。"
+        },
+        {
+          "key": "G20",
+          "claim": "冰冻结束或被击破时触发大范围冰爆伤害。",
+          "type": "无专属",
+          "actual": "未见+20解冻或击破后的连锁冰爆。"
+        },
+        {
+          "key": "G30",
+          "claim": "血量首次跌破 30% 进入 4 秒绝对无敌冰身，狂喷冰刺并瞬间冻住全场 2.5 秒！",
+          "type": "部分",
+          "actual": "伤后尚活且HP≤30%才一次免伤480tick，减速300tick；一击清零不触发。"
+        },
+        {
+          "key": "A3",
+          "claim": "突进技能自带 0.35 秒无敌帧，高难弹幕下生存翻倍。",
+          "type": "无专属",
+          "actual": "未见3窍赋予主角闪避0.35秒无敌的分支。"
+        },
+        {
+          "key": "A9",
+          "claim": "全队攻击被减速或冰冻的敌人时，暴击伤害直接 +45%。",
+          "type": "部分",
+          "actual": "全体护道人打冰冻/减速目标×1.25，非全队暴伤+45%。"
+        },
+        {
+          "key": "E30",
+          "claim": "冰爆半径扩大 40%，割草成片炸裂更爽。",
+          "type": "部分",
+          "actual": "霜区半径3.1→4.2，非所有冰爆半径+40%。"
+        },
+        {
+          "key": "E60",
+          "claim": "冰冻与减速持续时间延长 50%，强控压制拉满。",
+          "type": "兑现",
+          "actual": "大招300→450tick；白相濒死慢仍300tick。"
+        }
+      ],
+      "minOwned": {
+        "G10": 4,
+        "G20": 4,
+        "G30": 4,
+        "A3": 6,
+        "A9": 6,
+        "E30": 7,
+        "E60": 7
+      },
+      "candidateTest": {
+        "input": {
+          "id": "bai_ningbing",
+          "family": "projectile",
+          "paidRank": 4,
+          "paidGu": 20,
+          "effectiveRank": 4,
+          "effectiveGu": 20,
+          "oldMode": false,
+          "tick": 100,
+          "expiry": 101,
+          "targets": 3,
+          "range": 1.8,
+          "targetUID": "T1",
+          "rootUID": "R1",
+          "phase": "A",
+          "mode": "shadow",
+          "lineage": "primary",
+          "leased": false,
+          "real": true,
+          "ready": true,
+          "hostile": false,
+          "guard": true,
+          "wall": true,
+          "playerHP": 1000,
+          "before": 65,
+          "amount": 650,
+          "castRemaining": 48,
+          "fired": true
+        },
+        "positive": {
+          "ok": true,
+          "seen": [
+            "frostedDash"
+          ],
+          "action": "frost.channel",
+          "delta": {
+            "frozen": 2,
+            "end": 148,
+            "destroyed": 0
+          },
+          "record": {
+            "period": 1,
+            "from": 100,
+            "to": 148,
+            "targets": 2,
+            "parent": "R1",
+            "id": "T1",
+            "phase": "A",
+            "trial": true
+          }
+        },
+        "negative": {
+          "nanTick": "invalidEnvelope",
+          "infiniteTick": "invalidEnvelope",
+          "unsafeTick": "invalidEnvelope",
+          "negativeTick": "invalidEnvelope",
+          "nanRange": "invalidEnvelope",
+          "negativeRange": "invalidEnvelope",
+          "fractionTargets": "invalidEnvelope",
+          "negativeTargets": "invalidEnvelope",
+          "nanExpiry": "invalidEnvelope",
+          "emptyRoot": "invalidEnvelope",
+          "blankTarget": "invalidEnvelope",
+          "missingSource": "invalidEnvelope",
+          "unknownMode": "invalidEnvelope",
+          "nanOwned": "invalidEnvelope",
+          "nanDamage": "invalidEnvelope",
+          "badCauseFlag": "invalidEnvelope",
+          "sameRootTwice": "rootAlreadySpent",
+          "notOwnedRank": "notOwned",
+          "notOwnedGu": "notOwned",
+          "deployedRankCapped": "sealed",
+          "deployedGuCapped": "sealed",
+          "originalModeMayNotUseNewTicket": "oldModeDoesNotMintNewTicket",
+          "differentGuardianSameNumber": "sourceMismatch",
+          "secondary": "secondaryNoRoot",
+          "expiresAtTick": "expired",
+          "oneUnitOutside": "outOfReach",
+          "differentPhase": "staleGeneration",
+          "noCause": "noMatchingCause",
+          "noEligibleRecipient": "immuneOrWrongTarget",
+          "shadowCannotEnterLive": "trialNotOwned",
+          "oneTickBeforeCD": "teamFamilyICD",
+          "finiteBudgetAtNextCD": "teamFamilySpent",
+          "afterSettlement": "terminal"
+        },
+        "acceptedBeforeTeamCap": 3
+      }
+    },
+    {
+      "id": "zi_shan",
+      "primitive": "ZS_INTERRUPT",
+      "label": "紫山截诀：只截一条真读条，留后手",
+      "questions": [
+        "Q6",
+        "Q4"
+      ],
+      "weakness": [
+        "Q1",
+        "Q8"
+      ],
+      "alternative": "凤九歌帮原生破定抢拍；手动闪过不可断招",
+      "early": "基础可见敌方动作；预报来源而非删除所有危险圈。",
+      "core": {
+        "family": "control",
+        "range": 5,
+        "cd": 960,
+        "limit": 2,
+        "until": 36,
+        "maxTargets": 1,
+        "action": "cast.interrupt"
+      },
+      "nodes": [
+        {
+          "key": "G10",
+          "kind": "细控",
+          "trigger": "由敌方生成允许打断的可见castId",
+          "effect": "最后48刻出现指引；无施法ID仅提示躲避",
+          "cap": "每次只显示一个，选到期最早",
+          "counter": "假圈/不可断招不授控制",
+          "metric": "cast.warningId"
+        },
+        {
+          "key": "G20",
+          "kind": "质变",
+          "trigger": "同一castId剩余1–48刻且来源在5单位内",
+          "effect": "留技能票打断一个可断读条；源进入36刻停顿，最少192刻同源恢复",
+          "cap": "至少960刻1次、每场2；多施法者共享团队控锁",
+          "counter": "不可断、不同源错峰、离开视野",
+          "metric": "cast.interrupt:castUID"
+        },
+        {
+          "key": "G30",
+          "kind": "取舍",
+          "trigger": "有效读条剩余≤24刻且玩家手动指定",
+          "effect": "可把拦截指向另一施法者替代默认；不再删除第一个",
+          "cap": "一票一个读条，窗口不扩",
+          "counter": "两源同刻双招必漏一个",
+          "metric": "cast.selectedVsMissed"
+        },
+        {
+          "key": "A3",
+          "kind": "质变",
+          "trigger": "已有不可断预警或过窗",
+          "effect": "把本次**未花**的打断指令替换为投影掩体警示48刻，不能重新开窗",
+          "cap": "不返怒不重置CD",
+          "counter": "无人移动则仍受击",
+          "metric": "cast.fallbackWarn"
+        },
+        {
+          "key": "A9",
+          "kind": "选路",
+          "trigger": "自动处理交错施法时",
+          "effect": "入场只选“打断高危”或“拦恢复召唤”一种标签",
+          "cap": "无标签不消费，不能一控两源",
+          "counter": "另一类读条",
+          "metric": "cast.policy"
+        },
+        {
+          "key": "E30",
+          "kind": "读数",
+          "trigger": "被抗性拒绝的一张施法票",
+          "effect": "显示拒绝与下次可断数字；可缓存目标ID最多24刻，不缓存技能",
+          "cap": "不可越过恢复期",
+          "counter": "相位变化令ID失效",
+          "metric": "cast.rejectCode"
+        },
+        {
+          "key": "E60",
+          "kind": "取舍",
+          "trigger": "队友成功打断后",
+          "effect": "可选择把接下来一个同源假圈显为灰色而非沿用紫山的打断指令",
+          "cap": "纯信息，1次/相位，绝不再控",
+          "counter": "强制机制仍须走位",
+          "metric": "cast.consumedMask"
+        }
+      ],
+      "name": "紫山真君",
+      "faction": "shadow",
+      "role": "control",
+      "towerRole": "support",
+      "rarity": "elite",
+      "v13Ref": "data/w1-a-guardians.json#heroes[id=zi_shan]",
+      "v13Nodes": [
+        {
+          "key": "G10",
+          "claim": "挂上破绽的敌人受到伤害额外 +25%。",
+          "type": "无专属",
+          "actual": "未找到+10额外25%易伤读者；大招侵蚀本身可用。"
+        },
+        {
+          "key": "G20",
+          "claim": "全队所有小技能冷却直接缩短 18%。",
+          "type": "兑现",
+          "actual": "活着时护道人小技能重置CD×.82，非主角Q。"
+        },
+        {
+          "key": "G30",
+          "claim": "每当妖王刚亮起危险预警红圈，紫山直接瞬发智道禁锢将其强行打断（冷却 14 秒）！",
+          "type": "部分",
+          "actual": "CD可用且剩余≤40tick才删一条危险预警，之后1680tick冷却；非亮圈即断，不限王。"
+        },
+        {
+          "key": "A3",
+          "claim": "破绽标记自动向周围 3 只敌人传染，群怪清得飞快。",
+          "type": "无专属",
+          "actual": "未见向三个邻敌传播破绽的3窍分支。"
+        },
+        {
+          "key": "A9",
+          "claim": "全队击杀带破绽的精英或破妖王定力时，立即返还全员 20% 怒气。",
+          "type": "无专属",
+          "actual": "未见击杀/破定返给全队20怒。"
+        },
+        {
+          "key": "E30",
+          "claim": "紫山自身回怒提高 35%，大招覆盖率大幅飙升。",
+          "type": "无专属",
+          "actual": "自然回怒公式未读紫山30刻。"
+        },
+        {
+          "key": "E60",
+          "claim": "妖王身上最多可叠 2 层破绽，总易伤冲至 +50%。",
+          "type": "无专属",
+          "actual": "未见双层破绽或+50%易伤。"
+        }
+      ],
+      "minOwned": {
+        "G10": 4,
+        "G20": 4,
+        "G30": 4,
+        "A3": 6,
+        "A9": 6,
+        "E30": 7,
+        "E60": 7
+      },
+      "candidateTest": {
+        "input": {
+          "id": "zi_shan",
+          "family": "control",
+          "paidRank": 4,
+          "paidGu": 20,
+          "effectiveRank": 4,
+          "effectiveGu": 20,
+          "oldMode": false,
+          "tick": 100,
+          "expiry": 101,
+          "targets": 3,
+          "range": 5,
+          "targetUID": "T1",
+          "rootUID": "R1",
+          "phase": "A",
+          "mode": "shadow",
+          "lineage": "primary",
+          "leased": false,
+          "real": true,
+          "ready": true,
+          "hostile": false,
+          "guard": true,
+          "wall": true,
+          "playerHP": 1000,
+          "before": 65,
+          "amount": 650,
+          "castRemaining": 48,
+          "fired": true
+        },
+        "positive": {
+          "ok": true,
+          "seen": [
+            "visibleInterruptibleCast"
+          ],
+          "action": "cast.interrupt",
+          "delta": {
+            "cancelled": "T1",
+            "until": 136,
+            "controlRecovery": 192
+          },
+          "record": {
+            "period": 1,
+            "from": 100,
+            "to": 136,
+            "targets": 1,
+            "parent": "R1",
+            "id": "T1",
+            "phase": "A",
+            "trial": true
+          }
+        },
+        "negative": {
+          "nanTick": "invalidEnvelope",
+          "infiniteTick": "invalidEnvelope",
+          "unsafeTick": "invalidEnvelope",
+          "negativeTick": "invalidEnvelope",
+          "nanRange": "invalidEnvelope",
+          "negativeRange": "invalidEnvelope",
+          "fractionTargets": "invalidEnvelope",
+          "negativeTargets": "invalidEnvelope",
+          "nanExpiry": "invalidEnvelope",
+          "emptyRoot": "invalidEnvelope",
+          "blankTarget": "invalidEnvelope",
+          "missingSource": "invalidEnvelope",
+          "unknownMode": "invalidEnvelope",
+          "nanOwned": "invalidEnvelope",
+          "nanDamage": "invalidEnvelope",
+          "badCauseFlag": "invalidEnvelope",
+          "sameRootTwice": "rootAlreadySpent",
+          "notOwnedRank": "notOwned",
+          "notOwnedGu": "notOwned",
+          "deployedRankCapped": "sealed",
+          "deployedGuCapped": "sealed",
+          "originalModeMayNotUseNewTicket": "oldModeDoesNotMintNewTicket",
+          "differentGuardianSameNumber": "sourceMismatch",
+          "secondary": "secondaryNoRoot",
+          "expiresAtTick": "expired",
+          "oneUnitOutside": "outOfReach",
+          "differentPhase": "staleGeneration",
+          "noCause": "noMatchingCause",
+          "noEligibleRecipient": "immuneOrWrongTarget",
+          "shadowCannotEnterLive": "trialNotOwned",
+          "oneTickBeforeCD": "teamFamilyICD",
+          "finiteBudgetAtNextCD": "teamFamilySpent",
+          "afterSettlement": "terminal",
+          "cast49": "outOfCastWindow",
+          "castAlreadyEnded": "outOfCastWindow"
+        },
+        "acceptedBeforeTeamCap": 2
+      }
+    },
+    {
+      "id": "wu_yong",
+      "primitive": "WY_GATHER",
+      "label": "风眼借势：拉小怪进同一刀，不拉王",
+      "questions": [
+        "Q1",
+        "Q7"
+      ],
+      "weakness": [
+        "Q5",
+        "Q2"
+      ],
+      "alternative": "星宿短格、幽魂副洞或主形范围攻击",
+      "early": "R0本就会聚近怪，低投入完整有风眼；质变是指定落点/放行一个目标。",
+      "core": {
+        "family": "geometry",
+        "range": 3.2,
+        "cd": 600,
+        "limit": 3,
+        "until": 300,
+        "maxTargets": 4,
+        "action": "gather.pulse"
+      },
+      "nodes": [
+        {
+          "key": "G10",
+          "kind": "细控",
+          "trigger": "大招锚点落地有多个可拉小怪",
+          "effect": "每30刻拉最近至多4个非王至多0.24单位，显示原地风眼",
+          "cap": "300刻，不穿墙；近者→实体ID",
+          "counter": "散敌/固定柱",
+          "metric": "gather.movedUIDs"
+        },
+        {
+          "key": "G20",
+          "kind": "质变",
+          "trigger": "玩家指定或托管选定连线，3.2内有2个以上活小怪",
+          "effect": "可把本次风眼锚偏移1.2单位；同一群随后集中在玩家选择的主形扇面",
+          "cap": "每600刻1区、每场3、每脉冲最多4只",
+          "counter": "远程分离、固定王、墙",
+          "metric": "gather.pulse:anchor/positions"
+        },
+        {
+          "key": "G30",
+          "kind": "取舍",
+          "trigger": "风眼前两次脉冲都拉到同一个带甲小怪",
+          "effect": "一次放行它改拉后排1只，仍须范围/视线达标",
+          "cap": "原脉冲4个目标内置换，不额外命中",
+          "counter": "只有单王无替换",
+          "metric": "gather.substitution"
+        },
+        {
+          "key": "A3",
+          "kind": "质变",
+          "trigger": "有拉动的群在另一兵形锥外",
+          "effect": "微调风眼落点第二次0.6单位，牺牲下一次脉冲，不刷新寿命",
+          "cap": "每区1次",
+          "counter": "早死目标、不动柱",
+          "metric": "gather.recenter"
+        },
+        {
+          "key": "A9",
+          "kind": "旧保留",
+          "trigger": "主角真正擦弹",
+          "effect": "旧小旋风与现有风眼共享脉冲4目标限额（原旧模式原样）；不在空冲触发",
+          "cap": "1个根事件、不可嵌套",
+          "counter": "无弹敌人",
+          "metric": "graze.toWind"
+        },
+        {
+          "key": "E30",
+          "kind": "范围",
+          "trigger": "创建风眼",
+          "effect": "选更久更窄或更短更宽：300刻/2.6，或210刻/3.5",
+          "cap": "只选一形；不加牵引强度",
+          "counter": "分散方阵/短寿波",
+          "metric": "gather.zoneShape"
+        },
+        {
+          "key": "E60",
+          "kind": "取舍",
+          "trigger": "至少两个不同目标簇",
+          "effect": "单区拆为主/副两点，各最多2只，同一UID每脉冲只归一处",
+          "cap": "两个点的总量仍4只，不是两套大招",
+          "counter": "孤王、交叠范围",
+          "metric": "gather.uniqueUIDs"
+        }
+      ],
+      "name": "武庸",
+      "faction": "domains",
+      "role": "dps",
+      "towerRole": "control",
+      "rarity": "elite",
+      "v13Ref": "data/w1-a-guardians.json#heroes[id=wu_yong]",
+      "v13Nodes": [
+        {
+          "key": "G10",
+          "claim": "风刃暴击时额外分裂出 2 道追踪小风刃自动补刀。",
+          "type": "无专属",
+          "actual": "未见暴击分裂2道追踪弹。"
+        },
+        {
+          "key": "G20",
+          "claim": "龙卷每卷死 5 只小怪返还 15% 怒气，群怪层无限开大！",
+          "type": "部分",
+          "actual": "龙卷每造成一次击杀给本人8能量；不是五杀15%。"
+        },
+        {
+          "key": "G30",
+          "claim": "大招锁定血量最高的目标持续吹袭 5 秒，每秒附加高额风蚀真伤，打王一样猛！",
+          "type": "仅幅度",
+          "actual": "龙卷power1→1.45；无锁最高血、追踪5秒或真伤。"
+        },
+        {
+          "key": "A3",
+          "claim": "龙卷风的吸附聚怪范围扩大 40%，把散怪全拢在一起收割。",
+          "type": "兑现",
+          "actual": "半径2.6→3.5，仍非全屏。"
+        },
+        {
+          "key": "A9",
+          "claim": "主角闪避冲刺时，武庸在主角起跳点免费放一道小旋风帮清追兵。",
+          "type": "部分",
+          "actual": "成功擦弹回调出生1.9半径的小龙卷，普通无险冲刺不会触发。"
+        },
+        {
+          "key": "E30",
+          "claim": "龙卷风持续时间延长 40%，控场清屏拉满。",
+          "type": "兑现",
+          "actual": "420→600tick（3.5→5秒）。"
+        },
+        {
+          "key": "E60",
+          "claim": "释放大招时额外生成一道副龙卷，全屏风海割草。",
+          "type": "兑现",
+          "actual": "需要至少2个活敌，第二个龙卷在末位目标，半径2.6。"
+        }
+      ],
+      "minOwned": {
+        "G10": 4,
+        "G20": 4,
+        "G30": 4,
+        "A3": 6,
+        "A9": 6,
+        "E30": 7,
+        "E60": 7
+      },
+      "candidateTest": {
+        "input": {
+          "id": "wu_yong",
+          "family": "geometry",
+          "paidRank": 4,
+          "paidGu": 20,
+          "effectiveRank": 4,
+          "effectiveGu": 20,
+          "oldMode": false,
+          "tick": 100,
+          "expiry": 101,
+          "targets": 5,
+          "range": 3.2,
+          "targetUID": "T1",
+          "rootUID": "R1",
+          "phase": "A",
+          "mode": "shadow",
+          "lineage": "primary",
+          "leased": false,
+          "real": true,
+          "ready": true,
+          "hostile": false,
+          "guard": true,
+          "wall": true,
+          "playerHP": 1000,
+          "before": 65,
+          "amount": 650,
+          "castRemaining": 48,
+          "fired": true
+        },
+        "positive": {
+          "ok": true,
+          "seen": [
+            "movableVisiblePack"
+          ],
+          "action": "gather.pulse",
+          "delta": {
+            "offset": 1.2,
+            "moved": 4,
+            "zoneUntil": 400
+          },
+          "record": {
+            "period": 1,
+            "from": 100,
+            "to": 400,
+            "targets": 4,
+            "parent": "R1",
+            "id": "T1",
+            "phase": "A",
+            "trial": true
+          }
+        },
+        "negative": {
+          "nanTick": "invalidEnvelope",
+          "infiniteTick": "invalidEnvelope",
+          "unsafeTick": "invalidEnvelope",
+          "negativeTick": "invalidEnvelope",
+          "nanRange": "invalidEnvelope",
+          "negativeRange": "invalidEnvelope",
+          "fractionTargets": "invalidEnvelope",
+          "negativeTargets": "invalidEnvelope",
+          "nanExpiry": "invalidEnvelope",
+          "emptyRoot": "invalidEnvelope",
+          "blankTarget": "invalidEnvelope",
+          "missingSource": "invalidEnvelope",
+          "unknownMode": "invalidEnvelope",
+          "nanOwned": "invalidEnvelope",
+          "nanDamage": "invalidEnvelope",
+          "badCauseFlag": "invalidEnvelope",
+          "sameRootTwice": "rootAlreadySpent",
+          "notOwnedRank": "notOwned",
+          "notOwnedGu": "notOwned",
+          "deployedRankCapped": "sealed",
+          "deployedGuCapped": "sealed",
+          "originalModeMayNotUseNewTicket": "oldModeDoesNotMintNewTicket",
+          "differentGuardianSameNumber": "sourceMismatch",
+          "secondary": "secondaryNoRoot",
+          "expiresAtTick": "expired",
+          "oneUnitOutside": "outOfReach",
+          "differentPhase": "staleGeneration",
+          "noCause": "noMatchingCause",
+          "noEligibleRecipient": "immuneOrWrongTarget",
+          "shadowCannotEnterLive": "trialNotOwned",
+          "oneTickBeforeCD": "teamFamilyICD",
+          "finiteBudgetAtNextCD": "teamFamilySpent",
+          "afterSettlement": "terminal",
+          "justOneEnemy": "noPack"
+        },
+        "acceptedBeforeTeamCap": 3
+      }
+    },
+    {
+      "id": "lu_weiyin",
+      "primitive": "LW_WALL",
+      "label": "借壁卸劲：用一堵真墙接过一次重击",
+      "questions": [
+        "Q4",
+        "Q8"
+      ],
+      "weakness": [
+        "Q2",
+        "Q5"
+      ],
+      "alternative": "龙公 intercept、楚度撑线；普通站柱避射",
+      "early": "小技从裸卡就造墙；打碎即失去通道，能学会先抱墙后转位。",
+      "core": {
+        "family": "intercept",
+        "range": 2.4,
+        "cd": 600,
+        "limit": 2,
+        "until": 1,
+        "maxTargets": 1,
+        "action": "wall.payForHit"
+      },
+      "nodes": [
+        {
+          "key": "G10",
+          "kind": "细控",
+          "trigger": "小技放墙时有弹线朝内",
+          "effect": "玩家在预览2单位合法点间选择横/纵朝向；同一堵实体墙",
+          "cap": "每次1面；留通行空隙",
+          "counter": "跨墙落地红圈",
+          "metric": "wall.angle"
+        },
+        {
+          "key": "G20",
+          "kind": "质变",
+          "trigger": "主角将受≥25%最大HP的单一重击且2.4内有自己活墙",
+          "effect": "扣1耐久换该击减半；无墙明确拒绝，不减持续毒",
+          "cap": "至少600刻一次、每场2、每根来伤一次",
+          "counter": "绕后破墙、密集小伤、离墙",
+          "metric": "wall.payForHit:deducted/effective"
+        },
+        {
+          "key": "G30",
+          "kind": "旧保留",
+          "trigger": "具备旧蛊30无墙减半的角色",
+          "effect": "旧回放/既得档留原模式；新模式可预存最近一次碎墙石芯，240刻内替代1耐久",
+          "cap": "每场1芯，新规则不能同时吃无墙旧减半",
+          "counter": "提前碎墙、芯过期",
+          "metric": "wall.chipSpent"
+        },
+        {
+          "key": "A3",
+          "kind": "质变",
+          "trigger": "分伤墙将破且主角离墙≤2.4",
+          "effect": "改为将主角移到墙后0.9并让墙破，放弃这次减半（先验落脚合法）",
+          "cap": "每墙一次、无额外免伤",
+          "counter": "后方封死或紧随第二击",
+          "metric": "wall.exitPos"
+        },
+        {
+          "key": "A9",
+          "kind": "选路",
+          "trigger": "打墙掩体时释放主角Q",
+          "effect": "消耗当前墙耐久1点将此Q落点移至墙另一侧≤1单位，替原瞄点",
+          "cap": "每墙1次；不返怒不增伤",
+          "counter": "墙后无有效目标",
+          "metric": "wall.castOrigin"
+        },
+        {
+          "key": "E30",
+          "kind": "保留",
+          "trigger": "造墙",
+          "effect": "可沿用耐久8，或两墙分摊4+4，各生成时占1席",
+          "cap": "总耐久不超过8",
+          "counter": "密集穿透弹",
+          "metric": "wall.healthPool"
+        },
+        {
+          "key": "E60",
+          "kind": "退场",
+          "trigger": "一墙真正耗尽",
+          "effect": "出1条120刻碎石提示带，随后第一次穿越的普通追敌减速24刻；固定王免疫",
+          "cap": "1单位、全队同控锁192刻",
+          "counter": "远程敌不穿带",
+          "metric": "wall.crossedUID"
+        }
+      ],
+      "name": "陆畏因",
+      "faction": "domains",
+      "role": "healer",
+      "towerRole": "tank",
+      "rarity": "elite",
+      "v13Ref": "data/w1-a-guardians.json#heroes[id=lu_weiyin]",
+      "v13Nodes": [
+        {
+          "key": "G10",
+          "claim": "场上最多同时存 2 面厚土石壁，石壁被打碎时炸出全队回血波。",
+          "type": "部分",
+          "actual": "墙上限1→2；碎墙回主角10%不要求+10，非全队。"
+        },
+        {
+          "key": "G20",
+          "claim": "友军靠近厚土石壁时，每秒自动恢复 6% 护体护盾。",
+          "type": "部分",
+          "actual": "主角靠墙≤2.4每秒回复蓝盾6%，非所有友军。"
+        },
+        {
+          "key": "G30",
+          "claim": "主角单次受超 25% 血量重击时，伤害直接削半并转由厚土石壁硬扛！",
+          "type": "部分",
+          "actual": "主角结算伤害≥最大HP25%即减半，没墙也减，存在任意墙再扣1耐久。"
+        },
+        {
+          "key": "A3",
+          "claim": "《三世轮回幻境》覆盖半径扩大 40%，控住半个战场。",
+          "type": "兑现",
+          "actual": "3.6→5.2，主角/队友补盾不要求在半径内。"
+        },
+        {
+          "key": "A9",
+          "claim": "主角站在厚土石壁旁释放神通大招时，威力 ×1.35 且怒气消耗减半。",
+          "type": "无专属",
+          "actual": "未找到靠墙开大半耗怒或×1.35。"
+        },
+        {
+          "key": "E30",
+          "claim": "石壁耐久翻倍，能硬吃妖王重击而不轻易碎裂。",
+          "type": "兑现",
+          "actual": "墙耐久4→8。"
+        },
+        {
+          "key": "E60",
+          "claim": "从幻境定身中醒来的敌人防御下降 30%，任由全队收割。",
+          "type": "部分",
+          "actual": "命中立刻写420tick侵蚀，不是醒后降低30%防御。"
+        }
+      ],
+      "minOwned": {
+        "G10": 4,
+        "G20": 4,
+        "G30": 4,
+        "A3": 6,
+        "A9": 6,
+        "E30": 7,
+        "E60": 7
+      },
+      "candidateTest": {
+        "input": {
+          "id": "lu_weiyin",
+          "family": "intercept",
+          "paidRank": 4,
+          "paidGu": 20,
+          "effectiveRank": 4,
+          "effectiveGu": 20,
+          "oldMode": false,
+          "tick": 100,
+          "expiry": 101,
+          "targets": 3,
+          "range": 2.4,
+          "targetUID": "T1",
+          "rootUID": "R1",
+          "phase": "A",
+          "mode": "shadow",
+          "lineage": "primary",
+          "leased": false,
+          "real": true,
+          "ready": true,
+          "hostile": false,
+          "guard": true,
+          "wall": true,
+          "playerHP": 1000,
+          "before": 65,
+          "amount": 650,
+          "castRemaining": 48,
+          "fired": true
+        },
+        "positive": {
+          "ok": true,
+          "seen": [
+            "realHeavyContact"
+          ],
+          "action": "wall.payForHit",
+          "delta": {
+            "durabilitySpent": 1,
+            "original": 650,
+            "after": 325
+          },
+          "record": {
+            "period": 1,
+            "from": 100,
+            "to": 101,
+            "targets": 1,
+            "parent": "R1",
+            "id": "T1",
+            "phase": "A",
+            "trial": true
+          }
+        },
+        "negative": {
+          "nanTick": "invalidEnvelope",
+          "infiniteTick": "invalidEnvelope",
+          "unsafeTick": "invalidEnvelope",
+          "negativeTick": "invalidEnvelope",
+          "nanRange": "invalidEnvelope",
+          "negativeRange": "invalidEnvelope",
+          "fractionTargets": "invalidEnvelope",
+          "negativeTargets": "invalidEnvelope",
+          "nanExpiry": "invalidEnvelope",
+          "emptyRoot": "invalidEnvelope",
+          "blankTarget": "invalidEnvelope",
+          "missingSource": "invalidEnvelope",
+          "unknownMode": "invalidEnvelope",
+          "nanOwned": "invalidEnvelope",
+          "nanDamage": "invalidEnvelope",
+          "badCauseFlag": "invalidEnvelope",
+          "sameRootTwice": "rootAlreadySpent",
+          "notOwnedRank": "notOwned",
+          "notOwnedGu": "notOwned",
+          "deployedRankCapped": "sealed",
+          "deployedGuCapped": "sealed",
+          "originalModeMayNotUseNewTicket": "oldModeDoesNotMintNewTicket",
+          "differentGuardianSameNumber": "sourceMismatch",
+          "secondary": "secondaryNoRoot",
+          "expiresAtTick": "expired",
+          "oneUnitOutside": "outOfReach",
+          "differentPhase": "staleGeneration",
+          "noCause": "noMatchingCause",
+          "noEligibleRecipient": "immuneOrWrongTarget",
+          "shadowCannotEnterLive": "trialNotOwned",
+          "oneTickBeforeCD": "teamFamilyICD",
+          "finiteBudgetAtNextCD": "ownerSpent",
+          "afterSettlement": "terminal",
+          "noWall": "noWallOrNotHeavy",
+          "249.99of1000": "noWallOrNotHeavy"
+        },
+        "acceptedBeforeTeamCap": 2
+      }
+    },
+    {
+      "id": "hei_loulan",
+      "primitive": "HL_BREACH",
+      "label": "裂壳重拳：挑站位，把一次真破盾变成开路",
+      "questions": [
+        "Q3",
+        "Q7"
+      ],
+      "weakness": [
+        "Q2",
+        "Q8"
+      ],
+      "alternative": "薄青择窗点杀、甲重击削定",
+      "early": "R0拳风推小怪，可先练角度；无盾时不发“免费破壳”。",
+      "core": {
+        "family": "opening",
+        "range": 2.8,
+        "cd": 480,
+        "limit": 3,
+        "until": 60,
+        "maxTargets": 1,
+        "action": "shell.markGap"
+      },
+      "nodes": [
+        {
+          "key": "G10",
+          "kind": "细控",
+          "trigger": "重拳命中带普通可耗盾目标",
+          "effect": "在盾面留下可见裂纹60刻，仅标压力来向，不做虚假减甲",
+          "cap": "同目标一纹；换盾代即清",
+          "counter": "无盾、专属不可破壳",
+          "metric": "shell.generation"
+        },
+        {
+          "key": "G20",
+          "kind": "质变",
+          "trigger": "本人或主角原生击真正打空带纹盾，目标在2.8内",
+          "effect": "用本次壳破票定出60刻侧隙，近处1个非王护卫退1单位，露出主目标",
+          "cap": "至少480刻1、每场3；针对精英盾非王专属解法",
+          "counter": "后排重建盾、无护卫孤王",
+          "metric": "shell.markGap:breakUID/guardUID"
+        },
+        {
+          "key": "G30",
+          "kind": "旧保留",
+          "trigger": "自身首次破盾且活敌在4.2内",
+          "effect": "保留破盾反击，候选选圆震或沿裂隙定向推；均用原反击包",
+          "cap": "每场1次、自残/借盾不可重复",
+          "counter": "不给盾的对局、不可位移王",
+          "metric": "ward.counterUID"
+        },
+        {
+          "key": "A3",
+          "kind": "质变",
+          "trigger": "裂隙内第一名追敌与裂纹同向",
+          "effect": "可把推敌改为侧向1单位，给重兵腾出直线冲锋角",
+          "cap": "每壳代1次、耗掉原推",
+          "counter": "狭窄墙体",
+          "metric": "shell.pushVector"
+        },
+        {
+          "key": "A9",
+          "kind": "纠错",
+          "trigger": "队友击破而非黑楼兰补刀",
+          "effect": "只认真实壳代并显示破者；保留一贴24刻超甲给本人，不给全队霸体",
+          "cap": "不免伤、不抵读条硬控，同场2次",
+          "counter": "范围AOE",
+          "metric": "shell.breakOwner"
+        },
+        {
+          "key": "E30",
+          "kind": "换径",
+          "trigger": "主角选择交叉站位",
+          "effect": "把推距1→1.4但只能命中1名护卫，或旧宽推",
+          "cap": "同一次伤害不分裂记账",
+          "counter": "没有邻敌",
+          "metric": "shell.pushTargets"
+        },
+        {
+          "key": "E60",
+          "kind": "协同",
+          "trigger": "同一裂隙第二个人的原创重技命中",
+          "effect": "借上一次拳的落点显示下一段追击路线，偏移落点≤0.8",
+          "cap": "不生成虚影输出，不刷新窗",
+          "counter": "目标撤离、无队友",
+          "metric": "shell.followRoute"
+        }
+      ],
+      "name": "黑楼兰",
+      "faction": "domains",
+      "role": "tank",
+      "towerRole": "dps",
+      "rarity": "elite",
+      "v13Ref": "data/w1-a-guardians.json#heroes[id=hei_loulan]",
+      "v13Nodes": [
+        {
+          "key": "G10",
+          "claim": "震拳每命中 1 个敌人就叠加 5% 护盾，被怪潮包围反而打不死。",
+          "type": "无专属",
+          "actual": "未见每命中一敌叠护盾。"
+        },
+        {
+          "key": "G20",
+          "claim": "砸地留下一片震荡区，大幅减速试图冲脸的妖狼和近战怪。",
+          "type": "兑现",
+          "actual": "大招造3半径360tick震荡区，对圈内每30tick续慢。"
+        },
+        {
+          "key": "G30",
+          "claim": "自身护盾被打破瞬间，免费召唤 4 具满威力力道虚影怒砸全场！",
+          "type": "部分",
+          "actual": "首次真正破盾才触发半径4.2、每敌一击；无四个持续虚影。"
+        },
+        {
+          "key": "A3",
+          "claim": "开局直接大跳砸进怪群中心嘲讽 3 秒，把仇恨拉死。",
+          "type": "无专属",
+          "actual": "未见开局跳入中心、嘲讽3秒。"
+        },
+        {
+          "key": "A9",
+          "claim": "黑楼兰每次把妖王打出破定，全队获得 5 秒霸体与 25% 增伤。",
+          "type": "仅写标记",
+          "actual": "大招命中已开窗目标写heiRampageUntil；无伤害/控制读者，非队伍增伤霸体。"
+        },
+        {
+          "key": "E30",
+          "claim": "拳风击退距离翻倍，把近战怪群推得远远的。",
+          "type": "部分",
+          "actual": "仅大招击退系数×1.6，非翻倍。"
+        },
+        {
+          "key": "E60",
+          "claim": "每隔 8 秒自动蹦出一具力道虚影帮砸一次最近敌人。",
+          "type": "无专属",
+          "actual": "未见每8秒持续召影的消费者。"
+        }
+      ],
+      "minOwned": {
+        "G10": 4,
+        "G20": 4,
+        "G30": 4,
+        "A3": 6,
+        "A9": 6,
+        "E30": 7,
+        "E60": 7
+      },
+      "candidateTest": {
+        "input": {
+          "id": "hei_loulan",
+          "family": "opening",
+          "paidRank": 4,
+          "paidGu": 20,
+          "effectiveRank": 4,
+          "effectiveGu": 20,
+          "oldMode": false,
+          "tick": 100,
+          "expiry": 101,
+          "targets": 3,
+          "range": 2.8,
+          "targetUID": "T1",
+          "rootUID": "R1",
+          "phase": "A",
+          "mode": "shadow",
+          "lineage": "primary",
+          "leased": false,
+          "real": true,
+          "ready": true,
+          "hostile": false,
+          "guard": true,
+          "wall": true,
+          "playerHP": 1000,
+          "before": 65,
+          "amount": 650,
+          "castRemaining": 48,
+          "fired": true
+        },
+        "positive": {
+          "ok": true,
+          "seen": [
+            "markedShieldDepleted"
+          ],
+          "action": "shell.markGap",
+          "delta": {
+            "guardsMoved": 1,
+            "displacement": 1,
+            "openUntil": 160
+          },
+          "record": {
+            "period": 1,
+            "from": 100,
+            "to": 160,
+            "targets": 1,
+            "parent": "R1",
+            "id": "T1",
+            "phase": "A",
+            "trial": true
+          }
+        },
+        "negative": {
+          "nanTick": "invalidEnvelope",
+          "infiniteTick": "invalidEnvelope",
+          "unsafeTick": "invalidEnvelope",
+          "negativeTick": "invalidEnvelope",
+          "nanRange": "invalidEnvelope",
+          "negativeRange": "invalidEnvelope",
+          "fractionTargets": "invalidEnvelope",
+          "negativeTargets": "invalidEnvelope",
+          "nanExpiry": "invalidEnvelope",
+          "emptyRoot": "invalidEnvelope",
+          "blankTarget": "invalidEnvelope",
+          "missingSource": "invalidEnvelope",
+          "unknownMode": "invalidEnvelope",
+          "nanOwned": "invalidEnvelope",
+          "nanDamage": "invalidEnvelope",
+          "badCauseFlag": "invalidEnvelope",
+          "sameRootTwice": "rootAlreadySpent",
+          "notOwnedRank": "notOwned",
+          "notOwnedGu": "notOwned",
+          "deployedRankCapped": "sealed",
+          "deployedGuCapped": "sealed",
+          "originalModeMayNotUseNewTicket": "oldModeDoesNotMintNewTicket",
+          "differentGuardianSameNumber": "sourceMismatch",
+          "secondary": "secondaryNoRoot",
+          "expiresAtTick": "expired",
+          "oneUnitOutside": "outOfReach",
+          "differentPhase": "staleGeneration",
+          "noCause": "noMatchingCause",
+          "noEligibleRecipient": "immuneOrWrongTarget",
+          "shadowCannotEnterLive": "trialNotOwned",
+          "oneTickBeforeCD": "teamFamilyICD",
+          "finiteBudgetAtNextCD": "teamFamilySpent",
+          "afterSettlement": "terminal"
+        },
+        "acceptedBeforeTeamCap": 3
+      }
+    },
+    {
+      "id": "dongfang_changfan",
+      "primitive": "DF_ORB",
+      "label": "牵星递盏：消耗地上一颗球，给对的人抢拍",
+      "questions": [
+        "Q6",
+        "Q2"
+      ],
+      "weakness": [
+        "Q4",
+        "Q5"
+      ],
+      "alternative": "凤九歌调小技、原生预留怒；不要求V15首日拥有东方",
+      "early": "小技产球、手动捡球是完整初级玩法；球没捡到就没有充能。",
+      "core": {
+        "family": "clock",
+        "range": 3,
+        "cd": 480,
+        "limit": 2,
+        "until": 60,
+        "maxTargets": 1,
+        "action": "orb.assign"
+      },
+      "nodes": [
+        {
+          "key": "G10",
+          "kind": "细控",
+          "trigger": "主角触及实存星球",
+          "effect": "可选给本人或3单位内怒气最高的友方；偶发超限改为不捡",
+          "cap": "同球UID只能消费一次，能量封锁拒绝",
+          "counter": "跑离球、没有接收者",
+          "metric": "orb.owner"
+        },
+        {
+          "key": "G20",
+          "kind": "质变",
+          "trigger": "实体球到期前有人把“递盏”标给3内一名活人",
+          "effect": "用该球原能量包给目标最多18怒、取消全体回怒；过阈值后仍由原AI开大",
+          "cap": "每480刻1次、每场2；不能给自己生成新球",
+          "counter": "能量锁、孤队、错投、球过期",
+          "metric": "orb.assign:recipient/beforeAfter/firstUlt"
+        },
+        {
+          "key": "G30",
+          "kind": "旧保留",
+          "trigger": "已有蛊30且主角首次半怒",
+          "effect": "旧太乙满怒保留独立单次资格；新模式递盏不能与该根再触发55能",
+          "cap": "一场1次，主角满怒不消费",
+          "counter": "完全禁能、无友军",
+          "metric": "orb.halfGauge"
+        },
+        {
+          "key": "A3",
+          "kind": "质变",
+          "trigger": "球还在地面且被弹幕封路",
+          "effect": "可将1颗球沿视线移到3单位内指定安全点，移动期间不能拾取",
+          "cap": "每球只移动一次需60刻，不新增一球",
+          "counter": "提前消失/路径碰墙",
+          "metric": "orb.relayTravel"
+        },
+        {
+          "key": "A9",
+          "kind": "取舍",
+          "trigger": "捡球者将用闪避",
+          "effect": "选择原疾走或本球立即补一次冲刺充能进度60刻，放弃能量",
+          "cap": "仍受同一球消费与原充能上限",
+          "counter": "满冲刺空耗",
+          "metric": "orb.route"
+        },
+        {
+          "key": "E30",
+          "kind": "选址",
+          "trigger": "小技能产球时",
+          "effect": "原点或本人后方偏移1.2；不改变球威力/总量",
+          "cap": "1球1位置",
+          "counter": "近身怪占位",
+          "metric": "orb.spawnPos"
+        },
+        {
+          "key": "E60",
+          "kind": "保留",
+          "trigger": "球强化资格",
+          "effect": "旧高强度可留；或拆成延后36刻的两笔等额，总能量不比本球上限多，第二笔目标死则作废",
+          "cap": "同球的两个只读分期 child 无再返能",
+          "counter": "目标改相/阵亡",
+          "metric": "orb.disbursed"
+        }
+      ],
+      "name": "东方长凡",
+      "faction": "rogue",
+      "role": "support",
+      "towerRole": "support",
+      "rarity": "elite",
+      "v13Ref": "data/w1-a-guardians.json#heroes[id=dongfang_changfan]",
+      "v13Nodes": [
+        {
+          "key": "G10",
+          "claim": "每颗星念光球额外附带瞬间回复 20% 护体护盾。",
+          "type": "兑现",
+          "actual": "吃球补主角蓝盾上限的20%×球强度。"
+        },
+        {
+          "key": "G20",
+          "claim": "优先飞向怒气超过 60% 的友军，帮主力抢先开出关键大招。",
+          "type": "无专属",
+          "actual": "未见自动选怒气>60%友军的寻路，拾取点只看主角。"
+        },
+        {
+          "key": "G30",
+          "claim": "第一辅助质变：任意友军（含主角）怒气首次达到 50%，直接瞬间灌满到 100%！",
+          "type": "部分",
+          "actual": "只看主角50≤charge<100，每场一次+55，非全体友军。"
+        },
+        {
+          "key": "A3",
+          "claim": "场上最多同时存 4 颗光球，每 10 秒自动补满。",
+          "type": "部分",
+          "actual": "场上球上限3→5，非4；基础小技能生球，无10秒补满。"
+        },
+        {
+          "key": "A9",
+          "claim": "主角吃到星念光球后，6 秒内闪避几乎无冷却且暴击 +25%！",
+          "type": "部分",
+          "actual": "吃球720tick内闪避充能阈降至60tick，未见暴击+25%。"
+        },
+        {
+          "key": "E30",
+          "claim": "东方长凡受击时自动展开反推星盾，防止脆皮辅助暴毙。",
+          "type": "无专属",
+          "actual": "未见受击自动反推星盾。"
+        },
+        {
+          "key": "E60",
+          "claim": "每颗星念光球回复的怒气与护盾效果再提高 50%。",
+          "type": "兑现",
+          "actual": "技能产球power1→1.5；吃球怒气与蓝盾按强度。"
+        }
+      ],
+      "minOwned": {
+        "G10": 4,
+        "G20": 4,
+        "G30": 4,
+        "A3": 6,
+        "A9": 6,
+        "E30": 7,
+        "E60": 7
+      },
+      "candidateTest": {
+        "input": {
+          "id": "dongfang_changfan",
+          "family": "clock",
+          "paidRank": 4,
+          "paidGu": 20,
+          "effectiveRank": 4,
+          "effectiveGu": 20,
+          "oldMode": false,
+          "tick": 100,
+          "expiry": 101,
+          "targets": 3,
+          "range": 3,
+          "targetUID": "T1",
+          "rootUID": "R1",
+          "phase": "A",
+          "mode": "shadow",
+          "lineage": "primary",
+          "leased": false,
+          "real": true,
+          "ready": true,
+          "hostile": false,
+          "guard": true,
+          "wall": true,
+          "playerHP": 1000,
+          "before": 65,
+          "amount": 650,
+          "castRemaining": 48,
+          "fired": true
+        },
+        "positive": {
+          "ok": true,
+          "seen": [
+            "realOrbPicked"
+          ],
+          "action": "orb.assign",
+          "delta": {
+            "orbSpent": 1,
+            "owner": "T1",
+            "gauge": 83,
+            "partyGaugesCredited": 0
+          },
+          "record": {
+            "period": 1,
+            "from": 100,
+            "to": 160,
+            "targets": 1,
+            "parent": "R1",
+            "id": "T1",
+            "phase": "A",
+            "trial": true
+          }
+        },
+        "negative": {
+          "nanTick": "invalidEnvelope",
+          "infiniteTick": "invalidEnvelope",
+          "unsafeTick": "invalidEnvelope",
+          "negativeTick": "invalidEnvelope",
+          "nanRange": "invalidEnvelope",
+          "negativeRange": "invalidEnvelope",
+          "fractionTargets": "invalidEnvelope",
+          "negativeTargets": "invalidEnvelope",
+          "nanExpiry": "invalidEnvelope",
+          "emptyRoot": "invalidEnvelope",
+          "blankTarget": "invalidEnvelope",
+          "missingSource": "invalidEnvelope",
+          "unknownMode": "invalidEnvelope",
+          "nanOwned": "invalidEnvelope",
+          "nanDamage": "invalidEnvelope",
+          "badCauseFlag": "invalidEnvelope",
+          "sameRootTwice": "rootAlreadySpent",
+          "notOwnedRank": "notOwned",
+          "notOwnedGu": "notOwned",
+          "deployedRankCapped": "sealed",
+          "deployedGuCapped": "sealed",
+          "originalModeMayNotUseNewTicket": "oldModeDoesNotMintNewTicket",
+          "differentGuardianSameNumber": "sourceMismatch",
+          "secondary": "secondaryNoRoot",
+          "expiresAtTick": "expired",
+          "oneUnitOutside": "outOfReach",
+          "differentPhase": "staleGeneration",
+          "noCause": "noMatchingCause",
+          "noEligibleRecipient": "immuneOrWrongTarget",
+          "shadowCannotEnterLive": "trialNotOwned",
+          "oneTickBeforeCD": "teamFamilyICD",
+          "finiteBudgetAtNextCD": "teamFamilySpent",
+          "afterSettlement": "terminal"
+        },
+        "acceptedBeforeTeamCap": 2
+      }
+    },
+    {
+      "id": "qihai_laozu",
+      "primitive": "QH_RETURN",
+      "label": "逆海归核：吞到这颗，才有一次实体回送",
+      "questions": [
+        "Q8",
+        "Q6"
+      ],
+      "weakness": [
+        "Q1",
+        "Q5"
+      ],
+      "alternative": "龙公挡弹；原生擦弹/星核输入不依赖气海",
+      "early": "裸卡已能反弹而非蛊10才解锁；开局先教普通弹与不可反光束。",
+      "core": {
+        "family": "intercept",
+        "range": 2.2,
+        "cd": 360,
+        "limit": 3,
+        "until": 120,
+        "maxTargets": 1,
+        "action": "projectile.returnToCore"
+      },
+      "nodes": [
+        {
+          "key": "G10",
+          "kind": "细控",
+          "trigger": "本人亲自拦到普通弹",
+          "effect": "记录来源符、到期时刻和可返目标，不再将气刃伪装为追踪弹",
+          "cap": "保留最近1符120刻",
+          "counter": "同根被龙公吞或已过期",
+          "metric": "return.storedUID"
+        },
+        {
+          "key": "G20",
+          "kind": "质变",
+          "trigger": "有拦截符且2.2内有本相位允许的核心/普通护盾锚",
+          "effect": "交付原弹UID换1个部件交互计数，替代原气刃；无合法部件可留作原反击",
+          "cap": "每360刻一次、每场3；未交付没贡献，同弹一次",
+          "counter": "光束、核未开放、目标换代",
+          "metric": "projectile.returnToCore:arriveTick"
+        },
+        {
+          "key": "G30",
+          "kind": "保留",
+          "trigger": "本人的清弹时点",
+          "effect": "保留原定期清弹；若把其中一弹拿去返核则不可再按全场清弹给它计分",
+          "cap": "一枚符，后续需等原脉冲/真弹",
+          "counter": "无弹长战",
+          "metric": "clear.uniqueConsumed"
+        },
+        {
+          "key": "A3",
+          "kind": "质变",
+          "trigger": "来源方向与核不在同侧",
+          "effect": "可令符折回一次经过玩家脚下再返，给一段可走的路线",
+          "cap": "只加折点，不增加返核数；交付需在120刻内",
+          "counter": "越界、禁弹相",
+          "metric": "return.path"
+        },
+        {
+          "key": "A9",
+          "kind": "取舍",
+          "trigger": "拦弹同时可回能",
+          "effect": "二选原回6能或保符更久+36刻，不能两得",
+          "cap": "仍至多1符",
+          "counter": "下一波无核",
+          "metric": "return.fuelOrTime"
+        },
+        {
+          "key": "E30",
+          "kind": "保留",
+          "trigger": "原两道反刃资格",
+          "effect": "旧双段总预算不变；选1道打障、1道指向合法源，不能二次为核充能",
+          "cap": "同根加核上限1",
+          "counter": "两目标重合不双记",
+          "metric": "return.split"
+        },
+        {
+          "key": "E60",
+          "kind": "换位",
+          "trigger": "交付到核后",
+          "effect": "本人回到原挡弹位附近最多1单位，不附无敌或额外清弹",
+          "cap": "每次交付1次，若落点危险照受击",
+          "counter": "二层弹幕",
+          "metric": "return.exposedAfter"
+        }
+      ],
+      "name": "气海老祖",
+      "faction": "rogue",
+      "role": "dps",
+      "towerRole": "tank",
+      "rarity": "elite",
+      "v13Ref": "data/w1-a-guardians.json#heroes[id=qihai_laozu]",
+      "v13Nodes": [
+        {
+          "key": "G10",
+          "claim": "气环每弹开 1 发子弹，立刻反射一道高伤追踪气刃。",
+          "type": "基础已有",
+          "actual": "反弹气刃在0蛊即能触发，读ID不读+10；不是跟踪弹体。"
+        },
+        {
+          "key": "G20",
+          "claim": "《无量气海》附带强力击退与高额破定效果。",
+          "type": "部分",
+          "actual": "大招破定0.8→1.6；击退底值始终0.25。"
+        },
+        {
+          "key": "G30",
+          "claim": "每 10 秒自动震出一圈护体气环，直接清空周围大片普通敌方弹幕！",
+          "type": "兑现",
+          "actual": "tick%1200=600清半径4.2内弹；首轮第5秒，此后每10秒。"
+        },
+        {
+          "key": "A3",
+          "claim": "清弹气环和大招范围扩大 35%，站位容错极高。",
+          "type": "部分",
+          "actual": "大招3.6→4.8，不扩大常规挡弹1.45。"
+        },
+        {
+          "key": "A9",
+          "claim": "场上敌方弹幕越密，气海老祖回怒越快，越打高难弹幕关越猛！",
+          "type": "兑现",
+          "actual": "每挡一发本人回6能量；不按屏幕弹数直接回。"
+        },
+        {
+          "key": "E30",
+          "claim": "反弹触发的气刃变为两道齐射。",
+          "type": "兑现",
+          "actual": "实拦一弹反击一段→两段。"
+        },
+        {
+          "key": "E60",
+          "claim": "大招气浪在场滞留 3 秒持续推怪掉血。",
+          "type": "无专属",
+          "actual": "未见气浪滞留3秒。"
+        }
+      ],
+      "minOwned": {
+        "G10": 4,
+        "G20": 4,
+        "G30": 4,
+        "A3": 6,
+        "A9": 6,
+        "E30": 7,
+        "E60": 7
+      },
+      "candidateTest": {
+        "input": {
+          "id": "qihai_laozu",
+          "family": "intercept",
+          "paidRank": 4,
+          "paidGu": 20,
+          "effectiveRank": 4,
+          "effectiveGu": 20,
+          "oldMode": false,
+          "tick": 100,
+          "expiry": 101,
+          "targets": 3,
+          "range": 2.2,
+          "targetUID": "T1",
+          "rootUID": "R1",
+          "phase": "A",
+          "mode": "shadow",
+          "lineage": "primary",
+          "leased": false,
+          "real": true,
+          "ready": true,
+          "hostile": false,
+          "guard": true,
+          "wall": true,
+          "playerHP": 1000,
+          "before": 65,
+          "amount": 650,
+          "castRemaining": 48,
+          "fired": true
+        },
+        "positive": {
+          "ok": true,
+          "seen": [
+            "blockedBulletAtReceiver"
+          ],
+          "action": "projectile.returnToCore",
+          "delta": {
+            "oneProjectileConsumed": 1,
+            "coreInteractions": 1,
+            "reflectedDamage": 0
+          },
+          "record": {
+            "period": 1,
+            "from": 100,
+            "to": 220,
+            "targets": 1,
+            "parent": "R1",
+            "id": "T1",
+            "phase": "A",
+            "trial": true
+          }
+        },
+        "negative": {
+          "nanTick": "invalidEnvelope",
+          "infiniteTick": "invalidEnvelope",
+          "unsafeTick": "invalidEnvelope",
+          "negativeTick": "invalidEnvelope",
+          "nanRange": "invalidEnvelope",
+          "negativeRange": "invalidEnvelope",
+          "fractionTargets": "invalidEnvelope",
+          "negativeTargets": "invalidEnvelope",
+          "nanExpiry": "invalidEnvelope",
+          "emptyRoot": "invalidEnvelope",
+          "blankTarget": "invalidEnvelope",
+          "missingSource": "invalidEnvelope",
+          "unknownMode": "invalidEnvelope",
+          "nanOwned": "invalidEnvelope",
+          "nanDamage": "invalidEnvelope",
+          "badCauseFlag": "invalidEnvelope",
+          "sameRootTwice": "rootAlreadySpent",
+          "notOwnedRank": "notOwned",
+          "notOwnedGu": "notOwned",
+          "deployedRankCapped": "sealed",
+          "deployedGuCapped": "sealed",
+          "originalModeMayNotUseNewTicket": "oldModeDoesNotMintNewTicket",
+          "differentGuardianSameNumber": "sourceMismatch",
+          "secondary": "secondaryNoRoot",
+          "expiresAtTick": "expired",
+          "oneUnitOutside": "outOfReach",
+          "differentPhase": "staleGeneration",
+          "noCause": "noMatchingCause",
+          "noEligibleRecipient": "immuneOrWrongTarget",
+          "shadowCannotEnterLive": "trialNotOwned",
+          "oneTickBeforeCD": "teamFamilyICD",
+          "finiteBudgetAtNextCD": "teamFamilySpent",
+          "afterSettlement": "terminal"
+        },
+        "acceptedBeforeTeamCap": 3
+      }
+    },
+    {
+      "id": "chu_du",
+      "primitive": "CD_ANCHOR",
+      "label": "孤胆留阵：自己挨住一拍，但不能替全队免死",
+      "questions": [
+        "Q4",
+        "Q5"
+      ],
+      "weakness": [
+        "Q8",
+        "Q7"
+      ],
+      "alternative": "龙公保身、陈衣救主；孤王仍需主形持续输出",
+      "early": "R0莽牛推敌让后排穿过，早期门槛是挡一击后撤，不是无限吸血。",
+      "core": {
+        "family": "survival",
+        "range": 2.2,
+        "cd": 1200,
+        "limit": 1,
+        "until": 120,
+        "maxTargets": 1,
+        "action": "anchor.holdLine"
+      },
+      "nodes": [
+        {
+          "key": "G10",
+          "kind": "细控",
+          "trigger": "近2.2内站稳承受一次真实接触",
+          "effect": "标一道120刻撤退线，下一次护阵命令面向原来伤",
+          "cap": "每场至多3次指示，不改承伤",
+          "counter": "远程绕线",
+          "metric": "anchor.incomingRoot"
+        },
+        {
+          "key": "G20",
+          "kind": "质变",
+          "trigger": "标线有效，本人下一单次实扣将致死",
+          "effect": "本人停在1HP获120刻保持阵线（不可攻击、不能治疗或获新盾），结束仍1HP",
+          "cap": "每场仅1张本人存活票，1200刻冷却；不替主角",
+          "counter": "第二波/持续伤等到期再打",
+          "metric": "anchor.holdLine:hp/ticks"
+        },
+        {
+          "key": "G30",
+          "kind": "旧保留",
+          "trigger": "已有蛊30长锁命",
+          "effect": "优先用旧720刻或老档铭30的960刻，不叠加G20；新式可选短锁后立即退后1.2",
+          "cap": "本人共享1张票；旧档不被强换",
+          "counter": "持续集火至结束",
+          "metric": "anchor.route"
+        },
+        {
+          "key": "A3",
+          "kind": "质变",
+          "trigger": "留阵期间另一友军进入侧翼",
+          "effect": "允许友军穿越其位置换到身后1.2单位，不予免伤；楚度仍原地",
+          "cap": "每次锁命只转移1人、需合法落点",
+          "counter": "大范围同时命中",
+          "metric": "anchor.coverSwap"
+        },
+        {
+          "key": "A9",
+          "kind": "取舍",
+          "trigger": "孤王朝本人重击且留阵已消费",
+          "effect": "可把下一次最近小怪诱向原标线，王AI不改仇恨",
+          "cap": "1场一次，持续60刻，不减伤",
+          "counter": "单王不召唤",
+          "metric": "anchor.decoyAccepted"
+        },
+        {
+          "key": "E30",
+          "kind": "旧保留",
+          "trigger": "已有旧锁血延长资格",
+          "effect": "保留720→960刻旧分支；短锁模式只换更明确撤退命令，不延长无敌",
+          "cap": "同本人一次券",
+          "counter": "过期下一刻立即可致死",
+          "metric": "anchor.expiry"
+        },
+        {
+          "key": "E60",
+          "kind": "几何",
+          "trigger": "莽牛第二段开始前",
+          "effect": "转动第二波最多60度但晚24刻，保留原两段总额",
+          "cap": "同根不延长锁命，最多4个非王敌吃推",
+          "counter": "侧面快敌逃出",
+          "metric": "anchor.secondVector"
+        }
+      ],
+      "name": "楚度",
+      "faction": "rogue",
+      "role": "tank",
+      "towerRole": "dps",
+      "rarity": "elite",
+      "v13Ref": "data/w1-a-guardians.json#heroes[id=chu_du]",
+      "v13Nodes": [
+        {
+          "key": "G10",
+          "claim": "每承受一次伤害叠加 6% 攻速和吸血（最多 8 层）。",
+          "type": "部分",
+          "actual": "被打加层，上限8，每层伤害+5%，并非6%攻速吸血。"
+        },
+        {
+          "key": "G20",
+          "claim": "冲锋莽牛会主动截停冲向主角的小怪并替全队分摊伤害。",
+          "type": "无专属",
+          "actual": "未见冲锋拦截或替全队分伤。"
+        },
+        {
+          "key": "G30",
+          "claim": "血量跌破 35% 触发 6 秒霸体锁血不死，期间刀刀暴击且高额吸血！",
+          "type": "部分",
+          "actual": "首次≤35%可从0保到1HP、免伤720tick；无必暴和吸血。"
+        },
+        {
+          "key": "A3",
+          "claim": "每次释放《莽牛奔潮》立刻给全队补 15% 护盾。",
+          "type": "部分",
+          "actual": "只给主角最大HP15%的盾，非全队。"
+        },
+        {
+          "key": "A9",
+          "claim": "被楚度缠住的精英或妖王造成的伤害降低 25%。",
+          "type": "无专属",
+          "actual": "未见缠住的王或精英输出-25%。"
+        },
+        {
+          "key": "E30",
+          "claim": "《霸仙不屈》锁血时间延长至 8 秒。",
+          "type": "兑现",
+          "actual": "依赖蛊30，720→960tick。"
+        },
+        {
+          "key": "E60",
+          "claim": "释放大招连续冲出两波莽牛潮，全场推土机。",
+          "type": "兑现",
+          "actual": "4.8内两段同tick而非持续两波实体。"
+        }
+      ],
+      "minOwned": {
+        "G10": 4,
+        "G20": 4,
+        "G30": 4,
+        "A3": 6,
+        "A9": 6,
+        "E30": 7,
+        "E60": 7
+      },
+      "candidateTest": {
+        "input": {
+          "id": "chu_du",
+          "family": "survival",
+          "paidRank": 4,
+          "paidGu": 20,
+          "effectiveRank": 4,
+          "effectiveGu": 20,
+          "oldMode": false,
+          "tick": 100,
+          "expiry": 101,
+          "targets": 3,
+          "range": 2.2,
+          "targetUID": "T1",
+          "rootUID": "R1",
+          "phase": "A",
+          "mode": "shadow",
+          "lineage": "primary",
+          "leased": false,
+          "real": true,
+          "ready": true,
+          "hostile": false,
+          "guard": true,
+          "wall": true,
+          "playerHP": 1000,
+          "before": 65,
+          "amount": 650,
+          "castRemaining": 48,
+          "fired": true
+        },
+        "positive": {
+          "ok": true,
+          "seen": [
+            "lethalAfterMark"
+          ],
+          "action": "anchor.holdLine",
+          "delta": {
+            "remainingHP": 1,
+            "window": 220,
+            "attackAllowed": false,
+            "canHeal": false
+          },
+          "record": {
+            "period": 1,
+            "from": 100,
+            "to": 220,
+            "targets": 1,
+            "parent": "R1",
+            "id": "T1",
+            "phase": "A",
+            "trial": true
+          }
+        },
+        "negative": {
+          "nanTick": "invalidEnvelope",
+          "infiniteTick": "invalidEnvelope",
+          "unsafeTick": "invalidEnvelope",
+          "negativeTick": "invalidEnvelope",
+          "nanRange": "invalidEnvelope",
+          "negativeRange": "invalidEnvelope",
+          "fractionTargets": "invalidEnvelope",
+          "negativeTargets": "invalidEnvelope",
+          "nanExpiry": "invalidEnvelope",
+          "emptyRoot": "invalidEnvelope",
+          "blankTarget": "invalidEnvelope",
+          "missingSource": "invalidEnvelope",
+          "unknownMode": "invalidEnvelope",
+          "nanOwned": "invalidEnvelope",
+          "nanDamage": "invalidEnvelope",
+          "badCauseFlag": "invalidEnvelope",
+          "sameRootTwice": "rootAlreadySpent",
+          "notOwnedRank": "notOwned",
+          "notOwnedGu": "notOwned",
+          "deployedRankCapped": "sealed",
+          "deployedGuCapped": "sealed",
+          "originalModeMayNotUseNewTicket": "oldModeDoesNotMintNewTicket",
+          "differentGuardianSameNumber": "sourceMismatch",
+          "secondary": "secondaryNoRoot",
+          "expiresAtTick": "expired",
+          "oneUnitOutside": "outOfReach",
+          "differentPhase": "staleGeneration",
+          "noCause": "noMatchingCause",
+          "noEligibleRecipient": "immuneOrWrongTarget",
+          "shadowCannotEnterLive": "trialNotOwned",
+          "oneTickBeforeCD": "teamFamilyICD",
+          "finiteBudgetAtNextCD": "teamFamilySpent",
+          "afterSettlement": "terminal"
+        },
+        "acceptedBeforeTeamCap": 1
+      }
+    },
+    {
+      "id": "xing_su",
+      "primitive": "XS_GRID",
+      "label": "星格换阵：借星移换一个落点，不制造无限棋盘",
+      "questions": [
+        "Q2",
+        "Q1"
+      ],
+      "weakness": [
+        "Q5",
+        "Q4"
+      ],
+      "alternative": "普通武庸聚怪、东方借能；所有主线硬墙必须另有普通解",
+      "early": "尊者不放强制解。裸星宿可看见棋局边界；未拥有时用普通风眼对照试演。",
+      "core": {
+        "family": "geometry",
+        "range": 3.6,
+        "cd": 720,
+        "limit": 2,
+        "until": 240,
+        "maxTargets": 3,
+        "action": "grid.relocate"
+      },
+      "nodes": [
+        {
+          "key": "G10",
+          "kind": "细控",
+          "trigger": "有效棋盘已有且玩家切集火",
+          "effect": "给选中目标及两邻敌标原格，在3.6内才可映出指示",
+          "cap": "每场不超过2个标格，不增伤",
+          "counter": "固定王/远距后排",
+          "metric": "grid.members"
+        },
+        {
+          "key": "G20",
+          "kind": "质变",
+          "trigger": "核心棋盘活着且主角/托管用一次合法星移指令",
+          "effect": "把同一棋盘口平移最多1.8单位，替换原位置不复制；至多从3个非固定单位受益",
+          "cap": "720刻1次、每场2，同盘剩余时长≤240；无星移用普通集火替代但要驻留60刻",
+          "counter": "围攻打断驻留、离开棋格",
+          "metric": "grid.relocate:gridUID/from/to"
+        },
+        {
+          "key": "G30",
+          "kind": "选路",
+          "trigger": "阵营组成不同时",
+          "effect": "在场前选择直线或菱形3格，不按阵营再生法则或永久BUFF；总3目标不变",
+          "cap": "每场只选1形",
+          "counter": "敌人站在格外",
+          "metric": "grid.pattern"
+        },
+        {
+          "key": "A3",
+          "kind": "质变",
+          "trigger": "本场第一盘落地后",
+          "effect": "可把两格之间的空隙压近1单位或拉开1单位，换取远端覆盖；不是单方面扩大整圈",
+          "cap": "每盘仅1次移动1格",
+          "counter": "孤王单点",
+          "metric": "grid.spacing"
+        },
+        {
+          "key": "A9",
+          "kind": "旧保留",
+          "trigger": "原有9窍、星移可用且达原条件",
+          "effect": "旧模式保留双盘身份；候选让双盘共用3目标/脉冲，不得一目标入两次账，旧档不强制替换",
+          "cap": "基础CD仍看星移、另有720不可减动作票",
+          "counter": "同侧重叠、无第二片敌群",
+          "metric": "grid.uniquePerPulse"
+        },
+        {
+          "key": "E30",
+          "kind": "可读",
+          "trigger": "棋盘被固定柱挡路",
+          "effect": "允许选择将一格翻至对侧合法地块，前摇36刻",
+          "cap": "每盘1次不追踪高血目标",
+          "counter": "开动前目标已走",
+          "metric": "grid.flipped"
+        },
+        {
+          "key": "E60",
+          "kind": "取舍",
+          "trigger": "棋盘临近结束",
+          "effect": "可放弃最后2个脉冲留一次同预算封线预告，给主角指认活路",
+          "cap": "场1、无额外落星/怒气",
+          "counter": "已散场",
+          "metric": "grid.tailBudget"
+        }
+      ],
+      "name": "星宿仙尊",
+      "faction": "venerable",
+      "role": "support",
+      "towerRole": "control",
+      "rarity": "venerable",
+      "v13Ref": "data/w1-a-guardians.json#heroes[id=xing_su]",
+      "v13Nodes": [
+        {
+          "key": "G10",
+          "claim": "场上所有其他护道人的大招伤害提高 25%。",
+          "type": "部分",
+          "actual": "其余护道人所有strikeFromGuardian×1.25，不仅大招。"
+        },
+        {
+          "key": "G20",
+          "claim": "每当任意队友释放大招，星宿仙尊免费补落 3 道星柱集火妖王！",
+          "type": "部分",
+          "actual": "友方大后补一击给当前活目标，不是三道独立落星。"
+        },
+        {
+          "key": "G30",
+          "claim": "场上每多 1 个不同阵营护道人，全队白嫖 1 项强力法则（回能/吸血/破甲/霸体）！",
+          "type": "无专属",
+          "actual": "未找到按阵营发法则的+30分支。"
+        },
+        {
+          "key": "A3",
+          "claim": "开局全队直接获得 8 秒免伤 30% + 免控护佑。",
+          "type": "部分",
+          "actual": "本人入场25能量及8秒无敌；主角8秒减伤30%，非全队免控。"
+        },
+        {
+          "key": "A9",
+          "claim": "主角释放「斗转星移」或老祖神通时，星宿仙尊免费同步再放一次满威力星尘棋局！",
+          "type": "部分",
+          "actual": "星移后另一次强制开大（即使怒不满），非任何主角神通。"
+        },
+        {
+          "key": "E30",
+          "claim": "星尘棋局的落星必定精准追踪高血妖王。",
+          "type": "无专属",
+          "actual": "棋盘落点沿旧目标，未找到追高血新目标。"
+        },
+        {
+          "key": "E60",
+          "claim": "星尘棋局结束时再炸一次全屏终结星爆。",
+          "type": "仅幅度",
+          "actual": "格局power1→1.4，未见结束时再炸全屏。"
+        }
+      ],
+      "minOwned": {
+        "G10": 4,
+        "G20": 4,
+        "G30": 4,
+        "A3": 6,
+        "A9": 6,
+        "E30": 7,
+        "E60": 7
+      },
+      "candidateTest": {
+        "input": {
+          "id": "xing_su",
+          "family": "geometry",
+          "paidRank": 4,
+          "paidGu": 20,
+          "effectiveRank": 4,
+          "effectiveGu": 20,
+          "oldMode": false,
+          "tick": 100,
+          "expiry": 101,
+          "targets": 3,
+          "range": 3.6,
+          "targetUID": "T1",
+          "rootUID": "R1",
+          "phase": "A",
+          "mode": "shadow",
+          "lineage": "primary",
+          "leased": false,
+          "real": true,
+          "ready": true,
+          "hostile": false,
+          "guard": true,
+          "wall": true,
+          "playerHP": 1000,
+          "before": 65,
+          "amount": 650,
+          "castRemaining": 48,
+          "fired": true
+        },
+        "positive": {
+          "ok": true,
+          "seen": [
+            "liveGridAndOrder"
+          ],
+          "action": "grid.relocate",
+          "delta": {
+            "zoneCountDelta": 0,
+            "offset": 1.8,
+            "oldGridRetired": true,
+            "touched": 3
+          },
+          "record": {
+            "period": 1,
+            "from": 100,
+            "to": 340,
+            "targets": 3,
+            "parent": "R1",
+            "id": "T1",
+            "phase": "A",
+            "trial": true
+          }
+        },
+        "negative": {
+          "nanTick": "invalidEnvelope",
+          "infiniteTick": "invalidEnvelope",
+          "unsafeTick": "invalidEnvelope",
+          "negativeTick": "invalidEnvelope",
+          "nanRange": "invalidEnvelope",
+          "negativeRange": "invalidEnvelope",
+          "fractionTargets": "invalidEnvelope",
+          "negativeTargets": "invalidEnvelope",
+          "nanExpiry": "invalidEnvelope",
+          "emptyRoot": "invalidEnvelope",
+          "blankTarget": "invalidEnvelope",
+          "missingSource": "invalidEnvelope",
+          "unknownMode": "invalidEnvelope",
+          "nanOwned": "invalidEnvelope",
+          "nanDamage": "invalidEnvelope",
+          "badCauseFlag": "invalidEnvelope",
+          "sameRootTwice": "rootAlreadySpent",
+          "notOwnedRank": "notOwned",
+          "notOwnedGu": "notOwned",
+          "deployedRankCapped": "sealed",
+          "deployedGuCapped": "sealed",
+          "originalModeMayNotUseNewTicket": "oldModeDoesNotMintNewTicket",
+          "differentGuardianSameNumber": "sourceMismatch",
+          "secondary": "secondaryNoRoot",
+          "expiresAtTick": "expired",
+          "oneUnitOutside": "outOfReach",
+          "differentPhase": "staleGeneration",
+          "noCause": "noMatchingCause",
+          "noEligibleRecipient": "immuneOrWrongTarget",
+          "shadowCannotEnterLive": "trialNotOwned",
+          "oneTickBeforeCD": "teamFamilyICD",
+          "finiteBudgetAtNextCD": "ownerSpent",
+          "afterSettlement": "terminal"
+        },
+        "acceptedBeforeTeamCap": 2
+      }
+    },
+    {
+      "id": "hong_lian",
+      "primitive": "HLT_REWIND",
+      "label": "石莲留痕：只回位置，不回算代价",
+      "questions": [
+        "Q8",
+        "Q4"
+      ],
+      "weakness": [
+        "Q5",
+        "Q3"
+      ],
+      "alternative": "陈衣灯救场、主角手动闪返；不把尊者设为强制轴",
+      "early": "裸卡慢区即可练躲圆，回溯是进阶错位修正。",
+      "core": {
+        "family": "movement",
+        "range": 4.5,
+        "cd": 960,
+        "limit": 2,
+        "until": 144,
+        "maxTargets": 1,
+        "action": "rewind.position"
+      },
+      "nodes": [
+        {
+          "key": "G10",
+          "kind": "细控",
+          "trigger": "主角首次成功擦弹",
+          "effect": "记1个安全脚印，记录本刻/位置，标至144刻；绝不倒档",
+          "cap": "1脚印，站在下一次红圈内不叫安全",
+          "counter": "地板持续燃烧",
+          "metric": "rewind.markTick"
+        },
+        {
+          "key": "G20",
+          "kind": "质变",
+          "trigger": "脚印仍有效且当前到旧点≤4.5，玩家二次确认或托管检测避开已知红圈",
+          "effect": "只把主角位置移回脚印，保留当前血、盾、怒、CD、相位、敌HP与账本",
+          "cap": "960刻1次、每场2；没有无敌帧，危险落点拒",
+          "counter": "预埋地火、双圈封点、远移",
+          "metric": "rewind.position:before/after/reject"
+        },
+        {
+          "key": "G30",
+          "kind": "旧保留",
+          "trigger": "旧致死回溯资格真实触发",
+          "effect": "旧HP/盾/冲刺复位按原资格留存；G20位移不能重置本场致死票或恢复敌人",
+          "cap": "同根先择一种，不强制旧档新价",
+          "counter": "第二次致死、旧点不安全",
+          "metric": "rewind.savedFields"
+        },
+        {
+          "key": "A3",
+          "kind": "质变",
+          "trigger": "脚印被地板覆盖但有另一合法路径",
+          "effect": "放弃回原点，取主角与原脚印中点；不能越过墙或穿柱",
+          "cap": "同一脚印消费、不留新的，距离仍≤4.5",
+          "counter": "整条走廊被封",
+          "metric": "rewind.midpoint"
+        },
+        {
+          "key": "A9",
+          "kind": "保留",
+          "trigger": "极限擦弹与标点同刻",
+          "effect": "二选旧缩CD或本次记录位置，不同时赚两种动作收益",
+          "cap": "真擦弹原根只1券，不能缩专有硬CD",
+          "counter": "波次没有弹",
+          "metric": "rewind.cooldownOrMark"
+        },
+        {
+          "key": "E30",
+          "kind": "时窗",
+          "trigger": "脚印布下后",
+          "effect": "选更长192刻但只能返至3单位，或原144刻/4.5",
+          "cap": "每场一次配置，仍不回存活票",
+          "counter": "近程地火",
+          "metric": "rewind.rangeOrWindow"
+        },
+        {
+          "key": "E60",
+          "kind": "取舍",
+          "trigger": "旧二段余影",
+          "effect": "可让两段按前/后位置各一次，第二段晚24刻；不能再次触发回溯或派生新的余影",
+          "cap": "原2段预算，不重结算第一段",
+          "counter": "脱离两处落点",
+          "metric": "rewind.echoOrigins"
+        }
+      ],
+      "name": "红莲魔尊",
+      "faction": "venerable",
+      "role": "control",
+      "towerRole": "control",
+      "rarity": "venerable",
+      "v13Ref": "data/w1-a-guardians.json#heroes[id=hong_lian]",
+      "v13Nodes": [
+        {
+          "key": "G10",
+          "claim": "处于减速领域内的敌人承受暴击率 +30%。",
+          "type": "无专属",
+          "actual": "未见时间圈暴击率+30%的读取。"
+        },
+        {
+          "key": "G20",
+          "claim": "每次放大招额外召出一具主角 5 秒前的残影同步放技能！",
+          "type": "无专属",
+          "actual": "未见回放5秒前技能的蛊20分支。"
+        },
+        {
+          "key": "G30",
+          "claim": "主角阵亡瞬间，时光倒流回 3 秒前满状态复活（70%血盾+清零闪避CD，每场 1 次）！",
+          "type": "部分",
+          "actual": "每场一次，主角坐标取最旧样本，HP70%、盾至少30%、冲刺2层，无敌180tick。"
+        },
+        {
+          "key": "A3",
+          "claim": "进场立刻把全场敌人和子弹减速 4 秒，抢占绝对先手。",
+          "type": "部分",
+          "actual": "并非进场即停，tick180开始全局慢480tick。"
+        },
+        {
+          "key": "A9",
+          "claim": "主角每次极限擦弹闪避成功，红莲直接为全队削减 2 秒技能冷却！",
+          "type": "兑现",
+          "actual": "实际擦弹，主角Q和各护道人的小技CD退240tick，不含所有能力。"
+        },
+        {
+          "key": "E30",
+          "claim": "弹幕减速时间延长 50%，高压弹幕战变成慢动作散步。",
+          "type": "兑现",
+          "actual": "大招360→540tick（3→4.5秒）。"
+        },
+        {
+          "key": "E60",
+          "claim": "《前有古人》同时召唤两位过去虚影，爆发翻倍。",
+          "type": "部分",
+          "actual": "立即最多5敌再结算一轮1.9系数；无第二个自主行动的残影。"
+        }
+      ],
+      "minOwned": {
+        "G10": 4,
+        "G20": 4,
+        "G30": 4,
+        "A3": 6,
+        "A9": 6,
+        "E30": 7,
+        "E60": 7
+      },
+      "candidateTest": {
+        "input": {
+          "id": "hong_lian",
+          "family": "movement",
+          "paidRank": 4,
+          "paidGu": 20,
+          "effectiveRank": 4,
+          "effectiveGu": 20,
+          "oldMode": false,
+          "tick": 100,
+          "expiry": 101,
+          "targets": 3,
+          "range": 4.5,
+          "targetUID": "T1",
+          "rootUID": "R1",
+          "phase": "A",
+          "mode": "shadow",
+          "lineage": "primary",
+          "leased": false,
+          "real": true,
+          "ready": true,
+          "hostile": false,
+          "guard": true,
+          "wall": true,
+          "playerHP": 1000,
+          "before": 65,
+          "amount": 650,
+          "castRemaining": 48,
+          "fired": true
+        },
+        "positive": {
+          "ok": true,
+          "seen": [
+            "safePriorFootprint"
+          ],
+          "action": "rewind.position",
+          "delta": {
+            "positionOnly": true,
+            "resourceRefund": 0,
+            "newInvulnerability": 0
+          },
+          "record": {
+            "period": 1,
+            "from": 100,
+            "to": 244,
+            "targets": 1,
+            "parent": "R1",
+            "id": "T1",
+            "phase": "A",
+            "trial": true
+          }
+        },
+        "negative": {
+          "nanTick": "invalidEnvelope",
+          "infiniteTick": "invalidEnvelope",
+          "unsafeTick": "invalidEnvelope",
+          "negativeTick": "invalidEnvelope",
+          "nanRange": "invalidEnvelope",
+          "negativeRange": "invalidEnvelope",
+          "fractionTargets": "invalidEnvelope",
+          "negativeTargets": "invalidEnvelope",
+          "nanExpiry": "invalidEnvelope",
+          "emptyRoot": "invalidEnvelope",
+          "blankTarget": "invalidEnvelope",
+          "missingSource": "invalidEnvelope",
+          "unknownMode": "invalidEnvelope",
+          "nanOwned": "invalidEnvelope",
+          "nanDamage": "invalidEnvelope",
+          "badCauseFlag": "invalidEnvelope",
+          "sameRootTwice": "rootAlreadySpent",
+          "notOwnedRank": "notOwned",
+          "notOwnedGu": "notOwned",
+          "deployedRankCapped": "sealed",
+          "deployedGuCapped": "sealed",
+          "originalModeMayNotUseNewTicket": "oldModeDoesNotMintNewTicket",
+          "differentGuardianSameNumber": "sourceMismatch",
+          "secondary": "secondaryNoRoot",
+          "expiresAtTick": "expired",
+          "oneUnitOutside": "outOfReach",
+          "differentPhase": "staleGeneration",
+          "noCause": "noMatchingCause",
+          "noEligibleRecipient": "immuneOrWrongTarget",
+          "shadowCannotEnterLive": "trialNotOwned",
+          "oneTickBeforeCD": "teamFamilyICD",
+          "finiteBudgetAtNextCD": "teamFamilySpent",
+          "afterSettlement": "terminal"
+        },
+        "acceptedBeforeTeamCap": 2
+      }
+    },
+    {
+      "id": "you_hun",
+      "primitive": "YH_CHAIN",
+      "label": "魂渊收债：吃到弹、等到期、补到尸才连一次",
+      "questions": [
+        "Q7",
+        "Q1"
+      ],
+      "weakness": [
+        "Q5",
+        "Q3"
+      ],
+      "alternative": "普通武庸聚怪/黑楼兰拆护卫，强制题不能锁尊者",
+      "early": "基础洞可聚小怪、吞普通弹；“吞弹→到期”两个事件先向玩家展示。",
+      "core": {
+        "family": "conversion",
+        "range": 3.1,
+        "cd": 600,
+        "limit": 3,
+        "until": 240,
+        "maxTargets": 2,
+        "action": "hole.spill"
+      },
+      "nodes": [
+        {
+          "key": "G10",
+          "kind": "细控",
+          "trigger": "一枚来自敌方的普通弹进入自身魂洞",
+          "effect": "把弹UID记为溢出资格，显示到期tick；每洞只记最近2枚",
+          "cap": "最多2印，不为同弹再返核",
+          "counter": "无弹、场外，王专属弹免疫",
+          "metric": "hole.admitted"
+        },
+        {
+          "key": "G20",
+          "kind": "质变",
+          "trigger": "魂洞在240刻到期，内有可被收割残血小怪且已经吞真弹",
+          "effect": "若原爆炸真实击杀，把一段**同预算**余波派给2.4内下一活小怪（无王）；没死无转移",
+          "cap": "一个洞一次溢出，600刻冷却、每场3；2目标含首击、最多一跳",
+          "counter": "清杂过早、孤王、护盾吸尽",
+          "metric": "hole.spill:killRoot/childTarget"
+        },
+        {
+          "key": "G30",
+          "kind": "旧保留",
+          "trigger": "持有原到期连魂爆资格",
+          "effect": "留旧模式；候选可让最后一枚吞弹选“输往核心”而不是作爆炸筹码",
+          "cap": "同弹不可返核并增爆，溢出总额锁原包",
+          "counter": "没有核心、被气海已截",
+          "metric": "hole.releaseChoice"
+        },
+        {
+          "key": "A3",
+          "kind": "质变",
+          "trigger": "魂洞生效时有两簇普通敌",
+          "effect": "选择把洞偏移1单位提高爆点覆盖，放弃下一次吸引脉冲",
+          "cap": "每洞1次、不加持续/威力",
+          "counter": "不可动王/敌逃离",
+          "metric": "hole.reanchor"
+        },
+        {
+          "key": "A9",
+          "kind": "取舍",
+          "trigger": "已有第二个可进入的召唤小怪",
+          "effect": "可把一次余波**延迟30刻**给新召唤体替代旧邻敌，不造成两次",
+          "cap": "1个候选、若不出现则损失",
+          "counter": "单王、召唤未到",
+          "metric": "hole.waitedUID"
+        },
+        {
+          "key": "E30",
+          "kind": "形状",
+          "trigger": "布洞时",
+          "effect": "选半径3.1圆/4.0×1.8椭圆，椭圆轴向随落点确定",
+          "cap": "同一目标/同一脉冲只一次",
+          "counter": "横向散队",
+          "metric": "hole.shape"
+        },
+        {
+          "key": "E60",
+          "kind": "旧保留",
+          "trigger": "有原双洞资格的多敌局",
+          "effect": "主副洞共享最多2印与1次溢出，选择单洞大圈或两洞小圈；旧版回放不改",
+          "cap": "不互吃派生弹、不对自己新生的掉落结算",
+          "counter": "同一簇重叠、尾波空场",
+          "metric": "hole.childDepth"
+        }
+      ],
+      "name": "幽魂魔尊",
+      "faction": "venerable",
+      "role": "dps",
+      "towerRole": "control",
+      "rarity": "venerable",
+      "v13Ref": "data/w1-a-guardians.json#heroes[id=you_hun]",
+      "v13Nodes": [
+        {
+          "key": "G10",
+          "claim": "黑洞内的敌人持续叠加蚀甲与易伤，护甲形同虚设。",
+          "type": "无专属",
+          "actual": "未见黑洞内持续叠蚀甲。"
+        },
+        {
+          "key": "G20",
+          "claim": "黑洞每吞掉 1 发敌方子弹，最终爆炸伤害额外 +15%！",
+          "type": "兑现",
+          "actual": "移除的弹数实际累计；到期倍率1+0.15×吞弹数。"
+        },
+        {
+          "key": "G30",
+          "claim": "在黑洞内被击杀的敌人瞬间引发连锁小魂爆，一炸炸一串，割草天花板！",
+          "type": "部分",
+          "actual": "仅到期爆炸造成击杀才对2.4邻敌补一次；非所有死因递归触发。"
+        },
+        {
+          "key": "A3",
+          "claim": "魂渊黑洞持续延长 2 秒、吸力翻倍，全屏怪直接聚成一团。",
+          "type": "部分",
+          "actual": "持续320→480tick（+1.333秒）半径3.1→4，拉力始终0.35。"
+        },
+        {
+          "key": "A9",
+          "claim": "场上每死 10 只小怪，幽魂本场伤害永久 +8%（最多 10 层）并秒回 10% 血盾！",
+          "type": "无专属",
+          "actual": "有stacks→伤害读取，无该ID每十杀写入/回血；非持续滚雪球。"
+        },
+        {
+          "key": "E30",
+          "claim": "三头千臂斩攻击范围扩大 45%。",
+          "type": "无专属",
+          "actual": "未见千臂技能范围+45%。"
+        },
+        {
+          "key": "E60",
+          "claim": "释放大招在主副敌群同时撕开两座魂渊黑洞。",
+          "type": "兑现",
+          "actual": "活敌>1时额外半径2.9、强度.85的副洞。"
+        }
+      ],
+      "minOwned": {
+        "G10": 4,
+        "G20": 4,
+        "G30": 4,
+        "A3": 6,
+        "A9": 6,
+        "E30": 7,
+        "E60": 7
+      },
+      "candidateTest": {
+        "input": {
+          "id": "you_hun",
+          "family": "conversion",
+          "paidRank": 4,
+          "paidGu": 20,
+          "effectiveRank": 4,
+          "effectiveGu": 20,
+          "oldMode": false,
+          "tick": 100,
+          "expiry": 101,
+          "targets": 3,
+          "range": 3.1,
+          "targetUID": "T1",
+          "rootUID": "R1",
+          "phase": "A",
+          "mode": "shadow",
+          "lineage": "primary",
+          "leased": false,
+          "real": true,
+          "ready": true,
+          "hostile": false,
+          "guard": true,
+          "wall": true,
+          "playerHP": 1000,
+          "before": 65,
+          "amount": 650,
+          "castRemaining": 48,
+          "fired": true
+        },
+        "positive": {
+          "ok": true,
+          "seen": [
+            "terminalHoleActuallyKilled"
+          ],
+          "action": "hole.spill",
+          "delta": {
+            "tertiaryDepth": 0,
+            "children": 1,
+            "newBudget": 0
+          },
+          "record": {
+            "period": 1,
+            "from": 100,
+            "to": 340,
+            "targets": 2,
+            "parent": "R1",
+            "id": "T1",
+            "phase": "A",
+            "trial": true
+          }
+        },
+        "negative": {
+          "nanTick": "invalidEnvelope",
+          "infiniteTick": "invalidEnvelope",
+          "unsafeTick": "invalidEnvelope",
+          "negativeTick": "invalidEnvelope",
+          "nanRange": "invalidEnvelope",
+          "negativeRange": "invalidEnvelope",
+          "fractionTargets": "invalidEnvelope",
+          "negativeTargets": "invalidEnvelope",
+          "nanExpiry": "invalidEnvelope",
+          "emptyRoot": "invalidEnvelope",
+          "blankTarget": "invalidEnvelope",
+          "missingSource": "invalidEnvelope",
+          "unknownMode": "invalidEnvelope",
+          "nanOwned": "invalidEnvelope",
+          "nanDamage": "invalidEnvelope",
+          "badCauseFlag": "invalidEnvelope",
+          "sameRootTwice": "rootAlreadySpent",
+          "notOwnedRank": "notOwned",
+          "notOwnedGu": "notOwned",
+          "deployedRankCapped": "sealed",
+          "deployedGuCapped": "sealed",
+          "originalModeMayNotUseNewTicket": "oldModeDoesNotMintNewTicket",
+          "differentGuardianSameNumber": "sourceMismatch",
+          "secondary": "secondaryNoRoot",
+          "expiresAtTick": "expired",
+          "oneUnitOutside": "outOfReach",
+          "differentPhase": "staleGeneration",
+          "noCause": "noMatchingCause",
+          "noEligibleRecipient": "immuneOrWrongTarget",
+          "shadowCannotEnterLive": "trialNotOwned",
+          "oneTickBeforeCD": "teamFamilyICD",
+          "finiteBudgetAtNextCD": "teamFamilySpent",
+          "afterSettlement": "terminal"
+        },
+        "acceptedBeforeTeamCap": 3
+      }
+    }
+  ],
+  "checks": {
+    "candidateKits": 15,
+    "nodes": 105,
+    "candidateCorePositive": 15,
+    "candidateNegative": 502,
+    "crossOwnerTickets": 2,
+    "boundaries": "Synthetic proposal only; no V15 integration, balance estimate, item transfer, live reward or save mutation."
+  }
+}

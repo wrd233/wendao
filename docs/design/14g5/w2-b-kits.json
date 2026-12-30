@@ -1,0 +1,1706 @@
+{
+  "schema": "14G5/W2-B/2",
+  "source": "14891402409462bacffde61cc5507634e59dd128",
+  "upstream": "d2314518422fb958b5a606eda9936bc9508a5b9f",
+  "hz": 120,
+  "ratingDefinition": "候选适配等级-2克星/-1吃亏/0中性/+1可解/+2专长；不是V13胜率或V15实装证明。所有试演不入经济账。",
+  "questions": [
+    {
+      "id": "Q1",
+      "name": "密群"
+    },
+    {
+      "id": "Q2",
+      "name": "分散远程/后排"
+    },
+    {
+      "id": "Q3",
+      "name": "重盾硬定"
+    },
+    {
+      "id": "Q4",
+      "name": "瞬杀/突袭"
+    },
+    {
+      "id": "Q5",
+      "name": "长线孤王"
+    },
+    {
+      "id": "Q6",
+      "name": "限时部件/读条"
+    },
+    {
+      "id": "Q7",
+      "name": "召唤/回复滚雪球"
+    },
+    {
+      "id": "Q8",
+      "name": "弹幕/反射"
+    }
+  ],
+  "kits": [
+    {
+      "id": "K1",
+      "name": "青风合潮",
+      "core": [
+        "wu_yong",
+        "feng_jiuge"
+      ],
+      "tags": [
+        "WY_GATHER",
+        "FJ_RELAY"
+      ],
+      "form": "star",
+      "stance": "A",
+      "dao": "cave_world",
+      "alternateDao": null,
+      "pill": "battle_focus",
+      "meridian": "sword",
+      "gear": "zhoutian",
+      "minimum": "武庸掌风先给出牵引线，凤九歌递下一拍；武庸有效R4/蛊20、凤首本可练。无三窍/无星轨套也能用。 此为主手缩配；真双原语需两人均有效蛊20。",
+      "substitute": "无凤可上陈衣保阵，保风眼但失递音；无武庸改斩岳Q牵普通怪，不再宣称有风眼。",
+      "fallbackIds": [
+        "chen_yi",
+        "lu_weiyin"
+      ],
+      "soloFallback": {
+        "plan": "斩岳甲，首敌入6距再Q，向同侧引怪。",
+        "measurement": "记录进入同束的不同普通目标ID，未达二目标不开大。",
+        "preserves": "短程聚拢",
+        "loses": "风眼持续牵引与递音"
+      },
+      "weakness": "重王免位移；分散射手在风眼外，重复甩空只会赔第一拍。",
+      "beats": [
+        "先看三名杂兵的预计交会点，把风眼放在下一次环击能扫到的半径，不追孤王。",
+        "以风眼首次命中为t0；接下来120刻记至少两枚不同小怪ID被同一主环/同束命中；凤蛊20仅把队友待办小技前移≤36刻，不可提前主角环或大招；低配无此票。",
+        "360刻仍不成团就收阵改守；目标已死、同一衍生连击、免牵王都不重发聚怪票。"
+      ],
+      "tracks": [
+        "T1",
+        "T4"
+      ],
+      "luxury": "普通核心到R6后三窍放宽摆阵失误；星宿可用落格替递音，但不把尊者加入必需名单。",
+      "evidence": "w1-b/results.json#galleries；w1-f-budget.json（武庸2→3窍可能反向）；w1-d-summary.json 的 T1 是近族不同兵形。",
+      "ratings": {
+        "Q1": {
+          "score": 2,
+          "why": "同束可吃多体"
+        },
+        "Q2": {
+          "score": -2,
+          "why": "分散后排进不了风眼"
+        },
+        "Q3": {
+          "score": -1,
+          "why": "霸体壳不随风走"
+        },
+        "Q4": {
+          "score": -1,
+          "why": "等成团会漏突袭"
+        },
+        "Q5": {
+          "score": 0,
+          "why": "免牵孤王只剩环束"
+        },
+        "Q6": {
+          "score": 0,
+          "why": "无专用拆件或打断"
+        },
+        "Q7": {
+          "score": 2,
+          "why": "同波小怪聚杀，阻止滚雪球"
+        },
+        "Q8": {
+          "score": -1,
+          "why": "阵线只拦局部弹"
+        }
+      },
+      "formId": "orbit_array",
+      "champions": [
+        {
+          "id": "wu_yong",
+          "name": "武庸",
+          "role": "dps"
+        },
+        {
+          "id": "feng_jiuge",
+          "name": "凤九歌",
+          "role": "support"
+        }
+      ],
+      "gate": {
+        "entryRank": 4,
+        "gu": 20,
+        "aperture": 0,
+        "engrave": 0,
+        "partnerRank": 0,
+        "carrier": "wu_yong",
+        "partner": "feng_jiuge",
+        "fullSignature": "如需两枚角色G20原语同时兑现，两人均R4蛊20；任一缺失只标基础/半成型；三窍仅R6，非七转。"
+      },
+      "coreRequiredForFullSignature": [
+        "wu_yong",
+        "feng_jiuge"
+      ],
+      "signatureThreshold": [
+        {
+          "id": "wu_yong",
+          "rank": 4,
+          "gu": 20,
+          "aperture": 0,
+          "engrave": 0
+        },
+        {
+          "id": "feng_jiuge",
+          "rank": 4,
+          "gu": 20,
+          "aperture": 0,
+          "engrave": 0
+        }
+      ],
+      "abilitySpecs": [
+        {
+          "id": "wu_yong",
+          "primitive": "WY_GATHER",
+          "label": "风眼借势：拉小怪进同一刀，不拉王",
+          "base": "R0本就会聚近怪，低投入完整有风眼；质变是指定落点/放行一个目标。",
+          "g20": {
+            "key": "G20",
+            "kind": "质变",
+            "trigger": "玩家指定或托管选定连线，3.2内有2个以上活小怪",
+            "effect": "可把本次风眼锚偏移1.2单位；同一群随后集中在玩家选择的主形扇面",
+            "cap": "每600刻1区、每场3、每脉冲最多4只",
+            "counter": "远程分离、固定王、墙",
+            "metric": "gather.pulse:anchor/positions"
+          },
+          "coreRule": {
+            "family": "geometry",
+            "range": 3.2,
+            "cd": 600,
+            "limit": 3,
+            "until": 300,
+            "maxTargets": 4,
+            "action": "gather.pulse"
+          }
+        },
+        {
+          "id": "feng_jiuge",
+          "primitive": "FJ_RELAY",
+          "label": "合拍递音：让指定队友情愿晚开或抢一拍",
+          "base": "基础歌有节奏；首次开大给玩家看到下一次友方小技倒计时。",
+          "g20": {
+            "key": "G20",
+            "kind": "质变",
+            "trigger": "本人歌有效且受标队友的小技原剩24–72刻",
+            "effect": "把该技能待办前移最多36刻、但不早于下一刻；原待办取消，不加能",
+            "cap": "每480刻1次、每场2次；不改大招/全队CD",
+            "counter": "诅咒沉默、错过目标窗口",
+            "metric": "ally.skillAdvance:oldTick/newTick"
+          },
+          "coreRule": {
+            "family": "clock",
+            "range": 5,
+            "cd": 480,
+            "limit": 2,
+            "until": 36,
+            "maxTargets": 1,
+            "action": "ally.skillAdvance"
+          }
+        }
+      ],
+      "borrow": {
+        "enabled": true,
+        "earliest": "首个对应墙失败即提供教学镜像；设计要求前14天可从练武入口直接进入，不等掉卡。不是V13已上线。",
+        "expiry": "单个练武遭遇本次结算或离开即清空；不得带入下一层、排名或另一赛道。",
+        "noRewards": true
+      },
+      "routeName": "剑脉行气",
+      "pillName": "聚怒神通丹",
+      "cost": {
+        "regularBudgetQuantileAnchors": {
+          "n": 256,
+          "strategy": "只留本队两位的普通心愿，其余派愿单空；目标派以外仍正常出货，仅常驻，不等于全部直抽目标。",
+          "configured": [
+            "feng_jiuge",
+            "wu_yong"
+          ],
+          "model": "移用14G4固定4-14常规画像的日抽数中位锚，不是逐日自然产出；10/88/167/346分别代表首礼/D7/D14/D30的给定累计额度。R4购入不保证当世可施展。材料只计本组抽取（含实付十连潮），其它来源未计入，零到达非全游戏绝无可能。",
+          "hist": [
+            {
+              "draws": 10,
+              "oneOrMore": 214,
+              "both": 0,
+              "firstCarrierRank4PlusPartner": 0,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 88,
+              "oneOrMore": 255,
+              "both": 174,
+              "firstCarrierRank4PlusPartner": 30,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 167,
+              "oneOrMore": 256,
+              "both": 238,
+              "firstCarrierRank4PlusPartner": 134,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 346,
+              "oneOrMore": 256,
+              "both": 256,
+              "firstCarrierRank4PlusPartner": 241,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            }
+          ]
+        },
+        "carrierR4": {
+          "ordinaryBodiesIncludingFirst": 3,
+          "traces": 240,
+          "oneBodyForPartner": 1,
+          "gu20": {
+            "mortal": 190,
+            "immortal": 255,
+            "venerable": 0
+          }
+        },
+        "twoG20": {
+          "bodies": 6,
+          "tracesPerGuardian": 240,
+          "guMortal": 380,
+          "guImmortal": 510
+        },
+        "threeAperture": {
+          "ordinaryBodiesIncludingFirst": 5,
+          "traces": 360,
+          "mat": 30,
+          "notes": "一人可另走3张已有选择卷；不可同时抵两人。"
+        },
+        "day14PairReceipt": "238/256",
+        "firstCrossing50": 88,
+        "matureDayUpperBound": null
+      },
+      "v13": [
+        {
+          "floor": 364,
+          "status": "timeout",
+          "tick": 3600,
+          "firstArt": null,
+          "firstBreak": 6,
+          "hp": 356.9987,
+          "quote": 51497597.94987042,
+          "notes": "V13双人已持有夹具，前位R4蛊20，后位R0；指定兵形/甲乙/附身/药，通用木剑、无专套、无进阶经脉路径，测真实终局，不是候选效果。"
+        },
+        {
+          "floor": 365,
+          "status": "timeout",
+          "tick": 5400,
+          "firstArt": 13,
+          "firstBreak": 515,
+          "hp": 356.9987,
+          "quote": 51497596.949557096,
+          "notes": "V13双人已持有夹具，前位R4蛊20，后位R0；指定兵形/甲乙/附身/药，通用木剑、无专套、无进阶经脉路径，测真实终局，不是候选效果。"
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "name": "星枢截命",
+      "core": [
+        "dongfang_changfan",
+        "zi_shan"
+      ],
+      "tags": [
+        "DF_ORB",
+        "ZS_INTERRUPT"
+      ],
+      "form": "thunder",
+      "stance": "A",
+      "dao": "talent_sovereign",
+      "alternateDao": null,
+      "pill": "battle_focus",
+      "meridian": "thunder",
+      "gear": "jiuxiao",
+      "minimum": "东方移球给截手，紫山盯暴露读条；指定旗手有效R4/蛊20，另一位首本可上，不需专武满蛊/满窍。 此为主手缩配；真双原语需两人均有效蛊20。",
+      "substitute": "没东方可用凤九歌递拍，没紫山则用现有主角神通打断确有可清除的预警；对不吃通用神通的首领不可冒充同效。",
+      "fallbackIds": [
+        "feng_jiuge",
+        "bo_qing"
+      ],
+      "soloFallback": {
+        "plan": "引雷甲，留住首大而非亮即按；锁定后排最早读条者。",
+        "measurement": "读条被取消且下一次危险未产生；只清场上弹不算。",
+        "preserves": "首个白条窗口",
+        "loses": "第二次精准移球、角色专用截条"
+      },
+      "weakness": "没有读条或部件免打断时无票可退；追杀后排距离过大时引雷也会断链。",
+      "beats": [
+        "记首个露出读条的castId；指定收球人而非全队充能，首大没到就交普通Q。",
+        "紫山有效蛊20才有原语：仅在可截窗最后48刻内排一次主角或紫山动作，核对其出手先于读条完成；只有一个来源可消费同一castId。",
+        "不可打断的柱是另一物件，切柱、记拆件完成tick；法术提前不等于拆掉柱。"
+      ],
+      "tracks": [
+        "T1",
+        "T2"
+      ],
+      "luxury": "R6三窍解队列备选；星宿可作站位替补，不再另灌一份能量。",
+      "evidence": "w1-b/results.json#medicine（凝神提前335刻未翻胜）；w1-e-benchmarks.md（读条与爆裂轴）；w1-e-pillar-window.json 对比拆柱，不是本双人组合试胜。",
+      "ratings": {
+        "Q1": {
+          "score": 0,
+          "why": "无持续聚怪"
+        },
+        "Q2": {
+          "score": 2,
+          "why": "优先主目标，截后排引导"
+        },
+        "Q3": {
+          "score": -1,
+          "why": "不可断的硬壳只能磨"
+        },
+        "Q4": {
+          "score": 1,
+          "why": "用一次早断换喘息"
+        },
+        "Q5": {
+          "score": -2,
+          "why": "无读条桩空等技能"
+        },
+        "Q6": {
+          "score": 2,
+          "why": "读条可截/部件须主动转靶"
+        },
+        "Q7": {
+          "score": 0,
+          "why": "多路召唤会漏第二路"
+        },
+        "Q8": {
+          "score": -1,
+          "why": "能量不吸弹"
+        }
+      },
+      "formId": "thunder_cast",
+      "champions": [
+        {
+          "id": "dongfang_changfan",
+          "name": "东方长凡",
+          "role": "support"
+        },
+        {
+          "id": "zi_shan",
+          "name": "紫山真君",
+          "role": "control"
+        }
+      ],
+      "gate": {
+        "entryRank": 4,
+        "gu": 20,
+        "aperture": 0,
+        "engrave": 0,
+        "partnerRank": 0,
+        "carrier": "dongfang_changfan",
+        "partner": "zi_shan",
+        "fullSignature": "如需两枚角色G20原语同时兑现，两人均R4蛊20；任一缺失只标基础/半成型；三窍仅R6，非七转。"
+      },
+      "coreRequiredForFullSignature": [
+        "dongfang_changfan",
+        "zi_shan"
+      ],
+      "signatureThreshold": [
+        {
+          "id": "dongfang_changfan",
+          "rank": 4,
+          "gu": 20,
+          "aperture": 0,
+          "engrave": 0
+        },
+        {
+          "id": "zi_shan",
+          "rank": 4,
+          "gu": 20,
+          "aperture": 0,
+          "engrave": 0
+        }
+      ],
+      "abilitySpecs": [
+        {
+          "id": "dongfang_changfan",
+          "primitive": "DF_ORB",
+          "label": "牵星递盏：消耗地上一颗球，给对的人抢拍",
+          "base": "小技产球、手动捡球是完整初级玩法；球没捡到就没有充能。",
+          "g20": {
+            "key": "G20",
+            "kind": "质变",
+            "trigger": "实体球到期前有人把“递盏”标给3内一名活人",
+            "effect": "用该球原能量包给目标最多18怒、取消全体回怒；过阈值后仍由原AI开大",
+            "cap": "每480刻1次、每场2；不能给自己生成新球",
+            "counter": "能量锁、孤队、错投、球过期",
+            "metric": "orb.assign:recipient/beforeAfter/firstUlt"
+          },
+          "coreRule": {
+            "family": "clock",
+            "range": 3,
+            "cd": 480,
+            "limit": 2,
+            "until": 60,
+            "maxTargets": 1,
+            "action": "orb.assign"
+          }
+        },
+        {
+          "id": "zi_shan",
+          "primitive": "ZS_INTERRUPT",
+          "label": "紫山截诀：只截一条真读条，留后手",
+          "base": "基础可见敌方动作；预报来源而非删除所有危险圈。",
+          "g20": {
+            "key": "G20",
+            "kind": "质变",
+            "trigger": "同一castId剩余1–48刻且来源在5单位内",
+            "effect": "留技能票打断一个可断读条；源进入36刻停顿，最少192刻同源恢复",
+            "cap": "至少960刻1次、每场2；多施法者共享团队控锁",
+            "counter": "不可断、不同源错峰、离开视野",
+            "metric": "cast.interrupt:castUID"
+          },
+          "coreRule": {
+            "family": "control",
+            "range": 5,
+            "cd": 960,
+            "limit": 2,
+            "until": 36,
+            "maxTargets": 1,
+            "action": "cast.interrupt"
+          }
+        }
+      ],
+      "borrow": {
+        "enabled": true,
+        "earliest": "首个对应墙失败即提供教学镜像；设计要求前14天可从练武入口直接进入，不等掉卡。不是V13已上线。",
+        "expiry": "单个练武遭遇本次结算或离开即清空；不得带入下一层、排名或另一赛道。",
+        "noRewards": true
+      },
+      "routeName": "雷神行气",
+      "pillName": "聚怒神通丹",
+      "cost": {
+        "regularBudgetQuantileAnchors": {
+          "n": 256,
+          "strategy": "只留本队两位的普通心愿，其余派愿单空；目标派以外仍正常出货，仅常驻，不等于全部直抽目标。",
+          "configured": [
+            "zi_shan",
+            "dongfang_changfan"
+          ],
+          "model": "移用14G4固定4-14常规画像的日抽数中位锚，不是逐日自然产出；10/88/167/346分别代表首礼/D7/D14/D30的给定累计额度。R4购入不保证当世可施展。材料只计本组抽取（含实付十连潮），其它来源未计入，零到达非全游戏绝无可能。",
+          "hist": [
+            {
+              "draws": 10,
+              "oneOrMore": 207,
+              "both": 3,
+              "firstCarrierRank4PlusPartner": 0,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 88,
+              "oneOrMore": 253,
+              "both": 179,
+              "firstCarrierRank4PlusPartner": 26,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 167,
+              "oneOrMore": 255,
+              "both": 232,
+              "firstCarrierRank4PlusPartner": 121,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 346,
+              "oneOrMore": 256,
+              "both": 256,
+              "firstCarrierRank4PlusPartner": 246,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            }
+          ]
+        },
+        "carrierR4": {
+          "ordinaryBodiesIncludingFirst": 3,
+          "traces": 240,
+          "oneBodyForPartner": 1,
+          "gu20": {
+            "mortal": 190,
+            "immortal": 255,
+            "venerable": 0
+          }
+        },
+        "twoG20": {
+          "bodies": 6,
+          "tracesPerGuardian": 240,
+          "guMortal": 380,
+          "guImmortal": 510
+        },
+        "threeAperture": {
+          "ordinaryBodiesIncludingFirst": 5,
+          "traces": 360,
+          "mat": 30,
+          "notes": "一人可另走3张已有选择卷；不可同时抵两人。"
+        },
+        "day14PairReceipt": "232/256",
+        "firstCrossing50": 88,
+        "matureDayUpperBound": null
+      },
+      "v13": [
+        {
+          "floor": 364,
+          "status": "timeout",
+          "tick": 3600,
+          "firstArt": null,
+          "firstBreak": 12,
+          "hp": 390.9063,
+          "quote": 47428062.494961165,
+          "notes": "V13双人已持有夹具，前位R4蛊20，后位R0；指定兵形/甲乙/附身/药，通用木剑、无专套、无进阶经脉路径，测真实终局，不是候选效果。"
+        },
+        {
+          "floor": 365,
+          "status": "timeout",
+          "tick": 5400,
+          "firstArt": 13,
+          "firstBreak": 359,
+          "hp": 390.9063,
+          "quote": 47428061.64034612,
+          "notes": "V13双人已持有夹具，前位R4蛊20，后位R0；指定兵形/甲乙/附身/药，通用木剑、无专套、无进阶经脉路径，测真实终局，不是候选效果。"
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "name": "一剑裂壳",
+      "core": [
+        "bo_qing",
+        "hei_loulan"
+      ],
+      "tags": [
+        "BQ_FRACTURE",
+        "HL_BREACH"
+      ],
+      "form": "blade",
+      "stance": "B",
+      "dao": "gear_soul",
+      "alternateDao": null,
+      "pill": "battle_pierce",
+      "meridian": "sword",
+      "gear": "mingwang",
+      "minimum": "薄青确认定隙，黑楼兰敲裂壳再贴身；核心有效R4/蛊20、另一首本。穿透丹是可换药，不会帮你跳过专属破壳。 此为主手缩配；真双原语需两人均有效蛊20。",
+      "substitute": "黑楼兰未得可用楚度顶住提示再下刀；薄青未得用斩岳乙本体破定追击。武庸的牵不替代拆壳。",
+      "fallbackIds": [
+        "chu_du",
+        "lu_weiyin"
+      ],
+      "soloFallback": {
+        "plan": "斩岳乙贴近硬定目标，等破定刻再交Q。",
+        "measurement": "看定力先归零，再记目标真实开放窗内命中。",
+        "preserves": "近程破定及追击",
+        "loses": "特定裂壳触点和双人追打"
+      },
+      "weakness": "群怪四散时大劈空摆；部件/煞火未解锁的壳不接受通用破定。",
+      "beats": [
+        "标记同一壳UID和一条定力条，不把盾值、定力、王专属免疫当作同物。",
+        "t0=原生壳破或定力破；薄青给72刻瞄点，若用黑楼兰蛊20的侧隙则限60刻，窗内落一劈，允许一次主角追打；只记录实际打在同目标开放窗的那一击。",
+        "目标无壳则按普通硬定解，免疫壳先完成专属机关；破壳后转场清票，不跨新壳保留。"
+      ],
+      "tracks": [
+        "T2",
+        "T1"
+      ],
+      "luxury": "九窍/铭刻提供容错而非额外永久斩杀；无尊者替代要求。",
+      "evidence": "w1-b/results.json#liveForms（F365斩岳甲/乙首破655/628均超时）；w1-d-summary.json（F280固定六组均御剑最快），不声称 V13 已是最快队。",
+      "ratings": {
+        "Q1": {
+          "score": -2,
+          "why": "后续挥空多"
+        },
+        "Q2": {
+          "score": -2,
+          "why": "走到分散远端已过窗"
+        },
+        "Q3": {
+          "score": 2,
+          "why": "壳开再吃乙重劈"
+        },
+        "Q4": {
+          "score": 0,
+          "why": "无替死"
+        },
+        "Q5": {
+          "score": 1,
+          "why": "长线有可破定窗口"
+        },
+        "Q6": {
+          "score": 1,
+          "why": "只对可拆部件；不可跳专属解"
+        },
+        "Q7": {
+          "score": 0,
+          "why": "一条壳止不住成片召唤"
+        },
+        "Q8": {
+          "score": 0,
+          "why": "无专用吸弹"
+        }
+      },
+      "formId": "heavy_melee",
+      "champions": [
+        {
+          "id": "bo_qing",
+          "name": "薄青",
+          "role": "dps"
+        },
+        {
+          "id": "hei_loulan",
+          "name": "黑楼兰",
+          "role": "tank"
+        }
+      ],
+      "gate": {
+        "entryRank": 4,
+        "gu": 20,
+        "aperture": 0,
+        "engrave": 0,
+        "partnerRank": 0,
+        "carrier": "bo_qing",
+        "partner": "hei_loulan",
+        "fullSignature": "如需两枚角色G20原语同时兑现，两人均R4蛊20；任一缺失只标基础/半成型；三窍仅R6，非七转。"
+      },
+      "coreRequiredForFullSignature": [
+        "bo_qing",
+        "hei_loulan"
+      ],
+      "signatureThreshold": [
+        {
+          "id": "bo_qing",
+          "rank": 4,
+          "gu": 20,
+          "aperture": 0,
+          "engrave": 0
+        },
+        {
+          "id": "hei_loulan",
+          "rank": 4,
+          "gu": 20,
+          "aperture": 0,
+          "engrave": 0
+        }
+      ],
+      "abilitySpecs": [
+        {
+          "id": "bo_qing",
+          "primitive": "BQ_FRACTURE",
+          "label": "裂隙点杀：把空门那一拍留给刀口",
+          "base": "基础破定大能练；未获薄青亦可靠重刃打出空门。",
+          "g20": {
+            "key": "G20",
+            "kind": "质变",
+            "trigger": "非派生破定落地，目标有本阶段合法壳/空门",
+            "effect": "冻结一个72刻的可瞄破绽坐标；下一原创手动重击可沿坐标命中刚转身的目标，不叠伤",
+            "cap": "每360刻1，最多3壳代/场，绝不刷新王窗",
+            "counter": "新护盾覆盖、换相、错过72刻",
+            "metric": "break.exposeSeam:firstHitLag"
+          },
+          "coreRule": {
+            "family": "opening",
+            "range": 4.5,
+            "cd": 360,
+            "limit": 3,
+            "until": 72,
+            "maxTargets": 1,
+            "action": "break.exposeSeam"
+          }
+        },
+        {
+          "id": "hei_loulan",
+          "primitive": "HL_BREACH",
+          "label": "裂壳重拳：挑站位，把一次真破盾变成开路",
+          "base": "R0拳风推小怪，可先练角度；无盾时不发“免费破壳”。",
+          "g20": {
+            "key": "G20",
+            "kind": "质变",
+            "trigger": "本人或主角原生击真正打空带纹盾，目标在2.8内",
+            "effect": "用本次壳破票定出60刻侧隙，近处1个非王护卫退1单位，露出主目标",
+            "cap": "至少480刻1、每场3；针对精英盾非王专属解法",
+            "counter": "后排重建盾、无护卫孤王",
+            "metric": "shell.markGap:breakUID/guardUID"
+          },
+          "coreRule": {
+            "family": "opening",
+            "range": 2.8,
+            "cd": 480,
+            "limit": 3,
+            "until": 60,
+            "maxTargets": 1,
+            "action": "shell.markGap"
+          }
+        }
+      ],
+      "borrow": {
+        "enabled": true,
+        "earliest": "首个对应墙失败即提供教学镜像；设计要求前14天可从练武入口直接进入，不等掉卡。不是V13已上线。",
+        "expiry": "单个练武遭遇本次结算或离开即清空；不得带入下一层、排名或另一赛道。",
+        "noRewards": true
+      },
+      "routeName": "剑脉行气",
+      "pillName": "破甲穿防丹",
+      "cost": {
+        "regularBudgetQuantileAnchors": {
+          "n": 256,
+          "strategy": "只留本队两位的普通心愿，其余派愿单空；目标派以外仍正常出货，仅常驻，不等于全部直抽目标。",
+          "configured": [
+            "bo_qing",
+            "hei_loulan"
+          ],
+          "model": "移用14G4固定4-14常规画像的日抽数中位锚，不是逐日自然产出；10/88/167/346分别代表首礼/D7/D14/D30的给定累计额度。R4购入不保证当世可施展。材料只计本组抽取（含实付十连潮），其它来源未计入，零到达非全游戏绝无可能。",
+          "hist": [
+            {
+              "draws": 10,
+              "oneOrMore": 211,
+              "both": 0,
+              "firstCarrierRank4PlusPartner": 0,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 88,
+              "oneOrMore": 254,
+              "both": 182,
+              "firstCarrierRank4PlusPartner": 28,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 167,
+              "oneOrMore": 256,
+              "both": 236,
+              "firstCarrierRank4PlusPartner": 132,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 346,
+              "oneOrMore": 256,
+              "both": 256,
+              "firstCarrierRank4PlusPartner": 240,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            }
+          ]
+        },
+        "carrierR4": {
+          "ordinaryBodiesIncludingFirst": 3,
+          "traces": 240,
+          "oneBodyForPartner": 1,
+          "gu20": {
+            "mortal": 190,
+            "immortal": 255,
+            "venerable": 0
+          }
+        },
+        "twoG20": {
+          "bodies": 6,
+          "tracesPerGuardian": 240,
+          "guMortal": 380,
+          "guImmortal": 510
+        },
+        "threeAperture": {
+          "ordinaryBodiesIncludingFirst": 5,
+          "traces": 360,
+          "mat": 30,
+          "notes": "一人可另走3张已有选择卷；不可同时抵两人。"
+        },
+        "day14PairReceipt": "236/256",
+        "firstCrossing50": 88,
+        "matureDayUpperBound": null
+      },
+      "v13": [
+        {
+          "floor": 364,
+          "status": "timeout",
+          "tick": 3600,
+          "firstArt": null,
+          "firstBreak": 77,
+          "hp": 390.9063,
+          "quote": 50756883.135972686,
+          "notes": "V13双人已持有夹具，前位R4蛊20，后位R0；指定兵形/甲乙/附身/药，通用木剑、无专套、无进阶经脉路径，测真实终局，不是候选效果。"
+        },
+        {
+          "floor": 365,
+          "status": "timeout",
+          "tick": 5400,
+          "firstArt": 348,
+          "firstBreak": 367,
+          "hp": 196.5689,
+          "quote": 50756882.51179378,
+          "notes": "V13双人已持有夹具，前位R4蛊20，后位R0；指定兵形/甲乙/附身/药，通用木剑、无专套、无进阶经脉路径，测真实终局，不是候选效果。"
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "name": "归元借命",
+      "core": [
+        "chu_du",
+        "chen_yi"
+      ],
+      "tags": [
+        "CD_ANCHOR",
+        "CY_LANTERN"
+      ],
+      "form": "blade",
+      "stance": "A",
+      "dao": "meridian_innate",
+      "alternateDao": null,
+      "pill": "battle_life",
+      "meridian": "body",
+      "gear": "mingwang",
+      "minimum": "楚度守住一次失守，陈衣树灯接人；有效R4/蛊20旗手加另一首本。蓝盾、白盾、还生三本账，不能把一口治疗多次兑现。 此为主手缩配；真双原语需两人均有效蛊20。",
+      "substitute": "无楚度用龙公挡第一发，无陈衣用陆畏因墙挡下一击；只承诺防线，不伪造复生。",
+      "fallbackIds": [
+        "long_gong",
+        "lu_weiyin"
+      ],
+      "soloFallback": {
+        "plan": "斩岳甲，贴身保护；能装时带还生，没药用格挡接白预警。",
+        "measurement": "比无格挡多活至下一次可操作输入。",
+        "preserves": "一次可操作的生存缝",
+        "loses": "队友自救/远程点灯"
+      },
+      "weakness": "敌方不造致命窗、硬倒计时逼输出时，保命的占位就是成本。",
+      "beats": [
+        "展开树前识别下一次可预见致死；普通伤害不消费稀有保命。",
+        "t0=楚度本人留阵票生效（不是主角无敌），120刻不能攻击/治疗/获盾，记录结束后下次可行动刻及能否存活；不把一帧1HP记为成功。",
+        "同一lifeEpoch只能交一次保命来源；死亡后遗留灯、丹、守护留痕不得互相点燃，离开阵圈失去后续保护。"
+      ],
+      "tracks": [
+        "T3",
+        "T4"
+      ],
+      "luxury": "红莲可换楚度做单次回溯，但不能与楚度/还生在同一死亡事件叠发。",
+      "evidence": "w1-b/results.json#treePulse（蛊10蓝盾≠丹道白盾）；W1-A-GUARDIAN-AUDIT.md（楚度/红莲活得久也可能仅变超时）。",
+      "ratings": {
+        "Q1": {
+          "score": -1,
+          "why": "守前排清群慢"
+        },
+        "Q2": {
+          "score": -2,
+          "why": "队员分散出树"
+        },
+        "Q3": {
+          "score": 1,
+          "why": "顶住提示后用斩岳甲削定；特殊壳仍须引炉怪"
+        },
+        "Q4": {
+          "score": 2,
+          "why": "渡过一次致死等下一拍"
+        },
+        "Q5": {
+          "score": -2,
+          "why": "无输出硬时限"
+        },
+        "Q6": {
+          "score": 0,
+          "why": "不能任意打断，仅能扛险"
+        },
+        "Q7": {
+          "score": 0,
+          "why": "只保解召人，不能自己阻止增援"
+        },
+        "Q8": {
+          "score": 1,
+          "why": "本人擦弹积核再主动反吐；树只延命，不冒领返核"
+        }
+      },
+      "formId": "heavy_melee",
+      "champions": [
+        {
+          "id": "chu_du",
+          "name": "楚度",
+          "role": "tank"
+        },
+        {
+          "id": "chen_yi",
+          "name": "陈衣",
+          "role": "healer"
+        }
+      ],
+      "gate": {
+        "entryRank": 4,
+        "gu": 20,
+        "aperture": 0,
+        "engrave": 0,
+        "partnerRank": 0,
+        "carrier": "chu_du",
+        "partner": "chen_yi",
+        "fullSignature": "如需两枚角色G20原语同时兑现，两人均R4蛊20；任一缺失只标基础/半成型；三窍仅R6，非七转。"
+      },
+      "coreRequiredForFullSignature": [
+        "chu_du",
+        "chen_yi"
+      ],
+      "signatureThreshold": [
+        {
+          "id": "chu_du",
+          "rank": 4,
+          "gu": 20,
+          "aperture": 0,
+          "engrave": 0
+        },
+        {
+          "id": "chen_yi",
+          "rank": 4,
+          "gu": 20,
+          "aperture": 0,
+          "engrave": 0
+        }
+      ],
+      "abilitySpecs": [
+        {
+          "id": "chu_du",
+          "primitive": "CD_ANCHOR",
+          "label": "孤胆留阵：自己挨住一拍，但不能替全队免死",
+          "base": "R0莽牛推敌让后排穿过，早期门槛是挡一击后撤，不是无限吸血。",
+          "g20": {
+            "key": "G20",
+            "kind": "质变",
+            "trigger": "标线有效，本人下一单次实扣将致死",
+            "effect": "本人停在1HP获120刻保持阵线（不可攻击、不能治疗或获新盾），结束仍1HP",
+            "cap": "每场仅1张本人存活票，1200刻冷却；不替主角",
+            "counter": "第二波/持续伤等到期再打",
+            "metric": "anchor.holdLine:hp/ticks"
+          },
+          "coreRule": {
+            "family": "survival",
+            "range": 2.2,
+            "cd": 1200,
+            "limit": 1,
+            "until": 120,
+            "maxTargets": 1,
+            "action": "anchor.holdLine"
+          }
+        },
+        {
+          "id": "chen_yi",
+          "primitive": "CY_LANTERN",
+          "label": "木灯续阵：拉灯争取复位，不是无限复活",
+          "base": "基础树/近身救援均能试解；初期不许把树写成无限替死。",
+          "g20": {
+            "key": "G20",
+            "kind": "质变",
+            "trigger": "活着的陈衣在4单位内找到倒地灯、玩家保护指令",
+            "effect": "拉灯向主角1.2单位并计入最多54救援进度；再需玩家或队友持续补足",
+            "cap": "每场1盏、不直接复活，720刻冷却，120刻内必须靠近",
+            "counter": "抢杀陈衣、隔墙、超时",
+            "metric": "lantern.pull:distance/progress"
+          },
+          "coreRule": {
+            "family": "revive",
+            "range": 4,
+            "cd": 720,
+            "limit": 1,
+            "until": 120,
+            "maxTargets": 1,
+            "action": "lantern.pull"
+          }
+        }
+      ],
+      "borrow": {
+        "enabled": true,
+        "earliest": "首个对应墙失败即提供教学镜像；设计要求前14天可从练武入口直接进入，不等掉卡。不是V13已上线。",
+        "expiry": "单个练武遭遇本次结算或离开即清空；不得带入下一层、排名或另一赛道。",
+        "noRewards": true
+      },
+      "routeName": "霸体行气",
+      "pillName": "免死保命丹",
+      "cost": {
+        "regularBudgetQuantileAnchors": {
+          "n": 256,
+          "strategy": "只留本队两位的普通心愿，其余派愿单空；目标派以外仍正常出货，仅常驻，不等于全部直抽目标。",
+          "configured": [
+            "chen_yi",
+            "chu_du"
+          ],
+          "model": "移用14G4固定4-14常规画像的日抽数中位锚，不是逐日自然产出；10/88/167/346分别代表首礼/D7/D14/D30的给定累计额度。R4购入不保证当世可施展。材料只计本组抽取（含实付十连潮），其它来源未计入，零到达非全游戏绝无可能。",
+          "hist": [
+            {
+              "draws": 10,
+              "oneOrMore": 211,
+              "both": 2,
+              "firstCarrierRank4PlusPartner": 0,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 88,
+              "oneOrMore": 253,
+              "both": 172,
+              "firstCarrierRank4PlusPartner": 21,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 167,
+              "oneOrMore": 256,
+              "both": 233,
+              "firstCarrierRank4PlusPartner": 122,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 346,
+              "oneOrMore": 256,
+              "both": 256,
+              "firstCarrierRank4PlusPartner": 246,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            }
+          ]
+        },
+        "carrierR4": {
+          "ordinaryBodiesIncludingFirst": 3,
+          "traces": 240,
+          "oneBodyForPartner": 1,
+          "gu20": {
+            "mortal": 190,
+            "immortal": 255,
+            "venerable": 0
+          }
+        },
+        "twoG20": {
+          "bodies": 6,
+          "tracesPerGuardian": 240,
+          "guMortal": 380,
+          "guImmortal": 510
+        },
+        "threeAperture": {
+          "ordinaryBodiesIncludingFirst": 5,
+          "traces": 360,
+          "mat": 30,
+          "notes": "一人可另走3张已有选择卷；不可同时抵两人。"
+        },
+        "day14PairReceipt": "233/256",
+        "firstCrossing50": 88,
+        "matureDayUpperBound": null
+      },
+      "v13": [
+        {
+          "floor": 364,
+          "status": "timeout",
+          "tick": 3600,
+          "firstArt": null,
+          "firstBreak": 77,
+          "hp": 390.9063,
+          "quote": 40790629.303542554,
+          "notes": "V13双人已持有夹具，前位R4蛊20，后位R0；指定兵形/甲乙/附身/药，通用木剑、无专套、无进阶经脉路径，测真实终局，不是候选效果。"
+        },
+        {
+          "floor": 365,
+          "status": "timeout",
+          "tick": 5400,
+          "firstArt": 348,
+          "firstBreak": 295,
+          "hp": 390.9063,
+          "quote": 40790628.37857358,
+          "notes": "V13双人已持有夹具，前位R4蛊20，后位R0；指定兵形/甲乙/附身/药，通用木剑、无专套、无进阶经脉路径，测真实终局，不是候选效果。"
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "name": "瘟鼎留痕",
+      "core": [
+        "bai_ningbing",
+        "lu_weiyin"
+      ],
+      "tags": [
+        "BN_FROST",
+        "LW_WALL"
+      ],
+      "form": "gu",
+      "stance": "B",
+      "dao": "alchemy_sage",
+      "alternateDao": null,
+      "pill": "battle_wind",
+      "meridian": "body",
+      "gear": "jiuyou",
+      "minimum": "白凝冰开路、陆畏因墙保站区，主角千蛊负责标记/引爆。双普通首本就能练走位，第一件核心R4/蛊20再追控场；不依赖九幽四件。 此为主手缩配；真双原语需两人均有效蛊20。",
+      "substitute": "没白凝冰可用陈衣维持近身，没陆则龙公护线；无弹纯桩本来不需要冰，可用陈衣树；只用兵形也能输出。",
+      "fallbackIds": [
+        "chen_yi",
+        "long_gong"
+      ],
+      "soloFallback": {
+        "plan": "千蛊乙，在同一首领留场；先挂再爆，敌人换相重挂。",
+        "measurement": "同一活体标记被消费的次数、离开毒圈后损失几拍。",
+        "preserves": "同一目标标记与结算",
+        "loses": "凝弹通路与墙内安全站位"
+      },
+      "weakness": "短命小怪、强位移、强制换相清标或须秒拆的远端部件。白凝冰不是施毒者。",
+      "beats": [
+        "引怪或站位让目标留在主角毒场；看见在场标记targetId才准备爆，不按“队里有毒套”算覆盖。",
+        "t0=首次给目标上印，第二次爆只消费仍存留的该目标印；观察两个原生周期（标准频率480刻）与对手回血的先后。",
+        "对会脱壳换相的王给新世代清印；不转移完整旧层、不从毒巢衍生反复新印。"
+      ],
+      "tracks": [
+        "T2",
+        "T4"
+      ],
+      "luxury": "幽魂可替冰做群体收束；单王无杂/弹时它不是必要席位。",
+      "evidence": "w1-b/results.json#gear（同九幽四件，千蛊0次蚀骨但6次毒巢）；w1-b/results.json#synergies（霜未保证丹雷更多）。",
+      "ratings": {
+        "Q1": {
+          "score": 1,
+          "why": "近身群体可上印"
+        },
+        "Q2": {
+          "score": -1,
+          "why": "远离毒圈损失覆盖"
+        },
+        "Q3": {
+          "score": 0,
+          "why": "涂毒不自动破盾"
+        },
+        "Q4": {
+          "score": 0,
+          "why": "待标记成型，开场脆"
+        },
+        "Q5": {
+          "score": 2,
+          "why": "抗压留场，连续消费同一活体"
+        },
+        "Q6": {
+          "score": -2,
+          "why": "换相/分柱清印使蒸发"
+        },
+        "Q7": {
+          "score": 1,
+          "why": "能压同一回复者，不解无限增援"
+        },
+        "Q8": {
+          "score": 0,
+          "why": "冻结帮助走位，不代反射"
+        }
+      },
+      "formId": "venom_aura",
+      "champions": [
+        {
+          "id": "bai_ningbing",
+          "name": "白凝冰",
+          "role": "control"
+        },
+        {
+          "id": "lu_weiyin",
+          "name": "陆畏因",
+          "role": "healer"
+        }
+      ],
+      "gate": {
+        "entryRank": 4,
+        "gu": 20,
+        "aperture": 0,
+        "engrave": 0,
+        "partnerRank": 0,
+        "carrier": "bai_ningbing",
+        "partner": "lu_weiyin",
+        "fullSignature": "如需两枚角色G20原语同时兑现，两人均R4蛊20；任一缺失只标基础/半成型；三窍仅R6，非七转。"
+      },
+      "coreRequiredForFullSignature": [
+        "bai_ningbing",
+        "lu_weiyin"
+      ],
+      "signatureThreshold": [
+        {
+          "id": "bai_ningbing",
+          "rank": 4,
+          "gu": 20,
+          "aperture": 0,
+          "engrave": 0
+        },
+        {
+          "id": "lu_weiyin",
+          "rank": 4,
+          "gu": 20,
+          "aperture": 0,
+          "engrave": 0
+        }
+      ],
+      "abilitySpecs": [
+        {
+          "id": "bai_ningbing",
+          "primitive": "BN_FROST",
+          "label": "北冥踏冰：穿一道弹线，保命而不硬吃致死",
+          "base": "入队即有霜区和子弹减速，先教会分辨可消弹和地板。",
+          "g20": {
+            "key": "G20",
+            "kind": "质变",
+            "trigger": "冰潮中踏过上一条霜纹、前方1.8内有普通弹",
+            "effect": "沿冲刺轨冻结最近至多2枚48刻，解冻沿原速原向继续；不是免费清屏",
+            "cap": "每360刻1次、每场3；首领光束免疫",
+            "counter": "错运动线、再曝弹幕、持续AOE",
+            "metric": "frost.channel:uids/expiry"
+          },
+          "coreRule": {
+            "family": "projectile",
+            "range": 1.8,
+            "cd": 360,
+            "limit": 3,
+            "until": 48,
+            "maxTargets": 2,
+            "action": "frost.channel"
+          }
+        },
+        {
+          "id": "lu_weiyin",
+          "primitive": "LW_WALL",
+          "label": "借壁卸劲：用一堵真墙接过一次重击",
+          "base": "小技从裸卡就造墙；打碎即失去通道，能学会先抱墙后转位。",
+          "g20": {
+            "key": "G20",
+            "kind": "质变",
+            "trigger": "主角将受≥25%最大HP的单一重击且2.4内有自己活墙",
+            "effect": "扣1耐久换该击减半；无墙明确拒绝，不减持续毒",
+            "cap": "至少600刻一次、每场2、每根来伤一次",
+            "counter": "绕后破墙、密集小伤、离墙",
+            "metric": "wall.payForHit:deducted/effective"
+          },
+          "coreRule": {
+            "family": "intercept",
+            "range": 2.4,
+            "cd": 600,
+            "limit": 2,
+            "until": 1,
+            "maxTargets": 1,
+            "action": "wall.payForHit"
+          }
+        }
+      ],
+      "borrow": {
+        "enabled": true,
+        "earliest": "首个对应墙失败即提供教学镜像；设计要求前14天可从练武入口直接进入，不等掉卡。不是V13已上线。",
+        "expiry": "单个练武遭遇本次结算或离开即清空；不得带入下一层、排名或另一赛道。",
+        "noRewards": true
+      },
+      "routeName": "霸体行气",
+      "pillName": "疾风闪避丹",
+      "cost": {
+        "regularBudgetQuantileAnchors": {
+          "n": 256,
+          "strategy": "只留本队两位的普通心愿，其余派愿单空；目标派以外仍正常出货，仅常驻，不等于全部直抽目标。",
+          "configured": [
+            "bai_ningbing",
+            "lu_weiyin"
+          ],
+          "model": "移用14G4固定4-14常规画像的日抽数中位锚，不是逐日自然产出；10/88/167/346分别代表首礼/D7/D14/D30的给定累计额度。R4购入不保证当世可施展。材料只计本组抽取（含实付十连潮），其它来源未计入，零到达非全游戏绝无可能。",
+          "hist": [
+            {
+              "draws": 10,
+              "oneOrMore": 211,
+              "both": 0,
+              "firstCarrierRank4PlusPartner": 0,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 88,
+              "oneOrMore": 254,
+              "both": 182,
+              "firstCarrierRank4PlusPartner": 28,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 167,
+              "oneOrMore": 256,
+              "both": 236,
+              "firstCarrierRank4PlusPartner": 132,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 346,
+              "oneOrMore": 256,
+              "both": 256,
+              "firstCarrierRank4PlusPartner": 240,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            }
+          ]
+        },
+        "carrierR4": {
+          "ordinaryBodiesIncludingFirst": 3,
+          "traces": 240,
+          "oneBodyForPartner": 1,
+          "gu20": {
+            "mortal": 190,
+            "immortal": 255,
+            "venerable": 0
+          }
+        },
+        "twoG20": {
+          "bodies": 6,
+          "tracesPerGuardian": 240,
+          "guMortal": 380,
+          "guImmortal": 510
+        },
+        "threeAperture": {
+          "ordinaryBodiesIncludingFirst": 5,
+          "traces": 360,
+          "mat": 30,
+          "notes": "一人可另走3张已有选择卷；不可同时抵两人。"
+        },
+        "day14PairReceipt": "236/256",
+        "firstCrossing50": 88,
+        "matureDayUpperBound": null
+      },
+      "v13": [
+        {
+          "floor": 364,
+          "status": "timeout",
+          "tick": 3600,
+          "firstArt": null,
+          "firstBreak": 96,
+          "hp": 383.7461,
+          "quote": 42758757.8891889,
+          "notes": "V13双人已持有夹具，前位R4蛊20，后位R0；指定兵形/甲乙/附身/药，通用木剑、无专套、无进阶经脉路径，测真实终局，不是候选效果。"
+        },
+        {
+          "floor": 365,
+          "status": "timeout",
+          "tick": 5400,
+          "firstArt": 348,
+          "firstBreak": 696,
+          "hp": 383.7461,
+          "quote": 42758756.734510496,
+          "notes": "V13双人已持有夹具，前位R4蛊20，后位R0；指定兵形/甲乙/附身/药，通用木剑、无专套、无进阶经脉路径，测真实终局，不是候选效果。"
+        }
+      ]
+    },
+    {
+      "id": "K6",
+      "name": "镜天还锋",
+      "core": [
+        "qihai_laozu",
+        "long_gong"
+      ],
+      "tags": [
+        "QH_RETURN",
+        "LG_INTERCEPT"
+      ],
+      "form": "sword",
+      "stance": "B",
+      "dao": "sect_court",
+      "alternateDao": "market_tycoon",
+      "pill": "battle_wind",
+      "meridian": "sword",
+      "gear": "qingming",
+      "minimum": "气海截危险弹、龙公替身接漏弹，御剑乙将回程瞄准原弹来线；旗手有效R4/蛊20、另一首本。宗道补漏/商道拾钱二选一。 此为主手缩配；真双原语需两人均有效蛊20。",
+      "substitute": "无气海用白凝冰开路，无龙公用陆墙挡线；只能过弹幕，不计反弹破核。",
+      "fallbackIds": [
+        "bai_ningbing",
+        "lu_weiyin"
+      ],
+      "soloFallback": {
+        "plan": "御剑乙侧移等回剑，自己闪过弹线；需要星核反吐时手动对准。",
+        "measurement": "记录擦弹到原核/反吐的真实签收，普通清弹不得计成功。",
+        "preserves": "闪线并造成一次有效回程",
+        "loses": "护道截弹返核/诱导"
+      },
+      "weakness": "无弹无增援的单桩；反射禁用相，不能用己方弹或召唤触发循环。",
+      "beats": [
+        "标记将命中队伍的危险弹；只给一次处理权，先拦则不再计第二次擦弹。",
+        "t0=接触，120刻内核对返回弹是否到合格回收点或目标，有受击/核量变化才算；弹被截但未返不算。",
+        "王收回或换相丢票；若商道取代宗道，得到的是拾钱时序而非保留两套附身。"
+      ],
+      "tracks": [
+        "T3",
+        "T2"
+      ],
+      "luxury": "三窍只改善容错；幽魂吞弹可替龙公清路，但吞掉同一发会少一笔返核，绝不叠算。",
+      "evidence": "w1-d-summary.json 的 A/Boss 真身反吐6–31次含败；w1-b/results.json#galleries（乙回剑192刻 vs甲108）。",
+      "ratings": {
+        "Q1": {
+          "score": 0,
+          "why": "无签收目标时是普通回剑"
+        },
+        "Q2": {
+          "score": 1,
+          "why": "射手有来源可返"
+        },
+        "Q3": {
+          "score": -1,
+          "why": "硬壳不付弹"
+        },
+        "Q4": {
+          "score": 1,
+          "why": "保住第一条险线"
+        },
+        "Q5": {
+          "score": -2,
+          "why": "无弹单体令返核失业"
+        },
+        "Q6": {
+          "score": 0,
+          "why": "视读条是否确有可返弹"
+        },
+        "Q7": {
+          "score": 0,
+          "why": "无弹的召唤不构成资源"
+        },
+        "Q8": {
+          "score": 2,
+          "why": "按险弹ID截后返核"
+        }
+      },
+      "formId": "flying_sword",
+      "champions": [
+        {
+          "id": "qihai_laozu",
+          "name": "气海老祖",
+          "role": "dps"
+        },
+        {
+          "id": "long_gong",
+          "name": "龙公",
+          "role": "tank"
+        }
+      ],
+      "gate": {
+        "entryRank": 4,
+        "gu": 20,
+        "aperture": 0,
+        "engrave": 0,
+        "partnerRank": 0,
+        "carrier": "qihai_laozu",
+        "partner": "long_gong",
+        "fullSignature": "如需两枚角色G20原语同时兑现，两人均R4蛊20；任一缺失只标基础/半成型；三窍仅R6，非七转。"
+      },
+      "coreRequiredForFullSignature": [
+        "qihai_laozu",
+        "long_gong"
+      ],
+      "signatureThreshold": [
+        {
+          "id": "qihai_laozu",
+          "rank": 4,
+          "gu": 20,
+          "aperture": 0,
+          "engrave": 0
+        },
+        {
+          "id": "long_gong",
+          "rank": 4,
+          "gu": 20,
+          "aperture": 0,
+          "engrave": 0
+        }
+      ],
+      "abilitySpecs": [
+        {
+          "id": "qihai_laozu",
+          "primitive": "QH_RETURN",
+          "label": "逆海归核：吞到这颗，才有一次实体回送",
+          "base": "裸卡已能反弹而非蛊10才解锁；开局先教普通弹与不可反光束。",
+          "g20": {
+            "key": "G20",
+            "kind": "质变",
+            "trigger": "有拦截符且2.2内有本相位允许的核心/普通护盾锚",
+            "effect": "交付原弹UID换1个部件交互计数，替代原气刃；无合法部件可留作原反击",
+            "cap": "每360刻一次、每场3；未交付没贡献，同弹一次",
+            "counter": "光束、核未开放、目标换代",
+            "metric": "projectile.returnToCore:arriveTick"
+          },
+          "coreRule": {
+            "family": "intercept",
+            "range": 2.2,
+            "cd": 360,
+            "limit": 3,
+            "until": 120,
+            "maxTargets": 1,
+            "action": "projectile.returnToCore"
+          }
+        },
+        {
+          "id": "long_gong",
+          "primitive": "LG_INTERCEPT",
+          "label": "龙门截潮：站到射线中，替身挡一弹",
+          "base": "入队即已有基础挡弹，鲜明变化不必等九窍。见射源→掩体→跟随盾位。",
+          "g20": {
+            "key": "G20",
+            "kind": "质变",
+            "trigger": "有可拦弹将穿过主角前2.4单位防线且龙公可达",
+            "effect": "本人横移至交点挡该弹，30刻内不能再移动；牺牲跟队输出",
+            "cap": "每240刻一次、每场3次，薄墙不可穿",
+            "counter": "多角交叉、不可拦波、圈伤",
+            "metric": "projectile.block:rootUID/allySaved"
+          },
+          "coreRule": {
+            "family": "intercept",
+            "range": 2.4,
+            "cd": 240,
+            "limit": 3,
+            "until": 30,
+            "maxTargets": 1,
+            "action": "projectile.block"
+          }
+        }
+      ],
+      "borrow": {
+        "enabled": true,
+        "earliest": "首个对应墙失败即提供教学镜像；设计要求前14天可从练武入口直接进入，不等掉卡。不是V13已上线。",
+        "expiry": "单个练武遭遇本次结算或离开即清空；不得带入下一层、排名或另一赛道。",
+        "noRewards": true
+      },
+      "routeName": "剑脉行气",
+      "pillName": "疾风闪避丹",
+      "cost": {
+        "regularBudgetQuantileAnchors": {
+          "n": 256,
+          "strategy": "只留本队两位的普通心愿，其余派愿单空；目标派以外仍正常出货，仅常驻，不等于全部直抽目标。",
+          "configured": [
+            "long_gong",
+            "qihai_laozu"
+          ],
+          "model": "移用14G4固定4-14常规画像的日抽数中位锚，不是逐日自然产出；10/88/167/346分别代表首礼/D7/D14/D30的给定累计额度。R4购入不保证当世可施展。材料只计本组抽取（含实付十连潮），其它来源未计入，零到达非全游戏绝无可能。",
+          "hist": [
+            {
+              "draws": 10,
+              "oneOrMore": 211,
+              "both": 2,
+              "firstCarrierRank4PlusPartner": 0,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 88,
+              "oneOrMore": 253,
+              "both": 172,
+              "firstCarrierRank4PlusPartner": 21,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 167,
+              "oneOrMore": 256,
+              "both": 233,
+              "firstCarrierRank4PlusPartner": 122,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            },
+            {
+              "draws": 346,
+              "oneOrMore": 256,
+              "both": 256,
+              "firstCarrierRank4PlusPartner": 246,
+              "firstCarrierR4Gu20PlusPartnerFromCallsOnly": 0
+            }
+          ]
+        },
+        "carrierR4": {
+          "ordinaryBodiesIncludingFirst": 3,
+          "traces": 240,
+          "oneBodyForPartner": 1,
+          "gu20": {
+            "mortal": 190,
+            "immortal": 255,
+            "venerable": 0
+          }
+        },
+        "twoG20": {
+          "bodies": 6,
+          "tracesPerGuardian": 240,
+          "guMortal": 380,
+          "guImmortal": 510
+        },
+        "threeAperture": {
+          "ordinaryBodiesIncludingFirst": 5,
+          "traces": 360,
+          "mat": 30,
+          "notes": "一人可另走3张已有选择卷；不可同时抵两人。"
+        },
+        "day14PairReceipt": "233/256",
+        "firstCrossing50": 88,
+        "matureDayUpperBound": null
+      },
+      "v13": [
+        {
+          "floor": 364,
+          "status": "timeout",
+          "tick": 3600,
+          "firstArt": null,
+          "firstBreak": 1,
+          "hp": 390.9063,
+          "quote": 47195881.57833321,
+          "notes": "V13双人已持有夹具，前位R4蛊20，后位R0；指定兵形/甲乙/附身/药，通用木剑、无专套、无进阶经脉路径，测真实终局，不是候选效果。"
+        },
+        {
+          "floor": 365,
+          "status": "timeout",
+          "tick": 5400,
+          "firstArt": 348,
+          "firstBreak": 498,
+          "hp": 390.9063,
+          "quote": 47195880.611692585,
+          "notes": "V13双人已持有夹具，前位R4蛊20，后位R0；指定兵形/甲乙/附身/药，通用木剑、无专套、无进阶经脉路径，测真实终局，不是候选效果。"
+        }
+      ]
+    }
+  ],
+  "audit": {
+    "Q1": {
+      "name": "密群",
+      "positive": [
+        "K1",
+        "K5"
+      ],
+      "twoOrMoreDisjointCore": true
+    },
+    "Q2": {
+      "name": "分散远程/后排",
+      "positive": [
+        "K2",
+        "K6"
+      ],
+      "twoOrMoreDisjointCore": true
+    },
+    "Q3": {
+      "name": "重盾硬定",
+      "positive": [
+        "K3",
+        "K4"
+      ],
+      "twoOrMoreDisjointCore": true
+    },
+    "Q4": {
+      "name": "瞬杀/突袭",
+      "positive": [
+        "K2",
+        "K4",
+        "K6"
+      ],
+      "twoOrMoreDisjointCore": true
+    },
+    "Q5": {
+      "name": "长线孤王",
+      "positive": [
+        "K3",
+        "K5"
+      ],
+      "twoOrMoreDisjointCore": true
+    },
+    "Q6": {
+      "name": "限时部件/读条",
+      "positive": [
+        "K2",
+        "K3"
+      ],
+      "twoOrMoreDisjointCore": true
+    },
+    "Q7": {
+      "name": "召唤/回复滚雪球",
+      "positive": [
+        "K1",
+        "K5"
+      ],
+      "twoOrMoreDisjointCore": true
+    },
+    "Q8": {
+      "name": "弹幕/反射",
+      "positive": [
+        "K4",
+        "K6"
+      ],
+      "twoOrMoreDisjointCore": true
+    }
+  }
+}

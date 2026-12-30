@@ -1,0 +1,1662 @@
+{
+  "base": "14891402409462bacffde61cc5507634e59dd128",
+  "hz": 120,
+  "pressure": "frontier",
+  "rows": 270,
+  "cross": 90,
+  "boundaryRows": 180,
+  "matchedTriples": 60,
+  "walletByLevelMultiset": {
+    "[[0,0],[10,0],[20,0],[30,0],[20,3],[20,9]]": {
+      "copiesGranted": 60,
+      "copiesLeft": 0,
+      "traces": {
+        "court": 1080,
+        "shadow": 1080,
+        "domains": 1080,
+        "rogue": 1080
+      },
+      "guMortal": 1900,
+      "guImmortal": 2040,
+      "guVenerable": 660,
+      "apertureMat": 240,
+      "earnedSelectScrolls": 0
+    },
+    "[[9,0],[10,0],[19,0],[20,0],[29,0],[30,0]]": {
+      "copiesGranted": 60,
+      "copiesLeft": 0,
+      "traces": {
+        "court": 1080,
+        "shadow": 1080,
+        "domains": 1080,
+        "rogue": 1080
+      },
+      "guMortal": 2224,
+      "guImmortal": 1962,
+      "guVenerable": 1218,
+      "apertureMat": 0,
+      "earnedSelectScrolls": 0
+    },
+    "[[20,2],[20,3],[20,8],[20,9],[20,0],[20,1]]": {
+      "copiesGranted": 60,
+      "copiesLeft": 0,
+      "traces": {
+        "court": 1080,
+        "shadow": 1080,
+        "domains": 1080,
+        "rogue": 1080
+      },
+      "guMortal": 2280,
+      "guImmortal": 3060,
+      "guVenerable": 0,
+      "apertureMat": 460,
+      "earnedSelectScrolls": 1
+    }
+  },
+  "qualitativeMask": "post-priced attack/HP/budget untouched; replace both active member gu/slots flags with pre tier, no inventory edit. Diagnostic not playable.",
+  "singleFactor": [
+    {
+      "scene": "R",
+      "bestByFixedTeam": [
+        {
+          "kit": "T1",
+          "form": "sword",
+          "result": "win",
+          "ticks": 1290
+        },
+        {
+          "kit": "T2",
+          "form": "thunder",
+          "result": "win",
+          "ticks": 756
+        },
+        {
+          "kit": "T3",
+          "form": "blade",
+          "result": "win",
+          "ticks": 919
+        },
+        {
+          "kit": "T4",
+          "form": "sword",
+          "result": "win",
+          "ticks": 911
+        },
+        {
+          "kit": "T5",
+          "form": "blade",
+          "result": "win",
+          "ticks": 949
+        },
+        {
+          "kit": "T6",
+          "form": "blade",
+          "result": "win",
+          "ticks": 1085
+        }
+      ],
+      "bestByFixedForm": [
+        {
+          "form": "sword",
+          "kit": "T2",
+          "result": "win",
+          "ticks": 863
+        },
+        {
+          "form": "blade",
+          "kit": "T2",
+          "result": "win",
+          "ticks": 769
+        },
+        {
+          "form": "thunder",
+          "kit": "T2",
+          "result": "win",
+          "ticks": 756
+        },
+        {
+          "form": "gu",
+          "kit": "T2",
+          "result": "win",
+          "ticks": 771
+        },
+        {
+          "form": "star",
+          "kit": "T2",
+          "result": "win",
+          "ticks": 863
+        }
+      ]
+    },
+    {
+      "scene": "W",
+      "bestByFixedTeam": [
+        {
+          "kit": "T1",
+          "form": "sword",
+          "result": "win",
+          "ticks": 3090
+        },
+        {
+          "kit": "T2",
+          "form": "sword",
+          "result": "win",
+          "ticks": 3181
+        },
+        {
+          "kit": "T3",
+          "form": "sword",
+          "result": "win",
+          "ticks": 3613
+        },
+        {
+          "kit": "T4",
+          "form": "sword",
+          "result": "win",
+          "ticks": 3613
+        },
+        {
+          "kit": "T5",
+          "form": "sword",
+          "result": "win",
+          "ticks": 3535
+        },
+        {
+          "kit": "T6",
+          "form": "sword",
+          "result": "win",
+          "ticks": 3431
+        }
+      ],
+      "bestByFixedForm": [
+        {
+          "form": "sword",
+          "kit": "T1",
+          "result": "win",
+          "ticks": 3090
+        },
+        {
+          "form": "blade",
+          "kit": "T2",
+          "result": "win",
+          "ticks": 3820
+        },
+        {
+          "form": "thunder",
+          "kit": "T2",
+          "result": "win",
+          "ticks": 3334
+        },
+        {
+          "form": "gu",
+          "kit": "T2",
+          "result": "win",
+          "ticks": 3390
+        },
+        {
+          "form": "star",
+          "kit": "T2",
+          "result": "win",
+          "ticks": 3227
+        }
+      ]
+    },
+    {
+      "scene": "F",
+      "bestByFixedTeam": [
+        {
+          "kit": "T1",
+          "form": "blade",
+          "result": "win",
+          "ticks": 5400
+        },
+        {
+          "kit": "T2",
+          "form": "star",
+          "result": "win",
+          "ticks": 5823
+        },
+        {
+          "kit": "T3",
+          "form": "star",
+          "result": "win",
+          "ticks": 6885
+        },
+        {
+          "kit": "T4",
+          "form": "star",
+          "result": "win",
+          "ticks": 6933
+        },
+        {
+          "kit": "T5",
+          "form": "gu",
+          "result": "win",
+          "ticks": 6893
+        },
+        {
+          "kit": "T6",
+          "form": "star",
+          "result": "win",
+          "ticks": 5190
+        }
+      ],
+      "bestByFixedForm": [
+        {
+          "form": "sword",
+          "kit": "T6",
+          "result": "win",
+          "ticks": 5401
+        },
+        {
+          "form": "blade",
+          "kit": "T6",
+          "result": "win",
+          "ticks": 5257
+        },
+        {
+          "form": "thunder",
+          "kit": "T1",
+          "result": "win",
+          "ticks": 5793
+        },
+        {
+          "form": "gu",
+          "kit": "T6",
+          "result": "win",
+          "ticks": 5245
+        },
+        {
+          "form": "star",
+          "kit": "T6",
+          "result": "win",
+          "ticks": 5190
+        }
+      ]
+    }
+  ],
+  "nativeOutcomeFlips": 0,
+  "maskOutcomeFlips": 0,
+  "cases": [
+    {
+      "g": "W|T1|9/0|10/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": 0,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        343,
+        343,
+        343
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T1|19/0|20/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -9,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        343,
+        343,
+        343
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T1|29/0|30/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -91,
+      "flagTickDelta": -531,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        343,
+        343,
+        343
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T1|20/2|20/3",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -50,
+      "flagTickDelta": 180,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        343,
+        335,
+        343
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T1|20/8|20/9",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -53,
+      "flagTickDelta": -810,
+      "firstArt": [
+        348,
+        336,
+        348
+      ],
+      "firstGuard": [
+        335,
+        335,
+        335
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T2|9/0|10/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -84,
+      "flagTickDelta": -472,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        420,
+        420,
+        420
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T2|19/0|20/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -193,
+      "flagTickDelta": -1344,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        420,
+        420,
+        420
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T2|29/0|30/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -371,
+      "flagTickDelta": -371,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        420,
+        420,
+        420
+      ],
+      "execHits": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "g": "W|T2|20/2|20/3",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -25,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        420,
+        420,
+        420
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T2|20/8|20/9",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -92,
+      "flagTickDelta": -1497,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        420,
+        420,
+        420
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T3|9/0|10/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -19,
+      "flagTickDelta": 0,
+      "firstArt": [
+        168,
+        168,
+        168
+      ],
+      "firstGuard": [
+        344,
+        344,
+        344
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T3|19/0|20/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": 0,
+      "flagTickDelta": 0,
+      "firstArt": [
+        168,
+        168,
+        168
+      ],
+      "firstGuard": [
+        344,
+        344,
+        344
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T3|29/0|30/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -29,
+      "flagTickDelta": 57,
+      "firstArt": [
+        168,
+        13,
+        168
+      ],
+      "firstGuard": [
+        344,
+        344,
+        344
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T3|20/2|20/3",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -10,
+      "flagTickDelta": 0,
+      "firstArt": [
+        168,
+        168,
+        168
+      ],
+      "firstGuard": [
+        344,
+        344,
+        344
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T3|20/8|20/9",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -7,
+      "flagTickDelta": 0,
+      "firstArt": [
+        168,
+        168,
+        168
+      ],
+      "firstGuard": [
+        344,
+        344,
+        344
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T4|9/0|10/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -10,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        368,
+        368,
+        368
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T4|19/0|20/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": 33,
+      "flagTickDelta": 3,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        368,
+        336,
+        368
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T4|29/0|30/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -24,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        336,
+        336,
+        336
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T4|20/2|20/3",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -20,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        336,
+        336,
+        336
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T4|20/8|20/9",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -39,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        336,
+        336,
+        336
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T5|9/0|10/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -45,
+      "flagTickDelta": 108,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        380,
+        380,
+        380
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T5|19/0|20/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": 0,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        380,
+        380,
+        380
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T5|29/0|30/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": 0,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        380,
+        380,
+        380
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T5|20/2|20/3",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -5,
+      "flagTickDelta": -5,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        380,
+        380,
+        380
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T5|20/8|20/9",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -36,
+      "flagTickDelta": 25,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        380,
+        335,
+        380
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T6|9/0|10/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -39,
+      "flagTickDelta": -15,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        460,
+        460,
+        460
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T6|19/0|20/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -108,
+      "flagTickDelta": -89,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        460,
+        460,
+        460
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T6|29/0|30/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -6,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        460,
+        460,
+        460
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T6|20/2|20/3",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -34,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        460,
+        460,
+        460
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "W|T6|20/8|20/9",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -21,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        460,
+        460,
+        460
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T1|9/0|10/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": 0,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        288,
+        288,
+        288
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T1|19/0|20/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -10,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        288,
+        288,
+        288
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T1|29/0|30/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -90,
+      "flagTickDelta": -270,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        288,
+        288,
+        288
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T1|20/2|20/3",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -19,
+      "flagTickDelta": -30,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        288,
+        275,
+        288
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T1|20/8|20/9",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": 46,
+      "flagTickDelta": -30,
+      "firstArt": [
+        348,
+        276,
+        348
+      ],
+      "firstGuard": [
+        275,
+        275,
+        275
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T2|9/0|10/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -40,
+      "flagTickDelta": -40,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        300,
+        300,
+        300
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T2|19/0|20/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -24,
+      "flagTickDelta": -782,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        300,
+        300,
+        300
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T2|29/0|30/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -2,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        300,
+        300,
+        300
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T2|20/2|20/3",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": 0,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        300,
+        300,
+        300
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T2|20/8|20/9",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": 0,
+      "flagTickDelta": -510,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        300,
+        300,
+        300
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T3|9/0|10/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -34,
+      "flagTickDelta": 0,
+      "firstArt": [
+        180,
+        180,
+        180
+      ],
+      "firstGuard": [
+        197,
+        197,
+        197
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T3|19/0|20/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -42,
+      "flagTickDelta": 0,
+      "firstArt": [
+        180,
+        180,
+        180
+      ],
+      "firstGuard": [
+        197,
+        197,
+        197
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T3|29/0|30/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -231,
+      "flagTickDelta": -223,
+      "firstArt": [
+        180,
+        2,
+        180
+      ],
+      "firstGuard": [
+        197,
+        197,
+        197
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T3|20/2|20/3",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -369,
+      "flagTickDelta": -302,
+      "firstArt": [
+        180,
+        180,
+        180
+      ],
+      "firstGuard": [
+        197,
+        197,
+        197
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T3|20/8|20/9",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -2,
+      "flagTickDelta": 0,
+      "firstArt": [
+        180,
+        180,
+        180
+      ],
+      "firstGuard": [
+        197,
+        197,
+        197
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T4|9/0|10/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -33,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        353,
+        353,
+        353
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T4|19/0|20/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -59,
+      "flagTickDelta": -182,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        353,
+        336,
+        353
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T4|29/0|30/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -15,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        336,
+        336,
+        336
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T4|20/2|20/3",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -140,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        336,
+        336,
+        336
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T4|20/8|20/9",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -21,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        336,
+        336,
+        336
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T5|9/0|10/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -20,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        353,
+        353,
+        353
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T5|19/0|20/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": 534,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        353,
+        353,
+        353
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T5|29/0|30/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": 1,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        353,
+        353,
+        353
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T5|20/2|20/3",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -4126,
+      "flagTickDelta": -3926,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        353,
+        353,
+        353
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T5|20/8|20/9",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -1,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        353,
+        353,
+        353
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T6|9/0|10/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -511,
+      "flagTickDelta": -511,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        262,
+        262,
+        262
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T6|19/0|20/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": 0,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        262,
+        262,
+        262
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T6|29/0|30/0",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": 0,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        262,
+        262,
+        262
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T6|20/2|20/3",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": -14,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        262,
+        262,
+        262
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "g": "P|T6|20/8|20/9",
+      "before": "win",
+      "after": "win",
+      "masked": "win",
+      "nativeTickDelta": 0,
+      "flagTickDelta": 0,
+      "firstArt": [
+        348,
+        348,
+        348
+      ],
+      "firstGuard": [
+        262,
+        262,
+        262
+      ],
+      "execHits": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

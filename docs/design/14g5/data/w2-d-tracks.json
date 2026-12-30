@@ -1,0 +1,2487 @@
+{
+  "protocol": "14g5/w2d/1",
+  "source": "14891402409462bacffde61cc5507634e59dd128",
+  "v13": {
+    "sourceIdentity": {
+      "guardians": [
+        "long_gong",
+        "feng_jiuge",
+        "chen_yi",
+        "bo_qing",
+        "bai_ningbing",
+        "zi_shan",
+        "wu_yong",
+        "lu_weiyin",
+        "hei_loulan",
+        "dongfang_changfan",
+        "qihai_laozu",
+        "chu_du",
+        "xing_su",
+        "hong_lian",
+        "you_hun"
+      ],
+      "forms": [
+        "flying_sword",
+        "heavy_melee",
+        "thunder_cast",
+        "venom_aura",
+        "orbit_array"
+      ],
+      "boonCatalog": 44,
+      "eventsCatalog": 8,
+      "abyssStart": 601
+    },
+    "bossTickets": {
+      "regenHours": 12,
+      "cap": 6,
+      "sweepRatio": 0.9,
+      "ticketCheck": [
+        {
+          "elapsedHours": 0,
+          "tickets": 2
+        },
+        {
+          "elapsedHours": 12,
+          "tickets": 3
+        },
+        {
+          "elapsedHours": 24,
+          "tickets": 4
+        },
+        {
+          "elapsedHours": 48,
+          "tickets": 6
+        },
+        {
+          "elapsedHours": 72,
+          "tickets": 6
+        },
+        {
+          "elapsedHours": 168,
+          "tickets": 6
+        }
+      ],
+      "noHistory": {
+        "raidUnlocked": true,
+        "killUnlocked": false,
+        "canRaid": true,
+        "canTrueKill": false,
+        "bestBarsBroken": 0,
+        "canSweep": false
+      },
+      "withHistory": {
+        "raidUnlocked": true,
+        "killUnlocked": false,
+        "canRaid": true,
+        "canTrueKill": false,
+        "bestBarsBroken": 1,
+        "canSweep": true
+      }
+    },
+    "bosses": [
+      {
+        "boss": "red_furnace_lord",
+        "mechanic": "horde_shield_shatter",
+        "raid": 100,
+        "kill": 200
+      },
+      {
+        "boss": "nether_bone_emperor",
+        "mechanic": "bone_tide_snowball",
+        "raid": 250,
+        "kill": 350
+      },
+      {
+        "boss": "vermilion_phoenix",
+        "mechanic": "fire_pillars_nirvana",
+        "raid": 400,
+        "kill": 500
+      },
+      {
+        "boss": "abyss_kun",
+        "mechanic": "bullet_star_core",
+        "raid": 550,
+        "kill": 600
+      },
+      {
+        "boss": "chaos_sovereign",
+        "mechanic": "chaos_dual_rotation",
+        "raid": 601,
+        "kill": 650
+      }
+    ],
+    "heartDemonRuns": [
+      {
+        "stage": 29,
+        "gauge": 0,
+        "life": 0,
+        "frontier": 28,
+        "seed": 3285952880,
+        "qualified": true,
+        "locked": true,
+        "rolled": null,
+        "initialIntruders": [],
+        "hz": 120,
+        "endTick": 3600,
+        "status": "timeout",
+        "won": false,
+        "intrusionOutcome": null,
+        "issuerCredited": false
+      },
+      {
+        "stage": 29,
+        "gauge": 0,
+        "life": 0,
+        "frontier": 29,
+        "seed": 3285952880,
+        "qualified": false,
+        "locked": false,
+        "rolled": null,
+        "initialIntruders": [],
+        "hz": 120,
+        "endTick": 3600,
+        "status": "timeout",
+        "won": false,
+        "intrusionOutcome": null,
+        "issuerCredited": false
+      },
+      {
+        "stage": 29,
+        "gauge": 0,
+        "life": 1,
+        "frontier": 28,
+        "seed": 1635918755,
+        "qualified": true,
+        "locked": true,
+        "rolled": "light_pouch",
+        "initialIntruders": [
+          "light_pouch"
+        ],
+        "hz": 120,
+        "endTick": 3600,
+        "status": "timeout",
+        "won": false,
+        "intrusionOutcome": "escaped",
+        "issuerCredited": false
+      },
+      {
+        "stage": 29,
+        "gauge": 0,
+        "life": 1,
+        "frontier": 29,
+        "seed": 1635918755,
+        "qualified": false,
+        "locked": false,
+        "rolled": null,
+        "initialIntruders": [],
+        "hz": 120,
+        "endTick": 3600,
+        "status": "timeout",
+        "won": false,
+        "intrusionOutcome": null,
+        "issuerCredited": false
+      },
+      {
+        "stage": 29,
+        "gauge": 30,
+        "life": 0,
+        "frontier": 28,
+        "seed": 3285952880,
+        "qualified": true,
+        "locked": true,
+        "rolled": null,
+        "initialIntruders": [],
+        "hz": 120,
+        "endTick": 3600,
+        "status": "timeout",
+        "won": false,
+        "intrusionOutcome": null,
+        "issuerCredited": false
+      },
+      {
+        "stage": 29,
+        "gauge": 30,
+        "life": 0,
+        "frontier": 29,
+        "seed": 3285952880,
+        "qualified": false,
+        "locked": false,
+        "rolled": null,
+        "initialIntruders": [],
+        "hz": 120,
+        "endTick": 3600,
+        "status": "timeout",
+        "won": false,
+        "intrusionOutcome": null,
+        "issuerCredited": false
+      },
+      {
+        "stage": 29,
+        "gauge": 30,
+        "life": 1,
+        "frontier": 28,
+        "seed": 1635918755,
+        "qualified": true,
+        "locked": true,
+        "rolled": "corrupted_general",
+        "initialIntruders": [
+          "corrupted_general"
+        ],
+        "hz": 120,
+        "endTick": 3600,
+        "status": "timeout",
+        "won": false,
+        "intrusionOutcome": null,
+        "issuerCredited": false
+      },
+      {
+        "stage": 29,
+        "gauge": 30,
+        "life": 1,
+        "frontier": 29,
+        "seed": 1635918755,
+        "qualified": false,
+        "locked": false,
+        "rolled": null,
+        "initialIntruders": [],
+        "hz": 120,
+        "endTick": 3600,
+        "status": "timeout",
+        "won": false,
+        "intrusionOutcome": null,
+        "issuerCredited": false
+      },
+      {
+        "stage": 29,
+        "gauge": 70,
+        "life": 0,
+        "frontier": 28,
+        "seed": 3285952880,
+        "qualified": true,
+        "locked": true,
+        "rolled": "crimson_goblin",
+        "initialIntruders": [
+          "crimson_goblin"
+        ],
+        "hz": 120,
+        "endTick": 3600,
+        "status": "timeout",
+        "won": false,
+        "intrusionOutcome": "escaped",
+        "issuerCredited": false
+      },
+      {
+        "stage": 29,
+        "gauge": 70,
+        "life": 0,
+        "frontier": 29,
+        "seed": 3285952880,
+        "qualified": false,
+        "locked": false,
+        "rolled": null,
+        "initialIntruders": [],
+        "hz": 120,
+        "endTick": 3600,
+        "status": "timeout",
+        "won": false,
+        "intrusionOutcome": null,
+        "issuerCredited": false
+      },
+      {
+        "stage": 29,
+        "gauge": 70,
+        "life": 1,
+        "frontier": 28,
+        "seed": 1635918755,
+        "qualified": true,
+        "locked": true,
+        "rolled": "corrupted_general",
+        "initialIntruders": [
+          "corrupted_general"
+        ],
+        "hz": 120,
+        "endTick": 3600,
+        "status": "timeout",
+        "won": false,
+        "intrusionOutcome": null,
+        "issuerCredited": false
+      },
+      {
+        "stage": 29,
+        "gauge": 70,
+        "life": 1,
+        "frontier": 29,
+        "seed": 1635918755,
+        "qualified": false,
+        "locked": false,
+        "rolled": null,
+        "initialIntruders": [],
+        "hz": 120,
+        "endTick": 3600,
+        "status": "timeout",
+        "won": false,
+        "intrusionOutcome": null,
+        "issuerCredited": false
+      },
+      {
+        "stage": 29,
+        "gauge": 100,
+        "life": 0,
+        "frontier": 28,
+        "seed": 3285952880,
+        "qualified": true,
+        "locked": true,
+        "rolled": "demon_avatar",
+        "initialIntruders": [
+          "demon_avatar"
+        ],
+        "hz": 120,
+        "endTick": 1736,
+        "status": "lose",
+        "won": false,
+        "intrusionOutcome": null,
+        "issuerCredited": false
+      },
+      {
+        "stage": 29,
+        "gauge": 100,
+        "life": 0,
+        "frontier": 29,
+        "seed": 3285952880,
+        "qualified": false,
+        "locked": false,
+        "rolled": null,
+        "initialIntruders": [],
+        "hz": 120,
+        "endTick": 3600,
+        "status": "timeout",
+        "won": false,
+        "intrusionOutcome": null,
+        "issuerCredited": false
+      },
+      {
+        "stage": 29,
+        "gauge": 100,
+        "life": 1,
+        "frontier": 28,
+        "seed": 1635918755,
+        "qualified": true,
+        "locked": true,
+        "rolled": "demon_avatar",
+        "initialIntruders": [
+          "demon_avatar"
+        ],
+        "hz": 120,
+        "endTick": 1608,
+        "status": "lose",
+        "won": false,
+        "intrusionOutcome": null,
+        "issuerCredited": false
+      },
+      {
+        "stage": 29,
+        "gauge": 100,
+        "life": 1,
+        "frontier": 29,
+        "seed": 1635918755,
+        "qualified": false,
+        "locked": false,
+        "rolled": null,
+        "initialIntruders": [],
+        "hz": 120,
+        "endTick": 3600,
+        "status": "timeout",
+        "won": false,
+        "intrusionOutcome": null,
+        "issuerCredited": false
+      }
+    ],
+    "scope": "16 deterministic fixture fights; no qualification, spending or natural win claim beyond shown native call outputs"
+  },
+  "candidate": {
+    "coverageKind": "finite design assignment, not victory proof",
+    "tracks": [
+      "T1",
+      "T2",
+      "T3",
+      "T4"
+    ],
+    "questions": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5",
+      "Q6",
+      "Q7",
+      "Q8"
+    ],
+    "formGrid": [
+      {
+        "id": "long_gong",
+        "primitive": "LG_INTERCEPT",
+        "main": [
+          "T3",
+          "Q8",
+          "orbit_array"
+        ],
+        "alternate": [
+          "T1",
+          "Q4",
+          "heavy_melee"
+        ],
+        "dead": "Q5",
+        "metric": "拦到原本将命中主角的弹 ID；救下下个动作",
+        "counter": "无弹孤王",
+        "alternateCondition": null,
+        "formCells": {
+          "flying_sword": null,
+          "heavy_melee": "S",
+          "thunder_cast": null,
+          "venom_aura": null,
+          "orbit_array": "P"
+        }
+      },
+      {
+        "id": "feng_jiuge",
+        "primitive": "FJ_RELAY",
+        "main": [
+          "T1",
+          "Q6",
+          "orbit_array"
+        ],
+        "alternate": [
+          "T4",
+          "Q3",
+          "flying_sword"
+        ],
+        "dead": "Q4",
+        "metric": "递音前移的第一次小技先于读条，或落进同一破定窗",
+        "counter": "受援人先亡、瞬杀早于接拍",
+        "alternateCondition": null,
+        "formCells": {
+          "flying_sword": "S",
+          "heavy_melee": null,
+          "thunder_cast": null,
+          "venom_aura": null,
+          "orbit_array": "P"
+        }
+      },
+      {
+        "id": "chen_yi",
+        "primitive": "CY_LANTERN",
+        "main": [
+          "T3",
+          "Q4",
+          "orbit_array"
+        ],
+        "alternate": [
+          "T4",
+          "Q7",
+          "venom_aura"
+        ],
+        "dead": "Q5",
+        "metric": "把倒地星灯拉到可救距离，救起本人才能处理下一波召唤",
+        "counter": "无减员的持续单桩",
+        "alternateCondition": null,
+        "formCells": {
+          "flying_sword": null,
+          "heavy_melee": null,
+          "thunder_cast": null,
+          "venom_aura": "S",
+          "orbit_array": "P"
+        }
+      },
+      {
+        "id": "bo_qing",
+        "primitive": "BQ_FRACTURE",
+        "main": [
+          "T2",
+          "Q3",
+          "heavy_melee"
+        ],
+        "alternate": [
+          "T1",
+          "Q5",
+          "flying_sword"
+        ],
+        "dead": "Q1",
+        "metric": "记录同一目标首次破定到有效点杀的间隔",
+        "counter": "零散小怪不够形成单点窗口",
+        "alternateCondition": "孤王有可重复原生破定机会；不可破定的纯木桩不成立",
+        "formCells": {
+          "flying_sword": "S",
+          "heavy_melee": "P",
+          "thunder_cast": null,
+          "venom_aura": null,
+          "orbit_array": null
+        }
+      },
+      {
+        "id": "bai_ningbing",
+        "primitive": "BN_FROST",
+        "main": [
+          "T3",
+          "Q8",
+          "flying_sword"
+        ],
+        "alternate": [
+          "T4",
+          "Q2",
+          "orbit_array"
+        ],
+        "dead": "Q5",
+        "metric": "凝弹后真正穿过原危险线而非只挂慢速标记",
+        "counter": "无弹的长线单体",
+        "alternateCondition": null,
+        "formCells": {
+          "flying_sword": "P",
+          "heavy_melee": null,
+          "thunder_cast": null,
+          "venom_aura": null,
+          "orbit_array": "S"
+        }
+      },
+      {
+        "id": "zi_shan",
+        "primitive": "ZS_INTERRUPT",
+        "main": [
+          "T2",
+          "Q6",
+          "thunder_cast"
+        ],
+        "alternate": [
+          "T1",
+          "Q4",
+          "flying_sword"
+        ],
+        "dead": "Q1",
+        "metric": "可断预警确实取消；无预警不预付收益",
+        "counter": "无读条的密群",
+        "alternateCondition": null,
+        "formCells": {
+          "flying_sword": "S",
+          "heavy_melee": null,
+          "thunder_cast": "P",
+          "venom_aura": null,
+          "orbit_array": null
+        }
+      },
+      {
+        "id": "wu_yong",
+        "primitive": "WY_GATHER",
+        "main": [
+          "T1",
+          "Q1",
+          "venom_aura"
+        ],
+        "alternate": [
+          "T2",
+          "Q7",
+          "orbit_array"
+        ],
+        "dead": "Q5",
+        "metric": "风眼移入射程的不同活体数；骨兵或小怪不含王本体",
+        "counter": "锚定孤王免拉",
+        "alternateCondition": null,
+        "formCells": {
+          "flying_sword": null,
+          "heavy_melee": null,
+          "thunder_cast": null,
+          "venom_aura": "P",
+          "orbit_array": "S"
+        }
+      },
+      {
+        "id": "lu_weiyin",
+        "primitive": "LW_WALL",
+        "main": [
+          "T4",
+          "Q4",
+          "orbit_array"
+        ],
+        "alternate": [
+          "T3",
+          "Q8",
+          "heavy_melee"
+        ],
+        "dead": "Q2",
+        "metric": "挡下实际一击且墙体付出耐久，近身者得以转位",
+        "counter": "远后排绕过墙",
+        "alternateCondition": null,
+        "formCells": {
+          "flying_sword": null,
+          "heavy_melee": "S",
+          "thunder_cast": null,
+          "venom_aura": null,
+          "orbit_array": "P"
+        }
+      },
+      {
+        "id": "hei_loulan",
+        "primitive": "HL_BREACH",
+        "main": [
+          "T1",
+          "Q3",
+          "thunder_cast"
+        ],
+        "alternate": [
+          "T2",
+          "Q7",
+          "heavy_melee"
+        ],
+        "dead": "Q2",
+        "metric": "使壳露出并使下一击命中；有壳的召唤护卫先被拆掉",
+        "counter": "远射者不入近圈",
+        "alternateCondition": null,
+        "formCells": {
+          "flying_sword": null,
+          "heavy_melee": "S",
+          "thunder_cast": "P",
+          "venom_aura": null,
+          "orbit_array": null
+        }
+      },
+      {
+        "id": "dongfang_changfan",
+        "primitive": "DF_ORB",
+        "main": [
+          "T4",
+          "Q6",
+          "thunder_cast"
+        ],
+        "alternate": [
+          "T1",
+          "Q2",
+          "venom_aura"
+        ],
+        "dead": "Q4",
+        "metric": "球从出生到被接走；接给位于远侧的实际受援人",
+        "counter": "瞬杀早于接球",
+        "alternateCondition": null,
+        "formCells": {
+          "flying_sword": null,
+          "heavy_melee": null,
+          "thunder_cast": "P",
+          "venom_aura": "S",
+          "orbit_array": null
+        }
+      },
+      {
+        "id": "qihai_laozu",
+        "primitive": "QH_RETURN",
+        "main": [
+          "T2",
+          "Q8",
+          "orbit_array"
+        ],
+        "alternate": [
+          "T3",
+          "Q6",
+          "flying_sword"
+        ],
+        "dead": "Q5",
+        "metric": "实际入射弹→接住→反核/回击；分记是否救人",
+        "counter": "无弹不制造虚拟弹",
+        "alternateCondition": null,
+        "formCells": {
+          "flying_sword": "S",
+          "heavy_melee": null,
+          "thunder_cast": null,
+          "venom_aura": null,
+          "orbit_array": "P"
+        }
+      },
+      {
+        "id": "chu_du",
+        "primitive": "CD_ANCHOR",
+        "main": [
+          "T3",
+          "Q4",
+          "heavy_melee"
+        ],
+        "alternate": [
+          "T2",
+          "Q5",
+          "venom_aura"
+        ],
+        "dead": "Q8",
+        "metric": "受压时守过下一拍或令对方错过一次冲锋",
+        "counter": "多角弹幕不靠单线锁位解决",
+        "alternateCondition": null,
+        "formCells": {
+          "flying_sword": null,
+          "heavy_melee": "P",
+          "thunder_cast": null,
+          "venom_aura": "S",
+          "orbit_array": null
+        }
+      },
+      {
+        "id": "xing_su",
+        "primitive": "XS_GRID",
+        "main": [
+          "T4",
+          "Q2",
+          "flying_sword"
+        ],
+        "alternate": [
+          "T1",
+          "Q1",
+          "orbit_array"
+        ],
+        "dead": "Q5",
+        "metric": "换一次落格后命中的不同目标数；不复制主攻",
+        "counter": "单体静桩换格无收益",
+        "alternateCondition": null,
+        "formCells": {
+          "flying_sword": "P",
+          "heavy_melee": null,
+          "thunder_cast": null,
+          "venom_aura": null,
+          "orbit_array": "S"
+        }
+      },
+      {
+        "id": "hong_lian",
+        "primitive": "HLT_REWIND",
+        "main": [
+          "T3",
+          "Q4",
+          "flying_sword"
+        ],
+        "alternate": [
+          "T4",
+          "Q8",
+          "thunder_cast"
+        ],
+        "dead": "Q3",
+        "metric": "留痕回位后避开已预警一击并离开弹道",
+        "counter": "回位不移除敌壳",
+        "alternateCondition": null,
+        "formCells": {
+          "flying_sword": "P",
+          "heavy_melee": null,
+          "thunder_cast": "S",
+          "venom_aura": null,
+          "orbit_array": null
+        }
+      },
+      {
+        "id": "you_hun",
+        "primitive": "YH_CHAIN",
+        "main": [
+          "T2",
+          "Q7",
+          "venom_aura"
+        ],
+        "alternate": [
+          "T1",
+          "Q1",
+          "thunder_cast"
+        ],
+        "dead": "Q5",
+        "metric": "吞弹或小怪真实死亡后爆及另一独立活体；上限不续链",
+        "counter": "无弹无从属的独体",
+        "alternateCondition": null,
+        "formCells": {
+          "flying_sword": null,
+          "heavy_melee": null,
+          "thunder_cast": "S",
+          "venom_aura": "P",
+          "orbit_array": null
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "long_gong",
+        "primitive": "LG_INTERCEPT",
+        "rank": "primary",
+        "track": "T3",
+        "q": "Q8",
+        "form": "orbit_array",
+        "dead": "Q5",
+        "metric": "拦到原本将命中主角的弹 ID；救下下个动作",
+        "counter": "无弹孤王"
+      },
+      {
+        "id": "long_gong",
+        "primitive": "LG_INTERCEPT",
+        "rank": "alternate",
+        "track": "T1",
+        "q": "Q4",
+        "form": "heavy_melee",
+        "dead": "Q5",
+        "metric": "拦到原本将命中主角的弹 ID；救下下个动作",
+        "counter": "无弹孤王"
+      },
+      {
+        "id": "feng_jiuge",
+        "primitive": "FJ_RELAY",
+        "rank": "primary",
+        "track": "T1",
+        "q": "Q6",
+        "form": "orbit_array",
+        "dead": "Q4",
+        "metric": "递音前移的第一次小技先于读条，或落进同一破定窗",
+        "counter": "受援人先亡、瞬杀早于接拍"
+      },
+      {
+        "id": "feng_jiuge",
+        "primitive": "FJ_RELAY",
+        "rank": "alternate",
+        "track": "T4",
+        "q": "Q3",
+        "form": "flying_sword",
+        "dead": "Q4",
+        "metric": "递音前移的第一次小技先于读条，或落进同一破定窗",
+        "counter": "受援人先亡、瞬杀早于接拍"
+      },
+      {
+        "id": "chen_yi",
+        "primitive": "CY_LANTERN",
+        "rank": "primary",
+        "track": "T3",
+        "q": "Q4",
+        "form": "orbit_array",
+        "dead": "Q5",
+        "metric": "把倒地星灯拉到可救距离，救起本人才能处理下一波召唤",
+        "counter": "无减员的持续单桩"
+      },
+      {
+        "id": "chen_yi",
+        "primitive": "CY_LANTERN",
+        "rank": "alternate",
+        "track": "T4",
+        "q": "Q7",
+        "form": "venom_aura",
+        "dead": "Q5",
+        "metric": "把倒地星灯拉到可救距离，救起本人才能处理下一波召唤",
+        "counter": "无减员的持续单桩"
+      },
+      {
+        "id": "bo_qing",
+        "primitive": "BQ_FRACTURE",
+        "rank": "primary",
+        "track": "T2",
+        "q": "Q3",
+        "form": "heavy_melee",
+        "dead": "Q1",
+        "metric": "记录同一目标首次破定到有效点杀的间隔",
+        "counter": "零散小怪不够形成单点窗口"
+      },
+      {
+        "id": "bo_qing",
+        "primitive": "BQ_FRACTURE",
+        "rank": "alternate",
+        "track": "T1",
+        "q": "Q5",
+        "form": "flying_sword",
+        "dead": "Q1",
+        "metric": "记录同一目标首次破定到有效点杀的间隔",
+        "counter": "零散小怪不够形成单点窗口"
+      },
+      {
+        "id": "bai_ningbing",
+        "primitive": "BN_FROST",
+        "rank": "primary",
+        "track": "T3",
+        "q": "Q8",
+        "form": "flying_sword",
+        "dead": "Q5",
+        "metric": "凝弹后真正穿过原危险线而非只挂慢速标记",
+        "counter": "无弹的长线单体"
+      },
+      {
+        "id": "bai_ningbing",
+        "primitive": "BN_FROST",
+        "rank": "alternate",
+        "track": "T4",
+        "q": "Q2",
+        "form": "orbit_array",
+        "dead": "Q5",
+        "metric": "凝弹后真正穿过原危险线而非只挂慢速标记",
+        "counter": "无弹的长线单体"
+      },
+      {
+        "id": "zi_shan",
+        "primitive": "ZS_INTERRUPT",
+        "rank": "primary",
+        "track": "T2",
+        "q": "Q6",
+        "form": "thunder_cast",
+        "dead": "Q1",
+        "metric": "可断预警确实取消；无预警不预付收益",
+        "counter": "无读条的密群"
+      },
+      {
+        "id": "zi_shan",
+        "primitive": "ZS_INTERRUPT",
+        "rank": "alternate",
+        "track": "T1",
+        "q": "Q4",
+        "form": "flying_sword",
+        "dead": "Q1",
+        "metric": "可断预警确实取消；无预警不预付收益",
+        "counter": "无读条的密群"
+      },
+      {
+        "id": "wu_yong",
+        "primitive": "WY_GATHER",
+        "rank": "primary",
+        "track": "T1",
+        "q": "Q1",
+        "form": "venom_aura",
+        "dead": "Q5",
+        "metric": "风眼移入射程的不同活体数；骨兵或小怪不含王本体",
+        "counter": "锚定孤王免拉"
+      },
+      {
+        "id": "wu_yong",
+        "primitive": "WY_GATHER",
+        "rank": "alternate",
+        "track": "T2",
+        "q": "Q7",
+        "form": "orbit_array",
+        "dead": "Q5",
+        "metric": "风眼移入射程的不同活体数；骨兵或小怪不含王本体",
+        "counter": "锚定孤王免拉"
+      },
+      {
+        "id": "lu_weiyin",
+        "primitive": "LW_WALL",
+        "rank": "primary",
+        "track": "T4",
+        "q": "Q4",
+        "form": "orbit_array",
+        "dead": "Q2",
+        "metric": "挡下实际一击且墙体付出耐久，近身者得以转位",
+        "counter": "远后排绕过墙"
+      },
+      {
+        "id": "lu_weiyin",
+        "primitive": "LW_WALL",
+        "rank": "alternate",
+        "track": "T3",
+        "q": "Q8",
+        "form": "heavy_melee",
+        "dead": "Q2",
+        "metric": "挡下实际一击且墙体付出耐久，近身者得以转位",
+        "counter": "远后排绕过墙"
+      },
+      {
+        "id": "hei_loulan",
+        "primitive": "HL_BREACH",
+        "rank": "primary",
+        "track": "T1",
+        "q": "Q3",
+        "form": "thunder_cast",
+        "dead": "Q2",
+        "metric": "使壳露出并使下一击命中；有壳的召唤护卫先被拆掉",
+        "counter": "远射者不入近圈"
+      },
+      {
+        "id": "hei_loulan",
+        "primitive": "HL_BREACH",
+        "rank": "alternate",
+        "track": "T2",
+        "q": "Q7",
+        "form": "heavy_melee",
+        "dead": "Q2",
+        "metric": "使壳露出并使下一击命中；有壳的召唤护卫先被拆掉",
+        "counter": "远射者不入近圈"
+      },
+      {
+        "id": "dongfang_changfan",
+        "primitive": "DF_ORB",
+        "rank": "primary",
+        "track": "T4",
+        "q": "Q6",
+        "form": "thunder_cast",
+        "dead": "Q4",
+        "metric": "球从出生到被接走；接给位于远侧的实际受援人",
+        "counter": "瞬杀早于接球"
+      },
+      {
+        "id": "dongfang_changfan",
+        "primitive": "DF_ORB",
+        "rank": "alternate",
+        "track": "T1",
+        "q": "Q2",
+        "form": "venom_aura",
+        "dead": "Q4",
+        "metric": "球从出生到被接走；接给位于远侧的实际受援人",
+        "counter": "瞬杀早于接球"
+      },
+      {
+        "id": "qihai_laozu",
+        "primitive": "QH_RETURN",
+        "rank": "primary",
+        "track": "T2",
+        "q": "Q8",
+        "form": "orbit_array",
+        "dead": "Q5",
+        "metric": "实际入射弹→接住→反核/回击；分记是否救人",
+        "counter": "无弹不制造虚拟弹"
+      },
+      {
+        "id": "qihai_laozu",
+        "primitive": "QH_RETURN",
+        "rank": "alternate",
+        "track": "T3",
+        "q": "Q6",
+        "form": "flying_sword",
+        "dead": "Q5",
+        "metric": "实际入射弹→接住→反核/回击；分记是否救人",
+        "counter": "无弹不制造虚拟弹"
+      },
+      {
+        "id": "chu_du",
+        "primitive": "CD_ANCHOR",
+        "rank": "primary",
+        "track": "T3",
+        "q": "Q4",
+        "form": "heavy_melee",
+        "dead": "Q8",
+        "metric": "受压时守过下一拍或令对方错过一次冲锋",
+        "counter": "多角弹幕不靠单线锁位解决"
+      },
+      {
+        "id": "chu_du",
+        "primitive": "CD_ANCHOR",
+        "rank": "alternate",
+        "track": "T2",
+        "q": "Q5",
+        "form": "venom_aura",
+        "dead": "Q8",
+        "metric": "受压时守过下一拍或令对方错过一次冲锋",
+        "counter": "多角弹幕不靠单线锁位解决"
+      },
+      {
+        "id": "xing_su",
+        "primitive": "XS_GRID",
+        "rank": "primary",
+        "track": "T4",
+        "q": "Q2",
+        "form": "flying_sword",
+        "dead": "Q5",
+        "metric": "换一次落格后命中的不同目标数；不复制主攻",
+        "counter": "单体静桩换格无收益"
+      },
+      {
+        "id": "xing_su",
+        "primitive": "XS_GRID",
+        "rank": "alternate",
+        "track": "T1",
+        "q": "Q1",
+        "form": "orbit_array",
+        "dead": "Q5",
+        "metric": "换一次落格后命中的不同目标数；不复制主攻",
+        "counter": "单体静桩换格无收益"
+      },
+      {
+        "id": "hong_lian",
+        "primitive": "HLT_REWIND",
+        "rank": "primary",
+        "track": "T3",
+        "q": "Q4",
+        "form": "flying_sword",
+        "dead": "Q3",
+        "metric": "留痕回位后避开已预警一击并离开弹道",
+        "counter": "回位不移除敌壳"
+      },
+      {
+        "id": "hong_lian",
+        "primitive": "HLT_REWIND",
+        "rank": "alternate",
+        "track": "T4",
+        "q": "Q8",
+        "form": "thunder_cast",
+        "dead": "Q3",
+        "metric": "留痕回位后避开已预警一击并离开弹道",
+        "counter": "回位不移除敌壳"
+      },
+      {
+        "id": "you_hun",
+        "primitive": "YH_CHAIN",
+        "rank": "primary",
+        "track": "T2",
+        "q": "Q7",
+        "form": "venom_aura",
+        "dead": "Q5",
+        "metric": "吞弹或小怪真实死亡后爆及另一独立活体；上限不续链",
+        "counter": "无弹无从属的独体"
+      },
+      {
+        "id": "you_hun",
+        "primitive": "YH_CHAIN",
+        "rank": "alternate",
+        "track": "T1",
+        "q": "Q1",
+        "form": "thunder_cast",
+        "dead": "Q5",
+        "metric": "吞弹或小怪真实死亡后爆及另一独立活体；上限不续链",
+        "counter": "无弹无从属的独体"
+      }
+    ],
+    "forms": [
+      {
+        "id": "flying_sword",
+        "primary": 3,
+        "alternate": 4
+      },
+      {
+        "id": "heavy_melee",
+        "primary": 2,
+        "alternate": 3
+      },
+      {
+        "id": "thunder_cast",
+        "primary": 3,
+        "alternate": 2
+      },
+      {
+        "id": "venom_aura",
+        "primary": 2,
+        "alternate": 3
+      },
+      {
+        "id": "orbit_array",
+        "primary": 5,
+        "alternate": 3
+      }
+    ],
+    "rotation": [
+      [
+        "Q1",
+        "Q6"
+      ],
+      [
+        "Q2",
+        "Q8"
+      ],
+      [
+        "Q3",
+        "Q7"
+      ],
+      [
+        "Q4",
+        "Q5"
+      ]
+    ],
+    "cycles": [
+      {
+        "day": 1,
+        "preview": [
+          "Q1",
+          "Q6"
+        ]
+      },
+      {
+        "day": 2,
+        "preview": [
+          "Q1",
+          "Q6"
+        ]
+      },
+      {
+        "day": 3,
+        "preview": [
+          "Q1",
+          "Q6"
+        ]
+      },
+      {
+        "day": 4,
+        "preview": [
+          "Q1",
+          "Q6"
+        ]
+      },
+      {
+        "day": 5,
+        "preview": [
+          "Q1",
+          "Q6"
+        ]
+      },
+      {
+        "day": 6,
+        "preview": [
+          "Q1",
+          "Q6"
+        ]
+      },
+      {
+        "day": 7,
+        "preview": [
+          "Q1",
+          "Q6"
+        ]
+      },
+      {
+        "day": 8,
+        "preview": [
+          "Q2",
+          "Q8"
+        ]
+      },
+      {
+        "day": 9,
+        "preview": [
+          "Q2",
+          "Q8"
+        ]
+      },
+      {
+        "day": 10,
+        "preview": [
+          "Q2",
+          "Q8"
+        ]
+      },
+      {
+        "day": 11,
+        "preview": [
+          "Q2",
+          "Q8"
+        ]
+      },
+      {
+        "day": 12,
+        "preview": [
+          "Q2",
+          "Q8"
+        ]
+      },
+      {
+        "day": 13,
+        "preview": [
+          "Q2",
+          "Q8"
+        ]
+      },
+      {
+        "day": 14,
+        "preview": [
+          "Q2",
+          "Q8"
+        ]
+      },
+      {
+        "day": 15,
+        "preview": [
+          "Q3",
+          "Q7"
+        ]
+      },
+      {
+        "day": 16,
+        "preview": [
+          "Q3",
+          "Q7"
+        ]
+      },
+      {
+        "day": 17,
+        "preview": [
+          "Q3",
+          "Q7"
+        ]
+      },
+      {
+        "day": 18,
+        "preview": [
+          "Q3",
+          "Q7"
+        ]
+      },
+      {
+        "day": 19,
+        "preview": [
+          "Q3",
+          "Q7"
+        ]
+      },
+      {
+        "day": 20,
+        "preview": [
+          "Q3",
+          "Q7"
+        ]
+      },
+      {
+        "day": 21,
+        "preview": [
+          "Q3",
+          "Q7"
+        ]
+      },
+      {
+        "day": 22,
+        "preview": [
+          "Q4",
+          "Q5"
+        ]
+      },
+      {
+        "day": 23,
+        "preview": [
+          "Q4",
+          "Q5"
+        ]
+      },
+      {
+        "day": 24,
+        "preview": [
+          "Q4",
+          "Q5"
+        ]
+      },
+      {
+        "day": 25,
+        "preview": [
+          "Q4",
+          "Q5"
+        ]
+      },
+      {
+        "day": 26,
+        "preview": [
+          "Q4",
+          "Q5"
+        ]
+      },
+      {
+        "day": 27,
+        "preview": [
+          "Q4",
+          "Q5"
+        ]
+      },
+      {
+        "day": 28,
+        "preview": [
+          "Q4",
+          "Q5"
+        ]
+      }
+    ],
+    "schedules": [
+      {
+        "visits": 0,
+        "liveQuestionIds": [],
+        "archiveAvailableQuestionIds": [],
+        "compulsoryTrackEntries": 0,
+        "extraScheduledClaims": 0,
+        "newCurrency": 0
+      },
+      {
+        "visits": 1,
+        "liveQuestionIds": [
+          "Q1",
+          "Q6"
+        ],
+        "archiveAvailableQuestionIds": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q5",
+          "Q6",
+          "Q7",
+          "Q8"
+        ],
+        "compulsoryTrackEntries": 0,
+        "extraScheduledClaims": 0,
+        "newCurrency": 0
+      },
+      {
+        "visits": 4,
+        "liveQuestionIds": [
+          "Q1",
+          "Q6",
+          "Q2",
+          "Q8",
+          "Q3",
+          "Q7",
+          "Q4",
+          "Q5"
+        ],
+        "archiveAvailableQuestionIds": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q5",
+          "Q6",
+          "Q7",
+          "Q8"
+        ],
+        "compulsoryTrackEntries": 0,
+        "extraScheduledClaims": 0,
+        "newCurrency": 0
+      },
+      {
+        "visits": 28,
+        "liveQuestionIds": [
+          "Q1",
+          "Q6",
+          "Q2",
+          "Q8",
+          "Q3",
+          "Q7",
+          "Q4",
+          "Q5"
+        ],
+        "archiveAvailableQuestionIds": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q5",
+          "Q6",
+          "Q7",
+          "Q8"
+        ],
+        "compulsoryTrackEntries": 0,
+        "extraScheduledClaims": 0,
+        "newCurrency": 0
+      }
+    ],
+    "removeOne": [
+      {
+        "omit": "long_gong",
+        "unsolved": [],
+        "remainingEdges": 28
+      },
+      {
+        "omit": "feng_jiuge",
+        "unsolved": [],
+        "remainingEdges": 28
+      },
+      {
+        "omit": "chen_yi",
+        "unsolved": [],
+        "remainingEdges": 28
+      },
+      {
+        "omit": "bo_qing",
+        "unsolved": [],
+        "remainingEdges": 28
+      },
+      {
+        "omit": "bai_ningbing",
+        "unsolved": [],
+        "remainingEdges": 28
+      },
+      {
+        "omit": "zi_shan",
+        "unsolved": [],
+        "remainingEdges": 28
+      },
+      {
+        "omit": "wu_yong",
+        "unsolved": [],
+        "remainingEdges": 28
+      },
+      {
+        "omit": "lu_weiyin",
+        "unsolved": [],
+        "remainingEdges": 28
+      },
+      {
+        "omit": "hei_loulan",
+        "unsolved": [],
+        "remainingEdges": 28
+      },
+      {
+        "omit": "dongfang_changfan",
+        "unsolved": [],
+        "remainingEdges": 28
+      },
+      {
+        "omit": "qihai_laozu",
+        "unsolved": [],
+        "remainingEdges": 28
+      },
+      {
+        "omit": "chu_du",
+        "unsolved": [],
+        "remainingEdges": 28
+      },
+      {
+        "omit": "xing_su",
+        "unsolved": [],
+        "remainingEdges": 28
+      },
+      {
+        "omit": "hong_lian",
+        "unsolved": [],
+        "remainingEdges": 28
+      },
+      {
+        "omit": "you_hun",
+        "unsolved": [],
+        "remainingEdges": 28
+      }
+    ],
+    "removeForm": [
+      {
+        "omit": "flying_sword",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omit": "heavy_melee",
+        "unsolved": [],
+        "remainingEdges": 25
+      },
+      {
+        "omit": "thunder_cast",
+        "unsolved": [],
+        "remainingEdges": 25
+      },
+      {
+        "omit": "venom_aura",
+        "unsolved": [],
+        "remainingEdges": 25
+      },
+      {
+        "omit": "orbit_array",
+        "unsolved": [],
+        "remainingEdges": 22
+      }
+    ],
+    "removeFaction": [
+      {
+        "omit": "court",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omit": "shadow",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omit": "domains",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omit": "rogue",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omit": "venerable",
+        "unsolved": [],
+        "remainingEdges": 24
+      }
+    ],
+    "omitPairs": [
+      {
+        "omitHero": "long_gong",
+        "omitForm": "flying_sword",
+        "unsolved": [],
+        "remainingEdges": 21
+      },
+      {
+        "omitHero": "long_gong",
+        "omitForm": "heavy_melee",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omitHero": "long_gong",
+        "omitForm": "thunder_cast",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "long_gong",
+        "omitForm": "venom_aura",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "long_gong",
+        "omitForm": "orbit_array",
+        "unsolved": [],
+        "remainingEdges": 21
+      },
+      {
+        "omitHero": "feng_jiuge",
+        "omitForm": "flying_sword",
+        "unsolved": [],
+        "remainingEdges": 22
+      },
+      {
+        "omitHero": "feng_jiuge",
+        "omitForm": "heavy_melee",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "feng_jiuge",
+        "omitForm": "thunder_cast",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "feng_jiuge",
+        "omitForm": "venom_aura",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "feng_jiuge",
+        "omitForm": "orbit_array",
+        "unsolved": [],
+        "remainingEdges": 21
+      },
+      {
+        "omitHero": "chen_yi",
+        "omitForm": "flying_sword",
+        "unsolved": [],
+        "remainingEdges": 21
+      },
+      {
+        "omitHero": "chen_yi",
+        "omitForm": "heavy_melee",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "chen_yi",
+        "omitForm": "thunder_cast",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "chen_yi",
+        "omitForm": "venom_aura",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omitHero": "chen_yi",
+        "omitForm": "orbit_array",
+        "unsolved": [],
+        "remainingEdges": 21
+      },
+      {
+        "omitHero": "bo_qing",
+        "omitForm": "flying_sword",
+        "unsolved": [],
+        "remainingEdges": 22
+      },
+      {
+        "omitHero": "bo_qing",
+        "omitForm": "heavy_melee",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omitHero": "bo_qing",
+        "omitForm": "thunder_cast",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "bo_qing",
+        "omitForm": "venom_aura",
+        "unsolved": [
+          "Q5"
+        ],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "bo_qing",
+        "omitForm": "orbit_array",
+        "unsolved": [],
+        "remainingEdges": 20
+      },
+      {
+        "omitHero": "bai_ningbing",
+        "omitForm": "flying_sword",
+        "unsolved": [],
+        "remainingEdges": 22
+      },
+      {
+        "omitHero": "bai_ningbing",
+        "omitForm": "heavy_melee",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "bai_ningbing",
+        "omitForm": "thunder_cast",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "bai_ningbing",
+        "omitForm": "venom_aura",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "bai_ningbing",
+        "omitForm": "orbit_array",
+        "unsolved": [],
+        "remainingEdges": 21
+      },
+      {
+        "omitHero": "zi_shan",
+        "omitForm": "flying_sword",
+        "unsolved": [],
+        "remainingEdges": 22
+      },
+      {
+        "omitHero": "zi_shan",
+        "omitForm": "heavy_melee",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "zi_shan",
+        "omitForm": "thunder_cast",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omitHero": "zi_shan",
+        "omitForm": "venom_aura",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "zi_shan",
+        "omitForm": "orbit_array",
+        "unsolved": [],
+        "remainingEdges": 20
+      },
+      {
+        "omitHero": "wu_yong",
+        "omitForm": "flying_sword",
+        "unsolved": [],
+        "remainingEdges": 21
+      },
+      {
+        "omitHero": "wu_yong",
+        "omitForm": "heavy_melee",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "wu_yong",
+        "omitForm": "thunder_cast",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "wu_yong",
+        "omitForm": "venom_aura",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omitHero": "wu_yong",
+        "omitForm": "orbit_array",
+        "unsolved": [],
+        "remainingEdges": 21
+      },
+      {
+        "omitHero": "lu_weiyin",
+        "omitForm": "flying_sword",
+        "unsolved": [],
+        "remainingEdges": 21
+      },
+      {
+        "omitHero": "lu_weiyin",
+        "omitForm": "heavy_melee",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omitHero": "lu_weiyin",
+        "omitForm": "thunder_cast",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "lu_weiyin",
+        "omitForm": "venom_aura",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "lu_weiyin",
+        "omitForm": "orbit_array",
+        "unsolved": [],
+        "remainingEdges": 21
+      },
+      {
+        "omitHero": "hei_loulan",
+        "omitForm": "flying_sword",
+        "unsolved": [],
+        "remainingEdges": 21
+      },
+      {
+        "omitHero": "hei_loulan",
+        "omitForm": "heavy_melee",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omitHero": "hei_loulan",
+        "omitForm": "thunder_cast",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omitHero": "hei_loulan",
+        "omitForm": "venom_aura",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "hei_loulan",
+        "omitForm": "orbit_array",
+        "unsolved": [],
+        "remainingEdges": 20
+      },
+      {
+        "omitHero": "dongfang_changfan",
+        "omitForm": "flying_sword",
+        "unsolved": [],
+        "remainingEdges": 21
+      },
+      {
+        "omitHero": "dongfang_changfan",
+        "omitForm": "heavy_melee",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "dongfang_changfan",
+        "omitForm": "thunder_cast",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omitHero": "dongfang_changfan",
+        "omitForm": "venom_aura",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omitHero": "dongfang_changfan",
+        "omitForm": "orbit_array",
+        "unsolved": [],
+        "remainingEdges": 20
+      },
+      {
+        "omitHero": "qihai_laozu",
+        "omitForm": "flying_sword",
+        "unsolved": [],
+        "remainingEdges": 22
+      },
+      {
+        "omitHero": "qihai_laozu",
+        "omitForm": "heavy_melee",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "qihai_laozu",
+        "omitForm": "thunder_cast",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "qihai_laozu",
+        "omitForm": "venom_aura",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "qihai_laozu",
+        "omitForm": "orbit_array",
+        "unsolved": [],
+        "remainingEdges": 21
+      },
+      {
+        "omitHero": "chu_du",
+        "omitForm": "flying_sword",
+        "unsolved": [
+          "Q5"
+        ],
+        "remainingEdges": 21
+      },
+      {
+        "omitHero": "chu_du",
+        "omitForm": "heavy_melee",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omitHero": "chu_du",
+        "omitForm": "thunder_cast",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "chu_du",
+        "omitForm": "venom_aura",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omitHero": "chu_du",
+        "omitForm": "orbit_array",
+        "unsolved": [],
+        "remainingEdges": 20
+      },
+      {
+        "omitHero": "xing_su",
+        "omitForm": "flying_sword",
+        "unsolved": [],
+        "remainingEdges": 22
+      },
+      {
+        "omitHero": "xing_su",
+        "omitForm": "heavy_melee",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "xing_su",
+        "omitForm": "thunder_cast",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "xing_su",
+        "omitForm": "venom_aura",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "xing_su",
+        "omitForm": "orbit_array",
+        "unsolved": [],
+        "remainingEdges": 21
+      },
+      {
+        "omitHero": "hong_lian",
+        "omitForm": "flying_sword",
+        "unsolved": [],
+        "remainingEdges": 22
+      },
+      {
+        "omitHero": "hong_lian",
+        "omitForm": "heavy_melee",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "hong_lian",
+        "omitForm": "thunder_cast",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omitHero": "hong_lian",
+        "omitForm": "venom_aura",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "hong_lian",
+        "omitForm": "orbit_array",
+        "unsolved": [],
+        "remainingEdges": 20
+      },
+      {
+        "omitHero": "you_hun",
+        "omitForm": "flying_sword",
+        "unsolved": [],
+        "remainingEdges": 21
+      },
+      {
+        "omitHero": "you_hun",
+        "omitForm": "heavy_melee",
+        "unsolved": [],
+        "remainingEdges": 23
+      },
+      {
+        "omitHero": "you_hun",
+        "omitForm": "thunder_cast",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omitHero": "you_hun",
+        "omitForm": "venom_aura",
+        "unsolved": [],
+        "remainingEdges": 24
+      },
+      {
+        "omitHero": "you_hun",
+        "omitForm": "orbit_array",
+        "unsolved": [],
+        "remainingEdges": 20
+      }
+    ],
+    "conditions": {
+      "bo_qing:Q5": "孤王有可重复原生破定机会；不可破定的纯木桩不成立"
+    },
+    "strictNoConditional": [
+      {
+        "omit": "long_gong",
+        "unsolved": [],
+        "remainingEdges": 27
+      },
+      {
+        "omit": "feng_jiuge",
+        "unsolved": [],
+        "remainingEdges": 27
+      },
+      {
+        "omit": "chen_yi",
+        "unsolved": [],
+        "remainingEdges": 27
+      },
+      {
+        "omit": "bo_qing",
+        "unsolved": [],
+        "remainingEdges": 28
+      },
+      {
+        "omit": "bai_ningbing",
+        "unsolved": [],
+        "remainingEdges": 27
+      },
+      {
+        "omit": "zi_shan",
+        "unsolved": [],
+        "remainingEdges": 27
+      },
+      {
+        "omit": "wu_yong",
+        "unsolved": [],
+        "remainingEdges": 27
+      },
+      {
+        "omit": "lu_weiyin",
+        "unsolved": [],
+        "remainingEdges": 27
+      },
+      {
+        "omit": "hei_loulan",
+        "unsolved": [],
+        "remainingEdges": 27
+      },
+      {
+        "omit": "dongfang_changfan",
+        "unsolved": [],
+        "remainingEdges": 27
+      },
+      {
+        "omit": "qihai_laozu",
+        "unsolved": [],
+        "remainingEdges": 27
+      },
+      {
+        "omit": "chu_du",
+        "unsolved": [
+          "Q5"
+        ],
+        "remainingEdges": 27
+      },
+      {
+        "omit": "xing_su",
+        "unsolved": [],
+        "remainingEdges": 27
+      },
+      {
+        "omit": "hong_lian",
+        "unsolved": [],
+        "remainingEdges": 27
+      },
+      {
+        "omit": "you_hun",
+        "unsolved": [],
+        "remainingEdges": 27
+      }
+    ],
+    "oneStarter": [
+      {
+        "id": "long_gong",
+        "unsolved": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q5",
+          "Q6",
+          "Q7"
+        ],
+        "remainingEdges": 2
+      },
+      {
+        "id": "wu_yong",
+        "unsolved": [
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q5",
+          "Q6",
+          "Q8"
+        ],
+        "remainingEdges": 2
+      },
+      {
+        "id": "bo_qing",
+        "unsolved": [
+          "Q1",
+          "Q2",
+          "Q4",
+          "Q6",
+          "Q7",
+          "Q8"
+        ],
+        "remainingEdges": 2
+      }
+    ],
+    "allowedOnThreeStarters": {
+      "unsolved": [
+        "Q2",
+        "Q6"
+      ],
+      "remainingEdges": 6
+    },
+    "receipts": [
+      {
+        "name": "frontier#29:trial",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "frontier#29:replay",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "frontier#29:sweep",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "frontier#29:early",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "frontier#29:different-run",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "frontier#29:spoof-owner",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "frontier#29:legitimate",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "name": "frontier#29:duplicate",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "locked-intrusion#29:trial",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "locked-intrusion#29:replay",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "locked-intrusion#29:sweep",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "locked-intrusion#29:early",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "locked-intrusion#29:different-run",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "locked-intrusion#29:spoof-owner",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "locked-intrusion#29:legitimate",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "name": "locked-intrusion#29:duplicate",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "boss#first-bar:trial",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "boss#first-bar:replay",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "boss#first-bar:sweep",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "boss#first-bar:early",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "boss#first-bar:different-run",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "boss#first-bar:spoof-owner",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "boss#first-bar:legitimate",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "name": "boss#first-bar:duplicate",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "floor#601:trial",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "floor#601:replay",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "floor#601:sweep",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "floor#601:early",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "floor#601:different-run",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "floor#601:spoof-owner",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "floor#601:legitimate",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "name": "floor#601:duplicate",
+        "expected": false,
+        "actual": false
+      }
+    ],
+    "proofTests": [
+      {
+        "id": "long_gong",
+        "kind": "threatened_shot_absorbed",
+        "unit": "unique_projectile",
+        "min": 1,
+        "positive": true,
+        "syntheticNegativeCount": 11,
+        "falsePositives": []
+      },
+      {
+        "id": "feng_jiuge",
+        "kind": "window_cast_advanced",
+        "unit": "tick",
+        "min": 12,
+        "positive": true,
+        "syntheticNegativeCount": 11,
+        "falsePositives": []
+      },
+      {
+        "id": "chen_yi",
+        "kind": "ally_saved_to_next_action",
+        "unit": "ally",
+        "min": 1,
+        "positive": true,
+        "syntheticNegativeCount": 11,
+        "falsePositives": []
+      },
+      {
+        "id": "bo_qing",
+        "kind": "poise_window_strike",
+        "unit": "distinct_opening",
+        "min": 1,
+        "positive": true,
+        "syntheticNegativeCount": 11,
+        "falsePositives": []
+      },
+      {
+        "id": "bai_ningbing",
+        "kind": "frozen_shot_route_crossed",
+        "unit": "unique_projectile",
+        "min": 1,
+        "positive": true,
+        "syntheticNegativeCount": 11,
+        "falsePositives": []
+      },
+      {
+        "id": "zi_shan",
+        "kind": "live_cast_interrupted",
+        "unit": "unique_cast",
+        "min": 1,
+        "positive": true,
+        "syntheticNegativeCount": 11,
+        "falsePositives": []
+      },
+      {
+        "id": "wu_yong",
+        "kind": "victim_relocated_into_hit",
+        "unit": "unique_enemy",
+        "min": 1,
+        "positive": true,
+        "syntheticNegativeCount": 11,
+        "falsePositives": []
+      },
+      {
+        "id": "lu_weiyin",
+        "kind": "wall_breaks_live_line",
+        "unit": "unique_trajectory",
+        "min": 1,
+        "positive": true,
+        "syntheticNegativeCount": 11,
+        "falsePositives": []
+      },
+      {
+        "id": "hei_loulan",
+        "kind": "crack_open_then_followhit",
+        "unit": "unique_opening",
+        "min": 1,
+        "positive": true,
+        "syntheticNegativeCount": 11,
+        "falsePositives": []
+      },
+      {
+        "id": "dongfang_changfan",
+        "kind": "orb_collected_before_counter",
+        "unit": "unique_orb",
+        "min": 1,
+        "positive": true,
+        "syntheticNegativeCount": 11,
+        "falsePositives": []
+      },
+      {
+        "id": "qihai_laozu",
+        "kind": "real_shot_released_at_core",
+        "unit": "unique_projectile",
+        "min": 1,
+        "positive": true,
+        "syntheticNegativeCount": 11,
+        "falsePositives": []
+      },
+      {
+        "id": "chu_du",
+        "kind": "frontline_next_action_retained",
+        "unit": "action",
+        "min": 1,
+        "positive": true,
+        "syntheticNegativeCount": 11,
+        "falsePositives": []
+      },
+      {
+        "id": "xing_su",
+        "kind": "grid_shift_adds_new_target",
+        "unit": "unique_enemy",
+        "min": 1,
+        "positive": true,
+        "syntheticNegativeCount": 11,
+        "falsePositives": []
+      },
+      {
+        "id": "hong_lian",
+        "kind": "return_avoids_resolved_impact",
+        "unit": "unique_hazard",
+        "min": 1,
+        "positive": true,
+        "syntheticNegativeCount": 11,
+        "falsePositives": []
+      },
+      {
+        "id": "you_hun",
+        "kind": "secondary_live_victim_hit",
+        "unit": "unique_enemy",
+        "min": 1,
+        "positive": true,
+        "syntheticNegativeCount": 11,
+        "falsePositives": []
+      }
+    ],
+    "additionalCurrencies": [],
+    "additionalDailyTimers": [],
+    "negative": {
+      "sameEventNotAnotherReward": true,
+      "absentWeakness": true,
+      "emptyRoster": {
+        "unsolved": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q5",
+          "Q6",
+          "Q7",
+          "Q8"
+        ],
+        "remainingEdges": 0
+      }
+    },
+    "releaseGate": "not satisfied by assignment. Require paired equal-cost native observation with counter and component ablation for every main seat; publish unresolved before rollout."
+  }
+}

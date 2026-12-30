@@ -1,0 +1,16 @@
+command: npm run build
+HEAD: 14891402409462bacffde61cc5507634e59dd128
+src tree: 674da38719df3b6849aa80889c913075cdf021db
+exit: 0
+original bytes: 35106
+original SHA256: 48541995bab9b62df46cfab01af8edd18628f41dd0fcb9701f8763b176485024
+
+> wendao-changsheng@0.1.0 build
+> tsc -b && vite build
+vite v6.4.6 building for production...
+✓ 2677 modules transformed.
+Circular chunk: world-data -> world-rules -> world-data. Please adjust the manual chunk logic for these chunks.
+dist/assets/world-data-D_UahEZ2.js                   392.97 kB │ gzip: 160.45 kB
+dist/assets/world-rules-DMzKxKVL.js                  772.00 kB │ gzip: 296.86 kB
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 1m 3s
