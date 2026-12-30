@@ -1,0 +1,716 @@
+{
+  "schema": "14g4.w2-b.v1",
+  "baseline": "14891402409462bacffde61cc5507634e59dd128",
+  "seed": 1365003,
+  "clock": 1800000000000,
+  "scope": "离线虚构游戏合成账户；单机串行内存宿主，真实游戏状态机；不是实际玩家或服务器性能数据",
+  "findings": [
+    {
+      "id": "B01",
+      "severity": "P0",
+      "category": "套利",
+      "title": "上一世商道首胜，下一世未胜却再收赏",
+      "verdict": "跨世重奖；每次须真轮回，不是反复刷新凭空生钱。",
+      "signal": "白注初胜→真轮回→再入书并离席；新胜局0，却再得500石、35器魄、同名奇珍×1、商道经验420。同世重放和仅打开读书均为0。",
+      "fix": "奖励唯一键与已付胜场水位同随历世；新一局只付增量。存量缺账不抹旧物、不批量补发。",
+      "evidence": [
+        "docs/design/14g4/w2-b/summary.json#/crossBook",
+        "src/engine/marketDao/worldBridge.ts",
+        "src/store/worldStore.ts",
+        "src/engine/prestigeEngine.ts"
+      ],
+      "status": "命中"
+    },
+    {
+      "id": "B02",
+      "severity": "P1",
+      "category": "套利",
+      "title": "原护道法器洗去再刻，旧功重算",
+      "verdict": "有成本、可重复的经验路线，非灵石或耗材增殖。",
+      "signal": "同件同砂，1轮花500石回到相同铭级，星道经验+720；两次付款后第三次缺石被拒。",
+      "fix": "按此人的历史最高铭级给造诣；重修仍退足材料，换队不罚。",
+      "evidence": [
+        "docs/design/14g4/w2-b/summary.json#/wallets/engrave",
+        "docs/design/14g4/w1-a/friction-summary.json#/reEngrave"
+      ],
+      "status": "命中"
+    },
+    {
+      "id": "B03",
+      "severity": "P1",
+      "category": "套利",
+      "title": "锁货本身变成练商道的仪式",
+      "verdict": "整单价实付，只多发经验；货会卖尽，过期旧价不可买。",
+      "signal": "同一件、同价1008石，直接买+16，先锁后买+64；锁/不锁差48经验。",
+      "fix": "锁定用于保留货架；同一笔成交只记一次真实采购，首次学会锁货另作一次性教习。",
+      "evidence": [
+        "docs/design/14g4/w1-d/summary.json#/poker/bridge/buyVsLockThenBuy",
+        "docs/design/14g4/w1-d/summary.json#/market/black/0/conditionalPostRefresh"
+      ],
+      "status": "命中"
+    },
+    {
+      "id": "B04",
+      "severity": "P1",
+      "category": "套利",
+      "title": "溢灵微量淬体，零增长仍发脉道经验",
+      "verdict": "浮点边界命中；非现行菜单可连续操作的结论。",
+      "signal": "引擎将一最小溢额按1/4分配八次：扣灵气0，炼体+0，经验+384；同额整投只能1次、+48。整额投入1/79亦无炼体进度。",
+      "fix": "先量化真实消耗与可累计的炼体余量，再按新增进度发经验；测试0、1、79、80与近浮点边界。",
+      "evidence": [
+        "docs/design/14g4/w1-b/summary.json#/controls/minuteOverflow",
+        "docs/design/14g4/w1-e/summary.json#/meridian/temper",
+        "src/engine/progressionEngine.ts"
+      ],
+      "status": "命中"
+    },
+    {
+      "id": "B05",
+      "severity": "P1",
+      "category": "误购",
+      "title": "满阶护道人仍可用碎玉换本体",
+      "verdict": "确定性净亏；旧宝池与护道人不是同一种碎货。",
+      "signal": "满大能付60返30，满尊者付90返30；反例：另一钱包的12枚天机碎片换满星满淬旧功法被拒。",
+      "fix": "付款与按钮共用可成长性判断；满额改为提示，不新增第四种兑换币。",
+      "evidence": [
+        "docs/design/14g4/w2-b/summary.json#/wallets/twoShardSystems",
+        "docs/design/14g4/w1-a/friction-summary.json#/fullExchangeNet"
+      ],
+      "status": "命中"
+    },
+    {
+      "id": "B06",
+      "severity": "P1",
+      "category": "误购",
+      "title": "第二把铜钥不入袋，却照价收料",
+      "verdict": "不是绝对无效果：第二次仍累加一份合成实证。",
+      "signal": "第二次扣7000石/6古宝碎片，新增钥匙0，合成实证+1；第三次（限额）拒绝。",
+      "fix": "唯一物已持有时不结算造物；若需要复练，只用另行标价的便宜练法，先说清得失。",
+      "evidence": [
+        "docs/design/14g4/w2-b/summary.json#/inventory/vaultKey",
+        "src/engine/curioEngine.ts",
+        "src/data/curios.ts"
+      ],
+      "status": "命中"
+    },
+    {
+      "id": "B07",
+      "severity": "P1",
+      "category": "误购",
+      "title": "双服同一战丹，入口多扣一份",
+      "verdict": "稳定的纯损失；不是药效叠加。",
+      "signal": "槽一/槽二实耗1/2，结算效果完全相同。",
+      "fix": "备战时屏蔽同效重复槽；如未来真能叠，先显示可核的增量再扣第二粒。",
+      "evidence": [
+        "docs/design/14g4/w1-c/ledger.json#/alchemy/duplicateSlot"
+      ],
+      "status": "命中"
+    },
+    {
+      "id": "B08",
+      "severity": "P1",
+      "category": "误购",
+      "title": "换客卿不等于满培养试阵",
+      "verdict": "有明确短期用途，不是白送常驻或满配；同客重复消费无新增价值。",
+      "signal": "每雇3600石，实战阶/蛊/窍/铭为4/20/0/0；普通换队花0。",
+      "fix": "客卿写明限场与四项实装；已雇不二收，另设不落档等养成试阵，不给第二套资产。",
+      "evidence": [
+        "docs/design/14g4/w1-a/friction-summary.json#/switch",
+        "src/engine/starGuardians/engine.ts"
+      ],
+      "status": "命中"
+    },
+    {
+      "id": "B09",
+      "severity": "P1",
+      "category": "误购",
+      "title": "锁词更贵，追指定新词却可能更慢",
+      "verdict": "不是锁定必败：守旧词有真实价值；不该暗示锁定提高追词概率。",
+      "signal": "无额外增益、每臂一万：不锁/锁词 P50 23/41；P99 147/265。弃新保旧仍付3190石、370神识、洗练石×1。",
+      "fix": "显示可变词位数、此次消耗与保留旧词的后果；取消报价不扣，实际炼过不退款。",
+      "evidence": [
+        "docs/design/14g4/w1-f-evidence.json#/random/reforgeTries",
+        "docs/design/14g4/w1-f-evidence.json#/random/declinedWash"
+      ],
+      "status": "命中"
+    },
+    {
+      "id": "B10",
+      "severity": "P2",
+      "category": "误购",
+      "title": "鬼市盲买的货架参考价，不能当卖出价",
+      "verdict": "负平均的是货架价差，并非可兑现损失、真实偏好或全市场负收益。",
+      "signal": "无辨识、固定第一摊的一万个时段：参考价减实付均值-96.4345石，中位-536，最差1%均值-1551.39；同摊二次买拒绝。",
+      "fix": "保住辨真、议价与香火分歧；去掉可套利式账面收益误导，只给用途、风险、退席。",
+      "evidence": [
+        "docs/design/14g4/w1-d/summary.json#/market/ghost"
+      ],
+      "status": "命中"
+    },
+    {
+      "id": "B11",
+      "severity": "P1",
+      "category": "库存",
+      "title": "十五位全满，魂晶仍能买无处使用的材料",
+      "verdict": "局部死库存；魂晶自身仍能买请星令等，并非整币报废。",
+      "signal": "全员满蛊满窍时可用8/12魂晶换60凡精/30窍材；真实可消费角色0/0人。",
+      "fix": "无任何接收者时不许误兑；可提供自愿、单向、低价回收多余材料，不新设万能兑回边。",
+      "evidence": [
+        "docs/design/14g4/w2-b/summary.json#/wallets/saturated",
+        "src/engine/worldBossMetaEngine.ts",
+        "src/engine/starGuardians/engine.ts"
+      ],
+      "status": "命中"
+    },
+    {
+      "id": "B12",
+      "severity": "P2",
+      "category": "库存",
+      "title": "三处无底池：越有钱，下一步越不值得",
+      "verdict": "是边际衰减与机会成本，不是字面等级封顶。",
+      "signal": "R9第480关这套收入：地脉/剑阁/星尘下一级战力增益首低于0.1%分别在50/49/20级；下一级价超其24h来源在47/2/5级。",
+      "fix": "标示大致还需多久和实际增益；留一次性纪念目标，不靠指数涨价塞住旧币。",
+      "evidence": [
+        "docs/design/14g4/w1-d/summary.json#/market/sinks"
+      ],
+      "status": "命中"
+    },
+    {
+      "id": "B13",
+      "severity": "P2",
+      "category": "库存",
+      "title": "香火满了，后六脉不能继续算作被动扩产",
+      "verdict": "无待办时的库存/焦虑风险；首占还有有限价值。",
+      "signal": "10/16脉同为8463.6香火/时，36000封顶，空仓约4.2535小时装满。",
+      "fix": "按可用额度列真实入袋；溢出的选择性装饰或门派纪念须不转为破境刚需。",
+      "evidence": [
+        "docs/design/14g4/w1-e/summary.json#/sect/veinSlates",
+        "docs/design/14g4/w1-e/summary.json#/sect/firstCanReplayForMoney"
+      ],
+      "status": "命中"
+    },
+    {
+      "id": "B14",
+      "severity": "P1",
+      "category": "负担",
+      "title": "青瓶和外门收入惩罚正常的在线/离线选择",
+      "verdict": "两条不同的真实路径：青瓶离线炉损效果，外门则是前台细切漏生产。",
+      "signal": "五星青瓶完整库存为{\"qi_gathering_pill_fine\":2}，离线实收{\"qi_gathering_pill\":1}；宗门同300秒，前台0.1秒细切收参0，离线收1。",
+      "fix": "在线/离线共用同份产出参数与整数余量，结算后再记回流；不能拿面板倍率顶替最终入袋。",
+      "evidence": [
+        "docs/design/14g4/w1-c/ledger.json#/bottle",
+        "docs/design/14g4/w1-e/summary.json#/sect/liveClock",
+        "docs/design/14g4/w1-e/summary.json#/sect/jobs"
+      ],
+      "status": "命中"
+    },
+    {
+      "id": "B15",
+      "severity": "P1",
+      "category": "负担",
+      "title": "七道若全列每日课，慢道将被做成第二份工",
+      "verdict": "固定参与预算下的结构性风险，非玩家留存结论；此处不混入另七个专精情景。",
+      "signal": "同一日历每日15分钟均衡分配，自然T7从32天到1803天；商道走自然/合并最短为1803/1449天。",
+      "fix": "只立一道主修，每道保一项不可替代的实用权益；有重复的无决策领奖入口直接并回本业。",
+      "evidence": [
+        "docs/design/14g4/w1-b/summary.json#/tiers",
+        "docs/design/14g4/w1-b/summary.json#/parameters"
+      ],
+      "status": "命中"
+    },
+    {
+      "id": "B16",
+      "severity": "P2",
+      "category": "套利",
+      "title": "没有发现从炼丹、分解、锁价里凭空取回原料",
+      "verdict": "有限负对照，不能推出全游戏无套利。",
+      "signal": "录内16方、32条用料边、发现有向环0；竹剑铸后拆两档为−12石/−1草→2或4器魄；锁价10000对有10000次拒绝旧票。",
+      "fix": "保持一次性实物、局内银两和外币分账；新增可逆兑换时把手续费、产出上限与整数舍入放入闭环复算。",
+      "evidence": [
+        "docs/design/14g4/w2-b/summary.json#/recipes",
+        "docs/design/14g4/w2-b/summary.json#/inventory/smith",
+        "docs/design/14g4/w2-b/summary.json#/inventory/condense",
+        "docs/design/14g4/w1-d/summary.json#/market/black/0/conditionalPostRefresh"
+      ],
+      "status": "守住"
+    },
+    {
+      "id": "B17",
+      "severity": "P2",
+      "category": "套利",
+      "title": "其他跨世奖励并未一并失守",
+      "verdict": "负对照：图录奖、请星首礼与星尘转道韵不是跨世提款机。",
+      "signal": "图录首次获4果后仍不能重复；已领10请星令次世恢复入口仍不可领；159尘归零换6韵，15尘换0，不能按可逆汇率折回。",
+      "fix": "保留已有历史标志，不为堵商道重奖而重置全游戏履历。",
+      "evidence": [
+        "docs/design/14g4/w2-b/summary.json#/inventory/crossLife"
+      ],
+      "status": "守住"
+    },
+    {
+      "id": "B18",
+      "severity": "P1",
+      "category": "套利",
+      "title": "旧宝池的灵石十连，成了挤过器魄慢产的捷径",
+      "verdict": "单向超低价增发，不是闭环赚石；须有可抽市场与已有五星图鉴，物种炼魄的可用性还受逐件实物册约束。",
+      "signal": "3000石后期/终局约0.987/0.357秒收入；后期满星十连器魄 P50 68、P90 132，8小时塔产参考37。同种实付3000→36魄和12片→兑换一件原来没有的神话，石余0。",
+      "fix": "保住已有珍物与兑换权；不要再把无差别灵石批量抽当常年副产器魄源。以非累计奖励的石付试抽或收束满星转魄为候选，需与一次首通、八小时守塔同口径并排验证。",
+      "evidence": [
+        "docs/design/14g4/w2-b/stone-pool.json#/arms",
+        "docs/design/14g4/w2-b/stone-pool.json#/controls/reopen",
+        "docs/design/14g4/w2-a/matrix.json#/rows",
+        "src/engine/gachaEngine.ts",
+        "src/engine/natalCraft/growth/legacyRules.ts"
+      ],
+      "status": "命中"
+    }
+  ],
+  "tails": {
+    "ghost": {
+      "metric": "固定首摊货架参考价−实付；不是兑现价",
+      "n": 10000,
+      "min": -1580,
+      "p01": -1531,
+      "p10": -1270,
+      "p25": -815,
+      "p50": -536,
+      "p75": 144,
+      "p90": 1724,
+      "p99": 5023,
+      "max": 5124,
+      "mean": -96.4345,
+      "variance": 1719806.91011,
+      "lo1Avg": -1551.39,
+      "hi1Avg": 5073.11,
+      "pity": "none; by construction 1 fake, 1 flawed, 1 true or legend among 3 regular stalls per session"
+    },
+    "wash": {
+      "metric": "无额外增益追一类目标新词所需洗次数，最差1%为花费上尾",
+      "unlocked": {
+        "n": 10000,
+        "min": 1,
+        "p01": 1,
+        "p10": 4,
+        "p25": 10,
+        "p50": 23,
+        "p75": 45,
+        "p90": 76,
+        "p99": 147,
+        "max": 321,
+        "mean": 32.7787,
+        "variance": 1031.1273,
+        "worstCost1pctMean": 176.11
+      },
+      "locked": {
+        "n": 10000,
+        "min": 1,
+        "p01": 1,
+        "p10": 7,
+        "p25": 18,
+        "p50": 41,
+        "p75": 81,
+        "p90": 134,
+        "p99": 265,
+        "max": 694,
+        "mean": 58.7184,
+        "variance": 3436.7689,
+        "worstCost1pctMean": 335.86
+      },
+      "pity": "两臂无保底；各10000条独立轨迹"
+    }
+  },
+  "inventory": {
+    "smith": [
+      {
+        "stars": 0,
+        "bonus": 1,
+        "vector": {
+          "stones": -12,
+          "green": -1,
+          "essence": 2
+        },
+        "secondRejected": true
+      },
+      {
+        "stars": 5,
+        "bonus": 2.2,
+        "vector": {
+          "stones": -12,
+          "green": -1,
+          "essence": 4
+        },
+        "secondRejected": true
+      }
+    ],
+    "condense": {
+      "base": -10,
+      "spirit": -15,
+      "combatDose": 1,
+      "secondBlocked": true,
+      "combatDoseRefineryBlocked": true
+    },
+    "vaultKey": [
+      {
+        "n": 1,
+        "ok": true,
+        "stone": -7000,
+        "fragments": -6,
+        "newKeys": 1,
+        "evidence": 1
+      },
+      {
+        "n": 2,
+        "ok": true,
+        "stone": -7000,
+        "fragments": -6,
+        "newKeys": 0,
+        "evidence": 1
+      },
+      {
+        "n": 3,
+        "ok": false,
+        "stone": 0,
+        "fragments": 0,
+        "newKeys": 0,
+        "evidence": 0
+      }
+    ],
+    "crossLife": {
+      "life": 1,
+      "stayClaimed": true,
+      "starGiftRepeatedAfterMarketReopen": false,
+      "codexFirstPaid": 4,
+      "dustBefore": 159,
+      "dustAfter": 0,
+      "essenceMinted": 6,
+      "lowDustEssence": 0
+    }
+  },
+  "wallets": {
+    "engrave": {
+      "reusableStock": {
+        "cyan": 1125,
+        "violet": 1410
+      },
+      "rows": [
+        {
+          "ok": true,
+          "stone": -500,
+          "identicalMaterials": true,
+          "identicalItem": true,
+          "xp": 720
+        },
+        {
+          "ok": true,
+          "stone": -500,
+          "identicalMaterials": true,
+          "identicalItem": true,
+          "xp": 720
+        },
+        {
+          "ok": false,
+          "stone": 0,
+          "identicalMaterials": true,
+          "identicalItem": true,
+          "xp": 0
+        }
+      ],
+      "ceiling": 90000,
+      "unitStone": 500
+    },
+    "twoShardSystems": {
+      "guardian": [
+        {
+          "id": "long_gong",
+          "accepted": true,
+          "ask": 60,
+          "refund": 30,
+          "net": -30
+        },
+        {
+          "id": "xing_su",
+          "accepted": true,
+          "ask": 90,
+          "refund": 30,
+          "net": -60
+        }
+      ],
+      "heaven": {
+        "id": "tech_sword_rain_intent",
+        "price": 12,
+        "capAccepted": false,
+        "missingBought": true
+      }
+    },
+    "saturated": {
+      "maxedGuardians": 15,
+      "boughtButUnusable": {
+        "guMortal": 60,
+        "apertureMat": 30,
+        "guReceivers": 0,
+        "apertureReceivers": 0
+      },
+      "faithCap": 36000,
+      "crystalShop": {
+        "rebirth_seal": {
+          "open": true,
+          "payment": 8
+        },
+        "star_tokens": {
+          "open": true,
+          "payment": 10
+        },
+        "star_jade": {
+          "open": true,
+          "payment": 12
+        },
+        "gu_essence": {
+          "open": true,
+          "payment": 8
+        },
+        "aperture_mat": {
+          "open": true,
+          "payment": 12
+        },
+        "fragment_long_gong": {
+          "open": false,
+          "payment": 0
+        }
+      }
+    }
+  },
+  "recipes": {
+    "productionRecipes": 16,
+    "nodes": 29,
+    "materialToProductEdges": 32,
+    "cycles": [],
+    "inputGroups": [
+      {
+        "recipe": "verdant_core",
+        "from": "herb:jade_dew_orchid",
+        "to": "core:alchemy_core"
+      },
+      {
+        "recipe": "verdant_core",
+        "from": "spirit",
+        "to": "core:alchemy_core"
+      },
+      {
+        "recipe": "dawn_core",
+        "from": "herb:ancient_star_lotus",
+        "to": "core:dawn_core"
+      },
+      {
+        "recipe": "dawn_core",
+        "from": "stones",
+        "to": "core:dawn_core"
+      },
+      {
+        "recipe": "cave_core",
+        "from": "blueprint:wind_bell_pavilion",
+        "to": "core:cave_core"
+      },
+      {
+        "recipe": "cave_core",
+        "from": "fragments",
+        "to": "core:cave_core"
+      },
+      {
+        "recipe": "dual_core",
+        "from": "fragments",
+        "to": "core:dual_core"
+      },
+      {
+        "recipe": "dual_core",
+        "from": "spirit",
+        "to": "core:dual_core"
+      },
+      {
+        "recipe": "set_core",
+        "from": "tokens",
+        "to": "core:set_core"
+      },
+      {
+        "recipe": "set_core",
+        "from": "star-shards",
+        "to": "core:set_core"
+      },
+      {
+        "recipe": "curio_core",
+        "from": "herb:star_purple_lingzhi",
+        "to": "core:curio_core"
+      },
+      {
+        "recipe": "curio_core",
+        "from": "spirit",
+        "to": "core:curio_core"
+      },
+      {
+        "recipe": "sword_robe",
+        "from": "fragments",
+        "to": "relic:relic_qingming_robe"
+      },
+      {
+        "recipe": "sword_robe",
+        "from": "stones",
+        "to": "relic:relic_qingming_robe"
+      },
+      {
+        "recipe": "venom_blade",
+        "from": "herb:nether_lotus",
+        "to": "relic:relic_jiuyou_blade"
+      },
+      {
+        "recipe": "venom_blade",
+        "from": "fragments",
+        "to": "relic:relic_jiuyou_blade"
+      },
+      {
+        "recipe": "storm_armor",
+        "from": "tokens",
+        "to": "relic:relic_jiuxiao_armor"
+      },
+      {
+        "recipe": "storm_armor",
+        "from": "stones",
+        "to": "relic:relic_jiuxiao_armor"
+      },
+      {
+        "recipe": "lotus_beads",
+        "from": "herb:ancient_star_lotus",
+        "to": "relic:relic_danhuo_beads"
+      },
+      {
+        "recipe": "lotus_beads",
+        "from": "spirit",
+        "to": "relic:relic_danhuo_beads"
+      },
+      {
+        "recipe": "vault_key",
+        "from": "stones",
+        "to": "curio:old_vault_key"
+      },
+      {
+        "recipe": "vault_key",
+        "from": "fragments",
+        "to": "curio:old_vault_key"
+      },
+      {
+        "recipe": "old_bell",
+        "from": "fragments",
+        "to": "curio:distant_bell"
+      },
+      {
+        "recipe": "old_bell",
+        "from": "blueprint:soul_stele",
+        "to": "curio:distant_bell"
+      },
+      {
+        "recipe": "rare_reforge",
+        "from": "herb:crimson_ginseng",
+        "to": "reforge"
+      },
+      {
+        "recipe": "rare_reforge",
+        "from": "stones",
+        "to": "reforge"
+      },
+      {
+        "recipe": "mythic_reforge",
+        "from": "herb:nether_lotus",
+        "to": "reforge"
+      },
+      {
+        "recipe": "mythic_reforge",
+        "from": "tokens",
+        "to": "reforge"
+      },
+      {
+        "recipe": "taiji_plan",
+        "from": "blueprint:taiyin_pool",
+        "to": "blueprint:taiji_pool"
+      },
+      {
+        "recipe": "taiji_plan",
+        "from": "spirit",
+        "to": "blueprint:taiji_pool"
+      },
+      {
+        "recipe": "thunder_plan",
+        "from": "blueprint:thunder_pavilion",
+        "to": "blueprint:thunder_hall"
+      },
+      {
+        "recipe": "thunder_plan",
+        "from": "stones",
+        "to": "blueprint:thunder_hall"
+      }
+    ]
+  },
+  "crossBook": {
+    "firstLife": {
+      "canReincarnate": true,
+      "nights": 1,
+      "actions": 137,
+      "firstRealVictory": {
+        "stones": 500,
+        "essence": 35,
+        "xp": 420,
+        "curios": 1,
+        "weights": 1
+      },
+      "sameLifeSaveReloadRead": {
+        "stones": 0,
+        "essence": 0,
+        "xp": 0,
+        "curios": 0,
+        "weights": 0
+      },
+      "sameLifeLeave": {
+        "stones": 0,
+        "essence": 0,
+        "xp": 0,
+        "curios": 0,
+        "weights": 0
+      },
+      "ids": [
+        "poker_stake_1"
+      ]
+    },
+    "nextLife": {
+      "from": 0,
+      "to": 1,
+      "carryStamps": 1,
+      "afterResetIds": [],
+      "readOnlyDelta": {
+        "stones": 0,
+        "essence": 0,
+        "xp": 0,
+        "curios": 0,
+        "weights": 0
+      },
+      "startThenLeaveNoSecondWin": {
+        "stones": 500,
+        "essence": 35,
+        "xp": 420,
+        "curios": 1,
+        "weights": 1
+      },
+      "afterRepeat": {
+        "stones": 0,
+        "essence": 0,
+        "xp": 0,
+        "curios": 0,
+        "weights": 0
+      },
+      "finalIds": [
+        "poker_stake_1"
+      ],
+      "bookAggregate": {
+        "wins": 1,
+        "stakes": 1,
+        "stamps": 1
+      }
+    }
+  }
+}

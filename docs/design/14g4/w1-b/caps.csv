@@ -1,0 +1,673 @@
+realm,dao,tier,rawOverrideKeyValues,effectiveFields,consumerProbe,sameConsumerAsPreviousTier
+0,alchemy_sage,0,alchemyPillTierLift:0|alchemyDoseCapMult:1,0|1,—,false
+0,alchemy_sage,1,alchemyPillTierLift:0|alchemyDoseCapMult:1.15,0|1.15,—,false
+0,alchemy_sage,2,alchemyPillTierLift:0|alchemyDoseCapMult:1.3,0|1.3,—,false
+0,alchemy_sage,3,alchemyPillTierLift:1|alchemyDoseCapMult:1.55,1|1.55,—,false
+0,alchemy_sage,4,alchemyPillTierLift:1|alchemyDoseCapMult:1.85,1|1.85,—,false
+0,alchemy_sage,5,alchemyPillTierLift:2|alchemyDoseCapMult:2.2,2|2.2,—,false
+0,alchemy_sage,6,alchemyPillTierLift:2|alchemyDoseCapMult:2.6,2|2.6,—,false
+0,alchemy_sage,7,alchemyPillTierLift:3|alchemyDoseCapMult:3,3|3,—,false
+0,market_tycoon,0,marketRealmLift:0,0|0,同境/同解锁/同关位货品 7,false
+0,market_tycoon,1,marketRealmLift:0,0|0,同境/同解锁/同关位货品 7,true
+0,market_tycoon,2,marketRealmLift:0,0|0,同境/同解锁/同关位货品 7,true
+0,market_tycoon,3,marketRealmLift:1,1|1,同境/同解锁/同关位货品 7,true
+0,market_tycoon,4,marketRealmLift:1,1|1,同境/同解锁/同关位货品 9,false
+0,market_tycoon,5,marketRealmLift:1,1|1,同境/同解锁/同关位货品 9,true
+0,market_tycoon,6,marketRealmLift:2,2|2,同境/同解锁/同关位货品 9,true
+0,market_tycoon,7,marketRealmLift:2,2|2,同境/同解锁/同关位货品 9,true
+0,gear_soul,0,swordWeaponLevelLift:0|swordSealDecayRelief:0,80|0,一星可训 20 / 五星可训 80,false
+0,gear_soul,1,swordWeaponLevelLift:5|swordSealDecayRelief:0.12,80|0.12,一星可训 25 / 五星可训 80,false
+0,gear_soul,2,swordWeaponLevelLift:10|swordSealDecayRelief:0.24,80|0.24,一星可训 30 / 五星可训 80,false
+0,gear_soul,3,swordWeaponLevelLift:18|swordSealDecayRelief:0.36,80|0.36,一星可训 38 / 五星可训 80,false
+0,gear_soul,4,swordWeaponLevelLift:28|swordSealDecayRelief:0.5,80|0.5,一星可训 48 / 五星可训 80,false
+0,gear_soul,5,swordWeaponLevelLift:42|swordSealDecayRelief:0.68,80|0.68,一星可训 62 / 五星可训 80,false
+0,gear_soul,6,swordWeaponLevelLift:58|swordSealDecayRelief:0.85,80|0.85,一星可训 78 / 五星可训 80,false
+0,gear_soul,7,swordWeaponLevelLift:80|swordSealDecayRelief:1,90|1,一星可训 90 / 五星可训 90,false
+0,cave_world,0,formationPracticeCapBonus:0,1|0,—,false
+0,cave_world,1,formationPracticeCapBonus:0.15,1.15|0,—,false
+0,cave_world,2,formationPracticeCapBonus:0.3,1.3|0,—,false
+0,cave_world,3,formationPracticeCapBonus:0.52,1.52|0,—,false
+0,cave_world,4,formationPracticeCapBonus:0.8,1.8|0,—,false
+0,cave_world,5,formationPracticeCapBonus:1.15,2.15|0,—,false
+0,cave_world,6,formationPracticeCapBonus:1.55,2.55|0,—,false
+0,cave_world,7,formationPracticeCapBonus:2,3|0,—,false
+0,meridian_innate,0,meridianCapBonus:0,0,—,false
+0,meridian_innate,1,meridianCapBonus:0.15,0.15,—,false
+0,meridian_innate,2,meridianCapBonus:0.3,0.3,—,false
+0,meridian_innate,3,meridianCapBonus:0.48,0.48,—,false
+0,meridian_innate,4,meridianCapBonus:0.68,0.68,—,false
+0,meridian_innate,5,meridianCapBonus:0.88,0.88,—,false
+0,meridian_innate,6,meridianCapBonus:1.05,1.05,—,false
+0,meridian_innate,7,meridianCapBonus:1.2,1.2,—,false
+0,talent_sovereign,0,starGuardianRankLift:0|starGuardianPowerCapBonus:0,0|3|0|0|0|0,—,false
+0,talent_sovereign,1,starGuardianRankLift:0|starGuardianPowerCapBonus:0.1,0|3|0|0|0|0.1,—,false
+0,talent_sovereign,2,starGuardianRankLift:1|starGuardianPowerCapBonus:0.2,1|3|0|0|0|0.2,—,false
+0,talent_sovereign,3,starGuardianRankLift:1|starGuardianPowerCapBonus:0.32,1|3|0|0|0|0.32,—,false
+0,talent_sovereign,4,starGuardianRankLift:2|starGuardianPowerCapBonus:0.45,2|3|0|0|0|0.45,—,false
+0,talent_sovereign,5,starGuardianRankLift:3|starGuardianPowerCapBonus:0.62,3|3|0|0|0|0.62,—,false
+0,talent_sovereign,6,starGuardianRankLift:4|starGuardianPowerCapBonus:0.8,4|4|0|0|0|0.8,—,false
+0,talent_sovereign,7,starGuardianRankLift:5|starGuardianPowerCapBonus:1,5|4|0|0|0|1,—,false
+0,sect_court,0,sectSlotLift:0,0,分身 0 / 内门 6,false
+0,sect_court,1,sectSlotLift:0,0,分身 0 / 内门 6,true
+0,sect_court,2,sectSlotLift:0,0,分身 0 / 内门 6,true
+0,sect_court,3,sectSlotLift:1,1,分身 0 / 内门 7,false
+0,sect_court,4,sectSlotLift:1,1,分身 0 / 内门 8,false
+0,sect_court,5,sectSlotLift:1,1,分身 0 / 内门 9,false
+0,sect_court,6,sectSlotLift:2,2,分身 0 / 内门 10,false
+0,sect_court,7,sectSlotLift:2,2,分身 0 / 内门 10,true
+1,alchemy_sage,0,alchemyPillTierLift:0|alchemyDoseCapMult:1,0|1,—,false
+1,alchemy_sage,1,alchemyPillTierLift:0|alchemyDoseCapMult:1.15,0|1.15,—,false
+1,alchemy_sage,2,alchemyPillTierLift:0|alchemyDoseCapMult:1.3,0|1.3,—,false
+1,alchemy_sage,3,alchemyPillTierLift:1|alchemyDoseCapMult:1.55,1|1.55,—,false
+1,alchemy_sage,4,alchemyPillTierLift:1|alchemyDoseCapMult:1.85,1|1.85,—,false
+1,alchemy_sage,5,alchemyPillTierLift:2|alchemyDoseCapMult:2.2,2|2.2,—,false
+1,alchemy_sage,6,alchemyPillTierLift:2|alchemyDoseCapMult:2.6,2|2.6,—,false
+1,alchemy_sage,7,alchemyPillTierLift:3|alchemyDoseCapMult:3,3|3,—,false
+1,market_tycoon,0,marketRealmLift:0,0|1,同境/同解锁/同关位货品 8,false
+1,market_tycoon,1,marketRealmLift:0,0|1,同境/同解锁/同关位货品 8,true
+1,market_tycoon,2,marketRealmLift:0,0|1,同境/同解锁/同关位货品 8,true
+1,market_tycoon,3,marketRealmLift:1,1|2,同境/同解锁/同关位货品 8,true
+1,market_tycoon,4,marketRealmLift:1,1|2,同境/同解锁/同关位货品 10,false
+1,market_tycoon,5,marketRealmLift:1,1|2,同境/同解锁/同关位货品 10,true
+1,market_tycoon,6,marketRealmLift:2,2|3,同境/同解锁/同关位货品 10,true
+1,market_tycoon,7,marketRealmLift:2,2|3,同境/同解锁/同关位货品 10,true
+1,gear_soul,0,swordWeaponLevelLift:0|swordSealDecayRelief:0,80|0,一星可训 20 / 五星可训 80,false
+1,gear_soul,1,swordWeaponLevelLift:5|swordSealDecayRelief:0.12,80|0.12,一星可训 25 / 五星可训 80,false
+1,gear_soul,2,swordWeaponLevelLift:10|swordSealDecayRelief:0.24,80|0.24,一星可训 30 / 五星可训 80,false
+1,gear_soul,3,swordWeaponLevelLift:18|swordSealDecayRelief:0.36,80|0.36,一星可训 38 / 五星可训 80,false
+1,gear_soul,4,swordWeaponLevelLift:28|swordSealDecayRelief:0.5,80|0.5,一星可训 48 / 五星可训 80,false
+1,gear_soul,5,swordWeaponLevelLift:42|swordSealDecayRelief:0.68,80|0.68,一星可训 62 / 五星可训 80,false
+1,gear_soul,6,swordWeaponLevelLift:58|swordSealDecayRelief:0.85,80|0.85,一星可训 78 / 五星可训 80,false
+1,gear_soul,7,swordWeaponLevelLift:80|swordSealDecayRelief:1,100|1,一星可训 100 / 五星可训 100,false
+1,cave_world,0,formationPracticeCapBonus:0,1|0,—,false
+1,cave_world,1,formationPracticeCapBonus:0.15,1.15|0,—,false
+1,cave_world,2,formationPracticeCapBonus:0.3,1.3|0,—,false
+1,cave_world,3,formationPracticeCapBonus:0.52,1.52|0,—,false
+1,cave_world,4,formationPracticeCapBonus:0.8,1.8|0,—,false
+1,cave_world,5,formationPracticeCapBonus:1.15,2.15|0,—,false
+1,cave_world,6,formationPracticeCapBonus:1.55,2.55|0,—,false
+1,cave_world,7,formationPracticeCapBonus:2,3|0,—,false
+1,meridian_innate,0,meridianCapBonus:0,0,—,false
+1,meridian_innate,1,meridianCapBonus:0.15,0.15,—,false
+1,meridian_innate,2,meridianCapBonus:0.3,0.3,—,false
+1,meridian_innate,3,meridianCapBonus:0.48,0.48,—,false
+1,meridian_innate,4,meridianCapBonus:0.68,0.68,—,false
+1,meridian_innate,5,meridianCapBonus:0.88,0.88,—,false
+1,meridian_innate,6,meridianCapBonus:1.05,1.05,—,false
+1,meridian_innate,7,meridianCapBonus:1.2,1.2,—,false
+1,talent_sovereign,0,starGuardianRankLift:0|starGuardianPowerCapBonus:0,1|3|0|0|0|0,—,false
+1,talent_sovereign,1,starGuardianRankLift:0|starGuardianPowerCapBonus:0.1,1|3|0|0|0|0.1,—,false
+1,talent_sovereign,2,starGuardianRankLift:1|starGuardianPowerCapBonus:0.2,2|3|0|0|0|0.2,—,false
+1,talent_sovereign,3,starGuardianRankLift:1|starGuardianPowerCapBonus:0.32,2|3|0|0|0|0.32,—,false
+1,talent_sovereign,4,starGuardianRankLift:2|starGuardianPowerCapBonus:0.45,3|3|0|0|0|0.45,—,false
+1,talent_sovereign,5,starGuardianRankLift:3|starGuardianPowerCapBonus:0.62,4|3|0|0|0|0.62,—,false
+1,talent_sovereign,6,starGuardianRankLift:4|starGuardianPowerCapBonus:0.8,5|4|0|0|0|0.8,—,false
+1,talent_sovereign,7,starGuardianRankLift:5|starGuardianPowerCapBonus:1,6|4|0|0|0|1,—,false
+1,sect_court,0,sectSlotLift:0,0,分身 0 / 内门 6,false
+1,sect_court,1,sectSlotLift:0,0,分身 0 / 内门 6,true
+1,sect_court,2,sectSlotLift:0,0,分身 0 / 内门 6,true
+1,sect_court,3,sectSlotLift:1,1,分身 0 / 内门 7,false
+1,sect_court,4,sectSlotLift:1,1,分身 0 / 内门 8,false
+1,sect_court,5,sectSlotLift:1,1,分身 0 / 内门 9,false
+1,sect_court,6,sectSlotLift:2,2,分身 0 / 内门 10,false
+1,sect_court,7,sectSlotLift:2,2,分身 0 / 内门 10,true
+2,alchemy_sage,0,alchemyPillTierLift:0|alchemyDoseCapMult:1,1|1,—,false
+2,alchemy_sage,1,alchemyPillTierLift:0|alchemyDoseCapMult:1.15,1|1.15,—,false
+2,alchemy_sage,2,alchemyPillTierLift:0|alchemyDoseCapMult:1.3,1|1.3,—,false
+2,alchemy_sage,3,alchemyPillTierLift:1|alchemyDoseCapMult:1.55,2|1.55,—,false
+2,alchemy_sage,4,alchemyPillTierLift:1|alchemyDoseCapMult:1.85,2|1.85,—,false
+2,alchemy_sage,5,alchemyPillTierLift:2|alchemyDoseCapMult:2.2,3|2.2,—,false
+2,alchemy_sage,6,alchemyPillTierLift:2|alchemyDoseCapMult:2.6,3|2.6,—,false
+2,alchemy_sage,7,alchemyPillTierLift:3|alchemyDoseCapMult:3,4|3,—,false
+2,market_tycoon,0,marketRealmLift:0,0|2,同境/同解锁/同关位货品 10,false
+2,market_tycoon,1,marketRealmLift:0,0|2,同境/同解锁/同关位货品 10,true
+2,market_tycoon,2,marketRealmLift:0,0|2,同境/同解锁/同关位货品 10,true
+2,market_tycoon,3,marketRealmLift:1,1|3,同境/同解锁/同关位货品 10,true
+2,market_tycoon,4,marketRealmLift:1,1|3,同境/同解锁/同关位货品 12,false
+2,market_tycoon,5,marketRealmLift:1,1|3,同境/同解锁/同关位货品 12,true
+2,market_tycoon,6,marketRealmLift:2,2|4,同境/同解锁/同关位货品 12,true
+2,market_tycoon,7,marketRealmLift:2,2|4,同境/同解锁/同关位货品 12,true
+2,gear_soul,0,swordWeaponLevelLift:0|swordSealDecayRelief:0,80|0,一星可训 20 / 五星可训 80,false
+2,gear_soul,1,swordWeaponLevelLift:5|swordSealDecayRelief:0.12,80|0.12,一星可训 25 / 五星可训 80,false
+2,gear_soul,2,swordWeaponLevelLift:10|swordSealDecayRelief:0.24,80|0.24,一星可训 30 / 五星可训 80,false
+2,gear_soul,3,swordWeaponLevelLift:18|swordSealDecayRelief:0.36,80|0.36,一星可训 38 / 五星可训 80,false
+2,gear_soul,4,swordWeaponLevelLift:28|swordSealDecayRelief:0.5,80|0.5,一星可训 48 / 五星可训 80,false
+2,gear_soul,5,swordWeaponLevelLift:42|swordSealDecayRelief:0.68,82|0.68,一星可训 62 / 五星可训 82,false
+2,gear_soul,6,swordWeaponLevelLift:58|swordSealDecayRelief:0.85,98|0.85,一星可训 78 / 五星可训 98,false
+2,gear_soul,7,swordWeaponLevelLift:80|swordSealDecayRelief:1,120|1,一星可训 100 / 五星可训 120,false
+2,cave_world,0,formationPracticeCapBonus:0,1.8|5,—,false
+2,cave_world,1,formationPracticeCapBonus:0.15,2.07|5,—,false
+2,cave_world,2,formationPracticeCapBonus:0.3,2.34|5,—,false
+2,cave_world,3,formationPracticeCapBonus:0.52,2.736|5,—,false
+2,cave_world,4,formationPracticeCapBonus:0.8,3.24|6,—,false
+2,cave_world,5,formationPracticeCapBonus:1.15,3.87|6,—,false
+2,cave_world,6,formationPracticeCapBonus:1.55,4.59|6,—,false
+2,cave_world,7,formationPracticeCapBonus:2,5.4|6,—,false
+2,meridian_innate,0,meridianCapBonus:0,0,—,false
+2,meridian_innate,1,meridianCapBonus:0.15,0.15,—,false
+2,meridian_innate,2,meridianCapBonus:0.3,0.3,—,false
+2,meridian_innate,3,meridianCapBonus:0.48,0.48,—,false
+2,meridian_innate,4,meridianCapBonus:0.68,0.68,—,false
+2,meridian_innate,5,meridianCapBonus:0.88,0.88,—,false
+2,meridian_innate,6,meridianCapBonus:1.05,1.05,—,false
+2,meridian_innate,7,meridianCapBonus:1.2,1.2,—,false
+2,talent_sovereign,0,starGuardianRankLift:0|starGuardianPowerCapBonus:0,2|3|0|0|0|0,—,false
+2,talent_sovereign,1,starGuardianRankLift:0|starGuardianPowerCapBonus:0.1,2|3|0|0|0|0.1,—,false
+2,talent_sovereign,2,starGuardianRankLift:1|starGuardianPowerCapBonus:0.2,3|3|0|0|0|0.2,—,false
+2,talent_sovereign,3,starGuardianRankLift:1|starGuardianPowerCapBonus:0.32,3|3|0|0|0|0.32,—,false
+2,talent_sovereign,4,starGuardianRankLift:2|starGuardianPowerCapBonus:0.45,4|3|0|0|0|0.45,—,false
+2,talent_sovereign,5,starGuardianRankLift:3|starGuardianPowerCapBonus:0.62,5|3|0|0|0|0.62,—,false
+2,talent_sovereign,6,starGuardianRankLift:4|starGuardianPowerCapBonus:0.8,6|4|0|0|0|0.8,—,false
+2,talent_sovereign,7,starGuardianRankLift:5|starGuardianPowerCapBonus:1,11|4|30|9|60|1,—,false
+2,sect_court,0,sectSlotLift:0,0,分身 0 / 内门 6,false
+2,sect_court,1,sectSlotLift:0,0,分身 0 / 内门 6,true
+2,sect_court,2,sectSlotLift:0,0,分身 0 / 内门 6,true
+2,sect_court,3,sectSlotLift:1,1,分身 0 / 内门 7,false
+2,sect_court,4,sectSlotLift:1,1,分身 0 / 内门 8,false
+2,sect_court,5,sectSlotLift:1,1,分身 0 / 内门 9,false
+2,sect_court,6,sectSlotLift:2,2,分身 0 / 内门 10,false
+2,sect_court,7,sectSlotLift:2,2,分身 0 / 内门 10,true
+3,alchemy_sage,0,alchemyPillTierLift:0|alchemyDoseCapMult:1,2|1,—,false
+3,alchemy_sage,1,alchemyPillTierLift:0|alchemyDoseCapMult:1.15,2|1.15,—,false
+3,alchemy_sage,2,alchemyPillTierLift:0|alchemyDoseCapMult:1.3,2|1.3,—,false
+3,alchemy_sage,3,alchemyPillTierLift:1|alchemyDoseCapMult:1.55,3|1.55,—,false
+3,alchemy_sage,4,alchemyPillTierLift:1|alchemyDoseCapMult:1.85,3|1.85,—,false
+3,alchemy_sage,5,alchemyPillTierLift:2|alchemyDoseCapMult:2.2,4|2.2,—,false
+3,alchemy_sage,6,alchemyPillTierLift:2|alchemyDoseCapMult:2.6,4|2.6,—,false
+3,alchemy_sage,7,alchemyPillTierLift:3|alchemyDoseCapMult:3,5|3,—,false
+3,market_tycoon,0,marketRealmLift:0,0|3,同境/同解锁/同关位货品 16,false
+3,market_tycoon,1,marketRealmLift:0,0|3,同境/同解锁/同关位货品 46,false
+3,market_tycoon,2,marketRealmLift:0,0|3,同境/同解锁/同关位货品 46,true
+3,market_tycoon,3,marketRealmLift:1,1|4,同境/同解锁/同关位货品 46,true
+3,market_tycoon,4,marketRealmLift:1,1|4,同境/同解锁/同关位货品 48,false
+3,market_tycoon,5,marketRealmLift:1,1|4,同境/同解锁/同关位货品 48,true
+3,market_tycoon,6,marketRealmLift:2,2|5,同境/同解锁/同关位货品 48,true
+3,market_tycoon,7,marketRealmLift:2,2|5,同境/同解锁/同关位货品 48,true
+3,gear_soul,0,swordWeaponLevelLift:0|swordSealDecayRelief:0,80|0,一星可训 20 / 五星可训 80,false
+3,gear_soul,1,swordWeaponLevelLift:5|swordSealDecayRelief:0.12,80|0.12,一星可训 25 / 五星可训 80,false
+3,gear_soul,2,swordWeaponLevelLift:10|swordSealDecayRelief:0.24,80|0.24,一星可训 30 / 五星可训 80,false
+3,gear_soul,3,swordWeaponLevelLift:18|swordSealDecayRelief:0.36,80|0.36,一星可训 38 / 五星可训 80,false
+3,gear_soul,4,swordWeaponLevelLift:28|swordSealDecayRelief:0.5,88|0.5,一星可训 48 / 五星可训 88,false
+3,gear_soul,5,swordWeaponLevelLift:42|swordSealDecayRelief:0.68,102|0.68,一星可训 62 / 五星可训 102,false
+3,gear_soul,6,swordWeaponLevelLift:58|swordSealDecayRelief:0.85,118|0.85,一星可训 78 / 五星可训 118,false
+3,gear_soul,7,swordWeaponLevelLift:80|swordSealDecayRelief:1,140|1,一星可训 100 / 五星可训 140,false
+3,cave_world,0,formationPracticeCapBonus:0,2.5|5,—,false
+3,cave_world,1,formationPracticeCapBonus:0.15,2.875|5,—,false
+3,cave_world,2,formationPracticeCapBonus:0.3,3.25|5,—,false
+3,cave_world,3,formationPracticeCapBonus:0.52,3.8|5,—,false
+3,cave_world,4,formationPracticeCapBonus:0.8,4.5|6,—,false
+3,cave_world,5,formationPracticeCapBonus:1.15,5.375|6,—,false
+3,cave_world,6,formationPracticeCapBonus:1.55,6.375|6,—,false
+3,cave_world,7,formationPracticeCapBonus:2,7.5|6,—,false
+3,meridian_innate,0,meridianCapBonus:0,0,—,false
+3,meridian_innate,1,meridianCapBonus:0.15,0.15,—,false
+3,meridian_innate,2,meridianCapBonus:0.3,0.3,—,false
+3,meridian_innate,3,meridianCapBonus:0.48,0.48,—,false
+3,meridian_innate,4,meridianCapBonus:0.68,0.68,—,false
+3,meridian_innate,5,meridianCapBonus:0.88,0.88,—,false
+3,meridian_innate,6,meridianCapBonus:1.05,1.05,—,false
+3,meridian_innate,7,meridianCapBonus:1.2,1.2,—,false
+3,talent_sovereign,0,starGuardianRankLift:0|starGuardianPowerCapBonus:0,3|3|0|0|0|0,—,false
+3,talent_sovereign,1,starGuardianRankLift:0|starGuardianPowerCapBonus:0.1,3|3|0|0|0|0.1,—,false
+3,talent_sovereign,2,starGuardianRankLift:1|starGuardianPowerCapBonus:0.2,4|3|0|0|0|0.2,—,false
+3,talent_sovereign,3,starGuardianRankLift:1|starGuardianPowerCapBonus:0.32,4|3|0|0|0|0.32,—,false
+3,talent_sovereign,4,starGuardianRankLift:2|starGuardianPowerCapBonus:0.45,5|3|20|0|0|0.45,—,false
+3,talent_sovereign,5,starGuardianRankLift:3|starGuardianPowerCapBonus:0.62,6|3|20|0|0|0.62,—,false
+3,talent_sovereign,6,starGuardianRankLift:4|starGuardianPowerCapBonus:0.8,7|4|20|0|0|0.8,—,false
+3,talent_sovereign,7,starGuardianRankLift:5|starGuardianPowerCapBonus:1,11|4|30|9|60|1,—,false
+3,sect_court,0,sectSlotLift:0,0,分身 0 / 内门 6,false
+3,sect_court,1,sectSlotLift:0,0,分身 0 / 内门 6,true
+3,sect_court,2,sectSlotLift:0,0,分身 0 / 内门 6,true
+3,sect_court,3,sectSlotLift:1,1,分身 0 / 内门 7,false
+3,sect_court,4,sectSlotLift:1,1,分身 0 / 内门 8,false
+3,sect_court,5,sectSlotLift:1,1,分身 0 / 内门 9,false
+3,sect_court,6,sectSlotLift:2,2,分身 0 / 内门 10,false
+3,sect_court,7,sectSlotLift:2,2,分身 0 / 内门 10,true
+4,alchemy_sage,0,alchemyPillTierLift:0|alchemyDoseCapMult:1,3|1,—,false
+4,alchemy_sage,1,alchemyPillTierLift:0|alchemyDoseCapMult:1.15,3|1.15,—,false
+4,alchemy_sage,2,alchemyPillTierLift:0|alchemyDoseCapMult:1.3,3|1.3,—,false
+4,alchemy_sage,3,alchemyPillTierLift:1|alchemyDoseCapMult:1.55,4|1.55,—,false
+4,alchemy_sage,4,alchemyPillTierLift:1|alchemyDoseCapMult:1.85,4|1.85,—,false
+4,alchemy_sage,5,alchemyPillTierLift:2|alchemyDoseCapMult:2.2,5|2.2,—,false
+4,alchemy_sage,6,alchemyPillTierLift:2|alchemyDoseCapMult:2.6,5|2.6,—,false
+4,alchemy_sage,7,alchemyPillTierLift:3|alchemyDoseCapMult:3,6|3,—,false
+4,market_tycoon,0,marketRealmLift:0,0|4,同境/同解锁/同关位货品 19,false
+4,market_tycoon,1,marketRealmLift:0,0|4,同境/同解锁/同关位货品 49,false
+4,market_tycoon,2,marketRealmLift:0,0|4,同境/同解锁/同关位货品 49,true
+4,market_tycoon,3,marketRealmLift:1,1|5,同境/同解锁/同关位货品 49,true
+4,market_tycoon,4,marketRealmLift:1,1|5,同境/同解锁/同关位货品 51,false
+4,market_tycoon,5,marketRealmLift:1,1|5,同境/同解锁/同关位货品 51,true
+4,market_tycoon,6,marketRealmLift:2,2|6,同境/同解锁/同关位货品 51,true
+4,market_tycoon,7,marketRealmLift:2,2|6,同境/同解锁/同关位货品 51,true
+4,gear_soul,0,swordWeaponLevelLift:0|swordSealDecayRelief:0,100|0,一星可训 20 / 五星可训 100,false
+4,gear_soul,1,swordWeaponLevelLift:5|swordSealDecayRelief:0.12,105|0.12,一星可训 25 / 五星可训 105,false
+4,gear_soul,2,swordWeaponLevelLift:10|swordSealDecayRelief:0.24,110|0.24,一星可训 30 / 五星可训 110,false
+4,gear_soul,3,swordWeaponLevelLift:18|swordSealDecayRelief:0.36,118|0.36,一星可训 38 / 五星可训 118,false
+4,gear_soul,4,swordWeaponLevelLift:28|swordSealDecayRelief:0.5,128|0.5,一星可训 48 / 五星可训 128,false
+4,gear_soul,5,swordWeaponLevelLift:42|swordSealDecayRelief:0.68,142|0.68,一星可训 62 / 五星可训 142,false
+4,gear_soul,6,swordWeaponLevelLift:58|swordSealDecayRelief:0.85,158|0.85,一星可训 78 / 五星可训 158,false
+4,gear_soul,7,swordWeaponLevelLift:80|swordSealDecayRelief:1,180|1,一星可训 100 / 五星可训 180,false
+4,cave_world,0,formationPracticeCapBonus:0,3.8|5,—,false
+4,cave_world,1,formationPracticeCapBonus:0.15,4.37|5,—,false
+4,cave_world,2,formationPracticeCapBonus:0.3,4.94|5,—,false
+4,cave_world,3,formationPracticeCapBonus:0.52,5.776|5,—,false
+4,cave_world,4,formationPracticeCapBonus:0.8,6.84|6,—,false
+4,cave_world,5,formationPracticeCapBonus:1.15,8.17|6,—,false
+4,cave_world,6,formationPracticeCapBonus:1.55,9.69|6,—,false
+4,cave_world,7,formationPracticeCapBonus:2,11.4|6,—,false
+4,meridian_innate,0,meridianCapBonus:0,0,—,false
+4,meridian_innate,1,meridianCapBonus:0.15,0.15,—,false
+4,meridian_innate,2,meridianCapBonus:0.3,0.3,—,false
+4,meridian_innate,3,meridianCapBonus:0.48,0.48,—,false
+4,meridian_innate,4,meridianCapBonus:0.68,0.68,—,false
+4,meridian_innate,5,meridianCapBonus:0.88,0.88,—,false
+4,meridian_innate,6,meridianCapBonus:1.05,1.05,—,false
+4,meridian_innate,7,meridianCapBonus:1.2,1.2,—,false
+4,talent_sovereign,0,starGuardianRankLift:0|starGuardianPowerCapBonus:0,5|3|20|0|0|0,—,false
+4,talent_sovereign,1,starGuardianRankLift:0|starGuardianPowerCapBonus:0.1,5|3|20|0|0|0.1,—,false
+4,talent_sovereign,2,starGuardianRankLift:1|starGuardianPowerCapBonus:0.2,6|3|20|0|0|0.2,—,false
+4,talent_sovereign,3,starGuardianRankLift:1|starGuardianPowerCapBonus:0.32,6|3|20|0|0|0.32,—,false
+4,talent_sovereign,4,starGuardianRankLift:2|starGuardianPowerCapBonus:0.45,7|3|20|0|0|0.45,—,false
+4,talent_sovereign,5,starGuardianRankLift:3|starGuardianPowerCapBonus:0.62,8|3|20|0|0|0.62,—,false
+4,talent_sovereign,6,starGuardianRankLift:4|starGuardianPowerCapBonus:0.8,9|4|20|9|0|0.8,—,false
+4,talent_sovereign,7,starGuardianRankLift:5|starGuardianPowerCapBonus:1,11|4|30|9|60|1,—,false
+4,sect_court,0,sectSlotLift:0,0,分身 0 / 内门 6,false
+4,sect_court,1,sectSlotLift:0,0,分身 0 / 内门 6,true
+4,sect_court,2,sectSlotLift:0,0,分身 0 / 内门 6,true
+4,sect_court,3,sectSlotLift:1,1,分身 0 / 内门 7,false
+4,sect_court,4,sectSlotLift:1,1,分身 0 / 内门 8,false
+4,sect_court,5,sectSlotLift:1,1,分身 0 / 内门 9,false
+4,sect_court,6,sectSlotLift:2,2,分身 0 / 内门 10,false
+4,sect_court,7,sectSlotLift:2,2,分身 0 / 内门 10,true
+5,alchemy_sage,0,alchemyPillTierLift:0|alchemyDoseCapMult:1,4|1,—,false
+5,alchemy_sage,1,alchemyPillTierLift:0|alchemyDoseCapMult:1.15,4|1.15,—,false
+5,alchemy_sage,2,alchemyPillTierLift:0|alchemyDoseCapMult:1.3,4|1.3,—,false
+5,alchemy_sage,3,alchemyPillTierLift:1|alchemyDoseCapMult:1.55,5|1.55,—,false
+5,alchemy_sage,4,alchemyPillTierLift:1|alchemyDoseCapMult:1.85,5|1.85,—,false
+5,alchemy_sage,5,alchemyPillTierLift:2|alchemyDoseCapMult:2.2,6|2.2,—,false
+5,alchemy_sage,6,alchemyPillTierLift:2|alchemyDoseCapMult:2.6,6|2.6,—,false
+5,alchemy_sage,7,alchemyPillTierLift:3|alchemyDoseCapMult:3,7|3,—,false
+5,market_tycoon,0,marketRealmLift:0,0|5,同境/同解锁/同关位货品 21,false
+5,market_tycoon,1,marketRealmLift:0,0|5,同境/同解锁/同关位货品 51,false
+5,market_tycoon,2,marketRealmLift:0,0|5,同境/同解锁/同关位货品 51,true
+5,market_tycoon,3,marketRealmLift:1,1|6,同境/同解锁/同关位货品 51,true
+5,market_tycoon,4,marketRealmLift:1,1|6,同境/同解锁/同关位货品 53,false
+5,market_tycoon,5,marketRealmLift:1,1|6,同境/同解锁/同关位货品 53,true
+5,market_tycoon,6,marketRealmLift:2,2|7,同境/同解锁/同关位货品 53,true
+5,market_tycoon,7,marketRealmLift:2,2|7,同境/同解锁/同关位货品 53,true
+5,gear_soul,0,swordWeaponLevelLift:0|swordSealDecayRelief:0,132|0,一星可训 20 / 五星可训 132,false
+5,gear_soul,1,swordWeaponLevelLift:5|swordSealDecayRelief:0.12,137|0.12,一星可训 25 / 五星可训 137,false
+5,gear_soul,2,swordWeaponLevelLift:10|swordSealDecayRelief:0.24,142|0.24,一星可训 30 / 五星可训 142,false
+5,gear_soul,3,swordWeaponLevelLift:18|swordSealDecayRelief:0.36,150|0.36,一星可训 38 / 五星可训 150,false
+5,gear_soul,4,swordWeaponLevelLift:28|swordSealDecayRelief:0.5,160|0.5,一星可训 48 / 五星可训 160,false
+5,gear_soul,5,swordWeaponLevelLift:42|swordSealDecayRelief:0.68,174|0.68,一星可训 62 / 五星可训 174,false
+5,gear_soul,6,swordWeaponLevelLift:58|swordSealDecayRelief:0.85,190|0.85,一星可训 78 / 五星可训 190,false
+5,gear_soul,7,swordWeaponLevelLift:80|swordSealDecayRelief:1,212|1,一星可训 100 / 五星可训 212,false
+5,cave_world,0,formationPracticeCapBonus:0,5.5|6,—,false
+5,cave_world,1,formationPracticeCapBonus:0.15,6.325|6,—,false
+5,cave_world,2,formationPracticeCapBonus:0.3,7.15|6,—,false
+5,cave_world,3,formationPracticeCapBonus:0.52,8.36|6,—,false
+5,cave_world,4,formationPracticeCapBonus:0.8,9.9|6,—,false
+5,cave_world,5,formationPracticeCapBonus:1.15,11.825|6,—,false
+5,cave_world,6,formationPracticeCapBonus:1.55,14.025|6,—,false
+5,cave_world,7,formationPracticeCapBonus:2,16.5|6,—,false
+5,meridian_innate,0,meridianCapBonus:0,0,—,false
+5,meridian_innate,1,meridianCapBonus:0.15,0.15,—,false
+5,meridian_innate,2,meridianCapBonus:0.3,0.3,—,false
+5,meridian_innate,3,meridianCapBonus:0.48,0.48,—,false
+5,meridian_innate,4,meridianCapBonus:0.68,0.68,—,false
+5,meridian_innate,5,meridianCapBonus:0.88,0.88,—,false
+5,meridian_innate,6,meridianCapBonus:1.05,1.05,—,false
+5,meridian_innate,7,meridianCapBonus:1.2,1.2,—,false
+5,talent_sovereign,0,starGuardianRankLift:0|starGuardianPowerCapBonus:0,6|4|30|9|0|0,—,false
+5,talent_sovereign,1,starGuardianRankLift:0|starGuardianPowerCapBonus:0.1,6|4|30|9|0|0.1,—,false
+5,talent_sovereign,2,starGuardianRankLift:1|starGuardianPowerCapBonus:0.2,7|4|30|9|0|0.2,—,false
+5,talent_sovereign,3,starGuardianRankLift:1|starGuardianPowerCapBonus:0.32,7|4|30|9|0|0.32,—,false
+5,talent_sovereign,4,starGuardianRankLift:2|starGuardianPowerCapBonus:0.45,8|4|30|9|0|0.45,—,false
+5,talent_sovereign,5,starGuardianRankLift:3|starGuardianPowerCapBonus:0.62,9|4|30|9|0|0.62,—,false
+5,talent_sovereign,6,starGuardianRankLift:4|starGuardianPowerCapBonus:0.8,10|4|30|9|0|0.8,—,false
+5,talent_sovereign,7,starGuardianRankLift:5|starGuardianPowerCapBonus:1,11|4|30|9|60|1,—,false
+5,sect_court,0,sectSlotLift:0,0,分身 2 / 内门 6,false
+5,sect_court,1,sectSlotLift:0,0,分身 2 / 内门 6,true
+5,sect_court,2,sectSlotLift:0,0,分身 2 / 内门 6,true
+5,sect_court,3,sectSlotLift:1,1,分身 2 / 内门 7,false
+5,sect_court,4,sectSlotLift:1,1,分身 2 / 内门 8,false
+5,sect_court,5,sectSlotLift:1,1,分身 2 / 内门 9,false
+5,sect_court,6,sectSlotLift:2,2,分身 2 / 内门 10,false
+5,sect_court,7,sectSlotLift:2,2,分身 2 / 内门 10,true
+6,alchemy_sage,0,alchemyPillTierLift:0|alchemyDoseCapMult:1,5|1,—,false
+6,alchemy_sage,1,alchemyPillTierLift:0|alchemyDoseCapMult:1.15,5|1.15,—,false
+6,alchemy_sage,2,alchemyPillTierLift:0|alchemyDoseCapMult:1.3,5|1.3,—,false
+6,alchemy_sage,3,alchemyPillTierLift:1|alchemyDoseCapMult:1.55,6|1.55,—,false
+6,alchemy_sage,4,alchemyPillTierLift:1|alchemyDoseCapMult:1.85,6|1.85,—,false
+6,alchemy_sage,5,alchemyPillTierLift:2|alchemyDoseCapMult:2.2,7|2.2,—,false
+6,alchemy_sage,6,alchemyPillTierLift:2|alchemyDoseCapMult:2.6,7|2.6,—,false
+6,alchemy_sage,7,alchemyPillTierLift:3|alchemyDoseCapMult:3,8|3,—,false
+6,market_tycoon,0,marketRealmLift:0,0|6,同境/同解锁/同关位货品 21,false
+6,market_tycoon,1,marketRealmLift:0,0|6,同境/同解锁/同关位货品 51,false
+6,market_tycoon,2,marketRealmLift:0,0|6,同境/同解锁/同关位货品 51,true
+6,market_tycoon,3,marketRealmLift:1,1|7,同境/同解锁/同关位货品 51,true
+6,market_tycoon,4,marketRealmLift:1,1|7,同境/同解锁/同关位货品 53,false
+6,market_tycoon,5,marketRealmLift:1,1|7,同境/同解锁/同关位货品 53,true
+6,market_tycoon,6,marketRealmLift:2,2|8,同境/同解锁/同关位货品 53,true
+6,market_tycoon,7,marketRealmLift:2,2|8,同境/同解锁/同关位货品 53,true
+6,gear_soul,0,swordWeaponLevelLift:0|swordSealDecayRelief:0,148|0,一星可训 20 / 五星可训 148,false
+6,gear_soul,1,swordWeaponLevelLift:5|swordSealDecayRelief:0.12,153|0.12,一星可训 25 / 五星可训 153,false
+6,gear_soul,2,swordWeaponLevelLift:10|swordSealDecayRelief:0.24,158|0.24,一星可训 30 / 五星可训 158,false
+6,gear_soul,3,swordWeaponLevelLift:18|swordSealDecayRelief:0.36,166|0.36,一星可训 38 / 五星可训 166,false
+6,gear_soul,4,swordWeaponLevelLift:28|swordSealDecayRelief:0.5,176|0.5,一星可训 48 / 五星可训 176,false
+6,gear_soul,5,swordWeaponLevelLift:42|swordSealDecayRelief:0.68,190|0.68,一星可训 62 / 五星可训 190,false
+6,gear_soul,6,swordWeaponLevelLift:58|swordSealDecayRelief:0.85,206|0.85,一星可训 78 / 五星可训 206,false
+6,gear_soul,7,swordWeaponLevelLift:80|swordSealDecayRelief:1,228|1,一星可训 100 / 五星可训 228,false
+6,cave_world,0,formationPracticeCapBonus:0,8|6,—,false
+6,cave_world,1,formationPracticeCapBonus:0.15,9.2|6,—,false
+6,cave_world,2,formationPracticeCapBonus:0.3,10.4|6,—,false
+6,cave_world,3,formationPracticeCapBonus:0.52,12.16|6,—,false
+6,cave_world,4,formationPracticeCapBonus:0.8,14.4|6,—,false
+6,cave_world,5,formationPracticeCapBonus:1.15,17.2|6,—,false
+6,cave_world,6,formationPracticeCapBonus:1.55,20.4|6,—,false
+6,cave_world,7,formationPracticeCapBonus:2,24|6,—,false
+6,meridian_innate,0,meridianCapBonus:0,0,—,false
+6,meridian_innate,1,meridianCapBonus:0.15,0.15,—,false
+6,meridian_innate,2,meridianCapBonus:0.3,0.3,—,false
+6,meridian_innate,3,meridianCapBonus:0.48,0.48,—,false
+6,meridian_innate,4,meridianCapBonus:0.68,0.68,—,false
+6,meridian_innate,5,meridianCapBonus:0.88,0.88,—,false
+6,meridian_innate,6,meridianCapBonus:1.05,1.05,—,false
+6,meridian_innate,7,meridianCapBonus:1.2,1.2,—,false
+6,talent_sovereign,0,starGuardianRankLift:0|starGuardianPowerCapBonus:0,8|4|30|9|30|0,—,false
+6,talent_sovereign,1,starGuardianRankLift:0|starGuardianPowerCapBonus:0.1,8|4|30|9|30|0.1,—,false
+6,talent_sovereign,2,starGuardianRankLift:1|starGuardianPowerCapBonus:0.2,9|4|30|9|30|0.2,—,false
+6,talent_sovereign,3,starGuardianRankLift:1|starGuardianPowerCapBonus:0.32,9|4|30|9|30|0.32,—,false
+6,talent_sovereign,4,starGuardianRankLift:2|starGuardianPowerCapBonus:0.45,10|4|30|9|30|0.45,—,false
+6,talent_sovereign,5,starGuardianRankLift:3|starGuardianPowerCapBonus:0.62,11|4|30|9|30|0.62,—,false
+6,talent_sovereign,6,starGuardianRankLift:4|starGuardianPowerCapBonus:0.8,11|4|30|9|30|0.8,—,false
+6,talent_sovereign,7,starGuardianRankLift:5|starGuardianPowerCapBonus:1,11|4|30|9|60|1,—,false
+6,sect_court,0,sectSlotLift:0,0,分身 3 / 内门 6,false
+6,sect_court,1,sectSlotLift:0,0,分身 3 / 内门 6,true
+6,sect_court,2,sectSlotLift:0,0,分身 3 / 内门 6,true
+6,sect_court,3,sectSlotLift:1,1,分身 3 / 内门 7,false
+6,sect_court,4,sectSlotLift:1,1,分身 3 / 内门 8,false
+6,sect_court,5,sectSlotLift:1,1,分身 3 / 内门 9,false
+6,sect_court,6,sectSlotLift:2,2,分身 3 / 内门 10,false
+6,sect_court,7,sectSlotLift:2,2,分身 3 / 内门 10,true
+7,alchemy_sage,0,alchemyPillTierLift:0|alchemyDoseCapMult:1,5|1,—,false
+7,alchemy_sage,1,alchemyPillTierLift:0|alchemyDoseCapMult:1.15,5|1.15,—,false
+7,alchemy_sage,2,alchemyPillTierLift:0|alchemyDoseCapMult:1.3,5|1.3,—,false
+7,alchemy_sage,3,alchemyPillTierLift:1|alchemyDoseCapMult:1.55,6|1.55,—,false
+7,alchemy_sage,4,alchemyPillTierLift:1|alchemyDoseCapMult:1.85,6|1.85,—,false
+7,alchemy_sage,5,alchemyPillTierLift:2|alchemyDoseCapMult:2.2,7|2.2,—,false
+7,alchemy_sage,6,alchemyPillTierLift:2|alchemyDoseCapMult:2.6,7|2.6,—,false
+7,alchemy_sage,7,alchemyPillTierLift:3|alchemyDoseCapMult:3,8|3,—,false
+7,market_tycoon,0,marketRealmLift:0,0|7,同境/同解锁/同关位货品 21,false
+7,market_tycoon,1,marketRealmLift:0,0|7,同境/同解锁/同关位货品 51,false
+7,market_tycoon,2,marketRealmLift:0,0|7,同境/同解锁/同关位货品 51,true
+7,market_tycoon,3,marketRealmLift:1,1|8,同境/同解锁/同关位货品 51,true
+7,market_tycoon,4,marketRealmLift:1,1|8,同境/同解锁/同关位货品 53,false
+7,market_tycoon,5,marketRealmLift:1,1|8,同境/同解锁/同关位货品 53,true
+7,market_tycoon,6,marketRealmLift:2,2|9,同境/同解锁/同关位货品 53,true
+7,market_tycoon,7,marketRealmLift:2,2|9,同境/同解锁/同关位货品 53,true
+7,gear_soul,0,swordWeaponLevelLift:0|swordSealDecayRelief:0,164|0,一星可训 20 / 五星可训 164,false
+7,gear_soul,1,swordWeaponLevelLift:5|swordSealDecayRelief:0.12,169|0.12,一星可训 25 / 五星可训 169,false
+7,gear_soul,2,swordWeaponLevelLift:10|swordSealDecayRelief:0.24,174|0.24,一星可训 30 / 五星可训 174,false
+7,gear_soul,3,swordWeaponLevelLift:18|swordSealDecayRelief:0.36,182|0.36,一星可训 38 / 五星可训 182,false
+7,gear_soul,4,swordWeaponLevelLift:28|swordSealDecayRelief:0.5,192|0.5,一星可训 48 / 五星可训 192,false
+7,gear_soul,5,swordWeaponLevelLift:42|swordSealDecayRelief:0.68,206|0.68,一星可训 62 / 五星可训 206,false
+7,gear_soul,6,swordWeaponLevelLift:58|swordSealDecayRelief:0.85,222|0.85,一星可训 78 / 五星可训 222,false
+7,gear_soul,7,swordWeaponLevelLift:80|swordSealDecayRelief:1,244|1,一星可训 100 / 五星可训 244,false
+7,cave_world,0,formationPracticeCapBonus:0,9.5|6,—,false
+7,cave_world,1,formationPracticeCapBonus:0.15,10.925|6,—,false
+7,cave_world,2,formationPracticeCapBonus:0.3,12.35|6,—,false
+7,cave_world,3,formationPracticeCapBonus:0.52,14.44|6,—,false
+7,cave_world,4,formationPracticeCapBonus:0.8,17.1|6,—,false
+7,cave_world,5,formationPracticeCapBonus:1.15,20.425|6,—,false
+7,cave_world,6,formationPracticeCapBonus:1.55,24.225|6,—,false
+7,cave_world,7,formationPracticeCapBonus:2,28.5|6,—,false
+7,meridian_innate,0,meridianCapBonus:0,0,—,false
+7,meridian_innate,1,meridianCapBonus:0.15,0.15,—,false
+7,meridian_innate,2,meridianCapBonus:0.3,0.3,—,false
+7,meridian_innate,3,meridianCapBonus:0.48,0.48,—,false
+7,meridian_innate,4,meridianCapBonus:0.68,0.68,—,false
+7,meridian_innate,5,meridianCapBonus:0.88,0.88,—,false
+7,meridian_innate,6,meridianCapBonus:1.05,1.05,—,false
+7,meridian_innate,7,meridianCapBonus:1.2,1.2,—,false
+7,talent_sovereign,0,starGuardianRankLift:0|starGuardianPowerCapBonus:0,9|4|30|9|60|0,—,false
+7,talent_sovereign,1,starGuardianRankLift:0|starGuardianPowerCapBonus:0.1,9|4|30|9|60|0.1,—,false
+7,talent_sovereign,2,starGuardianRankLift:1|starGuardianPowerCapBonus:0.2,10|4|30|9|60|0.2,—,false
+7,talent_sovereign,3,starGuardianRankLift:1|starGuardianPowerCapBonus:0.32,10|4|30|9|60|0.32,—,false
+7,talent_sovereign,4,starGuardianRankLift:2|starGuardianPowerCapBonus:0.45,11|4|30|9|60|0.45,—,false
+7,talent_sovereign,5,starGuardianRankLift:3|starGuardianPowerCapBonus:0.62,11|4|30|9|60|0.62,—,false
+7,talent_sovereign,6,starGuardianRankLift:4|starGuardianPowerCapBonus:0.8,11|4|30|9|60|0.8,—,false
+7,talent_sovereign,7,starGuardianRankLift:5|starGuardianPowerCapBonus:1,11|4|30|9|60|1,—,false
+7,sect_court,0,sectSlotLift:0,0,分身 3 / 内门 6,false
+7,sect_court,1,sectSlotLift:0,0,分身 3 / 内门 6,true
+7,sect_court,2,sectSlotLift:0,0,分身 3 / 内门 6,true
+7,sect_court,3,sectSlotLift:1,1,分身 3 / 内门 7,false
+7,sect_court,4,sectSlotLift:1,1,分身 3 / 内门 8,false
+7,sect_court,5,sectSlotLift:1,1,分身 3 / 内门 9,false
+7,sect_court,6,sectSlotLift:2,2,分身 3 / 内门 10,false
+7,sect_court,7,sectSlotLift:2,2,分身 3 / 内门 10,true
+8,alchemy_sage,0,alchemyPillTierLift:0|alchemyDoseCapMult:1,6|1,—,false
+8,alchemy_sage,1,alchemyPillTierLift:0|alchemyDoseCapMult:1.15,6|1.15,—,false
+8,alchemy_sage,2,alchemyPillTierLift:0|alchemyDoseCapMult:1.3,6|1.3,—,false
+8,alchemy_sage,3,alchemyPillTierLift:1|alchemyDoseCapMult:1.55,7|1.55,—,false
+8,alchemy_sage,4,alchemyPillTierLift:1|alchemyDoseCapMult:1.85,7|1.85,—,false
+8,alchemy_sage,5,alchemyPillTierLift:2|alchemyDoseCapMult:2.2,8|2.2,—,false
+8,alchemy_sage,6,alchemyPillTierLift:2|alchemyDoseCapMult:2.6,8|2.6,—,false
+8,alchemy_sage,7,alchemyPillTierLift:3|alchemyDoseCapMult:3,9|3,—,false
+8,market_tycoon,0,marketRealmLift:0,0|8,同境/同解锁/同关位货品 21,false
+8,market_tycoon,1,marketRealmLift:0,0|8,同境/同解锁/同关位货品 51,false
+8,market_tycoon,2,marketRealmLift:0,0|8,同境/同解锁/同关位货品 51,true
+8,market_tycoon,3,marketRealmLift:1,1|9,同境/同解锁/同关位货品 51,true
+8,market_tycoon,4,marketRealmLift:1,1|9,同境/同解锁/同关位货品 53,false
+8,market_tycoon,5,marketRealmLift:1,1|9,同境/同解锁/同关位货品 53,true
+8,market_tycoon,6,marketRealmLift:2,2|10,同境/同解锁/同关位货品 53,true
+8,market_tycoon,7,marketRealmLift:2,2|10,同境/同解锁/同关位货品 53,true
+8,gear_soul,0,swordWeaponLevelLift:0|swordSealDecayRelief:0,180|0,一星可训 20 / 五星可训 180,false
+8,gear_soul,1,swordWeaponLevelLift:5|swordSealDecayRelief:0.12,185|0.12,一星可训 25 / 五星可训 185,false
+8,gear_soul,2,swordWeaponLevelLift:10|swordSealDecayRelief:0.24,190|0.24,一星可训 30 / 五星可训 190,false
+8,gear_soul,3,swordWeaponLevelLift:18|swordSealDecayRelief:0.36,198|0.36,一星可训 38 / 五星可训 198,false
+8,gear_soul,4,swordWeaponLevelLift:28|swordSealDecayRelief:0.5,208|0.5,一星可训 48 / 五星可训 208,false
+8,gear_soul,5,swordWeaponLevelLift:42|swordSealDecayRelief:0.68,222|0.68,一星可训 62 / 五星可训 222,false
+8,gear_soul,6,swordWeaponLevelLift:58|swordSealDecayRelief:0.85,238|0.85,一星可训 78 / 五星可训 238,false
+8,gear_soul,7,swordWeaponLevelLift:80|swordSealDecayRelief:1,260|1,一星可训 100 / 五星可训 260,false
+8,cave_world,0,formationPracticeCapBonus:0,11|6,—,false
+8,cave_world,1,formationPracticeCapBonus:0.15,12.65|6,—,false
+8,cave_world,2,formationPracticeCapBonus:0.3,14.3|6,—,false
+8,cave_world,3,formationPracticeCapBonus:0.52,16.72|6,—,false
+8,cave_world,4,formationPracticeCapBonus:0.8,19.8|6,—,false
+8,cave_world,5,formationPracticeCapBonus:1.15,23.65|6,—,false
+8,cave_world,6,formationPracticeCapBonus:1.55,28.05|6,—,false
+8,cave_world,7,formationPracticeCapBonus:2,33|6,—,false
+8,meridian_innate,0,meridianCapBonus:0,0,—,false
+8,meridian_innate,1,meridianCapBonus:0.15,0.15,—,false
+8,meridian_innate,2,meridianCapBonus:0.3,0.3,—,false
+8,meridian_innate,3,meridianCapBonus:0.48,0.48,—,false
+8,meridian_innate,4,meridianCapBonus:0.68,0.68,—,false
+8,meridian_innate,5,meridianCapBonus:0.88,0.88,—,false
+8,meridian_innate,6,meridianCapBonus:1.05,1.05,—,false
+8,meridian_innate,7,meridianCapBonus:1.2,1.2,—,false
+8,talent_sovereign,0,starGuardianRankLift:0|starGuardianPowerCapBonus:0,10|4|30|9|60|0,—,false
+8,talent_sovereign,1,starGuardianRankLift:0|starGuardianPowerCapBonus:0.1,10|4|30|9|60|0.1,—,false
+8,talent_sovereign,2,starGuardianRankLift:1|starGuardianPowerCapBonus:0.2,11|4|30|9|60|0.2,—,false
+8,talent_sovereign,3,starGuardianRankLift:1|starGuardianPowerCapBonus:0.32,11|4|30|9|60|0.32,—,false
+8,talent_sovereign,4,starGuardianRankLift:2|starGuardianPowerCapBonus:0.45,11|4|30|9|60|0.45,—,false
+8,talent_sovereign,5,starGuardianRankLift:3|starGuardianPowerCapBonus:0.62,11|4|30|9|60|0.62,—,false
+8,talent_sovereign,6,starGuardianRankLift:4|starGuardianPowerCapBonus:0.8,11|4|30|9|60|0.8,—,false
+8,talent_sovereign,7,starGuardianRankLift:5|starGuardianPowerCapBonus:1,11|4|30|9|60|1,—,false
+8,sect_court,0,sectSlotLift:0,0,分身 3 / 内门 6,false
+8,sect_court,1,sectSlotLift:0,0,分身 3 / 内门 6,true
+8,sect_court,2,sectSlotLift:0,0,分身 3 / 内门 6,true
+8,sect_court,3,sectSlotLift:1,1,分身 3 / 内门 7,false
+8,sect_court,4,sectSlotLift:1,1,分身 3 / 内门 8,false
+8,sect_court,5,sectSlotLift:1,1,分身 3 / 内门 9,false
+8,sect_court,6,sectSlotLift:2,2,分身 3 / 内门 10,false
+8,sect_court,7,sectSlotLift:2,2,分身 3 / 内门 10,true
+9,alchemy_sage,0,alchemyPillTierLift:0|alchemyDoseCapMult:1,7|1,—,false
+9,alchemy_sage,1,alchemyPillTierLift:0|alchemyDoseCapMult:1.15,7|1.15,—,false
+9,alchemy_sage,2,alchemyPillTierLift:0|alchemyDoseCapMult:1.3,7|1.3,—,false
+9,alchemy_sage,3,alchemyPillTierLift:1|alchemyDoseCapMult:1.55,8|1.55,—,false
+9,alchemy_sage,4,alchemyPillTierLift:1|alchemyDoseCapMult:1.85,8|1.85,—,false
+9,alchemy_sage,5,alchemyPillTierLift:2|alchemyDoseCapMult:2.2,9|2.2,—,false
+9,alchemy_sage,6,alchemyPillTierLift:2|alchemyDoseCapMult:2.6,9|2.6,—,false
+9,alchemy_sage,7,alchemyPillTierLift:3|alchemyDoseCapMult:3,9|3,—,false
+9,market_tycoon,0,marketRealmLift:0,0|9,同境/同解锁/同关位货品 21,false
+9,market_tycoon,1,marketRealmLift:0,0|9,同境/同解锁/同关位货品 51,false
+9,market_tycoon,2,marketRealmLift:0,0|9,同境/同解锁/同关位货品 51,true
+9,market_tycoon,3,marketRealmLift:1,1|10,同境/同解锁/同关位货品 51,true
+9,market_tycoon,4,marketRealmLift:1,1|10,同境/同解锁/同关位货品 53,false
+9,market_tycoon,5,marketRealmLift:1,1|10,同境/同解锁/同关位货品 53,true
+9,market_tycoon,6,marketRealmLift:2,2|11,同境/同解锁/同关位货品 53,true
+9,market_tycoon,7,marketRealmLift:2,2|11,同境/同解锁/同关位货品 53,true
+9,gear_soul,0,swordWeaponLevelLift:0|swordSealDecayRelief:0,190|0,一星可训 20 / 五星可训 190,false
+9,gear_soul,1,swordWeaponLevelLift:5|swordSealDecayRelief:0.12,195|0.12,一星可训 25 / 五星可训 195,false
+9,gear_soul,2,swordWeaponLevelLift:10|swordSealDecayRelief:0.24,200|0.24,一星可训 30 / 五星可训 200,false
+9,gear_soul,3,swordWeaponLevelLift:18|swordSealDecayRelief:0.36,208|0.36,一星可训 38 / 五星可训 208,false
+9,gear_soul,4,swordWeaponLevelLift:28|swordSealDecayRelief:0.5,218|0.5,一星可训 48 / 五星可训 218,false
+9,gear_soul,5,swordWeaponLevelLift:42|swordSealDecayRelief:0.68,232|0.68,一星可训 62 / 五星可训 232,false
+9,gear_soul,6,swordWeaponLevelLift:58|swordSealDecayRelief:0.85,248|0.85,一星可训 78 / 五星可训 248,false
+9,gear_soul,7,swordWeaponLevelLift:80|swordSealDecayRelief:1,270|1,一星可训 100 / 五星可训 270,false
+9,cave_world,0,formationPracticeCapBonus:0,13.5|6,—,false
+9,cave_world,1,formationPracticeCapBonus:0.15,15.525|6,—,false
+9,cave_world,2,formationPracticeCapBonus:0.3,17.55|6,—,false
+9,cave_world,3,formationPracticeCapBonus:0.52,20.52|6,—,false
+9,cave_world,4,formationPracticeCapBonus:0.8,24.3|6,—,false
+9,cave_world,5,formationPracticeCapBonus:1.15,29.025|6,—,false
+9,cave_world,6,formationPracticeCapBonus:1.55,34.425|6,—,false
+9,cave_world,7,formationPracticeCapBonus:2,40.5|6,—,false
+9,meridian_innate,0,meridianCapBonus:0,0,—,false
+9,meridian_innate,1,meridianCapBonus:0.15,0.15,—,false
+9,meridian_innate,2,meridianCapBonus:0.3,0.3,—,false
+9,meridian_innate,3,meridianCapBonus:0.48,0.48,—,false
+9,meridian_innate,4,meridianCapBonus:0.68,0.68,—,false
+9,meridian_innate,5,meridianCapBonus:0.88,0.88,—,false
+9,meridian_innate,6,meridianCapBonus:1.05,1.05,—,false
+9,meridian_innate,7,meridianCapBonus:1.2,1.2,—,false
+9,talent_sovereign,0,starGuardianRankLift:0|starGuardianPowerCapBonus:0,11|4|30|9|60|0,—,false
+9,talent_sovereign,1,starGuardianRankLift:0|starGuardianPowerCapBonus:0.1,11|4|30|9|60|0.1,—,false
+9,talent_sovereign,2,starGuardianRankLift:1|starGuardianPowerCapBonus:0.2,11|4|30|9|60|0.2,—,false
+9,talent_sovereign,3,starGuardianRankLift:1|starGuardianPowerCapBonus:0.32,11|4|30|9|60|0.32,—,false
+9,talent_sovereign,4,starGuardianRankLift:2|starGuardianPowerCapBonus:0.45,11|4|30|9|60|0.45,—,false
+9,talent_sovereign,5,starGuardianRankLift:3|starGuardianPowerCapBonus:0.62,11|4|30|9|60|0.62,—,false
+9,talent_sovereign,6,starGuardianRankLift:4|starGuardianPowerCapBonus:0.8,11|4|30|9|60|0.8,—,false
+9,talent_sovereign,7,starGuardianRankLift:5|starGuardianPowerCapBonus:1,11|4|30|9|60|1,—,false
+9,sect_court,0,sectSlotLift:0,0,分身 3 / 内门 6,false
+9,sect_court,1,sectSlotLift:0,0,分身 3 / 内门 6,true
+9,sect_court,2,sectSlotLift:0,0,分身 3 / 内门 6,true
+9,sect_court,3,sectSlotLift:1,1,分身 3 / 内门 7,false
+9,sect_court,4,sectSlotLift:1,1,分身 3 / 内门 8,false
+9,sect_court,5,sectSlotLift:1,1,分身 3 / 内门 9,false
+9,sect_court,6,sectSlotLift:2,2,分身 3 / 内门 10,false
+9,sect_court,7,sectSlotLift:2,2,分身 3 / 内门 10,true
+10,alchemy_sage,0,alchemyPillTierLift:0|alchemyDoseCapMult:1,8|1,—,false
+10,alchemy_sage,1,alchemyPillTierLift:0|alchemyDoseCapMult:1.15,8|1.15,—,false
+10,alchemy_sage,2,alchemyPillTierLift:0|alchemyDoseCapMult:1.3,8|1.3,—,false
+10,alchemy_sage,3,alchemyPillTierLift:1|alchemyDoseCapMult:1.55,9|1.55,—,false
+10,alchemy_sage,4,alchemyPillTierLift:1|alchemyDoseCapMult:1.85,9|1.85,—,false
+10,alchemy_sage,5,alchemyPillTierLift:2|alchemyDoseCapMult:2.2,9|2.2,—,false
+10,alchemy_sage,6,alchemyPillTierLift:2|alchemyDoseCapMult:2.6,9|2.6,—,false
+10,alchemy_sage,7,alchemyPillTierLift:3|alchemyDoseCapMult:3,9|3,—,false
+10,market_tycoon,0,marketRealmLift:0,0|10,同境/同解锁/同关位货品 21,false
+10,market_tycoon,1,marketRealmLift:0,0|10,同境/同解锁/同关位货品 51,false
+10,market_tycoon,2,marketRealmLift:0,0|10,同境/同解锁/同关位货品 51,true
+10,market_tycoon,3,marketRealmLift:1,1|11,同境/同解锁/同关位货品 51,true
+10,market_tycoon,4,marketRealmLift:1,1|11,同境/同解锁/同关位货品 53,false
+10,market_tycoon,5,marketRealmLift:1,1|11,同境/同解锁/同关位货品 53,true
+10,market_tycoon,6,marketRealmLift:2,2|11,同境/同解锁/同关位货品 53,true
+10,market_tycoon,7,marketRealmLift:2,2|11,同境/同解锁/同关位货品 53,true
+10,gear_soul,0,swordWeaponLevelLift:0|swordSealDecayRelief:0,200|0,一星可训 20 / 五星可训 200,false
+10,gear_soul,1,swordWeaponLevelLift:5|swordSealDecayRelief:0.12,205|0.12,一星可训 25 / 五星可训 205,false
+10,gear_soul,2,swordWeaponLevelLift:10|swordSealDecayRelief:0.24,210|0.24,一星可训 30 / 五星可训 210,false
+10,gear_soul,3,swordWeaponLevelLift:18|swordSealDecayRelief:0.36,218|0.36,一星可训 38 / 五星可训 218,false
+10,gear_soul,4,swordWeaponLevelLift:28|swordSealDecayRelief:0.5,228|0.5,一星可训 48 / 五星可训 228,false
+10,gear_soul,5,swordWeaponLevelLift:42|swordSealDecayRelief:0.68,242|0.68,一星可训 62 / 五星可训 242,false
+10,gear_soul,6,swordWeaponLevelLift:58|swordSealDecayRelief:0.85,258|0.85,一星可训 78 / 五星可训 258,false
+10,gear_soul,7,swordWeaponLevelLift:80|swordSealDecayRelief:1,280|1,一星可训 100 / 五星可训 280,false
+10,cave_world,0,formationPracticeCapBonus:0,16|6,—,false
+10,cave_world,1,formationPracticeCapBonus:0.15,18.4|6,—,false
+10,cave_world,2,formationPracticeCapBonus:0.3,20.8|6,—,false
+10,cave_world,3,formationPracticeCapBonus:0.52,24.32|6,—,false
+10,cave_world,4,formationPracticeCapBonus:0.8,28.8|6,—,false
+10,cave_world,5,formationPracticeCapBonus:1.15,34.4|6,—,false
+10,cave_world,6,formationPracticeCapBonus:1.55,40.8|6,—,false
+10,cave_world,7,formationPracticeCapBonus:2,48|6,—,false
+10,meridian_innate,0,meridianCapBonus:0,0,—,false
+10,meridian_innate,1,meridianCapBonus:0.15,0.15,—,false
+10,meridian_innate,2,meridianCapBonus:0.3,0.3,—,false
+10,meridian_innate,3,meridianCapBonus:0.48,0.48,—,false
+10,meridian_innate,4,meridianCapBonus:0.68,0.68,—,false
+10,meridian_innate,5,meridianCapBonus:0.88,0.88,—,false
+10,meridian_innate,6,meridianCapBonus:1.05,1.05,—,false
+10,meridian_innate,7,meridianCapBonus:1.2,1.2,—,false
+10,talent_sovereign,0,starGuardianRankLift:0|starGuardianPowerCapBonus:0,11|4|30|9|60|0,—,false
+10,talent_sovereign,1,starGuardianRankLift:0|starGuardianPowerCapBonus:0.1,11|4|30|9|60|0.1,—,false
+10,talent_sovereign,2,starGuardianRankLift:1|starGuardianPowerCapBonus:0.2,11|4|30|9|60|0.2,—,false
+10,talent_sovereign,3,starGuardianRankLift:1|starGuardianPowerCapBonus:0.32,11|4|30|9|60|0.32,—,false
+10,talent_sovereign,4,starGuardianRankLift:2|starGuardianPowerCapBonus:0.45,11|4|30|9|60|0.45,—,false
+10,talent_sovereign,5,starGuardianRankLift:3|starGuardianPowerCapBonus:0.62,11|4|30|9|60|0.62,—,false
+10,talent_sovereign,6,starGuardianRankLift:4|starGuardianPowerCapBonus:0.8,11|4|30|9|60|0.8,—,false
+10,talent_sovereign,7,starGuardianRankLift:5|starGuardianPowerCapBonus:1,11|4|30|9|60|1,—,false
+10,sect_court,0,sectSlotLift:0,0,分身 3 / 内门 6,false
+10,sect_court,1,sectSlotLift:0,0,分身 3 / 内门 6,true
+10,sect_court,2,sectSlotLift:0,0,分身 3 / 内门 6,true
+10,sect_court,3,sectSlotLift:1,1,分身 3 / 内门 7,false
+10,sect_court,4,sectSlotLift:1,1,分身 3 / 内门 8,false
+10,sect_court,5,sectSlotLift:1,1,分身 3 / 内门 9,false
+10,sect_court,6,sectSlotLift:2,2,分身 3 / 内门 10,false
+10,sect_court,7,sectSlotLift:2,2,分身 3 / 内门 10,true
+11,alchemy_sage,0,alchemyPillTierLift:0|alchemyDoseCapMult:1,9|1,—,false
+11,alchemy_sage,1,alchemyPillTierLift:0|alchemyDoseCapMult:1.15,9|1.15,—,false
+11,alchemy_sage,2,alchemyPillTierLift:0|alchemyDoseCapMult:1.3,9|1.3,—,false
+11,alchemy_sage,3,alchemyPillTierLift:1|alchemyDoseCapMult:1.55,9|1.55,—,false
+11,alchemy_sage,4,alchemyPillTierLift:1|alchemyDoseCapMult:1.85,9|1.85,—,false
+11,alchemy_sage,5,alchemyPillTierLift:2|alchemyDoseCapMult:2.2,9|2.2,—,false
+11,alchemy_sage,6,alchemyPillTierLift:2|alchemyDoseCapMult:2.6,9|2.6,—,false
+11,alchemy_sage,7,alchemyPillTierLift:3|alchemyDoseCapMult:3,9|3,—,false
+11,market_tycoon,0,marketRealmLift:0,0|11,同境/同解锁/同关位货品 21,false
+11,market_tycoon,1,marketRealmLift:0,0|11,同境/同解锁/同关位货品 51,false
+11,market_tycoon,2,marketRealmLift:0,0|11,同境/同解锁/同关位货品 51,true
+11,market_tycoon,3,marketRealmLift:1,1|11,同境/同解锁/同关位货品 51,true
+11,market_tycoon,4,marketRealmLift:1,1|11,同境/同解锁/同关位货品 53,false
+11,market_tycoon,5,marketRealmLift:1,1|11,同境/同解锁/同关位货品 53,true
+11,market_tycoon,6,marketRealmLift:2,2|11,同境/同解锁/同关位货品 53,true
+11,market_tycoon,7,marketRealmLift:2,2|11,同境/同解锁/同关位货品 53,true
+11,gear_soul,0,swordWeaponLevelLift:0|swordSealDecayRelief:0,300|0,一星可训 20 / 五星可训 300,false
+11,gear_soul,1,swordWeaponLevelLift:5|swordSealDecayRelief:0.12,305|0.12,一星可训 25 / 五星可训 305,false
+11,gear_soul,2,swordWeaponLevelLift:10|swordSealDecayRelief:0.24,310|0.24,一星可训 30 / 五星可训 310,false
+11,gear_soul,3,swordWeaponLevelLift:18|swordSealDecayRelief:0.36,318|0.36,一星可训 38 / 五星可训 318,false
+11,gear_soul,4,swordWeaponLevelLift:28|swordSealDecayRelief:0.5,328|0.5,一星可训 48 / 五星可训 328,false
+11,gear_soul,5,swordWeaponLevelLift:42|swordSealDecayRelief:0.68,342|0.68,一星可训 62 / 五星可训 342,false
+11,gear_soul,6,swordWeaponLevelLift:58|swordSealDecayRelief:0.85,358|0.85,一星可训 78 / 五星可训 358,false
+11,gear_soul,7,swordWeaponLevelLift:80|swordSealDecayRelief:1,380|1,一星可训 100 / 五星可训 380,false
+11,cave_world,0,formationPracticeCapBonus:0,32|6,—,false
+11,cave_world,1,formationPracticeCapBonus:0.15,36.8|6,—,false
+11,cave_world,2,formationPracticeCapBonus:0.3,41.6|6,—,false
+11,cave_world,3,formationPracticeCapBonus:0.52,48.64|6,—,false
+11,cave_world,4,formationPracticeCapBonus:0.8,57.6|6,—,false
+11,cave_world,5,formationPracticeCapBonus:1.15,68.8|6,—,false
+11,cave_world,6,formationPracticeCapBonus:1.55,81.6|6,—,false
+11,cave_world,7,formationPracticeCapBonus:2,96|6,—,false
+11,meridian_innate,0,meridianCapBonus:0,0,—,false
+11,meridian_innate,1,meridianCapBonus:0.15,0.15,—,false
+11,meridian_innate,2,meridianCapBonus:0.3,0.3,—,false
+11,meridian_innate,3,meridianCapBonus:0.48,0.48,—,false
+11,meridian_innate,4,meridianCapBonus:0.68,0.68,—,false
+11,meridian_innate,5,meridianCapBonus:0.88,0.88,—,false
+11,meridian_innate,6,meridianCapBonus:1.05,1.05,—,false
+11,meridian_innate,7,meridianCapBonus:1.2,1.2,—,false
+11,talent_sovereign,0,starGuardianRankLift:0|starGuardianPowerCapBonus:0,11|4|30|9|60|0,—,false
+11,talent_sovereign,1,starGuardianRankLift:0|starGuardianPowerCapBonus:0.1,11|4|30|9|60|0.1,—,false
+11,talent_sovereign,2,starGuardianRankLift:1|starGuardianPowerCapBonus:0.2,11|4|30|9|60|0.2,—,false
+11,talent_sovereign,3,starGuardianRankLift:1|starGuardianPowerCapBonus:0.32,11|4|30|9|60|0.32,—,false
+11,talent_sovereign,4,starGuardianRankLift:2|starGuardianPowerCapBonus:0.45,11|4|30|9|60|0.45,—,false
+11,talent_sovereign,5,starGuardianRankLift:3|starGuardianPowerCapBonus:0.62,11|4|30|9|60|0.62,—,false
+11,talent_sovereign,6,starGuardianRankLift:4|starGuardianPowerCapBonus:0.8,11|4|30|9|60|0.8,—,false
+11,talent_sovereign,7,starGuardianRankLift:5|starGuardianPowerCapBonus:1,11|4|30|9|60|1,—,false
+11,sect_court,0,sectSlotLift:0,0,分身 3 / 内门 6,false
+11,sect_court,1,sectSlotLift:0,0,分身 3 / 内门 6,true
+11,sect_court,2,sectSlotLift:0,0,分身 3 / 内门 6,true
+11,sect_court,3,sectSlotLift:1,1,分身 3 / 内门 7,false
+11,sect_court,4,sectSlotLift:1,1,分身 3 / 内门 8,false
+11,sect_court,5,sectSlotLift:1,1,分身 3 / 内门 9,false
+11,sect_court,6,sectSlotLift:2,2,分身 3 / 内门 10,false
+11,sect_court,7,sectSlotLift:2,2,分身 3 / 内门 10,true

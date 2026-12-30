@@ -1,0 +1,123 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>问鼎长生录 · 山河试算簿</title>
+<style>
+:root{color-scheme:dark;--ground:#131b19;--paper:#1a2420;--panel:#202c26;--line:#37483e;--ink:#f1eee1;--muted:#b0c0b2;--gold:#e5c786;--jade:#94d2b8;--rose:#e9aa96;--serif:"Noto Serif CJK SC","Songti SC","STSong",serif;--sans:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.7 var(--sans);color:var(--ink);background:var(--ground);overflow-wrap:anywhere}
+p,h1,h2,h3,h4{margin:0}
+p+p{margin-top:.55em}
+h1,h2,h3{font-family:var(--serif);line-height:1.28}
+h1{font-size:clamp(2.2rem,5.5vw,4rem);letter-spacing:.075em;font-weight:650;margin:.3em 0 .18em}
+h2{font-size:clamp(1.45rem,3vw,2.1rem)}
+h3{font-size:1.2rem;color:#e9e6cd}
+.wrap{width:min(1160px,100%);margin:auto;padding:0 clamp(16px,4vw,48px)}
+.mast{padding:26px 0 31px;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 84% 20%,#314036 0,transparent 62%),#151e1b;position:relative;overflow:hidden}
+.mast::after{content:"";position:absolute;right:3%;top:-125px;width:270px;height:270px;border:1px solid #526150;border-radius:50%;box-shadow:0 0 0 22px #2d382e,0 0 0 23px #495647;pointer-events:none;opacity:.36}
+.mast .wrap{position:relative;z-index:1}
+.eyebrow,.stamp{font-size:.75rem;letter-spacing:.14em;color:var(--gold);font-weight:650}
+.stamp{letter-spacing:.04em;border:1px solid #8b7958;padding:.2em .5em;border-radius:3px;margin-left:.5em;white-space:nowrap}
+.intro{max-width:52em;color:var(--muted)}
+.rail{border-bottom:1px solid var(--line);background:#18211c}
+.tabs{display:flex;gap:.35rem;flex-wrap:wrap;padding:10px 0}
+.tabs button,button,select,input{font:inherit;min-height:44px}
+.tabs button{position:relative;padding:5px 20px;color:var(--muted);border:1px solid transparent;background:none;border-radius:5px}
+.tabs button[aria-selected=true]{color:#f7e5b5;border-color:#706545;background:#32362a}
+.tabs button:hover,button:hover{border-color:var(--gold)}
+button,select{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,.scroll:focus-visible,.skip:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button,.ctl select,.ctl input{border:1px solid #566859;background:#16201b;color:var(--ink);border-radius:5px;padding:6px 10px}
+.ctl input,.ctl select{max-width:100%;width:100%}
+.ctl{display:grid;gap:4px;align-content:start;min-width:0;font-size:.91rem;color:var(--muted)}
+.entry{padding:26px 0 10px}
+.entry>.kicker{color:var(--gold);font-size:.8rem;letter-spacing:.11em}
+.entry h2{margin:.22em 0}
+.hint,.note{color:var(--muted);font-size:.92rem}
+.note{margin-top:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:14px}
+.box{border:1px solid var(--line);background:linear-gradient(140deg,#202c25,#1b241f 75%);padding:clamp(14px,2.5vw,25px);border-radius:9px;margin:10px 0 8px;min-width:0}
+.box h3+.note,.box h3+.hint{margin-top:6px}
+.form{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 12px}
+.form>.ctl{flex:1 1 108px;max-width:420px}
+.output{padding:13px 15px;border-left:2px solid var(--jade);background:#17251e;border-radius:0 6px 6px 0}
+.big{font-family:var(--serif);font-size:clamp(1.65rem,4vw,2.4rem);color:var(--gold);line-height:1.25}
+.error{color:var(--rose)}
+.scroll{overflow:auto;max-width:100%;margin:12px 0 4px;border:1px solid var(--line);border-radius:5px}
+.scroll table{min-width:560px}
+.scroll.narrow table{min-width:335px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.88rem;font-variant-numeric:tabular-nums}
+caption{text-align:left;padding:7px 10px;color:var(--muted);font-size:.85rem}
+th,td{padding:8px 10px;border-bottom:1px solid #37433a;vertical-align:middle}
+thead th{background:#1a251e;color:var(--muted);font-weight:550;white-space:nowrap}
+tbody tr:last-child>*{border-bottom:0}
+tbody th[scope=row]{font-weight:550;color:var(--ink)}
+.pill{display:inline-block;padding:2px 7px;border:1px solid #627568;border-radius:4px;font-size:.81em;white-space:nowrap}
+.yes,.healthy{color:#bddcc7}
+.warn,.watch,.saturates{color:#f0cd96}
+.bad,.hot{color:#f4b9a7}
+.locked,.isolated,.conditional{color:#cad2ca}
+.mark{display:block;white-space:normal;font-size:.83em}
+.bar-wrap{display:grid;grid-template-columns:4em minmax(0,1fr) 6em;gap:8px;align-items:center;padding:7px 0}
+.bar{width:100%;height:6px;background:#354239;border-radius:4px}
+.fill{height:100%;background:#a6cbb0;border-radius:5px}
+.bar-val{text-align:right;color:var(--gold);font-variant-numeric:tabular-nums}
+.risk{padding:14px 0;border-top:1px solid var(--line)}
+.risk summary{cursor:pointer;line-height:1.55;min-height:44px;display:flex;align-items:center;gap:10px}
+.risk summary::before{content:"＋";color:var(--gold)}
+.risk[open] summary::before{content:"−"}
+.risk p{padding-left:24px;font-size:.92rem}
+.ref,code{font-family:ui-monospace,monospace;color:#b7d1bb;font-size:.86em}
+.references{margin:18px 0 35px;border-top:1px solid var(--line);padding-top:10px}
+.references summary{cursor:pointer;color:var(--muted);min-height:44px;padding:8px 0}
+.references ul{padding-left:20px}
+footer{border-top:1px solid var(--line);color:var(--muted);padding:18px 0 28px;font-size:.82em}
+.skip{position:fixed;left:5px;top:-100px;z-index:4;background:var(--ink);color:#102016;padding:10px}
+.skip:focus{top:5px}
+.tight{margin-top:8px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.85rem}
+.stages{display:flex;gap:8px;flex-wrap:wrap}
+.stages button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.muted{color:var(--muted)}
+.formula{font-variant-numeric:tabular-nums;color:var(--gold)}
+strong{color:var(--ink)}
+[hidden]{display:none!important}
+@media(max-width:740px){.grid{grid-template-columns:1fr}
+.mast{padding:19px 0 21px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.tabs button{padding:2px 5px}
+.box{margin-top:7px}
+.entry{padding-top:18px}
+.scroll.narrow table{min-width:290px}
+.mast::after{right:-150px}
+.bar-wrap{grid-template-columns:3em 1fr 6em}
+.tap{min-height:44px}
+.navNote{display:none}
+}
+@media(prefers-reduced-motion:no-preference){.tabs button,.fill{transition:background-color 150ms ease}
+}
+@media print{body{color:#161d19;background:#fff}
+.mast,.rail,.box{background:#fff}
+.tabs,.skip{display:none}
+.box{break-inside:avoid}
+}
+</style></head><body>
+<a class="skip" href="#main">跳到试算内容</a><header class="mast"><div class="wrap"><p class="eyebrow">问鼎长生录 · 横向养成研究 <span class="stamp">离线本</span></p><h1>山河试算簿</h1><p class="intro">要等几抽、要练几日、该不该花这一笔？把一次好运和长期必然分开看。</p></div></header>
+<nav class="rail" aria-label="试算分卷"><div class="wrap"><div class="tabs" role="tablist" aria-label="四项研究"><button role="tab" id="t-call" aria-controls="p-call" aria-selected="true">请星与珍宝</button><button role="tab" id="t-dao" aria-controls="p-dao" aria-selected="false" tabindex="-1">七道修期</button><button role="tab" id="t-money" aria-controls="p-money" aria-selected="false" tabindex="-1">百货时价</button><button role="tab" id="t-risk" aria-controls="p-risk" aria-selected="false" tabindex="-1">险径核查</button></div></div></nav>
+<main id="main" class="wrap" tabindex="-1"><noscript>本文件不需要联网，但交互计算需要开启浏览器的 JavaScript。</noscript>
+<section id="p-call" role="tabpanel" aria-labelledby="t-call"><header class="entry"><span class="kicker">壹 · 请星</span><h2>来一位，和等到那一位</h2><p class="hint">前者有抽数上限，后者取决于池与心愿。先分清要问的事，再看等待落在哪一端。</p></header>
+<div class="grid"><section class="box"><h3>接下来会来人吗？</h3><p class="hint">按现行常态算，不含开局首十的特别补足，也不保证指定姓名。</p><div class="form"><label class="ctl">星池<select id="pool"></select></label><label class="ctl">上次来人后空了几抽<input id="miss" inputmode="numeric" type="number" min="0" step="1" value="0"></label><label class="ctl">接下来投入几抽<input id="spend" type="number" inputmode="numeric" min="0" max="5000" step="1" value="10"></label></div><div id="odds" class="output" aria-live="polite"></div><details class="references"><summary>只改保底上限，会怎样？（自设情景）</summary><label class="ctl">自定几抽必来一位<input id="ownCap" type="number" min="1" max="500" inputmode="numeric" value="20"></label><p id="altered" class="note" aria-live="polite"></p></details></section>
+<section class="box"><h3>同一笔抽数，不同心愿</h3><p class="hint">冻结版，10,000 个模拟新号。常驻用令，阵营定向单列，不能混花。</p><div class="form"><label class="ctl">心愿与投向<select id="wish"></select></label><label class="ctl">比较预算<select id="wishN"></select></label></div><div class="output" id="wishResult" aria-live="polite"></div></section></div>
+<section class="box"><h3>达到指定目标，要等多久？</h3><div class="form"><label class="ctl">想达成的事<select id="goal"></select></label></div><div id="waits"></div><p class="note">分位是成本，不是命中率。P90 指九成模拟账号在这个成本内达成；最黑 1% 是等得最久那一组的平均。</p></section>
+<section class="box"><h3>两条重构路线，同尺比较</h3><div class="form"><label class="ctl">比较事项<select id="compare"></select></label></div><div id="redesign"></div><details class="references"><summary>试阵能让这一局由败转胜吗？</summary><label class="ctl">比较同敌场次<select id="trialStage"></select></label><div id="trial"></div></details></section>
+<section class="box"><h3>珍宝池另算</h3><div id="treasure"></div></section>
+<details class="references"><summary>查看方法与证据出处</summary><ul id="callRefs"></ul></details></section>
+<section id="p-dao" role="tabpanel" aria-labelledby="t-dao" hidden><header class="entry"><span class="kicker">贰 · 七道</span><h2>同一段空闲，能走到哪一阶？</h2><p class="hint">用相同行为预算比较，不把「会玩」写成「一定赢」。未在观察期达成不等于第零天。</p></header>
+<section class="box"><div class="form"><label class="ctl">画像<select id="profile"></select></label><label class="ctl">目标阶<select id="tier"></select></label><label class="ctl">比较口径<select id="daoMetric"></select></label></div><div class="grid"><div><h3>该画像的七条路</h3><p class="hint" id="chartNote"></p><div id="chart" aria-live="polite"></div></div><div><h3>同一道，四种活法</h3><div class="form"><label class="ctl">细看哪条道<select id="pickDao"></select></label></div><div id="profiles"></div></div></div><p class="note" id="daoCaveat"></p></section>
+<details class="references"><summary>查看模型假定与数据出处</summary><ul id="daoRefs"></ul></details></section>
+<section id="p-money" role="tabpanel" aria-labelledby="t-money" hidden><header class="entry"><span class="kicker">叁 · 时价</span><h2>这笔资源，攒得快还是花得完？</h2><p class="hint">按同一时期的墙钟小时观察，不是货币之间可自由兑换的市场报价。</p></header>
+<section class="box"><h3>先算一笔</h3><div class="form"><label class="ctl">时期<select id="stage"></select></label><label class="ctl">资源<select id="currency"></select></label><label class="ctl">目标数量<input id="amount" type="number" min="0" max="1000000000000000" step="any" inputmode="decimal" value="100"></label></div><div class="output" id="quote" aria-live="polite"></div><div class="tight"><button type="button" id="bill" hidden></button></div></section>
+<section class="box"><h3>四期去向热图</h3><p class="hint">每格先写还能不能用、可能在哪里饱和，再写原币每小时产出。不同货币数值不可直接比大小。</p><div class="form"><label class="ctl">按资源名称或用途查找<input id="filterMoney" type="search" placeholder="例如：请星、材料、道果"></label></div><div id="heat"></div></section>
+<details class="references"><summary>查看小时换算边界与数据出处</summary><ul id="moneyRefs"></ul></details></section>
+<section id="p-risk" role="tabpanel" aria-labelledby="t-risk" hidden><header class="entry"><span class="kicker">肆 · 险径</span><h2>何时真能重复获利，何时只是看着像？</h2><p class="hint">优先看可重放的状态与反例，别把一次性首礼、定额炼化和无限回路混为一谈。</p></header>
+<section class="box"><div class="form"><label class="ctl">问题类型<select id="riskType"></select></label><label class="ctl">核查结果<select id="riskStatus"><option value="all">全部，含守住的反例</option><option value="命中">只看命中</option><option value="守住">只看守住</option></select></label><label class="ctl">关键词<input id="riskWord" type="search" placeholder="材料、路线或动作"></label></div><p id="riskCount" aria-live="polite" class="hint"></p><div id="risks"></div></section>
+<details class="references"><summary>查看红队证据出处</summary><ul id="riskRefs"></ul></details></section></main>
+<footer><div class="wrap">只在此页试算，不读取或写入游戏存档 · <span id="footerTag"></span></div></footer>
+<script type="application/json" id="evidence">__PAYLOAD__</script><script>__SCRIPT__</script></body></html>

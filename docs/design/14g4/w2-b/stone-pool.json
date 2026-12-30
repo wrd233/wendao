@@ -1,0 +1,310 @@
+{
+  "seed": 349440792,
+  "n": 10000,
+  "scope": "Four paired fixture arms, first ten from zero pity, ordinary stone price, no fortune-pity talent or renewal, 8h passive R8/late and R11/end anchors; true production transfers.",
+  "arms": [
+    {
+      "stage": "late",
+      "upper": false,
+      "availableSKUs": 50,
+      "input": {
+        "price": 3000,
+        "stoneRate": 10945081.75,
+        "secondsToFund": 0.9867445713687794,
+        "pity": {
+          "epic": 10,
+          "mythic": 50
+        }
+      },
+      "fresh": {
+        "n": 10000,
+        "cost": 3000,
+        "essence": {
+          "n": 10000,
+          "min": 0,
+          "p01": 0,
+          "p10": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 8,
+          "p90": 16,
+          "p99": 24,
+          "max": 48,
+          "mean": 4.3772,
+          "variance": 35.88412,
+          "low1Mean": 0,
+          "high1Mean": 27.42
+        },
+        "shards": {
+          "n": 10000,
+          "min": 0,
+          "p01": 0,
+          "p10": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 0,
+          "p90": 1,
+          "p99": 2,
+          "max": 4,
+          "mean": 0.222,
+          "variance": 0.30052,
+          "low1Mean": 0,
+          "high1Mean": 2.95
+        },
+        "newItems": {
+          "n": 10000,
+          "min": 1,
+          "p01": 2,
+          "p10": 3,
+          "p25": 4,
+          "p50": 4,
+          "p75": 5,
+          "p90": 6,
+          "p99": 7,
+          "max": 9,
+          "mean": 4.4334,
+          "variance": 1.39656,
+          "low1Mean": 1.99,
+          "high1Mean": 7.61
+        },
+        "passive8hReference": 37,
+        "probExceed8h": 0.0006,
+        "hardEpicOrBetterOnDraw10": 0.3447,
+        "hardMythicOnDraw50InThisFreshTen": 0,
+        "anyMythic": 0.2419
+      },
+      "fiveStars": {
+        "n": 10000,
+        "cost": 3000,
+        "essence": {
+          "n": 10000,
+          "min": 0,
+          "p01": 0,
+          "p10": 32,
+          "p25": 52,
+          "p50": 68,
+          "p75": 104,
+          "p90": 132,
+          "p99": 208,
+          "max": 300,
+          "mean": 79.2024,
+          "variance": 1799.94623,
+          "low1Mean": 0,
+          "high1Mean": 228.32
+        },
+        "shards": {
+          "n": 10000,
+          "min": 12,
+          "p01": 12,
+          "p10": 14,
+          "p25": 15,
+          "p50": 16,
+          "p75": 18,
+          "p90": 19,
+          "p99": 23,
+          "max": 28,
+          "mean": 16.2425,
+          "variance": 5.16469,
+          "low1Mean": 12,
+          "high1Mean": 23.75
+        },
+        "newItems": {
+          "n": 10000,
+          "min": 0,
+          "p01": 0,
+          "p10": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 0,
+          "p90": 0,
+          "p99": 0,
+          "max": 0,
+          "mean": 0,
+          "variance": 0,
+          "low1Mean": 0,
+          "high1Mean": 0
+        },
+        "passive8hReference": 37,
+        "probExceed8h": 0.8175,
+        "hardEpicOrBetterOnDraw10": 0.3073,
+        "hardMythicOnDraw50InThisFreshTen": 0,
+        "anyMythic": 0.2546
+      }
+    },
+    {
+      "stage": "end",
+      "upper": true,
+      "availableSKUs": 55,
+      "input": {
+        "price": 3000,
+        "stoneRate": 30236471.125,
+        "secondsToFund": 0.3571845390076088,
+        "pity": {
+          "epic": 10,
+          "mythic": 50
+        }
+      },
+      "fresh": {
+        "n": 10000,
+        "cost": 3000,
+        "essence": {
+          "n": 10000,
+          "min": 0,
+          "p01": 0,
+          "p10": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 8,
+          "p90": 16,
+          "p99": 24,
+          "max": 48,
+          "mean": 4.3732,
+          "variance": 35.82312,
+          "low1Mean": 0,
+          "high1Mean": 27.34
+        },
+        "shards": {
+          "n": 10000,
+          "min": 0,
+          "p01": 0,
+          "p10": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 0,
+          "p90": 1,
+          "p99": 2,
+          "max": 4,
+          "mean": 0.222,
+          "variance": 0.30052,
+          "low1Mean": 0,
+          "high1Mean": 2.95
+        },
+        "newItems": {
+          "n": 10000,
+          "min": 1,
+          "p01": 2,
+          "p10": 3,
+          "p25": 4,
+          "p50": 4,
+          "p75": 5,
+          "p90": 6,
+          "p99": 7,
+          "max": 9,
+          "mean": 4.4337,
+          "variance": 1.3972,
+          "low1Mean": 1.99,
+          "high1Mean": 7.61
+        },
+        "passive8hReference": 37,
+        "probExceed8h": 0.0005,
+        "hardEpicOrBetterOnDraw10": 0.3447,
+        "hardMythicOnDraw50InThisFreshTen": 0,
+        "anyMythic": 0.2419
+      },
+      "fiveStars": {
+        "n": 10000,
+        "cost": 3000,
+        "essence": {
+          "n": 10000,
+          "min": 0,
+          "p01": 0,
+          "p10": 32,
+          "p25": 52,
+          "p50": 68,
+          "p75": 104,
+          "p90": 132,
+          "p99": 208,
+          "max": 300,
+          "mean": 80.2148,
+          "variance": 1830.50266,
+          "low1Mean": 0,
+          "high1Mean": 230.56
+        },
+        "shards": {
+          "n": 10000,
+          "min": 12,
+          "p01": 12,
+          "p10": 14,
+          "p25": 15,
+          "p50": 16,
+          "p75": 18,
+          "p90": 19,
+          "p99": 23,
+          "max": 28,
+          "mean": 16.2556,
+          "variance": 5.20087,
+          "low1Mean": 12,
+          "high1Mean": 23.81
+        },
+        "newItems": {
+          "n": 10000,
+          "min": 0,
+          "p01": 0,
+          "p10": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 0,
+          "p90": 0,
+          "p99": 0,
+          "max": 0,
+          "mean": 0,
+          "variance": 0,
+          "low1Mean": 0,
+          "high1Mean": 0
+        },
+        "passive8hReference": 37,
+        "probExceed8h": 0.8224,
+        "hardEpicOrBetterOnDraw10": 0.3045,
+        "hardMythicOnDraw50InThisFreshTen": 0,
+        "anyMythic": 0.2559
+      }
+    }
+  ],
+  "controls": {
+    "marketClosed": true,
+    "oneStoneShort": true,
+    "completeTargetRefused": true,
+    "reopen": [
+      {
+        "account": 0,
+        "trackedBeforeDraw": false,
+        "paid": 3000,
+        "batchNew": 0,
+        "shards": 12,
+        "duplicateEssence": 36,
+        "exchange": {
+          "id": "relic_star_cannon",
+          "isNew": true,
+          "shardsPaid": 12,
+          "stonesAfterBoth": 0,
+          "directEssenceOnNew": 0,
+          "speciesDissolveDenied": false,
+          "essenceAfterDissolve": 140,
+          "secondSpeciesDissolveDenied": true,
+          "namedReclaimDenied": true
+        },
+        "upperBeforeAscensionRejected": true
+      },
+      {
+        "account": 0,
+        "trackedBeforeDraw": true,
+        "paid": 3000,
+        "batchNew": 0,
+        "shards": 12,
+        "duplicateEssence": 36,
+        "exchange": {
+          "id": "relic_star_cannon",
+          "isNew": true,
+          "shardsPaid": 12,
+          "stonesAfterBoth": 0,
+          "directEssenceOnNew": 0,
+          "speciesDissolveDenied": true,
+          "essenceAfterDissolve": 0,
+          "secondSpeciesDissolveDenied": true,
+          "namedReclaimDenied": true
+        },
+        "upperBeforeAscensionRejected": true
+      }
+    ]
+  }
+}

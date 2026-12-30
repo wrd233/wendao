@@ -1,0 +1,207 @@
+{
+  "schema": "14g4/w1-a/entry/1",
+  "seed": 349438113,
+  "n": 10000,
+  "threshold": 164,
+  "uncappedFirstClearPulse": {
+    "tokens": 210,
+    "factionTickets": 50,
+    "starJade": 24,
+    "guMortal": 72,
+    "guImmortal": 72,
+    "guVenerable": 240,
+    "sandCyan": 300,
+    "sandViolet": 160
+  },
+  "policies": {
+    "default": {
+      "horizon": 30,
+      "reached": 2421,
+      "notReached": 7579,
+      "observedFirstTargetAmongHits": {
+        "n": 2421,
+        "min": 1,
+        "p01": 1,
+        "p10": 4,
+        "p25": 10,
+        "p50": 10,
+        "p75": 19,
+        "p90": 26,
+        "p99": 30,
+        "max": 30,
+        "mean": 13.37423,
+        "variance": 56.44732,
+        "low1Mean": 1,
+        "high1Mean": 30
+      },
+      "unconditionalSuccessFractions": {
+        "10_any": 1,
+        "10_target": 0.1312,
+        "10_pair": 0.0027,
+        "30_any": 1,
+        "30_target": 0.2421,
+        "30_pair": 0.0469
+      }
+    },
+    "oneInShadow": {
+      "horizon": 30,
+      "reached": 3878,
+      "notReached": 6122,
+      "observedFirstTargetAmongHits": {
+        "n": 3878,
+        "min": 1,
+        "p01": 1,
+        "p10": 3,
+        "p25": 9,
+        "p50": 10,
+        "p75": 19,
+        "p90": 26,
+        "p99": 30,
+        "max": 30,
+        "mean": 13.51135,
+        "variance": 62.97963,
+        "low1Mean": 1,
+        "high1Mean": 30
+      },
+      "unconditionalSuccessFractions": {
+        "10_any": 1,
+        "10_target": 0.1958,
+        "10_pair": 0.0063,
+        "30_any": 1,
+        "30_target": 0.3878,
+        "30_pair": 0.0826
+      }
+    },
+    "onlyMarkedThin": {
+      "horizon": 30,
+      "reached": 7820,
+      "notReached": 2180,
+      "observedFirstTargetAmongHits": {
+        "n": 7820,
+        "min": 1,
+        "p01": 1,
+        "p10": 7,
+        "p25": 10,
+        "p50": 10,
+        "p75": 10,
+        "p90": 10,
+        "p99": 28,
+        "max": 30,
+        "mean": 10.17864,
+        "variance": 16.52627,
+        "low1Mean": 1,
+        "high1Mean": 29.31646
+      },
+      "unconditionalSuccessFractions": {
+        "10_any": 1,
+        "10_target": 0.7133,
+        "10_pair": 0.0036,
+        "30_any": 1,
+        "30_target": 0.782,
+        "30_pair": 0.0777
+      }
+    },
+    "pairedThin": {
+      "horizon": 30,
+      "reached": 5523,
+      "notReached": 4477,
+      "observedFirstTargetAmongHits": {
+        "n": 5523,
+        "min": 1,
+        "p01": 1,
+        "p10": 5,
+        "p25": 10,
+        "p50": 10,
+        "p75": 11,
+        "p90": 22,
+        "p99": 30,
+        "max": 30,
+        "mean": 11.56563,
+        "variance": 38.51077,
+        "low1Mean": 1,
+        "high1Mean": 30
+      },
+      "unconditionalSuccessFractions": {
+        "10_any": 1,
+        "10_target": 0.4113,
+        "10_pair": 0.0127,
+        "30_any": 1,
+        "30_target": 0.5523,
+        "30_pair": 0.2135
+      }
+    },
+    "savedFactionTickets": {
+      "horizon": 50,
+      "reached": 9748,
+      "notReached": 252,
+      "observedFirstTargetAmongHits": {
+        "n": 9748,
+        "min": 1,
+        "p01": 1,
+        "p10": 3,
+        "p25": 7,
+        "p50": 16,
+        "p75": 30,
+        "p90": 33,
+        "p99": 47,
+        "max": 50,
+        "mean": 17.99405,
+        "variance": 144.89676,
+        "low1Mean": 1,
+        "high1Mean": 48.41837
+      },
+      "unconditionalSuccessFractions": {
+        "10_any": 0.4575,
+        "10_target": 0.3378,
+        "10_pair": 0,
+        "30_any": 1,
+        "30_target": 0.8425,
+        "30_pair": 0,
+        "50_any": 1,
+        "50_target": 0.9748,
+        "50_pair": 0
+      }
+    }
+  },
+  "directional": {
+    "bo_qing": {
+      "crystalsPerShard": 4,
+      "shardsPerBody": 10,
+      "costPerBody": 40,
+      "firstBodyRank": 0
+    },
+    "xing_su": {
+      "crystalsPerShard": 14,
+      "shardsPerBody": 10,
+      "costPerBody": 140,
+      "firstBodyRank": 2
+    }
+  },
+  "closedFormStationary": {
+    "standard": {
+      "sourcePity": 30,
+      "naturalAnyChance": 0.055,
+      "noCapMeanSpacing": 18.18182,
+      "ordinaryRenewalMeanSpacing": 14.85069,
+      "ordinaryCapSharePerRenewal": 0.19388,
+      "noCapTailBeyondHard": 0.18321
+    },
+    "faction": {
+      "sourcePity": 30,
+      "naturalAnyChance": 0.06,
+      "noCapMeanSpacing": 16.66667,
+      "ordinaryRenewalMeanSpacing": 14.06241,
+      "ordinaryCapSharePerRenewal": 0.16623,
+      "noCapTailBeyondHard": 0.15626
+    },
+    "venerable": {
+      "sourcePity": 40,
+      "naturalAnyChance": 0.025,
+      "noCapMeanSpacing": 40,
+      "ordinaryRenewalMeanSpacing": 25.4707,
+      "ordinaryCapSharePerRenewal": 0.37255,
+      "noCapTailBeyondHard": 0.36323
+    }
+  },
+  "starterTenthGuaranteedProbability": 0.60102
+}

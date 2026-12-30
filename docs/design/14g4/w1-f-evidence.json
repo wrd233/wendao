@@ -1,0 +1,1096 @@
+{
+  "seed": 1372231,
+  "n": 10000,
+  "epoch": 1738368000000,
+  "method": "最近秩分位；方差除 N；最黑 1% 为最高成本的 100 人；各概率场景独立、流内连续，不截断。",
+  "activity": {
+    "puzzles": [
+      [
+        1,
+        2,
+        "won",
+        "lost"
+      ],
+      [
+        2,
+        3,
+        "won",
+        "lost"
+      ],
+      [
+        3,
+        2,
+        "won",
+        "lost"
+      ],
+      [
+        4,
+        3,
+        "won",
+        "lost"
+      ],
+      [
+        5,
+        4,
+        "won",
+        "lost"
+      ]
+    ],
+    "examRows": [
+      {
+        "rank": 1,
+        "seed": 1372232,
+        "result": "won",
+        "turns": 3
+      },
+      {
+        "rank": 4,
+        "seed": 1372235,
+        "result": "won",
+        "turns": 6
+      },
+      {
+        "rank": 7,
+        "seed": 1372238,
+        "result": "won",
+        "turns": 4
+      }
+    ],
+    "tomb": [
+      {
+        "depth": 6,
+        "seed": 1372237,
+        "outcome": "complete",
+        "fights": 6,
+        "turns": 8
+      },
+      {
+        "depth": 15,
+        "seed": 1372246,
+        "outcome": "complete",
+        "fights": 15,
+        "turns": 32
+      }
+    ]
+  },
+  "equipment": {
+    "gates": {
+      "gear_form_compare": "通关 1-13",
+      "sword_deck_practice": "通关 2-10",
+      "gear_affix_reforge": "通关 4-15",
+      "gear_thunder_inscribe": "化神尊者且通关 8-15"
+    },
+    "intent": [
+      {
+        "id": "none",
+        "swordDamage": 1,
+        "critChance": 0,
+        "swordAttackSpeed": 1,
+        "swordTrueFraction": 0,
+        "swordCount": 0,
+        "critMultiplier": 0,
+        "ultimate": 1,
+        "poise": 1
+      },
+      {
+        "id": "fivePuzzles",
+        "swordDamage": 1.3,
+        "critChance": 0.075,
+        "swordAttackSpeed": 1,
+        "swordTrueFraction": 0,
+        "swordCount": 0,
+        "critMultiplier": 0,
+        "ultimate": 1,
+        "poise": 1
+      },
+      {
+        "id": "shallow6",
+        "swordDamage": 1,
+        "critChance": 0,
+        "swordAttackSpeed": 1.24,
+        "swordTrueFraction": 0.06,
+        "swordCount": 1,
+        "critMultiplier": 0,
+        "ultimate": 1,
+        "poise": 1
+      },
+      {
+        "id": "sevenExams",
+        "swordDamage": 1,
+        "critChance": 0,
+        "swordAttackSpeed": 1,
+        "swordTrueFraction": 0,
+        "swordCount": 0,
+        "critMultiplier": 0.56,
+        "ultimate": 1,
+        "poise": 1
+      },
+      {
+        "id": "deepFirst",
+        "swordDamage": 1.15,
+        "critChance": 0,
+        "swordAttackSpeed": 1,
+        "swordTrueFraction": 0,
+        "swordCount": 0,
+        "critMultiplier": 0,
+        "ultimate": 1.1,
+        "poise": 1.1
+      },
+      {
+        "id": "deepSecond",
+        "swordDamage": 1.15,
+        "critChance": 0,
+        "swordAttackSpeed": 1,
+        "swordTrueFraction": 0,
+        "swordCount": 0,
+        "critMultiplier": 0,
+        "ultimate": 1.1,
+        "poise": 1.1
+      }
+    ],
+    "gearFamilies": 9,
+    "setStages": [
+      {
+        "pieces": [
+          [
+            "qingming",
+            1,
+            false,
+            false
+          ]
+        ],
+        "dragon": false
+      },
+      {
+        "pieces": [
+          [
+            "qingming",
+            2,
+            true,
+            false
+          ]
+        ],
+        "dragon": false
+      },
+      {
+        "pieces": [
+          [
+            "qingming",
+            3,
+            true,
+            false
+          ]
+        ],
+        "dragon": false
+      },
+      {
+        "pieces": [
+          [
+            "qingming",
+            3,
+            true,
+            true
+          ]
+        ],
+        "dragon": true
+      },
+      {
+        "pieces": [
+          [
+            "qingming",
+            4,
+            true,
+            true
+          ]
+        ],
+        "dragon": true
+      }
+    ],
+    "scrollLayers": [
+      1,
+      1.0128125,
+      1.0164891,
+      1.0193173,
+      1.0206554
+    ],
+    "forgeCosts": [
+      {
+        "tier": 1,
+        "gateSpiritExp": 100,
+        "actuallySpentSpiritExp": 0,
+        "stoneDebit": 1000,
+        "essenceDebit": 80
+      },
+      {
+        "tier": 2,
+        "gateSpiritExp": 400,
+        "actuallySpentSpiritExp": 0,
+        "stoneDebit": 9000,
+        "essenceDebit": 245
+      },
+      {
+        "tier": 3,
+        "gateSpiritExp": 900,
+        "actuallySpentSpiritExp": 0,
+        "stoneDebit": 35000,
+        "essenceDebit": 640
+      }
+    ],
+    "lockedPrice": {
+      "stones": 12760,
+      "spirit": 1269
+    },
+    "freePrice": {
+      "stones": 8800,
+      "spirit": 875
+    },
+    "codex": {
+      "curios": 30,
+      "resonances": 8,
+      "first": {
+        "entries": 20,
+        "daoFruits": 4
+      },
+      "last": {
+        "entries": 180,
+        "daoFruits": 28
+      },
+      "discovery": [
+        {
+          "wave": 10,
+          "found": [
+            "bronze_mirror"
+          ]
+        },
+        {
+          "wave": 20,
+          "found": [
+            "bronze_mirror",
+            "sword_rubbing"
+          ]
+        },
+        {
+          "wave": 40,
+          "found": [
+            "bronze_mirror",
+            "sword_rubbing",
+            "ward_plate",
+            "dragon_tooth"
+          ]
+        }
+      ],
+      "rackSlots": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "selected": [
+        "sword_rubbing",
+        "hero_tassel"
+      ],
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          1.15
+        ],
+        [
+          "swordAttackSpeed",
+          "more",
+          1.12
+        ],
+        [
+          "swordDamage",
+          "more",
+          1.28
+        ]
+      ]
+    },
+    "sky": {
+      "constellations": 12,
+      "cores": 14,
+      "socketRealms": [
+        2,
+        4,
+        5,
+        6,
+        8,
+        11
+      ],
+      "slots": 3,
+      "intervals": [
+        0,
+        8,
+        5.5172414
+      ],
+      "lightPointCost": 2
+    },
+    "resonance": {
+      "price": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bodiesBefore": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          20,
+          1,
+          0
+        ],
+        [
+          "old:relic_silk_sword",
+          "relic_silk_sword",
+          0,
+          1,
+          0
+        ]
+      ],
+      "bodiesAfter": [
+        [
+          "old:relic_wooden_sword",
+          "relic_wooden_sword",
+          20,
+          1,
+          0
+        ],
+        [
+          "old:relic_silk_sword",
+          "relic_silk_sword",
+          0,
+          1,
+          0
+        ]
+      ],
+      "loan": {
+        "unlocked": true,
+        "weaponId": "old:relic_silk_sword",
+        "donorId": "old:relic_wooden_sword",
+        "level": 0,
+        "effective": 18,
+        "extraEdge": 2.044995
+      },
+      "self": {
+        "unlocked": true,
+        "weaponId": "old:relic_silk_sword",
+        "level": 19,
+        "effective": 19,
+        "extraEdge": 0
+      },
+      "back": {
+        "unlocked": true,
+        "weaponId": "old:relic_wooden_sword",
+        "level": 20,
+        "effective": 20,
+        "extraEdge": 0
+      },
+      "level18Multiplier": 3.044995,
+      "level20Multiplier": 3.493083
+    },
+    "pairs": [
+      {
+        "label": "识剑五试 D4",
+        "a": {
+          "panelSword": 17145.85,
+          "targetDps": 624108.25,
+          "panelSpeed": 1.6173158,
+          "hit5": 1709804.8,
+          "terminal": "won",
+          "ticks": 2413,
+          "ownHp": 155.9376,
+          "enemyHp": 0,
+          "stage": 165
+        },
+        "b": {
+          "panelSword": 22289.605,
+          "targetDps": 692643.13,
+          "panelSpeed": 1.6173158,
+          "hit5": 2084553.5,
+          "terminal": "won",
+          "ticks": 2097,
+          "ownHp": 197.9799,
+          "enemyHp": 0,
+          "stage": 165
+        },
+        "panelDelta": 0.3,
+        "dpsDelta": 0.10981249,
+        "first5Delta": 0.21917631
+      },
+      {
+        "label": "识剑五试 D10",
+        "a": {
+          "panelSword": 8638450,
+          "targetDps": 353582290000,
+          "panelSpeed": 1.6382033,
+          "hit5": 160386960000,
+          "terminal": "slain",
+          "ticks": 5329,
+          "ownHp": 0,
+          "enemyHp": 4710399500000,
+          "stage": 465
+        },
+        "b": {
+          "panelSword": 11229985,
+          "targetDps": 411952360000,
+          "panelSpeed": 1.6382033,
+          "hit5": 201936830000,
+          "terminal": "slain",
+          "ticks": 3813,
+          "ownHp": 0,
+          "enemyHp": 5094583300000,
+          "stage": 465
+        },
+        "panelDelta": 0.3,
+        "dpsDelta": 0.165082,
+        "first5Delta": 0.25906015
+      },
+      {
+        "label": "浅潭六关 单独",
+        "a": {
+          "panelSword": 8638450,
+          "targetDps": 353582290000,
+          "panelSpeed": 1.6382033,
+          "hit5": 160386960000,
+          "terminal": "slain",
+          "ticks": 5329,
+          "ownHp": 0,
+          "enemyHp": 4710399500000,
+          "stage": 465
+        },
+        "b": {
+          "panelSword": 8638450,
+          "targetDps": 564094950000,
+          "panelSpeed": 2.0313721,
+          "hit5": 290168270000,
+          "terminal": "slain",
+          "ticks": 4591,
+          "ownHp": 0,
+          "enemyHp": 3963709100000,
+          "stage": 465
+        },
+        "panelDelta": 0,
+        "dpsDelta": 0.59537105,
+        "first5Delta": 0.80917619
+      },
+      {
+        "label": "剑匣全部首通",
+        "a": {
+          "panelSword": 8638450,
+          "targetDps": 353582290000,
+          "panelSpeed": 1.6382033,
+          "hit5": 160386960000,
+          "terminal": "slain",
+          "ticks": 5329,
+          "ownHp": 0,
+          "enemyHp": 4710399500000,
+          "stage": 465
+        },
+        "b": {
+          "panelSword": 12914483,
+          "targetDps": 685570830000,
+          "panelSpeed": 2.0313721,
+          "hit5": 378560970000,
+          "terminal": "slain",
+          "ticks": 4591,
+          "ownHp": 0,
+          "enemyHp": 3349561900000,
+          "stage": 465
+        },
+        "panelDelta": 0.49500003,
+        "dpsDelta": 0.93892864,
+        "first5Delta": 1.3602977
+      },
+      {
+        "label": "三件青冥 原位刻万象",
+        "a": {
+          "panelSword": 9785089.1,
+          "targetDps": 599440030000,
+          "panelSpeed": 2.2794018,
+          "hit5": 772827860000,
+          "terminal": "won",
+          "ticks": 2736,
+          "ownHp": 235.8819,
+          "enemyHp": 0,
+          "stage": 465
+        },
+        "b": {
+          "panelSword": 10767289,
+          "targetDps": 671141080000,
+          "panelSpeed": 2.2798498,
+          "hit5": 948247600000,
+          "terminal": "won",
+          "ticks": 2453,
+          "ownHp": 122.875,
+          "enemyHp": 0,
+          "stage": 465
+        },
+        "panelDelta": 0.10037721,
+        "dpsDelta": 0.11961338,
+        "first5Delta": 0.22698423
+      },
+      {
+        "label": "三件青冥 增加第四件",
+        "a": {
+          "panelSword": 9785089.1,
+          "targetDps": 599440030000,
+          "panelSpeed": 2.2794018,
+          "hit5": 772827860000,
+          "terminal": "won",
+          "ticks": 2736,
+          "ownHp": 235.8819,
+          "enemyHp": 0,
+          "stage": 465
+        },
+        "b": {
+          "panelSword": 11273183,
+          "targetDps": 671093300000,
+          "panelSpeed": 2.2802947,
+          "hit5": 809525450000,
+          "terminal": "won",
+          "ticks": 2832,
+          "ownHp": 210.9718,
+          "enemyHp": 0,
+          "stage": 465
+        },
+        "panelDelta": 0.15207771,
+        "dpsDelta": 0.11953368,
+        "first5Delta": 0.047484818
+      },
+      {
+        "label": "T6 单兵孤鸿携三谱",
+        "a": {
+          "panelSword": 11041893,
+          "targetDps": 525737460000,
+          "panelSpeed": 1.7372946,
+          "hit5": 898586920000,
+          "terminal": "won",
+          "ticks": 3264,
+          "ownHp": 136.5142,
+          "enemyHp": 0,
+          "stage": 465
+        },
+        "b": {
+          "panelSword": 11269967,
+          "targetDps": 530597950000,
+          "panelSpeed": 1.7372946,
+          "hit5": 906894440000,
+          "terminal": "won",
+          "ticks": 3216,
+          "ownHp": 136.5142,
+          "enemyHp": 0,
+          "stage": 465
+        },
+        "panelDelta": 0.020655335,
+        "dpsDelta": 0.0092450897,
+        "first5Delta": 0.0092450934
+      },
+      {
+        "label": "四件青冥折锋开关",
+        "a": {
+          "panelSword": 11273183,
+          "targetDps": 671093300000,
+          "panelSpeed": 2.2802947,
+          "hit5": 809525450000,
+          "terminal": "won",
+          "ticks": 2832,
+          "ownHp": 210.9718,
+          "enemyHp": 0,
+          "stage": 465
+        },
+        "b": {
+          "panelSword": 7214837.2,
+          "targetDps": 671093300000,
+          "panelSpeed": 2.2802947,
+          "hit5": 809525450000,
+          "terminal": "won",
+          "ticks": 2832,
+          "ownHp": 210.9718,
+          "enemyHp": 0,
+          "stage": 465
+        },
+        "panelDelta": -0.35999999,
+        "dpsDelta": 0,
+        "first5Delta": 0
+      },
+      {
+        "label": "剑冢遗韵双珍 上架",
+        "a": {
+          "panelSword": 8905572,
+          "targetDps": 379511320000,
+          "panelSpeed": 1.6390436,
+          "hit5": 169271410000,
+          "terminal": "slain",
+          "ticks": 5329,
+          "ownHp": 0,
+          "enemyHp": 4571680400000,
+          "stage": 465
+        },
+        "b": {
+          "panelSword": 11095645,
+          "targetDps": 399472560000,
+          "panelSpeed": 1.7163037,
+          "hit5": 241403700000,
+          "terminal": "slain",
+          "ticks": 3900,
+          "ownHp": 0,
+          "enemyHp": 5084626400000,
+          "stage": 465
+        },
+        "panelDelta": 0.24592165,
+        "dpsDelta": 0.052597219,
+        "first5Delta": 0.42613392
+      },
+      {
+        "label": "破军只点亮 对 已装配",
+        "a": {
+          "panelSword": 10817488,
+          "targetDps": 414813740000,
+          "panelSpeed": 1.9156232,
+          "hit5": 217587610000,
+          "terminal": "slain",
+          "ticks": 4771,
+          "ownHp": 0,
+          "enemyHp": 4673039000000,
+          "stage": 465
+        },
+        "b": {
+          "panelSword": 10817488,
+          "targetDps": 430143650000,
+          "panelSpeed": 1.9156232,
+          "hit5": 223337190000,
+          "terminal": "slain",
+          "ticks": 3807,
+          "ownHp": 0,
+          "enemyHp": 4996730700000,
+          "stage": 465
+        },
+        "panelDelta": 0,
+        "dpsDelta": 0.036956129,
+        "first5Delta": 0.026424207
+      },
+      {
+        "label": "破军 加装加速核",
+        "a": {
+          "panelSword": 10817488,
+          "targetDps": 430143650000,
+          "panelSpeed": 1.9156232,
+          "hit5": 223337190000,
+          "terminal": "slain",
+          "ticks": 3807,
+          "ownHp": 0,
+          "enemyHp": 4996730700000,
+          "stage": 465
+        },
+        "b": {
+          "panelSword": 10817488,
+          "targetDps": 443378410000,
+          "panelSpeed": 1.9156232,
+          "hit5": 212229380000,
+          "terminal": "slain",
+          "ticks": 3807,
+          "ownHp": 0,
+          "enemyHp": 4952514900000,
+          "stage": 465
+        },
+        "panelDelta": 0,
+        "dpsDelta": 0.030768233,
+        "first5Delta": -0.049735604
+      },
+      {
+        "label": "同纸鸢剑 借木剑20级",
+        "a": {
+          "panelSword": 43.034673,
+          "targetDps": 139.49258,
+          "panelSpeed": 1.7009056,
+          "hit5": 355.71047,
+          "terminal": "won",
+          "ticks": 1010,
+          "ownHp": 182.07835,
+          "enemyHp": 0,
+          "stage": 16
+        },
+        "b": {
+          "panelSword": 131.04036,
+          "targetDps": 214.4739,
+          "panelSpeed": 1.7009056,
+          "hit5": 409.60485,
+          "terminal": "won",
+          "ticks": 869,
+          "ownHp": 182.07835,
+          "enemyHp": 0,
+          "stage": 16
+        },
+        "panelDelta": 2.0449949,
+        "dpsDelta": 0.53752909,
+        "first5Delta": 0.15151193
+      },
+      {
+        "label": "换剑前后 20级木→0级借18纸鸢",
+        "a": {
+          "panelSword": 143.69247,
+          "targetDps": 477.87686,
+          "panelSpeed": 1.9924121,
+          "hit5": 320.78064,
+          "terminal": "won",
+          "ticks": 983,
+          "ownHp": 182.07835,
+          "enemyHp": 0,
+          "stage": 16
+        },
+        "b": {
+          "panelSword": 131.04036,
+          "targetDps": 214.4739,
+          "panelSpeed": 1.7009056,
+          "hit5": 409.60485,
+          "terminal": "won",
+          "ticks": 869,
+          "ownHp": 182.07835,
+          "enemyHp": 0,
+          "stage": 16
+        },
+        "panelDelta": -0.088049917,
+        "dpsDelta": -0.55119421,
+        "first5Delta": 0.27690016
+      }
+    ]
+  },
+  "random": {
+    "inscriptions": 12,
+    "affixTypes": 8,
+    "inscriptionTries": [
+      {
+        "thunderPool": false,
+        "attempts": {
+          "n": 10000,
+          "min": 1,
+          "p01": 1,
+          "p10": 2,
+          "p25": 4,
+          "p50": 8,
+          "p75": 17,
+          "p90": 28,
+          "p99": 54,
+          "max": 111,
+          "mean": 12.1196,
+          "variance": 135.9677,
+          "worstCost1pctMean": 65.66
+        },
+        "pity": "none",
+        "stonesP50": 54400,
+        "stonesP99": 367200
+      },
+      {
+        "thunderPool": true,
+        "attempts": {
+          "n": 10000,
+          "min": 1,
+          "p01": 1,
+          "p10": 1,
+          "p25": 2,
+          "p50": 4,
+          "p75": 8,
+          "p90": 13,
+          "p99": 26,
+          "max": 48,
+          "mean": 6.0563,
+          "variance": 29.84673,
+          "worstCost1pctMean": 31.17
+        },
+        "pity": "none",
+        "stonesP50": 27200,
+        "stonesP99": 176800
+      }
+    ],
+    "reforgeTries": [
+      {
+        "boosted": false,
+        "locked": false,
+        "attempts": {
+          "n": 10000,
+          "min": 1,
+          "p01": 1,
+          "p10": 4,
+          "p25": 10,
+          "p50": 23,
+          "p75": 45,
+          "p90": 76,
+          "p99": 147,
+          "max": 321,
+          "mean": 32.7787,
+          "variance": 1031.1273,
+          "worstCost1pctMean": 176.11
+        },
+        "pity": "none"
+      },
+      {
+        "boosted": false,
+        "locked": true,
+        "attempts": {
+          "n": 10000,
+          "min": 1,
+          "p01": 1,
+          "p10": 7,
+          "p25": 18,
+          "p50": 41,
+          "p75": 81,
+          "p90": 134,
+          "p99": 265,
+          "max": 694,
+          "mean": 58.7184,
+          "variance": 3436.7689,
+          "worstCost1pctMean": 335.86
+        },
+        "pity": "none"
+      },
+      {
+        "boosted": true,
+        "locked": false,
+        "attempts": {
+          "n": 10000,
+          "min": 1,
+          "p01": 1,
+          "p10": 1,
+          "p25": 2,
+          "p50": 5,
+          "p75": 10,
+          "p90": 16,
+          "p99": 31,
+          "max": 67,
+          "mean": 7.2727,
+          "variance": 44.595135,
+          "worstCost1pctMean": 37.77
+        },
+        "pity": "none"
+      },
+      {
+        "boosted": true,
+        "locked": true,
+        "attempts": {
+          "n": 10000,
+          "min": 1,
+          "p01": 1,
+          "p10": 2,
+          "p25": 4,
+          "p50": 9,
+          "p75": 17,
+          "p90": 28,
+          "p99": 56,
+          "max": 135,
+          "mean": 12.729,
+          "variance": 145.37376,
+          "worstCost1pctMean": 67.83
+        },
+        "pity": "none"
+      }
+    ],
+    "immortal": {
+      "attempts": {
+        "n": 10000,
+        "min": 1,
+        "p01": 1,
+        "p10": 1,
+        "p25": 2,
+        "p50": 4,
+        "p75": 7,
+        "p90": 12,
+        "p99": 23,
+        "max": 47,
+        "mean": 5.4094,
+        "variance": 23.616992,
+        "worstCost1pctMean": 27.28
+      },
+      "stonePerAttempt": 4805952,
+      "itemPerAttempt": 1,
+      "attemptsPerDay": 3,
+      "daysP50": 2,
+      "daysP99": 8,
+      "pity": "none"
+    },
+    "payment": [
+      {
+        "tier": "silver",
+        "realm": 6,
+        "stones": 6800,
+        "karma": 75,
+        "minSpirit": 620,
+        "guardCost": 28,
+        "nineHits": 9,
+        "strength": 1
+      },
+      {
+        "tier": "violet",
+        "realm": 6,
+        "stones": 13600,
+        "karma": 125,
+        "minSpirit": 1100,
+        "guardCost": 46,
+        "nineHits": 9,
+        "strength": 1.35
+      },
+      {
+        "tier": "karmic",
+        "realm": 7,
+        "stones": 24000,
+        "karma": 175,
+        "minSpirit": 1850,
+        "guardCost": 64,
+        "nineHits": 9,
+        "strength": 1.65
+      }
+    ],
+    "guardRuns": [
+      {
+        "tier": "silver",
+        "guarded": 0,
+        "seconds": 14.85,
+        "stoneDebit": 6800,
+        "spiritDebit": 0,
+        "earned": "storm_etch"
+      },
+      {
+        "tier": "silver",
+        "guarded": 9,
+        "seconds": 14.85,
+        "stoneDebit": 6800,
+        "spiritDebit": 252,
+        "earned": "storm_etch"
+      },
+      {
+        "tier": "violet",
+        "guarded": 0,
+        "seconds": 13.4,
+        "stoneDebit": 13600,
+        "spiritDebit": 0,
+        "earned": null
+      },
+      {
+        "tier": "violet",
+        "guarded": 9,
+        "seconds": 14.85,
+        "stoneDebit": 13600,
+        "spiritDebit": 414,
+        "earned": "storm_etch"
+      },
+      {
+        "tier": "karmic",
+        "guarded": 0,
+        "seconds": 11.95,
+        "stoneDebit": 24000,
+        "spiritDebit": 0,
+        "earned": null
+      },
+      {
+        "tier": "karmic",
+        "guarded": 9,
+        "seconds": 14.85,
+        "stoneDebit": 24000,
+        "spiritDebit": 576,
+        "earned": "storm_etch"
+      }
+    ],
+    "stagePrices": [
+      {
+        "domain": 2,
+        "at": 65,
+        "stoneRateMinute": 305.11172,
+        "essenceRateHour": 11.25,
+        "reforgeRare": {
+          "stones": 17,
+          "spirit": 90
+        },
+        "reforgeEpic": {
+          "stones": 43,
+          "spirit": 225
+        },
+        "silverStoneMinutes": null
+      },
+      {
+        "domain": 4,
+        "at": 165,
+        "stoneRateMinute": 4368.4483,
+        "essenceRateHour": 4.2352941,
+        "reforgeRare": {
+          "stones": 792,
+          "spirit": 110
+        },
+        "reforgeEpic": {
+          "stones": 1980,
+          "spirit": 275
+        },
+        "silverStoneMinutes": null
+      },
+      {
+        "domain": 6,
+        "at": 265,
+        "stoneRateMinute": 38319.711,
+        "essenceRateHour": 3.2142857,
+        "reforgeRare": {
+          "stones": 1914,
+          "spirit": 215
+        },
+        "reforgeEpic": {
+          "stones": 4785,
+          "spirit": 538
+        },
+        "silverStoneMinutes": null
+      },
+      {
+        "domain": 8,
+        "at": 365,
+        "stoneRateMinute": 86064.601,
+        "essenceRateHour": 3.2142857,
+        "reforgeRare": {
+          "stones": 3190,
+          "spirit": 370
+        },
+        "reforgeEpic": {
+          "stones": 7975,
+          "spirit": 925
+        },
+        "silverStoneMinutes": 0.079010417
+      },
+      {
+        "domain": 10,
+        "at": 465,
+        "stoneRateMinute": 170351.64,
+        "essenceRateHour": 3.2142857,
+        "reforgeRare": {
+          "stones": 8800,
+          "spirit": 875
+        },
+        "reforgeEpic": {
+          "stones": 22000,
+          "spirit": 2188
+        },
+        "silverStoneMinutes": 0.039917433
+      },
+      {
+        "domain": 12,
+        "at": 565,
+        "stoneRateMinute": 278773.08,
+        "essenceRateHour": 3.2142857,
+        "reforgeRare": {
+          "stones": 18260,
+          "spirit": 1930
+        },
+        "reforgeEpic": {
+          "stones": 45650,
+          "spirit": 4825
+        },
+        "silverStoneMinutes": 0.024392599
+      }
+    ],
+    "declinedWash": {
+      "debit": {
+        "stones": 3190,
+        "spirit": 370,
+        "item": 1
+      },
+      "rerollPending": false
+    }
+  }
+}
