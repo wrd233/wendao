@@ -1,0 +1,1027 @@
+{
+  "protocol": "W1-E.1",
+  "source": "14891402409462bacffde61cc5507634e59dd128",
+  "hz": 120,
+  "probe": "vermilion_phoenix/daily_raid",
+  "seeds": [
+    7,
+    17,
+    42
+  ],
+  "rows": [
+    {
+      "fixture": "controlled",
+      "seed": 7,
+      "policy": "far-anchor",
+      "actualSetup": {
+        "hp": 1000000,
+        "atk": 100,
+        "enemyAtk": 1,
+        "barHp": 3000
+      },
+      "endTick": 9000,
+      "status": "win",
+      "casts": [
+        2641,
+        5281,
+        7921
+      ],
+      "clears": [],
+      "events": [
+        {
+          "tick": 3720,
+          "kind": "rain"
+        },
+        {
+          "tick": 6360,
+          "kind": "rain"
+        },
+        {
+          "tick": 9000,
+          "kind": "rain"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "far"
+        }
+      ],
+      "terminal": {
+        "bars": 0,
+        "bossDamage": 405.61056942271534,
+        "pillars": 0,
+        "interrupts": 0,
+        "hordeKills": 54,
+        "raidSurvived": true
+      }
+    },
+    {
+      "fixture": "controlled",
+      "seed": 7,
+      "policy": "read-pillars",
+      "actualSetup": {
+        "hp": 1000000,
+        "atk": 100,
+        "enemyAtk": 1,
+        "barHp": 3000
+      },
+      "endTick": 9000,
+      "status": "win",
+      "casts": [
+        2641,
+        5281,
+        7921
+      ],
+      "clears": [
+        2976,
+        3168,
+        3294,
+        5616,
+        5808,
+        5934,
+        8256,
+        8448,
+        8574
+      ],
+      "events": [
+        {
+          "tick": 3294,
+          "kind": "interrupt"
+        },
+        {
+          "tick": 5934,
+          "kind": "interrupt"
+        },
+        {
+          "tick": 8574,
+          "kind": "interrupt"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "far"
+        },
+        {
+          "at": 2653,
+          "which": "pillar:2"
+        },
+        {
+          "at": 2977,
+          "which": "pillar:9"
+        },
+        {
+          "at": 3169,
+          "which": "pillar:16"
+        },
+        {
+          "at": 3301,
+          "which": "far"
+        },
+        {
+          "at": 5293,
+          "which": "pillar:41"
+        },
+        {
+          "at": 5617,
+          "which": "pillar:48"
+        },
+        {
+          "at": 5809,
+          "which": "pillar:55"
+        },
+        {
+          "at": 5941,
+          "which": "far"
+        },
+        {
+          "at": 7933,
+          "which": "pillar:80"
+        },
+        {
+          "at": 8257,
+          "which": "pillar:87"
+        },
+        {
+          "at": 8449,
+          "which": "pillar:94"
+        },
+        {
+          "at": 8581,
+          "which": "far"
+        }
+      ],
+      "terminal": {
+        "bars": 1,
+        "bossDamage": 6258.534969422733,
+        "pillars": 9,
+        "interrupts": 3,
+        "hordeKills": 54,
+        "raidSurvived": true
+      }
+    },
+    {
+      "fixture": "controlled",
+      "seed": 7,
+      "policy": "auto",
+      "actualSetup": {
+        "hp": 1000000,
+        "atk": 100,
+        "enemyAtk": 1,
+        "barHp": 3000
+      },
+      "endTick": 9000,
+      "status": "win",
+      "casts": [
+        2641,
+        5281,
+        7921
+      ],
+      "clears": [
+        2688,
+        2778,
+        2898,
+        5328,
+        5418,
+        5450,
+        7968,
+        8058,
+        8083
+      ],
+      "events": [
+        {
+          "tick": 2898,
+          "kind": "interrupt"
+        },
+        {
+          "tick": 5450,
+          "kind": "interrupt"
+        },
+        {
+          "tick": 8083,
+          "kind": "interrupt"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "auto"
+        }
+      ],
+      "terminal": {
+        "bars": 6,
+        "bossDamage": 29296.224269422702,
+        "pillars": 9,
+        "interrupts": 3,
+        "hordeKills": 54,
+        "raidSurvived": true
+      }
+    },
+    {
+      "fixture": "controlled",
+      "seed": 17,
+      "policy": "far-anchor",
+      "actualSetup": {
+        "hp": 1000000,
+        "atk": 100,
+        "enemyAtk": 1,
+        "barHp": 3000
+      },
+      "endTick": 9000,
+      "status": "win",
+      "casts": [
+        2641,
+        5281,
+        7921
+      ],
+      "clears": [],
+      "events": [
+        {
+          "tick": 3720,
+          "kind": "rain"
+        },
+        {
+          "tick": 6360,
+          "kind": "rain"
+        },
+        {
+          "tick": 9000,
+          "kind": "rain"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "far"
+        }
+      ],
+      "terminal": {
+        "bars": 0,
+        "bossDamage": 405.61056942271534,
+        "pillars": 0,
+        "interrupts": 0,
+        "hordeKills": 54,
+        "raidSurvived": true
+      }
+    },
+    {
+      "fixture": "controlled",
+      "seed": 17,
+      "policy": "read-pillars",
+      "actualSetup": {
+        "hp": 1000000,
+        "atk": 100,
+        "enemyAtk": 1,
+        "barHp": 3000
+      },
+      "endTick": 9000,
+      "status": "win",
+      "casts": [
+        2641,
+        5281,
+        7921
+      ],
+      "clears": [
+        2976,
+        3168,
+        3294,
+        5616,
+        5808,
+        5934,
+        8256,
+        8448,
+        8574
+      ],
+      "events": [
+        {
+          "tick": 3294,
+          "kind": "interrupt"
+        },
+        {
+          "tick": 5934,
+          "kind": "interrupt"
+        },
+        {
+          "tick": 8574,
+          "kind": "interrupt"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "far"
+        },
+        {
+          "at": 2653,
+          "which": "pillar:2"
+        },
+        {
+          "at": 2977,
+          "which": "pillar:9"
+        },
+        {
+          "at": 3169,
+          "which": "pillar:16"
+        },
+        {
+          "at": 3301,
+          "which": "far"
+        },
+        {
+          "at": 5293,
+          "which": "pillar:41"
+        },
+        {
+          "at": 5617,
+          "which": "pillar:48"
+        },
+        {
+          "at": 5809,
+          "which": "pillar:55"
+        },
+        {
+          "at": 5941,
+          "which": "far"
+        },
+        {
+          "at": 7933,
+          "which": "pillar:80"
+        },
+        {
+          "at": 8257,
+          "which": "pillar:87"
+        },
+        {
+          "at": 8449,
+          "which": "pillar:94"
+        },
+        {
+          "at": 8581,
+          "which": "far"
+        }
+      ],
+      "terminal": {
+        "bars": 1,
+        "bossDamage": 6124.262769422727,
+        "pillars": 9,
+        "interrupts": 3,
+        "hordeKills": 54,
+        "raidSurvived": true
+      }
+    },
+    {
+      "fixture": "controlled",
+      "seed": 17,
+      "policy": "auto",
+      "actualSetup": {
+        "hp": 1000000,
+        "atk": 100,
+        "enemyAtk": 1,
+        "barHp": 3000
+      },
+      "endTick": 9000,
+      "status": "win",
+      "casts": [
+        2641,
+        5281,
+        7921
+      ],
+      "clears": [
+        2688,
+        2778,
+        2898,
+        5328,
+        5418,
+        5461,
+        7968,
+        8094,
+        8178
+      ],
+      "events": [
+        {
+          "tick": 2898,
+          "kind": "interrupt"
+        },
+        {
+          "tick": 5461,
+          "kind": "interrupt"
+        },
+        {
+          "tick": 8178,
+          "kind": "interrupt"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "auto"
+        }
+      ],
+      "terminal": {
+        "bars": 6,
+        "bossDamage": 28830.94196942274,
+        "pillars": 9,
+        "interrupts": 3,
+        "hordeKills": 54,
+        "raidSurvived": true
+      }
+    },
+    {
+      "fixture": "controlled",
+      "seed": 42,
+      "policy": "far-anchor",
+      "actualSetup": {
+        "hp": 1000000,
+        "atk": 100,
+        "enemyAtk": 1,
+        "barHp": 3000
+      },
+      "endTick": 9000,
+      "status": "win",
+      "casts": [
+        2641,
+        5281,
+        7921
+      ],
+      "clears": [],
+      "events": [
+        {
+          "tick": 3720,
+          "kind": "rain"
+        },
+        {
+          "tick": 6360,
+          "kind": "rain"
+        },
+        {
+          "tick": 9000,
+          "kind": "rain"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "far"
+        }
+      ],
+      "terminal": {
+        "bars": 0,
+        "bossDamage": 405.61056942271534,
+        "pillars": 0,
+        "interrupts": 0,
+        "hordeKills": 54,
+        "raidSurvived": true
+      }
+    },
+    {
+      "fixture": "controlled",
+      "seed": 42,
+      "policy": "read-pillars",
+      "actualSetup": {
+        "hp": 1000000,
+        "atk": 100,
+        "enemyAtk": 1,
+        "barHp": 3000
+      },
+      "endTick": 9000,
+      "status": "win",
+      "casts": [
+        2641,
+        5281,
+        7921
+      ],
+      "clears": [
+        2976,
+        3168,
+        3294,
+        5616,
+        5808,
+        5934,
+        8256,
+        8448,
+        8574
+      ],
+      "events": [
+        {
+          "tick": 3294,
+          "kind": "interrupt"
+        },
+        {
+          "tick": 5934,
+          "kind": "interrupt"
+        },
+        {
+          "tick": 8574,
+          "kind": "interrupt"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "far"
+        },
+        {
+          "at": 2653,
+          "which": "pillar:2"
+        },
+        {
+          "at": 2977,
+          "which": "pillar:9"
+        },
+        {
+          "at": 3169,
+          "which": "pillar:16"
+        },
+        {
+          "at": 3301,
+          "which": "far"
+        },
+        {
+          "at": 5293,
+          "which": "pillar:41"
+        },
+        {
+          "at": 5617,
+          "which": "pillar:48"
+        },
+        {
+          "at": 5809,
+          "which": "pillar:55"
+        },
+        {
+          "at": 5941,
+          "which": "far"
+        },
+        {
+          "at": 7933,
+          "which": "pillar:80"
+        },
+        {
+          "at": 8257,
+          "which": "pillar:87"
+        },
+        {
+          "at": 8449,
+          "which": "pillar:94"
+        },
+        {
+          "at": 8581,
+          "which": "far"
+        }
+      ],
+      "terminal": {
+        "bars": 1,
+        "bossDamage": 6111.807869422715,
+        "pillars": 9,
+        "interrupts": 3,
+        "hordeKills": 54,
+        "raidSurvived": true
+      }
+    },
+    {
+      "fixture": "controlled",
+      "seed": 42,
+      "policy": "auto",
+      "actualSetup": {
+        "hp": 1000000,
+        "atk": 100,
+        "enemyAtk": 1,
+        "barHp": 3000
+      },
+      "endTick": 9000,
+      "status": "win",
+      "casts": [
+        2641,
+        5281,
+        7921
+      ],
+      "clears": [
+        2688,
+        2778,
+        2898,
+        5328,
+        5418,
+        5447,
+        7968,
+        8058,
+        8108
+      ],
+      "events": [
+        {
+          "tick": 2898,
+          "kind": "interrupt"
+        },
+        {
+          "tick": 5447,
+          "kind": "interrupt"
+        },
+        {
+          "tick": 8108,
+          "kind": "interrupt"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "auto"
+        }
+      ],
+      "terminal": {
+        "bars": 6,
+        "bossDamage": 29195.790269422694,
+        "pillars": 9,
+        "interrupts": 3,
+        "hordeKills": 54,
+        "raidSurvived": true
+      }
+    },
+    {
+      "fixture": "unaltered-setup",
+      "seed": 7,
+      "policy": "far-anchor",
+      "actualSetup": {
+        "hp": 282,
+        "atk": 3361.451784865088,
+        "enemyAtk": 60.55199999999999,
+        "barHp": 296168669206.95996
+      },
+      "endTick": 3812,
+      "status": "lose",
+      "casts": [
+        2641
+      ],
+      "clears": [],
+      "events": [
+        {
+          "tick": 3720,
+          "kind": "rain"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "far"
+        }
+      ],
+      "terminal": {
+        "bars": 0,
+        "bossDamage": 13634.40625,
+        "pillars": 0,
+        "interrupts": 0,
+        "hordeKills": 0,
+        "raidSurvived": false
+      }
+    },
+    {
+      "fixture": "unaltered-setup",
+      "seed": 7,
+      "policy": "read-pillars",
+      "actualSetup": {
+        "hp": 282,
+        "atk": 3361.451784865088,
+        "enemyAtk": 60.55199999999999,
+        "barHp": 296168669206.95996
+      },
+      "endTick": 4410,
+      "status": "lose",
+      "casts": [
+        2641
+      ],
+      "clears": [],
+      "events": [
+        {
+          "tick": 3720,
+          "kind": "rain"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "far"
+        },
+        {
+          "at": 2653,
+          "which": "pillar:2"
+        },
+        {
+          "at": 3721,
+          "which": "far"
+        }
+      ],
+      "terminal": {
+        "bars": 0,
+        "bossDamage": 17190.78125,
+        "pillars": 0,
+        "interrupts": 0,
+        "hordeKills": 0,
+        "raidSurvived": false
+      }
+    },
+    {
+      "fixture": "unaltered-setup",
+      "seed": 7,
+      "policy": "auto",
+      "actualSetup": {
+        "hp": 282,
+        "atk": 3361.451784865088,
+        "enemyAtk": 60.55199999999999,
+        "barHp": 296168669206.95996
+      },
+      "endTick": 9000,
+      "status": "win",
+      "casts": [
+        2641,
+        5281,
+        7921
+      ],
+      "clears": [],
+      "events": [
+        {
+          "tick": 3720,
+          "kind": "rain"
+        },
+        {
+          "tick": 6360,
+          "kind": "rain"
+        },
+        {
+          "tick": 9000,
+          "kind": "rain"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "auto"
+        }
+      ],
+      "terminal": {
+        "bars": 0,
+        "bossDamage": 233317.09375,
+        "pillars": 0,
+        "interrupts": 0,
+        "hordeKills": 0,
+        "raidSurvived": true
+      }
+    },
+    {
+      "fixture": "unaltered-setup",
+      "seed": 17,
+      "policy": "far-anchor",
+      "actualSetup": {
+        "hp": 282,
+        "atk": 3361.451784865088,
+        "enemyAtk": 60.55199999999999,
+        "barHp": 296168669206.95996
+      },
+      "endTick": 3824,
+      "status": "lose",
+      "casts": [
+        2641
+      ],
+      "clears": [],
+      "events": [
+        {
+          "tick": 3720,
+          "kind": "rain"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "far"
+        }
+      ],
+      "terminal": {
+        "bars": 0,
+        "bossDamage": 13634.40625,
+        "pillars": 0,
+        "interrupts": 0,
+        "hordeKills": 0,
+        "raidSurvived": false
+      }
+    },
+    {
+      "fixture": "unaltered-setup",
+      "seed": 17,
+      "policy": "read-pillars",
+      "actualSetup": {
+        "hp": 282,
+        "atk": 3361.451784865088,
+        "enemyAtk": 60.55199999999999,
+        "barHp": 296168669206.95996
+      },
+      "endTick": 4448,
+      "status": "lose",
+      "casts": [
+        2641
+      ],
+      "clears": [],
+      "events": [
+        {
+          "tick": 3720,
+          "kind": "rain"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "far"
+        },
+        {
+          "at": 2653,
+          "which": "pillar:2"
+        },
+        {
+          "at": 3721,
+          "which": "far"
+        }
+      ],
+      "terminal": {
+        "bars": 0,
+        "bossDamage": 16919.875,
+        "pillars": 0,
+        "interrupts": 0,
+        "hordeKills": 0,
+        "raidSurvived": false
+      }
+    },
+    {
+      "fixture": "unaltered-setup",
+      "seed": 17,
+      "policy": "auto",
+      "actualSetup": {
+        "hp": 282,
+        "atk": 3361.451784865088,
+        "enemyAtk": 60.55199999999999,
+        "barHp": 296168669206.95996
+      },
+      "endTick": 9000,
+      "status": "win",
+      "casts": [
+        2641,
+        5281,
+        7921
+      ],
+      "clears": [],
+      "events": [
+        {
+          "tick": 3720,
+          "kind": "rain"
+        },
+        {
+          "tick": 6360,
+          "kind": "rain"
+        },
+        {
+          "tick": 9000,
+          "kind": "rain"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "auto"
+        }
+      ],
+      "terminal": {
+        "bars": 0,
+        "bossDamage": 233374.875,
+        "pillars": 0,
+        "interrupts": 0,
+        "hordeKills": 0,
+        "raidSurvived": true
+      }
+    },
+    {
+      "fixture": "unaltered-setup",
+      "seed": 42,
+      "policy": "far-anchor",
+      "actualSetup": {
+        "hp": 282,
+        "atk": 3361.451784865088,
+        "enemyAtk": 60.55199999999999,
+        "barHp": 296168669206.95996
+      },
+      "endTick": 3824,
+      "status": "lose",
+      "casts": [
+        2641
+      ],
+      "clears": [],
+      "events": [
+        {
+          "tick": 3720,
+          "kind": "rain"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "far"
+        }
+      ],
+      "terminal": {
+        "bars": 0,
+        "bossDamage": 13634.40625,
+        "pillars": 0,
+        "interrupts": 0,
+        "hordeKills": 0,
+        "raidSurvived": false
+      }
+    },
+    {
+      "fixture": "unaltered-setup",
+      "seed": 42,
+      "policy": "read-pillars",
+      "actualSetup": {
+        "hp": 282,
+        "atk": 3361.451784865088,
+        "enemyAtk": 60.55199999999999,
+        "barHp": 296168669206.95996
+      },
+      "endTick": 4481,
+      "status": "lose",
+      "casts": [
+        2641
+      ],
+      "clears": [],
+      "events": [
+        {
+          "tick": 3720,
+          "kind": "rain"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "far"
+        },
+        {
+          "at": 2653,
+          "which": "pillar:2"
+        },
+        {
+          "at": 3721,
+          "which": "far"
+        }
+      ],
+      "terminal": {
+        "bars": 0,
+        "bossDamage": 17547.875,
+        "pillars": 0,
+        "interrupts": 0,
+        "hordeKills": 0,
+        "raidSurvived": false
+      }
+    },
+    {
+      "fixture": "unaltered-setup",
+      "seed": 42,
+      "policy": "auto",
+      "actualSetup": {
+        "hp": 282,
+        "atk": 3361.451784865088,
+        "enemyAtk": 60.55199999999999,
+        "barHp": 296168669206.95996
+      },
+      "endTick": 9000,
+      "status": "win",
+      "casts": [
+        2641,
+        5281,
+        7921
+      ],
+      "clears": [],
+      "events": [
+        {
+          "tick": 3720,
+          "kind": "rain"
+        },
+        {
+          "tick": 6360,
+          "kind": "rain"
+        },
+        {
+          "tick": 9000,
+          "kind": "rain"
+        }
+      ],
+      "commands": [
+        {
+          "at": 1,
+          "which": "auto"
+        }
+      ],
+      "terminal": {
+        "bars": 0,
+        "bossDamage": 233044.921875,
+        "pillars": 0,
+        "interrupts": 0,
+        "hordeKills": 0,
+        "raidSurvived": true
+      }
+    }
+  ]
+}

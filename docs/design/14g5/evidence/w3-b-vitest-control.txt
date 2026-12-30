@@ -1,0 +1,38 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> wendao-changsheng@0.1.0 test
+> vitest run --maxWorkers=1 src/engine/balanceAudit.test.ts -t 200 关实战计时
+
+
+ RUN  v5.1.2 <pure-V13-control>
+
+stdout | src/engine/balanceAudit.test.ts > V11 讨伐与前沿 > 200 关实战计时
+OLD 50 [ 247.31666666666672, 76.73333333333335 ] 0.3102634948446661
+OLD 100 [ 567.5916666666666, 173.36666666666662 ] 0.3054425863663725
+OLD 150 [ 804.1833333333332, 246.14166666666637 ] 0.3060765579987976
+OLD 200 [ 1120.3333333333333, 341.6666666666665 ] 0.3049687592978279
+
+ ❯ src/engine/balanceAudit.test.ts (91 tests | 1 failed | 90 skipped) 98923ms
+   ❯ V11 讨伐与前沿 (19)
+     × 200 关实战计时 98921ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/engine/balanceAudit.test.ts > V11 讨伐与前沿 > 200 关实战计时
+TestTimeoutError: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/engine/balanceAudit.test.ts:1340:3
+    1338|     expect(rows[1].dps).toBeGreaterThan(rows[0].dps * 1.15)
+    1339|   })
+    1340|   it('200 关实战计时', () => {
+       |   ^
+    1341|     const { s, plan } = profile(0, 'A')
+    1342|     s.reincarnationCount = 1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 90 skipped (91)
+   Start at  13:40:58
+   Duration  109.38s (tests 91%, transform 8%, import 1%)

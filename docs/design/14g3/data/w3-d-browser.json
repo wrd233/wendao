@@ -1,0 +1,32 @@
+{
+  "sha256": "be3dc52ede5be4b9a481f80a12202534efa8ecc8c2850784bce3ee253384722d",
+  "browser": "158.0.8127.0",
+  "reports": [
+    {
+      "width": 1280,
+      "height": 800,
+      "touchEmulation": false,
+      "transitions": 67,
+      "observedUrls": 1,
+      "http": 0,
+      "pageErrors": 0,
+      "trustedKeys": 53,
+      "trustedTouch": 0,
+      "reset": "all 11 controls match initial values",
+      "nullExamples": 4
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "touchEmulation": true,
+      "transitions": 67,
+      "observedUrls": 1,
+      "http": 0,
+      "pageErrors": 0,
+      "trustedKeys": 52,
+      "trustedTouch": 2,
+      "reset": "all 11 controls match initial values",
+      "nullExamples": 4
+    }
+  ]
+}

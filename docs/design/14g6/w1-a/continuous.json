@@ -1,0 +1,283 @@
+{
+  "strategy": "休闲剑形，前 120m 与自然线完全相同，随后不下线再玩 60m。原 Run.play 不变，150m 新采样本身是一个决策停点。",
+  "windows": [
+    {
+      "minute": 5,
+      "floor": 11,
+      "realm": 1,
+      "seen": 6,
+      "newNodes": [
+        {
+          "id": "core_tower_cultivation",
+          "wallSec": 0,
+          "floor": 0
+        },
+        {
+          "id": "tower_auto_push",
+          "wallSec": 153.7,
+          "floor": 5
+        },
+        {
+          "id": "gear_enhance_main",
+          "wallSec": 260.72,
+          "floor": 10
+        },
+        {
+          "id": "star_call_altar",
+          "wallSec": 260.72,
+          "floor": 10
+        },
+        {
+          "id": "codex_archive",
+          "wallSec": 260.72,
+          "floor": 10
+        },
+        {
+          "id": "meridian_small_cycle",
+          "wallSec": 260.72,
+          "floor": 10
+        }
+      ],
+      "events": {
+        "灵海穴": 1,
+        "产速↑36": 1,
+        "产速↑50": 1,
+        "首十连入阵": 1,
+        "Lv.5": 1,
+        "炼气圆满": 1
+      },
+      "weaponLevel": 5,
+      "stageStoneRatePerMinute": 51.436867236104014,
+      "missing": [
+        "灵气"
+      ]
+    },
+    {
+      "minute": 15,
+      "floor": 60,
+      "realm": 1,
+      "seen": 10,
+      "newNodes": [
+        {
+          "id": "gear_form_compare",
+          "wallSec": 337.79,
+          "floor": 13
+        },
+        {
+          "id": "heart_demon_ignite",
+          "wallSec": 461.32,
+          "floor": 25
+        },
+        {
+          "id": "coffer_jade",
+          "wallSec": 504.04,
+          "floor": 28
+        },
+        {
+          "id": "sword_deck_practice",
+          "wallSec": 881.75,
+          "floor": 60
+        }
+      ],
+      "events": {
+        "百会·小周天": 1,
+        "产速↑68": 1,
+        "首把机制兵": 1,
+        "Lv.10": 1,
+        "小境": 3,
+        "产速↑92": 1,
+        "Lv.20": 1,
+        "产速↑195": 1,
+        "常驻十连": 1
+      },
+      "weaponLevel": 20,
+      "stageStoneRatePerMinute": 246.6443997712392,
+      "missing": [
+        "灵气"
+      ]
+    },
+    {
+      "minute": 30,
+      "floor": 100,
+      "realm": 2,
+      "seen": 18,
+      "newNodes": [
+        {
+          "id": "gear_form_tier2",
+          "wallSec": 966.63,
+          "floor": 63
+        },
+        {
+          "id": "cave_formation",
+          "wallSec": 1293.05,
+          "floor": 64
+        },
+        {
+          "id": "gear_affix_reforge",
+          "wallSec": 1293.05,
+          "floor": 64
+        },
+        {
+          "id": "gear_forge_star",
+          "wallSec": 1339.33,
+          "floor": 65
+        },
+        {
+          "id": "coffer_golden",
+          "wallSec": 1472.89,
+          "floor": 78
+        },
+        {
+          "id": "meridian_regular_and_advisor",
+          "wallSec": 1472.89,
+          "floor": 78
+        },
+        {
+          "id": "world_boss_1",
+          "wallSec": 1737.78,
+          "floor": 100
+        },
+        {
+          "id": "market_bazaar",
+          "wallSec": 1737.78,
+          "floor": 100
+        }
+      ],
+      "events": {
+        "筑基初期": 1,
+        "2★": 1,
+        "Lv.30": 1,
+        "Lv.40": 1,
+        "小境": 3,
+        "常驻十连": 1
+      },
+      "weaponLevel": 40,
+      "stageStoneRatePerMinute": 713.2,
+      "missing": [
+        "灵气",
+        "神识"
+      ]
+    },
+    {
+      "minute": 60,
+      "floor": 157,
+      "realm": 3,
+      "seen": 22,
+      "newNodes": [
+        {
+          "id": "market_black_and_target",
+          "wallSec": 3100.29,
+          "floor": 113
+        },
+        {
+          "id": "market_night_poker",
+          "wallSec": 3120.4,
+          "floor": 115
+        },
+        {
+          "id": "cave_td_and_wonders",
+          "wallSec": 3212.21,
+          "floor": 128
+        },
+        {
+          "id": "arena_ladder",
+          "wallSec": 3465.93,
+          "floor": 150
+        }
+      ],
+      "events": {
+        "3★": 1,
+        "信物": 1,
+        "筑基圆满": 1,
+        "常驻十连": 7,
+        "Lv.50": 1,
+        "小境": 2
+      },
+      "weaponLevel": 59,
+      "stageStoneRatePerMinute": 3251.9025063997206,
+      "missing": []
+    },
+    {
+      "minute": 120,
+      "floor": 164,
+      "realm": 3,
+      "seen": 23,
+      "newNodes": [
+        {
+          "id": "coffer_creation",
+          "wallSec": 3743.96,
+          "floor": 163
+        }
+      ],
+      "events": {
+        "常驻十连": 1,
+        "小境": 1,
+        "Lv.60": 1
+      },
+      "weaponLevel": 60,
+      "stageStoneRatePerMinute": 3803.301478588371,
+      "missing": [
+        "神识"
+      ]
+    },
+    {
+      "minute": 150,
+      "floor": 200,
+      "realm": 4,
+      "seen": 27,
+      "newNodes": [
+        {
+          "id": "alchemy_furnace",
+          "wallSec": 7964.85,
+          "floor": 164
+        },
+        {
+          "id": "alchemy_fire_and_pills",
+          "wallSec": 7964.85,
+          "floor": 164
+        },
+        {
+          "id": "school_sects",
+          "wallSec": 8009.96,
+          "floor": 165
+        },
+        {
+          "id": "combat_counter_spell_and_gu",
+          "wallSec": 8175.23,
+          "floor": 180
+        }
+      ],
+      "events": {
+        "常驻十连": 6,
+        "金丹大道": 1,
+        "升转": 2,
+        "4★": 1,
+        "小境": 3
+      },
+      "weaponLevel": 60,
+      "stageStoneRatePerMinute": 10371.3,
+      "missing": [
+        "灵气",
+        "神识",
+        "灵石"
+      ]
+    },
+    {
+      "minute": 180,
+      "floor": 200,
+      "realm": 4,
+      "seen": 27,
+      "newNodes": [],
+      "events": {
+        "斩赤炉主": 1,
+        "信物": 1
+      },
+      "weaponLevel": 60,
+      "stageStoneRatePerMinute": 10371.3,
+      "missing": [
+        "神识",
+        "灵石"
+      ]
+    }
+  ]
+}

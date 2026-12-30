@@ -1,0 +1,37 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> wendao-changsheng@0.1.0 test
+> vitest run --maxWorkers=1 src/engine/balanceAudit.test.ts -t 九幽万骨皇 两种战法
+
+
+ RUN  v5.1.2 <pure-V13-control>
+
+stdout | src/engine/balanceAudit.test.ts > V11 讨伐与前沿 > 九幽万骨皇 两种战法
+RAID 2 7 0.8589756456979382 [{"damage":8184718177.017105,"bars":9,"kills":892,"breaks":0,"volleys":51,"interrupts":0,"blasts":0,"grazes":0},{"damage":9528463604.304901,"bars":10,"kills":894,"breaks":0,"volleys":5,"interrupts":0,"blasts":0,"grazes":0}]
+RAID 2 13 0.7980364580715582 [{"damage":7551611357.520508,"bars":9,"kills":893,"breaks":0,"volleys":46,"interrupts":0,"blasts":0,"grazes":0},{"damage":9462739804.856598,"bars":10,"kills":894,"breaks":0,"volleys":5,"interrupts":0,"blasts":0,"grazes":0}]
+RAID 2 19 0.8364157471478813 [{"damage":7735217633.7808075,"bars":9,"kills":889,"breaks":0,"volleys":50,"interrupts":0,"blasts":0,"grazes":0},{"damage":9248053566.850403,"bars":10,"kills":896,"breaks":0,"volleys":5,"interrupts":0,"blasts":0,"grazes":0}]
+
+ ❯ src/engine/balanceAudit.test.ts (91 tests | 1 failed | 90 skipped) 5158ms
+   ❯ V11 讨伐与前沿 (19)
+     × 九幽万骨皇 两种战法 5153ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/engine/balanceAudit.test.ts > V11 讨伐与前沿 > 九幽万骨皇 两种战法
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/engine/balanceAudit.test.ts:1283:27
+    1281|
+    1282| describe('V11 讨伐与前沿', () => {
+    1283|   it.each(WORLD_BOSS_SPECS)('$name 两种战法', b => {
+       |                           ^
+    1284|     const setup = makeWorldBossSetup(raidParty(b), b.id, 'daily_raid')
+    1285|     for (const seed of [7, 13, 19]) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 90 skipped (91)
+   Start at  13:43:49
+   Duration  9.31s (tests 59%, transform 23%, import 18%)

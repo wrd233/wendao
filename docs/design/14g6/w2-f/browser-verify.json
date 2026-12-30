@@ -1,0 +1,36 @@
+{
+  "schema": "14g6.workbench.verify.v1",
+  "browser": "158.0.8127.0",
+  "htmlSha256": "0a5debd808189ddcbe37eeeab9b8db0f0f191d917e134ce9d5c08c8c47bc6974",
+  "sourceCount": 13,
+  "results": [
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "deviceType": "desktop",
+      "actions": 127,
+      "assertions": 110,
+      "centerHits": 57,
+      "horizontalOverflow": 0,
+      "externalRequests": [],
+      "consoleOrPageErrors": [],
+      "storageCalls": 0
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "deviceType": "phone",
+      "actions": 127,
+      "assertions": 110,
+      "centerHits": 57,
+      "horizontalOverflow": 0,
+      "externalRequests": [],
+      "consoleOrPageErrors": [],
+      "storageCalls": 0
+    }
+  ]
+}

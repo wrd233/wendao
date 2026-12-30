@@ -1,0 +1,13 @@
+/* 同步：只保留仙山、通用外壳和共享反馈。
+   各 scene-*.css 与对应场景并行加载，异步到达顺序不参与覆盖。 */
+@import './frame.css';
+@import './wave1-polish.css';
+@import './wave2-scenes.css';
+@import './wave3-endgame.css';
+@import './journey.css';
+@import './landscapes.css';
+@import './spirit.css';
+@import './mobile-craft.css';
+@import './afk-storybook.css';
+@import './materials.css';
+@import './feedback.css';

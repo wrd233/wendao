@@ -1,0 +1,15 @@
+dao,tier,realm,gap,input,seed,ticks,elapsedSeconds,outcome,playerHp,opponentHp,earnedCertificate
+alchemy_sage,7,10,0,不出招,1355780,1263,10.525,defeat,0,68057,false
+alchemy_sage,7,10,0,接近出招,1355780,979,8.1583,victory,230.158,0,true
+market_tycoon,7,10,0,不出招,1355780,1263,10.525,defeat,0,68057,false
+market_tycoon,7,10,0,接近出招,1355780,790,6.5833,victory,230.158,0,true
+gear_soul,7,10,0,不出招,1355780,1717,14.3083,defeat,0,68057,false
+gear_soul,7,10,0,接近出招,1355780,643,5.3583,victory,275.447,0,true
+cave_world,7,10,0,不出招,1355780,1263,10.525,defeat,0,68057,false
+cave_world,7,10,0,接近出招,1355780,979,8.1583,victory,230.158,0,true
+meridian_innate,7,10,0,不出招,1355780,14400,120,120秒未决,873.558,68057,false
+meridian_innate,7,10,0,接近出招,1355780,967,8.0583,victory,873.558,0,true
+talent_sovereign,7,10,0,不出招,1355780,1263,10.525,defeat,0,68057,false
+talent_sovereign,7,10,0,接近出招,1355780,979,8.1583,victory,230.158,0,true
+sect_court,7,10,0,不出招,1355780,550,4.5833,defeat,0,108364.665,false
+sect_court,7,10,0,接近出招,1355780,797,6.6417,victory,74.221,0,true

@@ -1,0 +1,8 @@
+/* 星盘、经脉和丹炉之间共用的微动效。 */
+
+@keyframes plume {to{stroke-dashoffset:-1}}
+@keyframes unseal {from{outline:5px solid #fff7be;outline-offset:0}to{outline:1px solid transparent;outline-offset:38px}}
+.v5-shell .game-scene button:is(.acupoint,.sea-core,.hearth,.sky-point,.sky-house) {position:absolute}
+@media(prefers-reduced-motion:reduce){
+ :is(.kiln,.inner-sea,.sky-chart), :is(.kiln,.inner-sea,.sky-chart) * {animation:none!important;transition:none!important}
+}

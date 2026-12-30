@@ -1,0 +1,245 @@
+{
+  "production": {
+    "puzzles": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "firstStarGift": 10,
+    "firstStarGiftXp": 0,
+    "cave": {
+      "chapters": 5,
+      "bosses": 5,
+      "oldRewards": [
+        {
+          "id": "cave_ch1",
+          "relicEssence": 40,
+          "spiritStones": 55
+        },
+        {
+          "id": "cave_ch2",
+          "relicEssence": 70,
+          "spiritStones": 235,
+          "blueprintId": "wind_bell_pavilion"
+        },
+        {
+          "id": "cave_ch3",
+          "relicEssence": 110,
+          "spiritStones": 730,
+          "blueprintId": "sword_corridor"
+        },
+        {
+          "id": "cave_ch4",
+          "relicEssence": 160,
+          "spiritStones": 1320,
+          "blueprintId": "thunder_hall"
+        },
+        {
+          "id": "cave_ch5",
+          "relicEssence": 240,
+          "spiritStones": 2200
+        }
+      ]
+    },
+    "alchemy": {
+      "baseRecipe": [
+        [
+          "green_spirit_grass",
+          2
+        ]
+      ],
+      "manualGoldFixtureXp": 80
+    },
+    "meridian": [
+      {
+        "id": 1,
+        "route": "guard",
+        "turns": 4
+      },
+      {
+        "id": 2,
+        "route": "cycle",
+        "turns": 4
+      },
+      {
+        "id": 3,
+        "route": "guard",
+        "turns": 7
+      },
+      {
+        "id": 4,
+        "route": "teach",
+        "turns": 5
+      },
+      {
+        "id": 5,
+        "route": "heal",
+        "turns": 6
+      },
+      {
+        "id": 6,
+        "route": "thunder",
+        "turns": 6
+      }
+    ],
+    "market": {
+      "totalWins": 1,
+      "maxStakeCleared": 1,
+      "deckStamps": 1,
+      "uniqueDecksCleared": 1,
+      "challengesCleared": 0,
+      "bestEndlessAnte": 0,
+      "milestoneRewards": [
+        {
+          "id": "poker_stake_1",
+          "curioId": "merchant_weights",
+          "relicEssence": 35,
+          "spiritStones": 500
+        }
+      ]
+    },
+    "sect": {
+      "regularMaps": 16,
+      "firstMap": {
+        "faith": 120,
+        "stones": 1200
+      }
+    }
+  },
+  "candidate": {
+    "conditionalBeforeSharedAttentionBudget": {
+      "gear_soul": {
+        "source": "剑匣五局",
+        "ids": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "requested": 200,
+        "insideTimeModel": false,
+        "conditionalPreBudgetSum": 1000,
+        "replay": 0,
+        "secondLifeReplay": 0,
+        "defeatOrUnknown": 0
+      },
+      "talent_sovereign": {
+        "source": "首次上场且发生对应阵营协同的实战",
+        "ids": [
+          "court",
+          "shadow",
+          "domains",
+          "rogue"
+        ],
+        "requested": 150,
+        "insideTimeModel": false,
+        "conditionalPreBudgetSum": 600,
+        "replay": 0,
+        "secondLifeReplay": 0,
+        "defeatOrUnknown": 0
+      },
+      "cave_world": {
+        "source": "塔防五章+五章首领",
+        "ids": [
+          "chapter1",
+          "boss1",
+          "chapter2",
+          "boss2",
+          "chapter3",
+          "boss3",
+          "chapter4",
+          "boss4",
+          "chapter5",
+          "boss5"
+        ],
+        "requested": 620,
+        "insideTimeModel": true,
+        "conditionalPreBudgetSum": 6200,
+        "replay": 0,
+        "secondLifeReplay": 0,
+        "defeatOrUnknown": 0
+      },
+      "alchemy_sage": {
+        "source": "历世首次合法入手的前五种隐藏方（本例取冻结目录前五个）",
+        "ids": [
+          "hidden_venom_pill",
+          "hidden_reverie_pill",
+          "hidden_frost_breath",
+          "hidden_crimson_light",
+          "hidden_void_bloom"
+        ],
+        "requested": 300,
+        "insideTimeModel": false,
+        "conditionalPreBudgetSum": 1500,
+        "replay": 0,
+        "secondLifeReplay": 0,
+        "defeatOrUnknown": 0
+      },
+      "meridian_innate": {
+        "source": "六试首次有存证的不同解题",
+        "ids": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "requested": 320,
+        "insideTimeModel": false,
+        "conditionalPreBudgetSum": 1920,
+        "replay": 0,
+        "secondLifeReplay": 0,
+        "defeatOrUnknown": 0
+      },
+      "market_tycoon": {
+        "source": "同帐号第一次从已验证鬼市线索做出此前不同的真假判断，三类",
+        "ids": [
+          "authentic",
+          "flaw",
+          "forgery"
+        ],
+        "requested": 180,
+        "insideTimeModel": false,
+        "conditionalPreBudgetSum": 540,
+        "replay": 0,
+        "secondLifeReplay": 0,
+        "defeatOrUnknown": 0
+      },
+      "sect_court": {
+        "source": "首次确取每一张常规灵脉地图",
+        "ids": [
+          "jade_spring",
+          "ember_valley",
+          "bamboo_glen",
+          "misty_ford",
+          "dragon_crown",
+          "eastern_tide",
+          "western_gold",
+          "vermilion_steppe",
+          "cloud_seat",
+          "thunder_ridge",
+          "nine_horizons",
+          "emerald_abyss",
+          "broken_tide",
+          "sword_grave_rift",
+          "nether_crossroads",
+          "taixuan_apex"
+        ],
+        "requested": 280,
+        "insideTimeModel": false,
+        "conditionalPreBudgetSum": 4480,
+        "replay": 0,
+        "secondLifeReplay": 0,
+        "defeatOrUnknown": 0
+      }
+    },
+    "bodyBaseline0to100": 160,
+    "guaranteedWalletIncreases": 0,
+    "newPermanentGlobalDamageMultiplier": 1,
+    "notes": "数字是条件已证且研究奖额仍有余量时的上界，不是免费物资；洞府已计在日历，不能再发一遍。其它未观测事件亦不塞入四种画像。"
+  }
+}

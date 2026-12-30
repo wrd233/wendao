@@ -1,0 +1,50 @@
+/* One wash per scene. The pale fibres are reserved for the words of a
+   letter. All essential information, including the weather, remains text. */
+.td-cabinet [data-mood] {
+  --td-sky:#1c393b; --td-ink:#0d2027; --td-wash:#82b7ad; --td-thread:#aad4c5; --td-paper:#dae1cd;
+}
+.td-cabinet [data-mood=rain] {
+  --td-sky:#1a3945; --td-ink:#0b1c29; --td-wash:#5686a1; --td-thread:#a0cfe3; --td-paper:#d2ddda;
+}
+.td-cabinet [data-mood=lantern] {
+  --td-sky:#472a22; --td-ink:#23191d; --td-wash:#bd7139; --td-thread:#ffcf8d; --td-paper:#efd7af;
+}
+.td-cabinet [data-mood=incense] {
+  --td-sky:#294437; --td-ink:#122721; --td-wash:#8aa97c; --td-thread:#c6d9a3; --td-paper:#dedcbb;
+}
+.td-cabinet [data-mood=snow] {
+  --td-sky:#2a4059; --td-ink:#122534; --td-wash:#a5bdc8; --td-thread:#ddedf5; --td-paper:#e1e6e2;
+}
+.td-cabinet [data-mood=blade] {
+  --td-sky:#3f353a; --td-ink:#1d1d26; --td-wash:#ae7963; --td-thread:#eab4a2; --td-paper:#e6d6c4;
+}
+.td-landscape {
+  isolation:isolate; position:relative; overflow:hidden;
+  border-block:1px solid #d4af6b67;
+  background:
+    radial-gradient(ellipse 25% 95% at 79% 41%, var(--td-wash), transparent 94%),
+    repeating-linear-gradient(19deg,#d2d3c403 0 1px,transparent 1px 4px),
+    linear-gradient(110deg,var(--td-ink) 6%,var(--td-sky));
+}
+.td-vignette {
+  position:absolute; right:0; top:0; height:100%; width:auto; max-width:62%;
+  color:var(--td-thread); pointer-events:none; z-index:-1;
+  mask-image:linear-gradient(to right,transparent,#000 23%);
+}
+/* The return letter remains in the same room, over the same scene. */
+.ink-avg .td-answered {
+  padding:clamp(1.15rem,3vw,2.4rem); border-block:1px solid #c6a166aa;
+  background:linear-gradient(110deg,#13282af7,#0b171af7);
+  color:#ebe4cf; box-shadow:0 12px 35px #0812146b;
+}
+.ink-avg .td-answered header { display:flex; align-items:center; gap:1.1rem; margin-bottom:1rem; }
+.ink-avg .td-answered h4 { color:#eecb8f; font:600 1.38rem/1.5 var(--avg-script); letter-spacing:.1em; }
+.ink-avg .td-answered p { font:500 1.1rem/1.8 var(--font-display); letter-spacing:.035em; white-space:pre-line; }
+.ink-avg .td-answered small { color:#b4c1ae; font-size:.9rem; display:block; margin-top:.7rem; }
+.ink-avg .td-answered strong { display:block; color:#b9d8c9; margin-top:1rem; font-weight:500; }
+.ink-avg .td-answered button {
+  display:inline-flex; align-items:center; margin-top:.85rem; padding:.6rem 1.3rem;
+  border:1px solid #aa9568; background:#1a3534; color:#ffe3ae;
+}
+.ink-avg .td-answered button:not(:disabled):hover { background:#285c52; }
+.ink-avg .td-answered button[data-story=read-book] { background:transparent; border-color:transparent; }

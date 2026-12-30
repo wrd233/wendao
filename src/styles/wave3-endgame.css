@@ -1,0 +1,14 @@
+/* 共用的星辉提醒。 */
+
+/* 底部「星辉余悟」幽紫微点 */
+.sink-ready-dot.is-violet {
+  background: #c49bff;
+  box-shadow: 0 0 8px rgba(196, 155, 255, 0.88);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sink-ready-dot.is-violet {
+    animation: none !important;
+    transition: none !important;
+  }
+}

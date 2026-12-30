@@ -1,0 +1,110 @@
+/* A private cut of the existing stage. The star journal and all other plays
+   keep their own layout; only the three star volumes receive these overrides. */
+.star-theatre-plate img { width:100%; height:100%; object-fit:cover; }
+.star-theatre-plate::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(175deg,#0a172845,transparent 40%,#08172680 80%);
+}
+.star-well {
+  position:absolute; width:min(36rem,96vw,64dvh); left:50%; top:44%;
+  transform:translate(-50%,-50%); pointer-events:none;
+}
+.star-well-reflection,.star-well-halo { opacity:0; }
+.star-well-shadow { transform:translateX(0); }
+.ink-avg[data-beat="0"] .star-well-shadow { transform:translateX(87px); }
+.ink-avg[data-beat="1"] .star-well-shadow { transform:translateX(57px); }
+.ink-avg[data-beat="2"] .star-well-shadow { transform:translateX(23px); }
+.ink-avg:is([data-beat="0"],[data-beat="1"],[data-beat="2"]) :is(.star-well-reflection,.star-well-halo) { opacity:1; }
+.ink-avg:is([data-beat="0"],[data-beat="1"],[data-beat="2"],[data-beat="3"],[data-beat="4"]) .star-well-rings {
+  opacity:0; transform:scale(.24);
+}
+.star-well-rings { transform-origin:240px 281px; }
+.ink-avg-land[data-cast="1"] .star-well { transform:translate(-4%,-48%) scale(.72); opacity:.72; }
+/* At the last line the two slips take the place below the caption. Once a
+   choice is made, the postscript itself becomes the only reading surface.
+   Scope by the painted set, not by the volume id: an imported story may
+   legitimately have the same name. */
+.ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-desk:has(.ink-avg-paths) {
+  grid-template-rows:auto minmax(0,1fr) auto auto;
+}
+.ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-desk .ink-avg-paths {
+  width:100%;
+}
+.ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-paths {
+  grid-area:4/1; align-self:end; max-height:58dvh;
+  padding:.2rem var(--avg-pad) calc(1.1rem + env(safe-area-inset-bottom));
+  background:linear-gradient(#081516,#0c1e23 75%,#071518);
+}
+.ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-paths > h3 {
+  margin:0 0 .65rem; font-size:1.21rem; letter-spacing:.14em;
+}
+.ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-desk:has(.ink-avg-paths) .ink-avg-caption {
+  padding:.32rem var(--avg-pad) .16rem;
+}
+.ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-paths + .ink-avg-caption .ink-avg-read {
+  min-height:44px; padding:0; text-align:center; max-height:26dvh;
+}
+.ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-paths + .ink-avg-caption .ink-avg-plaque { display:none; }
+.ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-paths + .ink-avg-caption .ink-avg-line {
+  font-size:1.06rem; color:#d9e4e0; letter-spacing:.06em; line-height:1.72;
+}
+.ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-paths:has(.star-postscript) + .ink-avg-caption { display:none; }
+.ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-paths:has(.star-postscript) {
+  padding-top:.95rem; border-top:1px solid #b9a57d77; max-height:70dvh;
+}
+.ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-tickets:has([data-star-choice]) {
+  max-width:50rem; margin-inline:auto; grid-template-columns:1fr 1fr;
+}
+.ink-avg [data-star-choice] { min-height:3.35rem; }
+.ink-avg [data-star-choice] b { text-wrap:balance; }
+.star-postscript { max-width:42rem; margin-inline:auto; text-align:center; color:#f5e9d4; }
+.ink-avg .star-postscript h3 { letter-spacing:.1em; margin:0 0 .35rem; text-wrap:balance; }
+.star-postscript p { letter-spacing:.065em; line-height:1.82; text-wrap:balance; font-size:1.1rem; }
+.star-postscript .star-almanac { color:#c1dcd5; margin-bottom:.18rem; font-size:1rem; }
+.star-almanac del { text-decoration:none; position:relative; white-space:nowrap; }
+.star-almanac del::after {
+  content:""; position:absolute; inset:49% -.2em auto; height:3px; transform-origin:left; rotate:-4deg;
+  background:#e98e69; clip-path:polygon(0 18%,28% 0,100% 24%,92% 82%,61% 74%,13% 100%);
+}
+.ink-avg .star-postscript button {
+  display:block; width:min(100%,14rem); margin:.54rem auto 0; padding:.3rem; text-align:center;
+  border:0; border-top:1px solid #c2b18555; color:var(--avg-gold); letter-spacing:.19em; background:none;
+}
+.ink-avg .star-postscript button::before { content:none; }
+.ink-avg .star-postscript button:hover { color:#ffedbf; }
+@media(max-width:46rem) {
+  .star-well { top:47%; }
+  /* Portraits no longer need to retreat above a floating card. */
+  .ink-avg:has(.star-well,.star-theatre-plate):is([data-phase=choosing],[data-phase=result]) .ink-avg-cast .ink-avg-actor {
+    width:min(100cqh,88vw); translate:-50% calc(50cqh - 46%);
+  }
+  .ink-avg:has(.star-well) .ink-avg-cast[data-cast="1"] .ink-avg-actor { --seat:34%; }
+  .ink-avg-land[data-cast="1"] .star-well { transform:translate(-24%,-65%) scale(.55); }
+  .ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-tickets:has([data-star-choice]) { grid-template-columns:1fr; }
+  .star-postscript p { letter-spacing:.04em; line-height:1.68; font-size:1.06rem; }
+  .ink-avg .star-postscript h3 { font-size:1.17rem; }
+}
+@media(max-height:39rem) {
+  .ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-paths { padding-bottom:calc(.22rem + env(safe-area-inset-bottom)); }
+  .ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-paths:has(.star-postscript),
+  .ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-desk:has(.ink-avg-paths) .ink-avg-caption { padding-top:.4rem; }
+  .ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-paths h3 { font-size:1.09rem; margin-bottom:.18rem; }
+  .ink-avg .star-postscript button { margin-top:.32rem; padding:.1rem; }
+  .star-postscript p { font-size:1rem; line-height:1.5; }
+}
+@container(max-width:18rem) {
+  .ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-paths { padding:4px 14px calc(4px + env(safe-area-inset-bottom)); }
+  .ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-paths h3 { margin-bottom:.18rem; letter-spacing:.04em; font-size:1rem; }
+  .ink-avg:has(.star-well,.star-theatre-plate) .ink-avg-paths + .ink-avg-caption .ink-avg-line,
+  .star-postscript p { font-size:1rem; line-height:1.52; letter-spacing:.02em; }
+  .ink-avg .star-postscript button { margin-top:.22rem; padding:.12rem; }
+  .star-postscript .star-almanac del { display:table; margin-inline:auto; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .star-well { transition:transform .75s,opacity .7s; }
+  .star-well-shadow { transition:transform 1.35s ease-in-out; }
+  .star-well-halo,.star-well-reflection { transition:opacity .95s; }
+  .star-well-rings { transition:opacity .68s,transform 1.7s cubic-bezier(.22,.74,.35,1); }
+  .ink-avg[data-phase=result] .star-almanac del::after { animation:star-strike .43s ease-out both; }
+}
+@keyframes star-strike { from { transform:scaleX(0); } }

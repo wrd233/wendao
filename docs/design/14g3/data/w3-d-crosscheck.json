@@ -1,0 +1,25 @@
+{
+  "sourceTree": "674da38719df3b6849aa80889c913075cdf021db",
+  "sha256": "be3dc52ede5be4b9a481f80a12202534efa8ecc8c2850784bce3ee253384722d",
+  "positiveNumericComparisons": 22281,
+  "largestRelativeDrawingRoundingError": 4.979938998629001e-7,
+  "axes": {
+    "stageRows": 800,
+    "pairedCurveScenarios": 9,
+    "heatCells": 864,
+    "weaponNumericComparisons": 3017,
+    "fullLifeOutputs": 15,
+    "firstFiveLives": 75,
+    "failedLifeDisplays": 4
+  },
+  "rejected": [
+    "wrong source tree",
+    "F99 used F100 income",
+    "slope/wall grid index permuted",
+    "heat percent mistaken for fraction",
+    "nonfinite weapon 200",
+    "stale dates despite matching src tree",
+    "wrong seed pair"
+  ],
+  "acceptance": "model-to-export/consumer contract, not real combat, migration, retention or a third-party user test"
+}

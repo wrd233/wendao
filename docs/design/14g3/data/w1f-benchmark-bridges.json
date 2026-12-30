@@ -1,0 +1,217 @@
+{
+  "provenance": {
+    "schema": 1,
+    "sourceTree": "674da38719df3b6849aa80889c913075cdf021db",
+    "designatedV13": "14891402409462bacffde61cc5507634e59dd128",
+    "externallyObservedOn": "2026-12-30",
+    "seed": {
+      "initialStateTimestampMs": 1700000000000
+    },
+    "measurement": "pure-contract probes; not Store progression, actual time, retention or installed rival build"
+  },
+  "externalInputs": {
+    "afkDust160": 12000,
+    "afkQualifiedHeroCount": 5,
+    "nikkeBaseDustPerHour72": 29.23,
+    "nikkeBaseDustPerHour73": 29.36,
+    "nikkeBaseCreditsPerHour72": 14520,
+    "nikkeBaseCreditsPerHour73": 14760,
+    "tt2ApproxRelicRatioAt10000To10100": 1.26,
+    "tt2ApproxBoSAtInvestment1e8": 26,
+    "tt2ApproxBoSAtInvestment1e9": 52,
+    "d4Season2FixedCrit": 1.5,
+    "d4Season2FixedVuln": 1.2
+  },
+  "measuredFromSource": {
+    "forgeEligibleBase": [
+      {
+        "stage": 64,
+        "stonesPerMinute": 266.61607897,
+        "essencePerMinute": 0,
+        "eightHoursEssence": 0
+      },
+      {
+        "stage": 65,
+        "stonesPerMinute": 305.11171513,
+        "essencePerMinute": 0.1875,
+        "eightHoursEssence": 90
+      },
+      {
+        "stage": 99,
+        "stonesPerMinute": 540.3030303,
+        "essencePerMinute": 0.1875,
+        "eightHoursEssence": 90
+      },
+      {
+        "stage": 100,
+        "stonesPerMinute": 713.2,
+        "essencePerMinute": 0.09,
+        "eightHoursEssence": 43.2
+      },
+      {
+        "stage": 149,
+        "stonesPerMinute": 2088.40909091,
+        "essencePerMinute": 0.09,
+        "eightHoursEssence": 43.2
+      },
+      {
+        "stage": 150,
+        "stonesPerMinute": 2756.7,
+        "essencePerMinute": 0.07058824,
+        "eightHoursEssence": 33.88235294
+      },
+      {
+        "stage": 199,
+        "stonesPerMinute": 7857.04545455,
+        "essencePerMinute": 0.07058824,
+        "eightHoursEssence": 33.88235294
+      },
+      {
+        "stage": 200,
+        "stonesPerMinute": 10371.3,
+        "essencePerMinute": 0.05357143,
+        "eightHoursEssence": 25.71428571
+      }
+    ],
+    "starTwoQuote": {
+      "stones": 24,
+      "essence": 6
+    },
+    "hoursForStarTwoEssence": [
+      0.53333333,
+      1.11111111
+    ],
+    "essence99To100Change": -0.52,
+    "stone99To100Change": 0.32,
+    "mirrorAlone": [
+      {
+        "stars": 0,
+        "idleStonesMult": 1,
+        "cultivationMult": 1,
+        "oldStageStride": 1
+      },
+      {
+        "stars": 1,
+        "idleStonesMult": 2,
+        "cultivationMult": 2,
+        "oldStageStride": 5
+      },
+      {
+        "stars": 5,
+        "idleStonesMult": 3.2,
+        "cultivationMult": 3.2,
+        "oldStageStride": 10
+      }
+    ],
+    "crystalGrossStarUpgradeSchedule": [
+      0,
+      12,
+      24,
+      42,
+      68
+    ],
+    "majorTiersByRealmIndex": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      3,
+      4,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "suppressionProbe": {
+      "dominance": {
+        "outgoing": 1.15,
+        "incoming": 0.88
+      },
+      "even": {
+        "outgoing": 1,
+        "incoming": 1
+      },
+      "cross_one": {
+        "outgoing": 0.74,
+        "incoming": 1.18
+      },
+      "cross_two_plus": {
+        "outgoing": 0.36,
+        "incoming": 1.85
+      }
+    },
+    "weaponNear40": [
+      {
+        "target": 39,
+        "cost": 673,
+        "gain": 0.00331371
+      },
+      {
+        "target": 40,
+        "cost": 735,
+        "gain": 0.13020414
+      },
+      {
+        "target": 41,
+        "cost": 820,
+        "gain": 0.00331377
+      }
+    ],
+    "spreadAtFixedInputs": [
+      {
+        "domain": 3,
+        "primaryOnly": 0.1,
+        "pool": 1,
+        "deltaEhp": 0,
+        "spread": 1.83262548,
+        "nextPoolGain": 0.0174258
+      },
+      {
+        "domain": 4,
+        "primaryOnly": 0.1,
+        "pool": 1,
+        "deltaEhp": 0,
+        "spread": 1.65381944,
+        "nextPoolGain": 0.02353161
+      },
+      {
+        "domain": 7,
+        "primaryOnly": 0.1,
+        "pool": 1,
+        "deltaEhp": 0,
+        "spread": 1.65381944,
+        "nextPoolGain": 0.02353161
+      },
+      {
+        "domain": 8,
+        "primaryOnly": 0.1,
+        "pool": 1,
+        "deltaEhp": 0,
+        "spread": 1.90208333,
+        "nextPoolGain": 0.02963204
+      }
+    ]
+  },
+  "mathematicalControls": {
+    "fiveHeroesCross160DustAtEqualRate": 60000,
+    "nikkeDust72to73Change": 0.00444749,
+    "nikkeCredits72to73Change": 0.01652893,
+    "relicsPerHourRatioWhenRunTimeDoubles": 0.63,
+    "bosExampleLogElasticity": 0.30103,
+    "toyGeometric": {
+      "r": 1.07,
+      "c": 100,
+      "n": 10,
+      "additivePool": 2,
+      "oneAffix": 0.18,
+      "conditionalUptime": 0.25,
+      "sumClosed": 1381.64479613,
+      "sumDirect": 1381.64479613
+    },
+    "d4ConditionalBaseWhenBothApply": 1.8,
+    "hypotheticalAdditiveGain": 0.06,
+    "hypotheticalTimeWeightedGain": 0.05
+  }
+}

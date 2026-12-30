@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { SINK_CURVES } from '../../../../src/data/balance';
+import { createGrandInitialState } from '../../../../src/engine/saveEngine';
+import { marketReport } from './market';
+import { pokerReport } from './poker';
+assert.equal(createGrandInitialState(1404).grandTowerScale,600,'research fixtures expect the 600-floor scale');
+assert.deepEqual(Object.keys(SINK_CURVES).sort(),['leyline','starDust','swordVault']);
+const part=process.argv[2]??'all';
+if(!['all','market','poker'].includes(part))throw new Error('用法：node <bundle> [all|market|poker]');
+console.log(JSON.stringify({...(part!=='poker'&&{market:marketReport()}),...(part!=='market'&&{poker:pokerReport()})},null,2));

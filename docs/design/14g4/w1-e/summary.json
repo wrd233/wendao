@@ -1,0 +1,802 @@
+{
+  "schema": "14g4.w1-e.1",
+  "baseline": "14891402409462bacffde61cc5507634e59dd128",
+  "seed": 1404005,
+  "conditions": {
+    "synthetic": true,
+    "epochMs": 1767571200000,
+    "hourSeconds": 3600,
+    "sectRealm": 6,
+    "sectBestStage": 365,
+    "imprint": 0,
+    "coreStage": 266,
+    "rtsStep": 0.02,
+    "arenaHz": 120,
+    "recruitBoardSize": 3
+  },
+  "sect": {
+    "foundingStones": 17400,
+    "rank3Sample": {
+      "root": "metal",
+      "trait": "steady_hand",
+      "rank": 3
+    },
+    "faithCap": 36000,
+    "oneTime": {
+      "maps": 16,
+      "faith": 17095,
+      "stones": 82200,
+      "points": 6,
+      "curios": [
+        "ancestral_focus"
+      ]
+    },
+    "threshold": [
+      {
+        "tier": 1,
+        "map": "jade_spring",
+        "threshold": 500,
+        "below": [
+          0,
+          0
+        ],
+        "met": [
+          4,
+          1
+        ]
+      },
+      {
+        "tier": 2,
+        "map": "dragon_crown",
+        "threshold": 3000,
+        "below": [
+          0,
+          0
+        ],
+        "met": [
+          4,
+          1
+        ]
+      },
+      {
+        "tier": 3,
+        "map": "cloud_seat",
+        "threshold": 12000,
+        "below": [
+          0,
+          0
+        ],
+        "met": [
+          4,
+          1
+        ]
+      },
+      {
+        "tier": 4,
+        "map": "broken_tide",
+        "threshold": 28000,
+        "below": [
+          0,
+          0
+        ],
+        "met": [
+          4,
+          1
+        ]
+      }
+    ],
+    "veinSlates": [
+      {
+        "veins": 0,
+        "stonesGrossH": 0,
+        "stonesNetH": 0,
+        "excessMemoirsH": 0,
+        "faithH": 0,
+        "timeToCapH": null,
+        "sectCombatBridge": 0.7576
+      },
+      {
+        "veins": 1,
+        "stonesGrossH": 1296,
+        "stonesNetH": 1296,
+        "excessMemoirsH": 0,
+        "faithH": 180,
+        "timeToCapH": 200,
+        "sectCombatBridge": 0.8485
+      },
+      {
+        "veins": 4,
+        "stonesGrossH": 9324,
+        "stonesNetH": 9324,
+        "excessMemoirsH": 0,
+        "faithH": 1501.2,
+        "timeToCapH": 23.9808,
+        "sectCombatBridge": 1.1212
+      },
+      {
+        "veins": 10,
+        "stonesGrossH": 52296,
+        "stonesNetH": 52295,
+        "excessMemoirsH": 0,
+        "faithH": 8463.6,
+        "timeToCapH": 4.2535,
+        "sectCombatBridge": 1.6667
+      },
+      {
+        "veins": 16,
+        "stonesGrossH": 52296,
+        "stonesNetH": 52295,
+        "excessMemoirsH": 0,
+        "faithH": 8463.6,
+        "timeToCapH": 4.2535,
+        "sectCombatBridge": 1.6667
+      }
+    ],
+    "jobs": [
+      {
+        "job": "mine",
+        "innerHour": {
+          "stones": 5592,
+          "faith": 0,
+          "herbs": 0,
+          "fragments": 0
+        },
+        "outerHour": {
+          "stones": 1682,
+          "faith": 0,
+          "herbs": 0,
+          "fragments": 0
+        },
+        "outerForegroundHour": {
+          "stones": 0,
+          "faith": 0,
+          "herbs": 0,
+          "fragments": 0
+        }
+      },
+      {
+        "job": "garden",
+        "innerHour": {
+          "stones": 0,
+          "faith": 0,
+          "herbs": 48,
+          "fragments": 0
+        },
+        "outerHour": {
+          "stones": 0,
+          "faith": 0,
+          "herbs": 16,
+          "fragments": 0
+        },
+        "outerForegroundHour": {
+          "stones": 0,
+          "faith": 0,
+          "herbs": 0,
+          "fragments": 0
+        }
+      },
+      {
+        "job": "expedition",
+        "innerHour": {
+          "stones": 2388,
+          "faith": 0,
+          "herbs": 24,
+          "fragments": 0
+        },
+        "outerHour": {
+          "stones": 778,
+          "faith": 0,
+          "herbs": 8,
+          "fragments": 0
+        },
+        "outerForegroundHour": {
+          "stones": 0,
+          "faith": 0,
+          "herbs": 0,
+          "fragments": 0
+        }
+      },
+      {
+        "job": "guard",
+        "innerHour": {
+          "stones": 0,
+          "faith": 175.9892,
+          "herbs": 0,
+          "fragments": 0
+        },
+        "outerHour": {
+          "stones": 0,
+          "faith": 71.0175,
+          "herbs": 0,
+          "fragments": 0
+        },
+        "outerForegroundHour": {
+          "stones": 0,
+          "faith": 71.0175,
+          "herbs": 0,
+          "fragments": 0
+        }
+      }
+    ],
+    "autoAssign": {
+      "original": "mine",
+      "after": "garden",
+      "secondIsNoOp": true
+    },
+    "freeRefreshesAfter8h": 3,
+    "sectCapacity": {
+      "inner": 7,
+      "max16": 34
+    },
+    "rank7DismissAtCap": {
+      "stones": 13050,
+      "faith": 0
+    },
+    "traitPrices": [
+      300,
+      450,
+      600,
+      750,
+      900,
+      900
+    ],
+    "liveClock": {
+      "seconds": 300,
+      "stepSec": 0.1,
+      "frontGinseng": 0,
+      "offlineGinseng": 1,
+      "samePayout": false
+    },
+    "firstCanReplayForMoney": false,
+    "rtsRuns": [
+      {
+        "policy": "hands-off",
+        "won": false,
+        "timeSec": 63.8,
+        "commands": 0,
+        "stoneDelta": 0
+      },
+      {
+        "policy": "expand",
+        "won": false,
+        "timeSec": 118.56,
+        "commands": 65,
+        "stoneDelta": 0
+      },
+      {
+        "policy": "hold-and-secure",
+        "won": true,
+        "timeSec": 58.68,
+        "commands": 49,
+        "stoneDelta": 1200
+      }
+    ],
+    "delegationRows": [
+      {
+        "proved": false,
+        "seconds": 180,
+        "contested": "jade_spring",
+        "secured": null,
+        "firstPrizeStones": 0
+      },
+      {
+        "proved": true,
+        "seconds": 180,
+        "contested": null,
+        "secured": "jade_spring",
+        "firstPrizeStones": 0
+      }
+    ]
+  },
+  "clones": {
+    "capacityR4toR6": [
+      0,
+      2,
+      3
+    ],
+    "cloneLedger": [
+      {
+        "job": "idle",
+        "seconds": 3600,
+        "slots": 1,
+        "imprint": 0,
+        "trips": 0,
+        "runs": 0,
+        "stoneGross": 0,
+        "stoneNet": 0,
+        "herbCount": 0,
+        "fragments": 0,
+        "notices": 0,
+        "urgent": null,
+        "memoirs": 0,
+        "overflowTrips": 0
+      },
+      {
+        "job": "furnace",
+        "seconds": 3600,
+        "slots": 1,
+        "imprint": 0,
+        "trips": 0,
+        "runs": 0,
+        "stoneGross": 0,
+        "stoneNet": 0,
+        "herbCount": 0,
+        "fragments": 0,
+        "notices": 0,
+        "urgent": null,
+        "memoirs": 0,
+        "overflowTrips": 0
+      },
+      {
+        "job": "tower",
+        "seconds": 3600,
+        "slots": 1,
+        "imprint": 0,
+        "trips": 0,
+        "runs": 0,
+        "stoneGross": 0,
+        "stoneNet": 0,
+        "herbCount": 0,
+        "fragments": 0,
+        "notices": 0,
+        "urgent": null,
+        "memoirs": 0,
+        "overflowTrips": 0
+      },
+      {
+        "job": "tower",
+        "seconds": 3600,
+        "slots": 1,
+        "imprint": 12,
+        "trips": 0,
+        "runs": 24,
+        "stoneGross": 787,
+        "stoneNet": 787,
+        "herbCount": 6,
+        "fragments": 2,
+        "notices": 0,
+        "urgent": null,
+        "memoirs": 0,
+        "overflowTrips": 0
+      },
+      {
+        "job": "tower",
+        "seconds": 3600,
+        "slots": 1,
+        "imprint": 50,
+        "trips": 0,
+        "runs": 24,
+        "stoneGross": 2515,
+        "stoneNet": 2515,
+        "herbCount": 6,
+        "fragments": 5,
+        "notices": 0,
+        "urgent": null,
+        "memoirs": 0,
+        "overflowTrips": 0
+      },
+      {
+        "job": "travel",
+        "seconds": 3600,
+        "slots": 1,
+        "imprint": 0,
+        "trips": 5,
+        "runs": 0,
+        "stoneGross": 325,
+        "stoneNet": 325,
+        "herbCount": 5,
+        "fragments": 0,
+        "notices": 5,
+        "urgent": null,
+        "memoirs": 0,
+        "overflowTrips": 0
+      },
+      {
+        "job": "travel",
+        "seconds": 28800,
+        "slots": 2,
+        "imprint": 0,
+        "trips": 80,
+        "runs": 0,
+        "stoneGross": 5200,
+        "stoneNet": 5200,
+        "herbCount": 80,
+        "fragments": 0,
+        "notices": 8,
+        "urgent": 80,
+        "memoirs": 24,
+        "overflowTrips": 72
+      },
+      {
+        "job": "travel",
+        "seconds": 28800,
+        "slots": 3,
+        "imprint": 0,
+        "trips": 120,
+        "runs": 0,
+        "stoneGross": 7800,
+        "stoneNet": 7800,
+        "herbCount": 120,
+        "fragments": 0,
+        "notices": 8,
+        "urgent": 116,
+        "memoirs": 37,
+        "overflowTrips": 112
+      }
+    ],
+    "memoirCosts": [
+      {
+        "exchanges": 0,
+        "memoirs": 4
+      },
+      {
+        "exchanges": 5,
+        "memoirs": 7
+      },
+      {
+        "exchanges": 10,
+        "memoirs": 10
+      },
+      {
+        "exchanges": 50,
+        "memoirs": 32
+      },
+      {
+        "exchanges": 100,
+        "memoirs": 60
+      }
+    ],
+    "mixedAt1h": {
+      "combinedCapH": 1301296.769,
+      "netClone": 975,
+      "netSect": 67296,
+      "faith": 8463.6,
+      "trips": 15,
+      "memoirs": 2,
+      "mailMemoirs": 2,
+      "sectXp": 900
+    },
+    "offerOnceRewardStones": 380
+  },
+  "recruit": [
+    {
+      "bias": false,
+      "boards": {
+        "n": 10000,
+        "min": 1,
+        "p01": 1,
+        "p10": 3,
+        "p25": 6,
+        "p50": 14,
+        "p75": 29,
+        "p90": 48,
+        "p99": 98,
+        "max": 260,
+        "mean": 20.876,
+        "variance": 426.6744,
+        "worst1Mean": 116.76
+      },
+      "faithIfRush": {
+        "n": 10000,
+        "min": 0,
+        "p01": 0,
+        "p10": 0,
+        "p25": 90,
+        "p50": 450,
+        "p75": 1125,
+        "p90": 1980,
+        "p99": 4230,
+        "max": 11520,
+        "mean": 772.0335,
+        "variance": 843367.6874,
+        "worst1Mean": 5074.2
+      },
+      "guarantee": "none"
+    },
+    {
+      "bias": true,
+      "boards": {
+        "n": 10000,
+        "min": 1,
+        "p01": 1,
+        "p10": 1,
+        "p25": 3,
+        "p50": 6,
+        "p75": 12,
+        "p90": 19,
+        "p99": 39,
+        "max": 80,
+        "mean": 8.7123,
+        "variance": 68.2561,
+        "worst1Mean": 47.32
+      },
+      "faithIfRush": {
+        "n": 10000,
+        "min": 0,
+        "p01": 0,
+        "p10": 0,
+        "p25": 0,
+        "p50": 90,
+        "p75": 360,
+        "p90": 675,
+        "p99": 1575,
+        "max": 3420,
+        "mean": 241.0785,
+        "variance": 121911.9593,
+        "worst1Mean": 1949.4
+      },
+      "guarantee": "none"
+    }
+  ],
+  "meridian": {
+    "floor": 266,
+    "requiredAndBranches": {
+      "small": 4570,
+      "regular": 19980,
+      "extraordinary": 112400
+    },
+    "coreCycleCost": 2730,
+    "stages": [
+      {
+        "through": "small_cycle",
+        "spent": 2730,
+        "physique": 138,
+        "swordSpeed": 1.6232,
+        "qiPerSec": 1030.3273,
+        "spiritPerSec": 5.7843
+      },
+      {
+        "through": "mingmen",
+        "spent": 4570,
+        "physique": 150,
+        "swordSpeed": 1.6232,
+        "qiPerSec": 1030.3273,
+        "spiritPerSec": 5.7843
+      },
+      {
+        "through": "jueyin",
+        "spent": 24550,
+        "physique": 168,
+        "swordSpeed": 1.7008,
+        "qiPerSec": 1118.7297,
+        "spiritPerSec": 6.4785
+      },
+      {
+        "through": "great_cycle",
+        "spent": 136950,
+        "physique": 200,
+        "swordSpeed": 1.7931,
+        "qiPerSec": 1266.8663,
+        "spiritPerSec": 6.4785
+      }
+    ],
+    "routes": [
+      {
+        "route": "none",
+        "qiPerSec": 1266.8663,
+        "spiritPerSec": 6.4785,
+        "swordAttacksPerSec": 1.7931,
+        "dr": 0.0178,
+        "healthMult": 1.3433,
+        "setupHp": 317.9165,
+        "targetEhp": 386.4421,
+        "targetDps": 2715913.5046,
+        "cdr": 0,
+        "ticks": 3600,
+        "firstHpLossTick": 235,
+        "firstCastTick": 348,
+        "ending": "timeout",
+        "hp": 317.9165,
+        "enemyHp": 256611169.6213
+      },
+      {
+        "route": "sword",
+        "qiPerSec": 1266.8663,
+        "spiritPerSec": 6.4785,
+        "swordAttacksPerSec": 1.9055,
+        "dr": 0.0178,
+        "healthMult": 1.3433,
+        "setupHp": 317.9165,
+        "targetEhp": 386.4421,
+        "targetDps": 2820696.213,
+        "cdr": 0,
+        "ticks": 3600,
+        "firstHpLossTick": 235,
+        "firstCastTick": 348,
+        "ending": "timeout",
+        "hp": 310.004,
+        "enemyHp": 211937869.7673
+      },
+      {
+        "route": "gathering",
+        "qiPerSec": 1487.6627,
+        "spiritPerSec": 7.9245,
+        "swordAttacksPerSec": 1.7931,
+        "dr": 0.0178,
+        "healthMult": 1.3433,
+        "setupHp": 317.9165,
+        "targetEhp": 386.4421,
+        "targetDps": 2715521.1302,
+        "cdr": 0,
+        "ticks": 3600,
+        "firstHpLossTick": 235,
+        "firstCastTick": 348,
+        "ending": "timeout",
+        "hp": 317.9165,
+        "enemyHp": 257194223.5551
+      },
+      {
+        "route": "body",
+        "qiPerSec": 1266.8663,
+        "spiritPerSec": 6.4785,
+        "swordAttacksPerSec": 1.7931,
+        "dr": 0.0978,
+        "healthMult": 1.6523,
+        "setupHp": 334.2057,
+        "targetEhp": 442.6579,
+        "targetDps": 2715913.5046,
+        "cdr": 0,
+        "ticks": 3600,
+        "firstHpLossTick": 235,
+        "firstCastTick": 348,
+        "ending": "timeout",
+        "hp": 334.2057,
+        "enemyHp": 256611169.6213
+      },
+      {
+        "route": "thunder",
+        "qiPerSec": 1266.8663,
+        "spiritPerSec": 6.4785,
+        "swordAttacksPerSec": 1.7931,
+        "dr": 0.0178,
+        "healthMult": 1.3433,
+        "setupHp": 317.9165,
+        "targetEhp": 386.4421,
+        "targetDps": 2854800.9069,
+        "cdr": 0.2,
+        "ticks": 3600,
+        "firstHpLossTick": 235,
+        "firstCastTick": 290,
+        "ending": "timeout",
+        "hp": 317.9165,
+        "enemyHp": 180041378.1973
+      }
+    ],
+    "overclock": [
+      {
+        "from": 0,
+        "qi": 2400,
+        "spirit": 45,
+        "cumulativeQi": 2400,
+        "focusQiDelta": 36
+      },
+      {
+        "from": 4,
+        "qi": 60000,
+        "spirit": 117,
+        "cumulativeQi": 132000,
+        "focusQiDelta": 18.5499
+      },
+      {
+        "from": 9,
+        "qi": 318000,
+        "spirit": 275,
+        "cumulativeQi": 1103400,
+        "focusQiDelta": 15.3814
+      },
+      {
+        "from": 19,
+        "qi": 1896000,
+        "spirit": 765,
+        "cumulativeQi": 11536802,
+        "focusQiDelta": 12.849
+      }
+    ],
+    "temper": [
+      {
+        "excess": 0,
+        "paid": 0,
+        "xp": 0,
+        "bodyExp": 0,
+        "physique": 0
+      },
+      {
+        "excess": 1,
+        "paid": 1,
+        "xp": 48,
+        "bodyExp": 0,
+        "physique": 0
+      },
+      {
+        "excess": 79,
+        "paid": 79,
+        "xp": 48,
+        "bodyExp": 0,
+        "physique": 0
+      },
+      {
+        "excess": 80,
+        "paid": 80,
+        "xp": 48,
+        "bodyExp": 1,
+        "physique": 0.010796
+      },
+      {
+        "excess": 1000,
+        "paid": 1000,
+        "xp": 48,
+        "bodyExp": 12,
+        "physique": 0.129059
+      },
+      {
+        "excess": 100000,
+        "paid": 100000,
+        "xp": 48,
+        "bodyExp": 1260,
+        "physique": 9.976407
+      }
+    ],
+    "six": [
+      {
+        "id": 1,
+        "name": "寒潭初寂",
+        "unit": "息",
+        "steps": 4,
+        "route": "guard",
+        "reroute": 1,
+        "blindLostAt": 2
+      },
+      {
+        "id": 2,
+        "name": "洞府昏沉",
+        "unit": "息",
+        "steps": 4,
+        "route": "cycle",
+        "reroute": 1,
+        "blindLostAt": 2
+      },
+      {
+        "id": 3,
+        "name": "遗迹七日",
+        "unit": "日",
+        "steps": 7,
+        "route": "guard",
+        "reroute": 1,
+        "blindLostAt": 2
+      },
+      {
+        "id": 4,
+        "name": "代徒续脉",
+        "unit": "息",
+        "steps": 5,
+        "route": "teach",
+        "reroute": 1,
+        "blindLostAt": 2
+      },
+      {
+        "id": 5,
+        "name": "寒潭入周天",
+        "unit": "息",
+        "steps": 6,
+        "route": "heal",
+        "reroute": 1,
+        "blindLostAt": 2
+      },
+      {
+        "id": 6,
+        "name": "借雷重塑",
+        "unit": "息",
+        "steps": 6,
+        "route": "thunder",
+        "reroute": 1,
+        "blindLostAt": 1
+      }
+    ],
+    "trial3Force": {
+      "steps": 3,
+      "reroute": 1
+    },
+    "cannotSwitchEarly": true,
+    "cannotSwitchWithoutGreatCycle": true
+  }
+}

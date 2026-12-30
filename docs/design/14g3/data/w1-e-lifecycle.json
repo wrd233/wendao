@@ -1,0 +1,1548 @@
+{
+  "sourceCommit": "14891402409462bacffde61cc5507634e59dd128",
+  "sourceTree": "674da38719df3b6849aa80889c913075cdf021db",
+  "seed": 20261230,
+  "scope": "Controlled exact-function V13 probes; imposed gates/ticket damage/clear times are not natural play or elapsed player days.",
+  "gateRows": [
+    {
+      "life": 1,
+      "realm": 4,
+      "stage": 200,
+      "boss": "red_furnace_lord",
+      "seals": 3,
+      "sealCost": 24,
+      "firstKill": 12,
+      "missingOne": [
+        [
+          "realm"
+        ],
+        [
+          "tower"
+        ],
+        [
+          "world_boss"
+        ],
+        [
+          "rebirth_seals"
+        ]
+      ],
+      "pendingStops": true,
+      "reset": {
+        "stage": 0,
+        "best": 700,
+        "seals": 0,
+        "everSlain": true,
+        "lifeSlain": false,
+        "choiceCount": 3
+      }
+    },
+    {
+      "life": 2,
+      "realm": 5,
+      "stage": 350,
+      "boss": "nether_bone_emperor",
+      "seals": 4,
+      "sealCost": 32,
+      "firstKill": 18,
+      "missingOne": [
+        [
+          "realm"
+        ],
+        [
+          "tower"
+        ],
+        [
+          "world_boss"
+        ],
+        [
+          "rebirth_seals"
+        ]
+      ],
+      "pendingStops": true,
+      "reset": {
+        "stage": 0,
+        "best": 700,
+        "seals": 0,
+        "everSlain": true,
+        "lifeSlain": false,
+        "choiceCount": 3
+      }
+    },
+    {
+      "life": 3,
+      "realm": 8,
+      "stage": 500,
+      "boss": "vermilion_phoenix",
+      "seals": 5,
+      "sealCost": 40,
+      "firstKill": 24,
+      "missingOne": [
+        [
+          "realm"
+        ],
+        [
+          "tower"
+        ],
+        [
+          "world_boss"
+        ],
+        [
+          "rebirth_seals"
+        ]
+      ],
+      "pendingStops": true,
+      "reset": {
+        "stage": 0,
+        "best": 700,
+        "seals": 0,
+        "everSlain": true,
+        "lifeSlain": false,
+        "choiceCount": 3
+      }
+    },
+    {
+      "life": 4,
+      "realm": 10,
+      "stage": 600,
+      "boss": "abyss_kun",
+      "seals": 6,
+      "sealCost": 48,
+      "firstKill": 32,
+      "missingOne": [
+        [
+          "realm"
+        ],
+        [
+          "tower"
+        ],
+        [
+          "world_boss"
+        ],
+        [
+          "rebirth_seals"
+        ]
+      ],
+      "pendingStops": true,
+      "reset": {
+        "stage": 0,
+        "best": 700,
+        "seals": 0,
+        "everSlain": true,
+        "lifeSlain": false,
+        "choiceCount": 3
+      }
+    },
+    {
+      "life": 5,
+      "realm": 10,
+      "stage": 600,
+      "boss": "abyss_kun",
+      "seals": 6,
+      "sealCost": 48,
+      "firstKill": 32,
+      "missingOne": [
+        [
+          "realm"
+        ],
+        [
+          "tower"
+        ],
+        [
+          "world_boss"
+        ],
+        [
+          "rebirth_seals"
+        ]
+      ],
+      "pendingStops": true,
+      "reset": {
+        "stage": 0,
+        "best": 700,
+        "seals": 0,
+        "everSlain": true,
+        "lifeSlain": false,
+        "choiceCount": 3
+      }
+    }
+  ],
+  "paid": [
+    {
+      "id": "ten_thousand_swords_box",
+      "name": "万剑归宗匣",
+      "firstTurn": 1,
+      "starValues": [
+        2.5,
+        2.85,
+        3.2,
+        3.6,
+        4
+      ],
+      "charged": [
+        12,
+        24,
+        42,
+        68
+      ],
+      "fullPaid": 146
+    },
+    {
+      "id": "spring_autumn_mirror",
+      "name": "春秋轮回镜",
+      "firstTurn": 1,
+      "starValues": [
+        2,
+        2.3,
+        2.6,
+        2.9,
+        3.2
+      ],
+      "charged": [
+        12,
+        24,
+        42,
+        68
+      ],
+      "fullPaid": 146
+    },
+    {
+      "id": "star_myriad_seal",
+      "name": "星宿万灵印",
+      "firstTurn": 1,
+      "starValues": [
+        0.35,
+        0.45,
+        0.55,
+        0.65,
+        0.75
+      ],
+      "charged": [
+        12,
+        24,
+        42,
+        68
+      ],
+      "fullPaid": 146
+    },
+    {
+      "id": "heaven_palm_bottle",
+      "name": "掌天青瓶",
+      "firstTurn": 2,
+      "starValues": [
+        2.2,
+        2.5,
+        2.8,
+        3.15,
+        3.5
+      ],
+      "charged": [
+        12,
+        24,
+        42,
+        68
+      ],
+      "fullPaid": 146
+    },
+    {
+      "id": "demon_blood_gourd",
+      "name": "噬魔血葫芦",
+      "firstTurn": 2,
+      "starValues": [
+        0.5,
+        0.65,
+        0.8,
+        1,
+        1.2
+      ],
+      "charged": [
+        12,
+        24,
+        42,
+        68
+      ],
+      "fullPaid": 146
+    },
+    {
+      "id": "kunlun_forge_anvil",
+      "name": "昆仑锻神砧",
+      "firstTurn": 2,
+      "starValues": [
+        25,
+        30,
+        36,
+        43,
+        50
+      ],
+      "charged": [
+        12,
+        24,
+        42,
+        68
+      ],
+      "fullPaid": 146
+    },
+    {
+      "id": "primordial_dao_stele",
+      "name": "鸿蒙悟道碑",
+      "firstTurn": 3,
+      "starValues": [
+        2,
+        2.3,
+        2.6,
+        2.9,
+        3.2
+      ],
+      "charged": [
+        12,
+        24,
+        42,
+        68
+      ],
+      "fullPaid": 146
+    },
+    {
+      "id": "world_bell",
+      "name": "镇世镇魂钟",
+      "firstTurn": 3,
+      "starValues": [
+        2,
+        2.3,
+        2.6,
+        2.9,
+        3.2
+      ],
+      "charged": [
+        12,
+        24,
+        42,
+        68
+      ],
+      "fullPaid": 146
+    },
+    {
+      "id": "eternal_chronicle",
+      "name": "轮回长生录",
+      "firstTurn": 3,
+      "starValues": [
+        0.12,
+        0.14,
+        0.16,
+        0.18,
+        0.2
+      ],
+      "charged": [
+        12,
+        24,
+        42,
+        68
+      ],
+      "fullPaid": 146
+    }
+  ],
+  "allPaid": 1314,
+  "choices": {
+    "samples": [
+      {
+        "turn": 1,
+        "id": "ten_thousand_swords_box",
+        "stars": 1,
+        "count": 1,
+        "crystals": 0
+      },
+      {
+        "turn": 2,
+        "id": "star_myriad_seal",
+        "stars": 1,
+        "count": 2,
+        "crystals": 0
+      },
+      {
+        "turn": 3,
+        "id": "demon_blood_gourd",
+        "stars": 1,
+        "count": 3,
+        "crystals": 0
+      },
+      {
+        "turn": 4,
+        "id": "heaven_palm_bottle",
+        "stars": 1,
+        "count": 4,
+        "crystals": 0
+      },
+      {
+        "turn": 5,
+        "id": "kunlun_forge_anvil",
+        "stars": 1,
+        "count": 5,
+        "crystals": 0
+      },
+      {
+        "turn": 6,
+        "id": "world_bell",
+        "stars": 1,
+        "count": 6,
+        "crystals": 0
+      },
+      {
+        "turn": 7,
+        "id": "eternal_chronicle",
+        "stars": 1,
+        "count": 7,
+        "crystals": 0
+      },
+      {
+        "turn": 8,
+        "id": "spring_autumn_mirror",
+        "stars": 1,
+        "count": 8,
+        "crystals": 0
+      },
+      {
+        "turn": 9,
+        "id": "primordial_dao_stele",
+        "stars": 1,
+        "count": 9,
+        "crystals": 0
+      },
+      {
+        "turn": 45,
+        "id": "kunlun_forge_anvil",
+        "stars": 5,
+        "count": 9,
+        "crystals": 0
+      }
+    ],
+    "fullCollectionAt": 9,
+    "fullNoSpendAt": 45,
+    "afterMaxDuplicateCrystals": 24
+  },
+  "mirror": [
+    {
+      "stars": 0,
+      "clearSec": 2.999,
+      "frontier": 200,
+      "fights": 200,
+      "skipped": 0,
+      "bosses": 4,
+      "combatSecondsIfUniform": 599.8000000000001
+    },
+    {
+      "stars": 0,
+      "clearSec": 2.999,
+      "frontier": 600,
+      "fights": 600,
+      "skipped": 0,
+      "bosses": 12,
+      "combatSecondsIfUniform": 1799.4
+    },
+    {
+      "stars": 0,
+      "clearSec": 3,
+      "frontier": 200,
+      "fights": 200,
+      "skipped": 0,
+      "bosses": 4,
+      "combatSecondsIfUniform": 600
+    },
+    {
+      "stars": 0,
+      "clearSec": 3,
+      "frontier": 600,
+      "fights": 600,
+      "skipped": 0,
+      "bosses": 12,
+      "combatSecondsIfUniform": 1800
+    },
+    {
+      "stars": 0,
+      "clearSec": 3.001,
+      "frontier": 200,
+      "fights": 200,
+      "skipped": 0,
+      "bosses": 4,
+      "combatSecondsIfUniform": 600.1999999999999
+    },
+    {
+      "stars": 0,
+      "clearSec": 3.001,
+      "frontier": 600,
+      "fights": 600,
+      "skipped": 0,
+      "bosses": 12,
+      "combatSecondsIfUniform": 1800.6
+    },
+    {
+      "stars": 1,
+      "clearSec": 2.999,
+      "frontier": 200,
+      "fights": 40,
+      "skipped": 160,
+      "bosses": 4,
+      "combatSecondsIfUniform": 119.96000000000001
+    },
+    {
+      "stars": 1,
+      "clearSec": 2.999,
+      "frontier": 600,
+      "fights": 120,
+      "skipped": 480,
+      "bosses": 12,
+      "combatSecondsIfUniform": 359.88
+    },
+    {
+      "stars": 1,
+      "clearSec": 3,
+      "frontier": 200,
+      "fights": 40,
+      "skipped": 160,
+      "bosses": 4,
+      "combatSecondsIfUniform": 120
+    },
+    {
+      "stars": 1,
+      "clearSec": 3,
+      "frontier": 600,
+      "fights": 120,
+      "skipped": 480,
+      "bosses": 12,
+      "combatSecondsIfUniform": 360
+    },
+    {
+      "stars": 1,
+      "clearSec": 3.001,
+      "frontier": 200,
+      "fights": 200,
+      "skipped": 0,
+      "bosses": 4,
+      "combatSecondsIfUniform": 600.1999999999999
+    },
+    {
+      "stars": 1,
+      "clearSec": 3.001,
+      "frontier": 600,
+      "fights": 600,
+      "skipped": 0,
+      "bosses": 12,
+      "combatSecondsIfUniform": 1800.6
+    },
+    {
+      "stars": 5,
+      "clearSec": 2.999,
+      "frontier": 200,
+      "fights": 24,
+      "skipped": 176,
+      "bosses": 4,
+      "combatSecondsIfUniform": 71.976
+    },
+    {
+      "stars": 5,
+      "clearSec": 2.999,
+      "frontier": 600,
+      "fights": 72,
+      "skipped": 528,
+      "bosses": 12,
+      "combatSecondsIfUniform": 215.928
+    },
+    {
+      "stars": 5,
+      "clearSec": 3,
+      "frontier": 200,
+      "fights": 24,
+      "skipped": 176,
+      "bosses": 4,
+      "combatSecondsIfUniform": 72
+    },
+    {
+      "stars": 5,
+      "clearSec": 3,
+      "frontier": 600,
+      "fights": 72,
+      "skipped": 528,
+      "bosses": 12,
+      "combatSecondsIfUniform": 216
+    },
+    {
+      "stars": 5,
+      "clearSec": 3.001,
+      "frontier": 200,
+      "fights": 200,
+      "skipped": 0,
+      "bosses": 4,
+      "combatSecondsIfUniform": 600.1999999999999
+    },
+    {
+      "stars": 5,
+      "clearSec": 3.001,
+      "frontier": 600,
+      "fights": 600,
+      "skipped": 0,
+      "bosses": 12,
+      "combatSecondsIfUniform": 1800.6
+    }
+  ],
+  "channels": [
+    {
+      "id": "none",
+      "stars": 1,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0,
+      "weaponLift": 0,
+      "teamSize": 0
+    },
+    {
+      "id": "none",
+      "stars": 5,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0,
+      "weaponLift": 0,
+      "teamSize": 0
+    },
+    {
+      "id": "ten_thousand_swords_box",
+      "stars": 1,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 2.5,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0,
+      "weaponLift": 0,
+      "teamSize": 1
+    },
+    {
+      "id": "ten_thousand_swords_box",
+      "stars": 5,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 4,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0,
+      "weaponLift": 0,
+      "teamSize": 1
+    },
+    {
+      "id": "spring_autumn_mirror",
+      "stars": 1,
+      "realmIndex": 1,
+      "idleStonesPerSec": 345.71,
+      "qiAtDerived100": 320,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 2,
+      "idleStonesMult": 2,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 5,
+      "raidCrystals": 0,
+      "weaponLift": 0,
+      "teamSize": 1
+    },
+    {
+      "id": "spring_autumn_mirror",
+      "stars": 5,
+      "realmIndex": 1,
+      "idleStonesPerSec": 553.136,
+      "qiAtDerived100": 512,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 3.2,
+      "idleStonesMult": 3.2,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 10,
+      "raidCrystals": 0,
+      "weaponLift": 0,
+      "teamSize": 1
+    },
+    {
+      "id": "star_myriad_seal",
+      "stars": 1,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 3,
+      "guardianGuCap": 0,
+      "guardianMult": 1.35,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0.25,
+      "weaponLift": 0,
+      "teamSize": 1
+    },
+    {
+      "id": "star_myriad_seal",
+      "stars": 5,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 4,
+      "guardianGuCap": 30,
+      "guardianMult": 1.75,
+      "guardianFullRage": true,
+      "oldStride": 1,
+      "raidCrystals": 0.25,
+      "weaponLift": 0,
+      "teamSize": 1
+    },
+    {
+      "id": "heaven_palm_bottle",
+      "stars": 1,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0,
+      "weaponLift": 0,
+      "teamSize": 1
+    },
+    {
+      "id": "heaven_palm_bottle",
+      "stars": 5,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0,
+      "weaponLift": 0,
+      "teamSize": 1
+    },
+    {
+      "id": "demon_blood_gourd",
+      "stars": 1,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0,
+      "weaponLift": 0,
+      "teamSize": 1
+    },
+    {
+      "id": "demon_blood_gourd",
+      "stars": 5,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0,
+      "weaponLift": 0,
+      "teamSize": 1
+    },
+    {
+      "id": "kunlun_forge_anvil",
+      "stars": 1,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0,
+      "weaponLift": 25,
+      "teamSize": 1
+    },
+    {
+      "id": "kunlun_forge_anvil",
+      "stars": 5,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0,
+      "weaponLift": 50,
+      "teamSize": 1
+    },
+    {
+      "id": "primordial_dao_stele",
+      "stars": 1,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0,
+      "weaponLift": 0,
+      "teamSize": 1
+    },
+    {
+      "id": "primordial_dao_stele",
+      "stars": 5,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0,
+      "weaponLift": 0,
+      "teamSize": 1
+    },
+    {
+      "id": "world_bell",
+      "stars": 1,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0,
+      "weaponLift": 0,
+      "teamSize": 1
+    },
+    {
+      "id": "world_bell",
+      "stars": 5,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0.4,
+      "weaponLift": 0,
+      "teamSize": 1
+    },
+    {
+      "id": "eternal_chronicle",
+      "stars": 1,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0,
+      "weaponLift": 0,
+      "teamSize": 1
+    },
+    {
+      "id": "eternal_chronicle",
+      "stars": 5,
+      "realmIndex": 1,
+      "idleStonesPerSec": 172.855,
+      "qiAtDerived100": 160,
+      "collection": 0,
+      "teamEcon": 0,
+      "combatBond": 1,
+      "combatTeam": 1,
+      "cultivationMult": 1,
+      "idleStonesMult": 1,
+      "oldDamage": 1,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 1,
+      "guardianGuCap": 0,
+      "guardianMult": 1,
+      "guardianFullRage": false,
+      "oldStride": 1,
+      "raidCrystals": 0,
+      "weaponLift": 0,
+      "teamSize": 1
+    },
+    {
+      "id": "all",
+      "stars": 1,
+      "realmIndex": 1,
+      "idleStonesPerSec": 397.5665,
+      "qiAtDerived100": 675.2,
+      "collection": 0.15000000000000002,
+      "teamEcon": 1.1099999999999999,
+      "combatBond": 1.18,
+      "combatTeam": 2.3128,
+      "cultivationMult": 4.22,
+      "idleStonesMult": 2.3,
+      "oldDamage": 2.5,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 3,
+      "guardianGuCap": 0,
+      "guardianMult": 1.35,
+      "guardianFullRage": false,
+      "oldStride": 5,
+      "raidCrystals": 0.25,
+      "weaponLift": 25,
+      "teamSize": 9
+    },
+    {
+      "id": "all",
+      "stars": 5,
+      "realmIndex": 1,
+      "idleStonesPerSec": 636.1064,
+      "qiAtDerived100": 1408,
+      "collection": 0.15000000000000002,
+      "teamEcon": 1.75,
+      "combatBond": 1.18,
+      "combatTeam": 3.068,
+      "cultivationMult": 8.8,
+      "idleStonesMult": 3.68,
+      "oldDamage": 4,
+      "newDamage": 1,
+      "raidOldDamage": 1,
+      "guardianRankCap": 4,
+      "guardianGuCap": 30,
+      "guardianMult": 1.75,
+      "guardianFullRage": true,
+      "oldStride": 10,
+      "raidCrystals": 0.65,
+      "weaponLift": 50,
+      "teamSize": 9
+    }
+  ],
+  "raids": [
+    {
+      "id": "red_furnace_lord",
+      "full": false,
+      "base": 4,
+      "repeatedRewardAt0_1_max": [
+        0,
+        2,
+        6
+      ],
+      "fromEmptyAfter1day": 2,
+      "accessWithZeroRebirths": true
+    },
+    {
+      "id": "red_furnace_lord",
+      "full": true,
+      "base": 4,
+      "repeatedRewardAt0_1_max": [
+        0,
+        3,
+        9
+      ],
+      "fromEmptyAfter1day": 3,
+      "accessWithZeroRebirths": true
+    },
+    {
+      "id": "nether_bone_emperor",
+      "full": false,
+      "base": 6,
+      "repeatedRewardAt0_1_max": [
+        0,
+        3,
+        9
+      ],
+      "fromEmptyAfter1day": 2,
+      "accessWithZeroRebirths": true
+    },
+    {
+      "id": "nether_bone_emperor",
+      "full": true,
+      "base": 6,
+      "repeatedRewardAt0_1_max": [
+        0,
+        5,
+        14
+      ],
+      "fromEmptyAfter1day": 3,
+      "accessWithZeroRebirths": true
+    },
+    {
+      "id": "vermilion_phoenix",
+      "full": false,
+      "base": 9,
+      "repeatedRewardAt0_1_max": [
+        0,
+        5,
+        14
+      ],
+      "fromEmptyAfter1day": 2,
+      "accessWithZeroRebirths": true
+    },
+    {
+      "id": "vermilion_phoenix",
+      "full": true,
+      "base": 9,
+      "repeatedRewardAt0_1_max": [
+        0,
+        7,
+        20
+      ],
+      "fromEmptyAfter1day": 3,
+      "accessWithZeroRebirths": true
+    },
+    {
+      "id": "abyss_kun",
+      "full": false,
+      "base": 12,
+      "repeatedRewardAt0_1_max": [
+        0,
+        7,
+        18
+      ],
+      "fromEmptyAfter1day": 2,
+      "accessWithZeroRebirths": true
+    },
+    {
+      "id": "abyss_kun",
+      "full": true,
+      "base": 12,
+      "repeatedRewardAt0_1_max": [
+        0,
+        10,
+        27
+      ],
+      "fromEmptyAfter1day": 3,
+      "accessWithZeroRebirths": true
+    },
+    {
+      "id": "chaos_sovereign",
+      "full": false,
+      "base": 16,
+      "repeatedRewardAt0_1_max": [
+        0,
+        9,
+        25
+      ],
+      "fromEmptyAfter1day": 2,
+      "accessWithZeroRebirths": true
+    },
+    {
+      "id": "chaos_sovereign",
+      "full": true,
+      "base": 16,
+      "repeatedRewardAt0_1_max": [
+        0,
+        13,
+        36
+      ],
+      "fromEmptyAfter1day": 3,
+      "accessWithZeroRebirths": true
+    }
+  ],
+  "upper": {
+    "gates": [
+      {
+        "id": "qi",
+        "label": "灵气",
+        "system": "meridian",
+        "current": 2410142028877,
+        "required": 2410142028877
+      },
+      {
+        "id": "spirit",
+        "label": "神识",
+        "system": "meridian",
+        "current": 4075227,
+        "required": 4075227
+      },
+      {
+        "id": "tower",
+        "label": "锁妖塔",
+        "system": "combat",
+        "current": 600,
+        "required": 600,
+        "unit": "关"
+      },
+      {
+        "id": "stones",
+        "label": "灵石",
+        "system": "combat",
+        "current": 139628483,
+        "required": 139628483
+      }
+    ],
+    "nomirrorRejected": true,
+    "noCoreNoLawsNoFourSealsAscends": true,
+    "preRebirths": 0,
+    "needFourSeals": false,
+    "bolts": [
+      17,
+      19,
+      21,
+      24,
+      26,
+      29,
+      33,
+      38,
+      46
+    ],
+    "rawBoltSum": 253,
+    "paid": 139628483,
+    "spiritSpent": 432,
+    "guardedHp": [
+      127,
+      121,
+      115,
+      108,
+      100,
+      91,
+      81,
+      69,
+      55
+    ],
+    "unguardedHp": [
+      115,
+      96,
+      75,
+      51,
+      25,
+      0
+    ],
+    "retention": 0.62,
+    "retainedCore": [
+      {
+        "id": 1,
+        "generation": 1,
+        "qiPerSec": 620,
+        "spiritPerSec": 62,
+        "relicExpPerSec": 6.2
+      }
+    ],
+    "highestGeneration": 1,
+    "wave": 600,
+    "rank0Limit": 650,
+    "first": 601,
+    "sourceAwardFirst": 3,
+    "sourceAwardRepeat": 0,
+    "firstEraSource": 131,
+    "astralPower": 1,
+    "protection": 2.25
+  },
+  "systems": [
+    {
+      "life": 1,
+      "fixture": "mortal-no-clears",
+      "karmaPower": 0,
+      "lastKarmaTarget": 2,
+      "karmaOpponentDamageFactor": 0.095238,
+      "towerKarmaPressureTier": 0,
+      "lawSlots": 0,
+      "equippedLaws": 0,
+      "verifiedCount": 0,
+      "seatCount": 2,
+      "seal": 1,
+      "sealChannels": {
+        "base": 1,
+        "mastery": 0,
+        "secondary": 0
+      }
+    },
+    {
+      "life": 1,
+      "fixture": "upper-full",
+      "karmaPower": 7,
+      "lastKarmaTarget": 2,
+      "karmaOpponentDamageFactor": 1,
+      "towerKarmaPressureTier": 0,
+      "lawSlots": 4,
+      "equippedLaws": 4,
+      "verifiedCount": 4,
+      "seatCount": 4,
+      "seal": 1.671831,
+      "sealChannels": {
+        "base": 1.1,
+        "mastery": 0.52,
+        "secondary": 0.05183098591549296
+      }
+    },
+    {
+      "life": 2,
+      "fixture": "mortal-no-clears",
+      "karmaPower": 1,
+      "lastKarmaTarget": 2,
+      "karmaOpponentDamageFactor": 0.149254,
+      "towerKarmaPressureTier": 0,
+      "lawSlots": 0,
+      "equippedLaws": 0,
+      "verifiedCount": 0,
+      "seatCount": 3,
+      "seal": 1,
+      "sealChannels": {
+        "base": 1,
+        "mastery": 0,
+        "secondary": 0
+      }
+    },
+    {
+      "life": 2,
+      "fixture": "upper-full",
+      "karmaPower": 8,
+      "lastKarmaTarget": 2,
+      "karmaOpponentDamageFactor": 1,
+      "towerKarmaPressureTier": 0,
+      "lawSlots": 4,
+      "equippedLaws": 4,
+      "verifiedCount": 4,
+      "seatCount": 5,
+      "seal": 1.675205,
+      "sealChannels": {
+        "base": 1.1,
+        "mastery": 0.52,
+        "secondary": 0.05520456236052567
+      }
+    },
+    {
+      "life": 3,
+      "fixture": "mortal-no-clears",
+      "karmaPower": 2,
+      "lastKarmaTarget": 2,
+      "karmaOpponentDamageFactor": 0.344828,
+      "towerKarmaPressureTier": 0,
+      "lawSlots": 0,
+      "equippedLaws": 0,
+      "verifiedCount": 0,
+      "seatCount": 4,
+      "seal": 1,
+      "sealChannels": {
+        "base": 1,
+        "mastery": 0,
+        "secondary": 0
+      }
+    },
+    {
+      "life": 3,
+      "fixture": "upper-full",
+      "karmaPower": 9,
+      "lastKarmaTarget": 2,
+      "karmaOpponentDamageFactor": 1,
+      "towerKarmaPressureTier": 0,
+      "lawSlots": 4,
+      "equippedLaws": 4,
+      "verifiedCount": 4,
+      "seatCount": 5,
+      "seal": 1.675205,
+      "sealChannels": {
+        "base": 1.1,
+        "mastery": 0.52,
+        "secondary": 0.05520456236052567
+      }
+    },
+    {
+      "life": 4,
+      "fixture": "mortal-no-clears",
+      "karmaPower": 3,
+      "lastKarmaTarget": 2,
+      "karmaOpponentDamageFactor": 1,
+      "towerKarmaPressureTier": 0,
+      "lawSlots": 0,
+      "equippedLaws": 0,
+      "verifiedCount": 0,
+      "seatCount": 5,
+      "seal": 1,
+      "sealChannels": {
+        "base": 1,
+        "mastery": 0,
+        "secondary": 0
+      }
+    },
+    {
+      "life": 4,
+      "fixture": "upper-full",
+      "karmaPower": 10,
+      "lastKarmaTarget": 2,
+      "karmaOpponentDamageFactor": 1,
+      "towerKarmaPressureTier": 0,
+      "lawSlots": 4,
+      "equippedLaws": 4,
+      "verifiedCount": 4,
+      "seatCount": 5,
+      "seal": 1.675205,
+      "sealChannels": {
+        "base": 1.1,
+        "mastery": 0.52,
+        "secondary": 0.05520456236052567
+      }
+    },
+    {
+      "life": 5,
+      "fixture": "mortal-no-clears",
+      "karmaPower": 4,
+      "lastKarmaTarget": 2,
+      "karmaOpponentDamageFactor": 1,
+      "towerKarmaPressureTier": 0,
+      "lawSlots": 0,
+      "equippedLaws": 0,
+      "verifiedCount": 0,
+      "seatCount": 5,
+      "seal": 1,
+      "sealChannels": {
+        "base": 1,
+        "mastery": 0,
+        "secondary": 0
+      }
+    },
+    {
+      "life": 5,
+      "fixture": "upper-full",
+      "karmaPower": 11,
+      "lastKarmaTarget": 2,
+      "karmaOpponentDamageFactor": 1,
+      "towerKarmaPressureTier": 0,
+      "lawSlots": 4,
+      "equippedLaws": 4,
+      "verifiedCount": 4,
+      "seatCount": 5,
+      "seal": 1.675205,
+      "sealChannels": {
+        "base": 1.1,
+        "mastery": 0.52,
+        "secondary": 0.05520456236052567
+      }
+    }
+  ],
+  "calamityMax": {
+    "enemyHp": 4.15,
+    "enemyAttack": 2.62,
+    "daoFruits": 5.05,
+    "treasure": 2.3499999999999996
+  },
+  "pocket": [
+    {
+      "generation": 1,
+      "essence": 42
+    },
+    {
+      "generation": 2,
+      "essence": 52
+    },
+    {
+      "generation": 3,
+      "essence": 62
+    },
+    {
+      "generation": 100,
+      "essence": 550
+    }
+  ],
+  "pocketYield": [
+    {
+      "input": 330,
+      "output": 303.6
+    },
+    {
+      "input": 1000,
+      "output": 820.433372
+    },
+    {
+      "input": 10000,
+      "output": 3148.541523
+    },
+    {
+      "input": 1000000,
+      "output": 25378.663096
+    }
+  ]
+}

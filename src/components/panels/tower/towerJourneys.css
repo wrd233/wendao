@@ -1,0 +1,164 @@
+/* 探幽、镇妖共用舞台，不在仙山外另开一层。 */
+.tj-scene {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  color: #f7ecd3;
+  container: journey / size;
+  background: #0a151d;
+  border-radius: .65rem;
+  box-shadow: inset 0 0 0 1px #ceae7445;
+}
+.tj-scene button, .tj-target { touch-action: manipulation; cursor: pointer; }
+.tj-scene .ink-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  border-radius: 2rem;
+  background: linear-gradient(145deg, #172e36f5, #101c24f5);
+  color: #d0eadf;
+  border: 1px solid #83b4a598;
+  min-height: 44px;
+  padding: .46rem clamp(.7rem, 3cqw, 1.35rem);
+  font-size: .9rem;
+  line-height: 1.25;
+}
+.tj-scene .tj-gold {
+  color: #ffdfa3;
+  border-color: #debc7cb8;
+  background: linear-gradient(150deg, #573d22, #29201a);
+  box-shadow: 0 0 1.2rem #ebb74f1f, inset 0 0 1rem #dfab5e1a;
+}
+.tj-scene .ink-action[aria-pressed=true], .tj-scene .ink-action:hover {
+  border-color: #ecdaa1;
+  color: #fff3ce;
+}
+.tj-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .55rem; }
+.tj-gate {
+  position: absolute;
+  inset: auto 0 0;
+  text-align: center;
+  padding: 4rem .7rem 1.1rem;
+  background: linear-gradient(transparent, #0b131aec 54%);
+}
+.tj-gate p { margin-bottom: .7rem; line-height: 1.5;}
+
+.tj-ward h3 {
+  margin: 0;
+  letter-spacing: .13em;
+  color: #ffe4aa;
+  font: 600 clamp(1.25rem, 4cqh, 1.85rem)/1.3 var(--font-display);
+}
+/* 镇妖：沿用仙山本体的塔与月，外圈随真实镇守进度运转。 */
+.tj-ward {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  text-align: center;
+  background:
+    radial-gradient(ellipse, #091a273d 22%, #07152296 63%, #081520da),
+    linear-gradient(#0a1520be, #0a1a23ac 32%, #1026318f 49%, #07141bfa 92%),
+    url('/art/summit/tide.webp') center / cover;
+}
+.tj-ward-title { padding: .7rem .5rem 0; text-shadow: 0 2px 6px #020509; }
+.tj-target {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border-radius: 2rem;
+  color: #c9eddf;
+  font-size: .91rem;
+  letter-spacing: .07em;
+  gap: .28rem;
+  position: relative;
+  padding: 0 .9rem;
+  border: 1px solid #a1e0cb5c;
+  background: #112633b3;
+  margin-bottom: .42rem;
+}
+.tj-target select { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; border-radius: inherit; opacity: 0; color-scheme: dark; font-size: 16px; }
+.tj-target:focus-within { outline: 2px solid #a7eadb; outline-offset: 3px; }
+.tj-target:has(select:disabled) { background: none; border-color: transparent; cursor: default; }
+.tj-target select:disabled { cursor: default; }
+.tj-ring {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+.tj-wheel {
+  position: relative;
+  width: min(95cqh, calc(100cqw - 108px), 24rem);
+  aspect-ratio: 1;
+  color: #e1bf80;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(circle, #fce0a343 15%, transparent 63%);
+}
+.tj-wheel[data-active=true] { color: #a0f8d8; background: radial-gradient(circle,#8eeac67a 20%,transparent 64%); }
+.tj-wheel > * { position: absolute; }
+.tj-wheel img { width: 77%; filter: drop-shadow(0 8px 13px #031018c9); }
+.tj-wheel svg { width: 100%; height: 100%; filter: drop-shadow(0 0 5px #f0b95986); }
+.tj-wheel[data-active=true] .tj-orbit { transform-origin: center; animation: tj-ward-orbit 60s linear infinite; }
+.tj-slide {
+  flex: none;
+  border: 1px solid #e8d2a77f;
+  border-radius: 50%;
+  background: #0c1c25db;
+  color: #f3d29a;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0 clamp(4px, 2cqw, 36px);
+}
+.tj-slide:active { border-color: #c8f1d9; background: #285445d9; }
+.tj-ward > .tj-wheel { grid-row: 2; align-self: center; justify-self: center; width: min(49cqh, 71cqw, 21rem); }
+.tj-offering { padding: .25rem .6rem 1rem; max-height: 61cqh; overflow-y:auto; overscroll-behavior: contain; }
+.tj-rewards {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .25rem 1rem;
+  flex-wrap: wrap;
+  font-size: .95rem;
+  color: #ffdfaa;
+}
+.tj-rewards > span { display: inline-flex; align-items: center; gap: .26rem; white-space: nowrap; }
+.tj-rewards > span:first-child { color: #dddbd2; font-size: .86rem; }
+.tj-rewards > span:nth-child(2) { color: #bff0d9; }
+.tj-rewards .ink-glyph { width: 2rem; height: 2rem; }
+.tj-condition { font-size: .88rem; line-height: 1.6; color: #dbdacf; margin: .2rem 0 .75rem; }
+.tj-condition [data-ward-remaining] { color: #9aedd1; font-weight: 600; }
+
+@container journey (max-aspect-ratio: 1/1) {
+  .tj-ward-title { padding-top: 1rem; }
+  .tj-actions { gap: .5rem; }
+  .tj-offering { padding-bottom: 1.2rem; }
+  .tj-rewards { max-width: 22rem; margin-inline: auto; gap: .32rem .7rem; font-size: .86rem; }
+}
+@container journey (max-height: 360px) {
+  .tj-ward-title h3 { display: none; }
+  .tj-ward-title { padding: .2rem; }
+  .tj-target { margin: 0; }
+  .tj-offering { padding-block: .1rem .4rem; }
+  .tj-condition { margin: .1rem 0 .28rem; font-size: .8rem; }
+  .tj-rewards { font-size: .8rem; }
+  .tj-rewards .ink-glyph { width: 1.45rem; height: 1.45rem; }
+}
+@keyframes tj-ward-orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .tj-scene *, .tj-scene *::before, .tj-scene *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

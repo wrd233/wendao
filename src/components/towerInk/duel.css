@@ -1,0 +1,332 @@
+/* One paper from the reflected tower to the controls; keep the field clear. */
+.ti-stage {
+  --ti-jade: #a7f4d7;
+  --ti-gold: #ffe09e;
+  --ti-red: #ffae8b;
+  --ti-type: var(--font-display);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+  border-radius: .5rem;
+  background: #092023;
+  color: #f7efd6;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: tabular-nums;
+  container: ink-stage / size;
+}
+.ti-paper { position: absolute; inset: 0; }
+/* Leave the lake clear for the next floor. No dimmed skill beneath 收招. */
+.ti-stage[data-stopped=true] .ink-pad, .ti-stage[data-stopped=true] .ti-line b {
+  opacity: 0;
+  transition: opacity .14s ease-out;
+}
+.ti-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  outline-offset: -3px;
+}
+.ti-health button {
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  touch-action: none;
+  line-height: 1.12;
+}
+.ti-stage :focus-visible { outline: 2px solid var(--ti-gold); outline-offset: 1px; }
+.ti-health {
+  position: absolute; inset: 0 0 auto;
+  padding: 4px clamp(10px,4cqw,52px) 23px;
+  display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center; gap: clamp(5px,1.5cqw,24px);
+  text-shadow: 0 1px 3px #010909;
+  background: linear-gradient(180deg, #051314f7, #051416b0 58%, transparent);
+  pointer-events: none;
+}
+.ti-health button {
+  display: grid;
+  place-items: center;
+  color: var(--ti-gold);
+  background: radial-gradient(closest-side,#061f21 75%,transparent 79%);
+  pointer-events: auto;
+}
+.ti-health button::before {
+  content: '';
+  width: 26px; height: 26px;
+  border: 1px solid #f1dc9eac; transform: rotate(45deg);
+  position: absolute;
+}
+.ti-vital {
+  width: 100%;
+  max-width: 28rem;
+  justify-self: end;
+  min-width: 0;
+  color: var(--ti-jade);
+}
+.ti-vital[data-enemy=true] { justify-self: start; color: var(--ti-red); }
+.ti-vital > div:first-child {
+  display: flex; align-items: baseline; justify-content: space-between;
+  white-space: nowrap; gap: .28rem; font-size: clamp(12px,1.5cqw,15px);
+}
+.ti-vital[data-enemy=true] > div:first-child { flex-direction: row-reverse; }
+.ti-vital strong {
+  font: 700 clamp(14px,1.85cqw,18px)/1.25 var(--ti-type);
+  white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+}
+.ti-vital small { opacity: .85; font-size: .87em; }
+.ti-vital em { margin-left: .4em; font-style: normal; color: #b3e8ff; }
+.ti-line {
+  margin-top: 4px;
+  position: relative; height: 8px;
+  background: #031214; box-shadow: 0 1px 2px #030e12;
+  clip-path: polygon(0 50%,1% 0,100% 0,99% 100%,1% 100%);
+}
+.ti-line i, .ti-line b {
+  position: absolute; inset: 0; transform-origin: left;
+}
+.ti-line b {
+  transform: scaleX(var(--ti-trail,1));
+  background: #f8f1dd;
+}
+.ti-line i {
+  background: linear-gradient(90deg,#3a897d,#98f9d3);
+}
+.ti-vital[data-enemy=true] .ti-line { transform: scaleX(-1); }
+.ti-vital[data-enemy=true] .ti-line i { background: linear-gradient(90deg,#9d3735,#ffad7d); }
+.ti-vital[data-enemy=true] .ti-line::after {
+  content: ''; position: absolute; inset: 0 auto 0 50%; border-left: 1px solid #ffebb2;
+}
+.ti-cue {
+  position: absolute; top: 56px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; text-align: center; pointer-events: none;
+  font: 600 clamp(13px,1.65cqw,17px)/1.5 var(--ti-type);
+  letter-spacing: .07em; padding: 3px 2.2em;
+  background: linear-gradient(90deg,transparent,#0b191bcc 16% 84%,transparent);
+  text-shadow: 0 2px 4px #051717; color: var(--ti-gold);
+}
+.ti-cue[data-level=still] { color:#d3e4d8; font-size: clamp(12px,1.5cqw,15px); font-weight: 500; }
+.ti-cue[data-level=red] { color:#ffbd9b; background:linear-gradient(90deg,transparent,#421915ed 16% 84%,transparent); }
+.ti-cue[data-level=white] { color:#fff9e9; background:linear-gradient(90deg,transparent,#082d37eb 16% 84%,transparent); }
+.ti-rest { display:grid; padding: 1rem clamp(1rem,5vw,1.5rem) 1.35rem; gap: .85rem; line-height:1.7; font-size: .92rem; color:var(--ink-text); }
+.ti-rest > div { display:flex; flex-wrap:wrap; padding-top: .35rem; gap: .7rem; justify-content:flex-end; }
+.ti-rest button { min-height:44px; }
+
+@container ink-stage (max-width: 619px) {
+  .ti-vital small { display:none; }
+  .ti-vital em { font-size: 11px; }
+  .ti-health { padding-inline: 9px; gap: 5px; }
+  .ti-cue { top: 51px; }
+}
+@container ink-stage (max-height: 370px) {
+  .ti-health { padding:0 8px 10px; }
+  .ti-cue { top:40px; font-size:12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ti-stage * { animation:none !important; transition:none !important; }
+}
+
+/* The line below each meter belongs to the player and the tide. The
+   middle of the page remains reserved for a red arc or a white point. */
+.ti-vital { position: relative; }
+.ti-verse, .ti-tide {
+  position: absolute; top: calc(100% + 4px);
+  display: inline-flex; align-items: center; gap: .46em;
+  font: 600 clamp(12px,1.5cqw,16px)/1.5 var(--ti-type);
+  letter-spacing: .065em; white-space: nowrap;
+  text-shadow: 0 1px 4px #011618, 0 0 6px #002624;
+}
+.ti-verse {
+  left: 0; color: #fff1c5;
+  background: linear-gradient(90deg, #052328a3, transparent);
+}
+.ti-tide {
+  right: 0; color: #fff0da;
+  background: linear-gradient(90deg, transparent, #0712139e);
+}
+.ti-inkmark {
+  position: relative;
+  width: clamp(40px,9cqw,96px); height: 5px;
+  background: #081a1ec9; clip-path: polygon(0 34%,88% 0,100% 50%,88% 100%,0 72%);
+}
+.ti-inkmark i {
+  display: block; width: 100%; height: 100%; transform-origin: left;
+  background: linear-gradient(90deg,#e9a349,#ffe8a2);
+}
+.ti-inkmark::after {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),#190f06b8 calc(25% - 2px) 25%);
+}
+.ti-verse[data-full=true] .ti-inkmark i { background: #ffe897; }
+@container ink-stage (max-width: 619px) {
+  .ti-verse, .ti-tide { font-size: 12px; top: calc(100% + 5px); }
+  .ti-cue { padding-inline: .8em; max-width: 48%; letter-spacing: initial; }
+}
+@container ink-stage (max-width: 369px) {
+  .ti-inkmark { width: 29px; }
+  .ti-verse { gap: 3px; letter-spacing: initial; }
+  .ti-cue { font-size: 12px; padding-inline: 2px; }
+}
+@container ink-stage (max-height: 370px) {
+  .ti-verse, .ti-tide { top: calc(100% + 1px); font-size: 11px; }
+}
+.ti-blue-num { color: #79d8ff; }
+.ti-blue-bar {
+  margin-top: 3px;
+  height: 4px;
+  background: rgba(8, 28, 40, 0.85);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.ti-blue-bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, #3ba4e8, #9ee7ff);
+}
+.ti-squad-bar {
+  position: absolute;
+  top: 72px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  pointer-events: none;
+  z-index: 3;
+}
+.ti-guardian-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(229, 185, 92, 0.45);
+  background: rgba(8, 16, 24, 0.78);
+  font-size: 11px;
+  color: #ebe4d5;
+}
+.ti-guardian-pill.is-down {
+  opacity: 0.72;
+  border-style: dashed;
+  background: rgba(42, 22, 16, 0.84);
+}
+.ti-guardian-pill b {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  font: 700 12px/1 var(--ti-type);
+}
+.ti-gp-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: #0a141d;
+}
+.ti-tactic-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+}
+.ti-gp-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 54px;
+}
+.ti-gp-meta em {
+  font-style: normal;
+  font-size: 11px;
+  line-height: 1.1;
+}
+.ti-gp-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 54px;
+}
+.ti-gp-bars i {
+  display: block;
+  height: 2.5px;
+  width: 100%;
+  transform-origin: left;
+}
+.ti-gp-bars i.is-hp { background: #4fd1c5; }
+.ti-gp-bars i.is-en { background: #e5b95c; }
+@container ink-stage (max-width: 619px) {
+  .ti-squad-bar { top: 64px; right: 6px; gap: 3px; }
+  .ti-guardian-pill { padding: 2px 6px 2px 4px; }
+  .ti-gp-meta { min-width: 40px; }
+  .ti-gp-bars { width: 40px; }
+}
+.ti-tactics-rail {
+  position: absolute;
+  left: 50%;
+  bottom: 118px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 16px);
+  z-index: 4;
+  pointer-events: auto;
+}
+.ti-tactics-rail button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 185, 92, 0.42);
+  background: rgba(6, 20, 26, 0.84);
+  color: #f3e8d2;
+  font: 600 12px/1 var(--ti-type);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+}
+.ti-tactics-rail button:hover:not(:disabled) {
+  border-color: #f6d482;
+  background: rgba(14, 38, 46, 0.92);
+}
+.ti-tactics-rail button:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+.ti-tactics-rail button[data-ink=star-shift]:not(:disabled) {
+  border-color: rgba(125, 211, 252, 0.65);
+  color: #d6f3ff;
+}
+@container ink-stage (max-width: 619px) {
+  .ti-tactics-rail {
+    bottom: 150px;
+    gap: 5px;
+  }
+  .ti-tactics-rail button {
+    min-height: 32px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+  }
+}
+@container ink-stage (max-height: 460px) {
+  .ti-tactics-rail {
+    bottom: 84px;
+  }
+}

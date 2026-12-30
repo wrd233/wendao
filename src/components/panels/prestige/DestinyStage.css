@@ -1,0 +1,242 @@
+.fate-gallery {
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+  color: #f2e8cb;
+}
+.fate-paper {
+  margin: auto;
+  width: min(100%, 57rem);
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(.8rem, 3.5cqh, 1.6rem);
+  padding: .75rem;
+}
+.fate-intro {
+  display: flex;
+  align-items: baseline;
+  gap: .65rem;
+  color: #c2c9bd;
+  font-size: .88rem;
+  flex-wrap: wrap;
+}
+.fate-intro strong {
+  color: #fce3af;
+  font: 600 1.15rem/1.5 var(--font-display);
+  letter-spacing: .12em;
+}
+.fate-wallet { margin-inline-start: auto; white-space: nowrap; color: #e8d9bb; }
+.fate-wallet b { color: #f6d394; margin-inline-start: .18rem; font: 600 1.24rem/1 var(--font-display); }
+.fate-rack {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.7rem, 2.25cqw, 1.35rem);
+}
+.fate-sign {
+  appearance: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  min-width: 0;
+  text-align: center;
+  border-radius: .48rem;
+  perspective: 62rem;
+  touch-action: manipulation;
+  cursor: pointer;
+  color: #ebd8b4;
+  --accent: #eed19b;
+  --paint: #8b663d59;
+}
+.fate-sign[data-destiny-id="destiny_five_elements"],
+.fate-sign[data-destiny-id="destiny_year_walker"] { --accent: #a7e1ce; --paint: #4275575b; }
+.fate-sign[data-destiny-id="destiny_pill_master"],
+.fate-sign[data-destiny-id="destiny_sect_ancestor"] { --accent: #ffc2a0; --paint: #99513261; }
+.fate-sign[data-destiny-id="destiny_toxic_body"],
+.fate-sign[data-destiny-id="destiny_thunder_body"] { --accent: #d1cafc; --paint: #5e55895e; }
+.fate-turn { display: grid; grid-template-columns: minmax(0, 1fr); transform-style: preserve-3d; }
+.fate-cover, .fate-face {
+  display: grid;
+  position: relative;
+  border: 1px solid #ad9158cb;
+  border-radius: .48rem;
+  backface-visibility: hidden;
+  background:
+    radial-gradient(ellipse at 50% 22%, var(--paint), transparent 63%),
+    repeating-linear-gradient(110deg, #fff1c504 0 1px, transparent 1px 4px),
+    linear-gradient(175deg, #152328, #0c181e 70%, #101a1e);
+  box-shadow: inset 0 0 2rem #01070763, 0 .38rem 1.2rem #0206085c;
+}
+.fate-cover::after, .fate-face::after {
+  content: "";
+  position: absolute;
+  inset: .29rem;
+  border-radius: .26rem;
+  border: 1px solid #ecce8f38;
+  pointer-events: none;
+}
+.fate-cover {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  place-items: center;
+  background: radial-gradient(ellipse, #263e3b 0, #101f23 55%, #0b1218 96%);
+}
+.fate-cover i {
+  display: grid;
+  place-items: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border: 1px solid;
+  outline: 1px solid #eac58373;
+  outline-offset: .28rem;
+  border-radius: 50%;
+  font: 500 1.46rem/1 var(--font-display);
+  color: #efc983;
+}
+.fate-face {
+  padding: clamp(1.3rem, 4cqh, 2.9rem) clamp(.85rem, 1.6cqw, 1.5rem);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(3em, auto) 1fr;
+  align-items: center;
+  justify-items: center;
+  row-gap: clamp(.52rem, 1.65cqh, 1.2rem);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.fate-sky {
+  display: block;
+  width: min(90%, clamp(4.3rem, 17cqh, 9rem));
+  position: relative;
+  color: var(--accent);
+}
+.fate-sky svg { width: 100%; aspect-ratio: 1; }
+.fate-sky b {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  color: #ffe0c1;
+  font: 650 1rem/1 var(--font-display);
+  padding: .2rem;
+  border-radius: .17rem;
+  background: #84352a;
+  outline: 1px solid #c36e52;
+  outline-offset: 2px;
+  transform: rotate(-5deg);
+}
+.fate-face strong {
+  font: 650 clamp(1.2rem, 2.22cqw, 1.55rem)/1.4 var(--font-display);
+  letter-spacing: .06em;
+  color: #ffdda0;
+}
+.fate-advice { font: 500 1.02rem/1.6 var(--font-display); color: #faf0d9; text-wrap: balance; }
+.fate-effect > span { display: block; }
+.fate-effect {
+  width: 100%;
+  align-self: stretch;
+  padding-top: .68rem;
+  border-top: 1px solid #d1ba8d43;
+  font-size: .83rem;
+  color: #c0cec7;
+  text-wrap: balance;
+  line-height: 1.65;
+}
+.fate-sign:hover .fate-face, .fate-sign:focus-visible .fate-face {
+  border-color: #f2cf91;
+  box-shadow: inset 0 0 1.6rem #ecbd5d12, 0 0 1rem #eab46522;
+}
+.fate-sign:active .fate-face { border-color: #ffe8b8; }
+.fate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: .72rem;
+}
+.fate-actions button {
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 44px;
+  padding: .5rem .82rem;
+  color: #ebdebf;
+  border: 1px solid #d2b87c5e;
+  background: #0c171bd1;
+  border-radius: .28rem;
+  font-size: .88rem;
+}
+.fate-actions [data-destiny-doctrine] {
+  color: #b6d6cb;
+  margin-inline-start: auto;
+  border-color: transparent;
+  background: transparent;
+}
+.fate-actions [data-destiny-doctrine]::after {
+  display: inline-block;
+  content: "";
+  width: .44rem;
+  height: .44rem;
+  margin: 0 .13rem .16rem .66rem;
+  transform: rotate(45deg);
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+}
+.fate-actions [aria-expanded=true]::after { transform: rotate(225deg); margin-bottom: 0; }
+.fate-actions button:is(:hover,:focus-visible):not(:disabled) { border-color: #dbb672ac; background: #62563547; }
+.fate-actions button:disabled { cursor: not-allowed; color: #a9aea9; opacity: 1; border-color: #9daa9b38; }
+@container (max-width: 44rem) {
+  .fate-paper { gap: .72rem; padding: .4rem; }
+  .fate-intro { font-size: .8rem; gap: .38rem; }
+  .fate-intro strong { font-size: 1rem; letter-spacing: .04em; }
+  .fate-rack { grid-template-columns: minmax(0, 1fr); gap: .63rem; }
+  .fate-face {
+    grid-template-columns: clamp(3.15rem, 15cqw, 5.2rem) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    justify-items: start;
+    text-align: start;
+    gap: .22rem clamp(.7rem, 3.4cqw, 1.2rem);
+    padding: clamp(.8rem, 2cqh, 1.3rem) .9rem;
+    background:
+      radial-gradient(ellipse at 6% 56%, var(--paint), transparent 61%),
+      repeating-linear-gradient(110deg, #fff1c504 0 1px, transparent 1px 4px),
+      linear-gradient(110deg, #142328, #0c181e);
+  }
+  .fate-sky { width: 96%; grid-row: 1 / 4; }
+  .fate-sky b { font-size: .8rem; padding: .09rem; outline-offset: 1px; }
+  .fate-face strong { font-size: 1.1rem; }
+  .fate-advice { font-size: .94rem; line-height: 1.55; }
+  .fate-effect { font-size: .8rem; line-height: 1.55; padding: 0; border: none; }
+  .fate-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .42rem; }
+  .fate-actions button { font-size: .83rem; padding-inline: .24rem; }
+  .fate-actions [data-destiny-doctrine] { grid-column: 1 / -1; margin: 0; }
+}
+/* Keep the choice and its price visible together on short devices. */
+@container (max-height: 37rem) and (max-width: 44rem) {
+  .fate-paper { gap: .48rem; padding: .32rem; }
+  .fate-rack { gap: .45rem; }
+  .fate-face {
+    grid-template-columns: 2.8rem minmax(0, 1fr);
+    padding: .61rem .7rem;
+    gap: .12rem .6rem;
+  }
+  .fate-face strong { font-size: 1rem; }
+  .fate-advice { font-size: .86rem; }
+  .fate-effect { line-height: 1.45; }
+}
+@container (max-height: 28rem) and (min-width: 44rem) {
+  .fate-paper { gap: .54rem; padding: .36rem; }
+  .fate-rack { gap: .7rem; }
+  .fate-face {
+    grid-template-rows: auto auto auto 1fr;
+    padding: .7rem .76rem;
+    row-gap: .29rem;
+  }
+  .fate-sky { width: 3.5rem; }
+  .fate-sky b { padding: .12rem; font-size: .76rem; }
+  .fate-face strong { font-size: 1.12rem; }
+  .fate-advice { font-size: .91rem; }
+  .fate-effect { padding-top: .37rem; font-size: .81rem; }
+}

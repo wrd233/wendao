@@ -1,0 +1,19 @@
+/* Float beside the existing tools, never borrow width from the row below. */
+[data-ink-mute=hub] {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: -6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding-top: 4px;
+  cursor: pointer;
+}
+@container (max-width: 17rem) {
+  [data-ink-mute=hub] { position: relative; inset: auto; margin-block: -6px -2px; flex: none; z-index: 1; }
+}
+@media (max-width: 360px) {
+  .hub-hud-top:has([data-ink-mute=hub]) { min-height: calc(max(10px, env(safe-area-inset-top)) + 80px); }
+  [data-ink-mute=hub] { position: absolute; top: 36px; right: -4px; margin: 0; padding: 0; }
+}

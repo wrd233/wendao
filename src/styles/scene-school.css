@@ -1,0 +1,670 @@
+/* 天下名门 · 试炼与门派大比 */
+
+.school-seals-row {
+  scrollbar-width: none;
+}
+.school-seals-row::-webkit-scrollbar {
+  display: none;
+}
+.school-gates-stage,
+.school-hall-stage {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: .15rem .08rem;
+}
+
+.school-gates-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .55rem;
+  min-height: 100%;
+  align-items: stretch;
+}
+.school-gate-row {
+  display: grid;
+  gap: .16rem;
+}
+.school-gate-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .3rem;
+  font-size: .71rem;
+  color: #b9b1a1;
+}
+.school-gate-meta strong {
+  color: #ebe0c6;
+  font-size: .73rem;
+}
+.school-gate-row.is-met .school-gate-meta strong {
+  color: #a8f0d4;
+}
+.school-gate-row.is-met .school-gate-track span {
+  background: linear-gradient(90deg, #56b895, #a3f2d3);
+}
+
+/* Joined School Main Hall */
+.school-hall-stage {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: .62rem;
+}
+.school-hall-hero {
+  display: grid;
+  gap: .62rem;
+  padding: .75rem .9rem;
+  border: 1px solid color-mix(in srgb, var(--school-pigment) 55%, transparent);
+  border-radius: .74rem;
+  background:
+    radial-gradient(ellipse at 18% 20%, var(--school-tint), transparent 58%),
+    linear-gradient(160deg, #1b242ef2, #101720f7 68%);
+  box-shadow: 0 .6rem 1.6rem #05090f66, inset 0 1px #fae4b020;
+}
+.school-hall-crest {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+}
+.school-hall-glyph-box {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  padding: .3rem;
+  border: 1px solid color-mix(in srgb, var(--school-pigment) 68%, transparent);
+  border-radius: .64rem;
+  background: radial-gradient(circle at 42% 38%, var(--school-glow), #101720 75%);
+}
+.school-hall-glyph { width: 100%; }
+.school-hall-heading {
+  display: grid;
+  gap: .16rem;
+  min-width: 0;
+}
+.school-hall-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+}
+.school-hall-title-row h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.12rem, 2.2vw, 1.42rem);
+  letter-spacing: .08em;
+  color: #fce6b0;
+}
+.school-hall-epithet {
+  margin: 0;
+  font-size: .78rem;
+  color: var(--school-pigment);
+}
+.school-joined-stamp {
+  padding: .08rem .48rem;
+  border: 1.5px solid #e4715ec8;
+  border-radius: .24rem;
+  background: #3d1817d9;
+  color: #ffd0c4;
+  font-family: var(--font-display);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  transform: rotate(-3deg);
+}
+.school-joined-stamp.is-stamping {
+  animation: bazaar-stamp-in .36s cubic-bezier(.22, 1.28, .36, 1) both;
+}
+.school-stock-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .28rem;
+}
+
+.school-trials-section {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: .45rem;
+  min-height: 0;
+}
+.school-trials-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .3rem .65rem;
+}
+.school-trials-head h4 {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  font-family: var(--font-display);
+  font-size: .95rem;
+  color: #f6dca0;
+  letter-spacing: .06em;
+}
+.school-trials-head strong { color: #fce19c; }
+
+.school-trials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .55rem;
+  align-items: stretch;
+}
+.school-trial-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: .48rem;
+  padding: .68rem .72rem;
+  border: 1px solid #b5a37e3d;
+  border-radius: .6rem;
+  background: linear-gradient(165deg, #17212beb, #10161ef2);
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.school-trial-card.is-claimable {
+  border-color: #f4ca70d9;
+  box-shadow: 0 0 18px #eab84d3b, inset 0 0 14px #f5cd7418;
+}
+.school-trial-card.is-claimed {
+  border-color: #6cc9a866;
+  background: linear-gradient(165deg, #152929e6, #10181ff0);
+}
+.school-trial-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .3rem;
+}
+.school-trial-tier {
+  padding: .08rem .42rem;
+  border-radius: .28rem;
+  border: 1px solid color-mix(in srgb, var(--school-pigment) 55%, transparent);
+  background: #101820;
+  color: var(--school-pigment);
+  font-family: var(--font-display);
+  font-size: .74rem;
+  font-weight: 700;
+}
+.school-trial-reward {
+  font-size: .7rem;
+  color: #e6cf99;
+}
+.school-trial-desc {
+  margin: 0;
+  font-size: .84rem;
+  line-height: 1.46;
+  color: #f1e6ce;
+}
+.school-trial-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .48rem;
+}
+.school-trial-meter {
+  height: .4rem;
+  border-radius: 999px;
+  background: #1b2430;
+  overflow: hidden;
+}
+.school-trial-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c69a47, #f5d380);
+}
+.school-trial-card.is-claimed .school-trial-meter span {
+  background: linear-gradient(90deg, #52b793, #a3f2d5);
+}
+.school-trial-progress small {
+  font-size: .74rem;
+  color: #d6cdb8;
+}
+.school-trial-action {
+  display: grid;
+}
+.school-trial-action button {
+  width: 100%;
+  justify-content: center;
+}
+.school-trial-done {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .28rem;
+  min-height: 2.1rem;
+  border: 1px solid #6ec9a85e;
+  border-radius: .44rem;
+  background: #15353096;
+  color: #b7f5dd;
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+/* Cross-life 5 School Seals Dock */
+.school-seals-dock {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem .8rem;
+}
+.school-seals-title {
+  display: inline-flex;
+  align-items: center;
+  gap: .26rem;
+  font-size: .78rem;
+  color: #dfd4bc;
+}
+.school-seals-row {
+  display: flex;
+  gap: .38rem;
+  flex: 1 1 28rem;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.school-seals-row .item-tile { flex: 1 0 3.35rem; }
+
+/* School Detail & Directory Sheets */
+.school-sheet-hero {
+  --school-pigment: #f3cb72;
+  --school-tint: #2b2517b8;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: .8rem;
+  padding: .72rem .85rem;
+  border: 1px solid color-mix(in srgb, var(--school-pigment) 52%, transparent);
+  border-radius: .58rem;
+  background: linear-gradient(135deg, var(--school-tint), #111820);
+}
+.school-sheet-glyph-wrap {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  padding: .28rem;
+  border: 1px solid color-mix(in srgb, var(--school-pigment) 60%, transparent);
+  border-radius: .56rem;
+  background: #101720;
+}
+.school-sheet-glyph { width: 100%; }
+.school-sheet-copy {
+  display: grid;
+  gap: .36rem;
+}
+.school-sheet-copy p {
+  margin: 0;
+  color: #f0e4ca;
+  font-size: .86rem;
+  line-height: 1.48;
+}
+.school-sheet-sections {
+  display: grid;
+  gap: .65rem;
+}
+.school-sheet-block {
+  display: grid;
+  gap: .38rem;
+  padding: .58rem .72rem;
+  border: 1px solid #b5a17930;
+  border-radius: .48rem;
+  background: #101720;
+}
+.school-sheet-block h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: .86rem;
+  color: #f6dca0;
+}
+.school-sheet-warn {
+  margin: 0;
+  color: #f2a898;
+  font-size: .78rem;
+}
+.school-sheet-gates {
+  display: grid;
+  gap: .36rem;
+}
+.school-sheet-seal-note {
+  margin: .15rem 0 0;
+  padding-top: .38rem;
+  border-top: 1px solid #b5a17926;
+  font-size: .8rem;
+  color: #cdecd9;
+}
+.school-sheet-seal-note strong { color: #f6dc9b; }
+.school-directory-list {
+  display: grid;
+  gap: .46rem;
+}
+.school-directory-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .68rem;
+}
+.school-directory-seal {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border: 1px solid var(--school-pigment);
+  border-radius: .42rem;
+  background: #101720;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--school-pigment);
+}
+.school-directory-copy {
+  display: grid;
+  gap: .16rem;
+  min-width: 0;
+}
+.school-directory-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+}
+.school-directory-title strong {
+  font-family: var(--font-display);
+  color: #f8e2ac;
+}
+.school-directory-copy p {
+  margin: 0;
+  font-size: .78rem;
+  color: var(--ink-soft);
+}
+.school-directory-copy small {
+  font-size: .72rem;
+  color: #b7e8d3;
+}
+
+@media (max-width: 60rem) {
+  .school-gates-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .school-trials-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 44rem) {
+  .school-gates-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .42rem;
+  }
+  .school-hall-crest {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .school-directory-btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .school-seals-row { gap: .24rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .school-joined-stamp {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* 子场景画卷通透度与瘦身组件样式 */
+.v5-shell .school-hall-hero {
+  box-shadow: inset 0 1px 0 #f3dea318;
+}
+
+.v5-shell .school-seals-dock {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+}
+
+/* --- 3. 手机端（<= 640px，覆盖 390×844）零重叠、零溢出 --- */
+@media (max-width: 40rem) {
+
+  .v5-shell .school-seals-dock {
+    flex-direction: column;
+    gap: .28rem;
+  }
+  .v5-shell .school-seals-row { flex: none; width: 100%; height: 4.9rem; }
+}
+
+/* --- 门派五阶大比阶梯 --- */
+.school-rank-section {
+  display: grid;
+  gap: .54rem;
+  padding: .68rem .82rem;
+  border: 1px solid color-mix(in srgb, var(--school-pigment) 44%, transparent);
+  border-radius: .68rem;
+  background: linear-gradient(160deg, rgba(20, 28, 36, .88), rgba(12, 17, 24, .92));
+  box-shadow: inset 0 1px 0 #f3dea318;
+}
+
+.school-rank-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .3rem .6rem;
+}
+
+.school-rank-head h4 {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  font-family: var(--font-display);
+  font-size: .94rem;
+  letter-spacing: .06em;
+  color: #f6dca0;
+}
+
+.school-rank-scale {
+  font-size: .78rem;
+  color: #cec4b0;
+}
+
+.school-rank-scale strong {
+  color: #fce2a4;
+}
+
+.school-rank-ladder {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: .38rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.school-rank-step {
+  display: grid;
+  justify-items: center;
+  gap: .16rem;
+  padding: .42rem .28rem;
+  border: 1px solid rgba(190, 172, 134, .2);
+  border-radius: .46rem;
+  background: rgba(14, 21, 28, .76);
+  color: #a6aba8;
+  text-align: center;
+}
+
+.school-rank-step.is-reached {
+  border-color: rgba(126, 206, 176, .42);
+  color: #d8ece4;
+}
+
+.school-rank-step.is-current {
+  border-color: var(--school-pigment);
+  background: radial-gradient(ellipse at 50% 0%, var(--school-tint), rgba(15, 22, 30, .92) 72%);
+  color: #fff0c6;
+  box-shadow: 0 0 12px var(--school-glow);
+}
+
+.school-rank-step.is-next {
+  border-color: rgba(244, 202, 108, .58);
+  border-style: dashed;
+}
+
+.school-rank-node {
+  display: grid;
+  place-items: center;
+  width: 1.38rem;
+  height: 1.38rem;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: .68rem;
+  font-weight: 700;
+}
+
+.school-rank-step strong {
+  font-family: var(--font-display);
+  font-size: .8rem;
+  white-space: nowrap;
+}
+
+.school-rank-step small {
+  font-size: .68rem;
+  opacity: .84;
+}
+
+.school-duel-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .52rem .75rem;
+  padding: .52rem .68rem;
+  border: 1px solid rgba(232, 194, 114, .28);
+  border-radius: .52rem;
+  background: rgba(12, 18, 25, .82);
+}
+
+.school-duel-bar.is-maxed {
+  justify-content: center;
+  border-color: rgba(244, 202, 108, .52);
+}
+
+.school-duel-copy {
+  display: grid;
+  gap: .22rem;
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+
+.school-duel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .42rem;
+  font-size: .84rem;
+  color: #f3e4c6;
+}
+
+.school-duel-next-tag {
+  padding: .08rem .44rem;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 198, 104, .62);
+  background: rgba(74, 52, 18, .82);
+  color: #ffe8ad;
+  font-size: .72rem;
+  font-weight: 650;
+}
+
+.school-duel-boost {
+  font-size: .78rem;
+  color: #9be5ca;
+}
+
+.school-duel-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .36rem .56rem;
+}
+
+.school-duel-rewards {
+  font-size: .75rem;
+  color: #e6cb94;
+}
+
+.school-duel-patterns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .24rem;
+}
+
+.school-duel-pattern {
+  padding: .06rem .36rem;
+  border-radius: .24rem;
+  border: 1px solid rgba(190, 166, 134, .28);
+  background: rgba(24, 32, 42, .8);
+  color: #d6cbb4;
+  font-size: .69rem;
+}
+
+.school-duel-btn {
+  flex: none;
+  min-height: 2.55rem;
+  padding-inline: 1rem;
+  font-family: var(--font-display);
+  letter-spacing: .08em;
+}
+
+.school-rank-max-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: .36rem;
+  color: #fce2a0;
+  font-family: var(--font-display);
+  font-size: .88rem;
+}
+
+/* 响应式：手机端与窄屏适配 */
+@media (max-width: 52rem) {
+
+  .school-rank-ladder {
+    gap: .24rem;
+  }
+
+  .school-rank-step {
+    padding: .34rem .14rem;
+  }
+
+  .school-rank-step strong {
+    font-size: .72rem;
+  }
+
+  .school-duel-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* 山门题签与行距跟随共用的 .journey-heading，勿再叠加一套边距。 */
+.school-v5-plaque { display: grid; place-items: center; align-content: center; gap: .36rem; min-height: 7.5rem; }
+.school-v5-plaque svg { inline-size: 2.45rem; block-size: 2.45rem; }
+.school-v5-plaque strong { font: 600 1rem var(--font-display); }
+.school-v5-plaque span { font-size: 13px; }
+.school-v5-plaque.is-veiled {
+  color: #ebe4d5;
+  background: radial-gradient(ellipse at 50% 32%, #ebe4d51f, #0d1118ce 68%);
+}
+.school-v5-plaque.is-veiled svg { opacity: .38; filter: grayscale(1); }
+
+.school-directory-btn, .school-rank-head .ink-action {
+  min-height: 36px;
+}

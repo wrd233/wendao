@@ -1,0 +1,179 @@
+/* The portal lives inside the top-layer dialog for sheet controls. A transformed
+   dialog would otherwise replace the viewport as its containing block. */
+dialog.ink-dialog[open]:has(> .tut-layer),
+dialog.ink-dialog[open]:has(> .tut-banner) {
+  transform: none !important;
+  animation: none !important;
+  overflow: visible;
+  contain: none;
+}
+.tut-layer, .tut-banner {
+  position: fixed;
+  pointer-events: none;
+  color: #fff2ce;
+  z-index: 100010;
+  font-family: var(--font-ui, system-ui);
+}
+.tut-layer { inset: 0; isolation: isolate; }
+.tut-mask { position: absolute; inset: 0; overflow: visible; }
+.tut-frame {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px solid #ffdf8a;
+  border-radius: 11px;
+  box-shadow: 0 0 0 2px #563817ad, 0 0 24px #ffbf485c, inset 0 0 12px #ffffad33;
+}
+.tut-layer[data-tutorial-step="light"] .tut-frame {
+  border-color: #a0ecce;
+  box-shadow: 0 0 10px #64e7ba80;
+}
+.tut-skip, .tut-action {
+  cursor: pointer;
+  touch-action: manipulation;
+  border: 1px solid #d4b26a;
+  box-shadow: 0 3px 18px #01060990, inset 0 0 0 2px #35271777;
+  pointer-events: auto;
+}
+.tut-layer .tut-skip {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 5;
+  min-width: 100px;
+  min-height: 44px;
+  border-radius: 24px;
+  color: #ffedc0;
+  background: #122221f5;
+  font-size: 15px;
+  font-weight: 650;
+}
+.tut-action, .app-shell .tut-action {
+  position: fixed;
+  z-index: 100000;
+  bottom: max(100px, 20dvh);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 14px 22px;
+  width: max-content;
+  max-width: 85vw;
+  border-radius: 10px;
+  background: linear-gradient(#ffe9af, #edbd67);
+  color: #382211;
+  font: 800 16px/1.45 var(--font-ui, system-ui);
+}
+.tut-layer > .tut-action { z-index: 0; }
+.tut-layer button:focus-visible { outline: 3px solid #89ead9; outline-offset: 4px; }
+.tut-pointer { position: absolute; width: 38px; height: 38px; }
+.tut-pointer[data-up="true"] { transform: translateY(-100%) rotate(180deg); }
+.tut-pointer .afk-hand-coach { position: absolute; inset: 0; }
+.tut-tip {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 10px 9px;
+  color: #fff2cf;
+  background: linear-gradient(120deg, #213e39, #102222 65%);
+  box-shadow: 0 4px 20px #0008, inset 0 0 0 3px #f4cb7612;
+  border: 1px solid #d4b26a;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.tut-tip small { margin-right: 9px; font: 700 12px system-ui; color: #f6cc7c; }
+.tut-tip span { display: block; margin-top: 3px; font-size: 12px; color: #a8e9d6; }
+.tut-wait { bottom: 16%; left: 50%; transform: translateX(-50%); width: max-content; }
+.tut-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  top: max(9dvh, calc(env(safe-area-inset-top) + 60px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(410px, 96vw);
+  padding: 10px 0;
+  background: linear-gradient(90deg, transparent, #102422f7 12% 88%, transparent);
+  text-align: left;
+  text-shadow: 0 1px 3px #000;
+}
+.tut-banner { z-index: 100011; }
+body:has(.tut-layer[data-near-top]) .tut-banner {
+  top: auto;
+  bottom: max(11dvh, calc(env(safe-area-inset-bottom) + 64px));
+}
+.tut-banner::before, .tut-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b48940 26%, #ffedae 50%, #b48940 74%, transparent);
+}
+.tut-banner::after { top: auto; bottom: 0; }
+.tut-banner strong { font: 800 17px/1.4 var(--font-serif, serif); letter-spacing: .06em; }
+.tut-banner small { display: block; font-size: 13px; color: #aeead3; margin-top: 2px; }
+.tut-banner i {
+  font: 800 21px serif;
+  border-radius: 5px;
+  border: 1px solid #ffd59a;
+  padding: 3px 5px;
+  box-shadow: 0 0 0 2px #9d4736;
+  background: #9d4736;
+  transform: rotate(-7deg);
+}
+.tut-banner[data-result] strong { color: #ffdf8c; }
+.tut-banner[data-result] small { font-size: 15px; font-variant-numeric: tabular-nums; }
+.im-building[data-tutorial-focus] { z-index: 13; }
+.im-building[data-tutorial-focus] .im-building-art {
+  filter: drop-shadow(0 0 13px #ffdf90) drop-shadow(0 0 24px #72ffdd9c);
+}
+.tutorial-mist { position: absolute; inset: -20%; width: 140%; max-width: none; opacity: 0; pointer-events: none; }
+body:has(.tut-layer) .afk-hand-coach:not(.tut-pointer *),
+body:has(.tut-layer, .tut-banner) .quest-receipt { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .tut-banner { animation: tut-cloud-open .46s ease-out both; }
+  .tut-banner[data-result] i { animation: tut-stamp .4s ease-out; }
+  .tutorial-mist { animation: tut-dissolve 1.35s ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tut-layer *, .im-canvas:has([data-tutorial-focus]) { animation: none !important; transition: none !important; }
+}
+@keyframes tut-cloud-open { from { opacity: 0; clip-path: inset(0 49%); } to { opacity: 1; clip-path: inset(0); } }
+@keyframes tut-stamp { from { transform: rotate(12deg) scale(1.8); } }
+@keyframes tut-dissolve {
+  0%, 22% { opacity: .95; transform: translateY(8%) scale(.9); }
+  100% { opacity: 0; transform: translateY(-28%) scale(1.5); }
+}
+
+/* While a lesson is pointing at the controls, reserve their full hit area
+   above the fixed dock, even with both armory navigation rows open. */
+body:has(.tut-layer[data-tutorial-step]:not([data-tutorial-step="light"])) [data-tutorial="weapon-rack"] .gb-stage {
+  grid-template-rows: clamp(138px, 24dvh, 268px) auto minmax(0, 1fr) auto;
+}
+body:has(.tut-layer[data-target*="sb-refining"]) .app-shell.v5-shell .sb-refining-stage {
+  gap: 6px;
+  padding-block: 4px;
+}
+body:has(.tut-layer[data-target*="sb-refining"]) .app-shell.v5-shell .sb-refining-pedestal {
+  height: clamp(72px, 13dvh, 136px);
+  width: clamp(72px, 13dvh, 136px);
+}
+body:has(.tut-layer[data-target*="sb-refining"]) .app-shell.v5-shell .sb-refining-pedestal .sb-refining-art {
+  width: 68%;
+  height: 68%;
+}
+/* Reserve the same space for the placeholder and the lazy rarity frame so
+   the payment, its cost and the weapon description stay together. */
+dialog[data-sheet="refining:payment"]:has(> .tut-layer) .sheet-item {
+  grid-template-columns: 72px minmax(0, 1fr);
+}
+dialog[data-sheet="refining:payment"]:has(> .tut-layer) .sheet-item > :first-child {
+  width: 68px;
+  height: 68px;
+}
+dialog[data-sheet="refining:payment"] .tut-mask > rect { fill-opacity: .48; }
+dialog[data-sheet="refining:payment"] .tut-tip { top: max(74px, 15dvh) !important; }
+
+/* Leave the two comparison cards legible while both buttons remain live. */
+.tut-layer[data-target*="curated-choose"] .tut-mask > rect { fill-opacity: .32; }
+.tut-layer[data-target*="curated-choose"] .tut-tip { top: max(18dvh, 148px) !important; }
+.tut-layer[data-target*="curated-equip"] .tut-mask > rect { fill-opacity: .5; }

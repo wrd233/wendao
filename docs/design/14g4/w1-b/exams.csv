@@ -1,0 +1,50 @@
+dao,tier,minimumRealm,recommendedRealm,naturalRealmNeeded,firstEligibleAllProof,dateGivenAllProof,needsClosedExamHere,checklistAtFirstEligible,unprovenReady,actualAdvanceTier
+alchemy_sage,1,4,4,0,4,8,false,黄金窗口亲手压成上品丹 ≥ 1,false,1
+alchemy_sage,2,4,4,0,4,8,false,印证残方暗语 ≥ 1；亲手试出古方 ≥ 2,false,2
+alchemy_sage,3,4,5,2,4,8,true,异火手压高品丹，或触发尸毒殉爆 ≥ 3,false,3
+alchemy_sage,4,5,6,4,5,12,true,参透隐藏古丹方 ≥ 5；亲手镇住异变丹劫 ≥ 1,false,4
+alchemy_sage,5,6,8,5,6,17,true,本世成丹炉数 ≥ 59,false,5
+alchemy_sage,6,7,9,6,7,22,true,本世成丹炉数 ≥ 118,false,6
+alchemy_sage,7,8,10,8,8,32,true,本世成丹炉数 ≥ 196,false,7
+market_tycoon,1,3,3,0,3,5,false,锁定并买入黑市货品或法宝 ≥ 1；掌眼乘局赢下首局（白注 8 坊） ≥ 1,false,1
+market_tycoon,2,3,4,0,3,5,true,掌眼乘局打通 2 档注码（墨注） ≥ 2；用不同灵牌匣赢下局数 ≥ 2,false,2
+market_tycoon,3,4,5,2,4,8,true,掌眼乘局过 4 档青玉注，或通过 5 关奇局特试 ≥ 4；当前博古共鸣 ≥ 2,false,3
+market_tycoon,4,5,6,4,5,12,true,掌眼乘局打通 5 档注码（鎏金注） ≥ 5；累计刻下牌局印章 ≥ 18；万象仙录收录条目 ≥ 73,false,4
+market_tycoon,5,6,8,5,6,17,true,掌眼乘局打通 6 档注码（血契注） ≥ 6；奇局特试通关数 ≥ 10；九幽无尽抵达第 10 坊 ≥ 10,false,5
+market_tycoon,6,7,9,6,7,22,true,掌眼乘局打通 7 档注码（幽冥注） ≥ 7；累计刻下牌局印章 ≥ 48；奇局特试通关数 ≥ 15,false,6
+market_tycoon,7,8,10,8,8,32,true,掌眼乘局打通 8 档天道注 ≥ 8；九幽无尽抵达第 12 坊 ≥ 12；万象仙录收录条目 ≥ 157,false,7
+gear_soul,1,2,2,0,2,3,false,实战体验兵形 ≥ 2；本命道兵祭炼至灵宝 ≥ 1,false,1
+gear_soul,2,3,4,0,3,5,true,锁魂洗出天品 ≥ 1,false,2
+gear_soul,3,3,5,2,3,5,true,以主修在实战触发兵形连携 ≥ 1,false,3
+gear_soul,4,4,6,4,4,8,true,亲手承雷成铭或取得限定考场凭证 ≥ 1；单兵·古宝本命 ≥ 2；单兵·本命五星（或双天品） ≥ 5,false,4
+gear_soul,5,6,8,5,6,17,true,亲通古剑冢六关 ≥ 6；收藏剑意残卷 ≥ 2,false,5
+gear_soul,6,7,9,6,7,22,true,本命完整九雷均亲手护持成铭 ≥ 1；单兵、套装、绝学三路中证成两路 ≥ 2,false,6
+gear_soul,7,8,10,8,8,32,true,单兵·通天至宝本命 ≥ 3；单兵·本命五星（或双天品） ≥ 5,false,7
+cave_world,1,2,2,0,2,3,false,洞府摆出 2 种相生阵，或护山大阵通过第 1 关 ≥ 1,false,1
+cave_world,2,2,4,0,2,3,true,护山大阵拿满 15 星（破第 1 章），或奇观交汇位成阵 ≥ 15,false,2
+cave_world,3,4,5,2,4,8,true,护山大阵通关第 2 章（前 10 关） ≥ 2；护山大阵累计星数 ≥ 30；洞府激活五行大周天 ≥ 1,false,3
+cave_world,4,5,6,4,5,12,true,护山大阵通关第 3 章（前 15 关） ≥ 3；护山大阵累计星数 ≥ 66；通关任意铁律或禁阵模式 ≥ 3,false,4
+cave_world,5,8,8,5,8,32,false,护山大阵通关第 4 章（前 20 关） ≥ 4；护山无尽御潮破 20 波 ≥ 20；封装并嵌回一代洞天核成环 ≥ 1,false,5
+cave_world,6,8,9,6,8,32,true,护山大阵全通第 5 章（25 关） ≥ 5；护山大阵累计星数 ≥ 75；累计通关铁律或禁阵模式 ≥ 10,false,6
+cave_world,7,8,10,8,8,32,true,护山无尽御潮破 35 波 ≥ 35；斩杀全部 5 章妖尊 Boss ≥ 5；持有二代及以上洞天核 ≥ 1,false,7
+meridian_innate,1,1,1,0,1,2,false,贯通三脉与百会小周天 ≥ 4,false,1
+meridian_innate,2,2,2,0,2,3,false,贯通十二正经 ≥ 3；完成首轮溢灵淬体 ≥ 1,false,2
+meridian_innate,3,5,5,2,5,12,false,贯通任督大周天 ≥ 1；亲手换行并生效的行气路线 ≥ 3,false,3
+meridian_innate,4,5,6,4,5,12,true,贯通三层经脉 ≥ 19；经脉灵纹阶数 ≥ 12；灵力淬体 ≥ 304500；三处周天真纹 ≥ 3,false,4
+meridian_innate,5,6,8,5,6,17,true,溢灵淬体 ≥ 41160,false,5
+meridian_innate,6,7,9,6,7,22,true,溢灵淬体 ≥ 82320,false,6
+meridian_innate,7,8,10,8,8,32,true,溢灵淬体 ≥ 164640,false,7
+talent_sovereign,1,5,5,0,5,12,false,择定星宫点亮星印，或完成首次请星助战 ≥ 1,false,1
+talent_sovereign,2,5,6,0,5,12,true,印证流星残光 ≥ 1；嵌入星核 ≥ 1；带护道小队赢下实战，或触发星宿 ≥ 1,false,2
+talent_sovereign,3,6,7,2,6,17,true,拥有 2 位六转护道人并触发融合，或合体后亲证真法 ≥ 2,false,3
+talent_sovereign,4,6,7,4,6,17,true,拥有 1 位七转且本命仙蛊 ≥10 级的护道人 ≥ 1,false,4
+talent_sovereign,5,7,8,5,7,22,true,激活 1 条诸道映星 ≥ 1；通关星穹棋局试炼 6 关 ≥ 6；激活 1 位护道人 ≥3 格仙窍联动 ≥ 1,false,5
+talent_sovereign,6,8,9,6,9,45,false,拥有八转护道人（20级本命仙蛊+3格仙窍） ≥ 1；合体后亲证至少 1 道真法 ≥ 1,false,6
+talent_sovereign,7,8,10,8,8,32,true,拥有九转护道人（或孤星破军大成） ≥ 1；激活双道同映或星穹棋局全通 ≥ 1,false,7
+sect_court,1,5,5,0,5,12,false,裁定分身游历信札 ≥ 1；完成扫塔或守炉 ≥ 1,false,1
+sect_court,2,6,6,0,6,17,false,弟子覆盖岗位 ≥ 3；任命亲传首席 ≥ 1；攻占灵脉 ≥ 1,false,2
+sect_court,3,6,7,2,6,17,true,亲胜求援或护宗战 ≥ 1；印证宗门秘闻 ≥ 1；授业并赐宝 ≥ 2,false,3
+sect_court,4,6,7,4,6,17,true,占领四条灵脉 ≥ 4；亲率弟子赢得九州宗门大比 ≥ 1,false,4
+sect_court,5,7,8,5,7,22,true,占领七条灵脉 ≥ 7；亲夺一条三阶及以上灵脉 ≥ 1；弟子留碑 ≥ 1,false,5
+sect_court,6,8,9,6,8,32,true,满编高阶弟子 ≥ 6；高阶弟子覆盖四职 ≥ 4；香火盈满 ≥ 36000；祖庭道碑 ≥ 3；亲守高阶三方护宗战 ≥ 1,false,6
+sect_court,7,8,10,8,8,32,true,亲夺并统御核心祖脉 ≥ 1；卫冕高阶宗门大比 ≥ 1；祖庭英灵道碑 ≥ 3,false,7

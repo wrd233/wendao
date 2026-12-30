@@ -1,0 +1,15 @@
+import { catalogue } from "./natalCraft/catalog/runtime25.ts";
+type Data = typeof import("./natalCraft/catalog/gearDepth");
+export const REFORGE_AFFIXES = catalogue[0] as Data["REFORGE_AFFIXES"];
+export const REFORGE_GRADES = catalogue[1] as Data["REFORGE_GRADES"];
+export const NATAL_FORGE_TIERS = catalogue[2] as Data["NATAL_FORGE_TIERS"];
+export const TECHNIQUE_MASTERY_RANKS = catalogue[3] as Data["TECHNIQUE_MASTERY_RANKS"];
+export const CORE_TECHNIQUE_SECRETS = catalogue[4] as Data["CORE_TECHNIQUE_SECRETS"];
+export const GEAR_FOCUS_PATHS = catalogue[5] as Data["GEAR_FOCUS_PATHS"];
+export const TECHNIQUE_COMBOS = catalogue[6] as Data["TECHNIQUE_COMBOS"];
+import type { WeaponForgeTier } from "../types/game";
+export type { TechniqueBranchSpec, CoreTechniqueSecret, RelicAffix, RelicAffixes } from "./natalCraft/catalog/gearDepth";
+export const NATAL_UNLOCK_REALM = 2; export const MAX_WEAPON_FORGE_TIER: WeaponForgeTier = 3;
+export const OVERFLOW_RELIC_ESSENCE = {rare:8,epic:18,mythic:40} as const; export const DISSOLVE_RELIC_ESSENCE={rare:25,epic:60,mythic:140} as const;
+export const affixValue: Data["affixValue"] = a => REFORGE_AFFIXES[a.id].value*REFORGE_GRADES[a.grade].scale;
+export const activeTechniqueCombos: Data["activeTechniqueCombos"] = e => TECHNIQUE_COMBOS.filter(c=>c.pair.every(id=>e.includes(id)));

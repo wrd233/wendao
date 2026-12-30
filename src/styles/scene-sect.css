@@ -1,0 +1,79 @@
+/* 宗门 · 立宗与堂口 */
+
+.sect-foundation { display: grid; place-content: center; justify-items: center; gap: .4rem; }
+.sect-foundation > .ink-glyph { width: min(57cqw, 42cqh, 14rem); }
+.sect-foundation form { display: grid; gap: .52rem; width: min(82cqw, 20rem); }
+
+.sect-chief-note {
+  margin-top: .22rem;
+  font-size: .78rem;
+  color: #4fd1c5;
+}
+
+/* 3.3 宗门弟子实体差事玉牌 */
+.sect-job-picker {
+  display: grid;
+  gap: 7px;
+}
+
+.sect-job-label {
+  font-size: 0.78rem;
+  color: #cbbba0;
+}
+
+.sect-job-strip {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 2px 1px 4px;
+}
+
+.sect-job-seal {
+  flex: 1 0 76px;
+  min-height: 52px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  padding: 6px 6px;
+  border: 1px solid rgba(170, 163, 131, 0.3);
+  border-radius: 7px 3px 7px 3px;
+  background: linear-gradient(145deg, #25342f, #141d21 78%);
+  color: #dcd4c2;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.sect-job-seal strong {
+  font: 700 0.84rem/1.2 var(--font-display);
+}
+
+.sect-job-seal small {
+  font-size: 0.66rem;
+  color: #b5ab96;
+  white-space: nowrap;
+}
+
+.sect-job-seal[aria-checked="true"] {
+  border: 1.5px solid #91e5c4;
+  background: linear-gradient(145deg, rgba(35, 68, 60, 0.9), rgba(16, 28, 30, 0.95));
+  color: #c8f9e4;
+  box-shadow: 0 4px 12px rgba(145, 229, 196, 0.18), inset 0 0 10px rgba(145, 229, 196, 0.14);
+  transform: translateY(-1px);
+}
+
+.sect-job-seal[aria-checked="true"] small {
+  color: #91e5c4;
+}
+
+.sect-job-seal:disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+}
+
+.sect-job-note {
+  margin: 0;
+  font-size: 0.77rem;
+  color: #bfb8a8;
+}

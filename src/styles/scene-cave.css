@@ -1,0 +1,533 @@
+/* 五方洞府 · 玉盘浮在竹涧，不在阵格下另铺一张表。 */
+.game-scene[data-scene="cave"] { --scene-pigment: #40686252; }
+[data-scene=cave] > .scene-art-bg { filter: brightness(1.14) saturate(.91); }
+[data-scene=cave] > .scene-art-scrim {
+  background: linear-gradient(#06171aca, #0a292226 25%, #07171c22 55%, #051517e8),
+    radial-gradient(ellipse, #0b2323aa 10%, #0b22272b 62%, #04121867);
+}
+[data-scene=cave] .scene-status > .cave-tally {
+  display: inline-flex; gap: 5px; align-items: center; min-width: 0;
+  font: 500 clamp(13px, 1.1vw, 16px)/1.4 var(--font-display);
+  color: #f3da9c; text-shadow: 0 2px 4px #061415; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+[data-scene=cave] .scene-status > .cave-tally + .cave-tally {
+  color: #acdec9; margin-inline: 9px 5px;
+}
+[data-scene=cave] .scene-status .singularity-stamp {
+  min-height: 44px; border: 0; background: none; text-shadow: 0 1px 3px #031211;
+}
+[data-scene=cave] .singularity-stamp::after {
+  content: ""; position: absolute; inset: auto 6% 7px; height: 1px;
+  background: linear-gradient(90deg,transparent,#eac98899,transparent);
+}
+.v5-shell [data-scene=cave] > .scene-stage { grid-template-rows: minmax(0,1fr); padding-block: 0; }
+.v5-shell [data-scene=cave] > .scene-tools {
+  border: 0; background: linear-gradient(0deg,#051719c9,transparent);
+  padding-block: 2px max(12px,env(safe-area-inset-bottom));
+}
+.cave-stage {
+  display: grid; position: relative; min-width: 0; min-height: 0; gap: clamp(8px,2cqh,18px);
+  place-content: center; justify-items: center; grid-template-columns: minmax(0,1fr);
+  --plate-size: min(92cqw, calc(100cqh - 94px), 37rem);
+}
+.cave-stage.garden-plan { --plate-size: min(94cqw, calc(100cqh - 74px), 34rem); }
+.cave-stage:has(.plot-decision) { --plate-size: min(94cqw, calc(100cqh - 145px), 34rem); }
+.cave-stage .cave-board {
+  position: relative; isolation: isolate; width: var(--plate-size); aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #30515553, #0929288c 55%, transparent 73%);
+}
+.cave-board::before, .cave-board::after {
+  content: ""; position: absolute; pointer-events: none; z-index: -1;
+}
+.cave-board::before {
+  inset: -6%; border-radius: 50%;
+  background: radial-gradient(circle, #0d2a2cb0 20%, #0b333575 45%, #06171ce6 62%, #1948463e 65%, transparent 70%);
+  box-shadow: 0 28px 60px -24px #010a0f, inset 0 0 28px rgba(229, 185, 92, 0.08);
+}
+.cave-board::after {
+  inset: -1.4%; border-radius: 50%;
+  border: 1px solid rgba(229, 185, 92, 0.34);
+  border-top-color: rgba(246, 220, 156, 0.52);
+  border-bottom: 2px solid rgba(94, 201, 188, 0.28);
+  box-shadow:
+    inset 0 0 20px rgba(229, 185, 92, 0.1),
+    0 0 24px rgba(10, 32, 34, 0.72),
+    0 4px 16px rgba(3, 14, 18, 0.78);
+}
+.garden-edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: -1; }
+.garden-edge > g > path { display: none; }
+.garden-plan .garden-edge { opacity: .52; }
+.cave-stage .cave-grid { display: grid; width: 100%; height: 100%; }
+.cave-tile {
+  display: grid; place-items: stretch; position: relative; min-width: 0; min-height: 0;
+  transition: transform 120ms ease-out, opacity 140ms ease-out;
+}
+/* 光随玉雕轮廓走，四周不再垫一块错落的色底。 */
+.garden-view .has-building .garden-plot { filter: drop-shadow(1px 4px 4px #031012bc) drop-shadow(0 0 9px rgba(111, 220, 200, 0.38)); }
+.garden-view .cave-wonder-tile .garden-plot { filter: drop-shadow(0 4px 10px rgba(229, 185, 92, 0.52)); }
+.garden-view .cave-wonder-tile .cave-tile-action {
+  background: radial-gradient(closest-side, rgba(229, 185, 92, 0.14), transparent 78%);
+  box-shadow: inset 0 0 0 1px rgba(229, 185, 92, 0.28);
+  border-radius: 14px;
+}
+.garden-view .pocket-cell .garden-plot { filter: drop-shadow(0 0 8px rgba(178, 124, 246, 0.65)); }
+.cave-tile.has-leyline:not(.has-building) { background: radial-gradient(closest-side, rgba(168, 212, 166, 0.22), transparent); }
+.cave-tile-action {
+  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; width: 100%; height: 100%;
+  padding: 0; border: none; border-radius: 50%; background: none; cursor: pointer; touch-action: manipulation;
+}
+.cave-tile-action:focus-visible { outline: 2px solid #e4d9a2; outline-offset: -3px; }
+.cave-tile-action:hover { background: radial-gradient(closest-side, #c0edc336, transparent); }
+.cave-stage .cave-board.is-dragging, .cave-tile-action.is-draggable { touch-action: none; user-select: none; }
+.cave-tile-action.is-draggable { cursor: grab; }
+.cave-tile-action.is-draggable:active { cursor: grabbing; }
+.garden-plot {
+  position: absolute; width: 80%; height: 80%; pointer-events: none;
+  filter: drop-shadow(1px 5px 3px #031012af);
+}
+.garden-view .has-building:has(.cave-farm-meter) .garden-plot { width: 88%; height: 88%; }
+.garden-view :is(.is-empty,.is-leyline-empty) .garden-plot { width: 74%; opacity: .77; filter: none; }
+.garden-plan .cave-tile-action .garden-plot { width: 69%; height: 69%; }
+.cave-stage .cave-farm-meter {
+  position: absolute; z-index: 4; bottom: 3%; inset-inline: 11%; height: 3px; border: none;
+  background: #071b1dbf; border-radius: 50%;
+}
+.cave-stage .cave-farm-meter > span {
+  display: block; height: 100%; background: linear-gradient(90deg,#68ac88,#b3f7c9); box-shadow: 0 0 4px #9ce2ba7a;
+}
+.plot-name,.cave-element,.cave-level-badge,.cave-placement-hint,.placement-rate {
+  position: absolute; z-index: 3; pointer-events: none;
+  font: 500 clamp(11px,1.8cqh,14px)/1.2 var(--font-display); text-shadow: 0 1px 3px #041516, 0 0 4px #041516;
+}
+.plot-name { bottom: 3%; color: #eddfbc; }
+.plot-name.is-bare { bottom: 41%; color: #aad8bf; letter-spacing: .08em; }
+.cave-element { top: 1%; right: 4%; }
+.cave-element i { font-style: normal; margin-left: 2px; }
+.pocket-generation { color: #ebd0ff; }
+.cave-level-badge { left: 4%; bottom: 7%; color: #f0dfba; }
+.cave-level-badge.is-aura { color: #a2edc6; }
+.cave-level-badge[data-tier=玄] { color: #dac7fa; }
+.cave-level-badge[data-tier=天] { color: #ffe29b; }
+.cave-leyline-mark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.cave-leyline-svg { width: 78%; height: 78%; fill: none; stroke: currentColor; stroke-width: 1; opacity: .42; }
+.cave-leyline-mark.is-occupied .cave-leyline-svg { opacity: .24; }
+.cave-leyline-mark b { position: absolute; font-size: .73rem; text-shadow: 0 1px 3px #071117; }
+.cave-leyline-dot { position: absolute; left: 8%; top: 8%; width: 6px; aspect-ratio: 1; border-radius: 50%; }
+.garden-view :is(.cave-element,.cave-level-badge,.cave-leyline-mark,.cave-leyline-dot) { display: none; }
+.cave-stage .cave-tile.dao-cave-crossing .cave-tile-action {
+  outline: 2px solid #f0ca75;
+  outline-offset: -2px;
+  background: radial-gradient(closest-side, rgba(229, 185, 92, 0.24), transparent 76%);
+  box-shadow: inset 0 0 14px rgba(229, 185, 92, 0.32), 0 0 12px rgba(229, 185, 92, 0.26);
+}
+.cave-stage .cave-tile.in-cycle .cave-tile-action { background: radial-gradient(closest-side, rgba(243, 212, 140, 0.24), transparent 78%); }
+
+/* 只有当前试摆位落墨；相生、相克、共鸣分别用线型与色相区分。 */
+.cave-tile.is-drag-origin { opacity: .46; }
+.cave-tile.is-drop-target { transform: scale(1.04); z-index: 5; }
+.cave-tile:is(.is-drop-target,.is-drop-invalid,.is-drag-origin,.plot-span,.plot-pinned,.pocket-target) .cave-tile-action {
+  outline: 1px dashed #aee4c47d; outline-offset: -3px;
+}
+.cave-tile:is(.is-drop-target,.plot-span) .cave-tile-action { outline: 2px solid #9de5c2; background: #7ad9b332; }
+.cave-tile.is-drop-invalid .cave-tile-action { outline: 2px dashed #f29d89; }
+.cave-tile.plot-pinned .cave-tile-action { outline: 2px solid #ffd891; }
+.cave-tile[data-placement] .cave-tile-action { background: radial-gradient(closest-side,#68bd9057,transparent); }
+.cave-tile[data-placement=formation] .cave-tile-action { background: radial-gradient(closest-side,#daa5575e,transparent); }
+.cave-empty-mark { color: #e5d29d78; }
+.cave-placement-hint { inset: 3% 4% auto auto; color: #bdf1d8; }
+[data-placement=formation] .cave-placement-hint { color: #ffe4a3; }
+.placement-rate { inset: auto 0 4%; color: #c4eadb; text-align: center; font-variant-numeric: tabular-nums; }
+.cave-template-marker,.proposed-plot { display: grid; place-items: center; position: relative; pointer-events: none; z-index: 4; }
+.cave-template-marker { color: #ffe5af; background: radial-gradient(closest-side,#172219ed,#0b1615c9 68%,transparent); font-size: .85rem; }
+.cave-template-marker.is-missing { color: #f7bba0; }
+.proposed-plot { opacity: .85; margin-bottom: 9%; }
+.proposed-plot .garden-plot { width: 64%; height: 64%; filter: drop-shadow(0 0 5px #89d79b9c); }
+.plot-span :is(.cave-empty-mark,.cave-leyline-mark) { visibility: hidden; }
+.cave-drop-ripple {
+  position: absolute; inset: 33%; border: 2px solid #a2e5c1; border-radius: 50%; z-index: 6;
+  pointer-events: none; animation: cave-ripple .32s ease-out forwards;
+}
+@keyframes cave-ripple { from { transform: scale(.5); } to { opacity: 0; transform: scale(2.8); } }
+.cave-links { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; overflow: visible; }
+.cave-links path, .cave-links polygon { vector-effect: non-scaling-stroke; fill: none; stroke-linecap: round; }
+.cave-links .is-generate { color: #9aebc5; }
+.cave-links .is-counter { color: #f69c83; }
+.cave-links .is-resonate { color: #eed38b; }
+.cave-vein-node { fill: currentColor; }
+.cave-vein-base { stroke: currentColor; stroke-width: 2px; stroke-opacity: .62; }
+.cave-vein-base.counter { stroke-dasharray: 3 3; }
+.cave-vein-flow { stroke: currentColor; stroke-width: 1.5px; stroke-dasharray: 2.6 7.4; }
+.cave-links .is-preview .cave-vein-base { stroke-width: 3px; stroke-opacity: .96; }
+.cave-cycle-base { stroke: #e7c78675; stroke-width: 2px; }
+.cave-cycle-flow { stroke: #f6cd86; stroke-width: 2px; stroke-dasharray: 5 18; }
+.garden-view .cave-links .cave-vein { opacity: .72; }
+.garden-view .cave-links[data-predict=false] :is(.cave-vein-flow,.cave-cycle-flow) { display: none; }
+.cave-links[data-focused=true] .cave-vein:not(.is-focused) { opacity: .18; }
+@keyframes cave-flow { to { stroke-dashoffset: -20; } }
+@keyframes cave-return { to { stroke-dashoffset: -46; } }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-ink-power=rich] .cave-vein-flow { animation: cave-flow 3s linear infinite; }
+  :root[data-ink-power=rich] .cave-cycle-flow { animation: cave-return 3.2s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cave-stage .cave-tile { transition: none; transform: none; }
+  .cave-drop-ripple { display: none; }
+}
+:root[data-ink-power=still] .cave-drop-ripple { display: none; }
+.cave-drag-ghost {
+  position: fixed; top: 0; left: 0; z-index: 90; width: 74px; margin: -58px 0 0 -37px;
+  display: grid; justify-items: center; padding: 7px;
+  color: #f6e5be; font-size: .75rem; background: radial-gradient(closest-side,#1b3935ec 66%,#0c2527ab,transparent);
+  pointer-events: none; will-change: transform;
+}
+.cave-drag-ghost .ink-glyph { width: 2.5rem; }
+.cave-drag-ghost.is-recycle { color: #f5aba0; }
+.cave-drag-ghost.is-formation { color: #ffe19d; }
+
+/* 碑沿工具坞：宣纸墨底细金线，主次清朗，零压迫感。 */
+.cave-toolset { position: relative; display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; width: min(100%, 40rem); }
+.cave-tools {
+  display: flex; align-items: center; justify-content: center;
+  gap: clamp(6px, 1.8vw, 18px); min-width: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 185, 92, 0.16);
+  background: linear-gradient(180deg, rgba(16, 24, 30, 0.86), rgba(9, 14, 19, 0.92));
+  box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.06), 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.cave-tools button {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  font: 500 clamp(13.5px,1.2vw,15.5px)/1.3 var(--font-display); color: #e7dcc4;
+  border: 1px solid transparent; padding: 0; cursor: pointer; white-space: nowrap;
+  letter-spacing: 0.06em;
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+.cave-tools button[data-cave-tool] {
+  min-width: 52px; min-height: 44px; padding: 0 12px; border-radius: 999px;
+  background: transparent;
+}
+.cave-tools button[data-cave-tool]::before {
+  display: none;
+}
+.cave-tools button[data-cave-tool]:is(:hover,:focus-visible) {
+  color: #f7dfa6;
+  background: rgba(229, 185, 92, 0.1);
+  border-color: rgba(229, 185, 92, 0.28);
+}
+.cave-tools button[data-cave-tool][aria-pressed=true] {
+  color: #191309;
+  font-weight: 650;
+  border-color: rgba(244, 212, 140, 0.7);
+  background: linear-gradient(180deg, #f3d48c 0%, #dda94e 56%, #bc862f 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 232, 0.5), 0 2px 10px rgba(229, 185, 92, 0.24);
+}
+.cave-tools button[data-cave-entry] {
+  min-height: 44px; padding: 0 14px; gap: 6px;
+  border: 1px solid rgba(229, 185, 92, 0.36); border-radius: 999px;
+  background: linear-gradient(180deg, rgba(30, 56, 52, 0.85), rgba(16, 32, 32, 0.92));
+  color: #f6e2b3;
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.1);
+}
+.cave-tools button[data-cave-entry] svg { color: #f5d697; width: 1.15em; height: 1.15em; }
+.cave-tools button[data-cave-entry]:is(:hover,:focus-visible) {
+  border-color: rgba(229, 185, 92, 0.72);
+  background: linear-gradient(180deg, rgba(40, 74, 68, 0.9), rgba(20, 42, 42, 0.95));
+  color: #fff2cc;
+}
+.cave-tools button:active { transform: translateY(1px); }
+.cave-tools button:disabled { opacity: .45; cursor: default; }
+.cave-building-tabs {
+  display: flex; justify-content: center; gap: 4px;
+  border-bottom: 1px solid rgba(229, 185, 92, 0.16);
+  padding-bottom: 2px;
+}
+.cave-building-tabs button {
+  position: relative;
+  min-height: 38px;
+  border: 1px solid transparent; border-radius: 6px 6px 0 0;
+  font: 500 13.5px var(--font-display); letter-spacing: 0.08em;
+  background: transparent; color: var(--ink-muted); cursor: pointer; padding: 4px 14px;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+.cave-building-tabs button:hover:not([aria-pressed=true]) {
+  color: var(--ink-text); background: rgba(229, 185, 92, 0.06);
+}
+.cave-building-tabs button[aria-pressed=true] {
+  color: #f6dca1;
+  background: linear-gradient(180deg, transparent, rgba(229, 185, 92, 0.14));
+  border-color: rgba(229, 185, 92, 0.22) rgba(229, 185, 92, 0.16) transparent;
+}
+.cave-building-tabs button[aria-pressed=true]::after {
+  content: ''; position: absolute; left: 16%; right: 16%; bottom: -2px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--ink-gold) 24%, var(--ink-gold) 76%, transparent);
+}
+.cave-tools-strip {
+  display: flex; padding: 4px 2px; gap: 7px; overflow: auto hidden; scrollbar-width: none;
+  overscroll-behavior-x: contain; touch-action: pan-x; justify-content: safe center;
+}
+.cave-tools-strip.is-basic { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); }
+.cave-tools-strip .cave-dock-tile {
+  --rim: #c9c0ae;
+  flex: 0 0 5.2rem; user-select: none; display: grid; place-items: center; align-content: center;
+  gap: 2px; border: 1px solid color-mix(in srgb, var(--rim) 34%, rgba(229, 185, 92, 0.16));
+  border-radius: 8px; padding: 6px 4px;
+  background:
+    radial-gradient(ellipse at 50% 34%, color-mix(in srgb, var(--rim) 18%, transparent), transparent 68%),
+    linear-gradient(180deg, rgba(22, 29, 36, 0.92), rgba(12, 16, 22, 0.96));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.08), 0 2px 8px rgba(0, 0, 0, 0.36);
+  touch-action: pan-x;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.cave-tools-strip .cave-dock-tile[data-rank=epic] { --rim: #b27cf6; }
+.cave-tools-strip .cave-dock-tile[data-rank=mythic] { --rim: #e5b95c; }
+.cave-tools-strip .cave-dock-tile:hover {
+  border-color: color-mix(in srgb, var(--rim) 68%, var(--ink-gold));
+}
+.cave-tools-strip .cave-dock-tile[data-mark=active] {
+  border-color: var(--ink-gold);
+  outline: 1px solid var(--ink-gold);
+  outline-offset: -1px;
+  background:
+    radial-gradient(ellipse at 50% 34%, rgba(229, 185, 92, 0.22), transparent 70%),
+    linear-gradient(180deg, rgba(28, 34, 40, 0.95), rgba(14, 18, 24, 0.98));
+  box-shadow: inset 0 0 14px rgba(229, 185, 92, 0.22), 0 0 10px rgba(229, 185, 92, 0.2);
+}
+.cave-tools-strip .cave-dock-tile.is-dragging { opacity: .45; }
+.cave-tools-strip .cave-dock-tile .item-name { color: #f0e7cd; font: 500 12.5px var(--font-display); }
+.cave-tools-strip .item-tile > .garden-plot { position: static; width: 2.3rem; height: 2.3rem; }
+.cave-tools-strip .cave-dock-tile .item-badge {
+  position: static; border: 0; padding: 0; background: none; color: #fad99a; font-size: 11.5px;
+}
+.cave-tools-strip .cave-dock-tile[data-mark=locked] .item-badge { color: #f5afa1; }
+.cave-mode-banner {
+  display: grid; place-items: center; position: relative; z-index: 2; max-width: min(98cqw,42rem);
+  min-height: 42px; padding: 0 12px; font-size: .9rem; line-height: 1.5; text-align: center;
+  background: linear-gradient(90deg,transparent,#0a2223ad 25% 75%,transparent); color: #ebdfba;
+  text-shadow: 0 1px 4px #041315, 0 2px 8px #06151b;
+}
+.garden-view .cave-mode-banner {
+  min-height: 66px; background: none;
+  text-shadow: 0 1px 3px #051014, 0 1px 8px #020b0e, 0 0 12px #031416;
+}
+.cave-mode-banner.is-ready { color: #b3e6cb; }
+.cave-mode-banner.is-formation { color: #f7dca6; }
+.cave-mode-banner:is(.is-warn,.is-danger) { color: #ffb29f; }
+.plot-decision,.plot-details { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 9px; }
+.plot-details { max-height: 3em; overflow: auto; color: #b1dece; font-size: .82rem; }
+.plot-decision button { min-height: 42px; }
+@media (max-width: 44rem) {
+  [data-scene=cave] .scene-topbar {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px 5px;
+  }
+  [data-scene=cave] .scene-topbar-right { display: contents; }
+  [data-scene=cave] .scene-topbar-right .scene-info-btn { grid-area: 1/2; }
+  [data-scene=cave] .scene-status { grid-column: 1/-1; justify-content: center; gap: 6px 10px; overflow: visible; flex-wrap: wrap; }
+  [data-scene=cave] .scene-status > .cave-tally + .cave-tally { margin-inline: 4px 1px; }
+  .cave-mode-banner { font-size: .83rem; padding-inline: 4px; }
+  .cave-tools { gap: 4px; padding: 3px 6px; }
+  .cave-tools button[data-cave-tool] { min-width: 46px; padding: 0 9px; font-size: 13.5px; }
+  .cave-tools button[data-cave-entry] { padding: 0 10px; font-size: 13.5px; gap: 4px; }
+  .cave-tools-strip .cave-dock-tile { flex-basis: 4.35rem; }
+}
+@media (max-width: 370px) {
+  .cave-tools { gap: 2px; padding: 2px 4px; }
+  .cave-tools button[data-cave-tool] { min-width: 44px; padding: 0 6px; font-size: 13px; }
+  .cave-tools button[data-cave-entry] { padding-inline: 8px; font-size: 13px; gap: 3px; }
+}
+@media (max-height: 650px) {
+  .cave-tools button[data-cave-tool] { min-width: 44px; }
+  .cave-tools button[data-cave-entry] { min-height: 44px; font-size: .9rem; }
+  .cave-tools-strip .item-tile > .garden-plot { width: 1.75rem; height: 1.75rem; }
+  .cave-toolset { gap: 2px; }
+  .cave-stage { gap: 3px; }
+}
+
+/* 次层抽屉统一 V8-33B 暗黑宣纸水墨鎏金体系：84×84 柔光玉牌 + 温润鎏金主键 + 玉简弹窗 */
+dialog[data-sheet^="cave:"] .sheet-body { gap: 13px; line-height: 1.65; }
+dialog[data-sheet^="cave:"] .sheet-item {
+  border: 1px solid rgba(229, 185, 92, 0.16);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(22, 29, 37, 0.8), rgba(13, 17, 23, 0.88));
+  padding: 10px 12px;
+}
+dialog[data-sheet^="cave:"] .sheet-actions { gap: 8px; }
+dialog[data-sheet^="cave:"] .sheet-actions > button { min-height: 44px; }
+dialog[data-sheet^="cave:"] .ink-primary:not(:disabled),
+.plot-decision .ink-primary:not(:disabled),
+.cave-craft-rail .ink-primary:not(:disabled) {
+  border: 1px solid rgba(244, 212, 140, 0.68);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #f3d48c 0%, #dda94e 52%, #bc862f 100%);
+  color: #191309;
+  font: 650 15px var(--font-display);
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 0 rgba(255, 245, 214, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 232, 0.55), 0 4px 14px rgba(229, 185, 92, 0.22);
+}
+dialog[data-sheet^="cave:"] .ink-primary:not(:disabled):hover,
+.plot-decision .ink-primary:not(:disabled):hover,
+.cave-craft-rail .ink-primary:not(:disabled):hover {
+  background: linear-gradient(180deg, #f8df9f 0%, #e6b65e 52%, #c99238 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 238, 0.68), 0 6px 18px rgba(229, 185, 92, 0.32);
+}
+dialog[data-sheet^="cave:"] .ink-action:not(.guide-spotlight) {
+  border: 1px solid rgba(229, 185, 92, 0.26);
+  border-radius: 8px;
+  color: #e4d8be;
+  background: linear-gradient(180deg, rgba(24, 31, 39, 0.88), rgba(14, 19, 25, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.06);
+}
+dialog[data-sheet^="cave:"] .ink-action:not(:disabled):hover {
+  border-color: rgba(229, 185, 92, 0.56);
+  color: #f7e2b3;
+  background: linear-gradient(180deg, rgba(34, 43, 52, 0.92), rgba(18, 25, 32, 0.96));
+}
+dialog[data-sheet^="cave:"] .tile-grid {
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+dialog[data-sheet^="cave:"] .tile-grid .item-tile:not(.guide-spotlight) {
+  --rim: #c9c0ae;
+  min-height: 84px;
+  border: 1px solid color-mix(in srgb, var(--rim) 36%, rgba(229, 185, 92, 0.14));
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--rim) 20%, transparent), transparent 68%),
+    linear-gradient(180deg, rgba(24, 30, 38, 0.92), rgba(13, 17, 23, 0.96));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.08), inset 0 -10px 18px rgba(4, 7, 11, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+dialog[data-sheet^="cave:"] .tile-grid .item-tile[data-rank=rare] { --rim: #5ec9bc; }
+dialog[data-sheet^="cave:"] .tile-grid .item-tile[data-rank=epic] { --rim: #b27cf6; }
+dialog[data-sheet^="cave:"] .tile-grid .item-tile[data-rank=mythic] { --rim: #e5b95c; }
+dialog[data-sheet^="cave:"] .tile-grid .item-tile[data-mark=active] {
+  color: #f7dfa6;
+  border-color: var(--ink-gold);
+  outline: 1.5px solid var(--ink-gold);
+  outline-offset: -1px;
+  box-shadow: inset 0 0 16px rgba(229, 185, 92, 0.24), 0 0 10px rgba(229, 185, 92, 0.2);
+}
+dialog[data-sheet^="cave:"] .tile-grid .item-tile:hover {
+  border-color: color-mix(in srgb, var(--rim) 68%, var(--ink-gold));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.14), 0 4px 12px rgba(0, 0, 0, 0.42);
+}
+.cave-popover-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cave-popover-row > .cave-jade-trigger {
+  flex: 1 1 auto;
+}
+.cave-order-line {
+  margin: 0 0 8px;
+  color: #f3daa0;
+  font: 600 15px/1.5 var(--font-display);
+  letter-spacing: 0.08em;
+}
+.cave-cue-line, .cave-ledger { display: flex; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; color: #d4deca; }
+.cave-ledger { font-size: .88rem; }
+.cave-cue-line { font-size: .94rem; }
+.cave-archive { display: grid; gap: 8px; }
+.cave-archive > button, .cave-archive > .sink-level-btn {
+  display: grid; grid-template-columns: 2.4rem auto 1fr; align-items: center; gap: 12px;
+  min-height: 54px; padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(229, 185, 92, 0.18);
+  background: linear-gradient(180deg, rgba(22, 29, 37, 0.86), rgba(13, 17, 23, 0.94));
+  color: #ece2cc; text-align: left;
+  font: 500 1rem/1.45 var(--font-display); letter-spacing: .05em; cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+.cave-archive button > i {
+  display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 8px;
+  background: radial-gradient(ellipse at 35% 30%, rgba(229, 185, 92, 0.22), rgba(24, 34, 40, 0.94));
+  border: 1px solid rgba(229, 185, 92, 0.34);
+  font: 600 1rem/1 var(--font-display); color: #f4d694;
+}
+.cave-archive button > small { text-align: right; color: #a7d4c4; font: .82rem/1.35 var(--font-ui); letter-spacing: 0; }
+.cave-archive > button:is(:hover,:focus-visible) {
+  color: #ffe2a4;
+  border-color: rgba(229, 185, 92, 0.5);
+  background: linear-gradient(180deg, rgba(32, 41, 50, 0.92), rgba(17, 23, 30, 0.96));
+}
+.cave-age-scroll, .cave-upgrade, .cave-advisor-plan { display: grid; gap: 8px; }
+.cave-upgrade strong, .cave-advisor-plan h3 {
+  color: #f3daa0; font: 600 1rem/1.5 var(--font-display); letter-spacing: .05em;
+}
+.cave-upgrade strong { display: flex; align-items: center; gap: 7px; }
+.cave-upgrade, .cave-advisor-plan {
+  padding: 12px 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(229, 185, 92, 0.16);
+  background: linear-gradient(180deg, rgba(20, 26, 34, 0.78), rgba(12, 16, 22, 0.88));
+}
+.cave-cell-footer {
+  padding-top: 10px;
+  border-top: 1px solid rgba(229, 185, 92, 0.14);
+}
+.cave-cell-footer .cave-demolish-btn:not(.guide-spotlight) {
+  color: #f0a193;
+  border-color: rgba(229, 106, 91, 0.32);
+}
+.cave-advisor-list { display: grid; gap: 10px; }
+.cave-advisor-plan :is(h3,p) { margin: 0; }
+.cave-advisor-plan p { font-size: .88rem; color: #c0cec2; }
+.cave-advisor-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.cave-advisor-actions button { min-height: 44px; font-size: .88rem; }
+.formation-codex-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: 18px 20px; }
+.formation-card { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: start; gap: 10px; }
+.formation-card-body { display: grid; gap: .25rem; min-width: 0; }
+.formation-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; }
+.formation-card-head strong { color: #f3daa0; font-size: .92rem; }
+.formation-state { color: #a5b6a8; font-size: .77rem; white-space: nowrap; }
+.formation-state.is-active { color: #aff4cc; }
+.formation-mini-grid { display: grid; gap: 1px; }
+.formation-mini-grid.cols-3 { grid-template-columns: repeat(3,1.35rem); }
+.formation-mini-grid.cols-4 { grid-template-columns: repeat(4,1.13rem); }
+.formation-mini-cell {
+  display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: #25342f;
+  color: #e6d7b3; font: 600 .72rem/1 var(--font-display);
+}
+.formation-mini-cell.is-dim { background: none; color: #82948a; }
+.formation-mini-cell.is-core { color: #f0c581; }
+.formation-cond, .formation-eff { margin: 0; font-size: .84rem; color: #c9d6ca; line-height: 1.55; }
+.cave-cell-notes { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; font-size: .83rem; color: #c5d3bf; }
+@media (max-width: 44rem) {
+  .cave-advisor-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .cave-advisor-actions > button:last-child:nth-child(odd) { grid-column: 1/-1; }
+  .cave-archive > button { gap: 8px; }
+}
+
+/* 护山大阵 · 不把沙盘放进抽屉。山与阵器在底层，指令浮在留白上。 */
+.cave-dock-actions .ink-action.wfl-entry {
+  gap: 5px; border-color: #b9ce9f9e; color: #ffebba;
+  background: radial-gradient(ellipse at 50% 115%, #508c7959, transparent 80%), #103934;
+  box-shadow: inset 0 0 0 2px #163b33, inset 0 0 0 3px #aec89d24;
+  font-family: var(--font-display); letter-spacing: .05em;
+}
+.cave-dock-actions .wfl-entry > svg { color: #a9ebca; width: 20px; height: 20px; }
+.cave-dock-actions .ink-action.wfl-entry:hover { border-color: #ffe2a2; color: #fff1c9; }
+.wfl-opening { position: absolute; inset: 40% 0 auto; z-index: 11; padding: 14px; text-align: center; color: #f2deb5; background: #0a211de6; }
+dialog.wfl {
+  --wfl-gold: #f2d597;
+  --wfl-mint: #9ce5c6;
+  --wfl-text: #efe5cf;
+  --wfl-face: var(--font-display);
+  --wfl-side: clamp(16px, 3.6vw, 60px);
+  --wfl-foot: max(16px, env(safe-area-inset-bottom));
+  position: fixed; inset: 0; width: 100%; height: 100dvh;
+  max-width: none; max-height: none; margin: 0; padding: 0; border: none;
+  isolation: isolate; overflow: hidden; outline: none; overscroll-behavior: none;
+  background: #08191e; color: var(--wfl-text); font-family: var(--font-ui);
+  font-size: 15px; font-variant-numeric: tabular-nums;
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+dialog.wfl::backdrop { background: #020c13; }
+.wfl :where(button) {
+  min-height: 44px; min-width: 44px; border: 0; background: transparent; color: inherit;
+  cursor: pointer; padding: 0; touch-action: manipulation;
+}
+.wfl button:focus-visible { outline: 2px solid #ffeeab; outline-offset: 2px; }
+.wfl button:disabled { cursor: default; }
+.wfl :where(p,h2,h3,ol) { margin: 0; padding: 0; }

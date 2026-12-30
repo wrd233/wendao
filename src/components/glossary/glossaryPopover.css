@@ -1,0 +1,123 @@
+/* One leaf of dark rice paper; a touched term remains visible behind it. */
+dialog.ink-leaf {
+  box-sizing: border-box;
+  position: fixed;
+  width: min(23rem, 100vw - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: .8rem;
+  background:
+    radial-gradient(ellipse at 6% -35%, #62927f59, transparent 65%),
+    repeating-linear-gradient(3deg, #ddd0a902 0 1px, transparent 1px 4px),
+    linear-gradient(148deg, #202d2bf7, #101a22fa);
+  box-shadow: 0 .75rem 2.6rem #0008, inset 0 1px #f8d99540;
+  color: var(--ink-text);
+  overflow: clip;
+  animation: none;
+}
+dialog.ink-leaf.is-anchored { margin: 0; }
+dialog.ink-leaf::backdrop { background: #02081329; }
+.ink-leaf-paper {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+.ink-leaf header, .ink-leaf-heading {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+.ink-leaf header {
+  padding: .4rem .55rem 0 1.15rem;
+  justify-content: space-between;
+  flex: none;
+}
+.ink-leaf-heading {
+  flex: 1;
+  flex-wrap: wrap;
+  min-width: 0;
+  row-gap: .15rem;
+}
+.ink-leaf h2 {
+  font: 700 1.22rem/1.45 var(--font-display);
+  color: #ffe1a1;
+  letter-spacing: .07em;
+}
+.ink-leaf .glossary-status {
+  padding: .15em .6em;
+  border: 0;
+  border-radius: 1.2em;
+  max-width: 100%;
+  color: #abdbc8;
+  background: #8eeacd12;
+  font-size: .8rem;
+  overflow-wrap: anywhere;
+}
+.ink-leaf .glossary-back, .ink-leaf .glossary-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #d4d5c9;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.ink-leaf .glossary-back { margin-left: -.7rem; }
+.ink-leaf button:hover { background: #eac48516; color: #ffdda1; }
+.ink-leaf-body {
+  display: grid;
+  min-height: 0;
+  padding: .36rem 1.15rem .6rem;
+  gap: .45rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ink-leaf .glossary-summary, .ink-leaf .glossary-gain {
+  border: 0;
+  padding: 0;
+  background: none;
+  line-height: 1.7;
+  text-wrap: pretty;
+  color: #f0eadf;
+  font-size: .98rem;
+}
+.ink-leaf .glossary-gain {
+  margin-top: .24rem;
+  font-size: .87rem;
+  color: #c9d0c8;
+}
+.ink-leaf .glossary-jump, .ink-leaf .glossary-locked {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: .26rem;
+  min-height: 44px;
+  padding: 0 .6rem;
+  margin-right: -.55rem;
+  font-size: .9rem;
+}
+.ink-leaf .glossary-jump {
+  border: 0;
+  border-radius: .4rem;
+  color: #f0c475;
+  cursor: pointer;
+  font-weight: 600;
+}
+@media (max-width: 44rem) {
+  dialog.ink-leaf, dialog.ink-leaf.is-anchored {
+    inset: auto 0 0;
+    margin: 0;
+    width: 100%;
+    max-height: calc(100dvh - env(safe-area-inset-top) - 12px);
+    border-radius: 1rem 1rem 0 0;
+  }
+  dialog.ink-leaf::backdrop { background: #03091452; }
+  .ink-leaf-body { padding-bottom: calc(.75rem + env(safe-area-inset-bottom)); }
+}

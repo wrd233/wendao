@@ -1,0 +1,2307 @@
+{
+  "schema": "14g6.decisions.v1",
+  "baseline": "14891402409462bacffde61cc5507634e59dd128",
+  "input": [
+    "../w1-c/anatomy.json",
+    "../w1-b/friction.json"
+  ],
+  "aliases": {
+    "keep": "核心常驻",
+    "merge": "合并隐藏",
+    "playground": "可选游乐场",
+    "automation": "自动化"
+  },
+  "summary": {
+    "resources": {
+      "keep": 3,
+      "merge": 31,
+      "playground": 2,
+      "automation": 4
+    },
+    "games": {
+      "keep": 0,
+      "merge": 0,
+      "playground": 5,
+      "automation": 2
+    },
+    "core": [
+      "spiritStones",
+      "qi",
+      "relicEssence"
+    ],
+    "resourceStages": [
+      {
+        "stage": "early",
+        "reachableOrAccruing": 17,
+        "open": 13,
+        "heldWithoutUse": 4,
+        "maxDefaultNamed": 3,
+        "contextualExtraSlotsAtMost": 1,
+        "notAnObservedV13Hud": "上游阶段研究盘面，不等价现版首屏同时数；核心上限只在有真实目标时显示。"
+      },
+      {
+        "stage": "mid",
+        "reachableOrAccruing": 25,
+        "open": 22,
+        "heldWithoutUse": 3,
+        "maxDefaultNamed": 3,
+        "contextualExtraSlotsAtMost": 1,
+        "notAnObservedV13Hud": "上游阶段研究盘面，不等价现版首屏同时数；核心上限只在有真实目标时显示。"
+      },
+      {
+        "stage": "late",
+        "reachableOrAccruing": 39,
+        "open": 39,
+        "heldWithoutUse": 0,
+        "maxDefaultNamed": 3,
+        "contextualExtraSlotsAtMost": 1,
+        "notAnObservedV13Hud": "上游阶段研究盘面，不等价现版首屏同时数；核心上限只在有真实目标时显示。"
+      },
+      {
+        "stage": "end",
+        "reachableOrAccruing": 40,
+        "open": 40,
+        "heldWithoutUse": 0,
+        "maxDefaultNamed": 3,
+        "contextualExtraSlotsAtMost": 1,
+        "notAnObservedV13Hud": "上游阶段研究盘面，不等价现版首屏同时数；核心上限只在有真实目标时显示。"
+      }
+    ],
+    "contextSlotBudget": 1,
+    "anchoredGateCount": 4,
+    "ticketsDaily": 2,
+    "ticketsCurrentBaseCap": 6,
+    "safeGrouping": {
+      "legacySourceOutputs": 6,
+      "proposedReturnDecisionLines": 1,
+      "fullReceiptRetains": 6,
+      "comparison": "同一份多项离线账给1条与目标相关的说明，并非删除5种货或实测减少5次点击。"
+    },
+    "closure": {
+      "observedRegularProfileCount": 18,
+      "currentMandatoryForAnyGrowth": 0,
+      "starChessLegacyStages": 6,
+      "starChessNewQualification": 0
+    },
+    "redTeamIds": [
+      "B01",
+      "B06",
+      "B11",
+      "B13",
+      "B15"
+    ]
+  },
+  "scenarios": {
+    "gearManual": {
+      "id": "gearManual",
+      "system": "gear",
+      "before": 2,
+      "originalControls": [
+        "dock",
+        "forge"
+      ],
+      "afterTarget": 2,
+      "equalOutcome": true,
+      "deltaIfOptedIn": 0,
+      "qualifier": "塔前选真器强化：现有2步已短，不为展示少一行虚报省点击。",
+      "afterIsProposed": true
+    },
+    "provenBoss": {
+      "id": "provenBoss",
+      "system": "boss",
+      "before": 6,
+      "originalControls": [
+        "dock",
+        "worldCard",
+        "sweep",
+        "reportClose",
+        "sweep",
+        "reportClose"
+      ],
+      "afterTarget": 2,
+      "equalOutcome": true,
+      "deltaIfOptedIn": 4,
+      "qualifier": "塔前持2令、旧敌8管、明确不留令；V15“选本次合扫＋确认”两动作调两笔原扫。非默认，不少付令。不同于改变产率的“三证保档”提案：后者单独经济复算、默认关。",
+      "afterIsProposed": true
+    },
+    "farmExisting": {
+      "id": "farmExisting",
+      "system": "farm",
+      "before": 3,
+      "originalControls": [
+        "dock",
+        "building",
+        "gather"
+      ],
+      "afterTarget": 0,
+      "equalOutcome": false,
+      "deltaIfOptedIn": null,
+      "qualifier": "3步是特意手收，现有自动收已开启者原来即0步；同档净新增节省0。不是禁手采。",
+      "afterIsProposed": true
+    },
+    "twoPillManual": {
+      "id": "twoPillManual",
+      "system": "alchemy",
+      "before": 4,
+      "originalControls": [
+        "dock",
+        "building",
+        "kiln",
+        "kiln"
+      ],
+      "afterTarget": null,
+      "equalOutcome": false,
+      "deltaIfOptedIn": null,
+      "qualifier": "4步指手开烈火、金窗用20神识；自动文火不能按2枚上品兑，不报等价省点。",
+      "afterIsProposed": true
+    },
+    "savedClone": {
+      "id": "savedClone",
+      "system": "clone",
+      "before": 5,
+      "originalControls": [
+        "dock",
+        "building",
+        "cloneSlot",
+        "cloneJob",
+        "close"
+      ],
+      "afterTarget": 0,
+      "equalOutcome": false,
+      "deltaIfOptedIn": null,
+      "qualifier": "5步首次分配，翌日同岗在V13已0步，故新增收益0；不可说每次回归省5步。",
+      "afterIsProposed": true
+    },
+    "tdEntrance": {
+      "id": "tdEntrance",
+      "system": "td",
+      "before": 3,
+      "originalControls": [
+        "dock",
+        "building",
+        "formation"
+      ],
+      "afterTarget": 2,
+      "equalOutcome": true,
+      "deltaIfOptedIn": 1,
+      "qualifier": "已解锁，塔前→闲时游历→守阵，目标只比进入同一场景，不计一局。",
+      "afterIsProposed": true
+    },
+    "pokerEntrance": {
+      "id": "pokerEntrance",
+      "system": "poker",
+      "before": 3,
+      "originalControls": [
+        "dock",
+        "building",
+        "cards"
+      ],
+      "afterTarget": 2,
+      "equalOutcome": true,
+      "deltaIfOptedIn": 1,
+      "qualifier": "塔前→闲时游历→原牌桌，封签可续；入桌本身不带首赏。",
+      "afterIsProposed": true
+    },
+    "rtsEntrance": {
+      "id": "rtsEntrance",
+      "system": "rts",
+      "before": 4,
+      "originalControls": [
+        "dock",
+        "building",
+        "contestDoor",
+        "rts"
+      ],
+      "afterTarget": 2,
+      "equalOutcome": true,
+      "deltaIfOptedIn": 2,
+      "qualifier": "首次选择同一已解锁演武入口，塔前→闲时游历→夺脉，进门不是打赢。",
+      "afterIsProposed": true
+    },
+    "swordEntrance": {
+      "id": "swordEntrance",
+      "system": "sword",
+      "before": 2,
+      "originalControls": [
+        "dock",
+        "worldCard"
+      ],
+      "afterTarget": 2,
+      "equalOutcome": true,
+      "deltaIfOptedIn": 0,
+      "qualifier": "保留2步入剑冢，不能靠取消真实出剑缩短实战。",
+      "afterIsProposed": true
+    },
+    "chessMarker": {
+      "id": "chessMarker",
+      "system": "chess",
+      "before": 4,
+      "originalControls": [
+        "dock",
+        "stars",
+        "reflTab",
+        "chess"
+      ],
+      "afterTarget": null,
+      "equalOutcome": false,
+      "deltaIfOptedIn": null,
+      "qualifier": "旧4步含点击一次规则未核验的“破阵”；新真实战果不可和它作同质量比较。",
+      "afterIsProposed": true
+    },
+    "noAutoMarket": {
+      "id": "noAutoMarket",
+      "system": "refresh",
+      "before": 5,
+      "originalControls": [
+        "dock",
+        "building",
+        "reroll",
+        "inspect",
+        "buy"
+      ],
+      "afterTarget": 5,
+      "equalOutcome": true,
+      "deltaIfOptedIn": 0,
+      "qualifier": "指定摊位已刷到，查看并购买仍需明确授权，保留5步示例；不默认代抽、代刷新。",
+      "afterIsProposed": true
+    },
+    "noAutoDraw": {
+      "id": "noAutoDraw",
+      "system": "star",
+      "before": 5,
+      "originalControls": [
+        "dock",
+        "stars",
+        "callTab",
+        "oneStar",
+        "starLeave"
+      ],
+      "afterTarget": 5,
+      "equalOutcome": true,
+      "deltaIfOptedIn": 0,
+      "qualifier": "普通池已开且足一令的主动单抽保原5步示例；首次赠礼另算。",
+      "afterIsProposed": true
+    }
+  },
+  "rows": [
+    {
+      "id": "spiritStones",
+      "name": "灵石",
+      "kind": "resource",
+      "class": "keep",
+      "classZh": "核心常驻",
+      "where": "主目标旁",
+      "decision": "显示含当前动作实际支出的余额，破境留款独列。",
+      "retained": "一次破境留款与即时强化、买货同用一袋石；值得看的是花完能否按时渡劫。",
+      "tradeoff": "留款不冻结，愿意冒险仍可买；不重复摆收益榜。",
+      "protect": "保每一枚及已付未交订单；保护线不是硬冻结。",
+      "ledger": "spiritStones",
+      "scope": "通用余额",
+      "scores": {
+        "flow": 3,
+        "cost": 4,
+        "feedback": 4,
+        "labor": 2
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 1,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "open",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": "gearManual",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/engine/resourceDisclosure.ts:143 (function materialRates)"
+      ]
+    },
+    {
+      "id": "qi",
+      "name": "灵气",
+      "kind": "resource",
+      "class": "keep",
+      "classZh": "核心常驻",
+      "where": "境界刻度",
+      "decision": "只告诉离下一小境还差多少；刻度不是钱包。",
+      "retained": "看离下个小境还差几息；饱和后溢出炼体，不能当第二袋随意花的石。",
+      "tradeoff": "不显示滚动速率；点开可查产速、溢出及下一跳。",
+      "protect": "小境、当前量、溢出及既有炼体分开保留。",
+      "ledger": "qi",
+      "scope": "修行进度",
+      "scores": {
+        "flow": 2,
+        "cost": 3,
+        "feedback": 3,
+        "labor": 1
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 1,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "open",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/progressionEngine.ts:121 (function settleCultivation)"
+      ]
+    },
+    {
+      "id": "relicEssence",
+      "name": "器魄",
+      "kind": "resource",
+      "class": "keep",
+      "classZh": "核心常驻",
+      "where": "有可养真器的器位",
+      "decision": "只连接正装备的一件与下一次变化；看不到实物时不占位。",
+      "retained": "旧兵炼魄和养本命兵之间是有代价的选择，与永久取得该实物不是一回事。",
+      "tradeoff": "多器横比回藏剑阁；不拿系统推荐代分解。",
+      "protect": "护住逐件法宝及已用投入；绝不代分解。",
+      "ledger": "relicEssence",
+      "scope": "养器余额",
+      "scores": {
+        "flow": 3,
+        "cost": 3,
+        "feedback": 3,
+        "labor": 2
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 1,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "open",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": "gearManual",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/engine/natalCraft/growth/legacyRules.ts:76 (function upgradeNatalWeapon)"
+      ]
+    },
+    {
+      "id": "spirit",
+      "name": "神识",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "压炉／破境前",
+      "decision": "展示当前储备、实耗和仅需持有的线，不额外列一个待清余额。",
+      "retained": "压炉会花神识，门槛多为持有；要自己决定是否留给近在眼前的破境。",
+      "tradeoff": "不再提醒刚回满；道身仍可看恢复。",
+      "protect": "保实额与恢复状态；不要把持有线当已扣款。",
+      "ledger": "spirit",
+      "scope": "行动储备",
+      "scores": {
+        "flow": 3,
+        "cost": 3,
+        "feedback": 3,
+        "labor": 2
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "open",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/progressionEngine.ts:148 (function spiritRecovery)"
+      ]
+    },
+    {
+      "id": "tokens",
+      "name": "请星令",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "请星与万宝两张同令票根",
+      "decision": "同一余额随行动显，先选池，显示另一池会少一抽。",
+      "retained": "同一枚令在两座池中择一，默认进一池会牺牲另一种期待。",
+      "tradeoff": "少一次获得令的仪式；首份真礼仍保留，绝不自动抽。",
+      "protect": "两池只保一份真票；不同池的愿单、计数、保底各保原貌。",
+      "ledger": "immortalSeekTokens",
+      "scope": "共用票据",
+      "scores": {
+        "flow": 3,
+        "cost": 4,
+        "feedback": 3,
+        "labor": 2
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "open",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": "noAutoDraw",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:251 (function performStarCall)",
+        "src/engine/gachaEngine.ts:166 (function drawTreasurePool)"
+      ]
+    },
+    {
+      "id": "crystals",
+      "name": "镇世魂晶",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "下次兵解与首领商店",
+      "decision": "到需要信物时钉目标缺口，绝不去掉主路上的信物提示。",
+      "retained": "再攒一次轮回信物，还是先给护道人添料？让当前四印缺口在付款前出现。",
+      "tradeoff": "不持续比较十种货；可从首领册直接逛店。",
+      "protect": "留所持晶与已购信物、逐人魂印及购买计数；不把首杀当可扫工资。",
+      "ledger": "worldBoss.crystals",
+      "scope": "首领赏金",
+      "scores": {
+        "flow": 3,
+        "cost": 4,
+        "feedback": 3,
+        "labor": 3
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": "provenBoss",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/engine/worldBossMetaEngine.ts:89 (function settleWorldBossBattlePatch)",
+        "src/engine/worldBossMetaEngine.ts:188 (function buyWorldBossShopItemPatch)"
+      ]
+    },
+    {
+      "id": "bossTickets",
+      "name": "讨伐令",
+      "kind": "resource",
+      "class": "automation",
+      "classZh": "自动化",
+      "where": "旧敌托管页",
+      "decision": "默认只蓄；有有效旧绩且玩家给出敌人、保留张数和单次上限才可合扫。",
+      "retained": "何时挑战有意义；为了避免满券而点已赢的场次不应成为每日工作。",
+      "tradeoff": "保留亲征、冲新高与真杀；没有授权一令不动。",
+      "protect": "留补令时钟、现券、扩容权益与各首领最高真成绩。",
+      "ledger": "worldBoss.tickets",
+      "scope": "时间配额",
+      "scores": {
+        "flow": 1,
+        "cost": 2,
+        "feedback": 2,
+        "labor": 3
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": "provenBoss",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/engine/worldBossMetaEngine.ts:89 (function settleWorldBossBattlePatch)",
+        "src/engine/worldBossMetaEngine.ts:188 (function buyWorldBossShopItemPatch)"
+      ]
+    },
+    {
+      "id": "grass",
+      "name": "青灵草",
+      "kind": "resource",
+      "class": "automation",
+      "classZh": "自动化",
+      "where": "熟田、普通丹方",
+      "decision": "只接管已明确托付的普通田收取与熟方补料；保持进炉预留。",
+      "retained": "缺的是几炉的草，不是总库存榜；仍有种植、制丹、留养与卖出的取舍。",
+      "tradeoff": "品种、留种、留养及首次手收都保留；本已有自动收的档不算新增。",
+      "protect": "原品种原数量；田里在养的活株另保坐标/年龄，不自动收割。",
+      "ledger": "herbs.green_spirit_grass",
+      "scope": "配方实物",
+      "scores": {
+        "flow": 2,
+        "cost": 2,
+        "feedback": 2,
+        "labor": 3
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "open",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": "farmExisting",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/data/pills.ts:133 (const CRAFTABLE_PILLS)",
+        "src/engine/gatheringEngine.ts:252 (function gatheringView)"
+      ]
+    },
+    {
+      "id": "ginseng",
+      "name": "赤血参",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "丹方／洗炼石",
+      "decision": "按这两处互斥支出报缺口，不并为通用药材。",
+      "retained": "同一参可进丹炉或合洗练石，两项需求不可同时满足。",
+      "tradeoff": "不单报每次采参；收藏页仍分种。",
+      "protect": "配方预留及植物身份分账；禁止按同株折草。",
+      "ledger": "herbs.crimson_ginseng",
+      "scope": "配方实物",
+      "scores": {
+        "flow": 3,
+        "cost": 3,
+        "feedback": 2,
+        "labor": 3
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "locked",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": "twoPillManual",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/data/pills.ts:133 (const CRAFTABLE_PILLS)",
+        "src/engine/gatheringEngine.ts:252 (function gatheringView)"
+      ]
+    },
+    {
+      "id": "snowbell",
+      "name": "冰霜铃花",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "丹炉与渡口",
+      "decision": "在当炉或送礼时标出品种和真实库存。",
+      "retained": "冰霜丹材与渡口人情用同一味花；和赤参同路归来不等于可换。",
+      "tradeoff": "不持续提醒冷门掉落；可以按物找来源。",
+      "protect": "保花种与份数；赠人、卖出都须明确。",
+      "ledger": "herbs.snowbell",
+      "scope": "配方实物",
+      "scores": {
+        "flow": 2,
+        "cost": 3,
+        "feedback": 2,
+        "labor": 3
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "locked",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": "twoPillManual",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/data/pills.ts:133 (const CRAFTABLE_PILLS)",
+        "src/engine/gatheringEngine.ts:252 (function gatheringView)"
+      ]
+    },
+    {
+      "id": "orchid",
+      "name": "凝露玉兰",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "变异田、雅集与丹方",
+      "decision": "看是谁要这株、留给另一个用途会怎样。",
+      "retained": "田间变种可入丹也可赴雅集；一次抉择值得讲清换到什么。",
+      "tradeoff": "省去逐株通知；培育者可固定该品种，绝不自动卖。",
+      "protect": "保已变异库存、活株的留养记录和单次交易。",
+      "ledger": "herbs.jade_dew_orchid",
+      "scope": "配方实物",
+      "scores": {
+        "flow": 3,
+        "cost": 3,
+        "feedback": 3,
+        "labor": 2
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "open",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": "twoPillManual",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/data/pills.ts:133 (const CRAFTABLE_PILLS)",
+        "src/engine/gatheringEngine.ts:252 (function gatheringView)"
+      ]
+    },
+    {
+      "id": "lotus",
+      "name": "上古星莲",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "药圃、莲珠与丹炉",
+      "decision": "珍株原样保留；玩家碰到争用场景才显示两条去路。",
+      "retained": "一炉破境丹、一件法器和雅集纪念都要真莲；珍贵时不应用自动收菜替人花掉。",
+      "tradeoff": "不再全局亮红；现有活株、稀有度与去向不可合并。",
+      "protect": "原品种逐株记，种子、活株与成品草分开。",
+      "ledger": "herbs.ancient_star_lotus",
+      "scope": "配方实物",
+      "scores": {
+        "flow": 3,
+        "cost": 4,
+        "feedback": 3,
+        "labor": 2
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "locked",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": "twoPillManual",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/data/pills.ts:133 (const CRAFTABLE_PILLS)",
+        "src/engine/gatheringEngine.ts:252 (function gatheringView)"
+      ]
+    },
+    {
+      "id": "reforge",
+      "name": "洗练石",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "实际洗练现场",
+      "decision": "先选保哪个词才显示石与花费，不以“能洗”催人洗。",
+      "retained": "一颗洗练石换一次有风险的尝试，不等于换到目标词；应留在试洗现场。",
+      "tradeoff": "高频玩家可钉选择入口；未签字不换词。",
+      "protect": "库存连同原物原词、锁词条件、已付待选结果单列。",
+      "ledger": "reforgeStones",
+      "scope": "定向耗材",
+      "scores": {
+        "flow": 3,
+        "cost": 4,
+        "feedback": 3,
+        "labor": 3
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": "noAutoMarket",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/engine/natalCraft/growth/legacyRules.ts:155 (function reforgeCost)"
+      ]
+    },
+    {
+      "id": "timeDew",
+      "name": "岁月凝露",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "眼前可提早到达的目标",
+      "decision": "解释能提前做的事；没有目标只后台记滴。",
+      "retained": "只要看提前到达哪个真实动作；没有目标时无需逐滴点加速。",
+      "tradeoff": "不要每滴弹窗；玩家仍可决定现在花或囤。",
+      "protect": "留原滴数和在途加速秒数，二者不能重复结算。",
+      "ledger": "timeDew",
+      "scope": "时间燃料",
+      "scores": {
+        "flow": 2,
+        "cost": 2,
+        "feedback": 2,
+        "labor": 3
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "open",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/progressionEngine.ts:26 (const DEW_SECONDS)"
+      ]
+    },
+    {
+      "id": "starDust",
+      "name": "星尘",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "有可见作用的养成位",
+      "decision": "没有下一步有用强化时只记账不催花，不把余数换钱。",
+      "retained": "静观天赋额度满后才产尘；末段无底池加成渐薄，不值得每日查余额。",
+      "tradeoff": "想极限养成仍能查原始层数与收益。",
+      "protect": "保现存尘和已购层，绝不换走已购效果。",
+      "ledger": "starDust",
+      "scope": "剩余养成料",
+      "scores": {
+        "flow": 1,
+        "cost": 4,
+        "feedback": 1,
+        "labor": 4
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "locked",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/sinkEngine.ts:22 (function buySinkLevels)"
+      ]
+    },
+    {
+      "id": "faith",
+      "name": "宗门香火",
+      "kind": "resource",
+      "class": "automation",
+      "classZh": "自动化",
+      "where": "宗门总簿",
+      "decision": "已有属地产出照旧；已知岗位可长托，不靠每日点一遍守住门人。",
+      "retained": "达香火线和实际花香火是两回事；满后不应靠反复点收取来守宗门。",
+      "tradeoff": "不自动选徒、传法或替花公款；满仓停住可查原因。",
+      "protect": "留已占脉、香火、增长余量、先前门槛与历史首胜。",
+      "ledger": "sect.faith",
+      "scope": "宗门公账",
+      "scores": {
+        "flow": 3,
+        "cost": 3,
+        "feedback": 2,
+        "labor": 4
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "locked",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/sectEngine.ts:338 (function infuseDisciple)"
+      ]
+    },
+    {
+      "id": "daoFruits",
+      "name": "道果",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "兵解／跨世升级",
+      "decision": "进入长程取舍才展开全部候选与当前余额；不是凡间日薪。",
+      "retained": "兵解想带走什么比展示道果总数更重要；此时才看升级与改命的竞争开销。",
+      "tradeoff": "不再常驻；轮回时永久权与本次到手明确分栏。",
+      "protect": "不回收已投入设施/命格，不把一世终礼改成日薪。",
+      "ledger": "daoFruits",
+      "scope": "跨世余额",
+      "scores": {
+        "flow": 4,
+        "cost": 4,
+        "feedback": 3,
+        "labor": 1
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "locked",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/prestigeEngine.ts:90 (function rerollDestinyChoices)"
+      ]
+    },
+    {
+      "id": "daoEssence",
+      "name": "道韵",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "玩家挑中的一条法则",
+      "decision": "只报学或装这一条是否够，学满后不催花。",
+      "retained": "要学的那一条法则还差多少；全学完时库存高不是可以买无限战力。",
+      "tradeoff": "可开全书比较十二律；不代选或卸装。",
+      "protect": "分存未花和已学、已装备法则；不得自动选法。",
+      "ledger": "daoEssence",
+      "scope": "法则材料",
+      "scores": {
+        "flow": 3,
+        "cost": 3,
+        "feedback": 2,
+        "labor": 2
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "locked",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/lawEngine.ts:62 (function learnLaw)"
+      ]
+    },
+    {
+      "id": "immortalSource",
+      "name": "仙源",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "飞升后的仙源谱",
+      "decision": "上界当前天赋对该原单位有需求才显。",
+      "retained": "飞升后的天赋与凡间下次点星不是一回事，凡间首日无需见。",
+      "tradeoff": "没到上界不预占钱包；曾飞升的老玩家可随时查。",
+      "protect": "保上界原权、历史渊层与已购天赋，不做跨世币互换。",
+      "ledger": "immortalSource",
+      "scope": "上界余额",
+      "scores": {
+        "flow": 3,
+        "cost": 4,
+        "feedback": 3,
+        "labor": 1
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "locked",
+          "late": "locked",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/ascensionEngine.ts:161 (function buyImmortalTalent)"
+      ]
+    },
+    {
+      "id": "talentPoints",
+      "name": "天赋点",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "所选星宿",
+      "decision": "看下一星能改什么与还差多少；不提醒清空点数。",
+      "retained": "择星与点哪宫有意义；要亮的是能改变手法的一颗，不是催清点数。",
+      "tradeoff": "完整星盘和自由加点保留；无自动排点。",
+      "protect": "保原余额及星宫、星宿、预设，额度上限不是折现价。",
+      "ledger": "talentPoints",
+      "scope": "星盘额度",
+      "scores": {
+        "flow": 3,
+        "cost": 3,
+        "feedback": 3,
+        "labor": 2
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "locked",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/talentEngine.ts:87 (function unlockTalent)"
+      ]
+    },
+    {
+      "id": "deduction",
+      "name": "推演点",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "推演台",
+      "decision": "只有本次要补的功法与下一次兑付占画面。",
+      "retained": "花神识推演，再决定补功法或换天赋；在需求出现前不值得单设入口。",
+      "tradeoff": "少一次入账仪式；原点数和已演手法可回读。",
+      "protect": "保已演所得，撤回其它试算不能退已发生的神识账。",
+      "ledger": "deductionPoints",
+      "scope": "定向机会",
+      "scores": {
+        "flow": 2,
+        "cost": 3,
+        "feedback": 2,
+        "labor": 3
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "open",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/progressionEngine.ts:63 (function myriadDeduce)"
+      ]
+    },
+    {
+      "id": "heavenShards",
+      "name": "天机碎片（旧宝池）",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "万宝池的确切兑换目标",
+      "decision": "和护道人碎玉分册，额外显示目标是否已满。",
+      "retained": "满星宝物余下的指定兑换权；和护道人碎玉只差字形，选错目标却完全不同。",
+      "tradeoff": "不能一眼数全部碎货；两袋互不通兑。",
+      "protect": "原宝池券种、整单与余数保留，不按护道价格折算。",
+      "ledger": "gacha.heavenShards",
+      "scope": "旧宝池定向",
+      "scores": {
+        "flow": 2,
+        "cost": 4,
+        "feedback": 1,
+        "labor": 3
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/gachaEngine.ts:212 (function exchangeHeavenShards)"
+      ]
+    },
+    {
+      "id": "starCoreShards",
+      "name": "星核碎片",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "正在锻的星核",
+      "decision": "槽里缺几片才浮出，合成后的实物不重复算原料。",
+      "retained": "能合哪颗核比又多一碎片更有用；进到实际装配方案再揭账。",
+      "tradeoff": "保留全谱订单与星核收藏。",
+      "protect": "保余额和已合成的核、槽位；不能把碎片算成已装核。",
+      "ledger": "starCoreShards",
+      "scope": "配方耗材",
+      "scores": {
+        "flow": 1,
+        "cost": 3,
+        "feedback": 2,
+        "labor": 3
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "locked",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/data/curios.ts:84 (const SYNTHESIS_RECIPES)"
+      ]
+    },
+    {
+      "id": "memoirs",
+      "name": "游记",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "归来的分身或招募抉择",
+      "decision": "已有派遣持续，回信只在可换一种实物时提问，不代兑。",
+      "retained": "换星莲还是省一次招募刷新，是本页仅有的取舍；不必每日清信。",
+      "tradeoff": "保留信页与历史兑换价；不强迫收两次。",
+      "protect": "保游记数量与已兑次数，不能重置递增价。",
+      "ledger": "clones.memoirs",
+      "scope": "分身所得",
+      "scores": {
+        "flow": 2,
+        "cost": 3,
+        "feedback": 3,
+        "labor": 3
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "locked",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": "savedClone",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/engine/cloneEngine.ts:227 (function exchangeTravelMemoirs)"
+      ]
+    },
+    {
+      "id": "fragments",
+      "name": "古宝碎片",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "合铸／旧器修造",
+      "decision": "只有指定配方缺件才显，唯一器已在袋不扣料。",
+      "retained": "看正要制的器物是否还缺几片；同名“碎片”不意味与天机碎片通用。",
+      "tradeoff": "去掉“碎片很多”的喜报；图鉴可查逐件来源。",
+      "protect": "保份数和已铸实物来源；重复唯一制物不得再扣料。",
+      "ledger": "clones.fragments",
+      "scope": "配方耗材",
+      "scores": {
+        "flow": 2,
+        "cost": 4,
+        "feedback": 2,
+        "labor": 3
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "locked",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/data/curios.ts:84 (const SYNTHESIS_RECIPES)"
+      ]
+    },
+    {
+      "id": "guMortal",
+      "name": "凡阶仙蛊精粹",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "护道人当前养蛊一段",
+      "decision": "只在这名护道人能用凡精时显，不并掉品级。",
+      "retained": "凡蛊只在相应养蛊阶段花；第一夜虽已到账，消费不一定已开。",
+      "tradeoff": "凡／仙／尊的审美分色留在养蛊图谱。",
+      "protect": "逐品级、逐人已投资等级；不可升阶通兑。",
+      "ledger": "starGuardians.materials.guMortal",
+      "scope": "护道专料",
+      "scores": {
+        "flow": 1,
+        "cost": 3,
+        "feedback": 2,
+        "labor": 4
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "sink_locked_but_accruing",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:479 (function upgradeGuardianGu)"
+      ]
+    },
+    {
+      "id": "guImmortal",
+      "name": "仙阶仙蛊精粹",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "护道人的仙蛊段",
+      "decision": "抵达仙阶才报仙精实差。",
+      "retained": "开到仙阶用量才值得展示，早期多一行不带来另一个抉择。",
+      "tradeoff": "未开前不抢声，原有余额不折凡料。",
+      "protect": "保仙阶独立余额和既付养蛊投入，不兑凡精。",
+      "ledger": "starGuardians.materials.guImmortal",
+      "scope": "护道专料",
+      "scores": {
+        "flow": 1,
+        "cost": 3,
+        "feedback": 2,
+        "labor": 4
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "sink_locked_but_accruing",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:479 (function upgradeGuardianGu)"
+      ]
+    },
+    {
+      "id": "guVenerable",
+      "name": "尊阶仙蛊精粹",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "护道人的尊蛊段",
+      "decision": "没达到条件时不推荐买，已满则只读。",
+      "retained": "最高一段暂不能用，提前反复报到货让人误以为今天必须配额。",
+      "tradeoff": "不持续展示稀有掉落；收藏可以主动回看。",
+      "protect": "尊精保原品级，未开不扣、满阶不自购。",
+      "ledger": "starGuardians.materials.guVenerable",
+      "scope": "护道专料",
+      "scores": {
+        "flow": 1,
+        "cost": 4,
+        "feedback": 2,
+        "labor": 4
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "sink_locked_but_accruing",
+          "mid": "sink_locked_but_accruing",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:479 (function upgradeGuardianGu)"
+      ]
+    },
+    {
+      "id": "aperture",
+      "name": "仙窍灵材",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "实选护道人的开窍页",
+      "decision": "绑定当前人、孔位、保底与原料，不按“有料”怂恿盲做。",
+      "retained": "孔位选择有打法，素材本身无；制窍时才给还差多少和是否快保底。",
+      "tradeoff": "不再全局弹灵材，选择券仍单独确认。",
+      "protect": "料、已有仙窍、选择券、制窍保底分别保留。",
+      "ledger": "starGuardians.materials.apertureMat",
+      "scope": "护道专料",
+      "scores": {
+        "flow": 2,
+        "cost": 3,
+        "feedback": 2,
+        "labor": 3
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "sink_locked_but_accruing",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:516 (function craftGuardianAperture)"
+      ]
+    },
+    {
+      "id": "sandCyan",
+      "name": "青星砂",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "所选法器铭刻段",
+      "decision": "只看升级实缺；洗去再刻不可算新掌握。",
+      "retained": "青砂已有而铭刻未开，不该进回归摘要；洗回再刻也不应变每日课。",
+      "tradeoff": "青砂及原色退款皆在工坊，绝不跨色。",
+      "protect": "保青砂余额和逐人已耗青砂，洗回时只返同色。",
+      "ledger": "starGuardians.materials.sandCyan",
+      "scope": "护道专料",
+      "scores": {
+        "flow": 1,
+        "cost": 4,
+        "feedback": 2,
+        "labor": 4
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "sink_locked_but_accruing",
+          "mid": "sink_locked_but_accruing",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:553 (function engraveGuardian)",
+        "src/engine/starGuardians/engine.ts:593 (function resetGuardianEngrave)"
+      ]
+    },
+    {
+      "id": "sandViolet",
+      "name": "紫星砂",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "所选高段铭刻",
+      "decision": "后段才呈紫砂缺口，保住青砂留给其它法器的余地。",
+      "retained": "紫砂负责后段铭刻，界面只在能动下一阶时露出。",
+      "tradeoff": "不向未开玩家反复报到货。",
+      "protect": "青紫不可通兑；保逐人投入、返还与历史最高。",
+      "ledger": "starGuardians.materials.sandViolet",
+      "scope": "护道专料",
+      "scores": {
+        "flow": 1,
+        "cost": 4,
+        "feedback": 2,
+        "labor": 3
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "locked",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:553 (function engraveGuardian)",
+        "src/engine/starGuardians/engine.ts:593 (function resetGuardianEngrave)"
+      ]
+    },
+    {
+      "id": "starShards",
+      "name": "天机碎玉（护道人）",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "护道人真能兑换的角色",
+      "decision": "保人物星级与场景指向，已满不推荐，不误指万宝池。",
+      "retained": "换普通或尊者是有分量的决定；满转无新增的目标不能默认购。",
+      "tradeoff": "不在回归页比较两种碎货；定向商店一直可进。",
+      "protect": "保碎玉及旧持有人物；已满不扣，不串旧宝池。",
+      "ledger": "starGuardians.materials.starShards",
+      "scope": "护道定向",
+      "scores": {
+        "flow": 3,
+        "cost": 4,
+        "feedback": 3,
+        "labor": 3
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "open",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:425 (function exchangeGuardianWithShards)"
+      ]
+    },
+    {
+      "id": "factionTickets",
+      "name": "阵营星帖",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "阵营池",
+      "decision": "正想抽本派时显示票；愿单、未中进度在池内常在。",
+      "retained": "只进阵营池；有货可做选择，不应为每日空钱包增一个角标。",
+      "tradeoff": "不弹“有一抽”；仍能主动进池逐抽。",
+      "protect": "保原票、目标和该池独立的歪池进度。",
+      "ledger": "starGuardians.materials.factionTickets",
+      "scope": "限定票据",
+      "scores": {
+        "flow": 2,
+        "cost": 3,
+        "feedback": 2,
+        "labor": 2
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:251 (function performStarCall)",
+        "src/engine/gachaEngine.ts:166 (function drawTreasurePool)"
+      ]
+    },
+    {
+      "id": "starJade",
+      "name": "尊者星陨玉",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "尊者池",
+      "decision": "先看能否选择尊者，再见可押的真玉。",
+      "retained": "尊者池想要哪位才是决定，不能用普通票替代。",
+      "tradeoff": "稀有掉落可进收藏回看；不借普通票、不自动押。",
+      "protect": "保原玉、指定目标与尊者池保底；不自动消费稀有票。",
+      "ledger": "starGuardians.materials.starJade",
+      "scope": "限定票据",
+      "scores": {
+        "flow": 3,
+        "cost": 3,
+        "feedback": 2,
+        "labor": 2
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "locked",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:251 (function performStarCall)",
+        "src/engine/gachaEngine.ts:166 (function drawTreasurePool)"
+      ]
+    },
+    {
+      "id": "apertureScrolls",
+      "name": "仙窍自选秘卷",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "自选窍最后确认",
+      "decision": "主动选哪一窍才显示卷，常规凑料绝不默认走此路。",
+      "retained": "留给最缺的那一窍；自选机会比普通料重要，绝不能自动替人用。",
+      "tradeoff": "去掉全局小红点，保卷数、保底和选择权。",
+      "protect": "逐卷保留并分开累计制窍次数，不重复生成。",
+      "ledger": "starGuardians.materials.apertureSelectScrolls",
+      "scope": "保底选择权",
+      "scores": {
+        "flow": 3,
+        "cost": 4,
+        "feedback": 3,
+        "labor": 1
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "locked",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:516 (function craftGuardianAperture)"
+      ]
+    },
+    {
+      "id": "traces",
+      "name": "阵营道痕（合计展示）",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "受益护道人所属阵营",
+      "decision": "四派分账，界面用同一格随人切换，不给虚假可处分合计。",
+      "retained": "四派痕只能给本派，展示合计会让人误以为可以升转；只报所选一人缺口。",
+      "tradeoff": "想横比四派可展开，同时可见原账。",
+      "protect": "四个余额各自原样，禁止以总额抵他派欠额。",
+      "ledger": "starGuardians.materials.traces[阵营]",
+      "scope": "分阵营素材",
+      "scores": {
+        "flow": 2,
+        "cost": 4,
+        "feedback": 2,
+        "labor": 4
+      },
+      "migration": "1:1 同阵营同世系原道痕，不相互抵消或换色。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "open",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:449 (function promoteGuardianRank)"
+      ]
+    },
+    {
+      "id": "longevity",
+      "name": "长生匣",
+      "kind": "resource",
+      "class": "merge",
+      "classZh": "合并隐藏",
+      "where": "回归简报／开匣",
+      "decision": "同一摘要、按原封箱档与当前选择拆开；不代选补草还是器魄。",
+      "retained": "超出有效闭关才生的补偿；开箱选草、魄或道韵，不应诱导故意迟到。",
+      "tradeoff": "少开一次弹窗，不抹匣龄、补偿秒数或未领状态。",
+      "protect": "保每个箱龄/境界桶与进度秒，合计只读，选择奖励只一次。",
+      "ledger": "longevityChests[原桶]",
+      "scope": "分档补偿箱",
+      "scores": {
+        "flow": 3,
+        "cost": 3,
+        "feedback": 2,
+        "labor": 2
+      },
+      "migration": "每个原箱种／境界桶原数1:1及未成箱余秒；不代开。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "open",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/offlineEngine.ts:70 (function redeemLongevityChests)"
+      ]
+    },
+    {
+      "id": "body",
+      "name": "炼体经验",
+      "kind": "resource",
+      "class": "automation",
+      "classZh": "自动化",
+      "where": "体魄详情",
+      "decision": "既已自动累计的事实不再作为“可领货币”，只在说明强了什么时出现。",
+      "retained": "炼体经验是已发生的成长，不是一袋能消费的钱；只在说明气血来源时看。",
+      "tradeoff": "可查全程累积；没有额外可兑现的炼体经验。",
+      "protect": "累计量与真实根骨保留，无提现、无自动加钱。",
+      "ledger": "bodyTemperExp",
+      "scope": "累计事实",
+      "scores": {
+        "flow": 1,
+        "cost": 2,
+        "feedback": 2,
+        "labor": 3
+      },
+      "migration": "1:1同原量纲、同ID、同权属原字段；仅做可撤回的视图引用，实际转账0。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "open",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/progressionEngine.ts:58 (function temperBody)"
+      ]
+    },
+    {
+      "id": "ghostCurrency",
+      "name": "夜渡 / 雅集",
+      "kind": "resource",
+      "class": "playground",
+      "classZh": "可选游乐场",
+      "where": "鬼市夜渡／雅集",
+      "decision": "保人情故事与成交的小算盘，不新增整站同名钱包。",
+      "retained": "鬼市和雅集用原石、草、器魄；私谊、余烬与交易凭证不是同一通货。",
+      "tradeoff": "少一个每日待办，不少可回访的原商摊；凭证、余烬与人情不折石。",
+      "protect": "保原货款、真草或活株、关系、余烬、已兑礼与收据。",
+      "ledger": "无独立钱包：原付款科目／交游凭证／关系独立",
+      "scope": "无统一钱包",
+      "scores": {
+        "flow": 4,
+        "cost": 4,
+        "feedback": 3,
+        "labor": 2
+      },
+      "migration": "不建钱包；真实付款、余烬、关系、礼物各回原字段。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": null,
+        "measurement": "无匹配的实操路径：不估省点击，常驻位额度见 coreNamedSlots。"
+      },
+      "evidence": [
+        "src/engine/gatheringEngine.ts:339 (function resolveGathering)",
+        "src/engine/ghostMarketEngine.ts:256 (function resolveGhost)"
+      ]
+    },
+    {
+      "id": "pokerCurrency",
+      "name": "牌局局内钱",
+      "kind": "resource",
+      "class": "playground",
+      "classZh": "可选游乐场",
+      "where": "牌局夜席",
+      "decision": "银只在局内流动，离席保局，只把已核胜绩交回主线。",
+      "retained": "银两决定本局买牌、加注和换货；退出时只传真实胜绩，不兑主线钱。",
+      "tradeoff": "不再用主线汇率评牌局；除原约定首赏，无离席兑银。",
+      "protect": "保合法未完局和封签；局内银不入主钱包，历史奖只发一次。",
+      "ledger": "V3Session.silver（局内；不是主线余额）",
+      "scope": "局内钱包",
+      "scores": {
+        "flow": 4,
+        "cost": 4,
+        "feedback": 3,
+        "labor": 3
+      },
+      "migration": "局内原银1:1留本局，转为主线资金恒0；局档不可解析就保留原件。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": {
+          "early": "locked",
+          "mid": "open",
+          "late": "open",
+          "end": "open"
+        },
+        "scenario": "pokerEntrance",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/engine/marketDao/pokerV3Shop.ts:71 (function shopAction)",
+        "src/engine/marketDao/worldBridge.ts:42 (function buildMarketDaoSyncPayload)"
+      ]
+    },
+    {
+      "id": "towerDefense",
+      "name": "塔防",
+      "kind": "game",
+      "class": "playground",
+      "classZh": "可选游乐场",
+      "where": "闲时游历／守阵图",
+      "decision": "初见塔位与敌路保真，旧图可随时重打；不练也不扣底薪。",
+      "retained": "选择塔位与守哪一路的布置是真玩法；交已过章节的领赏不是。",
+      "tradeoff": "少一点强制曝光，以周末可选邀请补回，不按周重置首礼。",
+      "protect": "守台星图、25图三种难度记录、领过的里程碑与已有图纸分别保。",
+      "scope": "独立玩法",
+      "scores": {
+        "flow": 4,
+        "cost": 4,
+        "feedback": 3,
+        "labor": 3
+      },
+      "migration": "原胜绩、旧书与真实已付保留；无可核史料只作纪念，不据此发新首赏。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": null,
+        "scenario": "tdEntrance",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/engine/caveDao/campaignRecord.ts:24 (const firstMap)",
+        "src/engine/caveDao/worldBridge.ts:23 (function buildCaveDaoSyncPayload)"
+      ]
+    },
+    {
+      "id": "cards",
+      "name": "牌局",
+      "kind": "game",
+      "class": "playground",
+      "classZh": "可选游乐场",
+      "where": "闲时游历／牌桌",
+      "decision": "保8坊长局、注码与局内经济；未选牌局时入口不进日程。",
+      "retained": "买卖、注码、构筑有独立乐趣；长局结束才回流，用不了三分钟的玩家不该错过底薪。",
+      "tradeoff": "喜欢打牌者可直入上局；少发每夜经营召唤，无假替打胜场。",
+      "protect": "保每个牌匣的注码与已领奖；局内银不兑石，未赢不得补发。",
+      "scope": "独立玩法",
+      "scores": {
+        "flow": 4,
+        "cost": 4,
+        "feedback": 2,
+        "labor": 3
+      },
+      "migration": "原胜绩、旧书与真实已付保留；无可核史料只作纪念，不据此发新首赏。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": null,
+        "scenario": "pokerEntrance",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/engine/marketDao/pokerV3Shop.ts:71 (function shopAction)",
+        "src/engine/marketDao/worldBridge.ts:42 (function buildMarketDaoSyncPayload)"
+      ]
+    },
+    {
+      "id": "rts",
+      "name": "宗门大战",
+      "kind": "game",
+      "class": "playground",
+      "classZh": "可选游乐场",
+      "where": "闲时游历／夺脉",
+      "decision": "新图真打抢地；旧领地收益在已验证上限内自动到账。",
+      "retained": "兵种地形能教人以弱胜强；旧十脉满额后，再打六地不是六份每日租。",
+      "tradeoff": "少重复夺旧地，战术夺脉、故事与手动演武照常随开。",
+      "protect": "逐脉已占、本人战绩、首胜礼不重算，新增六图的首通作品还在。",
+      "scope": "独立玩法",
+      "scores": {
+        "flow": 4,
+        "cost": 4,
+        "feedback": 3,
+        "labor": 4
+      },
+      "migration": "原胜绩、旧书与真实已付保留；无可核史料只作纪念，不据此发新首赏。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": null,
+        "scenario": "rtsEntrance",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/data/sect.ts:136 (function rtsVeinIncome)",
+        "src/engine/sectRtsBridge.ts:45 (const SECT_RTS_FIRST_CLEAR)"
+      ]
+    },
+    {
+      "id": "alchemy",
+      "name": "炼丹",
+      "kind": "game",
+      "class": "automation",
+      "classZh": "自动化",
+      "where": "丹房／自选炉",
+      "decision": "熟方文火只接上一次合法、安全、有料的委托；新方、异火、黄金窗由人。",
+      "retained": "救火或赌金窗值得亲手做；第十炉同丹再催压炉，则是把手艺变值班。",
+      "tradeoff": "不白给手压上品；停炉、保药线、手工高品仍有意义。",
+      "protect": "丹方原材料、真实成品、丹炉在制及药田活株逐一保留。",
+      "scope": "独立玩法",
+      "scores": {
+        "flow": 4,
+        "cost": 3,
+        "feedback": 3,
+        "labor": 4
+      },
+      "migration": "原胜绩、旧书与真实已付保留；无可核史料只作纪念，不据此发新首赏。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": null,
+        "scenario": "twoPillManual",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/engine/alchemyEngine.ts:153 (function hasIngredients)",
+        "src/engine/alchemyEngine.ts:431 (function canAutoWarm)"
+      ]
+    },
+    {
+      "id": "cave",
+      "name": "洞府",
+      "kind": "game",
+      "class": "automation",
+      "classZh": "自动化",
+      "where": "洞府／布阵",
+      "decision": "展示已存阵图与本世可付成本，显式确认后只省重复安排；自由布局永远在。",
+      "retained": "挪一眼灵泉改变地貌与邻地收益，是空间策略；转世按老图抄二十五格没有新决策。",
+      "tradeoff": "不替拆、不代采珍株；自动收已默认开不能再赚一次减负。",
+      "protect": "阵图不是已付建筑；先核现世费用，保灵田位置、生长与未采。",
+      "scope": "独立玩法",
+      "scores": {
+        "flow": 4,
+        "cost": 4,
+        "feedback": 3,
+        "labor": 3
+      },
+      "migration": "原胜绩、旧书与真实已付保留；无可核史料只作纪念，不据此发新首赏。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": null,
+        "scenario": "farmExisting",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/engine/caveGrid.ts:282 (function evaluateCaveGrid)",
+        "src/engine/caveBlueprint.ts:29 (function planCaveRestoration)"
+      ]
+    },
+    {
+      "id": "swordDeck",
+      "name": "剑匣",
+      "kind": "game",
+      "class": "playground",
+      "classZh": "可选游乐场",
+      "where": "闲时游历／剑冢",
+      "decision": "新试保留真实出剑后果，旧试经历史胜绩只跳已懂教学，不再发首礼。",
+      "retained": "反事实中放任过合则败、按牌意可胜；把有选择的独门手艺保下来。",
+      "tradeoff": "拒绝把胜绩变通行日课；老手仍可重试、解另一解。",
+      "protect": "保五试、镇冢高水位与逐器收藏；不把离局当新胜。",
+      "scope": "独立玩法",
+      "scores": {
+        "flow": 4,
+        "cost": 4,
+        "feedback": 3,
+        "labor": 2
+      },
+      "migration": "原胜绩、旧书与真实已付保留；无可核史料只作纪念，不据此发新首赏。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": null,
+        "scenario": "swordEntrance",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/engine/swordDeck/trials.ts:28 (function createTrial)",
+        "src/engine/swordDeck/battle.ts:270 (function stepBattle)",
+        "src/engine/swordDaoEngine.ts:68 (function swordDeckPermanentBonuses)"
+      ]
+    },
+    {
+      "id": "starBattle",
+      "name": "星战／星穹棋局",
+      "kind": "game",
+      "class": "playground",
+      "classZh": "可选游乐场",
+      "where": "闲时游历／星台",
+      "decision": "保可出战的搭配，六关旧进度只作观阵纪念；新试须有可败战果。",
+      "retained": "护道搭配能进实战；棋局此入口却只检有队员与序号，并不校验破阵。",
+      "tradeoff": "撤掉虚假的试阵资格来源，不回收旧 19 令与既得清关；不重发。",
+      "protect": "已破序号与领过的令、精粹永久认账，不叫老玩家再领六份。",
+      "scope": "独立玩法",
+      "scores": {
+        "flow": 4,
+        "cost": 4,
+        "feedback": 2,
+        "labor": 4
+      },
+      "migration": "原胜绩、旧书与真实已付保留；无可核史料只作纪念，不据此发新首赏。",
+      "metrics": {
+        "coreNamedSlots": 0,
+        "fullCatalogIdentitySlots": 1,
+        "decisionRowBeforeConfirmTapTarget": 0,
+        "expandFullSourceDetailsTapTarget": 1,
+        "pureDisplayAddsOrWithdrawsCurrency": 0,
+        "mandatoryVisitBefore": 0,
+        "mandatoryVisitAfter": 0,
+        "scope": "基础挂机仍有成长；不等于所有真首通/严苛目标免费。非必做不算既省时间。",
+        "broaderReview": null,
+        "scenario": "chessMarker",
+        "measurement": "见 scenarios 同一起点和假设；同案例不得逐行相加"
+      },
+      "evidence": [
+        "src/engine/starGuardians/engine.ts:808 (function buildStarBattleSquad)",
+        "src/engine/starGuardians/engine.ts:756 (function completeStarChessStage)",
+        "src/components/panels/star/StarReflectionHall.tsx:153 (onClick={() => state.completeStarChessStage)",
+        "src/store/worldStore.ts:1719 (completeStarChessStageEngine(get(), stage))"
+      ]
+    }
+  ],
+  "protection": {
+    "scope": "合法 V21 合成盘：先过生产编解码，再做只读投影；未知/损坏包另测。辅助书册为不透明字节哨兵，未声称完整重放原局。",
+    "clock": 1767571200000,
+    "v21ProductionCodecAccepted": true,
+    "validSyntheticV20RetainedReadOnly": true,
+    "inconsistentBarMilestonesRefused": true,
+    "sameInputByteStable": true,
+    "rawBytesAfterDroppingOverlay": 10273,
+    "pristineByteForByteUndo": true,
+    "auxiliaryBookBytesUnchanged": true,
+    "nativeTokenInvariant": 9,
+    "nativeShardsRemainSeparate": [
+      7,
+      13
+    ],
+    "factionsKept": {
+      "court": 11,
+      "shadow": 7,
+      "domains": 5,
+      "rogue": 3
+    },
+    "pityCarried": {
+      "standardPity": 9,
+      "standardTenPity": 0,
+      "factionPity": 7,
+      "factionMiss": 0,
+      "venerablePity": 3,
+      "totalCalls": 160,
+      "apertureCraftCount": 0
+    },
+    "unknownTopLevelRetained": true,
+    "fractionalQiSpiritPreserved": [
+      1.5,
+      2.375
+    ],
+    "rejectedDiscreteValues": 8,
+    "unrecognizedFactionIsolated": true,
+    "wrongLeafQuarantined": true,
+    "missingNotZero": true,
+    "badJsonAndFutureSchemaIsolated": true,
+    "rejectUnknownLegacyAndChessAsVictory": true,
+    "realSwordTrialPositive": 5,
+    "duplicateLifetimeReceiptRejected": true,
+    "automatedSweep": {
+      "malformedReserveMaxNoSpendCases": 10,
+      "offNoSpend": true,
+      "otherBossNoSpend": true,
+      "withoutHistoryNoSpend": true,
+      "reserve": 1,
+      "spent": 1,
+      "cash": [
+        2
+      ],
+      "remaining": 1,
+      "sweepDoesNotCreateFirstKill": true,
+      "repeatedAtReservePaysZero": true,
+      "approvedTwoOriginalReceipts": [
+        2,
+        2
+      ],
+      "rollbackAfterActualSpendKeepsLatestBalance": true
+    }
+  }
+}

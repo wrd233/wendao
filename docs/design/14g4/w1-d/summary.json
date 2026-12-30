@@ -1,0 +1,1206 @@
+{
+  "market": {
+    "schema": "wendao.14g4.w1d.market.1",
+    "rngSeed": 14040041,
+    "clock": 1800000000000,
+    "black": [
+      {
+        "realm": 3,
+        "stage": 115,
+        "target": "seed:moon_spirit_rice",
+        "baselineStonesPerHour": 68620.506122,
+        "totalCostIncludingTarget": {
+          "n": 10000,
+          "min": 242,
+          "p01": 242,
+          "p10": 242,
+          "p25": 311,
+          "p50": 491,
+          "p75": 863,
+          "p90": 1552,
+          "p99": 4237,
+          "max": 22069,
+          "mean": 738.8799,
+          "variance": 739633.167076,
+          "lo1Avg": 242,
+          "hi1Avg": 6083.31
+        },
+        "idleEquivalentHoursIncludingTarget": {
+          "n": 10000,
+          "min": 0.003527,
+          "p01": 0.003527,
+          "p10": 0.003527,
+          "p25": 0.004532,
+          "p50": 0.007155,
+          "p75": 0.012576,
+          "p90": 0.022617,
+          "p99": 0.061745,
+          "max": 0.321609,
+          "mean": 0.010768,
+          "variance": 0.000157,
+          "lo1Avg": 0.003527,
+          "hi1Avg": 0.088651
+        },
+        "ordinaryPool": [
+          "seed:moon_spirit_rice"
+        ],
+        "source": "fresh T0 market, no school, no wish, empty collection, first roll free, consecutive rolls without offline reset, no purchases until first target",
+        "lockSlots": 2,
+        "waitRolls": {
+          "n": 10000,
+          "min": 1,
+          "p01": 1,
+          "p10": 1,
+          "p25": 2,
+          "p50": 4,
+          "p75": 7,
+          "p90": 11,
+          "p99": 21,
+          "max": 53,
+          "mean": 4.9976,
+          "variance": 20.091794,
+          "lo1Avg": 1,
+          "hi1Avg": 25.55
+        },
+        "refreshCostStones": {
+          "n": 10000,
+          "min": 0,
+          "p01": 0,
+          "p10": 0,
+          "p25": 69,
+          "p50": 249,
+          "p75": 621,
+          "p90": 1310,
+          "p99": 3995,
+          "max": 21827,
+          "mean": 496.8799,
+          "variance": 739633.167076,
+          "lo1Avg": 0,
+          "hi1Avg": 5841.31
+        },
+        "targetPriceStones": {
+          "n": 10000,
+          "min": 242,
+          "p01": 242,
+          "p10": 242,
+          "p25": 242,
+          "p50": 242,
+          "p75": 242,
+          "p90": 242,
+          "p99": 242,
+          "max": 242,
+          "mean": 242,
+          "variance": 0,
+          "lo1Avg": 242,
+          "hi1Avg": 242
+        },
+        "worstPath": {
+          "n": 53,
+          "path": 7163,
+          "cost": 21827
+        },
+        "conditionalPostRefresh": {
+          "pairs": 10000,
+          "lockedSameTerms": 10000,
+          "unlockedTargetAvailable": 2005,
+          "unlockedSameTerms": 2005,
+          "expiredRejected": 10000,
+          "pityTriggerRate": 0
+        },
+        "twoHourTest": {
+          "originalPrice": 242,
+          "received": 2,
+          "paid": 242,
+          "repeatRejected": true,
+          "freeRerolls": 1,
+          "unlockExtendsMinutes": 45
+        }
+      },
+      {
+        "realm": 5,
+        "stage": 180,
+        "target": "reforge-stone:superb",
+        "baselineStonesPerHour": 345706.837405,
+        "totalCostIncludingTarget": {
+          "n": 10000,
+          "min": 27040,
+          "p01": 27040,
+          "p10": 33800,
+          "p25": 35236,
+          "p50": 39674,
+          "p75": 52465,
+          "p90": 78724,
+          "p99": 192369,
+          "max": 873073,
+          "mean": 50747.6487,
+          "variance": 1147274232.602491,
+          "lo1Avg": 27040,
+          "hi1Avg": 268835.99
+        },
+        "idleEquivalentHoursIncludingTarget": {
+          "n": 10000,
+          "min": 0.078217,
+          "p01": 0.078217,
+          "p10": 0.097771,
+          "p25": 0.101925,
+          "p50": 0.114762,
+          "p75": 0.151762,
+          "p90": 0.227719,
+          "p99": 0.556451,
+          "max": 2.525472,
+          "mean": 0.146794,
+          "variance": 0.0096,
+          "lo1Avg": 0.078217,
+          "hi1Avg": 0.777642
+        },
+        "ordinaryPool": [
+          "reforge-stone:superb",
+          "relic-blank:relic_thunder_box",
+          "star-core:fortune_core",
+          "star-core:alchemy_core",
+          "star-core:constellation_core"
+        ],
+        "source": "fresh T0 market, no school, no wish, empty collection, first roll free, consecutive rolls without offline reset, no purchases until first target",
+        "lockSlots": 2,
+        "waitRolls": {
+          "n": 10000,
+          "min": 1,
+          "p01": 1,
+          "p10": 2,
+          "p25": 3,
+          "p50": 7,
+          "p75": 15,
+          "p90": 24,
+          "p99": 46,
+          "max": 110,
+          "mean": 10.5674,
+          "variance": 99.997657,
+          "lo1Avg": 1,
+          "hi1Avg": 55.94
+        },
+        "refreshCostStones": {
+          "n": 10000,
+          "min": 0,
+          "p01": 0,
+          "p10": 653,
+          "p25": 1436,
+          "p50": 5874,
+          "p75": 21014,
+          "p90": 48030,
+          "p99": 158569,
+          "max": 839273,
+          "mean": 18118.4807,
+          "variance": 1140922873.168841,
+          "lo1Avg": 0,
+          "hi1Avg": 236110.54
+        },
+        "targetPriceStones": {
+          "n": 10000,
+          "min": 27040,
+          "p01": 27040,
+          "p10": 27040,
+          "p25": 33800,
+          "p50": 33800,
+          "p75": 33800,
+          "p90": 33800,
+          "p99": 33800,
+          "max": 33800,
+          "mean": 32629.168,
+          "variance": 6543976.747779,
+          "lo1Avg": 27040,
+          "hi1Avg": 33800
+        },
+        "worstPath": {
+          "n": 110,
+          "path": 4452,
+          "cost": 839273
+        },
+        "conditionalPostRefresh": {
+          "pairs": 10000,
+          "lockedSameTerms": 10000,
+          "unlockedTargetAvailable": 925,
+          "unlockedSameTerms": 675,
+          "expiredRejected": 10000,
+          "pityTriggerRate": 0
+        },
+        "twoHourTest": {
+          "originalPrice": 27040,
+          "received": 2,
+          "paid": 27040,
+          "repeatRejected": true,
+          "freeRerolls": 1,
+          "unlockExtendsMinutes": 45
+        }
+      }
+    ],
+    "clueCounter": {
+      "n": 10000,
+      "ordinaryTargetPity": false,
+      "curioReservation": {
+        "target": "curio:merchant_weights",
+        "refreshPaid": 0,
+        "buyPaid": 78000,
+        "repeatRejected": true
+      },
+      "firstDaoClueRoll": {
+        "n": 10000,
+        "min": 1,
+        "p01": 1,
+        "p10": 1,
+        "p25": 1,
+        "p50": 3,
+        "p75": 4,
+        "p90": 4,
+        "p99": 4,
+        "max": 4,
+        "mean": 2.7198,
+        "variance": 1.538688,
+        "lo1Avg": 1,
+        "hi1Avg": 4
+      },
+      "pityShare": 0.4141,
+      "unverifiedClueSurvivesRefresh": true,
+      "unverifiedUnbuyableAndNotManuallyLockable": true
+    },
+    "ghost": {
+      "n": 10000,
+      "session0": 250000,
+      "realm": 6,
+      "lot": 0,
+      "grades": {
+        "legend": 1665,
+        "fake": 3333,
+        "flawed": 3334,
+        "true": 1668
+      },
+      "blindCostStones": {
+        "n": 10000,
+        "min": 997,
+        "p01": 1009,
+        "p10": 1077,
+        "p25": 1147,
+        "p50": 1270,
+        "p75": 1721,
+        "p90": 1871,
+        "p99": 1965,
+        "max": 1985,
+        "mean": 1398.3925,
+        "variance": 93578.554844,
+        "lo1Avg": 1002.89,
+        "hi1Avg": 1974.6
+      },
+      "blindShelfMinusPaid": {
+        "n": 10000,
+        "min": -1580,
+        "p01": -1531,
+        "p10": -1270,
+        "p25": -815,
+        "p50": -536,
+        "p75": 144,
+        "p90": 1724,
+        "p99": 5023,
+        "max": 5124,
+        "mean": -96.4345,
+        "variance": 1719806.91011,
+        "lo1Avg": -1551.39,
+        "hi1Avg": 5073.11
+      },
+      "worst": {
+        "delta": -1580,
+        "session": 254421,
+        "item": "酒家欠帖",
+        "paid": 1985,
+        "reference": 405
+      },
+      "inspectTakeJadeOnceHaggleOtherwiseLeave": {
+        "accepted": 3333,
+        "perVisitShelfMinusPaid": {
+          "n": 10000,
+          "min": 0,
+          "p01": 0,
+          "p10": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 351,
+          "p90": 1897,
+          "p99": 5282,
+          "max": 5367,
+          "mean": 498.065,
+          "variance": 1190485.613375,
+          "lo1Avg": 0,
+          "hi1Avg": 5324.17
+        }
+      },
+      "hardSecondHaggleClosed": 4199,
+      "auction": {
+        "midWins": 3108,
+        "topWins": 10000,
+        "pressureDemon": 12,
+        "perAuctionExtraCostTopVsPressure": {
+          "n": 10000,
+          "min": 69768,
+          "p01": 69768,
+          "p10": 69768,
+          "p25": 69768,
+          "p50": 81396,
+          "p75": 93024,
+          "p90": 139536,
+          "p99": 139536,
+          "max": 139536,
+          "mean": 89211.1788,
+          "variance": 571856308.866432,
+          "lo1Avg": 69768,
+          "hi1Avg": 139536
+        }
+      },
+      "repeatRejected": true,
+      "pity": "none; by construction 1 fake, 1 flawed, 1 true or legend among 3 regular stalls per session"
+    },
+    "gathering": {
+      "smith": {
+        "paidEssence": 180,
+        "reforgeAdded": 1,
+        "repeatRejected": true,
+        "wrongSessionRejected": true
+      },
+      "herbalist": {
+        "paidGrass": 24,
+        "blueprint": 1,
+        "remainingWouldBreachReserveRejected": true
+      }
+    },
+    "sinks": {
+      "leyline": {
+        "currency": "spiritStones",
+        "capType": "asymptotic bonus, no gameplay hard level cap; safe integer guard only",
+        "realm": 9,
+        "stage": 480,
+        "unitsPerHour": 10646116.104876,
+        "unlockedRealm": 2,
+        "threshold": 16,
+        "firstNextBelowPointOnePct": 50,
+        "firstNextOver24h": 47,
+        "firstNextOver168h": 52,
+        "firstUnsafeNextCostAtLevel": 96,
+        "unsafePurchaseRejected": true,
+        "partialMilestoneBuysOnlyAffordable": true,
+        "rows": [
+          {
+            "level": 0,
+            "priceToNext": 24,
+            "totalInvested": 0,
+            "nextHours": 0.000002,
+            "hoursSinceZero": 0,
+            "nextRelativeMightPct": 2.315789,
+            "bonuses": {
+              "qi": 1,
+              "might": 1,
+              "farming": 1,
+              "adjacency": 0,
+              "mutation": 0,
+              "core": 0.92
+            }
+          },
+          {
+            "level": 5,
+            "priceToNext": 138,
+            "totalInvested": 271,
+            "nextHours": 0.000013,
+            "hoursSinceZero": 0.000025,
+            "nextRelativeMightPct": 1.309524,
+            "bonuses": {
+              "qi": 1.1785714285714286,
+              "might": 1.0956521739130434,
+              "farming": 1.1,
+              "adjacency": 0,
+              "mutation": 0,
+              "core": 0.92
+            }
+          },
+          {
+            "level": 10,
+            "priceToNext": 800,
+            "totalInvested": 1843,
+            "nextHours": 0.000075,
+            "hoursSinceZero": 0.000173,
+            "nextRelativeMightPct": 0.842912,
+            "bonuses": {
+              "qi": 1.2884615384615385,
+              "might": 1.157142857142857,
+              "farming": 1.1,
+              "adjacency": 0.06,
+              "mutation": 0,
+              "core": 0.92
+            }
+          },
+          {
+            "level": 16,
+            "priceToNext": 6558,
+            "totalInvested": 15552,
+            "nextHours": 0.000616,
+            "hoursSinceZero": 0.001461,
+            "nextRelativeMightPct": 0.543579,
+            "bonuses": {
+              "qi": 1.375,
+              "might": 1.2070588235294117,
+              "farming": 1.1,
+              "adjacency": 0.06,
+              "mutation": 0.03,
+              "core": 0.92
+            }
+          },
+          {
+            "level": 20,
+            "priceToNext": 26667,
+            "totalInvested": 63427,
+            "nextHours": 0.002505,
+            "hoursSinceZero": 0.005958,
+            "nextRelativeMightPct": 0.391115,
+            "bonuses": {
+              "qi": 1.4146703895633679,
+              "might": 1.230396816111744,
+              "farming": 1.1,
+              "adjacency": 0.06,
+              "mutation": 0.03,
+              "core": 0.94
+            }
+          },
+          {
+            "level": 30,
+            "priceToNext": 888917,
+            "totalInvested": 2116399,
+            "nextHours": 0.083497,
+            "hoursSinceZero": 0.198795,
+            "nextRelativeMightPct": 0.214231,
+            "bonuses": {
+              "qi": 1.4766285306156277,
+              "might": 1.2674371246712814,
+              "farming": 1.1,
+              "adjacency": 0.06,
+              "mutation": 0.03,
+              "core": 0.94
+            }
+          },
+          {
+            "level": 40,
+            "priceToNext": 29630911,
+            "totalInvested": 70549714,
+            "nextHours": 2.78326,
+            "hoursSinceZero": 6.626803,
+            "nextRelativeMightPct": 0.139434,
+            "bonuses": {
+              "qi": 1.5136910180028111,
+              "might": 1.2899459261222845,
+              "farming": 1.1,
+              "adjacency": 0.06,
+              "mutation": 0.03,
+              "core": 0.94
+            }
+          },
+          {
+            "level": 47,
+            "priceToNext": 344955781,
+            "totalInvested": 821323207,
+            "nextHours": 32.402031,
+            "hoursSinceZero": 77.147685,
+            "nextRelativeMightPct": 0.109525,
+            "bonuses": {
+              "qi": 1.5322751176664469,
+              "might": 1.3013334378157169,
+              "farming": 1.1,
+              "adjacency": 0.06,
+              "mutation": 0.03,
+              "core": 0.94
+            }
+          },
+          {
+            "level": 50,
+            "priceToNext": 987707748,
+            "totalInvested": 2351685034,
+            "nextHours": 92.776346,
+            "hoursSinceZero": 220.896054,
+            "nextRelativeMightPct": 0.099823,
+            "bonuses": {
+              "qi": 1.5390197854486203,
+              "might": 1.305483124923493,
+              "farming": 1.1,
+              "adjacency": 0.06,
+              "mutation": 0.03,
+              "core": 0.94
+            }
+          },
+          {
+            "level": 52,
+            "priceToNext": 1991613904,
+            "totalInvested": 4741937785,
+            "nextHours": 187.074224,
+            "hoursSinceZero": 445.41481,
+            "nextRelativeMightPct": 0.094121,
+            "bonuses": {
+              "qi": 1.5431887510910987,
+              "might": 1.3080526098126124,
+              "farming": 1.1,
+              "adjacency": 0.06,
+              "mutation": 0.03,
+              "core": 0.94
+            }
+          }
+        ]
+      },
+      "swordVault": {
+        "currency": "relicEssence",
+        "capType": "asymptotic bonus, no gameplay hard level cap; safe integer guard only",
+        "realm": 9,
+        "stage": 480,
+        "unitsPerHour": 3.214286,
+        "unlockedRealm": 3,
+        "threshold": 18,
+        "firstNextBelowPointOnePct": 49,
+        "firstNextOver24h": 2,
+        "firstNextOver168h": 10,
+        "firstUnsafeNextCostAtLevel": 130,
+        "unsafePurchaseRejected": true,
+        "partialMilestoneBuysOnlyAffordable": true,
+        "rows": [
+          {
+            "level": 0,
+            "priceToNext": 48,
+            "totalInvested": 0,
+            "nextHours": 14.933333,
+            "hoursSinceZero": 0,
+            "nextRelativeMightPct": 2.157895,
+            "bonuses": {
+              "might": 1,
+              "warmth": 1
+            }
+          },
+          {
+            "level": 2,
+            "priceToNext": 79,
+            "totalInvested": 109,
+            "nextHours": 24.577778,
+            "hoursSinceZero": 33.911111,
+            "nextRelativeMightPct": 1.687937,
+            "bonuses": {
+              "might": 1.041,
+              "warmth": 1.0941176470588236
+            }
+          },
+          {
+            "level": 5,
+            "priceToNext": 171,
+            "totalInvested": 423,
+            "nextHours": 53.2,
+            "hoursSinceZero": 131.6,
+            "nextRelativeMightPct": 1.227545,
+            "bonuses": {
+              "might": 1.0891304347826087,
+              "warmth": 1.2
+            }
+          },
+          {
+            "level": 10,
+            "priceToNext": 612,
+            "totalInvested": 1942,
+            "nextHours": 190.4,
+            "hoursSinceZero": 604.177778,
+            "nextRelativeMightPct": 0.792781,
+            "bonuses": {
+              "might": 1.1464285714285714,
+              "warmth": 1.32
+            }
+          },
+          {
+            "level": 18,
+            "priceToNext": 4697,
+            "totalInvested": 16024,
+            "nextHours": 1461.288889,
+            "hoursSinceZero": 4985.244444,
+            "nextRelativeMightPct": 0.454347,
+            "bonuses": {
+              "might": 1.205,
+              "warmth": 1.4363636363636363
+            }
+          },
+          {
+            "level": 20,
+            "priceToNext": 7816,
+            "totalInvested": 26780,
+            "nextHours": 2431.644444,
+            "hoursSinceZero": 8331.555556,
+            "nextRelativeMightPct": 0.38793,
+            "bonuses": {
+              "might": 1.2155464855486875,
+              "warmth": 1.4566770698519245
+            }
+          },
+          {
+            "level": 30,
+            "priceToNext": 99754,
+            "totalInvested": 343802,
+            "nextHours": 31034.577778,
+            "hoursSinceZero": 106960.622222,
+            "nextRelativeMightPct": 0.210448,
+            "bonuses": {
+              "might": 1.2516869283466536,
+              "warmth": 1.524874708712769
+            }
+          },
+          {
+            "level": 40,
+            "priceToNext": 1273003,
+            "totalInvested": 4389484,
+            "nextHours": 396045.377778,
+            "hoursSinceZero": 1365617.244444,
+            "nextRelativeMightPct": 0.135992,
+            "bonuses": {
+              "might": 1.2734519505876682,
+              "warmth": 1.5649221032906755
+            }
+          },
+          {
+            "level": 49,
+            "priceToNext": 12593227,
+            "totalInvested": 43424733,
+            "nextHours": 3917892.844444,
+            "hoursSinceZero": 13509916.933333,
+            "nextRelativeMightPct": 0.099832,
+            "bonuses": {
+              "might": 1.2870872309085075,
+              "warmth": 1.5896308405335613
+            }
+          }
+        ]
+      },
+      "starDust": {
+        "currency": "starDust",
+        "capType": "asymptotic bonus, no gameplay hard level cap; safe integer guard only",
+        "realm": 9,
+        "stage": 480,
+        "unitsPerHour": 0.555556,
+        "unlockedRealm": 5,
+        "threshold": 12,
+        "firstNextBelowPointOnePct": 20,
+        "firstNextOver24h": 5,
+        "firstNextOver168h": 10,
+        "firstUnsafeNextCostAtLevel": 102,
+        "unsafePurchaseRejected": true,
+        "partialMilestoneBuysOnlyAffordable": true,
+        "rows": [
+          {
+            "level": 0,
+            "priceToNext": 3,
+            "totalInvested": 0,
+            "nextHours": 5.4,
+            "hoursSinceZero": 0,
+            "nextRelativeMightPct": 0.675,
+            "bonuses": {
+              "effect": 1,
+              "might": 1
+            }
+          },
+          {
+            "level": 5,
+            "priceToNext": 17,
+            "totalInvested": 33,
+            "nextHours": 30.6,
+            "hoursSinceZero": 59.4,
+            "nextRelativeMightPct": 0.375574,
+            "bonuses": {
+              "effect": 1.07,
+              "might": 1.027
+            }
+          },
+          {
+            "level": 10,
+            "priceToNext": 100,
+            "totalInvested": 227,
+            "nextHours": 180,
+            "hoursSinceZero": 408.6,
+            "nextRelativeMightPct": 0.23891,
+            "bonuses": {
+              "effect": 1.112,
+              "might": 1.0432
+            }
+          },
+          {
+            "level": 12,
+            "priceToNext": 201,
+            "totalInvested": 469,
+            "nextHours": 361.8,
+            "hoursSinceZero": 844.2,
+            "nextRelativeMightPct": 0.200523,
+            "bonuses": {
+              "effect": 1.1244444444444444,
+              "might": 1.048
+            }
+          },
+          {
+            "level": 20,
+            "priceToNext": 3333,
+            "totalInvested": 7922,
+            "nextHours": 5999.4,
+            "hoursSinceZero": 14259.6,
+            "nextRelativeMightPct": 0.098993,
+            "bonuses": {
+              "effect": 1.1564119448658579,
+              "might": 1.0603303215911166
+            }
+          },
+          {
+            "level": 30,
+            "priceToNext": 111114,
+            "totalInvested": 264539,
+            "nextHours": 200005.2,
+            "hoursSinceZero": 476170.2,
+            "nextRelativeMightPct": 0.055869,
+            "bonuses": {
+              "effect": 1.1774292144846357,
+              "might": 1.0684369827297882
+            }
+          },
+          {
+            "level": 40,
+            "priceToNext": 3703863,
+            "totalInvested": 8818697,
+            "nextHours": 6666953.4,
+            "hoursSinceZero": 15873654.6,
+            "nextRelativeMightPct": 0.03705,
+            "bonuses": {
+              "effect": 1.190290539339751,
+              "might": 1.0733977794596183
+            }
+          }
+        ]
+      }
+    },
+    "practice": {
+      "buy": 16,
+      "sell": 8,
+      "lockPurchase": 64,
+      "appraisal": 420
+    }
+  },
+  "poker": {
+    "schema": "wendao.14g4.w1d.poker.1",
+    "seed": 14040254,
+    "profiles": {
+      "牌面构筑": {
+        "seeds": 128,
+        "wins": 97,
+        "losses": 31,
+        "policyStops": 0,
+        "turns": {
+          "n": 128,
+          "min": 53,
+          "p01": 69,
+          "p10": 134,
+          "p25": 135,
+          "p50": 136,
+          "p75": 149,
+          "p90": 151,
+          "p99": 160,
+          "max": 161,
+          "mean": 137.226563,
+          "variance": 202.737732,
+          "lo1Avg": 61,
+          "hi1Avg": 160.5
+        },
+        "presses": {
+          "n": 128,
+          "min": 68,
+          "p01": 99,
+          "p10": 169,
+          "p25": 177,
+          "p50": 185,
+          "p75": 194,
+          "p90": 201,
+          "p99": 215,
+          "max": 234,
+          "mean": 183.0625,
+          "variance": 389.980469,
+          "lo1Avg": 83.5,
+          "hi1Avg": 224.5
+        },
+        "ante": {
+          "n": 128,
+          "min": 3,
+          "p01": 4,
+          "p10": 8,
+          "p25": 8,
+          "p50": 8,
+          "p75": 8,
+          "p90": 8,
+          "p99": 8,
+          "max": 8,
+          "mean": 7.796875,
+          "variance": 0.568115,
+          "lo1Avg": 3.5,
+          "hi1Avg": 8
+        },
+        "normalAnimationSeconds": {
+          "n": 128,
+          "min": 39.745,
+          "p01": 51.511,
+          "p10": 88.4,
+          "p25": 90.878,
+          "p50": 94.774,
+          "p75": 98.837,
+          "p90": 102.357,
+          "p99": 148.699,
+          "max": 150.53,
+          "mean": 95.063508,
+          "variance": 153.090454,
+          "lo1Avg": 45.628,
+          "hi1Avg": 149.6145
+        },
+        "minutesFastHalfSecondPress": {
+          "n": 128,
+          "min": 0.910875,
+          "p01": 1.269258,
+          "p10": 2.188125,
+          "p25": 2.254867,
+          "p50": 2.346583,
+          "p75": 2.46685,
+          "p90": 2.516942,
+          "p99": 3.052033,
+          "max": 3.241667,
+          "mean": 2.34313,
+          "variance": 0.067167,
+          "lo1Avg": 1.090067,
+          "hi1Avg": 3.14685
+        },
+        "minutesNormalOneAndHalfSecondPress": {
+          "n": 128,
+          "min": 2.362417,
+          "p01": 3.333517,
+          "p10": 5.732583,
+          "p25": 5.935317,
+          "p50": 6.201083,
+          "p75": 6.51745,
+          "p90": 6.658,
+          "p99": 7.803317,
+          "max": 8.358833,
+          "mean": 6.160954,
+          "variance": 0.455209,
+          "lo1Avg": 2.847967,
+          "hi1Avg": 8.081075
+        },
+        "minutesNormalThreeSecondPress": {
+          "n": 128,
+          "min": 4.062417,
+          "p01": 5.808517,
+          "p10": 9.957583,
+          "p25": 10.361733,
+          "p50": 10.85115,
+          "p75": 11.3948,
+          "p90": 11.658533,
+          "p99": 13.128317,
+          "max": 14.208833,
+          "mean": 10.737517,
+          "variance": 1.355369,
+          "lo1Avg": 4.935467,
+          "hi1Avg": 13.668575
+        },
+        "winsOnly": {
+          "count": 97,
+          "marketsEntered": {
+            "n": 97,
+            "min": 24,
+            "p01": 24,
+            "p10": 24,
+            "p25": 24,
+            "p50": 24,
+            "p75": 24,
+            "p90": 24,
+            "p99": 24,
+            "max": 24,
+            "mean": 24,
+            "variance": 0,
+            "lo1Avg": 24,
+            "hi1Avg": 24
+          },
+          "minutes": {
+            "n": 97,
+            "min": 5.6874,
+            "p01": 5.6874,
+            "p10": 5.8633,
+            "p25": 5.9549,
+            "p50": 6.137733,
+            "p75": 6.48115,
+            "p90": 6.640467,
+            "p99": 7.803317,
+            "max": 7.803317,
+            "mean": 6.220614,
+            "variance": 0.118923,
+            "lo1Avg": 5.6874,
+            "hi1Avg": 7.803317
+          }
+        },
+        "repeatXpPerModeledHour": 3099.661898,
+        "worstStageWitness": {
+          "seed": 4107900180,
+          "ante": 3,
+          "market": 2,
+          "outcome": "lost"
+        }
+      },
+      "顺手出牌": {
+        "seeds": 128,
+        "wins": 0,
+        "losses": 125,
+        "policyStops": 3,
+        "turns": {
+          "n": 128,
+          "min": 5,
+          "p01": 5,
+          "p10": 5,
+          "p25": 5,
+          "p50": 5,
+          "p75": 13,
+          "p90": 27,
+          "p99": 71,
+          "max": 79,
+          "mean": 12.65625,
+          "variance": 168.819336,
+          "lo1Avg": 5,
+          "hi1Avg": 75
+        },
+        "presses": {
+          "n": 128,
+          "min": 25,
+          "p01": 25,
+          "p10": 25,
+          "p25": 25,
+          "p50": 25,
+          "p75": 52,
+          "p90": 93,
+          "p99": 240,
+          "max": 254,
+          "mean": 49.03125,
+          "variance": 1744.577148,
+          "lo1Avg": 25,
+          "hi1Avg": 247
+        },
+        "ante": {
+          "n": 128,
+          "min": 1,
+          "p01": 1,
+          "p10": 1,
+          "p25": 1,
+          "p50": 1,
+          "p75": 1,
+          "p90": 2,
+          "p99": 5,
+          "max": 5,
+          "mean": 1.234375,
+          "variance": 0.460693,
+          "lo1Avg": 1,
+          "hi1Avg": 5
+        },
+        "normalAnimationSeconds": {
+          "n": 128,
+          "min": 7.312,
+          "p01": 7.57,
+          "p10": 7.57,
+          "p25": 7.828,
+          "p50": 8.344,
+          "p75": 17.879,
+          "p90": 35.594,
+          "p99": 99.053,
+          "max": 104.291,
+          "mean": 17.596742,
+          "variance": 305.18619,
+          "lo1Avg": 7.441,
+          "hi1Avg": 101.672
+        },
+        "minutesFastHalfSecondPress": {
+          "n": 128,
+          "min": 0.273267,
+          "p01": 0.275417,
+          "p10": 0.275417,
+          "p25": 0.277567,
+          "p50": 0.281867,
+          "p75": 0.590325,
+          "p90": 1.084792,
+          "p99": 2.860442,
+          "max": 3.020758,
+          "mean": 0.562519,
+          "variance": 0.249233,
+          "lo1Avg": 0.274342,
+          "hi1Avg": 2.9406
+        },
+        "minutesNormalOneAndHalfSecondPress": {
+          "n": 128,
+          "min": 0.746867,
+          "p01": 0.751167,
+          "p10": 0.751167,
+          "p25": 0.755467,
+          "p50": 0.764067,
+          "p75": 1.597983,
+          "p90": 2.918233,
+          "p99": 7.650883,
+          "max": 8.088183,
+          "mean": 1.51906,
+          "variance": 1.782037,
+          "lo1Avg": 0.749017,
+          "hi1Avg": 7.869533
+        },
+        "minutesNormalThreeSecondPress": {
+          "n": 128,
+          "min": 1.371867,
+          "p01": 1.376167,
+          "p10": 1.376167,
+          "p25": 1.380467,
+          "p50": 1.389067,
+          "p75": 2.897983,
+          "p90": 5.243233,
+          "p99": 13.650883,
+          "max": 14.438183,
+          "mean": 2.744842,
+          "variance": 5.660022,
+          "lo1Avg": 1.374017,
+          "hi1Avg": 14.044533
+        },
+        "winsOnly": null,
+        "repeatXpPerModeledHour": 0,
+        "worstStageWitness": {
+          "seed": 2333091514,
+          "ante": 1,
+          "market": 0,
+          "outcome": "lost"
+        }
+      }
+    },
+    "bridge": {
+      "buyVsLockThenBuy": {
+        "product": "seed:moon_spirit_rice",
+        "ordinary": {
+          "stones": -1008,
+          "essence": 0,
+          "curios": 0,
+          "xp": 16,
+          "mastery": 0
+        },
+        "locked": {
+          "stones": -1008,
+          "essence": 0,
+          "curios": 0,
+          "xp": 64,
+          "mastery": 0
+        }
+      },
+      "first": {
+        "stones": 500,
+        "essence": 35,
+        "curios": 1,
+        "xp": 420,
+        "mastery": 0.004
+      },
+      "identicalPayload": {
+        "stones": 0,
+        "essence": 0,
+        "curios": 0,
+        "xp": 0,
+        "mastery": 0
+      },
+      "repeatWin": {
+        "stones": 0,
+        "essence": 0,
+        "curios": 0,
+        "xp": 420,
+        "mastery": 0
+      },
+      "terminalBridgeBudget": {
+        "kind": "conditional thresholds encoded, not a claim that every threshold was played",
+        "ids": [
+          "poker_stake_1",
+          "poker_stake_2",
+          "poker_stake_3",
+          "poker_stake_4",
+          "poker_stake_5",
+          "poker_stake_6",
+          "poker_stake_7",
+          "poker_stake_8",
+          "poker_ch_3",
+          "poker_ch_8",
+          "poker_ch_14",
+          "poker_ch_20",
+          "poker_endless_10",
+          "poker_endless_12",
+          "poker_endless_15"
+        ],
+        "essenceExclDuplicates": 2385,
+        "stones": 16500,
+        "fixedCurios": [
+          "merchant_weights",
+          "jade_calculator",
+          "old_vault_key"
+        ],
+        "additionalPinnedBoxes": 7
+      }
+    },
+    "modeledMarginalHourly": {
+      "assumption": "each independent player has not yet earned white-stake milestone; one attempt; aggregated reward per total modeled time; fresh profiles NOT a recurring rate",
+      "firstAttempt": {
+        "xp": 3099.662,
+        "stones": 3690.07381,
+        "essence": 258.305167
+      },
+      "onceClaimed": {
+        "stones": 0,
+        "essence": 0,
+        "repeatXp": 3099.661898
+      },
+      "baseline180Hour": {
+        "stones": 345706.837405,
+        "essence": 4.235294
+      }
+    },
+    "localSilver": {
+      "opening": 4,
+      "sale": 2,
+      "interestCap": 5,
+      "openingRefresh": 3,
+      "transferToMain": false
+    },
+    "legacyControl": {
+      "edition": "antique five-watch, NOT default 24-market V3",
+      "plan": "照单全收",
+      "n": 128,
+      "wins": 0,
+      "turns": {
+        "n": 128,
+        "min": 6,
+        "p01": 6,
+        "p10": 6,
+        "p25": 6,
+        "p50": 7,
+        "p75": 10,
+        "p90": 11,
+        "p99": 11,
+        "max": 11,
+        "mean": 7.851563,
+        "variance": 3.392029,
+        "lo1Avg": 6,
+        "hi1Avg": 11
+      },
+      "terminalWatch": {
+        "n": 128,
+        "min": 2,
+        "p01": 2,
+        "p10": 2,
+        "p25": 2,
+        "p50": 2,
+        "p75": 3,
+        "p90": 3,
+        "p99": 3,
+        "max": 3,
+        "mean": 2.320313,
+        "variance": 0.217712,
+        "lo1Avg": 2,
+        "hi1Avg": 3
+      }
+    }
+  }
+}

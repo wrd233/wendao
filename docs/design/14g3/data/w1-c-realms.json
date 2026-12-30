@@ -1,0 +1,7056 @@
+{
+  "denomination": "Conditional funded probes, not a save history or player clear rate",
+  "sourceRef": "14891402409462bacffde61cc5507634e59dd128",
+  "sourceTree": "674da38719df3b6849aa80889c913075cdf021db",
+  "seed": 1700000000000,
+  "rawCaps": [
+    {
+      "realmIndex": 0,
+      "realmName": "炼气初期",
+      "weaponLevelCap": 10,
+      "weaponStarCap": 1,
+      "guardianRankCap": 0,
+      "guardianSlots": 0,
+      "guardianGuCap": 0,
+      "guardianApertureCap": 0,
+      "guardianEngraveCap": 0,
+      "formationPracticeCap": 1,
+      "caveGridCap": 0,
+      "pillTierCap": 0,
+      "battlePillSlotsCap": 0
+    },
+    {
+      "realmIndex": 1,
+      "realmName": "炼气圆满",
+      "weaponLevelCap": 20,
+      "weaponStarCap": 1,
+      "guardianRankCap": 1,
+      "guardianSlots": 1,
+      "guardianGuCap": 0,
+      "guardianApertureCap": 0,
+      "guardianEngraveCap": 0,
+      "formationPracticeCap": 1,
+      "caveGridCap": 0,
+      "pillTierCap": 0,
+      "battlePillSlotsCap": 0
+    },
+    {
+      "realmIndex": 2,
+      "realmName": "筑基初期",
+      "weaponLevelCap": 40,
+      "weaponStarCap": 2,
+      "guardianRankCap": 2,
+      "guardianSlots": 2,
+      "guardianGuCap": 0,
+      "guardianApertureCap": 0,
+      "guardianEngraveCap": 0,
+      "formationPracticeCap": 1.8,
+      "caveGridCap": 5,
+      "pillTierCap": 1,
+      "battlePillSlotsCap": 0
+    },
+    {
+      "realmIndex": 3,
+      "realmName": "筑基圆满",
+      "weaponLevelCap": 60,
+      "weaponStarCap": 3,
+      "guardianRankCap": 3,
+      "guardianSlots": 2,
+      "guardianGuCap": 0,
+      "guardianApertureCap": 0,
+      "guardianEngraveCap": 0,
+      "formationPracticeCap": 2.5,
+      "caveGridCap": 5,
+      "pillTierCap": 2,
+      "battlePillSlotsCap": 0
+    },
+    {
+      "realmIndex": 4,
+      "realmName": "金丹大道",
+      "weaponLevelCap": 100,
+      "weaponStarCap": 5,
+      "guardianRankCap": 5,
+      "guardianSlots": 3,
+      "guardianGuCap": 20,
+      "guardianApertureCap": 0,
+      "guardianEngraveCap": 0,
+      "formationPracticeCap": 3.8,
+      "caveGridCap": 5,
+      "pillTierCap": 3,
+      "battlePillSlotsCap": 2
+    },
+    {
+      "realmIndex": 5,
+      "realmName": "元婴出窍",
+      "weaponLevelCap": 132,
+      "weaponStarCap": 5,
+      "guardianRankCap": 6,
+      "guardianSlots": 3,
+      "guardianGuCap": 30,
+      "guardianApertureCap": 9,
+      "guardianEngraveCap": 0,
+      "formationPracticeCap": 5.5,
+      "caveGridCap": 6,
+      "pillTierCap": 4,
+      "battlePillSlotsCap": 2
+    },
+    {
+      "realmIndex": 6,
+      "realmName": "化神尊者",
+      "weaponLevelCap": 148,
+      "weaponStarCap": 5,
+      "guardianRankCap": 8,
+      "guardianSlots": 4,
+      "guardianGuCap": 30,
+      "guardianApertureCap": 9,
+      "guardianEngraveCap": 30,
+      "formationPracticeCap": 8,
+      "caveGridCap": 6,
+      "pillTierCap": 5,
+      "battlePillSlotsCap": 2
+    },
+    {
+      "realmIndex": 7,
+      "realmName": "化神圆满",
+      "weaponLevelCap": 164,
+      "weaponStarCap": 5,
+      "guardianRankCap": 9,
+      "guardianSlots": 4,
+      "guardianGuCap": 30,
+      "guardianApertureCap": 9,
+      "guardianEngraveCap": 60,
+      "formationPracticeCap": 9.5,
+      "caveGridCap": 6,
+      "pillTierCap": 5,
+      "battlePillSlotsCap": 2
+    },
+    {
+      "realmIndex": 8,
+      "realmName": "炼虚初期",
+      "weaponLevelCap": 180,
+      "weaponStarCap": 5,
+      "guardianRankCap": 10,
+      "guardianSlots": 4,
+      "guardianGuCap": 30,
+      "guardianApertureCap": 9,
+      "guardianEngraveCap": 60,
+      "formationPracticeCap": 11,
+      "caveGridCap": 6,
+      "pillTierCap": 6,
+      "battlePillSlotsCap": 2
+    },
+    {
+      "realmIndex": 9,
+      "realmName": "合体初期",
+      "weaponLevelCap": 190,
+      "weaponStarCap": 5,
+      "guardianRankCap": 11,
+      "guardianSlots": 4,
+      "guardianGuCap": 30,
+      "guardianApertureCap": 9,
+      "guardianEngraveCap": 60,
+      "formationPracticeCap": 13.5,
+      "caveGridCap": 6,
+      "pillTierCap": 7,
+      "battlePillSlotsCap": 2
+    },
+    {
+      "realmIndex": 10,
+      "realmName": "大乘圆满",
+      "weaponLevelCap": 200,
+      "weaponStarCap": 5,
+      "guardianRankCap": 11,
+      "guardianSlots": 4,
+      "guardianGuCap": 30,
+      "guardianApertureCap": 9,
+      "guardianEngraveCap": 60,
+      "formationPracticeCap": 16,
+      "caveGridCap": 6,
+      "pillTierCap": 8,
+      "battlePillSlotsCap": 2
+    },
+    {
+      "realmIndex": 11,
+      "realmName": "太初真仙",
+      "weaponLevelCap": 300,
+      "weaponStarCap": 5,
+      "guardianRankCap": 11,
+      "guardianSlots": 4,
+      "guardianGuCap": 30,
+      "guardianApertureCap": 9,
+      "guardianEngraveCap": 60,
+      "formationPracticeCap": 32,
+      "caveGridCap": 6,
+      "pillTierCap": 9,
+      "battlePillSlotsCap": 2
+    }
+  ],
+  "effectiveCaps": [
+    {
+      "r": 0,
+      "weaponLevelCap": 10,
+      "guardianSlots": 0,
+      "formationPracticeCap": 1
+    },
+    {
+      "r": 1,
+      "weaponLevelCap": 20,
+      "guardianSlots": 1,
+      "formationPracticeCap": 1
+    },
+    {
+      "r": 2,
+      "weaponLevelCap": 40,
+      "guardianSlots": 2,
+      "formationPracticeCap": 1.8
+    },
+    {
+      "r": 3,
+      "weaponLevelCap": 60,
+      "guardianSlots": 2,
+      "formationPracticeCap": 2.5
+    },
+    {
+      "r": 4,
+      "weaponLevelCap": 100,
+      "guardianSlots": 3,
+      "formationPracticeCap": 3.8
+    },
+    {
+      "r": 5,
+      "weaponLevelCap": 132,
+      "guardianSlots": 4,
+      "formationPracticeCap": 5.5
+    },
+    {
+      "r": 6,
+      "weaponLevelCap": 148,
+      "guardianSlots": 4,
+      "formationPracticeCap": 8
+    },
+    {
+      "r": 7,
+      "weaponLevelCap": 164,
+      "guardianSlots": 4,
+      "formationPracticeCap": 9.5
+    },
+    {
+      "r": 8,
+      "weaponLevelCap": 180,
+      "guardianSlots": 4,
+      "formationPracticeCap": 11
+    },
+    {
+      "r": 9,
+      "weaponLevelCap": 190,
+      "guardianSlots": 4,
+      "formationPracticeCap": 13.5
+    },
+    {
+      "r": 10,
+      "weaponLevelCap": 200,
+      "guardianSlots": 4,
+      "formationPracticeCap": 16
+    },
+    {
+      "r": 11,
+      "weaponLevelCap": 300,
+      "guardianSlots": 4,
+      "formationPracticeCap": 32
+    }
+  ],
+  "daoCapOverride": {
+    "swordWeaponLevelLift": [
+      0,
+      5,
+      10,
+      18,
+      28,
+      42,
+      58,
+      80
+    ],
+    "swordSealDecayRelief": [
+      0,
+      0.12,
+      0.24,
+      0.36,
+      0.5,
+      0.68,
+      0.85,
+      1
+    ],
+    "starGuardianRankLift": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "starGuardianPowerCapBonus": [
+      0,
+      0.1,
+      0.2,
+      0.32,
+      0.45,
+      0.62,
+      0.8,
+      1
+    ],
+    "formationPracticeCapBonus": [
+      0,
+      0.15,
+      0.3,
+      0.52,
+      0.8,
+      1.15,
+      1.55,
+      2
+    ],
+    "alchemyPillTierLift": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      2,
+      2,
+      3
+    ],
+    "alchemyDoseCapMult": [
+      1,
+      1.15,
+      1.3,
+      1.55,
+      1.85,
+      2.2,
+      2.6,
+      3
+    ],
+    "meridianCapBonus": [
+      0,
+      0.15,
+      0.3,
+      0.48,
+      0.68,
+      0.88,
+      1.05,
+      1.2
+    ],
+    "sectSlotLift": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      2
+    ],
+    "marketRealmLift": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      2
+    ]
+  },
+  "domainGates": [
+    {
+      "from": "开局",
+      "domain": "opening",
+      "realmIndex": 0,
+      "domainSegment": 0,
+      "next": 1,
+      "nextSegment": 0,
+      "gates": {
+        "qi": 360,
+        "tower": 10
+      },
+      "qiMinorDebits": [],
+      "noCarryTotalQi": 360,
+      "stoneMinutesAtPriorSlot": 0,
+      "majorGroup": 0,
+      "goalReadyNoMirror": true,
+      "ordinaryNoMirror": "realm",
+      "withMirror": "realm",
+      "bolts": 0,
+      "optionalRiteGradeAtGauge70": null,
+      "stoneAtStart": 0,
+      "denies": {
+        "qi": true,
+        "tower": true
+      },
+      "nextVsCurrentMartial": null,
+      "relativeBarSpeedAtEqualUpstream": 0.074534,
+      "preBarPerQi": 0.002777777777777778,
+      "postBarPerQi": 0.00012939958592132506
+    },
+    {
+      "from": "青林外域",
+      "domain": 1,
+      "realmIndex": 1,
+      "domainSegment": 0,
+      "next": 2,
+      "nextSegment": 0,
+      "gates": {
+        "qi": 42930,
+        "cycle": 1,
+        "spirit": 604,
+        "tower": 50,
+        "stones": 961
+      },
+      "qiMinorDebits": [
+        7728,
+        10304,
+        13738
+      ],
+      "noCarryTotalQi": 74700,
+      "stoneMinutesAtPriorSlot": 7,
+      "majorGroup": 0,
+      "goalReadyNoMirror": true,
+      "ordinaryNoMirror": "lightning",
+      "withMirror": "lightning",
+      "bolts": 9,
+      "optionalRiteGradeAtGauge70": 0.25,
+      "stoneAtStart": 0,
+      "denies": {
+        "qi": true,
+        "spirit": true,
+        "stones": true,
+        "tower": true,
+        "cycle": true
+      },
+      "nextVsCurrentMartial": 2.833333,
+      "relativeBarSpeedAtEqualUpstream": 2.152251,
+      "preBarPerQi": 0.000023293733985557885,
+      "postBarPerQi": 0.000015666859891271993
+    },
+    {
+      "from": "灵雾古林",
+      "domain": 2,
+      "realmIndex": 2,
+      "domainSegment": 0,
+      "next": 3,
+      "nextSegment": 0,
+      "gates": {
+        "qi": 354603,
+        "spirit": 4492,
+        "tower": 100,
+        "stones": 11346
+      },
+      "qiMinorDebits": [
+        63829,
+        85105,
+        113473
+      ],
+      "noCarryTotalQi": 617010,
+      "stoneMinutesAtPriorSlot": 21,
+      "majorGroup": 1,
+      "goalReadyNoMirror": true,
+      "ordinaryNoMirror": "realm",
+      "withMirror": "realm",
+      "bolts": 0,
+      "optionalRiteGradeAtGauge70": null,
+      "stoneAtStart": 0,
+      "denies": {
+        "qi": true,
+        "spirit": true,
+        "stones": true,
+        "tower": true
+      },
+      "nextVsCurrentMartial": 2.86875,
+      "relativeBarSpeedAtEqualUpstream": 2.657098,
+      "preBarPerQi": 0.0000028200551038767297,
+      "postBarPerQi": 0.000002341613277883931
+    },
+    {
+      "from": "赤岩鬼市",
+      "domain": 3,
+      "realmIndex": 3,
+      "domainSegment": 0,
+      "next": 4,
+      "nextSegment": 0,
+      "gates": {
+        "qi": 2372530,
+        "spirit": 17394,
+        "tower": 150,
+        "stones": 121128
+      },
+      "qiMinorDebits": [
+        427056,
+        569408,
+        759210
+      ],
+      "noCarryTotalQi": 4128204,
+      "stoneMinutesAtPriorSlot": 58,
+      "majorGroup": 1,
+      "goalReadyNoMirror": true,
+      "ordinaryNoMirror": "lightning",
+      "withMirror": "lightning",
+      "bolts": 9,
+      "optionalRiteGradeAtGauge70": 0.25,
+      "stoneAtStart": 0,
+      "denies": {
+        "qi": true,
+        "spirit": true,
+        "stones": true,
+        "tower": true
+      },
+      "nextVsCurrentMartial": 2.55,
+      "relativeBarSpeedAtEqualUpstream": 3.311159,
+      "preBarPerQi": 4.214909822004358e-7,
+      "postBarPerQi": 4.3613234348736656e-7
+    },
+    {
+      "from": "火狱熔窟",
+      "domain": 4,
+      "realmIndex": 4,
+      "domainSegment": 0,
+      "next": 4,
+      "nextSegment": 1,
+      "gates": {
+        "qi": 12738233,
+        "spirit": 55014,
+        "tower": 200,
+        "stones": 942845
+      },
+      "qiMinorDebits": [
+        2292882,
+        3057176,
+        4076235
+      ],
+      "noCarryTotalQi": 22164526,
+      "stoneMinutesAtPriorSlot": 120,
+      "majorGroup": 2,
+      "goalReadyNoMirror": true,
+      "ordinaryNoMirror": "segment",
+      "withMirror": "segment",
+      "bolts": 0,
+      "optionalRiteGradeAtGauge70": null,
+      "stoneAtStart": 0,
+      "denies": {
+        "qi": true,
+        "spirit": true,
+        "stones": true,
+        "tower": true
+      },
+      "nextVsCurrentMartial": 2.55,
+      "relativeBarSpeedAtEqualUpstream": 3.316064,
+      "preBarPerQi": 7.850382388200938e-8,
+      "postBarPerQi": 8.13511581313574e-8
+    },
+    {
+      "from": "玄铁重甲",
+      "domain": 5,
+      "realmIndex": 4,
+      "domainSegment": 1,
+      "next": 5,
+      "nextSegment": 0,
+      "gates": {
+        "qi": 68291041,
+        "spirit": 113424,
+        "tower": 250,
+        "stones": 5101015
+      },
+      "qiMinorDebits": [
+        12292388,
+        16389850,
+        21853134
+      ],
+      "noCarryTotalQi": 118826413,
+      "stoneMinutesAtPriorSlot": 200,
+      "majorGroup": 2,
+      "goalReadyNoMirror": true,
+      "ordinaryNoMirror": "lightning",
+      "withMirror": "lightning",
+      "bolts": 9,
+      "optionalRiteGradeAtGauge70": 0.25,
+      "stoneAtStart": 0,
+      "denies": {
+        "qi": true,
+        "spirit": true,
+        "stones": true,
+        "tower": true
+      },
+      "nextVsCurrentMartial": 2.55,
+      "relativeBarSpeedAtEqualUpstream": 3.660295,
+      "preBarPerQi": 1.4643209202214387e-8,
+      "postBarPerQi": 1.6749518158236382e-8
+    },
+    {
+      "from": "寒潭冰狱",
+      "domain": 6,
+      "realmIndex": 5,
+      "domainSegment": 0,
+      "next": 5,
+      "nextSegment": 1,
+      "gates": {
+        "qi": 331684496,
+        "spirit": 203280,
+        "tower": 300,
+        "stones": 7683487
+      },
+      "qiMinorDebits": [
+        59703210,
+        79604280,
+        106139039
+      ],
+      "noCarryTotalQi": 577131025,
+      "stoneMinutesAtPriorSlot": 170,
+      "majorGroup": 3,
+      "goalReadyNoMirror": true,
+      "ordinaryNoMirror": "segment",
+      "withMirror": "segment",
+      "bolts": 0,
+      "optionalRiteGradeAtGauge70": null,
+      "stoneAtStart": 0,
+      "denies": {
+        "qi": true,
+        "spirit": true,
+        "stones": true,
+        "tower": true
+      },
+      "nextVsCurrentMartial": 2.55,
+      "relativeBarSpeedAtEqualUpstream": 3.905941,
+      "preBarPerQi": 3.0149133048413575e-9,
+      "postBarPerQi": 3.680022919771548e-9
+    },
+    {
+      "from": "九幽毒沼",
+      "domain": 7,
+      "realmIndex": 5,
+      "domainSegment": 1,
+      "next": 6,
+      "nextSegment": 0,
+      "gates": {
+        "qi": 1509652433,
+        "spirit": 315600,
+        "tower": 350,
+        "stones": 22967187
+      },
+      "qiMinorDebits": [
+        271737438,
+        362316584,
+        483088779
+      ],
+      "noCarryTotalQi": 2626795234,
+      "stoneMinutesAtPriorSlot": 342,
+      "majorGroup": 3,
+      "goalReadyNoMirror": true,
+      "ordinaryNoMirror": "lightning",
+      "withMirror": "lightning",
+      "bolts": 9,
+      "optionalRiteGradeAtGauge70": 0.25,
+      "stoneAtStart": 0,
+      "denies": {
+        "qi": true,
+        "spirit": true,
+        "stones": true,
+        "tower": true
+      },
+      "nextVsCurrentMartial": 2.55,
+      "relativeBarSpeedAtEqualUpstream": 3.826228,
+      "preBarPerQi": 6.624041257051384e-10,
+      "postBarPerQi": 7.920341018139514e-10
+    },
+    {
+      "from": "净世琉璃",
+      "domain": 8,
+      "realmIndex": 6,
+      "domainSegment": 0,
+      "next": 7,
+      "nextSegment": 0,
+      "gates": {
+        "qi": 7014288324,
+        "spirit": 524457,
+        "tower": 400,
+        "stones": 27363676
+      },
+      "qiMinorDebits": [
+        1262571899,
+        1683429198,
+        2244572264
+      ],
+      "noCarryTotalQi": 12204861685,
+      "stoneMinutesAtPriorSlot": 280,
+      "majorGroup": 4,
+      "goalReadyNoMirror": true,
+      "ordinaryNoMirror": "realm",
+      "withMirror": "realm",
+      "bolts": 0,
+      "optionalRiteGradeAtGauge70": null,
+      "stoneAtStart": 0,
+      "denies": {
+        "qi": true,
+        "spirit": true,
+        "stones": true,
+        "tower": true
+      },
+      "nextVsCurrentMartial": 2.55,
+      "relativeBarSpeedAtEqualUpstream": 3.985654,
+      "preBarPerQi": 1.42566138403295e-10,
+      "postBarPerQi": 1.7756853259735201e-10
+    },
+    {
+      "from": "太古剑冢",
+      "domain": 9,
+      "realmIndex": 7,
+      "domainSegment": 0,
+      "next": 8,
+      "nextSegment": 0,
+      "gates": {
+        "qi": 31286824718,
+        "spirit": 839727,
+        "tower": 450,
+        "stones": 65872759
+      },
+      "qiMinorDebits": [
+        5631628450,
+        7508837933,
+        10011783910
+      ],
+      "noCarryTotalQi": 54439075011,
+      "stoneMinutesAtPriorSlot": 480,
+      "majorGroup": 4,
+      "goalReadyNoMirror": true,
+      "ordinaryNoMirror": "lightning",
+      "withMirror": "lightning",
+      "bolts": 9,
+      "optionalRiteGradeAtGauge70": 0.25,
+      "stoneAtStart": 0,
+      "denies": {
+        "qi": true,
+        "spirit": true,
+        "stones": true,
+        "tower": true
+      },
+      "nextVsCurrentMartial": 2.55,
+      "relativeBarSpeedAtEqualUpstream": 4.09953,
+      "preBarPerQi": 3.196233587183675e-11,
+      "postBarPerQi": 4.0947046986475177e-11
+    },
+    {
+      "from": "九霄雷谷",
+      "domain": 10,
+      "realmIndex": 8,
+      "domainSegment": 0,
+      "next": 9,
+      "nextSegment": 0,
+      "gates": {
+        "qi": 135676586331,
+        "spirit": 1491147,
+        "tower": 500,
+        "stones": 72431607
+      },
+      "qiMinorDebits": [
+        24421785540,
+        32562380720,
+        43416507626
+      ],
+      "noCarryTotalQi": 236077260217,
+      "stoneMinutesAtPriorSlot": 390,
+      "majorGroup": 5,
+      "goalReadyNoMirror": true,
+      "ordinaryNoMirror": "lightning",
+      "withMirror": "lightning",
+      "bolts": 9,
+      "optionalRiteGradeAtGauge70": 0.25,
+      "stoneAtStart": 0,
+      "denies": {
+        "qi": true,
+        "spirit": true,
+        "stones": true,
+        "tower": true
+      },
+      "nextVsCurrentMartial": 2.55,
+      "relativeBarSpeedAtEqualUpstream": 4.184937,
+      "preBarPerQi": 7.370468457692287e-12,
+      "postBarPerQi": 9.63904506073311e-12
+    },
+    {
+      "from": "不动明王",
+      "domain": 11,
+      "realmIndex": 9,
+      "domainSegment": 0,
+      "next": 10,
+      "nextSegment": 0,
+      "gates": {
+        "qi": 576359537745,
+        "spirit": 2433627,
+        "tower": 550,
+        "stones": 111567931
+      },
+      "qiMinorDebits": [
+        103744716795,
+        138326289059,
+        184435052079
+      ],
+      "noCarryTotalQi": 1002865595678,
+      "stoneMinutesAtPriorSlot": 480,
+      "majorGroup": 6,
+      "goalReadyNoMirror": true,
+      "ordinaryNoMirror": "lightning",
+      "withMirror": "lightning",
+      "bolts": 9,
+      "optionalRiteGradeAtGauge70": 0.25,
+      "stoneAtStart": 0,
+      "denies": {
+        "qi": true,
+        "spirit": true,
+        "stones": true,
+        "tower": true
+      },
+      "nextVsCurrentMartial": 2.55,
+      "relativeBarSpeedAtEqualUpstream": 4.251364,
+      "preBarPerQi": 1.7350281109470113e-12,
+      "postBarPerQi": 2.3050739288349578e-12
+    },
+    {
+      "from": "天门登仙",
+      "domain": 12,
+      "realmIndex": 10,
+      "domainSegment": 0,
+      "next": 11,
+      "nextSegment": 0,
+      "gates": {
+        "qi": 2410142028877,
+        "spirit": 4075227,
+        "tower": 600,
+        "stones": 139628483
+      },
+      "qiMinorDebits": [
+        433825565198,
+        578434086931,
+        771245449241
+      ],
+      "noCarryTotalQi": 4193647130247,
+      "stoneMinutesAtPriorSlot": 480,
+      "majorGroup": 7,
+      "goalReadyNoMirror": true,
+      "ordinaryNoMirror": "blocked",
+      "withMirror": "ascension",
+      "bolts": 9,
+      "optionalRiteGradeAtGauge70": null,
+      "stoneAtStart": null,
+      "denies": {
+        "qi": true,
+        "spirit": true,
+        "stones": true,
+        "tower": true
+      },
+      "nextVsCurrentMartial": 2.55,
+      "relativeBarSpeedAtEqualUpstream": 5,
+      "preBarPerQi": 4.149133071904263e-13,
+      "postBarPerQi": 6.483020424847384e-13
+    }
+  ],
+  "legacyGates": [
+    {
+      "r": 0,
+      "name": "炼气初期",
+      "configured": {
+        "qi": 360,
+        "spiritMin": 0,
+        "minTowerWave": 1,
+        "spiritStones": 0
+      },
+      "actual": {
+        "qi": 360,
+        "tower": 1
+      }
+    },
+    {
+      "r": 1,
+      "name": "炼气圆满",
+      "configured": {
+        "qi": 21000,
+        "spiritMin": 120,
+        "minTowerWave": 5,
+        "requireSmallCycle": true,
+        "spiritStones": 270
+      },
+      "actual": {
+        "qi": 21000,
+        "cycle": 1,
+        "spirit": 120,
+        "tower": 5,
+        "stones": 270
+      }
+    },
+    {
+      "r": 2,
+      "name": "筑基初期",
+      "configured": {
+        "qi": 12769471,
+        "spiritMin": 330,
+        "minTowerWave": 15,
+        "spiritStones": 730
+      },
+      "actual": {
+        "qi": 12769471,
+        "spirit": 330,
+        "tower": 15,
+        "stones": 730
+      }
+    },
+    {
+      "r": 3,
+      "name": "筑基圆满",
+      "configured": {
+        "qi": 16678063,
+        "spiritMin": 720,
+        "minTowerWave": 25,
+        "minCaveQi": 45,
+        "spiritStones": 2800
+      },
+      "actual": {
+        "qi": 16678063,
+        "spirit": 720,
+        "tower": 25,
+        "cave": 45,
+        "stones": 2800
+      }
+    },
+    {
+      "r": 4,
+      "name": "金丹大道",
+      "configured": {
+        "qi": 57572245,
+        "spiritMin": 1850,
+        "minTowerWave": 40,
+        "spiritStones": 36000
+      },
+      "actual": {
+        "qi": 57572245,
+        "spirit": 1850,
+        "tower": 40,
+        "stones": 36000
+      }
+    },
+    {
+      "r": 5,
+      "name": "元婴出窍",
+      "configured": {
+        "qi": 147028169,
+        "spiritMin": 3600,
+        "minTowerWave": 55,
+        "minCodexCount": 24,
+        "spiritStones": 87000
+      },
+      "actual": {
+        "qi": 147028169,
+        "spirit": 3600,
+        "tower": 55,
+        "codex": 24,
+        "stones": 87000
+      }
+    },
+    {
+      "r": 6,
+      "name": "化神尊者",
+      "configured": {
+        "qi": 334293208,
+        "spiritMin": 6250,
+        "minTowerWave": 70,
+        "minFaith": 480,
+        "minControlledVeins": 1,
+        "spiritStones": 145000
+      },
+      "actual": {
+        "qi": 334293208,
+        "spirit": 6250,
+        "tower": 70,
+        "faith": 480,
+        "veins": 1,
+        "stones": 145000
+      }
+    },
+    {
+      "r": 7,
+      "name": "化神圆满",
+      "configured": {
+        "qi": 360534729,
+        "spiritMin": 9600,
+        "minTowerWave": 80,
+        "minCodexCount": 32,
+        "minFaith": 4500,
+        "minControlledVeins": 2,
+        "minInscribedRelics": 1,
+        "spiritStones": 240000
+      },
+      "actual": {
+        "qi": 360534729,
+        "spirit": 9600,
+        "tower": 80,
+        "codex": 32,
+        "faith": 4500,
+        "veins": 2,
+        "inscription": 1,
+        "stones": 240000
+      }
+    },
+    {
+      "r": 8,
+      "name": "炼虚初期",
+      "configured": {
+        "qi": 950572797,
+        "spiritMin": 14800,
+        "minTowerWave": 90,
+        "minPocketGeneration": 1,
+        "spiritStones": 400000
+      },
+      "actual": {
+        "qi": 950572797,
+        "spirit": 14800,
+        "tower": 90,
+        "pocket": 1,
+        "stones": 400000
+      }
+    },
+    {
+      "r": 9,
+      "name": "合体初期",
+      "configured": {
+        "qi": 2096087458,
+        "spiritMin": 21800,
+        "minTowerWave": 100,
+        "minPocketGeneration": 2,
+        "minEquippedLaws": 2,
+        "spiritStones": 670000
+      },
+      "actual": {
+        "qi": 2096087458,
+        "spirit": 21800,
+        "tower": 100,
+        "pocket": 2,
+        "laws": 2,
+        "stones": 670000
+      }
+    },
+    {
+      "r": 10,
+      "name": "大乘圆满",
+      "configured": {
+        "qi": 4283941270,
+        "spiritMin": 32400,
+        "minTowerWave": 100,
+        "minPocketGeneration": 2,
+        "minEquippedLaws": 2,
+        "spiritStones": 830000
+      },
+      "actual": {
+        "qi": 4283941270,
+        "spirit": 32400,
+        "tower": 100,
+        "pocket": 2,
+        "laws": 2,
+        "stones": 830000
+      }
+    },
+    {
+      "r": 11,
+      "name": "太初真仙",
+      "configured": {
+        "qi": 8146465383,
+        "spiritMin": 0,
+        "minTowerWave": 175,
+        "spiritStones": 0
+      },
+      "actual": {}
+    }
+  ],
+  "ritesNoGuardZeroStrain": [
+    {
+      "began": true,
+      "gauge": 0,
+      "optIn": false,
+      "steps": 9,
+      "outcome": true,
+      "stonesCharged": 961,
+      "refundedOnSettlement": 0,
+      "bonus": 0,
+      "nextRealm": 2
+    },
+    {
+      "began": true,
+      "gauge": 30,
+      "optIn": true,
+      "steps": 9,
+      "outcome": false,
+      "stonesCharged": 961,
+      "refundedOnSettlement": 0,
+      "bonus": 0,
+      "nextRealm": 1
+    },
+    {
+      "began": true,
+      "gauge": 70,
+      "optIn": true,
+      "steps": 9,
+      "outcome": false,
+      "stonesCharged": 961,
+      "refundedOnSettlement": 0,
+      "bonus": 0,
+      "nextRealm": 1
+    }
+  ],
+  "upperTerminalGateList": {},
+  "tabs": [
+    {
+      "id": "mountain",
+      "order": 0,
+      "appearStage": 50,
+      "appearRealmIndex": 2,
+      "unlockStage": 50,
+      "unlockRealmIndex": 2
+    },
+    {
+      "id": "world",
+      "order": 1,
+      "appearStage": 50,
+      "appearRealmIndex": 2,
+      "unlockStage": 60,
+      "unlockRealmIndex": 2
+    },
+    {
+      "id": "tower",
+      "order": 2,
+      "appearStage": 0,
+      "appearRealmIndex": 0,
+      "unlockStage": 0,
+      "unlockRealmIndex": 0
+    },
+    {
+      "id": "cultivation",
+      "order": 3,
+      "appearStage": 0,
+      "appearRealmIndex": 0,
+      "unlockStage": 0,
+      "unlockRealmIndex": 0
+    },
+    {
+      "id": "armory",
+      "order": 4,
+      "appearStage": 10,
+      "appearRealmIndex": 1,
+      "unlockStage": 10,
+      "unlockRealmIndex": 1
+    }
+  ],
+  "registry": [
+    {
+      "id": "core_tower_cultivation",
+      "domain": "tower",
+      "kind": "stage",
+      "stage": 0,
+      "realm": 0,
+      "teaserStage": 0,
+      "teaserRealm": 0,
+      "teaching": "T1"
+    },
+    {
+      "id": "tower_auto_push",
+      "domain": "tower",
+      "kind": "stage",
+      "stage": 5,
+      "realm": 0,
+      "teaserStage": 1,
+      "teaserRealm": 0,
+      "teaching": "T2"
+    },
+    {
+      "id": "gear_enhance_main",
+      "domain": "armory",
+      "kind": "stage_or_realm",
+      "stage": 10,
+      "realm": 1,
+      "teaserStage": 3,
+      "teaserRealm": 0,
+      "teaching": "T1"
+    },
+    {
+      "id": "star_call_altar",
+      "domain": "armory",
+      "kind": "stage_or_realm",
+      "stage": 10,
+      "realm": 1,
+      "teaserStage": 3,
+      "teaserRealm": 0,
+      "teaching": "T1"
+    },
+    {
+      "id": "gear_form_compare",
+      "domain": "armory",
+      "kind": "stage",
+      "stage": 13,
+      "realm": 1,
+      "teaserStage": 10,
+      "teaserRealm": 0,
+      "teaching": "T1"
+    },
+    {
+      "id": "heart_demon_ignite",
+      "domain": "tower",
+      "kind": "stage",
+      "stage": 25,
+      "realm": 1,
+      "teaserStage": 15,
+      "teaserRealm": 1,
+      "teaching": "T2"
+    },
+    {
+      "id": "coffer_jade",
+      "domain": "tower",
+      "kind": "stage",
+      "stage": 28,
+      "realm": 1,
+      "teaserStage": 23,
+      "teaserRealm": 1,
+      "teaching": "T0"
+    },
+    {
+      "id": "meridian_small_cycle",
+      "domain": "cultivation",
+      "kind": "stage_or_realm",
+      "stage": 28,
+      "realm": 1,
+      "teaserStage": 15,
+      "teaserRealm": 1,
+      "teaching": "T2"
+    },
+    {
+      "id": "cave_formation",
+      "domain": "mountain",
+      "kind": "realm",
+      "stage": 50,
+      "realm": 2,
+      "teaserStage": 25,
+      "teaserRealm": 1,
+      "teaching": "T1"
+    },
+    {
+      "id": "gear_form_tier2",
+      "domain": "armory",
+      "kind": "stage",
+      "stage": 63,
+      "realm": 2,
+      "teaserStage": 45,
+      "teaserRealm": 1,
+      "teaching": "T2"
+    },
+    {
+      "id": "sword_deck_practice",
+      "domain": "world",
+      "kind": "stage",
+      "stage": 60,
+      "realm": 2,
+      "teaserStage": 50,
+      "teaserRealm": 2,
+      "teaching": "T2"
+    },
+    {
+      "id": "gear_forge_star",
+      "domain": "mountain",
+      "kind": "stage",
+      "stage": 65,
+      "realm": 2,
+      "teaserStage": 50,
+      "teaserRealm": 1,
+      "teaching": "T1"
+    },
+    {
+      "id": "coffer_golden",
+      "domain": "tower",
+      "kind": "stage",
+      "stage": 78,
+      "realm": 2,
+      "teaserStage": 73,
+      "teaserRealm": 2,
+      "teaching": "T0"
+    },
+    {
+      "id": "meridian_regular_and_advisor",
+      "domain": "cultivation",
+      "kind": "stage",
+      "stage": 78,
+      "realm": 2,
+      "teaserStage": 65,
+      "teaserRealm": 2,
+      "teaching": "T3"
+    },
+    {
+      "id": "world_boss_1",
+      "domain": "world",
+      "kind": "stage",
+      "stage": 100,
+      "realm": 3,
+      "teaserStage": 65,
+      "teaserRealm": 2,
+      "teaching": "T1"
+    },
+    {
+      "id": "market_bazaar",
+      "domain": "mountain",
+      "kind": "stage",
+      "stage": 100,
+      "realm": 3,
+      "teaserStage": 55,
+      "teaserRealm": 2,
+      "teaching": "T2"
+    },
+    {
+      "id": "codex_archive",
+      "domain": "mountain",
+      "kind": "stage",
+      "stage": 100,
+      "realm": 3,
+      "teaserStage": 60,
+      "teaserRealm": 2,
+      "teaching": "T0"
+    },
+    {
+      "id": "market_black_and_target",
+      "domain": "mountain",
+      "kind": "stage",
+      "stage": 113,
+      "realm": 3,
+      "teaserStage": 100,
+      "teaserRealm": 3,
+      "teaching": "T3"
+    },
+    {
+      "id": "market_night_poker",
+      "domain": "mountain",
+      "kind": "stage",
+      "stage": 115,
+      "realm": 3,
+      "teaserStage": 105,
+      "teaserRealm": 3,
+      "teaching": "T2"
+    },
+    {
+      "id": "cave_td_and_wonders",
+      "domain": "mountain",
+      "kind": "stage",
+      "stage": 128,
+      "realm": 3,
+      "teaserStage": 115,
+      "teaserRealm": 3,
+      "teaching": "T2"
+    },
+    {
+      "id": "alchemy_furnace",
+      "domain": "mountain",
+      "kind": "realm",
+      "stage": 150,
+      "realm": 4,
+      "teaserStage": 100,
+      "teaserRealm": 2,
+      "teaching": "T1"
+    },
+    {
+      "id": "arena_ladder",
+      "domain": "world",
+      "kind": "stage",
+      "stage": 150,
+      "realm": 4,
+      "teaserStage": 120,
+      "teaserRealm": 3,
+      "teaching": "T2"
+    },
+    {
+      "id": "coffer_creation",
+      "domain": "tower",
+      "kind": "stage",
+      "stage": 163,
+      "realm": 4,
+      "teaserStage": 158,
+      "teaserRealm": 4,
+      "teaching": "T0"
+    },
+    {
+      "id": "school_sects",
+      "domain": "world",
+      "kind": "stage",
+      "stage": 165,
+      "realm": 4,
+      "teaserStage": 140,
+      "teaserRealm": 3,
+      "teaching": "T2"
+    },
+    {
+      "id": "gear_affix_reforge",
+      "domain": "armory",
+      "kind": "stage",
+      "stage": 165,
+      "realm": 4,
+      "teaserStage": 150,
+      "teaserRealm": 4,
+      "teaching": "T3"
+    },
+    {
+      "id": "alchemy_fire_and_pills",
+      "domain": "mountain",
+      "kind": "stage_and_realm",
+      "stage": 163,
+      "realm": 4,
+      "teaserStage": 150,
+      "teaserRealm": 4,
+      "teaching": "T3"
+    },
+    {
+      "id": "combat_counter_spell_and_gu",
+      "domain": "tower",
+      "kind": "stage",
+      "stage": 180,
+      "realm": 4,
+      "teaserStage": 165,
+      "teaserRealm": 4,
+      "teaching": "T2"
+    },
+    {
+      "id": "rebirth_gate_first",
+      "domain": "mountain",
+      "kind": "stage_and_realm",
+      "stage": 200,
+      "realm": 4,
+      "teaserStage": 98,
+      "teaserRealm": 3,
+      "teaching": "T1"
+    },
+    {
+      "id": "gear_annals_bond",
+      "domain": "armory",
+      "kind": "stage",
+      "stage": 215,
+      "realm": 4,
+      "teaserStage": 180,
+      "teaserRealm": 4,
+      "teaching": "T3"
+    },
+    {
+      "id": "gear_form_tier3",
+      "domain": "armory",
+      "kind": "stage",
+      "stage": 228,
+      "realm": 4,
+      "teaserStage": 200,
+      "teaserRealm": 4,
+      "teaching": "T2"
+    },
+    {
+      "id": "nascent_clones",
+      "domain": "mountain",
+      "kind": "realm",
+      "stage": 250,
+      "realm": 5,
+      "teaserStage": 180,
+      "teaserRealm": 4,
+      "teaching": "T1"
+    },
+    {
+      "id": "star_constellation_deep",
+      "domain": "armory",
+      "kind": "stage",
+      "stage": 265,
+      "realm": 5,
+      "teaserStage": 230,
+      "teaserRealm": 4,
+      "teaching": "T2"
+    },
+    {
+      "id": "world_boss_2",
+      "domain": "world",
+      "kind": "stage",
+      "stage": 285,
+      "realm": 5,
+      "teaserStage": 250,
+      "teaserRealm": 5,
+      "teaching": "T2"
+    },
+    {
+      "id": "karma_realms",
+      "domain": "world",
+      "kind": "stage",
+      "stage": 335,
+      "realm": 5,
+      "teaserStage": 285,
+      "teaserRealm": 5,
+      "teaching": "T3"
+    },
+    {
+      "id": "sect_founding",
+      "domain": "mountain",
+      "kind": "realm",
+      "stage": 350,
+      "realm": 6,
+      "teaserStage": 265,
+      "teaserRealm": 5,
+      "teaching": "T1"
+    },
+    {
+      "id": "gear_thunder_inscribe",
+      "domain": "mountain",
+      "kind": "stage_and_realm",
+      "stage": 365,
+      "realm": 6,
+      "teaserStage": 300,
+      "teaserRealm": 5,
+      "teaching": "T1"
+    },
+    {
+      "id": "sect_vein_rts",
+      "domain": "world",
+      "kind": "stage_and_realm",
+      "stage": 380,
+      "realm": 6,
+      "teaserStage": 350,
+      "teaserRealm": 6,
+      "teaching": "T2"
+    },
+    {
+      "id": "sword_counter_and_mastery",
+      "domain": "tower",
+      "kind": "stage",
+      "stage": 420,
+      "realm": 7,
+      "teaserStage": 380,
+      "teaserRealm": 6,
+      "teaching": "T3"
+    },
+    {
+      "id": "pocket_cosmos_seal",
+      "domain": "mountain",
+      "kind": "realm",
+      "stage": 450,
+      "realm": 8,
+      "teaserStage": 400,
+      "teaserRealm": 7,
+      "teaching": "T1"
+    },
+    {
+      "id": "concord_laws",
+      "domain": "mountain",
+      "kind": "realm",
+      "stage": 500,
+      "realm": 9,
+      "teaserStage": 450,
+      "teaserRealm": 8,
+      "teaching": "T1"
+    },
+    {
+      "id": "dual_laws_and_wheel",
+      "domain": "mountain",
+      "kind": "stage_and_realm",
+      "stage": 520,
+      "realm": 9,
+      "teaserStage": 500,
+      "teaserRealm": 9,
+      "teaching": "T3"
+    },
+    {
+      "id": "mahayana_ascension",
+      "domain": "mountain",
+      "kind": "stage_and_realm",
+      "stage": 600,
+      "realm": 10,
+      "teaserStage": 550,
+      "teaserRealm": 9,
+      "teaching": "T1"
+    },
+    {
+      "id": "abyss_endless",
+      "domain": "tower",
+      "kind": "realm",
+      "stage": 601,
+      "realm": 11,
+      "teaserStage": 600,
+      "teaserRealm": 10,
+      "teaching": "T2"
+    }
+  ],
+  "withdrawals": [
+    {
+      "bestTowerWave": 0,
+      "realmIndex": 0,
+      "stars": 1,
+      "level": 10,
+      "guardianSlots": 0,
+      "idleEssencePerMinute": 0
+    },
+    {
+      "bestTowerWave": 10,
+      "realmIndex": 0,
+      "stars": 1,
+      "level": 10,
+      "guardianSlots": 1,
+      "idleEssencePerMinute": 0
+    },
+    {
+      "bestTowerWave": 50,
+      "realmIndex": 1,
+      "stars": 1,
+      "level": 20,
+      "guardianSlots": 1,
+      "idleEssencePerMinute": 0
+    },
+    {
+      "bestTowerWave": 50,
+      "realmIndex": 2,
+      "stars": 2,
+      "level": 40,
+      "guardianSlots": 2,
+      "idleEssencePerMinute": 0
+    },
+    {
+      "bestTowerWave": 59,
+      "realmIndex": 2,
+      "stars": 2,
+      "level": 40,
+      "guardianSlots": 2,
+      "idleEssencePerMinute": 0
+    },
+    {
+      "bestTowerWave": 60,
+      "realmIndex": 2,
+      "stars": 2,
+      "level": 40,
+      "guardianSlots": 2,
+      "idleEssencePerMinute": 0
+    },
+    {
+      "bestTowerWave": 65,
+      "realmIndex": 1,
+      "stars": 2,
+      "level": 40,
+      "guardianSlots": 1,
+      "idleEssencePerMinute": 0
+    },
+    {
+      "bestTowerWave": 65,
+      "realmIndex": 2,
+      "stars": 2,
+      "level": 40,
+      "guardianSlots": 2,
+      "idleEssencePerMinute": 0.1875
+    },
+    {
+      "bestTowerWave": 100,
+      "realmIndex": 2,
+      "stars": 3,
+      "level": 60,
+      "guardianSlots": 2,
+      "idleEssencePerMinute": 0.09
+    },
+    {
+      "bestTowerWave": 150,
+      "realmIndex": 3,
+      "stars": 3,
+      "level": 60,
+      "guardianSlots": 2,
+      "idleEssencePerMinute": 0.07058823529411765
+    },
+    {
+      "bestTowerWave": 163,
+      "realmIndex": 3,
+      "stars": 3,
+      "level": 60,
+      "guardianSlots": 2,
+      "idleEssencePerMinute": 0.07058823529411765
+    },
+    {
+      "bestTowerWave": 180,
+      "realmIndex": 3,
+      "stars": 4,
+      "level": 80,
+      "guardianSlots": 3,
+      "idleEssencePerMinute": 0.07058823529411765
+    },
+    {
+      "bestTowerWave": 200,
+      "realmIndex": 4,
+      "stars": 5,
+      "level": 100,
+      "guardianSlots": 3,
+      "idleEssencePerMinute": 0.05357142857142857
+    },
+    {
+      "bestTowerWave": 250,
+      "realmIndex": 5,
+      "stars": 5,
+      "level": 132,
+      "guardianSlots": 4,
+      "idleEssencePerMinute": 0.05357142857142857
+    },
+    {
+      "bestTowerWave": 350,
+      "realmIndex": 6,
+      "stars": 5,
+      "level": 148,
+      "guardianSlots": 4,
+      "idleEssencePerMinute": 0.05357142857142857
+    },
+    {
+      "bestTowerWave": 450,
+      "realmIndex": 8,
+      "stars": 5,
+      "level": 180,
+      "guardianSlots": 4,
+      "idleEssencePerMinute": 0.05357142857142857
+    },
+    {
+      "bestTowerWave": 500,
+      "realmIndex": 9,
+      "stars": 5,
+      "level": 190,
+      "guardianSlots": 4,
+      "idleEssencePerMinute": 0.05357142857142857
+    },
+    {
+      "bestTowerWave": 600,
+      "realmIndex": 10,
+      "stars": 5,
+      "level": 200,
+      "guardianSlots": 4,
+      "idleEssencePerMinute": 0.05357142857142857
+    },
+    {
+      "bestTowerWave": 600,
+      "realmIndex": 11,
+      "stars": 5,
+      "level": 300,
+      "guardianSlots": 4,
+      "idleEssencePerMinute": 0.05357142857142857
+    }
+  ],
+  "disclosures": [
+    {
+      "stage": 0,
+      "realm": 0,
+      "tabs": [
+        [
+          "mountain",
+          false,
+          false
+        ],
+        [
+          "world",
+          false,
+          false
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          false,
+          false
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "teaser",
+          "locked"
+        ],
+        "gear_enhance_main": [
+          "teaser",
+          "locked"
+        ],
+        "star_call_altar": [
+          "teaser",
+          "locked"
+        ],
+        "gear_form_compare": [
+          "teaser",
+          "locked"
+        ],
+        "heart_demon_ignite": [
+          "shrouded",
+          "locked"
+        ],
+        "coffer_jade": [
+          "shrouded",
+          "locked"
+        ],
+        "meridian_small_cycle": [
+          "shrouded",
+          "locked"
+        ],
+        "cave_formation": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_form_tier2": [
+          "shrouded",
+          "locked"
+        ],
+        "sword_deck_practice": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_forge_star": [
+          "shrouded",
+          "locked"
+        ],
+        "coffer_golden": [
+          "shrouded",
+          "locked"
+        ],
+        "meridian_regular_and_advisor": [
+          "shrouded",
+          "locked"
+        ],
+        "world_boss_1": [
+          "shrouded",
+          "locked"
+        ],
+        "market_bazaar": [
+          "shrouded",
+          "locked"
+        ],
+        "codex_archive": [
+          "shrouded",
+          "locked"
+        ],
+        "market_black_and_target": [
+          "shrouded",
+          "locked"
+        ],
+        "market_night_poker": [
+          "shrouded",
+          "locked"
+        ],
+        "cave_td_and_wonders": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_furnace": [
+          "shrouded",
+          "locked"
+        ],
+        "arena_ladder": [
+          "shrouded",
+          "locked"
+        ],
+        "coffer_creation": [
+          "shrouded",
+          "locked"
+        ],
+        "school_sects": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_affix_reforge": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_fire_and_pills": [
+          "shrouded",
+          "locked"
+        ],
+        "combat_counter_spell_and_gu": [
+          "shrouded",
+          "locked"
+        ],
+        "rebirth_gate_first": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_form_tier3": [
+          "shrouded",
+          "locked"
+        ],
+        "nascent_clones": [
+          "shrouded",
+          "locked"
+        ],
+        "star_constellation_deep": [
+          "shrouded",
+          "locked"
+        ],
+        "world_boss_2": [
+          "shrouded",
+          "locked"
+        ],
+        "karma_realms": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_founding": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_thunder_inscribe": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_vein_rts": [
+          "shrouded",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "shrouded",
+          "locked"
+        ],
+        "pocket_cosmos_seal": [
+          "shrouded",
+          "locked"
+        ],
+        "concord_laws": [
+          "shrouded",
+          "locked"
+        ],
+        "dual_laws_and_wheel": [
+          "shrouded",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "shrouded",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 10,
+      "realm": 0,
+      "tabs": [
+        [
+          "mountain",
+          false,
+          false
+        ],
+        [
+          "world",
+          false,
+          false
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "stage"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_form_compare": [
+          "teaser",
+          "locked"
+        ],
+        "heart_demon_ignite": [
+          "shrouded",
+          "locked"
+        ],
+        "coffer_jade": [
+          "shrouded",
+          "locked"
+        ],
+        "meridian_small_cycle": [
+          "shrouded",
+          "locked"
+        ],
+        "cave_formation": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_form_tier2": [
+          "shrouded",
+          "locked"
+        ],
+        "sword_deck_practice": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_forge_star": [
+          "shrouded",
+          "locked"
+        ],
+        "coffer_golden": [
+          "shrouded",
+          "locked"
+        ],
+        "meridian_regular_and_advisor": [
+          "shrouded",
+          "locked"
+        ],
+        "world_boss_1": [
+          "shrouded",
+          "locked"
+        ],
+        "market_bazaar": [
+          "shrouded",
+          "locked"
+        ],
+        "codex_archive": [
+          "shrouded",
+          "locked"
+        ],
+        "market_black_and_target": [
+          "shrouded",
+          "locked"
+        ],
+        "market_night_poker": [
+          "shrouded",
+          "locked"
+        ],
+        "cave_td_and_wonders": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_furnace": [
+          "shrouded",
+          "locked"
+        ],
+        "arena_ladder": [
+          "shrouded",
+          "locked"
+        ],
+        "coffer_creation": [
+          "shrouded",
+          "locked"
+        ],
+        "school_sects": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_affix_reforge": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_fire_and_pills": [
+          "shrouded",
+          "locked"
+        ],
+        "combat_counter_spell_and_gu": [
+          "shrouded",
+          "locked"
+        ],
+        "rebirth_gate_first": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_form_tier3": [
+          "shrouded",
+          "locked"
+        ],
+        "nascent_clones": [
+          "shrouded",
+          "locked"
+        ],
+        "star_constellation_deep": [
+          "shrouded",
+          "locked"
+        ],
+        "world_boss_2": [
+          "shrouded",
+          "locked"
+        ],
+        "karma_realms": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_founding": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_thunder_inscribe": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_vein_rts": [
+          "shrouded",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "shrouded",
+          "locked"
+        ],
+        "pocket_cosmos_seal": [
+          "shrouded",
+          "locked"
+        ],
+        "concord_laws": [
+          "shrouded",
+          "locked"
+        ],
+        "dual_laws_and_wheel": [
+          "shrouded",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "shrouded",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 50,
+      "realm": 1,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          false
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "teaser",
+          "locked"
+        ],
+        "gear_form_tier2": [
+          "teaser",
+          "locked"
+        ],
+        "sword_deck_practice": [
+          "teaser",
+          "locked"
+        ],
+        "gear_forge_star": [
+          "teaser",
+          "locked"
+        ],
+        "coffer_golden": [
+          "shrouded",
+          "locked"
+        ],
+        "meridian_regular_and_advisor": [
+          "shrouded",
+          "locked"
+        ],
+        "world_boss_1": [
+          "shrouded",
+          "locked"
+        ],
+        "market_bazaar": [
+          "shrouded",
+          "locked"
+        ],
+        "codex_archive": [
+          "shrouded",
+          "locked"
+        ],
+        "market_black_and_target": [
+          "shrouded",
+          "locked"
+        ],
+        "market_night_poker": [
+          "shrouded",
+          "locked"
+        ],
+        "cave_td_and_wonders": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_furnace": [
+          "shrouded",
+          "locked"
+        ],
+        "arena_ladder": [
+          "shrouded",
+          "locked"
+        ],
+        "coffer_creation": [
+          "shrouded",
+          "locked"
+        ],
+        "school_sects": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_affix_reforge": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_fire_and_pills": [
+          "shrouded",
+          "locked"
+        ],
+        "combat_counter_spell_and_gu": [
+          "shrouded",
+          "locked"
+        ],
+        "rebirth_gate_first": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_form_tier3": [
+          "shrouded",
+          "locked"
+        ],
+        "nascent_clones": [
+          "shrouded",
+          "locked"
+        ],
+        "star_constellation_deep": [
+          "shrouded",
+          "locked"
+        ],
+        "world_boss_2": [
+          "shrouded",
+          "locked"
+        ],
+        "karma_realms": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_founding": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_thunder_inscribe": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_vein_rts": [
+          "shrouded",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "shrouded",
+          "locked"
+        ],
+        "pocket_cosmos_seal": [
+          "shrouded",
+          "locked"
+        ],
+        "concord_laws": [
+          "shrouded",
+          "locked"
+        ],
+        "dual_laws_and_wheel": [
+          "shrouded",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "shrouded",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 50,
+      "realm": 2,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          true
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_form_tier2": [
+          "teaser",
+          "locked"
+        ],
+        "sword_deck_practice": [
+          "teaser",
+          "locked"
+        ],
+        "gear_forge_star": [
+          "teaser",
+          "locked"
+        ],
+        "coffer_golden": [
+          "teaser",
+          "locked"
+        ],
+        "meridian_regular_and_advisor": [
+          "teaser",
+          "locked"
+        ],
+        "world_boss_1": [
+          "teaser",
+          "locked"
+        ],
+        "market_bazaar": [
+          "teaser",
+          "locked"
+        ],
+        "codex_archive": [
+          "teaser",
+          "locked"
+        ],
+        "market_black_and_target": [
+          "shrouded",
+          "locked"
+        ],
+        "market_night_poker": [
+          "shrouded",
+          "locked"
+        ],
+        "cave_td_and_wonders": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_furnace": [
+          "teaser",
+          "locked"
+        ],
+        "arena_ladder": [
+          "shrouded",
+          "locked"
+        ],
+        "coffer_creation": [
+          "shrouded",
+          "locked"
+        ],
+        "school_sects": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_affix_reforge": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_fire_and_pills": [
+          "shrouded",
+          "locked"
+        ],
+        "combat_counter_spell_and_gu": [
+          "shrouded",
+          "locked"
+        ],
+        "rebirth_gate_first": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_form_tier3": [
+          "shrouded",
+          "locked"
+        ],
+        "nascent_clones": [
+          "shrouded",
+          "locked"
+        ],
+        "star_constellation_deep": [
+          "shrouded",
+          "locked"
+        ],
+        "world_boss_2": [
+          "shrouded",
+          "locked"
+        ],
+        "karma_realms": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_founding": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_thunder_inscribe": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_vein_rts": [
+          "shrouded",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "shrouded",
+          "locked"
+        ],
+        "pocket_cosmos_seal": [
+          "shrouded",
+          "locked"
+        ],
+        "concord_laws": [
+          "shrouded",
+          "locked"
+        ],
+        "dual_laws_and_wheel": [
+          "shrouded",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "shrouded",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 59,
+      "realm": 2,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          true
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_form_tier2": [
+          "teaser",
+          "locked"
+        ],
+        "sword_deck_practice": [
+          "teaser",
+          "locked"
+        ],
+        "gear_forge_star": [
+          "teaser",
+          "locked"
+        ],
+        "coffer_golden": [
+          "teaser",
+          "locked"
+        ],
+        "meridian_regular_and_advisor": [
+          "teaser",
+          "locked"
+        ],
+        "world_boss_1": [
+          "teaser",
+          "locked"
+        ],
+        "market_bazaar": [
+          "teaser",
+          "locked"
+        ],
+        "codex_archive": [
+          "teaser",
+          "locked"
+        ],
+        "market_black_and_target": [
+          "shrouded",
+          "locked"
+        ],
+        "market_night_poker": [
+          "shrouded",
+          "locked"
+        ],
+        "cave_td_and_wonders": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_furnace": [
+          "teaser",
+          "locked"
+        ],
+        "arena_ladder": [
+          "shrouded",
+          "locked"
+        ],
+        "coffer_creation": [
+          "shrouded",
+          "locked"
+        ],
+        "school_sects": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_affix_reforge": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_fire_and_pills": [
+          "shrouded",
+          "locked"
+        ],
+        "combat_counter_spell_and_gu": [
+          "shrouded",
+          "locked"
+        ],
+        "rebirth_gate_first": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_form_tier3": [
+          "shrouded",
+          "locked"
+        ],
+        "nascent_clones": [
+          "shrouded",
+          "locked"
+        ],
+        "star_constellation_deep": [
+          "shrouded",
+          "locked"
+        ],
+        "world_boss_2": [
+          "shrouded",
+          "locked"
+        ],
+        "karma_realms": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_founding": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_thunder_inscribe": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_vein_rts": [
+          "shrouded",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "shrouded",
+          "locked"
+        ],
+        "pocket_cosmos_seal": [
+          "shrouded",
+          "locked"
+        ],
+        "concord_laws": [
+          "shrouded",
+          "locked"
+        ],
+        "dual_laws_and_wheel": [
+          "shrouded",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "shrouded",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 60,
+      "realm": 2,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          true
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_form_tier2": [
+          "teaser",
+          "locked"
+        ],
+        "sword_deck_practice": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_forge_star": [
+          "teaser",
+          "locked"
+        ],
+        "coffer_golden": [
+          "teaser",
+          "locked"
+        ],
+        "meridian_regular_and_advisor": [
+          "teaser",
+          "locked"
+        ],
+        "world_boss_1": [
+          "teaser",
+          "locked"
+        ],
+        "market_bazaar": [
+          "teaser",
+          "locked"
+        ],
+        "codex_archive": [
+          "teaser",
+          "locked"
+        ],
+        "market_black_and_target": [
+          "shrouded",
+          "locked"
+        ],
+        "market_night_poker": [
+          "shrouded",
+          "locked"
+        ],
+        "cave_td_and_wonders": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_furnace": [
+          "teaser",
+          "locked"
+        ],
+        "arena_ladder": [
+          "shrouded",
+          "locked"
+        ],
+        "coffer_creation": [
+          "shrouded",
+          "locked"
+        ],
+        "school_sects": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_affix_reforge": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_fire_and_pills": [
+          "shrouded",
+          "locked"
+        ],
+        "combat_counter_spell_and_gu": [
+          "shrouded",
+          "locked"
+        ],
+        "rebirth_gate_first": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_form_tier3": [
+          "shrouded",
+          "locked"
+        ],
+        "nascent_clones": [
+          "shrouded",
+          "locked"
+        ],
+        "star_constellation_deep": [
+          "shrouded",
+          "locked"
+        ],
+        "world_boss_2": [
+          "shrouded",
+          "locked"
+        ],
+        "karma_realms": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_founding": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_thunder_inscribe": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_vein_rts": [
+          "shrouded",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "shrouded",
+          "locked"
+        ],
+        "pocket_cosmos_seal": [
+          "shrouded",
+          "locked"
+        ],
+        "concord_laws": [
+          "shrouded",
+          "locked"
+        ],
+        "dual_laws_and_wheel": [
+          "shrouded",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "shrouded",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 65,
+      "realm": 1,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          true
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "teaser",
+          "locked"
+        ],
+        "gear_form_tier2": [
+          "unlocked",
+          "stage"
+        ],
+        "sword_deck_practice": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_forge_star": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_golden": [
+          "shrouded",
+          "locked"
+        ],
+        "meridian_regular_and_advisor": [
+          "teaser",
+          "locked"
+        ],
+        "world_boss_1": [
+          "teaser",
+          "locked"
+        ],
+        "market_bazaar": [
+          "teaser",
+          "locked"
+        ],
+        "codex_archive": [
+          "teaser",
+          "locked"
+        ],
+        "market_black_and_target": [
+          "shrouded",
+          "locked"
+        ],
+        "market_night_poker": [
+          "shrouded",
+          "locked"
+        ],
+        "cave_td_and_wonders": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_furnace": [
+          "shrouded",
+          "locked"
+        ],
+        "arena_ladder": [
+          "shrouded",
+          "locked"
+        ],
+        "coffer_creation": [
+          "shrouded",
+          "locked"
+        ],
+        "school_sects": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_affix_reforge": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_fire_and_pills": [
+          "shrouded",
+          "locked"
+        ],
+        "combat_counter_spell_and_gu": [
+          "shrouded",
+          "locked"
+        ],
+        "rebirth_gate_first": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_form_tier3": [
+          "shrouded",
+          "locked"
+        ],
+        "nascent_clones": [
+          "shrouded",
+          "locked"
+        ],
+        "star_constellation_deep": [
+          "shrouded",
+          "locked"
+        ],
+        "world_boss_2": [
+          "shrouded",
+          "locked"
+        ],
+        "karma_realms": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_founding": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_thunder_inscribe": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_vein_rts": [
+          "shrouded",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "shrouded",
+          "locked"
+        ],
+        "pocket_cosmos_seal": [
+          "shrouded",
+          "locked"
+        ],
+        "concord_laws": [
+          "shrouded",
+          "locked"
+        ],
+        "dual_laws_and_wheel": [
+          "shrouded",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "shrouded",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 65,
+      "realm": 2,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          true
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_form_tier2": [
+          "unlocked",
+          "stage"
+        ],
+        "sword_deck_practice": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_forge_star": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_golden": [
+          "teaser",
+          "locked"
+        ],
+        "meridian_regular_and_advisor": [
+          "teaser",
+          "locked"
+        ],
+        "world_boss_1": [
+          "teaser",
+          "locked"
+        ],
+        "market_bazaar": [
+          "teaser",
+          "locked"
+        ],
+        "codex_archive": [
+          "teaser",
+          "locked"
+        ],
+        "market_black_and_target": [
+          "shrouded",
+          "locked"
+        ],
+        "market_night_poker": [
+          "shrouded",
+          "locked"
+        ],
+        "cave_td_and_wonders": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_furnace": [
+          "teaser",
+          "locked"
+        ],
+        "arena_ladder": [
+          "shrouded",
+          "locked"
+        ],
+        "coffer_creation": [
+          "shrouded",
+          "locked"
+        ],
+        "school_sects": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_affix_reforge": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_fire_and_pills": [
+          "shrouded",
+          "locked"
+        ],
+        "combat_counter_spell_and_gu": [
+          "shrouded",
+          "locked"
+        ],
+        "rebirth_gate_first": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_form_tier3": [
+          "shrouded",
+          "locked"
+        ],
+        "nascent_clones": [
+          "shrouded",
+          "locked"
+        ],
+        "star_constellation_deep": [
+          "shrouded",
+          "locked"
+        ],
+        "world_boss_2": [
+          "shrouded",
+          "locked"
+        ],
+        "karma_realms": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_founding": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_thunder_inscribe": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_vein_rts": [
+          "shrouded",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "shrouded",
+          "locked"
+        ],
+        "pocket_cosmos_seal": [
+          "shrouded",
+          "locked"
+        ],
+        "concord_laws": [
+          "shrouded",
+          "locked"
+        ],
+        "dual_laws_and_wheel": [
+          "shrouded",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "shrouded",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 100,
+      "realm": 2,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          true
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_form_tier2": [
+          "unlocked",
+          "stage"
+        ],
+        "sword_deck_practice": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_forge_star": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_golden": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_regular_and_advisor": [
+          "unlocked",
+          "stage"
+        ],
+        "world_boss_1": [
+          "unlocked",
+          "stage"
+        ],
+        "market_bazaar": [
+          "unlocked",
+          "stage"
+        ],
+        "codex_archive": [
+          "unlocked",
+          "stage"
+        ],
+        "market_black_and_target": [
+          "teaser",
+          "locked"
+        ],
+        "market_night_poker": [
+          "shrouded",
+          "locked"
+        ],
+        "cave_td_and_wonders": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_furnace": [
+          "teaser",
+          "locked"
+        ],
+        "arena_ladder": [
+          "shrouded",
+          "locked"
+        ],
+        "coffer_creation": [
+          "shrouded",
+          "locked"
+        ],
+        "school_sects": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_affix_reforge": [
+          "shrouded",
+          "locked"
+        ],
+        "alchemy_fire_and_pills": [
+          "shrouded",
+          "locked"
+        ],
+        "combat_counter_spell_and_gu": [
+          "shrouded",
+          "locked"
+        ],
+        "rebirth_gate_first": [
+          "teaser",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_form_tier3": [
+          "shrouded",
+          "locked"
+        ],
+        "nascent_clones": [
+          "shrouded",
+          "locked"
+        ],
+        "star_constellation_deep": [
+          "shrouded",
+          "locked"
+        ],
+        "world_boss_2": [
+          "shrouded",
+          "locked"
+        ],
+        "karma_realms": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_founding": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_thunder_inscribe": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_vein_rts": [
+          "shrouded",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "shrouded",
+          "locked"
+        ],
+        "pocket_cosmos_seal": [
+          "shrouded",
+          "locked"
+        ],
+        "concord_laws": [
+          "shrouded",
+          "locked"
+        ],
+        "dual_laws_and_wheel": [
+          "shrouded",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "shrouded",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 150,
+      "realm": 3,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          true
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_form_tier2": [
+          "unlocked",
+          "stage"
+        ],
+        "sword_deck_practice": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_forge_star": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_golden": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_regular_and_advisor": [
+          "unlocked",
+          "stage"
+        ],
+        "world_boss_1": [
+          "unlocked",
+          "stage"
+        ],
+        "market_bazaar": [
+          "unlocked",
+          "stage"
+        ],
+        "codex_archive": [
+          "unlocked",
+          "stage"
+        ],
+        "market_black_and_target": [
+          "unlocked",
+          "stage"
+        ],
+        "market_night_poker": [
+          "unlocked",
+          "stage"
+        ],
+        "cave_td_and_wonders": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_furnace": [
+          "teaser",
+          "locked"
+        ],
+        "arena_ladder": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_creation": [
+          "shrouded",
+          "locked"
+        ],
+        "school_sects": [
+          "teaser",
+          "locked"
+        ],
+        "gear_affix_reforge": [
+          "teaser",
+          "locked"
+        ],
+        "alchemy_fire_and_pills": [
+          "teaser",
+          "locked"
+        ],
+        "combat_counter_spell_and_gu": [
+          "shrouded",
+          "locked"
+        ],
+        "rebirth_gate_first": [
+          "teaser",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_form_tier3": [
+          "shrouded",
+          "locked"
+        ],
+        "nascent_clones": [
+          "shrouded",
+          "locked"
+        ],
+        "star_constellation_deep": [
+          "shrouded",
+          "locked"
+        ],
+        "world_boss_2": [
+          "shrouded",
+          "locked"
+        ],
+        "karma_realms": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_founding": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_thunder_inscribe": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_vein_rts": [
+          "shrouded",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "shrouded",
+          "locked"
+        ],
+        "pocket_cosmos_seal": [
+          "shrouded",
+          "locked"
+        ],
+        "concord_laws": [
+          "shrouded",
+          "locked"
+        ],
+        "dual_laws_and_wheel": [
+          "shrouded",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "shrouded",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 163,
+      "realm": 3,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          true
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_form_tier2": [
+          "unlocked",
+          "stage"
+        ],
+        "sword_deck_practice": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_forge_star": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_golden": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_regular_and_advisor": [
+          "unlocked",
+          "stage"
+        ],
+        "world_boss_1": [
+          "unlocked",
+          "stage"
+        ],
+        "market_bazaar": [
+          "unlocked",
+          "stage"
+        ],
+        "codex_archive": [
+          "unlocked",
+          "stage"
+        ],
+        "market_black_and_target": [
+          "unlocked",
+          "stage"
+        ],
+        "market_night_poker": [
+          "unlocked",
+          "stage"
+        ],
+        "cave_td_and_wonders": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_furnace": [
+          "teaser",
+          "locked"
+        ],
+        "arena_ladder": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_creation": [
+          "unlocked",
+          "stage"
+        ],
+        "school_sects": [
+          "teaser",
+          "locked"
+        ],
+        "gear_affix_reforge": [
+          "teaser",
+          "locked"
+        ],
+        "alchemy_fire_and_pills": [
+          "teaser",
+          "locked"
+        ],
+        "combat_counter_spell_and_gu": [
+          "shrouded",
+          "locked"
+        ],
+        "rebirth_gate_first": [
+          "teaser",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_form_tier3": [
+          "shrouded",
+          "locked"
+        ],
+        "nascent_clones": [
+          "shrouded",
+          "locked"
+        ],
+        "star_constellation_deep": [
+          "shrouded",
+          "locked"
+        ],
+        "world_boss_2": [
+          "shrouded",
+          "locked"
+        ],
+        "karma_realms": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_founding": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_thunder_inscribe": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_vein_rts": [
+          "shrouded",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "shrouded",
+          "locked"
+        ],
+        "pocket_cosmos_seal": [
+          "shrouded",
+          "locked"
+        ],
+        "concord_laws": [
+          "shrouded",
+          "locked"
+        ],
+        "dual_laws_and_wheel": [
+          "shrouded",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "shrouded",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 180,
+      "realm": 3,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          true
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_form_tier2": [
+          "unlocked",
+          "stage"
+        ],
+        "sword_deck_practice": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_forge_star": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_golden": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_regular_and_advisor": [
+          "unlocked",
+          "stage"
+        ],
+        "world_boss_1": [
+          "unlocked",
+          "stage"
+        ],
+        "market_bazaar": [
+          "unlocked",
+          "stage"
+        ],
+        "codex_archive": [
+          "unlocked",
+          "stage"
+        ],
+        "market_black_and_target": [
+          "unlocked",
+          "stage"
+        ],
+        "market_night_poker": [
+          "unlocked",
+          "stage"
+        ],
+        "cave_td_and_wonders": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_furnace": [
+          "teaser",
+          "locked"
+        ],
+        "arena_ladder": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_creation": [
+          "unlocked",
+          "stage"
+        ],
+        "school_sects": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_affix_reforge": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_fire_and_pills": [
+          "teaser",
+          "locked"
+        ],
+        "combat_counter_spell_and_gu": [
+          "unlocked",
+          "stage"
+        ],
+        "rebirth_gate_first": [
+          "teaser",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "teaser",
+          "locked"
+        ],
+        "gear_form_tier3": [
+          "shrouded",
+          "locked"
+        ],
+        "nascent_clones": [
+          "teaser",
+          "locked"
+        ],
+        "star_constellation_deep": [
+          "shrouded",
+          "locked"
+        ],
+        "world_boss_2": [
+          "shrouded",
+          "locked"
+        ],
+        "karma_realms": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_founding": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_thunder_inscribe": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_vein_rts": [
+          "shrouded",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "shrouded",
+          "locked"
+        ],
+        "pocket_cosmos_seal": [
+          "shrouded",
+          "locked"
+        ],
+        "concord_laws": [
+          "shrouded",
+          "locked"
+        ],
+        "dual_laws_and_wheel": [
+          "shrouded",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "shrouded",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 200,
+      "realm": 4,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          true
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_form_tier2": [
+          "unlocked",
+          "stage"
+        ],
+        "sword_deck_practice": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_forge_star": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_golden": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_regular_and_advisor": [
+          "unlocked",
+          "stage"
+        ],
+        "world_boss_1": [
+          "unlocked",
+          "stage"
+        ],
+        "market_bazaar": [
+          "unlocked",
+          "stage"
+        ],
+        "codex_archive": [
+          "unlocked",
+          "stage"
+        ],
+        "market_black_and_target": [
+          "unlocked",
+          "stage"
+        ],
+        "market_night_poker": [
+          "unlocked",
+          "stage"
+        ],
+        "cave_td_and_wonders": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_furnace": [
+          "unlocked",
+          "realm"
+        ],
+        "arena_ladder": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_creation": [
+          "unlocked",
+          "stage"
+        ],
+        "school_sects": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_affix_reforge": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_fire_and_pills": [
+          "unlocked",
+          "both"
+        ],
+        "combat_counter_spell_and_gu": [
+          "unlocked",
+          "stage"
+        ],
+        "rebirth_gate_first": [
+          "teaser",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "teaser",
+          "locked"
+        ],
+        "gear_form_tier3": [
+          "teaser",
+          "locked"
+        ],
+        "nascent_clones": [
+          "teaser",
+          "locked"
+        ],
+        "star_constellation_deep": [
+          "teaser",
+          "locked"
+        ],
+        "world_boss_2": [
+          "shrouded",
+          "locked"
+        ],
+        "karma_realms": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_founding": [
+          "shrouded",
+          "locked"
+        ],
+        "gear_thunder_inscribe": [
+          "shrouded",
+          "locked"
+        ],
+        "sect_vein_rts": [
+          "shrouded",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "shrouded",
+          "locked"
+        ],
+        "pocket_cosmos_seal": [
+          "shrouded",
+          "locked"
+        ],
+        "concord_laws": [
+          "shrouded",
+          "locked"
+        ],
+        "dual_laws_and_wheel": [
+          "shrouded",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "shrouded",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 250,
+      "realm": 5,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          true
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_form_tier2": [
+          "unlocked",
+          "stage"
+        ],
+        "sword_deck_practice": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_forge_star": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_golden": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_regular_and_advisor": [
+          "unlocked",
+          "stage"
+        ],
+        "world_boss_1": [
+          "unlocked",
+          "stage"
+        ],
+        "market_bazaar": [
+          "unlocked",
+          "stage"
+        ],
+        "codex_archive": [
+          "unlocked",
+          "stage"
+        ],
+        "market_black_and_target": [
+          "unlocked",
+          "stage"
+        ],
+        "market_night_poker": [
+          "unlocked",
+          "stage"
+        ],
+        "cave_td_and_wonders": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_furnace": [
+          "unlocked",
+          "realm"
+        ],
+        "arena_ladder": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_creation": [
+          "unlocked",
+          "stage"
+        ],
+        "school_sects": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_affix_reforge": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_fire_and_pills": [
+          "unlocked",
+          "both"
+        ],
+        "combat_counter_spell_and_gu": [
+          "unlocked",
+          "stage"
+        ],
+        "rebirth_gate_first": [
+          "teaser",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_form_tier3": [
+          "unlocked",
+          "stage"
+        ],
+        "nascent_clones": [
+          "unlocked",
+          "realm"
+        ],
+        "star_constellation_deep": [
+          "teaser",
+          "locked"
+        ],
+        "world_boss_2": [
+          "teaser",
+          "locked"
+        ],
+        "karma_realms": [
+          "teaser",
+          "locked"
+        ],
+        "sect_founding": [
+          "teaser",
+          "locked"
+        ],
+        "gear_thunder_inscribe": [
+          "teaser",
+          "locked"
+        ],
+        "sect_vein_rts": [
+          "shrouded",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "shrouded",
+          "locked"
+        ],
+        "pocket_cosmos_seal": [
+          "shrouded",
+          "locked"
+        ],
+        "concord_laws": [
+          "shrouded",
+          "locked"
+        ],
+        "dual_laws_and_wheel": [
+          "shrouded",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "shrouded",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 350,
+      "realm": 6,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          true
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_form_tier2": [
+          "unlocked",
+          "stage"
+        ],
+        "sword_deck_practice": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_forge_star": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_golden": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_regular_and_advisor": [
+          "unlocked",
+          "stage"
+        ],
+        "world_boss_1": [
+          "unlocked",
+          "stage"
+        ],
+        "market_bazaar": [
+          "unlocked",
+          "stage"
+        ],
+        "codex_archive": [
+          "unlocked",
+          "stage"
+        ],
+        "market_black_and_target": [
+          "unlocked",
+          "stage"
+        ],
+        "market_night_poker": [
+          "unlocked",
+          "stage"
+        ],
+        "cave_td_and_wonders": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_furnace": [
+          "unlocked",
+          "realm"
+        ],
+        "arena_ladder": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_creation": [
+          "unlocked",
+          "stage"
+        ],
+        "school_sects": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_affix_reforge": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_fire_and_pills": [
+          "unlocked",
+          "both"
+        ],
+        "combat_counter_spell_and_gu": [
+          "unlocked",
+          "stage"
+        ],
+        "rebirth_gate_first": [
+          "teaser",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_form_tier3": [
+          "unlocked",
+          "stage"
+        ],
+        "nascent_clones": [
+          "unlocked",
+          "realm"
+        ],
+        "star_constellation_deep": [
+          "unlocked",
+          "stage"
+        ],
+        "world_boss_2": [
+          "unlocked",
+          "stage"
+        ],
+        "karma_realms": [
+          "unlocked",
+          "stage"
+        ],
+        "sect_founding": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_thunder_inscribe": [
+          "teaser",
+          "locked"
+        ],
+        "sect_vein_rts": [
+          "teaser",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "teaser",
+          "locked"
+        ],
+        "pocket_cosmos_seal": [
+          "shrouded",
+          "locked"
+        ],
+        "concord_laws": [
+          "shrouded",
+          "locked"
+        ],
+        "dual_laws_and_wheel": [
+          "shrouded",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "shrouded",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 450,
+      "realm": 8,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          true
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_form_tier2": [
+          "unlocked",
+          "stage"
+        ],
+        "sword_deck_practice": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_forge_star": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_golden": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_regular_and_advisor": [
+          "unlocked",
+          "stage"
+        ],
+        "world_boss_1": [
+          "unlocked",
+          "stage"
+        ],
+        "market_bazaar": [
+          "unlocked",
+          "stage"
+        ],
+        "codex_archive": [
+          "unlocked",
+          "stage"
+        ],
+        "market_black_and_target": [
+          "unlocked",
+          "stage"
+        ],
+        "market_night_poker": [
+          "unlocked",
+          "stage"
+        ],
+        "cave_td_and_wonders": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_furnace": [
+          "unlocked",
+          "realm"
+        ],
+        "arena_ladder": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_creation": [
+          "unlocked",
+          "stage"
+        ],
+        "school_sects": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_affix_reforge": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_fire_and_pills": [
+          "unlocked",
+          "both"
+        ],
+        "combat_counter_spell_and_gu": [
+          "unlocked",
+          "stage"
+        ],
+        "rebirth_gate_first": [
+          "teaser",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_form_tier3": [
+          "unlocked",
+          "stage"
+        ],
+        "nascent_clones": [
+          "unlocked",
+          "realm"
+        ],
+        "star_constellation_deep": [
+          "unlocked",
+          "stage"
+        ],
+        "world_boss_2": [
+          "unlocked",
+          "stage"
+        ],
+        "karma_realms": [
+          "unlocked",
+          "stage"
+        ],
+        "sect_founding": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_thunder_inscribe": [
+          "unlocked",
+          "both"
+        ],
+        "sect_vein_rts": [
+          "teaser",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "unlocked",
+          "stage"
+        ],
+        "pocket_cosmos_seal": [
+          "unlocked",
+          "realm"
+        ],
+        "concord_laws": [
+          "teaser",
+          "locked"
+        ],
+        "dual_laws_and_wheel": [
+          "shrouded",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "shrouded",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 500,
+      "realm": 9,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          true
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_form_tier2": [
+          "unlocked",
+          "stage"
+        ],
+        "sword_deck_practice": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_forge_star": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_golden": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_regular_and_advisor": [
+          "unlocked",
+          "stage"
+        ],
+        "world_boss_1": [
+          "unlocked",
+          "stage"
+        ],
+        "market_bazaar": [
+          "unlocked",
+          "stage"
+        ],
+        "codex_archive": [
+          "unlocked",
+          "stage"
+        ],
+        "market_black_and_target": [
+          "unlocked",
+          "stage"
+        ],
+        "market_night_poker": [
+          "unlocked",
+          "stage"
+        ],
+        "cave_td_and_wonders": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_furnace": [
+          "unlocked",
+          "realm"
+        ],
+        "arena_ladder": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_creation": [
+          "unlocked",
+          "stage"
+        ],
+        "school_sects": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_affix_reforge": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_fire_and_pills": [
+          "unlocked",
+          "both"
+        ],
+        "combat_counter_spell_and_gu": [
+          "unlocked",
+          "stage"
+        ],
+        "rebirth_gate_first": [
+          "teaser",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_form_tier3": [
+          "unlocked",
+          "stage"
+        ],
+        "nascent_clones": [
+          "unlocked",
+          "realm"
+        ],
+        "star_constellation_deep": [
+          "unlocked",
+          "stage"
+        ],
+        "world_boss_2": [
+          "unlocked",
+          "stage"
+        ],
+        "karma_realms": [
+          "unlocked",
+          "stage"
+        ],
+        "sect_founding": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_thunder_inscribe": [
+          "unlocked",
+          "both"
+        ],
+        "sect_vein_rts": [
+          "teaser",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "unlocked",
+          "stage"
+        ],
+        "pocket_cosmos_seal": [
+          "unlocked",
+          "realm"
+        ],
+        "concord_laws": [
+          "unlocked",
+          "realm"
+        ],
+        "dual_laws_and_wheel": [
+          "teaser",
+          "locked"
+        ],
+        "mahayana_ascension": [
+          "teaser",
+          "locked"
+        ],
+        "abyss_endless": [
+          "shrouded",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 600,
+      "realm": 10,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          true
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_form_tier2": [
+          "unlocked",
+          "stage"
+        ],
+        "sword_deck_practice": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_forge_star": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_golden": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_regular_and_advisor": [
+          "unlocked",
+          "stage"
+        ],
+        "world_boss_1": [
+          "unlocked",
+          "stage"
+        ],
+        "market_bazaar": [
+          "unlocked",
+          "stage"
+        ],
+        "codex_archive": [
+          "unlocked",
+          "stage"
+        ],
+        "market_black_and_target": [
+          "unlocked",
+          "stage"
+        ],
+        "market_night_poker": [
+          "unlocked",
+          "stage"
+        ],
+        "cave_td_and_wonders": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_furnace": [
+          "unlocked",
+          "realm"
+        ],
+        "arena_ladder": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_creation": [
+          "unlocked",
+          "stage"
+        ],
+        "school_sects": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_affix_reforge": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_fire_and_pills": [
+          "unlocked",
+          "both"
+        ],
+        "combat_counter_spell_and_gu": [
+          "unlocked",
+          "stage"
+        ],
+        "rebirth_gate_first": [
+          "teaser",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_form_tier3": [
+          "unlocked",
+          "stage"
+        ],
+        "nascent_clones": [
+          "unlocked",
+          "realm"
+        ],
+        "star_constellation_deep": [
+          "unlocked",
+          "stage"
+        ],
+        "world_boss_2": [
+          "unlocked",
+          "stage"
+        ],
+        "karma_realms": [
+          "unlocked",
+          "stage"
+        ],
+        "sect_founding": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_thunder_inscribe": [
+          "unlocked",
+          "both"
+        ],
+        "sect_vein_rts": [
+          "teaser",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "unlocked",
+          "stage"
+        ],
+        "pocket_cosmos_seal": [
+          "unlocked",
+          "realm"
+        ],
+        "concord_laws": [
+          "unlocked",
+          "realm"
+        ],
+        "dual_laws_and_wheel": [
+          "unlocked",
+          "both"
+        ],
+        "mahayana_ascension": [
+          "unlocked",
+          "both"
+        ],
+        "abyss_endless": [
+          "teaser",
+          "locked"
+        ]
+      }
+    },
+    {
+      "stage": 600,
+      "realm": 11,
+      "tabs": [
+        [
+          "mountain",
+          true,
+          true
+        ],
+        [
+          "world",
+          true,
+          true
+        ],
+        [
+          "tower",
+          true,
+          true
+        ],
+        [
+          "cultivation",
+          true,
+          true
+        ],
+        [
+          "armory",
+          true,
+          true
+        ]
+      ],
+      "nodes": {
+        "core_tower_cultivation": [
+          "unlocked",
+          "stage"
+        ],
+        "tower_auto_push": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_enhance_main": [
+          "unlocked",
+          "both"
+        ],
+        "star_call_altar": [
+          "unlocked",
+          "both"
+        ],
+        "gear_form_compare": [
+          "unlocked",
+          "stage"
+        ],
+        "heart_demon_ignite": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_jade": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_small_cycle": [
+          "unlocked",
+          "both"
+        ],
+        "cave_formation": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_form_tier2": [
+          "unlocked",
+          "stage"
+        ],
+        "sword_deck_practice": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_forge_star": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_golden": [
+          "unlocked",
+          "stage"
+        ],
+        "meridian_regular_and_advisor": [
+          "unlocked",
+          "stage"
+        ],
+        "world_boss_1": [
+          "unlocked",
+          "stage"
+        ],
+        "market_bazaar": [
+          "unlocked",
+          "stage"
+        ],
+        "codex_archive": [
+          "unlocked",
+          "stage"
+        ],
+        "market_black_and_target": [
+          "unlocked",
+          "stage"
+        ],
+        "market_night_poker": [
+          "unlocked",
+          "stage"
+        ],
+        "cave_td_and_wonders": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_furnace": [
+          "unlocked",
+          "realm"
+        ],
+        "arena_ladder": [
+          "unlocked",
+          "stage"
+        ],
+        "coffer_creation": [
+          "unlocked",
+          "stage"
+        ],
+        "school_sects": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_affix_reforge": [
+          "unlocked",
+          "stage"
+        ],
+        "alchemy_fire_and_pills": [
+          "unlocked",
+          "both"
+        ],
+        "combat_counter_spell_and_gu": [
+          "unlocked",
+          "stage"
+        ],
+        "rebirth_gate_first": [
+          "teaser",
+          "locked"
+        ],
+        "gear_annals_bond": [
+          "unlocked",
+          "stage"
+        ],
+        "gear_form_tier3": [
+          "unlocked",
+          "stage"
+        ],
+        "nascent_clones": [
+          "unlocked",
+          "realm"
+        ],
+        "star_constellation_deep": [
+          "unlocked",
+          "stage"
+        ],
+        "world_boss_2": [
+          "unlocked",
+          "stage"
+        ],
+        "karma_realms": [
+          "unlocked",
+          "stage"
+        ],
+        "sect_founding": [
+          "unlocked",
+          "realm"
+        ],
+        "gear_thunder_inscribe": [
+          "unlocked",
+          "both"
+        ],
+        "sect_vein_rts": [
+          "teaser",
+          "locked"
+        ],
+        "sword_counter_and_mastery": [
+          "unlocked",
+          "stage"
+        ],
+        "pocket_cosmos_seal": [
+          "unlocked",
+          "realm"
+        ],
+        "concord_laws": [
+          "unlocked",
+          "realm"
+        ],
+        "dual_laws_and_wheel": [
+          "unlocked",
+          "both"
+        ],
+        "mahayana_ascension": [
+          "unlocked",
+          "both"
+        ],
+        "abyss_endless": [
+          "unlocked",
+          "realm"
+        ]
+      }
+    }
+  ],
+  "migration": {
+    "fromLegacyStage": 5,
+    "to": 50,
+    "floorCap": 50,
+    "genuineHistory": "legacy",
+    "freshAtSamePoint": "locked"
+  },
+  "majors": [
+    0,
+    0,
+    1,
+    1,
+    2,
+    3,
+    4,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "enemyRealms": [
+    {
+      "domain": 1,
+      "enemyRealmIndex": 1,
+      "enemyMajorTier": 0,
+      "enemyRealmLabel": "炼气境"
+    },
+    {
+      "domain": 2,
+      "enemyRealmIndex": 2,
+      "enemyMajorTier": 1,
+      "enemyRealmLabel": "筑基境"
+    },
+    {
+      "domain": 3,
+      "enemyRealmIndex": 3,
+      "enemyMajorTier": 1,
+      "enemyRealmLabel": "筑基圆满"
+    },
+    {
+      "domain": 4,
+      "enemyRealmIndex": 4,
+      "enemyMajorTier": 2,
+      "enemyRealmLabel": "金丹境"
+    },
+    {
+      "domain": 5,
+      "enemyRealmIndex": 4,
+      "enemyMajorTier": 2,
+      "enemyRealmLabel": "金丹后期"
+    },
+    {
+      "domain": 6,
+      "enemyRealmIndex": 5,
+      "enemyMajorTier": 3,
+      "enemyRealmLabel": "元婴境"
+    },
+    {
+      "domain": 7,
+      "enemyRealmIndex": 5,
+      "enemyMajorTier": 3,
+      "enemyRealmLabel": "元婴后期"
+    },
+    {
+      "domain": 8,
+      "enemyRealmIndex": 6,
+      "enemyMajorTier": 4,
+      "enemyRealmLabel": "化神境"
+    },
+    {
+      "domain": 9,
+      "enemyRealmIndex": 7,
+      "enemyMajorTier": 4,
+      "enemyRealmLabel": "化神圆满"
+    },
+    {
+      "domain": 10,
+      "enemyRealmIndex": 8,
+      "enemyMajorTier": 5,
+      "enemyRealmLabel": "炼虚境"
+    },
+    {
+      "domain": 11,
+      "enemyRealmIndex": 9,
+      "enemyMajorTier": 6,
+      "enemyRealmLabel": "合体境"
+    },
+    {
+      "domain": 12,
+      "enemyRealmIndex": 10,
+      "enemyMajorTier": 7,
+      "enemyRealmLabel": "大乘境"
+    }
+  ],
+  "pressureTuning": {
+    "dominance": {
+      "damageDealtMult": 1.15,
+      "damageTakenMult": 0.88,
+      "label": "境界威压",
+      "tone": "jade"
+    },
+    "even": {
+      "damageDealtMult": 1,
+      "damageTakenMult": 1,
+      "label": "同境争锋",
+      "tone": "neutral"
+    },
+    "cross_one": {
+      "damageDealtMult": 0.74,
+      "damageTakenMult": 1.18,
+      "label": "越境道压",
+      "tone": "amber"
+    },
+    "cross_two_plus": {
+      "damageDealtMult": 0.36,
+      "damageTakenMult": 1.85,
+      "label": "重重道压",
+      "tone": "crimson"
+    }
+  },
+  "pressureGrid": [
+    {
+      "realm": 0,
+      "stageEndpoints": [
+        {
+          "stage": 50,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 100,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        },
+        {
+          "stage": 150,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        },
+        {
+          "stage": 200,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 2
+        },
+        {
+          "stage": 250,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 2
+        },
+        {
+          "stage": 300,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 3
+        },
+        {
+          "stage": 350,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 3
+        },
+        {
+          "stage": 400,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 4
+        },
+        {
+          "stage": 450,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 4
+        },
+        {
+          "stage": 500,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 5
+        },
+        {
+          "stage": 550,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 6
+        },
+        {
+          "stage": 600,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 7
+        },
+        {
+          "stage": 601,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 8
+        }
+      ]
+    },
+    {
+      "realm": 1,
+      "stageEndpoints": [
+        {
+          "stage": 50,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 100,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        },
+        {
+          "stage": 150,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        },
+        {
+          "stage": 200,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 2
+        },
+        {
+          "stage": 250,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 2
+        },
+        {
+          "stage": 300,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 3
+        },
+        {
+          "stage": 350,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 3
+        },
+        {
+          "stage": 400,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 4
+        },
+        {
+          "stage": 450,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 4
+        },
+        {
+          "stage": 500,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 5
+        },
+        {
+          "stage": 550,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 6
+        },
+        {
+          "stage": 600,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 7
+        },
+        {
+          "stage": 601,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 8
+        }
+      ]
+    },
+    {
+      "realm": 2,
+      "stageEndpoints": [
+        {
+          "stage": 50,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -1
+        },
+        {
+          "stage": 100,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 150,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 200,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        },
+        {
+          "stage": 250,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        },
+        {
+          "stage": 300,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 2
+        },
+        {
+          "stage": 350,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 2
+        },
+        {
+          "stage": 400,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 3
+        },
+        {
+          "stage": 450,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 3
+        },
+        {
+          "stage": 500,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 4
+        },
+        {
+          "stage": 550,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 5
+        },
+        {
+          "stage": 600,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 6
+        },
+        {
+          "stage": 601,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 7
+        }
+      ]
+    },
+    {
+      "realm": 3,
+      "stageEndpoints": [
+        {
+          "stage": 50,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -1
+        },
+        {
+          "stage": 100,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 150,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 200,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        },
+        {
+          "stage": 250,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        },
+        {
+          "stage": 300,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 2
+        },
+        {
+          "stage": 350,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 2
+        },
+        {
+          "stage": 400,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 3
+        },
+        {
+          "stage": 450,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 3
+        },
+        {
+          "stage": 500,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 4
+        },
+        {
+          "stage": 550,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 5
+        },
+        {
+          "stage": 600,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 6
+        },
+        {
+          "stage": 601,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 7
+        }
+      ]
+    },
+    {
+      "realm": 4,
+      "stageEndpoints": [
+        {
+          "stage": 50,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -2
+        },
+        {
+          "stage": 100,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -1
+        },
+        {
+          "stage": 150,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -1
+        },
+        {
+          "stage": 200,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 250,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 300,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        },
+        {
+          "stage": 350,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        },
+        {
+          "stage": 400,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 2
+        },
+        {
+          "stage": 450,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 2
+        },
+        {
+          "stage": 500,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 3
+        },
+        {
+          "stage": 550,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 4
+        },
+        {
+          "stage": 600,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 5
+        },
+        {
+          "stage": 601,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 6
+        }
+      ]
+    },
+    {
+      "realm": 5,
+      "stageEndpoints": [
+        {
+          "stage": 50,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -3
+        },
+        {
+          "stage": 100,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -2
+        },
+        {
+          "stage": 150,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -2
+        },
+        {
+          "stage": 200,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -1
+        },
+        {
+          "stage": 250,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -1
+        },
+        {
+          "stage": 300,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 350,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 400,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        },
+        {
+          "stage": 450,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        },
+        {
+          "stage": 500,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 2
+        },
+        {
+          "stage": 550,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 3
+        },
+        {
+          "stage": 600,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 4
+        },
+        {
+          "stage": 601,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 5
+        }
+      ]
+    },
+    {
+      "realm": 6,
+      "stageEndpoints": [
+        {
+          "stage": 50,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -4
+        },
+        {
+          "stage": 100,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -3
+        },
+        {
+          "stage": 150,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -3
+        },
+        {
+          "stage": 200,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -2
+        },
+        {
+          "stage": 250,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -2
+        },
+        {
+          "stage": 300,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -1
+        },
+        {
+          "stage": 350,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -1
+        },
+        {
+          "stage": 400,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 450,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 500,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        },
+        {
+          "stage": 550,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 2
+        },
+        {
+          "stage": 600,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 3
+        },
+        {
+          "stage": 601,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 4
+        }
+      ]
+    },
+    {
+      "realm": 7,
+      "stageEndpoints": [
+        {
+          "stage": 50,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -4
+        },
+        {
+          "stage": 100,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -3
+        },
+        {
+          "stage": 150,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -3
+        },
+        {
+          "stage": 200,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -2
+        },
+        {
+          "stage": 250,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -2
+        },
+        {
+          "stage": 300,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -1
+        },
+        {
+          "stage": 350,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -1
+        },
+        {
+          "stage": 400,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 450,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 500,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        },
+        {
+          "stage": 550,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 2
+        },
+        {
+          "stage": 600,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 3
+        },
+        {
+          "stage": 601,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 4
+        }
+      ]
+    },
+    {
+      "realm": 8,
+      "stageEndpoints": [
+        {
+          "stage": 50,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -5
+        },
+        {
+          "stage": 100,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -4
+        },
+        {
+          "stage": 150,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -4
+        },
+        {
+          "stage": 200,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -3
+        },
+        {
+          "stage": 250,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -3
+        },
+        {
+          "stage": 300,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -2
+        },
+        {
+          "stage": 350,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -2
+        },
+        {
+          "stage": 400,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -1
+        },
+        {
+          "stage": 450,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -1
+        },
+        {
+          "stage": 500,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 550,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        },
+        {
+          "stage": 600,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 2
+        },
+        {
+          "stage": 601,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 3
+        }
+      ]
+    },
+    {
+      "realm": 9,
+      "stageEndpoints": [
+        {
+          "stage": 50,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -6
+        },
+        {
+          "stage": 100,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -5
+        },
+        {
+          "stage": 150,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -5
+        },
+        {
+          "stage": 200,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -4
+        },
+        {
+          "stage": 250,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -4
+        },
+        {
+          "stage": 300,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -3
+        },
+        {
+          "stage": 350,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -3
+        },
+        {
+          "stage": 400,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -2
+        },
+        {
+          "stage": 450,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -2
+        },
+        {
+          "stage": 500,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -1
+        },
+        {
+          "stage": 550,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 600,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        },
+        {
+          "stage": 601,
+          "kind": "cross_two_plus",
+          "damageDealtMult": 0.36,
+          "damageTakenMult": 1.85,
+          "majorGap": 2
+        }
+      ]
+    },
+    {
+      "realm": 10,
+      "stageEndpoints": [
+        {
+          "stage": 50,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -7
+        },
+        {
+          "stage": 100,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -6
+        },
+        {
+          "stage": 150,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -6
+        },
+        {
+          "stage": 200,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -5
+        },
+        {
+          "stage": 250,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -5
+        },
+        {
+          "stage": 300,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -4
+        },
+        {
+          "stage": 350,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -4
+        },
+        {
+          "stage": 400,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -3
+        },
+        {
+          "stage": 450,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -3
+        },
+        {
+          "stage": 500,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -2
+        },
+        {
+          "stage": 550,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -1
+        },
+        {
+          "stage": 600,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        },
+        {
+          "stage": 601,
+          "kind": "cross_one",
+          "damageDealtMult": 0.74,
+          "damageTakenMult": 1.18,
+          "majorGap": 1
+        }
+      ]
+    },
+    {
+      "realm": 11,
+      "stageEndpoints": [
+        {
+          "stage": 50,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -8
+        },
+        {
+          "stage": 100,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -7
+        },
+        {
+          "stage": 150,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -7
+        },
+        {
+          "stage": 200,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -6
+        },
+        {
+          "stage": 250,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -6
+        },
+        {
+          "stage": 300,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -5
+        },
+        {
+          "stage": 350,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -5
+        },
+        {
+          "stage": 400,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -4
+        },
+        {
+          "stage": 450,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -4
+        },
+        {
+          "stage": 500,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -3
+        },
+        {
+          "stage": 550,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -2
+        },
+        {
+          "stage": 600,
+          "kind": "dominance",
+          "damageDealtMult": 1.15,
+          "damageTakenMult": 0.88,
+          "majorGap": -1
+        },
+        {
+          "stage": 601,
+          "kind": "even",
+          "damageDealtMult": 1,
+          "damageTakenMult": 1,
+          "majorGap": 0
+        }
+      ]
+    }
+  ],
+  "stress": {
+    "chargePeriods": 4,
+    "periodSec": 7200,
+    "span": 11,
+    "stage": 65,
+    "cost": {
+      "unlocked": true,
+      "crossing": true,
+      "deployed": true,
+      "ready": true,
+      "remaining": 0,
+      "periodsLeft": 0,
+      "stones": 47991,
+      "qi": 4293,
+      "reserve": 961,
+      "through": 75
+    },
+    "atThreshold": true,
+    "beforeFourthPeriod": false,
+    "shortOneStone": false,
+    "shortOneQi": false,
+    "remainingWallet": {
+      "qi": 42930,
+      "stones": 961
+    },
+    "withNoGuardian": false,
+    "canBuyAgain": false,
+    "oldStage": {
+      "kind": "cross_one",
+      "damageDealtMult": 0.74,
+      "damageTakenMult": 1.18,
+      "majorGap": 1
+    },
+    "nextStage": {
+      "kind": "cross_one",
+      "damageDealtMult": 1,
+      "damageTakenMult": 1,
+      "majorGap": 1
+    },
+    "skipOne": {
+      "kind": "cross_one",
+      "damageDealtMult": 0.74,
+      "damageTakenMult": 1.18,
+      "majorGap": 1
+    },
+    "nextAfterExpiration": {
+      "kind": "cross_one",
+      "damageDealtMult": 0.74,
+      "damageTakenMult": 1.18,
+      "majorGap": 1
+    },
+    "mixedWithBook": {
+      "kind": "cross_one",
+      "damageDealtMult": 1,
+      "damageTakenMult": 1,
+      "majorGap": 1
+    },
+    "crossTwo": {
+      "kind": "cross_two_plus",
+      "damageDealtMult": 0.36,
+      "damageTakenMult": 1.85,
+      "majorGap": 2
+    },
+    "bookOnlyOne": {
+      "kind": "cross_one",
+      "damageDealtMult": 0.87,
+      "damageTakenMult": 1.09,
+      "majorGap": 1
+    },
+    "bookOnlyTwo": {
+      "kind": "cross_two_plus",
+      "damageDealtMult": 0.68,
+      "damageTakenMult": 1.425,
+      "majorGap": 2
+    },
+    "oldTower": {
+      "kind": "even",
+      "damageDealtMult": 1,
+      "damageTakenMult": 1,
+      "majorGap": 2
+    }
+  },
+  "rankGate": [
+    {
+      "r": 1,
+      "actualAtFirstGrandAbyss": "immortal-1",
+      "worldLimit": 650,
+      "expected": 650,
+      "actualBelowExpected": "immortal-1",
+      "actualAtExpected": "immortal-1",
+      "legacyGate": 115,
+      "actualBelowLegacy": null,
+      "actualAtLegacy": "immortal-1"
+    },
+    {
+      "r": 2,
+      "actualAtFirstGrandAbyss": "immortal-2",
+      "worldLimit": 700,
+      "expected": 700,
+      "actualBelowExpected": "immortal-2",
+      "actualAtExpected": "immortal-2",
+      "legacyGate": 130,
+      "actualBelowLegacy": null,
+      "actualAtLegacy": "immortal-2"
+    },
+    {
+      "r": 3,
+      "actualAtFirstGrandAbyss": "immortal-3",
+      "worldLimit": 750,
+      "expected": 750,
+      "actualBelowExpected": "immortal-3",
+      "actualAtExpected": "immortal-3",
+      "legacyGate": 145,
+      "actualBelowLegacy": null,
+      "actualAtLegacy": "immortal-3"
+    },
+    {
+      "r": 4,
+      "actualAtFirstGrandAbyss": "immortal-4",
+      "worldLimit": 800,
+      "expected": 800,
+      "actualBelowExpected": "immortal-4",
+      "actualAtExpected": "immortal-4",
+      "legacyGate": 160,
+      "actualBelowLegacy": null,
+      "actualAtLegacy": "immortal-4"
+    },
+    {
+      "r": 5,
+      "actualAtFirstGrandAbyss": "immortal-5",
+      "worldLimit": 850,
+      "expected": 850,
+      "actualBelowExpected": "immortal-5",
+      "actualAtExpected": "immortal-5",
+      "legacyGate": 175,
+      "actualBelowLegacy": null,
+      "actualAtLegacy": "immortal-5"
+    }
+  ],
+  "ascensionBehavior": {
+    "gates": {
+      "qi": 2410142028877,
+      "spirit": 4075227,
+      "tower": 600,
+      "stones": 139628483
+    },
+    "regularReady": true,
+    "eligibleMirror": true,
+    "missingMirror": "blocked",
+    "provedMirror": "ascension"
+  }
+}

@@ -1,0 +1,4904 @@
+{
+  "schema": "14g6-pacing-evidence/1",
+  "seed": 14060622,
+  "sourceTree": "674da38719df3b6849aa80889c913075cdf021db",
+  "rest": [
+    {
+      "id": "first-breath",
+      "stage": 0,
+      "h": 2,
+      "before": [
+        {
+          "id": "qi",
+          "short": 340
+        },
+        {
+          "id": "tower",
+          "short": 10
+        }
+      ],
+      "after": [
+        {
+          "id": "tower",
+          "short": 10
+        }
+      ],
+      "offlineNewFloors": 0,
+      "afterStones": 75,
+      "afterQi": 450,
+      "canStartPass": false
+    },
+    {
+      "id": "first-breath",
+      "stage": 0,
+      "h": 8,
+      "before": [
+        {
+          "id": "qi",
+          "short": 340
+        },
+        {
+          "id": "tower",
+          "short": 10
+        }
+      ],
+      "after": [
+        {
+          "id": "tower",
+          "short": 10
+        }
+      ],
+      "offlineNewFloors": 0,
+      "afterStones": 75,
+      "afterQi": 450,
+      "canStartPass": false
+    },
+    {
+      "id": "first-breath",
+      "stage": 0,
+      "h": 24,
+      "before": [
+        {
+          "id": "qi",
+          "short": 340
+        },
+        {
+          "id": "tower",
+          "short": 10
+        }
+      ],
+      "after": [
+        {
+          "id": "tower",
+          "short": 10
+        }
+      ],
+      "offlineNewFloors": 0,
+      "afterStones": 75,
+      "afterQi": 450,
+      "canStartPass": false
+    },
+    {
+      "id": "first-breath",
+      "stage": 0,
+      "h": 72,
+      "before": [
+        {
+          "id": "qi",
+          "short": 340
+        },
+        {
+          "id": "tower",
+          "short": 10
+        }
+      ],
+      "after": [
+        {
+          "id": "tower",
+          "short": 10
+        }
+      ],
+      "offlineNewFloors": 0,
+      "afterStones": 75,
+      "afterQi": 450,
+      "canStartPass": false
+    },
+    {
+      "id": "first-wall",
+      "stage": 9,
+      "h": 2,
+      "before": [
+        {
+          "id": "qi",
+          "short": 340
+        },
+        {
+          "id": "tower",
+          "short": 1
+        }
+      ],
+      "after": [
+        {
+          "id": "tower",
+          "short": 1
+        }
+      ],
+      "offlineNewFloors": 0,
+      "afterStones": 5291,
+      "afterQi": 450,
+      "canStartPass": false
+    },
+    {
+      "id": "first-wall",
+      "stage": 9,
+      "h": 8,
+      "before": [
+        {
+          "id": "qi",
+          "short": 340
+        },
+        {
+          "id": "tower",
+          "short": 1
+        }
+      ],
+      "after": [
+        {
+          "id": "tower",
+          "short": 1
+        }
+      ],
+      "offlineNewFloors": 0,
+      "afterStones": 20819,
+      "afterQi": 450,
+      "canStartPass": false
+    },
+    {
+      "id": "first-wall",
+      "stage": 9,
+      "h": 24,
+      "before": [
+        {
+          "id": "qi",
+          "short": 340
+        },
+        {
+          "id": "tower",
+          "short": 1
+        }
+      ],
+      "after": [
+        {
+          "id": "tower",
+          "short": 1
+        }
+      ],
+      "offlineNewFloors": 0,
+      "afterStones": 62339,
+      "afterQi": 450,
+      "canStartPass": false
+    },
+    {
+      "id": "first-wall",
+      "stage": 9,
+      "h": 72,
+      "before": [
+        {
+          "id": "qi",
+          "short": 340
+        },
+        {
+          "id": "tower",
+          "short": 1
+        }
+      ],
+      "after": [
+        {
+          "id": "tower",
+          "short": 1
+        }
+      ],
+      "offlineNewFloors": 0,
+      "afterStones": 62339,
+      "afterQi": 450,
+      "canStartPass": false
+    },
+    {
+      "id": "before-small-cycle",
+      "stage": 64,
+      "h": 2,
+      "before": [
+        {
+          "id": "qi",
+          "short": 42910
+        },
+        {
+          "id": "cycle",
+          "short": 1
+        },
+        {
+          "id": "spirit",
+          "short": 594
+        },
+        {
+          "id": "stones",
+          "short": 886
+        }
+      ],
+      "after": [
+        {
+          "id": "cycle",
+          "short": 1
+        }
+      ],
+      "offlineNewFloors": 0,
+      "afterStones": 32364,
+      "afterQi": 53663,
+      "canStartPass": false
+    },
+    {
+      "id": "before-small-cycle",
+      "stage": 64,
+      "h": 8,
+      "before": [
+        {
+          "id": "qi",
+          "short": 42910
+        },
+        {
+          "id": "cycle",
+          "short": 1
+        },
+        {
+          "id": "spirit",
+          "short": 594
+        },
+        {
+          "id": "stones",
+          "short": 886
+        }
+      ],
+      "after": [
+        {
+          "id": "cycle",
+          "short": 1
+        }
+      ],
+      "offlineNewFloors": 0,
+      "afterStones": 129354,
+      "afterQi": 53663,
+      "canStartPass": false
+    },
+    {
+      "id": "before-small-cycle",
+      "stage": 64,
+      "h": 24,
+      "before": [
+        {
+          "id": "qi",
+          "short": 42910
+        },
+        {
+          "id": "cycle",
+          "short": 1
+        },
+        {
+          "id": "spirit",
+          "short": 594
+        },
+        {
+          "id": "stones",
+          "short": 886
+        }
+      ],
+      "after": [
+        {
+          "id": "cycle",
+          "short": 1
+        }
+      ],
+      "offlineNewFloors": 0,
+      "afterStones": 387626,
+      "afterQi": 53663,
+      "canStartPass": false
+    },
+    {
+      "id": "before-small-cycle",
+      "stage": 64,
+      "h": 72,
+      "before": [
+        {
+          "id": "qi",
+          "short": 42910
+        },
+        {
+          "id": "cycle",
+          "short": 1
+        },
+        {
+          "id": "spirit",
+          "short": 594
+        },
+        {
+          "id": "stones",
+          "short": 886
+        }
+      ],
+      "after": [
+        {
+          "id": "cycle",
+          "short": 1
+        }
+      ],
+      "offlineNewFloors": 0,
+      "afterStones": 387626,
+      "afterQi": 53663,
+      "canStartPass": false
+    }
+  ],
+  "continuousShortages": [
+    {
+      "minute": 120,
+      "floor": 164,
+      "missing": [
+        "神识"
+      ],
+      "events": {
+        "常驻十连": 1,
+        "小境": 1,
+        "Lv.60": 1
+      }
+    },
+    {
+      "minute": 150,
+      "floor": 200,
+      "missing": [
+        "灵气",
+        "神识",
+        "灵石"
+      ],
+      "events": {
+        "常驻十连": 6,
+        "金丹大道": 1,
+        "升转": 2,
+        "4★": 1,
+        "小境": 3
+      }
+    },
+    {
+      "minute": 180,
+      "floor": 200,
+      "missing": [
+        "神识",
+        "灵石"
+      ],
+      "events": {
+        "斩赤炉主": 1,
+        "信物": 1
+      }
+    }
+  ],
+  "portfolio": [
+    {
+      "profile": "5分钟",
+      "slotsPerVisit": 1,
+      "firstReturnAfterHours": 24,
+      "mode": "normal",
+      "doneDay": 12,
+      "totalSweeps": 12,
+      "frames": [
+        {
+          "day": 1,
+          "ticketsAtEntry": 4,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 2,
+          "ticketsAtEntry": 5,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 1,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 1,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 1,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 2,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 2,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 2,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 2,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": []
+        }
+      ]
+    },
+    {
+      "profile": "5分钟",
+      "slotsPerVisit": 1,
+      "firstReturnAfterHours": 24,
+      "mode": "no-history",
+      "doneDay": null,
+      "totalSweeps": 0,
+      "frames": [
+        {
+          "day": 1,
+          "ticketsAtEntry": 4,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 2,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "5分钟",
+      "slotsPerVisit": 1,
+      "firstReturnAfterHours": 24,
+      "mode": "old-kill",
+      "doneDay": null,
+      "totalSweeps": 14,
+      "frames": [
+        {
+          "day": 1,
+          "ticketsAtEntry": 4,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 2,
+          "ticketsAtEntry": 5,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "5分钟",
+      "slotsPerVisit": 1,
+      "firstReturnAfterHours": 24,
+      "mode": "never-kill",
+      "doneDay": null,
+      "totalSweeps": 14,
+      "frames": [
+        {
+          "day": 1,
+          "ticketsAtEntry": 4,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 2,
+          "ticketsAtEntry": 5,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "5分钟",
+      "slotsPerVisit": 1,
+      "firstReturnAfterHours": 72,
+      "mode": "normal",
+      "doneDay": 14,
+      "totalSweeps": 12,
+      "frames": [
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 1,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 1,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 1,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 2,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 2,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 2,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 2,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": []
+        }
+      ]
+    },
+    {
+      "profile": "5分钟",
+      "slotsPerVisit": 1,
+      "firstReturnAfterHours": 72,
+      "mode": "no-history",
+      "doneDay": null,
+      "totalSweeps": 0,
+      "frames": [
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "5分钟",
+      "slotsPerVisit": 1,
+      "firstReturnAfterHours": 72,
+      "mode": "old-kill",
+      "doneDay": null,
+      "totalSweeps": 12,
+      "frames": [
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "5分钟",
+      "slotsPerVisit": 1,
+      "firstReturnAfterHours": 72,
+      "mode": "never-kill",
+      "doneDay": null,
+      "totalSweeps": 12,
+      "frames": [
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 2,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 6,
+          "sweeps": 1,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "15分钟",
+      "slotsPerVisit": 2,
+      "firstReturnAfterHours": 24,
+      "mode": "normal",
+      "doneDay": 6,
+      "totalSweeps": 12,
+      "frames": [
+        {
+          "day": 1,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 2,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 1,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 3,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 2,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 2,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": []
+        }
+      ]
+    },
+    {
+      "profile": "15分钟",
+      "slotsPerVisit": 2,
+      "firstReturnAfterHours": 24,
+      "mode": "no-history",
+      "doneDay": null,
+      "totalSweeps": 0,
+      "frames": [
+        {
+          "day": 1,
+          "ticketsAtEntry": 4,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 2,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "15分钟",
+      "slotsPerVisit": 2,
+      "firstReturnAfterHours": 24,
+      "mode": "old-kill",
+      "doneDay": null,
+      "totalSweeps": 28,
+      "frames": [
+        {
+          "day": 1,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 2,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 3,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 8,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 12,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 16,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 20,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 24,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 28,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 32,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "15分钟",
+      "slotsPerVisit": 2,
+      "firstReturnAfterHours": 24,
+      "mode": "never-kill",
+      "doneDay": null,
+      "totalSweeps": 28,
+      "frames": [
+        {
+          "day": 1,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 2,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 3,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 8,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 12,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 16,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 20,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 24,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 28,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 4,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 32,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "15分钟",
+      "slotsPerVisit": 2,
+      "firstReturnAfterHours": 72,
+      "mode": "normal",
+      "doneDay": 8,
+      "totalSweeps": 12,
+      "frames": [
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 1,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 2,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 2,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": []
+        }
+      ]
+    },
+    {
+      "profile": "15分钟",
+      "slotsPerVisit": 2,
+      "firstReturnAfterHours": 72,
+      "mode": "no-history",
+      "doneDay": null,
+      "totalSweeps": 0,
+      "frames": [
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "15分钟",
+      "slotsPerVisit": 2,
+      "firstReturnAfterHours": 72,
+      "mode": "old-kill",
+      "doneDay": null,
+      "totalSweeps": 24,
+      "frames": [
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 8,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 12,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 16,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 20,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 24,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "15分钟",
+      "slotsPerVisit": 2,
+      "firstReturnAfterHours": 72,
+      "mode": "never-kill",
+      "doneDay": null,
+      "totalSweeps": 24,
+      "frames": [
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 8,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 12,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 16,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 20,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 6,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 24,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "45分钟",
+      "slotsPerVisit": 3,
+      "firstReturnAfterHours": 24,
+      "mode": "normal",
+      "doneDay": 5,
+      "totalSweeps": 12,
+      "frames": [
+        {
+          "day": 1,
+          "ticketsAtEntry": 4,
+          "sweeps": 3,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 2,
+          "ticketsAtEntry": 3,
+          "sweeps": 3,
+          "sealBought": 1,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 3,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 2,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 2,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": []
+        }
+      ]
+    },
+    {
+      "profile": "45分钟",
+      "slotsPerVisit": 3,
+      "firstReturnAfterHours": 24,
+      "mode": "no-history",
+      "doneDay": null,
+      "totalSweeps": 0,
+      "frames": [
+        {
+          "day": 1,
+          "ticketsAtEntry": 4,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 2,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "45分钟",
+      "slotsPerVisit": 3,
+      "firstReturnAfterHours": 24,
+      "mode": "old-kill",
+      "doneDay": null,
+      "totalSweeps": 30,
+      "frames": [
+        {
+          "day": 1,
+          "ticketsAtEntry": 4,
+          "sweeps": 3,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 2,
+          "ticketsAtEntry": 3,
+          "sweeps": 3,
+          "sealBought": 1,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 3,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 8,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 12,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 16,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 20,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 24,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 28,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 32,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 36,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "45分钟",
+      "slotsPerVisit": 3,
+      "firstReturnAfterHours": 24,
+      "mode": "never-kill",
+      "doneDay": null,
+      "totalSweeps": 30,
+      "frames": [
+        {
+          "day": 1,
+          "ticketsAtEntry": 4,
+          "sweeps": 3,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 2,
+          "ticketsAtEntry": 3,
+          "sweeps": 3,
+          "sealBought": 1,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 3,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 8,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 12,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 16,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 20,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 24,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 28,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 32,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 36,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "45分钟",
+      "slotsPerVisit": 3,
+      "firstReturnAfterHours": 72,
+      "mode": "normal",
+      "doneDay": 6,
+      "totalSweeps": 12,
+      "frames": [
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 3,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 5,
+          "sweeps": 3,
+          "sealBought": 1,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 4,
+          "sweeps": 3,
+          "sealBought": 1,
+          "crystals": 2,
+          "seals": 2,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 3,
+          "sweeps": 3,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": []
+        }
+      ]
+    },
+    {
+      "profile": "45分钟",
+      "slotsPerVisit": 3,
+      "firstReturnAfterHours": 72,
+      "mode": "no-history",
+      "doneDay": null,
+      "totalSweeps": 0,
+      "frames": [
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 6,
+          "sweeps": 0,
+          "sealBought": 0,
+          "crystals": 0,
+          "seals": 0,
+          "missing": [
+            "rebirth_seals"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "45分钟",
+      "slotsPerVisit": 3,
+      "firstReturnAfterHours": 72,
+      "mode": "old-kill",
+      "doneDay": null,
+      "totalSweeps": 28,
+      "frames": [
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 3,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 5,
+          "sweeps": 3,
+          "sealBought": 1,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 4,
+          "sweeps": 3,
+          "sealBought": 1,
+          "crystals": 2,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 3,
+          "sweeps": 3,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 8,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 12,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 16,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 20,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 24,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 28,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 32,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "45分钟",
+      "slotsPerVisit": 3,
+      "firstReturnAfterHours": 72,
+      "mode": "never-kill",
+      "doneDay": null,
+      "totalSweeps": 28,
+      "frames": [
+        {
+          "day": 3,
+          "ticketsAtEntry": 6,
+          "sweeps": 3,
+          "sealBought": 0,
+          "crystals": 6,
+          "seals": 0,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 4,
+          "ticketsAtEntry": 5,
+          "sweeps": 3,
+          "sealBought": 1,
+          "crystals": 4,
+          "seals": 1,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 5,
+          "ticketsAtEntry": 4,
+          "sweeps": 3,
+          "sealBought": 1,
+          "crystals": 2,
+          "seals": 2,
+          "missing": [
+            "world_boss",
+            "rebirth_seals"
+          ]
+        },
+        {
+          "day": 6,
+          "ticketsAtEntry": 3,
+          "sweeps": 3,
+          "sealBought": 1,
+          "crystals": 0,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 7,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 4,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 8,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 8,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 9,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 12,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 10,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 16,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 11,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 20,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 12,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 24,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 13,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 28,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        },
+        {
+          "day": 14,
+          "ticketsAtEntry": 2,
+          "sweeps": 2,
+          "sealBought": 0,
+          "crystals": 32,
+          "seals": 3,
+          "missing": [
+            "world_boss"
+          ]
+        }
+      ]
+    }
+  ],
+  "batching": [
+    {
+      "profile": "5分钟",
+      "hoursAway": 24,
+      "openingTickets": 2,
+      "authorizedSweepCapPerVisit": 2,
+      "originalDay": 12,
+      "withConfirmedBatchDay": 6,
+      "sameRealSweeps": 12,
+      "rejectNoRecord": null,
+      "note": "只在手里已有同敌同配置三份有效凭据并明确授权时，允许一次进入执行至多两次旧扫荡；45分仍可自愿用第三令。不提高单令产出，不补昨天的票。候选并未接进生产。"
+    },
+    {
+      "profile": "5分钟",
+      "hoursAway": 72,
+      "openingTickets": 2,
+      "authorizedSweepCapPerVisit": 2,
+      "originalDay": 14,
+      "withConfirmedBatchDay": 8,
+      "sameRealSweeps": 12,
+      "rejectNoRecord": null,
+      "note": "只在手里已有同敌同配置三份有效凭据并明确授权时，允许一次进入执行至多两次旧扫荡；45分仍可自愿用第三令。不提高单令产出，不补昨天的票。候选并未接进生产。"
+    },
+    {
+      "profile": "15分钟",
+      "hoursAway": 24,
+      "openingTickets": 2,
+      "authorizedSweepCapPerVisit": 2,
+      "originalDay": 6,
+      "withConfirmedBatchDay": 6,
+      "sameRealSweeps": 12,
+      "rejectNoRecord": null,
+      "note": "只在手里已有同敌同配置三份有效凭据并明确授权时，允许一次进入执行至多两次旧扫荡；45分仍可自愿用第三令。不提高单令产出，不补昨天的票。候选并未接进生产。"
+    },
+    {
+      "profile": "15分钟",
+      "hoursAway": 72,
+      "openingTickets": 2,
+      "authorizedSweepCapPerVisit": 2,
+      "originalDay": 8,
+      "withConfirmedBatchDay": 8,
+      "sameRealSweeps": 12,
+      "rejectNoRecord": null,
+      "note": "只在手里已有同敌同配置三份有效凭据并明确授权时，允许一次进入执行至多两次旧扫荡；45分仍可自愿用第三令。不提高单令产出，不补昨天的票。候选并未接进生产。"
+    },
+    {
+      "profile": "45分钟",
+      "hoursAway": 24,
+      "openingTickets": 2,
+      "authorizedSweepCapPerVisit": 3,
+      "originalDay": 5,
+      "withConfirmedBatchDay": 5,
+      "sameRealSweeps": 12,
+      "rejectNoRecord": null,
+      "note": "只在手里已有同敌同配置三份有效凭据并明确授权时，允许一次进入执行至多两次旧扫荡；45分仍可自愿用第三令。不提高单令产出，不补昨天的票。候选并未接进生产。"
+    },
+    {
+      "profile": "45分钟",
+      "hoursAway": 72,
+      "openingTickets": 2,
+      "authorizedSweepCapPerVisit": 3,
+      "originalDay": 6,
+      "withConfirmedBatchDay": 6,
+      "sameRealSweeps": 12,
+      "rejectNoRecord": null,
+      "note": "只在手里已有同敌同配置三份有效凭据并明确授权时，允许一次进入执行至多两次旧扫荡；45分仍可自愿用第三令。不提高单令产出，不补昨天的票。候选并未接进生产。"
+    }
+  ],
+  "consentGuards": {
+    "complete": 2,
+    "onlyTwo": 1,
+    "noConsent": 1,
+    "onePermission": 1,
+    "duplicate": 1,
+    "staleOrPractice": 1,
+    "mixedBuild": 1
+  },
+  "exemplar": {
+    "forge65": [
+      {
+        "r": 1,
+        "open": true,
+        "essencePerMin": 0
+      },
+      {
+        "r": 2,
+        "open": true,
+        "essencePerMin": 0.1875
+      }
+    ],
+    "cloneSlotsAt250": [
+      {
+        "r": 4,
+        "node": false,
+        "slots": 0
+      },
+      {
+        "r": 5,
+        "node": true,
+        "slots": 2
+      }
+    ],
+    "caveEmpty450": {
+      "r": 8,
+      "node": true,
+      "why": "cycle"
+    },
+    "noSect380": false
+  },
+  "starterConflict": {
+    "headAtTen": "gear_enhance_main",
+    "canGetStarBeforeHead": false,
+    "preservedAnySourceReceipt": true,
+    "repeatGrantRejected": true,
+    "source15": [
+      {
+        "id": "core_tower_cultivation",
+        "starter": "breath"
+      },
+      {
+        "id": "gear_enhance_main",
+        "starter": "enhance"
+      },
+      {
+        "id": "star_call_altar",
+        "starter": "ten"
+      },
+      {
+        "id": "gear_form_compare",
+        "starter": "offer"
+      },
+      {
+        "id": "cave_formation",
+        "starter": "spring"
+      },
+      {
+        "id": "gear_forge_star",
+        "starter": "forge"
+      },
+      {
+        "id": "world_boss_1",
+        "starter": "raid"
+      },
+      {
+        "id": "alchemy_furnace",
+        "starter": "pill"
+      },
+      {
+        "id": "rebirth_gate_first",
+        "starter": "free"
+      },
+      {
+        "id": "nascent_clones",
+        "starter": "clone"
+      },
+      {
+        "id": "sect_founding",
+        "starter": "sect"
+      },
+      {
+        "id": "gear_thunder_inscribe",
+        "starter": "thunder"
+      },
+      {
+        "id": "pocket_cosmos_seal",
+        "starter": "seal"
+      },
+      {
+        "id": "concord_laws",
+        "starter": "law"
+      },
+      {
+        "id": "mahayana_ascension",
+        "starter": "free"
+      }
+    ]
+  },
+  "boundaries": {
+    "sameStageBothPolicies": [
+      [
+        "core_tower_cultivation",
+        true,
+        "stage"
+      ],
+      [
+        "tower_auto_push",
+        true,
+        "stage"
+      ],
+      [
+        "gear_enhance_main",
+        true,
+        "both"
+      ],
+      [
+        "star_call_altar",
+        true,
+        "both"
+      ],
+      [
+        "gear_form_compare",
+        true,
+        "stage"
+      ],
+      [
+        "heart_demon_ignite",
+        true,
+        "stage"
+      ],
+      [
+        "coffer_jade",
+        true,
+        "stage"
+      ],
+      [
+        "meridian_small_cycle",
+        true,
+        "both"
+      ],
+      [
+        "cave_formation",
+        true,
+        "realm"
+      ],
+      [
+        "gear_form_tier2",
+        false,
+        "locked"
+      ],
+      [
+        "sword_deck_practice",
+        false,
+        "locked"
+      ],
+      [
+        "gear_forge_star",
+        false,
+        "locked"
+      ],
+      [
+        "coffer_golden",
+        false,
+        "locked"
+      ],
+      [
+        "meridian_regular_and_advisor",
+        false,
+        "locked"
+      ],
+      [
+        "world_boss_1",
+        false,
+        "locked"
+      ],
+      [
+        "market_bazaar",
+        false,
+        "locked"
+      ],
+      [
+        "codex_archive",
+        false,
+        "locked"
+      ],
+      [
+        "market_black_and_target",
+        false,
+        "locked"
+      ],
+      [
+        "market_night_poker",
+        false,
+        "locked"
+      ],
+      [
+        "cave_td_and_wonders",
+        false,
+        "locked"
+      ],
+      [
+        "alchemy_furnace",
+        false,
+        "locked"
+      ],
+      [
+        "arena_ladder",
+        false,
+        "locked"
+      ],
+      [
+        "coffer_creation",
+        false,
+        "locked"
+      ],
+      [
+        "school_sects",
+        false,
+        "locked"
+      ],
+      [
+        "gear_affix_reforge",
+        false,
+        "locked"
+      ],
+      [
+        "alchemy_fire_and_pills",
+        false,
+        "locked"
+      ],
+      [
+        "combat_counter_spell_and_gu",
+        false,
+        "locked"
+      ],
+      [
+        "rebirth_gate_first",
+        false,
+        "locked"
+      ],
+      [
+        "gear_annals_bond",
+        false,
+        "locked"
+      ],
+      [
+        "gear_form_tier3",
+        false,
+        "locked"
+      ],
+      [
+        "nascent_clones",
+        false,
+        "locked"
+      ],
+      [
+        "star_constellation_deep",
+        false,
+        "locked"
+      ],
+      [
+        "world_boss_2",
+        false,
+        "locked"
+      ],
+      [
+        "karma_realms",
+        false,
+        "locked"
+      ],
+      [
+        "sect_founding",
+        false,
+        "locked"
+      ],
+      [
+        "gear_thunder_inscribe",
+        false,
+        "locked"
+      ],
+      [
+        "sect_vein_rts",
+        false,
+        "locked"
+      ],
+      [
+        "sword_counter_and_mastery",
+        false,
+        "locked"
+      ],
+      [
+        "pocket_cosmos_seal",
+        false,
+        "locked"
+      ],
+      [
+        "concord_laws",
+        false,
+        "locked"
+      ],
+      [
+        "dual_laws_and_wheel",
+        false,
+        "locked"
+      ],
+      [
+        "mahayana_ascension",
+        false,
+        "locked"
+      ],
+      [
+        "abyss_endless",
+        false,
+        "locked"
+      ]
+    ],
+    "marketFresh": "teaser",
+    "marketOld": "legacy",
+    "guideNew": "core_tower_cultivation",
+    "guideOld": null,
+    "guidePaid": "gear_enhance_main",
+    "precedence": [
+      {
+        "surface": "resume",
+        "id": "gear_enhance_main"
+      },
+      {
+        "surface": "requested",
+        "id": "meditate"
+      },
+      {
+        "surface": "none",
+        "id": null
+      },
+      {
+        "surface": "none",
+        "id": null
+      },
+      {
+        "surface": "none",
+        "id": null
+      }
+    ],
+    "productionStrongCount": 15,
+    "beats": 11
+  },
+  "visitRanges": [
+    {
+      "profile": "休闲",
+      "windows": [
+        {
+          "beat": "B01",
+          "from": "start",
+          "to": "5m",
+          "floors": [
+            0,
+            11
+          ],
+          "realms": [
+            0,
+            1
+          ]
+        },
+        {
+          "beat": "B02",
+          "from": "5m",
+          "to": "15m",
+          "floors": [
+            11,
+            60
+          ],
+          "realms": [
+            1,
+            1
+          ]
+        },
+        {
+          "beat": "B03",
+          "from": "15m",
+          "to": "60m",
+          "floors": [
+            60,
+            157
+          ],
+          "realms": [
+            1,
+            3
+          ]
+        },
+        {
+          "beat": "B04",
+          "from": "120m",
+          "to": "醒后15m",
+          "floors": [
+            164,
+            200
+          ],
+          "realms": [
+            3,
+            4
+          ]
+        },
+        {
+          "beat": "B05",
+          "from": "D1",
+          "to": "D3",
+          "floors": [
+            254,
+            300
+          ],
+          "realms": [
+            4,
+            5
+          ]
+        },
+        {
+          "beat": "B06",
+          "from": "D3",
+          "to": "D7",
+          "floors": [
+            300,
+            464
+          ],
+          "realms": [
+            5,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "巧搭",
+      "windows": [
+        {
+          "beat": "B01",
+          "from": "start",
+          "to": "5m",
+          "floors": [
+            0,
+            20
+          ],
+          "realms": [
+            0,
+            1
+          ]
+        },
+        {
+          "beat": "B02",
+          "from": "5m",
+          "to": "15m",
+          "floors": [
+            20,
+            64
+          ],
+          "realms": [
+            1,
+            1
+          ]
+        },
+        {
+          "beat": "B03",
+          "from": "15m",
+          "to": "60m",
+          "floors": [
+            64,
+            164
+          ],
+          "realms": [
+            1,
+            3
+          ]
+        },
+        {
+          "beat": "B04",
+          "from": "120m",
+          "to": "醒后15m",
+          "floors": [
+            164,
+            200
+          ],
+          "realms": [
+            3,
+            4
+          ]
+        },
+        {
+          "beat": "B05",
+          "from": "D1",
+          "to": "D3",
+          "floors": [
+            279,
+            372
+          ],
+          "realms": [
+            4,
+            5
+          ]
+        },
+        {
+          "beat": "B06",
+          "from": "D3",
+          "to": "D7",
+          "floors": [
+            372,
+            554
+          ],
+          "realms": [
+            5,
+            8
+          ]
+        }
+      ]
+    }
+  ],
+  "inversions": {
+    "lowDay14Stage9": "可以看前路，不可用",
+    "fastDay1Stage100": "本人主动直达，不等日历",
+    "legacyDay1": "旧有权限直达，不重教",
+    "rehearsal200": "可以看前路，不可用",
+    "empty450": "可看自己阵，不能宣称可封核"
+  },
+  "firstNightWitness": {
+    "source": "../w1-d/return.json",
+    "floor": 64,
+    "after8h": {
+      "ready": false,
+      "unmet": [
+        {
+          "id": "cycle",
+          "gap": 1
+        }
+      ]
+    },
+    "plain": {
+      "admitted": true,
+      "won": 0,
+      "ticks": 1926,
+      "stop": "slain",
+      "logs": [
+        {
+          "stage": 65,
+          "ticks": 1926,
+          "result": "slain"
+        }
+      ]
+    },
+    "charged": {
+      "admitted": true,
+      "won": 0,
+      "ticks": 2298,
+      "stop": "slain",
+      "logs": [
+        {
+          "stage": 65,
+          "ticks": 2298,
+          "result": "slain"
+        }
+      ]
+    },
+    "rushPrice": [
+      47991,
+      4293
+    ],
+    "cultivation": {
+      "opened": [
+        "qi_1",
+        "qi_2",
+        "sword_1",
+        "sword_2",
+        "spirit_1",
+        "spirit_2",
+        "small_cycle"
+      ],
+      "entered": true,
+      "guards": 9,
+      "guardCost": 90,
+      "logicSeconds": 14.85,
+      "realmFrom": 1,
+      "realmTo": 2,
+      "minorFrom": 3,
+      "minorTo": 0,
+      "breakthroughCompleted": true,
+      "distinctCompletedKinds": 2,
+      "remaining": [
+        "qi"
+      ]
+    }
+  },
+  "upstream": {
+    "firstLife": "01baad0bd137049e746b111cd912eb5243067d86",
+    "ledger": [
+      {
+        "profile": "low",
+        "minutes": 5,
+        "seed": 17,
+        "birthToFirstRebirth": 12.0032,
+        "day30": {
+          "life": 3,
+          "stage": 124,
+          "stars": 3
+        },
+        "ascension": 71.0025
+      },
+      {
+        "profile": "regular",
+        "minutes": 15,
+        "seed": 17,
+        "birthToFirstRebirth": 3.0044,
+        "day30": {
+          "life": 14,
+          "stage": 600,
+          "stars": 20
+        },
+        "ascension": 14.0023
+      },
+      {
+        "profile": "specialist",
+        "minutes": 30,
+        "seed": 17,
+        "birthToFirstRebirth": 1.0154,
+        "day30": {
+          "life": 21,
+          "stage": 600,
+          "stars": 27
+        },
+        "ascension": 10.0023
+      }
+    ],
+    "unfunded": {
+      "reason": "horizon-crystals",
+      "day": 119.0009,
+      "stage": 200,
+      "fullNineDay": null,
+      "fullStarsDay": null,
+      "ascendedDay": null,
+      "abyssStage": 0,
+      "rank0Stop": null,
+      "completedTurns": 0,
+      "owned": 0,
+      "stars": 0
+    },
+    "missingMirror": "mirror-trial-not-proved",
+    "realmStrata": [
+      {
+        "domain": "opening",
+        "realm": 0,
+        "next": 1
+      },
+      {
+        "domain": 1,
+        "realm": 1,
+        "next": 2
+      },
+      {
+        "domain": 2,
+        "realm": 2,
+        "next": 3
+      },
+      {
+        "domain": 3,
+        "realm": 3,
+        "next": 4
+      },
+      {
+        "domain": 4,
+        "realm": 4,
+        "next": 4
+      },
+      {
+        "domain": 5,
+        "realm": 4,
+        "next": 5
+      },
+      {
+        "domain": 6,
+        "realm": 5,
+        "next": 5
+      },
+      {
+        "domain": 7,
+        "realm": 5,
+        "next": 6
+      },
+      {
+        "domain": 8,
+        "realm": 6,
+        "next": 7
+      },
+      {
+        "domain": 9,
+        "realm": 7,
+        "next": 8
+      },
+      {
+        "domain": 10,
+        "realm": 8,
+        "next": 9
+      },
+      {
+        "domain": 11,
+        "realm": 9,
+        "next": 10
+      },
+      {
+        "domain": 12,
+        "realm": 10,
+        "next": 11
+      }
+    ],
+    "capacity": {
+      "source": "d2314518422fb958b5a606eda9936bc9508a5b9f",
+      "stageAnchors": [
+        65,
+        225,
+        465,
+        651
+      ],
+      "selected": [
+        {
+          "id": "spiritStones",
+          "states": [
+            {
+              "stage": "early",
+              "rate": 19615,
+              "basis": "8h_rest_claim_dividend"
+            },
+            {
+              "stage": "mid",
+              "rate": 1093945.125,
+              "basis": "8h_rest_claim_dividend"
+            },
+            {
+              "stage": "late",
+              "rate": 10945081.75,
+              "basis": "8h_rest_claim_dividend"
+            },
+            {
+              "stage": "end",
+              "rate": 30236471.125,
+              "basis": "8h_rest_claim_dividend"
+            }
+          ]
+        },
+        {
+          "id": "qi",
+          "states": [
+            {
+              "stage": "early",
+              "rate": 17730.25,
+              "basis": "8h_rest_claim_dividend"
+            },
+            {
+              "stage": "mid",
+              "rate": 3414552.25,
+              "basis": "8h_rest_claim_dividend"
+            },
+            {
+              "stage": "late",
+              "rate": 6783829316.625,
+              "basis": "8h_rest_claim_dividend"
+            },
+            {
+              "stage": "end",
+              "rate": 428469694022.75,
+              "basis": "8h_rest_claim_dividend"
+            }
+          ]
+        },
+        {
+          "id": "crystals",
+          "states": [
+            {
+              "stage": "early",
+              "rate": null,
+              "basis": "event_only/no_reference"
+            },
+            {
+              "stage": "mid",
+              "rate": 0.25,
+              "basis": "conditional_repeat_12bars_2tickets_daily"
+            },
+            {
+              "stage": "late",
+              "rate": 0.5833333333333334,
+              "basis": "conditional_repeat_12bars_2tickets_daily"
+            },
+            {
+              "stage": "end",
+              "rate": 1.0833333333333333,
+              "basis": "conditional_repeat_12bars_2tickets_daily"
+            }
+          ]
+        },
+        {
+          "id": "bossTickets",
+          "states": [
+            {
+              "stage": "early",
+              "rate": null,
+              "basis": "event_only/no_reference"
+            },
+            {
+              "stage": "mid",
+              "rate": 0.08333333333333333,
+              "basis": "conditional_clock"
+            },
+            {
+              "stage": "late",
+              "rate": 0.08333333333333333,
+              "basis": "conditional_clock"
+            },
+            {
+              "stage": "end",
+              "rate": 0.08333333333333333,
+              "basis": "conditional_clock"
+            }
+          ]
+        }
+      ],
+      "note": "仅引用既有单位口径，不重算40资源价值；不可把小时率线性外推过离线上限。"
+    }
+  },
+  "ticketPrice": 8,
+  "timeline": [
+    {
+      "strategy": "休闲",
+      "v13UnfinishedNonlegacyReady": [
+        {
+          "id": "core_tower_cultivation",
+          "wallSec": 0
+        },
+        {
+          "id": "gear_enhance_main",
+          "wallSec": 260.72
+        },
+        {
+          "id": "star_call_altar",
+          "wallSec": 260.72
+        },
+        {
+          "id": "gear_form_compare",
+          "wallSec": 355.17
+        },
+        {
+          "id": "cave_formation",
+          "wallSec": 1293.05
+        },
+        {
+          "id": "gear_forge_star",
+          "wallSec": 1339.33
+        },
+        {
+          "id": "world_boss_1",
+          "wallSec": 1737.78
+        },
+        {
+          "id": "alchemy_furnace",
+          "wallSec": 36014.85
+        },
+        {
+          "id": "rebirth_gate_first",
+          "wallSec": 85628.52
+        },
+        {
+          "id": "nascent_clones",
+          "wallSec": 172626.15
+        },
+        {
+          "id": "gear_thunder_inscribe",
+          "wallSec": 431870.01
+        }
+      ],
+      "gapOnly15minUpperBound": [
+        {
+          "id": "core_tower_cultivation",
+          "wallSec": 0,
+          "activeSec": 0
+        },
+        {
+          "id": "star_call_altar",
+          "wallSec": 900,
+          "activeSec": 900
+        },
+        {
+          "id": "gear_form_compare",
+          "wallSec": 1800,
+          "activeSec": 1800
+        },
+        {
+          "id": "world_boss_1",
+          "wallSec": 2700,
+          "activeSec": 2700
+        },
+        {
+          "id": "nascent_clones",
+          "wallSec": 172626.15,
+          "activeSec": 10326.15
+        }
+      ],
+      "v15InvitationUpperBound": [
+        {
+          "id": "core_tower_cultivation",
+          "wallSec": 0,
+          "activeSec": 0
+        },
+        {
+          "id": "star_call_altar",
+          "wallSec": 900,
+          "activeSec": 900
+        },
+        {
+          "id": "gear_form_compare",
+          "wallSec": 1800,
+          "activeSec": 1800
+        },
+        {
+          "id": "world_boss_1",
+          "wallSec": 3600,
+          "activeSec": 3600
+        },
+        {
+          "id": "nascent_clones",
+          "wallSec": 172626.15,
+          "activeSec": 10326.15
+        }
+      ],
+      "firstHour": [
+        7,
+        3
+      ],
+      "peakFixedHour": [
+        7,
+        3
+      ],
+      "d7Totals": [
+        11,
+        5
+      ],
+      "gapOnlyComparator": {
+        "firstHour": 4,
+        "peakFixedHour": 4,
+        "d7Total": 5
+      },
+      "rollingActive3600Maximum": 3
+    },
+    {
+      "strategy": "巧搭",
+      "v13UnfinishedNonlegacyReady": [
+        {
+          "id": "core_tower_cultivation",
+          "wallSec": 0
+        },
+        {
+          "id": "gear_enhance_main",
+          "wallSec": 201.78
+        },
+        {
+          "id": "star_call_altar",
+          "wallSec": 201.78
+        },
+        {
+          "id": "gear_form_compare",
+          "wallSec": 260.95
+        },
+        {
+          "id": "cave_formation",
+          "wallSec": 1204.85
+        },
+        {
+          "id": "gear_forge_star",
+          "wallSec": 1233.07
+        },
+        {
+          "id": "world_boss_1",
+          "wallSec": 1545.53
+        },
+        {
+          "id": "alchemy_furnace",
+          "wallSec": 36014.85
+        },
+        {
+          "id": "rebirth_gate_first",
+          "wallSec": 85202.63
+        },
+        {
+          "id": "nascent_clones",
+          "wallSec": 171614.85
+        },
+        {
+          "id": "gear_thunder_inscribe",
+          "wallSec": 344414.85
+        }
+      ],
+      "gapOnly15minUpperBound": [
+        {
+          "id": "core_tower_cultivation",
+          "wallSec": 0,
+          "activeSec": 0
+        },
+        {
+          "id": "star_call_altar",
+          "wallSec": 900,
+          "activeSec": 900
+        },
+        {
+          "id": "gear_form_compare",
+          "wallSec": 1800,
+          "activeSec": 1800
+        },
+        {
+          "id": "world_boss_1",
+          "wallSec": 2700,
+          "activeSec": 2700
+        },
+        {
+          "id": "nascent_clones",
+          "wallSec": 171614.85,
+          "activeSec": 9314.85
+        }
+      ],
+      "v15InvitationUpperBound": [
+        {
+          "id": "core_tower_cultivation",
+          "wallSec": 0,
+          "activeSec": 0
+        },
+        {
+          "id": "star_call_altar",
+          "wallSec": 900,
+          "activeSec": 900
+        },
+        {
+          "id": "gear_form_compare",
+          "wallSec": 1800,
+          "activeSec": 1800
+        },
+        {
+          "id": "world_boss_1",
+          "wallSec": 3600,
+          "activeSec": 3600
+        },
+        {
+          "id": "nascent_clones",
+          "wallSec": 171614.85,
+          "activeSec": 9314.85
+        }
+      ],
+      "firstHour": [
+        7,
+        3
+      ],
+      "peakFixedHour": [
+        7,
+        3
+      ],
+      "d7Totals": [
+        11,
+        5
+      ],
+      "gapOnlyComparator": {
+        "firstHour": 4,
+        "peakFixedHour": 4,
+        "d7Total": 5
+      },
+      "rollingActive3600Maximum": 3
+    }
+  ]
+}

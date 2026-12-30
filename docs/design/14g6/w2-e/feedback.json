@@ -1,0 +1,1240 @@
+{
+  "schemaVersion": 1,
+  "baseline": "14891402409462bacffde61cc5507634e59dd128",
+  "experiment": {
+    "seed": 14060604,
+    "sourceEpochMs": 1767571200000,
+    "timeZone": "UTC（仅固定实验日界，正式页遵从既有游戏日）",
+    "base": "逐次重建合成快照，再用生产函数读取/预演；候选卡只导航、不落盘。",
+    "references": {
+      "w1d": "../w1-d/return.json",
+      "w1b": "../w1-b/friction.json",
+      "G1G2": "16ffa8c01428220c970376b94f568203072560a8",
+      "G3": "01baad0bd137049e746b111cd912eb5243067d86",
+      "G4": "d2314518422fb958b5a606eda9936bc9508a5b9f"
+    },
+    "statements": "3分钟是界面的操作预算，不是保证过关或真实玩家读完用时；未接入正式页。"
+  },
+  "surfaces": [
+    {
+      "id": "return",
+      "title": "昨夜这口气，够走通小周天。",
+      "fields": [
+        {
+          "label": "已到账",
+          "value": "入账 128,575 灵石，入账 53,643 灵气。"
+        },
+        {
+          "label": "先做一件",
+          "value": "接七处经脉共2,730灵气；先看路线，不会花钱。"
+        },
+        {
+          "label": "下一境",
+          "value": "走通小周天后可另行入劫：961灵石，九次护身共90神识。开卷不会替你应劫。"
+        }
+      ]
+    },
+    {
+      "id": "defeat",
+      "title": "这一身借势也没过第65关，先走通小周天。",
+      "fields": [
+        {
+          "label": "下一步",
+          "value": "去看经脉，不花钱。"
+        },
+        {
+          "label": "展开才见",
+          "value": "同敌同阵：16.05秒倒下；借势19.15秒仍倒下。省下47,991灵石与4,293灵气。"
+        },
+        {
+          "label": "不许诺",
+          "value": "七穴通后可破境；还没再打，不写成“必过65”。"
+        }
+      ]
+    },
+    {
+      "id": "horizon",
+      "title": "路上还有什么",
+      "fields": [
+        {
+          "label": "接下来二十分钟",
+          "value": "看灵泉能润哪块田。条件：斩杀玄鳞妖蟒（1-50）并渡劫筑基；是愿望，不是到点派送。"
+        },
+        {
+          "label": "今晚收手前",
+          "value": "亲见镇世碑的首领。条件：通过第 100 关；是愿望，不是到点派送。"
+        },
+        {
+          "label": "往后三天",
+          "value": "亲手压第一炉。条件：打通第 3-50 关并渡劫结丹；是愿望，不是到点派送。"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "64-8h-with-guard",
+      "kind": "return",
+      "input": {
+        "floor": 64,
+        "realm": 1,
+        "hours": 8,
+        "squad": [
+          "bo_qing"
+        ]
+      },
+      "feedback": {
+        "status": "ok",
+        "title": "昨夜这口气，够走通小周天。",
+        "line": "入账 128,575 灵石，入账 53,643 灵气。",
+        "primary": {
+          "id": "meridianPath",
+          "kind": "openGuide",
+          "button": "去走通小周天",
+          "route": "meridian:map",
+          "willSpend": false,
+          "reason": "不必再买一场重战；现有灵气够接通7处穴位。",
+          "exact": {
+            "path": [
+              {
+                "id": "qi_1",
+                "name": "灵海穴",
+                "qi": 70
+              },
+              {
+                "id": "qi_2",
+                "name": "涌泉脉",
+                "qi": 420
+              },
+              {
+                "id": "sword_1",
+                "name": "剑骨穴",
+                "qi": 140
+              },
+              {
+                "id": "sword_2",
+                "name": "锋芒脉",
+                "qi": 540
+              },
+              {
+                "id": "spirit_1",
+                "name": "印堂穴",
+                "qi": 120
+              },
+              {
+                "id": "spirit_2",
+                "name": "泥丸宫",
+                "qi": 480
+              },
+              {
+                "id": "small_cycle",
+                "name": "百会·小周天",
+                "qi": 960
+              }
+            ],
+            "qiForMeridians": 2730,
+            "entryStones": 961,
+            "guardPerHit": 10,
+            "guardCount": 9,
+            "allGuards": 90,
+            "otherGateCosts": [
+              {
+                "id": "qi",
+                "required": 42930
+              },
+              {
+                "id": "cycle",
+                "required": 1
+              },
+              {
+                "id": "spirit",
+                "required": 604
+              },
+              {
+                "id": "tower",
+                "required": 50
+              },
+              {
+                "id": "stones",
+                "required": 961
+              }
+            ],
+            "resultingAction": "玩家确认每处冲穴后，若当下条件仍齐，可另行入劫。开导引不扣费、不自动渡劫。"
+          }
+        },
+        "secondary": [],
+        "claimed": [
+          {
+            "field": "qiGained",
+            "delta": 53643
+          },
+          {
+            "field": "spiritGained",
+            "delta": 3536.1735473223002
+          },
+          {
+            "field": "spiritStonesGained",
+            "delta": 128575
+          },
+          {
+            "field": "timeDewGained",
+            "delta": 22.63205263181002
+          },
+          {
+            "field": "immortalSeekTokensGained",
+            "delta": 10
+          },
+          {
+            "field": "bodyTemperGained",
+            "delta": 4432
+          }
+        ],
+        "extra": {
+          "unknown": [],
+          "shortages": [
+            {
+              "id": "cycle",
+              "missing": 1
+            }
+          ],
+          "rush": {
+            "kind": "optionalOpportunity",
+            "costStones": 47991,
+            "costQi": 4293,
+            "protectedStones": 961,
+            "notPromoted": true,
+            "hint": "花的是一次再闯的机会，不是胜场。"
+          },
+          "otherDays": "昨日记录不重发，已得的东西不会因合卷消失。",
+          "sealed": "未接通的封袋不放进可领按钮；已到账本金不再算一次。"
+        }
+      },
+      "actualAlternative": {
+        "opened": [
+          "qi_1",
+          "qi_2",
+          "sword_1",
+          "sword_2",
+          "spirit_1",
+          "spirit_2",
+          "small_cycle"
+        ],
+        "entered": true,
+        "guards": 9,
+        "guardCost": 90,
+        "logicSeconds": 14.85,
+        "realmFrom": 1,
+        "realmTo": 2,
+        "minorFrom": 3,
+        "minorTo": 0,
+        "breakthroughCompleted": true,
+        "distinctCompletedKinds": 2,
+        "remaining": [
+          "qi"
+        ]
+      },
+      "actualPaidAttempt": {
+        "crossing": true,
+        "guard": true,
+        "periodsLeft": 0,
+        "readyAfterResume": true,
+        "price": 47991,
+        "qiPrice": 4293,
+        "breakthroughStonesReserve": 961,
+        "opportunitiesBought": 1,
+        "immediateWins": 0
+      }
+    },
+    {
+      "id": "64-8h-no-guard",
+      "kind": "return",
+      "feedback": {
+        "status": "ok",
+        "title": "昨夜这口气，够走通小周天。",
+        "line": "入账 129,279 灵石，入账 53,643 灵气。",
+        "primary": {
+          "id": "meridianPath",
+          "kind": "openGuide",
+          "button": "去走通小周天",
+          "route": "meridian:map",
+          "willSpend": false,
+          "reason": "不必再买一场重战；现有灵气够接通7处穴位。",
+          "exact": {
+            "path": [
+              {
+                "id": "qi_1",
+                "name": "灵海穴",
+                "qi": 70
+              },
+              {
+                "id": "qi_2",
+                "name": "涌泉脉",
+                "qi": 420
+              },
+              {
+                "id": "sword_1",
+                "name": "剑骨穴",
+                "qi": 140
+              },
+              {
+                "id": "sword_2",
+                "name": "锋芒脉",
+                "qi": 540
+              },
+              {
+                "id": "spirit_1",
+                "name": "印堂穴",
+                "qi": 120
+              },
+              {
+                "id": "spirit_2",
+                "name": "泥丸宫",
+                "qi": 480
+              },
+              {
+                "id": "small_cycle",
+                "name": "百会·小周天",
+                "qi": 960
+              }
+            ],
+            "qiForMeridians": 2730,
+            "entryStones": 961,
+            "guardPerHit": 10,
+            "guardCount": 9,
+            "allGuards": 90,
+            "otherGateCosts": [
+              {
+                "id": "qi",
+                "required": 42930
+              },
+              {
+                "id": "cycle",
+                "required": 1
+              },
+              {
+                "id": "spirit",
+                "required": 604
+              },
+              {
+                "id": "tower",
+                "required": 50
+              },
+              {
+                "id": "stones",
+                "required": 961
+              }
+            ],
+            "resultingAction": "玩家确认每处冲穴后，若当下条件仍齐，可另行入劫。开导引不扣费、不自动渡劫。"
+          }
+        },
+        "secondary": [],
+        "claimed": [
+          {
+            "field": "qiGained",
+            "delta": 53643
+          },
+          {
+            "field": "spiritGained",
+            "delta": 3536.1735473223002
+          },
+          {
+            "field": "spiritStonesGained",
+            "delta": 129279
+          },
+          {
+            "field": "timeDewGained",
+            "delta": 22.63205263181002
+          },
+          {
+            "field": "bodyTemperGained",
+            "delta": 4432
+          }
+        ],
+        "extra": {
+          "unknown": [],
+          "shortages": [
+            {
+              "id": "cycle",
+              "missing": 1
+            }
+          ],
+          "rush": {
+            "kind": "notReady",
+            "guard": false,
+            "periodsLeft": 0
+          },
+          "otherDays": "昨日记录不重发，已得的东西不会因合卷消失。",
+          "sealed": "未接通的封袋不放进可领按钮；已到账本金不再算一次。"
+        }
+      },
+      "unboosted": {
+        "admitted": true,
+        "won": 0,
+        "ticks": 2290,
+        "stop": "slain",
+        "logs": [
+          {
+            "stage": 65,
+            "ticks": 2290,
+            "result": "slain"
+          }
+        ]
+      },
+      "charged": null
+    },
+    {
+      "id": "9-2h",
+      "kind": "return",
+      "feedback": {
+        "status": "ok",
+        "title": "山中这一夜。",
+        "line": "入账 5,216 灵石，入账 430 灵气。",
+        "primary": {
+          "id": "towerAttempt",
+          "kind": "navigate",
+          "button": "去试眼前这一关",
+          "route": "combat:tower-enter",
+          "willSpend": false,
+          "reason": "尚欠旧关实证；再试不等于已经过关。"
+        },
+        "secondary": [],
+        "claimed": [
+          {
+            "field": "qiGained",
+            "delta": 430
+          },
+          {
+            "field": "spiritGained",
+            "delta": 328.4685570612245
+          },
+          {
+            "field": "spiritStonesGained",
+            "delta": 5216
+          },
+          {
+            "field": "timeDewGained",
+            "delta": 7.871881581323409
+          },
+          {
+            "field": "bodyTemperGained",
+            "delta": 189
+          }
+        ],
+        "extra": {
+          "unknown": [],
+          "shortages": [
+            {
+              "id": "tower",
+              "missing": 1
+            }
+          ],
+          "rush": {
+            "kind": "notReady",
+            "guard": false,
+            "periodsLeft": 3
+          },
+          "otherDays": "昨日记录不重发，已得的东西不会因合卷消失。",
+          "sealed": "未接通的封袋不放进可领按钮；已到账本金不再算一次。"
+        }
+      }
+    },
+    {
+      "id": "150-24h",
+      "kind": "return",
+      "feedback": {
+        "status": "ok",
+        "title": "眼下可以试破境。",
+        "line": "入账 3,970,008 灵石，入账 2,965,643 灵气。",
+        "primary": {
+          "id": "reviewGate",
+          "kind": "inspect",
+          "button": "看这一关所需",
+          "route": "meridian:breakthrough",
+          "willSpend": false,
+          "reason": "当前门槛已齐，不替你入劫。"
+        },
+        "secondary": [],
+        "claimed": [
+          {
+            "field": "qiGained",
+            "delta": 2965643
+          },
+          {
+            "field": "spiritGained",
+            "delta": 87391.24415087905
+          },
+          {
+            "field": "spiritStonesGained",
+            "delta": 3970008
+          },
+          {
+            "field": "relicEssenceGained",
+            "delta": 116
+          },
+          {
+            "field": "timeDewGained",
+            "delta": 103.97251116526773
+          },
+          {
+            "field": "immortalSeekTokensGained",
+            "delta": 32
+          },
+          {
+            "field": "bodyTemperGained",
+            "delta": 636612
+          }
+        ],
+        "extra": {
+          "unknown": [],
+          "shortages": [],
+          "rush": {
+            "kind": "notReady",
+            "guard": false,
+            "periodsLeft": 0
+          },
+          "otherDays": "昨日记录不重发，已得的东西不会因合卷消失。",
+          "sealed": "未接通的封袋不放进可领按钮；已到账本金不再算一次。"
+        }
+      }
+    },
+    {
+      "id": "no-tower-8h",
+      "kind": "return",
+      "feedback": {
+        "status": "ok",
+        "title": "山中这一夜。",
+        "line": "灵石无净增，入账 430 灵气。",
+        "primary": {
+          "id": "towerAttempt",
+          "kind": "navigate",
+          "button": "去试眼前这一关",
+          "route": "combat:tower-enter",
+          "willSpend": false,
+          "reason": "尚欠旧关实证；再试不等于已经过关。"
+        },
+        "secondary": [],
+        "claimed": [
+          {
+            "field": "qiGained",
+            "delta": 430
+          },
+          {
+            "field": "spiritGained",
+            "delta": 969
+          },
+          {
+            "field": "timeDewGained",
+            "delta": 31.150197447870696
+          },
+          {
+            "field": "bodyTemperGained",
+            "delta": 403
+          }
+        ],
+        "extra": {
+          "unknown": [],
+          "shortages": [
+            {
+              "id": "tower",
+              "missing": 10
+            }
+          ],
+          "rush": {
+            "kind": "notReady",
+            "guard": false,
+            "periodsLeft": 4
+          },
+          "otherDays": "昨日记录不重发，已得的东西不会因合卷消失。",
+          "sealed": "未接通的封袋不放进可领按钮；已到账本金不再算一次。"
+        }
+      }
+    },
+    {
+      "id": "65-same-condition",
+      "kind": "defeat",
+      "feedback": {
+        "line": "这一身借势也没过第65关，先走通小周天，比再花灵石重闯稳妥。",
+        "primary": {
+          "id": "meridianPath",
+          "button": "去走通小周天",
+          "route": "meridian:map",
+          "willSpend": false
+        },
+        "evidence": "same-build paired replay",
+        "details": {
+          "unboostedSec": 16.05,
+          "boostedSec": 19.15,
+          "survivedLongerSec": 3.1,
+          "bothLost": true,
+          "price": 47991,
+          "qi": 4293,
+          "modelChoice": "冲开印堂穴",
+          "mode": "仅已实测同种子、同敌、同构型，金石只是机会成本；不推测胜率。"
+        }
+      }
+    },
+    {
+      "id": "165-no-purchase",
+      "kind": "defeat",
+      "line": "再升五级，还是那一拍收剑；这笔灵石先留给破境。",
+      "primary": {
+        "id": "hold",
+        "route": "meridian:breakthrough",
+        "willSpend": false
+      },
+      "hurdle": {
+        "floor": 165,
+        "condition": "同一金丹样档，原始双人阵（护道人 ID 见下），固定甲式；金额是样档差额，绝非通价。",
+        "ids": "chen_yi+lu_weiyin",
+        "rungs": [
+          {
+            "level": 70,
+            "cumulativeStones": 89471,
+            "cashBeforeWait": 176402,
+            "waitSeconds": 521,
+            "fightSeconds": 18.05,
+            "outcome": "won"
+          },
+          {
+            "level": 75,
+            "cumulativeStones": 175606,
+            "cashBeforeWait": 90267,
+            "waitSeconds": 521,
+            "fightSeconds": 18.05,
+            "outcome": "won"
+          },
+          {
+            "level": 76,
+            "cumulativeStones": 198039,
+            "cashBeforeWait": 67834,
+            "waitSeconds": 839,
+            "fightSeconds": 17.775,
+            "outcome": "won"
+          }
+        ],
+        "from70to75": {
+          "additionalStones": 86135,
+          "extraWait": 0,
+          "fightGainSec": 0
+        },
+        "from75to76": {
+          "additionalStones": 22433,
+          "extraWait": 318,
+          "fightGainSec": 0.275
+        }
+      }
+    },
+    {
+      "id": "unknown-or-repeat",
+      "kind": "defeat",
+      "feedback": {
+        "line": "已经在同一关受阻，不必再花一遍；先看这场是哪一刻失手。",
+        "primary": {
+          "id": "report",
+          "button": "看上次战报",
+          "route": "combat:lastRawReport",
+          "kind": "read",
+          "willSpend": false
+        },
+        "evidence": "repeated attempts, no matched reversal",
+        "details": {
+          "floor": 65,
+          "matched": false,
+          "reason": "没有能证明会翻盘的同条件比较。"
+        }
+      }
+    },
+    {
+      "id": "unknown-single",
+      "kind": "defeat",
+      "feedback": {
+        "line": "这场战报还对不上眼下这一身，先看原战报。",
+        "primary": {
+          "id": "report",
+          "button": "看原战报",
+          "route": "combat:lastRawReport",
+          "kind": "read",
+          "willSpend": false
+        },
+        "evidence": "unknown",
+        "details": null
+      }
+    },
+    {
+      "id": "115-weaker-quick-return",
+      "kind": "defeat",
+      "terms": {
+        "floor": 115,
+        "history": 8,
+        "quickBars": 7,
+        "quickCrystals": 2,
+        "manualIfEqual": 3,
+        "ticketCost": 1,
+        "claim": "再亲手打满8管才有对照收益，不能承诺。"
+      }
+    },
+    {
+      "id": "64-ahead",
+      "kind": "horizon",
+      "stations": [
+        {
+          "window": "接下来二十分钟",
+          "title": "看灵泉能润哪块田",
+          "sourceId": "horizon_cave_array",
+          "productionCondition": "斩杀玄鳞妖蟒（1-50）并渡劫筑基",
+          "targetDisclosureId": "cave_formation",
+          "conditionalOnly": true,
+          "estimatedMinutes": null,
+          "ready": false,
+          "routeReferenceGap": {
+            "stage": 0,
+            "realm": 1,
+            "note": "沿主线的差距不等于两个硬门槛；首领只看实际塔关，洞府丹房按真实境界/拥有史。"
+          },
+          "unlockRule": "realm",
+          "entryCostHint": "真正筑基或已继承洞府；摆成相生再比较，不把预告当两倍已到账。",
+          "button": {
+            "id": "readCondition",
+            "action": "只看条件",
+            "willSpend": false
+          },
+          "fallback": "没有动作凭据则不挂“去领取”；今天没到也不会补罚。"
+        },
+        {
+          "window": "今晚收手前",
+          "title": "亲见镇世碑的首领",
+          "sourceId": "horizon_first_world_boss",
+          "productionCondition": "通过第 100 关",
+          "targetDisclosureId": "boss:red_furnace_lord",
+          "conditionalOnly": true,
+          "estimatedMinutes": null,
+          "ready": false,
+          "routeReferenceGap": {
+            "stage": 36,
+            "realm": 2,
+            "note": "沿主线的差距不等于两个硬门槛；首领只看实际塔关，洞府丹房按真实境界/拥有史。"
+          },
+          "unlockRule": "specific-boss-raid-threshold",
+          "entryCostHint": "达该首领关位且有讨伐令才可亲征；至少一条真实旧绩才可扫荡。",
+          "button": {
+            "id": "readCondition",
+            "action": "只看条件",
+            "willSpend": false
+          },
+          "fallback": "没有动作凭据则不挂“去领取”；今天没到也不会补罚。"
+        },
+        {
+          "window": "往后三天",
+          "title": "亲手压第一炉",
+          "sourceId": "horizon_alchemy_hall",
+          "productionCondition": "打通第 3-50 关并渡劫结丹",
+          "targetDisclosureId": "alchemy_furnace",
+          "conditionalOnly": true,
+          "estimatedMinutes": null,
+          "ready": false,
+          "routeReferenceGap": {
+            "stage": 86,
+            "realm": 3,
+            "note": "沿主线的差距不等于两个硬门槛；首领只看实际塔关，洞府丹房按真实境界/拥有史。"
+          },
+          "unlockRule": "realm",
+          "entryCostHint": "金丹入炉；普通聚气丹要两株青灵草、20神识可压；留20株是建议，不是入门扣费。",
+          "button": {
+            "id": "readCondition",
+            "action": "只看条件",
+            "willSpend": false
+          },
+          "fallback": "没有动作凭据则不挂“去领取”；今天没到也不会补罚。"
+        }
+      ]
+    },
+    {
+      "id": "conflict",
+      "kind": "return",
+      "feedback": {
+        "status": "ok",
+        "title": "山中这一夜。",
+        "line": "入账 128,575 灵石，入账 53,643 灵气。",
+        "primary": {
+          "id": "current",
+          "button": "看修行所缺",
+          "route": "return.currentRecord",
+          "kind": "read",
+          "willSpend": false,
+          "reason": "先看还差的条件，不用先花钱。"
+        },
+        "secondary": [],
+        "claimed": [
+          {
+            "field": "qiGained",
+            "delta": 53643
+          },
+          {
+            "field": "spiritGained",
+            "delta": 3536.1735473223002
+          },
+          {
+            "field": "spiritStonesGained",
+            "delta": 128575
+          },
+          {
+            "field": "timeDewGained",
+            "delta": 22.63205263181002
+          },
+          {
+            "field": "immortalSeekTokensGained",
+            "delta": 10
+          },
+          {
+            "field": "bodyTemperGained",
+            "delta": 4432
+          }
+        ],
+        "extra": {
+          "unknown": [],
+          "shortages": [
+            {
+              "id": "qi",
+              "missing": 42920
+            },
+            {
+              "id": "cycle",
+              "missing": 1
+            },
+            {
+              "id": "stones",
+              "missing": 961
+            }
+          ],
+          "rush": {
+            "kind": "notReady",
+            "guard": true,
+            "periodsLeft": 0
+          },
+          "otherDays": "昨日记录不重发，已得的东西不会因合卷消失。",
+          "sealed": "未接通的封袋不放进可领按钮；已到账本金不再算一次。"
+        }
+      }
+    },
+    {
+      "id": "old-day",
+      "kind": "return",
+      "feedback": {
+        "status": "dayChanged",
+        "title": "过了子时，先看看眼下的安排。",
+        "line": "这次没有可核对的新收成。",
+        "primary": {
+          "id": "read",
+          "button": "看当前修行",
+          "route": "return.currentRecord",
+          "kind": "read",
+          "willSpend": false
+        },
+        "secondary": [],
+        "claimed": [],
+        "extra": null
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "success-vs-opportunity",
+      "expect": "两种互斥支路不能叠加；主卡1个动作、0自动消费",
+      "actual": "meridianPath"
+    },
+    {
+      "id": "case-controlled-65",
+      "expect": "原局/借势同败，延命3.10秒，不作翻盘",
+      "actual": {
+        "unboostedSec": 16.05,
+        "boostedSec": 19.15,
+        "survivedLongerSec": 3.1,
+        "bothLost": true,
+        "price": 47991,
+        "qi": 4293,
+        "modelChoice": "冲开印堂穴",
+        "mode": "仅已实测同种子、同敌、同构型，金石只是机会成本；不推测胜率。"
+      }
+    },
+    {
+      "id": "stale",
+      "expect": "背包版过时只看当前状态",
+      "actual": {
+        "status": "stale",
+        "title": "先看看现在这一身。",
+        "line": "这次没有可核对的新收成。",
+        "primary": {
+          "id": "read",
+          "button": "看当前修行",
+          "route": "return.currentRecord",
+          "kind": "read",
+          "willSpend": false
+        },
+        "secondary": [],
+        "claimed": [],
+        "extra": null
+      }
+    },
+    {
+      "id": "missing",
+      "expect": "无回归记录不是0收益",
+      "actual": {
+        "status": "noReceipt",
+        "title": "先看看现在这一身。",
+        "line": "这次没有可核对的新收成。",
+        "primary": {
+          "id": "read",
+          "button": "看当前修行",
+          "route": "return.currentRecord",
+          "kind": "read",
+          "willSpend": false
+        },
+        "secondary": [],
+        "claimed": [],
+        "extra": null
+      }
+    },
+    {
+      "id": "pending",
+      "expect": "没有已入账证据不亮领赏",
+      "actual": {
+        "status": "unsettled",
+        "title": "先看看现在这一身。",
+        "line": "这次没有可核对的新收成。",
+        "primary": {
+          "id": "read",
+          "button": "看当前修行",
+          "route": "return.currentRecord",
+          "kind": "read",
+          "willSpend": false
+        },
+        "secondary": [],
+        "claimed": [],
+        "extra": null
+      }
+    },
+    {
+      "id": "partial",
+      "expect": "真0与缺失字段分开",
+      "actual": "灵石未记，灵气无净增。"
+    },
+    {
+      "id": "day-boundary",
+      "expect": "本地日不同先换读，不清掉已有魂晶或重领",
+      "actual": {
+        "status": "dayChanged",
+        "title": "过了子时，先看看眼下的安排。",
+        "line": "这次没有可核对的新收成。",
+        "primary": {
+          "id": "read",
+          "button": "看当前修行",
+          "route": "return.currentRecord",
+          "kind": "read",
+          "willSpend": false
+        },
+        "secondary": [],
+        "claimed": [],
+        "extra": null
+      }
+    },
+    {
+      "id": "no-guardian",
+      "expect": "无部署不可付同价蓄势",
+      "actual": {
+        "kind": "notReady",
+        "guard": false,
+        "periodsLeft": 0
+      }
+    },
+    {
+      "id": "two-bottlenecks",
+      "expect": "两种资金都缺时只认一个下一步、不可自动花钱",
+      "actual": {
+        "id": "current",
+        "deficits": [
+          {
+            "id": "qi",
+            "missing": 42920
+          },
+          {
+            "id": "cycle",
+            "missing": 1
+          },
+          {
+            "id": "stones",
+            "missing": 961
+          }
+        ]
+      }
+    },
+    {
+      "id": "low-wallet",
+      "expect": "不足付款由引擎拒绝",
+      "actual": false
+    },
+    {
+      "id": "wrong-build",
+      "expect": "同关不同构型的战报不拿来建议重买",
+      "actual": {
+        "line": "已经在同一关受阻，不必再花一遍；先看这场是哪一刻失手。",
+        "primary": {
+          "id": "report",
+          "button": "看上次战报",
+          "route": "combat:lastRawReport",
+          "kind": "read",
+          "willSpend": false
+        },
+        "evidence": "repeated attempts, no matched reversal",
+        "details": {
+          "floor": 65,
+          "matched": false,
+          "reason": "没有能证明会翻盘的同条件比较。"
+        }
+      }
+    },
+    {
+      "id": "no-terminal",
+      "expect": "无终局不归因于玩家/武器",
+      "actual": {
+        "line": "这场战报还对不上眼下这一身，先看原战报。",
+        "primary": {
+          "id": "report",
+          "button": "看原战报",
+          "route": "combat:lastRawReport",
+          "kind": "read",
+          "willSpend": false
+        },
+        "evidence": "unknown",
+        "details": null
+      }
+    },
+    {
+      "id": "wrong-enemy",
+      "expect": "65关记录不解释66",
+      "actual": {
+        "line": "这场战报还对不上眼下这一身，先看原战报。",
+        "primary": {
+          "id": "report",
+          "button": "看原战报",
+          "route": "combat:lastRawReport",
+          "kind": "read",
+          "willSpend": false
+        },
+        "evidence": "unknown",
+        "details": null
+      }
+    },
+    {
+      "id": "zero",
+      "expect": "证实为0用无净增，不说“有宝可收”",
+      "actual": "灵石无净增，灵气无净增。"
+    },
+    {
+      "id": "unreachable-sealed",
+      "expect": "没有按钮的旧开匣不挤进前三分钟",
+      "actual": {
+        "uiClaims": [],
+        "engineOnly": [
+          9002,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "opened-not-usable",
+      "expect": "163关可入丹火目录，丹道不足二重，不引向装异火",
+      "actual": {
+        "nominal": true,
+        "zeroTier": false,
+        "daoTwo": true
+      }
+    },
+    {
+      "id": "replay",
+      "expect": "同刻重开净灵石/灵气为零，简报重绘无写入",
+      "actual": {
+        "delta": [
+          0,
+          0
+        ],
+        "sameInput": true
+      }
+    },
+    {
+      "id": "old-life",
+      "expect": "上世简报不可跨世结算",
+      "actual": "stale"
+    },
+    {
+      "id": "horizon-no-eta",
+      "expect": "3个志向，均无伪精确解锁时间",
+      "actual": [
+        [
+          "接下来二十分钟",
+          "horizon_cave_array",
+          null
+        ],
+        [
+          "今晚收手前",
+          "horizon_first_world_boss",
+          null
+        ],
+        [
+          "往后三天",
+          "horizon_alchemy_hall",
+          null
+        ]
+      ]
+    },
+    {
+      "id": "day-checkmark-not-income",
+      "expect": "真实0破条×2亦亮首领拍，额外0晶；四拍不可当成长百分比",
+      "actual": 0
+    },
+    {
+      "id": "no-tower-offline",
+      "expect": "未进塔只见实际灵气增长；没有“回来连过几关”的假战报",
+      "actual": {
+        "before": 0,
+        "after": 0,
+        "button": {
+          "id": "towerAttempt",
+          "kind": "navigate",
+          "button": "去试眼前这一关",
+          "route": "combat:tower-enter",
+          "willSpend": false,
+          "reason": "尚欠旧关实证；再试不等于已经过关。"
+        },
+        "line": "灵石无净增，入账 430 灵气。"
+      }
+    },
+    {
+      "id": "mismatched-receipt",
+      "expect": "同批前后余额与据不符，不能称已入账",
+      "actual": "snapshotMismatch"
+    },
+    {
+      "id": "not-a-loss",
+      "expect": "胜场不冒充败报",
+      "actual": "unknown"
+    },
+    {
+      "id": "changed-loadout",
+      "expect": "阵容已换，旧战报不荐高价重战",
+      "actual": "repeated attempts, no matched reversal"
+    },
+    {
+      "id": "actual-midnight",
+      "expect": "23:59:59与00:00:00相差1秒，旧今日机会重读而非重复付/领",
+      "actual": {
+        "before": "2026-01-05",
+        "after": "2026-01-06",
+        "status": "dayChanged"
+      }
+    },
+    {
+      "id": "identity-bound",
+      "expect": "同数字存量的他人/上界/换单不冒用同一已得回执",
+      "actual": [
+        "stale",
+        "stale",
+        "receiptMismatch"
+      ]
+    },
+    {
+      "id": "empty-click-no-side-effects",
+      "expect": "连画十次三块面后原档不变且没有行动提交",
+      "actual": {
+        "allReadOnly": true,
+        "sameBody": true
+      }
+    },
+    {
+      "id": "stage165-wait",
+      "expect": "70→75多付86135未缩短战斗；75→76换0.275秒，推迟破境318秒",
+      "actual": {
+        "floor": 165,
+        "condition": "同一金丹样档，原始双人阵（护道人 ID 见下），固定甲式；金额是样档差额，绝非通价。",
+        "ids": "chen_yi+lu_weiyin",
+        "rungs": [
+          {
+            "level": 70,
+            "cumulativeStones": 89471,
+            "cashBeforeWait": 176402,
+            "waitSeconds": 521,
+            "fightSeconds": 18.05,
+            "outcome": "won"
+          },
+          {
+            "level": 75,
+            "cumulativeStones": 175606,
+            "cashBeforeWait": 90267,
+            "waitSeconds": 521,
+            "fightSeconds": 18.05,
+            "outcome": "won"
+          },
+          {
+            "level": 76,
+            "cumulativeStones": 198039,
+            "cashBeforeWait": 67834,
+            "waitSeconds": 839,
+            "fightSeconds": 17.775,
+            "outcome": "won"
+          }
+        ],
+        "from70to75": {
+          "additionalStones": 86135,
+          "extraWait": 0,
+          "fightGainSec": 0
+        },
+        "from75to76": {
+          "additionalStones": 22433,
+          "extraWait": 318,
+          "fightGainSec": 0.275
+        }
+      }
+    },
+    {
+      "id": "quick8-is7",
+      "expect": "旧绩8管扫荡取7管；本次2晶，亲打若仍8管3晶；不是全额托管",
+      "actual": {
+        "floor": 115,
+        "history": 8,
+        "quickBars": 7,
+        "quickCrystals": 2,
+        "manualIfEqual": 3,
+        "ticketCost": 1,
+        "claim": "再亲手打满8管才有对照收益，不能承诺。"
+      }
+    },
+    {
+      "id": "market-tail-not-time",
+      "expect": "确认购买/重掷由本人，10000局P50与P99并非同一当日门槛",
+      "actual": {
+        "n": 10000,
+        "metric": "黑市拿到指定货物的总花费（含买下），首盘提供货物、付费重掷不是维持进度义务。",
+        "stage": 115,
+        "min": 242,
+        "P10": 242,
+        "P25": 311,
+        "P50": 491,
+        "P75": 863,
+        "P90": 1552,
+        "P99": 4237,
+        "max": 22069,
+        "worst1Mean": 6083.31
+      }
+    },
+    {
+      "id": "three-profiles-not-one-income",
+      "expect": "14G3原参照是5/15/30分钟；本轮45分钟需另设，不能移植上轮日期",
+      "actual": [
+        5,
+        15,
+        30
+      ]
+    }
+  ]
+}

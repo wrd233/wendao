@@ -1,0 +1,120 @@
+.sd-lesson {
+  position: relative; width: 100%; height: 100%; min-height: 0;
+  background: linear-gradient(145deg, #0b202548, #041417cc);
+}
+.sd-lesson-scroll {
+  box-sizing: border-box; width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain;
+  display: grid; align-content: safe center; justify-items: center;
+  padding: calc(65px + env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+}
+.sd-lesson-paper {
+  width: min(100%, 41rem); min-width: 0; box-sizing: border-box;
+  padding: clamp(16px, 3.4vw, 34px); text-align: center;
+  background: radial-gradient(ellipse at top, #1c3834, transparent 67%), #081b1e;
+  color: #e7ebdc; font-size: 1rem; line-height: 1.55; font-family: var(--font-display);
+}
+.sd-lesson-paper .sd-kicker { justify-content: center; letter-spacing: .12em; font-size: .91rem; }
+.sd-lesson-paper h2 {
+  margin: .45rem 0 .8rem; font-weight: 500; font-size: clamp(1.65rem, 4vw, 2rem);
+  line-height: 1.35; letter-spacing: .12em; color: var(--sd-gold);
+}
+.sd-lesson-paper p { margin: .65rem 0; text-wrap: pretty; }
+.sd-lesson-paper button {
+  min-height: 46px; min-width: 44px; cursor: pointer; touch-action: manipulation;
+  font-family: inherit; -webkit-tap-highlight-color: transparent;
+}
+.sd-lesson-slips, .sd-lesson-roads { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .6rem; }
+.sd-lesson-slips button, .sd-lesson-roads button {
+  display: grid; justify-items: center; align-content: start; gap: .42rem;
+  border-radius: 3px; border: 1px solid #8dc9af68;
+  color: #e1ede4; background: linear-gradient(167deg, #244541, #0f292a 56%, #122322);
+  padding: .85rem .5rem; line-height: 1.55;
+}
+.sd-lesson-slips button { border-block: 3px double #9dc6ae82; }
+.sd-lesson-slips button:last-child { --sd-jade: #d9c9ab; background: linear-gradient(155deg, #3b3a2d, #182525); }
+.sd-lesson-paper b { font-size: 1.14rem; font-weight: 500; letter-spacing: .08em; color: var(--sd-gold); }
+.sd-lesson-paper small { font-size: .88rem; color: var(--sd-jade); font-variant-numeric: tabular-nums; }
+.sd-lesson-paper button span { font-size: .94rem; text-wrap: balance; }
+.sd-lesson-slips em { display: block; font-style: normal; }
+.sd-lesson-mark { width: 71px; height: 71px; color: var(--sd-jade); }
+.sd-lesson-foot {
+  margin-top: .9rem; display: flex; align-items: center; justify-content: space-between;
+  gap: .45rem; color: #bed7cc; font-size: .95rem;
+}
+.sd-lesson-foot .sd-quiet { letter-spacing: .04em; padding: .55rem .8rem; }
+.sd-lesson-paper .sd-call {
+  margin-top: .5rem; color: #ffe0a6; background: linear-gradient(130deg, #2a3026, #3a3022);
+  border-color: #dbb977; min-width: 12rem; font-size: 1.05rem;
+}
+.sd-lesson-paper .sd-call:disabled { opacity: .55; cursor: default; }
+.sd-lesson-jade {
+  display: flex; align-items: center; justify-content: center; gap: 1.3rem; margin: 1rem 0; padding: .9rem 0;
+  border-block: 1px solid var(--sd-line); background: linear-gradient(90deg, transparent, #254a442f, transparent);
+}
+.sd-lesson-pendant { width: clamp(76px, 20vw, 106px); color: #85d9b9; }
+.sd-lesson-jade[data-worn=false] .sd-lesson-pendant { color: #9fb5aa; }
+.sd-lesson-numbers { color: #d9eae5; font-size: 1.85rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.sd-lesson-numbers span { font-size: .85em; color: #cdb887; vertical-align: 3px; }
+.sd-lesson-numbers strong { color: var(--sd-jade); font-size: 1.34em; font-weight: 500; }
+.sd-lesson-jade[data-worn=true] { background: radial-gradient(ellipse, #295548a8, transparent 72%); }
+.sd-lesson-paper[data-draft-spot=route] h2 { margin-bottom: 0; }
+.sd-lesson-paths { height: 44px; width: 100%; color: var(--sd-gold); display: block; }
+.sd-lesson-paths path:not(:last-child) { stroke: #c9ad72a6; fill: none; vector-effect: non-scaling-stroke; }
+.sd-lesson-paths path[data-chosen=true] { stroke: currentColor; stroke-width: 2px; }
+.sd-lesson-roads button[data-kind=elite] { --sd-jade: #efb492; background: linear-gradient(153deg,#412c26,#1d2325); }
+.sd-lesson-roads button[data-kind=camp] { --sd-jade: #f7ce94; background: linear-gradient(153deg,#473b28,#232827); }
+.sd-lesson-roads button[aria-pressed=true] { border-color: var(--sd-gold); box-shadow: inset 0 0 20px #ffe9a626; }
+.sd-lesson-paper .sd-lesson-foes { margin: .9rem 0 .36rem; min-height: 1.6em; color: #cce7da; }
+.sd-lesson-paper button:focus-visible { outline: 2px solid var(--sd-jade); outline-offset: 2px; }
+@media (hover:hover) {
+  .sd-lesson-paper button:enabled:hover { border-color: var(--sd-gold); box-shadow: inset 0 0 24px #edc27728; }
+}
+@media (max-width: 620px) {
+  .sd-lesson-paper { max-width: 25rem; padding: 1.25rem 1rem; }
+  .sd-lesson-slips { grid-template-columns: minmax(0,1fr); gap: .55rem; }
+  .sd-lesson-slips button {
+    grid-template-columns: auto 1fr auto; align-items: center; justify-items: start; gap: .05rem .6rem;
+    padding: .65rem .6rem; text-align: left;
+  }
+  .sd-lesson-slips button span { grid-column: 2/-1; text-wrap: pretty; font-size: .88rem; }
+  .sd-lesson-slips button small { justify-self: end; }
+  .sd-lesson-slips em { display: inline; white-space: nowrap; }
+  .sd-lesson-slips em::before { content: '，'; }
+  .sd-lesson-mark { grid-row: 1/3; width: 50px; height: 50px; }
+  .sd-lesson-roads { gap: .4rem; }
+  .sd-lesson-roads button { padding: .75rem .16rem; }
+  .sd-lesson-roads button b { font-size: 1rem; letter-spacing: .02em; }
+  .sd-lesson-roads button span { font-size: .85rem; }
+  .sd-lesson-jade { gap: 1rem; }
+  .sd-lesson-jade b { font-size: 1rem; }
+}
+@media (max-width: 360px), (max-height: 675px) {
+  .sd-lesson-paper { padding: .75rem; font-size: .91rem; }
+  .sd-lesson-paper h2 { margin: .28rem 0 .6rem; font-size: 1.45rem; }
+  .sd-lesson-foot { margin-top: .55rem; font-size: .86rem; }
+  .sd-lesson-foot .sd-quiet { font-size: .88rem; padding-inline: .45rem; }
+  .sd-lesson-mark { width: 36px; height: 36px; }
+  .sd-lesson-roads button b { font-size: .9rem; }
+  .sd-lesson-pendant { width: 65px; }
+}
+/* Reserve one clear bank for the coach: below in compact portrait, beside
+ * the three lanes in short landscape. The shade must not obscure “不取”. */
+@media (max-height: 745px) {
+  .sd-lesson-scroll { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
+}
+@media (max-height: 610px) and (max-width: 759px) {
+  .sd-lesson-paper .sd-kicker { display: none; }
+  .sd-lesson-slips { gap: .35rem; }
+  .sd-lesson-slips button { padding-block: .31rem; }
+}
+@media (max-height: 610px) and (min-width: 760px) {
+  .sd-spot:is([data-coach=cards],[data-coach=relic],[data-coach=route]) .sd-spot-tip { width: 312px; }
+  .sd-lesson-scroll { padding-right: 350px; padding-bottom: 16px; }
+  .sd-lesson-slips button { gap: .15rem; padding: .45rem .3rem; }
+  .sd-lesson-slips button span { font-size: .82rem; }
+  .sd-lesson-jade { margin-block: .5rem; padding-block: .25rem; }
+  .sd-lesson-paper p { margin-block: .25rem; }
+  .sd-lesson-paper .sd-kicker { display: none; }
+  .sd-lesson-roads button { padding-block: .47rem; }
+  .sd-lesson-paths { height: 25px; }
+}

@@ -1,0 +1,10 @@
+import { catalogue } from "./natalCraft/catalog/runtime25.ts";
+type Data = typeof import("./natalCraft/catalog/relicsAndTechniques");
+export const THUNDERSTORM = catalogue[9] as Data["THUNDERSTORM"];
+export const CAVE_OVERLOAD = catalogue[10] as Data["CAVE_OVERLOAD"];
+export const LIFE_LEECH = catalogue[11] as Data["LIFE_LEECH"];
+export const VOID_SWORD = catalogue[12] as Data["VOID_SWORD"];
+export const TECHNIQUES = catalogue[13] as Data["TECHNIQUES"];
+export const RELICS = catalogue[14] as Data["RELICS"];
+export const RELIC_MAP: Data["RELIC_MAP"]=Object.fromEntries(RELICS.map(x=>[x.id,x]));
+export const TECHNIQUE_MAP: Data["TECHNIQUE_MAP"]=Object.fromEntries(TECHNIQUES.map(x=>[x.id,x]));

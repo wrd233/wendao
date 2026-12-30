@@ -1,0 +1,2046 @@
+{
+ "schema": 1,
+ "importedBaseLimit": 5.8,
+ "sourceSha": "14891402409462bacffde61cc5507634e59dd128",
+ "sourceTree": "674da38719df3b6849aa80889c913075cdf021db",
+ "seed": 1403,
+ "packet": "0.25 absolute units, one axis at a time",
+ "samples": [
+  {
+   "name": "bare",
+   "order": "forward",
+   "fixture": {
+    "stage": 600,
+    "pos": 12,
+    "baseLevel": 180,
+    "old": false
+   },
+   "v13": {
+    "duel": {
+     "ticks": 7200,
+     "seconds": 60,
+     "outcome": "timeout",
+     "remainingHpFraction": 0.873683923478
+    },
+    "panel": 127772758.174,
+    "P": 1,
+    "X": 4.4408920985e-16,
+    "baseDps": 15110896603900,
+    "spread": 1,
+    "targetDps": 15110896603900,
+    "factor": 1,
+    "rawSwordUncapCorrection": 1.52368019012,
+    "oldDamage": 1,
+    "oldPremiumIfIdentifiable": 0
+   },
+   "ledger": [
+    {
+     "id": "p1-main-seat",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 4.4408920985e-16
+    },
+    {
+     "id": "w1-main-object",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 4.4408920985e-16
+    },
+    {
+     "id": "g0-secondary-seats",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 4.4408920985e-16
+    },
+    {
+     "id": "g1-equipment",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 4.4408920985e-16
+    },
+    {
+     "id": "g2-practice",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 4.4408920985e-16
+    },
+    {
+     "id": "g3-world",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 4.4408920985e-16
+    },
+    {
+     "id": "g4-guardians",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 4.4408920985e-16
+    },
+    {
+     "id": "c1-active-medicine",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 4.4408920985e-16
+    }
+   ],
+   "input": {
+    "primary": 0,
+    "weapon": 0,
+    "optional": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "condition": 0,
+    "ehp": 0,
+    "penaltyLog": 0
+   },
+   "logIdentityError": 0,
+   "unpricedMainSideEffectsLog": 0,
+   "candidates": {
+    "I": {
+     "duelAfterEligibleReceipt": {
+      "ticks": 7200,
+      "seconds": 60,
+      "outcome": "timeout",
+      "remainingHpFraction": 0.873683923478
+     },
+     "initialProtectedDeltaPct": 0,
+     "protectedSurvivalAtReceipt": 1,
+     "spread": 1,
+     "L": 5.8,
+     "survival": 1,
+     "protectedFrontierAtReceipt": 1,
+     "rawAfterWeapon025": 1.28167295552,
+     "protectedAfterWeapon025": 1.28167295552,
+     "duelBeforeFrontierCredit": {
+      "ticks": 7200,
+      "seconds": 60,
+      "outcome": "timeout",
+      "remainingHpFraction": 0.873683923478
+     },
+     "target": 15110896603900,
+     "deltaPct": -4.4408920985e-14,
+     "lockedOldFactor": 1,
+     "legacyDebtFactor": 4.4408920985e-16,
+     "targetEhpNoMigration": 480
+    },
+    "II": {
+     "duelAfterEligibleReceipt": {
+      "ticks": 7200,
+      "seconds": 60,
+      "outcome": "timeout",
+      "remainingHpFraction": 0.873683923478
+     },
+     "initialProtectedDeltaPct": 0,
+     "protectedSurvivalAtReceipt": 1,
+     "spread": 1,
+     "L": 5.8,
+     "survival": 1,
+     "protectedFrontierAtReceipt": 1,
+     "rawAfterWeapon025": 1.10218646266,
+     "protectedAfterWeapon025": 1.10218646266,
+     "duelBeforeFrontierCredit": {
+      "ticks": 7200,
+      "seconds": 60,
+      "outcome": "timeout",
+      "remainingHpFraction": 0.873683923478
+     },
+     "target": 15110896603900,
+     "deltaPct": -4.4408920985e-14,
+     "lockedOldFactor": 1,
+     "legacyDebtFactor": 4.4408920985e-16,
+     "targetEhpNoMigration": 480
+    }
+   }
+  },
+  {
+   "name": "d3-edge-60-to-75",
+   "order": "forward",
+   "fixture": {
+    "stage": 150,
+    "pos": 3,
+    "baseLevel": 60,
+    "old": false
+   },
+   "v13": {
+    "duel": {
+     "ticks": 5077,
+     "seconds": 42.30833333333333,
+     "outcome": "slain",
+     "remainingHpFraction": 0.493725940871
+    },
+    "panel": 5565.65056002,
+    "P": 1,
+    "X": 0.183781070289,
+    "baseDps": 49110.1109311,
+    "spread": 1.21904495985,
+    "targetDps": 59867.4332082,
+    "factor": 1.21904495985,
+    "rawSwordUncapCorrection": 1.49324024513,
+    "oldDamage": 1,
+    "oldPremiumIfIdentifiable": 0
+   },
+   "ledger": [
+    {
+     "id": "p1-main-seat",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 2.22044604925e-16
+    },
+    {
+     "id": "w1-main-object",
+     "logIndexDelta": 0.168967720706,
+     "ticket": 0.168967720706,
+     "P": 1,
+     "X": 0.183781070289
+    },
+    {
+     "id": "g0-secondary-seats",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 0.183781070289
+    },
+    {
+     "id": "g1-equipment",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 0.183781070289
+    },
+    {
+     "id": "g2-practice",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 0.183781070289
+    },
+    {
+     "id": "g3-world",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 0.183781070289
+    },
+    {
+     "id": "g4-guardians",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 0.183781070289
+    },
+    {
+     "id": "c1-active-medicine",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 0.183781070289
+    }
+   ],
+   "input": {
+    "primary": 0,
+    "weapon": 0.1689677207059228,
+    "optional": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "condition": 0,
+    "ehp": 0,
+    "penaltyLog": 0
+   },
+   "logIdentityError": 0,
+   "unpricedMainSideEffectsLog": 0,
+   "candidates": {
+    "I": {
+     "duelAfterEligibleReceipt": {
+      "ticks": 5077,
+      "seconds": 42.30833333333333,
+      "outcome": "slain",
+      "remainingHpFraction": 0.493725940871
+     },
+     "initialProtectedDeltaPct": 0,
+     "protectedSurvivalAtReceipt": 1,
+     "spread": 1.09172279555,
+     "L": 3.01851851852,
+     "survival": 1,
+     "protectedFrontierAtReceipt": 1.21904495985,
+     "rawAfterWeapon025": 1.18078866821,
+     "protectedAfterWeapon025": 1.30222538263,
+     "duelBeforeFrontierCredit": {
+      "ticks": 5194,
+      "seconds": 43.28333333333333,
+      "outcome": "slain",
+      "remainingHpFraction": 0.481103981311
+     },
+     "target": 53614.6275954,
+     "deltaPct": -10.4444190736,
+     "lockedOldFactor": 1.09172279555,
+     "legacyDebtFactor": 0.127322164302,
+     "targetEhpNoMigration": 249
+    },
+    "II": {
+     "duelAfterEligibleReceipt": {
+      "ticks": 5077,
+      "seconds": 42.30833333333333,
+      "outcome": "slain",
+      "remainingHpFraction": 0.493725940871
+     },
+     "initialProtectedDeltaPct": 0,
+     "protectedSurvivalAtReceipt": 1,
+     "spread": 1.04536583927,
+     "L": 3.01851851852,
+     "survival": 1,
+     "protectedFrontierAtReceipt": 1.21904495985,
+     "rawAfterWeapon025": 1.0939162874,
+     "protectedAfterWeapon025": 1.26332194287,
+     "duelBeforeFrontierCredit": {
+      "ticks": 5615,
+      "seconds": 46.791666666666664,
+      "outcome": "slain",
+      "remainingHpFraction": 0.489601073361
+     },
+     "target": 51338.0323303,
+     "deltaPct": -14.2471464381,
+     "lockedOldFactor": 1.04536583927,
+     "legacyDebtFactor": 0.173679120577,
+     "targetEhpNoMigration": 249
+    }
+   }
+  },
+  {
+   "name": "mid-mixed",
+   "order": "forward",
+   "fixture": {
+    "stage": 600,
+    "pos": 12,
+    "baseLevel": 180,
+    "old": false
+   },
+   "v13": {
+    "duel": {
+     "ticks": 7200,
+     "seconds": 60,
+     "outcome": "timeout",
+     "remainingHpFraction": 0.807877068488
+    },
+    "panel": 203421242.332,
+    "P": 1,
+    "X": 0.643774649693,
+    "baseDps": 15110896603900,
+    "spread": 1.52096974603,
+    "targetDps": 22983216570000,
+    "factor": 1.52096974603,
+    "rawSwordUncapCorrection": 1.52368019012,
+    "oldDamage": 1,
+    "oldPremiumIfIdentifiable": 0
+   },
+   "ledger": [
+    {
+     "id": "p1-main-seat",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 4.4408920985e-16
+    },
+    {
+     "id": "w1-main-object",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 4.4408920985e-16
+    },
+    {
+     "id": "g0-secondary-seats",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 4.4408920985e-16
+    },
+    {
+     "id": "g1-equipment",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 4.4408920985e-16
+    },
+    {
+     "id": "g2-practice",
+     "logIndexDelta": 0.330829752478,
+     "ticket": 0.330829752478,
+     "P": 1,
+     "X": 0.353828723571
+    },
+    {
+     "id": "g3-world",
+     "logIndexDelta": 0.25460029976,
+     "ticket": 0.25460029976,
+     "P": 1,
+     "X": 0.643774649693
+    },
+    {
+     "id": "g4-guardians",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 0.643774649693
+    },
+    {
+     "id": "c1-active-medicine",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 0.643774649693
+    }
+   ],
+   "input": {
+    "primary": 0,
+    "weapon": 0,
+    "optional": [
+     0,
+     0.3308297524778294,
+     0.25460029976034493,
+     0
+    ],
+    "condition": 0,
+    "ehp": 0,
+    "penaltyLog": 0
+   },
+   "logIdentityError": 0,
+   "unpricedMainSideEffectsLog": 0,
+   "candidates": {
+    "I": {
+     "duelAfterEligibleReceipt": {
+      "ticks": 7200,
+      "seconds": 60,
+      "outcome": "timeout",
+      "remainingHpFraction": 0.807877068488
+     },
+     "initialProtectedDeltaPct": 0,
+     "protectedSurvivalAtReceipt": 1,
+     "spread": 1.32613141876,
+     "L": 5.8,
+     "survival": 1,
+     "protectedFrontierAtReceipt": 1.52096974603,
+     "rawAfterWeapon025": 1.60780437428,
+     "protectedAfterWeapon025": 1.79037575931,
+     "duelBeforeFrontierCredit": {
+      "ticks": 7200,
+      "seconds": 60,
+      "outcome": "timeout",
+      "remainingHpFraction": 0.832488281633
+     },
+     "target": 20039034752100,
+     "deltaPct": -12.8101382543,
+     "lockedOldFactor": 1.32613141876,
+     "legacyDebtFactor": 0.194838327273,
+     "targetEhpNoMigration": 480
+    },
+    "II": {
+     "duelAfterEligibleReceipt": {
+      "ticks": 7200,
+      "seconds": 60,
+      "outcome": "timeout",
+      "remainingHpFraction": 0.807877068488
+     },
+     "initialProtectedDeltaPct": 0,
+     "protectedSurvivalAtReceipt": 1,
+     "spread": 1.08437415414,
+     "L": 5.8,
+     "survival": 1,
+     "protectedFrontierAtReceipt": 1.52096974603,
+     "rawAfterWeapon025": 1.19518251316,
+     "protectedAfterWeapon025": 1.62151892787,
+     "duelBeforeFrontierCredit": {
+      "ticks": 7200,
+      "seconds": 60,
+      "outcome": "timeout",
+      "remainingHpFraction": 0.863026110879
+     },
+     "target": 16385865723200,
+     "deltaPct": -28.7050806258,
+     "lockedOldFactor": 1.08437415414,
+     "legacyDebtFactor": 0.436595591893,
+     "targetEhpNoMigration": 480
+    }
+   }
+  },
+  {
+   "name": "weaker-stance",
+   "order": "forward",
+   "fixture": {
+    "stage": 600,
+    "pos": 12,
+    "baseLevel": 180,
+    "old": false
+   },
+   "v13": {
+    "duel": {
+     "ticks": 7200,
+     "seconds": 60,
+     "outcome": "timeout",
+     "remainingHpFraction": 0.873683923295
+    },
+    "panel": 103683268.655,
+    "P": 1,
+    "X": 2.22044604925e-16,
+    "baseDps": 15110896603900,
+    "spread": 1,
+    "targetDps": 15110896603900,
+    "factor": 1,
+    "rawSwordUncapCorrection": 1.37538307238,
+    "oldDamage": 1,
+    "oldPremiumIfIdentifiable": 0
+   },
+   "ledger": [
+    {
+     "id": "p1-main-seat",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 4.4408920985e-16
+    },
+    {
+     "id": "w1-main-object",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 4.4408920985e-16
+    },
+    {
+     "id": "g0-secondary-seats",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 4.4408920985e-16
+    },
+    {
+     "id": "g1-equipment",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 4.4408920985e-16
+    },
+    {
+     "id": "g2-practice",
+     "logIndexDelta": -0.311970995897,
+     "ticket": -0.311970995897,
+     "P": 1,
+     "X": 2.22044604925e-16
+    },
+    {
+     "id": "g3-world",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 2.22044604925e-16
+    },
+    {
+     "id": "g4-guardians",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 2.22044604925e-16
+    },
+    {
+     "id": "c1-active-medicine",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1,
+     "X": 2.22044604925e-16
+    }
+   ],
+   "input": {
+    "primary": 0,
+    "weapon": 0,
+    "optional": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "condition": 0,
+    "ehp": 0,
+    "penaltyLog": -0.31197099589689614
+   },
+   "logIdentityError": 0,
+   "unpricedMainSideEffectsLog": 0,
+   "candidates": {
+    "I": {
+     "duelAfterEligibleReceipt": {
+      "ticks": 7200,
+      "seconds": 60,
+      "outcome": "timeout",
+      "remainingHpFraction": 0.873683923295
+     },
+     "initialProtectedDeltaPct": 0,
+     "protectedSurvivalAtReceipt": 1,
+     "spread": 0.732002759004,
+     "L": 5.8,
+     "survival": 1,
+     "protectedFrontierAtReceipt": 1,
+     "rawAfterWeapon025": 0.938188139581,
+     "protectedAfterWeapon025": 1.19528223472,
+     "duelBeforeFrontierCredit": {
+      "ticks": 7200,
+      "seconds": 60,
+      "outcome": "timeout",
+      "remainingHpFraction": 0.907536283345
+     },
+     "target": 11061218005100,
+     "deltaPct": -26.7997240996,
+     "lockedOldFactor": 0.732002759004,
+     "legacyDebtFactor": 0.267997240996,
+     "targetEhpNoMigration": 480
+    },
+    "II": {
+     "duelAfterEligibleReceipt": {
+      "ticks": 7200,
+      "seconds": 60,
+      "outcome": "timeout",
+      "remainingHpFraction": 0.873683923295
+     },
+     "initialProtectedDeltaPct": 0,
+     "protectedSurvivalAtReceipt": 1,
+     "spread": 0.732002759004,
+     "L": 5.8,
+     "survival": 1,
+     "protectedFrontierAtReceipt": 1,
+     "rawAfterWeapon025": 0.806803531607,
+     "protectedAfterWeapon025": 1.07084528492,
+     "duelBeforeFrontierCredit": {
+      "ticks": 7200,
+      "seconds": 60,
+      "outcome": "timeout",
+      "remainingHpFraction": 0.907536283345
+     },
+     "target": 11061218005100,
+     "deltaPct": -26.7997240996,
+     "lockedOldFactor": 0.732002759004,
+     "legacyDebtFactor": 0.267997240996,
+     "targetEhpNoMigration": 480
+    }
+   }
+  },
+  {
+   "name": "rich-front",
+   "order": "forward",
+   "fixture": {
+    "stage": 600,
+    "pos": 12,
+    "baseLevel": 200,
+    "old": false
+   },
+   "v13": {
+    "duel": {
+     "ticks": 600,
+     "seconds": 5,
+     "outcome": "won",
+     "remainingHpFraction": 0
+    },
+    "panel": 33166908927.1,
+    "P": 1.598,
+    "X": 33.191281669,
+    "baseDps": 53318292093700,
+    "spread": 5.48802914365,
+    "targetDps": 292612340900000,
+    "factor": 5.48802914365,
+    "rawSwordUncapCorrection": 3.42686738892,
+    "oldDamage": 1,
+    "oldPremiumIfIdentifiable": 0
+   },
+   "ledger": [
+    {
+     "id": "p1-main-seat",
+     "logIndexDelta": 1.18814213257,
+     "ticket": 0.598,
+     "P": 1.598,
+     "X": 1.13004996959
+    },
+    {
+     "id": "w1-main-object",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1.598,
+     "X": 1.13004996959
+    },
+    {
+     "id": "g0-secondary-seats",
+     "logIndexDelta": 0.420243966049,
+     "ticket": 0.420243966049,
+     "P": 1.598,
+     "X": 1.64836062364
+    },
+    {
+     "id": "g1-equipment",
+     "logIndexDelta": 1.34075542916,
+     "ticket": 1.34075542916,
+     "P": 1.598,
+     "X": 2.36212750216
+    },
+    {
+     "id": "g2-practice",
+     "logIndexDelta": 1.64245024482,
+     "ticket": 1.64245024482,
+     "P": 1.598,
+     "X": 4.86679607965
+    },
+    {
+     "id": "g3-world",
+     "logIndexDelta": 3.00817318275,
+     "ticket": 3.00817318275,
+     "P": 1.598,
+     "X": 27.7139250759
+    },
+    {
+     "id": "g4-guardians",
+     "logIndexDelta": 1.17844585957,
+     "ticket": 1.17844585957,
+     "P": 1.598,
+     "X": 33.191281669
+    },
+    {
+     "id": "c1-active-medicine",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1.598,
+     "X": 33.191281669
+    }
+   ],
+   "input": {
+    "primary": 0.5979999999999999,
+    "weapon": 0,
+    "optional": [
+     1.3407554291630657,
+     2.0626942108736444,
+     3.008173182750874,
+     1.1784458595741754
+    ],
+    "condition": 0,
+    "ehp": 169.89397469700515,
+    "penaltyLog": 0
+   },
+   "logIdentityError": 0,
+   "unpricedMainSideEffectsLog": 1.18814213257,
+   "candidates": {
+    "I": {
+     "duelAfterEligibleReceipt": {
+      "ticks": 600,
+      "seconds": 5,
+      "outcome": "won",
+      "remainingHpFraction": 0
+     },
+     "initialProtectedDeltaPct": -1.11022302463e-14,
+     "protectedSurvivalAtReceipt": 2.39599363783,
+     "spread": 3.05869201332,
+     "L": 5.8,
+     "survival": 2.39599363783,
+     "protectedFrontierAtReceipt": 5.48802914365,
+     "rawAfterWeapon025": 3.34036496884,
+     "protectedAfterWeapon025": 5.52008455427,
+     "duelBeforeFrontierCredit": {
+      "ticks": 990,
+      "seconds": 8.25,
+      "outcome": "won",
+      "remainingHpFraction": 0
+     },
+     "target": 163084234191000,
+     "deltaPct": -44.2661120548,
+     "lockedOldFactor": 3.05869201332,
+     "legacyDebtFactor": 2.42933713033,
+     "targetEhpNoMigration": 1150.07694616
+    },
+    "II": {
+     "duelAfterEligibleReceipt": {
+      "ticks": 600,
+      "seconds": 5,
+      "outcome": "won",
+      "remainingHpFraction": 0
+     },
+     "initialProtectedDeltaPct": 0,
+     "protectedSurvivalAtReceipt": 2.39599363783,
+     "spread": 2.1521656987,
+     "L": 5.8,
+     "survival": 2.39599363783,
+     "protectedFrontierAtReceipt": 5.48802914365,
+     "rawAfterWeapon025": 2.37208789851,
+     "protectedAfterWeapon025": 5.50683737652,
+     "duelBeforeFrontierCredit": {
+      "ticks": 1248,
+      "seconds": 10.4,
+      "outcome": "won",
+      "remainingHpFraction": 0
+     },
+     "target": 114749799357000,
+     "deltaPct": -60.7843609725,
+     "lockedOldFactor": 2.1521656987,
+     "legacyDebtFactor": 3.33586344495,
+     "targetEhpNoMigration": 1150.07694616
+    }
+   }
+  },
+  {
+   "name": "rich-front-reverse",
+   "order": "reverseOptional",
+   "fixture": {
+    "stage": 600,
+    "pos": 12,
+    "baseLevel": 200,
+    "old": false
+   },
+   "v13": {
+    "duel": {
+     "ticks": 600,
+     "seconds": 5,
+     "outcome": "won",
+     "remainingHpFraction": 0
+    },
+    "panel": 33166908927.1,
+    "P": 1.598,
+    "X": 33.191281669,
+    "baseDps": 53318292093700,
+    "spread": 5.48802914365,
+    "targetDps": 292612340900000,
+    "factor": 5.48802914365,
+    "rawSwordUncapCorrection": 3.42686738892,
+    "oldDamage": 1,
+    "oldPremiumIfIdentifiable": 0
+   },
+   "ledger": [
+    {
+     "id": "p1-main-seat",
+     "logIndexDelta": 1.18814213257,
+     "ticket": 0.598,
+     "P": 1.598,
+     "X": 1.13004996959
+    },
+    {
+     "id": "w1-main-object",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1.598,
+     "X": 1.13004996959
+    },
+    {
+     "id": "g0-secondary-seats",
+     "logIndexDelta": 0.420243966049,
+     "ticket": 0.420243966049,
+     "P": 1.598,
+     "X": 1.64836062364
+    },
+    {
+     "id": "c1-active-medicine",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1.598,
+     "X": 1.64836062364
+    },
+    {
+     "id": "g4-guardians",
+     "logIndexDelta": 1.27063992161,
+     "ticket": 1.27063992161,
+     "P": 1.598,
+     "X": 6.05523682493
+    },
+    {
+     "id": "g3-world",
+     "logIndexDelta": 3.27260813281,
+     "ticket": 3.27260813281,
+     "P": 1.598,
+     "X": 21.4571470926
+    },
+    {
+     "id": "g2-practice",
+     "logIndexDelta": 1.5713718186,
+     "ticket": 1.5713718186,
+     "P": 1.598,
+     "X": 33.9995635435
+    },
+    {
+     "id": "g1-equipment",
+     "logIndexDelta": 1.05520484329,
+     "ticket": 1.05520484329,
+     "P": 1.598,
+     "X": 33.191281669
+    }
+   ],
+   "input": {
+    "primary": 0.5979999999999999,
+    "weapon": 0,
+    "optional": [
+     1.0552048432938896,
+     1.9916157846518905,
+     3.272608132810589,
+     1.2706399216053903
+    ],
+    "condition": 0,
+    "ehp": 169.89397469700515,
+    "penaltyLog": 0
+   },
+   "logIdentityError": 0,
+   "unpricedMainSideEffectsLog": 1.18814213257,
+   "candidates": {
+    "I": {
+     "duelAfterEligibleReceipt": {
+      "ticks": 600,
+      "seconds": 5,
+      "outcome": "won",
+      "remainingHpFraction": 0
+     },
+     "initialProtectedDeltaPct": -1.11022302463e-14,
+     "protectedSurvivalAtReceipt": 2.39599363783,
+     "spread": 3.05869201332,
+     "L": 5.8,
+     "survival": 2.39599363783,
+     "protectedFrontierAtReceipt": 5.48802914365,
+     "rawAfterWeapon025": 3.34036496884,
+     "protectedAfterWeapon025": 5.52008455427,
+     "duelBeforeFrontierCredit": {
+      "ticks": 990,
+      "seconds": 8.25,
+      "outcome": "won",
+      "remainingHpFraction": 0
+     },
+     "target": 163084234191000,
+     "deltaPct": -44.2661120548,
+     "lockedOldFactor": 3.05869201332,
+     "legacyDebtFactor": 2.42933713033,
+     "targetEhpNoMigration": 1150.07694616
+    },
+    "II": {
+     "duelAfterEligibleReceipt": {
+      "ticks": 600,
+      "seconds": 5,
+      "outcome": "won",
+      "remainingHpFraction": 0
+     },
+     "initialProtectedDeltaPct": 0,
+     "protectedSurvivalAtReceipt": 2.39599363783,
+     "spread": 2.14161045977,
+     "L": 5.8,
+     "survival": 2.39599363783,
+     "protectedFrontierAtReceipt": 5.48802914365,
+     "rawAfterWeapon025": 2.36045405706,
+     "protectedAfterWeapon025": 5.5066911324,
+     "duelBeforeFrontierCredit": {
+      "ticks": 1254,
+      "seconds": 10.45,
+      "outcome": "won",
+      "remainingHpFraction": 0
+     },
+     "target": 114187012045000,
+     "deltaPct": -60.9766930219,
+     "lockedOldFactor": 2.14161045977,
+     "legacyDebtFactor": 3.34641868388,
+     "targetEhpNoMigration": 1150.07694616
+    }
+   }
+  },
+  {
+   "name": "rich-old",
+   "order": "forward",
+   "fixture": {
+    "stage": 600,
+    "pos": 12,
+    "baseLevel": 200,
+    "old": true
+   },
+   "v13": {
+    "duel": {
+     "ticks": 13,
+     "seconds": 0.10833333333333334,
+     "outcome": "won",
+     "remainingHpFraction": 0
+    },
+    "panel": 33166908927.1,
+    "P": 1.598,
+    "X": 33.191281817,
+    "baseDps": 53318292093700,
+    "spread": 5.48802914491,
+    "targetDps": 21862613790800000,
+    "factor": 410.039649289,
+    "rawSwordUncapCorrection": 3.42686738892,
+    "oldDamage": 4,
+    "oldPremiumIfIdentifiable": 102.509912322
+   },
+   "ledger": [
+    {
+     "id": "p1-main-seat",
+     "logIndexDelta": 1.18814213257,
+     "ticket": 0.598,
+     "P": 1.598,
+     "X": 1.13004996959
+    },
+    {
+     "id": "w1-main-object",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1.598,
+     "X": 1.13004996959
+    },
+    {
+     "id": "g0-secondary-seats",
+     "logIndexDelta": 0.420243966049,
+     "ticket": 0.420243966049,
+     "P": 1.598,
+     "X": 1.64836062364
+    },
+    {
+     "id": "g1-equipment",
+     "logIndexDelta": 1.34075542916,
+     "ticket": 1.34075542916,
+     "P": 1.598,
+     "X": 2.36212750216
+    },
+    {
+     "id": "g2-practice",
+     "logIndexDelta": 1.64245024482,
+     "ticket": 1.64245024482,
+     "P": 1.598,
+     "X": 4.86679607965
+    },
+    {
+     "id": "g3-world",
+     "logIndexDelta": 3.00817318275,
+     "ticket": 3.00817318275,
+     "P": 1.598,
+     "X": 27.7139250759
+    },
+    {
+     "id": "g4-guardians",
+     "logIndexDelta": 1.17844585957,
+     "ticket": 1.17844585957,
+     "P": 1.598,
+     "X": 33.191281669
+    },
+    {
+     "id": "c1-active-medicine",
+     "logIndexDelta": 0,
+     "ticket": 0,
+     "P": 1.598,
+     "X": 33.191281669
+    }
+   ],
+   "input": {
+    "primary": 0.5979999999999999,
+    "weapon": 0,
+    "optional": [
+     1.3407554291630657,
+     2.0626942108736444,
+     3.008173182750874,
+     1.1784458595741754
+    ],
+    "condition": 0,
+    "ehp": 169.89397469700515,
+    "penaltyLog": 0
+   },
+   "logIdentityError": 0,
+   "unpricedMainSideEffectsLog": 1.18814213257,
+   "candidates": {
+    "I": {
+     "duelAfterEligibleReceipt": {
+      "ticks": 13,
+      "seconds": 0.10833333333333334,
+      "outcome": "won",
+      "remainingHpFraction": 0
+     },
+     "initialProtectedDeltaPct": 0,
+     "protectedSurvivalAtReceipt": 2.39599363783,
+     "spread": 3.05869201332,
+     "L": 5.8,
+     "survival": 2.39599363783,
+     "protectedFrontierAtReceipt": 3.05869201332,
+     "rawAfterWeapon025": 3.34036496884,
+     "protectedAfterWeapon025": 3.34036496884,
+     "duelBeforeFrontierCredit": {
+      "ticks": 13,
+      "seconds": 0.10833333333333334,
+      "outcome": "won",
+      "remainingHpFraction": 0
+     },
+     "target": 21862613790800000,
+     "deltaPct": 0,
+     "lockedOldFactor": 410.039649289,
+     "legacyDebtFactor": 0,
+     "targetEhpNoMigration": 1150.07694616
+    },
+    "II": {
+     "duelAfterEligibleReceipt": {
+      "ticks": 13,
+      "seconds": 0.10833333333333334,
+      "outcome": "won",
+      "remainingHpFraction": 0
+     },
+     "initialProtectedDeltaPct": 0,
+     "protectedSurvivalAtReceipt": 2.39599363783,
+     "spread": 2.1521656987,
+     "L": 5.8,
+     "survival": 2.39599363783,
+     "protectedFrontierAtReceipt": 2.1521656987,
+     "rawAfterWeapon025": 2.37208789851,
+     "protectedAfterWeapon025": 2.37208789851,
+     "duelBeforeFrontierCredit": {
+      "ticks": 13,
+      "seconds": 0.10833333333333334,
+      "outcome": "won",
+      "remainingHpFraction": 0
+     },
+     "target": 21862613790800000,
+     "deltaPct": 0,
+     "lockedOldFactor": 410.039649289,
+     "legacyDebtFactor": 0,
+     "targetEhpNoMigration": 1150.07694616
+    }
+   }
+  }
+ ],
+ "marginal": [
+  {
+   "tier": "zero",
+   "mode": "I",
+   "pos": 1,
+   "baseline": 1,
+   "deltas": [
+    9.44522950923,
+    5.21973209721,
+    5.21973209721,
+    5.21973209721,
+    5.21973209721,
+    2.15236507154
+   ],
+   "minPct": 2.15236507154,
+   "maxPct": 9.44522950923
+  },
+  {
+   "tier": "zero",
+   "mode": "I",
+   "pos": 3,
+   "baseline": 1,
+   "deltas": [
+    12.5237259698,
+    6.92100645701,
+    6.92100645701,
+    6.92100645701,
+    6.92100645701,
+    2.62520647648
+   ],
+   "minPct": 2.62520647648,
+   "maxPct": 12.5237259698
+  },
+  {
+   "tier": "zero",
+   "mode": "I",
+   "pos": 4,
+   "baseline": 1,
+   "deltas": [
+    18.0813607414,
+    9.99233093603,
+    9.99233093603,
+    9.99233093603,
+    9.99233093603,
+    3.33954099983
+   ],
+   "minPct": 3.33954099983,
+   "maxPct": 18.0813607414
+  },
+  {
+   "tier": "zero",
+   "mode": "I",
+   "pos": 7,
+   "baseline": 1,
+   "deltas": [
+    22.8831107177,
+    12.6459296071,
+    12.6459296071,
+    12.6459296071,
+    12.6459296071,
+    3.85610671137
+   ],
+   "minPct": 3.85610671137,
+   "maxPct": 22.8831107177
+  },
+  {
+   "tier": "zero",
+   "mode": "I",
+   "pos": 8,
+   "baseline": 1,
+   "deltas": [
+    26.3307784253,
+    14.5512196561,
+    14.5512196561,
+    14.5512196561,
+    14.5512196561,
+    4.18523330935
+   ],
+   "minPct": 4.18523330935,
+   "maxPct": 26.3307784253
+  },
+  {
+   "tier": "zero",
+   "mode": "I",
+   "pos": 12,
+   "baseline": 1,
+   "deltas": [
+    28.167295552,
+    15.5661370156,
+    15.5661370156,
+    15.5661370156,
+    15.5661370156,
+    4.34892417504
+   ],
+   "minPct": 4.34892417504,
+   "maxPct": 28.167295552
+  },
+  {
+   "tier": "zero",
+   "mode": "II",
+   "pos": 1,
+   "baseline": 1,
+   "deltas": [
+    5.20239620287,
+    1.90302519853,
+    1.90302519853,
+    1.90302519853,
+    1.90302519853,
+    1.57787215803
+   ],
+   "minPct": 1.57787215803,
+   "maxPct": 5.20239620287
+  },
+  {
+   "tier": "zero",
+   "mode": "II",
+   "pos": 3,
+   "baseline": 1,
+   "deltas": [
+    6.30560665319,
+    2.29893419105,
+    2.29893419105,
+    2.29893419105,
+    2.29893419105,
+    1.90550529521
+   ],
+   "minPct": 1.90550529521,
+   "maxPct": 6.30560665319
+  },
+  {
+   "tier": "zero",
+   "mode": "II",
+   "pos": 4,
+   "baseline": 1,
+   "deltas": [
+    7.94734123106,
+    2.88335252913,
+    2.88335252913,
+    2.88335252913,
+    2.88335252913,
+    2.38874624916
+   ],
+   "minPct": 2.38874624916,
+   "maxPct": 7.94734123106
+  },
+  {
+   "tier": "zero",
+   "mode": "II",
+   "pos": 7,
+   "baseline": 1,
+   "deltas": [
+    9.11661189266,
+    3.29618803054,
+    3.29618803054,
+    3.29618803054,
+    3.29618803054,
+    2.72982910744
+   ],
+   "minPct": 2.72982910744,
+   "maxPct": 9.11661189266
+  },
+  {
+   "tier": "zero",
+   "mode": "II",
+   "pos": 8,
+   "baseline": 1,
+   "deltas": [
+    9.85403409522,
+    3.55512288091,
+    3.55512288091,
+    3.55512288091,
+    3.55512288091,
+    2.94364197085
+   ],
+   "minPct": 2.94364197085,
+   "maxPct": 9.85403409522
+  },
+  {
+   "tier": "zero",
+   "mode": "II",
+   "pos": 12,
+   "baseline": 1,
+   "deltas": [
+    10.2186462665,
+    3.68274765807,
+    3.68274765807,
+    3.68274765807,
+    3.68274765807,
+    3.04899349898
+   ],
+   "minPct": 3.04899349898,
+   "maxPct": 10.2186462665
+  },
+  {
+   "tier": "low",
+   "mode": "I",
+   "pos": 1,
+   "baseline": 1.17971264119,
+   "deltas": [
+    5.92925112766,
+    3.60720450377,
+    3.60720450377,
+    3.60720450377,
+    3.60720450377,
+    1.97527417337
+   ],
+   "minPct": 1.97527417337,
+   "maxPct": 5.92925112766
+  },
+  {
+   "tier": "low",
+   "mode": "I",
+   "pos": 3,
+   "baseline": 1.23800552336,
+   "deltas": [
+    7.4998742137,
+    4.56273135661,
+    4.56273135661,
+    4.56273135661,
+    4.56273135661,
+    2.406553239
+   ],
+   "minPct": 2.406553239,
+   "maxPct": 7.4998742137
+  },
+  {
+   "tier": "low",
+   "mode": "I",
+   "pos": 4,
+   "baseline": 1.34312476663,
+   "deltas": [
+    9.99726177892,
+    6.0820779788,
+    6.0820779788,
+    6.0820779788,
+    6.0820779788,
+    3.05629648022
+   ],
+   "minPct": 3.05629648022,
+   "maxPct": 9.99726177892
+  },
+  {
+   "tier": "low",
+   "mode": "I",
+   "pos": 7,
+   "baseline": 1.43388742191,
+   "deltas": [
+    11.8655704116,
+    7.21870909279,
+    7.21870909279,
+    7.21870909279,
+    7.21870909279,
+    3.52480780987
+   ],
+   "minPct": 3.52480780987,
+   "maxPct": 11.8655704116
+  },
+  {
+   "tier": "low",
+   "mode": "I",
+   "pos": 8,
+   "baseline": 1.49904181551,
+   "deltas": [
+    13.0698625373,
+    7.9513695732,
+    7.9513695732,
+    7.9513695732,
+    7.9513695732,
+    3.82272992643
+   ],
+   "minPct": 3.82272992643,
+   "maxPct": 13.0698625373
+  },
+  {
+   "tier": "low",
+   "mode": "I",
+   "pos": 12,
+   "baseline": 1.53374707739,
+   "deltas": [
+    13.6702898531,
+    8.31665417174,
+    8.31665417174,
+    8.31665417174,
+    8.31665417174,
+    3.970731558
+   ],
+   "minPct": 3.970731558,
+   "maxPct": 13.6702898531
+  },
+  {
+   "tier": "low",
+   "mode": "II",
+   "pos": 1,
+   "baseline": 1.10474680732,
+   "deltas": [
+    3.96013987935,
+    1.52900645419,
+    1.38389085207,
+    1.6998165865,
+    1.90302519853,
+    1.4694438242
+   ],
+   "minPct": 1.38389085207,
+   "maxPct": 3.96013987935
+  },
+  {
+   "tier": "low",
+   "mode": "II",
+   "pos": 3,
+   "baseline": 1.12761706664,
+   "deltas": [
+    4.79396303366,
+    1.8464011051,
+    1.67091495106,
+    2.05302538442,
+    2.29893419105,
+    1.77436665002
+   ],
+   "minPct": 1.67091495106,
+   "maxPct": 4.79396303366
+  },
+  {
+   "tier": "low",
+   "mode": "II",
+   "pos": 4,
+   "baseline": 1.16207705388,
+   "deltas": [
+    6.03107091287,
+    2.31448363888,
+    2.09405430268,
+    2.57414782701,
+    2.88335252913,
+    2.22398914916
+   ],
+   "minPct": 2.09405430268,
+   "maxPct": 6.03107091287
+  },
+  {
+   "tier": "low",
+   "mode": "II",
+   "pos": 7,
+   "baseline": 1.18693043833,
+   "deltas": [
+    6.90947263748,
+    2.64482643347,
+    2.39256920643,
+    2.94208187373,
+    3.29618803054,
+    2.5412561301
+   ],
+   "minPct": 2.39256920643,
+   "maxPct": 6.90947263748
+  },
+  {
+   "tier": "low",
+   "mode": "II",
+   "pos": 8,
+   "baseline": 1.20273742025,
+   "deltas": [
+    7.46231888422,
+    2.85188953215,
+    2.57963599142,
+    3.17277456627,
+    3.55512288091,
+    2.74010300143
+   ],
+   "minPct": 2.57963599142,
+   "maxPct": 7.46231888422
+  },
+  {
+   "tier": "low",
+   "mode": "II",
+   "pos": 12,
+   "baseline": 1.21059097205,
+   "deltas": [
+    7.73534770322,
+    2.95391040125,
+    2.67179153417,
+    3.28645676378,
+    3.68274765807,
+    2.83807000561
+   ],
+   "minPct": 2.67179153417,
+   "maxPct": 7.73534770322
+  },
+  {
+   "tier": "mid",
+   "mode": "I",
+   "pos": 1,
+   "baseline": 1.69246087595,
+   "deltas": [
+    1.65531524476,
+    0.89244158348,
+    0.89244158348,
+    0.89244158348,
+    0.89244158348,
+    0.828737060756
+   ],
+   "minPct": 0.828737060756,
+   "maxPct": 1.65531524476
+  },
+  {
+   "tier": "mid",
+   "mode": "I",
+   "pos": 3,
+   "baseline": 1.92150662032,
+   "deltas": [
+    1.95157364334,
+    1.05216542774,
+    1.05216542774,
+    1.05216542774,
+    1.05216542774,
+    1.00128533741
+   ],
+   "minPct": 1.00128533741,
+   "maxPct": 1.95157364334
+  },
+  {
+   "tier": "mid",
+   "mode": "I",
+   "pos": 4,
+   "baseline": 2.33876217814,
+   "deltas": [
+    2.34784439142,
+    1.26580962332,
+    1.26580962332,
+    1.26580962332,
+    1.26580962332,
+    1.25588589098
+   ],
+   "minPct": 1.25588589098,
+   "maxPct": 2.34784439142
+  },
+  {
+   "tier": "mid",
+   "mode": "I",
+   "pos": 7,
+   "baseline": 2.70278765353,
+   "deltas": [
+    2.59721356582,
+    1.40025375508,
+    1.40025375508,
+    1.40025375508,
+    1.40025375508,
+    1.43559580026
+   ],
+   "minPct": 1.40025375508,
+   "maxPct": 2.59721356582
+  },
+  {
+   "tier": "mid",
+   "mode": "I",
+   "pos": 8,
+   "baseline": 2.96598009592,
+   "deltas": [
+    2.7407409316,
+    1.47763465881,
+    1.47763465881,
+    1.47763465881,
+    1.47763465881,
+    1.54822763833
+   ],
+   "minPct": 1.47763465881,
+   "maxPct": 2.7407409316
+  },
+  {
+   "tier": "mid",
+   "mode": "I",
+   "pos": 12,
+   "baseline": 3.10675878504,
+   "deltas": [
+    2.80789105225,
+    1.51383776887,
+    1.51383776887,
+    1.51383776887,
+    1.51383776887,
+    1.60371377997
+   ],
+   "minPct": 1.51383776887,
+   "maxPct": 2.80789105225
+  },
+  {
+   "tier": "mid",
+   "mode": "II",
+   "pos": 1,
+   "baseline": 1.45041421674,
+   "deltas": [
+    1.70056433598,
+    0.435533780712,
+    0.537734878832,
+    1.05805233259,
+    0.975805697734,
+    0.708782451559
+   ],
+   "minPct": 0.435533780712,
+   "maxPct": 1.70056433598
+  },
+  {
+   "tier": "mid",
+   "mode": "II",
+   "pos": 3,
+   "baseline": 1.5657051447,
+   "deltas": [
+    2.05393007325,
+    0.525355374716,
+    0.648701721299,
+    1.27707155275,
+    1.17770069127,
+    0.855196471018
+   ],
+   "minPct": 0.525355374716,
+   "maxPct": 2.05393007325
+  },
+  {
+   "tier": "mid",
+   "mode": "II",
+   "pos": 4,
+   "baseline": 1.75190354316,
+   "deltas": [
+    2.57528503703,
+    0.657457314465,
+    0.811944447799,
+    1.59969223035,
+    1.47503547212,
+    1.07067835472
+   ],
+   "minPct": 0.657457314465,
+   "maxPct": 2.57528503703
+  },
+  {
+   "tier": "mid",
+   "mode": "II",
+   "pos": 7,
+   "baseline": 1.8959028317,
+   "deltas": [
+    2.94338394955,
+    0.750427077588,
+    0.926860319266,
+    1.8271051551,
+    1.68458065881,
+    1.22243470649
+   ],
+   "minPct": 0.750427077588,
+   "maxPct": 2.94338394955
+  },
+  {
+   "tier": "mid",
+   "mode": "II",
+   "pos": 8,
+   "baseline": 1.9918801208,
+   "deltas": [
+    3.17418030493,
+    0.808592906256,
+    0.998769187182,
+    1.96953615407,
+    1.81580247275,
+    1.31742445529
+   ],
+   "minPct": 0.808592906256,
+   "maxPct": 3.17418030493
+  },
+  {
+   "tier": "mid",
+   "mode": "II",
+   "pos": 12,
+   "baseline": 2.04086563526,
+   "deltas": [
+    3.2879136689,
+    0.837220732695,
+    1.03416457418,
+    2.03968020024,
+    1.88042103687,
+    1.36418871746
+   ],
+   "minPct": 0.837220732695,
+   "maxPct": 3.2879136689
+  },
+  {
+   "tier": "high",
+   "mode": "I",
+   "pos": 1,
+   "baseline": 2.23841475405,
+   "deltas": [
+    0.249896537795,
+    0.0670294237557,
+    0.0670294237557,
+    0.0670294237557,
+    0.0670294237557,
+    0.165166383027
+   ],
+   "minPct": 0.0670294237557,
+   "maxPct": 0.249896537795
+  },
+  {
+   "tier": "high",
+   "mode": "I",
+   "pos": 3,
+   "baseline": 2.65934952981,
+   "deltas": [
+    0.283700911233,
+    0.0760967269364,
+    0.0760967269364,
+    0.0760967269364,
+    0.0760967269364,
+    0.198040893242
+   ],
+   "minPct": 0.0760967269364,
+   "maxPct": 0.283700911233
+  },
+  {
+   "tier": "high",
+   "mode": "I",
+   "pos": 4,
+   "baseline": 3.43534484361,
+   "deltas": [
+    0.325184381387,
+    0.0872237842553,
+    0.0872237842553,
+    0.0872237842553,
+    0.0872237842553,
+    0.245647234961
+   ],
+   "minPct": 0.0872237842553,
+   "maxPct": 0.325184381387
+  },
+  {
+   "tier": "high",
+   "mode": "I",
+   "pos": 7,
+   "baseline": 4.12001548828,
+   "deltas": [
+    0.349338358913,
+    0.0937025742748,
+    0.0937025742748,
+    0.0937025742748,
+    0.0937025742748,
+    0.278620448819
+   ],
+   "minPct": 0.0937025742748,
+   "maxPct": 0.349338358913
+  },
+  {
+   "tier": "high",
+   "mode": "I",
+   "pos": 8,
+   "baseline": 4.61867520981,
+   "deltas": [
+    0.362618484711,
+    0.0972646851688,
+    0.0972646851688,
+    0.0972646851688,
+    0.0972646851688,
+    0.299026732844
+   ],
+   "minPct": 0.0972646851688,
+   "maxPct": 0.362618484711
+  },
+  {
+   "tier": "high",
+   "mode": "I",
+   "pos": 12,
+   "baseline": 4.88650663764,
+   "deltas": [
+    0.368683744335,
+    0.0988915618798,
+    0.0988915618798,
+    0.0988915618798,
+    0.0988915618798,
+    0.309007136868
+   ],
+   "minPct": 0.0988915618798,
+   "maxPct": 0.368683744335
+  },
+  {
+   "tier": "high",
+   "mode": "II",
+   "pos": 1,
+   "baseline": 2.01087365631,
+   "deltas": [
+    0.399460053982,
+    0.0766734518233,
+    0.054955321459,
+    0.198550624189,
+    0.11573690239,
+    0.178137417122
+   ],
+   "minPct": 0.054955321459,
+   "maxPct": 0.399460053982
+  },
+  {
+   "tier": "high",
+   "mode": "II",
+   "pos": 3,
+   "baseline": 2.32160957838,
+   "deltas": [
+    0.481824212894,
+    0.0924520022106,
+    0.0662630407695,
+    0.239440137008,
+    0.139559883263,
+    0.214818529697
+   ],
+   "minPct": 0.0662630407695,
+   "maxPct": 0.481824212894
+  },
+  {
+   "tier": "high",
+   "mode": "II",
+   "pos": 4,
+   "baseline": 2.86725966619,
+   "deltas": [
+    0.602947342525,
+    0.115636664063,
+    0.082877444072,
+    0.299540878576,
+    0.174568327167,
+    0.268730837566
+   ],
+   "minPct": 0.082877444072,
+   "maxPct": 0.602947342525
+  },
+  {
+   "tier": "high",
+   "mode": "II",
+   "pos": 7,
+   "baseline": 3.32594678865,
+   "deltas": [
+    0.688182638246,
+    0.131938379929,
+    0.09455879439,
+    0.341812449535,
+    0.199186111913,
+    0.306647815265
+   ],
+   "minPct": 0.09455879439,
+   "maxPct": 0.688182638246
+  },
+  {
+   "tier": "high",
+   "mode": "II",
+   "pos": 8,
+   "baseline": 3.64927535067,
+   "deltas": [
+    0.741506149358,
+    0.142131125484,
+    0.101862355063,
+    0.368248556013,
+    0.214579566328,
+    0.330359780168
+   ],
+   "minPct": 0.101862355063,
+   "maxPct": 0.741506149358
+  },
+  {
+   "tier": "high",
+   "mode": "II",
+   "pos": 12,
+   "baseline": 3.81969360707,
+   "deltas": [
+    0.767749769199,
+    0.147145971871,
+    0.10545564081,
+    0.381256729184,
+    0.222153462242,
+    0.342027274393
+   ],
+   "minPct": 0.10545564081,
+   "maxPct": 0.767749769199
+  }
+ ],
+ "carry": [
+  {
+   "tier": "zero",
+   "mode": "I",
+   "from": 3,
+   "to": 4,
+   "exit": 1,
+   "entry": 1,
+   "difference": 0
+  },
+  {
+   "tier": "zero",
+   "mode": "I",
+   "from": 7,
+   "to": 8,
+   "exit": 1,
+   "entry": 1,
+   "difference": 0
+  },
+  {
+   "tier": "zero",
+   "mode": "II",
+   "from": 3,
+   "to": 4,
+   "exit": 1,
+   "entry": 1,
+   "difference": 0
+  },
+  {
+   "tier": "zero",
+   "mode": "II",
+   "from": 7,
+   "to": 8,
+   "exit": 1,
+   "entry": 1,
+   "difference": 0
+  },
+  {
+   "tier": "low",
+   "mode": "I",
+   "from": 3,
+   "to": 4,
+   "exit": 1.34312476663,
+   "entry": 1.34312476663,
+   "difference": 0
+  },
+  {
+   "tier": "low",
+   "mode": "I",
+   "from": 7,
+   "to": 8,
+   "exit": 1.49904181551,
+   "entry": 1.49904181551,
+   "difference": 0
+  },
+  {
+   "tier": "low",
+   "mode": "II",
+   "from": 3,
+   "to": 4,
+   "exit": 1.16207705388,
+   "entry": 1.16207705388,
+   "difference": 0
+  },
+  {
+   "tier": "low",
+   "mode": "II",
+   "from": 7,
+   "to": 8,
+   "exit": 1.20273742025,
+   "entry": 1.20273742025,
+   "difference": 0
+  },
+  {
+   "tier": "mid",
+   "mode": "I",
+   "from": 3,
+   "to": 4,
+   "exit": 2.33876217814,
+   "entry": 2.33876217814,
+   "difference": 0
+  },
+  {
+   "tier": "mid",
+   "mode": "I",
+   "from": 7,
+   "to": 8,
+   "exit": 2.96598009592,
+   "entry": 2.96598009592,
+   "difference": 0
+  },
+  {
+   "tier": "mid",
+   "mode": "II",
+   "from": 3,
+   "to": 4,
+   "exit": 1.75190354316,
+   "entry": 1.75190354316,
+   "difference": 0
+  },
+  {
+   "tier": "mid",
+   "mode": "II",
+   "from": 7,
+   "to": 8,
+   "exit": 1.9918801208,
+   "entry": 1.9918801208,
+   "difference": 0
+  },
+  {
+   "tier": "high",
+   "mode": "I",
+   "from": 3,
+   "to": 4,
+   "exit": 3.43534484361,
+   "entry": 3.43534484361,
+   "difference": 0
+  },
+  {
+   "tier": "high",
+   "mode": "I",
+   "from": 7,
+   "to": 8,
+   "exit": 4.61867520981,
+   "entry": 4.61867520981,
+   "difference": 0
+  },
+  {
+   "tier": "high",
+   "mode": "II",
+   "from": 3,
+   "to": 4,
+   "exit": 2.86725966619,
+   "entry": 2.86725966619,
+   "difference": 0
+  },
+  {
+   "tier": "high",
+   "mode": "II",
+   "from": 7,
+   "to": 8,
+   "exit": 3.64927535067,
+   "entry": 3.64927535067,
+   "difference": 0
+  }
+ ],
+ "tradeoffs": [
+  {
+   "mode": "I",
+   "concentrated": 2.00535699442,
+   "diversified": 2.00535699442,
+   "wideVsConcentratedPct": 0
+  },
+  {
+   "mode": "II",
+   "concentrated": 1.13250532159,
+   "diversified": 1.38319324039,
+   "wideVsConcentratedPct": 22.1356945546
+  }
+ ],
+ "verification": {
+  "checks": 67256,
+  "largestNegative": 0,
+  "worstCeiling": 0,
+  "dupRejected": true,
+  "impossibleFloorRejected": true
+ }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "wendao-changsheng",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "《问鼎长生录》暗黑水墨宣纸风格修仙放置 × 双层肉鸽 × 万象收集",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b --noEmit",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.13",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zustand": "^5.0.5"
+  },
+  "devDependencies": {
+    "@netlify/functions": "7.0.0",
+    "@tailwindcss/vite": "^4.1.7",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.5.0",
+    "jsdom": "27.4.0",
+    "playwright": "1.58.2",
+    "pngjs": "7.0.0",
+    "tailwindcss": "^4.1.7",
+    "terser": "^5.44.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^5.1.2"
+  }
+}

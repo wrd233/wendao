@@ -1,0 +1,83 @@
+{
+  "scope": "确定性源码探针；非自然通关、非真人分钟数。",
+  "clockMs": 1704067200000,
+  "fixedRandom": 0.375,
+  "hooks": [
+    {
+      "id": "core_tower_cultivation",
+      "stage": 0,
+      "realmIndex": 0,
+      "gate": "stage",
+      "teaching": "T1",
+      "steps": 3
+    },
+    {
+      "id": "tower_auto_push",
+      "stage": 5,
+      "realmIndex": 0,
+      "gate": "stage",
+      "teaching": "T2",
+      "steps": 0
+    },
+    {
+      "id": "gear_enhance_main",
+      "stage": 10,
+      "realmIndex": 1,
+      "gate": "stage_or_realm",
+      "teaching": "T1",
+      "steps": 3
+    },
+    {
+      "id": "star_call_altar",
+      "stage": 10,
+      "realmIndex": 1,
+      "gate": "stage_or_realm",
+      "teaching": "T1",
+      "steps": 3
+    },
+    {
+      "id": "gear_form_compare",
+      "stage": 13,
+      "realmIndex": 1,
+      "gate": "stage",
+      "teaching": "T1",
+      "steps": 3
+    }
+  ],
+  "firstChoice": [
+    {
+      "id": "ten_thousand_swords_box",
+      "stride": 1,
+      "oldStageDamage": 2.5,
+      "allyLift": 0
+    },
+    {
+      "id": "spring_autumn_mirror",
+      "stride": 5,
+      "oldStageDamage": 1,
+      "allyLift": 0
+    },
+    {
+      "id": "star_myriad_seal",
+      "stride": 1,
+      "oldStageDamage": 1,
+      "allyLift": 2
+    }
+  ],
+  "stations": [
+    {
+      "id": "horizon_starter_guardian",
+      "unlockStage": 10
+    },
+    {
+      "id": "horizon_cave_array",
+      "unlockStage": 50
+    },
+    {
+      "id": "horizon_first_world_boss",
+      "unlockStage": 100
+    }
+  ],
+  "returnWithoutReceipt": "unrecorded",
+  "firstLifeRecoveryGranted": false
+}

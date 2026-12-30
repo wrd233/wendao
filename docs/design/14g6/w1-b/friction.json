@@ -1,0 +1,5714 @@
+{
+  "schemaVersion": 1,
+  "baseline": "14891402409462bacffde61cc5507634e59dd128",
+  "seed": 140602,
+  "clock": 1798603200000,
+  "metadata": {
+    "scope": "源码路径定量＋受控纯函数实验；不是采集玩家点击，非UA，非日历实测，非视线/停留时间。",
+    "decision": "每条树中需要作实质选择的节点；同策略连续点同买/压炉不当作新策略；不是所有人的强制决定。",
+    "modeling": "0.5/1.5/3秒每次输入为敏感性假设；有效分钟额外计等待；未知战斗/抉择时长为 null。",
+    "sourceGate": "每个 control 来自实际 JSX onClick 且在产品 main.tsx 的 esbuild 可达图；route 是明确画像策略，不是 AST 自动判断人的行为。",
+    "edaily": "一至三世都可不点。手动任务树比较的是选择达成的目标成本；过关、付费和抽取不保证胜利。"
+  },
+  "actions": {
+    "home": {
+      "label": "返回仙山",
+      "kind": "导航",
+      "file": "src/components/layout/SceneUi.tsx",
+      "needle": "{onBack}",
+      "matches": [
+        {
+          "line": 80,
+          "tag": "button"
+        }
+      ]
+    },
+    "dock": {
+      "label": "切五域",
+      "kind": "导航",
+      "file": "src/components/shell/FiveDomainDock.tsx",
+      "needle": "onSelectDomain(spec.id)",
+      "matches": [
+        {
+          "line": 108,
+          "tag": "button"
+        }
+      ]
+    },
+    "building": {
+      "label": "入仙山楼阁",
+      "kind": "导航",
+      "file": "src/components/mountain/ImmortalMountainMap.tsx",
+      "needle": "onEnterBuilding(spec.targetSystem",
+      "matches": [
+        {
+          "line": 364,
+          "tag": "button"
+        }
+      ]
+    },
+    "worldCard": {
+      "label": "入山河玩法",
+      "kind": "导航",
+      "file": "src/components/world/WorldDomainHub.tsx",
+      "needle": "card.action()",
+      "matches": [
+        {
+          "line": 150,
+          "tag": "button"
+        }
+      ]
+    },
+    "enter": {
+      "label": "挑战眼前一关",
+      "kind": "操作",
+      "file": "src/components/panels/tower/TowerThreshold.tsx",
+      "needle": "() => start(floor)",
+      "matches": [
+        {
+          "line": 343,
+          "tag": "button"
+        }
+      ]
+    },
+    "returnTower": {
+      "label": "战果回塔前",
+      "kind": "导航",
+      "file": "src/components/panels/tower/GrandTowerWidgets.tsx",
+      "needle": "{onReturn}",
+      "matches": [
+        {
+          "line": 381,
+          "tag": "button"
+        }
+      ]
+    },
+    "forge": {
+      "label": "主器强化一级",
+      "kind": "资源决定",
+      "file": "src/components/relic/Stage.tsx",
+      "needle": "quickEnhance(1)",
+      "matches": [
+        {
+          "line": 486,
+          "tag": "ActionForgeButton"
+        }
+      ]
+    },
+    "forgeBatch": {
+      "label": "一批连强",
+      "kind": "资源决定",
+      "file": "src/components/relic/Stage.tsx",
+      "needle": "quickEnhance(batch)",
+      "matches": [
+        {
+          "line": 501,
+          "tag": "ActionForgeButton"
+        }
+      ]
+    },
+    "bossPick": {
+      "label": "选旧敌",
+      "kind": "选择",
+      "file": "src/components/worldBoss/WorldBossHall.tsx",
+      "needle": "handleSelectBoss(boss.id)",
+      "matches": [
+        {
+          "line": 293,
+          "tag": "button"
+        }
+      ]
+    },
+    "sweep": {
+      "label": "按旧战绩扫荡一令",
+      "kind": "资源决定",
+      "file": "src/components/worldBoss/WorldBossHall.tsx",
+      "needle": "onSweep(activeSpec.id)",
+      "matches": [
+        {
+          "line": 425,
+          "tag": "button"
+        }
+      ]
+    },
+    "reportClose": {
+      "label": "收起战报",
+      "kind": "导航",
+      "file": "src/components/worldBoss/WorldBossReport.tsx",
+      "needle": "{onReturnHome}",
+      "matches": [
+        {
+          "line": 207,
+          "tag": "button"
+        }
+      ]
+    },
+    "bossStart": {
+      "label": "亲征一令",
+      "kind": "选择",
+      "file": "src/components/worldBoss/WorldBossHall.tsx",
+      "needle": "onStartRaid(activeSpec.id)",
+      "matches": [
+        {
+          "line": 405,
+          "tag": "button"
+        }
+      ]
+    },
+    "caveSeed": {
+      "label": "开种匣",
+      "kind": "导航",
+      "file": "src/components/panels/CavePanel.tsx",
+      "needle": "openSheet('cave:seeds')",
+      "matches": [
+        {
+          "line": 826,
+          "tag": "button"
+        },
+        {
+          "line": 1231,
+          "tag": "button"
+        },
+        {
+          "line": 1304,
+          "tag": "button"
+        }
+      ]
+    },
+    "seedInfo": {
+      "label": "看一种草",
+      "kind": "选择",
+      "file": "src/components/panels/CavePanel.tsx",
+      "needle": "openSheet(`cave:seed:${herb.id}`)",
+      "matches": [
+        {
+          "line": 1202,
+          "tag": "ItemTile"
+        }
+      ]
+    },
+    "useSeed": {
+      "label": "选用种子",
+      "kind": "选择",
+      "file": "src/components/panels/CavePanel.tsx",
+      "needle": "chooseSeed(seedDetail.id)",
+      "matches": [
+        {
+          "line": 1230,
+          "tag": "button"
+        }
+      ]
+    },
+    "cell": {
+      "label": "落位一块田",
+      "kind": "操作",
+      "file": "src/components/panels/CavePanel.tsx",
+      "needle": "actOnTile(cell)",
+      "matches": [
+        {
+          "line": 957,
+          "tag": "button"
+        }
+      ]
+    },
+    "gather": {
+      "label": "一键收成熟田",
+      "kind": "操作",
+      "file": "src/components/panels/CavePanel.tsx",
+      "needle": "tendCave({ type: 'gather' })",
+      "matches": [
+        {
+          "line": 837,
+          "tag": "button"
+        }
+      ]
+    },
+    "autoFarm": {
+      "label": "改自动收草",
+      "kind": "设置",
+      "file": "src/components/panels/CavePanel.tsx",
+      "needle": "tendCave({ type: 'auto' })",
+      "matches": [
+        {
+          "line": 833,
+          "tag": "button"
+        }
+      ]
+    },
+    "kiln": {
+      "label": "炉心开炉或金窗压炉",
+      "kind": "操作",
+      "file": "src/components/panels/AlchemyPanel.tsx",
+      "needle": "{tendKiln}",
+      "matches": [
+        {
+          "line": 389,
+          "tag": "button"
+        }
+      ]
+    },
+    "reroll": {
+      "label": "再看一架",
+      "kind": "资源决定",
+      "file": "src/components/panels/market/CommonMarket.tsx",
+      "needle": "reroll('stones')",
+      "matches": [
+        {
+          "line": 201,
+          "tag": "button"
+        }
+      ]
+    },
+    "inspect": {
+      "label": "看目标商品",
+      "kind": "导航",
+      "file": "src/components/panels/market/CommonMarket.tsx",
+      "needle": "openSheet(`market:slot:${index}`)",
+      "matches": [
+        {
+          "line": 176,
+          "tag": "button"
+        }
+      ]
+    },
+    "buy": {
+      "label": "买下目标",
+      "kind": "资源决定",
+      "file": "src/components/panels/market/CommonMarket.tsx",
+      "needle": "{buy}",
+      "matches": [
+        {
+          "line": 267,
+          "tag": "button"
+        }
+      ]
+    },
+    "formation": {
+      "label": "进护山大阵",
+      "kind": "导航",
+      "file": "src/components/panels/CavePanel.tsx",
+      "needle": "setFormationOpen(true)",
+      "matches": [
+        {
+          "line": 743,
+          "tag": "button"
+        }
+      ]
+    },
+    "cards": {
+      "label": "进鉴棋牌局",
+      "kind": "导航",
+      "file": "src/components/panels/MarketPanel.tsx",
+      "needle": "setAppraising(true)",
+      "matches": [
+        {
+          "line": 129,
+          "tag": "button"
+        }
+      ]
+    },
+    "rts": {
+      "label": "进宗门演武",
+      "kind": "导航",
+      "file": "src/components/panels/SectPanel.tsx",
+      "needle": "openSheet('sect:rts-drills')",
+      "matches": [
+        {
+          "line": 320,
+          "tag": "button"
+        },
+        {
+          "line": 480,
+          "tag": "button"
+        }
+      ]
+    },
+    "sectDoor": {
+      "label": "进弟子堂",
+      "kind": "导航",
+      "file": "src/components/sect/sectDisclosureView.tsx",
+      "needle": "open('sect:disciples')",
+      "matches": [
+        {
+          "line": 38,
+          "tag": "button"
+        }
+      ]
+    },
+    "contestDoor": {
+      "label": "进演武堂",
+      "kind": "导航",
+      "file": "src/components/sect/sectDisclosureView.tsx",
+      "needle": "open('sect:contest')",
+      "matches": [
+        {
+          "line": 44,
+          "tag": "button"
+        }
+      ]
+    },
+    "reflTab": {
+      "label": "观星战",
+      "kind": "导航",
+      "file": "src/components/panels/TalentsPanel.tsx",
+      "needle": "setHallTab('reflection')",
+      "matches": [
+        {
+          "line": 391,
+          "tag": "button"
+        }
+      ]
+    },
+    "outerTab": {
+      "label": "看外门",
+      "kind": "导航",
+      "file": "src/components/panels/SectDiscipleSheets.tsx",
+      "needle": "setTab('outer')",
+      "matches": [
+        {
+          "line": 141,
+          "tag": "button"
+        }
+      ]
+    },
+    "outerAssign": {
+      "label": "全体自动派岗",
+      "kind": "操作",
+      "file": "src/components/panels/SectDiscipleSheets.tsx",
+      "needle": "autoAssignSectOuter()",
+      "matches": [
+        {
+          "line": 228,
+          "tag": "button"
+        }
+      ]
+    },
+    "cloneSlot": {
+      "label": "挑一具分身",
+      "kind": "选择",
+      "file": "src/components/panels/ClonePanel.tsx",
+      "needle": "openSheet(`clones:job:${index}`)",
+      "matches": [
+        {
+          "line": 99,
+          "tag": "button"
+        }
+      ]
+    },
+    "cloneJob": {
+      "label": "选游历岗位",
+      "kind": "选择",
+      "file": "src/components/panels/ClonePanel.tsx",
+      "needle": "assignCloneJob(jobIndex, id)",
+      "matches": [
+        {
+          "line": 144,
+          "tag": "button"
+        }
+      ]
+    },
+    "stars": {
+      "label": "器阵入星宫",
+      "kind": "导航",
+      "file": "src/components/panels/ArmoryDomainHub.tsx",
+      "needle": "onChangeSection('stars')",
+      "matches": [
+        {
+          "line": 117,
+          "tag": "button"
+        }
+      ]
+    },
+    "callTab": {
+      "label": "选请星台",
+      "kind": "导航",
+      "file": "src/components/panels/TalentsPanel.tsx",
+      "needle": "setHallTab('call')",
+      "matches": [
+        {
+          "line": 383,
+          "tag": "button"
+        }
+      ]
+    },
+    "oneStar": {
+      "label": "消耗一令请星",
+      "kind": "资源决定",
+      "file": "src/components/panels/star/StarCallAltar.tsx",
+      "needle": "handleCall(1)",
+      "matches": [
+        {
+          "line": 380,
+          "tag": "button"
+        }
+      ]
+    },
+    "starLeave": {
+      "label": "关闭请星结果",
+      "kind": "导航",
+      "file": "src/components/panels/star/StarCallRevealModal.tsx",
+      "needle": "{onClose}",
+      "matches": [
+        {
+          "line": 362,
+          "tag": "button"
+        },
+        {
+          "line": 511,
+          "tag": "button"
+        }
+      ]
+    },
+    "chess": {
+      "label": "星战按关按钮（非战斗证明）",
+      "kind": "操作",
+      "file": "src/components/panels/star/StarReflectionHall.tsx",
+      "needle": "completeStarChessStage(st.stage)",
+      "matches": [
+        {
+          "line": 153,
+          "tag": "button"
+        }
+      ]
+    },
+    "close": {
+      "label": "关闭详情框",
+      "kind": "导航",
+      "file": "src/components/modals/InkDialog.tsx",
+      "needle": "{onClose}",
+      "matches": [
+        {
+          "line": 69,
+          "tag": "button"
+        }
+      ]
+    },
+    "cofferSheet": {
+      "label": "开聚宝盆信息",
+      "kind": "导航",
+      "file": "src/components/panels/tower/TowerThreshold.tsx",
+      "needle": "setCofferSheetOpen(true)",
+      "matches": [
+        {
+          "line": 322,
+          "tag": "button"
+        }
+      ]
+    }
+  },
+  "witnesses": {
+    "mountedMountain": "src/App.tsx:1148",
+    "manualClaim": "src/components/hub/GatheringCoffer.tsx:97",
+    "currentInformation": "src/components/panels/tower/CofferAndRushSheets.tsx:38",
+    "tick": "src/engine/towerAutoEngine.ts:119",
+    "ledgerOnly": "src/store/worldStore.ts:2025",
+    "sweepReport": "src/components/worldBoss/WorldBossStage.tsx:556",
+    "marketBuy": "src/components/panels/market/CommonMarket.tsx:127",
+    "floorChain": "src/components/panels/tower/GrandTowerWidgets.tsx:381",
+    "starsDefault": "src/components/panels/TalentsPanel.tsx:110",
+    "tabSpecCount": 5,
+    "buildingIds": [
+      "market",
+      "codex",
+      "cave",
+      "forge_terrace",
+      "alchemy",
+      "clone_cliff",
+      "sect_hall",
+      "thunder_altar",
+      "law_observatory",
+      "rebirth_gate"
+    ],
+    "productionModules": 940,
+    "uiClaims": [
+      "src/components/hub/GatheringCoffer.tsx"
+    ],
+    "shippedUiClaims": []
+  },
+  "paths": {
+    "sideEvidence": {
+      "arrayTower": {
+        "seed": 348847621,
+        "stage": 1,
+        "stars": 2,
+        "gateHp": 14,
+        "logicSec": 250,
+        "stageOneBridge": [],
+        "starOnlyPracticeMultiplier": 1.008
+      },
+      "sectRTS": [
+        {
+          "policy": "hands-off",
+          "won": false,
+          "timeSec": 63.8,
+          "commands": 0,
+          "stoneDelta": 0
+        },
+        {
+          "policy": "expand",
+          "won": false,
+          "timeSec": 118.56,
+          "commands": 65,
+          "stoneDelta": 0
+        },
+        {
+          "policy": "hold-and-secure",
+          "won": true,
+          "timeSec": 58.68,
+          "commands": 49,
+          "stoneDelta": 1200
+        }
+      ],
+      "outerAuto": {
+        "original": "mine",
+        "after": "garden",
+        "secondIsNoOp": true
+      },
+      "swordPuzzles": [
+        [
+          1,
+          2,
+          "won",
+          "lost"
+        ],
+        [
+          2,
+          3,
+          "won",
+          "lost"
+        ],
+        [
+          3,
+          2,
+          "won",
+          "lost"
+        ],
+        [
+          4,
+          3,
+          "won",
+          "lost"
+        ],
+        [
+          5,
+          4,
+          "won",
+          "lost"
+        ]
+      ],
+      "swordExams": [
+        {
+          "rank": 1,
+          "seed": 1372232,
+          "result": "won",
+          "turns": 3
+        },
+        {
+          "rank": 4,
+          "seed": 1372235,
+          "result": "won",
+          "turns": 6
+        },
+        {
+          "rank": 7,
+          "seed": 1372238,
+          "result": "won",
+          "turns": 4
+        }
+      ]
+    },
+    "cardSession": {
+      "source": "d2314518422fb958b5a606eda9936bc9508a5b9f docs/design/14g4/w1-d/summary.json",
+      "clicks": {
+        "n": 128,
+        "min": 68,
+        "p10": 169,
+        "p25": 177,
+        "p50": 185,
+        "p75": 194,
+        "p90": 201,
+        "p99": 215,
+        "max": 234
+      },
+      "validIntents": {
+        "n": 128,
+        "min": 53,
+        "p10": 134,
+        "p25": 135,
+        "p50": 136,
+        "p75": 149,
+        "p90": 151,
+        "p99": 160,
+        "max": 161
+      },
+      "minutesAt1_5sPerPress": {
+        "n": 128,
+        "min": 2.362417,
+        "p10": 5.732583,
+        "p25": 5.935317,
+        "p50": 6.201083,
+        "p75": 6.51745,
+        "p90": 6.658,
+        "p99": 7.803317,
+        "max": 8.358833
+      },
+      "repeatReceipt": {
+        "stones": 0,
+        "essence": 0,
+        "curios": 0,
+        "xp": 420,
+        "mastery": 0
+      },
+      "firstReceipt": {
+        "stones": 500,
+        "essence": 35,
+        "curios": 1,
+        "xp": 420,
+        "mastery": 0.004
+      },
+      "sameReceipt": {
+        "stones": 0,
+        "essence": 0,
+        "curios": 0,
+        "xp": 0,
+        "mastery": 0
+      },
+      "seeds": 128,
+      "wins": 97,
+      "worstInput": {
+        "seed": 4107900180,
+        "ante": 3,
+        "market": 2,
+        "outcome": "lost"
+      }
+    },
+    "market": [
+      {
+        "realm": 3,
+        "target": "seed:moon_spirit_rice",
+        "refreshes": {
+          "n": 10000,
+          "min": 1,
+          "p10": 1,
+          "p25": 2,
+          "p50": 4,
+          "p75": 7,
+          "p90": 11,
+          "p99": 21,
+          "max": 53
+        },
+        "n": 10000,
+        "description": "fresh T0 market, no school, no wish, empty collection, first roll free, consecutive rolls without offline reset, no purchases until first target"
+      },
+      {
+        "realm": 5,
+        "target": "reforge-stone:superb",
+        "refreshes": {
+          "n": 10000,
+          "min": 1,
+          "p10": 2,
+          "p25": 3,
+          "p50": 7,
+          "p75": 15,
+          "p90": 24,
+          "p99": 46,
+          "max": 110
+        },
+        "n": 10000,
+        "description": "fresh T0 market, no school, no wish, empty collection, first roll free, consecutive rolls without offline reset, no purchases until first target"
+      }
+    ],
+    "lifecycle": {
+      "source": "01baad0bd137049e746b111cd912eb5243067d86 docs/design/14g3/data/w2-d-lifecycle.json",
+      "profiles": {
+        "low": {
+          "minutes": 5,
+          "claimHours": 8,
+          "raidSlots": 1
+        },
+        "regular": {
+          "minutes": 15,
+          "claimHours": 12,
+          "raidSlots": 2
+        },
+        "specialist": {
+          "minutes": 30,
+          "claimHours": 12,
+          "raidSlots": 2
+        }
+      },
+      "note": "G3 专精是 30 分，不用其天数替代 45 分用户；本表日标签采用条件截面，不声称到达概率。"
+    }
+  },
+  "experiments": {
+    "boss": {
+      "id": "red_furnace_lord",
+      "historicalBestBars": 8,
+      "heldTickets": 2,
+      "perSweepCrystals": [
+        2,
+        2
+      ],
+      "spentTickets": 2,
+      "afterSweepTickets": 0,
+      "noTicketThirdSweep": false,
+      "zeroBarsTwiceLightsBeat": true,
+      "zeroBarsTwiceCrystals": 0,
+      "firstBreakBonus": false
+    },
+    "farm": {
+      "autoOnByDefault": true,
+      "ripePlots": 3,
+      "oneGatherHerbs": 3,
+      "seedPersistsAfterHarvest": true,
+      "secondEmptyGatherRejected": true
+    },
+    "kiln": {
+      "recipe": "qi_gathering_pill",
+      "perBrewHerbsSpent": 2,
+      "fire": "fierce",
+      "stocked": true,
+      "coldSuppressAllowed": false,
+      "firstValidSec": 3.008,
+      "durationSec": 5.8,
+      "paidSpirit": 20,
+      "fixedYield": 2,
+      "pillId": "qi_gathering_pill_fine",
+      "defaultAutoCraft": true,
+      "defaultCanAutoWarm": true
+    },
+    "clones": {
+      "index": 0,
+      "afterEightHoursTrips": 40,
+      "stones": 2600,
+      "herbs": {
+        "crimson_ginseng": 20,
+        "snowbell": 20
+      },
+      "repeatingSameAssignmentRejected": true,
+      "nextDayClicksToContinue": 0
+    },
+    "chest": {
+      "oneHourAtOneStonePerSecond": true,
+      "sealedAfterAutomatic": 12,
+      "sealedAfterEngineOnlyClaim": 0,
+      "autoStones": 3600,
+      "engineOnlyAdditionalStones": 780,
+      "engineOnlyPreview": 12
+    }
+  },
+  "profiles": [
+    {
+      "stageId": "day1",
+      "stageName": "第1天",
+      "minutes": 5,
+      "fixture": {
+        "wave": 10,
+        "realm": 1,
+        "lives": 1,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 2,
+          "toExclusive": 5,
+          "clicks": 3
+        }
+      ],
+      "optionalPlay": null,
+      "clicks": 5,
+      "scenes": 4,
+      "sceneTransitions": 5,
+      "activeSurfaceCount": 3,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "战场",
+        "塔战自动结算层"
+      ],
+      "decisions": 2,
+      "repeats": 0,
+      "repeatTriggers": [],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": false
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          2.5,
+          7.5,
+          15
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        }
+      ]
+    },
+    {
+      "stageId": "day1",
+      "stageName": "第1天",
+      "minutes": 15,
+      "fixture": {
+        "wave": 10,
+        "realm": 1,
+        "lives": 1,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "star",
+          "label": "自选普通单抽，已有人、手中1～9令、无召回意图，少动效且本抽是资粮",
+          "from": 2,
+          "toExclusive": 6,
+          "clicks": 4
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 6,
+          "toExclusive": 9,
+          "clicks": 3
+        }
+      ],
+      "optionalPlay": null,
+      "clicks": 9,
+      "scenes": 7,
+      "sceneTransitions": 9,
+      "activeSurfaceCount": 6,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "星宫",
+        "请星台",
+        "请星结果",
+        "战场",
+        "塔战自动结算层"
+      ],
+      "decisions": 3,
+      "repeats": 0,
+      "repeatTriggers": [],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": false
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          4.5,
+          13.5,
+          27
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "stars",
+          "operation": "切至星宫",
+          "to": "星宫",
+          "selection": false
+        },
+        {
+          "control": "callTab",
+          "operation": "选请星台",
+          "to": "请星台",
+          "selection": false
+        },
+        {
+          "control": "oneStar",
+          "operation": "单抽请星",
+          "to": "请星结果",
+          "selection": true
+        },
+        {
+          "control": "starLeave",
+          "operation": "收下资粮",
+          "to": "星宫",
+          "selection": false
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        }
+      ]
+    },
+    {
+      "stageId": "day1",
+      "stageName": "第1天",
+      "minutes": 45,
+      "fixture": {
+        "wave": 10,
+        "realm": 1,
+        "lives": 1,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "star",
+          "label": "自选普通单抽，已有人、手中1～9令、无召回意图，少动效且本抽是资粮",
+          "from": 2,
+          "toExclusive": 6,
+          "clicks": 4
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 6,
+          "toExclusive": 9,
+          "clicks": 3
+        }
+      ],
+      "optionalPlay": null,
+      "clicks": 9,
+      "scenes": 7,
+      "sceneTransitions": 9,
+      "activeSurfaceCount": 6,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "星宫",
+        "请星台",
+        "请星结果",
+        "战场",
+        "塔战自动结算层"
+      ],
+      "decisions": 3,
+      "repeats": 0,
+      "repeatTriggers": [],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": false
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          4.5,
+          13.5,
+          27
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "stars",
+          "operation": "切至星宫",
+          "to": "星宫",
+          "selection": false
+        },
+        {
+          "control": "callTab",
+          "operation": "选请星台",
+          "to": "请星台",
+          "selection": false
+        },
+        {
+          "control": "oneStar",
+          "operation": "单抽请星",
+          "to": "请星结果",
+          "selection": true
+        },
+        {
+          "control": "starLeave",
+          "operation": "收下资粮",
+          "to": "星宫",
+          "selection": false
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        }
+      ]
+    },
+    {
+      "stageId": "day3",
+      "stageName": "第3天",
+      "minutes": 5,
+      "fixture": {
+        "wave": 65,
+        "realm": 2,
+        "lives": 1,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 2,
+          "toExclusive": 5,
+          "clicks": 3
+        }
+      ],
+      "optionalPlay": null,
+      "clicks": 5,
+      "scenes": 4,
+      "sceneTransitions": 5,
+      "activeSurfaceCount": 3,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "战场",
+        "塔战自动结算层"
+      ],
+      "decisions": 2,
+      "repeats": 0,
+      "repeatTriggers": [],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": false
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          2.5,
+          7.5,
+          15
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        }
+      ]
+    },
+    {
+      "stageId": "day3",
+      "stageName": "第3天",
+      "minutes": 15,
+      "fixture": {
+        "wave": 65,
+        "realm": 2,
+        "lives": 1,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "star",
+          "label": "自选普通单抽，已有人、手中1～9令、无召回意图，少动效且本抽是资粮",
+          "from": 2,
+          "toExclusive": 6,
+          "clicks": 4
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 6,
+          "toExclusive": 9,
+          "clicks": 3
+        },
+        {
+          "id": "farm",
+          "label": "主动选择手采的副线：三畦一键；保留自动档的人整枝免做",
+          "from": 9,
+          "toExclusive": 12,
+          "clicks": 3
+        }
+      ],
+      "optionalPlay": null,
+      "clicks": 12,
+      "scenes": 9,
+      "sceneTransitions": 11,
+      "activeSurfaceCount": 8,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "星宫",
+        "请星台",
+        "请星结果",
+        "战场",
+        "仙山",
+        "五方洞府",
+        "塔战自动结算层"
+      ],
+      "decisions": 3,
+      "repeats": 0,
+      "repeatTriggers": [],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [
+        "farm"
+      ],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": false
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          6,
+          18,
+          36
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "stars",
+          "operation": "切至星宫",
+          "to": "星宫",
+          "selection": false
+        },
+        {
+          "control": "callTab",
+          "operation": "选请星台",
+          "to": "请星台",
+          "selection": false
+        },
+        {
+          "control": "oneStar",
+          "operation": "单抽请星",
+          "to": "请星结果",
+          "selection": true
+        },
+        {
+          "control": "starLeave",
+          "operation": "收下资粮",
+          "to": "星宫",
+          "selection": false
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        },
+        {
+          "control": "dock",
+          "operation": "切至仙山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入五方洞府",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "gather",
+          "operation": "一次采三畦",
+          "to": "五方洞府",
+          "selection": false
+        }
+      ]
+    },
+    {
+      "stageId": "day3",
+      "stageName": "第3天",
+      "minutes": 45,
+      "fixture": {
+        "wave": 65,
+        "realm": 2,
+        "lives": 1,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "star",
+          "label": "自选普通单抽，已有人、手中1～9令、无召回意图，少动效且本抽是资粮",
+          "from": 2,
+          "toExclusive": 6,
+          "clicks": 4
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 6,
+          "toExclusive": 9,
+          "clicks": 3
+        },
+        {
+          "id": "farm",
+          "label": "主动选择手采的副线：三畦一键；保留自动档的人整枝免做",
+          "from": 9,
+          "toExclusive": 12,
+          "clicks": 3
+        },
+        {
+          "id": "sow",
+          "label": "本次要把三块新田播同一草种；不是每天补种",
+          "from": 12,
+          "toExclusive": 18,
+          "clicks": 6
+        }
+      ],
+      "optionalPlay": null,
+      "clicks": 18,
+      "scenes": 11,
+      "sceneTransitions": 14,
+      "activeSurfaceCount": 10,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "星宫",
+        "请星台",
+        "请星结果",
+        "战场",
+        "仙山",
+        "五方洞府",
+        "种匣",
+        "种子详情",
+        "塔战自动结算层"
+      ],
+      "decisions": 5,
+      "repeats": 2,
+      "repeatTriggers": [
+        {
+          "key": "cell|落同种到新田",
+          "count": 3,
+          "repeats": 2
+        }
+      ],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [
+        "farm",
+        "sow"
+      ],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": false
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          9,
+          27,
+          54
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "stars",
+          "operation": "切至星宫",
+          "to": "星宫",
+          "selection": false
+        },
+        {
+          "control": "callTab",
+          "operation": "选请星台",
+          "to": "请星台",
+          "selection": false
+        },
+        {
+          "control": "oneStar",
+          "operation": "单抽请星",
+          "to": "请星结果",
+          "selection": true
+        },
+        {
+          "control": "starLeave",
+          "operation": "收下资粮",
+          "to": "星宫",
+          "selection": false
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        },
+        {
+          "control": "dock",
+          "operation": "切至仙山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入五方洞府",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "gather",
+          "operation": "一次采三畦",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "caveSeed",
+          "operation": "打开种匣",
+          "to": "种匣",
+          "selection": false
+        },
+        {
+          "control": "seedInfo",
+          "operation": "看本草",
+          "to": "种子详情",
+          "selection": true
+        },
+        {
+          "control": "useSeed",
+          "operation": "选用本草",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "cell",
+          "operation": "落同种到新田",
+          "to": "五方洞府",
+          "selection": true,
+          "aside": "三块不同落点；重复度按同一动作类型"
+        },
+        {
+          "control": "cell",
+          "operation": "落同种到新田",
+          "to": "五方洞府",
+          "selection": false,
+          "aside": "三块不同落点；重复度按同一动作类型"
+        },
+        {
+          "control": "cell",
+          "operation": "落同种到新田",
+          "to": "五方洞府",
+          "selection": false,
+          "aside": "三块不同落点；重复度按同一动作类型"
+        }
+      ]
+    },
+    {
+      "stageId": "day7",
+      "stageName": "第7天",
+      "minutes": 5,
+      "fixture": {
+        "wave": 115,
+        "realm": 3,
+        "lives": 1,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 2,
+          "toExclusive": 5,
+          "clicks": 3
+        },
+        {
+          "id": "boss",
+          "label": "若愿意花一令或两令，已有首领八条战绩，扫荡而不再打两场",
+          "from": 5,
+          "toExclusive": 9,
+          "clicks": 4
+        }
+      ],
+      "optionalPlay": null,
+      "clicks": 9,
+      "scenes": 7,
+      "sceneTransitions": 9,
+      "activeSurfaceCount": 6,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "战场",
+        "山河",
+        "镇世碑",
+        "战果卷轴",
+        "塔战自动结算层"
+      ],
+      "decisions": 3,
+      "repeats": 0,
+      "repeatTriggers": [],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [
+        "boss"
+      ],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": true
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          4.5,
+          13.5,
+          27
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        },
+        {
+          "control": "dock",
+          "operation": "切至山河",
+          "to": "山河",
+          "selection": false
+        },
+        {
+          "control": "worldCard",
+          "operation": "入镇世碑",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": true
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        }
+      ]
+    },
+    {
+      "stageId": "day7",
+      "stageName": "第7天",
+      "minutes": 15,
+      "fixture": {
+        "wave": 115,
+        "realm": 3,
+        "lives": 1,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 2,
+          "toExclusive": 5,
+          "clicks": 3
+        },
+        {
+          "id": "farm",
+          "label": "主动选择手采的副线：三畦一键；保留自动档的人整枝免做",
+          "from": 5,
+          "toExclusive": 8,
+          "clicks": 3
+        },
+        {
+          "id": "boss",
+          "label": "若愿意花一令或两令，已有首领八条战绩，扫荡而不再打两场",
+          "from": 8,
+          "toExclusive": 15,
+          "clicks": 7
+        }
+      ],
+      "optionalPlay": null,
+      "clicks": 15,
+      "scenes": 9,
+      "sceneTransitions": 14,
+      "activeSurfaceCount": 8,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "战场",
+        "仙山",
+        "五方洞府",
+        "山河",
+        "镇世碑",
+        "战果卷轴",
+        "塔战自动结算层"
+      ],
+      "decisions": 3,
+      "repeats": 1,
+      "repeatTriggers": [
+        {
+          "key": "sweep|扫旧首领",
+          "count": 2,
+          "repeats": 1
+        },
+        {
+          "key": "reportClose|合战报",
+          "count": 2,
+          "repeats": 1
+        }
+      ],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [
+        "farm",
+        "boss"
+      ],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": true
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          7.5,
+          22.5,
+          45
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        },
+        {
+          "control": "dock",
+          "operation": "切至仙山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入五方洞府",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "gather",
+          "operation": "一次采三畦",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "dock",
+          "operation": "切至山河",
+          "to": "山河",
+          "selection": false
+        },
+        {
+          "control": "worldCard",
+          "operation": "入镇世碑",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": true
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": false
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        }
+      ]
+    },
+    {
+      "stageId": "day7",
+      "stageName": "第7天",
+      "minutes": 45,
+      "fixture": {
+        "wave": 115,
+        "realm": 3,
+        "lives": 1,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "star",
+          "label": "自选普通单抽，已有人、手中1～9令、无召回意图，少动效且本抽是资粮",
+          "from": 2,
+          "toExclusive": 6,
+          "clicks": 4
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 6,
+          "toExclusive": 9,
+          "clicks": 3
+        },
+        {
+          "id": "farm",
+          "label": "主动选择手采的副线：三畦一键；保留自动档的人整枝免做",
+          "from": 9,
+          "toExclusive": 12,
+          "clicks": 3
+        },
+        {
+          "id": "sow",
+          "label": "本次要把三块新田播同一草种；不是每天补种",
+          "from": 12,
+          "toExclusive": 18,
+          "clicks": 6
+        },
+        {
+          "id": "market",
+          "label": "自选追货：以首轮独立采样的中位刷新数为一次条件路径",
+          "from": 18,
+          "toExclusive": 26,
+          "clicks": 8
+        },
+        {
+          "id": "boss",
+          "label": "若愿意花一令或两令，已有首领八条战绩，扫荡而不再打两场",
+          "from": 26,
+          "toExclusive": 33,
+          "clicks": 7
+        }
+      ],
+      "optionalPlay": null,
+      "clicks": 33,
+      "scenes": 16,
+      "sceneTransitions": 25,
+      "activeSurfaceCount": 15,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "星宫",
+        "请星台",
+        "请星结果",
+        "战场",
+        "仙山",
+        "五方洞府",
+        "种匣",
+        "种子详情",
+        "万宝仙坊",
+        "商品页",
+        "山河",
+        "镇世碑",
+        "战果卷轴",
+        "塔战自动结算层"
+      ],
+      "decisions": 8,
+      "repeats": 6,
+      "repeatTriggers": [
+        {
+          "key": "cell|落同种到新田",
+          "count": 3,
+          "repeats": 2
+        },
+        {
+          "key": "home|归山",
+          "count": 2,
+          "repeats": 1
+        },
+        {
+          "key": "reroll|刷新同一货架",
+          "count": 4,
+          "repeats": 3
+        },
+        {
+          "key": "sweep|扫旧首领",
+          "count": 2,
+          "repeats": 1
+        },
+        {
+          "key": "reportClose|合战报",
+          "count": 2,
+          "repeats": 1
+        }
+      ],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [
+        "farm",
+        "sow",
+        "market",
+        "boss"
+      ],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": true
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          16.5,
+          49.5,
+          99
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "stars",
+          "operation": "切至星宫",
+          "to": "星宫",
+          "selection": false
+        },
+        {
+          "control": "callTab",
+          "operation": "选请星台",
+          "to": "请星台",
+          "selection": false
+        },
+        {
+          "control": "oneStar",
+          "operation": "单抽请星",
+          "to": "请星结果",
+          "selection": true
+        },
+        {
+          "control": "starLeave",
+          "operation": "收下资粮",
+          "to": "星宫",
+          "selection": false
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        },
+        {
+          "control": "dock",
+          "operation": "切至仙山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入五方洞府",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "gather",
+          "operation": "一次采三畦",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "caveSeed",
+          "operation": "打开种匣",
+          "to": "种匣",
+          "selection": false
+        },
+        {
+          "control": "seedInfo",
+          "operation": "看本草",
+          "to": "种子详情",
+          "selection": true
+        },
+        {
+          "control": "useSeed",
+          "operation": "选用本草",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "cell",
+          "operation": "落同种到新田",
+          "to": "五方洞府",
+          "selection": true,
+          "aside": "三块不同落点；重复度按同一动作类型"
+        },
+        {
+          "control": "cell",
+          "operation": "落同种到新田",
+          "to": "五方洞府",
+          "selection": false,
+          "aside": "三块不同落点；重复度按同一动作类型"
+        },
+        {
+          "control": "cell",
+          "operation": "落同种到新田",
+          "to": "五方洞府",
+          "selection": false,
+          "aside": "三块不同落点；重复度按同一动作类型"
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入万宝仙坊",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": true
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "inspect",
+          "operation": "看命中商品",
+          "to": "商品页",
+          "selection": false
+        },
+        {
+          "control": "buy",
+          "operation": "买下目标",
+          "to": "万宝仙坊",
+          "selection": true,
+          "aside": "购买返回时未解锁奇货提示（如弹出另算）"
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "dock",
+          "operation": "切至山河",
+          "to": "山河",
+          "selection": false
+        },
+        {
+          "control": "worldCard",
+          "operation": "入镇世碑",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": true
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": false
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        }
+      ]
+    },
+    {
+      "stageId": "day14",
+      "stageName": "第14天",
+      "minutes": 5,
+      "fixture": {
+        "wave": 180,
+        "realm": 4,
+        "lives": 1,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 2,
+          "toExclusive": 5,
+          "clicks": 3
+        },
+        {
+          "id": "boss",
+          "label": "若愿意花一令或两令，已有首领八条战绩，扫荡而不再打两场",
+          "from": 5,
+          "toExclusive": 9,
+          "clicks": 4
+        }
+      ],
+      "optionalPlay": null,
+      "clicks": 9,
+      "scenes": 7,
+      "sceneTransitions": 9,
+      "activeSurfaceCount": 6,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "战场",
+        "山河",
+        "镇世碑",
+        "战果卷轴",
+        "塔战自动结算层"
+      ],
+      "decisions": 3,
+      "repeats": 0,
+      "repeatTriggers": [],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [
+        "boss"
+      ],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": true
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          4.5,
+          13.5,
+          27
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        },
+        {
+          "control": "dock",
+          "operation": "切至山河",
+          "to": "山河",
+          "selection": false
+        },
+        {
+          "control": "worldCard",
+          "operation": "入镇世碑",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": true
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        }
+      ]
+    },
+    {
+      "stageId": "day14",
+      "stageName": "第14天",
+      "minutes": 15,
+      "fixture": {
+        "wave": 180,
+        "realm": 4,
+        "lives": 1,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 2,
+          "toExclusive": 5,
+          "clicks": 3
+        },
+        {
+          "id": "farm",
+          "label": "主动选择手采的副线：三畦一键；保留自动档的人整枝免做",
+          "from": 5,
+          "toExclusive": 8,
+          "clicks": 3
+        },
+        {
+          "id": "alchemy",
+          "label": "愿意手压黄金窗才进（预选烈火，材料够，没挂温炉）",
+          "from": 8,
+          "toExclusive": 12,
+          "clicks": 4
+        },
+        {
+          "id": "boss",
+          "label": "若愿意花一令或两令，已有首领八条战绩，扫荡而不再打两场",
+          "from": 12,
+          "toExclusive": 19,
+          "clicks": 7
+        }
+      ],
+      "optionalPlay": null,
+      "clicks": 19,
+      "scenes": 10,
+      "sceneTransitions": 16,
+      "activeSurfaceCount": 9,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "战场",
+        "仙山",
+        "五方洞府",
+        "控火丹房",
+        "山河",
+        "镇世碑",
+        "战果卷轴",
+        "塔战自动结算层"
+      ],
+      "decisions": 4,
+      "repeats": 1,
+      "repeatTriggers": [
+        {
+          "key": "home|归山",
+          "count": 2,
+          "repeats": 1
+        },
+        {
+          "key": "sweep|扫旧首领",
+          "count": 2,
+          "repeats": 1
+        },
+        {
+          "key": "reportClose|合战报",
+          "count": 2,
+          "repeats": 1
+        }
+      ],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [
+        "farm",
+        "alchemy",
+        "boss"
+      ],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": true
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          12.508,
+          31.508,
+          60.008
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        },
+        {
+          "control": "dock",
+          "operation": "切至仙山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入五方洞府",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "gather",
+          "operation": "一次采三畦",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入控火丹房",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "开始手压一炉",
+          "to": "控火丹房",
+          "selection": true
+        },
+        {
+          "control": "kiln",
+          "operation": "金窗压炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "dock",
+          "operation": "切至山河",
+          "to": "山河",
+          "selection": false
+        },
+        {
+          "control": "worldCard",
+          "operation": "入镇世碑",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": true
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": false
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        }
+      ]
+    },
+    {
+      "stageId": "day14",
+      "stageName": "第14天",
+      "minutes": 45,
+      "fixture": {
+        "wave": 180,
+        "realm": 4,
+        "lives": 1,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "star",
+          "label": "自选普通单抽，已有人、手中1～9令、无召回意图，少动效且本抽是资粮",
+          "from": 2,
+          "toExclusive": 6,
+          "clicks": 4
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 6,
+          "toExclusive": 9,
+          "clicks": 3
+        },
+        {
+          "id": "farm",
+          "label": "主动选择手采的副线：三畦一键；保留自动档的人整枝免做",
+          "from": 9,
+          "toExclusive": 12,
+          "clicks": 3
+        },
+        {
+          "id": "sow",
+          "label": "本次要把三块新田播同一草种；不是每天补种",
+          "from": 12,
+          "toExclusive": 18,
+          "clicks": 6
+        },
+        {
+          "id": "alchemy",
+          "label": "愿意手压黄金窗才进（预选烈火，材料够，没挂温炉）",
+          "from": 18,
+          "toExclusive": 26,
+          "clicks": 8
+        },
+        {
+          "id": "market",
+          "label": "自选追货：以首轮独立采样的中位刷新数为一次条件路径",
+          "from": 26,
+          "toExclusive": 34,
+          "clicks": 8
+        },
+        {
+          "id": "boss",
+          "label": "若愿意花一令或两令，已有首领八条战绩，扫荡而不再打两场",
+          "from": 34,
+          "toExclusive": 41,
+          "clicks": 7
+        }
+      ],
+      "optionalPlay": {
+        "id": "optionalPoker",
+        "notRequired": true,
+        "extraBoardInputP50": 185,
+        "extraBoardInputP99": 215,
+        "extraModeledBoardMinutesP50": 6.201083,
+        "extraModeledBoardMinutesP99": 7.803317,
+        "excludes": "不含回市场、从鉴宝入口到开局的点击；不是所有45分玩家必须打"
+      },
+      "clicks": 41,
+      "scenes": 17,
+      "sceneTransitions": 27,
+      "activeSurfaceCount": 16,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "星宫",
+        "请星台",
+        "请星结果",
+        "战场",
+        "仙山",
+        "五方洞府",
+        "种匣",
+        "种子详情",
+        "控火丹房",
+        "万宝仙坊",
+        "商品页",
+        "山河",
+        "镇世碑",
+        "战果卷轴",
+        "塔战自动结算层"
+      ],
+      "decisions": 9,
+      "repeats": 10,
+      "repeatTriggers": [
+        {
+          "key": "cell|落同种到新田",
+          "count": 3,
+          "repeats": 2
+        },
+        {
+          "key": "home|归山",
+          "count": 3,
+          "repeats": 2
+        },
+        {
+          "key": "kiln|开始手压一炉",
+          "count": 3,
+          "repeats": 2
+        },
+        {
+          "key": "kiln|金窗压炉",
+          "count": 3,
+          "repeats": 2
+        },
+        {
+          "key": "reroll|刷新同一货架",
+          "count": 4,
+          "repeats": 3
+        },
+        {
+          "key": "sweep|扫旧首领",
+          "count": 2,
+          "repeats": 1
+        },
+        {
+          "key": "reportClose|合战报",
+          "count": 2,
+          "repeats": 1
+        }
+      ],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [
+        "farm",
+        "sow",
+        "alchemy",
+        "market",
+        "boss"
+      ],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": true
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          29.525,
+          70.525,
+          132.025
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "stars",
+          "operation": "切至星宫",
+          "to": "星宫",
+          "selection": false
+        },
+        {
+          "control": "callTab",
+          "operation": "选请星台",
+          "to": "请星台",
+          "selection": false
+        },
+        {
+          "control": "oneStar",
+          "operation": "单抽请星",
+          "to": "请星结果",
+          "selection": true
+        },
+        {
+          "control": "starLeave",
+          "operation": "收下资粮",
+          "to": "星宫",
+          "selection": false
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        },
+        {
+          "control": "dock",
+          "operation": "切至仙山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入五方洞府",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "gather",
+          "operation": "一次采三畦",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "caveSeed",
+          "operation": "打开种匣",
+          "to": "种匣",
+          "selection": false
+        },
+        {
+          "control": "seedInfo",
+          "operation": "看本草",
+          "to": "种子详情",
+          "selection": true
+        },
+        {
+          "control": "useSeed",
+          "operation": "选用本草",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "cell",
+          "operation": "落同种到新田",
+          "to": "五方洞府",
+          "selection": true,
+          "aside": "三块不同落点；重复度按同一动作类型"
+        },
+        {
+          "control": "cell",
+          "operation": "落同种到新田",
+          "to": "五方洞府",
+          "selection": false,
+          "aside": "三块不同落点；重复度按同一动作类型"
+        },
+        {
+          "control": "cell",
+          "operation": "落同种到新田",
+          "to": "五方洞府",
+          "selection": false,
+          "aside": "三块不同落点；重复度按同一动作类型"
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入控火丹房",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "开始手压一炉",
+          "to": "控火丹房",
+          "selection": true
+        },
+        {
+          "control": "kiln",
+          "operation": "金窗压炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "开始手压一炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "金窗压炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "开始手压一炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "金窗压炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入万宝仙坊",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": true
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "inspect",
+          "operation": "看命中商品",
+          "to": "商品页",
+          "selection": false
+        },
+        {
+          "control": "buy",
+          "operation": "买下目标",
+          "to": "万宝仙坊",
+          "selection": true,
+          "aside": "购买返回时未解锁奇货提示（如弹出另算）"
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "dock",
+          "operation": "切至山河",
+          "to": "山河",
+          "selection": false
+        },
+        {
+          "control": "worldCard",
+          "operation": "入镇世碑",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": true
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": false
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        }
+      ]
+    },
+    {
+      "stageId": "day30",
+      "stageName": "第30天",
+      "minutes": 5,
+      "fixture": {
+        "wave": 285,
+        "realm": 5,
+        "lives": 1,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 2,
+          "toExclusive": 5,
+          "clicks": 3
+        },
+        {
+          "id": "boss",
+          "label": "若愿意花一令或两令，已有首领八条战绩，扫荡而不再打两场",
+          "from": 5,
+          "toExclusive": 10,
+          "clicks": 5
+        }
+      ],
+      "optionalPlay": null,
+      "clicks": 10,
+      "scenes": 7,
+      "sceneTransitions": 9,
+      "activeSurfaceCount": 6,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "战场",
+        "山河",
+        "镇世碑",
+        "战果卷轴",
+        "塔战自动结算层"
+      ],
+      "decisions": 4,
+      "repeats": 0,
+      "repeatTriggers": [],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [
+        "boss"
+      ],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": true
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          5,
+          15,
+          30
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        },
+        {
+          "control": "dock",
+          "operation": "切至山河",
+          "to": "山河",
+          "selection": false
+        },
+        {
+          "control": "worldCard",
+          "operation": "入镇世碑",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "bossPick",
+          "operation": "选回第一首领",
+          "to": "镇世碑",
+          "selection": true
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": true
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        }
+      ]
+    },
+    {
+      "stageId": "day30",
+      "stageName": "第30天",
+      "minutes": 15,
+      "fixture": {
+        "wave": 285,
+        "realm": 5,
+        "lives": 1,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 2,
+          "toExclusive": 5,
+          "clicks": 3
+        },
+        {
+          "id": "farm",
+          "label": "主动选择手采的副线：三畦一键；保留自动档的人整枝免做",
+          "from": 5,
+          "toExclusive": 8,
+          "clicks": 3
+        },
+        {
+          "id": "alchemy",
+          "label": "愿意手压黄金窗才进（预选烈火，材料够，没挂温炉）",
+          "from": 8,
+          "toExclusive": 12,
+          "clicks": 4
+        },
+        {
+          "id": "boss",
+          "label": "若愿意花一令或两令，已有首领八条战绩，扫荡而不再打两场",
+          "from": 12,
+          "toExclusive": 20,
+          "clicks": 8
+        }
+      ],
+      "optionalPlay": null,
+      "clicks": 20,
+      "scenes": 10,
+      "sceneTransitions": 16,
+      "activeSurfaceCount": 9,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "战场",
+        "仙山",
+        "五方洞府",
+        "控火丹房",
+        "山河",
+        "镇世碑",
+        "战果卷轴",
+        "塔战自动结算层"
+      ],
+      "decisions": 5,
+      "repeats": 1,
+      "repeatTriggers": [
+        {
+          "key": "home|归山",
+          "count": 2,
+          "repeats": 1
+        },
+        {
+          "key": "sweep|扫旧首领",
+          "count": 2,
+          "repeats": 1
+        },
+        {
+          "key": "reportClose|合战报",
+          "count": 2,
+          "repeats": 1
+        }
+      ],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [
+        "farm",
+        "alchemy",
+        "boss"
+      ],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": true
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          13.008,
+          33.008,
+          63.008
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        },
+        {
+          "control": "dock",
+          "operation": "切至仙山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入五方洞府",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "gather",
+          "operation": "一次采三畦",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入控火丹房",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "开始手压一炉",
+          "to": "控火丹房",
+          "selection": true
+        },
+        {
+          "control": "kiln",
+          "operation": "金窗压炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "dock",
+          "operation": "切至山河",
+          "to": "山河",
+          "selection": false
+        },
+        {
+          "control": "worldCard",
+          "operation": "入镇世碑",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "bossPick",
+          "operation": "选回第一首领",
+          "to": "镇世碑",
+          "selection": true
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": true
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": false
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        }
+      ]
+    },
+    {
+      "stageId": "day30",
+      "stageName": "第30天",
+      "minutes": 45,
+      "fixture": {
+        "wave": 285,
+        "realm": 5,
+        "lives": 1,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "star",
+          "label": "自选普通单抽，已有人、手中1～9令、无召回意图，少动效且本抽是资粮",
+          "from": 2,
+          "toExclusive": 6,
+          "clicks": 4
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 6,
+          "toExclusive": 9,
+          "clicks": 3
+        },
+        {
+          "id": "farm",
+          "label": "主动选择手采的副线：三畦一键；保留自动档的人整枝免做",
+          "from": 9,
+          "toExclusive": 12,
+          "clicks": 3
+        },
+        {
+          "id": "sow",
+          "label": "本次要把三块新田播同一草种；不是每天补种",
+          "from": 12,
+          "toExclusive": 18,
+          "clicks": 6
+        },
+        {
+          "id": "alchemy",
+          "label": "愿意手压黄金窗才进（预选烈火，材料够，没挂温炉）",
+          "from": 18,
+          "toExclusive": 26,
+          "clicks": 8
+        },
+        {
+          "id": "market",
+          "label": "自选追货：以首轮独立采样的中位刷新数为一次条件路径",
+          "from": 26,
+          "toExclusive": 37,
+          "clicks": 11
+        },
+        {
+          "id": "clone",
+          "label": "首派闲置游历分身，翌日为零；不是每日派一次",
+          "from": 37,
+          "toExclusive": 42,
+          "clicks": 5
+        },
+        {
+          "id": "boss",
+          "label": "若愿意花一令或两令，已有首领八条战绩，扫荡而不再打两场",
+          "from": 42,
+          "toExclusive": 50,
+          "clicks": 8
+        }
+      ],
+      "optionalPlay": {
+        "id": "optionalPoker",
+        "notRequired": true,
+        "extraBoardInputP50": 185,
+        "extraBoardInputP99": 215,
+        "extraModeledBoardMinutesP50": 6.201083,
+        "extraModeledBoardMinutesP99": 7.803317,
+        "excludes": "不含回市场、从鉴宝入口到开局的点击；不是所有45分玩家必须打"
+      },
+      "clicks": 50,
+      "scenes": 19,
+      "sceneTransitions": 31,
+      "activeSurfaceCount": 18,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "星宫",
+        "请星台",
+        "请星结果",
+        "战场",
+        "仙山",
+        "五方洞府",
+        "种匣",
+        "种子详情",
+        "控火丹房",
+        "万宝仙坊",
+        "商品页",
+        "化身崖",
+        "分身岗位",
+        "山河",
+        "镇世碑",
+        "战果卷轴",
+        "塔战自动结算层"
+      ],
+      "decisions": 11,
+      "repeats": 13,
+      "repeatTriggers": [
+        {
+          "key": "cell|落同种到新田",
+          "count": 3,
+          "repeats": 2
+        },
+        {
+          "key": "home|归山",
+          "count": 4,
+          "repeats": 3
+        },
+        {
+          "key": "kiln|开始手压一炉",
+          "count": 3,
+          "repeats": 2
+        },
+        {
+          "key": "kiln|金窗压炉",
+          "count": 3,
+          "repeats": 2
+        },
+        {
+          "key": "reroll|刷新同一货架",
+          "count": 7,
+          "repeats": 6
+        },
+        {
+          "key": "sweep|扫旧首领",
+          "count": 2,
+          "repeats": 1
+        },
+        {
+          "key": "reportClose|合战报",
+          "count": 2,
+          "repeats": 1
+        }
+      ],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [
+        "farm",
+        "sow",
+        "alchemy",
+        "market",
+        "clone",
+        "boss"
+      ],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": true
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          34.025,
+          84.025,
+          159.025
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "stars",
+          "operation": "切至星宫",
+          "to": "星宫",
+          "selection": false
+        },
+        {
+          "control": "callTab",
+          "operation": "选请星台",
+          "to": "请星台",
+          "selection": false
+        },
+        {
+          "control": "oneStar",
+          "operation": "单抽请星",
+          "to": "请星结果",
+          "selection": true
+        },
+        {
+          "control": "starLeave",
+          "operation": "收下资粮",
+          "to": "星宫",
+          "selection": false
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        },
+        {
+          "control": "dock",
+          "operation": "切至仙山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入五方洞府",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "gather",
+          "operation": "一次采三畦",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "caveSeed",
+          "operation": "打开种匣",
+          "to": "种匣",
+          "selection": false
+        },
+        {
+          "control": "seedInfo",
+          "operation": "看本草",
+          "to": "种子详情",
+          "selection": true
+        },
+        {
+          "control": "useSeed",
+          "operation": "选用本草",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "cell",
+          "operation": "落同种到新田",
+          "to": "五方洞府",
+          "selection": true,
+          "aside": "三块不同落点；重复度按同一动作类型"
+        },
+        {
+          "control": "cell",
+          "operation": "落同种到新田",
+          "to": "五方洞府",
+          "selection": false,
+          "aside": "三块不同落点；重复度按同一动作类型"
+        },
+        {
+          "control": "cell",
+          "operation": "落同种到新田",
+          "to": "五方洞府",
+          "selection": false,
+          "aside": "三块不同落点；重复度按同一动作类型"
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入控火丹房",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "开始手压一炉",
+          "to": "控火丹房",
+          "selection": true
+        },
+        {
+          "control": "kiln",
+          "operation": "金窗压炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "开始手压一炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "金窗压炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "开始手压一炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "金窗压炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入万宝仙坊",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": true
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "inspect",
+          "operation": "看命中商品",
+          "to": "商品页",
+          "selection": false
+        },
+        {
+          "control": "buy",
+          "operation": "买下目标",
+          "to": "万宝仙坊",
+          "selection": true,
+          "aside": "购买返回时未解锁奇货提示（如弹出另算）"
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入化身崖",
+          "to": "化身崖",
+          "selection": false
+        },
+        {
+          "control": "cloneSlot",
+          "operation": "看第一闲位",
+          "to": "分身岗位",
+          "selection": false
+        },
+        {
+          "control": "cloneJob",
+          "operation": "选游历",
+          "to": "分身岗位",
+          "selection": true
+        },
+        {
+          "control": "close",
+          "operation": "关闭岗位",
+          "to": "化身崖",
+          "selection": false
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "dock",
+          "operation": "切至山河",
+          "to": "山河",
+          "selection": false
+        },
+        {
+          "control": "worldCard",
+          "operation": "入镇世碑",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "bossPick",
+          "operation": "选回第一首领",
+          "to": "镇世碑",
+          "selection": true
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": true
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": false
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        }
+      ]
+    },
+    {
+      "stageId": "life3",
+      "stageName": "第三世回升段",
+      "minutes": 5,
+      "fixture": {
+        "wave": 405,
+        "realm": 7,
+        "lives": 3,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 2,
+          "toExclusive": 5,
+          "clicks": 3
+        },
+        {
+          "id": "boss",
+          "label": "若愿意花一令或两令，已有首领八条战绩，扫荡而不再打两场",
+          "from": 5,
+          "toExclusive": 10,
+          "clicks": 5
+        }
+      ],
+      "optionalPlay": null,
+      "clicks": 10,
+      "scenes": 7,
+      "sceneTransitions": 9,
+      "activeSurfaceCount": 6,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "战场",
+        "山河",
+        "镇世碑",
+        "战果卷轴",
+        "塔战自动结算层"
+      ],
+      "decisions": 4,
+      "repeats": 0,
+      "repeatTriggers": [],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [
+        "boss"
+      ],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": true
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          5,
+          15,
+          30
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        },
+        {
+          "control": "dock",
+          "operation": "切至山河",
+          "to": "山河",
+          "selection": false
+        },
+        {
+          "control": "worldCard",
+          "operation": "入镇世碑",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "bossPick",
+          "operation": "选回第一首领",
+          "to": "镇世碑",
+          "selection": true
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": true
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        }
+      ]
+    },
+    {
+      "stageId": "life3",
+      "stageName": "第三世回升段",
+      "minutes": 15,
+      "fixture": {
+        "wave": 405,
+        "realm": 7,
+        "lives": 3,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 2,
+          "toExclusive": 5,
+          "clicks": 3
+        },
+        {
+          "id": "farm",
+          "label": "主动选择手采的副线：三畦一键；保留自动档的人整枝免做",
+          "from": 5,
+          "toExclusive": 8,
+          "clicks": 3
+        },
+        {
+          "id": "alchemy",
+          "label": "愿意手压黄金窗才进（预选烈火，材料够，没挂温炉）",
+          "from": 8,
+          "toExclusive": 12,
+          "clicks": 4
+        },
+        {
+          "id": "boss",
+          "label": "若愿意花一令或两令，已有首领八条战绩，扫荡而不再打两场",
+          "from": 12,
+          "toExclusive": 20,
+          "clicks": 8
+        }
+      ],
+      "optionalPlay": null,
+      "clicks": 20,
+      "scenes": 10,
+      "sceneTransitions": 16,
+      "activeSurfaceCount": 9,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "战场",
+        "仙山",
+        "五方洞府",
+        "控火丹房",
+        "山河",
+        "镇世碑",
+        "战果卷轴",
+        "塔战自动结算层"
+      ],
+      "decisions": 5,
+      "repeats": 1,
+      "repeatTriggers": [
+        {
+          "key": "home|归山",
+          "count": 2,
+          "repeats": 1
+        },
+        {
+          "key": "sweep|扫旧首领",
+          "count": 2,
+          "repeats": 1
+        },
+        {
+          "key": "reportClose|合战报",
+          "count": 2,
+          "repeats": 1
+        }
+      ],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [
+        "farm",
+        "alchemy",
+        "boss"
+      ],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": true
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          13.008,
+          33.008,
+          63.008
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        },
+        {
+          "control": "dock",
+          "operation": "切至仙山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入五方洞府",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "gather",
+          "operation": "一次采三畦",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入控火丹房",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "开始手压一炉",
+          "to": "控火丹房",
+          "selection": true
+        },
+        {
+          "control": "kiln",
+          "operation": "金窗压炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "dock",
+          "operation": "切至山河",
+          "to": "山河",
+          "selection": false
+        },
+        {
+          "control": "worldCard",
+          "operation": "入镇世碑",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "bossPick",
+          "operation": "选回第一首领",
+          "to": "镇世碑",
+          "selection": true
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": true
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": false
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        }
+      ]
+    },
+    {
+      "stageId": "life3",
+      "stageName": "第三世回升段",
+      "minutes": 45,
+      "fixture": {
+        "wave": 405,
+        "realm": 7,
+        "lives": 3,
+        "startingScene": "塔前",
+        "existingGuardian": true,
+        "seenTutorials": true,
+        "autoBattle": true
+      },
+      "route": [
+        {
+          "id": "gear",
+          "label": "已持有可写木剑且足额；从默认强化页调整一次",
+          "from": 0,
+          "toExclusive": 2,
+          "clicks": 2
+        },
+        {
+          "id": "star",
+          "label": "自选普通单抽，已有人、手中1～9令、无召回意图，少动效且本抽是资粮",
+          "from": 2,
+          "toExclusive": 6,
+          "clicks": 4
+        },
+        {
+          "id": "tower",
+          "label": "托管试前沿；以条件战报为终点",
+          "from": 6,
+          "toExclusive": 9,
+          "clicks": 3
+        },
+        {
+          "id": "farm",
+          "label": "主动选择手采的副线：三畦一键；保留自动档的人整枝免做",
+          "from": 9,
+          "toExclusive": 12,
+          "clicks": 3
+        },
+        {
+          "id": "sow",
+          "label": "本次要把三块新田播同一草种；不是每天补种",
+          "from": 12,
+          "toExclusive": 18,
+          "clicks": 6
+        },
+        {
+          "id": "alchemy",
+          "label": "愿意手压黄金窗才进（预选烈火，材料够，没挂温炉）",
+          "from": 18,
+          "toExclusive": 26,
+          "clicks": 8
+        },
+        {
+          "id": "market",
+          "label": "自选追货：以首轮独立采样的中位刷新数为一次条件路径",
+          "from": 26,
+          "toExclusive": 37,
+          "clicks": 11
+        },
+        {
+          "id": "clone",
+          "label": "首派闲置游历分身，翌日为零；不是每日派一次",
+          "from": 37,
+          "toExclusive": 42,
+          "clicks": 5
+        },
+        {
+          "id": "sect",
+          "label": "既有山门、外门有需调岗者：仅换岗位时做，次日不反复重派",
+          "from": 42,
+          "toExclusive": 48,
+          "clicks": 6
+        },
+        {
+          "id": "boss",
+          "label": "若愿意花一令或两令，已有首领八条战绩，扫荡而不再打两场",
+          "from": 48,
+          "toExclusive": 56,
+          "clicks": 8
+        }
+      ],
+      "optionalPlay": {
+        "id": "optionalPoker",
+        "notRequired": true,
+        "extraBoardInputP50": 185,
+        "extraBoardInputP99": 215,
+        "extraModeledBoardMinutesP50": 6.201083,
+        "extraModeledBoardMinutesP99": 7.803317,
+        "excludes": "不含回市场、从鉴宝入口到开局的点击；不是所有45分玩家必须打"
+      },
+      "clicks": 56,
+      "scenes": 22,
+      "sceneTransitions": 36,
+      "activeSurfaceCount": 21,
+      "automaticSurfaces": [
+        "塔战自动结算层"
+      ],
+      "sceneNames": [
+        "塔前",
+        "器阵",
+        "星宫",
+        "请星台",
+        "请星结果",
+        "战场",
+        "仙山",
+        "五方洞府",
+        "种匣",
+        "种子详情",
+        "控火丹房",
+        "万宝仙坊",
+        "商品页",
+        "化身崖",
+        "分身岗位",
+        "宗门大殿",
+        "弟子堂",
+        "外门",
+        "山河",
+        "镇世碑",
+        "战果卷轴",
+        "塔战自动结算层"
+      ],
+      "decisions": 12,
+      "repeats": 13,
+      "repeatTriggers": [
+        {
+          "key": "cell|落同种到新田",
+          "count": 3,
+          "repeats": 2
+        },
+        {
+          "key": "home|归山",
+          "count": 5,
+          "repeats": 4
+        },
+        {
+          "key": "kiln|开始手压一炉",
+          "count": 3,
+          "repeats": 2
+        },
+        {
+          "key": "kiln|金窗压炉",
+          "count": 3,
+          "repeats": 2
+        },
+        {
+          "key": "reroll|刷新同一货架",
+          "count": 7,
+          "repeats": 6
+        },
+        {
+          "key": "sweep|扫旧首领",
+          "count": 2,
+          "repeats": 1
+        },
+        {
+          "key": "reportClose|合战报",
+          "count": 2,
+          "repeats": 1
+        }
+      ],
+      "mandatoryForGrowth": 0,
+      "optionalBranches": [
+        "farm",
+        "sow",
+        "alchemy",
+        "market",
+        "clone",
+        "sect",
+        "boss"
+      ],
+      "ledger": [
+        {
+          "id": "coffer_harvest",
+          "estimated": 2,
+          "unlocked": true
+        },
+        {
+          "id": "world_boss_raid",
+          "estimated": 4,
+          "unlocked": true
+        },
+        {
+          "id": "core_upgrade_push",
+          "estimated": 5,
+          "unlocked": true
+        },
+        {
+          "id": "star_dao_craft",
+          "estimated": 4,
+          "unlocked": true
+        }
+      ],
+      "winsAssumed": false,
+      "timing": {
+        "gestureSeconds": [
+          0.5,
+          1.5,
+          3
+        ],
+        "modeledGesturePlusKilnSec": [
+          37.025,
+          93.025,
+          177.025
+        ],
+        "includesOnly": "按键与已选手压窗；不含塔战、阅读、思考、滚动、加载，非整局耗时/完成率。其他时间未知，不为凑画像钟长而补操作。",
+        "guaranteedFits": false
+      },
+      "trace": [
+        {
+          "control": "dock",
+          "operation": "切至器阵",
+          "to": "器阵",
+          "selection": false
+        },
+        {
+          "control": "forge",
+          "operation": "强化一次",
+          "to": "器阵",
+          "selection": true
+        },
+        {
+          "control": "stars",
+          "operation": "切至星宫",
+          "to": "星宫",
+          "selection": false
+        },
+        {
+          "control": "callTab",
+          "operation": "选请星台",
+          "to": "请星台",
+          "selection": false
+        },
+        {
+          "control": "oneStar",
+          "operation": "单抽请星",
+          "to": "请星结果",
+          "selection": true
+        },
+        {
+          "control": "starLeave",
+          "operation": "收下资粮",
+          "to": "星宫",
+          "selection": false
+        },
+        {
+          "control": "dock",
+          "operation": "切至塔前",
+          "to": "塔前",
+          "selection": false
+        },
+        {
+          "control": "enter",
+          "operation": "试前沿",
+          "to": "战场",
+          "selection": true
+        },
+        {
+          "control": "returnTower",
+          "operation": "战报告退",
+          "to": "塔前",
+          "selection": false,
+          "aside": "条件：已自然出战报；未覆盖教学或里程碑额外动作"
+        },
+        {
+          "control": "dock",
+          "operation": "切至仙山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入五方洞府",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "gather",
+          "operation": "一次采三畦",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "caveSeed",
+          "operation": "打开种匣",
+          "to": "种匣",
+          "selection": false
+        },
+        {
+          "control": "seedInfo",
+          "operation": "看本草",
+          "to": "种子详情",
+          "selection": true
+        },
+        {
+          "control": "useSeed",
+          "operation": "选用本草",
+          "to": "五方洞府",
+          "selection": false
+        },
+        {
+          "control": "cell",
+          "operation": "落同种到新田",
+          "to": "五方洞府",
+          "selection": true,
+          "aside": "三块不同落点；重复度按同一动作类型"
+        },
+        {
+          "control": "cell",
+          "operation": "落同种到新田",
+          "to": "五方洞府",
+          "selection": false,
+          "aside": "三块不同落点；重复度按同一动作类型"
+        },
+        {
+          "control": "cell",
+          "operation": "落同种到新田",
+          "to": "五方洞府",
+          "selection": false,
+          "aside": "三块不同落点；重复度按同一动作类型"
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入控火丹房",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "开始手压一炉",
+          "to": "控火丹房",
+          "selection": true
+        },
+        {
+          "control": "kiln",
+          "operation": "金窗压炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "开始手压一炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "金窗压炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "开始手压一炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "kiln",
+          "operation": "金窗压炉",
+          "to": "控火丹房",
+          "selection": false
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入万宝仙坊",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": true
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "reroll",
+          "operation": "刷新同一货架",
+          "to": "万宝仙坊",
+          "selection": false
+        },
+        {
+          "control": "inspect",
+          "operation": "看命中商品",
+          "to": "商品页",
+          "selection": false
+        },
+        {
+          "control": "buy",
+          "operation": "买下目标",
+          "to": "万宝仙坊",
+          "selection": true,
+          "aside": "购买返回时未解锁奇货提示（如弹出另算）"
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入化身崖",
+          "to": "化身崖",
+          "selection": false
+        },
+        {
+          "control": "cloneSlot",
+          "operation": "看第一闲位",
+          "to": "分身岗位",
+          "selection": false
+        },
+        {
+          "control": "cloneJob",
+          "operation": "选游历",
+          "to": "分身岗位",
+          "selection": true
+        },
+        {
+          "control": "close",
+          "operation": "关闭岗位",
+          "to": "化身崖",
+          "selection": false
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "building",
+          "operation": "入宗门大殿",
+          "to": "宗门大殿",
+          "selection": false
+        },
+        {
+          "control": "sectDoor",
+          "operation": "进弟子堂",
+          "to": "弟子堂",
+          "selection": false
+        },
+        {
+          "control": "outerTab",
+          "operation": "看外门名册",
+          "to": "外门",
+          "selection": false
+        },
+        {
+          "control": "outerAssign",
+          "operation": "自动派外门",
+          "to": "外门",
+          "selection": true
+        },
+        {
+          "control": "close",
+          "operation": "关闭弟子堂",
+          "to": "宗门大殿",
+          "selection": false
+        },
+        {
+          "control": "home",
+          "operation": "归山",
+          "to": "仙山",
+          "selection": false
+        },
+        {
+          "control": "dock",
+          "operation": "切至山河",
+          "to": "山河",
+          "selection": false
+        },
+        {
+          "control": "worldCard",
+          "operation": "入镇世碑",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "bossPick",
+          "operation": "选回第一首领",
+          "to": "镇世碑",
+          "selection": true
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": true
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        },
+        {
+          "control": "sweep",
+          "operation": "扫旧首领",
+          "to": "战果卷轴",
+          "selection": false
+        },
+        {
+          "control": "reportClose",
+          "operation": "合战报",
+          "to": "镇世碑",
+          "selection": false
+        }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "id": "gear",
+      "name": "主器强化",
+      "controls": [
+        "dock",
+        "forge"
+      ],
+      "paid": "从所选可写真器 +0 起；下一级花 12 灵石，保底 1 级，不预测剑伤或暴击",
+      "unit": "最低强化级",
+      "delta": 1,
+      "clicks": 2,
+      "unitsPerClick": 0.5,
+      "unitsPerMinuteAt1_5s": 20
+    },
+    {
+      "id": "boss",
+      "name": "两次已掌握首领",
+      "controls": [
+        "dock",
+        "worldCard",
+        "sweep",
+        "reportClose",
+        "sweep",
+        "reportClose"
+      ],
+      "paid": "同一首领旧绩8，无首破，2令/日；若默认选中其他首领加1点；不计真杀。",
+      "unit": "镇世晶",
+      "delta": 4,
+      "clicks": 6,
+      "unitsPerClick": 0.667,
+      "unitsPerMinuteAt1_5s": 26.667
+    },
+    {
+      "id": "alchemy",
+      "name": "手炼一炉",
+      "controls": [
+        "dock",
+        "building",
+        "kiln",
+        "kiln"
+      ],
+      "paid": "从塔前经仙山；材料就绪、已手选烈火、未入温炉。另候 3.008 秒；自动温炉不可等价当上品。",
+      "unit": "聚气丹上品枚数",
+      "delta": 2,
+      "wait": 3.008,
+      "clicks": 4,
+      "unitsPerClick": 0.5,
+      "unitsPerMinuteAt1_5s": 13.321
+    },
+    {
+      "id": "farm",
+      "name": "关自动的三畦手采",
+      "controls": [
+        "dock",
+        "building",
+        "gather"
+      ],
+      "paid": "成熟三畦；下一茬仍是原草，默认自动档无此动作；不可重复领。",
+      "unit": "青灵草",
+      "delta": 3,
+      "clicks": 3,
+      "unitsPerClick": 1,
+      "unitsPerMinuteAt1_5s": 40
+    },
+    {
+      "id": "sow",
+      "name": "首次或改种三田",
+      "controls": [
+        "dock",
+        "building",
+        "caveSeed",
+        "seedInfo",
+        "useSeed",
+        "cell",
+        "cell",
+        "cell"
+      ],
+      "paid": "已有空灵田且买得起同一种子；收益是三个生长位，不是今天立得三株。",
+      "unit": "种下生长位",
+      "delta": 3,
+      "clicks": 8,
+      "unitsPerClick": 0.375,
+      "unitsPerMinuteAt1_5s": 15
+    },
+    {
+      "id": "clone",
+      "name": "单个闲位首派游历",
+      "controls": [
+        "dock",
+        "building",
+        "cloneSlot",
+        "cloneJob",
+        "close"
+      ],
+      "paid": "8小时有效游历、常速无额外传承；灵草另列；已有排班不必每天重派。",
+      "unit": "八小时后灵石",
+      "delta": 2600,
+      "wait": 28800,
+      "clicks": 5,
+      "unitsPerClick": 520,
+      "unitsPerMinuteAt1_5s": 5.415
+    },
+    {
+      "id": "sect",
+      "name": "外门一键派岗",
+      "controls": [
+        "dock",
+        "building",
+        "sectDoor",
+        "outerTab",
+        "outerAssign"
+      ],
+      "paid": "只改适合岗位不同的非出征外门；已匹配时全表无新增资产。不把已有供奉归功于点击。",
+      "unit": "即时新增货币",
+      "delta": 0,
+      "clicks": 5,
+      "unitsPerClick": 0,
+      "unitsPerMinuteAt1_5s": 0
+    },
+    {
+      "id": "refresh",
+      "name": "找一份目标货",
+      "controls": [
+        "dock",
+        "building",
+        "reroll",
+        "inspect",
+        "buy"
+      ],
+      "paid": "这里是首刷即中的下限；上游万次采样的刷新分位另列。花费、占位和售罄额外约束，买到非白领。",
+      "unit": "命中商品购买份",
+      "delta": 1,
+      "clicks": 5,
+      "unitsPerClick": 0.2,
+      "unitsPerMinuteAt1_5s": 8
+    },
+    {
+      "id": "tower",
+      "name": "再推一段前沿",
+      "controls": [
+        "enter",
+        "returnTower"
+      ],
+      "paid": "托管实际出结算才返回；可零推进。未固定玩家攻击/敌人，不造每分钟层数。",
+      "unit": "保证新增关",
+      "delta": 0,
+      "unknownTime": true,
+      "clicks": 2,
+      "unitsPerClick": 0,
+      "unitsPerMinuteAt1_5s": null
+    },
+    {
+      "id": "oldTower",
+      "name": "手动复演已走过路段",
+      "controls": [
+        "enter",
+        "returnTower"
+      ],
+      "paid": "从已选旧关起步，重打过程与自选收手另计。已获首过门槛不再产生首次解锁；加速/跳关并非任意旧关无条件通。",
+      "unit": "重复首通解锁",
+      "delta": 0,
+      "unknownTime": true,
+      "clicks": 2,
+      "unitsPerClick": 0,
+      "unitsPerMinuteAt1_5s": null
+    },
+    {
+      "id": "star",
+      "name": "愿花一令才请星",
+      "controls": [
+        "dock",
+        "stars",
+        "callTab",
+        "oneStar",
+        "starLeave"
+      ],
+      "paid": "已有护道人&不足十令、普通资粮、减动，无 splash；满十或零护道人可能省一页。材料/重复印随机，未按一抽必出本体。",
+      "unit": "保证新增大能",
+      "delta": 0,
+      "unknownTime": true,
+      "clicks": 5,
+      "unitsPerClick": 0,
+      "unitsPerMinuteAt1_5s": null
+    },
+    {
+      "id": "td",
+      "name": "阵道塔防",
+      "controls": [
+        "dock",
+        "building",
+        "formation"
+      ],
+      "paid": "只到护山玩法入口；不达成周目标可零次。14G4 实战第1关250逻辑秒/2星，首章前无直接货币桥，未记录完整操作流。",
+      "unit": "入口新增奖励",
+      "delta": 0,
+      "entryOnly": true,
+      "clicks": 3,
+      "unitsPerClick": 0,
+      "unitsPerMinuteAt1_5s": null
+    },
+    {
+      "id": "poker",
+      "name": "鉴棋牌局",
+      "controls": [
+        "dock",
+        "building",
+        "cards"
+      ],
+      "paid": "只到入口；另有128局按键/动画真实策略回放分布，输入统计未含进出页。复胜奖励一次+420商道XP，复用同回执=0。",
+      "unit": "入口新增奖励",
+      "delta": 0,
+      "entryOnly": true,
+      "clicks": 3,
+      "unitsPerClick": 0,
+      "unitsPerMinuteAt1_5s": null
+    },
+    {
+      "id": "rts",
+      "name": "宗门RTS",
+      "controls": [
+        "dock",
+        "building",
+        "contestDoor",
+        "rts"
+      ],
+      "paid": "已开宗且三级演武堂，仅到五试，之后选将/布阵/战斗非零。没有全流程输入流，不能杜撰每局时长。",
+      "unit": "入口新增奖励",
+      "delta": 0,
+      "entryOnly": true,
+      "clicks": 4,
+      "unitsPerClick": 0,
+      "unitsPerMinuteAt1_5s": null
+    },
+    {
+      "id": "sword",
+      "name": "剑匣牌局",
+      "controls": [
+        "dock",
+        "worldCard"
+      ],
+      "paid": "已开剑匣，点山河剑匣牌局。进牌局不等于取胜，合法异牌序不共一个数字。",
+      "unit": "入口新增奖励",
+      "delta": 0,
+      "entryOnly": true,
+      "clicks": 2,
+      "unitsPerClick": 0,
+      "unitsPerMinuteAt1_5s": null
+    },
+    {
+      "id": "chess",
+      "name": "星战",
+      "controls": [
+        "dock",
+        "stars",
+        "reflTab",
+        "chess"
+      ],
+      "paid": "队伍/反照存在且为下一关才可按；现行完成调用不需提交对战结果。一次性发奖不是掌握，不作每日训练或扫荡基数。",
+      "unit": "验证过的对战局数",
+      "delta": 0,
+      "entryOnly": true,
+      "clicks": 4,
+      "unitsPerClick": 0,
+      "unitsPerMinuteAt1_5s": null
+    }
+  ],
+  "holds": [
+    {
+      "id": "day1/5",
+      "objectiveCompletionOnly": {
+        "clicks": 5,
+        "screenChanges": 5,
+        "chosenDecisions": 2,
+        "repeatedNonNavigation": 0
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "day1/15",
+      "objectiveCompletionOnly": {
+        "clicks": 9,
+        "screenChanges": 9,
+        "chosenDecisions": 3,
+        "repeatedNonNavigation": 0
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "day1/45",
+      "objectiveCompletionOnly": {
+        "clicks": 9,
+        "screenChanges": 9,
+        "chosenDecisions": 3,
+        "repeatedNonNavigation": 0
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "day3/5",
+      "objectiveCompletionOnly": {
+        "clicks": 5,
+        "screenChanges": 5,
+        "chosenDecisions": 2,
+        "repeatedNonNavigation": 0
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "day3/15",
+      "objectiveCompletionOnly": {
+        "clicks": 12,
+        "screenChanges": 11,
+        "chosenDecisions": 3,
+        "repeatedNonNavigation": 0
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "day3/45",
+      "objectiveCompletionOnly": {
+        "clicks": 18,
+        "screenChanges": 14,
+        "chosenDecisions": 5,
+        "repeatedNonNavigation": 2
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "day7/5",
+      "objectiveCompletionOnly": {
+        "clicks": 9,
+        "screenChanges": 9,
+        "chosenDecisions": 3,
+        "repeatedNonNavigation": 0
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "day7/15",
+      "objectiveCompletionOnly": {
+        "clicks": 15,
+        "screenChanges": 14,
+        "chosenDecisions": 3,
+        "repeatedNonNavigation": 1
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "day7/45",
+      "objectiveCompletionOnly": {
+        "clicks": 33,
+        "screenChanges": 25,
+        "chosenDecisions": 8,
+        "repeatedNonNavigation": 6
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "day14/5",
+      "objectiveCompletionOnly": {
+        "clicks": 9,
+        "screenChanges": 9,
+        "chosenDecisions": 3,
+        "repeatedNonNavigation": 0
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "day14/15",
+      "objectiveCompletionOnly": {
+        "clicks": 19,
+        "screenChanges": 16,
+        "chosenDecisions": 4,
+        "repeatedNonNavigation": 1
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "day14/45",
+      "objectiveCompletionOnly": {
+        "clicks": 41,
+        "screenChanges": 27,
+        "chosenDecisions": 9,
+        "repeatedNonNavigation": 10
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "day30/5",
+      "objectiveCompletionOnly": {
+        "clicks": 10,
+        "screenChanges": 9,
+        "chosenDecisions": 4,
+        "repeatedNonNavigation": 0
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "day30/15",
+      "objectiveCompletionOnly": {
+        "clicks": 20,
+        "screenChanges": 16,
+        "chosenDecisions": 5,
+        "repeatedNonNavigation": 1
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "day30/45",
+      "objectiveCompletionOnly": {
+        "clicks": 50,
+        "screenChanges": 31,
+        "chosenDecisions": 11,
+        "repeatedNonNavigation": 13
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "life3/5",
+      "objectiveCompletionOnly": {
+        "clicks": 10,
+        "screenChanges": 9,
+        "chosenDecisions": 4,
+        "repeatedNonNavigation": 0
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "life3/15",
+      "objectiveCompletionOnly": {
+        "clicks": 20,
+        "screenChanges": 16,
+        "chosenDecisions": 5,
+        "repeatedNonNavigation": 1
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    },
+    {
+      "id": "life3/45",
+      "objectiveCompletionOnly": {
+        "clicks": 56,
+        "screenChanges": 36,
+        "chosenDecisions": 12,
+        "repeatedNonNavigation": 13
+      },
+      "wins": "未保证",
+      "lowerBoundIsConditional": true
+    }
+  ]
+}

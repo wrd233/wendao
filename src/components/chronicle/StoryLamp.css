@@ -1,0 +1,27 @@
+.story-lamp {
+  position: absolute;
+  inset: 44px 0 auto auto;
+  display: flex;
+  gap: 14px;
+  pointer-events: auto;
+}
+.story-lamp button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  text-shadow: 0 1px 3px #060c12, 0 0 6px #060c12;
+  gap: 3px;
+  letter-spacing: .05em;
+  font: 600 .83rem var(--font-display);
+  cursor: pointer;
+}
+.story-lamp :is([data-lit=true], button:hover, button:focus-visible) { color: var(--glow-gold); }
+.story-lamp [data-lit=false] .story-wick { opacity: .18; }
+@media (max-width: 44rem) {
+  .story-lamp { top: calc(max(10px, env(safe-area-inset-top)) + 38px); right: max(12px, env(safe-area-inset-right)); gap: 10px; }
+  .story-lamp button { gap: 1px; font-size: .8rem; letter-spacing: .035em; }
+  .story-lamp svg { width: 17px; height: 30px; }
+}
+@media (max-width: 24rem) { .story-lamp { top: 100%; } }

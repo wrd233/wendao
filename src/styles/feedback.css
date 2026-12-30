@@ -1,0 +1,80 @@
+.rolling-number { display: inline-block; font-variant-numeric: tabular-nums; }
+button[data-repeat], .cloud-seat { touch-action: none; user-select: none; -webkit-touch-callout: none; }
+.tap-sparks {
+  position: fixed;
+  width: 0;
+  height: 0;
+  z-index: 1000;
+  pointer-events: none;
+  color: #fbd372;
+}
+.tap-sparks[data-material=jade] { color: #85f6d9; }
+.tap-sparks[data-material=deny] { color: #dd503a; }
+.tap-sparks i {
+  position: absolute;
+  inset: -2px;
+  border-radius: 65% 0;
+  background: currentColor;
+  box-shadow: 0 0 4px currentColor;
+}
+@media (max-width: 540px) {
+  dialog.ink-dialog.ink-sheet[open] {
+    margin-block: auto max(10px, env(safe-area-inset-bottom));
+    --unroll-from: translateY(36px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tap-sparks i { animation: jade-spark 300ms ease-out both; }
+  .rolling-number.is-rising { animation: count-rise 240ms ease-out; }
+  .rolling-number.is-spending { animation: count-spend 240ms ease-out; }
+  .app-shell.v5-shell button.ui-action[data-tone]:not(:disabled),
+  dialog.ink-dialog button.ui-action[data-tone]:not(:disabled),
+  .route-tile, .cloud-seat, .app-shell .ui-grid button.ui-slot {
+    transition: transform 190ms cubic-bezier(.34,1.56,.64,1);
+  }
+  .app-shell.v5-shell button.ui-action[data-tone]:not(:disabled):active,
+  dialog.ink-dialog button.ui-action[data-tone]:not(:disabled):active,
+  .route-tile:active, .cloud-seat:active, .app-shell .ui-grid button.ui-slot:active {
+    transform: scale(.96,.94) translateY(2px);
+    transition-duration: 0ms;
+  }
+  button.ui-action.is-shake { animation: denied 300ms ease-out; }
+  dialog.ink-dialog[open] { animation: unroll 180ms cubic-bezier(.34,1.56,.64,1); }
+  .sb-dao-list > li:nth-child(-n+6), .route-grid > button:nth-child(-n+6),
+  .hall-shelf > .hall-lot:nth-child(-n+6), .mj-testimony ol > li:nth-child(-n+6) {
+    animation: leaf-in 150ms ease-out backwards;
+    animation-delay: var(--leaf-delay, 0ms);
+  }
+  :is(.sb-dao-list,.route-grid,.hall-shelf,.mj-testimony ol) > :nth-child(2) { --leaf-delay: 28ms; }
+  :is(.sb-dao-list,.route-grid,.hall-shelf,.mj-testimony ol) > :nth-child(3) { --leaf-delay: 56ms; }
+  :is(.sb-dao-list,.route-grid,.hall-shelf,.mj-testimony ol) > :nth-child(4) { --leaf-delay: 84ms; }
+  :is(.sb-dao-list,.route-grid,.hall-shelf,.mj-testimony ol) > :nth-child(5) { --leaf-delay: 112ms; }
+  :is(.sb-dao-list,.route-grid,.hall-shelf,.mj-testimony ol) > :nth-child(6) { --leaf-delay: 140ms; }
+  .app-shell strong.ui-seal[data-strike], dialog strong.ui-seal[data-strike] {
+    animation: seal-strike 310ms cubic-bezier(.2,.85,.32,1.3) both;
+  }
+}
+@keyframes jade-spark {
+  from { transform: rotate(var(--angle)) translateX(4px); }
+  to { transform: rotate(var(--angle)) translateX(29px) scale(.2); opacity: 0; }
+}
+@keyframes count-rise { 40% { transform: scale(1.07); text-shadow: 0 0 6px #e5a836; } }
+@keyframes count-spend { 40% { transform: scale(.94); } }
+@keyframes denied { 20%,60% { translate: -3px; } 40%,80% { translate: 3px; } }
+@keyframes unroll { from { transform: var(--unroll-from, translateY(-8px) scale(.96)); opacity: .25; } }
+@keyframes leaf-in { from { translate: 0 4px; opacity: .36; } }
+@keyframes seal-strike {
+  from { transform: scale(1.45) rotate(-10deg); }
+  68% { transform: scale(.94) rotate(-2deg); }
+  to { transform: scale(1) rotate(-3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tap-sparks { display: none; }
+  .app-shell button.ui-action[data-tone], dialog button.ui-action[data-tone],
+  dialog.ink-dialog[open], .rolling-number, .ui-seal[data-strike] {
+    animation: none !important;
+    transition: none !important;
+  }
+  .app-shell.v5-shell button.ui-action[data-tone]:not(:disabled):active,
+  dialog.ink-dialog button.ui-action[data-tone]:not(:disabled):active { transform: none; }
+}

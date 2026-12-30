@@ -1,0 +1,665 @@
+/* ==========================================================================
+   V8-33B · 仙途录水墨卷轴样式（首屏聚焦当前目标 + 柔和卷章导轨）
+   ========================================================================== */
+
+.quest-leaf {
+  color: var(--ink-soft);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.quest-leaf h3 {
+  font: 500 1.15rem/1.4 var(--font-display);
+  color: #f4d898;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.quest-leaf small {
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.quest-leaf small:empty,
+.quest-leaf [role='status']:empty {
+  display: none;
+}
+
+.quest-leaf [role='status'] {
+  color: #91d6bf;
+}
+
+.quest-leaf .ink-primary {
+  min-height: 44px;
+}
+
+.quest-leaf .story-choice-btn:disabled {
+  opacity: 1;
+}
+
+.quest-leaf .story-choice-btn {
+  height: auto;
+  white-space: normal;
+}
+
+.quest-leaf .story-choice-btn small.quest-block {
+  color: #f5a58c;
+}
+
+.quest-leaf .story-choice-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.quest-leaf .story-choice-btn small span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.quest-leaf .story-choice-btn strong {
+  color: #e8cf9c;
+  font: 500 1.05rem var(--font-display);
+}
+
+.quest-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: rgba(19, 23, 30, 0.96);
+  margin-bottom: 8px;
+}
+
+/* 首屏聚焦：当前目标置顶，温润鎏金左线 + 宣纸柔光 */
+.quest-leaf > section[data-current-task] {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(229, 185, 92, 0.28);
+  border-left: 3px solid var(--ink-gold);
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(229, 185, 92, 0.14), transparent 64%),
+    linear-gradient(145deg, rgba(24, 30, 38, 0.92), rgba(15, 19, 26, 0.94));
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+  display: grid;
+  gap: 8px;
+}
+
+.quest-hero-eyebrow {
+  font: 500 12px var(--font-display);
+  letter-spacing: 0.14em;
+  color: #d6bc82;
+}
+
+.quest-leaf > section[data-current-task] > .quest-card-hero {
+  width: 100%;
+  padding: 0;
+  border-bottom: none;
+}
+
+.quest-card-hero strong {
+  font: 600 clamp(17px, 4vw, 20px)/1.35 var(--font-display);
+  color: #f8e4b5;
+  letter-spacing: 0.04em;
+}
+
+/* 卷章进度与平滑横向序号导轨 */
+.quest-chapter {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(17, 22, 29, 0.78);
+  border: 1px solid rgba(229, 185, 92, 0.14);
+}
+
+.quest-chapter-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quest-chapter-head small {
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.quest-chapter-prize {
+  display: block;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.quest-chapter-rail-wrap {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.quest-chapter-rail.ui-tabs {
+  overflow-x: auto;
+  justify-content: safe start;
+  gap: 6px;
+  padding: 2px 24px 4px 2px;
+  border-bottom: none;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, black 0%, black 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, black 88%, transparent 100%);
+}
+
+.quest-chapter-rail.ui-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.quest-chapter-rail.ui-tabs button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(229, 185, 92, 0.14);
+  background: rgba(22, 28, 36, 0.7);
+  color: var(--ink-muted);
+  font: 500 13.5px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.quest-chapter-rail.ui-tabs button[aria-pressed='true'] {
+  color: #f7dfa5;
+  border-color: var(--ink-gold);
+  background: rgba(229, 185, 92, 0.16);
+  box-shadow: inset 0 0 10px rgba(229, 185, 92, 0.18);
+}
+
+.quest-chapter-rail.ui-tabs button[aria-pressed='true']::after {
+  display: none;
+}
+
+.quest-meter {
+  height: 4px;
+  background: rgba(8, 11, 16, 0.85);
+  margin: 7px 0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.quest-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ink-jade), var(--ink-gold));
+}
+
+.quest-step-list {
+  display: grid;
+  gap: 2px;
+}
+
+.quest-card.quest-card,
+.story-side-list li.quest-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 62px 72px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 4px;
+  border-bottom: 1px solid rgba(229, 185, 92, 0.14);
+}
+
+.quest-card > :last-child:not(:first-child) {
+  grid-column: 3;
+  justify-self: center;
+}
+
+.quest-card > .ui-grid {
+  width: 62px;
+}
+
+.quest-card strong {
+  font: 500 15.5px var(--font-display);
+  color: var(--ink-text);
+}
+
+.quest-card small {
+  display: block;
+  color: var(--ink-muted);
+}
+
+.quest-card .ui-action.ui-action {
+  padding: 6px 12px;
+  min-width: 66px;
+  font-size: 14px;
+}
+
+.quest-card .ui-slot > b {
+  font-size: 11px;
+}
+
+.quest-card .ui-slot > sup {
+  font-size: 10px;
+}
+
+.quest-card .ui-slot {
+  max-height: 62px;
+}
+
+.quest-done-check {
+  color: #72d5be;
+}
+
+.quest-foot-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+/* 十二章主线：碎天残纪寓言、三幕剧场入口、道心账本与先贤星影机缘 */
+.story-fable-card {
+  margin: 8px 0;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border-left: 2px solid rgba(229, 185, 92, 0.55);
+  background: rgba(11, 16, 22, 0.68);
+  display: grid;
+  gap: 4px;
+}
+
+.story-fable-eyebrow {
+  font: 500 11.5px var(--font-display);
+  letter-spacing: 0.12em;
+  color: #d9be83;
+}
+
+.story-fable-card p {
+  margin: 0;
+  color: #ede4cf;
+  font-size: 0.9rem;
+  line-height: 1.58;
+}
+
+.story-fable-card small {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+}
+
+.story-act-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.story-act-btn {
+  min-height: 52px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(229, 185, 92, 0.22);
+  background: rgba(20, 27, 35, 0.85);
+  color: var(--ink-text);
+  text-align: left;
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.story-act-btn:hover:not(:disabled) {
+  border-color: var(--ink-gold);
+  background: rgba(229, 185, 92, 0.12);
+}
+
+.story-act-btn.is-unread {
+  border-color: rgba(229, 185, 92, 0.72);
+  background: linear-gradient(145deg, rgba(229, 185, 92, 0.16), rgba(18, 25, 32, 0.92));
+}
+
+.story-act-btn.is-seen {
+  border-color: rgba(111, 216, 180, 0.34);
+}
+
+.story-act-btn:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+.story-act-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+  color: #cbb88f;
+  white-space: nowrap;
+}
+
+.story-act-btn.is-unread .story-act-head {
+  color: #f8dd9b;
+}
+
+.story-act-pill {
+  font-style: normal;
+  font-size: 10px;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(111, 216, 180, 0.14);
+  border: 1px solid rgba(111, 216, 180, 0.34);
+  color: #93e4ca;
+}
+
+.story-act-pill.is-new {
+  background: rgba(229, 185, 92, 0.22);
+  border-color: rgba(229, 185, 92, 0.6);
+  color: #ffe2a4;
+}
+
+.story-act-btn b {
+  font: 500 13px/1.35 var(--font-display);
+  color: #f3ead4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.story-axis-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 9px;
+  margin: 6px 0;
+  border-radius: 7px;
+  background: rgba(10, 15, 20, 0.72);
+  border: 1px solid rgba(111, 216, 180, 0.2);
+  font-size: 0.8rem;
+}
+
+.story-axis-bar span {
+  color: #8ee0c6;
+  font-weight: 600;
+}
+
+.story-axis-bar small {
+  color: var(--ink-muted);
+}
+
+.story-climax-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(229, 185, 92, 0.45);
+  background: rgba(229, 185, 92, 0.09);
+}
+
+.story-climax-callout strong {
+  display: block;
+  color: #f7dfa5;
+  font: 600 0.95rem var(--font-display);
+}
+
+.story-climax-callout small {
+  color: var(--ink-soft);
+}
+
+.story-choice-hint {
+  color: var(--ink-soft);
+  margin: 2px 0 4px;
+}
+
+.story-mechanic-tag {
+  display: block;
+  color: #8fe0c6;
+  font-size: 0.8rem;
+  margin: 2px 0;
+}
+
+.story-duel-mechanic {
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(111, 216, 180, 0.3);
+  background: rgba(14, 24, 29, 0.72);
+  margin: 8px 0;
+}
+
+.story-duel-mechanic strong {
+  display: block;
+  color: #93e4ca;
+  font: 600 0.92rem var(--font-display);
+  margin-bottom: 3px;
+}
+
+.story-duel-mechanic p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.story-side-wrap {
+  display: grid;
+  gap: 14px;
+}
+
+.sage-echo-section {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(229, 185, 92, 0.22);
+  background: rgba(16, 22, 30, 0.82);
+  display: grid;
+  gap: 10px;
+}
+
+.sage-echo-head {
+  display: grid;
+  gap: 3px;
+}
+
+.sage-echo-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #f5db9c;
+  font: 600 1rem var(--font-display);
+}
+
+.sage-echo-head small {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+.sage-echo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.sage-echo-card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(229, 185, 92, 0.14);
+  background: rgba(11, 16, 22, 0.74);
+}
+
+.sage-echo-card.is-ready {
+  border-color: rgba(229, 185, 92, 0.56);
+  background: linear-gradient(125deg, rgba(229, 185, 92, 0.12), rgba(11, 16, 22, 0.86));
+}
+
+.sage-echo-card.is-locked {
+  opacity: 0.62;
+}
+
+.sage-echo-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid rgba(229, 185, 92, 0.32);
+  background: #0b1318;
+}
+
+.sage-echo-body {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.sage-echo-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.sage-echo-title strong {
+  color: #f3e6c8;
+  font: 600 0.95rem var(--font-display);
+}
+
+.sage-echo-title small {
+  color: #93c9be;
+  font-size: 0.78rem;
+}
+
+.sage-echo-body p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.sage-echo-picked {
+  color: #8ee0c6;
+  font-size: 0.76rem;
+}
+
+.sage-echo-lock {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  padding: 0 8px;
+}
+
+.story-theatre-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.ink-avg .td-answered .story-theatre-actions button {
+  margin-top: 0;
+  border-radius: 6px;
+}
+
+.ink-avg .td-answered .story-theatre-actions button[data-story='duel'] {
+  border-color: #e2bd74;
+  background: linear-gradient(135deg, #4b381b, #263c35);
+  color: #ffefc4;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .story-act-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .story-climax-callout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sage-echo-card {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+  .sage-echo-card > :last-child {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+  .sage-echo-avatar {
+    width: 42px;
+    height: 42px;
+  }
+  .quest-tabs.ui-tabs button {
+    font-size: 13px;
+  }
+  .quest-card.quest-card,
+  .story-side-list li.quest-card {
+    grid-template-columns: minmax(0, 1fr) 58px 66px;
+    gap: 8px;
+  }
+  .quest-card > .ui-grid {
+    width: 58px;
+  }
+  .quest-card .ui-slot {
+    max-height: 58px;
+  }
+}
+
+dialog.ink-dialog[data-surface="paper"] :is(.quest-tabs,.sage-echo-section,.sage-echo-head,.story-axis-bar,.story-duel-mechanic,.story-boss-box,.quest-elites) {
+  background: var(--paper-card);
+  color: var(--sf-fg);
+  border-color: var(--paper-edge);
+  box-shadow: none;
+}
+dialog.ink-dialog[data-surface="paper"] .quest-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(62px,1fr));
+  gap: 2px;
+  padding: 6px 2px;
+  overflow: visible;
+}
+dialog.ink-dialog[data-surface="paper"] .quest-tabs button,
+dialog.ink-dialog[data-surface="paper"] .quest-chapter-rail button {
+  position: relative;
+  color: var(--sf-fg);
+  background: #f4e4c4;
+  font-size: clamp(12px, 3vw, 14px);
+  padding-inline: 2px;
+  min-width: 0;
+  white-space: nowrap;
+  text-shadow: none;
+  border-radius: 6px;
+}
+dialog.ink-dialog[data-surface="paper"] :is(.quest-tabs,.quest-chapter-rail) button[aria-pressed=true] {
+  color: #fff6dc;
+  background: #66401e;
+}
+dialog.ink-dialog[data-surface="paper"] .quest-tabs .afk-red-dot { top: 0; right: 0; }
+dialog.ink-dialog[data-surface="paper"] .quest-current > section {
+  padding: 16px;
+  gap: 10px;
+  background: var(--paper-card);
+  border-left: 4px solid var(--paper-edge);
+}
+.quest-current p, .quest-remaining { font-size: .9rem; line-height: 1.6; }
+.quest-remaining { margin: 0; padding: 0 10px; }
+.quest-remaining li { display: flex; justify-content: space-between; padding-block: 7px; border-bottom: 1px solid var(--sf-divider); }
+.quest-elites { border: 1px solid; border-radius: 10px; padding: 10px; min-width: 0; }
+.quest-elites > div { display: flex; gap: 8px; padding: 6px 2px; overflow-x: auto; }
+.quest-elites button { flex: none; }
+.quest-leaf .quest-meter { background: #decaa1; }
+.quest-leaf .quest-meter i { background: linear-gradient(90deg,#145c4c,#38896b); }
+dialog.ink-dialog[data-surface="paper"] .sage-echo-card.is-locked { opacity: 1; }
+dialog.ink-dialog[data-surface="paper"] .sage-echo-card.is-ready { border: 2px solid var(--paper-edge); }
+dialog.ink-dialog[data-surface="paper"] :is(.sage-echo-head,.sage-echo-body,.story-axis-bar,.story-side-copy,.story-boss-copy) :is(p,small,span),
+dialog.ink-dialog[data-surface="paper"] :is(.quest-block,.sage-echo-lock,.quest-chapter-prize,.quest-leaf [role=status]) { color: var(--sf-fg-secondary); }
+dialog.ink-dialog[data-surface="paper"] .sage-echo-body .sage-echo-picked { color: var(--sf-accent-jade); }
+
+.story-side-jump { position: relative; }

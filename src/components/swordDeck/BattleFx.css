@@ -1,0 +1,70 @@
+/* Independent ink, card and lettering planes; no input or hit-box moves. */
+.wj-fx {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  overflow: hidden; contain: layout paint; font-family: var(--book);
+  --gold-ink: #ffe195; --jade-ink: #b9ffe5; --red-ink: #ffb698;
+}
+.wj-stage .wj-fx .wj-fx-copy {
+  position: absolute; max-width: none; margin: 0; z-index: 1;
+  --bend: 0deg; --sink: 0px; pointer-events: none;
+}
+.wj-fx-copy .wj-slip-face { transition: none; }
+.wj-stage .wj-fx-copy[data-fx-flight="fxSlip"] .wj-slip-face {
+  box-shadow: 0 0 0 1px #ffeabc, 0 0 12px #fdd28a7a, inset 0 0 15px #fdd28a42;
+}
+.wj-stage button:is([data-fx-slip], [data-fx-deal], [data-fx-discard]) { opacity: 0; }
+.wj-fx-arc {
+  position: absolute; inset: 0; width: 100%; height: 100%; fill: none;
+  color: var(--jade-ink); stroke-linecap: round; stroke-width: 2;
+  stroke: currentColor; stroke-dasharray: 1; opacity: .83;
+}
+.wj-fx [data-bank] {
+  --x: var(--hero-x); --y: var(--hero-y);
+  position: absolute; left: var(--x); top: var(--y); translate: -50% -50%;
+}
+.wj-fx [data-bank=foe] { --x: var(--foe-x); --y: var(--foe-y); }
+.wj-fx [data-fx-mark] {
+  width: min(32cqh, 57cqw); color: var(--jade-ink);
+  background: radial-gradient(ellipse closest-side, #80ead345, transparent);
+}
+.wj-fx [data-fx-mark=break] {
+  color: var(--gold-ink); background: radial-gradient(ellipse closest-side, #ffc45a77, transparent);
+}
+.wj-fx [data-fx-mark=breath] { width: min(24cqh, 40cqw); }
+.wj-fx :is([data-fx-mark=counter],[data-fx-mark=wound]) {
+  color: var(--red-ink); background: radial-gradient(ellipse closest-side, #ce4e4b66, transparent);
+}
+.wj-fx [data-fx-mark=counter] { width: min(37cqh, 72cqw); }
+.wj-fx [data-fx-mark=guard] { width: min(36cqh, 64cqw); }
+.wj-stage[data-fx-power=rich] .wj-fx :is([data-fx-mark], .wj-fx-arc path) {
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.wj-fx [data-fx-text] {
+  display: grid; justify-items: center; z-index: 2; gap: 1px;
+  max-width: 49cqw; margin-top: clamp(0px, calc(22cqh - 151px), 34px);
+  font: 700 clamp(19px, 2.4cqw, 30px)/1.18 var(--book);
+  white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #050909, 0 0 4px #040b0c;
+}
+.wj-fx [data-fx-text] b {
+  padding: 2px .55em; color: var(--red-ink);
+  background: linear-gradient(90deg,transparent,#041216e0 16% 84%,transparent);
+}
+.wj-fx [data-fx-text] [data-tone=gold] { color: var(--gold-ink); letter-spacing: .05em; }
+.wj-fx [data-fx-text] [data-tone=sand] { color: #fff0bf; font-size: .83em; }
+.wj-fx [data-fx-text] [data-tone=jade] { color: var(--jade-ink); }
+.wj-fx [data-fx-text] [data-tone=red]:first-child { font-size: 1.22em; }
+.wj-stage[data-fx-power=eco] .wj-fx-arc { display: none; }
+/* Let both faces remain visible while the stroke lands. Use the open
+   central river on wide boards and the portrait's shoulder on phones. */
+.wj-fx [data-fx-text][data-bank=hero] { margin-left: 4cqw; }
+.wj-fx [data-fx-text][data-bank=foe] { margin-left: -4cqw; }
+@container wj (min-width: 700px) {
+  .wj-fx [data-fx-text] { margin-top: 0; font-size: clamp(18px,2cqw,26px); }
+  .wj-fx [data-fx-text][data-bank=hero] { margin-left: min(14cqw,178px); }
+  .wj-fx [data-fx-text][data-bank=foe] { margin-left: max(-14cqw,-178px); }
+}
+.wj-fx [data-fx-text][data-lines="4"] { font-size: 17px; }
+@container wj (max-height: 690px) {
+  .wj-fx [data-fx-text] { font-size: 16px; margin-top: 0; }
+}

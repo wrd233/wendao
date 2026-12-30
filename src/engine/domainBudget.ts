@@ -1,0 +1,243 @@
+import { OLD_DOMAIN_BOSS_AWE_MULT, domainBudgetFor, grandDomShape, grandStageHpBudget, grandStageThreatMult,
+  toGrandStageRef, type GrandStageRef } from '../data/grandTowerContract'
+import { grandEcologyFor } from '../data/towerEcology'
+import type { GameState } from '../types/game'
+import type { DerivedStats } from '../types/modifiers'
+import { battleCritical } from './battleMedicine'
+import { hyperbolic } from './mathCurves'
+import { computeDerivedStats, coreMeridians, tribulationGrade } from './modifierEngine'
+import { originalMaturity, originalStarMultiplier, wornOriginals23 } from './natalCraft/growth/battle'
+import { enhanceMultiplierFor } from './natalCraft/growth/training'
+import { sealChannels } from './singularityEngine'
+import type { InkSetup } from './towerFusion'
+import { createArena, stepArena, ARENA_HZ } from './towerInk'
+import { daoAspectIncomingMult } from './towerInk/daoAspect'
+import { guardianDamageMitigation } from './towerInk/guardians'
+
+const subStage = [1, 1.38, 1.90, 2.62]
+const levels = [0, 20, 40, 60, 80, 100, 116, 132, 148, 164, 180, 190, 200]
+const realms = [1, 2, 3, 4, 4, 5, 5, 6, 7, 8, 9, 10, 11]
+
+export function combatDomain(s: GameState) {
+  const r = s.realmIndex
+  if (r >= 11) return 13 + s.immortalRank
+  return Math.max(1, realms.indexOf(r) + 1 + (r === 4 || r === 5 ? s.domainSegment ?? 0 : 0))
+}
+
+export function domainBudget(domain: number, primaryOnly: number, pool: number, deltaEhp: number) {
+  const { maxSpreadL: L, primaryCapS: S, halfSatK: K } = domainBudgetFor(domain)
+  const P = 1 + Math.min(S - 1, Math.max(0, primaryOnly))
+  const X = Math.max(0, pool)
+  const B = 1 + (L / S - 1) * hyperbolic(X, K)
+  const survival = 1 + (Math.sqrt(L) - 1) * hyperbolic(Math.max(0, deltaEhp), 1.5)
+  return { domain, L, P, X, B, spread: P * B, survival }
+}
+const abyssFactor = (band: number) =>
+  3.4 ** (Math.min(5, band) + 3 * Math.log1p(Math.max(0, band - 5) / 3))
+
+// Each completed cycle retains its final minor stage before the 2.55 breakthrough.
+// Absorb retiring edge speed into the new domain, once, at the same weapon level.
+function spine(domain: number, k: number, level: number, stars: number, core: number) {
+  const d = Math.min(12, domain - 1)
+  const speed = d === 0 ? .05 : d === 1 ? .025 : 0
+  const edgeSpeed = (1 + speed * Math.min(level, 5)) * 1.25 / (1 + speed * 5)
+  return core * (2.55 * subStage[3]) ** d * subStage[k] * edgeSpeed *
+    enhanceMultiplierFor(level) * originalStarMultiplier(stars) * abyssFactor(Math.max(0, domain - 13))
+}
+
+// 10e §2.1. Keep the first 35 thresholds and the final king step. Distribute
+// the actual five-star weapon growth across the remaining ordinary steps in
+// log space so that the three gate jumps remain steeper than adjacent slots.
+function domainShape({ domain, slot }: GrandStageRef) {
+  const shape = grandDomShape(slot)
+  if (domain < 6 || domain > 12 || slot <= 35) return shape
+  const start = grandDomShape(35)
+  const end = grandDomShape(49)
+  const growth = enhanceMultiplierFor(levels[domain]) / enhanceMultiplierFor(levels[domain - 1])
+  const t = Math.log(Math.min(shape, end) / start) / Math.log(end / start)
+  return start * growth ** t * Math.max(1, shape / end)
+}
+
+export function grandEnemy(ref: GrandStageRef): InkSetup['enemy'] {
+  const { domain, slot } = ref
+  const { theme, spec, title } = grandEcologyFor(ref)
+  const d = Math.min(12, domain - 1)
+  const entry = spine(domain, 0, levels[d], Math.min(5, Math.max(1, d)), coreMeridians().dps)
+  const threshold = entry / 1.65 * domainShape(ref)
+  const hp = threshold * grandStageHpBudget(slot)
+  const attack = (150 + 33 * realms[d]) * .12 * grandStageThreatMult(slot)
+  return { name: title, domainId: d + 1, domain: theme.name, phase: spec.signatureLabel,
+    boss: ref.isMiniBoss || ref.isDomainBoss, hp, attack, speed: 1, defense: 0 }
+}
+
+function scaleSquad(squad: InkSetup['starSquad'], factor: number) {
+  return squad && { ...squad, members: squad.members.map(m => ({ ...m, attack: m.attack * factor })) }
+}
+
+// Cache only the unit response of a loadout to a fixed, inexhaustible reference
+// target. No live HP, input tape, carried charge, chain stacks or demon roll
+// participates. Changing a skill's actual timing automatically reprices its pulses.
+interface Response { dps: number; ehp: number; opening: number }
+const responses = new Map<string, Response>()
+function referenceResponse(setup: InkSetup, domain: number, slot = 50): Response {
+  const ref = toGrandStageRef((Math.min(13, domain) - 1) * 50 + slot)
+  const attack = 10000
+  const dummy: InkSetup = {
+    ...setup,
+    // Old-domain executions are not a source of reference DPS. Calibrating a
+    // one-hit kill against the inexhaustible dummy would erase the rematch bonus.
+    artifacts: setup.artifacts?.old ? { ...setup.artifacts, swordRadius: 0, swordRain: false } : setup.artifacts,
+    grandStage: ref, floor: ref.stage, oldBossAwe: false, auto: true,
+    fingerprint: '', eventSeed: ref.role === 'formation' ? setup.eventSeed : 1024 ^ 0x513ab, chainStacks: 0, carryCharge: undefined, carryMomentum: undefined,
+    demonIntrusion: null, heartDemonGauge: 0,
+    player: { ...setup.player, attack },
+    starSquad: scaleSquad(setup.starSquad, attack / setup.player.attack),
+    enemy: { ...grandEnemy(ref), attack: 1, hp: 1e10 },
+  }
+  const key = JSON.stringify(dummy)
+  const prior = responses.get(key)
+  if (prior) return prior
+  const a = createArena(dummy)
+  // 固定 V11 练度基准，避免蓝盾削减被反向补成红血，也不把免费护盾计入养成。
+  const pricedShield = dummy.wideArena && dummy.starSquad ? dummy.player.hp * (.25 + (dummy.starSquad.aura.shieldBonus ?? 0)) : 0
+  const ehp = (a.player.maxHp + a.player.shield + pricedShield) /
+    ((1 - dummy.player.defense) * guardianDamageMitigation(a) * daoAspectIncomingMult(a))
+  const originalCount = a.enemies.filter(e => !e.intrusion && !e.treasure).length
+  // 游击群按当关预算取样，覆盖全部增援。持盾阵型、头目、域王仍取完整 30 秒攻防周期。
+  const seconds = ref.role === 'blitz' || ref.role === 'elite' || ref.role === 'anomaly'
+    ? grandStageHpBudget(slot) : 30
+  stepArena(a, seconds * ARENA_HZ)
+  // Count only the original roster. Adds, escapes and friendly fire cannot
+  // inflate player output or charge the same attack against a second pool.
+  const dealt = a.log.reduce((sum, hit) => hit.target > 0 && hit.target <= originalCount && hit.kind !== '爆蛊反噬'
+    ? sum + hit.actual : sum, 0)
+  const dps = dealt / (seconds * attack)
+  if (!(dps > 0)) return slot === 50 ? { dps: 1, ehp, opening: 1 } : referenceResponse(setup, domain)
+  const opening = a.log.reduce((sum, hit) => hit.target === 1 && hit.tick <= returnWindow * ARENA_HZ
+    ? sum + hit.actual : sum, 0) / (returnWindow * attack)
+  const result = { dps, ehp, opening }
+  if (responses.size >= 96) responses.delete(responses.keys().next().value!)
+  responses.set(key, result)
+  return result
+}
+
+// Match the form's area coverage to a fixed encounter of the same kind. Preserve
+// the compulsory loadout's pacing (in particular armour and waves). Calibrating
+// to a king alone would price five targets as five independent guardian bonuses.
+function sampleSlot(ref: GrandStageRef) {
+  switch (ref.role) {
+    case 'hardwall': return 15
+    case 'miniboss': return ref.slot % 15
+    case 'formation': return ref.slot
+    case 'elite': return 13
+    case 'blitz': return ref.slot % 10 === 1 ? 11 : 6
+    case 'anomaly': return ref.slot % 10 === 4 ? 14 : 9
+    default: return 50
+  }
+}
+
+// Anchor the king encounter to the intersection of the two 10e time windows.
+// Both clears use this same compulsory reference. Only the target of an actual
+// rematch gets awe in exchange.ts. No live enemy health or player burst enters.
+const returnWindow = (2.9 + 4.3) / 2
+function kingPacing(ref: GrandStageRef, core: Response) {
+  if (ref.domain > 12) return 1
+  const d = ref.domain - 1
+  const entry = spine(ref.domain, 0, levels[d], Math.min(5, Math.max(1, d)), 1)
+  const exit = spine(ref.domain, 3, levels[d + 1], Math.min(5, d + 1), 1)
+  const nominal = entry / 1.65 * domainShape(ref) * grandStageHpBudget(ref.slot) / exit
+  const firstWindow = returnWindow * 2.55 * OLD_DOMAIN_BOSS_AWE_MULT
+  // Summoning kings divert attacks to their adds after the opening volley.
+  return nominal / firstWindow * Math.min(1, core.dps / core.opening)
+}
+
+function channelPrices(s: GameState, stats: DerivedStats, setup: InkSetup, level: number, stars: number) {
+  const core = coreMeridians(s.unlockedMeridians)
+  const { player } = setup
+  const response = referenceResponse(setup, setup.grandStage!.domain)
+  const mat = originalMaturity(s)
+  const layers = stats.growthLayers
+  const full = 'combatLayers' in stats && 'caveProjection' in stats
+    ? stats as ReturnType<typeof computeDerivedStats> : computeDerivedStats(s)
+  const sword = full.combatLayers.sword
+  const crit = battleCritical(player.crit, player.critDamage)
+  const tempo = player.speed * crit.expected * stats.swordCount ** (setup.form === 'sword' || setup.form === 'blade'
+    ? .87 : setup.form === 'thunder' ? .72 : .65)
+  const bridges = (1 + mat.edge) * mat.starLayer * layers.starMight * layers.sinkMight *
+    (stats.singularities?.multiplier ?? 1) * full.caveProjection * (stats.swordDao?.layer ?? 1)
+  // Strip the spine and the already priced channels before taking each relative increment.
+  // This keeps e.g. the same codex entry out of the pool a second time.
+  const channels = {
+    edge: (1 + mat.edge) / enhanceMultiplierFor(level),
+    star: mat.starLayer / originalStarMultiplier(stars),
+    constellation: layers.starMight,
+    sinks: layers.sinkMight,
+    swordDao: stats.swordDao?.layer ?? 1,
+    cave: full.caveProjection,
+    optionalMore: sword.more / (layers.martialTraining * core.sword.more * layers.celestialMight),
+    otherBridges: sword.bridgeMore / bridges,
+    additive: sword.flat * sword.additive / (core.sword.flat * core.sword.additive),
+    tempo: tempo / (core.tempo * mat.edgeSpeed),
+    form: player.attack * player.speed * crit.expected / (stats.swordDamage * tempo),
+    triggers: response.dps / (player.speed * crit.expected),
+  }
+  return { channels, response, crit: crit.expected }
+}
+
+type Baseline = (state: GameState, setup: InkSetup, level: number, stars: number) =>
+  { s: GameState; setup: InkSetup; stats: DerivedStats }
+
+export function freezeDomainBudget(s: GameState, stats: DerivedStats, setup: InkSetup, baseline: Baseline) {
+  const ref = setup.grandStage!
+  const domain = combatDomain(s)
+  const { player } = setup
+  const core = coreMeridians(s.unlockedMeridians)
+  const main = wornOriginals23(s).find(o => o.id === s.relicLifetime?.slots.weapon)
+  // An old clearance proves the prior domain's exit equipment only. Never
+  // manufacture inventory or let later wins move this once-only migration mark.
+  const proved = Math.min(12, domain, Math.max(0, Math.floor((s.legacyMigrationFloorCap ?? 0) / 50)))
+  const level = Math.min(Math.max(main?.enhance ?? 0, levels[proved]), levels[Math.min(domain, 12)])
+  const stars = Math.min(Math.max(main?.stars ?? 1, Math.min(5, proved)), domain, 1 + Math.floor(level / 20))
+  const k = s.minorSubStage ?? (s.realmSubStage === 2 ? 3 : s.realmSubStage)
+  const baseDps = spine(domain, k, level, stars, core.dps)
+  const baseEhp = 150 + 33 * s.realmIndex
+  const { channels, response, crit } = channelPrices(s, stats, setup, level, stars)
+  const base = baseline(s, setup, level, stars)
+  const reference = channelPrices(base.s, base.stats, base.setup, level, stars)
+  const increments = (Object.keys(channels) as (keyof typeof channels)[]).map(key =>
+    Math.max(0, channels[key] / reference.channels[key] - 1))
+  const att = setup.daoAttach
+  const active = att?.awakened ? [att.dao, ...s.activeSingularities.filter(id => id !== att.dao)] : s.activeSingularities
+  const seals = sealChannels({ ...s, activeSingularities: active })
+  const sealPrimary = att && att.tier < 4 ? (att.tier === 3 ? .12 * att.release : 0) : seals.mastery
+  // Exactly one equipped main path, even when natural practice exceeds the exam tier.
+  const primary = Math.max(sealPrimary, att && s.daoMastery ? [0, 0, 0, .12, .22, .32, .44, .60][att.tier] : 0)
+  const pool = seals.base - 1 + seals.secondary + tribulationGrade(s) +
+    increments.reduce((sum, value) => sum + value, 0)
+  const budget = domainBudget(domain, primary, pool, response.ehp / reference.response.ehp - 1)
+  // The reference fight prices pet attacks, skill timing and sword pulses. Only already
+  // conquered stages may release the uncompressed channels, after this measurement.
+  const m = setup.artifacts
+  // An empty collection or the box alone must not uncap unrelated channels.
+  // The box has its own exact multiplier below.
+  const premium = s.reincarnationArtifacts?.owned.star_myriad_seal ||
+    (s.daoMastery && Object.values(s.daoMastery.naturalTier).some(tier => tier > 0))
+  const release = m?.old && (premium || m.bond > 1 || m.stele > 1 || m.armorBreak)
+    ? Math.max(budget.spread, m.team * m.stele * m.swordDamage * (1 + m.armorBreak) *
+      channels.edge * channels.star * Math.max(1, channels.triggers / reference.channels.triggers))
+    : budget.spread
+  const targetDps = baseDps * release * (m?.oldDamage ?? 1)
+  const targetEhp = baseEhp * budget.survival
+  const sample = sampleSlot(ref)
+  const unit = sample === 50 ? response.dps : referenceResponse(setup, ref.domain, sample).dps
+  const pacing = sample === 50 ? kingPacing(ref, reference.response) : referenceResponse(base.setup, ref.domain, sample).dps / reference.response.dps
+  const attack = targetDps * pacing / unit
+  const defenseScale = targetEhp / response.ehp
+  const oldBossAwe = ref.isDomainBoss && ref.domain < domain && s.bestTowerWave >= ref.stage
+  return {
+    ...setup, oldBossAwe, budget: { ...budget, baseDps, targetDps, targetEhp, pacing, channels, crit },
+    player: { ...player, attack, hp: player.hp * defenseScale, shield: player.shield * defenseScale },
+    steleShield: (setup.steleShield ?? 0) * defenseScale,
+    starSquad: scaleSquad(setup.starSquad, attack / player.attack),
+  }
+}

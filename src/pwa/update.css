@@ -1,0 +1,21 @@
+button[data-ink-update] {
+  display: none;
+  position: fixed;
+  z-index: 12;
+  top: max(15dvh, calc(env(safe-area-inset-top) + 4.75rem));
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: .55rem 1rem;
+  white-space: nowrap;
+  color: #f4dfaf;
+  font: 500 .88rem/1.5 var(--font-display);
+  letter-spacing: .06em;
+  background: linear-gradient(105deg, #10252bfa, #1d3635fa 62%, #12232dfa);
+  border: 1px solid #cfae7394;
+  border-radius: 2px 1rem;
+  box-shadow: 0 4px 15px #050c1370;
+  cursor: pointer;
+}
+body:has(.app-shell[data-update-ready] .hub-mountain:not([data-watching=true])):not(:has(dialog[open],[aria-modal=true],.quiet-return,.save-warning,.quest-receipt)) button[data-ink-update] { display: block; }
+button[data-ink-update]:focus-visible { outline: 2px solid #b9f7df; outline-offset: 3px; }

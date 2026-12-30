@@ -1,0 +1,1001 @@
+{
+  "schema": "14g6-disclosure-signals/1",
+  "bands": [
+    {
+      "lo": 1,
+      "hi": 50,
+      "nominal": 8,
+      "pairedFirst": 8,
+      "teasers": 12
+    },
+    {
+      "lo": 51,
+      "hi": 100,
+      "nominal": 8,
+      "pairedFirst": 8,
+      "teasers": 6
+    },
+    {
+      "lo": 101,
+      "hi": 150,
+      "nominal": 5,
+      "pairedFirst": 5,
+      "teasers": 8
+    },
+    {
+      "lo": 151,
+      "hi": 200,
+      "nominal": 6,
+      "pairedFirst": 5,
+      "teasers": 0
+    },
+    {
+      "lo": 201,
+      "hi": 250,
+      "nominal": 3,
+      "pairedFirst": 3,
+      "teasers": 4
+    },
+    {
+      "lo": 251,
+      "hi": 300,
+      "nominal": 2,
+      "pairedFirst": 2,
+      "teasers": 0
+    },
+    {
+      "lo": 301,
+      "hi": 350,
+      "nominal": 2,
+      "pairedFirst": 2,
+      "teasers": 2
+    },
+    {
+      "lo": 351,
+      "hi": 400,
+      "nominal": 2,
+      "pairedFirst": 1,
+      "teasers": 1
+    },
+    {
+      "lo": 401,
+      "hi": 450,
+      "nominal": 2,
+      "pairedFirst": 2,
+      "teasers": 1
+    },
+    {
+      "lo": 451,
+      "hi": 500,
+      "nominal": 1,
+      "pairedFirst": 1,
+      "teasers": 2
+    },
+    {
+      "lo": 501,
+      "hi": 550,
+      "nominal": 1,
+      "pairedFirst": 1,
+      "teasers": 1
+    },
+    {
+      "lo": 551,
+      "hi": 600,
+      "nominal": 1,
+      "pairedFirst": 1,
+      "teasers": 0
+    }
+  ],
+  "profiles": [
+    {
+      "strategy": "休闲",
+      "allNodesByD7": 37,
+      "uniqueSystemsByD7": 14,
+      "byHour": [
+        {
+          "hour": 0,
+          "nodes": 22,
+          "distinctSystemsTouched": [
+            "combat",
+            "gear",
+            "talents",
+            "codex",
+            "meridian",
+            "cave",
+            "world_boss",
+            "market",
+            "arena"
+          ],
+          "firstEverSystems": [
+            "combat",
+            "gear",
+            "talents",
+            "codex",
+            "meridian",
+            "cave",
+            "world_boss",
+            "market",
+            "arena"
+          ],
+          "strongEligible": 7,
+          "ids": [
+            "core_tower_cultivation",
+            "tower_auto_push",
+            "gear_enhance_main",
+            "star_call_altar",
+            "codex_archive",
+            "meridian_small_cycle",
+            "gear_form_compare",
+            "heart_demon_ignite",
+            "coffer_jade",
+            "sword_deck_practice",
+            "gear_form_tier2",
+            "cave_formation",
+            "gear_affix_reforge",
+            "gear_forge_star",
+            "coffer_golden",
+            "meridian_regular_and_advisor",
+            "world_boss_1",
+            "market_bazaar",
+            "market_black_and_target",
+            "market_night_poker",
+            "cave_td_and_wonders",
+            "arena_ladder"
+          ]
+        },
+        {
+          "hour": 1,
+          "nodes": 1,
+          "distinctSystemsTouched": [
+            "combat"
+          ],
+          "firstEverSystems": [],
+          "strongEligible": 0,
+          "ids": [
+            "coffer_creation"
+          ]
+        },
+        {
+          "hour": 10,
+          "nodes": 4,
+          "distinctSystemsTouched": [
+            "alchemy",
+            "school",
+            "combat"
+          ],
+          "firstEverSystems": [
+            "alchemy",
+            "school"
+          ],
+          "strongEligible": 1,
+          "ids": [
+            "alchemy_furnace",
+            "alchemy_fire_and_pills",
+            "school_sects",
+            "combat_counter_spell_and_gu"
+          ]
+        },
+        {
+          "hour": 23,
+          "nodes": 3,
+          "distinctSystemsTouched": [
+            "prestige",
+            "gear"
+          ],
+          "firstEverSystems": [
+            "prestige"
+          ],
+          "strongEligible": 1,
+          "ids": [
+            "rebirth_gate_first",
+            "gear_annals_bond",
+            "gear_form_tier3"
+          ]
+        },
+        {
+          "hour": 47,
+          "nodes": 3,
+          "distinctSystemsTouched": [
+            "talents",
+            "clones",
+            "world_boss"
+          ],
+          "firstEverSystems": [
+            "clones"
+          ],
+          "strongEligible": 1,
+          "ids": [
+            "star_constellation_deep",
+            "nascent_clones",
+            "world_boss_2"
+          ]
+        },
+        {
+          "hour": 95,
+          "nodes": 1,
+          "distinctSystemsTouched": [
+            "prestige"
+          ],
+          "firstEverSystems": [],
+          "strongEligible": 0,
+          "ids": [
+            "karma_realms"
+          ]
+        },
+        {
+          "hour": 119,
+          "nodes": 2,
+          "distinctSystemsTouched": [
+            "sect",
+            "gear"
+          ],
+          "firstEverSystems": [
+            "sect"
+          ],
+          "strongEligible": 2,
+          "ids": [
+            "sect_founding",
+            "gear_thunder_inscribe"
+          ]
+        },
+        {
+          "hour": 167,
+          "nodes": 1,
+          "distinctSystemsTouched": [
+            "combat"
+          ],
+          "firstEverSystems": [],
+          "strongEligible": 0,
+          "ids": [
+            "sword_counter_and_mastery"
+          ]
+        }
+      ],
+      "fourPlusNodeHours": [
+        0,
+        10
+      ],
+      "fourPlusFirstEverSystemHours": [
+        0
+      ],
+      "days": [
+        {
+          "day": 1,
+          "newNodes": 30,
+          "firstEverSystems": 12
+        },
+        {
+          "day": 2,
+          "newNodes": 3,
+          "firstEverSystems": 1
+        },
+        {
+          "day": 3,
+          "newNodes": 0,
+          "firstEverSystems": 0
+        },
+        {
+          "day": 4,
+          "newNodes": 1,
+          "firstEverSystems": 0
+        },
+        {
+          "day": 5,
+          "newNodes": 2,
+          "firstEverSystems": 1
+        },
+        {
+          "day": 6,
+          "newNodes": 0,
+          "firstEverSystems": 0
+        },
+        {
+          "day": 7,
+          "newNodes": 1,
+          "firstEverSystems": 0
+        }
+      ],
+      "at120": {
+        "lastBefore120": {
+          "id": "coffer_creation",
+          "wallSec": 3743.96,
+          "activeSec": 3743.96,
+          "floor": 163,
+          "realm": 3,
+          "reason": "stage",
+          "teachingTier": "T0"
+        },
+        "firstAfter120": {
+          "id": "alchemy_furnace",
+          "wallSec": 36014.85,
+          "activeSec": 7214.85,
+          "floor": 164,
+          "realm": 4,
+          "reason": "realm",
+          "teachingTier": "T1"
+        },
+        "minutesAlreadyQuietBeforeBed": 57.6,
+        "beyond120WallMinutes": 480.25,
+        "beyond120ActiveMinutes": 0.25,
+        "awake15FloorGain": 36,
+        "awake15NewNodes": 4
+      },
+      "ready": [
+        {
+          "id": "core_tower_cultivation",
+          "eligible": 0,
+          "actionable": 0,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "gear_enhance_main",
+          "eligible": 260.72,
+          "actionable": 260.72,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "star_call_altar",
+          "eligible": 260.72,
+          "actionable": 260.72,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "gear_form_compare",
+          "eligible": 337.79,
+          "actionable": 355.17,
+          "waitSec": 17.38,
+          "alreadyMastered": false
+        },
+        {
+          "id": "cave_formation",
+          "eligible": 1293.05,
+          "actionable": 1293.05,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "gear_forge_star",
+          "eligible": 1339.33,
+          "actionable": 1339.33,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "world_boss_1",
+          "eligible": 1737.78,
+          "actionable": 1737.78,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "alchemy_furnace",
+          "eligible": 36014.85,
+          "actionable": 36014.85,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "rebirth_gate_first",
+          "eligible": 85628.52,
+          "actionable": 85628.52,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "nascent_clones",
+          "eligible": 172626.15,
+          "actionable": 172626.15,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "sect_founding",
+          "eligible": 431870.01,
+          "actionable": null,
+          "waitSec": null,
+          "alreadyMastered": false
+        },
+        {
+          "id": "gear_thunder_inscribe",
+          "eligible": 431870.01,
+          "actionable": 431870.01,
+          "waitSec": 0,
+          "alreadyMastered": false
+        }
+      ],
+      "reportedLegacyFirsts": [
+        {
+          "id": "codex_archive",
+          "floor": 10,
+          "wallSec": 260.72
+        },
+        {
+          "id": "gear_affix_reforge",
+          "floor": 64,
+          "wallSec": 1293.05
+        }
+      ],
+      "mainQuestCoverage": [
+        "meditate"
+      ],
+      "naturalWaveFloorByVisit": [
+        {
+          "label": "5m",
+          "wallSec": 300,
+          "activeSec": 300,
+          "floor": 11,
+          "realm": 1,
+          "seen": 6
+        },
+        {
+          "label": "15m",
+          "wallSec": 900,
+          "activeSec": 900,
+          "floor": 60,
+          "realm": 1,
+          "seen": 10
+        },
+        {
+          "label": "30m",
+          "wallSec": 1800,
+          "activeSec": 1800,
+          "floor": 100,
+          "realm": 2,
+          "seen": 18
+        },
+        {
+          "label": "60m",
+          "wallSec": 3600,
+          "activeSec": 3600,
+          "floor": 157,
+          "realm": 3,
+          "seen": 22
+        },
+        {
+          "label": "120m",
+          "wallSec": 7200,
+          "activeSec": 7200,
+          "floor": 164,
+          "realm": 3,
+          "seen": 23
+        },
+        {
+          "label": "首夜8h未花",
+          "wallSec": 36000,
+          "activeSec": 7200,
+          "floor": 164,
+          "realm": 3,
+          "seen": 23
+        },
+        {
+          "label": "醒后15m",
+          "wallSec": 36900,
+          "activeSec": 8100,
+          "floor": 200,
+          "realm": 4,
+          "seen": 27
+        },
+        {
+          "label": "D1",
+          "wallSec": 86400,
+          "activeSec": 9300,
+          "floor": 254,
+          "realm": 4,
+          "seen": 30
+        },
+        {
+          "label": "D2",
+          "wallSec": 172800,
+          "activeSec": 10500,
+          "floor": 291,
+          "realm": 5,
+          "seen": 33
+        },
+        {
+          "label": "D3",
+          "wallSec": 259200,
+          "activeSec": 11700,
+          "floor": 300,
+          "realm": 5,
+          "seen": 33
+        },
+        {
+          "label": "D4",
+          "wallSec": 345600,
+          "activeSec": 12900,
+          "floor": 364,
+          "realm": 5,
+          "seen": 34
+        },
+        {
+          "label": "D5",
+          "wallSec": 432000,
+          "activeSec": 14100,
+          "floor": 389,
+          "realm": 6,
+          "seen": 36
+        },
+        {
+          "label": "D6",
+          "wallSec": 518400,
+          "activeSec": 15300,
+          "floor": 400,
+          "realm": 6,
+          "seen": 36
+        },
+        {
+          "label": "D7",
+          "wallSec": 604800,
+          "activeSec": 16500,
+          "floor": 464,
+          "realm": 7,
+          "seen": 37
+        }
+      ]
+    },
+    {
+      "strategy": "巧搭",
+      "allNodesByD7": 38,
+      "uniqueSystemsByD7": 14,
+      "byHour": [
+        {
+          "hour": 0,
+          "nodes": 24,
+          "distinctSystemsTouched": [
+            "combat",
+            "gear",
+            "talents",
+            "codex",
+            "meridian",
+            "cave",
+            "world_boss",
+            "market",
+            "arena"
+          ],
+          "firstEverSystems": [
+            "combat",
+            "gear",
+            "talents",
+            "codex",
+            "meridian",
+            "cave",
+            "world_boss",
+            "market",
+            "arena"
+          ],
+          "strongEligible": 7,
+          "ids": [
+            "core_tower_cultivation",
+            "tower_auto_push",
+            "gear_enhance_main",
+            "star_call_altar",
+            "codex_archive",
+            "meridian_small_cycle",
+            "gear_form_compare",
+            "heart_demon_ignite",
+            "coffer_jade",
+            "sword_deck_practice",
+            "gear_form_tier2",
+            "cave_formation",
+            "gear_affix_reforge",
+            "gear_forge_star",
+            "coffer_golden",
+            "meridian_regular_and_advisor",
+            "world_boss_1",
+            "market_bazaar",
+            "market_black_and_target",
+            "market_night_poker",
+            "cave_td_and_wonders",
+            "combat_counter_spell_and_gu",
+            "arena_ladder",
+            "coffer_creation"
+          ]
+        },
+        {
+          "hour": 10,
+          "nodes": 3,
+          "distinctSystemsTouched": [
+            "alchemy",
+            "school"
+          ],
+          "firstEverSystems": [
+            "alchemy",
+            "school"
+          ],
+          "strongEligible": 1,
+          "ids": [
+            "alchemy_furnace",
+            "alchemy_fire_and_pills",
+            "school_sects"
+          ]
+        },
+        {
+          "hour": 23,
+          "nodes": 4,
+          "distinctSystemsTouched": [
+            "prestige",
+            "gear",
+            "talents"
+          ],
+          "firstEverSystems": [
+            "prestige"
+          ],
+          "strongEligible": 1,
+          "ids": [
+            "rebirth_gate_first",
+            "gear_annals_bond",
+            "gear_form_tier3",
+            "star_constellation_deep"
+          ]
+        },
+        {
+          "hour": 47,
+          "nodes": 2,
+          "distinctSystemsTouched": [
+            "clones",
+            "world_boss"
+          ],
+          "firstEverSystems": [
+            "clones"
+          ],
+          "strongEligible": 1,
+          "ids": [
+            "nascent_clones",
+            "world_boss_2"
+          ]
+        },
+        {
+          "hour": 71,
+          "nodes": 1,
+          "distinctSystemsTouched": [
+            "prestige"
+          ],
+          "firstEverSystems": [],
+          "strongEligible": 0,
+          "ids": [
+            "karma_realms"
+          ]
+        },
+        {
+          "hour": 95,
+          "nodes": 2,
+          "distinctSystemsTouched": [
+            "sect",
+            "gear"
+          ],
+          "firstEverSystems": [
+            "sect"
+          ],
+          "strongEligible": 2,
+          "ids": [
+            "sect_founding",
+            "gear_thunder_inscribe"
+          ]
+        },
+        {
+          "hour": 119,
+          "nodes": 1,
+          "distinctSystemsTouched": [
+            "combat"
+          ],
+          "firstEverSystems": [],
+          "strongEligible": 0,
+          "ids": [
+            "sword_counter_and_mastery"
+          ]
+        },
+        {
+          "hour": 143,
+          "nodes": 1,
+          "distinctSystemsTouched": [
+            "cave"
+          ],
+          "firstEverSystems": [],
+          "strongEligible": 1,
+          "ids": [
+            "pocket_cosmos_seal"
+          ]
+        }
+      ],
+      "fourPlusNodeHours": [
+        0,
+        23
+      ],
+      "fourPlusFirstEverSystemHours": [
+        0
+      ],
+      "days": [
+        {
+          "day": 1,
+          "newNodes": 31,
+          "firstEverSystems": 12
+        },
+        {
+          "day": 2,
+          "newNodes": 2,
+          "firstEverSystems": 1
+        },
+        {
+          "day": 3,
+          "newNodes": 1,
+          "firstEverSystems": 0
+        },
+        {
+          "day": 4,
+          "newNodes": 2,
+          "firstEverSystems": 1
+        },
+        {
+          "day": 5,
+          "newNodes": 1,
+          "firstEverSystems": 0
+        },
+        {
+          "day": 6,
+          "newNodes": 1,
+          "firstEverSystems": 0
+        },
+        {
+          "day": 7,
+          "newNodes": 0,
+          "firstEverSystems": 0
+        }
+      ],
+      "at120": {
+        "lastBefore120": {
+          "id": "coffer_creation",
+          "wallSec": 3328.14,
+          "activeSec": 3328.14,
+          "floor": 163,
+          "realm": 3,
+          "reason": "stage",
+          "teachingTier": "T0"
+        },
+        "firstAfter120": {
+          "id": "alchemy_furnace",
+          "wallSec": 36014.85,
+          "activeSec": 7214.85,
+          "floor": 164,
+          "realm": 4,
+          "reason": "realm",
+          "teachingTier": "T1"
+        },
+        "minutesAlreadyQuietBeforeBed": 64.53,
+        "beyond120WallMinutes": 480.25,
+        "beyond120ActiveMinutes": 0.25,
+        "awake15FloorGain": 36,
+        "awake15NewNodes": 3
+      },
+      "ready": [
+        {
+          "id": "core_tower_cultivation",
+          "eligible": 0,
+          "actionable": 0,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "gear_enhance_main",
+          "eligible": 201.78,
+          "actionable": 201.78,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "star_call_altar",
+          "eligible": 201.78,
+          "actionable": 201.78,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "gear_form_compare",
+          "eligible": 235.9,
+          "actionable": 260.95,
+          "waitSec": 25.05,
+          "alreadyMastered": false
+        },
+        {
+          "id": "cave_formation",
+          "eligible": 1204.85,
+          "actionable": 1204.85,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "gear_forge_star",
+          "eligible": 1233.07,
+          "actionable": 1233.07,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "world_boss_1",
+          "eligible": 1545.53,
+          "actionable": 1545.53,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "alchemy_furnace",
+          "eligible": 36014.85,
+          "actionable": 36014.85,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "rebirth_gate_first",
+          "eligible": 85202.63,
+          "actionable": 85202.63,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "nascent_clones",
+          "eligible": 171614.85,
+          "actionable": 171614.85,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "sect_founding",
+          "eligible": 344414.85,
+          "actionable": null,
+          "waitSec": null,
+          "alreadyMastered": false
+        },
+        {
+          "id": "gear_thunder_inscribe",
+          "eligible": 344414.85,
+          "actionable": 344414.85,
+          "waitSec": 0,
+          "alreadyMastered": false
+        },
+        {
+          "id": "pocket_cosmos_seal",
+          "eligible": 517214.85,
+          "actionable": null,
+          "waitSec": null,
+          "alreadyMastered": false
+        }
+      ],
+      "reportedLegacyFirsts": [
+        {
+          "id": "codex_archive",
+          "floor": 10,
+          "wallSec": 201.78
+        },
+        {
+          "id": "gear_affix_reforge",
+          "floor": 64,
+          "wallSec": 1204.85
+        },
+        {
+          "id": "combat_counter_spell_and_gu",
+          "floor": 140,
+          "wallSec": 3009.34
+        }
+      ],
+      "mainQuestCoverage": [
+        "meditate"
+      ],
+      "naturalWaveFloorByVisit": [
+        {
+          "label": "5m",
+          "wallSec": 300,
+          "activeSec": 300,
+          "floor": 20,
+          "realm": 1,
+          "seen": 7
+        },
+        {
+          "label": "15m",
+          "wallSec": 900,
+          "activeSec": 900,
+          "floor": 64,
+          "realm": 1,
+          "seen": 11
+        },
+        {
+          "label": "30m",
+          "wallSec": 1800,
+          "activeSec": 1800,
+          "floor": 100,
+          "realm": 2,
+          "seen": 18
+        },
+        {
+          "label": "60m",
+          "wallSec": 3600,
+          "activeSec": 3600,
+          "floor": 164,
+          "realm": 3,
+          "seen": 24
+        },
+        {
+          "label": "120m",
+          "wallSec": 7200,
+          "activeSec": 7200,
+          "floor": 164,
+          "realm": 3,
+          "seen": 24
+        },
+        {
+          "label": "首夜8h未花",
+          "wallSec": 36000,
+          "activeSec": 7200,
+          "floor": 164,
+          "realm": 3,
+          "seen": 24
+        },
+        {
+          "label": "醒后15m",
+          "wallSec": 36900,
+          "activeSec": 8100,
+          "floor": 200,
+          "realm": 4,
+          "seen": 27
+        },
+        {
+          "label": "D1",
+          "wallSec": 86400,
+          "activeSec": 9300,
+          "floor": 279,
+          "realm": 4,
+          "seen": 31
+        },
+        {
+          "label": "D2",
+          "wallSec": 172800,
+          "activeSec": 10500,
+          "floor": 300,
+          "realm": 5,
+          "seen": 33
+        },
+        {
+          "label": "D3",
+          "wallSec": 259200,
+          "activeSec": 11700,
+          "floor": 372,
+          "realm": 5,
+          "seen": 34
+        },
+        {
+          "label": "D4",
+          "wallSec": 345600,
+          "activeSec": 12900,
+          "floor": 400,
+          "realm": 6,
+          "seen": 36
+        },
+        {
+          "label": "D5",
+          "wallSec": 432000,
+          "activeSec": 14100,
+          "floor": 479,
+          "realm": 7,
+          "seen": 37
+        },
+        {
+          "label": "D6",
+          "wallSec": 518400,
+          "activeSec": 15300,
+          "floor": 529,
+          "realm": 8,
+          "seen": 38
+        },
+        {
+          "label": "D7",
+          "wallSec": 604800,
+          "activeSec": 16500,
+          "floor": 554,
+          "realm": 8,
+          "seen": 38
+        }
+      ]
+    }
+  ]
+}

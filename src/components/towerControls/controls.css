@@ -1,0 +1,265 @@
+/* The foothills belong to the thumbs. Arena view.ts and the dream grid
+   reserve these same heights before fitting their different playfields. */
+.ink-pad {
+  --jade: #acecd9;
+  --gold: #ffe1a3;
+  --well: 96px;
+  --skill: clamp(45px,7.2cqw,72px);
+  --bank: 112px;
+  position: relative;
+  height: var(--bank);
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  background: linear-gradient(to top,#041112cc,#05202388 68%,transparent);
+  color: var(--jade);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ink-pad[data-pad=duel] { position: absolute; inset: auto 0 0; }
+.ink-pad[data-pad=dream] { grid-row: 3; }
+.ink-pad[inert] { opacity: .45; pointer-events: none; }
+.ink-pad, .ink-pad button[data-ink], .ti-stage canvas, .dream-field canvas {
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ink-pad button[data-ink] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  line-height: 1.15;
+  font-weight: 600;
+  font-family: var(--font-display);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ink-pad button[data-ink]:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.ink-pad button.ink-stick {
+  width: min(100%,210px);
+  height: 100%;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  cursor: grab;
+  color: var(--jade);
+}
+.ink-pad button.ink-stick[data-active=true] { cursor: grabbing; }
+.ink-plate {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: var(--well);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #a4e8d276;
+  background:
+    radial-gradient(closest-side,#09222080 52%,#98c5ad40 54%,transparent 56%),
+    radial-gradient(closest-side,#061819a0 80%,#73e5c71c 94%,#0a302e99);
+  box-shadow: inset 0 0 13px #204037ad, 0 2px 5px #030e109c;
+  transform: translate(var(--anchor-x,0px),var(--anchor-y,0px));
+  pointer-events: none;
+}
+.ink-plate::before, .ink-plate::after {
+  content: '';
+  position: absolute; inset: 5%;
+  border: 2px solid #bde6ce80;
+  border-radius: 50%;
+  clip-path: polygon(0 46%,100% 46%,100% 54%,0 54%);
+}
+.ink-plate::after { transform: rotate(90deg); }
+.ink-bearing {
+  /* A full throw covers the old central wedge. Leave two bright shoulders
+     outside the fingertip, pointing the same way as the moving seal. */
+  position: absolute; inset: -2px; z-index: 1;
+  transform: rotate(var(--bearing,0rad));
+  opacity: 0;
+}
+.ink-bearing::before {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from -64deg,transparent,#97efd2 30deg,#fff1be 64deg,#97efd2 98deg,transparent 128deg);
+  mask: radial-gradient(closest-side, transparent 90%,black 94%);
+}
+.ink-bearing::after {
+  content: '';
+  position: absolute; left: calc(50% - 6px); top: -1px;
+  width: 12px; height: 8px;
+  background: #ffe9ad;
+  clip-path: polygon(0 100%,50% 0,100% 100%,50% 75%);
+}
+.ink-thumb {
+  width: 42%;
+  aspect-ratio: 1;
+  border: 1px solid #ade3c9bd;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(ellipse at 35% 25%,#4c7f72,#1a3e37 77%);
+  color: #ddfff1;
+  font-size: 16px;
+  box-shadow: 0 0 0 3px #132c29aa, 0 2px 8px #041115;
+  transform: translate(var(--stick-x,0px),var(--stick-y,0px));
+}
+.ink-stick[data-active=true] .ink-plate { border-color: #b1f6d7; }
+.ink-stick[data-moving=true] .ink-bearing { opacity: 1; }
+.ink-stick[data-moving=true] .ink-thumb { border-color: #dbfff3; box-shadow: 0 0 13px #8befc580; }
+.ink-keys {
+  position: absolute;
+  left: 192px;
+  color: #b3cfc9;
+  font: 400 12px/1.65 var(--font-ui);
+  pointer-events: none;
+}
+.ink-switches {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.ink-switches button[data-ink] {
+  align-content: center;
+  gap: 2px;
+  width: clamp(79px,11cqw,104px);
+  padding-block: 5px;
+  color: #d3dece;
+  font-size: clamp(13px,1.55cqw,16px);
+  border-radius: 2px;
+  border: solid #d8e6be47;
+  border-width: 1px 0;
+  background: linear-gradient(90deg,transparent,#b8cdb31a,transparent);
+}
+.ink-switches button small { font: 400 11px/1.15 var(--font-ui); color: #c0cdc6; }
+.ink-switches button[aria-pressed=true] { color: var(--jade); border-color: #8cdbc68f; }
+.ink-switches button[data-ink=hold][aria-pressed=true] { color: var(--gold); border-color: #c7a56b; }
+.ink-arc {
+  justify-self: end;
+  position: relative;
+  display: flex;
+  gap: clamp(6px,1cqw,16px);
+  align-items: center;
+  margin-right: clamp(7px,2.8cqw,44px);
+}
+.ink-arc button.ink-skill {
+  --tone: var(--jade);
+  width: var(--skill);
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  background: radial-gradient(circle at 45% 20%,#274842,#06171a 84%);
+  border: 1px solid #b7dfc66e;
+  box-shadow: 0 0 0 3px #06161977, inset 0 0 15px #9bebc71f;
+  border-radius: 50%;
+  color: var(--tone);
+  font-size: clamp(12px,1.6cqw,16px);
+}
+.ink-arc button:is([data-ink=guard],[data-ink=q]) { transform: translateY(-7px); }
+.ink-arc button:is([data-ink=dash],[data-ink=art]) { transform: translateY(4px); }
+.ink-arc button.ink-skill::before {
+  content: '';
+  position: absolute; inset: 2px;
+  border-radius: 50%;
+  background: conic-gradient(var(--tone) var(--energy),transparent 0);
+  mask: radial-gradient(circle closest-side,transparent 93%,black 96%);
+}
+.ink-arc [data-ink=art].ink-skill {
+  --tone: var(--gold);
+  background: radial-gradient(circle at 45% 20%,#65472b,#241c15 82%);
+  border-color: #d9b778ae;
+}
+.ink-arc [data-ink=art][data-ready=true] { box-shadow: 0 0 18px #ffbd5848,inset 0 0 12px #efc07942; }
+.ink-arc button.ink-skill[data-ready=false] {
+  background: #0b1e20;
+  color: #bbcabd;
+  opacity: 1;
+}
+.ink-arc .ink-skill[data-hot=true][data-ready=true] {
+  color: #f5fffc;
+  outline: 2px solid #fff5d0;
+  outline-offset: 1px;
+  background: radial-gradient(circle at 50% 20%,#4c8274,#103737 85%);
+}
+.ink-arc button.ink-skill:not(:disabled):active, .ink-switches button:active { filter: brightness(1.55); }
+.ink-arc .ink-skill span { font: 600 13px/1.1 var(--font-ui); color: #d9e4de; }
+.ink-arc [data-ink=book] span { color: var(--jade); font-size: 1.1em; }
+.ink-arc [data-ink=book]::before { opacity: .45; }
+.ink-arc kbd {
+  position: absolute; bottom: -7px;
+  color: #dde6dc;
+  padding: 2px 5px;
+  background: #061416;
+  font: 550 11px/1.1 var(--font-ui);
+}
+@container (width < 820px) {
+  .ink-keys { display: none; }
+}
+/* Never apply the thumb fan and the short landscape row together. */
+@container (width < 550px) or ((width < 620px) and (height > 370px)) {
+  .ink-pad {
+    --bank: 144px;
+    --skill: clamp(46px,14.4cqw,57px);
+    --well: clamp(76px,26cqw,103px);
+    grid-template-columns: minmax(0,1fr) clamp(54px,17.8cqw,94px) calc(2.7 * var(--skill) + 12px);
+    gap: 5px;
+  }
+  .ink-switches { flex-direction: column; width: 100%; gap: 7px; }
+  .ink-switches button[data-ink] { width: 100%; font-size: clamp(12px,3.5cqw,15px); }
+  .ink-arc {
+    position: relative;
+    margin-right: 7px;
+    height: calc(var(--skill) * 2.38);
+    width: calc(var(--skill) * 2.65);
+  }
+  .ink-arc button.ink-skill { position: absolute; transform: none; font-size: clamp(12px,3.45cqw,14px); }
+  .ink-arc [data-ink=dash].ink-skill {
+    right: calc(.16 * var(--skill)); bottom: calc(.05 * var(--skill));
+    width: calc(1.14 * var(--skill));
+  }
+  .ink-arc [data-ink=guard] { right: calc(1.6 * var(--skill)); bottom: 0; }
+  .ink-arc [data-ink=q] { right: calc(1.24 * var(--skill)); bottom: calc(1.07 * var(--skill)); }
+  .ink-arc [data-ink=art] { right: calc(.065 * var(--skill)); bottom: calc(1.36 * var(--skill)); }
+  .ink-pad[data-pad=dream] .ink-arc [data-ink=art] {
+    right: calc(.1 * var(--skill)); bottom: calc(.32 * var(--skill));
+    width: calc(1.32 * var(--skill));
+  }
+  .ink-arc [data-ink=book] { right: calc(1.58 * var(--skill)); bottom: calc(1.04 * var(--skill)); }
+  .ink-arc kbd { display: none; }
+  .ink-arc svg { width: 17px; height: 17px; }
+}
+@container (height <= 460px) and (width < 550px) {
+  .ink-pad { --bank: 118px; --skill: 46px; --well: 80px; }
+}
+@container (height <= 370px) and (width >= 550px) {
+  .ink-pad {
+    --bank: 76px; --skill: clamp(46px,6.6cqw,54px); --well: 62px;
+    grid-template-columns: minmax(0,1fr) auto minmax(max-content,1fr);
+    column-gap: 6px;
+  }
+  .ink-keys, .ink-arc kbd { display: none; }
+  .ink-thumb { font-size: 13px; }
+  .ink-switches { flex-direction: row; }
+  .ink-switches button[data-ink] { width: 70px; font-size: 13px; }
+  .ink-arc { margin-right: 8px; gap: 7px; }
+  .ink-arc button.ink-skill { font-size: 12px; }
+  .ink-arc svg { width: 16px; height: 16px; }
+}
+@media (pointer:coarse) {
+  .ink-keys, .ink-arc kbd { display:none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ink-stick[data-active=false] :is(.ink-plate,.ink-thumb) { transition: transform .16s cubic-bezier(.17,.83,.39,1.18); }
+  .ink-stick[data-active=false] .ink-bearing { transition: opacity .1s, transform 0s .1s; }
+  .ink-pad { transition: opacity .16s; }
+}

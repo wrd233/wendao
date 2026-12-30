@@ -1,0 +1,112 @@
+/* 静态平铺纤维和顺木细纹。透明度烘在 SVG 中，卷动时无需滤镜。 */
+:root {
+  --texture-xuan-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='83' height='79' viewBox='0 0 83 79'%3E%3Cpath stroke='%23734519' opacity='.056' fill='none' stroke-width='.65' d='M0 6l8 1m3 5l2 7m9-7l18 3m18 2l13-6M5 37l10-3m8-3l6 2m6 8l13-2m6-14l2 7m10-5l16 1M11 51l7 1m21-4l6 4m8 1l15-3M1 71l9 1m14-9l9 2m17 7l9-3m9-9l7 2M24 42l-4 5M78 5l5 1'/%3E%3Cpath stroke='white' opacity='.07' fill='none' d='M4 10l25-3M32 19l9 2M3 27l21 1m24 14l11 2m-55 15l17-3m10 16l15-3m24-29l9-2m-10 34l8 3'/%3E%3C/svg%3E");
+  --texture-lacquer-wood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='167' height='32'%3E%3Cpath fill='none' stroke='%23f7c780' opacity='.055' stroke-width='.8' d='M0 3Q49 3 73 6T167 3M0 8Q21 8 57 10T167 8M0 17Q31 17 69 13T167 17M0 22Q42 22 69 18T167 22M0 28Q77 25 167 28'/%3E%3Cpath fill='none' stroke='%23130500' opacity='.16' d='M0 13Q60 9 167 13M0 26Q80 16 167 26'/%3E%3C/svg%3E");
+  --raised-edge: inset 1px 1.5px 1px #fff6ce80, inset -1px -1px 1px #57280354, 1px 3px 0 #4b2d14, 0 7px 10px #2411024d;
+  --recessed-edge: inset 0 3px 5px #210d0061, 0 1px 0 #fff1c59e;
+  --jade-button: linear-gradient(180deg,transparent 0%,#083f34a8 28% 78%,transparent),
+    linear-gradient(180deg,#52d1b2,#218f75 50%,#145c4c);
+}
+.app-shell .game-scene .scene-topbar[data-surface],
+.app-shell .game-scene .scene-tools[data-surface],
+.app-shell .hub-fixed-dock[data-surface],
+.app-shell .zz .alcove[data-surface],
+.sb-desc-card[data-surface="lacquer"] {
+  background: var(--texture-lacquer-wood), linear-gradient(145deg,#493222,#352318 38%,#1d120b);
+  box-shadow: inset 1px 1px #ffdfa454, inset -1px -2px #190d05, 0 4px 14px #14070059;
+}
+dialog.ink-dialog[data-surface="paper"] {
+  background: var(--texture-xuan-paper), linear-gradient(145deg,#fff9e9,#f6ecd7 35%,#e7d5b1);
+}
+dialog.ink-dialog .ink-dialog-plaque {
+  background: var(--texture-lacquer-wood), linear-gradient(145deg,#604025,#352318 65%,#1d120b);
+  box-shadow: var(--raised-edge);
+}
+.app-shell .game-scene .sb-desc-card[data-surface="paper"],
+.sb-desc-card[data-surface="paper"], .mountain-routes[data-surface="paper"] {
+  background: var(--texture-xuan-paper), linear-gradient(145deg,#fffaf0,var(--sf-bg));
+  color: var(--sf-fg);
+}
+.app-shell .game-scene .ink-meter, dialog.ink-dialog .ink-meter,
+.app-shell .zz.v8-minimal-stage .v8-progress-track,
+.app-shell .zz .worn-strip button:disabled,
+.app-shell :is(input:not([type=radio],[type=checkbox],[type=range]),textarea) { box-shadow: var(--recessed-edge); }
+.app-shell :is(.route-tile,.mountain-history button,.hub-rail-btn,.scene-back-btn,.scene-info-btn) {
+  box-shadow: var(--raised-edge);
+}
+.craft-medal {
+  display: inline-block;
+  vertical-align: middle;
+  object-fit: contain;
+  flex: none;
+  pointer-events: none;
+}
+.craft-medal:not(:only-child) { margin-inline-end: 3px; }
+.vt-place .craft-medal { margin-inline: auto; }
+.app-shell.v5-shell .inner-realm-name, .ui-ceremony-realm,
+.vt-gate[data-king=true] .vt-foe strong { font-family: var(--font-seal); }
+.app-shell .hub-realm-seal { gap: 2px; }
+.app-shell .hub-hud-top { background: var(--texture-lacquer-wood), linear-gradient(#352318ed,#1d120b99 60%,transparent); }
+.app-shell .hub-hud-top .hub-resources { max-width: calc(100cqw - 4px); }
+
+/* 256px 原图含约 24px 透明出血。保留角饰与宝石，只拉伸四边。 */
+.framed-mark { display: inline-grid; position: relative; vertical-align: middle; }
+.rarity-frame {
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  inset: -9%;
+  border: 0 solid transparent;
+  border-image-slice: 70;
+  border-image-width: 20%;
+  border-image-repeat: stretch;
+  border-radius: 16%;
+  overflow: hidden;
+}
+.ui-slot .framed-mark .rarity-frame, .item-tile .framed-mark .rarity-frame { display: none; }
+.app-shell .ui-grid button.ui-slot,
+.app-shell .item-tile { background-color: #352318; border-color: transparent; }
+.ui-slot > b, .item-tile .item-name, .herb-picker-card .herb-picker-name {
+  background: #291a10;
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px #291a10;
+  color: #fff4d8;
+  z-index: 2;
+}
+.item-tile .item-name, .item-tile .item-badge, .ui-grid .ui-slot > sup,
+.herb-picker-card .herb-picker-badge { z-index: 3; }
+.ui-loot .ui-seal { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .rarity-frame[data-frame="mythic"]::after {
+    content: '';
+    position: absolute;
+    inset: 9%;
+    background: linear-gradient(120deg,transparent 36%,#fff4c04d 49%,transparent 61%);
+    animation: frame-sheen 4.5s ease-in-out infinite;
+  }
+}
+@keyframes frame-sheen {
+  0%,68% { transform: translateX(-100%); opacity: 0; }
+  74%,82% { opacity: 1; }
+  90%,100% { transform: translateX(100%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rarity-frame::after { animation: none; }
+}
+.app-shell .game-scene .vt-limit { top: 34px; }
+.app-shell .hub-hud-top [data-ink-mute=hub] {
+  position: relative;
+  inset: auto;
+  flex: none;
+  margin: 0;
+  padding: 0;
+}
+.app-shell .hub-hud-top .hub-corner-left { flex-wrap: nowrap; }
+@container (max-width: 400px) {
+  .app-shell .hub-hud-top .hub-corner-right { gap: 3px !important; }
+  .app-shell .hub-hud-top .hub-realm-seal .ink-tag { padding-inline: 3px; font-size: .72rem; }
+  .app-shell .hub-hud-top .hub-realm-seal .realm-name { font-size: .84rem; }
+  .app-shell .hub-hud-top .afk-power-badge.is-compact { padding-inline: 4px; gap: 2px; }
+  .app-shell .hub-hud-top .afk-power-val { font-size: .76rem; }
+  .app-shell .hub-hud-top .hub-resources { max-width: calc(100cqw - 60px); }
+}

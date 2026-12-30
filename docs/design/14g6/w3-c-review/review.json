@@ -1,0 +1,304 @@
+{
+  "schema": "14g6.w3-c-cross-audit.v1",
+  "baseline": "14891402409462bacffde61cc5507634e59dd128",
+  "g3": "01baad0bd137049e746b111cd912eb5243067d86",
+  "g4": "d2314518422fb958b5a606eda9936bc9508a5b9f",
+  "sourceAndScope": "冻结表与纯函数复算；调用者提供胜利/历史实绩不等于赢得真实战斗，候选守门纯函数不是生产原子事务。",
+  "crossRead": {
+    "disclosureNodes": 43,
+    "exactNodePermissionsRetained": 43,
+    "proposedBeatCount": 11,
+    "candidateArtifacts": 9,
+    "referenceArtifacts": 9,
+    "protectedResourceRows": 47,
+    "actualG4B01Marked": true,
+    "G3RepeatedFirstKillZero": true
+  },
+  "gates": [
+    {
+      "life": 1,
+      "boss": "red_furnace_lord",
+      "keeperCodec": "pass",
+      "fourRejected": 4,
+      "pendingChoiceSeparatelyBlocks": true
+    },
+    {
+      "life": 2,
+      "boss": "nether_bone_emperor",
+      "keeperCodec": "pass",
+      "fourRejected": 4,
+      "pendingChoiceSeparatelyBlocks": true
+    },
+    {
+      "life": 3,
+      "boss": "vermilion_phoenix",
+      "keeperCodec": "pass",
+      "fourRejected": 4,
+      "pendingChoiceSeparatelyBlocks": true
+    },
+    {
+      "life": 4,
+      "boss": "abyss_kun",
+      "keeperCodec": "pass",
+      "fourRejected": 4,
+      "pendingChoiceSeparatelyBlocks": true
+    },
+    {
+      "life": 5,
+      "boss": "abyss_kun",
+      "keeperCodec": "pass",
+      "fourRejected": 4,
+      "pendingChoiceSeparatelyBlocks": true
+    }
+  ],
+  "firstKill": {
+    "first": 12,
+    "afterRepeatSameLifeNoPatch": true,
+    "secondLifeNoFirstReward": 0,
+    "sweepsDontProduceTrueKill": true,
+    "shop": {
+      "threeCost": 24,
+      "shortOneRejects": true
+    },
+    "firstChoiceCount": 3,
+    "pickReplayBlocked": true
+  },
+  "artifacts": [
+    {
+      "id": "ten_thousand_swords_box",
+      "firstTier": 1,
+      "oneToTwo": 12,
+      "allCaps": [
+        12,
+        24,
+        42,
+        68
+      ]
+    },
+    {
+      "id": "spring_autumn_mirror",
+      "firstTier": 1,
+      "oneToTwo": 12,
+      "allCaps": [
+        12,
+        24,
+        42,
+        68
+      ]
+    },
+    {
+      "id": "star_myriad_seal",
+      "firstTier": 1,
+      "oneToTwo": 12,
+      "allCaps": [
+        12,
+        24,
+        42,
+        68
+      ]
+    },
+    {
+      "id": "heaven_palm_bottle",
+      "firstTier": 2,
+      "oneToTwo": 12,
+      "allCaps": [
+        12,
+        24,
+        42,
+        68
+      ]
+    },
+    {
+      "id": "demon_blood_gourd",
+      "firstTier": 2,
+      "oneToTwo": 12,
+      "allCaps": [
+        12,
+        24,
+        42,
+        68
+      ]
+    },
+    {
+      "id": "kunlun_forge_anvil",
+      "firstTier": 2,
+      "oneToTwo": 12,
+      "allCaps": [
+        12,
+        24,
+        42,
+        68
+      ]
+    },
+    {
+      "id": "primordial_dao_stele",
+      "firstTier": 3,
+      "oneToTwo": 12,
+      "allCaps": [
+        12,
+        24,
+        42,
+        68
+      ]
+    },
+    {
+      "id": "world_bell",
+      "firstTier": 3,
+      "oneToTwo": 12,
+      "allCaps": [
+        12,
+        24,
+        42,
+        68
+      ]
+    },
+    {
+      "id": "eternal_chronicle",
+      "firstTier": 3,
+      "oneToTwo": 12,
+      "allCaps": [
+        12,
+        24,
+        42,
+        68
+      ]
+    }
+  ],
+  "mirrorCases": 108,
+  "roadCases": [
+    {
+      "id": "valid",
+      "pass": true,
+      "admitted": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "domain-king-even-known",
+      "pass": true,
+      "admitted": [
+        49
+      ]
+    },
+    {
+      "id": "hole",
+      "pass": true,
+      "admitted": []
+    },
+    {
+      "id": "unpaid",
+      "pass": true,
+      "admitted": []
+    },
+    {
+      "id": "foreign",
+      "pass": true,
+      "admitted": []
+    },
+    {
+      "id": "era",
+      "pass": true,
+      "admitted": []
+    },
+    {
+      "id": "old-rule",
+      "pass": true,
+      "admitted": []
+    },
+    {
+      "id": "previous-skip-is-not-proof",
+      "pass": true,
+      "admitted": []
+    },
+    {
+      "id": "not-won",
+      "pass": true,
+      "admitted": []
+    },
+    {
+      "id": "stop",
+      "pass": true,
+      "admitted": []
+    }
+  ],
+  "oldTowerReward": {
+    "paidNoNewReward": true,
+    "unpaidFound": true
+  },
+  "witness": {
+    "syntheticIsolatedFirstLifeModifierCounterexample": true,
+    "laterLifeCodecPair": [
+      4,
+      5
+    ],
+    "originalHistoricalOneRaidCrystals": 3,
+    "newModifierRepriceOneRaidCrystals": 4,
+    "plainSweepOneRaidCrystals": 2,
+    "proposalOriginalReceiptFloor": 3,
+    "warning": "三证必须从原真实结算取常规实际收益，不得把历史bars按新神器、道阶、纪元重新铸价；新条件下可重新验证。",
+    "cases": [
+      {
+        "id": "independent-positive",
+        "authorized": true
+      },
+      {
+        "id": "distinct-IDs-same-debit",
+        "authorized": false
+      },
+      {
+        "id": "same-ID",
+        "authorized": false
+      },
+      {
+        "id": "cross-era-rebirth-count-equal",
+        "authorized": false
+      },
+      {
+        "id": "cross-role",
+        "authorized": false
+      },
+      {
+        "id": "config-after-bell",
+        "authorized": false
+      },
+      {
+        "id": "trial",
+        "authorized": false
+      },
+      {
+        "id": "unsettled",
+        "authorized": false
+      }
+    ]
+  },
+  "stale": [
+    {
+      "id": "original",
+      "authorized": true
+    },
+    {
+      "id": "after-consume",
+      "authorized": false
+    },
+    {
+      "id": "ticket-balance-same-after-regen",
+      "authorized": false
+    },
+    {
+      "id": "same-clock-revision-changed",
+      "authorized": false
+    },
+    {
+      "id": "duplicate-on-restored-balance",
+      "authorized": false
+    }
+  ],
+  "ownProperty": {
+    "crossFactionDeniedDespiteOther180": true,
+    "correctFactionDebit": 60,
+    "ordinaryRecipeRejectsRareSubstitute": true,
+    "protectedLivePlantNoAutoGather": true,
+    "w2aSelfReviewLimit": "W2-A 原型未接生产读写、结算／跨端原子性、真实档迁移与辅助书复盘；独立不以自验 8 种值替代上线验证。"
+  }
+}

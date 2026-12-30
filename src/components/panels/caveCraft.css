@@ -1,0 +1,171 @@
+.cave-craft-rail, .cave-cell-craft { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; }
+.cave-craft-rail { color: #f4e5c2; font-family: var(--font-display); }
+.cave-craft-rail .cave-home-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 4px 12px;
+  color: #e9dec8;
+  border: 1px solid rgba(229, 185, 92, 0.2);
+  border-radius: 999px;
+  background: rgba(14, 21, 27, 0.72);
+  font: 500 .9rem/1.3 var(--font-display); letter-spacing: 0.04em; cursor: pointer; text-shadow: none;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+.cave-craft-rail .cave-home-action[aria-pressed=true] {
+  border-color: rgba(111, 220, 200, 0.45);
+  background: rgba(20, 46, 44, 0.72);
+  color: #b4eed0;
+}
+.cave-home-action > svg { color: #9adfc8; }
+.cave-home-action b { font-weight: 600; color: #f2d594; }
+.cave-craft-rail .cave-home-action:is(:hover,:focus-visible):not(:disabled) {
+  border-color: rgba(229, 185, 92, 0.54);
+  background: rgba(24, 34, 42, 0.86);
+  color: #fce2a4;
+}
+.cave-craft-rail .cave-home-action:disabled { color: #a9bdb3; background: rgba(14, 20, 25, 0.5); border-color: rgba(212, 204, 192, 0.12); cursor: default; }
+.cave-craft-rail [data-v8-cave=gather]:enabled {
+  color: #f6dc9c;
+  border-color: rgba(229, 185, 92, 0.56);
+  background: rgba(54, 40, 18, 0.72);
+}
+.cave-craft-rail [data-v8-cave=gather] { font-variant-numeric: tabular-nums; }
+.cave-craft-rail [data-v8-cave=undo] { color: #c8eddf; }
+.cave-stage .cave-craft-rail :is(.ink-action,.ink-primary) { min-height: 42px; margin: 0; font-size: .84rem; }
+.cave-home-whisper { min-height: 22px; color: #c7d5c7; font: .81rem/1.5 var(--font-ui); }
+.cave-craft-rail > strong { font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) {
+  .cave-craft-rail { gap: 3px 7px; }
+  .cave-craft-rail .cave-home-action { gap: 4px; padding-inline: 4px; font-size: .87rem; }
+  .cave-stage .cave-kept { top: 27%; right: 2px; padding: 1px 2px; }
+}
+@media (max-width: 360px), (max-height: 580px) {
+  .cave-craft-rail { gap: 2px 5px; }
+  .cave-craft-rail .cave-home-action { gap: 3px; padding-inline: 1px; font-size: .8rem; }
+}
+.garden-view .cave-links[data-predict=true] .cave-vein.is-focused { opacity: 1; }
+.cave-stage .cave-links[data-predict=true] .is-focused .cave-vein-base { stroke-width: 3px; filter: drop-shadow(0 0 3px #8adabd); }
+.cave-stage .cave-links[data-predict=true] .is-focused .cave-vein-base.counter { filter: drop-shadow(0 0 3px #ee8965); }
+.cave-stage .cave-tile[data-plant] .garden-plot { filter: drop-shadow(0 0 6px #7cea9f9c); }
+.cave-stage .cave-tile[data-plant="百年"] .garden-plot { filter: drop-shadow(0 0 8px #dfb455); }
+.cave-stage .cave-tile[data-plant="千年"] .garden-plot { filter: drop-shadow(0 0 9px #c3b8ff); }
+.cave-stage .cave-kept {
+  position: absolute;
+  top: 31%;
+  right: 4%;
+  transform: translateY(-50%);
+  z-index: 4;
+  font: 500 clamp(11px, 1.8cqh, 14px)/1.2 var(--font-display);
+  border: 1px solid #ecd6a79c;
+  border-radius: 2px;
+  background: #883e2de8;
+  color: #fff1ca;
+  padding: 2px 3px;
+  pointer-events: none;
+}
+.cave-stage.garden-plan .cave-kept { right: 50%; top: 48%; transform: translate(50%,-50%); }
+.cave-ornament {
+  position: absolute;
+  z-index: 3;
+  width: 23%;
+  bottom: 0;
+  left: -22%;
+  pointer-events: none;
+}
+.cave-ornament + .cave-ornament { left: auto; right: -22%; }
+@container (aspect-ratio < 1.55) {
+  .cave-ornament { bottom: -10%; left: -3%; }
+  .cave-ornament + .cave-ornament { right: -3%; }
+  .cave-stage.garden-view:has(.cave-ornament) { --plate-size: min(90cqw,calc(89cqh - 86px),37rem); }
+}
+.home-vignette { display: block; width: 100%; filter: drop-shadow(0 2px 4px #001214bf); }
+.cave-decor-book { display: grid; gap: 8px; }
+.cave-decor-book button {
+  display: grid;
+  grid-template-columns: 28% minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(229, 185, 92, 0.18);
+  background: linear-gradient(180deg, rgba(22, 29, 37, 0.86), rgba(13, 17, 23, 0.94));
+  color: #e8dcc4;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.cave-decor-book button[aria-pressed=true] {
+  border-color: rgba(229, 185, 92, 0.56);
+  background: linear-gradient(90deg, rgba(229, 185, 92, 0.14), rgba(18, 28, 34, 0.92));
+}
+.cave-decor-book button:disabled { opacity: .6; cursor: default; }
+.cave-decor-book button > b { font-size: .82rem; font-weight: 500; color: #f3d393; }
+.cave-decor-book small { display: block; margin-top: 5px; color: #bccec4; font-size: .78rem; }
+.cave-cell-craft .ink-action { flex: 1; min-height: 40px; }
+.cave-cell-craft .ink-action[aria-pressed=true] { background: #173e34; color: #c3ecd1; border-color: #79b99d; }
+.cave-age-scroll {
+  padding: 8px 12px;
+  border-left: 2px solid #98cbaa;
+  background: linear-gradient(90deg, #599e7a22, transparent);
+  color: #cadbcc;
+  font-size: .87rem;
+  line-height: 1.6;
+}
+.cave-age-scroll strong { color: #ecd397; display: block; }
+.cave-age-scroll button { margin-top: 6px; }
+
+/* 保留正向落位舞台；只有侧边这一小段能进入拆除确认。 */
+.cave-toolset .cave-drag-guide {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0b211fde;
+  color: #bbebd3;
+  border: none;
+  padding-left: 14px;
+  font-size: .82rem;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 #d6f2d222;
+}
+.cave-drag-guide > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 100%;
+  padding-inline: 12px;
+  border-left: 1px dashed #ceb98670;
+  font-size: .76rem;
+  color: #c7bca3;
+}
+.cave-drag-guide > .is-armed { background: #552f22; color: #ffceaf; }
+.cave-landing-art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+  pointer-events: none;
+}
+.cave-tile .cave-landing-art ~ :is(.garden-plot,.cave-farm-meter,.cave-kept,.plot-name) { visibility: hidden; }
+.cave-stage .cave-tile .cave-landing-art .garden-plot {
+  width: 78%;
+  height: 78%;
+  opacity: 1;
+  filter: drop-shadow(0 0 8px #96efcb96);
+}
+
+dialog.ink-dialog[data-surface=paper] :is(.cave-decor-book button,.cave-archive button,.cave-upgrade,.cave-age-scroll) {
+  background: var(--paper-card);
+  color: var(--sf-fg);
+  border-color: var(--paper-edge);
+}
+dialog.ink-dialog[data-surface=paper] :is(.cave-archive,.cave-decor-book,.cave-cell-craft) button[aria-pressed=true] { border: 2px solid var(--sf-accent-jade); }
+.cave-archive button, .cave-home-action, .cave-age-scroll button, .sheet-actions button:has(.afk-red-dot) { position: relative; }
+.cave-tile-action > .afk-red-dot { top: 5px; right: 5px; z-index: 3; }
+
+dialog.ink-dialog[data-surface=paper] .cave-archive button > i {
+  background: #61401e;
+  color: #fff4d4;
+}

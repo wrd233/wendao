@@ -1,0 +1,4642 @@
+{
+ "schema": 1,
+ "sourceSha": "14891402409462bacffde61cc5507634e59dd128",
+ "sourceTree": "674da38719df3b6849aa80889c913075cdf021db",
+ "seed": 1403,
+ "method": "V13 direct imports; hand-labelled dependency paths, bucket and reference outcomes from live functions. Synthetic late branch fixtures, not natural saves or player rates.",
+ "specs": [
+  {
+   "minDomain": 1,
+   "maxDomain": 1,
+   "maxSpreadL": 2.5,
+   "primaryCapS": 1,
+   "halfSatK": 0.85
+  },
+  {
+   "minDomain": 2,
+   "maxDomain": 3,
+   "maxSpreadL": 2.5,
+   "primaryCapS": 1.12,
+   "halfSatK": 0.85
+  },
+  {
+   "minDomain": 4,
+   "maxDomain": 7,
+   "maxSpreadL": 4.5,
+   "primaryCapS": 1.6,
+   "halfSatK": 2.6
+  },
+  {
+   "minDomain": 8,
+   "maxDomain": 999,
+   "maxSpreadL": 5.8,
+   "primaryCapS": 1.6,
+   "halfSatK": 2.6
+  }
+ ],
+ "inventory": [
+  {
+   "id": "talentCurio",
+   "name": "天赋与奇珍共鸣",
+   "refs": [
+    "src/engine/attributeEngine.ts:64-74"
+   ],
+   "routes": [
+    "mod",
+    "trigger"
+   ],
+   "note": "普通正 more 变 additive；博古星核还投向大招、六维"
+  },
+  {
+   "id": "artCollection",
+   "name": "太古收藏／长生录／镇妖碑",
+   "refs": [
+    "src/engine/attributeEngine.ts:65-72",
+    "src/engine/towerInk/artifactCombat.ts:15-41"
+   ],
+   "routes": [
+    "mod",
+    "ehp",
+    "old"
+   ],
+   "note": "bond×chronicle×aura 同源同时进入攻击/EHP；旧关 release 取 max 不复乘 spread"
+  },
+  {
+   "id": "artStele",
+   "name": "鸿蒙悟道碑与有效七道",
+   "refs": [
+    "src/engine/attributeEngine.ts:65-72",
+    "src/engine/towerInk/artifactCombat.ts:21-37"
+   ],
+   "routes": [
+    "mod",
+    "old"
+   ],
+   "note": "stele 逐有效阶给 3% 不是文档宣称 8%；旧关另有显式释放"
+  },
+  {
+   "id": "artForge",
+   "name": "昆仑锻神砧",
+   "refs": [
+    "src/engine/attributeEngine.ts:65-72",
+    "src/engine/towerInk/artifactCombat.ts:42-48"
+   ],
+   "routes": [
+    "mod",
+    "old"
+   ],
+   "note": "满星每 20 主兵级 +.03 armorBreak；非真实穿甲命中证明"
+  },
+  {
+   "id": "artSword",
+   "name": "神器接口：剑道与星道、星印",
+   "refs": [
+    "src/engine/attributeEngine.ts:65-72",
+    "src/engine/modifierEngine.ts:193",
+    "src/engine/towerFusion.ts:356-388"
+   ],
+   "routes": [
+    "mod",
+    "tempo",
+    "trigger"
+   ],
+   "note": "剑道增加伤害和攻速；护道人封印数值先除已计装备聚合，防双乘"
+  },
+  {
+   "id": "gearCombo",
+   "name": "功法合击/五重悟道",
+   "refs": [
+    "src/engine/attributeEngine.ts:75-86"
+   ],
+   "routes": [
+    "mod",
+    "trigger"
+   ],
+   "note": "常态加算；真伤例外 more/主动技；主道 combo 分润改变权重"
+  },
+  {
+   "id": "gearSets",
+   "name": "装备套装",
+   "refs": [
+    "src/engine/attributeEngine.ts:87-91",
+    "src/engine/modifierEngine.ts:149-155"
+   ],
+   "routes": [
+    "mod",
+    "constellation",
+    "trigger"
+   ],
+   "note": "四件留 more；周天/天机和星核吃套装数，复用不是两个相同乘法"
+  },
+  {
+   "id": "gearAffix",
+   "name": "重铸词缀",
+   "refs": [
+    "src/engine/attributeEngine.ts:92-94",
+    "src/engine/attributeEngine.ts:428"
+   ],
+   "routes": [
+    "mod",
+    "attribute",
+    "trigger"
+   ],
+   "note": "stat 词缀加 flat，独立的 attribute 词缀加六维"
+  },
+  {
+   "id": "school",
+   "name": "门派/设计道印",
+   "refs": [
+    "src/engine/attributeEngine.ts:95-105",
+    "src/engine/attributeEngine.ts:434-436",
+    "src/engine/attributeEngine.ts:465-475",
+    "src/engine/modifierEngine.ts:241-246"
+   ],
+   "routes": [
+    "mod",
+    "attribute",
+    "econ"
+   ],
+   "note": "青云剑道增益、九幽心魔转换、旧印 legacyScale；别把产出当 DPS"
+  },
+  {
+   "id": "ascension",
+   "name": "仙阶/仙源",
+   "refs": [
+    "src/engine/attributeEngine.ts:107-125",
+    "src/engine/modifierEngine.ts:301-305"
+   ],
+   "routes": [
+    "mod",
+    "attribute",
+    "spine"
+   ],
+   "note": "celestialMight 从 optionalMore 分母剥离；深渊主轴另计，仙阶六维/节奏另有路"
+  },
+  {
+   "id": "realm",
+   "name": "主境界/小境",
+   "refs": [
+    "src/engine/attributeEngine.ts:126-140",
+    "src/engine/modifierEngine.ts:103-110"
+   ],
+   "routes": [
+    "mod",
+    "attribute",
+    "spine"
+   ],
+   "note": "用 gains.martial 替换旧 more，不是再乘一遍；主轴又建域力"
+  },
+  {
+   "id": "goldCore",
+   "name": "金丹品级",
+   "refs": [
+    "src/engine/attributeEngine.ts:142-158"
+   ],
+   "routes": [
+    "mod",
+    "econ"
+   ],
+   "note": "qi/sword 各分支；同境参考档 8 品，只计相对量"
+  },
+  {
+   "id": "trib",
+   "name": "九霄渡劫根基/以魔炼道成色",
+   "refs": [
+    "src/engine/attributeEngine.ts:160-168",
+    "src/engine/attributeEngine.ts:438",
+    "src/engine/modifierEngine.ts:36-37",
+    "src/engine/modifierEngine.ts:170-171",
+    "src/engine/domainBudget.ts:215-217"
+   ],
+   "routes": [
+    "mod",
+    "attribute",
+    "x",
+    "econ"
+   ],
+   "note": "根基与成色分字段；仅 .12/.25 成色计 X 一次且吐纳单算"
+  },
+  {
+   "id": "meridian",
+   "name": "小周天/大周天/导流/注能",
+   "refs": [
+    "src/engine/attributeEngine.ts:170-185",
+    "src/engine/attributeEngine.ts:425-425",
+    "src/engine/attributeEngine.ts:453-458",
+    "src/engine/modifierEngine.ts:78-87"
+   ],
+   "routes": [
+    "mod",
+    "attribute",
+    "spine"
+   ],
+   "note": "coreMeridians 仅已解锁 MERIDIAN_NODES；其余并非全计 spine"
+  },
+  {
+   "id": "caveProduction",
+   "name": "洞府五行阵/蒲团/洞天核",
+   "refs": [
+    "src/engine/attributeEngine.ts:187-216",
+    "src/engine/attributeEngine.ts:397-424",
+    "src/engine/modifierEngine.ts:156-167"
+   ],
+   "routes": [
+    "mod",
+    "attribute",
+    "cave",
+    "econ"
+   ],
+   "note": "cave_qi/sp 从普通六维换算排除；按格权重重建，核计 depth"
+  },
+  {
+   "id": "tech",
+   "name": "装备功法/悟道熟练度",
+   "refs": [
+    "src/engine/attributeEngine.ts:218-229",
+    "src/engine/modifierEngine.ts:217-218",
+    "src/engine/modifierEngine.ts:241-242"
+   ],
+   "routes": [
+    "mod",
+    "trigger",
+    "ehp"
+   ],
+   "note": "缩放后 map(pool)；触发和桥接不等于平面加成"
+  },
+  {
+   "id": "relic",
+   "name": "装备原件/虚影/温养炼制",
+   "refs": [
+    "src/engine/attributeEngine.ts:231-255"
+   ],
+   "routes": [
+    "mod",
+    "trigger"
+   ],
+   "note": "同名 effectiveRelics 去重，虚影分段；主/副真实 UID 在另外的成熟度分路"
+  },
+  {
+   "id": "inscription",
+   "name": "铭文/因果雷池",
+   "refs": [
+    "src/engine/attributeEngine.ts:255-262"
+   ],
+   "routes": [
+    "mod",
+    "trigger"
+   ],
+   "note": "强度含本命与远古双倍；铭文触发走参考战，不能用面板相乘"
+  },
+  {
+   "id": "spirit",
+   "name": "器灵经验等级",
+   "refs": [
+    "src/engine/attributeEngine.ts:262-273"
+   ],
+   "routes": [
+    "mod"
+   ],
+   "note": "真实器灵须 stage=4；剑伤 additive"
+  },
+  {
+   "id": "codex",
+   "name": "图鉴被动、羁绊与底蕴",
+   "refs": [
+    "src/engine/attributeEngine.ts:275-296",
+    "src/engine/attributeEngine.ts:353-356",
+    "src/engine/attributeEngine.ts:440-445"
+   ],
+   "routes": [
+    "mod",
+    "attribute",
+    "trigger"
+   ],
+   "note": "同一条目可能同时触发 flat/additive、暴伤与剑道读数，是多出口不是三倍"
+  },
+  {
+   "id": "destiny",
+   "name": "命格（可并行）",
+   "refs": [
+    "src/engine/attributeEngine.ts:298-302",
+    "src/engine/attributeEngine.ts:353-356"
+   ],
+   "routes": [
+    "mod",
+    "trigger",
+    "econ"
+   ],
+   "note": "按配置 bucket，不经过通用 pool；宗门与免毒另分支"
+  },
+  {
+   "id": "daoFruit",
+   "name": "永久道果/紫府/仙源返照",
+   "refs": [
+    "src/engine/attributeEngine.ts:304-338"
+   ],
+   "routes": [
+    "mod",
+    "econ"
+   ],
+   "note": "历世剑魂显式 more、同源影响宗门；神识池非直接伤害"
+  },
+  {
+   "id": "doctrine",
+   "name": "通才道统",
+   "refs": [
+    "src/engine/attributeEngine.ts:340-344",
+    "src/engine/singularityEngine.ts:78-94"
+   ],
+   "routes": [
+    "mod",
+    "x"
+   ],
+   "note": "仅此时已注入的 additive ×1.45；副印共鸣须有真实副席"
+  },
+  {
+   "id": "tower",
+   "name": "镇妖碑里程/扫荡",
+   "refs": [
+    "src/engine/attributeEngine.ts:346-352",
+    "src/engine/attributeEngine.ts:440-442",
+    "src/engine/towerFusion.ts:263-268"
+   ],
+   "routes": [
+    "mod",
+    "attribute",
+    "ehp",
+    "econ"
+   ],
+   "note": "吃已达成首通；不要当作新关重复奖励"
+  },
+  {
+   "id": "sect",
+   "name": "宗门/弟子/香火/长老",
+   "refs": [
+    "src/engine/attributeEngine.ts:353-359",
+    "src/engine/attributeEngine.ts:438-440",
+    "src/engine/modifierEngine.ts:235-236",
+    "src/engine/modifierEngine.ts:274-283"
+   ],
+   "routes": [
+    "attribute",
+    "sect",
+    "trigger"
+   ],
+   "note": "宗门伤害 H(sect.damage,330)，光算弟子面板会漏真战响应"
+  },
+  {
+   "id": "body",
+   "name": "六维/淬体/推演",
+   "refs": [
+    "src/engine/attributeEngine.ts:388-395",
+    "src/engine/attributeEngine.ts:446-451",
+    "src/engine/attributeEngine.ts:471-516",
+    "src/engine/modifierEngine.ts:206-213"
+   ],
+   "routes": [
+    "attribute",
+    "mod",
+    "bridge",
+    "ehp"
+   ],
+   "note": "StatModifier 转 log 分再 H(points,800)；道体直接桥亦存在"
+  },
+  {
+   "id": "heart",
+   "name": "心魔/丹毒/煞阵/九幽",
+   "refs": [
+    "src/engine/attributeEngine.ts:357-359",
+    "src/engine/attributeEngine.ts:426-427",
+    "src/engine/attributeEngine.ts:460-469",
+    "src/engine/modifierEngine.ts:173-177",
+    "src/engine/modifierEngine.ts:219-234"
+   ],
+   "routes": [
+    "attribute",
+    "relative",
+    "ehp"
+   ],
+   "note": "只让毒雷吃相对层；不把 sealMight 再全额乘入"
+  },
+  {
+   "id": "law",
+   "name": "法则/审判/穿抗与深渊词缀",
+   "refs": [
+    "src/engine/attributeEngine.ts:101-105",
+    "src/engine/modifierEngine.ts:298-300",
+    "src/engine/towerFusion.ts:254-263"
+   ],
+   "routes": [
+    "relative",
+    "trigger",
+    "ehp"
+   ],
+   "note": "法则规则随形态/目标；不是所有激活法则都是 flat 或 more"
+  },
+  {
+   "id": "seals",
+   "name": "奇点七道/主印副印、自然阶",
+   "refs": [
+    "src/engine/modifierEngine.ts:114-120",
+    "src/engine/singularityEngine.ts:25-38",
+    "src/engine/singularityEngine.ts:72-97",
+    "src/engine/domainBudget.ts:209-217"
+   ],
+   "routes": [
+    "bridge",
+    "p",
+    "x"
+   ],
+   "note": "面板 sealMight 被剥离；一席取 max 后截 P，浅尝与副席入 X"
+  },
+  {
+   "id": "sinks",
+   "name": "地脉／剑阁／星尘三槽",
+   "refs": [
+    "src/engine/sinkEngine.ts:37-54",
+    "src/engine/modifierEngine.ts:121-124"
+   ],
+   "routes": [
+    "sinks",
+    "econ",
+    "trigger"
+   ],
+   "note": "一级 softcap 再 H；合并三个加量，非三者相乘；星尘还可改星盾"
+  },
+  {
+   "id": "stock",
+   "name": "器海同源与常伴原件",
+   "refs": [
+    "src/engine/modifierEngine.ts:125-130",
+    "src/engine/modifierEngine.ts:214-218",
+    "src/engine/modifierEngine.ts:228-229"
+   ],
+   "routes": [
+    "bridge",
+    "trigger"
+   ],
+   "note": "只计同原型闲置、去重；legacy 权益不等于复制主位"
+  },
+  {
+   "id": "star",
+   "name": "星宿/星核/阵眼",
+   "refs": [
+    "src/engine/modifierEngine.ts:149-155",
+    "src/engine/modifierEngine.ts:191-201",
+    "src/engine/modifierEngine.ts:213-213"
+   ],
+   "routes": [
+    "constellation",
+    "mod",
+    "tempo",
+    "trigger"
+   ],
+   "note": "天府等收敛 .55；七杀少剑转攻速、暴击溢出另有条件"
+  },
+  {
+   "id": "maturity",
+   "name": "原件成熟度/本命/借星/共鸣",
+   "refs": [
+    "src/engine/modifierEngine.ts:136-141",
+    "src/engine/modifierEngine.ts:168-168",
+    "src/engine/domainBudget.ts:158-179"
+   ],
+   "routes": [
+    "bridge",
+    "edge",
+    "star",
+    "itemspine",
+    "ehp"
+   ],
+   "note": "主位 UID 独得主值；副位及借星取残差；共鸣 extraEdge 未在 channelPrices 的 mat 中，进入 otherBridges"
+  },
+  {
+   "id": "swordDao",
+   "name": "剑道书阁/剑灵/问剑牌组",
+   "refs": [
+    "src/engine/modifierEngine.ts:155-155",
+    "src/engine/modifierEngine.ts:190-199",
+    "src/engine/modifierEngine.ts:225-229"
+   ],
+   "routes": [
+    "swordDao",
+    "mod",
+    "tempo",
+    "trigger"
+   ],
+   "note": "剑意永久 more 与剑道特质为不同通路；剑道 layer 从 otherBridges 扣掉"
+  },
+  {
+   "id": "formation",
+   "name": "洞府桥激光、灵海、阵",
+   "refs": [
+    "src/engine/modifierEngine.ts:131-134",
+    "src/engine/modifierEngine.ts:160-184",
+    "src/engine/modifierEngine.ts:230-233"
+   ],
+   "routes": [
+    "cave",
+    "relative",
+    "bridge",
+    "form"
+   ],
+   "note": "星轨可择 max；其他形态亦有 .3×laser/speed 的混入，不是第二份完整剑伤"
+  },
+  {
+   "id": "clones",
+   "name": "分身/丹师/田间变异",
+   "refs": [
+    "src/engine/modifierEngine.ts:199-205",
+    "src/engine/modifierEngine.ts:241-246",
+    "src/engine/modifierEngine.ts:263-268"
+   ],
+   "routes": [
+    "econ"
+   ],
+   "note": "只改产出或品质；不应进战力预算"
+  },
+  {
+   "id": "form",
+   "name": "武器形态/姿态/穿透/战备丹",
+   "refs": [
+    "src/engine/towerFusion.ts:218-269",
+    "src/engine/domainBudget.ts:162-184"
+   ],
+   "routes": [
+    "form",
+    "tempo",
+    "trigger",
+    "ehp"
+   ],
+   "note": "crit 单一结算，速度×预期暴击拆后相除；命中覆盖按参考战另估"
+  },
+  {
+   "id": "squad",
+   "name": "护道小队/伙伴/副将与战场",
+   "refs": [
+    "src/engine/towerFusion.ts:359-400",
+    "src/engine/domainBudget.ts:95-105"
+   ],
+   "routes": [
+    "trigger",
+    "ehp",
+    "form"
+   ],
+   "note": "星印先扣重复 guardianStatBonus；盾和减伤入 EHP；多体不记为多份主轴"
+  },
+  {
+   "id": "daoAttach",
+   "name": "附道法相与受击系数",
+   "refs": [
+    "src/engine/domainBudget.ts:103-105",
+    "src/engine/domainBudget.ts:209-217"
+   ],
+   "routes": [
+    "p",
+    "x",
+    "trigger",
+    "ehp"
+   ],
+   "note": "首席 max 非叠乘；自然阶及专属触发需与参考战拆开"
+  },
+  {
+   "id": "oldMark",
+   "name": "老档迁移已证关与旧域威压",
+   "refs": [
+    "src/engine/domainBudget.ts:194-203",
+    "src/engine/domainBudget.ts:218-241"
+   ],
+   "routes": [
+    "itemspine",
+    "old"
+   ],
+   "note": "证明仅进战斗槽，旧伤 m.oldDamage 与旧妖王 awe 单独限制"
+  }
+ ],
+ "stageGraph": {
+  "mod": [
+   "splitBuckets",
+   "modProjection"
+  ],
+  "modProjection": [
+   "attribute"
+  ],
+  "attribute": [
+   "attributeEffects"
+  ],
+  "splitBuckets": [
+   "flatAddMore"
+  ],
+  "attributeEffects": [
+   "relative",
+   "tempo",
+   "bridge",
+   "ehp",
+   "econ"
+  ],
+  "flatAddMore": [
+   "additive",
+   "optionalMore",
+   "relative",
+   "econ"
+  ],
+  "relative": [
+   "form"
+  ],
+  "sect": [
+   "trigger"
+  ],
+  "bridge": [
+   "otherBridges"
+  ],
+  "edge": [
+   "increments"
+  ],
+  "star": [
+   "increments"
+  ],
+  "constellation": [
+   "increments"
+  ],
+  "sinks": [
+   "increments"
+  ],
+  "swordDao": [
+   "increments"
+  ],
+  "cave": [
+   "increments"
+  ],
+  "optionalMore": [
+   "increments"
+  ],
+  "otherBridges": [
+   "increments"
+  ],
+  "additive": [
+   "increments"
+  ],
+  "tempo": [
+   "increments"
+  ],
+  "form": [
+   "increments"
+  ],
+  "trigger": [
+   "reference"
+  ],
+  "reference": [
+   "triggers",
+   "ehp"
+  ],
+  "triggers": [
+   "increments"
+  ],
+  "increments": [
+   "x"
+  ],
+  "itemspine": [
+   "spine"
+  ],
+  "p": [
+   "spread"
+  ],
+  "x": [
+   "B"
+  ],
+  "B": [
+   "spread"
+  ],
+  "spread": [
+   "target"
+  ],
+  "spine": [
+   "target"
+  ],
+  "old": [
+   "target"
+  ],
+  "ehp": [
+   "survival"
+  ],
+  "survival": [
+   "targetEhp"
+  ],
+  "target": [
+   "snapshot"
+  ],
+  "targetEhp": [
+   "snapshot"
+  ],
+  "econ": [],
+  "snapshot": []
+ },
+ "boundaries": [
+  {
+   "from": 3,
+   "to": 4,
+   "p": 0,
+   "positiveEqualSpreadX": 2.86538461538,
+   "samples": [
+    {
+     "x": 0.25,
+     "before": 1.28003246753,
+     "after": 1.15899122807,
+     "deltaPct": -9.45610697638
+    },
+    {
+     "x": 0.85,
+     "before": 1.61607142857,
+     "after": 1.44655797101,
+     "deltaPct": -10.4892305229
+    },
+    {
+     "x": 1,
+     "before": 1.66602316602,
+     "after": 1.50347222222,
+     "deltaPct": -9.75682374147
+    },
+    {
+     "x": 2.6,
+     "before": 1.92857142857,
+     "after": 1.90625,
+     "deltaPct": -1.15740740741
+    },
+    {
+     "x": 10,
+     "before": 2.13561553654,
+     "after": 2.43849206349,
+     "deltaPct": 14.1821653651
+    }
+   ]
+  },
+  {
+   "from": 7,
+   "to": 8,
+   "p": 0,
+   "positiveEqualSpreadX": null,
+   "samples": [
+    {
+     "x": 0.25,
+     "before": 1.15899122807,
+     "after": 1.23026315789,
+     "deltaPct": 6.14947965941
+    },
+    {
+     "x": 0.85,
+     "before": 1.44655797101,
+     "after": 1.64673913043,
+     "deltaPct": 13.8384470883
+    },
+    {
+     "x": 1,
+     "before": 1.50347222222,
+     "after": 1.72916666667,
+     "deltaPct": 15.0115473441
+    },
+    {
+     "x": 2.6,
+     "before": 1.90625,
+     "after": 2.3125,
+     "deltaPct": 21.3114754098
+    },
+    {
+     "x": 10,
+     "before": 2.43849206349,
+     "after": 3.08333333333,
+     "deltaPct": 26.444263629
+    }
+   ]
+  }
+ ],
+ "budgetRows": [
+  {
+   "d": 1,
+   "p": 0,
+   "x": 0,
+   "spread": 1,
+   "survival": 1,
+   "dSpread_dX": 1.76470588235,
+   "next025pct": 34.0909090909
+  },
+  {
+   "d": 1,
+   "p": 0,
+   "x": 0.25,
+   "spread": 1.34090909091,
+   "survival": 1.08301983287,
+   "dSpread_dX": 1.05371900826,
+   "next025pct": 16.0075329567
+  },
+  {
+   "d": 1,
+   "p": 0,
+   "x": 0.85,
+   "spread": 1.75,
+   "survival": 1.21019915131,
+   "dSpread_dX": 0.441176470588,
+   "next025pct": 5.49450549451
+  },
+  {
+   "d": 1,
+   "p": 0,
+   "x": 1,
+   "spread": 1.81081081081,
+   "survival": 1.23245553203,
+   "dSpread_dX": 0.372534696859,
+   "next025pct": 4.53091684435
+  },
+  {
+   "d": 1,
+   "p": 0,
+   "x": 2.6,
+   "spread": 2.13043478261,
+   "survival": 1.36852706298,
+   "dSpread_dX": 0.107120352867,
+   "next025pct": 1.1720904578
+  },
+  {
+   "d": 1,
+   "p": 0,
+   "x": 10,
+   "spread": 2.38248847926,
+   "survival": 1.50533811312,
+   "dSpread_dX": 0.0108305549067,
+   "next025pct": 0.111087877045
+  },
+  {
+   "d": 1,
+   "p": 0,
+   "x": 100,
+   "spread": 2.48735746158,
+   "survival": 1.57255057151,
+   "dSpread_dX": 0.000125359825715,
+   "next025pct": 0.00125685429184
+  },
+  {
+   "d": 1,
+   "p": 0.12,
+   "x": 0,
+   "spread": 1,
+   "survival": 1,
+   "dSpread_dX": 1.76470588235,
+   "next025pct": 34.0909090909
+  },
+  {
+   "d": 1,
+   "p": 0.12,
+   "x": 0.25,
+   "spread": 1.34090909091,
+   "survival": 1.08301983287,
+   "dSpread_dX": 1.05371900826,
+   "next025pct": 16.0075329567
+  },
+  {
+   "d": 1,
+   "p": 0.12,
+   "x": 0.85,
+   "spread": 1.75,
+   "survival": 1.21019915131,
+   "dSpread_dX": 0.441176470588,
+   "next025pct": 5.49450549451
+  },
+  {
+   "d": 1,
+   "p": 0.12,
+   "x": 1,
+   "spread": 1.81081081081,
+   "survival": 1.23245553203,
+   "dSpread_dX": 0.372534696859,
+   "next025pct": 4.53091684435
+  },
+  {
+   "d": 1,
+   "p": 0.12,
+   "x": 2.6,
+   "spread": 2.13043478261,
+   "survival": 1.36852706298,
+   "dSpread_dX": 0.107120352867,
+   "next025pct": 1.1720904578
+  },
+  {
+   "d": 1,
+   "p": 0.12,
+   "x": 10,
+   "spread": 2.38248847926,
+   "survival": 1.50533811312,
+   "dSpread_dX": 0.0108305549067,
+   "next025pct": 0.111087877045
+  },
+  {
+   "d": 1,
+   "p": 0.12,
+   "x": 100,
+   "spread": 2.48735746158,
+   "survival": 1.57255057151,
+   "dSpread_dX": 0.000125359825715,
+   "next025pct": 0.00125685429184
+  },
+  {
+   "d": 1,
+   "p": 0.6,
+   "x": 0,
+   "spread": 1,
+   "survival": 1,
+   "dSpread_dX": 1.76470588235,
+   "next025pct": 34.0909090909
+  },
+  {
+   "d": 1,
+   "p": 0.6,
+   "x": 0.25,
+   "spread": 1.34090909091,
+   "survival": 1.08301983287,
+   "dSpread_dX": 1.05371900826,
+   "next025pct": 16.0075329567
+  },
+  {
+   "d": 1,
+   "p": 0.6,
+   "x": 0.85,
+   "spread": 1.75,
+   "survival": 1.21019915131,
+   "dSpread_dX": 0.441176470588,
+   "next025pct": 5.49450549451
+  },
+  {
+   "d": 1,
+   "p": 0.6,
+   "x": 1,
+   "spread": 1.81081081081,
+   "survival": 1.23245553203,
+   "dSpread_dX": 0.372534696859,
+   "next025pct": 4.53091684435
+  },
+  {
+   "d": 1,
+   "p": 0.6,
+   "x": 2.6,
+   "spread": 2.13043478261,
+   "survival": 1.36852706298,
+   "dSpread_dX": 0.107120352867,
+   "next025pct": 1.1720904578
+  },
+  {
+   "d": 1,
+   "p": 0.6,
+   "x": 10,
+   "spread": 2.38248847926,
+   "survival": 1.50533811312,
+   "dSpread_dX": 0.0108305549067,
+   "next025pct": 0.111087877045
+  },
+  {
+   "d": 1,
+   "p": 0.6,
+   "x": 100,
+   "spread": 2.48735746158,
+   "survival": 1.57255057151,
+   "dSpread_dX": 0.000125359825715,
+   "next025pct": 0.00125685429184
+  },
+  {
+   "d": 2,
+   "p": 0,
+   "x": 0,
+   "spread": 1,
+   "survival": 1,
+   "dSpread_dX": 1.44957983193,
+   "next025pct": 28.0032467532
+  },
+  {
+   "d": 2,
+   "p": 0,
+   "x": 0.25,
+   "spread": 1.28003246753,
+   "survival": 1.08301983287,
+   "dSpread_dX": 0.865554899646,
+   "next025pct": 13.7743958289
+  },
+  {
+   "d": 2,
+   "p": 0,
+   "x": 0.85,
+   "spread": 1.61607142857,
+   "survival": 1.21019915131,
+   "dSpread_dX": 0.362394957983,
+   "next025pct": 4.88737781555
+  },
+  {
+   "d": 2,
+   "p": 0,
+   "x": 1,
+   "spread": 1.66602316602,
+   "survival": 1.23245553203,
+   "dSpread_dX": 0.306010643848,
+   "next025pct": 4.04527396126
+  },
+  {
+   "d": 2,
+   "p": 0,
+   "x": 2.6,
+   "spread": 1.92857142857,
+   "survival": 1.36852706298,
+   "dSpread_dX": 0.0879917184265,
+   "next025pct": 1.06356356356
+  },
+  {
+   "d": 2,
+   "p": 0,
+   "x": 10,
+   "spread": 2.13561553654,
+   "survival": 1.50533811312,
+   "dSpread_dX": 0.00889652724476,
+   "next025pct": 0.101799163529
+  },
+  {
+   "d": 2,
+   "p": 0,
+   "x": 100,
+   "spread": 2.22175791487,
+   "survival": 1.57255057151,
+   "dSpread_dX": 0.000102974142552,
+   "next025pct": 0.00115583596536
+  },
+  {
+   "d": 2,
+   "p": 0.12,
+   "x": 0,
+   "spread": 1.12,
+   "survival": 1,
+   "dSpread_dX": 1.62352941176,
+   "next025pct": 28.0032467532
+  },
+  {
+   "d": 2,
+   "p": 0.12,
+   "x": 0.25,
+   "spread": 1.43363636364,
+   "survival": 1.08301983287,
+   "dSpread_dX": 0.969421487603,
+   "next025pct": 13.7743958289
+  },
+  {
+   "d": 2,
+   "p": 0.12,
+   "x": 0.85,
+   "spread": 1.81,
+   "survival": 1.21019915131,
+   "dSpread_dX": 0.405882352941,
+   "next025pct": 4.88737781555
+  },
+  {
+   "d": 2,
+   "p": 0.12,
+   "x": 1,
+   "spread": 1.86594594595,
+   "survival": 1.23245553203,
+   "dSpread_dX": 0.34273192111,
+   "next025pct": 4.04527396126
+  },
+  {
+   "d": 2,
+   "p": 0.12,
+   "x": 2.6,
+   "spread": 2.16,
+   "survival": 1.36852706298,
+   "dSpread_dX": 0.0985507246377,
+   "next025pct": 1.06356356356
+  },
+  {
+   "d": 2,
+   "p": 0.12,
+   "x": 10,
+   "spread": 2.39188940092,
+   "survival": 1.50533811312,
+   "dSpread_dX": 0.00996411051413,
+   "next025pct": 0.101799163529
+  },
+  {
+   "d": 2,
+   "p": 0.12,
+   "x": 100,
+   "spread": 2.48836886465,
+   "survival": 1.57255057151,
+   "dSpread_dX": 0.000115331039658,
+   "next025pct": 0.00115583596536
+  },
+  {
+   "d": 2,
+   "p": 0.6,
+   "x": 0,
+   "spread": 1.12,
+   "survival": 1,
+   "dSpread_dX": 1.62352941176,
+   "next025pct": 28.0032467532
+  },
+  {
+   "d": 2,
+   "p": 0.6,
+   "x": 0.25,
+   "spread": 1.43363636364,
+   "survival": 1.08301983287,
+   "dSpread_dX": 0.969421487603,
+   "next025pct": 13.7743958289
+  },
+  {
+   "d": 2,
+   "p": 0.6,
+   "x": 0.85,
+   "spread": 1.81,
+   "survival": 1.21019915131,
+   "dSpread_dX": 0.405882352941,
+   "next025pct": 4.88737781555
+  },
+  {
+   "d": 2,
+   "p": 0.6,
+   "x": 1,
+   "spread": 1.86594594595,
+   "survival": 1.23245553203,
+   "dSpread_dX": 0.34273192111,
+   "next025pct": 4.04527396126
+  },
+  {
+   "d": 2,
+   "p": 0.6,
+   "x": 2.6,
+   "spread": 2.16,
+   "survival": 1.36852706298,
+   "dSpread_dX": 0.0985507246377,
+   "next025pct": 1.06356356356
+  },
+  {
+   "d": 2,
+   "p": 0.6,
+   "x": 10,
+   "spread": 2.39188940092,
+   "survival": 1.50533811312,
+   "dSpread_dX": 0.00996411051413,
+   "next025pct": 0.101799163529
+  },
+  {
+   "d": 2,
+   "p": 0.6,
+   "x": 100,
+   "spread": 2.48836886465,
+   "survival": 1.57255057151,
+   "dSpread_dX": 0.000115331039658,
+   "next025pct": 0.00115583596536
+  },
+  {
+   "d": 3,
+   "p": 0,
+   "x": 0,
+   "spread": 1,
+   "survival": 1,
+   "dSpread_dX": 1.44957983193,
+   "next025pct": 28.0032467532
+  },
+  {
+   "d": 3,
+   "p": 0,
+   "x": 0.25,
+   "spread": 1.28003246753,
+   "survival": 1.08301983287,
+   "dSpread_dX": 0.865554899646,
+   "next025pct": 13.7743958289
+  },
+  {
+   "d": 3,
+   "p": 0,
+   "x": 0.85,
+   "spread": 1.61607142857,
+   "survival": 1.21019915131,
+   "dSpread_dX": 0.362394957983,
+   "next025pct": 4.88737781555
+  },
+  {
+   "d": 3,
+   "p": 0,
+   "x": 1,
+   "spread": 1.66602316602,
+   "survival": 1.23245553203,
+   "dSpread_dX": 0.306010643848,
+   "next025pct": 4.04527396126
+  },
+  {
+   "d": 3,
+   "p": 0,
+   "x": 2.6,
+   "spread": 1.92857142857,
+   "survival": 1.36852706298,
+   "dSpread_dX": 0.0879917184265,
+   "next025pct": 1.06356356356
+  },
+  {
+   "d": 3,
+   "p": 0,
+   "x": 10,
+   "spread": 2.13561553654,
+   "survival": 1.50533811312,
+   "dSpread_dX": 0.00889652724476,
+   "next025pct": 0.101799163529
+  },
+  {
+   "d": 3,
+   "p": 0,
+   "x": 100,
+   "spread": 2.22175791487,
+   "survival": 1.57255057151,
+   "dSpread_dX": 0.000102974142552,
+   "next025pct": 0.00115583596536
+  },
+  {
+   "d": 3,
+   "p": 0.12,
+   "x": 0,
+   "spread": 1.12,
+   "survival": 1,
+   "dSpread_dX": 1.62352941176,
+   "next025pct": 28.0032467532
+  },
+  {
+   "d": 3,
+   "p": 0.12,
+   "x": 0.25,
+   "spread": 1.43363636364,
+   "survival": 1.08301983287,
+   "dSpread_dX": 0.969421487603,
+   "next025pct": 13.7743958289
+  },
+  {
+   "d": 3,
+   "p": 0.12,
+   "x": 0.85,
+   "spread": 1.81,
+   "survival": 1.21019915131,
+   "dSpread_dX": 0.405882352941,
+   "next025pct": 4.88737781555
+  },
+  {
+   "d": 3,
+   "p": 0.12,
+   "x": 1,
+   "spread": 1.86594594595,
+   "survival": 1.23245553203,
+   "dSpread_dX": 0.34273192111,
+   "next025pct": 4.04527396126
+  },
+  {
+   "d": 3,
+   "p": 0.12,
+   "x": 2.6,
+   "spread": 2.16,
+   "survival": 1.36852706298,
+   "dSpread_dX": 0.0985507246377,
+   "next025pct": 1.06356356356
+  },
+  {
+   "d": 3,
+   "p": 0.12,
+   "x": 10,
+   "spread": 2.39188940092,
+   "survival": 1.50533811312,
+   "dSpread_dX": 0.00996411051413,
+   "next025pct": 0.101799163529
+  },
+  {
+   "d": 3,
+   "p": 0.12,
+   "x": 100,
+   "spread": 2.48836886465,
+   "survival": 1.57255057151,
+   "dSpread_dX": 0.000115331039658,
+   "next025pct": 0.00115583596536
+  },
+  {
+   "d": 3,
+   "p": 0.6,
+   "x": 0,
+   "spread": 1.12,
+   "survival": 1,
+   "dSpread_dX": 1.62352941176,
+   "next025pct": 28.0032467532
+  },
+  {
+   "d": 3,
+   "p": 0.6,
+   "x": 0.25,
+   "spread": 1.43363636364,
+   "survival": 1.08301983287,
+   "dSpread_dX": 0.969421487603,
+   "next025pct": 13.7743958289
+  },
+  {
+   "d": 3,
+   "p": 0.6,
+   "x": 0.85,
+   "spread": 1.81,
+   "survival": 1.21019915131,
+   "dSpread_dX": 0.405882352941,
+   "next025pct": 4.88737781555
+  },
+  {
+   "d": 3,
+   "p": 0.6,
+   "x": 1,
+   "spread": 1.86594594595,
+   "survival": 1.23245553203,
+   "dSpread_dX": 0.34273192111,
+   "next025pct": 4.04527396126
+  },
+  {
+   "d": 3,
+   "p": 0.6,
+   "x": 2.6,
+   "spread": 2.16,
+   "survival": 1.36852706298,
+   "dSpread_dX": 0.0985507246377,
+   "next025pct": 1.06356356356
+  },
+  {
+   "d": 3,
+   "p": 0.6,
+   "x": 10,
+   "spread": 2.39188940092,
+   "survival": 1.50533811312,
+   "dSpread_dX": 0.00996411051413,
+   "next025pct": 0.101799163529
+  },
+  {
+   "d": 3,
+   "p": 0.6,
+   "x": 100,
+   "spread": 2.48836886465,
+   "survival": 1.57255057151,
+   "dSpread_dX": 0.000115331039658,
+   "next025pct": 0.00115583596536
+  },
+  {
+   "d": 4,
+   "p": 0,
+   "x": 0,
+   "spread": 1,
+   "survival": 1,
+   "dSpread_dX": 0.697115384615,
+   "next025pct": 15.899122807
+  },
+  {
+   "d": 4,
+   "p": 0,
+   "x": 0.25,
+   "spread": 1.15899122807,
+   "survival": 1.16018862051,
+   "dSpread_dX": 0.580178516467,
+   "next025pct": 11.5054780725
+  },
+  {
+   "d": 4,
+   "p": 0,
+   "x": 0.85,
+   "spread": 1.44655797101,
+   "survival": 1.40558395405,
+   "dSpread_dX": 0.395925225793,
+   "next025pct": 6.38020612974
+  },
+  {
+   "d": 4,
+   "p": 0,
+   "x": 1,
+   "spread": 1.50347222222,
+   "survival": 1.44852813742,
+   "dSpread_dX": 0.36361882716,
+   "next025pct": 5.65369964908
+  },
+  {
+   "d": 4,
+   "p": 0,
+   "x": 2.6,
+   "spread": 1.90625,
+   "survival": 1.71108119348,
+   "dSpread_dX": 0.174278846154,
+   "next025pct": 2.18077906452
+  },
+  {
+   "d": 4,
+   "p": 0,
+   "x": 10,
+   "spread": 2.43849206349,
+   "survival": 1.97506116831,
+   "dSpread_dX": 0.0296831695641,
+   "next025pct": 0.298398305541
+  },
+  {
+   "d": 4,
+   "p": 0,
+   "x": 100,
+   "spread": 2.76656920078,
+   "survival": 2.10474910696,
+   "dSpread_dX": 0.000447668608385,
+   "next025pct": 0.00403550767201
+  },
+  {
+   "d": 4,
+   "p": 0.12,
+   "x": 0,
+   "spread": 1.12,
+   "survival": 1,
+   "dSpread_dX": 0.780769230769,
+   "next025pct": 15.899122807
+  },
+  {
+   "d": 4,
+   "p": 0.12,
+   "x": 0.25,
+   "spread": 1.29807017544,
+   "survival": 1.16018862051,
+   "dSpread_dX": 0.649799938443,
+   "next025pct": 11.5054780725
+  },
+  {
+   "d": 4,
+   "p": 0.12,
+   "x": 0.85,
+   "spread": 1.62014492754,
+   "survival": 1.40558395405,
+   "dSpread_dX": 0.443436252888,
+   "next025pct": 6.38020612974
+  },
+  {
+   "d": 4,
+   "p": 0.12,
+   "x": 1,
+   "spread": 1.68388888889,
+   "survival": 1.44852813742,
+   "dSpread_dX": 0.40725308642,
+   "next025pct": 5.65369964908
+  },
+  {
+   "d": 4,
+   "p": 0.12,
+   "x": 2.6,
+   "spread": 2.135,
+   "survival": 1.71108119348,
+   "dSpread_dX": 0.195192307692,
+   "next025pct": 2.18077906452
+  },
+  {
+   "d": 4,
+   "p": 0.12,
+   "x": 10,
+   "spread": 2.73111111111,
+   "survival": 1.97506116831,
+   "dSpread_dX": 0.0332451499118,
+   "next025pct": 0.298398305541
+  },
+  {
+   "d": 4,
+   "p": 0.12,
+   "x": 100,
+   "spread": 3.09855750487,
+   "survival": 2.10474910696,
+   "dSpread_dX": 0.000501388841391,
+   "next025pct": 0.00403550767201
+  },
+  {
+   "d": 4,
+   "p": 0.6,
+   "x": 0,
+   "spread": 1.6,
+   "survival": 1,
+   "dSpread_dX": 1.11538461538,
+   "next025pct": 15.899122807
+  },
+  {
+   "d": 4,
+   "p": 0.6,
+   "x": 0.25,
+   "spread": 1.85438596491,
+   "survival": 1.16018862051,
+   "dSpread_dX": 0.928285626347,
+   "next025pct": 11.5054780725
+  },
+  {
+   "d": 4,
+   "p": 0.6,
+   "x": 0.85,
+   "spread": 2.31449275362,
+   "survival": 1.40558395405,
+   "dSpread_dX": 0.633480361269,
+   "next025pct": 6.38020612974
+  },
+  {
+   "d": 4,
+   "p": 0.6,
+   "x": 1,
+   "spread": 2.40555555556,
+   "survival": 1.44852813742,
+   "dSpread_dX": 0.581790123457,
+   "next025pct": 5.65369964908
+  },
+  {
+   "d": 4,
+   "p": 0.6,
+   "x": 2.6,
+   "spread": 3.05,
+   "survival": 1.71108119348,
+   "dSpread_dX": 0.278846153846,
+   "next025pct": 2.18077906452
+  },
+  {
+   "d": 4,
+   "p": 0.6,
+   "x": 10,
+   "spread": 3.90158730159,
+   "survival": 1.97506116831,
+   "dSpread_dX": 0.0474930713026,
+   "next025pct": 0.298398305541
+  },
+  {
+   "d": 4,
+   "p": 0.6,
+   "x": 100,
+   "spread": 4.42651072125,
+   "survival": 2.10474910696,
+   "dSpread_dX": 0.000716269773416,
+   "next025pct": 0.00403550767201
+  },
+  {
+   "d": 5,
+   "p": 0,
+   "x": 0,
+   "spread": 1,
+   "survival": 1,
+   "dSpread_dX": 0.697115384615,
+   "next025pct": 15.899122807
+  },
+  {
+   "d": 5,
+   "p": 0,
+   "x": 0.25,
+   "spread": 1.15899122807,
+   "survival": 1.16018862051,
+   "dSpread_dX": 0.580178516467,
+   "next025pct": 11.5054780725
+  },
+  {
+   "d": 5,
+   "p": 0,
+   "x": 0.85,
+   "spread": 1.44655797101,
+   "survival": 1.40558395405,
+   "dSpread_dX": 0.395925225793,
+   "next025pct": 6.38020612974
+  },
+  {
+   "d": 5,
+   "p": 0,
+   "x": 1,
+   "spread": 1.50347222222,
+   "survival": 1.44852813742,
+   "dSpread_dX": 0.36361882716,
+   "next025pct": 5.65369964908
+  },
+  {
+   "d": 5,
+   "p": 0,
+   "x": 2.6,
+   "spread": 1.90625,
+   "survival": 1.71108119348,
+   "dSpread_dX": 0.174278846154,
+   "next025pct": 2.18077906452
+  },
+  {
+   "d": 5,
+   "p": 0,
+   "x": 10,
+   "spread": 2.43849206349,
+   "survival": 1.97506116831,
+   "dSpread_dX": 0.0296831695641,
+   "next025pct": 0.298398305541
+  },
+  {
+   "d": 5,
+   "p": 0,
+   "x": 100,
+   "spread": 2.76656920078,
+   "survival": 2.10474910696,
+   "dSpread_dX": 0.000447668608385,
+   "next025pct": 0.00403550767201
+  },
+  {
+   "d": 5,
+   "p": 0.12,
+   "x": 0,
+   "spread": 1.12,
+   "survival": 1,
+   "dSpread_dX": 0.780769230769,
+   "next025pct": 15.899122807
+  },
+  {
+   "d": 5,
+   "p": 0.12,
+   "x": 0.25,
+   "spread": 1.29807017544,
+   "survival": 1.16018862051,
+   "dSpread_dX": 0.649799938443,
+   "next025pct": 11.5054780725
+  },
+  {
+   "d": 5,
+   "p": 0.12,
+   "x": 0.85,
+   "spread": 1.62014492754,
+   "survival": 1.40558395405,
+   "dSpread_dX": 0.443436252888,
+   "next025pct": 6.38020612974
+  },
+  {
+   "d": 5,
+   "p": 0.12,
+   "x": 1,
+   "spread": 1.68388888889,
+   "survival": 1.44852813742,
+   "dSpread_dX": 0.40725308642,
+   "next025pct": 5.65369964908
+  },
+  {
+   "d": 5,
+   "p": 0.12,
+   "x": 2.6,
+   "spread": 2.135,
+   "survival": 1.71108119348,
+   "dSpread_dX": 0.195192307692,
+   "next025pct": 2.18077906452
+  },
+  {
+   "d": 5,
+   "p": 0.12,
+   "x": 10,
+   "spread": 2.73111111111,
+   "survival": 1.97506116831,
+   "dSpread_dX": 0.0332451499118,
+   "next025pct": 0.298398305541
+  },
+  {
+   "d": 5,
+   "p": 0.12,
+   "x": 100,
+   "spread": 3.09855750487,
+   "survival": 2.10474910696,
+   "dSpread_dX": 0.000501388841391,
+   "next025pct": 0.00403550767201
+  },
+  {
+   "d": 5,
+   "p": 0.6,
+   "x": 0,
+   "spread": 1.6,
+   "survival": 1,
+   "dSpread_dX": 1.11538461538,
+   "next025pct": 15.899122807
+  },
+  {
+   "d": 5,
+   "p": 0.6,
+   "x": 0.25,
+   "spread": 1.85438596491,
+   "survival": 1.16018862051,
+   "dSpread_dX": 0.928285626347,
+   "next025pct": 11.5054780725
+  },
+  {
+   "d": 5,
+   "p": 0.6,
+   "x": 0.85,
+   "spread": 2.31449275362,
+   "survival": 1.40558395405,
+   "dSpread_dX": 0.633480361269,
+   "next025pct": 6.38020612974
+  },
+  {
+   "d": 5,
+   "p": 0.6,
+   "x": 1,
+   "spread": 2.40555555556,
+   "survival": 1.44852813742,
+   "dSpread_dX": 0.581790123457,
+   "next025pct": 5.65369964908
+  },
+  {
+   "d": 5,
+   "p": 0.6,
+   "x": 2.6,
+   "spread": 3.05,
+   "survival": 1.71108119348,
+   "dSpread_dX": 0.278846153846,
+   "next025pct": 2.18077906452
+  },
+  {
+   "d": 5,
+   "p": 0.6,
+   "x": 10,
+   "spread": 3.90158730159,
+   "survival": 1.97506116831,
+   "dSpread_dX": 0.0474930713026,
+   "next025pct": 0.298398305541
+  },
+  {
+   "d": 5,
+   "p": 0.6,
+   "x": 100,
+   "spread": 4.42651072125,
+   "survival": 2.10474910696,
+   "dSpread_dX": 0.000716269773416,
+   "next025pct": 0.00403550767201
+  },
+  {
+   "d": 6,
+   "p": 0,
+   "x": 0,
+   "spread": 1,
+   "survival": 1,
+   "dSpread_dX": 0.697115384615,
+   "next025pct": 15.899122807
+  },
+  {
+   "d": 6,
+   "p": 0,
+   "x": 0.25,
+   "spread": 1.15899122807,
+   "survival": 1.16018862051,
+   "dSpread_dX": 0.580178516467,
+   "next025pct": 11.5054780725
+  },
+  {
+   "d": 6,
+   "p": 0,
+   "x": 0.85,
+   "spread": 1.44655797101,
+   "survival": 1.40558395405,
+   "dSpread_dX": 0.395925225793,
+   "next025pct": 6.38020612974
+  },
+  {
+   "d": 6,
+   "p": 0,
+   "x": 1,
+   "spread": 1.50347222222,
+   "survival": 1.44852813742,
+   "dSpread_dX": 0.36361882716,
+   "next025pct": 5.65369964908
+  },
+  {
+   "d": 6,
+   "p": 0,
+   "x": 2.6,
+   "spread": 1.90625,
+   "survival": 1.71108119348,
+   "dSpread_dX": 0.174278846154,
+   "next025pct": 2.18077906452
+  },
+  {
+   "d": 6,
+   "p": 0,
+   "x": 10,
+   "spread": 2.43849206349,
+   "survival": 1.97506116831,
+   "dSpread_dX": 0.0296831695641,
+   "next025pct": 0.298398305541
+  },
+  {
+   "d": 6,
+   "p": 0,
+   "x": 100,
+   "spread": 2.76656920078,
+   "survival": 2.10474910696,
+   "dSpread_dX": 0.000447668608385,
+   "next025pct": 0.00403550767201
+  },
+  {
+   "d": 6,
+   "p": 0.12,
+   "x": 0,
+   "spread": 1.12,
+   "survival": 1,
+   "dSpread_dX": 0.780769230769,
+   "next025pct": 15.899122807
+  },
+  {
+   "d": 6,
+   "p": 0.12,
+   "x": 0.25,
+   "spread": 1.29807017544,
+   "survival": 1.16018862051,
+   "dSpread_dX": 0.649799938443,
+   "next025pct": 11.5054780725
+  },
+  {
+   "d": 6,
+   "p": 0.12,
+   "x": 0.85,
+   "spread": 1.62014492754,
+   "survival": 1.40558395405,
+   "dSpread_dX": 0.443436252888,
+   "next025pct": 6.38020612974
+  },
+  {
+   "d": 6,
+   "p": 0.12,
+   "x": 1,
+   "spread": 1.68388888889,
+   "survival": 1.44852813742,
+   "dSpread_dX": 0.40725308642,
+   "next025pct": 5.65369964908
+  },
+  {
+   "d": 6,
+   "p": 0.12,
+   "x": 2.6,
+   "spread": 2.135,
+   "survival": 1.71108119348,
+   "dSpread_dX": 0.195192307692,
+   "next025pct": 2.18077906452
+  },
+  {
+   "d": 6,
+   "p": 0.12,
+   "x": 10,
+   "spread": 2.73111111111,
+   "survival": 1.97506116831,
+   "dSpread_dX": 0.0332451499118,
+   "next025pct": 0.298398305541
+  },
+  {
+   "d": 6,
+   "p": 0.12,
+   "x": 100,
+   "spread": 3.09855750487,
+   "survival": 2.10474910696,
+   "dSpread_dX": 0.000501388841391,
+   "next025pct": 0.00403550767201
+  },
+  {
+   "d": 6,
+   "p": 0.6,
+   "x": 0,
+   "spread": 1.6,
+   "survival": 1,
+   "dSpread_dX": 1.11538461538,
+   "next025pct": 15.899122807
+  },
+  {
+   "d": 6,
+   "p": 0.6,
+   "x": 0.25,
+   "spread": 1.85438596491,
+   "survival": 1.16018862051,
+   "dSpread_dX": 0.928285626347,
+   "next025pct": 11.5054780725
+  },
+  {
+   "d": 6,
+   "p": 0.6,
+   "x": 0.85,
+   "spread": 2.31449275362,
+   "survival": 1.40558395405,
+   "dSpread_dX": 0.633480361269,
+   "next025pct": 6.38020612974
+  },
+  {
+   "d": 6,
+   "p": 0.6,
+   "x": 1,
+   "spread": 2.40555555556,
+   "survival": 1.44852813742,
+   "dSpread_dX": 0.581790123457,
+   "next025pct": 5.65369964908
+  },
+  {
+   "d": 6,
+   "p": 0.6,
+   "x": 2.6,
+   "spread": 3.05,
+   "survival": 1.71108119348,
+   "dSpread_dX": 0.278846153846,
+   "next025pct": 2.18077906452
+  },
+  {
+   "d": 6,
+   "p": 0.6,
+   "x": 10,
+   "spread": 3.90158730159,
+   "survival": 1.97506116831,
+   "dSpread_dX": 0.0474930713026,
+   "next025pct": 0.298398305541
+  },
+  {
+   "d": 6,
+   "p": 0.6,
+   "x": 100,
+   "spread": 4.42651072125,
+   "survival": 2.10474910696,
+   "dSpread_dX": 0.000716269773416,
+   "next025pct": 0.00403550767201
+  },
+  {
+   "d": 7,
+   "p": 0,
+   "x": 0,
+   "spread": 1,
+   "survival": 1,
+   "dSpread_dX": 0.697115384615,
+   "next025pct": 15.899122807
+  },
+  {
+   "d": 7,
+   "p": 0,
+   "x": 0.25,
+   "spread": 1.15899122807,
+   "survival": 1.16018862051,
+   "dSpread_dX": 0.580178516467,
+   "next025pct": 11.5054780725
+  },
+  {
+   "d": 7,
+   "p": 0,
+   "x": 0.85,
+   "spread": 1.44655797101,
+   "survival": 1.40558395405,
+   "dSpread_dX": 0.395925225793,
+   "next025pct": 6.38020612974
+  },
+  {
+   "d": 7,
+   "p": 0,
+   "x": 1,
+   "spread": 1.50347222222,
+   "survival": 1.44852813742,
+   "dSpread_dX": 0.36361882716,
+   "next025pct": 5.65369964908
+  },
+  {
+   "d": 7,
+   "p": 0,
+   "x": 2.6,
+   "spread": 1.90625,
+   "survival": 1.71108119348,
+   "dSpread_dX": 0.174278846154,
+   "next025pct": 2.18077906452
+  },
+  {
+   "d": 7,
+   "p": 0,
+   "x": 10,
+   "spread": 2.43849206349,
+   "survival": 1.97506116831,
+   "dSpread_dX": 0.0296831695641,
+   "next025pct": 0.298398305541
+  },
+  {
+   "d": 7,
+   "p": 0,
+   "x": 100,
+   "spread": 2.76656920078,
+   "survival": 2.10474910696,
+   "dSpread_dX": 0.000447668608385,
+   "next025pct": 0.00403550767201
+  },
+  {
+   "d": 7,
+   "p": 0.12,
+   "x": 0,
+   "spread": 1.12,
+   "survival": 1,
+   "dSpread_dX": 0.780769230769,
+   "next025pct": 15.899122807
+  },
+  {
+   "d": 7,
+   "p": 0.12,
+   "x": 0.25,
+   "spread": 1.29807017544,
+   "survival": 1.16018862051,
+   "dSpread_dX": 0.649799938443,
+   "next025pct": 11.5054780725
+  },
+  {
+   "d": 7,
+   "p": 0.12,
+   "x": 0.85,
+   "spread": 1.62014492754,
+   "survival": 1.40558395405,
+   "dSpread_dX": 0.443436252888,
+   "next025pct": 6.38020612974
+  },
+  {
+   "d": 7,
+   "p": 0.12,
+   "x": 1,
+   "spread": 1.68388888889,
+   "survival": 1.44852813742,
+   "dSpread_dX": 0.40725308642,
+   "next025pct": 5.65369964908
+  },
+  {
+   "d": 7,
+   "p": 0.12,
+   "x": 2.6,
+   "spread": 2.135,
+   "survival": 1.71108119348,
+   "dSpread_dX": 0.195192307692,
+   "next025pct": 2.18077906452
+  },
+  {
+   "d": 7,
+   "p": 0.12,
+   "x": 10,
+   "spread": 2.73111111111,
+   "survival": 1.97506116831,
+   "dSpread_dX": 0.0332451499118,
+   "next025pct": 0.298398305541
+  },
+  {
+   "d": 7,
+   "p": 0.12,
+   "x": 100,
+   "spread": 3.09855750487,
+   "survival": 2.10474910696,
+   "dSpread_dX": 0.000501388841391,
+   "next025pct": 0.00403550767201
+  },
+  {
+   "d": 7,
+   "p": 0.6,
+   "x": 0,
+   "spread": 1.6,
+   "survival": 1,
+   "dSpread_dX": 1.11538461538,
+   "next025pct": 15.899122807
+  },
+  {
+   "d": 7,
+   "p": 0.6,
+   "x": 0.25,
+   "spread": 1.85438596491,
+   "survival": 1.16018862051,
+   "dSpread_dX": 0.928285626347,
+   "next025pct": 11.5054780725
+  },
+  {
+   "d": 7,
+   "p": 0.6,
+   "x": 0.85,
+   "spread": 2.31449275362,
+   "survival": 1.40558395405,
+   "dSpread_dX": 0.633480361269,
+   "next025pct": 6.38020612974
+  },
+  {
+   "d": 7,
+   "p": 0.6,
+   "x": 1,
+   "spread": 2.40555555556,
+   "survival": 1.44852813742,
+   "dSpread_dX": 0.581790123457,
+   "next025pct": 5.65369964908
+  },
+  {
+   "d": 7,
+   "p": 0.6,
+   "x": 2.6,
+   "spread": 3.05,
+   "survival": 1.71108119348,
+   "dSpread_dX": 0.278846153846,
+   "next025pct": 2.18077906452
+  },
+  {
+   "d": 7,
+   "p": 0.6,
+   "x": 10,
+   "spread": 3.90158730159,
+   "survival": 1.97506116831,
+   "dSpread_dX": 0.0474930713026,
+   "next025pct": 0.298398305541
+  },
+  {
+   "d": 7,
+   "p": 0.6,
+   "x": 100,
+   "spread": 4.42651072125,
+   "survival": 2.10474910696,
+   "dSpread_dX": 0.000716269773416,
+   "next025pct": 0.00403550767201
+  },
+  {
+   "d": 8,
+   "p": 0,
+   "x": 0,
+   "spread": 1,
+   "survival": 1,
+   "dSpread_dX": 1.00961538462,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 8,
+   "p": 0,
+   "x": 0.25,
+   "spread": 1.23026315789,
+   "survival": 1.20118841654,
+   "dSpread_dX": 0.84025854109,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 8,
+   "p": 0,
+   "x": 0.85,
+   "spread": 1.64673913043,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.5734089477,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 8,
+   "p": 0,
+   "x": 1,
+   "spread": 1.72916666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.52662037037,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 8,
+   "p": 0,
+   "x": 2.6,
+   "spread": 2.3125,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.252403846154,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 8,
+   "p": 0,
+   "x": 10,
+   "spread": 3.08333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0429894179894,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 8,
+   "p": 0,
+   "x": 100,
+   "spread": 3.55847953216,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.00064834763973,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 8,
+   "p": 0.12,
+   "x": 0,
+   "spread": 1.12,
+   "survival": 1,
+   "dSpread_dX": 1.13076923077,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 8,
+   "p": 0.12,
+   "x": 0.25,
+   "spread": 1.37789473684,
+   "survival": 1.20118841654,
+   "dSpread_dX": 0.94108956602,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 8,
+   "p": 0.12,
+   "x": 0.85,
+   "spread": 1.84434782609,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.642218021424,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 8,
+   "p": 0.12,
+   "x": 1,
+   "spread": 1.93666666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.589814814815,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 8,
+   "p": 0.12,
+   "x": 2.6,
+   "spread": 2.59,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.282692307692,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 8,
+   "p": 0.12,
+   "x": 10,
+   "spread": 3.45333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0481481481481,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 8,
+   "p": 0.12,
+   "x": 100,
+   "spread": 3.98549707602,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.000726149356497,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 8,
+   "p": 0.6,
+   "x": 0,
+   "spread": 1.6,
+   "survival": 1,
+   "dSpread_dX": 1.61538461538,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 8,
+   "p": 0.6,
+   "x": 0.25,
+   "spread": 1.96842105263,
+   "survival": 1.20118841654,
+   "dSpread_dX": 1.34441366574,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 8,
+   "p": 0.6,
+   "x": 0.85,
+   "spread": 2.6347826087,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.91745431632,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 8,
+   "p": 0.6,
+   "x": 1,
+   "spread": 2.76666666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.842592592593,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 8,
+   "p": 0.6,
+   "x": 2.6,
+   "spread": 3.7,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.403846153846,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 8,
+   "p": 0.6,
+   "x": 10,
+   "spread": 4.93333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0687830687831,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 8,
+   "p": 0.6,
+   "x": 100,
+   "spread": 5.69356725146,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.00103735622357,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 9,
+   "p": 0,
+   "x": 0,
+   "spread": 1,
+   "survival": 1,
+   "dSpread_dX": 1.00961538462,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 9,
+   "p": 0,
+   "x": 0.25,
+   "spread": 1.23026315789,
+   "survival": 1.20118841654,
+   "dSpread_dX": 0.84025854109,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 9,
+   "p": 0,
+   "x": 0.85,
+   "spread": 1.64673913043,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.5734089477,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 9,
+   "p": 0,
+   "x": 1,
+   "spread": 1.72916666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.52662037037,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 9,
+   "p": 0,
+   "x": 2.6,
+   "spread": 2.3125,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.252403846154,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 9,
+   "p": 0,
+   "x": 10,
+   "spread": 3.08333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0429894179894,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 9,
+   "p": 0,
+   "x": 100,
+   "spread": 3.55847953216,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.00064834763973,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 9,
+   "p": 0.12,
+   "x": 0,
+   "spread": 1.12,
+   "survival": 1,
+   "dSpread_dX": 1.13076923077,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 9,
+   "p": 0.12,
+   "x": 0.25,
+   "spread": 1.37789473684,
+   "survival": 1.20118841654,
+   "dSpread_dX": 0.94108956602,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 9,
+   "p": 0.12,
+   "x": 0.85,
+   "spread": 1.84434782609,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.642218021424,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 9,
+   "p": 0.12,
+   "x": 1,
+   "spread": 1.93666666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.589814814815,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 9,
+   "p": 0.12,
+   "x": 2.6,
+   "spread": 2.59,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.282692307692,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 9,
+   "p": 0.12,
+   "x": 10,
+   "spread": 3.45333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0481481481481,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 9,
+   "p": 0.12,
+   "x": 100,
+   "spread": 3.98549707602,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.000726149356497,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 9,
+   "p": 0.6,
+   "x": 0,
+   "spread": 1.6,
+   "survival": 1,
+   "dSpread_dX": 1.61538461538,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 9,
+   "p": 0.6,
+   "x": 0.25,
+   "spread": 1.96842105263,
+   "survival": 1.20118841654,
+   "dSpread_dX": 1.34441366574,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 9,
+   "p": 0.6,
+   "x": 0.85,
+   "spread": 2.6347826087,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.91745431632,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 9,
+   "p": 0.6,
+   "x": 1,
+   "spread": 2.76666666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.842592592593,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 9,
+   "p": 0.6,
+   "x": 2.6,
+   "spread": 3.7,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.403846153846,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 9,
+   "p": 0.6,
+   "x": 10,
+   "spread": 4.93333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0687830687831,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 9,
+   "p": 0.6,
+   "x": 100,
+   "spread": 5.69356725146,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.00103735622357,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 10,
+   "p": 0,
+   "x": 0,
+   "spread": 1,
+   "survival": 1,
+   "dSpread_dX": 1.00961538462,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 10,
+   "p": 0,
+   "x": 0.25,
+   "spread": 1.23026315789,
+   "survival": 1.20118841654,
+   "dSpread_dX": 0.84025854109,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 10,
+   "p": 0,
+   "x": 0.85,
+   "spread": 1.64673913043,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.5734089477,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 10,
+   "p": 0,
+   "x": 1,
+   "spread": 1.72916666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.52662037037,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 10,
+   "p": 0,
+   "x": 2.6,
+   "spread": 2.3125,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.252403846154,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 10,
+   "p": 0,
+   "x": 10,
+   "spread": 3.08333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0429894179894,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 10,
+   "p": 0,
+   "x": 100,
+   "spread": 3.55847953216,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.00064834763973,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 10,
+   "p": 0.12,
+   "x": 0,
+   "spread": 1.12,
+   "survival": 1,
+   "dSpread_dX": 1.13076923077,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 10,
+   "p": 0.12,
+   "x": 0.25,
+   "spread": 1.37789473684,
+   "survival": 1.20118841654,
+   "dSpread_dX": 0.94108956602,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 10,
+   "p": 0.12,
+   "x": 0.85,
+   "spread": 1.84434782609,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.642218021424,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 10,
+   "p": 0.12,
+   "x": 1,
+   "spread": 1.93666666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.589814814815,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 10,
+   "p": 0.12,
+   "x": 2.6,
+   "spread": 2.59,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.282692307692,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 10,
+   "p": 0.12,
+   "x": 10,
+   "spread": 3.45333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0481481481481,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 10,
+   "p": 0.12,
+   "x": 100,
+   "spread": 3.98549707602,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.000726149356497,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 10,
+   "p": 0.6,
+   "x": 0,
+   "spread": 1.6,
+   "survival": 1,
+   "dSpread_dX": 1.61538461538,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 10,
+   "p": 0.6,
+   "x": 0.25,
+   "spread": 1.96842105263,
+   "survival": 1.20118841654,
+   "dSpread_dX": 1.34441366574,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 10,
+   "p": 0.6,
+   "x": 0.85,
+   "spread": 2.6347826087,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.91745431632,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 10,
+   "p": 0.6,
+   "x": 1,
+   "spread": 2.76666666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.842592592593,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 10,
+   "p": 0.6,
+   "x": 2.6,
+   "spread": 3.7,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.403846153846,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 10,
+   "p": 0.6,
+   "x": 10,
+   "spread": 4.93333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0687830687831,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 10,
+   "p": 0.6,
+   "x": 100,
+   "spread": 5.69356725146,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.00103735622357,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 11,
+   "p": 0,
+   "x": 0,
+   "spread": 1,
+   "survival": 1,
+   "dSpread_dX": 1.00961538462,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 11,
+   "p": 0,
+   "x": 0.25,
+   "spread": 1.23026315789,
+   "survival": 1.20118841654,
+   "dSpread_dX": 0.84025854109,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 11,
+   "p": 0,
+   "x": 0.85,
+   "spread": 1.64673913043,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.5734089477,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 11,
+   "p": 0,
+   "x": 1,
+   "spread": 1.72916666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.52662037037,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 11,
+   "p": 0,
+   "x": 2.6,
+   "spread": 2.3125,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.252403846154,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 11,
+   "p": 0,
+   "x": 10,
+   "spread": 3.08333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0429894179894,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 11,
+   "p": 0,
+   "x": 100,
+   "spread": 3.55847953216,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.00064834763973,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 11,
+   "p": 0.12,
+   "x": 0,
+   "spread": 1.12,
+   "survival": 1,
+   "dSpread_dX": 1.13076923077,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 11,
+   "p": 0.12,
+   "x": 0.25,
+   "spread": 1.37789473684,
+   "survival": 1.20118841654,
+   "dSpread_dX": 0.94108956602,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 11,
+   "p": 0.12,
+   "x": 0.85,
+   "spread": 1.84434782609,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.642218021424,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 11,
+   "p": 0.12,
+   "x": 1,
+   "spread": 1.93666666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.589814814815,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 11,
+   "p": 0.12,
+   "x": 2.6,
+   "spread": 2.59,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.282692307692,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 11,
+   "p": 0.12,
+   "x": 10,
+   "spread": 3.45333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0481481481481,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 11,
+   "p": 0.12,
+   "x": 100,
+   "spread": 3.98549707602,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.000726149356497,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 11,
+   "p": 0.6,
+   "x": 0,
+   "spread": 1.6,
+   "survival": 1,
+   "dSpread_dX": 1.61538461538,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 11,
+   "p": 0.6,
+   "x": 0.25,
+   "spread": 1.96842105263,
+   "survival": 1.20118841654,
+   "dSpread_dX": 1.34441366574,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 11,
+   "p": 0.6,
+   "x": 0.85,
+   "spread": 2.6347826087,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.91745431632,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 11,
+   "p": 0.6,
+   "x": 1,
+   "spread": 2.76666666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.842592592593,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 11,
+   "p": 0.6,
+   "x": 2.6,
+   "spread": 3.7,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.403846153846,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 11,
+   "p": 0.6,
+   "x": 10,
+   "spread": 4.93333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0687830687831,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 11,
+   "p": 0.6,
+   "x": 100,
+   "spread": 5.69356725146,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.00103735622357,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 12,
+   "p": 0,
+   "x": 0,
+   "spread": 1,
+   "survival": 1,
+   "dSpread_dX": 1.00961538462,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 12,
+   "p": 0,
+   "x": 0.25,
+   "spread": 1.23026315789,
+   "survival": 1.20118841654,
+   "dSpread_dX": 0.84025854109,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 12,
+   "p": 0,
+   "x": 0.85,
+   "spread": 1.64673913043,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.5734089477,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 12,
+   "p": 0,
+   "x": 1,
+   "spread": 1.72916666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.52662037037,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 12,
+   "p": 0,
+   "x": 2.6,
+   "spread": 2.3125,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.252403846154,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 12,
+   "p": 0,
+   "x": 10,
+   "spread": 3.08333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0429894179894,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 12,
+   "p": 0,
+   "x": 100,
+   "spread": 3.55847953216,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.00064834763973,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 12,
+   "p": 0.12,
+   "x": 0,
+   "spread": 1.12,
+   "survival": 1,
+   "dSpread_dX": 1.13076923077,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 12,
+   "p": 0.12,
+   "x": 0.25,
+   "spread": 1.37789473684,
+   "survival": 1.20118841654,
+   "dSpread_dX": 0.94108956602,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 12,
+   "p": 0.12,
+   "x": 0.85,
+   "spread": 1.84434782609,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.642218021424,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 12,
+   "p": 0.12,
+   "x": 1,
+   "spread": 1.93666666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.589814814815,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 12,
+   "p": 0.12,
+   "x": 2.6,
+   "spread": 2.59,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.282692307692,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 12,
+   "p": 0.12,
+   "x": 10,
+   "spread": 3.45333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0481481481481,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 12,
+   "p": 0.12,
+   "x": 100,
+   "spread": 3.98549707602,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.000726149356497,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 12,
+   "p": 0.6,
+   "x": 0,
+   "spread": 1.6,
+   "survival": 1,
+   "dSpread_dX": 1.61538461538,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 12,
+   "p": 0.6,
+   "x": 0.25,
+   "spread": 1.96842105263,
+   "survival": 1.20118841654,
+   "dSpread_dX": 1.34441366574,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 12,
+   "p": 0.6,
+   "x": 0.85,
+   "spread": 2.6347826087,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.91745431632,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 12,
+   "p": 0.6,
+   "x": 1,
+   "spread": 2.76666666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.842592592593,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 12,
+   "p": 0.6,
+   "x": 2.6,
+   "spread": 3.7,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.403846153846,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 12,
+   "p": 0.6,
+   "x": 10,
+   "spread": 4.93333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0687830687831,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 12,
+   "p": 0.6,
+   "x": 100,
+   "spread": 5.69356725146,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.00103735622357,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 13,
+   "p": 0,
+   "x": 0,
+   "spread": 1,
+   "survival": 1,
+   "dSpread_dX": 1.00961538462,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 13,
+   "p": 0,
+   "x": 0.25,
+   "spread": 1.23026315789,
+   "survival": 1.20118841654,
+   "dSpread_dX": 0.84025854109,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 13,
+   "p": 0,
+   "x": 0.85,
+   "spread": 1.64673913043,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.5734089477,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 13,
+   "p": 0,
+   "x": 1,
+   "spread": 1.72916666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.52662037037,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 13,
+   "p": 0,
+   "x": 2.6,
+   "spread": 2.3125,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.252403846154,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 13,
+   "p": 0,
+   "x": 10,
+   "spread": 3.08333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0429894179894,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 13,
+   "p": 0,
+   "x": 100,
+   "spread": 3.55847953216,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.00064834763973,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 13,
+   "p": 0.12,
+   "x": 0,
+   "spread": 1.12,
+   "survival": 1,
+   "dSpread_dX": 1.13076923077,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 13,
+   "p": 0.12,
+   "x": 0.25,
+   "spread": 1.37789473684,
+   "survival": 1.20118841654,
+   "dSpread_dX": 0.94108956602,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 13,
+   "p": 0.12,
+   "x": 0.85,
+   "spread": 1.84434782609,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.642218021424,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 13,
+   "p": 0.12,
+   "x": 1,
+   "spread": 1.93666666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.589814814815,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 13,
+   "p": 0.12,
+   "x": 2.6,
+   "spread": 2.59,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.282692307692,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 13,
+   "p": 0.12,
+   "x": 10,
+   "spread": 3.45333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0481481481481,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 13,
+   "p": 0.12,
+   "x": 100,
+   "spread": 3.98549707602,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.000726149356497,
+   "next025pct": 0.00454387667179
+  },
+  {
+   "d": 13,
+   "p": 0.6,
+   "x": 0,
+   "spread": 1.6,
+   "survival": 1,
+   "dSpread_dX": 1.61538461538,
+   "next025pct": 23.0263157895
+  },
+  {
+   "d": 13,
+   "p": 0.6,
+   "x": 0.25,
+   "spread": 1.96842105263,
+   "survival": 1.20118841654,
+   "dSpread_dX": 1.34441366574,
+   "next025pct": 15.6977747111
+  },
+  {
+   "d": 13,
+   "p": 0.6,
+   "x": 0.85,
+   "spread": 2.6347826087,
+   "survival": 1.50939194825,
+   "dSpread_dX": 0.91745431632,
+   "next025pct": 8.11702791901
+  },
+  {
+   "d": 13,
+   "p": 0.6,
+   "x": 1,
+   "spread": 2.76666666667,
+   "survival": 1.5633275663,
+   "dSpread_dX": 0.842592592593,
+   "next025pct": 7.11938663746
+  },
+  {
+   "d": 13,
+   "p": 0.6,
+   "x": 2.6,
+   "spread": 3.7,
+   "survival": 1.89308028804,
+   "dSpread_dX": 0.403846153846,
+   "next025pct": 2.60352095214
+  },
+  {
+   "d": 13,
+   "p": 0.6,
+   "x": 10,
+   "spread": 4.93333333333,
+   "survival": 2.22462514414,
+   "dSpread_dX": 0.0687830687831,
+   "next025pct": 0.341781470186
+  },
+  {
+   "d": 13,
+   "p": 0.6,
+   "x": 100,
+   "spread": 5.69356725146,
+   "survival": 2.38750632094,
+   "dSpread_dX": 0.00103735622357,
+   "next025pct": 0.00454387667179
+  }
+ ],
+ "probes": [
+  {
+   "name": "leyline-0",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 127772758.174,
+   "crit": 1.26830127207,
+   "swordCount": 2,
+   "sourceMods": 30,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.34375,
+   "rawMore": 25708.2739501,
+   "bridgeMore": 148.487192424,
+   "P": 1,
+   "X": 4.4408920985e-16,
+   "B": 1,
+   "spread": 1,
+   "baseDps": 15110896603900,
+   "targetDps": 15110896603900,
+   "deliveredFactor": 1,
+   "targetEhp": 480,
+   "pacing": 2.18031475549,
+   "frozenAttack": 15381107736800,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 1.16125,
+    "otherBridges": 1.07748610593,
+    "additive": 1.67357954545,
+    "tempo": 1.38750178351,
+    "form": 1.08,
+    "triggers": 1.02801963443
+   },
+   "seal": {
+    "base": 1,
+    "mastery": 0,
+    "secondary": 0
+   }
+  },
+  {
+   "name": "leyline-1",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 130731706.258,
+   "crit": 1.26830127207,
+   "swordCount": 2,
+   "sourceMods": 30,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.34375,
+   "rawMore": 25708.2739501,
+   "bridgeMore": 151.925843196,
+   "P": 1,
+   "X": 0.0231578947368,
+   "B": 1.0231741573,
+   "spread": 1.0231741573,
+   "baseDps": 15110896603900,
+   "targetDps": 15461078898800,
+   "deliveredFactor": 1.0231741573,
+   "targetEhp": 480,
+   "pacing": 2.18031475549,
+   "frozenAttack": 15737551947000,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.02315789474,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 1.16125,
+    "otherBridges": 1.07748610593,
+    "additive": 1.67357954545,
+    "tempo": 1.38750178351,
+    "form": 1.08,
+    "triggers": 1.02801963443
+   },
+   "seal": {
+    "base": 1,
+    "mastery": 0,
+    "secondary": 0
+   }
+  },
+  {
+   "name": "leyline-40",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 164819948.876,
+   "crit": 1.26830127207,
+   "swordCount": 2,
+   "sourceMods": 30,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.34375,
+   "rawMore": 25708.2739501,
+   "bridgeMore": 191.540448949,
+   "P": 1,
+   "X": 0.289945926122,
+   "B": 1.26336411667,
+   "spread": 1.26336411667,
+   "baseDps": 15110896603900,
+   "targetDps": 19090564540200,
+   "deliveredFactor": 1.26336411667,
+   "targetEhp": 480,
+   "pacing": 2.18031475549,
+   "frozenAttack": 19431939589400,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.28994592612,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 1.16125,
+    "otherBridges": 1.07748610593,
+    "additive": 1.67357954545,
+    "tempo": 1.38750178351,
+    "form": 1.08,
+    "triggers": 1.02801963443
+   },
+   "seal": {
+    "base": 1,
+    "mastery": 0,
+    "secondary": 0
+   }
+  },
+  {
+   "name": "leyline-41",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 165049763.979,
+   "crit": 1.26830127207,
+   "swordCount": 2,
+   "sourceMods": 30,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.34375,
+   "rawMore": 25708.2739501,
+   "bridgeMore": 191.807521523,
+   "P": 1,
+   "X": 0.291744549755,
+   "B": 1.26483302032,
+   "spread": 1.26483302032,
+   "baseDps": 15110896603900,
+   "targetDps": 19112760991300,
+   "deliveredFactor": 1.26483302032,
+   "targetEhp": 480,
+   "pacing": 2.18031475549,
+   "frozenAttack": 19454532954600,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.29174454976,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 1.16125,
+    "otherBridges": 1.07748610593,
+    "additive": 1.67357954545,
+    "tempo": 1.38750178351,
+    "form": 1.08,
+    "triggers": 1.02801963443
+   },
+   "seal": {
+    "base": 1,
+    "mastery": 0,
+    "secondary": 0
+   }
+  },
+  {
+   "name": "leyline-80",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 170369831.971,
+   "crit": 1.26830127207,
+   "swordCount": 2,
+   "sourceMods": 30,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.34375,
+   "rawMore": 25708.2739501,
+   "bridgeMore": 197.990075386,
+   "P": 1,
+   "X": 0.333381500135,
+   "B": 1.29833365957,
+   "spread": 1.29833365957,
+   "baseDps": 15110896603900,
+   "targetDps": 19618985687200,
+   "deliveredFactor": 1.29833365957,
+   "targetEhp": 480,
+   "pacing": 2.18031475549,
+   "frozenAttack": 19969809896200,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.33338150014,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 1.16125,
+    "otherBridges": 1.07748610593,
+    "additive": 1.67357954545,
+    "tempo": 1.38750178351,
+    "form": 1.08,
+    "triggers": 1.02801963443
+   },
+   "seal": {
+    "base": 1,
+    "mastery": 0,
+    "secondary": 0
+   }
+  },
+  {
+   "name": "leyline-81",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 170453757.096,
+   "crit": 1.26830127207,
+   "swordCount": 2,
+   "sourceMods": 30,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.34375,
+   "rawMore": 25708.2739501,
+   "bridgeMore": 198.087606396,
+   "P": 1,
+   "X": 0.334038331266,
+   "B": 1.29885452083,
+   "spread": 1.29885452083,
+   "baseDps": 15110896603900,
+   "targetDps": 19626856367700,
+   "deliveredFactor": 1.29885452083,
+   "targetEhp": 480,
+   "pacing": 2.18031475549,
+   "frozenAttack": 19977821319200,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.33403833127,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 1.16125,
+    "otherBridges": 1.07748610593,
+    "additive": 1.67357954545,
+    "tempo": 1.38750178351,
+    "form": 1.08,
+    "triggers": 1.02801963443
+   },
+   "seal": {
+    "base": 1,
+    "mastery": 0,
+    "secondary": 0
+   }
+  },
+  {
+   "name": "leyline-200",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 175391533.175,
+   "crit": 1.26830127207,
+   "swordCount": 2,
+   "sourceMods": 30,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.34375,
+   "rawMore": 25708.2739501,
+   "bridgeMore": 203.825891437,
+   "P": 1,
+   "X": 0.372683314361,
+   "B": 1.32909449031,
+   "spread": 1.32909449031,
+   "baseDps": 15110896603900,
+   "targetDps": 20083809419900,
+   "deliveredFactor": 1.32909449031,
+   "targetEhp": 480,
+   "pacing": 2.18031475549,
+   "frozenAttack": 20442945547800,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.37268331436,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 1.16125,
+    "otherBridges": 1.07748610593,
+    "additive": 1.67357954545,
+    "tempo": 1.38750178351,
+    "form": 1.08,
+    "triggers": 1.02801963443
+   },
+   "seal": {
+    "base": 1,
+    "mastery": 0,
+    "secondary": 0
+   }
+  },
+  {
+   "name": "daoSword-0",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 127772758.174,
+   "crit": 1.26830127207,
+   "swordCount": 2,
+   "sourceMods": 30,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.34375,
+   "rawMore": 25708.2739501,
+   "bridgeMore": 148.487192424,
+   "P": 1,
+   "X": 4.4408920985e-16,
+   "B": 1,
+   "spread": 1,
+   "baseDps": 15110896603900,
+   "targetDps": 15110896603900,
+   "deliveredFactor": 1,
+   "targetEhp": 480,
+   "pacing": 2.18031475549,
+   "frozenAttack": 15381107736800,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 1.16125,
+    "otherBridges": 1.07748610593,
+    "additive": 1.67357954545,
+    "tempo": 1.38750178351,
+    "form": 1.08,
+    "triggers": 1.02801963443
+   },
+   "seal": {
+    "base": 1,
+    "mastery": 0,
+    "secondary": 0
+   }
+  },
+  {
+   "name": "daoSword-1",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 145725279.506,
+   "crit": 1.26830127207,
+   "swordCount": 2,
+   "sourceMods": 32,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.34375,
+   "rawMore": 29307.4323031,
+   "bridgeMore": 148.552775903,
+   "P": 1,
+   "X": 0.140232150414,
+   "B": 1.13433511273,
+   "spread": 1.13433511273,
+   "baseDps": 15110896603900,
+   "targetDps": 17140820602700,
+   "deliveredFactor": 1.13433511273,
+   "targetEhp": 480,
+   "pacing": 2.18031475549,
+   "frozenAttack": 17442909202200,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 1.323825,
+    "otherBridges": 1.07796200749,
+    "additive": 1.67357954545,
+    "tempo": 1.38785348479,
+    "form": 1.08,
+    "triggers": 1.02801963333
+   },
+   "seal": {
+    "base": 1,
+    "mastery": 0,
+    "secondary": 0
+   }
+  },
+  {
+   "name": "daoSword-4",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 172666680.337,
+   "crit": 1.26830127207,
+   "swordCount": 2,
+   "sourceMods": 32,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.34375,
+   "rawMore": 34706.1698326,
+   "bridgeMore": 148.636509093,
+   "P": 1,
+   "X": 0.350795940814,
+   "B": 1.31206473206,
+   "spread": 1.31206473206,
+   "baseDps": 15110896603900,
+   "targetDps": 19826474503800,
+   "deliveredFactor": 1.31206473206,
+   "targetEhp": 480,
+   "pacing": 2.18031475549,
+   "frozenAttack": 20169369222800,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 1.5676875,
+    "otherBridges": 1.07856961106,
+    "additive": 1.67357954545,
+    "tempo": 1.38830251663,
+    "form": 1.08,
+    "triggers": 1.02801963192
+   },
+   "seal": {
+    "base": 1,
+    "mastery": 0,
+    "secondary": 0
+   }
+  },
+  {
+   "name": "focus-qi",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 103683268.655,
+   "crit": 1.26830127207,
+   "swordCount": 2,
+   "sourceMods": 30,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.09166666667,
+   "rawMore": 25708.2739501,
+   "bridgeMore": 148.31594172,
+   "P": 1,
+   "X": 2.22044604925e-16,
+   "B": 1,
+   "spread": 1,
+   "baseDps": 15110896603900,
+   "targetDps": 15110896603900,
+   "deliveredFactor": 1,
+   "targetEhp": 480,
+   "pacing": 2.18031475549,
+   "frozenAttack": 15391294927400,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 1.16125,
+    "otherBridges": 1.07624343811,
+    "additive": 1.35962121212,
+    "tempo": 1.38658342582,
+    "form": 1.08,
+    "triggers": 1.02801963294
+   },
+   "seal": {
+    "base": 1,
+    "mastery": 0,
+    "secondary": 0
+   }
+  },
+  {
+   "name": "grade-0",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 127772758.174,
+   "crit": 1.26830127207,
+   "swordCount": 2,
+   "sourceMods": 30,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.34375,
+   "rawMore": 25708.2739501,
+   "bridgeMore": 148.487192424,
+   "P": 1,
+   "X": 4.4408920985e-16,
+   "B": 1,
+   "spread": 1,
+   "baseDps": 15110896603900,
+   "targetDps": 15110896603900,
+   "deliveredFactor": 1,
+   "targetEhp": 480,
+   "pacing": 2.18031475549,
+   "frozenAttack": 15381107736800,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 1.16125,
+    "otherBridges": 1.07748610593,
+    "additive": 1.67357954545,
+    "tempo": 1.38750178351,
+    "form": 1.08,
+    "triggers": 1.02801963443
+   },
+   "seal": {
+    "base": 1,
+    "mastery": 0,
+    "secondary": 0
+   }
+  },
+  {
+   "name": "grade-0.12",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 127772758.174,
+   "crit": 1.26830127207,
+   "swordCount": 2,
+   "sourceMods": 30,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.34375,
+   "rawMore": 25708.2739501,
+   "bridgeMore": 148.487192424,
+   "P": 1,
+   "X": 0.12,
+   "B": 1.11580882353,
+   "spread": 1.11580882353,
+   "baseDps": 15110896603900,
+   "targetDps": 16860871762100,
+   "deliveredFactor": 1.11580882353,
+   "targetEhp": 480,
+   "pacing": 2.18031475549,
+   "frozenAttack": 17162375728400,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 1.16125,
+    "otherBridges": 1.07748610593,
+    "additive": 1.67357954545,
+    "tempo": 1.38750178351,
+    "form": 1.08,
+    "triggers": 1.02801963443
+   },
+   "seal": {
+    "base": 1,
+    "mastery": 0,
+    "secondary": 0
+   }
+  },
+  {
+   "name": "grade-0.25",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 127772758.174,
+   "crit": 1.26830127207,
+   "swordCount": 2,
+   "sourceMods": 30,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.34375,
+   "rawMore": 25708.2739501,
+   "bridgeMore": 148.487192424,
+   "P": 1,
+   "X": 0.25,
+   "B": 1.23026315789,
+   "spread": 1.23026315789,
+   "baseDps": 15110896603900,
+   "targetDps": 18590379374500,
+   "deliveredFactor": 1.23026315789,
+   "targetEhp": 480,
+   "pacing": 2.18031475549,
+   "frozenAttack": 18922810176200,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 1.16125,
+    "otherBridges": 1.07748610593,
+    "additive": 1.67357954545,
+    "tempo": 1.38750178351,
+    "form": 1.08,
+    "triggers": 1.02801963443
+   },
+   "seal": {
+    "base": 1,
+    "mastery": 0,
+    "secondary": 0
+   }
+  },
+  {
+   "name": "box-only-peak599",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 127772758.174,
+   "crit": 1.26830127207,
+   "swordCount": 2,
+   "sourceMods": 30,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.34375,
+   "rawMore": 25708.2739501,
+   "bridgeMore": 148.487192424,
+   "P": 1,
+   "X": 4.4408920985e-16,
+   "B": 1,
+   "spread": 1,
+   "baseDps": 15110896603900,
+   "targetDps": 15110896603900,
+   "deliveredFactor": 1,
+   "targetEhp": 480,
+   "pacing": 2.18031475549,
+   "frozenAttack": 15381107736800,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 1.16125,
+    "otherBridges": 1.07748610593,
+    "additive": 1.67357954545,
+    "tempo": 1.38750178351,
+    "form": 1.08,
+    "triggers": 1.02801963443
+   },
+   "seal": {
+    "base": 1,
+    "mastery": 0,
+    "secondary": 0
+   }
+  },
+  {
+   "name": "rich-nine-peak599",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 33166908927.1,
+   "crit": 1.67515090374,
+   "swordCount": 2,
+   "sourceMods": 262,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.84418604651,
+   "rawMore": 719706.769722,
+   "bridgeMore": 1003.19833125,
+   "P": 1.598,
+   "X": 33.191281669,
+   "B": 3.43431110366,
+   "spread": 5.48802914365,
+   "baseDps": 53318292093700,
+   "targetDps": 292612340900000,
+   "deliveredFactor": 5.48802914365,
+   "targetEhp": 1150.07694616,
+   "pacing": 2.18031475549,
+   "frozenAttack": 16279640974700,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.72381548103,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 28.0253087862,
+    "otherBridges": 1.78748130175,
+    "additive": 2.29684989429,
+    "tempo": 2.43351944231,
+    "form": 1.188,
+    "triggers": 10.7237167688
+   },
+   "seal": {
+    "base": 1.1,
+    "mastery": 0.598,
+    "secondary": 0.056254081329771444
+   }
+  },
+  {
+   "name": "box-only-peak600",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": true,
+   "panel": 127772758.174,
+   "crit": 1.26830147907,
+   "swordCount": 2,
+   "sourceMods": 30,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.34375,
+   "rawMore": 25708.2739501,
+   "bridgeMore": 148.487192424,
+   "P": 1,
+   "X": 0,
+   "B": 1,
+   "spread": 1,
+   "baseDps": 15110896603900,
+   "targetDps": 60443586415600,
+   "deliveredFactor": 4,
+   "targetEhp": 480,
+   "pacing": 2.18031475549,
+   "frozenAttack": 61524426025900,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 1.16125,
+    "otherBridges": 1.07748610593,
+    "additive": 1.67357954545,
+    "tempo": 1.38750200997,
+    "form": 1.08,
+    "triggers": 1.02801954887
+   },
+   "seal": {
+    "base": 1,
+    "mastery": 0,
+    "secondary": 0
+   }
+  },
+  {
+   "name": "rich-nine-peak600",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": true,
+   "panel": 33166908927.1,
+   "crit": 1.67515096997,
+   "swordCount": 2,
+   "sourceMods": 262,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.84418604651,
+   "rawMore": 719706.769722,
+   "bridgeMore": 1003.19833125,
+   "P": 1.598,
+   "X": 33.191281817,
+   "B": 3.43431110445,
+   "spread": 5.48802914491,
+   "baseDps": 53318292093700,
+   "targetDps": 21862613790800000,
+   "deliveredFactor": 410.039649289,
+   "targetEhp": 1150.07694616,
+   "pacing": 2.18031475549,
+   "frozenAttack": 1216337978590000,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.72381548103,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 28.0253087862,
+    "otherBridges": 1.78748130175,
+    "additive": 2.29684989429,
+    "tempo": 2.43351953853,
+    "form": 1.188,
+    "triggers": 10.7237163461
+   },
+   "seal": {
+    "base": 1.1,
+    "mastery": 0.598,
+    "secondary": 0.056254081329771444
+   }
+  },
+  {
+   "name": "rich-grade0",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 33166908927.1,
+   "crit": 1.67515090374,
+   "swordCount": 2,
+   "sourceMods": 262,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.84418604651,
+   "rawMore": 719706.769722,
+   "bridgeMore": 1003.19833125,
+   "P": 1.598,
+   "X": 32.941281669,
+   "B": 3.43296978388,
+   "spread": 5.48588571464,
+   "baseDps": 53318292093700,
+   "targetDps": 292498056926000,
+   "deliveredFactor": 5.48588571464,
+   "targetEhp": 1150.07694616,
+   "pacing": 2.18031475549,
+   "frozenAttack": 16273282725900,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.72381548103,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 28.0253087862,
+    "otherBridges": 1.78748130175,
+    "additive": 2.29684989429,
+    "tempo": 2.43351944231,
+    "form": 1.188,
+    "triggers": 10.7237167688
+   },
+   "seal": {
+    "base": 1.1,
+    "mastery": 0.598,
+    "secondary": 0.056254081329771444
+   }
+  },
+  {
+   "name": "rich-old-lv180",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": true,
+   "panel": 24058799883.3,
+   "crit": 1.67515096997,
+   "swordCount": 2,
+   "sourceMods": 262,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.84418604651,
+   "rawMore": 703098.151959,
+   "bridgeMore": 744.895574266,
+   "P": 1.598,
+   "X": 32.6346408475,
+   "B": 3.43129857902,
+   "spread": 5.48321512927,
+   "baseDps": 39590549102200,
+   "targetDps": 15859719975400000,
+   "deliveredFactor": 400.593584454,
+   "targetEhp": 1150.07694616,
+   "pacing": 2.18031475549,
+   "frozenAttack": 882369759536000,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.72381548103,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 27.3785708911,
+    "otherBridges": 1.78745371422,
+    "additive": 2.29684989429,
+    "tempo": 2.43349734193,
+    "form": 1.188,
+    "triggers": 10.7237421501
+   },
+   "seal": {
+    "base": 1.1,
+    "mastery": 0.598,
+    "secondary": 0.056254081329771444
+   }
+  },
+  {
+   "name": "rich-front-lv180",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 24058799883.3,
+   "crit": 1.67515090374,
+   "swordCount": 2,
+   "sourceMods": 262,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.84418604651,
+   "rawMore": 703098.151959,
+   "bridgeMore": 744.895574266,
+   "P": 1.598,
+   "X": 32.6346406994,
+   "B": 3.4312985782,
+   "spread": 5.48321512797,
+   "baseDps": 39590549102200,
+   "targetDps": 217083497762000,
+   "deliveredFactor": 5.48321512797,
+   "targetEhp": 1150.07694616,
+   "pacing": 2.18031475549,
+   "frozenAttack": 12077635295000,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.72381548103,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 27.3785708911,
+    "otherBridges": 1.78745371422,
+    "additive": 2.29684989429,
+    "tempo": 2.43349724571,
+    "form": 1.188,
+    "triggers": 10.7237425728
+   },
+   "seal": {
+    "base": 1.1,
+    "mastery": 0.598,
+    "secondary": 0.056254081329771444
+   }
+  },
+  {
+   "name": "rich-old-lv190",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": true,
+   "panel": 27920057665.9,
+   "crit": 1.67515096997,
+   "swordCount": 2,
+   "sourceMods": 262,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.84418604651,
+   "rawMore": 703098.151959,
+   "bridgeMore": 864.445753298,
+   "P": 1.598,
+   "X": 32.6344965465,
+   "B": 3.43129778572,
+   "spread": 5.48321386159,
+   "baseDps": 45944536690100,
+   "targetDps": 18404759953800000,
+   "deliveredFactor": 400.586474034,
+   "targetEhp": 1150.07694616,
+   "pacing": 2.18031475549,
+   "frozenAttack": 1023963804620000,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.72381548103,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 27.3785708911,
+    "otherBridges": 1.78745371422,
+    "additive": 2.29684989429,
+    "tempo": 2.43349734193,
+    "form": 1.188,
+    "triggers": 10.7237582681
+   },
+   "seal": {
+    "base": 1.1,
+    "mastery": 0.598,
+    "secondary": 0.056254081329771444
+   }
+  },
+  {
+   "name": "rich-front-lv190",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 27920057665.9,
+   "crit": 1.67515090374,
+   "swordCount": 2,
+   "sourceMods": 262,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.84418604651,
+   "rawMore": 703098.151959,
+   "bridgeMore": 864.445753298,
+   "P": 1.598,
+   "X": 32.6344963984,
+   "B": 3.43129778491,
+   "spread": 5.48321386028,
+   "baseDps": 45944536690100,
+   "targetDps": 251923720384000,
+   "deliveredFactor": 5.48321386028,
+   "targetEhp": 1150.07694616,
+   "pacing": 2.18031475549,
+   "frozenAttack": 14015981293800,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.72381548103,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 27.3785708911,
+    "otherBridges": 1.78745371422,
+    "additive": 2.29684989429,
+    "tempo": 2.43349724571,
+    "form": 1.188,
+    "triggers": 10.7237586907
+   },
+   "seal": {
+    "base": 1.1,
+    "mastery": 0.598,
+    "secondary": 0.056254081329771444
+   }
+  },
+  {
+   "name": "rich-old-lv199",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": true,
+   "panel": 29145140736.3,
+   "crit": 1.67515096997,
+   "swordCount": 2,
+   "sourceMods": 262,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.84418604651,
+   "rawMore": 703098.151959,
+   "bridgeMore": 902.376113985,
+   "P": 1.598,
+   "X": 32.6343666804,
+   "B": 3.43129707178,
+   "spread": 5.4832127207,
+   "baseDps": 47960502228300,
+   "targetDps": 19212021574500000,
+   "deliveredFactor": 400.580074892,
+   "targetEhp": 1150.07694616,
+   "pacing": 2.18031475549,
+   "frozenAttack": 1068875016250000,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.72381548103,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 27.3785708911,
+    "otherBridges": 1.78745371422,
+    "additive": 2.29684989429,
+    "tempo": 2.43349734193,
+    "form": 1.188,
+    "triggers": 10.7237727743
+   },
+   "seal": {
+    "base": 1.1,
+    "mastery": 0.598,
+    "secondary": 0.056254081329771444
+   }
+  },
+  {
+   "name": "rich-front-lv199",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 29145140736.3,
+   "crit": 1.67515090374,
+   "swordCount": 2,
+   "sourceMods": 262,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.84418604651,
+   "rawMore": 703098.151959,
+   "bridgeMore": 902.376113985,
+   "P": 1.598,
+   "X": 32.6343665323,
+   "B": 3.43129707097,
+   "spread": 5.4832127194,
+   "baseDps": 47960502228300,
+   "targetDps": 262977635847000,
+   "deliveredFactor": 5.4832127194,
+   "targetEhp": 1150.07694616,
+   "pacing": 2.18031475549,
+   "frozenAttack": 14630955089000,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.72381548103,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 27.3785708911,
+    "otherBridges": 1.78745371422,
+    "additive": 2.29684989429,
+    "tempo": 2.43349724571,
+    "form": 1.188,
+    "triggers": 10.7237731969
+   },
+   "seal": {
+    "base": 1.1,
+    "mastery": 0.598,
+    "secondary": 0.056254081329771444
+   }
+  },
+  {
+   "name": "rich-old-lv200",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": true,
+   "panel": 33166908927.1,
+   "crit": 1.67515096997,
+   "swordCount": 2,
+   "sourceMods": 262,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.84418604651,
+   "rawMore": 719706.769722,
+   "bridgeMore": 1003.19833125,
+   "P": 1.598,
+   "X": 33.191281817,
+   "B": 3.43431110445,
+   "spread": 5.48802914491,
+   "baseDps": 53318292093700,
+   "targetDps": 21862613790800000,
+   "deliveredFactor": 410.039649289,
+   "targetEhp": 1150.07694616,
+   "pacing": 2.18031475549,
+   "frozenAttack": 1216337978590000,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.72381548103,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 28.0253087862,
+    "otherBridges": 1.78748130175,
+    "additive": 2.29684989429,
+    "tempo": 2.43351953853,
+    "form": 1.188,
+    "triggers": 10.7237163461
+   },
+   "seal": {
+    "base": 1.1,
+    "mastery": 0.598,
+    "secondary": 0.056254081329771444
+   }
+  },
+  {
+   "name": "rich-front-lv200",
+   "realm": 10,
+   "stage": 600,
+   "gate": 12,
+   "old": false,
+   "panel": 33166908927.1,
+   "crit": 1.67515090374,
+   "swordCount": 2,
+   "sourceMods": 262,
+   "rawFlat": 24.9090909091,
+   "rawAddFactor": 1.84418604651,
+   "rawMore": 719706.769722,
+   "bridgeMore": 1003.19833125,
+   "P": 1.598,
+   "X": 33.191281669,
+   "B": 3.43431110366,
+   "spread": 5.48802914365,
+   "baseDps": 53318292093700,
+   "targetDps": 292612340900000,
+   "deliveredFactor": 5.48802914365,
+   "targetEhp": 1150.07694616,
+   "pacing": 2.18031475549,
+   "frozenAttack": 16279640974700,
+   "channels": {
+    "edge": 1,
+    "star": 1,
+    "constellation": 1,
+    "sinks": 1.72381548103,
+    "swordDao": 1,
+    "cave": 1,
+    "optionalMore": 28.0253087862,
+    "otherBridges": 1.78748130175,
+    "additive": 2.29684989429,
+    "tempo": 2.43351944231,
+    "form": 1.188,
+    "triggers": 10.7237167688
+   },
+   "seal": {
+    "base": 1.1,
+    "mastery": 0.598,
+    "secondary": 0.056254081329771444
+   }
+  }
+ ],
+ "pairs": [
+  {
+   "left": "leyline-0",
+   "right": "leyline-1",
+   "panelPct": 2.31578947366,
+   "targetPct": 2.31741573038,
+   "deltaX": 0.0231578947368,
+   "changedChannels": [
+    "sinks"
+   ]
+  },
+  {
+   "left": "leyline-40",
+   "right": "leyline-41",
+   "panelPct": 0.139434033664,
+   "targetPct": 0.116269223224,
+   "deltaX": 0.001798623633,
+   "changedChannels": [
+    "sinks"
+   ]
+  },
+  {
+   "left": "leyline-80",
+   "right": "leyline-81",
+   "panelPct": 0.0492605551283,
+   "targetPct": 0.0401176728781,
+   "deltaX": 0.000656831131,
+   "changedChannels": [
+    "sinks"
+   ]
+  },
+  {
+   "left": "daoSword-0",
+   "right": "daoSword-1",
+   "panelPct": 14.0503512553,
+   "targetPct": 13.4335112734,
+   "deltaX": 0.140232150414,
+   "changedChannels": [
+    "optionalMore",
+    "otherBridges",
+    "tempo",
+    "triggers"
+   ]
+  },
+  {
+   "left": "daoSword-1",
+   "right": "daoSword-4",
+   "panelPct": 18.4878017886,
+   "targetPct": 15.6681757738,
+   "deltaX": 0.2105637904,
+   "changedChannels": [
+    "optionalMore",
+    "otherBridges",
+    "tempo",
+    "triggers"
+   ]
+  },
+  {
+   "left": "leyline-0",
+   "right": "focus-qi",
+   "panelPct": -18.853384605,
+   "targetPct": 0,
+   "deltaX": -2.22044604925e-16,
+   "changedChannels": [
+    "otherBridges",
+    "additive",
+    "tempo",
+    "triggers"
+   ]
+  },
+  {
+   "left": "grade-0",
+   "right": "grade-0.25",
+   "panelPct": 0,
+   "targetPct": 23.0263157892,
+   "deltaX": 0.25,
+   "changedChannels": []
+  },
+  {
+   "left": "rich-grade0",
+   "right": "rich-nine-peak599",
+   "panelPct": 0,
+   "targetPct": 0.0390717036554,
+   "deltaX": 0.25,
+   "changedChannels": []
+  },
+  {
+   "left": "box-only-peak599",
+   "right": "box-only-peak600",
+   "panelPct": 0,
+   "targetPct": 300,
+   "deltaX": -4.4408920985e-16,
+   "changedChannels": [
+    "tempo",
+    "triggers"
+   ]
+  },
+  {
+   "left": "rich-nine-peak599",
+   "right": "rich-nine-peak600",
+   "panelPct": 0,
+   "targetPct": 7371.52827648,
+   "deltaX": 1.47999998035e-7,
+   "changedChannels": [
+    "tempo",
+    "triggers"
+   ]
+  },
+  {
+   "left": "rich-front-lv199",
+   "right": "rich-front-lv200",
+   "panelPct": 13.79910369,
+   "targetPct": 11.2689069386,
+   "deltaX": 0.5569151367,
+   "changedChannels": [
+    "optionalMore",
+    "otherBridges",
+    "tempo",
+    "triggers"
+   ]
+  },
+  {
+   "left": "rich-old-lv199",
+   "right": "rich-old-lv200",
+   "panelPct": 13.79910369,
+   "targetPct": 13.7965294595,
+   "deltaX": 0.5569151366,
+   "changedChannels": [
+    "optionalMore",
+    "otherBridges",
+    "tempo",
+    "triggers"
+   ]
+  }
+ ],
+ "live": [
+  {
+   "name": "simple-sword",
+   "stage": 600,
+   "seed": 3722827320,
+   "outcome": "timeout",
+   "won": false,
+   "ticks": 7200,
+   "seconds": 60,
+   "enemyHpLeftFraction": 0.873683923478,
+   "hp": 4.6132
+  },
+  {
+   "name": "simple-qi",
+   "stage": 600,
+   "seed": 3722827320,
+   "outcome": "timeout",
+   "won": false,
+   "ticks": 7200,
+   "seconds": 60,
+   "enemyHpLeftFraction": 0.873683923295,
+   "hp": 4.6132
+  },
+  {
+   "name": "late-front",
+   "stage": 600,
+   "seed": 3722827320,
+   "outcome": "won",
+   "won": true,
+   "ticks": 600,
+   "seconds": 5,
+   "enemyHpLeftFraction": 0,
+   "hp": 189.503660667
+  },
+  {
+   "name": "late-old",
+   "stage": 600,
+   "seed": 3722827320,
+   "outcome": "won",
+   "won": true,
+   "ticks": 13,
+   "seconds": 0.10833333333333334,
+   "enemyHpLeftFraction": 0,
+   "hp": 189.503660667
+  }
+ ]
+}

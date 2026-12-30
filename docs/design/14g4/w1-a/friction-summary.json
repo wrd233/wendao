@@ -1,0 +1,74 @@
+{
+  "schema": "14g4/w1-a/friction/2",
+  "checks": [
+    "首礼不可叠发；无所有权、缺升阶前置或余额不足拒绝",
+    "蛊30/窍9/铭60逐阶预算确实扣尽，满阶不再扣",
+    "500石只退青紫砂，再刻同人会重复获得修习",
+    "切阵、预设零消费；上阵替补不借阶；境界封印不抹所有权",
+    "客卿只临时投影、非毕业；同人再雇可再扣款；未开映星不能雇",
+    "第30次制窍赠一卷，卷开不计数，未上心愿单同样能定向",
+    "未升但已攒够全阶本体即溢出30；花60/90兑换已满同人净损",
+    "强制坏随机验证首十与30/30/40硬保底、换目标清歪计数；十单抽不领十连星潮礼",
+    "珍宝：普通与天赋保底不同，未开市/不足价不能扣费"
+  ],
+  "walletControls": [
+    {
+      "elapsedHours": 8,
+      "effectiveHours": 8,
+      "coffer": 10,
+      "guardian": 2,
+      "actual": 12
+    },
+    {
+      "elapsedHours": 72,
+      "effectiveHours": 24,
+      "coffer": 29,
+      "guardian": 4,
+      "actual": 33
+    }
+  ],
+  "fullElite": {
+    "bodies": 10,
+    "traces": 360
+  },
+  "fullVenerable": {
+    "bodies": 13,
+    "traces": 0
+  },
+  "fullExtraMaterials": {
+    "guMortal": 190,
+    "guImmortal": 255,
+    "guVenerable": 330,
+    "sandCyan": 1125,
+    "sandViolet": 1410,
+    "apertureMat": 90
+  },
+  "reEngrave": {
+    "stones": 500,
+    "netMaterials": 0,
+    "rawStarDaoXp": 720
+  },
+  "switch": {
+    "squadCost": 0,
+    "guRefunded": 0,
+    "aperturesRefunded": 0,
+    "r3NoStarMastery": {
+      "rank": 3,
+      "guLevel": 0,
+      "apertureCount": 0,
+      "engraveLevel": 0,
+      "sealed": true
+    },
+    "guestStones": 3600,
+    "guest": [
+      4,
+      20,
+      0,
+      0
+    ]
+  },
+  "fullExchangeNet": {
+    "elite": -30,
+    "venerable": -60
+  }
+}

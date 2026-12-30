@@ -1,0 +1,4099 @@
+/* ==========================================================================
+   《问鼎长生录》「金石青绿 · 宣绢器物志」全局视觉系统
+   目标：零冷黑后台感 / 零刺眼宋体正文 / 立体宝石主钮 / 醒目红点 / 暖宣纸弹窗
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 全局外壳、温暖背景与去蓝框聚焦
+   -------------------------------------------------------------------------- */
+html,
+body {
+  font-family: var(--font-ui);
+  background-color: #201812;
+  background-image:
+    radial-gradient(ellipse at 50% 18%, rgba(235, 178, 92, 0.16), transparent 54%),
+    radial-gradient(ellipse at 18% 82%, rgba(76, 178, 152, 0.14), transparent 48%),
+    radial-gradient(ellipse at 82% 76%, rgba(214, 148, 66, 0.12), transparent 48%),
+    linear-gradient(180deg, #271e16 0%, #19130e 100%);
+  color: var(--ink-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell.v5-shell {
+  background: #231b14;
+}
+
+@media (min-width: 540px) {
+  .app-shell.v5-shell {
+    border-inline: 2.5px solid #c99645;
+    box-shadow:
+      0 0 0 2px #24150a,
+      0 0 0 6px #3a2719,
+      0 0 0 7px rgba(236, 193, 108, 0.35),
+      0 26px 84px rgba(8, 4, 2, 0.78);
+  }
+}
+
+/* 彻底干掉浏览器原生生硬蓝色 focus 环，统一柔和鎏金可访问聚焦 */
+.app-shell.v5-shell :focus {
+  outline: none;
+}
+
+.app-shell.v5-shell :focus-visible,
+dialog.ink-dialog :focus-visible {
+  outline: 2.5px solid #ffd56b;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   2. 全站字体与数字规范：饱满圆黑 + 柔和暗描边投影
+   -------------------------------------------------------------------------- */
+.app-shell.v5-shell h1,
+.app-shell.v5-shell h2,
+.app-shell.v5-shell h3,
+.app-shell.v5-shell h4,
+.app-shell.v5-shell button,
+.app-shell.v5-shell strong,
+dialog.ink-dialog h1,
+dialog.ink-dialog h2,
+dialog.ink-dialog h3,
+dialog.ink-dialog h4,
+dialog.ink-dialog button {
+  font-family: var(--font-ui);
+}
+
+.app-shell.v5-shell .num-tabular,
+dialog.ink-dialog .num-tabular {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* --------------------------------------------------------------------------
+   3. 核心原语：朱红感叹红点 / 全局战力徽章 / 动画指向小手指
+   -------------------------------------------------------------------------- */
+.afk-red-dot {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  z-index: 12;
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 2px solid #fff8ea;
+  background: linear-gradient(180deg, var(--sb-red-hi) 0%, var(--sb-red-mid) 56%, var(--sb-red-lo) 100%);
+  color: #ffffff;
+  font: 800 11.5px/1 var(--font-ui);
+  text-shadow: 0 1px 0 rgba(70, 6, 4, 0.85);
+  box-shadow:
+    0 2px 0 rgba(88, 10, 6, 0.9),
+    0 4px 10px rgba(212, 32, 22, 0.52);
+  pointer-events: none;
+}
+
+.afk-red-dot.is-compact {
+  min-width: 12px;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  top: -3px;
+  right: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .afk-red-dot {
+    animation: afk-dot-bob 2.2s ease-in-out infinite;
+  }
+}
+
+@keyframes afk-dot-bob {
+  0%, 72%, 100% { transform: scale(1); }
+  82% { transform: scale(1.16) translateY(-1.5px); }
+  90% { transform: scale(0.96); }
+}
+
+/* 全局统一战力标牌（✊ 1,604 + 绿字跳涨） */
+.afk-power-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  min-height: 30px;
+  padding: 3px 11px 3px 8px;
+  border-radius: 999px;
+  border: 2px solid #e7b959;
+  background: linear-gradient(180deg, #4b321d 0%, #2d1c10 68%, #22140b 100%);
+  color: #ffe27a;
+  box-shadow:
+    0 2.5px 0 #1b0e05,
+    0 4px 10px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 241, 196, 0.32);
+  cursor: default;
+  transition: transform 140ms ease, filter 140ms ease;
+}
+
+button.afk-power-badge {
+  cursor: pointer;
+}
+
+button.afk-power-badge:hover {
+  filter: brightness(1.08);
+}
+
+button.afk-power-badge:active {
+  transform: translateY(1.5px);
+}
+
+.afk-power-badge.is-compact {
+  min-height: 26px;
+  padding: 2px 9px 2px 6px;
+}
+
+.afk-power-val {
+  font: 800 0.96rem/1 var(--font-ui);
+  color: #ffe37e;
+  text-shadow: 0 1.5px 0 #2b1504, 0 0 6px rgba(255, 196, 62, 0.35);
+}
+
+.afk-power-badge.is-compact .afk-power-val {
+  font-size: 0.84rem;
+}
+
+.afk-power-badge.is-rising {
+  border-color: #9df7b8;
+  box-shadow: 0 2.5px 0 #1b0e05, 0 0 14px rgba(102, 232, 148, 0.55);
+}
+
+.afk-power-delta {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.5px solid #b5f5d6;
+  background: linear-gradient(180deg, #166e4a, #0e4f35);
+  color: #ffffff;
+  font: 800 0.78rem/1.2 var(--font-ui);
+  font-style: normal;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(8, 42, 20, 0.85);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  z-index: 25;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .afk-power-delta {
+    animation: afk-delta-rise 1.65s ease-out both;
+  }
+}
+
+@keyframes afk-delta-rise {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.86); }
+  16% { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
+  75% { opacity: 1; transform: translate(-50%, -6px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
+}
+
+/* 动画指向小手指（非阻塞轻引导） */
+.afk-hand-coach {
+  position: absolute;
+  right: -10px;
+  bottom: -18px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.afk-hand-ring {
+  position: absolute;
+  left: 2px;
+  top: -6px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid #ffe46b;
+  box-shadow: 0 0 14px rgba(255, 224, 96, 0.85);
+}
+
+.afk-hand-svg {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+}
+
+.afk-hand-tip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 2px solid #8a5b27;
+  background: #fbf3df;
+  color: #352110;
+  font: 800 0.78rem/1.2 var(--font-ui);
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .afk-hand-svg {
+    animation: afk-hand-tap 1.15s ease-in-out infinite;
+  }
+  .afk-hand-ring {
+    animation: afk-ring-pulse 1.15s ease-out infinite;
+  }
+}
+
+@keyframes afk-hand-tap {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  45% { transform: translate(-3px, -5px) scale(0.94); }
+}
+
+@keyframes afk-ring-pulse {
+  0% { transform: scale(0.55); opacity: 0.95; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   4. 立体宝石按钮系统（金镶青玉主钮 / 鎏金突破钮 / 暖木次钮 / 朱砂危钮）
+   -------------------------------------------------------------------------- */
+/* 金镶青玉主按钮（挑战首领 / 升级 / 强化 / 开始 / 确认） */
+.app-shell.v5-shell button.ui-action[data-tone='gem']:not(:disabled),
+dialog.ink-dialog button.ui-action[data-tone='gem']:not(:disabled),
+.app-shell.v5-shell .afk-btn-gem:not(:disabled),
+dialog.ink-dialog .afk-btn-gem:not(:disabled) {
+  position: relative;
+  overflow: visible;
+  min-height: 46px;
+  padding: 9px 18px;
+  border: 2px solid #f5d27a !important;
+  border-radius: 12px;
+  background: var(--jade-button) !important;
+  color: #ffffff !important;
+  font: 800 0.98rem/1.2 var(--font-ui);
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 0 #0e3528, 0 0 8px rgba(7, 56, 76, 0.55) !important;
+  box-shadow:
+    0 0 0 1px #80501c, 0 0 0 2px #f5d27a,
+    0 5px 0 #10382d,
+    0 7px 18px rgba(23, 92, 70, 0.45),
+    inset 0 2px 0 rgba(255, 255, 255, 0.78),
+    inset 0 -2px 4px rgba(14, 79, 56, 0.42) !important;
+  cursor: pointer;
+  transition: transform 90ms ease, filter 130ms ease, box-shadow 90ms ease;
+}
+
+.app-shell.v5-shell button.ui-action[data-tone='gem']:not(:disabled):hover,
+dialog.ink-dialog button.ui-action[data-tone='gem']:not(:disabled):hover,
+.app-shell.v5-shell .afk-btn-gem:not(:disabled):hover,
+dialog.ink-dialog .afk-btn-gem:not(:disabled):hover {
+  filter: brightness(1.06);
+}
+
+.app-shell.v5-shell button.ui-action[data-tone='gem']:not(:disabled):active,
+dialog.ink-dialog button.ui-action[data-tone='gem']:not(:disabled):active,
+.app-shell.v5-shell .afk-btn-gem:not(:disabled):active,
+dialog.ink-dialog .afk-btn-gem:not(:disabled):active {
+  box-shadow: 0 1px 0 #10382d, 0 2px 8px rgba(23, 92, 70, 0.38) !important;
+}
+
+/* 鎏金荣耀大按钮（突破 / 领奖 / 升星 / 开启宝箱） */
+.app-shell.v5-shell .ink-primary:not(:disabled),
+dialog.ink-dialog .ink-primary:not(:disabled),
+.app-shell.v5-shell button.ui-action:not([data-tone='jade']):not([data-tone='crimson']):not([data-tone='gem']):not(:disabled),
+dialog.ink-dialog button.ui-action:not([data-tone='jade']):not([data-tone='crimson']):not([data-tone='gem']):not(:disabled) {
+  position: relative;
+  min-height: 44px;
+  border: 2px solid #fff5c4 !important;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #ffefa8 0%, #f5be3e 48%, #d28316 94%) !important;
+  color: #3b1e04 !important;
+  font: 800 0.94rem/1.2 var(--font-ui);
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 0 rgba(255, 249, 214, 0.72) !important;
+  box-shadow:
+    0 4px 0 #7b4208,
+    0 6px 16px rgba(132, 74, 10, 0.38),
+    inset 0 2px 0 rgba(255, 253, 232, 0.85),
+    inset 0 -2px 4px rgba(138, 76, 8, 0.35) !important;
+  transition: transform 90ms ease, filter 130ms ease, box-shadow 90ms ease;
+}
+
+.app-shell.v5-shell .ink-primary:not(:disabled):active,
+dialog.ink-dialog .ink-primary:not(:disabled):active,
+.app-shell.v5-shell button.ui-action:not(:disabled):active,
+dialog.ink-dialog button.ui-action:not(:disabled):active {
+  box-shadow: 0 1.5px 0 #7b4208, 0 2px 6px rgba(80, 42, 6, 0.35) !important;
+}
+
+/* 暗底 HUD 上的次级木纹按钮 */
+.app-shell.v5-shell .ink-action:not(:disabled),
+.app-shell.v5-shell button.ui-action[data-tone='jade']:not(:disabled) {
+  border: 2px solid #c99a52;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #4b3624 0%, #332216 62%, #26180f 100%);
+  color: #fff3d6;
+  font: 700 0.86rem/1.2 var(--font-ui);
+  text-shadow: 0 1.5px 0 rgba(20, 11, 4, 0.85);
+  box-shadow:
+    0 3px 0 #1b1008,
+    0 4px 10px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 240, 200, 0.2);
+}
+
+.app-shell.v5-shell .ink-action:not(:disabled):hover,
+.app-shell.v5-shell button.ui-action[data-tone='jade']:not(:disabled):hover {
+  border-color: #f6cd76;
+  color: #fff8e6;
+  filter: brightness(1.08);
+}
+
+/* 暖宣纸弹窗内部次级按钮：浅暖木牌 + 深褐字，护眼且一眼辨识 */
+dialog.ink-dialog .ink-action:not(:disabled),
+dialog.ink-dialog button.ui-action[data-tone='jade']:not(:disabled) {
+  border: 2px solid #9e6c33 !important;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fcf5e4 0%, #ecd9b4 62%, #dec392 100%) !important;
+  color: #3a2310 !important;
+  font: 700 0.88rem/1.2 var(--font-ui);
+  text-shadow: 0 1px 0 rgba(255, 252, 240, 0.72) !important;
+  box-shadow:
+    0 3px 0 #7c5121,
+    0 4px 10px rgba(68, 42, 16, 0.18),
+    inset 0 1.5px 0 rgba(255, 253, 246, 0.9) !important;
+}
+
+dialog.ink-dialog .ink-action:not(:disabled):hover,
+dialog.ink-dialog button.ui-action[data-tone='jade']:not(:disabled):hover {
+  filter: brightness(1.03);
+  border-color: #7c4f1d;
+}
+
+/* 危险/朱砂主按钮 */
+.app-shell.v5-shell button.ui-action[data-tone='crimson']:not(:disabled),
+dialog.ink-dialog button.ui-action[data-tone='crimson']:not(:disabled) {
+  border: 2px solid #ffc0b4 !important;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #c83b2b 0%, #b82c20 54%, #9e1f17 100%) !important;
+  color: #ffffff !important;
+  font: 800 0.94rem/1.2 var(--font-ui);
+  text-shadow: 0 1.5px 0 #5b0d09 !important;
+  box-shadow: 0 4px 0 #5b0d09, 0 6px 14px rgba(154, 28, 20, 0.36) !important;
+}
+
+/* 禁用态：清晰可读不发虚 */
+.app-shell.v5-shell button.ui-action:disabled,
+.app-shell.v5-shell .ink-primary:disabled,
+.app-shell.v5-shell .ink-action:disabled {
+  border: 1.5px solid rgba(182, 162, 134, 0.35);
+  border-radius: 10px;
+  background: #3a3128;
+  color: #c4b39b;
+  text-shadow: none;
+  box-shadow: none;
+}
+
+dialog.ink-dialog button.ui-action:disabled,
+dialog.ink-dialog .ink-primary:disabled,
+dialog.ink-dialog .ink-action:disabled {
+  border: 1.5px solid #bfa988 !important;
+  border-radius: 10px;
+  background: #ddd0b7 !important;
+  color: var(--sf-fg-muted) !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+/* 费用条（拥有 / 需要） */
+.ui-price {
+  border-radius: 999px;
+  padding: 2px 8px;
+  font: 800 0.78rem/1.2 var(--font-ui);
+  background: rgba(24, 14, 6, 0.24);
+}
+
+button.ui-action[data-tone='gem'] .ui-price {
+  background: rgba(5, 47, 37, 0.34);
+  color: #fffae9;
+}
+
+button.ui-action[data-tone='gold'] .ui-price {
+  background: rgba(88, 46, 6, 0.16);
+  color: #3d1f04;
+}
+
+.ui-price[data-short='true'] {
+  background: rgba(176, 26, 18, 0.22);
+  color: #b41e16;
+}
+
+.app-shell.v5-shell button.ui-action:disabled .ui-price[data-short='true'] {
+  color: #ff9c92 !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. 暖宣纸绘本通用弹窗（InkDialog / InkSheet）—— 彻底告别暗黑后台弹窗
+   -------------------------------------------------------------------------- */
+dialog.ink-dialog,
+dialog.ink-dialog.ink-sheet {
+  border: 2.5px solid #96632a;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 250, 232, 0.85), transparent 55%),
+    linear-gradient(180deg, var(--sb-parchment-top) 0%, var(--sb-parchment-mid) 56%, var(--sb-parchment-bot) 100%);
+  color: var(--sb-ink-dark);
+  box-shadow:
+    0 0 0 2.5px #2d1b0e,
+    0 22px 60px rgba(10, 5, 2, 0.72),
+    inset 0 2px 0 rgba(255, 253, 245, 0.92),
+    inset 0 -10px 24px rgba(162, 118, 60, 0.22);
+}
+
+dialog.ink-dialog::backdrop {
+  background: rgba(20, 14, 9, 0.68);
+  backdrop-filter: blur(2px);
+}
+
+dialog.ink-dialog .ink-dialog-corner {
+  border-color: #a67130;
+  width: 15px;
+  height: 15px;
+}
+
+dialog.ink-dialog .ink-dialog-heading {
+  border-bottom: 1.5px solid rgba(154, 106, 48, 0.28);
+  margin-top: -18px;
+  padding: 0 42px 10px;
+}
+
+dialog.ink-dialog .ink-dialog-plaque {
+  padding: 7px 22px 8px;
+  border: 2px solid #f0c264;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #5d3a1e 0%, #3d2411 66%, #2c180b 100%);
+  box-shadow:
+    0 4px 0 #241308,
+    0 8px 16px rgba(0, 0, 0, 0.42),
+    inset 0 1.5px 0 rgba(255, 238, 190, 0.36);
+}
+
+dialog.ink-dialog .ink-dialog-plaque p {
+  color: #f4d9a6;
+  font: 700 0.74rem/1.25 var(--font-ui);
+  letter-spacing: 0.04em;
+}
+
+dialog.ink-dialog .ink-dialog-plaque h2 {
+  color: #fff3cf;
+  font: 800 1.12rem/1.25 var(--font-seal);
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 0 rgba(22, 10, 4, 0.9);
+}
+
+dialog.ink-dialog .ink-dialog-heading .ink-close {
+  right: -8px;
+  top: 2px;
+  border: 2px solid #fff3dc;
+  background: linear-gradient(180deg, #b22c20 0%, #a11a14 64%, #941710 100%);
+  color: #ffffff;
+  font: 800 1.28rem/1 var(--font-ui);
+  box-shadow: 0 3px 0 #590d09, 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* 暖宣纸弹窗内部文本、指标卡与列表项高可读排版 */
+dialog.ink-dialog .ink-dialog-body {
+  color: var(--sb-ink-dark);
+  padding: 12px 14px 18px;
+}
+
+dialog.ink-dialog .ink-dialog-body > p,
+dialog.ink-dialog .sheet-body > p,
+dialog.ink-dialog .ink-dialog-body p,
+dialog.ink-dialog .ink-dialog-body li,
+dialog.ink-dialog .ink-dialog-body dd,
+dialog.ink-dialog .ink-dialog-body span {
+  color: inherit;
+}
+
+dialog.ink-dialog .ink-caption,
+dialog.ink-dialog .ink-dialog-body small,
+dialog.ink-dialog .sheet-metrics dt {
+  color: var(--sb-ink-mid);
+  font-weight: 600;
+}
+
+dialog.ink-dialog .ink-dialog-body h3,
+dialog.ink-dialog .ink-dialog-body h4,
+dialog.ink-dialog .ink-dialog-body strong {
+  color: var(--sf-title);
+  font-weight: 800;
+}
+
+dialog.ink-dialog .sheet-metrics > div {
+  border: 1.5px solid #c9a266;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #efe0be 0%, #e4cfa3 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 236, 0.72);
+}
+
+dialog.ink-dialog .sheet-metrics dd {
+  color: #844108;
+  font-weight: 800;
+  text-shadow: none;
+}
+
+dialog.ink-dialog .sheet-list > li,
+dialog.ink-dialog .sheet-item {
+  border: 1.5px solid #cfa96d;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #fffaf0 0%, #f5e8ce 100%);
+  color: var(--sb-ink-dark);
+  box-shadow: 0 2px 0 rgba(138, 92, 38, 0.22), inset 0 1px 0 #ffffff;
+}
+
+dialog.ink-dialog .ink-tag {
+  background: linear-gradient(180deg, #dff3ea, #c6e6d8);
+  border: 1.5px solid #4fa189;
+  color: #165444;
+  font-weight: 700;
+  text-shadow: none;
+}
+
+dialog.ink-dialog .ink-tag-gold {
+  background: linear-gradient(180deg, #fcecc2, #f1d38e);
+  border-color: #c2872b;
+  color: #6b3b06;
+}
+
+dialog.ink-dialog .ink-tag-violet {
+  background: linear-gradient(180deg, #eee2fc, #dcc7f8);
+  border-color: #8f5dc9;
+  color: #4f2285;
+}
+
+dialog.ink-dialog .ink-tag-danger {
+  background: linear-gradient(180deg, #fde2df, #f8c6c0);
+  border-color: #cf5246;
+  color: #8c1c14;
+}
+
+dialog.ink-dialog .ink-meter {
+  height: 10px;
+  border-radius: 999px;
+  border: 1.5px solid #a87b40;
+  background: #d7c39c;
+  box-shadow: inset 0 2px 4px rgba(58, 34, 12, 0.28);
+}
+
+dialog.ink-dialog .ink-meter > div {
+  background: linear-gradient(90deg, #27b49b, #53e2c7);
+}
+
+dialog.ink-dialog .goal-gate {
+  border: 1.5px solid #cfa96d;
+  border-radius: 10px;
+  background: #fdf8ec;
+  color: var(--sf-fg);
+  font-weight: 700;
+}
+
+dialog.ink-dialog .goal-gate:hover {
+  border-color: #9e6b2d;
+  background: #fffdf6;
+}
+
+dialog.ink-dialog .gate-list .gate-met > span {
+  color: #1c6e4e;
+  font-weight: 700;
+}
+
+/* 弹窗内部的深底组件（物品槽、按钮、印章、仪式卡、战力标）保护亮色字 */
+dialog.ink-dialog .ui-slot,
+dialog.ink-dialog .item-tile,
+dialog.ink-dialog .ui-slot b,
+dialog.ink-dialog .ui-slot sup,
+dialog.ink-dialog .item-tile .item-name,
+dialog.ink-dialog .item-tile .item-badge,
+dialog.ink-dialog .ink-dialog-plaque *,
+dialog.ink-dialog .afk-power-badge *,
+dialog.ink-dialog .afk-red-dot,
+dialog.ink-dialog .ui-action[data-tone='gem'] *,
+dialog.ink-dialog .ui-action[data-tone='crimson'] *,
+dialog.ink-dialog .afk-btn-gem *,
+dialog.ink-dialog .tribulation-scene * {
+  color: #fff7e6;
+}
+
+dialog.ink-dialog .ink-primary *,
+dialog.ink-dialog .ui-action:not([data-tone='jade']):not([data-tone='crimson']):not([data-tone='gem']):not(:disabled) * {
+  color: #3b1e04;
+}
+
+dialog.ink-dialog .ui-ceremony,
+dialog.ink-dialog .ui-edict-card,
+dialog.ink-dialog .star-power-card {
+  border: 1.5px solid #c99d5e;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fff9ea 0%, #f1e0be 100%);
+  color: var(--sf-fg);
+}
+
+dialog.ink-dialog .ui-ceremony small,
+dialog.ink-dialog .ui-edict-card p,
+dialog.ink-dialog .star-power-card p {
+  color: var(--sf-fg-secondary);
+}
+
+dialog.ink-dialog .ui-bar {
+  background: transparent;
+  padding-top: 10px;
+}
+
+dialog.ink-dialog .ui-stats {
+  color: var(--sf-fg-secondary);
+}
+
+dialog.ink-dialog .ui-stats span,
+dialog.ink-dialog .ui-stats b {
+  color: var(--sf-fg);
+}
+
+dialog.ink-dialog .ui-stats [data-sign='1'] {
+  color: #167a54;
+}
+
+dialog.ink-dialog .ui-stats [data-sign='-1'] {
+  color: #b8291e;
+}
+
+/* 物品点击查看小弹窗也统一样式 */
+dialog.afk-item-inspect-dialog {
+  margin: auto;
+  max-width: min(320px, 90vw);
+  padding: 18px 20px;
+  border: 2.5px solid #96632a;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fbf3e1, #ebd9b6);
+  color: #2f2014;
+  font: 600 0.88rem/1.65 var(--font-ui);
+  box-shadow: 0 0 0 2px #2c1a0d, 0 18px 46px rgba(0, 0, 0, 0.65);
+}
+
+dialog.afk-item-inspect-dialog::backdrop {
+  background: rgba(20, 14, 9, 0.6);
+}
+
+/* --------------------------------------------------------------------------
+   6. 通用子场景壳体 SceneFrame（一次美化全部 17 个场景！）
+   -------------------------------------------------------------------------- */
+.app-shell.v5-shell .game-scene {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  gap: 0;
+  background: linear-gradient(180deg, #2d241b 0%, #1f1914 100%);
+  box-shadow: none;
+}
+
+/* 减轻背景黑幕遮罩，让山水原画真正透出呼吸感 */
+.app-shell.v5-shell .scene-art-scrim {
+  background:
+    radial-gradient(ellipse at 50% 24%, rgba(255, 222, 152, 0.14), transparent 56%),
+    linear-gradient(180deg, rgba(32, 22, 14, 0.38) 0%, rgba(26, 22, 18, 0.42) 48%, rgba(24, 17, 12, 0.72) 100%) !important;
+}
+
+/* 顶部木铜绘本标题条 */
+.app-shell.v5-shell .scene-topbar {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  padding: max(6px, env(safe-area-inset-top)) 10px 8px;
+  border-bottom: 2px solid #d4a353;
+  background: linear-gradient(180deg, #523924 0%, #382517 60%, #2a1b10 100%);
+  box-shadow:
+    0 3px 12px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 238, 194, 0.25);
+}
+
+.app-shell.v5-shell .scene-topbar-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.app-shell.v5-shell .scene-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 11px 4px 8px;
+  border: 2px solid #d7a858;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #64452b 0%, #442c1a 100%);
+  color: #fff4d6;
+  font: 800 0.84rem/1 var(--font-ui);
+  text-shadow: 0 1.5px 0 #241307;
+  box-shadow: 0 2.5px 0 #1f1107, inset 0 1px 0 rgba(255, 240, 200, 0.28);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.app-shell.v5-shell .scene-back-btn:active {
+  transform: translateY(1.5px);
+}
+
+.app-shell.v5-shell .scene-topbar-title {
+  margin: 0;
+  color: #fff3cf;
+  font: 800 1.05rem/1.15 var(--font-ui);
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 0 rgba(24, 12, 4, 0.9);
+}
+
+.app-shell.v5-shell .scene-topbar-right {
+  display: flex;
+  align-items: center;
+}
+
+.app-shell.v5-shell .scene-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  color: #fff2cf;
+}
+
+.app-shell.v5-shell .scene-info-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 2px solid #d8aa5b;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #5d3f26, #3b2616);
+  color: #fff2cf;
+  box-shadow: 0 2.5px 0 #1f1107, inset 0 1px 0 rgba(255, 238, 194, 0.28);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* 子场景底部工具坞：温暖实体木栏 */
+.app-shell.v5-shell .scene-tools {
+  position: relative;
+  z-index: 5;
+  padding: 8px 10px max(10px, env(safe-area-inset-bottom));
+  border-top: 2px solid #d4a353;
+  background: linear-gradient(180deg, #473221 0%, #2f1f14 64%, #22150d 100%);
+  box-shadow:
+    0 -4px 16px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 238, 196, 0.24);
+}
+
+/* --------------------------------------------------------------------------
+   7. 物品格与品阶宝石框（浓郁稀有度质感，绝不灰扑扑）
+   -------------------------------------------------------------------------- */
+.ui-grid button.ui-slot,
+.item-tile {
+  --rim: #c4a678;
+  border-radius: 11px;
+  border: 2px solid var(--rim);
+  background:
+    radial-gradient(ellipse at 50% 34%, color-mix(in srgb, var(--rim) 34%, transparent), transparent 68%),
+    linear-gradient(180deg, #3c2e22 0%, #251b14 100%);
+  box-shadow:
+    0 3px 0 #1b1109,
+    inset 0 1.5px 0 rgba(255, 248, 224, 0.28),
+    inset 0 -10px 16px rgba(14, 8, 4, 0.56);
+}
+
+.item-tile[data-rank='common'],
+.ui-slot[data-grade='common'] {
+  --rim: #b99e76;
+}
+
+.item-tile[data-rank='rare'],
+.ui-slot[data-grade='rare'] {
+  --rim: #4be2c8;
+  box-shadow:
+    0 3px 0 #0c332d,
+    inset 0 0 14px rgba(75, 226, 200, 0.28),
+    inset 0 1.5px 0 rgba(214, 255, 246, 0.42);
+}
+
+.item-tile[data-rank='epic'],
+.ui-slot[data-grade='epic'] {
+  --rim: #c588ff;
+  box-shadow:
+    0 3px 0 #2e154d,
+    inset 0 0 16px rgba(197, 136, 255, 0.32),
+    inset 0 1.5px 0 rgba(242, 220, 255, 0.45);
+}
+
+.item-tile[data-rank='mythic'],
+.ui-slot[data-grade='mythic'] {
+  --rim: #ffd15c;
+  background:
+    radial-gradient(ellipse at 50% 32%, rgba(255, 209, 92, 0.4), transparent 66%),
+    linear-gradient(180deg, #543a19 0%, #2d1e0c 100%);
+  box-shadow:
+    0 3px 0 #593509,
+    0 0 14px rgba(255, 202, 74, 0.35),
+    inset 0 1.5px 0 rgba(255, 249, 212, 0.55);
+}
+
+.ui-slot[data-grade='immortal'] {
+  --rim: #ff7461;
+  background:
+    radial-gradient(ellipse at 50% 32%, rgba(255, 116, 97, 0.42), transparent 66%),
+    linear-gradient(180deg, #5c251c 0%, #30120e 100%);
+  box-shadow:
+    0 3px 0 #57120c,
+    0 0 16px rgba(255, 98, 76, 0.42),
+    inset 0 1.5px 0 rgba(255, 228, 218, 0.55);
+}
+
+.ui-slot > b,
+.item-tile .item-name {
+  font: 800 12px/1.15 var(--font-ui);
+  color: #fff7e4;
+  text-shadow: 0 1.5px 0 #1c1006, 0 0 4px rgba(0, 0, 0, 0.85);
+}
+
+.ui-slot > sup,
+.item-tile .item-badge {
+  font: 800 11px/1.15 var(--font-ui);
+  background: rgba(34, 21, 11, 0.92);
+  border: 1.5px solid #e5b860;
+  color: #fff2ca;
+  border-radius: 6px;
+  padding: 1px 5px;
+  max-width: calc(100% - 8px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 通用暖纸详情触发小胶囊（取代暗沉文字链接） */
+.ui-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 11px;
+  border: 1.5px solid #c6964b;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #4b3522, #322114);
+  color: #fff0cc;
+  font: 700 0.78rem/1.15 var(--font-ui);
+  cursor: pointer;
+}
+
+dialog.ink-dialog .ui-info {
+  border-color: #a87535;
+  background: #f2e2c2;
+  color: #4a2e14;
+}
+
+/* --------------------------------------------------------------------------
+   8. 战利品与胜利弹窗（VictoryLootTray）暖绘本化
+   -------------------------------------------------------------------------- */
+.app-shell.v5-shell .ui-loot {
+  border: 2.5px solid #a87231;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 248, 224, 0.92), transparent 56%),
+    linear-gradient(180deg, #fbf3df 0%, #f1e2c2 58%, #e5cf9f 100%);
+  color: #2f2014;
+  box-shadow:
+    0 0 0 2.5px #2d1b0e,
+    0 22px 58px rgba(10, 5, 2, 0.74),
+    inset 0 2px 0 rgba(255, 254, 245, 0.92);
+  padding: 16px 14px 14px;
+}
+
+.app-shell.v5-shell .ui-loot > header {
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid rgba(154, 106, 48, 0.28);
+}
+
+.app-shell.v5-shell .ui-loot .ui-seal {
+  border: 2px solid #ffd5b8;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #bd392c, #a42017);
+  color: #fff6e8;
+  font: 800 1rem/1 var(--font-seal);
+  box-shadow: 0 3px 0 #6b100b;
+}
+
+.app-shell.v5-shell .ui-loot .ui-loot-eyebrow {
+  color: #9e540f;
+  font: 800 0.76rem/1.2 var(--font-ui);
+  font-style: normal;
+}
+
+.app-shell.v5-shell .ui-loot .ui-loot-floor {
+  color: #2f1b0a;
+  font: 800 1.45rem/1.15 var(--font-ui);
+  text-shadow: none;
+}
+
+.app-shell.v5-shell .ui-loot small,
+.app-shell.v5-shell .ui-loot p {
+  color: #644b33;
+  font-weight: 600;
+}
+
+.app-shell.v5-shell .ui-loot h3 {
+  color: #2f1d0d;
+  font: 800 1.02rem/1.25 var(--font-ui);
+}
+
+.app-shell.v5-shell .ui-loot .ui-smart-cta {
+  border: 2px solid #fff3be;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffefa8 0%, #f4bc3d 55%, #d68516 100%);
+  color: #3a1d04;
+  font: 800 0.88rem/1.2 var(--font-ui);
+  box-shadow: 0 3px 0 #7b4208;
+}
+
+.app-shell.v5-shell .ui-loot .ui-smart-cta em {
+  background: #6b3505;
+  color: #fff4cf;
+}
+
+.app-shell.v5-shell .ui-loot .ui-bar {
+  background: transparent;
+}
+
+.app-shell.v5-shell .ui-loot .tf-discovery {
+  border: 1.5px solid #c9984e;
+  border-radius: 10px;
+  background: #fff9ec;
+  color: #6b3b06;
+  font: 800 0.84rem/1.2 var(--font-ui);
+}
+
+.app-shell.v5-shell .ui-loot .tf-choices button {
+  border: 1.5px solid #a87638;
+  border-radius: 9px;
+  background: #f5e7c8;
+  color: #3a2310;
+  font: 700 0.8rem/1.2 var(--font-ui);
+  padding: 7px 12px;
+}
+
+/* --------------------------------------------------------------------------
+   9. 仙山主页（HubMountain）暖绘本 HUD + 实体宝箱 + 宝石主钮
+   -------------------------------------------------------------------------- */
+.app-shell.v5-shell .hub-vignette {
+  background:
+    linear-gradient(180deg, rgba(36, 22, 10, 0.36) 0%, transparent 22%, transparent 66%, rgba(28, 18, 10, 0.78) 100%) !important;
+}
+
+.app-shell.v5-shell .hub-realm-seal {
+  border: 2px solid #e6b85a !important;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #523924 0%, #312014 100%) !important;
+  box-shadow: 0 3px 0 #1f1208, 0 6px 14px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 240, 196, 0.3) !important;
+}
+
+.app-shell.v5-shell .hub-realm-seal .realm-name {
+  color: #fff4d4 !important;
+  font: 800 0.94rem/1.1 var(--font-seal);
+  text-shadow: var(--sb-text-shadow);
+}
+
+.app-shell.v5-shell .hub-resources {
+  border: 1.5px solid rgba(232, 186, 94, 0.72) !important;
+  border-radius: 11px;
+  background: rgba(42, 28, 17, 0.88) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 238, 194, 0.18) !important;
+}
+
+.app-shell.v5-shell .hub-res-item strong {
+  color: #fff5d8 !important;
+  font-weight: 800;
+  text-shadow: var(--sb-text-shadow);
+}
+
+.app-shell.v5-shell .hub-res-item small {
+  color: #79f2ce !important;
+  font-weight: 800;
+}
+
+.app-shell.v5-shell .hub-circle-seal {
+  position: relative;
+  border: 2px solid #e2b458 !important;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #563c25 0%, #362416 100%) !important;
+  box-shadow: 0 3px 0 #1f1108, 0 5px 12px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 240, 198, 0.32) !important;
+}
+
+/* 右侧功能快捷栏（故事/来信/图鉴）彻底变成清晰立体图标+标签，绝不再是飘在天上的细字 */
+.app-shell.v5-shell .hub-right-rail {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 14px);
+  z-index: 9;
+  display: grid;
+  gap: 8px;
+}
+
+.app-shell.v5-shell .hub-rail-btn {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 52px;
+  padding: 5px 2px 4px;
+  border: 2px solid #dfb059;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(84, 57, 34, 0.94) 0%, rgba(48, 32, 19, 0.96) 100%);
+  color: #fff3d2;
+  font: 800 0.68rem/1.1 var(--font-ui);
+  text-shadow: 0 1.5px 0 #1e1005;
+  box-shadow: 0 3px 0 #211208, 0 5px 12px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 242, 206, 0.3);
+  cursor: pointer;
+}
+
+.app-shell.v5-shell .hub-rail-btn:active {
+  transform: translateY(2px);
+}
+
+/* 仙山角色气泡：短白话角色台词 */
+.app-shell.v5-shell .hub-hero-bark {
+  max-width: min(260px, 76vw);
+  margin: 0 auto 6px;
+  padding: 6px 14px;
+  border: 2px solid #c9974c;
+  border-radius: 14px;
+  background: rgba(34, 24, 16, 0.84);
+  color: #fff6e0;
+  font: 700 0.82rem/1.35 var(--font-ui);
+  text-align: center;
+  text-shadow: 0 1px 0 #180d05;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+  pointer-events: none;
+}
+
+/* 仙山唯一主行动大按钮（居中宝石/鎏金主按钮！） */
+.app-shell.v5-shell .hub-quest-slip {
+  position: relative;
+  border: 2.5px solid #f5d27a !important;
+  border-radius: 16px;
+  background: var(--jade-button) !important;
+  color: #ffffff !important;
+  padding: 10px 16px;
+  box-shadow:
+    0 5px 0 #10382d,
+    0 10px 24px rgba(20, 92, 76, 0.5),
+    inset 0 2px 0 rgba(255, 255, 255, 0.78) !important;
+}
+
+.app-shell.v5-shell .hub-quest-slip.is-smart-gold {
+  border-color: #fff6c9;
+  background: linear-gradient(180deg, #ffefa8 0%, #f5be3e 48%, #d28115 92%) !important;
+  color: #3a1d04 !important;
+  box-shadow:
+    0 5px 0 #7b4208,
+    0 10px 24px rgba(188, 114, 16, 0.5),
+    inset 0 2px 0 rgba(255, 253, 234, 0.86) !important;
+}
+
+.app-shell.v5-shell .hub-quest-slip b {
+  font: 800 1rem/1.2 var(--font-ui);
+  color: inherit !important;
+  text-shadow: 0 1.5px 0 rgba(8, 66, 92, 0.78);
+}
+
+.app-shell.v5-shell .hub-quest-slip.is-smart-gold b {
+  text-shadow: 0 1px 0 rgba(255, 248, 214, 0.7);
+}
+
+.app-shell.v5-shell .hub-quest-slip small {
+  font: 700 0.76rem/1.2 var(--font-ui);
+  color: rgba(255, 255, 255, 0.94) !important;
+  text-shadow: 0 1px 0 rgba(9, 63, 49, 0.72);
+}
+
+.app-shell.v5-shell .hub-quest-slip.is-smart-gold small {
+  color: #402003 !important;
+  text-shadow: none;
+}
+
+.app-shell.v5-shell .hub-quest-badge {
+  border-radius: 999px;
+  background: rgba(10, 56, 76, 0.42) !important;
+  color: #ffffff !important;
+  font: 800 0.74rem/1.1 var(--font-ui);
+  padding: 3px 9px;
+}
+
+.app-shell.v5-shell .hub-quest-slip.is-smart-gold .hub-quest-badge {
+  background: #6b3505 !important;
+  color: #fff3c6 !important;
+}
+
+/* 实体挂机宝箱按钮 + 暖宣纸收菜弹层 */
+.app-shell.v5-shell .coffer-trigger {
+  height: auto;
+  min-height: 46px;
+  padding: 6px 13px 8px 10px;
+  border: 2px solid #f0c264;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #6b4623 0%, #442a13 68%, #301c0c 100%);
+  color: #fff3cf;
+  font: 800 0.82rem/1.1 var(--font-ui);
+  text-shadow: 0 1.5px 0 #211005;
+  box-shadow: 0 4px 0 #241307, 0 8px 18px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 240, 198, 0.35);
+  overflow: visible;
+}
+
+.app-shell.v5-shell .coffer-popover {
+  border: 2.5px solid #96632a;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fbf3e1 0%, #f1e2c2 58%, #e6d1a8 100%);
+  color: #2f2014;
+  box-shadow: 0 0 0 2px #2c1a0d, 0 18px 46px rgba(0, 0, 0, 0.62);
+}
+
+.app-shell.v5-shell .coffer-head span {
+  color: #4a2a0d;
+  font: 800 0.96rem/1.2 var(--font-ui);
+}
+
+.app-shell.v5-shell .coffer-close {
+  border: 2px solid #fff3dc;
+  background: linear-gradient(180deg, #ef5849, #c4291f);
+  color: #ffffff;
+}
+
+.app-shell.v5-shell .coffer-rates > div {
+  border: 1.5px solid #cfa86a;
+  border-radius: 10px;
+  background: #fff9eb;
+}
+
+.app-shell.v5-shell .coffer-rates small {
+  color: #6b5239;
+  font-weight: 700;
+}
+
+.app-shell.v5-shell .coffer-rates strong {
+  color: #844108;
+  font: 800 0.98rem/1.2 var(--font-ui);
+}
+
+.app-shell.v5-shell .coffer-session {
+  color: #1c6b4d;
+  font: 700 0.82rem/1.3 var(--font-ui);
+}
+
+.app-shell.v5-shell .coffer-harvest {
+  border: 2px solid #f5d27a;
+  border-radius: 11px;
+  background: var(--jade-button);
+  color: #ffffff;
+  font: 800 0.86rem/1.2 var(--font-ui);
+  text-shadow: 0 1.5px 0 #0e3528;
+  box-shadow: 0 3.5px 0 #10382d;
+}
+
+.app-shell.v5-shell .coffer-harvest.is-gold {
+  border-color: #fff6c9;
+  background: linear-gradient(180deg, #ffefa8 0%, #f4bc3d 52%, #cf7f14 100%);
+  color: #3a1d04;
+  text-shadow: 0 1px 0 rgba(255, 248, 214, 0.72);
+  box-shadow: 0 3.5px 0 #7b4208;
+}
+
+/* 底部 5 格主导航（厚实木框 + 突出中位主塔） */
+.app-shell.v5-shell .hub-fixed-dock {
+  border-top: 2.5px solid #dfb059;
+  background: linear-gradient(180deg, #4b3421 0%, #301f13 62%, #21140c 100%) !important;
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.5), inset 0 1.5px 0 rgba(255, 238, 192, 0.25) !important;
+}
+
+.app-shell.v5-shell .hub-fixed-dock > button {
+  position: relative;
+  color: #f4e2bc !important;
+  font: 800 0.76rem/1.15 var(--font-ui);
+  text-shadow: 0 1.5px 0 #1c0f05;
+}
+
+.app-shell.v5-shell .hub-fixed-dock > button[data-dock-center='true'] {
+  border: 2px solid #f7cf75 !important;
+  border-radius: 14px 14px 6px 6px;
+  background: linear-gradient(180deg, #7c5228 0%, #523316 64%, #3a220e 100%) !important;
+  color: #fff6d6 !important;
+  box-shadow: 0 -4px 16px rgba(240, 178, 66, 0.34), inset 0 1.5px 0 rgba(255, 244, 204, 0.42) !important;
+}
+
+.app-shell.v5-shell .hub-fixed-dock > button small {
+  border-radius: 999px;
+  background: rgba(28, 16, 8, 0.82) !important;
+  border: 1px solid #e5b659 !important;
+  color: #ffe285 !important;
+  font: 800 0.66rem/1.1 var(--font-ui);
+  padding: 1px 6px;
+}
+
+/* 仙山突破大印 */
+.app-shell.v5-shell .hub-breakthrough-seal {
+  border: 2.5px solid #fff6c9 !important;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffefa8 0%, #f5be3e 48%, #d28115 94%) !important;
+  color: #3a1d04 !important;
+  font: 800 0.96rem/1.15 var(--font-ui);
+  text-shadow: 0 1px 0 rgba(255, 250, 220, 0.75) !important;
+  box-shadow: 0 4px 0 #7b4208, 0 8px 22px rgba(240, 178, 56, 0.55) !important;
+}
+
+.app-shell.v5-shell .hub-gate-chip {
+  border: 1.5px solid #e3b65c !important;
+  border-radius: 999px;
+  background: rgba(46, 30, 18, 0.9) !important;
+  color: #fff2cf !important;
+  font: 700 0.78rem/1.2 var(--font-ui);
+  text-shadow: 0 1px 0 #1e1005;
+}
+
+/* --------------------------------------------------------------------------
+   10. 各核心子场景统一绘本表面（洞府 / 经脉 / 藏剑 / 丹房 / 仙坊 / 分身 / 宗门等）
+   -------------------------------------------------------------------------- */
+/* 洞府棋盘：去掉死黑与生硬菱形，改为温润青玉山水棋格 + 醒目相生绿金徽标 */
+.app-shell.v5-shell [data-scene='cave'] .cave-board-frame,
+.app-shell.v5-shell [data-scene='cave'] .cave-grid-shell {
+  border: 2.5px solid #c9984c;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(76, 152, 134, 0.28), rgba(28, 46, 44, 0.88) 72%);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(214, 248, 236, 0.22);
+}
+
+.app-shell.v5-shell [data-scene='cave'] .cave-tile-action {
+  border: 1.5px solid rgba(154, 214, 194, 0.34);
+  background: rgba(34, 60, 56, 0.58);
+}
+
+.app-shell.v5-shell [data-scene='cave'] .cave-tile-action:hover,
+.app-shell.v5-shell [data-scene='cave'] .cave-tile-action[aria-pressed='true'] {
+  border-color: #ffd56b;
+  background: rgba(54, 94, 84, 0.78);
+}
+
+/* 经脉页：底部次要功能彻底按钮化，告别裸文字 */
+.app-shell.v5-shell [data-scene='meridian'] .meridian-sub-links button,
+.app-shell.v5-shell [data-scene='meridian'] .meridian-actions button:not(.ink-primary):not(.ui-action) {
+  border: 1.5px solid #c9984c;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #4b3523, #302014);
+  color: #fff3d6;
+  font: 700 0.82rem/1.15 var(--font-ui);
+  padding: 6px 11px;
+  box-shadow: 0 2.5px 0 #1d1007;
+}
+
+/* 剧情剧场（InkAvgTheatre）：废除大块刺眼宋体正文，暖褐绘本对话卡 */
+.ink-avg-dialog,
+.ink-avg-box,
+.ink-avg-line {
+  font-family: var(--font-ui);
+}
+
+.ink-avg-line p,
+.ink-avg-text {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  letter-spacing: 0.015em;
+}
+
+/* --------------------------------------------------------------------------
+   11. 通用暖宣纸卡片助手类（供所有重构后场景直接使用）
+   -------------------------------------------------------------------------- */
+.afk-parchment-card {
+  border: 2px solid #c89852;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #fbf3e1 0%, #f1e1c0 100%);
+  color: #2f2014;
+  padding: 10px 12px;
+  box-shadow: 0 3px 0 rgba(92, 56, 20, 0.34), inset 0 1px 0 #ffffff;
+}
+
+.afk-parchment-card small {
+  color: #6b5239;
+  font-weight: 600;
+}
+
+.afk-stat-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px 12px;
+  border: 2px solid #b8843e;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #3c2b1e 0%, #271b12 100%);
+  color: #fff3d6;
+  box-shadow: 0 3px 0 #1b1008, inset 0 1px 0 rgba(255, 240, 200, 0.22);
+}
+
+.afk-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 800 0.88rem/1.15 var(--font-ui);
+  color: #fff4d6;
+  text-shadow: 0 1.5px 0 #1c0f05;
+}
+
+.afk-stat-pill small {
+  color: #dec79e;
+  font-weight: 700;
+  font-size: 0.74rem;
+}
+
+.afk-cost-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font: 800 0.84rem/1.2 var(--font-ui);
+}
+
+.afk-cost-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #c99a52;
+  background: rgba(42, 28, 17, 0.88);
+  color: #fff4d8;
+}
+
+.afk-cost-chip[data-short='true'] {
+  border-color: #f06d5e;
+  color: #ffb2a8;
+}
+
+dialog.ink-dialog .afk-cost-chip {
+  background: #f4e4c4;
+  color: #3a2310;
+}
+
+dialog.ink-dialog .afk-cost-chip[data-short='true'] {
+  background: #fde0dc;
+  color: #a81e15;
+}
+
+/* --------------------------------------------------------------------------
+   12. 轻量化非阻塞解锁提示卡（取代全屏黑底三段说明书） & 通用页签/地图按钮
+   -------------------------------------------------------------------------- */
+.afk-coach-toast-wrap {
+  position: fixed;
+  z-index: 45;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.afk-coach-toast {
+  pointer-events: auto;
+  width: min(408px, 100%);
+  border: 2.5px solid #9c682b;
+  background: linear-gradient(180deg, #fbf3e1 0%, #f0e0be 100%);
+  color: #2f2014;
+  box-shadow:
+    0 0 0 2px #2c1a0d,
+    0 16px 38px rgba(10, 5, 2, 0.58),
+    inset 0 2px 0 rgba(255, 254, 245, 0.9);
+  display: grid;
+}
+
+.afk-coach-toast-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.afk-coach-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ef5a4b, #bf2118);
+  color: #ffffff;
+  font: 800 0.72rem/1.25 var(--font-ui);
+  box-shadow: 0 2px 0 #6b100b;
+}
+
+.afk-coach-toast-head strong {
+  flex: 1 1 auto;
+  color: #3a2009;
+  font: 800 0.96rem/1.2 var(--font-ui);
+}
+
+.afk-coach-close {
+  border-radius: 50%;
+  border: 1.5px solid #b88647;
+  background: #f5e6c5;
+  color: #5b3818;
+  font: 800 1.05rem/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.afk-coach-line {
+  margin: 0;
+  color: #3a2716;
+  font: 600 0.86rem/1.5 var(--font-ui);
+}
+
+.afk-coach-line b {
+  color: #7d4008;
+  font-weight: 800;
+}
+
+.afk-coach-payoff {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #4ba087;
+  background: #dbf3e9;
+  color: #155c48;
+  font: 800 0.76rem/1.25 var(--font-ui);
+}
+
+.afk-coach-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.afk-coach-actions .afk-btn-gem {
+  flex: 1 1 auto;
+  min-height: 40px;
+}
+
+.afk-coach-quiet {
+  border: 1.5px solid #bfa074;
+  border-radius: 10px;
+  background: #ede0c4;
+  color: #6b5239;
+  font: 700 0.78rem/1 var(--font-ui);
+  cursor: pointer;
+}
+
+/* 暖宣纸弹窗内页签统一风格 */
+dialog.ink-dialog .ui-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1.5px solid #c9a062;
+  background: #e7d4ae;
+  margin-bottom: 8px;
+}
+
+dialog.ink-dialog .ui-tabs button {
+  flex: 1 1 0;
+  min-height: 36px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: #5c4228;
+  font: 800 0.82rem/1.15 var(--font-ui);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+dialog.ink-dialog .ui-tabs button[aria-pressed='true'] {
+  border-color: #9e6b2d;
+  background: linear-gradient(180deg, #fffaf0, #f5e5c4);
+  color: #3a1f06;
+  box-shadow: 0 2px 0 rgba(120, 74, 24, 0.25);
+}
+
+/* 山河图主按钮宝石化 */
+.wm-stage .wm-go:not(:disabled) {
+  border: 2px solid #f5d27a;
+  border-radius: 12px;
+  background: var(--jade-button);
+  color: #ffffff;
+  font: 800 0.92rem/1.15 var(--font-ui);
+  text-shadow: 0 1.5px 0 #0e3528;
+  box-shadow: 0 3.5px 0 #10382d;
+}
+
+.wm-stage .wm-heading,
+.wm-stage .wm-footer {
+  background: linear-gradient(180deg, #4b3421 0%, #2d1e13 100%);
+}
+
+/* --------------------------------------------------------------------------
+   13. Wave 4 四大核心高频场景深度绘本精修（锁妖塔 / 经脉 / 藏剑阁 / 五方洞府）
+   -------------------------------------------------------------------------- */
+/* 锁妖塔备战台 */
+.app-shell.v5-shell .vt-place,
+.app-shell.v5-shell .vt-side,
+.app-shell.v5-shell .vt-footer button,
+.app-shell.v5-shell .vt-dao-pill,
+.app-shell.v5-shell .vt-shortcut {
+  border: 2px solid #c99a52;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #4b3523 0%, #312115 100%);
+  color: #fff3d4;
+  font: 700 0.84rem/1.2 var(--font-ui);
+  text-shadow: 0 1.5px 0 #1f1006;
+  box-shadow: 0 3px 0 #1c0f06, inset 0 1px 0 rgba(255, 240, 198, 0.22);
+}
+
+.app-shell.v5-shell .vt-level {
+  border: 2px solid #f2c362;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(78, 52, 28, 0.92), rgba(44, 28, 15, 0.96));
+  color: #fff4d4;
+  padding: 6px 18px;
+  box-shadow: 0 4px 0 #211207, 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.app-shell.v5-shell .vt-level b {
+  font: 800 1.9rem/1 var(--font-ui);
+  color: #ffe27c;
+  text-shadow: 0 2px 0 #2b1504;
+}
+
+.app-shell.v5-shell .vt-foe strong {
+  font: 800 1.15rem/1.25 var(--font-ui);
+  color: #fff6dc;
+  text-shadow: 0 2px 0 #211005;
+}
+
+.app-shell.v5-shell .vt-foe span {
+  font: 700 0.82rem/1.4 var(--font-ui);
+  color: #f4dfba;
+  background: rgba(34, 22, 13, 0.72);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* 经脉气海：把底排次要动作做成统一木牌按钮、突破钮做成鎏金主钮 */
+.app-shell.v5-shell [data-scene='meridian'] .inner-realm-strip {
+  border: 2px solid #d5a352;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #4b3522 0%, #302014 100%);
+  box-shadow: 0 3px 0 #1c0f06;
+}
+
+.app-shell.v5-shell [data-scene='meridian'] .inner-realm-name,
+.app-shell.v5-shell [data-scene='meridian'] .inner-realm-cue {
+  color: #fff3cf;
+  font-weight: 800;
+}
+
+.app-shell.v5-shell [data-scene='meridian'] .inner-books {
+  gap: 7px;
+}
+
+.app-shell.v5-shell [data-scene='meridian'] .inner-books > button {
+  position: relative;
+  border: 2px solid #c9984c;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #4d3623 0%, #312115 100%);
+  color: #fff3d6;
+  font: 800 0.8rem/1.15 var(--font-ui);
+  padding: 6px 10px;
+  box-shadow: 0 3px 0 #1c0f06, inset 0 1px 0 rgba(255, 240, 198, 0.24);
+}
+
+.app-shell.v5-shell [data-scene='meridian'] .inner-books > button[data-ready='true'] {
+  border-color: #fff6c9;
+  background: linear-gradient(180deg, #ffefa8 0%, #f5be3e 50%, #d28115 100%);
+  color: #3b1e04;
+  box-shadow: 0 3.5px 0 #7b4208, 0 6px 16px rgba(235, 168, 44, 0.45);
+}
+
+.app-shell.v5-shell [data-scene='meridian'] .pulse-choices > button:not(.afk-btn-gem) {
+  border: 2px solid #c9984c !important;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #4b3523, #312115) !important;
+  color: #fff3d6 !important;
+  font: 700 0.84rem/1.2 var(--font-ui);
+  padding: 8px 12px;
+  box-shadow: 0 3px 0 #1c0f06 !important;
+}
+
+.app-shell.v5-shell [data-scene='meridian'] .flow-button {
+  border: 2px solid #a87b3c;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #463222, #2b1d13);
+  color: #f3e0b8;
+  font: 800 0.82rem/1.15 var(--font-ui);
+}
+
+.app-shell.v5-shell [data-scene='meridian'] .flow-button[aria-pressed='true'] {
+  border-color: #82f3df;
+  background: linear-gradient(180deg, #225c56, #143b38);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(84, 224, 196, 0.38);
+}
+
+/* 藏剑阁（对标剑与远征霍根英雄页） */
+.app-shell.v5-shell .zz.v8-minimal-stage .worn-strip > button {
+  border: 2px solid #c99a52;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #4a3423 0%, #2f1f14 100%);
+  color: #fff3d4;
+  font: 800 0.8rem/1.2 var(--font-ui);
+  box-shadow: 0 3px 0 #1b0f06;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .worn-strip > button[aria-pressed='true'] {
+  border-color: #ffe07c;
+  background: linear-gradient(180deg, #6e4a22 0%, #482d12 100%);
+  box-shadow: 0 3px 0 #2b1707, 0 0 12px rgba(255, 209, 92, 0.35);
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .stage-head h2 {
+  color: #fff4d2;
+  font: 800 1.18rem/1.2 var(--font-ui);
+  text-shadow: 0 2px 0 #1d0f05;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-wallet-pill {
+  border: 1.5px solid #d5a454;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #493321, #2e1f14);
+  color: #fff3d4;
+  font: 800 0.82rem/1.15 var(--font-ui);
+  padding: 4px 11px;
+}
+
+/* 五方洞府（告别暗黑空菱形，温润青玉地块 + 清晰带图标底栏） */
+
+.app-shell.v5-shell [data-scene='cave'] .cave-home-action {
+  border: 1.5px solid #d5a454;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #4c3624, #322115);
+  color: #fff3d6;
+  font: 800 0.78rem/1.15 var(--font-ui);
+  box-shadow: 0 2.5px 0 #1c0f06;
+}
+
+.app-shell.v5-shell [data-scene='cave'] .cave-home-whisper {
+  color: #fff2cf;
+  background: #352318;
+  padding: 3px 9px;
+  border-radius: 9px;
+  font: 700 0.82rem/1.3 var(--font-ui);
+  text-shadow: 0 1.5px 0 #1c0f05;
+}
+
+.app-shell.v5-shell [data-scene='cave'] .cave-tools {
+  gap: 6px;
+}
+
+.app-shell.v5-shell [data-scene='cave'] .cave-tools > button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 5px 8px;
+  border: 2px solid #c9984c;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #523a26 0%, #342316 100%);
+  color: #fff3d6;
+  font: 800 0.74rem/1.1 var(--font-ui);
+  text-shadow: 0 1.5px 0 #1d0f05;
+  box-shadow: 0 3px 0 #1c0f06;
+}
+
+.app-shell.v5-shell [data-scene='cave'] .cave-tools > button[aria-pressed='true'],
+.app-shell.v5-shell [data-scene='cave'] .cave-tools > button.wfl-entry {
+  border-color: #ffe07c;
+  background: linear-gradient(180deg, #754e24 0%, #4b2f13 100%);
+}
+
+.app-shell.v5-shell [data-scene='cave'] .cave-empty-mark {
+  color: rgba(255, 240, 198, 0.62);
+}
+
+/* --------------------------------------------------------------------------
+   14. Wave 5 五大工坊/丹房/仙坊暖绘本精修
+   -------------------------------------------------------------------------- */
+/* 铸剑炉 / 器传阁 / 铭纹殿 共用暖宣纸工坊卡片 */
+.app-shell.v5-shell .workshop-card,
+.app-shell.v5-shell .workshop-centerpiece,
+.app-shell.v5-shell .workshop-oath-banner {
+  border: 2px solid #c5954d;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fbf3e1 0%, #f0e0be 100%);
+  color: #2f2014;
+  box-shadow: 0 4px 0 rgba(76, 44, 14, 0.42), inset 0 1px 0 #ffffff;
+}
+
+.app-shell.v5-shell .workshop-card h4,
+.app-shell.v5-shell .workshop-centerpiece h3,
+.app-shell.v5-shell .workshop-row strong,
+.app-shell.v5-shell .workshop-oath-banner strong {
+  color: #361d08;
+  font-weight: 800;
+}
+
+.app-shell.v5-shell .workshop-card p,
+.app-shell.v5-shell .workshop-centerpiece p,
+.app-shell.v5-shell .workshop-row small,
+.app-shell.v5-shell .workshop-oath-banner p {
+  color: #473017;
+  font-weight: 600;
+}
+
+.app-shell.v5-shell .workshop-row,
+.app-shell.v5-shell .workshop-affix-card {
+  border: 1.5px solid #cfa86a;
+  border-radius: 10px;
+  background: #fff9ec;
+  color: #2f2014;
+}
+
+.app-shell.v5-shell .workshop-header-bar .ui-tabs {
+  padding: 4px;
+  border: 2px solid #c9984c;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #432f1f, #2c1e13);
+}
+
+.app-shell.v5-shell .workshop-header-bar .ui-tabs button {
+  border-radius: 8px;
+  color: #f3dfba;
+  font: 800 0.84rem/1.15 var(--font-ui);
+}
+
+.app-shell.v5-shell .workshop-header-bar .ui-tabs button[aria-pressed='true'] {
+  background: linear-gradient(180deg, #ffefa8, #f2b73b);
+  color: #3b1e04;
+  box-shadow: 0 2px 0 #7a4208;
+}
+
+/* 控火丹房：醒目黄金窗口 + 实体木牌底栏 */
+.app-shell.v5-shell [data-scene='alchemy'] .kiln-stamp {
+  border: 2px solid #c9984c;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #523a26, #342316);
+  color: #fff3d6;
+  font: 800 0.78rem/1.15 var(--font-ui);
+  box-shadow: 0 3px 0 #1c0f06;
+}
+
+.app-shell.v5-shell [data-scene='alchemy'] .kiln[data-window='true'] .hearth {
+  border: 2.5px solid #fff7c2;
+  background: radial-gradient(circle at 50% 35%, #fff4b2, #f5b632 60%, #c86d0c 100%);
+  color: #3b1c03;
+  box-shadow: 0 0 28px rgba(255, 212, 86, 0.85), 0 4px 0 #7a3e06;
+}
+
+.app-shell.v5-shell [data-scene='alchemy'] .kiln-head,
+.app-shell.v5-shell [data-scene='alchemy'] .kiln-foot {
+  border: 2px solid #c9984c;
+  border-radius: 13px;
+  background: rgba(46, 32, 20, 0.92);
+  color: #fff4d8;
+}
+
+/* 万宝仙坊：暖宣纸商品货架卡 + 清晰锁货与价格 */
+.app-shell.v5-shell [data-scene='market'] .market-keeper-banner {
+  border: 2px solid #c9984c;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fbf3e1, #eedab3);
+  color: #2f2014;
+  box-shadow: 0 3px 0 rgba(76, 44, 14, 0.35);
+}
+
+.app-shell.v5-shell [data-scene='market'] .market-keeper-copy strong {
+  color: #3d2109;
+  font-weight: 800;
+}
+
+.app-shell.v5-shell [data-scene='market'] .market-keeper-copy p {
+  color: #634a32;
+  font-weight: 600;
+}
+
+.app-shell.v5-shell [data-scene='market'] .hall-lot {
+  border: 2px solid #c5954d;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e4c4 100%);
+  color: #2f2014;
+  box-shadow: 0 3px 0 rgba(88, 52, 18, 0.32), inset 0 1px 0 #ffffff;
+}
+
+.app-shell.v5-shell [data-scene='market'] .hall-lot .hall-label strong {
+  color: #2f1c0b;
+  font-weight: 800;
+}
+
+.app-shell.v5-shell [data-scene='market'] .hall-lot .hall-price {
+  --craft-gold: #ffe7a2;
+  border-radius: 999px;
+  background: #472e19;
+  color: #ffe7a2;
+  padding: 3px 9px;
+  font-weight: 800;
+}
+
+.app-shell.v5-shell [data-scene='market'] .hall-stops button {
+  border: 2px solid #b5843c;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #4b3523, #302014);
+  color: #f4dfba;
+  font: 800 0.82rem/1.15 var(--font-ui);
+}
+
+.app-shell.v5-shell [data-scene='market'] .hall-stops button[aria-selected='true'] {
+  border-color: #fff2b8;
+  background: linear-gradient(180deg, #ffefa8, #f2b73b);
+  color: #3b1e04;
+}
+
+/* --------------------------------------------------------------------------
+   15. Wave 6 六大中后期场景统一绘本精修（分身 / 宗门 / 星盘 / 法则 / 名门 / 论道）
+   -------------------------------------------------------------------------- */
+/* 元婴分身：剑与远征悬赏栏式暖宣纸任务卡 */
+.app-shell.v5-shell [data-scene='clones'] .journey-seal,
+.app-shell.v5-shell [data-scene='clones'] .journey-line {
+  border: 2px solid #c5954d;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #fbf3e1 0%, #f0dfbc 100%);
+  color: #2f2014;
+  box-shadow: 0 3px 0 rgba(82, 48, 16, 0.34), inset 0 1px 0 #ffffff;
+}
+
+.app-shell.v5-shell [data-scene='clones'] .journey-seal strong,
+.app-shell.v5-shell [data-scene='clones'] .journey-line strong {
+  color: #361d08;
+  font-weight: 800;
+}
+
+.app-shell.v5-shell [data-scene='clones'] .journey-seal small,
+.app-shell.v5-shell [data-scene='clones'] .journey-progress {
+  color: #473017;
+  font-weight: 700;
+}
+
+.app-shell.v5-shell [data-scene='clones'] .journey-track {
+  background: #d8c39b;
+  border: 1px solid #a87b3c;
+}
+
+/* 问道星盘顶部页签 & 法则星穹解签卡 */
+.app-shell.v5-shell .star-top-tabs {
+  gap: 6px;
+  padding: 5px;
+  border: 2px solid #c9984c;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #473221, #2c1e13);
+}
+
+.app-shell.v5-shell .star-top-tab:has(.afk-red-dot) { padding-right: 21px; }
+.app-shell.v5-shell .star-top-tab {
+  border-radius: 9px;
+  color: #f4dfba;
+  font: 800 0.82rem/1.15 var(--font-ui);
+}
+
+.app-shell.v5-shell .star-top-tab[aria-selected='true'] {
+  border-color: #fff2b8;
+  background: linear-gradient(180deg, #ffefa8, #f2b73b);
+  color: #3b1e04;
+  box-shadow: 0 2px 0 #7b4208;
+}
+
+.app-shell.v5-shell [data-scene='laws'] .law-reading {
+  border: 2px solid #c9984c;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #fbf3e1 0%, #f0dfbc 100%);
+  color: #2f2014;
+  box-shadow: 0 4px 0 rgba(76, 44, 14, 0.36);
+}
+
+.app-shell.v5-shell [data-scene='laws'] .law-reading h3 {
+  color: #361d08;
+  font-weight: 800;
+}
+
+.app-shell.v5-shell [data-scene='laws'] .law-reading p,
+.app-shell.v5-shell [data-scene='laws'] .law-reading span {
+  color: #543e29;
+}
+
+/* 天骄论道台 & 天下名门暖宣纸焦点卡 */
+.app-shell.v5-shell [data-scene='arena'] .arena-focus-card,
+.app-shell.v5-shell [data-scene='arena'] .gauntlet-step-card,
+.app-shell.v5-shell [data-scene='school'] .school-gate-card {
+  border: 2px solid #c5954d;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fbf3e1 0%, #f0dfbc 100%);
+  color: #2f2014;
+  box-shadow: 0 4px 0 rgba(76, 44, 14, 0.36), inset 0 1px 0 #ffffff;
+}
+
+.app-shell.v5-shell [data-scene='arena'] .arena-focus-card h3,
+.app-shell.v5-shell [data-scene='arena'] .arena-focus-card strong,
+.app-shell.v5-shell [data-scene='arena'] .gauntlet-step-card strong {
+  color: #361d08;
+  font-weight: 800;
+}
+
+.app-shell.v5-shell [data-scene='arena'] .arena-focus-card small,
+.app-shell.v5-shell [data-scene='arena'] .arena-focus-card p,
+.app-shell.v5-shell [data-scene='arena'] .gauntlet-step-card small {
+  color: #473017;
+  font-weight: 600;
+}
+
+.app-shell.v5-shell [data-scene='arena'] .arena-challenge-btn:not(:disabled) {
+  border: 2px solid #f5d27a;
+  border-radius: 12px;
+  background: var(--jade-button);
+  color: #ffffff;
+  font: 800 0.96rem/1.2 var(--font-ui);
+  text-shadow: 0 1.5px 0 #0e3528;
+  box-shadow: 0 4px 0 #10382d;
+}
+
+.app-shell.v5-shell [data-scene='sect'] .sect-foundation {
+  border: 2.5px solid #c5954d;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fbf3e1, #eed9b2);
+  color: #2f2014;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.42);
+}
+
+/* --------------------------------------------------------------------------
+   16. Wave 7 万象图鉴 / 轮回飞升 / 存档设置暖绘本精修
+   -------------------------------------------------------------------------- */
+.app-shell.v5-shell .codex-mode-pill,
+.app-shell.v5-shell .codex-volume-pill {
+  border: 2px solid #b5843c;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #4b3523, #302014);
+  color: #f4dfba;
+  font: 800 0.8rem/1.15 var(--font-ui);
+}
+
+.app-shell.v5-shell .codex-mode-pill[aria-selected='true'],
+.app-shell.v5-shell .codex-volume-pill[aria-pressed='true'] {
+  border-color: #fff2b8;
+  background: linear-gradient(180deg, #ffefa8, #f2b73b);
+  color: #3b1e04;
+  box-shadow: 0 2px 0 #7b4208;
+}
+
+dialog.ink-dialog .karma-plaque {
+  border: 2px solid #c5954d;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fffaf0, #f2e2c1);
+  color: var(--sf-fg);
+}
+
+dialog.ink-dialog .ink-mixer {
+  border: 1.5px solid #cfa86a;
+  border-radius: 12px;
+  background: #fff9ec;
+  color: var(--sf-fg);
+  padding: 12px;
+}
+
+dialog.ink-dialog .ink-mixer header h3,
+dialog.ink-dialog .ink-mixer label span {
+  color: #351f0a;
+  font-weight: 800;
+}
+
+dialog.ink-dialog .ink-mixer button {
+  border: 1.5px solid #a87638;
+  border-radius: 9px;
+  background: #f3e3c2;
+  color: #3a2310;
+  font-weight: 700;
+}
+
+dialog.ink-dialog .ink-mixer button[aria-pressed='true'] {
+  border-color: #7b4208;
+  background: linear-gradient(180deg, #ffefa8, #f2b73b);
+  color: #3a1d04;
+}
+
+.app-shell.v5-shell [data-scene='ascension'] .sky-call {
+  border: 2px solid #d5a352;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(58, 39, 24, 0.92), rgba(34, 22, 13, 0.96));
+  color: #fff4d6;
+  padding: 16px;
+}
+
+/* --------------------------------------------------------------------------
+   17. 真机浏览器视觉巡检全量修复（对比度 / 红点 / 顶部不遮挡提示条 / 细节对齐）
+   -------------------------------------------------------------------------- */
+/* Fix 1: 暖宣纸容器内统一反转 CraftCueText 配色为高可读深色墨调 */
+dialog.ink-dialog,
+.coffer-popover,
+.hall-lot,
+.market-keeper-banner,
+.workshop-card,
+.workshop-centerpiece,
+.afk-parchment-card {
+  --craft-gold: #8a4606;
+  --craft-jade: #146c4e;
+  --craft-red: #b8251a;
+}
+
+/* Fix 2: 背包与角色弹窗 —— 战力金字保护 + 随身灵资改为明快暖宣纸卡（彻底消除暗底暗字） */
+dialog.ink-dialog .afk-power-badge strong,
+dialog.ink-dialog .afk-power-badge .afk-power-val {
+  color: #ffe37e !important;
+  text-shadow: 0 1.5px 0 #2b1504 !important;
+}
+
+dialog.ink-dialog .daobody-res-grid .ui-info {
+  background: linear-gradient(180deg, #fffaf0 0%, #f4e4c4 100%);
+  border: 1.5px solid #cfa86a;
+  border-radius: 12px;
+  color: var(--sf-fg);
+  padding: 8px 10px;
+  box-shadow: 0 2px 0 rgba(120, 74, 24, 0.2), inset 0 1px 0 #ffffff;
+}
+
+dialog.ink-dialog .daobody-res-chip {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+dialog.ink-dialog .daobody-res-chip small {
+  color: #6b5138;
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+dialog.ink-dialog .daobody-res-chip strong {
+  color: #7c3e08;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Fix 3: 存档与设置弹窗（SaveModal）全面适配暖宣纸高对比度 */
+dialog[data-sheet='shell:save'].ink-dialog {
+  --jade-muted: #5d4630;
+  --jade-light: var(--sf-accent-jade);
+  --jade-gold: #3a1f06;
+  --jade-edge: rgba(154, 106, 48, 0.34);
+}
+
+dialog.ink-dialog .jade-tabs {
+  background: #e7d4ae;
+  border-block: 1.5px solid #c9a062;
+  padding: 5px 8px;
+  gap: 6px;
+}
+
+dialog.ink-dialog .jade-tabs button {
+  color: #5c4228;
+  font: 800 0.88rem/1.2 var(--font-ui);
+  border-radius: 9px;
+  min-height: 40px;
+}
+
+dialog.ink-dialog .jade-tabs button[aria-selected='true'] {
+  background: linear-gradient(180deg, #fffaf0, #f5e5c4);
+  color: #3a1f06;
+  border: 1.5px solid #9e6b2d;
+  box-shadow: 0 2px 0 rgba(120, 74, 24, 0.24);
+}
+
+dialog.ink-dialog .jade-tabs button[aria-selected='true']::after {
+  display: none;
+}
+
+dialog.ink-dialog .jade-save .jade-pane p,
+dialog.ink-dialog .jade-save .jade-pane label,
+dialog.ink-dialog .jade-save .jade-pane h3,
+dialog.ink-dialog .jade-save .jade-pane h4,
+dialog.ink-dialog .jade-save .jade-pane small,
+dialog.ink-dialog .jade-save .save-tools,
+dialog.ink-dialog .jade-save .save-reset > p {
+  color: #3a2614;
+}
+
+dialog.ink-dialog .jade-save .jade-pane label,
+dialog.ink-dialog .jade-save .jade-pane h3 {
+  font-weight: 800;
+}
+
+/* 保留深色月夜云阁横幅卡片内部亮白文字 */
+dialog.ink-dialog .jade-save .jade-moon h3,
+dialog.ink-dialog .jade-save .jade-moon p {
+  color: #fff6df;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+dialog.ink-dialog .jade-save input:not([type='checkbox']):not([type='radio']):not([type='range']),
+dialog.ink-dialog .jade-save textarea {
+  background: #fffdf7;
+  color: var(--sf-fg);
+  border: 2px solid #b5843c;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+dialog.ink-dialog .jade-save input::placeholder,
+dialog.ink-dialog .jade-save textarea::placeholder {
+  color: var(--sf-fg-muted);
+}
+
+/* Fix 4: 离线收益弹窗（OfflineBriefingModal）暗色山水头卡亮白字 + 暖纸推荐卡 + 居中按钮 + 清晰展开钮 */
+dialog.ink-dialog .return-briefing .letter-landscape h3,
+dialog.ink-dialog .return-briefing .letter-landscape dt,
+dialog.ink-dialog .return-briefing .letter-landscape dd,
+dialog.ink-dialog .return-briefing .letter-landscape span {
+  color: #fff6df;
+  text-shadow: 0 1.5px 0 rgba(10, 24, 24, 0.85);
+}
+
+dialog.ink-dialog .return-briefing .return-verdict {
+  background: linear-gradient(180deg, #fffaf0, #f3e3c2);
+  border: 1.5px solid #cfa86a;
+  border-radius: 13px;
+  color: var(--sf-fg);
+  padding: 12px;
+}
+
+dialog.ink-dialog .return-briefing .return-verdict h3 {
+  color: #361d08;
+  font-weight: 800;
+}
+
+dialog.ink-dialog .return-briefing .return-main {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+
+dialog.ink-dialog .return-briefing .return-ledger-toggle,
+dialog.ink-dialog .return-briefing .return-ledger-toggle span,
+dialog.ink-dialog .return-briefing .return-ledger-toggle strong {
+  color: #6b3c0e;
+  font-weight: 800;
+}
+
+/* Fix 5: 仙山「经脉」红点彻底防父级 span 样式污染，永远保持高饱和红底白字 ! */
+.app-shell.v5-shell span.afk-red-dot,
+.app-shell.v5-shell .hub-landmark span.afk-red-dot,
+dialog.ink-dialog span.afk-red-dot {
+  position: absolute;
+  background: linear-gradient(180deg, #ac221b 0%, #991710 56%, #7d110c 100%) !important;
+  color: #ffffff !important;
+  border: 2px solid #fff8ea !important;
+  text-shadow: 0 1px 0 rgba(70, 6, 4, 0.9) !important;
+  box-shadow: 0 2px 0 rgba(88, 10, 6, 0.9), 0 4px 10px rgba(212, 32, 22, 0.52) !important;
+}
+
+/* Fix 6: 挂机宝箱推荐卡暖金高可读 + 万宝仙坊道心按钮清晰木铜化 */
+.app-shell.v5-shell .coffer-smart-cta {
+  background: linear-gradient(180deg, #fff6d9 0%, #f3d796 100%);
+  border: 2px solid #c98f32;
+  border-radius: 11px;
+  color: #3a1f06;
+  box-shadow: 0 3px 0 #8a5614;
+}
+
+.app-shell.v5-shell .coffer-smart-cta .coffer-smart-copy small {
+  color: #7c4a12;
+  font-weight: 800;
+}
+
+.app-shell.v5-shell .coffer-smart-cta .coffer-smart-copy strong {
+  color: #331804;
+  font-weight: 800;
+}
+
+.app-shell.v5-shell .coffer-smart-cta em {
+  background: #6b3505;
+  color: #fff4cf;
+}
+
+.app-shell.v5-shell [data-scene='market'] .hall-wish {
+  background: linear-gradient(180deg, #523924 0%, #332215 100%);
+  border: 2px solid #d7a858;
+  border-radius: 999px;
+  color: #fff4d6;
+  font: 800 0.78rem/1.1 var(--font-ui);
+  padding: 6px 12px;
+  box-shadow: 0 2.5px 0 #1f1107;
+}
+
+/* Fix 7: 藏剑阁立绘右上角 ⓘ 按钮紧致化，去掉多余大黑圈 */
+.app-shell.v5-shell .zz .portrait-wrap .ui-info {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid #d7a858;
+  background: linear-gradient(180deg, #523924, #322114);
+  color: #fff3d2;
+}
+
+/* Fix 8: 新解锁提示条改为顶部紧致单行横幅，绝不遮挡任何底部主按钮或阵盘！ */
+.afk-coach-toast-wrap {
+  inset: max(58px, calc(54px + env(safe-area-inset-top))) 0 auto;
+  padding: 4px 10px 0;
+}
+
+.afk-coach-toast {
+  padding: 9px 11px;
+  gap: 6px;
+  border-radius: 13px;
+}
+
+.afk-coach-compact-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.afk-coach-compact-row .afk-coach-line {
+  flex: 1 1 auto;
+  font-size: 0.78rem;
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.afk-coach-go {
+  flex: none;
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.afk-coach-quiet {
+  padding: 4px 8px;
+  font-size: 0.72rem;
+}
+
+.afk-coach-close {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+}
+
+/* Fix 9: 桌面端与移动端仙山主行动条副文案防截断溢出 */
+.app-shell.v5-shell .hub-quest-slip > span {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.app-shell.v5-shell .hub-quest-slip small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   18. 统一语义富文本（StoryRichText）与绘本阅读卡（StoryDescCard）
+       告别“散装 PPT 碎框”：一整块温润宣纸段落 + 重点加粗标色
+   ========================================================================== */
+.sb-rt {
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+/* 暖宣纸浅底高对比语义色（WCAG AA+，压过弹窗内通用 strong 深棕覆盖） */
+.sb-rt-gold,
+dialog.ink-dialog strong.sb-rt-gold,
+.app-shell.v5-shell strong.sb-rt-gold { color: #723306 !important; }
+.sb-rt-gain,
+dialog.ink-dialog strong.sb-rt-gain,
+.app-shell.v5-shell strong.sb-rt-gain { color: #084632 !important; }
+.sb-rt-cost,
+dialog.ink-dialog strong.sb-rt-cost,
+.app-shell.v5-shell strong.sb-rt-cost { color: #8f2417 !important; }
+.sb-rt-trigger,
+dialog.ink-dialog strong.sb-rt-trigger,
+.app-shell.v5-shell strong.sb-rt-trigger { color: #153f64 !important; }
+
+/* 深胡桃木/暗底自动反转高亮色 */
+.sb-desc-card.is-wood strong.sb-rt-gold,
+.mtr-dialog strong.sb-rt-gold,
+.sd-desk strong.sb-rt-gold { color: #ffe08a !important; }
+.sb-desc-card.is-wood strong.sb-rt-gain,
+.mtr-dialog strong.sb-rt-gain,
+.sd-desk strong.sb-rt-gain { color: #7ef2c2 !important; }
+.sb-desc-card.is-wood strong.sb-rt-cost,
+.mtr-dialog strong.sb-rt-cost,
+.sd-desk strong.sb-rt-cost { color: #ffaaa2 !important; }
+.sb-desc-card.is-wood strong.sb-rt-trigger,
+.mtr-dialog strong.sb-rt-trigger,
+.sd-desk strong.sb-rt-trigger { color: #9fd4ff !important; }
+
+.sb-desc-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  text-align: left;
+}
+
+.sb-desc-card.is-parchment {
+  border: 2px solid #c9984c;
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e4c4 100%);
+  color: #2f2014;
+  box-shadow: 0 3px 0 rgba(94, 56, 18, 0.28), inset 0 1px 0 #ffffff;
+}
+
+.sb-desc-card.is-wood {
+  border: 2px solid #c9984c;
+  background: linear-gradient(180deg, rgba(66, 46, 28, 0.94) 0%, rgba(40, 26, 16, 0.96) 100%);
+  color: #f8ecd2;
+  box-shadow: 0 4px 0 #1c0f06, inset 0 1px 0 rgba(255, 240, 200, 0.18);
+}
+
+.sb-desc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid rgba(168, 122, 56, 0.24);
+}
+
+.sb-desc-card.is-wood .sb-desc-head {
+  border-bottom-color: rgba(236, 196, 120, 0.22);
+}
+
+.sb-desc-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.sb-desc-title {
+  margin: 0;
+  flex: 1 1 auto;
+  font: 800 0.96rem/1.3 var(--font-ui);
+  color: #3a1f07;
+}
+
+.sb-desc-card.is-wood .sb-desc-title {
+  color: #ffe7a8;
+}
+
+.sb-desc-badge {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font: 800 0.74rem/1.25 var(--font-ui);
+  background: linear-gradient(180deg, #523822, #332113);
+  border: 1px solid #d5a454;
+  color: #ffe9b3;
+}
+
+.sb-desc-body {
+  display: grid;
+  gap: 6px;
+}
+
+.sb-desc-para {
+  margin: 0;
+  font: 600 0.88rem/1.65 var(--font-ui);
+  color: inherit;
+  text-wrap: pretty;
+}
+
+.sb-desc-foot {
+  padding-top: 6px;
+  border-top: 1px dashed rgba(168, 122, 56, 0.28);
+}
+
+/* ==========================================================================
+   19. 四大截屏重灾区深度统一（藏剑阁 / 大道阶途 / 五方洞府 / 铭纹殿）
+   ========================================================================== */
+
+/* --- 19.1 藏剑阁：干掉 4 个暗黑 PPT 碎框，统一成“英雄展台 + 暖宣纸信息卡” --- */
+.app-shell.v5-shell .zz.v8-minimal-stage {
+  background: linear-gradient(180deg, rgba(36, 25, 16, 0.55) 0%, rgba(28, 19, 12, 0.92) 100%);
+  gap: 8px;
+  text-shadow: none;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .alcove {
+  border: 2px solid #c99a52;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(247, 206, 118, 0.2), rgba(45, 30, 18, 0.92) 70%),
+    linear-gradient(180deg, #432e1d 0%, #2a1c11 100%);
+  box-shadow: 0 5px 18px rgba(10, 5, 2, 0.45), inset 0 1px 0 rgba(255, 240, 198, 0.22);
+  padding: 10px 12px;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .portrait-wrap {
+  min-height: 118px;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .blade .moon {
+  background: radial-gradient(circle at 46% 42%, rgba(255, 236, 178, 0.52), rgba(226, 176, 86, 0.24) 55%, transparent 74%);
+  border: 1.5px solid rgba(246, 214, 140, 0.5);
+  box-shadow: 0 0 36px rgba(244, 194, 96, 0.28);
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .blade .stamp {
+  writing-mode: horizontal-tb;
+  top: 6px;
+  left: 6px;
+  right: auto;
+  bottom: auto;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #f0c975;
+  background: linear-gradient(180deg, #54371e, #331f10);
+  color: #ffe8a6;
+  font: 800 0.8rem/1.2 var(--font-ui);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .blade .votive {
+  writing-mode: horizontal-tb;
+  position: absolute;
+  top: 34px;
+  left: 6px;
+  right: auto;
+  bottom: auto;
+  width: auto;
+  height: auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid #f2b46d;
+  background: linear-gradient(180deg, #a83324, #701a11);
+  color: #fff2d4;
+  font: 700 0.72rem/1.2 var(--font-ui);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .alcove .ui-stats {
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(229, 185, 92, 0.45);
+  background: rgba(31, 20, 12, 0.72);
+  color: #faedd2;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .alcove .ui-stats strong {
+  color: #ffe393;
+  font: 800 0.84rem/1.2 var(--font-ui);
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .alcove .ui-stats b[data-sign='1'] {
+  color: #7ef2c2;
+  font-weight: 800;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage > section {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 6px 10px 10px;
+  text-align: left;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .sb-gear-hero-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 2px solid #c9984c;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e4c4 100%);
+  color: #2f2014;
+  box-shadow: 0 3px 0 rgba(94, 56, 18, 0.3), inset 0 1px 0 #ffffff;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .sb-gear-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .sb-gear-hero-card h2 {
+  margin: 0;
+  color: #361d08;
+  font: 800 1.2rem/1.2 var(--font-ui);
+  letter-spacing: 0.02em;
+  text-shadow: none;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-star-progress {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-star-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-stars {
+  color: #88420c;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-star-row strong {
+  color: #3d2109;
+  font: 800 0.92rem/1.2 var(--font-ui);
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-progress-track {
+  height: 11px;
+  border-radius: 999px;
+  border: 1.5px solid #a87b3c;
+  background: #dfd0b0;
+  overflow: hidden;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-progress-fill {
+  background: linear-gradient(90deg, #27b89c, #5be8d8);
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-milestone-hint {
+  margin: 2px 0 0;
+  font: 600 0.84rem/1.5 var(--font-ui);
+  color: #4f3924;
+  text-align: left;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-evo-strip {
+  margin: 0;
+}
+
+.sb-evo-track {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  border-radius: 10px;
+  background: rgba(168, 122, 56, 0.14);
+}
+
+.v8-evo-strip .sb-evo-track li {
+  text-align: center;
+  padding: 5px 4px;
+  border-radius: 8px;
+  font: 700 0.76rem/1.25 var(--font-ui);
+  color: #604428;
+  border: 1px solid transparent;
+}
+
+.v8-evo-strip .sb-evo-track li.is-lit {
+  color: #5b2e07;
+  background: linear-gradient(180deg, #fff7dd, #f5d892);
+  border-color: #c98f32;
+}
+
+.v8-evo-strip .sb-evo-track li[aria-current='true'] {
+  color: #0e523a;
+  background: linear-gradient(180deg, #e0faf0, #b8ecd6);
+  border-color: #1f8e68;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .stage-wallet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+/* --- 19.2 任务与故事 → 大道阶途卡片（左徽章 + 中高亮整段 + 右对齐主按钮） --- */
+dialog.ink-dialog .sb-dao-list {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+dialog.ink-dialog .sb-dao-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px 13px;
+  border: 2px solid #c99a52;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e4c4 100%);
+  color: var(--sf-fg);
+  box-shadow: 0 3px 0 rgba(94, 56, 18, 0.25), inset 0 1px 0 #ffffff;
+}
+
+dialog.ink-dialog .sb-dao-card.is-ready {
+  border-color: #259972;
+  background: linear-gradient(180deg, #f5fff9 0%, #dff5ea 100%);
+}
+
+dialog.ink-dialog .sb-dao-card.is-tracked {
+  border-color: #d68d1f;
+  box-shadow: 0 3px 0 rgba(138, 84, 16, 0.35), 0 0 0 2px rgba(242, 183, 59, 0.28);
+}
+
+.sb-dao-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.sb-dao-emblem {
+  flex: none;
+  margin-top: 2px;
+  filter: drop-shadow(0 2px 3px rgba(44, 26, 14, 0.35));
+}
+
+.sb-dao-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.sb-dao-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.sb-dao-head strong {
+  color: #361d08;
+  font: 800 1.02rem/1.25 var(--font-ui);
+}
+
+.sb-dao-tier-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(138, 92, 34, 0.14);
+  color: #6b4316;
+  font: 800 0.74rem/1.2 var(--font-ui);
+}
+
+.sb-dao-ready-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #12664f, #0e523e);
+  color: #ffffff;
+  font: 800 0.74rem/1.2 var(--font-ui);
+}
+
+.sb-dao-desc {
+  margin: 0;
+  font: 600 0.85rem/1.58 var(--font-ui);
+  color: #463220;
+  text-align: left;
+}
+
+.sb-dao-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(168, 122, 56, 0.28);
+}
+
+.sb-dao-track-btn {
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #bfa074;
+  background: #f4e6c8;
+  color: #5e4429;
+  font: 700 0.8rem/1.15 var(--font-ui);
+  cursor: pointer;
+}
+
+.sb-dao-track-btn.is-active {
+  border-color: #1d8a65;
+  background: #ddf6eb;
+  color: #0f5c41;
+}
+
+.sb-dao-cta-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-inline-start: auto;
+}
+
+.sb-dao-cta-group .sb-dao-go-btn {
+  min-height: 38px;
+  padding: 6px 12px;
+}
+
+.sb-dao-cta-group .afk-btn-forge {
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 0.84rem;
+}
+
+.sb-dao-hero-desc {
+  margin-top: 8px;
+}
+
+/* --- 19.3 五方洞府：暖青玉雕石庭院阵盘，告别冷黑青色 --- */
+.app-shell.v5-shell [data-scene='cave'] .cave-board {
+  border: 3px solid #d5a454;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(74, 138, 108, 0.44), rgba(38, 63, 52, 0.94) 68%, rgba(30, 44, 34, 0.98) 100%);
+  box-shadow:
+    0 12px 30px rgba(14, 8, 3, 0.56),
+    inset 0 2px 0 rgba(255, 240, 200, 0.3),
+    inset 0 0 28px rgba(213, 164, 84, 0.14);
+}
+
+.app-shell.v5-shell [data-scene='cave'] .cave-board::before {
+  background: radial-gradient(circle, rgba(229, 185, 92, 0.14), rgba(36, 56, 44, 0.55) 60%, transparent 74%);
+}
+
+.app-shell.v5-shell [data-scene='cave'] .cave-board::after {
+  border-radius: 24px;
+  border: 1.5px solid rgba(246, 214, 140, 0.42);
+}
+
+.app-shell.v5-shell [data-scene='cave'] .cave-tile-action {
+  border-radius: 14px;
+}
+
+.app-shell.v5-shell [data-scene='cave'] .cave-tile-action:hover {
+  background: radial-gradient(closest-side, rgba(255, 232, 166, 0.22), transparent);
+}
+
+.app-shell.v5-shell [data-scene='cave'] .garden-view .has-building .garden-plot {
+  filter: drop-shadow(0 4px 5px rgba(24, 14, 6, 0.62)) drop-shadow(0 0 8px rgba(245, 210, 128, 0.28));
+}
+
+.app-shell.v5-shell [data-scene='cave'] .plot-name {
+  color: #fff4d2;
+  font-weight: 800;
+  text-shadow: 0 1.5px 2px #1c0f05, 0 0 4px #1c0f05;
+}
+
+/* --- 19.4 铭纹殿：精绘兵器雷纹祭坛 + 统一暖宣纸富文本卡（干掉涂鸦紫雷） --- */
+.app-shell.v5-shell .sb-refining-stage {
+  display: grid;
+  gap: 14px;
+  align-content: center;
+  justify-items: center;
+  padding: 10px 12px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.app-shell.v5-shell .sb-refining-pedestal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  border: 3px solid #e4b65e;
+  background:
+    radial-gradient(circle at 48% 38%, rgba(255, 236, 178, 0.34), rgba(145, 96, 204, 0.28) 54%, rgba(44, 28, 19, 0.94) 84%);
+  box-shadow:
+    0 10px 28px rgba(14, 7, 3, 0.56),
+    0 0 32px rgba(235, 178, 72, 0.32),
+    inset 0 0 20px rgba(255, 238, 188, 0.25);
+  padding: 0;
+  overflow: visible;
+}
+
+.sb-thunder-halo {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 2px dashed rgba(247, 211, 126, 0.56);
+  pointer-events: none;
+  animation: sb-ring-spin 26s linear infinite;
+}
+
+.sb-thunder-ring {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 240, 196, 0.45);
+  box-shadow: inset 0 0 18px rgba(182, 132, 246, 0.32);
+  pointer-events: none;
+}
+
+@keyframes sb-ring-spin {
+  to { transform: rotate(360deg); }
+}
+
+.sb-refining-art {
+  position: relative;
+  z-index: 1;
+  width: 122px;
+  height: 122px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(20, 10, 4, 0.65)) drop-shadow(0 0 14px rgba(255, 214, 120, 0.35));
+}
+
+.sb-refining-swap-pill {
+  position: absolute;
+  bottom: -10px;
+  z-index: 2;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #f2c872;
+  background: linear-gradient(180deg, #543922, #332113);
+  color: #fff2ce;
+  font: 800 0.74rem/1.2 var(--font-ui);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+.sb-refining-card {
+  width: 100%;
+}
+
+.sb-refining-sig {
+  margin-bottom: 4px;
+}
+
+.sb-refining-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.sb-refining-actions .afk-btn-forge {
+  flex: 1 1 auto;
+}
+
+/* ==========================================================================
+   20. 全量 45+ 深层子界面统一绘本皮肤（零冷青黑底遗漏）
+   ========================================================================== */
+
+/* 20.1 长生录 / 天道书阁 / 山河来信 / 轮回渡口确认弹窗 / 观星台弹窗 */
+dialog.ink-dialog[data-sheet='chronicle:book'],
+dialog.ink-dialog:has(.st-page),
+dialog.ink-dialog[data-sheet='prestige:confirm'],
+dialog.ink-dialog[data-sheet='star:observatory'] {
+  --cs-edge: rgba(168, 122, 56, 0.34);
+  --cs-gold: #7a3e08;
+  --cs-jade: #146e4e;
+  --cs-faint: #68523a;
+  --st-gold: #7a3e08;
+  --st-wet: #146e4e;
+  --st-pale: #68523a;
+  --st-thread: rgba(168, 122, 56, 0.28);
+  --fr-gold: #7a3e08;
+  --fr-jade: #146e4e;
+  --fr-wash: #68523a;
+  --fr-thread: rgba(168, 122, 56, 0.28);
+  --m-gold: #7a3e08;
+  --m-cyan: #146e4e;
+  --m-rice: #2b1d12;
+  --m-mute: #68523a;
+  --m-edge: rgba(168, 122, 56, 0.32);
+  border: 2.5px solid #c9994a;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #faf2df 0%, #f1e3c4 58%, #e6d3ad 100%);
+  color: #2b1d12;
+  box-shadow: 0 22px 64px rgba(15, 9, 4, 0.65), 0 0 0 1px #2c1a0e;
+}
+
+dialog.ink-dialog[data-sheet='chronicle:book'] .ink-dialog-heading,
+dialog.ink-dialog:has(.st-page) .ink-dialog-heading,
+dialog.ink-dialog[data-sheet='prestige:confirm'] .ink-dialog-heading,
+dialog.ink-dialog[data-sheet='star:observatory'] .ink-dialog-heading {
+  background: linear-gradient(180deg, #4b311d 0%, #342012 58%, #27170c 100%);
+  border-bottom: 2px solid #c9994a;
+}
+
+dialog.ink-dialog[data-sheet='chronicle:book'] .ink-dialog-heading h2,
+dialog.ink-dialog:has(.st-page) .ink-dialog-heading h2,
+dialog.ink-dialog[data-sheet='prestige:confirm'] .ink-dialog-heading h2,
+dialog.ink-dialog[data-sheet='star:observatory'] .ink-dialog-heading h2 {
+  color: #ffeab3;
+  font-family: var(--font-ui);
+  font-weight: 800;
+}
+
+dialog.ink-dialog[data-sheet='chronicle:book'] .ink-dialog-heading p,
+dialog.ink-dialog:has(.st-page) .ink-dialog-heading p,
+dialog.ink-dialog[data-sheet='prestige:confirm'] .ink-dialog-heading p,
+dialog.ink-dialog[data-sheet='star:observatory'] .ink-dialog-heading p {
+  color: #ebd6ab;
+}
+
+dialog.ink-dialog .td-cabinet h3,
+dialog.ink-dialog .td-cabinet h4,
+dialog.ink-dialog .st-page h3,
+dialog.ink-dialog .st-page strong {
+  color: #3a1f07;
+  font-family: var(--font-ui);
+}
+
+dialog.ink-dialog .td-cabinet p,
+dialog.ink-dialog .st-page p {
+  color: #463220;
+}
+
+dialog.ink-dialog .td-cabinet .td-studio button {
+  background: linear-gradient(180deg, #fffaf0 0%, #f1dfb9 100%);
+  border: 1.5px solid #c5954d;
+  border-radius: 10px;
+  color: #3a1f07;
+  font-weight: 800;
+}
+
+/* 20.2 经脉绝境六试（MeridianTrial.css）暖胡桃木+宣纸卷统一 */
+dialog.mtr-dialog {
+  --mtr-text: #fdf4df;
+  --mtr-jade: #80f0c6;
+  --mtr-gold: #ffd97a;
+  --mtr-dim: #e4d2b2;
+  --mtr-red: #ffa999;
+  --mtr-rule: rgba(229, 185, 92, 0.32);
+  background: #22160d;
+  font-family: var(--font-ui);
+}
+
+dialog.mtr-dialog::before {
+  background:
+    radial-gradient(ellipse at 35% 40%, rgba(74, 48, 24, 0.14), rgba(24, 15, 9, 0.72) 66%, rgba(16, 10, 5, 0.94) 100%);
+}
+
+dialog.mtr-dialog .mtr-head {
+  background: linear-gradient(180deg, rgba(66, 44, 26, 0.92), rgba(38, 24, 14, 0.88));
+  border-radius: 14px;
+  padding: 6px 12px;
+  border: 1.5px solid #c9984c;
+}
+
+dialog.mtr-dialog .mtr-volumes {
+  border: 2px solid #c9984c;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(60, 41, 25, 0.94), rgba(38, 25, 15, 0.96));
+  box-shadow: 0 12px 32px rgba(10, 5, 2, 0.55);
+}
+
+dialog.mtr-dialog .mtr-volumes > button[data-focus-trial='true'] {
+  background: linear-gradient(112deg, rgba(244, 192, 74, 0.24), rgba(220, 152, 46, 0.12));
+  border-radius: 12px;
+  border-color: #f3c464;
+}
+
+/* 20.3 洞府护山大阵战役地图 & 弹窗（Campaign.css） */
+.wd-map {
+  font-family: var(--font-ui);
+}
+
+.wd-map .wd-map-btn {
+  border: 2px solid #c9984c;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #4d3623, #302014);
+  color: #fff3d6;
+  font-weight: 800;
+  box-shadow: 0 3px 0 #1c0f06;
+}
+
+.wd-map .wd-map-leaf {
+  border: 2.5px solid #c9994a;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #faf2df 0%, #efdec0 100%);
+  color: #2b1d12;
+  text-shadow: none;
+}
+
+.wd-map .wd-map-leaf h2,
+.wd-map .wd-map-leaf h3,
+.wd-map .wd-map-leaf strong {
+  color: #3a1f07;
+  font-weight: 800;
+}
+
+.wd-map .wd-map-leaf p {
+  color: #4a3523;
+}
+
+.wd-map .wd-map-leaf .wd-map-scroll button {
+  color: #361d08;
+  border-color: rgba(168, 122, 56, 0.3);
+}
+
+/* 20.4 万宝鉴宝台 / 黑市夜摊 / 雅集（appraisal.css & marketStage.css） */
+dialog.ad-stage {
+  --ad-serif: var(--font-ui);
+  background: #20150d;
+}
+
+dialog.ad-stage::backdrop {
+  background: rgba(18, 11, 6, 0.85);
+}
+
+.nm-scene {
+  --nm-ink: #241810;
+  border-radius: 16px;
+}
+
+/* 20.5 宗门出征点将 / 弟子堂 / 战力明细 / 镇妖碑 */
+dialog.sect-muster-scene {
+  background: #21160d;
+  font-family: var(--font-ui);
+}
+
+dialog.ink-dialog .sect-hall-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1.5px solid #c9a062;
+  background: #e7d4ae;
+  margin-bottom: 10px;
+}
+
+dialog.ink-dialog .sect-hall-tabs button {
+  flex: 1 1 0;
+  border-radius: 9px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: #5c4228;
+  font-weight: 800;
+}
+
+dialog.ink-dialog .sect-hall-tabs button[aria-selected='true'] {
+  border-color: #9e6b2d;
+  background: linear-gradient(180deg, #fffaf0, #f5e5c4);
+  color: #3a1f06;
+}
+
+dialog.ink-dialog .tower-next-treasure,
+dialog.ink-dialog .tower-milestone-strip li {
+  border: 1.5px solid #c99a52;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fffaf0, #f3e4c4);
+  color: var(--sf-fg);
+}
+
+dialog.ink-dialog .tower-next-treasure h3,
+dialog.ink-dialog .tower-milestone-strip strong {
+  color: #3a1f07;
+  font-weight: 800;
+}
+
+dialog.ink-dialog .tower-milestone-strip li[data-next='true'] {
+  border-color: #259972;
+  background: linear-gradient(180deg, #f2fff8, #dbf4e8);
+}
+
+dialog.ink-dialog .ledger-sheet > strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #3a1f07;
+  font-weight: 800;
+}
+
+dialog.ink-dialog .ledger-index button[aria-pressed='true'] {
+  border-color: #9e6b2d;
+  background: linear-gradient(180deg, #ffefa8, #f2b73b);
+  color: #3a1d04;
+}
+
+/* 20.6 古剑冢问剑牌局 / 锁妖塔梦境 / 命格翻签 */
+dialog.sd-desk {
+  background: #1d130b;
+  font-family: var(--font-ui);
+}
+
+[data-tower-dream] button {
+  border: 2px solid #c9984c;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #4c3522, #2f1f13);
+  color: #fff3d6;
+  font-weight: 800;
+}
+
+.sb-inline-feature-card {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+/* 20.7 减少动态效果尊重（prefers-reduced-motion） */
+@media (prefers-reduced-motion: reduce) {
+  .sb-thunder-halo {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   21. Phase 2 真机巡检 6 项精修补丁（零截断 / 零折叠 / 全宽页签 / 任务暖纸）
+   ========================================================================== */
+/* Fix A: 场景顶栏标题永不截断成“五方洞… / 经脉…” */
+.app-shell.v5-shell .scene-topbar {
+  gap: 6px;
+}
+
+.app-shell.v5-shell .scene-topbar-left {
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.app-shell.v5-shell .scene-topbar-title {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  font-size: 0.94rem;
+}
+
+.app-shell.v5-shell .scene-topbar-right {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.app-shell.v5-shell .scene-topbar .scene-status {
+  gap: 4px;
+  font-size: 0.74rem;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.app-shell.v5-shell [data-scene='cave'] .scene-status > .cave-tally {
+  font-size: 0.76rem;
+  margin-inline: 0 3px;
+}
+
+.app-shell.v5-shell .scene-topbar .singularity-stamp {
+  font-size: 0.72rem;
+  padding-inline: 4px;
+}
+
+/* Fix B: 铭纹殿 / 铸剑炉 / 器传阁 顶部页签自适应全宽等分（2签50/50、3签33/33/33，零空白缺口） */
+.app-shell.v5-shell .workshop-header-bar {
+  width: 100%;
+}
+
+.app-shell.v5-shell .workshop-header-bar .ui-tabs {
+  width: 100%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+
+.app-shell.v5-shell .workshop-header-bar .ui-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  padding: 7px 6px;
+}
+
+/* Fix C: 任务与故事「当前任务」Tab 全面暖宣纸化（修复暗底暗字） */
+dialog.ink-dialog .quest-leaf > section[data-current-task],
+dialog.ink-dialog .quest-chapter,
+dialog.ink-dialog .quest-card,
+dialog.ink-dialog .story-fable-card,
+dialog.ink-dialog .story-climax-callout,
+dialog.ink-dialog .sage-echo-card {
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e4c4 100%);
+  border: 1.5px solid #c99a52;
+  border-radius: 14px;
+  color: var(--sf-fg);
+  box-shadow: 0 3px 0 rgba(94, 56, 18, 0.22), inset 0 1px 0 #ffffff;
+}
+
+dialog.ink-dialog .quest-leaf > section[data-current-task] {
+  border-left: 4px solid #c9861f;
+}
+
+dialog.ink-dialog .quest-hero-eyebrow,
+dialog.ink-dialog .story-fable-eyebrow {
+  color: #8c4c08;
+  font-weight: 800;
+}
+
+dialog.ink-dialog .quest-card-hero strong,
+dialog.ink-dialog .quest-chapter h3,
+dialog.ink-dialog .quest-card strong,
+dialog.ink-dialog .sage-echo-title strong {
+  color: #361d08;
+  font-weight: 800;
+}
+
+dialog.ink-dialog .quest-leaf small,
+dialog.ink-dialog .quest-card small,
+dialog.ink-dialog .story-fable-card p,
+dialog.ink-dialog .sage-echo-body p {
+  color: #4f3924;
+}
+
+dialog.ink-dialog .quest-tabs {
+  background: #e7d4ae;
+}
+
+dialog.ink-dialog .story-act-btn {
+  background: linear-gradient(180deg, #fffdf7 0%, #f5e6c5 100%);
+  border: 1.5px solid #c5954d;
+  border-radius: 10px;
+  color: #2f1b08;
+}
+
+dialog.ink-dialog .story-act-btn .story-act-head span {
+  color: #7c4a12;
+  font-weight: 800;
+}
+
+dialog.ink-dialog .story-act-btn b {
+  color: #2f1b08;
+  font-weight: 800;
+}
+
+dialog.ink-dialog .story-act-btn .story-act-pill.is-new {
+  background: linear-gradient(180deg, #c83b2b, #b32216);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+
+dialog.ink-dialog .story-act-btn:disabled {
+  background: rgba(232, 218, 190, 0.58);
+  border-color: rgba(168, 125, 65, 0.25);
+  color: var(--sf-fg-muted);
+}
+
+dialog.ink-dialog .story-act-btn:disabled .story-act-head span,
+dialog.ink-dialog .story-act-btn:disabled b {
+  color: var(--sf-fg-muted);
+}
+
+/* Fix D: 藏剑阁兵形三阶卡片绝不折叠裁切 */
+.app-shell.v5-shell .zz.v8-minimal-stage .sb-desc-card {
+  overflow: visible;
+  max-height: none;
+  height: auto;
+}
+
+/* ==========================================================================
+   22. V8-41A 371 项统一暖青金绘本风贴图资产接入样式（洞府/法宝/雷环/HUD/道徽）
+   ========================================================================== */
+.garden-plot.is-unified-building,
+.garden-plot.is-empty-plot {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.garden-plot-img {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.garden-plot.is-empty-plot .garden-plot-img {
+  width: 84%;
+  height: 84%;
+  opacity: 0.42;
+  filter: saturate(0.85) brightness(0.92);
+}
+
+.garden-plot.is-unified-building .garden-plot-img {
+  width: 94%;
+  height: 94%;
+  filter: drop-shadow(0 4px 6px rgba(24, 13, 5, 0.65));
+}
+
+.cave-wonder-tile .garden-plot.is-unified-building .garden-plot-img {
+  width: 96%;
+  height: 96%;
+  filter: drop-shadow(0 5px 10px rgba(229, 185, 92, 0.48)) drop-shadow(0 4px 6px rgba(24, 13, 5, 0.7));
+}
+
+.garden-tier-pips {
+  position: absolute;
+  bottom: 4%;
+  display: inline-flex;
+  gap: 3px;
+  z-index: 2;
+}
+
+.garden-tier-pips i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff5c4, #e5a332);
+  border: 1px solid #3a1f07;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* 藏剑阁主展示厚涂兵器图 */
+.app-shell.v5-shell .zz.v8-minimal-stage .sb-unified-portrait {
+  position: relative;
+  z-index: 2;
+  width: 94px;
+  height: 94px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(18, 9, 3, 0.72)) drop-shadow(0 0 14px rgba(255, 220, 132, 0.36));
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .alcove .ui-stats {
+  margin-top: 10px;
+}
+
+/* 弹窗内深色胶囊徽标保持亮金字 + 速查抽屉「再多看一点」暖棕高可读 */
+dialog.ink-dialog .sb-desc-card .sb-desc-badge {
+  color: #ffeab3;
+}
+
+dialog.ink-dialog .sheet-body .practice-note summary {
+  color: #703d09;
+  font-weight: 800;
+}
+
+/* 仙山经脉红点保持精致正圆，行动签防右缘溢出 */
+.app-shell.v5-shell .hub-landmark span.afk-red-dot {
+  top: auto;
+  bottom: 16px;
+  margin: 0;
+  letter-spacing: normal;
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.app-shell.v5-shell .hub-action-row,
+.app-shell.v5-shell .hub-quest-slip {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* 铭纹殿天雷光环贴图 */
+.sb-thunder-ring-img {
+  position: absolute;
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 1;
+  animation: sb-ring-spin 34s linear infinite;
+}
+
+.app-shell.v5-shell .sb-refining-pedestal .sb-refining-art {
+  position: relative;
+  z-index: 2;
+  width: 112px;
+  height: 112px;
+}
+
+img.game-icon,
+.afk-unified-item {
+  filter: drop-shadow(0 1.5px 2px rgba(26, 14, 5, 0.42));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-thunder-ring-img {
+    animation: none;
+  }
+}
+
+/* 图画前的铭牌必须自带底色。卡片内的文字使用卡片自身的语义色。 */
+dialog.ink-dialog .dao-scroll-row .dao-clue-plain,
+dialog.ink-dialog .dao-clue-plain span.ink-rule { color: var(--sf-fg-secondary); }
+.app-shell .game-scene .worn-strip button:disabled { opacity: 1; }
+.app-shell .game-scene .worn-strip button small { color: var(--sf-fg-secondary); }
+.app-shell .game-scene .hall-item .hall-label strong { text-shadow: none; }
+.app-shell.v5-shell .inner-realm-strip[data-charge=ready] .inner-realm-cue,
+.app-shell .game-scene .inner-books [data-ready=true] .inner-break-badge { background: #f3cf82; color: #39200a; }
+.app-shell .game-scene .sea-core small,
+.app-shell .game-scene .law-star span,
+.app-shell .game-scene .vt-limit {
+  color: var(--sf-fg);
+  background: var(--sf-bg-elevated);
+  border-radius: 6px;
+  padding-inline: 4px;
+}
+.app-shell .game-scene .law-heavens button:disabled { color: var(--sf-fg); opacity: 1; }
+.app-shell.v5-shell button.afk-btn-gem > :not(.afk-red-dot) { color: inherit; }
+.app-shell .game-scene .arena-focus-card :is(.arena-rank-seal span,.ink-tag,summary,.arena-prize-grid span),
+.app-shell .game-scene .arena-roster-meta > span,
+.app-shell .game-scene .arena-roster-name-line :is(strong,small) { color: var(--sf-fg-secondary); }
+.app-shell .game-scene .school-v5-plaque.is-open small { color: var(--sf-fg); }
+.app-shell .game-scene .arena-roster-list { background: var(--sf-bg); }
+.app-shell .game-scene .arena-roster-row.is-selected { background: var(--sf-bg-elevated); }
+.app-shell .game-scene .journey-seal .afk-red-dot { inset: 4px 4px auto auto; }
+.app-shell.v5-shell .hub-corner-left > div:first-child { max-width: 100%; }
+
+/* ==========================================================================
+   23. V8-42 商业质感门禁精修（零重叠 / 零裁切 / 单行主钮 / 9-slice 呼吸感）
+   ========================================================================== */
+/* 23.1 藏剑阁：解除网格行囊 8px 坍缩，展台按内容自适应防 800px 桌面压字 */
+.app-shell.v5-shell .gf-scene .zz.v8-minimal-stage[data-page='minimal'][data-deal='false'] {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .portrait-wrap {
+  min-height: 82px;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .sb-unified-portrait {
+  width: clamp(68px, 10dvh, 86px);
+  height: clamp(68px, 10dvh, 86px);
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .alcove .ui-stats {
+  margin-top: 2px;
+  padding: 6px 10px;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage > section {
+  padding: 6px 10px 18px;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .armory-box {
+  overflow: visible;
+  min-height: 82px;
+  margin: 0;
+  padding: 2px 0 8px;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .armory-box .ui-grid {
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 8px 6px;
+}
+
+/* 23.2 藏剑阁次级导航：3 枚功能钮等宽不裁切，流派丝带完整单行展示 */
+.app-shell.v5-shell .gf-scene:has(.zz) .gf-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 2px 6px 0;
+}
+
+.app-shell.v5-shell .gf-scene:has(.zz) .armory-tools {
+  order: 1;
+  max-width: 100%;
+  width: 100%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  overflow: visible;
+}
+
+.app-shell.v5-shell .gf-scene:has(.zz) .armory-tools button.ink-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 6px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.app-shell.v5-shell .gf-scene:has(.zz) .armory-tools button svg {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.app-shell.v5-shell .gf-scene:has(.zz) .gf-band {
+  order: 2;
+  width: 100%;
+  flex: none;
+}
+
+.app-shell.v5-shell .gf-scene:has(.zz) .gf-ribbon {
+  min-height: 30px;
+  padding: 3px 10px;
+  border-radius: 8px;
+}
+
+.app-shell.v5-shell .gf-scene:has(.zz) .gf-attire {
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+}
+
+.app-shell.v5-shell .gf-scene:has(.zz) .gf-attire > :not(.gf-count) {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* 23.3 藏剑阁底部主钮：390px 单行干练不折行 */
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-gear-cta {
+  gap: 8px;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-gear-cta .ui-action {
+  gap: 6px;
+  padding-inline: 10px;
+  white-space: nowrap;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-gear-cta .ui-action-label,
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-gear-cta .ui-price {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-gear-cta .ui-action.main {
+  min-height: 50px;
+  font-size: 0.96rem;
+  letter-spacing: 0.05em;
+}
+
+.app-shell.v5-shell .zz.v8-minimal-stage .v8-gear-cta .v8-batch5-btn {
+  flex: 0.92 1 auto;
+  min-width: 0;
+  min-height: 50px;
+  font-size: 0.88rem;
+}
+
+/* 23.4 宗门与五方洞府顶栏双层排布彻底消除碰撞 + 仙坊顶栏间距疏朗 */
+.app-shell.v5-shell .scene-topbar .scene-status {
+  gap: 8px;
+}
+
+.app-shell.v5-shell [data-scene='cave'] .scene-status > .cave-tally {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.app-shell.v5-shell .game-scene:is([data-scene='sect'], [data-scene='cave']) .scene-topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: 6px;
+  padding-bottom: 7px;
+}
+
+.app-shell.v5-shell .game-scene:is([data-scene='sect'], [data-scene='cave']) .scene-topbar-left {
+  grid-area: 1 / 1;
+  flex: none;
+  min-width: 0;
+}
+
+.app-shell.v5-shell .game-scene:is([data-scene='sect'], [data-scene='cave']) .scene-topbar-right {
+  display: contents;
+}
+
+.app-shell.v5-shell .game-scene:is([data-scene='sect'], [data-scene='cave']) .scene-topbar-right .scene-info-btn {
+  grid-area: 1 / 2;
+  justify-self: end;
+}
+
+.app-shell.v5-shell .game-scene:is([data-scene='sect'], [data-scene='cave']) .scene-topbar .scene-status {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  justify-content: space-between;
+  gap: 8px;
+  overflow: visible;
+  padding-top: 5px;
+  border-top: 1px solid rgba(212, 163, 83, 0.24);
+}
+
+.app-shell.v5-shell .game-scene[data-scene='sect'] .sect-return-trial {
+  min-height: 32px;
+  padding: 3px 11px;
+}
+
+/* 23.5 任务弹窗「当前指引」恢复左右内边距，告别文字贴边 */
+dialog.ink-dialog .quest-leaf > section[data-current-task] > .quest-card-hero {
+  padding: 10px 14px;
+}
+
+.app-shell.v5-shell .hub-hud-top .hub-corner-right [data-ink-mute=hub] {
+  position: relative !important;
+  inset: auto !important;
+  margin: 0;
+  padding: 0;
+}
+.app-shell.v5-shell .hub-hud-top .hub-resources {
+  flex-wrap: wrap;
+  min-width: 0;
+  width: fit-content;
+  max-width: 100%;
+  overflow: visible;
+  gap: 3px 10px !important;
+  height: auto;
+}
+.app-shell.v5-shell .hub-resources > * {
+  flex: none;
+  white-space: nowrap;
+  width: auto;
+  max-width: 100%;
+}
+@container (max-width: 620px) {
+  .app-shell.v5-shell .hub-quest-dock {
+    flex-flow: column nowrap;
+    max-height: none;
+    min-width: 0;
+  }
+  .app-shell.v5-shell .hub-hud-top .hub-resources {
+    max-width: calc(100cqw - 60px);
+    width: max-content;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+  }
+  .app-shell.v5-shell .hub-res-item[data-hud-target=qi] {
+    grid-column: 1/-1;
+    flex-wrap: wrap;
+  }
+}
+
+/* Paper is the default for sheet content. Lacquer headings retain their own palette. */
+dialog.ink-dialog[data-surface="paper"] {
+  --paper-card: linear-gradient(145deg, #fff9eb, #f5e7cb);
+  --paper-edge: #b58b54;
+  --sf-fg: #2f1b08;
+  --sf-fg-secondary: #53391f;
+  --sf-fg-muted: #5d4329;
+  --sf-accent-gold: #784009;
+  --sf-accent-jade: #105844;
+  --sf-accent-red: #942219;
+  background: var(--texture-xuan-paper), linear-gradient(160deg,#fff9eb,#f2e3c3);
+}
+dialog.ink-dialog[data-surface="paper"] .sheet-body .ink-action.sheet-origin {
+  display: inline-flex;
+  width: fit-content;
+  justify-self: start;
+  align-items: center;
+  gap: 2px;
+  min-height: 30px !important;
+  height: 30px;
+  padding: 0 10px 0 5px !important;
+  border: 1px solid var(--paper-edge) !important;
+  border-radius: 16px;
+  background: #f7ebd2 !important;
+  box-shadow: none !important;
+}
+dialog.ink-dialog[data-surface="paper"] .sheet-origin:focus-visible { outline: 2px solid #105844; }
+dialog.ink-dialog[data-surface="paper"] .ink-dialog-scroll button:disabled {
+  opacity: 1;
+  color: var(--sf-fg-muted) !important;
+  background: #eddfc4 !important;
+  border-color: #b6a180 !important;
+  text-shadow: none !important;
+}
+dialog.ink-dialog[data-surface="paper"] .ink-dialog-scroll button:disabled :is(span,small,b,strong) { color: inherit; }
+dialog.ink-dialog[data-surface="paper"] .ink-dialog-scroll .afk-red-dot,
+.app-shell.v5-shell .afk-red-dot {
+  background: #a42216 !important;
+  color: white !important;
+  text-shadow: none !important;
+}
+.app-shell.v5-shell .pulse-jump {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 5px 15px 5px 7px;
+  border-radius: 18px;
+  background: #f8e7ba;
+  color: #412408;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.app-shell.v5-shell .inner-sea .acupoint[data-ready=true] .inner-stone {
+  background: #fce29e;
+  outline: 2px solid #762d12;
+  box-shadow: 0 0 0 4px #ffedb3;
+}
+.app-shell.v5-shell .inner-sea .acupoint[data-ready=true] > span:not(.afk-red-dot) {
+  color: #372004;
+  background: #ffedba;
+  border-radius: 4px;
+  padding-inline: 3px;
+  text-shadow: none;
+}
+.ink-avg .td-answered .story-intercept {
+  background: #192e2b;
+  border: 1px solid #c6a568;
+  border-radius: 10px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  color: #ffe3a4;
+}
+.ink-avg .td-answered .story-intercept :is(strong, p, small) {
+  margin: 0 0 4px;
+  color: #f7ecd2;
+  line-height: 1.5;
+}
+.ink-avg .td-answered .story-theatre-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.ink-avg .td-answered .story-theatre-actions button[data-story=duel] {
+  color: #39200b;
+  background: #ffda7c;
+  border-color: #c48f36;
+}
+@media (max-width: 520px) {
+  .ink-avg .ink-avg-head nav:has([data-avg=skip]) { flex-wrap: wrap; gap: 3px; }
+  .ink-avg .ink-avg-head nav [data-avg=skip] { width: auto; padding-inline: 6px; }
+}
+
+.ink-avg .ink-avg-paths:has(.story-intercept) {
+  max-height: 100%;
+  width: min(34rem, calc(100% - 16px));
+}
+.ink-avg .td-answered:has(.story-intercept) {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: .94rem;
+  line-height: 1.45;
+}
+.ink-avg .td-answered:has(.story-intercept) header { margin-bottom: 4px; }
+.ink-avg .td-answered:has(.story-intercept) p { font-size: .95rem; line-height: 1.45; }
+.ink-avg .td-answered:has(.story-intercept) > small { margin-top: 4px; color: #c8ded5; }
+.ink-avg .td-answered .story-theatre-actions button {
+  min-height: 42px;
+  margin-top: 10px;
+  padding: 6px 14px;
+  border-radius: 8px;
+}
+.app-shell.v5-shell .inner-sea .acupoint[data-ready=true] > .afk-red-dot {
+  top: 0;
+  right: 2px;
+  background: #a42216;
+  padding: 0;
+}
+
+/* The cross-scene link is rendered outside InkSheet. Keep the return label
+   and replace its platform-dependent leading glyph with a drawn chevron. */
+.app-shell.v5-shell .game-scene > .ink-action.origin-link {
+  display: block;
+  min-height: 30px !important;
+  height: 30px;
+  padding: 0 12px 0 18px !important;
+  width: fit-content;
+  border-radius: 16px !important;
+  text-align: start;
+}
+.app-shell.v5-shell .game-scene > .origin-link::first-letter { font-size: 0; }
+.app-shell.v5-shell .game-scene > .origin-link::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 10px;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* ==========================================================================
+   24. 全站去网页化与暗底暗字对比度根治（阶碑 / 阵法参谋 / 仙山右侧秘印 / 漆木兜底）
+   ========================================================================== */
+
+/* 24.1 仙山右侧秘印栏扩展样式（镇世碑 / 四拍 / 天门 / 秘匣统一归入右侧立体印章栏） */
+.app-shell.v5-shell .hub-right-rail {
+  gap: 6px;
+}
+
+.app-shell.v5-shell .hub-rail-btn {
+  width: 54px;
+  padding: 5px 3px 4px;
+  gap: 1.5px;
+}
+
+.app-shell.v5-shell .hub-rail-btn.is-seal-gold {
+  border-color: #f4c864;
+  background: linear-gradient(180deg, rgba(102, 62, 26, 0.96) 0%, rgba(56, 32, 14, 0.98) 100%);
+}
+
+.app-shell.v5-shell .hub-rail-btn.is-ready-seal {
+  border-color: #ffe285;
+  box-shadow: 0 3px 0 #211208, 0 0 12px rgba(245, 195, 86, 0.45), inset 0 1px 0 rgba(255, 248, 214, 0.45);
+}
+
+.app-shell.v5-shell .hub-rail-sub {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 1px 4px;
+  border-radius: 999px;
+  background: rgba(14, 10, 6, 0.65);
+  color: #ffe399;
+}
+
+.app-shell.v5-shell .hub-rail-art {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+}
+
+.app-shell.v5-shell .hub-ceremony-strip {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.app-shell.v5-shell .hub-starter-banner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 2px solid #fff2ba;
+  background: linear-gradient(90deg, #9c2b1e 0%, #c97714 52%, #9c2b1e 100%);
+  color: #fff8e2;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 3px rgba(34, 12, 4, 0.85);
+  box-shadow: 0 3px 0 #4d160b, 0 6px 16px rgba(156, 43, 30, 0.42);
+  cursor: pointer;
+}
+
+/* 24.2 根治大道阶碑（脉道阶碑/商道阶碑等）.dao-proof-card 暗底暗字 Bug */
+dialog.ink-dialog[data-surface="paper"] .dao-proof-card {
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e4c4 100%) !important;
+  border: 1.5px solid #c9a266 !important;
+  color: #2f1b08 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 253, 245, 0.9);
+}
+
+dialog.ink-dialog[data-surface="paper"] .dao-proof-card-head {
+  border-bottom-color: rgba(181, 139, 84, 0.35);
+}
+
+dialog.ink-dialog[data-surface="paper"] .dao-proof-card-head strong {
+  color: #784009 !important;
+  font-weight: 800;
+}
+
+dialog.ink-dialog[data-surface="paper"] .dao-proof-card-head small {
+  color: #5d4329 !important;
+  font-weight: 700;
+}
+
+dialog.ink-dialog[data-surface="paper"] .dao-proof-card .dao-proof-list li {
+  color: #2f1b08 !important;
+  border-bottom-color: rgba(181, 139, 84, 0.25);
+  font-weight: 600;
+}
+
+dialog.ink-dialog[data-surface="paper"] .dao-proof-card .dao-proof-list li[data-met='true'] {
+  color: #105844 !important;
+  font-weight: 800;
+}
+
+dialog.ink-dialog[data-surface="paper"] .dao-proof-card .dao-proof-list li small {
+  color: #5d4329 !important;
+}
+
+dialog.ink-dialog[data-surface="paper"] .dao-proof-card .dao-proof-go {
+  border: 1.5px solid #9e6c33 !important;
+  background: linear-gradient(180deg, #fcf4e0, #e8d2a7) !important;
+  color: #3a220c !important;
+  font-weight: 800;
+}
+
+.dao-natural-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(154, 118, 68, 0.45);
+  background: linear-gradient(180deg, #fef9ec 0%, #f1e2c2 100%);
+  color: #2f1b08;
+}
+
+.dao-natural-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dao-natural-head strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #6b3b09;
+}
+
+.dao-natural-head small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #5c4228;
+}
+
+.dao-natural-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(112, 78, 36, 0.16);
+  overflow: hidden;
+}
+
+.dao-natural-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2f8b73, #d2942c);
+  transition: width 220ms ease;
+}
+
+.dao-natural-meta {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #4a331d;
+}
+
+.dao-natural-cleared-note {
+  margin: 8px 0 2px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #155c47;
+  font-weight: 600;
+}
+
+/* 24.3 根治洞府「阵法参谋」.cave-advisor-plan 与 .cave-upgrade 暗底暗字 Bug */
+dialog.ink-dialog[data-surface="paper"] .cave-advisor-plan,
+dialog.ink-dialog[data-surface="paper"] .cave-upgrade {
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e4c4 100%) !important;
+  border: 1.5px solid #c9a266 !important;
+  color: #2f1b08 !important;
+  box-shadow: 0 3px 10px rgba(68, 42, 16, 0.1), inset 0 1px 0 rgba(255, 253, 245, 0.9);
+}
+
+dialog.ink-dialog[data-surface="paper"] .cave-advisor-plan h3,
+dialog.ink-dialog[data-surface="paper"] .cave-upgrade strong {
+  color: #361d08 !important;
+  font-weight: 800;
+}
+
+dialog.ink-dialog[data-surface="paper"] .cave-advisor-plan p,
+dialog.ink-dialog[data-surface="paper"] .cave-cell-notes,
+dialog.ink-dialog[data-surface="paper"] .formation-cond,
+dialog.ink-dialog[data-surface="paper"] .formation-eff {
+  color: #4b3119 !important;
+}
+
+dialog.ink-dialog[data-surface="paper"] .formation-card-head strong {
+  color: #361d08 !important;
+}
+
+dialog.ink-dialog[data-surface="paper"] .formation-state {
+  color: #6b4e31 !important;
+}
+
+dialog.ink-dialog[data-surface="paper"] .formation-state.is-active {
+  color: #105844 !important;
+  font-weight: 800;
+}
+
+/* 24.4 全局深漆区防覆盖护盾：任何宣纸弹窗内的 [data-surface="lacquer"] 永保暖白高对比亮字 */
+dialog.ink-dialog[data-surface="paper"] [data-surface="lacquer"] {
+  --sf-fg: #fff4dc;
+  --sf-fg-secondary: #e8d8ba;
+  --sf-fg-muted: #cbbba0;
+  color: #fff4dc;
+}
+
+dialog.ink-dialog[data-surface="paper"] [data-surface="lacquer"] :is(h2, h3, h4) {
+  color: #fff5dc;
+}
+
+/* 24.5 铸剑炉/铭纹殿等工坊顶栏货币在窄屏单行紧致排布 */
+.app-shell.v5-shell [data-scene='forge'] .scene-topbar .scene-status,
+.app-shell.v5-shell [data-scene='refining'] .scene-topbar .scene-status,
+.app-shell.v5-shell [data-scene='annals'] .scene-topbar .scene-status {
+  gap: 5px;
+  flex-wrap: nowrap;
+}
