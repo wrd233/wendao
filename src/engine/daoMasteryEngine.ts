@@ -1,8 +1,10 @@
-import { DAO_MASTERY_EXP_THRESHOLDS as thresholds, WORLD_BOSS_RAID_DURATION_SEC, type DaoStudy, type DaoMasteryState } from '../data/playerLoopContract';
+import { DAO_MASTERY_EXP_THRESHOLDS as thresholds, type DaoStudy, type DaoMasteryState } from '../data/playerLoopContract';
 import type { GameState, SingularityId } from '../types/game';
+import { DAO_PRACTICE_XP_EVENTS, STUDY_RESULT_SECONDS } from '../data/progressionEconomy/study';
 import { readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
-
 import { allocateStudy, FIRST_PROOFS, openStudy, passiveStudy, recordDemand, settleStudyTime } from './progressionEconomy/daoStudy';
+
+export { DAO_PRACTICE_XP_EVENTS };
 
 type Practice = Pick<GameState, 'realmIndex' | 'daoMastery' | 'everDaoTiers' | 'daoTiers' | 'reincarnationArtifacts'> &
   Partial<Pick<GameState, 'awakenedSingularities' | 'everAwakenedSingularities'>>;
@@ -44,23 +46,6 @@ export function daoMasteryProgress(state: Pick<GameState, 'daoMastery'>, dao: Si
     (exp - thresholds[tier]) / (nextThreshold - thresholds[tier]) };
 }
 
-export const DAO_PRACTICE_XP_EVENTS = {
-  gear_soul: { stage: 48, enhance: 36, star: 180, raid: 160 },
-  talent_sovereign: { call: 12, promote: 180, gu: 60, aperture: 150, lead: 56, raid: 160 },
-  cave_world: { formation: 180 },
-  alchemy_sage: { brew: 50, suppress: 140, battlePill: 65 },
-  meridian_innate: { node: 190, temper: 80, tribulation: 450 },
-  market_tycoon: { buy: 72, lockPurchase: 72, appraisal: 420 },
-  sect_court: { disciple: 120, dispatch: 48 },
-} as const satisfies Record<SingularityId, Record<string, number>>;
-
-// 同一局的带队与讨伐只在剑道折算一次。抽卡、买物等消耗不生成额外练习时间。
-const secondsPerResult: Partial<Record<SingularityId, Record<string, number>>> = {
-  gear_soul: { stage: 45, raid: WORLD_BOSS_RAID_DURATION_SEC },
-  alchemy_sage: { brew: 40 }, meridian_innate: { temper: 25 },
-  market_tycoon: { appraisal: 600 }, sect_court: { dispatch: 25 },
-};
-
 export function grantDaoPracticeExpPatch(state: Practice, dao: SingularityId, rawExp: number, source: string,
     unique?: string, count?: number) {
   const current = readDaoMastery(state);
@@ -72,7 +57,7 @@ export function grantDaoPracticeExpPatch(state: Practice, dao: SingularityId, ra
   const bonus = readArtifactAggregateBonuses(state);
   const mult = bonus.daoExpMult * (dao === 'cave_world' || dao === 'alchemy_sage' ? bonus.alchemyFormationExpMult : 1);
   const demand = recordDemand(book, dao, Math.floor(rawExp * mult + 1e-8),
-    (secondsPerResult[dao]?.[source] ?? 0) * units, unique && source + ':' + unique);
+    (STUDY_RESULT_SECONDS[dao]?.[source] ?? 0) * units, unique && source + ':' + unique);
   if (book === demand) return { daoMastery: current, everDaoTiers: state.everDaoTiers };
   return publish(state, allocateStudy(demand));
 }

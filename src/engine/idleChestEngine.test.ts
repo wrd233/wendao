@@ -124,7 +124,9 @@ describe('金光封存与即时到账', () => {
     });
     expect(calculateOfflineProgress(s, 3600).summary.relicEssenceGained).toBe(0);
     s.bestTowerWave = 65;
-    expect(calculateOfflineProgress(s, 32 * 60).summary.relicEssenceGained).toBe(6);
+    expect(calculateOfflineProgress(s, 32 * 60).summary.relicEssenceGained).toBe(2);
+    expect(calculateOfflineProgress(s, 90 * 60 - 1).summary.relicEssenceGained).toBe(5);
+    expect(calculateOfflineProgress(s, 90 * 60).summary.relicEssenceGained).toBe(6);
     const { summary, nextState } = calculateOfflineProgress(s, 48 * 3600);
     expect(summary.effectiveSec).toBeLessThan(summary.elapsedSec);
     expect(nextState.idleChestBank!.nextUnitSeq).toBe(Math.floor(summary.effectiveSec / 300));

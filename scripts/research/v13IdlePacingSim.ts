@@ -44,6 +44,7 @@ import { claimCofferStarterPatch, readCofferEvolutionView } from '../../src/engi
 import { claimIdleChestPatch } from '../../src/engine/idleChestEngine'
 import { openGrandLootBoxPatch } from '../../src/engine/heartDemonEngine'
 import { evaluateDisclosureNode } from '../../src/engine/disclosureEngine'
+import { weaponReserve } from '../../src/engine/progressionEconomy/reserve'
 import { buySinkLevels } from '../../src/engine/sinkEngine'
 import { applyHerbImmediateUsePatch } from '../../src/engine/herbImmediateUse'
 import {
@@ -236,7 +237,7 @@ class Run {
       }
     }
   }
-  vaultReserve() { return 15 }
+  vaultReserve() { return weaponReserve(get()) }
   grow() {
     this.collect()
     for (const node of MERIDIAN_NODES)
