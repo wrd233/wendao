@@ -1,3 +1,4 @@
+import { wornOriginals23 } from '../natalCraft/growth/battle'
 import { effectiveDaoTier } from '../daoMasteryEngine'
 import { DAO_IDS } from '../../data/daoLadder'
 import { STAGES_PER_DOMAIN } from '../../data/grandTowerContract'
@@ -27,7 +28,8 @@ export function artifactCombatModifiers(s: GameState, context: { stage?: number;
   const total = DAO_IDS.reduce((n, id) => n + combatTier(s, id), 0)
   const box = stars('ten_thousand_swords_box')
   const old = !context.worldBoss && context.stage !== undefined && context.stage <= s.towerPeakWave
-  const main = s.relicLifetime?.items.find(o => o.id === s.relicLifetime?.slots.weapon)
+  const main = stars('kunlun_forge_anvil') === 5
+    ? wornOriginals23(s).find(o => o.id === s.relicLifetime?.slots.weapon) : undefined
   return {
     count, bond, chronicle, aura, team: bond * chronicle * aura,
     stele: stars('primordial_dao_stele') ? 1 + .03 * total : 1,
@@ -37,7 +39,7 @@ export function artifactCombatModifiers(s: GameState, context: { stage?: number;
     dose: 1 + (lift.alchemyDoseCapMult[combatTier(s, 'alchemy_sage')] - 1) * .25,
     guardian: (1 + lift.starGuardianPowerCapBonus[star]) * (1 + value('star_myriad_seal')),
     guardianCharge: 1 + .04 * star, fullRage: stars('star_myriad_seal') === 5,
-    armorBreak: stars('kunlun_forge_anvil') === 5 ? Math.floor((main?.enhance ?? 0) / 20) * .03 : 0,
+    armorBreak: Math.floor((main?.enhance ?? 0) / 20) * .03,
     practice: value('heaven_palm_bottle') || 1,
     swordRadius: box ? 140 + (box - 1) * 35 : 0, swordRain: box === 5,
     old, oldDamage: old && box ? value('ten_thousand_swords_box') : 1,

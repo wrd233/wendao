@@ -297,12 +297,20 @@ function rawInkSetup(state: GameState, plan: TowerPlan, floor: number,
   return { ...setup, [K_fingerprint]: fingerprint({ [K_setup]: setup, equipment: state[K_equippedBySlot], arts: state[K_equippedTechniques] }) };
 }
 
+// saveEngine itself reaches towerFusion via towerPassage. Defer until the import
+// cycle has closed. Only use this private template for read-only derived values.
+let referenceState: GameState | undefined
+export function prepareCombatReference(): void {
+  referenceState ??= { ...createInitialState(1), logs: [] }
+}
+
 // Price optional investment against a fresh, compulsory-only loadout at the
 // same realm, minor stage and main edge. Never look up a player's save.
 function coreLoadout(state: GameState, setup: InkSetup, level: number, stars: number) {
+  prepareCombatReference()
   const weapon = 'relic_wooden_sword'
   const s: GameState = {
-    ...createInitialState(1), grandTowerScale: 600, realmIndex: state.realmIndex,
+    ...referenceState!, grandTowerScale: 600, realmIndex: state.realmIndex,
     realmSubStage: state.realmSubStage, domainSegment: state.domainSegment,
     minorSubStage: state.minorSubStage, bestTowerWave: state.bestTowerWave,
     towerPeakWave: state.towerPeakWave, immortalRank: state.immortalRank,
