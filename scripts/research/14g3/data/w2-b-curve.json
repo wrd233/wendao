@@ -1,0 +1,2547 @@
+{
+  "baselineSha": "14891402409462bacffde61cc5507634e59dd128",
+  "srcTree": "674da38719df3b6849aa80889c913075cdf021db",
+  "seed": 14030001,
+  "units": "entrySeconds is continuous same-domain opening DPS time, not actual win time. Real pairs use a fixed white-box thin loadout and floor seed.",
+  "sanity": {
+    "harderAtMatchedRank": 234,
+    "easierAtMatchedRank": 271,
+    "outsideFivePercent": 1,
+    "ratio": {
+      "count": 800,
+      "min": 0.943918219,
+      "p10": 0.979543246,
+      "median": 1,
+      "p90": 1.02088397,
+      "max": 1.04802463
+    }
+  },
+  "grid": [
+    {
+      "domainSlope": 0.9,
+      "hardWall": 0.8,
+      "harderAtMatchedRank": 742,
+      "easierAtMatchedRank": 24,
+      "outsideFivePercent": 611,
+      "ratio": {
+        "count": 800,
+        "min": 0.961538462,
+        "p10": 1.01311398,
+        "median": 1.14002354,
+        "p90": 1.23596699,
+        "max": 1.28496166
+      }
+    },
+    {
+      "domainSlope": 0.9,
+      "hardWall": 1,
+      "harderAtMatchedRank": 742,
+      "easierAtMatchedRank": 24,
+      "outsideFivePercent": 605,
+      "ratio": {
+        "count": 800,
+        "min": 0.961538462,
+        "p10": 1.01176094,
+        "median": 1.12263705,
+        "p90": 1.22466684,
+        "max": 1.25515325
+      }
+    },
+    {
+      "domainSlope": 0.9,
+      "hardWall": 1.2,
+      "harderAtMatchedRank": 742,
+      "easierAtMatchedRank": 24,
+      "outsideFivePercent": 591,
+      "ratio": {
+        "count": 800,
+        "min": 0.961538462,
+        "p10": 1.01002718,
+        "median": 1.10646898,
+        "p90": 1.21383569,
+        "max": 1.22926321
+      }
+    },
+    {
+      "domainSlope": 1,
+      "hardWall": 0.8,
+      "harderAtMatchedRank": 523,
+      "easierAtMatchedRank": 227,
+      "outsideFivePercent": 10,
+      "ratio": {
+        "count": 800,
+        "min": 0.937754172,
+        "p10": 0.979637281,
+        "median": 1.00881248,
+        "p90": 1.03240806,
+        "max": 1.07112163
+      }
+    },
+    {
+      "domainSlope": 1,
+      "hardWall": 1,
+      "harderAtMatchedRank": 234,
+      "easierAtMatchedRank": 271,
+      "outsideFivePercent": 1,
+      "ratio": {
+        "count": 800,
+        "min": 0.943918219,
+        "p10": 0.979543246,
+        "median": 1,
+        "p90": 1.02088397,
+        "max": 1.04802463
+      }
+    },
+    {
+      "domainSlope": 1,
+      "hardWall": 1.2,
+      "harderAtMatchedRank": 206,
+      "easierAtMatchedRank": 544,
+      "outsideFivePercent": 1,
+      "ratio": {
+        "count": 800,
+        "min": 0.949497323,
+        "p10": 0.974124239,
+        "median": 0.991874245,
+        "p90": 1.01328471,
+        "max": 1.04188106
+      }
+    },
+    {
+      "domainSlope": 1.1,
+      "hardWall": 0.8,
+      "harderAtMatchedRank": 21,
+      "easierAtMatchedRank": 745,
+      "outsideFivePercent": 587,
+      "ratio": {
+        "count": 800,
+        "min": 0.778481144,
+        "p10": 0.82434946,
+        "median": 0.904608116,
+        "p90": 0.988856441,
+        "max": 1.04
+      }
+    },
+    {
+      "domainSlope": 1.1,
+      "hardWall": 1,
+      "harderAtMatchedRank": 18,
+      "easierAtMatchedRank": 748,
+      "outsideFivePercent": 612,
+      "ratio": {
+        "count": 800,
+        "min": 0.783417321,
+        "p10": 0.816876741,
+        "median": 0.890643816,
+        "p90": 0.989348571,
+        "max": 1.04
+      }
+    },
+    {
+      "domainSlope": 1.1,
+      "hardWall": 1.2,
+      "harderAtMatchedRank": 18,
+      "easierAtMatchedRank": 748,
+      "outsideFivePercent": 615,
+      "ratio": {
+        "count": 800,
+        "min": 0.782435239,
+        "p10": 0.810255258,
+        "median": 0.881045638,
+        "p90": 0.990143964,
+        "max": 1.04
+      }
+    }
+  ],
+  "domains": [
+    {
+      "domain": 1,
+      "kingShape13": 12.1855568,
+      "kingShape15": 12.1855568,
+      "shapeRoughness13": 1.93936038,
+      "shapeRoughness15": 1.5514883,
+      "opening": {
+        "v13": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.83193182,
+          "p90": 12.7640909,
+          "max": 15.3078811
+        },
+        "v15": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.87770085,
+          "p90": 12.6899322,
+          "max": 15.2189431
+        }
+      },
+      "hpResetVsPreviousKing13": null,
+      "hpResetVsPreviousKing15": null,
+      "baseStoneEntry": 18,
+      "baseStoneKing": 194.9
+    },
+    {
+      "domain": 2,
+      "kingShape13": 12.1855568,
+      "kingShape15": 12.1855568,
+      "shapeRoughness13": 1.93936038,
+      "shapeRoughness15": 1.5514883,
+      "opening": {
+        "v13": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.83193182,
+          "p90": 12.7640909,
+          "max": 15.3078811
+        },
+        "v15": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.87770085,
+          "p90": 12.6899322,
+          "max": 15.2189431
+        }
+      },
+      "hpResetVsPreviousKing13": 0.492871988,
+      "hpResetVsPreviousKing15": 0.492871988,
+      "baseStoneEntry": 200.4,
+      "baseStoneKing": 713.2
+    },
+    {
+      "domain": 3,
+      "kingShape13": 12.1855568,
+      "kingShape15": 12.1855568,
+      "shapeRoughness13": 1.93936038,
+      "shapeRoughness15": 1.5514883,
+      "opening": {
+        "v13": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.83193182,
+          "p90": 12.7640909,
+          "max": 15.3078811
+        },
+        "v15": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.87770085,
+          "p90": 12.6899322,
+          "max": 15.2189431
+        }
+      },
+      "hpResetVsPreviousKing13": 0.20659712,
+      "hpResetVsPreviousKing15": 0.20659712,
+      "baseStoneEntry": 734.4,
+      "baseStoneKing": 2756.7
+    },
+    {
+      "domain": 4,
+      "kingShape13": 12.1855568,
+      "kingShape15": 12.1855568,
+      "shapeRoughness13": 1.93936038,
+      "shapeRoughness15": 1.5514883,
+      "opening": {
+        "v13": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.83193182,
+          "p90": 12.7640909,
+          "max": 15.3078811
+        },
+        "v15": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.87770085,
+          "p90": 12.6899322,
+          "max": 15.2189431
+        }
+      },
+      "hpResetVsPreviousKing13": 0.209714525,
+      "hpResetVsPreviousKing15": 0.209714525,
+      "baseStoneEntry": 2836.6,
+      "baseStoneKing": 10371.3
+    },
+    {
+      "domain": 5,
+      "kingShape13": 12.1855568,
+      "kingShape15": 11.7168815,
+      "shapeRoughness13": 1.93936038,
+      "shapeRoughness15": 1.52325045,
+      "opening": {
+        "v13": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.83193182,
+          "p90": 12.7640909,
+          "max": 15.3078811
+        },
+        "v15": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.07110742,
+          "median": 7.86625259,
+          "p90": 12.6550557,
+          "max": 15.1269989
+        }
+      },
+      "hpResetVsPreviousKing13": 0.21094003,
+      "hpResetVsPreviousKing15": 0.21094003,
+      "baseStoneEntry": 10629,
+      "baseStoneKing": 33666.7
+    },
+    {
+      "domain": 6,
+      "kingShape13": 7.90163768,
+      "kingShape15": 8.21770319,
+      "shapeRoughness13": 1.58096913,
+      "shapeRoughness15": 1.29358643,
+      "opening": {
+        "v13": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.83193182,
+          "p90": 12.7640909,
+          "max": 15.3078811
+        },
+        "v15": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.10901497,
+          "median": 7.8920529,
+          "p90": 12.7337189,
+          "max": 15.3348078
+        }
+      },
+      "hpResetVsPreviousKing13": 0.213048609,
+      "hpResetVsPreviousKing15": 0.221570554,
+      "baseStoneEntry": 33938.2,
+      "baseStoneKing": 52428.5
+    },
+    {
+      "domain": 7,
+      "kingShape13": 8.74253632,
+      "kingShape15": 8.40628492,
+      "shapeRoughness13": 1.66463898,
+      "shapeRoughness15": 1.30305827,
+      "opening": {
+        "v13": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.83193182,
+          "p90": 12.7640909,
+          "max": 15.3078811
+        },
+        "v15": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.06805296,
+          "median": 7.86416899,
+          "p90": 12.648713,
+          "max": 15.1103105
+        }
+      },
+      "hpResetVsPreviousKing13": 0.207883037,
+      "hpResetVsPreviousKing15": 0.199887536,
+      "baseStoneEntry": 52783.7,
+      "baseStoneKing": 77900.4
+    },
+    {
+      "domain": 8,
+      "kingShape13": 7.90163779,
+      "kingShape15": 8.2177033,
+      "shapeRoughness13": 1.58096915,
+      "shapeRoughness15": 1.29358644,
+      "opening": {
+        "v13": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.83193182,
+          "p90": 12.7640909,
+          "max": 15.3078811
+        },
+        "v15": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.10901497,
+          "median": 7.8920529,
+          "p90": 12.7337189,
+          "max": 15.3348078
+        }
+      },
+      "hpResetVsPreviousKing13": 0.207883037,
+      "hpResetVsPreviousKing15": 0.216198359,
+      "baseStoneEntry": 78383.6,
+      "baseStoneKing": 113363.8
+    },
+    {
+      "domain": 9,
+      "kingShape13": 8.74253584,
+      "kingShape15": 8.56748513,
+      "shapeRoughness13": 1.66463893,
+      "shapeRoughness15": 1.31693489,
+      "opening": {
+        "v13": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.83193182,
+          "p90": 12.7640909,
+          "max": 15.3078811
+        },
+        "v15": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.07765931,
+          "median": 7.87071959,
+          "p90": 12.6686588,
+          "max": 15.1628243
+        }
+      },
+      "hpResetVsPreviousKing13": 0.207883037,
+      "hpResetVsPreviousKing15": 0.199887536,
+      "baseStoneEntry": 113956.2,
+      "baseStoneKing": 159192.5
+    },
+    {
+      "domain": 10,
+      "kingShape13": 8.74253568,
+      "kingShape15": 8.51857028,
+      "shapeRoughness13": 1.66463892,
+      "shapeRoughness15": 1.31275194,
+      "opening": {
+        "v13": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.83193182,
+          "p90": 12.7640909,
+          "max": 15.3078811
+        },
+        "v15": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.07476169,
+          "median": 7.86874442,
+          "p90": 12.6626431,
+          "max": 15.1469755
+        }
+      },
+      "hpResetVsPreviousKing13": 0.207883037,
+      "hpResetVsPreviousKing15": 0.2121305,
+      "baseStoneEntry": 159863.2,
+      "baseStoneKing": 215437.6
+    },
+    {
+      "domain": 11,
+      "kingShape13": 7.67863268,
+      "kingShape15": 7.88051495,
+      "shapeRoughness13": 1.5572834,
+      "shapeRoughness15": 1.26492251,
+      "opening": {
+        "v13": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.83193182,
+          "p90": 12.7640909,
+          "max": 15.3078811
+        },
+        "v15": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.10210085,
+          "median": 7.88735509,
+          "p90": 12.7193785,
+          "max": 15.2968086
+        }
+      },
+      "hpResetVsPreviousKing13": 0.207883037,
+      "hpResetVsPreviousKing15": 0.213348579,
+      "baseStoneEntry": 215884.2,
+      "baseStoneKing": 269622.5
+    },
+    {
+      "domain": 12,
+      "kingShape13": 7.67863271,
+      "kingShape15": 7.67863271,
+      "shapeRoughness13": 1.5572834,
+      "shapeRoughness15": 1.24582672,
+      "opening": {
+        "v13": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.83193182,
+          "p90": 12.7640909,
+          "max": 15.3078811
+        },
+        "v15": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.87770085,
+          "p90": 12.6899322,
+          "max": 15.2189431
+        }
+      },
+      "hpResetVsPreviousKing13": 0.207883037,
+      "hpResetVsPreviousKing15": 0.20255751,
+      "baseStoneEntry": 270181.4,
+      "baseStoneKing": 337435.5
+    },
+    {
+      "domain": 13,
+      "kingShape13": 12.1855568,
+      "kingShape15": 12.1855568,
+      "shapeRoughness13": 1.93936038,
+      "shapeRoughness15": 1.5514883,
+      "opening": {
+        "v13": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.83193182,
+          "p90": 12.7640909,
+          "max": 15.3078811
+        },
+        "v15": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.87770085,
+          "p90": 12.6899322,
+          "max": 15.2189431
+        }
+      },
+      "hpResetVsPreviousKing13": 0.207883037,
+      "hpResetVsPreviousKing15": 0.207883037,
+      "baseStoneEntry": 340124.229084,
+      "baseStoneKing": 468660.416667
+    },
+    {
+      "domain": 14,
+      "kingShape13": 12.1855568,
+      "kingShape15": 12.1855568,
+      "shapeRoughness13": 1.93936038,
+      "shapeRoughness15": 1.5514883,
+      "opening": {
+        "v13": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.83193182,
+          "p90": 12.7640909,
+          "max": 15.3078811
+        },
+        "v15": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.87770085,
+          "p90": 12.6899322,
+          "max": 15.2189431
+        }
+      },
+      "hpResetVsPreviousKing13": 0.0574450568,
+      "hpResetVsPreviousKing15": 0.0294648319,
+      "baseStoneEntry": 470606.680855,
+      "baseStoneKing": 568131.19898
+    },
+    {
+      "domain": 15,
+      "kingShape13": 12.1855568,
+      "kingShape15": 12.1855568,
+      "shapeRoughness13": 1.93936038,
+      "shapeRoughness15": 1.5514883,
+      "opening": {
+        "v13": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.83193182,
+          "p90": 12.7640909,
+          "max": 15.3078811
+        },
+        "v15": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.87770085,
+          "p90": 12.6899322,
+          "max": 15.2189431
+        }
+      },
+      "hpResetVsPreviousKing13": 0.0574450568,
+      "hpResetVsPreviousKing15": 0.0233204144,
+      "baseStoneEntry": 569602.660256,
+      "baseStoneKing": 645872.636719
+    },
+    {
+      "domain": 16,
+      "kingShape13": 12.1855568,
+      "kingShape15": 12.1855568,
+      "shapeRoughness13": 1.93936038,
+      "shapeRoughness15": 1.5514883,
+      "opening": {
+        "v13": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.83193182,
+          "p90": 12.7640909,
+          "max": 15.3078811
+        },
+        "v15": {
+          "count": 14,
+          "min": 4.24242424,
+          "p10": 5.08790845,
+          "median": 7.87770085,
+          "p90": 12.6899322,
+          "max": 15.2189431
+        }
+      },
+      "hpResetVsPreviousKing13": 0.0574450568,
+      "hpResetVsPreviousKing15": 0.0209036448,
+      "baseStoneEntry": 647023.104543,
+      "baseStoneKing": 708197.962963
+    }
+  ],
+  "roles": [
+    {
+      "name": "flat",
+      "v13": {
+        "count": 320,
+        "min": 4.24242424,
+        "p10": 5.59090909,
+        "median": 13.4165604,
+        "p90": 29.2982432,
+        "max": 44.7902131
+      },
+      "v15": {
+        "count": 320,
+        "min": 4.24242424,
+        "p10": 5.58793953,
+        "median": 13.1592462,
+        "p90": 30.0629886,
+        "max": 44.7902131
+      }
+    },
+    {
+      "name": "soft",
+      "v13": {
+        "count": 416,
+        "min": 6.36742424,
+        "p10": 7.83193182,
+        "median": 22.5399448,
+        "p90": 51.011076,
+        "max": 62.7436235
+      },
+      "v15": {
+        "count": 416,
+        "min": 6.36066203,
+        "p10": 7.87770085,
+        "median": 22.4474139,
+        "p90": 50.8073371,
+        "max": 62.7436235
+      }
+    },
+    {
+      "name": "hard",
+      "v13": {
+        "count": 48,
+        "min": 26.0284578,
+        "p10": 26.0284578,
+        "median": 52.0813224,
+        "p90": 104.211481,
+        "max": 104.211481
+      },
+      "v15": {
+        "count": 48,
+        "min": 25.1428567,
+        "p10": 25.4960001,
+        "median": 51.0159076,
+        "p90": 102.079653,
+        "max": 102.079653
+      }
+    },
+    {
+      "name": "king",
+      "v13": {
+        "count": 16,
+        "min": 158.22637,
+        "p10": 162.821625,
+        "median": 251.096321,
+        "p90": 251.096321,
+        "max": 251.096321
+      },
+      "v15": {
+        "count": 16,
+        "min": 158.226371,
+        "p10": 169.33449,
+        "median": 251.096321,
+        "p90": 251.096321,
+        "max": 251.096321
+      }
+    },
+    {
+      "name": "openingOverlay",
+      "v13": {
+        "count": 224,
+        "min": 4.24242424,
+        "p10": 5.08790845,
+        "median": 7.83193182,
+        "p90": 12.7640909,
+        "max": 15.3078811
+      },
+      "v15": {
+        "count": 224,
+        "min": 4.24242424,
+        "p10": 5.08790845,
+        "median": 7.86416899,
+        "p90": 12.6899322,
+        "max": 15.3348078
+      }
+    }
+  ],
+  "deep": [
+    {
+      "band": 0,
+      "stage": 601,
+      "v13": 1,
+      "v15": 1,
+      "incomeRatio": 1,
+      "reachableRank": 0,
+      "actorScale": 1,
+      "enemyPerRank13": 1,
+      "enemyPerRank15": 1
+    },
+    {
+      "band": 1,
+      "stage": 651,
+      "v13": 3.4,
+      "v15": 1.74393471,
+      "incomeRatio": 1.38363175,
+      "reachableRank": 1,
+      "actorScale": 0.512921973,
+      "enemyPerRank13": 1,
+      "enemyPerRank15": 1
+    },
+    {
+      "band": 2,
+      "stage": 701,
+      "v13": 11.56,
+      "v15": 2.40709227,
+      "incomeRatio": 1.67469004,
+      "reachableRank": 2,
+      "actorScale": 0.208225975,
+      "enemyPerRank13": 1,
+      "enemyPerRank15": 1
+    },
+    {
+      "band": 3,
+      "stage": 751,
+      "v13": 39.304,
+      "v15": 2.97811187,
+      "incomeRatio": 1.90231406,
+      "reachableRank": 3,
+      "actorScale": 0.075771216,
+      "enemyPerRank13": 1,
+      "enemyPerRank15": 1
+    },
+    {
+      "band": 4,
+      "stage": 801,
+      "v13": 133.6336,
+      "v15": 3.46662419,
+      "incomeRatio": 2.08489016,
+      "reachableRank": 4,
+      "actorScale": 0.0259412617,
+      "enemyPerRank13": 1,
+      "enemyPerRank15": 1
+    },
+    {
+      "band": 5,
+      "stage": 851,
+      "v13": 454.35424,
+      "v15": 3.88577247,
+      "incomeRatio": 2.2344412,
+      "reachableRank": 5,
+      "actorScale": 0.00855229715,
+      "enemyPerRank13": 1,
+      "enemyPerRank15": 1
+    },
+    {
+      "band": 6,
+      "stage": 901,
+      "v13": 1306.42792,
+      "v15": 4.24765129,
+      "incomeRatio": 2.35911024,
+      "reachableRank": 5,
+      "actorScale": 0.00855229715,
+      "enemyPerRank13": 2.87535101,
+      "enemyPerRank15": 1.09312918
+    },
+    {
+      "band": 10,
+      "stage": 1101,
+      "v13": 16644.2716,
+      "v15": 5.29719318,
+      "incomeRatio": 2.70173015,
+      "reachableRank": 5,
+      "actorScale": 0.00855229715,
+      "enemyPerRank13": 36.6328078,
+      "enemyPerRank15": 1.36322783
+    },
+    {
+      "band": 30,
+      "stage": 2101,
+      "v13": 1654687.97,
+      "v15": 7.20074722,
+      "incomeRatio": 3.27006025,
+      "reachableRank": 5,
+      "actorScale": 0.00855229715,
+      "enemyPerRank13": 3641.84556,
+      "enemyPerRank15": 1.85310573
+    },
+    {
+      "band": 100,
+      "stage": 5601,
+      "v13": 164500578,
+      "v15": 8.27221643,
+      "incomeRatio": 3.56796434,
+      "reachableRank": 5,
+      "actorScale": 0.00855229715,
+      "enemyPerRank13": 362053.577,
+      "enemyPerRank15": 2.12884735
+    },
+    {
+      "band": 1000,
+      "stage": 50601,
+      "v13": 825113314000,
+      "v15": 8.77840499,
+      "incomeRatio": 3.70432692,
+      "reachableRank": 5,
+      "actorScale": 0.00855229715,
+      "enemyPerRank13": 1816013240,
+      "enemyPerRank15": 2.25911451
+    }
+  ],
+  "interventions": {
+    "oldReplay": "use frozen witnessed encounter only; assigning eligibility, drops, or currency is outside this model",
+    "newFrontier": "shape difficulty tradeoffs are explicit incl. harder cells; no transfer of raw source band factor across rank systems",
+    "day30": "Do not annualize the row income delta. Consumer must supply time spent at each attained stage, offline caps and production ledger.",
+    "rebirth": "Provide life, verified old peak, attained stage, rank and actual income modifiers. Distinguish old rematch from new frontier."
+  },
+  "actual": {
+    "pairedSnapshots": 88,
+    "engineRuns": 176,
+    "oldWins": 32,
+    "candidateWins": 32,
+    "winToLoss": [],
+    "lossToWin": [],
+    "slowerWins": [
+      [
+        164,
+        "entry",
+        1201,
+        1252
+      ],
+      [
+        286,
+        "exit",
+        1937,
+        2128
+      ]
+    ],
+    "fasterWins": 6,
+    "bothLost": 56,
+    "grossMismatch": 6,
+    "pairs": [
+      {
+        "stage": 15,
+        "profile": "entry",
+        "level": 0,
+        "stars": 1,
+        "legalCap": 20,
+        "old": {
+          "reason": "won",
+          "ticks": 4213,
+          "sec": 35.1083333
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 4099,
+          "sec": 34.1583333
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 15,
+        "profile": "exit",
+        "level": 20,
+        "stars": 1,
+        "legalCap": 20,
+        "old": {
+          "reason": "won",
+          "ticks": 378,
+          "sec": 3.15
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 378,
+          "sec": 3.15
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 30,
+        "profile": "entry",
+        "level": 0,
+        "stars": 1,
+        "legalCap": 20,
+        "old": {
+          "reason": "timeout",
+          "ticks": 5400,
+          "sec": 45
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 5400,
+          "sec": 45
+        },
+        "oldRemain": 0.372924424,
+        "candidateRemain": 0.3598286
+      },
+      {
+        "stage": 30,
+        "profile": "exit",
+        "level": 20,
+        "stars": 1,
+        "legalCap": 20,
+        "old": {
+          "reason": "won",
+          "ticks": 858,
+          "sec": 7.15
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 774,
+          "sec": 6.45
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 49,
+        "profile": "entry",
+        "level": 0,
+        "stars": 1,
+        "legalCap": 20,
+        "old": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "oldRemain": 0.478741019,
+        "candidateRemain": 0.478741019
+      },
+      {
+        "stage": 49,
+        "profile": "exit",
+        "level": 20,
+        "stars": 1,
+        "legalCap": 20,
+        "old": {
+          "reason": "won",
+          "ticks": 1440,
+          "sec": 12
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 1440,
+          "sec": 12
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 50,
+        "profile": "entry",
+        "level": 0,
+        "stars": 1,
+        "legalCap": 20,
+        "old": {
+          "reason": "slain",
+          "ticks": 5156,
+          "sec": 42.9666667
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 5156,
+          "sec": 42.9666667
+        },
+        "oldRemain": 0.834061901,
+        "candidateRemain": 0.834061901
+      },
+      {
+        "stage": 50,
+        "profile": "exit",
+        "level": 20,
+        "stars": 1,
+        "legalCap": 20,
+        "old": {
+          "reason": "won",
+          "ticks": 3138,
+          "sec": 26.15
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 3138,
+          "sec": 26.15
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 51,
+        "profile": "entry",
+        "level": 20,
+        "stars": 1,
+        "legalCap": 20,
+        "old": {
+          "reason": "won",
+          "ticks": 860,
+          "sec": 7.16666667
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 860,
+          "sec": 7.16666667
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 51,
+        "profile": "exit",
+        "level": 40,
+        "stars": 2,
+        "legalCap": 40,
+        "old": {
+          "reason": "won",
+          "ticks": 949,
+          "sec": 7.90833333
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 949,
+          "sec": 7.90833333
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 65,
+        "profile": "entry",
+        "level": 20,
+        "stars": 1,
+        "legalCap": 20,
+        "old": {
+          "reason": "won",
+          "ticks": 4287,
+          "sec": 35.725
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 4213,
+          "sec": 35.1083333
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 65,
+        "profile": "exit",
+        "level": 40,
+        "stars": 2,
+        "legalCap": 40,
+        "old": {
+          "reason": "won",
+          "ticks": 1081,
+          "sec": 9.00833333
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 988,
+          "sec": 8.23333333
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 100,
+        "profile": "entry",
+        "level": 20,
+        "stars": 1,
+        "legalCap": 20,
+        "old": {
+          "reason": "slain",
+          "ticks": 6136,
+          "sec": 51.1333333
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 6136,
+          "sec": 51.1333333
+        },
+        "oldRemain": 0.598777899,
+        "candidateRemain": 0.598777899
+      },
+      {
+        "stage": 100,
+        "profile": "exit",
+        "level": 40,
+        "stars": 2,
+        "legalCap": 40,
+        "old": {
+          "reason": "won",
+          "ticks": 3203,
+          "sec": 26.6916667
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 3203,
+          "sec": 26.6916667
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 149,
+        "profile": "entry",
+        "level": 40,
+        "stars": 2,
+        "legalCap": 40,
+        "old": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "oldRemain": 0.292582704,
+        "candidateRemain": 0.292582704
+      },
+      {
+        "stage": 149,
+        "profile": "exit",
+        "level": 60,
+        "stars": 3,
+        "legalCap": 60,
+        "old": {
+          "reason": "won",
+          "ticks": 1400,
+          "sec": 11.6666667
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 1400,
+          "sec": 11.6666667
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 150,
+        "profile": "entry",
+        "level": 40,
+        "stars": 2,
+        "legalCap": 40,
+        "old": {
+          "reason": "slain",
+          "ticks": 5646,
+          "sec": 47.05
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 5646,
+          "sec": 47.05
+        },
+        "oldRemain": 0.739352904,
+        "candidateRemain": 0.739352904
+      },
+      {
+        "stage": 150,
+        "profile": "exit",
+        "level": 60,
+        "stars": 3,
+        "legalCap": 60,
+        "old": {
+          "reason": "won",
+          "ticks": 2689,
+          "sec": 22.4083333
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 2689,
+          "sec": 22.4083333
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 151,
+        "profile": "entry",
+        "level": 60,
+        "stars": 3,
+        "legalCap": 60,
+        "old": {
+          "reason": "won",
+          "ticks": 1060,
+          "sec": 8.83333333
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 1060,
+          "sec": 8.83333333
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 151,
+        "profile": "exit",
+        "level": 80,
+        "stars": 4,
+        "legalCap": 80,
+        "old": {
+          "reason": "won",
+          "ticks": 912,
+          "sec": 7.6
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 912,
+          "sec": 7.6
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 164,
+        "profile": "entry",
+        "level": 60,
+        "stars": 3,
+        "legalCap": 60,
+        "old": {
+          "reason": "won",
+          "ticks": 1201,
+          "sec": 10.0083333
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 1252,
+          "sec": 10.4333333
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 164,
+        "profile": "exit",
+        "level": 80,
+        "stars": 4,
+        "legalCap": 80,
+        "old": {
+          "reason": "won",
+          "ticks": 912,
+          "sec": 7.6
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 912,
+          "sec": 7.6
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 165,
+        "profile": "entry",
+        "level": 60,
+        "stars": 3,
+        "legalCap": 60,
+        "old": {
+          "reason": "won",
+          "ticks": 4615,
+          "sec": 38.4583333
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 4467,
+          "sec": 37.225
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 165,
+        "profile": "exit",
+        "level": 80,
+        "stars": 4,
+        "legalCap": 80,
+        "old": {
+          "reason": "won",
+          "ticks": 1104,
+          "sec": 9.2
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 1060,
+          "sec": 8.83333333
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 249,
+        "profile": "entry",
+        "level": 80,
+        "stars": 4,
+        "legalCap": 80,
+        "old": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "oldRemain": 0.88111101,
+        "candidateRemain": 0.872340905
+      },
+      {
+        "stage": 249,
+        "profile": "exit",
+        "level": 100,
+        "stars": 5,
+        "legalCap": 100,
+        "old": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "oldRemain": 0.436293242,
+        "candidateRemain": 0.458211486
+      },
+      {
+        "stage": 250,
+        "profile": "entry",
+        "level": 80,
+        "stars": 4,
+        "legalCap": 80,
+        "old": {
+          "reason": "slain",
+          "ticks": 4724,
+          "sec": 39.3666667
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 4724,
+          "sec": 39.3666667
+        },
+        "oldRemain": 0.941613611,
+        "candidateRemain": 0.939278156
+      },
+      {
+        "stage": 250,
+        "profile": "exit",
+        "level": 100,
+        "stars": 5,
+        "legalCap": 100,
+        "old": {
+          "reason": "slain",
+          "ticks": 4724,
+          "sec": 39.3666667
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 4724,
+          "sec": 39.3666667
+        },
+        "oldRemain": 0.727196593,
+        "candidateRemain": 0.716284457
+      },
+      {
+        "stage": 251,
+        "profile": "entry",
+        "level": 100,
+        "stars": 5,
+        "legalCap": 132,
+        "old": {
+          "reason": "won",
+          "ticks": 1697,
+          "sec": 14.1416667
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 1697,
+          "sec": 14.1416667
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 251,
+        "profile": "exit",
+        "level": 116,
+        "stars": 5,
+        "legalCap": 132,
+        "old": {
+          "reason": "won",
+          "ticks": 950,
+          "sec": 7.91666667
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 950,
+          "sec": 7.91666667
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 265,
+        "profile": "entry",
+        "level": 100,
+        "stars": 5,
+        "legalCap": 132,
+        "old": {
+          "reason": "slain",
+          "ticks": 5329,
+          "sec": 44.4083333
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 5329,
+          "sec": 44.4083333
+        },
+        "oldRemain": 0.765788897,
+        "candidateRemain": 0.764402522
+      },
+      {
+        "stage": 265,
+        "profile": "exit",
+        "level": 116,
+        "stars": 5,
+        "legalCap": 132,
+        "old": {
+          "reason": "slain",
+          "ticks": 4524,
+          "sec": 37.7
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 4524,
+          "sec": 37.7
+        },
+        "oldRemain": 0.402555627,
+        "candidateRemain": 0.39901915
+      },
+      {
+        "stage": 286,
+        "profile": "entry",
+        "level": 100,
+        "stars": 5,
+        "legalCap": 132,
+        "old": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "oldRemain": 0.066606445,
+        "candidateRemain": 0.0827508473
+      },
+      {
+        "stage": 286,
+        "profile": "exit",
+        "level": 116,
+        "stars": 5,
+        "legalCap": 132,
+        "old": {
+          "reason": "won",
+          "ticks": 1937,
+          "sec": 16.1416667
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 2128,
+          "sec": 17.7333333
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 295,
+        "profile": "entry",
+        "level": 100,
+        "stars": 5,
+        "legalCap": 132,
+        "old": {
+          "reason": "slain",
+          "ticks": 5329,
+          "sec": 44.4083333
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 5329,
+          "sec": 44.4083333
+        },
+        "oldRemain": 0.915891573,
+        "candidateRemain": 0.918574888
+      },
+      {
+        "stage": 295,
+        "profile": "exit",
+        "level": 116,
+        "stars": 5,
+        "legalCap": 132,
+        "old": {
+          "reason": "slain",
+          "ticks": 4524,
+          "sec": 37.7
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 4524,
+          "sec": 37.7
+        },
+        "oldRemain": 0.785449344,
+        "candidateRemain": 0.792294161
+      },
+      {
+        "stage": 299,
+        "profile": "entry",
+        "level": 100,
+        "stars": 5,
+        "legalCap": 132,
+        "old": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "oldRemain": 0.47288115,
+        "candidateRemain": 0.499177472
+      },
+      {
+        "stage": 299,
+        "profile": "exit",
+        "level": 116,
+        "stars": 5,
+        "legalCap": 132,
+        "old": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "oldRemain": 0.105227702,
+        "candidateRemain": 0.110417226
+      },
+      {
+        "stage": 300,
+        "profile": "entry",
+        "level": 100,
+        "stars": 5,
+        "legalCap": 132,
+        "old": {
+          "reason": "slain",
+          "ticks": 7116,
+          "sec": 59.3
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 7116,
+          "sec": 59.3
+        },
+        "oldRemain": 0.877751983,
+        "candidateRemain": 0.88245383
+      },
+      {
+        "stage": 300,
+        "profile": "exit",
+        "level": 116,
+        "stars": 5,
+        "legalCap": 132,
+        "old": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "oldRemain": 0.601319709,
+        "candidateRemain": 0.616653566
+      },
+      {
+        "stage": 345,
+        "profile": "entry",
+        "level": 116,
+        "stars": 5,
+        "legalCap": 132,
+        "old": {
+          "reason": "slain",
+          "ticks": 4274,
+          "sec": 35.6166667
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 4274,
+          "sec": 35.6166667
+        },
+        "oldRemain": 0.944381547,
+        "candidateRemain": 0.941677193
+      },
+      {
+        "stage": 345,
+        "profile": "exit",
+        "level": 132,
+        "stars": 5,
+        "legalCap": 132,
+        "old": {
+          "reason": "slain",
+          "ticks": 4255,
+          "sec": 35.4583333
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 4255,
+          "sec": 35.4583333
+        },
+        "oldRemain": 0.796219439,
+        "candidateRemain": 0.786310952
+      },
+      {
+        "stage": 350,
+        "profile": "entry",
+        "level": 116,
+        "stars": 5,
+        "legalCap": 132,
+        "old": {
+          "reason": "slain",
+          "ticks": 5156,
+          "sec": 42.9666667
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 5156,
+          "sec": 42.9666667
+        },
+        "oldRemain": 0.905094235,
+        "candidateRemain": 0.901298004
+      },
+      {
+        "stage": 350,
+        "profile": "exit",
+        "level": 132,
+        "stars": 5,
+        "legalCap": 132,
+        "old": {
+          "reason": "slain",
+          "ticks": 4911,
+          "sec": 40.925
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 4911,
+          "sec": 40.925
+        },
+        "oldRemain": 0.673596709,
+        "candidateRemain": 0.660540577
+      },
+      {
+        "stage": 351,
+        "profile": "entry",
+        "level": 132,
+        "stars": 5,
+        "legalCap": 148,
+        "old": {
+          "reason": "won",
+          "ticks": 1789,
+          "sec": 14.9083333
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 1789,
+          "sec": 14.9083333
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 351,
+        "profile": "exit",
+        "level": 148,
+        "stars": 5,
+        "legalCap": 148,
+        "old": {
+          "reason": "won",
+          "ticks": 906,
+          "sec": 7.55
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 906,
+          "sec": 7.55
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 395,
+        "profile": "entry",
+        "level": 132,
+        "stars": 5,
+        "legalCap": 148,
+        "old": {
+          "reason": "slain",
+          "ticks": 4255,
+          "sec": 35.4583333
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 4255,
+          "sec": 35.4583333
+        },
+        "oldRemain": 0.940362415,
+        "candidateRemain": 0.942265035
+      },
+      {
+        "stage": 395,
+        "profile": "exit",
+        "level": 148,
+        "stars": 5,
+        "legalCap": 148,
+        "old": {
+          "reason": "slain",
+          "ticks": 4255,
+          "sec": 35.4583333
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 4255,
+          "sec": 35.4583333
+        },
+        "oldRemain": 0.813100123,
+        "candidateRemain": 0.819062796
+      },
+      {
+        "stage": 400,
+        "profile": "entry",
+        "level": 132,
+        "stars": 5,
+        "legalCap": 148,
+        "old": {
+          "reason": "slain",
+          "ticks": 4494,
+          "sec": 37.45
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 4494,
+          "sec": 37.45
+        },
+        "oldRemain": 0.911882149,
+        "candidateRemain": 0.915271297
+      },
+      {
+        "stage": 400,
+        "profile": "exit",
+        "level": 148,
+        "stars": 5,
+        "legalCap": 148,
+        "old": {
+          "reason": "slain",
+          "ticks": 4903,
+          "sec": 40.8583333
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 4903,
+          "sec": 40.8583333
+        },
+        "oldRemain": 0.696798634,
+        "candidateRemain": 0.708460225
+      },
+      {
+        "stage": 450,
+        "profile": "entry",
+        "level": 148,
+        "stars": 5,
+        "legalCap": 164,
+        "old": {
+          "reason": "slain",
+          "ticks": 4724,
+          "sec": 39.3666667
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 4724,
+          "sec": 39.3666667
+        },
+        "oldRemain": 0.924040323,
+        "candidateRemain": 0.922488316
+      },
+      {
+        "stage": 450,
+        "profile": "exit",
+        "level": 164,
+        "stars": 5,
+        "legalCap": 164,
+        "old": {
+          "reason": "slain",
+          "ticks": 4724,
+          "sec": 39.3666667
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 4724,
+          "sec": 39.3666667
+        },
+        "oldRemain": 0.726562174,
+        "candidateRemain": 0.720975296
+      },
+      {
+        "stage": 500,
+        "profile": "entry",
+        "level": 164,
+        "stars": 5,
+        "legalCap": 180,
+        "old": {
+          "reason": "slain",
+          "ticks": 4903,
+          "sec": 40.8583333
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 4903,
+          "sec": 40.8583333
+        },
+        "oldRemain": 0.915469385,
+        "candidateRemain": 0.913246955
+      },
+      {
+        "stage": 500,
+        "profile": "exit",
+        "level": 180,
+        "stars": 5,
+        "legalCap": 180,
+        "old": {
+          "reason": "slain",
+          "ticks": 4903,
+          "sec": 40.8583333
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 4903,
+          "sec": 40.8583333
+        },
+        "oldRemain": 0.70763912,
+        "candidateRemain": 0.699952534
+      },
+      {
+        "stage": 550,
+        "profile": "entry",
+        "level": 180,
+        "stars": 5,
+        "legalCap": 190,
+        "old": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "oldRemain": 0.845669711,
+        "candidateRemain": 0.849623329
+      },
+      {
+        "stage": 550,
+        "profile": "exit",
+        "level": 190,
+        "stars": 5,
+        "legalCap": 190,
+        "old": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "oldRemain": 0.518733366,
+        "candidateRemain": 0.531062409
+      },
+      {
+        "stage": 595,
+        "profile": "entry",
+        "level": 190,
+        "stars": 5,
+        "legalCap": 200,
+        "old": {
+          "reason": "timeout",
+          "ticks": 5400,
+          "sec": 45
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 5400,
+          "sec": 45
+        },
+        "oldRemain": 0.88175745,
+        "candidateRemain": 0.881160246
+      },
+      {
+        "stage": 595,
+        "profile": "exit",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 200,
+        "old": {
+          "reason": "timeout",
+          "ticks": 5400,
+          "sec": 45
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 5400,
+          "sec": 45
+        },
+        "oldRemain": 0.644959287,
+        "candidateRemain": 0.643166094
+      },
+      {
+        "stage": 599,
+        "profile": "entry",
+        "level": 190,
+        "stars": 5,
+        "legalCap": 200,
+        "old": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "oldRemain": 0.3858395,
+        "candidateRemain": 0.3858395
+      },
+      {
+        "stage": 599,
+        "profile": "exit",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 200,
+        "old": {
+          "reason": "won",
+          "ticks": 3513,
+          "sec": 29.275
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 3513,
+          "sec": 29.275
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 600,
+        "profile": "entry",
+        "level": 190,
+        "stars": 5,
+        "legalCap": 200,
+        "old": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "oldRemain": 0.840703126,
+        "candidateRemain": 0.840703126
+      },
+      {
+        "stage": 600,
+        "profile": "exit",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 200,
+        "old": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "oldRemain": 0.532323469,
+        "candidateRemain": 0.532323469
+      },
+      {
+        "stage": 601,
+        "profile": "entry",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "won",
+          "ticks": 1458,
+          "sec": 12.15
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 1458,
+          "sec": 12.15
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 601,
+        "profile": "exit",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "won",
+          "ticks": 1098,
+          "sec": 9.15
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 1098,
+          "sec": 9.15
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 615,
+        "profile": "entry",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "slain",
+          "ticks": 3363,
+          "sec": 28.025
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 3363,
+          "sec": 28.025
+        },
+        "oldRemain": 0.81398494,
+        "candidateRemain": 0.810100207
+      },
+      {
+        "stage": 615,
+        "profile": "exit",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "slain",
+          "ticks": 3349,
+          "sec": 27.9083333
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 3349,
+          "sec": 27.9083333
+        },
+        "oldRemain": 0.518725762,
+        "candidateRemain": 0.508674844
+      },
+      {
+        "stage": 650,
+        "profile": "entry",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "oldRemain": 0.94707527,
+        "candidateRemain": 0.94707527
+      },
+      {
+        "stage": 650,
+        "profile": "exit",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "oldRemain": 0.858886716,
+        "candidateRemain": 0.858886716
+      },
+      {
+        "stage": 651,
+        "profile": "entry",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "won",
+          "ticks": 1374,
+          "sec": 11.45
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 1374,
+          "sec": 11.45
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 651,
+        "profile": "exit",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "won",
+          "ticks": 978,
+          "sec": 8.15
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 978,
+          "sec": 8.15
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 665,
+        "profile": "entry",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "slain",
+          "ticks": 3349,
+          "sec": 27.9083333
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 3349,
+          "sec": 27.9083333
+        },
+        "oldRemain": 0.815538469,
+        "candidateRemain": 0.81168618
+      },
+      {
+        "stage": 665,
+        "profile": "exit",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "slain",
+          "ticks": 3349,
+          "sec": 27.9083333
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 3349,
+          "sec": 27.9083333
+        },
+        "oldRemain": 0.53124193,
+        "candidateRemain": 0.521452399
+      },
+      {
+        "stage": 700,
+        "profile": "entry",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "oldRemain": 0.94627016,
+        "candidateRemain": 0.94627016
+      },
+      {
+        "stage": 700,
+        "profile": "exit",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "oldRemain": 0.858050401,
+        "candidateRemain": 0.858050401
+      },
+      {
+        "stage": 701,
+        "profile": "entry",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "won",
+          "ticks": 1134,
+          "sec": 9.45
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 1134,
+          "sec": 9.45
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 701,
+        "profile": "exit",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "won",
+          "ticks": 1098,
+          "sec": 9.15
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 1098,
+          "sec": 9.15
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 715,
+        "profile": "entry",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "slain",
+          "ticks": 3349,
+          "sec": 27.9083333
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 3349,
+          "sec": 27.9083333
+        },
+        "oldRemain": 0.821008307,
+        "candidateRemain": 0.817270249
+      },
+      {
+        "stage": 715,
+        "profile": "exit",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "slain",
+          "ticks": 3363,
+          "sec": 28.025
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 3363,
+          "sec": 28.025
+        },
+        "oldRemain": 0.516966188,
+        "candidateRemain": 0.506878524
+      },
+      {
+        "stage": 750,
+        "profile": "entry",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "oldRemain": 0.945804586,
+        "candidateRemain": 0.945804586
+      },
+      {
+        "stage": 750,
+        "profile": "exit",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "oldRemain": 0.863438276,
+        "candidateRemain": 0.863438276
+      },
+      {
+        "stage": 751,
+        "profile": "entry",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "won",
+          "ticks": 1338,
+          "sec": 11.15
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 1338,
+          "sec": 11.15
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 751,
+        "profile": "exit",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "won",
+          "ticks": 1098,
+          "sec": 9.15
+        },
+        "candidate": {
+          "reason": "won",
+          "ticks": 1098,
+          "sec": 9.15
+        },
+        "oldRemain": 0,
+        "candidateRemain": 0
+      },
+      {
+        "stage": 765,
+        "profile": "entry",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "slain",
+          "ticks": 3363,
+          "sec": 28.025
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 3363,
+          "sec": 28.025
+        },
+        "oldRemain": 0.815654958,
+        "candidateRemain": 0.811805101
+      },
+      {
+        "stage": 765,
+        "profile": "exit",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "slain",
+          "ticks": 3363,
+          "sec": 28.025
+        },
+        "candidate": {
+          "reason": "slain",
+          "ticks": 3363,
+          "sec": 28.025
+        },
+        "oldRemain": 0.511495579,
+        "candidateRemain": 0.501293666
+      },
+      {
+        "stage": 799,
+        "profile": "entry",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "oldRemain": 0.561467121,
+        "candidateRemain": 0.561467121
+      },
+      {
+        "stage": 799,
+        "profile": "exit",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 3600,
+          "sec": 30
+        },
+        "oldRemain": 0.192649402,
+        "candidateRemain": 0.192649402
+      },
+      {
+        "stage": 800,
+        "profile": "entry",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "oldRemain": 0.947864221,
+        "candidateRemain": 0.947864221
+      },
+      {
+        "stage": 800,
+        "profile": "exit",
+        "level": 200,
+        "stars": 5,
+        "legalCap": 300,
+        "old": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "candidate": {
+          "reason": "timeout",
+          "ticks": 7200,
+          "sec": 60
+        },
+        "oldRemain": 0.859082041,
+        "candidateRemain": 0.859082041
+      }
+    ]
+  }
+}

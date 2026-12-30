@@ -1,0 +1,384 @@
+{
+  "sourceRef": "14891402409462bacffde61cc5507634e59dd128",
+  "sourceTree": "674da38719df3b6849aa80889c913075cdf021db",
+  "timestamp": 1700000001403,
+  "saveVersion": 21,
+  "gitBlobByFrozenPath": {
+    "src/data/grandTowerContract.ts": "997db259ee711b224f5b9559fa7bc15a7b2f794c",
+    "src/data/fiveDomainsContract.ts": "bff214ec50cf997a5721d489e8704a45fe1f4e14",
+    "src/data/playerLoopContract.ts": "87b2eb75da07330f69a53551bc88a8f06e1a8542",
+    "src/engine/natalCraft/growth/training.ts": "383a789a8ae6b9c2ad02f8e342c7a5bebf111df7"
+  },
+  "B": {
+    "status": "not-present-at-inspected-src",
+    "path": "src/engine/combatBudget/quote.ts",
+    "executed": false
+  },
+  "A": {
+    "frozenSignature": null,
+    "forecastNamespacePresent": false,
+    "assertion": "A taskbook leaves economic API naming to integration owner"
+  },
+  "pairedInvestment": {
+    "floor": 165,
+    "uid": "old:relic_wooden_sword",
+    "receiptCost": {
+      "stones": 12,
+      "essence": 0,
+      "herbs": {}
+    },
+    "walletDelta": -12,
+    "stablePrice": 12,
+    "costMinutesAtCurrentBase": 0.003155153507435,
+    "actualDelaySeconds": null,
+    "reason": "A-owned forecast/paired timeline required; nominal minutes are not actual delay",
+    "before": {
+      "floor": 165,
+      "domain": 3,
+      "uid": "old:relic_wooden_sword",
+      "trueLevel": 0,
+      "trueStars": 1,
+      "nominal": 1,
+      "projected": {
+        "level": 0,
+        "stars": 1
+      },
+      "baseDps": 910.792703205,
+      "targetDps": 910.7927064521,
+      "targetEhp": 249,
+      "pool": 2.459420445078e-9,
+      "spread": 1.000000003565,
+      "spreadLimit": 2.5,
+      "oldAwe": false,
+      "enemyHP": 8540058.074252214,
+      "directSetupEnemyHP": 8540058.074252214
+    },
+    "after": {
+      "floor": 165,
+      "domain": 3,
+      "uid": "old:relic_wooden_sword",
+      "trueLevel": 1,
+      "trueStars": 1,
+      "nominal": 1.12,
+      "projected": {
+        "level": 1,
+        "stars": 1
+      },
+      "baseDps": 1020.08782759,
+      "targetDps": 1020.087831226,
+      "targetEhp": 249,
+      "pool": 2.459420445078e-9,
+      "spread": 1.000000003565,
+      "spreadLimit": 2.5,
+      "oldAwe": false,
+      "enemyHP": 8540058.074252214,
+      "directSetupEnemyHP": 8540058.074252214
+    },
+    "targetDpsRelative": 0.1199999999996,
+    "renderedPercent": 11.99999999996,
+    "insufficientWallet": "materials"
+  },
+  "entitlementFormulaControl": {
+    "synthetic": true,
+    "L": 2.5,
+    "oldFactor": 2.25,
+    "anchor": 1.75,
+    "unchangedAtImport": 2.25,
+    "correctedOnUpgrade": 2.5,
+    "withdrawOnDowngrade": 1.125,
+    "otherUIDorFrontier": 1.75,
+    "oldOnlyRematch": 5,
+    "newEncounter": 1.75,
+    "oversizedOldReadAsFrontierRejected": true
+  },
+  "archives": [
+    {
+      "kind": "weak-untrained-main",
+      "fixture": "controlled same r10/old100; not natural progression",
+      "inputs": {
+        "wallet": {
+          "spiritStones": 9999999988,
+          "essence": 600,
+          "qi": 140000,
+          "spirit": 2000
+        },
+        "uids": [
+          {
+            "id": "old:relic_wooden_sword",
+            "species": "relic_wooden_sword",
+            "phase": "body",
+            "source": "unknown",
+            "owner": "self",
+            "holder": "self",
+            "enhance": 0,
+            "stars": 1,
+            "scars": 0
+          },
+          {
+            "id": "r1",
+            "species": "relic_wooden_sword",
+            "phase": "body",
+            "source": "smith:plain:1",
+            "owner": "self",
+            "holder": "self",
+            "enhance": 0,
+            "stars": 1,
+            "scars": 0
+          }
+        ],
+        "weapon": "old:relic_wooden_sword",
+        "contract": null,
+        "worldBoss": null,
+        "artifacts": null,
+        "rank": 0,
+        "reward": 100,
+        "peak": 100,
+        "current": 100
+      },
+      "after": {
+        "wallet": {
+          "spiritStones": 9999999988,
+          "essence": 600,
+          "qi": 140000,
+          "spirit": 2000
+        },
+        "uids": [
+          {
+            "id": "old:relic_wooden_sword",
+            "species": "relic_wooden_sword",
+            "phase": "body",
+            "source": "unknown",
+            "owner": "self",
+            "holder": "self",
+            "enhance": 0,
+            "stars": 1,
+            "scars": 0
+          },
+          {
+            "id": "r1",
+            "species": "relic_wooden_sword",
+            "phase": "body",
+            "source": "smith:plain:1",
+            "owner": "self",
+            "holder": "self",
+            "enhance": 0,
+            "stars": 1,
+            "scars": 0
+          }
+        ],
+        "weapon": "old:relic_wooden_sword",
+        "contract": null,
+        "worldBoss": null,
+        "artifacts": null,
+        "rank": 0,
+        "reward": 600,
+        "peak": 600,
+        "current": 600
+      },
+      "sourceCost": {
+        "stones": 12,
+        "essence": 0
+      },
+      "oldHash": "76ae33022c2c7a4066f2138ff18416060bbb17462947919d65003ac9bdf9e26b",
+      "migratedHash": "6c3fee9ed21e9f1e6d821e7b6859235f098b99b3a098c7bdcbf40eef89418fca",
+      "candidateMainReceipt": {
+        "stored": 0,
+        "purchaseCap": 20,
+        "spineLevel": 200,
+        "migrationFloor": 200,
+        "excessRaw": 0
+      },
+      "projected": {
+        "floor": 600,
+        "domain": 12,
+        "uid": "old:relic_wooden_sword",
+        "trueLevel": 0,
+        "trueStars": 1,
+        "nominal": 1,
+        "projected": {
+          "level": 200,
+          "stars": 5
+        },
+        "baseDps": 11745083293650,
+        "targetDps": 11745083293650,
+        "targetEhp": 480,
+        "pool": 0,
+        "spread": 1,
+        "spreadLimit": 5.8,
+        "oldAwe": false,
+        "enemyHP": 2774670728753531.5,
+        "directSetupEnemyHP": 2774670728753531.5
+      },
+      "removedFloorControl": {
+        "floor": 600,
+        "domain": 12,
+        "uid": "old:relic_wooden_sword",
+        "trueLevel": 0,
+        "trueStars": 1,
+        "nominal": 1,
+        "projected": {
+          "level": 0,
+          "stars": 1
+        },
+        "baseDps": 63284023002.11,
+        "targetDps": 63284023002.11,
+        "targetEhp": 480,
+        "pool": 0,
+        "spread": 1,
+        "spreadLimit": 5.8,
+        "oldAwe": false,
+        "enemyHP": 2774670728753531.5,
+        "directSetupEnemyHP": 2774670728753531.5
+      },
+      "floorLossFraction": -0.9946118710766,
+      "duplicatePaidReceipt": null,
+      "migratingAgainSameObject": true,
+      "repeatRoundTripByteIdentical": true,
+      "negativeFloorRejected": true
+    },
+    {
+      "kind": "fully-paid-200-main",
+      "fixture": "controlled same r10/old100; not natural progression",
+      "inputs": {
+        "wallet": {
+          "spiritStones": 9913882593,
+          "essence": 558,
+          "qi": 140000,
+          "spirit": 2000
+        },
+        "uids": [
+          {
+            "id": "old:relic_wooden_sword",
+            "species": "relic_wooden_sword",
+            "phase": "body",
+            "source": "unknown",
+            "owner": "self",
+            "holder": "self",
+            "enhance": 200,
+            "stars": 5,
+            "scars": 0
+          },
+          {
+            "id": "r1",
+            "species": "relic_wooden_sword",
+            "phase": "body",
+            "source": "smith:plain:1",
+            "owner": "self",
+            "holder": "self",
+            "enhance": 0,
+            "stars": 1,
+            "scars": 0
+          }
+        ],
+        "weapon": "old:relic_wooden_sword",
+        "contract": null,
+        "worldBoss": null,
+        "artifacts": null,
+        "rank": 0,
+        "reward": 100,
+        "peak": 100,
+        "current": 100
+      },
+      "after": {
+        "wallet": {
+          "spiritStones": 9913882593,
+          "essence": 558,
+          "qi": 140000,
+          "spirit": 2000
+        },
+        "uids": [
+          {
+            "id": "old:relic_wooden_sword",
+            "species": "relic_wooden_sword",
+            "phase": "body",
+            "source": "unknown",
+            "owner": "self",
+            "holder": "self",
+            "enhance": 200,
+            "stars": 5,
+            "scars": 0
+          },
+          {
+            "id": "r1",
+            "species": "relic_wooden_sword",
+            "phase": "body",
+            "source": "smith:plain:1",
+            "owner": "self",
+            "holder": "self",
+            "enhance": 0,
+            "stars": 1,
+            "scars": 0
+          }
+        ],
+        "weapon": "old:relic_wooden_sword",
+        "contract": null,
+        "worldBoss": null,
+        "artifacts": null,
+        "rank": 0,
+        "reward": 600,
+        "peak": 600,
+        "current": 600
+      },
+      "sourceCost": {
+        "stones": 86117407,
+        "essence": 42
+      },
+      "oldHash": "a33414ab516e3857d77d434196538cd4a07120996dd55e59db1c186650fb693b",
+      "migratedHash": "3cdc72296572525d9b203d90f6e2ef9055d24b6ad2bc68ae2d581822b4833dda",
+      "candidateMainReceipt": {
+        "stored": 200,
+        "purchaseCap": 200,
+        "spineLevel": 200,
+        "migrationFloor": 200,
+        "excessRaw": 0
+      },
+      "projected": {
+        "floor": 600,
+        "domain": 12,
+        "uid": "old:relic_wooden_sword",
+        "trueLevel": 200,
+        "trueStars": 5,
+        "nominal": 52.27977,
+        "projected": {
+          "level": 200,
+          "stars": 5
+        },
+        "baseDps": 11745083293650,
+        "targetDps": 11745083308670,
+        "targetEhp": 480,
+        "pool": 1.267053129084e-9,
+        "spread": 1.000000001279,
+        "spreadLimit": 5.8,
+        "oldAwe": false,
+        "enemyHP": 2774670728753531.5,
+        "directSetupEnemyHP": 2774670728753531.5
+      },
+      "removedFloorControl": {
+        "floor": 600,
+        "domain": 12,
+        "uid": "old:relic_wooden_sword",
+        "trueLevel": 200,
+        "trueStars": 5,
+        "nominal": 52.27977,
+        "projected": {
+          "level": 200,
+          "stars": 5
+        },
+        "baseDps": 11745083293650,
+        "targetDps": 11745083308670,
+        "targetEhp": 480,
+        "pool": 1.267053129084e-9,
+        "spread": 1.000000001279,
+        "spreadLimit": 5.8,
+        "oldAwe": false,
+        "enemyHP": 2774670728753531.5,
+        "directSetupEnemyHP": 2774670728753531.5
+      },
+      "floorLossFraction": 0,
+      "duplicatePaidReceipt": null,
+      "migratingAgainSameObject": true,
+      "repeatRoundTripByteIdentical": true,
+      "negativeFloorRejected": true
+    }
+  ]
+}

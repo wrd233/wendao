@@ -1,0 +1,236 @@
+{
+  "protocol": "14G3 W3-C full isolated rerun (per-step wallclock, not gameplay timing)",
+  "referenceSha": "14891402409462bacffde61cc5507634e59dd128",
+  "sourceTree": "674da38719df3b6849aa80889c913075cdf021db",
+  "checkout": "14891402409462bacffde61cc5507634e59dd128",
+  "node": "v24.24.0",
+  "exit": 0,
+  "clone": "detached clean production + only 14G3 overlay; exact lock and reused dependencies",
+  "totalMeasuredStepSeconds": 654.966,
+  "entries": [
+    {
+      "id": "w1-a-curve",
+      "exit": 0,
+      "seconds": 501.974
+    },
+    {
+      "id": "w1-b-weapon",
+      "exit": 0,
+      "seconds": 4.36
+    },
+    {
+      "id": "w1-c-realms",
+      "exit": 0,
+      "seconds": 2.074
+    },
+    {
+      "id": "w1-d-dag",
+      "exit": 0,
+      "seconds": 7.001
+    },
+    {
+      "id": "w1-e-lifecycle",
+      "exit": 0,
+      "seconds": 2.307
+    },
+    {
+      "id": "w1f-benchmark-bridges",
+      "exit": 0,
+      "seconds": 0.845
+    },
+    {
+      "id": "w2-a-multipliers",
+      "exit": 0,
+      "seconds": 10.007
+    },
+    {
+      "id": "w2-b-curve",
+      "exit": 0,
+      "seconds": 86.826
+    },
+    {
+      "id": "w2-c-weapon",
+      "exit": 0,
+      "seconds": 4.153
+    },
+    {
+      "id": "w2-d-lifecycle",
+      "exit": 0,
+      "seconds": 7.348
+    },
+    {
+      "id": "w2-e-sandbox",
+      "exit": 0,
+      "seconds": 2.34
+    },
+    {
+      "id": "w3-a-redteam",
+      "exit": 0,
+      "seconds": 19.96
+    },
+    {
+      "id": "w3-b-interfaces",
+      "exit": 0,
+      "seconds": 1.834
+    },
+    {
+      "id": "w3-d-sandbox-audit",
+      "exit": 0,
+      "seconds": 3.937
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "docs/design/14g3/evidence/w1-a-curve.csv",
+      "equal": true,
+      "oldSha256": "de1943127d9b6f4fc50e9a97b30d9b587289a936ad00f0a0593ad46fe94c1d46",
+      "newSha256": "de1943127d9b6f4fc50e9a97b30d9b587289a936ad00f0a0593ad46fe94c1d46",
+      "bytes": 155314
+    },
+    {
+      "file": "docs/design/14g3/evidence/w1-a-summary.json",
+      "equal": true,
+      "oldSha256": "7cae9cd399cd7e6eeadb8d1da582fe3fa6db6ee4ba7bbdd484aca47493ae0eef",
+      "newSha256": "7cae9cd399cd7e6eeadb8d1da582fe3fa6db6ee4ba7bbdd484aca47493ae0eef",
+      "bytes": 14765
+    },
+    {
+      "file": "docs/design/14g3/evidence/w1-a-duels.csv",
+      "equal": true,
+      "oldSha256": "bc2f737985720d0e51ade7589b715c9e40b16facec828b1ca681f769019afb0d",
+      "newSha256": "bc2f737985720d0e51ade7589b715c9e40b16facec828b1ca681f769019afb0d",
+      "bytes": 140430
+    },
+    {
+      "file": "docs/design/14g3/evidence/w1-a-duel-rollup.json",
+      "equal": true,
+      "oldSha256": "b8a1e5c93143c0b91ad5765fbd37c901d6959575a7f8a04613f655d964321fa8",
+      "newSha256": "b8a1e5c93143c0b91ad5765fbd37c901d6959575a7f8a04613f655d964321fa8",
+      "bytes": 11779
+    },
+    {
+      "file": "docs/design/14g3/data/w1-b-weapon.json",
+      "equal": true,
+      "oldSha256": "332f9da8a97afdb19be825305c01ab12953cdc6c6dc95a78f5750abfcc1ae4d0",
+      "newSha256": "332f9da8a97afdb19be825305c01ab12953cdc6c6dc95a78f5750abfcc1ae4d0",
+      "bytes": 48556
+    },
+    {
+      "file": "docs/design/14g3/data/w1-c-realms.json",
+      "equal": true,
+      "oldSha256": "42f7ee81d9f4d844b17429c5b1de187075a2f6f7a8ce87900e0b7c0a5d2816f2",
+      "newSha256": "42f7ee81d9f4d844b17429c5b1de187075a2f6f7a8ce87900e0b7c0a5d2816f2",
+      "bytes": 146858
+    },
+    {
+      "file": "docs/design/14g3/data/w1-d-dag.json",
+      "equal": true,
+      "oldSha256": "e4b36dacfcaacfe0b2a551a450584c493ffef00097f5f002e2af0fb96877db75",
+      "newSha256": "e4b36dacfcaacfe0b2a551a450584c493ffef00097f5f002e2af0fb96877db75",
+      "bytes": 91747
+    },
+    {
+      "file": "docs/design/14g3/data/w1-e-lifecycle.json",
+      "equal": true,
+      "oldSha256": "92e9d37ef61d0f9039845ca20906593ebc1821d088ba114a93062394613b74b2",
+      "newSha256": "92e9d37ef61d0f9039845ca20906593ebc1821d088ba114a93062394613b74b2",
+      "bytes": 31748
+    },
+    {
+      "file": "docs/design/14g3/data/w1f-benchmark-bridges.json",
+      "equal": true,
+      "oldSha256": "5bcf5171e7666b61cd7f5386ece063d162eb2049ec587c88ca708c7d16dc0a6a",
+      "newSha256": "5bcf5171e7666b61cd7f5386ece063d162eb2049ec587c88ca708c7d16dc0a6a",
+      "bytes": 4902
+    },
+    {
+      "file": "docs/design/14g3/data/w2-a-multipliers.json",
+      "equal": true,
+      "oldSha256": "5a1591e2d59ac3bc84b05495b47f6ce83bc380468fbee6a2db15f504d3690f6d",
+      "newSha256": "5a1591e2d59ac3bc84b05495b47f6ce83bc380468fbee6a2db15f504d3690f6d",
+      "bytes": 40986
+    },
+    {
+      "file": "scripts/research/14g3/data/w2-b-curve.csv",
+      "equal": true,
+      "oldSha256": "1aa3c2c8c8da4ebf0a4b59a6950c10f7501c2058298f027773f7a0b11706427d",
+      "newSha256": "1aa3c2c8c8da4ebf0a4b59a6950c10f7501c2058298f027773f7a0b11706427d",
+      "bytes": 116391
+    },
+    {
+      "file": "scripts/research/14g3/data/w2-b-curve.json",
+      "equal": true,
+      "oldSha256": "2a0ab4ea68cc9b676c93aaaacd3a17b66bb1d6ed245628391e4249981fb67fe4",
+      "newSha256": "2a0ab4ea68cc9b676c93aaaacd3a17b66bb1d6ed245628391e4249981fb67fe4",
+      "bytes": 58118
+    },
+    {
+      "file": "docs/design/14g3/data/w2-c-weapon.json",
+      "equal": true,
+      "oldSha256": "8865b20474261ed9ee26caa1038ae1caeab96ef904aeb0a2730ef2dcc9b98ce7",
+      "newSha256": "8865b20474261ed9ee26caa1038ae1caeab96ef904aeb0a2730ef2dcc9b98ce7",
+      "bytes": 70149
+    },
+    {
+      "file": "docs/design/14g3/data/w2-d-lifecycle.json",
+      "equal": true,
+      "oldSha256": "3a88f4614d365bdf733f90f0d647fd4570e0d86257e975b9ae5dd0a89313503f",
+      "newSha256": "3a88f4614d365bdf733f90f0d647fd4570e0d86257e975b9ae5dd0a89313503f",
+      "bytes": 113645
+    },
+    {
+      "file": "docs/design/14g3/wendao-macro-sandbox.html",
+      "equal": true,
+      "oldSha256": "be3dc52ede5be4b9a481f80a12202534efa8ecc8c2850784bce3ee253384722d",
+      "newSha256": "be3dc52ede5be4b9a481f80a12202534efa8ecc8c2850784bce3ee253384722d",
+      "bytes": 294105
+    },
+    {
+      "file": "docs/design/14g3/data/w3-a-redteam.json",
+      "equal": true,
+      "oldSha256": "4d77e48d6379bda6d10f8f80519483920090e14a148c0c29fe2bc284b2e7f359",
+      "newSha256": "4d77e48d6379bda6d10f8f80519483920090e14a148c0c29fe2bc284b2e7f359",
+      "bytes": 49248
+    },
+    {
+      "file": "docs/design/14g3/data/w3-b-interfaces.json",
+      "equal": true,
+      "oldSha256": "1a8e71b6415efa8eb55084d5f80c1a84feb9ab10c542533c66c9e5702a1c9210",
+      "newSha256": "1a8e71b6415efa8eb55084d5f80c1a84feb9ab10c542533c66c9e5702a1c9210",
+      "bytes": 10548
+    },
+    {
+      "file": "docs/design/14g3/data/w3-d-crosscheck.json",
+      "equal": true,
+      "oldSha256": "dcef619c5816a3799f2ce238dda5523a725675c21aeba08886b720c03a4eda12",
+      "newSha256": "dcef619c5816a3799f2ce238dda5523a725675c21aeba08886b720c03a4eda12",
+      "bytes": 824
+    }
+  ],
+  "explicitCloudChromium": {
+    "version": "158.0.8127.0",
+    "argv": "--only w2-e-sandbox,w3-d-sandbox-audit --browser",
+    "exit": 0,
+    "checks": [
+      {
+        "file": "docs/design/14g3/data/w2-e-browser.json",
+        "sha256": "f0bf5af666edb256a06d0fc906d7470ee281859665373a9ed992271504520b1f",
+        "matches": true
+      },
+      {
+        "file": "docs/design/14g3/data/w3-d-browser.json",
+        "sha256": "0e5009b8659fb5db7578d615e5a103c6d8a9ca775eeffa333b8a1ba9cb6e2e46",
+        "matches": true
+      }
+    ]
+  },
+  "repoChecks": {
+    "typecheckExit": 0,
+    "buildExit": 0,
+    "buildWarnings": [
+      "circular world-data -> world-rules -> world-data",
+      "minified chunk >500 kB"
+    ],
+    "vitest": "Additional unmodified-source regression tracked separately in ACCEPTANCE.md. Never implied by research gate."
+  }
+}

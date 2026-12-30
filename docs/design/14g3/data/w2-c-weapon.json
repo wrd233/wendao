@@ -1,0 +1,3973 @@
+{
+  "referenceSha": "14891402409462bacffde61cc5507634e59dd128",
+  "sourceSha": "14891402409462bacffde61cc5507634e59dd128",
+  "srcTree": "674da38719df3b6849aa80889c913075cdf021db",
+  "seed": 41017,
+  "selected": 0.65,
+  "tests": {
+    "ordinaryMinPct": 0.65,
+    "remainingPulseMinPct": 3,
+    "remainingPulseMaxPct": 8,
+    "priceShareRange": [
+      0.1,
+      0.8
+    ],
+    "openingShareRange": [
+      0.1,
+      1.65
+    ],
+    "minMeaningfulRawGain": 0.005,
+    "minComparableEfficiency": 1
+  },
+  "qualification": "Conditional matched-state comparisons. V15 primary/envelope proposals are not implemented production play.",
+  "versionedCaps": {
+    "capSameForExplicitPhysicalQuote": 300,
+    "realmDefault": 300,
+    "missingSpeciesPreviewIsRejectedInCandidate": true
+  },
+  "shareChecks": [
+    {
+      "share": 0,
+      "monotone": true,
+      "oldLevelsReduced": 0,
+      "maxOldLevelGainPct": 0,
+      "atLevel": 0,
+      "minOrdinaryPct": 0.18624186,
+      "maxOrdinaryPct": 0.4782884,
+      "minPulsePct": 11.17125223,
+      "maxPulsePct": 14.50227114,
+      "sameAnchors": true
+    },
+    {
+      "share": 0.35,
+      "monotone": true,
+      "oldLevelsReduced": 0,
+      "maxOldLevelGainPct": 4.29701225,
+      "atLevel": 19,
+      "minOrdinaryPct": 0.65568844,
+      "maxOrdinaryPct": 0.83456536,
+      "minPulsePct": 7.68559337,
+      "maxPulsePct": 9.78480464,
+      "sameAnchors": true
+    },
+    {
+      "share": 0.65,
+      "monotone": true,
+      "oldLevelsReduced": 0,
+      "maxOldLevelGainPct": 8.12682939,
+      "atLevel": 19,
+      "minOrdinaryPct": 1.05982162,
+      "maxOrdinaryPct": 1.14095092,
+      "minPulsePct": 4.78500212,
+      "maxPulsePct": 5.89626255,
+      "sameAnchors": true
+    },
+    {
+      "share": 0.85,
+      "monotone": true,
+      "oldLevelsReduced": 0,
+      "maxOldLevelGainPct": 10.75785479,
+      "atLevel": 19,
+      "minOrdinaryPct": 1.33014478,
+      "maxOrdinaryPct": 1.35215319,
+      "minPulsePct": 2.89481103,
+      "maxPulsePct": 3.38072308,
+      "sameAnchors": true
+    },
+    {
+      "share": 1,
+      "monotone": true,
+      "oldLevelsReduced": 0,
+      "maxOldLevelGainPct": 12.7730525,
+      "atLevel": 19,
+      "minOrdinaryPct": 1.49957748,
+      "maxOrdinaryPct": 1.53336276,
+      "minPulsePct": 1.49957748,
+      "maxPulsePct": 1.53336276,
+      "sameAnchors": true
+    }
+  ],
+  "domains": [
+    {
+      "domain": 1,
+      "name": "青林外域",
+      "from": 0,
+      "to": 20,
+      "stars": 1,
+      "rate49": 137.25352113,
+      "price": 1551,
+      "gearMin": 11.30025654,
+      "breakMin": 7.00164187,
+      "priceShare": 1.61394381,
+      "window": [
+        0.1,
+        1.65
+      ],
+      "stoneSharePass": true,
+      "rawEndGainPct": 249.3083,
+      "candidateEndGainPct": 249.3083,
+      "nextFrom": 10,
+      "nextPrice": 82,
+      "nextGainRawPct": 0.18626667,
+      "nextGainCandidatePct": 1.05983038,
+      "nextStoneCostMin": 0.59743458,
+      "extraWaitIfStoneBottleneck": 0.59743458,
+      "extraWaitIfAnotherClockTwoBreakWindows": 0,
+      "approxRealmFactor": 2.55,
+      "rawMarginalEfficiency": 0.02329815,
+      "candidateMarginalEfficiency": 0.1319883
+    },
+    {
+      "domain": 2,
+      "name": "灵雾古林",
+      "from": 20,
+      "to": 40,
+      "stars": 2,
+      "rate49": 540.3030303,
+      "price": 7222,
+      "gearMin": 13.36657319,
+      "breakMin": 20.99932698,
+      "priceShare": 0.63652389,
+      "window": [
+        0.1,
+        0.8
+      ],
+      "stoneSharePass": true,
+      "rawEndGainPct": 35.57364655,
+      "candidateEndGainPct": 35.57364655,
+      "nextFrom": 30,
+      "nextPrice": 333,
+      "nextGainRawPct": 0.33135737,
+      "nextGainCandidatePct": 1.11102984,
+      "nextStoneCostMin": 0.61632081,
+      "extraWaitIfStoneBottleneck": 0.61632081,
+      "extraWaitIfAnotherClockTwoBreakWindows": 0,
+      "approxRealmFactor": 2.55,
+      "rawMarginalEfficiency": 0.12040859,
+      "candidateMarginalEfficiency": 0.40216441
+    },
+    {
+      "domain": 3,
+      "name": "赤岩鬼市",
+      "from": 40,
+      "to": 60,
+      "stars": 3,
+      "rate49": 2088.40909091,
+      "price": 48046,
+      "gearMin": 23.00602895,
+      "breakMin": 58.00013059,
+      "priceShare": 0.39665478,
+      "window": [
+        0.1,
+        0.8
+      ],
+      "stoneSharePass": true,
+      "rawEndGainPct": 35.57366387,
+      "candidateEndGainPct": 35.57366387,
+      "nextFrom": 50,
+      "nextPrice": 2166,
+      "nextGainRawPct": 0.33137078,
+      "nextGainCandidatePct": 1.1110353,
+      "nextStoneCostMin": 1.03715312,
+      "extraWaitIfStoneBottleneck": 1.03715312,
+      "extraWaitIfAnotherClockTwoBreakWindows": 0,
+      "approxRealmFactor": 2.55,
+      "rawMarginalEfficiency": 0.19763441,
+      "candidateMarginalEfficiency": 0.66007503
+    },
+    {
+      "domain": 4,
+      "name": "火狱熔窟",
+      "from": 60,
+      "to": 80,
+      "stars": 4,
+      "rate49": 7857.04545455,
+      "price": 311202,
+      "gearMin": 39.60801828,
+      "breakMin": 119.99994215,
+      "priceShare": 0.33006698,
+      "window": [
+        0.1,
+        0.8
+      ],
+      "stoneSharePass": true,
+      "rawEndGainPct": 35.57366391,
+      "candidateEndGainPct": 35.57366391,
+      "nextFrom": 70,
+      "nextPrice": 14250,
+      "nextGainRawPct": 0.33137051,
+      "nextGainCandidatePct": 1.11103517,
+      "nextStoneCostMin": 1.81365885,
+      "extraWaitIfStoneBottleneck": 1.81365885,
+      "extraWaitIfAnotherClockTwoBreakWindows": 0,
+      "approxRealmFactor": 2.55,
+      "rawMarginalEfficiency": 0.23383071,
+      "candidateMarginalEfficiency": 0.78096684
+    },
+    {
+      "domain": 5,
+      "name": "玄铁重甲",
+      "from": 80,
+      "to": 100,
+      "stars": 5,
+      "rate49": 25505.07575758,
+      "price": 1487520,
+      "gearMin": 58.32250859,
+      "breakMin": 199.99999406,
+      "priceShare": 0.29161255,
+      "window": [
+        0.1,
+        0.8
+      ],
+      "stoneSharePass": true,
+      "rawEndGainPct": 35.57365768,
+      "candidateEndGainPct": 35.57365768,
+      "nextFrom": 90,
+      "nextPrice": 71150,
+      "nextGainRawPct": 0.3313675,
+      "nextGainCandidatePct": 1.11103441,
+      "nextStoneCostMin": 2.7896408,
+      "extraWaitIfStoneBottleneck": 2.7896408,
+      "extraWaitIfAnotherClockTwoBreakWindows": 0,
+      "approxRealmFactor": 2.55,
+      "rawMarginalEfficiency": 0.25336923,
+      "candidateMarginalEfficiency": 0.84623027
+    },
+    {
+      "domain": 6,
+      "name": "寒潭冰狱",
+      "from": 100,
+      "to": 116,
+      "stars": 5,
+      "rate49": 45196.98275862,
+      "price": 2907866,
+      "gearMin": 64.33761332,
+      "breakMin": 169.99999847,
+      "priceShare": 0.37845655,
+      "window": [
+        0.1,
+        0.8
+      ],
+      "stoneSharePass": true,
+      "rawEndGainPct": 19.41958848,
+      "candidateEndGainPct": 24.22371126,
+      "nextFrom": 108,
+      "nextPrice": 182695,
+      "nextGainRawPct": 0.47828188,
+      "nextGainCandidatePct": 1.14094883,
+      "nextStoneCostMin": 4.04219461,
+      "extraWaitIfStoneBottleneck": 4.04219461,
+      "extraWaitIfAnotherClockTwoBreakWindows": 0,
+      "approxRealmFactor": 2.55,
+      "rawMarginalEfficiency": 0.214368,
+      "candidateMarginalEfficiency": 0.50969792
+    },
+    {
+      "domain": 7,
+      "name": "九幽毒沼",
+      "from": 116,
+      "to": 132,
+      "stars": 5,
+      "rate49": 67155.51724138,
+      "price": 4813376,
+      "gearMin": 71.67506406,
+      "breakMin": 342.00000154,
+      "priceShare": 0.20957621,
+      "window": [
+        0.1,
+        0.8
+      ],
+      "stoneSharePass": true,
+      "rawEndGainPct": 32.12831716,
+      "candidateEndGainPct": 28.69942512,
+      "nextFrom": 124,
+      "nextPrice": 302413,
+      "nextGainRawPct": 0.4782876,
+      "nextGainCandidatePct": 1.14095064,
+      "nextStoneCostMin": 4.50317431,
+      "extraWaitIfStoneBottleneck": 4.50317431,
+      "extraWaitIfAnotherClockTwoBreakWindows": 0,
+      "approxRealmFactor": 2.55,
+      "rawMarginalEfficiency": 0.3871157,
+      "candidateMarginalEfficiency": 0.92042667
+    },
+    {
+      "domain": 8,
+      "name": "净世琉璃",
+      "from": 132,
+      "to": 148,
+      "stars": 5,
+      "rate49": 97727.4137931,
+      "price": 7967551,
+      "gearMin": 81.52831115,
+      "breakMin": 280.00000141,
+      "priceShare": 0.29117254,
+      "window": [
+        0.1,
+        0.8
+      ],
+      "stoneSharePass": true,
+      "rawEndGainPct": 19.41959016,
+      "candidateEndGainPct": 24.2237105,
+      "nextFrom": 140,
+      "nextPrice": 500583,
+      "nextGainRawPct": 0.47828268,
+      "nextGainCandidatePct": 1.14094908,
+      "nextStoneCostMin": 5.12223726,
+      "extraWaitIfStoneBottleneck": 5.12223726,
+      "extraWaitIfAnotherClockTwoBreakWindows": 0,
+      "approxRealmFactor": 2.55,
+      "rawMarginalEfficiency": 0.27862964,
+      "candidateMarginalEfficiency": 0.66249042
+    },
+    {
+      "domain": 9,
+      "name": "太古剑冢",
+      "from": 148,
+      "to": 164,
+      "stars": 5,
+      "rate49": 137234.9137931,
+      "price": 12706769,
+      "gearMin": 92.59137233,
+      "breakMin": 480.00000276,
+      "priceShare": 0.19289869,
+      "window": [
+        0.1,
+        0.8
+      ],
+      "stoneSharePass": true,
+      "rawEndGainPct": 32.12830997,
+      "candidateEndGainPct": 28.69942312,
+      "nextFrom": 156,
+      "nextPrice": 800188,
+      "nextGainRawPct": 0.47828485,
+      "nextGainCandidatePct": 1.14094968,
+      "nextStoneCostMin": 5.83079027,
+      "extraWaitIfStoneBottleneck": 5.83079027,
+      "extraWaitIfAnotherClockTwoBreakWindows": 0,
+      "approxRealmFactor": 2.55,
+      "rawMarginalEfficiency": 0.41960897,
+      "candidateMarginalEfficiency": 0.99768928
+    },
+    {
+      "domain": 10,
+      "name": "九霄雷谷",
+      "from": 164,
+      "to": 180,
+      "stars": 5,
+      "rate49": 185722.06896552,
+      "price": 18894788,
+      "gearMin": 101.73690238,
+      "breakMin": 390.00000056,
+      "priceShare": 0.26086385,
+      "window": [
+        0.1,
+        0.8
+      ],
+      "stoneSharePass": true,
+      "rawEndGainPct": 32.12830744,
+      "candidateEndGainPct": 28.69942236,
+      "nextFrom": 172,
+      "nextPrice": 1187884,
+      "nextGainRawPct": 0.47828421,
+      "nextGainCandidatePct": 1.14094951,
+      "nextStoneCostMin": 6.39603041,
+      "extraWaitIfStoneBottleneck": 6.39603041,
+      "extraWaitIfAnotherClockTwoBreakWindows": 0,
+      "approxRealmFactor": 2.55,
+      "rawMarginalEfficiency": 0.31080246,
+      "candidateMarginalEfficiency": 0.7389848
+    },
+    {
+      "domain": 11,
+      "name": "不动明王",
+      "from": 180,
+      "to": 190,
+      "stars": 5,
+      "rate49": 232433.18965517,
+      "price": 16214897,
+      "gearMin": 69.76153889,
+      "breakMin": 479.99999985,
+      "priceShare": 0.14533654,
+      "window": [
+        0.1,
+        0.8
+      ],
+      "stoneSharePass": true,
+      "rawEndGainPct": 16.0492535,
+      "candidateEndGainPct": 16.0492535,
+      "nextFrom": 185,
+      "nextPrice": 1637512,
+      "nextGainRawPct": 0.47828202,
+      "nextGainCandidatePct": 1.14094873,
+      "nextStoneCostMin": 7.04508682,
+      "extraWaitIfStoneBottleneck": 7.04508682,
+      "extraWaitIfAnotherClockTwoBreakWindows": 0,
+      "approxRealmFactor": 2.55,
+      "rawMarginalEfficiency": 0.34728279,
+      "candidateMarginalEfficiency": 0.8257261
+    },
+    {
+      "domain": 12,
+      "name": "天门登仙",
+      "from": 190,
+      "to": 200,
+      "stars": 5,
+      "rate49": 290892.67241379,
+      "price": 20756439,
+      "gearMin": 71.3542862,
+      "breakMin": 480.00000083,
+      "priceShare": 0.14865476,
+      "window": [
+        0.1,
+        0.8
+      ],
+      "stoneSharePass": true,
+      "rawEndGainPct": 16.04925402,
+      "candidateEndGainPct": 16.04925402,
+      "nextFrom": 195,
+      "nextPrice": 2096153,
+      "nextGainRawPct": 0.47828312,
+      "nextGainCandidatePct": 1.14094915,
+      "nextStoneCostMin": 7.20593263,
+      "extraWaitIfStoneBottleneck": 7.20593263,
+      "extraWaitIfAnotherClockTwoBreakWindows": 0,
+      "approxRealmFactor": 2.55,
+      "rawMarginalEfficiency": 0.33953177,
+      "candidateMarginalEfficiency": 0.80729511
+    }
+  ],
+  "trace": [
+    {
+      "lv": 0,
+      "raw": 1,
+      "alt": 1,
+      "vsOldPct": 0
+    },
+    {
+      "lv": 11,
+      "raw": 3.005588,
+      "alt": 3.03179491,
+      "vsOldPct": 0.87193958,
+      "price": 82,
+      "oldStepPct": 0.18626667,
+      "candidateStepPct": 1.05983038
+    },
+    {
+      "lv": 19,
+      "raw": 3.050667,
+      "alt": 3.2985895,
+      "vsOldPct": 8.12682939,
+      "price": 117,
+      "oldStepPct": 0.18627288,
+      "candidateStepPct": 1.05983257
+    },
+    {
+      "lv": 20,
+      "raw": 3.493083,
+      "alt": 3.493083,
+      "vsOldPct": 0,
+      "price": 122,
+      "oldStepPct": 14.50227114,
+      "candidateStepPct": 5.89626255
+    },
+    {
+      "lv": 59,
+      "raw": 5.68071,
+      "alt": 6.09058356,
+      "vsOldPct": 7.21518184,
+      "price": 4711,
+      "oldStepPct": 0.33137005,
+      "candidateStepPct": 1.11103505
+    },
+    {
+      "lv": 60,
+      "raw": 6.420362,
+      "alt": 6.420362,
+      "vsOldPct": 0,
+      "price": 5191,
+      "oldStepPct": 13.0204147,
+      "candidateStepPct": 5.41456234
+    },
+    {
+      "lv": 69,
+      "raw": 6.614397,
+      "alt": 7.09163837,
+      "vsOldPct": 7.21519083,
+      "price": 11884,
+      "oldStepPct": 0.331374,
+      "candidateStepPct": 1.11103746
+    },
+    {
+      "lv": 70,
+      "raw": 7.47562,
+      "alt": 7.47562,
+      "vsOldPct": 0,
+      "price": 13014,
+      "oldStepPct": 13.02043104,
+      "candidateStepPct": 5.41456874
+    },
+    {
+      "lv": 74,
+      "raw": 7.575201,
+      "alt": 7.81342471,
+      "vsOldPct": 3.14478403,
+      "price": 18709,
+      "oldStepPct": 0.3313695,
+      "candidateStepPct": 1.11103481
+    },
+    {
+      "lv": 75,
+      "raw": 7.600303,
+      "alt": 7.90023461,
+      "vsOldPct": 3.94631127,
+      "price": 20486,
+      "oldStepPct": 0.33137075,
+      "candidateStepPct": 1.11103525
+    },
+    {
+      "lv": 76,
+      "raw": 7.625489,
+      "alt": 7.98800931,
+      "vsOldPct": 4.75405978,
+      "price": 22433,
+      "oldStepPct": 0.33138153,
+      "candidateStepPct": 1.11103905
+    },
+    {
+      "lv": 78,
+      "raw": 7.67611,
+      "alt": 8.16649454,
+      "vsOldPct": 6.38845117,
+      "price": 26897,
+      "oldStepPct": 0.33137897,
+      "candidateStepPct": 1.11103815
+    },
+    {
+      "lv": 99,
+      "raw": 10.441268,
+      "alt": 11.19462482,
+      "vsOldPct": 7.21518514,
+      "price": 124089,
+      "oldStepPct": 0.33137041,
+      "candidateStepPct": 1.11103544
+    },
+    {
+      "lv": 100,
+      "raw": 11.800765,
+      "alt": 11.800765,
+      "vsOldPct": 0,
+      "price": 133024,
+      "oldStepPct": 13.02042051,
+      "candidateStepPct": 5.41456451
+    },
+    {
+      "lv": 109,
+      "raw": 12.318562,
+      "alt": 13.06933202,
+      "vsOldPct": 6.09462389,
+      "price": 182695,
+      "oldStepPct": 0.47828188,
+      "candidateStepPct": 1.14094883
+    },
+    {
+      "lv": 110,
+      "raw": 13.6947,
+      "alt": 13.6947,
+      "vsOldPct": 0,
+      "price": 188541,
+      "oldStepPct": 11.17125522,
+      "candidateStepPct": 4.78500337
+    },
+    {
+      "lv": 115,
+      "raw": 14.025345,
+      "alt": 14.49397963,
+      "vsOldPct": 3.34134117,
+      "price": 220701,
+      "oldStepPct": 0.47828637,
+      "candidateStepPct": 1.14095022
+    },
+    {
+      "lv": 116,
+      "raw": 14.092425,
+      "alt": 14.65934824,
+      "vsOldPct": 4.02289343,
+      "price": 227763,
+      "oldStepPct": 0.478277,
+      "candidateStepPct": 1.14094692
+    },
+    {
+      "lv": 117,
+      "raw": 14.159827,
+      "alt": 14.82660405,
+      "vsOldPct": 4.70893501,
+      "price": 235052,
+      "oldStepPct": 0.47828532,
+      "candidateStepPct": 1.14094985
+    },
+    {
+      "lv": 131,
+      "raw": 18.531451,
+      "alt": 18.653668,
+      "vsOldPct": 0.65951122,
+      "price": 365325,
+      "oldStepPct": 0.47828364,
+      "candidateStepPct": 1.1409492
+    },
+    {
+      "lv": 132,
+      "raw": 18.620084,
+      "alt": 18.86649691,
+      "vsOldPct": 1.32337164,
+      "price": 377015,
+      "oldStepPct": 0.47828419,
+      "candidateStepPct": 1.14094939
+    },
+    {
+      "lv": 147,
+      "raw": 22.130183,
+      "alt": 23.17227854,
+      "vsOldPct": 4.70893324,
+      "price": 604720,
+      "oldStepPct": 0.47828266,
+      "candidateStepPct": 1.14094907
+    },
+    {
+      "lv": 148,
+      "raw": 22.236028,
+      "alt": 23.43666251,
+      "vsOldPct": 5.39950078,
+      "price": 624071,
+      "oldStepPct": 0.47828344,
+      "candidateStepPct": 1.14094935
+    },
+    {
+      "lv": 163,
+      "raw": 29.240236,
+      "alt": 29.82258859,
+      "vsOldPct": 1.99161386,
+      "price": 927973,
+      "oldStepPct": 0.4782817,
+      "candidateStepPct": 1.14094851
+    },
+    {
+      "lv": 164,
+      "raw": 29.380088,
+      "alt": 30.16284944,
+      "vsOldPct": 2.66425833,
+      "price": 951173,
+      "oldStepPct": 0.47828615,
+      "candidateStepPct": 1.14095008
+    },
+    {
+      "lv": 199,
+      "raw": 47.026338,
+      "alt": 49.89241634,
+      "vsOldPct": 6.0946237,
+      "price": 2257328,
+      "oldStepPct": 0.47828225,
+      "candidateStepPct": 1.14094884
+    },
+    {
+      "lv": 200,
+      "raw": 52.27977,
+      "alt": 52.27977,
+      "vsOldPct": 0,
+      "price": 2313761,
+      "oldStepPct": 11.17125471,
+      "candidateStepPct": 4.78500308
+    },
+    {
+      "lv": 201,
+      "raw": 52.891947,
+      "alt": 52.891947,
+      "vsOldPct": 0,
+      "price": 2371605,
+      "oldStepPct": 1.17096345,
+      "candidateStepPct": 1.17096345
+    },
+    {
+      "lv": 299,
+      "raw": 74.656238,
+      "alt": 74.656238,
+      "vsOldPct": 0,
+      "price": 26667430,
+      "oldStepPct": 0.14203018,
+      "candidateStepPct": 0.14203018
+    },
+    {
+      "lv": 300,
+      "raw": 74.761236,
+      "alt": 74.761236,
+      "vsOldPct": 0,
+      "price": 27334116,
+      "oldStepPct": 0.14064196,
+      "candidateStepPct": 0.14064196
+    },
+    {
+      "lv": 429,
+      "raw": 83.920164,
+      "alt": 83.920164,
+      "vsOldPct": 0,
+      "price": 660820747,
+      "oldStepPct": 0.06020293,
+      "candidateStepPct": 0.06020293
+    },
+    {
+      "lv": 430,
+      "raw": 83.970453,
+      "alt": 83.970453,
+      "vsOldPct": 0,
+      "price": 677341266,
+      "oldStepPct": 0.05992481,
+      "candidateStepPct": 0.05992481
+    }
+  ],
+  "portfolios": [
+    {
+      "name": "zero",
+      "realm": 1,
+      "stars": 1,
+      "level": 0,
+      "domain": 1,
+      "best": 0,
+      "tier": 0,
+      "anvil": 0,
+      "migr": 0,
+      "old": {
+        "purchaseCap": 20,
+        "historyLimit": 200,
+        "stored": 0,
+        "spineCeiling": 20,
+        "migrationFloor": 0,
+        "spineLevel": 0,
+        "mainSpine": 1,
+        "itemMult": 1,
+        "excessRaw": 0,
+        "nextAllowed": true,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "candidate": {
+        "purchaseCap": 20,
+        "historyLimit": 200,
+        "stored": 0,
+        "spineCeiling": 20,
+        "migrationFloor": 0,
+        "spineLevel": 0,
+        "mainSpine": 1,
+        "itemMult": 1,
+        "excessRaw": 0,
+        "nextAllowed": true,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "rawTarget": {
+        "baseDps": 16.324,
+        "targetDps": 16.3240001,
+        "edge": 1,
+        "X": 0
+      },
+      "candidateSpineChangePct": 0,
+      "candidateExcessChange": 0,
+      "rawCombatOverrideCase": "not-a-candidate-duel",
+      "zeroStateWrite": true
+    },
+    {
+      "name": "mid",
+      "realm": 4,
+      "stars": 4,
+      "level": 75,
+      "domain": 4,
+      "best": 164,
+      "tier": 0,
+      "anvil": 0,
+      "migr": 0,
+      "old": {
+        "purchaseCap": 80,
+        "historyLimit": 210,
+        "stored": 75,
+        "spineCeiling": 80,
+        "migrationFloor": 0,
+        "spineLevel": 75,
+        "mainSpine": 7.600303,
+        "itemMult": 7.600303,
+        "excessRaw": 0,
+        "nextAllowed": true,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "candidate": {
+        "purchaseCap": 80,
+        "historyLimit": 210,
+        "stored": 75,
+        "spineCeiling": 80,
+        "migrationFloor": 0,
+        "spineLevel": 75,
+        "mainSpine": 7.900234613844662,
+        "itemMult": 7.900234613844662,
+        "excessRaw": 0,
+        "nextAllowed": true,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "rawTarget": {
+        "baseDps": 117932.11883111,
+        "targetDps": 117932.11883111,
+        "edge": 1,
+        "X": 0
+      },
+      "candidateSpineChangePct": 3.94631127,
+      "candidateExcessChange": 0,
+      "rawCombatOverrideCase": "not-a-candidate-duel",
+      "zeroStateWrite": true
+    },
+    {
+      "name": "domain-locked-overspine",
+      "realm": 5,
+      "stars": 5,
+      "level": 160,
+      "domain": 6,
+      "best": 250,
+      "tier": 7,
+      "anvil": 5,
+      "migr": 0,
+      "old": {
+        "purchaseCap": 262,
+        "historyLimit": 430,
+        "stored": 160,
+        "spineCeiling": 116,
+        "migrationFloor": 0,
+        "spineLevel": 116,
+        "mainSpine": 14.092425,
+        "itemMult": 28.824665,
+        "excessRaw": 1.0454013415008419,
+        "nextAllowed": true,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "candidate": {
+        "purchaseCap": 262,
+        "historyLimit": 430,
+        "stored": 160,
+        "spineCeiling": 116,
+        "migrationFloor": 0,
+        "spineLevel": 116,
+        "mainSpine": 14.659348239867953,
+        "itemMult": 28.824665,
+        "excessRaw": 0.9662992193341635,
+        "nextAllowed": true,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "rawTarget": {
+        "baseDps": 13588078.37280487,
+        "targetDps": 24133681.95858309,
+        "edge": 2.04540134,
+        "X": 1.94695599
+      },
+      "candidateSpineChangePct": 4.02289343,
+      "candidateExcessChange": -0.07910212,
+      "rawCombatOverrideCase": "not-a-candidate-duel",
+      "zeroStateWrite": true
+    },
+    {
+      "name": "return-low-realm-owned-430",
+      "realm": 1,
+      "stars": 5,
+      "level": 430,
+      "domain": 1,
+      "best": 0,
+      "tier": 0,
+      "anvil": 0,
+      "migr": 0,
+      "old": {
+        "purchaseCap": 20,
+        "historyLimit": 430,
+        "stored": 430,
+        "spineCeiling": 20,
+        "migrationFloor": 0,
+        "spineLevel": 20,
+        "mainSpine": 3.493083,
+        "itemMult": 83.970453,
+        "excessRaw": 23.03906606284477,
+        "nextAllowed": false,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "candidate": {
+        "purchaseCap": 20,
+        "historyLimit": 430,
+        "stored": 430,
+        "spineCeiling": 20,
+        "migrationFloor": 0,
+        "spineLevel": 20,
+        "mainSpine": 3.493083,
+        "itemMult": 83.970453,
+        "excessRaw": 23.03906606284477,
+        "nextAllowed": false,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "rawTarget": {
+        "baseDps": 71.27635862,
+        "targetDps": 174.79345017,
+        "edge": 24.03906606,
+        "X": 25.8987246
+      },
+      "candidateSpineChangePct": 0,
+      "candidateExcessChange": 0,
+      "rawCombatOverrideCase": "not-a-candidate-duel",
+      "zeroStateWrite": true
+    },
+    {
+      "name": "migration-floor-only",
+      "realm": 5,
+      "stars": 1,
+      "level": 5,
+      "domain": 6,
+      "best": 300,
+      "tier": 0,
+      "anvil": 0,
+      "migr": 250,
+      "old": {
+        "purchaseCap": 20,
+        "historyLimit": 200,
+        "stored": 5,
+        "spineCeiling": 116,
+        "migrationFloor": 100,
+        "spineLevel": 100,
+        "mainSpine": 11.800765,
+        "itemMult": 2,
+        "excessRaw": 0,
+        "nextAllowed": true,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "candidate": {
+        "purchaseCap": 20,
+        "historyLimit": 200,
+        "stored": 5,
+        "spineCeiling": 116,
+        "migrationFloor": 100,
+        "spineLevel": 100,
+        "mainSpine": 11.800765,
+        "itemMult": 2,
+        "excessRaw": 0,
+        "nextAllowed": true,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "rawTarget": {
+        "baseDps": 11378433.42640125,
+        "targetDps": 11378433.42640125,
+        "edge": 0.16948054,
+        "X": 0
+      },
+      "candidateSpineChangePct": 0,
+      "candidateExcessChange": 0,
+      "rawCombatOverrideCase": "not-a-candidate-duel",
+      "zeroStateWrite": true
+    },
+    {
+      "name": "upper-200",
+      "realm": 11,
+      "stars": 5,
+      "level": 200,
+      "domain": 13,
+      "best": 600,
+      "tier": 7,
+      "anvil": 5,
+      "migr": 0,
+      "old": {
+        "purchaseCap": 430,
+        "historyLimit": 430,
+        "stored": 200,
+        "spineCeiling": 200,
+        "migrationFloor": 0,
+        "spineLevel": 200,
+        "mainSpine": 52.27977,
+        "itemMult": 52.27977,
+        "excessRaw": 0,
+        "nextAllowed": true,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "candidate": {
+        "purchaseCap": 430,
+        "historyLimit": 430,
+        "stored": 200,
+        "spineCeiling": 200,
+        "migrationFloor": 0,
+        "spineLevel": 200,
+        "mainSpine": 52.27977,
+        "itemMult": 52.27977,
+        "excessRaw": 0,
+        "nextAllowed": true,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "rawTarget": {
+        "baseDps": 29949962398805.004,
+        "targetDps": 66918069808089.44,
+        "edge": 1,
+        "X": 2.30770286
+      },
+      "candidateSpineChangePct": 0,
+      "candidateExcessChange": 0,
+      "rawCombatOverrideCase": "not-a-candidate-duel",
+      "zeroStateWrite": true
+    },
+    {
+      "name": "upper-300",
+      "realm": 11,
+      "stars": 5,
+      "level": 300,
+      "domain": 13,
+      "best": 600,
+      "tier": 7,
+      "anvil": 5,
+      "migr": 0,
+      "old": {
+        "purchaseCap": 430,
+        "historyLimit": 430,
+        "stored": 300,
+        "spineCeiling": 200,
+        "migrationFloor": 0,
+        "spineLevel": 200,
+        "mainSpine": 52.27977,
+        "itemMult": 74.761236,
+        "excessRaw": 0.430022282041409,
+        "nextAllowed": true,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "candidate": {
+        "purchaseCap": 430,
+        "historyLimit": 430,
+        "stored": 300,
+        "spineCeiling": 200,
+        "migrationFloor": 0,
+        "spineLevel": 200,
+        "mainSpine": 52.27977,
+        "itemMult": 74.761236,
+        "excessRaw": 0.430022282041409,
+        "nextAllowed": true,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "rawTarget": {
+        "baseDps": 29949962398805.004,
+        "targetDps": 71432201570057.55,
+        "edge": 1.43002228,
+        "X": 2.90426069
+      },
+      "candidateSpineChangePct": 0,
+      "candidateExcessChange": 0,
+      "rawCombatOverrideCase": "not-a-candidate-duel",
+      "zeroStateWrite": true
+    },
+    {
+      "name": "upper-430",
+      "realm": 11,
+      "stars": 5,
+      "level": 430,
+      "domain": 13,
+      "best": 600,
+      "tier": 7,
+      "anvil": 5,
+      "migr": 0,
+      "old": {
+        "purchaseCap": 430,
+        "historyLimit": 430,
+        "stored": 430,
+        "spineCeiling": 200,
+        "migrationFloor": 0,
+        "spineLevel": 200,
+        "mainSpine": 52.27977,
+        "itemMult": 83.970453,
+        "excessRaw": 0.6061748741434785,
+        "nextAllowed": false,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "candidate": {
+        "purchaseCap": 430,
+        "historyLimit": 430,
+        "stored": 430,
+        "spineCeiling": 200,
+        "migrationFloor": 0,
+        "spineLevel": 200,
+        "mainSpine": 52.27977,
+        "itemMult": 83.970453,
+        "excessRaw": 0.6061748741434785,
+        "nextAllowed": false,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "rawTarget": {
+        "baseDps": 29949962398805.004,
+        "targetDps": 73806543590517.64,
+        "edge": 1.60617487,
+        "X": 3.28021636
+      },
+      "candidateSpineChangePct": 0,
+      "candidateExcessChange": 0,
+      "rawCombatOverrideCase": "not-a-candidate-duel",
+      "zeroStateWrite": true
+    }
+  ],
+  "essenceRows": [
+    {
+      "stage": 64,
+      "v13PerMinute": 0,
+      "candidatePerMinute": 0,
+      "rampControl": 0,
+      "rampMinsFor3star": null,
+      "delta": 0,
+      "gateClosed": 0,
+      "oldMinsFor3star": null,
+      "altMinsFor3star": null,
+      "upperBoundExtraPer8EffectiveH": 0,
+      "constantStageExtra30EffectiveDays": 0
+    },
+    {
+      "stage": 65,
+      "v13PerMinute": 0.1875,
+      "candidatePerMinute": 0.1875,
+      "rampControl": 0.1875,
+      "rampMinsFor3star": 48,
+      "delta": 0,
+      "gateClosed": 0,
+      "oldMinsFor3star": 48,
+      "altMinsFor3star": 48,
+      "upperBoundExtraPer8EffectiveH": 0,
+      "constantStageExtra30EffectiveDays": 0
+    },
+    {
+      "stage": 99,
+      "v13PerMinute": 0.1875,
+      "candidatePerMinute": 0.1875,
+      "rampControl": 0.14179687,
+      "rampMinsFor3star": 63.47107438,
+      "delta": 0,
+      "gateClosed": 0,
+      "oldMinsFor3star": 48,
+      "altMinsFor3star": 48,
+      "upperBoundExtraPer8EffectiveH": 0,
+      "constantStageExtra30EffectiveDays": 0
+    },
+    {
+      "stage": 100,
+      "v13PerMinute": 0.09,
+      "candidatePerMinute": 0.1875,
+      "rampControl": 0.13570313,
+      "rampMinsFor3star": 66.32124352,
+      "delta": 0.0975,
+      "gateClosed": 0,
+      "oldMinsFor3star": 100,
+      "altMinsFor3star": 48,
+      "upperBoundExtraPer8EffectiveH": 46.8,
+      "constantStageExtra30EffectiveDays": 4212
+    },
+    {
+      "stage": 149,
+      "v13PerMinute": 0.09,
+      "candidatePerMinute": 0.1875,
+      "rampControl": 0.08090074,
+      "rampMinsFor3star": 111.24744376,
+      "delta": 0.0975,
+      "gateClosed": 0,
+      "oldMinsFor3star": 100,
+      "altMinsFor3star": 48,
+      "upperBoundExtraPer8EffectiveH": 46.8,
+      "constantStageExtra30EffectiveDays": 4212
+    },
+    {
+      "stage": 150,
+      "v13PerMinute": 0.07058824,
+      "candidatePerMinute": 0.1875,
+      "rampControl": 0.0796875,
+      "rampMinsFor3star": 112.94117647,
+      "delta": 0.11691176,
+      "gateClosed": 0,
+      "oldMinsFor3star": 127.5,
+      "altMinsFor3star": 48,
+      "upperBoundExtraPer8EffectiveH": 56.11764706,
+      "constantStageExtra30EffectiveDays": 5050.58823529
+    },
+    {
+      "stage": 199,
+      "v13PerMinute": 0.07058824,
+      "candidatePerMinute": 0.1875,
+      "rampControl": 0.06261161,
+      "rampMinsFor3star": 143.74331551,
+      "delta": 0.11691176,
+      "gateClosed": 0,
+      "oldMinsFor3star": 127.5,
+      "altMinsFor3star": 48,
+      "upperBoundExtraPer8EffectiveH": 56.11764706,
+      "constantStageExtra30EffectiveDays": 5050.58823529
+    },
+    {
+      "stage": 200,
+      "v13PerMinute": 0.05357143,
+      "candidatePerMinute": 0.1875,
+      "rampControl": 0.06154806,
+      "rampMinsFor3star": 146.2272,
+      "delta": 0.13392857,
+      "gateClosed": 0,
+      "oldMinsFor3star": 168,
+      "altMinsFor3star": 48,
+      "upperBoundExtraPer8EffectiveH": 64.28571429,
+      "constantStageExtra30EffectiveDays": 5785.71428571
+    },
+    {
+      "stage": 300,
+      "v13PerMinute": 0.05357143,
+      "candidatePerMinute": 0.1875,
+      "rampControl": 0.05357143,
+      "rampMinsFor3star": 168,
+      "delta": 0.13392857,
+      "gateClosed": 0,
+      "oldMinsFor3star": 168,
+      "altMinsFor3star": 48,
+      "upperBoundExtraPer8EffectiveH": 64.28571429,
+      "constantStageExtra30EffectiveDays": 5785.71428571
+    },
+    {
+      "stage": 600,
+      "v13PerMinute": 0.05357143,
+      "candidatePerMinute": 0.1875,
+      "rampControl": 0.05357143,
+      "rampMinsFor3star": 168,
+      "delta": 0.13392857,
+      "gateClosed": 0,
+      "oldMinsFor3star": 168,
+      "altMinsFor3star": 48,
+      "upperBoundExtraPer8EffectiveH": 64.28571429,
+      "constantStageExtra30EffectiveDays": 5785.71428571
+    },
+    {
+      "stage": 800,
+      "v13PerMinute": 0.05357143,
+      "candidatePerMinute": 0.1875,
+      "rampControl": 0.05357143,
+      "rampMinsFor3star": 168,
+      "delta": 0.13392857,
+      "gateClosed": 0,
+      "oldMinsFor3star": 168,
+      "altMinsFor3star": 48,
+      "upperBoundExtraPer8EffectiveH": 64.28571429,
+      "constantStageExtra30EffectiveDays": 5785.71428571
+    }
+  ],
+  "essenceSweep": {
+    "stages": 800,
+    "decliningCandidateSteps": 0,
+    "rampControl": {
+      "fixture": "exactly one effective minute per stage 1..800, no other income",
+      "stageHalfWidth": 8,
+      "oldTotal": 46.78834034,
+      "bridgeTotal": 46.78834034,
+      "difference": 0,
+      "nonmonotoneSteps": 51
+    }
+  },
+  "failures": {
+    "efficiencyBelowBreak": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "cheapestGainsBelowTarget": [],
+    "slowestClosingShare": {
+      "share": 1,
+      "monotone": true,
+      "oldLevelsReduced": 0,
+      "maxOldLevelGainPct": 12.7730525,
+      "atLevel": 19,
+      "minOrdinaryPct": 1.49957748,
+      "maxOrdinaryPct": 1.53336276,
+      "minPulsePct": 1.49957748,
+      "maxPulsePct": 1.53336276,
+      "sameAnchors": true
+    },
+    "permanentGlobalFaucetIncreases": 8
+  },
+  "a0Control": {
+    "status": "historical source only; not rerun in V15",
+    "source": "08931af07b60fa6d83053f03fa3de6587b73e279",
+    "path": "docs/design/14g/v13-stage165.csv",
+    "sha256": "670d5271d7eee7d869ea809074e183f04ce0407b24f93826e642340981134d6c",
+    "rows": 120,
+    "controls": [
+      {
+        "lv": 70,
+        "stance": "A",
+        "team": "chen_yi+lu_weiyin",
+        "cost": 89471,
+        "waitSec": 521,
+        "ttkSec": 18.05,
+        "measuredWeapon": 7.47562,
+        "matchedRawImportDiff": 0
+      },
+      {
+        "lv": 70,
+        "stance": "B",
+        "team": "lu_weiyin+bo_qing",
+        "cost": 89471,
+        "waitSec": 521,
+        "ttkSec": 15.816666666666666,
+        "measuredWeapon": 7.47562,
+        "matchedRawImportDiff": 0
+      },
+      {
+        "lv": 75,
+        "stance": "A",
+        "team": "chen_yi+lu_weiyin",
+        "cost": 175606,
+        "waitSec": 521,
+        "ttkSec": 18.05,
+        "measuredWeapon": 7.600303,
+        "matchedRawImportDiff": 0
+      },
+      {
+        "lv": 75,
+        "stance": "B",
+        "team": "lu_weiyin+bo_qing",
+        "cost": 175606,
+        "waitSec": 521,
+        "ttkSec": 15.7,
+        "measuredWeapon": 7.600303,
+        "matchedRawImportDiff": 0
+      },
+      {
+        "lv": 76,
+        "stance": "A",
+        "team": "chen_yi+lu_weiyin",
+        "cost": 198039,
+        "waitSec": 839,
+        "ttkSec": 17.775,
+        "measuredWeapon": 7.625489,
+        "matchedRawImportDiff": 0
+      },
+      {
+        "lv": 76,
+        "stance": "B",
+        "team": "lu_weiyin+bo_qing",
+        "cost": 198039,
+        "waitSec": 839,
+        "ttkSec": 15.7,
+        "measuredWeapon": 7.625489,
+        "matchedRawImportDiff": 0
+      }
+    ]
+  },
+  "levelAxis": {
+    "columns": [
+      "level",
+      "raw",
+      "candidate",
+      "changePct"
+    ],
+    "rows": [
+      [
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1.12,
+        1.12,
+        0
+      ],
+      [
+        2,
+        1.2544,
+        1.2544,
+        0
+      ],
+      [
+        3,
+        1.404928,
+        1.404928,
+        0
+      ],
+      [
+        4,
+        1.573519,
+        1.573519,
+        0
+      ],
+      [
+        5,
+        2,
+        2,
+        0
+      ],
+      [
+        6,
+        2.13,
+        2.13,
+        0
+      ],
+      [
+        7,
+        2.26845,
+        2.26845,
+        0
+      ],
+      [
+        8,
+        2.415899,
+        2.415899,
+        0
+      ],
+      [
+        9,
+        2.572933,
+        2.572933,
+        0
+      ],
+      [
+        10,
+        3,
+        3,
+        0
+      ],
+      [
+        11,
+        3.005588,
+        3.03179491,
+        0.87193958
+      ],
+      [
+        12,
+        3.011186,
+        3.06392665,
+        1.75149092
+      ],
+      [
+        13,
+        3.016795,
+        3.09639913,
+        2.6386988
+      ],
+      [
+        14,
+        3.022414,
+        3.12921561,
+        3.53365255
+      ],
+      [
+        15,
+        3.028043,
+        3.16237971,
+        4.43642025
+      ],
+      [
+        16,
+        3.033684,
+        3.19589586,
+        5.34702546
+      ],
+      [
+        17,
+        3.039334,
+        3.22976666,
+        6.26560474
+      ],
+      [
+        18,
+        3.044995,
+        3.2639966,
+        7.19218269
+      ],
+      [
+        19,
+        3.050667,
+        3.2985895,
+        8.12682939
+      ],
+      [
+        20,
+        3.493083,
+        3.493083,
+        0
+      ],
+      [
+        21,
+        3.504658,
+        3.5318924,
+        0.77709139
+      ],
+      [
+        22,
+        3.516272,
+        3.57113321,
+        1.56020941
+      ],
+      [
+        23,
+        3.527923,
+        3.61080947,
+        2.34944092
+      ],
+      [
+        24,
+        3.539614,
+        3.65092704,
+        3.14477918
+      ],
+      [
+        25,
+        3.551343,
+        3.69149007,
+        3.94631198
+      ],
+      [
+        26,
+        3.563111,
+        3.73250382,
+        4.75407089
+      ],
+      [
+        27,
+        3.574918,
+        3.77397325,
+        5.56810675
+      ],
+      [
+        28,
+        3.586765,
+        3.81590374,
+        6.38845153
+      ],
+      [
+        29,
+        3.59865,
+        3.85829963,
+        7.21519542
+      ],
+      [
+        30,
+        4.06721,
+        4.06721,
+        0
+      ],
+      [
+        31,
+        4.080687,
+        4.11239792,
+        0.7770975
+      ],
+      [
+        32,
+        4.09421,
+        4.15808836,
+        1.56021216
+      ],
+      [
+        33,
+        4.107777,
+        4.20428616,
+        2.3494254
+      ],
+      [
+        34,
+        4.121389,
+        4.25099724,
+        3.14477082
+      ],
+      [
+        35,
+        4.135046,
+        4.29822726,
+        3.94629852
+      ],
+      [
+        36,
+        4.148748,
+        4.34598193,
+        4.75405899
+      ],
+      [
+        37,
+        4.162496,
+        4.39426739,
+        5.56808669
+      ],
+      [
+        38,
+        4.176289,
+        4.44308911,
+        6.3884493
+      ],
+      [
+        39,
+        4.190128,
+        4.49245336,
+        7.215182
+      ],
+      [
+        40,
+        4.7357,
+        4.7357,
+        0
+      ],
+      [
+        41,
+        4.751393,
+        4.78831544,
+        0.77708667
+      ],
+      [
+        42,
+        4.767138,
+        4.84151546,
+        1.56021202
+      ],
+      [
+        43,
+        4.782935,
+        4.89530649,
+        2.34942537
+      ],
+      [
+        44,
+        4.798784,
+        4.94969503,
+        3.14477645
+      ],
+      [
+        45,
+        4.814686,
+        5.00468802,
+        3.9463014
+      ],
+      [
+        46,
+        4.83064,
+        5.06029175,
+        4.7540647
+      ],
+      [
+        47,
+        4.846648,
+        5.11651368,
+        5.56808904
+      ],
+      [
+        48,
+        4.862708,
+        5.17335986,
+        6.38845391
+      ],
+      [
+        49,
+        4.878822,
+        5.23083792,
+        7.21518262
+      ],
+      [
+        50,
+        5.514065,
+        5.514065,
+        0
+      ],
+      [
+        51,
+        5.532337,
+        5.57532821,
+        0.77708948
+      ],
+      [
+        52,
+        5.55067,
+        5.63727223,
+        1.56021227
+      ],
+      [
+        53,
+        5.569063,
+        5.69990421,
+        2.34942956
+      ],
+      [
+        54,
+        5.587517,
+        5.76323207,
+        3.14477917
+      ],
+      [
+        55,
+        5.606033,
+        5.82726383,
+        3.94629915
+      ],
+      [
+        56,
+        5.624609,
+        5.89200651,
+        4.75406405
+      ],
+      [
+        57,
+        5.643248,
+        5.95746904,
+        5.56808848
+      ],
+      [
+        58,
+        5.661948,
+        6.0236586,
+        6.3884479
+      ],
+      [
+        59,
+        5.68071,
+        6.09058356,
+        7.21518184
+      ],
+      [
+        60,
+        6.420362,
+        6.420362,
+        0
+      ],
+      [
+        61,
+        6.441638,
+        6.49169483,
+        0.77708239
+      ],
+      [
+        62,
+        6.462983,
+        6.56381967,
+        1.56021873
+      ],
+      [
+        63,
+        6.4844,
+        6.63674629,
+        2.34942776
+      ],
+      [
+        64,
+        6.505887,
+        6.71048281,
+        3.14477963
+      ],
+      [
+        65,
+        6.527446,
+        6.78503885,
+        3.94630385
+      ],
+      [
+        66,
+        6.549076,
+        6.86042308,
+        4.7540612
+      ],
+      [
+        67,
+        6.570778,
+        6.93664498,
+        5.56809217
+      ],
+      [
+        68,
+        6.592551,
+        7.01371338,
+        6.38845847
+      ],
+      [
+        69,
+        6.614397,
+        7.09163837,
+        7.21519083
+      ],
+      [
+        70,
+        7.47562,
+        7.47562,
+        0
+      ],
+      [
+        71,
+        7.500392,
+        7.55867677,
+        0.77708961
+      ],
+      [
+        72,
+        7.525246,
+        7.64265629,
+        1.56021867
+      ],
+      [
+        73,
+        7.550182,
+        7.72756873,
+        2.34943651
+      ],
+      [
+        74,
+        7.575201,
+        7.81342471,
+        3.14478403
+      ],
+      [
+        75,
+        7.600303,
+        7.90023461,
+        3.94631127
+      ],
+      [
+        76,
+        7.625489,
+        7.98800931,
+        4.75405978
+      ],
+      [
+        77,
+        7.650757,
+        8.07675867,
+        5.56809827
+      ],
+      [
+        78,
+        7.67611,
+        8.16649454,
+        6.38845117
+      ],
+      [
+        79,
+        7.701546,
+        8.25722703,
+        7.21518807
+      ],
+      [
+        80,
+        8.70432,
+        8.70432,
+        0
+      ],
+      [
+        81,
+        8.733164,
+        8.80102825,
+        0.77708669
+      ],
+      [
+        82,
+        8.762103,
+        8.89881077,
+        1.56021639
+      ],
+      [
+        83,
+        8.791138,
+        8.99767972,
+        2.34943094
+      ],
+      [
+        84,
+        8.820269,
+        9.09764706,
+        3.14478001
+      ],
+      [
+        85,
+        8.849497,
+        9.19872524,
+        3.9463061
+      ],
+      [
+        86,
+        8.878822,
+        9.30092649,
+        4.75405963
+      ],
+      [
+        87,
+        8.908244,
+        9.40426317,
+        5.56809146
+      ],
+      [
+        88,
+        8.937763,
+        9.50874778,
+        6.38845288
+      ],
+      [
+        89,
+        8.96738,
+        9.61439331,
+        7.21518784
+      ],
+      [
+        90,
+        10.134971,
+        10.134971,
+        0
+      ],
+      [
+        91,
+        10.168555,
+        10.24757402,
+        0.77709188
+      ],
+      [
+        92,
+        10.202251,
+        10.36142834,
+        1.56021786
+      ],
+      [
+        93,
+        10.236058,
+        10.4765474,
+        2.3494337
+      ],
+      [
+        94,
+        10.269978,
+        10.59294581,
+        3.14477611
+      ],
+      [
+        95,
+        10.304009,
+        10.71063695,
+        3.94630821
+      ],
+      [
+        96,
+        10.338154,
+        10.82963613,
+        4.75406085
+      ],
+      [
+        97,
+        10.372412,
+        10.94995738,
+        5.5680914
+      ],
+      [
+        98,
+        10.406783,
+        11.07161525,
+        6.38845115
+      ],
+      [
+        99,
+        10.441268,
+        11.19462482,
+        7.21518514
+      ],
+      [
+        100,
+        11.800765,
+        11.800765,
+        0
+      ],
+      [
+        101,
+        11.857206,
+        11.93540572,
+        0.65951219
+      ],
+      [
+        102,
+        11.913917,
+        12.07158264,
+        1.32337365
+      ],
+      [
+        103,
+        11.970899,
+        12.20931318,
+        1.99161467
+      ],
+      [
+        104,
+        12.028154,
+        12.34861533,
+        2.66426025
+      ],
+      [
+        105,
+        12.085683,
+        12.4895069,
+        3.34134113
+      ],
+      [
+        106,
+        12.143487,
+        12.63200591,
+        4.02288827
+      ],
+      [
+        107,
+        12.201567,
+        12.7761306,
+        4.70893289
+      ],
+      [
+        108,
+        12.259925,
+        12.92189976,
+        5.39950088
+      ],
+      [
+        109,
+        12.318562,
+        13.06933202,
+        6.09462389
+      ],
+      [
+        110,
+        13.6947,
+        13.6947,
+        0
+      ],
+      [
+        111,
+        13.760199,
+        13.8509494,
+        0.6595137
+      ],
+      [
+        112,
+        13.826012,
+        14.00898178,
+        1.32337351
+      ],
+      [
+        113,
+        13.892139,
+        14.16881696,
+        1.99161523
+      ],
+      [
+        114,
+        13.958583,
+        14.33047603,
+        2.66426061
+      ],
+      [
+        115,
+        14.025345,
+        14.49397963,
+        3.34134117
+      ],
+      [
+        116,
+        14.092425,
+        14.65934824,
+        4.02289343
+      ],
+      [
+        117,
+        14.159827,
+        14.82660405,
+        4.70893501
+      ],
+      [
+        118,
+        14.227551,
+        14.99576803,
+        5.3995029
+      ],
+      [
+        119,
+        14.295599,
+        15.16686211,
+        6.09462475
+      ],
+      [
+        120,
+        15.892597,
+        15.892597,
+        0
+      ],
+      [
+        121,
+        15.968608,
+        16.07392322,
+        0.6595141
+      ],
+      [
+        122,
+        16.044984,
+        16.2573188,
+        1.32337181
+      ],
+      [
+        123,
+        16.121724,
+        16.44280636,
+        1.99161306
+      ],
+      [
+        124,
+        16.198831,
+        16.63041023,
+        2.66426158
+      ],
+      [
+        125,
+        16.276308,
+        16.820155,
+        3.3413413
+      ],
+      [
+        126,
+        16.354155,
+        17.01206446,
+        4.02288875
+      ],
+      [
+        127,
+        16.432374,
+        17.20616339,
+        4.70893245
+      ],
+      [
+        128,
+        16.510967,
+        17.40247685,
+        5.39950113
+      ],
+      [
+        129,
+        16.589936,
+        17.60103018,
+        6.09462377
+      ],
+      [
+        130,
+        18.44324,
+        18.44324,
+        0
+      ],
+      [
+        131,
+        18.531451,
+        18.653668,
+        0.65951122
+      ],
+      [
+        132,
+        18.620084,
+        18.86649691,
+        1.32337164
+      ],
+      [
+        133,
+        18.70914,
+        19.08175377,
+        1.99161354
+      ],
+      [
+        134,
+        18.798623,
+        19.29946697,
+        2.66425881
+      ],
+      [
+        135,
+        18.888534,
+        19.51966418,
+        3.34134019
+      ],
+      [
+        136,
+        18.978874,
+        19.74237335,
+        4.02289067
+      ],
+      [
+        137,
+        19.069647,
+        19.96762386,
+        4.70893277
+      ],
+      [
+        138,
+        19.160854,
+        20.1954443,
+        5.39949994
+      ],
+      [
+        139,
+        19.252497,
+        20.42586398,
+        6.0946223
+      ],
+      [
+        140,
+        21.403242,
+        21.403242,
+        0
+      ],
+      [
+        141,
+        21.50561,
+        21.64744209,
+        0.65951207
+      ],
+      [
+        142,
+        21.608468,
+        21.89442852,
+        1.3233725
+      ],
+      [
+        143,
+        21.711818,
+        22.14423296,
+        1.99161103
+      ],
+      [
+        144,
+        21.815661,
+        22.39688707,
+        2.66426066
+      ],
+      [
+        145,
+        21.920002,
+        22.65242432,
+        3.3413424
+      ],
+      [
+        146,
+        22.024842,
+        22.9108771,
+        4.02288972
+      ],
+      [
+        147,
+        22.130183,
+        23.17227854,
+        4.70893324
+      ],
+      [
+        148,
+        22.236028,
+        23.43666251,
+        5.39950078
+      ],
+      [
+        149,
+        22.342379,
+        23.70406286,
+        6.09462343
+      ],
+      [
+        150,
+        24.838303,
+        24.838303,
+        0
+      ],
+      [
+        151,
+        24.9571,
+        25.12169524,
+        0.6595127
+      ],
+      [
+        152,
+        25.076466,
+        25.40832113,
+        1.32337282
+      ],
+      [
+        153,
+        25.196402,
+        25.69821696,
+        1.99161356
+      ],
+      [
+        154,
+        25.316912,
+        25.99142048,
+        2.66426047
+      ],
+      [
+        155,
+        25.437999,
+        26.28796952,
+        3.34134192
+      ],
+      [
+        156,
+        25.559664,
+        26.58790163,
+        4.02289181
+      ],
+      [
+        157,
+        25.681912,
+        26.89125621,
+        4.7089337
+      ],
+      [
+        158,
+        25.804744,
+        27.19807165,
+        5.39950195
+      ],
+      [
+        159,
+        25.928164,
+        27.5083879,
+        6.0946232
+      ],
+      [
+        160,
+        28.824665,
+        28.824665,
+        0
+      ],
+      [
+        161,
+        28.962528,
+        29.15353955,
+        0.6595127
+      ],
+      [
+        162,
+        29.101051,
+        29.48616661,
+        1.32337356
+      ],
+      [
+        163,
+        29.240236,
+        29.82258859,
+        1.99161386
+      ],
+      [
+        164,
+        29.380088,
+        30.16284944,
+        2.66425833
+      ],
+      [
+        165,
+        29.520607,
+        30.50699181,
+        3.34134326
+      ],
+      [
+        166,
+        29.6618,
+        30.85506137,
+        4.02288927
+      ],
+      [
+        167,
+        29.803667,
+        31.20710175,
+        4.70893312
+      ],
+      [
+        168,
+        29.946213,
+        31.5631589,
+        5.39950043
+      ],
+      [
+        169,
+        30.08944,
+        31.9232782,
+        6.09462388
+      ],
+      [
+        170,
+        33.450808,
+        33.450808,
+        0
+      ],
+      [
+        171,
+        33.610798,
+        33.83246485,
+        0.65951083
+      ],
+      [
+        172,
+        33.771552,
+        34.21847579,
+        1.32337356
+      ],
+      [
+        173,
+        33.933076,
+        34.60889132,
+        1.99161232
+      ],
+      [
+        174,
+        34.095372,
+        35.0037611,
+        2.66425925
+      ],
+      [
+        175,
+        34.258445,
+        35.40313642,
+        3.34134087
+      ],
+      [
+        176,
+        34.422297,
+        35.80706807,
+        4.02288978
+      ],
+      [
+        177,
+        34.586933,
+        36.21560848,
+        4.70893295
+      ],
+      [
+        178,
+        34.752356,
+        36.62880998,
+        5.39950149
+      ],
+      [
+        179,
+        34.918571,
+        37.0467262,
+        6.09462282
+      ],
+      [
+        180,
+        38.819413,
+        38.819413,
+        0
+      ],
+      [
+        181,
+        39.00508,
+        39.26232286,
+        0.65951116
+      ],
+      [
+        182,
+        39.191634,
+        39.71028573,
+        1.32337358
+      ],
+      [
+        183,
+        39.379081,
+        40.1633599,
+        1.99161301
+      ],
+      [
+        184,
+        39.567425,
+        40.62160358,
+        2.66425875
+      ],
+      [
+        185,
+        39.756669,
+        41.0850753,
+        3.34134204
+      ],
+      [
+        186,
+        39.946818,
+        41.55383494,
+        4.02289099
+      ],
+      [
+        187,
+        40.137877,
+        42.0279431,
+        4.7089339
+      ],
+      [
+        188,
+        40.32985,
+        42.50746066,
+        5.39950101
+      ],
+      [
+        189,
+        40.522741,
+        42.99244921,
+        6.09462279
+      ],
+      [
+        190,
+        45.049639,
+        45.049639,
+        0
+      ],
+      [
+        191,
+        45.265104,
+        45.56363254,
+        0.65951144
+      ],
+      [
+        192,
+        45.481599,
+        46.08349029,
+        1.3233732
+      ],
+      [
+        193,
+        45.69913,
+        46.60927955,
+        1.99161242
+      ],
+      [
+        194,
+        45.917701,
+        47.14106765,
+        2.66425936
+      ],
+      [
+        195,
+        46.137317,
+        47.67892304,
+        3.34134306
+      ],
+      [
+        196,
+        46.357984,
+        48.22291531,
+        4.0228913
+      ],
+      [
+        197,
+        46.579707,
+        48.77311446,
+        4.70893358
+      ],
+      [
+        198,
+        46.80249,
+        49.32959094,
+        5.39950106
+      ],
+      [
+        199,
+        47.026338,
+        49.89241634,
+        6.0946237
+      ],
+      [
+        200,
+        52.27977,
+        52.27977,
+        0
+      ],
+      [
+        201,
+        52.891947,
+        52.891947,
+        0
+      ],
+      [
+        202,
+        53.475641,
+        53.475641,
+        0
+      ],
+      [
+        203,
+        54.033383,
+        54.033383,
+        0
+      ],
+      [
+        204,
+        54.567385,
+        54.567385,
+        0
+      ],
+      [
+        205,
+        55.079584,
+        55.079584,
+        0
+      ],
+      [
+        206,
+        55.571692,
+        55.571692,
+        0
+      ],
+      [
+        207,
+        56.045226,
+        56.045226,
+        0
+      ],
+      [
+        208,
+        56.501536,
+        56.501536,
+        0
+      ],
+      [
+        209,
+        56.941832,
+        56.941832,
+        0
+      ],
+      [
+        210,
+        57.367199,
+        57.367199,
+        0
+      ],
+      [
+        211,
+        57.778618,
+        57.778618,
+        0
+      ],
+      [
+        212,
+        58.176974,
+        58.176974,
+        0
+      ],
+      [
+        213,
+        58.56307,
+        58.56307,
+        0
+      ],
+      [
+        214,
+        58.93764,
+        58.93764,
+        0
+      ],
+      [
+        215,
+        59.30135,
+        59.30135,
+        0
+      ],
+      [
+        216,
+        59.654814,
+        59.654814,
+        0
+      ],
+      [
+        217,
+        59.998593,
+        59.998593,
+        0
+      ],
+      [
+        218,
+        60.333204,
+        60.333204,
+        0
+      ],
+      [
+        219,
+        60.659122,
+        60.659122,
+        0
+      ],
+      [
+        220,
+        60.976788,
+        60.976788,
+        0
+      ],
+      [
+        221,
+        61.28661,
+        61.28661,
+        0
+      ],
+      [
+        222,
+        61.588965,
+        61.588965,
+        0
+      ],
+      [
+        223,
+        61.884206,
+        61.884206,
+        0
+      ],
+      [
+        224,
+        62.172659,
+        62.172659,
+        0
+      ],
+      [
+        225,
+        62.454629,
+        62.454629,
+        0
+      ],
+      [
+        226,
+        62.730401,
+        62.730401,
+        0
+      ],
+      [
+        227,
+        63.000243,
+        63.000243,
+        0
+      ],
+      [
+        228,
+        63.264403,
+        63.264403,
+        0
+      ],
+      [
+        229,
+        63.523116,
+        63.523116,
+        0
+      ],
+      [
+        230,
+        63.776602,
+        63.776602,
+        0
+      ],
+      [
+        231,
+        64.025069,
+        64.025069,
+        0
+      ],
+      [
+        232,
+        64.26871,
+        64.26871,
+        0
+      ],
+      [
+        233,
+        64.507711,
+        64.507711,
+        0
+      ],
+      [
+        234,
+        64.742244,
+        64.742244,
+        0
+      ],
+      [
+        235,
+        64.972473,
+        64.972473,
+        0
+      ],
+      [
+        236,
+        65.198554,
+        65.198554,
+        0
+      ],
+      [
+        237,
+        65.420633,
+        65.420633,
+        0
+      ],
+      [
+        238,
+        65.63885,
+        65.63885,
+        0
+      ],
+      [
+        239,
+        65.853336,
+        65.853336,
+        0
+      ],
+      [
+        240,
+        66.064217,
+        66.064217,
+        0
+      ],
+      [
+        241,
+        66.271613,
+        66.271613,
+        0
+      ],
+      [
+        242,
+        66.475636,
+        66.475636,
+        0
+      ],
+      [
+        243,
+        66.676395,
+        66.676395,
+        0
+      ],
+      [
+        244,
+        66.873992,
+        66.873992,
+        0
+      ],
+      [
+        245,
+        67.068525,
+        67.068525,
+        0
+      ],
+      [
+        246,
+        67.260088,
+        67.260088,
+        0
+      ],
+      [
+        247,
+        67.448771,
+        67.448771,
+        0
+      ],
+      [
+        248,
+        67.634658,
+        67.634658,
+        0
+      ],
+      [
+        249,
+        67.817831,
+        67.817831,
+        0
+      ],
+      [
+        250,
+        67.998368,
+        67.998368,
+        0
+      ],
+      [
+        251,
+        68.176345,
+        68.176345,
+        0
+      ],
+      [
+        252,
+        68.351832,
+        68.351832,
+        0
+      ],
+      [
+        253,
+        68.524899,
+        68.524899,
+        0
+      ],
+      [
+        254,
+        68.695611,
+        68.695611,
+        0
+      ],
+      [
+        255,
+        68.864032,
+        68.864032,
+        0
+      ],
+      [
+        256,
+        69.030222,
+        69.030222,
+        0
+      ],
+      [
+        257,
+        69.194239,
+        69.194239,
+        0
+      ],
+      [
+        258,
+        69.35614,
+        69.35614,
+        0
+      ],
+      [
+        259,
+        69.515978,
+        69.515978,
+        0
+      ],
+      [
+        260,
+        69.673806,
+        69.673806,
+        0
+      ],
+      [
+        261,
+        69.829673,
+        69.829673,
+        0
+      ],
+      [
+        262,
+        69.983628,
+        69.983628,
+        0
+      ],
+      [
+        263,
+        70.135716,
+        70.135716,
+        0
+      ],
+      [
+        264,
+        70.285983,
+        70.285983,
+        0
+      ],
+      [
+        265,
+        70.434472,
+        70.434472,
+        0
+      ],
+      [
+        266,
+        70.581224,
+        70.581224,
+        0
+      ],
+      [
+        267,
+        70.726279,
+        70.726279,
+        0
+      ],
+      [
+        268,
+        70.869677,
+        70.869677,
+        0
+      ],
+      [
+        269,
+        71.011454,
+        71.011454,
+        0
+      ],
+      [
+        270,
+        71.151647,
+        71.151647,
+        0
+      ],
+      [
+        271,
+        71.290291,
+        71.290291,
+        0
+      ],
+      [
+        272,
+        71.427419,
+        71.427419,
+        0
+      ],
+      [
+        273,
+        71.563066,
+        71.563066,
+        0
+      ],
+      [
+        274,
+        71.697261,
+        71.697261,
+        0
+      ],
+      [
+        275,
+        71.830036,
+        71.830036,
+        0
+      ],
+      [
+        276,
+        71.961421,
+        71.961421,
+        0
+      ],
+      [
+        277,
+        72.091444,
+        72.091444,
+        0
+      ],
+      [
+        278,
+        72.220134,
+        72.220134,
+        0
+      ],
+      [
+        279,
+        72.347518,
+        72.347518,
+        0
+      ],
+      [
+        280,
+        72.473621,
+        72.473621,
+        0
+      ],
+      [
+        281,
+        72.598469,
+        72.598469,
+        0
+      ],
+      [
+        282,
+        72.722087,
+        72.722087,
+        0
+      ],
+      [
+        283,
+        72.844499,
+        72.844499,
+        0
+      ],
+      [
+        284,
+        72.965729,
+        72.965729,
+        0
+      ],
+      [
+        285,
+        73.085798,
+        73.085798,
+        0
+      ],
+      [
+        286,
+        73.204729,
+        73.204729,
+        0
+      ],
+      [
+        287,
+        73.322543,
+        73.322543,
+        0
+      ],
+      [
+        288,
+        73.439262,
+        73.439262,
+        0
+      ],
+      [
+        289,
+        73.554905,
+        73.554905,
+        0
+      ],
+      [
+        290,
+        73.669491,
+        73.669491,
+        0
+      ],
+      [
+        291,
+        73.783041,
+        73.783041,
+        0
+      ],
+      [
+        292,
+        73.895572,
+        73.895572,
+        0
+      ],
+      [
+        293,
+        74.007103,
+        74.007103,
+        0
+      ],
+      [
+        294,
+        74.117651,
+        74.117651,
+        0
+      ],
+      [
+        295,
+        74.227234,
+        74.227234,
+        0
+      ],
+      [
+        296,
+        74.335868,
+        74.335868,
+        0
+      ],
+      [
+        297,
+        74.443569,
+        74.443569,
+        0
+      ],
+      [
+        298,
+        74.550354,
+        74.550354,
+        0
+      ],
+      [
+        299,
+        74.656238,
+        74.656238,
+        0
+      ],
+      [
+        300,
+        74.761236,
+        74.761236,
+        0
+      ],
+      [
+        301,
+        74.865362,
+        74.865362,
+        0
+      ],
+      [
+        302,
+        74.968631,
+        74.968631,
+        0
+      ],
+      [
+        303,
+        75.071057,
+        75.071057,
+        0
+      ],
+      [
+        304,
+        75.172654,
+        75.172654,
+        0
+      ],
+      [
+        305,
+        75.273435,
+        75.273435,
+        0
+      ],
+      [
+        306,
+        75.373413,
+        75.373413,
+        0
+      ],
+      [
+        307,
+        75.4726,
+        75.4726,
+        0
+      ],
+      [
+        308,
+        75.57101,
+        75.57101,
+        0
+      ],
+      [
+        309,
+        75.668653,
+        75.668653,
+        0
+      ],
+      [
+        310,
+        75.765543,
+        75.765543,
+        0
+      ],
+      [
+        311,
+        75.86169,
+        75.86169,
+        0
+      ],
+      [
+        312,
+        75.957106,
+        75.957106,
+        0
+      ],
+      [
+        313,
+        76.051802,
+        76.051802,
+        0
+      ],
+      [
+        314,
+        76.145789,
+        76.145789,
+        0
+      ],
+      [
+        315,
+        76.239076,
+        76.239076,
+        0
+      ],
+      [
+        316,
+        76.331676,
+        76.331676,
+        0
+      ],
+      [
+        317,
+        76.423596,
+        76.423596,
+        0
+      ],
+      [
+        318,
+        76.514849,
+        76.514849,
+        0
+      ],
+      [
+        319,
+        76.605442,
+        76.605442,
+        0
+      ],
+      [
+        320,
+        76.695386,
+        76.695386,
+        0
+      ],
+      [
+        321,
+        76.78469,
+        76.78469,
+        0
+      ],
+      [
+        322,
+        76.873363,
+        76.873363,
+        0
+      ],
+      [
+        323,
+        76.961414,
+        76.961414,
+        0
+      ],
+      [
+        324,
+        77.04885,
+        77.04885,
+        0
+      ],
+      [
+        325,
+        77.135682,
+        77.135682,
+        0
+      ],
+      [
+        326,
+        77.221917,
+        77.221917,
+        0
+      ],
+      [
+        327,
+        77.307564,
+        77.307564,
+        0
+      ],
+      [
+        328,
+        77.392629,
+        77.392629,
+        0
+      ],
+      [
+        329,
+        77.477122,
+        77.477122,
+        0
+      ],
+      [
+        330,
+        77.56105,
+        77.56105,
+        0
+      ],
+      [
+        331,
+        77.64442,
+        77.64442,
+        0
+      ],
+      [
+        332,
+        77.72724,
+        77.72724,
+        0
+      ],
+      [
+        333,
+        77.809516,
+        77.809516,
+        0
+      ],
+      [
+        334,
+        77.891257,
+        77.891257,
+        0
+      ],
+      [
+        335,
+        77.972469,
+        77.972469,
+        0
+      ],
+      [
+        336,
+        78.053158,
+        78.053158,
+        0
+      ],
+      [
+        337,
+        78.133332,
+        78.133332,
+        0
+      ],
+      [
+        338,
+        78.212996,
+        78.212996,
+        0
+      ],
+      [
+        339,
+        78.292158,
+        78.292158,
+        0
+      ],
+      [
+        340,
+        78.370824,
+        78.370824,
+        0
+      ],
+      [
+        341,
+        78.449,
+        78.449,
+        0
+      ],
+      [
+        342,
+        78.526691,
+        78.526691,
+        0
+      ],
+      [
+        343,
+        78.603905,
+        78.603905,
+        0
+      ],
+      [
+        344,
+        78.680646,
+        78.680646,
+        0
+      ],
+      [
+        345,
+        78.756921,
+        78.756921,
+        0
+      ],
+      [
+        346,
+        78.832734,
+        78.832734,
+        0
+      ],
+      [
+        347,
+        78.908093,
+        78.908093,
+        0
+      ],
+      [
+        348,
+        78.983001,
+        78.983001,
+        0
+      ],
+      [
+        349,
+        79.057465,
+        79.057465,
+        0
+      ],
+      [
+        350,
+        79.13149,
+        79.13149,
+        0
+      ],
+      [
+        351,
+        79.205081,
+        79.205081,
+        0
+      ],
+      [
+        352,
+        79.278242,
+        79.278242,
+        0
+      ],
+      [
+        353,
+        79.350979,
+        79.350979,
+        0
+      ],
+      [
+        354,
+        79.423297,
+        79.423297,
+        0
+      ],
+      [
+        355,
+        79.495201,
+        79.495201,
+        0
+      ],
+      [
+        356,
+        79.566695,
+        79.566695,
+        0
+      ],
+      [
+        357,
+        79.637784,
+        79.637784,
+        0
+      ],
+      [
+        358,
+        79.708472,
+        79.708472,
+        0
+      ],
+      [
+        359,
+        79.778764,
+        79.778764,
+        0
+      ],
+      [
+        360,
+        79.848665,
+        79.848665,
+        0
+      ],
+      [
+        361,
+        79.918178,
+        79.918178,
+        0
+      ],
+      [
+        362,
+        79.987309,
+        79.987309,
+        0
+      ],
+      [
+        363,
+        80.05606,
+        80.05606,
+        0
+      ],
+      [
+        364,
+        80.124437,
+        80.124437,
+        0
+      ],
+      [
+        365,
+        80.192444,
+        80.192444,
+        0
+      ],
+      [
+        366,
+        80.260084,
+        80.260084,
+        0
+      ],
+      [
+        367,
+        80.327361,
+        80.327361,
+        0
+      ],
+      [
+        368,
+        80.394279,
+        80.394279,
+        0
+      ],
+      [
+        369,
+        80.460842,
+        80.460842,
+        0
+      ],
+      [
+        370,
+        80.527054,
+        80.527054,
+        0
+      ],
+      [
+        371,
+        80.592919,
+        80.592919,
+        0
+      ],
+      [
+        372,
+        80.658439,
+        80.658439,
+        0
+      ],
+      [
+        373,
+        80.723619,
+        80.723619,
+        0
+      ],
+      [
+        374,
+        80.788462,
+        80.788462,
+        0
+      ],
+      [
+        375,
+        80.852972,
+        80.852972,
+        0
+      ],
+      [
+        376,
+        80.917152,
+        80.917152,
+        0
+      ],
+      [
+        377,
+        80.981006,
+        80.981006,
+        0
+      ],
+      [
+        378,
+        81.044536,
+        81.044536,
+        0
+      ],
+      [
+        379,
+        81.107745,
+        81.107745,
+        0
+      ],
+      [
+        380,
+        81.170639,
+        81.170639,
+        0
+      ],
+      [
+        381,
+        81.233218,
+        81.233218,
+        0
+      ],
+      [
+        382,
+        81.295487,
+        81.295487,
+        0
+      ],
+      [
+        383,
+        81.357448,
+        81.357448,
+        0
+      ],
+      [
+        384,
+        81.419105,
+        81.419105,
+        0
+      ],
+      [
+        385,
+        81.48046,
+        81.48046,
+        0
+      ],
+      [
+        386,
+        81.541517,
+        81.541517,
+        0
+      ],
+      [
+        387,
+        81.602278,
+        81.602278,
+        0
+      ],
+      [
+        388,
+        81.662747,
+        81.662747,
+        0
+      ],
+      [
+        389,
+        81.722925,
+        81.722925,
+        0
+      ],
+      [
+        390,
+        81.782816,
+        81.782816,
+        0
+      ],
+      [
+        391,
+        81.842422,
+        81.842422,
+        0
+      ],
+      [
+        392,
+        81.901747,
+        81.901747,
+        0
+      ],
+      [
+        393,
+        81.960792,
+        81.960792,
+        0
+      ],
+      [
+        394,
+        82.019561,
+        82.019561,
+        0
+      ],
+      [
+        395,
+        82.078056,
+        82.078056,
+        0
+      ],
+      [
+        396,
+        82.13628,
+        82.13628,
+        0
+      ],
+      [
+        397,
+        82.194234,
+        82.194234,
+        0
+      ],
+      [
+        398,
+        82.251923,
+        82.251923,
+        0
+      ],
+      [
+        399,
+        82.309347,
+        82.309347,
+        0
+      ],
+      [
+        400,
+        82.366509,
+        82.366509,
+        0
+      ],
+      [
+        401,
+        82.423412,
+        82.423412,
+        0
+      ],
+      [
+        402,
+        82.480059,
+        82.480059,
+        0
+      ],
+      [
+        403,
+        82.536451,
+        82.536451,
+        0
+      ],
+      [
+        404,
+        82.59259,
+        82.59259,
+        0
+      ],
+      [
+        405,
+        82.648479,
+        82.648479,
+        0
+      ],
+      [
+        406,
+        82.704121,
+        82.704121,
+        0
+      ],
+      [
+        407,
+        82.759517,
+        82.759517,
+        0
+      ],
+      [
+        408,
+        82.814669,
+        82.814669,
+        0
+      ],
+      [
+        409,
+        82.86958,
+        82.86958,
+        0
+      ],
+      [
+        410,
+        82.924252,
+        82.924252,
+        0
+      ],
+      [
+        411,
+        82.978686,
+        82.978686,
+        0
+      ],
+      [
+        412,
+        83.032886,
+        83.032886,
+        0
+      ],
+      [
+        413,
+        83.086852,
+        83.086852,
+        0
+      ],
+      [
+        414,
+        83.140587,
+        83.140587,
+        0
+      ],
+      [
+        415,
+        83.194093,
+        83.194093,
+        0
+      ],
+      [
+        416,
+        83.247372,
+        83.247372,
+        0
+      ],
+      [
+        417,
+        83.300426,
+        83.300426,
+        0
+      ],
+      [
+        418,
+        83.353256,
+        83.353256,
+        0
+      ],
+      [
+        419,
+        83.405865,
+        83.405865,
+        0
+      ],
+      [
+        420,
+        83.458254,
+        83.458254,
+        0
+      ],
+      [
+        421,
+        83.510425,
+        83.510425,
+        0
+      ],
+      [
+        422,
+        83.56238,
+        83.56238,
+        0
+      ],
+      [
+        423,
+        83.614121,
+        83.614121,
+        0
+      ],
+      [
+        424,
+        83.665649,
+        83.665649,
+        0
+      ],
+      [
+        425,
+        83.716967,
+        83.716967,
+        0
+      ],
+      [
+        426,
+        83.768075,
+        83.768075,
+        0
+      ],
+      [
+        427,
+        83.818977,
+        83.818977,
+        0
+      ],
+      [
+        428,
+        83.869672,
+        83.869672,
+        0
+      ],
+      [
+        429,
+        83.920164,
+        83.920164,
+        0
+      ],
+      [
+        430,
+        83.970453,
+        83.970453,
+        0
+      ]
+    ]
+  }
+}

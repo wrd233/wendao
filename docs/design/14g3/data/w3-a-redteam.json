@@ -1,0 +1,2168 @@
+{
+  "ref": "14891402409462bacffde61cc5507634e59dd128",
+  "sourceSha": "14891402409462bacffde61cc5507634e59dd128",
+  "srcTree": "674da38719df3b6849aa80889c913075cdf021db",
+  "seeds": [
+    17,
+    42,
+    73,
+    1403
+  ],
+  "scope": "Research fixtures and seeded replays, no production writes or claims of natural play.",
+  "modeGrid": [
+    {
+      "mode": "I",
+      "samples": 1024,
+      "rawZero": {
+        "spread": 1,
+        "survival": 1,
+        "L": 5.8
+      },
+      "full": {
+        "spread": 5.799999999996194,
+        "survival": 2.4083189157563467,
+        "L": 5.8
+      },
+      "monotoneViolations": 0,
+      "ceilingViolations": 0,
+      "largestCeilingError": 0,
+      "flatAtSaturation": 529
+    },
+    {
+      "mode": "II",
+      "samples": 1024,
+      "rawZero": {
+        "spread": 1,
+        "survival": 1,
+        "L": 5.8
+      },
+      "full": {
+        "spread": 5.7999999932938895,
+        "survival": 2.4083189157563467,
+        "L": 5.8
+      },
+      "monotoneViolations": 0,
+      "ceilingViolations": 0,
+      "largestCeilingError": 0,
+      "flatAtSaturation": 207
+    }
+  ],
+  "bounds": {
+    "duplicateClaim": true,
+    "ownerMismatch": true,
+    "nonfinite": true,
+    "excessive": true,
+    "impossibleWall": true,
+    "inventedActorRank": true,
+    "oldPremiumOnFreshFrontier": true,
+    "positivePenalty": true,
+    "missingPhysicalQuote": true,
+    "ordinaryMonotoneIsNotStrict": [
+      {
+        "mode": "I",
+        "roundedTies": 529
+      },
+      {
+        "mode": "II",
+        "roundedTies": 207
+      }
+    ]
+  },
+  "tuningCounters": [
+    {
+      "seed": 17,
+      "slope": 0.9485312728,
+      "wall": 1.128212367,
+      "harder": 737,
+      "easier": 29,
+      "worst": [
+        779,
+        1.121058144
+      ],
+      "best": [
+        350,
+        0.9615384615
+      ]
+    },
+    {
+      "seed": 42,
+      "slope": 0.950469035,
+      "wall": 0.8352500182,
+      "harder": 732,
+      "easier": 34,
+      "worst": [
+        779,
+        1.154875235
+      ],
+      "best": [
+        245,
+        0.9584636492
+      ]
+    },
+    {
+      "seed": 73,
+      "slope": 0.95287186,
+      "wall": 1.159976706,
+      "harder": 734,
+      "easier": 32,
+      "worst": [
+        779,
+        1.107263148
+      ],
+      "best": [
+        350,
+        0.9615384615
+      ]
+    },
+    {
+      "seed": 1403,
+      "slope": 1.055960806,
+      "wall": 1.014379773,
+      "harder": 33,
+      "easier": 733,
+      "worst": [
+        400,
+        1.04
+      ],
+      "best": [
+        230,
+        0.8559911169
+      ]
+    }
+  ],
+  "migration": [
+    {
+      "oldStage": 40,
+      "now": 17,
+      "mapped": 250,
+      "migrationMark": 250,
+      "reloadMark": 250,
+      "stableSecondMigration": true,
+      "walletUnchanged": true,
+      "rawOriginalLevel": 0,
+      "originalId": "old:relic_wooden_sword",
+      "rawIdentityReloaded": true,
+      "v13BaseKept": 4462130.755,
+      "v13BaseIfMarkLost": 106513.2846,
+      "lostMarkDeltaPct": -97.61295017,
+      "candidateSpineKept": 100,
+      "candidateSpineLost": 0
+    },
+    {
+      "oldStage": 55,
+      "now": 1403,
+      "mapped": 350,
+      "migrationMark": 350,
+      "reloadMark": 350,
+      "stableSecondMigration": true,
+      "walletUnchanged": true,
+      "rawOriginalLevel": 0,
+      "originalId": "old:relic_wooden_sword",
+      "rawIdentityReloaded": true,
+      "v13BaseKept": 314265502.2,
+      "v13BaseIfMarkLost": 4754301.515,
+      "lostMarkDeltaPct": -98.48717041,
+      "candidateSpineKept": 132,
+      "candidateSpineLost": 0
+    },
+    {
+      "oldStage": 100,
+      "now": 17,
+      "mapped": 600,
+      "migrationMark": 600,
+      "reloadMark": 600,
+      "stableSecondMigration": true,
+      "walletUnchanged": true,
+      "rawOriginalLevel": 0,
+      "originalId": "old:relic_wooden_sword",
+      "rawIdentityReloaded": true,
+      "v13BaseKept": 11745083290000,
+      "v13BaseIfMarkLost": 63284023000,
+      "lostMarkDeltaPct": -99.46118711,
+      "candidateSpineKept": 200,
+      "candidateSpineLost": 0
+    }
+  ],
+  "money": {
+    "zeroWallet": "materials",
+    "price": 12,
+    "historical": {
+      "displayed": {
+        "purchaseCap": 20,
+        "historyLimit": 430,
+        "stored": 430,
+        "spineCeiling": 20,
+        "migrationFloor": 0,
+        "spineLevel": 20,
+        "mainSpine": 3.493083,
+        "itemMult": 83.970453,
+        "excessRaw": 23.03906606284477,
+        "nextAllowed": false,
+        "curveKnee": 200,
+        "absoluteCurveLimit": 430
+      },
+      "purchaseRefused": true,
+      "reason": "enhance-cap",
+      "validPersistEnvelope": true
+    }
+  },
+  "pressure": [
+    {
+      "stage": 1,
+      "fresh": {
+        "stage": 1,
+        "domain": 1,
+        "playerMajorTier": 0,
+        "enemyMajorTier": 0,
+        "majorGap": 0,
+        "kind": "even",
+        "damageDealtMult": 1,
+        "damageTakenMult": 1,
+        "playerRealmName": "炼气",
+        "enemyRealmLabel": "炼气境",
+        "badgeText": "同境争锋",
+        "detailText": "炼气对阵炼气境，输出 0%，承伤 0%。",
+        "tone": "neutral"
+      },
+      "elder": {
+        "stage": 1,
+        "domain": 1,
+        "playerMajorTier": 0,
+        "enemyMajorTier": 0,
+        "majorGap": 0,
+        "kind": "even",
+        "damageDealtMult": 1,
+        "damageTakenMult": 1,
+        "playerRealmName": "炼气",
+        "enemyRealmLabel": "炼气境",
+        "badgeText": "同境争锋",
+        "detailText": "炼气对阵炼气境，输出 0%，承伤 0%。",
+        "tone": "neutral"
+      }
+    },
+    {
+      "stage": 51,
+      "fresh": {
+        "stage": 51,
+        "domain": 2,
+        "playerMajorTier": 0,
+        "enemyMajorTier": 1,
+        "majorGap": 1,
+        "kind": "cross_one",
+        "damageDealtMult": 0.74,
+        "damageTakenMult": 1.18,
+        "playerRealmName": "炼气",
+        "enemyRealmLabel": "筑基境",
+        "badgeText": "越境道压 · 输出 -26%",
+        "detailText": "炼气对阵筑基境，输出 -26%，承伤 +18%。",
+        "tone": "amber"
+      },
+      "elder": {
+        "stage": 51,
+        "domain": 2,
+        "playerMajorTier": 0,
+        "enemyMajorTier": 1,
+        "majorGap": 1,
+        "kind": "cross_one",
+        "damageDealtMult": 0.87,
+        "damageTakenMult": 1.0899999999999999,
+        "playerRealmName": "炼气",
+        "enemyRealmLabel": "筑基境",
+        "badgeText": "越境道压 · 输出 -13%",
+        "detailText": "炼气对阵筑基境，输出 -13%，承伤 +9%（长生录抵消 50% 道压）。",
+        "tone": "amber"
+      }
+    },
+    {
+      "stage": 151,
+      "fresh": {
+        "stage": 151,
+        "domain": 4,
+        "playerMajorTier": 0,
+        "enemyMajorTier": 2,
+        "majorGap": 2,
+        "kind": "cross_two_plus",
+        "damageDealtMult": 0.36,
+        "damageTakenMult": 1.85,
+        "playerRealmName": "炼气",
+        "enemyRealmLabel": "金丹境",
+        "badgeText": "重重道压 · 输出 -64%",
+        "detailText": "炼气对阵金丹境，输出 -64%，承伤 +85%。",
+        "tone": "crimson"
+      },
+      "elder": {
+        "stage": 151,
+        "domain": 4,
+        "playerMajorTier": 0,
+        "enemyMajorTier": 2,
+        "majorGap": 2,
+        "kind": "cross_two_plus",
+        "damageDealtMult": 0.6799999999999999,
+        "damageTakenMult": 1.425,
+        "playerRealmName": "炼气",
+        "enemyRealmLabel": "金丹境",
+        "badgeText": "重重道压 · 输出 -32%",
+        "detailText": "炼气对阵金丹境，输出 -32%，承伤 +43%（长生录抵消 50% 道压）。",
+        "tone": "crimson"
+      }
+    }
+  ],
+  "pressureDuels": [
+    {
+      "stage": 51,
+      "kind": "cross_one",
+      "damageIn": 1.18,
+      "damageOut": 0.74,
+      "controls": [
+        {
+          "seed": 17,
+          "original": {
+            "outcome": "won",
+            "ticks": 1225,
+            "remaining": 0
+          },
+          "onlySuppressionRemoved": {
+            "outcome": "won",
+            "ticks": 1140,
+            "remaining": 0
+          }
+        },
+        {
+          "seed": 42,
+          "original": {
+            "outcome": "won",
+            "ticks": 1205,
+            "remaining": 0
+          },
+          "onlySuppressionRemoved": {
+            "outcome": "won",
+            "ticks": 1181,
+            "remaining": 0
+          }
+        },
+        {
+          "seed": 73,
+          "original": {
+            "outcome": "won",
+            "ticks": 1586,
+            "remaining": 0
+          },
+          "onlySuppressionRemoved": {
+            "outcome": "won",
+            "ticks": 1225,
+            "remaining": 0
+          }
+        },
+        {
+          "seed": 1403,
+          "original": {
+            "outcome": "won",
+            "ticks": 1466,
+            "remaining": 0
+          },
+          "onlySuppressionRemoved": {
+            "outcome": "won",
+            "ticks": 1225,
+            "remaining": 0
+          }
+        }
+      ]
+    },
+    {
+      "stage": 151,
+      "kind": "cross_two_plus",
+      "damageIn": 1.85,
+      "damageOut": 0.36,
+      "controls": [
+        {
+          "seed": 17,
+          "original": {
+            "outcome": "timeout",
+            "ticks": 3600,
+            "remaining": 0.6460858493
+          },
+          "onlySuppressionRemoved": {
+            "outcome": "timeout",
+            "ticks": 3600,
+            "remaining": 0.3475767254
+          }
+        },
+        {
+          "seed": 42,
+          "original": {
+            "outcome": "timeout",
+            "ticks": 3600,
+            "remaining": 0.3253748015
+          },
+          "onlySuppressionRemoved": {
+            "outcome": "timeout",
+            "ticks": 3600,
+            "remaining": 0.1228879124
+          }
+        },
+        {
+          "seed": 73,
+          "original": {
+            "outcome": "timeout",
+            "ticks": 3600,
+            "remaining": 0.5619378008
+          },
+          "onlySuppressionRemoved": {
+            "outcome": "timeout",
+            "ticks": 3600,
+            "remaining": 0.1797011047
+          }
+        },
+        {
+          "seed": 1403,
+          "original": {
+            "outcome": "timeout",
+            "ticks": 3600,
+            "remaining": 0.5393126727
+          },
+          "onlySuppressionRemoved": {
+            "outcome": "timeout",
+            "ticks": 3600,
+            "remaining": 0.3436489062
+          }
+        }
+      ]
+    }
+  ],
+  "zeroDuel": [
+    {
+      "seed": 17,
+      "result": {
+        "outcome": "won",
+        "ticks": 1458,
+        "remaining": 0
+      }
+    },
+    {
+      "seed": 42,
+      "result": {
+        "outcome": "won",
+        "ticks": 1374,
+        "remaining": 0
+      }
+    },
+    {
+      "seed": 73,
+      "result": {
+        "outcome": "won",
+        "ticks": 1338,
+        "remaining": 0
+      }
+    },
+    {
+      "seed": 1403,
+      "result": {
+        "outcome": "won",
+        "ticks": 1374,
+        "remaining": 0
+      }
+    }
+  ],
+  "fullProof": {
+    "lawsKnown": 12,
+    "lawsEquipped": [
+      "reverse_venom",
+      "inverted_elements",
+      "double_pupil"
+    ],
+    "lawSlots": 3,
+    "allPaths": 7,
+    "pathTiers": {
+      "alchemy_sage": 7,
+      "market_tycoon": 7,
+      "gear_soul": 7,
+      "cave_world": 7,
+      "meridian_innate": 7,
+      "talent_sovereign": 7,
+      "sect_court": 7
+    },
+    "activeSeats": 5,
+    "seatedPaths": [
+      "alchemy_sage",
+      "market_tycoon",
+      "gear_soul",
+      "cave_world",
+      "meridian_innate"
+    ],
+    "artifacts": [
+      [
+        "ten_thousand_swords_box",
+        5
+      ],
+      [
+        "spring_autumn_mirror",
+        5
+      ],
+      [
+        "star_myriad_seal",
+        5
+      ],
+      [
+        "heaven_palm_bottle",
+        5
+      ],
+      [
+        "demon_blood_gourd",
+        5
+      ],
+      [
+        "kunlun_forge_anvil",
+        5
+      ],
+      [
+        "primordial_dao_stele",
+        5
+      ],
+      [
+        "world_bell",
+        5
+      ],
+      [
+        "eternal_chronicle",
+        5
+      ]
+    ]
+  },
+  "absoluteSlotProof": {
+    "allOwned": [
+      [
+        "ten_thousand_swords_box",
+        5
+      ],
+      [
+        "spring_autumn_mirror",
+        5
+      ],
+      [
+        "star_myriad_seal",
+        5
+      ],
+      [
+        "heaven_palm_bottle",
+        5
+      ],
+      [
+        "demon_blood_gourd",
+        5
+      ],
+      [
+        "kunlun_forge_anvil",
+        5
+      ],
+      [
+        "primordial_dao_stele",
+        5
+      ],
+      [
+        "world_bell",
+        5
+      ],
+      [
+        "eternal_chronicle",
+        5
+      ]
+    ],
+    "lawCount": 12,
+    "lawSlots": 4,
+    "laws": [
+      "reverse_venom",
+      "inverted_elements",
+      "double_pupil",
+      "sumeru_wheel"
+    ],
+    "pathCount": 7,
+    "pathSlots": 6,
+    "paths": [
+      "alchemy_sage",
+      "market_tycoon",
+      "gear_soul",
+      "cave_world",
+      "meridian_innate",
+      "talent_sovereign"
+    ],
+    "overfilledActiveLawCount": 4,
+    "overfilledContributions": 6,
+    "rawTarget": 277811476800000,
+    "v13": [
+      {
+        "seed": 17,
+        "outcome": "won",
+        "ticks": 654,
+        "remaining": 0
+      },
+      {
+        "seed": 42,
+        "outcome": "won",
+        "ticks": 654,
+        "remaining": 0
+      },
+      {
+        "seed": 73,
+        "outcome": "won",
+        "ticks": 654,
+        "remaining": 0
+      },
+      {
+        "seed": 1403,
+        "outcome": "won",
+        "ticks": 654,
+        "remaining": 0
+      }
+    ],
+    "note": "Controlled V13 four-law/six-seat observation; no natural unlock or V15 receipt for extra cauldron is inferred."
+  },
+  "composed": [
+    {
+      "id": "d3-overspine",
+      "stage": 150,
+      "actorPos": 3.979591837,
+      "sourceLevel": 75,
+      "sourceSpine": 60,
+      "originalFrontier": true,
+      "ledgerHash": "4f87ee579a2c76d1b9ea03d12be0fd878e041a23493fc8153bbf0448c7d4432e",
+      "sourceAllowance": 1.695797574,
+      "sourceFactor": 1.695797574,
+      "v13": [
+        {
+          "seed": 17,
+          "outcome": "slain",
+          "ticks": 4958,
+          "remaining": 0.1730782641
+        },
+        {
+          "seed": 42,
+          "outcome": "slain",
+          "ticks": 4958,
+          "remaining": 0.1730782641
+        },
+        {
+          "seed": 73,
+          "outcome": "slain",
+          "ticks": 4958,
+          "remaining": 0.1730782641
+        },
+        {
+          "seed": 1403,
+          "outcome": "slain",
+          "ticks": 4958,
+          "remaining": 0.1730782641
+        }
+      ],
+      "q": [
+        {
+          "mode": "I",
+          "claimAdjust": 0.03870434207,
+          "rawSpread": 1.391091945,
+          "protectedSpread": 1.703433294,
+          "ceiling": 3.963249597,
+          "sourceHpFactor": 1,
+          "rawAtkRatio": 0.8203172162,
+          "rawEhpRatio": 1,
+          "protectedAtkRatio": 1.004502731,
+          "rawPaired": [
+            {
+              "seed": 17,
+              "outcome": "slain",
+              "ticks": 5067,
+              "remaining": 0.2979169775
+            },
+            {
+              "seed": 42,
+              "outcome": "slain",
+              "ticks": 5067,
+              "remaining": 0.2979169775
+            },
+            {
+              "seed": 73,
+              "outcome": "slain",
+              "ticks": 5067,
+              "remaining": 0.2979169775
+            },
+            {
+              "seed": 1403,
+              "outcome": "slain",
+              "ticks": 5067,
+              "remaining": 0.2979169775
+            }
+          ],
+          "protectedPaired": [
+            {
+              "seed": 17,
+              "outcome": "slain",
+              "ticks": 5513,
+              "remaining": 0.1166350854
+            },
+            {
+              "seed": 42,
+              "outcome": "slain",
+              "ticks": 5513,
+              "remaining": 0.1166350854
+            },
+            {
+              "seed": 73,
+              "outcome": "slain",
+              "ticks": 5513,
+              "remaining": 0.1166350854
+            },
+            {
+              "seed": 1403,
+              "outcome": "slain",
+              "ticks": 5513,
+              "remaining": 0.1166350854
+            }
+          ]
+        },
+        {
+          "mode": "II",
+          "claimAdjust": 0.03870434207,
+          "rawSpread": 1.190202888,
+          "protectedSpread": 1.699934253,
+          "ceiling": 3.963249597,
+          "sourceHpFactor": 1,
+          "rawAtkRatio": 0.7018543406,
+          "rawEhpRatio": 1,
+          "protectedAtkRatio": 1.002439371,
+          "rawPaired": [
+            {
+              "seed": 17,
+              "outcome": "slain",
+              "ticks": 5087,
+              "remaining": 0.5249108895
+            },
+            {
+              "seed": 42,
+              "outcome": "slain",
+              "ticks": 5087,
+              "remaining": 0.5249108895
+            },
+            {
+              "seed": 73,
+              "outcome": "slain",
+              "ticks": 5087,
+              "remaining": 0.5249108895
+            },
+            {
+              "seed": 1403,
+              "outcome": "slain",
+              "ticks": 5087,
+              "remaining": 0.5249108895
+            }
+          ],
+          "protectedPaired": [
+            {
+              "seed": 17,
+              "outcome": "slain",
+              "ticks": 5513,
+              "remaining": 0.1185728433
+            },
+            {
+              "seed": 42,
+              "outcome": "slain",
+              "ticks": 5513,
+              "remaining": 0.1185728433
+            },
+            {
+              "seed": 73,
+              "outcome": "slain",
+              "ticks": 5513,
+              "remaining": 0.1185728433
+            },
+            {
+              "seed": 1403,
+              "outcome": "slain",
+              "ticks": 5513,
+              "remaining": 0.1185728433
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f165-mid",
+      "stage": 165,
+      "actorPos": 4.265306122,
+      "sourceLevel": 75,
+      "sourceSpine": 75,
+      "originalFrontier": true,
+      "ledgerHash": "9f45621e85e6b7e7fbb3d7b8952a581de0120391d063e6277d6867af78d2868d",
+      "sourceAllowance": 1.237549148,
+      "sourceFactor": 1.237549148,
+      "v13": [
+        {
+          "seed": 17,
+          "outcome": "won",
+          "ticks": 2141,
+          "remaining": 0
+        },
+        {
+          "seed": 42,
+          "outcome": "won",
+          "ticks": 2141,
+          "remaining": 0
+        },
+        {
+          "seed": 73,
+          "outcome": "won",
+          "ticks": 2141,
+          "remaining": 0
+        },
+        {
+          "seed": 1403,
+          "outcome": "won",
+          "ticks": 2141,
+          "remaining": 0
+        }
+      ],
+      "q": [
+        {
+          "mode": "I",
+          "claimAdjust": 0,
+          "rawSpread": 1.237333204,
+          "protectedSpread": 1.237549148,
+          "ceiling": 4.198900968,
+          "sourceHpFactor": 0.9795432461,
+          "rawAtkRatio": 1.039281733,
+          "rawEhpRatio": 1,
+          "protectedAtkRatio": 1.039463113,
+          "rawPaired": [
+            {
+              "seed": 17,
+              "outcome": "won",
+              "ticks": 1845,
+              "remaining": 0
+            },
+            {
+              "seed": 42,
+              "outcome": "won",
+              "ticks": 1845,
+              "remaining": 0
+            },
+            {
+              "seed": 73,
+              "outcome": "won",
+              "ticks": 1845,
+              "remaining": 0
+            },
+            {
+              "seed": 1403,
+              "outcome": "won",
+              "ticks": 1845,
+              "remaining": 0
+            }
+          ],
+          "protectedPaired": [
+            {
+              "seed": 17,
+              "outcome": "won",
+              "ticks": 1845,
+              "remaining": 0
+            },
+            {
+              "seed": 42,
+              "outcome": "won",
+              "ticks": 1845,
+              "remaining": 0
+            },
+            {
+              "seed": 73,
+              "outcome": "won",
+              "ticks": 1845,
+              "remaining": 0
+            },
+            {
+              "seed": 1403,
+              "outcome": "won",
+              "ticks": 1845,
+              "remaining": 0
+            }
+          ]
+        },
+        {
+          "mode": "II",
+          "claimAdjust": 0,
+          "rawSpread": 1.10342976,
+          "protectedSpread": 1.237549148,
+          "ceiling": 4.198900968,
+          "sourceHpFactor": 0.9795432461,
+          "rawAtkRatio": 0.9268112987,
+          "rawEhpRatio": 1,
+          "protectedAtkRatio": 1.039463113,
+          "rawPaired": [
+            {
+              "seed": 17,
+              "outcome": "won",
+              "ticks": 2289,
+              "remaining": 0
+            },
+            {
+              "seed": 42,
+              "outcome": "won",
+              "ticks": 2289,
+              "remaining": 0
+            },
+            {
+              "seed": 73,
+              "outcome": "won",
+              "ticks": 2289,
+              "remaining": 0
+            },
+            {
+              "seed": 1403,
+              "outcome": "won",
+              "ticks": 2289,
+              "remaining": 0
+            }
+          ],
+          "protectedPaired": [
+            {
+              "seed": 17,
+              "outcome": "won",
+              "ticks": 1845,
+              "remaining": 0
+            },
+            {
+              "seed": 42,
+              "outcome": "won",
+              "ticks": 1845,
+              "remaining": 0
+            },
+            {
+              "seed": 73,
+              "outcome": "won",
+              "ticks": 1845,
+              "remaining": 0
+            },
+            {
+              "seed": 1403,
+              "outcome": "won",
+              "ticks": 1845,
+              "remaining": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "max-legacy-frontier",
+      "stage": 600,
+      "actorPos": 12.97959184,
+      "sourceLevel": 200,
+      "sourceSpine": 200,
+      "originalFrontier": true,
+      "ledgerHash": "1a167d3ce53bd886de1ae12fb75375e5aaac15e21e7a1663c08b5d2b7793d3a4",
+      "sourceAllowance": 5.488029144,
+      "sourceFactor": 5.488029144,
+      "v13": [
+        {
+          "seed": 17,
+          "outcome": "won",
+          "ticks": 600,
+          "remaining": 0
+        },
+        {
+          "seed": 42,
+          "outcome": "won",
+          "ticks": 600,
+          "remaining": 0
+        },
+        {
+          "seed": 73,
+          "outcome": "won",
+          "ticks": 600,
+          "remaining": 0
+        },
+        {
+          "seed": 1403,
+          "outcome": "won",
+          "ticks": 600,
+          "remaining": 0
+        }
+      ],
+      "q": [
+        {
+          "mode": "I",
+          "claimAdjust": 0,
+          "rawSpread": 3.058692013,
+          "protectedSpread": 5.488029144,
+          "ceiling": 5.8,
+          "sourceHpFactor": 1,
+          "rawAtkRatio": 0.5573388795,
+          "rawEhpRatio": 1,
+          "protectedAtkRatio": 1,
+          "rawPaired": [
+            {
+              "seed": 17,
+              "outcome": "won",
+              "ticks": 990,
+              "remaining": 0
+            },
+            {
+              "seed": 42,
+              "outcome": "won",
+              "ticks": 990,
+              "remaining": 0
+            },
+            {
+              "seed": 73,
+              "outcome": "won",
+              "ticks": 990,
+              "remaining": 0
+            },
+            {
+              "seed": 1403,
+              "outcome": "won",
+              "ticks": 990,
+              "remaining": 0
+            }
+          ],
+          "protectedPaired": [
+            {
+              "seed": 17,
+              "outcome": "won",
+              "ticks": 600,
+              "remaining": 0
+            },
+            {
+              "seed": 42,
+              "outcome": "won",
+              "ticks": 600,
+              "remaining": 0
+            },
+            {
+              "seed": 73,
+              "outcome": "won",
+              "ticks": 600,
+              "remaining": 0
+            },
+            {
+              "seed": 1403,
+              "outcome": "won",
+              "ticks": 600,
+              "remaining": 0
+            }
+          ]
+        },
+        {
+          "mode": "II",
+          "claimAdjust": 0,
+          "rawSpread": 2.152165699,
+          "protectedSpread": 5.488029144,
+          "ceiling": 5.8,
+          "sourceHpFactor": 1,
+          "rawAtkRatio": 0.3921563903,
+          "rawEhpRatio": 1,
+          "protectedAtkRatio": 1,
+          "rawPaired": [
+            {
+              "seed": 17,
+              "outcome": "won",
+              "ticks": 1248,
+              "remaining": 0
+            },
+            {
+              "seed": 42,
+              "outcome": "won",
+              "ticks": 1248,
+              "remaining": 0
+            },
+            {
+              "seed": 73,
+              "outcome": "won",
+              "ticks": 1248,
+              "remaining": 0
+            },
+            {
+              "seed": 1403,
+              "outcome": "won",
+              "ticks": 1248,
+              "remaining": 0
+            }
+          ],
+          "protectedPaired": [
+            {
+              "seed": 17,
+              "outcome": "won",
+              "ticks": 600,
+              "remaining": 0
+            },
+            {
+              "seed": 42,
+              "outcome": "won",
+              "ticks": 600,
+              "remaining": 0
+            },
+            {
+              "seed": 73,
+              "outcome": "won",
+              "ticks": 600,
+              "remaining": 0
+            },
+            {
+              "seed": 1403,
+              "outcome": "won",
+              "ticks": 600,
+              "remaining": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "all-max-legal-slots",
+      "stage": 600,
+      "actorPos": 12.97959184,
+      "sourceLevel": 200,
+      "sourceSpine": 200,
+      "originalFrontier": true,
+      "ledgerHash": "a5171d093a58fea76e3e6511c659332bfd14b566e41b64eb5679af12a37e4c66",
+      "sourceAllowance": 5.210414789,
+      "sourceFactor": 5.210414789,
+      "v13": [
+        {
+          "seed": 17,
+          "outcome": "won",
+          "ticks": 654,
+          "remaining": 0
+        },
+        {
+          "seed": 42,
+          "outcome": "won",
+          "ticks": 654,
+          "remaining": 0
+        },
+        {
+          "seed": 73,
+          "outcome": "won",
+          "ticks": 654,
+          "remaining": 0
+        },
+        {
+          "seed": 1403,
+          "outcome": "won",
+          "ticks": 654,
+          "remaining": 0
+        }
+      ],
+      "q": [
+        {
+          "mode": "I",
+          "claimAdjust": 0,
+          "rawSpread": 2.995924954,
+          "protectedSpread": 5.210414789,
+          "ceiling": 5.8,
+          "sourceHpFactor": 1,
+          "rawAtkRatio": 0.5749878033,
+          "rawEhpRatio": 1,
+          "protectedAtkRatio": 1,
+          "rawPaired": [
+            {
+              "seed": 17,
+              "outcome": "won",
+              "ticks": 1050,
+              "remaining": 0
+            },
+            {
+              "seed": 42,
+              "outcome": "won",
+              "ticks": 1050,
+              "remaining": 0
+            },
+            {
+              "seed": 73,
+              "outcome": "won",
+              "ticks": 1050,
+              "remaining": 0
+            },
+            {
+              "seed": 1403,
+              "outcome": "won",
+              "ticks": 1050,
+              "remaining": 0
+            }
+          ],
+          "protectedPaired": [
+            {
+              "seed": 17,
+              "outcome": "won",
+              "ticks": 654,
+              "remaining": 0
+            },
+            {
+              "seed": 42,
+              "outcome": "won",
+              "ticks": 654,
+              "remaining": 0
+            },
+            {
+              "seed": 73,
+              "outcome": "won",
+              "ticks": 654,
+              "remaining": 0
+            },
+            {
+              "seed": 1403,
+              "outcome": "won",
+              "ticks": 654,
+              "remaining": 0
+            }
+          ]
+        },
+        {
+          "mode": "II",
+          "claimAdjust": 0,
+          "rawSpread": 2.08979755,
+          "protectedSpread": 5.210414789,
+          "ceiling": 5.8,
+          "sourceHpFactor": 1,
+          "rawAtkRatio": 0.4010808419,
+          "rawEhpRatio": 1,
+          "protectedAtkRatio": 1,
+          "rawPaired": [
+            {
+              "seed": 17,
+              "outcome": "won",
+              "ticks": 1451,
+              "remaining": 0
+            },
+            {
+              "seed": 42,
+              "outcome": "won",
+              "ticks": 1451,
+              "remaining": 0
+            },
+            {
+              "seed": 73,
+              "outcome": "won",
+              "ticks": 1451,
+              "remaining": 0
+            },
+            {
+              "seed": 1403,
+              "outcome": "won",
+              "ticks": 1451,
+              "remaining": 0
+            }
+          ],
+          "protectedPaired": [
+            {
+              "seed": 17,
+              "outcome": "won",
+              "ticks": 654,
+              "remaining": 0
+            },
+            {
+              "seed": 42,
+              "outcome": "won",
+              "ticks": 654,
+              "remaining": 0
+            },
+            {
+              "seed": 73,
+              "outcome": "won",
+              "ticks": 654,
+              "remaining": 0
+            },
+            {
+              "seed": 1403,
+              "outcome": "won",
+              "ticks": 654,
+              "remaining": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "witnessed-old-king",
+      "stage": 600,
+      "actorPos": 12.97959184,
+      "sourceLevel": 200,
+      "sourceSpine": 200,
+      "originalFrontier": false,
+      "ledgerHash": "1a167d3ce53bd886de1ae12fb75375e5aaac15e21e7a1663c08b5d2b7793d3a4",
+      "sourceAllowance": 5.488029145,
+      "sourceFactor": 410.0396493,
+      "v13": [
+        {
+          "seed": 17,
+          "outcome": "won",
+          "ticks": 13,
+          "remaining": 0
+        },
+        {
+          "seed": 42,
+          "outcome": "won",
+          "ticks": 13,
+          "remaining": 0
+        },
+        {
+          "seed": 73,
+          "outcome": "won",
+          "ticks": 13,
+          "remaining": 0
+        },
+        {
+          "seed": 1403,
+          "outcome": "won",
+          "ticks": 13,
+          "remaining": 0
+        }
+      ],
+      "q": [
+        {
+          "mode": "I",
+          "claimAdjust": 0,
+          "rawSpread": 3.058692013,
+          "protectedSpread": 3.058692013,
+          "ceiling": 5.8,
+          "sourceHpFactor": 1,
+          "rawAtkRatio": 1,
+          "rawEhpRatio": 1,
+          "protectedAtkRatio": 1,
+          "rawPaired": [
+            {
+              "seed": 17,
+              "outcome": "won",
+              "ticks": 13,
+              "remaining": 0
+            },
+            {
+              "seed": 42,
+              "outcome": "won",
+              "ticks": 13,
+              "remaining": 0
+            },
+            {
+              "seed": 73,
+              "outcome": "won",
+              "ticks": 13,
+              "remaining": 0
+            },
+            {
+              "seed": 1403,
+              "outcome": "won",
+              "ticks": 13,
+              "remaining": 0
+            }
+          ],
+          "protectedPaired": [
+            {
+              "seed": 17,
+              "outcome": "won",
+              "ticks": 13,
+              "remaining": 0
+            },
+            {
+              "seed": 42,
+              "outcome": "won",
+              "ticks": 13,
+              "remaining": 0
+            },
+            {
+              "seed": 73,
+              "outcome": "won",
+              "ticks": 13,
+              "remaining": 0
+            },
+            {
+              "seed": 1403,
+              "outcome": "won",
+              "ticks": 13,
+              "remaining": 0
+            }
+          ]
+        },
+        {
+          "mode": "II",
+          "claimAdjust": 0,
+          "rawSpread": 2.152165699,
+          "protectedSpread": 2.152165699,
+          "ceiling": 5.8,
+          "sourceHpFactor": 1,
+          "rawAtkRatio": 1,
+          "rawEhpRatio": 1,
+          "protectedAtkRatio": 1,
+          "rawPaired": [
+            {
+              "seed": 17,
+              "outcome": "won",
+              "ticks": 13,
+              "remaining": 0
+            },
+            {
+              "seed": 42,
+              "outcome": "won",
+              "ticks": 13,
+              "remaining": 0
+            },
+            {
+              "seed": 73,
+              "outcome": "won",
+              "ticks": 13,
+              "remaining": 0
+            },
+            {
+              "seed": 1403,
+              "outcome": "won",
+              "ticks": 13,
+              "remaining": 0
+            }
+          ],
+          "protectedPaired": [
+            {
+              "seed": 17,
+              "outcome": "won",
+              "ticks": 13,
+              "remaining": 0
+            },
+            {
+              "seed": 42,
+              "outcome": "won",
+              "ticks": 13,
+              "remaining": 0
+            },
+            {
+              "seed": 73,
+              "outcome": "won",
+              "ticks": 13,
+              "remaining": 0
+            },
+            {
+              "seed": 1403,
+              "outcome": "won",
+              "ticks": 13,
+              "remaining": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lifeStress": {
+    "calibration": "d3-overspine",
+    "activeMinutes": {
+      "low": 5,
+      "regular": 15
+    },
+    "lifecycle": [
+      {
+        "seed": 17,
+        "profile": "low",
+        "mode": "V13",
+        "powerStress": 1,
+        "minute": {
+          "life": 1,
+          "stage": 4
+        },
+        "day30": {
+          "life": 3,
+          "stage": 124,
+          "stars": 3
+        },
+        "terminal": "horizon",
+        "lastStage": 124,
+        "turns": 2,
+        "stars": 3,
+        "netCrystals": 26,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 17,
+        "profile": "low",
+        "mode": "V15-I",
+        "powerStress": 0.8203172162,
+        "minute": {
+          "life": 1,
+          "stage": 3
+        },
+        "day30": {
+          "life": 2,
+          "stage": 334,
+          "stars": 2
+        },
+        "terminal": "horizon",
+        "lastStage": 334,
+        "turns": 1,
+        "stars": 2,
+        "netCrystals": 44,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 17,
+        "profile": "low",
+        "mode": "V15-II",
+        "powerStress": 0.7018543406,
+        "minute": {
+          "life": 1,
+          "stage": 3
+        },
+        "day30": {
+          "life": 2,
+          "stage": 278,
+          "stars": 2
+        },
+        "terminal": "horizon",
+        "lastStage": 278,
+        "turns": 1,
+        "stars": 2,
+        "netCrystals": 32,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 42,
+        "profile": "low",
+        "mode": "V13",
+        "powerStress": 1,
+        "minute": {
+          "life": 1,
+          "stage": 4
+        },
+        "day30": {
+          "life": 3,
+          "stage": 350,
+          "stars": 3
+        },
+        "terminal": "horizon-stones",
+        "lastStage": 350,
+        "turns": 2,
+        "stars": 3,
+        "netCrystals": 33,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 42,
+        "profile": "low",
+        "mode": "V15-I",
+        "powerStress": 0.8203172162,
+        "minute": {
+          "life": 1,
+          "stage": 3
+        },
+        "day30": {
+          "life": 2,
+          "stage": 340,
+          "stars": 2
+        },
+        "terminal": "horizon",
+        "lastStage": 340,
+        "turns": 1,
+        "stars": 2,
+        "netCrystals": 44,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 42,
+        "profile": "low",
+        "mode": "V15-II",
+        "powerStress": 0.7018543406,
+        "minute": {
+          "life": 1,
+          "stage": 3
+        },
+        "day30": null,
+        "terminal": "encounter-timeout",
+        "lastStage": 199,
+        "turns": 0,
+        "stars": 0,
+        "netCrystals": 20,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 73,
+        "profile": "low",
+        "mode": "V13",
+        "powerStress": 1,
+        "minute": {
+          "life": 1,
+          "stage": 4
+        },
+        "day30": {
+          "life": 3,
+          "stage": 364,
+          "stars": 3
+        },
+        "terminal": "horizon",
+        "lastStage": 364,
+        "turns": 2,
+        "stars": 3,
+        "netCrystals": 30,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 73,
+        "profile": "low",
+        "mode": "V15-I",
+        "powerStress": 0.8203172162,
+        "minute": {
+          "life": 1,
+          "stage": 3
+        },
+        "day30": {
+          "life": 2,
+          "stage": 333,
+          "stars": 2
+        },
+        "terminal": "horizon",
+        "lastStage": 333,
+        "turns": 1,
+        "stars": 2,
+        "netCrystals": 44,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 73,
+        "profile": "low",
+        "mode": "V15-II",
+        "powerStress": 0.7018543406,
+        "minute": {
+          "life": 1,
+          "stage": 3
+        },
+        "day30": null,
+        "terminal": "encounter-timeout",
+        "lastStage": 199,
+        "turns": 0,
+        "stars": 0,
+        "netCrystals": 22,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 1403,
+        "profile": "low",
+        "mode": "V13",
+        "powerStress": 1,
+        "minute": {
+          "life": 1,
+          "stage": 4
+        },
+        "day30": {
+          "life": 3,
+          "stage": 350,
+          "stars": 3
+        },
+        "terminal": "horizon-stones",
+        "lastStage": 350,
+        "turns": 2,
+        "stars": 3,
+        "netCrystals": 30,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 1403,
+        "profile": "low",
+        "mode": "V15-I",
+        "powerStress": 0.8203172162,
+        "minute": {
+          "life": 1,
+          "stage": 3
+        },
+        "day30": {
+          "life": 2,
+          "stage": 334,
+          "stars": 2
+        },
+        "terminal": "horizon",
+        "lastStage": 334,
+        "turns": 1,
+        "stars": 2,
+        "netCrystals": 44,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 1403,
+        "profile": "low",
+        "mode": "V15-II",
+        "powerStress": 0.7018543406,
+        "minute": {
+          "life": 1,
+          "stage": 3
+        },
+        "day30": null,
+        "terminal": "encounter-timeout",
+        "lastStage": 49,
+        "turns": 0,
+        "stars": 0,
+        "netCrystals": 0,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 17,
+        "profile": "regular",
+        "mode": "V13",
+        "powerStress": 1,
+        "minute": {
+          "life": 1,
+          "stage": 4
+        },
+        "day30": {
+          "life": 14,
+          "stage": 600,
+          "stars": 20
+        },
+        "terminal": "horizon-crystals",
+        "lastStage": 600,
+        "turns": 13,
+        "stars": 20,
+        "netCrystals": 2,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 17,
+        "profile": "regular",
+        "mode": "V15-I",
+        "powerStress": 0.8203172162,
+        "minute": {
+          "life": 1,
+          "stage": 4
+        },
+        "day30": {
+          "life": 13,
+          "stage": 600,
+          "stars": 17
+        },
+        "terminal": "horizon-crystals",
+        "lastStage": 600,
+        "turns": 12,
+        "stars": 17,
+        "netCrystals": 6,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 17,
+        "profile": "regular",
+        "mode": "V15-II",
+        "powerStress": 0.7018543406,
+        "minute": {
+          "life": 1,
+          "stage": 3
+        },
+        "day30": {
+          "life": 12,
+          "stage": 600,
+          "stars": 19
+        },
+        "terminal": "horizon-crystals",
+        "lastStage": 600,
+        "turns": 11,
+        "stars": 19,
+        "netCrystals": 2,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 42,
+        "profile": "regular",
+        "mode": "V13",
+        "powerStress": 1,
+        "minute": {
+          "life": 1,
+          "stage": 4
+        },
+        "day30": {
+          "life": 15,
+          "stage": 600,
+          "stars": 19
+        },
+        "terminal": "horizon-crystals",
+        "lastStage": 600,
+        "turns": 14,
+        "stars": 19,
+        "netCrystals": 6,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 42,
+        "profile": "regular",
+        "mode": "V15-I",
+        "powerStress": 0.8203172162,
+        "minute": {
+          "life": 1,
+          "stage": 4
+        },
+        "day30": {
+          "life": 14,
+          "stage": 600,
+          "stars": 20
+        },
+        "terminal": "horizon-crystals",
+        "lastStage": 600,
+        "turns": 13,
+        "stars": 20,
+        "netCrystals": 2,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 42,
+        "profile": "regular",
+        "mode": "V15-II",
+        "powerStress": 0.7018543406,
+        "minute": {
+          "life": 1,
+          "stage": 3
+        },
+        "day30": {
+          "life": 13,
+          "stage": 600,
+          "stars": 20
+        },
+        "terminal": "horizon-crystals",
+        "lastStage": 600,
+        "turns": 12,
+        "stars": 20,
+        "netCrystals": 0,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 73,
+        "profile": "regular",
+        "mode": "V13",
+        "powerStress": 1,
+        "minute": {
+          "life": 1,
+          "stage": 4
+        },
+        "day30": {
+          "life": 15,
+          "stage": 600,
+          "stars": 19
+        },
+        "terminal": "horizon-crystals",
+        "lastStage": 600,
+        "turns": 14,
+        "stars": 19,
+        "netCrystals": 0,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 73,
+        "profile": "regular",
+        "mode": "V15-I",
+        "powerStress": 0.8203172162,
+        "minute": {
+          "life": 1,
+          "stage": 4
+        },
+        "day30": {
+          "life": 14,
+          "stage": 600,
+          "stars": 19
+        },
+        "terminal": "horizon-crystals",
+        "lastStage": 600,
+        "turns": 13,
+        "stars": 19,
+        "netCrystals": 2,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 73,
+        "profile": "regular",
+        "mode": "V15-II",
+        "powerStress": 0.7018543406,
+        "minute": {
+          "life": 1,
+          "stage": 3
+        },
+        "day30": {
+          "life": 13,
+          "stage": 600,
+          "stars": 18
+        },
+        "terminal": "horizon-crystals",
+        "lastStage": 600,
+        "turns": 12,
+        "stars": 18,
+        "netCrystals": 0,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 1403,
+        "profile": "regular",
+        "mode": "V13",
+        "powerStress": 1,
+        "minute": {
+          "life": 1,
+          "stage": 4
+        },
+        "day30": {
+          "life": 15,
+          "stage": 600,
+          "stars": 19
+        },
+        "terminal": "horizon-crystals",
+        "lastStage": 600,
+        "turns": 14,
+        "stars": 19,
+        "netCrystals": 6,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 1403,
+        "profile": "regular",
+        "mode": "V15-I",
+        "powerStress": 0.8203172162,
+        "minute": {
+          "life": 1,
+          "stage": 4
+        },
+        "day30": {
+          "life": 14,
+          "stage": 600,
+          "stars": 19
+        },
+        "terminal": "horizon-crystals",
+        "lastStage": 600,
+        "turns": 13,
+        "stars": 19,
+        "netCrystals": 0,
+        "accountingDifference": 0
+      },
+      {
+        "seed": 1403,
+        "profile": "regular",
+        "mode": "V15-II",
+        "powerStress": 0.7018543406,
+        "minute": {
+          "life": 1,
+          "stage": 3
+        },
+        "day30": {
+          "life": 13,
+          "stage": 600,
+          "stars": 20
+        },
+        "terminal": "horizon-crystals",
+        "lastStage": 600,
+        "turns": 12,
+        "stars": 20,
+        "netCrystals": 6,
+        "accountingDifference": 0
+      }
+    ],
+    "noPower": {
+      "reason": "encounter-timeout",
+      "day": 0,
+      "stage": 0,
+      "fullNineDay": null,
+      "fullStarsDay": null,
+      "ascendedDay": null,
+      "abyssStage": 0,
+      "rank0Stop": null,
+      "completedTurns": 0,
+      "owned": 0,
+      "stars": 0
+    },
+    "noRaid": {
+      "reason": "horizon-crystals",
+      "day": 89.0009,
+      "stage": 200,
+      "fullNineDay": null,
+      "fullStarsDay": null,
+      "ascendedDay": null,
+      "abyssStage": 0,
+      "rank0Stop": null,
+      "completedTurns": 0,
+      "owned": 0,
+      "stars": 0
+    },
+    "skips": [
+      {
+        "stage": 45,
+        "v13": [
+          46,
+          47,
+          48,
+          49
+        ],
+        "v15": [
+          46,
+          47
+        ]
+      },
+      {
+        "stage": 49,
+        "v13": [],
+        "v15": []
+      },
+      {
+        "stage": 50,
+        "v13": [
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60
+        ],
+        "v15": []
+      },
+      {
+        "stage": 51,
+        "v13": [
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61
+        ],
+        "v15": [
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58
+        ]
+      },
+      {
+        "stage": 199,
+        "v13": [],
+        "v15": []
+      },
+      {
+        "stage": 200,
+        "v13": [],
+        "v15": []
+      },
+      {
+        "stage": 201,
+        "v13": [],
+        "v15": []
+      }
+    ]
+  },
+  "concentration": {
+    "alternatives": [
+      {
+        "id": "ten_thousand_swords_box",
+        "old200Minutes": 9.6133,
+        "front201Seconds": 6.864,
+        "stonesSec": 45.945,
+        "extraTickets": 0,
+        "raidMechanic": 1,
+        "sealRelief": 0,
+        "weaponCapacity": 0
+      },
+      {
+        "id": "spring_autumn_mirror",
+        "old200Minutes": 3.0533,
+        "front201Seconds": 6.864,
+        "stonesSec": 147.024,
+        "extraTickets": 0,
+        "raidMechanic": 1,
+        "sealRelief": 0,
+        "weaponCapacity": 0
+      },
+      {
+        "id": "star_myriad_seal",
+        "old200Minutes": 14.4227,
+        "front201Seconds": 5.6976,
+        "stonesSec": 45.945,
+        "extraTickets": 0,
+        "raidMechanic": 1,
+        "sealRelief": 0,
+        "weaponCapacity": 0
+      },
+      {
+        "id": "heaven_palm_bottle",
+        "old200Minutes": 17.6793,
+        "front201Seconds": 6.864,
+        "stonesSec": 45.945,
+        "extraTickets": 0,
+        "raidMechanic": 1,
+        "sealRelief": 0,
+        "weaponCapacity": 0
+      },
+      {
+        "id": "demon_blood_gourd",
+        "old200Minutes": 17.6793,
+        "front201Seconds": 6.864,
+        "stonesSec": 45.945,
+        "extraTickets": 0,
+        "raidMechanic": 1,
+        "sealRelief": 0,
+        "weaponCapacity": 0
+      },
+      {
+        "id": "kunlun_forge_anvil",
+        "old200Minutes": 17.6793,
+        "front201Seconds": 6.864,
+        "stonesSec": 45.945,
+        "extraTickets": 0,
+        "raidMechanic": 1,
+        "sealRelief": 0,
+        "weaponCapacity": 50
+      },
+      {
+        "id": "primordial_dao_stele",
+        "old200Minutes": 17.6793,
+        "front201Seconds": 6.864,
+        "stonesSec": 45.945,
+        "extraTickets": 0,
+        "raidMechanic": 1,
+        "sealRelief": 0,
+        "weaponCapacity": 0
+      },
+      {
+        "id": "world_bell",
+        "old200Minutes": 17.6793,
+        "front201Seconds": 6.864,
+        "stonesSec": 45.945,
+        "extraTickets": 1,
+        "raidMechanic": 3.2,
+        "sealRelief": 0,
+        "weaponCapacity": 0
+      },
+      {
+        "id": "eternal_chronicle",
+        "old200Minutes": 17.6793,
+        "front201Seconds": 6.864,
+        "stonesSec": 45.945,
+        "extraTickets": 0,
+        "raidMechanic": 1,
+        "sealRelief": 0.5,
+        "weaponCapacity": 0
+      }
+    ],
+    "frontiers": {
+      "oldTime": [
+        "spring_autumn_mirror"
+      ],
+      "frontTime": [
+        "star_myriad_seal"
+      ],
+      "stones": [
+        "spring_autumn_mirror"
+      ],
+      "tickets": [
+        "world_bell"
+      ],
+      "cap": [
+        "kunlun_forge_anvil"
+      ]
+    },
+    "acrossAxes": []
+  },
+  "otherTradeoffs": {
+    "lateEssence": {
+      "old": 0.05357142857142857,
+      "monotone": 0.1875,
+      "surplus": 0.13392857142857142
+    },
+    "maxRawWeaponGrowth": 60.61748741
+  }
+}

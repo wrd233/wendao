@@ -1,0 +1,47 @@
+{
+  "browser": "158.0.8127.0",
+  "reports": [
+    {
+      "viewport": "1280x800",
+      "fileUrl": true,
+      "offline": true,
+      "externalRequests": 0,
+      "unhandledErrors": 0,
+      "checks": [
+        "800 stage scope",
+        "paired curve parameters",
+        "4-15 hardwall",
+        "V13/candidate I/II",
+        "half scale",
+        "heat row",
+        "weapon smoothShare",
+        "trusted keyboard + fixed anchor",
+        "profile + mirror row",
+        "actual terminal",
+        "reset",
+        "no horizontal page overflow"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "fileUrl": true,
+      "offline": true,
+      "externalRequests": 0,
+      "unhandledErrors": 0,
+      "checks": [
+        "800 stage scope",
+        "paired curve parameters",
+        "4-15 hardwall",
+        "V13/candidate I/II",
+        "half scale",
+        "heat row",
+        "weapon smoothShare",
+        "trusted keyboard + fixed anchor",
+        "profile + mirror row",
+        "actual terminal",
+        "reset",
+        "no horizontal page overflow"
+      ]
+    }
+  ]
+}

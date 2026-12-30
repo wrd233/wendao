@@ -1,0 +1,163 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> wendao-changsheng@0.1.0 test
+> vitest run --maxWorkers=1
+
+
+ RUN  v5.1.2 <checkout>
+
+stdout | src/engine/balanceAudit.test.ts > V2.5 数值体检 > 废丹毒爆 从段首托管，稳健攻破第 30 层妖王
+废丹毒爆 · 第 30 层托管 [
+  [
+    45.8,
+    46.266666666666666,
+    2.7333333333333334,
+    3.1333333333333333,
+    6693,
+    30,
+    false
+  ],
+  [
+    44.733333333333334,
+    44.96666666666667,
+    2.8666666666666667,
+    2.433333333333333,
+    3413,
+    30,
+    false
+  ],
+  [ 46.333333333333336, 45.9, 3.3, 2.8, 3346, 30, false ]
+] 向上挑战 84
+
+stdout | src/engine/balanceAudit.test.ts > V3 终局数值体检 > 飞升前后八小时都有纳气、温养和扫荡收益，深一域还能提升闭关结算
+八小时 · 炼虚 / 太初 115 层 / 太初 145 层 [
+  { qi: 664138182, stones: 99997, essence: 132 },
+  { qi: 3141178424, stones: 1034735, essence: 358 },
+  { qi: 3141178424, stones: 2065894, essence: 386 }
+]
+
+stdout | src/engine/balanceAudit.test.ts > 10e 实战防崩坏 > 同域 A < B < C < D，五兵形与护道，境界 3
+DPS 3 御剑 [ 1, 1.4589, 1.777, 2.0636 ] EHP 1.1231428034167596
+
+stdout | src/engine/balanceAudit.test.ts > 10e 实战防崩坏 > 同域 A < B < C < D，五兵形与护道，境界 10
+DPS 10 御剑 [ 1, 1.6833, 4.1728, 4.8365 ] EHP 2.0330355231954904
+
+stdout | src/engine/balanceAudit.test.ts > 10e 实战防崩坏 > 战意短窗 <70% 六击天劫 · thunder
+战意 六击天劫 0.272550459895492 0.032811008389954655
+
+stdout | src/engine/balanceAudit.test.ts > 10e 实战防崩坏 > 战意短窗 <70% 叠毒毒爆 · gu
+战意 叠毒毒爆 0.25315725233520303 0.05863376332012238
+
+stdout | src/engine/balanceAudit.test.ts > 10e 实战防崩坏 > 战意短窗 <70% 大招核爆 · star
+战意 大招核爆 0.20954221232806036 0.0038642622349396305
+
+stdout | src/engine/balanceAudit.test.ts > V11 讨伐与前沿 > 赤炉冥渊主 两种战法
+RAID 1 7 0.8476391748425398 [{"damage":4277594.143946044,"bars":10,"kills":130,"breaks":5,"volleys":0,"interrupts":0,"blasts":0,"grazes":0},{"damage":5046480.001046039,"bars":11,"kills":130,"breaks":5,"volleys":0,"interrupts":0,"blasts":0,"grazes":0}]
+RAID 1 13 0.8040634515083499 [{"damage":4127198.997746043,"bars":9,"kills":137,"breaks":5,"volleys":0,"interrupts":0,"blasts":0,"grazes":0},{"damage":5132926.997246042,"bars":11,"kills":137,"breaks":5,"volleys":0,"interrupts":0,"blasts":0,"grazes":0}]
+RAID 1 19 0.8293762481810791 [{"damage":4230826.849346042,"bars":10,"kills":134,"breaks":5,"volleys":0,"interrupts":0,"blasts":0,"grazes":0},{"damage":5101215.35144604,"bars":11,"kills":134,"breaks":5,"volleys":0,"interrupts":0,"blasts":0,"grazes":0}]
+
+stdout | src/engine/balanceAudit.test.ts > V11 讨伐与前沿 > 太古噬界鲲 两种战法
+RAID 4 7 0.8397383383648339 [{"damage":3944065493017712,"bars":10,"kills":135,"breaks":0,"volleys":0,"interrupts":0,"blasts":9,"grazes":20},{"damage":4696779118954752,"bars":11,"kills":135,"breaks":0,"volleys":0,"interrupts":0,"blasts":10,"grazes":30}]
+RAID 4 13 0.8640649750541375 [{"damage":4035583629115984,"bars":10,"kills":135,"breaks":0,"volleys":0,"interrupts":0,"blasts":9,"grazes":25},{"damage":4670463154536656,"bars":11,"kills":135,"breaks":0,"volleys":0,"interrupts":0,"blasts":10,"grazes":31}]
+RAID 4 19 0.8556035213692528 [{"damage":3983600423339592,"bars":10,"kills":135,"breaks":0,"volleys":0,"interrupts":0,"blasts":9,"grazes":22},{"damage":4655895311141888,"bars":11,"kills":135,"breaks":0,"volleys":0,"interrupts":0,"blasts":10,"grazes":31}]
+
+stdout | src/engine/balanceAudit.test.ts > V11 讨伐与前沿 > 混沌原初魔神 两种战法
+RAID 5 7 0.8290930218427863 [{"damage":56847678950084150,"bars":25,"kills":189,"breaks":0,"volleys":0,"interrupts":3,"blasts":8,"grazes":18},{"damage":68566104710098110,"bars":26,"kills":189,"breaks":0,"volleys":0,"interrupts":3,"blasts":7,"grazes":7}]
+RAID 5 13 0.8681265724541791 [{"damage":57357938853272480,"bars":25,"kills":189,"breaks":0,"volleys":0,"interrupts":3,"blasts":8,"grazes":17},{"damage":66070940198412030,"bars":26,"kills":189,"breaks":0,"volleys":0,"interrupts":3,"blasts":7,"grazes":8}]
+RAID 5 19 0.8088251626771257 [{"damage":57088866093638370,"bars":25,"kills":189,"breaks":0,"volleys":0,"interrupts":3,"blasts":8,"grazes":17},{"damage":70582455551556110,"bars":27,"kills":189,"breaks":0,"volleys":0,"interrupts":3,"blasts":7,"grazes":7}]
+
+stdout | src/engine/balanceAudit.test.ts > V11 讨伐与前沿 > 九幽万骨皇 同装备只打王与割草对照
+CLEAVE 2 [{"dps":45188815.92515397,"kills":0,"duration":27.225,"triggers":0},{"dps":127046181.39073202,"kills":894,"duration":75,"triggers":5}]
+
+stdout | src/engine/balanceAudit.test.ts > V11 讨伐与前沿 > 200 关实战计时
+OLD 50 [ 247.31666666666672, 76.73333333333335 ] 0.3102634948446661
+OLD 100 [ 567.5916666666666, 173.36666666666662 ] 0.3054425863663725
+OLD 150 [ 804.1833333333332, 246.14166666666637 ] 0.3060765579987976
+OLD 200 [ 1120.3333333333333, 341.6666666666665 ] 0.3049687592978279
+
+stdout | src/engine/balanceAudit.test.ts > V11 讨伐与前沿 > 大乘新前沿 582 · 五兵形同域实战
+CAP 582 sword [ 1, 1.7036322600013776, 4.247522205931972, 5.375951249702429 ]
+CAP 582 blade [ 1, 1.6629962449343751, 4.162643564853327, 5.369959995049683 ]
+CAP 582 thunder [ 1, 1.5971586695183722, 4.226810563315351, 5.3762157571688025 ]
+CAP 582 gu [ 1, 1.7508782664598572, 4.246838692919909, 5.374419636981803 ]
+CAP 582 star [ 1, 1.7624938479431165, 4.26440441782928, 5.376605418723832 ]
+
+stdout | src/engine/balanceAudit.test.ts > V11 讨伐与前沿 > 大乘新前沿 585 · 五兵形同域实战
+CAP 585 sword [ 1, 1.703632234508414, 4.247522153825462, 5.3759512656189425 ]
+CAP 585 blade [ 1, 1.6629962221468397, 4.16264350949696, 5.369960008295381 ]
+CAP 585 thunder [ 1, 1.597158653509998, 4.226810504323775, 5.376215771126065 ]
+CAP 585 gu [ 1, 1.7508782391041, 4.246838625503101, 5.374419642411812 ]
+CAP 585 star [ 1, 1.7624938308286264, 4.2644043652454044, 5.376605434901741 ]
+
+stdout | src/engine/balanceAudit.test.ts > V11 讨伐与前沿 > 大乘新前沿 595 · 五兵形同域实战
+CAP 595 sword [ 1, 1.7036336214972483, 4.2475279608480685, 5.375959489753595 ]
+CAP 595 blade [ 1, 1.6629978955121034, 4.162652735305818, 5.369973795503061 ]
+CAP 595 thunder [ 1, 1.5971595370732414, 4.2268171248708, 5.3762255631783225 ]
+CAP 595 gu [ 1, 1.7508791869374492, 4.246845597295337, 5.374429167444063 ]
+CAP 595 star [ 1, 1.7624939810820224, 4.264408359424008, 5.376610764948621 ]
+
+stdout | src/engine/balanceAudit.test.ts > V11 讨伐与前沿 > 大乘新前沿 600 · 五兵形同域实战
+CAP 600 sword [ 1, 1.703632349550952, 4.247523945282675, 5.375954197745732 ]
+CAP 600 blade [ 1, 1.662996455003761, 4.16264542691036, 5.369963573736782 ]
+CAP 600 thunder [ 1, 1.5971590540030707, 4.226812402158341, 5.3762193443271435 ]
+CAP 600 gu [ 1, 1.7508788926460768, 4.246840973148489, 5.374423565302004 ]
+CAP 600 star [ 1, 1.7624939904934827, 4.264405570991227, 5.376607821088806 ]
+
+ ❯ src/engine/balanceAudit.test.ts (91 tests | 24 failed) 1049009ms
+   ❯ V2.5 数值体检 (12)
+     × 废丹毒爆 从段首托管，稳健攻破第 30 层妖王 30756ms
+   ❯ V3 终局数值体检 (5)
+     × 飞升前后八小时都有纳气、温养和扫荡收益，深一域还能提升闭关结算 7435ms
+   ❯ 10e 实战防崩坏 (39)
+     × 同域 A < B < C < D，五兵形与护道，境界 3 63077ms
+     × 同域 A < B < C < D，五兵形与护道，境界 10 30424ms
+     × 留出关位的阵型、头目和重甲硬墙，境界 1 59554ms
+     × 留出关位的阵型、头目和重甲硬墙，境界 3 50502ms
+     × 留出关位的阵型、头目和重甲硬墙，境界 4 34710ms
+     × 留出关位的阵型、头目和重甲硬墙，境界 5 25263ms
+     × 留出关位的阵型、头目和重甲硬墙，境界 7 7220ms
+     × 留出关位的阵型、头目和重甲硬墙，境界 8 8228ms
+     × 留出关位的阵型、头目和重甲硬墙，境界 9 16592ms
+     × 留出关位的阵型、头目和重甲硬墙，境界 10 18150ms
+     × 战意短窗 <70% 六击天劫 · thunder 8051ms
+     × 战意短窗 <70% 叠毒毒爆 · gu 10789ms
+     × 战意短窗 <70% 大招核爆 · star 10801ms
+   ❯ V11 讨伐与前沿 (19)
+     × 赤炉冥渊主 两种战法 11097ms
+     × 太古噬界鲲 两种战法 5083ms
+     × 混沌原初魔神 两种战法 6196ms
+     × 九幽万骨皇 同装备只打王与割草对照 20084ms
+     × 200 关实战计时 332886ms
+     × 大乘新前沿 582 · 五兵形同域实战 52699ms
+     × 大乘新前沿 585 · 五兵形同域实战 18655ms
+     × 大乘新前沿 595 · 五兵形同域实战 19675ms
+     × 大乘新前沿 600 · 五兵形同域实战 9324ms
+ ❯ src/engine/sectRtsEngine.test.ts (39 tests | 1 failed) 22440ms
+   × 五宗主场真实走出快攻、转塔、合围、蚀脉与援兵，同时高阶 AI 会自建圣筑 5146ms
+stdout | src/engine/domainBudget.test.ts > 微观关谱 > 无小游戏的主线连闯，关间时间单调
+连闯 1 9.7 182.56729064039408 win
+连闯 2 7.483333333333333 182.56729064039408 win
+连闯 3 6.825 182.56729064039408 win
+连闯 4 9.3 182.56729064039408 win
+连闯 5 10.233333333333333 105.6204 win
+连闯 6 9.7 141.4036 win
+连闯 7 9.641666666666667 163.3117 win
+连闯 8 7.908333333333333 179.062 win
+连闯 9 12.3 182.56729064039408 win
+连闯 10 14.116666666666667 148.3148 win
+连闯 11 11.2 182.56729064039408 win
+连闯 12 8.625 182.56729064039408 win
+连闯 13 10.008333333333333 182.56729064039408 win
+连闯 14 6.525 182.56729064039408 win
+连闯 15 31.608333333333334 0 lose
+域墙中期 won 25.725
+
+ ❯ src/engine/domainBudget.test.ts (27 tests | 1 failed) 12804ms
+   ❯ 微观关谱 (7)
+     × 无小游戏的主线连闯，关间时间单调 6809ms
+ ❯ src/engine/battleRewards/encounter23.test.ts (12 tests | 1 failed) 12494ms
+   ❯ receipt-capable arena, separate from the old fullReward client (12)
+     × only emits a new head with independent immediate uses; never rolls and discards options 6855ms
+ ❯ src/engine/natalCraft/combat/combat.test.ts (18 tests | 1 failed) 12345ms
+   ❯ 有证材料、相容边界和不可递归的塑形 (14)
+     × 低功耗不改判定或逻辑轨迹；单层含四潮，极值下物理队列有界 9426ms
