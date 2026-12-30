@@ -1,5 +1,7 @@
 import { OLD_DOMAIN_BOSS_AWE_MULT, domainBudgetFor, grandDomShape, grandStageHpBudget, grandStageThreatMult,
   toGrandStageRef, type GrandStageRef } from '../data/grandTowerContract'
+import { GRAND_DOMAINS, GRAND_MINOR_FORCE as subStage, grandDomainIndex } from '../data/grandTower'
+import { STAGES_PER_DOMAIN } from '../data/grandTowerContract'
 import { grandEcologyFor } from '../data/towerEcology'
 import type { GameState } from '../types/game'
 import type { DerivedStats } from '../types/modifiers'
@@ -14,14 +16,25 @@ import { createArena, stepArena, ARENA_HZ } from './towerInk'
 import { daoAspectIncomingMult } from './towerInk/daoAspect'
 import { guardianDamageMitigation } from './towerInk/guardians'
 
-const subStage = [1, 1.38, 1.90, 2.62]
-const levels = [0, 20, 40, 60, 80, 100, 116, 132, 148, 164, 180, 190, 200]
-const realms = [1, 2, 3, 4, 4, 5, 5, 6, 7, 8, 9, 10, 11]
+const levels = [0, ...GRAND_DOMAINS.map(d => d.endLevel)]
+const realms = [...GRAND_DOMAINS.map(d => d.realmIndex), 11]
 
 export function combatDomain(s: GameState) {
-  const r = s.realmIndex
-  if (r >= 11) return 13 + s.immortalRank
-  return Math.max(1, realms.indexOf(r) + 1 + (r === 4 || r === 5 ? s.domainSegment ?? 0 : 0))
+  return s.realmIndex >= 11 ? GRAND_DOMAINS.length + 1 + s.immortalRank : grandDomainIndex(s) + 1
+}
+
+/** Read only the physical main. A migration guarantee is not a purchased level or a donor. */
+export function mainCredit(s: GameState, domain = combatDomain(s)) {
+  const main = wornOriginals23(s).find(o => o.id === s.relicLifetime?.slots.weapon)
+  const mainLevel = main?.enhance ?? 0
+  const index = Math.min(domain, GRAND_DOMAINS.length)
+  const proved = Math.min(index, Math.max(0, Math.floor((s.legacyMigrationFloorCap ?? 0) / STAGES_PER_DOMAIN)))
+  const fullCreditLevel = Math.min(mainLevel, levels[index])
+  const level = Math.max(fullCreditLevel, levels[proved])
+  const starCap = Math.min(5, domain, 1 + Math.floor(level / 20))
+  const stars = Math.min(Math.max(main?.stars ?? 1, proved), starCap)
+  const migration = level > fullCreditLevel || stars > (main?.stars ?? 1)
+  return { main, mainLevel, level, stars, fullCreditLevel, excessLevel: mainLevel - fullCreditLevel, migration }
 }
 
 export function domainBudget(domain: number, primaryOnly: number, pool: number, deltaEhp: number) {
@@ -192,12 +205,7 @@ export function freezeDomainBudget(s: GameState, stats: DerivedStats, setup: Ink
   const domain = combatDomain(s)
   const { player } = setup
   const core = coreMeridians(s.unlockedMeridians)
-  const main = wornOriginals23(s).find(o => o.id === s.relicLifetime?.slots.weapon)
-  // An old clearance proves the prior domain's exit equipment only. Never
-  // manufacture inventory or let later wins move this once-only migration mark.
-  const proved = Math.min(12, domain, Math.max(0, Math.floor((s.legacyMigrationFloorCap ?? 0) / 50)))
-  const level = Math.min(Math.max(main?.enhance ?? 0, levels[proved]), levels[Math.min(domain, 12)])
-  const stars = Math.min(Math.max(main?.stars ?? 1, Math.min(5, proved)), domain, 1 + Math.floor(level / 20))
+  const { level, stars } = mainCredit(s, domain)
   const k = s.minorSubStage ?? (s.realmSubStage === 2 ? 3 : s.realmSubStage)
   const baseDps = spine(domain, k, level, stars, core.dps)
   const baseEhp = 150 + 33 * s.realmIndex
