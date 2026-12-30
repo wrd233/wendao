@@ -85,7 +85,7 @@ export function ArmoryDomainHub({
             type="button"
             role="tab"
             aria-selected={section === 'stars'}
-            data-armory-section="stars"
+            data-tutorial="stars" data-armory-section="stars"
             className={`fd-subtab-btn${section === 'stars' ? ' is-active' : ''}${!starDisc.unlocked ? ' is-locked' : ''}`}
             onClick={() => {
               if (!starDisc.unlocked) {

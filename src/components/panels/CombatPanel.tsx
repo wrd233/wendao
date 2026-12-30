@@ -1,3 +1,4 @@
+import type { TutorialId } from '../../data/strongTutorials';
 import { useVisitedAssets } from '../layout/useVisitedAssets';
 import {journey} from '../journeySession';
 import { swordForms } from '../../engine/swordDeck/equipment';
@@ -42,10 +43,13 @@ interface Props {
   suspended: boolean;
   challenge: boolean | number;
   onChallengeStart: () => void;
+  tutorial?: TutorialId | null;
+  onTutorialReport?: (open: boolean) => void;
+  onTutorialDefeat?: (floor: number) => void;
   onBattleFullscreenChange?: (fullscreen: boolean) => void;
 }
 
-export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onChallengeStart, onBattleFullscreenChange }: Props) {
+export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onChallengeStart, onBattleFullscreenChange, tutorial, onTutorialReport, onTutorialDefeat }: Props) {
   useVisitedAssets();
   const { sheet, guide, openSheet, closeSheet, dismissGuide, navigateTo, returnToHub } = useSceneUi();
   useEffect(()=>{ journey.beginNavigation()('combat',guide?'guide':'chosen'); },[]);
@@ -75,6 +79,11 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
   } | null>(null);
   const [chainReport, setChainReport] = useState<GrandChainReportData | null>(null);
   const [boxModalOpen, setBoxModalOpen] = useState(false);
+  const teaching = !!grandChain && !chainReport && !!tutorial && tutorial !== 'core_tower_cultivation';
+  useLayoutEffect(() => {
+    onTutorialReport?.(!!chainReport);
+    return () => onTutorialReport?.(false);
+  }, [chainReport, onTutorialReport]);
   const [activeMilestone, setActiveMilestone] = useState<GrandMilestoneBeatDef | null>(null);
   const weaponStars = useGameStore(s => {
     const bag = s.relicLifetime ? readLifetime(s) : null;
@@ -196,10 +205,10 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
   useLayoutEffect(() => {
     // 弹出 1-15 神兵二选一、天机择宝或 600 关节点解封弹窗时，InkDuel 已被 suspended 暂停；
     // 必须同步释放战斗事务锁，否则 chronicleAction 会拒绝提交导致二选一/领礼卡死！
-    const modalPaused = sheet === 'shell:curated' || activeMilestone?.mode === 'modal';
+    const modalPaused = teaching || sheet === 'shell:curated' || activeMilestone?.mode === 'modal';
     const active = Boolean(grandChain && !chainReport && !modalPaused);
     setBattleActive(grandBattleToken, active);
-  }, [grandChain, chainReport, sheet, activeMilestone, grandBattleToken]);
+  }, [grandChain, chainReport, sheet, teaching, activeMilestone, grandBattleToken]);
 
   useLayoutEffect(() => () => {
     run.leave();
@@ -261,7 +270,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
       <Suspense fallback={loading}>
         {grandChain && <InkDuel
           setup={grandChain.setup}
-          suspended={suspended || activeMilestone?.mode === 'modal'}
+          suspended={suspended || teaching || activeMilestone?.mode === 'modal'}
           stopped={!!chainReport}
           visualRank={weaponStars}
           shakeEnabled={shakeEnabled}
@@ -286,7 +295,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
               if (liveAfter.pendingCuratedPick) {
                 setBattleActive(grandBattleToken, false);
               } else {
-                const beat = pickGrandMilestoneBeatForClear(liveAfter, stage, res.skippedStages);
+                const beat = onTutorialReport ? null : pickGrandMilestoneBeatForClear(liveAfter, stage, res.skippedStages);
                 if (beat) {
                   if (beat.mode === 'modal') setBattleActive(grandBattleToken, false);
                   setActiveMilestone(beat);
@@ -306,7 +315,8 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
               setSelected(res.nextSetup ? res.nextSetup.floor : topCleared);
               return res.nextSetup ?? null;
             },
-            onChainEnd: (reason) => {
+            onChainEnd: (reason, battle) => {
+              if (reason === 'defeat') onTutorialDefeat?.(battle.setup.floor);
               const out = useGameStore.getState().finishGrandChain(reason);
               setBattleActive(grandBattleToken, false);
               const afterState = useGameStore.getState();
@@ -338,6 +348,13 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
           onLeave={() => lobby(null)}
           onFinish={() => {}}
         >
+          {teaching && !sheet && (tutorial === 'gear_form_compare'
+            ? <button className="tut-action" data-tutorial="compare" onClick={() => openSheet('shell:curated')}>比较两件神兵</button>
+            : <button className="tut-action" data-tutorial="take-break" onClick={() => {
+                lobby(null);
+                if (tutorial === 'gear_enhance_main' || tutorial === 'star_call_altar') navigateTo('gear');
+                else if (tutorial !== 'world_boss_1') returnToHub();
+              }}>收下战果 · 前往整备</button>)}
           {activeMilestone && (!chainReport || activeMilestone.stage === 50) && (
             <GrandMilestoneBanner
               beat={activeMilestone}

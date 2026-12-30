@@ -1,3 +1,4 @@
+import { DISCLOSURE_REGISTRY } from '../data/fiveDomainsContract';
 import { STORY_CHAPTERS, STORY_CHAPTER_MAP, type HeartChoice, type StoryChapterId } from '../data/mainQuest';
 import {
   MAIN_STORY_SCRIPTS,
@@ -77,6 +78,18 @@ export function emptyStoryJournal(): StoryJournalState {
   return { seenActs: [], sageChoices: {} };
 }
 
+// Save-only allowlist. Tutorial receipts must never become playable story beats.
+const tutorialBeats = new Set([
+  'tut_ready', 'tut_pick:relic_silk_sword', 'tut_pick:relic_iron_cleaver',
+  'tut_done:pressure', 'tut_done:defeat', 'tut_done:overflow',
+  ...DISCLOSURE_REGISTRY.flatMap(({ id, teachingTier }) => teachingTier === 'T0' ? [] :
+    teachingTier === 'T1' ? ['tut_grant:' + id, 'tut_done:' + id, 'tut_skip:' + id] : ['tut_done:' + id]),
+]);
+
+export function isTutorialBeat(id: unknown): id is string {
+  return typeof id === 'string' && tutorialBeats.has(id);
+}
+
 export function readStoryJournal(raw: unknown): StoryJournalState | null {
   if (raw === undefined) return emptyStoryJournal();
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
@@ -103,7 +116,7 @@ export function readStoryJournal(raw: unknown): StoryJournalState | null {
   }
   const journal: StoryJournalState = { seenActs: [...seenSet], sageChoices };
   if (candidate.seenBeats !== undefined) {
-    if (!Array.isArray(candidate.seenBeats) || !candidate.seenBeats.every(validBeat)) return null;
+    if (!Array.isArray(candidate.seenBeats) || !candidate.seenBeats.every(id => validBeat(id) || isTutorialBeat(id))) return null;
     journal.seenBeats = [...new Set(candidate.seenBeats)];
   }
   if (candidate.skipStoryBeats !== undefined) {

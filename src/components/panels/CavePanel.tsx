@@ -868,7 +868,7 @@ export function CavePanel() {
         </div>
         {pending && proposal && payment && !previewTemplate && <div className="plot-decision">
           <button className="ink-action" onClick={() => { setPending(null); setSelected(null); }}>撤选</button>
-          <button className="ink-primary" disabled={!candidate || payment.stones > state.spiritStones || !canChooseBuilding(proposal.id)} onClick={commitPlot}>
+          <button className="ink-primary" disabled={!candidate || payment.stones > state.spiritStones || !canChooseBuilding(proposal.id)} data-tutorial={proposal.id === 'spirit_spring' ? 'place-spring' : undefined} onClick={commitPlot}>
             {!candidate ? '此处放不下' : `${BUILDING_SHORT_NAMES[proposal.id]} · ${payment.stones} 灵石${payment.bound ? ' + ' + payment.bound + ' 传承灵石' : ''}${payment.stones > state.spiritStones ? '不足' : ' · 确认落位'}`}
           </button>
         </div>}
@@ -956,7 +956,7 @@ export function CavePanel() {
                     onFocus={() => setSelected(cell)}
                     onClick={() => actOnTile(cell)}
                     aria-label={`第 ${row + 1} 行第 ${col + 1} 列，${building ? `${building.name}${level ? ` ${level} 级` : ''}` : '空地'}${leyMeta ? `，${leyMeta.label}` : ''}${farm ? `，${farm.name}生长 ${Math.floor(progress * 100)}%` : ''}${rings ? '，' + rings.tier + '珍株，' + rings.years + ' 年' : ''}${inCycle ? '，大周天阵位' : ''}${hint ? `，建议落位：${hintLabel}` : ''}${row === clueAnchor?.row && col === clueAnchor.col ? '，寻龙交汇位' : ''}`}
-                    data-guide={`cave-cell-${row}-${col}`}
+                    data-tutorial={`site-${row}-${col}`} data-guide={`cave-cell-${row}-${col}`}
                     className={`cave-tile-action ${building ? 'is-draggable' : ''}`}
                   >
                     <RedDotBadge compact show={opportunities.plant.includes(cell) || opportunities.harvest.includes(cell)} />

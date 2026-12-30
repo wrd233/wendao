@@ -40,6 +40,7 @@ const ALTITUDE_LABELS: ReadonlyArray<{ id: MountainAltitudeTier; label: string; 
 ];
 
 interface ImmortalMountainMapProps {
+  focusBuildingId?: MountainBuildingId;
   state: GameState;
   onEnterBuilding: (targetSystem: SystemId, targetGearTab?: GearSubTabId) => void;
   onJumpToTower: () => void;
@@ -54,6 +55,7 @@ interface Camera {
 
 export function ImmortalMountainMap({
   state,
+  focusBuildingId,
   onEnterBuilding,
   onJumpToTower,
   onJumpToCultivation,
@@ -184,6 +186,19 @@ export function ImmortalMountainMap({
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, [clampCamera]);
+
+  const focus = buildings.find(b => b.spec.id === focusBuildingId && b.disclosure.unlocked)?.spec.id;
+  useEffect(() => {
+    if (!focus) return;
+    const { x, y } = TERRACE_COORDS[focus];
+    const fly = () => focusPoint(x, y, 1.08, !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    const frame = requestAnimationFrame(fly);
+    window.addEventListener('resize', fly);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', fly);
+    };
+  }, [focus, focusPoint]);
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if ((event.target as Element).closest('.im-controls-top, .im-controls-bottom')) return;
@@ -331,6 +346,7 @@ export function ImmortalMountainMap({
               key={spec.id}
               type="button"
               data-mountain-building={spec.id}
+              data-tutorial-focus={focus === spec.id || undefined}
               data-disclosure-state={disclosure.state}
               className={`im-building is-${disclosure.state}${highlight ? ' is-highlight' : ''}`}
               style={{
@@ -366,6 +382,7 @@ export function ImmortalMountainMap({
                     onError={() => setFailedAssets((prev) => ({ ...prev, [spec.id]: true }))}
                   />
                 )}
+                {focus === spec.id && <img className="tutorial-mist" src={MOUNTAIN_ART_PATHS.mistCloud} alt="" />}
                 {disclosure.state !== 'unlocked' && (
                   <img
                     src={MOUNTAIN_ART_PATHS.mistCloud}

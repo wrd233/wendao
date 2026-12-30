@@ -5,7 +5,7 @@ import './cloud/recovery';
 import { getPowerMode, mountPower } from './utils/powerProfile';
 import { useShallow } from 'zustand/react/shallow';
 import { questRewardLabel } from './data/mainQuest';
-import type { ArmorySectionId, GearSubTabId, PrimaryDomainId } from './data/fiveDomainsContract';
+import type { ArmorySectionId, GearSubTabId, MountainBuildingId, PrimaryDomainId } from './data/fiveDomainsContract';
 import type { Tracking } from './components/layout/SceneUi';
 import { useReturnPath } from './components/layout/useReturnPath';
 import { DAO_IDS, DAO_LADDER, DAO_ORDINALS } from './data/daoLadder';
@@ -52,6 +52,9 @@ import { readFutureHorizonStations } from './engine/futureHorizonEngine';
 import { readDailyRoutineSummary, readWorldBossState } from './engine/worldBossMetaEngine';
 import { saveSession } from './store/saveSession';
 import { useWorldStore as useGameStore } from './store/worldStore';
+import { StrongTutorialOverlay, useTutorialDirector } from './components/onboarding/StrongTutorialOverlay';
+import { UnlockCeremonyBanner, type Ceremony } from './components/onboarding/UnlockCeremonyBanner';
+import { hasWeaponOffer, scriptFor } from './data/strongTutorials';
 import type { OpeningProps } from './components/chronicle/OpeningPrologue';
 import type { OfflineSummary, SceneIntroId, SystemId } from './types/game';
 import {
@@ -161,7 +164,8 @@ function GameApp() {
     const initial = useGameStore.getState();
     const initialRitual = !!(initial.realmCelebration || initial.tribulation || initial.tribulationResult ||
       initial.refiningTrial || initial.refiningResult || initial.ascensionTrial || initial.ascensionResult);
-    if (initial.pendingDestinyChoices.length > 0) return null;
+    // V12 starts in combat. The director owns the entire first-visit sequence, including fresh pre-migration saves.
+    if (initial.pendingDestinyChoices.length > 0 || initial.grandTowerScale === 600 || !initial.bestTowerWave) return null;
     return nextHubMilestoneBeat(initial, {
       blocked: initial.saveStatus !== 'ready' || initialRitual || !!initial.pendingOfflineSummary ||
         !!initial.pendingCuratedPick || !!initial.pendingRelicRoll,
@@ -235,8 +239,11 @@ function GameApp() {
   // 新场景不再全屏弹说明书打断心流；静默记录已访，右上角 (!) 随时可点开查看三步速查。
   const autoIntro: SceneIntroId | null = canArrive && arriving?.scene === activeView && arriving.epoch === state.saveEpoch
     ? arriving.scene : null;
+  const tutorial = useTutorialDirector(state.grandTowerScale === 600 && !unsafe, state.saveEpoch);
   const sheet = autoIntro ? `${autoIntro}:intro` as const
     : !blocking && sheetRequest && (
+      (tutorial === 'gear_thunder_inscribe' && activeView === 'gear' && armoryGearTab === 'inscribe' &&
+        sheetRequest === 'refining:payment') ||
       sheetRequest.startsWith('shell:') || (inScene && sheetBelongsToScene(sheetRequest, activeView))
     ) ? sheetRequest : null;
   const introScene = inScene && isSceneIntroId(activeView) && sheet === `${activeView}:intro` ? activeView : null;
@@ -247,6 +254,12 @@ function GameApp() {
   const guide = !blocking && guideRequest?.epoch === state.saveEpoch && guideMatchesView ? guideRequest : null;
   const pendingConfirmation = blocking || showSave || !!state.pendingDestinyChoices.length ||
     state.pendingRoll || sheet === 'shell:curated' || !!storyDuelId || !!closedDaoId || !!duelKind || !!openingBeat;
+  const [announcement, announce] = useState<Ceremony | null>(null);
+  const [defeat, setDefeat] = useState(0);
+  const [report, setReport] = useState(false);
+  const tutorialBlocked = (pendingConfirmation && sheet !== 'shell:curated') || !!announcement?.result || unsafe || report ||
+    !!state.pendingOfflineSummary || pendingArtifactCeremony || worldScrollOpen || !!guide || !!towerChallenge;
+  const focusBuildingId = tutorial && !tutorialBlocked ? scriptFor(tutorial).building : undefined;
   const spotlightGuide = !pendingConfirmation && guide && guide.sheet === sheet ? guide : null;
   useLayoutEffect(() => {
     patchOpening({ pendingConfirmation, exploring: inScene ? activeView : undefined });
@@ -290,7 +303,7 @@ function GameApp() {
   // Driven strictly by persisted GameState milestones + storyJournal.seenBeats (never lost on refresh).
   // At most one Hub beat fires per mountain visit so closing one cutscene never jump-scares with a second.
   useEffect(() => {
-    if (storyBlocked || openingBeat) return;
+    if (state.grandTowerScale === 600 || storyBlocked || openingBeat) return;
     const cur = useGameStore.getState();
     const ctx = {
       blocked: false,
@@ -310,7 +323,7 @@ function GameApp() {
       if (beat) setOpeningBeat(beat);
     }
   }, [
-    onMountain, inScene, activeView, storyBlocked, openingBeat,
+    state.grandTowerScale, onMountain, inScene, activeView, storyBlocked, openingBeat,
     state.saveEpoch, state.realmIndex, state.bestTowerWave, state.imprintedSweepWave,
     state.meridianCount, state.skipStoryBeats,
   ]);
@@ -393,6 +406,9 @@ function GameApp() {
     prevEpochRef.current = saveEpoch;
     setOpeningBeat(null);
     resetOpening();
+    setReport(false);
+    setDefeat(0);
+    announce(null);
     patchOpening({pendingConfirmation});
     forget();
     rememberReturn(useGameStore.getState().pendingOfflineSummary);
@@ -522,6 +538,12 @@ function GameApp() {
 
   const clearTowerChallenge = useCallback(() => setTowerChallenge(false), []);
 
+  const tutorialNavigate = useCallback((view: 'hub' | 'world' | SystemId) => {
+    if (view === 'hub') returnToHub();
+    else if (view === 'world') openWorld();
+    else navigate(view);
+  }, [returnToHub, openWorld, navigate]);
+
   const navigateToGoal = useCallback((system: SystemId) => {
     navigate(system);
     focusMain();
@@ -576,6 +598,7 @@ function GameApp() {
   useEffect(() => {
     const prev = prevCuratedRef.current;
     prevCuratedRef.current = state.pendingCuratedPick;
+    if (tutorial === 'gear_form_compare' && hasWeaponOffer(useGameStore.getState())) return;
     if (!prev && state.pendingCuratedPick && !blocking && !showSave && !autoIntro && !sheetRequest) {
       setSheet('shell:curated');
     }
@@ -801,6 +824,7 @@ function GameApp() {
                 )
               ) : activeView === 'hub' ? (
               <MountainSlot
+                focusBuildingId={focusBuildingId}
                 onEnterBuilding={enterMountainBuilding}
                 onJumpToTower={() => selectPrimaryDomain('tower')}
                 onJumpToCultivation={() => selectPrimaryDomain('cultivation')}
@@ -812,6 +836,9 @@ function GameApp() {
                   challenge={towerChallenge}
                   onChallengeStart={clearTowerChallenge}
                   onBattleFullscreenChange={setBattleFullscreen}
+                  tutorial={tutorialBlocked ? null : tutorial}
+                  onTutorialReport={setReport}
+                  onTutorialDefeat={setDefeat}
                 />
               </SceneUiContext.Provider>
             ) : activeView === 'meridian' ? (
@@ -860,6 +887,10 @@ function GameApp() {
             />
           )}
 
+          <StrongTutorialOverlay key={saveEpoch} id={tutorial} blocked={tutorialBlocked}
+            view={activeView} section={armorySection} gearTab={armoryGearTab} sheet={sheet}
+            battle={battleFullscreen} defeat={defeat} navigate={tutorialNavigate} open={openSheet} announce={announce} />
+          <UnlockCeremonyBanner announcement={announcement} onExpire={announce} />
           <QuestReceipts />
           <GameJuiceLayer />
           {activeView === 'hub' && back && !sheet && <button className="ink-action hub-origin" onClick={back.restore}>返回{back.label}</button>}
@@ -1108,6 +1139,7 @@ function FiveDomainDockSlot({
 }
 
 function MountainSlot(props: {
+  focusBuildingId?: MountainBuildingId;
   onEnterBuilding: (targetSystem: SystemId, targetGearTab?: GearSubTabId) => void;
   onJumpToTower: () => void;
   onJumpToCultivation: () => void;
@@ -1144,14 +1176,15 @@ function DaoPathsSlot({ onGuide, onBreakthrough }: { onGuide: (target: QuestRout
 }
 
 function QuestReceipts() {
-  const step = useGameStore(fixedRewardReady);
+  const readyId = useGameStore(s => fixedRewardReady(s)?.id);
   const [receipt, setReceipt] = useState('');
   useEffect(() => {
-    if (step && useGameStore.getState().claimMainQuest(step.id)) {
+    const step = fixedRewardReady(useGameStore.getState());
+    if (step && step.id === readyId && useGameStore.getState().claimMainQuest(step.id)) {
       emitJuiceFly({ kind: step.reward.kind === 'stones' ? 'stones' : 'qi', count: 6 });
       setReceipt(`${step.title} · 已得${questRewardLabel(step.reward)}`);
     }
-  }, [step]);
+  }, [readyId]);
   useEffect(() => {
     if (!receipt) return;
     const timer = setTimeout(() => setReceipt(''), 2300);

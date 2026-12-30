@@ -192,7 +192,7 @@ export function CultivationHub({
                 {showTemper && (
                   <button
                     type="button"
-                    className="hub-temper-orb"
+                    data-tutorial="temper" className="hub-temper-orb"
                     disabled={overflowQi <= 0}
                     onClick={handleTemper}
                     title={overflowQi > 0 ? `吸入 ${formatNumber(overflowQi)} 溢灵淬体` : '灵气满溢后可淬体'}
@@ -246,7 +246,7 @@ export function CultivationHub({
                   {nextRealm && goal.ready ? (
                     <button
                       type="button"
-                      data-guide="breakthrough"
+                      data-tutorial="breakthrough" data-guide="breakthrough"
                       className="ink-primary glow-gold-ready"
                       onClick={opensPaths && !goal.minor ? overview : onBreakthrough}
                       style={{ display: 'inline-flex', alignItems: 'center', gap: 6, width: '100%', justifyContent: 'center' }}

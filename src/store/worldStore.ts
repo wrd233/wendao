@@ -229,6 +229,8 @@ type SectLessonChoice =
 const sectRtsTransactions = new WeakMap<SectRtsLaunchConfig, number>();
 
 import { resumeSnapshot, saveSession, type SaveStatus } from './saveSession';
+import type { TutorialId } from '../data/strongTutorials';
+import { initializeTutorials, markTutorialBeat, starterGrant } from '../engine/tutorialDirector';
 
 interface GameSession {
   lastHarvest: string;
@@ -496,6 +498,9 @@ export interface GameActions extends TowerActions {
   chooseStoryPath: (id: StoryChapterId, choice: HeartChoice) => boolean;
   markStoryActSeen: (chapterId: StoryChapterId, act: StoryActKind) => void;
   markMilestoneBeatSeen: (beatId: MilestoneBeatId) => void;
+  initializeTutorials: () => boolean;
+  markTutorialBeat: (key: string) => boolean;
+  claimTutorialStarterGrant: (id: TutorialId) => boolean;
   markGrandBeatSeen: (beatId: string) => void;
   setSkipStoryBeats: (skip: boolean) => void;
   chooseSageEcho: (echoId: SageEchoId, choiceId: string) => boolean;
@@ -1772,6 +1777,21 @@ const store = create<Session>((set, get) => {
     if (patch) persistPatch(patch);
   },
 
+  initializeTutorials: () => {
+    const state = get();
+    const patch = initializeTutorials(state);
+    return state.saveStatus === 'ready' && !!patch && keepMoment(state, patch, set);
+  },
+  markTutorialBeat: key => {
+    const state = get();
+    const patch = markTutorialBeat(state, key);
+    return state.saveStatus === 'ready' && !!patch && keepMoment(state, patch, set);
+  },
+  claimTutorialStarterGrant: id => {
+    const state = get();
+    const patch = starterGrant(state, id, Date.now());
+    return state.saveStatus === 'ready' && !!patch && keepMoment(state, patch, set);
+  },
   markGrandBeatSeen: (beatId) => {
     const s = get();
     const journal = s.storyJournal ?? { seenActs: [], seenBeats: [], sageChoices: {}, skipStoryBeats: false };

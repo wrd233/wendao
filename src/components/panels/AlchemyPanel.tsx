@@ -384,7 +384,7 @@ export function AlchemyPanel() {
           <div className="kiln-art">
             <BronzeFurnace fire={preview.fireMode} burning={!!batch} windowOpen={goldenWindow}
               flame={furnaceFire?.hue} danger={danger} progress={progress} />
-            <button className="hearth" data-kiln-step={manual ? goldenWindow ? pressureReady ? 'press':'low' : pressureReady?'early':'wait' : batch?'warm':short?'short':'start'} data-guide={manual ? 'furnace-suppress' : 'furnace-start'}
+            <button className="hearth" data-tutorial={manual ? 'press-kiln' : 'light-kiln'} data-kiln-step={manual ? goldenWindow ? pressureReady ? 'press':'low' : pressureReady?'early':'wait' : batch?'warm':short?'short':'start'} data-guide={manual ? 'furnace-suppress' : 'furnace-start'}
               aria-label={manual ? `${press} · ${cost} 神识` : start}
               aria-disabled={!!manual && !pressureReady} onClick={tendKiln}>
               {label.length === 4 ? <>{label.slice(0, 2)}<br />{label.slice(2)}</> : label}

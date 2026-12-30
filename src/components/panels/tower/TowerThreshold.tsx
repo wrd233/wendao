@@ -315,7 +315,7 @@ export function TowerThreshold(props: ThresholdProps) {
           {plan.auto ? <Wind size={17} aria-hidden="true" /> : <Hand size={17} aria-hidden="true" />}
           {plan.auto ? '自动战斗' : '手动操作'}
         </button>}
-        <button type="button" className={`vt-enter afk-btn-gem${!prioritizeBreakthrough ? ' glow-gold-ready' : ''}`} data-guide={guide?.anchor === 'abyss-enter' ? 'abyss-enter' : 'tower-enter'}
+        <button type="button" className={`vt-enter afk-btn-gem${!prioritizeBreakthrough ? ' glow-gold-ready' : ''}`} data-tutorial="challenge" data-guide={guide?.anchor === 'abyss-enter' ? 'abyss-enter' : 'tower-enter'}
           onClick={() => start(floor)}>
           <Swords size={18} aria-hidden="true" />
           <span>{grandRef

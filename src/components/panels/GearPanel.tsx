@@ -406,7 +406,7 @@ export function GearPanel() {
   const goalSlot = relicFilter === 'all' || relicFilter === 'sets' ? previewSlot : relicFilter;
   return (
     <SceneFrame variant="gear" title="藏剑阁">
-      <div className="gb-scene">
+      <div className="gb-scene" data-tutorial="weapon-rack">
         <nav className="gb-tabs" aria-label="藏剑阁分类">
           <button aria-pressed={tab === 'relic'} onClick={() => {setTab('relic'); setLibraryOpen(false); setShowUnobtained(false);}}>
             <SwordIcon size={19}/>兵刃法宝
