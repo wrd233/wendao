@@ -426,6 +426,8 @@ export function exchangeGuardianWithShards(state: GameState, id: GuardianId): { 
   const cfg = STAR_GUARDIAN_MAP[id];
   if (!cfg) return null;
   const sg = readStarGuardians(state);
+  const owned = sg.owned[id];
+  if (owned && !copiesNeededToMax(owned)) return null;
   const cost = SHARD_EXCHANGE_COST[cfg.rarity];
   if (sg.materials.starShards < cost) return null;
   const paid: StarGuardiansState = {

@@ -72,7 +72,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     pillRefinedEssence: 0, combinedFinePills: {}, pillRefinedCounts: {}, pillTributeCounts: {}, discipleTraining: {}, retreatBonusQi: 0,
     bossInsightLevels: {}, [K_bossBreakStacks]: 0, bossBreakProgressSec: 0,
     towerManualFirstClears: [], [K_lifeManualTowerWave]: 0, goldenCoreCombatProof: false,
-    sweepRelicPity: 0, sweepProgressSec: 0, sweepSerial: 0, caveStoneCarry: 0, dispatchStoneCarry: 0, caveStoneOverflow: 0, dispatchStoneOverflow: 0,
+    sweepRelicPity: 0, sweepProgressSec: 0, sweepSerial: 0, caveStoneCarry: 0, dispatchStoneCarry: 0, cloneStoneCarry: 0, caveStoneOverflow: 0, dispatchStoneOverflow: 0,
     starDust: 0, starDustLevel: 0, starDustProgressSec: 0,
     [K_bodyTemperExp]: 0, [K_deductionPoints]: 0, [K_deductionPointsEarned]: 0,
     talentPoints: 0, talentPointsEarned: 0, starIdleProgressSec: 0, starIdlePointsEarned: 0, [K_unlockedTalents]: [], talentRanks: {},
@@ -332,12 +332,14 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     const ev = loaded[K_daoEvidence];
     if (ev) {
       const nonNegInts = [
-        ev.caveTdStars, ev.caveTdChapters, ev.caveTdHeroicClears, ev.caveTdIronClears,
+        ev.caveTdPaidChapters, ev.marketPokerPaidWins, ev.caveTdStars, ev.caveTdChapters, ev.caveTdHeroicClears, ev.caveTdIronClears,
         ev.caveTdBestEndless, ev.caveTdBossesCleared,
         ev.marketPokerWins, ev.marketPokerMaxStake, ev.marketPokerDeckStamps,
         ev.marketPokerUniqueDecks, ev.marketPokerChallenges, ev.marketPokerBestEndless,
       ];
       if (nonNegInts.some((n) => n !== undefined && (!Number_isSafeInteger(n) || n < 0))) return null;
+      if (ev.caveTdPaidBosses !== undefined && (!Array_isArray(ev.caveTdPaidBosses) ||
+        ev.caveTdPaidBosses.some(n => !inIntegerRange(n, 1, 5)))) return null;
       if (ev.caveTdClaimedChapters !== undefined && (!Array_isArray(ev.caveTdClaimedChapters) ||
         ev.caveTdClaimedChapters.some((n) => !Number_isSafeInteger(n) || n < 0))) return null;
       if (ev.caveTdClaimedMilestones !== undefined && (!Array_isArray(ev.caveTdClaimedMilestones) ||

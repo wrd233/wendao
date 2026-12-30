@@ -241,12 +241,20 @@ export function purifyAlchemyResult(result: AlchemyResult, enabled = false): Alc
   return { pillId: result.pillId.endsWith('_nether') ? result.pillId : 'refined_waste_pill', count: result.count + 1 };
 }
 
-export function creditAlchemyResult(state: AlchemyInventory, { pillId, count }: AlchemyResult) {
+export function settleAlchemyResult(state: AlchemyInventory, { pillId, count }: AlchemyResult) {
   if (state.reincarnationArtifacts && !PILL_MAP[pillId].isWaste) {
     const bonus = readArtifactAggregateBonuses(state);
     count *= bonus.alchemyYieldMult;
     if (bonus.guaranteedFine && Object.hasOwn(PILL_MAP, pillId + '_fine')) pillId += '_fine';
   }
+  return { pillId, count };
+}
+
+export function creditAlchemyResult(state: AlchemyInventory, result: AlchemyResult) {
+  return storeBrew(state, settleAlchemyResult(state, result));
+}
+
+export function storeBrew(state: AlchemyInventory, { pillId, count }: AlchemyResult) {
   const recipeId = PILL_MAP[pillId].basePillId ?? pillId;
   const hidden = PILL_MAP[recipeId].hidden;
   const learned = !!hidden && !state.learnedRecipes.includes(recipeId);
@@ -603,8 +611,8 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     if (guardAt !== null) spirit = Math.max(0, spirit - suppressionCost(batch));
     next = { ...next, alchemy: { ...next.alchemy, batch: advanced.batch } };
     if (advanced.result) {
-      const result = purifyAlchemyResult(advanced.result, privileges?.purifyWaste);
-      const credited = creditAlchemyResult(next, result);
+      const result = settleAlchemyResult(next, purifyAlchemyResult(advanced.result, privileges?.purifyWaste));
+      const credited = storeBrew(next, result);
       if (!PILL_MAP[result.pillId].isWaste) spirit += (privileges?.spiritPerPill ?? 0) * result.count + fireSpiritRefund(batch, result, privileges?.firePower);
       produced.push({ ...result, ...(batch.experiment && { experiment: true }), ...(batch.mutationTrial && { missedTrial: true }), suppression: guardAt !== null, discovery: next.learnedRecipes !== credited.learnedRecipes });
       next = { ...next, ...credited, alchemy: finishKiln(current, batch, result, guardAt !== null) };

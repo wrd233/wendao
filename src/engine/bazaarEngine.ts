@@ -316,7 +316,7 @@ export function buyBazaarSlot(state: GameState, index: number, now = Date.now(),
   };
   switch (category) {
     case 'curio':
-      return state.ownedCurios.includes(targetId as CurioId) && !clue ? null : { ...payment, ...grantCurio(state, targetId as CurioId) };
+      return state.ownedCurios.includes(targetId as CurioId) ? null : { ...payment, ...grantCurio(state, targetId as CurioId) };
     case 'star-core': {
       if (state.ownedStarCores.includes(targetId as StarCoreId)) return null;
       const ownedStarCores = grantStarCore(state, targetId as StarCoreId);

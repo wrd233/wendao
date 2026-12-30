@@ -164,7 +164,7 @@ import { getRealmByIndex, GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX, MAHAYAN
 import { INSCRIPTION_MAP } from '../data/refining';
 import { SECT_STRATAGEMS, SECT_TACTICS, VEIN_MAP, type SectStratagem } from '../data/sect';
 import { RELICS, RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
-import { evaluatePillConsume, furnaceDanger, SUPPRESSION_THRESHOLD, fireSpiritRefund, alchemyPrivileges, canSuppress, collectSpiritFire, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
+import { evaluatePillConsume, furnaceDanger, SUPPRESSION_THRESHOLD, fireSpiritRefund, alchemyPrivileges, canSuppress, collectSpiritFire, settleAlchemyResult, storeBrew, isKnownRecipe, startAlchemyBatch, startExperiment,
   purifyAlchemyResult, suppressedAlchemyResult, suppressionCost } from '../engine/alchemyEngine';
 import { buildCaveCell, captureCaveBlueprint, restoreCaveBlueprint } from '../engine/caveBlueprint';
 import { advanceAscension, buyImmortalTalent, completeAscension, guardAscension, recordAbyssProgress, returnToMortalRealm,
@@ -1179,6 +1179,17 @@ const store = create<Session>((set, get) => {
     bump('caveTdBestEndless', payload.bestEndlessWave, 9999);
     bump('caveTdBossesCleared', payload.bossesCleared, 5);
 
+    const bosses = new Set(e.caveTdPaidBosses);
+    const ids = payload.bossIds ?? Array.from({ length: cleanInt(payload.bossesCleared, 5) }, (_, i) => i + 1);
+    for (const id of ids) if (Number.isInteger(id) && id >= 1 && id <= 5) bosses.add(id);
+    const paidChapters = nextEvidence.caveTdChapters ?? 0;
+    const tdProgressDelta = paidChapters - (e.caveTdPaidChapters ?? 0) + bosses.size - (e.caveTdPaidBosses?.length ?? 0);
+    if (tdProgressDelta > 0) {
+      nextEvidence.caveTdPaidChapters = paidChapters;
+      nextEvidence.caveTdPaidBosses = [...bosses];
+      bump('caveTdBossesCleared', bosses.size, 5);
+      changed = true;
+    }
     const claimed = new Set<string>(e.caveTdClaimedMilestones ?? []);
     const claimedChapters = new Set<number>(e.caveTdClaimedChapters ?? []);
     let relicEssence = state.relicEssence;
@@ -1214,11 +1225,6 @@ const store = create<Session>((set, get) => {
     if (!changed) return;
     if (claimed.size) nextEvidence.caveTdClaimedMilestones = [...claimed];
     if (claimedChapters.size) nextEvidence.caveTdClaimedChapters = [...claimedChapters];
-    const tdProgressDelta = Math.max(
-      0,
-      ((nextEvidence.caveTdChapters ?? 0) - (e.caveTdChapters ?? 0)) +
-      ((nextEvidence.caveTdBossesCleared ?? 0) - (e.caveTdBossesCleared ?? 0)),
-    );
     const tdXp = state.grandTowerScale === 600 && tdProgressDelta > 0
       ? grantDaoPracticeExpPatch(state, 'cave_world', DAO_PRACTICE_XP_EVENTS.cave_world.defense * tdProgressDelta, 'defense')
       : {};
@@ -1286,7 +1292,8 @@ const store = create<Session>((set, get) => {
     }
     if (!changed) return;
     if (claimed.size) nextEvidence.marketPokerClaimedMilestones = [...claimed];
-    const pokerWinDelta = Math.max(0, (nextEvidence.marketPokerWins ?? 0) - (e.marketPokerWins ?? 0));
+    const pokerWinDelta = Math.max(0, (nextEvidence.marketPokerWins ?? 0) - (e.marketPokerPaidWins ?? 0));
+    nextEvidence.marketPokerPaidWins = nextEvidence.marketPokerWins ?? 0;
     const pokerXp = state.grandTowerScale === 600 && pokerWinDelta > 0
       ? grantDaoPracticeExpPatch(state, 'market_tycoon', DAO_PRACTICE_XP_EVENTS.market_tycoon.appraisal * pokerWinDelta, 'appraisal')
       : {};
@@ -2436,9 +2443,9 @@ const store = create<Session>((set, get) => {
     const cave = evaluateGameCave(state);
     if (!canSuppress(batch, state.spirit, computeDerivedStats(state, cave).suppressionHeatRelief)) return;
     const privileges = alchemyPrivileges(state);
-    const result = purifyAlchemyResult(suppressedAlchemyResult(batch, destinyBonuses(state)?.bonusPills, cave.extraWastePills,
-      Math.random, privileges.firePower, privileges.celestialRate, true), privileges.purifyWaste);
-    const credited = creditAlchemyResult(state, result);
+    const result = settleAlchemyResult(state, purifyAlchemyResult(suppressedAlchemyResult(batch, destinyBonuses(state)?.bonusPills, cave.extraWastePills,
+      Math.random, privileges.firePower, privileges.celestialRate, true), privileges.purifyWaste));
+    const credited = storeBrew(state, result);
     const proof = manualAlchemyProof(state, batch, result);
     const trueGold = !!PILL_MAP[result.pillId].basePillId && !PILL_MAP[result.pillId].isWaste &&
       (batch.mutationTrial || furnaceDanger(batch) >= SUPPRESSION_THRESHOLD);

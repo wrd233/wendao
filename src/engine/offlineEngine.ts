@@ -133,19 +133,18 @@ export { sideStoneCap };
 export function settleSideIncome(state: GameState, seconds: number, cave: number, clones: number, sect: number) {
   const cap = sideStoneCap(state) * seconds;
   const dispatch = clones + sect;
-  const cavePaid = Math.min(cave, cap) + state.caveStoneCarry;
-  const dispatchPaid = Math.min(dispatch, cap) + state.dispatchStoneCarry;
-  const caveOverflow = state.caveStoneOverflow + Math.max(0, cave - cap);
-  const dispatchOverflow = state.dispatchStoneOverflow + Math.max(0, dispatch - cap);
-  const caveStones = Math.floor(cavePaid);
-  const dispatchStones = Math.floor(dispatchPaid);
-  const cloneStones = dispatch > 0 ? Math.floor(dispatchStones * clones / dispatch) : 0;
-  return {
-    caveStones, cloneStones, sectStones: dispatchStones - cloneStones,
-    essence: Math.floor(caveOverflow / 80), memoirs: Math.floor(dispatchOverflow / 300),
-    progress: { caveStoneCarry: cavePaid % 1, dispatchStoneCarry: dispatchPaid % 1,
-      caveStoneOverflow: caveOverflow % 80, dispatchStoneOverflow: dispatchOverflow % 300 },
+  const share = dispatch > cap ? cap / dispatch : 1;
+  const split = (value: number, unit = 1) => {
+    const whole = Math.floor((value + 1e-8) / unit);
+    return [whole, Math.max(0, value - whole * unit)];
   };
+  const [caveStones, caveStoneCarry] = split(state.caveStoneCarry + Math.min(cave, cap));
+  const [cloneStones, cloneStoneCarry] = split(state.cloneStoneCarry + clones * share);
+  const [sectStones, dispatchStoneCarry] = split(state.dispatchStoneCarry + sect * share);
+  const [essence, caveStoneOverflow] = split(state.caveStoneOverflow + Math.max(0, cave - cap), 80);
+  const [memoirs, dispatchStoneOverflow] = split(state.dispatchStoneOverflow + Math.max(0, dispatch - cap), 300);
+  return { caveStones, cloneStones, sectStones, essence, memoirs,
+    progress: { caveStoneCarry, cloneStoneCarry, dispatchStoneCarry, caveStoneOverflow, dispatchStoneOverflow } };
 }
 
 type Summary = Omit<OfflineSummary, 'diagnosis'>;
@@ -448,7 +447,7 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
     clock.temperRealm = s.realmIndex;
 
     const furnace = advanceFurnace({
-      alchemy: s.alchemy, spirit: s.spirit, herbs: s.herbs, pills: s.pills,
+      alchemy: s.alchemy, spirit: s.spirit, herbs: s.herbs, pills: s.pills, reincarnationArtifacts: s.reincarnationArtifacts,
       learnedRecipes: s.learnedRecipes, discoveredCodex: s.discoveredCodex,
     }, {
       enabled, autoGuard: guard, seconds: work, spiritRate: stats.spiritPerSec, spiritReference: realmSpiritReference(s.realmIndex, s),
@@ -601,7 +600,7 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
   summary.clones.stones = summary.spiritStonesBreakdown.clones = side.cloneStones;
   summary.sect.stones = summary.spiritStonesBreakdown.sect = side.sectStones;
   apply({
-    dispatchStoneCarry: side.progress.dispatchStoneCarry, dispatchStoneOverflow: side.progress.dispatchStoneOverflow,
+    cloneStoneCarry: side.progress.cloneStoneCarry, dispatchStoneCarry: side.progress.dispatchStoneCarry, dispatchStoneOverflow: side.progress.dispatchStoneOverflow,
     spiritStones: initialStones + side.cloneStones + side.sectStones,
     ...(side.memoirs ? { clones: { ...s.clones, memoirs: s.clones.memoirs + side.memoirs } } : {}),
   });

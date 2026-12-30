@@ -57,7 +57,8 @@ export function overflowTemper(qi: number, requirement: number, rate = 1) {
 
 export function temperBody(state: GameState, fraction: InvestmentFraction) {
   const spent = Math_max(0, state.qi - realmForState(state).qiCap) * fraction;
-  return spent > 0 ? { qi: state.qi - spent, [K_bodyTemperExp]: state[K_bodyTemperExp] + overflowTemper(spent, realmForState(state)[K_breakthroughReq].qi) } : null;
+  const next = state[K_bodyTemperExp] + overflowTemper(spent, realmForState(state)[K_breakthroughReq].qi);
+  return next > state[K_bodyTemperExp] ? { qi: state.qi - spent, [K_bodyTemperExp]: next } : null;
 }
 
 export function myriadDeduce(state: GameState, fraction: InvestmentFraction) {

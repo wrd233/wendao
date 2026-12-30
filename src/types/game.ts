@@ -489,10 +489,13 @@ export interface DaoEvidence {
   caveTdIronClears?: number;
   caveTdBestEndless?: number;
   caveTdBossesCleared?: number;
+  caveTdPaidBosses?: number[];
+  caveTdPaidChapters?: number;
   caveTdClaimedChapters?: number[];
   caveTdClaimedMilestones?: string[];
 
   /** 商道 · 掌眼乘局同步快照（由 marketDao/worldBridge 回写，单调取高） */
+  marketPokerPaidWins?: number;
   marketPokerWins?: number;
   marketPokerMaxStake?: number;
   marketPokerDeckStamps?: number;
@@ -509,6 +512,7 @@ export interface CaveDaoSyncPayload {
   ironClears: number;
   bestEndlessWave: number;
   bossesCleared: number;
+  bossIds?: readonly number[];
   milestoneRewards?: readonly {
     id: string;
     relicEssence?: number;
@@ -674,7 +678,8 @@ export interface GameState {
   sweepProgressSec: number;
   sweepSerial: number;
   caveStoneCarry: number;
-  dispatchStoneCarry: number;
+  dispatchStoneCarry: number; // 宗门封顶后零头
+  cloneStoneCarry: number;
   caveStoneOverflow: number;
   dispatchStoneOverflow: number;
   starDust: number;
@@ -811,7 +816,7 @@ export interface GameState {
   dailyRoutine?: import('../data/playerLoopContract').DailyRoutineState;
   starterGuardianPicked?: boolean;
   clones: CloneState;
-  sect: SectState;
+  sect: SectState & { outerCarry?: { crimson_ginseng: number; scorpion_grass: number } };
   sectRts: SectRtsProgress;
   sectTeaching: Record<number, SectTeaching>;
   sectSteles: SectStele[];
