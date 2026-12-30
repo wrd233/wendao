@@ -317,9 +317,12 @@ class Run {
     this.put({ tribulationResult: null, realmCelebration: null })
     this.event(goal.minor ? '小境' : REALMS[get().realmIndex].name + (previous === get().realmIndex ? '换段' : ''))
   }
+  bossId(): import('../../src/data/playerLoopContract').WorldBossId {
+    return 'red_furnace_lord'
+  }
   boss() {
     if (get().bestTowerWave < 100) return
-    const id = 'red_furnace_lord'
+    const id = this.bossId()
     const now = epoch + Math.round(this.time * 1000)
     this.put(syncWorldBossTicketsPatch(get(), now))
     const access = getWorldBossAvailability(get(), id, now)
@@ -331,15 +334,16 @@ class Run {
     this.tick(result.durationSec)
     if (this.put(settleWorldBossBattlePatch(get(), result, now))) {
       this.bossBars += result.barsBroken
-      if (kill && get().worldBoss?.records[id]?.lifeSlain) this.event('斩赤炉主')
+      if (kill && get().worldBoss?.records[id]?.lifeSlain) this.event(id === 'red_furnace_lord' ? '斩赤炉主' : '斩 ' + id)
     }
     while (this.put(buyWorldBossShopItemPatch(get(), 'rebirth_seal'))) this.event('信物')
     while (this.put(buyWorldBossShopItemPatch(get(), 'star_tokens'))) {
       /* 余晶换令 */
     }
   }
+  battlePlan() { return plan(this.expert) }
   chain(end: number) {
-    const p = plan(this.expert)
+    const p = this.battlePlan()
     const from = get().bestTowerWave
     const start = get().beginGrandChain(p, from + 1)
     if (!start) return 0
@@ -737,10 +741,14 @@ function curves() {
   )
   table(['域', '前域境界道压', '首关/分', '王关/分', '单关涨幅', 'HP / 首关'], rows)
 }
-console.log('# 13g2 · 600 关放置推演\n')
-console.log(
-  '固定新档与抽取种子 13。双线战斗走 120 Hz 托管，战败后等 180 / 90 秒。首日先活跃 2h，睡 8h 后玩 15m，此后每天末尾玩 20m。灵气按实际入表口径，触顶不计虚收。\n',
-)
-curves()
-pressureSweep()
-for (const expert of [false, true]) new Run(expert).run()
+export { Run, reset, get, epoch, main, kit, plan }
+
+if (process.argv[1]?.endsWith('v13IdlePacingSim.ts')) {
+  console.log('# 13g2 · 600 关放置推演\n')
+  console.log(
+    '固定新档与抽取种子 13。双线战斗走 120 Hz 托管，战败后等 180 / 90 秒。首日先活跃 2h，睡 8h 后玩 15m，此后每天末尾玩 20m。灵气按实际入表口径，触顶不计虚收。\n',
+  )
+  curves()
+  pressureSweep()
+  for (const expert of [false, true]) new Run(expert).run()
+}
