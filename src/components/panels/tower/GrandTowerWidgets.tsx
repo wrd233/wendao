@@ -9,6 +9,8 @@ import { readHeartDemonSnapshot } from '../../../engine/heartDemonEngine';
 import { readHorizonMilestones } from '../../../engine/horizonMilestones';
 import { useWorldStore as useGameStore } from '../../../store/worldStore';
 import { formatNumber } from '../../../utils/format';
+import { InvestmentReading } from '../../relic/InvestmentReading';
+import { diagnosePrimaryBottleneck, type BottleneckDiagnosis } from '../../../engine/bottleneckDiagnosis';
 import { InkDialog } from '../../modals/InkDialog';
 
 export function HorizonBar({ compact = false, onJumpTower }: { compact?: boolean; onJumpTower?: () => void }) {
@@ -304,6 +306,7 @@ export function GrandLootBoxModal({ onClose }: { onClose: () => void }) {
 }
 
 export interface GrandChainReportData {
+  defeat?: { floor: number; timeout: boolean };
   reason: 'voluntary' | 'domain_clear' | 'defeat';
   startStage: number;
   lastCleared: number;
@@ -319,26 +322,31 @@ export interface GrandChainReportData {
 export function GrandChainReport({
   data,
   onContinue,
+  onAdvice,
   onReturn,
   onOpenBoxes,
 }: {
   data: GrandChainReportData;
+  onAdvice?: (action: BottleneckDiagnosis) => void;
   onContinue: () => void;
   onReturn: () => void;
   onOpenBoxes?: () => void;
 }) {
+  const [advice] = useState(() => data.defeat
+    ? diagnosePrimaryBottleneck(useGameStore.getState(), { blockedFloor: data.defeat.floor })
+    : null);
   const surgePct = data.idleStart > 0 ? Math.round(((data.idleEnd / data.idleStart) - 1) * 100) : data.idleEnd > 0 ? 100 : 0;
   const heading = data.reason === 'domain_clear'
     ? '斩破镇域大妖王！'
     : data.reason === 'voluntary'
       ? '见好就收 · 全额落袋'
-      : '撞上硬墙 · 战果已保底';
+      : data.defeat ? toGrandStageRef(data.defeat.floor).label + (data.defeat.timeout ? ' · 时间耗尽' : ' · 未能守住') : '战果已保底';
   const startLabel = toGrandStageRef(data.startStage).label;
   const endLabel = data.lastCleared >= data.startStage ? toGrandStageRef(data.lastCleared).label : startLabel;
 
   return (
     <div className="gt-report-overlay" role="dialog" aria-label="本趟连闯总战报" data-v9="chain-report">
-      <div className="gt-report-card">
+      <div className="gt-report-card" data-local-scroll="">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <div>
             <small style={{ color: '#e5b95c', fontSize: 11, letterSpacing: '0.08em' }}>本趟连闯总战报</small>
@@ -348,9 +356,9 @@ export function GrandChainReport({
         </div>
 
         <div className="gt-report-surge">
-          <small>挂机灵石产速跃升（过关即刻生效）</small>
+          <small>{surgePct > 0 ? "过关后的挂机收入" : "当前挂机收入"}</small>
           <strong>
-            {formatNumber(data.idleStart)}/分 → {formatNumber(data.idleEnd)}/分
+            {surgePct > 0 && formatNumber(data.idleStart) + "/分 → "}{formatNumber(data.idleEnd)}/分
             {surgePct > 0 && <em>+{surgePct}%</em>}
           </strong>
         </div>
@@ -358,7 +366,7 @@ export function GrandChainReport({
         <div className="gt-report-grid">
           <div className="gt-report-stat">
             <span>本次连破</span>
-            <strong>{data.clears} 关（{startLabel} → {endLabel}）</strong>
+            <strong>{data.clears ? data.clears + ' 关（' + startLabel + ' → ' + endLabel + '）' : '本趟未过关'}</strong>
           </div>
           <div className="gt-report-stat">
             <span>总获灵石</span>
@@ -375,11 +383,18 @@ export function GrandChainReport({
         </div>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          {data.defeat && advice && onAdvice && <div className="gt-advice" data-bottleneck={advice.kind}>
+            <p>{advice.causeAction}</p>
+            {useGameStore.getState().unlockedSystems.includes('gear') && <InvestmentReading floor={data.defeat.floor}/>}
+            <button type="button" className="ink-primary" onClick={() => onAdvice(advice)}>
+              {advice.system === 'combat' ? '回塔前查看' : advice.headline}
+            </button>
+          </div>}
           {data.boxesEarned > 0 && onOpenBoxes && (
             <button type="button" className="gt-demon-btn is-gold" onClick={onOpenBoxes}>立即手拆秘匣</button>
           )}
-          <button type="button" className="ink-action" onClick={onReturn}>回塔前整备</button>
-          <button type="button" className="ink-primary" onClick={onContinue}>再闯锁妖塔</button>
+          {(!advice || advice.system !== 'combat') && <button type="button" className="ink-action" onClick={onReturn}>回塔前整备</button>}
+          <button type="button" className={advice ? 'ink-action' : 'ink-primary'} onClick={onContinue}>再闯锁妖塔</button>
         </div>
       </div>
     </div>

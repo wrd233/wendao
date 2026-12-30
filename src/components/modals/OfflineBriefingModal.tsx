@@ -1,3 +1,5 @@
+import { grandCultivationGoal } from '../../engine/tribulationEngine';
+import { readFrontierRushView } from '../../engine/frontierRushEngine';
 import { ItemMark } from '../ItemMark';
 import './offlineBriefing.css';
 import {journey} from '../journeySession';
@@ -37,9 +39,15 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
   const opening=useOpening();
   const {journal:live, ticket} = currentReturn({tracking,onboarding:opening});
   const replay = ticket.receipt !== summary;
+  const goal = !replay && state.grandTowerScale === 600 ? grandCultivationGoal(state) : null;
+  const gaps = goal?.gates.filter(g=>g.current < g.required) ?? [];
+  const nextStep = goal?.ready ? '所需积累已齐，可' + (goal.requiresAscension ? '准备飞升' : '立即冲关')
+    : gaps.length === 1 ? '冲关只差 ' + formatNumber(Math.ceil(gaps[0].required-gaps[0].current)) + ' ' + gaps[0].label
+    : goal && readFrontierRushView(state).ready ? '余粮已够蓄势，可抵消一重道压' : null;
   const journal = replay ? readReturnLedger(state, summary) : live;
   const advice=journey.read({source:'offline',tracking,opening,summary:ticket.receipt});
   const primary = advice.nextAfterDismiss ?? advice.primary ?? live.action;
+  const direct = goal?.ready && (!primary || primary.status === 'complete' || primary.status === 'wait');
   function closeReceipt() {
     if (replay ? useGameStore.getState().saveEpoch !== ticket.epoch : !dismissSeenReturn(ticket).ok) return false;
     dismiss();
@@ -63,6 +71,11 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
   const choices = CHEST_FOCUS.filter(([id]) => id !== 'dao' || Object.entries(chests).some(([realm, amount]) => Number(realm) >= 8 && !!amount));
   function resume() {
     if (!closeReceipt()) return;
+    if (direct) {
+      if (goal.requiresAscension) onNavigate('prestige', 'ascend-start');
+      else onNavigate('meridian', 'breakthrough');
+      return;
+    }
     if (!primary || primary.status==='complete') return;
     if (primary.sheet==='combat:prepare' && primary.entityId) (onGuide ?? followGuide)(guideFor(primary));
     else if (primary.sheet) openSheet(primary.sheet);
@@ -119,7 +132,7 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
         </section>
         {ledgerOpen && !!summary.overflowSec && <p>另有 {formatDuration(summary.overflowSec)} 凝作岁华{summary.longevityChestsGained > 0 && '，得 ' + summary.longevityChestsGained + ' 匣'}，余时留至下次。</p>}
         <section className="return-verdict" aria-label="此刻可往">
-          <header><h3>{primary ? titleFor(primary) : '自由修行'}</h3></header>
+          <header><h3>{direct ? '出关正当时' : primary ? titleFor(primary) : '自由修行'}</h3></header>
           {delta && (
             <div className="return-delta-block">
               <div className="return-delta num-tabular">
@@ -143,9 +156,10 @@ export function OfflineBriefingModal({ onNavigate, onGuide, summary, dismiss }: 
               </div>
             </div>
           )}
+          {nextStep && <small className="num-tabular" data-homecoming="">{nextStep}</small>}
           <div className="letter-actions">
             <button type="button" className="afk-btn-gem return-main" style={{gridColumn:'1/-1'}} onClick={resume}>
-              {primary && primary.status!=='complete' ? destination(primary) : '收下奖励'} <ArrowUpRight size={16} aria-hidden="true" />
+              {direct ? goal.requiresAscension ? '准备飞升' : '前往冲关' : primary && primary.status!=='complete' ? destination(primary) : '收下奖励'} <ArrowUpRight size={16} aria-hidden="true" />
             </button>
           </div>
         </section>

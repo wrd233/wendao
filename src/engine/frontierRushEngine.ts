@@ -1,5 +1,6 @@
 import { RUSH_PERIODS, RUSH_STAGES } from '../data/balance'
-import { grandCultivationBarView, grandIdleStonesPerMin } from '../data/grandTower'
+import { rushPrice } from '../data/progressionEconomy/rush'
+import { grandCultivationBarView } from '../data/grandTower'
 import { GRAND_DOMAIN_ENEMY_REALMS, majorRealmTierOf } from '../data/fiveDomainsContract'
 import { MORTAL_GRAND_CAP, toGrandStageRef } from '../data/grandTowerContract'
 import { realmForState } from '../data/realms'
@@ -14,9 +15,7 @@ export function readFrontierRushView(s: GameState) {
   const unlocked = s.grandTowerScale === 600 && s.bestTowerWave >= 5 && s.bestTowerWave < MORTAL_GRAND_CAP
   const periodsLeft = Math.max(0, RUSH_PERIODS - (serial - (past?.serial ?? 0)))
   const reserve = realmForState(s).breakthroughReq.spiritStones ?? 0
-  const rate = grandIdleStonesPerMin(s.bestTowerWave)
-  // Late breakthroughs can cost a full night. Reduce the price, never the protected reserve.
-  const stones = Math.max(Math.ceil(rate * 30), Math.min(Math.ceil(rate * 180), Math.floor(rate * 480) - reserve))
+  const { stones, lead, marginal } = rushPrice(s.bestTowerWave, reserve)
   const target = grandCultivationBarView(s).target
   const qi = Math.ceil(target * 0.1)
   const next = toGrandStageRef(s.bestTowerWave + 1)
@@ -43,7 +42,10 @@ export function readFrontierRushView(s: GameState) {
     remaining,
     periodsLeft,
     stones,
+    lead,
+    marginal,
     qi,
+    target,
     reserve,
     through: Math.min(MORTAL_GRAND_CAP, s.bestTowerWave + RUSH_STAGES),
   }

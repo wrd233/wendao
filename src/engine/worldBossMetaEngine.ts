@@ -11,11 +11,31 @@ import { DAO_PRACTICE_XP_EVENTS as xp, grantDaoPracticeExpPatch } from './daoMas
 import { evaluateReincarnationGate, readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
 import { isResourceSinkUnlocked } from './resourceDisclosure';
 import { copiesNeededToMax, grantGuardianCopy, readStarGuardians, starPoolUnlocked } from './starGuardians/engine';
+import { raidEssence } from './progressionEconomy/raid';
 import { getEffectiveCapsWithDao } from './realmCapEngine';
 
 const opened = (s: GameState) => s.bestTowerWave >= WORLD_BOSS_SPECS[0].raidUnlockStage;
 export function worldBossTicketCap(s: GameState) {
   return WORLD_BOSS_TICKET_CAP + readArtifactAggregateBonuses(s).ticketCapBonus;
+}
+
+export function ticketPeriodMs(extraTicketsPerDay: number) {
+  return WORLD_BOSS_TICKET_REGEN_MS * WORLD_BOSS_DAILY_TICKETS / (WORLD_BOSS_DAILY_TICKETS + extraTicketsPerDay);
+}
+
+export function raidCrystalRate(state: GameState) {
+  return 1 + readArtifactAggregateBonuses(state).raidCrystalBonus +
+    (state.worldBoss?.records.red_furnace_lord?.everSlain ? .4 : 0);
+}
+
+function raidCrystals(base: number, thresholds: number, rate: number) {
+  return thresholds ? Math.round(base * (.3 + thresholds / 10) * rate) : 0;
+}
+
+export function sweepPreview(base: number, best: number, rate: number) {
+  const bars = best > 0 ? Math.max(1, Math.floor(best * WORLD_BOSS_SWEEP_RATIO)) : 0;
+  const thresholds = WORLD_BOSS_BAR_MILESTONES.filter(n => n <= bars).length;
+  return { bars, crystals: raidCrystals(base, thresholds, rate) };
 }
 
 export function readWorldBossState(state: GameState, now = Date.now()): WorldBossState {
@@ -24,8 +44,7 @@ export function readWorldBossState(state: GameState, now = Date.now()): WorldBos
     crystals: 0, lifeRebirthSeals: 0, records: {} };
   // 轮回后照常蓄令。溢出时间不入库，未满时保留不足一令的余数，时钟回拨永不倒退。
   const cap = worldBossTicketCap(state);
-  const daily = WORLD_BOSS_DAILY_TICKETS + readArtifactAggregateBonuses(state).extraTicketsPerDay;
-  const period = WORLD_BOSS_TICKET_REGEN_MS * WORLD_BOSS_DAILY_TICKETS / daily;
+  const period = ticketPeriodMs(readArtifactAggregateBonuses(state).extraTicketsPerDay);
   const elapsed = Math.max(0, now - old.lastTicketAt);
   const added = Math.floor(elapsed / period);
   const tickets = Math.min(cap, old.tickets + added);
@@ -105,9 +124,7 @@ export function settleWorldBossBattlePatch(state: GameState, outcome: WorldBossB
   const record = { ...prev, totalRaids: prev.totalRaids + 1, bestBarsBroken: Math.max(bars, prev.bestBarsBroken),
     claimedBarMilestones: [...prev.claimedBarMilestones, ...first] };
   // 八档日常，首档拿四成，满档拿 1.1 倍。首破每档单发一晶，不参与重复倍率。
-  const rate = 1 + readArtifactAggregateBonuses(state).raidCrystalBonus +
-    (world.records.red_furnace_lord?.everSlain ? .4 : 0);
-  const crystals = bars ? Math.round(spec.baseCrystalsPerRaid * (.3 + reached.length / 10) * rate) + first.length : 0;
+  const crystals = raidCrystals(spec.baseCrystalsPerRaid, reached.length, raidCrystalRate(state)) + first.length;
   const day = today(state, now);
   const raidsDoneToday = day.raidsDoneToday + 1;
   const dailyRoutine = { ...day, raidsDoneToday };
@@ -122,7 +139,8 @@ export function settleWorldBossBattlePatch(state: GameState, outcome: WorldBossB
   const materials = { ...sg.materials };
   const amount = reached.length + first.length;
   const cap = getEffectiveCapsWithDao(state);
-  if (isResourceSinkUnlocked(state, 'relicEssence')) patch.relicEssence = state.relicEssence + amount;
+  if (isResourceSinkUnlocked(state, 'relicEssence')) patch.relicEssence = state.relicEssence +
+    (state.grandTowerScale === 600 ? raidEssence(spec.order, reached.length, first) : amount);
   if (cap.guardianGuCap) materials.guMortal += amount * 2;
   if (cap.guardianGuCap >= 20 && (spec.order >= 2 || world.records.nether_bone_emperor?.everSlain)) {
     materials.guImmortal += amount;
@@ -142,7 +160,7 @@ export function sweepWorldBossPatch(state: GameState, bossId: WorldBossId, now =
   const { canSweep, bestBarsBroken } = getWorldBossAvailability(state, bossId, now);
   if (!canSweep) return null;
   return settleWorldBossBattlePatch(state, { bossId, mode: 'daily_raid', victory: true,
-    barsBroken: Math.max(1, Math.floor(bestBarsBroken * WORLD_BOSS_SWEEP_RATIO)), totalDamage: 0, hordeKills: 0,
+    barsBroken: sweepPreview(WORLD_BOSS_MAP[bossId].baseCrystalsPerRaid, bestBarsBroken, raidCrystalRate(state)).bars, totalDamage: 0, hordeKills: 0,
     shieldBreaks: 0, pillarsBroken: 0, starCoreBlasts: 0, durationSec: 0, usedManual: false }, now);
 }
 
@@ -168,8 +186,12 @@ export const WORLD_BOSS_SHOP_ITEMS: readonly ShopItem[] = [
 ];
 
 export function canBuyWorldBossShopItem(state: GameState, item: ShopItem) {
+  return !!state.worldBoss && state.worldBoss.crystals >= item.cost && worldBossItemOpen(state, item);
+}
+
+export function worldBossItemOpen(state: GameState, item: ShopItem) {
   const world = state.worldBoss;
-  if (!opened(state) || !world || world.crystals < item.cost) return false;
+  if (!opened(state) || !world) return false;
   if (item.guardian) {
     const pool = STAR_GUARDIAN_MAP[item.guardian].rarity === 'venerable' ? 'venerable' : 'standard';
     const owned = state.starGuardians?.owned[item.guardian];

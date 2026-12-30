@@ -1,0 +1,1283 @@
+{
+  "cap": 78,
+  "purchases": [
+    {
+      "to": 61,
+      "ceiling": 5750,
+      "cost": 5750,
+      "intrinsic": 0.003313831836896375,
+      "nineMinutesReady": true
+    },
+    {
+      "to": 62,
+      "ceiling": 12046,
+      "cost": 12046,
+      "intrinsic": 0.006638410731357514,
+      "nineMinutesReady": true
+    },
+    {
+      "to": 63,
+      "ceiling": 18940,
+      "cost": 18940,
+      "intrinsic": 0.009974203946755633,
+      "nineMinutesReady": true
+    },
+    {
+      "to": 64,
+      "ceiling": 26489,
+      "cost": 26489,
+      "intrinsic": 0.01332089997417607,
+      "nineMinutesReady": true
+    },
+    {
+      "to": 65,
+      "ceiling": 34756,
+      "cost": 34756,
+      "intrinsic": 0.016678810322533266,
+      "nineMinutesReady": true
+    },
+    {
+      "to": 66,
+      "ceiling": 43808,
+      "cost": 43808,
+      "intrinsic": 0.02004777923737011,
+      "nineMinutesReady": true
+    },
+    {
+      "to": 67,
+      "ceiling": 53720,
+      "cost": 53720,
+      "intrinsic": 0.023427962473143937,
+      "nineMinutesReady": true
+    },
+    {
+      "to": 68,
+      "ceiling": 64573,
+      "cost": 64573,
+      "intrinsic": 0.026819204275397635,
+      "nineMinutesReady": true
+    },
+    {
+      "to": 69,
+      "ceiling": 76457,
+      "cost": 76457,
+      "intrinsic": 0.030221816153045644,
+      "nineMinutesReady": true
+    },
+    {
+      "to": 70,
+      "ceiling": 89471,
+      "cost": 89471,
+      "intrinsic": 0.1643611372692071,
+      "nineMinutesReady": true
+    },
+    {
+      "to": 71,
+      "ceiling": 103721,
+      "cost": 103721,
+      "intrinsic": 0.1682194866893798,
+      "nineMinutesReady": true
+    },
+    {
+      "to": 72,
+      "ceiling": 119325,
+      "cost": 119325,
+      "intrinsic": 0.17209060797506437,
+      "nineMinutesReady": true
+    },
+    {
+      "to": 73,
+      "ceiling": 136411,
+      "cost": 136411,
+      "intrinsic": 0.17597450112626056,
+      "nineMinutesReady": true
+    },
+    {
+      "to": 74,
+      "ceiling": 155120,
+      "cost": 155120,
+      "intrinsic": 0.17987132189742572,
+      "nineMinutesReady": true
+    },
+    {
+      "to": 75,
+      "ceiling": 175606,
+      "cost": 175606,
+      "intrinsic": 0.18378107028856006,
+      "nineMinutesReady": true
+    },
+    {
+      "to": 76,
+      "ceiling": 198039,
+      "cost": 198039,
+      "intrinsic": 0.1877039020541209,
+      "nineMinutesReady": false
+    },
+    {
+      "to": 77,
+      "ceiling": 222603,
+      "cost": 222603,
+      "intrinsic": 0.1916395056851934,
+      "nineMinutesReady": false
+    },
+    {
+      "to": 78,
+      "ceiling": 249500,
+      "cost": 249500,
+      "intrinsic": 0.19558834844514994,
+      "nineMinutesReady": false
+    },
+    {
+      "to": 79,
+      "ceiling": 278952,
+      "reason": "invalid-target"
+    }
+  ],
+  "rows": [
+    {
+      "label": "hold",
+      "level": 60,
+      "realm": 3,
+      "stones": 265873,
+      "spirit": 16001.7560096229,
+      "cost": 0,
+      "ready": false,
+      "won": 0,
+      "options": [
+        {
+          "form": "sword",
+          "stance": "A",
+          "dps": 255502.81261380215,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1720573.2806,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "sword",
+          "stance": "B",
+          "dps": 250949.34937862397,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1025881.2197,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "blade",
+          "stance": "A",
+          "dps": 248733.92457355524,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2408581.2778,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "blade",
+          "stance": "B",
+          "dps": 249720.24466777346,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2259581.7305,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "thunder",
+          "stance": "A",
+          "dps": 252450.19588161632,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2393010.6721,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "thunder",
+          "stance": "B",
+          "dps": 253907.3677209122,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1948162.6116,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "gu",
+          "stance": "A",
+          "dps": 255507.96964420416,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1777360.0867,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "gu",
+          "stance": "B",
+          "dps": 256907.91064622498,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1754640.5945,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "star",
+          "stance": "A",
+          "dps": 253757.82589958864,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1992992.5061,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "star",
+          "stance": "B",
+          "dps": 251607.88191643148,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2118787.5024,
+          "hp": 197.5866805400493
+        }
+      ]
+    },
+    {
+      "label": "train61",
+      "level": 61,
+      "realm": 3,
+      "stones": 260123,
+      "spirit": 16001.7560096229,
+      "cost": 5750,
+      "ready": false,
+      "won": 0,
+      "options": [
+        {
+          "form": "sword",
+          "stance": "A",
+          "dps": 255599.00912713943,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1718010.9033,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "sword",
+          "stance": "B",
+          "dps": 251059.20511269555,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1022597.4598,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "blade",
+          "stance": "A",
+          "dps": 248850.54233417654,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2405706.5694,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "blade",
+          "stance": "B",
+          "dps": 249833.7321990942,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2256727.5065,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "thunder",
+          "stance": "A",
+          "dps": 252555.75276081666,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2390451.3704,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "thunder",
+          "stance": "B",
+          "dps": 254008.49395589042,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1945547.4032,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "gu",
+          "stance": "A",
+          "dps": 255604.05567495857,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1774819.4842,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "gu",
+          "stance": "B",
+          "dps": 257000.02657233117,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1752211.2649,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "star",
+          "stance": "A",
+          "dps": 253859.3780277301,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1990382.5799,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "star",
+          "stance": "B",
+          "dps": 251715.92767329648,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2116039.8125,
+          "hp": 197.5866805400493
+        }
+      ]
+    },
+    {
+      "label": "train65",
+      "level": 65,
+      "realm": 3,
+      "stones": 231117,
+      "spirit": 16001.7560096229,
+      "cost": 34756,
+      "ready": false,
+      "won": 0,
+      "options": [
+        {
+          "form": "sword",
+          "stance": "A",
+          "dps": 255984.14920739637,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1707751.9565,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "sword",
+          "stance": "B",
+          "dps": 251498.81388044337,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1009456.9039,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "blade",
+          "stance": "A",
+          "dps": 249317.11150337124,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2394205.2864,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "blade",
+          "stance": "B",
+          "dps": 250287.8269161987,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2245307.0011,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "thunder",
+          "stance": "A",
+          "dps": 252978.2088529924,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2380208.694,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "thunder",
+          "stance": "B",
+          "dps": 254413.28515710225,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1935079.1985,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "gu",
+          "stance": "A",
+          "dps": 255988.7595409196,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1764647.4902,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "gu",
+          "stance": "B",
+          "dps": 257368.88880573155,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1742483.4497,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "star",
+          "stance": "A",
+          "dps": 254265.86860290912,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1979935.6728,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "star",
+          "stance": "B",
+          "dps": 252148.31048018156,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2105044.034,
+          "hp": 197.5866805400493
+        }
+      ]
+    },
+    {
+      "label": "train70",
+      "level": 70,
+      "realm": 3,
+      "stones": 176402,
+      "spirit": 16001.7560096229,
+      "cost": 89471,
+      "ready": false,
+      "won": 0,
+      "options": [
+        {
+          "form": "sword",
+          "stance": "A",
+          "dps": 259952.0667046478,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1601873.1638,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "sword",
+          "stance": "B",
+          "dps": 256008.4078908748,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 874455.6096,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "blade",
+          "stance": "A",
+          "dps": 254100.95752846595,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2276279.9121,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "blade",
+          "stance": "B",
+          "dps": 254948.30620649565,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2128095.7172,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "thunder",
+          "stance": "A",
+          "dps": 257306.87298154074,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2274864.628,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "thunder",
+          "stance": "B",
+          "dps": 258568.2881908745,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1827260.7557,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "gu",
+          "stance": "A",
+          "dps": 259955.72023514786,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1659664.6592,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "gu",
+          "stance": "B",
+          "dps": 261175.94296519514,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1641950.836,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "star",
+          "stance": "A",
+          "dps": 258438.45100496308,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1872333.8939,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "star",
+          "stance": "B",
+          "dps": 256578.4194006823,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1992034.1335,
+          "hp": 197.5866805400493
+        }
+      ]
+    },
+    {
+      "label": "train78",
+      "level": 78,
+      "realm": 3,
+      "stones": 16373,
+      "spirit": 16001.7560096229,
+      "cost": 249500,
+      "ready": false,
+      "won": 0,
+      "options": [
+        {
+          "form": "sword",
+          "stance": "A",
+          "dps": 260731.6661367794,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1581107.4452,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "sword",
+          "stance": "B",
+          "dps": 256889.93743463192,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 848106.4199,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "blade",
+          "stance": "A",
+          "dps": 255032.59024486245,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2253314.4755,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "blade",
+          "stance": "B",
+          "dps": 255856.87669053228,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2105245.1382,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "thunder",
+          "stance": "A",
+          "dps": 258156.20849017156,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2254273.703,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "thunder",
+          "stance": "B",
+          "dps": 259384.62293868832,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1806150.9501,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "gu",
+          "stance": "A",
+          "dps": 260734.5780233155,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1639071.0455,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "gu",
+          "stance": "B",
+          "dps": 261924.83601785148,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1622200.7891,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "star",
+          "stance": "A",
+          "dps": 259257.9871045464,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1851272.8367,
+          "hp": 197.5866805400493
+        },
+        {
+          "form": "star",
+          "stance": "B",
+          "dps": 257446.32730663422,
+          "ehp": 298.68477095166145,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1969964.3227,
+          "hp": 197.5866805400493
+        }
+      ]
+    },
+    {
+      "label": "wait9",
+      "level": 60,
+      "realm": 3,
+      "stones": 300223,
+      "spirit": 17446.938422319858,
+      "cost": 0,
+      "ready": true,
+      "won": 0,
+      "options": [
+        {
+          "form": "sword",
+          "stance": "A",
+          "dps": 255661.64499373807,
+          "ehp": 298.7271726129357,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1716333.9867,
+          "hp": 197.50184904152212
+        },
+        {
+          "form": "sword",
+          "stance": "B",
+          "dps": 251130.76447288992,
+          "ehp": 298.7271726129357,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1020449.1151,
+          "hp": 197.50184904152212
+        },
+        {
+          "form": "blade",
+          "stance": "A",
+          "dps": 248926.86816177453,
+          "ehp": 298.7271726129357,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2403825.0718,
+          "hp": 197.50184904152212
+        },
+        {
+          "form": "blade",
+          "stance": "B",
+          "dps": 249908.0119621181,
+          "ehp": 298.7271726129357,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2254859.3688,
+          "hp": 197.50184904152212
+        },
+        {
+          "form": "thunder",
+          "stance": "A",
+          "dps": 252624.00222596253,
+          "ehp": 298.7271726129357,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2388778.571,
+          "hp": 197.50184904152212
+        },
+        {
+          "form": "thunder",
+          "stance": "B",
+          "dps": 254073.94229686388,
+          "ehp": 298.7271726129357,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1943838.0418,
+          "hp": 197.50184904152212
+        },
+        {
+          "form": "gu",
+          "stance": "A",
+          "dps": 255666.77729667578,
+          "ehp": 298.7271726129357,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1773156.8399,
+          "hp": 197.50184904152212
+        },
+        {
+          "form": "gu",
+          "stance": "B",
+          "dps": 257060.07673767977,
+          "ehp": 298.7271726129357,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1750621.6157,
+          "hp": 197.50184904152212
+        },
+        {
+          "form": "star",
+          "stance": "A",
+          "dps": 253925.13557534642,
+          "ehp": 298.7271726129357,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 1988675.8432,
+          "hp": 197.50184904152212
+        },
+        {
+          "form": "star",
+          "stance": "B",
+          "dps": 251785.93847050506,
+          "ehp": 298.7271726129357,
+          "won": false,
+          "reason": "timeout",
+          "seconds": 45,
+          "enemyHp": 2114243.3307,
+          "hp": 197.50184904152212
+        }
+      ]
+    },
+    {
+      "label": "advance9",
+      "level": 60,
+      "realm": 4,
+      "stones": 180036,
+      "spirit": 17342.680938669026,
+      "cost": 0,
+      "ready": false,
+      "won": 10,
+      "options": [
+        {
+          "form": "sword",
+          "stance": "A",
+          "dps": 627161.8608558283,
+          "ehp": 398.1312675346885,
+          "won": true,
+          "reason": "won",
+          "seconds": 20.108333333333334,
+          "enemyHp": 0,
+          "hp": 261.98167397295316
+        },
+        {
+          "form": "sword",
+          "stance": "B",
+          "dps": 614190.4787882662,
+          "ehp": 398.1312675346885,
+          "won": true,
+          "reason": "won",
+          "seconds": 19.166666666666668,
+          "enemyHp": 0,
+          "hp": 261.98167397295316
+        },
+        {
+          "form": "blade",
+          "stance": "A",
+          "dps": 608502.3412556179,
+          "ehp": 398.1312675346885,
+          "won": true,
+          "reason": "won",
+          "seconds": 21.616666666666667,
+          "enemyHp": 0,
+          "hp": 261.98167397295316
+        },
+        {
+          "form": "blade",
+          "stance": "B",
+          "dps": 617251.6863680952,
+          "ehp": 398.1312675346885,
+          "won": true,
+          "reason": "won",
+          "seconds": 20.05,
+          "enemyHp": 0,
+          "hp": 261.98167397295316
+        },
+        {
+          "form": "thunder",
+          "stance": "A",
+          "dps": 626129.4984829947,
+          "ehp": 398.1312675346885,
+          "won": true,
+          "reason": "won",
+          "seconds": 18.275,
+          "enemyHp": 0,
+          "hp": 261.98167397295316
+        },
+        {
+          "form": "thunder",
+          "stance": "B",
+          "dps": 626443.5313807039,
+          "ehp": 398.1312675346885,
+          "won": true,
+          "reason": "won",
+          "seconds": 21.008333333333333,
+          "enemyHp": 0,
+          "hp": 261.98167397295316
+        },
+        {
+          "form": "gu",
+          "stance": "A",
+          "dps": 633246.0906203021,
+          "ehp": 398.1312675346885,
+          "won": true,
+          "reason": "won",
+          "seconds": 18.55,
+          "enemyHp": 0,
+          "hp": 261.98167397295316
+        },
+        {
+          "form": "gu",
+          "stance": "B",
+          "dps": 637478.0590229477,
+          "ehp": 398.1312675346885,
+          "won": true,
+          "reason": "won",
+          "seconds": 18.341666666666665,
+          "enemyHp": 0,
+          "hp": 261.98167397295316
+        },
+        {
+          "form": "star",
+          "stance": "A",
+          "dps": 624865.9777518943,
+          "ehp": 398.1312675346885,
+          "won": true,
+          "reason": "won",
+          "seconds": 20.733333333333334,
+          "enemyHp": 0,
+          "hp": 261.98167397295316
+        },
+        {
+          "form": "star",
+          "stance": "B",
+          "dps": 626902.2656361378,
+          "ehp": 398.1312675346885,
+          "won": true,
+          "reason": "won",
+          "seconds": 18.341666666666665,
+          "enemyHp": 0,
+          "hp": 261.98167397295316
+        }
+      ]
+    },
+    {
+      "label": "rush8h",
+      "level": 60,
+      "realm": 3,
+      "stones": 2005996,
+      "spirit": 55883.28783836481,
+      "cost": 85582,
+      "ready": true,
+      "won": 10,
+      "options": [
+        {
+          "form": "sword",
+          "stance": "A",
+          "dps": 257178.81245019913,
+          "ehp": 300.26949714538716,
+          "won": true,
+          "reason": "won",
+          "seconds": 40.733333333333334,
+          "enemyHp": 0,
+          "hp": 197.19092861548734
+        },
+        {
+          "form": "sword",
+          "stance": "B",
+          "dps": 252860.62682882338,
+          "ehp": 300.26949714538716,
+          "won": true,
+          "reason": "won",
+          "seconds": 37.425,
+          "enemyHp": 0,
+          "hp": 197.19092861548734
+        },
+        {
+          "form": "blade",
+          "stance": "A",
+          "dps": 250765.10288846027,
+          "ehp": 300.26949714538716,
+          "won": true,
+          "reason": "won",
+          "seconds": 44.766666666666666,
+          "enemyHp": 0,
+          "hp": 197.19092861548734
+        },
+        {
+          "form": "blade",
+          "stance": "B",
+          "dps": 251697.60443536498,
+          "ehp": 300.26949714538716,
+          "won": true,
+          "reason": "won",
+          "seconds": 44.016666666666666,
+          "enemyHp": 0,
+          "hp": 197.19092861548734
+        },
+        {
+          "form": "thunder",
+          "stance": "A",
+          "dps": 254282.26329374936,
+          "ehp": 300.26949714538716,
+          "won": true,
+          "reason": "won",
+          "seconds": 44.80833333333333,
+          "enemyHp": 0,
+          "hp": 197.19092861548734
+        },
+        {
+          "form": "thunder",
+          "stance": "B",
+          "dps": 255664.09207360147,
+          "ehp": 300.26949714538716,
+          "won": true,
+          "reason": "won",
+          "seconds": 41.81666666666667,
+          "enemyHp": 0,
+          "hp": 197.19092861548734
+        },
+        {
+          "form": "gu",
+          "stance": "A",
+          "dps": 257183.7115509113,
+          "ehp": 300.26949714538716,
+          "won": true,
+          "reason": "won",
+          "seconds": 41.175,
+          "enemyHp": 0,
+          "hp": 197.19092861548734
+        },
+        {
+          "form": "gu",
+          "stance": "B",
+          "dps": 258514.34999617247,
+          "ehp": 300.26949714538716,
+          "won": true,
+          "reason": "won",
+          "seconds": 41.56666666666667,
+          "enemyHp": 0,
+          "hp": 197.19092861548734
+        },
+        {
+          "form": "star",
+          "stance": "A",
+          "dps": 255522.2113739549,
+          "ehp": 300.26949714538716,
+          "won": true,
+          "reason": "won",
+          "seconds": 42.8,
+          "enemyHp": 0,
+          "hp": 197.19092861548734
+        },
+        {
+          "form": "star",
+          "stance": "B",
+          "dps": 253484.20322516753,
+          "ehp": 300.26949714538716,
+          "won": true,
+          "reason": "won",
+          "seconds": 43.025,
+          "enemyHp": 0,
+          "hp": 197.19092861548734
+        }
+      ]
+    },
+    {
+      "label": "advance8h",
+      "level": 60,
+      "realm": 4,
+      "stones": 1971391,
+      "spirit": 55749.2234674521,
+      "cost": 0,
+      "ready": false,
+      "won": 10,
+      "options": [
+        {
+          "form": "sword",
+          "stance": "A",
+          "dps": 632178.7979958864,
+          "ehp": 400.96738053991606,
+          "won": true,
+          "reason": "won",
+          "seconds": 20.108333333333334,
+          "enemyHp": 0,
+          "hp": 261.7109480658647
+        },
+        {
+          "form": "sword",
+          "stance": "B",
+          "dps": 619530.7075112588,
+          "ehp": 400.96738053991606,
+          "won": true,
+          "reason": "won",
+          "seconds": 19.166666666666668,
+          "enemyHp": 0,
+          "hp": 261.7109480658647
+        },
+        {
+          "form": "blade",
+          "stance": "A",
+          "dps": 613987.4803986567,
+          "ehp": 400.96738053991606,
+          "won": true,
+          "reason": "won",
+          "seconds": 21.616666666666667,
+          "enemyHp": 0,
+          "hp": 261.7109480658647
+        },
+        {
+          "form": "blade",
+          "stance": "B",
+          "dps": 622514.7208135761,
+          "ehp": 400.96738053991606,
+          "won": true,
+          "reason": "won",
+          "seconds": 20.05,
+          "enemyHp": 0,
+          "hp": 261.7109480658647
+        },
+        {
+          "form": "thunder",
+          "stance": "A",
+          "dps": 631171.8005423442,
+          "ehp": 400.96738053991606,
+          "won": true,
+          "reason": "won",
+          "seconds": 18.166666666666668,
+          "enemyHp": 0,
+          "hp": 261.7109480658647
+        },
+        {
+          "form": "thunder",
+          "stance": "B",
+          "dps": 631478.111035201,
+          "ehp": 400.96738053991606,
+          "won": true,
+          "reason": "won",
+          "seconds": 20.916666666666668,
+          "enemyHp": 0,
+          "hp": 261.7109480658647
+        },
+        {
+          "form": "gu",
+          "stance": "A",
+          "dps": 638114.8229334984,
+          "ehp": 400.96738053991606,
+          "won": true,
+          "reason": "won",
+          "seconds": 18.275,
+          "enemyHp": 0,
+          "hp": 261.7109480658647
+        },
+        {
+          "form": "gu",
+          "stance": "B",
+          "dps": 642244.9999213254,
+          "ehp": 400.96738053991606,
+          "won": true,
+          "reason": "won",
+          "seconds": 18.108333333333334,
+          "enemyHp": 0,
+          "hp": 261.7109480658647
+        },
+        {
+          "form": "star",
+          "stance": "A",
+          "dps": 629939.4102015424,
+          "ehp": 400.96738053991606,
+          "won": true,
+          "reason": "won",
+          "seconds": 20.45,
+          "enemyHp": 0,
+          "hp": 261.7109480658647
+        },
+        {
+          "form": "star",
+          "stance": "B",
+          "dps": 631925.5750295514,
+          "ehp": 400.96738053991606,
+          "won": true,
+          "reason": "won",
+          "seconds": 18.108333333333334,
+          "enemyHp": 0,
+          "hp": 261.7109480658647
+        }
+      ]
+    }
+  ],
+  "raids": [
+    {
+      "barsBroken": 0,
+      "essence": 0,
+      "crystals": 0
+    },
+    {
+      "barsBroken": 1,
+      "essence": 9,
+      "crystals": 3
+    },
+    {
+      "barsBroken": 3,
+      "essence": 9,
+      "crystals": 4
+    },
+    {
+      "barsBroken": 5,
+      "essence": 9,
+      "crystals": 5
+    },
+    {
+      "barsBroken": 8,
+      "essence": 9,
+      "crystals": 7
+    },
+    {
+      "barsBroken": 12,
+      "essence": 10,
+      "crystals": 8
+    },
+    {
+      "barsBroken": 18,
+      "essence": 12,
+      "crystals": 10
+    },
+    {
+      "barsBroken": 25,
+      "essence": 14,
+      "crystals": 11
+    },
+    {
+      "barsBroken": 30,
+      "essence": 16,
+      "crystals": 12
+    }
+  ]
+}

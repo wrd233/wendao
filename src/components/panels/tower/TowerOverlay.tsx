@@ -1,3 +1,4 @@
+import { InvestmentReading } from '../../relic/InvestmentReading';
 import { TowerBadge } from '../../visuals/Badges';
 import {ActionForgeButton,JadeReading,VictoryLootTray,type LootSlot} from '../../gameUi';
 import { formatNumber } from '../../../utils/format';
@@ -282,6 +283,8 @@ function DecisionView({ step, prior,limit, onAdvance, onLobby, onExplore, onRetr
                   )}
                 </div>
                 <p>{defeatBottleneck.causeAction}</p>
+                {useGameStore.getState().grandTowerScale === 600 && floor === useGameStore.getState().bestTowerWave + 1 &&
+                  useGameStore.getState().unlockedSystems.includes('gear') && <InvestmentReading floor={floor}/>}
                 <button
                   type="button"
                   className="ink-action"

@@ -18,7 +18,6 @@ import {
   WORLD_BOSS_MAX_BARS,
   WORLD_BOSS_RAID_DURATION_SEC,
   WORLD_BOSS_SPECS,
-  WORLD_BOSS_SWEEP_RATIO,
   WORLD_BOSS_TICKET_CAP,
   type WorldBossId,
   type WorldBossRecord,
@@ -27,6 +26,7 @@ import {
 } from '../../data/playerLoopContract';
 import { WORLD_BOSS_ART, worldBossPortraitAsset } from '../../data/worldBossArt';
 import { WORLD_BOSS_COPY, WORLD_BOSS_SHOP_CATALOG, type WorldBossShopItemSpec } from '../../data/v11StoryCopy';
+import { sweepPreview } from '../../engine/worldBossMetaEngine';
 import { formatDuration } from '../../utils/format';
 import { InkDialog } from '../modals/InkDialog';
 import './worldBoss.css';
@@ -39,6 +39,7 @@ export interface WorldBossHallProps {
   worldBoss: WorldBossState;
   /** 当前最高已通关锁妖塔层数，用于判定日常讨伐与真身斩杀解锁 */
   bestTowerStage: number;
+  raidRate?: number;
   selectedBossId?: WorldBossId;
   onSelectBoss?: (bossId: WorldBossId) => void;
   onStartRaid: (bossId: WorldBossId) => void;
@@ -65,15 +66,11 @@ function formatStageAnchor(stage: number): string {
   return `${domain}-${sub}（第 ${stage} 关）`;
 }
 
-export function estimateSweepPreview(spec: WorldBossSpec, bestBarsBroken: number): {
+export function estimateSweepPreview(spec: WorldBossSpec, bestBarsBroken: number, rate = 1): {
   bars: number;
   crystals: number;
 } {
-  if (bestBarsBroken <= 0) return { bars: 0, crystals: 0 };
-  const bars = Math.max(1, Math.floor(bestBarsBroken * WORLD_BOSS_SWEEP_RATIO));
-  const tierFactor = 1 + Math.min(1.5, bars / 18);
-  const crystals = Math.max(1, Math.round(spec.baseCrystalsPerRaid * tierFactor * WORLD_BOSS_SWEEP_RATIO));
-  return { bars, crystals };
+  return sweepPreview(spec.baseCrystalsPerRaid, bestBarsBroken, rate);
 }
 
 /** 五尊世界 BOSS 专属矢量回退徽章（供图集未就绪或独立测试使用） */
@@ -175,6 +172,7 @@ export function WorldBossHall({
   onBuyShopItem,
   shopItems,
   ticketCapBonus = 0,
+  raidRate = 1,
   nextTicketInSec,
   onClose,
   initialShopOpen = false,
@@ -204,7 +202,7 @@ export function WorldBossHall({
   const killUnlocked = bestTowerStage >= activeSpec.killUnlockStage;
   const canRaid = raidUnlocked && tickets > 0;
   const canSweep = raidUnlocked && tickets > 0 && activeRecord.bestBarsBroken > 0;
-  const sweepPreview = estimateSweepPreview(activeSpec, activeRecord.bestBarsBroken);
+  const sweepPreview = estimateSweepPreview(activeSpec, activeRecord.bestBarsBroken, raidRate);
 
   const resolvedShopItems = useMemo<readonly WorldBossShopItemView[]>(() => {
     if (shopItems) return shopItems;
@@ -477,7 +475,7 @@ export function WorldBossHall({
         >
           <div className="ink-dialog-body wb-shop-body">
             <p className="wb-shop-lead">
-              镇世魂晶跨世永久保留。优先凑齐本世轮回信物推开天门，余晶可换尊者星陨玉或为太古神器升星。
+              魂晶和碎片跨世保留，轮回信物只算本世。等待按当前最高收益连续扫荡估算，真身首杀另计。
             </p>
             <ul className="wb-shop-list" data-local-scroll>
               {resolvedShopItems.map((item) => {

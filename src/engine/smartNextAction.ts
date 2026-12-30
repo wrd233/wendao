@@ -1,3 +1,4 @@
+import { getEffectiveCapsWithDao } from './realmCapEngine';
 import { inFurnaceWindow, canSuppress } from './alchemyEngine';
 import { forgeAvailable, mainQuestStepRoute, storyGoalProgress } from './questEngine';
 import { RELIC_MAP } from '../data/relicsAndTechniques';
@@ -52,7 +53,7 @@ export function pickSmartNextAction(state: GameState): SmartNextAction | null {
   }
 
   const weapon = state.unlockedSystems.includes('gear') ? equippedWeaponOriginal(state) : null;
-  if (weapon && weapon.item.stars < 5 && (forgeAvailable(state) || weapon.item.stars > 1) &&
+  if (weapon && weapon.item.stars < (state.grandTowerScale === 600 ? getEffectiveCapsWithDao(state).weaponStarCap : 5) && (forgeAvailable(state) || weapon.item.stars > 1) &&
       (weapon.item.enhance ?? 0) >= enhanceCapFor(weapon.item, state)) {
     const stars = weapon.item.stars + 1;
     const price = trainingPrice24('star', stars);
@@ -122,7 +123,7 @@ export function pickSmartNextAction(state: GameState): SmartNextAction | null {
         return {
           kind: 'enhance',
           label: `${name} 可淬锋 +${affordable} 级`,
-          badge: `伤害 +${Math.round((weaponDamageRatio(state, item.id, lvCursor) - 1) * 1000) / 10}%`,
+          badge: `${state.grandTowerScale === 600 ? '主兵倍率' : '伤害'} +${Math.round((weaponDamageRatio(state, item.id, lvCursor) - 1) * 1000) / 10}%`,
           system: 'gear',
           tone: 'gold',
         };

@@ -51,7 +51,7 @@ interface Props {
 
 export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onChallengeStart, onBattleFullscreenChange, tutorial, onTutorialReport, onTutorialDefeat }: Props) {
   useVisitedAssets();
-  const { sheet, guide, openSheet, closeSheet, dismissGuide, navigateTo, returnToHub } = useSceneUi();
+  const { sheet, guide, openSheet, closeSheet, dismissGuide, navigateTo, returnToHub, followGuide } = useSceneUi();
   useEffect(()=>{ journey.beginNavigation()('combat',guide?'guide':'chosen'); },[]);
   const plan = useGameStore(useShallow(({ towerInk: { form, stance, auto, attachedDao } }): TowerPlan => ({
     form, stance, auto, ...(attachedDao !== undefined ? { attachedDao } : {}),
@@ -326,6 +326,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
                 if (prev) {
                   setChainReport({
                     reason,
+                    defeat: reason === 'defeat' ? { floor: battle.setup.floor, timeout: battle.status !== 'lose' } : undefined,
                     startStage: prev.startStage,
                     lastCleared: prev.lastCleared,
                     clears: prev.clears,
@@ -387,11 +388,20 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
           {chainReport && !(activeMilestone?.stage === 50) && (
             <GrandChainReport
               data={chainReport}
+              onAdvice={action => {
+                setChainReport(null);
+                setGrandChain(null);
+                setSelected(null);
+                if (action.system === 'hub') returnToHub();
+                else if (action.anchor.startsWith('shell:')) openSheet(action.anchor as Parameters<typeof openSheet>[0]);
+                else if (action.system !== 'combat') followGuide({ system: action.system, anchor: action.anchor,
+                  hint: action.headline, stepHint: action.causeAction });
+              }}
               onContinue={() => {
                 const next = Math.min(limit, useGameStore.getState().bestTowerWave + 1);
                 setChainReport(null);
                 setGrandChain(null);
-                requestAnimationFrame(() => start(next));
+                prepare(next);
               }}
               onReturn={() => {
                 setChainReport(null);

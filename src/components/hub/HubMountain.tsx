@@ -376,16 +376,16 @@ export function HubMountain({
 
     if (
       bottleneck &&
-      bottleneck.shortfall === 0 &&
+      (bottleneck.shortfall === 0 || bottleneck.kind === 'breakthrough_wait') &&
       d.status !== 'claim' &&
       d.reason !== 'chapter-boss' &&
       d.reason !== 'chapter-choice' &&
-      (bottleneck.kind === 'weapon_star_cap' || bottleneck.kind === 'cave_qi_engine' || bottleneck.kind === 'alchemy_power_pill')
+      (bottleneck.kind === 'breakthrough_wait' || bottleneck.kind === 'weapon_star_cap' || bottleneck.kind === 'cave_qi_engine' || bottleneck.kind === 'alchemy_power_pill')
     ) {
       return {
         title: bottleneck.headline,
         tip: bottleneck.causeAction,
-        badge: bottleneck.expectedGainPct ? `+${bottleneck.expectedGainPct}%` : '立竿见影',
+        badge: bottleneck.kind === 'breakthrough_wait' ? '差 ' + formatNumber(bottleneck.shortfall) : bottleneck.expectedGainPct ? `+${bottleneck.expectedGainPct}%` : '可行动',
         tone: bottleneck.tone,
         nextSystem: bottleneck.system === 'hub' ? undefined : bottleneck.system,
         act: () => {
@@ -413,7 +413,7 @@ export function HubMountain({
         ? `再破 ${nextHorizon.stagesAway} 关直抵 ${nextHorizon.label} · ${nextHorizon.previewSummary}`
         : detailFor(d, state.grandTowerScale === 600) || destination(d);
     const badge = d.reason === 'enhance-gear'
-      ? (smart?.kind === 'enhance' ? smart.badge : '伤害立涨')
+      ? (smart?.kind === 'enhance' ? smart.badge : '淬锋主兵')
       : d.reason === 'open-node' && smart?.kind === 'meridian'
         ? smart.badge
         : nextHorizon

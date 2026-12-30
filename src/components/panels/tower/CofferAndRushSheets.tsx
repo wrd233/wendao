@@ -2,6 +2,8 @@ import { Clock, Flame, Gift, Shield, Sparkles } from 'lucide-react';
 import { MOUNTAIN_ART_PATHS } from '../../../data/fiveDomainsContract';
 import { toGrandStageRef } from '../../../data/grandTowerContract';
 import { readCofferEvolutionView } from '../../../engine/cofferEvolutionEngine';
+import { grandCultivationGoal } from '../../../engine/tribulationEngine';
+import { incomeLead, stoneMinutes } from '../../../engine/progressionEconomy/forecast';
 import { readFrontierRushView } from '../../../engine/frontierRushEngine';
 import { totalLongevityChests } from '../../../engine/glossaryCounters';
 import { useWorldStore as useGameStore } from '../../../store/worldStore';
@@ -81,7 +83,7 @@ export function CofferEvolutionSheet({
             <div>
               <Sparkles size={14} style={{ verticalAlign: '-2px', marginRight: 5 }} aria-hidden="true" />
               <strong>下一阶进化：</strong>
-              通关 {toGrandStageRef(coffer.nextStage).label} 进阶【{coffer.nextName}】，抬高每轮保底器魄产量
+              通关 {toGrandStageRef(coffer.nextStage).label} 进阶【{coffer.nextName}】，抽中器魄时多得 1 个
             </div>
           )}
         </div>
@@ -146,9 +148,11 @@ export function FrontierRushSheet({
 }) {
   const state = useGameStore();
   const rush = readFrontierRushView(state);
+  const canBreak = grandCultivationGoal(state).ready;
   const throughLabel = toGrandStageRef(rush.through).label;
 
   const missingReasons: string[] = [];
+  if (!rush.crossing) missingReasons.push('下一关须恰好跨一大境，且仍在凡界');
   if (!rush.deployed) missingReasons.push('请先在【器阵 → 星宫护道】安排至少 1 位护道人上阵');
   if (rush.periodsLeft > 0) missingReasons.push(`蓄势冷却中：还需累计 ${rush.periodsLeft} 个 2 小时聚宝盆保底周期`);
   if (rush.remaining > 0) missingReasons.push(`当前越境蓄势仍在生效，余 ${rush.remaining} 关`);
@@ -157,7 +161,7 @@ export function FrontierRushSheet({
       `灵石不足（需在保留破境安全垫 ${formatNumber(rush.reserve)} 灵石之外，另余 ${formatNumber(rush.stones)} 灵石）`,
     );
   }
-  if (state.qi < rush.qi) {
+  if (state.qi < rush.target + rush.qi) {
     missingReasons.push(`灵气需在满足当前小境目标外，另余 ${formatNumber(rush.qi)} 灵气`);
   }
 
@@ -165,7 +169,7 @@ export function FrontierRushSheet({
     <InkSheet
       id="combat:frontier-rush"
       title="越境蓄势 · 暂消一重道压"
-      eyebrow="仅用余粮换取 11 关跨境直通窗口"
+      eyebrow="用余粮暂消道压，仍需出战"
       onClose={onClose}
     >
       <div className="fd-rush-sheet">
@@ -173,7 +177,7 @@ export function FrontierRushSheet({
           <div>
             <Flame size={14} style={{ verticalAlign: '-2px', marginRight: 5 }} aria-hidden="true" />
             <strong>生效范围：</strong>
-            推进至 <strong>{throughLabel}</strong> 关前（共 11 关），对跨一大境的新关<strong>完全抵消一重道压</strong>（输出与承伤回归 ×1，战败不耗次数）。
+            推进至 <strong>{throughLabel}</strong> 为止（最多 11 关），对跨一大境的新关<strong>完全抵消一重道压</strong>（输出与承伤回归 ×1，战败不耗次数）。
           </div>
           <div>
             <Shield size={14} style={{ verticalAlign: '-2px', marginRight: 5 }} aria-hidden="true" />
@@ -185,6 +189,13 @@ export function FrontierRushSheet({
           </div>
         </div>
 
+        {rush.crossing && !rush.remaining && (
+          <p className="num-tabular">
+            灵石约合 {stoneMinutes(state, rush.stones)} 分钟挂机。若提前两小时打到 {toGrandStageRef(rush.lead).label}，
+            预计多得 {formatNumber(incomeLead(state, rush.lead, 120))} 灵石。未过关无增收。
+          </p>
+        )}
+        {canBreak && <p>现在可以先冲关，破境后再看是否还需蓄势。</p>}
         {missingReasons.length > 0 && !rush.ready && (
           <div className="im-teaser-box" role="status">
             <strong>尚未就绪：</strong>
@@ -195,10 +206,12 @@ export function FrontierRushSheet({
         )}
 
         <div className="ui-bar">
+          {canBreak && rush.ready && <button type="button" className="ink-primary"
+            onClick={() => { onClose(); onJumpCultivation(); }}>先去破境</button>}
           {rush.ready ? (
             <button
               type="button"
-              className="ink-primary glow-gold-ready"
+              className={canBreak ? 'ink-action' : 'ink-primary glow-gold-ready'}
               data-v13="confirm-frontier-rush"
               onClick={() => {
                 if (state.activateFrontierRush()) {

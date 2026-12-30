@@ -1,0 +1,1777 @@
+{
+  "domains": [
+    {
+      "domainIndex": 0,
+      "realmIndex": 1,
+      "domainSegment": 0,
+      "cultivationMultiplier": 1.6,
+      "realmForce": 1,
+      "Q": 42930,
+      "stages": [
+        {
+          "target": 7728,
+          "cap": 9660,
+          "force": 1
+        },
+        {
+          "target": 10304,
+          "cap": 12880,
+          "force": 1.38
+        },
+        {
+          "target": 13738,
+          "cap": 17173,
+          "force": 1.9
+        },
+        {
+          "target": 42930,
+          "cap": 53663,
+          "force": 2.62
+        }
+      ],
+      "minTowerWave": 50,
+      "spiritMin": 604,
+      "spiritStones": 961,
+      "stoneMinutes": 7
+    },
+    {
+      "domainIndex": 1,
+      "realmIndex": 2,
+      "domainSegment": 0,
+      "cultivationMultiplier": 5.120000000000001,
+      "realmForce": 2.55,
+      "Q": 354603,
+      "stages": [
+        {
+          "target": 63829,
+          "cap": 79787,
+          "force": 1
+        },
+        {
+          "target": 85105,
+          "cap": 106382,
+          "force": 1.38
+        },
+        {
+          "target": 113473,
+          "cap": 141842,
+          "force": 1.9
+        },
+        {
+          "target": 354603,
+          "cap": 443254,
+          "force": 2.62
+        }
+      ],
+      "minTowerWave": 100,
+      "spiritMin": 4492,
+      "spiritStones": 11346,
+      "stoneMinutes": 21
+    },
+    {
+      "domainIndex": 2,
+      "realmIndex": 3,
+      "domainSegment": 0,
+      "cultivationMultiplier": 16.384000000000004,
+      "realmForce": 6.5024999999999995,
+      "Q": 2372530,
+      "stages": [
+        {
+          "target": 427056,
+          "cap": 533820,
+          "force": 1
+        },
+        {
+          "target": 569408,
+          "cap": 711760,
+          "force": 1.38
+        },
+        {
+          "target": 759210,
+          "cap": 949013,
+          "force": 1.9
+        },
+        {
+          "target": 2372530,
+          "cap": 2965663,
+          "force": 2.62
+        }
+      ],
+      "minTowerWave": 150,
+      "spiritMin": 17394,
+      "spiritStones": 121128,
+      "stoneMinutes": 58
+    },
+    {
+      "domainIndex": 3,
+      "realmIndex": 4,
+      "domainSegment": 0,
+      "cultivationMultiplier": 52.42880000000002,
+      "realmForce": 16.581374999999998,
+      "Q": 12738233,
+      "stages": [
+        {
+          "target": 2292882,
+          "cap": 2866103,
+          "force": 1
+        },
+        {
+          "target": 3057176,
+          "cap": 3821470,
+          "force": 1.38
+        },
+        {
+          "target": 4076235,
+          "cap": 5095294,
+          "force": 1.9
+        },
+        {
+          "target": 12738233,
+          "cap": 15922792,
+          "force": 2.62
+        }
+      ],
+      "minTowerWave": 200,
+      "spiritMin": 55014,
+      "spiritStones": 942845,
+      "stoneMinutes": 120
+    },
+    {
+      "domainIndex": 4,
+      "realmIndex": 4,
+      "domainSegment": 1,
+      "cultivationMultiplier": 167.77216000000004,
+      "realmForce": 42.28250624999999,
+      "Q": 68291041,
+      "stages": [
+        {
+          "target": 12292388,
+          "cap": 15365485,
+          "force": 1
+        },
+        {
+          "target": 16389850,
+          "cap": 20487313,
+          "force": 1.38
+        },
+        {
+          "target": 21853134,
+          "cap": 27316418,
+          "force": 1.9
+        },
+        {
+          "target": 68291041,
+          "cap": 85363802,
+          "force": 2.62
+        }
+      ],
+      "minTowerWave": 250,
+      "spiritMin": 113424,
+      "spiritStones": 5101015,
+      "stoneMinutes": 200
+    },
+    {
+      "domainIndex": 5,
+      "realmIndex": 5,
+      "domainSegment": 0,
+      "cultivationMultiplier": 536.8709120000002,
+      "realmForce": 107.82039093749997,
+      "Q": 331684496,
+      "stages": [
+        {
+          "target": 59703210,
+          "cap": 74629013,
+          "force": 1
+        },
+        {
+          "target": 79604280,
+          "cap": 99505350,
+          "force": 1.38
+        },
+        {
+          "target": 106139039,
+          "cap": 132673799,
+          "force": 1.9
+        },
+        {
+          "target": 331684496,
+          "cap": 414605620,
+          "force": 2.62
+        }
+      ],
+      "minTowerWave": 300,
+      "spiritMin": 203280,
+      "spiritStones": 7683487,
+      "stoneMinutes": 170
+    },
+    {
+      "domainIndex": 6,
+      "realmIndex": 5,
+      "domainSegment": 1,
+      "cultivationMultiplier": 1717.9869184000008,
+      "realmForce": 274.94199689062486,
+      "Q": 1509652433,
+      "stages": [
+        {
+          "target": 271737438,
+          "cap": 339671798,
+          "force": 1
+        },
+        {
+          "target": 362316584,
+          "cap": 452895730,
+          "force": 1.38
+        },
+        {
+          "target": 483088779,
+          "cap": 603860974,
+          "force": 1.9
+        },
+        {
+          "target": 1509652433,
+          "cap": 1887065542,
+          "force": 2.62
+        }
+      ],
+      "minTowerWave": 350,
+      "spiritMin": 315600,
+      "spiritStones": 22967187,
+      "stoneMinutes": 342
+    },
+    {
+      "domainIndex": 7,
+      "realmIndex": 6,
+      "domainSegment": 0,
+      "cultivationMultiplier": 5497.558138880002,
+      "realmForce": 701.1020920710934,
+      "Q": 7014288324,
+      "stages": [
+        {
+          "target": 1262571899,
+          "cap": 1578214874,
+          "force": 1
+        },
+        {
+          "target": 1683429198,
+          "cap": 2104286498,
+          "force": 1.38
+        },
+        {
+          "target": 2244572264,
+          "cap": 2805715330,
+          "force": 1.9
+        },
+        {
+          "target": 7014288324,
+          "cap": 8767860405,
+          "force": 2.62
+        }
+      ],
+      "minTowerWave": 400,
+      "spiritMin": 524457,
+      "spiritStones": 27363676,
+      "stoneMinutes": 280
+    },
+    {
+      "domainIndex": 8,
+      "realmIndex": 7,
+      "domainSegment": 0,
+      "cultivationMultiplier": 17592.18604441601,
+      "realmForce": 1787.810334781288,
+      "Q": 31286824718,
+      "stages": [
+        {
+          "target": 5631628450,
+          "cap": 7039535563,
+          "force": 1
+        },
+        {
+          "target": 7508837933,
+          "cap": 9386047417,
+          "force": 1.38
+        },
+        {
+          "target": 10011783910,
+          "cap": 12514729888,
+          "force": 1.9
+        },
+        {
+          "target": 31286824718,
+          "cap": 39108530898,
+          "force": 2.62
+        }
+      ],
+      "minTowerWave": 450,
+      "spiritMin": 839727,
+      "spiritStones": 65872759,
+      "stoneMinutes": 480
+    },
+    {
+      "domainIndex": 9,
+      "realmIndex": 8,
+      "domainSegment": 0,
+      "cultivationMultiplier": 56294.99534213123,
+      "realmForce": 4558.916353692284,
+      "Q": 135676586331,
+      "stages": [
+        {
+          "target": 24421785540,
+          "cap": 30527231925,
+          "force": 1
+        },
+        {
+          "target": 32562380720,
+          "cap": 40702975900,
+          "force": 1.38
+        },
+        {
+          "target": 43416507626,
+          "cap": 54270634533,
+          "force": 1.9
+        },
+        {
+          "target": 135676586331,
+          "cap": 169595732914,
+          "force": 2.62
+        }
+      ],
+      "minTowerWave": 500,
+      "spiritMin": 1491147,
+      "spiritStones": 72431607,
+      "stoneMinutes": 390
+    },
+    {
+      "domainIndex": 10,
+      "realmIndex": 9,
+      "domainSegment": 0,
+      "cultivationMultiplier": 180143.98509481995,
+      "realmForce": 11625.236701915324,
+      "Q": 576359537745,
+      "stages": [
+        {
+          "target": 103744716795,
+          "cap": 129680895994,
+          "force": 1
+        },
+        {
+          "target": 138326289059,
+          "cap": 172907861324,
+          "force": 1.38
+        },
+        {
+          "target": 184435052079,
+          "cap": 230543815099,
+          "force": 1.9
+        },
+        {
+          "target": 576359537745,
+          "cap": 720449422182,
+          "force": 2.62
+        }
+      ],
+      "minTowerWave": 550,
+      "spiritMin": 2433627,
+      "spiritStones": 111567931,
+      "stoneMinutes": 480
+    },
+    {
+      "domainIndex": 11,
+      "realmIndex": 10,
+      "domainSegment": 0,
+      "cultivationMultiplier": 576460.7523034238,
+      "realmForce": 29644.353589884075,
+      "Q": 2410142028877,
+      "stages": [
+        {
+          "target": 433825565198,
+          "cap": 542281956498,
+          "force": 1
+        },
+        {
+          "target": 578434086931,
+          "cap": 723042608664,
+          "force": 1.38
+        },
+        {
+          "target": 771245449241,
+          "cap": 964056811552,
+          "force": 1.9
+        },
+        {
+          "target": 2410142028877,
+          "cap": 3012677536097,
+          "force": 2.62
+        }
+      ],
+      "minTowerWave": 600,
+      "spiritMin": 4075227,
+      "spiritStones": 139628483,
+      "stoneMinutes": 480
+    },
+    {
+      "domainIndex": 12,
+      "realmIndex": 11,
+      "domainSegment": 0,
+      "cultivationMultiplier": 1844674.4073709564,
+      "realmForce": 75593.10165420438,
+      "Q": 8569393880452,
+      "stages": [
+        {
+          "target": 1542490898482,
+          "cap": 1928113623103,
+          "force": 1
+        },
+        {
+          "target": 2056654531309,
+          "cap": 2570818164137,
+          "force": 1.38
+        },
+        {
+          "target": 2742206041745,
+          "cap": 3427757552182,
+          "force": 1.9
+        },
+        {
+          "target": 8569393880452,
+          "cap": 10711742350565,
+          "force": 2.62
+        }
+      ],
+      "minTowerWave": 850,
+      "spiritMin": 0,
+      "spiritStones": 0,
+      "stoneMinutes": 0
+    }
+  ],
+  "abyss": [
+    {
+      "stage": 601,
+      "stonesPerMin": 340124.22908366536
+    },
+    {
+      "stage": 650,
+      "stonesPerMin": 468660.4166666667
+    },
+    {
+      "stage": 850,
+      "stonesPerMin": 759229.875
+    },
+    {
+      "stage": 1600,
+      "stonesPerMin": 1052798.76
+    },
+    {
+      "stage": 10000,
+      "stonesPerMin": 1237085.3413514455
+    }
+  ],
+  "unlocks": [
+    {
+      "id": "core_tower_cultivation",
+      "name": "演武登塔与坐禅冲穴",
+      "tier": "L1",
+      "domain": "tower",
+      "system": "combat",
+      "unlockKind": "stage",
+      "unlockStage": 0,
+      "unlockRealmIndex": 0,
+      "teaserStage": 0,
+      "teaserRealmIndex": 0,
+      "teachingTier": "T1",
+      "unlockConditionLabel": "开局开放",
+      "retiresOrAutomates": "首息吐纳后转后台自动时钟"
+    },
+    {
+      "id": "tower_auto_push",
+      "name": "聚宝盆与自动连推",
+      "tier": "L2",
+      "domain": "tower",
+      "system": "combat",
+      "unlockKind": "stage",
+      "unlockStage": 5,
+      "unlockRealmIndex": 0,
+      "teaserStage": 1,
+      "teaserRealmIndex": 0,
+      "teachingTier": "T2",
+      "unlockConditionLabel": "通关 1-5",
+      "retiresOrAutomates": "已通普通层交自动连推"
+    },
+    {
+      "id": "gear_enhance_main",
+      "name": "藏剑阁 · 锋芒强化",
+      "tier": "L1",
+      "domain": "armory",
+      "system": "gear",
+      "unlockKind": "stage_or_realm",
+      "unlockStage": 10,
+      "unlockRealmIndex": 1,
+      "teaserStage": 3,
+      "teaserRealmIndex": 0,
+      "gearSubTab": "enhance",
+      "teachingTier": "T1",
+      "unlockConditionLabel": "通关 1-10 或 炼气圆满"
+    },
+    {
+      "id": "star_call_altar",
+      "name": "请星台 · 首位护道人",
+      "tier": "L1",
+      "domain": "armory",
+      "system": "talents",
+      "unlockKind": "stage_or_realm",
+      "unlockStage": 10,
+      "unlockRealmIndex": 1,
+      "teaserStage": 3,
+      "teaserRealmIndex": 0,
+      "teachingTier": "T1",
+      "unlockConditionLabel": "通关 1-10 或 炼气圆满"
+    },
+    {
+      "id": "gear_form_compare",
+      "name": "藏剑阁 · 机制兵形对比与共鸣试剑",
+      "tier": "L1",
+      "domain": "armory",
+      "system": "gear",
+      "unlockKind": "stage",
+      "unlockStage": 13,
+      "unlockRealmIndex": 1,
+      "teaserStage": 10,
+      "teaserRealmIndex": 0,
+      "gearSubTab": "form",
+      "teachingTier": "T1",
+      "unlockConditionLabel": "通关 1-13"
+    },
+    {
+      "id": "heart_demon_ignite",
+      "name": "外部心魔 · 引煞燃魔",
+      "tier": "L2",
+      "domain": "tower",
+      "system": "combat",
+      "unlockKind": "stage",
+      "unlockStage": 25,
+      "unlockRealmIndex": 1,
+      "teaserStage": 15,
+      "teaserRealmIndex": 1,
+      "teachingTier": "T2",
+      "unlockConditionLabel": "通关 1-25"
+    },
+    {
+      "id": "coffer_jade",
+      "name": "聚宝盆 · 灵玉鼎",
+      "tier": "L2",
+      "domain": "tower",
+      "system": "combat",
+      "unlockKind": "stage",
+      "unlockStage": 28,
+      "unlockRealmIndex": 1,
+      "teaserStage": 23,
+      "teaserRealmIndex": 1,
+      "teachingTier": "T0",
+      "unlockConditionLabel": "通关 1-28"
+    },
+    {
+      "id": "meridian_small_cycle",
+      "name": "经脉小周天与导流",
+      "tier": "L2",
+      "domain": "cultivation",
+      "system": "meridian",
+      "unlockKind": "stage_or_realm",
+      "unlockStage": 28,
+      "unlockRealmIndex": 1,
+      "teaserStage": 15,
+      "teaserRealmIndex": 1,
+      "teachingTier": "T2",
+      "unlockConditionLabel": "通关 1-28 或 炼气圆满",
+      "retiresOrAutomates": "三脉贯通后日常静默"
+    },
+    {
+      "id": "cave_formation",
+      "name": "五方洞府",
+      "tier": "L1",
+      "domain": "mountain",
+      "system": "cave",
+      "unlockKind": "realm",
+      "unlockStage": 50,
+      "unlockRealmIndex": 2,
+      "teaserStage": 25,
+      "teaserRealmIndex": 1,
+      "mountainBuildingId": "cave",
+      "teachingTier": "T1",
+      "unlockConditionLabel": "突破至筑基初期",
+      "retiresOrAutomates": "灵田首收后自动轮收"
+    },
+    {
+      "id": "gear_form_tier2",
+      "name": "武器二阶兵形进化",
+      "tier": "L2",
+      "domain": "armory",
+      "system": "gear",
+      "unlockKind": "stage",
+      "unlockStage": 63,
+      "unlockRealmIndex": 2,
+      "teaserStage": 45,
+      "teaserRealmIndex": 1,
+      "gearSubTab": "form",
+      "teachingTier": "T2",
+      "unlockConditionLabel": "通关 2-13"
+    },
+    {
+      "id": "sword_deck_practice",
+      "name": "问剑牌局（剑道演练）",
+      "tier": "L2",
+      "domain": "world",
+      "system": "combat",
+      "unlockKind": "stage",
+      "unlockStage": 60,
+      "unlockRealmIndex": 2,
+      "teaserStage": 50,
+      "teaserRealmIndex": 2,
+      "teachingTier": "T2",
+      "unlockConditionLabel": "通关 2-10"
+    },
+    {
+      "id": "gear_forge_star",
+      "name": "铸剑台 · 炼魄升星",
+      "tier": "L1",
+      "domain": "mountain",
+      "system": "gear",
+      "unlockKind": "stage",
+      "unlockStage": 65,
+      "unlockRealmIndex": 2,
+      "teaserStage": 50,
+      "teaserRealmIndex": 1,
+      "mountainBuildingId": "forge_terrace",
+      "gearSubTab": "forge",
+      "crossRealmCapBypass": "weapon_star_2",
+      "teachingTier": "T1",
+      "unlockConditionLabel": "通关 2-15"
+    },
+    {
+      "id": "coffer_golden",
+      "name": "聚宝盆 · 紫金聚宝盆",
+      "tier": "L2",
+      "domain": "tower",
+      "system": "combat",
+      "unlockKind": "stage",
+      "unlockStage": 78,
+      "unlockRealmIndex": 2,
+      "teaserStage": 73,
+      "teaserRealmIndex": 2,
+      "teachingTier": "T0",
+      "unlockConditionLabel": "通关 2-28"
+    },
+    {
+      "id": "meridian_regular_and_advisor",
+      "name": "洞府阵谱与十二正经",
+      "tier": "L2",
+      "domain": "cultivation",
+      "system": "meridian",
+      "unlockKind": "stage",
+      "unlockStage": 78,
+      "unlockRealmIndex": 2,
+      "teaserStage": 65,
+      "teaserRealmIndex": 2,
+      "teachingTier": "T3",
+      "unlockConditionLabel": "通关 2-28"
+    },
+    {
+      "id": "world_boss_1",
+      "name": "镇世碑 · 世界 BOSS 与每日四拍",
+      "tier": "L1",
+      "domain": "world",
+      "system": "world_boss",
+      "unlockKind": "stage",
+      "unlockStage": 100,
+      "unlockRealmIndex": 3,
+      "teaserStage": 65,
+      "teaserRealmIndex": 2,
+      "crossRealmCapBypass": "guardian_slot_2",
+      "teachingTier": "T1",
+      "unlockConditionLabel": "通关 2-50（斩赤煞虎王）"
+    },
+    {
+      "id": "market_bazaar",
+      "name": "万宝仙坊 · 常市",
+      "tier": "L1",
+      "domain": "mountain",
+      "system": "market",
+      "unlockKind": "stage",
+      "unlockStage": 100,
+      "unlockRealmIndex": 3,
+      "teaserStage": 55,
+      "teaserRealmIndex": 2,
+      "mountainBuildingId": "market",
+      "crossRealmCapBypass": "weapon_star_3",
+      "teachingTier": "T2",
+      "unlockConditionLabel": "通关 2-50"
+    },
+    {
+      "id": "codex_archive",
+      "name": "万象仙录 · 博古图鉴",
+      "tier": "L1",
+      "domain": "mountain",
+      "system": "codex",
+      "unlockKind": "stage",
+      "unlockStage": 100,
+      "unlockRealmIndex": 3,
+      "teaserStage": 60,
+      "teaserRealmIndex": 2,
+      "mountainBuildingId": "codex",
+      "teachingTier": "T0",
+      "unlockConditionLabel": "通关 2-50"
+    },
+    {
+      "id": "market_black_and_target",
+      "name": "黑市锁货与寻仙定轨",
+      "tier": "L2",
+      "domain": "mountain",
+      "system": "market",
+      "unlockKind": "stage",
+      "unlockStage": 113,
+      "unlockRealmIndex": 3,
+      "teaserStage": 100,
+      "teaserRealmIndex": 3,
+      "teachingTier": "T3",
+      "unlockConditionLabel": "通关 3-13"
+    },
+    {
+      "id": "market_night_poker",
+      "name": "夜渡鬼市 · 掌眼乘局",
+      "tier": "L2",
+      "domain": "mountain",
+      "system": "market",
+      "unlockKind": "stage",
+      "unlockStage": 115,
+      "unlockRealmIndex": 3,
+      "teaserStage": 105,
+      "teaserRealmIndex": 3,
+      "teachingTier": "T2",
+      "unlockConditionLabel": "通关 3-15"
+    },
+    {
+      "id": "cave_td_and_wonders",
+      "name": "护山大阵与洞府奇观",
+      "tier": "L2",
+      "domain": "mountain",
+      "system": "cave",
+      "unlockKind": "stage",
+      "unlockStage": 128,
+      "unlockRealmIndex": 3,
+      "teaserStage": 115,
+      "teaserRealmIndex": 3,
+      "teachingTier": "T2",
+      "unlockConditionLabel": "通关 3-28"
+    },
+    {
+      "id": "alchemy_furnace",
+      "name": "控火丹房",
+      "tier": "L1",
+      "domain": "mountain",
+      "system": "alchemy",
+      "unlockKind": "realm",
+      "unlockStage": 150,
+      "unlockRealmIndex": 4,
+      "teaserStage": 100,
+      "teaserRealmIndex": 2,
+      "mountainBuildingId": "alchemy",
+      "teachingTier": "T1",
+      "unlockConditionLabel": "突破至金丹大道",
+      "retiresOrAutomates": "熟方后可交丹炉自动续炼"
+    },
+    {
+      "id": "arena_ladder",
+      "name": "天骄论道台",
+      "tier": "L1",
+      "domain": "world",
+      "system": "arena",
+      "unlockKind": "stage",
+      "unlockStage": 150,
+      "unlockRealmIndex": 4,
+      "teaserStage": 120,
+      "teaserRealmIndex": 3,
+      "teachingTier": "T2",
+      "unlockConditionLabel": "通关 3-50（斩伏灯山魈）"
+    },
+    {
+      "id": "coffer_creation",
+      "name": "聚宝盆 · 太初造化鼎",
+      "tier": "L2",
+      "domain": "tower",
+      "system": "combat",
+      "unlockKind": "stage",
+      "unlockStage": 163,
+      "unlockRealmIndex": 4,
+      "teaserStage": 158,
+      "teaserRealmIndex": 4,
+      "teachingTier": "T0",
+      "unlockConditionLabel": "通关 4-13"
+    },
+    {
+      "id": "school_sects",
+      "name": "天下名门",
+      "tier": "L1",
+      "domain": "world",
+      "system": "school",
+      "unlockKind": "stage",
+      "unlockStage": 165,
+      "unlockRealmIndex": 4,
+      "teaserStage": 140,
+      "teaserRealmIndex": 3,
+      "teachingTier": "T2",
+      "unlockConditionLabel": "通关 4-15"
+    },
+    {
+      "id": "gear_affix_reforge",
+      "name": "藏剑阁 · 铭纹洗练",
+      "tier": "L2",
+      "domain": "armory",
+      "system": "gear",
+      "unlockKind": "stage",
+      "unlockStage": 165,
+      "unlockRealmIndex": 4,
+      "teaserStage": 150,
+      "teaserRealmIndex": 4,
+      "gearSubTab": "inscribe",
+      "crossRealmCapBypass": "weapon_star_4",
+      "teachingTier": "T3",
+      "unlockConditionLabel": "通关 4-15"
+    },
+    {
+      "id": "alchemy_fire_and_pills",
+      "name": "丹房异火与双战备丹位",
+      "tier": "L2",
+      "domain": "mountain",
+      "system": "alchemy",
+      "unlockKind": "stage_and_realm",
+      "unlockStage": 163,
+      "unlockRealmIndex": 4,
+      "teaserStage": 150,
+      "teaserRealmIndex": 4,
+      "teachingTier": "T3",
+      "unlockConditionLabel": "金丹且通关 4-13"
+    },
+    {
+      "id": "combat_counter_spell_and_gu",
+      "name": "战前克制法术槽与七转仙蛊",
+      "tier": "L2",
+      "domain": "tower",
+      "system": "combat",
+      "unlockKind": "stage",
+      "unlockStage": 180,
+      "unlockRealmIndex": 4,
+      "teaserStage": 165,
+      "teaserRealmIndex": 4,
+      "crossRealmCapBypass": "guardian_slot_3",
+      "teachingTier": "T2",
+      "unlockConditionLabel": "通关 4-30"
+    },
+    {
+      "id": "rebirth_gate_first",
+      "name": "轮回天门 · 太古神器殿",
+      "tier": "L1",
+      "domain": "mountain",
+      "system": "prestige",
+      "unlockKind": "stage_and_realm",
+      "unlockStage": 200,
+      "unlockRealmIndex": 4,
+      "teaserStage": 98,
+      "teaserRealmIndex": 3,
+      "mountainBuildingId": "rebirth_gate",
+      "teachingTier": "T1",
+      "unlockConditionLabel": "通关 4-50 + 金丹 + 斩赤炉主 + 3 轮回信物",
+      "retiresOrAutomates": "转生后开启前世道忆与阵图一键复原"
+    },
+    {
+      "id": "gear_annals_bond",
+      "name": "藏剑阁 · 本命立契与器传",
+      "tier": "L2",
+      "domain": "armory",
+      "system": "gear",
+      "unlockKind": "stage",
+      "unlockStage": 215,
+      "unlockRealmIndex": 4,
+      "teaserStage": 180,
+      "teaserRealmIndex": 4,
+      "gearSubTab": "annals",
+      "teachingTier": "T3",
+      "unlockConditionLabel": "通关 5-15"
+    },
+    {
+      "id": "gear_form_tier3",
+      "name": "武器三阶法域觉醒",
+      "tier": "L2",
+      "domain": "armory",
+      "system": "gear",
+      "unlockKind": "stage",
+      "unlockStage": 228,
+      "unlockRealmIndex": 4,
+      "teaserStage": 200,
+      "teaserRealmIndex": 4,
+      "gearSubTab": "form",
+      "teachingTier": "T2",
+      "unlockConditionLabel": "通关 5-28"
+    },
+    {
+      "id": "nascent_clones",
+      "name": "化身崖 · 元婴分身",
+      "tier": "L1",
+      "domain": "mountain",
+      "system": "clones",
+      "unlockKind": "realm",
+      "unlockStage": 250,
+      "unlockRealmIndex": 5,
+      "teaserStage": 180,
+      "teaserRealmIndex": 4,
+      "mountainBuildingId": "clone_cliff",
+      "teachingTier": "T1",
+      "unlockConditionLabel": "突破至元婴出窍",
+      "retiresOrAutomates": "扫塔、守炉压丹与游历全面托管"
+    },
+    {
+      "id": "star_constellation_deep",
+      "name": "问道星盘深度星宫与八转仙窍",
+      "tier": "L1",
+      "domain": "armory",
+      "system": "talents",
+      "unlockKind": "stage",
+      "unlockStage": 265,
+      "unlockRealmIndex": 5,
+      "teaserStage": 230,
+      "teaserRealmIndex": 4,
+      "teachingTier": "T2",
+      "unlockConditionLabel": "通关 6-15"
+    },
+    {
+      "id": "world_boss_2",
+      "name": "二号世界 BOSS · 九幽万骨皇",
+      "tier": "L2",
+      "domain": "world",
+      "system": "world_boss",
+      "unlockKind": "stage",
+      "unlockStage": 285,
+      "unlockRealmIndex": 5,
+      "teaserStage": 250,
+      "teaserRealmIndex": 5,
+      "teachingTier": "T2",
+      "unlockConditionLabel": "通关 6-35"
+    },
+    {
+      "id": "karma_realms",
+      "name": "五处因果秘境",
+      "tier": "L2",
+      "domain": "world",
+      "system": "prestige",
+      "unlockKind": "stage",
+      "unlockStage": 335,
+      "unlockRealmIndex": 5,
+      "teaserStage": 285,
+      "teaserRealmIndex": 5,
+      "teachingTier": "T3",
+      "unlockConditionLabel": "通关 7-35"
+    },
+    {
+      "id": "sect_founding",
+      "name": "宗门大殿 · 开宗立派",
+      "tier": "L1",
+      "domain": "mountain",
+      "system": "sect",
+      "unlockKind": "realm",
+      "unlockStage": 350,
+      "unlockRealmIndex": 6,
+      "teaserStage": 265,
+      "teaserRealmIndex": 5,
+      "mountainBuildingId": "sect_hall",
+      "teachingTier": "T1",
+      "unlockConditionLabel": "突破至化神尊者",
+      "retiresOrAutomates": "外门弟子自动采掘与供奉香火"
+    },
+    {
+      "id": "gear_thunder_inscribe",
+      "name": "九霄引雷台 · 天劫淬纹",
+      "tier": "L1",
+      "domain": "mountain",
+      "system": "gear",
+      "unlockKind": "stage_and_realm",
+      "unlockStage": 365,
+      "unlockRealmIndex": 6,
+      "teaserStage": 300,
+      "teaserRealmIndex": 5,
+      "mountainBuildingId": "thunder_altar",
+      "gearSubTab": "inscribe",
+      "teachingTier": "T1",
+      "unlockConditionLabel": "化神尊者且通关 8-15"
+    },
+    {
+      "id": "sect_vein_rts",
+      "name": "守山夺脉 · 灵脉争霸",
+      "tier": "L2",
+      "domain": "world",
+      "system": "sect",
+      "unlockKind": "stage_and_realm",
+      "unlockStage": 380,
+      "unlockRealmIndex": 6,
+      "teaserStage": 350,
+      "teaserRealmIndex": 6,
+      "teachingTier": "T2",
+      "unlockConditionLabel": "化神立宗且通关 8-30",
+      "retiresOrAutomates": "已占灵脉转驻守自动产香火"
+    },
+    {
+      "id": "sword_counter_and_mastery",
+      "name": "剑阵反拔与七道主印高阶共鸣",
+      "tier": "L2",
+      "domain": "tower",
+      "system": "combat",
+      "unlockKind": "stage",
+      "unlockStage": 420,
+      "unlockRealmIndex": 7,
+      "teaserStage": 380,
+      "teaserRealmIndex": 6,
+      "teachingTier": "T3",
+      "unlockConditionLabel": "通关 9-20"
+    },
+    {
+      "id": "pocket_cosmos_seal",
+      "name": "掌中洞天封核",
+      "tier": "L1",
+      "domain": "mountain",
+      "system": "cave",
+      "unlockKind": "realm",
+      "unlockStage": 450,
+      "unlockRealmIndex": 8,
+      "teaserStage": 400,
+      "teaserRealmIndex": 7,
+      "teachingTier": "T1",
+      "unlockConditionLabel": "突破至炼虚初期",
+      "retiresOrAutomates": "常规 5×5 / 6×6 洞府营造封核毕业"
+    },
+    {
+      "id": "concord_laws",
+      "name": "天道星盘 · 法则领悟",
+      "tier": "L1",
+      "domain": "mountain",
+      "system": "laws",
+      "unlockKind": "realm",
+      "unlockStage": 500,
+      "unlockRealmIndex": 9,
+      "teaserStage": 450,
+      "teaserRealmIndex": 8,
+      "mountainBuildingId": "law_observatory",
+      "teachingTier": "T1",
+      "unlockConditionLabel": "突破至合体初期"
+    },
+    {
+      "id": "dual_laws_and_wheel",
+      "name": "双真法联动与四象天轮",
+      "tier": "L2",
+      "domain": "mountain",
+      "system": "laws",
+      "unlockKind": "stage_and_realm",
+      "unlockStage": 520,
+      "unlockRealmIndex": 9,
+      "teaserStage": 500,
+      "teaserRealmIndex": 9,
+      "teachingTier": "T3",
+      "unlockConditionLabel": "合体且通关 11-20"
+    },
+    {
+      "id": "mahayana_ascension",
+      "name": "飞升照镜与九霄仙劫",
+      "tier": "L1",
+      "domain": "mountain",
+      "system": "prestige",
+      "unlockKind": "stage_and_realm",
+      "unlockStage": 600,
+      "unlockRealmIndex": 10,
+      "teaserStage": 550,
+      "teaserRealmIndex": 9,
+      "mountainBuildingId": "rebirth_gate",
+      "teachingTier": "T1",
+      "unlockConditionLabel": "大乘圆满且通关 12-50",
+      "retiresOrAutomates": "凡间养成收束为纪元仙源传承"
+    },
+    {
+      "id": "abyss_endless",
+      "name": "无尽混沌深渊与五仙阶",
+      "tier": "L1",
+      "domain": "tower",
+      "system": "combat",
+      "unlockKind": "realm",
+      "unlockStage": 601,
+      "unlockRealmIndex": 11,
+      "teaserStage": 600,
+      "teaserRealmIndex": 10,
+      "teachingTier": "T2",
+      "unlockConditionLabel": "飞升太初真仙"
+    }
+  ],
+  "paths": [
+    {
+      "id": "alchemy_sage",
+      "tier": 1,
+      "name": "辨火入门",
+      "realm": 4,
+      "proof": "炉温进金色窗口时手动压炉，炼成 1 炉上品丹",
+      "reward": "丹道附身(1阶丹火护体)、两味试药",
+      "naturalExp": 120,
+      "naturalRealm": 1
+    },
+    {
+      "id": "alchemy_sage",
+      "tier": 2,
+      "name": "试药药师",
+      "realm": 4,
+      "proof": "在丹房查看线索，选两味灵草手动试出 2 张古方",
+      "reward": "异火入炉、2 格战备丹槽",
+      "naturalExp": 480,
+      "naturalRealm": 1
+    },
+    {
+      "id": "alchemy_sage",
+      "tier": 3,
+      "name": "御火丹君",
+      "realm": 5,
+      "proof": "带异火手动压出 3 炉上品丹，或战斗引爆尸毒 20 次",
+      "reward": "丹道附身(2阶九转毒爆)、丹劫试炼、丹效 +25%",
+      "naturalExp": 1600,
+      "naturalRealm": 2
+    },
+    {
+      "id": "alchemy_sage",
+      "tier": 4,
+      "name": "万药丹圣",
+      "realm": 6,
+      "proof": "学会 5 张隐藏古方（丹道本命 4 张）并镇住 1 次丹劫",
+      "reward": "丹道附身(3阶九转丹雷劫)、双战备丹免耗常驻",
+      "naturalExp": 4800,
+      "naturalRealm": 4
+    },
+    {
+      "id": "alchemy_sage",
+      "tier": 5,
+      "name": "丹道大宗师",
+      "realm": 8,
+      "proof": "本世炼成 30 炉丹",
+      "reward": "跨两境服丹，丹毒与精丹承载 ×2.2",
+      "naturalExp": 13500,
+      "naturalRealm": 5
+    },
+    {
+      "id": "alchemy_sage",
+      "tier": 6,
+      "name": "丹道无上大宗师",
+      "realm": 9,
+      "proof": "本世炼成 60 炉丹",
+      "reward": "丹毒与精丹承载 ×2.6",
+      "naturalExp": 36000,
+      "naturalRealm": 6
+    },
+    {
+      "id": "alchemy_sage",
+      "tier": 7,
+      "name": "丹道尊者",
+      "realm": 10,
+      "proof": "本世炼成 100 炉丹并战胜尊者考官",
+      "reward": "跨三境服丹，丹毒与精丹承载 ×3",
+      "naturalExp": 90000,
+      "naturalRealm": 8
+    },
+    {
+      "id": "market_tycoon",
+      "tier": 1,
+      "name": "商道入门",
+      "realm": 3,
+      "proof": "先锁定再买入 1 件黑市货或法宝，再赢 1 局白注掌眼乘局",
+      "reward": "商道附身(1阶击杀爆钱)、博古架、2 号牌匣",
+      "naturalExp": 120,
+      "naturalRealm": 1
+    },
+    {
+      "id": "market_tycoon",
+      "tier": 2,
+      "name": "掌眼识珍",
+      "realm": 4,
+      "proof": "掌眼乘局打通 2 档注码（墨注），用 2 套不同牌匣赢过",
+      "reward": "奇珍合炼、缺物预约、20 关奇局特试",
+      "naturalExp": 480,
+      "naturalRealm": 1
+    },
+    {
+      "id": "market_tycoon",
+      "tier": 3,
+      "name": "奇局纵横",
+      "realm": 5,
+      "proof": "掌眼乘局打通 4 档青玉注或过 5 关特试，博古共鸣 ≥ 2",
+      "reward": "商道附身(2阶万钱金雨真伤)、黑市补缺共鸣",
+      "naturalExp": 1600,
+      "naturalRealm": 2
+    },
+    {
+      "id": "market_tycoon",
+      "tier": 4,
+      "name": "万宝巨贾",
+      "realm": 6,
+      "proof": "掌眼乘局打通 5 档鎏金注、刻满 12 枚印章，仙录 ≥ 50 条",
+      "reward": "商道极境主印、黑市奇货常驻半价、寻仙令收益翻倍",
+      "naturalExp": 4800,
+      "naturalRealm": 4
+    },
+    {
+      "id": "market_tycoon",
+      "tier": 5,
+      "name": "血契豪商",
+      "realm": 8,
+      "proof": "掌眼乘局打通 6 档血契注、过 10 关特试且无尽破第 10 坊",
+      "reward": "金雨频率加快、聚财叠层上限翻倍、7/8 号牌匣",
+      "naturalExp": 13500,
+      "naturalRealm": 5
+    },
+    {
+      "id": "market_tycoon",
+      "tier": 6,
+      "name": "财通九幽",
+      "realm": 9,
+      "proof": "掌眼乘局打通 7 档幽冥注、刻满 24 枚印章且过 15 关特试",
+      "reward": "商道附身(3阶鎏金千钧+客卿剑影+掉宝翻倍)",
+      "naturalExp": 36000,
+      "naturalRealm": 6
+    },
+    {
+      "id": "market_tycoon",
+      "tier": 7,
+      "name": "万宝财尊 · 商道尊者",
+      "realm": 10,
+      "proof": "打通 8 档天道注、无尽破第 12 坊、仙录 ≥ 80 条并胜商道考官",
+      "reward": "商道尊者权柄、开局半满聚财、大乘单道尊印",
+      "naturalExp": 90000,
+      "naturalRealm": 8
+    },
+    {
+      "id": "gear_soul",
+      "tier": 1,
+      "name": "择兵入门",
+      "realm": 2,
+      "proof": "实战用过 2 种兵形，并把本命武器炼到灵宝",
+      "reward": "剑道附身(1阶剑气追锋)、功法合击、洗练锁条",
+      "naturalExp": 120,
+      "naturalRealm": 1
+    },
+    {
+      "id": "gear_soul",
+      "tier": 2,
+      "name": "锁魂悟招",
+      "realm": 4,
+      "proof": "锁住词条再洗出 1 条天品词条，或把主修功法练到 3 重并选分支",
+      "reward": "四件套共鸣、本命武器可升古宝",
+      "naturalExp": 480,
+      "naturalRealm": 1
+    },
+    {
+      "id": "gear_soul",
+      "tier": 3,
+      "name": "合招破势",
+      "realm": 5,
+      "proof": "实战打出主修合击，并赢下论道宿敌或剑道考官",
+      "reward": "剑道附身(2阶断墨斩杀)、第 1 枚剑格、下世剑道凭证",
+      "naturalExp": 1600,
+      "naturalRealm": 2
+    },
+    {
+      "id": "gear_soul",
+      "tier": 4,
+      "name": "人剑合一",
+      "realm": 6,
+      "proof": "亲手接雷刻下铭文，再从单兵、套装、绝学里选一路练成",
+      "reward": "剑道极境主印、第五本命槽、通天至宝",
+      "naturalExp": 4800,
+      "naturalRealm": 4
+    },
+    {
+      "id": "gear_soul",
+      "tier": 5,
+      "name": "剑冢问锋",
+      "realm": 8,
+      "proof": "本命装上剑格后通关古剑冢 6 关，并收集 2 卷剑意",
+      "reward": "可装 2 卷剑意、主修终极招式",
+      "naturalExp": 13500,
+      "naturalRealm": 5
+    },
+    {
+      "id": "gear_soul",
+      "tier": 6,
+      "name": "九雷归锋",
+      "realm": 9,
+      "proof": "亲手护完本命 9 道天雷，单兵/套装/绝学练成 2 路",
+      "reward": "剑道附身(3阶万兵剑域)、双剑格、3 卷剑意",
+      "naturalExp": 36000,
+      "naturalRealm": 6
+    },
+    {
+      "id": "gear_soul",
+      "tier": 7,
+      "name": "万兵归宗 · 剑道尊者",
+      "realm": 10,
+      "proof": "备齐终极构筑，亲手打赢古剑尊",
+      "reward": "破定弱甲 15%、大招回剑意、飞升真仙剑道权柄",
+      "naturalExp": 90000,
+      "naturalRealm": 8
+    },
+    {
+      "id": "cave_world",
+      "tier": 1,
+      "name": "阵道入门",
+      "realm": 2,
+      "proof": "洞府摆出 2 种五行相生阵，或护山大阵通过第 1 关",
+      "reward": "阵道附身(1阶随身阵眼)、多格奇观图纸",
+      "naturalExp": 120,
+      "naturalRealm": 1
+    },
+    {
+      "id": "cave_world",
+      "tier": 2,
+      "name": "寻脉布阵",
+      "realm": 4,
+      "proof": "护山大阵第 1 章拿满 15 星，或在相生线交汇处摆奇观并成阵",
+      "reward": "洞府扩建 6×6、开放铁律试炼与阵法长老",
+      "naturalExp": 480,
+      "naturalRealm": 1
+    },
+    {
+      "id": "cave_world",
+      "tier": 3,
+      "name": "五行连环",
+      "realm": 5,
+      "proof": "护山大阵通关第 2 章（第 10 关）且满 30 星，洞府开五行大周天",
+      "reward": "阵道附身(2阶五行阵柱拉杀线)、逆行聚煞阵",
+      "naturalExp": 1600,
+      "naturalRealm": 2
+    },
+    {
+      "id": "cave_world",
+      "tier": 4,
+      "name": "洞天阵师",
+      "realm": 6,
+      "proof": "护山大阵通关第 3 章（第 15 关）满 45 星，并破 3 关铁律/禁阵",
+      "reward": "阵道极境主印、开放分域无尽与玄甲护法",
+      "naturalExp": 4800,
+      "naturalRealm": 4
+    },
+    {
+      "id": "cave_world",
+      "tier": 5,
+      "name": "掌中封界",
+      "realm": 8,
+      "proof": "护山大阵通关第 4 章、无尽破 20 波，并封装嵌回一代洞天核",
+      "reward": "解锁二代洞天升炼、塔内阵柱上限 +1",
+      "naturalExp": 13500,
+      "naturalRealm": 5
+    },
+    {
+      "id": "cave_world",
+      "tier": 6,
+      "name": "化界宗师",
+      "realm": 9,
+      "proof": "护山大阵全通第 5 章（25 关）满 65 星，并破 10 关铁律/禁阵",
+      "reward": "阵道附身(3阶掌中天降全屏剑雨)",
+      "naturalExp": 36000,
+      "naturalRealm": 6
+    },
+    {
+      "id": "cave_world",
+      "tier": 7,
+      "name": "化界阵祖 · 阵道尊者",
+      "realm": 10,
+      "proof": "护山大阵无尽破 35 波、5 章妖尊全斩、持二代核并胜阵道考官",
+      "reward": "阵道尊者权柄、全场滞敌剑雨、大乘单道尊印",
+      "naturalExp": 90000,
+      "naturalRealm": 8
+    },
+    {
+      "id": "meridian_innate",
+      "tier": 1,
+      "name": "三脉入门",
+      "realm": 1,
+      "proof": "打通吐纳、剑心、悟道三条支脉和百会小周天",
+      "reward": "脉道附身(1阶三脉换档)、十二正经",
+      "naturalExp": 120,
+      "naturalRealm": 1
+    },
+    {
+      "id": "meridian_innate",
+      "tier": 2,
+      "name": "正经淬体",
+      "realm": 2,
+      "proof": "冲开至少 3 处正经穴位，灵气超过上限后用余量淬体 1 次",
+      "reward": "奇经八脉、穴位灵纹注能",
+      "naturalExp": 480,
+      "naturalRealm": 1
+    },
+    {
+      "id": "meridian_innate",
+      "tier": 3,
+      "name": "大周天成",
+      "realm": 5,
+      "proof": "打通任督大周天，依次切换 3 条行气路线，每条都要实际用过",
+      "reward": "脉道附身(2阶震脉反震)、辅脉共振、周天真纹",
+      "naturalExp": 1600,
+      "naturalRealm": 2
+    },
+    {
+      "id": "meridian_innate",
+      "tier": 4,
+      "name": "先天道体",
+      "realm": 6,
+      "proof": "打通全部 19 穴、灵纹满 12 阶、淬体达标并集齐 3 处真纹",
+      "reward": "脉道附身(3阶霸体归元)、四脉同流、血量大幅跃升",
+      "naturalExp": 4800,
+      "naturalRealm": 4
+    },
+    {
+      "id": "meridian_innate",
+      "tier": 5,
+      "name": "脉道大宗师",
+      "realm": 8,
+      "proof": "本世溢灵淬体达 21000",
+      "reward": "气血与神识承载 +88%",
+      "naturalExp": 13500,
+      "naturalRealm": 5
+    },
+    {
+      "id": "meridian_innate",
+      "tier": 6,
+      "name": "脉道无上大宗师",
+      "realm": 9,
+      "proof": "本世溢灵淬体达 42000",
+      "reward": "气血与神识承载 +105%",
+      "naturalExp": 36000,
+      "naturalRealm": 6
+    },
+    {
+      "id": "meridian_innate",
+      "tier": 7,
+      "name": "脉道尊者",
+      "realm": 10,
+      "proof": "本世溢灵淬体达 84000 并战胜尊者考官",
+      "reward": "气血与神识承载 +120%",
+      "naturalExp": 90000,
+      "naturalRealm": 8
+    },
+    {
+      "id": "talent_sovereign",
+      "tier": 1,
+      "name": "星道入门",
+      "realm": 5,
+      "proof": "任意星宫点亮 4 重星印，或带护道人赢下第 1 场锁妖塔",
+      "reward": "星道附身(1阶星宿落影)、请星台、护道小队",
+      "naturalExp": 120,
+      "naturalRealm": 1
+    },
+    {
+      "id": "talent_sovereign",
+      "tier": 2,
+      "name": "星核引阵",
+      "realm": 6,
+      "proof": "镶嵌 1 枚星核，并带护道队赢下 1 场塔战（或触发星宿）",
+      "reward": "第 3 护道位、阵营星池、七转本命仙蛊、融合星印",
+      "naturalExp": 480,
+      "naturalRealm": 1
+    },
+    {
+      "id": "talent_sovereign",
+      "tier": 3,
+      "name": "星潮定轨",
+      "realm": 7,
+      "proof": "拥有 2 位六转护道人并触发融合星印（或合体亲证 1 道真法）",
+      "reward": "星道附身(2阶战技增幅)、尊者星池、星宫终极基石",
+      "naturalExp": 1600,
+      "naturalRealm": 2
+    },
+    {
+      "id": "talent_sovereign",
+      "tier": 4,
+      "name": "诸道映星",
+      "realm": 7,
+      "proof": "拥有 1 位七转且本命仙蛊 10 级的护道人（或单宫星印达标）",
+      "reward": "星道极境主印、诸道映星第 1 槽、八转仙窍联动",
+      "naturalExp": 4800,
+      "naturalRealm": 4
+    },
+    {
+      "id": "talent_sovereign",
+      "tier": 5,
+      "name": "斗转星移",
+      "realm": 8,
+      "proof": "先装备诸道映星，再打通星穹棋局 6 关，并点亮 3 格仙窍",
+      "reward": "锁妖塔主动技【斗转星移(F键)】、AI 战术指令",
+      "naturalExp": 13500,
+      "naturalRealm": 5
+    },
+    {
+      "id": "talent_sovereign",
+      "tier": 6,
+      "name": "双道同映",
+      "realm": 9,
+      "proof": "拥有八转护道人（20 级仙蛊 + 3 格仙窍）并亲证 1 道真法",
+      "reward": "星道附身(3阶独断万古)、双诸道映星、第 4 护道位",
+      "naturalExp": 36000,
+      "naturalRealm": 6
+    },
+    {
+      "id": "talent_sovereign",
+      "tier": 7,
+      "name": "星宿执天 · 星道尊者",
+      "realm": 10,
+      "proof": "拥有九转护道人（或孤星破军大成）并打赢星道考官",
+      "reward": "群星归位、飞升星道权柄、下世常驻 1 个映星槽",
+      "naturalExp": 90000,
+      "naturalRealm": 8
+    },
+    {
+      "id": "sect_court",
+      "tier": 1,
+      "name": "分身入门",
+      "realm": 5,
+      "proof": "处理 1 封分身游历信，并让分身完成 1 次扫塔或守炉",
+      "reward": "宗道附身(1阶护法随行)、化神立宗资格",
+      "naturalExp": 120,
+      "naturalRealm": 1
+    },
+    {
+      "id": "sect_court",
+      "tier": 2,
+      "name": "开山立庭",
+      "realm": 6,
+      "proof": "让弟子分任 3 种岗位，任命亲传首席，再亲自指挥拿下第一条灵脉",
+      "reward": "高阶夺脉与护宗、营垒改建、授业赐宝",
+      "naturalExp": 480,
+      "naturalRealm": 1
+    },
+    {
+      "id": "sect_court",
+      "tier": 3,
+      "name": "授业演阵",
+      "realm": 7,
+      "proof": "打赢 1 次求援/护宗战、查明宗门秘闻，并给 2 位弟子授业赐宝",
+      "reward": "宗道附身(2阶护宗士气)、灌顶升 7 阶、九州大比",
+      "naturalExp": 1600,
+      "naturalRealm": 2
+    },
+    {
+      "id": "sect_court",
+      "tier": 4,
+      "name": "九州大比",
+      "realm": 7,
+      "proof": "占领 4 条灵脉，并亲率弟子赢下九州宗门大比",
+      "reward": "宗道极境主印、弟子飞升立道碑",
+      "naturalExp": 4800,
+      "naturalRealm": 4
+    },
+    {
+      "id": "sect_court",
+      "tier": 5,
+      "name": "祖脉争锋",
+      "realm": 8,
+      "proof": "占领 7 条灵脉、亲手夺下 1 条三阶以上灵脉，并立 1 座道碑",
+      "reward": "祖庭跨世物资遗泽",
+      "naturalExp": 13500,
+      "naturalRealm": 5
+    },
+    {
+      "id": "sect_court",
+      "tier": 6,
+      "name": "英灵成林",
+      "realm": 9,
+      "proof": "让 6 名高阶弟子分任 4 职，攒满香火、立 3 座碑，再亲自守住三方混战",
+      "reward": "宗道附身(3阶仙庭长老轮番助战)",
+      "naturalExp": 36000,
+      "naturalRealm": 6
+    },
+    {
+      "id": "sect_court",
+      "tier": 7,
+      "name": "万宗之祖 · 宗道尊者",
+      "realm": 10,
+      "proof": "亲夺核心祖脉、卫冕高阶大比，并带道碑打赢老祖联军",
+      "reward": "万宗轮回鼎（多开第 6 极境席位）、世袭灵脉",
+      "naturalExp": 90000,
+      "naturalRealm": 8
+    }
+  ],
+  "xp": {
+    "gear_soul": {
+      "stage": 12,
+      "enhance": 16,
+      "star": 120,
+      "swordTrial": 400,
+      "raid": 80
+    },
+    "talent_sovereign": {
+      "starter": 120,
+      "call": 18,
+      "promote": 180,
+      "gu": 60,
+      "aperture": 150,
+      "engrave": 12,
+      "lead": 12,
+      "raid": 120
+    },
+    "cave_world": {
+      "formation": 120,
+      "practiceHour": 450,
+      "defense": 450
+    },
+    "alchemy_sage": {
+      "brew": 20,
+      "suppress": 60,
+      "consume": 12,
+      "discover": 200,
+      "battlePill": 30
+    },
+    "meridian_innate": {
+      "node": 150,
+      "cycle": 30,
+      "temper": 48,
+      "tribulation": 300
+    },
+    "market_tycoon": {
+      "buy": 16,
+      "sell": 8,
+      "lockPurchase": 64,
+      "appraisal": 420
+    },
+    "sect_court": {
+      "disciple": 80,
+      "dispatch": 60,
+      "vein": 360
+    }
+  },
+  "bosses": [
+    {
+      "id": "red_furnace_lord",
+      "order": 1,
+      "name": "赤炉冥渊主",
+      "title": "第一世镇世凶兽",
+      "lifeIndex": 1,
+      "raidUnlockStage": 100,
+      "killUnlockStage": 200,
+      "mechanic": "horde_shield_shatter",
+      "mechanicName": "万妖护体 · 割草炸盾",
+      "mechanicSummary": "BOSS 展开 75% 减伤冥壳并召出冥炉妖潮，每割死 1 只小妖化作煞火轰盾，炸碎护盾进入 8 秒 2.8 倍易伤瘫痪！",
+      "baseCrystalsPerRaid": 4,
+      "firstKillCrystals": 12,
+      "color": "#d9573b",
+      "accent": "#f5b85b",
+      "trueKillHpScale": 2.4,
+      "barHpBaseScale": 0.42
+    },
+    {
+      "id": "nether_bone_emperor",
+      "order": 2,
+      "name": "九幽万骨皇",
+      "title": "第二世镇世魔皇",
+      "lifeIndex": 2,
+      "raidUnlockStage": 250,
+      "killUnlockStage": 350,
+      "mechanic": "bone_tide_snowball",
+      "mechanicName": "招魂骨海 · 魂火滚雪球",
+      "mechanicSummary": "无尽骨兵涌入战场，每割 10 只叠一层「杀意沸腾」（范围/攻速/伤害暴涨），拾取碧绿魂火触发万魂齐射狂轰骨皇！",
+      "baseCrystalsPerRaid": 6,
+      "firstKillCrystals": 18,
+      "color": "#7c5cbf",
+      "accent": "#5ce1b8",
+      "trueKillHpScale": 2.8,
+      "barHpBaseScale": 0.46
+    },
+    {
+      "id": "vermilion_phoenix",
+      "order": 3,
+      "name": "焚天朱雀残灵",
+      "title": "第三世焚空古神",
+      "lifeIndex": 3,
+      "raidUnlockStage": 400,
+      "killUnlockStage": 500,
+      "mechanic": "fire_pillars_nirvana",
+      "mechanicName": "火羽妖柱 · 割草断涅槃",
+      "mechanicSummary": "蓄力焚天涅槃时降下 3 座火灵簇拥的献祭柱；冲阵割草拆柱瞬间打断大招，爆出满地满怒灵珠全队连开大招！",
+      "baseCrystalsPerRaid": 9,
+      "firstKillCrystals": 24,
+      "color": "#e86a3a",
+      "accent": "#ffe07a",
+      "trueKillHpScale": 3.1,
+      "barHpBaseScale": 0.5
+    },
+    {
+      "id": "abyss_kun",
+      "order": 4,
+      "name": "太古噬界鲲",
+      "title": "第四世飞升守界巨兽",
+      "lifeIndex": 4,
+      "raidUnlockStage": 550,
+      "killUnlockStage": 600,
+      "mechanic": "bullet_star_core",
+      "mechanicName": "吞弹星核 · 反吐核爆",
+      "mechanicSummary": "闪避擦弹、护道人挡弹与割杀幼鲲皆为中央「反噬星核」充能，满能引爆瞬间清空全屏弹幕反炸巨额真伤！",
+      "baseCrystalsPerRaid": 12,
+      "firstKillCrystals": 32,
+      "color": "#3e7bb6",
+      "accent": "#9ee6ff",
+      "trueKillHpScale": 3.5,
+      "barHpBaseScale": 0.54
+    },
+    {
+      "id": "chaos_sovereign",
+      "order": 5,
+      "name": "混沌原初魔神",
+      "title": "上界深渊无尽魔尊",
+      "lifeIndex": 5,
+      "raidUnlockStage": 601,
+      "killUnlockStage": 650,
+      "mechanic": "chaos_dual_rotation",
+      "mechanicName": "混沌双相 · 机制轮转",
+      "mechanicSummary": "每周轮转两套镇世割草机制并附带深渊词缀，专产上界仙源、神器满星材料与无限荣誉碎管榜！",
+      "baseCrystalsPerRaid": 16,
+      "firstKillCrystals": 45,
+      "color": "#9b4fd4",
+      "accent": "#f7c96e",
+      "trueKillHpScale": 4,
+      "barHpBaseScale": 0.6
+    }
+  ],
+  "lives": [
+    {
+      "rebirthNumber": 1,
+      "title": "第一世轮回天门",
+      "requiredRealmIndex": 4,
+      "requiredTowerStage": 200,
+      "requiredWorldBossId": "red_furnace_lord",
+      "requiredRebirthSeals": 3,
+      "barrierStartStage": 201
+    },
+    {
+      "rebirthNumber": 2,
+      "title": "第二世轮回天门",
+      "requiredRealmIndex": 5,
+      "requiredTowerStage": 350,
+      "requiredWorldBossId": "nether_bone_emperor",
+      "requiredRebirthSeals": 4,
+      "barrierStartStage": 351
+    },
+    {
+      "rebirthNumber": 3,
+      "title": "第三世轮回天门",
+      "requiredRealmIndex": 8,
+      "requiredTowerStage": 500,
+      "requiredWorldBossId": "vermilion_phoenix",
+      "requiredRebirthSeals": 5,
+      "barrierStartStage": 501
+    },
+    {
+      "rebirthNumber": 4,
+      "title": "第四世轮回天门",
+      "requiredRealmIndex": 10,
+      "requiredTowerStage": 600,
+      "requiredWorldBossId": "abyss_kun",
+      "requiredRebirthSeals": 6,
+      "barrierStartStage": 601
+    }
+  ]
+}
