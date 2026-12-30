@@ -1,5 +1,5 @@
 import { getEffectiveCapsWithDao } from './realmCapEngine';
-import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch } from './daoMasteryEngine';
+import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch, grantFirstProof } from './daoMasteryEngine';
 import { readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
 import { alchemyTrialUnlocked } from './progressionUnlocks';
 import { recordDaoActivity, verifyDaoClue } from './daoLadderEngine';
@@ -308,7 +308,7 @@ export function canSuppress(batch: AlchemyBatch | null, spirit: number, heatReli
   return !!batch && batch.elapsedSec < batch.durationSec && spirit >= suppressionCost(batch) && inFurnaceWindow(batch, heatRelief);
 }
 
-export function recordAlchemyProof(state: GameState, results: readonly { pillId: string; experiment?: true; discovery?: boolean; missedTrial?: boolean; manualGold?: boolean; fireProof?: boolean }[]) {
+export function recordAlchemyProof(state: GameState, results: readonly { pillId: string; autoWarm?: true; experiment?: true; discovery?: boolean; missedTrial?: boolean; manualGold?: boolean; fireProof?: boolean }[]) {
   let next = state;
   for (const result of results) {
     const { pillId, experiment, missedTrial, manualGold, fireProof } = result;
@@ -333,9 +333,15 @@ export function recordAlchemyProof(state: GameState, results: readonly { pillId:
     }
   }
   const xp = DAO_PRACTICE_XP_EVENTS.alchemy_sage;
-  const total = results.reduce((sum, row) => sum + xp.brew + (row.manualGold ? xp.suppress : 0) + (row.discovery ? xp.discover : 0), 0);
-  return { daoEvidence: next.daoEvidence, daoClues: next.daoClues,
-    ...(state.grandTowerScale === 600 && total ? grantDaoPracticeExpPatch(state, 'alchemy_sage', total, 'brew') : {}) };
+  const real = results.filter(row => !row.autoWarm && !PILL_MAP[row.pillId].isWaste);
+  const total = real.reduce((sum, row) => sum + xp.brew + (row.manualGold ? xp.suppress : 0), 0);
+  const practice = state.grandTowerScale === 600 && total
+    ? grantDaoPracticeExpPatch(state, 'alchemy_sage', total, 'brew', undefined, real.length) : {};
+  const hidden = real.map(row => PILL_MAP[row.pillId].basePillId ?? row.pillId)
+    .filter(id => PILL_MAP[id].hidden && !state.learnedRecipes.includes(id));
+  return { daoEvidence: next.daoEvidence, daoClues: next.daoClues, ...practice,
+    ...(state.grandTowerScale === 600 && hidden.length
+      ? grantFirstProof({ ...state, ...practice }, 'alchemy_sage', hidden) : {}) };
 }
 
 export function manualAlchemyProof(state: GameState, batch: AlchemyBatch, result: AlchemyResult) {
@@ -415,6 +421,7 @@ export interface FurnaceConditions {
 }
 
 interface FurnaceOutput extends AlchemyResult {
+  autoWarm?: true;
   suppression: boolean;
   discovery: boolean;
   experiment?: true;
@@ -614,7 +621,7 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
       const result = settleAlchemyResult(next, purifyAlchemyResult(advanced.result, privileges?.purifyWaste));
       const credited = storeBrew(next, result);
       if (!PILL_MAP[result.pillId].isWaste) spirit += (privileges?.spiritPerPill ?? 0) * result.count + fireSpiritRefund(batch, result, privileges?.firePower);
-      produced.push({ ...result, ...(batch.experiment && { experiment: true }), ...(batch.mutationTrial && { missedTrial: true }), suppression: guardAt !== null, discovery: next.learnedRecipes !== credited.learnedRecipes });
+      produced.push({ ...result, ...(batch.autoWarm && { autoWarm: true }), ...(batch.experiment && { experiment: true }), ...(batch.mutationTrial && { missedTrial: true }), suppression: guardAt !== null, discovery: next.learnedRecipes !== credited.learnedRecipes });
       next = { ...next, ...credited, alchemy: finishKiln(current, batch, result, guardAt !== null) };
     }
     seconds = advanced.remainingSec;

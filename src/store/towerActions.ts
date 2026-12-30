@@ -32,7 +32,7 @@ import { readGrowthBattle } from '../engine/natalCraft/growth/battle';
 import { eligibleRecoveries27, readRecovery27, recoverBattle27 } from '../engine/battleRewards/recovery27';
 import { towerEssence } from '../engine/lawEngine';
 import { computeDerivedStats } from '../engine/modifierEngine';
-import { readStarGuardians, towerGuardianMilestoneRewards } from '../engine/starGuardians/engine';
+import { guardianBattleStudy, readStarGuardians, towerGuardianMilestoneRewards } from '../engine/starGuardians/engine';
 import { applyTowerClue, type TowerClue } from '../engine/exploration/pool';
 import {
   autoHordeSetup, autoSetup, inkForms, inkMedicine, makeHordeSetup, openInkFloor, type InkCarry, type InkSetup, type InkResult, type TowerPlan,
@@ -482,14 +482,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
         'stage',
       );
       const afterSwordState: GameState = { ...postSkipState, ...swordXp };
-      const guardianXp = (afterSwordState.starGuardians?.activeSquad.length ?? 0) > 0
-        ? grantDaoPracticeExpPatch(
-          afterSwordState,
-          'talent_sovereign',
-          DAO_PRACTICE_XP_EVENTS.talent_sovereign.lead * clearedCount,
-          'lead',
-        )
-        : {};
+      const guardianXp = guardianBattleStudy(afterSwordState, 'lead', clearedCount);
       const afterDaoState: GameState = { ...afterSwordState, ...guardianXp };
       const dailyBeat = markDailyBeatPatch(afterDaoState, 'core_upgrade_push', Date.now(), clearedCount);
       const recovered = recoverOldDomainPatch({ ...afterDaoState, ...dailyBeat });

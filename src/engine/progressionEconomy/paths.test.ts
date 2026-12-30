@@ -3,7 +3,7 @@ import { DAO_IDS, DAO_LADDER } from '../../data/daoLadder'
 import { BAZAAR_PRODUCT_MAP } from '../../data/bazaar'
 import { DAO_MASTERY_EXP_THRESHOLDS as xp } from '../../data/playerLoopContract'
 import { createGrandInitialState, parseSave, serializeSave } from '../saveEngine'
-import { grantDaoPracticeExpPatch, effectiveDaoTier } from '../daoMasteryEngine'
+import { daoExpToTier, effectiveDaoTier } from '../daoMasteryEngine'
 import { assignClone, cloneCapacity } from '../cloneEngine'
 import { buyBazaarSlot, makeBazaarSlot, isBazaarProductEligible } from '../bazaarEngine'
 import { applyGrowth } from '../natalCraft/growth'
@@ -33,14 +33,14 @@ const game = (realmIndex: number, bestTowerWave: number): GameState => ({
   unlockedSystems: ['meridian', 'combat', 'gear', 'market', 'alchemy', 'cave'],
 })
 function study(s: GameState, id: SingularityId, tier: number) {
-  return { ...s, ...grantDaoPracticeExpPatch(s, id, xp[tier]) }
+  return { ...s, daoMastery: { exp: { ...s.daoMastery?.exp, [id]: xp[tier] }, naturalTier: { ...s.daoMastery?.naturalTier, [id]: tier } } }
 }
 describe('七道价值 · 同一关位的可执行选择', () => {
   it('49 阶逐档检验自然经验边界，试炼与练习不相加', () => {
     for (const dao of DAO_IDS)
       for (let tier = 1; tier <= DAO_LADDER[dao].maxTier; tier++) {
         const s = game(10, 600)
-        const low = { ...s, ...grantDaoPracticeExpPatch(s, dao, xp[tier] - 1) }
+        const low = { ...s, daoMastery: { exp: { [dao]: xp[tier] - 1 }, naturalTier: { [dao]: daoExpToTier(xp[tier] - 1) } } }
         expect(effectiveDaoTier(low, dao)).toBe(tier - 1)
         expect(effectiveDaoTier({ ...study(s, dao, tier), daoTiers: { [dao]: tier } }, dao)).toBe(tier)
       }

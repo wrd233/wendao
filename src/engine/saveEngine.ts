@@ -2,6 +2,7 @@ import { COFFER_PERIOD_SEC, RUSH_PERIODS, RUSH_STAGES } from '../data/balance';
 import { DISCLOSURE_NODE_MAP as nodes } from '../data/fiveDomainsContract';
 import { DAO_MASTERY_EXP_THRESHOLDS, MAX_ARTIFACT_STARS, REINCARNATION_ARTIFACT_MAP, REINCARNATION_GATE_SPECS,
   WORLD_BOSS_BAR_MILESTONES, WORLD_BOSS_MAP, WORLD_BOSS_MAX_BARS } from '../data/playerLoopContract';
+import { validStudy } from './progressionEconomy/daoStudy';
 import { daoExpToTier } from './daoMasteryEngine';
 import { DAILY_BEATS, WORLD_BOSS_SHOP_ITEMS, worldBossTicketCap } from './worldBossMetaEngine';
 import { grandLifeDefaults } from './grandMigration';
@@ -31,7 +32,7 @@ import { createCloneState } from './cloneEngine';
 import { emptyStarCoreSockets, TALENT_PRESET_LIMIT } from './constellationEngine';
 import { unlockCarriedProof } from './daoInheritanceEngine';
 import { createGachaState } from './gachaEngine';
-import { readStarGuardians } from './starGuardians/engine';
+import { readStarGuardians, validFirstBond } from './starGuardians/engine';
 import { readStoryJournal } from './storyJournalEngine';
 import { equipmentPatch } from './gearSetEngine';
 import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
@@ -449,9 +450,11 @@ function validPlayerLoop(s: GameState) {
   const unique = (a: unknown[]) => Array.isArray(a) && new Set(a).size === a.length;
   const keys = (obj: object, allowed: readonly string[]) => objectRecord(obj) && Object.keys(obj).every(k => allowed.includes(k));
   if (s.starterGuardianPicked !== undefined && typeof s.starterGuardianPicked !== 'boolean') return false;
+  const pair = s.starGuardians?.firstBond;
+  if (pair !== undefined && (!validFirstBond(pair) || !objectRecord(s.starGuardians!.owned))) return false;
   const m = s.daoMastery;
   if (m !== undefined) {
-    if (!keys(m, ['exp', 'naturalTier']) || !keys(m.exp, DAO_IDS) || !keys(m.naturalTier, DAO_IDS)) return false;
+    if (!keys(m, ['exp', 'naturalTier', 'study']) || m.study !== undefined && !validStudy(m.study) || !keys(m.exp, DAO_IDS) || !keys(m.naturalTier, DAO_IDS)) return false;
     for (const dao of DAO_IDS) {
       const exp = m.exp[dao] === undefined ? 0 : m.exp[dao];
       const tier = m.naturalTier[dao] === undefined ? 0 : m.naturalTier[dao];

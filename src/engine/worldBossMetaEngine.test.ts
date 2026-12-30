@@ -52,14 +52,15 @@ it.each(WORLD_BOSS_SPECS)('$name 日常、真身门槛独立，失败无奖，�
   expect(settle(replay, kill, now)?.worldBoss?.crystals).toBe(spec.firstKillCrystals);
 });
 it.each([-1, NaN, .5, 31, Infinity])('非法管数 %s 拒绝入账', n => expect(settle(s, raid(n), now)).toBeNull());
-it('按纪录九折扫荡，首破阶梯只给一次，两道同时入账', () => {
+it('按纪录九折扫荡，首破阶梯只给一次，空队不发星道', () => {
   expect(sweepWorldBossPatch(s, id, now)).toBeNull();
   const high = { ...s, ...settle(s, raid(8), now) };
   expect(high.worldBoss?.records[id]?.claimedBarMilestones).toEqual([1, 3, 5, 8]);
   expect(high.worldBoss?.crystals).toBe(7);
-  expect(high.daoMastery?.exp).toMatchObject({ gear_soul: 80, talent_sovereign: 120 });
+  expect(high.daoMastery?.exp).toEqual({ gear_soul: 160 });
   expect(high.starGuardians?.materials.guMortal).toBe(0);
   const swept = { ...high, ...sweepWorldBossPatch(high, id, now) };
+  expect(swept.daoMastery).toEqual(high.daoMastery);
   expect(swept.worldBoss).toEqual(settle(high, raid(7), now)?.worldBoss);
   expect(swept.worldBoss?.records[id]?.bestBarsBroken).toBe(8);
   expect(swept.worldBoss?.crystals).toBe(9);

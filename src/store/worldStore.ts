@@ -23,7 +23,7 @@ import {
   pickReincarnationArtifactPatch,
   upgradeReincarnationArtifactPatch,
 } from '../engine/reincarnationArtifactEngine';
-import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch } from '../engine/daoMasteryEngine';
+import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch, grantFirstProof } from '../engine/daoMasteryEngine';
 import { grandLifeDefaults } from '../engine/grandMigration';
 import {
   calmHeartDemonPatch,
@@ -116,6 +116,7 @@ import {
   setActiveGuardians as setActiveGuardiansEngine,
   setApertureWishlist as setApertureWishlistEngine,
   setFactionPoolConfig as setFactionPoolConfigEngine,
+  setFirstBond,
   setGuardianWishlist as setGuardianWishlistEngine,
   setStarTactic as setStarTacticEngine,
   setVenerableTarget as setVenerableTargetEngine,
@@ -564,6 +565,8 @@ export interface GameActions extends TowerActions {
   craftGuardianAperture: (id: GuardianId, useScroll?: boolean) => boolean;
   engraveGuardian: (id: GuardianId, steps?: number) => boolean;
   resetGuardianEngrave: (id: GuardianId) => boolean;
+  syncMeridianProofs: (proofs: number) => void;
+  setFirstBond: (ids: GuardianId[]) => boolean;
   setGuardianWishlist: (faction: GuardianRegularFaction, ids: GuardianId[]) => boolean;
   setApertureWishlist: (ids: GuardianId[]) => boolean;
   setFactionPoolConfig: (faction: GuardianRegularFaction, target: GuardianId | null) => boolean;
@@ -1005,7 +1008,7 @@ const store = create<Session>((set, get) => {
       if (patch.tribulationResult) {
         const after: GameState = { ...state, ...patch };
         if (patch.tribulationResult.success) {
-          const tribXp = grantDaoPracticeExpPatch(after, 'meridian_innate', DAO_PRACTICE_XP_EVENTS.meridian_innate.tribulation, 'tribulation');
+          const tribXp = grantDaoPracticeExpPatch(after, 'meridian_innate', DAO_PRACTICE_XP_EVENTS.meridian_innate.tribulation, 'tribulation', String(after.realmIndex));
           const afterXp: GameState = { ...after, ...tribXp };
           set({
             ...patch,
@@ -1223,7 +1226,10 @@ const store = create<Session>((set, get) => {
     if (claimed.size) nextEvidence.caveTdClaimedMilestones = [...claimed];
     if (claimedChapters.size) nextEvidence.caveTdClaimedChapters = [...claimedChapters];
     const tdXp = state.grandTowerScale === 600 && tdProgressDelta > 0
-      ? grantDaoPracticeExpPatch(state, 'cave_world', DAO_PRACTICE_XP_EVENTS.cave_world.defense * tdProgressDelta, 'defense')
+      ? grantFirstProof(state, 'cave_world', [
+        ...Array.from({ length: paidChapters }, (_, i) => 'chapter:' + (i + 1)),
+        ...[...bosses].map(id => 'boss:' + id),
+      ])
       : {};
     const patch: Partial<GameState> = {
       daoEvidence: nextEvidence,
@@ -1698,6 +1704,13 @@ const store = create<Session>((set, get) => {
 
   resetGuardianEngrave: (id) => persistQuoteChime(resetGuardianEngraveEngine(get(), id), 1),
 
+  syncMeridianProofs: count => {
+    const state = get();
+    if (state.grandTowerScale !== 600 || !Number.isInteger(count) || count < 1 || count > 6) return;
+    const patch = grantFirstProof(state, 'meridian_innate', Array.from({ length: count }, (_, i) => String(i + 1)));
+    if (patch.daoMastery !== state.daoMastery) persistSyncPatch(patch);
+  },
+  setFirstBond: ids => persistQuote(setFirstBond(get(), ids)),
   setGuardianWishlist: (faction, ids) => persistQuote(setGuardianWishlistEngine(get(), faction, ids)),
 
   setApertureWishlist: (ids) => persistQuote(setApertureWishlistEngine(get(), ids)),
@@ -1935,7 +1948,7 @@ const store = create<Session>((set, get) => {
       if (!node) return s;
       inkSynth.playChime(3);
       const meridianXp = s.grandTowerScale === 600
-        ? grantDaoPracticeExpPatch(s, 'meridian_innate', DAO_PRACTICE_XP_EVENTS.meridian_innate.node, 'node')
+        ? grantDaoPracticeExpPatch(s, 'meridian_innate', DAO_PRACTICE_XP_EVENTS.meridian_innate.node, 'node', nodeId)
         : {};
       return {
         qi: s.qi - node.qiCost,
@@ -2322,7 +2335,9 @@ const store = create<Session>((set, get) => {
     const state = get();
     const { effects, pills, spent } = prepareBattleMedicine(state);
     if (spent.length) {
-      persistPatch({ pills, logs: worldLog('alchemy', `战前服下 ${spent.map((id) => PILL_MAP[id].name).join('、')}。`, state) });
+      const xp = state.grandTowerScale === 600 ? grantDaoPracticeExpPatch(state, 'alchemy_sage',
+        DAO_PRACTICE_XP_EVENTS.alchemy_sage.battlePill * spent.length, 'battlePill') : {};
+      persistPatch({ pills, ...xp, logs: worldLog('alchemy', `战前服下 ${spent.map((id) => PILL_MAP[id].name).join('、')}。`, state) });
     }
     return effects;
   },
@@ -2449,12 +2464,8 @@ const store = create<Session>((set, get) => {
       inkSynth.playChime(2);
       const qiPart = effect.totalQi > 0 ? `，灵气 +${formatNumber(effect.totalQi)}` : '';
       const spiritPart = effect.totalSpirit > 0 ? `，神识 +${formatNumber(effect.totalSpirit)}` : '';
-      const alchemyXp = state.grandTowerScale === 600 && !pill.isWaste
-        ? grantDaoPracticeExpPatch(state, 'alchemy_sage', DAO_PRACTICE_XP_EVENTS.alchemy_sage.consume * amount, 'consume')
-        : {};
       return {
         ...(pill.isWaste ? recordExternalDemonSourcePatch(state, 'waste_pill') : {}),
-        ...alchemyXp,
         pills: { ...state.pills, [pillId]: state.pills[pillId] - amount },
         combinedFinePills: effect.combinedUsed
           ? { ...state.combinedFinePills, [pillId]: (state.combinedFinePills[pillId] ?? 0) - effect.combinedUsed }
@@ -3097,6 +3108,9 @@ const store = create<Session>((set, get) => {
       rivalSeal: updates.sectRts?.clearedRivalSects.find((id) => !state.sectRts.clearedRivalSects.includes(id)),
     };
     if (outcome.won) {
+      if (state.grandTowerScale === 600 && launch.mode === 'conquest') {
+        Object.assign(updates, grantFirstProof(state, 'sect_court', [launch.veinId]));
+      }
       const action = { conquest: '弟子挂帅，夺得', defense: '护宗告捷，守住', rival: '叩山告捷，攻破', drill: '演武过关' }[launch.mode];
       const honor = rewards.upset ? '以弱胜强 · 越阶破宗。' : '';
       updates.logs = worldLog('loot', `${action}【${rtsMapName(launch.mapId)}】。${honor}`, state);
@@ -3110,10 +3124,7 @@ const store = create<Session>((set, get) => {
     const state = get();
     const updates = manifestAtVein(state, computeDerivedStats(state));
     if (!updates) return;
-    const sectXp = state.grandTowerScale === 600
-      ? grantDaoPracticeExpPatch(state, 'sect_court', DAO_PRACTICE_XP_EVENTS.sect_court.vein, 'vein')
-      : {};
-    set({ ...updates, ...sectXp, logs: worldLog('loot', `法相降临，夺得【${VEIN_MAP[state.sect.expedition!.veinId].name}】。`, state) });
+    set({ ...updates, logs: worldLog('loot', `法相降临，夺得【${VEIN_MAP[state.sect.expedition!.veinId].name}】。`, state) });
     inkSynth.playBreakthrough();
     persistWorld();
   },

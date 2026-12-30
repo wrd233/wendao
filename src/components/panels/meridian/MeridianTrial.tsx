@@ -83,6 +83,11 @@ function SwitchTrial({ active, pending, accept, cancel }: {
 function MeridianTrial({ initialView, onClose }: Props) {
   const [epoch] = useState(() => useWorldStore.getState().saveEpoch);
   const [book, setBook] = useState(() => readMeridianBook(useWorldStore.getState()));
+  // 伴生页读取与写入均已回放验证动作，主卷只结算首次通过的连续试次。
+  useLayoutEffect(() => {
+    const world = useWorldStore.getState();
+    if (world.saveEpoch === epoch && world.saveStatus === 'ready') world.syncMeridianProofs(book.proofs.length);
+  }, [book.proofs.length, epoch]);
   const latest = useRef(book);
   const [inside, enter] = useState(false);
   const [pending, confirm] = useState<TrialId>();

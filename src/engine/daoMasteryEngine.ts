@@ -1,6 +1,8 @@
-import { DAO_MASTERY_EXP_THRESHOLDS as thresholds, type DaoMasteryState } from '../data/playerLoopContract';
+import { DAO_MASTERY_EXP_THRESHOLDS as thresholds, WORLD_BOSS_RAID_DURATION_SEC, type DaoStudy, type DaoMasteryState } from '../data/playerLoopContract';
 import type { GameState, SingularityId } from '../types/game';
 import { readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
+
+import { allocateStudy, FIRST_PROOFS, openStudy, passiveStudy, recordDemand, settleStudyTime } from './progressionEconomy/daoStudy';
 
 type Practice = Pick<GameState, 'realmIndex' | 'daoMastery' | 'everDaoTiers' | 'daoTiers' | 'reincarnationArtifacts'> &
   Partial<Pick<GameState, 'awakenedSingularities' | 'everAwakenedSingularities'>>;
@@ -42,28 +44,72 @@ export function daoMasteryProgress(state: Pick<GameState, 'daoMastery'>, dao: Si
     (exp - thresholds[tier]) / (nextThreshold - thresholds[tier]) };
 }
 
-// 每个事件按实际付费次数、已过关数或已经结算的有效小时计。预览、失败和重复领奖不入账。
 export const DAO_PRACTICE_XP_EVENTS = {
-  gear_soul: { stage: 12, enhance: 16, star: 120, swordTrial: 400, raid: 80 },
-  talent_sovereign: { starter: 120, call: 18, promote: 180, gu: 60, aperture: 150, engrave: 12, lead: 12, raid: 120 },
-  // 每日有效 12 小时，约 17 个完整练功日抵达 9 万。跨世重布和丹阵神器分别扣减、加速。
-  cave_world: { formation: 120, practiceHour: 450, defense: 450 },
-  alchemy_sage: { brew: 20, suppress: 60, consume: 12, discover: 200, battlePill: 30 },
-  meridian_innate: { node: 150, cycle: 30, temper: 48, tribulation: 300 },
-  market_tycoon: { buy: 16, sell: 8, lockPurchase: 64, appraisal: 420 },
-  sect_court: { disciple: 80, dispatch: 60, vein: 360 },
+  gear_soul: { stage: 48, enhance: 36, star: 180, raid: 160 },
+  talent_sovereign: { call: 12, promote: 180, gu: 60, aperture: 150, lead: 56, raid: 160 },
+  cave_world: { formation: 180 },
+  alchemy_sage: { brew: 50, suppress: 140, battlePill: 65 },
+  meridian_innate: { node: 190, temper: 80, tribulation: 450 },
+  market_tycoon: { buy: 72, lockPurchase: 72, appraisal: 420 },
+  sect_court: { disciple: 120, dispatch: 48 },
 } as const satisfies Record<SingularityId, Record<string, number>>;
 
-export function grantDaoPracticeExpPatch(state: Practice, dao: SingularityId, rawExp: number, _source?: string) {
+// 同一局的带队与讨伐只在剑道折算一次。抽卡、买物等消耗不生成额外练习时间。
+const secondsPerResult: Partial<Record<SingularityId, Record<string, number>>> = {
+  gear_soul: { stage: 45, raid: WORLD_BOSS_RAID_DURATION_SEC },
+  alchemy_sage: { brew: 40 }, meridian_innate: { temper: 25 },
+  market_tycoon: { appraisal: 600 }, sect_court: { dispatch: 25 },
+};
+
+export function grantDaoPracticeExpPatch(state: Practice, dao: SingularityId, rawExp: number, source: string,
+    unique?: string, count?: number) {
   const current = readDaoMastery(state);
-  const ever = state.everDaoTiers;
-  if (!Number.isFinite(rawExp) || rawExp <= 0 || !Object.hasOwn(DAO_PRACTICE_XP_EVENTS, dao))
-    return { daoMastery: current, everDaoTiers: ever };
+  const book = current.study ?? openStudy();
+  const weight = (DAO_PRACTICE_XP_EVENTS[dao] as Record<string, number>)?.[source];
+  const units = count ?? rawExp / weight;
+  if (!Number.isFinite(rawExp) || rawExp <= 0 || !weight || !Number.isSafeInteger(units) || units <= 0)
+    return { daoMastery: current, everDaoTiers: state.everDaoTiers };
   const bonus = readArtifactAggregateBonuses(state);
   const mult = bonus.daoExpMult * (dao === 'cave_world' || dao === 'alchemy_sage' ? bonus.alchemyFormationExpMult : 1);
-  const exp = Math.min(Number.MAX_SAFE_INTEGER, (current.exp[dao] ?? 0) + Math.floor(rawExp * mult + 1e-8));
-  // V21 校验 naturalTier 与原始经验一一对应。破境后的渡劫结算也会经过这里，重算所有道的生效上限。
-  const daoMastery = { exp: { ...current.exp, [dao]: exp }, naturalTier: { ...current.naturalTier, [dao]: daoExpToTier(exp) } };
+  const demand = recordDemand(book, dao, Math.floor(rawExp * mult + 1e-8),
+    (secondsPerResult[dao]?.[source] ?? 0) * units, unique && source + ':' + unique);
+  if (book === demand) return { daoMastery: current, everDaoTiers: state.everDaoTiers };
+  return publish(state, allocateStudy(demand));
+}
+
+export function grantFirstProof(state: Practice, dao: SingularityId, evidence: readonly string[]) {
+  const current = readDaoMastery(state);
+  const book = current.study ?? openStudy();
+  const [limit, xp] = FIRST_PROOFS[dao];
+  const old = book.first[dao] ?? [];
+  const ids = [...new Set([...old, ...evidence])].slice(0, limit);
+  if (ids.length === old.length) return { daoMastery: current, everDaoTiers: state.everDaoTiers };
+  return publish(state, { study: { ...book, first: { ...book.first, [dao]: ids } },
+    gains: { [dao]: (ids.length - old.length) * xp } });
+}
+
+export function advanceDaoDay(state: Practice, seconds: number) {
+  if (!Number.isFinite(seconds) || seconds < 0)
+    return { daoMastery: readDaoMastery(state), everDaoTiers: state.everDaoTiers };
+  return publish(state, settleStudyTime(state.daoMastery?.study ?? openStudy(), seconds));
+}
+
+export function backgroundDaoPatch(state: Practice, seconds: number, trips?: number) {
+  if (!Number.isFinite(seconds) || seconds <= 0 || trips !== undefined && (!Number.isSafeInteger(trips) || trips < 0))
+    return { daoMastery: readDaoMastery(state), everDaoTiers: state.everDaoTiers };
+  return publish(state, passiveStudy(state.daoMastery?.study ?? openStudy(), seconds, trips));
+}
+
+function publish(state: Practice, { study, gains }: { study: DaoStudy; gains: DaoStudy['demand'] }) {
+  const current = readDaoMastery(state);
+  const ever = state.everDaoTiers;
+  const daoMastery = { study, exp: { ...current.exp }, naturalTier: { ...current.naturalTier } };
+  for (const dao of Object.keys(gains) as SingularityId[]) {
+    if (!gains[dao]) continue;
+    const exp = (current.exp[dao] ?? 0) + gains[dao]!;
+    daoMastery.exp[dao] = exp;
+    daoMastery.naturalTier[dao] = daoExpToTier(exp);
+  }
   const everDaoTiers = { ...ever };
   const awaken: SingularityId[] = [];
   const cap = daoNaturalTierCapForRealm(state.realmIndex);

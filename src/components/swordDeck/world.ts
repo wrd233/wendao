@@ -1,3 +1,4 @@
+import { grantFirstProof } from '../../engine/daoMasteryEngine';
 import { swordForms, swordSeals } from '../../engine/swordDeck/equipment';
 import { PILL_MAP } from '../../data/pills';
 import { STARTERS, CARDS } from '../../data/swordDeck/cards';
@@ -136,6 +137,8 @@ export function commitSwordVictory(epoch: number, b: Battle, ticket?: Ticket, ru
   const t = { ...(patch.swordTrials ?? s.swordTrials) };
   let reward = '';
   if (b.mode === 'trial' && b.trial && !t.puzzlesCleared?.includes(b.trial)) {
+    if (s.grandTowerScale === 600 && Number.isInteger(b.trial) && b.trial >= 1 && b.trial <= 5)
+      Object.assign(patch, grantFirstProof(s, 'gear_soul', [String(b.trial)]));
     t.puzzlesCleared = [...(t.puzzlesCleared ?? []), b.trial];
     const stones = b.trial * 100;
     const essence = b.trial * 2;

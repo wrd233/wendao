@@ -10,7 +10,7 @@ import type { GameState } from '../types/game';
 import { DAO_PRACTICE_XP_EVENTS as xp, grantDaoPracticeExpPatch } from './daoMasteryEngine';
 import { evaluateReincarnationGate, readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
 import { isResourceSinkUnlocked } from './resourceDisclosure';
-import { copiesNeededToMax, grantGuardianCopy, readStarGuardians, starPoolUnlocked } from './starGuardians/engine';
+import { guardianBattleStudy, copiesNeededToMax, grantGuardianCopy, readStarGuardians, starPoolUnlocked } from './starGuardians/engine';
 import { raidEssence } from './progressionEconomy/raid';
 import { getEffectiveCapsWithDao } from './realmCapEngine';
 
@@ -151,8 +151,9 @@ export function settleWorldBossBattlePatch(state: GameState, outcome: WorldBossB
   if (spec.order >= 4 && cap.guardianGuCap >= 30) materials.guVenerable += amount;
   if (spec.order === 5 && state.realmIndex >= 11) patch.immortalSource = state.immortalSource + amount;
   patch.starGuardians = { ...sg, materials };
+  if (!(outcome.durationSec > 0 && outcome.totalDamage > 0)) return patch;
   const sword = grantDaoPracticeExpPatch(state, 'gear_soul', xp.gear_soul.raid, 'raid');
-  return { ...patch, ...sword, ...grantDaoPracticeExpPatch({ ...state, ...sword }, 'talent_sovereign', xp.talent_sovereign.raid, 'raid') };
+  return { ...patch, ...sword, ...guardianBattleStudy({ ...state, ...sword }, 'raid') };
 }
 
 export function sweepWorldBossPatch(state: GameState, bossId: WorldBossId, now = Date.now()) {

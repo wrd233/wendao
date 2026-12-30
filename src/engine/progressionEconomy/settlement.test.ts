@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { createGrandInitialState, serializeSave, parseSave } from '../saveEngine'
+import { advanceDaoDay } from '../daoMasteryEngine'
 import { advanceSect } from '../sectEngine'
 import { REALMS, realmForState } from '../../data/realms'
 import { advanceIdleProduction, calculateOfflineProgress } from '../offlineEngine'
@@ -148,6 +149,9 @@ describe('实际到账与重新进入', () => {
       page.conquests.stamps.push(1)
       sync()
       expect(read().relicEssence - after.relicEssence).toBe(60)
+      expect(read().daoMastery?.study?.demand.market_tycoon).toBe(840)
+      expect(read().daoMastery?.exp.market_tycoon).toBe(308)
+      useWorldStore.setState(advanceDaoDay(read(), 86400))
       expect(read().daoMastery?.exp.market_tycoon).toBe(840)
     } finally {
       useWorldStore.setState(before)

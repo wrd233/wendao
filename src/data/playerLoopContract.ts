@@ -74,14 +74,7 @@ export function realmCapFor(realmIndex: number): UnifiedRealmCapSpec {
 
 /** 七大道自然经验 1..7 重阈值（跨世永久保留，与考官阶位取高合流） */
 export const DAO_MASTERY_EXP_THRESHOLDS = [
-  0,       // 0 重 未入门
-  120,     // 1 重 入门
-  480,     // 2 重 精通
-  1_600,   // 3 重 大师
-  4_800,   // 4 重 宗师
-  13_500,  // 5 重 大宗师
-  36_000,  // 6 重 无上大宗师
-  90_000,  // 7 重 尊者
+  0, 120, 400, 1_200, 3_000, 7_500, 18_000, 40_000,
 ] as const;
 
 /** 大道 0..7 重对应破限梯度常数（索引 = 阶位 0..7） */
@@ -105,7 +98,23 @@ export const DAO_CAP_OVERRIDE_TABLE = {
   marketRealmLift: [0, 0, 0, 1, 1, 1, 2, 2] as readonly number[],
 } as const;
 
+type StudyAmounts = Partial<Record<SingularityId, number>>;
+export interface DaoStudy {
+  daySeconds: number;
+  opening: number;
+  practiceSeconds: number;
+  demand: StudyAmounts;
+  paid: StudyAmounts;
+  caveSeconds: number;
+  travelSeconds: number;
+  travelReceipt: boolean;
+  trips: number;
+  first: Partial<Record<SingularityId, string[]>>;
+  practiced: string[];
+}
+
 export interface DaoMasteryState {
+  study?: DaoStudy;
   /** 七大道各自的自然累计经验（跨世保留） */
   exp: Partial<Record<SingularityId, number>>;
   /** 由自然经验折算的 0..7 阶位（运行时与 daoTiers 取 max） */

@@ -32,9 +32,10 @@ import { RELICS } from '../data/relicsAndTechniques';
 import type { ChestFocus, GameState, IdleClock, LongevityChestRewards, OfflineSummary } from '../types/game';
 import { advanceFurnace, alchemyPrivileges, canAutoWarm, furnaceReserveStop, furnaceStock, herbBill, warmSeconds } from './alchemyEngine';
 import { divinedEssence, rollUpperRelic } from './ascensionEngine';
-import { advanceClones, emptyCloneReport, hasFurnaceClone } from './cloneEngine';
+import { advanceClones, cloneCapacity, emptyCloneReport, hasFurnaceClone } from './cloneEngine';
 import { evaluateGameCave, practiceArrayExpPatch } from './caveGrid';
-import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch } from './daoMasteryEngine';
+import { STUDY_DAY } from './progressionEconomy/daoStudy';
+import { advanceDaoDay, backgroundDaoPatch, DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch } from './daoMasteryEngine';
 import { readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
 import { advanceGarden, rollFarmMutations } from './farmEngine';
 import { creditDaoEssence, lawRules, sweepEssence } from './lawEngine';
@@ -424,7 +425,8 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
       furnaceStock(PILL_MAP[s.alchemy.selectedRecipeId], s.herbs, privileges.saveHerb, undefined, privileges.deepMaterials).batches > 0 &&
       !furnaceReserveStop(s.alchemy, s.herbs, privileges.saveHerb, fire, privileges.deepMaterials);
     const burn = batch ? batch.durationSec - batch.elapsedSec : warm ? warmSeconds(stats.furnaceSpeed, warmRate) : Infinity;
-    const boundary = Math.min(OFFLINE_ECONOMY.referenceSeconds - watch.seconds, frontier(s, stats, paused), nextHarvest(s, cave, growth), burn / rate, towerGrass,
+    const dayLeft = s.grandTowerScale === 600 ? STUDY_DAY - (s.daoMastery?.study?.daySeconds ?? 0) : Infinity;
+    const boundary = Math.min(dayLeft, OFFLINE_ECONOMY.referenceSeconds - watch.seconds, frontier(s, stats, paused), nextHarvest(s, cave, growth), burn / rate, towerGrass,
       imprint(s) ? SWEEP_INTERVAL_SEC - s.sweepProgressSec : Infinity,
       patrol === null ? Infinity : suppressionYield(patrol).seconds - s.towerInk.suppressionSeconds,
       bounty ? bounty.intervalHour * 3600 - clock.bountySec : Infinity);
@@ -454,6 +456,11 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
       heatRelief: stats.suppressionHeatRelief, quality: stats.alchemyQualityBonus, cave, speed: stats.furnaceSpeed,
       autoWarmRate: warmRate, spiritFire: fire, bonusPills: destinyBonuses(s)?.bonusPills, privileges,
     }, furnaceRoll);
+    if (s.grandTowerScale === 600) {
+      apply(advanceDaoDay(s, dt));
+      for (const node of opened) apply(grantDaoPracticeExpPatch(s, 'meridian_innate',
+        DAO_PRACTICE_XP_EVENTS.meridian_innate.node, 'node', node.id));
+    }
     used += furnace.usedHerbs;
     for (const brew of furnace.produced) {
       increment(summary.pillsCrafted, brew.pillId, brew.count);
@@ -536,13 +543,12 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
   const offset = (priorSeconds + effectiveSec) % OFFLINE_ECONOMY.referenceSeconds;
   watch.seconds = OFFLINE_ECONOMY.referenceSeconds - offset <= EPS ? 0 : offset;
   clock.breath = watch;
-  // V11：洞府练功大阵在线/离线按 8 秒整数槽持续累积阵道自然经验，避免短帧小数取整丢经验。
+  // 后台只认有效相生时长，跨帧和重载都保存不足一点的余量。
   if (before.grandTowerScale === 600) {
     const coffer = cofferEvolutionPatch(s, effectiveSec);
     summary.spiritStonesBreakdown.towerAuto += (coffer.spiritStones ?? s.spiritStones) - s.spiritStones;
     apply(coffer);
-    const crossedPracticeSlots = Math.floor((priorSeconds + effectiveSec) / 8) - Math.floor(priorSeconds / 8);
-    if (crossedPracticeSlots > 0) apply(practiceArrayExpPatch(s, crossedPracticeSlots * 8));
+    apply(practiceArrayExpPatch(s, effectiveSec));
   }
   // Before the market opens the guardian share joins ordinary stone income.
   // Pay only newly crossed thresholds, including across reloads and foreground ticks.
@@ -575,8 +581,8 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
   const clones = advanceClones(s, effectiveSec, stats.dropRateMultiplier, random, travel);
   summary.clones = { ...clones.report, suppressions: summary.clones.suppressions };
   apply(clones.nextState);
-  if (before.grandTowerScale === 600 && clones.report.trips > 0) {
-    apply(grantDaoPracticeExpPatch(s, 'sect_court', DAO_PRACTICE_XP_EVENTS.sect_court.dispatch * clones.report.trips, 'dispatch'));
+  if (before.grandTowerScale === 600 && s.clones.slots.slice(0, cloneCapacity(s)).some(slot => slot.job === 'travel')) {
+    apply(backgroundDaoPatch(s, effectiveSec, clones.report.trips));
   }
   apply(recordLawProof(s, [
     ...(total ? ['emerald_rebirth'] : []),
@@ -593,9 +599,6 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
   const sect = advanceSect(s, effectiveSec, random);
   summary.sect = sect.report;
   apply(sect.nextState);
-  if (before.grandTowerScale === 600 && sect.report.securedVeinId) {
-    apply(grantDaoPracticeExpPatch(s, 'sect_court', DAO_PRACTICE_XP_EVENTS.sect_court.vein, 'vein'));
-  }
   const side = settleSideIncome(before, effectiveSec, 0, clones.report.stones, sect.report.stones);
   summary.clones.stones = summary.spiritStonesBreakdown.clones = side.cloneStones;
   summary.sect.stones = summary.spiritStonesBreakdown.sect = side.sectStones;
