@@ -11,6 +11,7 @@ import { DAO_PRACTICE_XP_EVENTS as xp, grantDaoPracticeExpPatch } from './daoMas
 import { evaluateReincarnationGate, readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
 import { isResourceSinkUnlocked } from './resourceDisclosure';
 import { copiesNeededToMax, grantGuardianCopy, readStarGuardians, starPoolUnlocked } from './starGuardians/engine';
+import { raidEssence } from './progressionEconomy/raid';
 import { getEffectiveCapsWithDao } from './realmCapEngine';
 
 const opened = (s: GameState) => s.bestTowerWave >= WORLD_BOSS_SPECS[0].raidUnlockStage;
@@ -122,7 +123,8 @@ export function settleWorldBossBattlePatch(state: GameState, outcome: WorldBossB
   const materials = { ...sg.materials };
   const amount = reached.length + first.length;
   const cap = getEffectiveCapsWithDao(state);
-  if (isResourceSinkUnlocked(state, 'relicEssence')) patch.relicEssence = state.relicEssence + amount;
+  if (isResourceSinkUnlocked(state, 'relicEssence')) patch.relicEssence = state.relicEssence +
+    (state.grandTowerScale === 600 ? raidEssence(spec.order, reached.length, first) : amount);
   if (cap.guardianGuCap) materials.guMortal += amount * 2;
   if (cap.guardianGuCap >= 20 && (spec.order >= 2 || world.records.nether_bone_emperor?.everSlain)) {
     materials.guImmortal += amount;
