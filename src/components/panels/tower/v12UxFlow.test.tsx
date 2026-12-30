@@ -3,6 +3,7 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInitialState, encodeSave, serializeSave } from '../../../engine/saveEngine';
+import { openStudy } from '../../../engine/progressionEconomy/daoStudy';
 import { createStarGuardiansState, grantGuardianCopy } from '../../../engine/starGuardians/engine';
 import { useWorldStore } from '../../../store/worldStore';
 import { readDaoMasteryView } from '../../layout/daoMasteryView';
@@ -211,14 +212,18 @@ describe('V12 前端体验闭环与边界测试', () => {
       realmIndex: 1,
       bestTowerWave: 49,
       starterGuardianPicked: true,
-      daoMastery: { exp: { gear_soul: 9999 }, naturalTier: { gear_soul: 4 } },
+      daoMastery: {
+        exp: { gear_soul: 9999 }, naturalTier: { gear_soul: 4 },
+        study: { ...openStudy(), first: { gear_soul: ['1'] } },
+      },
       starGuardians: { ...sg, activeSquad: ['long_gong' as const], starterGiftClaimed: true },
       saveStatus: 'ready' as const,
     };
     useWorldStore.setState(oldSave);
 
     const fresh = { ...createInitialState(1700000001000), grandTowerScale: 600 as const, realmIndex: 1, bestTowerWave: 10 };
-    const code = encodeSave(serializeSave(fresh, 1700000001000));
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(fresh.lastSavedAt);
+    const code = encodeSave(serializeSave(fresh, fresh.lastSavedAt));
     expect(useWorldStore.getState().importSaveBase64(code)).toBe(true);
 
     const imported = useWorldStore.getState();
@@ -226,6 +231,16 @@ describe('V12 前端体验闭环与边界测试', () => {
     expect(imported.starGuardians?.activeSquad ?? []).toEqual([]);
     expect(imported.daoMastery).toBeUndefined();
     expect(imported.starterGuardianPicked).toBeUndefined();
+
+    // 同一份新卷隔天导入，结算一日学额，但不能继承旧档的经验、首证或护道人。
+    useWorldStore.setState(oldSave);
+    clock.mockReturnValue(fresh.lastSavedAt + 86400000);
+    expect(useWorldStore.getState().importSaveBase64(code)).toBe(true);
+    const rested = useWorldStore.getState();
+    expect(rested.daoMastery).toEqual({ exp: {}, naturalTier: {}, study: { ...openStudy(), opening: 1920 } });
+    expect(rested.starGuardians?.owned ?? {}).toEqual({});
+    expect(rested.starGuardians?.activeSquad ?? []).toEqual([]);
+    expect(rested.starterGuardianPicked).toBeUndefined();
 
     // hardReset 同样彻底清空旧档残留护道人与剑道经验
     useWorldStore.setState(oldSave);

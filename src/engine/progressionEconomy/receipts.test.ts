@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { CURIO_RESERVATIONS, ODDITY_SLOT_INDEX } from '../../data/bazaar'
+import { buyBazaarSlot, makeBazaarSlot } from '../bazaarEngine'
 import { FRAGMENT_RELIC, FRAGMENTS_PER_RELIC } from '../../data/clones'
 import {
   MAX_APERTURE_COUNT, MAX_GUARDIAN_RANK, MAX_NATAL_GU_LEVEL, SHARD_EXCHANGE_COST, STAR_GUARDIANS,
@@ -42,6 +44,23 @@ describe('只在有实际产出时扣款', () => {
       expect(buyWorldBossShopItemPatch({ ...s, worldBoss }, item)?.worldBoss?.crystals).toBe(0)
     }
     expect(full).toEqual(before)
+  })
+  it('线索奇珍按半价核账，留货期间已从别处获得则拒买且保留线索', () => {
+    const s = base()
+    const slot = makeBazaarSlot(CURIO_RESERVATIONS.find(item => item.targetId === 'merchant_weights')!)
+    s.unlockedSystems = ['market']
+    s.bazaar.oddity = { slot, expiresAt: now + 1000, clueSource: 'combat' }
+    s.daoClues = [{ dao: 'market_tycoon', source: 'combat', verified: true }]
+    s.spiritStones = Math.ceil(slot.price / 2)
+    expect(buyBazaarSlot({ ...s, spiritStones: s.spiritStones - 1 }, ODDITY_SLOT_INDEX, now)).toBeNull()
+    const paid = buyBazaarSlot(s, ODDITY_SLOT_INDEX, now)!
+    expect(paid.spiritStones).toBe(0)
+    expect(paid.ownedCurios).toContain('merchant_weights')
+    expect(paid.daoClues?.[0].purchased).toBe(true)
+    s.ownedCurios = ['merchant_weights']
+    const before = structuredClone(s)
+    expect(buyBazaarSlot(s, ODDITY_SLOT_INDEX, now)).toBeNull()
+    expect(s).toEqual(before)
   })
   it('巡天道印只合成一次，有足够碎片也不可重扣', () => {
     const s = base()
