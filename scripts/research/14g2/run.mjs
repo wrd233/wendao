@@ -29,7 +29,8 @@ function declarations(path, names) {
     file.statements
       .filter(
         (node) =>
-          (ts.isImportDeclaration(node) && node.moduleSpecifier.text !== 'vitest') ||
+          (ts.isImportDeclaration(node) &&
+            !['vitest', '../test/combatHarness', '../test/lifeSimulation'].includes(node.moduleSpecifier.text)) ||
           ts.isVariableStatement(node) ||
           ts.isFunctionDeclaration(node) ||
           ts.isClassDeclaration(node) ||
