@@ -19,7 +19,7 @@ import { rankGateWave, subStageGains } from './heartDemon';
 import { realmForState } from './realms';
 import { grandStageBudget } from '../engine/towerProgress';
 import { createGrandInitialState, createInitialState, parseSave, serializeSave } from '../engine/saveEngine';
-import { enhanceCumulativeCost } from '../engine/natalCraft/growth/training';
+import { enhanceCumulativeCost, enhanceMultiplierFor } from '../engine/natalCraft/growth/training';
 import {
   advanceGrandTribulationPatch,
   beginGrandBreakthroughPatch,
@@ -298,4 +298,24 @@ it('固定塔绩、经脉与洞府，从每域圆满过境时实际灵气严格�
     rates.push(Number((after / before).toFixed(7)));
   }
   expect(rates).toEqual(Array(12).fill(3.2));
+});
+
+it('13g2 三个早期跳点、后段硬墙与各域端点不倒挂', () => {
+  expect([5, 10, 15, 25, 50, 600].map(income)).toEqual([36, 50, 68, 92, 194.9, 337435.5]);
+  for (const stage of [10, 15, 25]) expect(income(stage) / income(stage - 1)).toBeGreaterThan(1.17);
+  for (let stage = 1; stage <= 600; stage++) {
+    expect(income(stage)).toBeGreaterThan(income(stage - 1));
+    if (stage > 50 && [15, 30, 45].includes(stage % 50))
+      expect(income(stage) / income(stage - 1)).toBeGreaterThan(income(stage + 1) / income(stage));
+  }
+});
+
+it('整十级释放本段增长，既有主轴终值、费用和中间正收益同时保留', () => {
+  const mult = enhanceMultiplierFor;
+  expect([5, 10, 20, 40, 60, 100, 200].map(mult)).toEqual([2, 3, 3.493083, 4.7357, 6.420362, 11.800765, 52.27977]);
+  expect([5, 20].map(enhanceCumulativeCost)).toEqual([180, 1551]);
+  for (let lv = 1; lv <= 200; lv++) {
+    expect(mult(lv)).toBeGreaterThan(mult(lv - 1));
+    if (lv % 10 === 0) expect(mult(lv) / mult(lv - 1)).toBeGreaterThan(lv > 100 ? 1.10 : 1.12);
+  }
 });

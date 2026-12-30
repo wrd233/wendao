@@ -21,6 +21,9 @@ export const POCKET_MIN_QI_PER_SEC = 330;
 export const POCKET_CORE_LIMIT = 3;
 export const POCKET_YIELD = .92;
 
+export const COFFER_PERIOD_SEC = 7200;
+export const RUSH_PERIODS = 4;
+export const RUSH_STAGES = 11;
 export const OFFLINE_BASE_HOURS = 24;
 export const OFFLINE_EXTENSION_HOURS = 4;
 

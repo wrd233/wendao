@@ -627,7 +627,7 @@ export const FUTURE_HORIZON_SYSTEMS: readonly FutureHorizonStation[] = [
     unlockRealmIndex: 1,
     unlockConditionText: '打通第 1-10 关或破炼气圆满',
     rewardHook: '领 10 张请星令，常驻首十连必得护道人，首位自动入阵。',
-    hoardTip: '前期灵石优先强化主兵至 Lv.5，10 分钟即可直破 1-10',
+    hoardTip: '开阁后留 180 灵石，主兵可直升 Lv.5',
     system: 'talents',
   },
   {
@@ -656,8 +656,8 @@ export const FUTURE_HORIZON_SYSTEMS: readonly FutureHorizonStation[] = [
     unlockStage: 150,
     unlockRealmIndex: 4,
     unlockConditionText: '打通第 3-50 关并渡劫结丹',
-    rewardHook: '灵草炼丹价值 ×3，开双战备丹位 + 第 3 护道席位 + 护道人七转本命仙蛊！',
-    hoardTip: '建议提前在灵田囤 20+ 株青灵草/赤阳草，结丹开炉立刻连压上品丹',
+    rewardHook: '灵草炼丹价值 ×3，开第 3 护道席位，金丹且通 4-13 可备双丹。',
+    hoardTip: '先留 20 株青灵草，按丹方补齐配药再开炉',
     system: 'alchemy',
   },
   {
@@ -665,9 +665,9 @@ export const FUTURE_HORIZON_SYSTEMS: readonly FutureHorizonStation[] = [
     title: '第一世轮回天门 · 太古神器三选一',
     unlockStage: 200,
     unlockRealmIndex: 4,
-    unlockConditionText: '通第 4-50 关 + 斩杀赤炉冥渊主真身 + 集齐 3 枚轮回信物',
+    unlockConditionText: '金丹通第 4-50 关 + 本世斩杀赤炉冥渊主真身 + 集齐 3 枚轮回信物',
     rewardHook: '开启太古轮回神器殿，自选 1 件永不封印的启世神器，转生割草碾穿前 200 关！',
-    hoardTip: '每日打满世界 BOSS 攒镇世魂晶（24 晶 = 3 枚信物），约 4~5 天水到渠成',
+    hoardTip: '每 8 枚镇世魂晶可换 1 枚信物，先留足 24 枚再换其他物品',
     system: 'prestige',
   },
   {
@@ -676,8 +676,8 @@ export const FUTURE_HORIZON_SYSTEMS: readonly FutureHorizonStation[] = [
     unlockStage: 250,
     unlockRealmIndex: 5,
     unlockConditionText: '打通第 5-50 关破境元婴',
-    rewardHook: '解锁 6×6 洞府、元婴分身、护道人八转仙窍联动与九幽万骨皇割草讨伐',
-    hoardTip: '保留洞府仙窍灵材与星核，进入元婴直接触发 3/9 格小队质变',
+    rewardHook: '元婴开分身，6-15 深入星宫，6-35 再战九幽万骨皇',
+    hoardTip: '先备好第四位护道人，再用仙窍灵材开格，激活 3 格和 9 格加成',
     system: 'clones',
   },
 ] as const;

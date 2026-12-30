@@ -1,3 +1,4 @@
+import { rushRelief } from './frontierRushEngine'
 import {
   GRAND_DOMAIN_ENEMY_REALMS, MAJOR_REALM_NAMES, majorRealmTierOf, REALM_SUPPRESSION_TUNING,
   type DomainEnemyRealmSpec, type RealmSuppressionKind, type RealmSuppressionReadout,
@@ -6,7 +7,7 @@ import { toGrandStageRef } from '../data/grandTowerContract'
 import type { GameState } from '../types/game'
 import { readArtifactAggregateBonuses } from './reincarnationArtifactEngine'
 
-type CombatState = Pick<GameState, 'realmIndex' | 'grandTowerScale' | 'reincarnationArtifacts'>
+type CombatState = Pick<GameState, 'realmIndex' | 'grandTowerScale' | 'reincarnationArtifacts'> & Parameters<typeof rushRelief>[0]
 
 export function getEnemyRealmForStage(stage: number): DomainEnemyRealmSpec {
   const { domain, abyss } = toGrandStageRef(stage)
@@ -29,8 +30,10 @@ export function evaluateRealmSuppression(state: CombatState, stage: number): Rea
   const kind: RealmSuppressionKind = !enabled || majorGap === 0 ? 'even'
     : majorGap < 0 ? 'dominance' : majorGap === 1 ? 'cross_one' : 'cross_two_plus'
   const tuning = REALM_SUPPRESSION_TUNING[kind]
-  const relief = enabled && majorGap > 0 && state.reincarnationArtifacts
+  const artifact = enabled && majorGap > 0 && state.reincarnationArtifacts
     ? readArtifactAggregateBonuses(state).mortalSealRelief : 0
+  const rush = kind === 'cross_one' ? rushRelief(state, stage) : 0
+  const relief = Math.max(artifact, rush)
   // 长生录只抵消相对同境的差额，不能把逆境变成顺境。
   const adjusted = (mult: number) => mult + (1 - mult) * relief
   const damageDealtMult = adjusted(tuning.damageDealtMult)
@@ -38,7 +41,7 @@ export function evaluateRealmSuppression(state: CombatState, stage: number): Rea
   const badgeText = kind === 'even' ? tuning.label : tuning.label + ' · 输出 ' + percent(damageDealtMult)
   const detailText = !enabled ? '百层锁妖塔不计境界道压。'
     : playerRealmName + '对阵' + enemyRealmLabel + '，输出 ' + percent(damageDealtMult) +
-      '，承伤 ' + percent(damageTakenMult) + (relief ? '（长生录抵消 ' + relief * 100 + '% 道压）' : '') + '。'
+      '，承伤 ' + percent(damageTakenMult) + (relief ? '（' + (rush > artifact ? '蓄势' : '长生录') + '抵消 ' + relief * 100 + '% 道压）' : '') + '。'
   return { stage, domain, playerMajorTier, enemyMajorTier, majorGap, kind, damageDealtMult, damageTakenMult,
     playerRealmName, enemyRealmLabel, badgeText, detailText, tone: tuning.tone }
 }

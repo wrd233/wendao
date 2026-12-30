@@ -1,3 +1,4 @@
+import { productionClock, cofferEvolutionPatch } from './cofferEvolutionEngine';
 import { cultivationRate } from './progressionEngine';
 import { sideStoneCap, sweepEconomy, gateLoot, towerHerbDropUnlocked, isResourceSinkUnlocked, convertBlockedLootToStones } from './resourceDisclosure';
 import { elapseLives } from './chronicle/livesClock';
@@ -347,15 +348,12 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
   const treasure = intent === 'treasure';
   const alchemy = intent === 'alchemy';
   const breakthrough = intent === 'breakthrough';
-  const clock: IdleClock = before.idleClock ? { ...before.idleClock } : {
-    seed: before.lastSavedAt >>> 0, farms: 0, furnace: 0, bountySec: 0,
-    sweepRuns: before.sweepSerial, dropSec: (before.sweepSerial * SWEEP_INTERVAL_SEC) % OFFLINE_ECONOMY.referenceSeconds, drops: 0,
-  };
+  const clock = productionClock(before);
   const farmRoll = stream(clock, 'farms', draw);
   const furnaceRoll = stream(clock, 'furnace', draw);
   const random = draw ?? seededRandom(clock.seed ^ before.clones.trips);
   const result: Production = { idleClock: clock, lives: elapseLives(before, summary.elapsedSec) };
-  const s = { ...before };
+  const s = { ...before, idleClock: clock };
   function apply(patch: Partial<GameState>) {
     Object.assign(result, patch);
     Object.assign(s, patch);
@@ -541,6 +539,9 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
   clock.breath = watch;
   // V11：洞府练功大阵在线/离线按 8 秒整数槽持续累积阵道自然经验，避免短帧小数取整丢经验。
   if (before.grandTowerScale === 600) {
+    const coffer = cofferEvolutionPatch(s, effectiveSec);
+    summary.spiritStonesBreakdown.towerAuto += (coffer.spiritStones ?? s.spiritStones) - s.spiritStones;
+    apply(coffer);
     const crossedPracticeSlots = Math.floor((priorSeconds + effectiveSec) / 8) - Math.floor(priorSeconds / 8);
     if (crossedPracticeSlots > 0) apply(practiceArrayExpPatch(s, crossedPracticeSlots * 8));
   }

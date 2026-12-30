@@ -162,3 +162,33 @@ describe('五域方案 B', () => {
     expect(equipmentDisclosure({ ...old, realmIndex: 4 })).toMatchObject({ showForgeHall: true, showInscribeHall: true, showAnnalsHall: true })
   })
 })
+
+describe('13g2 破墙前的准备窗口', () => {
+  it('各节点按真实关位开放，心魔、首兵和护道席破限不借预告', () => {
+    const rows = [
+      ['gear_form_compare', 13], ['coffer_jade', 28], ['gear_form_tier2', 63],
+      ['coffer_golden', 78], ['meridian_regular_and_advisor', 78],
+      ['market_black_and_target', 113], ['cave_td_and_wonders', 128],
+      ['coffer_creation', 163], ['gear_form_tier3', 228],
+    ] as const
+    for (const [id, wave] of rows) {
+      expect(node(at(wave - 1), id).unlocked).toBe(false)
+      expect(node(at(wave), id).reason).toBe('stage')
+    }
+    expect(node(at(28), 'meridian_small_cycle').unlocked).toBe(true)
+    expect(node(at(27), 'meridian_small_cycle').unlocked).toBe(false)
+    expect(node(at(13), 'heart_demon_ignite').unlocked).toBe(false)
+    expect(node(at(13), 'gear_form_compare').spec.teachingTier).toBe('T1')
+    expect(node(at(13), 'gear_form_compare').spec.crossRealmCapBypass).toBeUndefined()
+    expect(at(13).pendingCuratedPick).toBeFalsy()
+  })
+  it('预告讲清首笔用料，战备丹仍要金丹，天门仍要四印', () => {
+    expect(node(at(162, 4), 'alchemy_fire_and_pills').progressHint).toContain('20 株青灵草')
+    expect(node(at(163, 3), 'alchemy_fire_and_pills').unlocked).toBe(false)
+    expect(node(at(163, 4), 'alchemy_fire_and_pills').unlocked).toBe(true)
+    expect(node(at(164, 4), 'gear_affix_reforge').progressHint).toContain('1 洗练石')
+    expect(node(at(97, 2), 'rebirth_gate_first').state).toBe('shrouded')
+    expect(node(at(98, 2), 'rebirth_gate_first').state).toBe('teaser')
+    expect(node(at(200, 4), 'rebirth_gate_first').unlocked).toBe(false)
+  })
+})

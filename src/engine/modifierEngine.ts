@@ -1,3 +1,4 @@
+import { readResonanceView } from './resonanceEngine';
 import { Math_floor, Math_max, Math_min, Math_sqrt } from '../data/natalCraft/builtinRules';
 import { K_activeSchoolId, K_additive, K_alchemyQualityBonus, K_archetype, K_bodyTemperExp, K_bonuses, K_bucket, K_caveLaserDps, K_critChance, K_critMultiplier, K_damage, K_damageReduction, K_discoveredCodex, K_dropRateMultiplier, K_effect, K_effects, K_equippedTechniques, K_filter, K_guard, K_herbGrowthSpeed, K_includes, K_legacyV20Privileges, K_length, K_modifiers, K_ownedRelics, K_phantomRelicIds, K_poison, K_poisonDamageMultiplier, K_qiPerSec, K_realmIndex, K_realmSubStage, K_result, K_schoolRank, K_shield, K_source, K_spiritPerSec, K_spiritStones, K_stars, K_starterReplicaIds, K_style, K_sword, K_swordAttackSpeed, K_swordCount, K_swordDamage, K_swordTrueFraction, K_thunder, K_thunderDamageMultiplier, K_totalQiPerSec, K_ultimateDamageMultiplier, K_value, V_additive, V_alchemyQualityBonus, V_caveLaserDps, V_critChance, V_critMultiplier, V_dropRateMultiplier, V_gear_soul, V_herbGrowthSpeed, V_poisonDamageMultiplier, V_qiPerSec, V_spiritPerSec, V_swordAttackSpeed, V_swordCount, V_swordDamage, V_swordTrueFraction, V_tech_earth_manual, V_tech_five_elements_cannon, V_thunder, V_thunderDamageMultiplier, V_ultimateDamageMultiplier } from '../data/natalCraft/compactKeys';
 import { MERIDIAN_NODES } from '../data/meridians';
@@ -134,6 +135,8 @@ export function computeDerivedStats(
   const star = (id: Parameters<typeof hasConstellation>[1]) => hasConstellation(state, id);
   const gear = gearCombat(state, sets);
   const maturity = originalMaturity(state);
+  // Only the missing edge joins the additive weapon channel. No extra star or fifth-slot echo.
+  maturity.edge += readResonanceView(state).extraEdge;
   gear[K_shield] += maturity.ward;
   combineTemper26(gear,maturity);
   if (hasTalent(state, 'cave_apex')) gear.starChain = true;
