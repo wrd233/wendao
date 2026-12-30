@@ -9,6 +9,7 @@ import { availableAcupoints, cultivationGoal, pathRealm } from '../../engine/att
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { overflowQiAmount } from '../../engine/glossaryCounters';
 import { computeDerivedStats } from '../../engine/modifierEngine';
+import { readFrontierRushView } from '../../engine/frontierRushEngine';
 import { meditationGain, nextSecondQi, temperBody as previewTemper } from '../../engine/progressionEngine';
 import { gateRoute, type QuestRoute } from '../../engine/questEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
@@ -76,6 +77,7 @@ export function CultivationHub({
         ? '渡劫破境'
         : '凝气破境';
   const acupoints = availableAcupoints(state);
+  const rush = readFrontierRushView(state);
 
   // Respect spotlight guide anchors cleanly
   useEffect(() => {
@@ -217,9 +219,16 @@ export function CultivationHub({
               <div className="fd-zen-gate-card">
                 <div className="fd-zen-gate-head">
                   <h3>{nextRealm ? `下一境 · ${goal.minor ? goal.title : nextRealm.name}` : '凡间圆满 · 上界仙途'}</h3>
-                  <button type="button" className="ink-action" style={{ padding: '4px 10px', fontSize: '0.76rem' }} onClick={overview}>
-                    破境总览
-                  </button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    {rush.remaining > 0 && (
+                      <span className="fd-rush-active-tag" data-v13="cultivation-rush-active">
+                        蓄势余 {rush.remaining} 关
+                      </span>
+                    )}
+                    <button type="button" className="ink-action" style={{ padding: '4px 10px', fontSize: '0.76rem' }} onClick={overview}>
+                      破境总览
+                    </button>
+                  </div>
                 </div>
 
                 {goal.gates.length > 0 && (

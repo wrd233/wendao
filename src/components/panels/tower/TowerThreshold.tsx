@@ -8,8 +8,11 @@ import { GRAND_DOMAINS, grandIdleStonesPerMin } from '../../../data/grandTower';
 import { GRAND_ABYSS_START, toGrandStageRef } from '../../../data/grandTowerContract';
 import { cultivationGoal } from '../../../engine/attentionEngine';
 import { evaluateGameCave } from '../../../engine/caveGrid';
+import { readCofferEvolutionView } from '../../../engine/cofferEvolutionEngine';
 import { readNextDisclosureMilestones } from '../../../engine/disclosureEngine';
+import { readFrontierRushView } from '../../../engine/frontierRushEngine';
 import { evaluateRealmSuppression } from '../../../engine/realmSuppression';
+import { CofferEvolutionSheet, FrontierRushSheet } from './CofferAndRushSheets';
 import { readArtifactAggregateBonuses } from '../../../engine/reincarnationArtifactEngine';
 import { mortalBarrier } from '../../../engine/towerInk/mortalBarrier';
 import { formatNumber } from '../../../utils/format';
@@ -176,8 +179,13 @@ export function TowerThreshold(props: ThresholdProps) {
   const idleRate = grandScale ? grandIdleStonesPerMin(best) * readArtifactAggregateBonuses(fullState).idleStonesMult : 0;
   const barrierHint = grandScale ? mortalBarrier(fullState, floor).hint : null;
   const suppression = grandScale ? evaluateRealmSuppression(fullState, floor) : null;
+  const cofferView = grandScale ? readCofferEvolutionView(fullState) : null;
+  const rushView = grandScale ? readFrontierRushView(fullState) : null;
+  const [cofferSheetOpen, setCofferSheetOpen] = useState(false);
+  const [rushSheetOpen, setRushSheetOpen] = useState(false);
   const nextUnlock = grandScale ? readNextDisclosureMilestones(fullState, 1)[0] : null;
   const pendingBoxes = fullState.heartDemonPool?.pendingBoxes.length ?? 0;
+  const cofferHasStarter = Boolean(cofferView && (cofferView.starterEssence > 0 || cofferView.starterReforge > 0));
   const goalReady = (() => {
     const cave = evaluateGameCave(fullState);
     const stats = computeDerivedStats(fullState, cave);
@@ -258,6 +266,20 @@ export function TowerThreshold(props: ThresholdProps) {
               <span>敌境：{suppression.enemyRealmLabel}</span>
               <span>·</span>
               <strong>{suppression.badgeText}</strong>
+              {rushView && rushView.remaining > 0 ? (
+                <span className="fd-rush-active-tag" data-v13="rush-active">
+                  蓄势余 {rushView.remaining} 关
+                </span>
+              ) : rushView && rushView.crossing ? (
+                <button
+                  type="button"
+                  className="fd-suppression-jump"
+                  data-v13="open-frontier-rush"
+                  onClick={() => setRushSheetOpen(true)}
+                >
+                  {rushView.ready ? '越境蓄势·就绪' : '越境蓄势'}
+                </button>
+              ) : null}
               {suppression.majorGap >= 1 && (
                 <button
                   type="button"
@@ -297,15 +319,17 @@ export function TowerThreshold(props: ThresholdProps) {
             type="button"
             className="fd-tower-coffer-btn"
             data-v12="tower-coffer"
-            onClick={() => (pendingBoxes > 0 && onOpenBoxes ? onOpenBoxes() : openSheet('shell:chests'))}
-            aria-label={`挂机聚宝盆，每分产 ${formatNumber(idleRate)} 灵石`}
+            onClick={() => setCofferSheetOpen(true)}
+            aria-label={`${cofferView?.name ?? '聚宝盆'}，每分产 ${formatNumber(idleRate)} 灵石`}
           >
             <img src={MOUNTAIN_ART_PATHS.cofferVessel} alt="" aria-hidden="true" draggable={false} />
             <span>
-              <strong>聚宝盆</strong>
+              <strong>{cofferView?.name ?? '聚宝盆'}</strong>
               <small className="num-tabular">{formatNumber(idleRate)}/分</small>
             </span>
-            {pendingBoxes > 0 && <RedDotBadge count={pendingBoxes} />}
+            {(pendingBoxes > 0 || cofferHasStarter) && (
+              <RedDotBadge show count={pendingBoxes > 0 ? pendingBoxes : undefined} />
+            )}
           </button>
         )}
         {!first && <button type="button" className="vt-side" data-tower="options" aria-expanded={show}
@@ -330,5 +354,18 @@ export function TowerThreshold(props: ThresholdProps) {
       {best >= limit && <span className="vt-limit">此境已至顶层</span>}
     </>}
     {(report || show) && <Footer {...props} />}
+    {cofferSheetOpen && (
+      <CofferEvolutionSheet
+        onClose={() => setCofferSheetOpen(false)}
+        onOpenBoxes={onOpenBoxes}
+        onOpenChests={() => openSheet('shell:chests')}
+      />
+    )}
+    {rushSheetOpen && (
+      <FrontierRushSheet
+        onClose={() => setRushSheetOpen(false)}
+        onJumpCultivation={() => navigateTo('meridian')}
+      />
+    )}
   </div>;
 }

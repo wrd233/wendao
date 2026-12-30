@@ -1,10 +1,16 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, BookMarked, Flame, Lock, Sparkles, Star, Swords, Zap } from 'lucide-react';
+import { ArrowLeft, BookMarked, Flame, Gift, Lock, RotateCcw, Sparkles, Star, Swords, Zap } from 'lucide-react';
 import type { ArmorySectionId, GearSubTabId } from '../../data/fiveDomainsContract';
+import { RELIC_MAP } from '../../data/relicsAndTechniques';
+import { readCofferEvolutionView } from '../../engine/cofferEvolutionEngine';
 import { evaluateDisclosureNode, isGearSubTabUnlocked } from '../../engine/disclosureEngine';
+import { body23 } from '../../engine/natalCraft/lifetime/core';
+import { readResonanceView } from '../../engine/resonanceEngine';
+import { isSectRelicGifted } from '../../engine/sectLegacyEngine';
 import { computeUxSignals } from '../../engine/uxSignals';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { RedDotBadge } from '../gameUi';
+import { emitJuiceFly } from '../gameUi/GameJuice';
 import { SceneUiContext, useSceneUi } from '../layout/SceneUi';
 
 const GearPanel = lazy(() => import('./GearPanel').then((m) => ({ default: m.GearPanel })));
@@ -53,6 +59,27 @@ export function ArmoryDomainHub({
   }, [lockedNote]);
 
   const ux = useMemo(() => computeUxSignals(state), [state]);
+  const coffer = useMemo(() => readCofferEvolutionView(state), [state]);
+  const resonance = useMemo(() => readResonanceView(state), [state]);
+  const trialCandidates = useMemo(() => {
+    if (!resonance.unlocked || !state.relicLifetime) return [];
+    const seated = new Set(Object.values(state.relicLifetime.slots));
+    return state.relicLifetime.items
+      .filter((item) =>
+        body23(item) &&
+        item.form === item.species &&
+        RELIC_MAP[item.species]?.slot === 'weapon' &&
+        !seated.has(item.id) &&
+        state.ownedRelics.includes(item.species) &&
+        !isSectRelicGifted(state, item.species),
+      )
+      .slice(0, 3);
+  }, [resonance.unlocked, state]);
+  const donorName = useMemo(() => {
+    if (!resonance.donorId || !state.relicLifetime) return null;
+    const item = state.relicLifetime.items.find((o) => o.id === resonance.donorId);
+    return item ? (RELIC_MAP[item.species]?.name ?? item.species) : null;
+  }, [resonance.donorId, state.relicLifetime]);
   const starDisc = evaluateDisclosureNode(state, 'star_call_altar');
   const firstTenReady =
     state.grandTowerScale === 600 &&
@@ -138,11 +165,68 @@ export function ArmoryDomainHub({
               </button>
             );
           })}
+          {(coffer.starterEssence > 0 || coffer.starterReforge > 0) && (
+            <button
+              type="button"
+              className="fd-starter-pill"
+              data-v13="armory-coffer-starter"
+              onClick={() => {
+                if (state.claimCofferStarter()) emitJuiceFly({ kind: 'stones', count: 6 });
+              }}
+            >
+              <Gift size={12} aria-hidden="true" />
+              <span>
+                领初备 {coffer.starterEssence > 0 ? `+${coffer.starterEssence}魄` : `+${coffer.starterReforge}洗练石`}
+              </span>
+            </button>
+          )}
           {lockedNote && (
             <span style={{ marginLeft: 'auto', fontSize: '0.72rem', color: '#f4ca73', whiteSpace: 'nowrap' }} role="status">
               <Sparkles size={11} style={{ verticalAlign: '-1px', marginRight: 3 }} aria-hidden="true" />
               {lockedNote}
             </span>
+          )}
+        </div>
+      )}
+
+      {section === 'gear' && resonance.unlocked && (resonance.donorId || trialCandidates.length > 0) && (
+        <div className="fd-resonance-bar" data-v13="resonance-bar">
+          {resonance.donorId && resonance.effective > resonance.level ? (
+            <>
+              <span className="fd-resonance-text num-tabular">
+                <Sparkles size={12} aria-hidden="true" />
+                共鸣试剑生效：借<strong>{donorName ?? '闲置主兵'}</strong>九成锋芒（Lv.{resonance.level} → <strong>Lv.{resonance.effective}</strong>）
+              </span>
+              <button
+                type="button"
+                className="fd-resonance-btn"
+                data-v13="resonance-revert"
+                onClick={() => state.equipWithResonance(resonance.donorId!)}
+              >
+                <RotateCcw size={12} aria-hidden="true" />
+                <span>换回原兵</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="fd-resonance-text">
+                <Sparkles size={12} aria-hidden="true" />
+                共鸣试剑（不移原兵强化，借九成锋芒即试）：
+              </span>
+              <div className="fd-resonance-picks">
+                {trialCandidates.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="fd-resonance-btn"
+                    data-v13={`resonance-try-${item.species}`}
+                    onClick={() => state.equipWithResonance(item.id)}
+                  >
+                    试 {RELIC_MAP[item.species]?.name ?? item.species}
+                  </button>
+                ))}
+              </div>
+            </>
           )}
         </div>
       )}

@@ -231,6 +231,9 @@ const sectRtsTransactions = new WeakMap<SectRtsLaunchConfig, number>();
 import { resumeSnapshot, saveSession, type SaveStatus } from './saveSession';
 import type { TutorialId } from '../data/strongTutorials';
 import { initializeTutorials, markTutorialBeat, starterGrant } from '../engine/tutorialDirector';
+import { claimCofferStarterPatch } from '../engine/cofferEvolutionEngine';
+import { resonancePatch } from '../engine/resonanceEngine';
+import { frontierRushPatch } from '../engine/frontierRushEngine';
 
 interface GameSession {
   lastHarvest: string;
@@ -501,6 +504,9 @@ export interface GameActions extends TowerActions {
   initializeTutorials: () => boolean;
   markTutorialBeat: (key: string) => boolean;
   claimTutorialStarterGrant: (id: TutorialId) => boolean;
+  claimCofferStarter: () => boolean;
+  equipWithResonance: (itemId: string) => boolean;
+  activateFrontierRush: () => boolean;
   markGrandBeatSeen: (beatId: string) => void;
   setSkipStoryBeats: (skip: boolean) => void;
   chooseSageEcho: (echoId: SageEchoId, choiceId: string) => boolean;
@@ -1791,6 +1797,45 @@ const store = create<Session>((set, get) => {
     const state = get();
     const patch = starterGrant(state, id, Date.now());
     return state.saveStatus === 'ready' && !!patch && keepMoment(state, patch, set);
+  },
+  claimCofferStarter: () => {
+    const state = get();
+    if (state.saveStatus !== 'ready' || isBattleActive()) return false;
+    const patch = claimCofferStarterPatch(state);
+    if (!patch) return false;
+    const gainedEssence = (patch.relicEssence ?? state.relicEssence) - state.relicEssence;
+    const gainedReforge = (patch.reforgeStones ?? state.reforgeStones) - state.reforgeStones;
+    const gainedStones = (patch.spiritStones ?? state.spiritStones) - state.spiritStones;
+    const parts = [
+      gainedEssence > 0 ? `器魄 +${gainedEssence}` : '',
+      gainedReforge > 0 ? `洗练石 +${gainedReforge}` : '',
+      gainedStones > 0 ? `灵石 +${Math.round(gainedStones)}` : '',
+    ].filter(Boolean);
+    return persistChime({
+      ...patch,
+      logs: worldLog('loot', `领取聚宝盆初开备料：${parts.join('、') || '已入库'}。`, state),
+    }, 4);
+  },
+  equipWithResonance: (itemId) => {
+    const state = get();
+    if (state.saveStatus !== 'ready' || isBattleActive()) return false;
+    const patch = resonancePatch(state, itemId);
+    if (!patch) return false;
+    return persistChime({
+      ...patch,
+      logs: worldLog('info', '已启用共鸣试剑换装（原件星阶与归属不变，随时可换回）。', state),
+    }, 3);
+  },
+  activateFrontierRush: () => {
+    const state = get();
+    if (state.saveStatus !== 'ready' || isBattleActive()) return false;
+    const patch = frontierRushPatch(state);
+    if (!patch) return false;
+    const through = patch.idleClock?.frontierRush?.through ?? state.bestTowerWave;
+    return persistChime({
+      ...patch,
+      logs: worldLog('breakthrough', `已启「越境蓄势」：新关至第 ${through} 关内抵消一重越境道压。`, state),
+    }, 5);
   },
   markGrandBeatSeen: (beatId) => {
     const s = get();

@@ -568,6 +568,90 @@ button.fd-res-chip {
   cursor: pointer;
 }
 
+.fd-rush-active-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(102, 224, 178, 0.68);
+  background: rgba(20, 74, 56, 0.82);
+  color: #c2ffea;
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.fd-starter-pill {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid #f4c86a;
+  background: linear-gradient(180deg, #6d4919, #3f270c);
+  color: #ffefba;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fd-resonance-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 5px 12px;
+  background: linear-gradient(90deg, rgba(22, 54, 45, 0.86), rgba(34, 26, 18, 0.92));
+  border-bottom: 1px solid rgba(114, 214, 178, 0.34);
+  color: #d6f7ea;
+  font-size: 0.75rem;
+}
+
+.fd-resonance-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.fd-resonance-text strong {
+  color: #ffe49b;
+}
+
+.fd-resonance-picks {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.fd-resonance-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(124, 224, 188, 0.62);
+  background: rgba(24, 78, 60, 0.78);
+  color: #e4fff5;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fd-resonance-btn:hover {
+  filter: brightness(1.1);
+}
+
+.fd-coffer-sheet,
+.fd-rush-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .fd-tower-coffer-btn {
   position: relative;
   display: inline-flex;

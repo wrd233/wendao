@@ -1,6 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createInitialState } from '../../engine/saveEngine';
+import { readCofferEvolutionView } from '../../engine/cofferEvolutionEngine';
+import { readFrontierRushView } from '../../engine/frontierRushEngine';
+import { useWorldStore } from '../../store/worldStore';
 import { FiveDomainDock } from './FiveDomainDock';
 import { ImmortalMountainMap } from '../mountain/ImmortalMountainMap';
 import { WorldDomainHub } from '../world/WorldDomainHub';
@@ -69,5 +72,62 @@ describe('V12 Five-Domain Shell UI integration', () => {
     expect(html).toContain('data-world-card="world_boss" data-disclosure-state="unlocked"');
     expect(html).toContain('/art/mountain/world/world_boss.webp');
     expect(html).toContain('data-world-card="sword_deck" data-disclosure-state="unlocked"');
+  });
+
+  it('worldStore wires 13g2 claimCofferStarter and activateFrontierRush cleanly', () => {
+    const prev = useWorldStore.getState();
+    try {
+      const base = {
+        ...createInitialState(),
+        grandTowerScale: 600 as const,
+        bestTowerWave: 65,
+        realmIndex: 2,
+        spiritStones: 500_000,
+        qi: 500_000_000,
+        saveStatus: 'ready' as const,
+      };
+      useWorldStore.setState(base);
+      expect(readCofferEvolutionView(useWorldStore.getState()).starterEssence).toBe(6);
+      expect(useWorldStore.getState().claimCofferStarter()).toBe(true);
+      expect(useWorldStore.getState().relicEssence).toBe(6);
+      // Idempotent: second claim returns false
+      expect(useWorldStore.getState().claimCofferStarter()).toBe(false);
+
+      // Frontier rush wiring when crossing + deployed guardian + 4 periods accumulated
+      const cross = {
+        ...useWorldStore.getState(),
+        realmIndex: 1,
+        bestTowerWave: 50,
+        spiritStones: 500_000,
+        qi: 500_000_000,
+        starGuardians: {
+          ...useWorldStore.getState().starGuardians!,
+          owned: {
+            ...useWorldStore.getState().starGuardians?.owned,
+            bo_qing: {
+              id: 'bo_qing' as const,
+              rank: 0,
+              copies: 0,
+              natalGuLevel: 0,
+              apertureCount: 0,
+              engraveLevel: 0,
+              engraveSpentCyan: 0,
+              engraveSpentViolet: 0,
+            },
+          },
+          activeSquad: ['bo_qing' as const],
+        },
+        idleClock: {
+          ...useWorldStore.getState().idleClock!,
+          cofferEvolution: { serial: 4, carrySec: 0, starterStage: 65 },
+        },
+      };
+      useWorldStore.setState(cross);
+      expect(readFrontierRushView(useWorldStore.getState()).ready).toBe(true);
+      expect(useWorldStore.getState().activateFrontierRush()).toBe(true);
+      expect(readFrontierRushView(useWorldStore.getState()).remaining).toBe(11);
+    } finally {
+      useWorldStore.setState(prev);
+    }
   });
 });
