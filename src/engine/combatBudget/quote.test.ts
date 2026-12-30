@@ -21,7 +21,7 @@ function equipped(level: number) {
   return { ...s, ...projectLifetime(s, book) }
 }
 
-describe('14G2 购前和购后共用实战快照', () => {
+describe('方案 I 购前和购后共用实战快照', () => {
   it('真实扣款后匹配托管，正反向可读，既不碰物品也不推进随机', () => {
     const before = equipped(60)
     const op = applyGrowth(before, { kind: 'train-to', objectId: before.relicLifetime!.slots.weapon!,
@@ -32,6 +32,7 @@ describe('14G2 购前和购后共用实战快照', () => {
     const saved = inputs.map(s => serializeSave(s, 12))
     const original = structuredClone(inputs)
     const random = vi.spyOn(Math, 'random')
+    const clock = vi.spyOn(Date, 'now')
     try {
       const q = quote(before, after, plan, 165)
       if (!q.available) throw Error(q.reason)
@@ -51,19 +52,26 @@ describe('14G2 购前和购后共用实战快照', () => {
       const inverse = quote(after, before, plan, 165)
       if (!inverse.available) throw Error(inverse.reason)
       expect((1 + inverse.targetDpsGain) * (1 + q.targetDpsGain)).toBeCloseTo(1, 12)
+      expect(inverse.targetDpsGain).toBeLessThan(0)
       expect(random).not.toHaveBeenCalled()
-    } finally { random.mockRestore() }
+      expect(clock).not.toHaveBeenCalled()
+    } finally { random.mockRestore(); clock.mockRestore() }
     expect(inputs).toEqual(original)
     expect(inputs.map(s => serializeSave(s, 12))).toEqual(saved)
   })
 
-  it('保底与原件分开，回追和威压均标注，旧塔、手操与非法关位明确拒绝', () => {
-    const s = { ...equipped(1), legacyMigrationFloorCap: 100 }
+  it('回追和威压均标注，旧塔、手操与非法关位明确拒绝', () => {
+    const s = equipped(1)
     const q = quote(s, s, plan, 50)
     if (!q.available) throw Error(q.reason)
     expect(q.before).toMatchObject({ mainLevel: 1, fullCreditLevel: 1, excessLevel: 0 })
-    expect(q.reasons).toEqual(expect.arrayContaining(['MIGRATION', 'OLD_STAGE', 'KING_AWE']))
+    expect(q.reasons).toEqual(expect.arrayContaining(['OLD_STAGE', 'KING_AWE']))
     expect(q.targetDpsGain).toBe(0)
+    for (const floor of [NaN, -1, .5, Infinity]) {
+      expect(quote(s, s, plan, floor)).toEqual({ available: false, reason: 'INVALID_FLOOR' })
+    }
+    expect(quote(s, s, { ...plan, stance: 'Z' } as unknown as TowerPlan, 165))
+      .toEqual({ available: false, reason: 'UNSUPPORTED_MODE' })
     expect(quote(s, s, plan, 0)).toEqual({ available: false, reason: 'INVALID_FLOOR' })
     expect(quote(s, s, { ...plan, auto: false }, 165)).toEqual({ available: false, reason: 'AUTO_ONLY' })
     expect(quote(s, { ...s, grandTowerScale: undefined }, plan, 165)).toEqual({ available: false, reason: 'GRAND_ONLY' })

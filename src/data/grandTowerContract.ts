@@ -98,28 +98,19 @@ export function grandStageTimeLimitSec(slot: number): number {
   return 30;
 }
 
-/** 10e §3.2 同域旁路总预算参数（按 1-based 域号查表） */
-export interface DomainBudgetSpec {
-  minDomain: number;
-  maxDomain: number;
-  /** 同域总旁路倍率上限 L */
-  maxSpreadL: number;
-  /** 唯一主修大道最高倍率 S */
-  primaryCapS: number;
-  /** 旁路收敛池半饱和常数 K */
-  halfSatK: number;
-}
+/** V15 同域上限。保留小数域坐标，窗口两端的一阶导数均为零。 */
+export const DOMAIN_BUDGET_SPECS = [
+  { start: 2, end: 5, from: 2.5, to: 4.5 },
+  { start: 6, end: 9, from: 4.5, to: 5.8 },
+] as const
 
-export const DOMAIN_BUDGET_SPECS: readonly DomainBudgetSpec[] = [
-  { minDomain: 1, maxDomain: 1, maxSpreadL: 2.5, primaryCapS: 1.0, halfSatK: 0.85 },
-  { minDomain: 2, maxDomain: 3, maxSpreadL: 2.5, primaryCapS: 1.12, halfSatK: 0.85 },
-  { minDomain: 4, maxDomain: 7, maxSpreadL: 4.5, primaryCapS: 1.6, halfSatK: 2.6 },
-  { minDomain: 8, maxDomain: 999, maxSpreadL: 5.8, primaryCapS: 1.6, halfSatK: 2.6 },
-] as const;
-
-export function domainBudgetFor(domain: number): DomainBudgetSpec {
-  const d = Math.max(1, Math.floor(domain));
-  return DOMAIN_BUDGET_SPECS.find((spec) => d >= spec.minDomain && d <= spec.maxDomain) ?? DOMAIN_BUDGET_SPECS[DOMAIN_BUDGET_SPECS.length - 1];
+export function domainBudgetFor(domain: number) {
+  for (const { start, end, from, to } of DOMAIN_BUDGET_SPECS) {
+    if (domain >= end) continue
+    const t = Math.max(0, (domain - start) / (end - start))
+    return { maxSpreadL: from + (to - from) * t * t * (3 - 2 * t) }
+  }
+  return { maxSpreadL: DOMAIN_BUDGET_SPECS[1].to }
 }
 
 /** 10e §4.1 外部心魔三档常数 */
