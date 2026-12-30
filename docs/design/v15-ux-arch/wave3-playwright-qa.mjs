@@ -456,13 +456,291 @@ async function workbench(page,item){
   await screenshot(page,item,'prototype-defeat');
   item.note='Prototype only; never substitute for production acceptance.';
 }
+// Round 1.6: authoritative fixed Dot1 design, not current runtime.
+const combatDesignSHA='75d20056dd02ad269729336f8475342de2c3379c';
+let avRules;
+function combatRules(){
+  if(avRules)return avRules;
+  const get=f=>JSON.parse(execFileSync('git',['show',combatDesignSHA+':docs/design/v15-combat/'+f],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024}));
+  const c3=get('c3-interactive-windows.json'),c4=get('c4-48-exams-and-fixes.json'),c5=get('c5-audiovisual-lexicon.json');
+  assert.equal(c3.hz,120);assert.equal(c4.hz,120);assert.equal(c5.hz,120);
+  assert.equal(c3.windows.length,8);assert.equal(c5.cues.length,8);assert.equal(c4.exams.length,48);
+  const rows=new Map(c3.windows.map(w=>{
+    const v=c5.cues.find(c=>c.examId===w.examId);
+    assert(v&&v.windowId===w.windowId&&v.cueId===w.visualCueRef);
+    for(const k of ['openTick','closeTick','windowTicks','telegraphTicks'])assert.equal(v[k],w[k]);
+    return [w.examId,{w,v}];
+  }));
+  for(const e of c4.exams){const r=rows.get(e.questionId);assert(r&&r.w.windowId===e.windowId&&r.v.cueId===e.cueId&&e.timing.firstTellTick>=120);}
+  return avRules={c4,c5,rows};
+}
+const avFields=['attemptID','waveID','phaseID','castUID','rootEventID','windowId','targetUID','partUID'];
+function avKey(o){
+  assert(o&&typeof o==='object','missing context');
+  for(const k of avFields)assert(Object.hasOwn(o,k)&&((['targetUID','partUID'].includes(k)&&o[k]===null)||(typeof o[k]==='string'&&o[k].length)),'invalid context '+k);
+  return JSON.stringify(avFields.map(k=>o[k]));
+}
+function avSame(o,k){return ['attemptID','phaseID','castUID','rootEventID'].every(x=>o[x]===k[x]);}
+function avWitness(q,w,x,obs){
+  assert(avKey(x.context)===avKey(w.context),'witness wrong target');
+  const key=w.context,p=obs[x.observationIndex],rule=combatRules().rows.get(q).v;
+  assert(p&&p.accepted===true&&p.type===rule.states.feedback.accepted.observationType&&avSame(p,key),'accepted stamp lacks matching Observation');
+  assert(Number.isSafeInteger(x.contactTick)&&x.contactTick>=w.openTick&&x.contactTick<w.closeTick,'contact outside half-open logic window');
+  assert(Number.isSafeInteger(p.tick)&&p.tick>=x.contactTick,'stamp before contact');
+  if(q!=='Q8')assert(p.tick<w.closeTick&&p.targetUID===key.targetUID&&p.partUID===key.partUID,'late or wrong target effect');
+  assert(Array.isArray(x.evidenceIndices)&&x.evidenceIndices.length&&new Set(x.evidenceIndices).size===x.evidenceIndices.length,'missing evidence');
+  const es=x.evidenceIndices.map(i=>{const o=obs[i];assert(o&&o.accepted&&avSame(o,key),'wrong causal evidence');return o;});
+  const exact=es.filter(o=>o.targetUID===key.targetUID&&o.partUID===key.partUID);
+  const inside=o=>o.tick>=w.openTick&&o.tick<w.closeTick;
+  const decrease=o=>Number.isFinite(o.before)&&Number.isFinite(o.after)&&o.before>o.after;
+  const castDead=exact.some(o=>o.type==='exam.evidence.cast-cancel'&&o.before===1&&o.after===0);
+  const partDead=exact.some(o=>o.type==='exam.evidence.part-life'&&o.before>0&&o.after===0);
+  const truth=x.truth;
+  assert(truth&&typeof truth==='object','missing authority facts');
+  switch(q){
+    case 'Q1':{
+      const victims=new Set(es.filter(o=>o.type==='exam.evidence.live-hit'&&inside(o)&&decrease(o)&&o.before>0).map(o=>o.targetUID));
+      assert(victims.size>=3&&!victims.has(null)&&truth.sameCohort===true&&truth.sameNativeAction===true,'Q1 repeats or false targets');break;
+    }
+    case 'Q2':assert(castDead,'rear cast not canceled');break;
+    case 'Q3':assert(exact.some(o=>o.type==='exam.evidence.shell'&&o.before>0&&o.after===0)&&exact.some(o=>o.type==='exam.evidence.exposed'&&o.before===0&&o.after===1),'no true exposed gate');break;
+    case 'Q4':assert(castDead&&exact.some(o=>o.type==='exam.evidence.real-body-hit'&&decrease(o))&&truth.realBody===true&&truth.shadow===false,'shadow/side-step is not reversal');break;
+    case 'Q5':assert(exact.some(o=>o.type==='exam.evidence.exposed-hit'&&decrease(o))&&truth.exposed===true,'no exposed hit');break;
+    case 'Q6':assert(partDead||castDead,'no real part/cast stopped');assert(Number.isSafeInteger(truth.partsRemaining)&&Number.isSafeInteger(truth.partsTotal)&&truth.partsRemaining>=0&&truth.partsRemaining<=truth.partsTotal&&truth.allParts===(truth.partsRemaining===0),'partial falsely called complete');break;
+    case 'Q7':assert((partDead||castDead)&&truth.effectApplied===false,'already-applied heal is not interruption');break;
+    case 'Q8':{
+      const intercept=es.find(o=>o.type==='exam.evidence.projectile-intercept'&&inside(o)&&o.targetUID===key.targetUID&&o.before===1&&o.after===0);
+      const core=es.find(o=>o.type==='exam.evidence.return-core-hit'&&o.origin==='derived'&&o.targetUID===truth.coreUID&&decrease(o));
+      assert(intercept&&core&&core.tick>=intercept.tick&&core.tick<=p.tick&&core.targetUID===p.targetUID&&truth.coreAlive===true&&truth.refunded===false&&truth.coreUID!==key.targetUID,'Q8 intercepted is not actual core hit');break;
+    }
+    default:assert.fail('unknown question');
+  }
+  return p;
+}
+
+
+function verifyAvTrace(t,f,item,selected){
+  const {c4,c5,rows}=combatRules(),exam=c4.exams.find(e=>e.floor===f.floor),rule=rows.get(f.questionId);
+  assert(exam&&rule&&exam.questionId===f.questionId,'not pinned C4 floor/question');
+  assert(t&&t.schema==='v15.exam-trace.v1'&&t.authority==='engine-observation','real trace schema absent');
+  assert.equal(t.sourceSHA,sha);assert.equal(t.srcTree,srcTree);assert.equal(t.hz,120);
+  assert.equal(t.encounterMode,'practice');assert.equal(t.floor,f.floor);assert.equal(t.examId,f.questionId);
+  assert(t.complete===true&&t.truncated===false&&t.attemptID&&t.setupFingerprint&&t.inputTapeHash&&t.rulesVersion,'trace incomplete');
+  for(const k of ['windows','frames','observations','intents','witnesses','audio','lifecycle','consumptions'])assert(Array.isArray(t[k]),'trace lacks '+k);
+  const ws=new Map(),spent=new Set(),proof=new Map();
+  for(const w of t.windows){
+    const k=avKey(w.context);
+    assert(!ws.has(k)&&w.context.attemptID===t.attemptID&&w.context.windowId===rule.w.windowId,'stale/duplicate root window');
+    assert(Number.isSafeInteger(w.t0)&&w.t0>=exam.timing.firstTellTick,'tell during opening');
+    assert.equal(w.openTick,w.t0+rule.w.openTick);assert.equal(w.closeTick,w.t0+rule.w.closeTick);
+    assert(w.closeTick-w.openTick>=72&&w.closeTick-w.openTick<=144);
+    if(w.terminal==='missed')assert(w.legitimate===true&&w.inflight===false&&w.terminalTick>=w.closeTick,'unknown/inflight falsely missed');
+    ws.set(k,w);
+  }
+  const sel=avKey(selected);assert(ws.has(sel),'DOM window not authoritative');
+  for(const o of t.observations){
+    assert.equal(o.sourceSHA,sha);assert.equal(o.srcTree,srcTree);assert.equal(o.attemptID,t.attemptID);
+    assert.equal(o.encounterMode,'practice');assert.equal(o.setupFingerprint,t.setupFingerprint);
+    assert(Number.isSafeInteger(o.tick)&&o.tick>=0&&['native','derived'].includes(o.origin)&&typeof o.accepted==='boolean');
+    for(const k of ['saveEpoch','inputTapeHash','rootEventID','sourceUID','phaseID','castUID','targetUID','partUID','unit','family','type','causeID','before','after','terminal','rejection','parentID'])assert(Object.hasOwn(o,k),'missing Observation '+k);
+  }
+  for(const c of t.consumptions){
+    assert(c.attemptID===t.attemptID&&c.origin==='native'&&!spent.has(c.rootEventID),'duplicate/derived root spend');
+    assert(c.energyRefund===0&&c.mintedRoots===0&&c.permanentMultiplierAdded===0&&c.rewardAdded===0,'protection fields violated');
+    assert(t.observations.some(o=>o.rootEventID===c.rootEventID&&o.origin==='native'&&o.accepted===true),'no native root');
+    spent.add(c.rootEventID);
+  }
+  for(const x of t.witnesses){
+    const k=avKey(x.context);assert(ws.has(k)&&!proof.has(k)&&spent.has(x.context.rootEventID),'unbound/double witness');
+    proof.set(k,avWitness(f.questionId,ws.get(k),x,t.observations));
+  }
+  let prev=null,opening=false,afterOpening=false,tell=false,open=false,accepted=false;
+  const fm=new Map(),cap=c5.renderBudget.hardCaps,maxExtra=c5.renderBudget.extraMaxPerFrame;
+  for(const r of t.frames){
+    assert(Number.isSafeInteger(r.tick)&&Number.isSafeInteger(r.frameID));
+    if(prev)assert(r.tick>=prev.tick&&r.frameID>prev.frameID,'reversed frame clock');
+    assert.equal(r.motionReduced,item.motion==='reduce');
+    if(r.tick<120&&r.opening){
+      assert.equal(r.opening.seal,rule.v.opening.seal);assert.equal(r.opening.cueId,rule.v.cueId);
+      assert(r.opening.capturesPointer===false&&r.opening.blocksInput===false,'opening masks input');
+      if(item.motion==='reduce')assert(r.opening.alpha===1&&r.opening.scale===1,'reduced opening moves');
+      else {
+        const curve=c5.presentation.openingCurve,idx=curve.ticks.findIndex((tick,i)=>i>0&&r.tick<tick)-1;
+        assert(idx>=0,'opening curve slice absent');
+        const u=(r.tick-curve.ticks[idx])/(curve.ticks[idx+1]-curve.ticks[idx]),ease=u*u*(3-2*u);
+        for(const channel of ['alpha','scale'])assert(Math.abs(r.opening[channel]-(curve[channel][idx]+ease*(curve[channel][idx+1]-curve[channel][idx])))<=.02,'opening curve '+channel);
+      }
+      opening=true;
+    }else if(r.tick>=120){assert(!r.opening,'opening after 120');afterOpening=true;}
+    for(const k of Object.keys(cap)){
+      const max=k==='particles'?(item.motion==='reduce'?0:item.size==='phone'?32:cap[k]):cap[k];
+      assert(Number.isSafeInteger(r.drawUsed[k])&&r.drawUsed[k]>=0&&r.drawUsed[k]<=max,'draw cap '+k);
+      assert(Number.isSafeInteger(r.avExtra[k])&&r.avExtra[k]>=0&&r.avExtra[k]<=maxExtra[k]&&r.avExtra[k]<=r.drawUsed[k],'C5 extra '+k);
+    }
+    assert(r.visiblePinCount===0||r.visiblePinCount===1,'multiple response pins');
+    if(r.pin){
+      assert.equal(r.visiblePinCount,1);
+      const k=avKey(r.pin.context),w=ws.get(k);assert(w&&avKey(r.pin.outlineContext)===k&&avKey(r.pin.labelContext)===k,'retargeted ring/label');
+      assert.equal(r.pin.cueId,rule.v.cueId);
+      if(prev?.pin&&['telegraph','open'].includes(prev.pin.phase)){
+        const old=ws.get(avKey(prev.pin.context));if(r.tick<old.closeTick&&(old.terminalTick==null||r.tick<old.terminalTick))assert.equal(k,avKey(prev.pin.context),'target switched mid-window');
+      }
+      if(r.pin.phase==='telegraph'){
+        assert(r.tick>=w.t0&&r.tick<w.openTick&&r.pin.style==='dashed'&&r.pin.icon===rule.v.states.telegraph.icon,'tell timing/shape');if(k===sel)tell=true;
+      }else if(r.pin.phase==='open'){
+        assert(r.tick>=w.openTick&&r.tick<w.closeTick&&r.pin.style===rule.v.states.open.style&&r.pin.label===rule.v.states.open.label&&r.pin.icon===rule.v.states.open.icon,'open timing/shape');
+        if(k===sel)open=true;
+      }else if(r.pin.phase==='inflight')assert(f.questionId==='Q8'&&!r.pin.missed,'inflight falsely missed');
+      else if(r.pin.phase==='accepted'){
+        const p=proof.get(k);assert(p&&r.tick>=p.tick&&r.tick<p.tick+36&&r.pin.label===rule.v.states.feedback.accepted.label,'stamp without proof');if(k===sel)accepted=true;
+      }else assert(['closed','resolved','withdrawn'].includes(r.pin.phase),'unknown phase');
+      if(item.motion==='reduce'&&['telegraph','open'].includes(r.pin.phase))assert(r.pin.arcMotion===false&&Number.isInteger(r.pin.segments)&&r.pin.segments>=1&&r.pin.segments<=3,'reduce not static segments');
+    }
+    if(r.result){
+      const k=avKey(r.result.context),w=ws.get(k);assert(w,'wrong result');
+      if(['accepted','partial'].includes(r.result.result))assert(proof.has(k)&&r.tick>=proof.get(k).tick,'unproved result');
+      else if(r.result.result==='missed')assert(w.terminal==='missed'&&w.inflight===false&&!proof.has(k),'false missed');
+      else assert(r.result.result==='safe'&&w.terminal==='safe','unknown silently closes');
+    }
+    fm.set(r.frameID,r);prev=r;
+  }
+  assert(opening&&afterOpening&&tell&&open,'actual opening/tell/open not observed');
+  const intents=t.intents.filter(i=>i.kind==='examRespond');
+  for(const i of intents){const w=ws.get(avKey(i.context));assert(w&&Number.isSafeInteger(i.tick));
+    if(i.tick<w.openTick||i.tick>=w.closeTick||i.paused||i.hidden||i.repeated)assert(i.accepted===false,'invalid intent accepted');}
+  const ii=intents.filter(i=>avKey(i.context)===sel&&i.origin==='player');
+  assert(intents.every(i=>['player','auto'].includes(i.origin)),'intent authority not declared');
+  if(f.avAnswer==='hit'){assert.equal(ii.length,1,'one physical activation one player command');assert.equal(ii.filter(i=>i.accepted===true).length,1);assert(proof.has(sel)&&accepted,'actual hit not rendered');}
+  else if(f.avAnswer==='late'){assert.equal(ii.filter(i=>i.accepted===true).length,0);assert(!proof.has(sel)&&!accepted,'late/paused awarded');}
+  else {assert.equal(f.avAnswer,'auto');assert.equal(ii.length,0);assert(proof.has(sel)&&accepted,'auto proof absent');}
+  avAudioGuard(t.audio,f.muted);
+  const framesUsed=new Set(),ticksUsed=new Set(),edges=new Set(),names=new Map();let last=-Infinity,openSound=false;
+  for(const a of t.audio){
+    const k=avKey(a.context),w=ws.get(k),r=fm.get(a.frameID);assert(w&&r&&Number.isSafeInteger(r.logicStartTick)&&a.tick>=r.logicStartTick&&a.tick<=r.tick,'audio not real rendered frame');
+    assert(!framesUsed.has(a.frameID)&&!ticksUsed.has(a.tick)&&a.tick-last>=12,'sound cap/spacing');
+    assert(!a.muted&&!a.paused&&!a.hidden&&a.effects>0&&a.trustedGesture===true&&a.tick>=120&&a.tick>=w.t0,'suppressed/opening sound');
+    const s=rule.v.audio[a.stage];assert(s&&a.method==='playInk'&&a.name===s.name);
+    if(a.stage!=='accepted')assert(r.pin&&avKey(r.pin.context)===k,'sound targets different displayed pin');assert.equal(s.intervalSeconds,a.intervalSeconds);assert.deepEqual(s.notes,a.notes);
+    if(a.stage==='telegraph')assert(a.tick<w.openTick,'late tell sound');
+    if(a.stage==='open'){assert(a.tick>=w.openTick&&a.tick<w.closeTick,'late open sound');if(k===sel)openSound=true;}
+    if(a.stage==='accepted')assert(proof.has(k)&&a.tick>=proof.get(k).tick,'premature proof sound');
+    const edge=k+'|'+a.stage;assert(!edges.has(edge),'catch-up replay');edges.add(edge);
+    assert(Number.isFinite(a.audioSec)&&a.audioSec-(names.get(a.name)??-Infinity)>=.12-1e-6,'same name spacing');
+    assert(a.dedupedAgainstSameRootLegacy===true,'legacy causal sound doubled');
+    names.set(a.name,a.audioSec);framesUsed.add(a.frameID);ticksUsed.add(a.tick);last=a.tick;
+  }
+  if(f.muted)assert.equal(t.audio.length,0,'muted emitted sound');else assert(openSound,'audible legal window missing cue');
+  for(const l of t.lifecycle.filter(e=>['pause','blur','hidden'].includes(e.kind))){
+    assert(Number.isSafeInteger(l.startTick)&&l.endTick===l.startTick,'logic moved during suspend');
+    assert(!t.audio.some(a=>a.frameID>=l.fromFrameID&&a.frameID<=l.toFrameID),'sound during suspend');
+  }
+  if(f.avAnswer==='late')assert(t.lifecycle.some(l=>l.kind==='pause'),'negative did not pause');
+  return {floor:f.floor,question:f.questionId,frames:t.frames.length,observations:t.observations.length,opening,tell,open,accepted,dispatched:t.audio.length,muted:f.muted};
+}
+
+
+function avAudioGuard(audio,muted){
+  const frames=new Set(),ticks=new Set();let last=-Infinity;
+  for(const a of audio){
+    assert(!muted&&!a.muted&&!a.hidden&&!a.paused&&a.trustedGesture===true&&a.effects>0,'suppressed sound');
+    assert(Number.isSafeInteger(a.tick)&&!frames.has(a.frameID)&&!ticks.has(a.tick)&&a.tick-last>=12,'duplicate / too-close audio');
+    frames.add(a.frameID);ticks.add(a.tick);last=a.tick;
+  }
+}
+async function examTrace(page){
+  const l=page.locator('script[type="application/json"][data-testid="exam-trace"]');
+  await l.waitFor({state:'attached',timeout:6000});
+  assert.equal(await l.count(),1,'duplicate trace channel');
+  return JSON.parse(await l.textContent());
+}
+async function avExam(page,item,f){
+  await reachDefeat(page,item); // genuine losing fixture, no injected defeat
+  const diagnosis=await assertVisible(page,'defeat-diagnosis'),defeated=await diagnosis.getAttribute('data-encounter-id');
+  assert(defeated);const before=await snapshot(page);
+  await step(page,item,test('practice-entry'));const ready=await assertVisible(page,'practice-ready');
+  assert.equal(await ready.getAttribute('data-encounter-id'),defeated);
+  if(f.muted)await step(page,item,test('exam-local-mute')); // isolated, never global settings save
+  await step(page,item,test(f.avAnswer==='auto'?'exam-auto':'exam-manual'));
+  await step(page,item,test('practice-start'));
+  const stage=await assertVisible(page,'practice-stage');
+  assert.equal(await stage.getAttribute('data-encounter-id'),defeated);
+  assert.equal(await stage.getAttribute('data-floor'),String(f.floor));assert.equal(await stage.getAttribute('data-speed'),'1');
+  await locate(page,test('exam-opening')+'[data-exam="'+f.questionId+'"]');
+  await screenshot(page,item,'exam-opening');
+  const selector=test('exam-response')+'[data-phase="open"][data-window="WIN_'+f.questionId+'"]';
+  const response=await locate(page,selector);
+  assert.equal(await response.getAttribute('data-cue'),'AV_'+f.questionId);
+  const selected=JSON.parse(await response.getAttribute('data-context'));avKey(selected);
+  const hit=await response.evaluate(el=>{const r=el.getBoundingClientRect(),top=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {width:r.width,height:r.height,hit:!!top&&el.contains(top),keyboard:el.tabIndex>=0&&el instanceof HTMLButtonElement};});
+  assert(hit.hit&&hit.width>=48&&hit.height>=48&&hit.keyboard,'response pin not reachable/keyboard button 48×48');item.avPin=hit;
+  if(f.avAnswer==='hit'){
+    if(item.size==='desktop'&&item.motion==='reduce'){
+      const n=await page.evaluate(()=>window.__wave3Probe.inputs.length);await page.keyboard.press('t');
+      assert.equal(await page.evaluate(()=>window.__wave3Probe.inputs.length),n+1);
+    }else await step(page,item,selector);
+  }else if(f.avAnswer==='late'){
+    await step(page,item,test('practice-pause'));await assertVisible(page,'exam-paused');
+    const frozenTick=await stage.getAttribute('data-tick');assert(frozenTick&&Number.isSafeInteger(Number(frozenTick)));
+    await page.keyboard.press('t');await page.waitForTimeout(250);
+    assert.equal(await stage.getAttribute('data-tick'),frozenTick,'live stage tick advanced under pause');
+    await step(page,item,test('practice-resume'));await page.locator(selector).waitFor({state:'hidden',timeout:6000});
+    await page.keyboard.press('t');
+  }
+  if(f.avAnswer!=='late'){
+    const shown=page.locator(test('exam-result')+'[data-result="accepted"],'+test('exam-result')+'[data-result="partial"]');
+    await shown.waitFor({state:'visible',timeout:120000});
+    await screenshot(page,item,'exam-stamp');
+  }
+  await page.locator(test('practice-result')).waitFor({state:'visible',timeout:120000});
+  assert.equal(await page.locator(test('practice-result')).getAttribute('data-reward'),'none');
+  item.av=verifyAvTrace(await examTrace(page),f,item,selected);
+  await screenshot(page,item,'exam-result');await step(page,item,test('practice-exit'));await assertVisible(page,'defeat-diagnosis');
+  await page.waitForFunction(sel=>document.activeElement?.matches(sel),test('practice-entry'),{timeout:3000});
+  item.noWrite.push(await unchanged(page,before,'8-question practice/AV/Observation zero-write'));
+}
+function avGuardSelfTest(){
+  const {rows,c4}=combatRules();assert.equal(rows.size,8);assert.equal(c4.exams.length,48);
+  // Only validator fixtures, never a product result: show positive control plus
+  // fake aggregate, wrong phase, forged shadow, captured-but-not-returned rejected.
+  const ctx={attemptID:'a',waveID:'w',phaseID:'p',castUID:'c',rootEventID:'r',windowId:'WIN_Q4',targetUID:'body',partUID:null};
+  const w={context:ctx,openTick:72,closeTick:168};
+  const o=(type,before,after,tick)=>({...ctx,accepted:true,type,before,after,tick,origin:'native'});
+  const obs=[o('exam.ambush.reversed',1,0,112),o('exam.evidence.real-body-hit',100,50,110),o('exam.evidence.cast-cancel',1,0,112)];
+  const x={context:ctx,observationIndex:0,evidenceIndices:[1,2],contactTick:110,truth:{realBody:true,shadow:false}};
+  assert.equal(avWitness('Q4',w,x,obs).type,'exam.ambush.reversed');
+  assert.throws(()=>avWitness('Q4',w,{...x,truth:{realBody:false,shadow:true}},obs),/shadow/);
+  assert.throws(()=>avWitness('Q4',w,{...x,contactTick:168},obs),/half-open/);
+  assert.throws(()=>avWitness('Q4',w,{...x,context:{...ctx,rootEventID:'other'}},obs),/wrong target/);
+  const q8={...ctx,windowId:'WIN_Q8',targetUID:'projectile'};
+  const w8={context:q8,openTick:60,closeTick:132};
+  const e8=[{...q8,accepted:true,type:'exam.return.contact',tick:120,origin:'derived'},
+    {...q8,accepted:true,type:'exam.evidence.projectile-intercept',tick:96,before:1,after:0,origin:'native'}];
+  assert.throws(()=>avWitness('Q8',w8,{context:q8,observationIndex:0,evidenceIndices:[1],contactTick:96,truth:{coreUID:'core',coreAlive:true,refunded:false}},e8),/actual core hit/);
+  // Legal Q8 return reaches the core after close; positive contrast.
+  const delayed=[{...e8[0],targetUID:'core',tick:150},{...e8[1]},
+    {...q8,accepted:true,type:'exam.evidence.return-core-hit',origin:'derived',targetUID:'core',before:100,after:60,tick:149}];
+  assert.equal(avWitness('Q8',w8,{context:q8,observationIndex:0,evidenceIndices:[1,2],contactTick:96,truth:{coreUID:'core',coreAlive:true,refunded:false}},delayed).tick,150);
+  const audible={tick:86,frameID:9,muted:false,hidden:false,paused:false,trustedGesture:true,effects:1};
+  avAudioGuard([audible,{...audible,tick:98,frameID:10}],false);
+  assert.throws(()=>avAudioGuard([audible,{...audible}],false),/duplicate/);
+  assert.throws(()=>avAudioGuard([audible,{...audible,tick:97,frameID:10}],false),/too-close/);
+  assert.throws(()=>avAudioGuard([audible],true),/suppressed/);
+  const q1={...ctx,windowId:'WIN_Q1'},w1={context:q1,openTick:72,closeTick:192};
+  const e1=[{...q1,accepted:true,type:'exam.cluster.contact',tick:116},
+    ...[100,80,60].map(before=>({...q1,accepted:true,type:'exam.evidence.live-hit',before,after:before-10,tick:116}))];
+  assert.throws(()=>avWitness('Q1',w1,{context:q1,observationIndex:0,evidenceIndices:[1,2,3],contactTick:116,truth:{sameCohort:true,sameNativeAction:true}},e1),/Q1 repeats/);
+  assert.throws(()=>verifyAvTrace({schema:'v15.exam-trace.v1',authority:'demo'},{questionId:'Q4',floor:65},{},ctx),/real trace/);
+  return {positive:3,negative:9,questions:8,exams:48,source:combatDesignSHA};
+}
+
 async function selfTest(page,item) {
   // Deliberate negative proof: absence doesn't silently skip.
   await page.setContent('<button style="width:50px;height:50px">self test</button>');
   await assert.rejects(()=>locate(page,test('never-present')),/timeout/i);
   await page.setContent('<div data-testid="wallet-core-item"></div><div data-testid="wallet-core-item"></div>');
   await assert.rejects(()=>locate(page,test('wallet-core-item')),/strict mode|uniquely/i);
-  item.note='Synthetic negative test only.';
+  item.avGuards=avGuardSelfTest();
+  item.note='Synthetic validator tests only; never combat runtime.';
 }
 
 async function requireProductionPage(){
@@ -497,7 +775,8 @@ try {
     assert(Array.isArray(manifest.cases));
     const manifestDir=dirname(resolve(manifestPath));
     const ids=new Set();
-    const supported=new Set(['wallet','budget','duty','practice','return','investment','invite']);
+    const supported=new Set(['wallet','budget','duty','practice','return','investment','invite','av-exam']);
+    combatRules();
     fixtures=await sourceLoader(async ssr=>{
       const save=await ssr.ssrLoadModule('/src/engine/saveEngine.ts');
       assert.equal(save.SCHEMA_VERSION,22,'production strict requires V22 only');
@@ -536,6 +815,11 @@ try {
     }
     report.recipeCoverage=[...new Set(fixtures.map(f=>f.fixtureId))].sort();
     report.uncoveredRecipes=[...fixtureIds].filter(id=>!report.recipeCoverage.includes(id));
+    for(const questionId of combatRules().rows.keys()){
+      assert(fixtures.some(f=>f.kind==='av-exam'&&f.questionId===questionId&&f.avAnswer==='hit'&&f.muted===false),'missing true AV question '+questionId);
+    }
+    for(const questionId of ['Q4','Q8'])assert(fixtures.some(f=>f.kind==='av-exam'&&f.questionId===questionId&&f.avAnswer==='late'&&f.muted===true),'missing muted/late negative '+questionId);
+    assert(fixtures.some(f=>f.kind==='av-exam'&&f.avAnswer==='auto'&&typeof f.muted==='boolean'),'missing true auto witness');
     for(const kind of ['practice','return','investment']) assert(fixtures.some(row=>row.kind===kind),'missing '+kind);
     for(const nodeId of inviteIds) assert(fixtures.some(r=>r.kind==='invite'&&r.nodeId===nodeId&&r.eligible===true),'missing qualified invite '+nodeId);
     assert(fixtures.some(r=>r.kind==='invite'&&r.eligible===false),'missing throttled invite');
@@ -596,7 +880,7 @@ try {
       } else if(mode==='self-test') await selfTest(page,item);
       else if(mode==='workbench') await workbench(page,item);
       else await ({wallet:()=>wallet(page,item,f.hasRelic,f.hasGap),budget:()=>budget(page,item,f),duty:()=>duty(page,item,f),
-        practice:()=>practice(page,item),return:()=>returnCard(page,item),investment:()=>investment(page,item),invite:()=>invitation(page,item,f)}[f.kind])();
+        practice:()=>practice(page,item),return:()=>returnCard(page,item),investment:()=>investment(page,item),invite:()=>invitation(page,item,f),'av-exam':()=>avExam(page,item,f)}[f.kind])();
       assert.equal(item.errors.length,0,'Console / network errors: '+item.errors.join('\n'));
       item.pass=true;
     }catch(e){

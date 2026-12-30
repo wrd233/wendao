@@ -1,0 +1,1200 @@
+{
+  "sourceSha": "75d20056dd02ad269729336f8475342de2c3379c",
+  "srcTree": "93fc5a7866a4a99546632b511add0e28b537b74e",
+  "status": "proposed_ui_mapping_not_runtime",
+  "questions": {
+    "Q1": {
+      "examId": "Q1",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "openTick": 72,
+      "closeTick": 192,
+      "u3Diagnosis": "01",
+      "labels": {
+        "openingSeal": "百川合",
+        "telegraph": "等众敌入同一窄口",
+        "open": "合击",
+        "accepted": "合中三敌",
+        "missed": "未合中"
+      },
+      "zhHantProposed": {
+        "openingSeal": "百川合",
+        "telegraph": "等眾敵入同一窄口",
+        "open": "合擊",
+        "accepted": "合中三敵",
+        "missed": "未合中"
+      },
+      "eventType": "exam.cluster.contact",
+      "acceptedProof": "同一原生攻击在同波、同相位实中至少三个不同活体且各有正伤，重判同一目标不计。",
+      "notEnough": "只聚拢没命中、同一目标多段，不显示合中。",
+      "defeatGate": "同批带标近妖仍活、真实接触／击杀不足且与受创或超时同源。",
+      "defeatCopy": "这波有 {n} 只近妖贴身，先绕到同一侧，再一剑穿过去。"
+    },
+    "Q2": {
+      "examId": "Q2",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "openTick": 80,
+      "closeTick": 176,
+      "u3Diagnosis": "02",
+      "labels": {
+        "openingSeal": "断远弦",
+        "telegraph": "找露出的侧线",
+        "open": "切后列",
+        "accepted": "远诀已断",
+        "missed": "切线已收"
+      },
+      "zhHantProposed": {
+        "openingSeal": "斷遠弦",
+        "telegraph": "找露出的側線",
+        "open": "切後列",
+        "accepted": "遠訣已斷",
+        "missed": "切線已收"
+      },
+      "eventType": "exam.backline.cut",
+      "acceptedProof": "该后排同一仍在读条的 castUID 被合法取消。",
+      "notEnough": "打到盾、断错目标或仅改变仇恨，不记断诀。",
+      "defeatGate": "同次两侧来线真实命中或远程读条未断；盾遮需实证。",
+      "defeatCopy": "两侧弩线先后打中你，先贴近 {方位} 的弩手。若实际盾遮，则改为正面打不到后列，试从侧翼切入。"
+    },
+    "Q3": {
+      "examId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "openTick": 84,
+      "closeTick": 192,
+      "u3Diagnosis": "03",
+      "labels": {
+        "openingSeal": "破甲门",
+        "telegraph": "看盾的中缝",
+        "open": "击缝",
+        "accepted": "空门已开",
+        "missed": "盾隙已收"
+      },
+      "zhHantProposed": {
+        "openingSeal": "破甲門",
+        "telegraph": "看盾的中縫",
+        "open": "擊縫",
+        "accepted": "空門已開",
+        "missed": "盾隙已收"
+      },
+      "eventType": "exam.shell.open",
+      "acceptedProof": "本次实际击中令盾或定力由正到零，随后进入同一目标的真实空门。",
+      "notEnough": "擦中外壳、盾量为正或旧空门仍在，不记破盾。",
+      "defeatGate": "实际命中盾／定且未归零，或空门与主招错拍。",
+      "defeatCopy": "主招的 {n} 击落在盾上，先击缝破盾，留出重招打空门。"
+    },
+    "Q4": {
+      "examId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "openTick": 72,
+      "closeTick": 168,
+      "u3Diagnosis": "04",
+      "labels": {
+        "openingSeal": "却影锋",
+        "telegraph": "等锁痕定住",
+        "open": "截影",
+        "accepted": "突袭已断",
+        "missed": "截影窗收"
+      },
+      "zhHantProposed": {
+        "openingSeal": "卻影鋒",
+        "telegraph": "等鎖痕定住",
+        "open": "截影",
+        "accepted": "突襲已斷",
+        "missed": "截影窗收"
+      },
+      "eventType": "exam.ambush.reversed",
+      "acceptedProof": "锁向后实际打中携带该 castUID 的可断活施法者真身，并确实取消同一冲袭。残影或空刃不能受理。",
+      "notEnough": "侧移避开仍可及格，不显示反制成功；受伤也不能靠落地动画推断。",
+      "defeatGate": "真根落地、施术者和受击者匹配、盾或红血实减。",
+      "defeatCopy": "影刺在 {t} 秒落到 {受击者} 身后，打掉 {h} 血；先向锁线侧闪。若仅减盾必须说盾。"
+    },
+    "Q5": {
+      "examId": "Q5",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "openTick": 96,
+      "closeTick": 240,
+      "u3Diagnosis": "05",
+      "labels": {
+        "openingSeal": "候两相",
+        "telegraph": "辨认这一相的亮边",
+        "open": "贴隙",
+        "accepted": "本相已中",
+        "missed": "本相窗收"
+      },
+      "zhHantProposed": {
+        "openingSeal": "候兩相",
+        "telegraph": "辨認這一相的亮邊",
+        "open": "貼隙",
+        "accepted": "本相已中",
+        "missed": "本相窗收"
+      },
+      "eventType": "exam.phase.contact",
+      "acceptedProof": "同一 phaseID 暴露侧翼有一次正向实击；一相一记，第二相单列。",
+      "notEnough": "重复第一相、未命中或零伤不显示第二相标记；不以等待时长解题。",
+      "defeatGate": "两相都出现而同相重复/另一相无正伤；只有实际尾击致伤才用原U3长招。",
+      "defeatCopy": "正招 {n} 次落在同一相，下一相露纹亮起时再打一拍。若真实长招致伤：{时段} 连吃 {n} 下长招，把下一闪留给尾击。"
+    },
+    "Q6": {
+      "examId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "openTick": 72,
+      "closeTick": 168,
+      "u3Diagnosis": "06",
+      "labels": {
+        "openingSeal": "拆法柱",
+        "telegraph": "认有凿痕的那一柱",
+        "open": "拆柱截法",
+        "accepted": "此处已拆",
+        "missed": "拆法窗收"
+      },
+      "zhHantProposed": {
+        "openingSeal": "拆法柱",
+        "telegraph": "認有鑿痕的那一柱",
+        "open": "拆柱截法",
+        "accepted": "此處已拆",
+        "missed": "拆法窗收"
+      },
+      "eventType": "exam.part.denied",
+      "acceptedProof": "该 partUID 真死亡，或指定护柱者可断 castUID 真取消；显示已拆数/总柱数。",
+      "notEnough": "摸到柱只记接触；一柱破了不称全局断法，满条件方可另示全断。",
+      "defeatGate": "本次 cast 的部件仍活/实际读条生效导致失败；单触不算拆。",
+      "defeatCopy": "{部件名} 的法还没断；这次先拆它，别先打本体。"
+    },
+    "Q7": {
+      "examId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "openTick": 64,
+      "closeTick": 148,
+      "u3Diagnosis": "07",
+      "labels": {
+        "openingSeal": "断灯芯",
+        "telegraph": "看灯芯通向哪里",
+        "open": "断灯",
+        "accepted": "灯诀已止",
+        "missed": "断灯窗收"
+      },
+      "zhHantProposed": {
+        "openingSeal": "斷燈芯",
+        "telegraph": "看燈芯通向哪裡",
+        "open": "斷燈",
+        "accepted": "燈訣已止",
+        "missed": "斷燈窗收"
+      },
+      "eventType": "exam.lantern.cut",
+      "acceptedProof": "灯真死亡或本轮施法真取消，且这次召唤/回复没有生效。",
+      "notEnough": "杀别的幼体、先发生续命再灭灯，不画止诀。",
+      "defeatGate": "续命实际增加气血或新增子体实际出生，且来源可定位。",
+      "defeatCopy": "{灯/巢名} 又替首领回了 {h} 血，先断此源。仅出生改为又添 {n} 只小妖。"
+    },
+    "Q8": {
+      "examId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "openTick": 60,
+      "closeTick": 132,
+      "u3Diagnosis": "08",
+      "labels": {
+        "openingSeal": "还珠入核",
+        "telegraph": "认来珠，再看核位",
+        "open": "截珠返核",
+        "accepted": "还珠触核",
+        "missed": "返珠窗收"
+      },
+      "zhHantProposed": {
+        "openingSeal": "還珠入核",
+        "telegraph": "認來珠，再看核位",
+        "open": "截珠返核",
+        "accepted": "還珠觸核",
+        "missed": "返珠窗收"
+      },
+      "eventType": "exam.return.contact",
+      "acceptedProof": "可响应窗内与真实可拦飞弹扫掠相交并核销原生根，派生返弹随后实触活动核且有正作用；按原根因果关联。",
+      "notEnough": "光束、地火、空屏、只截未到核均不记返核；飞行中只显空心待验标记。",
+      "defeatGate": "真可拦弹已发且确伤本方/返核已明确落空；在途未终不算落空。",
+      "defeatCopy": "{方位} 的来弹中了你，横着穿过缺口再出手。仅合法可化时才说化解；截弹后返核落空另说接住来珠，但没碰到核。"
+    }
+  },
+  "exams": [
+    {
+      "floor": 15,
+      "encounterId": "F015",
+      "questionId": "Q1",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "diagnosisKey": "v15.F15.Q1.explain",
+      "diagnosisText": "3只未同时入线；先往缺口侧退，把三条来路引到一起。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q7"
+      ],
+      "routeIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "u3Diagnosis": "01",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 30,
+      "encounterId": "F030",
+      "questionId": "Q2",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "diagnosisKey": "v15.F30.Q2.explain",
+      "diagnosisText": "正面有盾遮射线；绕到侧翼点亮的远点，不要只打最近的盾。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q3"
+      ],
+      "routeIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "u3Diagnosis": "02",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 45,
+      "encounterId": "F045",
+      "questionId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "diagnosisKey": "v15.F45.Q3.explain",
+      "diagnosisText": "白纹未开就把重击交完了；留下一拍打空门，或把冲线对向石柱。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q4"
+      ],
+      "routeIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "u3Diagnosis": "03",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 50,
+      "encounterId": "F050",
+      "questionId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "diagnosisKey": "v15.F50.Q8.explain",
+      "diagnosisText": "空屏反手不会返弹；等实弹进线，或横穿标出的缺口。",
+      "role": "domainBoss",
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "routeIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "u3Diagnosis": "08",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 65,
+      "encounterId": "F065",
+      "questionId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "diagnosisKey": "v15.F65.Q4.explain",
+      "diagnosisText": "落点已锁，向白线侧边走而非沿白线退；第二道是独立锁向。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "routeIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "u3Diagnosis": "04",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 80,
+      "encounterId": "F080",
+      "questionId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "diagnosisKey": "v15.F80.Q7.explain",
+      "diagnosisText": "两盏灯中还有一盏在供给；先截施术者，或在截止前清完两名被点者。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q1"
+      ],
+      "routeIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "u3Diagnosis": "07",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 95,
+      "encounterId": "F095",
+      "questionId": "Q5",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "diagnosisKey": "v15.F95.Q5.explain",
+      "diagnosisText": "两次命中都在同一面；等另一个相位的露纹亮起，用下一拍打到本体。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q3"
+      ],
+      "routeIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff",
+        "R_Q5_wall"
+      ],
+      "u3Diagnosis": "05",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 100,
+      "encounterId": "F100",
+      "questionId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "diagnosisKey": "v15.F100.Q4.explain",
+      "diagnosisText": "落点已锁，向白线侧边走而非沿白线退；第二道是独立锁向。",
+      "role": "domainBoss",
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "routeIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "u3Diagnosis": "04",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 115,
+      "encounterId": "F115",
+      "questionId": "Q1",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "diagnosisKey": "v15.F115.Q1.explain",
+      "diagnosisText": "3只未同时入线；先往缺口侧退，把三条来路引到一起。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q3"
+      ],
+      "routeIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "u3Diagnosis": "01",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 130,
+      "encounterId": "F130",
+      "questionId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "diagnosisKey": "v15.F130.Q8.explain",
+      "diagnosisText": "空屏反手不会返弹；等实弹进线，或横穿标出的缺口。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q4"
+      ],
+      "routeIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "u3Diagnosis": "08",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 145,
+      "encounterId": "F145",
+      "questionId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "diagnosisKey": "v15.F145.Q6.explain",
+      "diagnosisText": "还剩一枚部件；先看最远柱的截止弧，别把对王的普攻当拆柱。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "routeIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "u3Diagnosis": "06",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 150,
+      "encounterId": "F150",
+      "questionId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "diagnosisKey": "v15.F150.Q7.explain",
+      "diagnosisText": "两盏灯中还有一盏在供给；先截施术者，或在截止前清完两名被点者。",
+      "role": "domainBoss",
+      "secondaryQuestionIds": [
+        "Q1"
+      ],
+      "routeIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "u3Diagnosis": "07",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 165,
+      "encounterId": "F165",
+      "questionId": "Q2",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "diagnosisKey": "v15.F165.Q2.explain",
+      "diagnosisText": "正面有盾遮射线；绕到侧翼点亮的远点，不要只打最近的盾。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q7"
+      ],
+      "routeIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "u3Diagnosis": "02",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 180,
+      "encounterId": "F180",
+      "questionId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "diagnosisKey": "v15.F180.Q4.explain",
+      "diagnosisText": "落点已锁，向白线侧边走而非沿白线退；第二道是独立锁向。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q3"
+      ],
+      "routeIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "u3Diagnosis": "04",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 195,
+      "encounterId": "F195",
+      "questionId": "Q1",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "diagnosisKey": "v15.F195.Q1.explain",
+      "diagnosisText": "3只未同时入线；先往缺口侧退，把三条来路引到一起。",
+      "role": "guest",
+      "secondaryQuestionIds": [
+        "Q7"
+      ],
+      "routeIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "u3Diagnosis": "01",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 200,
+      "encounterId": "F200",
+      "questionId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "diagnosisKey": "v15.F200.Q6.explain",
+      "diagnosisText": "还剩一枚部件；先看最远柱的截止弧，别把对王的普攻当拆柱。",
+      "role": "domainBoss",
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "routeIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "u3Diagnosis": "06",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 215,
+      "encounterId": "F215",
+      "questionId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "diagnosisKey": "v15.F215.Q7.explain",
+      "diagnosisText": "两盏灯中还有一盏在供给；先截施术者，或在截止前清完两名被点者。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "routeIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "u3Diagnosis": "07",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 230,
+      "encounterId": "F230",
+      "questionId": "Q5",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "diagnosisKey": "v15.F230.Q5.explain",
+      "diagnosisText": "两次命中都在同一面；等另一个相位的露纹亮起，用下一拍打到本体。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q4"
+      ],
+      "routeIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff",
+        "R_Q5_wall"
+      ],
+      "u3Diagnosis": "05",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 245,
+      "encounterId": "F245",
+      "questionId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "diagnosisKey": "v15.F245.Q8.explain",
+      "diagnosisText": "空屏反手不会返弹；等实弹进线，或横穿标出的缺口。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "routeIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "u3Diagnosis": "08",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 250,
+      "encounterId": "F250",
+      "questionId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "diagnosisKey": "v15.F250.Q3.explain",
+      "diagnosisText": "白纹未开就把重击交完了；留下一拍打空门，或把冲线对向石柱。",
+      "role": "domainBoss",
+      "secondaryQuestionIds": [
+        "Q4"
+      ],
+      "routeIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "u3Diagnosis": "03",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 265,
+      "encounterId": "F265",
+      "questionId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "diagnosisKey": "v15.F265.Q6.explain",
+      "diagnosisText": "还剩一枚部件；先看最远柱的截止弧，别把对王的普攻当拆柱。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q3"
+      ],
+      "routeIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "u3Diagnosis": "06",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 280,
+      "encounterId": "F280",
+      "questionId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "diagnosisKey": "v15.F280.Q3.explain",
+      "diagnosisText": "白纹未开就把重击交完了；留下一拍打空门，或把冲线对向石柱。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q6"
+      ],
+      "routeIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "u3Diagnosis": "03",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 295,
+      "encounterId": "F295",
+      "questionId": "Q1",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "diagnosisKey": "v15.F295.Q1.explain",
+      "diagnosisText": "3只未同时入线；先往缺口侧退，把三条来路引到一起。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "routeIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "u3Diagnosis": "01",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 300,
+      "encounterId": "F300",
+      "questionId": "Q2",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "diagnosisKey": "v15.F300.Q2.explain",
+      "diagnosisText": "正面有盾遮射线；绕到侧翼点亮的远点，不要只打最近的盾。",
+      "role": "domainBoss",
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "routeIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "u3Diagnosis": "02",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 315,
+      "encounterId": "F315",
+      "questionId": "Q5",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "diagnosisKey": "v15.F315.Q5.explain",
+      "diagnosisText": "两次命中都在同一面；等另一个相位的露纹亮起，用下一拍打到本体。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "routeIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff",
+        "R_Q5_wall"
+      ],
+      "u3Diagnosis": "05",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 330,
+      "encounterId": "F330",
+      "questionId": "Q2",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "diagnosisKey": "v15.F330.Q2.explain",
+      "diagnosisText": "正面有盾遮射线；绕到侧翼点亮的远点，不要只打最近的盾。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "routeIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "u3Diagnosis": "02",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 345,
+      "encounterId": "F345",
+      "questionId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "diagnosisKey": "v15.F345.Q4.explain",
+      "diagnosisText": "落点已锁，向白线侧边走而非沿白线退；第二道是独立锁向。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q1"
+      ],
+      "routeIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "u3Diagnosis": "04",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 350,
+      "encounterId": "F350",
+      "questionId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "diagnosisKey": "v15.F350.Q7.explain",
+      "diagnosisText": "两盏灯中还有一盏在供给；先截施术者，或在截止前清完两名被点者。",
+      "role": "domainBoss",
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "routeIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "u3Diagnosis": "07",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 365,
+      "encounterId": "F365",
+      "questionId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "diagnosisKey": "v15.F365.Q3.explain",
+      "diagnosisText": "白纹未开就把重击交完了；留下一拍打空门，或把冲线对向石柱。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "routeIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "u3Diagnosis": "03",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 380,
+      "encounterId": "F380",
+      "questionId": "Q1",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "diagnosisKey": "v15.F380.Q1.explain",
+      "diagnosisText": "3只未同时入线；先往缺口侧退，把三条来路引到一起。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q7"
+      ],
+      "routeIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "u3Diagnosis": "01",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 395,
+      "encounterId": "F395",
+      "questionId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "diagnosisKey": "v15.F395.Q6.explain",
+      "diagnosisText": "还剩一枚部件；先看最远柱的截止弧，别把对王的普攻当拆柱。",
+      "role": "guest",
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "routeIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "u3Diagnosis": "06",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 400,
+      "encounterId": "F400",
+      "questionId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "diagnosisKey": "v15.F400.Q8.explain",
+      "diagnosisText": "空屏反手不会返弹；等实弹进线，或横穿标出的缺口。",
+      "role": "domainBoss",
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "routeIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "u3Diagnosis": "08",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 415,
+      "encounterId": "F415",
+      "questionId": "Q2",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "diagnosisKey": "v15.F415.Q2.explain",
+      "diagnosisText": "正面有盾遮射线；绕到侧翼点亮的远点，不要只打最近的盾。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q4"
+      ],
+      "routeIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "u3Diagnosis": "02",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 430,
+      "encounterId": "F430",
+      "questionId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "diagnosisKey": "v15.F430.Q7.explain",
+      "diagnosisText": "两盏灯中还有一盏在供给；先截施术者，或在截止前清完两名被点者。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q1"
+      ],
+      "routeIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "u3Diagnosis": "07",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 445,
+      "encounterId": "F445",
+      "questionId": "Q5",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "diagnosisKey": "v15.F445.Q5.explain",
+      "diagnosisText": "两次命中都在同一面；等另一个相位的露纹亮起，用下一拍打到本体。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q3"
+      ],
+      "routeIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff",
+        "R_Q5_wall"
+      ],
+      "u3Diagnosis": "05",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 450,
+      "encounterId": "F450",
+      "questionId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "diagnosisKey": "v15.F450.Q4.explain",
+      "diagnosisText": "落点已锁，向白线侧边走而非沿白线退；第二道是独立锁向。",
+      "role": "domainBoss",
+      "secondaryQuestionIds": [
+        "Q3"
+      ],
+      "routeIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "u3Diagnosis": "04",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 465,
+      "encounterId": "F465",
+      "questionId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "diagnosisKey": "v15.F465.Q8.explain",
+      "diagnosisText": "空屏反手不会返弹；等实弹进线，或横穿标出的缺口。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q6"
+      ],
+      "routeIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "u3Diagnosis": "08",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 480,
+      "encounterId": "F480",
+      "questionId": "Q5",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "diagnosisKey": "v15.F480.Q5.explain",
+      "diagnosisText": "两次命中都在同一面；等另一个相位的露纹亮起，用下一拍打到本体。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "routeIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff",
+        "R_Q5_wall"
+      ],
+      "u3Diagnosis": "05",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 495,
+      "encounterId": "F495",
+      "questionId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "diagnosisKey": "v15.F495.Q3.explain",
+      "diagnosisText": "白纹未开就把重击交完了；留下一拍打空门，或把冲线对向石柱。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q4"
+      ],
+      "routeIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "u3Diagnosis": "03",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 500,
+      "encounterId": "F500",
+      "questionId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "diagnosisKey": "v15.F500.Q6.explain",
+      "diagnosisText": "还剩一枚部件；先看最远柱的截止弧，别把对王的普攻当拆柱。",
+      "role": "domainBoss",
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "routeIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "u3Diagnosis": "06",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 515,
+      "encounterId": "F515",
+      "questionId": "Q1",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "diagnosisKey": "v15.F515.Q1.explain",
+      "diagnosisText": "3只未同时入线；先往缺口侧退，把三条来路引到一起。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "routeIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "u3Diagnosis": "01",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 530,
+      "encounterId": "F530",
+      "questionId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "diagnosisKey": "v15.F530.Q6.explain",
+      "diagnosisText": "还剩一枚部件；先看最远柱的截止弧，别把对王的普攻当拆柱。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q7"
+      ],
+      "routeIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "u3Diagnosis": "06",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 545,
+      "encounterId": "F545",
+      "questionId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "diagnosisKey": "v15.F545.Q8.explain",
+      "diagnosisText": "空屏反手不会返弹；等实弹进线，或横穿标出的缺口。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q4"
+      ],
+      "routeIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "u3Diagnosis": "08",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 550,
+      "encounterId": "F550",
+      "questionId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "diagnosisKey": "v15.F550.Q3.explain",
+      "diagnosisText": "白纹未开就把重击交完了；留下一拍打空门，或把冲线对向石柱。",
+      "role": "domainBoss",
+      "secondaryQuestionIds": [
+        "Q6"
+      ],
+      "routeIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "u3Diagnosis": "03",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 565,
+      "encounterId": "F565",
+      "questionId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "diagnosisKey": "v15.F565.Q4.explain",
+      "diagnosisText": "落点已锁，向白线侧边走而非沿白线退；第二道是独立锁向。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "routeIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "u3Diagnosis": "04",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 580,
+      "encounterId": "F580",
+      "questionId": "Q2",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "diagnosisKey": "v15.F580.Q2.explain",
+      "diagnosisText": "正面有盾遮射线；绕到侧翼点亮的远点，不要只打最近的盾。",
+      "role": "wall",
+      "secondaryQuestionIds": [
+        "Q7"
+      ],
+      "routeIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "u3Diagnosis": "02",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 595,
+      "encounterId": "F595",
+      "questionId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "diagnosisKey": "v15.F595.Q7.explain",
+      "diagnosisText": "两盏灯中还有一盏在供给；先截施术者，或在截止前清完两名被点者。",
+      "role": "guest",
+      "secondaryQuestionIds": [
+        "Q1"
+      ],
+      "routeIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "u3Diagnosis": "07",
+      "useOnlyWhenEvidenceMatches": true
+    },
+    {
+      "floor": 600,
+      "encounterId": "F600",
+      "questionId": "Q5",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "diagnosisKey": "v15.F600.Q5.explain",
+      "diagnosisText": "两次命中都在同一面；等另一个相位的露纹亮起，用下一拍打到本体。",
+      "role": "domainBoss",
+      "secondaryQuestionIds": [
+        "Q3"
+      ],
+      "routeIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff",
+        "R_Q5_wall"
+      ],
+      "u3Diagnosis": "05",
+      "useOnlyWhenEvidenceMatches": true
+    }
+  ],
+  "otherU3Diagnosis": {
+    "09": "actual_stones_shortfall",
+    "10": "actual_essence_shortfall",
+    "11": "observed_dao_pressure",
+    "12": "matched_both_lost_rush"
+  },
+  "unknown": "这场只记下了结局。先看最后一击。",
+  "uncertainClosed": "时机已过。",
+  "notObserved": "该招尚未出现，不能判断。"
+}

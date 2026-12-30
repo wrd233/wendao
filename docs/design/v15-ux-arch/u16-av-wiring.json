@@ -1,0 +1,706 @@
+{
+  "schema": "v15.u16.av-ui-wiring.v1",
+  "status": "proposed_ui_integration_not_runtime",
+  "baseSourceCommit": "51d7993656ea3dc5174e6cc88e0febb79cbb471f",
+  "srcTree": "93fc5a7866a4a99546632b511add0e28b537b74e",
+  "dot1Pin": "75d20056dd02ad269729336f8475342de2c3379c",
+  "inputs": [
+    "c3-interactive-windows.json",
+    "c4-48-exams-and-fixes.json",
+    "c5-audiovisual-lexicon.json"
+  ],
+  "clock": "120 Hz; table times relative to authoritative threatTick, while UI projection absolute",
+  "opening": [
+    0,
+    120
+  ],
+  "responseCssPx": [
+    48,
+    48
+  ],
+  "observations": "UI never mints root or reward; only authoritative accepted witness displays success; missing closes silently; Q8 in-flight never equals result",
+  "qaTrace": "exam-trace / v15.exam-trace.v1; see U16 Playwright addendum",
+  "selectors": {
+    "opening": "[data-testid=exam-opening][data-exam][data-tick]",
+    "response": "[data-testid=exam-response][data-window][data-cue][data-phase][data-context]",
+    "result": "[data-testid=exam-result][data-result]",
+    "trace": "script[type=application/json][data-testid=exam-trace]",
+    "practice": "[data-testid=practice-stage][data-floor][data-speed][data-tick]",
+    "mute": "[data-testid=exam-local-mute]",
+    "manual": "[data-testid=exam-manual]",
+    "auto": "[data-testid=exam-auto]",
+    "paused": "[data-testid=exam-paused]"
+  },
+  "rowCount": 8,
+  "floorCount": 48,
+  "rows": [
+    {
+      "examId": "Q1",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "openingTicks": 120,
+      "telegraphTicks": 72,
+      "openTickRelative": 72,
+      "closeTickRelative": 192,
+      "windowTicks": 120,
+      "label": "百川合",
+      "pinVerb": "合击",
+      "acceptedText": "合中三敌",
+      "observationType": "exam.cluster.contact",
+      "audioNames": {
+        "telegraph": "v15:Q1:warn",
+        "open": "v15:Q1:open",
+        "accepted": "v15:Q1:ok"
+      },
+      "sourceFloors": [
+        15,
+        115,
+        195,
+        295,
+        380,
+        515
+      ],
+      "u3Template": "U3#01"
+    },
+    {
+      "examId": "Q2",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "openingTicks": 120,
+      "telegraphTicks": 80,
+      "openTickRelative": 80,
+      "closeTickRelative": 176,
+      "windowTicks": 96,
+      "label": "断远弦",
+      "pinVerb": "切后列",
+      "acceptedText": "远诀已断",
+      "observationType": "exam.backline.cut",
+      "audioNames": {
+        "telegraph": "v15:Q2:warn",
+        "open": "v15:Q2:open",
+        "accepted": "v15:Q2:ok"
+      },
+      "sourceFloors": [
+        30,
+        165,
+        300,
+        330,
+        415,
+        580
+      ],
+      "u3Template": "U3#02"
+    },
+    {
+      "examId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "openingTicks": 120,
+      "telegraphTicks": 84,
+      "openTickRelative": 84,
+      "closeTickRelative": 192,
+      "windowTicks": 108,
+      "label": "破甲门",
+      "pinVerb": "击缝",
+      "acceptedText": "空门已开",
+      "observationType": "exam.shell.open",
+      "audioNames": {
+        "telegraph": "v15:Q3:warn",
+        "open": "v15:Q3:open",
+        "accepted": "v15:Q3:ok"
+      },
+      "sourceFloors": [
+        45,
+        250,
+        280,
+        365,
+        495,
+        550
+      ],
+      "u3Template": "U3#03"
+    },
+    {
+      "examId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "openingTicks": 120,
+      "telegraphTicks": 72,
+      "openTickRelative": 72,
+      "closeTickRelative": 168,
+      "windowTicks": 96,
+      "label": "却影锋",
+      "pinVerb": "截影",
+      "acceptedText": "突袭已断",
+      "observationType": "exam.ambush.reversed",
+      "audioNames": {
+        "telegraph": "v15:Q4:warn",
+        "open": "v15:Q4:open",
+        "accepted": "v15:Q4:ok"
+      },
+      "sourceFloors": [
+        65,
+        100,
+        180,
+        345,
+        450,
+        565
+      ],
+      "u3Template": "U3#04"
+    },
+    {
+      "examId": "Q5",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "openingTicks": 120,
+      "telegraphTicks": 96,
+      "openTickRelative": 96,
+      "closeTickRelative": 240,
+      "windowTicks": 144,
+      "label": "候两相",
+      "pinVerb": "贴隙",
+      "acceptedText": "本相已中",
+      "observationType": "exam.phase.contact",
+      "audioNames": {
+        "telegraph": "v15:Q5:warn",
+        "open": "v15:Q5:open",
+        "accepted": "v15:Q5:ok"
+      },
+      "sourceFloors": [
+        95,
+        230,
+        315,
+        445,
+        480,
+        600
+      ],
+      "u3Template": "U3#05"
+    },
+    {
+      "examId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "openingTicks": 120,
+      "telegraphTicks": 72,
+      "openTickRelative": 72,
+      "closeTickRelative": 168,
+      "windowTicks": 96,
+      "label": "拆法柱",
+      "pinVerb": "拆柱截法",
+      "acceptedText": "此处已拆",
+      "observationType": "exam.part.denied",
+      "audioNames": {
+        "telegraph": "v15:Q6:warn",
+        "open": "v15:Q6:open",
+        "accepted": "v15:Q6:ok"
+      },
+      "sourceFloors": [
+        145,
+        200,
+        265,
+        395,
+        500,
+        530
+      ],
+      "u3Template": "U3#06"
+    },
+    {
+      "examId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "openingTicks": 120,
+      "telegraphTicks": 64,
+      "openTickRelative": 64,
+      "closeTickRelative": 148,
+      "windowTicks": 84,
+      "label": "断灯芯",
+      "pinVerb": "断灯",
+      "acceptedText": "灯诀已止",
+      "observationType": "exam.lantern.cut",
+      "audioNames": {
+        "telegraph": "v15:Q7:warn",
+        "open": "v15:Q7:open",
+        "accepted": "v15:Q7:ok"
+      },
+      "sourceFloors": [
+        80,
+        150,
+        215,
+        350,
+        430,
+        595
+      ],
+      "u3Template": "U3#07"
+    },
+    {
+      "examId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "openingTicks": 120,
+      "telegraphTicks": 60,
+      "openTickRelative": 60,
+      "closeTickRelative": 132,
+      "windowTicks": 72,
+      "label": "还珠入核",
+      "pinVerb": "截珠返核",
+      "acceptedText": "还珠触核",
+      "observationType": "exam.return.contact",
+      "audioNames": {
+        "telegraph": "v15:Q8:warn",
+        "open": "v15:Q8:open",
+        "accepted": "v15:Q8:ok"
+      },
+      "sourceFloors": [
+        50,
+        130,
+        245,
+        400,
+        465,
+        545
+      ],
+      "u3Template": "U3#08"
+    }
+  ],
+  "floorJoins": [
+    {
+      "floor": 15,
+      "encounterId": "F015",
+      "questionId": "Q1",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "role": "wall",
+      "diagnosisKey": "v15.F15.Q1.explain"
+    },
+    {
+      "floor": 30,
+      "encounterId": "F030",
+      "questionId": "Q2",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "role": "wall",
+      "diagnosisKey": "v15.F30.Q2.explain"
+    },
+    {
+      "floor": 45,
+      "encounterId": "F045",
+      "questionId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "role": "wall",
+      "diagnosisKey": "v15.F45.Q3.explain"
+    },
+    {
+      "floor": 50,
+      "encounterId": "F050",
+      "questionId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "role": "domainBoss",
+      "diagnosisKey": "v15.F50.Q8.explain"
+    },
+    {
+      "floor": 65,
+      "encounterId": "F065",
+      "questionId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "role": "wall",
+      "diagnosisKey": "v15.F65.Q4.explain"
+    },
+    {
+      "floor": 80,
+      "encounterId": "F080",
+      "questionId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "role": "wall",
+      "diagnosisKey": "v15.F80.Q7.explain"
+    },
+    {
+      "floor": 95,
+      "encounterId": "F095",
+      "questionId": "Q5",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "role": "wall",
+      "diagnosisKey": "v15.F95.Q5.explain"
+    },
+    {
+      "floor": 100,
+      "encounterId": "F100",
+      "questionId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "role": "domainBoss",
+      "diagnosisKey": "v15.F100.Q4.explain"
+    },
+    {
+      "floor": 115,
+      "encounterId": "F115",
+      "questionId": "Q1",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "role": "wall",
+      "diagnosisKey": "v15.F115.Q1.explain"
+    },
+    {
+      "floor": 130,
+      "encounterId": "F130",
+      "questionId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "role": "wall",
+      "diagnosisKey": "v15.F130.Q8.explain"
+    },
+    {
+      "floor": 145,
+      "encounterId": "F145",
+      "questionId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "role": "wall",
+      "diagnosisKey": "v15.F145.Q6.explain"
+    },
+    {
+      "floor": 150,
+      "encounterId": "F150",
+      "questionId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "role": "domainBoss",
+      "diagnosisKey": "v15.F150.Q7.explain"
+    },
+    {
+      "floor": 165,
+      "encounterId": "F165",
+      "questionId": "Q2",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "role": "wall",
+      "diagnosisKey": "v15.F165.Q2.explain"
+    },
+    {
+      "floor": 180,
+      "encounterId": "F180",
+      "questionId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "role": "wall",
+      "diagnosisKey": "v15.F180.Q4.explain"
+    },
+    {
+      "floor": 195,
+      "encounterId": "F195",
+      "questionId": "Q1",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "role": "guest",
+      "diagnosisKey": "v15.F195.Q1.explain"
+    },
+    {
+      "floor": 200,
+      "encounterId": "F200",
+      "questionId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "role": "domainBoss",
+      "diagnosisKey": "v15.F200.Q6.explain"
+    },
+    {
+      "floor": 215,
+      "encounterId": "F215",
+      "questionId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "role": "wall",
+      "diagnosisKey": "v15.F215.Q7.explain"
+    },
+    {
+      "floor": 230,
+      "encounterId": "F230",
+      "questionId": "Q5",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "role": "wall",
+      "diagnosisKey": "v15.F230.Q5.explain"
+    },
+    {
+      "floor": 245,
+      "encounterId": "F245",
+      "questionId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "role": "wall",
+      "diagnosisKey": "v15.F245.Q8.explain"
+    },
+    {
+      "floor": 250,
+      "encounterId": "F250",
+      "questionId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "role": "domainBoss",
+      "diagnosisKey": "v15.F250.Q3.explain"
+    },
+    {
+      "floor": 265,
+      "encounterId": "F265",
+      "questionId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "role": "wall",
+      "diagnosisKey": "v15.F265.Q6.explain"
+    },
+    {
+      "floor": 280,
+      "encounterId": "F280",
+      "questionId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "role": "wall",
+      "diagnosisKey": "v15.F280.Q3.explain"
+    },
+    {
+      "floor": 295,
+      "encounterId": "F295",
+      "questionId": "Q1",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "role": "wall",
+      "diagnosisKey": "v15.F295.Q1.explain"
+    },
+    {
+      "floor": 300,
+      "encounterId": "F300",
+      "questionId": "Q2",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "role": "domainBoss",
+      "diagnosisKey": "v15.F300.Q2.explain"
+    },
+    {
+      "floor": 315,
+      "encounterId": "F315",
+      "questionId": "Q5",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "role": "wall",
+      "diagnosisKey": "v15.F315.Q5.explain"
+    },
+    {
+      "floor": 330,
+      "encounterId": "F330",
+      "questionId": "Q2",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "role": "wall",
+      "diagnosisKey": "v15.F330.Q2.explain"
+    },
+    {
+      "floor": 345,
+      "encounterId": "F345",
+      "questionId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "role": "wall",
+      "diagnosisKey": "v15.F345.Q4.explain"
+    },
+    {
+      "floor": 350,
+      "encounterId": "F350",
+      "questionId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "role": "domainBoss",
+      "diagnosisKey": "v15.F350.Q7.explain"
+    },
+    {
+      "floor": 365,
+      "encounterId": "F365",
+      "questionId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "role": "wall",
+      "diagnosisKey": "v15.F365.Q3.explain"
+    },
+    {
+      "floor": 380,
+      "encounterId": "F380",
+      "questionId": "Q1",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "role": "wall",
+      "diagnosisKey": "v15.F380.Q1.explain"
+    },
+    {
+      "floor": 395,
+      "encounterId": "F395",
+      "questionId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "role": "guest",
+      "diagnosisKey": "v15.F395.Q6.explain"
+    },
+    {
+      "floor": 400,
+      "encounterId": "F400",
+      "questionId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "role": "domainBoss",
+      "diagnosisKey": "v15.F400.Q8.explain"
+    },
+    {
+      "floor": 415,
+      "encounterId": "F415",
+      "questionId": "Q2",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "role": "wall",
+      "diagnosisKey": "v15.F415.Q2.explain"
+    },
+    {
+      "floor": 430,
+      "encounterId": "F430",
+      "questionId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "role": "wall",
+      "diagnosisKey": "v15.F430.Q7.explain"
+    },
+    {
+      "floor": 445,
+      "encounterId": "F445",
+      "questionId": "Q5",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "role": "wall",
+      "diagnosisKey": "v15.F445.Q5.explain"
+    },
+    {
+      "floor": 450,
+      "encounterId": "F450",
+      "questionId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "role": "domainBoss",
+      "diagnosisKey": "v15.F450.Q4.explain"
+    },
+    {
+      "floor": 465,
+      "encounterId": "F465",
+      "questionId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "role": "wall",
+      "diagnosisKey": "v15.F465.Q8.explain"
+    },
+    {
+      "floor": 480,
+      "encounterId": "F480",
+      "questionId": "Q5",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "role": "wall",
+      "diagnosisKey": "v15.F480.Q5.explain"
+    },
+    {
+      "floor": 495,
+      "encounterId": "F495",
+      "questionId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "role": "wall",
+      "diagnosisKey": "v15.F495.Q3.explain"
+    },
+    {
+      "floor": 500,
+      "encounterId": "F500",
+      "questionId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "role": "domainBoss",
+      "diagnosisKey": "v15.F500.Q6.explain"
+    },
+    {
+      "floor": 515,
+      "encounterId": "F515",
+      "questionId": "Q1",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "role": "wall",
+      "diagnosisKey": "v15.F515.Q1.explain"
+    },
+    {
+      "floor": 530,
+      "encounterId": "F530",
+      "questionId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "role": "wall",
+      "diagnosisKey": "v15.F530.Q6.explain"
+    },
+    {
+      "floor": 545,
+      "encounterId": "F545",
+      "questionId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "role": "wall",
+      "diagnosisKey": "v15.F545.Q8.explain"
+    },
+    {
+      "floor": 550,
+      "encounterId": "F550",
+      "questionId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "role": "domainBoss",
+      "diagnosisKey": "v15.F550.Q3.explain"
+    },
+    {
+      "floor": 565,
+      "encounterId": "F565",
+      "questionId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "role": "wall",
+      "diagnosisKey": "v15.F565.Q4.explain"
+    },
+    {
+      "floor": 580,
+      "encounterId": "F580",
+      "questionId": "Q2",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "role": "wall",
+      "diagnosisKey": "v15.F580.Q2.explain"
+    },
+    {
+      "floor": 595,
+      "encounterId": "F595",
+      "questionId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "role": "guest",
+      "diagnosisKey": "v15.F595.Q7.explain"
+    },
+    {
+      "floor": 600,
+      "encounterId": "F600",
+      "questionId": "Q5",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "role": "domainBoss",
+      "diagnosisKey": "v15.F600.Q5.explain"
+    }
+  ],
+  "qaTraceFields": [
+    "windows",
+    "frames",
+    "observations",
+    "intents",
+    "witnesses",
+    "audio",
+    "lifecycle",
+    "consumptions"
+  ]
+}

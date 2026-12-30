@@ -125,3 +125,58 @@ Node v24.24.0 / Playwright 1.58.2；云盘复原后默认 Chromium 下载受 403
 | workbench | 4/4、12张原型图、错误0，实际点双端尺寸/归山/游场/败局视图，核五门三熟务入口；不计真实生产结果 | /tmp/v15-wave3-qa-LBiMQJ/report.json |
 
 最终脚本比最后一次 baseline 执行版仅追加了 served HTML SHA256 与 dist/index.html 对照/拒 dev 页面、耗时与失败前事件报告，不更改这一轮真实操作路径。真实主线功能与拟议 testid 尚待 Wave 2/3，因此 **没有**宣称 V22 3+1、正式日课预算、熟务落盘或同敌试演的新玩法已通过；所有 strict 条件都需要合拢实际执行。截图与报告作为可复跑临时证据，只提交本说明和参考脚本。
+
+
+## 5｜Round 1.6 · 实际战场八题视听门禁（与 Dot1 同一合同）
+
+只读依据冻结在 Dot1 **75d20056dd02ad269729336f8475342de2c3379c**：C3 c3-interactive-windows.json、C4 c4-48-exams-and-fixes.json、C5 c5-audiovisual-lexicon.json；strict 通过 git show 读取精确 SHA，8窗/8音画/48关外键逐项核验，不在脚本里再手抄一套可漂移的时间表。若合拢机没有该提交对象，先据总控的只读 ref 取回该 SHA；缺失明确失败。**这些配置是未来合同，不是已经装进这棵 src 的功能。**
+
+现有真实接入事实（基线查得）：
+- src/engine/towerInk/index.ts:120-138 清洗实际输入及记录逻辑刻；src/components/towerInk/hands.ts:5-7,24-38 现有键位，不含 KeyT；src/components/towerInk/InkDuel.tsx:119-138 已有真实 arena、独立 clock 与 BattleScore。
+- src/components/towerInk/clock.ts:39-55 真实绘制预算 112 剑体 / 40 特效 / 32 标签 / 96 墨粒，窄屏墨粒32、清静0；C5 额外最多 0/2/1/0，不给第二层额外额度。
+- src/components/towerInk/score.ts:56-80 既有按完成逻辑刻听战果；src/audio/inkSynth.ts:211-213 真入口 playInk(name,interval,notes)，返回 void，调用痕迹不是实际有声证明；不能把八题声效改成八个新方法。
+- 词典中的 120 tick 是开场静印，t0 是本轮威胁的原生预告刻。绝不把进战时间、屏幕 rAF、摇杆像素、音频延迟当引擎 tick。
+
+| 题 | 开场 seal / 响应词 | t0 后可应窗口 [open,close)，单位120Hz | 权威真实后件（只在此后盖印） |
+|---|---|---|---|
+| Q1 | 百川合 / 合击 | [72,192) | 同批、同一次原生动作至少3个先活着的不同目标均真受正伤；同敌三段不算3人。 |
+| Q2 | 断远弦 / 切后列 | [80,176) | 标中后排同一 cast 真取消；杀前排不是截远诀。 |
+| Q3 | 破甲门 / 击缝 | [84,192) | 同目标真盾/定力正→零且真的开空门。 |
+| Q4 | 却影锋 / 截影 | [72,168) | 打中可断活施法者真身并取消同一锁向冲袭；普通脱身写 safe，残影不受理。 |
+| Q5 | 候两相 / 贴隙 | [96,240) | 暴露面正向实击同相，只记一次。 |
+| Q6 | 拆法柱 / 拆柱截法 | [72,168) | 真死柱或指定读条真断，已拆/总数；剩一柱只是 partial，不能宣称全拆。 |
+| Q7 | 断灯芯 / 断灯 | [64,148) | 真灯/真施法停止且此轮回血/召唤尚未生效，不倒写已发生效果。 |
+| Q8 | 还珠入核 / 截珠返核 | [60,132) | 窗内截真实来弹并唯一核销，返弹实际触同因果活核方可盖印；飞行可跨 close，inflight 非 missed，失败无退券。 |
+
+### 5.1｜strict 新增清单行
+
+使用 §1 相同实际生成 V22 manifest 元数据。增加 kind=av-exam，floor 是实际达到的 C4 关位，questionId 为该关真实题号，avAnswer 为 hit/late/auto，muted 为 boolean。每题至少1可实中有声夹具（建议代表关 F15/30/45/65/95/145/80/50 分别 Q1…Q8）；另 Q4 与 Q8 各1真实手动等过窗且静音负例，至少1实际托管达成同样条件的正例。每例 × 两端 × 两动效。为小号配对生成真正合法熟敌/loadout、实际真败局及可复现站位；不得通过把游戏人物、伤害或开窗时钟写到伪胜值使预计成立。
+
+脚本真实点塔挑战 → 真败局 → 同敌免费试演 → 真实选择手/托管与当场静音 → 原生开始。先拍真的开场印，再定位可执行响应钉；目标中心真实命中且两轴≥48 CSS px（DPR不影响），手机真实单指 tap、桌面普通点击、桌面减动按真实 KeyT。点击只缴一次意图，证明同一窗口实际接触；按下末刻但后刻才入队仍拒。定义失败为“窗口未见/不够时间”或真实证据不合格，不重复按出伪命中。负例在 open 内实际暂停、KeyT、250ms 后现场逻辑 tick 必须不变、恢复再等到 closed 后键入迟一拍；终局不能出现这笔非法成功。结果时核同敌身份、真实 trace、退出焦点回原试演入口、整个真实主档字节及写事件零变化。普通战前败局取得的真实账是对照起点，不计为试演写入。
+
+这轮不替代 C3 的无头逐刻 o-1/o/c-1/c、30/60/120 Hz等速重放、Q4 留线扣血/出线避伤、Q5 双禁、Q8 返核延迟等完整引擎验收；浏览器逐刻读真实日志而非用 sleep(600ms) 假判逻辑刻。后台隐藏/失焦须另实测真实桌面切页/物理设备暂停，观察同一 clock trace；不能用伪造 visibility 属性声称真机已覆盖。
+
+### 5.2｜拟议操作锚与只读观测投影（缺任何必需输出即 FAIL）
+
+与 U16 施工页统一：以下全是拟议 marker/诊断投影，**尚无生产代码支持**，不要把模拟 UI 当作正证据。不额外增业务状态、写存档或发根/券。真实角色和动作都按已有引擎判定，DOM 仅读证据。
+
+- exam-opening[data-exam=Qn] 是真实无声/不截输入的开场印，真实颜色、形状与 seal 来自 C5；exam-response[data-window=WIN_Qn][data-cue=AV_Qn][data-phase=telegraph|open|inflight|accepted|resolved|closed] 是唯一实际主钉。data-context 为 JSON 真窗口八元组（UID/相位统一非空字符串，targetUID/partUID允许按真实情形为null） attemptID,waveID,phaseID,castUID,rootEventID,windowId,targetUID,partUID；各层同一锁定对象，换波撤招不复活。
+- exam-result[data-result=accepted|missed|safe|partial] 由真实后件触发；无证、在途、撤招/换波不造失败。practice-stage 的 data-encounter-id/data-floor/data-speed=1/data-tick 为实际引擎。exam-manual/exam-auto、exam-local-mute（仅本次态，不改真实游戏混音）、exam-paused 是真实控制/暂停层；practice-start/pause/resume/result/exit 继承 U3。禁止在测试开关中绕过动作，暂停失焦/重复键不能制造额外尝试。
+- 当应用开启显式只读观察采样时，从实际引擎、渲染预算、实际音效派发汇集到终局仍可读取的 script[type=application/json][data-testid=exam-trace]；正常产品不强开大日志，不可拼接假“成功”行。其 schema 为 v15.exam-trace.v1，authority=engine-observation，sourceSHA/srcTree 必须与真实生产合拢版本一致；hz=120、encounterMode=practice、floor、examId、attemptID、setupFingerprint、inputTapeHash、rulesVersion、complete=true、truncated=false。下列为严格脚本期望的**拟议只读字段**，不是修改 §3.2 Observation 的字段。
+
+| 精确 trace 键 | 结构和来源（每项从真正权威输出生成） |
+|---|---|
+| windows[] | context 八元组、t0、openTick、closeTick、terminalTick、terminal、legitimate、inflight。相同八元组不得复活；严格对 C3 相对 t0 开闭刻及 C4 首告刻，长度72–144。 |
+| observations[] | §3.2 原信封，真实 sourceSHA/srcTree、attemptID/encounterMode/phaseID/castUID/rootEventID、sourceUID/targetUID/partUID、tick、before/after、origin、accepted、terminal、causeID,parentID,rejection,family,type,unit,saveEpoch,inputTapeHash,setupFingerprint 等；waveID/windowId 保留在窗口上下文，不增入原 schema。 |
+| witnesses[] | context、observationIndex、evidenceIndices、contactTick、truth（同批/动作、真身/非残影、暴露面、活核、无退款、实际剩柱/总柱等，取真实 engine facts）。索引指本次真实 Observation；附加类型 exam.evidence.live-hit / cast-cancel / shell / exposed / real-body-hit / exposed-hit / part-life / projectile-intercept / return-core-hit 是拟议事实子类，不能由 UI 补写。Q8 截来弹与实际核为不同 targetUID、同根相位因果，返核必须派生真触后才可 stamp。 |
+| consumptions[] | 真实核销 attemptID/rootEventID/origin=native，energyRefund/mintedRoots/permanentMultiplierAdded/rewardAdded=0，本场同根至多一次；必须可联原生 Observation。脚本同时在浏览器外层逐字读真保存。 |
+| frames[] | frameID、logicStartTick（该呈现帧首个实际逻辑刻）、tick（末刻）、motionReduced、opening（seal/cueId/alpha/scale/capturesPointer=false/blocksInput=false 或空）、visiblePinCount，pin（context/outlineContext/labelContext 同组；phase/cueId/style/icon/label、arcMotion、segments），result（context,result），drawUsed/avExtra 含四个真实画图分类。实印 [0,120)，普通曲线 C5 0/18/96/120 smoothstep；减动固定全形、分格3/2/1，不靠红绿；accepted 在证后36刻内，缺证静默撤，安全与部分不冒充完整。 |
+| intents[] | kind=examRespond、origin=player/auto、context、tick、accepted、paused/hidden/repeated；输入本身不产生效果，实际接触另取 witness。一次真实点击或KeyT至多一条 player 命令；托管可走同规则，不能向其插等候帧。 |
+| audio[] | **实际派发**的 C5 cue context/frameID/tick（该帧 logicStartTick…tick 内真实派发刻，不把 rAF 当逻辑刻）/method=playInk/name/stage/intervalSeconds/notes/audioSec/muted/paused/hidden/effects/trustedGesture/dedupedAgainstSameRootLegacy；同对象同阶段至多一次，每帧且每逻辑刻≤1，全局12 tick、同 name≥0.12s，不补播，开场静音，effects=0/未手势/暂停/隐藏/静音零派发，开窗>实证>预告优先（竞争候选排序在引擎另验）。C5 与同根旧声择一；其他普通战场独立声轨不是 C5 提示。派发计数不证明 DAC 出声、实际响度或人耳可辨。 |
+| lifecycle[] | 实际暂停/隐藏/失焦 kind、startTick=endTick、fromFrameID/toFrameID；窗口及实际命中不被 UI 迟帧修改，暂停时不补 cue。需要物理设备隐藏/前台回归补测；此 QA 真实跑暂停路径，不能拿单次 frozen 状态冒充真实移动系统事件。 |
+
+### 5.3｜当前范围与拒假
+
+strict 现追加 8 题、Q4/Q8 late+mute、auto 真后件的必需覆盖；missing AV cases 或 trace 失败，不降级原来的钱包/预算/托付门禁。self-test 只用人工小型证据检验**校验器本身**：固定 C3/C4/C5 外键读取；Q4 真身后件、Q8 合法窗截珠后第149刻真实触核（过窗）、12刻音效间距为3个正对照；残影、close 当刻、错根、Q8 截珠未触核、Q1 同敌三段、假 trace authority、同帧同刻双响、11刻过密、静音误派为9个反证。任何此处“绿”不等于已经实现战斗；真正 8 题生产全链路必须在 Wave 2/3 合拢后跑实际夹具。用户体验不凭听声或渲染标记宣称真人可辨，仍执行 U6 盲测/静音灰度实机观察。
+
+**Round 1.6 实际工具复跑（非正式新战斗）**：Playwright 1.58.2、隔离 Chromium 147.0.7727.0；self-test 4/4，固定 8 问/48 关外键均核，每组 3 正9负共 12 正36负，另保留每组缺失和重复 selector 两个反例（共8）。证据 /tmp/v15-wave3-qa-iJYg4R/report.json。workbench 4/4、12张独立原型图、0错误（/tmp/v15-wave3-qa-qC7sRd/report.json）；缺实际 V22 manifest 的 strict 按预期 exit 1（/tmp/v15-wave3-qa-3GZVn7/report.json）。node --check 与 git diff --check 通过。此处未宣称候选 V15 新引擎已有8题真实实战、AudioContext实际听感或所有静音/失焦路径的生产通过。

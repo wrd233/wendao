@@ -149,3 +149,74 @@
 复核办法：固定提交 `git show <SHA>:<路径> | nl -ba`，勿套用漂移行号。按实读 `package.json` 里的命令、`git ls-tree <SHA> src` 和 `git ls-tree -r --name-only <SHA> docs/design` 对比；查符号用 `git grep -n -w <符号> <SHA> -- src`。资源与节点请以 U1/U3 的机器表对原表键做集合相等与分类计数，不能只数行；所有“待”项在实测之前保持未验。
 
 **基座复跑（不是集成验收）**：本轮统验负责人在同一 src 树、Node 24.24.0 下完成 npm ci、typecheck；四个相关测试文件实跑 **49过/6败**。其中 `src/engine/progressionEconomy/settlement.test.ts:42-87` 的5个已知实账用例，另有 `src/engine/domainBudget.test.ts:250` 的主线连闯样本触发 TestTimeoutError（5,000ms 时限，观测墙钟16,746ms），不能解释成已证明业务断言错误。U4 基线 Rollup 内存构建已检出 world-data ↔ world-rules 循环告警；不能宣称基线或新机制全绿。最终退出码与复跑原因以本目录总索引为准。
+
+## 七、Round 1.6 准终稿｜五分钟替换卡（2026-12-30 17:44 UTC+8 核对）
+
+实际 `git ls-remote origin refs/heads/v15/codex-economy refs/heads/v15/codex-combat refs/heads/v15/dot-combat-design refs/heads/v15/integration`，再按确切 SHA fetch：
+
+| 代号 | 最新远端提交 | src 树（非全仓树） |
+|---|---|---|
+| B 冻结基座 | `51d7993656ea3dc5174e6cc88e0febb79cbb471f` | `93fc5a7866a4a99546632b511add0e28b537b74e` |
+| E 经济 M1 | `b99d0f02ebe0c79c059f7b55f1f1cdd5fd08b981` | `4196413f956625e7116d6e0bb42a6d5fa8abc1b2` |
+| C 战斗 M1 | `3d9be4c6a19b9728c7ec8645d36047fc5a55df6d` | `390eac8d637095a47ce02bc8c242346af21d040d` |
+| D Dot1 视听设计 | `75d20056dd02ad269729336f8475342de2c3379c` | `93fc5a7866a4a99546632b511add0e28b537b74e` |
+
+E/C 同 Round1.5 SHA；远端未返回 integration ref，不证明其他本地工作状态。两点树差13＋9文件、路径交集0、两份 diff --check 退出0。D仅设计资料/研究脚本。**没有运行 E/C 候选，没有整合实测**；浅克隆限制见 U15。以下从核对时点的真实源给五张可粘贴卡，集成者先比对实际整合 SHA，接口变化重验；任何目标尚未实现，保留准确待验状态不放宽铁律。
+
+### 卡 A｜AGENTS.md §3.1、§3.2（约60秒）
+
+> 凡间600，深渊601起；601–800是设计采样段，实际范围由仙阶与前沿限制。五域3钱包＋一钉、五常开两授事托管、43原权限/6主动邀约是硬目标。基座首页实际由 App → ImmortalMountainMap 挂载，共用 DomainTopHud；旧 HubMountain 不是现行首页。
+>
+> M1 战斗已提供方案 I signed BudgetClaim、四族合池、域上限平滑、独立生存轴和实物域内主兵；来源去重、局内有限票、15裸卡、30联动、48题、Observation、零价试演仍须实证。120Hz 纯数值核无 UI 依赖；存于 engine 的 Canvas 绘制代码非数值核。M1 经济有外门/分身余数、独立玩法付过账、无收益及误购保护候选；七道自然学习在 daoMasteryEngine。投资暂经双快照，Wave 2 必须接唯一正式四参报价。
+>
+> V22 为唯一合法目标，同键、非22拒绝、不保旧迁移及保底；E 当前仍21。真器、云入档与商册须统一22；云合法新卷恢复原子性须保。未过门禁，不能写“已硬切”。
+
+B `src/App.tsx:825-830`、`src/App.tsx:1141-1148`、`src/components/shell/DomainTopHud.tsx:80-110`、`src/engine/towerFusion.ts:196-201`、`src/engine/combat/InkRenderer.ts:10-12`；C `src/engine/combatBudget/pricing.ts:5-55`、`src/engine/domainBudget.ts:29-37`；E `src/engine/saveEngine.ts:47`、`src/engine/saveEngine.ts:267`、`src/engine/offlineEngine.ts:133-147`、`src/engine/progressionEconomy/investment.ts:20-32`、`src/engine/daoMasteryEngine.ts:46-80`。
+
+### 卡 B｜契约 §1.2 与 §2（约60秒）
+
+保留原方案 I 公式及不变量；C `src/data/combatBudget/rules.ts:2-9` 实有 .6、.20/.32/.48、.12、.8/2.6/1.1/1.5；`src/data/grandTowerContract.ts:102-114` 两窗连续移交；C `src/engine/combatBudget/pricing.ts:5-55` 实际接口：
+
+```ts
+export type PermanentFamily = 'equipment' | 'cultivation' | 'world' | 'guardian'
+export type BudgetClaim = Readonly<{eventID:string; axis:'p'|'w'|PermanentFamily|'c'|'e'; value:number; active?:boolean}>
+// compileClaims(claims: readonly BudgetClaim[])
+// domainBudget(domain: number, claims: readonly BudgetClaim[], k = 1)
+```
+
+> compileClaims 拒重复源；未激活 c 不入账；生存独立。实投入多效同源净差须由装配保证，固定轴标签非逐笔事件。输入非法轴（含负值）、聚合非有限、重复、拆名与等额拆族均实测；C 装配证据 `src/engine/domainBudget.ts:245-259`。新前沿不泄漏回追。
+>
+> quoteCombatInvestment 保留四参及9个点字段。失败联合精确写 `{available:false;reason:string}`，拒因顺序 INVALID_FLOOR（非法参数）→UNSUPPORTED_MODE（空或非法方案）→AUTO_ONLY（合法但非托管）→GRAND_ONLY；成功附注另列 NO_MAIN、DOMAIN、EXCESS、RESONANCE、OLD_STAGE、KING_AWE、BARRIER、压制类别、PREPARED_DOSE、DOMAIN_CHANGE；去除 MIGRATION。原始比例 after/before−1，0.0174只显示1.74%，负值保留、未知不是0。价格、破境等待和确认扣款属经济；Wave 2 接正式报价。冷导入、冷选中与热选中 P50/P95 分开报告。
+
+C `src/engine/combatBudget/quote.ts:11-58`、E `src/engine/progressionEconomy/investment.ts:20-32` 及 :71、B `src/components/relic/InvestmentReading.tsx:11-13`。不把合法 floor 参数等同同档可入关。
+
+### 卡 C｜契约 §§3–4.1（约55秒）
+
+C 生产 towerInk 未见 rootEventID/Observation/practiceArena 实装；完整27字段、四模式、尝试隔离与票据不变量原样保留，增只读视听契约：
+
+> C5 按 examId→windowId 联 C3/C4，120Hz 相位唯一；遭遇0–119刻无声开场印，首威胁≥120刻，各次威胁以前摇0为锚独立闭开窗（72–144刻）。按权威后件对应尝试/相位/施法/根/部件，不按点击或音画推断命中；Q4真身反断、Q6真实拆柱、Q8在途非触核。托管亲控同判据，试演零扣零奖零写。共享绘图112剑/40效/32字/96粒，C5每帧最多增0/2/1/0，危险优先，窄粒≤32、减动0；线型/动词/形状区分，响应钉≥48×48 CSS px、键盘同命令、使用当帧 view 投影。
+>
+> 现有 inkSynth.playInk(name,interval秒,notes) 单入口，非8新增方法。逻辑刻只读状态，每刻及每呈现帧≤1声，开窗＞实证命中＞预告；同名≥0.12s、全局≥12刻，丢弃不排队。暂停/静音/后台/无可信手势无声，恢复不补播。音画不改根票、随机或结算。
+
+D `docs/design/v15-combat/C5_AUDIOVISUAL_LEXICON.md:5-30`；:32–49 报144干声PCM、干峰0.0359010、首尾零，仅为 Dot1 设计证据，不是本轮复测或产品实装。B `src/components/towerInk/InkDuel.tsx:131-132`、`src/components/towerInk/score.ts:64-85`、`src/components/towerInk/clock.ts:39-53`、`src/components/towerInk/view.ts:11-27`、`src/components/towerInk/paint.ts:140`、`src/audio/inkSynth.ts:71-83`、`src/audio/inkSynth.ts:211-212`。
+
+### 卡 D｜契约 §§5–6 和宪章（约45秒）
+
+不改9铁律，增加目标与 M1 状态：
+> E M1 有付过账/余数/零收益保护候选，仍未实现新V22、初缘A两席、七道乙三通道及器魄平滑。P50≈22、产品目标P99=51、最低验收≤60、D30广度降幅≤0.20；七道T1–7=120/400/1200/3000/7500/18000/40000；主动480/日、3360库容、1440初值、36XP/有效分钟、1260日限；被动15/h、3XP/真实趟（同24h≤120、三席不叠时钟），首3200其后20%，首证16240上限、跨世不重发。99→100平滑不得用3.5倍通胀填谷。3钱包加一钉不消物权、五常开二熟务、43权限不回锁、6邀约间隔≥15活跃分钟/60分钟≤3；回归只读真验、本人确认。5/15/45分钟硬预算3/4/6入口和10/18/34输入，旧首领仅90%原给付显式授权批扫，无新价格特权、无新免道具跳旧关。全部须实际整合验收。
+
+E 源仍旧阈值90,000 `src/data/playerLoopContract.ts:76-85`，旧事件表 `src/engine/daoMasteryEngine.ts:46-75`，旧愿单 `src/engine/starGuardians/engine.ts:275-319`，旧器魄坡 `src/data/grandTower.ts:290-293`。宪章末只加“实施状态以整合 SHA 和验收卡为准；冻结决定不因进度改变”。
+
+### 卡 E｜所有权 §§3–4、历史横幅与验收（约55秒）
+
+替换错切为按符号“票务经济与阈值归Codex1，战斗时长/管数及机制归Codex2；交叉由Antigravity串行。B playerLoopContract.ts:167–170票务、171–174战斗字段，不按漂移行号”。daoMasteryEngine 未在早期显式白名单，先总控登记或串行，非新增权限。E `src/cloud/envelope.ts:84-88` 拒非21、`src/engine/saveEngine.ts:316` 真器版本门、`src/engine/marketDao/archive.ts:100-105` 商册归属三处都需合法22正例；云校验修订只由总控批准，保 `src/cloud/recovery.ts:6-27` 原子恢复。E `src/types/game.ts:600`、`src/types/game.ts:810` 旧字段尚在；C战斗已弃迁移保底读者，最终清除临时类型。根README已有归档标，加第四份活文档链接；历史深链按第五节。
+
+| 集成实际证据卡 | 状态 |
+|---|---|
+| 合拢完整SHA/srcTree/双祖先/Node24、相对日志 | 待填，浅 clone 补祖先。 |
+| 22与非22拒绝、真器/云回滚/商册、6份物理夹具与strict双端 | 待填，现六 JSON 非存档。 |
+| 4类5实账、新收据7例/满阶误购、5秒超时、全量测试构建警告 | 待填；B49/55、5业务断言+1超时，基座构建有循环/大块。 |
+| 608点评价、冷热报价、15人/30联动/48关、Q4真扣血/Q5双禁、四模式零污染、视听 | 待填；D设计干声非正式接入。 |
+| 万种分位、XP三通道、D1/8h/D30平滑及留款、双端入口预算 | 待填。 |
+
+五卡约275秒文字编辑，不代表五分钟完成验证；最终代码不同先重核再写，未满足的条件不能删掉。
