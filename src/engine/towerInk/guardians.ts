@@ -455,8 +455,7 @@ function castGuardianUltimate(s: ArenaState, g: ArenaGuardian, foes: ArenaEnemy[
         power: g.engraveLevel >= 60 ? 1.4 : 1,
         swallowedShots: 0,
       });
-      gainCharge(s, 14);
-      for (const m of s.guardians ?? []) if (m.alive && m.id !== g.id) m.energy = Math_min(100, m.energy + 18);
+      // 星尘棋局本身不再给其他大招供能。
       break;
     }
     case 'hong_lian': {
@@ -509,13 +508,9 @@ function castGuardianUltimate(s: ArenaState, g: ArenaGuardian, foes: ArenaEnemy[
     }
   }
 
-  // 队友放大招联动：凤九歌 9 窍回怒 + 星宿仙尊 20 级仙蛊补落 3 星柱
+  // 队友大招的派生联动只产出效果，不能回灌主角或全队怒气。
   for (const ally of s.guardians ?? []) {
     if (!ally.alive || ally.id === g.id) continue;
-    if (ally.id === 'feng_jiuge' && ally.apertureCount >= 9) {
-      gainCharge(s, 10);
-      for (const m of s.guardians ?? []) if (m.alive) m.energy = Math_min(100, m.energy + 15);
-    }
     if (ally.id === 'xing_su' && ally.guLevel >= 20 && target && target.hp > 0) {
       cue(s, '束', ally, target, 0.65, 36);
       strikeFromGuardian(s, ally, target, '星柱齐鸣', 1.35, 0.5);
@@ -595,8 +590,7 @@ export function triggerStarShift(s: ArenaState) {
       g.y = pos.y;
     }
     g.energy = Math_min(100, g.energy + 35);
-    if (g.energy >= 100 && foes.length) castGuardianUltimate(s, g, foes);
-    if (g.id === 'xing_su' && g.apertureCount >= 9 && foes.length) {
+    if (foes.length && (g.energy >= 100 || (g.id === 'xing_su' && g.apertureCount >= 9))) {
       castGuardianUltimate(s, g, foes);
     }
   }

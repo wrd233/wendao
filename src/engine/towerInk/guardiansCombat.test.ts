@@ -4,7 +4,7 @@ import { createInitialState } from '../saveEngine';
 import { makeHordeSetup } from '../towerFusion';
 import { buildStarBattleSquad, grantGuardianCopy, readStarGuardians } from '../starGuardians/engine';
 import { createArena, queueInput, runInkDuel, stepArena, type ArenaInput } from './index';
-import { stepGuardiansAndField, steerAroundPillars } from './guardians';
+import { stepGuardiansAndField, steerAroundPillars, triggerStarShift } from './guardians';
 import { stepEcologyEnemies } from './ecology';
 import { distance } from './geometry';
 import type { GameState } from '../../types/game';
@@ -267,6 +267,23 @@ describe('宽阔战场、元气骑士手感与护道人实机 AI 确定性模拟
     expect(s2.starShiftReady).toBeGreaterThan(s2.tick);
     expect(s2.guardians!.every((g) => g.energy >= 35)).toBe(true);
     expect(s2.guardianBanners?.some((b) => b.move.includes('斗转星移'))).toBe(true);
+  });
+
+  it('满怒星移只释放一次棋局，星宿和凤九歌不会借队友大招回灌能量', () => {
+    const state = equippedState(['xing_su', 'feng_jiuge'], { starTier: 6 });
+    const s = createArena(makeHordeSetup(state, { form: 'sword', auto: false, stance: 'A' }, 10));
+    expect(s.setup.starSquad?.starShiftUnlocked).toBe(true);
+    s.tick = Math.max(1, s.enemies[0].spawnTick);
+    const [xing, feng] = s.guardians!;
+    expect(xing.id).toBe('xing_su');
+    expect(xing.apertureCount).toBe(9);
+    expect(feng.apertureCount).toBe(9);
+    xing.energy = 100;
+    feng.energy = 0;
+    const charge = s.player.charge;
+    triggerStarShift(s);
+    expect(s.zones?.filter(z => z.kind === 'star_chess')).toHaveLength(1);
+    expect([xing.energy, feng.energy, s.player.charge]).toEqual([0, 35, charge]);
   });
 
   it('15 位护道人全员上阵推演 5 秒均无异常且释放各自专属技能', () => {

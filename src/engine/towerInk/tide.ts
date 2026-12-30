@@ -137,7 +137,7 @@ export function waveCleared(s: ArenaState) {
 const streakWindow = 204
 /** Only the one transition from a living enemy to zero calls this. A bead is
  * an in-battle resource: neither this file nor the result ever pays currency. */
-export function fallen(s: ArenaState, foe: ArenaEnemy) {
+export function fallen(s: ArenaState, foe: ArenaEnemy, derived = false) {
   const f = s.flow
   if (f.waves === 1 && !s.setup.grandStage) return
   f.kills++
@@ -148,7 +148,7 @@ export function fallen(s: ArenaState, foe: ArenaEnemy) {
   const angle = foe.id * 2.39996322973
   const spread = .42 + .08 * (foe.id % 4)
   f.beads.push({
-    ...point(foe), id: foe.id, [K_origin]: point(foe), [K_start]: s.tick, end: s.tick + 39 + foe.id % 8,
+    ...point(foe), id: foe.id, derived, [K_origin]: point(foe), [K_start]: s.tick, end: s.tick + 39 + foe.id % 8,
     arcX: spread * Math_cos(angle), arcY: spread * Math_sin(angle), gold,
   })
 }
@@ -161,11 +161,12 @@ export function gather(s: ArenaState, sweep: boolean) {
   if (s.tick - f.lastKill > streakWindow) f.streak = 0
   if (!beads[K_length]) return
   let keep = 0, gain = 0, gold = false
+  const picked = f.picked
   for (const b of beads) {
     if (b.end <= s.tick || sweep) {
       f.picked++
       f.earned += b.gold ? 2 : 1
-      gain += b.gold ? 3 : 1
+      if (!b.derived) gain += b.gold ? 3 : 1
       gold ||= b.gold
       continue
     }
@@ -183,7 +184,7 @@ export function gather(s: ArenaState, sweep: boolean) {
     beads[keep++] = b
   }
   beads[K_length] = keep
-  if (!gain) return
+  if (picked === f.picked) return
   p[K_charge12] = Math_min(1200, p[K_charge12] + gain * 12 * (1 + s.chainMomentum.chargeGainBonus))
   p[K_charge] = p[K_charge12] / 12
   // Four floors can fill the seal. Long strings reach the floor cap earlier.

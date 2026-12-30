@@ -261,8 +261,16 @@ describe('微观关谱', () => {
       }
       const result = stages[floor - 1]
       expect(result.tick).toBeGreaterThan(result.before)
-      expect(result.status).toBe(floor < 15 ? 'win' : 'lose')
-      if (floor === 15) expect(runInkDuel(makeHordeSetup({ ...s, minorSubStage: 1 }, plan, floor)).won).toBe(true)
+      expect(result.status).toBe('win')
+      if (floor === 15) {
+        // With derived kills no longer feeding rage, this full-meridian chain
+        // survives the wall. Keep a real under-trained loss and the mid-stage win.
+        const early = runInkDuel(makeHordeSetup({ ...s, unlockedMeridians: ['dantian'] }, plan, floor))
+        expect(early.reason).toBe('slain')
+        const rematch = runInkDuel(makeHordeSetup({ ...s, minorSubStage: 1 }, plan, floor))
+        expect(rematch.won).toBe(true)
+        expect(rematch.ticks).toBeLessThan(result.tick - result.before)
+      }
     })
   })
 })

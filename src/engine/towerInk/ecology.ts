@@ -332,12 +332,12 @@ function summonScaleGuard(s: ArenaState, boss: King) {
 }
 
 /** 敌人死亡瞬间的生态触发（赤炎爆蛊蛛临死引爆、莲灯巫祝倒地回怒） */
-export function onEcologyEnemyDefeated(s: ArenaState, foe: ArenaEnemy) {
+export function onEcologyEnemyDefeated(s: ArenaState, foe: ArenaEnemy, native = true) {
   if (!s.setup.ecologyV2) return;
   if (s.setup.grandStage?.isDomainBoss && 'scaleGuard' in foe) {
     const boss: King = s.enemies[0]
     if (boss.hp) {
-      gainCharge(s, 9)
+      if (native) gainCharge(s, 9)
       if (boss.scalesUntil && boss.scalesUntil > s.tick) boss.scalesUntil = Math_max(s.tick + 1, boss.scalesUntil - 150)
       impact(s, boss, '鳞甲反噬', 0, 2, { absolute: boss.maxHp * .005, derived: true, trueDamage: true })
     }
@@ -350,10 +350,10 @@ export function onEcologyEnemyDefeated(s: ArenaState, foe: ArenaEnemy) {
   }
   if (foe.archetype === 'bomber_spider') {
     detonateBomber(s, foe);
-  } else if (foe.archetype === 'shaman_lantern') {
+  } else if (native && foe.archetype === 'shaman_lantern') {
     gainCharge(s, 14);
     record(s, '断奶', '斩杀莲灯巫祝 · 断绝敌方续命 (+14怒)', {}, foe);
-  } else if (foe.archetype === 'brood_mother') {
+  } else if (native && foe.archetype === 'brood_mother') {
     gainCharge(s, 16);
     record(s, '破巢', '拆毁噬灵母巢 · 虫潮溃散 (+16怒)', {}, foe);
   }
