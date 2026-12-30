@@ -30,3 +30,16 @@
 
 - Node 24.24.0，npm ci 和 npm run typecheck 已通过。四个相关文件 55 个 Vitest：**49 过、5 个实账断言失败、1 个 5 秒超时**。`src/engine/progressionEconomy/settlement.test.ts:42-87` 与 `src/engine/progressionEconomy/settlement.test.ts:91-150` 覆盖外门切片两例、五星青瓶、零收益淬体及跨世重领；`src/engine/domainBudget.test.ts:250` 超时观测16,746ms，不能当成单调性业务反例。
 - Rollup 基座已复现 world-data ↔ world-rules 循环；生产 `npm run build` 退出码 0（Vite 2m28s），仍有现存循环及 >500 kB 块告警（world-rules 773.43 kB）；不把文档验收冒充游戏全绿。
+
+## Round 1.5 · 施工加速包（Wave 1 已提交，仍非集成验收）
+
+| 接力 | 实际交付及证据 |
+|---|---|
+| U1.5-1 可玩的水墨双端原型 | [离线工作台](v15-ui-workbench.html)；[桌面图](u15-workbench-desktop.png)／[手机图](u15-workbench-phone.png)／[复跑证据](u15-workbench-evidence.json)：双端原型212操作、594断言；所用合成数据与时间演练不代表真实游戏状态。 |
+| U1.5-2 双端自动验收 | [运行脚本](wave3-playwright-qa.mjs)／[验收命令、清单和日志路径](U15_PLAYWRIGHT_CHECKLIST.md)。新云盘真实生产**基座**8/8，原型 workbench 4/4、自测4/4；strict 缺实制 V22 合成存档时按预期拒绝，未通过整合玩法门禁。 |
+| U1.5-3 文案词典 | [去黑话与替换依据](U15_COPYBOOK_AND_JARGON_AUDIT.md)／[逐项机器表](u15-copy-table.json)。不把合法战斗名词误作内部术语，正式替换由 Wave 3 执行。 |
+| U1.5-4 响应式及可读性 | [CSS/WCAG 审计与修法](U15_CSS_A11Y_RESPONSIVE_AUDIT.md)／[逐引用证据](u15-css-audit.json)。静态扫描和隔离测试夹具证明问题或候选色、布局；不声称真实产品已修、全站 WCAG 通过。 |
+| U1.5-5 V22 合成档与合拢前检查 | [六份测试档构造配方](v22-fixtures/)（不是可直接读入的存档）／[源接口与交接审计](U15_CODEX_SYNC_AUDIT.md)。远端经济 `b99d0f02ebe0c79c059f7b55f1f1cdd5fd08b981`、战斗 `3d9be4c6a19b9728c7ec8645d36047fc5a55df6d`：13+9文件，零路径交叉、已查共享列，云入档及V22仍待收；浅拉取不能证明祖先关系，未来 tip 变更再审。 |
+| U1.5-6 首30分钟压力路线 | [逐分钟心智与点击压力审计](U15_FIRST_30MIN_PACING_STRESS.md)，关注邀约碰撞、抽取与首败，以实际操作路线约束5/15/45分钟上限。是可证伪推演，非30分钟真人盲测结果。 |
+
+阅读顺序：先验 U1.5-1 在双屏怎样走，再查 U1.5-3/4 修法、U1.5-6 首30分钟阻断；合拢人用 U1.5-5 的实际候选与独立配方生成合法 V22，再用 U1.5-2 strict 执行回归。原型、静态证据、基座真实浏览器、未来集成验收四者须单列，不因任何一项绿灯宣称 V15 整体已绿。

@@ -1,0 +1,191 @@
+{
+  "schema": "v15.fixture.recipe.v1",
+  "baseSourceSHA": "51d7993656ea3dc5174e6cc88e0febb79cbb471f",
+  "targetSaveSchema": 22,
+  "notSerializedSave": true,
+  "seed": 13,
+  "clockMs": 1767571200000,
+  "timezone": "UTC",
+  "phase": "Wave2+3 construction specification, not generated/passing save",
+  "isolation": {
+    "newContext": true,
+    "liveUserData": false,
+    "saveKey": "wendao_changsheng_save_v1",
+    "beforeInjection": "Require current SCHEMA_VERSION===22, serializeSave constructed state, parseSave succeeds on the identical bytes+clock; fixtureId/savePath/generatedSHA and sourceSHA in separate external manifest. On any failure stop; do not change schemaVersion by hand."
+  },
+  "fixtureId": "f165-investment",
+  "purpose": "Historical true matched quote (R3 sword-break-limit, F164 passes → F165/4-15); task title 元婴 is a mismatch",
+  "checkpoint": {
+    "realmIndex": 3,
+    "bestTowerWave": 164,
+    "towerPeakWave": 164,
+    "minorSubStage": 3,
+    "realmSubStage": 2,
+    "daoTiers": {
+      "gear_soul": 3
+    }
+  },
+  "setup": [
+    {
+      "id": "fresh",
+      "kind": "engine",
+      "source": "src/engine/saveEngine.ts:354-360",
+      "call": "createGrandInitialState",
+      "args": [
+        "$clockMs"
+      ],
+      "expect": "Factory emitted current integrated SCHEMA_VERSION===22, without manual version patch; else stop NOT_READY."
+    },
+    {
+      "id": "bounded-state",
+      "kind": "fixture",
+      "source": "src/engine/combatBudget/quote.test.ts:13-21",
+      "call": "fixtureOnlyPatch",
+      "args": [
+        {
+          "realmIndex": 3,
+          "domainSegment": 0,
+          "minorSubStage": 3,
+          "realmSubStage": 2,
+          "bestTowerWave": 164,
+          "towerPeakWave": 164,
+          "daoTiers": {
+            "gear_soul": 3
+          },
+          "spiritStones": 265873
+        }
+      ],
+      "expect": "Synthetic checkpoint only. Must satisfy actual validators; no live save injection."
+    },
+    {
+      "id": "read-original",
+      "kind": "engine",
+      "source": "src/engine/combatBudget/quote.test.ts:13-21",
+      "call": "readLifetime",
+      "args": [
+        "$state"
+      ],
+      "expect": "physical equipped weapon found by slots.weapon"
+    },
+    {
+      "id": "checkpoint-materialization",
+      "kind": "engine",
+      "source": "src/engine/combatBudget/quote.test.ts:19-21",
+      "call": "projectLifetime",
+      "args": [
+        "$state",
+        {
+          "book": "$book",
+          "changeExactlyEquippedWeapon": {
+            "stars": 3,
+            "enhance": 60
+          }
+        }
+      ],
+      "expect": "merge projection; avoid second item or inventory inflation; test fixture not earning"
+    },
+    {
+      "id": "roundtrip",
+      "kind": "engine",
+      "source": "src/engine/saveEngine.ts:365-381",
+      "call": "parseSave(serializeSave(s,now),now)",
+      "args": [
+        "$state",
+        "$clockMs"
+      ],
+      "expect": "nonnull; reserialized semantic fields equal; compare same now. Non-22 schema edits/reloads must refuse."
+    }
+  ],
+  "actions": [
+    {
+      "id": "choice",
+      "kind": "engine",
+      "source": "src/engine/progressionEconomy/investment.ts:32-74",
+      "call": "readInvestment",
+      "args": [
+        "$state",
+        165
+      ],
+      "expect": "available targets reflect actual caps/growth and reserve, not guessed balance"
+    },
+    {
+      "id": "apply",
+      "kind": "engine",
+      "source": "src/engine/combatBudget/quote.test.ts:25-46",
+      "call": "applyGrowth",
+      "args": [
+        "$state",
+        {
+          "kind": "train-to",
+          "objectId": "$equippedId",
+          "axis": "enhance",
+          "to": 70,
+          "goal": "own",
+          "credits": "preserve"
+        }
+      ],
+      "expect": "ok; next state only returned patch and actual receipt costs; pre/post quote inputs distinct"
+    },
+    {
+      "id": "quote",
+      "kind": "engine",
+      "source": "src/engine/combatBudget/quote.ts:30-58",
+      "call": "quoteCombatInvestment",
+      "args": [
+        "$before",
+        "$after",
+        {
+          "form": "sword",
+          "stance": "A",
+          "auto": true,
+          "ecology": true
+        },
+        165
+      ],
+      "expect": "success or explicit reason. After mainLevel70, fullCredit/ excess from actual domain; compare makeHordeSetup. No win promise; reverse delta sign; 0.0174 displayed1.74% once"
+    },
+    {
+      "id": "practice",
+      "kind": "pending-interface",
+      "source": "src/engine/towerInk/index.ts:258-263",
+      "call": "Future adapter documented in U3 (stop if absent)",
+      "args": [
+        "$sameEnemy",
+        "$sameInputSeed"
+      ],
+      "expect": "practice vs formal: no persistence/payment/reward/XP. Do not call formal settlement for practice"
+    }
+  ],
+  "reject": [
+    {
+      "case": "cost from successful receipt minus1 stone",
+      "expect": "growth rejects; original stays same"
+    },
+    {
+      "case": "cancel preview",
+      "expect": "byte equality fixed clock"
+    },
+    {
+      "case": "cap without gear_soul3",
+      "expect": "real limit must reject if 70 not allowed"
+    },
+    {
+      "case": "R5@F164 claimed reachable",
+      "expect": "The normal R4 second-domain breakthrough requires F250 (src/data/grandTower.ts:114-146,318-323; src/data/realms.ts:90-103; src/engine/tribulationEngine.ts:50,69-72). Thus R5@F164 is not a reachable first-life checkpoint; optional artificially constructed parser robustness test is not the canonical player fixture."
+    }
+  ],
+  "variants": [
+    {
+      "id": "Lv78-contrast",
+      "note": "derive real 78 offer via readInvestment and focus; don't change canonical +70 result"
+    },
+    {
+      "id": "R5-progression-derived",
+      "note": "independent fresh advanced fixture reach F250 then R5 by actual gate; use its own level and next enemy. Not a replacement for F165."
+    },
+    {
+      "id": "cave/alchemy-authorized-ui",
+      "note": "derive through actual disclosure + valid prior evidence & recipe availability in U2; can be F165 derived only if production predicates pass, otherwise build separate gated R5+ variant; no forced unlocks"
+    }
+  ]
+}

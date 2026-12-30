@@ -1,0 +1,2783 @@
+{
+  "baseline": "51d7993656ea3dc5174e6cc88e0febb79cbb471f",
+  "readAt": "2ea90040f582d678c20778ad3f74ac8bfaed866d",
+  "scope": "静态源码文本审计；不是全产品渲染实测。仅改显示，内部枚举、sourceLine 证据和专用导出类型不做替换。",
+  "counts": {
+    "rows": 169,
+    "files": 53
+  },
+  "rows": [
+    {
+      "path": "src/components/bridge28.ts",
+      "line": 29,
+      "sourceLine": "protect:'保护',unprotect:'解除保护',release:'释放原件',refine:'炼化此雷',defer:'暂缓',decline:'舍弃此雷',",
+      "category": "trust-or-pacing",
+      "priority": "P2",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "释放原件",
+          "to": "取回此物"
+        }
+      ],
+      "note": "只在合法释放确为取回时使用，原归属与确认样式不改。 若实际行为是放弃/炼化，则准确名称应依据对应 operation，不能一概称取回。",
+      "surface": "src/components/BridgeView.tsx:68-79"
+    },
+    {
+      "path": "src/components/bridge28.ts",
+      "line": 36,
+      "sourceLine": "return ({'stale-revision':'情况有变，请重新查看。','write-not-committed':'未能保存，未执行。','battle-active':'请先结束战斗。','manual-input-required':'需亲自出手取胜。','gate-locked':'尚未打到这一层。','entitlement-exhausted':'这份首奖已经拿过。','scene-locked':'此处尚未开放。','in-custody':'此物正在封存。','patrol-still-working':'巡守进度不足。','no-witnessed-frontier-loss':'当前层尚无败绩。',stale:'情况有变，请重新查看。',busy:'正在处理上一件事，稍后再试。','save-failed':'未能保存，请查看存档后重试。',",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "此物正在封存。",
+          "to": "此物收藏中，暂不可用。"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/BridgeView.tsx:68-79"
+    },
+    {
+      "path": "src/components/bridgeTerms28.ts",
+      "line": 39,
+      "sourceLine": "if(op==='seal-or-swap'&&r.kind==='protect')return f.custodyMode==='seal'?'封存这件':f.custodyMode==='return-named-and-swap'?'取回旧件并换存':f.custodyMode==='pledge-two-original-parcel'?'预留第 2 个封存位':undefined;",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "第 2 个封存位",
+          "to": "第 2 个收藏位"
+        },
+        {
+          "from": "封存这件",
+          "to": "收起此物（暂不能用）"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/BridgeView.tsx:66-78"
+    },
+    {
+      "path": "src/components/bridgeTerms28.ts",
+      "line": 52,
+      "sourceLine": "'protect/unprotect/arm-retirement':'允许分解','protect/undo/cancel-pledge':'撤销预留','protect/undo/return-from-custody':'取回封存件',",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "取回封存件",
+          "to": "取回所藏之物"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/BridgeView.tsx:66-78"
+    },
+    {
+      "path": "src/components/bridgeTerms28.ts",
+      "line": 66,
+      "sourceLine": "if(a.operation==='seal-or-swap')return f.custodyMode==='pledge-two-original-parcel'?'双件战果入账时才封存':'封存后暂不可用';",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "双件战果入账时才封存",
+          "to": "两件战果到手时才收藏"
+        },
+        {
+          "from": "封存后暂不可用",
+          "to": "收藏后暂不可用"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/BridgeView.tsx:66-78"
+    },
+    {
+      "path": "src/components/bridgeTerms28.ts",
+      "line": 101,
+      "sourceLine": "return [f.name||name, f.sealed?'封存中':f.locked?'已锁定':'', f.stars?f.stars+' 星':'', f.enhance?'强化 +'+f.enhance:''].filter(Boolean).join(' · ');",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "封存中",
+          "to": "收藏中"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/BridgeView.tsx:66-78"
+    },
+    {
+      "path": "src/components/hub/HubMountain.tsx",
+      "line": 623,
+      "sourceLine": "aria-label={`镇世碑世界 BOSS，讨伐令 ${routineSummary.worldBossTickets}/${routineSummary.worldBossTicketCap}`}",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/hub/HubMountain.tsx",
+      "line": 635,
+      "sourceLine": "aria-label={`每日四拍，已完成 ${routineSummary.doneCount}/${routineSummary.unlockedCount}`}",
+      "category": "trust-or-pacing",
+      "priority": "P0",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "每日四拍，已完成 ${routineSummary.doneCount}/${routineSummary.unlockedCount}",
+          "to": "今日可选去处"
+        }
+      ],
+      "note": "连同 U2 首页催办入口收起；此替换是 aria-label，不保留四拍进度压力。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/hub/HubMountain.tsx",
+      "line": 844,
+      "sourceLine": "镇世碑 · 世界 BOSS",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/layout/CombatLedger.tsx",
+      "line": 60,
+      "sourceLine": "text={`${bridgeNote[selected]}${layer.compression !== undefined && layer.compression < 1 ? ` 当前已触发高阶收敛（--${factor(layer.compression)}--）。` : ''}${stats.singularities && stats.singularities.multiplier > 1 ? ` 大道极境独立乘区 ++${factor(stats.singularities.multiplier)}++ 已自动并入跨界相济。` : ''}`}",
+      "category": "numeric-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "当前已触发高阶收敛",
+          "to": "高阶增益增长放缓"
+        },
+        {
+          "from": "大道极境独立乘区",
+          "to": "大道极境的独立增益"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/layout/sceneRouting.ts",
+      "line": 170,
+      "sourceLine": "return guide('cave', 'pocket-seal', '打开洞天核封装或嵌回新阵', '大周天满 10 格点【封装】，或点【选核落位】再点空地嵌入新阵');",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "洞天核封装",
+          "to": "洞天核封炼"
+        },
+        {
+          "from": "【封装】",
+          "to": "【封炼】"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/layout/sceneRouting.ts",
+      "line": 309,
+      "sourceLine": "return guide('clones', 'journey-letter', '处理待办游历与拍卖信札', '在「游历信札」点开未读信札完成裁定');",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "待办游历与拍卖信札",
+          "to": "游历及拍卖来信"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/modals/DaoBodySheet.tsx",
+      "line": 151,
+      "sourceLine": "<span>{goal.minor ? '本阶只需灵气' : '破境成功才扣灵石'}</span>",
+      "category": "trust-or-pacing",
+      "priority": "P0",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "破境成功才扣灵石",
+          "to": "入劫前需支付所列灵石"
+        }
+      ],
+      "note": "必须按当前真实扣款入口渲染：未入劫不扣，入劫前支付（src/engine/tribulationEngine.ts:213-233）。不能用失败退还承诺替代规则。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/modals/OfflineBriefingModal.tsx",
+      "line": 162,
+      "sourceLine": "{direct ? goal.requiresAscension ? '准备飞升' : '前往冲关' : primary && primary.status!=='complete' ? destination(primary) : '收下奖励'} <ArrowUpRight size={16} aria-hidden=\"true\" />",
+      "category": "trust-or-pacing",
+      "priority": "P0",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "收下奖励",
+          "to": "收起"
+        }
+      ],
+      "note": "U3 已入账回单守卫；没有可兑现动作则仅收起，不能暗示尚未入账；有目标时只到查看页。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/modals/SaveModal.tsx",
+      "line": 198,
+      "sourceLine": ": '无法读取这份存档。请检查是否完整及版本是否受支持。');",
+      "priority": "P0",
+      "category": "diagnosed-context",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "无法读取这份存档。请检查是否完整及版本是否受支持。",
+          "to": "这份存档无法读取。请确认它来自当前版本、内容完整。"
+        }
+      ],
+      "note": "仅 V22；拒非 V22 原档，不迁移；保留云恢复原子性。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/modals/SaveModal.tsx",
+      "line": 257,
+      "sourceLine": "status === 'invalid' ? '存档无法读取，已保护原码。关闭后仅临时试玩，进度不会保存。'",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "原码。关闭后仅临时试玩，进度不会保存。",
+          "to": "原存档。此时只能临时试玩，进度不会保存。"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/modals/SaveModal.tsx",
+      "line": 264,
+      "sourceLine": "<button className=\"ink-action\" onClick={() => setBackup(saveSession.original() ?? '')}>导出原码到下框</button>",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "导出原码到下框",
+          "to": "导出未改动的存档"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/mountain/ImmortalMountainMap.tsx",
+      "line": 439,
+      "sourceLine": "<span>{urgentBuildings.length} 处待办 ▸</span>",
+      "category": "trust-or-pacing",
+      "priority": "P0",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "处待办",
+          "to": "处可看"
+        }
+      ],
+      "note": "依 U2 去每日待办计数；不要改名继续维持催促数字。改文案仅作可选目录的静态短标题。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/AnnalsHallPanel.tsx",
+      "line": 85,
+      "sourceLine": "setNote(`本命祭炼成功 · 进境至 ${NATAL_FORGE_TIERS[o.forge + 1]?.name ?? '高阶'}`);",
+      "category": "trust-or-pacing",
+      "priority": "P0",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "本命祭炼成功 · 进境至",
+          "to": "本命进境至"
+        }
+      ],
+      "note": "核实成功非重复且存在实际新阶段；取处理后实际原物阶段，不从 o.forge+1 推断。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/ArmoryDomainHub.tsx",
+      "line": 198,
+      "sourceLine": "共鸣试剑生效：借<strong>{donorName ?? '闲置主兵'}</strong>九成锋芒（Lv.{resonance.level} → <strong>Lv.{resonance.effective}</strong>）",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "Lv.{resonance.effective}",
+          "to": "{resonance.effective} 级"
+        },
+        {
+          "from": "Lv.{resonance.level}",
+          "to": "{resonance.level} 级"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/CodexPanel.tsx",
+      "line": 577,
+      "sourceLine": "<p>同时陈列同组奇珍于洞天博古架，立即触发永久独立乘区增益。</p>",
+      "category": "numeric-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "永久独立乘区增益",
+          "to": "一份永久、另算的增益"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/CultivationHub.tsx",
+      "line": 127,
+      "sourceLine": "pushFloat(`淬体成功 · 灵力 +${dq < 10 ? dq.toFixed(1) : formatNumber(dq)}`, 'gold');",
+      "category": "trust-or-pacing",
+      "priority": "P0",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "淬体成功 · 灵力 +",
+          "to": "本次淬体 · 灵力 +"
+        }
+      ],
+      "note": "仅确认真实非零变化后才显示；若无收益文案改“这口灵气暂不能淬体，本次未扣”。按经济 P0 真实扣费修法，否则绝不误报未扣。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/CultivationHub.tsx",
+      "line": 164,
+      "sourceLine": "title=\"查看道体六维与乘区玉简\"",
+      "category": "numeric-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "与乘区玉简",
+          "to": "与战力来由"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/LawsPanel.tsx",
+      "line": 85,
+      "sourceLine": "<div><dt>洞天封核</dt><dd><RichRuleText text=\"在洞府封装洞天核立刻送一批道韵，代数越高给得越多。\" /></dd></div>",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "封装洞天核",
+          "to": "封炼洞天核"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/market/AppraisalStage.tsx",
+      "line": 36,
+      "sourceLine": "const [notice, warn] = useState(book.legacy ? '继续旧局，已领的奖励保留。' : '')",
+      "category": "trust-or-pacing",
+      "priority": "P0",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "继续旧局，已领的奖励保留。",
+          "to": ""
+        }
+      ],
+      "note": "剔除旧版迁移分支的显示句，不删除 V22 正常离席恢复。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/PocketCosmosSheet.tsx",
+      "line": 17,
+      "sourceLine": "realm: '炼虚初期可封装。',",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "可封装",
+          "to": "可封炼"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/PocketCosmosSheet.tsx",
+      "line": 20,
+      "sourceLine": "capacity: '三槽已满。嵌入一枚旧核，再封装升代。',",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "再封装升代",
+          "to": "再封炼升代"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/PocketCosmosSheet.tsx",
+      "line": 62,
+      "sourceLine": "<InkSheet id={sheet} title=\"封装掌中洞天\" eyebrow={`第 ${draft.yield.generation} 代`}>",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "封装掌中洞天",
+          "to": "封炼掌中洞天"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/PocketCosmosSheet.tsx",
+      "line": 78,
+      "sourceLine": "onClick={() => { if (state.sealPocket()) openSheet('cave:pocket'); }}>封装并清空阵盘</button>",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "封装并清空阵盘",
+          "to": "封炼并清空阵盘"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/PocketCosmosSheet.tsx",
+      "line": 101,
+      "sourceLine": ": `阵盘条件已齐，可立即封装 **第 ${draft.yield.generation} 代掌中洞天核**，封成后可作为单格奇观 ++持续产灵并与四邻五行相生++。`",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "可立即封装",
+          "to": "可立即封炼"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/PocketCosmosSheet.tsx",
+      "line": 109,
+      "sourceLine": "onClick={() => openSheet('cave:pocket-confirm')}>预览封装</ActionForgeButton>",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "预览封装",
+          "to": "预览封炼"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/prestige/FerryPapers.tsx",
+      "line": 37,
+      "sourceLine": "<p>随身的原件先成虚影。其余留在此世，重获同名器也不会继承旧印。临行赠物另按托付交予弟子。</p>",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "随身的原件先成虚影",
+          "to": "随身器物先成虚影"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/PrestigePanel.tsx",
+      "line": 46,
+      "sourceLine": "if (doctrine === 'polymath') return '常规加算增益额外 +45%；极境席位多 1 格（上限 5 格），装满 2 印起副印池再 +0.15 点。';",
+      "category": "numeric-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "常规加算增益",
+          "to": "汇总前相加的增益"
+        },
+        {
+          "from": "副印池",
+          "to": "副印累计值"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/PrestigePanel.tsx",
+      "line": 48,
+      "sourceLine": "return (path?.systemName ?? '本门') + '深养省 20% 消耗，该道担任爬塔主印时乘区再 ×1.15，提前越境门槛更低。';",
+      "category": "numeric-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "乘区再 ×1.15",
+          "to": "该主印增益另乘 ×1.15"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/SectRtsBriefing.tsx",
+      "line": 187,
+      "sourceLine": "hints.push({ text: `${chosen.name}尚未授业，流派仅本系半效`, label: '去授业', sheet: `sect:disciple:${chosen.id}` });",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "本系半效",
+          "to": "本门仅半效"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/SectRtsBriefing.tsx",
+      "line": 244,
+      "sourceLine": "? `${RTS_DOCTRINES[playerBuild.doctrine].name}${playerBuild.doctrineFull ? ` · 全效${playerBuild.artScore ? `(${playerBuild.artScore}级)` : ''}` : ' · 本系半效'}`",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "本系半效",
+          "to": "本门仅半效"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/star/StarCallAltar.tsx",
+      "line": 315,
+      "sourceLine": "<strong>星盘初开首礼 · 领 10 张请星令（首十连必出随机核心五转大能）</strong>",
+      "category": "trust-or-pacing",
+      "priority": "P0",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "星盘初开首礼 · 领 10 张请星令（首十连必出随机核心五转大能）",
+          "to": "初开请星台 · 十枚请星令待领"
+        }
+      ],
+      "note": "独立十令，仅领令，不抽卡；普通池初缘方案 A 的自然命中规则另由真实状态现写，旧保底句须 Codex 1 核验；不承诺十抽双人齐备。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/star/StarCallAltar.tsx",
+      "line": 333,
+      "sourceLine": "<strong>首十连天命保底：必出 1 位随机五转核心护道人，抽中自动编入出战席！</strong>",
+      "category": "trust-or-pacing",
+      "priority": "P0",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "首十连天命保底：必出 1 位随机五转核心护道人，抽中自动编入出战席！",
+          "to": "双人初缘：任选两位尚未结缘的普通大能；自然抽中普通大能时，优先补齐仍缺的一位。"
+        }
+      ],
+      "note": "新句仅在 A 已实现且两席尚缺时显示；原独立十令不受影响，真实首十连保底若仍存在，保留其真实条件提示；齐备终身关闭。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/star/StarCallAltar.tsx",
+      "line": 343,
+      "sourceLine": "<strong>星道初开首礼 · 免费领 20 连请星令 + 20 凡阶精粹</strong>",
+      "priority": "P0",
+      "category": "diagnosed-context",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "星道初开首礼 · 免费领 20 连请星令 + 20 凡阶精粹",
+          "to": ""
+        }
+      ],
+      "note": "删除旧塔专用首礼分支，不删除当下 V22 合法首礼。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/star/StarReflectionHall.tsx",
+      "line": 100,
+      "sourceLine": "? '已解锁战场主动技【斗转星移 (F 键)】：一键把坦克瞬移挡在 Boss 前、拉回残血辅助并齐发大招！'",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "挡在 Boss 前",
+          "to": "挡在首领身前"
+        },
+        {
+          "from": "残血辅助",
+          "to": "气血见底的辅战同伴"
+        },
+        {
+          "from": "坦克",
+          "to": "护阵同伴"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/panels/tower/TowerThreshold.tsx",
+      "line": 208,
+      "sourceLine": "blitz: '割草疾行', formation: '阵型对抗', elite: '精英突袭', anomaly: '机缘变数',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "割草疾行",
+          "to": "扫妖疾行"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/playerLoop/DailyRoutineBar.tsx",
+      "line": 74,
+      "sourceLine": "{allDone ? '今日已爽完' : `余约 ${remainingMin} 分`}",
+      "category": "trust-or-pacing",
+      "priority": "P0",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "今日已爽完",
+          "to": "今日行止"
+        }
+      ],
+      "note": "旧余时倒计时须一起移除；本件迁至可选细节，不再成为必做。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/playerLoop/DailyRoutineBar.tsx",
+      "line": 117,
+      "sourceLine": "<div className=\"pl-beats-grid\" role=\"list\" aria-label=\"每日四拍清单\">",
+      "priority": "P0",
+      "category": "diagnosed-context",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "每日四拍清单",
+          "to": "可选去处"
+        }
+      ],
+      "note": "移至可选去处的语义标签，去日课催办。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/playerLoop/DailyRoutineBar.tsx",
+      "line": 139,
+      "sourceLine": "已爽完",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "已爽完",
+          "to": "已亲历"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/relic/Duel.tsx",
+      "line": 271,
+      "sourceLine": "余血 {side.result.hp} · 敌余 {side.result.enemyHp} · 已用指令 {side.inputsUsed} · 未用{' '}",
+      "priority": "P2",
+      "category": "diagnosed-context",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "已用指令",
+          "to": "已用操作"
+        },
+        {
+          "from": "· 未用",
+          "to": "· 未用操作"
+        }
+      ],
+      "note": "操作带及未用数量原样放展开明细，不省略。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/relic/Duel.tsx",
+      "line": 280,
+      "sourceLine": "{h.tick} 刻 {h.description} · 实伤 {h.actual} · 盾 {h.shield} · 落点 ({h.x.toFixed(1)},{' '}",
+      "category": "trust-or-pacing",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "{h.tick} 刻",
+          "to": "{(h.tick / 120).toFixed(2)} 秒"
+        }
+      ],
+      "note": "120Hz 同一事实的展示单位换算；精确刻及落点放详情，可检索，不隐藏真实逐击。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/relic/Encounter.tsx",
+      "line": 116,
+      "sourceLine": "warn('回执有变，请回战果核对当前佩位。');",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "回执有变，请回战果核对当前佩位。",
+          "to": "此战记录已变，请回战报确认佩戴之物。"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/relic/Encounter.tsx",
+      "line": 145,
+      "sourceLine": "{carriers.map(c=>{const item=api.listOriginals23().items.find(o=>o.id===c.id);return item?nameOf(item):'未知原件'}).join('、') ||",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "未知原件",
+          "to": "未找到此物"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/relic/InvestmentReading.tsx",
+      "line": 92,
+      "sourceLine": "· 塔内秒伤预算 <b>{pct(q.combat.targetDpsGain)}</b> · 有效生命{' '}",
+      "category": "numeric-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "塔内秒伤预算",
+          "to": "本关估计每秒伤害"
+        },
+        {
+          "from": "· 有效生命",
+          "to": "· 折合承伤能力"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/relic/InvestmentReading.tsx",
+      "line": 115,
+      "sourceLine": "<small>开卷时试算，塔内预算受关位和阵容影响，实战还看道压与招式。合卷重开可刷新。</small>",
+      "category": "numeric-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "塔内预算受关位和阵容影响",
+          "to": "估算按此关与此阵容"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/relic/reading.ts",
+      "line": 57,
+      "sourceLine": "'sealed-or-missing': '此痕已封存。',",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "此痕已封存。",
+          "to": "这道痕迹已收藏，或已经不在。"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/relic/reading.ts",
+      "line": 70,
+      "sourceLine": "'write-not-committed': '写盘未确认，请检查存档。',",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "写盘未确认，请检查存档。",
+          "to": "这次改动尚未确认保存，请先查看存档。"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/relic/Routes.tsx",
+      "line": 43,
+      "sourceLine": "<summary>{info.locked?'已锁定':'未锁定'} · 化去原件</summary>",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "化去原件",
+          "to": "化去此物"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/relic/Routes.tsx",
+      "line": 45,
+      "sourceLine": "{reclaim.allowed?<button onClick={()=>quote('化去原件',reclaim.action)}>看化去所得</button>:",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "化去原件",
+          "to": "化去此物"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/relic/Routes.tsx",
+      "line": 72,
+      "sourceLine": "<p>{!capacity.free?'先在器传中找一件可化去的素坯。':answer?.reason==='held'?'已经持有，可到温养中另铸。':answer?.reason==='original-capacity'?'行囊已满，暂不引路。':'眼下没有确定可取的塔内原件。'}</p>}",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "眼下没有确定可取的塔内原件",
+          "to": "眼下没有确定可取的塔中实物"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/relic/Stage.tsx",
+      "line": 331,
+      "sourceLine": "label: maxCritJump >= 2 ? '神匠顿悟 · 连跳 +2 级' : maxCritJump === 1 ? '剑鸣大成 · 免费 +1 级' : hitMilestone ? `淬锋跃迁 Lv.${hitMilestone}` : '强化道行',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "Lv.${hitMilestone}",
+          "to": "第 ${hitMilestone} 级"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/relic/Stage.tsx",
+      "line": 342,
+      "sourceLine": "shine(hitMilestone === 5 && weapon && !grandWeapon ? '剑锋初开 · 伤害翻倍' : `Lv.${hitMilestone} 淬锋跃迁 · ${statLabel} +${totalGainPct.toFixed(1)}% ▲`);",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "Lv.${hitMilestone}",
+          "to": "第 ${hitMilestone} 级"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/relic/Stage.tsx",
+      "line": 353,
+      "sourceLine": "? `达成 Lv.${hitMilestone} 小淬锋里程碑！${statLabel} 突飞猛进 +${totalGainPct.toFixed(1)}%`",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "Lv.${hitMilestone}",
+          "to": "第 ${hitMilestone} 级"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/relic/ThreeWays.tsx",
+      "line": 39,
+      "sourceLine": "<p>借招不消耗原件。换回原招时，学过的招式仍在，花费不退。</p>",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "借招不消耗原件",
+          "to": "借招不消耗此物"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/sect/SectRtsStage.tsx",
+      "line": 286,
+      "sourceLine": "{!activeDoc ? '（宗三解锁）' : info.doctrineFull ? '（全效）' : '（本系半效）'}",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "本系半效",
+          "to": "本门仅半效"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/world/MountainRoutes.tsx",
+      "line": 105,
+      "sourceLine": "? [badge.reason, badge.count > 0 && `${badge.count} 项待办`]",
+      "category": "trust-or-pacing",
+      "priority": "P0",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "项待办",
+          "to": "处可看"
+        }
+      ],
+      "note": "同上；不因红点/额度产生日课，目录不常驻计数。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/world/WorldDomainHub.tsx",
+      "line": 50,
+      "sourceLine": "title: '镇世碑 · 世界 BOSS',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/world/WorldDomainHub.tsx",
+      "line": 51,
+      "sourceLine": "subtitle: '每日 75 秒割草炸盾讨伐，稳定产限量「镇世魂晶」换轮回信物与尊者。',",
+      "priority": "P0",
+      "category": "diagnosed-context",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "每日 75 秒割草炸盾讨伐，稳定产限量「镇世魂晶」换轮回信物与尊者。",
+          "to": "可亲赴 75 秒讨伐；破条后所得镇世魂晶可换轮回信物与尊者。"
+        }
+      ],
+      "note": "改掉保证稳定产出：零破条不得宣称赚魂晶。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/world/WorldDomainHub.tsx",
+      "line": 114,
+      "sourceLine": "<span>每日四拍 {routine.doneCount}/{routine.unlockedCount}</span>",
+      "category": "trust-or-pacing",
+      "priority": "P0",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "每日四拍 {routine.doneCount}/{routine.unlockedCount}",
+          "to": "随时可游"
+        }
+      ],
+      "note": "移除日课分母，由可选场景目录取代。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/worldBoss/WorldBossHall.tsx",
+      "line": 223,
+      "sourceLine": "aria-label=\"镇世碑 · 世界 BOSS 总殿\"",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/worldBoss/WorldBossHall.tsx",
+      "line": 412,
+      "sourceLine": ": `发起 ${WORLD_BOSS_RAID_DURATION_SEC} 秒割草讨伐`}",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "割草讨伐",
+          "to": "斩妖讨伐"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/worldBoss/WorldBossHud.tsx",
+      "line": 98,
+      "sourceLine": "{isRaid ? '日常割草讨伐' : `真身斩杀 · ${PHASE_LABELS[hud.phase]}`}",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "日常割草讨伐",
+          "to": "镇世讨伐"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/worldBoss/WorldBossHud.tsx",
+      "line": 203,
+      "sourceLine": "<em>割小妖炸盾</em>",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "割小妖炸盾",
+          "to": "斩小妖破盾"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/worldBoss/WorldBossReport.tsx",
+      "line": 101,
+      "sourceLine": "{isSweep ? '一键护肝扫荡结算' : isRaid ? '日常 75 秒割草讨伐结算' : '真身斩杀战结算'}",
+      "category": "trust-or-pacing",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "一键护肝扫荡结算",
+          "to": "扫荡所得"
+        },
+        {
+          "from": "割草讨伐",
+          "to": "斩妖讨伐"
+        }
+      ],
+      "note": "同一行的讨伐/真杀标题分别「75 秒讨伐所得」「真身战果」，仍区分且不承诺配额。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/worldBoss/WorldBossReport.tsx",
+      "line": 115,
+      "sourceLine": "<small>{isSweep ? '扫荡折算碎管' : '本场打碎血管'}</small>",
+      "priority": "P2",
+      "category": "diagnosed-context",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "扫荡折算碎管",
+          "to": "按旧绩所得破条数"
+        },
+        {
+          "from": "本场打碎血管",
+          "to": "本场破条数"
+        }
+      ],
+      "note": "原单位/数值不改；仍明示扫荡的九成规则。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/worldBoss/WorldBossReport.tsx",
+      "line": 143,
+      "sourceLine": "<span>已刻入《镇世碑》，日常讨伐魂晶基础产率永久抬升。</span>",
+      "priority": "P1",
+      "category": "diagnosed-context",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "日常讨伐魂晶基础产率永久抬升",
+          "to": "后续讨伐所得魂晶增加"
+        }
+      ],
+      "note": "若真实增益未生效，则不出此句；已生效需保留量与永久期限。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/worldBoss/WorldBossReport.tsx",
+      "line": 183,
+      "sourceLine": "<dt><Skull size={13} aria-hidden=\"true\" />割草斩怪</dt>",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "割草斩怪",
+          "to": "斩退群妖"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/worldBoss/WorldBossReport.tsx",
+      "line": 190,
+      "sourceLine": "? `炸盾 ${outcome.shieldBreaks} 次`",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "炸盾",
+          "to": "破盾"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/worldBoss/WorldBossStage.tsx",
+      "line": 336,
+      "sourceLine": "aria-label={`镇世碑世界 BOSS 实战：${spec.name}。左下摇杆移步，右侧释放极闪、化解、战技与老祖神通。`}",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/worldBoss/WorldBossStage.tsx",
+      "line": 423,
+      "sourceLine": "<InkDialog title=\"暂歇讨伐\" eyebrow={`${spec.name} · ${battle.mode === 'daily_raid' ? '日常割草讨伐' : '真身斩杀'}`} onClose={() => setPaused(false)}>",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "日常割草讨伐",
+          "to": "镇世讨伐"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/worldBoss/WorldBossStage.tsx",
+      "line": 587,
+      "sourceLine": "? `${WORLD_BOSS_MAP[battle.bossId].name} · ${battle.mode === 'daily_raid' ? '割草讨伐' : '真身斩杀'}`",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "割草讨伐",
+          "to": "斩妖讨伐"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/components/worldBoss/WorldBossStage.tsx",
+      "line": 588,
+      "sourceLine": ": '镇世碑 · 世界 BOSS';",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "rendered-copy-or-ui-helper",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "组件内原句（含 ARIA、title、弹纸、分支和说明辅助）；仅相应状态命中时显示。"
+    },
+    {
+      "path": "src/data/daoLadder.ts",
+      "line": 38,
+      "sourceLine": "['掌中封界', 8, '护山大阵通关第 4 章、无尽破 20 波，并封装嵌回一代洞天核', '解锁二代洞天升炼、塔内阵柱上限 +1'],",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "并封装嵌回",
+          "to": "并封炼嵌回"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/layout/DaoLadderSheet.tsx:49；src/components/modals/DaoClueRow.tsx:26"
+    },
+    {
+      "path": "src/data/daoLadder.ts",
+      "line": 97,
+      "sourceLine": "combat: ['实战真纹', '在锁妖塔或论道台把首领定力打空一次，即可拿到这条真纹。', '去「锁妖塔」或「天骄论道台」把 Boss 定力条打空一次即可点亮'],",
+      "priority": "P1",
+      "category": "diagnosed-context",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "Boss 定力条",
+          "to": "首领定力"
+        }
+      ],
+      "note": "保留一次实际打空定力要求，不将触碰或预览当首证。",
+      "surface": "src/components/layout/DaoLadderSheet.tsx:49；src/components/modals/DaoClueRow.tsx:26"
+    },
+    {
+      "path": "src/data/fiveDomainsContract.ts",
+      "line": 69,
+      "sourceLine": "unlockHint: '通 2-10 开启问剑切磋，通 2-50 开启世界 BOSS 镇世碑',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/mountain/ImmortalMountainMap.tsx:361,404,466-479；src/components/world/WorldDomainHub.tsx:168；仅改呈现，不改登记或 ID。其他 summary/name 须确认实际安装表消费处。"
+    },
+    {
+      "path": "src/data/fiveDomainsContract.ts",
+      "line": 71,
+      "sourceLine": "summary: '山外九州历练：镇世碑世界 BOSS、天骄论道、天下名门、牌局与灵脉争霸',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/mountain/ImmortalMountainMap.tsx:361,404,466-479；src/components/world/WorldDomainHub.tsx:168；仅改呈现，不改登记或 ID。其他 summary/name 须确认实际安装表消费处。"
+    },
+    {
+      "path": "src/data/fiveDomainsContract.ts",
+      "line": 99,
+      "sourceLine": "summary: '坐禅吐纳、经脉冲穴、奇经行气、道体乘区与破境渡劫合一总台',",
+      "category": "numeric-language",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "道体乘区",
+          "to": "道体各项增益"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/mountain/ImmortalMountainMap.tsx:361,404,466-479；src/components/world/WorldDomainHub.tsx:168；仅改呈现，不改登记或 ID。其他 summary/name 须确认实际安装表消费处。"
+    },
+    {
+      "path": "src/data/fiveDomainsContract.ts",
+      "line": 349,
+      "sourceLine": "hoardHint: '每日打满世界 BOSS 攒镇世魂晶，换取轮回信物推开天门',",
+      "category": "trust-or-pacing",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "每日打满世界 BOSS 攒镇世魂晶，换取轮回信物推开天门",
+          "to": "讨伐镇世首领所得魂晶，可按实价换取轮回信物。"
+        }
+      ],
+      "note": "去每日催课，不改实际换价或解锁。",
+      "surface": "src/components/mountain/ImmortalMountainMap.tsx:361,404,466-479；src/components/world/WorldDomainHub.tsx:168；仅改呈现，不改登记或 ID。其他 summary/name 须确认实际安装表消费处。"
+    },
+    {
+      "path": "src/data/fiveDomainsContract.ts",
+      "line": 648,
+      "sourceLine": "name: '镇世碑 · 世界 BOSS 与每日四拍',",
+      "category": "trust-or-pacing",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "镇世碑 · 世界 BOSS 与每日四拍",
+          "to": "镇世碑 · 首领讨伐"
+        }
+      ],
+      "note": "只改显示 name；保留同 nodeId、权限及 U3 六节点映射。",
+      "surface": "src/components/mountain/ImmortalMountainMap.tsx:361,404,466-479；src/components/world/WorldDomainHub.tsx:168；仅改呈现，不改登记或 ID。其他 summary/name 须确认实际安装表消费处。"
+    },
+    {
+      "path": "src/data/fiveDomainsContract.ts",
+      "line": 919,
+      "sourceLine": "name: '二号世界 BOSS · 九幽万骨皇',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/mountain/ImmortalMountainMap.tsx:361,404,466-479；src/components/world/WorldDomainHub.tsx:168；仅改呈现，不改登记或 ID。其他 summary/name 须确认实际安装表消费处。"
+    },
+    {
+      "path": "src/data/glossary.ts",
+      "line": 107,
+      "sourceLine": "softCap: { id: 'softCap', term: '软上限', summary: '到一定程度后，还会涨，但涨得慢。',",
+      "category": "numeric-language",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "软上限",
+          "to": "增长渐缓处"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/glossary/GlossaryPopover.tsx:38,98（保留同术语 ID 与原关键词入口）"
+    },
+    {
+      "path": "src/data/glossary.ts",
+      "line": 122,
+      "sourceLine": "howToGain: '炼虚后凑齐大周天，在洞府封装。', system: 'cave', readingKey: 'pocketCores' },",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "在洞府封装",
+          "to": "在洞府封炼"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/glossary/GlossaryPopover.tsx:38,98（保留同术语 ID 与原关键词入口）"
+    },
+    {
+      "path": "src/data/grandTower.ts",
+      "line": 74,
+      "sourceLine": "[15, 'weapon', '铸剑炉炼魄升星', '2★ · Lv.40'],",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "Lv.40",
+          "to": "40 级"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "数据表中的说明文案候选；施工前确认仍由 V22 页面消费，若被清理则无需改。"
+    },
+    {
+      "path": "src/data/mainQuest.ts",
+      "line": 61,
+      "sourceLine": "fixedStep('seal_pocket', '封装第一颗袖珍洞天核', 'cave', 'stones', 2400),",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "封装第一颗袖珍洞天核",
+          "to": "封炼第一枚袖珍洞天核"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "数据表中的说明文案候选；施工前确认仍由 V22 页面消费，若被清理则无需改。"
+    },
+    {
+      "path": "src/data/milestoneScripts.ts",
+      "line": 100,
+      "sourceLine": "{ speaker: '铸剑师', portrait: 'liu-tingchao', side: 'left', mood: 'sword', text: '每升一级伤害立涨；冲到 Lv.5 小淬锋，整柄剑的威力直接翻倍，连出手都快上一截。' },",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "Lv.5",
+          "to": "5 级"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/modals/StoryTheatreModal.tsx:122,254"
+    },
+    {
+      "path": "src/data/milestoneScripts.ts",
+      "line": 104,
+      "sourceLine": "firstStep: '花灵石连续点【淬锋】，优先冲上 Lv.3～Lv.5 触发第一轮伤害质变。',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "Lv.3～Lv.5",
+          "to": "3～5 级"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/modals/StoryTheatreModal.tsx:122,254"
+    },
+    {
+      "path": "src/data/milestoneScripts.ts",
+      "line": 105,
+      "sourceLine": "payoff: 'Lv.5 伤害直接 ×2.0 + 攻速提升',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "Lv.5",
+          "to": "5 级"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/modals/StoryTheatreModal.tsx:122,254"
+    },
+    {
+      "path": "src/data/milestoneScripts.ts",
+      "line": 154,
+      "sourceLine": "{ speaker: '铸剑师', portrait: 'liu-tingchao', side: 'left', mood: 'sword', text: '兵器不是冷冰冰的数字，选趁手的换上，再花灵石把淬锋顶到 Lv.5 质变，你就能听见剑鸣变了调。' },",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "Lv.5",
+          "to": "5 级"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/modals/StoryTheatreModal.tsx:122,254"
+    },
+    {
+      "path": "src/data/milestoneScripts.ts",
+      "line": 157,
+      "sourceLine": "mechanic: '机制神兵二选一与 Lv.5 质变',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "Lv.5",
+          "to": "5 级"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/modals/StoryTheatreModal.tsx:122,254"
+    },
+    {
+      "path": "src/data/milestoneScripts.ts",
+      "line": 158,
+      "sourceLine": "firstStep: '在藏剑阁对比换上刚得的新兵，并把它淬锋到 Lv.5 迎来首轮大爆发。',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "Lv.5",
+          "to": "5 级"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/modals/StoryTheatreModal.tsx:122,254"
+    },
+    {
+      "path": "src/data/milestoneScripts.ts",
+      "line": 159,
+      "sourceLine": "payoff: '全新机制手感 · Lv.5 伤害 ×2.0',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "Lv.5",
+          "to": "5 级"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/modals/StoryTheatreModal.tsx:122,254"
+    },
+    {
+      "path": "src/data/milestoneScripts.ts",
+      "line": 208,
+      "sourceLine": "payoff: '星威 ×1.35 · 解封 Lv.40 强化上限',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "Lv.40",
+          "to": "40 级"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/modals/StoryTheatreModal.tsx:122,254"
+    },
+    {
+      "path": "src/data/milestoneScripts.ts",
+      "line": 329,
+      "sourceLine": "mechanic: '袖珍洞天封装',",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "袖珍洞天封装",
+          "to": "袖珍洞天封炼"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/modals/StoryTheatreModal.tsx:122,254"
+    },
+    {
+      "path": "src/data/milestoneScripts.ts",
+      "line": 330,
+      "sourceLine": "firstStep: '在洞府大周天与产灵达标后点击【封装洞天核】，将旧阵完整带入新阵叠加。',",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "封装洞天核",
+          "to": "封炼洞天核"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/modals/StoryTheatreModal.tsx:122,254"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 212,
+      "sourceLine": "mechanicName: '万妖护体 · 割草炸盾',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "割草炸盾",
+          "to": "斩妖破盾"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 213,
+      "sourceLine": "mechanicSummary: 'BOSS 展开 75% 减伤冥壳并召出冥炉妖潮，每割死 1 只小妖化作煞火轰盾，炸碎护盾进入 8 秒 2.8 倍易伤瘫痪！',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "BOSS 展开",
+          "to": "首领展开"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 248,
+      "sourceLine": "mechanicName: '火羽妖柱 · 割草断涅槃',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "割草断涅槃",
+          "to": "清妖断涅槃"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 249,
+      "sourceLine": "mechanicSummary: '蓄力焚天涅槃时降下 3 座火灵簇拥的献祭柱；冲阵割草拆柱瞬间打断大招，爆出满地满怒灵珠全队连开大招！',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "冲阵割草拆柱",
+          "to": "穿过妖群拆柱"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 285,
+      "sourceLine": "mechanicSummary: '每周轮转两套镇世割草机制并附带深渊词缀，专产上界仙源、神器满星材料与无限荣誉碎管榜！',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "割草",
+          "to": "清妖"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 395,
+      "sourceLine": "tag: '割草清屏',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "割草清屏",
+          "to": "清剿群妖"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 398,
+      "sourceLine": "effectSummary1Star: '开局永久展开护体太古剑域自动割草，对历世已通关旧层伤害 ×2.5',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "割草",
+          "to": "清妖"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 420,
+      "sourceLine": "effectSummary1Star: '护道人境界解封永久额外 +2 阶，全属性 +35%，每日世界 BOSS 镇世魂晶 +25%',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 472,
+      "sourceLine": "tag: '世界 BOSS 核弹',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        },
+        {
+          "from": "核弹",
+          "to": "镇界一击"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 475,
+      "sourceLine": "effectSummary1Star: '世界 BOSS 战割草炸盾与魂火叠层效率翻倍，讨伐令上限 +2、每日多送 1 次免费讨伐',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        },
+        {
+          "from": "割草炸盾",
+          "to": "斩妖破盾"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 476,
+      "sourceLine": "effectSummary5Star: '世界 BOSS 最后 15 秒触发洪钟镇界（全队必定暴击且攻速暴涨），魂晶 +40%',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 630,
+      "sourceLine": "hoardTip: '开阁后留 180 灵石，主兵可直升 Lv.5',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "Lv.5",
+          "to": "5 级"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 639,
+      "sourceLine": "rewardHook: '开启 5×5 洞府摆五行练功大阵翻倍涨修为，同步开 2 号护道席位与武器 Lv.40 上限',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "Lv.40",
+          "to": "40 级"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 645,
+      "sourceLine": "title: '1 号世界 BOSS · 赤炉冥渊主',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 649,
+      "sourceLine": "rewardHook: '开启每日 75 秒割草炸盾讨伐，稳定产限量「镇世魂晶」换轮回信物与尊者',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "割草炸盾",
+          "to": "斩妖破盾"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 669,
+      "sourceLine": "rewardHook: '开启太古轮回神器殿，自选 1 件永不封印的启世神器，转生割草碾穿前 200 关！',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "割草碾穿",
+          "to": "清退"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/playerLoopContract.ts",
+      "line": 675,
+      "sourceLine": "title: '元婴星盘 · 八转仙窍与 2 号世界 BOSS',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:278-328（首领）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/FutureHorizonSheet.tsx:133-143（前瞻）"
+    },
+    {
+      "path": "src/data/realms.ts",
+      "line": 68,
+      "sourceLine": "lightningRite([11, 12, 13, 14, 15, 16, 17, 19, 24], '已突破到炼虚！去五方洞府封装第一颗袖珍洞天核吧。')),",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "封装第一颗袖珍洞天核",
+          "to": "封炼第一枚袖珍洞天核"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "数据表中的说明文案候选；施工前确认仍由 V22 页面消费，若被清理则无需改。"
+    },
+    {
+      "path": "src/data/schools.ts",
+      "line": 82,
+      "sourceLine": "seal: '丹毒与心魔的转化软上限各 ×1.30。',",
+      "category": "numeric-language",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "软上限",
+          "to": "增长渐缓处"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "数据表中的说明文案候选；施工前确认仍由 V22 页面消费，若被清理则无需改。"
+    },
+    {
+      "path": "src/data/sectRtsRelics.ts",
+      "line": 212,
+      "sourceLine": "signatureDesc: '援兵线留守阈值由 70% 放宽至 62%',",
+      "category": "numeric-language",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "留守阈值",
+          "to": "留守门槛"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/panels/SectDiscipleSheets.tsx:579-587,619；src/components/sect/sectRtsPresentation.ts:225-226"
+    },
+    {
+      "path": "src/data/singularities.ts",
+      "line": 6,
+      "sourceLine": "effect: '洞府相生叠乘并把产量换算成全系攻击与六维；附身入塔落阵柱拉杀线，高阶放大招召半屏剑雨滞敌。' },",
+      "category": "numeric-language",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "洞府相生叠乘",
+          "to": "洞府相生逐层相乘"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "数据表中的说明文案候选；施工前确认仍由 V22 页面消费，若被清理则无需改。"
+    },
+    {
+      "path": "src/data/singularities.ts",
+      "line": 28,
+      "sourceLine": "if (doctrine === 'polymath') return '常规加算属性额外 +45%，副印可用席位 +1（上限 5 席），装满 2 枚极境印起额外 +0.15 副印池点数。';",
+      "category": "numeric-language",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "常规加算属性",
+          "to": "汇总前相加的增益"
+        },
+        {
+          "from": "副印池点数",
+          "to": "副印累计增益点"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "数据表中的说明文案候选；施工前确认仍由 V22 页面消费，若被清理则无需改。"
+    },
+    {
+      "path": "src/data/singularities.ts",
+      "line": 30,
+      "sourceLine": "return `${target?.systemName ?? '本系'}深养消耗 -20%，本道担任爬塔主印时乘区再 ×1.15，提前越境挑战门槛更低。`;",
+      "category": "numeric-language",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "乘区再 ×1.15",
+          "to": "该主印增益另乘 ×1.15"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "数据表中的说明文案候选；施工前确认仍由 V22 页面消费，若被清理则无需改。"
+    },
+    {
+      "path": "src/data/starGuardians.ts",
+      "line": 87,
+      "sourceLine": "domains: { name: '五域豪强', short: '五域', color: '#5ad6b0', desc: '大范围割草清屏、掩体护主与重装破阵' },",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "割草清屏",
+          "to": "清剿群妖"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/panels/star/StarGuardianRoster.tsx:223,295,369,435,465-469；src/components/panels/star/StarReflectionHall.tsx:119,141；src/components/panels/star/StarCallAltar.tsx:268"
+    },
+    {
+      "path": "src/data/starGuardians.ts",
+      "line": 105,
+      "sourceLine": "dps: { name: '主C·割草斩杀', short: '主C', color: '#f07167' },",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "主C·割草斩杀",
+          "to": "主攻·清剿群妖"
+        },
+        {
+          "from": "主C",
+          "to": "主攻"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/panels/star/StarGuardianRoster.tsx:223,295,369,435,465-469；src/components/panels/star/StarReflectionHall.tsx:119,141；src/components/panels/star/StarCallAltar.tsx:268"
+    },
+    {
+      "path": "src/data/starGuardians.ts",
+      "line": 225,
+      "sourceLine": "e60: { level: 60, title: '命运双奏', summary: '《命运歌》持续时间延长 50%，几乎全程覆盖高难 Boss 战。' },",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "Boss 战",
+          "to": "首领之战"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/panels/star/StarGuardianRoster.tsx:223,295,369,435,465-469；src/components/panels/star/StarReflectionHall.tsx:119,141；src/components/panels/star/StarCallAltar.tsx:268"
+    },
+    {
+      "path": "src/data/starGuardians.ts",
+      "line": 337,
+      "sourceLine": "e30: { level: 30, title: '冰爆扩张', summary: '冰爆半径扩大 40%，割草成片炸裂更爽。' },",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "割草成片炸裂更爽",
+          "to": "清妖可及更宽"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/panels/star/StarGuardianRoster.tsx:223,295,369,435,465-469；src/components/panels/star/StarReflectionHall.tsx:119,141；src/components/panels/star/StarCallAltar.tsx:268"
+    },
+    {
+      "path": "src/data/starGuardians.ts",
+      "line": 391,
+      "sourceLine": "tagline: '全屏割草清屏之王！玉清竹楼卷起漫天青风龙卷，怪越多他回怒越快停不下来。',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "全屏割草清屏之王！",
+          "to": "青风一卷，群妖尽退。"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/panels/star/StarGuardianRoster.tsx:223,295,369,435,465-469；src/components/panels/star/StarReflectionHall.tsx:119,141；src/components/panels/star/StarCallAltar.tsx:268"
+    },
+    {
+      "path": "src/data/starGuardians.ts",
+      "line": 398,
+      "sourceLine": "passive3Desc: '每清掉一批小妖，武庸自动叠高本场攻速，割草越割越快。',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "割草越割越快",
+          "to": "清妖越多，出手越疾"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/panels/star/StarGuardianRoster.tsx:223,295,369,435,465-469；src/components/panels/star/StarReflectionHall.tsx:119,141；src/components/panels/star/StarCallAltar.tsx:268"
+    },
+    {
+      "path": "src/data/starGuardians.ts",
+      "line": 414,
+      "sourceLine": "e60: { level: 60, title: '双风齐卷', summary: '释放大招时额外生成一道副龙卷，全屏风海割草。' },",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "风海割草",
+          "to": "风海扫妖"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/panels/star/StarGuardianRoster.tsx:223,295,369,435,465-469；src/components/panels/star/StarReflectionHall.tsx:119,141；src/components/panels/star/StarCallAltar.tsx:268"
+    },
+    {
+      "path": "src/data/starGuardians.ts",
+      "line": 667,
+      "sourceLine": "{ level: 30, title: '春秋逆转', summary: '主角阵亡瞬间，时光倒流回 3 秒前满状态复活（70%血盾+清零闪避CD，每场 1 次）！' },",
+      "priority": "P0",
+      "category": "diagnosed-context",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "时光倒流回 3 秒前满状态复活（70%血盾+清零闪避CD，每场 1 次）！",
+          "to": "时光倒流 3 秒；复活后血盾为 70%，闪避立即可用，每场 1 次。"
+        }
+      ],
+      "note": "原句“满状态”与“70%”矛盾；精确解释由 Codex 2 实现核验 70% 基准, 不擅改数据。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/panels/star/StarGuardianRoster.tsx:223,295,369,435,465-469；src/components/panels/star/StarReflectionHall.tsx:119,141；src/components/panels/star/StarCallAltar.tsx:268"
+    },
+    {
+      "path": "src/data/starGuardians.ts",
+      "line": 704,
+      "sourceLine": "{ level: 30, title: '连锁魂爆', summary: '在黑洞内被击杀的敌人瞬间引发连锁小魂爆，一炸炸一串，割草天花板！' },",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "割草天花板",
+          "to": "魂爆接连引燃群妖"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/panels/star/StarGuardianRoster.tsx:223,295,369,435,465-469；src/components/panels/star/StarReflectionHall.tsx:119,141；src/components/panels/star/StarCallAltar.tsx:268"
+    },
+    {
+      "path": "src/data/starGuardians.ts",
+      "line": 818,
+      "sourceLine": "tagline: '护道位突破上限，群殴合击主帅流。',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "群殴合击主帅流",
+          "to": "多席并肩，合力出招"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/panels/star/StarGuardianRoster.tsx:223,295,369,435,465-469；src/components/panels/star/StarReflectionHall.tsx:119,141；src/components/panels/star/StarCallAltar.tsx:268"
+    },
+    {
+      "path": "src/data/starGuardians.ts",
+      "line": 910,
+      "sourceLine": "{ stage: 1, name: '残局·初落星子', enemyName: '白骨星卫', minPowerRatio: 0.75, rewardTokens: 2, rewardMortalGu: 15, desc: '检验坦克挡弹与基础站位配合。' },",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "坦克",
+          "to": "护阵同伴"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/panels/star/StarGuardianRoster.tsx:223,295,369,435,465-469；src/components/panels/star/StarReflectionHall.tsx:119,141；src/components/panels/star/StarCallAltar.tsx:268"
+    },
+    {
+      "path": "src/data/starGuardians.ts",
+      "line": 911,
+      "sourceLine": "{ stage: 2, name: '残局·风起南疆', enemyName: '青风妖潮', minPowerRatio: 0.85, rewardTokens: 2, rewardMortalGu: 20, desc: '检验大范围割草与控场聚怪效率。' },",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "割草与控场聚怪效率",
+          "to": "清除群妖、聚拢敌阵"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/panels/star/StarGuardianRoster.tsx:223,295,369,435,465-469；src/components/panels/star/StarReflectionHall.tsx:119,141；src/components/panels/star/StarCallAltar.tsx:268"
+    },
+    {
+      "path": "src/data/storyScript.ts",
+      "line": 509,
+      "sourceLine": "systemHook: '化神开山立宗、招徒授业、灵脉 RTS 争霸、引雷淬铭与任命亲传大弟子。',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "灵脉 RTS 争霸",
+          "to": "灵脉争夺"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/modals/QuestScrollSheet.tsx:297"
+    },
+    {
+      "path": "src/data/storyScript.ts",
+      "line": 720,
+      "sourceLine": "systemHook: '问鼎炼虚、封装第一枚掌中洞天核、嵌核新阵与二代升炼，直面炼天教核心秘谋。',",
+      "category": "implementation-language",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "封装第一枚掌中洞天核",
+          "to": "封炼第一枚掌中洞天核"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/modals/QuestScrollSheet.tsx:297"
+    },
+    {
+      "path": "src/data/towerEcology.ts",
+      "line": 75,
+      "sourceLine": "hint: '成群高速涌来，贴脸叠减速，范围剑气割草清理',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "范围剑气割草清理",
+          "to": "用范围剑气清退"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/panels/tower/TowerPreparation.tsx:455-460,478-480"
+    },
+    {
+      "path": "src/data/towerEcology.ts",
+      "line": 274,
+      "sourceLine": "subtitle: '先清外圈千羽弩妖，再用范围技割草虫群',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "用范围技割草虫群",
+          "to": "以范围招式清退虫群"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "src/components/panels/tower/TowerPreparation.tsx:455-460,478-480"
+    },
+    {
+      "path": "src/data/towerMilestones.ts",
+      "line": 31,
+      "sourceLine": "title: '深渊仙印', boon: '持续累加离线加成，过了软上限依然增长', essence: 900, source: 24,",
+      "category": "numeric-language",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "软上限",
+          "to": "增长渐缓处"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。",
+      "surface": "数据表中的说明文案候选；施工前确认仍由 V22 页面消费，若被清理则无需改。"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 48,
+      "sourceLine": "'挑一位最合手的大能带队进塔，再顺手收下十张请星令，直接开启小队割草！',",
+      "category": "tone",
+      "priority": "P0",
+      "visibility": "conditional-removal-not-default",
+      "replacements": [
+        {
+          "from": "割草",
+          "to": "清妖"
+        }
+      ],
+      "note": "旧首礼称固定护道人等分支：V22 不移植旧开盘；仅现行首礼十令和 A 双人初缘文案可进入新场景。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 65,
+      "sourceLine": "hookBadge: '全屏风刃割草',",
+      "category": "tone",
+      "priority": "P0",
+      "visibility": "conditional-removal-not-default",
+      "replacements": [
+        {
+          "from": "割草",
+          "to": "清妖"
+        }
+      ],
+      "note": "旧首礼称固定护道人等分支：V22 不移植旧开盘；仅现行首礼十令和 A 双人初缘文案可进入新场景。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 66,
+      "sourceLine": "recommendLabel: '极致割草爽感',",
+      "category": "tone",
+      "priority": "P0",
+      "visibility": "conditional-removal-not-default",
+      "replacements": [
+        {
+          "from": "割草",
+          "to": "清妖"
+        }
+      ],
+      "note": "旧首礼称固定护道人等分支：V22 不移植旧开盘；仅现行首礼十令和 A 双人初缘文案可进入新场景。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 115,
+      "sourceLine": "trueKillFailLine: '真身还差一口气——提一波武器与护道人，或手操聚怪更快炸盾再来！',",
+      "priority": "P0",
+      "category": "diagnosed-context",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "真身还差一口气——提一波武器与护道人，或手操聚怪更快炸盾再来！",
+          "to": "此战尚未斩杀。先看最后失手的是哪一招。"
+        }
+      ],
+      "note": "接 U3 同战实据；没有战报不劝买。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 122,
+      "sourceLine": "mechanicCallout: '招魂骨海涌至 · 割草叠杀意吃魂火！',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "割草叠杀意吃魂火",
+          "to": "斩妖积势，收取魂火"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 153,
+      "sourceLine": "counterMantra: '盯紧顶部双相轮转胶囊！割草破机制同步拉满，冲击无尽碎管极限！',",
+      "priority": "P1",
+      "category": "diagnosed-context",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "盯紧顶部双相轮转胶囊！割草破机制同步拉满，冲击无尽碎管极限！",
+          "to": "留意首领的两种相位，按眼前的招式应对。"
+        }
+      ],
+      "note": "最终显示由实测 Q 题提供原生解，不硬写旧机制。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 155,
+      "sourceLine": "mechanicCallout: '混沌双相轮转 · 顺势割草破招！',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "割草",
+          "to": "清妖"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 248,
+      "sourceLine": "ceremonySub: '所选神器跨世 100% 永不封印，重回炼气第一关即刻生效——把前世卡关的旧塔像割草一样踩平！',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "割草一样踩平",
+          "to": "轻快走完"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 256,
+      "sourceLine": "revealQuote: '匣开万剑出，旧世两百关不过一剑割草之地。',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "一剑割草之地",
+          "to": "一剑扫过"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 258,
+      "sourceLine": "thrill5Star: '剑域扩大一倍、旧层伤害翻 4 倍，每杀 12 只怪自动齐射无视防御剑雨轰 Boss！',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "轰 Boss",
+          "to": "直取首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 259,
+      "sourceLine": "bestFor: '进图割草秒清屏，重修手感最炸裂',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "进图割草秒清屏，重修手感最炸裂",
+          "to": "重走旧塔，群妖扫退"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 271,
+      "sourceLine": "thrill1Star: '护道人境界解封永久提前 +2 阶、全属性 +35%，每天打世界 BOSS 魂晶还多拿 25%！',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 305,
+      "sourceLine": "revealQuote: '钟鸣镇四海，割草炸盾效率翻倍，天天多刷一回。',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "割草炸盾",
+          "to": "斩妖破盾"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 306,
+      "sourceLine": "thrill1Star: '世界 BOSS 割草炸盾与叠层效率翻倍，讨伐令上限 +2 且每天白送 1 次免费讨伐！',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        },
+        {
+          "from": "割草炸盾",
+          "to": "斩妖破盾"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 307,
+      "sourceLine": "thrill5Star: '世界 BOSS 最后 15 秒触发洪钟镇界（全队必爆+攻速暴涨），魂晶再 +40%！',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 308,
+      "sourceLine": "bestFor: '冲刺世界 BOSS 高碎管榜与速刷魂晶',",
+      "priority": "P1",
+      "category": "diagnosed-context",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "冲刺世界 BOSS 高碎管榜与速刷魂晶",
+          "to": "擅长镇世讨伐与破条取魂晶"
+        }
+      ],
+      "note": "不鼓励每日打满。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 336,
+      "sourceLine": "shortBonus: '全伤害 +35% · 世界 BOSS 魂晶 +20%',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 337,
+      "sourceLine": "detail: '集齐任意 6 件太古神器，全队最终伤害独立 +35%，每日世界 BOSS 镇世魂晶额外 +20%。',",
+      "category": "literal-anglicism",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "世界 BOSS",
+          "to": "镇世首领"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 364,
+      "sourceLine": "rebirth_seals: '每日世界 BOSS 攒魂晶兑换',",
+      "category": "trust-or-pacing",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "每日世界 BOSS 攒魂晶兑换",
+          "to": "讨伐镇世首领所得魂晶兑换"
+        }
+      ],
+      "note": "真实需求若有数量，在现场报价显示。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 369,
+      "sourceLine": "title: '每日 15 分钟四拍',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "每日 15 分钟四拍",
+          "to": "今日可选去处"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 370,
+      "sourceLine": "subtitle: '四拍走完不漏大头，讨伐令最多蓄积 3 天，漏打也不亏',",
+      "category": "trust-or-pacing",
+      "priority": "P0",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "四拍走完不漏大头，讨伐令最多蓄积 3 天，漏打也不亏",
+          "to": "想去哪里，自己决定。讨伐令可存至上限。"
+        }
+      ],
+      "note": "现基础六枚、12小时一枚（3日）；扩容后按真实上限展示，不承诺不亏。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 373,
+      "sourceLine": "allDoneLine: '今日四拍全齐，该爽的都拿满了！放心挂机或随时手操冲新纪录。',",
+      "category": "trust-or-pacing",
+      "priority": "P0",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "今日四拍全齐，该爽的都拿满了！放心挂机或随时手操冲新纪录。",
+          "to": "今日行止已记，随时归山。"
+        }
+      ],
+      "note": "可选记录不会写成全做才走，不宣称拿满。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 375,
+      "sourceLine": "coffer_harvest: '聚宝匣金光 + 洞府灵草练功阵一键入袋',",
+      "category": "trust-or-pacing",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "聚宝匣金光 + 洞府灵草练功阵一键入袋",
+          "to": "回看聚宝盆与洞府所得"
+        }
+      ],
+      "note": "不新建自动领取按钮；已入账只查看。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 376,
+      "sourceLine": "world_boss_raid: '打完 75s 割草讨伐或 90% 扫荡领镇世魂晶',",
+      "category": "trust-or-pacing",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "打完 75s 割草讨伐或 90% 扫荡领镇世魂晶",
+          "to": "亲征 75 秒，或按历史最高破条数的九成扫荡"
+        }
+      ],
+      "note": "旧绩、合法票和真实向下取整见U2；不抬给付。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 377,
+      "sourceLine": "core_upgrade_push: '资源砸境界/护道人/武器，进塔无缝连闯',",
+      "category": "trust-or-pacing",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "资源砸境界/护道人/武器，进塔无缝连闯",
+          "to": "看本境所缺，再决定养哪一处"
+        }
+      ],
+      "note": "不要求每日买东西。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 378,
+      "sourceLine": "star_dao_craft: '十连请星、压炉上品丹、看一眼后天大质变',",
+      "category": "trust-or-pacing",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "十连请星、压炉上品丹、看一眼后天大质变",
+          "to": "请星、炼丹各随所需"
+        }
+      ],
+      "note": "不保证上品，不逼十连。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 384,
+      "sourceLine": "title: '前方三大爽点与囤货清单',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "前方三大爽点与囤货清单",
+          "to": "前路三站"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 385,
+      "sourceLine": "subtitle: '只看眼皮底下最近 3 个大节点，不提前塞杂物，该留什么一目了然。',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "不提前塞杂物",
+          "to": "其余暂不展开"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 387,
+      "sourceLine": "hookLabel: '开启后爽在哪',",
+      "category": "tone",
+      "priority": "P2",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "开启后爽在哪",
+          "to": "可见什么变化"
+        }
+      ],
+      "note": "仅替换呈现文案；保留当前判断、量纲、数值和物权；若 V15 改动该规则，改从合拢真实事实生成。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    },
+    {
+      "path": "src/data/v11StoryCopy.ts",
+      "line": 389,
+      "sourceLine": "emptyText: '凡间核心系统已悉数洞开，前方唯有上界深渊与九件满星神器等你问鼎！',",
+      "category": "trust-or-pacing",
+      "priority": "P1",
+      "visibility": "data-copy",
+      "replacements": [
+        {
+          "from": "凡间核心系统已悉数洞开，前方唯有上界深渊与九件满星神器等你问鼎！",
+          "to": "凡间前路已开，可去看看上界尚未到过的地方。"
+        }
+      ],
+      "note": "不将九件满星设成日课。 数字/机制依当轮合拢新表；旧文承诺和规则先核验再显示。",
+      "surface": "src/components/worldBoss/WorldBossHall.tsx:195（首领）；src/components/worldBoss/WorldBossReport.tsx:66（战果）；src/components/artifacts/ArtifactHallModal.tsx:204-249（神器）；src/components/playerLoop/DailyRoutineBar.tsx:44-57,114-132（四拍）；src/components/playerLoop/StarterGuardianModal.tsx:46-48,71-83（旧首礼，仅评估清除）；src/components/playerLoop/FutureHorizonSheet.tsx:127-143（前路）"
+    }
+  ]
+}

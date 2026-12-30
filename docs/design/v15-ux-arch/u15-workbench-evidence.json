@@ -1,0 +1,131 @@
+{
+  "schema": "v15.u15.workbench-evidence/1",
+  "sourceBaselineCommit": "51d7993656ea3dc5174e6cc88e0febb79cbb471f",
+  "srcTree": "93fc5a7866a4a99546632b511add0e28b537b74e",
+  "designStart": "2ea90040f582d678c20778ad3f74ac8bfaed866d",
+  "scope": "只测试本地单文件交互线框／合成数值、合成凭证、合成钟；非 V22 实盘、生产应用、真实游戏引擎、实物结算或物理手机验证。离线打开零网络、零持久化。所有示意数据退出页面可丢，不声称已落生产档。仅证本页控制流与布局。星棋保留下一关准备，不据本页称生产端实时战斗能原步恢复。",
+  "html": {
+    "file": "v15-ui-workbench.html",
+    "sha256": "e12c00b2dce09a6e88f46a93d8ca12d5578d1d67d788f205766c840b7822677b",
+    "resourceRows": 40,
+    "inviteRows": 6,
+    "sourceIdentityExact": true,
+    "scriptParse": "pass"
+  },
+  "runtime": {
+    "node": "24.24.0",
+    "playwright": "1.58.2",
+    "chromium": "147.0.7727.0",
+    "browserSource": "任务仓外 @sparticuz/chromium@147.0.2；使用其解包可执行 /tmp/chromium。安装合同锁对应浏览器原先 CDN HTTP403；系统 chromium wrapper 无可执行。用已安装 Playwright API 指向替代版本；未改 npm 依赖、锁、配置。",
+    "launch": [
+      "--no-sandbox",
+      "--disable-dev-shm-usage"
+    ],
+    "network": "file: 本地隔离页，无网络请求；只对本页启用减动／移动触摸模拟。"
+  },
+  "crossCheck": {
+    "u1": "u1-resource-placement.json 40 行 ID/名称全等",
+    "u3": "u3-invitations-43-map.json 主动六项 ID/登记名全等；弹问采用 U3 的真人短句",
+    "hypothesisOnly": true
+  },
+  "visualPolish": {
+    "before": {
+      "hudDesktopPx": 92.59375,
+      "hudPhonePx": 236.375,
+      "maxGapWidthDesktop": 446,
+      "homePage": "双卡抢主次，移动主键过窄"
+    },
+    "after": {
+      "hudDesktopPx": 73.765625,
+      "hudPhonePx": 165,
+      "maxGapWidthDesktop": 260,
+      "homePage": "单焦点纸面、所得/收起文本入口、手机主键整行；真器/钉按条件减去、不补位"
+    },
+    "round1": "真实 Chromium 两端截图并目视，复核首屏、命中区；未用于产品实际指标。R2 HUD 内容不因缩减改变原量；新增引导无自动支付。"
+  },
+  "reproducibility": {
+    "command": "在项目根，已 npm ci 且有实际 Chromium：python3 -c 'import json;print(json.load(open(\"docs/design/v15-ux-arch/u15-workbench-evidence.json\"))[\"reproScript\"])' | node --input-type=module。若浏览器不在 /tmp/chromium，把 reproScript 内的 executablePath 替换为可用 Chromium 绝对路径。",
+    "initialJSDOM": "101 次点击逻辑复验，dialog API shim；不当真实浏览器"
+  },
+  "results": [
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "touchEmulation": false,
+      "reducedMotion": true,
+      "clicks": 106,
+      "assertions": 297,
+      "centerHits": 106,
+      "minControlCssPx": [
+        44,
+        44
+      ],
+      "overflowSamples": 9,
+      "escapeChecks": 5,
+      "hudHeight": 73.765625,
+      "invitationMinutes": [
+        0,
+        15,
+        30,
+        60,
+        75,
+        90
+      ],
+      "consoleErrors": [],
+      "externalRequests": [],
+      "passed": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "touchEmulation": true,
+      "reducedMotion": true,
+      "clicks": 106,
+      "assertions": 297,
+      "centerHits": 106,
+      "minControlCssPx": [
+        44,
+        44
+      ],
+      "overflowSamples": 9,
+      "escapeChecks": 5,
+      "hudHeight": 165,
+      "invitationMinutes": [
+        0,
+        15,
+        30,
+        60,
+        75,
+        90
+      ],
+      "consoleErrors": [],
+      "externalRequests": [],
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "u15-workbench-desktop.png",
+      "viewport": [
+        1280,
+        800
+      ],
+      "sha256": "2715d9c093b2e993a789908016f0ba5369dc6290dad7ec89c64a8417251646db",
+      "scope": "终版实际 Chromium 样机本页截图，设计舞台，非生产"
+    },
+    {
+      "file": "u15-workbench-phone.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "sha256": "3c02c6a8f243bc880ff825e8a2d16cea2505dba3f6033e0d4be6664ba4158e3d",
+      "scope": "终版实际 Chromium 移动触摸模拟、设计舞台，非物理手机"
+    }
+  ],
+  "reproScript": "import {chromium} from \"playwright\";\nimport {resolve} from \"node:path\";import assert from \"node:assert/strict\";\nconst browser=await chromium.launch({executablePath:\"/tmp/chromium\",headless:true,args:[\"--no-sandbox\",\"--disable-dev-shm-usage\"]});const results=[];\ntry{\nawait Promise.all([[1280,800],[390,844]].map(async([width,height])=>{\nconst touch=width===390, context=await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,reducedMotion:\"reduce\"}),p=await context.newPage();\nconst err=[],net=[];p.on(\"pageerror\",e=>err.push(String(e)));p.on(\"console\",e=>{if(e.type()===\"error\")err.push(e.text())});p.on(\"request\",r=>{if(/^https?:/.test(r.url()))net.push(r.url())});\nawait p.goto(\"file://\"+resolve(\"docs/design/v15-ux-arch/v15-ui-workbench.html\"));\np.setDefaultTimeout(10000);const root=p.locator(\"[data-testid=v15-workbench]\");let taps=0,checks=0,minW=10000,minH=10000,centerHits=0,overflows=0,escPass=0;\nconst state=async()=>JSON.parse(await root.getAttribute(\"data-state\"));\nconst eq=(a,b,msg)=>{checks++;assert.deepEqual(a,b,msg)};\nconst yes=(a,msg)=>{checks++;assert.ok(a,msg)};\nconst action=async(s)=>{const loc=p.locator(s).first();await loc.scrollIntoViewIfNeeded();const r=await loc.boundingBox();yes(r.width>=43.9&&r.height>=43.9,'touch size '+s+\" \"+JSON.stringify(r));minW=Math.min(minW,r.width);minH=Math.min(minH,r.height);yes(await loc.evaluate(el=>{const r=el.getBoundingClientRect(),node=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!node&&el.contains(node)}),'center '+s);centerHits++;if(touch)await loc.tap();else await loc.click();taps++;};\nconst A=a=>action(\"[data-act=\"+a+\"]:visible\"),V=v=>action(\".testnav [data-view=\"+v+\"]\");\nconst count=s=>p.locator(s).count();\nconst overflow=async()=>{const a=await p.evaluate(()=>({doc:document.documentElement.scrollWidth,w:innerWidth,stage:document.querySelector(\"#stage\").scrollWidth,stagew:document.querySelector(\"#stage\").clientWidth,hud:document.querySelector(\"#wallet\").scrollWidth,hudw:document.querySelector(\"#wallet\").clientWidth}));overflows++;yes(a.doc<=a.w+1 && a.stage<=a.stagew+1 && a.hud<=a.hudw+1,JSON.stringify(a))};\nif(touch)await action(\"[data-size=phone]\");else await action(\"[data-size=desktop]\");\nawait overflow();eq(await count(\"[data-testid=wallet-core-item]\"),3);eq(await count(\"[data-testid=wallet-gap]\"),1);const frozen=(await state()).balances;const hud=(await p.locator(\"#wallet\").boundingBox()).height;\nawait action(\"[data-testid=wallet-gap]\");yes(await p.locator(\"#sheet-body\").textContent().then(x=>x.includes(\"2 株\")));await p.keyboard.press(\"Escape\");eq(await p.locator(\"#sheet\").evaluate(x=>x.open),false);yes(await p.locator(\"[data-testid=wallet-gap]\").evaluate(el=>document.activeElement===el));escPass++;eq((await state()).balances,frozen);\nawait action(\"#wallet [data-act=catalog]\");eq(await count(\"#catalog-list button\"),40);await p.locator(\"#catalog-search\").fill(\"天机\");eq(await count(\"#catalog-list button\"),2);await A(\"close\");await action(\"#wallet [data-resource=spiritStones]\");yes(await p.locator(\"#sheet-body\").textContent().then(x=>x.includes(\"800\")));await A(\"close\");eq((await state()).balances,frozen);\nawait A(\"inspectInvestment\");yes(await p.locator(\"#sheet-body\").textContent().then(x=>x.includes(\"880\")));await A(\"close\");await A(\"returnReceipt\");yes(await p.locator(\"#sheet-body\").textContent().then(x=>x.includes(\"已入账\")));await A(\"close\");eq((await state()).balances,frozen);\nawait A(\"dismissHome\");eq(await count(\"[data-testid=home-one]\"),0);await A(\"restoreHome\");eq(await count(\"[data-testid=home-one]\"),1);await V(\"play\");await overflow();\nfor(const g of [\"defense\",\"poker\",\"sect\",\"sword\",\"star\"]){await action(\"[data-game=\"+g+\"]\");await A(\"resume\");await A(\"playStep\");await A(\"leave\");eq((await state()).games[g].step,2);eq((await state()).games[g].paused,true);await action(\"[data-game=\"+g+\"]\");await A(\"resume\");eq((await state()).games[g].step,2);await A(\"leave\");}\nfor(const d of [\"alchemy\",\"cave\"]){await action(\"[data-duty=\"+d+\"]\");await A(\"authorize\");yes(await p.locator(\"#sheet-body\").textContent().then(x=>x.includes(\"拒绝\")));eq((await state()).balances,frozen);await A(\"prove\");await A(\"authorize\");await p.keyboard.press(\"Escape\");eq((await state()).duties[d].status,\"proven\");yes(await p.locator(\"[data-duty=\"+d+\"]\").evaluate(el=>document.activeElement===el));escPass++;await action(\"[data-duty=\"+d+\"]\");await A(\"authorize\");await A(\"confirm\");eq((await state()).duties[d].status,\"enabled\");await A(\"interrupt\");eq((await state()).duties[d].status,\"paused\");await A(\"resume\");await A(\"dismiss\");eq((await state()).duties[d].status,\"proven\");await A(\"close\");eq((await state()).balances,frozen);}\nawait action(\"[data-duty=boss]\");await A(\"prove\");await A(\"authorize\");await A(\"confirm\");eq((await state()).balances.tickets,0);eq((await state()).actionCount,1);eq(await count(\"[data-act=confirm]:visible\"),0);await A(\"close\");const paid=(await state()).balances;\nawait V(\"defeat\");await overflow();await A(\"startPractice\");await A(\"practiceTick\");await A(\"endPractice\");eq((await state()).practice,false);eq((await state()).rewards,0);eq((await state()).balances,paid);await A(\"close\");yes(await p.locator(\"[data-act=startPractice]\").evaluate(el=>document.activeElement===el));await A(\"startPractice\");await A(\"endPractice\");await p.keyboard.press(\"Escape\");escPass++;eq((await state()).balances,paid);\nawait V(\"invite\");await overflow();await A(\"toggleInviteEligible\");eq(await p.locator(\"[data-testid=invite-next]\").isDisabled(),true);await A(\"toggleInviteEligible\");await A(\"inviteNext\");await A(\"skipInvite\");eq((await state()).starts.length,1);eq(await p.locator(\"[data-testid=invite-next]\").isDisabled(),true);\nawait action('[data-clock=\"offline\"]');eq((await state()).starts,[0]);eq(await p.locator(\"[data-testid=invite-clock]\").textContent(),\"0 分\");\nawait action('[data-clock=\"+14\"]');eq(await p.locator(\"[data-testid=invite-next]\").isDisabled(),true);await action('[data-clock=\"+1\"]');await A(\"inviteNext\");yes(await p.locator(\"#sheet-title\").textContent().then(x=>x.includes(\"十枚请星令\")));await A(\"finishInvite\");await action('[data-clock=\"+15\"]');await A(\"inviteNext\");await A(\"skipInvite\");await action('[data-clock=\"+15\"]');eq(await p.locator(\"[data-testid=invite-next]\").isDisabled(),true);await action('[data-clock=\"+15\"]');await A(\"inviteNext\");await A(\"skipInvite\");await action('[data-clock=\"+15\"]');await A(\"inviteNext\");await A(\"skipInvite\");await action('[data-clock=\"+15\"]');await A(\"inviteNext\");await p.keyboard.press(\"Escape\");escPass++;eq((await state()).starts,[0,15,30,60,75,90]);eq((await state()).seen.length,6);eq((await state()).permissions,43);eq(await p.locator(\"[data-testid=invite-next]\").isDisabled(),true);\nawait V(\"contrast\");await overflow();const rgb=await p.locator(\".sample\").last().evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor]);eq(rgb,[\"rgb(255, 244, 216)\",\"rgb(33, 76, 64)\"]);\nawait V(\"home\");await p.locator(\"#fixture\").selectOption(\"fresh\");await overflow();eq(await count(\"[data-testid=wallet-core-item]\"),2);eq(await count(\"[data-testid=wallet-gap]\"),0);await p.locator(\"#fixture\").selectOption(\"unknown\");await overflow();eq((await state()).balances.stones,null);yes(await p.locator(\"#wallet\").textContent().then(x=>x.includes(\"尚未读出\")));await p.locator(\"#fixture\").selectOption(\"none\");await overflow();eq(await count(\"[data-testid=wallet-gap]\"),0);eq(await count(\"[data-act=inspectInvestment]\"),0);\nawait p.locator(\"#fixture\").selectOption(\"normal\");await overflow();const media=await p.evaluate(()=>matchMedia(\"(prefers-reduced-motion: reduce)\").matches);yes(media);eq(net,[]);eq(err,[]);await p.locator(\"#stage\").screenshot({path:\"/tmp/v15-u1-final-\"+width+\".png\"});\nresults.push({viewport:[width,height],touchEmulation:touch,reducedMotion:media,clicks:taps,assertions:checks,centerHits,minControlCssPx:[minW,minH],overflowSamples:overflows,escapeChecks:escPass,hudHeight:hud,invitationMinutes:[0,15,30,60,75,90],consoleErrors:err,externalRequests:net,passed:true});await context.close();console.log(\"PASSED \"+width);\n}));\n}finally{await browser.close()}\nconsole.log(JSON.stringify(results));\n"
+}
