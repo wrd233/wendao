@@ -1,0 +1,31 @@
+# V15 · 战斗深度设计交接
+
+**这是一份可以编码、复算、否决的设计，不是“V15 已实装”。** 生产基线 `51d7993656ea3dc5174e6cc88e0febb79cbb471f`；优先级：制作人决策宪章 → 数值战斗契约 → 本目录。旧 14G5 仅是研究证据，不承接旧档迁移方案。
+
+|先找什么|机读输入|规格与接入重点|
+|---|---|---|
+|15 名本体与培养节点|[C1 节点](c1-guardians-105-nodes.json)|[裸卡合同](C1_GUARDIANS_0GU_SPEC.md)：15 个可见裸卡动作，另有 105 个成长格；升阶不是解题门票。|
+|兵形如何改变作业|[C2 联动](c2-weapon-kit-synergies.json)|[兵形联动](C2_WEAPON_KIT_SYNERGY_SPEC.md)：五形甲乙 × 六种搭配，核心/中性/反协同时都记录代价。|
+|什么时候能答、托管怎么过|[C3 窗口](c3-interactive-windows.json)|[交互规格](C3_INTERACTIVE_RED_CIRCLES_SPEC.md)：以原生威胁 t0 为原点；显示、输入、真命中分开。|
+|每一关问什么|[C4 48 关与解法](c4-48-exams-and-fixes.json)|[关口编排](C4_48_EXAMS_Q4_Q5_SPEC.md)：12 正席＋3 客座，不新增首奖；Q4 真位移、Q5 双禁平民解单列。|
+|告诉玩家该看/听什么|[C5 提示词典](c5-audiovisual-lexicon.json)|[视听规格](C5_AUDIOVISUAL_LEXICON.md)：一个威胁、一处可操作钉、形状＋文字；金石声不裁定命中。|
+|哪些说法已经过机检|[C6 完整证据](c6-redteam-report.json)|[红队审计](C6_REDTEAM_AUDIT.md)：逐禁选、逐关举证；坏输入反例与生产待验项。|
+
+## Wave 2 · Codex 2
+1. 以真实 `guardianId`、`weaponFormId`、`bossId` 为键；Q 连接考题，WIN 连接区间，AV 仅连提示；不按表的位置或中文名 join。
+2. 优先实现一次尝试一份原生签发账：真目标/真命中→原子扣根＋同族票→支付既定代价→派生结果。单个根跨族只付一次，同刻两个独立根不能误判重复。
+3. `Observation` 默认为只读旁路；不能靠监听“接受”再发奖/攻击。换人/换波/回溯不重开总券；试演使用独立尝试、零经济、零存档。
+4. C3 用 [openTick,closeTick) 检查实际接触；窗内按键不是凭票必中。以同敌同装同输入预算比原生过线/精准收益；保留手操晚按不如托管的样本。
+5. Q4 必做不动、侧移、有效代承、判定刚好错过四个对照。Q5 实测两组双禁及禁楚度＋无反复破定；在真轨迹证实前不可标为已过关。
+
+## Wave 3 · Antigravity
+- 先将同一受理/拒绝根贯穿输入、战报与提示，不能由声画反推结算；待编码后的试演与正式塔分别做遮挡、静音、减动、触屏复核。
+- 800×480 是横向设计像素，不是碰撞世界单位；390×844 真 CSS 触控热区不随 DPR 或半径缩放。
+- 实装前的低配解是配置覆盖：核对胜负、真实血/盾差、首过/精通、资源副作用和重进轨迹，再谈发布。
+
+## 一键复验（从仓库根运行，Node 24）
+~~~sh
+node scripts/research/v15-combat/validate-v15-combat-specs.ts
+node scripts/research/v15-combat/validate-v15-combat-specs.ts --json | cmp - docs/design/v15-combat/c6-redteam-report.json
+~~~
+校验默认只读，规格或报告漂移即报错；原始 stdout 与未验证事项见 C6 审计。

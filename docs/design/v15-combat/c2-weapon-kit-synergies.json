@@ -1,0 +1,2165 @@
+{
+  "schemaVersion": "V15.C2.1",
+  "status": "wave2-input-spec-not-production",
+  "sourceSHA": "51d7993656ea3dc5174e6cc88e0febb79cbb471f",
+  "srcTree": "93fc5a7866a4a99546632b511add0e28b537b74e",
+  "archiveSHA": "52a33daaef041134ff3ff5bc217b0f213c8bc243",
+  "hz": 120,
+  "sourceAnchors": [
+    "src/engine/towerInkState.ts:9-11 (TowerPlan.form/stance)",
+    "src/engine/towerFusion.ts:206-208 (inkForms)",
+    "src/engine/towerInk/index.ts:28-31,72 (setup→Arena)",
+    "src/engine/towerInk/chainPush.ts:108-109 (换兵/甲乙)",
+    "src/engine/towerInk/moves.ts:3-34 (真实招式及拍序)",
+    "src/engine/towerInk/forms.ts (nextMove/sword/slash/chain/mist/orbit/playForm)",
+    "src/data/starGuardians.ts (id/rarity)",
+    "src/components/towerInk/view.ts:11-22 (逻辑/屏幕投影)"
+  ],
+  "units": {
+    "battleHz": 120,
+    "logicalCanvas": [
+      800,
+      480
+    ],
+    "unit": "U = towerInk world unit; geometry against authoritative world state, never CSS pixels",
+    "referencePxPerWorldUnit": 40,
+    "worldOriginAtReferencePx": [
+      400,
+      240
+    ],
+    "projection": "landscape at zoom=1; portrait uses 480×800 rotated projection; use projection(view) and inverse for display only",
+    "time": "integer ticks; [open,close); native beat != tick; at=beatOrigin+ceil((20*cycle+beat)*1200/frequency)"
+  },
+  "forms": [
+    {
+      "weaponFormId": "sword",
+      "combatFormId": "flying_sword",
+      "arenaForm": "御剑",
+      "moveTableKey": "御剑",
+      "styles": {
+        "A": {
+          "arenaStance": "甲",
+          "name": "照水",
+          "parts": [
+            {
+              "beat": 3,
+              "kind": "去"
+            },
+            {
+              "beat": 9,
+              "kind": "回"
+            }
+          ]
+        },
+        "B": {
+          "arenaStance": "乙",
+          "name": "迟归",
+          "parts": [
+            {
+              "beat": 3,
+              "kind": "去"
+            },
+            {
+              "beat": 16,
+              "kind": "回"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "weaponFormId": "blade",
+      "combatFormId": "heavy_melee",
+      "arenaForm": "斩岳",
+      "moveTableKey": "斩岳",
+      "styles": {
+        "A": {
+          "arenaStance": "甲",
+          "name": "分潮",
+          "parts": [
+            {
+              "beat": 4,
+              "kind": "扫"
+            },
+            {
+              "beat": 12,
+              "kind": "劈"
+            }
+          ]
+        },
+        "B": {
+          "arenaStance": "乙",
+          "name": "听山",
+          "parts": [
+            {
+              "beat": 15,
+              "kind": "劈"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "weaponFormId": "thunder",
+      "combatFormId": "thunder_cast",
+      "arenaForm": "引雷",
+      "moveTableKey": "引雷",
+      "styles": {
+        "A": {
+          "arenaStance": "甲",
+          "name": "响雷",
+          "parts": [
+            {
+              "beat": 2,
+              "kind": "霆"
+            },
+            {
+              "beat": 7,
+              "kind": "余"
+            }
+          ]
+        },
+        "B": {
+          "arenaStance": "乙",
+          "name": "留云",
+          "parts": [
+            {
+              "beat": 6,
+              "kind": "霆"
+            },
+            {
+              "beat": 11,
+              "kind": "余"
+            },
+            {
+              "beat": 16,
+              "kind": "余"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "weaponFormId": "gu",
+      "combatFormId": "venom_aura",
+      "arenaForm": "千蛊",
+      "moveTableKey": "千蛊",
+      "styles": {
+        "A": {
+          "arenaStance": "甲",
+          "name": "行雾",
+          "parts": [
+            {
+              "beat": 2,
+              "kind": "蛊"
+            },
+            {
+              "beat": 7,
+              "kind": "蛊"
+            },
+            {
+              "beat": 12,
+              "kind": "蛊"
+            },
+            {
+              "beat": 17,
+              "kind": "爆"
+            }
+          ]
+        },
+        "B": {
+          "arenaStance": "乙",
+          "name": "抱丹",
+          "parts": [
+            {
+              "beat": 4,
+              "kind": "蛊"
+            },
+            {
+              "beat": 10,
+              "kind": "蛊"
+            },
+            {
+              "beat": 16,
+              "kind": "爆"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "weaponFormId": "star",
+      "combatFormId": "orbit_array",
+      "arenaForm": "周天",
+      "moveTableKey": "星轨",
+      "styles": {
+        "A": {
+          "arenaStance": "甲",
+          "name": "绕身",
+          "parts": [
+            {
+              "beat": 1,
+              "kind": "环"
+            },
+            {
+              "beat": 6,
+              "kind": "环"
+            },
+            {
+              "beat": 11,
+              "kind": "环"
+            },
+            {
+              "beat": 16,
+              "kind": "束"
+            }
+          ]
+        },
+        "B": {
+          "arenaStance": "乙",
+          "name": "合曜",
+          "parts": [
+            {
+              "beat": 4,
+              "kind": "环"
+            },
+            {
+              "beat": 9,
+              "kind": "环"
+            },
+            {
+              "beat": 14,
+              "kind": "环"
+            },
+            {
+              "beat": 19,
+              "kind": "束"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "kits": [
+    {
+      "kitId": "K1",
+      "name": "青风合潮",
+      "guardianIds": [
+        "wu_yong",
+        "feng_jiuge"
+      ],
+      "g0CorePrimitiveIds": [
+        "WY_GATHER",
+        "FJ_RELAY"
+      ],
+      "signature": {
+        "weaponFormId": "star",
+        "stance": "A"
+      },
+      "gateId": "K1",
+      "gateLabel": "风眼实聚",
+      "anyOfPrecedingPrimitives": [
+        "WY_GATHER"
+      ],
+      "authoritativeStateKey": "lastGatherImpact",
+      "setupCondition": "武庸的同一次真实牵引使至少两只不同、可位移的小怪进入同一风眼；本刻仍有两个同代活体。对免牵王、隔墙、仅播风纹都为假。",
+      "anchor": "风眼实际位移的落点和成员 UID",
+      "requiresEffectiveGu": 0,
+      "requiresVenerable": false
+    },
+    {
+      "kitId": "K2",
+      "name": "星枢截命",
+      "guardianIds": [
+        "dongfang_changfan",
+        "zi_shan"
+      ],
+      "g0CorePrimitiveIds": [
+        "DF_ORB",
+        "ZS_INTERRUPT"
+      ],
+      "signature": {
+        "weaponFormId": "thunder",
+        "stance": "A"
+      },
+      "gateId": "K2",
+      "gateLabel": "读条有主",
+      "anyOfPrecedingPrimitives": [
+        "DF_ORB",
+        "ZS_INTERRUPT"
+      ],
+      "authoritativeStateKey": "lastOrbOrInterrupt",
+      "setupCondition": "同相位发生一次实际球权归属改变（不是新生球/充能），或有可断读条已被真截；当前另有可打断活读条的本体或可伤部件。不能对已结束 cast 再计一次打断。",
+      "anchor": "球归属改变处或已截读条施法者的落点；另选当前活敌目标",
+      "requiresEffectiveGu": 0,
+      "requiresVenerable": false
+    },
+    {
+      "kitId": "K3",
+      "name": "一剑裂壳",
+      "guardianIds": [
+        "bo_qing",
+        "hei_loulan"
+      ],
+      "g0CorePrimitiveIds": [
+        "BQ_FRACTURE",
+        "HL_BREACH"
+      ],
+      "signature": {
+        "weaponFormId": "blade",
+        "stance": "B"
+      },
+      "gateId": "K3",
+      "gateLabel": "壳真的开了",
+      "anyOfPrecedingPrimitives": [
+        "BQ_FRACTURE",
+        "HL_BREACH"
+      ],
+      "authoritativeStateKey": "currentBreach",
+      "setupCondition": "同一活体与同一壳世代的真实裂缝开启；须有剩余合法破口时间及碰撞入口。不能把减定、免疫或换相当壳破。",
+      "anchor": "同一代可伤弱点/侧隙，绑定 hostUID 与 partUID 或 hurtboxKey",
+      "requiresEffectiveGu": 0,
+      "requiresVenerable": false
+    },
+    {
+      "kitId": "K4",
+      "name": "归元借命",
+      "guardianIds": [
+        "chu_du",
+        "chen_yi"
+      ],
+      "g0CorePrimitiveIds": [
+        "CD_ANCHOR",
+        "CY_LANTERN"
+      ],
+      "signature": {
+        "weaponFormId": "blade",
+        "stance": "A"
+      },
+      "gateId": "K4",
+      "gateLabel": "灯线尚在",
+      "anyOfPrecedingPrimitives": [
+        "CD_ANCHOR",
+        "CY_LANTERN"
+      ],
+      "authoritativeStateKey": "currentAnchorOrLantern",
+      "setupCondition": "当前存在楚度本人实付救命后的留阵状态，或仍需救援的同代灯在陈衣已拉近后的有效线段内；无倒地/致命事由不开窗。",
+      "anchor": "主角与守线者/同代灯之间的线段，最近一位实在威胁其路线的敌人",
+      "requiresEffectiveGu": 0,
+      "requiresVenerable": false
+    },
+    {
+      "kitId": "K5",
+      "name": "瘟鼎留痕",
+      "guardianIds": [
+        "bai_ningbing",
+        "lu_weiyin"
+      ],
+      "g0CorePrimitiveIds": [
+        "BN_FROST",
+        "LW_WALL"
+      ],
+      "signature": {
+        "weaponFormId": "gu",
+        "stance": "B"
+      },
+      "gateId": "K5",
+      "gateLabel": "墙内守印",
+      "anyOfPrecedingPrimitives": [
+        "LW_WALL",
+        "BN_FROST"
+      ],
+      "authoritativeStateKey": "currentShelter",
+      "setupCondition": "有实付耐久且仍有效的活墙，或实弹已冻结且冻结通道未过期；玩家留在墙的保护侧/冻结通道可立足区。白凝冰不是施毒者，毒印另验主角真实行蛊命中。",
+      "anchor": "活墙或冻结通道的安全边与其对面的敌人",
+      "requiresEffectiveGu": 0,
+      "requiresVenerable": false
+    },
+    {
+      "kitId": "K6",
+      "name": "镜天还锋",
+      "guardianIds": [
+        "qihai_laozu",
+        "long_gong"
+      ],
+      "g0CorePrimitiveIds": [
+        "QH_RETURN",
+        "LG_INTERCEPT"
+      ],
+      "signature": {
+        "weaponFormId": "sword",
+        "stance": "B"
+      },
+      "gateId": "K6",
+      "gateLabel": "来线有账",
+      "anyOfPrecedingPrimitives": [
+        "QH_RETURN",
+        "LG_INTERCEPT"
+      ],
+      "authoritativeStateKey": "lastInterceptOrCoreHit",
+      "setupCondition": "存在实际合法的敌方原弹处理记录：原弹确实被拦，或由气海引回真核并有实际碰撞。锁发射者 UID、弹代、来向；返核专用行必须是后者且核仍可伤。",
+      "anchor": "原弹来线、真正发射者；真返核时另有同代 corePartUID",
+      "requiresEffectiveGu": 0,
+      "requiresVenerable": false
+    }
+  ],
+  "families": {
+    "root": [
+      "nativeAttack"
+    ],
+    "consume": [
+      "synergy"
+    ],
+    "outputs": [
+      "synergy.sword.k1",
+      "synergy.sword.k2",
+      "synergy.sword.k3",
+      "synergy.sword.k4",
+      "synergy.sword.k5",
+      "synergy.sword.k6",
+      "synergy.blade.k1",
+      "synergy.blade.k2",
+      "synergy.blade.k3",
+      "synergy.blade.k4",
+      "synergy.blade.k5",
+      "synergy.blade.k6",
+      "synergy.thunder.k1",
+      "synergy.thunder.k2",
+      "synergy.thunder.k3",
+      "synergy.thunder.k4",
+      "synergy.thunder.k5",
+      "synergy.thunder.k6",
+      "synergy.gu.k1",
+      "synergy.gu.k2",
+      "synergy.gu.k3",
+      "synergy.gu.k4",
+      "synergy.gu.k5",
+      "synergy.gu.k6",
+      "synergy.star.k1",
+      "synergy.star.k2",
+      "synergy.star.k3",
+      "synergy.star.k4",
+      "synergy.star.k5",
+      "synergy.star.k6"
+    ]
+  },
+  "ticketPolicy": {
+    "rootOwner": "engine-issued original unspent native player weapon impact (one impact occurrence, not one root per contact); replay/mode/attempt/phase/wave may not mint duplicate IDs",
+    "lockScope": "per attempt, all allies/weapon forms/kits/team",
+    "hardLockTicks": 360,
+    "capPerWave": 2,
+    "capPerBattle": 4,
+    "oneRootOneOwner": true,
+    "priority": [
+      "mandatory encounter resolution",
+      "native survival/interception/interrupt",
+      "G0 guardian primitive",
+      "optional C2 synergy"
+    ],
+    "sameTickOrder": "battle event creation ordinal → sourceUID → rootEventID; one elected active kit for current loadout; simultaneous valid rules cannot both consume",
+    "window": "tOpen = live state transition tick in current attempt/wave/phase (never polling time). Insist prior causal rootID != this native impact ID. Accept only max(tOpen+1,readyTick) ≤ t < min(tOpen+windowTicks,stateValidUntil). Reject stale epoch/wave/phase, closed target or terminal battle; exact close tick is out. With one-tick prior acts (e.g. wall payment), it is the surviving wall state, NOT the duration of the payment, that carries the bounded context.",
+    "noRenewal": "Swap/rewind/reload does not refund; wave change expires all old evidence and delayed allocations, renews only the per-wave allowance; battle balance and family lock persist. Practice has an isolated non-persisted attempt.",
+    "stateInput": "Combat-owned current state and bounded causal snapshot only, never Observation, render cues or copied IDs. Delayed child cannot arm a gate, create a cast or fire reward/mark/passive hooks.",
+    "commit": "Preflight real native contact, live legal targets/part UID+epoch, unlocked G0 pair and current gate, LOS, geometry, half-open window, subtype, caps, positive legal allocation; reserve target list and atomically claim root/family/cell budgets, then replace donor shares. Fail before commit → no token/lock/cost; stale after commit → cancel affected delayed share without refund.",
+    "zeroEnergy": true,
+    "zeroPersistentWrites": true,
+    "noPermanentMultiplier": true,
+    "noExtraNativeAttacks": true,
+    "activeKit": "Latch at most one active pair from living deployed members in the frozen setup; no kit from collection inventory or stale swapped-out card. If both eligible, player preselects one, auto uses the setup’s declared kit or none. Do not auto-enable a negative cell to handicap auto; opt in only with a real tactical objective and guard.",
+    "minimumSetupAgeTicks": 1,
+    "acceptsObservationAsGate": false
+  },
+  "operationSemantics": {
+    "envelope": "B>0 is pre-mitigation base HP budget of exactly ONE real landed donor packet, before its resolution (excluding crit rerolls, procs, and poise). Choose closest eligible native contact to the gate anchor, then entityUID, partUID. No hit → no B. Other native contact packets and existing poise are unchanged; C2 independently deals ZERO poise and does not grant native charge or stagger from its diverted slice.",
+    "splits": "Each shareBps is a fraction of the same B, not of targets’ HP, e, or a new DPS multiplier. Splits happen before normal defenses; each destination applies its own legal mitigation exactly once. KeepAtDonorBps + sum(shareBps)=10000. Keep residual by subtraction for rounding. No weak-zone multiplier is authored here. Do not reapply a full baseline packet as well.",
+    "selection": "Sort candidates by distance to the true anchor then entityUID/partUID. Require as many payable recipients as the share array specifies (except deferOnHost which uses the same one twice); filter valid enemies, hostile attackable parts/hurtboxes, line of sight and effect geometry. Reject a transfer with no spatial, temporal or hurtbox change. Default other-target selectors exclude the donor entity, and destinations are distinct except where specifically the same host/named part is required. Never use immune/friendly targets, scenery, clones or corpses as donors. MaxTargets caps distinct derived recipients; maxScheduledPackets caps split slices. Draw-only cues carry zero mechanical weight.",
+    "delayed": "Quote and reserve only actual live targets; a delayed derived slice is nonhoming, phase/attempt/UID bound. Recheck live target, gate, geometry, elapsed window and defenses on delivery. No retarget, catch-up, automatic mode credit, crit roll, refund, proc, root, energy, control or kill/reset hook. Real shared HP can reach 0 only through normal settlement; no duplicate defeat or reward.",
+    "gates": "Both named non-venerable heroes can supply the kit at G0. Other kits and no-guardian native answers remain playable; these rules are not pass conditions. Setup primitives are read-only posture facts, not triggering events: do not debit their root a second time. A second G0 ability need not be used before the attack.",
+    "geometry": "Units U: lane = projected donor→equipment attack axis segment of maxRangeU with half-width widthOrRadiusU; disc = radius about donor contact; sector = attack reach and half-angle in degrees; annulus = outer maxRangeU and inner widthOrRadiusU around native orbit center; hurtbox = within stated reach of native impact segment and stated max radial error at the vulnerable point; returnLane = finite reverse-incoming line, with projection toward the verified core, positive longitudinal distance and stated half-width; deferOnHost = host stays within given radius of original ward. Intersect engine LOS/native legal geometry unless row explicitly allows a bounded terminal branch (e.g. chain splash from real hit). Never invent a part when the encounter has none.",
+    "selectors": "otherGathered: living members of the original moved set; interruptibleSourceOrPart: live caster or legally damageable linked part, separately keyed; sameHostOpenHurtbox: the same original host+shell epoch and a genuinely open legal weak hurtbox; rescueLineThreat: actually alive hostile whose current attack or path intersects the shelter-to-lamp segment (within 0.85 U or an attack segment intersecting it); shelterEdgeEnemy: hostile within 1.0 U of current shelter edge, reachable without crossing a blocking wall; returnedCore: exact live core/part hit by the real redirected hostile projectile, not a generic body; interceptedEmitter: exact source entity of an actual intercepted projectile. Suffix WithOwnMark or sameHostOwnMark: additionally check eligible player-owned native venom mark/cast generation; suffix InRing: intersect native ring hit zone. Finite poison transfers reserve/consume the mark use for this explosion, never plant a mark or fire native death/venom/energy passives.",
+    "report": "Observation extends the common contract, not vice versa. Use native attack rootEventID, parentID pointing to accepted original packet, origin=derived, family=synergy, type=row.observationType, sourceUID=player, targetUID/partUID, phaseID, before/after=actual HP or part HP and unit=hp, terminal=true for each resolved slice. On preflight rejection accepted=false and stable code, no success credit. Missing later impact or insufficient defense shows 0 net paid, not a phantom win.",
+    "reservation": "Own-mark checks are atomic with the selected native explosion; the same marked UID cannot be paid both as vanilla residual and as a transferred bonus, nor again by another cell. A paid timed slice checks its reservation, same live UID/phase and position, not a second fresh mark. Freeze the world coordinates of a delayed slice; new frame geometry is intersection with the frozen envelope, not homing."
+  },
+  "rejectionCodes": [
+    "INVALID_ENVELOPE",
+    "NO_KIT_OR_NATIVE_ROOT",
+    "ROOT_ALREADY_SPENT",
+    "NO_PRIOR_LIVE_GATE",
+    "WRONG_INSTANCE_OR_EPOCH",
+    "WINDOW_CLOSED",
+    "WRONG_BEAT",
+    "NO_REAL_CONTACT",
+    "NO_DISTINCT_OR_LEGAL_TARGET",
+    "IMMUNE_OR_MASKED",
+    "OUT_OF_GEOMETRY",
+    "REUSED_MARK",
+    "NO_CHANGE",
+    "TEAM_HARD_LOCK",
+    "CELL_OR_TEAM_CAP",
+    "CANCELLED_LATE_SHARE"
+  ],
+  "synergies": [
+    {
+      "synergyId": "SY_SWORD_K1",
+      "label": "穿风分线",
+      "weaponFormId": "sword",
+      "kitId": "K1",
+      "gateId": "K1",
+      "classification": "neutral",
+      "preferredStance": "either",
+      "allowedPartsByStance": {
+        "A": [
+          "回"
+        ],
+        "B": [
+          "回"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 96,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 6000bp；其余依次以 4000bp 在 +0 刻送达指定落点。回剑段同时擦过第二个风眼成员；从该段的第一名实命中者分给沿线最近的另一个。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          4000
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 6000,
+        "selection": "otherGathered",
+        "geometry": {
+          "kind": "lane",
+          "maxRangeU": 4,
+          "widthOrRadiusU": 0.65
+        },
+        "precondition": "回剑段同时擦过第二个风眼成员；从该段的第一名实命中者分给沿线最近的另一个。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "狭线外即落空；乙迟归在慢频下可能错过，分线后首目标少四成。",
+      "output": "synergy.sword.k1",
+      "observationType": "synergy.sword.k1",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_SWORD_K2",
+      "label": "背线传锋",
+      "weaponFormId": "sword",
+      "kitId": "K2",
+      "gateId": "K2",
+      "classification": "neutral",
+      "preferredStance": "either",
+      "allowedPartsByStance": {
+        "A": [
+          "去"
+        ],
+        "B": [
+          "回"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 96,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 5000bp；其余依次以 5000bp 在 +0 刻送达指定落点。前排已接剑，另一具仍在施法的活体/可伤部件与剑脊同线；只改半份着点。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          5000
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 5000,
+        "selection": "interruptibleSourceOrPart",
+        "geometry": {
+          "kind": "lane",
+          "maxRangeU": 6,
+          "widthOrRadiusU": 0.65
+        },
+        "precondition": "前排已接剑，另一具仍在施法的活体/可伤部件与剑脊同线；只改半份着点。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "不共线继续普通刺；乙要等折返，已停的同一读条没有断条加分。",
+      "output": "synergy.sword.k2",
+      "observationType": "synergy.sword.k2",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_SWORD_K3",
+      "label": "回剑描缝",
+      "weaponFormId": "sword",
+      "kitId": "K3",
+      "gateId": "K3",
+      "classification": "neutral",
+      "preferredStance": "either",
+      "allowedPartsByStance": {
+        "A": [
+          "回"
+        ],
+        "B": [
+          "回"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 84,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 4500bp；其余依次以 5500bp 在 +0 刻送达指定落点。回剑真实贯穿同代外壳的开放伤区；从本体回段55%移至该弱点按既有抗性结算。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          5500
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 4500,
+        "selection": "sameHostOpenHurtbox",
+        "geometry": {
+          "kind": "hurtbox",
+          "maxRangeU": 0.85,
+          "widthOrRadiusU": 0.65
+        },
+        "precondition": "回剑真实贯穿同代外壳的开放伤区；从本体回段55%移至该弱点按既有抗性结算。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "只击中王轮廓不算擦缝；弱区已闭则原招正常，绝不自动破定。",
+      "output": "synergy.sword.k3",
+      "observationType": "synergy.sword.k3",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_SWORD_K4",
+      "label": "回剑护灯",
+      "weaponFormId": "sword",
+      "kitId": "K4",
+      "gateId": "K4",
+      "classification": "neutral",
+      "preferredStance": "either",
+      "allowedPartsByStance": {
+        "A": [
+          "回"
+        ],
+        "B": [
+          "回"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 108,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 4500bp；其余依次以 5500bp 在 +0 刻送达指定落点。回段与现有救援线相交；让55%从主目标转至阻在灯线上的另一名活敌。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          5500
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 4500,
+        "selection": "rescueLineThreat",
+        "geometry": {
+          "kind": "lane",
+          "maxRangeU": 5,
+          "widthOrRadiusU": 0.8
+        },
+        "precondition": "回段与现有救援线相交；让55%从主目标转至阻在灯线上的另一名活敌。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "没有真正挡线的第二敌不放；远处孤王身上少了55%份额，不能因此宣布救活。",
+      "output": "synergy.sword.k4",
+      "observationType": "synergy.sword.k4",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_SWORD_K5",
+      "label": "隔墙回折",
+      "weaponFormId": "sword",
+      "kitId": "K5",
+      "gateId": "K5",
+      "classification": "negative",
+      "preferredStance": "either",
+      "allowedPartsByStance": {
+        "A": [
+          "回"
+        ],
+        "B": [
+          "回"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 72,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 6000bp；其余依次以 4000bp 在 +6 刻送达指定落点。回剑从保护侧掠过同侧可见的近缘另一敌，6刻后仍在原线才兑现。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          4000
+        ],
+        "delayTicks": [
+          6
+        ],
+        "keepAtDonorBps": 6000,
+        "selection": "shelterEdgeEnemy",
+        "geometry": {
+          "kind": "lane",
+          "maxRangeU": 3,
+          "widthOrRadiusU": 0.65
+        },
+        "precondition": "回剑从保护侧掠过同侧可见的近缘另一敌，6刻后仍在原线才兑现。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "隔着自己的墙也不得穿阻挡；原地迟归会让快怪溜走，不能当自动反弹。",
+      "output": "synergy.sword.k5",
+      "observationType": "synergy.sword.k5",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_SWORD_K6",
+      "label": "返核穿线",
+      "weaponFormId": "sword",
+      "kitId": "K6",
+      "gateId": "K6",
+      "classification": "core",
+      "preferredStance": "B",
+      "allowedPartsByStance": {
+        "A": [
+          "回"
+        ],
+        "B": [
+          "回"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 120,
+      "maxProcsPerWave": 2,
+      "maxProcsPerBattle": 3,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 2500bp；其余依次以 7500bp 在 +0 刻送达指定落点。原弹已实际返核；本次回剑必须沿原入射线确实穿过同核伤区，75%本拍回段改落核，不复制飞剑或原弹。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          7500
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 2500,
+        "selection": "returnedCore",
+        "geometry": {
+          "kind": "returnLane",
+          "maxRangeU": 6,
+          "widthOrRadiusU": 0.65
+        },
+        "precondition": "原弹已实际返核；本次回剑必须沿原入射线确实穿过同核伤区，75%本拍回段改落核，不复制飞剑或原弹。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "只挡未返、横穿擦边、返到另一核、层间复用旧线皆拒；甲回得早乙回得重但可能来迟。",
+      "output": "synergy.sword.k6",
+      "observationType": "synergy.sword.k6",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_BLADE_K1",
+      "label": "侧扫让尖",
+      "weaponFormId": "blade",
+      "kitId": "K1",
+      "gateId": "K1",
+      "classification": "neutral",
+      "preferredStance": "A",
+      "allowedPartsByStance": {
+        "A": [
+          "扫"
+        ],
+        "B": [
+          "劈"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 84,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 6500bp；其余依次以 3500bp 在 +0 刻送达指定落点。转向由下刀时锁定；范围内侧缘的另一名风眼成员得到侧刃，不能穿到背后。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          3500
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 6500,
+        "selection": "otherGathered",
+        "geometry": {
+          "kind": "sector",
+          "maxRangeU": 3.2,
+          "widthOrRadiusU": 105
+        },
+        "precondition": "转向由下刀时锁定；范围内侧缘的另一名风眼成员得到侧刃，不能穿到背后。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "为侧翼让出中心刀份；听山只有单劈，等刀落地时小怪可能已散。",
+      "output": "synergy.blade.k1",
+      "observationType": "synergy.blade.k1",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_BLADE_K2",
+      "label": "近身抢斩",
+      "weaponFormId": "blade",
+      "kitId": "K2",
+      "gateId": "K2",
+      "classification": "negative",
+      "preferredStance": "either",
+      "allowedPartsByStance": {
+        "A": [
+          "扫"
+        ],
+        "B": [
+          "劈"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 72,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 6000bp；其余依次以 4000bp 在 +0 刻送达指定落点。仅已贴身、锁向内另有合法读条目标/部件才能转刀；禁止自动瞬移贴脸。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          4000
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 6000,
+        "selection": "interruptibleSourceOrPart",
+        "geometry": {
+          "kind": "sector",
+          "maxRangeU": 3.2,
+          "widthOrRadiusU": 80
+        },
+        "precondition": "仅已贴身、锁向内另有合法读条目标/部件才能转刀；禁止自动瞬移贴脸。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "常见远隔双台超距，等贴身不如引雷；打尸体、墙后读条一律不认。",
+      "output": "synergy.blade.k2",
+      "observationType": "synergy.blade.k2",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_BLADE_K3",
+      "label": "裂壳一斩",
+      "weaponFormId": "blade",
+      "kitId": "K3",
+      "gateId": "K3",
+      "classification": "core",
+      "preferredStance": "B",
+      "allowedPartsByStance": {
+        "A": [
+          "劈"
+        ],
+        "B": [
+          "劈"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 72,
+      "maxProcsPerWave": 2,
+      "maxProcsPerBattle": 3,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 2000bp；其余依次以 8000bp 在 +0 刻送达指定落点。刀刃接触同一壳的真实裂隙，80%本拍刀份落入已有弱区，剩20%按正面；只发生一次破口取样。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          8000
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 2000,
+        "selection": "sameHostOpenHurtbox",
+        "geometry": {
+          "kind": "hurtbox",
+          "maxRangeU": 3.2,
+          "widthOrRadiusU": 0.75
+        },
+        "precondition": "刀刃接触同一壳的真实裂隙，80%本拍刀份落入已有弱区，剩20%按正面；只发生一次破口取样。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "慢拍来迟、免疫壳或打错朝向均无追加；不造新追斩、不把定力削减当伤害。",
+      "output": "synergy.blade.k3",
+      "observationType": "synergy.blade.k3",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_BLADE_K4",
+      "label": "守灯分潮",
+      "weaponFormId": "blade",
+      "kitId": "K4",
+      "gateId": "K4",
+      "classification": "core",
+      "preferredStance": "A",
+      "allowedPartsByStance": {
+        "A": [
+          "扫"
+        ],
+        "B": [
+          "劈"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 120,
+      "maxProcsPerWave": 2,
+      "maxProcsPerBattle": 3,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 3500bp；其余依次以 6500bp 在 +0 刻送达指定落点。楚度守线或陈衣拉灯后，落刃所及另一名正切入救援线的实敌优先接65%；不拉仇恨、不直接给救援进度。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          6500
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 3500,
+        "selection": "rescueLineThreat",
+        "geometry": {
+          "kind": "sector",
+          "maxRangeU": 3.2,
+          "widthOrRadiusU": 105
+        },
+        "precondition": "楚度守线或陈衣拉灯后，落刃所及另一名正切入救援线的实敌优先接65%；不拉仇恨、不直接给救援进度。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "远程封路或无安全站点不能靠扫击清灯；把攻击留给近敌，会牺牲本轮打王。",
+      "output": "synergy.blade.k4",
+      "observationType": "synergy.blade.k4",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_BLADE_K5",
+      "label": "墙肩侧扫",
+      "weaponFormId": "blade",
+      "kitId": "K5",
+      "gateId": "K5",
+      "classification": "neutral",
+      "preferredStance": "A",
+      "allowedPartsByStance": {
+        "A": [
+          "扫"
+        ],
+        "B": [
+          "劈"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 96,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 5000bp；其余依次以 5000bp 在 +0 刻送达指定落点。玩家未跨出安全侧，斩击扇缘在可见开口擦到另一名墙边敌人。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          5000
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 5000,
+        "selection": "shelterEdgeEnemy",
+        "geometry": {
+          "kind": "sector",
+          "maxRangeU": 2.8,
+          "widthOrRadiusU": 85
+        },
+        "precondition": "玩家未跨出安全侧，斩击扇缘在可见开口擦到另一名墙边敌人。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "为追敌越墙即失前提；首敌少半刀并非通用破壳技。",
+      "output": "synergy.blade.k5",
+      "observationType": "synergy.blade.k5",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_BLADE_K6",
+      "label": "来线近劈",
+      "weaponFormId": "blade",
+      "kitId": "K6",
+      "gateId": "K6",
+      "classification": "negative",
+      "preferredStance": "either",
+      "allowedPartsByStance": {
+        "A": [
+          "扫"
+        ],
+        "B": [
+          "劈"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 72,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 5500bp；其余依次以 4500bp 在 +0 刻送达指定落点。原弹发射者必须活着且已近身，真正落刃有角度命中；从挡路的另一个实敌挪份给它。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          4500
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 5500,
+        "selection": "interceptedEmitter",
+        "geometry": {
+          "kind": "sector",
+          "maxRangeU": 2.6,
+          "widthOrRadiusU": 75
+        },
+        "precondition": "原弹发射者必须活着且已近身，真正落刃有角度命中；从挡路的另一个实敌挪份给它。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "常见炮手在远处而大劈够不到；截弹不能化为跨屏冲锋。",
+      "output": "synergy.blade.k6",
+      "observationType": "synergy.blade.k6",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_THUNDER_K1",
+      "label": "风眼搭桥",
+      "weaponFormId": "thunder",
+      "kitId": "K1",
+      "gateId": "K1",
+      "classification": "core",
+      "preferredStance": "A",
+      "allowedPartsByStance": {
+        "A": [
+          "霆"
+        ],
+        "B": [
+          "霆"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 108,
+      "maxProcsPerWave": 2,
+      "maxProcsPerBattle": 3,
+      "maxTargets": 2,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 5500bp；其余依次以 3000/1500bp 在 +0/6 刻送达指定落点。从已命中的风眼首敌向两只不同聚拢小怪分流；二者都须距首敌≤2.8U，末段不再跳。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          3000,
+          1500
+        ],
+        "delayTicks": [
+          0,
+          6
+        ],
+        "keepAtDonorBps": 5500,
+        "selection": "otherGathered",
+        "geometry": {
+          "kind": "disc",
+          "maxRangeU": 2.8,
+          "widthOrRadiusU": 2.8
+        },
+        "precondition": "从已命中的风眼首敌向两只不同聚拢小怪分流；二者都须距首敌≤2.8U，末段不再跳。",
+        "maxScheduledPackets": 2
+      },
+      "tradeoffOrFailCase": "三只活体缺一则不花票；单王不能把45%分流又打回自己。",
+      "output": "synergy.thunder.k1",
+      "observationType": "synergy.thunder.k1",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_THUNDER_K2",
+      "label": "抢柱换跳",
+      "weaponFormId": "thunder",
+      "kitId": "K2",
+      "gateId": "K2",
+      "classification": "core",
+      "preferredStance": "A",
+      "allowedPartsByStance": {
+        "A": [
+          "霆",
+          "余"
+        ],
+        "B": [
+          "霆",
+          "余"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 108,
+      "maxProcsPerWave": 2,
+      "maxProcsPerBattle": 3,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 3500bp；其余依次以 6500bp 在 +0 刻送达指定落点。邻近有同相位、能真实扣血的读条部件/施法者，截下一份原生落雷的65%换到它；不另开二次控。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          6500
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 3500,
+        "selection": "interruptibleSourceOrPart",
+        "geometry": {
+          "kind": "disc",
+          "maxRangeU": 2.8,
+          "widthOrRadiusU": 2.8
+        },
+        "precondition": "邻近有同相位、能真实扣血的读条部件/施法者，截下一份原生落雷的65%换到它；不另开二次控。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "散位超2.8U无桥；只扣部件实血，不能将击中本体当作拆柱完成。",
+      "output": "synergy.thunder.k2",
+      "observationType": "synergy.thunder.k2",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_THUNDER_K3",
+      "label": "弧缘点隙",
+      "weaponFormId": "thunder",
+      "kitId": "K3",
+      "gateId": "K3",
+      "classification": "neutral",
+      "preferredStance": "either",
+      "allowedPartsByStance": {
+        "A": [
+          "余"
+        ],
+        "B": [
+          "余"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 96,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 6000bp；其余依次以 4000bp 在 +6 刻送达指定落点。在既有余雷沿上的同代破口留六刻点弧；开窗至少还剩7刻，届时仍得真实命中。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          4000
+        ],
+        "delayTicks": [
+          6
+        ],
+        "keepAtDonorBps": 6000,
+        "selection": "sameHostOpenHurtbox",
+        "geometry": {
+          "kind": "hurtbox",
+          "maxRangeU": 2.8,
+          "widthOrRadiusU": 0.6
+        },
+        "precondition": "在既有余雷沿上的同代破口留六刻点弧；开窗至少还剩7刻，届时仍得真实命中。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "过早连打会错过余拍；闭壳不追溯重发，单体重核通常不如近身刀。",
+      "output": "synergy.thunder.k3",
+      "observationType": "synergy.thunder.k3",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_THUNDER_K4",
+      "label": "护灯岔电",
+      "weaponFormId": "thunder",
+      "kitId": "K4",
+      "gateId": "K4",
+      "classification": "negative",
+      "preferredStance": "either",
+      "allowedPartsByStance": {
+        "A": [
+          "余"
+        ],
+        "B": [
+          "余"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 84,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 7000bp；其余依次以 3000bp 在 +12 刻送达指定落点。只有另一名承压目标仍在护灯线路且能被余雷触达，才分一股延迟12刻的电。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          3000
+        ],
+        "delayTicks": [
+          12
+        ],
+        "keepAtDonorBps": 7000,
+        "selection": "rescueLineThreat",
+        "geometry": {
+          "kind": "disc",
+          "maxRangeU": 2.1,
+          "widthOrRadiusU": 2.1
+        },
+        "precondition": "只有另一名承压目标仍在护灯线路且能被余雷触达，才分一股延迟12刻的电。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "空场留阵、超距或敌已穿线皆无救援效果；连锁不生成盾、治疗或不死窗。",
+      "output": "synergy.thunder.k4",
+      "observationType": "synergy.thunder.k4",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_THUNDER_K5",
+      "label": "冻线分电",
+      "weaponFormId": "thunder",
+      "kitId": "K5",
+      "gateId": "K5",
+      "classification": "neutral",
+      "preferredStance": "either",
+      "allowedPartsByStance": {
+        "A": [
+          "霆",
+          "余"
+        ],
+        "B": [
+          "霆",
+          "余"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 96,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 6000bp；其余依次以 4000bp 在 +0 刻送达指定落点。玩家在墙/霜通道安全侧，从已中一敌跳至另一处于边界敌人；被冻的弹本身不能承雷或供能。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          4000
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 6000,
+        "selection": "shelterEdgeEnemy",
+        "geometry": {
+          "kind": "disc",
+          "maxRangeU": 2.8,
+          "widthOrRadiusU": 2.8
+        },
+        "precondition": "玩家在墙/霜通道安全侧，从已中一敌跳至另一处于边界敌人；被冻的弹本身不能承雷或供能。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "没有第二敌不跳；挡下一弹不代表已命中敌本体。",
+      "output": "synergy.thunder.k5",
+      "observationType": "synergy.thunder.k5",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_THUNDER_K6",
+      "label": "借线接核",
+      "weaponFormId": "thunder",
+      "kitId": "K6",
+      "gateId": "K6",
+      "classification": "core",
+      "preferredStance": "A",
+      "allowedPartsByStance": {
+        "A": [
+          "霆"
+        ],
+        "B": [
+          "余"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 96,
+      "maxProcsPerWave": 2,
+      "maxProcsPerBattle": 3,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 4500bp；其余依次以 5500bp 在 +6 刻送达指定落点。真实返核后，邻近已中敌与同核接点共线，可引一股6刻后复核的旧雷份。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          5500
+        ],
+        "delayTicks": [
+          6
+        ],
+        "keepAtDonorBps": 4500,
+        "selection": "returnedCore",
+        "geometry": {
+          "kind": "returnLane",
+          "maxRangeU": 2.8,
+          "widthOrRadiusU": 0.8
+        },
+        "precondition": "真实返核后，邻近已中敌与同核接点共线，可引一股6刻后复核的旧雷份。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "核转相或回收即损失分账；不能从反射的派生弹取得另一根。",
+      "output": "synergy.thunder.k6",
+      "observationType": "synergy.thunder.k6",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_GU_K1",
+      "label": "群印同爆",
+      "weaponFormId": "gu",
+      "kitId": "K1",
+      "gateId": "K1",
+      "classification": "core",
+      "preferredStance": "B",
+      "allowedPartsByStance": {
+        "A": [
+          "爆"
+        ],
+        "B": [
+          "爆"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 120,
+      "maxProcsPerWave": 2,
+      "maxProcsPerBattle": 3,
+      "maxTargets": 2,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 6000bp；其余依次以 2500/1500bp 在 +0/8 刻送达指定落点。两只相邻风眼成员各有同相位、尚未结算的主角毒印；该拍一次性划销两枚印的联动使用权，分流爆而不传新印。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          2500,
+          1500
+        ],
+        "delayTicks": [
+          0,
+          8
+        ],
+        "keepAtDonorBps": 6000,
+        "selection": "otherGatheredWithOwnMark",
+        "geometry": {
+          "kind": "disc",
+          "maxRangeU": 2.2,
+          "widthOrRadiusU": 2.2
+        },
+        "precondition": "两只相邻风眼成员各有同相位、尚未结算的主角毒印；该拍一次性划销两枚印的联动使用权，分流爆而不传新印。",
+        "maxScheduledPackets": 2
+      },
+      "tradeoffOrFailCase": "三体未齐/印已过期/原生残爆已占用同印皆拒；延迟8刻散团则末段丢失。",
+      "output": "synergy.gu.k1",
+      "observationType": "synergy.gu.k1",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_GU_K2",
+      "label": "爆留读条角",
+      "weaponFormId": "gu",
+      "kitId": "K2",
+      "gateId": "K2",
+      "classification": "negative",
+      "preferredStance": "either",
+      "allowedPartsByStance": {
+        "A": [
+          "爆"
+        ],
+        "B": [
+          "爆"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 84,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 5500bp；其余依次以 4500bp 在 +18 刻送达指定落点。将一次毒爆的45%预留到18刻后同一已挂印的读条部件/施法者；目标必须能吃原生印。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          4500
+        ],
+        "delayTicks": [
+          18
+        ],
+        "keepAtDonorBps": 5500,
+        "selection": "interruptibleSourceOrPartWithOwnMark",
+        "geometry": {
+          "kind": "disc",
+          "maxRangeU": 1.35,
+          "widthOrRadiusU": 1.35
+        },
+        "precondition": "将一次毒爆的45%预留到18刻后同一已挂印的读条部件/施法者；目标必须能吃原生印。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "急断读条早于18刻结束或部件不吃毒均不成立；绝不拿未到时的伤害算已断法。",
+      "output": "synergy.gu.k2",
+      "observationType": "synergy.gu.k2",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_GU_K3",
+      "label": "毒爆擦隙",
+      "weaponFormId": "gu",
+      "kitId": "K3",
+      "gateId": "K3",
+      "classification": "negative",
+      "preferredStance": "either",
+      "allowedPartsByStance": {
+        "A": [
+          "爆"
+        ],
+        "B": [
+          "爆"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 72,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 7000bp；其余依次以 3000bp 在 +12 刻送达指定落点。只有带主角毒印且有可触破口的同一壳，才预留12刻后的30%爆份；不能升格为破盾。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          3000
+        ],
+        "delayTicks": [
+          12
+        ],
+        "keepAtDonorBps": 7000,
+        "selection": "sameHostOpenHurtboxWithOwnMark",
+        "geometry": {
+          "kind": "hurtbox",
+          "maxRangeU": 1.35,
+          "widthOrRadiusU": 0.55
+        },
+        "precondition": "只有带主角毒印且有可触破口的同一壳，才预留12刻后的30%爆份；不能升格为破盾。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "入场挂印而狭窗先闭是典型反例；世界王专属屏障不吃此捷径。",
+      "output": "synergy.gu.k3",
+      "observationType": "synergy.gu.k3",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_GU_K4",
+      "label": "留雾封路",
+      "weaponFormId": "gu",
+      "kitId": "K4",
+      "gateId": "K4",
+      "classification": "neutral",
+      "preferredStance": "either",
+      "allowedPartsByStance": {
+        "A": [
+          "爆"
+        ],
+        "B": [
+          "爆"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 120,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 2,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 4500bp；其余依次以 3500/2000bp 在 +0/12 刻送达指定落点。两名不同拦路者都已有主角毒印；分出两股短爆，保住灯边站位而不把伤害换治疗。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          3500,
+          2000
+        ],
+        "delayTicks": [
+          0,
+          12
+        ],
+        "keepAtDonorBps": 4500,
+        "selection": "rescueLineThreatWithOwnMark",
+        "geometry": {
+          "kind": "disc",
+          "maxRangeU": 2.2,
+          "widthOrRadiusU": 2.2
+        },
+        "precondition": "两名不同拦路者都已有主角毒印；分出两股短爆，保住灯边站位而不把伤害换治疗。",
+        "maxScheduledPackets": 2
+      },
+      "tradeoffOrFailCase": "须两名真实活敌与两枚印；单王长线经常无此机会。冻灯或毒巢都不能作原生根。",
+      "output": "synergy.gu.k4",
+      "observationType": "synergy.gu.k4",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_GU_K5",
+      "label": "墙内抱丹",
+      "weaponFormId": "gu",
+      "kitId": "K5",
+      "gateId": "K5",
+      "classification": "core",
+      "preferredStance": "B",
+      "allowedPartsByStance": {
+        "A": [
+          "爆"
+        ],
+        "B": [
+          "爆"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 120,
+      "maxProcsPerWave": 2,
+      "maxProcsPerBattle": 3,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 1500bp；其余依次以 5500/3000bp 在 +0/18 刻送达指定落点。爆时同一活敌带主角印且仍在墙边站区；将本拍两份留给同一 UID 的此刻与第18刻，当前15%普通爆照付。第18刻只在其仍留场时结算。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          5500,
+          3000
+        ],
+        "delayTicks": [
+          0,
+          18
+        ],
+        "keepAtDonorBps": 1500,
+        "selection": "sameHostOwnMark",
+        "geometry": {
+          "kind": "deferOnHost",
+          "maxRangeU": 3.1,
+          "widthOrRadiusU": 3.1
+        },
+        "precondition": "爆时同一活敌带主角印且仍在墙边站区；将本拍两份留给同一 UID 的此刻与第18刻，当前15%普通爆照付。第18刻只在其仍留场时结算。",
+        "maxScheduledPackets": 2
+      },
+      "tradeoffOrFailCase": "同王换相、脱印/离场不补发；若敌在两份之间开弱窗可抢窗，反过来会亏30%。不向新世代转印。",
+      "output": "synergy.gu.k5",
+      "observationType": "synergy.gu.k5",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_GU_K6",
+      "label": "源口迟爆",
+      "weaponFormId": "gu",
+      "kitId": "K6",
+      "gateId": "K6",
+      "classification": "negative",
+      "preferredStance": "either",
+      "allowedPartsByStance": {
+        "A": [
+          "爆"
+        ],
+        "B": [
+          "爆"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 84,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 6500bp；其余依次以 3500bp 在 +18 刻送达指定落点。原弹的活发射者已有本体毒印，在毒场边缘仍与首敌相邻；挪35%迟爆到它。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          3500
+        ],
+        "delayTicks": [
+          18
+        ],
+        "keepAtDonorBps": 6500,
+        "selection": "interceptedEmitterWithOwnMark",
+        "geometry": {
+          "kind": "disc",
+          "maxRangeU": 1.35,
+          "widthOrRadiusU": 1.35
+        },
+        "precondition": "原弹的活发射者已有本体毒印，在毒场边缘仍与首敌相邻；挪35%迟爆到它。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "弹幕源常悬得远且换位快；命中弹或毒巢不能替代命中发射者。",
+      "output": "synergy.gu.k6",
+      "observationType": "synergy.gu.k6",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_STAR_K1",
+      "label": "风眼接环",
+      "weaponFormId": "star",
+      "kitId": "K1",
+      "gateId": "K1",
+      "classification": "core",
+      "preferredStance": "A",
+      "allowedPartsByStance": {
+        "A": [
+          "环",
+          "束"
+        ],
+        "B": [
+          "环"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 120,
+      "maxProcsPerWave": 2,
+      "maxProcsPerBattle": 3,
+      "maxTargets": 2,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 5000bp；其余依次以 2800/2200bp 在 +0/0 刻送达指定落点。同一风眼三只活敌进入同一条原生环带；从一份环/束余量分两翼，不改总环数。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          2800,
+          2200
+        ],
+        "delayTicks": [
+          0,
+          0
+        ],
+        "keepAtDonorBps": 5000,
+        "selection": "otherGatheredInRing",
+        "geometry": {
+          "kind": "annulus",
+          "maxRangeU": 3.2,
+          "widthOrRadiusU": 1.8
+        },
+        "precondition": "同一风眼三只活敌进入同一条原生环带；从一份环/束余量分两翼，不改总环数。",
+        "maxScheduledPackets": 2
+      },
+      "tradeoffOrFailCase": "目标贴中心或出外缘就不接；没有聚拢的孤王不能吃三个落点。",
+      "output": "synergy.star.k1",
+      "observationType": "synergy.star.k1",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_STAR_K2",
+      "label": "单束换台",
+      "weaponFormId": "star",
+      "kitId": "K2",
+      "gateId": "K2",
+      "classification": "neutral",
+      "preferredStance": "B",
+      "allowedPartsByStance": {
+        "A": [
+          "束"
+        ],
+        "B": [
+          "束"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 96,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 4500bp；其余依次以 5500bp 在 +0 刻送达指定落点。一束在前线有实接触，另一可伤读条部件与当前束向同线；把该份的55%换台。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          5500
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 4500,
+        "selection": "interruptibleSourceOrPart",
+        "geometry": {
+          "kind": "lane",
+          "maxRangeU": 4,
+          "widthOrRadiusU": 0.65
+        },
+        "precondition": "一束在前线有实接触，另一可伤读条部件与当前束向同线；把该份的55%换台。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "束拍碰上读条才换；抢位破坏站桩聚焦时，回普通环线更合理。",
+      "output": "synergy.star.k2",
+      "observationType": "synergy.star.k2",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_STAR_K3",
+      "label": "合曜照隙",
+      "weaponFormId": "star",
+      "kitId": "K3",
+      "gateId": "K3",
+      "classification": "neutral",
+      "preferredStance": "B",
+      "allowedPartsByStance": {
+        "A": [
+          "束"
+        ],
+        "B": [
+          "束"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 84,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 4000bp；其余依次以 6000bp 在 +0 刻送达指定落点。束与已开的壳缝精确重合；改已有束的单个份额，不把上一环再次结算。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          6000
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 4000,
+        "selection": "sameHostOpenHurtbox",
+        "geometry": {
+          "kind": "hurtbox",
+          "maxRangeU": 3.2,
+          "widthOrRadiusU": 0.7
+        },
+        "precondition": "束与已开的壳缝精确重合；改已有束的单个份额，不把上一环再次结算。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "环段碰壳一律无效；若跑去找角度而失掉站桩聚焦，仍可能变慢。",
+      "output": "synergy.star.k3",
+      "observationType": "synergy.star.k3",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_STAR_K4",
+      "label": "灯外绕环",
+      "weaponFormId": "star",
+      "kitId": "K4",
+      "gateId": "K4",
+      "classification": "negative",
+      "preferredStance": "either",
+      "allowedPartsByStance": {
+        "A": [
+          "环"
+        ],
+        "B": [
+          "环"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 96,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 6000bp；其余依次以 4000bp 在 +0 刻送达指定落点。救援线和真环带相交，另一名挡路者正位于两者交集；只导一份。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          4000
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 6000,
+        "selection": "rescueLineThreatInRing",
+        "geometry": {
+          "kind": "annulus",
+          "maxRangeU": 3.2,
+          "widthOrRadiusU": 1.8
+        },
+        "precondition": "救援线和真环带相交，另一名挡路者正位于两者交集；只导一份。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "灯贴脚时常位于环带内孔，走位追环反而耽误拉人；不生护盾或填免死次数。",
+      "output": "synergy.star.k4",
+      "observationType": "synergy.star.k4",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_STAR_K5",
+      "label": "墙肩稳环",
+      "weaponFormId": "star",
+      "kitId": "K5",
+      "gateId": "K5",
+      "classification": "core",
+      "preferredStance": "A",
+      "allowedPartsByStance": {
+        "A": [
+          "环"
+        ],
+        "B": [
+          "环",
+          "束"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 108,
+      "maxProcsPerWave": 2,
+      "maxProcsPerBattle": 3,
+      "maxTargets": 2,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 4000bp；其余依次以 4000/2000bp 在 +0/6 刻送达指定落点。以同一安全点为环心，护边与环带相交的两只不同敌取40%/20%；不因有两道环叠出两份新伤。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          4000,
+          2000
+        ],
+        "delayTicks": [
+          0,
+          6
+        ],
+        "keepAtDonorBps": 4000,
+        "selection": "shelterEdgeEnemyInRing",
+        "geometry": {
+          "kind": "annulus",
+          "maxRangeU": 3.2,
+          "widthOrRadiusU": 1.8
+        },
+        "precondition": "以同一安全点为环心，护边与环带相交的两只不同敌取40%/20%；不因有两道环叠出两份新伤。",
+        "maxScheduledPackets": 2
+      },
+      "tradeoffOrFailCase": "推离站区或敌人切进内圈时分流失败；额外6刻内再穿过同一只不重给。",
+      "output": "synergy.star.k5",
+      "observationType": "synergy.star.k5",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    },
+    {
+      "synergyId": "SY_STAR_K6",
+      "label": "归束循线",
+      "weaponFormId": "star",
+      "kitId": "K6",
+      "gateId": "K6",
+      "classification": "neutral",
+      "preferredStance": "B",
+      "allowedPartsByStance": {
+        "A": [
+          "束"
+        ],
+        "B": [
+          "束"
+        ]
+      },
+      "triggerRootFamily": "nativeAttack",
+      "consumeTicketFamily": "synergy",
+      "windowTicks": 108,
+      "maxProcsPerWave": 1,
+      "maxProcsPerBattle": 2,
+      "maxTargets": 1,
+      "hardLockTicks": 360,
+      "damageOrEffectFormula": "设 B 为本拍实际命中中选中的单一基础份额；留原落点 4000bp；其余依次以 6000bp 在 +0 刻送达指定落点。实际返核后束轴与原线重合且已接触同核/同宿主，改该束60%至核伤区。",
+      "operation": {
+        "op": "routeExistingPacket",
+        "budgetSource": "oneLandedNativeContact",
+        "shareBps": [
+          6000
+        ],
+        "delayTicks": [
+          0
+        ],
+        "keepAtDonorBps": 4000,
+        "selection": "returnedCore",
+        "geometry": {
+          "kind": "returnLane",
+          "maxRangeU": 4,
+          "widthOrRadiusU": 0.75
+        },
+        "precondition": "实际返核后束轴与原线重合且已接触同核/同宿主，改该束60%至核伤区。",
+        "maxScheduledPackets": 1
+      },
+      "tradeoffOrFailCase": "一旦核关闭，改走普通线；环刃过线不算束击返核，也不增加核量。",
+      "output": "synergy.star.k6",
+      "observationType": "synergy.star.k6",
+      "generatesRoot": false,
+      "energyRefund": 0,
+      "permanentMultiplierAdded": 0,
+      "outputOrigin": "derived",
+      "terminal": true
+    }
+  ],
+  "acceptanceVectors": [
+    {
+      "case": "K1 三体同爆",
+      "synergyId": "SY_GU_K1",
+      "nativeRoot": "a-12",
+      "priorRoot": "g-8",
+      "gateTick": 100,
+      "impactTick": 151,
+      "envelope": 1000,
+      "keep": 600,
+      "derivedSlices": [
+        {
+          "offset": 0,
+          "to": "second marked UID",
+          "amount": 250
+        },
+        {
+          "offset": 8,
+          "to": "third marked UID",
+          "amount": 150
+        }
+      ],
+      "expect": "三活体同代且投影/印有效；三区未减免前600+250+150=1000。少一实印不消票，原生爆仍照常。"
+    },
+    {
+      "case": "K3 半开窗末刻",
+      "synergyId": "SY_BLADE_K3",
+      "nativeRoot": "a-21",
+      "priorRoot": "g-13",
+      "gateTick": 500,
+      "impactTick": 571,
+      "envelope": 1000,
+      "keep": 200,
+      "derivedSlices": [
+        {
+          "offset": 0,
+          "to": "same-host open hurtbox",
+          "amount": 800
+        }
+      ],
+      "expect": "其余条件满足且真实开口至少至572有效；t=571可，572拒；从壳转为裸血不是另铸800。"
+    },
+    {
+      "case": "K6 真返核后另取一条回剑",
+      "synergyId": "SY_SWORD_K6",
+      "nativeRoot": "a-33",
+      "priorRoot": "projectile-5",
+      "gateTick": 200,
+      "impactTick": 280,
+      "envelope": 1000,
+      "keep": 250,
+      "derivedSlices": [
+        {
+          "offset": 0,
+          "to": "same corePartUID",
+          "amount": 750
+        }
+      ],
+      "expect": "原弹在200刻真返核，280刻另一次原生回剑几何成立；若200刻只是挡弹不返核，则拒；若重用projectile-5也拒。"
+    },
+    {
+      "case": "K5 跨相不退款",
+      "synergyId": "SY_GU_K5",
+      "nativeRoot": "a-46",
+      "priorRoot": "g-39",
+      "gateTick": 200,
+      "impactTick": 220,
+      "envelope": 1000,
+      "keep": 150,
+      "derivedSlices": [
+        {
+          "offset": 0,
+          "to": "same marked target",
+          "amount": 550
+        },
+        {
+          "offset": 18,
+          "to": "same marked target",
+          "amount": 300
+        }
+      ],
+      "expect": "t=220 同一原件实付700，t=238应补300但若237换相则补0；不得打新体、回满票或额外返还300。"
+    }
+  ]
+}

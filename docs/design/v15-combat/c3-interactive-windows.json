@@ -1,0 +1,458 @@
+{
+  "schemaVersion": "v15.c3.1",
+  "status": "proposed_spec_not_runtime",
+  "sourceSHA": "51d7993656ea3dc5174e6cc88e0febb79cbb471f",
+  "archiveSHA": "52a33daaef041134ff3ff5bc217b0f213c8bc243",
+  "hz": 120,
+  "timeUnit": "battle_tick",
+  "timebase": {
+    "anchor": "t0 = 本次可见的原生施法/弹列开始刻；不是楼层开始或首击刻。下列时间均为 t − t0。",
+    "intervals": "[0,openTick), [openTick,closeTick), [closeTick,+∞)",
+    "minFirstThreatOffsetTicks": 120,
+    "inputStamp": "queueInput(s,input) stamps s.tick+1; legal contact tick, not DOM event time, decides.",
+    "lateInput": "不缓存早按到开窗，不回拨已经结算的刻；按得早但合法行进后才命中的普通攻击始终照常。",
+    "pause": "暂停/失焦/隐藏/对话框冻结战斗钟并清设备按住态；恢复不补输入、不过期前一键。",
+    "playback": "标准1×=120战斗刻/前台秒。首张威胁到关闭以1×给可互动前台呈现；1.8× blitz 若保留，不宣称0.6–1.2墙钟秒，需给开战前标准速度选项。两种速度的同带逻辑不变。",
+    "noBankedIntent": "examRespond 只在 [open,close) 收意图，禁止早按占槽；真正接触也须在该区间。原生普通攻击照常。"
+  },
+  "coordinates": {
+    "landscapeDesignPx": [
+      800,
+      480
+    ],
+    "portraitDesignPx": [
+      480,
+      800
+    ],
+    "wideHalfWorld": [
+      15.6,
+      9.6
+    ],
+    "classicHalfWorld": [
+      9.15,
+      5.2
+    ],
+    "projection": "src/components/towerInk/view.ts: projection/layout；归一前使用镜头(cx,cy,zoom)，竖屏仅转世界向量；设计像素与 CSS 像素、世界步长不混算。",
+    "collision": "一律在 towerInk 世界单位中取活体、真部件/飞弹、实际原生攻击覆盖和视线；按钮外框绝不膨胀战斗半径。"
+  },
+  "input": {
+    "command": "examRespond",
+    "status": "proposed_ArenaInput_variant",
+    "payload": [
+      "attemptID",
+      "waveID",
+      "phaseID",
+      "castUID",
+      "rootEventID",
+      "windowId",
+      "targetUID",
+      "partUID"
+    ],
+    "noAuthorityFromPayload": true,
+    "intent": "一次请求当前已标记的战术动作，保留正常前移/攻击/转向/弹道时间和站位成本；只作本次输入，不自动改变后续托管模式。",
+    "desktop": {
+      "keyCode": "KeyT",
+      "button": "主键单击同一可聚焦响应钉；键盘 T 与按钮语义相同，不再监听场景点击。",
+      "scope": "战场可见且不是文本输入/模态焦点；忽略 repeat/composing/修饰键；聚焦原生按钮的无障碍 click 也归并为同一激活。"
+    },
+    "mobile": {
+      "viewportCssPx": [
+        390,
+        844
+      ],
+      "targetCssPx": [
+        48,
+        48
+      ],
+      "minCssPx": [
+        44,
+        44
+      ],
+      "gesture": "一次点按响应钉；不要求拖拽瞄准、双击、双指或长按。原摇杆仍可用于预先选位。",
+      "placement": "控制裙边预留单槽，避开安全区、摇杆和技能；可见形状挂实际世界目标，按钮不叠于移动目标。"
+    },
+    "dedupe": "只走 button activation 或非重复 keydown，一次指针周期不得同时生成 pointerup+click 两条；pointercancel/焦点丢失不发指令。组内同根重复不得产生额外效果。",
+    "competingMarkers": "仅 1 个可执行主钉，按（最早关闭刻、离玩家实际距离、稳定实体 UID、castUID）取首；已显示根在失效/结束前不换。并发辅考不可覆盖主窗口，若不能给满前摇则不得作为玩家必答/精通机会。时间轴不得为同根重开。",
+    "reducedMotion": "仍显示预告（空心+箭纹+预）、可破（双线轮廓+题图标+应）、通过/错过（实勾或断叉+文字）；余时以数字/分格倒数，禁闪烁、震屏与必读扫光。不依赖声/色。战斗时间、命中容差和按钮焦点不变。",
+    "observationTrigger": "按钮不造命中；包括 Auto 在内的正当原生动作可自然满足同一判据。精通不等于玩家操作，使用真实输入带区分。"
+  },
+  "ledger": {
+    "authority": "只有原生攻击、受击、敌人读条/弹幕供不可再造根；UI、时钟、红圈、派生与 Observation 从不造根。",
+    "scope": [
+      "attemptID",
+      "waveID",
+      "phaseID",
+      "castUID",
+      "rootEventID"
+    ],
+    "ordering": "有效参与者+真实威胁+合法同相位原生根→时窗/视线/真实接触/费用可付→距离/实体UID稳定排序→本场根与共享族票同时原子核销并支付动作→单次派生结果/只读Observation。点击只递交意图，不抢占保留票。",
+    "maxAcceptedPerRoot": 1,
+    "familyBudget": "使用 C1/C2/§3 现有队伍族券和不可缩短硬锁，不开红圈专用第二本券；同一根同时满足 C2/另族时只能有一个消费方。",
+    "refundOnWaveChange": false,
+    "createsRoot": false,
+    "energyRefund": 0,
+    "permanentMultiplierAdded": 0,
+    "failure": "实际接触前的无效输入不扣；真实截弹已成功且核销后若返弹落空，不返票、不补伤。对同一原生事件的不同观察不是多次消费。",
+    "rejectionCodes": [
+      "EARLY",
+      "CLOSED",
+      "STALE_CONTEXT",
+      "NOT_NATIVE",
+      "DEAD_OR_ABSENT",
+      "TARGET_CHANGED",
+      "NO_LINE_OR_CONTACT",
+      "ACTION_UNAVAILABLE",
+      "ALREADY_SPENT",
+      "FAMILY_LOCKED",
+      "IMMUNE",
+      "UNREFLECTABLE",
+      "NO_TIME_LEFT"
+    ],
+    "practice": "复用判定但独立 attempt ledger，退出零掉落/首通/扣药/XP/存档写入。"
+  },
+  "comparison": {
+    "meaning": "固定站位、相同战场/装备/读条/可用行动；A=安全轨第一次完成同一局部里程碑的校准刻；m=真接触刻，F=到同一里程碑的固定后续耗时，M=m+F。Δ=A−M，负数即此手操不如托管。",
+    "fixtureNotPolicy": "A/F/示例刻是供 Wave 2 构造配对试演的设计验收靶，不是给 AI 注入的延迟、实测均值或强制胜负。F=0 的里程碑取有效接触本刻。实际未出现或先杀记 NA，不回填 A、不保证净收益；不以手按或特效作命中。",
+    "controls": [
+      "同源同装 Auto 且无输入",
+      "同源同装 Manual 及时且真实接触",
+      "仅改接触到 closeTick 或目标遮挡",
+      "仅改输入为重复、派生或旧根",
+      "Auto 先期已有更好位置/先杀，允许更快或 NA"
+    ],
+    "score": "分别记录输入刻、合法接触刻、局部里程碑刻、真实终局刻和结果；不把局部差当作整关提速/胜率。"
+  },
+  "sourceRefs": [
+    "src/engine/towerInk/index.ts#ARENA_HZ|queueInput|cleanArenaInput|stepArena",
+    "src/engine/towerInk/geometry.ts#arenaHalfX|arenaHalfY|inLane|touches",
+    "src/engine/towerInk/motion.ts#think|intent",
+    "src/engine/towerFusion.ts#wideArena",
+    "src/components/towerInk/hands.ts#bindHands",
+    "src/components/towerInk/view.ts#projection|layout",
+    "src/components/towerInk/InkDuel.tsx#visibility|timer.sample",
+    "src/engine/towerInk/ecology.ts#blink_assassin|shaman_lantern",
+    "src/engine/towerInk/worldBossArena.ts#pillarsBroken|starCoreBlasts"
+  ],
+  "windows": [
+    {
+      "examId": "Q1",
+      "windowId": "WIN_Q1",
+      "title": "密群合围",
+      "telegraphTicks": 72,
+      "windowTicks": 120,
+      "openTick": 72,
+      "closeTick": 192,
+      "threat": "先头怪启动合围呼令；预告夹口而非全屏吸怪",
+      "family": "gather",
+      "geometry": {
+        "shape": "convergenceDisk",
+        "radiusWorld": 1.6,
+        "maxTargets": 3
+      },
+      "cue": "两侧箭头会合在三点圆内",
+      "auto": {
+        "decisionSource": "可见预告/活体位置/实际弹线/本方可用动作，不读未来输入；正常可用真实动作及同一窗口，无最低等候。",
+        "route": "沿安全边沿迎第一批，优先用已有的范围出手打入群，再正常收尾。",
+        "passPredicate": "同批 6 个普通敌人中 360t 内击破 ≥3 个不同活体；打空或尸体不计。",
+        "referenceMilestoneTick": 174
+      },
+      "manual": {
+        "action": "预先站在夹口，把下一次已有范围动作转向即将相交的三体；本次不再追外围。",
+        "predicate": "同一原生动作范围内、同批、同相位≥3 个此前仍活的不同目标被真实命中且各有正伤；不复制伤害，不把段数当人数。",
+        "observationType": "exam.cluster.contact",
+        "maxAffectedTargets": 3,
+        "exampleContactTick": 116,
+        "followthroughTicks": 0,
+        "referenceMilestoneTick": 116,
+        "referenceSavedTicks": 58,
+        "savedTicksMin": -17,
+        "savedTicksMax": 102
+      },
+      "pairedMilestone": "本批三体首次均被该次范围动作真实触及",
+      "missOrCounter": "分散队形、不受聚的王、障碍断线，均不拉入夹口。",
+      "observationNote": "使用契约 §3.2 完整 Observation 信封；type 为拟增旁路子类，不能用于发奖。sourceUID/targetUID/partUID/castUID 按实关联；有子事件仍沿原根、origin=derived。",
+      "pairedFixture": "六个小体分两股靠近，三体进入1.6步夹口；原生范围行动已就绪。安全线等更多敌人归堆，提前转身换更早三次命中，不凭空聚怪。",
+      "visualCueRef": "AV_Q1"
+    },
+    {
+      "examId": "Q2",
+      "windowId": "WIN_Q2",
+      "title": "分散远程",
+      "telegraphTicks": 80,
+      "windowTicks": 96,
+      "openTick": 80,
+      "closeTick": 176,
+      "threat": "远点之一亮起可断读条；另一点标明射角",
+      "family": "interrupt",
+      "geometry": {
+        "shape": "casterSideLane",
+        "maxLineWorld": 5.2,
+        "maxHalfWidthWorld": 0.55
+      },
+      "cue": "两支不同方向的箭；点亮可断的那支",
+      "auto": {
+        "decisionSource": "可见预告/活体位置/实际弹线/本方可用动作，不读未来输入；正常可用真实动作及同一窗口，无最低等候。",
+        "route": "避开交火扇，经掩体侧路攻击能触达的远点；也可让两发真弹被实际截住。",
+        "passPredicate": "至少一名远威胁被真打断/击破，或同轮挡下两枚不同有效弹。",
+        "referenceMilestoneTick": 156
+      },
+      "manual": {
+        "action": "在侧路提前对准标记的活施法者，以可用动作截其读条；本次不顾另一射角。",
+        "predicate": "实际可断 castUID 未兑现、来线未被前排截住；释放体相交而读条由活动转取消。仅锁定、受伤不取消不算。",
+        "observationType": "exam.backline.cut",
+        "maxAffectedTargets": 1,
+        "exampleContactTick": 108,
+        "followthroughTicks": 0,
+        "referenceMilestoneTick": 108,
+        "referenceSavedTicks": 48,
+        "savedTicksMin": -19,
+        "savedTicksMax": 76
+      },
+      "pairedMilestone": "同一标记后排威胁第一次被取消或击破",
+      "missOrCounter": "若是不可断光束或掩体挡实线，转安全侧移，不给禁疗/全屏沉默。",
+      "observationNote": "使用契约 §3.2 完整 Observation 信封；type 为拟增旁路子类，不能用于发奖。sourceUID/targetUID/partUID/castUID 按实关联；有子事件仍沿原根、origin=derived。",
+      "pairedFixture": "两名施法者分处掩体后，正面会先撞盾；玩家与AI看到同一条无遮挡侧路，有原生打断，读条尚未完成。",
+      "visualCueRef": "AV_Q2"
+    },
+    {
+      "examId": "Q3",
+      "windowId": "WIN_Q3",
+      "title": "重盾硬定",
+      "telegraphTicks": 84,
+      "windowTicks": 108,
+      "openTick": 84,
+      "closeTick": 192,
+      "threat": "重装抬盾，侧缝而非正面出现楔形印",
+      "family": "breach",
+      "geometry": {
+        "shape": "flankWedge",
+        "halfAngleDeg": 40,
+        "maxRangeWorld": 1.7
+      },
+      "cue": "缺口盾面指向侧缝",
+      "auto": {
+        "decisionSource": "可见预告/活体位置/实际弹线/本方可用动作，不读未来输入；正常可用真实动作及同一窗口，无最低等候。",
+        "route": "保留原生削定动作，循正常节拍打空盾/定力，或诱重装碰到真实柱。",
+        "passPredicate": "盾/定力从正数实际下降到 0 并进入空门，或冲撞柱给出真实空门；仍可普通伤害过关。",
+        "referenceMilestoneTick": 204
+      },
+      "manual": {
+        "action": "提前贴侧缝，以本来可出的这一击破最后一格；放弃正面较安全的位置。",
+        "predicate": "目标会受破定、楔区及原生武器范围同时成立；真盾/定力 before>0, after=0 并 actualOpenUntil>tick。不忽略剩余盾量/免疫窗。",
+        "observationType": "exam.shell.open",
+        "maxAffectedTargets": 1,
+        "exampleContactTick": 132,
+        "followthroughTicks": 0,
+        "referenceMilestoneTick": 132,
+        "referenceSavedTicks": 72,
+        "savedTicksMin": 13,
+        "savedTicksMax": 120
+      },
+      "pairedMilestone": "这面盾第一次合法开启空门",
+      "missOrCounter": "破不了最后一格只记普通伤；重复命中已开的门不刷新空门。",
+      "observationNote": "使用契约 §3.2 完整 Observation 信封；type 为拟增旁路子类，不能用于发奖。sourceUID/targetUID/partUID/castUID 按实关联；有子事件仍沿原根、origin=derived。",
+      "pairedFixture": "剩一次已有攻击可清的盾/定力，敌面向稳定；安全线等常规削定，贴侧缝可更早有效出手，非按键清满盾。",
+      "visualCueRef": "AV_Q3"
+    },
+    {
+      "examId": "Q4",
+      "windowId": "WIN_Q4",
+      "title": "突袭反制",
+      "telegraphTicks": 72,
+      "windowTicks": 96,
+      "openTick": 72,
+      "closeTick": 168,
+      "threat": "影刺锁一次方向，显示真实落点与固定线；未取消时 t168 结算",
+      "family": "interrupt",
+      "geometry": {
+        "shape": "activeCasterContact",
+        "maxRangeWorld": 1.35,
+        "attackGeometryOwner": "C4 Q4（此处1.35仅为反断者的近身响应资格，并非敌方突袭半径）"
+      },
+      "cue": "钩向箭头后保留侧撤空位",
+      "auto": {
+        "decisionSource": "可见预告/活体位置/实际弹线/本方可用动作，不读未来输入；正常可用真实动作及同一窗口，无最低等候。",
+        "route": "从前摇起走最短安全侧路，或预留真实格挡/代承，保住第二次独立压力点。",
+        "passPredicate": "两次独立冲袭至少一次实际避/挡/代承，结算英雄仍活；粗命中、护盾与 HP 分账。",
+        "referenceMilestoneTick": 196
+      },
+      "manual": {
+        "action": "已预留动作且施法者明示可断时，截真身逼他收势；若不愿贴身，照常横撤即可及格。",
+        "predicate": "实击带此 castUID 的活施法者并实际取消尚未结算冲袭；非实体残影不受击。若只是横撤，以未相交记录避让，不标反断。",
+        "observationType": "exam.ambush.reversed",
+        "maxAffectedTargets": 1,
+        "exampleContactTick": 112,
+        "followthroughTicks": 24,
+        "referenceMilestoneTick": 136,
+        "referenceSavedTicks": 60,
+        "savedTicksMin": 5,
+        "savedTicksMax": 100
+      },
+      "pairedMilestone": "本轮危险消除后恢复首次实击；参考手操截断后原生再出手24t，托管绕回后首击",
+      "missOrCounter": "后锁方向不追踪玩家，t168 起本根不可反断；已取消不再补伤，错时不锁血。",
+      "observationNote": "使用契约 §3.2 完整 Observation 信封；type 为拟增旁路子类，不能用于发奖。sourceUID/targetUID/partUID/castUID 按实关联；有子事件仍沿原根、origin=derived。",
+      "pairedFixture": "活施法者在己方一次原生动作可及处，目标在锁线内且有安全侧路；退至安全位再折回的参照首击196t，反断后还需24t才能再出手。",
+      "visualCueRef": "AV_Q4"
+    },
+    {
+      "examId": "Q5",
+      "windowId": "WIN_Q5",
+      "title": "长线孤王",
+      "telegraphTicks": 96,
+      "windowTicks": 144,
+      "openTick": 96,
+      "closeTick": 240,
+      "threat": "本相位换息时，活真身暴露的一侧有双相刻印",
+      "family": "anchor",
+      "geometry": {
+        "shape": "phaseSideWedge",
+        "halfAngleDeg": 45,
+        "maxRangeWorld": 2.4
+      },
+      "cue": "两半印面，一实一空",
+      "auto": {
+        "decisionSource": "可见预告/活体位置/实际弹线/本方可用动作，不读未来输入；正常可用真实动作及同一窗口，无最低等候。",
+        "route": "在安全弧上用原兵形续击；下一相位再接触。裸卡与无护道人均可，不靠两轮破定。",
+        "passPredicate": "两个不同 phaseID 各有对活体暴露面的正伤；自然早杀仍算通关，本题未出够两相时精通 NA。",
+        "referenceMilestoneTick": 222
+      },
+      "manual": {
+        "action": "预先留住一次原生出手抢露侧：对准是真身而非相位残像，舍去提前打抗性面的一击。",
+        "predicate": "新暴露侧法线内有实际碰撞/正伤，登记当前真实 phaseID；同相重复不算第二相。",
+        "observationType": "exam.phase.contact",
+        "maxAffectedTargets": 1,
+        "exampleContactTick": 148,
+        "followthroughTicks": 0,
+        "referenceMilestoneTick": 148,
+        "referenceSavedTicks": 74,
+        "savedTicksMin": -17,
+        "savedTicksMax": 126
+      },
+      "pairedMilestone": "本相位首次击中真实暴露面，第二相另起合法原生威胁",
+      "missOrCounter": "相位已离场/未暴露不补发伤害；不能靠切换兵形清记录。",
+      "observationNote": "使用契约 §3.2 完整 Observation 信封；type 为拟增旁路子类，不能用于发奖。sourceUID/targetUID/partUID/castUID 按实关联；有子事件仍沿原根、origin=derived。",
+      "pairedFixture": "孤王暴露侧翼覆盖两套参照命中刻且有下一相；普通侧攻也能命中。托管恰在有利侧可更早，本次与下一相分别计。",
+      "visualCueRef": "AV_Q5"
+    },
+    {
+      "examId": "Q6",
+      "windowId": "WIN_Q6",
+      "title": "断法拆柱",
+      "telegraphTicks": 72,
+      "windowTicks": 96,
+      "openTick": 72,
+      "closeTick": 168,
+      "threat": "限时读条亮出部件与归属；可断护柱者和不可断祭本体形状不同",
+      "family": "interrupt",
+      "geometry": {
+        "shape": "livePartOrCaster",
+        "maxRangeWorld": 4,
+        "requiresNativeActionReach": true
+      },
+      "cue": "断口柱旁写剩余真实部件数",
+      "auto": {
+        "decisionSource": "可见预告/活体位置/实际弹线/本方可用动作，不读未来输入；正常可用真实动作及同一窗口，无最低等候。",
+        "route": "先压最近存活部件，若护柱者可断则保留一次合法打断；一柱与全阵分别计。",
+        "passPredicate": "至少一指定部件真实死亡或可断施法实际取消；是否完全截断看各部件终局，不看红圈变色。",
+        "referenceMilestoneTick": 198
+      },
+      "manual": {
+        "action": "切到裸露柱芯打掉最后一段，或截中可断护柱施法；不把单柱等同全灭祭法。",
+        "predicate": "同一有效 partUID 的 HP 正到零，或明示可断 castUID 从活动到取消。参考配对只比同一根/柱；篡取别根部件不算。",
+        "observationType": "exam.part.denied",
+        "maxAffectedTargets": 1,
+        "exampleContactTick": 108,
+        "followthroughTicks": 0,
+        "referenceMilestoneTick": 108,
+        "referenceSavedTicks": 90,
+        "savedTicksMin": 31,
+        "savedTicksMax": 126
+      },
+      "pairedMilestone": "同一限时柱实际死亡或同一护柱施法被取消",
+      "missOrCounter": "空钉、打到挡身者、剩余多柱仍献祭，不能标成全断；不把世界王机制硬贴主塔。",
+      "observationNote": "使用契约 §3.2 完整 Observation 信封；type 为拟增旁路子类，不能用于发奖。sourceUID/targetUID/partUID/castUID 按实关联；有子事件仍沿原根、origin=derived。",
+      "pairedFixture": "同一限时柱剩一次合法普攻可破，读条晚于198t，允许转火；本体免断时不可只点本体跳过祭法。",
+      "visualCueRef": "AV_Q6"
+    },
+    {
+      "examId": "Q7",
+      "windowId": "WIN_Q7",
+      "title": "断招清灯",
+      "telegraphTicks": 64,
+      "windowTicks": 84,
+      "openTick": 64,
+      "closeTick": 148,
+      "threat": "灯身或护灯施法者预告本批续命/召唤；标记灯与本批小体",
+      "family": "interrupt",
+      "geometry": {
+        "shape": "liveLampOrCaster",
+        "maxRangeWorld": 3.1,
+        "requiresNativeActionReach": true
+      },
+      "cue": "空焰灯芯叠断杠",
+      "auto": {
+        "decisionSource": "可见预告/活体位置/实际弹线/本方可用动作，不读未来输入；正常可用真实动作及同一窗口，无最低等候。",
+        "route": "能碰源头则斩灯，离得远就压本批标记小体，普通清场也有效。",
+        "passPredicate": "本轮灯源/施法被真实取消，或清完本轮标记的两个不同召唤体；自然消失、空目标、捏造恢复损失不计。",
+        "referenceMilestoneTick": 142
+      },
+      "manual": {
+        "action": "沿灯芯缺口优先处理明示可断的施法；没有真取消时保留普通攻击，不伪造清灯。",
+        "predicate": "已存在的灯死亡，或读条实际取消；且该灯本次绑定治疗/召唤未兑现。若先施放后杀，不回滚既成疗效。",
+        "observationType": "exam.lantern.cut",
+        "maxAffectedTargets": 1,
+        "exampleContactTick": 106,
+        "followthroughTicks": 0,
+        "referenceMilestoneTick": 106,
+        "referenceSavedTicks": 36,
+        "savedTicksMin": -5,
+        "savedTicksMax": 78
+      },
+      "pairedMilestone": "本轮已标记灯源的首个有效终止",
+      "missOrCounter": "坦克挡视线/治疗已结算不追溯；普通方式清召唤体仍可及格。",
+      "observationNote": "使用契约 §3.2 完整 Observation 信封；type 为拟增旁路子类，不能用于发奖。sourceUID/targetUID/partUID/castUID 按实关联；有子事件仍沿原根、origin=derived。",
+      "pairedFixture": "同一灯已开始可取消读条，尚未给治疗/召唤，本应有一次真出手；抢灯会放出杂兵，晚斩不追溯已成效果。",
+      "visualCueRef": "AV_Q7"
+    },
+    {
+      "examId": "Q8",
+      "windowId": "WIN_Q8",
+      "title": "弹幕返核",
+      "telegraphTicks": 60,
+      "windowTicks": 72,
+      "openTick": 60,
+      "closeTick": 132,
+      "threat": "已发起的原生弹列显示可截实弹及回核线；地火/光束无回核标记",
+      "family": "intercept",
+      "geometry": {
+        "shape": "sweptBoltContact",
+        "maxCatchRadiusWorld": 0.7,
+        "requiresSweptOverlap": true
+      },
+      "cue": "可截飞矢与菱形核用实线连接",
+      "auto": {
+        "decisionSource": "可见预告/活体位置/实际弹线/本方可用动作，不读未来输入；正常可用真实动作及同一窗口，无最低等候。",
+        "route": "取持续可见安全扇口，或挡掉一枚真实弹，再以正常出手贴回暴露核。",
+        "passPredicate": "本列真弹结算时安全离开危险扇或确有有效挡弹；幕内没有弹不得判截弹。",
+        "referenceMilestoneTick": 174
+      },
+      "manual": {
+        "action": "预站返线，以一次具备资格的原生格挡/场上挡位接一枚可返弹，派生弹沿实际来线返核。",
+        "predicate": "[开,闭) 内与活弹扫掠相交、核销其原生根；只有返弹随后实际触核并有正作用才出精通事件，截到但核落空仅记拦截。",
+        "observationType": "exam.return.contact",
+        "maxAffectedTargets": 1,
+        "exampleContactTick": 96,
+        "followthroughTicks": 18,
+        "referenceMilestoneTick": 114,
+        "referenceSavedTicks": 60,
+        "savedTicksMin": 25,
+        "savedTicksMax": 96
+      },
+      "pairedMilestone": "同一活核第一次受合法伤/破核；参考返弹从接触到核18t，安全路线后用普通命中",
+      "missOrCounter": "不能反激光/地火，不能用空屏或派生返弹再拦再返；核在飞行中离相则记无实效，不退款。",
+      "observationNote": "使用契约 §3.2 完整 Observation 信封；type 为拟增旁路子类，不能用于发奖。sourceUID/targetUID/partUID/castUID 按实关联；有子事件仍沿原根、origin=derived。",
+      "pairedFixture": "一枚可反实弹进入截点，核在两参照命中期都活着；截点至核飞行18t。安全扇够普通横移，绕过后能普通实击同一个核。",
+      "visualCueRef": "AV_Q8"
+    }
+  ]
+}

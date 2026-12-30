@@ -1,0 +1,4302 @@
+{
+  "schemaVersion": "V15-DOT1-C6-W1.1",
+  "scope": "frozen combat design, reference state machine and real data mutation tests; not an engine win or playtest",
+  "baseSourceSHA": "51d7993656ea3dc5174e6cc88e0febb79cbb471f",
+  "inputSHAs": {
+    "c1-guardians-105-nodes.json": "b58b9865b13835be43dba33f75255283223dc23003f3f5e6f02e8221f5ebf649",
+    "c2-weapon-kit-synergies.json": "47382bb9f7a03ffb2b59d22757e4f8fd85d9d5ae4726fd060a898363802e63a9",
+    "c3-interactive-windows.json": "d95ad1756bbc6c25e6b0890f9c184ba4c9ccf69710c9793462312efe70fa16cf",
+    "c4-48-exams-and-fixes.json": "66b0f9a0073787b9b6f41ce423b7967758e9097860c26fd501664ce15337da68",
+    "c5-audiovisual-lexicon.json": "ab0f26f1c9fc15a14b79ef5bed0a2746d7672a3f80a4cc09246e364627a9fc52"
+  },
+  "sourceSHAs": {
+    "src/data/starGuardians.ts": "d3d9874b23556986fc8464631134bd7db870bc9da898160f574fef28abe509c2",
+    "src/data/towerBestiary.ts": "e18720644ba98619b53993ffe26f04f3874ba27ed45578d166c0d4c7c6fc5775",
+    "src/data/towerEcology.ts": "fcc2ada59e405c0b7ff79160e2c3d8c4a4ef7aaac33b14a9be6d5c8e379f4906",
+    "src/engine/towerInk/moves.ts": "b2cc7159fb58caff4d142a212912fe3a98ace0d14258550ed52733fd94e7109a",
+    "src/engine/towerInk/chainPush.ts": "60dd910e7c844db56278a0566c8744683fe70469d2e31b7d3f030b6e20226af0",
+    "src/audio/inkSynth.ts": "3a45fd0a7705ed3187160d8ba4b05e5f68ddef4c18ddc960751c72c76dc01c20",
+    "src/engine/combat/CombatEngine.ts": "985b1c5ce7d1c7f4f11cf64669cf6539e00690f91393ae0b3a598bb97892d527",
+    "docs/contracts/V15_NUMERICAL_COMBAT_CONTRACT.md": "04a25d1861faf01b2f45dfada92828c3b32d919453d5181e6ef84e5a70c5d0ce",
+    "src/engine/towerFusion.ts": "7b66dd21561bd7d0b10f8bcb51d8e325756d61690d8c05278c5d635e458ba0c9",
+    "src/components/towerInk/clock.ts": "90f8bd7b3b1c6065c4fc7d5bfb42a9929d49077a0de90519f5a951c6b773a413",
+    "src/engine/towerInk/geometry.ts": "c41485a28bbbb3670b413a86b0bf704509bf1c1b4e2a8359d2912f7e15a4d431"
+  },
+  "result": {
+    "guardians": {
+      "guardians": 15,
+      "elites": 12,
+      "baseProofs": 15,
+      "upgrades": 105,
+      "familyLocks": {
+        "anchor": 1200,
+        "breach": 360,
+        "conversion": 480,
+        "gather": 480,
+        "intercept": 240,
+        "interrupt": 720,
+        "movement": 720,
+        "rescue": 720,
+        "tempo": 480
+      }
+    },
+    "synergies": {
+      "cells": 30,
+      "classificationCounts": {
+        "core": 10,
+        "negative": 8,
+        "neutral": 12
+      }
+    },
+    "graph": {
+      "vertices": 67,
+      "uniqueEdges": 64,
+      "acyclic": true
+    },
+    "windows": 8,
+    "exams": {
+      "examFloors": 48,
+      "distinctKings": 15,
+      "assignedPerQuestion": {
+        "Q1": 6,
+        "Q2": 6,
+        "Q3": 6,
+        "Q8": 6,
+        "Q4": 6,
+        "Q7": 6,
+        "Q5": 6,
+        "Q6": 6
+      },
+      "routes": 25,
+      "singleGuardianBans": 15,
+      "singleFormBans": 5,
+      "jointBans": 75,
+      "questionChecks": 760,
+      "floorChecks": 4560,
+      "minDistinctTactics": 2,
+      "minWithoutGuardian": 2,
+      "q5ExplicitChecks": 3,
+      "metric": "Each entry is [min distinct tactics, min no-guardian tactics] across all six matching checkpoints. Eligibility/declared action sequences only; not engine wins.",
+      "cases": [
+        {
+          "guardian": "long_gong",
+          "form": null,
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "feng_jiuge",
+          "form": null,
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "chen_yi",
+          "form": null,
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "bo_qing",
+          "form": null,
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "bai_ningbing",
+          "form": null,
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "zi_shan",
+          "form": null,
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "wu_yong",
+          "form": null,
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "lu_weiyin",
+          "form": null,
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "hei_loulan",
+          "form": null,
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "dongfang_changfan",
+          "form": null,
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "qihai_laozu",
+          "form": null,
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "chu_du",
+          "form": null,
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "xing_su",
+          "form": null,
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "hong_lian",
+          "form": null,
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "you_hun",
+          "form": null,
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": null,
+          "form": "sword",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": null,
+          "form": "blade",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": null,
+          "form": "thunder",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": null,
+          "form": "gu",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": null,
+          "form": "star",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "long_gong",
+          "form": "sword",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "long_gong",
+          "form": "blade",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "long_gong",
+          "form": "thunder",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "long_gong",
+          "form": "gu",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "long_gong",
+          "form": "star",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "feng_jiuge",
+          "form": "sword",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "feng_jiuge",
+          "form": "blade",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "feng_jiuge",
+          "form": "thunder",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "feng_jiuge",
+          "form": "gu",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "feng_jiuge",
+          "form": "star",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "chen_yi",
+          "form": "sword",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "chen_yi",
+          "form": "blade",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "chen_yi",
+          "form": "thunder",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "chen_yi",
+          "form": "gu",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "chen_yi",
+          "form": "star",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "bo_qing",
+          "form": "sword",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "bo_qing",
+          "form": "blade",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "bo_qing",
+          "form": "thunder",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "bo_qing",
+          "form": "gu",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "bo_qing",
+          "form": "star",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "bai_ningbing",
+          "form": "sword",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "bai_ningbing",
+          "form": "blade",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "bai_ningbing",
+          "form": "thunder",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "bai_ningbing",
+          "form": "gu",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "bai_ningbing",
+          "form": "star",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "zi_shan",
+          "form": "sword",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "zi_shan",
+          "form": "blade",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "zi_shan",
+          "form": "thunder",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "zi_shan",
+          "form": "gu",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "zi_shan",
+          "form": "star",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "wu_yong",
+          "form": "sword",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "wu_yong",
+          "form": "blade",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "wu_yong",
+          "form": "thunder",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "wu_yong",
+          "form": "gu",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "wu_yong",
+          "form": "star",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "lu_weiyin",
+          "form": "sword",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              2,
+              2
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "lu_weiyin",
+          "form": "blade",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              2,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "lu_weiyin",
+          "form": "thunder",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "lu_weiyin",
+          "form": "gu",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "lu_weiyin",
+          "form": "star",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              2,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "hei_loulan",
+          "form": "sword",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "hei_loulan",
+          "form": "blade",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "hei_loulan",
+          "form": "thunder",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "hei_loulan",
+          "form": "gu",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "hei_loulan",
+          "form": "star",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "dongfang_changfan",
+          "form": "sword",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "dongfang_changfan",
+          "form": "blade",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "dongfang_changfan",
+          "form": "thunder",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "dongfang_changfan",
+          "form": "gu",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "dongfang_changfan",
+          "form": "star",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "qihai_laozu",
+          "form": "sword",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "qihai_laozu",
+          "form": "blade",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "qihai_laozu",
+          "form": "thunder",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "qihai_laozu",
+          "form": "gu",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "qihai_laozu",
+          "form": "star",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "chu_du",
+          "form": "sword",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "chu_du",
+          "form": "blade",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "chu_du",
+          "form": "thunder",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "chu_du",
+          "form": "gu",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "chu_du",
+          "form": "star",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "xing_su",
+          "form": "sword",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "xing_su",
+          "form": "blade",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "xing_su",
+          "form": "thunder",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "xing_su",
+          "form": "gu",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "xing_su",
+          "form": "star",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "hong_lian",
+          "form": "sword",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "hong_lian",
+          "form": "blade",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "hong_lian",
+          "form": "thunder",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "hong_lian",
+          "form": "gu",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "hong_lian",
+          "form": "star",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "you_hun",
+          "form": "sword",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "you_hun",
+          "form": "blade",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "you_hun",
+          "form": "thunder",
+          "perQuestionMinima": {
+            "Q1": [
+              3,
+              3
+            ],
+            "Q2": [
+              2,
+              2
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              3
+            ],
+            "Q6": [
+              2,
+              2
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "you_hun",
+          "form": "gu",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              3,
+              3
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              4,
+              3
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              2,
+              2
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "guardian": "you_hun",
+          "form": "star",
+          "perQuestionMinima": {
+            "Q1": [
+              2,
+              2
+            ],
+            "Q2": [
+              3,
+              3
+            ],
+            "Q3": [
+              2,
+              2
+            ],
+            "Q4": [
+              3,
+              3
+            ],
+            "Q5": [
+              3,
+              2
+            ],
+            "Q6": [
+              3,
+              3
+            ],
+            "Q7": [
+              3,
+              3
+            ],
+            "Q8": [
+              3,
+              3
+            ]
+          }
+        }
+      ]
+    },
+    "cues": {
+      "cues": 8,
+      "sourceCaps": {
+        "MAX_SWORDS": 112,
+        "MAX_EFFECTS": 40,
+        "MAX_DAMAGE_NUMBERS": 32,
+        "MAX_INK_PARTICLES": 96
+      },
+      "audioNames": 24
+    }
+  },
+  "ledger": {
+    "guardiansSample": "feng_jiuge",
+    "selectedSynergy": "SY_SWORD_K6",
+    "source": "isolated reference contract, not production replay",
+    "cases": [
+      {
+        "id": "L01",
+        "threat": "同原生根被不同原语族同时抢，调换先后",
+        "guardrail": "尝试级根键与原语族券一并核销；拒绝不再付费",
+        "observed": [
+          "ACCEPT",
+          "ROOT_USED",
+          true,
+          1
+        ],
+        "expected": [
+          "ACCEPT",
+          "ROOT_USED",
+          true,
+          1
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "L02",
+        "threat": "同原生根被不同原语族同时抢，调换先后",
+        "guardrail": "尝试级根键与原语族券一并核销；拒绝不再付费",
+        "observed": [
+          "ACCEPT",
+          "ROOT_USED",
+          true,
+          1
+        ],
+        "expected": [
+          "ACCEPT",
+          "ROOT_USED",
+          true,
+          1
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "L03",
+        "threat": "负对照：刻意把根键改为 family+ID",
+        "guardrail": "不正确的突变账本应出现双付；正确的两种先后均拒二次",
+        "observed": [
+          "ACCEPT",
+          "ACCEPT",
+          2
+        ],
+        "expected": [
+          "ACCEPT",
+          "ACCEPT",
+          2
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "L04",
+        "threat": "同刻独立原生根并非同根重放",
+        "guardrail": "不可仅用 tick 当去重键，两族各自真命中仍可过",
+        "observed": [
+          "ACCEPT",
+          "ACCEPT"
+        ],
+        "expected": [
+          "ACCEPT",
+          "ACCEPT"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "L05",
+        "threat": "4096 个同帧独立原生攻击，高攻速/多段不共根也要限次",
+        "guardrail": "全队同族硬锁而非个人冷却、跨目标不重置",
+        "observed": {
+          "ACCEPT": 1,
+          "FAMILY_LOCKED": 4095
+        },
+        "expected": {
+          "ACCEPT": 1,
+          "FAMILY_LOCKED": 4095
+        },
+        "status": "PASS"
+      },
+      {
+        "id": "L06",
+        "threat": "最短红圈每刻点击；首尾边界都测",
+        "guardrail": "输入须真命中；同根仅核销一次，close tick 已关窗",
+        "observed": {
+          "WINDOW_CLOSED": 2,
+          "ACCEPT": 1,
+          "ROOT_USED": 71
+        },
+        "expected": {
+          "WINDOW_CLOSED": 2,
+          "ACCEPT": 1,
+          "ROOT_USED": 71
+        },
+        "status": "PASS"
+      },
+      {
+        "id": "L07",
+        "threat": "空点、死体、无视线、越距、坏目标数后再作合法命中",
+        "guardrail": "全部预检置于核销之前；合法根不被污染",
+        "observed": [
+          [
+            "NO_HIT",
+            "NO_HIT",
+            "NO_HIT",
+            "NO_HIT",
+            "NO_HIT",
+            "TARGET_LIMIT",
+            "TARGET_LIMIT",
+            "TARGET_LIMIT"
+          ],
+          true,
+          "ACCEPT"
+        ],
+        "expected": [
+          [
+            "NO_HIT",
+            "NO_HIT",
+            "NO_HIT",
+            "NO_HIT",
+            "NO_HIT",
+            "TARGET_LIMIT",
+            "TARGET_LIMIT",
+            "TARGET_LIMIT"
+          ],
+          true,
+          "ACCEPT"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "L08",
+        "threat": "非整刻、NaN、过早/过晚与无穷窗",
+        "guardrail": "时钟必须是非负安全整数；拒绝不改账",
+        "observed": [
+          [
+            "WINDOW_CLOSED",
+            "WINDOW_CLOSED",
+            "WINDOW_CLOSED",
+            "WINDOW_CLOSED",
+            "WINDOW_CLOSED",
+            "WINDOW_CLOSED",
+            "WINDOW_CLOSED"
+          ],
+          true,
+          "ACCEPT"
+        ],
+        "expected": [
+          [
+            "WINDOW_CLOSED",
+            "WINDOW_CLOSED",
+            "WINDOW_CLOSED",
+            "WINDOW_CLOSED",
+            "WINDOW_CLOSED",
+            "WINDOW_CLOSED",
+            "WINDOW_CLOSED"
+          ],
+          true,
+          "ACCEPT"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "L09",
+        "threat": "伪原生、派生回灌、复制 ID 借权",
+        "guardrail": "只有本次原生签发记录是真；观察/子效果另造字符串无权",
+        "observed": [
+          "DERIVED",
+          "UNKNOWN_ROOT",
+          "UNKNOWN_ROOT",
+          0,
+          "ACCEPT"
+        ],
+        "expected": [
+          "DERIVED",
+          "UNKNOWN_ROOT",
+          "UNKNOWN_ROOT",
+          0,
+          "ACCEPT"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "L10",
+        "threat": "在关闭/换波/换相位后重放已预告窗口",
+        "guardrail": "换波不返根；旧相位证明不能给新相位结算",
+        "observed": [
+          "STALE_PHASE",
+          "STALE_PHASE",
+          "ACCEPT",
+          1
+        ],
+        "expected": [
+          "STALE_PHASE",
+          "STALE_PHASE",
+          "ACCEPT",
+          1
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "L11",
+        "threat": "换波、换位及个人 CD 归零绕同族锁",
+        "guardrail": "全队硬锁仅受单调战斗时钟影响；边界 lock 可再受理",
+        "observed": [
+          "ACCEPT",
+          "FAMILY_LOCKED",
+          "ACCEPT"
+        ],
+        "expected": [
+          "ACCEPT",
+          "FAMILY_LOCKED",
+          "ACCEPT"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "L12",
+        "threat": "换波刷满每场化学联动次数",
+        "guardrail": "每场券跨波持久，不能由每波额度重开",
+        "observed": [
+          "ACCEPT",
+          "ACCEPT",
+          "ACCEPT",
+          "BATTLE_CAP"
+        ],
+        "expected": [
+          "ACCEPT",
+          "ACCEPT",
+          "ACCEPT",
+          "BATTLE_CAP"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "L13",
+        "threat": "从试演拷贝原生票到另一场/同 tick",
+        "guardrail": "注册表与尝试隔离，两个合法原根不共享已付状态",
+        "observed": [
+          "UNKNOWN_ROOT",
+          0,
+          "ACCEPT",
+          "ACCEPT"
+        ],
+        "expected": [
+          "UNKNOWN_ROOT",
+          0,
+          "ACCEPT",
+          "ACCEPT"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "L14",
+        "threat": "FJ 原生改拍与 K1 联动同刻同根；两序列收集",
+        "guardrail": "先按权威优先序筛可支付候选，数组顺序不得决定赢家；G0 无资格则不占票",
+        "observed": [
+          [
+            [
+              "G0 guardian primitive"
+            ],
+            1
+          ],
+          [
+            [
+              "G0 guardian primitive"
+            ],
+            1
+          ],
+          [
+            [
+              "optional C2 synergy"
+            ],
+            1
+          ]
+        ],
+        "expected": [
+          [
+            [
+              "G0 guardian primitive"
+            ],
+            1
+          ],
+          [
+            [
+              "G0 guardian primitive"
+            ],
+            1
+          ],
+          [
+            [
+              "optional C2 synergy"
+            ],
+            1
+          ]
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "L15",
+        "threat": "前置动作同刻才成立、伪造 Observation 或复用原根",
+        "guardrail": "K1 必须消费下一独立原生命中，读取前一刻前已存在的战斗事实，而非观测",
+        "observed": [
+          [
+            [],
+            0
+          ],
+          [
+            [],
+            0
+          ],
+          [
+            [],
+            0
+          ],
+          [
+            [],
+            0
+          ],
+          [
+            [
+              "optional C2 synergy"
+            ],
+            1
+          ]
+        ],
+        "expected": [
+          [
+            [],
+            0
+          ],
+          [
+            [],
+            0
+          ],
+          [
+            [],
+            0
+          ],
+          [
+            [],
+            0
+          ],
+          [
+            [
+              "optional C2 synergy"
+            ],
+            1
+          ]
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "L16",
+        "threat": "K6 先挡后返、K1 聚与抢拍、K3 拆盾与终端争取同根",
+        "guardrail": "先验资格与层级；明确意图仅在层内；两次相反采集顺序给出相同赢家",
+        "observed": 18,
+        "expected": 18,
+        "status": "PASS"
+      }
+    ]
+  },
+  "mutations": [
+    {
+      "id": "M01",
+      "injected": "同一人的 G30 改成第二个 G0；总行数仍 120",
+      "expected": "c1.keys",
+      "rejectedBy": "c1.keys",
+      "status": "PASS"
+    },
+    {
+      "id": "M02",
+      "injected": "把一名普通本体的裸卡锁到 R6",
+      "expected": "c1.unlock",
+      "rejectedBy": "c1.unlock",
+      "status": "PASS"
+    },
+    {
+      "id": "M03",
+      "injected": "G30 乘区 +0.01",
+      "expected": "c1.conservation",
+      "rejectedBy": "c1.conservation",
+      "status": "PASS"
+    },
+    {
+      "id": "M04",
+      "injected": "E60 暗加新券族/换根",
+      "expected": "c1.baseMechanism",
+      "rejectedBy": "c1.baseMechanism",
+      "status": "PASS"
+    },
+    {
+      "id": "M05",
+      "injected": "派生回 1 点能",
+      "expected": "c2.conservation",
+      "rejectedBy": "c2.conservation",
+      "status": "PASS"
+    },
+    {
+      "id": "M06",
+      "injected": "把联动输出接回 nativeAttack",
+      "expected": "graph.cycle",
+      "rejectedBy": "graph.cycle",
+      "status": "PASS"
+    },
+    {
+      "id": "M07",
+      "injected": "保留30格行数但重复一种兵形×作业",
+      "expected": "c2.product",
+      "rejectedBy": "c2.product",
+      "status": "PASS"
+    },
+    {
+      "id": "M08",
+      "injected": "批准不存在的兵形部件",
+      "expected": "c2.realPart",
+      "rejectedBy": "c2.realPart",
+      "status": "PASS"
+    },
+    {
+      "id": "M09",
+      "injected": "红圈缩到 71 刻",
+      "expected": "c3.interval",
+      "rejectedBy": "c3.interval",
+      "status": "PASS"
+    },
+    {
+      "id": "M10",
+      "injected": "把 43 CSSpx 的点击命中区域当 44px",
+      "expected": "c3.mobileCss",
+      "rejectedBy": "c3.mobileCss",
+      "status": "PASS"
+    },
+    {
+      "id": "M11",
+      "injected": "换入指代资产而非行为的假敌人",
+      "expected": "c4.formation",
+      "rejectedBy": "c4.formation",
+      "status": "PASS"
+    },
+    {
+      "id": "M12",
+      "injected": "计数不变，篡改第一个关口的题型",
+      "expected": "c4.schedule",
+      "rejectedBy": "c4.schedule",
+      "status": "PASS"
+    },
+    {
+      "id": "M13",
+      "injected": "Q5 所有路线偷偷依赖千蛊，复现失解",
+      "expected": "c4.banCoverage",
+      "rejectedBy": "c4.banCoverage",
+      "status": "PASS"
+    },
+    {
+      "id": "M14",
+      "injected": "可读前摇与真实生效相差一刻",
+      "expected": "c5.timing",
+      "rejectedBy": "c5.timing",
+      "status": "PASS"
+    },
+    {
+      "id": "M15",
+      "injected": "提示层向存档写入",
+      "expected": "c5.sideEffects",
+      "rejectedBy": "c5.sideEffects",
+      "status": "PASS"
+    },
+    {
+      "id": "M16",
+      "injected": "把非源音型伪装成合法提示",
+      "expected": "c5.audioTuple",
+      "rejectedBy": "c5.audioTuple",
+      "status": "PASS"
+    },
+    {
+      "id": "M17",
+      "injected": "改分包保留 10001 bps，总额超出已付一击",
+      "expected": "c2.packetBudget",
+      "rejectedBy": "c2.packetBudget",
+      "status": "PASS"
+    },
+    {
+      "id": "M18",
+      "injected": "同一角色改名伪装成第二个可用 G0 原语",
+      "expected": "join.c1c2",
+      "rejectedBy": "join.c1c2",
+      "status": "PASS"
+    },
+    {
+      "id": "M19",
+      "injected": "裸卡夹具偷偷装了三窍",
+      "expected": "c1.proofVector",
+      "rejectedBy": "c1.proofVector",
+      "status": "PASS"
+    },
+    {
+      "id": "M20",
+      "injected": "红圈换波退还已扣的唯一根",
+      "expected": "c3.ticketInvariant",
+      "rejectedBy": "c3.ticketInvariant",
+      "status": "PASS"
+    },
+    {
+      "id": "M21",
+      "injected": "对空前件集作 every()，试图获得无条件 K1",
+      "expected": "join.gate",
+      "rejectedBy": "join.gate",
+      "status": "PASS"
+    },
+    {
+      "id": "M22",
+      "injected": "把战斗权威聚怪记录换成只读 Observation",
+      "expected": "join.gate",
+      "rejectedBy": "join.gate",
+      "status": "PASS"
+    },
+    {
+      "id": "M23",
+      "injected": "前置原语重复以冒充两个独立原因",
+      "expected": "join.gate",
+      "rejectedBy": "join.gate",
+      "status": "PASS"
+    },
+    {
+      "id": "M24",
+      "injected": "将升级效果改为凭空增长属性，旗标仍声称永久增量为0",
+      "expected": "c1.profile",
+      "rejectedBy": "c1.profile",
+      "status": "PASS"
+    },
+    {
+      "id": "M25",
+      "injected": "把 Q4 演出像素误当世界半径，横移永远躲不开",
+      "expected": "c4.q4Geometry",
+      "rejectedBy": "c4.q4Geometry",
+      "status": "PASS"
+    },
+    {
+      "id": "M26",
+      "injected": "Q4 原生根允许扣血两次",
+      "expected": "c4.q4Damage",
+      "rejectedBy": "c4.q4Damage",
+      "status": "PASS"
+    },
+    {
+      "id": "M27",
+      "injected": "关口复用对的 WIN id 却偷偷延长一个 tick",
+      "expected": "c4.timing",
+      "rejectedBy": "c4.timing",
+      "status": "PASS"
+    },
+    {
+      "id": "M28",
+      "injected": "裸卡路线暗需九窍",
+      "expected": "c4.lowCost",
+      "rejectedBy": "c4.lowCost",
+      "status": "PASS"
+    },
+    {
+      "id": "M29",
+      "injected": "F100 虎跃覆盖大于安全横移距离，伪安全线",
+      "expected": "c4.q4LeapSafe",
+      "rejectedBy": "c4.q4LeapSafe",
+      "status": "PASS"
+    },
+    {
+      "id": "M30",
+      "injected": "孤王题偷偷补小怪充当免费原生根",
+      "expected": "c4.q5Solo",
+      "rejectedBy": "c4.q5Solo",
+      "status": "PASS"
+    },
+    {
+      "id": "M31",
+      "injected": "Q2 保留可读文字却从机读 OR 裁掉借柱挡弹路径",
+      "expected": "c4.routePassJoin",
+      "rejectedBy": "c4.routePassJoin",
+      "status": "PASS"
+    },
+    {
+      "id": "M32",
+      "injected": "Q8 错把绘制的印当可受击真核",
+      "expected": "c4.q8LiveCore",
+      "rejectedBy": "c4.q8LiveCore",
+      "status": "PASS"
+    }
+  ],
+  "releaseGates": [
+    "No V15 production win rate proved. Replay all 48 exams on integrated exact source tree at 120Hz with fixed seed, setup and input tapes.",
+    "Q4 real HP loss vs miss, Q5 joint bans/native routes and Auto benchmark need actual paired engine replays.",
+    "Verify real Codex 2 ledger global root atomicity, immunity and practice zero settlement; then test DOM touch, audio/motion accessibility with players."
+  ]
+}
