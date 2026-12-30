@@ -236,6 +236,7 @@ class Run {
       }
     }
   }
+  vaultReserve() { return 15 }
   grow() {
     this.collect()
     for (const node of MERIDIAN_NODES)
@@ -294,7 +295,7 @@ class Run {
             Math.max(rate(s.bestTowerWave) * 120, realmForState(s).breakthroughReq.spiritStones ?? 0)
         )
           break
-        if (sink === 'swordVault' && p.relicEssence < 15) break
+        if (sink === 'swordVault' && p.relicEssence < this.vaultReserve()) break
         this.put(p)
       }
     }

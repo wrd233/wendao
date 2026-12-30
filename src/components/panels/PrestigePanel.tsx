@@ -14,6 +14,7 @@ import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { calamityModifiers, karmaBreakPower, karmaRealmsView, maxSelectableCalamity } from '../../engine/karmaEngine';
 import { canReincarnate, canReturnToMortalRealm, chronicleTotals, lifeEpithet, DESTINY_DESIGNATION_COST, prestigeBreakdown } from '../../engine/prestigeEngine';
+import { sealPlan } from '../../engine/progressionEconomy/seals';
 import { evaluateReincarnationGate } from '../../engine/reincarnationArtifactEngine';
 import { RebirthGateCard } from '../artifacts/RebirthGateCard';
 import { ferryTier } from '../../engine/prestige/ferry';
@@ -49,6 +50,7 @@ function doctrineNote(doctrine: LifeDoctrine) {
 
 export function PrestigePanel() {
   const state = useGameStore();
+  const seals = state.grandTowerScale === 600 ? sealPlan(state) : null;
   const { sheet, guide, openSheet, closeSheet, navigateTo, returnToHub } = useSceneUi();
   const [shore, setShore] = useState<Shore>();
   const [leg, setLeg] = useState<'review' | 'destinations' | 'quick'>('review');
@@ -215,6 +217,13 @@ export function PrestigePanel() {
                 onTriggerRebirth={() => embark('review')}
                 onOpenArtifactHall={() => openSheet('shell:artifacts')}
               />
+              {seals && <details className="im-teaser-box">
+                <summary>轮回前后 · {seals.missing ? '信物还需 ' + seals.missing + ' 枚' : '本世信物已齐'}</summary>
+                {seals.missing > 0 && <p>换齐需 {seals.reserve} 魂晶，现差 {seals.shortfall} 晶。
+                  {seals.before && seals.shortfall > 0 && '按最高扫荡收益需 ' + seals.before.raids + ' 次，补令约 ' + seals.before.minutes + ' 分钟。'}</p>}
+                <p>魂晶、神器、护道人与首破纪录保留。信物与真身斩杀进度重置。</p>
+                <p>本世已过 {state.bestTowerWave} 关。选定神器和命格后，旧域可在第 15、30、45 关重修小境，域王仍要亲自打。前世最后一域照常修行。</p>
+              </details>}
             </div>
             <div style={{ minHeight: 360, flexShrink: 0 }}>
               <FerryStage state={state} tier={tier} available={available} fruits={prestige.fruits}

@@ -4,9 +4,7 @@ import { Pause } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { useInkScene } from '../../audio/useInkScene';
 import {
-  WORLD_BOSS_DAILY_TICKETS,
   WORLD_BOSS_MAP,
-  WORLD_BOSS_TICKET_REGEN_MS,
   type WorldBossBattleMode,
   type WorldBossBattleOutcome,
   type WorldBossId,
@@ -15,6 +13,7 @@ import {
 import { STAR_GUARDIAN_MAP } from '../../data/starGuardians';
 import { guardianPortraitAsset, propSpriteAsset } from '../../data/towerEcology';
 import { setBattleActive } from '../../engine/combat/battleActivity';
+import { sealPlan } from '../../engine/progressionEconomy/seals';
 import { readLifetime } from '../../engine/natalCraft/lifetime/core';
 import { readArtifactAggregateBonuses } from '../../engine/reincarnationArtifactEngine';
 import { makeWorldBossSetup } from '../../engine/towerFusion';
@@ -28,13 +27,13 @@ import {
   type WorldBossArena,
 } from '../../engine/towerInk/worldBossArena';
 import {
-  canBuyWorldBossShopItem,
+  worldBossItemOpen, ticketPeriodMs, raidCrystalRate,
   readWorldBossState,
   WORLD_BOSS_SHOP_ITEMS,
   worldBossTicketCap,
 } from '../../engine/worldBossMetaEngine';
 import { useWorldStore } from '../../store/worldStore';
-import { formatNumber } from '../../utils/format';
+import { formatDuration, formatNumber } from '../../utils/format';
 import { getPowerMode, PaintCadence, subscribePower } from '../../utils/powerProfile';
 import { SceneFrame } from '../layout/SceneUi';
 import { InkDialog } from '../modals/InkDialog';
@@ -463,8 +462,7 @@ export function WorldBossStage({ onBack: _onBack }: { onBack?: () => void }) {
 
   const nextTicketInSec = useMemo(() => {
     if (worldBoss.tickets >= ticketCap) return 0;
-    const daily = WORLD_BOSS_DAILY_TICKETS + bonuses.extraTicketsPerDay;
-    const periodMs = (WORLD_BOSS_TICKET_REGEN_MS * WORLD_BOSS_DAILY_TICKETS) / daily;
+    const periodMs = ticketPeriodMs(bonuses.extraTicketsPerDay);
     const elapsed = Math.max(0, now - worldBoss.lastTicketAt);
     return Math.max(1, Math.ceil((periodMs - (elapsed % periodMs)) / 1000));
   }, [worldBoss.tickets, worldBoss.lastTicketAt, ticketCap, bonuses.extraTicketsPerDay, now]);
@@ -474,6 +472,8 @@ export function WorldBossStage({ onBack: _onBack }: { onBack?: () => void }) {
   }, []);
 
   const shopItems = useMemo<readonly WorldBossShopItemView[]>(() => {
+    const live = { ...state, worldBoss };
+    const plan = sealPlan(live, now);
     return WORLD_BOSS_SHOP_ITEMS.filter((item) => {
       if (
         item.id === 'rebirth_seal' ||
@@ -482,16 +482,18 @@ export function WorldBossStage({ onBack: _onBack }: { onBack?: () => void }) {
         item.id === 'gu_essence' ||
         item.id === 'aperture_mat'
       ) return true;
-      return canBuyWorldBossShopItem({ ...state, worldBoss: { ...worldBoss, crystals: 9999 } }, item);
+      return worldBossItemOpen(live, item);
     }).map((item) => {
       const bought = worldBoss.shopPurchases?.[item.id] ?? 0;
-      const available = canBuyWorldBossShopItem({ ...state, worldBoss: { ...worldBoss, crystals: 9999 } }, item);
+      const available = worldBossItemOpen(live, item);
       let desc = '镇世魂晶限量兑换，跨世保值。';
       let tag = '限量好货';
       let highlight = false;
       if (item.id === 'rebirth_seal') {
         tag = '天门必备';
-        desc = '点亮本世轮回天门「天命印」的唯一信物，凑齐后可开启太古神器三选一。';
+        desc = !plan.missing ? '本世信物已齐。' : `还需 ${plan.missing} 枚，共需 ${plan.reserve} 魂晶。` +
+          (!plan.shortfall ? '现在就能换齐。' : `还差 ${plan.shortfall} 晶。` +
+            (plan.before ? `约需 ${plan.before.raids} 次扫荡。` : '先讨伐打出扫荡纪录。'));
         highlight = true;
       } else if (item.id === 'star_tokens') {
         tag = '护道补强';
@@ -510,6 +512,9 @@ export function WorldBossStage({ onBack: _onBack }: { onBack?: () => void }) {
         tag = `碎片 ${bought % 10}/10`;
         desc = `集满 10 片自动合成【${cfg.name}】本体，跨世保留进度不清零。`;
       }
+      const trade = item.id !== 'rebirth_seal' && available ? plan.trade(item.cost) : null;
+      if (trade?.additional) desc += ' 换后信物还差 ' + trade.gap + ' 晶' +
+        (trade.delay ? '，等令约多 ' + formatDuration(trade.delay * 60) : '') + '。';
       return {
         id: item.id,
         name: item.name,
@@ -524,7 +529,7 @@ export function WorldBossStage({ onBack: _onBack }: { onBack?: () => void }) {
         highlight,
       };
     });
-  }, [state, worldBoss]);
+  }, [state, worldBoss, now]);
 
   const startBattle = useCallback((bossId: WorldBossId, mode: WorldBossBattleMode) => {
     const liveState = useWorldStore.getState();
@@ -613,6 +618,7 @@ export function WorldBossStage({ onBack: _onBack }: { onBack?: () => void }) {
             selectedBossId={selectedBossId}
             onSelectBoss={setSelectedBossId}
             shopItems={shopItems}
+            raidRate={raidCrystalRate(state)}
             ticketCapBonus={bonuses.ticketCapBonus}
             nextTicketInSec={nextTicketInSec}
             onStartRaid={(id) => startBattle(id, 'daily_raid')}

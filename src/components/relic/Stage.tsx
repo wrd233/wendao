@@ -6,6 +6,9 @@ import { grades, NextRelic, nextRelic } from './NextRelic';
 import { useEffect, useRef, useState } from 'react';
 import { ActionForgeButton, JadeCard, JadePopover, StoryDescCard, StoryRichText } from '../gameUi';
 import { emitJuiceFly, emitPowerBanner } from '../gameUi/GameJuice';
+import { InvestmentReading } from './InvestmentReading';
+import { trainWeapon } from '../../engine/progressionEconomy/investment';
+import { getEffectiveCapsWithDao } from '../../engine/realmCapEngine';
 import { weaponDamageRatio } from '../../engine/natalCraft/growth/battle';
 import { battlePower } from '../../engine/arenaRules';
 import { computeDerivedStats } from '../../engine/modifierEngine';
@@ -167,7 +170,9 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
   const level = o.enhance ?? 0;
   const cap = enhanceCapFor(o, state);
   const atCap = level >= cap;
-  const canStarUp = atCap && o.stars < 5;
+  const grandWeapon = state.grandTowerScale === 600 && o.nativeSlot === 'weapon';
+  const starOpen = !grandWeapon || (disclosure.showStarBreakthrough && o.stars < getEffectiveCapsWithDao(state).weaponStarCap);
+  const canStarUp = atCap && o.stars < 5 && starOpen;
   const nextEnhanceCost = trainingPrice24('enhance', level + 1).stones;
   const starCost = o.stars < 5 ? trainingPrice24('star', o.stars + 1) : { stones: 0, essence: 0 };
 
@@ -186,13 +191,13 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
     const ratio = weaponDamageRatio(state, id, level + steps);
     return (
       <div>
-        飞剑伤害 <span>{formatNumber(Math.round(damage))}</span> →
+        {grandWeapon ? '飞剑面板' : '飞剑伤害'} <span>{formatNumber(Math.round(damage))}</span> →
         <b data-sign={Math.sign(ratio - 1)}>{formatNumber(Math.round(damage * ratio))}（+{Math.round((ratio - 1) * 1000) / 10}%）</b>
       </div>
     );
   }
 
-  const statLabel = weapon ? '飞剑伤害' : o.nativeSlot === 'armor' ? '守势' : '攻势';
+  const statLabel = weapon ? (grandWeapon ? '飞剑面板' : '飞剑伤害') : o.nativeSlot === 'armor' ? '守势' : '攻势';
   const qualityWeight = 0.14;
   const currentBoostPct = (enhanceBonusFor(level) + (o.quality ?? 0) * qualityWeight) * 100;
   const nextStepPct = !atCap && owned ? enhanceStepDelta(level + 1) * 100 : 0;
@@ -293,8 +298,10 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
     let totalGainPct = 0;
     let hitMilestone = 0;
     let maxCritJump = 0;
-    for (let i = 0; i < steps; i++) {
-      const action: api.OriginalAction23 = { type: 'growth', action: { kind: 'enhance', objectId: id } };
+    const targeted = steps > 1 && state.grandTowerScale === 600;
+    for (let i = 0; i < (targeted ? 1 : steps); i++) {
+      const action: api.OriginalAction23 = { type: 'growth', action: targeted
+        ? trainWeapon(id, level + steps) : { kind: 'enhance', objectId: id } };
       const q = api.previewOriginalAction23(action);
       if (!q.ok) {
         if (i === 0) say(explain(q.reason));
@@ -306,10 +313,12 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
         break;
       }
       const nextLv = r.receipt?.after ?? lastLevel + 1;
-      const jump = (r.receipt as { critJump?: number } | undefined)?.critJump ?? 0;
+      const jump = r.receipt?.critJump ?? Math.max(0, ...(r.receipt?.steps26 ?? []).map(row => row.critJump ?? 0));
       if (jump > maxCritJump) maxCritJump = jump;
-      totalGainPct += enhanceStepDelta(nextLv) * 100;
-      if (isEnhanceMilestone(nextLv)) hitMilestone = nextLv;
+      for (let lv = lastLevel + 1; lv <= nextLv; lv++) {
+        totalGainPct = (1 + totalGainPct / 100) * (1 + enhanceStepDelta(lv)) * 100 - 100;
+        if (isEnhanceMilestone(lv)) hitMilestone = lv;
+      }
       lastLevel = nextLv;
     }
     if (lastLevel > level) {
@@ -330,7 +339,7 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
         shine(maxCritJump >= 2 ? `神匠顿悟！免费连跳 +2 级 · ${statLabel} +${totalGainPct.toFixed(1)}% ▲` : `剑鸣大成！免费多跳 +1 级 · ${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
       } else if (hitMilestone) {
         inkSynth.playForge();
-        shine(hitMilestone === 5 && weapon ? '剑锋初开 · 伤害翻倍' : `Lv.${hitMilestone} 淬锋跃迁 · ${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
+        shine(hitMilestone === 5 && weapon && !grandWeapon ? '剑锋初开 · 伤害翻倍' : `Lv.${hitMilestone} 淬锋跃迁 · ${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
       } else {
         if (!repeating) inkSynth.playChime(streak % 6);
         shine(`${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
@@ -338,7 +347,7 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
       bumpPulse((n) => n + 1);
       const reachedCap = lastLevel >= cap;
       say(
-        reachedCap && o.stars < 5
+        reachedCap && o.stars < 5 && starOpen
           ? `强化满 ${lastLevel} 级 · 可升星突破至 ${o.stars + 1}★`
           : hitMilestone
             ? `达成 Lv.${hitMilestone} 小淬锋里程碑！${statLabel} 突飞猛进 +${totalGainPct.toFixed(1)}%`
@@ -386,6 +395,8 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
   const pieces = book.items.filter(x => x.nativeSlot === o.nativeSlot && x.owner === 'self' && x.phase !== 'absent');
   const inspectItem = inspect ?? ((key: string) => openSheet(`gear:relic:${key}`));
   const capStatusLabel =
+    grandWeapon && !disclosure.showStarBreakthrough ? '通关 2-15 开启升星' :
+    grandWeapon ? '本境淬锋已满 · 查看破境条件' :
     cap >= 200
       ? '仙阶圆满 · 锋芒已极'
       : cap >= 150
@@ -495,7 +506,7 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
               cost={
                 <>
                   <ItemMark id="spiritStones" size={13} />
-                  {formatNumber(batchCost)}
+                  {grandWeapon && '至多 '}{formatNumber(batchCost)}
                 </>
               }
               onClick={() => quickEnhance(batch)}
@@ -512,7 +523,7 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
     ? <>飞剑伤害 {formatNumber(unwornCompare.beforeDamage)} → <b>{formatNumber(unwornCompare.afterDamage)}</b>　攻速 {unwornCompare.beforeSpeed.toFixed(2)} → {unwornCompare.afterSpeed.toFixed(2)}</>
     : !worn && equippedBoostPct === previewUnwornBoostPct ? RELIC_MAP[species].description
     : !worn ? <>{statLabel} {equippedBoostPct.toFixed(1)}% → <b>{previewUnwornBoostPct.toFixed(1)}%</b></>
-    : canStarUp ? <>星威 ×{relicStarMultiplier(o.stars).toFixed(2)} → <b>×{relicStarMultiplier(o.stars + 1).toFixed(2)}</b>　上限 {enhanceCapFor({ stars: o.stars + 1 }, state)} 级</>
+    : canStarUp ? <>星威 ×{relicStarMultiplier(o.stars).toFixed(2)} → <b>×{relicStarMultiplier(o.stars + 1).toFixed(2)}</b>　上限 {enhanceCapFor({ species: o.species, stars: o.stars + 1 }, state)} 级</>
     : damage ? damagePreview(1)
     : powerDelta?.deltaPower ? <>战力 {formatNumber(powerDelta.beforePower)} → <b>{formatNumber(powerDelta.afterPower)}</b></>
     : <>{statLabel} {currentBoostPct.toFixed(1)}%{!atCap && <> → <b>{(currentBoostPct + nextStepPct).toFixed(1)}%</b></>}</>;
@@ -527,7 +538,7 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
             <p className="gb-weapon-copy">{stateOf(o)} · {source(o)} · {bodyTrait(species, o.innate, o.aspect27)}</p>
             <p>{starGlyphs(o.stars)} · 强化 {level} / {cap} 级</p>
             <p>{RELIC_MAP[species].description}</p>
-            <p>每星解锁 20 级强化。化神可破限至 150 级，大乘或飞升可至 200 级。</p>
+            <p>{grandWeapon ? '星级和境界共同决定强化上限。剑道与神器可额外破限。' : '每星解锁 20 级强化。化神可破限至 150 级，大乘或飞升可至 200 级。'}</p>
             <EvolutionStrip species={species} realmIndex={state.realmIndex}/>
           </JadePopover>
         </div>
@@ -537,7 +548,7 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
         </button>
         {flash && <span key={pulse} role="status" className="gb-flash">{flash}</span>}
         <h2><small>{grades[grade(o)]}</small>{nameOf(o)}{bound && ' · 本命'}<em>{'★'.repeat(o.stars)}</em></h2>
-        <div className="gb-preview num-tabular">{preview}</div>
+        <div className="gb-preview num-tabular">{preview}{grandWeapon && weapon && !atCap && <InvestmentReading/>}</div>
       </div>
       <div className="gb-slots" aria-label="全身装备槽位">
         {slots.map(slot => {

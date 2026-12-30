@@ -4,7 +4,8 @@ import { ArrowRight, X } from 'lucide-react';
 import { RetreatSealIcon } from '../visuals/GameIcons';
 import { inkSynth } from '../../audio/inkSynth';
 import { RETREAT_INTENTS, SINK_CURVES } from '../../data/balance';
-import { REALMS } from '../../data/realms';
+import { weaponReserve } from '../../engine/progressionEconomy/reserve';
+import { REALMS, realmForState } from '../../data/realms';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { offlineEfficiencyCap } from '../../engine/offlineEngine';
 import { checkExitReadiness } from '../../engine/offlineReturnEngine';
@@ -255,12 +256,22 @@ export function LevelSinkSheet({ id, sheet }: { id: LevelSink; sheet: SceneSheet
       remaining = -1;
     }
   }
+  const reserve = state.grandTowerScale !== 600 ? 0 : id === 'swordVault' ? weaponReserve(state)
+    : id === 'leyline' ? realmForState(state).breakthroughReq.spiritStones ?? 0 : 0;
+  const [confirmed, setConfirmed] = useState('');
+  const confirmKey = (batch: boolean) => [id, level, batch ? affordableCost : price, reserve].join('/');
+  const needsReserve = (cost: number) => reserve > 0 && balance >= cost && balance - cost < reserve;
   const stepsToNode = nextNode - level;
   const batchLabel = affordableSteps === 0 || affordableSteps === stepsToNode
     ? `升向第 ${nextNode} 重 · ${formatNumber(fullMilestoneCost)} ${currency}`
     : `连升 ${affordableSteps} 重 · ${formatNumber(affordableCost)} ${currency}`;
 
   function handleUpgrade(milestone: boolean) {
+    if (needsReserve(milestone ? affordableCost : price) && confirmed !== confirmKey(milestone)) {
+      setConfirmed(confirmKey(milestone));
+      return;
+    }
+    setConfirmed('');
     state.investSink(id, milestone);
     if (useGameStore.getState()[curve.level] > level) {
       inkSynth.playChime(4);
@@ -316,6 +327,10 @@ export function LevelSinkSheet({ id, sheet }: { id: LevelSink; sheet: SceneSheet
           </p>
         </div>
 
+        {reserve > 0 && <small className="num-tabular">
+          {id === 'swordVault' ? '主兵后续升至五星共需' : '本境冲关需'} {formatNumber(reserve)} {currency}
+          {needsReserve(affordableCost) && affordableCost > 0 ? '，动用这笔储备需再点一次。' : '。'}
+        </small>}
         <div className="sheet-actions sink-actions">
           <button
             type="button"
@@ -323,7 +338,7 @@ export function LevelSinkSheet({ id, sheet }: { id: LevelSink; sheet: SceneSheet
             disabled={balance < price}
             onClick={() => handleUpgrade(false)}
           >
-            升一重 · {formatNumber(price)} {currency}
+            {confirmed === confirmKey(false) && needsReserve(price) ? '仍要升一重' : '升一重'} · {formatNumber(price)} {currency}
           </button>
           {id !== 'starDust' && (
             <button
@@ -332,7 +347,7 @@ export function LevelSinkSheet({ id, sheet }: { id: LevelSink; sheet: SceneSheet
               disabled={balance < price}
               onClick={() => handleUpgrade(true)}
             >
-              {batchLabel}
+              {confirmed === confirmKey(true) && needsReserve(affordableCost) ? '仍要' : ''}{batchLabel}
             </button>
           )}
         </div>

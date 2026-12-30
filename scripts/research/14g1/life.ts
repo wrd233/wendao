@@ -71,6 +71,7 @@ class Life extends Run {
   captures: { title: string; save: string; time: number }[] = []
   failures: unknown[] = []
   previousPeak = 0
+  lastLoss = -1
   turns = 0
   constructor() {
     super(profile === 'active')
@@ -97,6 +98,9 @@ class Life extends Run {
   guardians() {
     if (starPoolUnlocked(get(), 'standard')) super.guardians()
   }
+  vaultReserve() {
+    return reserve ? reserve(get()) : super.vaultReserve()
+  }
   grow() {
     this.turns++
     const s = get()
@@ -113,8 +117,14 @@ class Life extends Run {
     super.grow()
   }
   chain(end: number) {
+    // A guided player revisits a failed frontier after the last passive gate clears.
+    if (reserve && get().bestTowerWave === this.lastLoss && get().bestTowerWave >= 100) {
+      const gaps = grandCultivationGoal(get()).gates.filter((g) => g.current < g.required)
+      if (gaps.length === 1 && gaps[0].id === 'spirit') return 0
+    }
     const before = this.fails
     const wins = super.chain(end)
+    this.lastLoss = this.fails > before ? get().bestTowerWave : -1
     if (this.fails > before) this.failures.push({ sec: this.time, ...current() })
     if (this.previousPeak && get().bestTowerWave >= this.previousPeak) {
       this.event('追平 ' + this.previousPeak)
@@ -153,6 +163,10 @@ class Life extends Run {
     this.best = 0
   }
 }
+const reserve =
+  mode === 'reserve'
+    ? (await import('../../../src/engine/progressionEconomy/reserve')).weaponReserve
+    : undefined
 const r = new Life()
 const minutes = profile === 'light' ? [5, 15] : [5, 15, 30, 60, 120]
 for (const m of minutes) {
