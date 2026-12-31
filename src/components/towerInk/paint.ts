@@ -1,3 +1,4 @@
+import { paintExam, type ExamFrame } from './examView'
 import { badges, drawBadges, wounds } from './badges'
 import { layout, projection, type CameraView, type View } from './view'
 import { DRAW_CAPS, PaintBudget, type FrameUse } from './clock'
@@ -138,7 +139,7 @@ class LeanInk extends PaintBudget {
 
 /** Shared by the real stage and offscreen overload test. No timer or simulation writes. */
 export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, quiet: boolean,
-  frame?: InkFrame, palette = new Palette(), mode: PowerMode = 'rich', visualRank = 1) {
+  frame?: InkFrame, palette = new Palette(), mode: PowerMode = 'rich', visualRank = 1, exam?: ExamFrame) {
   const time = frame?.time ?? s.tick
   const sparse = mode !== 'rich'
   const budget = sparse && !quiet ? new LeanInk(small ? 16 : DRAW_CAPS.particles / 2, small) : new PaintBudget(small, quiet)
@@ -281,6 +282,7 @@ export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, qu
     }
   }
   if (s.setup.wideArena) paintEdgeGuidesAndBanners(view, c, s)
+  if (exam) paintExam(c, view, exam, budget)
   return budget.used
 }
 
@@ -309,7 +311,7 @@ export function createPainter(canvas: HTMLCanvasElement) {
       canvas.height = paper.height = Math.max(1, Math.floor(height * ratio))
       domain = 0
     },
-    draw(s: ArenaState, quiet: boolean, ink: InkMotion, alpha: number, mode: PowerMode = 'rich', visualRank = 1, shakeEnabled = true) {
+    draw(s: ArenaState, quiet: boolean, ink: InkMotion, alpha: number, mode: PowerMode = 'rich', visualRank = 1, shakeEnabled = true, exam?: ExamFrame) {
       if (!ratio || canvas.ownerDocument.hidden) return
       quiet ||= mode === 'still'
       if (domain !== s.floor.domain) {
@@ -337,6 +339,8 @@ export function createPainter(canvas: HTMLCanvasElement) {
       }
       c.resetTransform()
       c.drawImage(paper, 0, 0)
+      if (canvas.hasAttribute('data-exam') !== !!exam) canvas.toggleAttribute('data-exam', !!exam)
+      frame = layout(width, height, cam, !!exam)
       const { scale, left, top } = frame
       const view = cam ? projection(frame.view.portrait, cam) : frame.view
       const motionFrame = ink.frame(view, s.tick, alpha, quiet, palette.poses)
@@ -348,7 +352,7 @@ export function createPainter(canvas: HTMLCanvasElement) {
       const py = (top + view.py(s.player) * scale).toFixed(2)
       if (canvas.dataset.px !== px) canvas.dataset.px = px
       if (canvas.dataset.py !== py) canvas.dataset.py = py
-      const used = paintArena(view, c, s, scale < .86, quiet, motionFrame, palette, mode, visualRank)
+      const used = paintArena(view, c, s, scale < .86, quiet, motionFrame, palette, mode, visualRank, exam)
       if (previousMask !== palette.rack.mask) {
         previousMask = palette.rack.mask
         canvas.dataset.strokes = palette.rack.names()

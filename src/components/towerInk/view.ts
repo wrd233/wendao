@@ -23,14 +23,14 @@ export function projection(portrait: boolean, cam?: CameraView) {
 }
 export type View = ReturnType<typeof projection>
 
-export function layout(width: number, height: number, cam?: CameraView) {
+export function layout(width: number, height: number, cam?: CameraView, exam = false) {
   const view = projection(height > width, cam)
   // The two thumbs own the bottom apron, not the playable rectangle.
   const meters = Math.min(height <= 370 ? 52 : 72, height * .21)
   const apron = height <= 370 && width >= 550 ? 76
     : height <= 460 && width < 550 ? 118 : width < 620 ? 144 : 112
   const controls = Math.min(apron, height * .37)
-  const field = height - meters - controls
+  const field = Math.max(1, height - meters - controls - (exam ? 56 : 0))
   const scale = Math.min(width / view.width, field / view.height)
   const left = (width - view.width * scale) / 2
   const top = meters + (field - view.height * scale) / 2

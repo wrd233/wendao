@@ -19,6 +19,8 @@ import { InkMotion, type HealthWake } from './motion'
 import { createPainter } from './paint'
 import { callout, readout, reflect } from './readout'
 import { BattleScore } from './score'
+import { ExamRail, type ExamRailHandle } from './ExamRail'
+import { examFrame, respond, type ExamKey } from './examView'
 import './duel.css'
 
 export interface GrandChainHandlers {
@@ -109,6 +111,8 @@ export function InkDuel(props: InkDuelProps) {
   }>({ stamp: null, momentumStacks: 0, atkSpdPct: 0, demonTier: undefined, intruderName: null, burstKey: 0 })
   const withdrawRef = useRef<() => void>(() => {})
   const [paused, setPaused] = useState(false)
+  const rail = useRef<ExamRailHandle>(null)
+  const answer = useRef<(key: ExamKey) => void>(() => {})
   const rest = useRef(false)
   const wake = useRef<() => void>(() => {})
   useLayoutEffect(() => { callbacks.current = props; rest.current = paused })
@@ -167,8 +171,12 @@ export function InkDuel(props: InkDuelProps) {
       return finished || callbacks.current.stopped || rest.current || callbacks.current.suspended ||
         document.hidden || blurred || !!document.querySelector('dialog[open]')
     }
+    let visible: ExamKey | undefined
     function paint() {
       if (document.hidden) return
+      const exam = examFrame(battle, motion.matches || getPowerMode() !== 'rich')
+      visible = exam && 'pin' in exam && exam.pin.ready ? exam.pin.context : undefined
+      rail.current?.show(exam)
       brush.draw(
         battle,
         motion.matches,
@@ -176,7 +184,7 @@ export function InkDuel(props: InkDuelProps) {
         alpha,
         getPowerMode(),
         callbacks.current.visualRank ?? 1,
-        callbacks.current.shakeEnabled ?? true,
+        callbacks.current.shakeEnabled ?? true, exam,
       )
       trail(self.current!, ink.actors[0].hp)
       trail(enemy.current!, ink.crowd)
@@ -193,7 +201,8 @@ export function InkDuel(props: InkDuelProps) {
       }
       queueInput(battle, input)
     }
-    const hands = bindHands(field, thumb, { blocked, send, pause: halt, getCamera: () => brush.getCamera() })
+    answer.current = key => respond(battle, key, blocked())
+    const hands = bindHands(field, thumb, { blocked, send, respond: () => { if (visible) answer.current(visible) }, pause: halt, getCamera: () => brush.getCamera() })
     command.current = send
     pause.current = halt
 
@@ -351,7 +360,7 @@ export function InkDuel(props: InkDuelProps) {
   const stageLabel = activeSetup.grandStage ? toGrandStageRef(activeSetup.floor).label : String(activeSetup.floor)
   const poolDisplay = Math.floor((props.grandChain?.lockedPoolStones ?? 0) + (props.grandChain?.unlockedPoolStones ?? 0))
 
-  return <div ref={host} className="ti-stage ink-enter" data-ink-duel="" data-paused={paused || props.suspended}
+  return <div ref={host} className="ti-stage ink-enter" data-ink-duel="" data-mode="tower" data-paused={paused || props.suspended}
     data-stopped={stopped} data-blitz={props.blitz || undefined} data-floor={activeSetup.floor}
     data-grand-chain={props.grandChain ? 'true' : undefined}
     data-demon-tier={chainUi.demonTier}
@@ -419,6 +428,7 @@ export function InkDuel(props: InkDuelProps) {
         </div>
       )}
       {!stopped && hud.beat.message && <div className="ti-cue" data-level={hud.beat.level}>{hud.beat.message}</div>}
+      {!stopped && <ExamRail ref={rail} activate={key => answer.current(key)} />}
       <DuelControls hud={hud} stick={stick} stopped={stopped || paused || props.suspended}
         send={input => command.current(input)} />
     </div>

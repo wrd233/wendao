@@ -9,6 +9,8 @@ import type { ArenaEnemy, ArenaState, Point, Shot } from './types'
 import type { BattlePart } from './moves'
 
 interface Threat {
+  attemptID:string
+  wave:number
   marker:RedCircle
   source:ArenaEnemy
   root:string
@@ -110,7 +112,7 @@ function launch(s:ArenaState,d:Director) {
   const ids=['shot/'+castUID,'player',marker.targetUID,...d.batch.map(enemyUid),...(s.guardians??[]).map(g=>g.id)]
   const root=nativeRoot(s,kind,enemyUid(source),source.hp,ids,openTick,closeTick,true)
   if(!root) return
-  const t:Threat={source,marker,root,due,phase:arenaPhase(s),cycle:d.cycle,second:d.second,assault,
+  const t:Threat={attemptID:combatAttempt(s).ledger.attemptID,wave:s.flow.wave,source,marker,root,due,phase:arenaPhase(s),cycle:d.cycle,second:d.second,assault,
     group,disabled:new Set(),hold:0,cancelled:false,counted:false}
   d.threat=t
   hud.redCircle=marker
@@ -507,5 +509,24 @@ export function closeExam(s:ArenaState) {
     combatAttempt(s).ledger.observe?.({tick:s.tick,rootEventID:t.root,parentID:t.root,causeID:t.root,
       phaseID:t.phase,origin:'derived',family:'exam.audit',sourceUID:'exam/director',castUID:null,partUID:null,targetUID:null,
       type:'exam.final.'+hud.questionId+'.'+key,unit:'count',before:null,after:value,terminal:false,rejection:null,accepted:true})
+  }
+}
+
+/** Presentation only. Keep the original identity through delayed receipts, even
+ * after the response is no longer legal. Never create a ledger on read. */
+export function readExamThreat(s: ArenaState) {
+  const d = directors.get(s)
+  const t = d?.threat ?? d?.previous
+  if (!t || t.marker !== s.exam?.redCircle || t.phase !== arenaPhase(s)) return
+  const r = t.marker
+  const inflight = !!t.returned && s.tick < t.returned.due && t.marker.state !== 'answered'
+  const live = !t.cancelled && t.source.hp > 0 && s.enemies.includes(t.source)
+    && (!t.projectile || s.shots.includes(t.projectile))
+  return {
+    live, inflight, pending: !!t.reverseAt && s.tick < t.reverseAt,
+    leap: t.assault?.leap, source: point(t.source), requested: t.requested,
+    parts: s.exam.questionId === 'Q6' ? { total: t.group.length, left: t.group.filter(m => m.hp > 0).length } : undefined,
+    context: { attemptID: t.attemptID, waveID: String(t.wave), phaseID: t.phase, castUID: r.castUID,
+      rootEventID: t.root, windowId: r.windowId, targetUID: t.projectile ? 'shot/' + r.castUID : r.targetUID, partUID: r.partUID },
   }
 }
