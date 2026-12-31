@@ -7,6 +7,7 @@ export type Point = { x: number; y: number }
 export type ArenaForm = '御剑' | '斩岳' | '引雷' | '千蛊' | '周天'
 export type ArenaMode = 'auto' | 'manual'
 export type ArenaInput =
+  | import('./examStage').ExamResponse
   | ({ type: 'move' | 'point' | 'aim' } & Point)
   | { type: 'dash' | 'guard' | 'q' | 'art' }
   | { type: 'starShift' | 'switchForm' }
@@ -14,7 +15,7 @@ export type ArenaInput =
   | { type: 'mode'; mode: ArenaMode }
   | { type: 'hold'; hold: boolean }
 export type RecordedInput = { tick: number; input: ArenaInput }
-export type Shot = Point & { blockable?:boolean; frozenUntil?:number; vx: number; vy: number; until: number; source: number; damage: number }
+export type Shot = Point & { blocked?:boolean; blockable?:boolean; frozenUntil?:number; vx: number; vy: number; until: number; source: number; damage: number }
 export type ArenaLoadout = {
   floor: number; form: ArenaForm; stance: '甲' | '乙'; attack: number; magicPower: number; frequency: number
 }
@@ -177,6 +178,8 @@ export type SpriteEcho = {
   kind: 'guardian' | 'enemy'; id: string; color: string; scale: number; awakened?: boolean
 }
 export type ArenaHazard = {
+  backline?: ArenaGuardian['id']
+  previousTarget?: Point
   source: number; shape: 'line' | 'circle' | 'cone'
   start: number; end: number; from: Point; to: Point; radius: number; white: boolean
   damage: number; sequence: number; name: string; barrage?: boolean
@@ -221,6 +224,7 @@ export type InkFlow = {
   shield: number; shieldUntil: number; leechAt: number
 }
 export type ArenaState = {
+  exam?: import('./examStage').ExamHud
   raid?: import('./worldBossArena').RaidState
   swordKills?: number
   demonTier?: import('../../data/grandTowerContract').HeartDemonTierId

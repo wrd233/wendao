@@ -64,6 +64,7 @@ export function configureCombat(s:ArenaState,plan:CombatPlan={}) {
   const pairs = LIVE.kits.filter(k => k.guardianIds.every(id => nodes.has(id)))
   const kit = plan.kit ? pairs.find(k=>k.kitId===plan.kit)?.kitId : pairs.length === 1 ? pairs[0].kitId : undefined
   const attempt = combatAttempt(s)
+  attempt.ledger.enterPhase(arenaPhase(s),s.tick)
   const session:Tactics = { nodes, kit, phase:arenaPhase(s), negative:!!plan.negative, intent:plan.intent,
     marks:new Map(), casts:new Map(), pending:[], arbiter:new CombatArbiter(attempt.ledger) }
   sessions.set(s,session)

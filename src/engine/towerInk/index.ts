@@ -1,3 +1,7 @@
+import { announceExam } from './examStage'
+import { afterExamActions, beforeExamInput, closeExam, guideExam, requestExamResponse, currentExamResponse } from './examDirector'
+export { currentExamResponse }
+export type { ExamResponse, ExamHud, RedCircle } from './examStage'
 import { advanceTactics, endTactics, tactics } from './tactics'
 import { trackCasts } from './primitives'
 export { configureCombat, type CombatPlan } from './tactics'
@@ -122,6 +126,7 @@ export function createArena(setup: InkSetup): ArenaState {
   if (setup.artifacts?.fullRage) for (const g of guardians ?? []) g.energy = 100
   deployIntrusion(arena)
   applyDaoOpening(arena)
+  announceExam(arena)
   return arena
 }
 
@@ -131,6 +136,13 @@ export function cleanArenaInput(input: ArenaInput): ArenaInput {
       const { x, y } = input
       if (!Number_isFinite(x) || !Number_isFinite(y) || Math_max(Math_abs(x), Math_abs(y)) > 26) break
       return { type: input.type, x: x || 0, y: y || 0 }
+    }
+    case 'examRespond': {
+      const {attemptID,waveID,phaseID,rootEventID,castUID,partUID,targetUID,windowId}=input
+      if(Number.isSafeInteger(waveID) && waveID>=0 && (partUID===null||typeof partUID==='string') &&
+        [attemptID,phaseID,rootEventID,castUID,targetUID,windowId].every(v=>typeof v==='string'&&v.length>0))
+        return {type:'examRespond',attemptID,waveID,phaseID,rootEventID,castUID,partUID,targetUID,windowId}
+      break
     }
     case 'mode': if (input.mode === 'auto' || input.mode === V_manual) return { type: 'mode', mode: input.mode }; break
     case 'hold': if (typeof input.hold === V_boolean) return { type: 'hold', hold: input.hold }; break
@@ -173,10 +185,12 @@ function advance(s: ArenaState) {
   p[K_charge12] = Math_min(1200, p[K_charge12] + (1 + s.setup.player.cdr) * (1 + s.chainMomentum.chargeGainBonus))
   p[K_charge] = p[K_charge12] / 12
   p.hp = Math_min(p[K_maxHp], p.hp + s[K_setup][K_player].regen / ARENA_HZ)
+  if(s.exam&&!s.chainTransition) beforeExamInput(s)
   let q = false, art = false
   while (s.inputs[s.cursor]?.tick === s.tick) {
     const { input } = s.inputs[s.cursor++]
-    intent(s, input)
+    if(input.type==='examRespond') requestExamResponse(s,input)
+    else intent(s, input)
     if (s.setup.grandStage && input.type==='order') tactics(s).orderTick=s.tick
     if (input.type === 'q') q = true
     if (input.type === 'art') art = true
@@ -201,6 +215,7 @@ function advance(s: ArenaState) {
   }
   if (!s.raid && s.setup.grandStage && s.guardians?.length) advanceTactics(s)
   think(s)
+  if(s.exam) guideExam(s)
   const previous = movePlayer(s)
   if (s.raid) s.raid.advanceEnemies(s)
   else if (s[K_setup].ecologyV2) stepEcologyEnemies(s)
@@ -215,6 +230,7 @@ function advance(s: ArenaState) {
   if (s.setup.wideArena || s.setup.ecologyV2 || s.guardians?.length) stepGuardiansAndField(s)
   if (s.daoState) stepDaoAspect(s)
   if (s[K_setup][K_mechanisms]) stepSeals(s, previous)
+  if(s.exam) afterExamActions(s)
   receive(s, previous)
   if (p.hp > 0 && s.flow.roots[K_length]) stepSeals(s, previous, true)
   // The player resolves before the locked strike; an owner who fell cannot deal a final ghost blow.
@@ -241,7 +257,7 @@ function advance(s: ArenaState) {
 export function stepArena(s: ArenaState, ticks = 1) {
   if (!Number_isSafeInteger(ticks) || ticks < 0 || ticks > ARENA_LIMIT) throw new RangeError('时辰有误')
   for (let i = 0; i < ticks && s[K_status] === 'running'; i++) advance(s)
-  if (s.status !== 'running') { finishAttempt(s); endTactics(s) }
+  if (s.status !== 'running') { if(s.exam) closeExam(s); finishAttempt(s); endTactics(s) }
   return s
 }
 

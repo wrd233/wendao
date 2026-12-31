@@ -58,7 +58,7 @@ interface Attempt {
 
 // Do not add sidecars to fingerprints, snapshots, input tapes or saves.
 const attempts = new WeakMap<ArenaState, Attempt>()
-export const arenaPhase = (s: ArenaState) => [s.setup.floor, s.stageStartTick, s.flow.wave, Number(s.tally.enraged)].join('/')
+export const arenaPhase = (s: ArenaState) => [s.setup.floor, s.stageStartTick, s.flow.wave, s.exam ? s.exam.phase : Number(s.tally.enraged)].join('/')
 
 export function attachAttempt(s: ArenaState, ledger: TicketLedger) {
   if (attempts.has(s) || s.status !== 'running' || !ledger.enterPhase(arenaPhase(s), s.tick))
@@ -78,7 +78,7 @@ export function combatAttempt(s:ArenaState) {
 export function observeImpact(s: ArenaState, type: string, enemyID: number, sourceHp: number,
   before: number, after: number, incoming: boolean, derived: boolean) {
   const attempt = attempts.get(s)
-  if (!attempt || before <= after) return
+  if (!attempt?.ledger.observe || before <= after) return
   const { ledger } = attempt
   const sourceUID = incoming ? 'enemy/' + enemyID : 'player'
   const targetUID = incoming ? 'player' : 'enemy/' + enemyID

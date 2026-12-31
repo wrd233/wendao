@@ -1084,8 +1084,12 @@ function referenceFight(base: InkSetup, chainStacks = 0) {
   const trace = [5, 8, 13, 22, 30].map(sec => {
     stepArena(arena, sec * ARENA_HZ - arena.tick)
     expect(arena.status).toBe('running')
-    expect(arena.enemies[0].hp).toBeGreaterThan(hp / 2)
-    return (hp - arena.enemies[0].hp) / sec
+    // The exam splits the original HP budget across bodies. Count that
+    // budget exactly once, excluding any later summons and intrusions.
+    const left=arena.exam ? arena.enemies.filter(e=>!e.summoned&&!e.intrusion&&!e.treasure)
+      .reduce((sum,e)=>sum+e.hp,0) : arena.enemies[0].hp
+    expect(left).toBeGreaterThan(hp / 2)
+    return (hp - left) / sec
   })
   return { arena, trace, dps: trace[4], ehp }
 }
@@ -1131,8 +1135,9 @@ describe('10e 实战防崩坏', () => {
         const setup = makeHordeSetup(s, plan, floor - 50 + slot)
         const hp = Math.ceil(Math.max(1e6, setup.player.attack * 100000))
         const arena = createArena({ ...setup, enemy: { ...setup.enemy, attack: 1, hp } })
+        if(arena.exam) stepArena(arena)
         const roster = arena.enemies.slice()
-        stepArena(arena, ARENA_HZ * 30)
+        stepArena(arena, ARENA_HZ * 30-arena.tick)
         expect(roster.every(e => e.hp > 0)).toBe(true)
         const dps = roster.reduce((n, e) => n + e.maxHp - e.hp, 0) / 30
         expect(dps).toBeGreaterThan(0)
@@ -1395,8 +1400,9 @@ describe('V11 讨伐与前沿', () => {
         // can execute a formation member on a shorter dummy during the sample.
         const hp = setup.player.attack * 1e6
         const arena = createArena({ ...setup, enemy: { ...setup.enemy, attack: 1, hp } })
+        if(arena.exam) stepArena(arena)
         const roster = arena.enemies.slice()
-        stepArena(arena, ARENA_HZ * 30)
+        stepArena(arena, ARENA_HZ * 30-arena.tick)
         expect(roster.every(e => e.hp > 0)).toBe(true)
         return roster.reduce((n, e) => n + e.maxHp - e.hp, 0) / 30
       }

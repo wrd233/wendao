@@ -6,7 +6,7 @@ const { Math_PI, Math_abs, Math_atan2, Math_cos, Math_floor, Math_max, Math_min,
 import * as fields from '../../data/natalCraft/compactKeys'
 const { K_actual, K_attack, K_charge, K_charge12, K_config, K_damage, K_dashUntil, K_derived, K_description, K_effects, K_enemies, K_enemy, K_execution, K_filter, K_floor, K_formTraits, K_guard, K_guardUntil, K_hazards, K_includes, K_intentStacks, K_lastHit, K_lastMove, K_length, K_manual, K_maxHp, K_mechanisms, K_mireUntil, K_moments, K_nextCast, K_openUntil, K_origin, K_perfectSpent, K_phase, K_player, K_poise, K_poisonBurst, K_radius, K_reflux, K_retaliation, K_setup, K_shape, K_shield, K_slice, K_source, K_spawnTick, K_stance, K_stars, K_start, K_style, K_tally, K_target, K_thunder, K_venom, K_venomUntil, K_witnesses, V_guard, V_manual, V_poison, V_sword, V_thunder } = fields
 import { active, arenaHalfX, arenaHalfY, distance, extra, inLane, offset, toward, EPS, nearest, point, primary, touches } from './geometry'
-import { guardianDamageMitigation, onPlayerCritSync, onPlayerGraze, tryGuardianSavePlayer } from './guardians'
+import { damageGuardian, guardianDamageMitigation, onPlayerCritSync, onPlayerGraze, tryGuardianSavePlayer } from './guardians'
 import {
   daoAspectBreakVulnerability, daoAspectDamageMult, daoAspectExecuteThreshold, daoAspectIncomingMult,
   daoAspectSkillPoiseMult, healWithDaoOverflow, onDaoAspectDefendOrDodge, onDaoAspectHit, onDaoAspectPlayerDamaged,
@@ -282,7 +282,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   return result
 }
 
-export function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number, kind:'hazard'|'shot'='hazard') {
+export function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number, kind:'hazard'|'shot'='hazard', cap?:number) {
   const p = s[K_player], { lawRules, [K_player]: player, gear, [K_formTraits]: formTraits } = s[K_setup]
   if (p.hp <= 0 || e.hp <= 0) return
   if (s.tick < (s.breakInvulnUntil ?? 0)) return
@@ -311,6 +311,7 @@ export function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: numbe
   if (e.affix === 'frenzy') power *= 1.25
   let damage = rounded(power * ward * (1 - intercept) * (guard ? .65 : 1) * starMit * daoAspectIncomingMult(s)
     * (s.setup.barrier?.suppression.damageTakenMult ?? 1))
+  if(cap) damage=Math.min(damage,cap*p.maxHp)
   // 陆畏因 30 级仙蛊：单次超 25% 血量重击削半转由石壁硬扛
   const lu30 = s.guardians?.find((g) => g.alive && g.id === 'lu_weiyin' && g.guLevel >= 30)
   if (lu30 && damage >= p[K_maxHp] * 0.25) {
@@ -363,10 +364,11 @@ export function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: numbe
   }
   p[K_shield] = remainder(p[K_shield], absorbed)
   s.flow[K_shield] = remainder(s.flow[K_shield], absorbed)
-  actual=defendPlayer(s,e,actual)
+  // An assault has already arbitrated its frozen cast and cover.
+  if(!cap)actual=defendPlayer(s,e,actual)
   const hpBeforeHit = p.hp
   p.hp = remainder(p.hp, actual)
-  if (actual > 0) observeImpact(s, name, e.id, e.hp, hpBeforeHit, p.hp, true, false)
+  if (actual > 0 && !cap) observeImpact(s, name, e.id, e.hp, hpBeforeHit, p.hp, true, false)
   s[K_tally][K_lastMove] = name
   cue(s, '来', e, p, .6, 18)
   record(s, '来', name, { [K_source]: e.id, [K_damage]: damage, [K_actual]: actual, [K_phase]: totalAbsorbed ? '护' : intercept ? '截' : '中' })
@@ -423,6 +425,11 @@ export function receive(s: ArenaState, previous: Point) {
     const e = s[K_enemies].find(enemy => enemy.id === h[K_source])
     if (!e || e.hp <= 0 || p.hp <= 0) continue
     if (h.barrage) { volley(s, e, h); continue }
+    if (h.backline) {
+      const g=s.guardians?.find(m=>m.id===h.backline && m.alive)
+      if(g && touches(h,g,h.previousTarget??g,.32))damageGuardian(s,g,h.damage,e)
+      continue
+    }
     if (!touches(h, p, previous, p[K_radius])) {
       record(s, '避', h.name + ' · 已离落点', { [K_source]: e.id, [K_phase]: '空' }, h.to)
       continue

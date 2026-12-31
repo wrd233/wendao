@@ -333,7 +333,7 @@ function coreLoadout(state: GameState, setup: InkSetup, level: number, stars: nu
   return { s, setup: base, stats }
 }
 
-function finishSetup(state: GameState, stats: DerivedStats, setup: InkSetup): InkSetup {
+function finishSetup(state: GameState, stats: DerivedStats, setup: InkSetup, worldBoss=false): InkSetup {
   if (!setup.grandStage) {
     const mult = setup.artifacts?.oldDamage ?? 1
     if (mult === 1) return setup
@@ -343,7 +343,7 @@ function finishSetup(state: GameState, stats: DerivedStats, setup: InkSetup): In
     const boosted = { ...setup, player, starSquad }
     return { ...boosted, fingerprint: fingerprint(boosted) }
   }
-  const frozen = freezeDomainBudget(state, stats, setup, coreLoadout)
+  const frozen = freezeDomainBudget(state, stats, setup, coreLoadout, worldBoss)
   const barrier = mortalBarrier(state, setup.floor)
   return { ...frozen, barrier, fingerprint: fingerprint({ frozen, barrier }) }
 }
@@ -416,7 +416,7 @@ export function makeHordeSetup(state: GameState, plan: TowerPlan, floor: number,
       [K_carryCharge]: Math_min(100, Math_max(0, carry[K_carryCharge])),
     } : {}),
   };
-  return finishSetup(trained, resolvedStats, { ...setup, [K_fingerprint]: fingerprint({ version: 3, legacy, [K_setup]: setup }) });
+  return finishSetup(trained, resolvedStats, { ...setup, [K_fingerprint]: fingerprint({ version: 3, legacy, [K_setup]: setup }) }, worldBoss);
 }
 
 export function autoHordeSetup(state: GameState, plan: TowerPlan, floor: number, stats?: DerivedStats) {

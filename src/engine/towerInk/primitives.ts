@@ -246,6 +246,9 @@ export function guardianHit(s:ArenaState,victim:ArenaGuardian,loss:number,source
 }
 
 const shots = new WeakMap<Shot,{root:string,uid:string,phase:string}>()
+export function bindProjectile(shot:Shot,root:string,uid:string,phase:string) {
+  shots.set(shot,{root,uid,phase})
+}
 export function crossProjectile(s:ArenaState,shot:Shot,from:Point,source:ArenaEnemy) {
   if(!s.setup.grandStage || !s.guardians?.length || shot.until<=s.tick || shot.blockable===false) return false
   const {player,tick}=s,d=tactics(s)
@@ -312,7 +315,7 @@ export function crossProjectile(s:ArenaState,shot:Shot,from:Point,source:ArenaEn
           removed=true
           g.blockedShots++
           d.pending.push({due,apply:()=>{
-            const ok=d.core===core && core.enemy.hp>0 && distance(core.enemy,arrival)<=core.enemy.radius &&
+            const ok=d.core===core && core.enemy.hp>0 && distance(core.enemy,arrival)<=(s.exam?.questionId==="Q8"?.45:core.enemy.radius) &&
               clearPath(s,route,arrival) && core.until>s.tick
             if(ok) {
               core.received++
@@ -327,6 +330,7 @@ export function crossProjectile(s:ArenaState,shot:Shot,from:Point,source:ArenaEn
     }
   }
   resolve(s,root,choices)
+  if(removed)shot.blocked=true
   return removed
 }
 

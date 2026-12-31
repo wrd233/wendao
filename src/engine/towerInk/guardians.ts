@@ -739,6 +739,10 @@ export function onPlayerCritSync(s: ArenaState, target: ArenaEnemy) {
 
 /** 每帧推进全部护道人 AI、地形/障碍、地面区域、星念拾取球、阵道连线与蓝盾脱战回复 */
 export function stepGuardiansAndField(s: ArenaState) {
+  for (const h of s.hazards) if (h.backline && h.end===s.tick) {
+    const receiver=s.guardians?.find(g=>g.id===h.backline)
+    if(receiver)h.previousTarget=point(receiver)
+  }
   const p = s.player;
   const squad = s.setup.starSquad;
   const foes = active(s);
@@ -808,6 +812,7 @@ export function stepGuardiansAndField(s: ArenaState) {
           if (ob.kind === 'spring') continue;
           if (distance(shot, ob) <= ob.radius + 0.18) {
             ob.hp--;
+            shot.blocked=true
             if (ob.kind === 'earth_wall' && ob.hp <= 0) {
               // 陆畏因 10 级碎壁回血
               p.hp = Math_min(p.maxHp, p.hp + p.maxHp * 0.10);
@@ -1083,6 +1088,7 @@ export function stepGuardiansAndField(s: ArenaState) {
     // 敌人对前排护道人造成轻度接触伤害（让坦克真正承伤、奶妈真正有用）
     if (s.tick % 48 === 0) {
       for (const e of foes) {
+        if(s.exam?.questionId==='Q4') continue
         if (distance(g, e) <= e.radius + 0.55) {
           damageGuardian(s, g, s.setup.enemy.attack * (g.role === 'tank' ? 0.16 : 0.24)
             * (s.setup.barrier?.suppression.damageTakenMult ?? 1),e);
