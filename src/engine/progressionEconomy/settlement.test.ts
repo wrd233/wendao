@@ -5,6 +5,7 @@ import { advanceSect } from '../sectEngine'
 import { REALMS, realmForState } from '../../data/realms'
 import { advanceIdleProduction, calculateOfflineProgress } from '../offlineEngine'
 import { temperBody } from '../progressionEngine'
+import { withHandProof, authorize } from './authorizationFixture'
 import { creditAlchemyResult } from '../alchemyEngine'
 import { useWorldStore } from '../../store/worldStore'
 import { blank, identity } from '../marketDao/archive'
@@ -59,7 +60,7 @@ describe('实际到账与重新进入', () => {
     expect(stones).toBeCloseTo(offline.stones, 6)
   })
   it('青瓶实物、出关清单和在线炉次相符，废丹不升级', () => {
-    const s: GameState = {
+    const initial: GameState = {
       ...fresh(),
       realmIndex: 4,
       bestTowerWave: 200,
@@ -68,6 +69,7 @@ describe('实际到账与重新进入', () => {
       herbs: { green_spirit_grass: 2 },
       reincarnationArtifacts: { owned: { heaven_palm_bottle: 5 }, pendingChoices: [] },
     }
+    const s = authorize(withHandProof(initial), {kind:'warm',batches:1,reserve:0,offline:true})
     const manual = creditAlchemyResult(s, { pillId: 'qi_gathering_pill', count: 1 })
     expect(manual.pills.qi_gathering_pill_fine).toBe(2)
     expect(creditAlchemyResult(s, { pillId: 'waste_pill', count: 1 }).pills.waste_pill).toBe(1)
@@ -132,7 +134,11 @@ describe('实际到账与重新进入', () => {
       read().daoMastery?.exp,
     ]
     try {
-      useWorldStore.setState({ ...s, saveStatus: 'ready' })
+      const granted = authorize(withHandProof({...s,herbs:{green_spirit_grass:10}}),
+        {kind:'warm',batches:2,reserve:0,offline:true})
+      useWorldStore.setState({ ...granted, saveStatus:'ready',
+        invitations:{high:wave,activeMs:900000,wallMs:NOW,
+          shown:[{id:'core_tower_cultivation',activeMs:0,wallMs:NOW-900000,skipped:true}]} })
       sync()
       expect(read().relicEssence - s.relicEssence).toBe(75)
       const first = inventory()
@@ -141,6 +147,11 @@ describe('实际到账与重新进入', () => {
       expect(read().performReincarnation()).toBe(true)
       const after = reload(read())
       expect(after.reincarnationCount).toBe(1)
+      expect(after.invitations?.shown[0]).toMatchObject({id:'core_tower_cultivation',skipped:true})
+      expect(after.invitations?.activeMs).toBe(900000)
+      expect(after.alchemy.gentleProof).toContain('qi_gathering_pill')
+      expect(after.alchemy.order).toBeUndefined()
+      expect(after.delegationReceipt).toBeUndefined()
       useWorldStore.setState({ ...after, realmIndex, unlockedSystems: s.unlockedSystems })
       const carried = inventory()
       sync()
@@ -154,7 +165,7 @@ describe('实际到账与重新进入', () => {
       useWorldStore.setState(advanceDaoDay(read(), 86400))
       expect(read().daoMastery?.exp.market_tycoon).toBe(840)
     } finally {
-      useWorldStore.setState(before)
+      useWorldStore.setState({...before, invitations:before.invitations, delegationReceipt:before.delegationReceipt})
     }
   })
 })

@@ -65,6 +65,22 @@ export function canInscribe(kiln: Kiln, signature: RecipeSignature) {
 export function readKilnSettings(raw: unknown): Partial<Kiln> {
   if (!isRow(raw)) throw new Error('丹炉记录缺失');
   const settings: Partial<Kiln> = {};
+  if (raw.orderOnly !== undefined && raw.orderOnly !== true) throw Error('无效炉务')
+  if (raw.gentleProof !== undefined && (!Array.isArray(raw.gentleProof) ||
+      !raw.gentleProof.every(id => recipeKeys.has(id)) || new Set(raw.gentleProof).size !== raw.gentleProof.length))
+    throw Error('文火手证不符')
+  if (raw.stopped !== undefined && (typeof raw.stopped !== 'string' ||
+      !['stock','reserve','complete','revoked','changed','offline','save'].includes(raw.stopped)))
+    throw Error('无效收火原因')
+  if (raw.order !== undefined) {
+    const o = raw.order as NonNullable<Kiln['order']>
+    if (!isRow(o) || !recipeKeys.has(o.recipeId) || typeof o.offline !== 'boolean' ||
+        ![o.life,o.ascension,o.remaining,o.reserve].every(n => Number.isSafeInteger(n) && n >= 0) ||
+        !o.remaining || (o.target !== undefined && (!Number.isSafeInteger(o.target) || o.target < 1)) ||
+        !Array.isArray(o.bill) || o.bill.length !== Object.keys(PILL_MAP[o.recipeId].ingredients).length ||
+        !o.bill.every(r => r && typeof r.id === 'string' && Number.isSafeInteger(r.cost) && r.cost >= 0 &&
+          Number.isSafeInteger(r.need) && r.need >= r.cost)) throw Error('续炉授权不完整')
+  }
   if (raw.mastered !== undefined) {
     if (!isRow(raw.mastered)) throw new Error('熟路须逐方记录');
     const mastered: Kiln['mastered'] = {};
@@ -74,6 +90,8 @@ export function readKilnSettings(raw: unknown): Partial<Kiln> {
     }
     settings.mastered = mastered;
   }
+  if (Array.isArray(raw.gentleProof) &&
+      raw.gentleProof.some(id => !Object.hasOwn(settings.mastered ?? {},id))) throw Error('文火手证须有对应熟路')
   if (raw.reserve !== undefined) {
     if (typeof raw.reserve !== 'number' || !HERB_RESERVES.some(n => n === raw.reserve)) throw new Error('留草底线不在档位内');
     settings.reserve = raw.reserve;
@@ -124,13 +142,19 @@ export function finishKiln(kiln: Kiln, batch: AlchemyBatch, result: AlchemyResul
   const next = { ...kiln, batch: null };
   if (batch.autoWarm || byClone || PILL_MAP[result.pillId].isWaste) return next;
   const id = batch.recipeId;
+  const proof = kiln.gentleProof ?? Object.keys(kiln.mastered ?? {}).filter(key =>
+    kiln.mastered?.[key] === 'gentle' && !kiln.signatures?.[key])
+  const earned = batch.fireMode === 'gentle' && !batch.spiritFire && !batch.signature && !batch.experiment &&
+    !batch.mutationTrial && (PILL_MAP[result.pillId].basePillId ?? result.pillId) === id
   return {
     ...next, mastered: { ...kiln.mastered, [id]: batch.fireMode },
+    ...(kiln.orderOnly && {gentleProof:earned && !proof.includes(id) ? [...proof,id] : proof}),
     ...(batch.signature ? { signatures: { ...kiln.signatures, [id]: batch.signature } } : {}),
   };
 }
 
 export function setEntrusted(kiln: Kiln, enabled: boolean): Kiln {
+  if (kiln.orderOnly) return enabled ? kiln : stopWarm(kiln, 'revoked')
   if (enabled && (!recipeKeys.has(kiln.selectedRecipeId) || !kiln.mastered?.[kiln.selectedRecipeId])) return kiln;
   return { ...kiln, autoCraft: enabled, entrusted: enabled };
 }
@@ -402,9 +426,11 @@ export function advanceAlchemyBatch(
   };
 }
 
-type FurnaceState = AlchemyInventory & Pick<GameState, 'alchemy' | 'spirit'>;
+type FurnaceState = AlchemyInventory & Pick<GameState, 'alchemy' | 'spirit'> &
+  Partial<Pick<GameState, 'grandTowerScale' | 'reincarnationCount' | 'ascensionCount'>>;
 
 export interface FurnaceConditions {
+  offline?: boolean;
   enabled: boolean;
   autoGuard: boolean;
   seconds: number;
@@ -446,6 +472,8 @@ function nextGuardTime(batch: AlchemyBatch, seconds: number, spirit: number, rat
 export function canAutoWarm(alchemy: Kiln, spiritFire?: SpiritFireId) {
   const id = alchemy.selectedRecipeId;
   if (!recipeKeys.has(id)) return false;
+  if (alchemy.orderOnly || alchemy.order) return !!alchemy.order && alchemy.entrusted === true &&
+    alchemy.order.recipeId === id && !spiritFire && provedGentle(alchemy)
   if (alchemy.entrusted) return !!alchemy.mastered?.[id];
   return alchemy.fireMode === 'gentle' && !spiritFire && !PILL_MAP[id].hidden && !PILL_MAP[id].battleOnly;
 }
@@ -475,8 +503,8 @@ function beginWarm(kiln: Kiln, herbs: GameState['herbs'], conditions: FurnaceCon
   if (!kiln.autoCraft || !canAutoWarm(kiln, spiritFire) ||
       furnaceReserveStop(kiln, herbs, privileges?.saveHerb, spiritFire, privileges?.deepMaterials)) return null;
   const id = kiln.selectedRecipeId;
-  const signature = kiln.entrusted ? kiln.signatures?.[id] : undefined;
-  const fire = signature ? RECIPE_NOTES[signature.note].fire : kiln.entrusted ? kiln.mastered?.[id] : 'gentle';
+  const signature = !kiln.order && kiln.entrusted ? kiln.signatures?.[id] : undefined;
+  const fire = signature ? RECIPE_NOTES[signature.note].fire : !kiln.order && kiln.entrusted ? kiln.mastered?.[id] : 'gentle';
   if (!fire) return null;
   const started = startAlchemyBatch(PILL_MAP[id], fire, herbs, quality, cave, speed, privileges?.saveHerb, undefined, privileges?.deepMaterials);
   if (!started) return null;
@@ -596,19 +624,32 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
   const produced: FurnaceOutput[] = [];
   let usedHerbs = 0;
 
+  const guarded = !!(state.grandTowerScale === 600 || state.alchemy.orderOnly || state.alchemy.order)
+  if (guarded && !enabled && next.alchemy.order) next = {...next, alchemy:stopWarm(next.alchemy,'changed')}
   while (enabled && seconds > 0) {
-    const current = next.alchemy;
+    let current = next.alchemy;
     let batch = current.batch;
     if (!batch) {
+      if (guarded) {
+        const reason = warmStopReason(next, conditions)
+        if (reason) {
+          if (current.order || current.autoCraft) next = {...next, alchemy:stopWarm(current,reason)}
+          break
+        }
+      }
       if (!isKnownRecipe(PILL_MAP[current.selectedRecipeId], next.learnedRecipes)) break;
       const started = beginWarm(current, next.herbs, conditions);
       if (!started) break;
       batch = started.batch;
       usedHerbs += started.usedHerbs;
-      next = { ...next, herbs: started.herbs };
+      if (current.order) {
+        const remaining = current.order.remaining - 1
+        current = remaining ? {...current, order:{...current.order, remaining}} : stopWarm(current,'complete')
+      }
+      next = { ...next, alchemy:current, herbs: started.herbs };
     }
 
-    const guardAt = autoGuard && !batch.autoWarm && !batch.mutationTrial && !batch.signature
+    const guardAt = !guarded && autoGuard && !batch.autoWarm && !batch.mutationTrial && !batch.signature
       ? nextGuardTime(batch, seconds, spirit, spiritRate, spiritReference, heatRelief) : null;
     const advanced = guardAt === null
       ? advanceAlchemyBatch(batch, seconds, random, bonusPills, cave, privileges?.firePower, privileges?.celestialRate)
@@ -626,5 +667,64 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     }
     seconds = advanced.remainingSec;
   }
+  if (next.alchemy.order && !next.alchemy.batch) {
+    const reason = warmStopReason(next, conditions)
+    if (reason) next = {...next, alchemy:stopWarm(next.alchemy,reason)}
+  }
   return { state: { ...next, spirit: spirit + spiritRecovery(spirit, spiritReference, spiritRate, seconds) }, produced, usedHerbs };
+}
+
+type StopReason = NonNullable<Kiln['stopped']>
+export function stopWarm(kiln: Kiln, stopped: StopReason): Kiln {
+  return {...kiln, order:undefined, autoCraft:false, entrusted:false, stopped}
+}
+
+// Old saves only recorded the last fire. Never infer a gentle result from a
+// fierce/demonic entry. New successes survive later changes of technique.
+function provedGentle(k: Kiln) {
+  const id = k.selectedRecipeId, recipe = PILL_MAP[id]
+  return recipeKeys.has(id) && !recipe.battleOnly && !recipe.hidden && !k.signatures?.[id] &&
+    k.fireMode === 'gentle' && (k.gentleProof?.includes(id) ?? k.mastered?.[id] === 'gentle')
+}
+
+export type WarmLimits = { batches:number; reserve:number; offline:boolean; target?:number }
+function storedCount(pills: GameState['pills'], recipe: string) {
+  return Object.entries(pills).reduce((sum,[id,n]) =>
+    sum + (id === recipe || PILL_MAP[id]?.basePillId === recipe ? n : 0),0)
+}
+const costRows = (rows:ReturnType<typeof herbBill>) => rows.map(({id,need,cost}) => ({id,need,cost}))
+
+export function previewWarmOrder(s: GameState, limits: WarmLimits) {
+  const k = s.alchemy, id = k.selectedRecipeId
+  if (s.grandTowerScale !== 600 || !s.unlockedSystems.includes('alchemy') || k.order || k.batch ||
+      s.spiritFire || !provedGentle(k) || !isKnownRecipe(PILL_MAP[id],s.learnedRecipes) ||
+      !limits || !Number.isSafeInteger(limits.batches) || limits.batches < 1 ||
+      !HERB_RESERVES.some(n => n === limits.reserve) || typeof limits.offline !== 'boolean' ||
+      (limits.target !== undefined && (!Number.isSafeInteger(limits.target) || limits.target < 1))) return null
+  const {saveHerb, deepMaterials} = alchemyPrivileges(s)
+  const rows = herbBill(PILL_MAP[id],s.herbs,saveHerb,undefined,deepMaterials)
+  const stored = storedCount(s.pills,id)
+  if (rows.some(r => r.owned < r.need || r.left < limits.reserve) || (limits.target && stored >= limits.target)) return null
+  const order = {recipeId:id, life:s.reincarnationCount, ascension:s.ascensionCount, remaining:limits.batches,
+    target:limits.target, offline:limits.offline, reserve:limits.reserve, bill:costRows(rows)}
+  return {order, rows, stored}
+}
+
+function warmStopReason(s: FurnaceState, conditions: FurnaceConditions): StopReason | null {
+  const k = s.alchemy, o = k.order
+  if (!o || !k.autoCraft || !canAutoWarm(k,conditions.spiritFire) ||
+      o.life !== s.reincarnationCount || o.ascension !== s.ascensionCount || o.reserve !== (k.reserve ?? 0) ||
+      !isKnownRecipe(PILL_MAP[o.recipeId],s.learnedRecipes)) return 'changed'
+  if (!o.offline && conditions.offline) return 'offline'
+  if (o.remaining < 1 || (o.target && storedCount(s.pills,o.recipeId) >= o.target)) return 'complete'
+  const bill = herbBill(PILL_MAP[o.recipeId],s.herbs,conditions.privileges?.saveHerb,undefined,conditions.privileges?.deepMaterials)
+  if (JSON.stringify(costRows(bill)) !== JSON.stringify(o.bill)) return 'changed'
+  if (bill.some(row => row.owned < row.need)) return 'stock'
+  return bill.some(row => row.left < o.reserve) ? 'reserve' : null
+}
+
+// On entry to the 600-floor rules a legacy toggle never signs a new order.
+// In-flight ingredients have already been paid, even after a revocation.
+export function manualKiln(k: Kiln): Kiln {
+  return {...k, orderOnly:true, autoCraft:false, entrusted:false, order:undefined}
 }

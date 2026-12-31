@@ -56,7 +56,7 @@ import type { GearSetId } from '../data/gearSets';
 import type { TowerEventReward } from '../data/towerEvents';
 import { syncAttachedDaoToPrimarySeat, toggleActiveSingularity } from '../engine/singularityEngine';
 import { marketTokenMultiplier, singularityActive } from '../data/singularities';
-import { canInscribe, finishKiln, takeOverWarmBatch, manualAlchemyProof, mutationTrialBatch, stabilizeFirstFire, successfulBrews } from '../engine/alchemyEngine';
+import { canInscribe, finishKiln, manualKiln, stopWarm, takeOverWarmBatch, manualAlchemyProof, mutationTrialBatch, stabilizeFirstFire, successfulBrews } from '../engine/alchemyEngine';
 import { alchemyExperimentsUnlocked, alchemyFireUnlocked, caveWondersUnlocked, gearReforgeUnlocked } from '../engine/progressionUnlocks';
 import { KARMA_REALM_MAP, type KarmaRealmId } from '../data/karmaRealms';
 import { ARENA_GAUNTLET, ARENA_UNLOCK_REALM, arenaGauntletOpponents, type ArenaPactId, type MasterId } from '../data/arena';
@@ -181,7 +181,7 @@ import { assignClone, forgeFragmentRelic, resolveJourney } from '../engine/clone
 import type { CloneJob, DiscipleJob, DiscipleTier, EpochInheritance, JourneyDecision, SectRoot, SectSupply, SectTactic, SectTournament } from '../types/longLife';
 import { calamityTokenReward, canSelectCalamity, clearedCalamityLevel, karmaBattleProfile, karmaRealmStatus, recordKarmaVictory } from '../engine/karmaEngine';
 import { computeDerivedStats } from '../engine/modifierEngine';
-import { createInitialState, encodeSave, makeLog, resumeCultivation, serializeSave } from '../engine/saveEngine';
+import { createInitialState, manualGarden, encodeSave, makeLog, resumeCultivation, serializeSave } from '../engine/saveEngine';
 import { checkpointUnlocked, towerWorldLimit } from '../engine/combat/runRules';
 import { towerMilestoneAt } from '../engine/towerProgress';
 import { canLearnTechnique, breakthroughReserve, DEW_SECONDS, MAX_WARP_SECONDS, meditationSeconds, myriadDeduce, settleCultivation, temperBody, type InvestmentFraction } from '../engine/progressionEngine';
@@ -230,10 +230,39 @@ const sectRtsTransactions = new WeakMap<SectRtsLaunchConfig, number>();
 
 import { resumeSnapshot, saveSession, type SaveStatus } from './saveSession';
 import type { TutorialId } from '../data/strongTutorials';
-import { initializeTutorials, markTutorialBeat, starterGrant } from '../engine/tutorialDirector';
+import { runPracticeEncounter, type PracticeOptions, type PracticeOverrides } from '../engine/towerInk/practiceArena';
+import { previewDelegation, confirmDelegationPatch, type DelegationQuote, type DelegationRequest } from '../engine/progressionEconomy/delegation';
+import { closeInvitation, emptyInvitations, sampleInvitations, type ActivitySample } from '../engine/progressionEconomy/invitationClock';
+export { buildHomecomingSingleAction } from '../engine/progressionEconomy/homecoming';
+import { initializeTutorials, markTutorialBeat, starterGrant, nextInvitation } from '../engine/tutorialDirector';
 import { claimCofferStarterPatch } from '../engine/cofferEvolutionEngine';
 import { resonancePatch } from '../engine/resonanceEngine';
 import { frontierRushPatch } from '../engine/frontierRushEngine';
+
+type PracticeMeta = Required<Pick<PracticeOptions, 'sourceSHA' | 'srcTree' | 'attemptID'>>
+export function previewPractice(floor: number, overrides: PracticeOverrides, options: PracticeOptions & PracticeMeta) {
+  const s = useWorldStore.getState()
+  if (s.saveStatus !== 'ready' || s.grandTowerScale !== 600) return null
+  return runPracticeEncounter(s, overrides, floor, {...options,saveEpoch:String(s.saveEpoch)})
+}
+
+type InvitationTicket = NonNullable<ReturnType<typeof nextInvitation>> & {epoch:number; life:number}
+const foreground = () => typeof document === 'undefined' || (!document.hidden && document.hasFocus())
+// The lock serializes competing tabs. keepMoment still checks the entire
+// original save and publishes only after storage accepts the write.
+async function exclusivePublication(publish: () => boolean) {
+  if (typeof window === 'undefined') return publish()
+  if (!navigator.locks) return false
+  try {
+    return await navigator.locks.request('wendao:world-approval',{ifAvailable:true},lock => !!lock && publish())
+  } catch { return false }
+}
+function newLifeCare(state: GameState, next:GameState) {
+  if (state.grandTowerScale !== 600) return {}
+  return {invitations:state.invitations && {...state.invitations,visible:undefined,candidate:undefined},
+    delegationReceipt:undefined, caveCare:next.caveCare ?? manualGarden(),
+    alchemy:manualKiln({...next.alchemy, mastered:state.alchemy.mastered, gentleProof:state.alchemy.gentleProof})}
+}
 
 interface GameSession {
   lastHarvest: string;
@@ -455,6 +484,13 @@ function bossDefeat(state: GameState, wave: number, manual: boolean, doubleBreak
 }
 
 export interface GameActions extends TowerActions {
+  previewPractice: typeof previewPractice;
+  observeInvitation: (input:boolean, blocked:boolean) => InvitationTicket | null;
+  presentInvitation: (ticket:InvitationTicket, canShow:()=>boolean) => Promise<boolean>;
+  answerInvitation: (ticket:Pick<InvitationTicket,'id'|'epoch'|'life'>, skipped:boolean) => boolean;
+  previewDelegation: (request:DelegationRequest) => DelegationQuote | null;
+  confirmDelegation: (quote:DelegationQuote) => Promise<boolean>;
+  revokeWarmOrder: () => boolean;
   chronicleAction: (resolve: (state: GameState) => Partial<GameState> | null) => boolean;
   advanceDaoTier: (id: SingularityId) => boolean;
   createClosedDaoDuel: (trial: ClosedDaoTrial, options?: DuelOptions) => DuelEngine | null;
@@ -748,6 +784,7 @@ export function withDuels(runtime: DuelRuntime) {
 
 type Session = GameState & GameActions & GameSession;
 const OPTIONAL_GAME_STATE_RESET = {
+  invitations: undefined, delegationReceipt: undefined,
   relicLifetime: undefined,
   lives: undefined,
   tiandao: undefined,
@@ -795,7 +832,7 @@ function keepMoment(s: Session, patch: Partial<GameState & GameSession>, set: (v
   const lastSavedAt = Math.max(Date.now(), settled ?? s[K_lastSavedAt], patch[K_lastSavedAt] ?? 0, saveSession.paidThrough());
   const saveStatus = saveSession.write(serializeSave({ ...s, ...patch }, lastSavedAt), false, settled);
   if (saveStatus !== 'ready') {
-    set({ saveStatus });
+    set({ saveStatus, ...(s.alchemy.order && {alchemy:stopWarm(s.alchemy,'save')}) });
     return false;
   }
   set({ ...patch, lastSavedAt, saveStatus });
@@ -826,6 +863,7 @@ function questRewardActions(get: () => Session, set: (patch: Partial<Session>) =
   };
 }
 const store = create<Session>((set, get) => {
+  let anchor: ActivitySample | undefined, lastInput = -Infinity, activeEpoch = -1
   const payments = createVaultPayments28({getState:get});
   function persistWorld(): true {
     get().saveNow();
@@ -850,7 +888,8 @@ const store = create<Session>((set, get) => {
     const now = state.idleClock ? Math.max(wall, state[K_lastSavedAt], saveSession.paidThrough()) : state[K_lastSavedAt];
     const saveStatus = saveSession.write(serializeSave(state, now));
     if (saveStatus === 'ready') set({ lastSavedAt: now, saveStatus });
-    else if (saveStatus !== state.saveStatus) set({ saveStatus });
+    else if (saveStatus !== state.saveStatus || state.alchemy.order)
+      set({ saveStatus, ...(state.alchemy.order && {alchemy:stopWarm(state.alchemy,'save')}) });
   }
   // A rejected rule quote never publishes a patch or attempts a save.
   function persistQuote(patch: Partial<Session> | null | undefined | false): boolean {
@@ -901,6 +940,65 @@ const store = create<Session>((set, get) => {
   ...newArchiveSelections,
   saveStatus: loaded.saveStatus,
   saveEpoch: 0,
+  previewPractice,
+  observeInvitation(input,blocked) {
+    const s = get()
+    if (activeEpoch !== s.saveEpoch || !foreground() || s.saveStatus !== 'ready') {
+      anchor = undefined
+      lastInput = -Infinity
+      activeEpoch = s.saveEpoch
+    }
+    if (s.grandTowerScale !== 600 || !foreground() || s.saveStatus !== 'ready') return null
+    const wall = Date.now(), mono = Math.floor(performance.now())
+    if (input) lastInput = mono
+    const engaged = mono >= lastInput && mono-lastInput <= 30_000
+    const sample = {wall,mono,engaged}
+    const invitations = sampleInvitations(s,anchor,sample)
+    anchor = invitations ? sample : undefined
+    if (!invitations) return null
+    // Normal autosaves retain activity. A visible seat has its own durable write.
+    set({invitations})
+    if (!engaged || blocked || isTowerPaused()) return null
+    const target = nextInvitation(get(),wall)
+    return target ? {...target,epoch:s.saveEpoch,life:s.reincarnationCount} : null
+  },
+  async presentInvitation(ticket,canShow) {
+    const publish = () => {
+      if (!ticket || !foreground() || isTowerPaused() || !canShow()) return false
+      const s = get(), wall = Date.now(), mono = Math.floor(performance.now())
+      if (s.saveEpoch !== ticket.epoch || s.reincarnationCount !== ticket.life || s.saveStatus !== 'ready' ||
+          !anchor?.engaged || mono < anchor.mono || mono-lastInput > 30_000 || wall-anchor.wall > 30_000) return false
+      const target = nextInvitation(s,wall)
+      if (!target || JSON.stringify({...target,epoch:s.saveEpoch,life:s.reincarnationCount}) !== JSON.stringify(ticket)) return false
+      const l = s.invitations!, id = target.id
+      return keepMoment(s,{invitations:{...l,candidate:undefined,visible:id,wallMs:wall,
+        shown:[...l.shown,{id,wallMs:wall,activeMs:l.activeMs}]}},set)
+    }
+    if (typeof window === 'undefined') return publish()
+    return exclusivePublication(publish)
+  },
+  answerInvitation(ticket,skipped) {
+    const s = get()
+    if (s.saveStatus !== 'ready' || ticket?.epoch !== s.saveEpoch || ticket.life !== s.reincarnationCount) return false
+    const invitations = closeInvitation(s.invitations,ticket.id,skipped)
+    return !!invitations && keepMoment(s,{invitations},set)
+  },
+  previewDelegation: request => isBattleActive() ? null : previewDelegation(get(),request,Date.now()),
+  confirmDelegation(quote) {
+    // Freeze the user's intent before yielding for the browser lock.
+    const authorized = structuredClone(quote)
+    return exclusivePublication(() => {
+      const s = get()
+      if (isBattleActive()) return false
+      const result = confirmDelegationPatch(s,authorized,Date.now())
+      return result === 'already' || !!result && keepMoment(s,result,set)
+    })
+  },
+  revokeWarmOrder() {
+    const s = get()
+    if (!s.alchemy.order) return false
+    return keepMoment(s,{alchemy:stopWarm(s.alchemy,'revoked')},set)
+  },
 
   chronicleAction: (resolve) => {
     const s = get();
@@ -951,12 +1049,15 @@ const store = create<Session>((set, get) => {
     if (!Number.isFinite(dtSec) || dtSec <= 0) return;
     const currentRescue = get().rescueEvent;
     const previousTrial = get().tribulation;
-    set((before) => {
-      const inheritance = unlockCarriedProof(before);
-      const next = { ...before, ...inheritance };
-      const tickets = next.grandTowerScale === 600 ? syncWorldBossTicketsPatch(next, Date.now()) : {};
-      return { ...inheritance, ...advanceIdleProduction(next, dtSec, isTowerPaused()), ...regularIdleChest(next, dtSec), ...tickets };
-    });
+    const before = get();
+    const inheritance = unlockCarriedProof(before);
+    const next = { ...before, ...inheritance };
+    const tickets = next.grandTowerScale === 600 ? syncWorldBossTicketsPatch(next, Date.now()) : {};
+    const production = { ...inheritance, ...advanceIdleProduction(next, dtSec, isTowerPaused()), ...regularIdleChest(next, dtSec), ...tickets };
+    // Persist only an actual order transition, never every animation frame.
+    if (before.alchemy.order && production.alchemy && production.alchemy.order !== before.alchemy.order) {
+      if (!keepMoment(before,production,set)) return;
+    } else set(production);
     const state = get();
     if (state.rescueEvent && !currentRescue) state.saveNow();
     if (state.ascensionTrial) {
@@ -966,7 +1067,7 @@ const store = create<Session>((set, get) => {
           ? completeGrandAscension(state, trial, createInitialState(Date.now(), Math.random))
           : completeAscension(state, trial, createInitialState(Date.now(), Math.random));
         if (next) {
-          set({ ...next, realmCelebration: celebration(state, next), saveEpoch: state[K_saveEpoch] + 1, logs: [makeLog('prestige',
+          set({ ...next, ...newLifeCare(state,next), realmCelebration: celebration(state, next), saveEpoch: state[K_saveEpoch] + 1, logs: [makeLog('prestige',
             `九霄仙劫已过，登临太初真仙。第 ${next.ascensionCount} 纪元，仙源 +${next.ascensionResult?.source ?? 0}。`)] });
           inkSynth.playBreakthrough();
         }
@@ -1839,7 +1940,7 @@ const store = create<Session>((set, get) => {
     const patch = resonancePatch(state, itemId);
     if (!patch) return false;
     return persistChime({
-      ...patch,
+      ...patch, invitations:{...(state.invitations ?? emptyInvitations()),compared:true},
       logs: worldLog('info', '已启用共鸣试剑换装（原件星阶与归属不变，随时可换回）。', state),
     }, 3);
   },
@@ -2006,7 +2107,7 @@ const store = create<Session>((set, get) => {
   ensureGrandTower600: () => {
     const state = get();
     if (state.grandTowerScale === 600 || state.saveStatus !== 'ready') return;
-    set(grandLifeDefaults(state));
+    set({...grandLifeDefaults(state), alchemy:manualKiln(state.alchemy), caveCare:state.caveCare ?? manualGarden()});
     persistWorld();
   },
 
@@ -2234,6 +2335,8 @@ const store = create<Session>((set, get) => {
 
   rebuildCaveBlueprint: () => {
     const state = get();
+    // Legacy worlds keep their single-click path. A V22 plan must be confirmed as a group.
+    if (state.grandTowerScale === 600) return;
     const restored = restoreCaveBlueprint(state, Date.now());
     if (!restored) return;
     const { restored: count, cost, ...updates } = restored;
@@ -2242,7 +2345,9 @@ const store = create<Session>((set, get) => {
 
   tendCave: (action) => {
     const state = get();
-    return persistQuote(tendCave(state, action, action.type === 'gather' ? computeDerivedStats(state).farmMutationBonus : undefined));
+    const source = state.grandTowerScale === 600 && !state.caveCare ? {...state,caveCare:manualGarden()} : state;
+    const patch = tendCave(source, action, action.type === 'gather' ? computeDerivedStats(state).farmMutationBonus : undefined);
+    return !!patch && keepMoment(state,patch,set);
   },
 
   sealPocket: (slot, gentle) => {
@@ -2322,7 +2427,8 @@ const store = create<Session>((set, get) => {
   setSpiritFire: (id) => {
     const state = get();
     if (id !== null && (!alchemyFireUnlocked(state) || !state.spiritFires.includes(id))) return false;
-    return persistPatch({ spiritFire: id });
+    return keepMoment(state,{ spiritFire:id, ...(id !== state.spiritFire && state.alchemy.order &&
+      {alchemy:stopWarm(state.alchemy,'changed')}) },set);
   },
 
   setBattlePill: (slot, id) => {
@@ -2357,14 +2463,21 @@ const store = create<Session>((set, get) => {
     return persistQuote(chooseRelicReforge(get(), accept));
   },
 
-  setFireMode: (mode) => set((s) => ({ alchemy: { ...s.alchemy, fireMode: mode } })),
+  setFireMode: (mode) => {
+    const s = get()
+    if (s.alchemy.fireMode === mode) return
+    const kiln = s.alchemy.order ? stopWarm(s.alchemy,'changed') : s.alchemy
+    keepMoment(s,{alchemy:{...kiln,fireMode:mode}},set)
+  },
   selectRecipe: (pillId) => {
     if (!Object.hasOwn(PILL_MAP, pillId) || !isKnownRecipe(PILL_MAP[pillId], get().learnedRecipes)) return;
-    persistPatch((s) => ({ alchemy: { ...s.alchemy, selectedRecipeId: pillId,
-      ...(s.alchemy.entrusted && s.alchemy.selectedRecipeId !== pillId ? { entrusted: false, autoCraft: false } : {}),
-    } }));
+    const s = get()
+    if (s.alchemy.selectedRecipeId === pillId) return
+    const kiln = s.alchemy.entrusted ? stopWarm(s.alchemy,'changed') : s.alchemy
+    keepMoment(s,{alchemy:{...kiln,selectedRecipeId:pillId}},set)
   },
   toggleAutoCraft: () => {
+    if (get().grandTowerScale === 600) { get().revokeWarmOrder(); return }
     persistPatch((s) => ({ alchemy: { ...s.alchemy, autoCraft: !s.alchemy.autoCraft, entrusted: false } }));
   },
 
@@ -2379,7 +2492,7 @@ const store = create<Session>((set, get) => {
       const stats = computeDerivedStats(state, cave);
       const warm = signature ? { ...state.alchemy.batch, fireMode, signature } : state.alchemy.batch;
       const batch = takeOverWarmBatch(warm, stats.alchemyQualityBonus, cave, stats.furnaceSpeed);
-      set({ alchemy: { ...state.alchemy, batch, autoCraft: false, entrusted: false } });
+      set({ alchemy: { ...stopWarm(state.alchemy,'revoked'), batch } });
       persistWorld();
       return;
     }
@@ -2398,7 +2511,7 @@ const store = create<Session>((set, get) => {
       ...(stable !== trial ? { daoEvidence: { ...state.daoEvidence, carriedProofSpent: true } } : {}),
       ...beat,
       herbs: started.herbs,
-      alchemy: { ...state.alchemy, batch, ...(signature ? { autoCraft: false, entrusted: false } : {}) },
+      alchemy: { ...(state.alchemy.order ? stopWarm(state.alchemy,'changed') : state.alchemy), batch, ...(signature ? { autoCraft: false, entrusted: false } : {}) },
       logs: worldLog('alchemy', `投药入炉，开始炼制【${recipe.name}】。`, state),
     }, 2);
   },
@@ -2413,7 +2526,7 @@ const store = create<Session>((set, get) => {
     const trial = mutationTrialBatch(state, started.batch, [first, second]);
     const batch = stabilizeFirstFire(trial, carriesUnusedProof(state, 'alchemy_sage'));
     persistChime({ ...(batch !== trial ? { daoEvidence: { ...state.daoEvidence, carriedProofSpent: true } } : {}),
-      herbs: started.herbs, alchemy: { ...state.alchemy, batch } }, 2);
+      herbs: started.herbs, alchemy: { ...(state.alchemy.order ? stopWarm(state.alchemy,'changed') : state.alchemy), batch } }, 2);
   },
 
   suppressFurnaceWithSpirit: () => {
@@ -2724,6 +2837,8 @@ const store = create<Session>((set, get) => {
   },
 
   resumeFromBackground: (hiddenSince) => {
+    anchor = undefined
+    lastInput = -Infinity
     const state = get();
     if (!Number.isFinite(hiddenSince)) return;
     const local = typeof window === 'undefined' ? null : saveSession;
@@ -2821,7 +2936,7 @@ const store = create<Session>((set, get) => {
     if (isBattleActive() || !canReincarnate(state) || !canSelectCalamity(state, calamityLevel) || (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return false;
     const next = resetMortalLife(state, createInitialState(Date.now(), Math.random), trialId, calamityLevel, state.nextLifeDoctrine, state.nextProofId);
     const grand = state.grandTowerScale === 600 ? grandLifeDefaults(state) : {};
-    const saved = keepMoment(state, { ...next, ...grand, ...newLifeSelections, saveEpoch: state[K_saveEpoch] + 1,
+    const saved = keepMoment(state, { ...next, ...grand, ...newLifeCare(state,next), ...newLifeSelections, saveEpoch: state[K_saveEpoch] + 1,
       logs: [makeLog('prestige', `兵解重修，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] }, set);
     if (saved) inkSynth.playBreakthrough();
     return saved;
@@ -2853,7 +2968,8 @@ const store = create<Session>((set, get) => {
     const state = get();
     const clones = assignClone(state, slot, job);
     if (!clones) return;
-    keepMoment(state, { clones, mainQuest: nascentCloneProgress({ ...state, clones }) === 2
+    keepMoment(state, { clones, ...(state.grandTowerScale === 600 && job !== 'idle' &&
+      {invitations:{...(state.invitations ?? emptyInvitations()),dispatched:true as const}}), mainQuest: nascentCloneProgress({ ...state, clones }) === 2
       ? rememberQuest(state.mainQuest, 'dispatch_clone') : state.mainQuest }, set);
   },
 
@@ -3179,7 +3295,7 @@ const store = create<Session>((set, get) => {
     const next = returnToMortalRealm(state, createInitialState(Date.now(), Math.random), trialId, calamityLevel, state.nextLifeDoctrine, state.nextProofId);
     if (!next) return false;
     const grand = state.grandTowerScale === 600 ? grandLifeDefaults(state) : {};
-    return keepMoment(state, { ...next, ...grand, ...newLifeSelections, saveEpoch: state[K_saveEpoch] + 1,
+    return keepMoment(state, { ...next, ...grand, ...newLifeCare(state,next), ...newLifeSelections, saveEpoch: state[K_saveEpoch] + 1,
       logs: [makeLog('prestige', `重入凡尘，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] }, set);
   },
 
@@ -3201,7 +3317,8 @@ const store = create<Session>((set, get) => {
     const now = Math.max(wall, state[K_lastSavedAt], saveSession.paidThrough());
     const saveStatus = saveSession.write(serializeSave(state, now));
     if (saveStatus === 'ready') set({ lastSavedAt: now, saveStatus });
-    else if (saveStatus !== state.saveStatus) set({ saveStatus });
+    else if (saveStatus !== state.saveStatus || state.alchemy.order)
+      set({ saveStatus, ...(state.alchemy.order && {alchemy:stopWarm(state.alchemy,'save')}) });
   },
 
   exportSaveBase64: () => {
@@ -3227,7 +3344,8 @@ const store = create<Session>((set, get) => {
 
   hardReset: () => {
     const wasGrand = get().grandTowerScale === 600;
-    const initial = wasGrand ? { ...createInitialState(), ...grandLifeDefaults() } : createInitialState();
+    const base = createInitialState();
+    const initial = wasGrand ? { ...base, ...grandLifeDefaults(), alchemy:manualKiln(base.alchemy), caveCare:manualGarden() } : base;
     const saveStatus = saveSession.write(serializeSave(initial), true);
     if (saveStatus !== 'ready') return set({ saveStatus });
     inkSynth.enabled = initial.soundEnabled;

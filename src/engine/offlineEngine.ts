@@ -200,9 +200,11 @@ function stream(clock: IdleClock, key: 'farms' | 'furnace', override?: () => num
   };
 }
 
+const gatherAllowed = (s: GameState) => s.caveCare?.autoGather ?? (s.grandTowerScale !== 600)
+
 function nextHarvest(s: GameState, cave: Cave, speed: number) {
   let wait = Infinity;
-  if (!isResourceSinkUnlocked(s, 'herb') || s.caveCare?.autoGather === false) return wait;
+  if (!isResourceSinkUnlocked(s, 'herb') || !gatherAllowed(s)) return wait;
   for (const row of s.caveGrid) for (const cell of row) {
     const farm = cell.farm;
     if (cell.buildingId !== 'herb_plot' || !farm?.herbId || farm.keptSec !== undefined) continue;
@@ -230,7 +232,7 @@ function harvest(s: GameState, cave: Cave, stats: Stats, dt: number, speed: numb
     if (!herb) return cell;
     changed = true;
     const slot = cave.cells[r][c];
-    const { farm, harvests } = advanceGarden(cell.farm, herb, dt, speed * slot.efficiencyMult, s.caveCare?.autoGather ?? true);
+    const { farm, harvests } = advanceGarden(cell.farm, herb, dt, speed * slot.efficiencyMult, gatherAllowed(s));
     if (harvests) {
       const n = harvests * (stats.lawRules?.cropCopies ?? 1);
       increment(picked, herb.id, n);
@@ -334,7 +336,10 @@ function gardenNote(s: GameState, picked: number, used: number) {
   const held = furnaceReserveStop(kiln, s.herbs, saveHerb, fire, deepMaterials)
     ? herbBill(PILL_MAP[kiln.selectedRecipeId], s.herbs, saveHerb, undefined, deepMaterials).find(row => row.cost && row.left < reserve)
     : undefined;
-  const stopped = !kiln.autoCraft ? '炉火已歇，等你亲自开炉'
+  const stopped = kiln.stopped === 'reserve' ? '已收火，再用会动到留草'
+    : kiln.stopped === 'stock' ? '药材不足，已收火'
+    : kiln.stopped === 'complete' ? '本批已经炼足'
+    : !kiln.autoCraft ? '炉火已歇，等你亲自开炉'
     : !canAutoWarm(kiln, fire) ? '这炉要你亲自照看'
     : held ? HERB_MAP[held.id].name + '余 ' + held.owned + ' 株，留 ' + reserve + ' 株，暂歇炉火'
     : !furnaceStock(PILL_MAP[kiln.selectedRecipeId], s.herbs, saveHerb, undefined, deepMaterials).batches
@@ -360,7 +365,7 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
   }
   const cave = evaluateGameCave(s);
   const sides = economySideRoutes(s, cave.totalStonesPerSec);
-  const guard = hasFurnaceClone(s);
+  const guard = s.grandTowerScale !== 600 && hasFurnaceClone(s);
   const warmRate = alchemy ? RETREAT_INTENTS.alchemy.furnace : 1;
   const equipped = effectiveRelics(s);
   const warmth = cave.relicExpPerSec * swordVaultBonuses(s.swordVaultLevel).warmth;
@@ -449,10 +454,11 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
     clock.temperRealm = s.realmIndex;
 
     const furnace = advanceFurnace({
+      grandTowerScale:s.grandTowerScale, reincarnationCount:s.reincarnationCount, ascensionCount:s.ascensionCount,
       alchemy: s.alchemy, spirit: s.spirit, herbs: s.herbs, pills: s.pills, reincarnationArtifacts: s.reincarnationArtifacts,
       learnedRecipes: s.learnedRecipes, discoveredCodex: s.discoveredCodex,
     }, {
-      enabled, autoGuard: guard, seconds: work, spiritRate: stats.spiritPerSec, spiritReference: realmSpiritReference(s.realmIndex, s),
+      enabled, offline:!online, autoGuard: guard, seconds: work, spiritRate: stats.spiritPerSec, spiritReference: realmSpiritReference(s.realmIndex, s),
       heatRelief: stats.suppressionHeatRelief, quality: stats.alchemyQualityBonus, cave, speed: stats.furnaceSpeed,
       autoWarmRate: warmRate, spiritFire: fire, bonusPills: destinyBonuses(s)?.bonusPills, privileges,
     }, furnaceRoll);

@@ -38,7 +38,7 @@ export function pickSmartNextAction(state: GameState): SmartNextAction | null {
   if (state.tribulation || state.tribulationResult || state.ascensionTrial || state.ascensionResult ||
       state.refiningTrial || state.refiningResult || state.pendingDestinyChoices.length || state.realmCelebration) return null;
   const batch = state.alchemy.batch;
-  if (state.unlockedSystems.includes('alchemy') && batch && inFurnaceWindow(batch) &&
+  if (state.grandTowerScale !== 600 && state.unlockedSystems.includes('alchemy') && batch && inFurnaceWindow(batch) &&
       canSuppress(batch, state.spirit, computeDerivedStats(state).suppressionHeatRelief)) {
     return { kind: 'alchemy', label: '黄金窗口 · 立即压炉', badge: '神识充足', system: 'alchemy', tone: 'gold' };
   }
@@ -68,7 +68,7 @@ export function pickSmartNextAction(state: GameState): SmartNextAction | null {
     }
   }
 
-  if (state.realmIndex === 2 && state.unlockedSystems.includes('cave')) {
+  if (state.grandTowerScale !== 600 && state.realmIndex === 2 && state.unlockedSystems.includes('cave')) {
     const [now, total] = storyGoalProgress(state, 'first_generation');
     if (now < total) {
       const route = mainQuestStepRoute(state, 'first_generation');

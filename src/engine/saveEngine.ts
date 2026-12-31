@@ -15,7 +15,8 @@ import {readLifetime,reconcileGuardView24} from './natalCraft/lifetime/core';
 import { checkLives } from './chronicle/livesRead';
 import { readTiandao } from './chronicle/tiandaoRead';
 import { initialTowerInk, readSavedTower } from './towerInkState';
-import { readBatchSettings, readKilnSettings } from './alchemyEngine';
+import { validInvitations } from './progressionEconomy/invitationClock';
+import { manualKiln, readBatchSettings, readKilnSettings, stopWarm, canAutoWarm } from './alchemyEngine';
 import { makeLog } from '../utils/gameLog';
 import { singularitySeats } from './singularityEngine';
 import { DAO_IDS, DAO_LADDER } from '../data/daoLadder';
@@ -250,6 +251,10 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
         (data[K_alchemy].batch && (!Object_hasOwn(PILL_MAP, data[K_alchemy].batch.recipeId) ||
           !Number_isFinite(data[K_alchemy].batch.durationSec) || data[K_alchemy].batch.durationSec <= 0))) return null;
     if (!validGrandFields(data) || !validPlayerLoop(data)) return null;
+    if (data.invitations !== undefined && !validInvitations(data.invitations)) return null;
+    const receipt = data.delegationReceipt;
+    if (receipt !== undefined && (!objectRecord(receipt) || !Number.isSafeInteger(receipt.serial) ||
+        receipt.serial < 1 || typeof receipt.intent !== 'string' || !receipt.intent.length || receipt.intent.length > 16384)) return null;
     const clock = data.idleClock;
     if (clock !== undefined && (!objectRecord(clock) ||
         ![clock.seed, clock.farms, clock.furnace, clock.sweepRuns, clock.drops][K_every](n => Number_isSafeInteger(n) && n >= 0) ||
@@ -290,6 +295,15 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       ...(storyJournal !== undefined ? { storyJournal } : {}),
       [K_clones]: { ...base[K_clones], ...data[K_clones] }, [K_lastSavedAt]: Math_min(now, data[K_lastSavedAt]),
     };
+    if (loaded.grandTowerScale === 600) {
+      loaded.caveCare ??= manualGarden();
+      const k = loaded.alchemy, order = k.order;
+      if (!order) loaded.alchemy = manualKiln(k);
+      else if (!k.autoCraft || !k.orderOnly || !receipt || !canAutoWarm(k,loaded.spiritFire ?? undefined) ||
+          !loaded.unlockedSystems.includes('alchemy') || order.life !== loaded.reincarnationCount ||
+          order.ascension !== loaded.ascensionCount || order.reserve !== (k.reserve ?? 0))
+        loaded.alchemy = stopWarm(manualKiln(k),'changed');
+    }
     const trials = loaded.swordTrials;
     loaded.swordTrials = { ...trials, ...permanentSwordProgress(trials) };
     if (!Number.isSafeInteger(trials.lastDeepRun)) delete loaded.swordTrials.lastDeepRun;
@@ -335,16 +349,20 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
   }
 }
 
+export const manualGarden = (): NonNullable<GameState['caveCare']> =>
+  ({ autoGather:false, decor:[], gentleSealUsed:false });
+
 export function createGrandInitialState(now = Date.now(), previousLife?: GameState): GameState {
   const initial = createInitialState(now);
   return { ...initial, ...grandLifeDefaults(previousLife),
+    alchemy:manualKiln(initial.alchemy), caveCare:manualGarden(),
     swordTrials: { ...initial.swordTrials, ...previousLife && permanentSwordProgress(previousLife.swordTrials) },
     idleClock: { seed: previousLife?.idleClock?.seed ?? (now >>> 0), farms: 0, furnace: 0, bountySec: 0, sweepRuns: 0, dropSec: 0, drops: 0 },
     towerAuto: { ...initial.towerAuto, mode: 'farm' } };
 }
 
 const SAVE_FIELDS = Object_keys({ ...createInitialState(), ...grandLifeDefaults(),
-  starGuardians: undefined, storyJournal: undefined,
+  starGuardians: undefined, storyJournal: undefined, invitations:undefined, delegationReceipt:undefined,
   worldBoss: undefined, reincarnationArtifacts: undefined, daoMastery: undefined, dailyRoutine: undefined, starterGuardianPicked: undefined }) as (keyof GameState)[];
 
 export function serializeSave(state: GameState, now = Date.now()): string {
