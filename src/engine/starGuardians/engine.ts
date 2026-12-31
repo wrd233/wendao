@@ -1,7 +1,7 @@
 import { STARTER_GUARDIAN_BONUS_TOKENS, STARTER_GUARDIAN_CHOICE_IDS, STARTER_GUARDIAN_UNLOCK_REALM,
   STARTER_GUARDIAN_UNLOCK_STAGE, type StarterGuardianChoiceId } from '../../data/playerLoopContract';
 import { getEffectiveCapsWithDao } from '../realmCapEngine';
-import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch } from '../daoMasteryEngine';
+import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch, grantFirstProof } from '../daoMasteryEngine';
 import { readArtifactAggregateBonuses } from '../reincarnationArtifactEngine';
 import {
   APERTURE_CRAFT_COST,
@@ -147,7 +147,7 @@ export function claimStarterGuardianPatch(state: GameState, choice: StarterGuard
   if (!canClaimStarterGuardian(state) || !STARTER_GUARDIAN_CHOICE_IDS.includes(choice)) return null;
   const { sg } = grantGuardianCopy(readStarGuardians(state), choice);
   const activeSquad = [choice, ...sg.activeSquad.filter(id => id !== choice)].slice(0, 4);
-  return { ...practice(state, 'starter'), starterGuardianPicked: true,
+  return { starterGuardianPicked: true,
     immortalSeekTokens: state.immortalSeekTokens + STARTER_GUARDIAN_BONUS_TOKENS,
     starGuardians: { ...sg, starterGiftClaimed: true, activeSquad } };
 }
@@ -300,12 +300,13 @@ export function performStarCall(
         const candidates = wished.length > 0 ? wished : ELITE_GUARDIAN_IDS.filter((id) => STAR_GUARDIAN_MAP[id].faction === faction);
         const missing = starterGuarantee ? ELITE_GUARDIAN_IDS.filter(id => !sg.owned[id]) : [];
         const preferred = REGULAR_FACTIONS.flatMap(f => sg.wishlist[f]).filter(id => missing.includes(id));
-        const gid = pickFrom(preferred.length ? preferred : missing.length ? missing : candidates, random);
+        const natural = pickFrom(preferred.length ? preferred : missing.length ? missing : candidates, random);
+        const gid = resolveFirstBond(sg, natural);
         const granted = grantGuardianCopy(sg, gid);
         sg = { ...granted.sg, pity: { ...granted.sg.pity, standardPity: 0, standardTenPity: 0 } };
         outcomes.push({
           kind: 'guardian', guardianId: gid, faction: STAR_GUARDIAN_MAP[gid].faction,
-          isNew: granted.isNew, onWishlist: wished.includes(gid) || preferred.includes(gid), convertedShards: granted.convertedShards,
+          isNew: granted.isNew, onWishlist: REGULAR_FACTIONS.some(f => sg.wishlist[f].includes(gid)), convertedShards: granted.convertedShards,
         });
       } else {
         const faction = pickFrom(REGULAR_FACTIONS, random);
@@ -426,6 +427,8 @@ export function exchangeGuardianWithShards(state: GameState, id: GuardianId): { 
   const cfg = STAR_GUARDIAN_MAP[id];
   if (!cfg) return null;
   const sg = readStarGuardians(state);
+  const owned = sg.owned[id];
+  if (owned && !copiesNeededToMax(owned)) return null;
   const cost = SHARD_EXCHANGE_COST[cfg.rarity];
   if (sg.materials.starShards < cost) return null;
   const paid: StarGuardiansState = {
@@ -578,7 +581,6 @@ export function engraveGuardian(state: GameState, id: GuardianId, steps = 1): Pa
   }
   if (!applied) return null;
   return {
-    ...practice(state, 'engrave', applied),
     starGuardians: {
       ...sg,
       owned: {
@@ -609,6 +611,24 @@ export function resetGuardianEngrave(state: GameState, id: GuardianId): Partial<
       },
     },
   };
+}
+
+export function validFirstBond(ids: unknown): ids is [GuardianId, GuardianId] {
+  return Array.isArray(ids) && ids.length === 2 && ids[0] !== ids[1] &&
+    ids.every(id => ELITE_GUARDIAN_IDS.includes(id));
+}
+
+export function setFirstBond(state: GameState, ids: readonly GuardianId[]): Partial<GameState> | null {
+  const sg = readStarGuardians(state);
+  if (!starPoolUnlocked(state, 'standard') || !validFirstBond(ids) ||
+      sg.firstBond?.some(id => sg.owned[id]) || ids.some(id => sg.owned[id])) return null;
+  return { starGuardians: { ...sg, firstBond: [...ids] } };
+}
+
+export function resolveFirstBond(sg: Pick<StarGuardiansState, 'owned' | 'firstBond'>, rolled: GuardianId): GuardianId {
+  const pair = sg.firstBond;
+  if (!pair || !ELITE_GUARDIAN_IDS.includes(rolled) || pair.includes(rolled) && !sg.owned[rolled]) return rolled;
+  return pair.find(id => !sg.owned[id]) ?? rolled;
 }
 
 export function setGuardianWishlist(
@@ -795,6 +815,7 @@ export function computeSquadAura(members: readonly Pick<GuardianBattleSpec, 'fac
   if (hpBonus > 0) parts.push(`${GUARDIAN_FACTIONS[topFaction].short} ${Math.min(4, effectiveTop)} 鸣 +${Math.round(hpBonus * 100)}%`);
   if (venerables > 0) parts.push(`尊者压制 ×${venerables}`);
   return {
+    ...(hpBonus && topCount > 0 ? { synergy: topFaction } : {}),
     hpBonus,
     damageBonus,
     shieldBonus,
@@ -802,6 +823,13 @@ export function computeSquadAura(members: readonly Pick<GuardianBattleSpec, 'fac
     openingCharge,
     label: parts.join(' · ') || '散阵未鸣',
   };
+}
+
+export function guardianBattleStudy(state: GameState, event: 'lead' | 'raid', wins = 1) {
+  const { members, aura } = buildStarBattleSquad(state, { hp: 1, attack: 1 });
+  if (!members.length) return {};
+  const xp = practice(state, event, wins);
+  return { ...xp, ...aura.synergy && grantFirstProof({ ...state, ...xp }, 'talent_sovereign', [aura.synergy]) };
 }
 
 /** 为单次锁妖塔战斗构建完整护道小队快照（含星台共鸣、逐境解封与诸道映星） */

@@ -13,10 +13,10 @@ import { computeUxSignals } from '../engine/uxSignals';
 import { AUDIT_SAVE_IDS, createAuditMeridianBook, createUiAuditFixture, createUpperRealmFixture, encodeAuditSave } from './uiAuditFixtures';
 
 const at = 1700000000000;
-it.each(AUDIT_SAVE_IDS)('%s 通过真实 V21 导入并保留该阶段的操作', id => {
+it.each(AUDIT_SAVE_IDS)('%s 通过真实 V22 导入并保留该阶段的操作', id => {
   const s = createUiAuditFixture(id,at);
   const back = decodeSave(encodeAuditSave(s))!;
-  expect(back.schemaVersion).toBe(21);
+  expect(back.schemaVersion).toBe(22);
   expect(JSON.parse(serializeSave(back,at))).toEqual(JSON.parse(serializeSave(s,at)));
   expect(back.unlockedSystems).toEqual(REALMS[back.realmIndex].unlocksSystems);
   const ux = computeUxSignals(back);

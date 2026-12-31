@@ -89,7 +89,7 @@ describe('道印只带主卷与受护的脉修手记', () => {
       expect(() => unpackCloud(JSON.stringify({ ...snap.env, companions: { [meridianKey]: broken } }), '案头卷')).toThrow()
     }
     for (const change of [
-      { mainSaveRaw: main.replace('"schemaVersion":21', '"schemaVersion":20') },
+      ...[19, 20, 21, 23].map(schemaVersion => ({ mainSaveRaw: JSON.stringify({ ...JSON.parse(main), schemaVersion }) })),
       { mainSaveRaw: '{' }, { companions: { [bindingKey]: '偷渡' } }, { extra: 1 },
     ]) expect(() => unpackCloud(JSON.stringify({ ...snap.env, ...change }), '案头卷')).toThrow()
     files.set(meridianKey, '{')

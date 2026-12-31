@@ -6,6 +6,7 @@ export interface CaveDaoSyncPayload {
   heroicClears: number;          // 0..25
   ironClears: number;            // 0..25
   bestEndlessWave: number;       // >= 0
+  bossIds?: readonly number[];
   bossesCleared: number;         // 0..5
   /** 本次新达成的里程碑（由 worldStore 幂等核销，重复传不重复发奖） */
   milestoneRewards?: readonly {
@@ -21,6 +22,7 @@ const blueprints = [undefined, 'wind_bell_pavilion', 'sword_corridor', 'thunder_
 // Re-send all earned IDs. Only the main save owns the redemption ledger and
 // can determine whether a blueprint should be converted to essence.
 export function buildCaveDaoSyncPayload(track: CampaignRecord): CaveDaoSyncPayload {
+  const bossIds = track.bossKills.flatMap((killed, i) => killed || track.stars[i * 5 + 4] > 0 ? [i + 1] : [])
   const chapters = chaptersCleared(track)
   const heroic = track.heroic.filter(Boolean).length
   const iron = track.iron.filter(Boolean).length
@@ -40,7 +42,7 @@ export function buildCaveDaoSyncPayload(track: CampaignRecord): CaveDaoSyncPaylo
   return {
     stars: track.stars.reduce((sum, n) => sum + n, 0), chaptersCleared: chapters,
     heroicClears: heroic, ironClears: iron, bestEndlessWave: endless,
-    bossesCleared: track.bossKills.filter((killed, i) => killed || track.stars[i * 5 + 4] > 0).length,
+    bossIds, bossesCleared: bossIds.length,
     milestoneRewards: rewards,
   }
 }

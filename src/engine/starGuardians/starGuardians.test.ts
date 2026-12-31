@@ -448,12 +448,12 @@ it.each(STARTER_GUARDIAN_CHOICE_IDS)('旧塔第十关首礼 %s 入首席，首�
   expect(picked.starGuardians?.owned[id]?.rank).toBe(0);
   expect(picked.starGuardians?.activeSquad).toEqual([id]);
   expect(picked.immortalSeekTokens).toBe(s.immortalSeekTokens + 10);
-  expect(picked.daoMastery?.naturalTier.talent_sovereign).toBe(1);
+  expect(picked.daoMastery).toBeUndefined();
   expect(claimStarterStarGift(picked)).toBeNull();
   expect(claimStarterGuardianPatch(parseSave(serializeSave(picked))!, 'long_gong')).toBeNull();
   const pulled = performStarCall(picked, 'standard', 10, () => .99)!;
   expect(Object.keys(pulled.nextState.starGuardians!.owned)).toHaveLength(2);
-  expect(pulled.nextState.daoMastery?.exp.talent_sovereign).toBe(300);
+  expect(pulled.nextState.daoMastery?.exp.talent_sovereign).toBe(120);
 });
 it('席位按境界、星道、过关各自开放，封印不改写持有进度', () => {
   const s = createGrandInitialState(100);

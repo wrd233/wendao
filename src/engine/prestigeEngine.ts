@@ -100,6 +100,10 @@ export function designateDestiny(state: GameState, id: string) {
 export function rebirthLegacy(state: GameState, base: GameState) {
   return {
     ...schoolLegacy(state, base),
+    // Independent game records, settlement cursors and prize IDs belong to the account.
+    // Other proofs (including this life's purchases and tests) start empty.
+    daoEvidence: Object.fromEntries(Object.entries(state.daoEvidence)
+      .filter(([key]) => key.startsWith('marketPoker') || key.startsWith('caveTd'))),
     ...retainFields(state, 'worldBoss daoMastery reincarnationArtifacts starterGuardianPicked dailyRoutine'),
     // Ascension stays in this life. Only a mortal reset closes the leaf.
     [K_lives]: state[K_lives] && { ...state[K_lives], finds: undefined, plan: {} }, ...retainFields(state, 'tiandao retreatIntent sweepRelicPity sweepSerial towerManualFirstClears'),

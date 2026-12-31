@@ -14,8 +14,7 @@ import { isSectRelicGifted } from './sectLegacyEngine';
 
 const SLOT_REALMS: Record<EquipmentSlot, number> = { weapon: 0, artifact: 0, armor: 4, ornament: 5, natal: 6 };
 
-type SlotProgress = Pick<GameState, 'realmIndex' | 'daoTiers' | 'awakenedSingularities'> &
-  Partial<Pick<GameState, 'legacyV20Privileges'>>;
+type SlotProgress = Pick<GameState, 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>;
 type GearState = SlotProgress & Pick<GameState, 'trials' | 'ownedRelics' | 'equippedBySlot' | 'natalWeaponId'> &
   Partial<Pick<GameState, 'sectTeaching'|'relicLifetime'|'tribulation'|'refiningTrial'|'ascensionTrial'>>;
 

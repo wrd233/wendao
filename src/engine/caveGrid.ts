@@ -1,5 +1,5 @@
 import { getEffectiveCapsWithDao } from './realmCapEngine';
-import { DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch } from './daoMasteryEngine';
+import { backgroundDaoPatch, DAO_PRACTICE_XP_EVENTS, grantDaoPracticeExpPatch } from './daoMasteryEngine';
 import { readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
 import { leylineBonuses } from './sinkEngine';
 import { caveClueAnchor } from './daoInheritanceEngine';
@@ -168,8 +168,7 @@ export function evaluatePracticeArrayBonus(state: GameState, summary: CaveEvalSu
 
 export function practiceArrayExpPatch(state: GameState, effectiveSeconds: number): Partial<GameState> {
   if (evaluatePracticeArrayBonus(state, evaluateGameCave(state)) <= 1 || !(effectiveSeconds > 0)) return {};
-  return grantDaoPracticeExpPatch(state, 'cave_world',
-    DAO_PRACTICE_XP_EVENTS.cave_world.practiceHour * effectiveSeconds / 3600, 'practiceHour');
+  return backgroundDaoPatch(state, effectiveSeconds);
 }
 
 export function elementGenerationBonus(boosted: boolean | number = false): number {
@@ -459,10 +458,16 @@ export function recordCaveProof(state: GameState, caveGrid: CaveCellState[][], w
   const embedded = caveGrid.flat().find((cell) => cell.pocketCoreId !== undefined && cell.pocketCoreId === e.sealedCore);
   const secondaryCycle = !!e.secondaryCycle || !!embedded && (cave.cycle.some(({ row, col }) => row === embedded.row && col === embedded.col) ||
     cave.hasFiveElementCycle && findCycle(caveLayout(caveGrid, state.pocketCores), generationOrder(caveRules(state).reversed), embedded).length >= 10);
+  let training: Partial<GameState> = {};
+  if (state.grandTowerScale === 600) for (const id of new Set(active)) {
+    if (e.formations?.includes(id)) continue;
+    const earned = grantDaoPracticeExpPatch({ ...state, ...training }, 'cave_world',
+      DAO_PRACTICE_XP_EVENTS.cave_world.formation, 'formation', id);
+    training = { ...training, ...earned };
+  }
   return {
     ...active.length ? recordCaveClue(staged) : {},
-    ...(state.grandTowerScale === 600 && active.some(id => !e.formations?.includes(id))
-      ? grantDaoPracticeExpPatch(state, 'cave_world', DAO_PRACTICE_XP_EVENTS.cave_world.formation, 'formation') : {}),
+    ...training,
     ...proof,
     daoEvidence: { ...e, formations: [...new Set([...(e.formations ?? []), ...active])],
       placedWonder, wonderAtCrossing, secondaryCycle, reversedResonance: !!e.reversedResonance || cave.relations.some(({ kind }) => kind === 'resonate') },

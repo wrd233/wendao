@@ -1,6 +1,6 @@
 import { REALMS } from '../data/realms'
 import { TRIALS } from '../data/meridianDao/titles'
-import { parseSave } from '../engine/saveEngine'
+import { parseSave, SCHEMA_VERSION } from '../engine/saveEngine'
 import {
   availableHearts, meridianDate, meridianKey, openMeridianPage, ownsMeridianPage,
   sealMeridianPage, validChoices, validMeridianName, type MeridianPage,
@@ -83,7 +83,7 @@ function journal(raw: string, state: GameState, main: string): MeridianPage {
 
 function acceptMain(raw: string) {
   const content: unknown = JSON.parse(raw)
-  if (!row(content) || content.schemaVersion !== 21 || !Number.isSafeInteger(content.lastSavedAt) ||
+  if (!row(content) || content.schemaVersion !== SCHEMA_VERSION || !Number.isSafeInteger(content.lastSavedAt) ||
       typeof content.lastSavedAt !== 'number' || content.lastSavedAt < 0 ||
       !Number.isSafeInteger(content.reincarnationCount) || !Number.isSafeInteger(content.ascensionCount)) return reject()
   const state = parseSave(raw)

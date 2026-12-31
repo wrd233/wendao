@@ -289,7 +289,10 @@ export function grandIdleStonesPerMin(stage: number) {
 
 export function grandIdleEssencePerMin(state: GameState, stage: number) {
   if (stage < 65 || !(state.unlockedSystems.includes('forge') || state.realmIndex >= 2)) return 0;
-  return stage < 100 ? 6 / 32 : stage < 150 ? 9 / 100 : stage < 200 ? 12 / 170 : 15 / 280;
+  // 两星价 6 魄按 90 分钟摊开，200 关后按 8 小时 34 魄封顶。
+  // 平滑插值 3t²−2t³ 在两端斜率为零，避免换域重置，也不把开炉短档的高率延至深渊。
+  const t = Math.min(1, (stage - 65) / (200 - 65));
+  return 6 / 90 + (34 / 480 - 6 / 90) * t * t * (3 - 2 * t);
 }
 
 export type GrandProgress = Pick<
@@ -374,13 +377,4 @@ export function migrateLegacyFloorToGrandStage(wave: number) {
     newStages[i - 1] +
     Math.round(((wave - oldFloors[i - 1]) * (newStages[i] - newStages[i - 1])) / (oldFloors[i] - oldFloors[i - 1]))
   );
-}
-
-// A combat-only projection. Never edit a real item, its sell price or its history.
-export function grandMigrationWeaponFloor(state: GameState, level: number, stars: number) {
-  const stage = Math.min(state.legacyMigrationFloorCap ?? 0, MORTAL_GRAND_CAP);
-  const domain = GRAND_DOMAINS[Math.floor(stage / STAGES_PER_DOMAIN) - 1];
-  return state.grandTowerScale === 600 && domain
-    ? { level: Math.max(level, domain.endLevel), stars: Math.max(stars, domain.stars) }
-    : { level, stars };
 }

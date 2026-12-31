@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { DISCLOSURE_REGISTRY, FIVE_DOMAIN_TABS, MOUNTAIN_BUILDINGS, type GearSubTabId } from '../data/fiveDomainsContract'
 import { REALMS } from '../data/realms'
 import { createGrandInitialState, createInitialState, parseSave, serializeSave } from './saveEngine'
-import { migrateSaveToGrandTower600 } from './grandMigration'
 import { createStarGuardiansState, grantGuardianCopy } from './starGuardians/engine'
 import { equipmentDisclosure } from './equipmentDisclosure'
 import { gearReforgeUnlocked } from './progressionUnlocks'
@@ -130,11 +129,12 @@ describe('五域方案 B', () => {
     for (const b of buildings(s)) if (b.spec.targetGearTab)
       expect(b.disclosure.unlocked).toBe(tab(s, b.spec.targetGearTab))
   })
-  it('V21 老档、迁移、跨世和独立系统实绩保留，空模板不透支权限', () => {
+  it('V22 读档、跨世和独立系统实绩保留，空模板不透支权限', () => {
     const old = createInitialState(1)
     old.unlockedSystems.push('cave', 'market', 'school', 'forge', 'annals')
     const restored = parseSave(serializeSave(old, 1), 1)!
-    for (const s of [restored, migrateSaveToGrandTower600(restored)]) {
+    {
+      const s = restored
       for (const id of ['cave_formation', 'market_bazaar', 'school_sects', 'gear_forge_star', 'gear_annals_bond'] as const)
         expect(node(s, id)).toMatchObject({ reason: 'legacy', state: 'unlocked' })
       expect(tabs(s).every(t => t.unlocked)).toBe(true)

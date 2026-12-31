@@ -166,9 +166,11 @@ describe('仙坊供货', () => {
     }
   });
 
-  it('V19 原货架经历史导入、刷新和现行存档往返不丢账', () => {
-    const s = readGameBackup(JSON.stringify(v19),v19.lastSavedAt)!.state;
-    expect(s.bazaar.slots).toEqual(v19.bazaar.slots);
+  it('V22 货架刷新与存档往返不丢账', () => {
+    expect(readGameBackup(JSON.stringify(v19),v19.lastSavedAt)).toBeNull();
+    const base = createInitialState(v19.lastSavedAt);
+    const s = readGameBackup(serializeSave(base))!.state;
+    expect(s.bazaar.slots).toEqual(base.bazaar.slots);
     Object.assign(s,{realmIndex:3,unlockedSystems:REALMS[3].unlocksSystems,spiritStones:1e6});
     const patch = rerollBazaar(s,'stones',()=>.5);
     expect(patch).toBeTruthy();

@@ -11,7 +11,7 @@ import { resetMortalLife } from './prestigeEngine';
 import { swordDeckPermanentBonuses } from './swordDaoEngine';
 import { createGrandInitialState, createInitialState, decodeSave, encodeSave, parseSave, SAVE_KEY, SCHEMA_VERSION, serializeSave } from './saveEngine';
 
-describe('V21 存档', () => {
+describe('V22 存档', () => {
   it('原键名往返保留设置、装备、后台镇妖、已投药炉与时间戳', () => {
     const base = createInitialState(1000);
     const state: GameState = { ...base, soundEnabled: false, screenShakeEnabled: false, realmIndex: 4,
@@ -46,29 +46,29 @@ describe('V21 存档', () => {
     expect(decodeSave('无效存档')).toBeNull();
   });
 
-  it('拒绝 V1 至 V19、未来版本及无法解析的 JSON', () => {
-    expect(SCHEMA_VERSION).toBe(21);
-    for (const schemaVersion of [...Array.from({ length: 19 }, (_, i) => i + 1), 22]) {
+  it('拒绝 V1 至 V21、未来版本及无法解析的 JSON', () => {
+    expect(SCHEMA_VERSION).toBe(22);
+    for (const schemaVersion of [...Array.from({ length: 21 }, (_, i) => i + 1), 23, '22', null, undefined]) {
       expect(parseSave(JSON.stringify({ ...createInitialState(1000), schemaVersion }), 1000)).toBeNull();
     }
     expect(parseSave('{')).toBeNull();
   });
 });
 
-it('V20 玉印、参悟、保底和星辉均完整往返', () => {
+it('V22 玉印、参悟、保底和星辉均完整往返', () => {
   const state = { ...createInitialState(1000), retreatIntent: 'alchemy' as const, leylineLevel: 8, swordVaultLevel: 6,
     bossInsightLevels: { 'tower:25': 2 }, bossBreakStacks: 3, sweepRelicPity: 43.5, sweepSerial: 96,
     starDust: 24, starDustLevel: 5, towerManualFirstClears: [5, 10, 15, 20, 25] };
   expect(parseSave(serializeSave(state, 1000), 1000)).toEqual(state);
 });
 
-it('V20/V21 缺少 RTS V5 字段时保留旧灵脉、用时与胜场，继续使用原存档键', () => {
+it('V22 往返保留灵脉、用时与胜场，继续使用原存档键', () => {
   const state = createInitialState(8123);
   const oldProgress = { firstClearedVeins: ['jade_spring', 'broken_tide'], everVictories: 17,
     everClearedRoots: ['wood', 'metal'], bestClearSec: { jade_spring: 41.28, broken_tide: 162 } };
   const sect = { ...state.sect, name: '旧山门', controlledVeins: ['jade_spring', 'broken_tide'], faith: 3201 };
-  for (const schemaVersion of [20, 21]) {
-    const upgraded = parseSave(JSON.stringify({ ...state, schemaVersion, sect, sectRts: oldProgress }), 8123)!;
+  {
+    const upgraded = parseSave(JSON.stringify({ ...state, sect, sectRts: { ...state.sectRts, ...oldProgress } }), 8123)!;
     expect(upgraded.sect).toEqual(sect);
     expect(upgraded.sectRts).toEqual({ ...oldProgress, clearedRivalStages: [], clearedRivalSects: [], clearedDrills: [], maxUpsetGap: 0 });
     expect(parseSave(serializeSave(upgraded, 8123), 8123)).toEqual(upgraded);
@@ -117,30 +117,32 @@ it('以前世初始化的六百层新世继承永久剑意，不带走道证、�
   expect(parseSave(serializeSave(next, 2000), 2000)?.swordTrials).toEqual(next.swordTrials);
 });
 
-it('V19 冻结原文及备份码经实际导入路径补空剑意，首胜写回后再导入不丢失', () => {
+it('冻结 V19 原文及其备份码不能导入', () => {
   const raw = JSON.stringify(v19);
-  for (const old of [raw, encodeSave(raw)]) {
-    const imported = readGameBackup(old, v19.lastSavedAt)!;
-    expect(imported.historical).toBe(true);
-    expect(imported.state.swordTrials).toEqual(createInitialState().swordTrials);
-    const progress = { puzzlesCleared: [1], shallowBestStage: 3, examinersCleared: [], deepClearedCount: 0 };
-    Object.assign(imported.state.swordTrials, progress);
-    const saved = serializeSave(imported.state, v19.lastSavedAt);
-    expect(readGameBackup(encodeSave(saved), v19.lastSavedAt)?.state).toEqual(imported.state);
-    expect(parseSave(saved, v19.lastSavedAt)?.swordTrials).toMatchObject(progress);
-  }
+  for (const code of [raw, encodeSave(raw)]) expect(readGameBackup(code, v19.lastSavedAt)).toBeNull();
 });
 
-describe('V21 五项玩家循环增量', () => {
+it('V22 只还原持久化字段且拒绝无效余量', () => {
+  const s = createGrandInitialState(100);
+  expect(parseSave(JSON.stringify({ ...s, importSaveBase64: true }), 100)).toEqual(s);
+  expect(parseSave(JSON.stringify({ ...s, cloneStoneCarry: 1 }))).toBeNull();
+  for (const daoEvidence of [
+    { caveTdPaidBosses: [3, 3] }, { caveTdPaidBosses: [6] }, { marketPokerPaidWins: 2, marketPokerWins: 1 },
+    { caveTdPaidChapters: 6, caveTdChapters: 6 },
+  ]) expect(parseSave(JSON.stringify({ ...s, daoEvidence }))).toBeNull();
+  expect(parseSave(JSON.stringify({ ...s, sect: { ...s.sect, outerCarry: { crimson_ginseng: -1, scorpion_grass: 0 } } }))).toBeNull();
+});
+
+describe('V22 五项玩家循环增量', () => {
   const state: GameState = { ...createGrandInitialState(100), starterGuardianPicked: true,
     worldBoss: { tickets: 2, crystals: 8, lastTicketAt: 100, lifeRebirthSeals: 1, shopPurchases: { rebirth_seal: 1 },
       records: { red_furnace_lord: { bestBarsBroken: 3, claimedBarMilestones: [1, 3], everSlain: true, lifeSlain: true, totalRaids: 2 } } },
     reincarnationArtifacts: { owned: { star_myriad_seal: 3 }, pendingChoices: ['spring_autumn_mirror'] },
     dailyRoutine: { dayKey: '2028-02-29', completedBeats: ['core_upgrade_push'], stagesPushedToday: 5, raidsDoneToday: 0 },
     daoMastery: { exp: { gear_soul: 120 }, naturalTier: { gear_soul: 1 } } };
-  it('缺省不写入旧档，五项非空及显式 false 均能往返', () => {
+  it('缺省不写入，五项非空及显式 false 均能往返', () => {
     const old = JSON.parse(serializeSave(createInitialState(100)));
-    expect(old.schemaVersion).toBe(21);
+    expect(old.schemaVersion).toBe(22);
     const loaded = parseSave(serializeSave(state, 100), 100)!;
     for (const k of ['worldBoss', 'daoMastery', 'reincarnationArtifacts', 'dailyRoutine', 'starterGuardianPicked'] as const) {
       expect(old[k]).toBeUndefined();

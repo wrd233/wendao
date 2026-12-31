@@ -15,25 +15,6 @@ import { createInitialState, encodeSave, parseSave, resumeCultivation, SAVE_KEY,
 const now = v21.lastSavedAt;
 const get = useGameStore.getState;
 
-// Synthetic V20 wire: the common V19 fields + the pre-sword V20 evidence
-// used by V8-03B/save-compat.test.ts and the real migrateV20ToV21 reader.
-// No V21 sword trials, towerInk, V5 drills, or optional market ledgers.
-const v20 = {
-  ...v19, schemaVersion: 20, realmIndex: 7, lastSavedAt: now,
-  unlockedSystems: REALMS[7].unlocksSystems, spirit: 8000, spiritStones: 200_000,
-  retreatIntent: 'alchemy', leylineLevel: 8, swordVaultLevel: 6, sweepSerial: 96,
-  daoTiers: { gear_soul: 3, sect_court: 3 }, awakenedSingularities: ['gear_soul'],
-  everAwakenedSingularities: ['gear_soul'], activeSingularities: ['gear_soul'],
-  sectRts: { firstClearedVeins: ['jade_spring'], everVictories: 17,
-    everClearedRoots: ['wood'], bestClearSec: { jade_spring: 41.28 } },
-  herbs: { ...v19.herbs, green_spirit_grass: 2 },
-  alchemy: { ...v19.alchemy, batch: { recipeId: 'qi_gathering_pill', fireMode: 'gentle',
-    autoWarm: true, elapsedSec: 42.25, durationSec: 105, failChance: 0, corrupted: false } },
-  bazaar: { ...v19.bazaar, slots: v19.bazaar.slots.map((slot, index) => ({ ...slot, locked: index === 0 })),
-    seeds: { crimson_ginseng: 9 }, blueprints: { wind_bell_pavilion: 2 } },
-  gacha: { ...v19.gacha, upTechniqueId: 'tech_qingyun_sword', upMissTechnique: 1, pityEpic: 4, pityMythic: 14 },
-};
-
 const storage = new Map<string, string>();
 beforeEach(() => {
   storage.clear();
@@ -59,14 +40,18 @@ function load(raw = serializeSave({ ...createInitialState(now), realmIndex: 7,
   return marketSession(loaded.state, now);
 }
 
-describe.each([v20, v21])('仙坊 · 合成旧卷 V$schemaVersion', (input) => {
+describe('仙坊 · V22', () => {
+  it.each([v19, v21])('拒绝冻结旧卷 V$schemaVersion', input => {
+    expect(readGameBackup(JSON.stringify(input))).toBeNull();
+  });
+  const input = { ...createInitialState(now), realmIndex: 7, unlockedSystems: REALMS[7].unlocksSystems,
+    bazaar: v21.bazaar, gacha: v21.gacha, alchemy: v21.alchemy };
   it('原键和备份码不需要新字段；赴会只追加本场，不动已付丹炉、锁货或定轨', () => {
     const raw = JSON.stringify(input);
     const session = load(raw);
     const old = readGameBackup(encodeSave(raw), now)!.state;
     expect(old.bazaar).toEqual(input.bazaar);
     expect(old.gacha).toEqual(input.gacha);
-    if (input.schemaVersion === 20) expect(old.legacyV20Privileges).toMatchObject({ natalSlot: true, sectInfusion: true });
     expect(storage.get(SAVE_KEY)).toBe(raw);
     expect(actGhost({ kind: 'open', session })).toBe(true);
     const reopened = createSaveSession();

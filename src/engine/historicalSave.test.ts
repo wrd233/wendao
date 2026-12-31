@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import v19 from '../../scripts/v8-01/fixtures/v19.json';
+import { recoverCloudRestore, restoreSlots, txKey } from '../cloud/recovery';
 import { createSaveSession } from '../store/saveSession';
 import { readGameBackup } from './historicalSave';
 import { createInitialState, encodeSave, parseSave, SAVE_KEY, serializeSave } from './saveEngine';
@@ -16,93 +17,69 @@ beforeEach(() => {
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: (key: string, value: string) => storage.set(key, value),
+    removeItem: (key: string) => storage.delete(key),
   });
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-describe('旧卷续行', () => {
-  it('原始与导出的旧卷都保留实数，不猜测亲临旧事，旧的公共解析边界不变', () => {
-    expect(Object.keys(v19)).toHaveLength(172);
-    expect(parseSave(old)).toBeNull();
-    for (const text of [old, encodeSave(old)]) {
-      const incoming = readGameBackup(text);
-      expect(incoming?.historical).toBe(true);
-      expect(incoming?.state).toMatchObject({
-        schemaVersion: 21, lastSavedAt: now, qi: 357, spirit: 74, spiritStones: 4321,
-        bestTowerWave: 10, towerPeakWave: 35, towerRewardWave: 10, pills: { qi_gathering_pill: 2 },
-        towerInk: { started: true, seen: [], trusted: null, conquered: [], discoveries: [], suppression: null },
-      });
-    }
-    expect(storage.size).toBe(1);
-    expect(storage.get(SAVE_KEY)).toBe(old);
-  });
-
-  it('用冻结的旧序列化器逐字段复核：169 项必需、3 项可缺，V21 增量不得伪装成旧权益', () => {
-    const earlier=new Set(['starIdleProgressSec','starIdlePointsEarned','towerAuto']);
-    for(const key of Object.keys(v19)){
-      const missing:Record<string,unknown>={...v19};
-      delete missing[key];
-      const outcome=readGameBackup(JSON.stringify(missing),now);
-      expect(!!outcome,key).toBe(earlier.has(key));
-    }
-    for(const key of Object.keys(createInitialState(now)).filter(k=>!Object.hasOwn(v19,k)))
-      expect(readGameBackup(JSON.stringify({...v19,[key]:null}),now),key).toBeNull();
-    expect(storage.get(SAVE_KEY)).toBe(old);
-  });
-
-  it('首次写入前按字节留存旧卷，后续日常保存不覆盖它', () => {
-    const session = createSaveSession();
-    const { state, saveStatus } = session.load();
-    expect(saveStatus).toBe('ready');
-    expect(session.originalJourney()).toBe(old);
-    expect(storage.size).toBe(1);
-    expect(session.write(serializeSave(state))).toBe('ready');
-    expect(session.write(serializeSave({ ...state, spiritStones: 4300 }))).toBe('ready');
-    const next = createSaveSession();
-    expect(next.load().state.spiritStones).toBe(4300);
-    expect(next.originalJourney()).toBe(old);
-    expect(next.previous()).not.toBe(old);
-  });
-
-  it('另一页先更新、旧卷留存失败或空间不足，不覆盖主卷', () => {
-    const session = createSaveSession();
-    const { state } = session.load();
-    const fresh = serializeSave(state);
-    storage.set(SAVE_KEY, old + ' ');
-    expect(session.write(fresh)).toBe('stale');
-    expect(storage.size).toBe(1);
-    storage.set(SAVE_KEY, old);
-    vi.spyOn(localStorage, 'setItem').mockImplementationOnce(() => {});
-    expect(session.write(fresh)).toBe('unavailable');
-    expect(storage.get(SAVE_KEY)).toBe(old);
-    vi.mocked(localStorage.setItem).mockImplementationOnce(() => { throw new Error('quota'); });
-    expect(session.write(fresh)).toBe('unavailable');
-    expect(storage.get(SAVE_KEY)).toBe(old);
-  });
-
-  it('残卷、伪装的新版、坏物品、越层领取及非整层一律只读拒绝', () => {
-    for (const item of [
-      { ...v19, pills: { fake: 2 } }, { ...v19, qi: -3 }, { ...v19, sect: {} },
-      { ...v19, towerRewardWave: 100 }, { ...v19, bestTowerWave: 2.5 },
-      { ...v19, mainQuest: undefined }, { ...createInitialState(now), schemaVersion: 19 },
-    ]) {
-      const raw = JSON.stringify(item);
-      storage.set(SAVE_KEY, raw);
+describe('V22 备份入口', () => {
+  it.each([19, 20, 21, 23])('V%i 原文与备份码拒绝，自动保存不可覆盖原件', schemaVersion => {
+    const raw = schemaVersion === 19 ? old : JSON.stringify({ ...createInitialState(now), schemaVersion });
+    for (const code of [raw, encodeSave(raw)]) {
+      storage.set(SAVE_KEY, code);
+      expect(readGameBackup(code, now)).toBeNull();
       const session = createSaveSession();
       expect(session.load().saveStatus).toBe('invalid');
       expect(session.write(serializeSave(createInitialState()))).toBe('invalid');
-      expect(storage.get(SAVE_KEY)).toBe(raw);
+      expect(storage.get(SAVE_KEY)).toBe(code);
     }
   });
+  it('V22 原文和备份码往返，读取不写存储', () => {
+    const state = createInitialState(now);
+    const raw = serializeSave(state, now);
+    for (const code of [raw, encodeSave(raw)]) expect(readGameBackup(code, now)).toEqual({ state });
+    expect(storage.get(SAVE_KEY)).toBe(old);
+  });
 
-  it.each([20, 21])('旧式 V%i 续用既有层数和战备，不推断亲破记录', (schemaVersion) => {
-    const state = { ...createInitialState(now), towerInk: undefined, schemaVersion,
-      bestTowerWave: 15, towerPeakWave: 30, towerRewardWave: 20, battlePillSlots: [null, 'battle_life'] };
-    const loaded = readGameBackup(JSON.stringify(state));
-    expect(loaded?.historical).toBe(false);
-    expect(loaded?.state).toMatchObject({ schemaVersion: 21, bestTowerWave: 15, towerPeakWave: 30,
-      towerRewardWave: 20, battlePillSlots: [null, 'battle_life'],
-      towerInk: { started: true, seen: [], conquered: [], trusted: null, momentum: 0 } });
+  it('显式换卷失败后可重试，不会将旧卷自动升级或吞掉备份', () => {
+    const session = createSaveSession();
+    expect(session.load().saveStatus).toBe('invalid');
+    const current = serializeSave(createInitialState(now), now);
+    const write = localStorage.setItem;
+    vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+      if (key === SAVE_KEY) throw new Error('quota');
+      write(key, value);
+    });
+    expect(session.write(current, true)).toBe('unavailable');
+    expect(storage.get(SAVE_KEY)).toBe(old);
+    vi.mocked(localStorage.setItem).mockRestore();
+    expect(session.write(current, true)).toBe('ready');
+    expect(storage.get(SAVE_KEY + ':damaged')).toBe(old);
+    expect(session.beforeReplace()).toBeNull();
+    expect(createSaveSession().load().saveStatus).toBe('ready');
+    expect(storage.get(SAVE_KEY)).toBe(current);
+  });
+
+  it('V22 回滚途中再中断，重试恢复全部附页且主卷字节不变', () => {
+    const raw = serializeSave(createInitialState(now), now);
+    const undo = restoreSlots.map((key, i) => i % 2 === 0 ? '旧' + key : null);
+    storage.set(SAVE_KEY, raw);
+    storage.set(txKey, JSON.stringify([raw, ...undo]));
+    for (const key of restoreSlots) storage.set(key, '新');
+    const write = localStorage.setItem;
+    vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+      if (key === restoreSlots[2]) throw new Error('quota');
+      write(key, value);
+    });
+    expect(() => recoverCloudRestore()).toThrow('quota');
+    expect(storage.has(txKey)).toBe(true);
+    expect(storage.get(SAVE_KEY)).toBe(raw);
+    vi.mocked(localStorage.setItem).mockRestore();
+    recoverCloudRestore();
+    recoverCloudRestore();
+    expect(storage.has(txKey)).toBe(false);
+    expect(restoreSlots.map(key => storage.get(key) ?? null)).toEqual(undo);
+    expect(storage.get(SAVE_KEY)).toBe(raw);
   });
 
   it('无来由的托付、虚构的熟路和重复占用的镇妖余时不能读入', () => {

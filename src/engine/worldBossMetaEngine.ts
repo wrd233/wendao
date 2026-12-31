@@ -5,12 +5,12 @@ import {
   type DailyBeatId, type DailyRoutineState, type DailyRoutineSummary,
   type WorldBossBattleOutcome, type WorldBossId, type WorldBossRecord, type WorldBossState,
 } from '../data/playerLoopContract';
-import { STAR_GUARDIAN_MAP, ELITE_GUARDIAN_IDS, VENERABLE_GUARDIAN_IDS, type GuardianId } from '../data/starGuardians';
+import { MAX_APERTURE_COUNT, MAX_NATAL_GU_LEVEL, STAR_GUARDIAN_MAP, ELITE_GUARDIAN_IDS, VENERABLE_GUARDIAN_IDS, type GuardianId } from '../data/starGuardians';
 import type { GameState } from '../types/game';
 import { DAO_PRACTICE_XP_EVENTS as xp, grantDaoPracticeExpPatch } from './daoMasteryEngine';
 import { evaluateReincarnationGate, readArtifactAggregateBonuses } from './reincarnationArtifactEngine';
 import { isResourceSinkUnlocked } from './resourceDisclosure';
-import { copiesNeededToMax, grantGuardianCopy, readStarGuardians, starPoolUnlocked } from './starGuardians/engine';
+import { guardianBattleStudy, copiesNeededToMax, grantGuardianCopy, readStarGuardians, starPoolUnlocked } from './starGuardians/engine';
 import { raidEssence } from './progressionEconomy/raid';
 import { getEffectiveCapsWithDao } from './realmCapEngine';
 
@@ -151,8 +151,9 @@ export function settleWorldBossBattlePatch(state: GameState, outcome: WorldBossB
   if (spec.order >= 4 && cap.guardianGuCap >= 30) materials.guVenerable += amount;
   if (spec.order === 5 && state.realmIndex >= 11) patch.immortalSource = state.immortalSource + amount;
   patch.starGuardians = { ...sg, materials };
+  if (!(outcome.durationSec > 0 && outcome.totalDamage > 0)) return patch;
   const sword = grantDaoPracticeExpPatch(state, 'gear_soul', xp.gear_soul.raid, 'raid');
-  return { ...patch, ...sword, ...grantDaoPracticeExpPatch({ ...state, ...sword }, 'talent_sovereign', xp.talent_sovereign.raid, 'raid') };
+  return { ...patch, ...sword, ...guardianBattleStudy({ ...state, ...sword }, 'raid') };
 }
 
 export function sweepWorldBossPatch(state: GameState, bossId: WorldBossId, now = Date.now()) {
@@ -201,8 +202,10 @@ export function worldBossItemOpen(state: GameState, item: ShopItem) {
     case 'rebirth_seal': return world.lifeRebirthSeals < evaluateReincarnationGate(state).spec.requiredRebirthSeals;
     case 'star_tokens': return isResourceSinkUnlocked(state, 'immortalSeekTokens') && starPoolUnlocked(state, 'standard');
     case 'star_jade': return starPoolUnlocked(state, 'venerable');
-    case 'gu_essence': return getEffectiveCapsWithDao(state).guardianGuCap > 0;
-    case 'aperture_mat': return getEffectiveCapsWithDao(state).guardianApertureCap > 0;
+    case 'gu_essence': return getEffectiveCapsWithDao(state).guardianGuCap > 0 &&
+      [...ELITE_GUARDIAN_IDS, ...VENERABLE_GUARDIAN_IDS].some(id => (state.starGuardians?.owned[id]?.natalGuLevel ?? 0) < MAX_NATAL_GU_LEVEL);
+    case 'aperture_mat': return getEffectiveCapsWithDao(state).guardianApertureCap > 0 &&
+      [...ELITE_GUARDIAN_IDS, ...VENERABLE_GUARDIAN_IDS].some(id => (state.starGuardians?.owned[id]?.apertureCount ?? 0) < MAX_APERTURE_COUNT);
     default: return false;
   }
 }

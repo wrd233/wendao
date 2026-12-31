@@ -82,16 +82,18 @@ describe('10e · 十二域', () => {
     const s = createGrandInitialState(100);
     expect(grandIdleEssencePerMin(s, 100)).toBe(0);
     s.realmIndex = 2;
-    expect([64, 65, 99, 100, 149, 150, 199, 200].map((n) => grandIdleEssencePerMin(s, n))).toEqual([
-      0,
-      6 / 32,
-      6 / 32,
-      9 / 100,
-      9 / 100,
-      12 / 170,
-      12 / 170,
-      15 / 280,
-    ]);
+    const rate = (floor: number) => grandIdleEssencePerMin(s, floor);
+    expect(rate(64)).toBe(0);
+    expect(rate(65) * 90).toBeCloseTo(6, 10);
+    for (let floor = 66; floor <= 800; floor++) {
+      const delta = rate(floor) - rate(floor - 1);
+      expect(delta).toBeGreaterThanOrEqual(0);
+      expect(delta).toBeLessThan(.000047);
+      if (floor >= 200) expect(rate(floor) * 480).toBeCloseTo(34, 10);
+    }
+    const ratio = rate(200) / (15 / 280);
+    expect(ratio).toBeGreaterThanOrEqual(1);
+    expect(ratio).toBeLessThanOrEqual(1.45);
     Object.assign(s, { realmIndex: 4, bestTowerWave: 200, towerPeakWave: 300 });
     expect(isEligibleForOldDomainBossAwe(s, 200)).toBe(false);
     s.domainSegment = 1;

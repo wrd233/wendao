@@ -53,11 +53,10 @@ describe('state-specific item availability', () => {
     s.sectTeaching = { 42: { relicId: iron } };
     expect(get(s, iron).equip).toMatchObject({ form: 'true', discipleId: 42, canDissolve: false, native: { canEquip: false, blockers: ['disciple-held'] } });
   });
-  it('preserves bound vs worn vs extra natal seat and early legacy rights without moving a relic', () => {
-    const s = fresh(2); s.daoTiers = {}; s.natalWeaponId = iron;
-    s.legacyV20Privileges = { fullSeals: [], sectInfusion: false, natalSlot: true };
+  it('preserves bound vs worn vs extra natal seat at the actual gate without moving a relic', () => {
+    const s = fresh(4); s.daoTiers = { gear_soul: 4 }; s.natalWeaponId = iron;
     const bound = get(s, iron).equip!;
-    expect(bound).toMatchObject({ enabledByLegacy: true, bound: true, boundAndWorn: false, inIndependentNatalSlot: false, natal: { canEquip: true } });
+    expect(bound).toMatchObject({ bound: true, boundAndWorn: false, inIndependentNatalSlot: false, natal: { canEquip: true } });
     expect(get(s, silk).equip?.natal.blockers).toContain('bound-only');
     Object.assign(s, equipRelicSlot(s, 'natal', iron)); expect(get(s, iron).equip).toMatchObject({ inIndependentNatalSlot: true, boundAndWorn: true });
     expect(get(s, iron).equip?.native.movedFrom).toBe('natal');
@@ -154,19 +153,13 @@ describe('state-specific item availability', () => {
     s.timeDew = 1; s.timeWarpRemainingSec = 6300; expect(getItemAvailability(s, 'resource', 'timeDew')?.canUseNow).toBe(true);
     s.timeWarpRemainingSec++; expect(getItemAvailability(s, 'resource', 'timeDew')?.canUseNow).toBe(false);
   });
-  it('projects migrated V20 privileges rather than imposing the V21 natal-tier gate on that save', () => {
-    // Frozen synthetic base used by the original market migration test; includes old fields, not V21's new trial/sword ledgers.
-    const wire = {
-...v19, schemaVersion: 20, lastSavedAt: 1780000000000, realmIndex: 7,
-      unlockedSystems: REALMS[7].unlocksSystems, daoTiers: { gear_soul: 3 }, everDaoTiers: { gear_soul: 3 },
-      awakenedSingularities: [], everAwakenedSingularities: [], activeSingularities: [], ownedRelics: [start, iron], historicalRelics: [start, iron]
-};
-    const s = parseSave(JSON.stringify(wire)); if (!s) throw Error('synthetic V20 reader rejected');
-    expect(s.schemaVersion).toBe(21); expect(s.daoTiers.gear_soul).toBe(3);
-    expect(get(s, iron).equip).toMatchObject({ enabledByLegacy: true, independentSlotOpen: true, natal: { canEquip: true } });
-    expect(get({ ...s, legacyV20Privileges: null }, iron).equip?.natal.canEquip).toBe(false);
+  it('rejects the old format and requires the current natal tier', () => {
+    expect(parseSave(JSON.stringify({ ...v19, schemaVersion: 20 }))).toBeNull();
+    const s = fresh(7);
+    s.daoTiers = { gear_soul: 3 };
+    expect(get(s, iron).equip?.natal.canEquip).toBe(false);
   });
-  it('is deterministic and read-only after a real V21 save round trip', () => {
+  it('is deterministic and read-only after a real V22 save round trip', () => {
     const s = base();
     Object.assign(s, equipmentPatch({ ...s.equippedBySlot, weapon: start })); s.ownedRelics = [start]; s.historicalRelics = [start];
     const raw = serializeSave(s); const parsed = parseSave(raw)!; const before = JSON.stringify(parsed);

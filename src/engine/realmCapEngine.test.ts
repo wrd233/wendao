@@ -54,7 +54,7 @@ it.each([20, 200])('真实付费批量越过 Lv.%i，原件可往返，余额不
   const result = applyGrowth(s, cmd);
   if (!result.ok) throw Error(result.reason);
   expect(result.patch.spiritStones).toBe(s.spiritStones - trainingPrice24('enhance', before + 1).stones);
-  expect(result.patch.daoMastery?.exp.gear_soul).toBe(16);
+  expect(result.patch.daoMastery?.exp.gear_soul).toBe(36);
   expect(enhanceMultiplierFor(before + 1)).toBeGreaterThan(enhanceMultiplierFor(before));
   const loaded = parseSave(serializeSave({ ...s, ...result.patch }));
   expect(loaded?.relicLifetime?.items[0].enhance).toBe(before + 1);
@@ -68,7 +68,7 @@ it('练功阵须有相生且不溢出上限，结算才记经验', () => {
   expect(evaluatePracticeArrayBonus(s, summary)).toBeGreaterThan(1);
   expect(evaluateGameCave(boosted).totalQiPerSec).toBeGreaterThan(summary.totalQiPerSec);
   expect(evaluatePracticeArrayBonus(boosted, { ...summary, relations: Array(100).fill({ kind: 'generate' }) })).toBe(1.8);
-  expect(practiceArrayExpPatch(boosted, 3600).daoMastery?.exp.cave_world).toBe(900);
+  expect(practiceArrayExpPatch(boosted, 3600).daoMastery?.exp.cave_world).toBe(15);
 });
 it('丹道跨境服药、丹毒和精丹额度、青瓶保底与开炉经验', () => {
   const s = { ...base, realmIndex: 2, pills: { star_breakthrough_pill: 1 } };
@@ -78,7 +78,7 @@ it('丹道跨境服药、丹毒和精丹额度、青瓶保底与开炉经验', (
   expect(evaluatePillConsume(high, 'star_breakthrough_pill')?.totalQi).toBeGreaterThan(0);
   expect(effectiveAlchemyCap(high).fineQiAllowance).toBe(3 * effectiveAlchemyCap(s).fineQiAllowance);
   expect(creditAlchemyResult(high, { pillId: 'qi_gathering_pill', count: 1 }).pills.qi_gathering_pill_fine).toBe(2);
-  expect(recordAlchemyProof(high, [{ pillId: 'qi_gathering_pill_fine', manualGold: true }]).daoMastery?.exp.alchemy_sage).toBe(160);
+  expect(recordAlchemyProof(high, [{ pillId: 'qi_gathering_pill_fine', manualGold: true }]).daoMastery?.study?.demand.alchemy_sage).toBe(380);
 });
 it('五星悟道碑联动两道，不递归，也不穿透七重上界', () => {
   const s = { ...base, realmIndex: 11, activeSingularities: ['sect_court' as const],

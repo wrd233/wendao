@@ -1,3 +1,4 @@
+import { grantFirstProof } from './daoMasteryEngine';
 import { BAZAAR_PRODUCT_MAP, bazaarBasePrice, TECHNIQUE_SCROLLS_REQUIRED } from '../data/bazaar';
 import { GHOST_LOTS, GHOST_SELLERS, GHOST_BIDDERS, type GhostForm, type GhostQuality } from '../data/ghostMarket';
 import { REALMS } from '../data/realms';
@@ -301,6 +302,8 @@ export function resolveGhost(state: GameState, action: GhostAction, now: number)
   const grudges = kind === 'pressure' ? [...ledger.grudges, {
     session: ledger.session, foe: rival.name, item: lot.identity, text: dialogue,
   }].slice(-32) : ledger.grudges;
-  return record({ receipt }, { ...gift.patch, spiritStones: spiritStones - paid,
+  const proof = state.grandTowerScale === 600 && lot.quality !== 'legend'
+    ? grantFirstProof(state, 'market_tycoon', [lot.quality]) : {};
+  return record({ receipt }, { ...gift.patch, ...proof, spiritStones: spiritStones - paid,
     marketTurnover: marketTurnover + paid, ...(kind === 'pressure' ? { heartDemon: state.heartDemon + PRESSURE_DEMON } : {}) }, grudges);
 }

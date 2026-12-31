@@ -42,9 +42,9 @@ afterEach(() => {
 });
 
 describe('观星手记 · 跟人走，不跟浏览器走', () => {
-  it.each([20, 21])('旧卷 V%i 阅读无写入，初次落字才有手记；原字段、原选择与主线照旧', version => {
+  it('V22 阅读无写入，初次落字才有手记；原字段、原选择与主线照旧', () => {
     const s = old();
-    const legacy = parseSave(JSON.stringify({ ...s, schemaVersion: version }), 1000)!;
+    const legacy = parseSave(JSON.stringify(s), 1000)!;
     const before = serializeSave(legacy, 1000);
     expect(readStars(legacy)).toMatchObject({ damaged: false, total: 0, pending: null, choices: {} });
     expect(serializeSave(legacy, 1000)).toBe(before);

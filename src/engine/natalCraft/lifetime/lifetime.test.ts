@@ -108,7 +108,7 @@ describe('V21 compact original property',()=>{
   bad(c=>{c.relicLifetime!.items[1].id=first});bad(c=>{c.relicLifetime!.slots.weapon='missing'})
   bad(c=>{c.relicLifetime!.items[1].owner='pupil:unknown'});bad(c=>{c.relicLifetime!.items[1].scars=[{id:'invented',kind:'breakthrough',life:1,target:'2',choice:'taken'}]});bad(c=>{c.relicLifetime!.items[1].source='a'.repeat(1024*1024)})
   bad(c=>{c.schemaVersion=20});bad(c=>{c.relicLifetime!.slots.natal=first})
-  const legacy={...blank,schemaVersion:20};expect(readGameBackup(JSON.stringify(legacy),now)?.state.schemaVersion).toBe(21)
+  const legacy={...blank,schemaVersion:20};expect(readGameBackup(JSON.stringify(legacy),now)).toBeNull()
   expect(readLifetime(resumeCultivation(reload(s),now+120000)).items.map(x=>x.id)).toEqual(readLifetime(s).items.map(x=>x.id))
  })
  it('real idle sword-pool heat follows only the worn twin with no focus fallback, online = offline',()=>{

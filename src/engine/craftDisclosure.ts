@@ -19,8 +19,7 @@ export interface CraftVisit {
 // Reincarnation can lower the current tier. Keep a familiar entrance visible;
 // affordability, realm requirements and every write remain the engine's job.
 function knownTier(state: GameState, id: 'market_tycoon' | 'cave_world' | 'alchemy_sage') {
-  const seal = state.awakenedSingularities.includes(id) || state.everAwakenedSingularities.includes(id)
-    || state.legacyV20Privileges?.fullSeals.includes(id);
+  const seal = state.awakenedSingularities.includes(id) || state.everAwakenedSingularities.includes(id);
   return Math.max(daoTier(state, id), state.everDaoTiers[id] ?? 0, seal ? 4 : 0);
 }
 

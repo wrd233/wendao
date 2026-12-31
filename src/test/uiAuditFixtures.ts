@@ -24,7 +24,7 @@ import { canUnlockMeridian } from '../engine/meridianEngine';
 import { applyGrowth } from '../engine/natalCraft/growth';
 import { rollRelicAffixes, setNatalWeapon } from '../engine/natalCraft/growth/legacyRules';
 import { placePocketCore, sealPocketCosmos } from '../engine/pocketCosmosEngine';
-import { createInitialState, decodeSave, encodeSave, serializeSave } from '../engine/saveEngine';
+import { SCHEMA_VERSION, createInitialState, decodeSave, encodeSave, serializeSave } from '../engine/saveEngine';
 import { assignDisciple, foundSect, recruitDisciple } from '../engine/sectEngine';
 import { claimStarterStarGift, performStarCall } from '../engine/starGuardians/engine';
 import { realmTalentMilestones, towerTalentMilestones } from '../engine/talentEngine';
@@ -227,6 +227,6 @@ export function createAuditMeridianBook(s: GameState, owner: MeridianPage['owner
 export function encodeAuditSave(s: GameState) {
   const code = encodeSave(serializeSave(s, s.lastSavedAt));
   const decoded = decodeSave(code);
-  if (decoded?.schemaVersion !== 21 || decoded.realmIndex !== s.realmIndex || readGameBackup(code)?.historical !== false) throw new Error('V21 巡检档往返失败');
+  if (decoded?.schemaVersion !== SCHEMA_VERSION || decoded.realmIndex !== s.realmIndex || !readGameBackup(code)) throw new Error('V22 巡检档往返失败');
   return code;
 }

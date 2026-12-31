@@ -98,6 +98,7 @@ function sceneRules(): Plugin {
 
 export default defineConfig(() => {
   const initial = new Set<string>();
+  const rules = new Set<string>();
   return {
     plugins: [react(), tailwindcss(), mountainPreload(), sceneRules(), localCloud(), inkWorker()],
     build: {
@@ -118,19 +119,31 @@ export default defineConfig(() => {
                 initial.add(file);
                 pending.push(...(getModuleInfo(file)?.importedIds ?? []));
               }
+              // 部分 data 导出会执行规则（例如 daoAttachment → daoLadderEngine）。
+              // 沿静态依赖反向收齐这些入口与其上游，纯表留在 world-data，懒场景不提前加载。
+              const queue = [...initial].filter(file => /\/src\/(?:engine|audio|utils)\//.test(file));
+              for (const rule of queue) {
+                if (rules.has(rule)) continue;
+                rules.add(rule);
+                for (const importer of getModuleInfo(rule)?.importers ?? []) {
+                  if (initial.has(importer) && importer.includes('/src/data/')) queue.push(importer);
+                }
+              }
             }
             // Avoid a separate round trip per tiny shared icon under HTTP/1.
             // The Lucide barrel is statically reachable; group only symbols
             // shared by lazy scenes, keeping its factory with React.
             if (/\/lucide-react\/dist\/esm\/icons\/(book-open|chevron-left|chevron-right|chevron-down|plus|lock|crown|lock-keyhole|mountain|wind|rotate-ccw|orbit|droplets|leaf)\.js$/.test(id)) return 'scene-symbols';
+            // lifetime 的静态再导出需要这个纯读取器。单独随规则打包，避免反向加载整个图标场景。
+            if (id.endsWith('/engine/towerInk/relicTrailRead.ts?scene')) return 'world-rules';
             if (!initial.has(id)) {
               if (/\/components\/visuals\/(InkGlyph|ItemTile)\.tsx$/.test(id)) return 'scene-item';
               return;
             }
             if (/\/lucide-react\/dist\/esm\/(?!icons\/)/.test(id)) return 'react-vendor';
             if (id.includes('commonjsHelpers') || /\/node_modules\/(?:react|react-dom|scheduler|zustand)\//.test(id)) return 'react-vendor';
+            if (rules.has(id)) return 'world-rules';
             if (/\/src\/data\//.test(id)) return 'world-data';
-            if (/\/src\/(?:engine|audio|utils)\//.test(id)) return 'world-rules';
           },
         },
       },

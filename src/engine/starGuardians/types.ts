@@ -75,6 +75,8 @@ export interface StarGuardiansState {
   /** 战前 AI 战术指令（星道 5 重开启精细指令） */
   tactic: StarTacticMode;
   /** 四阵营心愿单（每阵营最多选 2 位，共 8 席） */
+  /** 两席只记录选择，任意渠道首次实得即锁定，持有两人后永久退出。 */
+  firstBond?: [GuardianId, GuardianId];
   wishlist: Record<GuardianRegularFaction, GuardianId[]>;
   /** 阵营星池当前选中的阵营与首选定轨大能 */
   factionPool: GuardianRegularFaction;
@@ -148,6 +150,7 @@ export interface StarBattleSquad {
   members: GuardianBattleSpec[];
   /** 阵营光环汇总（气血、攻击、护盾、暴伤、开场怒气加成） */
   aura: {
+    synergy?: GuardianRegularFaction;
     hpBonus: number;
     damageBonus: number;
     shieldBonus: number;

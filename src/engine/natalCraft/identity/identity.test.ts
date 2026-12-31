@@ -19,7 +19,7 @@ describe('isolation: V21 facts are NOT original-object biography',()=>{
     expect(facts.find(x=>x.speciesId===wood)).toMatchObject({owned:true,seen:true,worn:'weapon',natal:false,
       instanceFromV21:null,stormHistoryFromV21:null});
     expect(facts.filter(x=>x.owned)).toHaveLength(1);
-    expect(serializeSave(s,123)).toBe(raw); expect(parseSave(raw,123)?.schemaVersion).toBe(21);
+    expect(serializeSave(s,123)).toBe(raw); expect(parseSave(raw,123)?.schemaVersion).toBe(22);
   });
   it('rejects unauthorized lab funds, starter replica and duplicated or inflated observations',()=>{
     const s=createInitialState(123);

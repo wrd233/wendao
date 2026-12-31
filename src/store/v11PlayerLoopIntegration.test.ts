@@ -1,3 +1,4 @@
+import { collectIdleDividend } from '../engine/idleChestEngine';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GameState } from '../types/game';
 import { activeDestinies, destinyBonuses } from '../data/destinies';
@@ -17,6 +18,7 @@ import { getEffectiveCapsWithDao } from '../engine/realmCapEngine';
 import { evaluateReincarnationGate } from '../engine/reincarnationArtifactEngine';
 import { materialRates } from '../engine/resourceDisclosure';
 import { createInitialState, parseSave, serializeSave } from '../engine/saveEngine';
+import { advanceDaoDay } from '../engine/daoMasteryEngine';
 import { canClaimStarterGuardian, canClaimFirstStarCallGift, claimFirstStarCallGiftPatch, performStarCall } from '../engine/starGuardians/engine';
 import { makeWorldBossSetup } from '../engine/towerFusion';
 import { mortalBarrier } from '../engine/towerInk/mortalBarrier';
@@ -279,8 +281,10 @@ describe('V11 三路合拢全链路集成测试（Codex A + Codex B + Antigravit
     expect(out!.highestStage).toBe(6);
     expect(out!.nextSetup?.floor).toBe(7);
     expect(useWorldStore.getState().bestTowerWave).toBe(6);
-    expect((useWorldStore.getState().daoMastery?.exp.gear_soul ?? 0) - beforeSwordExp).toBe(12 * 6);
-    expect((useWorldStore.getState().daoMastery?.exp.talent_sovereign ?? 0) - beforeHeartExp).toBe(12 * 6);
+    expect(useWorldStore.getState().daoMastery?.study?.practiceSeconds).toBe(45 * 6);
+    useWorldStore.setState(advanceDaoDay(useWorldStore.getState(), 86400));
+    expect((useWorldStore.getState().daoMastery?.exp.gear_soul ?? 0) - beforeSwordExp).toBe(48 * 6);
+    expect((useWorldStore.getState().daoMastery?.exp.talent_sovereign ?? 0) - beforeHeartExp).toBe(56 * 6);
   });
 
   it('噬魔血葫芦真机连闯：战败劫池折损从 50% 降至 15%', () => {
@@ -330,20 +334,21 @@ describe('V11 三路合拢全链路集成测试（Codex A + Codex B + Antigravit
     })!;
     base = { ...base, caveGrid: grid };
 
-    // 连续 32 次 0.5 秒在线 tick（总计 16 秒 = 2 个 8 秒整数槽），不因短帧小数取整丢经验
+    // 连续 32 次 0.5 秒在线 tick（总计 16 秒），不因短帧小数取整丢经验
     let cur: GameState = base;
     for (let i = 0; i < 32; i++) {
       cur = { ...cur, ...advanceIdleProduction(cur, 0.5) };
     }
-    expect(cur.daoMastery?.exp.cave_world ?? 0).toBeGreaterThanOrEqual(4); // 2 XP × 2.0 (5★ 掌天青瓶 100% 丹阵经验加成)
+    expect(cur.daoMastery?.study?.caveSeconds).toBe(16);
+    expect(cur.daoMastery?.exp.cave_world ?? 0).toBe(0);
+    expect(advanceIdleProduction(cur, 224).daoMastery?.exp.cave_world).toBe(1);
 
     // 离线 1 小时同样累积阵道经验 + 掌天青瓶加速灵草收成显著高于无瓶对照组
     const offlineBottle = calculateOfflineProgress(base, 3600);
     const plainCave = { ...base, reincarnationArtifacts: { owned: {}, pendingChoices: [] } };
     const offlinePlain = calculateOfflineProgress(plainCave, 3600);
-    expect(offlineBottle.nextState.daoMastery?.exp.cave_world ?? 0).toBeGreaterThan(
-      offlinePlain.nextState.daoMastery?.exp.cave_world ?? 0,
-    );
+    expect(offlineBottle.nextState.daoMastery?.exp.cave_world).toBe(15);
+    expect(offlinePlain.nextState.daoMastery?.exp.cave_world).toBe(15);
     expect(offlineBottle.summary.herbsHarvested.green_spirit_grass ?? 0).toBeGreaterThan(
       (offlinePlain.summary.herbsHarvested.green_spirit_grass ?? 0) * 2,
     );
@@ -355,8 +360,10 @@ describe('V11 三路合拢全链路集成测试（Codex A + Codex B + Antigravit
       saveEpoch: 1,
       saveStatus: 'ready',
     });
-    const first = useWorldStore.getState().claimIdleChest();
+    const now = Date.now();
+    const first = collectIdleDividend(useWorldStore.getState(), now);
     expect(first).toBeTruthy();
+    useWorldStore.setState(first!);
     const afterFirst = useWorldStore.getState();
     const mutatedCount1 = afterFirst.herbs.jade_dew_orchid ?? 0;
     expect(mutatedCount1).toBe(1);
@@ -366,7 +373,9 @@ describe('V11 三路合拢全链路集成测试（Codex A + Codex B + Antigravit
     useWorldStore.setState({
       idleChestBank: { nextUnitSeq: 2, carrySec: 0, carryBaseStones: 0, sealedUnits: [], looseStones: 300, pendingEssence: 0 },
     });
-    expect(useWorldStore.getState().claimIdleChest()).toBeTruthy();
+    const second = collectIdleDividend(useWorldStore.getState(), now);
+    expect(second).toBeTruthy();
+    useWorldStore.setState(second!);
     expect(useWorldStore.getState().herbs.jade_dew_orchid ?? 0).toBe(mutatedCount1);
   });
 

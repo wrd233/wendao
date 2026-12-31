@@ -88,18 +88,9 @@ export function GatheringCoffer({
   const hourlyStones = towerHourly + caveHourly;
   const overflowQi = overflowQiAmount(state);
 
-  const ready = !!(idleChest.stones || idleChest.essence || idleChest.boxes.length);
-  const pendingTotal = pendingPicks + pendingChests + (ready ? Math.max(1, idleChest.unitCount) : 0);
+  const pendingTotal = pendingPicks + pendingChests;
   const chestFill = pendingTotal ? 1 : idleChest.carrySec / IDLE_UNIT_SECONDS;
   const smart = pickSmartNextAction(state);
-
-  function handleClaimIdleChest() {
-    const out = state.claimIdleChest();
-    if (!out) return;
-    emitJuiceFly({ kind: 'stones', count: out.bonusStones > 0 ? 10 : 6 });
-    setToast(`已入囊 · 灵石 +${formatNumber(out.stones)}${out.essence ? ' · 器魄 +' + out.essence : ''}${out.boxes.length ? ' · 秘匣 ×' + out.boxes.length : ''}`);
-    window.setTimeout(() => setToast(''), 2600);
-  }
 
   function handleWarp() {
     if (!canWarp) return;
@@ -170,26 +161,6 @@ export function GatheringCoffer({
             </button>
           </div>
 
-          {ready ? (
-            <button type="button" className="coffer-harvest is-gold coffer-claim"
-              data-v9="claim-idle-chest" onClick={handleClaimIdleChest}>
-              <img src={cofferIconAsset()} className="coffer-art-icon" alt="" />
-              <span><strong>一键收取</strong>
-                {[
-                  idleChest.stones > 0 && `灵石 +${formatNumber(idleChest.stones)}`,
-                  idleChest.essence > 0 && `器魄 +${formatNumber(idleChest.essence)}`,
-                  idleChest.boxes.length > 0 && `秘匣 ×${idleChest.boxes.length}`,
-                ].filter(Boolean).join(' · ')}
-              </span>
-              <ArrowRight size={16} aria-hidden="true" />
-            </button>
-          ) : (
-            <div className="coffer-chest-bar num-tabular">
-              <span>下一金光单元</span>
-              <strong>还需 {Math.ceil(IDLE_UNIT_SECONDS - idleChest.carrySec)} 秒</strong>
-              <progress aria-label="聚宝进度" value={idleChest.carrySec} max={IDLE_UNIT_SECONDS} />
-            </div>
-          )}
           {toast && <p className="coffer-toast" role="status">{toast}</p>}
           {pendingPicks > 0 && <button type="button" className="coffer-harvest is-gold"
             onClick={() => { setOpen(false); onOpenSheet('shell:curated'); }}>

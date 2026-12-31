@@ -1,5 +1,5 @@
 import { Math_ceil, Math_floor, Math_max, Math_min, Math_sqrt, Number_MAX_SAFE_INTEGER, Number_isFinite, Object_entries, Object_fromEntries, Object_hasOwn } from '../data/natalCraft/builtinRules';
-import { K_abyssBestWave, K_activeSchoolId, K_ascensionCount, K_ascensionResult, K_ascensionTrial, K_bestTowerWave, K_boundSwordSpirits, K_companion23, K_completed, K_daoEssence, K_daoEvidence, K_daoTiers, K_discoveredCodex, K_epochInheritance, K_epochOriginal, K_equippedRelics, K_filter, K_guard, K_heartDemon, K_immortalRank, K_immortalSource, K_imprintedSweepWave, K_includes, K_inheritedRelicIds, K_inscription, K_items, K_legacyV20Privileges, K_length, K_lifeDoctrine, K_lightning, K_maxHp, K_ownedRelics, K_pendingDestinyChoices, K_phantomRelicIds, K_pocketCores, K_qiPerSec, K_rarity, K_realmIndex, K_realmSubStage, K_reincarnationChronicle, K_relicInscriptions, K_relicLifetime, K_remainingSec, K_sectTeaching, K_sect_court, K_source, K_species, K_spirit, K_spiritPerSec, K_spiritStones, K_starterReplicaIds, K_strikeTimeLeft, K_sweepMinWave, K_targetRealmIndex, K_trials, K_tribulationFoundation, K_unlockedSystems, K_unlockedTalents, K_upperRealm, V_ascension, V_relic } from '../data/natalCraft/compactKeys';
+import { K_abyssBestWave, K_activeSchoolId, K_ascensionCount, K_ascensionResult, K_ascensionTrial, K_bestTowerWave, K_boundSwordSpirits, K_companion23, K_completed, K_daoEssence, K_daoEvidence, K_daoTiers, K_discoveredCodex, K_epochInheritance, K_epochOriginal, K_equippedRelics, K_filter, K_guard, K_heartDemon, K_immortalRank, K_immortalSource, K_imprintedSweepWave, K_includes, K_inheritedRelicIds, K_inscription, K_items, K_length, K_lifeDoctrine, K_lightning, K_maxHp, K_ownedRelics, K_pendingDestinyChoices, K_phantomRelicIds, K_pocketCores, K_qiPerSec, K_rarity, K_realmIndex, K_realmSubStage, K_reincarnationChronicle, K_relicInscriptions, K_relicLifetime, K_remainingSec, K_sectTeaching, K_sect_court, K_source, K_species, K_spirit, K_spiritPerSec, K_spiritStones, K_starterReplicaIds, K_strikeTimeLeft, K_sweepMinWave, K_targetRealmIndex, K_trials, K_tribulationFoundation, K_unlockedSystems, K_unlockedTalents, K_upperRealm, V_ascension, V_relic } from '../data/natalCraft/compactKeys';
 import { retainFields } from './natalCraft/lifetime/retention';
 import {ambiguous23,body23} from './natalCraft/lifetime/core';
 import {crossLife23} from './natalCraft/lifetime/carry';
@@ -105,7 +105,7 @@ function enterUpperRealm(state: GameState, base: GameState, choice: EpochInherit
     ...rebirthLegacy(state, base),
     ...talentPointGrant(base, realmTalentMilestones(IMMORTAL_REALM_INDEX) + towerTalentMilestones(ABYSS_START - 1)),
     ...retainRelicTraits(state, carriedRelics),
-    ...startingEquipment({ ...base, [K_realmIndex]: IMMORTAL_REALM_INDEX, [K_trials]: trials, [K_daoTiers]: state[K_daoTiers], [K_legacyV20Privileges]: state[K_legacyV20Privileges] }, [...base[K_equippedRelics], ...carriedRelics]),
+    ...startingEquipment({ ...base, [K_realmIndex]: IMMORTAL_REALM_INDEX, [K_trials]: trials, [K_daoTiers]: state[K_daoTiers] }, [...base[K_equippedRelics], ...carriedRelics]),
     [K_realmIndex]: IMMORTAL_REALM_INDEX,
     [K_unlockedSystems]: [...REALMS[IMMORTAL_REALM_INDEX].unlocksSystems],
     activeTab: 'prestige',
@@ -127,7 +127,7 @@ function enterUpperRealm(state: GameState, base: GameState, choice: EpochInherit
     equippedLaws: activeLaws(state).map((law) => law.id),
     ...retainFields(state, 'crossRealmRecords swordTrials swordGrimoire equippedGrimoire tamedSwordSpirits'),
     [K_boundSwordSpirits]: Object_fromEntries(Object_entries(state[K_boundSwordSpirits])[K_filter](([id]) => ownedRelics[K_includes](id))),
-    ...retainFields(state, 'legacyV20Privileges swordBreakerStance daoEvidence daoTiers daoClues daoPity trackedDaoId carriedProofId awakenedSingularities activeSingularities'),
+    ...retainFields(state, 'swordBreakerStance daoEvidence daoTiers daoClues daoPity trackedDaoId carriedProofId awakenedSingularities activeSingularities'),
     [K_trials]: trials,
     ...retainFields(state, 'reincarnationCount calamityLevel activeDestinyId lifeDoctrine everDaoTiers everAwakenedSingularities lifeDefeatedMasters lifeGauntletWins'),
   };

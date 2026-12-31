@@ -262,6 +262,6 @@ export function completeGrandAscension(state: GameState, trial: AscensionTrial &
     heartDemonPool: state.heartDemonPool, heartDemonGauge: state.heartDemonGauge,
     demonTribulationBonus: state.demonTribulationBonus, demonTribulationBoxRealms: state.demonTribulationBoxRealms,
     idleClock: state.idleClock, idleChestBank: state.idleChestBank, chainPushBest: state.chainPushBest, demonSlayCount: state.demonSlayCount,
-    daoClarityUntil: state.daoClarityUntil, legacyMigrationFloorCap: state.legacyMigrationFloorCap,
+    daoClarityUntil: state.daoClarityUntil,
     ...demonRiteSuccessPatch(state, { ...trial, targetRealmIndex: 11 }) };
 }

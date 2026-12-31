@@ -9,10 +9,10 @@ import { REALMS } from '../data/realms'
 import type { GameState, SystemId } from '../types/game'
 import { evaluateReincarnationGate } from './reincarnationArtifactEngine'
 
-// V21 两种塔制共用版本号。新档破境时仍会批量写入旧 REALMS 前缀，
+// 新档破境时仍会批量写入旧 REALMS 前缀，
 // 不能把它当成玩家已经访问名门、轮回、洗练等系统的证据。
 function hasHistory(s: GameState, id: DisclosureNodeId): boolean {
-  const old = s.grandTowerScale !== 600 || s.legacyMigrationFloorCap !== undefined
+  const old = s.grandTowerScale !== 600
   const held = (system: SystemId) => s.sceneIntrosSeen.includes(system) || s.activeTab === system ||
     (s.unlockedSystems.includes(system) && (old || !REALMS[s.realmIndex].unlocksSystems.includes(system)))
   const reborn = s.reincarnationCount > 0 || s.ascensionCount > 0

@@ -514,20 +514,29 @@ export function advanceSect(state: GameState, elapsedSec: number, random = Math.
 
   // Outer disciples pool: gentle hyperbolic scaling by hall so large sects feel rewarding without breaking economy
   const outerCycles = (elapsedSec * resonance) / SECT_CYCLE_SECONDS;
+  // Keep raw stones continuous through the shared cap. Herbs have independent,
+  // already-weighted fractional inventories even while their hall is empty.
+  const outerCarry = { crimson_ginseng: 0, scorpion_grass: 0, ...state.sect.outerCarry };
+  const harvest = (id: keyof typeof outerCarry, amount: number) => {
+    const total = outerCarry[id] + amount;
+    const whole = Math.floor(total + 1e-9);
+    outerCarry[id] = Math.max(0, total - whole);
+    if (whole) addHerbs(id, whole);
+  };
   if (outerWeights.mine > 0) {
     const eff = hyperbolic(outerWeights.mine, 2.2) * 1.4;
-    report.stones += Math.round(outerCycles * eff * (190 + Math.min(SECT_LEGACY_VEIN_COUNT, controlledVeins.length) * 32));
+    const rate = (n: number) => 190 + Math.min(SECT_LEGACY_VEIN_COUNT, n) * 32;
+    report.stones += resonance * eff / SECT_CYCLE_SECONDS *
+      (captureSec * rate(state.sect.controlledVeins.length) + (elapsedSec - captureSec) * rate(controlledVeins.length));
   }
   if (outerWeights.garden > 0) {
     const eff = hyperbolic(outerWeights.garden, 2.2) * 1.4;
-    const herbsGained = Math.floor(outerCycles * eff * 2);
-    if (herbsGained > 0) addHerbs('crimson_ginseng', herbsGained);
+    harvest('crimson_ginseng', outerCycles * eff * 2);
   }
   if (outerWeights.expedition > 0) {
     const eff = hyperbolic(outerWeights.expedition, 2.2) * 1.4;
-    report.stones += Math.round(outerCycles * eff * 95);
-    const grassGained = Math.floor(outerCycles * eff);
-    if (grassGained > 0) addHerbs('scorpion_grass', grassGained);
+    report.stones += outerCycles * eff * 95;
+    harvest('scorpion_grass', outerCycles * eff);
   }
   if (outerWeights.guard > 0) {
     const eff = hyperbolic(outerWeights.guard, 2.2) * 1.4;
@@ -559,7 +568,7 @@ export function advanceSect(state: GameState, elapsedSec: number, random = Math.
   report.veinFaith = Math.min(capacity, report.veinFaith);
   nextState.sect = {
     ...state.sect,
-    disciples,
+    disciples, outerCarry,
     controlledVeins,
     expedition,
     faith: state.sect.faith + report.faith,

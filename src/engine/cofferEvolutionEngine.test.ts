@@ -24,14 +24,14 @@ const reload = (s: GameState) => parseSave(serializeSave(s, 125), 125)
 const advance = (s: GameState, sec: number) => ({ ...s, ...roll(s, sec) })
 
 describe('聚宝盆按当世有效时间保底', () => {
-  it('V21 百层档和未开盆的新档不计时，旧档缺字段可续玩', () => {
+  it('V22 未启用大塔或未开盆时不计时，可选进度缺省时仍能续玩', () => {
     for (const s of [at(4), { ...createInitialState(1), bestTowerWave: 100 }]) {
       expect(view(s).tier).toBe(0)
       expect(roll(s, period)).toEqual({})
       expect(claim(s)).toBeNull()
     }
     const s = reload(at(5))!
-    expect(s.schemaVersion).toBe(21)
+    expect(s.schemaVersion).toBe(22)
     expect(s.idleClock?.cofferEvolution).toBeUndefined()
     expect(view(advance(s, 1)).remainingSec).toBe(period - 1)
     for (const sec of [0, -1, NaN, Infinity]) expect(roll(s, sec)).toEqual({})

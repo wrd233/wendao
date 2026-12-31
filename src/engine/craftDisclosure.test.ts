@@ -52,9 +52,9 @@ describe('百艺逐阶披露 · 只读当前与历世证据，不写回权限', 
     expect(state).toEqual(before);
   });
 
-  it('旧印与已唤醒大道也保留入口', () => {
+  it('历世道阶与已唤醒大道也保留入口', () => {
     const state = novice();
-    state.legacyV20Privileges = { fullSeals: ['market_tycoon'], natalSlot: false, sectInfusion: false };
+    state.everDaoTiers = { market_tycoon: 4 };
     state.everAwakenedSingularities = ['cave_world'];
     state.awakenedSingularities = ['alchemy_sage'];
     expect(marketDisclosure(state)).toEqual(marketDisclosure(novice(4)));

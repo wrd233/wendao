@@ -73,19 +73,17 @@ afterEach(() => {
 });
 
 describe('亲传与天地纪年', () => {
-  it('旧档照读，不能把旧世缺失的人物与年月补写出来', () => {
-    for (const schemaVersion of [20, 21]) {
-      const old = { ...senior(), schemaVersion, reincarnationCount: 7 };
-      const s = parseSave(JSON.stringify(old), 1000)!;
-      expect(s.schemaVersion).toBe(21);
-      expect(s.lives).toBeUndefined();
-      expect(s.relicStars[sword]).toBe(5);
-      const tracked = step(s, { type: 'admit', id: '8:qingxuan' });
-      const view = readLives(nextLife(tracked));
-      expect(view.life).toBe(9);
-      expect(view.history.map(l => l.life)).toEqual([8]);
-      expect(view.echoes[0].id).toBe('8:qingxuan');
-    }
+  it('V22 读档，不能把旧世缺失的人物与年月补写出来', () => {
+    const old = { ...senior(), reincarnationCount: 7 };
+    const s = parseSave(JSON.stringify(old), 1000)!;
+    expect(s.schemaVersion).toBe(22);
+    expect(s.lives).toBeUndefined();
+    expect(s.relicStars[sword]).toBe(5);
+    const tracked = step(s, { type: 'admit', id: '8:qingxuan' });
+    const view = readLives(nextLife(tracked));
+    expect(view.life).toBe(9);
+    expect(view.history.map(l => l.life)).toEqual([8]);
+    expect(view.echoes[0].id).toBe('8:qingxuan');
   });
 
   it('亲传非外门：三席，自愿，随历练开放，旧人不能换个岁数重收', () => {

@@ -48,7 +48,7 @@ export interface SlotOffer {
 export interface RelicAccess {
   native: SlotOffer; natal: SlotOffer; wornSlot: EquipmentSlot | null;
   bound: boolean; boundAndWorn: boolean; inIndependentNatalSlot: boolean; independentSlotOpen: boolean;
-  enabledByLegacy: boolean; discipleId: number | null; form: 'absent' | 'true' | 'replica' | 'phantom';
+  discipleId: number | null; form: 'absent' | 'true' | 'replica' | 'phantom';
   phantomStage: ReturnType<typeof phantomStage> | null;
   phantomBaseScale: number | null; activeInscription: string | null;
   stars: number | null; refine: number | null; maxStars: boolean; maxRefine: boolean;
@@ -174,7 +174,7 @@ slot, occupiedBy, wouldReplace: occupiedBy === id ? null : occupiedBy, canEquip:
   return {
 native: offer(nativeSlot), natal: offer('natal'), wornSlot, bound: s.natalWeaponId === id,
     boundAndWorn: isActiveNatalWeapon(s, id), inIndependentNatalSlot: wornSlot === 'natal',
-    independentSlotOpen: natalSlotUnlocked(s), enabledByLegacy: !!s.legacyV20Privileges?.natalSlot,
+    independentSlotOpen: natalSlotUnlocked(s),
     discipleId: disciple ? Number(disciple[0]) : null, form, phantomStage: form === 'phantom' ? phantomStage(s, id) : null,
     phantomBaseScale: form === 'phantom' ? PHANTOM_STAGES[phantomStage(s, id)].baseScale : null,
     activeInscription: owned ? activeRelicInscription(s, id)?.id ?? null : null,

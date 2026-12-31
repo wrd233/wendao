@@ -45,10 +45,9 @@ export function daoTierRelease(state: Pick<GameState, 'realmIndex' | 'lifeDoctri
   const gap = Math.min(2, daoGap(state, id, tier)) as DaoGap;
   return DAO_RELEASE[SINGULARITIES[id].doctrine === state.lifeDoctrine ? 'doctrine' : 'standard'][gap];
 }
-export function activeSealRelease(state: Pick<GameState, 'activeSingularities' | 'realmIndex' | 'lifeDoctrine'> &
-  Partial<Pick<GameState, 'legacyV20Privileges'>>, id: SingularityId) {
+export function activeSealRelease(state: Pick<GameState, 'activeSingularities' | 'realmIndex' | 'lifeDoctrine'>, id: SingularityId) {
   if (!state.activeSingularities.includes(id)) return 0;
-  return state.legacyV20Privileges?.fullSeals.includes(id) ? 1 : daoTierRelease(state, id, 4);
+  return daoTierRelease(state, id, 4);
 }
 
 export const daoPity = (state: GameState, id: SingularityId) => state.daoPity[id] ?? 0;

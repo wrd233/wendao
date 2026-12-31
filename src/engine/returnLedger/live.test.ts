@@ -16,7 +16,7 @@ function garden(stock = 318) {
 }
 const restore = (s:GameState) => {
   const save = parseSave(serializeSave(s,s.lastSavedAt),s.lastSavedAt);
-  if (!save) throw new Error('V21');
+  if (!save) throw new Error('V22');
   return save;
 };
 function activeStrike() {
@@ -199,7 +199,7 @@ describe('V23 live return observation', () => {
     {ms:1850,parts:[500,500,850],strike:1,left:1.85},
     {ms:1851,parts:[1849,2],strike:1,left:1.849},
     {ms:5550,parts:[1850,1850,1850],strike:3,left:1.65},
-  ])('paid interrupted strike at $ms ms using true V21 roundtrips', ({ms,parts,strike,left}) => {
+  ])('paid interrupted strike at $ms ms using true V22 roundtrips', ({ms,parts,strike,left}) => {
     const before = activeStrike();
     expect(before.spiritStones).toBe(73200);
     let split:GameState=restore(before);
@@ -211,25 +211,21 @@ describe('V23 live return observation', () => {
       expect(result.spiritStones).toBe(73200); expect(trial.hp).toBe(split.refiningTrial?.hp);
     }
   });
-  it.each(['raw','base64-utf8-bom'])('a manually imported V20 (%s) uses its historical strike clock only once, even when the V21 retains privileges', format => {
+  it.each(['raw','base64-utf8-bom'])('refuses a V20 %s without publishing, then resumes V22 at the paid fraction', format => {
     const contents = new Map<string,string>();
     vi.stubGlobal('localStorage',{getItem:(k:string)=>contents.get(k) ?? null,setItem:(k:string,v:string)=>contents.set(k,v)});
     vi.spyOn(saveSession,'write').mockImplementation(createSaveSession().write);
     const s=activeStrike();
     const raw20=JSON.stringify({...JSON.parse(serializeSave(s,T)),schemaVersion:20});
     const now=vi.spyOn(Date,'now').mockReturnValue(T+500);
-    expect(store.getState().importSaveBase64(format==='raw' ? raw20 : encodeSave('\ufeff'+raw20))).toBe(true);
-    const migrated=store.getState();
-    expect(migrated.legacyV20Privileges).not.toBeNull();
-    expect(migrated.refiningTrial?.strikeTimeLeft).toBe(1.85);
-    // Half a second of ordinary cultivation was not rounded away with the V20 strike.
-    expect(migrated.qi).toBeGreaterThan(s.qi);
-    const v21=serializeSave(migrated,T+500);
-    now.mockReturnValue(T+1000);
-    expect(store.getState().importSaveBase64(v21)).toBe(true);
+    const before = store.getState();
+    expect(before.importSaveBase64(format==='raw' ? raw20 : encodeSave('\ufeff'+raw20))).toBe(false);
+    expect(store.getState()).toBe(before);
+    expect(contents.size).toBe(0);
+    expect(before.importSaveBase64(serializeSave(s,T))).toBe(true);
     expect(store.getState().refiningTrial?.strikeTimeLeft).toBeCloseTo(1.35,10);
     const saved=contents.get(SAVE_KEY)!;
-    now.mockReturnValue(T+1010);
+    now.mockReturnValue(T+510);
     expect(store.getState().importSaveBase64(saved)).toBe(true);
     expect(store.getState().refiningTrial?.strikeTimeLeft).toBeCloseTo(1.34,10);
     expect(store.getState().spiritStones).toBe(73200);

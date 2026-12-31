@@ -2,7 +2,7 @@ import { natalForgeTier, techniqueMasteryRank, techniqueMasteryInfo } from './ma
 export { natalForgeTier, techniqueMasteryRank, techniqueMasteryInfo } from './masteryFacts';
 
 import { Math_ceil, Math_floor, Math_max, Math_min, Math_round, Math_trunc, Object_entries, Object_fromEntries, Object_keys } from '../../../data/natalCraft/builtinRules';
-import { K_abyssBestWave, K_affixes, K_apexFlags, K_apexSkillName, K_archetype, K_ascensionTrial, K_boundSwordSpirits, K_branches, K_contract, K_damageReduction, K_daoEvidence, K_deductionPoints, K_epochInheritance, K_equippedRelics, K_equippedTechniques, K_essence, K_every, K_filter, K_flags, K_flatMap, K_immortalRank, K_immortalReforge, K_includes, K_inheritedRelicIds, K_items, K_legacyV20Privileges, K_length, K_lives, K_mainTechniqueId, K_modifiers, K_natalWeaponId, K_original23, K_ownedRelics, K_pendingRelicRoll, K_phantomRelicIds, K_poise, K_rarity, K_realmIndex, K_refiningTrial, K_reforgeStones, K_relicAffixes, K_relicEssence, K_relicId, K_relicInscriptions, K_relicLifetime, K_relicLockedAffix, K_relicRefineLevels, K_relicSpiritExp, K_relicStars, K_sectLegacySupplies, K_slice, K_species, K_spirit, K_spiritExp, K_spiritStones, K_starterReplicaIds, K_stones, K_style, K_techniqueBranch, K_techniqueManuals, K_techniqueMasteryExp, K_trials, K_tribulation, K_unlockedTechniques, K_value, K_weaponForgeTier, V_gear_soul, V_mythic, V_spirit } from '../../../data/natalCraft/compactKeys';
+import { K_abyssBestWave, K_affixes, K_apexFlags, K_apexSkillName, K_archetype, K_ascensionTrial, K_boundSwordSpirits, K_branches, K_contract, K_damageReduction, K_daoEvidence, K_deductionPoints, K_epochInheritance, K_equippedRelics, K_equippedTechniques, K_essence, K_every, K_filter, K_flags, K_flatMap, K_immortalRank, K_immortalReforge, K_includes, K_inheritedRelicIds, K_items, K_length, K_lives, K_mainTechniqueId, K_modifiers, K_natalWeaponId, K_original23, K_ownedRelics, K_pendingRelicRoll, K_phantomRelicIds, K_poise, K_rarity, K_realmIndex, K_refiningTrial, K_reforgeStones, K_relicAffixes, K_relicEssence, K_relicId, K_relicInscriptions, K_relicLifetime, K_relicLockedAffix, K_relicRefineLevels, K_relicSpiritExp, K_relicStars, K_sectLegacySupplies, K_slice, K_species, K_spirit, K_spiritExp, K_spiritStones, K_starterReplicaIds, K_stones, K_style, K_techniqueBranch, K_techniqueManuals, K_techniqueMasteryExp, K_trials, K_tribulation, K_unlockedTechniques, K_value, K_weaponForgeTier, V_gear_soul, V_mythic, V_spirit } from '../../../data/natalCraft/compactKeys';
 import type { Original23 } from '../lifetime/types';
 import { body23,projectLifetime,readLifetime,resolveOriginal } from '../lifetime/core';
 import { daoTier, daoTierRelease } from '../../daoLadderEngine';
@@ -255,8 +255,8 @@ export function natalIdleResonanceCount(state: GameState) {
   if (!id || state[K_realmIndex] < 6 || !effectiveRelics(state)[K_includes](id) || !natalSlotUnlocked(state) || natalForgeTier(state, id) < 3 || phantomStage(state, id) < 3) return 0;
   const arch = RELIC_MAP[id]?.[K_archetype];
   if (!arch) return 0;
-  return Math_min(12, [...new Set(state[K_ownedRelics])][K_filter]((rid) => !state[K_equippedRelics][K_includes](rid) && !isSectRelicGifted(state, rid) && (state[K_legacyV20Privileges]?.natalSlot ||
-    !state[K_phantomRelicIds][K_includes](rid) && !state[K_starterReplicaIds][K_includes](rid)) && RELIC_MAP[rid]?.[K_archetype] === arch)[K_length]);
+  return Math_min(12, [...new Set(state[K_ownedRelics])][K_filter]((rid) => !state[K_equippedRelics][K_includes](rid) && !isSectRelicGifted(state, rid) &&
+    !state[K_phantomRelicIds][K_includes](rid) && !state[K_starterReplicaIds][K_includes](rid) && RELIC_MAP[rid]?.[K_archetype] === arch)[K_length]);
 }
 
 export function natalSpiritCombat(state: GameState) {

@@ -76,7 +76,7 @@ function endBout(ids: number[], wantWin = true) {
   throw new Error('未结算本局');
 }
 
-describe('V21 宗道第二期', () => {
+describe('V22 宗道第二期', () => {
   it('贯通七阶、实证先于对应解锁，五阶禁止化神初期越两境', () => {
     let state = ready(5, 0);
     state.sect.name = null;
@@ -130,13 +130,12 @@ describe('V21 宗道第二期', () => {
     expect(advanceDaoTier(next, 'sect_court')).toMatchObject({ daoTiers: { sect_court: 7 }, sectCauldronLife: 1 });
   });
 
-  it('宗印释能逐阶释放，化神初期香火至多增加 15%，旧档保底有效', () => {
+  it('宗印释能逐阶释放，化神初期香火至多增加 15%', () => {
     const state: GameState = { ...withVeins(ready(6, 4), ['jade_spring']), activeSingularities: ['sect_court'] };
     expect(sectSealProduction(state).court).toBeCloseTo(1 + 1.5 * .72 * .57);
     expect(sectSealProduction(state).faith).toBe(1.15);
     expect(advanceSect(state, 3600).report.veinFaith).toBeCloseTo(VEIN_MAP.jade_spring.faithRate * 3600 * 1.15);
     expect(sectSealProduction({ ...state, realmIndex: 10, daoTiers: { sect_court: 7 } })).toEqual({ court: 2.5, faith: 2.5 });
-    expect(sectSealProduction({ ...state, legacyV20Privileges: { fullSeals: ['sect_court'], natalSlot: false, sectInfusion: false } }).faith).toBe(2.5);
   });
 
   it('一艺一宝，唯一真身从本体、炼魄、继承及他徒池移除，收回即归还', () => {
@@ -321,17 +320,12 @@ describe('V21 宗道第二期', () => {
     expect(singularityContributions(six).every(({ points }) => Number.isFinite(points))).toBe(true);
   });
 
-  it('V20 与 V21 第一阶段缺字段时保留原宗门，补全默认值并稳定往返', () => {
+  it('V22 宗门与灵脉稳定往返', () => {
     expect(SAVE_KEY).toBe('wendao_changsheng_save_v1');
     const state = withVeins(ready(8, 4), ['jade_spring', 'ember_valley']);
-    const { sectTeaching, sectSteles, sectLegacyPending, sectLegacySupplies, sectLegacyElders, sectCauldronLife,
-      hereditaryVeinId, sectTournament, ...old } = state;
-    const defaults = { sectTeaching, sectSteles, sectLegacyPending, sectLegacySupplies, sectLegacyElders, sectCauldronLife, hereditaryVeinId, sectTournament };
-    for (const version of [20, 21]) {
-      const loaded = parseSave(JSON.stringify({ ...old, schemaVersion: version }), now)!;
-      expect(loaded).toMatchObject({ schemaVersion: 21, sect: state.sect, sectRts: state.sectRts, ...defaults });
-      expect(parseSave(serializeSave(loaded, now), now)).toEqual(loaded);
-    }
+    const loaded = parseSave(serializeSave(state, now), now)!;
+    expect(loaded).toMatchObject({ schemaVersion: 22, sect: state.sect, sectRts: state.sectRts });
+    expect(parseSave(serializeSave(loaded, now), now)).toEqual(loaded);
   });
 
   it('大比轻舞台提供二选一起手势预兆、照魂灵瞳窥破、专武共鸣与回合拆解', () => {

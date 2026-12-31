@@ -2,14 +2,14 @@ import { COFFER_PERIOD_SEC, RUSH_PERIODS, RUSH_STAGES } from '../data/balance';
 import { DISCLOSURE_NODE_MAP as nodes } from '../data/fiveDomainsContract';
 import { DAO_MASTERY_EXP_THRESHOLDS, MAX_ARTIFACT_STARS, REINCARNATION_ARTIFACT_MAP, REINCARNATION_GATE_SPECS,
   WORLD_BOSS_BAR_MILESTONES, WORLD_BOSS_MAP, WORLD_BOSS_MAX_BARS } from '../data/playerLoopContract';
+import { validStudy } from './progressionEconomy/daoStudy';
 import { daoExpToTier } from './daoMasteryEngine';
 import { DAILY_BEATS, WORLD_BOSS_SHOP_ITEMS, worldBossTicketCap } from './worldBossMetaEngine';
 import { grandLifeDefaults } from './grandMigration';
-export { migrateSaveToGrandTower600 } from './grandMigration';
 import type { DemonLedger } from './heartDemonEngine';
 import type { GrandLootBox } from '../data/grandTowerContract';
 import { Array_from, Array_isArray, JSON_parse, JSON_stringify, Math_max, Math_min, Number_isFinite, Number_isInteger, Number_isSafeInteger, Object_entries, Object_fromEntries, Object_hasOwn, Object_keys } from '../data/natalCraft/builtinRules';
-import { K_abyssBestWave, K_activeDestinyId, K_activeSchoolId, K_activeSingularities, K_alchemy, K_ascensionCount, K_ascensionResult, K_ascensionTrial, K_awakenedSingularities, K_battlePillSlots, K_bestTowerWave, K_blockedBossWave, K_bodyTemperExp, K_bossBreakStacks, K_boundSwordSpirits, K_caveGrid, K_charCodeAt, K_clearedRivalSects, K_clearedRivalStages, K_clones, K_completed, K_crossRealmRecords, K_daoEssence, K_daoEvidence, K_daoFruits, K_daoTiers, K_deductionPoints, K_deductionPointsEarned, K_discoveredCodex, K_epochInheritance, K_equippedGrimoire, K_equippedRelics, K_equippedTechniques, K_everAwakenedSingularities, K_everDaoTiers, K_every, K_filter, K_firstClearedVeins, K_gacha, K_gear_soul, K_heartDemon, K_hereditaryVeinId, K_historicalRelics, K_historicalTechniques, K_immortalRank, K_immortalReforge, K_immortalSource, K_imprintedSweepWave, K_includes, K_inheritedRelicIds, K_inheritedSpiritFire, K_lastSavedAt, K_legacyV20Privileges, K_length, K_lifeDoctrine, K_lifeManualTowerWave, K_lifeNumber, K_lifeStartCodexCount, K_lives, K_mainTechniqueId, K_natalWeaponId, K_nextState, K_nineThunderRelics, K_ownedRelics, K_pendingDestinyChoices, K_pendingOfflineSummary, K_pendingRelicRoll, K_phantomRelicIds, K_pocketCores, K_realmIndex, K_realmSubStage, K_refiningResult, K_refiningTrial, K_reforgeStones, K_reincarnationChronicle, K_reincarnationCount, K_relicAffixes, K_relicEssence, K_relicId, K_relicInscriptions, K_relicLifetime, K_relicLockedAffix, K_relicRefineLevels, K_relicSpiritExp, K_relicStars, K_relic_wooden_sword, K_round, K_schemaVersion, K_schoolRank, K_screenShakeEnabled, K_sectCauldronLife, K_sectLegacyElders, K_sectLegacyPending, K_sectLegacySupplies, K_sectRts, K_sectSteles, K_sectTeaching, K_sect_court, K_slice, K_spirit, K_spiritStones, K_starterReplicaIds, K_status, K_stones, K_swordGrimoire, K_swordTrials, K_tamedSwordSpirits, K_tech_qingyun_sword, K_techniqueBranch, K_techniqueManuals, K_techniqueMasteryExp, K_techniqueRefineLevels, K_techniqueStars, K_thunderProof, K_tombCleared, K_towerAuto, K_towerInk, K_towerStartWave, K_trials, K_tribulation, K_tribulationFoundation, K_tribulationResult, K_unlockedMeridians, K_unlockedSystems, K_unlockedTalents, K_unlockedTechniques, K_weaponForgeTier, V_boolean, V_breakthrough, V_object, V_relic_wooden_sword, V_string, V_sword, V_tech_qingyun_sword } from '../data/natalCraft/compactKeys';
+import { K_abyssBestWave, K_activeDestinyId, K_activeSchoolId, K_activeSingularities, K_alchemy, K_ascensionCount, K_ascensionResult, K_ascensionTrial, K_awakenedSingularities, K_battlePillSlots, K_bestTowerWave, K_blockedBossWave, K_bodyTemperExp, K_bossBreakStacks, K_boundSwordSpirits, K_caveGrid, K_charCodeAt, K_clearedRivalSects, K_clearedRivalStages, K_clones, K_completed, K_crossRealmRecords, K_daoEssence, K_daoEvidence, K_daoFruits, K_daoTiers, K_deductionPoints, K_deductionPointsEarned, K_discoveredCodex, K_epochInheritance, K_equippedGrimoire, K_equippedRelics, K_equippedTechniques, K_everAwakenedSingularities, K_everDaoTiers, K_every, K_filter, K_firstClearedVeins, K_gacha, K_heartDemon, K_hereditaryVeinId, K_historicalRelics, K_historicalTechniques, K_immortalRank, K_immortalReforge, K_immortalSource, K_imprintedSweepWave, K_includes, K_inheritedRelicIds, K_inheritedSpiritFire, K_lastSavedAt, K_length, K_lifeDoctrine, K_lifeManualTowerWave, K_lifeNumber, K_lifeStartCodexCount, K_lives, K_mainTechniqueId, K_natalWeaponId, K_nextState, K_nineThunderRelics, K_ownedRelics, K_pendingDestinyChoices, K_pendingOfflineSummary, K_pendingRelicRoll, K_phantomRelicIds, K_pocketCores, K_realmIndex, K_realmSubStage, K_refiningResult, K_refiningTrial, K_reforgeStones, K_reincarnationChronicle, K_reincarnationCount, K_relicAffixes, K_relicEssence, K_relicId, K_relicInscriptions, K_relicLifetime, K_relicLockedAffix, K_relicRefineLevels, K_relicSpiritExp, K_relicStars, K_relic_wooden_sword, K_round, K_schemaVersion, K_schoolRank, K_screenShakeEnabled, K_sectCauldronLife, K_sectLegacyElders, K_sectLegacyPending, K_sectLegacySupplies, K_sectRts, K_sectSteles, K_sectTeaching, K_sect_court, K_slice, K_spirit, K_spiritStones, K_starterReplicaIds, K_status, K_stones, K_swordGrimoire, K_swordTrials, K_tamedSwordSpirits, K_tech_qingyun_sword, K_techniqueBranch, K_techniqueManuals, K_techniqueMasteryExp, K_techniqueRefineLevels, K_techniqueStars, K_thunderProof, K_tombCleared, K_towerAuto, K_towerInk, K_towerStartWave, K_trials, K_tribulation, K_tribulationFoundation, K_tribulationResult, K_unlockedMeridians, K_unlockedSystems, K_unlockedTalents, K_unlockedTechniques, K_weaponForgeTier, V_boolean, V_breakthrough, V_object, V_relic_wooden_sword, V_string, V_sword, V_tech_qingyun_sword } from '../data/natalCraft/compactKeys';
 import {validLifetime23,validRites23} from './natalCraft/lifetime/validate';
 import {readLifetime,reconcileGuardView24} from './natalCraft/lifetime/core';
 import { checkLives } from './chronicle/livesRead';
@@ -32,7 +32,7 @@ import { createCloneState } from './cloneEngine';
 import { emptyStarCoreSockets, TALENT_PRESET_LIMIT } from './constellationEngine';
 import { unlockCarriedProof } from './daoInheritanceEngine';
 import { createGachaState } from './gachaEngine';
-import { readStarGuardians } from './starGuardians/engine';
+import { readStarGuardians, validFirstBond } from './starGuardians/engine';
 import { readStoryJournal } from './storyJournalEngine';
 import { equipmentPatch } from './gearSetEngine';
 import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
@@ -44,7 +44,7 @@ import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 export { SAVE_KEY } from '../saveKey';
 import { permanentSwordProgress } from './swordDaoEngine';
 
-export const SCHEMA_VERSION = 21;
+export const SCHEMA_VERSION = 22;
 
 export { makeLog };
 
@@ -72,7 +72,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     pillRefinedEssence: 0, combinedFinePills: {}, pillRefinedCounts: {}, pillTributeCounts: {}, discipleTraining: {}, retreatBonusQi: 0,
     bossInsightLevels: {}, [K_bossBreakStacks]: 0, bossBreakProgressSec: 0,
     towerManualFirstClears: [], [K_lifeManualTowerWave]: 0, goldenCoreCombatProof: false,
-    sweepRelicPity: 0, sweepProgressSec: 0, sweepSerial: 0, caveStoneCarry: 0, dispatchStoneCarry: 0, caveStoneOverflow: 0, dispatchStoneOverflow: 0,
+    sweepRelicPity: 0, sweepProgressSec: 0, sweepSerial: 0, caveStoneCarry: 0, dispatchStoneCarry: 0, cloneStoneCarry: 0, caveStoneOverflow: 0, dispatchStoneOverflow: 0,
     starDust: 0, starDustLevel: 0, starDustProgressSec: 0,
     [K_bodyTemperExp]: 0, [K_deductionPoints]: 0, [K_deductionPointsEarned]: 0,
     talentPoints: 0, talentPointsEarned: 0, starIdleProgressSec: 0, starIdlePointsEarned: 0, [K_unlockedTalents]: [], talentRanks: {},
@@ -142,7 +142,6 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     [K_crossRealmRecords]: [], [K_swordGrimoire]: [], [K_equippedGrimoire]: [],
     [K_tamedSwordSpirits]: [], [K_boundSwordSpirits]: {}, swordBreakerStance: false,
     [K_swordTrials]: { puzzlesCleared: [], shallowBestStage: 0, examinersCleared: [], deepClearedCount: 0, exams: {}, [K_tombCleared]: 0, tombBoons: [], [K_thunderProof]: false, [K_nineThunderRelics]: [] },
-    [K_legacyV20Privileges]: null,
     [K_lifeDoctrine]: 'free', [K_awakenedSingularities]: [], [K_activeSingularities]: [], [K_everAwakenedSingularities]: [],
     alchemyBrewCount: 0, marketTurnover: 0,
     [K_natalWeaponId]: null, [K_weaponForgeTier]: {}, [K_relicEssence]: 0, [K_relicLockedAffix]: {},
@@ -220,29 +219,6 @@ function validSectPhase2(state: GameState) {
     bout.exchanges[K_length] <= 2 && bout.exchanges[K_every]((result) => typeof result === V_boolean));
 }
 
-export function migrateV20ToV21(data: GameState): GameState {
-  const oldTier = (tier = 0) => inIntegerRange(tier, 0, 4) ? tier : 0;
-  const daoTiers: GameState['daoTiers'] = {};
-  const everDaoTiers: GameState['everDaoTiers'] = {};
-  for (const id of DAO_IDS) {
-    const tier = Math_max(oldTier(data[K_daoTiers][id]), data[K_awakenedSingularities][K_includes](id) ? 4 : 0);
-    const historical = Math_max(tier, oldTier(data[K_everDaoTiers][id]), data[K_everAwakenedSingularities][K_includes](id) ? 4 : 0);
-    if (tier) daoTiers[id] = tier;
-    if (historical) everDaoTiers[id] = historical;
-  }
-  return {
-    ...data, [K_schemaVersion]: SCHEMA_VERSION, [K_daoTiers]: daoTiers, [K_everDaoTiers]: everDaoTiers,
-    [K_crossRealmRecords]: [], [K_swordGrimoire]: [], [K_equippedGrimoire]: [],
-    [K_tamedSwordSpirits]: [], [K_boundSwordSpirits]: {}, swordBreakerStance: false,
-    [K_swordTrials]: { puzzlesCleared: [], shallowBestStage: 0, examinersCleared: [], deepClearedCount: 0, exams: {}, [K_tombCleared]: 0, tombBoons: [], [K_thunderProof]: false, [K_nineThunderRelics]: [] },
-    [K_legacyV20Privileges]: {
-      natalSlot: data[K_realmIndex] >= 6 && (daoTiers[K_gear_soul] ?? 0) >= 3,
-      fullSeals: [...data[K_awakenedSingularities]],
-      sectInfusion: data[K_realmIndex] >= 7 && (daoTiers[K_sect_court] ?? 0) >= 3,
-    },
-  };
-}
-
 const initialSectRtsProgress = (): SectRtsProgress => ({
   [K_firstClearedVeins]: [], everVictories: 0, everClearedRoots: [], bestClearSec: {},
   [K_clearedRivalStages]: [], [K_clearedRivalSects]: [], clearedDrills: [], maxUpsetGap: 0,
@@ -264,7 +240,7 @@ function readSectRtsProgress(saved: Partial<SectRtsProgress> | undefined): SectR
 export function parseSave(raw: string, now = Date.now()): GameState | null {
   try {
     const data = JSON_parse(raw) as GameState | null;
-    if ((data?.[K_schemaVersion] !== 20 && data?.[K_schemaVersion] !== SCHEMA_VERSION) || !Number_isFinite(data[K_lastSavedAt])) return null;
+    if (data?.[K_schemaVersion] !== SCHEMA_VERSION || !Number_isFinite(data[K_lastSavedAt])) return null;
     if (!Number_isInteger(data[K_realmIndex]) || !REALMS[data[K_realmIndex]] ||
         ![data.qi, data[K_spirit], data[K_spiritStones], data[K_bestTowerWave]][K_every](Number_isFinite) ||
         !Array_isArray(data[K_unlockedMeridians]) || !Array_isArray(data[K_unlockedSystems]) ||
@@ -301,22 +277,25 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     if (data[K_clones] !== undefined && !objectRecord(data[K_clones])) return null;
     const storyJournal = data.storyJournal !== undefined ? readStoryJournal(data.storyJournal) : undefined;
     if (storyJournal === null) return null;
-    // An older record can omit its terrain. A reload must not reroll its first real award.
+    const carry = data.sect?.outerCarry;
+    const fraction = (n: number) => Number.isFinite(n) && n >= 0 && n < 1;
+    if (![data.caveStoneCarry, data.dispatchStoneCarry, data.cloneStoneCarry].every(fraction) ||
+        (carry !== undefined && (!objectRecord(carry) || !fraction(carry.crimson_ginseng) || !fraction(carry.scorpion_grass)))) return null;
+    // Only project persisted fields. An imported object must never replace a Store action.
+    const fields = Object_fromEntries(SAVE_FIELDS.filter(key => Object_hasOwn(data, key)).map(key => [key, data[key]]));
     const base = createInitialState(now, seededRandom(clock?.seed ?? 0));
     const loaded: GameState = {
-      ...base, ...data, ...transientState, [K_alchemy]: alchemy, [K_sectRts]: sectRts, [K_towerInk]: towerInk,
+      ...base, ...fields, ...transientState, [K_alchemy]: alchemy, [K_sectRts]: sectRts, [K_towerInk]: towerInk,
       ...(data.starGuardians !== undefined ? { starGuardians: readStarGuardians(data) } : {}),
       ...(storyJournal !== undefined ? { storyJournal } : {}),
-      // Old rolls did not keep dispatch memoir counters beside the assignments.
       [K_clones]: { ...base[K_clones], ...data[K_clones] }, [K_lastSavedAt]: Math_min(now, data[K_lastSavedAt]),
     };
     const trials = loaded.swordTrials;
     loaded.swordTrials = { ...trials, ...permanentSwordProgress(trials) };
     if (!Number.isSafeInteger(trials.lastDeepRun)) delete loaded.swordTrials.lastDeepRun;
-    if((data[K_relicLifetime]!==undefined&&(data[K_schemaVersion]!==21||!validLifetime23(loaded)))||!validRites23(loaded))return null;
+    if ((data[K_relicLifetime] !== undefined && !validLifetime23(loaded)) || !validRites23(loaded)) return null;
     if (loaded[K_lives] !== undefined && !checkLives(loaded)) return null;
     if (loaded.tiandao !== undefined) loaded.tiandao = readTiandao(loaded.tiandao, loaded);
-    if (data[K_schemaVersion] === 20) return migrateV20ToV21(loaded);
     if (!validSectPhase2(loaded) || !Array_isArray(loaded[K_activeSingularities]) || loaded[K_activeSingularities][K_length] > singularitySeats(loaded) ||
       !Array_isArray(loaded[K_crossRealmRecords]) || !Array_isArray(loaded[K_equippedGrimoire]) || loaded[K_equippedGrimoire][K_length] > 3 ||
       !Array_isArray(loaded[K_swordGrimoire]) || !loaded[K_swordGrimoire][K_every]((id) => Object_hasOwn(SWORD_GRIMOIRE, id)) ||
@@ -332,12 +311,17 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     const ev = loaded[K_daoEvidence];
     if (ev) {
       const nonNegInts = [
-        ev.caveTdStars, ev.caveTdChapters, ev.caveTdHeroicClears, ev.caveTdIronClears,
+        ev.caveTdPaidChapters, ev.marketPokerPaidWins, ev.caveTdStars, ev.caveTdChapters, ev.caveTdHeroicClears, ev.caveTdIronClears,
         ev.caveTdBestEndless, ev.caveTdBossesCleared,
         ev.marketPokerWins, ev.marketPokerMaxStake, ev.marketPokerDeckStamps,
         ev.marketPokerUniqueDecks, ev.marketPokerChallenges, ev.marketPokerBestEndless,
       ];
       if (nonNegInts.some((n) => n !== undefined && (!Number_isSafeInteger(n) || n < 0))) return null;
+      if (ev.caveTdPaidBosses !== undefined && (!Array_isArray(ev.caveTdPaidBosses) ||
+        new Set(ev.caveTdPaidBosses).size !== ev.caveTdPaidBosses.length ||
+        ev.caveTdPaidBosses.some(n => !inIntegerRange(n, 1, 5)))) return null;
+      if ((ev.caveTdPaidChapters ?? 0) > Math_min(5, ev.caveTdChapters ?? 0) ||
+          (ev.marketPokerPaidWins ?? 0) > (ev.marketPokerWins ?? 0)) return null;
       if (ev.caveTdClaimedChapters !== undefined && (!Array_isArray(ev.caveTdClaimedChapters) ||
         ev.caveTdClaimedChapters.some((n) => !Number_isSafeInteger(n) || n < 0))) return null;
       if (ev.caveTdClaimedMilestones !== undefined && (!Array_isArray(ev.caveTdClaimedMilestones) ||
@@ -359,7 +343,8 @@ export function createGrandInitialState(now = Date.now(), previousLife?: GameSta
     towerAuto: { ...initial.towerAuto, mode: 'farm' } };
 }
 
-const SAVE_FIELDS = Object_keys({ ...createInitialState(), ...grandLifeDefaults(), legacyMigrationFloorCap: 0,
+const SAVE_FIELDS = Object_keys({ ...createInitialState(), ...grandLifeDefaults(),
+  starGuardians: undefined, storyJournal: undefined,
   worldBoss: undefined, reincarnationArtifacts: undefined, daoMastery: undefined, dailyRoutine: undefined, starterGuardianPicked: undefined }) as (keyof GameState)[];
 
 export function serializeSave(state: GameState, now = Date.now()): string {
@@ -370,7 +355,7 @@ export function serializeSave(state: GameState, now = Date.now()): string {
     values[K_swordTrials] = life;
   }
   return JSON_stringify({
-    ...values, ...(state[K_relicLifetime]&&{[K_relicLifetime]:readLifetime(state)}), ...(state.starGuardians&&{starGuardians:state.starGuardians}), ...(state.storyJournal&&{storyJournal:state.storyJournal}), ...transientState, [K_schemaVersion]: SCHEMA_VERSION, [K_lastSavedAt]: now, logs: state.logs[K_slice](0, 25),
+    ...values, ...(state[K_relicLifetime]&&{[K_relicLifetime]:readLifetime(state)}), ...transientState, [K_schemaVersion]: SCHEMA_VERSION, [K_lastSavedAt]: now, logs: state.logs[K_slice](0, 25),
   });
 }
 
@@ -408,7 +393,7 @@ function validGrandFields(s: GameState) {
       s.demonTribulationBonus !== undefined && ![0,.12,.25].includes(s.demonTribulationBonus) ||
       s.daoClarityUntil !== undefined && !amount(s.daoClarityUntil) ||
       [trial?.demonRite, ascension?.demonRite].some(g => g !== undefined && (s.grandTowerScale !== 600 || ![.12,.25].includes(g))) ||
-      ![s.heartDemonFrontier,s.chainPushBest,s.demonSlayCount,s.legacyMigrationFloorCap].every(optionalNat)) return false;
+      ![s.heartDemonFrontier,s.chainPushBest,s.demonSlayCount].every(optionalNat)) return false;
   if (s.grandTowerScale === 600 && (!nat(s.bestTowerWave) || ![0,1,2].includes(s.realmSubStage) ||
       s.domainSegment === 1 && ![4,5].includes(s.realmIndex))) return false;
   const earned = s.demonTribulationBoxRealms;
@@ -465,9 +450,11 @@ function validPlayerLoop(s: GameState) {
   const unique = (a: unknown[]) => Array.isArray(a) && new Set(a).size === a.length;
   const keys = (obj: object, allowed: readonly string[]) => objectRecord(obj) && Object.keys(obj).every(k => allowed.includes(k));
   if (s.starterGuardianPicked !== undefined && typeof s.starterGuardianPicked !== 'boolean') return false;
+  const pair = s.starGuardians?.firstBond;
+  if (pair !== undefined && (!validFirstBond(pair) || !objectRecord(s.starGuardians!.owned))) return false;
   const m = s.daoMastery;
   if (m !== undefined) {
-    if (!keys(m, ['exp', 'naturalTier']) || !keys(m.exp, DAO_IDS) || !keys(m.naturalTier, DAO_IDS)) return false;
+    if (!keys(m, ['exp', 'naturalTier', 'study']) || m.study !== undefined && !validStudy(m.study) || !keys(m.exp, DAO_IDS) || !keys(m.naturalTier, DAO_IDS)) return false;
     for (const dao of DAO_IDS) {
       const exp = m.exp[dao] === undefined ? 0 : m.exp[dao];
       const tier = m.naturalTier[dao] === undefined ? 0 : m.naturalTier[dao];
