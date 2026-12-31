@@ -1,0 +1,1989 @@
+{
+  "schemaVersion": "v15.dot1.r16.u3-alignment.1",
+  "status": "design_and_synthetic_replay_only",
+  "sourceRefs": {
+    "U3_INVITES_HOMECOMING_DEFEAT_SPEC.md": {
+      "commit": "702bb20d14efe0a8a6c676bc67d6c3f6a6a88788",
+      "path": "docs/design/v15-ux-arch/U3_INVITES_HOMECOMING_DEFEAT_SPEC.md",
+      "blob": "9caac0385e67e10c2cdef1a4681d22d3df029161"
+    },
+    "U6_AB_REGRESSION_AND_BLIND_TEST.md": {
+      "commit": "702bb20d14efe0a8a6c676bc67d6c3f6a6a88788",
+      "path": "docs/design/v15-ux-arch/U6_AB_REGRESSION_AND_BLIND_TEST.md",
+      "blob": "cdeb9ae8a8ea2edd833cfec0885c5c8183409af8"
+    },
+    "u16-q-copy-map.json": {
+      "commit": "702bb20d14efe0a8a6c676bc67d6c3f6a6a88788",
+      "path": "docs/design/v15-ux-arch/u16-q-copy-map.json",
+      "blob": "3ae34b6a37c34bc512ef5ad68c216c62b97800e1"
+    },
+    "U16_Q1_Q8_COPY_DIAGNOSIS_HANDOFF.md": {
+      "commit": "702bb20d14efe0a8a6c676bc67d6c3f6a6a88788",
+      "path": "docs/design/v15-ux-arch/U16_Q1_Q8_COPY_DIAGNOSIS_HANDOFF.md",
+      "blob": "edd12097e8ba60eeb372bbf0c62297cf24b0d336"
+    },
+    "c4-48-exams-and-fixes.json": {
+      "commit": "b27da9d301a039604cabcf44ab885f6afb556ddf",
+      "path": "docs/design/v15-combat/c4-48-exams-and-fixes.json",
+      "blob": "2f3bb3bb31cedafe1f2e0d3ffb7ebdf249f1770d"
+    },
+    "r15-defeat-diagnosis-rules.json": {
+      "commit": "b27da9d301a039604cabcf44ab885f6afb556ddf",
+      "path": "docs/design/v15-combat/r15-defeat-diagnosis-rules.json",
+      "blob": "ed3716f09e6edba2ab2038dc67e9598a755e8960"
+    },
+    "R15_DEFEAT_DIAGNOSIS_RULES.md": {
+      "commit": "b27da9d301a039604cabcf44ab885f6afb556ddf",
+      "path": "docs/design/v15-combat/R15_DEFEAT_DIAGNOSIS_RULES.md",
+      "blob": "1cd6df19d3ccff86026ffb143dd980a2b14cb3e9"
+    }
+  },
+  "runtimeAdmission": {
+    "codex2SHA": "4a612569ba40081e0611ea85f02bc8b771068287",
+    "codex2SrcTree": "d6e74c1f896b2f646e0f45dc638e7f111b0d106f",
+    "admittedRichProfiles": [],
+    "owner": "Build-provided, immutable schema + producer whitelist; current M4 has no rich U3 producer. Do not accept profiles/release flags passed by replay, browser or imported save.",
+    "worldModes": [
+      "daily_raid",
+      "true_kill"
+    ],
+    "boundContext": [
+      "sourceSHA",
+      "srcTree",
+      "rulesVersion",
+      "saveEpoch",
+      "encounterMode",
+      "attemptID",
+      "seed",
+      "setupFingerprint",
+      "inputTapeHash"
+    ],
+    "syntheticProfiles": "tests only; never merge into release admission",
+    "rawRootIntegrity": {
+      "stage": "After validating R15, before allowing either R15 factual text or U3. If invalid: suppress text/action (auditId internal only).",
+      "M4NativeHp": "After semantic 27-field de-duplication, each settled native accepted hit/attack HP root must decode to this attempt and occur at most once. A later changed source/tick/value is a conflict, not a new receipt.",
+      "terminal": "Nonempty root must decode to current attempt with parentID=causeID=rootEventID; empty root requires both null, valid when there was no last native root. In M4, an empty terminal root contradicts an already observed native settled HP root and is suppressed.",
+      "testOnlyProfiles": "No trace-supplied capabilities. A build-pinned rich reader also verifies causal roots, entity and role, numeric scope and legal next action.",
+      "inconsistentRawDisposition": "suppress_text_and_action",
+      "hpRootPolicy": "one_distinct_settled_row_per_attempt_root",
+      "terminalRootPolicy": "empty_null_links_or_same_attempt_linked_root"
+    }
+  },
+  "floorBindings": [
+    {
+      "floor": 15,
+      "encounterId": "F015",
+      "diagnosisKey": "v15.F15.Q1.explain",
+      "questionId": "Q1",
+      "u3Id": "01",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "routeIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "nativeRouteIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "secondaryQuestionIds": [
+        "Q7"
+      ],
+      "sourceStageTitle": "三岔归群"
+    },
+    {
+      "floor": 30,
+      "encounterId": "F030",
+      "diagnosisKey": "v15.F30.Q2.explain",
+      "questionId": "Q2",
+      "u3Id": "02",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "routeIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "nativeRouteIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "secondaryQuestionIds": [
+        "Q3"
+      ],
+      "sourceStageTitle": "盾后双弩"
+    },
+    {
+      "floor": 45,
+      "encounterId": "F045",
+      "diagnosisKey": "v15.F45.Q3.explain",
+      "questionId": "Q3",
+      "u3Id": "03",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "routeIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "nativeRouteIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "secondaryQuestionIds": [
+        "Q4"
+      ],
+      "sourceStageTitle": "斜柱压盾"
+    },
+    {
+      "floor": 50,
+      "encounterId": "F050",
+      "diagnosisKey": "v15.F50.Q8.explain",
+      "questionId": "Q8",
+      "u3Id": "08",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "domainBoss",
+      "bossId": "python_king",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "routeIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "nativeRouteIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "sourceStageTitle": "玄鳞三吐"
+    },
+    {
+      "floor": 65,
+      "encounterId": "F065",
+      "diagnosisKey": "v15.F65.Q4.explain",
+      "questionId": "Q4",
+      "u3Id": "04",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "routeIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "nativeRouteIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "sourceStageTitle": "双迹分锋"
+    },
+    {
+      "floor": 80,
+      "encounterId": "F080",
+      "diagnosisKey": "v15.F80.Q7.explain",
+      "questionId": "Q7",
+      "u3Id": "07",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "routeIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "nativeRouteIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "secondaryQuestionIds": [
+        "Q1"
+      ],
+      "sourceStageTitle": "二灯喂巢"
+    },
+    {
+      "floor": 95,
+      "encounterId": "F095",
+      "diagnosisKey": "v15.F95.Q5.explain",
+      "questionId": "Q5",
+      "u3Id": "05",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "routeIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff",
+        "R_Q5_wall"
+      ],
+      "nativeRouteIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff"
+      ],
+      "secondaryQuestionIds": [
+        "Q3"
+      ],
+      "sourceStageTitle": "换面磨甲"
+    },
+    {
+      "floor": 100,
+      "encounterId": "F100",
+      "diagnosisKey": "v15.F100.Q4.explain",
+      "questionId": "Q4",
+      "u3Id": "04",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "domainBoss",
+      "bossId": "tiger_king",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "routeIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "nativeRouteIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "sourceStageTitle": "虎印双落"
+    },
+    {
+      "floor": 115,
+      "encounterId": "F115",
+      "diagnosisKey": "v15.F115.Q1.explain",
+      "questionId": "Q1",
+      "u3Id": "01",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "routeIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "nativeRouteIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "secondaryQuestionIds": [
+        "Q3"
+      ],
+      "sourceStageTitle": "炉桥纵列"
+    },
+    {
+      "floor": 130,
+      "encounterId": "F130",
+      "diagnosisKey": "v15.F130.Q8.explain",
+      "questionId": "Q8",
+      "u3Id": "08",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "routeIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "nativeRouteIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "secondaryQuestionIds": [
+        "Q4"
+      ],
+      "sourceStageTitle": "稀扇留门"
+    },
+    {
+      "floor": 145,
+      "encounterId": "F145",
+      "diagnosisKey": "v15.F145.Q6.explain",
+      "questionId": "Q6",
+      "u3Id": "06",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "routeIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "nativeRouteIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "sourceStageTitle": "骨灯两阀"
+    },
+    {
+      "floor": 150,
+      "encounterId": "F150",
+      "diagnosisKey": "v15.F150.Q7.explain",
+      "questionId": "Q7",
+      "u3Id": "07",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "domainBoss",
+      "bossId": "lantern_ape",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "routeIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "nativeRouteIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "secondaryQuestionIds": [
+        "Q1"
+      ],
+      "sourceStageTitle": "两魂争灯"
+    },
+    {
+      "floor": 165,
+      "encounterId": "F165",
+      "diagnosisKey": "v15.F165.Q2.explain",
+      "questionId": "Q2",
+      "u3Id": "02",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "routeIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "nativeRouteIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "secondaryQuestionIds": [
+        "Q7"
+      ],
+      "sourceStageTitle": "隔柱两点"
+    },
+    {
+      "floor": 180,
+      "encounterId": "F180",
+      "diagnosisKey": "v15.F180.Q4.explain",
+      "questionId": "Q4",
+      "u3Id": "04",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "routeIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "nativeRouteIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "secondaryQuestionIds": [
+        "Q3"
+      ],
+      "sourceStageTitle": "错身换位"
+    },
+    {
+      "floor": 195,
+      "encounterId": "F195",
+      "diagnosisKey": "v15.F195.Q1.explain",
+      "questionId": "Q1",
+      "u3Id": "01",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "guest",
+      "bossId": "calamity_lotus",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "routeIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "nativeRouteIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "secondaryQuestionIds": [
+        "Q7"
+      ],
+      "sourceStageTitle": "六子避雨"
+    },
+    {
+      "floor": 200,
+      "encounterId": "F200",
+      "diagnosisKey": "v15.F200.Q6.explain",
+      "questionId": "Q6",
+      "u3Id": "06",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "domainBoss",
+      "bossId": "bone_furnace",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "routeIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "nativeRouteIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "sourceStageTitle": "双炉风口"
+    },
+    {
+      "floor": 215,
+      "encounterId": "F215",
+      "diagnosisKey": "v15.F215.Q7.explain",
+      "questionId": "Q7",
+      "u3Id": "07",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "routeIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "nativeRouteIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "sourceStageTitle": "饲蛊双灯"
+    },
+    {
+      "floor": 230,
+      "encounterId": "F230",
+      "diagnosisKey": "v15.F230.Q5.explain",
+      "questionId": "Q5",
+      "u3Id": "05",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "routeIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff",
+        "R_Q5_wall"
+      ],
+      "nativeRouteIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff"
+      ],
+      "secondaryQuestionIds": [
+        "Q4"
+      ],
+      "sourceStageTitle": "留力过重锤"
+    },
+    {
+      "floor": 245,
+      "encounterId": "F245",
+      "diagnosisKey": "v15.F245.Q8.explain",
+      "questionId": "Q8",
+      "u3Id": "08",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "routeIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "nativeRouteIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "sourceStageTitle": "双层弧隙"
+    },
+    {
+      "floor": 250,
+      "encounterId": "F250",
+      "diagnosisKey": "v15.F250.Q3.explain",
+      "questionId": "Q3",
+      "u3Id": "03",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "domainBoss",
+      "bossId": "iron_general",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "routeIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "nativeRouteIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "secondaryQuestionIds": [
+        "Q4"
+      ],
+      "sourceStageTitle": "冲柱开甲"
+    },
+    {
+      "floor": 265,
+      "encounterId": "F265",
+      "diagnosisKey": "v15.F265.Q6.explain",
+      "questionId": "Q6",
+      "u3Id": "06",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "routeIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "nativeRouteIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "secondaryQuestionIds": [
+        "Q3"
+      ],
+      "sourceStageTitle": "冻坛双枢"
+    },
+    {
+      "floor": 280,
+      "encounterId": "F280",
+      "diagnosisKey": "v15.F280.Q3.explain",
+      "questionId": "Q3",
+      "u3Id": "03",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "routeIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "nativeRouteIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "secondaryQuestionIds": [
+        "Q6"
+      ],
+      "sourceStageTitle": "重门诱撞"
+    },
+    {
+      "floor": 295,
+      "encounterId": "F295",
+      "diagnosisKey": "v15.F295.Q1.explain",
+      "questionId": "Q1",
+      "u3Id": "01",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "routeIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "nativeRouteIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "sourceStageTitle": "回雪六影"
+    },
+    {
+      "floor": 300,
+      "encounterId": "F300",
+      "diagnosisKey": "v15.F300.Q2.explain",
+      "questionId": "Q2",
+      "u3Id": "02",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "domainBoss",
+      "bossId": "mirage_immortal",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "routeIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "nativeRouteIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "sourceStageTitle": "镜海分照"
+    },
+    {
+      "floor": 315,
+      "encounterId": "F315",
+      "diagnosisKey": "v15.F315.Q5.explain",
+      "questionId": "Q5",
+      "u3Id": "05",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "routeIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff",
+        "R_Q5_wall"
+      ],
+      "nativeRouteIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff"
+      ],
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "sourceStageTitle": "寒息两相"
+    },
+    {
+      "floor": 330,
+      "encounterId": "F330",
+      "diagnosisKey": "v15.F330.Q2.explain",
+      "questionId": "Q2",
+      "u3Id": "02",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "routeIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "nativeRouteIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "sourceStageTitle": "对岸续弩"
+    },
+    {
+      "floor": 345,
+      "encounterId": "F345",
+      "diagnosisKey": "v15.F345.Q4.explain",
+      "questionId": "Q4",
+      "u3Id": "04",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "routeIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "nativeRouteIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "secondaryQuestionIds": [
+        "Q1"
+      ],
+      "sourceStageTitle": "后排双点名"
+    },
+    {
+      "floor": 350,
+      "encounterId": "F350",
+      "diagnosisKey": "v15.F350.Q7.explain",
+      "questionId": "Q7",
+      "u3Id": "07",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "domainBoss",
+      "bossId": "nether_dragon",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "routeIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "nativeRouteIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "sourceStageTitle": "骨火系命"
+    },
+    {
+      "floor": 365,
+      "encounterId": "F365",
+      "diagnosisKey": "v15.F365.Q3.explain",
+      "questionId": "Q3",
+      "u3Id": "03",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "routeIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "nativeRouteIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "sourceStageTitle": "护镜侧隙"
+    },
+    {
+      "floor": 380,
+      "encounterId": "F380",
+      "diagnosisKey": "v15.F380.Q1.explain",
+      "questionId": "Q1",
+      "u3Id": "01",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "routeIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "nativeRouteIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "secondaryQuestionIds": [
+        "Q7"
+      ],
+      "sourceStageTitle": "三路碎玉"
+    },
+    {
+      "floor": 395,
+      "encounterId": "F395",
+      "diagnosisKey": "v15.F395.Q6.explain",
+      "questionId": "Q6",
+      "u3Id": "06",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "guest",
+      "bossId": "abyss_lord",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "routeIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "nativeRouteIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "sourceStageTitle": "双镜封束"
+    },
+    {
+      "floor": 400,
+      "encounterId": "F400",
+      "diagnosisKey": "v15.F400.Q8.explain",
+      "questionId": "Q8",
+      "u3Id": "08",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "domainBoss",
+      "bossId": "glaze_crow",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "routeIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "nativeRouteIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "secondaryQuestionIds": [
+        "Q2"
+      ],
+      "sourceStageTitle": "交叉羽扇"
+    },
+    {
+      "floor": 415,
+      "encounterId": "F415",
+      "diagnosisKey": "v15.F415.Q2.explain",
+      "questionId": "Q2",
+      "u3Id": "02",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "routeIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "nativeRouteIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "secondaryQuestionIds": [
+        "Q4"
+      ],
+      "sourceStageTitle": "剑冢左右营"
+    },
+    {
+      "floor": 430,
+      "encounterId": "F430",
+      "diagnosisKey": "v15.F430.Q7.explain",
+      "questionId": "Q7",
+      "u3Id": "07",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "routeIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "nativeRouteIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "secondaryQuestionIds": [
+        "Q1"
+      ],
+      "sourceStageTitle": "断葬灯"
+    },
+    {
+      "floor": 445,
+      "encounterId": "F445",
+      "diagnosisKey": "v15.F445.Q5.explain",
+      "questionId": "Q5",
+      "u3Id": "05",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "routeIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff",
+        "R_Q5_wall"
+      ],
+      "nativeRouteIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff"
+      ],
+      "secondaryQuestionIds": [
+        "Q3"
+      ],
+      "sourceStageTitle": "孤锋照背"
+    },
+    {
+      "floor": 450,
+      "encounterId": "F450",
+      "diagnosisKey": "v15.F450.Q4.explain",
+      "questionId": "Q4",
+      "u3Id": "04",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "domainBoss",
+      "bossId": "iron_rhino",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "routeIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "nativeRouteIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "secondaryQuestionIds": [
+        "Q3"
+      ],
+      "sourceStageTitle": "双冲换防"
+    },
+    {
+      "floor": 465,
+      "encounterId": "F465",
+      "diagnosisKey": "v15.F465.Q8.explain",
+      "questionId": "Q8",
+      "u3Id": "08",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "routeIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "nativeRouteIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "secondaryQuestionIds": [
+        "Q6"
+      ],
+      "sourceStageTitle": "迟到的第二扇"
+    },
+    {
+      "floor": 480,
+      "encounterId": "F480",
+      "diagnosisKey": "v15.F480.Q5.explain",
+      "questionId": "Q5",
+      "u3Id": "05",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "routeIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff",
+        "R_Q5_wall"
+      ],
+      "nativeRouteIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff"
+      ],
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "sourceStageTitle": "雷幕背隙"
+    },
+    {
+      "floor": 495,
+      "encounterId": "F495",
+      "diagnosisKey": "v15.F495.Q3.explain",
+      "questionId": "Q3",
+      "u3Id": "03",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "routeIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "nativeRouteIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "secondaryQuestionIds": [
+        "Q4"
+      ],
+      "sourceStageTitle": "错位破铠"
+    },
+    {
+      "floor": 500,
+      "encounterId": "F500",
+      "diagnosisKey": "v15.F500.Q6.explain",
+      "questionId": "Q6",
+      "u3Id": "06",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "domainBoss",
+      "bossId": "tribulation_corpse",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "routeIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "nativeRouteIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "sourceStageTitle": "地印承雷"
+    },
+    {
+      "floor": 515,
+      "encounterId": "F515",
+      "diagnosisKey": "v15.F515.Q1.explain",
+      "questionId": "Q1",
+      "u3Id": "01",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "routeIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "nativeRouteIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "sourceStageTitle": "双口合潮"
+    },
+    {
+      "floor": 530,
+      "encounterId": "F530",
+      "diagnosisKey": "v15.F530.Q6.explain",
+      "questionId": "Q6",
+      "u3Id": "06",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "routeIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "nativeRouteIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "secondaryQuestionIds": [
+        "Q7"
+      ],
+      "sourceStageTitle": "分岔钟枢"
+    },
+    {
+      "floor": 545,
+      "encounterId": "F545",
+      "diagnosisKey": "v15.F545.Q8.explain",
+      "questionId": "Q8",
+      "u3Id": "08",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "routeIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "nativeRouteIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "secondaryQuestionIds": [
+        "Q4"
+      ],
+      "sourceStageTitle": "环刃双尾"
+    },
+    {
+      "floor": 550,
+      "encounterId": "F550",
+      "diagnosisKey": "v15.F550.Q3.explain",
+      "questionId": "Q3",
+      "u3Id": "03",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "domainBoss",
+      "bossId": "immovable_king",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "routeIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "nativeRouteIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "secondaryQuestionIds": [
+        "Q6"
+      ],
+      "sourceStageTitle": "金钟换息"
+    },
+    {
+      "floor": 565,
+      "encounterId": "F565",
+      "diagnosisKey": "v15.F565.Q4.explain",
+      "questionId": "Q4",
+      "u3Id": "04",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "routeIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "nativeRouteIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "secondaryQuestionIds": [
+        "Q8"
+      ],
+      "sourceStageTitle": "天门影回"
+    },
+    {
+      "floor": 580,
+      "encounterId": "F580",
+      "diagnosisKey": "v15.F580.Q2.explain",
+      "questionId": "Q2",
+      "u3Id": "02",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "wall",
+      "bossId": null,
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "routeIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "nativeRouteIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "secondaryQuestionIds": [
+        "Q7"
+      ],
+      "sourceStageTitle": "双哨错读"
+    },
+    {
+      "floor": 595,
+      "encounterId": "F595",
+      "diagnosisKey": "v15.F595.Q7.explain",
+      "questionId": "Q7",
+      "u3Id": "07",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "guest",
+      "bossId": "star_devourer",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "routeIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "nativeRouteIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "secondaryQuestionIds": [
+        "Q1"
+      ],
+      "sourceStageTitle": "两星择食"
+    },
+    {
+      "floor": 600,
+      "encounterId": "F600",
+      "diagnosisKey": "v15.F600.Q5.explain",
+      "questionId": "Q5",
+      "u3Id": "05",
+      "independentU3Ids": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "role": "domainBoss",
+      "bossId": "ancient_emperor",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "routeIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff",
+        "R_Q5_wall"
+      ],
+      "nativeRouteIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff"
+      ],
+      "secondaryQuestionIds": [
+        "Q3"
+      ],
+      "sourceStageTitle": "残碑交相"
+    }
+  ],
+  "templates": [
+    {
+      "u3Id": "01",
+      "sourceLine": 57,
+      "scope": "floor_primary",
+      "sourceEvidence": "Q1 密群：大量不同近敌存活、近距同时封住退路，最后受创来自该团",
+      "copy": "这波有 {n} 只近妖贴身，先绕到同一侧，再一剑穿过去。",
+      "freeAction": "原生聚线、横斩/穿透；可试先聚后清，不要求凑双核。",
+      "placeholders": [
+        "n"
+      ],
+      "receiptKind": "clusterImpact",
+      "requiredFacts": "same-impact cohort survivors, concurrent pinch, linked last positive damage",
+      "parameterSource": "n=number of DISTINCT live near-cohort UIDs at the causal hit",
+      "refuseExample": "同敌多段、已死目标、不同批；三只未被击倒≠三只同时贴身。",
+      "sourceVariants": {
+        "base": "这波有 {n} 只近妖贴身，先绕到同一侧，再一剑穿过去。"
+      },
+      "dot2U16": {
+        "eventType": "exam.cluster.contact",
+        "defeatGate": "同批带标近妖仍活、真实接触／击杀不足且与受创或超时同源。",
+        "defeatCopy": "这波有 {n} 只近妖贴身，先绕到同一侧，再一剑穿过去。",
+        "notEnough": "只聚拢没命中、同一目标多段，不显示合中。"
+      },
+      "wordCompatibleNativeRoutes": [
+        "R_Q1_rank"
+      ]
+    },
+    {
+      "u3Id": "02",
+      "sourceLine": 58,
+      "scope": "floor_primary",
+      "sourceEvidence": "Q2 远程：两侧来线确曾分别命中，同伴未截尽",
+      "copy": "两侧弩线先后打中你，先贴近 {方位} 的弩手，别站在两线之间。",
+      "freeAction": "走位切角/先断一侧；备选拦截来弹。",
+      "placeholders": [
+        "方位"
+      ],
+      "receiptKind": "crossbowCrossfire",
+      "requiredFacts": "both distinct left/right attack sources actually hit protagonist, un-intercepted; lane to indicated source reachable",
+      "parameterSource": "方位=one live source direction from the same orientation snapshot",
+      "refuseExample": "只在另一侧看见箭或盾挡箭、未被击中；不从发射推断命中。",
+      "sourceVariants": {
+        "base": "两侧弩线先后打中你，先贴近 {方位} 的弩手，别站在两线之间。"
+      },
+      "dot2U16": {
+        "eventType": "exam.backline.cut",
+        "defeatGate": "同次两侧来线真实命中或远程读条未断；盾遮需实证。",
+        "defeatCopy": "两侧弩线先后打中你，先贴近 {方位} 的弩手。若实际盾遮，则改为正面打不到后列，试从侧翼切入。",
+        "notEnough": "打到盾、断错目标或仅改变仇恨，不记断诀。"
+      },
+      "wordCompatibleNativeRoutes": [
+        "R_Q2_flank"
+      ]
+    },
+    {
+      "u3Id": "03",
+      "sourceLine": 59,
+      "scope": "floor_primary",
+      "sourceEvidence": "Q3 重盾：盾未破且伤害段实际打到盾；破定窗与主攻错开",
+      "copy": "主招的 {n} 击都吃在盾上，留到 {盾裂标记} 后再出手。",
+      "freeAction": "原生重击破定或绕盾；可试更换斩岳，但不锁定人选。",
+      "placeholders": [
+        "n",
+        "盾裂标记"
+      ],
+      "receiptKind": "shieldMistime",
+      "requiredFacts": "all counted primary-strike impacts went to the same shield while not broken, burst misses a real fracture window",
+      "parameterSource": "n=distinct deduplicated action-hit records; 盾裂标记=localized label of supplied mark",
+      "refuseExample": "只知盾在，或实伤已到血；零开门不代表主招打过盾。",
+      "sourceVariants": {
+        "base": "主招的 {n} 击都吃在盾上，留到 {盾裂标记} 后再出手。"
+      },
+      "dot2U16": {
+        "eventType": "exam.shell.open",
+        "defeatGate": "实际命中盾／定且未归零，或空门与主招错拍。",
+        "defeatCopy": "主招的 {n} 击落在盾上，先击缝破盾，留出重招打空门。",
+        "notEnough": "擦中外壳、盾量为正或旧空门仍在，不记破盾。"
+      },
+      "wordCompatibleNativeRoutes": [
+        "R_Q3_pressure"
+      ]
+    },
+    {
+      "u3Id": "04",
+      "sourceLine": 60,
+      "scope": "floor_primary",
+      "sourceEvidence": "Q4 突袭：同一刺客实际移位、背向命中且血从 A 到 B；只有预警不成立",
+      "copy": "影刺在 {t} 秒绕到身后打掉 {h} 血，下次等影落再侧闪。",
+      "freeAction": "原生侧闪/提前转身迎击；零扣血的旧反例不得归类。",
+      "placeholders": [
+        "t",
+        "h"
+      ],
+      "receiptKind": "realBackstab",
+      "requiredFacts": "same assassin moved, locked rear target and dealt positive protagonist red-HP damage on matching cast/root/post-position",
+      "parameterSource": "t=impact tick / 120; h=HP before − after, not shield delta",
+      "refuseExample": "预警、残影、错对象、代承或只扣盾；55次警告不是55次背刺。",
+      "sourceVariants": {
+        "base": "影刺在 {t} 秒绕到身后打掉 {h} 血，下次等影落再侧闪。"
+      },
+      "dot2U16": {
+        "eventType": "exam.ambush.reversed",
+        "defeatGate": "真根落地、施术者和受击者匹配、盾或红血实减。",
+        "defeatCopy": "影刺在 {t} 秒落到 {受击者} 身后，打掉 {h} 血；先向锁线侧闪。若仅减盾必须说盾。",
+        "notEnough": "侧移避开仍可及格，不显示反制成功；受伤也不能靠落地动画推断。"
+      },
+      "wordCompatibleNativeRoutes": [
+        "R_Q4_walk"
+      ]
+    },
+    {
+      "u3Id": "05",
+      "sourceLine": 61,
+      "scope": "floor_primary",
+      "sourceEvidence": "Q5 孤王：同王持续消耗，确有脱离后恢复/补位的机会",
+      "copy": "你在 {时段} 连吃 {n} 下长招，把下一次闪避留给尾击。",
+      "freeAction": "错峰留闪/退到安全位续航；不把某角色或某兵形当唯一解。",
+      "placeholders": [
+        "时段",
+        "n"
+      ],
+      "receiptKind": "longCombo",
+      "requiredFacts": "matched lone boss and same tail sequence inflicted actual multiple protagonist hits; a legal recovery/dodge opportunity existed",
+      "parameterSource": "时段=first..last actual tick /120; n=distinct qualifying hits",
+      "refuseExample": "只有换相少命中或敌早死不能解释连吃长招；同相重击不算多相。",
+      "sourceVariants": {
+        "base": "你在 {时段} 连吃 {n} 下长招，把下一次闪避留给尾击。"
+      },
+      "dot2U16": {
+        "eventType": "exam.phase.contact",
+        "defeatGate": "两相都出现而同相重复/另一相无正伤；只有实际尾击致伤才用原U3长招。",
+        "defeatCopy": "正招 {n} 次落在同一相，下一相露纹亮起时再打一拍。若真实长招致伤：{时段} 连吃 {n} 下长招，把下一闪留给尾击。",
+        "notEnough": "重复第一相、未命中或零伤不显示第二相标记；不以等待时长解题。"
+      },
+      "wordCompatibleNativeRoutes": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff"
+      ]
+    },
+    {
+      "u3Id": "06",
+      "sourceLine": 62,
+      "scope": "floor_primary",
+      "sourceEvidence": "Q6 读条：同部位确实读完，打断在窗外或作用错对象",
+      "copy": "你停了本体，{部件名} 的读条却走完了；这次对准它再断。",
+      "freeAction": "选中可拆部位/站入原生断法窗；成功与否按真实断条。",
+      "placeholders": [
+        "部件名"
+      ],
+      "receiptKind": "wrongInterrupt",
+      "requiredFacts": "same cast family: actual native action stopped the boss body but not the named component, whose read really finished",
+      "parameterSource": "部件名=registered label from matched active part UID, never inferred from side",
+      "refuseExample": "仅点到柱或只取消护柱者；单部件未拆也不能自动说停了本体。",
+      "sourceVariants": {
+        "base": "你停了本体，{部件名} 的读条却走完了；这次对准它再断。"
+      },
+      "dot2U16": {
+        "eventType": "exam.part.denied",
+        "defeatGate": "本次 cast 的部件仍活/实际读条生效导致失败；单触不算拆。",
+        "defeatCopy": "{部件名} 的法还没断；这次先拆它，别先打本体。",
+        "notEnough": "摸到柱只记接触；一柱破了不称全局断法，满条件方可另示全断。"
+      },
+      "wordCompatibleNativeRoutes": [
+        "R_Q6_part"
+      ]
+    },
+    {
+      "u3Id": "07",
+      "sourceLine": 63,
+      "scope": "floor_primary",
+      "sourceEvidence": "Q7 召回：恢复已实际抬高目标血量或新增存活子体，来源能定位",
+      "copy": "{灯/巢名} 刚替首领回了 {h} 血，先拆它，再转回来。",
+      "freeAction": "有回量证据用此句；若仅有召唤改成“{巢名} 又添了 {n} 只小妖，先断巢再回身。”拆源/打断，不能把召唤等同回血。",
+      "placeholders": [
+        "灯/巢名",
+        "h"
+      ],
+      "receiptKind": "supplyApplied",
+      "requiredFacts": "same phase and live originating lamp; at the real supply settlement HP increased OR distinct child UIDs actually spawned",
+      "parameterSource": "h=target HP after − before; n=unique born/live child UIDs; source name from bound UID",
+      "refuseExample": "窗口148关闭不是300供给兑现；出生≠回血，事后灭灯≠阻止。",
+      "sourceVariants": {
+        "base": "{灯/巢名} 刚替首领回了 {h} 血，先拆它，再转回来。",
+        "spawn": "{巢名} 又添了 {n} 只小妖，先断巢再回身。"
+      },
+      "dot2U16": {
+        "eventType": "exam.lantern.cut",
+        "defeatGate": "续命实际增加气血或新增子体实际出生，且来源可定位。",
+        "defeatCopy": "{灯/巢名} 又替首领回了 {h} 血，先断此源。仅出生改为又添 {n} 只小妖。",
+        "notEnough": "杀别的幼体、先发生续命再灭灯，不画止诀。"
+      },
+      "wordCompatibleNativeRoutes": [
+        "R_Q7_killcaster"
+      ]
+    },
+    {
+      "u3Id": "08",
+      "sourceLine": 64,
+      "scope": "floor_primary",
+      "sourceEvidence": "Q8 弹幕反射：同一来线由敌发，至少一发实际命中且有可化时窗",
+      "copy": "{方向} 的首弹中了你，留化解接白尖，其余横着穿过去。",
+      "freeAction": "可化才说化解，否则只给走位；另一低门槛解为贴侧避线。",
+      "placeholders": [
+        "方向"
+      ],
+      "receiptKind": "firstProjectile",
+      "requiredFacts": "actual first native projectile of this volley caused protagonist positive HP damage from stated lane and had a legal intercept window",
+      "parameterSource": "方向=bound launch lane in same view; stop if not interceptible",
+      "refuseExample": "不可返线、原根不匹配、已截在途/未达核不可称首弹伤人。",
+      "sourceVariants": {
+        "base": "{方向} 的首弹中了你，留化解接白尖，其余横着穿过去。"
+      },
+      "dot2U16": {
+        "eventType": "exam.return.contact",
+        "defeatGate": "真可拦弹已发且确伤本方/返核已明确落空；在途未终不算落空。",
+        "defeatCopy": "{方位} 的来弹中了你，横着穿过缺口再出手。仅合法可化时才说化解；截弹后返核落空另说接住来珠，但没碰到核。",
+        "notEnough": "光束、地火、空屏、只截未到核均不记返核；飞行中只显空心待验标记。"
+      },
+      "wordCompatibleNativeRoutes": [
+        "R_Q8_mirror"
+      ]
+    },
+    {
+      "u3Id": "09",
+      "sourceLine": 65,
+      "scope": "cross_floor_conditional",
+      "sourceEvidence": "石不足：同一原物下一档真实逐级报价失败，且缺石为实际原因",
+      "copy": "下一次淬锋还差 {n} 灵石，先看这关，不动破境留款。",
+      "freeAction": "只开实价；没有可信净流不报“再等 X 分钟”。",
+      "placeholders": [
+        "n"
+      ],
+      "receiptKind": "stoneShortfall",
+      "requiredFacts": "same unique owned and worn original, next enhance step valid, authoritative economic quote denied only for stones; price exceeds spendable after reserve",
+      "parameterSource": "n=required stones − legally spendable stones after reserve",
+      "refuseExample": "DPS报价无效、境界不足、买得起、留款未核、过时报价。",
+      "sourceVariants": {
+        "base": "下一次淬锋还差 {n} 灵石，先看这关，不动破境留款。"
+      },
+      "dot2CrossId": "actual_stones_shortfall"
+    },
+    {
+      "u3Id": "10",
+      "sourceLine": 66,
+      "scope": "cross_floor_conditional",
+      "sourceEvidence": "器魄不足：有真正可升星的实物、合法星上限，单缺器魄",
+      "copy": "这把兵升星还差 {n} 器魄，先看已通层能产多少。",
+      "freeAction": "查实源而非兑别的币；若实际缺境界/缺石，不显示此句。",
+      "placeholders": [
+        "n"
+      ],
+      "receiptKind": "essenceShortfall",
+      "requiredFacts": "same eligible original, next star legal and below cap, all non-essence conditions pass, sole lack is actual spirit essence",
+      "parameterSource": "n=required weapon essence − legally spendable weapon essence",
+      "refuseExample": "缺石/境/达到星帽不可说单缺魄；不自动兑换。",
+      "sourceVariants": {
+        "base": "这把兵升星还差 {n} 器魄，先看已通层能产多少。"
+      },
+      "dot2CrossId": "actual_essence_shortfall"
+    },
+    {
+      "u3Id": "11",
+      "sourceLine": 67,
+      "scope": "cross_floor_conditional",
+      "sourceEvidence": "道压不足：本次确有跨域压制且尚不可蓄势，能查清所缺条件",
+      "copy": "{关名} 高你一境，眼下还不能借势；先把 {已可开的穴} 走通。",
+      "freeAction": "备选原生同敌试演；无可开穴改“先看本境还缺什么”；不承诺一定能越阶。",
+      "placeholders": [
+        "关名",
+        "已可开的穴"
+      ],
+      "receiptKind": "observedPressure",
+      "requiredFacts": "actual pressure on current fight exactly one realm over; authoritative recovery/boost eligibility explicitly unavailable",
+      "parameterSource": "关名=matched stage; 已可开的穴=actual currently legal acupoint; absent use source alternative",
+      "refuseExample": "只见DOMAIN/CROSS_ONE、两境以上、报价无效、穴位未验。",
+      "sourceVariants": {
+        "base": "{关名} 高你一境，眼下还不能借势；先把 {已可开的穴} 走通。",
+        "noOpenAcupoint": "{关名} 高你一境，眼下还不能借势；先看本境还缺什么。"
+      },
+      "dot2CrossId": "observed_dao_pressure",
+      "variantAttribution": "noOpenAcupoint: replaces only the final advice using the fallback in U3."
+    },
+    {
+      "u3Id": "12",
+      "sourceLine": 68,
+      "scope": "cross_floor_conditional",
+      "sourceEvidence": "借势无翻盘：同敌同阵同输入的实付影子对照两端均败",
+      "copy": "这一身借势后多撑了 {秒} 秒，仍没过关；先别花这笔，换个起手试。",
+      "freeAction": "若实测反而缩短/没有变化，按实改成“仍败且更早/同刻退场”；缺匹配证据不讲因果。",
+      "placeholders": [
+        "秒"
+      ],
+      "receiptKind": "pairedRush",
+      "requiredFacts": "two separately sealed matching replays both lose; same enemy+seed+loadout+input tape+rules/epoch, only authorized shadow rush toggled, shadow cost receipts known; no actual spending via this view",
+      "parameterSource": "秒=(rush end tick − no-rush end tick) /120, signed; if equal/negative use separate variant",
+      "refuseExample": "换装备/随机/输入；只见预测或仅一臂失败；不把上涨写成翻盘。",
+      "sourceVariants": {
+        "base": "这一身借势后多撑了 {秒} 秒，仍没过关；先别花这笔，换个起手试。",
+        "earlier": "这一身借势后仍败且更早退场；先别花这笔，换个起手试。",
+        "same": "这一身借势后仍败且同刻退场；先别花这笔，换个起手试。"
+      },
+      "dot2CrossId": "matched_both_lost_rush",
+      "variantAttribution": "earlier/same: signed renderings implementing the alternative explicitly required by U3; not additional U3 classes."
+    }
+  ],
+  "r15Precedence": {
+    "block": [
+      "NONE_INVALID",
+      "NONE_WORLD",
+      "NONE_NOT_LOSS",
+      "NONE_UNSUPPORTED_FLOOR",
+      "EVIDENCE_CONFLICT"
+    ],
+    "primaryRefinable": [
+      "PART_REMAINED",
+      "MISS_Q1",
+      "MISS_Q2",
+      "MISS_Q3",
+      "MISS_Q4",
+      "MISS_Q5",
+      "MISS_Q6",
+      "MISS_Q7",
+      "MISS_Q8"
+    ],
+    "retainExisting": [
+      "EXAM_PASSED",
+      "TICKET_WINDOW",
+      "RECORDED_HIT"
+    ],
+    "crossRefinable": [
+      "QUOTE_UNAVAILABLE",
+      "QUOTE_NO_MAIN",
+      "QUOTE_BARRIER",
+      "QUOTE_CONTEXT",
+      "LOSS_ONLY"
+    ],
+    "crossPriority": [
+      "12",
+      "11",
+      "09",
+      "10"
+    ],
+    "tieRule": "At most one verified paired comparison (12); actual pressure (11) next; a 09/10 quote must concern exactly the selected original and action. Duplicate conflicting receipts suppress refinement; do not choose a more dramatic one.",
+    "fallback": "Keep existing R15 id, text, evidence and action unless new independent evidence passes the strictly specified higher evidentiary bar. Never manufacture a specialized U3 cause.",
+    "richerOutputPriority": [
+      "Keep every blocked R15 result; never use richer facts on a world/nonloss/invalid/conflicting/unsupported base.",
+      "A same-question, actually terminal-causal, current rich receipt may refine a valid base. EXAM_PASSED requires a separately evidenced later cycle and another root than the earlier successful answer; never say the passed question was failed.",
+      "A fully matched, independently measured rush pair (12) may supersede a noncausal R15 fact or weaker opportunity/quote as player text; keep the exact winning R15 id for audit. It reports the paired outcome, not a conjectured cause.",
+      "Only on a quote/generic R15 base, actual pressure then a single explicitly selected next-step original (09/10) may refine; a mismatch falls back to R15. Source scopes never depend on display order."
+    ]
+  },
+  "interaction": {
+    "worldBoss": "World-specific progress/result only. World modes never enter these 48 rows.",
+    "zeroEffects": [
+      "wallet",
+      "inventory",
+      "medicine",
+      "firstClear",
+      "drops",
+      "experience",
+      "save",
+      "officialRetry",
+      "automaticPractice",
+      "eventCreation"
+    ],
+    "practice": "A tap rechecks exact same opponent, seed, legal zero-gu native route and offered weapon. No eligible route or unknown signature -> replay/review; do not open a paid retry. A practice result stays in its own attempt."
+  },
+  "u6BlindGate": {
+    "status": "protocol_not_executed",
+    "arms": [
+      "V",
+      "E",
+      "C",
+      "I"
+    ],
+    "requiredIntegrated": "Wave 3 UI wired; two screenshots alone cannot prove understanding",
+    "cases": [
+      "14-defeat",
+      "15-practice",
+      "16-exit"
+    ],
+    "viewports": [
+      [
+        390,
+        844
+      ],
+      [
+        1280,
+        800
+      ]
+    ],
+    "motions": [
+      "normal",
+      "reduced"
+    ],
+    "participantCell": "L: genuine repeatable terminal loss, prefer F165; if matched arm wins do not fabricate loss",
+    "question": "这次为什么输，下一步试什么？",
+    "evidence": [
+      "native frozen before/after and input tape",
+      "real interaction, screenshot, keyboard/touch focus",
+      "consented verbatim first response and second independent coding"
+    ],
+    "eligibleMinPerMetric": 6,
+    "passFraction": 0.8,
+    "exclude": [
+      "no actual loss from loss denominator",
+      "no event -> NA",
+      "prompted/help counted separately, never autonomous"
+    ],
+    "plannedFirstCohort": 24,
+    "sessionMinutes": 30,
+    "offscreenMinutes": 15,
+    "report": "numerator, valid denominator, NA, help, Wilson 95%; no participants, no release results in this round"
+  },
+  "knownGaps": [
+    "M4 general encounter/HP/ticket does not materialize authored exam director, spatial proof, named component, price/pressure or matched rush receipts. R15 real F150 timeout with one verified hit is not lamp evidence.",
+    "Dot2 U16 is a read-only design map based on Wave1, not merged UI nor U3 producer; only attach a role-specific source variant after its own facts.",
+    "48/48 exact routes + 12/12 template families is static/synthetic coverage, not 576 proven causes, a win rate, or study results."
+  ]
+}

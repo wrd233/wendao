@@ -1,0 +1,2794 @@
+{
+  "source": {
+    "designSHA": "b27da9d301a039604cabcf44ab885f6afb556ddf",
+    "codex2SHA": "4a612569ba40081e0611ea85f02bc8b771068287",
+    "srcTree": "d6e74c1f896b2f646e0f45dc638e7f111b0d106f",
+    "inputSHA256": {
+      "c1-guardians-105-nodes.json": "d344bc0a592994033b39b17ce451fca3b1edae9e744de455bc97f1c456fb8105",
+      "c3-interactive-windows.json": "4c2ebefb6413bc9b2013863d387bffb9a327cfdcdd9048b8548bcfbf90260398",
+      "c4-48-exams-and-fixes.json": "b40f87311b38d7f9f23d598809b51646fb8dbc56a479c1101db7d97a0e9febaa"
+    },
+    "productionModulesRead": 206
+  },
+  "methodology": {
+    "hz": 120,
+    "seeds": [
+      17,
+      42,
+      73
+    ],
+    "schemeIConstantClaims": [
+      {
+        "eventID": "h/p",
+        "axis": "p",
+        "value": 0.3
+      },
+      {
+        "eventID": "h/w",
+        "axis": "w",
+        "value": 0.8
+      },
+      {
+        "eventID": "h/u",
+        "axis": "equipment",
+        "value": 2.6
+      },
+      {
+        "eventID": "h/c",
+        "axis": "c",
+        "value": 1.1,
+        "active": true
+      },
+      {
+        "eventID": "h/e",
+        "axis": "e",
+        "value": 1.5
+      },
+      {
+        "eventID": "h/penalty",
+        "axis": "world",
+        "value": -0.1
+      }
+    ],
+    "priceUnit": "H=1 comparison, not absolute character DPS",
+    "arms": [
+      "ownedR0-G0",
+      "ownedR4-G0",
+      "ownedR4-G20"
+    ],
+    "practiceRuns": 45,
+    "designGridInterpretation": "deterministic near-edge eligible contact counts, not a distribution, pass rate, DPS or win probability; for F65/F600 test independent impact timestamp, not manual red-circle input",
+    "independentBranch": "M4 implements pricing, legacy guardian progression and trial; individual V15 G0/G20 and exam producers not wired"
+  },
+  "anchors": [
+    {
+      "floor": 15,
+      "questionId": "Q1",
+      "guardianId": "wu_yong",
+      "realmFixture": {
+        "playerRealm": 1,
+        "domain": 1,
+        "slot": 15,
+        "sameDomainSegment": 0,
+        "towerPeakWave": 14,
+        "form": "star",
+        "stance": "A",
+        "otherGuardianCount": 0,
+        "noExtraDaoOrSeal": true,
+        "g20Equippable": false,
+        "candidateG20Reading": "counterfactual-range-only; current neutral fixture resolves to G0"
+      },
+      "price": {
+        "domain": 1,
+        "L": 2.5,
+        "HNormalized": 1,
+        "spread0": 1.5508719001778555,
+        "spread20": 1.5508719001778555,
+        "survival0": 1.290569415042095,
+        "survival20": 1.290569415042095,
+        "addedPermanentMultiplier": 0,
+        "deltaPureDps": 0,
+        "deltaPureSurvival": 0,
+        "hpBudgetSeconds": 22,
+        "deadlineTicks": 5400
+      },
+      "frontier": {
+        "native0": {
+          "price": {
+            "domain": 1,
+            "mainLevel": 0,
+            "fullCreditLevel": 0,
+            "excessLevel": 0,
+            "baseDps": 16.324,
+            "targetDps": 13.507018223494654,
+            "targetEhp": 198.19262941505812,
+            "spread": 0.8274331183223874,
+            "spreadLimit": 2.5
+          },
+          "reasons": [
+            "NO_MAIN",
+            "EVEN"
+          ]
+        },
+        "rank4Gu0": {
+          "price": {
+            "domain": 1,
+            "mainLevel": 0,
+            "fullCreditLevel": 0,
+            "excessLevel": 0,
+            "baseDps": 16.324,
+            "targetDps": 13.61977732995935,
+            "targetEhp": 198.19262941505812,
+            "spread": 0.8343406842660713,
+            "spreadLimit": 2.5
+          },
+          "reasons": [
+            "NO_MAIN",
+            "EVEN"
+          ]
+        },
+        "rank4Gu20": {
+          "price": {
+            "domain": 1,
+            "mainLevel": 0,
+            "fullCreditLevel": 0,
+            "excessLevel": 0,
+            "baseDps": 16.324,
+            "targetDps": 13.61977732995935,
+            "targetEhp": 198.19262941505812,
+            "spread": 0.8343406842660713,
+            "spreadLimit": 2.5
+          },
+          "reasons": [
+            "NO_MAIN",
+            "EVEN"
+          ]
+        },
+        "sameRankRealQuoteGainDps": 0,
+        "sameRankRealQuoteGainEhp": 0
+      },
+      "geometry": {
+        "designAdmissionOnly": true,
+        "examWindowAbsolute": [
+          216,
+          336
+        ],
+        "sampleNativeContactTicks": [
+          215,
+          216,
+          287,
+          288,
+          335,
+          336
+        ],
+        "contactPointFixture": null,
+        "primitive": "WY_GATHER",
+        "family": "gather",
+        "fixedSemanticFixture": {},
+        "semanticControls": {},
+        "range0WU": 3.2,
+        "range20WU": 3.5,
+        "deltaWU": 0.3,
+        "unitGridWU": 0.05,
+        "fullDiskFootprintUpperRatio": 1.19628906,
+        "rank20OuterConstraint": "外环单体最大位移1.0而非1.2。",
+        "effectUnit": "max pull WU",
+        "conditionGrid": [
+          1,
+          2
+        ],
+        "conditionName": "mobile targets",
+        "trials": 180,
+        "paired": {
+          "both": 20,
+          "g0Only": 0,
+          "g20Only": 24,
+          "neither": 136
+        },
+        "byRadius": [
+          {
+            "distanceWU": 3,
+            "g0Accepted": 4,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 3.05,
+            "g0Accepted": 4,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 3.1,
+            "g0Accepted": 4,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 3.15,
+            "g0Accepted": 4,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 3.2,
+            "g0Accepted": 4,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 3.25,
+            "g0Accepted": 0,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 3.3,
+            "g0Accepted": 0,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 3.35,
+            "g0Accepted": 0,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 3.4,
+            "g0Accepted": 0,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 3.45,
+            "g0Accepted": 0,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 3.5,
+            "g0Accepted": 0,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 3.55,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          },
+          {
+            "distanceWU": 3.6,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          },
+          {
+            "distanceWU": 3.65,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          },
+          {
+            "distanceWU": 3.7,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          }
+        ],
+        "refusalsG20": {
+          "NO_MATCHING_CONTACT": 60,
+          "MISSING_SECOND_MOBILE": 60,
+          "RANGE": 16
+        },
+        "local": [
+          {
+            "label": "inside",
+            "distanceWU": 3.1999,
+            "tick": 335,
+            "condition": 2,
+            "g0": {
+              "accepted": true,
+              "effect": 1.2,
+              "code": "PAID"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 1.2,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "base edge",
+            "distanceWU": 3.2,
+            "tick": 335,
+            "condition": 2,
+            "g0": {
+              "accepted": true,
+              "effect": 1.2,
+              "code": "PAID"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 1.2,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "outer start",
+            "distanceWU": 3.2001,
+            "tick": 335,
+            "condition": 2,
+            "g0": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 1,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "upgrade edge",
+            "distanceWU": 3.5,
+            "tick": 335,
+            "condition": 2,
+            "g0": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 1,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "beyond",
+            "distanceWU": 3.5001,
+            "tick": 335,
+            "condition": 2,
+            "g0": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            },
+            "g20": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            }
+          }
+        ],
+        "rawKeyIndependentNativeRoutes": [
+          "R_Q1_rank",
+          "R_Q1_band",
+          "R_Q1_fuse"
+        ]
+      },
+      "trial": {
+        "label": "real M4 legacy mechanics; controlled low-investment, no new C1–C4 hookup",
+        "arms": [
+          {
+            "arm": "naked",
+            "ownedRank": 0,
+            "ownedGu": 0,
+            "effectiveRank": 0,
+            "effectiveGu": 0,
+            "actualCaps": {
+              "rank": 1,
+              "gu": 0
+            },
+            "g20Equippable": false,
+            "rawExistingGuScale": 1,
+            "memberAttack": 1.737407,
+            "memberMaxHp": 176,
+            "playerAttack": 2.17067341,
+            "quoteTargetDps": 13.507018223494654,
+            "quoteTargetEhp": 198.19262941505812,
+            "runs": [
+              {
+                "seed": 17,
+                "won": false,
+                "ticks": 5059,
+                "hp": 0,
+                "enemyHp": 1469.9047,
+                "reason": "slain",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 4,
+                "observationCount": 204,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 42,
+                "won": false,
+                "ticks": 5059,
+                "hp": 0,
+                "enemyHp": 1469.9047,
+                "reason": "slain",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 4,
+                "observationCount": 204,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 73,
+                "won": false,
+                "ticks": 5059,
+                "hp": 0,
+                "enemyHp": 1469.9047,
+                "reason": "slain",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 4,
+                "observationCount": 204,
+                "inputTapeHash": "w7k42t"
+              }
+            ]
+          },
+          {
+            "arm": "sameRankG0",
+            "ownedRank": 4,
+            "ownedGu": 0,
+            "effectiveRank": 1,
+            "effectiveGu": 0,
+            "actualCaps": {
+              "rank": 1,
+              "gu": 0
+            },
+            "g20Equippable": false,
+            "rawExistingGuScale": 1,
+            "memberAttack": 1.84736969,
+            "memberMaxHp": 179,
+            "playerAttack": 2.02461235,
+            "quoteTargetDps": 13.61977732995935,
+            "quoteTargetEhp": 198.19262941505812,
+            "runs": [
+              {
+                "seed": 17,
+                "won": false,
+                "ticks": 5059,
+                "hp": 0,
+                "enemyHp": 1466.0751,
+                "reason": "slain",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 4,
+                "observationCount": 204,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 42,
+                "won": false,
+                "ticks": 5059,
+                "hp": 0,
+                "enemyHp": 1466.0751,
+                "reason": "slain",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 4,
+                "observationCount": 204,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 73,
+                "won": false,
+                "ticks": 5059,
+                "hp": 0,
+                "enemyHp": 1466.0751,
+                "reason": "slain",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 4,
+                "observationCount": 204,
+                "inputTapeHash": "w7k42t"
+              }
+            ]
+          },
+          {
+            "arm": "ownedG20",
+            "ownedRank": 4,
+            "ownedGu": 20,
+            "effectiveRank": 1,
+            "effectiveGu": 0,
+            "actualCaps": {
+              "rank": 1,
+              "gu": 0
+            },
+            "g20Equippable": false,
+            "rawExistingGuScale": 1,
+            "memberAttack": 1.84736969,
+            "memberMaxHp": 179,
+            "playerAttack": 2.02461235,
+            "quoteTargetDps": 13.61977732995935,
+            "quoteTargetEhp": 198.19262941505812,
+            "runs": [
+              {
+                "seed": 17,
+                "won": false,
+                "ticks": 5059,
+                "hp": 0,
+                "enemyHp": 1466.0751,
+                "reason": "slain",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 4,
+                "observationCount": 204,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 42,
+                "won": false,
+                "ticks": 5059,
+                "hp": 0,
+                "enemyHp": 1466.0751,
+                "reason": "slain",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 4,
+                "observationCount": 204,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 73,
+                "won": false,
+                "ticks": 5059,
+                "hp": 0,
+                "enemyHp": 1466.0751,
+                "reason": "slain",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 4,
+                "observationCount": 204,
+                "inputTapeHash": "w7k42t"
+              }
+            ]
+          }
+        ],
+        "distinctEndpointTuplesPerArm": [
+          1,
+          1,
+          1
+        ],
+        "g20WonOnly": 0,
+        "g0WonOnly": 0
+      }
+    },
+    {
+      "floor": 65,
+      "questionId": "Q4",
+      "guardianId": "chu_du",
+      "realmFixture": {
+        "playerRealm": 2,
+        "domain": 2,
+        "slot": 15,
+        "sameDomainSegment": 0,
+        "towerPeakWave": 64,
+        "form": "blade",
+        "stance": "A",
+        "otherGuardianCount": 0,
+        "noExtraDaoOrSeal": true,
+        "g20Equippable": false,
+        "candidateG20Reading": "counterfactual-range-only; current neutral fixture resolves to G0"
+      },
+      "price": {
+        "domain": 2,
+        "L": 2.5,
+        "HNormalized": 1,
+        "spread0": 1.5508719001778555,
+        "spread20": 1.5508719001778555,
+        "survival0": 1.290569415042095,
+        "survival20": 1.290569415042095,
+        "addedPermanentMultiplier": 0,
+        "deltaPureDps": 0,
+        "deltaPureSurvival": 0,
+        "hpBudgetSeconds": 12.32,
+        "deadlineTicks": 5400
+      },
+      "frontier": {
+        "native0": {
+          "price": {
+            "domain": 2,
+            "mainLevel": 0,
+            "fullCreditLevel": 0,
+            "excessLevel": 0,
+            "baseDps": 121.17849333333335,
+            "targetDps": 104.09517301118132,
+            "targetEhp": 233.93228389974072,
+            "spread": 0.8590234962308051,
+            "spreadLimit": 2.5
+          },
+          "reasons": [
+            "NO_MAIN",
+            "EVEN"
+          ]
+        },
+        "rank4Gu0": {
+          "price": {
+            "domain": 2,
+            "mainLevel": 0,
+            "fullCreditLevel": 0,
+            "excessLevel": 0,
+            "baseDps": 121.17849333333335,
+            "targetDps": 105.70134655734128,
+            "targetEhp": 233.93228389974072,
+            "spread": 0.8722781052127946,
+            "spreadLimit": 2.5
+          },
+          "reasons": [
+            "NO_MAIN",
+            "EVEN"
+          ]
+        },
+        "rank4Gu20": {
+          "price": {
+            "domain": 2,
+            "mainLevel": 0,
+            "fullCreditLevel": 0,
+            "excessLevel": 0,
+            "baseDps": 121.17849333333335,
+            "targetDps": 105.70134655734128,
+            "targetEhp": 233.93228389974072,
+            "spread": 0.8722781052127946,
+            "spreadLimit": 2.5
+          },
+          "reasons": [
+            "NO_MAIN",
+            "EVEN"
+          ]
+        },
+        "sameRankRealQuoteGainDps": 0,
+        "sameRankRealQuoteGainEhp": 0
+      },
+      "geometry": {
+        "designAdmissionOnly": true,
+        "examWindowAbsolute": [
+          240,
+          336
+        ],
+        "sampleNativeContactTicks": [
+          335,
+          336,
+          337
+        ],
+        "contactPointFixture": 336,
+        "primitive": "CD_ANCHOR",
+        "family": "anchor",
+        "fixedSemanticFixture": {
+          "actualRecipientUID": "chu_du",
+          "targetHP": 60,
+          "hpDebitAfterOtherShields": 70,
+          "syntheticSource": "independent-native-self-hit-only; NOT the first hero-locked Q4 lunge",
+          "onExamRoot": false
+        },
+        "semanticControls": {
+          "canonicalFirstTargetUID": "player",
+          "uncoveredFirstLungeG0": "NOT_LETHAL_SELF_HIT",
+          "uncoveredFirstLungeG20": "NOT_LETHAL_SELF_HIT",
+          "canonicalFirstLungePaidByChu": 0,
+          "noExamClearFromExtraSelfHit": true,
+          "wrongActorRefused": true,
+          "nonlethal59At60Refused": true,
+          "lethal60At60Admitted": true
+        },
+        "range0WU": 2.2,
+        "range20WU": 2.6,
+        "deltaWU": 0.4,
+        "unitGridWU": 0.05,
+        "fullDiskFootprintUpperRatio": 1.39669421,
+        "rank20OuterConstraint": "外圈需空手站住24刻。",
+        "effectUnit": "self hold ticks",
+        "conditionGrid": [
+          17,
+          18,
+          23,
+          24
+        ],
+        "conditionName": "self stationary ticks",
+        "trials": 204,
+        "paired": {
+          "both": 15,
+          "g0Only": 0,
+          "g20Only": 8,
+          "neither": 181
+        },
+        "byRadius": [
+          {
+            "distanceWU": 2,
+            "g0Accepted": 3,
+            "g20Accepted": 3
+          },
+          {
+            "distanceWU": 2.05,
+            "g0Accepted": 3,
+            "g20Accepted": 3
+          },
+          {
+            "distanceWU": 2.1,
+            "g0Accepted": 3,
+            "g20Accepted": 3
+          },
+          {
+            "distanceWU": 2.15,
+            "g0Accepted": 3,
+            "g20Accepted": 3
+          },
+          {
+            "distanceWU": 2.2,
+            "g0Accepted": 3,
+            "g20Accepted": 3
+          },
+          {
+            "distanceWU": 2.25,
+            "g0Accepted": 0,
+            "g20Accepted": 1
+          },
+          {
+            "distanceWU": 2.3,
+            "g0Accepted": 0,
+            "g20Accepted": 1
+          },
+          {
+            "distanceWU": 2.35,
+            "g0Accepted": 0,
+            "g20Accepted": 1
+          },
+          {
+            "distanceWU": 2.4,
+            "g0Accepted": 0,
+            "g20Accepted": 1
+          },
+          {
+            "distanceWU": 2.45,
+            "g0Accepted": 0,
+            "g20Accepted": 1
+          },
+          {
+            "distanceWU": 2.5,
+            "g0Accepted": 0,
+            "g20Accepted": 1
+          },
+          {
+            "distanceWU": 2.55,
+            "g0Accepted": 0,
+            "g20Accepted": 1
+          },
+          {
+            "distanceWU": 2.6,
+            "g0Accepted": 0,
+            "g20Accepted": 1
+          },
+          {
+            "distanceWU": 2.65,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          },
+          {
+            "distanceWU": 2.7,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          },
+          {
+            "distanceWU": 2.75,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          },
+          {
+            "distanceWU": 2.8,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          }
+        ],
+        "refusalsG20": {
+          "NO_MATCHING_CONTACT": 136,
+          "NOT_PLANTED_ON_LETHAL_SELF_HIT": 41,
+          "RANGE": 4
+        },
+        "local": [
+          {
+            "label": "inside",
+            "distanceWU": 2.1999,
+            "tick": 336,
+            "condition": 24,
+            "g0": {
+              "accepted": true,
+              "effect": 120,
+              "code": "PAID"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 120,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "base edge",
+            "distanceWU": 2.2,
+            "tick": 336,
+            "condition": 24,
+            "g0": {
+              "accepted": true,
+              "effect": 120,
+              "code": "PAID"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 120,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "outer start",
+            "distanceWU": 2.2001,
+            "tick": 336,
+            "condition": 24,
+            "g0": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 120,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "upgrade edge",
+            "distanceWU": 2.6,
+            "tick": 336,
+            "condition": 24,
+            "g0": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 120,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "beyond",
+            "distanceWU": 2.6001,
+            "tick": 336,
+            "condition": 24,
+            "g0": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            },
+            "g20": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            }
+          }
+        ],
+        "rawKeyIndependentNativeRoutes": [
+          "R_Q4_walk",
+          "R_Q4_guard",
+          "R_Q4_body"
+        ]
+      },
+      "trial": {
+        "label": "real M4 legacy mechanics; controlled low-investment, no new C1–C4 hookup",
+        "arms": [
+          {
+            "arm": "naked",
+            "ownedRank": 0,
+            "ownedGu": 0,
+            "effectiveRank": 0,
+            "effectiveGu": 0,
+            "actualCaps": {
+              "rank": 2,
+              "gu": 0
+            },
+            "g20Equippable": false,
+            "rawExistingGuScale": 1,
+            "memberAttack": 11.79596403,
+            "memberMaxHp": 307,
+            "playerAttack": 18.8313602,
+            "quoteTargetDps": 104.09517301118132,
+            "quoteTargetEhp": 233.93228389974072,
+            "runs": [
+              {
+                "seed": 17,
+                "won": false,
+                "ticks": 5400,
+                "hp": 81.61,
+                "enemyHp": 28190.9109,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 2,
+                "casts": 5,
+                "observationCount": 125,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 42,
+                "won": false,
+                "ticks": 5400,
+                "hp": 81.61,
+                "enemyHp": 28190.9109,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 2,
+                "casts": 5,
+                "observationCount": 125,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 73,
+                "won": false,
+                "ticks": 5400,
+                "hp": 81.61,
+                "enemyHp": 28190.9109,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 2,
+                "casts": 5,
+                "observationCount": 125,
+                "inputTapeHash": "w7k42t"
+              }
+            ]
+          },
+          {
+            "arm": "sameRankG0",
+            "ownedRank": 4,
+            "ownedGu": 0,
+            "effectiveRank": 2,
+            "effectiveGu": 0,
+            "actualCaps": {
+              "rank": 2,
+              "gu": 0
+            },
+            "g20Equippable": false,
+            "rawExistingGuScale": 1,
+            "memberAttack": 14.32815091,
+            "memberMaxHp": 321,
+            "playerAttack": 17.32863949,
+            "quoteTargetDps": 105.70134655734128,
+            "quoteTargetEhp": 233.93228389974072,
+            "runs": [
+              {
+                "seed": 17,
+                "won": false,
+                "ticks": 5400,
+                "hp": 81.61,
+                "enemyHp": 28137.946,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 2,
+                "casts": 5,
+                "observationCount": 125,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 42,
+                "won": false,
+                "ticks": 5400,
+                "hp": 81.61,
+                "enemyHp": 28137.946,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 2,
+                "casts": 5,
+                "observationCount": 125,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 73,
+                "won": false,
+                "ticks": 5400,
+                "hp": 81.61,
+                "enemyHp": 28137.946,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 2,
+                "casts": 5,
+                "observationCount": 125,
+                "inputTapeHash": "w7k42t"
+              }
+            ]
+          },
+          {
+            "arm": "ownedG20",
+            "ownedRank": 4,
+            "ownedGu": 20,
+            "effectiveRank": 2,
+            "effectiveGu": 0,
+            "actualCaps": {
+              "rank": 2,
+              "gu": 0
+            },
+            "g20Equippable": false,
+            "rawExistingGuScale": 1,
+            "memberAttack": 14.32815091,
+            "memberMaxHp": 321,
+            "playerAttack": 17.32863949,
+            "quoteTargetDps": 105.70134655734128,
+            "quoteTargetEhp": 233.93228389974072,
+            "runs": [
+              {
+                "seed": 17,
+                "won": false,
+                "ticks": 5400,
+                "hp": 81.61,
+                "enemyHp": 28137.946,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 2,
+                "casts": 5,
+                "observationCount": 125,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 42,
+                "won": false,
+                "ticks": 5400,
+                "hp": 81.61,
+                "enemyHp": 28137.946,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 2,
+                "casts": 5,
+                "observationCount": 125,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 73,
+                "won": false,
+                "ticks": 5400,
+                "hp": 81.61,
+                "enemyHp": 28137.946,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 2,
+                "casts": 5,
+                "observationCount": 125,
+                "inputTapeHash": "w7k42t"
+              }
+            ]
+          }
+        ],
+        "distinctEndpointTuplesPerArm": [
+          1,
+          1,
+          1
+        ],
+        "g20WonOnly": 0,
+        "g0WonOnly": 0
+      }
+    },
+    {
+      "floor": 165,
+      "questionId": "Q2",
+      "guardianId": "zi_shan",
+      "realmFixture": {
+        "playerRealm": 4,
+        "domain": 4,
+        "slot": 15,
+        "sameDomainSegment": 0,
+        "towerPeakWave": 164,
+        "form": "thunder",
+        "stance": "A",
+        "otherGuardianCount": 0,
+        "noExtraDaoOrSeal": true,
+        "g20Equippable": true,
+        "candidateG20Reading": "unsealed when owned; fixed-price candidate range arm"
+      },
+      "price": {
+        "domain": 4,
+        "L": 3.9814814814814814,
+        "HNormalized": 1,
+        "spread0": 2.1569051304259466,
+        "spread20": 2.1569051304259466,
+        "survival0": 1.4976824997815539,
+        "survival20": 1.4976824997815539,
+        "addedPermanentMultiplier": 0,
+        "deltaPureDps": 0,
+        "deltaPureSurvival": 0,
+        "hpBudgetSeconds": 12.558987959152569,
+        "deadlineTicks": 5400
+      },
+      "frontier": {
+        "native0": {
+          "price": {
+            "domain": 4,
+            "mainLevel": 0,
+            "fullCreditLevel": 0,
+            "excessLevel": 0,
+            "baseDps": 6085.006050112606,
+            "targetDps": 5170.087691230129,
+            "targetEhp": 317.5594816825052,
+            "spread": 0.8496438045668754,
+            "spreadLimit": 3.9814814814814814
+          },
+          "reasons": [
+            "NO_MAIN",
+            "EVEN"
+          ]
+        },
+        "rank4Gu0": {
+          "price": {
+            "domain": 4,
+            "mainLevel": 0,
+            "fullCreditLevel": 0,
+            "excessLevel": 0,
+            "baseDps": 6085.006050112606,
+            "targetDps": 5395.648668966335,
+            "targetEhp": 317.5594816825052,
+            "spread": 0.8867121288838301,
+            "spreadLimit": 3.9814814814814814
+          },
+          "reasons": [
+            "NO_MAIN",
+            "EVEN"
+          ]
+        },
+        "rank4Gu20": {
+          "price": {
+            "domain": 4,
+            "mainLevel": 0,
+            "fullCreditLevel": 0,
+            "excessLevel": 0,
+            "baseDps": 6085.006050112606,
+            "targetDps": 5696.952781606629,
+            "targetEhp": 317.5594816825052,
+            "spread": 0.9362279568318924,
+            "spreadLimit": 3.9814814814814814
+          },
+          "reasons": [
+            "NO_MAIN",
+            "EVEN"
+          ]
+        },
+        "sameRankRealQuoteGainDps": 0.05584205553880439,
+        "sameRankRealQuoteGainEhp": 0
+      },
+      "geometry": {
+        "designAdmissionOnly": true,
+        "examWindowAbsolute": [
+          224,
+          320
+        ],
+        "sampleNativeContactTicks": [
+          223,
+          224,
+          271,
+          272,
+          319,
+          320
+        ],
+        "contactPointFixture": null,
+        "primitive": "ZS_INTERRUPT",
+        "family": "interrupt",
+        "fixedSemanticFixture": {},
+        "semanticControls": {
+          "acceptedAtWU": 5.3,
+          "manualWitnessMaxLineWU": 5.2,
+          "canCreditManualWitness": false
+        },
+        "range0WU": 5,
+        "range20WU": 5.4,
+        "deltaWU": 0.4,
+        "unitGridWU": 0.05,
+        "fullDiskFootprintUpperRatio": 1.1664,
+        "rank20OuterConstraint": "外环需已站定12刻，不可隔障。",
+        "effectUnit": "one native cast canceled",
+        "conditionGrid": [
+          11,
+          12
+        ],
+        "conditionName": "stationary ticks with native pending cast",
+        "trials": 204,
+        "paired": {
+          "both": 20,
+          "g0Only": 0,
+          "g20Only": 16,
+          "neither": 168
+        },
+        "byRadius": [
+          {
+            "distanceWU": 4.8,
+            "g0Accepted": 4,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 4.85,
+            "g0Accepted": 4,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 4.9,
+            "g0Accepted": 4,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 4.95,
+            "g0Accepted": 4,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 5,
+            "g0Accepted": 4,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 5.05,
+            "g0Accepted": 0,
+            "g20Accepted": 2
+          },
+          {
+            "distanceWU": 5.1,
+            "g0Accepted": 0,
+            "g20Accepted": 2
+          },
+          {
+            "distanceWU": 5.15,
+            "g0Accepted": 0,
+            "g20Accepted": 2
+          },
+          {
+            "distanceWU": 5.2,
+            "g0Accepted": 0,
+            "g20Accepted": 2
+          },
+          {
+            "distanceWU": 5.25,
+            "g0Accepted": 0,
+            "g20Accepted": 2
+          },
+          {
+            "distanceWU": 5.3,
+            "g0Accepted": 0,
+            "g20Accepted": 2
+          },
+          {
+            "distanceWU": 5.35,
+            "g0Accepted": 0,
+            "g20Accepted": 2
+          },
+          {
+            "distanceWU": 5.4,
+            "g0Accepted": 0,
+            "g20Accepted": 2
+          },
+          {
+            "distanceWU": 5.45,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          },
+          {
+            "distanceWU": 5.5,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          },
+          {
+            "distanceWU": 5.55,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          },
+          {
+            "distanceWU": 5.6,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          }
+        ],
+        "refusalsG20": {
+          "NO_MATCHING_CONTACT": 68,
+          "CAST_TOO_EARLY_OR_MOVING": 92,
+          "RANGE": 8
+        },
+        "local": [
+          {
+            "label": "inside",
+            "distanceWU": 4.9999,
+            "tick": 319,
+            "condition": 12,
+            "g0": {
+              "accepted": true,
+              "effect": 1,
+              "code": "PAID"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 1,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "base edge",
+            "distanceWU": 5,
+            "tick": 319,
+            "condition": 12,
+            "g0": {
+              "accepted": true,
+              "effect": 1,
+              "code": "PAID"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 1,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "outer start",
+            "distanceWU": 5.0001,
+            "tick": 319,
+            "condition": 12,
+            "g0": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 1,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "upgrade edge",
+            "distanceWU": 5.4,
+            "tick": 319,
+            "condition": 12,
+            "g0": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 1,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "beyond",
+            "distanceWU": 5.4001,
+            "tick": 319,
+            "condition": 12,
+            "g0": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            },
+            "g20": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            }
+          }
+        ],
+        "rawKeyIndependentNativeRoutes": [
+          "R_Q2_flank",
+          "R_Q2_cover",
+          "R_Q2_windup"
+        ]
+      },
+      "trial": {
+        "label": "real M4 legacy mechanics; controlled low-investment, no new C1–C4 hookup",
+        "arms": [
+          {
+            "arm": "naked",
+            "ownedRank": 0,
+            "ownedGu": 0,
+            "effectiveRank": 0,
+            "effectiveGu": 0,
+            "actualCaps": {
+              "rank": 5,
+              "gu": 20
+            },
+            "g20Equippable": false,
+            "rawExistingGuScale": 1,
+            "memberAttack": 412.72490456,
+            "memberMaxHp": 271,
+            "playerAttack": 749.04701372,
+            "quoteTargetDps": 5170.087691230129,
+            "quoteTargetEhp": 317.5594816825052,
+            "runs": [
+              {
+                "seed": 17,
+                "won": false,
+                "ticks": 5400,
+                "hp": 223.8298,
+                "enemyHp": 4723596.3453,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 5,
+                "observationCount": 119,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 42,
+                "won": false,
+                "ticks": 5400,
+                "hp": 223.8298,
+                "enemyHp": 4723596.3453,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 5,
+                "observationCount": 119,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 73,
+                "won": false,
+                "ticks": 5400,
+                "hp": 223.8298,
+                "enemyHp": 4723596.3453,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 5,
+                "observationCount": 119,
+                "inputTapeHash": "w7k42t"
+              }
+            ]
+          },
+          {
+            "arm": "sameRankG0",
+            "ownedRank": 4,
+            "ownedGu": 0,
+            "effectiveRank": 4,
+            "effectiveGu": 0,
+            "actualCaps": {
+              "rank": 5,
+              "gu": 20
+            },
+            "g20Equippable": false,
+            "rawExistingGuScale": 1,
+            "memberAttack": 620.18360039,
+            "memberMaxHp": 301,
+            "playerAttack": 646.87360535,
+            "quoteTargetDps": 5395.648668966335,
+            "quoteTargetEhp": 317.5594816825052,
+            "runs": [
+              {
+                "seed": 17,
+                "won": false,
+                "ticks": 5400,
+                "hp": 223.8298,
+                "enemyHp": 4716186.3368,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 5,
+                "observationCount": 119,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 42,
+                "won": false,
+                "ticks": 5400,
+                "hp": 223.8298,
+                "enemyHp": 4716186.3368,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 5,
+                "observationCount": 119,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 73,
+                "won": false,
+                "ticks": 5400,
+                "hp": 223.8298,
+                "enemyHp": 4716186.3368,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 5,
+                "observationCount": 119,
+                "inputTapeHash": "w7k42t"
+              }
+            ]
+          },
+          {
+            "arm": "ownedG20",
+            "ownedRank": 4,
+            "ownedGu": 20,
+            "effectiveRank": 4,
+            "effectiveGu": 20,
+            "actualCaps": {
+              "rank": 5,
+              "gu": 20
+            },
+            "g20Equippable": true,
+            "rawExistingGuScale": 1.44,
+            "memberAttack": 668.42630309,
+            "memberMaxHp": 301,
+            "playerAttack": 484.16143344,
+            "quoteTargetDps": 5696.952781606629,
+            "quoteTargetEhp": 317.5594816825052,
+            "runs": [
+              {
+                "seed": 17,
+                "won": false,
+                "ticks": 5400,
+                "hp": 195.4987,
+                "enemyHp": 4714183.3574,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 5,
+                "observationCount": 121,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 42,
+                "won": false,
+                "ticks": 5400,
+                "hp": 195.4987,
+                "enemyHp": 4714183.3574,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 5,
+                "observationCount": 121,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 73,
+                "won": false,
+                "ticks": 5400,
+                "hp": 195.4987,
+                "enemyHp": 4714183.3574,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 1,
+                "casts": 5,
+                "observationCount": 121,
+                "inputTapeHash": "w7k42t"
+              }
+            ]
+          }
+        ],
+        "distinctEndpointTuplesPerArm": [
+          1,
+          1,
+          1
+        ],
+        "g20WonOnly": 0,
+        "g0WonOnly": 0
+      }
+    },
+    {
+      "floor": 300,
+      "questionId": "Q2",
+      "guardianId": "long_gong",
+      "realmFixture": {
+        "playerRealm": 5,
+        "domain": 6,
+        "slot": 50,
+        "sameDomainSegment": 0,
+        "towerPeakWave": 299,
+        "form": "sword",
+        "stance": "B",
+        "otherGuardianCount": 0,
+        "noExtraDaoOrSeal": true,
+        "g20Equippable": true,
+        "candidateG20Reading": "unsealed when owned; fixed-price candidate range arm"
+      },
+      "price": {
+        "domain": 6,
+        "L": 4.5,
+        "HNormalized": 1,
+        "spread0": 2.3649465496991304,
+        "spread20": 2.3649465496991304,
+        "survival0": 1.5606601717798212,
+        "survival20": 1.5606601717798212,
+        "addedPermanentMultiplier": 0,
+        "deltaPureDps": 0,
+        "deltaPureSurvival": 0,
+        "hpBudgetSeconds": 34,
+        "deadlineTicks": 7200
+      },
+      "frontier": {
+        "native0": {
+          "price": {
+            "domain": 6,
+            "mainLevel": 0,
+            "fullCreditLevel": 0,
+            "excessLevel": 0,
+            "baseDps": 271608.8757363803,
+            "targetDps": 212054.6535916917,
+            "targetEhp": 359.7378412101751,
+            "spread": 0.7807353607895676,
+            "spreadLimit": 4.5
+          },
+          "reasons": [
+            "NO_MAIN",
+            "BARRIER",
+            "EVEN"
+          ]
+        },
+        "rank4Gu0": {
+          "price": {
+            "domain": 6,
+            "mainLevel": 0,
+            "fullCreditLevel": 0,
+            "excessLevel": 0,
+            "baseDps": 271608.8757363803,
+            "targetDps": 223896.9650781883,
+            "targetEhp": 359.7378412101751,
+            "spread": 0.8243359664560429,
+            "spreadLimit": 4.5
+          },
+          "reasons": [
+            "NO_MAIN",
+            "BARRIER",
+            "EVEN"
+          ]
+        },
+        "rank4Gu20": {
+          "price": {
+            "domain": 6,
+            "mainLevel": 0,
+            "fullCreditLevel": 0,
+            "excessLevel": 0,
+            "baseDps": 271608.8757363803,
+            "targetDps": 233439.57003817032,
+            "targetEhp": 359.7378412101751,
+            "spread": 0.8594695935663879,
+            "spreadLimit": 4.5
+          },
+          "reasons": [
+            "NO_MAIN",
+            "BARRIER",
+            "EVEN"
+          ]
+        },
+        "sameRankRealQuoteGainDps": 0.04262051947264922,
+        "sameRankRealQuoteGainEhp": 0
+      },
+      "geometry": {
+        "designAdmissionOnly": true,
+        "examWindowAbsolute": [
+          248,
+          344
+        ],
+        "sampleNativeContactTicks": [
+          247,
+          248,
+          295,
+          296,
+          343,
+          344
+        ],
+        "contactPointFixture": null,
+        "primitive": "LG_INTERCEPT",
+        "family": "intercept",
+        "fixedSemanticFixture": {},
+        "semanticControls": {},
+        "range0WU": 2.4,
+        "range20WU": 2.7,
+        "deltaWU": 0.3,
+        "unitGridWU": 0.05,
+        "fullDiskFootprintUpperRatio": 1.265625,
+        "rank20OuterConstraint": "扩出的外环要求本人停步36刻而非30刻。",
+        "effectUnit": "self plant ticks (cost)",
+        "conditionGrid": [
+          0,
+          1
+        ],
+        "conditionName": "blockable crossing, 0/1",
+        "trials": 180,
+        "paired": {
+          "both": 20,
+          "g0Only": 0,
+          "g20Only": 24,
+          "neither": 136
+        },
+        "byRadius": [
+          {
+            "distanceWU": 2.2,
+            "g0Accepted": 4,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 2.25,
+            "g0Accepted": 4,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 2.3,
+            "g0Accepted": 4,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 2.35,
+            "g0Accepted": 4,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 2.4,
+            "g0Accepted": 4,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 2.45,
+            "g0Accepted": 0,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 2.5,
+            "g0Accepted": 0,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 2.55,
+            "g0Accepted": 0,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 2.6,
+            "g0Accepted": 0,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 2.65,
+            "g0Accepted": 0,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 2.7,
+            "g0Accepted": 0,
+            "g20Accepted": 4
+          },
+          {
+            "distanceWU": 2.75,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          },
+          {
+            "distanceWU": 2.8,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          },
+          {
+            "distanceWU": 2.85,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          },
+          {
+            "distanceWU": 2.9,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          }
+        ],
+        "refusalsG20": {
+          "NO_MATCHING_CONTACT": 60,
+          "UNBLOCKABLE": 60,
+          "RANGE": 16
+        },
+        "local": [
+          {
+            "label": "inside",
+            "distanceWU": 2.3999,
+            "tick": 343,
+            "condition": 1,
+            "g0": {
+              "accepted": true,
+              "effect": 30,
+              "code": "PAID"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 30,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "base edge",
+            "distanceWU": 2.4,
+            "tick": 343,
+            "condition": 1,
+            "g0": {
+              "accepted": true,
+              "effect": 30,
+              "code": "PAID"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 30,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "outer start",
+            "distanceWU": 2.4001,
+            "tick": 343,
+            "condition": 1,
+            "g0": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 36,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "upgrade edge",
+            "distanceWU": 2.7,
+            "tick": 343,
+            "condition": 1,
+            "g0": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 36,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "beyond",
+            "distanceWU": 2.7001,
+            "tick": 343,
+            "condition": 1,
+            "g0": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            },
+            "g20": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            }
+          }
+        ],
+        "rawKeyIndependentNativeRoutes": [
+          "R_Q2_flank",
+          "R_Q2_cover",
+          "R_Q2_windup"
+        ]
+      },
+      "trial": {
+        "label": "real M4 legacy mechanics; controlled low-investment, no new C1–C4 hookup",
+        "arms": [
+          {
+            "arm": "naked",
+            "ownedRank": 0,
+            "ownedGu": 0,
+            "effectiveRank": 0,
+            "effectiveGu": 0,
+            "actualCaps": {
+              "rank": 6,
+              "gu": 30
+            },
+            "g20Equippable": false,
+            "rawExistingGuScale": 1,
+            "memberAttack": 54535.19570469,
+            "memberMaxHp": 488,
+            "playerAttack": 130591.94373727,
+            "quoteTargetDps": 212054.6535916917,
+            "quoteTargetEhp": 359.7378412101751,
+            "runs": [
+              {
+                "seed": 17,
+                "won": false,
+                "ticks": 7200,
+                "hp": 257.1013,
+                "enemyHp": 8404737330.0525,
+                "reason": "timeout",
+                "dodges": 2,
+                "interrupts": 2,
+                "casts": 6,
+                "observationCount": 171,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 42,
+                "won": false,
+                "ticks": 7200,
+                "hp": 257.1013,
+                "enemyHp": 8404737330.0525,
+                "reason": "timeout",
+                "dodges": 2,
+                "interrupts": 2,
+                "casts": 6,
+                "observationCount": 171,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 73,
+                "won": false,
+                "ticks": 7200,
+                "hp": 257.1013,
+                "enemyHp": 8404737330.0525,
+                "reason": "timeout",
+                "dodges": 2,
+                "interrupts": 2,
+                "casts": 6,
+                "observationCount": 171,
+                "inputTapeHash": "w7k42t"
+              }
+            ]
+          },
+          {
+            "arm": "sameRankG0",
+            "ownedRank": 4,
+            "ownedGu": 0,
+            "effectiveRank": 4,
+            "effectiveGu": 0,
+            "actualCaps": {
+              "rank": 6,
+              "gu": 30
+            },
+            "g20Equippable": false,
+            "rawExistingGuScale": 1,
+            "memberAttack": 85440.52121927,
+            "memberMaxHp": 542,
+            "playerAttack": 117585.6030344,
+            "quoteTargetDps": 223896.9650781883,
+            "quoteTargetEhp": 359.7378412101751,
+            "runs": [
+              {
+                "seed": 17,
+                "won": false,
+                "ticks": 7200,
+                "hp": 257.1013,
+                "enemyHp": 8404421821.0006,
+                "reason": "timeout",
+                "dodges": 2,
+                "interrupts": 2,
+                "casts": 6,
+                "observationCount": 171,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 42,
+                "won": false,
+                "ticks": 7200,
+                "hp": 257.1013,
+                "enemyHp": 8404421821.0006,
+                "reason": "timeout",
+                "dodges": 2,
+                "interrupts": 2,
+                "casts": 6,
+                "observationCount": 171,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 73,
+                "won": false,
+                "ticks": 7200,
+                "hp": 257.1013,
+                "enemyHp": 8404421821.0006,
+                "reason": "timeout",
+                "dodges": 2,
+                "interrupts": 2,
+                "casts": 6,
+                "observationCount": 171,
+                "inputTapeHash": "w7k42t"
+              }
+            ]
+          },
+          {
+            "arm": "ownedG20",
+            "ownedRank": 4,
+            "ownedGu": 20,
+            "effectiveRank": 4,
+            "effectiveGu": 20,
+            "actualCaps": {
+              "rank": 6,
+              "gu": 30
+            },
+            "g20Equippable": true,
+            "rawExistingGuScale": 1.44,
+            "memberAttack": 111322.37324618,
+            "memberMaxHp": 542,
+            "playerAttack": 106392.30694717,
+            "quoteTargetDps": 233439.57003817032,
+            "quoteTargetEhp": 359.7378412101751,
+            "runs": [
+              {
+                "seed": 17,
+                "won": false,
+                "ticks": 7200,
+                "hp": 257.1013,
+                "enemyHp": 8404167532.7346,
+                "reason": "timeout",
+                "dodges": 2,
+                "interrupts": 2,
+                "casts": 6,
+                "observationCount": 171,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 42,
+                "won": false,
+                "ticks": 7200,
+                "hp": 257.1013,
+                "enemyHp": 8404167532.7346,
+                "reason": "timeout",
+                "dodges": 2,
+                "interrupts": 2,
+                "casts": 6,
+                "observationCount": 171,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 73,
+                "won": false,
+                "ticks": 7200,
+                "hp": 257.1013,
+                "enemyHp": 8404167532.7346,
+                "reason": "timeout",
+                "dodges": 2,
+                "interrupts": 2,
+                "casts": 6,
+                "observationCount": 171,
+                "inputTapeHash": "w7k42t"
+              }
+            ]
+          }
+        ],
+        "distinctEndpointTuplesPerArm": [
+          1,
+          1,
+          1
+        ],
+        "g20WonOnly": 0,
+        "g0WonOnly": 0
+      }
+    },
+    {
+      "floor": 600,
+      "questionId": "Q5",
+      "guardianId": "lu_weiyin",
+      "realmFixture": {
+        "playerRealm": 10,
+        "domain": 12,
+        "slot": 50,
+        "sameDomainSegment": 0,
+        "towerPeakWave": 599,
+        "form": "thunder",
+        "stance": "B",
+        "otherGuardianCount": 0,
+        "noExtraDaoOrSeal": true,
+        "g20Equippable": true,
+        "candidateG20Reading": "unsealed when owned; fixed-price candidate range arm"
+      },
+      "price": {
+        "domain": 12,
+        "L": 5.8,
+        "HNormalized": 1,
+        "spread0": 2.8800521345643544,
+        "spread20": 2.8800521345643544,
+        "survival0": 1.7041594578792296,
+        "survival20": 1.7041594578792296,
+        "addedPermanentMultiplier": 0,
+        "deltaPureDps": 0,
+        "deltaPureSurvival": 0,
+        "hpBudgetSeconds": 34,
+        "deadlineTicks": 7200
+      },
+      "frontier": {
+        "native0": {
+          "price": {
+            "domain": 12,
+            "mainLevel": 0,
+            "fullCreditLevel": 0,
+            "excessLevel": 0,
+            "baseDps": 24154207252.714153,
+            "targetDps": 18989878374.937927,
+            "targetEhp": 565.5687442486152,
+            "spread": 0.786193402095781,
+            "spreadLimit": 5.8
+          },
+          "reasons": [
+            "NO_MAIN",
+            "BARRIER",
+            "EVEN"
+          ]
+        },
+        "rank4Gu0": {
+          "price": {
+            "domain": 12,
+            "mainLevel": 0,
+            "fullCreditLevel": 0,
+            "excessLevel": 0,
+            "baseDps": 24154207252.714153,
+            "targetDps": 20021124204.761723,
+            "targetEhp": 565.5687442486152,
+            "spread": 0.8288876548623634,
+            "spreadLimit": 5.8
+          },
+          "reasons": [
+            "NO_MAIN",
+            "BARRIER",
+            "EVEN"
+          ]
+        },
+        "rank4Gu20": {
+          "price": {
+            "domain": 12,
+            "mainLevel": 0,
+            "fullCreditLevel": 0,
+            "excessLevel": 0,
+            "baseDps": 24154207252.714153,
+            "targetDps": 20915674152.020016,
+            "targetEhp": 565.5687442486152,
+            "spread": 0.8659226085621075,
+            "spreadLimit": 5.8
+          },
+          "reasons": [
+            "NO_MAIN",
+            "BARRIER",
+            "EVEN"
+          ]
+        },
+        "sameRankRealQuoteGainDps": 0.04468030556673419,
+        "sameRankRealQuoteGainEhp": 0
+      },
+      "geometry": {
+        "designAdmissionOnly": true,
+        "examWindowAbsolute": [
+          336,
+          480
+        ],
+        "sampleNativeContactTicks": [
+          335,
+          336,
+          337
+        ],
+        "contactPointFixture": 336,
+        "primitive": "LW_WALL",
+        "family": "intercept",
+        "fixedSemanticFixture": {
+          "wallOnIncomingSide": true,
+          "heroMaxHp": 1000,
+          "hpDebitAfterOtherMitigation": 280
+        },
+        "semanticControls": {
+          "wrongWallRefused": true,
+          "postShield249At1000Refused": true,
+          "postShield250At1000Admitted": true
+        },
+        "range0WU": 2.4,
+        "range20WU": 2.7,
+        "deltaWU": 0.3,
+        "unitGridWU": 0.05,
+        "fullDiskFootprintUpperRatio": 1.265625,
+        "rank20OuterConstraint": "外圈要求墙至少剩2耐久，仍只扣1。",
+        "effectUnit": "absorbed part of one eligible debit",
+        "conditionGrid": [
+          1,
+          2
+        ],
+        "conditionName": "front-wall durability after other mitigations",
+        "trials": 90,
+        "paired": {
+          "both": 10,
+          "g0Only": 0,
+          "g20Only": 6,
+          "neither": 74
+        },
+        "byRadius": [
+          {
+            "distanceWU": 2.2,
+            "g0Accepted": 2,
+            "g20Accepted": 2
+          },
+          {
+            "distanceWU": 2.25,
+            "g0Accepted": 2,
+            "g20Accepted": 2
+          },
+          {
+            "distanceWU": 2.3,
+            "g0Accepted": 2,
+            "g20Accepted": 2
+          },
+          {
+            "distanceWU": 2.35,
+            "g0Accepted": 2,
+            "g20Accepted": 2
+          },
+          {
+            "distanceWU": 2.4,
+            "g0Accepted": 2,
+            "g20Accepted": 2
+          },
+          {
+            "distanceWU": 2.45,
+            "g0Accepted": 0,
+            "g20Accepted": 1
+          },
+          {
+            "distanceWU": 2.5,
+            "g0Accepted": 0,
+            "g20Accepted": 1
+          },
+          {
+            "distanceWU": 2.55,
+            "g0Accepted": 0,
+            "g20Accepted": 1
+          },
+          {
+            "distanceWU": 2.6,
+            "g0Accepted": 0,
+            "g20Accepted": 1
+          },
+          {
+            "distanceWU": 2.65,
+            "g0Accepted": 0,
+            "g20Accepted": 1
+          },
+          {
+            "distanceWU": 2.7,
+            "g0Accepted": 0,
+            "g20Accepted": 1
+          },
+          {
+            "distanceWU": 2.75,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          },
+          {
+            "distanceWU": 2.8,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          },
+          {
+            "distanceWU": 2.85,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          },
+          {
+            "distanceWU": 2.9,
+            "g0Accepted": 0,
+            "g20Accepted": 0
+          }
+        ],
+        "refusalsG20": {
+          "NO_MATCHING_CONTACT": 60,
+          "WALL_DURABILITY": 10,
+          "RANGE": 4
+        },
+        "local": [
+          {
+            "label": "inside",
+            "distanceWU": 2.3999,
+            "tick": 336,
+            "condition": 2,
+            "g0": {
+              "accepted": true,
+              "effect": 0.5,
+              "code": "PAID"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 0.5,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "base edge",
+            "distanceWU": 2.4,
+            "tick": 336,
+            "condition": 2,
+            "g0": {
+              "accepted": true,
+              "effect": 0.5,
+              "code": "PAID"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 0.5,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "outer start",
+            "distanceWU": 2.4001,
+            "tick": 336,
+            "condition": 2,
+            "g0": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 0.5,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "upgrade edge",
+            "distanceWU": 2.7,
+            "tick": 336,
+            "condition": 2,
+            "g0": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            },
+            "g20": {
+              "accepted": true,
+              "effect": 0.5,
+              "code": "PAID"
+            }
+          },
+          {
+            "label": "beyond",
+            "distanceWU": 2.7001,
+            "tick": 336,
+            "condition": 2,
+            "g0": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            },
+            "g20": {
+              "accepted": false,
+              "effect": null,
+              "code": "RANGE"
+            }
+          }
+        ],
+        "rawKeyIndependentNativeRoutes": [
+          "R_Q5_rear",
+          "R_Q5_orbit",
+          "R_Q5_castoff"
+        ]
+      },
+      "trial": {
+        "label": "real M4 legacy mechanics; controlled low-investment, no new C1–C4 hookup",
+        "arms": [
+          {
+            "arm": "naked",
+            "ownedRank": 0,
+            "ownedGu": 0,
+            "effectiveRank": 0,
+            "effectiveGu": 0,
+            "actualCaps": {
+              "rank": 11,
+              "gu": 30
+            },
+            "g20Equippable": false,
+            "rawExistingGuScale": 1,
+            "memberAttack": 6048416905.789931,
+            "memberMaxHp": 634,
+            "playerAttack": 15335742661.739176,
+            "quoteTargetDps": 18989878374.937927,
+            "quoteTargetEhp": 565.5687442486152,
+            "runs": [
+              {
+                "seed": 17,
+                "won": false,
+                "ticks": 7200,
+                "hp": 403.9776744632966,
+                "enemyHp": 2774153272058851,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 6,
+                "casts": 6,
+                "observationCount": 221,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 42,
+                "won": false,
+                "ticks": 7200,
+                "hp": 403.9776744632966,
+                "enemyHp": 2774153272058851,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 6,
+                "casts": 6,
+                "observationCount": 221,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 73,
+                "won": false,
+                "ticks": 7200,
+                "hp": 403.9776744632966,
+                "enemyHp": 2774153272058851,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 6,
+                "casts": 6,
+                "observationCount": 221,
+                "inputTapeHash": "w7k42t"
+              }
+            ]
+          },
+          {
+            "arm": "sameRankG0",
+            "ownedRank": 4,
+            "ownedGu": 0,
+            "effectiveRank": 4,
+            "effectiveGu": 0,
+            "actualCaps": {
+              "rank": 11,
+              "gu": 30
+            },
+            "g20Equippable": false,
+            "rawExistingGuScale": 1,
+            "memberAttack": 9959399882.658216,
+            "memberMaxHp": 704,
+            "playerAttack": 14512659827.612751,
+            "quoteTargetDps": 20021124204.761723,
+            "quoteTargetEhp": 565.5687442486152,
+            "runs": [
+              {
+                "seed": 17,
+                "won": false,
+                "ticks": 7200,
+                "hp": 403.9776744632966,
+                "enemyHp": 2774125277962218.5,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 6,
+                "casts": 6,
+                "observationCount": 221,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 42,
+                "won": false,
+                "ticks": 7200,
+                "hp": 403.9776744632966,
+                "enemyHp": 2774125277962218.5,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 6,
+                "casts": 6,
+                "observationCount": 221,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 73,
+                "won": false,
+                "ticks": 7200,
+                "hp": 403.9776744632966,
+                "enemyHp": 2774125277962218.5,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 6,
+                "casts": 6,
+                "observationCount": 221,
+                "inputTapeHash": "w7k42t"
+              }
+            ]
+          },
+          {
+            "arm": "ownedG20",
+            "ownedRank": 4,
+            "ownedGu": 20,
+            "effectiveRank": 4,
+            "effectiveGu": 20,
+            "actualCaps": {
+              "rank": 11,
+              "gu": 30
+            },
+            "g20Equippable": true,
+            "rawExistingGuScale": 1.44,
+            "memberAttack": 13546924764.886066,
+            "memberMaxHp": 704,
+            "playerAttack": 13708567418.4007,
+            "quoteTargetDps": 20915674152.020016,
+            "quoteTargetEhp": 565.5687442486152,
+            "runs": [
+              {
+                "seed": 17,
+                "won": false,
+                "ticks": 7200,
+                "hp": 403.9776744632966,
+                "enemyHp": 2774101000388858,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 6,
+                "casts": 6,
+                "observationCount": 221,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 42,
+                "won": false,
+                "ticks": 7200,
+                "hp": 403.9776744632966,
+                "enemyHp": 2774101000388858,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 6,
+                "casts": 6,
+                "observationCount": 221,
+                "inputTapeHash": "w7k42t"
+              },
+              {
+                "seed": 73,
+                "won": false,
+                "ticks": 7200,
+                "hp": 403.9776744632966,
+                "enemyHp": 2774101000388858,
+                "reason": "timeout",
+                "dodges": 0,
+                "interrupts": 6,
+                "casts": 6,
+                "observationCount": 221,
+                "inputTapeHash": "w7k42t"
+              }
+            ]
+          }
+        ],
+        "distinctEndpointTuplesPerArm": [
+          1,
+          1,
+          1
+        ],
+        "g20WonOnly": 0,
+        "g0WonOnly": 0
+      }
+    }
+  ],
+  "controls": {
+    "all15IsolatedRadiusProfiles": [
+      {
+        "guardianId": "long_gong",
+        "fromWU": 2.4,
+        "toWU": 2.7,
+        "radialGainWU": 0.3,
+        "outerCost": "扩出的外环要求本人停步36刻而非30刻。"
+      },
+      {
+        "guardianId": "feng_jiuge",
+        "fromWU": 5,
+        "toWU": 5.5,
+        "radialGainWU": 0.5,
+        "outerCost": "越过原5距时多停唱6刻。"
+      },
+      {
+        "guardianId": "chen_yi",
+        "fromWU": 4,
+        "toWU": 4.4,
+        "radialGainWU": 0.4,
+        "outerCost": "距离>4时少牵0.2单位，仍需贴灯。"
+      },
+      {
+        "guardianId": "bo_qing",
+        "fromWU": 4.5,
+        "toWU": 4.9,
+        "radialGainWU": 0.4,
+        "outerCost": "外圈只能维持锚72刻且不越过真实空门。"
+      },
+      {
+        "guardianId": "bai_ningbing",
+        "fromWU": 1.8,
+        "toWU": 2.1,
+        "radialGainWU": 0.3,
+        "outerCost": "外环最多冻36刻而非48。"
+      },
+      {
+        "guardianId": "zi_shan",
+        "fromWU": 5,
+        "toWU": 5.4,
+        "radialGainWU": 0.4,
+        "outerCost": "外环需已站定12刻，不可隔障。"
+      },
+      {
+        "guardianId": "wu_yong",
+        "fromWU": 3.2,
+        "toWU": 3.5,
+        "radialGainWU": 0.3,
+        "outerCost": "外环单体最大位移1.0而非1.2。"
+      },
+      {
+        "guardianId": "lu_weiyin",
+        "fromWU": 2.4,
+        "toWU": 2.7,
+        "radialGainWU": 0.3,
+        "outerCost": "外圈要求墙至少剩2耐久，仍只扣1。"
+      },
+      {
+        "guardianId": "hei_loulan",
+        "fromWU": 2.8,
+        "toWU": 3.2,
+        "radialGainWU": 0.4,
+        "outerCost": "外环最多推0.8而非1.0。"
+      },
+      {
+        "guardianId": "dongfang_changfan",
+        "fromWU": 3,
+        "toWU": 3.4,
+        "radialGainWU": 0.4,
+        "outerCost": "外环收者须站定12刻，球包总额不变。"
+      },
+      {
+        "guardianId": "qihai_laozu",
+        "fromWU": 2.2,
+        "toWU": 2.5,
+        "radialGainWU": 0.3,
+        "outerCost": "外圈返程仍受原期限，易白费已用券。"
+      },
+      {
+        "guardianId": "chu_du",
+        "fromWU": 2.2,
+        "toWU": 2.6,
+        "radialGainWU": 0.4,
+        "outerCost": "外圈需空手站住24刻。"
+      },
+      {
+        "guardianId": "xing_su",
+        "fromWU": 3.6,
+        "toWU": 3.9,
+        "radialGainWU": 0.3,
+        "outerCost": "外圈最多平移0.9，非复制第二盘。"
+      },
+      {
+        "guardianId": "hong_lian",
+        "fromWU": 4.5,
+        "toWU": 4.9,
+        "radialGainWU": 0.4,
+        "outerCost": "外环只认过去96刻内的已有安全点。"
+      },
+      {
+        "guardianId": "you_hun",
+        "fromWU": 2.4,
+        "toWU": 2.7,
+        "radialGainWU": 0.3,
+        "outerCost": "外圈只转上限原包20%，非额外伤害。"
+      }
+    ],
+    "thumbprint": [
+      "primitiveId",
+      "family",
+      "rootTrigger",
+      "cooldownTicks",
+      "hardLockTicks",
+      "maxChargesPerBattle",
+      "maxTargets",
+      "windowTicks",
+      "permanentMultiplierAdded",
+      "producesRoot",
+      "energyRefund",
+      "observationType"
+    ],
+    "accessTests": [
+      {
+        "name": "R2-neutral",
+        "effective": {
+          "rank": 2,
+          "guLevel": 0,
+          "apertureCount": 0,
+          "engraveLevel": 0,
+          "sealed": true
+        },
+        "expected": 0
+      },
+      {
+        "name": "R3-neutral",
+        "effective": {
+          "rank": 3,
+          "guLevel": 0,
+          "apertureCount": 0,
+          "engraveLevel": 0,
+          "sealed": true
+        },
+        "expected": 0
+      },
+      {
+        "name": "R3-starT4",
+        "effective": {
+          "rank": 4,
+          "guLevel": 20,
+          "apertureCount": 0,
+          "engraveLevel": 0,
+          "sealed": false
+        },
+        "expected": 20
+      },
+      {
+        "name": "R2-starT7",
+        "effective": {
+          "rank": 4,
+          "guLevel": 20,
+          "apertureCount": 0,
+          "engraveLevel": 0,
+          "sealed": false
+        },
+        "expected": 20
+      },
+      {
+        "name": "R2-star-seal",
+        "effective": {
+          "rank": 4,
+          "guLevel": 20,
+          "apertureCount": 0,
+          "engraveLevel": 0,
+          "sealed": false
+        },
+        "expected": 20
+      },
+      {
+        "name": "R4-stored19",
+        "effective": {
+          "rank": 4,
+          "guLevel": 19,
+          "apertureCount": 0,
+          "engraveLevel": 0,
+          "sealed": false
+        },
+        "expected": 19
+      },
+      {
+        "name": "R10-owned-rank3",
+        "effective": {
+          "rank": 3,
+          "guLevel": 0,
+          "apertureCount": 0,
+          "engraveLevel": 0,
+          "sealed": true
+        },
+        "expected": 0
+      }
+    ],
+    "antiGreedy": {
+      "g0Greedy": {
+        "first": "RANGE",
+        "second": "ACCEPTED",
+        "firstDelivery": 0,
+        "usefulDeliveries": 1
+      },
+      "g20Greedy": {
+        "first": "ACCEPTED",
+        "second": "FAMILY_LOCK",
+        "firstDelivery": 0,
+        "usefulDeliveries": 0
+      },
+      "g20Wait": {
+        "first": "HELD",
+        "second": "ACCEPTED",
+        "firstDelivery": 0,
+        "usefulDeliveries": 1
+      }
+    },
+    "competingCasts": {
+      "g0FirstEligible": {
+        "first": "RANGE",
+        "second": "ACCEPTED",
+        "designatedCancellations": 1
+      },
+      "g20FirstEligible": {
+        "first": "ACCEPTED",
+        "second": "FAMILY_LOCK",
+        "designatedCancellations": 0
+      },
+      "g20Prioritize": {
+        "first": "HELD",
+        "second": "ACCEPTED",
+        "designatedCancellations": 1
+      }
+    },
+    "checks": {
+      "R2-neutral": true,
+      "R3-neutral": true,
+      "R3-starT4": true,
+      "R2-starT7": true,
+      "R2-star-seal": true,
+      "R4-stored19": true,
+      "R10-owned-rank3": true,
+      "F165RangeExtensionCanSpendBeforePriorityCast": true,
+      "noUniversalOneTap": true,
+      "G0singleRoot": true,
+      "G0closeExclusive": true,
+      "G0noWallBypass": true,
+      "G0noDerived": true,
+      "G0lock": true,
+      "G20singleRoot": true,
+      "G20closeExclusive": true,
+      "G20noWallBypass": true,
+      "G20noDerived": true,
+      "G20lock": true
+    }
+  }
+}

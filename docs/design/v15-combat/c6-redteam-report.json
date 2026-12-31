@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "V15-DOT1-C6-R1.5",
+  "schemaVersion": "V15-DOT1-C6-R1.6",
   "scope": "frozen combat design, reference state machine and real data mutation tests; not an engine win or playtest",
   "baseSourceSHA": "51d7993656ea3dc5174e6cc88e0febb79cbb471f",
   "inputSHAs": {
@@ -4452,7 +4452,273 @@
       "R15_WORLDBOSS_15KINGS_SPEC.md": "0201ffdd92ae3c9919a151f5f41da0de3a9d22facb973a17f953ec89f55bb569",
       "R15_ABYSS_BOONS_SPEC.md": "12cbd488b4fd2946f75ec10217010503e16f9e2715f3dbc07b7cb1f97bc9500a",
       "R15_DEFEAT_DIAGNOSIS_RULES.md": "c19f5fa8b6c86ccc57f2b30acf5824e2633a0620aad12022282d2fda51a20c40",
-      "README.md": "2f58dbe45cfd611400d94098cf63109eff7b9a590c71343b25408fd82b4a0d09"
+      "README.md": "eebfc2e1f5338c87c863917296c60af8330e4f695f9b082697b480aadb235c09"
+    }
+  },
+  "round16": {
+    "mapping": {
+      "floors": 48,
+      "qualifiedPrimaryPerFloor": 1,
+      "independentConditionalPerFloor": 4,
+      "templateCount": 12,
+      "primaryTemplates": 8,
+      "conditionalTemplates": 4,
+      "distribution": {
+        "Q1": 6,
+        "Q2": 6,
+        "Q3": 6,
+        "Q4": 6,
+        "Q5": 6,
+        "Q6": 6,
+        "Q7": 6,
+        "Q8": 6
+      },
+      "liveRichDiagnosisProfiles": 0,
+      "blindStudyStatus": "protocol_not_executed",
+      "scope": "Lookup eligibility, not causal attribution, runtime trigger, user comprehension or a recorded participant study."
+    },
+    "balance": {
+      "anchorCount": 5,
+      "anchors": [
+        {
+          "floor": 15,
+          "question": "Q1",
+          "guardian": "wu_yong",
+          "pairedDesignCases": 180,
+          "changedAdmission": 24,
+          "nativePracticeRuns": 9,
+          "distinctNativeEndpointsPerArm": [
+            1,
+            1,
+            1
+          ],
+          "fixtureG20Equippable": false
+        },
+        {
+          "floor": 65,
+          "question": "Q4",
+          "guardian": "chu_du",
+          "pairedDesignCases": 204,
+          "changedAdmission": 8,
+          "nativePracticeRuns": 9,
+          "distinctNativeEndpointsPerArm": [
+            1,
+            1,
+            1
+          ],
+          "fixtureG20Equippable": false
+        },
+        {
+          "floor": 165,
+          "question": "Q2",
+          "guardian": "zi_shan",
+          "pairedDesignCases": 204,
+          "changedAdmission": 16,
+          "nativePracticeRuns": 9,
+          "distinctNativeEndpointsPerArm": [
+            1,
+            1,
+            1
+          ],
+          "fixtureG20Equippable": true
+        },
+        {
+          "floor": 300,
+          "question": "Q2",
+          "guardian": "long_gong",
+          "pairedDesignCases": 180,
+          "changedAdmission": 24,
+          "nativePracticeRuns": 9,
+          "distinctNativeEndpointsPerArm": [
+            1,
+            1,
+            1
+          ],
+          "fixtureG20Equippable": true
+        },
+        {
+          "floor": 600,
+          "question": "Q5",
+          "guardian": "lu_weiyin",
+          "pairedDesignCases": 90,
+          "changedAdmission": 6,
+          "nativePracticeRuns": 9,
+          "distinctNativeEndpointsPerArm": [
+            1,
+            1,
+            1
+          ],
+          "fixtureG20Equippable": true
+        }
+      ],
+      "scope": "Separate fixed-claim quotes, frozen native engine/practice observations and candidate tolerance grids. No natural distribution or implemented V15 rate."
+    },
+    "malformed": [
+      {
+        "id": "same floor points to a different C4 key",
+        "observedRejection": "r16.floorIdentity"
+      },
+      {
+        "id": "two floors share an ID",
+        "observedRejection": "r16.floorKey"
+      },
+      {
+        "id": "resource denial is unconditional on an exam",
+        "observedRejection": "r16.floorTemplate"
+      },
+      {
+        "id": "lose the optional pressure diagnosis",
+        "observedRejection": "r16.floorTemplate"
+      },
+      {
+        "id": "native route replaced by another scenario",
+        "observedRejection": "r16.floorLinks"
+      },
+      {
+        "id": "fabricate a production rich-receipt implementation",
+        "observedRejection": "r16.liveAdmission"
+      },
+      {
+        "id": "world mode routes to generic tower terminal",
+        "observedRejection": "r16.liveAdmission"
+      },
+      {
+        "id": "unknown proof drops attempt identity",
+        "observedRejection": "r16.liveAdmission"
+      },
+      {
+        "id": "stale M4 root still permits displaying old factual text",
+        "observedRejection": "r16.nativeEvidenceIntegrity"
+      },
+      {
+        "id": "a settled HP debit is reused with a new target or tick",
+        "observedRejection": "r16.nativeEvidenceIntegrity"
+      },
+      {
+        "id": "foreign terminal cause is treated as a matched last hit",
+        "observedRejection": "r16.nativeEvidenceIntegrity"
+      },
+      {
+        "id": "count plans as finished blind tests",
+        "observedRejection": "r16.blindProtocol"
+      },
+      {
+        "id": "synthetic pointer clicks pay real loss slots",
+        "observedRejection": "r16.noSideEffect"
+      },
+      {
+        "id": "source branch silently floats",
+        "observedRejection": "r16.sourcePin"
+      },
+      {
+        "id": "say sword strike on the poison-only route",
+        "observedRejection": "r16.literalSword"
+      },
+      {
+        "id": "promise a deflection when offering only gap travel",
+        "observedRejection": "r16.literalIntercept"
+      },
+      {
+        "id": "swap stones and essence quote guards",
+        "observedRejection": "r16.crossGuard"
+      },
+      {
+        "id": "lose the top evidence conflict refusal",
+        "observedRejection": "r16.precedence"
+      },
+      {
+        "id": "substitute another floor for a required anchor",
+        "observedRejection": "r16.anchors"
+      },
+      {
+        "id": "remove one anchor",
+        "observedRejection": "r16.anchors"
+      },
+      {
+        "id": "treat economics fixture as an actual progression law",
+        "observedRejection": "r16.realmFixture"
+      },
+      {
+        "id": "give G20 a permanent DPS bonus",
+        "observedRejection": "r16.fixedPrice"
+      },
+      {
+        "id": "hide a changed baseline by swapping seed",
+        "observedRejection": "r16.pairedSeed"
+      },
+      {
+        "id": "declared victory contradicts the observed terminal",
+        "observedRejection": "r16.nativeSample"
+      },
+      {
+        "id": "inflate the number of distinct real trajectories",
+        "observedRejection": "r16.endpointAccounting"
+      },
+      {
+        "id": "skip protection for the target of the second actual cast",
+        "observedRejection": "r16.competingCast"
+      },
+      {
+        "id": "assume star-seal override does not exist",
+        "observedRejection": "r16.realmSealOverrides"
+      },
+      {
+        "id": "wipe the cost of using G20 on the wrong root",
+        "observedRejection": "r16.opportunityCost"
+      },
+      {
+        "id": "alter an unused guardian radius to hide best-strategy bias",
+        "observedRejection": "r16.rankProfile"
+      },
+      {
+        "id": "replace a real M4 frontier check by an old stage",
+        "observedRejection": "r16.frontierQuote"
+      },
+      {
+        "id": "call hypothetical self-hit the first lunge on the player",
+        "observedRejection": "r16.f65TargetRole"
+      },
+      {
+        "id": "wrong Q at F300",
+        "observedRejection": "r16.anchorJoin"
+      },
+      {
+        "id": "treat designed tolerance sweep as live gameplay",
+        "observedRejection": "r16.designWindow"
+      },
+      {
+        "id": "forge a larger G20 range",
+        "observedRejection": "r16.rangeContract"
+      },
+      {
+        "id": "claim unlimited coverage from a radius change",
+        "observedRejection": "r16.footprint"
+      },
+      {
+        "id": "delete a no-guardian route",
+        "observedRejection": "r16.remainingNativeRoute"
+      },
+      {
+        "id": "attribute impossible accept to base card above base radius",
+        "observedRejection": "r16.radialLedger"
+      },
+      {
+        "id": "turn beyond-range refusal into a successful use",
+        "observedRejection": "r16.boundary"
+      },
+      {
+        "id": "pad total encounter count in design grid",
+        "observedRejection": "r16.pairedGrid"
+      }
+    ],
+    "additionalBalanceControls": 19,
+    "artifactSHAs": {
+      "docs/design/v15-combat/r16-diagnosis-alignment.json": "49b430b19644f5116d404e65a23af8fa279fc113b7283a34786f3ccef1a367ce",
+      "docs/design/v15-combat/R16_DIAGNOSIS_U3_U6_ALIGNMENT.md": "0be0e47a5948205c554a7bf437dd50f76d310779abef1638fabceaf603fa9cd8",
+      "docs/design/v15-combat/r16-balance-sensitivity.json": "d73a635910126de6d7e02e8ed9a26fcae5182f2ae9261e9103edff0bc0d7175c",
+      "docs/design/v15-combat/R16_BALANCE_SENSITIVITY.md": "3a01a1b3c9df72aa98ba41d38ec509d2aa43f43ef72f893bbc8b8dc5d058cb9d",
+      "scripts/research/v15-combat/r16-balance-sensitivity.ts": "711ce2b0bc971bf777ce862d50f2ec345cd03bf434478b169892226b39ca88ba",
+      "scripts/research/v15-combat/r16-handoff-gate.ts": "d7eb294591ef4da54d3780a05913897b5ba48594c72ccbc0a6ead1c8e3294331"
     }
   },
   "releaseGates": [

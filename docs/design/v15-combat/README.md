@@ -37,3 +37,8 @@ node scripts/research/v15-combat/validate-v15-combat-specs.ts --json | cmp - doc
 - [F601–800 四带塔签与流派](R15_ABYSS_BOONS_SPEC.md) · [机读表](r15-abyss-boons.json)
 - [败局唯一诊断与练习建议](R15_DEFEAT_DIAGNOSIS_RULES.md) · [规则/夹具](r15-defeat-diagnosis-rules.json)
 - [Codex 2 精确 SHA、真实导出、未实现面与复跑](R15_CODEX2_SYNC_AUDIT.md)；新前沿差异须重新验价与核票。
+
+## Round 1.6 · 两份定点交接
+- [48 个败因键与 12 套 U3 文案如何接线](R16_DIAGNOSIS_U3_U6_ALIGNMENT.md) · [绑定表](r16-diagnosis-alignment.json)。楼层决定候选，不替目标、受击、报价或终局作证；U6 为待执行的真人协议。
+- [五关裸卡与 G20 的实际定价/试演及设计容错对照](R16_BALANCE_SENSITIVITY.md) · [成对数据](r16-balance-sensitivity.json)。区分真实 M4 与尚未接入的局部机制，不把截面翻转写成胜率。
+- Node 24：默认门禁覆盖新旧数据。另以 `--r16-sources` 对照固定 Dot2 原件，并运行 `node scripts/research/v15-combat/r16-balance-sensitivity.ts --check` 重放数值；需要本地已拿到两支固定 Git 对象（命令见对应规格）。

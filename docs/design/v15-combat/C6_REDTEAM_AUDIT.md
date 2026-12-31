@@ -93,3 +93,31 @@ PASS | proposed design; run --codex2 for real pinned M4 API probes; integrated g
 ~~~
 
 `--json` 再算与报告逐字节相同；`--codex2` 对应的真实探针结果和可提取 F150 原始观察样本另见接口审计。
+
+## 6 · Round 1.6：不让对齐的名词替代缺失的证据
+
+- **同一层，三次取证。** 默认门对本地 C4、R15 的真实楼层、角色、题签、法窗、原生路线、原始键校验；加 `--r16-sources` 用 7 个固定 Git blob 将 48 行逐字段对上 Dot 2 的 U16，并把 12 条 U3 文案、触发证据、去处逐句对回 U3 原件（不是对上编号即放行）。01–08 每类六层，09–12 只是跨层条件；不凭场景拿钱包短缺冒充败因。M4 的丰富专用败因生产者数为零。U6 四臂、两端、30 分钟与预注册阈值仍是规程，参试人数**不可由表格条数推断**。
+- **相同报价、不同证据层。** 逐锚独立重算平滑域上限、方案 I 等输入 spread/survival；核对每个径向截点、半开时窗、原语、外圈代价、2 条以上无指定人的备选及真试演三臂同种同输入。真实 **45 场 M4 试演**是 5 层 × 3 臂 × 3 个种子，每锚每臂的 3 个种子在所列终局元组上相同；不代表 45 个独立结果。**858 个**是候选边界配对而非实战。有用的反例：在 F165，G20 可先够到不需优先停下的读条，却因此锁住真正的目标；持票等一下才有价值。F65 首锁主角，楚度只保本人：原排班两档支付为 0；额外假设楚度本人受击的环形测点不计此题过线。另查封印、星道/星印越阶例外、拒绝不耗、同根二次拒与跨相不可退票。
+- **机器真的会否决。** 39 项 R16 定向破坏各自须由**预期理由**拒；加源对象比对时另替换一句同义 U3 文案，必须拒绝。重复楼层、挂错资源类、盲测稿冒充实测、改变 G20 永久乘数、补造外圈命中、调换种子、抹掉抢错根的代价、把冲突根降级作有因果的上一击，皆不能绿。旧各轮的负例、字节门与真实 M4 检查保留。
+
+从仓库根目录运行（Node 24，仓库内无依赖安装，无生产写入）：
+
+~~~sh
+node scripts/research/v15-combat/validate-v15-combat-specs.ts
+node scripts/research/v15-combat/validate-v15-combat-specs.ts --json | cmp - docs/design/v15-combat/c6-redteam-report.json
+node scripts/research/v15-combat/validate-v15-combat-specs.ts --r16-sources
+node scripts/research/v15-combat/r16-balance-sensitivity.ts --check
+node scripts/research/v15-combat/validate-v15-combat-specs.ts --codex2
+~~~
+
+默认门禁只读本地文件。后三个带固定源对象的复跑应先备齐 Dot2 `702bb20d14efe0a8a6c676bc67d6c3f6a6a88788`、Codex2 `4a612569ba40081e0611ea85f02bc8b771068287` 及本线 R1.5 `b27da9d301a039604cabcf44ab885f6afb556ddf`；脚本不自行联网取浮动 HEAD。诊断桥的正例、反例、合规后退与边界的局部模型详见 [R16 联表](R16_DIAGNOSIS_U3_U6_ALIGNMENT.md) 与 [五锚点](R16_BALANCE_SENSITIVITY.md)。
+
+**本轮新增 stdout（前述历史门禁仍完整执行）**：
+
+~~~text
+Round 1.6: 48 floor keys / 12 U3 templates; 5 paired anchors / 39 bad handoffs rejected
+PASS | proposed design; run --codex2 for real pinned M4 API probes; integrated gameplay and UX not verified
+PASS 5 anchors / 15 profile pairs / 45 M4 practice fights / 858 paired candidate geometry cells / 19 controls. d73a635910126de6d7e02e8ed9a26fcae5182f2ae9261e9103edff0bc0d7175c
+~~~
+
+映射规格内的独立复跑块还接入 R15 的 170 项基准：48 个本题与 192 个有独立凭证的跨题合成正例、80 个拒绝、11 个优先级/措辞分支、9 个来源与末根检查。仅用于验证证据与措辞的对应；正式丰富诊断准入仍为空。真实 M4 F150 的 400 行未产生专业 Q7 原因。归约器不接受把一根改刻重传、外场终局、已见原生受击却无末根、空准入表却配置了读取器等情况冒充有效专业回执。

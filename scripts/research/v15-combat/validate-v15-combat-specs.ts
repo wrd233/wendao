@@ -2,6 +2,7 @@
 // Optional --codex2 executes the exact pinned M4 pricing, ticket, observation and practice modules from locally fetched git objects.
 // Default checks the committed report as well. --json emits the reproducible report to stdout.
 import { readFileSync } from 'node:fs'
+import { round16Handoff } from './r16-handoff-gate.ts'
 import { resolve, posix } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { registerHooks, stripTypeScriptTypes } from 'node:module'
@@ -1155,12 +1156,15 @@ function gate15(d:Inputs, part='all'){
 
 async function main() {
   check(Number(process.versions.node.split('.')[0])===24,'runtime.node24',process.version)
-  const args=process.argv.slice(2);check(args.length<2 && args.every(a=>a==='--json'||a==='--codex2'||a==='--practice-sample'||/^--part=(bindings|bosses|abyss|diagnosis|sandbox|blueprint|fuzz)$/.test(a)),'cli.args',args)
+  const args=process.argv.slice(2);check(args.length<2 && args.every(a=>a==='--json'||a==='--codex2'||a==='--practice-sample'||a==='--r16-sources'||/^--part=(bindings|bosses|abyss|diagnosis|sandbox|blueprint|fuzz)$/.test(a)),'cli.args',args)
   if(args[0]==='--codex2'||args[0]==='--practice-sample'){console.log(JSON.stringify(await codex2Probe(args[0]==='--practice-sample'),null,2));return}
-  const d=inputs();if(args[0]?.startsWith('--part=')){console.log(JSON.stringify(gate15(d,args[0].slice(7)),null,2));return}
+  const d=inputs();
+  if(args[0]==='--r16-sources'){console.log(JSON.stringify(round16Handoff(repo,d,true),null,2));return}
+  if(args[0]?.startsWith('--part=')){console.log(JSON.stringify(gate15(d,args[0].slice(7)),null,2));return}
   const result=validate(d), ledger=referenceCases(d), mutations=badInputs(d), round15=gate15(d) as Row
-  const report={schemaVersion:'V15-DOT1-C6-R1.5',scope:'frozen combat design, reference state machine and real data mutation tests; not an engine win or playtest',
-    baseSourceSHA:'51d7993656ea3dc5174e6cc88e0febb79cbb471f',inputSHAs,sourceSHAs,result,ledger,mutations,round15,
+  const round16=round16Handoff(repo,d)
+  const report={schemaVersion:'V15-DOT1-C6-R1.6',scope:'frozen combat design, reference state machine and real data mutation tests; not an engine win or playtest',
+    baseSourceSHA:'51d7993656ea3dc5174e6cc88e0febb79cbb471f',inputSHAs,sourceSHAs,result,ledger,mutations,round15,round16,
     releaseGates:['No V15 production win rate proved. Replay all 48 exams on integrated exact source tree at 120Hz with fixed seed, setup and input tapes.',
       'Q4 real HP loss vs miss, Q5 joint bans/native routes and Auto benchmark need actual paired engine replays.',
       'Pinned Codex 2 M4 transport, ledger and F150 isolated practice are probed by --codex2. Integrated C1–C5 trigger/cost/effect wiring, real 48-floor outcomes, world/abyss candidate schedules and production dual-client UX remain unverified.']}
@@ -1175,6 +1179,7 @@ async function main() {
   console.log('Red team: '+ledger.cases.length+' ledger cases (including broken-ledger positive control), '+mutations.length+' bad specs rejected; report byte-for-byte verified')
   console.log('Round 1.5: '+round15.world.worldModes+' world modes / '+round15.world.kings+' kings; '+round15.abyss.rotatedFloors+' abyss floors / '+round15.abyss.matchups+' kit-room + '+round15.abyss.boonMatchups+' boon-kit cells; '+round15.diagnosis.priorityRules+' ordered diagnosis rules / '+round15.diagnosis.fixtures+' fixtures')
   console.log('Artifacts: '+round15.sandbox.datasets+' complete embedded tables; '+round15.blueprint.listedCases+' proposed test cases; '+round15.fuzz.groups+' deterministic groups / '+round15.fuzz.assertions+' assertions; '+round15.malformedRoundSpecs.length+' R1.5 bad inputs rejected')
+  console.log('Round 1.6: '+round16.mapping.floors+' floor keys / '+round16.mapping.templateCount+' U3 templates; '+round16.balance.anchorCount+' paired anchors / '+round16.malformed.length+' bad handoffs rejected')
   console.log('PASS | proposed design; run --codex2 for real pinned M4 API probes; integrated gameplay and UX not verified')
 }
 try {await main()} catch (e) {console.error('FAIL | '+(e instanceof Error?e.message:String(e)));process.exitCode=1}
