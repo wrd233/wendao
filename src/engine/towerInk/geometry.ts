@@ -1,5 +1,7 @@
-import { Math_abs, Math_max, Math_min, Math_sqrt } from '../../data/natalCraft/builtinRules';
-import { K_enemies, K_filter, K_player, K_radius, K_shape, K_spawnTick } from '../../data/natalCraft/compactKeys';
+import * as builtins from '../../data/natalCraft/builtinRules'
+const { Math_abs, Math_max, Math_min, Math_sqrt } = builtins
+import * as fields from '../../data/natalCraft/compactKeys'
+const { K_enemies, K_filter, K_player, K_radius, K_shape, K_spawnTick } = fields
 import type { ArenaEnemy, ArenaHazard, ArenaState, Point } from './types'
 
 export const EPS = 1e-9

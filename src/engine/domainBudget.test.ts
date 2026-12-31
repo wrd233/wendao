@@ -38,6 +38,18 @@ function equipped(realmIndex = 10, enhance = 20) {
 }
 
 describe('同域旁路预算', () => {
+  it('中段战斗预算只影响首墙至第二头目，首域与后段完整保留', () => {
+    for (const slot of [15, 20, 25]) {
+      const full = slot === 15 ? 22 : 18
+      expect(grandStageHpBudget(slot, 1)).toBe(full)
+      expect(grandStageHpBudget(slot, 2)).toBeCloseTo((slot === 15 ? .56 : .65) * full)
+      const rows = Array.from({ length: 11 }, (_, i) => grandStageHpBudget(slot, i + 2))
+      expect(rows).toEqual([...rows].sort((a, b) => a - b))
+      expect(rows.slice(-3)).toEqual([full, full, full])
+    }
+    for (const slot of [5, 10, 14, 16, 24, 26, 30, 45, 50])
+      expect(grandStageHpBudget(slot, 2)).toBe(grandStageHpBudget(slot))
+  })
   it('所有域段、零投入、半饱和与极限攻击和生存', () => {
     for (let d = 1; d <= 13; d++) {
       const { maxSpreadL: L } = domainBudgetFor(d)
@@ -187,7 +199,7 @@ describe('微观关谱', () => {
         }
       }
       const entry = grandEnemy(toGrandStageRef(floor - ref.slot + 1))
-      const shape = setup.enemy.hp / entry.hp * 7 / grandStageHpBudget(ref.slot)
+      const shape = setup.enemy.hp / entry.hp * 7 / grandStageHpBudget(ref.slot, ref.domain)
       if (ref.domain <= 5 || ref.slot <= 35) expect(shape).toBeCloseTo(grandDomShape(ref.slot))
       else {
         const prev = grandEnemy(toGrandStageRef(floor - 1))

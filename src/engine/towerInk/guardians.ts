@@ -1,6 +1,7 @@
-import {
+import * as builtins from '../../data/natalCraft/builtinRules'
+const {
   Math_PI, Math_abs, Math_cos, Math_max, Math_min, Math_sin, Math_sqrt,
-} from '../../data/natalCraft/builtinRules';
+} = builtins
 import type { GuardianBattleSpec, StarBattleSquad } from '../starGuardians/types';
 import { active, boundedFor, clamp, clockwise, distance, nearest, offset, point, toward } from './geometry';
 import { cue, gainCharge, record, sealStrike } from './exchange';
@@ -874,11 +875,8 @@ export function stepGuardiansAndField(s: ArenaState) {
                 e.x = pos.x;
                 e.y = pos.y;
               }
-              const beforeHp = e.hp;
+              // A zone pulse is derived. Its kill cannot recharge its creator.
               strikeFromGuardian(s, owner, e, z.kind === 'tornado' ? '青风绞杀' : z.kind === 'black_hole' ? '魂渊吞噬' : '星柱落子', 0.45 * z.power, 0.2);
-              if (z.kind === 'tornado' && beforeHp > 0 && e.hp <= 0 && owner.guLevel >= 20) {
-                owner.energy = Math_min(100, owner.energy + 8);
-              }
             }
           }
           // 幽魂黑洞吞噬敌方弹幕

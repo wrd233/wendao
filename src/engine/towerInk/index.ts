@@ -1,6 +1,8 @@
 import { finishAttempt } from './observation'
-import { Math_abs, Math_max, Math_min, Math_round, Number_isFinite, Number_isSafeInteger, Object_hasOwn } from '../../data/natalCraft/builtinRules';
-import { K_attack, K_carryCharge, K_carryMomentum, K_charge, K_charge12, K_config, K_dashUntil, K_domainId, K_effects, K_enemies, K_enemy, K_every, K_facing, K_floor, K_guard, K_guardUntil, K_hazards, K_includes, K_lastHit, K_lastMove, K_length, K_manual, K_maxHp, K_mechanisms, K_moments, K_momentum, K_nextDecision, K_orbit, K_pendingQ, K_perfectSpent, K_player, K_poisonBurst, K_radius, K_ready, K_setup, K_shield, K_stance, K_status, K_sword, K_tally, K_thunder, K_witnesses, V_boolean, V_guard, V_manual } from '../../data/natalCraft/compactKeys';
+import * as builtins from '../../data/natalCraft/builtinRules'
+const { Math_abs, Math_max, Math_min, Math_round, Number_isFinite, Number_isSafeInteger, Object_hasOwn } = builtins
+import * as fields from '../../data/natalCraft/compactKeys'
+const { K_attack, K_carryCharge, K_carryMomentum, K_charge, K_charge12, K_config, K_dashUntil, K_domainId, K_effects, K_enemies, K_enemy, K_every, K_facing, K_floor, K_guard, K_guardUntil, K_hazards, K_includes, K_lastHit, K_lastMove, K_length, K_manual, K_maxHp, K_mechanisms, K_moments, K_momentum, K_nextDecision, K_orbit, K_pendingQ, K_perfectSpent, K_player, K_poisonBurst, K_radius, K_ready, K_setup, K_shield, K_stance, K_status, K_sword, K_tally, K_thunder, K_witnesses, V_boolean, V_guard, V_manual } = fields
 import type { InkResult, InkSetup } from '../towerFusion'
 import { chainMomentumAt, grandStageTimeLimitSec } from '../../data/grandTowerContract'
 import { condensedAttack, stepChainTransition } from './chainPush'

@@ -1,6 +1,6 @@
 import { previewIdleChest } from '../engine/idleChestEngine';
 import { saveSession } from './saveSession';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { grandIdleStonesPerMin } from '../data/grandTower';
 import { cultivationGoal } from '../engine/attentionEngine';
 import { createInitialState } from '../engine/saveEngine';
@@ -8,23 +8,25 @@ import { useWorldStore } from './worldStore';
 
 const DEFAULT_PLAN = { form: 'sword', stance: 'A', auto: true, ecology: true } as const;
 
-describe('V9 Grand Tower 600 store integration', () => {
-  beforeEach(() => {
-    const fresh = createInitialState(1_700_000_000_000);
-    useWorldStore.setState({
-      ...fresh,
-      grandTowerScale: undefined,
-      domainSegment: undefined,
-      minorSubStage: undefined,
-      heartDemonGauge: undefined,
-      heartDemonFrontier: undefined,
-      heartDemonPool: undefined,
-      idleChestBank: undefined,
-      legacyMigrationFloorCap: undefined,
-      saveStatus: 'ready',
-      saveEpoch: useWorldStore.getState().saveEpoch + 1,
-    });
+function freshSession() {
+  const fresh = createInitialState(1_700_000_000_000);
+  useWorldStore.setState({
+    ...fresh,
+    grandTowerScale: undefined,
+    domainSegment: undefined,
+    minorSubStage: undefined,
+    heartDemonGauge: undefined,
+    heartDemonFrontier: undefined,
+    heartDemonPool: undefined,
+    idleChestBank: undefined,
+    legacyMigrationFloorCap: undefined,
+    saveStatus: 'ready',
+    saveEpoch: useWorldStore.getState().saveEpoch + 1,
   });
+}
+
+describe('V9 Grand Tower 600 store integration', () => {
+  beforeEach(freshSession);
 
   it.each([false,true])('前台与离线合并封存，不能重复收取，六百关模式 %s', grand => {
     const store = useWorldStore.getState;
@@ -89,48 +91,6 @@ describe('V9 Grand Tower 600 store integration', () => {
     expect(migrated.grandTowerScale).toBe(600);
     expect(migrated.bestTowerWave).toBeGreaterThan(25);
     expect(migrated.legacyMigrationFloorCap).toBeDefined();
-  });
-
-  it('chains seamlessly from 1-1 through 1-15, raises idle stones, offers stage-15 weapon, and cashes out voluntarily', () => {
-    useWorldStore.getState().ensureGrandTower600();
-    useWorldStore.setState({
-      unlockedSystems: Array.from(new Set([...useWorldStore.getState().unlockedSystems, 'combat'])),
-    });
-
-    // Ignite heart demon to tier 1 (30) to build pool rewards
-    useWorldStore.getState().igniteHeartDemon(30);
-    expect(useWorldStore.getState().heartDemonGauge).toBe(30);
-
-    const started = useWorldStore.getState().beginGrandChain(DEFAULT_PLAN, 1);
-    expect(started).not.toBeNull();
-    expect(started!.setup.floor).toBe(1);
-    expect(started!.idleStart).toBe(0);
-
-    let lastOutcome = null;
-    for (let stage = 1; stage <= 15; stage++) {
-      lastOutcome = useWorldStore.getState().commitGrandChainStage(stage, true, {
-        intrusionKilled: false,
-        treasureSlain: stage === 5,
-        manual: false,
-        plan: DEFAULT_PLAN,
-      });
-      expect(lastOutcome).not.toBeNull();
-      expect(lastOutcome!.won).toBe(true);
-      expect(lastOutcome!.newlyCleared).toBe(true);
-      expect(lastOutcome!.idleAfter).toBeGreaterThan(lastOutcome!.idleBefore);
-      expect(lastOutcome!.nextSetup?.floor).toBe(stage + 1);
-    }
-
-    const after15 = useWorldStore.getState();
-    expect(after15.bestTowerWave).toBe(15);
-    expect(grandIdleStonesPerMin(after15.bestTowerWave)).toBeGreaterThan(grandIdleStonesPerMin(1));
-    // Stage 15 (1-15) triggers the curated two-weapon offer
-    expect(after15.pendingCuratedPick).not.toBeNull();
-
-    const stonesBeforeCashout = after15.spiritStones;
-    const finished = useWorldStore.getState().finishGrandChain('voluntary');
-    expect(finished).not.toBeNull();
-    expect(useWorldStore.getState().spiritStones).toBeGreaterThanOrEqual(stonesBeforeCashout);
   });
 
   it('enforces grandTowerWorldLimit at domain boundary 1-50 until breakthrough', () => {
@@ -241,5 +201,54 @@ describe('V9 Grand Tower 600 store integration', () => {
     const post = useWorldStore.getState();
     expect(post.tribulation).not.toBeNull();
     expect((post.tribulation as { demonRite?: number } | null)?.demonRite).toBe(0.25);
+  });
+});
+
+describe('chains seamlessly from 1-1 through 1-15, raises idle stones, offers stage-15 weapon, and cashes out voluntarily', { concurrent: false }, () => {
+  // One real store session. Never recreate the chain or mint prior rewards.
+  beforeAll(() => {
+    freshSession();
+    useWorldStore.getState().ensureGrandTower600();
+    useWorldStore.setState({
+      unlockedSystems: Array.from(new Set([...useWorldStore.getState().unlockedSystems, 'combat'])),
+    });
+
+    // Ignite heart demon to tier 1 (30) to build pool rewards
+    useWorldStore.getState().igniteHeartDemon(30);
+    expect(useWorldStore.getState().heartDemonGauge).toBe(30);
+
+    const started = useWorldStore.getState().beginGrandChain(DEFAULT_PLAN, 1);
+    expect(started).not.toBeNull();
+    expect(started!.setup.floor).toBe(1);
+    expect(started!.idleStart).toBe(0);
+  });
+
+  it.each(Array.from({ length: 15 }, (_, i) => i + 1))('clears stage %i in order', target => {
+    for (let stage = useWorldStore.getState().bestTowerWave + 1; stage <= target; stage++) {
+      const lastOutcome = useWorldStore.getState().commitGrandChainStage(stage, true, {
+        intrusionKilled: false,
+        treasureSlain: stage === 5,
+        manual: false,
+        plan: DEFAULT_PLAN,
+      });
+      expect(lastOutcome).not.toBeNull();
+      expect(lastOutcome!.won).toBe(true);
+      expect(lastOutcome!.newlyCleared).toBe(true);
+      expect(lastOutcome!.idleAfter).toBeGreaterThan(lastOutcome!.idleBefore);
+      expect(lastOutcome!.nextSetup?.floor).toBe(stage + 1);
+    }
+
+    expect(useWorldStore.getState().bestTowerWave).toBe(target);
+    if (target !== 15) return;
+    const after15 = useWorldStore.getState();
+    expect(after15.bestTowerWave).toBe(15);
+    expect(grandIdleStonesPerMin(after15.bestTowerWave)).toBeGreaterThan(grandIdleStonesPerMin(1));
+    // Stage 15 (1-15) triggers the curated two-weapon offer
+    expect(after15.pendingCuratedPick).not.toBeNull();
+
+    const stonesBeforeCashout = after15.spiritStones;
+    const finished = useWorldStore.getState().finishGrandChain('voluntary');
+    expect(finished).not.toBeNull();
+    expect(useWorldStore.getState().spiritStones).toBeGreaterThanOrEqual(stonesBeforeCashout);
   });
 });

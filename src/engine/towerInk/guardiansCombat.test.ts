@@ -286,6 +286,28 @@ describe('宽阔战场、元气骑士手感与护道人实机 AI 确定性模拟
     expect([xing.energy, feng.energy, s.player.charge]).toEqual([0, 35, charge]);
   });
 
+  it('青风绞杀的持续派生击杀不能给施法者返怒', () => {
+    const state = equippedState(['wu_yong'], { guLevel: 20 });
+    const setup = makeHordeSetup(state, { form: 'sword', auto: false, stance: 'A' }, 10);
+    const pulse = (power: number) => {
+      const s = createArena(setup);
+      const g = s.guardians![0], e = s.enemies[0];
+      s.tick = Math.ceil(e.spawnTick / 30) * 30 + 120;
+      e.wardHp = 0;
+      g.cdBasic = g.cdSkill = 100;
+      g.energy = 0;
+      e.hp = 1;
+      s.zones = [{ id: 1, ownerId: g.id, kind: 'tornado', x: e.x, y: e.y, color: g.color,
+        radius: 1, until: s.tick + 60, power, swallowedShots: 0 }];
+      stepGuardiansAndField(s);
+      return { hp: e.hp, energy: g.energy };
+    };
+    const miss = pulse(0), kill = pulse(100);
+    expect(miss.hp).toBe(1);
+    expect(kill.hp).toBe(0);
+    expect(kill.energy).toBe(miss.energy);
+  });
+
   it('15 位护道人全员上阵推演 5 秒均无异常且释放各自专属技能', () => {
     const allIds = Object.keys(STAR_GUARDIAN_MAP) as GuardianId[];
     for (let i = 0; i < allIds.length; i += 3) {

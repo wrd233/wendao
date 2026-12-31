@@ -1,6 +1,7 @@
-import {
+import * as builtins from '../../data/natalCraft/builtinRules'
+const {
   Math_PI, Math_cos, Math_floor, Math_max, Math_min, Math_round, Math_sin, Math_sqrt,
-} from '../../data/natalCraft/builtinRules';
+} = builtins
 import { DAO_ATTACH_META, type DaoAttachmentSnapshot } from '../../data/daoAttachment';
 import { active, boundedFor, distance, inRange, nearest, offset, point, primary, toward } from './geometry';
 import { cue, echoStrike, gainCharge, record, sealStrike } from './exchange';

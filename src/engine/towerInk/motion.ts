@@ -1,5 +1,7 @@
-import { Math_abs, Math_ceil, Math_floor, Math_max, Math_min, Math_round, Object_assign } from '../../data/natalCraft/builtinRules';
-import { K_attack, K_config, K_damage, K_dashUntil, K_destination, K_enemy, K_facing, K_filter, K_floor, K_guard, K_guardUntil, K_hazards, K_lastMove, K_length, K_manual, K_momentum, K_nextCast, K_nextDecision, K_openUntil, K_perfectSpent, K_player, K_poise, K_radius, K_ready, K_setup, K_shape, K_source, K_spawnTick, K_stars, K_start, K_tally, K_target, V_guard, V_manual } from '../../data/natalCraft/compactKeys';
+import * as builtins from '../../data/natalCraft/builtinRules'
+const { Math_abs, Math_ceil, Math_floor, Math_max, Math_min, Math_round, Object_assign } = builtins
+import * as fields from '../../data/natalCraft/compactKeys'
+const { K_attack, K_config, K_damage, K_dashUntil, K_destination, K_enemy, K_facing, K_filter, K_floor, K_guard, K_guardUntil, K_hazards, K_lastMove, K_length, K_manual, K_momentum, K_nextCast, K_nextDecision, K_openUntil, K_perfectSpent, K_player, K_poise, K_radius, K_ready, K_setup, K_shape, K_source, K_spawnTick, K_stars, K_start, K_tally, K_target, V_guard, V_manual } = fields
 import {
   active, arenaHalfX, arenaHalfY, boundary, boundedFor, clamp, clockwise, delta, distance, EPS, inside, nearest, norm,
   offset, point, scale, still, touches, toward, unit,

@@ -1,0 +1,775 @@
+{
+  "hit": [
+    "tick",
+    "kind",
+    "source",
+    "target",
+    "actual",
+    "broken"
+  ],
+  "frames": [
+    {
+      "floor": 51,
+      "firstAmountChange": [
+        [
+          12,
+          "蛊",
+          0,
+          6,
+          93.7176,
+          false
+        ],
+        [
+          12,
+          "蛊",
+          0,
+          6,
+          100.2162,
+          false
+        ]
+      ],
+      "sameOrderedEvents": 14,
+      "firstOrderChange": [
+        [
+          132,
+          "蛊",
+          0,
+          5,
+          100.7841,
+          false
+        ],
+        [
+          132,
+          "爆蛊反噬",
+          0,
+          4,
+          246.2038972145453,
+          true
+        ]
+      ],
+      "firstPlayerHpChange": null
+    },
+    {
+      "floor": 65,
+      "firstAmountChange": [
+        [
+          42,
+          "蛊",
+          0,
+          1,
+          132.9208,
+          false
+        ],
+        [
+          42,
+          "蛊",
+          0,
+          1,
+          142.2462,
+          false
+        ]
+      ],
+      "sameOrderedEvents": 713,
+      "firstOrderChange": [
+        [
+          5040,
+          "薄青绝技",
+          0,
+          1,
+          218.0908,
+          false
+        ],
+        null
+      ],
+      "firstPlayerHpChange": [
+        [
+          269,
+          139.5531,
+          140.4460973
+        ],
+        [
+          269,
+          139.5531,
+          140.5087469
+        ]
+      ]
+    }
+  ],
+  "v13": {
+    "beforeRest": {
+      "floor": 64,
+      "peak": 64,
+      "realm": 1,
+      "minor": 3,
+      "level": 30,
+      "stars": 1,
+      "stones": 3637,
+      "qi": 42930,
+      "team": [
+        "bo_qing"
+      ],
+      "rush": null,
+      "hearts": 8
+    },
+    "result": {
+      "wins": 14,
+      "reason": "timeout",
+      "peak": 2.133750551312595
+    },
+    "stages": [
+      {
+        "floor": 51,
+        "state": {
+          "floor": 50,
+          "peak": 50,
+          "realm": 1,
+          "minor": 3,
+          "level": 30,
+          "stars": 1,
+          "stones": 961,
+          "qi": 42930,
+          "team": [
+            "bo_qing"
+          ],
+          "rush": null,
+          "hearts": 0
+        },
+        "base": 847.7482931399995,
+        "dps": 1773.1235159259218,
+        "ehp": 204.0863218605548,
+        "spread": 2.091568370321806,
+        "attack": 234.32266860438997,
+        "allyAttack": [
+          241.37109447600997
+        ],
+        "pool": 2.271697506641641,
+        "pacing": 2.8124218374544134,
+        "barrier": "cross_one",
+        "enemy": 9171.095171241814,
+        "reason": "won",
+        "ticks": 732,
+        "left": 0,
+        "cross": [],
+        "execution": {
+          "gear": 0.1,
+          "divine": 0,
+          "dao": 0
+        },
+        "first": [
+          12,
+          "蛊",
+          0,
+          6,
+          93.7176,
+          false
+        ],
+        "last": [
+          732,
+          "本命追锋",
+          0,
+          22,
+          6.7485,
+          false
+        ]
+      },
+      {
+        "floor": 65,
+        "state": {
+          "floor": 64,
+          "peak": 64,
+          "realm": 1,
+          "minor": 3,
+          "level": 30,
+          "stars": 1,
+          "stones": 132916,
+          "qi": 53663,
+          "team": [
+            "bo_qing"
+          ],
+          "rush": null,
+          "hearts": 8
+        },
+        "base": 847.7482931399995,
+        "dps": 1808.8833878617856,
+        "ehp": 205.43994015414162,
+        "spread": 2.133750551312595,
+        "attack": 169.5473289388369,
+        "allyAttack": [
+          174.6473125933171
+        ],
+        "pool": 2.6312339092098314,
+        "pacing": 0.7663264127999351,
+        "barrier": "cross_one",
+        "enemy": 56267.23077091723,
+        "reason": "timeout",
+        "ticks": 5400,
+        "left": 0.10576409072322629,
+        "cross": [],
+        "execution": {
+          "gear": 0.1,
+          "divine": 0,
+          "dao": 0
+        },
+        "first": [
+          42,
+          "蛊",
+          0,
+          1,
+          132.9208,
+          false
+        ],
+        "last": [
+          5382,
+          "分剑",
+          0,
+          1,
+          16.8535,
+          false
+        ],
+        "tick5029": {
+          "hp": 8307.241570917462,
+          "fraction": 0.1476390690833716,
+          "hits": [
+            [
+              5029,
+              "神",
+              0,
+              1,
+              921.9982,
+              false
+            ],
+            [
+              5029,
+              "本命追锋",
+              0,
+              1,
+              22.6874,
+              false
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "g2": {
+    "beforeRest": {
+      "floor": 64,
+      "peak": 64,
+      "realm": 1,
+      "minor": 3,
+      "level": 30,
+      "stars": 1,
+      "stones": 3637,
+      "qi": 42930,
+      "team": [
+        "bo_qing"
+      ],
+      "rush": null,
+      "hearts": 8
+    },
+    "result": {
+      "wins": 29,
+      "reason": "timeout",
+      "peak": 2.2836540281866387
+    },
+    "stages": [
+      {
+        "floor": 51,
+        "state": {
+          "floor": 50,
+          "peak": 50,
+          "realm": 1,
+          "minor": 3,
+          "level": 30,
+          "stars": 1,
+          "stones": 961,
+          "qi": 42930,
+          "team": [
+            "bo_qing"
+          ],
+          "rush": null,
+          "hearts": 0
+        },
+        "base": 847.7482931399995,
+        "dps": 1896.0768959652207,
+        "ehp": 204.0863218605548,
+        "spread": 2.236603613723935,
+        "attack": 250.57126260585937,
+        "allyAttack": [
+          258.1084461850436
+        ],
+        "pool": 2.107336396413227,
+        "allocation": {
+          "paid": 0.16436111022841438,
+          "excess": 0.16436111022841438,
+          "trial": 0,
+          "encounter": 0,
+          "increments": {
+            "edge": 0,
+            "star": 0,
+            "constellation": 0,
+            "sinks": 0,
+            "swordDao": 0,
+            "cave": 0,
+            "optionalMore": 0.08000000000000007,
+            "otherBridges": 0.002195876043946887,
+            "additive": 0,
+            "tempo": 0.2246509635083973,
+            "form": 0,
+            "triggers": 1.7404895568608825
+          }
+        },
+        "pacing": 2.8124218374544134,
+        "barrier": "cross_one",
+        "enemy": 9171.095171241814,
+        "reason": "won",
+        "ticks": 750,
+        "left": 0,
+        "cross": [],
+        "execution": {
+          "gear": 0.1,
+          "divine": 0,
+          "dao": 0
+        },
+        "first": [
+          12,
+          "蛊",
+          0,
+          6,
+          100.2162,
+          false
+        ],
+        "last": [
+          750,
+          "薄青绝技",
+          0,
+          25,
+          264.0464,
+          false
+        ]
+      },
+      {
+        "floor": 65,
+        "state": {
+          "floor": 64,
+          "peak": 64,
+          "realm": 1,
+          "minor": 3,
+          "level": 30,
+          "stars": 1,
+          "stones": 132916,
+          "qi": 53663,
+          "team": [
+            "bo_qing"
+          ],
+          "rush": null,
+          "hearts": 8
+        },
+        "base": 847.7482931399995,
+        "dps": 1935.7896456755793,
+        "ehp": 205.43994015414162,
+        "spread": 2.283448591215149,
+        "attack": 181.44230082167678,
+        "allyAttack": [
+          186.9000852303928
+        ],
+        "pool": 2.467415279148724,
+        "allocation": {
+          "paid": 0.16436111022841438,
+          "excess": 0.16436111022841438,
+          "trial": 0,
+          "encounter": 0.0005424801673071933,
+          "increments": {
+            "edge": 0,
+            "star": 0,
+            "constellation": 0,
+            "sinks": 0,
+            "swordDao": 0,
+            "cave": 0,
+            "optionalMore": 0.08000000000000007,
+            "otherBridges": 0.34874231736183936,
+            "additive": 0,
+            "tempo": 0.23047330346377182,
+            "form": 0,
+            "triggers": 1.7476571781558055
+          }
+        },
+        "pacing": 0.7663264127999351,
+        "barrier": "cross_one",
+        "enemy": 56267.23077091723,
+        "reason": "won",
+        "ticks": 5029,
+        "left": 0,
+        "cross": [
+          {
+            "change": "only restore V13 team attack",
+            "reason": "timeout",
+            "ticks": 5400,
+            "left": 0.10576409072322629
+          },
+          {
+            "change": "no encounter",
+            "spread": 2.283407331139253,
+            "reason": "won",
+            "ticks": 5029,
+            "left": 0
+          },
+          {
+            "change": "no weapon reserve bonus",
+            "spread": 2.112200619541361,
+            "reason": "timeout",
+            "ticks": 5400,
+            "left": 0.11478995165581189
+          },
+          {
+            "change": "price excess back in pool",
+            "spread": 2.1209405903250134,
+            "reason": "timeout",
+            "ticks": 5400,
+            "left": 0.11112934854494295
+          }
+        ],
+        "execution": {
+          "gear": 0.1,
+          "divine": 0,
+          "dao": 0
+        },
+        "first": [
+          42,
+          "蛊",
+          0,
+          1,
+          142.2462,
+          false
+        ],
+        "last": [
+          5029,
+          "本命追锋",
+          0,
+          1,
+          4944.6264,
+          false
+        ],
+        "tick5029": {
+          "hp": 4944.626370917272,
+          "fraction": 0.08787754974202487,
+          "hits": [
+            [
+              5029,
+              "神",
+              0,
+              1,
+              986.683,
+              false
+            ],
+            [
+              5029,
+              "本命追锋",
+              0,
+              1,
+              4944.6264,
+              false
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "current": {
+    "beforeRest": {
+      "floor": 64,
+      "peak": 64,
+      "realm": 1,
+      "minor": 3,
+      "level": 30,
+      "stars": 1,
+      "stones": 3572,
+      "qi": 42930,
+      "team": [
+        "bo_qing"
+      ],
+      "rush": null,
+      "hearts": 8
+    },
+    "result": {
+      "wins": 24,
+      "reason": "timeout",
+      "peak": 1.281284188811692
+    },
+    "stages": [
+      {
+        "floor": 51,
+        "state": {
+          "floor": 50,
+          "peak": 50,
+          "realm": 1,
+          "minor": 3,
+          "level": 30,
+          "stars": 1,
+          "stones": 961,
+          "qi": 42930,
+          "team": [
+            "bo_qing"
+          ],
+          "rush": null,
+          "hearts": 0
+        },
+        "base": 847.7482931399995,
+        "dps": 1024.1316702471117,
+        "ehp": 204.0863218605548,
+        "spread": 1.2080610229880862,
+        "attack": 135.3415392775154,
+        "allyAttack": [
+          139.41261277898306
+        ],
+        "claims": [
+          {
+            "eventID": "equipped-path",
+            "axis": "p",
+            "value": 0
+          },
+          {
+            "eventID": "main-excess",
+            "axis": "w",
+            "value": 0.15224509671028127
+          },
+          {
+            "eventID": "worn-edge",
+            "axis": "equipment",
+            "value": 0
+          },
+          {
+            "eventID": "path-support",
+            "axis": "cultivation",
+            "value": 0.06000000000000005
+          },
+          {
+            "eventID": "tribulation",
+            "axis": "cultivation",
+            "value": 0
+          },
+          {
+            "eventID": "sword-dao",
+            "axis": "cultivation",
+            "value": 0
+          },
+          {
+            "eventID": "stat-projection",
+            "axis": "cultivation",
+            "value": 0.2589927124765638
+          },
+          {
+            "eventID": "constellation",
+            "axis": "world",
+            "value": 0
+          },
+          {
+            "eventID": "sinks",
+            "axis": "world",
+            "value": 0
+          },
+          {
+            "eventID": "cave",
+            "axis": "world",
+            "value": 0
+          },
+          {
+            "eventID": "squad",
+            "axis": "guardian",
+            "value": 0.5159195853991158
+          },
+          {
+            "eventID": "encounter-response",
+            "axis": "c",
+            "value": 0,
+            "active": false
+          },
+          {
+            "eventID": "survival",
+            "axis": "e",
+            "value": 0.370967741935484
+          }
+        ],
+        "pacing": 2.8124218374544134,
+        "barrier": "cross_one",
+        "enemy": 9171.095171241814,
+        "reason": "won",
+        "ticks": 852,
+        "left": 0,
+        "cross": [],
+        "execution": {
+          "gear": 0.1,
+          "divine": 0,
+          "dao": 0
+        },
+        "first": [
+          12,
+          "蛊",
+          0,
+          6,
+          54.13,
+          false
+        ],
+        "last": [
+          852,
+          "蛊",
+          0,
+          22,
+          36.6838,
+          false
+        ]
+      },
+      {
+        "floor": 65,
+        "state": {
+          "floor": 64,
+          "peak": 64,
+          "realm": 1,
+          "minor": 3,
+          "level": 30,
+          "stars": 1,
+          "stones": 132851,
+          "qi": 53663,
+          "team": [
+            "bo_qing"
+          ],
+          "rush": null,
+          "hearts": 8
+        },
+        "base": 847.7482931399995,
+        "dps": 1084.264035838286,
+        "ehp": 205.43994015414162,
+        "spread": 1.2789928857565125,
+        "attack": 101.62848106982074,
+        "allyAttack": [
+          104.68546578040093
+        ],
+        "claims": [
+          {
+            "eventID": "equipped-path",
+            "axis": "p",
+            "value": 0
+          },
+          {
+            "eventID": "main-excess",
+            "axis": "w",
+            "value": 0.15225892355819487
+          },
+          {
+            "eventID": "worn-edge",
+            "axis": "equipment",
+            "value": 0
+          },
+          {
+            "eventID": "path-support",
+            "axis": "cultivation",
+            "value": 0.06000000000000005
+          },
+          {
+            "eventID": "tribulation",
+            "axis": "cultivation",
+            "value": 0
+          },
+          {
+            "eventID": "sword-dao",
+            "axis": "cultivation",
+            "value": 0
+          },
+          {
+            "eventID": "stat-projection",
+            "axis": "cultivation",
+            "value": 0.8998924338873344
+          },
+          {
+            "eventID": "constellation",
+            "axis": "world",
+            "value": 0
+          },
+          {
+            "eventID": "sinks",
+            "axis": "world",
+            "value": 0
+          },
+          {
+            "eventID": "cave",
+            "axis": "world",
+            "value": 0
+          },
+          {
+            "eventID": "squad",
+            "axis": "guardian",
+            "value": 0.5120844202918243
+          },
+          {
+            "eventID": "encounter-response",
+            "axis": "c",
+            "value": 0.0034120698153406594,
+            "active": true
+          },
+          {
+            "eventID": "survival",
+            "axis": "e",
+            "value": 0.4011503479397722
+          }
+        ],
+        "pacing": 0.7663264127999351,
+        "barrier": "cross_one",
+        "enemy": 31509.649231713647,
+        "reason": "won",
+        "ticks": 5029,
+        "left": 0,
+        "cross": [
+          {
+            "change": "only restore V13 team attack",
+            "reason": "won",
+            "ticks": 3312,
+            "left": 0
+          }
+        ],
+        "execution": {
+          "gear": 0.1,
+          "divine": 0,
+          "dao": 0
+        },
+        "first": [
+          42,
+          "蛊",
+          0,
+          1,
+          79.6742,
+          false
+        ],
+        "last": [
+          5029,
+          "本命追锋",
+          0,
+          1,
+          2749.7346,
+          false
+        ],
+        "tick5029": {
+          "hp": 2749.734631713676,
+          "fraction": 0.08726643103808783,
+          "hits": [
+            [
+              5029,
+              "神",
+              0,
+              1,
+              552.6556,
+              false
+            ],
+            [
+              5029,
+              "本命追锋",
+              0,
+              1,
+              2749.7346,
+              false
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

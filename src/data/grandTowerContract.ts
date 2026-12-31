@@ -69,9 +69,20 @@ export function grandDomShape(slot: number): number {
 }
 
 /** 10e §2.1 整关血量秒系数 B(slot) */
-export function grandStageHpBudget(slot: number): number {
+export function grandStageHpBudget(slot: number, domain = 1): number {
   const j = Math.max(1, Math.min(STAGES_PER_DOMAIN, Math.floor(slot)));
   if (j === 50) return 34;
+  // 方案 I 在前期留出未解锁的主修席和超额主兵空间。第一道硬墙及
+  // 随后的两名头目按上域预算渐进恢复血量。不读取玩家配置或蓄势。
+  if (domain > 1 && (j === 15 || j === 20 || j === 25)) {
+    const L = domainBudgetFor(domain - 1).maxSpreadL
+    const low = DOMAIN_BUDGET_SPECS[0].from
+    const high = DOMAIN_BUDGET_SPECS[1].to
+    // 重甲未破时只承受 65% 伤害，首墙需另留连续作战的破甲时间。
+    const entry = j === 15 ? .56 : .65
+    const share = entry + (1 - entry) * ((L - low) / (high - low)) ** 2
+    return (j === 15 ? 22 : 18) * share
+  }
   if (j === 15 || j === 30 || j === 45) return 22;
   if (j % 5 === 0) return 18;
   const mod = j % 5;

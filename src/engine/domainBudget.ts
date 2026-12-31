@@ -69,7 +69,7 @@ export function grandEnemy(ref: GrandStageRef): InkSetup['enemy'] {
   const d = Math.min(12, domain - 1)
   const entry = spine(domain, 0, levels[d], Math.min(5, Math.max(1, d)), coreMeridians().dps)
   const threshold = entry / 1.65 * domainShape(ref)
-  const hp = threshold * grandStageHpBudget(slot)
+  const hp = threshold * grandStageHpBudget(slot, domain)
   const attack = (150 + 33 * realms[d]) * .12 * grandStageThreatMult(slot)
   return { name: title, domainId: d + 1, domain: theme.name, phase: spec.signatureLabel,
     boss: ref.isMiniBoss || ref.isDomainBoss, hp, attack, speed: 1, defense: 0 }
@@ -91,7 +91,10 @@ function referenceResponse(setup: InkSetup, domain: number, slot = 50): Response
     ...setup,
     // Old-domain executions are not a source of reference DPS. Calibrating a
     // one-hit kill against the inexhaustible dummy would erase the rematch bonus.
-    artifacts: setup.artifacts?.old ? { ...setup.artifacts, swordRadius: 0, swordRain: false } : setup.artifacts,
+    // Count is already embodied in bond/chronicle. oldDamage is applied after
+    // pricing. Neither can change a hit on the reference, even for a box swap.
+    artifacts: setup.artifacts?.old
+      ? { ...setup.artifacts, swordRadius: 0, swordRain: false, oldDamage: 1, count: 0 } : setup.artifacts,
     grandStage: ref, floor: ref.stage, oldBossAwe: false, auto: true,
     fingerprint: '', eventSeed: ref.role === 'formation' ? setup.eventSeed : 1024 ^ 0x513ab, chainStacks: 0, carryCharge: undefined, carryMomentum: undefined,
     demonIntrusion: null, heartDemonGauge: 0,
@@ -151,7 +154,9 @@ function kingPacing(ref: GrandStageRef, core: Response) {
   const entry = spine(ref.domain, 0, levels[d], Math.min(5, Math.max(1, d)), 1)
   const exit = spine(ref.domain, 3, levels[d + 1], Math.min(5, d + 1), 1)
   const nominal = entry / 1.65 * domainShape(ref) * grandStageHpBudget(ref.slot) / exit
-  const firstWindow = returnWindow * 2.55 * OLD_DOMAIN_BOSS_AWE_MULT
+  // Once coreLoadout starts pricing a golden core, leave room for the signed
+  // cost of missing quality. Keep the same window for first clears and returns.
+  const firstWindow = realms[d] >= 4 ? 22 : returnWindow * 2.55 * OLD_DOMAIN_BOSS_AWE_MULT
   // Summoning kings divert attacks to their adds after the opening volley.
   return nominal / firstWindow * Math.min(1, core.dps / core.opening)
 }
@@ -226,7 +231,13 @@ export function freezeDomainBudget(s: GameState, stats: DerivedStats, setup: Ink
   const credited = edgeAt(Math.min(effective, ceiling))
   const excess = Math.log(edgeAt(effective) / credited * (unit / cappedUnit))
   const relative = (key: keyof typeof channels) => channels[key] / reference.channels[key]
-  const encounter = sample === 50 ? 0 : Math.log(cappedUnit / cappedKing / pacing)
+  // Partition a single measured response. Only the part realised against both
+  // targets is permanent. A favourable matchup activates c. A shortfall reduces
+  // the very same trigger projection before it is signed, never a second debit
+  // against unrelated weapon or mastery gains.
+  const matched = sample === 50 ? cappedKing : cappedUnit / pacing
+  const common = Math.min(cappedKing, matched)
+  const encounter = Math.log(matched / common)
   const att = setup.daoAttach
   const active = att?.awakened ? [att.dao, ...s.activeSingularities.filter(id => id !== att.dao)] : s.activeSingularities
   const seals = sealChannels({ ...s, activeSingularities: active })
@@ -241,7 +252,7 @@ export function freezeDomainBudget(s: GameState, stats: DerivedStats, setup: Ink
   const solo = squad ? referenceResponse({ ...capped, starSquad: undefined }, ref.domain).dps : cappedKing
   const guardian = aura * cappedKing / solo
   const projected = relative('otherBridges') * relative('optionalMore') * relative('additive')
-    * relative('tempo') * relative('form') * relative('triggers') * (cappedKing / response.dps) / guardian
+    * relative('tempo') * relative('form') * relative('triggers') * (common / response.dps) / guardian
   const claims: BudgetClaim[] = [
     { eventID: 'equipped-path', axis: 'p', value: primary },
     { eventID: 'main-excess', axis: 'w', value: excess },
@@ -254,7 +265,7 @@ export function freezeDomainBudget(s: GameState, stats: DerivedStats, setup: Ink
     { eventID: 'sinks', axis: 'world', value: Math.log(relative('sinks')) },
     { eventID: 'cave', axis: 'world', value: Math.log(relative('cave')) },
     { eventID: 'squad', axis: 'guardian', value: Math.log(guardian) },
-    { eventID: 'encounter-response', axis: 'c', value: encounter, active: sample !== 50 },
+    { eventID: 'encounter-response', axis: 'c', value: encounter, active: matched > common },
     { eventID: 'survival', axis: 'e', value: response.ehp / reference.response.ehp - 1 },
   ]
   const budget = domainBudget(domain, claims)

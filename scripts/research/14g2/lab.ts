@@ -53,6 +53,7 @@ export const setup = (s: GameState, floor: number, p: Partial<TowerPlan> = {}) =
 
 // Frame observers live here, not in the production tick or the replay signature.
 export function fight(z: InkSetup, detail = false) {
+  detail ||= process.env.V15_TRACE === '1'
   const b = z.budget!
   const a = createArena(z)
   const roster = a.enemies.filter((e) => !e.intrusion && !e.treasure)
@@ -108,10 +109,10 @@ export function fight(z: InkSetup, detail = false) {
     stance: z.stance,
     team: z.starSquad?.members.map((g) => g.id).join('+') ?? '',
     domain: b.domain,
-    X: b.X,
+    X: b.U ?? b.X,
     spread: b.spread,
     fingerprint: z.fingerprint,
-    engagement: b.allocation?.encounter ?? 0,
+    engagement: b.c ?? b.allocation?.encounter ?? 0,
     limit: b.L,
     base: b.baseDps,
     dps: b.targetDps,

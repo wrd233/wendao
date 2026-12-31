@@ -1,6 +1,7 @@
-import {
+import * as builtins from '../../data/natalCraft/builtinRules'
+const {
   Math_PI, Math_abs, Math_atan2, Math_cos, Math_floor, Math_max, Math_min, Math_round, Math_sin, Math_sqrt,
-} from '../../data/natalCraft/builtinRules';
+} = builtins
 import {
   grandEcologyFor, ENEMY_ARCHETYPES, TOWER_BOSS_MAP, bossSpecForFloor, fallbackArchetypeForRole, towerThemeForFloor,
   type EnemyArchetypeId, type TowerThemeConfig,

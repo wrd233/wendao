@@ -159,12 +159,21 @@ describe('有证材料、相容边界和不可递归的塑形',()=>{
    }
    expect(new Set(crossed.map(e=>e.root+':'+e.strand)).size).toBe(crossed.length)
  })
- it('低功耗不改判定或逻辑轨迹；单层含四潮，极值下物理队列有界',()=>{
+ describe('低功耗不改判定或逻辑轨迹；单层含四潮，极值下物理队列有界',()=>{
   const {game,build}=trial(wood,{...basic,trigger:'outward',aim:'crowd',branches:2,tether:true})
   const req={floor:44,plan:{...basePlan,auto:true,stance:'B' as const},build}
-  const [a,b,c]=(['rich','eco','still'] as const).map(profile=>replayTower(game,{...req,profile}))
-  expect([b.result,c.result]).toEqual([a.result,a.result]);expect(b.trace).toEqual(a.trace);expect(c.trace).toEqual(a.trace)
-  expect(a.metrics.peakFlights).toBeLessThanOrEqual(FLIGHT_CAP);expect(a.contract.roster.length).toBe(36)
-  expect(c.view.frames.every(f=>f.events.length<=3&&f.events.every(e=>e.phase!=='pass'))).toBe(true)
+  let rich: ReturnType<typeof replayTower>
+  const reference=()=> rich ??= replayTower(game,{...req,profile:'rich'})
+  it('完整特效下四潮与队列上限',()=>{
+   const a=reference()
+   expect(a.metrics.peakFlights).toBeLessThanOrEqual(FLIGHT_CAP)
+   expect(a.contract.roster.length).toBe(36)
+  })
+  it.each(['eco','still'] as const)('%s 逐帧复核',profile=>{
+   const a=reference(), b=replayTower(game,{...req,profile})
+   expect(b.result).toEqual(a.result)
+   expect(b.trace).toEqual(a.trace)
+   if(profile==='still') expect(b.view.frames.every(f=>f.events.length<=3&&f.events.every(e=>e.phase!=='pass'))).toBe(true)
+  })
  })
 })

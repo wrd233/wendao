@@ -1,5 +1,7 @@
-import { Math_ceil, Math_cos, Math_floor, Math_max, Math_min, Math_round, Math_sin, Number_isFinite, Number_isInteger } from '../../data/natalCraft/builtinRules';
-import { K_carryCharge, K_carryMomentum, K_charge, K_charge12, K_creatures, K_effects, K_enemies, K_enemy, K_every, K_floor, K_fragmentCrit, K_length, K_maxHp, K_mechanisms, K_momentum, K_nextCast, K_openUntil, K_orbit, K_origin, K_player, K_poise, K_radius, K_reflux, K_shield, K_spawnTick, K_split, K_start, K_venom, K_venomUntil } from '../../data/natalCraft/compactKeys';
+import * as builtins from '../../data/natalCraft/builtinRules'
+const { Math_ceil, Math_cos, Math_floor, Math_max, Math_min, Math_round, Math_sin, Number_isFinite, Number_isInteger } = builtins
+import * as fields from '../../data/natalCraft/compactKeys'
+const { K_carryCharge, K_carryMomentum, K_charge, K_charge12, K_creatures, K_effects, K_enemies, K_enemy, K_every, K_floor, K_fragmentCrit, K_length, K_maxHp, K_mechanisms, K_momentum, K_nextCast, K_openUntil, K_orbit, K_origin, K_player, K_poise, K_radius, K_reflux, K_shield, K_spawnTick, K_split, K_start, K_venom, K_venomUntil } = fields
 import type { InkSetup } from '../towerFusion'
 import { bounded, point } from './geometry'
 import type { ArenaEnemy, ArenaState, InkFlow } from './types'
@@ -166,7 +168,10 @@ export function gather(s: ArenaState, sweep: boolean) {
     if (b.end <= s.tick || sweep) {
       f.picked++
       f.earned += b.gold ? 2 : 1
-      if (!b.derived) gain += b.gold ? 3 : 1
+      // Classical four-tide encounters have no chain charge bonus or star
+      // orbs. Concentrate their burst on the native gold bead. A derived
+      // finisher never grants charge, even on the fifth kill.
+      if (!b.derived) gain += b.gold ? (s.setup.grandStage || s.setup.ecologyV2 ? 3 : 4) : 1
       gold ||= b.gold
       continue
     }

@@ -107,7 +107,11 @@ export function createWorldBossArena(setup: WorldBossSetup, seed: number): World
       if (e !== boss || trueDamage) return frenzy
       // The counter reflects the pressure of the incoming strike. It shares a
       // vulnerability window with the core instead of multiplying both bonuses.
-      const counter = tick < this.counterUntil ? .70 * (this.mechanics.length > 1 ? 1.45 : 1) : 0
+      // At twenty stacks frenzy is already +80%. A timed counter must still
+      // beat it. Dual encounters keep a single (non-stacking) counter window.
+      const counter = tick < this.counterUntil
+        ? this.mechanics.length > 1 ? 1.08 : this.mechanics.includes(bones) ? .85 : .70
+        : 0
       const opening = (tick < this.brokenUntil ? 1.8 : 0) + (tick < this.stunnedUntil ? 1.5 : 0)
       return (Math.max(frenzy, 1 + counter, tick < this.exposedUntil ? 1.45 : 1) + opening) *
         (this.shieldHp > 0 ? .25 : 1) * (this.castEnd ? .22 : 1)

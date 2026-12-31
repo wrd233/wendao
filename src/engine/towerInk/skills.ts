@@ -1,5 +1,7 @@
-import { Math_ceil, Math_floor, Math_max, Math_min, Object_assign } from '../../data/natalCraft/builtinRules';
-import { K_actual, K_apexSkillName, K_charge, K_charge12, K_config, K_enemy, K_filter, K_floor, K_freeze, K_guard, K_guardUntil, K_hazards, K_includes, K_length, K_manual, K_maxHp, K_mechanisms, K_nextCast, K_openUntil, K_orbit, K_origin, K_pendingQ, K_phase, K_player, K_ready, K_setup, K_shield, K_slice, K_tally, K_venomPoint, K_venomUntil, K_witnesses } from '../../data/natalCraft/compactKeys';
+import * as builtins from '../../data/natalCraft/builtinRules'
+const { Math_ceil, Math_floor, Math_max, Math_min, Object_assign } = builtins
+import * as fields from '../../data/natalCraft/compactKeys'
+const { K_actual, K_apexSkillName, K_charge, K_charge12, K_config, K_enemy, K_filter, K_floor, K_freeze, K_guard, K_guardUntil, K_hazards, K_includes, K_length, K_manual, K_maxHp, K_mechanisms, K_nextCast, K_openUntil, K_orbit, K_origin, K_pendingQ, K_phase, K_player, K_ready, K_setup, K_shield, K_slice, K_tally, K_venomPoint, K_venomUntil, K_witnesses } = fields
 import { active, bounded, clockwise, delta, distance, dot, extra, inLane, inRange, nearest,
   offset, point, primary, toward } from './geometry'
 import { cue, gainCharge, record, skillStrike, impact, DIVINE } from './exchange'

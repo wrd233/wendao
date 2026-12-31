@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { GRAND_DOMAIN_ENEMY_REALMS, MAJOR_REALM_TIER_BY_INDEX } from '../data/fiveDomainsContract'
 import { MERIDIAN_NODES } from '../data/meridians'
 import { evaluateRealmSuppression as pressure, getEnemyRealmForStage } from './realmSuppression'
@@ -90,7 +90,7 @@ describe('五域道压', () => {
       })
     }
   })
-  it('炼气圆满一星高配连战 2-1 至 2-15，逐关胜利入账后破限', () => {
+  describe('炼气圆满一星高配连战 2-1 至 2-15，逐关胜利入账后破限', { concurrent: false }, () => {
     const s = createGrandInitialState(1)
     s.realmIndex = 1
     s.unlockedTalents = ['body_root', 'body_recover', 'sword_many', 'spirit_strike']
@@ -112,12 +112,17 @@ describe('五域道压', () => {
     Object.assign(s, projectLifetime(s, bag))
     const plan = { form: 'gu', stance: 'A', auto: true, ecology: true } as const
     const get = useWorldStore.getState
-    const previous = get()
-    useWorldStore.setState({ ...s, saveStatus: 'ready', saveEpoch: previous.saveEpoch + 1 })
-    try {
+    let previous: ReturnType<typeof get>
+    let arena: ReturnType<typeof createArena>
+    beforeAll(() => {
+      previous = get()
+      useWorldStore.setState({ ...s, saveStatus: 'ready', saveEpoch: previous.saveEpoch + 1 })
       const start = get().beginGrandChain(plan, 51)!
-      const arena = createArena(start.setup)
-      for (let stage = 51; stage <= 65; stage++) {
+      arena = createArena(start.setup)
+    })
+    // Reuse the real 120 Hz chain. An isolated test replays its prerequisites.
+    it.each(Array.from({ length: 15 }, (_, i) => 51 + i))('连战至 %i', target => {
+      for (let stage = get().bestTowerWave + 1; stage <= target; stage++) {
         expect(grandTowerWorldLimit(get())).toBe(stage)
         expect(getEffectiveCapsWithDao(get()).weaponStarCap).toBe(1)
         expect(evaluateDisclosureNode(get(), 'gear_forge_star').unlocked).toBe(false)
@@ -134,6 +139,8 @@ describe('五域道压', () => {
         expect(get().bestTowerWave).toBe(stage)
         if (stage < 65) advanceChainStage(arena, receipt.nextSetup!)
       }
+      expect(get().bestTowerWave).toBe(target)
+      if (target !== 65) return
       get().finishGrandChain('voluntary')
       expect(get().realmIndex).toBe(1)
       expect(evaluateDisclosureNode(get(), 'gear_forge_star').reason).toBe('stage')
@@ -142,10 +149,11 @@ describe('五域道压', () => {
       if (!star.ok) throw Error(star.reason)
       const saved = parseSave(serializeSave({ ...get(), ...star.patch }))!
       expect(readLifetime(saved).items.find(o => o.id === bag.slots.weapon)?.stars).toBe(2)
-    } finally {
+    })
+    afterAll(() => {
       get().finishGrandChain('voluntary')
       const reset = Object.fromEntries(Object.keys(get()).filter(key => !(key in previous)).map(key => [key, undefined]))
       useWorldStore.setState({ ...reset, ...previous })
-    }
-  }, 120_000)
+    })
+  })
 })
