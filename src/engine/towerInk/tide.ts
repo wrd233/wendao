@@ -1,5 +1,7 @@
-import { Math_ceil, Math_cos, Math_floor, Math_max, Math_min, Math_round, Math_sin, Number_isFinite, Number_isInteger } from '../../data/natalCraft/builtinRules';
-import { K_carryCharge, K_carryMomentum, K_charge, K_charge12, K_creatures, K_effects, K_enemies, K_enemy, K_every, K_floor, K_fragmentCrit, K_length, K_maxHp, K_mechanisms, K_momentum, K_nextCast, K_openUntil, K_orbit, K_origin, K_player, K_poise, K_radius, K_reflux, K_shield, K_spawnTick, K_split, K_start, K_venom, K_venomUntil } from '../../data/natalCraft/compactKeys';
+import * as builtins from '../../data/natalCraft/builtinRules'
+const { Math_ceil, Math_cos, Math_floor, Math_max, Math_min, Math_round, Math_sin, Number_isFinite, Number_isInteger } = builtins
+import * as fields from '../../data/natalCraft/compactKeys'
+const { K_carryCharge, K_carryMomentum, K_charge, K_charge12, K_creatures, K_effects, K_enemies, K_enemy, K_every, K_floor, K_fragmentCrit, K_length, K_maxHp, K_mechanisms, K_momentum, K_nextCast, K_openUntil, K_orbit, K_origin, K_player, K_poise, K_radius, K_reflux, K_shield, K_spawnTick, K_split, K_start, K_venom, K_venomUntil } = fields
 import type { InkSetup } from '../towerFusion'
 import { bounded, point } from './geometry'
 import type { ArenaEnemy, ArenaState, InkFlow } from './types'
@@ -137,7 +139,7 @@ export function waveCleared(s: ArenaState) {
 const streakWindow = 204
 /** Only the one transition from a living enemy to zero calls this. A bead is
  * an in-battle resource: neither this file nor the result ever pays currency. */
-export function fallen(s: ArenaState, foe: ArenaEnemy) {
+export function fallen(s: ArenaState, foe: ArenaEnemy, derived = false) {
   const f = s.flow
   if (f.waves === 1 && !s.setup.grandStage) return
   f.kills++
@@ -148,7 +150,7 @@ export function fallen(s: ArenaState, foe: ArenaEnemy) {
   const angle = foe.id * 2.39996322973
   const spread = .42 + .08 * (foe.id % 4)
   f.beads.push({
-    ...point(foe), id: foe.id, [K_origin]: point(foe), [K_start]: s.tick, end: s.tick + 39 + foe.id % 8,
+    ...point(foe), id: foe.id, derived, [K_origin]: point(foe), [K_start]: s.tick, end: s.tick + 39 + foe.id % 8,
     arcX: spread * Math_cos(angle), arcY: spread * Math_sin(angle), gold,
   })
 }
@@ -161,11 +163,15 @@ export function gather(s: ArenaState, sweep: boolean) {
   if (s.tick - f.lastKill > streakWindow) f.streak = 0
   if (!beads[K_length]) return
   let keep = 0, gain = 0, gold = false
+  const picked = f.picked
   for (const b of beads) {
     if (b.end <= s.tick || sweep) {
       f.picked++
       f.earned += b.gold ? 2 : 1
-      gain += b.gold ? 3 : 1
+      // Classical four-tide encounters have no chain charge bonus or star
+      // orbs. Concentrate their burst on the native gold bead. A derived
+      // finisher never grants charge, even on the fifth kill.
+      if (!b.derived) gain += b.gold ? (s.setup.grandStage || s.setup.ecologyV2 ? 3 : 4) : 1
       gold ||= b.gold
       continue
     }
@@ -183,7 +189,7 @@ export function gather(s: ArenaState, sweep: boolean) {
     beads[keep++] = b
   }
   beads[K_length] = keep
-  if (!gain) return
+  if (picked === f.picked) return
   p[K_charge12] = Math_min(1200, p[K_charge12] + gain * 12 * (1 + s.chainMomentum.chargeGainBonus))
   p[K_charge] = p[K_charge12] / 12
   // Four floors can fill the seal. Long strings reach the floor cap earlier.

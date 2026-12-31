@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { grandDomShape, grandStageHpBudget, grandStageThreatMult, grandStageTimeLimitSec, toGrandStageRef } from '../data/grandTowerContract'
+import { domainBudgetFor, grandDomShape, grandStageHpBudget, grandStageThreatMult, grandStageTimeLimitSec, toGrandStageRef } from '../data/grandTowerContract'
 import { MERIDIAN_NODES } from '../data/meridians'
 import { battleCritical } from './battleMedicine'
 import { combatDomain, domainBudget, grandEnemy } from './domainBudget'
@@ -38,18 +38,30 @@ function equipped(realmIndex = 10, enhance = 20) {
 }
 
 describe('同域旁路预算', () => {
+  it('中段战斗预算只影响首墙至第二头目，首域与后段完整保留', () => {
+    for (const slot of [15, 20, 25]) {
+      const full = slot === 15 ? 22 : 18
+      expect(grandStageHpBudget(slot, 1)).toBe(full)
+      expect(grandStageHpBudget(slot, 2)).toBeCloseTo((slot === 15 ? .56 : .65) * full)
+      const rows = Array.from({ length: 11 }, (_, i) => grandStageHpBudget(slot, i + 2))
+      expect(rows).toEqual([...rows].sort((a, b) => a - b))
+      expect(rows.slice(-3)).toEqual([full, full, full])
+    }
+    for (const slot of [5, 10, 14, 16, 24, 26, 30, 45, 50])
+      expect(grandStageHpBudget(slot, 2)).toBe(grandStageHpBudget(slot))
+  })
   it('所有域段、零投入、半饱和与极限攻击和生存', () => {
     for (let d = 1; d <= 13; d++) {
-      const L = d <= 3 ? 2.5 : d < 8 ? 4.5 : 5.8
-      const S = d === 1 ? 1 : d <= 3 ? 1.12 : 1.6
-      const K = d <= 3 ? .85 : 2.6
-      expect(domainBudget(d, 0, 0, 0)).toMatchObject({ spread: 1, survival: 1 })
-      const half = domainBudget(d, 3, K, 1.5)
-      expect(half.spread).toBeCloseTo((S + L) / 2)
-      expect(half.survival).toBeCloseTo((1 + Math.sqrt(L)) / 2)
-      const stress = domainBudget(d, 100, 1e12, 1e12)
-      expect(stress.spread).toBeLessThanOrEqual(L)
-      expect(stress.survival).toBeLessThanOrEqual(Math.sqrt(L))
+      const { maxSpreadL: L } = domainBudgetFor(d)
+      expect(domainBudget(d, [])).toMatchObject({ spread: 1, survival: 1 })
+      const half = domainBudget(d, [
+        { eventID: 'primary', axis: 'p', value: .3 },
+        { eventID: 'main', axis: 'w', value: .8 },
+        { eventID: 'world', axis: 'world', value: 2.6 },
+        { eventID: 'body', axis: 'e', value: 1.5 },
+      ])
+      expect(half.spread).toBeCloseTo((1 + L ** .88) / 2, 12)
+      expect(half.survival).toBeCloseTo((1 + Math.sqrt(L)) / 2, 12)
     }
   })
   it('同物双原件按座位互换，借星只进主位，外借原件不生效', () => {
@@ -83,7 +95,7 @@ describe('同域旁路预算', () => {
     bag.slots.natal = twin.id
     expect(wornOriginals23(s)).toEqual([twin])
   })
-  it('丹药与星宿共用一个暴击结算点，成色仅软增灵气和 X', () => {
+  it('丹药与星宿共用一个暴击结算点，成色仅软增灵气和 U', () => {
     expect(battleCritical(1.1, 3, 4, .25)).toEqual({ crit: .95, critDamage: 3.2, expected: 1 + .95 * 2.2 })
     const { s } = equipped()
     const stats = computeDerivedStats(s)
@@ -95,28 +107,26 @@ describe('同域旁路预算', () => {
       for (const key of ['swordDamage','herbGrowthSpeed','caveQiPerSec','furnaceSpeed'] as const)
         expect(derived[key]).toBe(stats[key])
       const next = makeInkSetup(changed, plan, 600, derived)
-      expect(next.budget!.X - setup.budget!.X).toBeCloseTo(g)
-      expect(next.player.attack / setup.player.attack).toBeCloseTo(next.budget!.B / setup.budget!.B)
+      expect(next.budget!.U - setup.budget!.U).toBeCloseTo(g)
+      expect(next.player.attack / setup.player.attack).toBeCloseTo(next.budget!.spread / setup.budget!.spread)
     }
     const maxed = makeHordeSetup(s, plan, 600, { ...stats, critChance: 2, critMultiplier: 11.424 })
     expect(maxed.player).toMatchObject({ crit: .95, critDamage: 3.2 })
     expect(maxed.budget?.crit).toBeCloseTo(3.09)
   })
-  it('迁移保底只补已证域的战斗槽，追平后退出，不写入原件或库存', () => {
-    const { s, main } = equipped(5, 1)
-    s.bestTowerWave = 300
-    s.legacyMigrationFloorCap = 250
-    const raw = JSON.stringify(s)
-    const credit = makeHordeSetup(s, plan, 301).budget!.baseDps
-    expect(JSON.stringify(s)).toBe(raw)
-    expect(credit).toBeGreaterThan(makeHordeSetup({ ...s, legacyMigrationFloorCap: 0 }, plan, 301).budget!.baseDps)
-    main.enhance = 100
-    main.stars = 5
-    delete s.legacyMigrationFloorCap
-    expect(makeHordeSetup(s, plan, 301).budget!.baseDps).toBe(credit)
-    main.enhance = 108
-    expect(makeHordeSetup({ ...s, legacyMigrationFloorCap: 250 }, plan, 301).budget!.baseDps).toBe(
-      makeHordeSetup(s, plan, 301).budget!.baseDps)
+  it('新前沿与旧王严格分离，不能用当世进度解封未有峰值的关', () => {
+    const { s } = equipped(5, 100)
+    s.reincarnationArtifacts = { owned: { ten_thousand_swords_box: 5 }, pendingChoices: [] }
+    s.bestTowerWave = 250
+    s.towerPeakWave = 199
+    const fresh = makeHordeSetup(s, plan, 200)
+    expect(fresh.oldBossAwe).toBe(false)
+    expect(fresh.artifacts?.old).toBe(false)
+    expect(fresh.budget!.targetDps).toBe(fresh.budget!.baseDps * fresh.budget!.spread)
+    const old = makeHordeSetup({ ...s, towerPeakWave: 200 }, plan, 200)
+    expect(old.oldBossAwe).toBe(true)
+    expect(old.budget!.targetDps).toBeGreaterThan(fresh.budget!.targetDps)
+    expect(makeHordeSetup(s, plan, 200)).toEqual(fresh)
   })
   it('地脉不重复投影，三槽加算，副印不能侵占主印', () => {
     const { s } = equipped()
@@ -132,15 +142,15 @@ describe('同域旁路预算', () => {
     const first = makeHordeSetup(s, plan, 600).budget!
     s.activeSingularities.push('cave_world')
     const second = makeHordeSetup(s, plan, 600).budget!
-    expect(second.P).toBe(first.P)
-    expect(second.X).toBeGreaterThan(first.X)
+    expect(second.p).toBe(first.p)
+    expect(second.U).toBeGreaterThan(first.U)
     expect(combatDomain({ ...s, realmIndex: 4, domainSegment: 1 })).toBe(5)
     expect(combatDomain({ ...s, realmIndex: 5, domainSegment: 1 })).toBe(7)
   })
   it('已破且已通的旧王独享威压，乱入、派生、首通与本域无外溢', () => {
     const { s } = equipped(2)
     expect(makeInkSetup(s, plan, 50).oldBossAwe).toBe(false)
-    s.bestTowerWave = 100
+    s.bestTowerWave = s.towerPeakWave = 100
     expect(makeInkSetup(s, plan, 100).oldBossAwe).toBe(false)
     expect(makeInkSetup(s, plan, 45).oldBossAwe).toBe(false)
     const setup = makeHordeSetup(s, plan, 50)
@@ -189,7 +199,7 @@ describe('微观关谱', () => {
         }
       }
       const entry = grandEnemy(toGrandStageRef(floor - ref.slot + 1))
-      const shape = setup.enemy.hp / entry.hp * 7 / grandStageHpBudget(ref.slot)
+      const shape = setup.enemy.hp / entry.hp * 7 / grandStageHpBudget(ref.slot, ref.domain)
       if (ref.domain <= 5 || ref.slot <= 35) expect(shape).toBeCloseTo(grandDomShape(ref.slot))
       else {
         const prev = grandEnemy(toGrandStageRef(floor - 1))
@@ -247,23 +257,33 @@ describe('微观关谱', () => {
     stepArena(a)
     expect(a.status).toBe('timeout')
   })
-  it('无小游戏的主线连闯，关间时间单调', () => {
+  describe('无小游戏的主线连闯，关间时间单调', () => {
+    // One uninterrupted encounter. Lazy prefixes keep any filtered stage independently reproducible.
     const { s } = equipped(1, 0)
-    const a = createArena(makeHordeSetup(s, plan, 1))
-    for (let floor = 1; floor <= 15; floor++) {
-      const before = a.tick
-      if (floor > 1) advanceChainStage(a, makeHordeSetup(s, plan, floor))
-      stepArena(a, 7300)
-      console.info('连闯', floor, (a.tick - a.stageStartTick) / 120, a.player.hp, a.status)
-      expect(a.tick).toBeGreaterThan(before)
-      if (floor < 15) expect(a.status).toBe('win')
-      else {
-        const rematch = runInkDuel(makeHordeSetup({ ...s, minorSubStage: 1 }, plan, 15))
-        console.info('域墙中期', rematch.reason, rematch.ticks / 120)
-        expect(a.status).toBe('lose')
-        expect(rematch.won).toBe(true)
+    let arena: ReturnType<typeof createArena> | undefined
+    const stages: { before: number, tick: number, status: string }[] = []
+    it.each(Array.from({ length: 15 }, (_, i) => i + 1))('关位 %i', floor => {
+      while (stages.length < floor) {
+        const setup = makeHordeSetup(s, plan, stages.length + 1)
+        const before: number = arena?.tick ?? 0
+        if (arena) advanceChainStage(arena, setup)
+        else arena = createArena(setup)
+        stepArena(arena, 7300)
+        stages.push({ before, tick: arena.tick, status: arena.status })
       }
-    }
+      const result = stages[floor - 1]
+      expect(result.tick).toBeGreaterThan(result.before)
+      expect(result.status).toBe('win')
+      if (floor === 15) {
+        // With derived kills no longer feeding rage, this full-meridian chain
+        // survives the wall. Keep a real under-trained loss and the mid-stage win.
+        const early = runInkDuel(makeHordeSetup({ ...s, unlockedMeridians: ['dantian'] }, plan, floor))
+        expect(early.reason).toBe('slain')
+        const rematch = runInkDuel(makeHordeSetup({ ...s, minorSubStage: 1 }, plan, floor))
+        expect(rematch.won).toBe(true)
+        expect(rematch.ticks).toBeLessThan(result.tick - result.before)
+      }
+    })
   })
 })
 

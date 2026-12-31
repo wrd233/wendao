@@ -1,5 +1,8 @@
-import { Math_abs, Math_max, Math_min, Math_round, Number_isFinite, Number_isSafeInteger, Object_hasOwn } from '../../data/natalCraft/builtinRules';
-import { K_attack, K_carryCharge, K_carryMomentum, K_charge, K_charge12, K_config, K_dashUntil, K_domainId, K_effects, K_enemies, K_enemy, K_every, K_facing, K_floor, K_guard, K_guardUntil, K_hazards, K_includes, K_lastHit, K_lastMove, K_length, K_manual, K_maxHp, K_mechanisms, K_moments, K_momentum, K_nextDecision, K_orbit, K_pendingQ, K_perfectSpent, K_player, K_poisonBurst, K_radius, K_ready, K_setup, K_shield, K_stance, K_status, K_sword, K_tally, K_thunder, K_witnesses, V_boolean, V_guard, V_manual } from '../../data/natalCraft/compactKeys';
+import { finishAttempt } from './observation'
+import * as builtins from '../../data/natalCraft/builtinRules'
+const { Math_abs, Math_max, Math_min, Math_round, Number_isFinite, Number_isSafeInteger, Object_hasOwn } = builtins
+import * as fields from '../../data/natalCraft/compactKeys'
+const { K_attack, K_carryCharge, K_carryMomentum, K_charge, K_charge12, K_config, K_dashUntil, K_domainId, K_effects, K_enemies, K_enemy, K_every, K_facing, K_floor, K_guard, K_guardUntil, K_hazards, K_includes, K_lastHit, K_lastMove, K_length, K_manual, K_maxHp, K_mechanisms, K_moments, K_momentum, K_nextDecision, K_orbit, K_pendingQ, K_perfectSpent, K_player, K_poisonBurst, K_radius, K_ready, K_setup, K_shield, K_stance, K_status, K_sword, K_tally, K_thunder, K_witnesses, V_boolean, V_guard, V_manual } = fields
 import type { InkResult, InkSetup } from '../towerFusion'
 import { chainMomentumAt, grandStageTimeLimitSec } from '../../data/grandTowerContract'
 import { condensedAttack, stepChainTransition } from './chainPush'
@@ -138,6 +141,10 @@ function append(s: ArenaState, tick: number, input: ArenaInput) {
   s.inputs.push({ tick, input: cleanArenaInput(input) })
 }
 
+export function appendArenaTape(s: ArenaState, tape: readonly RecordedInput[]) {
+  for (const { tick, input } of tape) append(s, tick, input)
+}
+
 export function queueInput(s: ArenaState, input: ArenaInput) {
   if (s[K_status] === 'running') append(s, s.tick + 1, input)
 }
@@ -226,6 +233,7 @@ function advance(s: ArenaState) {
 export function stepArena(s: ArenaState, ticks = 1) {
   if (!Number_isSafeInteger(ticks) || ticks < 0 || ticks > ARENA_LIMIT) throw new RangeError('时辰有误')
   for (let i = 0; i < ticks && s[K_status] === 'running'; i++) advance(s)
+  if (s.status !== 'running') finishAttempt(s)
   return s
 }
 
@@ -257,7 +265,7 @@ export function inkResult(s: ArenaState): TowerResult {
 // A caller-created simulation is not itself authority to grant anything; the Store compares its own ticket.
 export function runInkDuel(setup: InkSetup, tape: readonly RecordedInput[] = [], observe?: (s:ArenaState)=>void): TowerResult {
   const s = createArena(setup)
-  for (const { tick, input } of tape) append(s, tick, input)
+  appendArenaTape(s, tape)
   const result=inkResult(stepArena(s, ARENA_LIMIT))
   observe?.(s)
   return result

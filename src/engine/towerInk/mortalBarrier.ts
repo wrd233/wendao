@@ -18,7 +18,7 @@ export function mortalBarrier(s: GameState, stage: number) {
   const barrierDamageTakenMult = .18 + .82 * relief
   const active = relief < 1
   const suppression = evaluateRealmSuppression(s, stage)
-  const returningKing = suppression.kind === 'dominance' && isEligibleForOldDomainBossAwe(s, stage)
+  const returningKing = suppression.kind === 'dominance' && stage <= s.towerPeakWave && isEligibleForOldDomainBossAwe(s, stage)
   if (returningKing) suppression.detailText += '返场妖王受专属威压，输出加成不叠加。'
   return { active, barrierDamageTakenMult, suppression, returningKing, bossId: boss.id, startStage: gate.barrierStartStage,
     hint: active ? `凡胎界壁 · 敌人仅承受${Math.round(barrierDamageTakenMult * 100)}%伤害。本世斩杀${boss.name}或修至大道尊者可破界。` : null }

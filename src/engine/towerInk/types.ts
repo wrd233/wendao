@@ -203,6 +203,7 @@ export type PendingQ = {
   pulse: number; touched: number[]
 }
 export type JadeBead = Point & {
+  derived?: boolean
   id: number; start: number; end: number; gold: boolean
   origin: Point; arcX: number; arcY: number
 }

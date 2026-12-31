@@ -1,5 +1,7 @@
-import { Math_max } from '../../data/natalCraft/builtinRules';
-import { K_branches, K_flights, K_includes, K_length, K_objectId, K_payload, K_relicLifetime, K_shape, K_slice, K_source, K_sources, K_species, K_triggers, V_crossing, V_innate, V_origin, V_relic_earth_seal, V_relic_silk_sword, V_relic_wooden_sword } from '../../data/natalCraft/compactKeys';
+import * as builtins from '../../data/natalCraft/builtinRules'
+const { Math_max } = builtins
+import * as fields from '../../data/natalCraft/compactKeys'
+const { K_branches, K_flights, K_includes, K_length, K_objectId, K_payload, K_relicLifetime, K_shape, K_slice, K_source, K_sources, K_species, K_triggers, V_crossing, V_innate, V_origin, V_relic_earth_seal, V_relic_silk_sword, V_relic_wooden_sword } = fields
 // Projection only. No equilibrium experiments, Store writes or fee tables enter the live simulation.
 import { readFittedStudy26 } from '../natalCraft/research/fitted26'
 import type { GameState } from '../../types/game'

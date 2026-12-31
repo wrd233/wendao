@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest'
-import { COMBAT_BUDGET_RULES } from '../../data/combatBudget/rules'
 import { GRAND_DOMAINS } from '../../data/grandTower'
 import { domainBudgetFor } from '../../data/grandTowerContract'
 import { createGrandInitialState, parseSave, serializeSave } from '../saveEngine'
@@ -9,7 +8,7 @@ import { readLifetime, projectLifetime } from '../natalCraft/lifetime/core'
 import { makeHordeSetup } from '../towerFusion'
 import { mainCredit } from '../domainBudget'
 import { readResonanceView } from '../resonanceEngine'
-import { channelIncrements, domainBudget, encounterIncrement, weaponAllocation } from './pricing'
+import { compileClaims, domainBudget, type BudgetClaim } from './pricing'
 import { quoteCombatInvestment } from './quote'
 import * as price from './pricing'
 import type { GameState } from '../../types/game'
@@ -39,55 +38,71 @@ function stateAt(enhance: number, donor = 0) {
 }
 const probe = (s: GameState) => makeHordeSetup(s, plan, 165).budget!
 
-describe('14G2 主兵与共享池', () => {
-  it('极限、半饱和、平滑交接、共享池单调及每一级的边际', () => {
-    for (const [i, spec] of GRAND_DOMAINS.entries()) {
-      const d = i + 1
-      const { maxSpreadL: L, primaryCapS: S, halfSatK: K } = domainBudgetFor(d)
-      const R = COMBAT_BUDGET_RULES.mainReserve
-      const knee = (L / S) * (1 - R)
-      const x = (K * (knee - 1)) / (L / S - knee)
-      const f = (u: number) => domainBudget(d, 10, u, 0).B
+const claim = (axis: BudgetClaim['axis'], value: number, eventID: string = axis): BudgetClaim =>
+  ({ eventID, axis, value, active: true })
+
+describe('方案 I 主轴与来源净差', () => {
+  it('解析式、带符号净差、条件激活、四族拆分与独立生存轴', () => {
+    const inputs = [claim('p', .15), claim('w', .4), claim('equipment', 5.2), claim('c', 3.3),
+      claim('world', -.3, 'tradeoff'), claim('cultivation', -.2, 'debit')]
+    const b = domainBudget(5, inputs)
+    const expected = Math.exp(-.5) * (1 + (4.5 ** .88 - 1) * (.20 / 4 + .32 / 3 + .48 * 2 / 3))
+      * (1 + (4.5 ** .12 - 1) * .75)
+    expect(b.spread).toBeCloseTo(expected, 13)
+    expect(b.penaltyLog).toBe(-.5)
+    expect(domainBudget(5, [...inputs, claim('e', 1e9)]).spread).toBe(b.spread)
+    expect(domainBudget(5, [{ ...claim('c', 1), active: false }]).spread).toBe(1)
+    const split = [claim('equipment', .2), claim('guardian', 2), claim('world', 1), claim('cultivation', 2)]
+    expect(domainBudget(5, [...inputs.filter(x => x.axis !== 'equipment'), ...split]).spread).toBeCloseTo(expected, 13)
+    expect(() => compileClaims([claim('w', 1), claim('world', 1, ' w ')])).toThrow()
+    expect(() => compileClaims([claim('p', .4), claim('p', .1, 'other')])).toThrow()
+    expect(() => compileClaims([claim('guardian', NaN)])).toThrow()
+    expect(() => compileClaims([claim('world', 3, '')])).toThrow()
+  })
+
+  it('两段三次连续移交、全域上限、各轴同向单调与超额每一级边际', () => {
+    const limit = (d: number) => domainBudgetFor(d).maxSpreadL
+    for (const [d, l] of [[2, 2.5], [3.5, 3.5], [5, 4.5], [6, 4.5], [7.5, 5.15], [9, 5.8]]) {
+      expect(limit(d)).toBeCloseTo(l, 12)
       const h = 1e-5
-      expect(f(x)).toBeCloseTo(knee, 10)
-      expect((f(x + h) - f(x)) / h).toBeCloseTo((f(x) - f(x - h)) / h, 5)
-      expect(f(1e10)).toBeLessThanOrEqual(L / S / (1 + R))
-      let prior = 0
-      const limit = spec.endLevel
-      for (const pool of [0, K, x * 0.99, x, x * 1.01, 30, 1e8]) {
-        const start = domainBudget(d, 10, pool, 1e10)
-        expect(start.spread).toBeGreaterThan(prior)
-        prior = start.spread
-        let prev = prior
-        for (let n = limit + 1; n <= MAX_LIFTED_ENHANCE; n++) {
-          const w = weaponAllocation(d, limit, limit, n, 0)
-          const b = domainBudget(d, 10, pool, 1e10, w.excess)
-          if (!(b.spread > prev && b.spread <= L && b.survival <= Math.sqrt(L)))
-            throw Error([d, pool, n].join('/'))
-          prev = b.spread
+      expect((limit(d+h) - l) / h).toBeCloseTo((l - limit(d-h)) / h, 4)
+    }
+    const axes = ['p', 'w', 'equipment', 'guardian', 'world', 'cultivation', 'c', 'e'] as const
+    for (const [i, spec] of GRAND_DOMAINS.entries()) {
+      const d = i + 1, L = limit(d)
+      for (const axis of axes) {
+        let previous = 1
+        for (const n of [0, .01, .3, .6, 1, 3, 100, 1e12]) {
+          const b = domainBudget(d, axes.map(a => claim(a, a === axis ? n : 1e12)))
+          expect(b.spread).toBeLessThanOrEqual(L)
+          expect(b.survival).toBeLessThanOrEqual(Math.sqrt(L))
+          const value = axis === 'e' ? b.survival : b.spread
+          expect(value).toBeGreaterThanOrEqual(previous)
+          previous = value
         }
       }
+      let previous = 0
+      for (let n = spec.endLevel; n <= MAX_LIFTED_ENHANCE; n++) {
+        const b = domainBudget(d, [claim('w', Math.log(edge(n) / edge(spec.endLevel))), claim('world', 1e12)])
+        if (!(b.spread > previous && b.spread <= L)) throw Error([d, n].join('/'))
+        previous = b.spread
+      }
     }
-    expect(encounterIncrement(0.6)).toBe(0)
-    expect(encounterIncrement(1)).toBe(0)
-    expect(encounterIncrement(2)).toBeCloseTo(COMBAT_BUDGET_RULES.encounterPoolCap / 2)
-    expect(encounterIncrement(1e6)).toBeLessThan(COMBAT_BUDGET_RULES.encounterPoolCap)
   })
 
   it('超额仅减一次，双原件副锋和品质不随主锋缩水，转正后不再加额外锋', () => {
-    const t = edge(70) / edge(60) - 1
-    expect(channelIncrements({ edge: 1.3 + t }, { edge: 1 }, t).edge).toBeCloseTo(0.3, 12)
     const s = stateAt(70)
     const b = probe(s)
-    expect(b.allocation?.paid).toBeCloseTo(t, 12)
-    expect(b.allocation?.increments.edge).toBeCloseTo(0, 12)
+    expect(b.w).toBeGreaterThanOrEqual(Math.log(edge(70) / edge(60)))
+    expect(b.u.equipment).toBeCloseTo(probe(stateAt(60)).u.equipment, 12)
+    expect(b.claims.filter(x => x.axis === 'w')).toHaveLength(1)
     const promoted = { ...s, realmIndex: 4, minorSubStage: 0 as const, realmSubStage: 0 as const }
     const q = quoteCombatInvestment(s, promoted, plan, 165)
     if (!q.available) throw Error(q.reason)
     expect(q.reasons).toContain('DOMAIN_CHANGE')
     expect(q.after.fullCreditLevel).toBe(70)
     expect(q.after.excessLevel).toBe(0)
-    expect(probe(promoted).allocation?.paid ?? 0).toBe(0)
+    expect(probe(promoted).w).toBe(0)
     expect(q.targetDpsGain).toBeGreaterThan(0)
     expect(probe({ ...promoted, domainSegment: 1 }).baseDps).toBeGreaterThan(probe(promoted).baseDps)
   })
@@ -123,33 +138,23 @@ describe('14G2 主兵与共享池', () => {
     const s = stateAt(60, 78)
     expect(readResonanceView(s).effective).toBe(70)
     const a = probe(s)
-    expect(a.allocation?.paid).toBe(0)
-    expect(a.allocation?.excess).toBeCloseTo(edge(70) / edge(60) - 1)
+    expect(a.w).toBeCloseTo(Math.log(edge(70) / edge(60)), 12)
     const b = probe(stateAt(70, 78))
-    expect(b.allocation?.paid).toBeCloseTo(a.allocation!.excess)
-    // Same excess. Personal temper (openingEcho) is not lent, so only the two response terms may differ.
-    expect(b.allocation?.excess).toBe(a.allocation!.excess)
     expect(b.targetDps).toBeGreaterThan(a.targetDps)
-    const delta =
-      b.allocation!.increments.triggers -
-      a.allocation!.increments.triggers +
-      b.allocation!.encounter -
-      a.allocation!.encounter
-    expect(b.X - a.X).toBeCloseTo(delta, 12)
-    const fixedResponse = domainBudget(3, b.P - 1, b.X - delta, 0, b.allocation!.excess)
-    expect(b.baseDps * fixedResponse.spread).toBeCloseTo(a.targetDps, 6)
+    // The real personal echo joins the same w receipt. It does not earn U or c.
+    expect(b.w).toBeGreaterThan(a.w)
+    expect(b.U).toBeCloseTo(a.U, 10)
+    expect(b.c).toBeCloseTo(a.c, 10)
     const donor = s.relicLifetime!.items.find((o) => o.id !== s.relicLifetime!.slots.weapon)!
     donor.holder = 'sect:1'
     expect(readResonanceView(s).extraEdge).toBe(0)
     expect(probe(s).targetDps).toBeLessThan(a.targetDps)
-    const limit = 60
-    let last = 0
-    for (let n = 0; n <= 70; n++) {
-      const level = Math.min(n, limit)
-      const w = weaponAllocation(3, level, limit, n, 70)
-      const total = edge(level) * domainBudget(3, 0, w.trial, 0, w.excess).spread
-      expect(total).toBeGreaterThanOrEqual(last - 1e-12)
-      last = total
+    for (const n of [0, 20, 35, 59]) {
+      const level = edge(n)
+      const borrowed = Math.log(edge(60) / level)
+      const total = level * domainBudget(3, [claim('equipment', borrowed)]).spread
+      const next = edge(n+1) * domainBudget(3, [claim('equipment', Math.log(edge(60) / edge(n+1)))]).spread
+      expect(next).toBeGreaterThan(total)
     }
   })
 
@@ -190,14 +195,14 @@ describe('14G2 主兵与共享池', () => {
     // the experiment independent of evaluation order. Keep the native sink contribution intact.
     expect(plain.channels.sinks).toBeGreaterThan(base.channels.sinks)
     let multiplier = 1.25
-    const mock = vi.spyOn(price, 'channelIncrements').mockImplementation((actual, reference, paid) =>
-      channelIncrementsReal({ ...actual, virtual: actual.sinks > base.channels.sinks ? 2*multiplier : 2 },
-        { ...reference, virtual: 2 },paid))
+    const mock = vi.spyOn(price, 'domainBudget').mockImplementation((domain, claims) =>
+      realBudget(domain, [...claims, claim('world',
+        claims.find(x => x.eventID === 'sinks')!.value > base.claims.find(x => x.eventID === 'sinks')!.value
+          ? Math.log(multiplier) : 0, 'virtual')]))
     try {
       expect(probe(a).targetDps).toBe(base.targetDps)
       const z = probe(b)
-      expect(z.X - plain.X).toBeCloseTo(0.25)
-      expect(z.allocation?.increments).toMatchObject({ virtual: 0.25 })
+      expect(z.U - plain.U).toBeCloseTo(Math.log(1.25))
       const q = quoteCombatInvestment(a, b, plan, 165)
       if (!q.available) throw Error(q.reason)
       expect(q.before.targetDps).toBe(base.targetDps)
@@ -215,4 +220,4 @@ describe('14G2 主兵与共享池', () => {
     expect(probe(b).targetDps).toBe(plain.targetDps)
   })
 })
-const channelIncrementsReal = channelIncrements
+const realBudget = domainBudget

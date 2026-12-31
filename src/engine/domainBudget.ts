@@ -1,11 +1,13 @@
-import { OLD_DOMAIN_BOSS_AWE_MULT, STAGES_PER_DOMAIN, grandDomShape, grandStageHpBudget, grandStageThreatMult,
+import { OLD_DOMAIN_BOSS_AWE_MULT, grandDomShape, grandStageHpBudget, grandStageThreatMult,
   toGrandStageRef, type GrandStageRef } from '../data/grandTowerContract'
 import { GRAND_DOMAINS, GRAND_MINOR_FORCE as subStage, grandDomainIndex } from '../data/grandTower'
 import { grandEcologyFor } from '../data/towerEcology'
 import type { GameState } from '../types/game'
 import type { DerivedStats } from '../types/modifiers'
 import { battleCritical } from './battleMedicine'
-import { channelIncrements, domainBudget, encounterIncrement, weaponAllocation } from './combatBudget/pricing'
+import { COMBAT_BUDGET_RULES as rules } from '../data/combatBudget/rules'
+import { domainBudget, type BudgetClaim } from './combatBudget/pricing'
+import { gearCombat } from './gearSetEngine'
 import { readResonanceView } from './resonanceEngine'
 import { computeDerivedStats, coreMeridians, tribulationGrade } from './modifierEngine'
 import { originalMaturity, originalStarMultiplier, wornOriginals23 } from './natalCraft/growth/battle'
@@ -23,18 +25,14 @@ export function combatDomain(s: GameState) {
   return s.realmIndex >= 11 ? GRAND_DOMAINS.length + 1 + s.immortalRank : grandDomainIndex(s) + 1
 }
 
-/** Read only the physical main. A migration guarantee is not a purchased level or a donor. */
+/** Only the physical, equipped original can earn full credit in H. */
 export function mainCredit(s: GameState, domain = combatDomain(s)) {
   const main = wornOriginals23(s).find(o => o.id === s.relicLifetime?.slots.weapon)
   const mainLevel = main?.enhance ?? 0
-  const index = Math.min(domain, GRAND_DOMAINS.length)
-  const proved = Math.min(index, Math.max(0, Math.floor((s.legacyMigrationFloorCap ?? 0) / STAGES_PER_DOMAIN)))
-  const fullCreditLevel = Math.min(mainLevel, levels[index])
-  const level = Math.max(fullCreditLevel, levels[proved])
-  const starCap = Math.min(5, domain, 1 + Math.floor(level / 20))
-  const stars = Math.min(Math.max(main?.stars ?? 1, proved), starCap)
-  const migration = level > fullCreditLevel || stars > (main?.stars ?? 1)
-  return { main, mainLevel, level, stars, ceiling: levels[index], fullCreditLevel, excessLevel: mainLevel - fullCreditLevel, migration }
+  const ceiling = levels[Math.min(domain, GRAND_DOMAINS.length)]
+  const fullCreditLevel = Math.min(mainLevel, ceiling)
+  const stars = Math.min(main?.stars ?? 1, 5, domain, 1 + Math.floor(fullCreditLevel / 20))
+  return { main, mainLevel, stars, ceiling, fullCreditLevel, excessLevel: mainLevel - fullCreditLevel }
 }
 
 export { domainBudget }
@@ -71,7 +69,7 @@ export function grandEnemy(ref: GrandStageRef): InkSetup['enemy'] {
   const d = Math.min(12, domain - 1)
   const entry = spine(domain, 0, levels[d], Math.min(5, Math.max(1, d)), coreMeridians().dps)
   const threshold = entry / 1.65 * domainShape(ref)
-  const hp = threshold * grandStageHpBudget(slot)
+  const hp = threshold * grandStageHpBudget(slot, domain)
   const attack = (150 + 33 * realms[d]) * .12 * grandStageThreatMult(slot)
   return { name: title, domainId: d + 1, domain: theme.name, phase: spec.signatureLabel,
     boss: ref.isMiniBoss || ref.isDomainBoss, hp, attack, speed: 1, defense: 0 }
@@ -93,7 +91,10 @@ function referenceResponse(setup: InkSetup, domain: number, slot = 50): Response
     ...setup,
     // Old-domain executions are not a source of reference DPS. Calibrating a
     // one-hit kill against the inexhaustible dummy would erase the rematch bonus.
-    artifacts: setup.artifacts?.old ? { ...setup.artifacts, swordRadius: 0, swordRain: false } : setup.artifacts,
+    // Count is already embodied in bond/chronicle. oldDamage is applied after
+    // pricing. Neither can change a hit on the reference, even for a box swap.
+    artifacts: setup.artifacts?.old
+      ? { ...setup.artifacts, swordRadius: 0, swordRain: false, oldDamage: 1, count: 0 } : setup.artifacts,
     grandStage: ref, floor: ref.stage, oldBossAwe: false, auto: true,
     fingerprint: '', eventSeed: ref.role === 'formation' ? setup.eventSeed : 1024 ^ 0x513ab, chainStacks: 0, carryCharge: undefined, carryMomentum: undefined,
     demonIntrusion: null, heartDemonGauge: 0,
@@ -153,7 +154,9 @@ function kingPacing(ref: GrandStageRef, core: Response) {
   const entry = spine(ref.domain, 0, levels[d], Math.min(5, Math.max(1, d)), 1)
   const exit = spine(ref.domain, 3, levels[d + 1], Math.min(5, d + 1), 1)
   const nominal = entry / 1.65 * domainShape(ref) * grandStageHpBudget(ref.slot) / exit
-  const firstWindow = returnWindow * 2.55 * OLD_DOMAIN_BOSS_AWE_MULT
+  // Once coreLoadout starts pricing a golden core, leave room for the signed
+  // cost of missing quality. Keep the same window for first clears and returns.
+  const firstWindow = realms[d] >= 4 ? 22 : returnWindow * 2.55 * OLD_DOMAIN_BOSS_AWE_MULT
   // Summoning kings divert attacks to their adds after the opening volley.
   return nominal / firstWindow * Math.min(1, core.dps / core.opening)
 }
@@ -199,9 +202,8 @@ export function freezeDomainBudget(s: GameState, stats: DerivedStats, setup: Ink
   const domain = combatDomain(s)
   const { player } = setup
   const core = coreMeridians(s.unlockedMeridians)
-  const { level, stars, ceiling, mainLevel } = mainCredit(s, domain)
+  const { main, fullCreditLevel: level, stars, ceiling, mainLevel } = mainCredit(s, domain)
   const resonance = readResonanceView(s)
-  const weapon = weaponAllocation(domain, level, ceiling, mainLevel, resonance.effective)
   const k = s.minorSubStage ?? (s.realmSubStage === 2 ? 3 : s.realmSubStage)
   const baseDps = spine(domain, k, level, stars, core.dps)
   const baseEhp = 150 + 33 * s.realmIndex
@@ -211,17 +213,62 @@ export function freezeDomainBudget(s: GameState, stats: DerivedStats, setup: Ink
   const sample = sampleSlot(ref)
   const unit = sample === 50 ? response.dps : referenceResponse(setup, ref.domain, sample).dps
   const pacing = sample === 50 ? kingPacing(ref, reference.response) : referenceResponse(base.setup, ref.domain, sample).dps / reference.response.dps
-  const encounter = sample === 50 ? 0 : encounterIncrement(unit / response.dps / pacing)
-  const increments = channelIncrements(channels, reference.channels, weapon.paid)
+  // Reprice only the personal opening echo at the credit ceiling. A donor lends
+  // an edge, never a second echo. Other originals and quality stay fixed.
+  let capped = setup
+  if (main && mainLevel > ceiling && setup.gear) {
+    const bag = s.relicLifetime!
+    const items = bag.items.map(o => o === main ? { ...o, enhance: ceiling } : o)
+    const opening = originalMaturity({ ...s, relicLifetime: { ...bag, items } }).opening
+    const openingEcho = Math.max(gearCombat(s).openingEcho, opening)
+    if (openingEcho !== setup.gear.openingEcho) capped = { ...setup, gear: { ...setup.gear, openingEcho } }
+  }
+  const cappedKing = capped === setup ? response.dps : referenceResponse(capped, ref.domain).dps
+  const cappedUnit = capped === setup ? unit : referenceResponse(capped, ref.domain, sample).dps
+  const effective = Math.max(mainLevel, resonance.effective)
+  const otherEdge = channels.edge * enhanceMultiplierFor(level) - enhanceMultiplierFor(mainLevel)
+  const edgeAt = (n: number) => enhanceMultiplierFor(n) + otherEdge
+  const credited = edgeAt(Math.min(effective, ceiling))
+  const excess = Math.log(edgeAt(effective) / credited * (unit / cappedUnit))
+  const relative = (key: keyof typeof channels) => channels[key] / reference.channels[key]
+  // Partition a single measured response. Only the part realised against both
+  // targets is permanent. A favourable matchup activates c. A shortfall reduces
+  // the very same trigger projection before it is signed, never a second debit
+  // against unrelated weapon or mastery gains.
+  const matched = sample === 50 ? cappedKing : cappedUnit / pacing
+  const common = Math.min(cappedKing, matched)
+  const encounter = Math.log(matched / common)
   const att = setup.daoAttach
   const active = att?.awakened ? [att.dao, ...s.activeSingularities.filter(id => id !== att.dao)] : s.activeSingularities
   const seals = sealChannels({ ...s, activeSingularities: active })
   const sealPrimary = att && att.tier < 4 ? (att.tier === 3 ? .12 * att.release : 0) : seals.mastery
   // Exactly one equipped main path, even when natural practice exceeds the exam tier.
-  const primary = Math.max(sealPrimary, att && s.daoMastery ? [0, 0, 0, .12, .22, .32, .44, .60][att.tier] : 0)
-  const pool = seals.base - 1 + seals.secondary + tribulationGrade(s) +
-    Object.values(increments).reduce((sum, value) => sum + value, 0) + weapon.trial + encounter
-  const budget = domainBudget(domain, primary, pool, response.ehp / reference.response.ehp - 1, weapon.excess)
+  const primary = Math.max(sealPrimary, att && s.daoMastery ? rules.primaryByTier[att.tier] : 0)
+  // Divide out the compulsory setup, main edge and the measured timing exactly
+  // once. Panel, tempo and hit-rate factors of the same projection telescope
+  // before signing the receipt. No clamping of individual negative deltas.
+  const squad = setup.starSquad
+  const aura = (1 + (squad?.aura.damageBonus ?? 0)) * (squad?.loneStar?.damageMult ?? 1)
+  const solo = squad ? referenceResponse({ ...capped, starSquad: undefined }, ref.domain).dps : cappedKing
+  const guardian = aura * cappedKing / solo
+  const projected = relative('otherBridges') * relative('optionalMore') * relative('additive')
+    * relative('tempo') * relative('form') * relative('triggers') * (common / response.dps) / guardian
+  const claims: BudgetClaim[] = [
+    { eventID: 'equipped-path', axis: 'p', value: primary },
+    { eventID: 'main-excess', axis: 'w', value: excess },
+    { eventID: 'worn-edge', axis: 'equipment', value: Math.log(credited / enhanceMultiplierFor(level) * relative('star')) },
+    { eventID: 'path-support', axis: 'cultivation', value: seals.base - 1 + seals.secondary },
+    { eventID: 'tribulation', axis: 'cultivation', value: tribulationGrade(s) },
+    { eventID: 'sword-dao', axis: 'cultivation', value: Math.log(relative('swordDao')) },
+    { eventID: 'stat-projection', axis: 'cultivation', value: Math.log(projected) },
+    { eventID: 'constellation', axis: 'world', value: Math.log(relative('constellation')) },
+    { eventID: 'sinks', axis: 'world', value: Math.log(relative('sinks')) },
+    { eventID: 'cave', axis: 'world', value: Math.log(relative('cave')) },
+    { eventID: 'squad', axis: 'guardian', value: Math.log(guardian) },
+    { eventID: 'encounter-response', axis: 'c', value: encounter, active: matched > common },
+    { eventID: 'survival', axis: 'e', value: response.ehp / reference.response.ehp - 1 },
+  ]
+  const budget = domainBudget(domain, claims)
   // The reference fight prices pet attacks, skill timing and sword pulses. Only already
   // conquered stages may release the uncompressed channels, after this measurement.
   const m = setup.artifacts
@@ -237,10 +284,10 @@ export function freezeDomainBudget(s: GameState, stats: DerivedStats, setup: Ink
   const targetEhp = baseEhp * budget.survival
   const attack = targetDps * pacing / unit
   const defenseScale = targetEhp / response.ehp
-  const oldBossAwe = ref.isDomainBoss && ref.domain < domain && s.bestTowerWave >= ref.stage
+  const oldBossAwe = ref.isDomainBoss && ref.domain < domain && ref.stage <= Math.min(s.bestTowerWave, s.towerPeakWave)
   return {
     ...setup, oldBossAwe, budget: { ...budget, baseDps, targetDps, targetEhp, pacing, channels, crit,
-      ...(weapon.excess || weapon.trial || encounter ? { allocation: { ...weapon, encounter, increments } } : {}) },
+      claims },
     player: { ...player, attack, hp: player.hp * defenseScale, shield: player.shield * defenseScale },
     steleShield: (setup.steleShield ?? 0) * defenseScale,
     starSquad: scaleSquad(setup.starSquad, attack / player.attack),

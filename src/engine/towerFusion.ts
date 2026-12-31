@@ -207,7 +207,7 @@ export const inkForms = {
   [K_sword]: 'flying_sword', blade: 'heavy_melee', gu: 'venom_aura', [K_thunder]: 'thunder_cast', star: 'orbit_array',
 } as const;
 
-function fingerprint(value: object) {
+export function fingerprint(value: object) {
   const text = JSON_stringify(value);
   let code = 2166136261;
   for (let i = 0; i < text[K_length]; i++) code = Math_imul(code ^ text[K_charCodeAt](i), 16777619);
@@ -356,10 +356,11 @@ export function makeInkSetup(state: GameState, plan: TowerPlan, floor: number,
 /** The live climb uses the same equipment snapshot as the tower preparation paper.
  * Slot attunement only feeds derived stats: it cannot alter a piece or its inscription. */
 export function makeHordeSetup(state: GameState, plan: TowerPlan, floor: number,
-  stats?: DerivedStats, carry?: InkCarry, worldBoss = false): InkSetup {
+  stats?: DerivedStats, carry?: InkCarry, worldBoss = false, eventSeed?: number): InkSetup {
   const trained = towerTrainingState(state);
   const resolvedStats = trained === state && stats ? stats : computeDerivedStats(trained);
   const { [K_fingerprint]: legacy, ...snapshot } = rawInkSetup(trained, plan, floor, resolvedStats);
+  if (eventSeed !== undefined) snapshot.eventSeed = eventSeed
   if (worldBoss) snapshot.artifacts = artifactCombatModifiers(state, { worldBoss: true })
   const attuned = state.daoMastery ? { ...state, daoTiers: Object.fromEntries(
     DAO_IDS.map(id => [id, combatTier(state, id)])) } : state

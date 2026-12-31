@@ -69,9 +69,20 @@ export function grandDomShape(slot: number): number {
 }
 
 /** 10e §2.1 整关血量秒系数 B(slot) */
-export function grandStageHpBudget(slot: number): number {
+export function grandStageHpBudget(slot: number, domain = 1): number {
   const j = Math.max(1, Math.min(STAGES_PER_DOMAIN, Math.floor(slot)));
   if (j === 50) return 34;
+  // 方案 I 在前期留出未解锁的主修席和超额主兵空间。第一道硬墙及
+  // 随后的两名头目按上域预算渐进恢复血量。不读取玩家配置或蓄势。
+  if (domain > 1 && (j === 15 || j === 20 || j === 25)) {
+    const L = domainBudgetFor(domain - 1).maxSpreadL
+    const low = DOMAIN_BUDGET_SPECS[0].from
+    const high = DOMAIN_BUDGET_SPECS[1].to
+    // 重甲未破时只承受 65% 伤害，首墙需另留连续作战的破甲时间。
+    const entry = j === 15 ? .56 : .65
+    const share = entry + (1 - entry) * ((L - low) / (high - low)) ** 2
+    return (j === 15 ? 22 : 18) * share
+  }
   if (j === 15 || j === 30 || j === 45) return 22;
   if (j % 5 === 0) return 18;
   const mod = j % 5;
@@ -98,28 +109,19 @@ export function grandStageTimeLimitSec(slot: number): number {
   return 30;
 }
 
-/** 10e §3.2 同域旁路总预算参数（按 1-based 域号查表） */
-export interface DomainBudgetSpec {
-  minDomain: number;
-  maxDomain: number;
-  /** 同域总旁路倍率上限 L */
-  maxSpreadL: number;
-  /** 唯一主修大道最高倍率 S */
-  primaryCapS: number;
-  /** 旁路收敛池半饱和常数 K */
-  halfSatK: number;
-}
+/** V15 同域上限。保留小数域坐标，窗口两端的一阶导数均为零。 */
+export const DOMAIN_BUDGET_SPECS = [
+  { start: 2, end: 5, from: 2.5, to: 4.5 },
+  { start: 6, end: 9, from: 4.5, to: 5.8 },
+] as const
 
-export const DOMAIN_BUDGET_SPECS: readonly DomainBudgetSpec[] = [
-  { minDomain: 1, maxDomain: 1, maxSpreadL: 2.5, primaryCapS: 1.0, halfSatK: 0.85 },
-  { minDomain: 2, maxDomain: 3, maxSpreadL: 2.5, primaryCapS: 1.12, halfSatK: 0.85 },
-  { minDomain: 4, maxDomain: 7, maxSpreadL: 4.5, primaryCapS: 1.6, halfSatK: 2.6 },
-  { minDomain: 8, maxDomain: 999, maxSpreadL: 5.8, primaryCapS: 1.6, halfSatK: 2.6 },
-] as const;
-
-export function domainBudgetFor(domain: number): DomainBudgetSpec {
-  const d = Math.max(1, Math.floor(domain));
-  return DOMAIN_BUDGET_SPECS.find((spec) => d >= spec.minDomain && d <= spec.maxDomain) ?? DOMAIN_BUDGET_SPECS[DOMAIN_BUDGET_SPECS.length - 1];
+export function domainBudgetFor(domain: number) {
+  for (const { start, end, from, to } of DOMAIN_BUDGET_SPECS) {
+    if (domain >= end) continue
+    const t = Math.max(0, (domain - start) / (end - start))
+    return { maxSpreadL: from + (to - from) * t * t * (3 - 2 * t) }
+  }
+  return { maxSpreadL: DOMAIN_BUDGET_SPECS[1].to }
 }
 
 /** 10e §4.1 外部心魔三档常数 */

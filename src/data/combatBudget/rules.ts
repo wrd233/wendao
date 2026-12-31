@@ -1,8 +1,9 @@
-/** Only optional power changes here. Domain limits, realms, weapon curves and prices stay in their source tables. */
+/** 方案 I 的无量纲系数。域上限与移交窗口由 grandTowerContract 提供。 */
 export const COMBAT_BUDGET_RULES = {
-  version: '14G2.1',
-  // Part of the existing B ceiling set aside for cumulative main-weapon growth above this domain.
-  mainReserve: 0.16,
-  // Maximum additive X for a favourable multi-target or armour response, never a final hit multiplier.
-  encounterPoolCap: 0.16,
+  version: 'V15.I',
+  primaryMax: .6,
+  primaryByTier: [0, 0, 0, .12, .22, .32, .44, .60],
+  outputWeights: { primary: .20, weapon: .32, permanent: .48 },
+  conditionalShare: .12,
+  half: { weapon: .8, permanent: 2.6, condition: 1.1, survival: 1.5 },
 } as const

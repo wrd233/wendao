@@ -1,6 +1,7 @@
-import {
+import * as builtins from '../../data/natalCraft/builtinRules'
+const {
   Math_PI, Math_abs, Math_cos, Math_max, Math_min, Math_sin, Math_sqrt,
-} from '../../data/natalCraft/builtinRules';
+} = builtins
 import type { GuardianBattleSpec, StarBattleSquad } from '../starGuardians/types';
 import { active, boundedFor, clamp, clockwise, distance, nearest, offset, point, toward } from './geometry';
 import { cue, gainCharge, record, sealStrike } from './exchange';
@@ -455,8 +456,7 @@ function castGuardianUltimate(s: ArenaState, g: ArenaGuardian, foes: ArenaEnemy[
         power: g.engraveLevel >= 60 ? 1.4 : 1,
         swallowedShots: 0,
       });
-      gainCharge(s, 14);
-      for (const m of s.guardians ?? []) if (m.alive && m.id !== g.id) m.energy = Math_min(100, m.energy + 18);
+      // 星尘棋局本身不再给其他大招供能。
       break;
     }
     case 'hong_lian': {
@@ -509,13 +509,9 @@ function castGuardianUltimate(s: ArenaState, g: ArenaGuardian, foes: ArenaEnemy[
     }
   }
 
-  // 队友放大招联动：凤九歌 9 窍回怒 + 星宿仙尊 20 级仙蛊补落 3 星柱
+  // 队友大招的派生联动只产出效果，不能回灌主角或全队怒气。
   for (const ally of s.guardians ?? []) {
     if (!ally.alive || ally.id === g.id) continue;
-    if (ally.id === 'feng_jiuge' && ally.apertureCount >= 9) {
-      gainCharge(s, 10);
-      for (const m of s.guardians ?? []) if (m.alive) m.energy = Math_min(100, m.energy + 15);
-    }
     if (ally.id === 'xing_su' && ally.guLevel >= 20 && target && target.hp > 0) {
       cue(s, '束', ally, target, 0.65, 36);
       strikeFromGuardian(s, ally, target, '星柱齐鸣', 1.35, 0.5);
@@ -595,8 +591,7 @@ export function triggerStarShift(s: ArenaState) {
       g.y = pos.y;
     }
     g.energy = Math_min(100, g.energy + 35);
-    if (g.energy >= 100 && foes.length) castGuardianUltimate(s, g, foes);
-    if (g.id === 'xing_su' && g.apertureCount >= 9 && foes.length) {
+    if (foes.length && (g.energy >= 100 || (g.id === 'xing_su' && g.apertureCount >= 9))) {
       castGuardianUltimate(s, g, foes);
     }
   }
@@ -880,11 +875,8 @@ export function stepGuardiansAndField(s: ArenaState) {
                 e.x = pos.x;
                 e.y = pos.y;
               }
-              const beforeHp = e.hp;
+              // A zone pulse is derived. Its kill cannot recharge its creator.
               strikeFromGuardian(s, owner, e, z.kind === 'tornado' ? '青风绞杀' : z.kind === 'black_hole' ? '魂渊吞噬' : '星柱落子', 0.45 * z.power, 0.2);
-              if (z.kind === 'tornado' && beforeHp > 0 && e.hp <= 0 && owner.guLevel >= 20) {
-                owner.energy = Math_min(100, owner.energy + 8);
-              }
             }
           }
           // 幽魂黑洞吞噬敌方弹幕

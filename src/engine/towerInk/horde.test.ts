@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { fallen, gather } from './tide'
 import { createInitialState } from '../saveEngine'
 import { collectRelics } from '../equipmentCollection'
 import { equipmentPatch } from '../gearSetEngine'
@@ -63,6 +64,22 @@ describe('分潮和一道王关', () => {
     expect(s.player.charge).toBeGreaterThan(before + .2)
     expect(s.flow.momentum).toBeGreaterThan(0)
     expect(s.flow.picked + s.flow.beads.length).toBe(s.flow.kills)
+  })
+
+  it.each([false, true])('经典分潮第五颗金珠保留势，派生击杀不还怒气，派生 %s', derived => {
+    const s = createArena(scene(101))
+    const start = s.player.charge
+    for (const [i, foe] of s.enemies.slice(0, 5).entries()) {
+      foe.hp = 0
+      fallen(s, foe, derived && i === 4)
+    }
+    expect(s.flow.beads[4].gold).toBe(true)
+    expect(s.player.charge).toBe(start)
+    gather(s, true)
+    expect(s.flow).toMatchObject({ earned: 6, picked: 5 })
+    expect(s.player.charge - start).toBe(derived ? 4 : 8)
+    gather(s, true)
+    expect(s.player.charge - start).toBe(derived ? 4 : 8)
   })
 
   it('只传真实剩余神通与战内余势，不挪用等候路程；王后重起', () => {

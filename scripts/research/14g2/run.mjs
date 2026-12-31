@@ -8,13 +8,15 @@ import { relative, resolve, dirname } from 'node:path'
 
 const base = '14891402409462bacffde61cc5507634e59dd128'
 const [version, task, destination] = process.argv.slice(2)
-if (!['v13', 'current'].includes(version) || !/^[a-z]+$/.test(task) || !destination)
-  throw Error('node scripts/research/14g2/run.mjs v13|current task ../evidence')
+if (!['v13', 'g2', 'current'].includes(version) || !/^[a-z]+$/.test(task) || !destination)
+  throw Error('node scripts/research/14g2/run.mjs v13|g2|current task ../evidence')
 const dir = resolve(destination)
-if (!relative('.', dir).startsWith('../')) throw Error('Choose a directory outside the worktree')
+if (!relative('.', dir).startsWith('../') && dir !== resolve('scripts/research/v15-combat/results')
+  && dir !== resolve('node_modules/.v15/lab')) throw Error('Choose the V15 output directory or an isolated lab')
 mkdirSync(dir, { recursive: true })
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' })
-const changes = new Set(git('diff', '--name-only', base, '--', 'src').trim().split('\n'))
+const engine = version === 'g2' ? 'e4fa9231f34c735127bdc5124f830c2366bfe850' : base
+const changes = new Set(git('diff', '--name-only', engine, '--', 'src').trim().split('\n'))
 const files = {
   'v13-driver': ['scripts/research/v13IdlePacingSim.ts', 'Run, kit, main, plan, get, reset, epoch, testPressure'],
   'v13-profile': ['src/engine/balanceAudit.test.ts', 'profile, raidParty, pilot, clearedGate'],
@@ -23,7 +25,17 @@ const files = {
 // Reuse the exact fixture/build functions by name. Drop only top-level invocations,
 // including suite registration. No line-number extraction or edits to the originals.
 function declarations(path, names) {
-  const source = git('show', base + ':' + path)
+  let source = git('show', base + ':' + path)
+  if (task === 'divergence' && path.endsWith('v13IdlePacingSim.ts')) {
+    const start = source.indexOf('function testPressure(')
+    const end = source.indexOf('type Cell', start)
+    const original = source.slice(start, end)
+    const step = 'const r = inkResult(stepArena(a, 120 * ARENA_HZ))'
+    if (!original.includes(step)) throw Error('Pressure driver changed')
+    const traced = original.replace(step, 'const r = globalThis.tracePressure(a, stage, get())')
+      .replace('if (start === 15) {', 'if (start === 15) { globalThis.preRest(get())')
+    source = source.slice(0, start) + traced + source.slice(end)
+  }
   const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true)
   return (
     file.statements
@@ -46,7 +58,7 @@ function declarations(path, names) {
 }
 
 const result = await build({
-  entryPoints: ['scripts/research/14g2/' + task + '.ts'],
+  entryPoints: ['scripts/research/' + (task === 'divergence' ? 'v15-combat/' : '14g2/') + task + '.ts'],
   bundle: true,
   write: false,
   platform: 'node',
@@ -66,7 +78,7 @@ const result = await build({
         if (['benchmark', 'control', 'tactics'].includes(task))
           api.onLoad({ filter: /\/engine\/domainBudget\.ts$/ }, ({ path }) => {
             const source =
-              version === 'v13' ? git('show', base + ':' + relative('.', path)) : readFileSync(path, 'utf8')
+              version !== 'current' ? git('show', engine + ':' + relative('.', path)) : readFileSync(path, 'utf8')
             if (task === 'tactics') {
               const line = 'const attack = targetDps * pacing / unit'
               if (!source.includes(line)) throw Error('refresh the response probe')
@@ -89,11 +101,11 @@ const result = await build({
             }
           })
         // Read modified production modules from git when running the control arm.
-        if (version === 'v13')
+        if (version !== 'current')
           api.onLoad({ filter: /\/src\/.*\.tsx?$/ }, ({ path }) => {
             const name = relative('.', path)
             if (changes.has(name))
-              return { contents: git('show', base + ':' + name), loader: name.endsWith('x') ? 'tsx' : 'ts' }
+              return { contents: git('show', engine + ':' + name), loader: name.endsWith('x') ? 'tsx' : 'ts' }
           })
       },
     },

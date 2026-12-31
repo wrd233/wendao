@@ -1,5 +1,7 @@
-import { Math_sin, Math_PI, Math_ceil, Math_cos, Math_floor, Math_max, Math_min } from '../../data/natalCraft/builtinRules';
-import { K_config, K_facing, K_filter, K_formTraits, K_includes, K_lastMove, K_length, K_orbit, K_origin, K_phase, K_player, K_poise, K_radius, K_setup, K_slice, K_stance, K_sword, K_thunder, K_venom, K_venomPoint, K_venomUntil, V_manual } from '../../data/natalCraft/compactKeys';
+import * as builtins from '../../data/natalCraft/builtinRules'
+const { Math_sin, Math_PI, Math_ceil, Math_cos, Math_floor, Math_max, Math_min } = builtins
+import * as fields from '../../data/natalCraft/compactKeys'
+const { K_config, K_facing, K_filter, K_formTraits, K_includes, K_lastMove, K_length, K_orbit, K_origin, K_phase, K_player, K_poise, K_radius, K_setup, K_slice, K_stance, K_sword, K_thunder, K_venom, K_venomPoint, K_venomUntil, V_manual } = fields
 import { BATTLE_MOVES, type BattlePart } from './moves'
 import { cue, record, impact, skillStrike } from './exchange'
 import {
@@ -55,7 +57,7 @@ function sword(s: ArenaState, live: ArenaEnemy[], kind: '去' | '回') {
   let line = nearest(from, live)[K_filter](e => inLane(e, from, tip, .65, extra(e)))[K_slice](0, length)
   const back = kind === '回'
   let end = from
-  if (back && (s.flow.waves > 1 || !!s.setup.grandStage) && s.mode === 'auto' && !s.player.aim && !('aimed' in s.sword)
+  if (back && (s.flow.waves > 1 || !!s.setup.grandStage) && s.mode === 'auto' && !s.player.aim && !('aimed' in s[K_sword])
     && !line.length && live.length) {
     const base = toward(tip, from), span = Math_max(1, distance(tip, from))
     let best: ArenaEnemy | undefined

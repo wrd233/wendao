@@ -22,7 +22,7 @@ import { readResourceEfficiency } from './resourceDisclosure';
 import { bossInsightBonuses, buyBossInsight, buySinkLevels, combinePills, refinePills, tributePills } from './sinkEngine';
 import { advanceDaoTier, recordDaoActivity } from './daoLadderEngine';
 import { battlePower } from './arenaEngine';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { inkSynth } from '../audio/inkSynth';
 import { ABYSS_START } from '../data/abyss';
 import { CODEX_ENTRIES, CODEX_MAP, CODEX_SYNERGIES, getActiveSynergies } from '../data/codex';
@@ -1102,10 +1102,10 @@ describe('10e 实战防崩坏', () => {
     expect(before.starLayer / after.starLayer).toBeCloseTo(1 + .12 * (originalStarMultiplier(extra.stars) - 1))
   })
 
-  it.each(realms)('同域 A < B < C < D，五兵形与护道，境界 %i', r => {
+  describe.each(realms)('境界 %i', r => {
     const i = realms.indexOf(r)
     const L = domainBudgetFor(domain[i]).maxSpreadL
-    for (const [name, form] of variants.slice(0, 5)) {
+    it.each(variants.slice(0, 5))('同域 A < B < C < D，五兵形与护道 · %s', (name, form) => {
       const rows = builds.map(b => {
         const { s, plan, floor } = profile(i, b)
         const setup = makeHordeSetup(s, { ...plan, form }, floor)
@@ -1123,13 +1123,10 @@ describe('10e 实战防崩坏', () => {
       expect(c.dps, label).toBeLessThan(d.dps)
       expect(d.dps / a.dps, label).toBeLessThanOrEqual(L)
       expect(d.ehp / a.ehp, label).toBeLessThanOrEqual(Math.sqrt(L))
-    }
-  }, 30000)
-
-  it.each(realms)('留出关位的阵型、头目和重甲硬墙，境界 %i', r => {
-    const i = realms.indexOf(r)
-    for (const slot of [32, 35, 45]) {
-      const [a, b, c, d] = builds.map(build => {
+    })
+    describe.each([32, 35, 45])('留出关位的阵型、头目和重甲硬墙 · %i', slot => {
+      const rows = new Map<Build, number>()
+      it.each(builds)('实测构筑 %s', build => {
         const { s, plan, floor } = profile(i, build)
         const setup = makeHordeSetup(s, plan, floor - 50 + slot)
         const hp = Math.ceil(Math.max(1e6, setup.player.attack * 100000))
@@ -1137,14 +1134,19 @@ describe('10e 实战防崩坏', () => {
         const roster = arena.enemies.slice()
         stepArena(arena, ARENA_HZ * 30)
         expect(roster.every(e => e.hp > 0)).toBe(true)
-        return roster.reduce((n, e) => n + e.maxHp - e.hp, 0) / 30
+        const dps = roster.reduce((n, e) => n + e.maxHp - e.hp, 0) / 30
+        expect(dps).toBeGreaterThan(0)
+        rows.set(build, dps)
       })
-      const label = JSON.stringify({ r, slot, a, b, c, d })
-      expect(a, label).toBeLessThan(b)
-      expect(b, label).toBeLessThan(c)
-      expect(c, label).toBeLessThan(d)
-      expect(d / a, label).toBeLessThanOrEqual(domainBudgetFor(domain[i]).maxSpreadL)
-    }
+      afterAll(() => {
+        const [a, b, c, d] = builds.map(key => rows.get(key)!)
+        const label = JSON.stringify({ r, slot, a, b, c, d })
+        expect(a, label).toBeLessThan(b)
+        expect(b, label).toBeLessThan(c)
+        expect(c, label).toBeLessThan(d)
+        expect(d / a, label).toBeLessThanOrEqual(domainBudgetFor(domain[i]).maxSpreadL)
+      })
+    })
   })
 
   it.each([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])('无小游戏，参悟后首通和破境返场，域 %i', d => {
@@ -1161,7 +1163,7 @@ describe('10e 实战防崩坏', () => {
       s.realmIndex = indices[domain - 1]
       s.domainSegment = domain === 5 || domain === 7 ? 1 : 0
       s.minorSubStage = cleared ? 0 : 3
-      s.bestTowerWave = cleared ? floor : floor - 1
+      s.bestTowerWave = s.towerPeakWave = cleared ? floor : floor - 1
       const setup = makeHordeSetup(s, plan, floor)
       expect(setup.oldBossAwe).toBe(cleared)
       const result = runInkDuel(setup)
@@ -1337,7 +1339,7 @@ describe('V11 讨伐与前沿', () => {
     expect(rows[1].triggers).toBeGreaterThan(rows[0].triggers)
     expect(rows[1].dps).toBeGreaterThan(rows[0].dps * 1.15)
   })
-  it('200 关实战计时', () => {
+  describe('200 关实战计时', () => {
     const { s, plan } = profile(0, 'A')
     s.reincarnationCount = 1
     s.towerPeakWave = 200
@@ -1347,7 +1349,8 @@ describe('V11 讨伐与前沿', () => {
     s.starGuardians.activeSquad = ['wu_yong']
     const main = wornOriginals23(s)[0]
     const times = [0, 0]
-    for (let floor = 1; floor <= 200; floor++) {
+    // Keep both full duels for every floor and add the transition time once.
+    it.each(Array.from({ length: 200 }, (_, i) => i + 1))('旧关 %i 有匣与无匣都通关', floor => {
       const d = Math.ceil(floor / 50)
       s.realmIndex = d
       s.bestTowerWave = floor - 1
@@ -1360,14 +1363,17 @@ describe('V11 讨伐与前沿', () => {
         times[i] += a.ticks / ARENA_HZ
       }
       if (floor % 50 === 0) console.info('OLD', floor, times, times[1] / times[0])
-    }
-    const transition = 199 * .7
-    expect(times[1] + transition).toBeLessThanOrEqual((times[0] + transition) * .4)
-    expect(times[1] + transition).toBeLessThan(1200)
-  }, 30000)
-  it.each([582, 585, 595, 600])('大乘新前沿 %i · 五兵形同域实战', stage => {
-    for (const [, form] of variants.slice(0, 5)) {
-      const rows = builds.map(b => {
+    })
+    afterAll(() => {
+      const transition = 199 * .7
+      expect(times[1] + transition).toBeLessThanOrEqual((times[0] + transition) * .4)
+      expect(times[1] + transition).toBeLessThan(1200)
+    })
+  })
+  describe.each([582, 585, 595, 600])('大乘新前沿 %i · 五兵形同域实战', stage => {
+    describe.each(variants.slice(0, 5))('%s', (_, form) => {
+      const rows = new Map<Build, number>()
+      function damage(b: Build) {
         const { s, plan } = profile(7, b)
         s.bestTowerWave = s.towerPeakWave = stage - 1
         s.reincarnationCount = 3
@@ -1393,12 +1399,20 @@ describe('V11 讨伐与前沿', () => {
         stepArena(arena, ARENA_HZ * 30)
         expect(roster.every(e => e.hp > 0)).toBe(true)
         return roster.reduce((n, e) => n + e.maxHp - e.hp, 0) / 30
+      }
+      it.each(builds)('实测构筑 %s', b => {
+        const dps = damage(b)
+        expect(dps).toBeGreaterThan(0)
+        rows.set(b, dps)
       })
-      expect(rows[1]).toBeGreaterThan(rows[0])
-      expect(rows[2]).toBeGreaterThan(rows[1])
-      expect(rows[3]).toBeGreaterThan(rows[2])
-      expect(rows[3] / rows[0]).toBeLessThanOrEqual(5.8)
-      console.info('CAP', stage, form, rows.map(n => n / rows[0]))
-    }
+      afterAll(() => {
+        const [a, b, c, d] = builds.map(key => rows.get(key)!)
+        expect(b).toBeGreaterThan(a)
+        expect(c).toBeGreaterThan(b)
+        expect(d).toBeGreaterThan(c)
+        expect(d / a).toBeLessThanOrEqual(5.8)
+        console.info('CAP', stage, form, [a,b,c,d].map(n => n / a))
+      })
+    })
   })
 })

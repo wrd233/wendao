@@ -1,5 +1,7 @@
-import { Math_abs, Math_min, Math_sqrt } from '../../data/natalCraft/builtinRules';
-import { K_actual, K_attack, K_config, K_damage, K_dashUntil, K_derived, K_enemies, K_fragmentCrit, K_includes, K_length, K_mechanisms, K_mireUntil, K_moments, K_momentum, K_orbit, K_origin, K_player, K_poisonBurst, K_radius, K_setup, K_spawnTick, K_split, K_start, K_target, K_venom, V_poison, V_sword, V_thunder } from '../../data/natalCraft/compactKeys';
+import * as builtins from '../../data/natalCraft/builtinRules'
+const { Math_abs, Math_min, Math_sqrt } = builtins
+import * as fields from '../../data/natalCraft/compactKeys'
+const { K_actual, K_attack, K_config, K_damage, K_dashUntil, K_derived, K_enemies, K_fragmentCrit, K_includes, K_length, K_mechanisms, K_mireUntil, K_moments, K_momentum, K_orbit, K_origin, K_player, K_poisonBurst, K_radius, K_setup, K_spawnTick, K_split, K_start, K_target, K_venom, V_poison, V_sword, V_thunder } = fields
 import { cue, impact, sealStrike, echoStrike } from './exchange'
 import { inRange, point } from './geometry'
 import type { ArenaEnemy, ArenaHit, ArenaState, Point } from './types'

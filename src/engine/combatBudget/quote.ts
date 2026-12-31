@@ -31,17 +31,17 @@ export function quoteCombatInvestment(
   before: GameState, after: GameState, plan: TowerPlan, floor: number,
 ): CombatInvestmentQuote {
   if (!isFloor(floor)) return { available: false, reason: 'INVALID_FLOOR' }
-  if (!isTowerPlan(plan) || !plan.auto) return { available: false, reason: 'AUTO_ONLY' }
+  if (!plan || !isTowerPlan(plan)) return { available: false, reason: 'UNSUPPORTED_MODE' }
+  if (!plan.auto) return { available: false, reason: 'AUTO_ONLY' }
   if (before.grandTowerScale !== 600 || after.grandTowerScale !== 600)
     return { available: false, reason: 'GRAND_ONLY' }
   const reasons = new Set<string>()
   function point(s: GameState): CombatQuotePoint {
     const setup = makeHordeSetup(s, { ...plan, ecology: true }, floor)
     const { domain, baseDps, targetDps, targetEhp, spread, L } = setup.budget!
-    const { main, mainLevel, fullCreditLevel, excessLevel, migration } = mainCredit(s, domain)
+    const { main, mainLevel, fullCreditLevel, excessLevel } = mainCredit(s, domain)
     if (!main) reasons.add('NO_MAIN')
     else reasons.add(excessLevel ? 'EXCESS' : 'DOMAIN')
-    if (migration) reasons.add('MIGRATION')
     if (readResonanceView(s).extraEdge > 0) reasons.add('RESONANCE')
     if (floor <= s.towerPeakWave) reasons.add('OLD_STAGE')
     if (setup.oldBossAwe) reasons.add('KING_AWE')

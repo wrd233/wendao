@@ -1,5 +1,8 @@
-import { Math_PI, Math_abs, Math_atan2, Math_cos, Math_floor, Math_max, Math_min, Math_round, Math_sin } from '../../data/natalCraft/builtinRules';
-import { K_actual, K_attack, K_charge, K_charge12, K_config, K_damage, K_dashUntil, K_derived, K_description, K_effects, K_enemies, K_enemy, K_execution, K_filter, K_floor, K_formTraits, K_guard, K_guardUntil, K_hazards, K_includes, K_intentStacks, K_lastHit, K_lastMove, K_length, K_manual, K_maxHp, K_mechanisms, K_mireUntil, K_moments, K_nextCast, K_openUntil, K_origin, K_perfectSpent, K_phase, K_player, K_poise, K_poisonBurst, K_radius, K_reflux, K_retaliation, K_setup, K_shape, K_shield, K_slice, K_source, K_spawnTick, K_stance, K_stars, K_start, K_style, K_tally, K_target, K_thunder, K_venom, K_venomUntil, K_witnesses, V_guard, V_manual, V_poison, V_sword, V_thunder } from '../../data/natalCraft/compactKeys';
+import { closeImpact, observeImpact } from './observation'
+import * as builtins from '../../data/natalCraft/builtinRules'
+const { Math_PI, Math_abs, Math_atan2, Math_cos, Math_floor, Math_max, Math_min, Math_round, Math_sin } = builtins
+import * as fields from '../../data/natalCraft/compactKeys'
+const { K_actual, K_attack, K_charge, K_charge12, K_config, K_damage, K_dashUntil, K_derived, K_description, K_effects, K_enemies, K_enemy, K_execution, K_filter, K_floor, K_formTraits, K_guard, K_guardUntil, K_hazards, K_includes, K_intentStacks, K_lastHit, K_lastMove, K_length, K_manual, K_maxHp, K_mechanisms, K_mireUntil, K_moments, K_nextCast, K_openUntil, K_origin, K_perfectSpent, K_phase, K_player, K_poise, K_poisonBurst, K_radius, K_reflux, K_retaliation, K_setup, K_shape, K_shield, K_slice, K_source, K_spawnTick, K_stance, K_stars, K_start, K_style, K_tally, K_target, K_thunder, K_venom, K_venomUntil, K_witnesses, V_guard, V_manual, V_poison, V_sword, V_thunder } = fields
 import { active, arenaHalfX, arenaHalfY, distance, extra, inLane, offset, toward, EPS, nearest, point, primary, touches } from './geometry'
 import { guardianDamageMitigation, onPlayerCritSync, onPlayerGraze, tryGuardianSavePlayer } from './guardians'
 import {
@@ -159,11 +162,11 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
     healWithDaoOverflow(s, actual * player.lifesteal)
   }
   const seals = setup[K_mechanisms]
-  if (!seals && setup.grandStage && actual > 0 && !e.hp) fallen(s, e)
+  if (!seals && setup.grandStage && actual > 0 && !e.hp) fallen(s, e, hit.derived)
   if (seals && actual > 0) {
     if (seals[K_venom] && !hit[K_derived]) e[K_mireUntil] = tick + 144
     if (!e.hp) {
-      fallen(s, e)
+      fallen(s, e, hit.derived)
       const depth = hit.infectionDepth ?? 0
       if (seals[K_venom] && (e[K_mireUntil] ?? 0) > tick && depth < 5) {
         flow.bursts.push({ [K_origin]: e, depth })
@@ -199,12 +202,13 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   if (beforeHp > 0 && e.hp === 0) {
     if (setup.artifacts?.swordRain && e.role !== '王' && e.raidKind !== 'pillar') s.swordKills = (s.swordKills ?? 0) + 1
     resolveIntrusionKill(s, e)
-    onEcologyEnemyDefeated(s, e)
+    onEcologyEnemyDefeated(s, e, !hit.derived)
   }
   if (e.hp === 0 || (broken && (e.role !== '王' || setup.grandStage?.isHardWall))) s[K_hazards] = s[K_hazards][K_filter](h => h[K_source] !== e.id)
   const result = record(s, kind, kind + ' · ' + e.name, {
     [K_target]: e.id, [K_damage]: damage, [K_actual]: actual, [K_poise]: poise, [K_phase]: open ? '空门' : phase.name, broken, q, critical,
   }, hit.at ?? e)
+  if (actual > 0) observeImpact(s, kind, e.id, p.hp, beforeHp, e.hp, false, !!hit.derived)
   if(hit.derived&&kind.length===1)secondaryPulses26.add(result)
   if (!s.raid && e.role === '王' && !e.intrusion && !setup.grandStage?.isMiniBoss && e.hp > 0 && e.hp <= e[K_maxHp] / 2 && !tally.enraged) {
     tally.enraged = true
@@ -256,6 +260,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
       if (laws?.laserEcho) s[K_witnesses].add('astral_echo')
     }
   }
+  closeImpact(s)
   return result
 }
 
@@ -340,7 +345,9 @@ export function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: numbe
   }
   p[K_shield] = remainder(p[K_shield], absorbed)
   s.flow[K_shield] = remainder(s.flow[K_shield], absorbed)
+  const hpBeforeHit = p.hp
   p.hp = remainder(p.hp, actual)
+  if (actual > 0) observeImpact(s, name, e.id, e.hp, hpBeforeHit, p.hp, true, false)
   s[K_tally][K_lastMove] = name
   cue(s, '来', e, p, .6, 18)
   record(s, '来', name, { [K_source]: e.id, [K_damage]: damage, [K_actual]: actual, [K_phase]: totalAbsorbed ? '护' : intercept ? '截' : '中' })
@@ -373,6 +380,7 @@ export function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: numbe
   const retaliate = (gear?.[K_retaliation] ?? 0) + (absorbed && gear?.shieldBurst ? 1.95 : 0)
   if (p.hp > 0 && retaliate) sealStrike(s, e, '反震', 100 * retaliate)
   if (p.hp > 0 && damage > 0) onDaoAspectPlayerDamaged(s, e, damage)
+  closeImpact(s)
 }
 
 function volley(s: ArenaState, e: ArenaEnemy, h: ArenaHazard) {

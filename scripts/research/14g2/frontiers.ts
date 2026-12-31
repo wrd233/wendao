@@ -1,5 +1,5 @@
 import { Run, get, reset } from 'v13-driver'
-import { paid, start, team, teams, main, fight, write, assert, plan } from './lab'
+import { paid, read, start, team, teams, main, fight, write, assert, plan } from './lab'
 
 import { grandTowerWorldLimit } from '../../../src/engine/towerAutoEngine'
 import { frontierRushPatch, readFrontierRushView } from '../../../src/engine/frontierRushEngine'
@@ -11,13 +11,21 @@ const route = [],
   denied = [],
   overnight = []
 const pilot = new Run(false)
-for (const minute of [5, 15, 30, 60]) {
+// Reconstruct the old entry states without ever awarding a synthetic victory.
+const anchors = process.env.V15_ANCHORS === '1' && LAB_VERSION === 'g2'
+const replay = process.env.V15_ANCHORS === '1' && LAB_VERSION === 'current'
+for (const minute of anchors || replay ? [60] : [5, 15, 30, 60]) {
   let state = start(minute)
   const initial = main(state).enhance
   const target = initial === 59 ? 60 : initial === 5 ? 10 : initial + 10
   pilot.time = minute * 60
   for (let i = 0; i < 6; i++) {
+    if (replay) {
+      if (i < 3) continue
+      state = read('g2-entry-' + (158 + i) + '.json')
+    }
     const floor = state.bestTowerWave + 1
+    if (anchors && floor >= 161) write('entry-' + floor + '.json', state)
     if (floor === 165 || floor === 17) break
     const limit = grandTowerWorldLimit(state)
     if (floor > limit) {
@@ -63,7 +71,8 @@ for (const minute of [5, 15, 30, 60]) {
       ...trials.map((x) => (x.outcome === 'won' ? x.seconds.toFixed(2) : '-' + x.left.toFixed(3))),
     )
     rows.push(...trials)
-    if (flips.length || !available.length) write('frontier-' + floor + '.json', state)
+    if (!replay && (flips.length || !available.length)) write('frontier-' + floor + '.json', state)
+    if (replay) continue
     if (!available.length) {
       reset(state)
       pilot.tick(8 * 3600, true)
@@ -112,4 +121,4 @@ for (const minute of [5, 15, 30, 60]) {
     state = JSON.parse(JSON.stringify(get()))
   }
 }
-write('frontiers.json', { rows, route, denied, overnight })
+write(replay ? 'archive.json' : 'frontiers.json', { rows, route, denied, overnight })
