@@ -198,7 +198,7 @@ export function ArmoryDomainHub({
             <>
               <span className="fd-resonance-text num-tabular">
                 <Sparkles size={12} aria-hidden="true" />
-                共鸣试剑生效：借<strong>{donorName ?? '闲置主兵'}</strong>九成锋芒（Lv.{resonance.level} → <strong>Lv.{resonance.effective}</strong>）
+                共鸣试剑生效：借<strong>{donorName ?? '闲置主兵'}</strong>九成锋芒（{resonance.level} 级 → <strong>{resonance.effective} 级</strong>）
               </span>
               <button
                 type="button"

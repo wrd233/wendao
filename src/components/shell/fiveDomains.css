@@ -981,3 +981,14 @@ dialog.wb-hall[open] {
 .fd-world-card-meta > span:not(.fd-world-card-tag) { font-size: .83rem; color: #dfd0b5; }
 .fd-world-card.is-locked { opacity: 1; }
 .fd-top-hud .fd-hud-seal, .fd-top-hud [data-ink-mute], .fd-dock-btn { min-height: 44px; min-width: 44px; }
+
+.v15-invite, .v15-return { display:grid; gap:12px; min-width:0; overflow-wrap:anywhere; }
+.v15-invite { grid-template-columns:1fr 1.4fr; padding:10px 4px; }
+.v15-invite p { grid-column:1/-1; margin:0; }
+.v15-return footer { display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; }
+dialog.ink-dialog :is(.v15-invite,.v15-return,[data-testid="return-ledger"]) button { min-height:44px; min-width:44px; }
+.v15-return .return-verdict { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+.v15-return .return-verdict :is(h3,p) { margin:0; line-height:1.55; }
+dialog.ink-dialog[data-surface=paper] .v15-return .letter-landscape { background:linear-gradient(110deg,#172b2a,#21433d); }
+dialog.ink-dialog[data-surface=paper] .v15-return .letter-landscape :is(h3,dt,dd) { color:#fff4d8; }
+dialog.ink-dialog[data-surface=paper] .v15-return .letter-landscape svg { opacity:.9; }

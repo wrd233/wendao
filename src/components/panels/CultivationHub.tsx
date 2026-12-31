@@ -118,14 +118,15 @@ export function CultivationHub({
 
   function handleTemper() {
     const next = previewTemper(state, 1);
-    if (!next) return;
+    if (!next) return pushFloat('这口灵气暂不能淬体，本次未扣', 'gold');
     const before = computeSixAttributes(state, cave);
     const after = computeSixAttributes({ ...state, ...next }, cave);
     if (!state.temperBody(1)) return;
     inkSynth.playChime(4);
     emitJuiceFly({ kind: 'qi', count: 6 });
     const dq = after.qiPower.value - before.qiPower.value;
-    pushFloat(`淬体成功 · 灵力 +${dq < 10 ? dq.toFixed(1) : formatNumber(dq)}`, 'gold');
+    pushFloat(dq >= .05 ? `本次淬体 · 灵力 +${dq < 10 ? dq.toFixed(1) : formatNumber(dq)}`
+      : '本次淬体 · 溢灵已化为淬体经验', 'gold');
   }
 
   return (
@@ -162,7 +163,7 @@ export function CultivationHub({
           type="button"
           className="im-chip-btn"
           onClick={() => onOpenSheet('shell:daobody')}
-          title="查看道体六维与乘区玉简"
+          title="查看道体六维与战力来由"
         >
           <BookOpen size={14} aria-hidden="true" />
           <span>道体玉简</span>

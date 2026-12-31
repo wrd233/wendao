@@ -26,7 +26,8 @@ function core(resource: Exclude<Detail, 'gap'>) {
   return { 'data-testid': 'wallet-core-item', 'data-resource': resource, 'data-v15-persistent-resource': resource };
 }
 
-export function DomainTopHud({ state, stats, ready, onToggleSound }: {
+export function DomainTopHud({ state, stats, ready, onToggleSound, lesson }: {
+  lesson?: { title: string; start: () => void };
   state: GameState; stats: DerivedStats; ready: boolean; onToggleSound: () => void;
 }) {
   const { openSheet, navigateTo } = useSceneUi();
@@ -105,6 +106,9 @@ export function DomainTopHud({ state, stats, ready, onToggleSound }: {
             <button type="button" className="ink-action" onClick={() => { close(); openSheet('shell:daobody'); }}>道体与行囊</button>
             {picks && <button type="button" className="ink-action" onClick={() => { close(); openSheet('shell:story'); }}>主线卷轴</button>}
             <SceneResources label="按原名查灵资" />
+            {lesson && <button type="button" className="ink-action" onClick={() => { close(); lesson.start(); }}>
+              进入教学并领取本课备料 · {lesson.title}
+            </button>}
           </>}
           {detail.kind === 'relicEssence' && (weapon && detail.key === weapon.id ? <>
             <h3>{weapon.name} · {weapon.stars} 星 · {weapon.level} 级</h3>

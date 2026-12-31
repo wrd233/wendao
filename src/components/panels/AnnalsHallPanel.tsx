@@ -81,8 +81,13 @@ export function AnnalsHallPanel() {
       setNote(explain(r.reason));
       return;
     }
+    const forged = api.listOriginals23().items.find(item => item.id === o.id);
+    if (r.duplicate || !forged || forged.forge <= o.forge) {
+      setNote('本命祭炼未升阶。');
+      return;
+    }
     inkSynth.playChime(5);
-    setNote(`本命祭炼成功 · 进境至 ${NATAL_FORGE_TIERS[o.forge + 1]?.name ?? '高阶'}`);
+    setNote(`本命祭炼 · 进境至 ${NATAL_FORGE_TIERS[forged.forge]?.name ?? '第 ' + forged.forge + ' 阶'}`);
   }
 
   const bound = !!o && book.contract === o.id;

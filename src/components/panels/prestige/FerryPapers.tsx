@@ -34,7 +34,7 @@ export function FerryMirror({ state, available, onSail }: {
       <p>来世从炼气起。历世器谱与《长生录》仍在，{count ? '已挑好 ' + count + ' 件随身物。' : '行囊尚空。'}</p>
       <details data-carry-book="">
         <summary>随身与暂别 · 按印记查看</summary>
-        <p>随身的原件先成虚影。其余留在此世，重获同名器也不会继承旧印。临行赠物另按托付交予弟子。</p>
+        <p>随身器物先成虚影。其余留在此世，重获同名器也不会继承旧印。临行赠物另按托付交予弟子。</p>
         {book.items.filter(inHand).map(o=>{
           const carried=bag.inheritedRelicIds.some(id=>(book.carry?.[id]??resolveOriginal(book,id)?.id)===o.id);
           return <button key={o.id} type="button" disabled={!state.unlockedSystems.includes('gear')}

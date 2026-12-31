@@ -151,6 +151,7 @@ function SkySession() {
 
   useLayoutEffect(() => {
     if (guide?.system !== 'talents') return;
+    if (guide.anchor === 'read-first-ten') setHallTab('call');
     setReading(null);
     if (guide.anchor === 'talents-constellations' && extensions) setView('constellations');
     else if (guide.anchor === 'talents-hybrid' && fusion) setView('hybrid');
@@ -375,7 +376,7 @@ function SkySession() {
   return (
     <SceneFrame variant="talents" title="问道星盘" status={statusBar} tools={hallTab === 'chart' ? toolsBar : undefined}>
       <div className="star-hall-shell">
-        <nav className="star-top-tabs" role="tablist" aria-label="星道模块切换">
+        <nav className="star-top-tabs" data-local-scroll role="tablist" aria-label="星道模块切换">
           <button type="button" role="tab" style={{ position: 'relative' }} className="star-top-tab" data-star-tab="chart" aria-selected={hallTab === 'chart'} onClick={() => setHallTab('chart')}>
             <Compass size={14} aria-hidden />星盘
             <RedDotBadge count={state.talentPoints} show={state.talentPoints > 0} />

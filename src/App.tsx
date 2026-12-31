@@ -55,9 +55,11 @@ import { saveSession } from './store/saveSession';
 import { useWorldStore as useGameStore } from './store/worldStore';
 import { StrongTutorialOverlay, useTutorialDirector } from './components/onboarding/StrongTutorialOverlay';
 import { UnlockCeremonyBanner, type Ceremony } from './components/onboarding/UnlockCeremonyBanner';
-import { hasWeaponOffer, scriptFor } from './data/strongTutorials';
+import { ActiveInvitation } from './components/onboarding/ActiveInvitation';
+import { tutorialSeen } from './engine/tutorialDirector';
+import { hasWeaponOffer, scriptFor, type TutorialId } from './data/strongTutorials';
 import type { OpeningProps } from './components/chronicle/OpeningPrologue';
-import type { OfflineSummary, SceneIntroId, SystemId } from './types/game';
+import type { SceneIntroId, SystemId } from './types/game';
 import {
   anticipate, idleScenes, intent, panels, scenePaintings,
   OfflineBriefingModal, GlossaryPopover, BreakthroughGatesSheet, DaoLadderSheet, DaoBodySheet,
@@ -87,11 +89,6 @@ function SceneOpening({ label, fallback, children }: { label: string; fallback?:
 }
 
 const SectRtsStage = lazy(() => import('./components/sect/SectRtsStage'));
-
-function isQuietReturn(summary: OfflineSummary | null) {
-  return summary?.diagnosis.primaryAction.kind === 'steady_claim' && !summary.longevityChestsGained &&
-    !summary.diagnosis.highlights.length && !summary.refining;
-}
 
 function OpenGlossary() {
   return useGlossary()?.active ? <GlossaryPopover /> : null;
@@ -199,22 +196,10 @@ function GameApp() {
   }, [unsafe, state.saveStatus]);
   const showSave = sheetRequest === 'shell:save';
   const [lastReturn, rememberReturn] = useState(state.pendingOfflineSummary);
-  const [showReceipt, setShowReceipt] = useState(false);
   useEffect(() => {
-    if (!lastReturn || !isQuietReturn(lastReturn)) return;
-    setShowReceipt(true);
-    const timer = window.setTimeout(() => setShowReceipt(false), 8000);
-    return () => window.clearTimeout(timer);
-  }, [lastReturn]);
-  const quiet = isQuietReturn(state.pendingOfflineSummary);
-  useEffect(() => {
-    const summary = state.pendingOfflineSummary;
-    if (summary) {
-      rememberReturn(summary);
-      if (quiet) useGameStore.getState().dismissOfflineSummary();
-    }
-  }, [state.pendingOfflineSummary, quiet]);
-  const briefing = sheetRequest === 'shell:recap' ? lastReturn : quiet ? null : state.pendingOfflineSummary;
+    if (state.pendingOfflineSummary) rememberReturn(state.pendingOfflineSummary);
+  }, [state.pendingOfflineSummary]);
+  const briefing = state.pendingOfflineSummary ?? (sheetRequest === 'shell:recap' ? lastReturn : null);
   const blocking = ritual || (!!briefing && !showSave);
   const inScene = activeView !== 'hub' && activeView !== 'world';
   // An actual keyboard, guide or touch navigation never relies on speculation.
@@ -239,7 +224,11 @@ function GameApp() {
   // 新场景不再全屏弹说明书打断心流；静默记录已访，右上角 (!) 随时可点开查看三步速查。
   const autoIntro: SceneIntroId | null = canArrive && arriving?.scene === activeView && arriving.epoch === state.saveEpoch
     ? arriving.scene : null;
-  const tutorial = useTutorialDirector(state.grandTowerScale === 600 && !unsafe, state.saveEpoch);
+  const lesson = useTutorialDirector(state.grandTowerScale === 600 && !unsafe, state.saveEpoch);
+  const [requested, requestLesson] = useState<TutorialId | null>(null);
+  const paid = useGameStore(s => !!lesson && tutorialSeen(s, 'tut_grant:' + lesson));
+  const tutorial = paid || lesson === requested ? lesson : null;
+  useEffect(() => { if (requested !== lesson) requestLesson(null); }, [requested, lesson]);
   const sheet = autoIntro ? `${autoIntro}:intro` as const
     : !blocking && sheetRequest && (
       (tutorial === 'gear_thunder_inscribe' && activeView === 'gear' && armoryGearTab === 'inscribe' &&
@@ -409,6 +398,7 @@ function GameApp() {
     setReport(false);
     setDefeat(0);
     announce(null);
+    requestLesson(null);
     patchOpening({pendingConfirmation});
     forget();
     rememberReturn(useGameStore.getState().pendingOfflineSummary);
@@ -598,7 +588,7 @@ function GameApp() {
   useEffect(() => {
     const prev = prevCuratedRef.current;
     prevCuratedRef.current = state.pendingCuratedPick;
-    if (tutorial === 'gear_form_compare' && hasWeaponOffer(useGameStore.getState())) return;
+    if (hasWeaponOffer(useGameStore.getState())) return;
     if (!prev && state.pendingCuratedPick && !blocking && !showSave && !autoIntro && !sheetRequest) {
       setSheet('shell:curated');
     }
@@ -784,7 +774,7 @@ function GameApp() {
           data-v15-active="true"
           data-view={activeView}
           data-domain={activeDomain}
-          data-update-ready={onMountain && !sheet && !showSave && !guide && !showReceipt && !state.pendingCuratedPick ? '' : undefined}
+          data-update-ready={onMountain && !sheet && !showSave && !guide && !state.pendingCuratedPick ? '' : undefined}
           data-quest-ready={false}
           onLoad={event => {
             // HubMountain fades arriving layers via Web Animations, outside CSS.
@@ -794,7 +784,7 @@ function GameApp() {
             }
           }}
         >
-          {showDomainChrome && <DomainTopHudSlot key={saveEpoch} />}
+          {showDomainChrome && <DomainTopHudSlot key={saveEpoch} lesson={tutorial ? null : lesson} request={requestLesson} />}
           <main
             ref={main}
             tabIndex={-1}
@@ -896,9 +886,11 @@ function GameApp() {
             />
           )}
 
-          <StrongTutorialOverlay key={saveEpoch} id={tutorial} blocked={tutorialBlocked}
+          {state.grandTowerScale === 600 && <ActiveInvitation key={saveEpoch}
+            blocked={tutorialBlocked || !!tutorial || battleFullscreen || !!sheet || !!announcement} />}
+          {tutorial && <StrongTutorialOverlay key={saveEpoch} id={tutorial} blocked={tutorialBlocked}
             view={activeView} section={armorySection} gearTab={armoryGearTab} sheet={sheet}
-            battle={battleFullscreen} defeat={defeat} navigate={tutorialNavigate} open={openSheet} announce={announce} />
+            battle={battleFullscreen} defeat={defeat} navigate={tutorialNavigate} open={openSheet} announce={announce} />}
           <UnlockCeremonyBanner announcement={announcement} onExpire={announce} />
           <QuestReceipts />
           <GameJuiceLayer />
@@ -927,8 +919,6 @@ function GameApp() {
           )}
           {sheet === 'shell:dispatch' && <JadeDispatch logs={useGameStore.getState().logs}
             recap={lastReturn ? () => setSheet('shell:recap') : undefined} />}
-          {showReceipt && lastReturn && isQuietReturn(lastReturn) && !sheet && (activeView === 'combat' || activeView === 'hub') &&
-            <button className="ink-action quiet-return" onClick={() => setSheet('shell:recap')}>已到账 · 灵石 +{formatNumber(lastReturn.spiritStonesGained)} · 查看简报</button>}
           {DAO_IDS.map((id) => sheet === daoSheetId(id) && <Suspense key={id} fallback={<p>展开阶碑…</p>}>
             <DaoLadderSheet id={id} /><StudyLedger id={id} />
           </Suspense>)}
@@ -986,12 +976,8 @@ function GameApp() {
           )}
           {unsafe && !showSave && <button className="save-warning" onClick={() => openSheet('shell:save')}>暂停存档 · 导出或恢复</button>}
           {showSave && !ritual && <SaveModal onClose={closeSheet} />}
-          {briefing && !showSave && !ritual && <OfflineBriefingModal onGuide={followGuide} summary={briefing}
-            dismiss={closeSheet} onNavigate={(system, anchor, wave) => {
-            if (wave && !anchor) setTowerChallenge(wave);
-            if (anchor) followGuide({ system, anchor, hint: '' });
-            else navigateToGoal(system);
-          }} />}
+          {briefing && !showSave && !ritual && <OfflineBriefingModal key={saveEpoch} summary={briefing}
+            dismiss={closeSheet} onNavigate={(system, anchor) => followGuide({ system, anchor, hint: '' })} />}
           <OpenGlossary />
           </SceneOpening>
           {state.realmCelebration && !state.ascensionResult && (() => {
@@ -1100,10 +1086,11 @@ function GameApp() {
   );
 }
 
-function DomainTopHudSlot() {
+function DomainTopHudSlot({ lesson, request }: { lesson: TutorialId | null; request: (id: TutorialId) => void }) {
   const state = useGameStore();
   const stats = computeDerivedStats(state, evaluateGameCave(state));
-  return <DomainTopHud state={state} stats={stats} ready={state.saveStatus === 'ready'} onToggleSound={state.toggleSound} />;
+  return <DomainTopHud lesson={lesson ? { title: scriptFor(lesson).title, start: () => request(lesson) } : undefined}
+    state={state} stats={stats} ready={state.saveStatus === 'ready'} onToggleSound={state.toggleSound} />;
 }
 
 function FiveDomainDockSlot({

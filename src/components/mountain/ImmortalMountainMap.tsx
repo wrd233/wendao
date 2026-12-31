@@ -436,7 +436,7 @@ export function ImmortalMountainMap({
           {urgentBuildings.length > 0 && (
             <button type="button" className="im-chip-btn is-gold" onClick={jumpToNextUrgent}>
               <Sparkles size={14} aria-hidden="true" />
-              <span>{urgentBuildings.length} 处待办 ▸</span>
+              <span>{urgentBuildings.length} 处可看 ▸</span>
             </button>
           )}
         </div>
