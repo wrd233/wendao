@@ -1,168 +1,129 @@
-import { RealmBadge } from '../visuals/Badges';
-import { PowerBadge, RedDotBadge } from '../gameUi';
-import { AnimatedNumber } from '../gameUi/AnimatedNumber';
-import {
-  CofferChestIcon,
-  CompassSealIcon,
-  CuratedStarIcon,
-  DispatchSlipIcon,
-  QiOrbIcon,
-  SpiritStoneIcon,
-  TimeDewIcon,
-} from '../visuals/GameIcons';
+import { useState, type MouseEvent } from 'react';
+import { RedDotBadge } from '../gameUi';
+import { CompassSealIcon, DispatchSlipIcon, QiOrbIcon, SpiritStoneIcon, SwordIcon } from '../visuals/GameIcons';
 import { SoundSeal } from '../../audio/SoundSeal';
 import soundSealStyles from '../../audio/SoundSeal.css?inline';
 import { immortalRankName, isGreaterPass, realmStageDisplay } from '../../data/heartDemon';
+import { grandCultivationBarView } from '../../data/grandTower';
 import { getRealmByIndex, IMMORTAL_REALM_INDEX } from '../../data/realms';
 import { battlePower } from '../../engine/arenaRules';
 import { hasLivesMail } from '../../engine/chronicle/livesClock';
 import { shouldLightTiandao } from '../../engine/chronicle/tiandaoRead';
 import { nextSecondQi } from '../../engine/progressionEngine';
+import { grandCultivationGoal } from '../../engine/tribulationEngine';
 import { questBadges } from '../../engine/uxSignals';
 import type { GameState } from '../../types/game';
 import type { DerivedStats } from '../../types/modifiers';
 import { formatNumber } from '../../utils/format';
-import type { SceneSheet } from '../layout/sceneRouting';
+import { useSceneUi } from '../layout/SceneUi';
+import { InkDialog } from '../modals/InkDialog';
+import { currentGap, growingWeapon, stoneBudget, useWallet } from './wallet';
+import { exact, SceneResources } from './ResourceBook';
 
-interface DomainTopHudProps {
-  state: GameState;
-  stats: DerivedStats;
-  pendingChests: number;
-  pendingPicks: number;
-  canWarp: boolean;
-  onOpenSheet: (sheet: SceneSheet) => void;
-  onUseDew: () => void;
-  onToggleSound: () => void;
+type Detail = 'qi' | 'spiritStones' | 'relicEssence' | 'gap';
+const titles = { qi: '境界与灵气', spiritStones: '灵石', relicEssence: '器魄', gap: '眼前所缺' };
+function core(resource: Exclude<Detail, 'gap'>) {
+  return { 'data-testid': 'wallet-core-item', 'data-resource': resource, 'data-v15-persistent-resource': resource };
 }
 
-export function DomainTopHud({
-  state,
-  stats,
-  pendingChests,
-  pendingPicks,
-  canWarp,
-  onOpenSheet,
-  onUseDew,
-  onToggleSound,
-}: DomainTopHudProps) {
+export function DomainTopHud({ state, stats, ready, onToggleSound }: {
+  state: GameState; stats: DerivedStats; ready: boolean; onToggleSound: () => void;
+}) {
+  const { openSheet, navigateTo } = useSceneUi();
+  const { target, hidden, hide } = useWallet();
+  const [detail, show] = useState<{ kind: Detail; key?: string }>();
+  const open = (kind: Detail, key?: string) => (e: MouseEvent<HTMLButtonElement>) => {
+    e.currentTarget.focus({ preventScroll: true });
+    show({ kind, key });
+  };
   const realm = getRealmByIndex(state.realmIndex);
-  const realmDisplay = isGreaterPass(state.realmIndex)
-    ? realmStageDisplay(realm.name, state.realmSubStage)
-    : { name: state.realmIndex === IMMORTAL_REALM_INDEX ? immortalRankName(state.immortalRank) : realm.name };
-  const power = battlePower(stats);
-  const showStones = state.spiritStones > 0 || state.bestTowerWave > 0 || state.realmIndex >= 1;
-  const showDew = state.timeDew >= 1 || state.timeWarpRemainingSec > 0;
+  const display = isGreaterPass(state.realmIndex) ? realmStageDisplay(realm.name, state.realmSubStage).name
+    : state.realmIndex === IMMORTAL_REALM_INDEX ? immortalRankName(state.immortalRank) : realm.name;
   const hasMail = hasLivesMail(state) || shouldLightTiandao(state);
   const questCount = questBadges(state).total;
-  const qiRate = nextSecondQi(state, stats.qiPerSec);
-
+  const qi = grandCultivationBarView(state);
+  const budget = stoneBudget(state);
+  const weapon = growingWeapon(state, target?.kind === 'weapon' ? target.id : undefined);
+  const gap = currentGap(state, weapon, target);
+  const goal = detail?.kind === 'qi' ? grandCultivationGoal(state) : null;
+  const picks = !!state.pendingCuratedPick;
+  const noPrice = budget === null ? '此后无大境石款' : '留款尚不能估算';
+  const close = () => show(undefined);
   return (
-    <header className="fd-top-hud" data-surface="lacquer" aria-label="修士状态与核心资源">
+    <header className="fd-top-hud num-tabular" data-surface="lacquer" aria-label="修士状态与核心资源">
       <style href="ink-sound-seal" precedence="scene">{soundSealStyles}</style>
-      <div className="fd-hud-left">
-        <div className="fd-hud-identity">
-          <button
-            type="button"
-            className="fd-realm-btn"
-            onClick={() => onOpenSheet('shell:daobody')}
-            aria-label={`打开道体与行囊，当前 ${realmDisplay.name}`}
-          >
-            <RealmBadge index={state.realmIndex} />
-            <span>{realmDisplay.name}</span>
-            {realmDisplay.badge && <small className="fd-life-pill">{realmDisplay.badge}</small>}
-            {state.reincarnationCount > 0 && (
-              <span className="fd-life-pill num-tabular">第{state.reincarnationCount + 1}世</span>
-            )}
-          </button>
-          <PowerBadge power={power} compact onClick={() => onOpenSheet('shell:daobody')} />
-        </div>
-
-        <div className="fd-hud-resources num-tabular" aria-label="核心资源">
-          <span className="fd-res-chip" data-hud-target="qi" title="灵气：用于冲穴与破境">
-            <QiOrbIcon size={14} />
-            <strong><AnimatedNumber value={state.qi} /></strong>
-            {qiRate > 0 && <small>+{formatNumber(qiRate)}/秒</small>}
-          </span>
-          {showStones && (
-            <button
-              type="button"
-              className="fd-res-chip"
-              data-hud-target="stones"
-              onClick={() => onOpenSheet('shell:daobody')}
-              aria-label="灵石 · 查看行囊与去处"
-            >
-              <SpiritStoneIcon size={14} />
-              <strong><AnimatedNumber value={state.spiritStones} /></strong>
-            </button>
-          )}
-          {showDew && (
-            <button
-              type="button"
-              className={`fd-res-chip is-dew ${canWarp ? 'is-ready' : ''}`}
-              disabled={!canWarp}
-              onClick={onUseDew}
-              title={`岁月凝露：每滴加速 15 分钟（余 ${Math.floor(state.timeDew)} 滴）`}
-              aria-label={`岁月凝露 ${Math.floor(state.timeDew)} 滴`}
-            >
-              <TimeDewIcon size={13} />
-              <strong>
-                {state.timeWarpRemainingSec > 0
-                  ? `${Math.ceil(state.timeWarpRemainingSec)}秒`
-                  : Math.floor(state.timeDew)}
-              </strong>
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="fd-hud-right">
-        {pendingPicks > 0 ? (
-          <button
-            type="button"
-            className="fd-hud-seal is-gold"
-            onClick={() => onOpenSheet('shell:curated')}
-            aria-label={`自选珍宝，待选 ${pendingPicks} 个`}
-            title="自选珍宝"
-          >
-            <CuratedStarIcon size={18} />
-            <RedDotBadge count={pendingPicks} />
-          </button>
-        ) : pendingChests > 0 ? (
-          <button
-            type="button"
-            className="fd-hud-seal is-gold"
-            onClick={() => onOpenSheet('shell:chests')}
-            aria-label={`岁华秘匣，待启 ${pendingChests} 个`}
-            title="开启秘匣"
-          >
-            <CofferChestIcon size={18} />
-            <RedDotBadge count={pendingChests} />
-          </button>
-        ) : null}
-
-        <button
-          type="button"
-          className="fd-hud-seal"
-          onClick={() => onOpenSheet(hasMail ? 'shell:letters' : 'shell:story')}
-          aria-label={hasMail ? '来信与主线任务（有新来信）' : '主线卷轴与来信'}
-          title={hasMail ? '查看来信' : '主线与任务'}
-        >
-          <DispatchSlipIcon size={18} />
-          <RedDotBadge show={hasMail || questCount > 0} count={questCount > 1 ? questCount : undefined} />
+      {!ready ? <p role="status">行囊尚未读出</p> : <>
+        <button type="button" className="fd-balance fd-cultivation" {...core('qi')} data-hud-target="qi"
+          onClick={open('qi')} aria-label={display + '，灵气 ' + exact(qi.current) + ' / ' + exact(qi.target) + '，道体与行囊'}>
+          <span><QiOrbIcon size={16} />{display} <small>战力 {formatNumber(battlePower(stats))}</small></span>
+          <small>灵气 {formatNumber(qi.current)} / {formatNumber(qi.target)}</small>
+          <i data-v15-motion="qi"><i style={{ width: qi.progress * 100 + '%' }} /></i>
         </button>
-
+        <div className="fd-balances">
+          <button type="button" className="fd-balance" {...core('spiritStones')} data-hud-target="stones"
+            aria-label={'灵石 ' + exact(state.spiritStones) + (budget ? '，破境留款 ' + exact(budget.held) : '，' + noPrice)}
+            onClick={open('spiritStones')}>
+            <span><SpiritStoneIcon size={16} />灵石 {formatNumber(state.spiritStones)}</span>
+            <small>{budget ? '破境留款 ' + formatNumber(budget.held) : noPrice}</small>
+          </button>
+          {weapon && <button type="button" className="fd-balance" {...core('relicEssence')} data-hud-target="essence"
+            aria-label={'器魄 ' + exact(state.relicEssence) + '，' + weapon.name} onClick={open('relicEssence', weapon.id)}>
+            <span><SwordIcon size={16} />器魄 {formatNumber(state.relicEssence)}</span>
+            <small>{weapon.name} · {weapon.star ? '可看升星' : '先淬锋至 ' + weapon.cap + ' 级'}</small>
+          </button>}
+        </div>
+        {gap && gap.key !== hidden && <button type="button" data-testid="wallet-gap" className="fd-balance fd-gap"
+          onClick={open('gap', gap.key)}>{gap.action} · 还差 {exact(gap.need - gap.have)} {gap.material}</button>}
+      </>}
+      <div className="fd-hud-right">
+        <button type="button" className="fd-hud-seal" onClick={() => openSheet(picks ? 'shell:curated' : hasMail ? 'shell:letters' : 'shell:story')}
+          aria-label={picks ? '自选珍宝' : hasMail ? '来信与主线任务（有新来信）' : '主线卷轴与来信'}>
+          <DispatchSlipIcon size={18} />
+          <RedDotBadge show={picks || hasMail || questCount > 0} />
+        </button>
         <SoundSeal at="hub" enabled={state.soundEnabled} toggle={onToggleSound} />
-
-        <button
-          type="button"
-          className="fd-hud-seal"
-          onClick={() => onOpenSheet('shell:save')}
-          aria-label="存档与设置"
-          title="存档与设置"
-        >
+        <button type="button" className="fd-hud-seal" onClick={() => openSheet('shell:save')} aria-label="存档与设置">
           <CompassSealIcon size={18} />
         </button>
       </div>
+      {ready && detail && <InkDialog title={titles[detail.kind]} onClose={close} sheetId="wallet">
+        <section className="resource-book" data-testid="wallet-detail">
+          {detail.kind === 'spiritStones' && <>
+            <h3>持有 {exact(state.spiritStones)} 灵石</h3>
+            {budget ? <>
+              <p>{grandCultivationGoal(state).minor && '此小境不耗石。'}下次大境需 {exact(budget.price)} 灵石。</p>
+              <p>破境留款 {exact(budget.held)} · 尚差 {exact(budget.missing)} · 留足后余 {exact(budget.spare)}</p>
+              <p>留款仍在手中。动用这笔钱，破境前要再补足。</p>
+            </> : <p>{noPrice}</p>}
+            <p>可从闯塔、挂机与洞府取得，用于破境、淬锋与采购。</p>
+          </>}
+          {goal && <>
+            <h3>{display} · 灵气 {exact(qi.current)} / {exact(qi.target)}</h3>
+            <p>吐纳与洞府聚灵 · 每秒 {exact(nextSecondQi(state, stats.qiPerSec))}</p>
+            {goal.gates.filter(g => g.current < g.required).map(g => <p key={g.id}>
+              {g.label} · {g.binary ? '尚未达成' : exact(g.current) + ' / ' + exact(g.required)}</p>)}
+            <button type="button" className="ink-action" onClick={() => { close(); openSheet('shell:daobody'); }}>道体与行囊</button>
+            {picks && <button type="button" className="ink-action" onClick={() => { close(); openSheet('shell:story'); }}>主线卷轴</button>}
+            <SceneResources label="按原名查灵资" />
+          </>}
+          {detail.kind === 'relicEssence' && (weapon && detail.key === weapon.id ? <>
+            <h3>{weapon.name} · {weapon.stars} 星 · {weapon.level} 级</h3>
+            <p>持有 {exact(state.relicEssence)} 器魄</p>
+            {weapon.star ? <p>升星需 {exact(weapon.cost.stones)} 灵石、{exact(weapon.cost.essence)} 器魄。
+              {weapon.cost.essence > state.relicEssence && '还差 ' + exact(weapon.cost.essence - state.relicEssence) + ' 器魄。'}</p>
+              : <p>先淬锋至 {weapon.cap} 级，下一次需 {exact(weapon.cost.stones)} 灵石。</p>}
+            <p>可从闯塔、炼化闲置兵刃取得，用于真器升星。</p>
+          </> : <p>这件兵器已不在手中或已达本境上限。</p>)}
+          {detail.kind === 'gap' && (gap && gap.key === detail.key ? <>
+            <h3>{gap.action} · {gap.material}</h3>
+            <p>需 {exact(gap.need)}，现有 {exact(gap.have)}，还差 {exact(gap.need - gap.have)}。</p>
+            <div className="sheet-actions">
+              <button type="button" className="ink-primary" onClick={() => { close(); navigateTo(gap.destination); }}>{gap.link}</button>
+              <button type="button" className="ink-action" onClick={() => { hide(gap.key); close(); }}>暂不看</button>
+            </div>
+          </> : <p>目标已变化，请回到原处查看。</p>)}
+        </section>
+      </InkDialog>}
     </header>
   );
 }

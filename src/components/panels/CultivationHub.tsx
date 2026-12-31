@@ -1,3 +1,4 @@
+import { DewPreview, SceneResources } from '../shell/ResourceBook';
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Activity, BookOpen, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
@@ -130,7 +131,7 @@ export function CultivationHub({
   return (
     <section className="fd-domain-hub" aria-label="修行总台 · 坐禅破境与经脉气海">
       <div className="fd-subnav">
-        <div className="fd-subnav-tabs" role="tablist" aria-label="修行切换">
+        <div className="fd-subnav-tabs" data-local-scroll role="tablist" aria-label="修行切换">
           <button
             type="button"
             role="tab"
@@ -252,6 +253,8 @@ export function CultivationHub({
                 )}
 
                 <div className="fd-zen-actions">
+                  <DewPreview />
+                  <SceneResources section="meridian" label="修行明细" />
                   {nextRealm && goal.ready ? (
                     <button
                       type="button"

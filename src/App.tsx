@@ -2,7 +2,7 @@ import './components/shell/fiveDomains.css';
 import { VictoryStamp } from './components/gameUi/VictoryStamp';
 import { patchOpening, resetOpening } from './components/opening';
 import './cloud/recovery';
-import { getPowerMode, mountPower } from './utils/powerProfile';
+import { getPowerMode, mountPower, subscribePower } from './utils/powerProfile';
 import { useShallow } from 'zustand/react/shallow';
 import { questRewardLabel } from './data/mainQuest';
 import type { ArmorySectionId, GearSubTabId, MountainBuildingId, PrimaryDomainId } from './data/fiveDomainsContract';
@@ -12,7 +12,7 @@ import { DAO_IDS, DAO_LADDER, DAO_ORDINALS } from './data/daoLadder';
 import { daoSheetId } from './components/layout/SingularityEntry';
 import { readDaoMasteryView } from './components/layout/daoMasteryView';
 import { requestStarHallTab } from './components/panels/star/starTabIntent';
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { inkSynth } from './audio/inkSynth';
 import { useInkScene } from './audio/useInkScene';
 import { GlossaryProvider, useGlossary } from './components/glossary/GlossaryContext';
@@ -42,9 +42,9 @@ import { InkSheet } from './components/modals/InkSheet';
 import type { StoryChapterId } from './data/mainQuest';
 import { cultivationGoal, gameAttention, pathRealm } from './engine/attentionEngine';
 import { evaluateGameCave } from './engine/caveGrid';
-import { totalLongevityChests } from './engine/glossaryCounters';
+import { WalletProvider } from './components/shell/wallet';
 import { computeDerivedStats } from './engine/modifierEngine';
-import { DEW_SECONDS, MAX_WARP_SECONDS } from './engine/progressionEngine';
+import { SceneResources } from './components/shell/ResourceBook';
 import { fixedRewardReady, gateRoute, mainQuestView, type QuestRoute } from './engine/questEngine';
 import { firstSceneIntro } from './engine/sceneIntroProgress';
 import { nextHubMilestoneBeat, nextSceneMilestoneBeat, type MilestoneBeatTrigger } from './engine/milestoneDirector';
@@ -115,6 +115,7 @@ export default function App() {
 
 function GameApp() {
   useLayoutEffect(mountPower, []);
+  const motion = useSyncExternalStore(subscribePower, getPowerMode, getPowerMode);
   useEffect(() => {
     if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
     let closed = false;
@@ -774,9 +775,14 @@ function GameApp() {
   return (
     <GlossaryProvider onNavigate={navigateToGoal} onOpenSheet={openSheet}>
       <SceneUiContext.Provider value={sceneUi}>
+        <WalletProvider>
         <div
           ref={shell}
           className="app-shell v5-shell is-five-domain"
+          data-testid="v15-motion-mode"
+          data-motion={motion === 'still' ? 'static' : motion}
+          data-v15-entry={battleFullscreen ? 'battle' : worldBossOpen ? 'world-boss' : worldScrollOpen ? 'world-scroll' : activeView}
+          data-v15-active="true"
           data-view={activeView}
           data-domain={activeDomain}
           data-update-ready={onMountain && !sheet && !showSave && !guide && !showReceipt && !state.pendingCuratedPick ? '' : undefined}
@@ -789,11 +795,12 @@ function GameApp() {
             }
           }}
         >
-          {showDomainChrome && <DomainTopHudSlot onOpenSheet={openSheet} />}
+          {showDomainChrome && <DomainTopHudSlot key={saveEpoch} />}
           <main
             ref={main}
             tabIndex={-1}
             id="active-system"
+            data-testid={showDomainChrome ? 'v15-home' : undefined}
             className="app-stage v5-stage"
             data-system={activeView}
             onClickCapture={event => {
@@ -866,6 +873,9 @@ function GameApp() {
               />
             ) : (
               <>
+                {(activeView === 'clones' || activeView === 'codex' || activeView === 'laws' ||
+                  activeView === 'prestige' || activeView === 'sect') &&
+                  <div className="scene-resource-bar"><SceneResources section={activeView} /></div>}
                 {activeView === 'school' && <panels.school />}
                 {activeView === 'arena' && <panels.arena opponentId={visit?.system === 'arena' ? visit.opponentId : undefined} />}
                 {activeView === 'market' && <panels.market />}
@@ -1101,30 +1111,16 @@ function GameApp() {
             </Suspense>
           )}
         </div>
+        </WalletProvider>
       </SceneUiContext.Provider>
     </GlossaryProvider>
   );
 }
 
-function DomainTopHudSlot({ onOpenSheet }: { onOpenSheet: (sheet: SceneSheet) => void }) {
+function DomainTopHudSlot() {
   const state = useGameStore();
-  const cave = evaluateGameCave(state);
-  const stats = computeDerivedStats(state, cave);
-  const pendingChests = totalLongevityChests(state.longevityChests);
-  const pendingPicks = state.pendingCuratedPick ? 1 + state.queuedCuratedPicks.length : 0;
-  const canWarp = state.timeDew >= 1 && state.timeWarpRemainingSec <= MAX_WARP_SECONDS - DEW_SECONDS;
-  return (
-    <DomainTopHud
-      state={state}
-      stats={stats}
-      pendingChests={pendingChests}
-      pendingPicks={pendingPicks}
-      canWarp={canWarp}
-      onOpenSheet={onOpenSheet}
-      onUseDew={state.useTimeDewWarp}
-      onToggleSound={state.toggleSound}
-    />
-  );
+  const stats = computeDerivedStats(state, evaluateGameCave(state));
+  return <DomainTopHud state={state} stats={stats} ready={state.saveStatus === 'ready'} onToggleSound={state.toggleSound} />;
 }
 
 function FiveDomainDockSlot({

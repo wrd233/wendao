@@ -1,3 +1,4 @@
+import { ResourceBook } from '../../shell/ResourceBook';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { Compass, Gift, Package, Shield, Sparkles, Target } from 'lucide-react';
 import {
@@ -415,18 +416,7 @@ export function StarCallAltar({ onOpenRoster }: StarCallAltarProps) {
       {/* 星道资粮库抽屉（把原 10 枚零碎芯片收进玉简，保持主抽卡舞台纯净！） */}
       {sheet === 'talents:materials' && (
         <InkSheet id="talents:materials" title="星道资粮库" eyebrow="推塔每 5/15 层、破大境、8 小时闭关稳定产出">
-          <div className="sg-mat-sheet-grid num-tabular">
-            <span className="sg-mat-tile"><img src={starIconAsset('star_talisman')} className="sg-inline-icon is-sm" alt="" aria-hidden="true" />请星令 <strong>{state.immortalSeekTokens}</strong></span>
-            <span className="sg-mat-tile"><img src={starIconAsset('venerable_edict')} className="sg-inline-icon is-sm" alt="" aria-hidden="true" />阵营星帖 <strong>{sg.materials.factionTickets}</strong></span>
-            <span className="sg-mat-tile"><img src={starIconAsset('essence_stone')} className="sg-inline-icon is-sm" alt="" aria-hidden="true" />星陨玉 <strong>{sg.materials.starJade}</strong></span>
-            <span className="sg-mat-tile"><img src={factionEmblemAsset('court')} className="sg-inline-icon is-sm" alt="" aria-hidden="true" />天庭道痕 <strong>{sg.materials.traces.court}</strong></span>
-            <span className="sg-mat-tile"><img src={factionEmblemAsset('shadow')} className="sg-inline-icon is-sm" alt="" aria-hidden="true" />魔道道痕 <strong>{sg.materials.traces.shadow}</strong></span>
-            <span className="sg-mat-tile"><img src={factionEmblemAsset('domains')} className="sg-inline-icon is-sm" alt="" aria-hidden="true" />五域道痕 <strong>{sg.materials.traces.domains}</strong></span>
-            <span className="sg-mat-tile"><img src={factionEmblemAsset('rogue')} className="sg-inline-icon is-sm" alt="" aria-hidden="true" />散修道痕 <strong>{sg.materials.traces.rogue}</strong></span>
-            <span className="sg-mat-tile"><img src={starIconAsset('natal_gu_core')} className="sg-inline-icon is-sm" alt="" aria-hidden="true" />凡/仙/尊精粹 <strong>{sg.materials.guMortal}/{sg.materials.guImmortal}/{sg.materials.guVenerable}</strong></span>
-            <span className="sg-mat-tile"><img src={starIconAsset('aperture_seal')} className="sg-inline-icon is-sm" alt="" aria-hidden="true" />仙窍灵材 <strong>{sg.materials.apertureMat}</strong></span>
-            <span className="sg-mat-tile"><img src={starIconAsset('star_engrave_sand')} className="sg-inline-icon is-sm" alt="" aria-hidden="true" />青/紫星砂 <strong>{sg.materials.sandCyan}/{sg.materials.sandViolet}</strong></span>
-          </div>
+          <ResourceBook section="stars" />
           <p className="sg-mat-note">当前天时：<strong>{tide.name}</strong> — {tide.bonusText}</p>
         </InkSheet>
       )}

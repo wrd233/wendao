@@ -1,3 +1,5 @@
+import { useWallet } from '../shell/wallet';
+import { SceneResources } from '../shell/ResourceBook';
 import { RarityFrame } from '../visuals/RarityFrame';
 import {witness} from '../layout/lessonBridge';
 import './alchemyCraft.css';
@@ -181,6 +183,7 @@ function FormulaSlip({ recipe, missing, inputs, handCost }: {
 }
 
 export function AlchemyPanel() {
+  const wallet = useWallet();
   const state = useGameStore();
   const { sheet, guide, openSheet, closeSheet, navigateTo } = useSceneUi();
   const trial = activePracticeTrial(state);
@@ -498,6 +501,7 @@ export function AlchemyPanel() {
             {selectedRecipe.hidden?.byproductHerbId && <CraftCueText kind="benefit">
               成丹另得 {HERB_MAP[selectedRecipe.hidden.byproductHerbId].name} ×1
             </CraftCueText>}
+            <SceneResources section="alchemy" label="查药材与神识" />
             <ul className="sheet-list" aria-label="丹方所需灵材">
               {alchemyMaterials(selectedRecipe, privileges.saveHerb, fire, privileges.deepMaterials).map(([id, needed]) => (
                 <li key={id} className="recipe-material">
@@ -507,7 +511,7 @@ export function AlchemyPanel() {
               ))}
             </ul>
             <div className="sheet-actions">
-              <button className="ink-primary" onClick={() => { state.selectRecipe(selectedRecipe.id); closeSheet(); }}>{batch?'下炉改用此方':'选此丹方'}</button>
+              <button className="ink-primary" onClick={() => { state.selectRecipe(selectedRecipe.id); wallet.select({ kind: 'recipe', id: selectedRecipe.id }); closeSheet(); }}>{batch?'下炉改用此方':'选此丹方'}</button>
               <button className="ink-action" onClick={() => openSheet('alchemy:recipes')}>丹方簿</button>
             </div>
           </InkSheet>

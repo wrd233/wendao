@@ -1,3 +1,4 @@
+import { SceneResources } from '../shell/ResourceBook';
 import {witness} from '../layout/lessonBridge';
 import { SINK_CURVES } from '../../data/balance';
 import { caveOpportunities } from '../../engine/uxSignals';
@@ -1195,6 +1196,7 @@ export function CavePanel() {
 
       {sheet === 'cave:seeds' && (
         <InkSheet id={sheet} title="灵田选种与草仓" eyebrow={`生长 ×${caveEff.herbGrowthMultiplier.toFixed(2)} · 异变 ×${caveEff.mutationMultiplier.toFixed(2)}`}>
+          <SceneResources section="cave" label="玉兰与星莲仓藏" />
           <div className="tile-grid">
             {HERBS.filter((herb) => canPlantHerb(herb, state)).map((herb) => (
               <ItemTile key={herb.id} name={herb.name} glyph={herbGlyph(herb)} rank={herb.rarity}

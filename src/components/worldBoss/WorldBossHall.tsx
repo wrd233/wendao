@@ -1,3 +1,4 @@
+import { SceneResources } from '../shell/ResourceBook';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import {
   CheckCircle2,
@@ -477,6 +478,7 @@ export function WorldBossHall({
             <p className="wb-shop-lead">
               魂晶和碎片跨世保留，轮回信物只算本世。等待按当前最高收益连续扫荡估算，真身首杀另计。
             </p>
+            <SceneResources section="boss" label="查魂晶与讨伐令来源" />
             <ul className="wb-shop-list" data-local-scroll>
               {resolvedShopItems.map((item) => {
                 const bought = item.purchasedCount ?? 0;

@@ -41,107 +41,72 @@
    -------------------------------------------------------------------------- */
 .fd-top-hud {
   flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: max(6px, env(safe-area-inset-top)) 10px 6px;
-  background: linear-gradient(180deg, #2d2015 0%, #21170f 100%);
-  border-bottom: 1.5px solid rgba(217, 172, 92, 0.42);
-  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
+  padding: max(8px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 8px max(20px, env(safe-area-inset-left));
+  background: linear-gradient(165deg, #192e2a, #14201f 55%, #2b211a);
+  border-bottom: 1px solid #987647;
+  box-shadow: 0 3px 14px #0006;
 }
-
-.fd-hud-left {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.fd-balances { display: flex; gap: 12px; min-width: 0; }
+.fd-balance {
+  display: grid;
+  align-content: center;
+  gap: 2px;
   min-width: 0;
-  flex: 1 1 auto;
-  overflow: hidden;
-}
-
-.fd-hud-identity {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: nowrap;
-  min-width: 0;
-}
-
-.fd-realm-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 9px 2px 4px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(226, 184, 104, 0.56);
-  background: linear-gradient(180deg, #432d1c 0%, #2b1b10 100%);
-  color: #fff2d4;
-  font-size: 0.82rem;
-  font-weight: 700;
+  min-height: 55px;
+  width: 172px;
+  padding: 4px 10px;
+  color: #fff0c9;
+  background: #203931;
+  border: 1px solid #91805e;
+  border-radius: 9px;
   cursor: pointer;
-  white-space: nowrap;
-  box-shadow: 0 2px 0 #170d06;
+  font-size: .875rem;
+  line-height: 1.25;
+  text-align: start;
+  overflow-wrap: anywhere;
 }
-
-.fd-realm-btn:hover {
-  filter: brightness(1.08);
+.fd-balance:hover { background: #304c40; border-color: #ffda91; }
+.fd-balance > span { display: flex; align-items: center; gap: 5px; font-weight: 700; }
+.fd-balance small { font-size: .75rem; color: #d0e4d9; font-weight: 400; }
+.fd-balance > span small { margin-left: auto; }
+.fd-cultivation { width: 248px; background: transparent; border-color: transparent; }
+.fd-cultivation i { display: block; height: 4px; border-radius: 3px; background: #4e655e; }
+.fd-cultivation i i { background: #8fdec3; transition: width 250ms ease; }
+.fd-balances .fd-balance:first-child { width: 184px; background: #382e22; }
+.fd-gap { max-width: 260px; width: auto; min-height: 44px; background: transparent; border-style: dashed; }
+.fd-hud-right { margin-left: auto; }
+.fd-top-hud button:focus-visible { outline: 2px solid #ffdf98; outline-offset: 2px; }
+dialog[data-sheet="wallet"] { max-width: min(420px, 100vw); }
+.resource-book { padding: 8px 12px; line-height: 1.55; overflow-wrap: anywhere; }
+dialog[data-surface="paper"] .resource-book { color: #3e301d; }
+.resource-book [data-account] button { color: inherit; text-align: left; width: 100%; background: none; border: 0; padding-block: 10px; min-height: 44px; cursor: pointer; border-bottom: 1px solid #aa8c575e; }
+.resource-book [data-account] b { float: right; margin-inline-start: .5em; }
+.resource-book input { width: 100%; color: #301f14; background: #fffbef; border: 1px solid #8c7555; padding: 10px; }
+.resource-trigger, .resource-book button { min-height: 44px; min-width: 44px; }
+.scene-resource-bar { display: flex; justify-content: end; padding-inline: 12px; background: #1a2e27; }
+.fd-subnav-tabs, .fd-gear-subbar { min-width: 0; scroll-padding: 8px; }
+.fd-subnav-tabs > *, .fd-gear-subbar > * { flex: 0 0 auto; }
+@media (max-width: 940px) {
+  .fd-top-hud {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 5px 6px;
+    padding: max(4px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 5px max(12px, env(safe-area-inset-left));
+  }
+  .fd-top-hud .fd-hud-right { grid-column: 2; grid-row: 1; }
+  .fd-cultivation { width: 100%; min-height: 48px; padding: 2px 4px; }
+  .fd-balances, .fd-gap { grid-column: 1 / -1; gap: 10px; }
+  .fd-balances .fd-balance { flex: 1 1 0; min-height: 50px; }
+  .fd-gap { max-width: none; justify-content: center; }
 }
-
-.fd-realm-btn .fd-life-pill {
-  padding: 1px 5px;
-  border-radius: 999px;
-  background: rgba(238, 193, 101, 0.2);
-  color: #ffd97d;
-  font-size: 0.7rem;
+@media (max-width: 360px) {
+  .fd-top-hud .fd-hud-right { gap: 2px; }
+  .fd-cultivation > span { flex-wrap: wrap; }
 }
-
-.fd-hud-resources {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.fd-hud-resources::-webkit-scrollbar {
-  display: none;
-}
-
-.fd-res-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(215, 178, 114, 0.28);
-  background: rgba(18, 12, 8, 0.62);
-  color: #f6e7c7;
-  font-size: 0.78rem;
-  white-space: nowrap;
-}
-
-.fd-res-chip strong {
-  color: #fff4d8;
-  font-weight: 800;
-}
-
-.fd-res-chip small {
-  color: #8ee5c2;
-  font-size: 0.7rem;
-}
-
-button.fd-res-chip {
-  cursor: pointer;
-}
-
-.fd-res-chip.is-dew.is-ready {
-  border-color: rgba(114, 219, 182, 0.65);
-  color: #b7f7df;
-}
-
 .fd-hud-right {
   display: flex;
   align-items: center;
@@ -153,8 +118,8 @@ button.fd-res-chip {
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   border: 1.5px solid rgba(217, 175, 103, 0.44);
   background: linear-gradient(180deg, #3c2919 0%, #24170d 100%);
@@ -183,8 +148,8 @@ button.fd-res-chip {
   inset: auto;
   right: auto;
   top: auto;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   margin: 0;
   border-radius: 10px;
@@ -972,17 +937,6 @@ button.fd-res-chip {
 }
 
 @media (max-width: 480px) {
-  .fd-top-hud {
-    padding: max(4px, env(safe-area-inset-top)) 8px 5px;
-  }
-  .fd-res-chip {
-    padding: 2px 6px;
-    font-size: 0.72rem;
-    gap: 3px;
-  }
-  .fd-hud-resources {
-    gap: 4px;
-  }
   .fd-dock-btn {
     min-height: 50px;
   }

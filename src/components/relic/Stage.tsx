@@ -1,3 +1,4 @@
+import { useWallet } from '../shell/wallet';
 import { Lock, ScrollText, Swords, BookOpen } from 'lucide-react';
 import { mechanismSummary } from '../../engine/gearMechanisms';
 import { COMBAT_FORMS, resolveCombatForm } from '../../engine/combat/combatForm';
@@ -106,6 +107,7 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
   const { memory, navigateTo, guide, openSheet } = useSceneUi();
   useVisitedAssets();
   const state = useWorldStore();
+  const wallet = useWallet();
   const book = api.listOriginals23();
   const disclosure = equipmentDisclosure(state);
   const incoming = useOpening().inspectId;
@@ -539,6 +541,10 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
             <p>{starGlyphs(o.stars)} · 强化 {level} / {cap} 级</p>
             <p>{RELIC_MAP[species].description}</p>
             <p>{grandWeapon ? '星级和境界共同决定强化上限。剑道与神器可额外破限。' : '每星解锁 20 级强化。化神可破限至 150 级，大乘或飞升可至 200 级。'}</p>
+            {grandWeapon && owned && (!atCap || canStarUp) &&
+              <button type="button" className="ink-action" onClick={() => wallet.select({ kind: 'weapon', id })}>
+                {wallet.target?.kind === 'weapon' && wallet.target.id === id ? '已选此兵 · 缺料时在顶栏提示' : '在顶栏追踪这件兵器'}
+              </button>}
             <EvolutionStrip species={species} realmIndex={state.realmIndex}/>
           </JadePopover>
         </div>
