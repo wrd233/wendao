@@ -56,7 +56,7 @@ export function growingWeapon(state: GameState, selected?: string) {
   const maxStars = Math.min(MAX_ITEM_STARS, getEffectiveCapsWithDao(state).weaponStarCap);
   const starOpen = isGearSubTabUnlocked(state, 'forge');
   const priority = (id: string) => id === selected ? 0 : id === book.slots.weapon ? 1 : 2;
-  const candidates = book.items.filter(o => body23(o) && RELIC_MAP[o.species]?.slot === 'weapon')
+  const candidates = book.items.filter(o => body23(o) && o.form === o.species && RELIC_MAP[o.species]?.slot === 'weapon')
     .sort((a, b) => priority(a.id) - priority(b.id) || a.id.localeCompare(b.id));
   for (const o of candidates) {
     const level = o.enhance ?? 0;

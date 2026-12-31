@@ -68,6 +68,15 @@ export default function AppraisalStage({ close }: { close: () => void }) {
     }
     select(ids)
   }
+  function leaveTable() {
+    const saved = readMarketBook()
+    if (saved.error || saved.owner !== book.owner || !saved.run || JSON.stringify(saved.run) !== JSON.stringify(book.run)) {
+      warn(saved.error || '没能核对这一手，请先留在桌边。')
+      show(null)
+      return
+    }
+    close()
+  }
   function leave() {
     if (lesson) finishLesson()
     else if (!mutex.current && !locked() && !story) {
@@ -158,8 +167,8 @@ export default function AppraisalStage({ close }: { close: () => void }) {
     {page === 'guide' && run && <FieldGuide run={run} close={() => show(null)} />}
     {page === 'exit' && <AppraisalSheet title="歇一歇？" close={() => show(null)}>
       <div className="ad-inspect">
-        <p>进度已保存，下次从这里继续。</p>
-        <div className="ad-row"><button className="ad-gilded" onClick={close}>离席稍歇</button>
+        <p>离席时会核对牌局，只保留已经落下的牌。下次可接着玩。</p>
+        <div className="ad-row"><button className="ad-gilded" disabled={blocked} onClick={leaveTable}>离席稍歇</button>
           <button disabled={blocked} onClick={() => void commit({ type: 'leave' })}>放弃本局</button></div>
       </div>
     </AppraisalSheet>}

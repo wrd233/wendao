@@ -6,6 +6,7 @@ import { readWorldBossState } from '../../engine/worldBossMetaEngine';
 import { DEW_SECONDS, MAX_WARP_SECONDS } from '../../engine/progressionEngine';
 import type { GameState } from '../../types/game';
 import { useWorldStore } from '../../store/worldStore';
+import { JadeCard } from '../gameUi/JadePopover';
 import { InkDialog } from '../modals/InkDialog';
 
 export const exact = (v: number) => v.toLocaleString('zh-CN', { maximumSignificantDigits: 17 });
@@ -94,7 +95,7 @@ export function SceneResources({ section, label = '灵资明细' }: { section?: 
     <button className="ink-action resource-trigger" type="button" onClick={e => {
       e.currentTarget.focus({ preventScroll: true }); show(true);
     }}>{label}</button>
-    {open && <InkDialog title={label} onClose={() => show(false)}><ResourceBook section={section} /></InkDialog>}
+    {open && <JadeCard title={label} onClose={() => show(false)}><ResourceBook section={section} /></JadeCard>}
   </>;
 }
 

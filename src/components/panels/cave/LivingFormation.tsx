@@ -8,11 +8,18 @@ import { Campaign } from './Campaign'
 import { ValleyBattle } from './ValleyBattle'
 import './valleyBattle.css'
 
-type Run = { game: Defense; book: CampaignBook }
+export type DefenseRun = { game: Defense; book: CampaignBook }
 
-function LivingFormation({ onClose }: { onClose: () => void }) {
+function LivingFormation({ onClose: leave, retained }: { onClose: (pause?: DefenseRun) => void; retained?: DefenseRun }) {
+  const onClose = () => leave()
   const modal = useRef<HTMLDialogElement>(null)
-  const [run, setRun] = useState<Run>()
+  // Keep the original campaign and its settlement identity in this tab only.
+  const [run, setRun] = useState<DefenseRun | undefined>(() => {
+    if (retained?.game.status !== 'playing') return
+    const book = readCampaignBook(useWorldStore.getState())
+    if (!book.error && JSON.stringify(book) === JSON.stringify(retained.book)) return retained
+  })
+  const [stale, setStale] = useState(!!retained && !run)
   const [trial, setTrial] = useState<Defense>()
   const sequence = useRef(0)
   const cancel = useRef<() => void>(onClose)
@@ -20,6 +27,7 @@ function LivingFormation({ onClose }: { onClose: () => void }) {
 
   function launch(level: number, endless: boolean, mode: Mode) {
     const book = readCampaignBook(useWorldStore.getState())
+    setStale(false)
     sequence.current++
     setRun({ book, game: beginCampaign(book, level, endless, mode) })
   }
@@ -45,11 +53,12 @@ function LivingFormation({ onClose }: { onClose: () => void }) {
     onCancel={e => { e.preventDefault(); e.stopPropagation(); cancel.current() }}
     onKeyDown={e => { e.stopPropagation() }}
     onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()}>
-    {run && <ValleyBattle key={sequence.current} game={run.game} book={run.book} suspended={!!trial}
+    {run && <ValleyBattle key={sequence.current} resumed={run === retained} onSuspend={() => leave(run)} game={run.game} book={run.book} suspended={!!trial}
       cancel={cancel} onAgain={() => launch(run.game.stage, run.game.endless, run.game.options.mode)} onPractice={practice}
       onCampaign={() => setRun(undefined)} onClose={onClose} />}
     {trial && <ValleyBattle key="drill" game={trial} cancel={cancel}
       onCampaign={() => setTrial(undefined)} onClose={onClose} />}
+    {stale && !trial && <p className="vyl-notice" role="status">阵图或战绩已变，旧阵已停，请重新选关。</p>}
     {!run && !trial && <Campaign onStart={launch} onLesson={practice} onClose={onClose} />}
   </dialog>, document.body)
 }

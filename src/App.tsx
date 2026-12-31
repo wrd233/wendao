@@ -366,14 +366,22 @@ function GameApp() {
   });
   // Return cleanly to panoramic mountain whenever save epoch resets/imports
   const prevEpochRef = useRef(saveEpoch);
+  const hadBossHall = useRef(false);
   // A landmark and its dock shortcut lead to the same scene. Return to the
   // actual control, never an old DOM node or a stale delayed focus callback.
   useLayoutEffect(() => {
+    const leftBoss = hadBossHall.current && !worldBossOpen;
+    hadBossHall.current = worldBossOpen;
     if (prevEpochRef.current !== saveEpoch) {
       hubEntry.current = undefined;
       return;
     }
     if (document.querySelector('dialog[open]')) return;
+    if (leftBoss && activeView === 'world') {
+      const card = main.current?.querySelector<HTMLElement>('[data-world-card="world_boss"]');
+      (card ?? main.current)?.focus({ preventScroll: true });
+      return;
+    }
     if (activeView !== 'hub') {
       // Suspense hides the departing mountain before removing it. The
       // browser may still report its button here, then blur it next frame.
@@ -388,7 +396,7 @@ function GameApp() {
     if (!entry) return;
     const trigger = main.current?.querySelector<HTMLElement>(`[data-hub-entry="${CSS.escape(entry)}"]`);
     (trigger ?? main.current)?.focus({ preventScroll: true });
-  }, [activeView, inScene, introScene, saveEpoch]);
+  }, [activeView, inScene, introScene, saveEpoch, worldBossOpen]);
 
   useEffect(() => {
     if (prevEpochRef.current === saveEpoch) return;
@@ -784,7 +792,7 @@ function GameApp() {
             }
           }}
         >
-          {showDomainChrome && <DomainTopHudSlot key={saveEpoch} lesson={tutorial ? null : lesson} request={requestLesson} />}
+          {showDomainChrome && <DomainTopHudSlot key={'hud-' + saveEpoch} lesson={tutorial ? null : lesson} request={requestLesson} />}
           <main
             ref={main}
             tabIndex={-1}
@@ -849,8 +857,12 @@ function GameApp() {
                 gearTab={armoryGearTab}
                 fromMountain={armoryFromMountain}
                 onChangeSection={(nextSection) => {
+                  const view = nextSection === 'stars' ? 'talents' : 'gear';
+                  setGuide(null);
+                  setSheet(null);
                   setArmorySection(nextSection);
-                  setActiveTab(nextSection === 'stars' ? 'talents' : 'gear');
+                  setActiveTab(view);
+                  setActiveView(view);
                 }}
                 onChangeGearTab={(nextTab) => {
                   setArmoryGearTab(nextTab);
@@ -886,9 +898,9 @@ function GameApp() {
             />
           )}
 
-          {state.grandTowerScale === 600 && <ActiveInvitation key={saveEpoch}
+          {state.grandTowerScale === 600 && <ActiveInvitation key={'invite-' + saveEpoch}
             blocked={tutorialBlocked || !!tutorial || battleFullscreen || !!sheet || !!announcement} />}
-          {tutorial && <StrongTutorialOverlay key={saveEpoch} id={tutorial} blocked={tutorialBlocked}
+          {tutorial && <StrongTutorialOverlay key={'lesson-' + saveEpoch} id={tutorial} blocked={tutorialBlocked}
             view={activeView} section={armorySection} gearTab={armoryGearTab} sheet={sheet}
             battle={battleFullscreen} defeat={defeat} navigate={tutorialNavigate} open={openSheet} announce={announce} />}
           <UnlockCeremonyBanner announcement={announcement} onExpire={announce} />
@@ -976,7 +988,7 @@ function GameApp() {
           )}
           {unsafe && !showSave && <button className="save-warning" onClick={() => openSheet('shell:save')}>暂停存档 · 导出或恢复</button>}
           {showSave && !ritual && <SaveModal onClose={closeSheet} />}
-          {briefing && !showSave && !ritual && <OfflineBriefingModal key={saveEpoch} summary={briefing}
+          {briefing && !showSave && !ritual && <OfflineBriefingModal key={'return-' + saveEpoch} summary={briefing}
             dismiss={closeSheet} onNavigate={(system, anchor) => followGuide({ system, anchor, hint: '' })} />}
           <OpenGlossary />
           </SceneOpening>

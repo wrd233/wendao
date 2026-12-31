@@ -145,7 +145,7 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
 
   const current = book.items.find((x) => x.id === book.slots.weapon);
   const o =
-    (guide?.anchor === 'gear-enhance' ? current : undefined) ??
+    (guide?.anchor === 'gear-enhance' || guide?.anchor === 'read-weapon-quote' ? current : undefined) ??
     book.items.find((x) => x.id === (choice ?? book.contract)) ??
     current ??
     book.items.find((x) => x.nativeSlot === 'weapon' && stateOf(x) === '真品') ??

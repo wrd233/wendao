@@ -11,6 +11,7 @@ import { saveSession } from '../../store/saveSession';
 import { SceneUiContext } from '../layout/SceneUi';
 import { OfflineBriefingModal } from '../modals/OfflineBriefingModal';
 import { InvestmentReading } from '../relic/InvestmentReading';
+import { useTutorialDirector } from './StrongTutorialOverlay';
 import { ActiveInvitation } from './ActiveInvitation';
 
 const time = 1767571200000;
@@ -42,6 +43,20 @@ afterEach(() => {
   store.setState({ ...initial, invitations: undefined, pendingCuratedPick: initial.pendingCuratedPick, daoTiers: initial.daoTiers });
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+function Director() {
+  useTutorialDirector(true, 2);
+  return null;
+}
+
+it('未写教学史的 F15 读档不把未决选兵标成学会', () => {
+  store.setState({ ...sample(1,15), storyJournal: undefined,
+    pendingCuratedPick: { optionIds: ['tower:relic_silk_sword','tower:relic_iron_cleaver'] } });
+  mount(<Director />);
+  expect(store.getState().storyJournal?.seenBeats ?? []).not.toContain('tut_done:gear_form_compare');
+  expect(store.getState().observeInvitation(true, false)?.id).toBe('gear_form_compare');
+  expect(saveSession.write).not.toHaveBeenCalled();
 });
 
 it.each(INVITATIONS)('邀约 %s 只占一席，弹窗优先，接受只导航', async id => {

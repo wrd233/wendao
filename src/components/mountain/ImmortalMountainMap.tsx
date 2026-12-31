@@ -61,6 +61,7 @@ export function ImmortalMountainMap({
   onJumpToCultivation,
 }: ImmortalMountainMapProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
   const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, scale: 1 });
   const [animating, setAnimating] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -182,9 +183,13 @@ export function ImmortalMountainMap({
   }, [buildings, urgentBuildings, clampCamera, minCoverScale]);
 
   useEffect(() => {
-    const onResize = () => setCamera((prev) => clampCamera(prev));
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    const element = viewportRef.current!;
+    const resize = new ResizeObserver(() => {
+      setSize({ width: element.clientWidth, height: element.clientHeight });
+      setCamera(prev => clampCamera(prev));
+    });
+    resize.observe(element);
+    return () => resize.disconnect();
   }, [clampCamera]);
 
   const focus = buildings.find(b => b.spec.id === focusBuildingId && b.disclosure.unlocked)?.spec.id;
@@ -201,7 +206,7 @@ export function ImmortalMountainMap({
   }, [focus, focusPoint]);
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if ((event.target as Element).closest('.im-controls-top, .im-controls-bottom')) return;
+    if ((event.target as Element).closest('.im-controls-top, .im-controls-bottom, .im-workshops')) return;
     const d = dragRef.current;
     d.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     setAnimating(false);
@@ -301,6 +306,15 @@ export function ImmortalMountainMap({
     focusPoint(MOUNTAIN_CANVAS_SIZE.width / 2, MOUNTAIN_CANVAS_SIZE.height * 0.56, s, true);
   };
 
+  // Show a nearby door to the two workshops only while their terrace is out of reach.
+  const workshops = buildings.filter(({ spec, disclosure }) => {
+    if (!size.width || !disclosure.unlocked || (spec.id !== 'cave' && spec.id !== 'alchemy')) return false;
+    const point = TERRACE_COORDS[spec.id];
+    const x = camera.x + point.x * camera.scale;
+    const y = camera.y + point.y * camera.scale;
+    return x < 32 || x > size.width - 32 || y < 70 || y > size.height - 80;
+  });
+
   const jumpToNextUrgent = () => {
     if (!urgentBuildings.length) return;
     const target = urgentBuildings[todoCursorRef.current % urgentBuildings.length];
@@ -345,9 +359,14 @@ export function ImmortalMountainMap({
             <button
               key={spec.id}
               type="button"
-              data-mountain-building={spec.id}
+              data-hub-entry={workshops.includes(item) ? undefined : spec.id}
+              data-mountain-building={workshops.includes(item) ? undefined : spec.id}
               data-tutorial-focus={focus === spec.id || undefined}
               data-disclosure-state={disclosure.state}
+              tabIndex={workshops.includes(item) || disclosure.state === 'shrouded' ? -1 : 0}
+              onFocus={e => {
+                if (e.currentTarget.matches(':focus-visible')) focusPoint(coords.x, coords.y, camera.scale, false);
+              }}
               className={`im-building is-${disclosure.state}${highlight ? ' is-highlight' : ''}`}
               style={{
                 left: `${coords.x}px`,
@@ -454,10 +473,14 @@ export function ImmortalMountainMap({
         </button>
       </div>
 
-      <span className="im-gesture-hint" aria-hidden="true">
+      {workshops.length ? <div className="im-workshops" role="group" aria-label="画外殿堂">
+        {workshops.map(({ spec, disclosure }) => <button key={spec.id} type="button"
+          className="im-chip-btn" data-hub-entry={spec.id} data-mountain-building={spec.id} data-disclosure-state={disclosure.state}
+          onClick={() => onEnterBuilding(spec.targetSystem, spec.targetGearTab)}>{spec.name}</button>)}
+      </div> : <span className="im-gesture-hint" aria-hidden="true">
         <Compass size={12} style={{ verticalAlign: '-2px', marginRight: 4 }} />
         拖拽漫游 · 滚轮/双指缩放
-      </span>
+      </span>}
 
       {teaserTarget && (
         <InkSheet

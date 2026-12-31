@@ -90,7 +90,12 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
 .scene-resource-bar { display: flex; justify-content: end; padding-inline: 12px; background: #1a2e27; }
 .fd-subnav-tabs, .fd-gear-subbar { min-width: 0; scroll-padding: 8px; }
 .fd-subnav-tabs > *, .fd-gear-subbar > * { flex: 0 0 auto; }
-@media (max-width: 940px) {
+/* The desktop painting is portrait-width. Let just the wallet span the desk. */
+@media (min-width: 70rem) {
+  .app-shell.v5-shell.is-five-domain:has(> .fd-top-hud) { overflow: visible; }
+  .fd-top-hud { width: min(100vw, 1280px); align-self: center; }
+}
+@media (width < 70rem) {
   .fd-top-hud {
     display: grid;
     grid-template-columns: minmax(0,1fr) auto;
@@ -98,6 +103,7 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
     padding: max(4px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 5px max(12px, env(safe-area-inset-left));
   }
   .fd-top-hud .fd-hud-right { grid-column: 2; grid-row: 1; }
+  .fd-top-hud .fd-hud-seal, .fd-top-hud .fd-hud-right [data-ink-mute] { width: 48px; height: 48px; }
   .fd-cultivation { width: 100%; min-height: 48px; padding: 2px 4px; }
   .fd-balances, .fd-gap { grid-column: 1 / -1; gap: 10px; }
   .fd-balances .fd-balance { flex: 1 1 0; min-height: 50px; }
@@ -960,8 +966,9 @@ dialog.wb-hall[open] {
   max-height: 100%;
   overflow: auto;
 }
+.wb-hall .wb-boss-rail { flex: none; }
 .wb-hall .wb-forge-dock { display: grid; grid-template-columns: 1fr 1fr; }
-.wb-hall .wb-forge-primary-row { grid-column: 1 / -1; }
+.wb-hall .wb-forge-primary-row { grid-column: 1 / -1; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); }
 .wb-hall .wb-forge-dock > .wb-cta-btn { width: auto; min-width: 0; }
 .duty-paper, .first-bond, .study-ledger { color: #412e1d; padding: 10px; font-size: .94rem; line-height: 1.55; overflow-wrap: anywhere; }
 .duty-paper fieldset { min-width: 0; border: 1px solid #967648; border-radius: 10px; padding: 8px; }
@@ -992,3 +999,26 @@ dialog.ink-dialog :is(.v15-invite,.v15-return,[data-testid="return-ledger"]) but
 dialog.ink-dialog[data-surface=paper] .v15-return .letter-landscape { background:linear-gradient(110deg,#172b2a,#21433d); }
 dialog.ink-dialog[data-surface=paper] .v15-return .letter-landscape :is(h3,dt,dd) { color:#fff4d8; }
 dialog.ink-dialog[data-surface=paper] .v15-return .letter-landscape svg { opacity:.9; }
+
+dialog.ink-dialog:has(.duty-paper, .v15-return, .growth-reading, .v15-invite, .first-bond, .resource-book) {
+  --unroll-from: translateY(-6px);
+}
+
+/* Portal sheets have no portrait shell ancestor. Keep their plaque and close seal inside the paper. */
+dialog.ink-dialog:has(.duty-paper,.ui-jade .resource-book) .ink-dialog-heading { margin-top:12px; }
+dialog.ink-dialog:has(.duty-paper,.ui-jade .resource-book) .ink-close { top:0; right:4px; }
+dialog.ink-dialog .resource-book [data-account] button {
+  display:flex; justify-content:space-between; align-items:center; gap:6px;
+  color:#412e1d; background:#f6ebd4; border:1px solid #b7996c; padding:8px; transition:none;
+}
+dialog.ink-dialog .resource-book [data-account] button:is(:hover,[aria-expanded=true]) {
+  color:#fff4d8; background:#214c40;
+}
+dialog.ink-dialog .resource-book [data-account] b { max-width:58%; overflow-wrap:anywhere; text-align:end; }
+.duty-paper fieldset { display:grid; gap:6px; }
+.duty-paper > p { margin:8px 0; }
+.duty-paper .sheet-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.wb-hall .wb-forge-dock .wb-cta-copy :is(strong,small) { white-space:normal; overflow-wrap:anywhere; }
+.wb-hall .wb-forge-dock .wb-cta-btn { min-width:0; padding:6px; gap:4px; }
+.wb-hall .wb-forge-dock .wb-cta-btn svg { flex:none; }
+.wb-hall .wb-forge-dock .wb-cta-copy small { font-size:11px; }

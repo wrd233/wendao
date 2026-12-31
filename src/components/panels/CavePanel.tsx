@@ -1,3 +1,4 @@
+import type { DefenseRun } from './cave/LivingFormation';
 import { DutyButton } from '../shell/Delegation';
 import { SceneResources } from '../shell/ResourceBook';
 import {witness} from '../layout/lessonBridge';
@@ -224,9 +225,15 @@ function formationGuides(order: readonly ElementType[], multiplier: number, pock
 
 export function CavePanel() {
   const state = useGameStore();
-  const { sheet, guide, openSheet, closeSheet } = useSceneUi();
+  const { sheet, guide, openSheet, closeSheet, memory } = useSceneUi();
   const [formationOpen, setFormationOpen] = useState(false);
-  const closeFormation = useCallback(() => setFormationOpen(false), []);
+  const defenseKey = ['formation', state.saveEpoch, state.reincarnationCount, state.ascensionCount].join('/');
+  const retained = memory.current.get(defenseKey) as DefenseRun | undefined;
+  const closeFormation = useCallback((pause?: DefenseRun) => {
+    if (pause) memory.current.set(defenseKey, pause);
+    else memory.current.delete(defenseKey);
+    setFormationOpen(false);
+  }, [memory, defenseKey]);
   const [receipt, showReceipt] = useState('');
   useEffect(() => {
     if (!state.lastHarvest) return;
@@ -743,12 +750,12 @@ export function CavePanel() {
             <Eye size={16} aria-hidden="true" />相生线
           </button>
           {visible.defense && <button type="button" data-guide="cave-defense" className="wfl-entry" data-cave-entry="" aria-haspopup="dialog"
-            title="护山大阵 · 25 关战役、铁律/禁阵与五图无尽" aria-label="护山大阵 · 演阵御潮" onClick={() => { remember(true); setFormationOpen(true); }}>
+            title="护山大阵 · 25 关战役、铁律/禁阵与五图无尽" aria-label={retained ? '护山大阵 · 续守' + retained.game.map.name + '，已守过 ' + retained.game.cleared + ' 波' : '护山大阵 · 演阵御潮'} onClick={() => { remember(true); setFormationOpen(true); }}>
             <svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor">
               <circle cx="13" cy="13" r="11" strokeDasharray="11.5 2.3" />
               <path d="m13 4 8.5 6-3.2 10.2H7.7L4.5 10Z M13 4l5.3 16.2L4.5 10h17L7.7 20.2Z" />
             </svg>
-            护山大阵
+            {retained ? '续守 · ' + retained.game.map.name : '护山大阵'}
           </button>}
           <button type="button" data-cave-tool="layout" aria-haspopup="dialog"
             aria-label={`方案 · 阵法参谋，已成 ${cave.formations.length} 阵`} onClick={() => openSheet('cave:layout')}>
@@ -809,7 +816,7 @@ export function CavePanel() {
       </div>
     }>
       {formationOpen && <Suspense fallback={<p className="wfl-opening" role="status">雾开，阵台初现…</p>}>
-        <LivingFormation onClose={closeFormation} />
+        <LivingFormation retained={retained} onClose={closeFormation} />
       </Suspense>}
       <div className={`cave-stage ${resting ? 'garden-view' : 'garden-plan'}`}>
         <div className={`cave-mode-banner is-${stageBanner.tone}`}>

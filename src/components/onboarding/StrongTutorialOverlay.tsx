@@ -227,7 +227,11 @@ interface Props extends Surface {
 export function useTutorialDirector(enabled: boolean, epoch: number) {
   const ready = store(s => tutorialSeen(s, 'tut_ready'));
   useLayoutEffect(() => {
-    if (enabled && !ready) live().initializeTutorials();
+    // On a progressed save the legacy initializer marks every unlocked lesson done.
+    // In particular that would erase a still-open comparison at the F15 edge.
+    const s = live();
+    if (enabled && !ready && !veteran(s) && !s.realmIndex && !s.bestTowerWave && !s.towerPeakWave && !s.towerInk.bouts)
+      s.initializeTutorials();
   }, [ready, enabled, epoch]);
   return store(s => enabled && ready ? nextTutorial(s) : null);
 }

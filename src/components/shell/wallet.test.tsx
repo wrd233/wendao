@@ -48,7 +48,7 @@ it('不凭器魄余额、投影、借出或满级满星挂真器。亲选缺口�
   expect(currentGap({ ...s, spiritStones: weapon.cost.stones }, weapon, target)).toBeUndefined();
   const b = readLifetime(s);
   expect(growingWeapon({ ...s, sectTeaching: { 1: { relicId: b.items[0].species } } })).toBeUndefined();
-  for (const change of [{ phase: 'projection' as const }, { stars: 5, enhance: 200 }]) {
+  for (const change of [{ phase: 'projection' as const }, { form: 'relic_silk_sword' }, { stars: 5, enhance: 200 }]) {
     const relicLifetime = { ...b, items: b.items.map(o => ({ ...o, ...change })) };
     expect(growingWeapon({ ...s, ...projectLifetime(s, relicLifetime), relicEssence: 999 })).toBeUndefined();
   }

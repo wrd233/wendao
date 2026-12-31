@@ -74,13 +74,14 @@ export function DomainTopHud({ state, stats, ready, onToggleSound, lesson }: {
           </button>}
         </div>
         {gap && gap.key !== hidden && <button type="button" data-testid="wallet-gap" className="fd-balance fd-gap"
-          onClick={open('gap', gap.key)}>{gap.action} · 还差 {exact(gap.need - gap.have)} {gap.material}</button>}
+          aria-label={gap.action + '，还差 ' + exact(gap.need - gap.have) + gap.material}
+          onClick={open('gap', gap.key)}>{gap.action} · 还差 {exact(Math.ceil(gap.need - gap.have))} {gap.material}</button>}
       </>}
       <div className="fd-hud-right">
         <button type="button" className="fd-hud-seal" onClick={() => openSheet(picks ? 'shell:curated' : hasMail ? 'shell:letters' : 'shell:story')}
           aria-label={picks ? '自选珍宝' : hasMail ? '来信与主线任务（有新来信）' : '主线卷轴与来信'}>
           <DispatchSlipIcon size={18} />
-          <RedDotBadge show={picks || hasMail || questCount > 0} />
+          <RedDotBadge show={ready && (picks || hasMail || questCount > 0)} />
         </button>
         <SoundSeal at="hub" enabled={state.soundEnabled} toggle={onToggleSound} />
         <button type="button" className="fd-hud-seal" onClick={() => openSheet('shell:save')} aria-label="存档与设置">

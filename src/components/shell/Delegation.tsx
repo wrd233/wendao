@@ -74,8 +74,8 @@ function rejected(s: GameState, r: DelegationRequest) {
 
 function QuoteRows({ quote, state, settled }: { quote: DelegationQuote; state: GameState; settled?: boolean }) {
   if ('rows' in quote) return <>
-    <p>同方现存 {quote.stored} 枚。每炉按下列用量复核。</p>
-    {quote.rows.map(row => <p key={row.id}>{HERB_MAP[row.id].name} · 有 {row.owned} 株，须备 {row.need}，实用 {row.cost}，余 {row.left}</p>)}
+    <p>{settled ? '托付时同方存量' : '同方现存'} {quote.stored} 枚。每炉按下列用量复核。</p>
+    {quote.rows.map(row => <p key={row.id}>{HERB_MAP[row.id].name} · {settled ? '托付时有' : '有'} {row.owned} 株，须备 {row.need}，实用 {row.cost}，余 {row.left}</p>)}
   </>;
   if (!quote.placements) return null;
   const budget = stoneBudget(state);

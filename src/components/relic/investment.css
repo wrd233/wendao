@@ -8,8 +8,8 @@
 .growth-reading > section p { margin:3px 0; }
 .growth-choices { display:flex; flex-wrap:wrap; gap:7px; margin:10px 0; }
 dialog.ink-dialog[data-surface="paper"] .growth-choices button[aria-pressed] {
-  flex:1 1 52px; min-width:44px; min-height:44px; padding:6px 2px; border-radius:6px; font-size:14px;
-  background:#efdfbf; color:#4c311b; border:2px solid #966c41; text-shadow:none;
+  flex:1 1 52px; min-width:44px; min-height:46px; padding:6px 2px; border-radius:6px; font-size:14px;
+  transition:none; background:#efdfbf; color:#4c311b; border:2px solid #966c41; text-shadow:none;
 }
 dialog.ink-dialog[data-surface="paper"] .growth-choices button[aria-pressed="true"] {
   background:#214c40; color:#fff4d8; font-weight:800; border-color:#13342b;

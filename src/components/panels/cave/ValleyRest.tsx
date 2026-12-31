@@ -13,9 +13,10 @@ interface Props {
   onBack: () => void
   onWithdraw: () => void
   onClose: () => void
+  onSuspend?: () => void
 }
 
-export function ValleyRest({ leaf, game: g, result, onCampaign, onAgain, onPractice, onBack, onWithdraw, onClose }: Props) {
+export function ValleyRest({ leaf, game: g, result, onCampaign, onAgain, onPractice, onBack, onWithdraw, onClose, onSuspend }: Props) {
   const sheet = useRef<HTMLElement>(null)
   useLayoutEffect(() => { sheet.current?.focus({ preventScroll: true }) }, [leaf])
   const done = leaf === 'result', leave = leaf === 'withdraw'
@@ -56,6 +57,7 @@ export function ValleyRest({ leaf, game: g, result, onCampaign, onAgain, onPract
         <p>{g.endless ? '打完一整波才计入纪录。' : g.options.mode === 'normal' ? '提前开波多拿灵气，剩18血可得三星。' : '只有1点门血，漏1只就会失败。'}</p>
         <div className="vyl-actions">
           <button type="button" data-action="lesson" onClick={onPractice}>重温演练</button>
+          {onSuspend && <button type="button" data-action="suspend" onClick={onSuspend}>暂离 · 本页可续，刷新失效</button>}
           <button type="button" data-action="withdraw" onClick={onWithdraw}>退阵</button>
           <button type="button" data-action="resume" className="vyl-gold" onClick={onBack}>继续守关</button>
         </div>

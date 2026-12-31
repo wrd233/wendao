@@ -1,8 +1,7 @@
 import { DutyButton } from '../shell/Delegation';
-import { useContext } from 'react';
 import { SceneUiContext } from '../layout/SceneUi';
 import { SceneResources } from '../shell/ResourceBook';
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -183,6 +182,10 @@ export function WorldBossHall({
   className = '',
 }: WorldBossHallProps) {
   const scene = useContext(SceneUiContext);
+  const hall = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (!document.querySelector('dialog:modal')) hall.current?.focus({ preventScroll: true });
+  }, []);
   const defaultBossId = useMemo<WorldBossId>(() => {
     const unlocked = [...WORLD_BOSS_SPECS].reverse().find((b) => bestTowerStage >= b.raidUnlockStage);
     return unlocked?.id ?? WORLD_BOSS_SPECS[0].id;
@@ -223,7 +226,7 @@ export function WorldBossHall({
   }
 
   return (
-    <dialog open data-sheet="shell:world-boss" data-local-scroll
+    <dialog ref={hall} open data-sheet="shell:world-boss" data-local-scroll
       onKeyDown={event => {
         if (event.key === 'Escape' && !document.querySelector('dialog:modal')) {
           event.preventDefault();
@@ -422,7 +425,7 @@ export function WorldBossHall({
                       ? '讨伐令不足'
                       : `发起 ${WORLD_BOSS_RAID_DURATION_SEC} 秒讨伐`}
                 </strong>
-                <small className="num-tabular">消耗 1 讨伐令 · 基准 {activeSpec.baseCrystalsPerRaid}+ 魂晶</small>
+                <small className="num-tabular">消耗 1 令 · 破条得魂晶</small>
               </span>
             </button>
 
@@ -444,7 +447,7 @@ export function WorldBossHall({
                 </strong>
                 <small className="num-tabular">
                   {activeRecord.bestBarsBroken > 0
-                    ? `一令按旧绩 90% · 约 +${sweepPreview.crystals} 魂晶`
+                    ? `一令 · 旧绩 90% · +${sweepPreview.crystals} 魂晶`
                     : '有碎管纪录后可扫荡'}
                 </small>
               </span>
@@ -469,7 +472,7 @@ export function WorldBossHall({
                     : '决战真身 · 点亮镇世印'}
               </strong>
               <small>
-                {WORLD_BOSS_KILL_DURATION_SEC}秒三阶大考 · 免费无限次
+                {WORLD_BOSS_KILL_DURATION_SEC} 秒 · 免费可重试
                 {!activeRecord.lifeSlain ? ` · 首杀 +${activeSpec.firstKillCrystals} 魂晶` : ''}
               </small>
             </span>
