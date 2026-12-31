@@ -1,3 +1,6 @@
+import { DutyButton } from '../shell/Delegation';
+import { useContext } from 'react';
+import { SceneUiContext } from '../layout/SceneUi';
 import { SceneResources } from '../shell/ResourceBook';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import {
@@ -179,6 +182,7 @@ export function WorldBossHall({
   initialShopOpen = false,
   className = '',
 }: WorldBossHallProps) {
+  const scene = useContext(SceneUiContext);
   const defaultBossId = useMemo<WorldBossId>(() => {
     const unlocked = [...WORLD_BOSS_SPECS].reverse().find((b) => bestTowerStage >= b.raidUnlockStage);
     return unlocked?.id ?? WORLD_BOSS_SPECS[0].id;
@@ -219,14 +223,20 @@ export function WorldBossHall({
   }
 
   return (
-    <section
+    <dialog open data-sheet="shell:world-boss" data-local-scroll
+      onKeyDown={event => {
+        if (event.key === 'Escape' && !document.querySelector('dialog:modal')) {
+          event.preventDefault();
+          (onClose ?? scene?.closeSheet)?.();
+        }
+      }}
       className={`wb-hall ${className}`}
-      aria-label="镇世碑 · 世界 BOSS 总殿"
+      aria-label="镇世碑 · 世界首领"
       style={{ '--wb-primary': activeSpec.color, '--wb-accent': activeSpec.accent } as CSSProperties}
     >
       {/* 极简顶部战令栏（单行紧凑：讨伐令槽 + 魂晶 + 珍宝阁） */}
       <header className="wb-hall-bar" data-surface="lacquer">
-        <div className="wb-ticket-gauge" aria-label={`讨伐令 ${tickets} 枚，上限 ${ticketCap} 枚`}>
+        <div className="wb-ticket-gauge" data-guide="read-first-raid" aria-label={`讨伐令 ${tickets} 枚，上限 ${ticketCap} 枚`}>
           <div className="wb-ticket-head">
             <Ticket size={13} aria-hidden="true" />
             <strong>讨伐令</strong>
@@ -410,7 +420,7 @@ export function WorldBossHall({
                     ? `过 ${formatStageAnchor(activeSpec.raidUnlockStage)} 解锁`
                     : tickets <= 0
                       ? '讨伐令不足'
-                      : `发起 ${WORLD_BOSS_RAID_DURATION_SEC} 秒割草讨伐`}
+                      : `发起 ${WORLD_BOSS_RAID_DURATION_SEC} 秒讨伐`}
                 </strong>
                 <small className="num-tabular">消耗 1 讨伐令 · 基准 {activeSpec.baseCrystalsPerRaid}+ 魂晶</small>
               </span>
@@ -434,13 +444,14 @@ export function WorldBossHall({
                 </strong>
                 <small className="num-tabular">
                   {activeRecord.bestBarsBroken > 0
-                    ? `90% 瞬结 · 约 +${sweepPreview.crystals} 魂晶`
-                    : '创纪录后 3 秒护肝收菜'}
+                    ? `一令按旧绩 90% · 约 +${sweepPreview.crystals} 魂晶`
+                    : '有碎管纪录后可扫荡'}
                 </small>
               </span>
             </button>
           </div>
 
+          <DutyButton key={activeSpec.id} duty={{ kind: 'boss', bossId: activeSpec.id }} className="wb-cta-btn is-jade" />
           <button
             type="button"
             className="wb-cta-btn is-crimson wb-true-kill-btn"
@@ -522,6 +533,6 @@ export function WorldBossHall({
           </div>
         </InkDialog>
       )}
-    </section>
+    </dialog>
   );
 }

@@ -99,13 +99,13 @@ export function ImmortalMountainMap({
 
   const buildingAlerts = useMemo(() => {
     const map: Record<MountainBuildingId, { urgent: boolean; soft: boolean; count?: number }> = {
-      market: { urgent: false, soft: ux.market.hasRedDot },
+      market: { urgent: false, soft: false },
       codex: { urgent: false, soft: ux.codex.hasRedDot },
-      cave: { urgent: ux.cave.hasRedDot, soft: false, count: ux.cave.count },
+      cave: { urgent: false, soft: false },
       forge_terrace: { urgent: ux.gear.hasRedDot, soft: false },
-      alchemy: { urgent: ux.alchemy.hasRedDot, soft: false },
+      alchemy: { urgent: false, soft: false },
       clone_cliff: { urgent: ux.clones.hasRedDot, soft: false },
-      sect_hall: { urgent: ux.sect.hasRedDot, soft: false },
+      sect_hall: { urgent: false, soft: false },
       thunder_altar: { urgent: ux.refining.hasRedDot, soft: false },
       law_observatory: { urgent: ux.laws.hasRedDot, soft: false },
       rebirth_gate: {

@@ -219,7 +219,7 @@ export function Campaign({ onStart, onLesson, onClose }: MenuProps) {
   return <section data-campaign="" className="wd-map" aria-label="护山大阵" data-region={region + 1}>
     <div className="wd-map-main" inert={!!page}>
       <header>
-        <h2>护山大阵</h2>
+        <h2>护山大阵<small className="wd-income-note">不守也照常生息 · 按已过关卡续守</small></h2>
         <button data-action="heroes" className="wd-map-btn" onClick={e => openPage('heroes', e.currentTarget)}>
           阵主 · {HEROES[book.hero].name}</button>
         <button className="wd-map-btn" data-action="talents" onClick={e => openPage('talents', e.currentTarget)}>

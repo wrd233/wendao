@@ -129,6 +129,7 @@ export function AppraisalHall({ book, start, exit, again, tell, blocked }: Retur
     </div></header>
     <nav>{tabs.map((name, i) => <button key={name} aria-pressed={tab === i} onClick={() => set(i)}>{name}</button>)}</nav>
     <div data-local-scroll className="v3-paper" key={tab}>
+      <p>离席后可续上已保存的牌局。不来，也不误山中收益。</p>
       {tab === 0 ? <>
         <h2>初始灵牌匣 <button onClick={() => open('stamps')}>征服印章 {stamps.length}/64 〉</button></h2>
         <div className="v3-grid">{decks.map((d, i) =>

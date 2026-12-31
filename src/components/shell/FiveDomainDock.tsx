@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Lock } from 'lucide-react';
 import type { PrimaryDomainId } from '../../data/fiveDomainsContract';
-import { WORLD_BOSS_SPECS } from '../../data/playerLoopContract';
 import { toGrandStageRef } from '../../data/grandTowerContract';
 import { evaluateDomainTabs } from '../../engine/disclosureEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
@@ -9,7 +8,6 @@ import { cultivationGoal } from '../../engine/attentionEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { evaluateReincarnationGate } from '../../engine/reincarnationArtifactEngine';
 import { computeUxSignals } from '../../engine/uxSignals';
-import { readDailyRoutineSummary } from '../../engine/worldBossMetaEngine';
 import { RedDotBadge } from '../gameUi';
 import type { GameState } from '../../types/game';
 
@@ -36,25 +34,15 @@ export function FiveDomainDock({ state, activeDomain, onSelectDomain }: FiveDoma
     const stats = computeDerivedStats(state, cave);
     const goal = cultivationGoal(state, stats.caveQiPerSec, cave);
     const rebirth = state.grandTowerScale === 600 ? evaluateReincarnationGate(state) : null;
-    const worldBossOpen = state.grandTowerScale === 600 && state.bestTowerWave >= WORLD_BOSS_SPECS[0].raidUnlockStage;
-    const routine = worldBossOpen ? readDailyRoutineSummary(state) : null;
-
     const mountainUrgent = Boolean(
-      ux.cave.hasRedDot ||
-      ux.alchemy.hasRedDot ||
       ux.clones.hasRedDot ||
-      ux.sect.hasRedDot ||
       ux.laws.hasRedDot ||
       rebirth?.ready ||
       rebirth?.hasPendingArtifactChoice,
     );
-    const mountainSoft = Boolean(ux.market.hasRedDot || ux.codex.hasRedDot);
+    const mountainSoft = Boolean(ux.codex.hasRedDot);
 
-    const worldUrgent = Boolean(
-      state.rescueEvent ||
-      state.sectInvasion ||
-      (routine && routine.worldBossTickets >= routine.worldBossTicketCap),
-    );
+    const worldUrgent = false;
     const worldSoft = Boolean(ux.arena.hasRedDot || ux.school.hasRedDot);
 
     const towerUrgent = Boolean(ux.combat.hasRedDot || (state.heartDemonPool?.pendingBoxes.length ?? 0) > 0);

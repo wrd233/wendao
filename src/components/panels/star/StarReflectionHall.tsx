@@ -127,7 +127,7 @@ export function StarReflectionHall() {
         <div className="sg-card-head">
           <div>
             <h3>星穹棋局试炼（已破 {sg.chessCleared} / 6 关）</h3>
-            <p className="sg-sub">对标剑道古剑冢的 6 关短局试炼：每关验证小队配阵并送大量请星令与仙蛊精粹，全通即成星道五重实证！</p>
+            <p className="sg-sub">{sg.chessCleared < STAR_CHESS_STAGES.length ? '下次从第 ' + (sg.chessCleared + 1) + ' 关继续' : '棋局已通，可看旧阵'}。不下棋也照常吐纳。</p>
           </div>
         </div>
         <div className="sg-ladder-grid">

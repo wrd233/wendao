@@ -949,3 +949,35 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
     height: 36px;
   }
 }
+
+/* 一次托付只针对这张报价。 */
+dialog.wb-hall[open] {
+  position: relative;
+  inset: auto;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  max-height: 100%;
+  overflow: auto;
+}
+.wb-hall .wb-forge-dock { display: grid; grid-template-columns: 1fr 1fr; }
+.wb-hall .wb-forge-primary-row { grid-column: 1 / -1; }
+.wb-hall .wb-forge-dock > .wb-cta-btn { width: auto; min-width: 0; }
+.duty-paper, .first-bond, .study-ledger { color: #412e1d; padding: 10px; font-size: .94rem; line-height: 1.55; overflow-wrap: anywhere; }
+.duty-paper fieldset { min-width: 0; border: 1px solid #967648; border-radius: 10px; padding: 8px; }
+.duty-paper label, .duty-paper [role=group] { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 44px; }
+.duty-paper input[type=number] { width: 7em; margin-left: auto; padding: 5px; color: #312010; background: #fffbef; border: 1px solid #816442; }
+.duty-paper input[type=checkbox] { inline-size: 20px; block-size: 20px; }
+.duty-paper fieldset button, .bond-roster button { color: #442e1e; border: 1px solid #997954; background: #efe0be; border-radius: 8px; }
+.duty-paper button, .duty-paper input[type=number], .first-bond button, .duty-trigger, .cave-tools .duty-trigger { min-height: 44px; min-width: 44px; }
+.duty-paper button[aria-pressed=true], .bond-roster button[aria-pressed=true] {
+  color: #fff4d8; background: #214c40; border: 2px solid #214c40; font-weight: bold;
+}
+.duty-paper button:disabled, .first-bond button:disabled { opacity: .65; cursor: default; }
+.bond-roster { display: grid; grid-template-columns: repeat(auto-fit,minmax(84px,1fr)); gap: 6px; margin-block: 10px; }
+.study-ledger, .first-bond { background: #f8edd3; border: 1px solid #bba071; border-radius: 8px; }
+.study-ledger p, .duty-paper p, .first-bond p { margin: 5px 0; }
+.wd-income-note { display: block; font-size: .75rem; }
+.fd-world-card-meta > span:not(.fd-world-card-tag) { font-size: .83rem; color: #dfd0b5; }
+.fd-world-card.is-locked { opacity: 1; }
+.fd-top-hud .fd-hud-seal, .fd-top-hud [data-ink-mute], .fd-dock-btn { min-height: 44px; min-width: 44px; }

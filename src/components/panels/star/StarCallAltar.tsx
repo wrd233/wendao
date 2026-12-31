@@ -1,3 +1,4 @@
+import { FirstBond } from './FirstBond';
 import { ResourceBook } from '../../shell/ResourceBook';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { Compass, Gift, Package, Shield, Sparkles, Target } from 'lucide-react';
@@ -44,6 +45,7 @@ export function StarCallAltar({ onOpenRoster }: StarCallAltarProps) {
   const [previewId, setPreviewId] = useState<GuardianId | null>(null);
   const [reveal, setReveal] = useState<{ outcomes: StarCallOutcome[]; pool: GuardianPoolId; count: 1 | 10 } | null>(null);
 
+  const bondFilled = sg.firstBond?.filter(id => sg.owned[id]).length ?? 0;
   const tide = STAR_TIDES[sg.tideIndex % STAR_TIDES.length];
   const poolCfg = STAR_CALL_POOLS[pool];
   const unlocked = starPoolUnlocked(state, pool);
@@ -129,7 +131,7 @@ export function StarCallAltar({ onOpenRoster }: StarCallAltarProps) {
                 <img src={starIconAsset(iconId)} className="sg-inline-icon is-sm" alt="" aria-hidden="true" />
                 <span className="sg-gacha-pool-text">
                   <strong>{shortLabel}</strong>
-                  <small className="num-tabular">{open ? formatNumber(have) : `${cfg.unlockStarTier}重启`}</small>
+                  <small className="num-tabular">{open ? pool === pid ? formatNumber(have) : '已开' : `${cfg.unlockStarTier}重启`}</small>
                 </span>
               </button>
             );
@@ -190,7 +192,7 @@ export function StarCallAltar({ onOpenRoster }: StarCallAltarProps) {
                 onClick={() => openSheet('talents:wishlist')}
               >
                 <Target size={13} aria-hidden="true" />
-                <span>心愿单</span>
+                <span>{bondFilled === 2 ? '初缘齐备 · 心愿单' : bondFilled ? '初缘已锁' : sg.firstBond ? '初缘可换' : '自选初缘'}</span>
               </button>
             )}
             {pool === 'venerable' && (
@@ -256,7 +258,7 @@ export function StarCallAltar({ onOpenRoster }: StarCallAltarProps) {
                 draggable={false}
               />
               <span className="sg-gacha-rarity-tag">
-                {spotlightCfg.rarity === 'venerable' ? '九转尊者 UP' : pool === 'faction' ? '定轨 65% UP' : '心愿必中 UP'}
+                {spotlightCfg.rarity === 'venerable' ? '九转尊者' : pool === 'faction' ? '阵营人选' : '普通池大能'}
               </span>
             </div>
 
@@ -311,9 +313,9 @@ export function StarCallAltar({ onOpenRoster }: StarCallAltarProps) {
         {/* 600 关开盘首礼：免费领 10 张请星令亲手首十连（不再白送固定角色） */}
         {state.grandTowerScale === 600 && !state.starterGuardianPicked && (state.realmIndex >= 1 || state.bestTowerWave >= 10) && (
           <div className="sg-gacha-gift-strip">
-            <div className="sg-gacha-gift-copy">
+            <div className="sg-gacha-gift-copy" data-guide="read-first-ten" tabIndex={-1}>
               <Gift size={15} aria-hidden="true" />
-              <strong>星盘初开首礼 · 领 10 张请星令（首十连必出随机核心五转大能）</strong>
+              <strong>首礼 · 可领十枚请星令，领取后自行决定何时请星</strong>
             </div>
             <button
               type="button"
@@ -331,7 +333,7 @@ export function StarCallAltar({ onOpenRoster }: StarCallAltarProps) {
           <div className="sg-gacha-gift-strip" role="note">
             <div className="sg-gacha-gift-copy">
               <Sparkles size={15} aria-hidden="true" />
-              <strong>首十连天命保底：必出 1 位随机五转核心护道人，抽中自动编入出战席！</strong>
+              <strong>可先在初缘选两位大能，再决定是否十连。</strong>
             </div>
           </div>
         )}
@@ -423,7 +425,9 @@ export function StarCallAltar({ onOpenRoster }: StarCallAltarProps) {
 
       {/* 四阵营心愿单抽屉 */}
       {sheet === 'talents:wishlist' && (
-        <InkSheet id="talents:wishlist" title="四阵营心愿单（每阵营选 2 位）" eyebrow="常驻请星台 100% 命中已选心愿">
+        <InkSheet id="talents:wishlist" title="普通池 · 初缘与心愿单" eyebrow="心愿单每派选两位">
+          <FirstBond />
+          <h3>四派心愿单</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {REGULAR_FACTIONS.map((faction: GuardianRegularFaction) => {
               const chosen = sg.wishlist[faction];

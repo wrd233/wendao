@@ -1,3 +1,4 @@
+import { DutyButton } from '../shell/Delegation';
 import { SceneResources } from '../shell/ResourceBook';
 import {witness} from '../layout/lessonBridge';
 import { SINK_CURVES } from '../../data/balance';
@@ -730,12 +731,13 @@ export function CavePanel() {
       })()}
     </>} tools={
       <div className="cave-toolset" ref={dockRef}>
-        <nav className="cave-tools" aria-label="洞府">
+        <nav data-local-scroll className="cave-tools" aria-label="洞府">
           <button type="button" style={{ position: 'relative' }} data-cave-tool="build" aria-pressed={!!buildSelection}
             onClick={() => resting ? chooseBuildingSilent(lastBuilding.current) : leaveTools()}>
             <Hammer size={16} aria-hidden="true" />{resting ? '建造' : '收起'}
             <RedDotBadge show={resting && !!opportunities.plans.length} />
           </button>
+          {canUseCaveBlueprint(state) && <DutyButton duty={{ kind: 'cave' }} />}
           <button type="button" data-cave-tool="study" aria-pressed={mode === 'study'}
             onClick={() => leaveTools(mode === 'study' ? 'garden' : 'study')}>
             <Eye size={16} aria-hidden="true" />相生线
@@ -832,7 +834,7 @@ export function CavePanel() {
               </span>
               <button type="button" className="cave-home-action" data-v8-cave="auto" aria-pressed={care.autoGather}
                 onClick={() => state.tendCave({ type: 'auto' })}>
-                自动收草 <b>{care.autoGather ? '开' : '关'}</b>
+                普通田轮收（不采留养）<b>{care.autoGather ? '开' : '关'}</b>
               </button>
               {!care.autoGather && growth.length > 0 && <button type="button" className="cave-home-action" data-v8-cave="gather"
                 disabled={!ripe} title={ripe ? '采收成熟灵草' : '长得最快的一畦'} onClick={() => state.tendCave({ type: 'gather' })}>
@@ -1451,9 +1453,7 @@ export function CavePanel() {
           <div className="sheet-actions">
             <button className="ink-action" disabled={!captureCaveBlueprint(state)}
               onClick={state.saveCaveBlueprint}>{state.caveBlueprint ? '更新阵图' : '保存当前阵图'}</button>
-            <button className="ink-primary" disabled={!restoration.placements.length} onClick={state.rebuildCaveBlueprint}>
-              一键复原{restoration.placements.length > 0 && ` ${restoration.placements.length} 格 · ${formatNumber(restoration.cost)} 灵石`}
-            </button>
+            <DutyButton duty={{ kind: 'cave' }} secondary />
           </div>
         </> : <p>点亮道果「阵图铭心」或仙才「不灭阵图」后可保存。炼虚且阵道三阶也能用。</p>}
         {!visible.expansion && caveExpansionUnlocked(state) && <button type="button" className="ink-action"

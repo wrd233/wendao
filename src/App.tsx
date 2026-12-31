@@ -19,7 +19,8 @@ import { GlossaryProvider, useGlossary } from './components/glossary/GlossaryCon
 import { DomainTopHud } from './components/shell/DomainTopHud';
 import { FiveDomainDock } from './components/shell/FiveDomainDock';
 import { ImmortalMountainMap } from './components/mountain/ImmortalMountainMap';
-import { WorldDomainHub } from './components/world/WorldDomainHub';
+import { WorldJourneys } from './components/shell/WorldJourneys';
+import { StudyLedger } from './components/shell/StudyLedger';
 import { CultivationHub } from './components/panels/CultivationHub';
 import { ArmoryDomainHub } from './components/panels/ArmoryDomainHub';
 import { preload } from 'react-dom';
@@ -49,7 +50,7 @@ import { fixedRewardReady, gateRoute, mainQuestView, type QuestRoute } from './e
 import { firstSceneIntro } from './engine/sceneIntroProgress';
 import { nextHubMilestoneBeat, nextSceneMilestoneBeat, type MilestoneBeatTrigger } from './engine/milestoneDirector';
 import { readFutureHorizonStations } from './engine/futureHorizonEngine';
-import { readDailyRoutineSummary, readWorldBossState } from './engine/worldBossMetaEngine';
+import { readWorldBossState } from './engine/worldBossMetaEngine';
 import { saveSession } from './store/saveSession';
 import { useWorldStore as useGameStore } from './store/worldStore';
 import { StrongTutorialOverlay, useTutorialDirector } from './components/onboarding/StrongTutorialOverlay';
@@ -78,8 +79,6 @@ const ArtifactHallModal = lazy(() =>
   import('./components/artifacts/ArtifactHallModal').then(m => ({ default: m.ArtifactHallModal })));
 const FutureHorizonSheet = lazy(() =>
   import('./components/playerLoop/FutureHorizonSheet').then(m => ({ default: m.FutureHorizonSheet })));
-const DailyRoutineBar = lazy(() =>
-  import('./components/playerLoop/DailyRoutineBar').then(m => ({ default: m.DailyRoutineBar })));
 const V11ShowcaseHarness = lazy(() =>
   import('./components/playerLoop/V11ShowcaseHarness').then(m => ({ default: m.V11ShowcaseHarness })));
 
@@ -930,7 +929,9 @@ function GameApp() {
             recap={lastReturn ? () => setSheet('shell:recap') : undefined} />}
           {showReceipt && lastReturn && isQuietReturn(lastReturn) && !sheet && (activeView === 'combat' || activeView === 'hub') &&
             <button className="ink-action quiet-return" onClick={() => setSheet('shell:recap')}>已到账 · 灵石 +{formatNumber(lastReturn.spiritStonesGained)} · 查看简报</button>}
-          {DAO_IDS.map((id) => sheet === daoSheetId(id) && <DaoLadderSheet key={id} id={id} />)}
+          {DAO_IDS.map((id) => sheet === daoSheetId(id) && <Suspense key={id} fallback={<p>展开阶碑…</p>}>
+            <DaoLadderSheet id={id} /><StudyLedger id={id} />
+          </Suspense>)}
           {sheet === 'shell:story' && (
             <QuestScrollSheet
               onStartStoryDuel={(chapterId) => setSheet(`shell:story-duel:${chapterId}`)}
@@ -953,24 +954,6 @@ function GameApp() {
                 }}
                 onClose={closeSheet}
               />
-            );
-          })()}
-          {sheet === 'shell:daily-routine' && (() => {
-            const live = useGameStore.getState();
-            return (
-              <InkSheet id="shell:daily-routine" title="每日 15 分钟四拍" eyebrow="四拍爽感循环 · 3日蓄积防焦虑" onClose={closeSheet}>
-                <DailyRoutineBar
-                  summary={readDailyRoutineSummary(live)}
-                  defaultExpanded
-                  onJump={(target) => {
-                    closeSheet();
-                    if (target === 'world_boss') setSheet('shell:world-boss');
-                    else if (target === 'hub') setSheet('shell:daobody');
-                    else navigateToGoal(target);
-                  }}
-                  onOpenHorizon={() => setSheet('shell:future-horizon')}
-                />
-              </InkSheet>
             );
           })()}
           {(sheet === 'shell:artifacts' || pendingArtifactCeremony) && (() => {
@@ -1150,7 +1133,7 @@ function WorldDomainSlot(props: {
   onOpenSheet: (sheet: SceneSheet) => void;
 }) {
   const state = useGameStore();
-  return <WorldDomainHub state={state} {...props} />;
+  return <WorldJourneys state={state} {...props} />;
 }
 
 function Gates({ onGuide, onBreakthrough }: { onGuide: (target: QuestRoute) => void; onBreakthrough: (useDemonRite?: boolean) => void }) {
