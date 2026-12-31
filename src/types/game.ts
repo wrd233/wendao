@@ -579,7 +579,32 @@ export interface SwordTrials {
   nineThunderRelics: string[];
 }
 
+type InvitationId = import('../data/progressionEconomy/invitations').InvitationId
+export interface InvitationLedger {
+  activeMs: number
+  wallMs: number
+  high: number
+  candidate?: InvitationId
+  visible?: InvitationId
+  compared?: true
+  dispatched?: true
+  shown: { id: InvitationId; activeMs: number; wallMs: number; skipped?: true }[]
+}
+
+export interface WarmOrder {
+  recipeId: string
+  life: number
+  ascension: number
+  remaining: number
+  target?: number
+  offline: boolean
+  reserve: number
+  bill: { id: string; need: number; cost: number }[]
+}
+
 export interface GameState {
+  invitations?: InvitationLedger
+  delegationReceipt?: { serial: number; intent: string }
   relicLifetime?: import('../engine/natalCraft/lifetime/types').Lifetime23;
   reincarnationChronicle: ReincarnationEntry[];
   daoTiers: Partial<Record<SingularityId, number>>;
@@ -751,6 +776,10 @@ export interface GameState {
     autoCraft: boolean;
     batch: AlchemyBatch | null;
     mastered?: Partial<Record<string, FireMode>>;
+    orderOnly?: true;
+    gentleProof?: string[];
+    order?: WarmOrder;
+    stopped?: 'stock' | 'reserve' | 'complete' | 'revoked' | 'changed' | 'offline' | 'save';
     entrusted?: boolean;
     reserve?: number;
     signatures?: Partial<Record<string, RecipeSignature>>;

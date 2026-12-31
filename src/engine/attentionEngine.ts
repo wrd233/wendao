@@ -129,8 +129,10 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
   const ascensionReady = state.realmSubStage === 2 && REALMS[state.realmIndex + 1]?.index === IMMORTAL_REALM_INDEX;
   const passSystem = ascensionReady ? 'prestige' : 'meridian';
   add('focus', passSystem, ascensionReady ? ascensionLabel : passLabel, breakthroughReady, ascensionReady);
-  add('focus', 'sect', '可法相降临', canManifestAtVein(state, stats), true);
-  add('focus', 'alchemy', '可神识压炉', canSuppress(state.alchemy.batch, state.spirit, stats.suppressionHeatRelief), true);
+  // A dispatch in progress is still player-owned. An available game is not a daily obligation.
+  if (state.grandTowerScale !== 600 || state.sect.expedition)
+    add('focus', 'sect', '可法相降临', canManifestAtVein(state, stats), true);
+  if (state.grandTowerScale !== 600) add('focus', 'alchemy', '可神识压炉', canSuppress(state.alchemy.batch, state.spirit, stats.suppressionHeatRelief), true);
   add('focus', 'prestige', destinyLabel, state.pendingDestinyChoices.length > 0, true);
 
   todo('meridian', nodeLabel, availableAcupoints(state).length);
@@ -139,7 +141,7 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
   todo('clones', '待办游历与拍卖信札', state.clones.notices.length + Number(!!state.clones.urgentNotice), true);
   todo('clones', '可合成古宝', canForgeFragmentRelic(state));
   todo('combat', '有新纪录可拓印', state.bestTowerWave > state.imprintedSweepWave);
-  todo('cave', '可封装洞天', unlocked.has('cave') && !inspectPocketSeal(state).reason);
+  if (state.grandTowerScale !== 600) todo('cave', '可封装洞天', unlocked.has('cave') && !inspectPocketSeal(state).reason);
   todo('talents', '可分配悟道点', state.talentPoints);
   todo('talents', '待定向择宝', !!state.pendingCuratedPick);
   if (unlocked.has('school')) {

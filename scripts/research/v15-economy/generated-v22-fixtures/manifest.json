@@ -1,0 +1,1140 @@
+{
+  "schema": "v15.generated-qa.v1",
+  "synthetic": true,
+  "commit": "0b740acdd97042a82060b877370e05446e9c9d3c",
+  "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+  "combatDesignSHA": "75d20056dd02ad269729336f8475342de2c3379c",
+  "fixtures": [
+    {
+      "fixtureId": "f0-fresh",
+      "savePath": "f0-fresh.save.json",
+      "generatedSHA": "3d3286e23b69797053f587467a5f4ddd3ad589d3c3959ed51512f869559e8d2c",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "savedAt": 1767571200000
+    },
+    {
+      "fixtureId": "f64-wake",
+      "savePath": "f64-wake.save.json",
+      "generatedSHA": "a42734016d69d97ddb7c2c23bdb5e7db31e4c7ea96fdc19010925d56b0b5fe04",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767600000000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "savedAt": 1767571200000
+    },
+    {
+      "fixtureId": "f99-to-100",
+      "savePath": "f99-to-100.save.json",
+      "generatedSHA": "37b7a9d1f3f2ad0370b959bccc9d715ea1d8459c95c277f41495f88ef22fa027",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "savedAt": 1767571200000
+    },
+    {
+      "fixtureId": "f165-investment",
+      "savePath": "f165-investment.save.json",
+      "generatedSHA": "faa710d317bd532550e78e96c75d47bc550b582566b277b09ae3e5b21368292a",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "savedAt": 1767571200000
+    },
+    {
+      "fixtureId": "first-rebirth",
+      "savePath": "first-rebirth.save.json",
+      "generatedSHA": "4b21ce175974bcf1f987ddcf43a44ea945905ecc48aa208a769e3b9b94bf346b",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "savedAt": 1767571200000
+    },
+    {
+      "fixtureId": "f600-ascension",
+      "savePath": "f600-ascension.save.json",
+      "generatedSHA": "046a79ff72c3adb55acd7d49257980c642c9720833a0f8c9678fbd3d01649bc5",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "savedAt": 1767571200000
+    }
+  ],
+  "cases": [
+    {
+      "id": "return-8h",
+      "kind": "return",
+      "fixtureId": "f64-wake",
+      "savePath": "f64-wake.save.json",
+      "generatedSHA": "a42734016d69d97ddb7c2c23bdb5e7db31e4c7ea96fdc19010925d56b0b5fe04",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767600000000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass"
+    },
+    {
+      "id": "practice-165",
+      "kind": "practice",
+      "fixtureId": "f165-investment",
+      "savePath": "f165-investment.save.json",
+      "generatedSHA": "faa710d317bd532550e78e96c75d47bc550b582566b277b09ae3e5b21368292a",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "floor": 165,
+      "reason": "slain",
+      "ticks": 4368
+    },
+    {
+      "id": "investment-78",
+      "kind": "investment",
+      "fixtureId": "f165-investment",
+      "savePath": "f165-investment.save.json",
+      "generatedSHA": "faa710d317bd532550e78e96c75d47bc550b582566b277b09ae3e5b21368292a",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "floor": 165,
+      "reason": "slain",
+      "ticks": 4368,
+      "level": 78
+    },
+    {
+      "id": "b5-new",
+      "kind": "budget",
+      "fixtureId": "f0-fresh",
+      "savePath": "cases/b5-new.save.json",
+      "generatedSHA": "3d3286e23b69797053f587467a5f4ddd3ad589d3c3959ed51512f869559e8d2c",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "minutes": 5,
+      "profile": "new",
+      "plan": "first"
+    },
+    {
+      "id": "b5-mature",
+      "kind": "budget",
+      "fixtureId": "f64-wake",
+      "savePath": "cases/b5-mature.save.json",
+      "generatedSHA": "a42734016d69d97ddb7c2c23bdb5e7db31e4c7ea96fdc19010925d56b0b5fe04",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767600000000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "minutes": 5,
+      "profile": "mature",
+      "plan": "full"
+    },
+    {
+      "id": "b5-poor",
+      "kind": "budget",
+      "fixtureId": "f165-investment",
+      "savePath": "cases/b5-poor.save.json",
+      "generatedSHA": "3cb0a7ca4a48be7235eb98d7c8a693923f149d84e7b0f95cacec2432ea9f1638",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571800000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "minutes": 5,
+      "profile": "poor",
+      "plan": "wait"
+    },
+    {
+      "id": "b15-new",
+      "kind": "budget",
+      "fixtureId": "f0-fresh",
+      "savePath": "cases/b15-new.save.json",
+      "generatedSHA": "3d3286e23b69797053f587467a5f4ddd3ad589d3c3959ed51512f869559e8d2c",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "minutes": 15,
+      "profile": "new",
+      "plan": "first"
+    },
+    {
+      "id": "b15-mature",
+      "kind": "budget",
+      "fixtureId": "f64-wake",
+      "savePath": "cases/b15-mature.save.json",
+      "generatedSHA": "a42734016d69d97ddb7c2c23bdb5e7db31e4c7ea96fdc19010925d56b0b5fe04",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767600000000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "minutes": 15,
+      "profile": "mature",
+      "plan": "full"
+    },
+    {
+      "id": "b15-poor",
+      "kind": "budget",
+      "fixtureId": "f165-investment",
+      "savePath": "cases/b15-poor.save.json",
+      "generatedSHA": "3cb0a7ca4a48be7235eb98d7c8a693923f149d84e7b0f95cacec2432ea9f1638",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571800000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "minutes": 15,
+      "profile": "poor",
+      "plan": "wait"
+    },
+    {
+      "id": "b45-new",
+      "kind": "budget",
+      "fixtureId": "f0-fresh",
+      "savePath": "cases/b45-new.save.json",
+      "generatedSHA": "3d3286e23b69797053f587467a5f4ddd3ad589d3c3959ed51512f869559e8d2c",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "minutes": 45,
+      "profile": "new",
+      "plan": "first"
+    },
+    {
+      "id": "b45-mature",
+      "kind": "budget",
+      "fixtureId": "f64-wake",
+      "savePath": "cases/b45-mature.save.json",
+      "generatedSHA": "a42734016d69d97ddb7c2c23bdb5e7db31e4c7ea96fdc19010925d56b0b5fe04",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767600000000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "minutes": 45,
+      "profile": "mature",
+      "plan": "full"
+    },
+    {
+      "id": "b45-poor",
+      "kind": "budget",
+      "fixtureId": "f165-investment",
+      "savePath": "cases/b45-poor.save.json",
+      "generatedSHA": "3cb0a7ca4a48be7235eb98d7c8a693923f149d84e7b0f95cacec2432ea9f1638",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571800000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "minutes": 45,
+      "profile": "poor",
+      "plan": "wait"
+    },
+    {
+      "id": "wallet-first",
+      "kind": "wallet",
+      "fixtureId": "f0-fresh",
+      "savePath": "f0-fresh.save.json",
+      "generatedSHA": "3d3286e23b69797053f587467a5f4ddd3ad589d3c3959ed51512f869559e8d2c",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "hasRelic": false,
+      "hasGap": false
+    },
+    {
+      "id": "wallet-f99-to-100",
+      "kind": "wallet",
+      "fixtureId": "f99-to-100",
+      "savePath": "f99-to-100.save.json",
+      "generatedSHA": "37b7a9d1f3f2ad0370b959bccc9d715ea1d8459c95c277f41495f88ef22fa027",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "hasRelic": true,
+      "hasGap": true
+    },
+    {
+      "id": "wallet-first-rebirth",
+      "kind": "wallet",
+      "fixtureId": "first-rebirth",
+      "savePath": "first-rebirth.save.json",
+      "generatedSHA": "4b21ce175974bcf1f987ddcf43a44ea945905ecc48aa208a769e3b9b94bf346b",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "hasRelic": true,
+      "hasGap": true
+    },
+    {
+      "id": "wallet-f600-ascension",
+      "kind": "wallet",
+      "fixtureId": "f600-ascension",
+      "savePath": "f600-ascension.save.json",
+      "generatedSHA": "046a79ff72c3adb55acd7d49257980c642c9720833a0f8c9678fbd3d01649bc5",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "hasRelic": true,
+      "hasGap": false
+    },
+    {
+      "id": "duty-alchemy-no",
+      "kind": "duty",
+      "fixtureId": "first-rebirth",
+      "savePath": "cases/duty-alchemy-no.save.json",
+      "generatedSHA": "2756a526edc3d9606cf231d00f38f02b51ce2d38fcaf0c3963d812a20c034043",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "duty": "alchemy",
+      "eligible": false,
+      "request": {
+        "kind": "warm",
+        "batches": 1,
+        "reserve": 20,
+        "offline": false
+      }
+    },
+    {
+      "id": "duty-cave-no",
+      "kind": "duty",
+      "fixtureId": "first-rebirth",
+      "savePath": "cases/duty-cave-no.save.json",
+      "generatedSHA": "e5b0f40bd86105aa2783eebf89bea6f8ba3bfacd9821cbb0fff7e9598954e34c",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "duty": "cave",
+      "eligible": false,
+      "request": {
+        "kind": "cave",
+        "reserve": 100
+      }
+    },
+    {
+      "id": "duty-boss-no",
+      "kind": "duty",
+      "fixtureId": "first-rebirth",
+      "savePath": "cases/duty-boss-no.save.json",
+      "generatedSHA": "dd3ec24fd48c4dec8a27319bbe1624a07dd39332c82c7089290c3482b3f870d9",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "duty": "boss",
+      "eligible": false,
+      "request": {
+        "kind": "boss",
+        "bossId": "red_furnace_lord",
+        "count": 2
+      }
+    },
+    {
+      "id": "duty-alchemy-yes",
+      "kind": "duty",
+      "fixtureId": "first-rebirth",
+      "savePath": "cases/duty-alchemy-yes.save.json",
+      "generatedSHA": "89a794a31342c0ed0a0669fbc24395322c5e9473528d8835aa0e606246b593e5",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "duty": "alchemy",
+      "eligible": true,
+      "request": {
+        "kind": "warm",
+        "batches": 1,
+        "reserve": 20,
+        "offline": false
+      },
+      "before": {
+        "herbs.green_spirit_grass": 26,
+        "alchemy": {
+          "fireMode": "gentle",
+          "selectedRecipeId": "qi_gathering_pill",
+          "autoCraft": false,
+          "batch": null,
+          "orderOnly": true,
+          "entrusted": false,
+          "mastered": {
+            "qi_gathering_pill": "gentle"
+          },
+          "gentleProof": [
+            "qi_gathering_pill"
+          ]
+        },
+        "alchemyBrewCount": 0
+      },
+      "after": {
+        "herbs.green_spirit_grass": 24,
+        "alchemy": {
+          "fireMode": "gentle",
+          "selectedRecipeId": "qi_gathering_pill",
+          "autoCraft": false,
+          "batch": null,
+          "orderOnly": true,
+          "entrusted": false,
+          "mastered": {
+            "qi_gathering_pill": "gentle"
+          },
+          "gentleProof": [
+            "qi_gathering_pill"
+          ],
+          "reserve": 20,
+          "stopped": "complete"
+        },
+        "alchemyBrewCount": 1
+      }
+    },
+    {
+      "id": "duty-cave-yes",
+      "kind": "duty",
+      "fixtureId": "first-rebirth",
+      "savePath": "cases/duty-cave-yes.save.json",
+      "generatedSHA": "3191756623fb52f562017b989705ddd239008a311ec350c3e3383af763511fbd",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "duty": "cave",
+      "eligible": true,
+      "request": {
+        "kind": "cave",
+        "reserve": 100
+      },
+      "before": {
+        "spiritStones": 10000,
+        "caveGrid": [
+          [
+            {
+              "row": 0,
+              "col": 0,
+              "buildingId": null
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "buildingId": null
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "buildingId": "herb_plot",
+              "level": 1,
+              "farm": {
+                "herbId": "green_spirit_grass",
+                "plantedAt": 1767571200000,
+                "progressSec": 0,
+                "keptSec": 9
+              }
+            },
+            {
+              "row": 0,
+              "col": 3,
+              "buildingId": null
+            },
+            {
+              "row": 0,
+              "col": 4,
+              "buildingId": null
+            }
+          ],
+          [
+            {
+              "row": 1,
+              "col": 0,
+              "buildingId": null
+            },
+            {
+              "row": 1,
+              "col": 1,
+              "buildingId": null
+            },
+            {
+              "row": 1,
+              "col": 2,
+              "buildingId": null
+            },
+            {
+              "row": 1,
+              "col": 3,
+              "buildingId": null
+            },
+            {
+              "row": 1,
+              "col": 4,
+              "buildingId": null
+            }
+          ],
+          [
+            {
+              "row": 2,
+              "col": 0,
+              "buildingId": null
+            },
+            {
+              "row": 2,
+              "col": 1,
+              "buildingId": null
+            },
+            {
+              "row": 2,
+              "col": 2,
+              "buildingId": null
+            },
+            {
+              "row": 2,
+              "col": 3,
+              "buildingId": null
+            },
+            {
+              "row": 2,
+              "col": 4,
+              "buildingId": null
+            }
+          ],
+          [
+            {
+              "row": 3,
+              "col": 0,
+              "buildingId": null
+            },
+            {
+              "row": 3,
+              "col": 1,
+              "buildingId": null
+            },
+            {
+              "row": 3,
+              "col": 2,
+              "buildingId": null
+            },
+            {
+              "row": 3,
+              "col": 3,
+              "buildingId": null
+            },
+            {
+              "row": 3,
+              "col": 4,
+              "buildingId": null
+            }
+          ],
+          [
+            {
+              "row": 4,
+              "col": 0,
+              "buildingId": null
+            },
+            {
+              "row": 4,
+              "col": 1,
+              "buildingId": null
+            },
+            {
+              "row": 4,
+              "col": 2,
+              "buildingId": null
+            },
+            {
+              "row": 4,
+              "col": 3,
+              "buildingId": null
+            },
+            {
+              "row": 4,
+              "col": 4,
+              "buildingId": null
+            }
+          ]
+        ]
+      },
+      "after": {
+        "spiritStones": 9565,
+        "caveGrid": [
+          [
+            {
+              "row": 0,
+              "col": 0,
+              "buildingId": "meditation_mat",
+              "level": 1
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "buildingId": "herb_plot",
+              "level": 1,
+              "farm": {
+                "herbId": "green_spirit_grass",
+                "plantedAt": 1767571200000,
+                "progressSec": 0
+              }
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "buildingId": "herb_plot",
+              "level": 1,
+              "farm": {
+                "herbId": "green_spirit_grass",
+                "plantedAt": 1767571200000,
+                "progressSec": 0,
+                "keptSec": 9
+              }
+            },
+            {
+              "row": 0,
+              "col": 3,
+              "buildingId": null
+            },
+            {
+              "row": 0,
+              "col": 4,
+              "buildingId": null
+            }
+          ],
+          [
+            {
+              "row": 1,
+              "col": 0,
+              "buildingId": null
+            },
+            {
+              "row": 1,
+              "col": 1,
+              "buildingId": null
+            },
+            {
+              "row": 1,
+              "col": 2,
+              "buildingId": null
+            },
+            {
+              "row": 1,
+              "col": 3,
+              "buildingId": null
+            },
+            {
+              "row": 1,
+              "col": 4,
+              "buildingId": null
+            }
+          ],
+          [
+            {
+              "row": 2,
+              "col": 0,
+              "buildingId": null
+            },
+            {
+              "row": 2,
+              "col": 1,
+              "buildingId": null
+            },
+            {
+              "row": 2,
+              "col": 2,
+              "buildingId": null
+            },
+            {
+              "row": 2,
+              "col": 3,
+              "buildingId": null
+            },
+            {
+              "row": 2,
+              "col": 4,
+              "buildingId": null
+            }
+          ],
+          [
+            {
+              "row": 3,
+              "col": 0,
+              "buildingId": null
+            },
+            {
+              "row": 3,
+              "col": 1,
+              "buildingId": null
+            },
+            {
+              "row": 3,
+              "col": 2,
+              "buildingId": null
+            },
+            {
+              "row": 3,
+              "col": 3,
+              "buildingId": null
+            },
+            {
+              "row": 3,
+              "col": 4,
+              "buildingId": null
+            }
+          ],
+          [
+            {
+              "row": 4,
+              "col": 0,
+              "buildingId": null
+            },
+            {
+              "row": 4,
+              "col": 1,
+              "buildingId": null
+            },
+            {
+              "row": 4,
+              "col": 2,
+              "buildingId": null
+            },
+            {
+              "row": 4,
+              "col": 3,
+              "buildingId": null
+            },
+            {
+              "row": 4,
+              "col": 4,
+              "buildingId": null
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "duty-boss-yes",
+      "kind": "duty",
+      "fixtureId": "first-rebirth",
+      "savePath": "cases/duty-boss-yes.save.json",
+      "generatedSHA": "2796c65454d87a3b9b697fb8d14aa4b7a550db1dddf0a952f5325b32681f2088",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "duty": "boss",
+      "eligible": true,
+      "request": {
+        "kind": "boss",
+        "bossId": "red_furnace_lord",
+        "count": 2
+      },
+      "before": {
+        "worldBoss.tickets": 2,
+        "worldBoss.crystals": 0,
+        "worldBoss.lifeRebirthSeals": 0,
+        "relicEssence": 0,
+        "starGuardians.materials.guMortal": 0,
+        "worldBoss.records.red_furnace_lord.bestBarsBroken": 8,
+        "worldBoss.records.red_furnace_lord.lifeSlain": false,
+        "worldBoss.records.red_furnace_lord.everSlain": false,
+        "worldBoss.records.red_furnace_lord.totalRaids": 1,
+        "worldBoss.records.red_furnace_lord.claimedBarMilestones": [
+          1,
+          3,
+          5,
+          8
+        ]
+      },
+      "after": {
+        "worldBoss.tickets": 0,
+        "worldBoss.crystals": 4,
+        "worldBoss.lifeRebirthSeals": 0,
+        "relicEssence": 6,
+        "starGuardians.materials.guMortal": 12,
+        "worldBoss.records.red_furnace_lord.bestBarsBroken": 8,
+        "worldBoss.records.red_furnace_lord.lifeSlain": false,
+        "worldBoss.records.red_furnace_lord.everSlain": false,
+        "worldBoss.records.red_furnace_lord.totalRaids": 3,
+        "worldBoss.records.red_furnace_lord.claimedBarMilestones": [
+          1,
+          3,
+          5,
+          8
+        ]
+      }
+    },
+    {
+      "id": "invite-1",
+      "kind": "invite",
+      "fixtureId": "f0-fresh",
+      "savePath": "cases/invite-1.save.json",
+      "generatedSHA": "c421215a9badd8c53b77f2ddd737bc1f77a7e53d1b836fc9d090b6ac45132255",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "nodeId": "core_tower_cultivation",
+      "eligible": true
+    },
+    {
+      "id": "invite-2",
+      "kind": "invite",
+      "fixtureId": "f0-fresh",
+      "savePath": "cases/invite-2.save.json",
+      "generatedSHA": "bcc9a0a8030dbb1631eef50a5c5c9384154b0b0c7b62bd638abd2c8ee12f08e5",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "nodeId": "star_call_altar",
+      "eligible": true
+    },
+    {
+      "id": "invite-2-throttled",
+      "kind": "invite",
+      "fixtureId": "f0-fresh",
+      "savePath": "cases/invite-2-throttled.save.json",
+      "generatedSHA": "e21a527ff72093c815e0527d098fa26015be19696621f0f4a0062931e1b18568",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "nodeId": "star_call_altar",
+      "eligible": false
+    },
+    {
+      "id": "invite-3",
+      "kind": "invite",
+      "fixtureId": "f0-fresh",
+      "savePath": "cases/invite-3.save.json",
+      "generatedSHA": "48abb974653715181ab88162b50e2035fbca354e2e035c8cff1563825df5733b",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "nodeId": "gear_form_compare",
+      "eligible": true
+    },
+    {
+      "id": "invite-4",
+      "kind": "invite",
+      "fixtureId": "f99-to-100",
+      "savePath": "cases/invite-4.save.json",
+      "generatedSHA": "02550b1ca537626fb097dfa67a9bfbd27cfb0ad4ce521354e40552d220b01033",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "nodeId": "world_boss_1",
+      "eligible": true
+    },
+    {
+      "id": "invite-5",
+      "kind": "invite",
+      "fixtureId": "first-rebirth",
+      "savePath": "cases/invite-5.save.json",
+      "generatedSHA": "2c4c555bcbf297f194835787de06cf5ddd8407dd1c146649d3ad6e84405824d1",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "nodeId": "nascent_clones",
+      "eligible": true
+    },
+    {
+      "id": "invite-6",
+      "kind": "invite",
+      "fixtureId": "f600-ascension",
+      "savePath": "cases/invite-6.save.json",
+      "generatedSHA": "b0cb09088b94fe361060ffb64fddd2584d54a2621bf22bac38648c2b4da673a0",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "nodeId": "mahayana_ascension",
+      "eligible": true
+    },
+    {
+      "id": "exam-q1-hit",
+      "kind": "av-exam",
+      "fixtureId": "f165-investment",
+      "savePath": "cases/exam-q1.save.json",
+      "generatedSHA": "9f6bb901656ae8f6138f6e36bd53d0a7fb5014fb07676beaad421a6e2fda624b",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "floor": 195,
+      "reason": "slain",
+      "ticks": 4368,
+      "questionId": "Q1",
+      "avAnswer": "hit",
+      "muted": false
+    },
+    {
+      "id": "exam-q1-auto",
+      "kind": "av-exam",
+      "fixtureId": "f165-investment",
+      "savePath": "cases/exam-q1.save.json",
+      "generatedSHA": "9f6bb901656ae8f6138f6e36bd53d0a7fb5014fb07676beaad421a6e2fda624b",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "floor": 195,
+      "reason": "slain",
+      "ticks": 4368,
+      "questionId": "Q1",
+      "avAnswer": "auto",
+      "muted": false
+    },
+    {
+      "id": "exam-q2-hit",
+      "kind": "av-exam",
+      "fixtureId": "f165-investment",
+      "savePath": "f165-investment.save.json",
+      "generatedSHA": "faa710d317bd532550e78e96c75d47bc550b582566b277b09ae3e5b21368292a",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "floor": 165,
+      "reason": "slain",
+      "ticks": 4368,
+      "questionId": "Q2",
+      "avAnswer": "hit",
+      "muted": false
+    },
+    {
+      "id": "exam-q3-hit",
+      "kind": "av-exam",
+      "fixtureId": "f0-fresh",
+      "savePath": "cases/exam-q3.save.json",
+      "generatedSHA": "7a5280c7e85ab01bdd78c400e7254fdfa12a60e7714bb751d8b639a00322b5ef",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "floor": 45,
+      "reason": "slain",
+      "ticks": 4587,
+      "questionId": "Q3",
+      "avAnswer": "hit",
+      "muted": false
+    },
+    {
+      "id": "exam-q4-hit",
+      "kind": "av-exam",
+      "fixtureId": "f64-wake",
+      "savePath": "cases/exam-q4.save.json",
+      "generatedSHA": "a42734016d69d97ddb7c2c23bdb5e7db31e4c7ea96fdc19010925d56b0b5fe04",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "floor": 65,
+      "reason": "slain",
+      "ticks": 3598,
+      "questionId": "Q4",
+      "avAnswer": "hit",
+      "muted": false
+    },
+    {
+      "id": "exam-q4-late",
+      "kind": "av-exam",
+      "fixtureId": "f64-wake",
+      "savePath": "cases/exam-q4.save.json",
+      "generatedSHA": "a42734016d69d97ddb7c2c23bdb5e7db31e4c7ea96fdc19010925d56b0b5fe04",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "floor": 65,
+      "reason": "slain",
+      "ticks": 3598,
+      "questionId": "Q4",
+      "avAnswer": "late",
+      "muted": true
+    },
+    {
+      "id": "exam-q5-hit",
+      "kind": "av-exam",
+      "fixtureId": "f64-wake",
+      "savePath": "cases/exam-q5.save.json",
+      "generatedSHA": "ddc60ff9227375fe77d2b283d7f44cb19f72ed9307aaab9f95277f3c0048ac66",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "floor": 95,
+      "reason": "slain",
+      "ticks": 3598,
+      "questionId": "Q5",
+      "avAnswer": "hit",
+      "muted": false
+    },
+    {
+      "id": "exam-q6-hit",
+      "kind": "av-exam",
+      "fixtureId": "f165-investment",
+      "savePath": "cases/exam-q6.save.json",
+      "generatedSHA": "167636336d484ff3994c69896f7d50c2c5acc5bca01c41f1592b580e6b07a628",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "floor": 145,
+      "reason": "timeout",
+      "ticks": 5400,
+      "questionId": "Q6",
+      "avAnswer": "hit",
+      "muted": false
+    },
+    {
+      "id": "exam-q7-hit",
+      "kind": "av-exam",
+      "fixtureId": "f64-wake",
+      "savePath": "cases/exam-q7.save.json",
+      "generatedSHA": "3ccca74b9c74a8f567c2f4c846f44a44aadbfd931349f9469838c9bb2efd6d91",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "floor": 80,
+      "reason": "slain",
+      "ticks": 3598,
+      "questionId": "Q7",
+      "avAnswer": "hit",
+      "muted": false
+    },
+    {
+      "id": "exam-q8-hit",
+      "kind": "av-exam",
+      "fixtureId": "first-rebirth",
+      "savePath": "cases/exam-q8.save.json",
+      "generatedSHA": "0a09bdc6ea1700ca911fa1ebefb8ecdc54349dcf77500a56ac9b9fafab1bf269",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "floor": 245,
+      "reason": "slain",
+      "ticks": 4107,
+      "questionId": "Q8",
+      "avAnswer": "hit",
+      "muted": false
+    },
+    {
+      "id": "exam-q8-late",
+      "kind": "av-exam",
+      "fixtureId": "first-rebirth",
+      "savePath": "cases/exam-q8.save.json",
+      "generatedSHA": "0a09bdc6ea1700ca911fa1ebefb8ecdc54349dcf77500a56ac9b9fafab1bf269",
+      "sourceSHA": "0b740acdd97042a82060b877370e05446e9c9d3c",
+      "srcTree": "51c8153517cf7d9046c42cbd7ac14bf26c5fe6af",
+      "clockMs": 1767571200000,
+      "seed": 13,
+      "saveVersion": 22,
+      "roundtrip": "pass",
+      "floor": 245,
+      "reason": "slain",
+      "ticks": 4107,
+      "questionId": "Q8",
+      "avAnswer": "late",
+      "muted": true
+    }
+  ]
+}

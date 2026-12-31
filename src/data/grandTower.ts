@@ -1,3 +1,4 @@
+import { MERIDIAN_NODES } from './meridians';
 import type { GameState } from '../types/game';
 import {
   GRAND_ABYSS_BAND_SIZE,
@@ -343,10 +344,14 @@ export function grandRealmSpec(domainIndex: number) {
   };
 }
 
+// 炼气初期还不能淬锋。自动转淬体之前保留一笔小周天的实价，
+// 使御剑新档能靠已开放的基础穴位准备首轮；不预开穴、不改变破境费。
+const openingQiCap = MERIDIAN_NODES.find(node => node.id === 'small_cycle')!.qiCost;
+
 export function grandCultivationBarView(state: GrandProgress & Pick<GameState, 'qi'>) {
   const spec = grandRealmSpec(grandDomainIndex(state));
   const minorSubStage = grandMinorStage(state);
-  const { target, cap } = state.realmIndex === 0 ? { target: 360, cap: 450 } : spec.stages[minorSubStage];
+  const { target, cap } = state.realmIndex === 0 ? { target: 360, cap: openingQiCap } : spec.stages[minorSubStage];
   return {
     minorSubStage,
     target,

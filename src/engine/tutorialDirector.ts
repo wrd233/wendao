@@ -1,6 +1,6 @@
 import { DISCLOSURE_NODE_MAP, DISCLOSURE_REGISTRY, type DisclosureNodeId } from '../data/fiveDomainsContract';
 import {
-  STRONG_TUTORIALS, breathTaken, forgeTarget, hasSpringLink, mainWeapon, pair, pickedWeapon, scriptFor,
+  STRONG_TUTORIALS, breathTaken, forgeTarget, hasSpringLink, hasWeaponOffer, mainWeapon, pair, pickedWeapon, scriptFor,
   type TutorialId,
 } from '../data/strongTutorials';
 import { PILL_MAP } from '../data/pills';
@@ -11,11 +11,19 @@ import { getStoryJournal, isTutorialBeat } from './storyJournalEngine';
 import { evaluateDisclosureNode } from './disclosureEngine';
 import { evaluateRealmSuppression } from './realmSuppression';
 import { cultivationGoal } from './attentionEngine';
-import { claimFirstStarCallGiftPatch } from './starGuardians/engine';
+import { hasInvitationSeat } from './progressionEconomy/invitationClock';
+import { type InvitationId, INVITATION_FLOORS } from '../data/progressionEconomy/invitations';
+import { cloneCapacity, assignClone } from './cloneEngine';
+import { body23, readLifetime } from './natalCraft/lifetime/core';
+import { resonancePatch } from './resonanceEngine';
+import { RELIC_MAP } from '../data/relicsAndTechniques';
+import { canStartAscension } from './ascensionEngine';
+import { openInkFloor } from './towerFusion';
+import { canClaimFirstStarCallGift, claimFirstStarCallGiftPatch } from './starGuardians/engine';
 import { applyGrowth } from './natalCraft/growth';
 import { enhanceCapFor, enhanceCumulativeCost, trainingPrice24 } from './natalCraft/growth/training';
 import { caveBuildCost } from './caveGrid';
-import { readWorldBossState } from './worldBossMetaEngine';
+import { getWorldBossAvailability, readWorldBossState } from './worldBossMetaEngine';
 import { preserveFormationCost } from './pocketCosmosEngine';
 import { sectFoundingCost } from './sectEngine';
 import { refiningCosts } from './refiningEngine';
@@ -242,4 +250,53 @@ export function lightEligible(s: GameState, id: DisclosureNodeId) {
   const tier = DISCLOSURE_NODE_MAP[id].teachingTier;
   return (tier === 'T2' || tier === 'T3') && (!veteran(s) || DISCLOSURE_NODE_MAP[id].unlockStage > 200) && !finished(s, id) &&
     evaluateDisclosureNode(s, id).unlocked;
+}
+
+// Public invitations have no tutorial grant, permission or mastery effects.
+function canCompareWeapons(s: GameState) {
+  if (s.invitations?.compared || s.towerInk.gearPractice || tutorialSeen(s,'tut_done:gear_form_compare') ||
+      pickedWeapon(s) === s.equippedBySlot.weapon && !!pickedWeapon(s)) return false
+  if (hasWeaponOffer(s)) return true
+  const book = readLifetime(s)
+  const main = mainWeapon(s)
+  return !!main && s.ownedRelics.includes(main.species) && book.items.some(o =>
+    o.id !== main.id && body23(o) && o.form === o.species && RELIC_MAP[o.species]?.slot === 'weapon' &&
+    s.ownedRelics.includes(o.species) && !!resonancePatch(s,o.id))
+}
+
+export function invitationTarget(s: GameState, id: InvitationId, now: number) {
+  if (s.grandTowerScale !== 600 || !Object.hasOwn(INVITATION_FLOORS,id) ||
+      s.bestTowerWave < INVITATION_FLOORS[id] || !evaluateDisclosureNode(s,id).unlocked) return null
+  switch (id) {
+    case 'core_tower_cultivation':
+      return !veteran(s) && !s.realmIndex && !s.bestTowerWave && !s.towerPeakWave && !s.towerInk.bouts &&
+        !finished(s,id) && !breathTaken(s) && openInkFloor(s,1) ? {id} : null
+    case 'star_call_altar':
+      return canClaimFirstStarCallGift(s) ? {id} : null
+    case 'gear_form_compare':
+      return canCompareWeapons(s) ? {id, offer:hasWeaponOffer(s)} : null
+    case 'world_boss_1': {
+      const boss = 'red_furnace_lord'
+      const rec = s.worldBoss?.records[boss]
+      return !rec?.totalRaids && !rec?.everSlain && getWorldBossAvailability(s,boss,now).canRaid ? {id,boss} : null
+    }
+    case 'nascent_clones': {
+      if (s.realmIndex < 5 || s.invitations?.dispatched || s.clones.trips ||
+          s.clones.slots.some(o => o.job !== 'idle' || o.cycles > 0)) return null
+      const slot = s.clones.slots.slice(0,cloneCapacity(s)).findIndex((o,i) => o.job === 'idle' && assignClone(s,i,'travel'))
+      return slot >= 0 ? {id,slot} : null
+    }
+    case 'mahayana_ascension':
+      return !s.ascensionMirrorCleared && !s.ascensionCount && canStartAscension(s) ? {id} : null
+  }
+}
+
+export function nextInvitation(s: GameState, now: number) {
+  const l = s.invitations
+  if (!l?.candidate || !hasInvitationSeat(l,now) || now < s.lastSavedAt ||
+      s.pendingOfflineSummary || s.pendingDestinyChoices.length || s.reincarnationArtifacts?.pendingChoices.length ||
+      s.realmCelebration || s.tribulation || s.tribulationResult || s.refiningTrial || s.refiningResult ||
+      s.ascensionTrial || s.ascensionResult || (s.pendingCuratedPick && l.candidate !== 'gear_form_compare')) return null
+  if (STRONG_TUTORIALS.some(({id}) => tutorialSeen(s,'tut_grant:'+id) && !finished(s,id))) return null
+  return invitationTarget(s,l.candidate,now)
 }

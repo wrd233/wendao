@@ -227,3 +227,34 @@ export function buyWorldBossShopItemPatch(state: GameState, itemId: string): Par
   if (itemId === 'aperture_mat') materials.apertureMat += 30;
   return { worldBoss, starGuardians: { ...sg, materials } };
 }
+
+/** One timestamp, one boss, one temporary ledger. No invented battle duration,
+ * first kill, bar record or practice XP. Only the caller may publish the patch. */
+export function planWorldBossBatch(s: GameState, bossId: WorldBossId, count: number | 'all' = 1, now = Date.now()) {
+  if (!Object.hasOwn(WORLD_BOSS_MAP,bossId) || !Number.isSafeInteger(now) ||
+      !getWorldBossAvailability(s,bossId,now).canSweep) return null
+  const world = readWorldBossState(s,now)
+  const n = count === 'all' ? world.tickets : count
+  const cap = worldBossTicketCap(s)
+  if (!Number.isSafeInteger(n) || n < 1 || n > world.tickets || n > cap) return null
+  const old = world.records[bossId]!
+  const rate = raidCrystalRate(s)
+  const {bars} = sweepPreview(WORLD_BOSS_MAP[bossId].baseCrystalsPerRaid,old.bestBarsBroken,rate)
+  let patch: Partial<GameState> = {}
+  for (let i=0; i<n; i++) {
+    const one = sweepWorldBossPatch({...s,...patch},bossId,now)
+    if (!one?.worldBoss) return null
+    patch = {...patch,...one}
+  }
+  const paid = patch.worldBoss!
+  const from = readStarGuardians(s).materials
+  const to = patch.starGuardians!.materials
+  const materials = Object.fromEntries(Object.entries(to).flatMap(([key,value]) => {
+    const base = from[key as keyof typeof from]
+    return typeof value === 'number' && typeof base === 'number' && value !== base ? [[key,value-base]] : []
+  }))
+  return {patch, quote:{bossId, count:n, tickets:world.tickets, left:paid.tickets, cap, rate, best:old.bestBarsBroken,
+    raids:old.totalRaids, bars, crystals:paid.crystals-world.crystals, materials,
+    essence:(patch.relicEssence ?? s.relicEssence)-s.relicEssence,
+    immortalSource:(patch.immortalSource ?? s.immortalSource)-s.immortalSource}}
+}

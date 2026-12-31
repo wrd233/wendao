@@ -344,8 +344,13 @@ describe('V11 三路合拢全链路集成测试（Codex A + Codex B + Antigravit
     expect(advanceIdleProduction(cur, 224).daoMastery?.exp.cave_world).toBe(1);
 
     // 离线 1 小时同样累积阵道经验 + 掌天青瓶加速灵草收成显著高于无瓶对照组
-    const offlineBottle = calculateOfflineProgress(base, 3600);
-    const plainCave = { ...base, reincarnationArtifacts: { owned: {}, pendingChoices: [] } };
+    // V22 无轮收许可时只生长。比较青瓶产量的两组须持有相同的普通田轮收许可。
+    const unapproved = calculateOfflineProgress(base, 3600);
+    expect(unapproved.summary.herbsHarvested.green_spirit_grass ?? 0).toBe(0);
+    expect(unapproved.nextState.caveGrid?.[1][2].farm?.progressSec).toBeGreaterThan(0);
+    const gather: GameState = { ...base, caveCare: { autoGather: true, decor: [], gentleSealUsed: false } };
+    const offlineBottle = calculateOfflineProgress(gather, 3600);
+    const plainCave = { ...gather, reincarnationArtifacts: { owned: {}, pendingChoices: [] } };
     const offlinePlain = calculateOfflineProgress(plainCave, 3600);
     expect(offlineBottle.nextState.daoMastery?.exp.cave_world).toBe(15);
     expect(offlinePlain.nextState.daoMastery?.exp.cave_world).toBe(15);

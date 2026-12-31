@@ -65,7 +65,10 @@ describe('同一个目标比较机会成本', () => {
     expect(ready(eta)).toBe(true)
     expect(minutesToBreakthrough({ ...s, bestTowerWave: 149 })).toBeNull()
     expect(minutesToBreakthrough({ ...s, spiritStones: s.spiritStones - 9000 })).toBe(eta)
-    expect(minutesToBreakthrough({ ...s, spiritStones: 0 })).toBeGreaterThan(eta)
+    const delayed = minutesToBreakthrough({ ...s, spiritStones: 0 })!
+    expect(delayed).toBeGreaterThan(eta)
+    expect(minutesToBreakthrough({ ...s, spiritStones: 0 }, eta)).toBe(delayed)
+    expect(minutesToBreakthrough(s, delayed)).toBe(eta)
     expect(incomeLead(s, 165, 0)).toBe(0)
     expect(incomeLead(s, 165, 60)).toBe(33908)
   })

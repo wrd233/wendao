@@ -69,7 +69,7 @@ export function readInvestment(s: GameState, floor = s.bestTowerWave + 1) {
       }
     const after = { ...s, ...result.patch }
     const cost = result.receipt.cost.stones
-    const eta = wait === null ? null : minutesToBreakthrough(after)
+    const eta = wait === null ? null : minutesToBreakthrough(after, wait)
     const attained = result.receipt.after ?? to
     const { combat, combatQuote } = quoteTowerChoice(s, after, floor)
     return {
