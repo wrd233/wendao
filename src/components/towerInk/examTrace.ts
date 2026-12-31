@@ -11,7 +11,7 @@ type WindowRecord = {
   context: ExamKey; t0: number; openTick: number; closeTick: number; inflight: boolean
   terminal?: string; terminalTick?: number; legitimate?: boolean
 }
-type Intent = { kind: 'examRespond'; context: ExamKey; tick: number; origin: 'player'; accepted: boolean; device: string }
+type Intent = { kind: 'examRespond'; context: ExamKey; tick: number; origin: 'player'; accepted: boolean; device: string; paused: boolean; hidden: boolean; repeated: boolean }
 type Span = { kind: string; startTick: number; endTick: number; fromFrameID: number; toFrameID: number }
 
 /** Build-time opt-in. The build identity and the frozen diagnosis producer
@@ -38,7 +38,7 @@ export class ExamTrace {
   }
 
   intent(key: ExamKey, tick: number, device: string) {
-    this.intents.push({ kind:'examRespond', context:key, tick:tick+1, device, origin:'player', accepted:false })
+    this.intents.push({ kind:'examRespond', context:key, tick:tick+1, device, paused:!!this.suspended, hidden:typeof document!=='undefined' && document.hidden, repeated:false, origin:'player', accepted:false })
   }
 
   freeze(kind: string, tick: number) {
@@ -84,12 +84,16 @@ export class ExamTrace {
         if (row.type.startsWith('exam.evidence.')) evidenceIndices.push(this.observed)
       }
       if (observationIndex < 0 || contactTick === undefined || !evidenceIndices.length) return
+      const facts=evidenceIndices.map(index=>this.rows[index])
+      const hits=facts.filter(x=>x.type==='exam.evidence.live-hit' && x.tick===contactTick)
+      const body=facts.find(x=>x.type==='exam.evidence.real-body-hit')
+      const core=facts.find(x=>x.type==='exam.evidence.return-core-hit')
       const truth = {
-        Q1: { sameCohort:true, sameNativeAction:true }, Q2:{}, Q3:{},
-        Q4: { realBody:true, shadow:false }, Q5: { exposed:true },
+        Q1: { sameCohort:new Set(hits.map(x=>x.targetUID)).size>=3, sameNativeAction:hits.every(x=>x.rootEventID===t.context.rootEventID) }, Q2:{}, Q3:{},
+        Q4: { realBody:body?.targetUID===r.sourceUID, shadow:body?.targetUID!==r.sourceUID }, Q5: { exposed:facts.some(x=>x.type==='exam.evidence.exposed-hit') },
         Q6: { partsRemaining:t.parts?.left, partsTotal:t.parts?.total, allParts:t.parts?.left===0 },
-        Q7: { effectApplied:false },
-        Q8: { coreUID:this.rows[observationIndex].targetUID, coreAlive:true, refunded:false },
+        Q7: { effectApplied:this.rows.some(x=>x.castUID===r.castUID && x.type==='exam.supply.delivered') },
+        Q8: { coreUID:core?.targetUID, coreAlive:core?.targetUID===r.sourceUID && core.unit==='pending-delivery', refunded:false },
       }[s.exam!.questionId]
       this.witnesses.push({context:t.context, observationIndex, evidenceIndices, contactTick, truth})
     } else if (!t.live || r.state === 'missed') {
@@ -116,10 +120,11 @@ export class ExamTrace {
   snapshot(s: ArenaState) {
     const metadata = { ...this.context, inputTapeHash:fingerprint(s.inputs) }
     const roots = new Set(this.windows.map(w=>w.context.rootEventID))
-    const observations = this.rows.map(row=>({...row,...metadata}))
+    const observations = this.rows.map(row=>({...row,inputTapeHash:metadata.inputTapeHash}))
+    const native = new Set(observations.filter(o=>o.origin==='native' && o.accepted).map(o=>o.rootEventID))
     // Only native exam roots with a successful ledger debit. Their derived
     // actions carry no energy, production settlement or permanent investment.
-    const consumptions = observations.filter(o=>o.type==='ticket' && o.accepted && roots.has(o.rootEventID))
+    const consumptions = observations.filter(o=>o.type==='ticket' && o.accepted && roots.has(o.rootEventID) && native.has(o.rootEventID))
       .map(o=>({attemptID:o.attemptID,rootEventID:o.rootEventID,origin:'native',energyRefund:0,
         mintedRoots:0,permanentMultiplierAdded:0,rewardAdded:0}))
     return { schema:'v15.exam-trace.v1', authority:'engine-observation', ...metadata, hz:120,

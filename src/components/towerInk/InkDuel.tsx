@@ -20,7 +20,8 @@ import { createPainter } from './paint'
 import { callout, readout, reflect } from './readout'
 import { BattleScore } from './score'
 import { ExamScore } from './examScore'
-import type { ExamTrace } from './examTrace'
+import { ExamTrace, traceEnabled } from './examTrace'
+import { defeatReading, encounterId, listenToBattle, type DefeatReading } from './battleReport'
 import { ExamRail, type ExamRailHandle } from './ExamRail'
 import { examFrame, respond, type ExamKey } from './examView'
 import './duel.css'
@@ -28,7 +29,7 @@ import './duel.css'
 export interface GrandChainHandlers {
   sessionId: number
   onStageWin: (battle: ArenaState) => InkSetup | null
-  onChainEnd: (reason: 'voluntary' | 'domain_clear' | 'defeat', battle: ArenaState) => void
+  onChainEnd: (reason: 'voluntary' | 'domain_clear' | 'defeat', battle: ArenaState, defeat?: DefeatReading) => void
   unlockedPoolStones?: number
   lockedPoolStones?: number
 }
@@ -36,7 +37,8 @@ export interface GrandChainHandlers {
 interface InkDuelProps {
   setup: InkSetup
   muted?: boolean
-  trace?: (battle: ArenaState) => ExamTrace | undefined
+  practiceID?: string
+  saveEpoch?: number
   onTrace?: (snapshot: ReturnType<ExamTrace['snapshot']>) => void
   onStart: () => boolean
   onFinish: (result: InkResult, mode: { auto: boolean; hold: boolean }) => void
@@ -139,7 +141,14 @@ export function InkDuel(props: InkDuelProps) {
     const cadence = new PaintCadence()
     const score = new BattleScore()
     const examScore = new ExamScore()
-    const trace = callbacks.current.trace?.(battle)
+    const practiceID = callbacks.current.practiceID
+    const observe = () => {
+      const epoch=callbacks.current.saveEpoch
+      if (epoch === undefined) return
+      return listenToBattle(battle, epoch, practiceID, !practiceID || traceEnabled())
+    }
+    let evidence = observe()
+    const trace = practiceID && evidence && traceEnabled() ? new ExamTrace(battle,evidence.context,evidence.rows) : undefined
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let hasBegun = false, finished = false, blurred = !document.hasFocus(), notify = false
     let frame: number | null = null
@@ -193,7 +202,7 @@ export function InkDuel(props: InkDuelProps) {
         callbacks.current.visualRank ?? 1,
         callbacks.current.shakeEnabled ?? true, exam,
       )
-      const sound = examScore.present(exam, !used || !!callbacks.current.muted || blocked())
+      const sound = exam && examScore.present(exam, !used || !!callbacks.current.muted || blocked())
       if (trace && exam && used) trace.paint(battle, exam, used, motion.matches, sound)
       trail(self.current!, ink.actors[0].hp)
       trail(enemy.current!, ink.crowd)
@@ -314,6 +323,7 @@ export function InkDuel(props: InkDuelProps) {
             const nextSetup = chain.onStageWin(battle)
             if (nextSetup) {
               advanceChainStage(battle, nextSetup)
+              evidence = observe()
               setLiveSetup(battle.setup)
               syncChainOverlay()
               show(readout(battle))
@@ -327,7 +337,10 @@ export function InkDuel(props: InkDuelProps) {
           }
           finished = true
           hands.release()
-          chain.onChainEnd('defeat', battle)
+          const reading = defeatReading(evidence?.rows ?? [], battle.setup.floor, battle.setup, battle.setup.eventSeed!,
+            {ticks:battle.tick-battle.stageStartTick,enemyHp:battle.enemies.reduce((n,e)=>n+e.hp,0),
+              reason:battle.status==='lose'?'slain':'timeout'}, evidence?.context)
+          chain.onChainEnd('defeat', battle, reading)
           return
         }
         finished = true
@@ -376,7 +389,9 @@ export function InkDuel(props: InkDuelProps) {
   const stageLabel = activeSetup.grandStage ? toGrandStageRef(activeSetup.floor).label : String(activeSetup.floor)
   const poolDisplay = Math.floor((props.grandChain?.lockedPoolStones ?? 0) + (props.grandChain?.unlockedPoolStones ?? 0))
 
-  return <div ref={host} className="ti-stage ink-enter" data-ink-duel="" data-mode="tower" data-paused={paused || props.suspended}
+  return <div ref={host} className="ti-stage ink-enter" data-ink-duel="" data-mode={props.practiceID ? 'practice' : 'tower'}
+    data-testid={props.practiceID && 'practice-stage'} data-encounter-mode={props.practiceID && 'practice'}
+    data-encounter-id={props.practiceID && encounterId(setup.floor)} data-speed={props.practiceID && '1'} data-paused={paused || props.suspended}
     data-stopped={stopped} data-blitz={props.blitz || undefined} data-floor={activeSetup.floor}
     data-grand-chain={props.grandChain ? 'true' : undefined}
     data-demon-tier={chainUi.demonTier}
@@ -390,7 +405,7 @@ export function InkDuel(props: InkDuelProps) {
           {!stopped && (hud.waves > 1 || hud.momentum > 0) &&
             <SwordBreath momentum={hud.momentum} streak={hud.streak} />}
         </Vitality>
-        <button ref={pauseButton} type="button" data-ink="pause" aria-label="暂停斗法" {...press(() => {
+        <button ref={pauseButton} type="button" data-ink="pause" data-testid={props.practiceID && 'practice-pause'} aria-label="暂停斗法" {...press(() => {
           pauseButton.current?.focus({ preventScroll: true })
           pause.current()
         })}>
@@ -451,13 +466,13 @@ export function InkDuel(props: InkDuelProps) {
     {props.children}
     {paused && !stopped && <InkDialog title="暂歇一息" eyebrow={setup.enemy.domain + ' · 第' + setup.floor + '层'}
       onClose={() => setPaused(false)}>
-      <div className="ti-rest">
+      <div className="ti-rest" data-testid={props.practiceID && 'exam-paused'}>
         <p>轻推摇杆便可亲控。白尖临身时化解，红弧合拢前极闪。</p>
         <p>战技随兵形而变，神通既能断法，也能荡清妖弹。留住神通，便只等你亲自施放。</p>
-        {setup.pills.length > 0 && <p>此战所用的{setup.pills.join('、')}，退走也不复还。</p>}
+        {!props.practiceID && setup.pills.length > 0 && <p>此战所用的{setup.pills.join('、')}，退走也不复还。</p>}
         <div>
-          <button type="button" data-ink="leave" className="ink-action" onClick={props.onLeave}>退回塔前</button>
-          <button type="button" data-ink="resume" className="ink-primary" onClick={() => setPaused(false)}>继续斗法</button>
+          <button type="button" data-ink="leave" className="ink-action" onClick={props.onLeave}>{props.practiceID ? '退出试演' : '退回塔前'}</button>
+          <button type="button" data-ink="resume" data-testid={props.practiceID && 'practice-resume'} className="ink-primary" onClick={() => setPaused(false)}>继续斗法</button>
         </div>
       </div>
     </InkDialog>}

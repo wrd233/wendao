@@ -40,10 +40,11 @@ function trialRoster(state: GameState, ids: readonly GuardianId[]) {
   return { ...state, starGuardians: { ...sg, activeSquad: [...ids], merchantGuestId: null } }
 }
 
-export function runPracticeEncounter(state: GameState, overrides: PracticeOverrides, floor: number,
+/** Same read-only entry snapshot for the live practice canvas and its tape replay. */
+export function practiceSetup(state: GameState, overrides: PracticeOverrides, floor: number,
   options: PracticeOptions = {}) {
   if (!isFloor(floor) || state.grandTowerScale !== 600) throw new RangeError('Invalid practice stage')
-  const { seed, tape = [] } = options
+  const { seed } = options
   if (seed !== undefined && (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff))
     throw new RangeError('Invalid practice seed')
   const live = state.towerInk
@@ -54,7 +55,13 @@ export function runPracticeEncounter(state: GameState, overrides: PracticeOverri
   if (!isTowerPlan(plan)) throw new RangeError('Invalid practice plan')
   const view = overrides.guardians === undefined ? state : trialRoster(state, overrides.guardians)
   // The prepared dose is previewed exactly as on entry. No consumption path is called.
-  const setup = makeHordeSetup(view, plan, floor, undefined, undefined, false, seed)
+  return makeHordeSetup(view, plan, floor, undefined, undefined, false, seed)
+}
+
+export function runPracticeEncounter(state: GameState, overrides: PracticeOverrides, floor: number,
+  options: PracticeOptions = {}) {
+  const setup = practiceSetup(state, overrides, floor, options)
+  const { tape = [] } = options
   const arena = createArena(setup)
   appendArenaTape(arena, tape)
   const inputTapeHash = fingerprint(arena.inputs)
@@ -75,7 +82,7 @@ export function runPracticeEncounter(state: GameState, overrides: PracticeOverri
   const { won, ticks, hp, enemyHp, reason, dodges, interrupts, casts } = inkResult(stepArena(arena, ARENA_LIMIT))
   return {
     encounterMode, attemptID, floor, seed: setup.eventSeed!, hz: ARENA_HZ,
-    form: plan.form, stance: plan.stance, guardians: setup.starSquad?.members.map(g => g.id) ?? [],
+    form: setup.form, stance: setup.stance, guardians: setup.starSquad?.members.map(g => g.id) ?? [],
     exam: arena.exam && {questionId:arena.exam.questionId, opportunities:arena.exam.opportunities,
       passed:arena.exam.passed, mastery:arena.exam.mastery},
     summary: { won, ticks, hp, enemyHp, reason, dodges, interrupts, casts }, observations,

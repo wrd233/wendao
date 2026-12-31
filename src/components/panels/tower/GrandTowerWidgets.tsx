@@ -1,3 +1,5 @@
+import { PracticeEntry } from './PracticeEntry';
+import type { DefeatReading } from '../../towerInk/battleReport';
 import './grandTowerUi.css';
 import { useEffect, useState } from 'react';
 import { Flame, Gift, ShieldAlert, Sparkles, Swords } from 'lucide-react';
@@ -306,7 +308,7 @@ export function GrandLootBoxModal({ onClose }: { onClose: () => void }) {
 }
 
 export interface GrandChainReportData {
-  defeat?: { floor: number; timeout: boolean };
+  defeat?: { floor: number; timeout: boolean; reading?: DefeatReading };
   reason: 'voluntary' | 'domain_clear' | 'defeat';
   startStage: number;
   lastCleared: number;
@@ -355,6 +357,7 @@ export function GrandChainReport({
           {data.reason === 'defeat' ? <ShieldAlert size={22} color="#e5534b" /> : <Swords size={22} color="#e5b95c" />}
         </div>
 
+        {data.defeat?.reading && <PracticeEntry floor={data.defeat.floor} plan={data.defeat.reading.plan} prior={data.defeat.reading}/>}
         <div className="gt-report-surge">
           <small>{surgePct > 0 ? "过关后的挂机收入" : "当前挂机收入"}</small>
           <strong>
@@ -384,7 +387,7 @@ export function GrandChainReport({
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
           {data.defeat && advice && onAdvice && <div className="gt-advice" data-bottleneck={advice.kind}>
-            <p>{advice.causeAction}</p>
+            {!data.defeat.reading && <p>{advice.causeAction}</p>}
             {useGameStore.getState().unlockedSystems.includes('gear') && <InvestmentReading floor={data.defeat.floor}/>}
             <button type="button" className="ink-primary" onClick={() => onAdvice(advice)}>
               {advice.system === 'combat' ? '回塔前查看' : advice.headline}

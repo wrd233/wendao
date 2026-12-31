@@ -1,0 +1,26 @@
+.exam-entry { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; font-size:14px; color:#fff9de }
+.exam-entry strong,.practice-room strong,.practice-room h2 { color:#f1ca83 }
+.exam-entry p { line-height:1.6; margin:5px 0 }
+.exam-entry small { color:#93ffdf }
+.exam-entry button,.practice-room>header button,.practice-page button,.practice-page select,.practice-page summary {
+  min-height:44px; border:1px solid #9aa884; border-radius:6px; padding:7px 10px;
+  background:#102d2d; color:#fff9de; cursor:pointer; line-height:1.35;
+}
+.practice-shade { position:fixed; inset:0; z-index:9999; background:#020a0ce8; display:grid; place-items:center; color:#fff9de }
+.practice-room {
+  width:min(100vw,900px); height:100dvh; background:#092023; display:flex; flex-direction:column;
+  padding:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom)); box-sizing:border-box;
+}
+.practice-room>header { display:flex; align-items:center; justify-content:space-between; padding:0 6px 6px; font-size:14px }
+.practice-page { display:grid; gap:12px; padding:18px; margin:auto; width:min(100%,520px); overflow:auto; font-size:15px; line-height:1.55 }
+.practice-page label { display:grid; grid-template-columns:6em 1fr; align-items:center }
+.practice-page select { width:100%; min-width:0 }
+.practice-page select:disabled { color:#c8c8be }
+.practice-forms,.practice-pair { display:flex; gap:6px; flex-wrap:wrap }
+.practice-forms button,.practice-pair button { flex:1; min-width:54px; padding-inline:4px }
+.practice-page button[aria-pressed=true] { border:2px solid #93ffdf; background:#184d45; color:#fff9de }
+.practice-page button.practice-start { color:#092023; background:#f1ca83; font-weight:bold }
+.practice-page summary { display:list-item }
+.practice-field { flex:1; min-height:0; position:relative }
+.practice-result { position:absolute; inset:0; height:fit-content; max-height:100%; background:#092023; border:1px solid #e5b95c }
+.practice-page :focus-visible,.exam-entry button:focus-visible { outline:3px solid #93ffdf }
