@@ -50,6 +50,10 @@ interface Director {
   nextAttack:number
 }
 const directors=new WeakMap<ArenaState,Director>()
+// Optional, read-only evidence for a recorded presentation. Ordinary
+// diagnosis and practice runs retain the compact Wave 2 event stream.
+const detailed = new WeakSet<ArenaState>()
+export function traceExamContacts(s: ArenaState) { detailed.add(s) }
 function report(s:ArenaState,t:Threat,type:string,before:number|null,after:number,unit:string,
   family='exam',native=false,uid:string|null=t.marker.targetUID,part:string|null=t.marker.partUID) {
   const r=t.marker
@@ -165,7 +169,10 @@ export function wantsExamStrike(s:ArenaState) {
 
 function witness(s:ArenaState,d:Director,t:Threat,before:number,after:number,unit:string,uid?:string) {
   if(t.marker.state==='answered') return
-  report(s,t,d.win.witness,before,after,unit,'exam',false,uid)
+  // The counterstrike targets the attacker. The original assault.locked row
+  // retains the victim, including a rear guardian or the player.
+  const actor = detailed.has(s) && t.assault ? enemyUid(t.source) : uid
+  report(s,t,d.win.witness,before,after,unit,'exam',false,actor)
   t.marker.state='answered'
   s.exam!.lastAnswerTick=s.tick
 }
@@ -198,6 +205,10 @@ export function examContacts(s:ArenaState,kind:BattlePart,hits:ExamContact[]) {
     if(cohort.length>=3&&sameWindow(s,t)) {
       const nearest=cohort.sort((a,b)=>distance(p,a)-distance(p,b)||a.id-b.id).slice(0,3)
       pay(s,d,t,nearest,()=>{
+        if (detailed.has(s)) for (const m of nearest) {
+          const h = live.find(x => x.e === m)!
+          report(s,t,'exam.evidence.live-hit',h.before,h.before-h.actual,'hp','exam',false,enemyUid(m))
+        }
         t.firstContact=s.tick
         witness(s,d,t,0,nearest.length,'contacts',enemyUid(nearest[0]))
       },live)
@@ -211,7 +222,13 @@ export function examContacts(s:ArenaState,kind:BattlePart,hits:ExamContact[]) {
       t.counted=true
       t.firstContact=s.tick
       if(sameWindow(s,t)&&distance(e,p)<=1.7&&dot(toward(e,p),r.normal)>=Math.cos(40*Math.PI/180))
-        pay(s,d,t,[e],()=>witness(s,d,t,hit.poise,0,'poise'),live)
+        pay(s,d,t,[e],()=>{
+          if (detailed.has(s)) {
+            report(s,t,'exam.evidence.shell',hit.poise,0,'poise')
+            report(s,t,'exam.evidence.exposed',0,1,'open')
+          }
+          witness(s,d,t,hit.poise,0,'poise')
+        },live)
     } else if(t.firstContact!==undefined&&s.tick>t.firstContact&&e.openUntil>s.tick) s.exam!.mastery=true
     return
   }
@@ -229,12 +246,16 @@ export function examContacts(s:ArenaState,kind:BattlePart,hits:ExamContact[]) {
       report(s,t,'exam.phase.exposed',hit.before,hit.before-hit.actual,'hp')
       s.exam!.mastery=d.seen.size===2 && d.cycle===2 && !d.wasted
     }
-    if(dist<=2.4)pay(s,d,t,[e],()=>witness(s,d,t,hit.before,hit.before-hit.actual,'hp'),live)
+    if(dist<=2.4)pay(s,d,t,[e],()=>{
+      if (detailed.has(s)) report(s,t,'exam.evidence.exposed-hit',hit.before,hit.before-hit.actual,'hp')
+      witness(s,d,t,hit.before,hit.before-hit.actual,'hp')
+    },live)
     return
   }
   if(!sameWindow(s,t)||!clearPath(s,p,e)) return
   if((q==='Q6'&&distance(p,e)<=4 || q==='Q7'&&distance(p,e)<=3.1) && !e.hp) {
     pay(s,d,t,[e],()=>{
+      if (detailed.has(s)) report(s,t,'exam.evidence.part-life',hit.before,0,'hp')
       witness(s,d,t,hit.before,0,'hp')
       t.cancelled=true
     },live)
@@ -248,6 +269,10 @@ export function examContacts(s:ArenaState,kind:BattlePart,hits:ExamContact[]) {
     t.cancelled=true
     s.tally.interrupts++
     tactics(s).casts.delete(e)
+    if (detailed.has(s)) {
+      report(s,t,'exam.evidence.cast-cancel',1,0,'cast','exam',false,enemyUid(e))
+      if (q==='Q4') report(s,t,'exam.evidence.real-body-hit',hit.before,hit.before-hit.actual,'hp','exam',false,enemyUid(e))
+    }
     if(q==='Q4')t.reverseAt=s.tick+24
     else witness(s,d,t,1,0,'cast')
   })
@@ -337,6 +362,8 @@ function returnBolt(s:ArenaState,d:Director,t:Threat) {
   if(t.returned) {
     if(t.returned.due===s.tick && core?.uid===r.partUID && core.enemy.hp>0 &&
       distance(t.returned.at,core.enemy)<=.45 && clearPath(s,r.to,core.enemy)) {
+      // One pending delivery is settled. Contact stuns the core, it does not damage HP.
+      if (detailed.has(s)) report(s,t,'exam.evidence.return-core-hit',1,0,'pending-delivery','exam',false,enemyUid(core.enemy))
       core.received++
       core.enemy.stunUntil=s.tick+36
       witness(s,d,t,core.received-1,core.received,'delivery')
@@ -359,6 +386,7 @@ function returnBolt(s:ArenaState,d:Director,t:Threat) {
     if(core?.enemy.hp && clearPath(s,m,core.enemy) && (s.tick>=s.player.ready.guard||s.player.guardUntil>s.tick))
       pay(s,d,t,[core.enemy],()=>{
         s.shots.splice(s.shots.indexOf(m),1)
+        if (detailed.has(s)) report(s,t,'exam.evidence.projectile-intercept',1,0,'projectile','exam',false,'shot/'+r.castUID)
         s.player.guardUntil=s.tick
         s.player.ready.guard=Math.max(s.player.ready.guard,s.tick+432)
         s.tally.guards++
@@ -527,6 +555,6 @@ export function readExamThreat(s: ArenaState) {
     leap: t.assault?.leap, source: point(t.source), requested: t.requested,
     parts: s.exam.questionId === 'Q6' ? { total: t.group.length, left: t.group.filter(m => m.hp > 0).length } : undefined,
     context: { attemptID: t.attemptID, waveID: String(t.wave), phaseID: t.phase, castUID: r.castUID,
-      rootEventID: t.root, windowId: r.windowId, targetUID: t.projectile ? 'shot/' + r.castUID : r.targetUID, partUID: r.partUID },
+      rootEventID: t.root, windowId: r.windowId, targetUID: t.projectile ? 'shot/' + r.castUID : t.assault ? r.sourceUID : r.targetUID, partUID: r.partUID },
   }
 }

@@ -19,6 +19,8 @@ import { InkMotion, type HealthWake } from './motion'
 import { createPainter } from './paint'
 import { callout, readout, reflect } from './readout'
 import { BattleScore } from './score'
+import { ExamScore } from './examScore'
+import type { ExamTrace } from './examTrace'
 import { ExamRail, type ExamRailHandle } from './ExamRail'
 import { examFrame, respond, type ExamKey } from './examView'
 import './duel.css'
@@ -33,6 +35,9 @@ export interface GrandChainHandlers {
 
 interface InkDuelProps {
   setup: InkSetup
+  muted?: boolean
+  trace?: (battle: ArenaState) => ExamTrace | undefined
+  onTrace?: (snapshot: ReturnType<ExamTrace['snapshot']>) => void
   onStart: () => boolean
   onFinish: (result: InkResult, mode: { auto: boolean; hold: boolean }) => void
   onLeave: () => void
@@ -112,7 +117,7 @@ export function InkDuel(props: InkDuelProps) {
   const withdrawRef = useRef<() => void>(() => {})
   const [paused, setPaused] = useState(false)
   const rail = useRef<ExamRailHandle>(null)
-  const answer = useRef<(key: ExamKey) => void>(() => {})
+  const answer = useRef<(key: ExamKey, device: string) => void>(() => {})
   const rest = useRef(false)
   const wake = useRef<() => void>(() => {})
   useLayoutEffect(() => { callbacks.current = props; rest.current = paused })
@@ -133,6 +138,8 @@ export function InkDuel(props: InkDuelProps) {
     const timer = new ArenaClock()
     const cadence = new PaintCadence()
     const score = new BattleScore()
+    const examScore = new ExamScore()
+    const trace = callbacks.current.trace?.(battle)
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let hasBegun = false, finished = false, blurred = !document.hasFocus(), notify = false
     let frame: number | null = null
@@ -177,7 +184,7 @@ export function InkDuel(props: InkDuelProps) {
       const exam = examFrame(battle, motion.matches || getPowerMode() !== 'rich')
       visible = exam && 'pin' in exam && exam.pin.ready ? exam.pin.context : undefined
       rail.current?.show(exam)
-      brush.draw(
+      const used = brush.draw(
         battle,
         motion.matches,
         ink,
@@ -186,6 +193,8 @@ export function InkDuel(props: InkDuelProps) {
         callbacks.current.visualRank ?? 1,
         callbacks.current.shakeEnabled ?? true, exam,
       )
+      const sound = examScore.present(exam, !used || !!callbacks.current.muted || blocked())
+      if (trace && exam && used) trace.paint(battle, exam, used, motion.matches, sound)
       trail(self.current!, ink.actors[0].hp)
       trail(enemy.current!, ink.crowd)
       reflect(stage, battle)
@@ -201,8 +210,10 @@ export function InkDuel(props: InkDuelProps) {
       }
       queueInput(battle, input)
     }
-    answer.current = key => respond(battle, key, blocked())
-    const hands = bindHands(field, thumb, { blocked, send, respond: () => { if (visible) answer.current(visible) }, pause: halt, getCamera: () => brush.getCamera() })
+    answer.current = (key, device) => {
+      if (respond(battle, key, blocked())) trace?.intent(key, battle.tick, device)
+    }
+    const hands = bindHands(field, thumb, { blocked, send, respond: () => { if (visible) answer.current(visible, 'KeyT') }, pause: halt, getCamera: () => brush.getCamera() })
     command.current = send
     pause.current = halt
 
@@ -210,6 +221,8 @@ export function InkDuel(props: InkDuelProps) {
       if (frame !== null) cancelAnimationFrame(frame)
       frame = null
       hands.release()
+      examScore.discard()
+      if (!finished) trace?.freeze(document.hidden ? 'hidden' : blurred ? 'blur' : 'pause', battle.tick)
       timer.freeze()
       cadence.reset()
     }
@@ -270,7 +283,9 @@ export function InkDuel(props: InkDuelProps) {
       for (let i = 0; i < sample.ticks && battle.status === 'running'; i++) {
         stepArena(battle)
         ink.observe(battle)
-        score.listen(battle)
+        if (!callbacks.current.muted) score.listen(battle)
+        if (battle.exam) examScore.listen(battle, !!callbacks.current.muted)
+        trace?.observe(battle)
       }
       notify ||= lines < battle.log.length || before !== battle.mode || held !== battle.hold
       const cue = callout(battle).message
@@ -290,6 +305,7 @@ export function InkDuel(props: InkDuelProps) {
         }
       }
       if (terminal) {
+        if (trace) callbacks.current.onTrace?.(trace.snapshot(battle))
         const chain = callbacks.current.grandChain
         if (chain) {
           if (battle.status === 'win') {
@@ -316,7 +332,7 @@ export function InkDuel(props: InkDuelProps) {
         }
         finished = true
         hands.release()
-        if (battle.status === 'win') {
+        if (!callbacks.current.muted && battle.status === 'win') {
           if (battle.setup.enemy.boss) inkSynth.playBreakthrough()
           else inkSynth.playChime(battle.setup.floor % 5)
         }
@@ -428,7 +444,7 @@ export function InkDuel(props: InkDuelProps) {
         </div>
       )}
       {!stopped && hud.beat.message && <div className="ti-cue" data-level={hud.beat.level}>{hud.beat.message}</div>}
-      {!stopped && <ExamRail ref={rail} activate={key => answer.current(key)} />}
+      {!stopped && <ExamRail ref={rail} activate={key => answer.current(key, 'button')} />}
       <DuelControls hud={hud} stick={stick} stopped={stopped || paused || props.suspended}
         send={input => command.current(input)} />
     </div>

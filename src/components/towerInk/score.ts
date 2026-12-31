@@ -64,11 +64,11 @@ export class BattleScore {
   listen(s: ArenaState) {
     const { flow, tick, effects } = s
     if (s.log.length > this.heard) {
-      soundAttack(s, this.heard)
+      if (s.exam?.lastAnswerTick !== tick) soundAttack(s, this.heard)
       this.heard = s.log.length
     }
     let leading = ''
-    if (tick >= this.next) {
+    if (tick >= this.next && s.exam?.lastAnswerTick !== tick) {
       for (let i = effects.length - 1; i >= 0; i--) {
         const fx = effects[i]
         if (fx.start !== tick || fx.windup || !weight[fx.kind]) continue
