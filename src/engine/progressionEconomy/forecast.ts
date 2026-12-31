@@ -6,7 +6,7 @@ import { seededRandom } from '../../utils/random'
 
 // Idle time is never added across parallel currencies. An attempt is valid only if the
 // actual offline receipt satisfies *all* gates. No boss, choice or box is auto-claimed.
-export function minutesToBreakthrough(s: GameState): number | null {
+export function minutesToBreakthrough(s: GameState, hint?: number): number | null {
   const goal = grandCultivationGoal(s)
   if (s.grandTowerScale !== 600) return null
   if (goal.ready) return 0
@@ -23,6 +23,10 @@ export function minutesToBreakthrough(s: GameState): number | null {
     const { nextState } = calculateOfflineProgress(s, minutes * 60, seededRandom(13), true)
     return grandCultivationGoal({ ...s, ...nextState }).ready
   }
+  // The other choices often wait on the same non-stone gate. Prove the
+  // boundary on this purchase's own two receipts before reusing the minute.
+  if (hint && Number.isInteger(hint) && hint > 0 && hint <= limit &&
+      reaches(hint) && (hint === 1 || !reaches(hint - 1))) return hint
   let lo = 0,
     hi = 1
   while (!reaches(hi)) {
