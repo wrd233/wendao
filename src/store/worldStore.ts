@@ -3,7 +3,6 @@ import {
   REINCARNATION_ARTIFACT_MAP,
   WORLD_BOSS_MAP,
   WORLD_BOSS_SWEEP_RATIO,
-  type DailyBeatId,
   type ReincarnationArtifactId,
   type StarterGuardianChoiceId,
   type WorldBossBattleOutcome,
@@ -53,7 +52,6 @@ import { availableDaoProofs, carriesUnusedProof, unlockCarriedProof } from '../e
 import { advanceDaoTier, daoTier, recordDaoActivity, verifyDaoClue, verifyWeaponClue, witnessedDaoClue, fallingStarClue, type DaoCombatMoment } from '../engine/daoLadderEngine';
 import { DAO_IDS, DAO_LADDER } from '../data/daoLadder';
 import type { GearSetId } from '../data/gearSets';
-import type { TowerEventReward } from '../data/towerEvents';
 import { syncAttachedDaoToPrimarySeat, toggleActiveSingularity } from '../engine/singularityEngine';
 import { marketTokenMultiplier, singularityActive } from '../data/singularities';
 import { canInscribe, finishKiln, manualKiln, stopWarm, takeOverWarmBatch, manualAlchemyProof, mutationTrialBatch, stabilizeFirstFire, successfulBrews } from '../engine/alchemyEngine';
@@ -131,7 +129,7 @@ import { rescueChallenger, rescueSite, settleRescue } from '../engine/rescueEngi
 import { type BattleMedicine, type SpiritFireId } from '../data/alchemyDepth';
 import { equipBattlePill, prepareBattleMedicine } from '../engine/battleMedicine';
 import {
-  chooseRelicReforge, deduceTechniqueMastery, dissolveIdleMinorRelics, dissolveIdleRelic, grantCombatTechniqueMastery,
+  chooseRelicReforge, deduceTechniqueMastery, dissolveIdleMinorRelics, dissolveIdleRelic,
   selectTechniqueBranch, setMainTechnique, setNatalWeapon, startRelicReforge, toggleLockAffix, upgradeNatalWeapon,
 } from '../engine/gearDepthEngine';
 import { collectTechniques } from '../engine/equipmentCollection';
@@ -175,7 +173,7 @@ import { setTreasureUp } from '../engine/gachaEngine';
 import { tendCave, type CaveCareAction, infusionCost, canPlantHerb, herbSeedPrice } from '../engine/farmEngine';
 import { planCaveTemplate, type CaveTemplateId } from '../engine/caveAdvisor';
 import { caveOccupants, cavePositionKey, expandCave, moveCaveFootprint, withPlacement } from '../engine/caveFootprint';
-import { caveBuildPayment, caveDemolitionRefund, caveUpgradeCost, createStarterCaveGrid, evaluateGameCave, recordCaveClue, recordCaveProof } from '../engine/caveGrid';
+import { caveBuildPayment, caveDemolitionRefund, caveUpgradeCost, createStarterCaveGrid, evaluateGameCave, recordCaveProof } from '../engine/caveGrid';
 import { creditDaoEssence, learnLaw, pocketEssence, toggleLaw } from '../engine/lawEngine';
 import { assignClone, forgeFragmentRelic, resolveJourney } from '../engine/cloneEngine';
 import type { CloneJob, DiscipleJob, DiscipleTier, EpochInheritance, JourneyDecision, SectRoot, SectSupply, SectTactic, SectTournament } from '../types/longLife';
@@ -577,7 +575,6 @@ export interface GameActions extends TowerActions {
   buyWorldBossShopItem: (itemId: string) => boolean;
   pickReincarnationArtifact: (id: ReincarnationArtifactId) => boolean;
   upgradeReincarnationArtifact: (id: ReincarnationArtifactId) => boolean;
-  markDailyBeat: (beatId: DailyBeatId, stagesPushed?: number) => void;
   createCultivationDuel: (kind: CultivationDuelKind, options?: DuelOptions) => DuelEngine | null;
   dismissRealmCelebration: () => void;
   guardTribulation: (guard: 'spirit' | 'relic') => void;
@@ -680,7 +677,6 @@ export interface GameActions extends TowerActions {
   toggleTowerAuto: () => void;
   retryTowerAuto: () => void;
   recordCombatProgress: (waveReached: number, loot: CombatLoot, manual?: boolean) => void;
-  takeTowerEventReward: (reward: TowerEventReward, outcome: string, event?: string) => void;
   recordTowerBossDefeat: (wave: number, manual?: boolean, doubleBreak?: boolean) => void;
   claimLegacyTowerTreasures: () => void;
   chooseTowerStart: (wave: number | null) => void;
@@ -1726,12 +1722,6 @@ const store = create<Session>((set, get) => {
     return ok;
   },
 
-  markDailyBeat: (beatId, stagesPushed = 0) => {
-    const state = get();
-    const patch = markDailyBeatPatch(state, beatId, Date.now(), stagesPushed);
-    if (Object.keys(patch).length > 0) persistPatch(patch);
-  },
-
   claimStarterStarGift: () => persistQuote(claimStarterStarGiftEngine(get())),
 
   performStarCall: (pool, count) => {
@@ -2761,30 +2751,6 @@ const store = create<Session>((set, get) => {
     set({ ...correction, ...applyCombatProgress(merged, waveReached, loot, manual, false),
       ...(old.length ? { lives: towerFinds(s, waveReached, old) } : {}) });
     s.saveNow();
-  },
-
-  takeTowerEventReward: (reward, outcome, event) => {
-    const state = get();
-    const paid = gateLoot(state, { herb: reward.herb?.[1], essence: reward.essence }, state.bestTowerWave);
-    const herb = paid.herb ? reward.herb : undefined;
-    const deduction = reward.deduction ?? 0;
-    const mastery = reward.mastery ? grantCombatTechniqueMastery(state, reward.mastery) : null;
-    let activity = { ...state, ...recordCaveClue(state) };
-    if (event === 'abandoned_furnace') activity = { ...activity, ...recordDaoActivity(activity, 'alchemy_sage', [{ source: 'combat' }]) };
-    if (event === 'star_stele') activity = { ...activity, ...fallingStarClue(activity, 'combat') };
-    if (event === 'sword_grave') activity = { ...activity, ...recordDaoActivity(activity, 'gear_soul', [{ source: 'combat' }]) };
-    persistPatch({
-      ...mastery, daoClues: activity.daoClues, daoPity: activity.daoPity, ownedStarCores: activity.ownedStarCores,
-      relicEssence: state.relicEssence + paid.essence,
-      spiritStones: state[K_spiritStones] + (reward.stones ?? 0) + paid.stones,
-      deductionPoints: state.deductionPoints + deduction,
-      deductionPointsEarned: state.deductionPointsEarned + deduction,
-      ...(herb ? {
-        herbs: { ...state.herbs, [herb[0]]: (state.herbs[herb[0]] ?? 0) + herb[1] },
-        discoveredCodex: [...new Set([...state.discoveredCodex, HERB_MAP[herb[0]].codexId])],
-      } : {}),
-      logs: worldLog('loot', paid.stones ? `奇遇折得灵石 +${paid.stones}。` : outcome, state),
-    });
   },
 
   recordTowerBossDefeat: (wave, manual = false, doubleBreak = false) => {
