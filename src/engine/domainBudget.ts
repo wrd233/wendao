@@ -1,6 +1,7 @@
 import { OLD_DOMAIN_BOSS_AWE_MULT, grandDomShape, grandStageHpBudget, grandStageThreatMult,
   toGrandStageRef, type GrandStageRef } from '../data/grandTowerContract'
 import { GRAND_DOMAINS, GRAND_MINOR_FORCE as subStage, grandDomainIndex } from '../data/grandTower'
+import { lookupFloor } from '../data/v15Combat'
 import { grandEcologyFor } from '../data/towerEcology'
 import type { GameState } from '../types/game'
 import type { DerivedStats } from '../types/modifiers'
@@ -84,7 +85,7 @@ function scaleSquad(squad: InkSetup['starSquad'], factor: number) {
 // participates. Changing a skill's actual timing automatically reprices its pulses.
 interface Response { dps: number; ehp: number; opening: number }
 const responses = new Map<string, Response>()
-function referenceResponse(setup: InkSetup, domain: number, slot = 50): Response {
+function referenceResponse(setup: InkSetup, domain: number, slot = 50, formation = false, returning=false): Response {
   const ref = toGrandStageRef((Math.min(13, domain) - 1) * 50 + slot)
   const attack = 10000
   const dummy: InkSetup = {
@@ -95,17 +96,20 @@ function referenceResponse(setup: InkSetup, domain: number, slot = 50): Response
     // pricing. Neither can change a hit on the reference, even for a box swap.
     artifacts: setup.artifacts?.old
       ? { ...setup.artifacts, swordRadius: 0, swordRain: false, oldDamage: 1, count: 0 } : setup.artifacts,
-    grandStage: ref, floor: ref.stage, oldBossAwe: false, auto: true,
+    grandStage: ref, floor: ref.stage, oldBossAwe: returning, auto: true,
     fingerprint: '', eventSeed: ref.role === 'formation' ? setup.eventSeed : 1024 ^ 0x513ab, chainStacks: 0, carryCharge: undefined, carryMomentum: undefined,
     demonIntrusion: null, heartDemonGauge: 0,
     player: { ...setup.player, attack },
     starSquad: scaleSquad(setup.starSquad, attack / setup.player.attack),
     enemy: { ...grandEnemy(ref), attack: 1, hp: 1e10 },
   }
-  const key = JSON.stringify(dummy)
+  const key = JSON.stringify([formation,dummy])
   const prior = responses.get(key)
   if (prior) return prior
   const a = createArena(dummy)
+  // Scheme I prices a fixed target. Only the encounter conversion below
+  // samples the actual many-body formation; it never earns another claim.
+  if (!formation) delete a.exam
   // 固定 V11 练度基准，避免蓝盾削减被反向补成红血，也不把免费护盾计入养成。
   const pricedShield = dummy.wideArena && dummy.starSquad ? dummy.player.hp * (.25 + (dummy.starSquad.aura.shieldBonus ?? 0)) : 0
   const ehp = (a.player.maxHp + a.player.shield + pricedShield) /
@@ -114,16 +118,19 @@ function referenceResponse(setup: InkSetup, domain: number, slot = 50): Response
   // 游击群按当关预算取样，覆盖全部增援。持盾阵型、头目、域王仍取完整 30 秒攻防周期。
   const seconds = ref.role === 'blitz' || ref.role === 'elite' || ref.role === 'anomaly'
     ? grandStageHpBudget(slot) : 30
-  stepArena(a, seconds * ARENA_HZ)
+  const forming=!!a.exam
+  if (forming) stepArena(a)
+  const cohort = forming ? a.enemies.filter(e => !e.intrusion && !e.treasure) : null
+  stepArena(a, seconds * ARENA_HZ-a.tick)
   // Count only the original roster. Adds, escapes and friendly fire cannot
   // inflate player output or charge the same attack against a second pool.
-  const dealt = a.log.reduce((sum, hit) => hit.target > 0 && hit.target <= originalCount && hit.kind !== '爆蛊反噬'
+  const dealt = cohort ? cohort.reduce((sum,e)=>sum+e.maxHp-e.hp,0) : a.log.reduce((sum, hit) => hit.target > 0 && hit.target <= originalCount && hit.kind !== '爆蛊反噬'
     ? sum + hit.actual : sum, 0)
   const dps = dealt / (seconds * attack)
   if (!(dps > 0)) return slot === 50 ? { dps: 1, ehp, opening: 1 } : referenceResponse(setup, domain)
   const opening = a.log.reduce((sum, hit) => hit.target === 1 && hit.tick <= returnWindow * ARENA_HZ
     ? sum + hit.actual : sum, 0) / (returnWindow * attack)
-  const result = { dps, ehp, opening }
+  const result = { dps, ehp, opening: returning ? opening / OLD_DOMAIN_BOSS_AWE_MULT : opening }
   if (responses.size >= 96) responses.delete(responses.keys().next().value!)
   responses.set(key, result)
   return result
@@ -148,7 +155,7 @@ function sampleSlot(ref: GrandStageRef) {
 // Both clears use this same compulsory reference. Only the target of an actual
 // rematch gets awe in exchange.ts. No live enemy health or player burst enters.
 const returnWindow = (2.9 + 4.3) / 2
-function kingPacing(ref: GrandStageRef, core: Response) {
+function kingPacing(ref: GrandStageRef, core: Response, exam: boolean) {
   if (ref.domain > 12) return 1
   const d = ref.domain - 1
   const entry = spine(ref.domain, 0, levels[d], Math.min(5, Math.max(1, d)), 1)
@@ -157,6 +164,7 @@ function kingPacing(ref: GrandStageRef, core: Response) {
   // Once coreLoadout starts pricing a golden core, leave room for the signed
   // cost of missing quality. Keep the same window for first clears and returns.
   const firstWindow = realms[d] >= 4 ? 22 : returnWindow * 2.55 * OLD_DOMAIN_BOSS_AWE_MULT
+  if (exam) return nominal / firstWindow
   // Summoning kings divert attacks to their adds after the opening volley.
   return nominal / firstWindow * Math.min(1, core.dps / core.opening)
 }
@@ -197,7 +205,7 @@ function channelPrices(s: GameState, stats: DerivedStats, setup: InkSetup, level
 type Baseline = (state: GameState, setup: InkSetup, level: number, stars: number) =>
   { s: GameState; setup: InkSetup; stats: DerivedStats }
 
-export function freezeDomainBudget(s: GameState, stats: DerivedStats, setup: InkSetup, baseline: Baseline) {
+export function freezeDomainBudget(s: GameState, stats: DerivedStats, setup: InkSetup, baseline: Baseline, worldBoss = false) {
   const ref = setup.grandStage!
   const domain = combatDomain(s)
   const { player } = setup
@@ -212,7 +220,10 @@ export function freezeDomainBudget(s: GameState, stats: DerivedStats, setup: Ink
   const reference = channelPrices(base.s, base.stats, base.setup, level, stars)
   const sample = sampleSlot(ref)
   const unit = sample === 50 ? response.dps : referenceResponse(setup, ref.domain, sample).dps
-  const pacing = sample === 50 ? kingPacing(ref, reference.response) : referenceResponse(base.setup, ref.domain, sample).dps / reference.response.dps
+  const oldBossAwe = ref.isDomainBoss && ref.domain < domain && ref.stage <= Math.min(s.bestTowerWave, s.towerPeakWave)
+  const exam = worldBoss ? undefined : lookupFloor(ref.stage)
+  const pacing = sample === 50 ? kingPacing(ref, reference.response, !!exam)
+    : referenceResponse(base.setup, ref.domain, sample).dps / reference.response.dps
   // Reprice only the personal opening echo at the credit ceiling. A donor lends
   // an edge, never a second echo. Other originals and quality stay fixed.
   let capped = setup
@@ -282,9 +293,23 @@ export function freezeDomainBudget(s: GameState, stats: DerivedStats, setup: Ink
     : budget.spread
   const targetDps = baseDps * release * (m?.oldDamage ?? 1)
   const targetEhp = baseEhp * budget.survival
-  const attack = targetDps * pacing / unit
+  // Formation coverage changes the unit conversion, never the claims.
+  // When returning, only the principal benefits from awe. Measure its
+  // share in the opening, factoring awe out before the real strike.
+  const group = exam && referenceResponse(setup, ref.domain, ref.slot, true, oldBossAwe)
+  let responseUnit = group?.dps ?? unit
+  if (exam && group) {
+    const share = exam.formation[0].hpShareBps / 10000
+    if (oldBossAwe && group.opening > 0) responseUnit = group.opening / share
+    // An escort retires when its principal falls. An inexhaustible mob
+    // pack must not charge more than the whole budget of that principal.
+    if (exam.role === 'guest') responseUnit = Math.min(group.dps, unit / share)
+    // Staggered assassins commit individually. Only one live caster can
+    // be reversed at a time, even if a persistent area tags the reserve.
+    if (exam.role === 'wall' && exam.questionId === 'Q4') responseUnit = Math.min(group.dps, response.dps)
+  }
+  const attack = targetDps * pacing / responseUnit
   const defenseScale = targetEhp / response.ehp
-  const oldBossAwe = ref.isDomainBoss && ref.domain < domain && ref.stage <= Math.min(s.bestTowerWave, s.towerPeakWave)
   return {
     ...setup, oldBossAwe, budget: { ...budget, baseDps, targetDps, targetEhp, pacing, channels, crit,
       claims },

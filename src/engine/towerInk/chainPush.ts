@@ -1,3 +1,4 @@
+import { announceExam } from './examStage'
 import type { GameState } from '../../types/game'
 import { hashFurnace } from '../natalCraft/growth/furnaceKey'
 import { createIdleChestBank } from '../idleChestEngine'
@@ -182,6 +183,7 @@ export function stepChainTransition(s: ArenaState) {
   }
   s.nextDecision = s.tick + 1
   s.chainTransition = undefined
+  announceExam(s)
 }
 
 // Round 2 entry points. The original ledger still owns eligibility, replay, cooldowns

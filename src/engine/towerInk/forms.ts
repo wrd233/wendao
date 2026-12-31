@@ -1,3 +1,6 @@
+import { examContacts, wantsExamStrike, type ExamContact } from './examDirector'
+import { startVolley, endVolley } from './chemistry'
+import { tactics } from './tactics'
 import * as builtins from '../../data/natalCraft/builtinRules'
 const { Math_sin, Math_PI, Math_ceil, Math_cos, Math_floor, Math_max, Math_min } = builtins
 import * as fields from '../../data/natalCraft/compactKeys'
@@ -27,6 +30,14 @@ export function nextMove(s: ArenaState) {
 
 function prepare(s: ArenaState, kind: BattlePart, at: number) {
   const p = s[K_player]
+  if (!s.raid && s.setup.grandStage && s.guardians?.length) {
+    const d=tactics(s), seam=d.seam
+    if(seam && s.tick<seam.until && seam.host.hp>0 && seam.host.openUntil>s.tick &&
+      (!p.aim||distance(p.aim,seam.pos)<=seam.snap)) {
+      p.aim=seam.pos
+      d.seam=undefined
+    }
+  }
   const enemy = primary(s)
   const origin = point(p)
   const target = p.aim ?? enemy
@@ -149,6 +160,7 @@ function mist(s: ArenaState, live: ArenaEnemy[], close: ArenaEnemy[], kind: '蛊
       contacts.push({ foe, weight, residual: true })
       left -= weight
       foe[K_venomUntil] = 0
+      if(!s.raid && s.setup.grandStage && s.guardians?.length) tactics(s).marks.delete(foe)
       cue(s, '残爆', foe[K_venomPoint], foe[K_venomPoint], .6)
     }
   }
@@ -191,7 +203,12 @@ function contacts(s: ArenaState, kind: BattlePart): Contact[] {
 const bladeReach = (s: ArenaState) => 3.2 + Math.max(0, (s.setup.formTraits?.melee.radius ?? 115) - 115) / 40
 
 export function playForm(s: ArenaState) {
-  const { kind, at, percent, [K_poise]: poise } = nextMove(s)
+  const { kind, at:scheduled, percent, [K_poise]: poise } = nextMove(s)
+  // An explicit response may commit the upcoming beat early. The absolute move
+  // index still advances once. There is no extra attack at its scheduled tick.
+  const responding=s.exam && wantsExamStrike(s) && scheduled>=s.tick && scheduled-s.tick<=72
+  const at=responding?s.tick:scheduled
+  if(responding) s.windup=undefined
   if ((s.setup.grandStage || s.chainRun || s.setup.chainStacks !== undefined) && s.mode === 'auto' && (kind === '劈' || kind === '扫') && s.tick >= at - 30) {
     const foe = nearest(s.player, active(s))[0]
     if (!foe || !inRange(s.player, foe, bladeReach(s))) {
@@ -205,23 +222,30 @@ export function playForm(s: ArenaState) {
   }
   if (!s.windup && s.tick >= at - 30) prepare(s, kind, at)
   if (s.tick !== at) return
+  const axis=kind==='回'&&s.sword?toward(s.sword.tip,s.sword.from):s.windup?.aim??s.player.facing
   const hits = contacts(s, kind)
+  const volley=!s.raid && s.setup.grandStage && s.guardians?.length ? startVolley(s,kind,hits.filter(h=>!h.residual).map(h=>h.foe),axis) : undefined
   if (!'去回劈扫'[K_includes](kind)) s[K_player].aim = undefined
   if (!hits[K_length]) record(s, kind, kind + ' · 落空', { [K_phase]: '空' })
   if (kind === '劈' && hits.length && evolved(s)) {
     s.mountainGuard = { until: s.tick + 120, spent: false }
     cue(s, '镇山', s.player, s.player, 1, 120)
   }
+  const examined:ExamContact[]=[]
   const pursuit: ArenaEnemy[] = []
   let relay: ArenaEnemy | undefined
   for (const { foe, weight, near, residual } of hits) {
-    const result = impact(s, foe, residual ? '残爆' : kind, kind === '爆' ? percent * (s[K_setup][K_formTraits]?.[K_venom].burstScale ?? 1) : percent, residual ? 0 : poise, {weight, at: residual ? foe[K_venomPoint] : undefined})
+    const before=foe.hp, prior=foe.poise
+    const result = impact(s, foe, residual ? '残爆' : kind, kind === '爆' ? percent * (s[K_setup][K_formTraits]?.[K_venom].burstScale ?? 1) : percent, residual ? 0 : poise, {weight, volley:volley?.donor===foe?volley:undefined, at: residual ? foe[K_venomPoint] : undefined})
+    if(s.exam && !residual && result?.actual) examined.push({e:foe,before,poise:prior,actual:result.actual})
     if (kind === '劈' && near && result?.broken && foe.hp > 0) pursuit.push(foe)
     if (s.relay && (kind === '霆' || kind === '余')) {
       s.relay = false
       if (foe.hp > 0) relay = foe
     }
   }
+  if(volley) endVolley(s)
+  if(examined.length) examContacts(s,kind,examined)
   for (const foe of pursuit) {
     cue(s, '追', s[K_player], foe, .5)
     impact(s, foe, '追', 42)

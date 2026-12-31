@@ -1,10 +1,12 @@
+import { divert, type Volley } from './chemistry'
+import { crossProjectile, defendPlayer } from './primitives'
 import { closeImpact, observeImpact } from './observation'
 import * as builtins from '../../data/natalCraft/builtinRules'
 const { Math_PI, Math_abs, Math_atan2, Math_cos, Math_floor, Math_max, Math_min, Math_round, Math_sin } = builtins
 import * as fields from '../../data/natalCraft/compactKeys'
 const { K_actual, K_attack, K_charge, K_charge12, K_config, K_damage, K_dashUntil, K_derived, K_description, K_effects, K_enemies, K_enemy, K_execution, K_filter, K_floor, K_formTraits, K_guard, K_guardUntil, K_hazards, K_includes, K_intentStacks, K_lastHit, K_lastMove, K_length, K_manual, K_maxHp, K_mechanisms, K_mireUntil, K_moments, K_nextCast, K_openUntil, K_origin, K_perfectSpent, K_phase, K_player, K_poise, K_poisonBurst, K_radius, K_reflux, K_retaliation, K_setup, K_shape, K_shield, K_slice, K_source, K_spawnTick, K_stance, K_stars, K_start, K_style, K_tally, K_target, K_thunder, K_venom, K_venomUntil, K_witnesses, V_guard, V_manual, V_poison, V_sword, V_thunder } = fields
 import { active, arenaHalfX, arenaHalfY, distance, extra, inLane, offset, toward, EPS, nearest, point, primary, touches } from './geometry'
-import { guardianDamageMitigation, onPlayerCritSync, onPlayerGraze, tryGuardianSavePlayer } from './guardians'
+import { damageGuardian, guardianDamageMitigation, onPlayerCritSync, onPlayerGraze, tryGuardianSavePlayer } from './guardians'
 import {
   daoAspectBreakVulnerability, daoAspectDamageMult, daoAspectExecuteThreshold, daoAspectIncomingMult,
   daoAspectSkillPoiseMult, healWithDaoOverflow, onDaoAspectDefendOrDodge, onDaoAspectHit, onDaoAspectPlayerDamaged,
@@ -52,6 +54,7 @@ function rhythm(s: ArenaState, lane: keyof ArenaState['fractions'], chance: numb
 }
 
 type Strike = {
+  volley?: Volley
   kind: string; percent: number; poise: number; weight?: number; q?: boolean
   absolute?: number; settled?: boolean; independent?: boolean; divine?: boolean; at?: Point; derived?: boolean
   trueDamage?: boolean; shardCritical?: boolean; infectionDepth?: number
@@ -112,7 +115,40 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   // 10e 返场妖王已有独立的 ×2.6 境界威压，不能再叠一层。乱入者照常按本域计算。
   const king = setup.barrier?.returningKing && e.role === '王' && !e.intrusion
   const suppression = king ? 1 : setup.barrier?.suppression.damageDealtMult ?? 1
-  const incoming = rounded(power * (inherited ? 1 : awe * (setup.barrier?.barrierDamageTakenMult ?? 1) * raidScale * suppression))
+  const personal = tally[K_manual] && s.mode === V_manual && e.role === '王'
+  const dao = personal && !hit[K_derived] ? setup.swordDao : undefined
+  const pressure = dao ? dao.poiseRate * (1 + dao.poiseShare) : 1
+  const intent = personal && !tally.breaks ? .18 * (setup[K_intentStacks] ?? 0) : 0
+  const poiseScale = e.role === '王' ? 1 + Math_min(.94, (setup.breakBonus ?? 0) + intent) : 1
+  const poise = open ? 0 : Math_min(e[K_poise], pressureLoss * (setup.artifacts?.poise ?? 1) * (tech?.poiseMult ?? 1) * poiseScale * pressure * daoAspectSkillPoiseMult(s, q))
+  e[K_poise] = Math_round((e[K_poise] - poise) * 1000) / 1000
+  const broken = !open && e[K_poise] === 0
+  if (broken) {
+    e[K_openUntil] = tick + 360
+    tally.breaks++
+    if (personal) s.manualBreaks |= tally.enraged ? 2 : 1
+    if (dao?.blood && !s.bloodHealed) {
+      p.hp = Math_min(p[K_maxHp], p.hp + p[K_maxHp] * .08)
+      s.bloodHealed = true
+    }
+    moments.add('break')
+  }
+  const factor = inherited ? 1 : awe * (setup.barrier?.barrierDamageTakenMult ?? 1) * raidScale * suppression
+  let incoming = rounded(power*factor)
+  if(hit.volley && incoming>(e.wardHp??0) && raw>0 && weight>0) {
+    const fraction=divert(s,hit.volley,raw*weight/100,broken,incoming-(e.wardHp??0)-e.hp,(m,amount)=>{
+      const amountIn=rounded(amount*(1-enemy.defense)*ecologyDamageMultiplier(s,m)*
+        (setup.barrier?.barrierDamageTakenMult??1)*suppression)
+      const wardPaid=Math.min(amountIn,m.wardHp??0)
+      if(wardPaid) m.wardHp!-=wardPaid
+      m.hp=remainder(m.hp,amountIn-wardPaid)
+      if(!m.hp) {
+        fallen(s,m,true)
+        s.hazards=s.hazards.filter(h=>h.source!==m.id)
+      }
+    })
+    incoming=rounded(power*factor*fraction)
+  }
   const absorbed = Math.min(e.wardHp ?? 0, incoming)
   if (absorbed) e.wardHp! -= absorbed
   const damage = !absorbed && execute && e.hp <= e[K_maxHp] * execute ? e.hp : incoming - absorbed
@@ -176,24 +212,6 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   }
   if (e.hp === 0 && gear?.killShield) p[K_shield] = Math_max(p[K_shield],
     Math_min(p[K_maxHp] * .32, p[K_shield] + p[K_maxHp] * .025))
-  const personal = tally[K_manual] && s.mode === V_manual && e.role === '王'
-  const dao = personal && !hit[K_derived] ? setup.swordDao : undefined
-  const pressure = dao ? dao.poiseRate * (1 + dao.poiseShare) : 1
-  const intent = personal && !tally.breaks ? .18 * (setup[K_intentStacks] ?? 0) : 0
-  const poiseScale = e.role === '王' ? 1 + Math_min(.94, (setup.breakBonus ?? 0) + intent) : 1
-  const poise = open ? 0 : Math_min(e[K_poise], pressureLoss * (setup.artifacts?.poise ?? 1) * (tech?.poiseMult ?? 1) * poiseScale * pressure * daoAspectSkillPoiseMult(s, q))
-  e[K_poise] = Math_round((e[K_poise] - poise) * 1000) / 1000
-  const broken = !open && e[K_poise] === 0
-  if (broken) {
-    e[K_openUntil] = tick + 360
-    tally.breaks++
-    if (personal) s.manualBreaks |= tally.enraged ? 2 : 1
-    if (dao?.blood && !s.bloodHealed) {
-      p.hp = Math_min(p[K_maxHp], p.hp + p[K_maxHp] * .08)
-      s.bloodHealed = true
-    }
-    moments.add('break')
-  }
   if (actual && e.affix === 'thorns' && !hit[K_derived] && e.hp > 0) {
     s.hazards.push({ source: e.id, start: tick, end: tick + 30, shape: 'circle',
       from: point(e), to: point(p), radius: .8, damage: enemy.attack * .08,
@@ -264,7 +282,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   return result
 }
 
-export function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number, kind:'hazard'|'shot'='hazard') {
+export function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number, kind:'hazard'|'shot'='hazard', cap?:number) {
   const p = s[K_player], { lawRules, [K_player]: player, gear, [K_formTraits]: formTraits } = s[K_setup]
   if (p.hp <= 0 || e.hp <= 0) return
   if (s.tick < (s.breakInvulnUntil ?? 0)) return
@@ -293,6 +311,7 @@ export function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: numbe
   if (e.affix === 'frenzy') power *= 1.25
   let damage = rounded(power * ward * (1 - intercept) * (guard ? .65 : 1) * starMit * daoAspectIncomingMult(s)
     * (s.setup.barrier?.suppression.damageTakenMult ?? 1))
+  if(cap) damage=Math.min(damage,cap*p.maxHp)
   // 陆畏因 30 级仙蛊：单次超 25% 血量重击削半转由石壁硬扛
   const lu30 = s.guardians?.find((g) => g.alive && g.id === 'lu_weiyin' && g.guLevel >= 30)
   if (lu30 && damage >= p[K_maxHp] * 0.25) {
@@ -326,7 +345,7 @@ export function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: numbe
     }
   }
   const absorbed = Math_min(p[K_shield], afterBlue)
-  const actual = Math_min(p.hp, remainder(afterBlue, absorbed))
+  let actual = Math_min(p.hp, remainder(afterBlue, absorbed))
   const totalAbsorbed = absorbed + blueAbs
   // The very same fallback predicates decide an actual fatal hit and a counterfactual one.
   const toll=lawRules?.lifeGuardCharge??0, canPay=toll&&!s.guardUsed&&p.charge>=toll
@@ -345,9 +364,12 @@ export function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: numbe
   }
   p[K_shield] = remainder(p[K_shield], absorbed)
   s.flow[K_shield] = remainder(s.flow[K_shield], absorbed)
+  // An assault has already arbitrated its frozen cast and cover.
+  let hitRoot:string|undefined
+  if(!cap && s.guardians?.length) actual=defendPlayer(s,e,actual,id=>{hitRoot=id})
   const hpBeforeHit = p.hp
   p.hp = remainder(p.hp, actual)
-  if (actual > 0) observeImpact(s, name, e.id, e.hp, hpBeforeHit, p.hp, true, false)
+  if (actual > 0 && !cap) observeImpact(s, name, e.id, e.hp, hpBeforeHit, p.hp, true, false, hitRoot)
   s[K_tally][K_lastMove] = name
   cue(s, '来', e, p, .6, 18)
   record(s, '来', name, { [K_source]: e.id, [K_damage]: damage, [K_actual]: actual, [K_phase]: totalAbsorbed ? '护' : intercept ? '截' : '中' })
@@ -404,6 +426,11 @@ export function receive(s: ArenaState, previous: Point) {
     const e = s[K_enemies].find(enemy => enemy.id === h[K_source])
     if (!e || e.hp <= 0 || p.hp <= 0) continue
     if (h.barrage) { volley(s, e, h); continue }
+    if (h.backline) {
+      const g=s.guardians?.find(m=>m.id===h.backline && m.alive)
+      if(g && touches(h,g,h.previousTarget??g,.32))damageGuardian(s,g,h.damage,e)
+      continue
+    }
     if (!touches(h, p, previous, p[K_radius])) {
       record(s, '避', h.name + ' · 已离落点', { [K_source]: e.id, [K_phase]: '空' }, h.to)
       continue
@@ -450,7 +477,11 @@ export function receive(s: ArenaState, previous: Point) {
   s.shots = s.shots[K_filter](shot => {
     const enemy = s[K_enemies].find(e => e.id === shot[K_source])
     if (!enemy?.hp || shot.until <= s.tick) return false
+    if ((shot.frozenUntil??0)>s.tick) return true
+    const from=!s.raid && s.setup.grandStage && s.guardians?.length ? point(shot) : undefined
     shot.x += shot.vx * bulletSlow; shot.y += shot.vy * bulletSlow
+    if(from && crossProjectile(s,shot,from,enemy)) return false
+    if((shot.frozenUntil??0)>s.tick) return true
     if (Math_abs(shot.x) > hx || Math_abs(shot.y) > hy) return false
     const d = distance(p, shot)
     if (s.raid?.starCore && d <= .72 && s.tick < p.dashUntil && !p.perfectSpent) {

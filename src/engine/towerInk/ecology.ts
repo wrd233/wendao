@@ -1,3 +1,4 @@
+import { moveExamBody } from './examDirector'
 import * as builtins from '../../data/natalCraft/builtinRules'
 const {
   Math_PI, Math_abs, Math_atan2, Math_cos, Math_floor, Math_max, Math_min, Math_round, Math_sin, Math_sqrt,
@@ -578,6 +579,7 @@ export function stepEcologyEnemies(s: ArenaState) {
 
   for (const e of live) {
     if (e.wave && e.wave > s.flow.wave) s.flow.wave = e.wave;
+    if (s.exam && moveExamBody(s,e)) continue
     if (e.openUntil && e.openUntil <= s.tick) {
       e.poise = e.maxPoise;
       e.openUntil = 0;
@@ -806,6 +808,7 @@ export function stepEcologyEnemies(s: ArenaState) {
           s.hazards.push({
             source: e.id, shape: 'line', start: s.tick, end: s.tick + 78,
             from: point(e), to: offset(e, toward(e, victim), 2.8), radius: 0.45,
+            backline: victim===backline ? backline?.id : undefined,
             white: true, damage: s.setup.enemy.attack * 0.24, sequence: ++e.sequence, name: '鬼影背刺',
           });
           break;
