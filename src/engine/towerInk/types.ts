@@ -14,7 +14,7 @@ export type ArenaInput =
   | { type: 'mode'; mode: ArenaMode }
   | { type: 'hold'; hold: boolean }
 export type RecordedInput = { tick: number; input: ArenaInput }
-export type Shot = Point & { vx: number; vy: number; until: number; source: number; damage: number }
+export type Shot = Point & { blockable?:boolean; frozenUntil?:number; vx: number; vy: number; until: number; source: number; damage: number }
 export type ArenaLoadout = {
   floor: number; form: ArenaForm; stance: '甲' | '乙'; attack: number; magicPower: number; frequency: number
 }
@@ -96,6 +96,8 @@ export type ArenaGuardian = Point & {
   specialUsed: boolean
   firstBurstUsed: boolean
   stacks: number
+  plantedUntil?:number
+  holdUntil?:number
   blockedShots: number
   invulnUntil: number
   lastHitTick: number
@@ -117,6 +119,7 @@ export type ArenaObstacle = Point & {
 }
 
 export type ArenaZone = Point & {
+  cells?: Point[]
   id: number
   kind: 'heal_tree' | 'tornado' | 'black_hole' | 'frost' | 'star_chess' | 'time_slow' | 'quake' | 'dao_array' | 'dao_rain' | 'dao_flame' | 'dao_star'
   radius: number

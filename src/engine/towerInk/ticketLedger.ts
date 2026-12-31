@@ -112,6 +112,7 @@ export class TicketLedger {
     return id
   }
 
+  kindOfFamily(family:string) { return this.rules.has(family) }
   kindOf(root: string) { return this.roots.get(root)?.kind }
 
   preflight(req: TicketRequest) { return this.check(req, false) }

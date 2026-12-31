@@ -56,13 +56,13 @@ export function primary(s: ArenaState, aim = s[K_player].aim) {
     && inLane(e, actor, target, e[K_radius])) ?? target
 }
 
-function segmentDistance(p: Point, a: Point, b: Point) {
+export function segmentDistance(p: Point, a: Point, b: Point) {
   const v = delta(a, b)
   const t = Math_min(1, Math_max(0, dot(delta(a, p), v) / (dot(v, v) || 1)))
   return distance(p, offset(a, v, t))
 }
 
-function sweptDistance(a: Point, b: Point, c: Point, d: Point) {
+export function sweptDistance(a: Point, b: Point, c: Point, d: Point) {
   const u = delta(a, b), v = delta(c, d), w = delta(a, c)
   const den = dot(clockwise(u), v)
   if (Math_abs(den) > EPS) {

@@ -1,3 +1,4 @@
+import { guardianHit } from './primitives'
 import * as builtins from '../../data/natalCraft/builtinRules'
 const {
   Math_PI, Math_abs, Math_cos, Math_max, Math_min, Math_sin, Math_sqrt,
@@ -598,8 +599,8 @@ export function triggerStarShift(s: ArenaState) {
 }
 
 /** 护道人受伤与星灯倒地判定 */
-export function damageGuardian(s: ArenaState, g: ArenaGuardian, rawAmount: number) {
-  if (!g.alive || s.tick < g.invulnUntil || rawAmount <= 0) return;
+export function damageGuardian(s: ArenaState, g: ArenaGuardian, rawAmount: number, source?:ArenaEnemy) {
+  if (!g.alive || (g.holdUntil??0)>s.tick || s.tick < g.invulnUntil || rawAmount <= 0) return;
   let dmg = rawAmount;
   if (g.id === 'long_gong') {
     const missingPct = Math_max(0, 1 - g.hp / g.maxHp);
@@ -616,6 +617,10 @@ export function damageGuardian(s: ArenaState, g: ArenaGuardian, rawAmount: numbe
     const foes = active(s);
     for (const e of foes) if (distance(g, e) <= 4.2) strikeFromGuardian(s, g, e, '破盾虚影', 2.4, 1.4, 0.3);
     pushBanner(s, '黑楼兰', '破盾反杀', g.color);
+  }
+  if(source && !s.raid && s.setup.grandStage && guardianHit(s,g,rem,source)) {
+    if(!g.alive) record(s,'星灯',g.name+' 化作星灯，走近可救援',{},g)
+    return
   }
   g.hp = Math_max(0, g.hp - rem);
   g.lastHitTick = s.tick;
@@ -861,14 +866,16 @@ export function stepGuardiansAndField(s: ArenaState) {
             }
           }
           for (const m of s.guardians ?? []) {
-            if (m.alive && distance(m, z) <= z.radius) {
+            if (m.alive && (m.holdUntil??0)<=s.tick && distance(m, z) <= z.radius) {
               m.hp = Math_min(m.maxHp, m.hp + m.maxHp * 0.04 * z.power);
             }
           }
         } else if ((z.kind === 'tornado' || z.kind === 'black_hole' || z.kind === 'star_chess') && owner) {
+          let remaining=z.cells?3:Infinity
           for (const e of foes) {
-            if (distance(z, e) <= z.radius) {
-              if (e.role !== '王') {
+            if (remaining>0 && (z.cells?z.cells.some(q=>distance(q,e)<=z.radius):distance(z,e)<=z.radius)) {
+              remaining--
+              if (e.role !== '王' && (s.raid || !s.setup.grandStage || z.kind==='black_hole')) {
                 const pull = toward(e, z);
                 const strength = z.kind === 'black_hole' ? 0.35 : 0.24;
                 const pos = boundedFor(s, offset(e, pull, strength));
@@ -967,6 +974,7 @@ export function stepGuardiansAndField(s: ArenaState) {
       continue;
     }
 
+    if((g.plantedUntil??0)>s.tick || (g.holdUntil??0)>s.tick) continue
     // 护道人自然回怒
     const haste = s.raid?.haste ?? 1
     g.energy = Math_min(100, g.energy + .085 * dongfangEnergyBoost * (s.setup.artifacts?.guardianCharge ?? 1));
@@ -1042,7 +1050,7 @@ export function stepGuardiansAndField(s: ArenaState) {
     }
 
     // 物理拦截敌方飞行弹幕（龙公气墙 / 气海老祖气环 / 陆畏因）
-    if (g.blocksProjectiles && s.shots.length) {
+    if ((s.raid || !s.setup.grandStage) && g.blocksProjectiles && s.shots.length) {
       const wallR = g.id === 'long_gong' && g.engraveLevel >= 30 ? 2.1 : 1.45;
       const kept: typeof s.shots = [];
       for (const shot of s.shots) {
@@ -1077,7 +1085,7 @@ export function stepGuardiansAndField(s: ArenaState) {
       for (const e of foes) {
         if (distance(g, e) <= e.radius + 0.55) {
           damageGuardian(s, g, s.setup.enemy.attack * (g.role === 'tank' ? 0.16 : 0.24)
-            * (s.setup.barrier?.suppression.damageTakenMult ?? 1));
+            * (s.setup.barrier?.suppression.damageTakenMult ?? 1),e);
           break;
         }
       }

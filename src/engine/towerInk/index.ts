@@ -1,3 +1,6 @@
+import { advanceTactics, endTactics, tactics } from './tactics'
+import { trackCasts } from './primitives'
+export { configureCombat, type CombatPlan } from './tactics'
 import { finishAttempt } from './observation'
 import * as builtins from '../../data/natalCraft/builtinRules'
 const { Math_abs, Math_max, Math_min, Math_round, Number_isFinite, Number_isSafeInteger, Object_hasOwn } = builtins
@@ -63,7 +66,9 @@ export function createArena(setup: InkSetup): ArenaState {
   const shielded = !tower || auraShield > 0 || setup.starSquad?.members.some(g => towerRole(g) === 'tank')
   const shield = wide && setup.ecologyV2 ? player.hp * ((shielded ? .25 : .10) + auraShield) : 0
   const blueMax = setup.grandStage ? shield : Math_round(shield)
-  const guardians = setup.starSquad?.members.length ? spawnArenaGuardians(setup.starSquad, startPlayer, tower) : undefined
+  const guardians = setup.starSquad?.members.length ? spawnArenaGuardians(tower && setup.grandStage ? {
+    ...setup.starSquad, members:setup.starSquad.members.map(m=>({...m,guLevel:0,apertureCount:0,engraveLevel:0})),
+  } : setup.starSquad, startPlayer, tower) : undefined
   const obstacles = wide && (setup.starSquad || setup.ecologyV2) ? buildArenaObstacles(floor, enemy.boss) : undefined
   const eco = setup.ecologyV2 ? deployEcologyEncounter(setup) : null
   if (eco) flow.waves = eco.waves
@@ -172,6 +177,7 @@ function advance(s: ArenaState) {
   while (s.inputs[s.cursor]?.tick === s.tick) {
     const { input } = s.inputs[s.cursor++]
     intent(s, input)
+    if (s.setup.grandStage && input.type==='order') tactics(s).orderTick=s.tick
     if (input.type === 'q') q = true
     if (input.type === 'art') art = true
     if (input.type === 'starShift') triggerStarShift(s)
@@ -193,11 +199,13 @@ function advance(s: ArenaState) {
     stepChainTransition(s)
     return
   }
+  if (!s.raid && s.setup.grandStage && s.guardians?.length) advanceTactics(s)
   think(s)
   const previous = movePlayer(s)
   if (s.raid) s.raid.advanceEnemies(s)
   else if (s[K_setup].ecologyV2) stepEcologyEnemies(s)
   else moveEnemies(s)
+  if(!s.raid && s.setup.grandStage && s.guardians?.length) trackCasts(s)
   if (q || s.mode === 'auto') prepareQ(s, q)
   playForm(s)
   executeQ(s)
@@ -233,7 +241,7 @@ function advance(s: ArenaState) {
 export function stepArena(s: ArenaState, ticks = 1) {
   if (!Number_isSafeInteger(ticks) || ticks < 0 || ticks > ARENA_LIMIT) throw new RangeError('时辰有误')
   for (let i = 0; i < ticks && s[K_status] === 'running'; i++) advance(s)
-  if (s.status !== 'running') finishAttempt(s)
+  if (s.status !== 'running') { finishAttempt(s); endTactics(s) }
   return s
 }
 

@@ -1,4 +1,5 @@
-import type { TicketLedger } from './ticketLedger'
+import { combatRules } from './combatArbiter'
+import { TicketLedger } from './ticketLedger'
 import type { ArenaState } from './types'
 
 export type EncounterMode = 'tower' | 'daily_raid' | 'true_kill' | 'practice'
@@ -48,6 +49,7 @@ export function observationWriter(context: ObservationContext, sink: Observation
 }
 
 interface Attempt {
+  group?: string
   ledger: TicketLedger
   parent: string | null
   last: string | null
@@ -61,7 +63,14 @@ export const arenaPhase = (s: ArenaState) => [s.setup.floor, s.stageStartTick, s
 export function attachAttempt(s: ArenaState, ledger: TicketLedger) {
   if (attempts.has(s) || s.status !== 'running' || !ledger.enterPhase(arenaPhase(s), s.tick))
     throw new Error('Invalid arena attempt')
+  if (s.setup.grandStage && !ledger.kindOfFamily('synergy'))
+    ledger = new TicketLedger(ledger.attemptID,arenaPhase(s),combatRules,ledger.observe)
   attempts.set(s, { ledger, parent: null, last: null, serial: 0 })
+}
+
+export function combatAttempt(s:ArenaState) {
+  if (!attempts.has(s)) attachAttempt(s,new TicketLedger('tower/'+s.setup.floor+'/'+s.stageStartTick,arenaPhase(s),combatRules))
+  return attempts.get(s)!
 }
 
 /** Called only for settled hits. An independent secondary without a known native
@@ -76,7 +85,9 @@ export function observeImpact(s: ArenaState, type: string, enemyID: number, sour
   const phaseID = arenaPhase(s)
   const family = incoming ? 'hit' : 'attack'
   let id = attempt.parent
-  if (!derived) {
+  if (!derived && attempt.group) {
+    id = attempt.parent = attempt.group
+  } else if (!derived) {
     ledger.enterPhase(phaseID, s.tick)
     id = ledger.issueRootEvent('native', sourceUID, s.tick, {
       eventUID: 'impact/' + ++attempt.serial, kind: family, sourceHp, phaseID,
