@@ -1,0 +1,125 @@
+{
+  "schema": "v15.fixture.recipe.v1",
+  "baseSourceSHA": "51d7993656ea3dc5174e6cc88e0febb79cbb471f",
+  "targetSaveSchema": 22,
+  "notSerializedSave": true,
+  "seed": 13,
+  "clockMs": 1767571200000,
+  "timezone": "UTC",
+  "phase": "Wave2+3 construction specification, not generated/passing save",
+  "isolation": {
+    "newContext": true,
+    "liveUserData": false,
+    "saveKey": "wendao_changsheng_save_v1",
+    "beforeInjection": "Require current SCHEMA_VERSION===22, serializeSave constructed state, parseSave succeeds on the identical bytes+clock; fixtureId/savePath/generatedSHA and sourceSHA in separate external manifest. On any failure stop; do not change schemaVersion by hand."
+  },
+  "fixtureId": "f64-wake",
+  "purpose": "First 8h return, actual unlock and one thing read-only",
+  "checkpoint": {
+    "realmIndex": 2,
+    "bestTowerWave": 64,
+    "towerPeakWave": 64
+  },
+  "setup": [
+    {
+      "id": "fresh",
+      "kind": "engine",
+      "source": "src/engine/saveEngine.ts:354-360",
+      "call": "createGrandInitialState",
+      "args": [
+        "$clockMs"
+      ],
+      "expect": "Factory emitted current integrated SCHEMA_VERSION===22, without manual version patch; else stop NOT_READY."
+    },
+    {
+      "id": "bounded-state",
+      "kind": "fixture",
+      "source": "src/engine/combatBudget/quote.test.ts:13-21",
+      "call": "fixtureOnlyPatch",
+      "args": [
+        {
+          "realmIndex": 2,
+          "domainSegment": 0,
+          "bestTowerWave": 64,
+          "towerPeakWave": 64,
+          "minorSubStage": 0,
+          "realmSubStage": 0,
+          "unlockedSystems": {
+            "derive": "REALMS[2].unlocksSystems",
+            "source": "src/data/realms.ts:50-57"
+          }
+        }
+      ],
+      "expect": "Synthetic checkpoint only. Must satisfy actual validators; no live save injection."
+    },
+    {
+      "id": "eligibility",
+      "kind": "engine",
+      "source": "src/data/grandTower.ts:290-293",
+      "call": "grandIdleEssencePerMin",
+      "args": [
+        "$state",
+        64
+      ],
+      "expect": 0
+    },
+    {
+      "id": "roundtrip",
+      "kind": "engine",
+      "source": "src/engine/saveEngine.ts:365-381",
+      "call": "parseSave(serializeSave(s,now),now)",
+      "args": [
+        "$state",
+        "$clockMs"
+      ],
+      "expect": "nonnull; reserialized semantic fields equal; compare same now. Non-22 schema edits/reloads must refuse."
+    }
+  ],
+  "actions": [
+    {
+      "id": "offline",
+      "kind": "engine",
+      "source": "src/engine/saveEngine.ts:377-381",
+      "call": "resumeCultivation",
+      "args": [
+        "$state",
+        "$clockMs+28800000",
+        "state.pendingOfflineSummary",
+        true
+      ],
+      "expect": "summary from 28800s, actual offline inventory. Use clock controlled, pause tower for fixed floor"
+    },
+    {
+      "id": "one-thing",
+      "kind": "browser",
+      "source": "src/components/modals/OfflineBriefingModal.tsx:115-146",
+      "call": "open, read, dismiss return",
+      "args": [],
+      "expect": "only read/route; no spend or additional offline payout"
+    }
+  ],
+  "reject": [
+    {
+      "case": "未有亲证，不授权熟务",
+      "expect": "丹炉/洞府不扣料、不建阵；如功能未开，不伪造入口"
+    },
+    {
+      "case": "刷新同一返回记录",
+      "expect": "no duplicate income, no duplicate lesson"
+    }
+  ],
+  "variants": [
+    {
+      "id": "awake-in-place",
+      "elapsedSec": 0
+    },
+    {
+      "id": "8h-night",
+      "elapsedSec": 28800
+    },
+    {
+      "id": "derived-unaffordable",
+      "note": "same snapshot set spiritStones to 0 in isolated copy, no real player balance changes"
+    }
+  ]
+}

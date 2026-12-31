@@ -1,0 +1,865 @@
+{
+  "base": "51d7993656ea3dc5174e6cc88e0febb79cbb471f",
+  "prior": "04c7a56beb6f0e8cfea7e48aea3068880c47e328:docs/design/14g6/w2-b/beats.json#teaching",
+  "semantics": "F 为本世已过最高关，R 为境界索引；registry 保留来源，不是改表指令。呈现条件只是教学资格，绝不改变独立准入、档内实名旧绩或跨境承载。",
+  "permissionReader": "src/engine/disclosureEngine.ts:95-150",
+  "capsEvidence": "src/engine/realmCapEngine.ts:21-30",
+  "policy": {
+    "activeGapMs": 900000,
+    "rollingWindowMs": 3600000,
+    "rollingCap": 3,
+    "maxVisible": 1,
+    "scope": "同一玩家 V22 连续进度，重开或换世不靠清空账本解除限频；后台停表，不以离线积时补弹。自然窗口 (now−60min, now]；同时守最近 60 活跃分钟≤3 与相邻 15 活跃分钟。",
+    "unknown": "不足以核实一律不主动邀约；仍可从原入口进入。",
+    "skip": "略过永久退订该项主动弹窗；门内手动查阅不受限。"
+  },
+  "counts": {
+    "主动邀约": 6,
+    "门内按需": 23,
+    "自选游历": 10,
+    "静默记下": 4
+  },
+  "nodes": [
+    {
+      "nodeId": "core_tower_cultivation",
+      "name": "演武登塔与坐禅冲穴",
+      "mode": "主动邀约",
+      "source": "src/data/fiveDomainsContract.ts:438-451",
+      "permission": "F≥0",
+      "registry": {
+        "domain": "tower",
+        "system": "combat",
+        "unlockKind": "stage",
+        "unlockStage": 0,
+        "unlockRealmIndex": 0,
+        "teachingTier": "T1"
+      },
+      "inviteFloor": 0,
+      "showWhen": "新档，当前能进入演武；只教一次，跳过不重追。",
+      "refuseWhen": "非新档、已经吐纳并掌握、正在打斗或已略过，都不占名额",
+      "beat": "B01"
+    },
+    {
+      "nodeId": "tower_auto_push",
+      "name": "聚宝盆与自动连推",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:453-466",
+      "permission": "F≥5",
+      "registry": {
+        "domain": "tower",
+        "system": "combat",
+        "unlockKind": "stage",
+        "unlockStage": 5,
+        "unlockRealmIndex": 0,
+        "teachingTier": "T2"
+      },
+      "inviteFloor": null,
+      "showWhen": "打过首个真实停门，玩家自己回到演武再看。",
+      "refuseWhen": "未真正通过首停门，或未回演武主场，不在别处预告",
+      "beat": "B01"
+    },
+    {
+      "nodeId": "gear_enhance_main",
+      "name": "藏剑阁 · 锋芒强化",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:468-481",
+      "permission": "F≥10 或 R≥1",
+      "registry": {
+        "domain": "armory",
+        "system": "gear",
+        "unlockKind": "stage_or_realm",
+        "unlockStage": 10,
+        "unlockRealmIndex": 1,
+        "teachingTier": "T1",
+        "gearSubTab": "enhance"
+      },
+      "inviteFloor": null,
+      "showWhen": "待首件合规主兵与可承受实价，打开藏剑阁才教。",
+      "refuseWhen": "没有本世合规出阵主兵、可承受报价，或本人未打开藏剑阁，不教",
+      "beat": "B02"
+    },
+    {
+      "nodeId": "star_call_altar",
+      "name": "请星台 · 首位护道人",
+      "mode": "主动邀约",
+      "source": "src/data/fiveDomainsContract.ts:483-495",
+      "permission": "F≥10 或 R≥1",
+      "registry": {
+        "domain": "armory",
+        "system": "talents",
+        "unlockKind": "stage_or_realm",
+        "unlockStage": 10,
+        "unlockRealmIndex": 1,
+        "teachingTier": "T1"
+      },
+      "inviteFloor": 10,
+      "showWhen": "节点已开且首礼确实可领；已支付课程先闭环，历史领取不补发。",
+      "refuseWhen": "本世未到 F10、首礼领过、支付中的旧课程尚未闭环，不弹；R1 提前开台仍可手动领",
+      "beat": "B02"
+    },
+    {
+      "nodeId": "gear_form_compare",
+      "name": "藏剑阁 · 机制兵形对比与共鸣试剑",
+      "mode": "主动邀约",
+      "source": "src/data/fiveDomainsContract.ts:497-510",
+      "permission": "F≥13",
+      "registry": {
+        "domain": "armory",
+        "system": "gear",
+        "unlockKind": "stage",
+        "unlockStage": 13,
+        "unlockRealmIndex": 1,
+        "teachingTier": "T1",
+        "gearSubTab": "form"
+      },
+      "inviteFloor": 15,
+      "showWhen": "13关原权限不变；15关后真实待选兵或两件可比实物，主动已试过不再邀。",
+      "refuseWhen": "未达 F15、没有有效待选武器也无两件可比实物、已自行试过，均不弹",
+      "beat": "B03"
+    },
+    {
+      "nodeId": "heart_demon_ignite",
+      "name": "外部心魔 · 引煞燃魔",
+      "mode": "自选游历",
+      "source": "src/data/fiveDomainsContract.ts:512-524",
+      "permission": "F≥25",
+      "registry": {
+        "domain": "tower",
+        "system": "combat",
+        "unlockKind": "stage",
+        "unlockStage": 25,
+        "unlockRealmIndex": 1,
+        "teachingTier": "T2"
+      },
+      "inviteFloor": null,
+      "showWhen": "自行开引煞，先讲会暴露的风险。",
+      "refuseWhen": "不点引煞不提示；风险与当前可动用余额查不清，不提供点火",
+      "beat": "B03"
+    },
+    {
+      "nodeId": "coffer_jade",
+      "name": "聚宝盆 · 灵玉鼎",
+      "mode": "静默记下",
+      "source": "src/data/fiveDomainsContract.ts:526-538",
+      "permission": "F≥28",
+      "registry": {
+        "domain": "tower",
+        "system": "combat",
+        "unlockKind": "stage",
+        "unlockStage": 28,
+        "unlockRealmIndex": 1,
+        "teachingTier": "T0"
+      },
+      "inviteFloor": null,
+      "showWhen": "宝盆演进记在本次结算，不抢屏。",
+      "refuseWhen": "本次未实际进化或已经记过同次结果，不生成第二条",
+      "beat": "B02"
+    },
+    {
+      "nodeId": "meridian_small_cycle",
+      "name": "经脉小周天与导流",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:540-553",
+      "permission": "F≥28 或 R≥1",
+      "registry": {
+        "domain": "cultivation",
+        "system": "meridian",
+        "unlockKind": "stage_or_realm",
+        "unlockStage": 28,
+        "unlockRealmIndex": 1,
+        "teachingTier": "T2"
+      },
+      "inviteFloor": null,
+      "showWhen": "能开下一穴或本次破境只缺小周天时再露。",
+      "refuseWhen": "没有下一处真实可开的穴亦非唯一破境条件，不提示",
+      "beat": "B04"
+    },
+    {
+      "nodeId": "cave_formation",
+      "name": "五方洞府",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:555-569",
+      "permission": "R≥2",
+      "registry": {
+        "domain": "mountain",
+        "system": "cave",
+        "unlockKind": "realm",
+        "unlockStage": 50,
+        "unlockRealmIndex": 2,
+        "teachingTier": "T1",
+        "mountainBuildingId": "cave"
+      },
+      "inviteFloor": null,
+      "showWhen": "筑基且真有可动格；进洞府再摆一处相生。",
+      "refuseWhen": "未筑基或无可动格、未主动入洞府，不提示",
+      "beat": "B03"
+    },
+    {
+      "nodeId": "gear_form_tier2",
+      "name": "武器二阶兵形进化",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:573-586",
+      "permission": "F≥63",
+      "registry": {
+        "domain": "armory",
+        "system": "gear",
+        "unlockKind": "stage",
+        "unlockStage": 63,
+        "unlockRealmIndex": 2,
+        "teachingTier": "T2",
+        "gearSubTab": "form"
+      },
+      "inviteFloor": null,
+      "showWhen": "当真实二阶形可择，出现在器上而不是首页。",
+      "refuseWhen": "缺演进资格或没有实际可择兵形，不弹提示",
+      "beat": "B03"
+    },
+    {
+      "nodeId": "sword_deck_practice",
+      "name": "问剑牌局（剑道演练）",
+      "mode": "自选游历",
+      "source": "src/data/fiveDomainsContract.ts:588-600",
+      "permission": "F≥60",
+      "registry": {
+        "domain": "world",
+        "system": "combat",
+        "unlockKind": "stage",
+        "unlockStage": 60,
+        "unlockRealmIndex": 2,
+        "teachingTier": "T2"
+      },
+      "inviteFloor": null,
+      "showWhen": "第60关权限不变；在问剑处自选，不计必做。",
+      "refuseWhen": "不进入问剑便不排日课；未实开不显示可开局",
+      "beat": "B07"
+    },
+    {
+      "nodeId": "gear_forge_star",
+      "name": "铸剑台 · 炼魄升星",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:602-617",
+      "permission": "F≥65",
+      "registry": {
+        "domain": "mountain",
+        "system": "gear",
+        "unlockKind": "stage",
+        "unlockStage": 65,
+        "unlockRealmIndex": 2,
+        "teachingTier": "T1",
+        "gearSubTab": "forge",
+        "mountainBuildingId": "forge_terrace",
+        "crossRealmCapBypass": "weapon_star_2"
+      },
+      "inviteFloor": null,
+      "showWhen": "合法主兵，已得教程首料或够下一笔实耗。",
+      "refuseWhen": "没有可炼主兵或现有材料和灵石不够，不呈现为可提交",
+      "beat": "B03"
+    },
+    {
+      "nodeId": "coffer_golden",
+      "name": "聚宝盆 · 紫金聚宝盆",
+      "mode": "静默记下",
+      "source": "src/data/fiveDomainsContract.ts:619-631",
+      "permission": "F≥78",
+      "registry": {
+        "domain": "tower",
+        "system": "combat",
+        "unlockKind": "stage",
+        "unlockStage": 78,
+        "unlockRealmIndex": 2,
+        "teachingTier": "T0"
+      },
+      "inviteFloor": null,
+      "showWhen": "将升级与进账合写一行。",
+      "refuseWhen": "本次未得紫金盆或已记过，只保留原结算",
+      "beat": "B05"
+    },
+    {
+      "nodeId": "meridian_regular_and_advisor",
+      "name": "洞府阵谱与十二正经",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:633-645",
+      "permission": "F≥78",
+      "registry": {
+        "domain": "cultivation",
+        "system": "meridian",
+        "unlockKind": "stage",
+        "unlockStage": 78,
+        "unlockRealmIndex": 2,
+        "teachingTier": "T3"
+      },
+      "inviteFloor": null,
+      "showWhen": "脉道权限与所指动作的前件齐备。",
+      "refuseWhen": "未准入独立脉层或相应动作前件未齐，不把目录当实权",
+      "beat": "B04"
+    },
+    {
+      "nodeId": "world_boss_1",
+      "name": "镇世碑 · 世界 BOSS 与每日四拍",
+      "mode": "主动邀约",
+      "source": "src/data/fiveDomainsContract.ts:647-660",
+      "permission": "F≥100",
+      "registry": {
+        "domain": "world",
+        "system": "world_boss",
+        "unlockKind": "stage",
+        "unlockStage": 100,
+        "unlockRealmIndex": 3,
+        "teachingTier": "T1",
+        "crossRealmCapBypass": "guardian_slot_2"
+      },
+      "inviteFloor": 100,
+      "showWhen": "真实讨伐已开且有令；不把真杀教学排在第一份讨伐前。",
+      "refuseWhen": "未到 F100/无有效令/首领公开讨伐未开/已亲征，不弹；真杀未开不拦讨伐",
+      "beat": "B05"
+    },
+    {
+      "nodeId": "market_bazaar",
+      "name": "万宝仙坊 · 常市",
+      "mode": "自选游历",
+      "source": "src/data/fiveDomainsContract.ts:662-676",
+      "permission": "F≥100",
+      "registry": {
+        "domain": "mountain",
+        "system": "market",
+        "unlockKind": "stage",
+        "unlockStage": 100,
+        "unlockRealmIndex": 3,
+        "teachingTier": "T2",
+        "mountainBuildingId": "market",
+        "crossRealmCapBypass": "weapon_star_3"
+      },
+      "inviteFloor": null,
+      "showWhen": "市坊一直可直达，缺目标材料才推荐看货。",
+      "refuseWhen": "没选去交易、不缺所指材料或本期没货，不推荐",
+      "beat": "B05"
+    },
+    {
+      "nodeId": "codex_archive",
+      "name": "万象仙录 · 博古图鉴",
+      "mode": "静默记下",
+      "source": "src/data/fiveDomainsContract.ts:678-691",
+      "permission": "F≥100",
+      "registry": {
+        "domain": "mountain",
+        "system": "codex",
+        "unlockKind": "stage",
+        "unlockStage": 100,
+        "unlockRealmIndex": 3,
+        "teachingTier": "T0",
+        "mountainBuildingId": "codex"
+      },
+      "inviteFloor": null,
+      "showWhen": "已有新实物才收入图鉴，不催领取。",
+      "refuseWhen": "没有新增实物、不重复记录同次识得，不发收取提示",
+      "beat": "B05"
+    },
+    {
+      "nodeId": "market_black_and_target",
+      "name": "黑市锁货与寻仙定轨",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:693-705",
+      "permission": "F≥113",
+      "registry": {
+        "domain": "mountain",
+        "system": "market",
+        "unlockKind": "stage",
+        "unlockStage": 113,
+        "unlockRealmIndex": 3,
+        "teachingTier": "T3"
+      },
+      "inviteFloor": null,
+      "showWhen": "点中目标才教锁定/定轨，避免重复付费。",
+      "refuseWhen": "未选具体目标、锁货已存在或缺独立定轨资格，拒绝相应子动作",
+      "beat": "B07"
+    },
+    {
+      "nodeId": "market_night_poker",
+      "name": "夜渡鬼市 · 掌眼乘局",
+      "mode": "自选游历",
+      "source": "src/data/fiveDomainsContract.ts:707-719",
+      "permission": "F≥115",
+      "registry": {
+        "domain": "mountain",
+        "system": "market",
+        "unlockKind": "stage",
+        "unlockStage": 115,
+        "unlockRealmIndex": 3,
+        "teachingTier": "T2"
+      },
+      "inviteFloor": null,
+      "showWhen": "玩家选夜渡且真有开局条件才上桌。",
+      "refuseWhen": "没有主动逛夜渡或当前不能开局，不抢屏",
+      "beat": "B07"
+    },
+    {
+      "nodeId": "cave_td_and_wonders",
+      "name": "护山大阵与洞府奇观",
+      "mode": "自选游历",
+      "source": "src/data/fiveDomainsContract.ts:721-733",
+      "permission": "F≥128",
+      "registry": {
+        "domain": "mountain",
+        "system": "cave",
+        "unlockKind": "stage",
+        "unlockStage": 128,
+        "unlockRealmIndex": 3,
+        "teachingTier": "T2"
+      },
+      "inviteFloor": null,
+      "showWhen": "防守和奇观分验；前者不因后者缺阵道而被禁。",
+      "refuseWhen": "不主动入阵不推送；某一子玩法未开只拒绝该子玩法",
+      "beat": "B07"
+    },
+    {
+      "nodeId": "alchemy_furnace",
+      "name": "控火丹房",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:735-749",
+      "permission": "R≥4",
+      "registry": {
+        "domain": "mountain",
+        "system": "alchemy",
+        "unlockKind": "realm",
+        "unlockStage": 150,
+        "unlockRealmIndex": 4,
+        "teachingTier": "T1",
+        "mountainBuildingId": "alchemy"
+      },
+      "inviteFloor": null,
+      "showWhen": "有真实可做的丹方；按有效材料、药方和炉位判断。",
+      "refuseWhen": "未持可用配方、实料不足或炉位占用，不显示可立即起炉",
+      "beat": "B05"
+    },
+    {
+      "nodeId": "arena_ladder",
+      "name": "天骄论道台",
+      "mode": "自选游历",
+      "source": "src/data/fiveDomainsContract.ts:753-765",
+      "permission": "F≥150",
+      "registry": {
+        "domain": "world",
+        "system": "arena",
+        "unlockKind": "stage",
+        "unlockStage": 150,
+        "unlockRealmIndex": 4,
+        "teachingTier": "T2"
+      },
+      "inviteFloor": null,
+      "showWhen": "到天骄场才看匹配，不强迫做胜场。",
+      "refuseWhen": "未选择论道或无可进入的场次，不把胜场列日程",
+      "beat": "B07"
+    },
+    {
+      "nodeId": "coffer_creation",
+      "name": "聚宝盆 · 太初造化鼎",
+      "mode": "静默记下",
+      "source": "src/data/fiveDomainsContract.ts:767-779",
+      "permission": "F≥163",
+      "registry": {
+        "domain": "tower",
+        "system": "combat",
+        "unlockKind": "stage",
+        "unlockStage": 163,
+        "unlockRealmIndex": 4,
+        "teachingTier": "T0"
+      },
+      "inviteFloor": null,
+      "showWhen": "稀有来料写在这一夜的实际结果中。",
+      "refuseWhen": "未真实得鼎、或本次结算已记，不新增提醒",
+      "beat": "B06"
+    },
+    {
+      "nodeId": "school_sects",
+      "name": "天下名门",
+      "mode": "自选游历",
+      "source": "src/data/fiveDomainsContract.ts:781-793",
+      "permission": "F≥165",
+      "registry": {
+        "domain": "world",
+        "system": "school",
+        "unlockKind": "stage",
+        "unlockStage": 165,
+        "unlockRealmIndex": 4,
+        "teachingTier": "T2"
+      },
+      "inviteFloor": null,
+      "showWhen": "想看名门时进，不缺执照不拦修行。",
+      "refuseWhen": "没有主动拜访或未准入，不发许可任务",
+      "beat": "B07"
+    },
+    {
+      "nodeId": "gear_affix_reforge",
+      "name": "藏剑阁 · 铭纹洗练",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:795-809",
+      "permission": "F≥165",
+      "registry": {
+        "domain": "armory",
+        "system": "gear",
+        "unlockKind": "stage",
+        "unlockStage": 165,
+        "unlockRealmIndex": 4,
+        "teachingTier": "T3",
+        "gearSubTab": "inscribe",
+        "crossRealmCapBypass": "weapon_star_4"
+      },
+      "inviteFloor": null,
+      "showWhen": "有槽有料且不伤获许保留的旧词，才提示试洗。",
+      "refuseWhen": "没有可洗实物/词槽/材料或会改保留词而未确认，不展示可提交",
+      "beat": "B08"
+    },
+    {
+      "nodeId": "alchemy_fire_and_pills",
+      "name": "丹房异火与双战备丹位",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:811-823",
+      "permission": "F≥163 且 R≥4",
+      "registry": {
+        "domain": "mountain",
+        "system": "alchemy",
+        "unlockKind": "stage_and_realm",
+        "unlockStage": 163,
+        "unlockRealmIndex": 4,
+        "teachingTier": "T3"
+      },
+      "inviteFloor": null,
+      "showWhen": "丹道与真实药位各自核验，点击调火才展开。",
+      "refuseWhen": "火源未开或战备丹位无可用实丹，各自拒绝；不同权限不混算",
+      "beat": "B07"
+    },
+    {
+      "nodeId": "combat_counter_spell_and_gu",
+      "name": "战前克制法术槽与七转仙蛊",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:825-838",
+      "permission": "F≥180",
+      "registry": {
+        "domain": "tower",
+        "system": "combat",
+        "unlockKind": "stage",
+        "unlockStage": 180,
+        "unlockRealmIndex": 4,
+        "teachingTier": "T2",
+        "crossRealmCapBypass": "guardian_slot_3"
+      },
+      "inviteFloor": null,
+      "showWhen": "只在该对手/当前护道人真的能改这一招时提示。",
+      "refuseWhen": "没有同敌证据、对应槽未开或同伴无法改变该招，不提示",
+      "beat": "B06"
+    },
+    {
+      "nodeId": "rebirth_gate_first",
+      "name": "轮回天门 · 太古神器殿",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:840-854",
+      "permission": "F≥200 且 R≥4；首世另验四印",
+      "registry": {
+        "domain": "mountain",
+        "system": "prestige",
+        "unlockKind": "stage_and_realm",
+        "unlockStage": 200,
+        "unlockRealmIndex": 4,
+        "teachingTier": "T1",
+        "mountainBuildingId": "rebirth_gate"
+      },
+      "inviteFloor": null,
+      "showWhen": "四印齐、当前无待选冲突。事件触发，不画成第200关自动赠礼。",
+      "refuseWhen": "四印不齐、所需当世真杀不成或有未处理择宝，不说能获神器",
+      "beat": "B09"
+    },
+    {
+      "nodeId": "gear_annals_bond",
+      "name": "藏剑阁 · 本命立契与器传",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:856-869",
+      "permission": "F≥215",
+      "registry": {
+        "domain": "armory",
+        "system": "gear",
+        "unlockKind": "stage",
+        "unlockStage": 215,
+        "unlockRealmIndex": 4,
+        "teachingTier": "T3",
+        "gearSubTab": "annals"
+      },
+      "inviteFloor": null,
+      "showWhen": "真实实物到手并主动查看立契去向。",
+      "refuseWhen": "非可赠/可立契实物或没选器物去向，只读来历，不发行动",
+      "beat": "B09"
+    },
+    {
+      "nodeId": "gear_form_tier3",
+      "name": "武器三阶法域觉醒",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:871-884",
+      "permission": "F≥228",
+      "registry": {
+        "domain": "armory",
+        "system": "gear",
+        "unlockKind": "stage",
+        "unlockStage": 228,
+        "unlockRealmIndex": 4,
+        "teachingTier": "T2",
+        "gearSubTab": "form"
+      },
+      "inviteFloor": null,
+      "showWhen": "有真实符合的三阶兵形才在兵器处邀请。",
+      "refuseWhen": "没有可落到实物的三阶变化，或没在兵器页，不提示",
+      "beat": "B08"
+    },
+    {
+      "nodeId": "nascent_clones",
+      "name": "化身崖 · 元婴分身",
+      "mode": "主动邀约",
+      "source": "src/data/fiveDomainsContract.ts:886-900",
+      "permission": "R≥5",
+      "registry": {
+        "domain": "mountain",
+        "system": "clones",
+        "unlockKind": "realm",
+        "unlockStage": 250,
+        "unlockRealmIndex": 5,
+        "teachingTier": "T1",
+        "mountainBuildingId": "clone_cliff"
+      },
+      "inviteFloor": 250,
+      "showWhen": "r5已准入且真有可派席；历史派过不重教。",
+      "refuseWhen": "本世未达 F250/R5、无实在空位、无可派差、已有旧绩，不邀；R5 早到仍能手动派遣",
+      "beat": "B06"
+    },
+    {
+      "nodeId": "star_constellation_deep",
+      "name": "问道星盘深度星宫与八转仙窍",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:904-916",
+      "permission": "F≥265",
+      "registry": {
+        "domain": "armory",
+        "system": "talents",
+        "unlockKind": "stage",
+        "unlockStage": 265,
+        "unlockRealmIndex": 5,
+        "teachingTier": "T2"
+      },
+      "inviteFloor": null,
+      "showWhen": "入星宫、拥有可点资源、确有新空位才说。",
+      "refuseWhen": "没有可点星资源/有效空位或未走入星宫，不推荐",
+      "beat": "B08"
+    },
+    {
+      "nodeId": "world_boss_2",
+      "name": "二号世界 BOSS · 九幽万骨皇",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:918-930",
+      "permission": "F≥285",
+      "registry": {
+        "domain": "world",
+        "system": "world_boss",
+        "unlockKind": "stage",
+        "unlockStage": 285,
+        "unlockRealmIndex": 5,
+        "teachingTier": "T2"
+      },
+      "inviteFloor": null,
+      "showWhen": "二号首领真实准入；只在镇世碑给选择。",
+      "refuseWhen": "二号首领本身未开放，不借用一号首领许可",
+      "beat": "B07"
+    },
+    {
+      "nodeId": "karma_realms",
+      "name": "五处因果秘境",
+      "mode": "自选游历",
+      "source": "src/data/fiveDomainsContract.ts:932-944",
+      "permission": "F≥335",
+      "registry": {
+        "domain": "world",
+        "system": "prestige",
+        "unlockKind": "stage",
+        "unlockStage": 335,
+        "unlockRealmIndex": 5,
+        "teachingTier": "T3"
+      },
+      "inviteFloor": null,
+      "showWhen": "持历世因果或个人主动重游，不是每日债。",
+      "refuseWhen": "未选择游历，或当前秘境无资格，不在首页补任务",
+      "beat": "B10"
+    },
+    {
+      "nodeId": "sect_founding",
+      "name": "宗门大殿 · 开宗立派",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:946-960",
+      "permission": "R≥6",
+      "registry": {
+        "domain": "mountain",
+        "system": "sect",
+        "unlockKind": "realm",
+        "unlockStage": 350,
+        "unlockRealmIndex": 6,
+        "teachingTier": "T1",
+        "mountainBuildingId": "sect_hall"
+      },
+      "inviteFloor": null,
+      "showWhen": "宗道1与开宗费用、资格齐备；未命名不能借此显示已立宗。",
+      "refuseWhen": "未达宗道/资格、不能付开宗实价、宗名未定，不宣称已经立宗",
+      "beat": "B07"
+    },
+    {
+      "nodeId": "gear_thunder_inscribe",
+      "name": "九霄引雷台 · 天劫淬纹",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:962-976",
+      "permission": "F≥365 且 R≥6",
+      "registry": {
+        "domain": "mountain",
+        "system": "gear",
+        "unlockKind": "stage_and_realm",
+        "unlockStage": 365,
+        "unlockRealmIndex": 6,
+        "teachingTier": "T1",
+        "gearSubTab": "inscribe",
+        "mountainBuildingId": "thunder_altar"
+      },
+      "inviteFloor": null,
+      "showWhen": "真有护器且打开引雷；有伤器风险须本人确认。",
+      "refuseWhen": "没有真护器或没打开引雷，不自动消耗；风险未经本人确认不提交",
+      "beat": "B08"
+    },
+    {
+      "nodeId": "sect_vein_rts",
+      "name": "守山夺脉 · 灵脉争霸",
+      "mode": "自选游历",
+      "source": "src/data/fiveDomainsContract.ts:978-991",
+      "permission": "F≥380 且 R≥6；还需已立宗",
+      "registry": {
+        "domain": "world",
+        "system": "sect",
+        "unlockKind": "stage_and_realm",
+        "unlockStage": 380,
+        "unlockRealmIndex": 6,
+        "teachingTier": "T2"
+      },
+      "inviteFloor": null,
+      "showWhen": "原权限、宗名和实际可出阵；不是每日检查项。",
+      "refuseWhen": "宗名为空、出阵前件缺失或不想游历，不派日课",
+      "beat": "B07"
+    },
+    {
+      "nodeId": "sword_counter_and_mastery",
+      "name": "剑阵反拔与七道主印高阶共鸣",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:993-1005",
+      "permission": "F≥420",
+      "registry": {
+        "domain": "tower",
+        "system": "combat",
+        "unlockKind": "stage",
+        "unlockStage": 420,
+        "unlockRealmIndex": 7,
+        "teachingTier": "T3"
+      },
+      "inviteFloor": null,
+      "showWhen": "真实达到对应兵形/道印，在战前配装处重看。",
+      "refuseWhen": "兵形或道印未实得、或未到战前配装，不提示",
+      "beat": "B08"
+    },
+    {
+      "nodeId": "pocket_cosmos_seal",
+      "name": "掌中洞天封核",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:1009-1022",
+      "permission": "R≥8",
+      "registry": {
+        "domain": "mountain",
+        "system": "cave",
+        "unlockKind": "realm",
+        "unlockStage": 450,
+        "unlockRealmIndex": 8,
+        "teachingTier": "T1"
+      },
+      "inviteFloor": null,
+      "showWhen": "独立验封无缺项才邀请确认封核。",
+      "refuseWhen": "验封仍有缺项，不称可封，不代付",
+      "beat": "B08"
+    },
+    {
+      "nodeId": "concord_laws",
+      "name": "天道星盘 · 法则领悟",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:1024-1037",
+      "permission": "R≥9",
+      "registry": {
+        "domain": "mountain",
+        "system": "laws",
+        "unlockKind": "realm",
+        "unlockStage": 500,
+        "unlockRealmIndex": 9,
+        "teachingTier": "T1",
+        "mountainBuildingId": "law_observatory"
+      },
+      "inviteFloor": null,
+      "showWhen": "看已能装配的法则，不在旧域重推时重教。",
+      "refuseWhen": "无法确证法则可持有且可装配、或仅重推旧域，不重教",
+      "beat": "B10"
+    },
+    {
+      "nodeId": "dual_laws_and_wheel",
+      "name": "双真法联动与四象天轮",
+      "mode": "门内按需",
+      "source": "src/data/fiveDomainsContract.ts:1039-1051",
+      "permission": "F≥520 且 R≥9",
+      "registry": {
+        "domain": "mountain",
+        "system": "laws",
+        "unlockKind": "stage_and_realm",
+        "unlockStage": 520,
+        "unlockRealmIndex": 9,
+        "teachingTier": "T3"
+      },
+      "inviteFloor": null,
+      "showWhen": "两个已持法则皆可装配才比较。",
+      "refuseWhen": "少一项已持有法则、不能同时装配或无合法搭配，不提示联动",
+      "beat": "B10"
+    },
+    {
+      "nodeId": "mahayana_ascension",
+      "name": "飞升照镜与九霄仙劫",
+      "mode": "主动邀约",
+      "source": "src/data/fiveDomainsContract.ts:1053-1067",
+      "permission": "F≥600 且 R≥10",
+      "registry": {
+        "domain": "mountain",
+        "system": "prestige",
+        "unlockKind": "stage_and_realm",
+        "unlockStage": 600,
+        "unlockRealmIndex": 10,
+        "teachingTier": "T1",
+        "mountainBuildingId": "rebirth_gate"
+      },
+      "inviteFloor": 600,
+      "showWhen": "r10已达600只邀赴镜；飞升需实际胜镜并守九雷。",
+      "refuseWhen": "未达 F600/R10、照镜不可进入、已过镜或正在渡劫，不邀；绝不许诺飞升",
+      "beat": "B11"
+    },
+    {
+      "nodeId": "abyss_endless",
+      "name": "无尽混沌深渊与五仙阶",
+      "mode": "自选游历",
+      "source": "src/data/fiveDomainsContract.ts:1069-1081",
+      "permission": "R≥11",
+      "registry": {
+        "domain": "tower",
+        "system": "combat",
+        "unlockKind": "realm",
+        "unlockStage": 601,
+        "unlockRealmIndex": 11,
+        "teachingTier": "T2"
+      },
+      "inviteFloor": null,
+      "showWhen": "确为太初再见深渊；不能以600关时钟替代飞升。",
+      "refuseWhen": "非太初、未真实飞升或没有主动探路，不拿 F600 当深渊票",
+      "beat": "B11"
+    }
+  ]
+}

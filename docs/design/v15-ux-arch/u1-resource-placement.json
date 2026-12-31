@@ -1,0 +1,1286 @@
+{
+  "schema": "v15.u1.placement/1",
+  "baseline": "51d7993656ea3dc5174e6cc88e0febb79cbb471f",
+  "taxonomy": "04c7a56beb6f0e8cfea7e48aea3068880c47e328:docs/design/14g6/w2-a/decisions.json",
+  "rule": "每项一个主落点；其他页可引用同一原量或给去处，不设第二余额。分类不授权消费。仅 V22，非本版本不读入。证据描述当前基线，primarySurface 与 showWhen 是 Wave 3 施工目标。",
+  "counts": {
+    "keep": 3,
+    "merge": 31,
+    "automation": 4,
+    "playground": 2
+  },
+  "resources": [
+    {
+      "id": "spiritStones",
+      "name": "灵石",
+      "class": "keep",
+      "binding": "spiritStones",
+      "unit": "灵石",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:716",
+          "line": "spiritStones: number;"
+        },
+        {
+          "at": "src/data/realms.ts:90",
+          "line": "export function realmForState(state: GameState): RealmConfig {"
+        },
+        {
+          "at": "src/engine/tribulationEngine.ts:222",
+          "line": "const spiritStones = state.spiritStones - (realmForState(state).breakthroughReq.spiritStones ?? 0);"
+        }
+      ],
+      "primarySurface": "五域共用顶栏 / 灵石",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/shell/DomainTopHud.tsx:38",
+          "line": "export function DomainTopHud({"
+        },
+        {
+          "at": "src/components/shell/DomainTopHud.tsx:95",
+          "line": "<strong><AnimatedNumber value={state.spiritStones} /></strong>"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "留款与持有分行；展开目标、以及超出留款的余数。",
+      "protection": "软预算不冻结；原操作真实硬门槛仍有效。"
+    },
+    {
+      "id": "qi",
+      "name": "灵气",
+      "class": "keep",
+      "binding": "qi",
+      "unit": "灵气",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:655",
+          "line": "qi: number;"
+        },
+        {
+          "at": "src/data/grandTower.ts:343",
+          "line": "export function grandCultivationBarView(state: GrandProgress & Pick<GameState, 'qi'>) {"
+        },
+        {
+          "at": "src/data/grandTower.ts:352",
+          "line": "progress: Math.min(1, state.qi / target),"
+        }
+      ],
+      "primarySurface": "五域共用顶栏 / 境界刻度",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/shell/DomainTopHud.tsx:81",
+          "line": "<span className=\"fd-res-chip\" data-hud-target=\"qi\" title=\"灵气：用于冲穴与破境\">"
+        },
+        {
+          "at": "src/components/panels/CultivationHub.tsx:188",
+          "line": "fill={state.grandTowerScale === 600 ? grandCultivationBarView(state).progress : state.qi / realm.qiCap}"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "仅显示当前小境的已积与目标；每秒与溢出放在刻度详情。",
+      "protection": "不把到线写成已破境；为满条保留真实余量。"
+    },
+    {
+      "id": "relicEssence",
+      "name": "器魄",
+      "class": "keep",
+      "binding": "relicEssence",
+      "unit": "器魄",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:611",
+          "line": "relicEssence: number;"
+        },
+        {
+          "at": "src/components/relic/Stage.tsx:157",
+          "line": "const owned = stateOf(o) === '真品';"
+        },
+        {
+          "at": "src/components/relic/Stage.tsx:174",
+          "line": "const starOpen = !grandWeapon || (disclosure.showStarBreakthrough && o.stars < getEffectiveCapsWithDao(state).weaponStarCap);"
+        },
+        {
+          "at": "src/components/relic/Stage.tsx:177",
+          "line": "const starCost = o.stars < 5 ? trainingPrice24('star', o.stars + 1) : { stones: 0, essence: 0 };"
+        }
+      ],
+      "primarySurface": "五域共用顶栏 / 所选可养真器",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/shell/DomainTopHud.tsx:80",
+          "line": "<div className=\"fd-hud-resources num-tabular\" aria-label=\"核心资源\">"
+        },
+        {
+          "at": "src/components/relic/Stage.tsx:144",
+          "line": "const current = book.items.find((x) => x.id === book.slots.weapon);"
+        },
+        {
+          "at": "src/components/relic/Stage.tsx:457",
+          "line": "affordable={state.spiritStones >= starCost.stones && (state.relicEssence ?? 0) >= starCost.essence}"
+        }
+      ],
+      "placementStatus": "现有顶栏没有器魄，拟接真器判定",
+      "showWhen": "有可养、已持有且准入的真器才占位；真实零余额也能看，余额非准入条件。",
+      "protection": "仓藏数只读一份；每件器的需求不能相加当余额。"
+    },
+    {
+      "id": "spirit",
+      "name": "神识",
+      "class": "merge",
+      "binding": "spirit",
+      "unit": "神识",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:656",
+          "line": "spirit: number;"
+        }
+      ],
+      "primarySurface": "丹房 / 当前炉批的压炉位",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/AlchemyPanel.tsx:212",
+          "line": "const pressureReady = canSuppress(batch, state.spirit, stats.suppressionHeatRelief);"
+        },
+        {
+          "at": "src/components/panels/AlchemyPanel.tsx:361",
+          "line": "<span>神识 <CraftCueText kind=\"number\">{formatNumber(state.spirit)}</CraftCueText></span>"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "压炉需此项时给当前/所需；破境等其他使用处唯读引用同一余额。",
+      "protection": "只读引到既有处置；不替玩家执行。"
+    },
+    {
+      "id": "tokens",
+      "name": "请星令",
+      "class": "merge",
+      "binding": "immortalSeekTokens",
+      "unit": "枚",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:711",
+          "line": "immortalSeekTokens: number;"
+        },
+        {
+          "at": "src/engine/starGuardians/engine.ts:251",
+          "line": "export function performStarCall("
+        }
+      ],
+      "primarySurface": "问道星盘 / 请星台 / 普通池",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/star/StarCallAltar.tsx:38",
+          "line": "export function StarCallAltar({ onOpenRoster }: StarCallAltarProps) {"
+        },
+        {
+          "at": "src/components/panels/star/StarCallAltar.tsx:50",
+          "line": "? state.immortalSeekTokens"
+        },
+        {
+          "at": "src/components/panels/market/SeekingMarket.tsx:15",
+          "line": "<p>法宝与功法现已回归锁妖塔、炼器、门派与坊市；所有请星令（原寻仙令）均可在星道请下《蛊真人》大能护道人。</p>"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "普通池获准才列；市坊只给去处，不再重复常驻。",
+      "protection": "旧称寻仙令为同一字段；不可另开宝池、加卡或提稀有度。"
+    },
+    {
+      "id": "crystals",
+      "name": "镇世魂晶",
+      "class": "merge",
+      "binding": "worldBoss.crystals",
+      "unit": "枚",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:808",
+          "line": "worldBoss?: import('../data/playerLoopContract').WorldBossState;"
+        },
+        {
+          "at": "src/data/playerLoopContract.ts:310",
+          "line": "crystals: number;"
+        }
+      ],
+      "primarySurface": "山河 / 镇世碑 / 所选商品",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/worldBoss/WorldBossStage.tsx:474",
+          "line": "const shopItems = useMemo<readonly WorldBossShopItemView[]>(() => {"
+        },
+        {
+          "at": "src/components/worldBoss/WorldBossStage.tsx:487",
+          "line": "const bought = worldBoss.shopPurchases?.[item.id] ?? 0;"
+        },
+        {
+          "at": "src/components/worldBoss/WorldBossStage.tsx:596",
+          "line": "令 {worldBoss.tickets}/{ticketCap} · 晶 {worldBoss.crystals}"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "价目与当前印所需同时出现；本世储备用同一余额参照。",
+      "protection": "只读引到既有处置；不替玩家执行。"
+    },
+    {
+      "id": "bossTickets",
+      "name": "讨伐令",
+      "class": "automation",
+      "binding": "worldBoss.tickets",
+      "unit": "令",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:808",
+          "line": "worldBoss?: import('../data/playerLoopContract').WorldBossState;"
+        },
+        {
+          "at": "src/data/playerLoopContract.ts:308",
+          "line": "tickets: number;"
+        }
+      ],
+      "primarySurface": "山河 / 镇世碑 / 已胜旧敌扫荡",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/worldBoss/WorldBossStage.tsx:464",
+          "line": "if (worldBoss.tickets >= ticketCap) return 0;"
+        },
+        {
+          "at": "src/components/worldBoss/WorldBossStage.tsx:596",
+          "line": "令 {worldBoss.tickets}/{ticketCap} · 晶 {worldBoss.crystals}"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "有真实旧绩、令数与明确本次授权才显示可扫；其余仍可查看原数。",
+      "protection": "不改原收益率，不对未胜敌代扫；无授权不花令。"
+    },
+    {
+      "id": "grass",
+      "name": "青灵草",
+      "class": "automation",
+      "binding": "herbs.green_spirit_grass",
+      "unit": "株",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:743",
+          "line": "herbs: Record<string, number>;"
+        },
+        {
+          "at": "src/data/herbs.ts:6",
+          "line": "id: 'green_spirit_grass',"
+        }
+      ],
+      "primarySurface": "丹房 / 已证熟方的普通补料",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/AlchemyPanel.tsx:189",
+          "line": "const [first, setFirst] = useState('green_spirit_grass');"
+        },
+        {
+          "at": "src/components/panels/AlchemyPanel.tsx:502",
+          "line": "{alchemyMaterials(selectedRecipe, privileges.saveHerb, fire, privileges.deepMaterials).map(([id, needed]) => ("
+        },
+        {
+          "at": "src/components/panels/AlchemyPanel.tsx:505",
+          "line": "<CraftCueText kind={(state.herbs[id] ?? 0) < needed ? 'risk' : 'number'}>{formatNumber(state.herbs[id] ?? 0)}/{needed}</CraftCueText>"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "仅显式托管的已证配方显示准备、投入与剩余；新方回手动。",
+      "protection": "未授权不耗草；入炉/已耗不再算可用，留养珍株永不自动投入。"
+    },
+    {
+      "id": "ginseng",
+      "name": "赤血参",
+      "class": "merge",
+      "binding": "herbs.crimson_ginseng",
+      "unit": "株",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:743",
+          "line": "herbs: Record<string, number>;"
+        },
+        {
+          "at": "src/data/herbs.ts:34",
+          "line": "id: 'crimson_ginseng',"
+        }
+      ],
+      "primarySurface": "丹房 / 所选丹方 / 赤血参行",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/AlchemyPanel.tsx:501",
+          "line": "<ul className=\"sheet-list\" aria-label=\"丹方所需灵材\">"
+        },
+        {
+          "at": "src/components/panels/AlchemyPanel.tsx:505",
+          "line": "<CraftCueText kind={(state.herbs[id] ?? 0) < needed ? 'risk' : 'number'}>{formatNumber(state.herbs[id] ?? 0)}/{needed}</CraftCueText>"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "仅配方真实需要此草时出现；差几株用未取整原数判。",
+      "protection": "只读引到既有处置；不替玩家执行。"
+    },
+    {
+      "id": "snowbell",
+      "name": "冰霜铃花",
+      "class": "merge",
+      "binding": "herbs.snowbell",
+      "unit": "株",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:743",
+          "line": "herbs: Record<string, number>;"
+        },
+        {
+          "at": "src/data/herbs.ts:103",
+          "line": "id: 'snowbell', name: '冰霜铃花', rarity: 'rare', element: 'water',"
+        }
+      ],
+      "primarySurface": "丹房 / 所选丹方 / 冰霜铃花行",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/AlchemyPanel.tsx:501",
+          "line": "<ul className=\"sheet-list\" aria-label=\"丹方所需灵材\">"
+        },
+        {
+          "at": "src/components/panels/AlchemyPanel.tsx:505",
+          "line": "<CraftCueText kind={(state.herbs[id] ?? 0) < needed ? 'risk' : 'number'}>{formatNumber(state.herbs[id] ?? 0)}/{needed}</CraftCueText>"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "所选配方读原药材 ID；供渡口等作引用而非复制另一袋。",
+      "protection": "只读引到既有处置；不替玩家执行。"
+    },
+    {
+      "id": "orchid",
+      "name": "凝露玉兰",
+      "class": "merge",
+      "binding": "herbs.jade_dew_orchid",
+      "unit": "株",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:743",
+          "line": "herbs: Record<string, number>;"
+        },
+        {
+          "at": "src/data/herbs.ts:63",
+          "line": "id: 'jade_dew_orchid',"
+        }
+      ],
+      "primarySurface": "洞府 / 药圃 / 凝露玉兰实株",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/CavePanel.tsx:223",
+          "line": "export function CavePanel() {"
+        },
+        {
+          "at": "src/components/panels/CavePanel.tsx:1220",
+          "line": "const held = state.herbs[seedDetail.id] ?? 0;"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "选中本草显示仓藏，未采/留养另列为田间实株。",
+      "protection": "不可把变异概率、未采或在田株当仓中持有；雅集只引用实付。"
+    },
+    {
+      "id": "lotus",
+      "name": "上古星莲",
+      "class": "merge",
+      "binding": "herbs.ancient_star_lotus",
+      "unit": "株",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:743",
+          "line": "herbs: Record<string, number>;"
+        },
+        {
+          "at": "src/data/herbs.ts:47",
+          "line": "id: 'ancient_star_lotus',"
+        }
+      ],
+      "primarySurface": "洞府 / 药圃 / 上古星莲实株",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/CavePanel.tsx:1220",
+          "line": "const held = state.herbs[seedDetail.id] ?? 0;"
+        },
+        {
+          "at": "src/components/panels/CavePanel.tsx:1317",
+          "line": "{rings ? '解除留养' : kept.length >= 2 ? '已留满两株' : '留养珍株'}"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "查莲株与留养时看；仓中、田间老株及已消耗分开。",
+      "protection": "不自动采珍株、献莲或解除留养，不与莲珠合计。"
+    },
+    {
+      "id": "reforge",
+      "name": "洗练石",
+      "class": "merge",
+      "binding": "reforgeStones",
+      "unit": "枚",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:775",
+          "line": "reforgeStones: number;"
+        }
+      ],
+      "primarySurface": "引雷台 / 选定真器洗炼",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/RefiningPanel.tsx:94",
+          "line": "{(state.reforgeStones ?? 0) > 0 && ("
+        },
+        {
+          "at": "src/components/panels/RefiningPanel.tsx:309",
+          "line": "{(state.reforgeStones ?? 0) > 0 && ("
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "只有实际选择用石洗炼时列出耗前/耗后。",
+      "protection": "须额外检查相应灵石/神识；不得因材料够而声称能洗。"
+    },
+    {
+      "id": "timeDew",
+      "name": "岁月凝露",
+      "class": "merge",
+      "binding": "timeDew",
+      "unit": "滴",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:719",
+          "line": "timeDew: number; // 岁月凝露（时间加速燃料）"
+        },
+        {
+          "at": "src/types/game.ts:720",
+          "line": "timeWarpRemainingSec: number; // 5x 加速剩余秒数"
+        },
+        {
+          "at": "src/store/worldStore.ts:2768",
+          "line": "useTimeDewWarp: () => {"
+        }
+      ],
+      "primarySurface": "丹田 / 当前修行目标 / 时间加速详情",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/CultivationHub.tsx:43",
+          "line": "export function CultivationHub({"
+        },
+        {
+          "at": "src/components/shell/DomainTopHud.tsx:103",
+          "line": "onClick={onUseDew}"
+        }
+      ],
+      "placementStatus": "既有动作移出全局顶栏，丹田需新增局部详情",
+      "showWhen": "只有玩家查看有时间关系的目标时显示剩滴数、将投入时长与上限；先预览后确认。",
+      "protection": "不会用打开详情代替服用；已有加速为独立时长。"
+    },
+    {
+      "id": "starDust",
+      "name": "星尘",
+      "class": "merge",
+      "binding": "starDust",
+      "unit": "星尘",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:680",
+          "line": "starDust: number;"
+        }
+      ],
+      "primarySurface": "问道星盘 / 星辉余悟",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/TalentsPanel.tsx:338",
+          "line": "const dustLevel = state.starDustLevel;"
+        },
+        {
+          "at": "src/components/panels/TalentsPanel.tsx:356",
+          "line": "aria-label={`星辉余悟，第 ${dustLevel} 重，持有 ${state.starDust} 星辉${canUpgradeDust ? '，可升级' : ''}`}"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "显示本次升级所需；当前 UI 用“星辉”，在详情标明同物，不能造新币。",
+      "protection": "只读引到既有处置；不替玩家执行。"
+    },
+    {
+      "id": "faith",
+      "name": "宗门香火",
+      "class": "automation",
+      "binding": "sect.faith",
+      "unit": "香火",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:814",
+          "line": "sect: SectState;"
+        },
+        {
+          "at": "src/types/longLife.ts:160",
+          "line": "faith: number;"
+        }
+      ],
+      "primarySurface": "宗门 / 宗门供奉",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/SectPanel.tsx:570",
+          "line": "<div><dt>香火愿力</dt><dd>{formatNumber(sect.faith)} / {formatNumber(FAITH_CAP)}</dd></div>"
+        },
+        {
+          "at": "src/components/panels/SectPanel.tsx:571",
+          "line": "<div><dt>灵脉供奉</dt><dd>+{formatNumber(sect.controlledVeins.reduce((total, id) => total + VEIN_MAP[id].faithRate * 60, 0))}/分</dd></div>"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "只在宗门总簿列当前量、产率与可承接事项。",
+      "protection": "既有自然流转不等于后台替人花；未同意不代付/不代领奖。"
+    },
+    {
+      "id": "daoFruits",
+      "name": "道果",
+      "class": "merge",
+      "binding": "daoFruits",
+      "unit": "枚",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:838",
+          "line": "daoFruits: number;"
+        }
+      ],
+      "primarySurface": "轮回渡口 / 所选道果传承",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/PrestigePanel.tsx:410",
+          "line": "{sheet && upgrade && <InkSheet id={sheet} title={upgrade.name} eyebrow={`已悟 ${level}/${upgrade.maxLevel} 阶 · 尚有 ${state.daoFruits} 枚道果`} onClose={() => openSheet('prestige:upgrades')}>"
+        },
+        {
+          "at": "src/components/panels/PrestigePanel.tsx:413",
+          "line": "<button className=\"ink-primary\" disabled={level >= upgrade.maxLevel || state.daoFruits < cost}"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "选中具体传承或支出时显示已持/所需；来世预告不记持有。",
+      "protection": "只读引到既有处置；不替玩家执行。"
+    },
+    {
+      "id": "daoEssence",
+      "name": "道韵",
+      "class": "merge",
+      "binding": "daoEssence",
+      "unit": "道韵",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:738",
+          "line": "daoEssence: number;"
+        }
+      ],
+      "primarySurface": "法则星穹 / 所选法则",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/LawsPanel.tsx:132",
+          "line": "const missing = Math.ceil((law.cost - state.daoEssence) * 100) / 100;"
+        },
+        {
+          "at": "src/components/panels/LawsPanel.tsx:198",
+          "line": "<RichRuleText text={`，余 ${formatNumber(state.daoEssence - law.cost)}。`} />"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "保留真实小数、已有/所需/后余；未得法则不显示支出成功。",
+      "protection": "只读引到既有处置；不替玩家执行。"
+    },
+    {
+      "id": "immortalSource",
+      "name": "仙源",
+      "class": "merge",
+      "binding": "immortalSource",
+      "unit": "仙源",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:853",
+          "line": "immortalSource: number;"
+        }
+      ],
+      "primarySurface": "九霄 / 所选仙源天赋",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/AscensionScene.tsx:169",
+          "line": "{sheet === TALENTS && <InkSheet id={TALENTS} title=\"仙源天赋\" eyebrow={`仙源 ${formatNumber(state.immortalSource)}`}>"
+        },
+        {
+          "at": "src/components/panels/AscensionScene.tsx:183",
+          "line": "disabled={!ascended || rank >= chosenTalent.maxRank || price > state.immortalSource}"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "飞升获资格才显示正式天赋消费；未取得不冒充可支付。",
+      "protection": "只读引到既有处置；不替玩家执行。"
+    },
+    {
+      "id": "talentPoints",
+      "name": "天赋点",
+      "class": "merge",
+      "binding": "talentPoints",
+      "unit": "点",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:685",
+          "line": "talentPoints: number;"
+        }
+      ],
+      "primarySurface": "问道星盘 / 所选星宿",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/TalentsPanel.tsx:601",
+          "line": "className={affinityMap[activeStar.id] >= activeStar.affinity && state.talentPoints >= CONSTELLATION_POINT_COST ? 'ink-primary glow-gold-ready' : 'ink-primary'}"
+        },
+        {
+          "at": "src/components/panels/TalentsPanel.tsx:602",
+          "line": "disabled={affinityMap[activeStar.id] < activeStar.affinity || state.talentPoints < CONSTELLATION_POINT_COST}"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "显示实际需点与亲和前提；界面所称悟道点为此物，非历来所得总数。",
+      "protection": "只读引到既有处置；不替玩家执行。"
+    },
+    {
+      "id": "deduction",
+      "name": "推演点",
+      "class": "merge",
+      "binding": "deductionPoints",
+      "unit": "点",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:683",
+          "line": "deductionPoints: number;"
+        }
+      ],
+      "primarySurface": "问道星盘 / 燃念悟道推演",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/TalentsPanel.tsx:253",
+          "line": "function handleEnlighten() {"
+        },
+        {
+          "at": "src/components/panels/TalentsPanel.tsx:263",
+          "line": "const cost = deductionTalentCost(fresh);"
+        },
+        {
+          "at": "src/components/panels/TalentsPanel.tsx:266",
+          "line": "fresh.deductionPoints >= cost &&"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "在所选动作中依次说明燃神识、得点与换悟道点；不能把预估算为已得。",
+      "protection": "只读引到既有处置；不替玩家执行。"
+    },
+    {
+      "id": "heavenShards",
+      "name": "天机碎片（旧宝池）",
+      "class": "merge",
+      "binding": "gacha.heavenShards",
+      "unit": "片",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:714",
+          "line": "gacha: GachaState;"
+        },
+        {
+          "at": "src/types/market.ts:77",
+          "line": "heavenShards: number;"
+        },
+        {
+          "at": "src/store/worldStore.ts:1485",
+          "line": "exchangeHeavenShards: (kind, id) => {"
+        }
+      ],
+      "primarySurface": "市坊 / 万宝旧物的碎片明细（拟补）",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/market/SeekingMarket.tsx:6",
+          "line": "export default function SeekingMarket() {"
+        },
+        {
+          "at": "src/components/panels/market/ShardExchange.tsx:15",
+          "line": "const canExchange = gacha.heavenShards >= HEAVEN_EXCHANGE_COST;"
+        },
+        {
+          "at": "src/components/panels/MarketPanel.tsx:141",
+          "line": "{mode === 'seeking' && <SeekingMarket />}"
+        }
+      ],
+      "placementStatus": "宿主已挂，旧兑换控件未挂；需在现宿主新增明确明细，不声称已可操作",
+      "showWhen": "有余额或公开明确用途时给查实入口；在正式接通前只显示持有，不许跳空页。",
+      "protection": "天机碎片不是护道人碎玉；不启旧抽、不自动兑换；无实际消费承接就写“现只能查看”。"
+    },
+    {
+      "id": "starCoreShards",
+      "name": "星核碎片",
+      "class": "merge",
+      "binding": "starCoreShards",
+      "unit": "片",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:643",
+          "line": "starCoreShards: number;"
+        },
+        {
+          "at": "src/data/curios.ts:70",
+          "line": "['set_core', '合成套装星核', 6, [['tokens', 5], ['star-shards', 2]], ['core', 'set_core']],"
+        }
+      ],
+      "primarySurface": "图鉴 / 合炼套装星核 / 配方明细",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/CodexPanel.tsx:173",
+          "line": "if (kind === 'star-shards') return { label: '星核碎片', have: state.starCoreShards, need, met: state.starCoreShards >= need };"
+        },
+        {
+          "at": "src/components/panels/CodexPanel.tsx:662",
+          "line": "{canCraft ? '开炉合炼' : !realmOk ? `需${getRealmByIndex(selectedRecipe.realm).name}` : '材料不足'}"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "选定真实需碎片的配方才出现；同时列所需令，绝不把装备星核或战斗充能计入。",
+      "protection": "只读引到既有处置；不替玩家执行。"
+    },
+    {
+      "id": "memoirs",
+      "name": "游记",
+      "class": "merge",
+      "binding": "clones.memoirs",
+      "unit": "篇",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:813",
+          "line": "clones: CloneState;"
+        },
+        {
+          "at": "src/types/longLife.ts:16",
+          "line": "memoirs: number;"
+        }
+      ],
+      "primarySurface": "化身崖 / 游历见闻",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/ClonePanel.tsx:164",
+          "line": "<strong>游历见闻 {state.clones.memoirs}</strong>"
+        },
+        {
+          "at": "src/components/panels/ClonePanel.tsx:166",
+          "line": "<button className=\"ink-action\" disabled={state.clones.memoirs < memoirExchangeCost(state)}"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "分身归来后看真实见闻与所选换取成本；不是出趟次数。",
+      "protection": "只读引到既有处置；不替玩家执行。"
+    },
+    {
+      "id": "fragments",
+      "name": "古宝碎片",
+      "class": "merge",
+      "binding": "clones.fragments",
+      "unit": "片",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:813",
+          "line": "clones: CloneState;"
+        },
+        {
+          "at": "src/types/longLife.ts:22",
+          "line": "fragments: number;"
+        }
+      ],
+      "primarySurface": "化身崖 / 巡天道印合铸",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/ClonePanel.tsx:75",
+          "line": "<Gem size={15} aria-hidden=\"true\" />合成 {state.clones.fragments}/{FRAGMENTS_PER_RELIC}"
+        },
+        {
+          "at": "src/components/panels/ClonePanel.tsx:193",
+          "line": "<div className=\"ink-meter\" role=\"progressbar\" aria-label=\"巡天道印碎片\" aria-valuemax={FRAGMENTS_PER_RELIC} aria-valuenow={Math.min(state.clones.fragments, FRAGMENTS_PER_RELIC)}>"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "按真实合铸门槛显示；物录“古宝碎片”与此字段同一份。",
+      "protection": "只读引到既有处置；不替玩家执行。"
+    },
+    {
+      "id": "guMortal",
+      "name": "凡阶仙蛊精粹",
+      "class": "merge",
+      "binding": "starGuardians.materials.guMortal",
+      "unit": "份",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:715",
+          "line": "starGuardians?: import('../engine/starGuardians/types').StarGuardiansState;"
+        },
+        {
+          "at": "src/engine/starGuardians/types.ts:42",
+          "line": "guMortal: number;"
+        }
+      ],
+      "primarySurface": "护道人册 / 所选仙蛊 / 凡阶",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/star/StarGuardianRoster.tsx:413",
+          "line": "const have = step?.tier === 'mortal' ? sg.materials.guMortal"
+        },
+        {
+          "at": "src/components/panels/star/StarGuardianRoster.tsx:415",
+          "line": "const label = step?.tier === 'mortal' ? '凡阶精粹' : step?.tier === 'immortal' ? '仙阶精粹' : '尊阶精粹';"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "目标的下一步确属凡阶时展开。",
+      "protection": "不以别档材替付；不可用时保留真实持有。"
+    },
+    {
+      "id": "guImmortal",
+      "name": "仙阶仙蛊精粹",
+      "class": "merge",
+      "binding": "starGuardians.materials.guImmortal",
+      "unit": "份",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:715",
+          "line": "starGuardians?: import('../engine/starGuardians/types').StarGuardiansState;"
+        },
+        {
+          "at": "src/engine/starGuardians/types.ts:43",
+          "line": "guImmortal: number;"
+        }
+      ],
+      "primarySurface": "护道人册 / 所选仙蛊 / 仙阶",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/star/StarGuardianRoster.tsx:414",
+          "line": ": step?.tier === 'immortal' ? sg.materials.guImmortal : sg.materials.guVenerable;"
+        },
+        {
+          "at": "src/components/panels/star/StarGuardianRoster.tsx:415",
+          "line": "const label = step?.tier === 'mortal' ? '凡阶精粹' : step?.tier === 'immortal' ? '仙阶精粹' : '尊阶精粹';"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "仅下一步确属仙阶时展开。",
+      "protection": "不以别档材替付；不可用时保留真实持有。"
+    },
+    {
+      "id": "guVenerable",
+      "name": "尊阶仙蛊精粹",
+      "class": "merge",
+      "binding": "starGuardians.materials.guVenerable",
+      "unit": "份",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:715",
+          "line": "starGuardians?: import('../engine/starGuardians/types').StarGuardiansState;"
+        },
+        {
+          "at": "src/engine/starGuardians/types.ts:44",
+          "line": "guVenerable: number;"
+        }
+      ],
+      "primarySurface": "护道人册 / 所选仙蛊 / 尊阶",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/star/StarGuardianRoster.tsx:414",
+          "line": ": step?.tier === 'immortal' ? sg.materials.guImmortal : sg.materials.guVenerable;"
+        },
+        {
+          "at": "src/components/panels/star/StarGuardianRoster.tsx:415",
+          "line": "const label = step?.tier === 'mortal' ? '凡阶精粹' : step?.tier === 'immortal' ? '仙阶精粹' : '尊阶精粹';"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "仅下一步确属尊阶时展开；无下一步不是默认尊阶。",
+      "protection": "不以别档材替付；不可用时保留真实持有。"
+    },
+    {
+      "id": "aperture",
+      "name": "仙窍灵材",
+      "class": "merge",
+      "binding": "starGuardians.materials.apertureMat",
+      "unit": "份",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:715",
+          "line": "starGuardians?: import('../engine/starGuardians/types').StarGuardiansState;"
+        },
+        {
+          "at": "src/engine/starGuardians/types.ts:46",
+          "line": "apertureMat: number;"
+        }
+      ],
+      "primarySurface": "护道人册 / 所选护道人 / 开一窍",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/star/StarGuardianRoster.tsx:447",
+          "line": "{activeOwned && activeOwned.rank >= 6 && activeOwned.apertureCount < MAX_APERTURE_COUNT && ("
+        },
+        {
+          "at": "src/components/panels/star/StarGuardianRoster.tsx:451",
+          "line": "开启 1 格（{sg.materials.apertureMat}/{APERTURE_CRAFT_COST} 仙窍灵材）"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "显示下一格真实数量及前提；九窍满不引导囤货。",
+      "protection": "不以别档材替付；不可用时保留真实持有。"
+    },
+    {
+      "id": "sandCyan",
+      "name": "青星砂",
+      "class": "merge",
+      "binding": "starGuardians.materials.sandCyan",
+      "unit": "份",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:715",
+          "line": "starGuardians?: import('../engine/starGuardians/types').StarGuardiansState;"
+        },
+        {
+          "at": "src/engine/starGuardians/types.ts:50",
+          "line": "sandCyan: number;"
+        }
+      ],
+      "primarySurface": "护道人册 / 所选护道人 / 铭刻青砂段",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/star/StarGuardianRoster.tsx:484",
+          "line": "const have = step?.tier === 'cyan' ? sg.materials.sandCyan : sg.materials.sandViolet;"
+        },
+        {
+          "at": "src/components/panels/star/StarGuardianRoster.tsx:485",
+          "line": "const label = step?.tier === 'cyan' ? '青星砂' : '紫星砂';"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "当前档用青砂才列；不可跨色补齐。",
+      "protection": "不以别档材替付；不可用时保留真实持有。"
+    },
+    {
+      "id": "sandViolet",
+      "name": "紫星砂",
+      "class": "merge",
+      "binding": "starGuardians.materials.sandViolet",
+      "unit": "份",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:715",
+          "line": "starGuardians?: import('../engine/starGuardians/types').StarGuardiansState;"
+        },
+        {
+          "at": "src/engine/starGuardians/types.ts:51",
+          "line": "sandViolet: number;"
+        }
+      ],
+      "primarySurface": "护道人册 / 所选护道人 / 铭刻紫砂段",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/star/StarGuardianRoster.tsx:484",
+          "line": "const have = step?.tier === 'cyan' ? sg.materials.sandCyan : sg.materials.sandViolet;"
+        },
+        {
+          "at": "src/components/panels/star/StarGuardianRoster.tsx:485",
+          "line": "const label = step?.tier === 'cyan' ? '青星砂' : '紫星砂';"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "当前档用紫砂才列；满刻后无继续消费。",
+      "protection": "不以别档材替付；不可用时保留真实持有。"
+    },
+    {
+      "id": "starShards",
+      "name": "天机碎玉（护道人）",
+      "class": "merge",
+      "binding": "starGuardians.materials.starShards",
+      "unit": "枚",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:715",
+          "line": "starGuardians?: import('../engine/starGuardians/types').StarGuardiansState;"
+        },
+        {
+          "at": "src/engine/starGuardians/types.ts:53",
+          "line": "starShards: number;"
+        }
+      ],
+      "primarySurface": "请星台 / 碎玉直换 / 选定护道人",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/star/StarCallAltar.tsx:501",
+          "line": "<InkSheet id=\"talents:shards\" title=\"天机碎玉直换本体\" eyebrow={`当前持有碎玉：${sg.materials.starShards}`}>"
+        },
+        {
+          "at": "src/components/panels/star/StarCallAltar.tsx:520",
+          "line": "disabled={sg.materials.starShards < cost}"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "只在可换目标或已持时检索；满阶不可买。",
+      "protection": "保留 1:1 原币。天机碎片、碎玉与星核碎片三者不混用。"
+    },
+    {
+      "id": "factionTickets",
+      "name": "阵营星帖",
+      "class": "merge",
+      "binding": "starGuardians.materials.factionTickets",
+      "unit": "张",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:715",
+          "line": "starGuardians?: import('../engine/starGuardians/types').StarGuardiansState;"
+        },
+        {
+          "at": "src/engine/starGuardians/types.ts:36",
+          "line": "factionTickets: number;"
+        }
+      ],
+      "primarySurface": "请星台 / 阵营池",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/star/StarCallAltar.tsx:49",
+          "line": "const currencyCount = pool === 'standard'"
+        },
+        {
+          "at": "src/components/panels/star/StarCallAltar.tsx:52",
+          "line": "? sg.materials.factionTickets"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "仅所选阵营池已开后列持有数，门槛不足显示条件。",
+      "protection": "只读引到既有处置；不替玩家执行。"
+    },
+    {
+      "id": "starJade",
+      "name": "尊者星陨玉",
+      "class": "merge",
+      "binding": "starGuardians.materials.starJade",
+      "unit": "枚",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:715",
+          "line": "starGuardians?: import('../engine/starGuardians/types').StarGuardiansState;"
+        },
+        {
+          "at": "src/engine/starGuardians/types.ts:38",
+          "line": "starJade: number;"
+        }
+      ],
+      "primarySurface": "请星台 / 尊者池",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/star/StarCallAltar.tsx:49",
+          "line": "const currencyCount = pool === 'standard'"
+        },
+        {
+          "at": "src/components/panels/star/StarCallAltar.tsx:53",
+          "line": ": sg.materials.starJade;"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "仅所选尊者池已开后出现；不是普通池保底进度。",
+      "protection": "只读引到既有处置；不替玩家执行。"
+    },
+    {
+      "id": "apertureScrolls",
+      "name": "仙窍自选秘卷",
+      "class": "merge",
+      "binding": "starGuardians.materials.apertureSelectScrolls",
+      "unit": "卷",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:715",
+          "line": "starGuardians?: import('../engine/starGuardians/types').StarGuardiansState;"
+        },
+        {
+          "at": "src/engine/starGuardians/types.ts:48",
+          "line": "apertureSelectScrolls: number;"
+        }
+      ],
+      "primarySurface": "护道人册 / 所选护道人 / 自选窍确认",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/star/StarGuardianRoster.tsx:453",
+          "line": "{sg.materials.apertureSelectScrolls > 0 && ("
+        },
+        {
+          "at": "src/components/panels/star/StarGuardianRoster.tsx:455",
+          "line": "用自选秘卷 ({sg.materials.apertureSelectScrolls})"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "手动选择并二次确认要开的一窍；退出不扣。",
+      "protection": "不以别档材替付；不可用时保留真实持有。"
+    },
+    {
+      "id": "traces",
+      "name": "阵营道痕（合计展示）",
+      "class": "merge",
+      "binding": "starGuardians.materials.traces",
+      "unit": "痕",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:715",
+          "line": "starGuardians?: import('../engine/starGuardians/types').StarGuardiansState;"
+        },
+        {
+          "at": "src/engine/starGuardians/types.ts:40",
+          "line": "traces: Record<GuardianRegularFaction, number>;"
+        }
+      ],
+      "primarySurface": "护道人册 / 所选护道人 / 本派升转",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/star/StarGuardianRoster.tsx:375",
+          "line": "const tracesHave = activeCfg.faction === 'venerable' ? 0 : sg.materials.traces[activeCfg.faction];"
+        },
+        {
+          "at": "src/components/panels/star/StarGuardianRoster.tsx:396",
+          "line": "{cost.traces > 0 && <span className=\"sg-mat-chip\">{GUARDIAN_FACTIONS[activeCfg.faction].short}道痕 {tracesHave}/{cost.traces}</span>}"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "只列当前阵营的可用数；详情四派分别逐项。",
+      "protection": "显示合计仅供浏览；court / shadow / domains / rogue 独立，不可用总和垫付。"
+    },
+    {
+      "id": "longevity",
+      "name": "长生匣",
+      "class": "merge",
+      "binding": "longevityChests",
+      "unit": "只（按境界桶）",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:290",
+          "line": "export type LongevityChests = Partial<Record<number, number>>;"
+        },
+        {
+          "at": "src/types/game.ts:708",
+          "line": "longevityChests: LongevityChests;"
+        }
+      ],
+      "primarySurface": "岁华秘匣 / 启匣详情",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/modals/LongevityChestSheet.tsx:37",
+          "line": "export function LongevityChestSheet() {"
+        },
+        {
+          "at": "src/components/modals/LongevityChestSheet.tsx:45",
+          "line": ".map((realm) => ({ realm, count: state.longevityChests[realm.index] ?? 0 }))"
+        },
+        {
+          "at": "src/App.tsx:930",
+          "line": "{sheet === 'shell:chests' && <LongevityChestSheet />}"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "总数仅为同类匣的摘要，展开按原境界、数量、首个可开桶呈现。",
+      "protection": "不是心魔秘匣或待选珍宝；未确认开匣不出奖，查看不自动开启。"
+    },
+    {
+      "id": "body",
+      "name": "炼体经验",
+      "class": "automation",
+      "binding": "bodyTemperExp",
+      "unit": "炼体经验",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:657",
+          "line": "bodyTemperExp: number;"
+        }
+      ],
+      "primarySurface": "丹田 / 体魄与溢灵明细",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/CultivationHub.tsx:69",
+          "line": "const showTemper = state.qi >= realm.qiCap || state.bodyTemperExp > 0;"
+        },
+        {
+          "at": "src/components/panels/CultivationHub.tsx:200",
+          "line": "title={overflowQi > 0 ? `吸入 ${formatNumber(overflowQi)} 溢灵淬体` : '灵气满溢后可淬体'}"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "有实际成长或主动查看时列累计经验；非领用、非余额。",
+      "protection": "0 收益不耗灵气、不计练习；托管不代点、不得挂红点。"
+    },
+    {
+      "id": "ghostCurrency",
+      "name": "夜渡 / 雅集",
+      "class": "playground",
+      "binding": "bazaar.ghost | bazaar.gathering | 本次实际支付的原物",
+      "unit": "无统一币",
+      "sourceEvidence": [
+        {
+          "at": "src/types/game.ts:713",
+          "line": "bazaar: BazaarState;"
+        },
+        {
+          "at": "src/types/market.ts:28",
+          "line": "ghost?: GhostLedger;"
+        },
+        {
+          "at": "src/types/market.ts:29",
+          "line": "gathering?: GatheringState;"
+        },
+        {
+          "at": "src/components/panels/market/NightMarket.tsx:270",
+          "line": "return <UnderTheLamp key={`${view.session}:${state.saveEpoch}`} view={view} stones={state.spiritStones} now={now} />;"
+        },
+        {
+          "at": "src/components/panels/market/Gathering.tsx:72",
+          "line": "const offer = offers.find(o => o.id === selected);"
+        }
+      ],
+      "primarySurface": "市坊 / 当次所选会场的报价签",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/MarketPanel.tsx:139",
+          "line": "{mode === 'night' && <NightMarket />}"
+        },
+        {
+          "at": "src/components/panels/MarketPanel.tsx:140",
+          "line": "{mode === 'gathering' && <Gathering />}"
+        },
+        {
+          "at": "src/components/panels/market/Gathering.tsx:109",
+          "line": "{' · '}青眼 <CraftCueText kind=\"benefit\">+{favorGain[offer.kind]}</CraftCueText>{'\\n'}"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "夜渡看本次石价，雅集看原物/数量、青眼等分别列示；没有合计数。",
+      "protection": "场内结果可能真实影响外部物权；只有玩家同意的交易按原物扣，绝不发“鬼市币”。"
+    },
+    {
+      "id": "pokerCurrency",
+      "name": "牌局局内钱",
+      "class": "playground",
+      "binding": "V3Session.silver",
+      "unit": "局内两",
+      "sourceEvidence": [
+        {
+          "at": "src/engine/marketDao/pokerV3Types.ts:17",
+          "line": "export interface V3Session extends Session, V3Setup {"
+        },
+        {
+          "at": "src/engine/marketDao/pokerTypes.ts:67",
+          "line": "silver: number"
+        }
+      ],
+      "primarySurface": "市坊 / 商册夜席 / 当前牌桌",
+      "surfaceEvidence": [
+        {
+          "at": "src/components/panels/market/AppraisalTable.tsx:136",
+          "line": "export function AppraisalTable(props: TableProps) {"
+        },
+        {
+          "at": "src/components/panels/market/AppraisalTable.tsx:156",
+          "line": "<span>{run.silver} 两</span>"
+        }
+      ],
+      "placementStatus": "现有宿主，重排按需展示",
+      "showWhen": "坐在这局才显示；暂停回原局保留，结算只按玩法既有规则。",
+      "protection": "绝不把银两转入灵石，未开局不是零余额。"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "schema": "v15.fixture.recipe.v1",
+  "baseSourceSHA": "51d7993656ea3dc5174e6cc88e0febb79cbb471f",
+  "targetSaveSchema": 22,
+  "notSerializedSave": true,
+  "seed": 13,
+  "clockMs": 1767571200000,
+  "timezone": "UTC",
+  "phase": "Wave2+3 construction specification, not generated/passing save",
+  "isolation": {
+    "newContext": true,
+    "liveUserData": false,
+    "saveKey": "wendao_changsheng_save_v1",
+    "beforeInjection": "Require current SCHEMA_VERSION===22, serializeSave constructed state, parseSave succeeds on the identical bytes+clock; fixtureId/savePath/generatedSHA and sourceSHA in separate external manifest. On any failure stop; do not change schemaVersion by hand."
+  },
+  "fixtureId": "first-rebirth",
+  "purpose": "Account receipts across actual first reincarnation, merchant/tower-defense no double claim",
+  "checkpoint": {
+    "reincarnationCount": 0,
+    "realmIndex": 4,
+    "bestTowerWave": 200,
+    "towerPeakWave": 200
+  },
+  "setup": [
+    {
+      "id": "fresh",
+      "kind": "engine",
+      "source": "src/engine/saveEngine.ts:354-360",
+      "call": "createGrandInitialState",
+      "args": [
+        "$clockMs"
+      ],
+      "expect": "Factory emitted current integrated SCHEMA_VERSION===22, without manual version patch; else stop NOT_READY."
+    },
+    {
+      "id": "bounded-state",
+      "kind": "fixture",
+      "source": "src/engine/combatBudget/quote.test.ts:13-21",
+      "call": "fixtureOnlyPatch",
+      "args": [
+        {
+          "realmIndex": 4,
+          "domainSegment": 0,
+          "bestTowerWave": 200,
+          "towerPeakWave": 200,
+          "unlockedSystems": {
+            "derive": "REALMS[4].unlocksSystems",
+            "source": "src/data/realms.ts:54-57"
+          },
+          "worldBoss": {
+            "tickets": 1,
+            "lastTicketAt": "$clockMs",
+            "crystals": 0,
+            "lifeRebirthSeals": 3,
+            "records": {
+              "red_furnace_lord": {
+                "lifeSlain": true,
+                "everSlain": true,
+                "totalRaids": 1,
+                "bestBarsBroken": 3,
+                "claimedBarMilestones": [
+                  1,
+                  3
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": "Synthetic checkpoint only. Must satisfy actual validators; no live save injection."
+    },
+    {
+      "id": "gate",
+      "kind": "engine",
+      "source": "src/engine/reincarnationArtifactEngine.ts:16-32",
+      "call": "evaluateReincarnationGate",
+      "args": [
+        "$state"
+      ],
+      "expect": "ready true by R4,F200,red_furnace_lord life slain,3 seals; constructed checkpoint not claimed play"
+    },
+    {
+      "id": "roundtrip",
+      "kind": "engine",
+      "source": "src/engine/saveEngine.ts:365-381",
+      "call": "parseSave(serializeSave(s,now),now)",
+      "args": [
+        "$state",
+        "$clockMs"
+      ],
+      "expect": "nonnull; reserialized semantic fields equal; compare same now. Non-22 schema edits/reloads must refuse."
+    }
+  ],
+  "actions": [
+    {
+      "id": "first",
+      "kind": "engine",
+      "source": "src/engine/progressionEconomy/settlement.test.ts:117-139",
+      "call": "buildMarketDaoSyncPayload/buildCaveDaoSyncPayload + store sync",
+      "args": [
+        "$fixture_page_with_wins1_stamps0",
+        "$fixture_first_map_with_5_three-stars_and_boss1"
+      ],
+      "expect": "Use genuine builders blank(identity) and firstMap; first sync adds only valid first receipts, second same payload no delta; exact updated XP from new contract not hardcode old values"
+    },
+    {
+      "id": "rebirth",
+      "kind": "engine",
+      "source": "src/engine/progressionEconomy/settlement.test.ts:140-150",
+      "call": "useWorldStore.getState().performReincarnation",
+      "args": [],
+      "expect": "true; serialize and parse, reincarnationCount1; session isolated in Node/mock storage"
+    },
+    {
+      "id": "replay",
+      "kind": "engine",
+      "source": "src/engine/progressionEconomy/settlement.test.ts:143-150",
+      "call": "sync exact previous payload after same real access reopened",
+      "args": [],
+      "expect": "no repeat account reward or practice; new award eligible once; compare all ledgers Explicitly re-unlock market/cave in actual progression or use synthetic access only for engine test; never label a seeded re-unlock as gameplay."
+    }
+  ],
+  "reject": [
+    {
+      "case": "missing one seal, missing lifeSlain, F199, R3",
+      "expect": "gate not ready; no state/reward reset"
+    },
+    {
+      "case": "cross life repeated previous boss, out-of-order and duplicate IDs",
+      "expect": "account receipts unchanged; new valid boss still accepted"
+    },
+    {
+      "case": "old session/owner sends stale external archive",
+      "expect": "must not increase rewards"
+    }
+  ]
+}

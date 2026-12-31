@@ -1,0 +1,7425 @@
+{
+ "schema": "dot2.u4.cleanup-audit.v1",
+ "sourceSHA": "51d7993656ea3dc5174e6cc88e0febb79cbb471f",
+ "method": {
+  "trackedSourceModules": 1313,
+  "groups": {
+   "reachable": 852,
+   "test": 344,
+   "other": 117
+  },
+  "actionDeclarations": 233,
+  "counts": "每个关键字按 ASCII 标识符边界匹配 src 下 git 跟踪的 ts/tsx/js/jsx/mjs/cjs/mts/cts；包含声明/字面量/注释、同一行计一次；每组 [文件数,行数]。另外报告模块 AST 与 Rollup 实际边。",
+  "warning": "仅扫静态可见引用，不等同运行调用次数。研究脚本、外部工具、动态构造另核，尤其不能凭零跨文件引用删 Store 自调用。"
+ },
+ "entries": [
+  {
+   "id": "S01",
+   "search": "SCHEMA_VERSION",
+   "owner": "Codex 1（经济/存档）",
+   "severity": "S1",
+   "evidence": [
+    "src/engine/saveEngine.ts:47",
+    "src/engine/saveEngine.ts:267",
+    "src/engine/saveEngine.ts:316",
+    "src/engine/saveEngine.ts:319",
+    "src/engine/saveEngine.ts:373",
+    "src/saveKey.ts:2"
+   ],
+   "staticRefs": {
+    "reachable": [
+     1,
+     5
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     1,
+     2
+    ]
+   },
+   "disposition": "主卷只认数字 22；去掉 20 的升格支路，同时修携原件时 !==21 会误拒新卷的第二道门。保持原键，不改独立旁卷/剧本格式号。",
+   "gate": "带实物及未竟仪轨的 V22 在 JSON、备份码两条路均往返；19/20/21/未来/字符串/损坏输入均拒绝。"
+  },
+  {
+   "id": "S02",
+   "search": "migrateV20ToV21",
+   "owner": "Codex 1（经济/存档）",
+   "severity": "S1",
+   "evidence": [
+    "src/engine/historicalSave.ts:17",
+    "src/engine/historicalSave.ts:25",
+    "src/engine/historicalSave.ts:35",
+    "src/engine/historicalSave.ts:74",
+    "src/engine/historicalSave.ts:85",
+    "src/engine/saveEngine.ts:223",
+    "src/engine/saveEngine.ts:238"
+   ],
+   "staticRefs": {
+    "reachable": [
+     2,
+     4
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     1,
+     1
+    ]
+   },
+   "disposition": "删除 V19 冻结字段指纹、旧字段补齐与 V20 授予特权逻辑。仅留当前卷的安全 UTF-8 解包和解析。",
+   "gate": "拒绝不结算离线、不改变键值、不制造任何首礼或权益。"
+  },
+  {
+   "id": "S03",
+   "search": "historicalKey",
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S2",
+   "evidence": [
+    "src/store/saveSession.ts:8",
+    "src/store/saveSession.ts:131",
+    "src/store/saveSession.ts:138",
+    "src/store/saveSession.ts:143",
+    "src/store/saveSession.ts:153",
+    "src/store/saveSession.ts:161",
+    "src/store/saveSession.ts:206",
+    "src/store/saveSession.ts:212",
+    "src/store/saveSession.ts:246"
+   ],
+   "staticRefs": {
+    "reachable": [
+     1,
+     4
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     0,
+     0
+    ]
+   },
+   "disposition": "撤 V19 专用快照入口，不清空用户数据；存在不受理字节是 invalid，不能当成空盘新建盖回；保留 :previous、:beforeReplace、坏卷保护与 CAS。",
+   "gate": "导入非法、晚到写入、磁盘已满，主卷与保险槽逐字节不变；V22 替换正常。"
+  },
+  {
+   "id": "S04",
+   "search": "openImportedClock",
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "evidence": [
+    "src/engine/returnLedger/strike.ts:7",
+    "src/engine/returnLedger/strike.ts:15",
+    "src/engine/returnLedger/strike.ts:25",
+    "src/store/worldStore.ts:3229",
+    "src/store/worldStore.ts:3237"
+   ],
+   "staticRefs": {
+    "reachable": [
+     2,
+     3
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     0,
+     0
+    ]
+   },
+   "disposition": "删除仅旧包启用的整秒取整/WeakSet；保留已付雷击线上/离线共同结算与浮点尾差修正。",
+   "gate": "分片与整段的 V22 已付仪轨只结一次，不给任何跨版本输入计时。"
+  },
+  {
+   "id": "S05",
+   "search": "acceptMain",
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S2",
+   "evidence": [
+    "src/cloud/envelope.ts:84",
+    "src/cloud/envelope.ts:86",
+    "src/cloud/envelope.ts:89",
+    "src/cloud/client.ts:221",
+    "src/cloud/client.ts:229"
+   ],
+   "staticRefs": {
+    "reachable": [
+     1,
+     3
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     0,
+     0
+    ]
+   },
+   "disposition": "云卷准入另写了 !==21；申请窄改为同一 V22 主卷校验，不能全局替换外层信封 version 或降低世号/手记属主检查。",
+   "gate": "V22 云导出与换机恢复成功；错版拒绝且本机不动。否则“本地绿、云上全拒”。"
+  },
+  {
+   "id": "S06",
+   "search": "recoverCloudRestore",
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S2",
+   "evidence": [
+    "src/cloud/recovery.ts:5",
+    "src/cloud/recovery.ts:6",
+    "src/cloud/recovery.ts:13",
+    "src/cloud/recovery.ts:20",
+    "src/cloud/recovery.ts:27",
+    "src/cloud/recovery.ts:30",
+    "src/cloud/client.test.ts:211",
+    "src/cloud/client.test.ts:233"
+   ],
+   "staticRefs": {
+    "reachable": [
+     2,
+     4
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     1,
+     3
+    ]
+   },
+   "disposition": "保护整文件。只有主卷仍等于事务前字节才回滚旁卷；主卷已成功不倒退，不能删除模块顶部恢复副作用。",
+   "gate": "主卷已落/未落、损坏待办、旁卷写失败、并发陈旧逐键对账，不改云恢复算法。"
+  },
+  {
+   "id": "S07",
+   "search": "matchesMain",
+   "owner": "Codex 1（经济/存档）",
+   "severity": "S2",
+   "evidence": [
+    "src/engine/marketDao/archive.ts:77",
+    "src/engine/marketDao/archive.ts:98",
+    "src/engine/marketDao/archive.ts:102",
+    "src/engine/marketDao/archive.ts:104"
+   ],
+   "staticRefs": {
+    "reachable": [
+     2,
+     3
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     0,
+     0
+    ]
+   },
+   "disposition": "商册归属另写死 21，切成唯一现行版本；保留 life/era/start/seed 联合核对。",
+   "gate": "同一主卷的商册可读，错世或换人不兑现，不随主档拒旧丢真明细。"
+  },
+  {
+   "id": "S08",
+   "search": "openV21Laboratory",
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S2",
+   "evidence": [
+    "src/engine/natalCraft/identity/v21.ts:15",
+    "src/engine/natalCraft/identity/v21.ts:21",
+    "src/engine/natalCraft/identity/v21.ts:48",
+    "src/engine/natalCraft/identity/v21.ts:58",
+    "src/engine/natalCraft/identity/v21.ts:151"
+   ],
+   "staticRefs": {
+    "reachable": [
+     0,
+     0
+    ],
+    "other": [
+     1,
+     1
+    ],
+    "test": [
+     2,
+     8
+    ]
+   },
+   "disposition": "不在生产入口可达图的身份实验工具。退役或与实验用例一起改成只支持 V22；严禁据文件名删全游戏原件所有与实持证据。",
+   "gate": "工具/测试消费者先过筛；两件同型实物、归属和付款限额仍能区分；不提供旧档运行入口。"
+  },
+  {
+   "id": "S09",
+   "search": "readGameBackup",
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "evidence": [
+    "src/test/uiAuditFixtures.ts:18",
+    "src/test/uiAuditFixtures.ts:230",
+    "src/store/worldStore.ts:727",
+    "src/store/worldStore.ts:3230"
+   ],
+   "staticRefs": {
+    "reachable": [
+     4,
+     7
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     6,
+     17
+    ]
+   },
+   "disposition": "合成巡检用例也写死 21；重制为真实 V22 输入，旧样本只作拒绝负对照。",
+   "gate": "新建、导入、重置、换世从第一帧即 V22/600。"
+  },
+  {
+   "id": "T01",
+   "search": "migrateSaveToGrandTower600",
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "evidence": [
+    "src/engine/grandMigration.ts:34",
+    "src/engine/grandMigration.ts:55",
+    "src/engine/grandMigration.ts:88",
+    "src/engine/saveEngine.ts:8",
+    "src/store/worldStore.ts:1989",
+    "src/App.tsx:627"
+   ],
+   "staticRefs": {
+    "reachable": [
+     3,
+     4
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     2,
+     3
+    ]
+   },
+   "disposition": "删旧百层层号、镇守及库存折算/自动补迁；先把新建与换世接到 600 缺省，不拿旧制模板临时开局。",
+   "gate": "非法、改标签或缺正规形状的卷不给塔券、不结旧工时；首帧不依赖 useEffect 补齐。"
+  },
+  {
+   "id": "T02",
+   "search": "grandLifeDefaults",
+   "owner": "Codex 1（经济/存档）",
+   "severity": "S2",
+   "evidence": [
+    "src/engine/grandMigration.ts:10",
+    "src/engine/grandMigration.ts:18",
+    "src/engine/grandMigration.ts:24",
+    "src/engine/saveEngine.ts:354",
+    "src/engine/saveEngine.ts:362",
+    "src/store/worldStore.ts:2840",
+    "src/store/worldStore.ts:3198",
+    "src/store/worldStore.ts:3249"
+   ],
+   "staticRefs": {
+    "reachable": [
+     3,
+     10
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     1,
+     7
+    ]
+   },
+   "disposition": "不要整文件删除。先搬出纯粹的当前代构造器，保留劫池、匣、前沿、历世与当世归零语义。",
+   "gate": "新档、换世、飞升、重置分别验物权与去向，而非只断言 scale。"
+  },
+  {
+   "id": "T03",
+   "search": "migrateLegacyFloorToGrandStage",
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S2",
+   "evidence": [
+    "src/data/grandTower.ts:369",
+    "src/data/towerMilestones.ts:36",
+    "src/engine/bazaarEngine.ts:83",
+    "src/engine/progressionEngine.ts:33"
+   ],
+   "staticRefs": {
+    "reachable": [
+     5,
+     9
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     1,
+     1
+    ]
+   },
+   "disposition": "旧映射仍作当前商品、功法、塔奖的配置单位转换。写明 V22 原生门槛与身份替代后删除旧换算；绝不迁存档。",
+   "gate": "逐条同 ID 验门槛前一关/当关、金额与防重领；不得把已领的身份重新开放。"
+  },
+  {
+   "id": "T04",
+   "search": "legacyMigrationFloorCap",
+   "owner": "Codex 1＋Codex 2，Wave 2 编译合拢",
+   "severity": "S1",
+   "evidence": [
+    "src/types/game.ts:805",
+    "src/data/grandTower.ts:380",
+    "src/engine/towerAutoEngine.ts:307",
+    "src/engine/domainBudget.ts:31",
+    "src/engine/combatBudget/quote.ts:41",
+    "src/engine/combatBudget/quote.ts:44",
+    "src/engine/tribulationEngine.ts:265",
+    "src/engine/saveEngine.ts:411"
+   ],
+   "staticRefs": {
+    "reachable": [
+     8,
+     9
+    ],
+    "other": [
+     1,
+     1
+    ],
+    "test": [
+     4,
+     10
+    ]
+   },
+   "disposition": "经济线删存取与授予，只可暂留不赋值不持久化的类型占位；战斗线删注入/报价 MIGRATION；合拢删除占位。未分给其中任一线的调用由总控改。",
+   "gate": "基于真实主兵星淬的报价，无迁档保底；保留真实旧域/旧王实绩，最终无旧字段。"
+  },
+  {
+   "id": "T05",
+   "search": "legacyV20Privileges",
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "evidence": [
+    "src/types/game.ts:578",
+    "src/types/game.ts:596",
+    "src/engine/saveEngine.ts:145",
+    "src/engine/ascensionEngine.ts:108",
+    "src/engine/ascensionEngine.ts:130",
+    "src/engine/progressionUnlocks.ts:22",
+    "src/engine/progressionUnlocks.ts:38",
+    "src/data/natalCraft/compactKeys.ts:2",
+    "src/engine/natalCraft/runtimeKeys.js:31",
+    "src/engine/natalCraft/sharedKeys.ts:139"
+   ],
+   "staticRefs": {
+    "reachable": [
+     14,
+     20
+    ],
+    "other": [
+     1,
+     1
+    ],
+    "test": [
+     8,
+     12
+    ]
+   },
+   "disposition": "清 fullSeals/natalSlot/sectInfusion 旧特许、类型、继承字符串、缩写键及对应紧凑字典；不要误删其他键或让其错位解码。",
+   "gate": "逐词表重验，现行经脉/实持/阶位授予的权限仍成立。"
+  },
+  {
+   "id": "T06",
+   "search": "K_legacyV20Privileges",
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "evidence": [
+    "src/engine/gearSetEngine.ts:18",
+    "src/engine/singularityEngine.ts:53",
+    "src/engine/itemAvailability.ts:177",
+    "src/engine/cultivationDisclosure.ts:35",
+    "src/engine/craftDisclosure.ts:23",
+    "src/data/daoAttachment.ts:251",
+    "src/engine/swordDeck/equipment.ts:63",
+    "src/engine/natalCraft/growth/legacyRules.ts:258",
+    "src/engine/modifierEngine.ts:128",
+    "src/engine/trialEngine.ts:24"
+   ],
+   "staticRefs": {
+    "reachable": [
+     6,
+     13
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     0,
+     0
+    ]
+   },
+   "disposition": "逐项删除旧资格短路，不以恒真/恒假覆盖真实物权与阶位。其余生产/测试/紧凑键真实文本命中见 ledger。",
+   "gate": "同境无实绩不可借权；有真物、真实修为/师承按原准入。锁外文件只在集成期修改。"
+  },
+  {
+   "id": "T07",
+   "search": "grandTowerScale",
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "evidence": [
+    "src/engine/towerAutoEngine.ts:115",
+    "src/engine/towerAutoEngine.ts:122",
+    "src/engine/towerProgress.ts:47",
+    "src/engine/towerProgress.ts:54",
+    "src/engine/offlineEngine.ts:541",
+    "src/engine/starGuardians/engine.ts:142",
+    "src/engine/disclosureEngine.ts:15",
+    "src/engine/questEngine.ts:534"
+   ],
+   "staticRefs": {
+    "reachable": [
+     74,
+     222
+    ],
+    "other": [
+     4,
+     8
+    ],
+    "test": [
+     20,
+     41
+    ]
+   },
+   "disposition": "仅裁百层假臂/旧式数组与无参默认；ledger 按文件列出所有候选行，含必须保留的 600 真臂/类型。旧关回打、601+ 深渊不是旧档。",
+   "gate": "F99/100/101、599/600/601/800 对照，不得降权/重发；失去 600 制标记的已粘贴卷不得靠旧制分支自愈。"
+  },
+  {
+   "id": "T08",
+   "search": "claimIdleChestPatch",
+   "owner": "Codex 1（经济/存档）",
+   "severity": "S2",
+   "evidence": [
+    "src/engine/towerAutoEngine.ts:112",
+    "src/engine/towerAutoEngine.ts:118",
+    "src/engine/towerAutoEngine.ts:119",
+    "src/engine/idleChestEngine.ts:90",
+    "src/engine/idleChestEngine.ts:93",
+    "src/engine/idleChestEngine.ts:102",
+    "src/engine/towerInk/chainPush.ts:230"
+   ],
+   "staticRefs": {
+    "reachable": [
+     3,
+     5
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     2,
+     7
+    ]
+   },
+   "disposition": "托管实调 accrue 后 principalOnly=true 结本金，留余数和已封奖。false 显式领取另有结算，不能把内部工具连坐删除。",
+   "gate": "0.1s/23s/整段、在线/离线本金一致；不重复本息/奖励序号，连闯匣不丢。"
+  },
+  {
+   "id": "T09",
+   "search": "claimIdleChest",
+   "owner": "Codex 1（权益/Store）＋Wave 3 UI（真实入口）",
+   "severity": "S1",
+   "evidence": [
+    "src/App.tsx:1148",
+    "src/components/hub/HubMountain.tsx:923",
+    "src/components/hub/GatheringCoffer.tsx:97",
+    "src/components/hub/GatheringCoffer.tsx:175",
+    "src/store/worldStore.ts:525",
+    "src/store/worldStore.ts:2017",
+    "src/store/worldStore.ts:2021",
+    "src/store/worldStore.ts:2026",
+    "src/store/worldStore.ts:2027",
+    "src/store/worldStore.ts:2029"
+   ],
+   "staticRefs": {
+    "reachable": [
+     1,
+     2
+    ],
+    "other": [
+     1,
+     1
+    ],
+    "test": [
+     2,
+     9
+    ]
+   },
+   "disposition": "用户按钮仅旧山引用。先迁走封存奖励、首份收取与五星瓶熟田的一次性生效，再删除旧 UI/旧名 Action，不删结算工具。claimCofferStarter 的新手首礼不是同一笔。",
+   "gate": "V22 可达真入口显式支取；连点/断写/跨日不重发。新入口未完成前，禁止使 sealedUnits 的奖品无法到账。"
+  },
+  {
+   "id": "T10",
+   "search": "relicLifetime",
+   "owner": "Codex 1（经济/存档）",
+   "severity": "S2",
+   "evidence": [
+    "src/types/game.ts:585",
+    "src/types/game.ts:766",
+    "src/types/game.ts:767",
+    "src/engine/natalCraft/lifetime/types.ts:13",
+    "src/engine/natalCraft/lifetime/types.ts:14",
+    "src/engine/natalCraft/lifetime/types.ts:24",
+    "src/engine/natalCraft/lifetime/validate.ts:61",
+    "src/engine/saveEngine.ts:316",
+    "src/engine/natalCraft/lifetime/lifetime.test.ts:109"
+   ],
+   "staticRefs": {
+    "reachable": [
+     60,
+     106
+    ],
+    "other": [
+     7,
+     12
+    ],
+    "test": [
+     36,
+     183
+    ]
+   },
+   "disposition": "保护原件 ID、所有、实持、相态、来源、星淬/伤痕；见过不是拥有，投影与副本不是真器。保留既有 V22 世内可查轨迹，不搬运老版本卷。",
+   "gate": "同型双原件/授徒后原主失权/副本不并入真器，V22 编解码与前后归属逐对象核对。"
+  },
+  {
+   "id": "T11",
+   "search": "settleGrandTowerClearPatch",
+   "owner": "Codex 1＋Codex 2，Wave 2 编译合拢",
+   "severity": "S2",
+   "evidence": [
+    "src/engine/towerAutoEngine.ts:244",
+    "src/engine/towerAutoEngine.ts:273",
+    "src/engine/towerAutoEngine.ts:331",
+    "src/engine/towerProgress.ts:75",
+    "src/engine/towerProgress.ts:114",
+    "src/engine/domainBudget.test.ts:140"
+   ],
+   "staticRefs": {
+    "reachable": [
+     3,
+     4
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     4,
+     20
+    ]
+   },
+   "disposition": "历史通关及旧域威压仍是当代实绩；保留真实层位、已领防重与已证关回打。",
+   "gate": "首通只发一次；前沿与已通不同；试演零结算。"
+  },
+  {
+   "id": "N01",
+   "search": "nextHubMilestoneBeat",
+   "owner": "Wave 3 UI",
+   "severity": "S1",
+   "evidence": [
+    "src/App.tsx:168",
+    "src/App.tsx:306",
+    "src/App.tsx:316",
+    "src/App.tsx:322",
+    "src/App.tsx:914",
+    "src/App.tsx:1071",
+    "src/App.tsx:1083"
+   ],
+   "staticRefs": {
+    "reachable": [
+     2,
+     4
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     1,
+     14
+    ]
+   },
+   "disposition": "去非 600 的老自动导演；同一演员层仍被玩家主动看主线/回放使用。保住首礼真实认领与剧情手动重温。",
+   "gate": "不会两幕抢焦点；不看/已领/未付各走一次；主动回放不发东西。"
+  },
+  {
+   "id": "N02",
+   "search": "StrongTutorialOverlay",
+   "owner": "Codex 1（权益/Store）＋Wave 3 UI（真实入口）",
+   "severity": "S2",
+   "evidence": [
+    "src/App.tsx:242",
+    "src/App.tsx:890",
+    "src/components/onboarding/StrongTutorialOverlay.tsx:194",
+    "src/components/onboarding/StrongTutorialOverlay.tsx:507",
+    "src/components/onboarding/StrongTutorialOverlay.tsx:510",
+    "src/engine/tutorialDirector.ts:66",
+    "src/engine/tutorialDirector.ts:103",
+    "src/engine/tutorialDirector.ts:107"
+   ],
+   "staticRefs": {
+    "reachable": [
+     2,
+     3
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     1,
+     2
+    ]
+   },
+   "disposition": "强制课与轻推送汇入 U3 六次邀约。教学只是显示；先付款/授器、跳过确认、可自行重看需拆开。不能把全部 spotlight 判死。",
+   "gate": "6/23/10/4，原 43 项权限仍开，间隔≥15活跃分，滚动60分≤3，同时1；已付课先闭环，跳过不重追。"
+  },
+  {
+   "id": "N03",
+   "search": "TribulationModal",
+   "owner": "Wave 3 UI",
+   "severity": "S2",
+   "evidence": [
+    "src/App.tsx:1068",
+    "src/App.tsx:1069",
+    "src/App.tsx:1070"
+   ],
+   "staticRefs": {
+    "reachable": [
+     2,
+     3
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     1,
+     1
+    ]
+   },
+   "disposition": "雷劫、炼器、升仙三张真仪轨弹层条件各异，不是三个重复营销弹窗。只统一互斥优先级与焦点。",
+   "gate": "进行中回归先照料真实仪轨，不能丢手操或结算。"
+  },
+  {
+   "id": "UI01",
+   "search": "GachaRevealModal",
+   "owner": "Wave 3 UI",
+   "severity": "S0",
+   "evidence": [
+    "src/components/modals/GachaRevealModal.tsx:62"
+   ],
+   "staticRefs": {
+    "reachable": [
+     0,
+     0
+    ],
+    "other": [
+     1,
+     1
+    ],
+    "test": [
+     0,
+     0
+    ]
+   },
+   "disposition": "旧演出无模块入边，保住真请星台和实际开箱业务。",
+   "gate": "查主入口静态、lazy、精确 glob，以及仓外入口脚本；S0 仅对当前生产入口图及单文件成立。",
+   "fileModuleInbound": []
+  },
+  {
+   "id": "UI02",
+   "search": "ShardExchange",
+   "owner": "Wave 3 UI",
+   "severity": "S0",
+   "evidence": [
+    "src/components/panels/market/ShardExchange.tsx:12"
+   ],
+   "staticRefs": {
+    "reachable": [
+     0,
+     0
+    ],
+    "other": [
+     1,
+     1
+    ],
+    "test": [
+     0,
+     0
+    ]
+   },
+   "disposition": "仅旧展示壳；不能删除真实现存库存或实际的经济函数。",
+   "gate": "查主入口静态、lazy、精确 glob，以及仓外入口脚本；S0 仅对当前生产入口图及单文件成立。",
+   "fileModuleInbound": []
+  },
+  {
+   "id": "UI03",
+   "search": "TargetPicker",
+   "owner": "Wave 3 UI",
+   "severity": "S0",
+   "evidence": [
+    "src/components/panels/market/TargetPicker.tsx:26"
+   ],
+   "staticRefs": {
+    "reachable": [
+     0,
+     0
+    ],
+    "other": [
+     1,
+     1
+    ],
+    "test": [
+     0,
+     0
+    ]
+   },
+   "disposition": "仅旧控件；不影响普通池双人初缘 A 与原池既有账。",
+   "gate": "查主入口静态、lazy、精确 glob，以及仓外入口脚本；S0 仅对当前生产入口图及单文件成立。",
+   "fileModuleInbound": []
+  },
+  {
+   "id": "UI04",
+   "search": "Forge",
+   "owner": "Wave 3 UI",
+   "severity": "S0",
+   "evidence": [
+    "src/components/relic/Forge.tsx:262"
+   ],
+   "staticRefs": {
+    "reachable": [
+     0,
+     0
+    ],
+    "other": [
+     1,
+     1
+    ],
+    "test": [
+     0,
+     0
+    ]
+   },
+   "disposition": "只删整页旧渲染；不要误删实际锻造、自塑和结算。",
+   "gate": "查主入口静态、lazy、精确 glob，以及仓外入口脚本；S0 仅对当前生产入口图及单文件成立。",
+   "fileModuleInbound": []
+  },
+  {
+   "id": "UI05",
+   "search": "FarmSprout",
+   "owner": "Wave 3 UI",
+   "severity": "S0",
+   "evidence": [
+    "src/components/visuals/FarmSprout.tsx:10"
+   ],
+   "staticRefs": {
+    "reachable": [
+     0,
+     0
+    ],
+    "other": [
+     1,
+     1
+    ],
+    "test": [
+     0,
+     0
+    ]
+   },
+   "disposition": "独立装饰无模块入口。保留当前灵田、珍株和收成。",
+   "gate": "查主入口静态、lazy、精确 glob，以及仓外入口脚本；S0 仅对当前生产入口图及单文件成立。",
+   "fileModuleInbound": []
+  },
+  {
+   "id": "UI06",
+   "search": "HubMountain",
+   "owner": "Wave 3 UI",
+   "severity": "S1",
+   "evidence": [
+    "src/components/hub/HubMountain.tsx:108"
+   ],
+   "staticRefs": {
+    "reachable": [
+     1,
+     1
+    ],
+    "other": [
+     1,
+     1
+    ],
+    "test": [
+     1,
+     4
+    ]
+   },
+   "disposition": "主入口已换仙山图；先把挂旧山的覆盖迁到真实页面。",
+   "gate": "查主入口静态、lazy、精确 glob，以及仓外入口脚本；S0 仅对当前生产入口图及单文件成立。",
+   "fileModuleInbound": [
+    {
+     "at": "src/engine/equipmentDisclosure.test.tsx:12",
+     "edge": "static",
+     "sourceGroup": "test"
+    }
+   ]
+  },
+  {
+   "id": "UI07",
+   "search": "GatheringCoffer",
+   "owner": "Wave 3 UI",
+   "severity": "S1",
+   "evidence": [
+    "src/components/hub/GatheringCoffer.tsx:37"
+   ],
+   "staticRefs": {
+    "reachable": [
+     0,
+     0
+    ],
+    "other": [
+     2,
+     3
+    ],
+    "test": [
+     0,
+     0
+    ]
+   },
+   "disposition": "仅旧山 lazy 导入；先解决 T09 封存奖与首份收取，后裁外壳。",
+   "gate": "查主入口静态、lazy、精确 glob，以及仓外入口脚本；S0 仅对当前生产入口图及单文件成立。",
+   "fileModuleInbound": [
+    {
+     "at": "src/components/hub/HubMountain.tsx:72",
+     "edge": "lazy",
+     "sourceGroup": "other"
+    }
+   ]
+  },
+  {
+   "id": "UI08",
+   "search": "LaterDock",
+   "owner": "Wave 3 UI",
+   "severity": "S1",
+   "evidence": [
+    "src/components/hub/LaterDock.tsx:10"
+   ],
+   "staticRefs": {
+    "reachable": [
+     0,
+     0
+    ],
+    "other": [
+     2,
+     3
+    ],
+    "test": [
+     1,
+     4
+    ]
+   },
+   "disposition": "仅旧山及独立测试；以真实五域导航补测后退役旧 Dock。",
+   "gate": "查主入口静态、lazy、精确 glob，以及仓外入口脚本；S0 仅对当前生产入口图及单文件成立。",
+   "fileModuleInbound": [
+    {
+     "at": "src/components/gameUi/mobileCraft.test.tsx:4",
+     "edge": "static",
+     "sourceGroup": "test"
+    },
+    {
+     "at": "src/components/hub/HubMountain.tsx:6",
+     "edge": "static",
+     "sourceGroup": "other"
+    }
+   ]
+  }
+ ],
+ "storeCandidates": [
+  {
+   "action": "createMasterDuel",
+   "evidence": [
+    "src/store/worldStore.ts:483",
+    "src/store/worldStore.ts:1390"
+   ],
+   "astExternalReferences": [
+    {
+     "file": "src/engine/hunt27/arena.test.ts",
+     "lines": [
+      85,
+      88
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/engine/v54GearAlchemy.test.ts",
+     "lines": [
+      62
+     ],
+     "group": "test"
+    }
+   ],
+   "staticRefs": {
+    "reachable": [
+     1,
+     2
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     2,
+     3
+    ]
+   },
+   "owner": "Codex 1（经济/存档）",
+   "severity": "S1",
+   "disposition": "仅在确认所有正式对决已改走新路后裁旧桥；保留真对决引擎及互通测试。"
+  },
+  {
+   "action": "claimIdleChest",
+   "evidence": [
+    "src/store/worldStore.ts:525",
+    "src/store/worldStore.ts:2017"
+   ],
+   "astExternalReferences": [
+    {
+     "file": "src/components/hub/GatheringCoffer.tsx",
+     "lines": [
+      97
+     ],
+     "group": "other"
+    },
+    {
+     "file": "src/store/grandTowerIntegration.test.ts",
+     "lines": [
+      33,
+      37,
+      40,
+      50,
+      51,
+      62,
+      179
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/store/v11PlayerLoopIntegration.test.ts",
+     "lines": [
+      358,
+      369
+     ],
+     "group": "test"
+    }
+   ],
+   "staticRefs": {
+    "reachable": [
+     1,
+     2
+    ],
+    "other": [
+     1,
+     1
+    ],
+    "test": [
+     2,
+     9
+    ]
+   },
+   "owner": "Codex 1（经济/存档）",
+   "severity": "S1",
+   "disposition": "见 T08–T09：撤旧门，不撤本金、封存奖与首收权益。"
+  },
+  {
+   "action": "claimStarterGuardian",
+   "evidence": [
+    "src/store/worldStore.ts:528",
+    "src/store/worldStore.ts:1490"
+   ],
+   "astExternalReferences": [
+    {
+     "file": "src/store/v11PlayerLoopIntegration.test.ts",
+     "lines": [
+      93
+     ],
+     "group": "test"
+    }
+   ],
+   "staticRefs": {
+    "reachable": [
+     1,
+     2
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     1,
+     1
+    ]
+   },
+   "owner": "Codex 1（经济/存档）",
+   "severity": "S1",
+   "disposition": "非600旧选人路径；保住 F10 新手首礼、已领防重与普通池 A。"
+  },
+  {
+   "action": "markDailyBeat",
+   "evidence": [
+    "src/store/worldStore.ts:545",
+    "src/store/worldStore.ts:1618"
+   ],
+   "astExternalReferences": [],
+   "staticRefs": {
+    "reachable": [
+     1,
+     2
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     0,
+     0
+    ]
+   },
+   "owner": "Codex 1（经济/存档）",
+   "severity": "S1",
+   "disposition": "仅去 Store 包装；玩法自身写的真完成与防重奖留存，不应用按钮伪造标记。"
+  },
+  {
+   "action": "toggleEquipRelic",
+   "evidence": [
+    "src/store/worldStore.ts:640",
+    "src/store/worldStore.ts:2622"
+   ],
+   "astExternalReferences": [
+    {
+     "file": "src/engine/trialEngine.test.ts",
+     "lines": [
+      75
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/store/firstJourney/equipDurability.test.ts",
+     "lines": [
+      82,
+      95,
+      169
+     ],
+     "group": "test"
+    }
+   ],
+   "staticRefs": {
+    "reachable": [
+     1,
+     2
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     2,
+     4
+    ]
+   },
+   "owner": "Codex 1（经济/存档）",
+   "severity": "S1",
+   "disposition": "保留真器验证、槽位、实持与战备；旧包装须先把外部测试迁至实际装配动作。"
+  },
+  {
+   "action": "retryTowerAuto",
+   "evidence": [
+    "src/store/worldStore.ts:644",
+    "src/store/worldStore.ts:2636"
+   ],
+   "astExternalReferences": [
+    {
+     "file": "src/engine/returnLedger/live.test.ts",
+     "lines": [
+      174
+     ],
+     "group": "test"
+    }
+   ],
+   "staticRefs": {
+    "reachable": [
+     1,
+     2
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     1,
+     1
+    ]
+   },
+   "owner": "Codex 1（经济/存档）",
+   "severity": "S1",
+   "disposition": "旧百层重试入口先确认无生产调用，保留已证/未证、主动再战的当前路径。"
+  },
+  {
+   "action": "recordCombatProgress",
+   "evidence": [
+    "src/store/worldStore.ts:645",
+    "src/store/worldStore.ts:2646"
+   ],
+   "astExternalReferences": [
+    {
+     "file": "src/engine/battleRewards/tower.test.ts",
+     "lines": [
+      28
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/engine/chronicle/lives.test.ts",
+     "lines": [
+      362,
+      371
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/engine/lootReceipt.test.ts",
+     "lines": [
+      103
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/engine/towerProgress.test.ts",
+     "lines": [
+      52,
+      70
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/engine/trialEngine.test.ts",
+     "lines": [
+      77
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/engine/v44Foundation.test.ts",
+     "lines": [
+      38,
+      39,
+      42
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/engine/v64StoryWorld.test.ts",
+     "lines": [
+      134,
+      136,
+      137
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/engine/v7Reincarnation.test.ts",
+     "lines": [
+      86
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/store/gameFlow.test.ts",
+     "lines": [
+      128,
+      130
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/test/lifeSimulation.ts",
+     "lines": [
+      51,
+      52
+     ],
+     "group": "test"
+    }
+   ],
+   "staticRefs": {
+    "reachable": [
+     1,
+     2
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     10,
+     18
+    ]
+   },
+   "owner": "Codex 1（经济/存档）",
+   "severity": "S2",
+   "disposition": "合成全生命周期/历史脚本仍调用；不得借清入口删除战果、掉落或重复领取断言。先迁调用者。"
+  },
+  {
+   "action": "takeTowerEventReward",
+   "evidence": [
+    "src/store/worldStore.ts:646",
+    "src/store/worldStore.ts:2670"
+   ],
+   "astExternalReferences": [],
+   "staticRefs": {
+    "reachable": [
+     1,
+     2
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     0,
+     0
+    ]
+   },
+   "owner": "Codex 1（经济/存档）",
+   "severity": "S1",
+   "disposition": "仅旧奖励包装，无现行外部入口；按源码核查特殊遭遇与当前授奖现场不变后裁。"
+  },
+  {
+   "action": "recordTowerBossDefeat",
+   "evidence": [
+    "src/store/worldStore.ts:647",
+    "src/store/worldStore.ts:2694"
+   ],
+   "astExternalReferences": [
+    {
+     "file": "src/data/tiandaoArcs/arcs.test.ts",
+     "lines": [
+      96
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/engine/battleRewards/tower.test.ts",
+     "lines": [
+      29,
+      39
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/engine/chronicle/lives.test.ts",
+     "lines": [
+      363
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/engine/market.test.ts",
+     "lines": [
+      98,
+      104
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/engine/natalCraft/receipts/receipts.test.ts",
+     "lines": [
+      133,
+      137
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/engine/towerProgress.test.ts",
+     "lines": [
+      44,
+      46,
+      50,
+      67,
+      71
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/store/gameFlow.test.ts",
+     "lines": [
+      129
+     ],
+     "group": "test"
+    },
+    {
+     "file": "src/test/lifeSimulation.ts",
+     "lines": [
+      53
+     ],
+     "group": "test"
+    }
+   ],
+   "staticRefs": {
+    "reachable": [
+     1,
+     2
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     8,
+     15
+    ]
+   },
+   "owner": "Codex 1（经济/存档）",
+   "severity": "S2",
+   "disposition": "合成模拟及旧测试仍调用，主线首过须防重；先适配合法战果再撤。"
+  },
+  {
+   "action": "spendBossBreakStacks",
+   "evidence": [
+    "src/store/worldStore.ts:659",
+    "src/store/worldStore.ts:941",
+    "src/store/worldStore.ts:2067"
+   ],
+   "astExternalReferences": [],
+   "staticRefs": {
+    "reachable": [
+     1,
+     3
+    ],
+    "other": [
+     0,
+     0
+    ],
+    "test": [
+     0,
+     0
+    ]
+   },
+   "owner": "Codex 1（经济/存档）",
+   "severity": "S2",
+   "disposition": "反例：Store 文件内部异步回调仍实际调用；明确保留，不能以跨文件零引用删。"
+  }
+ ],
+ "lineLedger": {
+  "oldVersionEntitlements": {
+   "pattern": "legacyV20Privileges|LegacyV20Privileges|legacyMigrationFloorCap|enabledByLegacy",
+   "groupOwner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1：筛查；含 S2 真实用途，见施工项",
+   "files": {
+    "src/data/daoAttachment.ts": [
+     251
+    ],
+    "src/data/grandTower.ts": [
+     381
+    ],
+    "src/engine/ascensionEngine.ts": [
+     2,
+     108,
+     130
+    ],
+    "src/engine/combatBudget/quote.test.ts": [
+     61
+    ],
+    "src/engine/craftDisclosure.test.ts": [
+     57
+    ],
+    "src/engine/craftDisclosure.ts": [
+     23
+    ],
+    "src/engine/cultivationDisclosure.test.ts": [
+     31,
+     57
+    ],
+    "src/engine/cultivationDisclosure.ts": [
+     11,
+     15,
+     35
+    ],
+    "src/engine/daoLadderEngine.ts": [
+     49,
+     51
+    ],
+    "src/engine/disclosureEngine.ts": [
+     15
+    ],
+    "src/engine/domainBudget.test.ts": [
+     108,
+     112,
+     115,
+     118
+    ],
+    "src/engine/domainBudget.ts": [
+     31
+    ],
+    "src/engine/gearSetEngine.ts": [
+     18
+    ],
+    "src/engine/grandMigration.test.ts": [
+     68,
+     173,
+     193
+    ],
+    "src/engine/grandMigration.ts": [
+     88
+    ],
+    "src/engine/historicalSave.ts": [
+     2,
+     23
+    ],
+    "src/engine/itemAvailability.test.ts": [
+     58,
+     60,
+     166,
+     167
+    ],
+    "src/engine/itemAvailability.ts": [
+     51,
+     177
+    ],
+    "src/engine/loadoutPreview.test.ts": [
+     157
+    ],
+    "src/engine/marketActions.test.ts": [
+     69
+    ],
+    "src/engine/modifierEngine.ts": [
+     3,
+     128
+    ],
+    "src/engine/natalCraft/growth/legacyRules.ts": [
+     5,
+     258
+    ],
+    "src/engine/natalCraft/runtimeKeys.js": [
+     31,
+     108
+    ],
+    "src/engine/natalCraft/sharedKeys.ts": [
+     139,
+     350
+    ],
+    "src/engine/progressionUnlocks.ts": [
+     7,
+     22,
+     38
+    ],
+    "src/engine/returnLedger/live.test.ts": [
+     223
+    ],
+    "src/engine/returnLedger/strike.ts": [
+     9
+    ],
+    "src/engine/saveEngine.ts": [
+     12,
+     145,
+     238,
+     362,
+     411
+    ],
+    "src/engine/singularityEngine.ts": [
+     53,
+     63
+    ],
+    "src/engine/swordDaoEngine.ts": [
+     25
+    ],
+    "src/engine/swordDeck/equipment.ts": [
+     63
+    ],
+    "src/engine/trialEngine.ts": [
+     24
+    ],
+    "src/engine/tribulationEngine.ts": [
+     265
+    ],
+    "src/engine/tutorialDirector.ts": [
+     42
+    ],
+    "src/engine/v21DaoPhase1.test.ts": [
+     240,
+     252,
+     265
+    ],
+    "src/engine/v21SectPhase2.test.ts": [
+     139
+    ],
+    "src/store/grandTowerIntegration.test.ts": [
+     23,
+     91
+    ],
+    "src/store/worldStore.ts": [
+     769
+    ],
+    "src/types/game.ts": [
+     578,
+     596,
+     805
+    ]
+   }
+  },
+  "oldSaveAndTower": {
+   "pattern": "migrateV20ToV21|migrateSaveToGrandTower600|grandMigrationWeaponFloor|migrateLegacyFloorToGrandStage|ensureGrandTower600|:v19-original",
+   "groupOwner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1：筛查；含 S2 真实用途，见施工项",
+   "files": {
+    "src/App.tsx": [
+     628
+    ],
+    "src/data/grandTower.ts": [
+     369,
+     380
+    ],
+    "src/data/towerMilestones.ts": [
+     1,
+     36
+    ],
+    "src/engine/bazaarEngine.ts": [
+     9,
+     83
+    ],
+    "src/engine/disclosureEngine.test.ts": [
+     5,
+     137
+    ],
+    "src/engine/grandMigration.test.ts": [
+     11,
+     12,
+     13,
+     77,
+     78,
+     79
+    ],
+    "src/engine/grandMigration.ts": [
+     1,
+     8,
+     55,
+     133
+    ],
+    "src/engine/historicalSave.ts": [
+     7,
+     85
+    ],
+    "src/engine/marketActions.test.ts": [
+     19
+    ],
+    "src/engine/progressionEngine.ts": [
+     14,
+     33
+    ],
+    "src/engine/saveEngine.ts": [
+     8,
+     223,
+     319
+    ],
+    "src/engine/towerAutoEngine.ts": [
+     3,
+     307
+    ],
+    "src/store/grandTowerIntegration.test.ts": [
+     31,
+     48,
+     72,
+     87,
+     95,
+     137,
+     152,
+     217
+    ],
+    "src/store/saveSession.ts": [
+     8
+    ],
+    "src/store/worldStore.ts": [
+     28,
+     522,
+     1989,
+     1993
+    ]
+   }
+  },
+  "versionChecks": {
+   "pattern": "(?:K_schemaVersion\\]|schemaVersion)\\s*(?:[!=]==?|:)\\s*(?:19|20|21)\\b",
+   "groupOwner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1：筛查；含 S2 真实用途，见施工项",
+   "files": {
+    "src/cloud/envelope.ts": [
+     86
+    ],
+    "src/engine/grandMigration.test.ts": [
+     151
+    ],
+    "src/engine/herbImmediateUse.test.ts": [
+     45
+    ],
+    "src/engine/historicalSave.test.ts": [
+     31,
+     87,
+     103
+    ],
+    "src/engine/historicalSave.ts": [
+     79
+    ],
+    "src/engine/itemAvailability.test.ts": [
+     160
+    ],
+    "src/engine/marketActions.test.ts": [
+     22,
+     69
+    ],
+    "src/engine/marketDao/archive.ts": [
+     102
+    ],
+    "src/engine/natalCraft/identity/v21.ts": [
+     17,
+     21,
+     48,
+     58,
+     151
+    ],
+    "src/engine/natalCraft/lifetime/lifetime.test.ts": [
+     111
+    ],
+    "src/engine/prestige/ferry.test.ts": [
+     339
+    ],
+    "src/engine/returnLedger/live.test.ts": [
+     219
+    ],
+    "src/engine/returnLedger/strike.ts": [
+     15
+    ],
+    "src/engine/saveEngine.ts": [
+     267,
+     316,
+     319
+    ],
+    "src/engine/sectRtsBridge.test.ts": [
+     143,
+     148
+    ],
+    "src/engine/v21DaoPhase1.test.ts": [
+     233,
+     239
+    ],
+    "src/engine/v21SectPhase2.test.ts": [
+     332
+    ],
+    "src/test/uiAuditFixtures.ts": [
+     230
+    ]
+   }
+  },
+  "towerScaleReviewNotDeleteAll": {
+   "pattern": "grandTowerScale",
+   "groupOwner": "分路径；按 T07 经济/战斗/界面锁分派",
+   "severity": "S1：筛查；含 S2 真实用途，见施工项",
+   "files": {
+    "src/App.tsx": [
+     132,
+     168,
+     242,
+     306,
+     326,
+     627,
+     630,
+     1042,
+     1059
+    ],
+    "src/components/hub/GatheringCoffer.tsx": [
+     79
+    ],
+    "src/components/hub/HubMountain.tsx": [
+     189,
+     408,
+     414,
+     724,
+     835
+    ],
+    "src/components/layout/DaoLadderSheet.tsx": [
+     53,
+     60,
+     226,
+     258
+    ],
+    "src/components/layout/GoalCompass.tsx": [
+     44
+    ],
+    "src/components/layout/RetreatActions.tsx": [
+     259
+    ],
+    "src/components/modals/CuratedPickModal.tsx": [
+     228
+    ],
+    "src/components/modals/OfflineBriefingModal.tsx": [
+     42
+    ],
+    "src/components/modals/QuestScrollSheet.tsx": [
+     260,
+     463
+    ],
+    "src/components/mountain/ImmortalMountainMap.tsx": [
+     96
+    ],
+    "src/components/panels/AlchemyPanel.tsx": [
+     378
+    ],
+    "src/components/panels/ArmoryDomainHub.tsx": [
+     85
+    ],
+    "src/components/panels/CavePanel.tsx": [
+     726
+    ],
+    "src/components/panels/CombatPanel.tsx": [
+     59,
+     61,
+     142
+    ],
+    "src/components/panels/CultivationHub.tsx": [
+     188
+    ],
+    "src/components/panels/GearPanel.tsx": [
+     420
+    ],
+    "src/components/panels/PrestigePanel.tsx": [
+     53,
+     194
+    ],
+    "src/components/panels/TalentsPanel.tsx": [
+     121,
+     127
+    ],
+    "src/components/panels/star/StarCallAltar.tsx": [
+     311,
+     329,
+     339
+    ],
+    "src/components/panels/tower/GrandMilestoneBanner.tsx": [
+     99,
+     103
+    ],
+    "src/components/panels/tower/GrandTowerWidgets.tsx": [
+     17,
+     83
+    ],
+    "src/components/panels/tower/TowerOverlay.tsx": [
+     286
+    ],
+    "src/components/panels/tower/TowerThreshold.test.tsx": [
+     44,
+     68
+    ],
+    "src/components/panels/tower/TowerThreshold.tsx": [
+     171
+    ],
+    "src/components/panels/tower/v12UxFlow.test.tsx": [
+     95,
+     118,
+     148,
+     185,
+     210,
+     220
+    ],
+    "src/components/relic/Stage.tsx": [
+     173,
+     301
+    ],
+    "src/components/shell/FiveDomainDock.tsx": [
+     38,
+     39,
+     64,
+     83
+    ],
+    "src/components/shell/fiveDomainsUi.test.tsx": [
+     15,
+     44,
+     63,
+     82
+    ],
+    "src/data/abyss.ts": [
+     4,
+     6,
+     10
+    ],
+    "src/data/grandTower.test.ts": [
+     107
+    ],
+    "src/data/grandTower.ts": [
+     297,
+     359,
+     383
+    ],
+    "src/data/heartDemon.ts": [
+     28,
+     30,
+     34,
+     49
+    ],
+    "src/data/realms.ts": [
+     83,
+     92
+    ],
+    "src/engine/alchemyEngine.ts": [
+     330,
+     531,
+     555
+    ],
+    "src/engine/attentionEngine.ts": [
+     41
+    ],
+    "src/engine/balanceAudit.test.ts": [
+     903,
+     1076
+    ],
+    "src/engine/bazaarEngine.ts": [
+     75,
+     83
+    ],
+    "src/engine/bottleneckDiagnosis.ts": [
+     65
+    ],
+    "src/engine/caveGrid.ts": [
+     153,
+     464
+    ],
+    "src/engine/chainedOnboarding.ts": [
+     84
+    ],
+    "src/engine/cloneEngine.ts": [
+     32
+    ],
+    "src/engine/cofferEvolutionEngine.ts": [
+     35,
+     41,
+     42,
+     84
+    ],
+    "src/engine/combatBudget/quote.test.ts": [
+     69
+    ],
+    "src/engine/combatBudget/quote.ts": [
+     35
+    ],
+    "src/engine/disclosureEngine.ts": [
+     15
+    ],
+    "src/engine/domainBudget.test.ts": [
+     23
+    ],
+    "src/engine/equipmentDisclosure.ts": [
+     117
+    ],
+    "src/engine/farmEngine.ts": [
+     73
+    ],
+    "src/engine/frontierRushEngine.test.ts": [
+     55
+    ],
+    "src/engine/frontierRushEngine.ts": [
+     15,
+     67,
+     75
+    ],
+    "src/engine/grandMigration.test.ts": [
+     72,
+     156,
+     198
+    ],
+    "src/engine/grandMigration.ts": [
+     18,
+     56
+    ],
+    "src/engine/heartDemonEngine.ts": [
+     64
+    ],
+    "src/engine/idleChestEngine.ts": [
+     28,
+     61
+    ],
+    "src/engine/milestoneDirector.ts": [
+     47,
+     57,
+     87,
+     116
+    ],
+    "src/engine/natalCraft/growth/index.ts": [
+     248,
+     258
+    ],
+    "src/engine/natalCraft/growth/target26.test.ts": [
+     77
+    ],
+    "src/engine/natalCraft/growth/target26.ts": [
+     59
+    ],
+    "src/engine/natalCraft/growth/training.ts": [
+     21,
+     37,
+     38
+    ],
+    "src/engine/natalCraft/lifetime/trail28.ts": [
+     36
+    ],
+    "src/engine/nextAction.test.ts": [
+     253
+    ],
+    "src/engine/nextAction.ts": [
+     91,
+     143,
+     307
+    ],
+    "src/engine/offlineEngine.ts": [
+     79,
+     158,
+     183,
+     417,
+     422,
+     442,
+     541,
+     550,
+     579,
+     597
+    ],
+    "src/engine/onboardingProgress.test.ts": [
+     159
+    ],
+    "src/engine/onboardingProgress.ts": [
+     121
+    ],
+    "src/engine/prestigeEngine.ts": [
+     35,
+     228,
+     240
+    ],
+    "src/engine/progressionEconomy/forecast.ts": [
+     11
+    ],
+    "src/engine/progressionEconomy/investment.ts": [
+     33
+    ],
+    "src/engine/progressionEconomy/reserve.ts": [
+     11
+    ],
+    "src/engine/progressionEngine.ts": [
+     33,
+     79,
+     114,
+     134,
+     137
+    ],
+    "src/engine/progressionUnlocks.ts": [
+     18
+    ],
+    "src/engine/questEngine.test.ts": [
+     318
+    ],
+    "src/engine/questEngine.ts": [
+     63,
+     128,
+     416,
+     418,
+     422,
+     534,
+     537,
+     625,
+     684,
+     880
+    ],
+    "src/engine/realmCapEngine.test.ts": [
+     140
+    ],
+    "src/engine/realmCapEngine.ts": [
+     14,
+     49
+    ],
+    "src/engine/realmSuppression.test.ts": [
+     17
+    ],
+    "src/engine/realmSuppression.ts": [
+     10,
+     29
+    ],
+    "src/engine/resonanceEngine.test.ts": [
+     32
+    ],
+    "src/engine/resonanceEngine.ts": [
+     13
+    ],
+    "src/engine/resourceDisclosure.ts": [
+     64,
+     75,
+     80,
+     82,
+     86,
+     105,
+     109,
+     116,
+     122,
+     145,
+     161,
+     168,
+     206
+    ],
+    "src/engine/saveEngine.ts": [
+     404,
+     410,
+     412
+    ],
+    "src/engine/smartNextAction.ts": [
+     56,
+     126
+    ],
+    "src/engine/starGuardians/engine.ts": [
+     119,
+     132,
+     142,
+     236,
+     283,
+     285
+    ],
+    "src/engine/storyJournalEngine.ts": [
+     137,
+     141
+    ],
+    "src/engine/towerAutoEngine.ts": [
+     52,
+     82,
+     115,
+     247,
+     261,
+     267,
+     276,
+     296,
+     334
+    ],
+    "src/engine/towerFusion.ts": [
+     198,
+     221,
+     313,
+     448
+    ],
+    "src/engine/towerInk/artifactCombat.test.ts": [
+     15
+    ],
+    "src/engine/towerInk/guardiansCombat.test.ts": [
+     291,
+     349
+    ],
+    "src/engine/towerInk/mortalBarrier.test.ts": [
+     14,
+     16,
+     33,
+     45
+    ],
+    "src/engine/towerInk/mortalBarrier.ts": [
+     11
+    ],
+    "src/engine/towerProgress.ts": [
+     44,
+     46
+    ],
+    "src/engine/tribulationEngine.ts": [
+     36,
+     50,
+     82,
+     168,
+     183,
+     214,
+     237,
+     255,
+     258
+    ],
+    "src/engine/tutorialDirector.ts": [
+     40,
+     67,
+     214
+    ],
+    "src/engine/worldBossMetaEngine.ts": [
+     143
+    ],
+    "src/store/grandTowerIntegration.test.ts": [
+     16,
+     69,
+     71,
+     73,
+     80,
+     89
+    ],
+    "src/store/towerActions.ts": [
+     358,
+     384,
+     535
+    ],
+    "src/store/worldStore.ts": [
+     726,
+     757,
+     957,
+     965,
+     1005,
+     1222,
+     1290,
+     1460,
+     1640,
+     1675,
+     1748,
+     1933,
+     1958,
+     1991,
+     2024,
+     2027,
+     2196,
+     2408,
+     2454,
+     2480,
+     2840,
+     2888,
+     2915,
+     2947,
+     3141,
+     3198,
+     3248
+    ],
+    "src/types/game.ts": [
+     793
+    ]
+   }
+  }
+ },
+ "testCases": [
+  {
+   "at": "src/audio/inkSynth.test.ts:140",
+   "scope": "gesture-gated ink audio",
+   "test": "can unlock with the same marked control when starting from a muted V21 save",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/cloud/client.test.ts:186",
+   "scope": "道印只带主卷与受护的脉修手记",
+   "test": "已对照的云卷更新、伪造冲突摘要与本机变化均不能覆卷",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S2",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/cloud/client.test.ts:233",
+   "scope": "道印只带主卷与受护的脉修手记",
+   "test": "中断恢复只看主卷落笔；已落笔不倒退、未落笔还原先前各页",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S2",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/components/gameUi/mobileCraft.test.tsx:95",
+   "scope": "mobile-game craft primitives",
+   "test": "LaterDock elevates the center tower anchor with painted Oriental icons",
+   "markers": [
+    "LaterDock"
+   ],
+   "owner": "Wave 3 UI",
+   "severity": "S1",
+   "change": "替换为实际仙山/五域导航的可达 UI；保留零剧透、空态与触控断言。"
+  },
+  {
+   "at": "src/components/layout/sceneRouting.test.ts:62",
+   "scope": "一屏场景与聚光灯",
+   "test": "V21.5 新增抽屉与子面板锚点全部映射到精准浮层或舞台",
+   "markers": [],
+   "owner": "Wave 3 UI",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/battleRewards/tower.test.ts:128",
+   "scope": "first-frontier provenance and the right not to equip or melt an item",
+   "test": "two eligible rare originals, guaranteed payout, split+V21 replay near the real eight-hour drop-window boundary",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/cofferEvolutionEngine.test.ts:27",
+   "scope": "聚宝盆按当世有效时间保底",
+   "test": "V21 百层档和未开盆的新档不计时，旧档缺字段可续玩",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/combatBudget/quote.test.ts:60",
+   "scope": "14G2 购前和购后共用实战快照",
+   "test": "保底与原件分开，回追和威压均标注，旧塔、手操与非法关位明确拒绝",
+   "markers": [
+    "legacyMigrationFloorCap"
+   ],
+   "owner": "Codex 2（战斗）",
+   "severity": "S1",
+   "change": "撤迁移保底期望；同物同域的真实满额、旧域威压与拒报价仍独立核验。"
+  },
+  {
+   "at": "src/engine/craftDisclosure.test.ts:55",
+   "scope": "百艺逐阶披露 · 只读当前与历世证据，不写回权限",
+   "test": "旧印与已唤醒大道也保留入口",
+   "markers": [
+    "legacyV20Privileges"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "删除旧特权正例；实物、真实阶位和跨世的合法所有权用 V22 对照证明。"
+  },
+  {
+   "at": "src/engine/cultivationDisclosure.test.ts:25",
+   "scope": "修身三境 · 现有进度只加不减，是否能用仍看原规则",
+   "test": "历世高阶、已觉醒或旧版完整道印都可回看，不能凭回忆越阶操作",
+   "markers": [
+    "legacyV20Privileges"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "删除旧特权正例；实物、真实阶位和跨世的合法所有权用 V22 对照证明。"
+  },
+  {
+   "at": "src/engine/cultivationDisclosure.test.ts:50",
+   "scope": "修身三境 · 现有进度只加不减，是否能用仍看原规则",
+   "test": "剑道锁住第 0 条、待选洗练、旧本命位及器灵各自保护，不串开别的内容",
+   "markers": [
+    "legacyV20Privileges"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "删除旧特权正例；实物、真实阶位和跨世的合法所有权用 V22 对照证明。"
+  },
+  {
+   "at": "src/engine/disclosureEngine.test.ts:133",
+   "scope": "五域方案 B",
+   "test": "V21 老档、迁移、跨世和独立系统实绩保留，空模板不透支权限",
+   "markers": [
+    "migrateSaveToGrandTower600"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/domainBudget.test.ts:105",
+   "scope": "同域旁路预算",
+   "test": "迁移保底只补已证域的战斗槽，追平后退出，不写入原件或库存",
+   "markers": [
+    "legacyMigrationFloorCap"
+   ],
+   "owner": "Codex 2（战斗）",
+   "severity": "S1",
+   "change": "撤迁移保底期望；同物同域的真实满额、旧域威压与拒报价仍独立核验。"
+  },
+  {
+   "at": "src/engine/equipmentDisclosure.test.tsx:70",
+   "scope": "V8-36 每星 20 级强化↔升星长线曲线与 V19 存档兼容",
+   "test": "Lv.1 保持 12 灵石，Lv.1 → Lv.200 价格与收益平滑单调递增，且 V19 存档无损往返",
+   "markers": [],
+   "owner": "Wave 3 UI",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/equipmentDisclosure.test.tsx:117",
+   "scope": "V8-36 运行时渐进披露与零剧透守卫",
+   "test": "炼气开局新档：藏剑阁、仙山与行囊绝对不出现未解锁术语与零数量器魄",
+   "markers": [
+    "HubMountain"
+   ],
+   "owner": "Wave 3 UI",
+   "severity": "S1",
+   "change": "替换为实际仙山/五域导航的可达 UI；保留零剧透、空态与触控断言。"
+  },
+  {
+   "at": "src/engine/equipmentDisclosure.test.tsx:180",
+   "scope": "V8-36 运行时渐进披露与零剧透守卫",
+   "test": "炼气圆满刚得第 2 件兵器：不提前炸出铸剑炉、器魄与闭关意向，保住单焦点首屏",
+   "markers": [
+    "HubMountain"
+   ],
+   "owner": "Wave 3 UI",
+   "severity": "S1",
+   "change": "替换为实际仙山/五域导航的可达 UI；保留零剧透、空态与触控断言。"
+  },
+  {
+   "at": "src/engine/equipmentDisclosure.test.tsx:228",
+   "scope": "V8-36 运行时渐进披露与零剧透守卫",
+   "test": "阶段推进：Lv.20 满重自动变形【升星突破】，三大殿堂按阶段浮现，5★ 破限至 150/200",
+   "markers": [
+    "HubMountain"
+   ],
+   "owner": "Wave 3 UI",
+   "severity": "S1",
+   "change": "替换为实际仙山/五域导航的可达 UI；保留零剧透、空态与触控断言。"
+  },
+  {
+   "at": "src/engine/exploration/scrolls.test.ts:103",
+   "scope": "五门无序，旧游可温",
+   "test": "原有七迹保持原序、原产物，兼容 V20 与 V21；今生未破关只读，不可再领",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/grandMigration.test.ts:31",
+   "scope": "文件级",
+   "test": "十五个落点、插值舍入、深渊百带无漂移",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "移除旧迁移正例，保留为非 V22 拒绝的最小输入；若同时断言现行里程碑/物权，另以原生 V22 验。"
+  },
+  {
+   "at": "src/engine/grandMigration.test.ts:40",
+   "scope": "文件级",
+   "test": "V21 旧 %i 层，保原钱包与独立已领、峰值、仙阶",
+   "markers": [
+    "grandMigrationWeaponFloor",
+    "legacyMigrationFloorCap"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "移除旧迁移正例，保留为非 V22 拒绝的最小输入；若同时断言现行里程碑/物权，另以原生 V22 验。"
+  },
+  {
+   "at": "src/engine/grandMigration.test.ts:82",
+   "scope": "文件级",
+   "test": "已领取的 10 个永久身份各对齐一次，深渊仙印按新带宽追加",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "移除旧迁移正例，保留为非 V22 拒绝的最小输入；若同时断言现行里程碑/物权，另以原生 V22 验。"
+  },
+  {
+   "at": "src/engine/grandMigration.test.ts:103",
+   "scope": "文件级",
+   "test": "镇守向下对齐、保留余秒，委托和旧战力指纹不作为新关通关凭证",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "移除旧迁移正例，保留为非 V22 拒绝的最小输入；若同时断言现行里程碑/物权，另以原生 V22 验。"
+  },
+  {
+   "at": "src/engine/grandMigration.test.ts:140",
+   "scope": "文件级",
+   "test": "旧离线按旧路径只结一次；渡劫、V20 与重生高水位分别保留",
+   "markers": [
+    "schemaVersion: 20"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "移除旧迁移正例，保留为非 V22 拒绝的最小输入；若同时断言现行里程碑/物权，另以原生 V22 验。"
+  },
+  {
+   "at": "src/engine/grandMigration.test.ts:164",
+   "scope": "文件级",
+   "test": "V21 往返包含封存残余、劫池、入场锁、匣和可选字段，拒收越界与破损嵌套值",
+   "markers": [
+    "legacyMigrationFloorCap"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "移植整组嵌套坏值与匣、劫池往返为 V22，仅删迁移字段。"
+  },
+  {
+   "at": "src/engine/herbImmediateUse.test.ts:38",
+   "scope": "V8-40A 筑基灵草",
+   "test": "兑换一次即持久化，重读后不能重复卖出",
+   "markers": [
+    "schemaVersion: 21"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/historicalSave.test.ts:24",
+   "scope": "旧卷续行",
+   "test": "原始与导出的旧卷都保留实数，不猜测亲临旧事，旧的公共解析边界不变",
+   "markers": [
+    "readGameBackup",
+    "schemaVersion: 21"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "旧版成功升级/专存语义退役；改断言明示拒绝、原始字节/恢复键不动。"
+  },
+  {
+   "at": "src/engine/historicalSave.test.ts:40",
+   "scope": "旧卷续行",
+   "test": "用冻结的旧序列化器逐字段复核：169 项必需、3 项可缺，V21 增量不得伪装成旧权益",
+   "markers": [
+    "readGameBackup"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "旧版成功升级/专存语义退役；改断言明示拒绝、原始字节/恢复键不动。"
+  },
+  {
+   "at": "src/engine/historicalSave.test.ts:53",
+   "scope": "旧卷续行",
+   "test": "首次写入前按字节留存旧卷，后续日常保存不覆盖它",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "旧版成功升级/专存语义退役；改断言明示拒绝、原始字节/恢复键不动。"
+  },
+  {
+   "at": "src/engine/historicalSave.test.ts:67",
+   "scope": "旧卷续行",
+   "test": "另一页先更新、旧卷留存失败或空间不足，不覆盖主卷",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "用 V22 重建坏对象、重复占用/并发失败保护；旧卷只作拒绝负例。"
+  },
+  {
+   "at": "src/engine/historicalSave.test.ts:83",
+   "scope": "旧卷续行",
+   "test": "残卷、伪装的新版、坏物品、越层领取及非整层一律只读拒绝",
+   "markers": [
+    "schemaVersion: 19"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "用 V22 重建坏对象、重复占用/并发失败保护；旧卷只作拒绝负例。"
+  },
+  {
+   "at": "src/engine/historicalSave.test.ts:98",
+   "scope": "旧卷续行",
+   "test": "旧式 V%i 续用既有层数和战备，不推断亲破记录",
+   "markers": [
+    "readGameBackup",
+    "schemaVersion: 21"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "旧版成功升级/专存语义退役；改断言明示拒绝、原始字节/恢复键不动。"
+  },
+  {
+   "at": "src/engine/historicalSave.test.ts:108",
+   "scope": "旧卷续行",
+   "test": "无来由的托付、虚构的熟路和重复占用的镇妖余时不能读入",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "用 V22 重建坏对象、重复占用/并发失败保护；旧卷只作拒绝负例。"
+  },
+  {
+   "at": "src/engine/hunt27/catalog.test.ts:62",
+   "scope": "all-species, read-only attributed acquisition routes",
+   "test": "repeated lookups do not mutate V21, invoke random, or leak unopened offers/next innate/lot",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/hunt27/catalog.test.ts:89",
+   "scope": "treasure hall: read real settlement instead of assuming the secret lot",
+   "test": "reads only the actual current-life advance through real settlement and V21 reload, not its other lots or an old life",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/itemAvailability.test.ts:56",
+   "scope": "state-specific item availability",
+   "test": "preserves bound vs worn vs extra natal seat and early legacy rights without moving a relic",
+   "markers": [
+    "legacyV20Privileges"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "删除旧特权正例；实物、真实阶位和跨世的合法所有权用 V22 对照证明。"
+  },
+  {
+   "at": "src/engine/itemAvailability.test.ts:157",
+   "scope": "state-specific item availability",
+   "test": "projects migrated V20 privileges rather than imposing the V21 natal-tier gate on that save",
+   "markers": [
+    "legacyV20Privileges",
+    "schemaVersion: 20"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "删除旧特权正例；实物、真实阶位和跨世的合法所有权用 V22 对照证明。"
+  },
+  {
+   "at": "src/engine/itemAvailability.test.ts:169",
+   "scope": "state-specific item availability",
+   "test": "is deterministic and read-only after a real V21 save round trip",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/journey26/compass.test.ts:63",
+   "scope": "V26 opt-in live journey",
+   "test": "offers same UID carry separately from epoch, full receipt data survives a genuine V21 round trip, no namesake substitute",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/loadoutPreview.test.ts:150",
+   "scope": "eligibility, scenes and claims",
+   "test": "respects gift, lone-sword occupancy, independent early natal and legacy privileges",
+   "markers": [
+    "legacyV20Privileges"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "删除旧特权正例；实物、真实阶位和跨世的合法所有权用 V22 对照证明。"
+  },
+  {
+   "at": "src/engine/market.test.ts:169",
+   "scope": "仙坊供货",
+   "test": "V19 原货架经历史导入、刷新和现行存档往返不丢账",
+   "markers": [
+    "readGameBackup"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/marketActions.test.ts:63",
+   "scope": "仙坊 · 合成旧卷 V$schemaVersion",
+   "test": "原键和备份码不需要新字段；赴会只追加本场，不动已付丹炉、锁货或定轨",
+   "markers": [
+    "legacyV20Privileges",
+    "readGameBackup",
+    "schemaVersion === 20"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "删除旧特权正例；实物、真实阶位和跨世的合法所有权用 V22 对照证明。"
+  },
+  {
+   "at": "src/engine/marketActions.test.ts:130",
+   "scope": "仙坊 · 单次落契",
+   "test": "先写后显：神识鉴照、买断、换草同档可重读，结算监听者看不到中间态",
+   "markers": [
+    "readGameBackup"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/marketDao/world.test.ts:207",
+   "scope": "夜渡商册 · 本机合成主卷",
+   "test": "双页同一匣只付一份，刷新不重发；V21原件与博古架同时见证",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/natalCraft/growth/target26.test.ts:92",
+   "scope": "剑鸣大成",
+   "test": "抽样边界、星限硬截断和 V21 单次履历",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/natalCraft/identity/identity.test.ts:175",
+   "scope": "host handoff and the deliberately unbounded event stream",
+   "test": "keeps the real disciple keepsake and later visit separate from a new same-type V21 draw",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/natalCraft/identity/identity.test.ts:196",
+   "scope": "文件级",
+   "test": "a protagonist V21 slot cannot prove that the pupil was the combatant or lend a finished sword by lookup",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/natalCraft/identity/identity.test.ts:211",
+   "scope": "文件级",
+   "test": "V21 lightning registrations may be live on a ZERO-thunder original; disabling native sources leaves none; diagnostics do not emit a shot",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/natalCraft/lifetime/lifetime.test.ts:100",
+   "scope": "V21 compact original property",
+   "test": "legacy replica, phantom, actual redemption, historical unknown and cap-safe failures",
+   "markers": [
+    "readGameBackup",
+    "schemaVersion:20"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/natalCraft/receipts/receipts.test.ts:69",
+   "scope": "same event, same current wallet is not a new roll",
+   "test": "compares all five genuine rolled kind offers against real Store payments, V21 reload, zero preview RNG and three next-box rolls only",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/prestige/ferry.test.ts:319",
+   "scope": "渡口 · 三条入口共用的真实写入",
+   "test": "同一时刻与随机流下，阅读 35 秒、中途跳过、直接签下，所得完整 V21 字节一致且可重读",
+   "markers": [
+    "schemaVersion: 21"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/realmCapEngine.test.ts:145",
+   "scope": "文件级",
+   "test": "炼气实付 2★ 后能强化至 Lv.40，原件、扣款和越境上限随 V21 保存",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/realmSuppression.test.ts:51",
+   "scope": "五域道压",
+   "test": "V21 百层档无道压，世界 BOSS 不带塔内结算上下文",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/returnLedger/live.test.ts:194",
+   "scope": "V23 live return observation",
+   "test": "paid interrupted strike at $ms ms using true V21 roundtrips",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/returnLedger/live.test.ts:214",
+   "scope": "V23 live return observation",
+   "test": "a manually imported V20 (%s) uses its historical strike clock only once, even when the V21 retains privileges",
+   "markers": [
+    "legacyV20Privileges",
+    "schemaVersion:20"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "删除旧特权正例；实物、真实阶位和跨世的合法所有权用 V22 对照证明。"
+  },
+  {
+   "at": "src/engine/saveEngine.test.ts:15",
+   "scope": "V21 存档",
+   "test": "原键名往返保留设置、装备、后台镇妖、已投药炉与时间戳",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/saveEngine.test.ts:37",
+   "scope": "V21 存档",
+   "test": "读取时清除临时结算并钳制未来时间戳",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/saveEngine.test.ts:43",
+   "scope": "V21 存档",
+   "test": "备份码往返保留中文",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/saveEngine.test.ts:49",
+   "scope": "V21 存档",
+   "test": "拒绝 V1 至 V19、未来版本及无法解析的 JSON",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/saveEngine.test.ts:58",
+   "scope": "文件级",
+   "test": "V20 玉印、参悟、保底和星辉均完整往返",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/saveEngine.test.ts:65",
+   "scope": "文件级",
+   "test": "V20/V21 缺少 RTS V5 字段时保留旧灵脉、用时与胜场，继续使用原存档键",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/saveEngine.test.ts:78",
+   "scope": "文件级",
+   "test": "RTS V5 新战绩跨刷新完整往返并拒绝非法范围和悬空 ID",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/saveEngine.test.ts:89",
+   "scope": "文件级",
+   "test": "旧主卷缺省剑意补空，往返去重并排除非法编号和关数",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/saveEngine.test.ts:99",
+   "scope": "文件级",
+   "test": "以前世初始化的六百层新世继承永久剑意，不带走道证、借招或局号",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/saveEngine.test.ts:120",
+   "scope": "文件级",
+   "test": "V19 冻结原文及备份码经实际导入路径补空剑意，首胜写回后再导入不丢失",
+   "markers": [
+    "readGameBackup"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/saveEngine.test.ts:141",
+   "scope": "V21 五项玩家循环增量",
+   "test": "缺省不写入旧档，五项非空及显式 false 均能往返",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/saveEngine.test.ts:151",
+   "scope": "V21 五项玩家循环增量",
+   "test": "非法字段 %s 安全拒绝",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/sectRtsBridge.test.ts:141",
+   "scope": "宗道 V5 主线桥接",
+   "test": "V21 开战并保存、刷新本世战果",
+   "markers": [
+    "schemaVersion: 19",
+    "schemaVersion: 21"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/sectRtsTutorial.test.ts:90",
+   "scope": "三峰夺脉 · 演练封闭于山图内",
+   "test": "含占脉战绩的真实 V21、宗门与已开正式战局均不被演练覆盖",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/storyJournalEngine.test.ts:167",
+   "scope": "文件级",
+   "test": "V21 老档保留原形，新字段白名单去重、幂等且可往返",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/towerInk/daoAspect.test.ts:475",
+   "scope": "附身与极境主印合二为一、专精封顶、小游戏幂等回流与 V21 存档兼容",
+   "test": "阵道/商道 7 重升级门槛可读且 V21 存档完全向后兼容并往返保留新字段",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/treasurePreview.test.ts:121",
+   "scope": "curated read model",
+   "test": "reloads and resets through real V21 paths; the same head is reevaluated in the new life",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/tutorialDirector.test.ts:78",
+   "scope": "600 关引导导演",
+   "test": "与披露表逐项对齐，三步短句，静默节点不能记教学回执",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "6 邀约重排后换触发面，已付、已领、跳过、真实达标及拒绝不得削弱。"
+  },
+  {
+   "at": "src/engine/tutorialDirector.test.ts:89",
+   "scope": "600 关引导导演",
+   "test": "1-1 到 3-50 披露与真实动作串联，先强化后十连，未行动不能提前完成",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "6 邀约重排后换触发面，已付、已领、跳过、真实达标及拒绝不得削弱。"
+  },
+  {
+   "at": "src/engine/tutorialDirector.test.ts:187",
+   "scope": "600 关引导导演",
+   "test": "V21 接受封闭回执集合，未发放、越级、刷新、跳过及伪造键均不能刷料",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "6 邀约重排后换触发面，已付、已领、跳过、真实达标及拒绝不得削弱。"
+  },
+  {
+   "at": "src/engine/tutorialDirector.test.ts:205",
+   "scope": "600 关引导导演",
+   "test": "后段 %s 保留前置，领料、读档与跳过互斥",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "6 邀约重排后换触发面，已付、已领、跳过、真实达标及拒绝不得削弱。"
+  },
+  {
+   "at": "src/engine/tutorialDirector.test.ts:241",
+   "scope": "600 关引导导演",
+   "test": "已掌握优先于首礼，允许熟手在新世第一次发现后期系统",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "6 邀约重排后换触发面，已付、已领、跳过、真实达标及拒绝不得削弱。"
+  },
+  {
+   "at": "src/engine/tutorialDirector.test.ts:253",
+   "scope": "600 关引导导演",
+   "test": "旧进度只记已开放项目，原剧情保留，跨世不重教，百层无改动",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "6 邀约重排后换触发面，已付、已领、跳过、真实达标及拒绝不得削弱。"
+  },
+  {
+   "at": "src/engine/tutorialDirector.test.ts:267",
+   "scope": "600 关引导导演",
+   "test": "越境优先能兑现的突破，次选可负担的强化，失败兜底，成长或通关即撤",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "6 邀约重排后换触发面，已付、已领、跳过、真实达标及拒绝不得削弱。"
+  },
+  {
+   "at": "src/engine/v21DaoPhase1.test.ts:223",
+   "scope": "文件级",
+   "test": "V20 旧键首载、导入码和 V21 回读保留已付本命、装备、极境、账本及仪轨",
+   "markers": [
+    "legacyV20Privileges",
+    "schemaVersion: 20",
+    "schemaVersion: 21"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "删除旧特权正例；实物、真实阶位和跨世的合法所有权用 V22 对照证明。"
+  },
+  {
+   "at": "src/engine/v21SectPhase2.test.ts:133",
+   "scope": "V21 宗道第二期",
+   "test": "宗印释能逐阶释放，化神初期香火至多增加 15%，旧档保底有效",
+   "markers": [
+    "legacyV20Privileges"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "删除旧特权正例；实物、真实阶位和跨世的合法所有权用 V22 对照证明。"
+  },
+  {
+   "at": "src/engine/v21SectPhase2.test.ts:324",
+   "scope": "V21 宗道第二期",
+   "test": "V20 与 V21 第一阶段缺字段时保留原宗门，补全默认值并稳定往返",
+   "markers": [
+    "schemaVersion: 21"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/engine/v837Pulse.test.ts:99",
+   "scope": "V8-37 数值脉冲重塑、纵深成长与无损移渡锋芒",
+   "test": "换装「无损移渡锋芒」严格守恒灵石，超上限返还溢额，且 V21 存档往返完整",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/store/grandTowerIntegration.test.ts:29",
+   "scope": "V9 Grand Tower 600 store integration",
+   "test": "前台与离线合并封存，不能重复收取，六百关模式 %s",
+   "markers": [
+    "claimIdleChest"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "迁至可达的 V22 本金/封存奖实际入口，保持重复收取、跨世与五星瓶守卫。"
+  },
+  {
+   "at": "src/store/grandTowerIntegration.test.ts:43",
+   "scope": "V9 Grand Tower 600 store integration",
+   "test": "迁入六百关后仍能收取旧匣一次，重置不串账",
+   "markers": [
+    "claimIdleChest"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "迁至可达的 V22 本金/封存奖实际入口，保持重复收取、跨世与五星瓶守卫。"
+  },
+  {
+   "at": "src/store/grandTowerIntegration.test.ts:69",
+   "scope": "V9 Grand Tower 600 store integration",
+   "test": "migrates fresh and legacy saves into grandTowerScale 600",
+   "markers": [
+    "legacyMigrationFloorCap"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "撤迁移保底期望；同物同域的真实满额、旧域威压与拒报价仍独立核验。"
+  },
+  {
+   "at": "src/store/grandTowerIntegration.test.ts:94",
+   "scope": "V9 Grand Tower 600 store integration",
+   "test": "chains seamlessly from 1-1 through 1-15, raises idle stones, offers stage-15 weapon, and cashes out voluntarily",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/store/grandTowerIntegration.test.ts:136",
+   "scope": "V9 Grand Tower 600 store integration",
+   "test": "enforces grandTowerWorldLimit at domain boundary 1-50 until breakthrough",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/store/grandTowerIntegration.test.ts:151",
+   "scope": "V9 Grand Tower 600 store integration",
+   "test": "supports heart demon ignite/calm, pending loot boxes, and 5-minute sealed idle chest claims",
+   "markers": [
+    "claimIdleChest"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "迁至可达的 V22 本金/封存奖实际入口，保持重复收取、跨世与五星瓶守卫。"
+  },
+  {
+   "at": "src/store/grandTowerIntegration.test.ts:216",
+   "scope": "V9 Grand Tower 600 store integration",
+   "test": "routes cultivationGoal and 以魔炼道 breakthrough through V9 grand progression",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/store/hunt27/field28.test.ts:38",
+   "scope": "山河机缘只接现有战斗结算凭据",
+   "test": "丹田初开的真实 V21：未解锁的炉不报可达，出生竹剑通过已存在的塔内行装检查",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/store/natalCraft/study26.test.ts:159",
+   "scope": "V26B paid, one-seat observation through actual equipment transactions",
+   "test": "never mints a right or publishes a preview on a failed/stale V21 write; a reload needs new consent",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/store/natalCraft/study26.test.ts:172",
+   "scope": "V26B paid, one-seat observation through actual equipment transactions",
+   "test": "rejects tampered source, sibling, timestamp, doubled hand or unseen selection in native V21; no legacy default is written",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/store/questActions.test.ts:140",
+   "scope": "production quest writer",
+   "test": "does not archive or pay an unrecorded input until the one optional call; a subsequent real click or V21 reload cannot pay again",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/store/v11PlayerLoopIntegration.test.ts:75",
+   "scope": "V11 三路合拢全链路集成测试（Codex A + Codex B + Antigravity）",
+   "test": "开局 10 分钟过 1-10 赠令实抽首位护道人且 V21 存档幂等",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/store/v11PlayerLoopIntegration.test.ts:315",
+   "scope": "V11 三路合拢全链路集成测试（Codex A + Codex B + Antigravity）",
+   "test": "练功大阵在线/离线按 8 秒整数槽持续累积阵道自然经验，掌天青瓶加速灵草生长并触发 5★ 每日催熟",
+   "markers": [
+    "claimIdleChest"
+   ],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "迁至可达的 V22 本金/封存奖实际入口，保持重复收取、跨世与五星瓶守卫。"
+  },
+  {
+   "at": "src/store/v11PlayerLoopIntegration.test.ts:373",
+   "scope": "V11 三路合拢全链路集成测试（Codex A + Codex B + Antigravity）",
+   "test": "轮回长生录并行保留上一世先天命格（零 V21 存档扩字段）+ 凡胎界壁战前提示正确切换",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  },
+  {
+   "at": "src/test/uiAuditFixtures.test.ts:16",
+   "scope": "文件级",
+   "test": "%s 通过真实 V21 导入并保留该阶段的操作",
+   "markers": [],
+   "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+   "severity": "S1",
+   "change": "检查测试本体、describe 的参数化夹具及依赖：旧版本成功分支替换为拒绝；当前权益、受损拒绝、并发、计时等原断言用 V22 重跑，不按名称整文件删。"
+  }
+ ],
+ "chunkAudit": {
+  "configuration": [
+   "vite.config.ts:78",
+   "vite.config.ts:108",
+   "vite.config.ts:109",
+   "vite.config.ts:115",
+   "vite.config.ts:117",
+   "vite.config.ts:119",
+   "vite.config.ts:132",
+   "vite.config.ts:133"
+  ],
+  "owner": "Codex 1 提案；锁外路径由 Wave 2 总控串行",
+  "severity": "S2",
+  "probeOptions": "官方 Vite 配置叠加 write:false / minify:false / reportCompressedSize:false，单独 getModuleInfo 观察器；不是金库大小或压缩性能测试",
+  "warning": "Circular chunk: world-data -> world-rules -> world-data. Please adjust the manual chunk logic for these chunks.",
+  "chunks": {
+   "world-data": {
+    "countOfSourceModules": 66,
+    "actualStaticChunkImports": [
+     "world-rules",
+     "palette"
+    ]
+   },
+   "world-rules": {
+    "countOfSourceModules": 182,
+    "actualStaticChunkImports": [
+     "world-data",
+     "react-vendor",
+     "saveKey",
+     "palette"
+    ]
+   }
+  },
+  "format": "[导入者,1-based 原始静态 import/re-export 行号数组,被导入者]；Rollup 明细含已列于 chunk 的模块，非逐导出利用率",
+  "dataToRules": [
+   [
+    "src/data/daoAttachment.ts",
+    [
+     7
+    ],
+    "src/engine/daoLadderEngine.ts"
+   ],
+   [
+    "src/data/daoAttachment.ts",
+    [
+     8
+    ],
+    "src/engine/caveGrid.ts"
+   ],
+   [
+    "src/data/daoAttachment.ts",
+    [
+     9
+    ],
+    "src/engine/gearSetEngine.ts"
+   ],
+   [
+    "src/data/daoAttachment.ts",
+    [
+     10
+    ],
+    "src/engine/starGuardians/engine.ts"
+   ],
+   [
+    "src/data/natalCraft/builtinRules.ts",
+    [
+     2
+    ],
+    "src/engine/natalCraft/builtins.ts"
+   ],
+   [
+    "src/data/natalCraft/compactKeys.ts",
+    [
+     2
+    ],
+    "src/engine/natalCraft/runtimeKeys.js"
+   ],
+   [
+    "src/data/strongTutorials.ts",
+    [
+     4
+    ],
+    "src/engine/curatedPickEngine.ts"
+   ],
+   [
+    "src/data/strongTutorials.ts",
+    [
+     5
+    ],
+    "src/engine/natalCraft/lifetime/core.ts"
+   ],
+   [
+    "src/data/strongTutorials.ts",
+    [
+     6
+    ],
+    "src/engine/natalCraft/growth/training.ts"
+   ],
+   [
+    "src/data/strongTutorials.ts",
+    [
+     7
+    ],
+    "src/engine/caveGrid.ts"
+   ],
+   [
+    "src/data/strongTutorials.ts",
+    [
+     8
+    ],
+    "src/engine/pocketCosmosEngine.ts"
+   ],
+   [
+    "src/data/strongTutorials.ts",
+    [
+     9
+    ],
+    "src/engine/progressionUnlocks.ts"
+   ],
+   [
+    "src/data/strongTutorials.ts",
+    [
+     10
+    ],
+    "src/engine/prestige/skyBeat.ts"
+   ]
+  ],
+  "rulesToData": [
+   [
+    "src/engine/alchemyEngine.ts",
+    [
+     6
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/alchemyEngine.ts",
+    [
+     9
+    ],
+    "src/data/schools.ts"
+   ],
+   [
+    "src/engine/alchemyEngine.ts",
+    [
+     10
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/alchemyEngine.ts",
+    [
+     11
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/alchemyEngine.ts",
+    [
+     12
+    ],
+    "src/data/formations.ts"
+   ],
+   [
+    "src/engine/alchemyEngine.ts",
+    [
+     13
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/alchemyEngine.ts",
+    [
+     17
+    ],
+    "src/data/karmaRealms.ts"
+   ],
+   [
+    "src/engine/arenaRules.ts",
+    [
+     2
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/arenaRules.ts",
+    [
+     3
+    ],
+    "src/data/heartDemon.ts"
+   ],
+   [
+    "src/engine/arenaRules.ts",
+    [
+     5
+    ],
+    "src/data/arena.ts"
+   ],
+   [
+    "src/engine/arenaRules.ts",
+    [
+     10
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/ascensionEngine.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/ascensionEngine.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/ascensionEngine.ts",
+    [
+     11
+    ],
+    "src/data/ascension.ts"
+   ],
+   [
+    "src/engine/ascensionEngine.ts",
+    [
+     12
+    ],
+    "src/data/abyss.ts"
+   ],
+   [
+    "src/engine/ascensionEngine.ts",
+    [
+     13
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/ascensionEngine.ts",
+    [
+     14
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/ascensionEngine.ts",
+    [
+     15
+    ],
+    "src/data/trials.ts"
+   ],
+   [
+    "src/engine/attentionEngine.ts",
+    [
+     1
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/attentionEngine.ts",
+    [
+     4
+    ],
+    "src/data/schools.ts"
+   ],
+   [
+    "src/engine/attentionEngine.ts",
+    [
+     7,
+     26
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/attentionEngine.ts",
+    [
+     8
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/attentionEngine.ts",
+    [
+     13
+    ],
+    "src/data/heartDemon.ts"
+   ],
+   [
+    "src/engine/attentionEngine.ts",
+    [
+     16
+    ],
+    "src/data/meridians.ts"
+   ],
+   [
+    "src/engine/attentionEngine.ts",
+    [
+     25
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     5
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     10
+    ],
+    "src/data/gearDepth.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     14
+    ],
+    "src/data/karmaRealms.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     15
+    ],
+    "src/data/heartDemon.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     16
+    ],
+    "src/data/arena.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     17
+    ],
+    "src/data/schools.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     18
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     20
+    ],
+    "src/data/attributes.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     21
+    ],
+    "src/data/buildings.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     23
+    ],
+    "src/data/refining.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     26
+    ],
+    "src/data/codex.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     27
+    ],
+    "src/data/destinies.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     28
+    ],
+    "src/data/formations.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     29
+    ],
+    "src/data/meridians.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     30
+    ],
+    "src/data/ascension.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     31
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/attributeEngine.ts",
+    [
+     32
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/battleMedicine.ts",
+    [
+     1
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/battleMedicine.ts",
+    [
+     4
+    ],
+    "src/data/alchemyDepth.ts"
+   ],
+   [
+    "src/engine/battleMedicine.ts",
+    [
+     5
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/battleMedicine.ts",
+    [
+     6
+    ],
+    "src/data/karmaRealms.ts"
+   ],
+   [
+    "src/engine/battleRewards/recovery27.ts",
+    [
+     1
+    ],
+    "src/data/abyss.ts"
+   ],
+   [
+    "src/engine/battleRewards/recovery27.ts",
+    [
+     3
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/battleRewards/tower.ts",
+    [
+     2
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/bazaarEngine.ts",
+    [
+     2
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/bazaarEngine.ts",
+    [
+     4
+    ],
+    "src/data/daoLadder.ts"
+   ],
+   [
+    "src/engine/bazaarEngine.ts",
+    [
+     5
+    ],
+    "src/data/curios.ts"
+   ],
+   [
+    "src/engine/bazaarEngine.ts",
+    [
+     9
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/bazaarEngine.ts",
+    [
+     10
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/bazaarEngine.ts",
+    [
+     12
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/bazaarEngine.ts",
+    [
+     21
+    ],
+    "src/data/bazaar.ts"
+   ],
+   [
+    "src/engine/bazaarEngine.ts",
+    [
+     26
+    ],
+    "src/data/schools.ts"
+   ],
+   [
+    "src/engine/bazaarEngine.ts",
+    [
+     29
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/caveAdvisor.ts",
+    [
+     1
+    ],
+    "src/data/buildings.ts"
+   ],
+   [
+    "src/engine/caveAdvisor.ts",
+    [
+     2
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/caveBlueprint.ts",
+    [
+     5
+    ],
+    "src/data/ascension.ts"
+   ],
+   [
+    "src/engine/caveBlueprint.ts",
+    [
+     6
+    ],
+    "src/data/buildings.ts"
+   ],
+   [
+    "src/engine/caveFootprint.ts",
+    [
+     2
+    ],
+    "src/data/buildings.ts"
+   ],
+   [
+    "src/engine/caveGrid.ts",
+    [
+     8
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/caveGrid.ts",
+    [
+     10
+    ],
+    "src/data/schools.ts"
+   ],
+   [
+    "src/engine/caveGrid.ts",
+    [
+     11
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/caveGrid.ts",
+    [
+     12
+    ],
+    "src/data/buildings.ts"
+   ],
+   [
+    "src/engine/caveGrid.ts",
+    [
+     16
+    ],
+    "src/data/codex.ts"
+   ],
+   [
+    "src/engine/caveGrid.ts",
+    [
+     17
+    ],
+    "src/data/destinies.ts"
+   ],
+   [
+    "src/engine/caveGrid.ts",
+    [
+     18
+    ],
+    "src/data/karmaRealms.ts"
+   ],
+   [
+    "src/engine/caveGrid.ts",
+    [
+     19
+    ],
+    "src/data/formations.ts"
+   ],
+   [
+    "src/engine/chainedOnboarding.ts",
+    [
+     3
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/chainedOnboarding.ts",
+    [
+     5
+    ],
+    "src/data/meridians.ts"
+   ],
+   [
+    "src/engine/chapterRewards.ts",
+    [
+     1
+    ],
+    "src/data/curios.ts"
+   ],
+   [
+    "src/engine/chapterRewards.ts",
+    [
+     2
+    ],
+    "src/data/mainQuest.ts"
+   ],
+   [
+    "src/engine/chronicle/lives.ts",
+    [
+     3
+    ],
+    "src/data/gearSets.ts"
+   ],
+   [
+    "src/engine/chronicle/lives.ts",
+    [
+     4
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/chronicle/lives.ts",
+    [
+     5
+    ],
+    "src/data/gearDepth.ts"
+   ],
+   [
+    "src/engine/chronicle/livesCarry.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/chronicle/livesCarry.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/chronicle/livesCarry.ts",
+    [
+     4
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/chronicle/livesCarry.ts",
+    [
+     5
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/chronicle/livesRead.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/chronicle/livesRead.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/chronicle/livesRead.ts",
+    [
+     3
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/chronicle/livesRead.ts",
+    [
+     4
+    ],
+    "src/data/refining.ts"
+   ],
+   [
+    "src/engine/chronicle/livesRead.ts",
+    [
+     5
+    ],
+    "src/data/gearDepth.ts"
+   ],
+   [
+    "src/engine/chronicle/livesRead.ts",
+    [
+     6
+    ],
+    "src/data/swordDao.ts"
+   ],
+   [
+    "src/engine/chronicle/livesRead.ts",
+    [
+     7
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/chronicle/livesRead.ts",
+    [
+     8
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/chronicle/livesRead.ts",
+    [
+     9
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/chronicle/livesScenes.ts",
+    [
+     1
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/chronicle/livesScenes.ts",
+    [
+     2
+    ],
+    "src/data/refining.ts"
+   ],
+   [
+    "src/engine/chronicle/livesScenes.ts",
+    [
+     3
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/chronicle/tiandaoLegacy.ts",
+    [
+     2
+    ],
+    "src/data/trials.ts"
+   ],
+   [
+    "src/engine/cloneEngine.ts",
+    [
+     5
+    ],
+    "src/data/clones.ts"
+   ],
+   [
+    "src/engine/cloneEngine.ts",
+    [
+     9
+    ],
+    "src/data/destinies.ts"
+   ],
+   [
+    "src/engine/cloneEngine.ts",
+    [
+     10
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/cofferEvolutionEngine.ts",
+    [
+     1
+    ],
+    "src/data/fiveDomainsContract.ts"
+   ],
+   [
+    "src/engine/cofferEvolutionEngine.ts",
+    [
+     6
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/cofferEvolutionEngine.ts",
+    [
+     7
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/combat/combatForm.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/combat/combatForm.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/combat/combatForm.ts",
+    [
+     3
+    ],
+    "src/data/schools.ts"
+   ],
+   [
+    "src/engine/combat/combatForm.ts",
+    [
+     4
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/combat/runRules.ts",
+    [
+     1
+    ],
+    "src/data/heartDemon.ts"
+   ],
+   [
+    "src/engine/combat/runRules.ts",
+    [
+     2
+    ],
+    "src/data/abyss.ts"
+   ],
+   [
+    "src/engine/combat/runRules.ts",
+    [
+     5
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/combat/runRules.ts",
+    [
+     6
+    ],
+    "src/data/roguelike.ts"
+   ],
+   [
+    "src/engine/combat/styleEffects.ts",
+    [
+     1
+    ],
+    "src/data/gearDepth.ts"
+   ],
+   [
+    "src/engine/combat/styleEffects.ts",
+    [
+     4
+    ],
+    "src/data/schools.ts"
+   ],
+   [
+    "src/engine/combatBudget/pricing.ts",
+    [
+     1
+    ],
+    "src/data/combatBudget/rules.ts"
+   ],
+   [
+    "src/engine/combatBudget/pricing.ts",
+    [
+     2
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/constellationEngine.ts",
+    [
+     4
+    ],
+    "src/data/constellations.ts"
+   ],
+   [
+    "src/engine/constellationEngine.ts",
+    [
+     5
+    ],
+    "src/data/starCores.ts"
+   ],
+   [
+    "src/engine/constellationEngine.ts",
+    [
+     6
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/constellationEngine.ts",
+    [
+     7
+    ],
+    "src/data/karmaRealms.ts"
+   ],
+   [
+    "src/engine/constellationEngine.ts",
+    [
+     8
+    ],
+    "src/data/talents.ts"
+   ],
+   [
+    "src/engine/craftDisclosure.ts",
+    [
+     1
+    ],
+    "src/data/buildings.ts"
+   ],
+   [
+    "src/engine/craftDisclosure.ts",
+    [
+     2
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/craftDisclosure.ts",
+    [
+     3
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/cultivationDisclosure.ts",
+    [
+     2
+    ],
+    "src/data/meridians.ts"
+   ],
+   [
+    "src/engine/cultivationDisclosure.ts",
+    [
+     3
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/cultivationDisclosure.ts",
+    [
+     4
+    ],
+    "src/data/talents.ts"
+   ],
+   [
+    "src/engine/curatedPickEngine.ts",
+    [
+     1
+    ],
+    "src/data/bazaar.ts"
+   ],
+   [
+    "src/engine/curatedPickEngine.ts",
+    [
+     2
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/curatedPickEngine.ts",
+    [
+     3
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/curatedPickEngine.ts",
+    [
+     4
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/curioEngine.ts",
+    [
+     3
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/curioEngine.ts",
+    [
+     4
+    ],
+    "src/data/codex.ts"
+   ],
+   [
+    "src/engine/curioEngine.ts",
+    [
+     5
+    ],
+    "src/data/curios.ts"
+   ],
+   [
+    "src/engine/curioEngine.ts",
+    [
+     6
+    ],
+    "src/data/starCores.ts"
+   ],
+   [
+    "src/engine/curioEngine.ts",
+    [
+     7
+    ],
+    "src/data/constellations.ts"
+   ],
+   [
+    "src/engine/daoExamEngine.ts",
+    [
+     1
+    ],
+    "src/data/arena.ts"
+   ],
+   [
+    "src/engine/daoExamEngine.ts",
+    [
+     2
+    ],
+    "src/data/daoLadder.ts"
+   ],
+   [
+    "src/engine/daoExamEngine.ts",
+    [
+     3
+    ],
+    "src/data/swordDao.ts"
+   ],
+   [
+    "src/engine/daoExamEngine.ts",
+    [
+     4
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/daoInheritanceEngine.ts",
+    [
+     1
+    ],
+    "src/data/daoLadder.ts"
+   ],
+   [
+    "src/engine/daoInheritanceEngine.ts",
+    [
+     2
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/daoInheritanceEngine.ts",
+    [
+     3
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/daoLadderEngine.ts",
+    [
+     3
+    ],
+    "src/data/arena.ts"
+   ],
+   [
+    "src/engine/daoLadderEngine.ts",
+    [
+     4
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/daoLadderEngine.ts",
+    [
+     5
+    ],
+    "src/data/sect.ts"
+   ],
+   [
+    "src/engine/daoLadderEngine.ts",
+    [
+     7
+    ],
+    "src/data/meridians.ts"
+   ],
+   [
+    "src/engine/daoLadderEngine.ts",
+    [
+     9
+    ],
+    "src/data/daoLadder.ts"
+   ],
+   [
+    "src/engine/daoLadderEngine.ts",
+    [
+     15
+    ],
+    "src/data/gearDepth.ts"
+   ],
+   [
+    "src/engine/daoLadderEngine.ts",
+    [
+     16
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/daoMasteryEngine.ts",
+    [
+     1
+    ],
+    "src/data/playerLoopContract.ts"
+   ],
+   [
+    "src/engine/disclosureEngine.ts",
+    [
+     1
+    ],
+    "src/data/fiveDomainsContract.ts"
+   ],
+   [
+    "src/engine/disclosureEngine.ts",
+    [
+     6
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/disclosureEngine.ts",
+    [
+     7
+    ],
+    "src/data/playerLoopContract.ts"
+   ],
+   [
+    "src/engine/disclosureEngine.ts",
+    [
+     8
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/domainBudget.ts",
+    [
+     1
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/domainBudget.ts",
+    [
+     3
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/domainBudget.ts",
+    [
+     4
+    ],
+    "src/data/towerEcology.ts"
+   ],
+   [
+    "src/engine/equipmentCollection.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/equipmentCollection.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/equipmentCollection.ts",
+    [
+     3
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/equipmentDisclosure.ts",
+    [
+     1
+    ],
+    "src/data/longevity.ts"
+   ],
+   [
+    "src/engine/equipmentDisclosure.ts",
+    [
+     4
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/exploration/pool.ts",
+    [
+     1
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/farmEngine.ts",
+    [
+     4
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/farmEngine.ts",
+    [
+     5
+    ],
+    "src/data/codex.ts"
+   ],
+   [
+    "src/engine/farmEngine.ts",
+    [
+     6
+    ],
+    "src/data/ascension.ts"
+   ],
+   [
+    "src/engine/farmEngine.ts",
+    [
+     7
+    ],
+    "src/data/destinies.ts"
+   ],
+   [
+    "src/engine/farmEngine.ts",
+    [
+     8
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/frontierRushEngine.ts",
+    [
+     1
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/frontierRushEngine.ts",
+    [
+     2
+    ],
+    "src/data/progressionEconomy/rush.ts"
+   ],
+   [
+    "src/engine/frontierRushEngine.ts",
+    [
+     3
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/frontierRushEngine.ts",
+    [
+     4
+    ],
+    "src/data/fiveDomainsContract.ts"
+   ],
+   [
+    "src/engine/frontierRushEngine.ts",
+    [
+     5
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/frontierRushEngine.ts",
+    [
+     6
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/futureHorizonEngine.ts",
+    [
+     1
+    ],
+    "src/data/playerLoopContract.ts"
+   ],
+   [
+    "src/engine/gachaEngine.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/gachaEngine.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/gachaEngine.ts",
+    [
+     4
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/gachaEngine.ts",
+    [
+     5
+    ],
+    "src/data/schools.ts"
+   ],
+   [
+    "src/engine/gachaEngine.ts",
+    [
+     7
+    ],
+    "src/data/attributes.ts"
+   ],
+   [
+    "src/engine/gachaEngine.ts",
+    [
+     8
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/gachaEngine.ts",
+    [
+     12
+    ],
+    "src/data/gearDepth.ts"
+   ],
+   [
+    "src/engine/gachaEngine.ts",
+    [
+     13
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/gatheringEngine.ts",
+    [
+     1
+    ],
+    "src/data/alchemyDepth.ts"
+   ],
+   [
+    "src/engine/gatheringEngine.ts",
+    [
+     2
+    ],
+    "src/data/bazaar.ts"
+   ],
+   [
+    "src/engine/gatheringEngine.ts",
+    [
+     3
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/gatheringEngine.ts",
+    [
+     4
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/gatheringEngine.ts",
+    [
+     5
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/gatheringEngine.ts",
+    [
+     6
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/gearSetEngine.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/gearSetEngine.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/gearSetEngine.ts",
+    [
+     6
+    ],
+    "src/data/gearSets.ts"
+   ],
+   [
+    "src/engine/gearSetEngine.ts",
+    [
+     8
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/gearSetEngine.ts",
+    [
+     9
+    ],
+    "src/data/karmaRealms.ts"
+   ],
+   [
+    "src/engine/ghostMarketEngine.ts",
+    [
+     1
+    ],
+    "src/data/bazaar.ts"
+   ],
+   [
+    "src/engine/ghostMarketEngine.ts",
+    [
+     2
+    ],
+    "src/data/ghostMarket.ts"
+   ],
+   [
+    "src/engine/ghostMarketEngine.ts",
+    [
+     3
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/ghostMarketEngine.ts",
+    [
+     4
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/glossaryCounters.ts",
+    [
+     1
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/grandMigration.ts",
+    [
+     1,
+     133
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/grandMigration.ts",
+    [
+     2
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/heartDemonEngine.ts",
+    [
+     1
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/heartDemonEngine.ts",
+    [
+     2
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/heartDemonEngine.ts",
+    [
+     10
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/herbImmediateUse.ts",
+    [
+     1
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/herbImmediateUse.ts",
+    [
+     2
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/historicalSave.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/historicalSave.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/historicalSave.ts",
+    [
+     3
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/historicalSave.ts",
+    [
+     4
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/historicalSave.ts",
+    [
+     5
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/horizonMilestones.ts",
+    [
+     1
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/horizonMilestones.ts",
+    [
+     2
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/horizonMilestones.ts",
+    [
+     9
+    ],
+    "src/data/heartDemon.ts"
+   ],
+   [
+    "src/engine/idleChestEngine.ts",
+    [
+     2
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/idleChestEngine.ts",
+    [
+     3
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/karmaEngine.ts",
+    [
+     1
+    ],
+    "src/data/karmaRealms.ts"
+   ],
+   [
+    "src/engine/karmaEngine.ts",
+    [
+     6
+    ],
+    "src/data/destinies.ts"
+   ],
+   [
+    "src/engine/lawEngine.ts",
+    [
+     2
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/lawEngine.ts",
+    [
+     3
+    ],
+    "src/data/laws.ts"
+   ],
+   [
+    "src/engine/lawEngine.ts",
+    [
+     4
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/mathCurves.ts",
+    [
+     1
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/meridianDao/archive.ts",
+    [
+     3
+    ],
+    "src/data/meridianDao/titles.ts"
+   ],
+   [
+    "src/engine/meridianEngine.ts",
+    [
+     1
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/meridianEngine.ts",
+    [
+     2
+    ],
+    "src/data/ascension.ts"
+   ],
+   [
+    "src/engine/meridianEngine.ts",
+    [
+     3
+    ],
+    "src/data/meridians.ts"
+   ],
+   [
+    "src/engine/meridianEngine.ts",
+    [
+     7
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/modifierEngine.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/modifierEngine.ts",
+    [
+     3
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/modifierEngine.ts",
+    [
+     4
+    ],
+    "src/data/meridians.ts"
+   ],
+   [
+    "src/engine/modifierEngine.ts",
+    [
+     7
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/modifierEngine.ts",
+    [
+     10
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/modifierEngine.ts",
+    [
+     11
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/modifierEngine.ts",
+    [
+     22
+    ],
+    "src/data/heartDemon.ts"
+   ],
+   [
+    "src/engine/modifierEngine.ts",
+    [
+     23
+    ],
+    "src/data/schools.ts"
+   ],
+   [
+    "src/engine/modifierEngine.ts",
+    [
+     24
+    ],
+    "src/data/attributes.ts"
+   ],
+   [
+    "src/engine/modifierEngine.ts",
+    [
+     26
+    ],
+    "src/data/formations.ts"
+   ],
+   [
+    "src/engine/natalCraft/combat/carriers.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/natalCraft/combat/fitted.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/natalCraft/combat/fitted.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/natalCraft/combat/trajectory.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/natalCraft/combat/trajectory.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/battle.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/battle.ts",
+    [
+     3
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/index.ts",
+    [
+     4
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/index.ts",
+    [
+     5
+    ],
+    "src/data/natalCraft/lifetimeGrowth/templates.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/index.ts",
+    [
+     6
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/index.ts",
+    [
+     16
+    ],
+    "src/data/swordDao.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/legacyRules.ts",
+    [
+     4
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/legacyRules.ts",
+    [
+     5
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/legacyRules.ts",
+    [
+     9
+    ],
+    "src/data/heartDemon.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/legacyRules.ts",
+    [
+     10
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/legacyRules.ts",
+    [
+     13
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/legacyRules.ts",
+    [
+     14
+    ],
+    "src/data/gearDepth.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/legacyRules.ts",
+    [
+     19
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/masteryFacts.ts",
+    [
+     1
+    ],
+    "src/data/gearDepth.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/smith.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/lifetimeGrowth/templates.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/target26.ts",
+    [
+     2
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/target26.ts",
+    [
+     3
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/training.ts",
+    [
+     2
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/training.ts",
+    [
+     3
+    ],
+    "src/data/playerLoopContract.ts"
+   ],
+   [
+    "src/engine/natalCraft/growth/training.ts",
+    [
+     4
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/actions.ts",
+    [
+     7
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/battle.ts",
+    [
+     5
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/battle.ts",
+    [
+     6
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/battle.ts",
+    [
+     8
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/carry.ts",
+    [
+     4
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/core.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/core.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/core.ts",
+    [
+     5
+    ],
+    "src/data/gearSets.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/core.ts",
+    [
+     6
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/rites.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/rites.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/validate.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/validate.ts",
+    [
+     3
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/validate.ts",
+    [
+     8
+    ],
+    "src/data/natalCraft/lifetimeGrowth/templates.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/validate.ts",
+    [
+     11
+    ],
+    "src/data/gearSets.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/validate.ts",
+    [
+     12
+    ],
+    "src/data/gearDepth.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/validate.ts",
+    [
+     13
+    ],
+    "src/data/refining.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/validate.ts",
+    [
+     14
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/natalCraft/lifetime/validate.ts",
+    [
+     15
+    ],
+    "src/data/swordDao.ts"
+   ],
+   [
+    "src/engine/nextAction.ts",
+    [
+     2
+    ],
+    "src/data/abyss.ts"
+   ],
+   [
+    "src/engine/nextAction.ts",
+    [
+     3
+    ],
+    "src/data/meridians.ts"
+   ],
+   [
+    "src/engine/nextAction.ts",
+    [
+     4
+    ],
+    "src/data/daoLadder.ts"
+   ],
+   [
+    "src/engine/nextAction.ts",
+    [
+     5
+    ],
+    "src/data/heartDemon.ts"
+   ],
+   [
+    "src/engine/nextAction.ts",
+    [
+     6
+    ],
+    "src/data/mainQuest.ts"
+   ],
+   [
+    "src/engine/nextAction.ts",
+    [
+     7
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/nextAction.ts",
+    [
+     9
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/offlineEngine.ts",
+    [
+     7
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/offlineEngine.ts",
+    [
+     9
+    ],
+    "src/data/sect.ts"
+   ],
+   [
+    "src/engine/offlineEngine.ts",
+    [
+     10
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/offlineEngine.ts",
+    [
+     24
+    ],
+    "src/data/bazaar.ts"
+   ],
+   [
+    "src/engine/offlineEngine.ts",
+    [
+     25
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/offlineEngine.ts",
+    [
+     26
+    ],
+    "src/data/destinies.ts"
+   ],
+   [
+    "src/engine/offlineEngine.ts",
+    [
+     27
+    ],
+    "src/data/longevity.ts"
+   ],
+   [
+    "src/engine/offlineEngine.ts",
+    [
+     28
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/offlineEngine.ts",
+    [
+     30
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/offlineEngine.ts",
+    [
+     31
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/onboardingProgress.ts",
+    [
+     1
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/phantomEngine.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/phantomEngine.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/pocketCosmosEngine.ts",
+    [
+     1
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/pocketCosmosEngine.ts",
+    [
+     2
+    ],
+    "src/data/buildings.ts"
+   ],
+   [
+    "src/engine/prestige/skyBeat.ts",
+    [
+     1
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/prestige/skyBeat.ts",
+    [
+     2
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/prestige/skyBeat.ts",
+    [
+     4
+    ],
+    "src/data/ascension.ts"
+   ],
+   [
+    "src/engine/prestigeEngine.ts",
+    [
+     3
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/prestigeEngine.ts",
+    [
+     4
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/prestigeEngine.ts",
+    [
+     15
+    ],
+    "src/data/destinies.ts"
+   ],
+   [
+    "src/engine/prestigeEngine.ts",
+    [
+     17
+    ],
+    "src/data/daoLadder.ts"
+   ],
+   [
+    "src/engine/prestigeEngine.ts",
+    [
+     18
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/prestigeEngine.ts",
+    [
+     19
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/prestigeEngine.ts",
+    [
+     21
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/progressionEconomy/raid.ts",
+    [
+     1
+    ],
+    "src/data/playerLoopContract.ts"
+   ],
+   [
+    "src/engine/progressionEngine.ts",
+    [
+     3,
+     12
+    ],
+    "src/data/attributes.ts"
+   ],
+   [
+    "src/engine/progressionEngine.ts",
+    [
+     4
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/progressionEngine.ts",
+    [
+     7
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/progressionEngine.ts",
+    [
+     8
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/progressionEngine.ts",
+    [
+     11
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/progressionEngine.ts",
+    [
+     13
+    ],
+    "src/data/destinies.ts"
+   ],
+   [
+    "src/engine/progressionEngine.ts",
+    [
+     14
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/progressionEngine.ts",
+    [
+     16
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/progressionEngine.ts",
+    [
+     17
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/progressionEngine.ts",
+    [
+     22
+    ],
+    "src/data/heartDemon.ts"
+   ],
+   [
+    "src/engine/progressionUnlocks.ts",
+    [
+     1
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/questEngine.ts",
+    [
+     2
+    ],
+    "src/data/bazaar.ts"
+   ],
+   [
+    "src/engine/questEngine.ts",
+    [
+     3
+    ],
+    "src/data/heartDemon.ts"
+   ],
+   [
+    "src/engine/questEngine.ts",
+    [
+     4
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/questEngine.ts",
+    [
+     10,
+     25
+    ],
+    "src/data/mainQuest.ts"
+   ],
+   [
+    "src/engine/questEngine.ts",
+    [
+     11
+    ],
+    "src/data/sideQuests.ts"
+   ],
+   [
+    "src/engine/questEngine.ts",
+    [
+     12,
+     29
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/questEngine.ts",
+    [
+     16
+    ],
+    "src/data/schools.ts"
+   ],
+   [
+    "src/engine/questEngine.ts",
+    [
+     20
+    ],
+    "src/data/abyss.ts"
+   ],
+   [
+    "src/engine/questEngine.ts",
+    [
+     21
+    ],
+    "src/data/ascension.ts"
+   ],
+   [
+    "src/engine/questEngine.ts",
+    [
+     22
+    ],
+    "src/data/attributes.ts"
+   ],
+   [
+    "src/engine/questEngine.ts",
+    [
+     23
+    ],
+    "src/data/buildings.ts"
+   ],
+   [
+    "src/engine/questEngine.ts",
+    [
+     24
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/questEngine.ts",
+    [
+     26
+    ],
+    "src/data/meridians.ts"
+   ],
+   [
+    "src/engine/questEngine.ts",
+    [
+     27
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/questEngine.ts",
+    [
+     28
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/questEngine.ts",
+    [
+     30
+    ],
+    "src/data/sect.ts"
+   ],
+   [
+    "src/engine/questProgressFacts.ts",
+    [
+     2
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/questProgressFacts.ts",
+    [
+     3
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/questProgressFacts.ts",
+    [
+     4
+    ],
+    "src/data/heartDemon.ts"
+   ],
+   [
+    "src/engine/realmCapEngine.ts",
+    [
+     1
+    ],
+    "src/data/fiveDomainsContract.ts"
+   ],
+   [
+    "src/engine/realmCapEngine.ts",
+    [
+     2
+    ],
+    "src/data/daoLadder.ts"
+   ],
+   [
+    "src/engine/realmCapEngine.ts",
+    [
+     3
+    ],
+    "src/data/starGuardians.ts"
+   ],
+   [
+    "src/engine/realmCapEngine.ts",
+    [
+     4
+    ],
+    "src/data/playerLoopContract.ts"
+   ],
+   [
+    "src/engine/realmSuppression.ts",
+    [
+     2
+    ],
+    "src/data/fiveDomainsContract.ts"
+   ],
+   [
+    "src/engine/realmSuppression.ts",
+    [
+     6
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/refiningEngine.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/refiningEngine.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/refiningEngine.ts",
+    [
+     6
+    ],
+    "src/data/destinies.ts"
+   ],
+   [
+    "src/engine/refiningEngine.ts",
+    [
+     7
+    ],
+    "src/data/karmaRealms.ts"
+   ],
+   [
+    "src/engine/refiningEngine.ts",
+    [
+     9
+    ],
+    "src/data/refining.ts"
+   ],
+   [
+    "src/engine/reincarnationArtifactEngine.ts",
+    [
+     2
+    ],
+    "src/data/daoLadder.ts"
+   ],
+   [
+    "src/engine/reincarnationArtifactEngine.ts",
+    [
+     3
+    ],
+    "src/data/playerLoopContract.ts"
+   ],
+   [
+    "src/engine/rescueEngine.ts",
+    [
+     1
+    ],
+    "src/data/heartDemon.ts"
+   ],
+   [
+    "src/engine/rescueEngine.ts",
+    [
+     2
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/rescueEngine.ts",
+    [
+     3
+    ],
+    "src/data/sect.ts"
+   ],
+   [
+    "src/engine/resonanceEngine.ts",
+    [
+     1
+    ],
+    "src/data/fiveDomainsContract.ts"
+   ],
+   [
+    "src/engine/resonanceEngine.ts",
+    [
+     2
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/resourceDisclosure.ts",
+    [
+     1
+    ],
+    "src/data/fiveDomainsContract.ts"
+   ],
+   [
+    "src/engine/resourceDisclosure.ts",
+    [
+     3
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/resourceDisclosure.ts",
+    [
+     5
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/resourceDisclosure.ts",
+    [
+     6
+    ],
+    "src/data/gearDepth.ts"
+   ],
+   [
+    "src/engine/resourceDisclosure.ts",
+    [
+     7
+    ],
+    "src/data/longevity.ts"
+   ],
+   [
+    "src/engine/resourceDisclosure.ts",
+    [
+     8
+    ],
+    "src/data/clones.ts"
+   ],
+   [
+    "src/engine/resourceDisclosure.ts",
+    [
+     11
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/resourceDisclosure.ts",
+    [
+     12
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/resourceDisclosure.ts",
+    [
+     13
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/resourceDisclosure.ts",
+    [
+     14
+    ],
+    "src/data/daoAttachment.ts"
+   ],
+   [
+    "src/engine/resourceDisclosure.ts",
+    [
+     15
+    ],
+    "src/data/meridians.ts"
+   ],
+   [
+    "src/engine/resourceDisclosure.ts",
+    [
+     30
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/returnLedger/readiness28.ts",
+    [
+     1
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/returnLedger/readiness28.ts",
+    [
+     3
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/returnLedger/readiness28.ts",
+    [
+     4
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/returnLedger/readiness28.ts",
+    [
+     5
+    ],
+    "src/data/roguelike.ts"
+   ],
+   [
+    "src/engine/returnLedger/readiness28.ts",
+    [
+     6
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/saveEngine.ts",
+    [
+     1
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/saveEngine.ts",
+    [
+     2
+    ],
+    "src/data/fiveDomainsContract.ts"
+   ],
+   [
+    "src/engine/saveEngine.ts",
+    [
+     3
+    ],
+    "src/data/playerLoopContract.ts"
+   ],
+   [
+    "src/engine/saveEngine.ts",
+    [
+     11
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/saveEngine.ts",
+    [
+     12
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/saveEngine.ts",
+    [
+     21
+    ],
+    "src/data/daoLadder.ts"
+   ],
+   [
+    "src/engine/saveEngine.ts",
+    [
+     22
+    ],
+    "src/data/swordDao.ts"
+   ],
+   [
+    "src/engine/saveEngine.ts",
+    [
+     23
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/saveEngine.ts",
+    [
+     24
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/saveEngine.ts",
+    [
+     25
+    ],
+    "src/data/sectRivals.ts"
+   ],
+   [
+    "src/engine/saveEngine.ts",
+    [
+     26
+    ],
+    "src/data/sectRtsDrills.ts"
+   ],
+   [
+    "src/engine/saveEngine.ts",
+    [
+     41
+    ],
+    "src/data/sect.ts"
+   ],
+   [
+    "src/engine/saveEngine.ts",
+    [
+     42
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/sceneIntroProgress.ts",
+    [
+     1
+    ],
+    "src/data/systems.ts"
+   ],
+   [
+    "src/engine/schoolEngine.ts",
+    [
+     2
+    ],
+    "src/data/schools.ts"
+   ],
+   [
+    "src/engine/sectEngine.ts",
+    [
+     4
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/sectEngine.ts",
+    [
+     9
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/sectEngine.ts",
+    [
+     10
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/sectEngine.ts",
+    [
+     11
+    ],
+    "src/data/destinies.ts"
+   ],
+   [
+    "src/engine/sectEngine.ts",
+    [
+     12
+    ],
+    "src/data/sect.ts"
+   ],
+   [
+    "src/engine/sectEngine.ts",
+    [
+     17
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/sectLegacyEngine.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/sectLegacyEngine.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/sectLegacyEngine.ts",
+    [
+     4
+    ],
+    "src/data/sect.ts"
+   ],
+   [
+    "src/engine/sectRtsBridge.ts",
+    [
+     1
+    ],
+    "src/data/sect.ts"
+   ],
+   [
+    "src/engine/sectRtsBridge.ts",
+    [
+     3
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/sectRtsBridge.ts",
+    [
+     4
+    ],
+    "src/data/sectRts.ts"
+   ],
+   [
+    "src/engine/sectRtsBridge.ts",
+    [
+     8
+    ],
+    "src/data/sectRtsDrills.ts"
+   ],
+   [
+    "src/engine/sectRtsBridge.ts",
+    [
+     9
+    ],
+    "src/data/sectRivals.ts"
+   ],
+   [
+    "src/engine/sectTeachingEngine.ts",
+    [
+     1
+    ],
+    "src/data/curios.ts"
+   ],
+   [
+    "src/engine/sectTeachingEngine.ts",
+    [
+     2
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/sectTeachingEngine.ts",
+    [
+     3
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/sectTeachingEngine.ts",
+    [
+     4
+    ],
+    "src/data/sect.ts"
+   ],
+   [
+    "src/engine/sectTournamentEngine.ts",
+    [
+     1
+    ],
+    "src/data/sect.ts"
+   ],
+   [
+    "src/engine/sectTournamentEngine.ts",
+    [
+     4
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/sectTournamentEngine.ts",
+    [
+     5
+    ],
+    "src/data/sectRts.ts"
+   ],
+   [
+    "src/engine/sectTournamentEngine.ts",
+    [
+     6
+    ],
+    "src/data/sectSignatures.ts"
+   ],
+   [
+    "src/engine/singularityEngine.ts",
+    [
+     2
+    ],
+    "src/data/meridians.ts"
+   ],
+   [
+    "src/engine/singularityEngine.ts",
+    [
+     3
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/singularityEngine.ts",
+    [
+     4
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/singularityEngine.ts",
+    [
+     5
+    ],
+    "src/data/sect.ts"
+   ],
+   [
+    "src/engine/singularityEngine.ts",
+    [
+     6
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/singularityEngine.ts",
+    [
+     10
+    ],
+    "src/data/talents.ts"
+   ],
+   [
+    "src/engine/singularityEngine.ts",
+    [
+     13
+    ],
+    "src/data/gearDepth.ts"
+   ],
+   [
+    "src/engine/singularityEngine.ts",
+    [
+     15
+    ],
+    "src/data/daoLadder.ts"
+   ],
+   [
+    "src/engine/sinkEngine.ts",
+    [
+     1
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/sinkEngine.ts",
+    [
+     2
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/sinkEngine.ts",
+    [
+     3
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/sinkEngine.ts",
+    [
+     4
+    ],
+    "src/data/sect.ts"
+   ],
+   [
+    "src/engine/starGuardians/engine.ts",
+    [
+     1
+    ],
+    "src/data/playerLoopContract.ts"
+   ],
+   [
+    "src/engine/starGuardians/engine.ts",
+    [
+     6
+    ],
+    "src/data/starGuardians.ts"
+   ],
+   [
+    "src/engine/starGuardians/engine.ts",
+    [
+     39
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/storyJournalEngine.ts",
+    [
+     1
+    ],
+    "src/data/fiveDomainsContract.ts"
+   ],
+   [
+    "src/engine/storyJournalEngine.ts",
+    [
+     2
+    ],
+    "src/data/mainQuest.ts"
+   ],
+   [
+    "src/engine/storyJournalEngine.ts",
+    [
+     3
+    ],
+    "src/data/storyScript.ts"
+   ],
+   [
+    "src/engine/storyJournalEngine.ts",
+    [
+     10
+    ],
+    "src/data/sageEchoes.ts"
+   ],
+   [
+    "src/engine/swordDaoEngine.ts",
+    [
+     1
+    ],
+    "src/data/swordDao.ts"
+   ],
+   [
+    "src/engine/swordDaoEngine.ts",
+    [
+     3
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/talentEngine.ts",
+    [
+     3
+    ],
+    "src/data/singularities.ts"
+   ],
+   [
+    "src/engine/talentEngine.ts",
+    [
+     5
+    ],
+    "src/data/talents.ts"
+   ],
+   [
+    "src/engine/talentEngine.ts",
+    [
+     9
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/talentEngine.ts",
+    [
+     10
+    ],
+    "src/data/constellations.ts"
+   ],
+   [
+    "src/engine/towerAutoEngine.ts",
+    [
+     1
+    ],
+    "src/data/fiveDomainsContract.ts"
+   ],
+   [
+    "src/engine/towerAutoEngine.ts",
+    [
+     2
+    ],
+    "src/data/heartDemon.ts"
+   ],
+   [
+    "src/engine/towerAutoEngine.ts",
+    [
+     3
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/towerAutoEngine.ts",
+    [
+     4
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/towerAutoEngine.ts",
+    [
+     6,
+     24
+    ],
+    "src/data/abyss.ts"
+   ],
+   [
+    "src/engine/towerAutoEngine.ts",
+    [
+     30
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/towerAutoEngine.ts",
+    [
+     31
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/towerAutoEngine.ts",
+    [
+     32
+    ],
+    "src/data/roguelike.ts"
+   ],
+   [
+    "src/engine/towerFusion.ts",
+    [
+     1
+    ],
+    "src/data/daoLadder.ts"
+   ],
+   [
+    "src/engine/towerFusion.ts",
+    [
+     2
+    ],
+    "src/data/playerLoopContract.ts"
+   ],
+   [
+    "src/engine/towerFusion.ts",
+    [
+     5
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerFusion.ts",
+    [
+     6
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/towerFusion.ts",
+    [
+     9
+    ],
+    "src/data/meridians.ts"
+   ],
+   [
+    "src/engine/towerFusion.ts",
+    [
+     11
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/towerFusion.ts",
+    [
+     12
+    ],
+    "src/data/abyss.ts"
+   ],
+   [
+    "src/engine/towerFusion.ts",
+    [
+     13
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/towerFusion.ts",
+    [
+     14
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/towerFusion.ts",
+    [
+     15
+    ],
+    "src/data/roguelike.ts"
+   ],
+   [
+    "src/engine/towerFusion.ts",
+    [
+     16
+    ],
+    "src/data/towerBestiary.ts"
+   ],
+   [
+    "src/engine/towerFusion.ts",
+    [
+     32
+    ],
+    "src/data/daoAttachment.ts"
+   ],
+   [
+    "src/engine/towerInk/artifactCombat.ts",
+    [
+     3
+    ],
+    "src/data/daoLadder.ts"
+   ],
+   [
+    "src/engine/towerInk/artifactCombat.ts",
+    [
+     4
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/towerInk/artifactCombat.ts",
+    [
+     5
+    ],
+    "src/data/playerLoopContract.ts"
+   ],
+   [
+    "src/engine/towerInk/attunement.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInk/attunement.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/towerInk/attunement.ts",
+    [
+     3
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/towerInk/attunement.ts",
+    [
+     4
+    ],
+    "src/data/gearDepth.ts"
+   ],
+   [
+    "src/engine/towerInk/attunement.ts",
+    [
+     6
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/towerInk/chainPush.ts",
+    [
+     6
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/towerInk/daoAspect.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInk/daoAspect.ts",
+    [
+     4
+    ],
+    "src/data/daoAttachment.ts"
+   ],
+   [
+    "src/engine/towerInk/demonIntrusion.ts",
+    [
+     1
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/towerInk/ecology.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInk/ecology.ts",
+    [
+     4
+    ],
+    "src/data/towerEcology.ts"
+   ],
+   [
+    "src/engine/towerInk/ecology.ts",
+    [
+     8
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/towerInk/encounters.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInk/encounters.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/towerInk/exchange.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInk/exchange.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/towerInk/exchange.ts",
+    [
+     10
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/towerInk/forms.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInk/forms.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/towerInk/geometry.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInk/geometry.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/towerInk/guardians.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInk/index.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInk/index.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/towerInk/index.ts",
+    [
+     4
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/towerInk/lifetime.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInk/lifetime.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/towerInk/lifetime.ts",
+    [
+     6
+    ],
+    "src/data/natalCraft/lifetimeGrowth/templates.ts"
+   ],
+   [
+    "src/engine/towerInk/mortalBarrier.ts",
+    [
+     1
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/towerInk/mortalBarrier.ts",
+    [
+     2
+    ],
+    "src/data/daoLadder.ts"
+   ],
+   [
+    "src/engine/towerInk/mortalBarrier.ts",
+    [
+     3
+    ],
+    "src/data/playerLoopContract.ts"
+   ],
+   [
+    "src/engine/towerInk/motion.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInk/motion.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/towerInk/moves.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInk/phases.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInk/phases.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/towerInk/resonance.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/towerInk/seals.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInk/seals.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/towerInk/seed.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/towerInk/skills.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInk/skills.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/towerInk/tide.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInk/tide.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/towerInkState.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/towerInkState.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/towerInkState.ts",
+    [
+     3
+    ],
+    "src/data/daoLadder.ts"
+   ],
+   [
+    "src/engine/towerProgress.ts",
+    [
+     1
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/towerProgress.ts",
+    [
+     2
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/towerProgress.ts",
+    [
+     3,
+     6
+    ],
+    "src/data/abyss.ts"
+   ],
+   [
+    "src/engine/towerProgress.ts",
+    [
+     5
+    ],
+    "src/data/roguelike.ts"
+   ],
+   [
+    "src/engine/towerProgress.ts",
+    [
+     7
+    ],
+    "src/data/balance.ts"
+   ],
+   [
+    "src/engine/towerProgress.ts",
+    [
+     8
+    ],
+    "src/data/towerMilestones.ts"
+   ],
+   [
+    "src/engine/towerSuppression.ts",
+    [
+     1
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/treasures27/aspect.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/lifetimeGrowth/templates.ts"
+   ],
+   [
+    "src/engine/trialEngine.ts",
+    [
+     1
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/trialEngine.ts",
+    [
+     2
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/trialEngine.ts",
+    [
+     7
+    ],
+    "src/data/trials.ts"
+   ],
+   [
+    "src/engine/tribulationEngine.ts",
+    [
+     1
+    ],
+    "src/data/ascension.ts"
+   ],
+   [
+    "src/engine/tribulationEngine.ts",
+    [
+     2
+    ],
+    "src/data/grandTowerContract.ts"
+   ],
+   [
+    "src/engine/tribulationEngine.ts",
+    [
+     5
+    ],
+    "src/data/grandTower.ts"
+   ],
+   [
+    "src/engine/tribulationEngine.ts",
+    [
+     6,
+     13
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/tribulationEngine.ts",
+    [
+     9
+    ],
+    "src/data/natalCraft/builtinRules.ts"
+   ],
+   [
+    "src/engine/tribulationEngine.ts",
+    [
+     10
+    ],
+    "src/data/natalCraft/compactKeys.ts"
+   ],
+   [
+    "src/engine/tribulationEngine.ts",
+    [
+     12
+    ],
+    "src/data/heartDemon.ts"
+   ],
+   [
+    "src/engine/tutorialDirector.ts",
+    [
+     1
+    ],
+    "src/data/fiveDomainsContract.ts"
+   ],
+   [
+    "src/engine/tutorialDirector.ts",
+    [
+     2
+    ],
+    "src/data/strongTutorials.ts"
+   ],
+   [
+    "src/engine/tutorialDirector.ts",
+    [
+     6
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/tutorialDirector.ts",
+    [
+     7
+    ],
+    "src/data/laws.ts"
+   ],
+   [
+    "src/engine/tutorialDirector.ts",
+    [
+     8
+    ],
+    "src/data/refining.ts"
+   ],
+   [
+    "src/engine/uxSignals.ts",
+    [
+     1
+    ],
+    "src/data/arena.ts"
+   ],
+   [
+    "src/engine/uxSignals.ts",
+    [
+     2
+    ],
+    "src/data/bazaar.ts"
+   ],
+   [
+    "src/engine/uxSignals.ts",
+    [
+     3
+    ],
+    "src/data/buildings.ts"
+   ],
+   [
+    "src/engine/uxSignals.ts",
+    [
+     4
+    ],
+    "src/data/curios.ts"
+   ],
+   [
+    "src/engine/uxSignals.ts",
+    [
+     5
+    ],
+    "src/data/daoLadder.ts"
+   ],
+   [
+    "src/engine/uxSignals.ts",
+    [
+     6
+    ],
+    "src/data/gacha.ts"
+   ],
+   [
+    "src/engine/uxSignals.ts",
+    [
+     7
+    ],
+    "src/data/herbs.ts"
+   ],
+   [
+    "src/engine/uxSignals.ts",
+    [
+     8
+    ],
+    "src/data/laws.ts"
+   ],
+   [
+    "src/engine/uxSignals.ts",
+    [
+     14
+    ],
+    "src/data/pills.ts"
+   ],
+   [
+    "src/engine/uxSignals.ts",
+    [
+     15
+    ],
+    "src/data/realms.ts"
+   ],
+   [
+    "src/engine/uxSignals.ts",
+    [
+     16
+    ],
+    "src/data/refining.ts"
+   ],
+   [
+    "src/engine/uxSignals.ts",
+    [
+     17
+    ],
+    "src/data/relicsAndTechniques.ts"
+   ],
+   [
+    "src/engine/uxSignals.ts",
+    [
+     18
+    ],
+    "src/data/schools.ts"
+   ],
+   [
+    "src/engine/uxSignals.ts",
+    [
+     19
+    ],
+    "src/data/sect.ts"
+   ],
+   [
+    "src/engine/uxSignals.ts",
+    [
+     21
+    ],
+    "src/data/talents.ts"
+   ],
+   [
+    "src/engine/worldBossMetaEngine.ts",
+    [
+     1
+    ],
+    "src/data/playerLoopContract.ts"
+   ],
+   [
+    "src/engine/worldBossMetaEngine.ts",
+    [
+     8
+    ],
+    "src/data/starGuardians.ts"
+   ]
+  ],
+  "moduleCycleWitnesses": [
+   {
+    "from_": "src/data/daoAttachment.ts",
+    "line": [
+     7
+    ],
+    "to": "src/engine/daoLadderEngine.ts",
+    "reversePath": [
+     [
+      "src/engine/daoLadderEngine.ts",
+      21,
+      "src/engine/singularityEngine.ts"
+     ],
+     [
+      "src/engine/singularityEngine.ts",
+      19,
+      "src/engine/progressionEngine.ts"
+     ],
+     [
+      "src/engine/progressionEngine.ts",
+      1,
+      "src/engine/attributeEngine.ts"
+     ],
+     [
+      "src/engine/attributeEngine.ts",
+      1,
+      "src/engine/towerInk/artifactCombat.ts"
+     ],
+     [
+      "src/engine/towerInk/artifactCombat.ts",
+      11,
+      "src/engine/towerInk/exchange.ts"
+     ],
+     [
+      "src/engine/towerInk/exchange.ts",
+      5,
+      "src/engine/towerInk/daoAspect.ts"
+     ],
+     [
+      "src/engine/towerInk/daoAspect.ts",
+      4,
+      "src/data/daoAttachment.ts"
+     ]
+    ]
+   },
+   {
+    "from_": "src/data/daoAttachment.ts",
+    "line": [
+     8
+    ],
+    "to": "src/engine/caveGrid.ts",
+    "reversePath": [
+     [
+      "src/engine/caveGrid.ts",
+      4,
+      "src/engine/sinkEngine.ts"
+     ],
+     [
+      "src/engine/sinkEngine.ts",
+      7,
+      "src/engine/alchemyEngine.ts"
+     ],
+     [
+      "src/engine/alchemyEngine.ts",
+      18,
+      "src/engine/progressionEngine.ts"
+     ],
+     [
+      "src/engine/progressionEngine.ts",
+      1,
+      "src/engine/attributeEngine.ts"
+     ],
+     [
+      "src/engine/attributeEngine.ts",
+      1,
+      "src/engine/towerInk/artifactCombat.ts"
+     ],
+     [
+      "src/engine/towerInk/artifactCombat.ts",
+      11,
+      "src/engine/towerInk/exchange.ts"
+     ],
+     [
+      "src/engine/towerInk/exchange.ts",
+      5,
+      "src/engine/towerInk/daoAspect.ts"
+     ],
+     [
+      "src/engine/towerInk/daoAspect.ts",
+      4,
+      "src/data/daoAttachment.ts"
+     ]
+    ]
+   },
+   {
+    "from_": "src/data/daoAttachment.ts",
+    "line": [
+     9
+    ],
+    "to": "src/engine/gearSetEngine.ts",
+    "reversePath": [
+     [
+      "src/engine/gearSetEngine.ts",
+      5,
+      "src/engine/progressionUnlocks.ts"
+     ],
+     [
+      "src/engine/progressionUnlocks.ts",
+      3,
+      "src/engine/daoLadderEngine.ts"
+     ],
+     [
+      "src/engine/daoLadderEngine.ts",
+      21,
+      "src/engine/singularityEngine.ts"
+     ],
+     [
+      "src/engine/singularityEngine.ts",
+      19,
+      "src/engine/progressionEngine.ts"
+     ],
+     [
+      "src/engine/progressionEngine.ts",
+      1,
+      "src/engine/attributeEngine.ts"
+     ],
+     [
+      "src/engine/attributeEngine.ts",
+      1,
+      "src/engine/towerInk/artifactCombat.ts"
+     ],
+     [
+      "src/engine/towerInk/artifactCombat.ts",
+      11,
+      "src/engine/towerInk/exchange.ts"
+     ],
+     [
+      "src/engine/towerInk/exchange.ts",
+      5,
+      "src/engine/towerInk/daoAspect.ts"
+     ],
+     [
+      "src/engine/towerInk/daoAspect.ts",
+      4,
+      "src/data/daoAttachment.ts"
+     ]
+    ]
+   },
+   {
+    "from_": "src/data/daoAttachment.ts",
+    "line": [
+     10
+    ],
+    "to": "src/engine/starGuardians/engine.ts",
+    "reversePath": [
+     [
+      "src/engine/starGuardians/engine.ts",
+      43,
+      "src/engine/daoLadderEngine.ts"
+     ],
+     [
+      "src/engine/daoLadderEngine.ts",
+      21,
+      "src/engine/singularityEngine.ts"
+     ],
+     [
+      "src/engine/singularityEngine.ts",
+      19,
+      "src/engine/progressionEngine.ts"
+     ],
+     [
+      "src/engine/progressionEngine.ts",
+      1,
+      "src/engine/attributeEngine.ts"
+     ],
+     [
+      "src/engine/attributeEngine.ts",
+      1,
+      "src/engine/towerInk/artifactCombat.ts"
+     ],
+     [
+      "src/engine/towerInk/artifactCombat.ts",
+      11,
+      "src/engine/towerInk/exchange.ts"
+     ],
+     [
+      "src/engine/towerInk/exchange.ts",
+      5,
+      "src/engine/towerInk/daoAspect.ts"
+     ],
+     [
+      "src/engine/towerInk/daoAspect.ts",
+      4,
+      "src/data/daoAttachment.ts"
+     ]
+    ]
+   },
+   {
+    "from_": "src/data/natalCraft/builtinRules.ts",
+    "line": [
+     2
+    ],
+    "to": "src/engine/natalCraft/builtins.ts",
+    "reversePath": []
+   },
+   {
+    "from_": "src/data/natalCraft/compactKeys.ts",
+    "line": [
+     2
+    ],
+    "to": "src/engine/natalCraft/runtimeKeys.js",
+    "reversePath": []
+   },
+   {
+    "from_": "src/data/strongTutorials.ts",
+    "line": [
+     4
+    ],
+    "to": "src/engine/curatedPickEngine.ts",
+    "reversePath": []
+   },
+   {
+    "from_": "src/data/strongTutorials.ts",
+    "line": [
+     5
+    ],
+    "to": "src/engine/natalCraft/lifetime/core.ts",
+    "reversePath": []
+   },
+   {
+    "from_": "src/data/strongTutorials.ts",
+    "line": [
+     6
+    ],
+    "to": "src/engine/natalCraft/growth/training.ts",
+    "reversePath": []
+   },
+   {
+    "from_": "src/data/strongTutorials.ts",
+    "line": [
+     7
+    ],
+    "to": "src/engine/caveGrid.ts",
+    "reversePath": []
+   },
+   {
+    "from_": "src/data/strongTutorials.ts",
+    "line": [
+     8
+    ],
+    "to": "src/engine/pocketCosmosEngine.ts",
+    "reversePath": []
+   },
+   {
+    "from_": "src/data/strongTutorials.ts",
+    "line": [
+     9
+    ],
+    "to": "src/engine/progressionUnlocks.ts",
+    "reversePath": []
+   },
+   {
+    "from_": "src/data/strongTutorials.ts",
+    "line": [
+     10
+    ],
+    "to": "src/engine/prestige/skyBeat.ts",
+    "reversePath": []
+   }
+  ]
+ }
+}
