@@ -41,7 +41,7 @@
 
 1. **Q4**：历史归档的“55 道预警、真实扣血 0”不是 V15 修好了的证据。实现后须在同 SHA、同 seed、相同预算下保存站定命中／横移落空／代承／末刻边界对应的实际位移、HP/盾与 `Observation`。只看到箭头、音效、存活不算。
 2. **Q5 与 48 关**：低配编组/流程已能列举；自然起号战力分布、实际胜率、托管低配过线、手操抢秒幅度与玩家能否读懂未验证。用同敌同装两臂真机回放；不把同题的六关当成六个独立玩家样本。
-3. **生产核销**：本研究参考模型没有接入 Codex 2 的 `ticketLedger`。后续须按实际完整 SHA 复验同根跨族、不同根同刻、共享硬锁、目标恢复、跨波、重入、存档/试演零结算；任何不一致一律不放行。V22 硬切，无旧档迁移补偿票。
+3. **生产核销**：Wave 1 当时仅验参考模型；Round 1.5 已针对固定 Codex 2 M4 独立验真实账本、试演及源状态不变（见第5节），这不代表待接入的15人/30格/48关已与生产事务合拢。后续合拢实测任何不一致均不放行。V22 硬切，无旧档迁移补偿票。
 4. **双端可用性**：44 CSS px 是设计下限，不是已在手机测得的触控命中率。需在 390×844 / 1280×800 对真实输入、减动、静音、隐藏/回放、音画预算满额与多威胁锁定做生产验收。
 
 ## 4 · 原始复跑
@@ -58,7 +58,7 @@ backline	1	79	false	true	100	100
 
 从左到右：组别、施术刻、结算刻、主角相交、治疗位相交、主角剩余 HP、治疗位剩余 HP。后排已在线、却未被同根扣血；站定主角能扣 24，故不能把 55 次历史预警概括成“所有背刺都没有伤害代码”。C1 的裸卡局部数值正控/反控各 15，不与这一三臂探针累加为胜局。
 
-**C6 正式 stdout（退出码 0）：**
+**Wave 1 原始 C6 stdout（退出码 0，原提交 75d20056）：**
 
 ~~~text
 V15 Dot 1 | Node v24.24.0 | 120 Hz | proposal gate
@@ -69,3 +69,27 @@ Bans: 15 guardian + 5 form + 75 joint; 760 question / 4560 floor checks; min 2 t
 Red team: 16 ledger cases (including broken-ledger positive control), 32 bad specs rejected; report byte-for-byte verified
 PASS | design contract only; integrated gameplay and UX not verified
 ~~~
+
+## 5 · Round 1.5：真实接口与候选配置分闸验收
+
+默认 Node 24 门禁保留 Wave 1 的全部检查，另外按实际 C4 原键连接 10 个世界王模式、15 关主、48 层诊断、200 层深渊表，检查五个完整 HTML 内嵌配置、蓝图独立用例以及失败样本。逐表去掉新加的 `runtimeBinding` 后与 75d20056 的 C1–C5 原件深比，五份一致。
+
+- **配置/参考模型**：固定种子 0x15c65e01，1,200 组/12,000 次断言；8 个房、全部 75 组双禁、不同合法接触与超时、派生输入、同根两族和不同根同刻。逐例摘要 `0e26366c7605a3ff9265a61549a3768a03b2864324ddef3b1a46f810c4932fee`。17 个 R1.5 坏规格分别由预期检查拒绝，另有原 Wave 1 的 32 个坏规格，不把组数当战斗胜率。
+- **实物而非参考模型**：显式运行 `--codex2`，在固定 M4 SHA `4a612569ba40081e0611ea85f02bc8b771068287` 的 Git 对象上实跑。15 组定价、26 组真实账本/战报/试演检查，外加另一随机序列（0x61a529d3）的 1,200 组 M4 原生账本/7,200 个结论。包含跨族双序第二次 SPENT、独立根同刻、目标保护跨族与绝对刻溢出拒绝。F150 练习与同档同敌未结算对照同为 7200 刻超时，400 条完整战报中仅一条终态。分项来源/精确导出、复跑命令与仍未接入的消费点见 [M4 审计](R15_CODEX2_SYNC_AUDIT.md)。
+- **能证明/不能证明**：文件哈希、稳定排序、拒绝不扣、同档终局与同身份只读展示可以复算。167 条是已具名的测试规格，不是 167 次生产测试；独立沙盘也不替代新规则全套实装后的 48 关真打、手托比较和玩家盲测。
+
+**R1.5 默认门禁 stdout（退出码 0）：**
+
+~~~text
+V15 Dot 1 | Node v24.24.0 | 120 Hz | proposal gate
+C1: 15 guardians / 15 G0 / 105 upgrades (including G30)
+C2: 30 form-kit cells; graph 67 vertices / 64 edges / acyclic
+C3+C5: 8 exam windows / 8 cue contracts; C4: 48 checkpoints / 15 kings
+Bans: 15 guardian + 5 form + 75 joint; 760 question / 4560 floor checks; min 2 tactics, 2 native; Q5 special cases 3
+Red team: 16 ledger cases (including broken-ledger positive control), 32 bad specs rejected; report byte-for-byte verified
+Round 1.5: 10 world modes / 15 kings; 200 abyss floors / 48 kit-room + 72 boon-kit cells; 22 ordered diagnosis rules / 74 fixtures
+Artifacts: 5 complete embedded tables; 167 proposed test cases; 1200 deterministic groups / 12000 assertions; 17 R1.5 bad inputs rejected
+PASS | proposed design; run --codex2 for real pinned M4 API probes; integrated gameplay and UX not verified
+~~~
+
+`--json` 再算与报告逐字节相同；`--codex2` 对应的真实探针结果和可提取 F150 原始观察样本另见接口审计。

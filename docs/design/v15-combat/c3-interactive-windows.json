@@ -454,5 +454,57 @@
       "pairedFixture": "一枚可反实弹进入截点，核在两参照命中期都活着；截点至核飞行18t。安全扇够普通横移，绕过后能普通实击同一个核。",
       "visualCueRef": "AV_Q8"
     }
-  ]
+  ],
+  "runtimeBinding": {
+    "codex2SHA": "4a612569ba40081e0611ea85f02bc8b771068287",
+    "srcTree": "d6e74c1f896b2f646e0f45dc638e7f111b0d106f",
+    "role": "design-to-runtime mapping; not a live registration",
+    "observationTypeTarget": "Observation.type",
+    "nativeWindowMapping": {
+      "open": "absolute authoritative t0 + windows[].openTick",
+      "close": "absolute authoritative t0 + windows[].closeTick",
+      "kind": "cast | projectile for eligible genuine telegraphed threats; never issue from UI input",
+      "phaseID": "current arenaPhase(state); keep waveID/castUID and root identity in authoritative threat state"
+    },
+    "existingImpactWindow": "[s.tick,s.tick+1) for settled attack/hit roots; never stretch or reuse these as requested red-circle roots",
+    "observation": {
+      "keys": [
+        "sourceSHA",
+        "srcTree",
+        "rulesVersion",
+        "saveEpoch",
+        "encounterMode",
+        "attemptID",
+        "seed",
+        "setupFingerprint",
+        "inputTapeHash",
+        "tick",
+        "rootEventID",
+        "parentID",
+        "origin",
+        "sourceUID",
+        "targetUID",
+        "partUID",
+        "phaseID",
+        "castUID",
+        "family",
+        "type",
+        "before",
+        "after",
+        "unit",
+        "causeID",
+        "accepted",
+        "rejection",
+        "terminal"
+      ],
+      "typeSource": "manual.observationType only after a verified postcondition",
+      "rejectionKey": "rejection",
+      "ticketReceiptIsMilestone": false
+    },
+    "callerGuards": [
+      "live threat and target/part/cast generations",
+      "schema cannot prove the real collision or pre-commit resource budget",
+      "exact close excluded; no input == missed witness"
+    ]
+  }
 }

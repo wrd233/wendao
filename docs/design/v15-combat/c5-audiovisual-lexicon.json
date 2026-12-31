@@ -1395,5 +1395,95 @@
         "missed": "一次显示断横与收窗字；不抖。"
       }
     }
-  ]
+  ],
+  "runtimeBinding": {
+    "codex2SHA": "4a612569ba40081e0611ea85f02bc8b771068287",
+    "srcTree": "d6e74c1f896b2f646e0f45dc638e7f111b0d106f",
+    "role": "design-to-runtime mapping; not a live registration",
+    "observationTypeTarget": "Observation.type",
+    "observationModule": "src/engine/towerInk/observation.ts",
+    "contextKeys": [
+      "sourceSHA",
+      "srcTree",
+      "rulesVersion",
+      "saveEpoch",
+      "encounterMode",
+      "attemptID",
+      "seed",
+      "setupFingerprint",
+      "inputTapeHash"
+    ],
+    "eventKeys": [
+      "tick",
+      "rootEventID",
+      "parentID",
+      "origin",
+      "sourceUID",
+      "targetUID",
+      "partUID",
+      "phaseID",
+      "castUID",
+      "family",
+      "type",
+      "before",
+      "after",
+      "unit",
+      "causeID",
+      "accepted",
+      "rejection",
+      "terminal"
+    ],
+    "fullKeys": [
+      "sourceSHA",
+      "srcTree",
+      "rulesVersion",
+      "saveEpoch",
+      "encounterMode",
+      "attemptID",
+      "seed",
+      "setupFingerprint",
+      "inputTapeHash",
+      "tick",
+      "rootEventID",
+      "parentID",
+      "origin",
+      "sourceUID",
+      "targetUID",
+      "partUID",
+      "phaseID",
+      "castUID",
+      "family",
+      "type",
+      "before",
+      "after",
+      "unit",
+      "causeID",
+      "accepted",
+      "rejection",
+      "terminal"
+    ],
+    "modes": [
+      "tower",
+      "daily_raid",
+      "true_kill",
+      "practice"
+    ],
+    "match": "accepted && postcondition verified && exact causal identity; a rejection, generic type='ticket', unobserved or terminal alone is not an exam success",
+    "writer": "observationWriter(context, sink) returns writer(event); runtime emits Object.freeze({...event,...metadata}); sidecar is not battle authority",
+    "nullable": [
+      "parentID",
+      "targetUID",
+      "partUID",
+      "castUID",
+      "before",
+      "after",
+      "causeID",
+      "rejection"
+    ],
+    "callerGuards": [
+      "filter presentation by same encounter/attempt and actual root/target/cast",
+      "phaseID is runtime string, waveID/windowId remain presenter context not Observation keys",
+      "never issueRootEvent or consumeTicket from an Observation or cue"
+    ]
+  }
 }

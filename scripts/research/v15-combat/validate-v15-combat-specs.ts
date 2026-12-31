@@ -1,7 +1,10 @@
-// Node 24; design-data verifier. No production imports, package installs, writes or network.
+// Node 24; default offline design-data verifier. No package installs, filesystem writes or network.
+// Optional --codex2 executes the exact pinned M4 pricing, ticket, observation and practice modules from locally fetched git objects.
 // Default checks the committed report as well. --json emits the reproducible report to stdout.
 import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { resolve, posix } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { registerHooks, stripTypeScriptTypes } from 'node:module'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
@@ -648,15 +651,519 @@ function badInputs(d:Inputs) {
   inject('M32','Q8 错把绘制的印当可受击真核',v=>{v.c4.exams.find((x:Row)=>x.questionId==='Q8').primaryParams.returnCore.kind='drawn_stamp'},'c4.q8LiveCore')
   return cases
 }
-function main() {
+const SYNC_BASE='51d7993656ea3dc5174e6cc88e0febb79cbb471f'
+const SYNC_SHA='4a612569ba40081e0611ea85f02bc8b771068287'
+const SYNC_SRC='d6e74c1f896b2f646e0f45dc638e7f111b0d106f'
+const PRICE_MODULE='src/engine/combatBudget/pricing.ts'
+const QUOTE_MODULE='src/engine/combatBudget/quote.ts'
+const priceFiles:Record<string,string>={
+  [PRICE_MODULE]:'7b2e305275b08ddabe296545f9e1651f021ac022',
+  'src/data/combatBudget/rules.ts':'6123d562422d0dd04f4ec7eed4d3e2901fd6a3c8',
+  'src/data/grandTowerContract.ts':'d40eac5f4c6473b815cbea57475f6c0937cd1384',
+  'src/engine/mathCurves.ts':'a6b5d78b995e69375e6965e1ec078b1e678d78bb',
+  'src/data/balance.ts':'2704f2a3604d2aab7ac68f08d52c790d78e3057e',
+}
+const M2_MODULES=['ticketLedger','observation','practiceArena'].map(m=>'src/engine/towerInk/'+m+'.ts')
+// The optional probe imports *only* source modules in this immutable Git tree. No temp checkout,
+// dependency install, network requests, production edits or player saves; Node handles ESM cycles.
+async function actualM4(git:(...a:string[])=>string, sample=false) {
+  const entries=git('ls-tree','-r',SYNC_SHA,'src').trim().split('\n')
+  const blobs=new Map(entries.map(line=>{const m=line.match(/^\d+ blob ([a-f0-9]{40})\t(.+)$/)!;return[m[2],m[1]]}))
+  const seen=new Set<string>(),scheme='verified-combat-tree://m4/'
+  const keyNames=(value:Row,expected:string[])=>exact(Object.keys(value),expected)
+  const hooks=registerHooks({
+    resolve(s,ctx,next){
+      if(s.startsWith(scheme))return{url:s,shortCircuit:true}
+      if(!ctx.parentURL?.startsWith(scheme))return next(s,ctx)
+      check(s.startsWith('.'),'sync.runtimeExternalImport',s)
+      const scene=s.endsWith('?scene'),p=posix.normalize(posix.join(posix.dirname(ctx.parentURL.slice(scheme.length)),scene?s.slice(0,-6):s))
+      const f=[p,p+'.ts',p+'/index.ts'].find(s=>blobs.has(s))
+      check(f?.startsWith('src/')&&/\.(ts|js)$/.test(f),'sync.runtimeRelativeImport',p)
+      return{url:scheme+f+(scene?'?scene':''),shortCircuit:true}
+    },
+    load(url,ctx,next){
+      if(!url.startsWith(scheme))return next(url,ctx)
+      const f=url.slice(scheme.length).replace(/\?scene$/,''),blob=blobs.get(f)
+      check(f.startsWith('src/')&&/\.(ts|js)$/.test(f)&&!!blob,'sync.runtimeRead',f)
+      seen.add(f);return{format:'module',source:stripTypeScriptTypes(git('cat-file','blob',blob!),{mode:'transform'}),shortCircuit:true}
+    },
+  })
+  try {
+    const imp=(path:string)=>import(scheme+path)
+    const mod=await imp(M2_MODULES[0]),obs=await imp(M2_MODULES[1]),pr=await imp(M2_MODULES[2])
+    check(keyNames(mod,['TicketLedger']) && keyNames(pr,['runPracticeEncounter'])&&keyNames(obs,
+      ['observationWriter','arenaPhase','attachAttempt','observeImpact','closeImpact','finishAttempt']),'sync.actualExports')
+    const L=mod.TicketLedger, checks:Record<string,boolean>={}
+    const pass=(n:string,b:boolean)=>{check(b,'sync.actual.'+n);checks[n]=true}
+    const full=inputs().c5.runtimeBinding.fullKeys as string[]
+    const meta={sourceSHA:SYNC_SHA,srcTree:SYNC_SRC,rulesVersion:'V15.I',saveEpoch:'22',encounterMode:'tower',attemptID:'actual',seed:17,setupFingerprint:'s',inputTapeHash:'t'}
+    const history:Row[]=[], writer=obs.observationWriter(meta,(r:Row)=>history.push(r))
+    const aRule={limit:2,hardLockTicks:12,actionTicks:2,maxTargets:2,range:3.5}
+    const bRule={limit:2,hardLockTicks:12,actionTicks:2,maxTargets:2,range:3.5,protection:'ward',recoveryTicks:20}
+    const mk=(observe=writer)=>new L('actual','phaseA',{gather:aRule,intercept:bRule},observe)
+    const offer=(l:any,id:string,tick=100,actorUID='actor',open=tick,close=tick+4,phaseID='phaseA',kind='attack')=>
+      l.issueRootEvent('native','player',tick,{eventUID:id,kind,actorUID,phaseID,sourceHp:100,targetUIDs:['b','a'],open,close})
+    const claim=(id:string,family:string,tick=100,actorUID='actor',phaseID='phaseA')=>({rootEventID:id,origin:'native',tick,family,
+      actor:{uid:actorUID,hp:100,phaseID},targets:['b','a'].map(uid=>({uid,hp:90,phaseID,distance:1,lineOfSight:true,hit:true}))})
+    for(const [index,order] of [['gather','intercept'],['intercept','gather']].entries()){
+      const l=mk(),id=offer(l,'one'),a=l.consumeTicket(claim(id,order[0])),b=l.consumeTicket(claim(id,order[1]))
+      pass('sameRootAcrossFamiliesOrder'+index,a.accepted&&a.rootEventID===id&&a.parentID===id&&a.origin==='derived'&&a.energy===0&&a.actionAt===102&&
+        eq(a.targetUIDs,['a','b'])&&keyNames(a,['accepted','origin','rootEventID','parentID','targetUIDs','actionAt','energy'])&&!b.accepted&&b.rejection==='SPENT'&&keyNames(b,['accepted','rejection']))
+    }
+    {
+      const l=mk(),r1=offer(l,'a'),r2=offer(l,'b',100,'actor2')
+      pass('separateNativeContactsSameTick',r1!==r2&&l.consumeTicket(claim(r1,'gather')).accepted&&l.consumeTicket(claim(r2,'intercept',100,'actor2')).accepted)
+      pass('allActualObservationKeys',history.length===6&&history.every(row=>keyNames(row,full)&&Object.isFrozen(row)&&row.type==='ticket'&&row.causeID===row.rootEventID))
+      pass('unsuccessfulNoExtraUse',history.filter(row=>row.rejection==='SPENT').every(row=>row.accepted===false&&row.before===row.after))
+    }
+    {
+      const l=mk(),r=offer(l,'distinct',100,'actor',102,108)
+      const kind=(q:Row)=>l.consumeTicket(q).rejection
+      const alter=(f:(q:Row)=>void)=>{const q=claim(r,'gather',102);f(q);return q}
+      pass('earlyAndHalfOpenEnd',kind(claim(r,'gather',101))==='OUTSIDE_WINDOW'&&kind(claim(r,'gather',108))==='OUTSIDE_WINDOW')
+      pass('derivedCannotConsume',kind(alter(q=>q.origin='derived'))==='DERIVED'&&kind(alter(q=>q.parentID='other'))==='DERIVED')
+      pass('geometryAndGeneration',kind(alter(q=>q.targets[0].hp=0))==='INVALID_TARGET'&&kind(alter(q=>q.targets[0].distance=4))==='RANGE'&&
+        kind(alter(q=>q.targets[0].lineOfSight=false))==='MISS'&&kind(alter(q=>q.actor.phaseID='later'))==='INVALID_ACTOR')
+      pass('wrongFamilyNoDebit',kind(claim(r,'no-such-rule',102))==='UNKNOWN_FAMILY'&&l.consumeTicket(claim(r,'gather',107)).accepted)
+      const r2=offer(l,'last',108,'actor',108,200)
+      pass('familyLockReleaseExact',kind(claim(r2,'gather',118))==='FAMILY_LOCK'&&l.consumeTicket(claim(r2,'gather',119)).accepted)
+      pass('phaseChangesDropRootsKeepLimit',l.enterPhase('phaseB',120)&&kind(claim(r2,'gather',135,'actor','phaseB'))==='UNKNOWN_ROOT'&&
+        kind(claim(offer(l,'new',135,'actor',135,140,'phaseB'),'gather',135,'actor','phaseB'))==='LIMIT')
+      pass('sameEventNeverReissued',offer(l,'last',135,'actor',135,136,'phaseB')===null)
+      l.finish();pass('afterFinishClosed',offer(l,'never',140,'actor',140,144,'phaseB')===null&&kind(claim('absent','gather',140))==='TERMINAL')
+    }
+    {
+      const l=mk(),e={eventUID:'immutable1',kind:'attack',sourceHp:90,phaseID:'phaseA',targetUIDs:['a'],open:0,close:1}
+      pass('derivedSuppressedAtIssuer',l.issueRootEvent('derived','player',0,e)===null&&l.issueRootEvent('native','player',0,{...e,parentID:'copy'})===null)
+      pass('zeroHealthIssuerRejected',l.issueRootEvent('native','player',0,{...e,sourceHp:0})===null)
+      const badWriter=obs.observationWriter(meta,()=>{throw new Error('ordinary telemetry failure')})
+      const f=mk(badWriter),r=offer(f,'paid')
+      pass('sinkExceptionNotRefunded',f.consumeTicket(claim(r,'intercept')).accepted && f.consumeTicket(claim(r,'gather')).rejection==='SPENT')
+    }
+    {
+      const rules={p:{...bRule,hardLockTicks:1,actionTicks:1},other:{...bRule,hardLockTicks:1,actionTicks:1}}
+      const l=new L('actual','phaseA',rules,writer)
+      const first=offer(l,'wing'),next=offer(l,'other-wing',100,'actor2',100,140)
+      pass('targetProtectionCrossFamily',l.consumeTicket(claim(first,'p')).accepted&&
+        l.consumeTicket(claim(next,'other',119,'actor2')).rejection==='IMMUNE'&&l.consumeTicket(claim(next,'other',120,'actor2')).accepted)
+      const t=Number.MAX_SAFE_INTEGER-5,f=mk(),r=offer(f,'max',t,'actor',t,t+1)
+      pass('absoluteDeadlinesOverflowReject',f.consumeTicket(claim(r,'gather',t)).rejection==='OVERFLOW'&&
+        f.consumeTicket(claim(r,'intercept',t)).rejection==='OVERFLOW')
+    }
+    // Independent oracle for the production transport (no reference-ledger calls). An accepted
+    // path after each invalid submission proves that the invalid request has not consumed its root.
+    let prng=0x61a529d3
+    const random32=()=>{prng^=prng<<13;prng^=prng>>>17;prng^=prng<<5;return prng>>>0}
+    const codes:Record<string,number>={},records:string[]=[]
+    const caseCount=1200
+    for(let i=0;i<caseCount;i++){
+      const ra=random32(), targetMax=1+ra%2, phase='phaseA', t=[0,120,4096,2**31,Number.MAX_SAFE_INTEGER-50000][i%5]+random32()%97
+      const span=72+random32()%73, delay=48+random32()%49, start=t+delay, hit=start+random32()%span
+      const A=(i%2===0?'gather':'synergy'),B=(i%2===0?'synergy':'gather'),cd=[1,2,12,240,1200,8192][Math.floor(i/5)%6]
+      const rrule={limit:2,hardLockTicks:cd,actionTicks:1,maxTargets:targetMax,range:3}
+      const l=new L('independent.'+i,phase,{gather:rrule,synergy:rrule})
+      const id=offer(l,'root.'+i,t,'actor',start,start+span),id2=offer(l,'second.'+i,t,'actor2',start,start+span)
+      const good=()=>{const q=claim(id,A,hit);q.targets=q.targets.slice(0,targetMax);return q}
+      const bad:Row=good(); let expected:string
+      switch(i%14){
+        case 0:bad.tick=start+span;expected='OUTSIDE_WINDOW';break
+        case 1:bad.tick=start-1;expected='OUTSIDE_WINDOW';break
+        case 2:bad.tick=NaN;expected='OUTSIDE_WINDOW';break
+        case 3:bad.targets[0].distance=3.00001;expected='RANGE';break
+        case 4:bad.targets[0].distance=Infinity;expected='RANGE';break
+        case 5:bad.targets[0].lineOfSight=false;expected='MISS';break
+        case 6:bad.targets[0].hit=false;expected='MISS';break
+        case 7:bad.actor.hp=0;expected='INVALID_ACTOR';break
+        case 8:bad.actor.phaseID='expired';expected='INVALID_ACTOR';break
+        case 9:bad.targets[0].hp=0;expected='INVALID_TARGET';break
+        case 10:bad.parentID=id;expected='DERIVED';break
+        case 11:bad.rootEventID='unissued';expected='UNKNOWN_ROOT';break
+        case 12:bad.targets=[];expected='TARGET_COUNT';break
+        default:bad.targets[0].uid='unlisted';expected='INVALID_TARGET'
+      }
+      const rejected=l.consumeTicket(bad),paid=l.consumeTicket(good()),again=l.consumeTicket({...good(),family:B})
+      const parallel=l.consumeTicket({...good(),rootEventID:id2,family:B,actor:{...good().actor,uid:'actor2'}})
+      const lockUntil=hit+cd,issued=offer(l,'third.'+i,hit,'actor3',hit,lockUntil+1)
+      const third={...good(),rootEventID:issued,actor:{...good().actor,uid:'actor3'},tick:lockUntil-1}
+      check(rejected.rejection===expected&&paid.accepted&&paid.energy===0&&again.rejection==='SPENT'&&parallel.accepted&&
+        l.consumeTicket(third).rejection==='FAMILY_LOCK'&&l.consumeTicket({...third,tick:lockUntil}).accepted,'sync.actual.seeded',i)
+      codes[expected]=(codes[expected]??0)+1;records.push([i,t,start,span,hit,targetMax,A,B,cd,expected].join('/'))
+    }
+    const runtimeFuzz={groups:caseCount,seed:'0x61a529d3',decisionsChecked:caseCount*6,firstRefusalCounts:codes,digest:sha(records.join('\n')+'\n'),
+      scope:'Actual pinned M4 TicketLedger: rejected, valid after rejection, same-root across families, independent root on same tick, family lock before/end.'}
+    const sv=await imp('src/engine/saveEngine.ts'),fusion=await imp('src/engine/towerFusion.ts'),arena=await imp('src/engine/towerInk/index.ts')
+    const state=sv.createGrandInitialState(100);state.realmIndex=4;state.daoTiers.alchemy_sage=2;state.bestTowerWave=state.towerPeakWave=149
+    state.spiritStones=765;state.battlePillSlots=['battle_fury','battle_life'];state.pills.battle_fury=state.pills.battle_life=1
+    const before=JSON.stringify(state),save=sv.serializeSave(state,9),plan={auto:true,form:'sword',stance:'A',ecology:true}
+    const opts={attemptID:'r15-verify',sourceSHA:SYNC_SHA,srcTree:SYNC_SRC,saveEpoch:'22'}
+    const setup=fusion.makeHordeSetup(state,plan,150),duel=arena.runInkDuel(setup)
+    const no=()=>{throw Error('unexpected clock or RNG access in trial')}
+    const rng=Math.random,now=Date.now
+    let trial:Row,trial2:Row,borrowed:Row
+    try{
+      Math.random=no;Date.now=no
+      trial=pr.runPracticeEncounter(state,plan,150,opts);trial2=pr.runPracticeEncounter(state,plan,150,opts)
+      borrowed=pr.runPracticeEncounter(state,{...plan,guardians:['wu_yong','feng_jiuge'],form:'star',stance:'B'},15,
+        {...opts,attemptID:'borrowed',seed:13,tape:[{tick:1,input:{type:'q'}}]})
+    } finally {Math.random=rng;Date.now=now}
+    const rejected=(run:()=>unknown)=>{try{run();return false}catch{return true}}
+    pass('practiceSourceShape',keyNames(trial,inputs().c4.runtimeBinding.practiceResult)&&keyNames(trial.summary,inputs().c4.runtimeBinding.summaryKeys))
+    pass('matchesUnsettledProductionDuel',Object.keys(trial.summary).every(k=>eq(duel[k],trial.summary[k]))&&trial.seed===setup.eventSeed)
+    pass('pureDeterministicDuplicate',eq(trial,trial2)&&trial.encounterMode==='practice'&&trial.hz===120)
+    pass('allPracticeWireRows',trial.observations.every((r:Row)=>Object.isFrozen(r)&&keyNames(r,full)&&r.sourceSHA===SYNC_SHA&&r.srcTree===SYNC_SRC&&r.encounterMode==='practice'&&r.attemptID===opts.attemptID))
+    pass('oneRealTerminalNoAward',trial.observations.filter((r:Row)=>r.terminal).length===1&&trial.observations.at(-1).type===trial.summary.reason&&trial.observations.at(-1).tick===trial.summary.ticks)
+    pass('borrowedPairSeparated',eq(borrowed.guardians,['wu_yong','feng_jiuge'])&&borrowed.encounterMode==='practice'&&borrowed.attemptID!==trial.attemptID&&borrowed.seed===13)
+    pass('invalidOverridesReject',rejected(()=>pr.runPracticeEncounter(state,{guardians:['bo_qing','bo_qing']},15,opts))&&rejected(()=>pr.runPracticeEncounter(state,{},-1,opts))&&rejected(()=>pr.runPracticeEncounter(state,{},15,{seed:NaN})))
+    pass('sourceStateAndSaveIdentical',JSON.stringify(state)===before&&sv.serializeSave(state,9)===save)
+    if(sample){const e=inputs().c4.exams.find((v:Row)=>v.floor===150)!;return {context:Object.fromEntries(contextKeys.map(k=>[k,trial.observations.at(-1)[k]])),floor:150,examId:e.questionId,rows:trial.observations,form:'sword',practiceReady:true,legalRouteIds:e.routeIds}}
+    return {sourceModulesRead:seen.size,runtimeFuzz,groupChecks:checks,groupCount:Object.keys(checks).length,practice:{floor:150,seed:trial.seed,
+      summary:trial.summary,observations:trial.observations.length,lastType:trial.observations.at(-1).type,sourceStateAndSaveIdentical:true},
+      checkout:'none; exact Git production source modules loaded in memory by Node 24, no package dependency, UI or store settlement'}
+  } finally {hooks.deregister()}
+}
+
+async function codex2Probe(sample=false){
+  const git=(...args:string[])=>execFileSync('git',args,{cwd:repo,encoding:'utf8',maxBuffer:4*1024*1024})
+  check(git('rev-parse',SYNC_SHA+':src').trim()===SYNC_SRC,'sync.srcTree')
+  const all=git('ls-tree','-r','--name-only',SYNC_SHA).trim().split('\n')
+  const absent=M2_MODULES.filter(p=>!all.includes(p))
+  check(absent.length===0,'sync.m2Snapshot',absent)
+  for(const [i,id] of ['e83c40eb425267641382f0465f7a5c18a9d1b5f3','7169129e168ab16944a032c33162a22af244c2f7','e06ef8d54795c2fd3c33d0929f573e0513f8497a'].entries())check(git('rev-parse',SYNC_SHA+':'+M2_MODULES[i]).trim()===id,'sync.m2Blob',id)
+  check(git('rev-parse',SYNC_SHA+':'+QUOTE_MODULE).trim()==='931dd5ad7179801c2eb7721fa875a16eac9f5d75','sync.quoteBlob')
+  const d=inputs();runtimeBinding(d)
+  const ledgerSrc=git('show',SYNC_SHA+':'+M2_MODULES[0]), obsSrc=git('show',SYNC_SHA+':'+M2_MODULES[1]), prSrc=git('show',SYNC_SHA+':'+M2_MODULES[2])
+  function interfaceProps(raw:string,name:string){
+    const at=raw.indexOf('interface '+name+' ');check(at>=0,'sync.interfaceMissing',name)
+    const top=raw.indexOf('{',at),end=raw.indexOf('\n}',top);check(top>=at&&end>top,'sync.interfaceBraces',name)
+    return [...raw.slice(top+1,end).matchAll(/^\s*(?:readonly\s+)?(\w+)(\?)?:\s*([^\n]+)$/gm)].map(m=>({
+      name:m[1],optional:m[2]==='?',type:m[3].replace(/\/\/.*$/,'').trim().replace(/;$/,'').trim()}))
+  }
+  for(const type of ['FamilyRule','NativeEvent','TicketRequest']) {
+    const props=interfaceProps(ledgerSrc,type),wire=d.c1.runtimeBinding.wireTypes[type]
+    for(const opt of [false,true]) check(eq(props.filter(x=>x.optional===opt).map(x=>x.name),wire[opt?'optional':'required']),'sync.ledger.signature.'+type)
+  }
+  const actualObs=interfaceProps(obsSrc,'Observation'),docObs=interfaceProps(numerical,'Observation')
+  check(eq(actualObs,docObs)&&eq(actualObs.map(x=>x.name),d.c5.runtimeBinding.fullKeys),'sync.observation.namesTypesNullability')
+  check(exact([...ledgerSrc.matchAll(/return reject\('([A-Z_]+)'\)/g)].map(m=>m[1]),rejectionKeys),'sync.rejectionLiterals')
+  check(eq(interfaceProps(prSrc,'PracticeOptions').map(x=>x.name),d.c4.runtimeBinding.practiceOptions)&&
+    interfaceProps(prSrc,'PracticeOptions').every(x=>x.optional)&&prSrc.includes("'form' | 'stance' | 'auto' | 'attachedDao'")&&
+    prSrc.includes('guardians?: readonly GuardianId[]'),'sync.practiceOptions')
+  if(sample)return await actualM4(git,true)
+  // All imports of the pinned, pure price path are resolved to these five exact blobs. No checkout,
+  // package resolution, ambient URL fetch, dynamic import of caller paths or dependency installation.
+  const visited=new Map<string,string>()
+  function moduleURL(path:string):string{
+    if(visited.has(path))return visited.get(path)!
+    check(Object.hasOwn(priceFiles,path)&&git('rev-parse',SYNC_SHA+':'+path).trim()===priceFiles[path],'sync.moduleBlob',path)
+    const js=stripTypeScriptTypes(git('show',SYNC_SHA+':'+path),{mode:'strip'})
+      .replace(/(\bfrom\s+['"])(\.[^'"]+)(['"])/g,(_,a:string,s:string,b:string)=>
+        a+moduleURL(posix.normalize(posix.join(posix.dirname(path),s))+'.ts')+b)
+    const url='data:text/javascript;base64,'+Buffer.from(js).toString('base64')
+    visited.set(path,url);return url
+  }
+  const m=await import(moduleURL(PRICE_MODULE))
+  check(visited.size===Object.keys(priceFiles).length&&exact(Object.keys(m),['compileClaims','domainBudget']),'sync.runtimeExports')
+  const c=(eventID:string,axis:string,value:number,active?:boolean)=>({eventID,axis,value,active})
+  const root=(list:Row[],domain=5)=>m.domainBudget(domain,list)
+  const reject=(op:()=>unknown)=>{try{op();return false}catch(e){return e instanceof RangeError}}
+  const approx=(a:number,b:number)=>Math.abs(a-b)<1e-12
+  const manual=(L:number,p:number,w:number,U:number,c:number,penalty:number)=>{
+    return Math.exp(penalty)*(1+(L**.88-1)*(.2*Math.min(1,p/.6)+.32*w/(w+.8)+.48*U/(U+2.6)))*(1+(L**.12-1)*c/(c+1.1))
+  }
+  const cs=[c('h/p','p',.3),c('h/w','w',.8),c('h/u','equipment',2.6),c('h/c','c',1.1,true),c('h/e','e',1.5),c('h/penalty','world',-.1)]
+  const fields=JSON.stringify(cs),x=root(cs)
+  const checks:Record<string,boolean>={
+    empty:root([]).spread===1&&root([]).survival===1,
+    oracle:approx(x.spread,manual(4.5,.3,.8,2.6,1.1,-.1))&&approx(x.survival,1+(Math.sqrt(4.5)-1)*.5),
+    independentE:root(cs.filter(z=>z.axis!=='e')).spread===x.spread,
+    noCondition:root([c('z','c',9,false)]).spread===1&&root([c('z','c',9)]).spread===1,
+    netPenalty:approx(root([c('p','cultivation',-.3),c('m','world',-.2)]).spread,Math.exp(-.5)),
+    splitU:root([c('A','world',2.6)]).spread===root([c('A','equipment',1.3),c('B','guardian',1.3)]).spread,
+    duplicateAcrossAxes:reject(()=>root([c('u','world',0),c('u','e',1)])),
+    trimmedDuplicate:reject(()=>root([c(' X ','cultivation',1),c('X','e',1)])),
+    twoPrimary:reject(()=>root([c('p1','p',.3),c('p2','p',.3)])),
+    emptyID:reject(()=>root([c('  ','e',1)])),
+    nonFinite:reject(()=>root([c('m','world',NaN)]))&&reject(()=>root([c('m','world',Infinity)])),
+    noMutation:JSON.stringify(cs)===fields,
+    anchors:eq([1,2,5,6,9,12].map(d=>root([],d).L),[2.5,2.5,4.5,4.5,5.8,5.8]),
+    invalidScale:reject(()=>m.domainBudget(5,[],0))&&reject(()=>m.domainBudget(Infinity,[],1)),
+    bounded:root(cs).spread<=root(cs).L&&root(cs).survival<=Math.sqrt(root(cs).L),
+  }
+  for(const [k,v] of Object.entries(checks))check(v,'sync.probe.'+k)
+  return {sourceSHA:SYNC_SHA,srcTree:SYNC_SRC,realModuleBlobs:visited.size,pricingAssertions:Object.keys(checks).length,
+    pricingSpot:{spread:x.spread,survival:x.survival,L:x.L},runtime:await actualM4(git),
+    warning:'Direct M4 runtime probes do not implement the proposed Q1–Q8, new guardian/weapon, boss/abyss configs or prove their win rates.'}
+}
+
+const W1_SHA='75d20056dd02ad269729336f8475342de2c3379c'
+const W1_SRC='93fc5a7866a4a99546632b511add0e28b537b74e'
+const contextKeys='sourceSHA srcTree rulesVersion saveEpoch encounterMode attemptID seed setupFingerprint inputTapeHash'.split(' ')
+const eventKeys='tick rootEventID parentID origin sourceUID targetUID partUID phaseID castUID family type before after unit causeID accepted rejection terminal'.split(' ')
+const familyReq='limit hardLockTicks actionTicks maxTargets range'.split(' ')
+const nativeReq='eventUID kind phaseID sourceHp targetUIDs open close'.split(' ')
+const ticketReq='rootEventID origin tick family actor targets'.split(' ')
+const rejectionKeys='TERMINAL DERIVED UNKNOWN_ROOT UNKNOWN_FAMILY OUTSIDE_WINDOW SPENT INVALID_ACTOR TARGET_COUNT INVALID_TARGET RANGE MISS LIMIT FAMILY_LOCK ACTION_COST IMMUNE OVERFLOW'.split(' ')
+const modes=['daily_raid','true_kill']
+const chrono=(w:Row)=>int(w.telegraphTicks,48,96)&&w.openTick===w.telegraphTicks&&int(w.windowTicks,72,144)&&w.closeTick===w.openTick+w.windowTicks
+function runtimeBinding(d:Inputs){
+  for(const [k,x] of Object.entries(d))check(x.runtimeBinding?.codex2SHA===SYNC_SHA&&x.runtimeBinding.srcTree===SYNC_SRC&&x.runtimeBinding.observationTypeTarget==='Observation.type','r15.binding.pin',k)
+  const a=d.c1.runtimeBinding,b=d.c2.runtimeBinding,c=d.c3.runtimeBinding,e=d.c4.runtimeBinding,f=d.c5.runtimeBinding
+  check(eq(a.nativeKindByDesignTrigger,{nativeAttack:'attack',nativeHitTaken:'hit',nativeCast:'cast',nativeProjectile:'projectile'})&&
+    eq(a.wireTypes.FamilyRule.required,familyReq)&&eq(a.wireTypes.NativeEvent.required,nativeReq)&&eq(a.wireTypes.TicketRequest.required,ticketReq)&&
+    eq(a.wireTypes.FamilyRule.optional,['protection','recoveryTicks'])&&eq(a.wireTypes.NativeEvent.optional,['parentID','actorUID'])&&eq(a.wireTypes.TicketRequest.optional,['parentID'])&&
+    eq(a.actorFields,['uid','hp','phaseID'])&&eq(a.targetFields,[...a.actorFields,'distance','lineOfSight','hit'])&&exact(a.runtimeRejections,rejectionKeys)&&
+    eq(a.rejectedKeys,['accepted','rejection'])&&a.preflightRejectionsAreDesignDomain===true,'r15.binding.ledger')
+  check(b.nativeKindByDesignTrigger.nativeAttack==='attack'&&b.runtimeRejectedField==='rejection'&&b.noBudgetClaimFromObservedHit===true,'r15.binding.synergy')
+  check(eq(f.contextKeys,contextKeys)&&eq(f.eventKeys,eventKeys)&&eq(f.fullKeys,[...contextKeys,...eventKeys])&&eq(c.observation.keys,f.fullKeys)&&
+    c.observation.ticketReceiptIsMilestone===false&&eq(f.modes,['tower','daily_raid','true_kill','practice']),'r15.binding.observation')
+  check(e.practiceFunction==='runPracticeEncounter'&&exact(e.practiceOverrides,['form','stance','auto','attachedDao','guardians'])&&
+    exact(e.practiceOptions,['seed','tape','attemptID','sourceSHA','srcTree','saveEpoch'])&&exact(e.practiceResult,['encounterMode','attemptID','floor','seed','hz','form','stance','guardians','summary','observations'])&&
+    exact(e.summaryKeys,['won','ticks','hp','enemyHp','reason','dodges','interrupts','casts']),'r15.binding.practice')
+  return{pinnedCodex2SHA:SYNC_SHA,srcTree:SYNC_SRC,transportFields:27,rejectionCodes:16,
+    scope:'Installed production ABI. Newly proposed identity, action and examination hooks require caller integration.'}
+}
+function worldTable(w:Row,d:Inputs){
+  check(w.sourceSHA===W1_SHA&&w.srcTree===W1_SRC&&w.hz===120,'r15.world.base')
+  const contract=source('src/data/playerLoopContract.ts'),worldSrc=source('src/engine/towerInk/worldBossArena.ts')
+  const roster=[...section(contract,'export const WORLD_BOSS_SPECS:','] as const;').matchAll(/\bid: '(\w+)',[\s\S]*?name: '([^']+)',[\s\S]*?raidUnlockStage: (\d+),[\s\S]*?killUnlockStage: (\d+),[\s\S]*?mechanic: '(\w+)',/g)]
+  const durations=modes.map((_,i)=>Number(contract.match(new RegExp('WORLD_BOSS_'+(i?'KILL':'RAID')+'_DURATION_SEC = (\\d+)'))?.[1])*120)
+  check(roster.length===5&&eq(durations,[9000,14400]),'r15.world.authority')
+  const m=table(w.mechanicWindows,'windowId','r15.world.windows')
+  check(m.size===8&&w.worldModes.length===10&&exact([...m.values()].map(v=>v.mechanic+'/'+v.mode),roster.slice(0,4).flatMap(v=>modes.map(k=>v[5]+'/'+k))),'r15.world.coverage')
+  for(const x of m.values()){
+    const v=x.manual,a=x.auto
+    check(chrono(x)&&str(x.rootBinding)&&obj(x.geometry)&&str(a.path)&&a.latencyArtificiallyAdded===0&&
+      int(v.exampleContactTick,x.openTick,x.closeTick-1)&&int(v.followthroughTicks)&&v.referenceMilestoneTick===v.exampleContactTick+v.followthroughTicks&&
+      a.referenceMilestoneTick-v.referenceMilestoneTick===v.referenceSavedTicks&&v.savedTicksMax===a.referenceMilestoneTick-x.openTick-v.followthroughTicks&&
+      v.savedTicksMin===a.referenceMilestoneTick-(x.closeTick-1)-v.followthroughTicks&&str(x.observation.type)&&x.observation.candidateNotM4Emission===true,'r15.world.timeline',x.windowId)
+  }
+  for(const bm of roster)for(const [idx,mode] of modes.entries()){
+    const r=w.worldModes.filter((v:Row)=>v.bossId===bm[1]&&v.mode===mode)
+    const expected=[...m.values()].filter(v=>v.mode===mode&&(bm[5]==='chaos_dual_rotation'||v.mechanic===bm[5])).map(v=>v.windowId)
+    check(r.length===1&&r[0].name===bm[2]&&r[0].unlockStage===Number(bm[3+idx])&&r[0].mechanic===bm[5]&&r[0].limitTicks===durations[idx]&&
+      exact(r[0].windowIds,expected)&&r[0].terminalPolicy.answerProvesVictory===false,'r15.world.mode',bm[1]+'/'+mode)
+  }
+  const mechanicsByName=Object.fromEntries(['shell','bones','fire','core'].map((k,i)=>[k,roster[i][5]]))
+  const pairsLine=worldSrc.match(/const pairs = \[([^\n]+)\] as const/)?.[1]??''
+  const pairRows=[...pairsLine.matchAll(/\[(\w+), (\w+)\]/g)].map(z=>[mechanicsByName[z[1]],mechanicsByName[z[2]]])
+  check(pairRows.length===6&&w.chaosPairs.length===6&&eq(w.evidence.chaosPairsObserved,pairRows),'r15.world.chaosSource')
+  for(let i=0;i<6;i++){const p=w.chaosPairs.find((v:Row)=>v.seedResidue===i)
+    check(p&&eq(p.mechanics,pairRows[i])&&modes.every(k=>eq(p.windowIdsByMode[k].map((id:string)=>m.get(id)?.mechanic),p.mechanics)&&
+      p.windowIdsByMode[k].every((id:string)=>m.get(id)?.mode===k)),'r15.world.chaosPair',i)}
+  const kings=d.c4.exams.filter((e:Row)=>e.bossId)
+  check(w.kings.length===15&&new Set(w.kings.map((k:Row)=>k.floor)).size===15,'r15.kings.census')
+  for(const k of w.kings){const e=kings.find((e:Row)=>e.floor===k.floor),win=d.c3.windows.find((r:Row)=>r.windowId===k.windowId)
+    check(e&&win&&k.bossId===e.bossId&&k.role===e.role&&k.questionId===e.questionId&&k.cueId===e.cueId&&k.windowId===e.windowId&&k.diagnosisKey===e.diagnosisKey&&
+      k.observationType===e.mastery.manualWitnessType&&eq(k.routeIds,e.routeIds)&&eq(k.cycle,e.timing)&&chrono(k)&&k.openTick===win.openTick&&k.closeTick===win.closeTick&&
+      eq(k.firstAbsoluteWindow,[e.timing.firstTellTick+win.openTick,e.timing.firstTellTick+win.closeTick])&&k.noNewRewards===true&&eq(k.newFirstKillIds,[]),'r15.king.join',k.floor)}
+  const ev=w.evidence
+  check(ev.fullRuns.length===10&&w.worldModes.every((r:Row)=>ev.fullRuns.some((v:Row)=>v.bossId===r.bossId&&v.mode===r.mode&&v.tick===r.limitTicks&&
+    v.status===(r.mode==='daily_raid'?'win':'timeout')))&&ev.boundaryCases.some((v:Row)=>v.mode==='daily_raid'&&v.barsBroken===0&&v.status==='win')&&
+    ev.boundaryCases.some((v:Row)=>v.scenario==='same_tick_death'&&v.status==='lose'),'r15.world.evidence')
+  return {worldModes:10,windows:8,seededChaosPairs:6,kings:15,frozenEngineRuns:ev.fullRuns.length,terminalFixtures:ev.boundaryCases.length}
+}
+function abyssTable(a:Row,d:Inputs){
+  check(a.sourceSHA===SYNC_BASE&&a.srcTree===W1_SRC&&a.wave1DesignSHA===W1_SHA&&a.hz===120&&a.trackId==='T4'&&eq(a.range,[601,800])&&
+    a.layout.requiredGrandTowerScale===600&&a.layout.bandSize===50&&a.layout.floorGroupSize===5&&a.layout.roomsPerBand===2,'r15.abyss.range')
+  const rooms=table(a.rooms,'roomId','r15.abyss.rooms'), kits=table(a.kitProfiles,'kitId','r15.abyss.kits'),boons=table(a.boons,'boonId','r15.abyss.boons')
+  check(rooms.size===8&&kits.size===6&&exact([...kits.keys()],ks)&&boons.size===12&&a.bands.length===4,'r15.abyss.census')
+  const freq:Record<string,number>={}
+  for(let i=0;i<4;i++){const b=a.bands[i]
+    check(b.bandIndex===i&&b.minFloor===601+50*i&&b.maxFloor===650+50*i&&b.grandDomain===13+i&&b.roomIds.length===2&&b.roomIds.every((x:string)=>rooms.has(x)),'r15.abyss.band',i)
+    for(let floor=b.minFloor;floor<=b.maxFloor;floor++){const id=b.roomIds[Math.floor((floor-b.minFloor)/5)%2];freq[id]=(freq[id]??0)+1}}
+  check(Object.keys(freq).length===8&&Object.values(freq).every(n=>n===25),'r15.abyss.rotation',JSON.stringify(freq))
+  const routes=new Map(d.c4.routes.map((v:Row)=>[v.routeId,v])) as Map<string,Row>
+  const mapRows=(rs:Row[],a:string,b:string,aa:string[],bb:string[],classes:string[])=>{check(exact(rs.map(r=>r[a]+'/'+r[b]),aa.flatMap(x=>bb.map(y=>x+'/'+y)))&&rs.every(r=>classes.includes(r.classification)),'r15.abyss.matrix',a+'/'+b)}
+  mapRows(a.kitMatchups,'kitId','roomId',ks,[...rooms.keys()],['spotlight','neutral','counter'])
+  mapRows(a.boonMatchups,'boonId','kitId',[...boons.keys()],ks,['synergy','neutral','counter'])
+  const rs=[...rooms.values()]
+  check(exact(rs.map(r=>r.examId),qs),'r15.abyss.exams')
+  for(const r of rs){
+    const ids=r.autoRouteIds,paths=ids.map((x:string)=>routes.get(x))
+    check(paths.length>=2&&paths.every((v:Row)=>v?.questionId===r.examId&&v.requiredGuardians.length===0&&v.requiresGu===0&&!v.requiresVenerable)&&
+      new Set(paths.map((v:Row)=>v.tacticId)).size>=2&&new Set(paths.flatMap((v:Row)=>v.weaponFormIds)).size>=2,'r15.abyss.native',r.roomId)
+  }
+  for(const k of ks){const rows=a.kitMatchups.filter((r:Row)=>r.kitId===k)
+    check(rows.some((r:Row)=>r.classification==='spotlight')&&rows.some((r:Row)=>r.classification==='counter'),'r15.abyss.noUniversal',k)}
+  const sourceBoon=source('src/data/towerBoons.ts')
+  for(const b of boons.values()){const m=sourceBoon.match(new RegExp("id: '"+b.boonId+"', name: '[^']+', rarity: '([^']+)'"));check(!!m&&m[1]===b.sourceRarity,'r15.abyss.realBoon',b.boonId)}
+  for(const b of boons.values()){
+    check(b.sourceEffectImported===false&&b.extraDamageBps===0&&b.extraTargets===0&&b.extraEnergy===0&&b.createsRoot===false&&
+      b.requiredForPass===false&&b.maxChangesPerAttempt===1&&int(b.maxDelayTicks,0,22)&&typeof b.maxWaypointOffsetWorld==='number'&&b.maxWaypointOffsetWorld>=0&&b.maxWaypointOffsetWorld<=.9&&
+      b.maxTurnDegrees>=0&&b.maxTurnDegrees<=30&&exact(b.offeredRoomIds,rs.filter(r=>r.offers.includes(b.boonId)).map(r=>r.roomId)),'r15.abyss.budget',b.boonId)
+    for(const r of a.boonMatchups.filter((v:Row)=>v.boonId===b.boonId))check(r.classification===(b.positiveKitIds.includes(r.kitId)?'synergy':b.counterKitIds.includes(r.kitId)?'counter':'neutral'),'r15.abyss.boonClass',r.boonId+'/'+r.kitId)
+  }
+  const grade=(r:string)=>r==='spotlight'?2:r==='neutral'?1:0
+  const score=(k:string,r:string)=>grade(a.kitMatchups.find((v:Row)=>v.kitId===k&&v.roomId===r).classification)
+  for(const k of ks)for(const j of ks)if(k!==j)check(rs.some(r=>score(k,r.roomId)>score(j,r.roomId)),'r15.abyss.pairwiseDominance',k+'/'+j)
+  return {bands:4,rotatedFloors:200,rooms:8,kits:6,matchups:48,boons:12,boonMatchups:72,roomCoverage:freq}
+}
+function diagnosisTable(a:Row,d:Inputs){
+  check(a.pinnedCodex2SHA===SYNC_SHA&&a.pinnedCodex2SrcTree===SYNC_SRC&&a.wave1SHA===W1_SHA&&a.hz===120&&
+    eq(a.contextKeys,contextKeys)&&eq(a.rowKeys,eventKeys),'r15.diagnosis.schema')
+  check(a.floorTable.length===48&&d.c4.exams.every((e:Row)=>a.floorTable.some((r:Row)=>r.floor===e.floor&&r.diagnosisKey===e.diagnosisKey&&r.examId===e.questionId&&
+    r.bossId===e.bossId&&r.role===e.role&& r.nativeRouteIds.length>=2&&r.nativeRouteIds.every((id:string)=>e.routeIds.includes(id)&&d.c4.routes.find((p:Row)=>p.routeId===id)?.requiredGuardians.length===0))),'r15.diagnosis.floor')
+  const profiles=table(a.evidenceProfiles,'examId','r15.diagnosis.profiles'),rules=table(a.rules,'id','r15.diagnosis.rules')
+  check(exact([...profiles.keys()],qs)&&qs.every(q=>rules.has('MISS_'+q))&&a.rules.every((r:Row,i:number)=>int(r.priority)&&
+    (i===0||r.priority>a.rules[i-1].priority)&&str(r.template)&&Array.isArray(r.params)&&exact([...r.template.matchAll(/\{([^}]+)\}/g)].map(m=>m[1]),r.params)),'r15.diagnosis.totalOrder')
+  check(a.metrics.missingIsZero===false&&profiles.get('Q2').alternatives.length>=2&&
+    exact(a.quotePolicy.unavailable,['INVALID_FLOOR','UNSUPPORTED_MODE','AUTO_ONLY','GRAND_ONLY']),'r15.diagnosis.failClosed')
+  check(Array.isArray(a.testVectors)&&a.testVectors.length>=16&&new Set(a.testVectors.map((v:Row)=>v.name)).size===a.testVectors.length&&
+    a.testVectors.every((v:Row)=>str(v.name)&&rules.has(v.expect))&&rules.size<=new Set(a.testVectors.map((v:Row)=>v.expect)).size,'r15.diagnosis.counterexamples')
+  return{floors:a.floorTable.length,profiles:profiles.size,priorityRules:rules.size,fixtures:a.testVectors.length}
+}
+function htmlTable(d:Inputs,html:string){
+  const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
+  let count=0
+  for(const k of Object.keys(paths) as (keyof Inputs)[]){
+    const tags=scripts.filter(s=>new RegExp('\\bid=["\']spec-'+k+'["\']').test(s[1]))
+    check(tags.length===1&&/\btype=["']application\/json["']/.test(tags[0][1])&&tags[0][1].includes(paths[k]),'r15.html.dataTag',k)
+    check(eq(JSON.parse(tags[0][2]),d[k]),'r15.html.dataDrift',k);count++
+  }
+  check(!/<(?:script|iframe|link|img)\b[^>]*\b(?:src|href)=["'](?:https?:|\/\/)/i.test(html)&&!/<iframe\b/i.test(html),'r15.html.externalAsset')
+  check(html.includes('AudioContext')&&html.includes('prefers-reduced-motion'),'r15.html.soundMotion')
+  return{datasets:count,embeddedRecords:{guardianNodes:d.c1.nodes.length,synergies:d.c2.synergies.length,windows:d.c3.windows.length,exams:d.c4.exams.length,cues:d.c5.cues.length},
+    staticCheckOnly:true}
+}
+function blueprintTable(bp:string,cases:string){
+  const items=[...cases.matchAll(/^\|\s*(T\d{3,4})\s*\|(.+)$/gm)],ids=items.map(v=>v[1])
+  check(items.length>=80&&new Set(ids).size===items.length&&items.every((m,i)=>Number(m[1].slice(1))===i+1&&m[2].split('|').filter(t=>t.trim()).length>=3),'r15.blueprint.cases')
+  check(/^```(?:ts|typescript)\b/m.test(bp)&&['FamilyRule','NativeEvent','TicketRequest','routesAfterBan','absoluteWindow','familyRule','Extract<Node','as const'].every(k=>bp.includes(k)),'r15.blueprint.types')
+  return{listedCases:items.length,scope:'Machine-counted distinct cases; this is not the number of shipped, executed vitest tests.'}
+}
+// Per-group native contact + same-root contention + recharge boundary + a real ban/room join.
+// Fixed permutations cover every G0/form/ban and all 200 abyss floors; xorshift chooses the actual
+// row, tick magnitude, legal sub-tick and the adversarial envelope. No Math.random or wall time.
+function fuzz15(d:Inputs,wb:Row,abyss:Row){
+  let state=0x15c65e01, assertions=0
+  const next=()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return state>>>0}
+  const rng=(n:number)=>next()%n
+  const yes=(b:boolean,msg:string,i:number)=>{assertions++;check(b,'r15.fuzz.'+msg,i)}
+  const rows:string[]=[],outcomes:Record<string,number>={},banPairs=new Set<string>(),rooms=new Set<string>(),groups=1200
+  const g0s=d.c1.nodes.filter((n:Row)=>n.nodeKey==='G0'), qwindows=d.c3.windows, wwindows=wb.mechanicWindows
+  const routes=new Map<string,Row>(d.c4.routes.map((r:Row)=>[r.routeId,r])), kitSet=new Map<string,Row>(abyss.kitProfiles.map((r:Row)=>[r.kitId,r]))
+  const ga=Array.from(guardians.keys()), extremeBase=[0,119,120,4096,2**31,Number.MAX_SAFE_INTEGER-1_000_000]
+  const hist=(r:string)=>outcomes[r]=(outcomes[r]??0)+1
+  const h=(tick:number,target='live.1'):Contact=>({tick,target,live:true,withinRange:true,hasLOS:true,actualHit:true,count:1,origin:'native'})
+  for(let i=0;i<groups;i++){
+    const gp=g0s[(i*7)%15],sy=d.c2.synergies[(i*7)%30],which=rng(3)
+    const win=which===0?wwindows[rng(wwindows.length)]:qwindows[rng(qwindows.length)]
+    const g:Policy={family:gp.family,lock:gp.hardLockTicks,perBattle:gp.maxChargesPerBattle,perWave:gp.maxChargesPerBattle,targets:gp.maxTargets}
+    const s:Policy={family:sy.consumeTicketFamily,lock:sy.hardLockTicks,perBattle:sy.maxProcsPerBattle,perWave:sy.maxProcsPerWave,targets:sy.maxTargets}
+    const [a,b]=(i%2===0)?[g,s]:[s,g]
+    const base=extremeBase[rng(extremeBase.length)]+rng(96),o=base+win.openTick,c=base+win.closeTick, t=o+rng(c-o)
+    const l=new ReferenceLedger('case.'+i),p=l.offer('one',o,c), before=l.digest(),ch=rng(16)
+    let contact=h(t), proof=p, expected:string
+    switch(ch){
+      case 0:contact.tick=o-1;expected='WINDOW_CLOSED';break
+      case 1:contact.tick=c;expected='WINDOW_CLOSED';break
+      case 2:contact.tick=NaN;expected='WINDOW_CLOSED';break
+      case 3:contact.tick=.5;expected='WINDOW_CLOSED';break
+      case 4:contact.tick=Infinity;expected='WINDOW_CLOSED';break
+      case 5:contact.live=false;expected='NO_HIT';break
+      case 6:contact.hasLOS=false;expected='NO_HIT';break
+      case 7:contact.actualHit=false;expected='NO_HIT';break
+      case 8:contact.withinRange=false;expected='NO_HIT';break
+      case 9:contact.target='corpse';expected='NO_HIT';break
+      case 10:contact.count=a.targets+1;expected='TARGET_LIMIT';break
+      case 11:contact.count=0;expected='TARGET_LIMIT';break
+      case 12:contact.origin='derived';expected='DERIVED';break
+      case 13:proof={...p};expected='UNKNOWN_ROOT';break
+      case 14:l.phase='stale';expected='STALE_PHASE';break
+      default:l.wave=99;expected='STALE_PHASE'
+    }
+    const got=l.apply(a,proof,contact);hist(got)
+    yes(got===expected&&l.digest()===before,'badEnvelopeNoDebit',i)
+    l.phase=p.phase;l.wave=p.wave
+    yes(l.apply(a,p,h(t))==='ACCEPT','originalReusable',i)
+    const after=l.digest();yes(l.apply(b,p,h(t))==='ROOT_USED'&&l.digest()===after,'globalRoot',i)
+    yes(l.apply(b,l.offer('separate',t,t+1),h(t))==='ACCEPT','independentRootSameTick',i)
+    l.wave++ // New wave does not reset family cooldown or total attempt cap.
+    const when=t+a.lock, fresh=l.offer('fresh',when-1,when+1),snap=l.digest()
+    yes(l.apply(a,fresh,h(when-1))==='FAMILY_LOCKED' && l.digest()===snap,'underLock',i)
+    const end=l.apply(a,fresh,h(when))
+    yes(end===(a.perBattle===1?'BATTLE_CAP':'ACCEPT'),'exactLockEndpoint',i)
+    const bg=ga[(i*7)%15],bf=forms[Math.floor(i/15)%5],ban={guardian:bg,form:bf};banPairs.add(bg+'/'+bf)
+    const exam=d.c4.exams[(i*19)%48],valid=exam.routeIds.map((id:string)=>routes.get(id)!).filter((r:Row)=>available(r,ban))
+    const distinct=new Set(valid.filter((r:Row)=>r.requiredGuardians.length===0).map((r:Row)=>r.tacticId))
+    yes(distinct.size>=2,'jointBanFloor',i)
+    const floor=601+(i*37)%200, band=abyss.bands.find((v:Row)=>v.minFloor<=floor&&floor<=v.maxFloor)
+    yes(!!band,'bandExists',i)
+    const room=abyss.rooms.find((v:Row)=>v.roomId===band.roomIds[Math.floor((floor-band.minFloor)/5)%2])!
+    const kit=kitSet.get(ks[(i*5)%6])!,mc=abyss.kitMatchups.find((v:Row)=>v.kitId===kit.kitId&&v.roomId===room.roomId)
+    rooms.add(room.roomId)
+    yes(!!mc&&['spotlight','neutral','counter'].includes(mc.classification),'abyssJoin',i)
+    const roomNative=new Set(room.autoRouteIds.map((id:string)=>routes.get(id)!).filter((r:Row)=>r.requiredGuardians.length===0&&available(r,ban)).map((r:Row)=>r.tacticId))
+    // The abyss line promises 2 native routes with no premium build before bans; no blanket claim
+    // of 2 after a further arbitrary form ban. This sample computes, rather than assumes, survivors.
+    yes(roomNative.size>=1,'oneNativeAbyssAfterJointBan',i)
+    rows.push([i,which,win.windowId,gp.guardianId,sy.synergyId,bg,bf,exam.floor,floor,kit.kitId,mc.classification,roomNative.size,ch,got,end,t].join('|'))
+  }
+  check(banPairs.size===75&&rooms.size===8&&Object.keys(outcomes).length===6,'r15.fuzz.coverage',outcomes)
+  return {groups,seed:'0x15c65e01',generator:'xorshift32 + stratified indices; 10 assertions per group',
+    assertions,distinctJointBans:banPairs.size,distinctAbyssRooms:rooms.size,invalidEnvelopeOutcomes:outcomes,
+    caseDigestSHA256:sha(rows.join('\n')+'\n'),scope:'Reference ledger and configuration coverage, not engine wins.'}
+}
+
+const roundFiles={
+  wb:'r15-worldboss-15kings.json',abyss:'r15-abyss-boons.json',diag:'r15-defeat-diagnosis-rules.json',
+  html:'v15-combat-sandbox.html',bp:'wave2-code-ready/DATA_TABLES_BLUEPRINT.ts.md',cases:'wave2-code-ready/WAVE2_TEST_CASES.md',
+} as const
+function gate15(d:Inputs, part='all'){
+  const artifactSHAs:Record<string,string>={}
+  const raw=(s:string)=>{const v=read(dir+s);artifactSHAs[s]=sha(v);return v}
+  const get=(k:'wb'|'abyss'|'diag')=>JSON.parse(raw(roundFiles[k]))
+  if(part==='bindings')return runtimeBinding(d)
+  if(part==='bosses')return worldTable(get('wb'),d)
+  if(part==='abyss')return abyssTable(get('abyss'),d)
+  if(part==='diagnosis')return diagnosisTable(get('diag'),d)
+  if(part==='sandbox')return htmlTable(d,raw(roundFiles.html))
+  if(part==='blueprint')return blueprintTable(raw(roundFiles.bp),raw(roundFiles.cases))
+  if(part==='fuzz')return fuzz15(d,get('wb'),get('abyss'))
+  const bindings=runtimeBinding(d),wb=get('wb'),abyss=get('abyss'),diag=get('diag')
+  const html=raw(roundFiles.html),bp=raw(roundFiles.bp),catalog=raw(roundFiles.cases)
+  const world=worldTable(wb,d),abyssProof=abyssTable(abyss,d),diagnosis=diagnosisTable(diag,d)
+  const sandbox=htmlTable(d,html),blueprint=blueprintTable(bp,catalog),fuzz=fuzz15(d,wb,abyss)
+  const cases:Row[]=[]
+  function reject(id:string, expected:string, work:()=>unknown){
+    let code='ACCEPT';try{work()}catch(err){code=err instanceof GateError?err.code:'unexpected-exception'}
+    check(code===expected,'r15.mutantSurvivedOrWrongCheck',id+': '+code+' expected '+expected)
+    cases.push({id,observedRejection:code})}
+  reject('price-event masquerades as ledger root','r15.binding.ledger',()=>{const v=structuredClone(d);v.c1.runtimeBinding.wireTypes.TicketRequest.required[0]='eventID';runtimeBinding(v)})
+  reject('paid receipt masquerades as finish','r15.binding.observation',()=>{const v=structuredClone(d);v.c3.runtimeBinding.observation.ticketReceiptIsMilestone=true;runtimeBinding(v)})
+  reject('one world mode borrows another clock','r15.world.mode',()=>{const v=structuredClone(wb);v.worldModes[0].limitTicks++;worldTable(v,d)})
+  reject('seeded chaos pairs reordered','r15.world.chaosPair',()=>{const v=structuredClone(wb);v.chaosPairs[0].mechanics.reverse();worldTable(v,d)})
+  reject('guest gets a sixteenth first kill','r15.king.join',()=>{const v=structuredClone(wb);v.kings.find((k:Row)=>k.floor===195).newFirstKillIds=['new'];worldTable(v,d)})
+  reject('manual promise exceeds earliest physically possible arrival','r15.world.timeline',()=>{const v=structuredClone(wb);v.mechanicWindows[0].manual.savedTicksMax++;worldTable(v,d)})
+  reject('drop fifth floor by shifting band edge','r15.abyss.band',()=>{const v=structuredClone(abyss);v.bands[0].minFloor++;abyssTable(v,d)})
+  reject('one kit gets every room as a spotlight','r15.abyss.noUniversal',()=>{const v=structuredClone(abyss);for(const r of v.kitMatchups)if(r.kitId==='K1')r.classification='spotlight';abyssTable(v,d)})
+  reject('nonexistent boon offered as actual ID','r15.abyss.realBoon',()=>{const v=structuredClone(abyss),old=v.boons[0].boonId;v.boons[0].boonId='boon_FAKE';for(const r of v.boonMatchups)if(r.boonId===old)r.boonId=v.boons[0].boonId;abyssTable(v,d)})
+  reject('T4 echo invents one damage basis point','r15.abyss.budget',()=>{const v=structuredClone(abyss);v.boons[0].extraDamageBps=1;abyssTable(v,d)})
+  reject('missing observations treated as zero','r15.diagnosis.failClosed',()=>{const v=structuredClone(diag);v.metrics.missingIsZero=true;diagnosisTable(v,d)})
+  reject('floor takes a different defeat key','r15.diagnosis.floor',()=>{const v=structuredClone(diag);v.floorTable[0].diagnosisKey=v.floorTable[1].diagnosisKey;diagnosisTable(v,d)})
+  reject('two diagnoses have equal priority','r15.diagnosis.totalOrder',()=>{const v=structuredClone(diag);v.rules[1].priority=v.rules[0].priority;diagnosisTable(v,d)})
+  reject('defeat fixture points at invented rule','r15.diagnosis.counterexamples',()=>{const v=structuredClone(diag);v.testVectors[0].expect='notARealOutcome';diagnosisTable(v,d)})
+  reject('offline HTML references a remote script','r15.html.externalAsset',()=>htmlTable(d,html+'<script src="https://invalid.example/script.js"></script>'))
+  reject('HTML keeps old settings after data changes','r15.html.dataDrift',()=>{const v=structuredClone(d);v.c4.exams[0].diagnosisKey='stale';htmlTable(v,html)})
+  reject('duplicate blueprint test IDs','r15.blueprint.cases',()=>blueprintTable(bp,catalog.replace(/\|\s*T002\s*\|/,'| T001 |')))
+  const docs=['R15_CODEX2_SYNC_AUDIT.md','R15_WORLDBOSS_15KINGS_SPEC.md','R15_ABYSS_BOONS_SPEC.md','R15_DEFEAT_DIAGNOSIS_RULES.md']
+  for(const p of docs)check(raw(p).length>=800,'r15.artifact.short',p)
+  const ix=raw('README.md')
+  check(ix.trimEnd().split('\n').length<=80&&[...docs,...Object.values(roundFiles)].every(p=>ix.includes('('+p+')')),'r15.index')
+  return {bindings,world,abyss:abyssProof,diagnosis,sandbox,blueprint,fuzz,malformedRoundSpecs:cases,artifactSHAs}
+}
+
+async function main() {
   check(Number(process.versions.node.split('.')[0])===24,'runtime.node24',process.version)
-  const args=process.argv.slice(2);check(args.length<2 && args.every(a=>a==='--json'),'cli.args',args)
-  const d=inputs(), result=validate(d), ledger=referenceCases(d), mutations=badInputs(d)
-  const report={schemaVersion:'V15-DOT1-C6-W1.1',scope:'frozen combat design, reference state machine and real data mutation tests; not an engine win or playtest',
-    baseSourceSHA:'51d7993656ea3dc5174e6cc88e0febb79cbb471f',inputSHAs,sourceSHAs,result,ledger,mutations,
+  const args=process.argv.slice(2);check(args.length<2 && args.every(a=>a==='--json'||a==='--codex2'||a==='--practice-sample'||/^--part=(bindings|bosses|abyss|diagnosis|sandbox|blueprint|fuzz)$/.test(a)),'cli.args',args)
+  if(args[0]==='--codex2'||args[0]==='--practice-sample'){console.log(JSON.stringify(await codex2Probe(args[0]==='--practice-sample'),null,2));return}
+  const d=inputs();if(args[0]?.startsWith('--part=')){console.log(JSON.stringify(gate15(d,args[0].slice(7)),null,2));return}
+  const result=validate(d), ledger=referenceCases(d), mutations=badInputs(d), round15=gate15(d) as Row
+  const report={schemaVersion:'V15-DOT1-C6-R1.5',scope:'frozen combat design, reference state machine and real data mutation tests; not an engine win or playtest',
+    baseSourceSHA:'51d7993656ea3dc5174e6cc88e0febb79cbb471f',inputSHAs,sourceSHAs,result,ledger,mutations,round15,
     releaseGates:['No V15 production win rate proved. Replay all 48 exams on integrated exact source tree at 120Hz with fixed seed, setup and input tapes.',
       'Q4 real HP loss vs miss, Q5 joint bans/native routes and Auto benchmark need actual paired engine replays.',
-      'Verify real Codex 2 ledger global root atomicity, immunity and practice zero settlement; then test DOM touch, audio/motion accessibility with players.']}
+      'Pinned Codex 2 M4 transport, ledger and F150 isolated practice are probed by --codex2. Integrated C1–C5 trigger/cost/effect wiring, real 48-floor outcomes, world/abyss candidate schedules and production dual-client UX remain unverified.']}
   const wire=JSON.stringify(report,null,2)+'\n'
   if(args[0]==='--json'){process.stdout.write(wire);return}
   check(read(dir+'c6-redteam-report.json')===wire,'report.stale','recompute --json; review diff')
@@ -666,6 +1173,8 @@ function main() {
   console.log('C3+C5: '+result.windows+' exam windows / '+result.cues.cues+' cue contracts; C4: '+result.exams.examFloors+' checkpoints / '+result.exams.distinctKings+' kings')
   console.log('Bans: 15 guardian + 5 form + 75 joint; '+result.exams.questionChecks+' question / '+result.exams.floorChecks+' floor checks; min '+result.exams.minDistinctTactics+' tactics, '+result.exams.minWithoutGuardian+' native; Q5 special cases '+result.exams.q5ExplicitChecks)
   console.log('Red team: '+ledger.cases.length+' ledger cases (including broken-ledger positive control), '+mutations.length+' bad specs rejected; report byte-for-byte verified')
-  console.log('PASS | design contract only; integrated gameplay and UX not verified')
+  console.log('Round 1.5: '+round15.world.worldModes+' world modes / '+round15.world.kings+' kings; '+round15.abyss.rotatedFloors+' abyss floors / '+round15.abyss.matchups+' kit-room + '+round15.abyss.boonMatchups+' boon-kit cells; '+round15.diagnosis.priorityRules+' ordered diagnosis rules / '+round15.diagnosis.fixtures+' fixtures')
+  console.log('Artifacts: '+round15.sandbox.datasets+' complete embedded tables; '+round15.blueprint.listedCases+' proposed test cases; '+round15.fuzz.groups+' deterministic groups / '+round15.fuzz.assertions+' assertions; '+round15.malformedRoundSpecs.length+' R1.5 bad inputs rejected')
+  console.log('PASS | proposed design; run --codex2 for real pinned M4 API probes; integrated gameplay and UX not verified')
 }
-try {main()} catch (e) {console.error('FAIL | '+(e instanceof Error?e.message:String(e)));process.exitCode=1}
+try {await main()} catch (e) {console.error('FAIL | '+(e instanceof Error?e.message:String(e)));process.exitCode=1}

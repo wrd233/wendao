@@ -2161,5 +2161,35 @@
       ],
       "expect": "t=220 同一原件实付700，t=238应补300但若237换相则补0；不得打新体、回满票或额外返还300。"
     }
-  ]
+  ],
+  "runtimeBinding": {
+    "codex2SHA": "4a612569ba40081e0611ea85f02bc8b771068287",
+    "srcTree": "d6e74c1f896b2f646e0f45dc638e7f111b0d106f",
+    "role": "design-to-runtime mapping; not a live registration",
+    "observationTypeTarget": "Observation.type",
+    "nativeKindByDesignTrigger": {
+      "nativeAttack": "attack"
+    },
+    "projection": {
+      "family": "consumeTicketFamily",
+      "rootEventID": "returned new native-impact id, never the preceding setup id",
+      "origin": "native on request; derived on success",
+      "tick": "actual contact",
+      "actor": "validated {uid,hp,phaseID}",
+      "targets": "validated {uid,hp,phaseID,distance,lineOfSight,hit}[]",
+      "limit": "ticketPolicy.capPerBattle (shared), plus stricter cell/wave constraints outside ledger",
+      "hardLockTicks": "ticketPolicy.hardLockTicks",
+      "targetUIDs": "ordered, bounded by rule.maxTargets",
+      "actionAt": "absolute next-action tick",
+      "energy": "always 0 on accepted child"
+    },
+    "runtimeRejectedField": "rejection",
+    "callerGuards": [
+      "prior distinct authoritative setup aged >=1 tick",
+      "eligible elected kit, allowed stance and actual move segment",
+      "per-cell/per-wave caps; new phase does not refill attempt quota",
+      "conserve donor BPS and suppress post-commit expired shares without refund"
+    ],
+    "noBudgetClaimFromObservedHit": true
+  }
 }

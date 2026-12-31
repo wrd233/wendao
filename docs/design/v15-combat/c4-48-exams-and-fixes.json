@@ -7299,5 +7299,56 @@
       },
       "encounterDirection": "残帝切收/放两相，不生小怪。先击真露面，再换边收第二相，不靠反复削定。"
     }
-  ]
+  ],
+  "runtimeBinding": {
+    "codex2SHA": "4a612569ba40081e0611ea85f02bc8b771068287",
+    "srcTree": "d6e74c1f896b2f646e0f45dc638e7f111b0d106f",
+    "role": "design-to-runtime mapping; not a live registration",
+    "observationTypeTarget": "Observation.type",
+    "practiceFunction": "runPracticeEncounter",
+    "practiceOverrides": [
+      "form",
+      "stance",
+      "auto",
+      "attachedDao",
+      "guardians"
+    ],
+    "practiceOptions": [
+      "seed",
+      "tape",
+      "attemptID",
+      "sourceSHA",
+      "srcTree",
+      "saveEpoch"
+    ],
+    "practiceResult": [
+      "encounterMode",
+      "attemptID",
+      "floor",
+      "seed",
+      "hz",
+      "form",
+      "stance",
+      "guardians",
+      "summary",
+      "observations"
+    ],
+    "summaryKeys": [
+      "won",
+      "ticks",
+      "hp",
+      "enemyHp",
+      "reason",
+      "dodges",
+      "interrupts",
+      "casts"
+    ],
+    "floorSource": "exams[].floor, same seed, prepared canonical GameState, finite overrides, same input tape",
+    "grading": "summary.won is a real tower win; a practice terminal or merely accepted ticket is not an exam witness. No settlement/reward handle.",
+    "callerGuards": [
+      "new explicit attemptID each new trial; default identity is deterministic for same setup/tape",
+      "pass real sourceSHA/srcTree/saveEpoch; no unknown for acceptance evidence",
+      "M4 practice creates {} family rules; new exam mechanics and scoring not installed"
+    ]
+  }
 }

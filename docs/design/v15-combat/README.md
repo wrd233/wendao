@@ -13,7 +13,7 @@
 
 ## Wave 2 · Codex 2
 1. 以真实 `guardianId`、`weaponFormId`、`bossId` 为键；Q 连接考题，WIN 连接区间，AV 仅连提示；不按表的位置或中文名 join。
-2. 优先实现一次尝试一份原生签发账：真目标/真命中→原子扣根＋同族票→支付既定代价→派生结果。单个根跨族只付一次，同刻两个独立根不能误判重复。
+2. 接 M4 已有的每场原生签发账，再接节点/每波额度与候选仲裁：真目标/真命中→原子扣根＋同族票→支付既定代价→派生结果。单个根跨族只付一次，同刻两个独立根不能误判重复。
 3. `Observation` 默认为只读旁路；不能靠监听“接受”再发奖/攻击。换人/换波/回溯不重开总券；试演使用独立尝试、零经济、零存档。
 4. C3 用 [openTick,closeTick) 检查实际接触；窗内按键不是凭票必中。以同敌同装同输入预算比原生过线/精准收益；保留手操晚按不如托管的样本。
 5. Q4 必做不动、侧移、有效代承、判定刚好错过四个对照。Q5 实测两组双禁及禁楚度＋无反复破定；在真轨迹证实前不可标为已过关。
@@ -28,4 +28,12 @@
 node scripts/research/v15-combat/validate-v15-combat-specs.ts
 node scripts/research/v15-combat/validate-v15-combat-specs.ts --json | cmp - docs/design/v15-combat/c6-redteam-report.json
 ~~~
-校验默认只读，规格或报告漂移即报错；原始 stdout 与未验证事项见 C6 审计。
+校验默认离线只读，规格或报告漂移即报错。另以 `--codex2` 从固定远端 Git 对象实跑真实账本、战报、试演与定价；原始 stdout 与未验证事项见 C6 审计。
+
+## Round 1.5 · 接力入口
+- [5 尊双态世界首领与 15 关主](R15_WORLDBOSS_15KINGS_SPEC.md) · [机读表](r15-worldboss-15kings.json)
+- [双击即用的离线设计沙盘（含手动试听）](v15-combat-sandbox.html)，看机制、换作业、对排班；不代替真实试演场。
+- [Wave 2 强类型建表蓝图](wave2-code-ready/DATA_TABLES_BLUEPRINT.ts.md) · [逐条可译单测](wave2-code-ready/WAVE2_TEST_CASES.md)
+- [F601–800 四带塔签与流派](R15_ABYSS_BOONS_SPEC.md) · [机读表](r15-abyss-boons.json)
+- [败局唯一诊断与练习建议](R15_DEFEAT_DIAGNOSIS_RULES.md) · [规则/夹具](r15-defeat-diagnosis-rules.json)
+- [Codex 2 精确 SHA、真实导出、未实现面与复跑](R15_CODEX2_SYNC_AUDIT.md)；新前沿差异须重新验价与核票。

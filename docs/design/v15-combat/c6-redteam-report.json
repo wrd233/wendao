@@ -1,13 +1,13 @@
 {
-  "schemaVersion": "V15-DOT1-C6-W1.1",
+  "schemaVersion": "V15-DOT1-C6-R1.5",
   "scope": "frozen combat design, reference state machine and real data mutation tests; not an engine win or playtest",
   "baseSourceSHA": "51d7993656ea3dc5174e6cc88e0febb79cbb471f",
   "inputSHAs": {
-    "c1-guardians-105-nodes.json": "b58b9865b13835be43dba33f75255283223dc23003f3f5e6f02e8221f5ebf649",
-    "c2-weapon-kit-synergies.json": "47382bb9f7a03ffb2b59d22757e4f8fd85d9d5ae4726fd060a898363802e63a9",
-    "c3-interactive-windows.json": "d95ad1756bbc6c25e6b0890f9c184ba4c9ccf69710c9793462312efe70fa16cf",
-    "c4-48-exams-and-fixes.json": "66b0f9a0073787b9b6f41ce423b7967758e9097860c26fd501664ce15337da68",
-    "c5-audiovisual-lexicon.json": "ab0f26f1c9fc15a14b79ef5bed0a2746d7672a3f80a4cc09246e364627a9fc52"
+    "c1-guardians-105-nodes.json": "d344bc0a592994033b39b17ce451fca3b1edae9e744de455bc97f1c456fb8105",
+    "c2-weapon-kit-synergies.json": "da260955d748565bc4c6c63ff9eeffc36ae5805c6055fd41d60898b52fe69901",
+    "c3-interactive-windows.json": "4c2ebefb6413bc9b2013863d387bffb9a327cfdcdd9048b8548bcfbf90260398",
+    "c4-48-exams-and-fixes.json": "b40f87311b38d7f9f23d598809b51646fb8dbc56a479c1101db7d97a0e9febaa",
+    "c5-audiovisual-lexicon.json": "c86dd032de860cf67892c8738fa36423ccd4f3b7a3952c17b0b15c5589e8efbb"
   },
   "sourceSHAs": {
     "src/data/starGuardians.ts": "d3d9874b23556986fc8464631134bd7db870bc9da898160f574fef28abe509c2",
@@ -20,7 +20,10 @@
     "docs/contracts/V15_NUMERICAL_COMBAT_CONTRACT.md": "04a25d1861faf01b2f45dfada92828c3b32d919453d5181e6ef84e5a70c5d0ce",
     "src/engine/towerFusion.ts": "7b66dd21561bd7d0b10f8bcb51d8e325756d61690d8c05278c5d635e458ba0c9",
     "src/components/towerInk/clock.ts": "90f8bd7b3b1c6065c4fc7d5bfb42a9929d49077a0de90519f5a951c6b773a413",
-    "src/engine/towerInk/geometry.ts": "c41485a28bbbb3670b413a86b0bf704509bf1c1b4e2a8359d2912f7e15a4d431"
+    "src/engine/towerInk/geometry.ts": "c41485a28bbbb3670b413a86b0bf704509bf1c1b4e2a8359d2912f7e15a4d431",
+    "src/data/playerLoopContract.ts": "9b4237629e268ed4b2ffa091e1091f9fa8732c2cbabd55e199bb67cf0a149faf",
+    "src/engine/towerInk/worldBossArena.ts": "635637005a05d16f5511206d3e47474210a36bd12390df021ab480b6868f7c02",
+    "src/data/towerBoons.ts": "25c2b4a9c11293d3d950149c050bcb6755ae1c4975d121959c174585c394796a"
   },
   "result": {
     "guardians": {
@@ -4294,9 +4297,167 @@
       "status": "PASS"
     }
   ],
+  "round15": {
+    "bindings": {
+      "pinnedCodex2SHA": "4a612569ba40081e0611ea85f02bc8b771068287",
+      "srcTree": "d6e74c1f896b2f646e0f45dc638e7f111b0d106f",
+      "transportFields": 27,
+      "rejectionCodes": 16,
+      "scope": "Installed production ABI. Newly proposed identity, action and examination hooks require caller integration."
+    },
+    "world": {
+      "worldModes": 10,
+      "windows": 8,
+      "seededChaosPairs": 6,
+      "kings": 15,
+      "frozenEngineRuns": 10,
+      "terminalFixtures": 4
+    },
+    "abyss": {
+      "bands": 4,
+      "rotatedFloors": 200,
+      "rooms": 8,
+      "kits": 6,
+      "matchups": 48,
+      "boons": 12,
+      "boonMatchups": 72,
+      "roomCoverage": {
+        "abyss.Q1": 25,
+        "abyss.Q2": 25,
+        "abyss.Q3": 25,
+        "abyss.Q4": 25,
+        "abyss.Q5": 25,
+        "abyss.Q6": 25,
+        "abyss.Q7": 25,
+        "abyss.Q8": 25
+      }
+    },
+    "diagnosis": {
+      "floors": 48,
+      "profiles": 8,
+      "priorityRules": 22,
+      "fixtures": 74
+    },
+    "sandbox": {
+      "datasets": 5,
+      "embeddedRecords": {
+        "guardianNodes": 120,
+        "synergies": 30,
+        "windows": 8,
+        "exams": 48,
+        "cues": 8
+      },
+      "staticCheckOnly": true
+    },
+    "blueprint": {
+      "listedCases": 167,
+      "scope": "Machine-counted distinct cases; this is not the number of shipped, executed vitest tests."
+    },
+    "fuzz": {
+      "groups": 1200,
+      "seed": "0x15c65e01",
+      "generator": "xorshift32 + stratified indices; 10 assertions per group",
+      "assertions": 12000,
+      "distinctJointBans": 75,
+      "distinctAbyssRooms": 8,
+      "invalidEnvelopeOutcomes": {
+        "WINDOW_CLOSED": 362,
+        "TARGET_LIMIT": 146,
+        "STALE_PHASE": 175,
+        "NO_HIT": 376,
+        "DERIVED": 72,
+        "UNKNOWN_ROOT": 69
+      },
+      "caseDigestSHA256": "0e26366c7605a3ff9265a61549a3768a03b2864324ddef3b1a46f810c4932fee",
+      "scope": "Reference ledger and configuration coverage, not engine wins."
+    },
+    "malformedRoundSpecs": [
+      {
+        "id": "price-event masquerades as ledger root",
+        "observedRejection": "r15.binding.ledger"
+      },
+      {
+        "id": "paid receipt masquerades as finish",
+        "observedRejection": "r15.binding.observation"
+      },
+      {
+        "id": "one world mode borrows another clock",
+        "observedRejection": "r15.world.mode"
+      },
+      {
+        "id": "seeded chaos pairs reordered",
+        "observedRejection": "r15.world.chaosPair"
+      },
+      {
+        "id": "guest gets a sixteenth first kill",
+        "observedRejection": "r15.king.join"
+      },
+      {
+        "id": "manual promise exceeds earliest physically possible arrival",
+        "observedRejection": "r15.world.timeline"
+      },
+      {
+        "id": "drop fifth floor by shifting band edge",
+        "observedRejection": "r15.abyss.band"
+      },
+      {
+        "id": "one kit gets every room as a spotlight",
+        "observedRejection": "r15.abyss.noUniversal"
+      },
+      {
+        "id": "nonexistent boon offered as actual ID",
+        "observedRejection": "r15.abyss.realBoon"
+      },
+      {
+        "id": "T4 echo invents one damage basis point",
+        "observedRejection": "r15.abyss.budget"
+      },
+      {
+        "id": "missing observations treated as zero",
+        "observedRejection": "r15.diagnosis.failClosed"
+      },
+      {
+        "id": "floor takes a different defeat key",
+        "observedRejection": "r15.diagnosis.floor"
+      },
+      {
+        "id": "two diagnoses have equal priority",
+        "observedRejection": "r15.diagnosis.totalOrder"
+      },
+      {
+        "id": "defeat fixture points at invented rule",
+        "observedRejection": "r15.diagnosis.counterexamples"
+      },
+      {
+        "id": "offline HTML references a remote script",
+        "observedRejection": "r15.html.externalAsset"
+      },
+      {
+        "id": "HTML keeps old settings after data changes",
+        "observedRejection": "r15.html.dataDrift"
+      },
+      {
+        "id": "duplicate blueprint test IDs",
+        "observedRejection": "r15.blueprint.cases"
+      }
+    ],
+    "artifactSHAs": {
+      "r15-worldboss-15kings.json": "12c461d02651ab72bc66515f3e8f1638166c8caf918ba2d91d4f71ecd91b53af",
+      "r15-abyss-boons.json": "84d98cdf75d7e6e8336c396c3ee57848784768aba9f071e49f915b59348c3a94",
+      "r15-defeat-diagnosis-rules.json": "5cef31fff4d9594eb202ac5f87e9fa26c318c45b143c7e87c474434740d8d9e0",
+      "v15-combat-sandbox.html": "c36e9f072f6f5fc515e0601b7db4a46757d6265c70cb583747821182301c01b9",
+      "wave2-code-ready/DATA_TABLES_BLUEPRINT.ts.md": "aeeb33765a9ef41e6a9006da5d4eaac895782363bd90937443a1b47a65bf260c",
+      "wave2-code-ready/WAVE2_TEST_CASES.md": "d6df7f7f0d0f59f525710b9d7697991cab363680e4c6ecea5e5ad9ac0314b601",
+      "R15_CODEX2_SYNC_AUDIT.md": "21df6954d3274e4032416fd91a258fdb7503341c2a125accdbceb5e8a490e132",
+      "R15_WORLDBOSS_15KINGS_SPEC.md": "0201ffdd92ae3c9919a151f5f41da0de3a9d22facb973a17f953ec89f55bb569",
+      "R15_ABYSS_BOONS_SPEC.md": "12cbd488b4fd2946f75ec10217010503e16f9e2715f3dbc07b7cb1f97bc9500a",
+      "R15_DEFEAT_DIAGNOSIS_RULES.md": "c19f5fa8b6c86ccc57f2b30acf5824e2633a0620aad12022282d2fda51a20c40",
+      "README.md": "2f58dbe45cfd611400d94098cf63109eff7b9a590c71343b25408fd82b4a0d09"
+    }
+  },
   "releaseGates": [
     "No V15 production win rate proved. Replay all 48 exams on integrated exact source tree at 120Hz with fixed seed, setup and input tapes.",
     "Q4 real HP loss vs miss, Q5 joint bans/native routes and Auto benchmark need actual paired engine replays.",
-    "Verify real Codex 2 ledger global root atomicity, immunity and practice zero settlement; then test DOM touch, audio/motion accessibility with players."
+    "Pinned Codex 2 M4 transport, ledger and F150 isolated practice are probed by --codex2. Integrated C1–C5 trigger/cost/effect wiring, real 48-floor outcomes, world/abyss candidate schedules and production dual-client UX remain unverified."
   ]
 }

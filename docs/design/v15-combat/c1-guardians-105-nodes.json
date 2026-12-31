@@ -8010,5 +8010,121 @@
         "winner": "C2_FINISH"
       }
     ]
+  },
+  "runtimeBinding": {
+    "codex2SHA": "4a612569ba40081e0611ea85f02bc8b771068287",
+    "srcTree": "d6e74c1f896b2f646e0f45dc638e7f111b0d106f",
+    "role": "design-to-runtime mapping; not a live registration",
+    "observationTypeTarget": "Observation.type",
+    "nativeKindByDesignTrigger": {
+      "nativeAttack": "attack",
+      "nativeHitTaken": "hit",
+      "nativeCast": "cast",
+      "nativeProjectile": "projectile"
+    },
+    "wireTypes": {
+      "FamilyRule": {
+        "required": [
+          "limit",
+          "hardLockTicks",
+          "actionTicks",
+          "maxTargets",
+          "range"
+        ],
+        "optional": [
+          "protection",
+          "recoveryTicks"
+        ]
+      },
+      "NativeEvent": {
+        "required": [
+          "eventUID",
+          "kind",
+          "phaseID",
+          "sourceHp",
+          "targetUIDs",
+          "open",
+          "close"
+        ],
+        "optional": [
+          "parentID",
+          "actorUID"
+        ]
+      },
+      "TicketRequest": {
+        "required": [
+          "rootEventID",
+          "origin",
+          "tick",
+          "family",
+          "actor",
+          "targets"
+        ],
+        "optional": [
+          "parentID"
+        ]
+      }
+    },
+    "actorFields": [
+      "uid",
+      "hp",
+      "phaseID"
+    ],
+    "targetFields": [
+      "uid",
+      "hp",
+      "phaseID",
+      "distance",
+      "lineOfSight",
+      "hit"
+    ],
+    "acceptedKeys": [
+      "accepted",
+      "origin",
+      "rootEventID",
+      "parentID",
+      "targetUIDs",
+      "actionAt",
+      "energy"
+    ],
+    "rejectedKeys": [
+      "accepted",
+      "rejection"
+    ],
+    "runtimeRejections": [
+      "TERMINAL",
+      "DERIVED",
+      "UNKNOWN_ROOT",
+      "UNKNOWN_FAMILY",
+      "OUTSIDE_WINDOW",
+      "SPENT",
+      "INVALID_ACTOR",
+      "TARGET_COUNT",
+      "INVALID_TARGET",
+      "RANGE",
+      "MISS",
+      "LIMIT",
+      "FAMILY_LOCK",
+      "ACTION_COST",
+      "IMMUNE",
+      "OVERFLOW"
+    ],
+    "preflightRejectionsAreDesignDomain": true,
+    "familyProjection": {
+      "limit": "team familyLimits[family].maxChargesPerBattle (not each guardian's private charge)",
+      "hardLockTicks": "familyLimits[family].hardLockTicks",
+      "actionTicks": "positive integer for actual committed action duration; not personal cooldownTicks",
+      "maxTargets": "family upper envelope plus stricter per-node precheck",
+      "range": "world-space reach; enforce node-specific range before family envelope",
+      "protection": "optional control | ward; if used, requires recoveryTicks",
+      "recoveryTicks": "from commit tick; if design recovery begins at release, caller retains a release-relative gate"
+    },
+    "callerGuards": [
+      "owned and effective G0/node state",
+      "deterministic priority before the first consumeTicket; ledger does not elect",
+      "per-actor charges/cooldown, target generation and release-relative recovery",
+      "reject derived state/input/observation as root source"
+    ],
+    "routing": "issueRootEvent('native',sourceUID,tick,e) → returned rootEventID → selected consumeTicket({rootEventID,origin:'native',tick,family,actor,targets}); eventUID is supplied by native engine, not a display id."
   }
 }
