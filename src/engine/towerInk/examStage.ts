@@ -15,6 +15,7 @@ export interface ExamResponse {
   partUID:string|null
 }
 export interface RedCircle {
+  sourceUID:string
   castUID:string
   targetUID:string
   partUID:string|null

@@ -53,6 +53,8 @@ interface Attempt {
   ledger: TicketLedger
   parent: string | null
   last: string | null
+  // Telemetry-only impacts cannot renumber roots referenced by an input tape.
+  impactSerial: number
   serial: number
 }
 
@@ -65,7 +67,7 @@ export function attachAttempt(s: ArenaState, ledger: TicketLedger) {
     throw new Error('Invalid arena attempt')
   if (s.setup.grandStage && !ledger.kindOfFamily('synergy'))
     ledger = new TicketLedger(ledger.attemptID,arenaPhase(s),combatRules,ledger.observe)
-  attempts.set(s, { ledger, parent: null, last: null, serial: 0 })
+  attempts.set(s, { ledger, parent: null, last: null, serial: 0, impactSerial: 0 })
 }
 
 export function combatAttempt(s:ArenaState) {
@@ -76,7 +78,7 @@ export function combatAttempt(s:ArenaState) {
 /** Called only for settled hits. An independent secondary without a known native
  * parent is not a new source. Nested echoes retain the real parent's ID. */
 export function observeImpact(s: ArenaState, type: string, enemyID: number, sourceHp: number,
-  before: number, after: number, incoming: boolean, derived: boolean) {
+  before: number, after: number, incoming: boolean, derived: boolean, nativeHit?: string) {
   const attempt = attempts.get(s)
   if (!attempt?.ledger.observe || before <= after) return
   const { ledger } = attempt
@@ -85,12 +87,12 @@ export function observeImpact(s: ArenaState, type: string, enemyID: number, sour
   const phaseID = arenaPhase(s)
   const family = incoming ? 'hit' : 'attack'
   let id = attempt.parent
-  if (!derived && attempt.group) {
-    id = attempt.parent = attempt.group
+  if (!derived && (nativeHit || attempt.group)) {
+    id = attempt.parent = nativeHit ?? attempt.group!
   } else if (!derived) {
     ledger.enterPhase(phaseID, s.tick)
     id = ledger.issueRootEvent('native', sourceUID, s.tick, {
-      eventUID: 'impact/' + ++attempt.serial, kind: family, sourceHp, phaseID,
+      eventUID: 'impact/' + ++attempt.impactSerial, kind: family, sourceHp, phaseID,
       targetUIDs: [targetUID], open: s.tick, close: s.tick + 1,
     })
     attempt.parent = id

@@ -141,3 +141,21 @@ describe('先仲裁，后核销', () => {
     expect(pay(1442,4,'K2')).toBeUndefined()
   })
 })
+
+it.each([true,false])('合法 G0 与合法联动竞争同根，枚举反序 %s',reverse=>{
+  const book=new TicketLedger('a',phaseID,combatRules)
+  const root=issue(book,'contact',{kind:'attack',eligibleActors:['player','wu_yong']})
+  const actual:string[]=[]
+  const shared={targets:[{...target,distance:1}],cost:1,close:50,eligible:true}
+  const choices:Candidate[]=[
+    {...shared,priority:'synergy',actor:{...actor,uid:'player'},cell:lookupCell('sword','K1')!,
+      apply:()=>actual.push('C2')},
+    {...shared,priority:'guardian',actor:{...actor,uid:'wu_yong'},node:lookupNode('wu_yong','G0')!,
+      apply:()=>actual.push('G0')},
+  ]
+  if(reverse)choices.reverse()
+  const arbiter=new CombatArbiter(book)
+  expect(arbiter.resolve(root,1,1,choices,'K1')?.energy).toBe(0)
+  expect(arbiter.resolve(root,1,1,choices,'K1')).toBeUndefined()
+  expect(actual).toEqual(['G0'])
+})

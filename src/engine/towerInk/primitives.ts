@@ -178,7 +178,7 @@ export function attackOptions(s:ArenaState,root:string,e:ArenaEnemy,broken:boole
   return choices
 }
 
-export function defendPlayer(s:ArenaState,source:ArenaEnemy,loss:number) {
+export function defendPlayer(s:ArenaState,source:ArenaEnemy,loss:number,onRoot?:(root:string)=>void) {
   if(s.raid || !s.setup.grandStage || loss<s.player.maxHp*.25) return loss
   const g=s.guardians?.find(m=>living(m)&&m.id==='lu_weiyin')
   if(!g) return loss
@@ -193,7 +193,8 @@ export function defendPlayer(s:ArenaState,source:ArenaEnemy,loss:number) {
   })
   if(!wall) return loss
   const uid='wall/'+wall.id
-  const root=nativeRoot(s,'hit',enemyUid(source),source.hp,[uid])!
+  const root=nativeRoot(s,'hit',enemyUid(source),source.hp,[uid,'player'])!
+  onRoot?.(root)
   resolve(s,root,[action(s,g,n,[entity(wall,uid,wall.hp)],emit=>{
     const before=loss
     loss/=2

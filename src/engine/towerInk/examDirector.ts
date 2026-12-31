@@ -91,7 +91,7 @@ function launch(s:ArenaState,d:Director) {
   const castUID=d.exam.encounterId+'/'+d.cycle+'/'+Number(d.second)
   const partUID=['Q3','Q6','Q7','Q8'].includes(q)?'part/'+castUID+'/'+source.id:null
   const from=point(source),to=point(p)
-  const marker:RedCircle={castUID,targetUID:enemyUid(source),partUID,windowId:w.windowId,
+  const marker:RedCircle={castUID,sourceUID:enemyUid(source),targetUID:enemyUid(source),partUID,windowId:w.windowId,
     tellTick:tick,openTick,closeTick,geometry:w.geometry,from,to,normal:toward(source,p),radius:source.radius,state:'tell'}
   const assault=q==='Q4'?lockAssault(s,source,marker,d.second):undefined
   const candidates=d.batch.filter(e=>e.hp>0 && !e.bossId)
@@ -108,7 +108,7 @@ function launch(s:ArenaState,d:Director) {
   if(q==='Q8')marker.radius=.7
   const kind=q==='Q8'?'projectile':'cast'
   const ids=['shot/'+castUID,'player',marker.targetUID,...d.batch.map(enemyUid),...(s.guardians??[]).map(g=>g.id)]
-  const root=nativeRoot(s,kind,enemyUid(source),source.hp,ids,openTick,closeTick)
+  const root=nativeRoot(s,kind,enemyUid(source),source.hp,ids,openTick,closeTick,true)
   if(!root) return
   const t:Threat={source,marker,root,due,phase:arenaPhase(s),cycle:d.cycle,second:d.second,assault,
     group,disabled:new Set(),hold:0,cancelled:false,counted:false}
@@ -135,8 +135,9 @@ function launch(s:ArenaState,d:Director) {
 }
 
 export function currentExamResponse(s:ArenaState):ExamResponse|undefined {
+  if(s.status!=='running'||s.chainTransition||!s.exam)return
   const t=directors.get(s)?.threat
-  if(!t)return
+  if(!t||t.cancelled||t.marker.state==='answered'||s.tick>=t.marker.closeTick||t.phase!==arenaPhase(s))return
   const {castUID,windowId,targetUID,partUID}=t.marker
   return {type:'examRespond',attemptID:combatAttempt(s).ledger.attemptID,waveID:s.flow.wave,phaseID:t.phase,
     castUID,rootEventID:t.root,windowId,targetUID,partUID}

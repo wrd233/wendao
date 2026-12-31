@@ -6,12 +6,15 @@ import { fingerprint, makeHordeSetup, prepareCombatReference, type TowerPlan } f
 import { isFloor, isTowerPlan } from '../towerInkState'
 import { appendArenaTape, ARENA_HZ, ARENA_LIMIT, createArena, inkResult, stepArena, type RecordedInput } from './index'
 import { arenaPhase, attachAttempt, observationWriter, type Observation } from './observation'
+import { combatRules } from './combatArbiter'
+import { configureCombat, type CombatPlan } from './tactics'
 import { TicketLedger } from './ticketLedger'
 
 prepareCombatReference()
 
 export interface PracticeOverrides extends Partial<Pick<TowerPlan, 'form' | 'stance' | 'auto' | 'attachedDao'>> {
   guardians?: readonly GuardianId[]
+  tactics?: CombatPlan
 }
 
 export interface PracticeOptions {
@@ -54,19 +57,24 @@ export function runPracticeEncounter(state: GameState, overrides: PracticeOverri
   const arena = createArena(setup)
   appendArenaTape(arena, tape)
   const inputTapeHash = fingerprint(arena.inputs)
+  const setupFingerprint = overrides.tactics
+    ? fingerprint({ setup: setup.fingerprint, tactics: overrides.tactics }) : setup.fingerprint
   const encounterMode = 'practice' as const
-  const attemptID = options.attemptID ?? [encounterMode, setup.fingerprint, inputTapeHash].join('/')
+  const attemptID = options.attemptID ?? [encounterMode, setupFingerprint, inputTapeHash].join('/')
   const observations: Observation[] = []
   const observe = observationWriter({
     sourceSHA: options.sourceSHA ?? 'unknown', srcTree: options.srcTree ?? 'unknown',
     rulesVersion: COMBAT_BUDGET_RULES.version, saveEpoch: options.saveEpoch ?? String(state.schemaVersion),
-    encounterMode, attemptID, seed: setup.eventSeed!, setupFingerprint: setup.fingerprint, inputTapeHash,
+    encounterMode, attemptID, seed: setup.eventSeed!, setupFingerprint, inputTapeHash,
   }, row => observations.push(row))
-  attachAttempt(arena, new TicketLedger(attemptID, arenaPhase(arena), {}, observe))
+  attachAttempt(arena, new TicketLedger(attemptID, arenaPhase(arena), combatRules, observe))
+  configureCombat(arena, overrides.tactics)
   const { won, ticks, hp, enemyHp, reason, dodges, interrupts, casts } = inkResult(stepArena(arena, ARENA_LIMIT))
   return {
     encounterMode, attemptID, floor, seed: setup.eventSeed!, hz: ARENA_HZ,
     form: plan.form, stance: plan.stance, guardians: setup.starSquad?.members.map(g => g.id) ?? [],
+    exam: arena.exam && {questionId:arena.exam.questionId, opportunities:arena.exam.opportunities,
+      passed:arena.exam.passed, mastery:arena.exam.mastery},
     summary: { won, ticks, hp, enemyHp, reason, dodges, interrupts, casts }, observations,
   }
 }

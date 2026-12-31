@@ -365,10 +365,11 @@ export function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: numbe
   p[K_shield] = remainder(p[K_shield], absorbed)
   s.flow[K_shield] = remainder(s.flow[K_shield], absorbed)
   // An assault has already arbitrated its frozen cast and cover.
-  if(!cap)actual=defendPlayer(s,e,actual)
+  let hitRoot:string|undefined
+  if(!cap && s.guardians?.length) actual=defendPlayer(s,e,actual,id=>{hitRoot=id})
   const hpBeforeHit = p.hp
   p.hp = remainder(p.hp, actual)
-  if (actual > 0 && !cap) observeImpact(s, name, e.id, e.hp, hpBeforeHit, p.hp, true, false)
+  if (actual > 0 && !cap) observeImpact(s, name, e.id, e.hp, hpBeforeHit, p.hp, true, false, hitRoot)
   s[K_tally][K_lastMove] = name
   cue(s, '来', e, p, .6, 18)
   record(s, '来', name, { [K_source]: e.id, [K_damage]: damage, [K_actual]: actual, [K_phase]: totalAbsorbed ? '护' : intercept ? '截' : '中' })

@@ -106,14 +106,23 @@ export function target(s:ArenaState,uid:string,hp:number,from:Point,to:Point) {
   return { ...body(s,uid,hp), distance:distance(from,to), hit:true, lineOfSight:clearPath(s,from,to) }
 }
 export function nativeRoot(s:ArenaState,kind:NativeEvent['kind'],source:string,hp:number,
-  targets:string[],open=s.tick,close=open+1) {
+  targets:string[],open=s.tick,close=open+1,examTell=false) {
   const d = tactics(s)
   const attempt = combatAttempt(s)
   const root = d.arbiter.ledger.issueRootEvent('native',source,s.tick,{
     eventUID:kind+'/'+ ++attempt.serial,kind,sourceHp:hp,phaseID:d.phase,open,close,
     eligibleActors:['player',...d.nodes.keys()],targetUIDs:[...new Set(targets)],
   })
-  if (root) attempt.last=root
+  if (root) {
+    attempt.last=root
+    // C4 publishes a richer native tell with the true caster and part.
+    // Other offers may be fully intercepted and have no later HP row.
+    if(!examTell) attempt.ledger.observe?.({
+      tick:s.tick,rootEventID:root,parentID:null,causeID:null,origin:'native',phaseID:d.phase,
+      family:kind,type:'native.'+kind,sourceUID:source,targetUID:targets.length===1?targets[0]:null,
+      partUID:null,castUID:null,before:null,after:null,unit:'event',accepted:true,rejection:null,terminal:false,
+    })
+  }
   return root
 }
 

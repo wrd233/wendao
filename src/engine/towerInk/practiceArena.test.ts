@@ -102,3 +102,23 @@ describe('只读观测与同敌试演', () => {
     expect(s).toEqual(original)
   })
 })
+
+it('显式换尝试 ID 隔离根，超席拒绝，回放不含结算凭证',()=>{
+  const s=prepared(),before=serializeSave(s,12)
+  const overrides={auto:true,form:'star',stance:'A',guardians:['wu_yong','feng_jiuge'],
+    tactics:{kit:'K1',profiles:{wu_yong:'G0'}}} as const
+  const run=(attemptID:string)=>runPracticeEncounter(s,overrides,115,{...meta,attemptID,
+    tape:[{tick:1,input:{type:'q'}}]})
+  const a=run('a'), b=run('b')
+  expect(a.summary).toEqual(b.summary)
+  expect(a.exam).toEqual(b.exam)
+  expect(a.observations[0].inputTapeHash).toBe(b.observations[0].inputTapeHash)
+  expect(a.observations[0].setupFingerprint).toBe(b.observations[0].setupFingerprint)
+  const roots=new Set(a.observations.map(r=>r.rootEventID))
+  expect(b.observations.some(r=>roots.has(r.rootEventID))).toBe(false)
+  expect(a.observations.some(r=>r.type==='ticket'&&r.accepted)).toBe(true)
+  expect(Object.keys(a).sort()).toEqual(['attemptID','encounterMode','exam','floor','form','guardians',
+    'hz','observations','seed','stance','summary'])
+  expect(()=>runPracticeEncounter(s,{guardians:['bo_qing','wu_yong','long_gong','chen_yi','chu_du']},15)).toThrow(RangeError)
+  expect(serializeSave(s,12)).toBe(before)
+})
