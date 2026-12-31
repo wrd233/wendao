@@ -102,3 +102,42 @@ describe('单场有限票据', () => {
     expect(rows.every(Object.isFrozen)).toBe(true)
   })
 })
+
+import { combatRules, CombatArbiter, type Candidate } from './combatArbiter'
+import { lookupNode, lookupCell } from '../../data/v15Combat'
+
+describe('先仲裁，后核销', () => {
+  it.each([false,true])('K6 真核可达优先，预检不通过退给龙公，倒序 %s', reverse => {
+    for(const canReturn of [true,false]) {
+      const book=new TicketLedger('a',phaseID,combatRules)
+      const root=issue(book,'incoming',{kind:'projectile',eligibleActors:['qihai_laozu','long_gong']})
+      const arbiter = new CombatArbiter(book)
+      const effects:string[]=[]
+      const choices: Candidate[] = (['long_gong','qihai_laozu'] as const).map(uid=>({
+        priority:'guardian',node:lookupNode(uid,'G0')!,actor:{...actor,uid},targets:[{...target,distance:1}],
+        close:50,cost:30,eligible:uid==='long_gong'||canReturn,apply:()=>effects.push(uid),
+      }))
+      if(reverse) choices.reverse()
+      const result=arbiter.resolve(root,1,0,choices,'K6')
+      expect(result).toMatchObject({id:canReturn?'QH_RETURN':'LG_INTERCEPT',energy:0})
+      expect(arbiter.resolve(root,1,0,choices,'K6')).toBeUndefined()
+      expect(effects).toEqual([canReturn?'qihai_laozu':'long_gong'])
+    }
+  })
+  it('跨波只恢复波额度，不重置团队硬锁和整场限额',()=>{
+    const book=new TicketLedger('a',phaseID,combatRules)
+    const arbiter=new CombatArbiter(book)
+    const pay=(tick:number,wave:number,kit:'K1'|'K2'|'K3')=>{
+      const root=book.issueRootEvent('native',actor.uid,tick,{...event,kind:'attack',eventUID:String(tick),open:tick,close:tick+1})!
+      return arbiter.resolve(root,tick,wave,[{priority:'synergy',cell:lookupCell('sword',kit)!,
+        actor,targets:[{...target,distance:1}],close:tick+1,cost:1,eligible:true,apply:()=>{}}],kit)
+    }
+    expect(pay(1,1,'K1')).toBeTruthy()
+    expect(pay(361,1,'K2')).toBeTruthy()
+    expect(pay(721,1,'K3')).toBeUndefined()
+    expect(pay(722,2,'K1')).toBeTruthy()
+    expect(pay(723,3,'K3')).toBeUndefined()
+    expect(pay(1082,3,'K3')).toBeTruthy()
+    expect(pay(1442,4,'K2')).toBeUndefined()
+  })
+})

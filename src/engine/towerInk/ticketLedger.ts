@@ -17,6 +17,7 @@ export interface NativeEvent {
   readonly phaseID: string
   readonly sourceHp: number
   readonly actorUID?: string
+  readonly eligibleActors?: readonly string[]
   readonly targetUIDs: readonly string[]
   readonly open: number
   readonly close: number
@@ -34,12 +35,15 @@ export interface TicketRequest {
   readonly parentID?: string | null
   readonly tick: number
   readonly family: string
+  readonly releaseTick?: number
+  readonly actionTicks?: number
   readonly actor: Body
   readonly targets: readonly (Body & { distance: number, lineOfSight: boolean, hit: boolean })[]
 }
 
 interface Root {
-  actor: string
+  actors: Set<string>
+  kind: NativeEvent['kind']
   targets: Set<string>
   open: number
   close: number
@@ -97,16 +101,24 @@ export class TicketLedger {
       || !time(e.open) || !time(e.close) || e.open < tick || e.close <= e.open
       || !uid(e.actorUID ?? sourceUID) || !Array.isArray(e.targetUIDs) || !e.targetUIDs.length
       || !e.targetUIDs.every(uid)) return null
+    const actors = new Set(e.eligibleActors ?? [e.actorUID ?? sourceUID])
+    if (!actors.size || ![...actors].every(uid)) return null
     const targets = new Set(e.targetUIDs)
     if (targets.size !== e.targetUIDs.length) return null
     const id = JSON.stringify([this.attemptID, e.eventUID])
     this.now = tick
     this.issued.add(e.eventUID)
-    this.roots.set(id, { actor: e.actorUID ?? sourceUID, targets, open: e.open, close: e.close, spent: false })
+    this.roots.set(id, { actors, kind: e.kind, targets, open: e.open, close: e.close, spent: false })
     return id
   }
 
-  consumeTicket(req: TicketRequest) {
+  kindOf(root: string) { return this.roots.get(root)?.kind }
+
+  preflight(req: TicketRequest) { return this.check(req, false) }
+
+  consumeTicket(req: TicketRequest) { return this.check(req, true) }
+
+  private check(req: TicketRequest, commit: boolean) {
     const { tick, rootEventID, actor, family, targets } = req
     const rule = this.rules.get(family)
     const root = this.roots.get(rootEventID)
@@ -119,7 +131,7 @@ export class TicketLedger {
       causeID: rootEventID || null, accepted: !rejection, rejection, terminal: this.terminal,
     })
     const reject = (rejection: string) => {
-      report(rejection, targets?.[0]?.uid ?? null)
+      if (commit) report(rejection, targets?.[0]?.uid ?? null)
       return { accepted: false as const, rejection }
     }
     if (this.terminal) return reject('TERMINAL')
@@ -128,7 +140,7 @@ export class TicketLedger {
     if (!rule) return reject('UNKNOWN_FAMILY')
     if (!time(tick) || tick < this.now || tick < root.open || tick >= root.close) return reject('OUTSIDE_WINDOW')
     if (root.spent) return reject('SPENT')
-    if (!actor || actor.uid !== root.actor || actor.phaseID !== this.phase || !positive(actor.hp)) return reject('INVALID_ACTOR')
+    if (!actor || !root.actors.has(actor.uid) || actor.phaseID !== this.phase || !positive(actor.hp)) return reject('INVALID_ACTOR')
     if (!Array.isArray(targets) || !targets.length || targets.length > rule.maxTargets) return reject('TARGET_COUNT')
     const selected = new Set<string>()
     for (const t of targets) {
@@ -145,20 +157,24 @@ export class TicketLedger {
     const keys = rule.protection ? order.map(t => rule.protection + ':' + t.uid) : []
     if (keys.some(key => tick < (this.protectedUntil.get(key) ?? 0))) return reject('IMMUNE')
     const ready = tick + rule.hardLockTicks
-    const actionAt = tick + rule.actionTicks
-    const recover = tick + (rule.recoveryTicks ?? 0)
+    const duration = req.actionTicks ?? rule.actionTicks
+    if (!count(duration) || duration < rule.actionTicks || (req.releaseTick ?? tick) < tick) return reject('ACTION_COST')
+    const actionAt = tick + duration
+    const recover = (req.releaseTick ?? tick) + (rule.recoveryTicks ?? 0)
     if (![ready, actionAt, recover].every(time)) return reject('OVERFLOW')
 
     // Commit before exposing a child or invoking telemetry. Neither a new family nor a
     // changed wave may reuse this root. The child has no capability to credit energy.
+    const targetUIDs = order.map(t => t.uid)
+    const receipt = { accepted: true as const, origin: 'derived' as const, rootEventID, parentID: rootEventID,
+      targetUIDs, actionAt, energy: 0 as const }
+    if (!commit) return receipt
     this.now = tick
     root.spent = true
     this.families.set(family, { ready, used: used + 1 })
     this.nextAction.set(actor.uid, actionAt)
     for (const key of keys) this.protectedUntil.set(key, recover)
-    const targetUIDs = order.map(t => t.uid)
     report(null, targetUIDs[0])
-    return { accepted: true as const, origin: 'derived' as const, rootEventID, parentID: rootEventID,
-      targetUIDs, actionAt, energy: 0 as const }
+    return receipt
   }
 }
