@@ -800,7 +800,6 @@ export interface GameState {
   chainPushBest?: number;
   demonSlayCount?: number;
   daoClarityUntil?: number;
-  /** @deprecated Wave2移除 */ legacyMigrationFloorCap?: number;
 
   // V11 玩家视角每日循环、世界 BOSS 割草攻坚、太古轮回神器与大道自然经验
   worldBoss?: import('../data/playerLoopContract').WorldBossState;

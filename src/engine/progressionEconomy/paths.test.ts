@@ -68,6 +68,13 @@ describe('七道价值 · 同一关位的可执行选择', () => {
     expect(applyGrowth({ ...after, spiritStones: quote.cost - 1 }, cmd).ok).toBe(false)
     expect(applyGrowth({ ...after, ...paid.patch }, cmd).ok).toBe(false)
     expect(quote.combat?.targetDpsGain).toBeGreaterThan(0)
+    expect(quote.combatQuote.available).toBe(true)
+    if (quote.combatQuote.available) expect(quote.combat?.reasons).toEqual(quote.combatQuote.reasons)
+    const manualView = readInvestment({ ...after, towerInk: { ...after.towerInk, auto: false } })!
+    const manualQuote = manualView.choices.find((x) => x.to === 78)!
+    if (!manualQuote.ok) throw Error(manualQuote.reason)
+    expect(manualQuote.combat).toBeNull()
+    expect(manualQuote.combatQuote).toEqual({ available: false, reason: 'AUTO_ONLY' })
   })
   it('脉道在同一关位增加实际开局护盾', () => {
     const s = game(3, 164)

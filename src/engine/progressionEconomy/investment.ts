@@ -3,7 +3,7 @@ import { applyGrowth, type GrowthCommand } from '../natalCraft/growth'
 import { weaponDamageRatio } from '../natalCraft/growth/battle'
 import { readLifetime } from '../natalCraft/lifetime/core'
 import { enhanceCapFor, enhanceCumulativeCost, nextEnhanceMilestone } from '../natalCraft/growth/training'
-import { makeHordeSetup } from '../towerFusion'
+import { quoteCombatInvestment, type CombatInvestmentQuote } from '../combatBudget/quote'
 import { incomeLead, minutesToBreakthrough, stoneMinutes } from './forecast'
 import { MORTAL_GRAND_CAP } from '../../data/grandTowerContract'
 
@@ -17,14 +17,27 @@ export const trainWeapon = (objectId: string, to: number) =>
     credits: 'preserve',
   }) as const satisfies GrowthCommand
 
-// A uses the live setup until the combat branch supplies the joint quote.
-function towerChange(s: GameState, after: GameState, floor: number) {
-  const before = makeHordeSetup(s, { ...s.towerInk, ecology: true }, floor).budget
-  const next = makeHordeSetup(after, { ...s.towerInk, ecology: true }, floor).budget
-  if (!before || !next || !before.targetDps || !before.targetEhp) return null
+function quoteTowerChoice(s: GameState, after: GameState, floor: number): {
+  combat: {
+    targetDpsGain: number
+    targetEhpGain: number
+    before: Extract<CombatInvestmentQuote, { available: true }>['before']
+    after: Extract<CombatInvestmentQuote, { available: true }>['after']
+    reasons: readonly string[]
+  } | null
+  combatQuote: CombatInvestmentQuote
+} {
+  const combatQuote = quoteCombatInvestment(s, after, s.towerInk, floor)
+  if (!combatQuote.available) return { combat: null, combatQuote }
   return {
-    targetDpsGain: next.targetDps / before.targetDps - 1,
-    targetEhpGain: next.targetEhp / before.targetEhp - 1,
+    combat: {
+      targetDpsGain: combatQuote.targetDpsGain,
+      targetEhpGain: combatQuote.targetEhpGain,
+      before: combatQuote.before,
+      after: combatQuote.after,
+      reasons: combatQuote.reasons,
+    },
+    combatQuote,
   }
 }
 
@@ -58,6 +71,7 @@ export function readInvestment(s: GameState, floor = s.bestTowerWave + 1) {
     const cost = result.receipt.cost.stones
     const eta = wait === null ? null : minutesToBreakthrough(after)
     const attained = result.receipt.after ?? to
+    const { combat, combatQuote } = quoteTowerChoice(s, after, floor)
     return {
       ok: true as const,
       to,
@@ -68,7 +82,8 @@ export function readInvestment(s: GameState, floor = s.bestTowerWave + 1) {
       eta,
       delay: eta === null || wait === null ? null : eta - wait,
       intrinsic: weaponDamageRatio(s, item.id, attained) - 1,
-      combat: towerChange(s, after, floor),
+      combat,
+      combatQuote,
     }
   })
   return { floor, from, cap, next, wait, choices, extraPerHour: incomeLead(s, floor, 60) }
