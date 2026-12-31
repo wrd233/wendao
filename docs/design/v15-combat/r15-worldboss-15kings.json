@@ -1,0 +1,2956 @@
+{
+  "schemaVersion": "V15-DOT1-R1.5-WORLDKINGS.1",
+  "status": "proposal; not production or reward authority",
+  "sourceSHA": "75d20056dd02ad269729336f8475342de2c3379c",
+  "srcTree": "93fc5a7866a4a99546632b511add0e28b537b74e",
+  "hz": 120,
+  "coordinates": {
+    "gameplayUnit": "world unit; use live state and real hit/collision not CSS px",
+    "worldBossScene": {
+      "source": "worldBossArena.ts:pixels/worldBossPoint",
+      "viewPx": [
+        1680,
+        1050
+      ],
+      "originPx": [
+        840,
+        525
+      ],
+      "pxPerWorldUnit": 50
+    },
+    "towerScene": {
+      "source": "components/towerInk/view.ts",
+      "viewPx": [
+        800,
+        480
+      ],
+      "pxPerWorldUnitAtZoom1": 40
+    },
+    "touchTargetCssPx": 48
+  },
+  "readContract": {
+    "opportunity": "relative to a visible, eligible native threat on an identified living actor; tell [0,openTick); action [openTick,closeTick), close exclusive; first required tell after the first 120 ticks. Skip an expired/unreadable/short opportunity; never freeze the old mechanic to wait for Manual. Hint/target marker never owns damage or reward.",
+    "input": "Auto and Manual can act on the same visibility/geometry/turn; 48 CSS px button / KeyT only queue intent. Movement, eligible basic attacks, target HP, LOS and resources still govern contact. Press and real contact before close; no free teleport, hit, energy or CDR.",
+    "identity": "attemptID + encounterMode + wave generation + phaseID + castUID + sourceUID + targetUID + partUID + native root; freeze target identities at tell; ties by actual range then stable entity UID. Never use array index or HUD paint order. New body/phase/wave invalidates that binding.",
+    "ledger": "validate actor, target alive, current phase, LOS, real contact, legal half-open window and payment, then atomically debit original root plus family ticket exactly once globally, not once per consumer. Derived follow-up or Observation may not issue a root, award reactivity, create/recharge a cooldown or regrant spend after misses. A delayed projectile/pickup carries the original causal chain. Base G0/more specific native action has precedence over optional synergy on a shared root.",
+    "caps": {
+      "optionalAwardsPerNativeRoot": 1,
+      "maxConcurrentPrompt": 1,
+      "maxMarkedTargetsPerResponse": 1,
+      "perWindowRepeat": 0,
+      "newDrops": 0,
+      "newFirstKillIds": [],
+      "addedMultiplier": 0,
+      "freeEnergyRefund": 0
+    },
+    "terminal": "Optional local window evidence is never a settlement. Keep official survival, fallen boss, daily bar ladder, true-kill state and actual score separate; only public world-boss/tower finalizer reports outcome. Practice owns a separate attempt with all outputs/storage zero.",
+    "pairedReference": "同源、同预算、同相、同起始状态与真实决策权的夹具，A=Auto到同一局部里程碑，M=m+F（m为真命中而非按钮刻），Δ=A−M，可负。min/max枚举全部合法整数m，仅在夹具后效F成立时适用；不限制AI等待，不是整场节省、胜率或生产实测。"
+  },
+  "worldModes": [
+    {
+      "bossId": "red_furnace_lord",
+      "name": "赤炉冥渊主",
+      "mode": "daily_raid",
+      "limitTicks": 9000,
+      "unlockStage": 100,
+      "mechanic": "horde_shield_shatter",
+      "windowIds": [
+        "WB_FURNACE_RAID"
+      ],
+      "activeWindowSelection": "single listed mechanism",
+      "phaseRule": "single daily phase; barEnds are cumulative",
+      "terminalPolicy": {
+        "order": [
+          "player.hp <= 0: lose",
+          "boss.hp == 0 and player alive: win",
+          "tick >= 9000 and player alive: win (even zero bars)"
+        ],
+        "officialContract": "WorldBossBattleOutcome from finalizeWorldBossOutcome",
+        "answerProvesVictory": false
+      },
+      "autoPass": "存活到9000刻或提前击破，碎管数另记；无作答可仅算存活。",
+      "manualGoal": "同管数比较首个真实机制里程碑与入伤，早一步不另发奖；不足一管不变造碎管。"
+    },
+    {
+      "bossId": "red_furnace_lord",
+      "name": "赤炉冥渊主",
+      "mode": "true_kill",
+      "limitTicks": 14400,
+      "unlockStage": 200,
+      "mechanic": "horde_shield_shatter",
+      "windowIds": [
+        "WB_FURNACE_KILL"
+      ],
+      "activeWindowSelection": "single listed mechanism",
+      "phaseRule": "phase 1 → 2 at hp/maxHp ≤0.65; phase 2 → 3 at ≤0.30; stale casts lose eligibility; no awarded stock is refunded",
+      "terminalPolicy": {
+        "order": [
+          "player.hp <= 0: lose",
+          "boss.hp == 0 and player alive: win",
+          "tick >= 14400 and boss alive: timeout; no true kill"
+        ],
+        "officialContract": "WorldBossBattleOutcome from finalizeWorldBossOutcome",
+        "answerProvesVictory": false
+      },
+      "autoPass": "安稳走本行对应机制原生路线，不禁托管斩杀；只有截止前/最后结算刻主角存活且真身HP归零算真杀。",
+      "manualGoal": "在活相位抓对应空隙，若同快照跨实际截止才可说过线；换相不补发上一相精通。"
+    },
+    {
+      "bossId": "nether_bone_emperor",
+      "name": "九幽万骨皇",
+      "mode": "daily_raid",
+      "limitTicks": 9000,
+      "unlockStage": 250,
+      "mechanic": "bone_tide_snowball",
+      "windowIds": [
+        "WB_BONE_RAID"
+      ],
+      "activeWindowSelection": "single listed mechanism",
+      "phaseRule": "single daily phase; barEnds are cumulative",
+      "terminalPolicy": {
+        "order": [
+          "player.hp <= 0: lose",
+          "boss.hp == 0 and player alive: win",
+          "tick >= 9000 and player alive: win (even zero bars)"
+        ],
+        "officialContract": "WorldBossBattleOutcome from finalizeWorldBossOutcome",
+        "answerProvesVictory": false
+      },
+      "autoPass": "存活到9000刻或提前击破，碎管数另记；无作答可仅算存活。",
+      "manualGoal": "同管数比较首个真实机制里程碑与入伤，早一步不另发奖；不足一管不变造碎管。"
+    },
+    {
+      "bossId": "nether_bone_emperor",
+      "name": "九幽万骨皇",
+      "mode": "true_kill",
+      "limitTicks": 14400,
+      "unlockStage": 350,
+      "mechanic": "bone_tide_snowball",
+      "windowIds": [
+        "WB_BONE_KILL"
+      ],
+      "activeWindowSelection": "single listed mechanism",
+      "phaseRule": "phase 1 → 2 at hp/maxHp ≤0.65; phase 2 → 3 at ≤0.30; stale casts lose eligibility; no awarded stock is refunded",
+      "terminalPolicy": {
+        "order": [
+          "player.hp <= 0: lose",
+          "boss.hp == 0 and player alive: win",
+          "tick >= 14400 and boss alive: timeout; no true kill"
+        ],
+        "officialContract": "WorldBossBattleOutcome from finalizeWorldBossOutcome",
+        "answerProvesVictory": false
+      },
+      "autoPass": "安稳走本行对应机制原生路线，不禁托管斩杀；只有截止前/最后结算刻主角存活且真身HP归零算真杀。",
+      "manualGoal": "在活相位抓对应空隙，若同快照跨实际截止才可说过线；换相不补发上一相精通。"
+    },
+    {
+      "bossId": "vermilion_phoenix",
+      "name": "焚天朱雀残灵",
+      "mode": "daily_raid",
+      "limitTicks": 9000,
+      "unlockStage": 400,
+      "mechanic": "fire_pillars_nirvana",
+      "windowIds": [
+        "WB_PILLAR_RAID"
+      ],
+      "activeWindowSelection": "single listed mechanism",
+      "phaseRule": "single daily phase; barEnds are cumulative",
+      "terminalPolicy": {
+        "order": [
+          "player.hp <= 0: lose",
+          "boss.hp == 0 and player alive: win",
+          "tick >= 9000 and player alive: win (even zero bars)"
+        ],
+        "officialContract": "WorldBossBattleOutcome from finalizeWorldBossOutcome",
+        "answerProvesVictory": false
+      },
+      "autoPass": "存活到9000刻或提前击破，碎管数另记；无作答可仅算存活。",
+      "manualGoal": "同管数比较首个真实机制里程碑与入伤，早一步不另发奖；不足一管不变造碎管。"
+    },
+    {
+      "bossId": "vermilion_phoenix",
+      "name": "焚天朱雀残灵",
+      "mode": "true_kill",
+      "limitTicks": 14400,
+      "unlockStage": 500,
+      "mechanic": "fire_pillars_nirvana",
+      "windowIds": [
+        "WB_PILLAR_KILL"
+      ],
+      "activeWindowSelection": "single listed mechanism",
+      "phaseRule": "phase 1 → 2 at hp/maxHp ≤0.65; phase 2 → 3 at ≤0.30; stale casts lose eligibility; no awarded stock is refunded",
+      "terminalPolicy": {
+        "order": [
+          "player.hp <= 0: lose",
+          "boss.hp == 0 and player alive: win",
+          "tick >= 14400 and boss alive: timeout; no true kill"
+        ],
+        "officialContract": "WorldBossBattleOutcome from finalizeWorldBossOutcome",
+        "answerProvesVictory": false
+      },
+      "autoPass": "安稳走本行对应机制原生路线，不禁托管斩杀；只有截止前/最后结算刻主角存活且真身HP归零算真杀。",
+      "manualGoal": "在活相位抓对应空隙，若同快照跨实际截止才可说过线；换相不补发上一相精通。"
+    },
+    {
+      "bossId": "abyss_kun",
+      "name": "太古噬界鲲",
+      "mode": "daily_raid",
+      "limitTicks": 9000,
+      "unlockStage": 550,
+      "mechanic": "bullet_star_core",
+      "windowIds": [
+        "WB_CORE_RAID"
+      ],
+      "activeWindowSelection": "single listed mechanism",
+      "phaseRule": "single daily phase; barEnds are cumulative",
+      "terminalPolicy": {
+        "order": [
+          "player.hp <= 0: lose",
+          "boss.hp == 0 and player alive: win",
+          "tick >= 9000 and player alive: win (even zero bars)"
+        ],
+        "officialContract": "WorldBossBattleOutcome from finalizeWorldBossOutcome",
+        "answerProvesVictory": false
+      },
+      "autoPass": "存活到9000刻或提前击破，碎管数另记；无作答可仅算存活。",
+      "manualGoal": "同管数比较首个真实机制里程碑与入伤，早一步不另发奖；不足一管不变造碎管。"
+    },
+    {
+      "bossId": "abyss_kun",
+      "name": "太古噬界鲲",
+      "mode": "true_kill",
+      "limitTicks": 14400,
+      "unlockStage": 600,
+      "mechanic": "bullet_star_core",
+      "windowIds": [
+        "WB_CORE_KILL"
+      ],
+      "activeWindowSelection": "single listed mechanism",
+      "phaseRule": "phase 1 → 2 at hp/maxHp ≤0.65; phase 2 → 3 at ≤0.30; stale casts lose eligibility; no awarded stock is refunded",
+      "terminalPolicy": {
+        "order": [
+          "player.hp <= 0: lose",
+          "boss.hp == 0 and player alive: win",
+          "tick >= 14400 and boss alive: timeout; no true kill"
+        ],
+        "officialContract": "WorldBossBattleOutcome from finalizeWorldBossOutcome",
+        "answerProvesVictory": false
+      },
+      "autoPass": "安稳走本行对应机制原生路线，不禁托管斩杀；只有截止前/最后结算刻主角存活且真身HP归零算真杀。",
+      "manualGoal": "在活相位抓对应空隙，若同快照跨实际截止才可说过线；换相不补发上一相精通。"
+    },
+    {
+      "bossId": "chaos_sovereign",
+      "name": "混沌原初魔神",
+      "mode": "daily_raid",
+      "limitTicks": 9000,
+      "unlockStage": 601,
+      "mechanic": "chaos_dual_rotation",
+      "windowIds": [
+        "WB_FURNACE_RAID",
+        "WB_BONE_RAID",
+        "WB_PILLAR_RAID",
+        "WB_CORE_RAID"
+      ],
+      "activeWindowSelection": "lookup chaosPairs[(seed >>> 0) % 6].windowIdsByMode[mode], exactly two live mechanisms, never all four",
+      "phaseRule": "single daily phase; barEnds are cumulative",
+      "terminalPolicy": {
+        "order": [
+          "player.hp <= 0: lose",
+          "boss.hp == 0 and player alive: win",
+          "tick >= 9000 and player alive: win (even zero bars)"
+        ],
+        "officialContract": "WorldBossBattleOutcome from finalizeWorldBossOutcome",
+        "answerProvesVictory": false
+      },
+      "autoPass": "存活到9000刻或提前击破，碎管数另记；无作答可仅算存活。",
+      "manualGoal": "同管数比较首个真实机制里程碑与入伤，早一步不另发奖；不足一管不变造碎管。"
+    },
+    {
+      "bossId": "chaos_sovereign",
+      "name": "混沌原初魔神",
+      "mode": "true_kill",
+      "limitTicks": 14400,
+      "unlockStage": 650,
+      "mechanic": "chaos_dual_rotation",
+      "windowIds": [
+        "WB_FURNACE_KILL",
+        "WB_BONE_KILL",
+        "WB_PILLAR_KILL",
+        "WB_CORE_KILL"
+      ],
+      "activeWindowSelection": "lookup chaosPairs[(seed >>> 0) % 6].windowIdsByMode[mode], exactly two live mechanisms, never all four",
+      "phaseRule": "phase 1 → 2 at hp/maxHp ≤0.65; phase 2 → 3 at ≤0.30; stale casts lose eligibility; no awarded stock is refunded",
+      "terminalPolicy": {
+        "order": [
+          "player.hp <= 0: lose",
+          "boss.hp == 0 and player alive: win",
+          "tick >= 14400 and boss alive: timeout; no true kill"
+        ],
+        "officialContract": "WorldBossBattleOutcome from finalizeWorldBossOutcome",
+        "answerProvesVictory": false
+      },
+      "autoPass": "安稳走本行对应机制原生路线，不禁托管斩杀；只有截止前/最后结算刻主角存活且真身HP归零算真杀。",
+      "manualGoal": "在活相位抓对应空隙，若同快照跨实际截止才可说过线；换相不补发上一相精通。"
+    }
+  ],
+  "mechanicWindows": [
+    {
+      "windowId": "WB_FURNACE_RAID",
+      "mechanic": "horde_shield_shatter",
+      "mode": "daily_raid",
+      "eligibleSource": "proposed native warning director after 120t; no cast spawned by observation",
+      "telegraphTicks": 72,
+      "openTick": 72,
+      "windowTicks": 120,
+      "closeTick": 192,
+      "family": "breach",
+      "rootBinding": "锁本轮成活冥炉妖 UID 和本次护壳施术代；响应消费对该妖的一次真实原生击杀动作，原生杀妖到煞火着盾是一条链。煞火不是新根。",
+      "cue": "实心破壳印在活冥炉妖脚下，向王心的单线有分段点；提示剩余盾值而非虚构斩杀数。",
+      "eligibility": "当前盾>0，能找到同轮活冥炉妖且不在本体脚下；窗口结束或护壳真正重铸时废弃旧代。普通火照常飞。",
+      "baselineMechanic": "每2160刻重开100盾、召24–32妖；每团煞火实际抵达才按4.5×已有洪钟系数削盾。归零后原生破壳960刻。",
+      "geometry": {
+        "kind": "actual-furnace-body",
+        "mobRadiusWorld": 0.24,
+        "flameContactRadiusWorld": 0.18,
+        "extraReachWorld": 0
+      },
+      "auto": {
+        "path": "优先在移动路线最近侧清活冥炉妖，普通出手亦可拆壳；需保生时先撤重击，不因漏窗扣除既有碎管。",
+        "referenceMilestoneTick": 202,
+        "latencyArtificiallyAdded": 0
+      },
+      "manual": {
+        "action": "让低血炉妖向王侧靠，落一记自身已有的范围动作；比较最后一火到盾，而非点标记。",
+        "predicate": "该攻击真实击死标记妖，保存其 UID→火 UID→活壳代。只在本火到达时 shieldHp>0→0 且 shieldBreaks 增1才记完整。更早别的火炸碎本壳则本根不记。",
+        "pairedFixture": "同一个存活可一击击杀的炉妖、尚余不超过一团实际煞火可扣的盾，完整飞行距离固定，以对应F刻到盾为唯一成效；无其他火抢先。",
+        "exampleContactTick": 104,
+        "followthroughTicks": 12,
+        "referenceMilestoneTick": 116,
+        "referenceSavedTicks": 86,
+        "savedTicksMin": -1,
+        "savedTicksMax": 118,
+        "separateFromVictory": true
+      },
+      "observation": {
+        "type": "wb.shell.shattered",
+        "family": "breach",
+        "before": "shieldHp > 0",
+        "after": "shieldHp == 0 && shieldBreaks increased by exactly 1",
+        "unit": "shield points",
+        "sideEffect": "brokenUntil = actual contact tick + 960; only native transition",
+        "candidateNotM4Emission": true,
+        "expectedOrigin": "derived",
+        "requiredForAttribution": [
+          "attemptID",
+          "phaseID",
+          "castUID",
+          "rootEventID",
+          "sourceUID",
+          "targetUID",
+          "partUID",
+          "tick",
+          "before",
+          "after",
+          "unit"
+        ],
+        "onRejected": "finite, explicit reason; accepted=false for precontact rejection; a paid contact followed by a missed effect is not a second rejected debit"
+      },
+      "tradeoffOrFailure": "隔墙打空、杀错妖、尸体、刮王不算。火仍在飞或抵达时壳已换代/已破，至多记原击杀；不返票或伪造第二破。",
+      "maxResponsesPerCast": 1,
+      "newDamageMultiplier": 0,
+      "newResources": 0,
+      "familyBudget": {
+        "hardLockTicks": 360,
+        "maxChargesPerBattle": 3,
+        "targetRecoveryTicks": 192,
+        "binding": "C1.familyLimits; shared across the whole team. These cap optional red-circle responses only; independent legal base mechanics still resolve."
+      },
+      "nativeEventKind": "attack",
+      "sourceCueId": "WB_FURNACE_RAID_TELL",
+      "nativeAnchor": "Only during a real current shell generation: one cast opportunity per shell. Once at least one live furnace is within the normal action reach projected for the cue and shieldHp ≤ 2×4.5×effectiveBell, bind the nearest live furnace then stable ID. If no such opportunity occurs, keep ordinary shield mechanics. For full mastery its flame must be the transition to 0."
+    },
+    {
+      "windowId": "WB_FURNACE_KILL",
+      "mechanic": "horde_shield_shatter",
+      "mode": "true_kill",
+      "eligibleSource": "proposed native warning director after 120t; no cast spawned by observation",
+      "telegraphTicks": 84,
+      "openTick": 84,
+      "windowTicks": 96,
+      "closeTick": 180,
+      "family": "breach",
+      "rootBinding": "锁本轮成活冥炉妖 UID 和本次护壳施术代；响应消费对该妖的一次真实原生击杀动作，原生杀妖到煞火着盾是一条链。煞火不是新根。",
+      "cue": "实心破壳印在活冥炉妖脚下，向王心的单线有分段点；提示剩余盾值而非虚构斩杀数。",
+      "eligibility": "当前盾>0，能找到同轮活冥炉妖且不在本体脚下；窗口结束或护壳真正重铸时废弃旧代。普通火照常飞。",
+      "baselineMechanic": "每2160刻重开100盾、召24–32妖；每团煞火实际抵达才按4.5×已有洪钟系数削盾。归零后原生破壳960刻。",
+      "geometry": {
+        "kind": "actual-furnace-body",
+        "mobRadiusWorld": 0.24,
+        "flameContactRadiusWorld": 0.18,
+        "extraReachWorld": 0
+      },
+      "auto": {
+        "path": "真身重击间隙清一侧妖，让实物煞火到盾；王相位改变按新身份再选，不压低托管伤害等窗口。",
+        "referenceMilestoneTick": 195,
+        "latencyArtificiallyAdded": 0
+      },
+      "manual": {
+        "action": "预先选离王更近、同一轮的残血炉妖，在攻击节拍内压线收掉；失位换相就走普通削壳。",
+        "predicate": "该攻击真实击死标记妖，保存其 UID→火 UID→活壳代。只在本火到达时 shieldHp>0→0 且 shieldBreaks 增1才记完整。更早别的火炸碎本壳则本根不记。",
+        "pairedFixture": "同一个存活可一击击杀的炉妖、尚余不超过一团实际煞火可扣的盾，完整飞行距离固定，以对应F刻到盾为唯一成效；无其他火抢先。",
+        "exampleContactTick": 102,
+        "followthroughTicks": 10,
+        "referenceMilestoneTick": 112,
+        "referenceSavedTicks": 83,
+        "savedTicksMin": 6,
+        "savedTicksMax": 101,
+        "separateFromVictory": true
+      },
+      "observation": {
+        "type": "wb.shell.shattered",
+        "family": "breach",
+        "before": "shieldHp > 0",
+        "after": "shieldHp == 0 && shieldBreaks increased by exactly 1",
+        "unit": "shield points",
+        "sideEffect": "brokenUntil = actual contact tick + 960; only native transition",
+        "candidateNotM4Emission": true,
+        "expectedOrigin": "derived",
+        "requiredForAttribution": [
+          "attemptID",
+          "phaseID",
+          "castUID",
+          "rootEventID",
+          "sourceUID",
+          "targetUID",
+          "partUID",
+          "tick",
+          "before",
+          "after",
+          "unit"
+        ],
+        "onRejected": "finite, explicit reason; accepted=false for precontact rejection; a paid contact followed by a missed effect is not a second rejected debit"
+      },
+      "tradeoffOrFailure": "隔墙打空、杀错妖、尸体、刮王不算。火仍在飞或抵达时壳已换代/已破，至多记原击杀；不返票或伪造第二破。",
+      "maxResponsesPerCast": 1,
+      "newDamageMultiplier": 0,
+      "newResources": 0,
+      "familyBudget": {
+        "hardLockTicks": 360,
+        "maxChargesPerBattle": 3,
+        "targetRecoveryTicks": 192,
+        "binding": "C1.familyLimits; shared across the whole team. These cap optional red-circle responses only; independent legal base mechanics still resolve."
+      },
+      "nativeEventKind": "attack",
+      "sourceCueId": "WB_FURNACE_KILL_TELL",
+      "nativeAnchor": "Only during a real current shell generation: one cast opportunity per shell. Once at least one live furnace is within the normal action reach projected for the cue and shieldHp ≤ 2×4.5×effectiveBell, bind the nearest live furnace then stable ID. If no such opportunity occurs, keep ordinary shield mechanics. For full mastery its flame must be the transition to 0."
+    },
+    {
+      "windowId": "WB_BONE_RAID",
+      "mechanic": "bone_tide_snowball",
+      "mode": "daily_raid",
+      "eligibleSource": "proposed native warning director after 120t; no cast spawned by observation",
+      "telegraphTicks": 64,
+      "openTick": 64,
+      "windowTicks": 144,
+      "closeTick": 208,
+      "family": "conversion",
+      "rootBinding": "将一次真实原生致死攻击绑定活骨兵/金骨及其真实掉落。槽位4/5只是机会条件，不因图标发根；拾取/齐射沿原根，不再造攻击根。",
+      "cue": "环形五点槽有四点实亮；用实心框标活掉魂对象，若确有魂火，再显单根短引线。",
+      "eligibility": "同场魂数4、活目标可达且仍有合法动作。金骨必实际死亡才有魂火；普通骨的随机掉落不得预知，未掉则只记击杀而不触发齐射后件。",
+      "baselineMechanic": "骨潮90刻一批（场上少于25）；金骨每1440刻出现；一般骨死亡32%出魂火，金骨必出。磁吸≤3.6wu、接触≤.18wu、寿命960刻；第五枚收齐才齐射。",
+      "geometry": {
+        "kind": "magnet-then-contact",
+        "soulMagnetWorld": 3.6,
+        "soulContactWorld": 0.18,
+        "orbLifetimeTicks": 960
+      },
+      "auto": {
+        "path": "沿最近活骨线收尾，走过已有魂火磁吸半径；宁放弃远端金骨，不把原地等空魂当作答。",
+        "referenceMilestoneTick": 176,
+        "latencyArtificiallyAdded": 0
+      },
+      "manual": {
+        "action": "在第五魂金骨接近时把已有范围出手留给它，靠近真实掉珠；不因截到魂火就额外刷一层杀意。",
+        "predicate": "确认被标的真实尸体生成未过期的对应魂火，该枚被拾时 souls:4→0、volleys增1；若同时多珠按稳定UID处理，只有真实第五枚有因果权。",
+        "pairedFixture": "一只可用一击收掉的金骨与4魂；双方使用同一路径长度的近身吸收夹具，F为死亡到实际拾取并触发的一次行程，别的魂不抢先。",
+        "exampleContactTick": 112,
+        "followthroughTicks": 10,
+        "referenceMilestoneTick": 122,
+        "referenceSavedTicks": 54,
+        "savedTicksMin": -41,
+        "savedTicksMax": 102,
+        "separateFromVictory": true
+      },
+      "observation": {
+        "type": "wb.souls.volley",
+        "family": "conversion",
+        "before": "volleys n; souls 4 immediately before this pickup",
+        "after": "volleys n+1; souls 0 on fifth pickup; linked native hit and one derived volley",
+        "unit": "volley count",
+        "sideEffect": "read real boss HP separately; off-target impact is not credited boss damage",
+        "candidateNotM4Emission": true,
+        "expectedOrigin": "derived",
+        "requiredForAttribution": [
+          "attemptID",
+          "phaseID",
+          "castUID",
+          "rootEventID",
+          "sourceUID",
+          "targetUID",
+          "partUID",
+          "tick",
+          "before",
+          "after",
+          "unit"
+        ],
+        "onRejected": "finite, explicit reason; accepted=false for precontact rejection; a paid contact followed by a missed effect is not a second rejected debit"
+      },
+      "tradeoffOrFailure": "无掉落、珠子过期、未进入拾取、同刻另一珠先填满、已死亡的王都不计本根全答。金骨离场不是击杀。",
+      "maxResponsesPerCast": 1,
+      "newDamageMultiplier": 0,
+      "newResources": 0,
+      "familyBudget": {
+        "hardLockTicks": 480,
+        "maxChargesPerBattle": 3,
+        "targetRecoveryTicks": 180,
+        "binding": "C1.familyLimits; shared across the whole team. These cap optional red-circle responses only; independent legal base mechanics still resolve."
+      },
+      "nativeEventKind": "attack",
+      "sourceCueId": "WB_BONE_RAID_TELL",
+      "nativeAnchor": "One optional opportunity per soul cycle; when souls=4 and a live gold bone on a reachable lane is first visible, bind it. No peeking at random bone drops. Soul pickup and volley alone never make new roots. Ordinary pickups continue if no gold present."
+    },
+    {
+      "windowId": "WB_BONE_KILL",
+      "mechanic": "bone_tide_snowball",
+      "mode": "true_kill",
+      "eligibleSource": "proposed native warning director after 120t; no cast spawned by observation",
+      "telegraphTicks": 72,
+      "openTick": 72,
+      "windowTicks": 108,
+      "closeTick": 180,
+      "family": "conversion",
+      "rootBinding": "将一次真实原生致死攻击绑定活骨兵/金骨及其真实掉落。槽位4/5只是机会条件，不因图标发根；拾取/齐射沿原根，不再造攻击根。",
+      "cue": "环形五点槽有四点实亮；用实心框标活掉魂对象，若确有魂火，再显单根短引线。",
+      "eligibility": "同场魂数4、活目标可达且仍有合法动作。金骨必实际死亡才有魂火；普通骨的随机掉落不得预知，未掉则只记击杀而不触发齐射后件。",
+      "baselineMechanic": "骨潮90刻一批（场上少于25）；金骨每1440刻出现；一般骨死亡32%出魂火，金骨必出。磁吸≤3.6wu、接触≤.18wu、寿命960刻；第五枚收齐才齐射。",
+      "geometry": {
+        "kind": "magnet-then-contact",
+        "soulMagnetWorld": 3.6,
+        "soulContactWorld": 0.18,
+        "orbLifetimeTicks": 960
+      },
+      "auto": {
+        "path": "靠可回身的侧道清兵拾魂，顺带压王；进入新相仍按实际存留魂火，不为开窗重置魂槽。",
+        "referenceMilestoneTick": 171,
+        "latencyArtificiallyAdded": 0
+      },
+      "manual": {
+        "action": "将第五魂金骨引向近王一侧再收，预留下一拍压真身；拾取随实物运行，空位置不发齐射。",
+        "predicate": "确认被标的真实尸体生成未过期的对应魂火，该枚被拾时 souls:4→0、volleys增1；若同时多珠按稳定UID处理，只有真实第五枚有因果权。",
+        "pairedFixture": "一只可用一击收掉的金骨与4魂；双方使用同一路径长度的近身吸收夹具，F为死亡到实际拾取并触发的一次行程，别的魂不抢先。",
+        "exampleContactTick": 108,
+        "followthroughTicks": 8,
+        "referenceMilestoneTick": 116,
+        "referenceSavedTicks": 55,
+        "savedTicksMin": -16,
+        "savedTicksMax": 91,
+        "separateFromVictory": true
+      },
+      "observation": {
+        "type": "wb.souls.volley",
+        "family": "conversion",
+        "before": "volleys n; souls 4 immediately before this pickup",
+        "after": "volleys n+1; souls 0 on fifth pickup; linked native hit and one derived volley",
+        "unit": "volley count",
+        "sideEffect": "read real boss HP separately; off-target impact is not credited boss damage",
+        "candidateNotM4Emission": true,
+        "expectedOrigin": "derived",
+        "requiredForAttribution": [
+          "attemptID",
+          "phaseID",
+          "castUID",
+          "rootEventID",
+          "sourceUID",
+          "targetUID",
+          "partUID",
+          "tick",
+          "before",
+          "after",
+          "unit"
+        ],
+        "onRejected": "finite, explicit reason; accepted=false for precontact rejection; a paid contact followed by a missed effect is not a second rejected debit"
+      },
+      "tradeoffOrFailure": "无掉落、珠子过期、未进入拾取、同刻另一珠先填满、已死亡的王都不计本根全答。金骨离场不是击杀。",
+      "maxResponsesPerCast": 1,
+      "newDamageMultiplier": 0,
+      "newResources": 0,
+      "familyBudget": {
+        "hardLockTicks": 480,
+        "maxChargesPerBattle": 3,
+        "targetRecoveryTicks": 180,
+        "binding": "C1.familyLimits; shared across the whole team. These cap optional red-circle responses only; independent legal base mechanics still resolve."
+      },
+      "nativeEventKind": "attack",
+      "sourceCueId": "WB_BONE_KILL_TELL",
+      "nativeAnchor": "One optional opportunity per soul cycle; when souls=4 and a live gold bone on a reachable lane is first visible, bind it. No peeking at random bone drops. Soul pickup and volley alone never make new roots. Ordinary pickups continue if no gold present."
+    },
+    {
+      "windowId": "WB_PILLAR_RAID",
+      "mechanic": "fire_pillars_nirvana",
+      "mode": "daily_raid",
+      "eligibleSource": "proposed native warning director after 120t; no cast spawned by observation",
+      "telegraphTicks": 72,
+      "openTick": 72,
+      "windowTicks": 120,
+      "closeTick": 192,
+      "family": "interrupt",
+      "rootBinding": "锁涅槃施术 castUID、三根柱各自的出生 UID 与同一相位；最后一柱的原生命中消费一个原根。本体受伤、点护柱灵或后发衍生扫击不伪造根。",
+      "cue": "柱上按活实体标一/二/三，封存该轮计时弧；熄一柱只灭一记，三柱全灭才显示截断。",
+      "eligibility": "同轮涅槃正在读条且有活柱，余时足以完整显示预告和窗口；若新的相位插入通告/没有新柱，不捏造作答机会。",
+      "baselineMechanic": "普通施术周期2640刻，真身跨65%/30%血量亦可追加待施；一次读条1080刻，3柱各一处并带6护灵。全灭本轮柱则王眩晕840刻；失败得0.6×管基HP护盾、火雨。",
+      "geometry": {
+        "kind": "actual-pillar",
+        "pillarRadiusWorld": 0.68,
+        "pillarPositionsWorld": [
+          [
+            -3,
+            0
+          ],
+          [
+            3.4,
+            3.7
+          ],
+          [
+            3.4,
+            -3.7
+          ]
+        ],
+        "legacySweepRangeWorld": "2.65 × raid.range; every 48 ticks; not a native root"
+      },
+      "auto": {
+        "path": "优先最近真柱；走位到实际射程并持续攻击，转柱前检查火雨安全地带。不能拆完也可存活到终局。",
+        "referenceMilestoneTick": 202,
+        "latencyArtificiallyAdded": 0
+      },
+      "manual": {
+        "action": "提前绕到两根之间，留当前到期的一记打残柱；本轮最后柱须真实归零且 cast 真停才盖章。",
+        "predicate": "最后一根真柱在有效攻击后 hp>0→0、此代所有三柱皆死、castEnd清零且interrupts增1；剩一柱时只报告部分破坏。",
+        "pairedFixture": "本次三柱的前两根已由合法攻击击破，末柱只差同一记正伤；剩余读条至少覆盖较晚一方，F=0指同一次模拟步的handleKills，不假设从0秒能装作全拆。",
+        "exampleContactTick": 116,
+        "followthroughTicks": 0,
+        "referenceMilestoneTick": 116,
+        "referenceSavedTicks": 86,
+        "savedTicksMin": 11,
+        "savedTicksMax": 130,
+        "separateFromVictory": true
+      },
+      "observation": {
+        "type": "wb.pillars.interrupted",
+        "family": "interrupt",
+        "before": "interrupts n; same castEnd > 0, exactly one living pillar",
+        "after": "interrupts n+1; same castEnd == 0; all three pillars defeated",
+        "unit": "interruption count",
+        "sideEffect": "stunnedUntil = actual interrupt tick + 840; do not key output off banner",
+        "candidateNotM4Emission": true,
+        "expectedOrigin": "derived",
+        "requiredForAttribution": [
+          "attemptID",
+          "phaseID",
+          "castUID",
+          "rootEventID",
+          "sourceUID",
+          "targetUID",
+          "partUID",
+          "tick",
+          "before",
+          "after",
+          "unit"
+        ],
+        "onRejected": "finite, explicit reason; accepted=false for precontact rejection; a paid contact followed by a missed effect is not a second rejected debit"
+      },
+      "tradeoffOrFailure": "误斩火灵、打王、后来一批柱、最后一柱超出范围、剩一柱/换相/涅槃已结清不算完整打断；不抹掉已下的火雨。",
+      "maxResponsesPerCast": 1,
+      "newDamageMultiplier": 0,
+      "newResources": 0,
+      "familyBudget": {
+        "hardLockTicks": 720,
+        "maxChargesPerBattle": 2,
+        "targetRecoveryTicks": 192,
+        "binding": "C1.familyLimits; shared across the whole team. These cap optional red-circle responses only; independent legal base mechanics still resolve."
+      },
+      "nativeEventKind": "attack",
+      "sourceCueId": "WB_PILLAR_RAID_TELL",
+      "nativeAnchor": "Once per real current nirvana cast, as soon as a living cast-bound pillar is present after the last other pillar is destroyed, bind the last. Own a full tell plus window only if castEnd remains later than close; otherwise give no mandatory cue. If all three die at once naturally, credit native interrupt only."
+    },
+    {
+      "windowId": "WB_PILLAR_KILL",
+      "mechanic": "fire_pillars_nirvana",
+      "mode": "true_kill",
+      "eligibleSource": "proposed native warning director after 120t; no cast spawned by observation",
+      "telegraphTicks": 84,
+      "openTick": 84,
+      "windowTicks": 96,
+      "closeTick": 180,
+      "family": "interrupt",
+      "rootBinding": "锁涅槃施术 castUID、三根柱各自的出生 UID 与同一相位；最后一柱的原生命中消费一个原根。本体受伤、点护柱灵或后发衍生扫击不伪造根。",
+      "cue": "柱上按活实体标一/二/三，封存该轮计时弧；熄一柱只灭一记，三柱全灭才显示截断。",
+      "eligibility": "同轮涅槃正在读条且有活柱，余时足以完整显示预告和窗口；若新的相位插入通告/没有新柱，不捏造作答机会。",
+      "baselineMechanic": "普通施术周期2640刻，真身跨65%/30%血量亦可追加待施；一次读条1080刻，3柱各一处并带6护灵。全灭本轮柱则王眩晕840刻；失败得0.6×管基HP护盾、火雨。",
+      "geometry": {
+        "kind": "actual-pillar",
+        "pillarRadiusWorld": 0.68,
+        "pillarPositionsWorld": [
+          [
+            -3,
+            0
+          ],
+          [
+            3.4,
+            3.7
+          ],
+          [
+            3.4,
+            -3.7
+          ]
+        ],
+        "legacySweepRangeWorld": "2.65 × raid.range; every 48 ticks; not a native root"
+      },
+      "auto": {
+        "path": "继续原生拆柱队列，用最近且仍活的柱缩短移动；有条件可全拆并在坠地段正常压真身，同档托管可以更快。",
+        "referenceMilestoneTick": 188,
+        "latencyArtificiallyAdded": 0
+      },
+      "manual": {
+        "action": "真身换相后先识别本次三根的新代；手控移向最后的真柱，在可用节拍内打实，不在平A休止期凭按键生伤。",
+        "predicate": "最后一根真柱在有效攻击后 hp>0→0、此代所有三柱皆死、castEnd清零且interrupts增1；剩一柱时只报告部分破坏。",
+        "pairedFixture": "本次三柱的前两根已由合法攻击击破，末柱只差同一记正伤；剩余读条至少覆盖较晚一方，F=0指同一次模拟步的handleKills，不假设从0秒能装作全拆。",
+        "exampleContactTick": 112,
+        "followthroughTicks": 0,
+        "referenceMilestoneTick": 112,
+        "referenceSavedTicks": 76,
+        "savedTicksMin": 9,
+        "savedTicksMax": 104,
+        "separateFromVictory": true
+      },
+      "observation": {
+        "type": "wb.pillars.interrupted",
+        "family": "interrupt",
+        "before": "interrupts n; same castEnd > 0, exactly one living pillar",
+        "after": "interrupts n+1; same castEnd == 0; all three pillars defeated",
+        "unit": "interruption count",
+        "sideEffect": "stunnedUntil = actual interrupt tick + 840; do not key output off banner",
+        "candidateNotM4Emission": true,
+        "expectedOrigin": "derived",
+        "requiredForAttribution": [
+          "attemptID",
+          "phaseID",
+          "castUID",
+          "rootEventID",
+          "sourceUID",
+          "targetUID",
+          "partUID",
+          "tick",
+          "before",
+          "after",
+          "unit"
+        ],
+        "onRejected": "finite, explicit reason; accepted=false for precontact rejection; a paid contact followed by a missed effect is not a second rejected debit"
+      },
+      "tradeoffOrFailure": "误斩火灵、打王、后来一批柱、最后一柱超出范围、剩一柱/换相/涅槃已结清不算完整打断；不抹掉已下的火雨。",
+      "maxResponsesPerCast": 1,
+      "newDamageMultiplier": 0,
+      "newResources": 0,
+      "familyBudget": {
+        "hardLockTicks": 720,
+        "maxChargesPerBattle": 2,
+        "targetRecoveryTicks": 192,
+        "binding": "C1.familyLimits; shared across the whole team. These cap optional red-circle responses only; independent legal base mechanics still resolve."
+      },
+      "nativeEventKind": "attack",
+      "sourceCueId": "WB_PILLAR_KILL_TELL",
+      "nativeAnchor": "Once per real current nirvana cast, as soon as a living cast-bound pillar is present after the last other pillar is destroyed, bind the last. Own a full tell plus window only if castEnd remains later than close; otherwise give no mandatory cue. If all three die at once naturally, credit native interrupt only."
+    },
+    {
+      "windowId": "WB_CORE_RAID",
+      "mechanic": "bullet_star_core",
+      "mode": "daily_raid",
+      "eligibleSource": "proposed native warning director after 120t; no cast spawned by observation",
+      "telegraphTicks": 60,
+      "openTick": 60,
+      "windowTicks": 108,
+      "closeTick": 168,
+      "family": "intercept",
+      "rootBinding": "锁原生弹列中的具体实弹、其发射体和代数。以同弹真实擦过冲刺判定的一张 native projectile 根计，不从清屏/核爆反向归因。",
+      "cue": "只描一枚正进入轨迹的实弹，以可辨头尾和中核刻度标示；清屏后原针退场，不能把地火当弹。",
+      "eligibility": "活射手的有效原生真弹在场，星核存在，玩家/弹道可达，剩余充能符合本夹具；无合法冲刺或安全侧步时按普通走隙。",
+      "baselineMechanic": "幼鲲死+5；一次真实极闪擦弹+14；合法护卫实拦+3。满100后清当刻实弹、charged归零，原生反噬/600刻露核。开屏弹数不能代替真实接触。",
+      "geometry": {
+        "kind": "native-projectile-sweep",
+        "grazeDistanceWorld": 0.72,
+        "baselineBodyDamageThresholdWorld": 0.43,
+        "calfCharge": 5,
+        "realGrazeCharge": 14,
+        "guardianBlockCharge": 3
+      },
+      "auto": {
+        "path": "先穿无弹的缺口；安全时杀幼鲲积核。空屏不为追求评价瞎交闪，可安全生存不打核。",
+        "referenceMilestoneTick": 159,
+        "latencyArtificiallyAdded": 0
+      },
+      "manual": {
+        "action": "从弹尖侧方做一次有位移的擦弹，实弹与主角距离≤.72wu且dashUntil与perfectSpent合法；用真实满核清屏。",
+        "predicate": "同一实弹仅一次有效真实擦过且清除，charge正升跨100，随后同代starCoreBlasts+1、charge=0；有正反噬伤另测，绝不把世界核爆写作主塔返弹碰核。",
+        "pairedFixture": "核已累积86–99，原生弹线可由同一角色合法擦过；双方同风险/同资源，可在同一拍到阈值，且无其他充能先达100；F=0为本刻真实resolveMechanics。",
+        "exampleContactTick": 94,
+        "followthroughTicks": 0,
+        "referenceMilestoneTick": 94,
+        "referenceSavedTicks": 65,
+        "savedTicksMin": -8,
+        "savedTicksMax": 99,
+        "separateFromVictory": true
+      },
+      "observation": {
+        "type": "wb.core.discharged",
+        "family": "intercept",
+        "before": "starCoreBlasts n; charge in [86,99]",
+        "after": "starCoreBlasts n+1; charge reset to 0; same live shot consumed once",
+        "unit": "blast count",
+        "sideEffect": "exposedUntil = actual blast tick + 600; retain existing cleared-shot budget only",
+        "candidateNotM4Emission": true,
+        "expectedOrigin": "derived",
+        "requiredForAttribution": [
+          "attemptID",
+          "phaseID",
+          "castUID",
+          "rootEventID",
+          "sourceUID",
+          "targetUID",
+          "partUID",
+          "tick",
+          "before",
+          "after",
+          "unit"
+        ],
+        "onRejected": "finite, explicit reason; accepted=false for precontact rejection; a paid contact followed by a missed effect is not a second rejected debit"
+      },
+      "tradeoffOrFailure": "空屏、激光、清屏之后的残影、同一次冲刺重复擦第二弹、擦后未满、另只幼鲲抢先充满均不记本弹造成核爆。",
+      "maxResponsesPerCast": 1,
+      "newDamageMultiplier": 0,
+      "newResources": 0,
+      "familyBudget": {
+        "hardLockTicks": 240,
+        "maxChargesPerBattle": 3,
+        "targetRecoveryTicks": 120,
+        "binding": "C1.familyLimits; shared across the whole team. These cap optional red-circle responses only; independent legal base mechanics still resolve."
+      },
+      "nativeEventKind": "projectile",
+      "sourceCueId": "WB_CORE_RAID_TELL",
+      "nativeAnchor": "Once per real volley while core charge is 86–99, predict one feasible near-path from actual spawn velocity and visible bodies; tie by closest projected contact then stable projectile UID. If no shot has a reachable contact after a full tell or another charge source fires first, no forced prompt. Never pre-read player input or generate a shot to fill a quota."
+    },
+    {
+      "windowId": "WB_CORE_KILL",
+      "mechanic": "bullet_star_core",
+      "mode": "true_kill",
+      "eligibleSource": "proposed native warning director after 120t; no cast spawned by observation",
+      "telegraphTicks": 72,
+      "openTick": 72,
+      "windowTicks": 84,
+      "closeTick": 156,
+      "family": "intercept",
+      "rootBinding": "锁原生弹列中的具体实弹、其发射体和代数。以同弹真实擦过冲刺判定的一张 native projectile 根计，不从清屏/核爆反向归因。",
+      "cue": "只描一枚正进入轨迹的实弹，以可辨头尾和中核刻度标示；清屏后原针退场，不能把地火当弹。",
+      "eligibility": "活射手的有效原生真弹在场，星核存在，玩家/弹道可达，剩余充能符合本夹具；无合法冲刺或安全侧步时按普通走隙。",
+      "baselineMechanic": "幼鲲死+5；一次真实极闪擦弹+14；合法护卫实拦+3。满100后清当刻实弹、charged归零，原生反噬/600刻露核。开屏弹数不能代替真实接触。",
+      "geometry": {
+        "kind": "native-projectile-sweep",
+        "grazeDistanceWorld": 0.72,
+        "baselineBodyDamageThresholdWorld": 0.43,
+        "calfCharge": 5,
+        "realGrazeCharge": 14,
+        "guardianBlockCharge": 3
+      },
+      "auto": {
+        "path": "保持安全侧线清幼鲲，真正可用再贴活弹；核实归零后在既有600刻破防段出手，不要求护道人。",
+        "referenceMilestoneTick": 166,
+        "latencyArtificiallyAdded": 0
+      },
+      "manual": {
+        "action": "在同一真身阶段的可信弹列留一枚擦核，清屏后把下一原生拍瞄活体；晚于窗口仍可正常闪，不追加亚军奖励。",
+        "predicate": "同一实弹仅一次有效真实擦过且清除，charge正升跨100，随后同代starCoreBlasts+1、charge=0；有正反噬伤另测，绝不把世界核爆写作主塔返弹碰核。",
+        "pairedFixture": "核已累积86–99，原生弹线可由同一角色合法擦过；双方同风险/同资源，可在同一拍到阈值，且无其他充能先达100；F=0为本刻真实resolveMechanics。",
+        "exampleContactTick": 98,
+        "followthroughTicks": 0,
+        "referenceMilestoneTick": 98,
+        "referenceSavedTicks": 68,
+        "savedTicksMin": 11,
+        "savedTicksMax": 94,
+        "separateFromVictory": true
+      },
+      "observation": {
+        "type": "wb.core.discharged",
+        "family": "intercept",
+        "before": "starCoreBlasts n; charge in [86,99]",
+        "after": "starCoreBlasts n+1; charge reset to 0; same live shot consumed once",
+        "unit": "blast count",
+        "sideEffect": "exposedUntil = actual blast tick + 600; retain existing cleared-shot budget only",
+        "candidateNotM4Emission": true,
+        "expectedOrigin": "derived",
+        "requiredForAttribution": [
+          "attemptID",
+          "phaseID",
+          "castUID",
+          "rootEventID",
+          "sourceUID",
+          "targetUID",
+          "partUID",
+          "tick",
+          "before",
+          "after",
+          "unit"
+        ],
+        "onRejected": "finite, explicit reason; accepted=false for precontact rejection; a paid contact followed by a missed effect is not a second rejected debit"
+      },
+      "tradeoffOrFailure": "空屏、激光、清屏之后的残影、同一次冲刺重复擦第二弹、擦后未满、另只幼鲲抢先充满均不记本弹造成核爆。",
+      "maxResponsesPerCast": 1,
+      "newDamageMultiplier": 0,
+      "newResources": 0,
+      "familyBudget": {
+        "hardLockTicks": 240,
+        "maxChargesPerBattle": 3,
+        "targetRecoveryTicks": 120,
+        "binding": "C1.familyLimits; shared across the whole team. These cap optional red-circle responses only; independent legal base mechanics still resolve."
+      },
+      "nativeEventKind": "projectile",
+      "sourceCueId": "WB_CORE_KILL_TELL",
+      "nativeAnchor": "Once per real volley while core charge is 86–99, predict one feasible near-path from actual spawn velocity and visible bodies; tie by closest projected contact then stable projectile UID. If no shot has a reachable contact after a full tell or another charge source fires first, no forced prompt. Never pre-read player input or generate a shot to fill a quota."
+    }
+  ],
+  "chaosPairs": [
+    {
+      "seedResidue": 0,
+      "mechanics": [
+        "horde_shield_shatter",
+        "bone_tide_snowball"
+      ],
+      "windowIdsByMode": {
+        "daily_raid": [
+          "WB_FURNACE_RAID",
+          "WB_BONE_RAID"
+        ],
+        "true_kill": [
+          "WB_FURNACE_KILL",
+          "WB_BONE_KILL"
+        ]
+      }
+    },
+    {
+      "seedResidue": 1,
+      "mechanics": [
+        "fire_pillars_nirvana",
+        "bullet_star_core"
+      ],
+      "windowIdsByMode": {
+        "daily_raid": [
+          "WB_PILLAR_RAID",
+          "WB_CORE_RAID"
+        ],
+        "true_kill": [
+          "WB_PILLAR_KILL",
+          "WB_CORE_KILL"
+        ]
+      }
+    },
+    {
+      "seedResidue": 2,
+      "mechanics": [
+        "horde_shield_shatter",
+        "fire_pillars_nirvana"
+      ],
+      "windowIdsByMode": {
+        "daily_raid": [
+          "WB_FURNACE_RAID",
+          "WB_PILLAR_RAID"
+        ],
+        "true_kill": [
+          "WB_FURNACE_KILL",
+          "WB_PILLAR_KILL"
+        ]
+      }
+    },
+    {
+      "seedResidue": 3,
+      "mechanics": [
+        "bone_tide_snowball",
+        "bullet_star_core"
+      ],
+      "windowIdsByMode": {
+        "daily_raid": [
+          "WB_BONE_RAID",
+          "WB_CORE_RAID"
+        ],
+        "true_kill": [
+          "WB_BONE_KILL",
+          "WB_CORE_KILL"
+        ]
+      }
+    },
+    {
+      "seedResidue": 4,
+      "mechanics": [
+        "horde_shield_shatter",
+        "bullet_star_core"
+      ],
+      "windowIdsByMode": {
+        "daily_raid": [
+          "WB_FURNACE_RAID",
+          "WB_CORE_RAID"
+        ],
+        "true_kill": [
+          "WB_FURNACE_KILL",
+          "WB_CORE_KILL"
+        ]
+      }
+    },
+    {
+      "seedResidue": 5,
+      "mechanics": [
+        "bone_tide_snowball",
+        "fire_pillars_nirvana"
+      ],
+      "windowIdsByMode": {
+        "daily_raid": [
+          "WB_BONE_RAID",
+          "WB_PILLAR_RAID"
+        ],
+        "true_kill": [
+          "WB_BONE_KILL",
+          "WB_PILLAR_KILL"
+        ]
+      }
+    }
+  ],
+  "kings": [
+    {
+      "floor": 50,
+      "domain": 1,
+      "role": "domainBoss",
+      "bossId": "python_king",
+      "name": "玄鳞妖蟒",
+      "face": "玄鳞三吐",
+      "encounterMode": "tower",
+      "questionId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "telegraphTicks": 60,
+      "openTick": 60,
+      "windowTicks": 72,
+      "closeTick": 132,
+      "firstAbsoluteWindow": [
+        180,
+        252
+      ],
+      "cycle": {
+        "firstTellTick": 120,
+        "repeatEveryTicks": 840,
+        "telegraphTicks": 60,
+        "windowTicks": 72,
+        "closeOffsetTicks": 132,
+        "deadlineTicks": 7200,
+        "maxCycles": 9
+      },
+      "scene": "蟒三吐由内向外，第一道缺口在右；低配可步出毒线，第二吐改在左。",
+      "targetBinding": {
+        "anchorWorld": [
+          [
+            -2.8,
+            0
+          ],
+          [
+            2.8,
+            0
+          ],
+          [
+            0,
+            1.5
+          ]
+        ],
+        "mirrorX": false,
+        "params": {
+          "minimumFreeGapWidthWorld": 1.2,
+          "maxNativeProjectileParentsPerVolley": 5,
+          "coverDurability": 1,
+          "returnCore": {
+            "kind": "live_emitter_part",
+            "entityBind": "以原生射手/在场域王作为已计入本关预算的活核；cast封存時将 emitterUID 与其可打的 originPartUID 和 phaseID 绑定，不额外生新血条。",
+            "validFromOffsetTicks": 60,
+            "launchWindowEndExclusiveTicks": 132,
+            "flightMaxTicks": 96,
+            "coreRadiusWorld": 0.45,
+            "accept": "由实际截到的那一枚可截原生弹消费一次根，保留parentID。派生返线与仍活、同相、未换代核的当刻身体真正相交，造成正作用才发exam.return.contact；最长飞行96刻，过期、错线、空屏或源死亡只保留原真实截弹。",
+            "score": "真实走隙/擦弹/截弹可过及格或按本关where达两轮汇总精通，但它们不能自行触发exam.return.contact。"
+          }
+        }
+      },
+      "auto": {
+        "path": "取持续可见安全扇口，或挡掉一枚真实弹，再以正常出手贴回暴露核。",
+        "pass": {
+          "metric": "liveVolleysAnswered",
+          "op": ">=",
+          "value": 1,
+          "unit": "count",
+          "where": "真弹列激活后穿出缺口、截住一枚真弹，或一次有记录的擦弹（射线之外原地站不计）。",
+          "sourceRule": "active native projectile, crossing, graze or interception",
+          "anyOf": [
+            {
+              "metric": "liveVolleysAnswered",
+              "op": ">=",
+              "value": 1,
+              "where": "真弹列激活后穿出缺口、截住一枚真弹，或一次有记录的擦弹（射线之外原地站不计）。"
+            }
+          ]
+        },
+        "referenceMilestoneTick": 174
+      },
+      "manual": {
+        "action": "预站返线，以一次具备资格的原生格挡/场上挡位接一枚可返弹，派生弹沿实际来线返核。",
+        "predicate": "[开,闭) 内与活弹扫掠相交、核销其原生根；只有返弹随后实际触核并有正作用才出精通事件，截到但核落空仅记拦截。",
+        "fixture": "一枚可反实弹进入截点，核在两参照命中期都活着；截点至核飞行18t。安全扇够普通横移，绕过后能普通实击同一个核。",
+        "targetTicks": 114,
+        "followthroughTicks": 18,
+        "exampleContactTick": 96,
+        "savedTicks": 60,
+        "savedTicksMin": 25,
+        "savedTicksMax": 96
+      },
+      "observationType": "exam.return.contact",
+      "mastery": {
+        "metric": "twoSafeVolleys",
+        "op": ">=",
+        "value": 1,
+        "where": "两轮不同 castUID 或扇序均安全，且有至少一枚可追踪的正向拦截/擦弹/反线；空屏点技能记拒绝。",
+        "manualWitnessType": "exam.return.contact",
+        "witnessRule": "manualWitnessType 是可选的单窗事实，只有满足 C3 同型 predicate 才发；不以关终mastery倒推或补发。该层mastery聚合按本行where与真实来源判断，不强制手动。"
+      },
+      "rejection": "未见真命中/错施术代或活体/超时不记单窗后件；正作用后重复、空点、仅UI预警不得发票。",
+      "routeIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "diagnosisKey": "v15.F50.Q8.explain",
+      "noNewRewards": true,
+      "newFirstKillIds": [],
+      "family": "intercept",
+      "sharedFamilyBudget": {
+        "hardLockTicks": 240,
+        "maxChargesPerBattle": 3,
+        "targetRecoveryTicks": 120
+      },
+      "effectIsNotWin": true
+    },
+    {
+      "floor": 100,
+      "domain": 2,
+      "role": "domainBoss",
+      "bossId": "tiger_king",
+      "name": "赤煞虎王",
+      "face": "虎印双落",
+      "encounterMode": "tower",
+      "questionId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "telegraphTicks": 72,
+      "openTick": 72,
+      "windowTicks": 96,
+      "closeTick": 168,
+      "firstAbsoluteWindow": [
+        216,
+        312
+      ],
+      "cycle": {
+        "firstTellTick": 144,
+        "repeatEveryTicks": 900,
+        "telegraphTicks": 72,
+        "windowTicks": 96,
+        "closeOffsetTicks": 168,
+        "deadlineTicks": 7200,
+        "maxCycles": 8
+      },
+      "scene": "虎王两枚独立虎印，重新锁第二个目标；不同于影刺，虎印为锁点圆，首印半径0.82wu、次印1.0wu。至少一印可绕柱或用合法白锋化解。",
+      "targetBinding": {
+        "anchorWorld": [
+          [
+            -3.2,
+            0
+          ],
+          [
+            2.2,
+            1.6
+          ],
+          [
+            -2,
+            -1.2
+          ]
+        ],
+        "mirrorX": true,
+        "params": {
+          "secondaryRootOffsetTicks": 360,
+          "resolveAtOffsetsTicks": [
+            168,
+            528
+          ],
+          "rollsPerRoot": 1,
+          "minimumNaturalPillars": 1,
+          "impactGeometry": "locked_leap_disc_with_prior_body_block",
+          "allowWorldBlock": true,
+          "allowWhiteGuard": true,
+          "allowWalkExit": true,
+          "selectLiveBody": true,
+          "explainSubset": "Q4 的时窗、有限压力与代承共享；鬼影昔日漏判只属于 blink_assassin，王不复制其瞬移。",
+          "minimumSafeLateralOffsetWorld": 1.5,
+          "leapDiscRadiiWorld": [
+            0.82,
+            1
+          ],
+          "coverResolution": "跃击按锁定平面投影走一次有向扫掠。若地形先相交，扑击止于柱前、取消落点圆；否则使用封存圆心/半径只判一次，禁双扣。",
+          "heroExitPolicy": "相应净距针对本次被点演员的身体中心；若点后排，玩家自身避让不算其脱线。应让真实后排在成段轨迹外，或让柱/合法代承者先成交。"
+        }
+      },
+      "auto": {
+        "path": "从前摇起走最短安全侧路，或预留真实格挡/代承，保住第二次独立压力点。",
+        "pass": {
+          "metric": "resolvedSurvivedAssaults",
+          "op": ">=",
+          "value": 1,
+          "unit": "count",
+          "where": "两次不同锁向中，真实躲避/化解/由合格者代承至少一次且主角仍存活；无第二根只记样本不全。",
+          "sourceRule": "commit two separate castUIDs, outside trajectory approved",
+          "anyOf": [
+            {
+              "metric": "resolvedSurvivedAssaults",
+              "op": ">=",
+              "value": 1,
+              "where": "两次不同锁向中，真实躲避/化解/由合格者代承至少一次且主角仍存活；无第二根只记样本不全。"
+            }
+          ]
+        },
+        "referenceMilestoneTick": 196
+      },
+      "manual": {
+        "action": "已预留动作且施法者明示可断时，截真身逼他收势；若不愿贴身，照常横撤即可及格。",
+        "predicate": "实击带此 castUID 的活施法者并实际取消尚未结算冲袭；非实体残影不受击。若只是横撤，以未相交记录避让，不标反断。",
+        "fixture": "活施法者在己方一次原生动作可及处，目标在锁线内且有安全侧路；退至安全位再折回的参照首击196t，反断后还需24t才能再出手。",
+        "targetTicks": 136,
+        "followthroughTicks": 24,
+        "exampleContactTick": 112,
+        "savedTicks": 60,
+        "savedTicksMin": 5,
+        "savedTicksMax": 100
+      },
+      "observationType": "exam.ambush.reversed",
+      "mastery": {
+        "metric": "twoRootSurvived",
+        "op": ">=",
+        "value": 1,
+        "where": "两根均落地或合法取消；第二次命中的盾/红血前后值及原目标存活可追溯，首锁后再换防或留出第二次位移。",
+        "manualWitnessType": "exam.ambush.reversed",
+        "witnessRule": "manualWitnessType 是可选的单窗事实，只有满足 C3 同型 predicate 才发；不以关终mastery倒推或补发。该层mastery聚合按本行where与真实来源判断，不强制手动。"
+      },
+      "rejection": "未见真命中/错施术代或活体/超时不记单窗后件；正作用后重复、空点、仅UI预警不得发票。",
+      "routeIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "diagnosisKey": "v15.F100.Q4.explain",
+      "noNewRewards": true,
+      "newFirstKillIds": [],
+      "family": "interrupt",
+      "sharedFamilyBudget": {
+        "hardLockTicks": 720,
+        "maxChargesPerBattle": 2,
+        "targetRecoveryTicks": 192
+      },
+      "effectIsNotWin": true
+    },
+    {
+      "floor": 150,
+      "domain": 3,
+      "role": "domainBoss",
+      "bossId": "lantern_ape",
+      "name": "伏灯山魈",
+      "face": "两魂争灯",
+      "encounterMode": "tower",
+      "questionId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "telegraphTicks": 64,
+      "openTick": 64,
+      "windowTicks": 84,
+      "closeTick": 148,
+      "firstAbsoluteWindow": [
+        232,
+        316
+      ],
+      "cycle": {
+        "firstTellTick": 168,
+        "repeatEveryTicks": 960,
+        "telegraphTicks": 64,
+        "windowTicks": 84,
+        "closeOffsetTicks": 148,
+        "deadlineTicks": 7200,
+        "maxCycles": 8
+      },
+      "scene": "山魈点亮左右幽灯之源；灯本体与两团标魂共用一轮时钟，不重发掉落。",
+      "targetBinding": {
+        "anchorWorld": [
+          [
+            -1.8,
+            0
+          ],
+          [
+            1.4,
+            1.2
+          ],
+          [
+            1.4,
+            -1.2
+          ]
+        ],
+        "mirrorX": false,
+        "params": {
+          "markedTargets": 2,
+          "deadlineToFeedOffsetTicks": 300,
+          "maxFeedsPerCast": 1
+        }
+      },
+      "auto": {
+        "path": "能碰源头则斩灯，离得远就压本批标记小体，普通清场也有效。",
+        "pass": {
+          "metric": "deniedSupplyRounds",
+          "op": ">=",
+          "value": 1,
+          "unit": "count",
+          "where": "断掉一轮续命/生产，或同轮两名标记对象均有真实击破终局；自然到期/转场清屏无效。",
+          "sourceRule": "two tagged targets OR true source cancelled before feed",
+          "anyOf": [
+            {
+              "metric": "deniedSupplyRounds",
+              "op": ">=",
+              "value": 1,
+              "where": "断掉一轮续命/生产，或同轮两名标记对象均有真实击破终局；自然到期/转场清屏无效。"
+            }
+          ]
+        },
+        "referenceMilestoneTick": 142
+      },
+      "manual": {
+        "action": "沿灯芯缺口优先处理明示可断的施法；没有真取消时保留普通攻击，不伪造清灯。",
+        "predicate": "已存在的灯死亡，或读条实际取消；且该灯本次绑定治疗/召唤未兑现。若先施放后杀，不回滚既成疗效。",
+        "fixture": "同一灯已开始可取消读条，尚未给治疗/召唤，本应有一次真出手；抢灯会放出杂兵，晚斩不追溯已成效果。",
+        "targetTicks": 106,
+        "followthroughTicks": 0,
+        "exampleContactTick": 106,
+        "savedTicks": 36,
+        "savedTicksMin": -5,
+        "savedTicksMax": 78
+      },
+      "observationType": "exam.lantern.cut",
+      "mastery": {
+        "metric": "twoStoppedFeeds",
+        "op": ">=",
+        "value": 1,
+        "where": "至少两轮、两种不同 castUID 的供给都被真正阻止；单轮抢杀只算击杀，不虚拟第二轮。",
+        "manualWitnessType": "exam.lantern.cut",
+        "witnessRule": "manualWitnessType 是可选的单窗事实，只有满足 C3 同型 predicate 才发；不以关终mastery倒推或补发。该层mastery聚合按本行where与真实来源判断，不强制手动。"
+      },
+      "rejection": "未见真命中/错施术代或活体/超时不记单窗后件；正作用后重复、空点、仅UI预警不得发票。",
+      "routeIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "diagnosisKey": "v15.F150.Q7.explain",
+      "noNewRewards": true,
+      "newFirstKillIds": [],
+      "family": "interrupt",
+      "sharedFamilyBudget": {
+        "hardLockTicks": 720,
+        "maxChargesPerBattle": 2,
+        "targetRecoveryTicks": 192
+      },
+      "effectIsNotWin": true
+    },
+    {
+      "floor": 195,
+      "domain": 4,
+      "role": "guest",
+      "bossId": "calamity_lotus",
+      "name": "太古劫主",
+      "face": "六子避雨",
+      "encounterMode": "tower",
+      "questionId": "Q1",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "telegraphTicks": 72,
+      "openTick": 72,
+      "windowTicks": 120,
+      "closeTick": 192,
+      "firstAbsoluteWindow": [
+        216,
+        336
+      ],
+      "cycle": {
+        "firstTellTick": 144,
+        "repeatEveryTicks": 840,
+        "telegraphTicks": 72,
+        "windowTicks": 120,
+        "closeOffsetTicks": 192,
+        "deadlineTicks": 5400,
+        "maxCycles": 7
+      },
+      "scene": "客座只换本墙考官，六枚莲种使用本批普通怪的生命预算；莲种中不包括劫主。",
+      "targetBinding": {
+        "anchorWorld": [
+          [
+            -4,
+            2
+          ],
+          [
+            -4,
+            -2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            -2
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            -4
+          ]
+        ],
+        "mirrorX": true,
+        "params": {
+          "batchSize": 6,
+          "finishDeadlineOffsetTicks": 360,
+          "cohortSpacingWorld": 1.4
+        }
+      },
+      "auto": {
+        "path": "沿安全边沿迎第一批，优先用已有的范围出手打入群，再正常收尾。",
+        "pass": {
+          "metric": "cohortUniqueDefeats",
+          "op": ">=",
+          "value": 3,
+          "unit": "count",
+          "where": "首批开始后360刻内击破至少3个不同带标活体；下一波正常出，漏题不锁王。",
+          "sourceRule": "nearest 3 valid live cohort UIDs",
+          "anyOf": [
+            {
+              "metric": "cohortUniqueDefeats",
+              "op": ">=",
+              "value": 3,
+              "where": "首批开始后360刻内击破至少3个不同带标活体；下一波正常出，漏题不锁王。"
+            }
+          ]
+        },
+        "referenceMilestoneTick": 174
+      },
+      "manual": {
+        "action": "预先站在夹口，把下一次已有范围动作转向即将相交的三体；本次不再追外围。",
+        "predicate": "同一原生动作范围内、同批、同相位≥3 个此前仍活的不同目标被真实命中且各有正伤；不复制伤害，不把段数当人数。",
+        "fixture": "六个小体分两股靠近，三体进入1.6步夹口；原生范围行动已就绪。安全线等更多敌人归堆，提前转身换更早三次命中，不凭空聚怪。",
+        "targetTicks": 116,
+        "followthroughTicks": 0,
+        "exampleContactTick": 116,
+        "savedTicks": 58,
+        "savedTicksMin": -17,
+        "savedTicksMax": 102
+      },
+      "observationType": "exam.cluster.contact",
+      "mastery": {
+        "metric": "cohortVolleyFinish",
+        "op": ">=",
+        "value": 1,
+        "where": "聚线一击命中至少3个不同活体；240刻内另一原生攻击至少完成一次带标终结。",
+        "manualWitnessType": "exam.cluster.contact",
+        "witnessRule": "manualWitnessType 是可选的单窗事实，只有满足 C3 同型 predicate 才发；不以关终mastery倒推或补发。该层mastery聚合按本行where与真实来源判断，不强制手动。"
+      },
+      "rejection": "未见真命中/错施术代或活体/超时不记单窗后件；正作用后重复、空点、仅UI预警不得发票。",
+      "routeIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "diagnosisKey": "v15.F195.Q1.explain",
+      "noNewRewards": true,
+      "newFirstKillIds": [],
+      "family": "gather",
+      "sharedFamilyBudget": {
+        "hardLockTicks": 480,
+        "maxChargesPerBattle": 3,
+        "targetRecoveryTicks": 240
+      },
+      "effectIsNotWin": true
+    },
+    {
+      "floor": 200,
+      "domain": 4,
+      "role": "domainBoss",
+      "bossId": "bone_furnace",
+      "name": "赤炉骨君",
+      "face": "双炉风口",
+      "encounterMode": "tower",
+      "questionId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "telegraphTicks": 72,
+      "openTick": 72,
+      "windowTicks": 96,
+      "closeTick": 168,
+      "firstAbsoluteWindow": [
+        192,
+        288
+      ],
+      "cycle": {
+        "firstTellTick": 120,
+        "repeatEveryTicks": 960,
+        "telegraphTicks": 72,
+        "windowTicks": 96,
+        "closeOffsetTicks": 168,
+        "deadlineTicks": 7200,
+        "maxCycles": 8
+      },
+      "scene": "双炉口各管一段焰圈；关一口只减一圈，炉心不是可断目标。",
+      "targetBinding": {
+        "anchorWorld": [
+          [
+            -2,
+            0
+          ],
+          [
+            2.1,
+            0
+          ],
+          [
+            0,
+            1.2
+          ]
+        ],
+        "mirrorX": true,
+        "params": {
+          "targetableParts": 2,
+          "nativeInterruptibleCustodians": 1,
+          "nearSwitchHoldTicks": 72,
+          "switchRadiusWorld": 0.8,
+          "castDeadlineOffsetTicks": 300,
+          "fullMasteryCutoffOffsetTicks": 240,
+          "auxiliaryWriteRule": "站印达标：部件关闭且绑定次要cast由active转cancelled；只走原生及格，不伪报manual击破"
+        }
+      },
+      "auto": {
+        "path": "先压最近存活部件，若护柱者可断则保留一次合法打断；一柱与全阵分别计。",
+        "pass": {
+          "metric": "componentOrCastStops",
+          "op": ">=",
+          "value": 1,
+          "unit": "count",
+          "where": "一枚有实体UID的部件被破/关闭，或可断副读条正式取消；只记部分阻断，绝不跳过剩余部件。",
+          "sourceRule": "target part UID, actual disable, not global boss interrupt",
+          "anyOf": [
+            {
+              "metric": "componentOrCastStops",
+              "op": ">=",
+              "value": 1,
+              "where": "一枚有实体UID的部件被破/关闭，或可断副读条正式取消；只记部分阻断，绝不跳过剩余部件。"
+            }
+          ]
+        },
+        "referenceMilestoneTick": 198
+      },
+      "manual": {
+        "action": "切到裸露柱芯打掉最后一段，或截中可断护柱施法；不把单柱等同全灭祭法。",
+        "predicate": "同一有效 partUID 的 HP 正到零，或明示可断 castUID 从活动到取消。参考配对只比同一根/柱；篡取别根部件不算。",
+        "fixture": "同一限时柱剩一次合法普攻可破，读条晚于198t，允许转火；本体免断时不可只点本体跳过祭法。",
+        "targetTicks": 108,
+        "followthroughTicks": 0,
+        "exampleContactTick": 108,
+        "savedTicks": 90,
+        "savedTicksMin": 31,
+        "savedTicksMax": 126
+      },
+      "observationType": "exam.part.denied",
+      "mastery": {
+        "metric": "allPartsClosedEarly",
+        "op": ">=",
+        "value": 1,
+        "where": "同一次 castUID 的两枚部件均实际关闭，最后一枚在明确截止前≥60刻关闭；看见特效不算断法。",
+        "manualWitnessType": "exam.part.denied",
+        "witnessRule": "manualWitnessType 是可选的单窗事实，只有满足 C3 同型 predicate 才发；不以关终mastery倒推或补发。该层mastery聚合按本行where与真实来源判断，不强制手动。"
+      },
+      "rejection": "未见真命中/错施术代或活体/超时不记单窗后件；正作用后重复、空点、仅UI预警不得发票。",
+      "routeIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "diagnosisKey": "v15.F200.Q6.explain",
+      "noNewRewards": true,
+      "newFirstKillIds": [],
+      "family": "interrupt",
+      "sharedFamilyBudget": {
+        "hardLockTicks": 720,
+        "maxChargesPerBattle": 2,
+        "targetRecoveryTicks": 192
+      },
+      "effectIsNotWin": true
+    },
+    {
+      "floor": 250,
+      "domain": 5,
+      "role": "domainBoss",
+      "bossId": "iron_general",
+      "name": "镇狱玄甲将",
+      "face": "冲柱开甲",
+      "encounterMode": "tower",
+      "questionId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "telegraphTicks": 84,
+      "openTick": 84,
+      "windowTicks": 108,
+      "closeTick": 192,
+      "firstAbsoluteWindow": [
+        228,
+        336
+      ],
+      "cycle": {
+        "firstTellTick": 144,
+        "repeatEveryTicks": 960,
+        "telegraphTicks": 84,
+        "windowTicks": 108,
+        "closeOffsetTicks": 192,
+        "deadlineTicks": 7200,
+        "maxCycles": 8
+      },
+      "scene": "玄甲将的第一冲能撞柱开甲；撞毁后的旧柱不能给重铸再开一次窗。",
+      "targetBinding": {
+        "anchorWorld": [
+          [
+            0,
+            0
+          ],
+          [
+            2.9,
+            0
+          ],
+          [
+            -2.9,
+            0
+          ]
+        ],
+        "mirrorX": false,
+        "params": {
+          "seamRadiusWorld": 0.48,
+          "chargeRangeWorld": 4.2,
+          "minNaturalPillars": 1,
+          "maxOpeningsPerCast": 1
+        }
+      },
+      "auto": {
+        "path": "保留原生削定动作，循正常节拍打空盾/定力，或诱重装碰到真实柱。",
+        "pass": {
+          "metric": "realOpenings",
+          "op": ">=",
+          "value": 1,
+          "unit": "count",
+          "where": "至少打开一个真实空门：对应盾/定完成消费，或同一锁向冲撞实碰柱；完全未开也保持常规可伤。",
+          "sourceRule": "real shield/poise depletion or obstacle contact",
+          "anyOf": [
+            {
+              "metric": "realOpenings",
+              "op": ">=",
+              "value": 1,
+              "where": "至少打开一个真实空门：对应盾/定完成消费，或同一锁向冲撞实碰柱；完全未开也保持常规可伤。"
+            }
+          ]
+        },
+        "referenceMilestoneTick": 204
+      },
+      "manual": {
+        "action": "提前贴侧缝，以本来可出的这一击破最后一格；放弃正面较安全的位置。",
+        "predicate": "目标会受破定、楔区及原生武器范围同时成立；真盾/定力 before>0, after=0 并 actualOpenUntil>tick。不忽略剩余盾量/免疫窗。",
+        "fixture": "剩一次已有攻击可清的盾/定力，敌面向稳定；安全线等常规削定，贴侧缝可更早有效出手，非按键清满盾。",
+        "targetTicks": 132,
+        "followthroughTicks": 0,
+        "exampleContactTick": 132,
+        "savedTicks": 72,
+        "savedTicksMin": 13,
+        "savedTicksMax": 120
+      },
+      "observationType": "exam.shell.open",
+      "mastery": {
+        "metric": "sameOpeningTwoNativeHits",
+        "op": ">=",
+        "value": 1,
+        "where": "同一 openUID 里两次独立本体实击；不能重复点亮同一空门，也不奖励永久破防。",
+        "manualWitnessType": "exam.shell.open",
+        "witnessRule": "manualWitnessType 是可选的单窗事实，只有满足 C3 同型 predicate 才发；不以关终mastery倒推或补发。该层mastery聚合按本行where与真实来源判断，不强制手动。"
+      },
+      "rejection": "未见真命中/错施术代或活体/超时不记单窗后件；正作用后重复、空点、仅UI预警不得发票。",
+      "routeIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "diagnosisKey": "v15.F250.Q3.explain",
+      "noNewRewards": true,
+      "newFirstKillIds": [],
+      "family": "breach",
+      "sharedFamilyBudget": {
+        "hardLockTicks": 360,
+        "maxChargesPerBattle": 3,
+        "targetRecoveryTicks": 192
+      },
+      "effectIsNotWin": true
+    },
+    {
+      "floor": 300,
+      "domain": 6,
+      "role": "domainBoss",
+      "bossId": "mirage_immortal",
+      "name": "镜海蜃仙",
+      "face": "镜海分照",
+      "encounterMode": "tower",
+      "questionId": "Q2",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "telegraphTicks": 80,
+      "openTick": 80,
+      "windowTicks": 96,
+      "closeTick": 176,
+      "firstAbsoluteWindow": [
+        248,
+        344
+      ],
+      "cycle": {
+        "firstTellTick": 168,
+        "repeatEveryTicks": 840,
+        "telegraphTicks": 80,
+        "windowTicks": 96,
+        "closeOffsetTicks": 176,
+        "deadlineTicks": 7200,
+        "maxCycles": 9
+      },
+      "scene": "镜面两端投影有独立源；点一面不算两源都被封。仅在真发射轮算挡弹。",
+      "targetBinding": {
+        "anchorWorld": [
+          [
+            -3.1,
+            1.8
+          ],
+          [
+            3.1,
+            -1.8
+          ],
+          [
+            -0.6,
+            0.4
+          ]
+        ],
+        "mirrorX": true,
+        "params": {
+          "minimumFiringPointSeparationWorld": 5,
+          "coverDurability": 2,
+          "minimumLiveProjectiles": 2
+        }
+      },
+      "auto": {
+        "path": "避开交火扇，经掩体侧路攻击能触达的远点；也可让两发真弹被实际截住。",
+        "pass": {
+          "metric": "remoteThreatsStopped",
+          "op": ">=",
+          "value": 1,
+          "unit": "count",
+          "where": "同轮止住其一（真击破或合法中断），或同发射轮让掩体/合法拦截消去2枚原生弹。",
+          "sourceRule": "visible interruptible source or actual obstacle intercept",
+          "anyOf": [
+            {
+              "metric": "remoteThreatsStopped",
+              "op": ">=",
+              "value": 1,
+              "where": "同一原生远点施术者在实际活动的读条/发射前被击破或正式中断"
+            },
+            {
+              "metric": "destroyedProjectileCount",
+              "op": ">=",
+              "value": 2,
+              "sameVolley": true,
+              "distinct": "projectileUID",
+              "where": "同源同轮两枚真实原生箭被已登记拦截者/活柱销毁，未触弹的躲避不算。"
+            }
+          ]
+        },
+        "referenceMilestoneTick": 156
+      },
+      "manual": {
+        "action": "在侧路提前对准标记的活施法者，以可用动作截其读条；本次不顾另一射角。",
+        "predicate": "实际可断 castUID 未兑现、来线未被前排截住；释放体相交而读条由活动转取消。仅锁定、受伤不取消不算。",
+        "fixture": "两名施法者分处掩体后，正面会先撞盾；玩家与AI看到同一条无遮挡侧路，有原生打断，读条尚未完成。",
+        "targetTicks": 108,
+        "followthroughTicks": 0,
+        "exampleContactTick": 108,
+        "savedTicks": 48,
+        "savedTicksMin": -19,
+        "savedTicksMax": 76
+      },
+      "observationType": "exam.backline.cut",
+      "mastery": {
+        "metric": "twoSourcesStopped",
+        "op": ">=",
+        "value": 1,
+        "where": "先阻第一源，再在360刻内对第二个不同源造成有效阻断/终结；无第二源则NA。",
+        "manualWitnessType": "exam.backline.cut",
+        "witnessRule": "manualWitnessType 是可选的单窗事实，只有满足 C3 同型 predicate 才发；不以关终mastery倒推或补发。该层mastery聚合按本行where与真实来源判断，不强制手动。"
+      },
+      "rejection": "未见真命中/错施术代或活体/超时不记单窗后件；正作用后重复、空点、仅UI预警不得发票。",
+      "routeIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "diagnosisKey": "v15.F300.Q2.explain",
+      "noNewRewards": true,
+      "newFirstKillIds": [],
+      "family": "interrupt",
+      "sharedFamilyBudget": {
+        "hardLockTicks": 720,
+        "maxChargesPerBattle": 2,
+        "targetRecoveryTicks": 192
+      },
+      "effectIsNotWin": true
+    },
+    {
+      "floor": 350,
+      "domain": 7,
+      "role": "domainBoss",
+      "bossId": "nether_dragon",
+      "name": "九幽骨龙",
+      "face": "骨火系命",
+      "encounterMode": "tower",
+      "questionId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "telegraphTicks": 64,
+      "openTick": 64,
+      "windowTicks": 84,
+      "closeTick": 148,
+      "firstAbsoluteWindow": [
+        184,
+        268
+      ],
+      "cycle": {
+        "firstTellTick": 120,
+        "repeatEveryTicks": 960,
+        "telegraphTicks": 64,
+        "windowTicks": 84,
+        "closeOffsetTicks": 148,
+        "deadlineTicks": 7200,
+        "maxCycles": 8
+      },
+      "scene": "骨龙标两具魂火；前排杀不带标的怪不阻断王的真实回复。",
+      "targetBinding": {
+        "anchorWorld": [
+          [
+            -1.8,
+            0
+          ],
+          [
+            1.4,
+            1.2
+          ],
+          [
+            1.4,
+            -1.2
+          ]
+        ],
+        "mirrorX": false,
+        "params": {
+          "markedTargets": 2,
+          "deadlineToFeedOffsetTicks": 300,
+          "maxFeedsPerCast": 1
+        }
+      },
+      "auto": {
+        "path": "能碰源头则斩灯，离得远就压本批标记小体，普通清场也有效。",
+        "pass": {
+          "metric": "deniedSupplyRounds",
+          "op": ">=",
+          "value": 1,
+          "unit": "count",
+          "where": "断掉一轮续命/生产，或同轮两名标记对象均有真实击破终局；自然到期/转场清屏无效。",
+          "sourceRule": "two tagged targets OR true source cancelled before feed",
+          "anyOf": [
+            {
+              "metric": "deniedSupplyRounds",
+              "op": ">=",
+              "value": 1,
+              "where": "断掉一轮续命/生产，或同轮两名标记对象均有真实击破终局；自然到期/转场清屏无效。"
+            }
+          ]
+        },
+        "referenceMilestoneTick": 142
+      },
+      "manual": {
+        "action": "沿灯芯缺口优先处理明示可断的施法；没有真取消时保留普通攻击，不伪造清灯。",
+        "predicate": "已存在的灯死亡，或读条实际取消；且该灯本次绑定治疗/召唤未兑现。若先施放后杀，不回滚既成疗效。",
+        "fixture": "同一灯已开始可取消读条，尚未给治疗/召唤，本应有一次真出手；抢灯会放出杂兵，晚斩不追溯已成效果。",
+        "targetTicks": 106,
+        "followthroughTicks": 0,
+        "exampleContactTick": 106,
+        "savedTicks": 36,
+        "savedTicksMin": -5,
+        "savedTicksMax": 78
+      },
+      "observationType": "exam.lantern.cut",
+      "mastery": {
+        "metric": "twoStoppedFeeds",
+        "op": ">=",
+        "value": 1,
+        "where": "至少两轮、两种不同 castUID 的供给都被真正阻止；单轮抢杀只算击杀，不虚拟第二轮。",
+        "manualWitnessType": "exam.lantern.cut",
+        "witnessRule": "manualWitnessType 是可选的单窗事实，只有满足 C3 同型 predicate 才发；不以关终mastery倒推或补发。该层mastery聚合按本行where与真实来源判断，不强制手动。"
+      },
+      "rejection": "未见真命中/错施术代或活体/超时不记单窗后件；正作用后重复、空点、仅UI预警不得发票。",
+      "routeIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "diagnosisKey": "v15.F350.Q7.explain",
+      "noNewRewards": true,
+      "newFirstKillIds": [],
+      "family": "interrupt",
+      "sharedFamilyBudget": {
+        "hardLockTicks": 720,
+        "maxChargesPerBattle": 2,
+        "targetRecoveryTicks": 192
+      },
+      "effectIsNotWin": true
+    },
+    {
+      "floor": 395,
+      "domain": 8,
+      "role": "guest",
+      "bossId": "abyss_lord",
+      "name": "镇渊魔主",
+      "face": "双镜封束",
+      "encounterMode": "tower",
+      "questionId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "telegraphTicks": 72,
+      "openTick": 72,
+      "windowTicks": 96,
+      "closeTick": 168,
+      "firstAbsoluteWindow": [
+        240,
+        336
+      ],
+      "cycle": {
+        "firstTellTick": 168,
+        "repeatEveryTicks": 1080,
+        "telegraphTicks": 72,
+        "windowTicks": 96,
+        "closeOffsetTicks": 168,
+        "deadlineTicks": 5400,
+        "maxCycles": 5
+      },
+      "scene": "双镜真实双部件；近镜断一束，远镜仍可发；不得从客座再领首杀。",
+      "targetBinding": {
+        "anchorWorld": [
+          [
+            -2,
+            0
+          ],
+          [
+            2.1,
+            0
+          ],
+          [
+            0,
+            1.2
+          ]
+        ],
+        "mirrorX": true,
+        "params": {
+          "targetableParts": 2,
+          "nativeInterruptibleCustodians": 1,
+          "nearSwitchHoldTicks": 72,
+          "switchRadiusWorld": 0.8,
+          "castDeadlineOffsetTicks": 300,
+          "fullMasteryCutoffOffsetTicks": 240,
+          "auxiliaryWriteRule": "站印达标：部件关闭且绑定次要cast由active转cancelled；只走原生及格，不伪报manual击破"
+        }
+      },
+      "auto": {
+        "path": "先压最近存活部件，若护柱者可断则保留一次合法打断；一柱与全阵分别计。",
+        "pass": {
+          "metric": "componentOrCastStops",
+          "op": ">=",
+          "value": 1,
+          "unit": "count",
+          "where": "一枚有实体UID的部件被破/关闭，或可断副读条正式取消；只记部分阻断，绝不跳过剩余部件。",
+          "sourceRule": "target part UID, actual disable, not global boss interrupt",
+          "anyOf": [
+            {
+              "metric": "componentOrCastStops",
+              "op": ">=",
+              "value": 1,
+              "where": "一枚有实体UID的部件被破/关闭，或可断副读条正式取消；只记部分阻断，绝不跳过剩余部件。"
+            }
+          ]
+        },
+        "referenceMilestoneTick": 198
+      },
+      "manual": {
+        "action": "切到裸露柱芯打掉最后一段，或截中可断护柱施法；不把单柱等同全灭祭法。",
+        "predicate": "同一有效 partUID 的 HP 正到零，或明示可断 castUID 从活动到取消。参考配对只比同一根/柱；篡取别根部件不算。",
+        "fixture": "同一限时柱剩一次合法普攻可破，读条晚于198t，允许转火；本体免断时不可只点本体跳过祭法。",
+        "targetTicks": 108,
+        "followthroughTicks": 0,
+        "exampleContactTick": 108,
+        "savedTicks": 90,
+        "savedTicksMin": 31,
+        "savedTicksMax": 126
+      },
+      "observationType": "exam.part.denied",
+      "mastery": {
+        "metric": "allPartsClosedEarly",
+        "op": ">=",
+        "value": 1,
+        "where": "同一次 castUID 的两枚部件均实际关闭，最后一枚在明确截止前≥60刻关闭；看见特效不算断法。",
+        "manualWitnessType": "exam.part.denied",
+        "witnessRule": "manualWitnessType 是可选的单窗事实，只有满足 C3 同型 predicate 才发；不以关终mastery倒推或补发。该层mastery聚合按本行where与真实来源判断，不强制手动。"
+      },
+      "rejection": "未见真命中/错施术代或活体/超时不记单窗后件；正作用后重复、空点、仅UI预警不得发票。",
+      "routeIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "diagnosisKey": "v15.F395.Q6.explain",
+      "noNewRewards": true,
+      "newFirstKillIds": [],
+      "family": "interrupt",
+      "sharedFamilyBudget": {
+        "hardLockTicks": 720,
+        "maxChargesPerBattle": 2,
+        "targetRecoveryTicks": 192
+      },
+      "effectIsNotWin": true
+    },
+    {
+      "floor": 400,
+      "domain": 8,
+      "role": "domainBoss",
+      "bossId": "glaze_crow",
+      "name": "琉璃鸦后",
+      "face": "交叉羽扇",
+      "encounterMode": "tower",
+      "questionId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "telegraphTicks": 60,
+      "openTick": 60,
+      "windowTicks": 72,
+      "closeTick": 132,
+      "firstAbsoluteWindow": [
+        204,
+        276
+      ],
+      "cycle": {
+        "firstTellTick": 144,
+        "repeatEveryTicks": 720,
+        "telegraphTicks": 60,
+        "windowTicks": 72,
+        "closeOffsetTicks": 132,
+        "deadlineTicks": 7200,
+        "maxCycles": 10
+      },
+      "scene": "鸦后先打实扇再绕出空扇，第二道缺口转至另一侧，不是全屏反射。",
+      "targetBinding": {
+        "anchorWorld": [
+          [
+            -2.8,
+            0
+          ],
+          [
+            2.8,
+            0
+          ],
+          [
+            0,
+            1.5
+          ]
+        ],
+        "mirrorX": true,
+        "params": {
+          "minimumFreeGapWidthWorld": 1.2,
+          "maxNativeProjectileParentsPerVolley": 5,
+          "coverDurability": 1,
+          "returnCore": {
+            "kind": "live_emitter_part",
+            "entityBind": "以原生射手/在场域王作为已计入本关预算的活核；cast封存時将 emitterUID 与其可打的 originPartUID 和 phaseID 绑定，不额外生新血条。",
+            "validFromOffsetTicks": 60,
+            "launchWindowEndExclusiveTicks": 132,
+            "flightMaxTicks": 96,
+            "coreRadiusWorld": 0.45,
+            "accept": "由实际截到的那一枚可截原生弹消费一次根，保留parentID。派生返线与仍活、同相、未换代核的当刻身体真正相交，造成正作用才发exam.return.contact；最长飞行96刻，过期、错线、空屏或源死亡只保留原真实截弹。",
+            "score": "真实走隙/擦弹/截弹可过及格或按本关where达两轮汇总精通，但它们不能自行触发exam.return.contact。"
+          }
+        }
+      },
+      "auto": {
+        "path": "取持续可见安全扇口，或挡掉一枚真实弹，再以正常出手贴回暴露核。",
+        "pass": {
+          "metric": "liveVolleysAnswered",
+          "op": ">=",
+          "value": 1,
+          "unit": "count",
+          "where": "真弹列激活后穿出缺口、截住一枚真弹，或一次有记录的擦弹（射线之外原地站不计）。",
+          "sourceRule": "active native projectile, crossing, graze or interception",
+          "anyOf": [
+            {
+              "metric": "liveVolleysAnswered",
+              "op": ">=",
+              "value": 1,
+              "where": "真弹列激活后穿出缺口、截住一枚真弹，或一次有记录的擦弹（射线之外原地站不计）。"
+            }
+          ]
+        },
+        "referenceMilestoneTick": 174
+      },
+      "manual": {
+        "action": "预站返线，以一次具备资格的原生格挡/场上挡位接一枚可返弹，派生弹沿实际来线返核。",
+        "predicate": "[开,闭) 内与活弹扫掠相交、核销其原生根；只有返弹随后实际触核并有正作用才出精通事件，截到但核落空仅记拦截。",
+        "fixture": "一枚可反实弹进入截点，核在两参照命中期都活着；截点至核飞行18t。安全扇够普通横移，绕过后能普通实击同一个核。",
+        "targetTicks": 114,
+        "followthroughTicks": 18,
+        "exampleContactTick": 96,
+        "savedTicks": 60,
+        "savedTicksMin": 25,
+        "savedTicksMax": 96
+      },
+      "observationType": "exam.return.contact",
+      "mastery": {
+        "metric": "twoSafeVolleys",
+        "op": ">=",
+        "value": 1,
+        "where": "两轮不同 castUID 或扇序均安全，且有至少一枚可追踪的正向拦截/擦弹/反线；空屏点技能记拒绝。",
+        "manualWitnessType": "exam.return.contact",
+        "witnessRule": "manualWitnessType 是可选的单窗事实，只有满足 C3 同型 predicate 才发；不以关终mastery倒推或补发。该层mastery聚合按本行where与真实来源判断，不强制手动。"
+      },
+      "rejection": "未见真命中/错施术代或活体/超时不记单窗后件；正作用后重复、空点、仅UI预警不得发票。",
+      "routeIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "diagnosisKey": "v15.F400.Q8.explain",
+      "noNewRewards": true,
+      "newFirstKillIds": [],
+      "family": "intercept",
+      "sharedFamilyBudget": {
+        "hardLockTicks": 240,
+        "maxChargesPerBattle": 3,
+        "targetRecoveryTicks": 120
+      },
+      "effectIsNotWin": true
+    },
+    {
+      "floor": 450,
+      "domain": 9,
+      "role": "domainBoss",
+      "bossId": "iron_rhino",
+      "name": "吞铁古犀",
+      "face": "双冲换防",
+      "encounterMode": "tower",
+      "questionId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "telegraphTicks": 72,
+      "openTick": 72,
+      "windowTicks": 96,
+      "closeTick": 168,
+      "firstAbsoluteWindow": [
+        240,
+        336
+      ],
+      "cycle": {
+        "firstTellTick": 168,
+        "repeatEveryTicks": 1020,
+        "telegraphTicks": 72,
+        "windowTicks": 96,
+        "closeOffsetTicks": 168,
+        "deadlineTicks": 7200,
+        "maxCycles": 7
+      },
+      "scene": "古犀前冲、再锁回援线远端：两次宽0.52wu的冲线，保留无卡换侧；有柱只代承一次，不是玄甲将的破甲考。",
+      "targetBinding": {
+        "anchorWorld": [
+          [
+            -3.2,
+            0
+          ],
+          [
+            2.2,
+            1.6
+          ],
+          [
+            -2,
+            -1.2
+          ]
+        ],
+        "mirrorX": false,
+        "params": {
+          "secondaryRootOffsetTicks": 360,
+          "resolveAtOffsetsTicks": [
+            168,
+            528
+          ],
+          "rollsPerRoot": 1,
+          "minimumNaturalPillars": 1,
+          "impactGeometry": "two_short_charge_lanes",
+          "allowWorldBlock": true,
+          "allowWhiteGuard": true,
+          "allowWalkExit": true,
+          "selectLiveBody": true,
+          "explainSubset": "Q4 的时窗、有限压力与代承共享；鬼影昔日漏判只属于 blink_assassin，王不复制其瞬移。",
+          "minimumSafeLateralOffsetWorld": 1.15,
+          "heroExitPolicy": "相应净距针对本次被点演员的身体中心；若点后排，玩家自身避让不算其脱线。应让真实后排在成段轨迹外，或让柱/合法代承者先成交。"
+        }
+      },
+      "auto": {
+        "path": "从前摇起走最短安全侧路，或预留真实格挡/代承，保住第二次独立压力点。",
+        "pass": {
+          "metric": "resolvedSurvivedAssaults",
+          "op": ">=",
+          "value": 1,
+          "unit": "count",
+          "where": "两次不同锁向中，真实躲避/化解/由合格者代承至少一次且主角仍存活；无第二根只记样本不全。",
+          "sourceRule": "commit two separate castUIDs, outside trajectory approved",
+          "anyOf": [
+            {
+              "metric": "resolvedSurvivedAssaults",
+              "op": ">=",
+              "value": 1,
+              "where": "两次不同锁向中，真实躲避/化解/由合格者代承至少一次且主角仍存活；无第二根只记样本不全。"
+            }
+          ]
+        },
+        "referenceMilestoneTick": 196
+      },
+      "manual": {
+        "action": "已预留动作且施法者明示可断时，截真身逼他收势；若不愿贴身，照常横撤即可及格。",
+        "predicate": "实击带此 castUID 的活施法者并实际取消尚未结算冲袭；非实体残影不受击。若只是横撤，以未相交记录避让，不标反断。",
+        "fixture": "活施法者在己方一次原生动作可及处，目标在锁线内且有安全侧路；退至安全位再折回的参照首击196t，反断后还需24t才能再出手。",
+        "targetTicks": 136,
+        "followthroughTicks": 24,
+        "exampleContactTick": 112,
+        "savedTicks": 60,
+        "savedTicksMin": 5,
+        "savedTicksMax": 100
+      },
+      "observationType": "exam.ambush.reversed",
+      "mastery": {
+        "metric": "twoRootSurvived",
+        "op": ">=",
+        "value": 1,
+        "where": "两根均落地或合法取消；第二次命中的盾/红血前后值及原目标存活可追溯，首锁后再换防或留出第二次位移。",
+        "manualWitnessType": "exam.ambush.reversed",
+        "witnessRule": "manualWitnessType 是可选的单窗事实，只有满足 C3 同型 predicate 才发；不以关终mastery倒推或补发。该层mastery聚合按本行where与真实来源判断，不强制手动。"
+      },
+      "rejection": "未见真命中/错施术代或活体/超时不记单窗后件；正作用后重复、空点、仅UI预警不得发票。",
+      "routeIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "diagnosisKey": "v15.F450.Q4.explain",
+      "noNewRewards": true,
+      "newFirstKillIds": [],
+      "family": "interrupt",
+      "sharedFamilyBudget": {
+        "hardLockTicks": 720,
+        "maxChargesPerBattle": 2,
+        "targetRecoveryTicks": 192
+      },
+      "effectIsNotWin": true
+    },
+    {
+      "floor": 500,
+      "domain": 10,
+      "role": "domainBoss",
+      "bossId": "tribulation_corpse",
+      "name": "渡劫尸仙",
+      "face": "地印承雷",
+      "encounterMode": "tower",
+      "questionId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "telegraphTicks": 72,
+      "openTick": 72,
+      "windowTicks": 96,
+      "closeTick": 168,
+      "firstAbsoluteWindow": [
+        192,
+        288
+      ],
+      "cycle": {
+        "firstTellTick": 120,
+        "repeatEveryTicks": 960,
+        "telegraphTicks": 72,
+        "windowTicks": 96,
+        "closeOffsetTicks": 168,
+        "deadlineTicks": 7200,
+        "maxCycles": 8
+      },
+      "scene": "尸仙两枚地印有真实在场实体，近处可连续压印72刻，远处仍待拆。",
+      "targetBinding": {
+        "anchorWorld": [
+          [
+            -2,
+            0
+          ],
+          [
+            2.1,
+            0
+          ],
+          [
+            0,
+            1.2
+          ]
+        ],
+        "mirrorX": true,
+        "params": {
+          "targetableParts": 2,
+          "nativeInterruptibleCustodians": 1,
+          "nearSwitchHoldTicks": 72,
+          "switchRadiusWorld": 0.8,
+          "castDeadlineOffsetTicks": 300,
+          "fullMasteryCutoffOffsetTicks": 240,
+          "auxiliaryWriteRule": "站印达标：部件关闭且绑定次要cast由active转cancelled；只走原生及格，不伪报manual击破"
+        }
+      },
+      "auto": {
+        "path": "先压最近存活部件，若护柱者可断则保留一次合法打断；一柱与全阵分别计。",
+        "pass": {
+          "metric": "componentOrCastStops",
+          "op": ">=",
+          "value": 1,
+          "unit": "count",
+          "where": "一枚有实体UID的部件被破/关闭，或可断副读条正式取消；只记部分阻断，绝不跳过剩余部件。",
+          "sourceRule": "target part UID, actual disable, not global boss interrupt",
+          "anyOf": [
+            {
+              "metric": "componentOrCastStops",
+              "op": ">=",
+              "value": 1,
+              "where": "一枚有实体UID的部件被破/关闭，或可断副读条正式取消；只记部分阻断，绝不跳过剩余部件。"
+            }
+          ]
+        },
+        "referenceMilestoneTick": 198
+      },
+      "manual": {
+        "action": "切到裸露柱芯打掉最后一段，或截中可断护柱施法；不把单柱等同全灭祭法。",
+        "predicate": "同一有效 partUID 的 HP 正到零，或明示可断 castUID 从活动到取消。参考配对只比同一根/柱；篡取别根部件不算。",
+        "fixture": "同一限时柱剩一次合法普攻可破，读条晚于198t，允许转火；本体免断时不可只点本体跳过祭法。",
+        "targetTicks": 108,
+        "followthroughTicks": 0,
+        "exampleContactTick": 108,
+        "savedTicks": 90,
+        "savedTicksMin": 31,
+        "savedTicksMax": 126
+      },
+      "observationType": "exam.part.denied",
+      "mastery": {
+        "metric": "allPartsClosedEarly",
+        "op": ">=",
+        "value": 1,
+        "where": "同一次 castUID 的两枚部件均实际关闭，最后一枚在明确截止前≥60刻关闭；看见特效不算断法。",
+        "manualWitnessType": "exam.part.denied",
+        "witnessRule": "manualWitnessType 是可选的单窗事实，只有满足 C3 同型 predicate 才发；不以关终mastery倒推或补发。该层mastery聚合按本行where与真实来源判断，不强制手动。"
+      },
+      "rejection": "未见真命中/错施术代或活体/超时不记单窗后件；正作用后重复、空点、仅UI预警不得发票。",
+      "routeIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "diagnosisKey": "v15.F500.Q6.explain",
+      "noNewRewards": true,
+      "newFirstKillIds": [],
+      "family": "interrupt",
+      "sharedFamilyBudget": {
+        "hardLockTicks": 720,
+        "maxChargesPerBattle": 2,
+        "targetRecoveryTicks": 192
+      },
+      "effectIsNotWin": true
+    },
+    {
+      "floor": 550,
+      "domain": 11,
+      "role": "domainBoss",
+      "bossId": "immovable_king",
+      "name": "不动明王",
+      "face": "金钟换息",
+      "encounterMode": "tower",
+      "questionId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "telegraphTicks": 84,
+      "openTick": 84,
+      "windowTicks": 108,
+      "closeTick": 192,
+      "firstAbsoluteWindow": [
+        228,
+        336
+      ],
+      "cycle": {
+        "firstTellTick": 144,
+        "repeatEveryTicks": 960,
+        "telegraphTicks": 84,
+        "windowTicks": 108,
+        "closeOffsetTicks": 192,
+        "deadlineTicks": 7200,
+        "maxCycles": 8
+      },
+      "scene": "明王转钟，盾纹/冲锋体任一路可触发单次空门；同面暴打不叠层。",
+      "targetBinding": {
+        "anchorWorld": [
+          [
+            0,
+            0
+          ],
+          [
+            2.9,
+            0
+          ],
+          [
+            -2.9,
+            0
+          ]
+        ],
+        "mirrorX": false,
+        "params": {
+          "seamRadiusWorld": 0.48,
+          "chargeRangeWorld": 4.2,
+          "minNaturalPillars": 1,
+          "maxOpeningsPerCast": 1
+        }
+      },
+      "auto": {
+        "path": "保留原生削定动作，循正常节拍打空盾/定力，或诱重装碰到真实柱。",
+        "pass": {
+          "metric": "realOpenings",
+          "op": ">=",
+          "value": 1,
+          "unit": "count",
+          "where": "至少打开一个真实空门：对应盾/定完成消费，或同一锁向冲撞实碰柱；完全未开也保持常规可伤。",
+          "sourceRule": "real shield/poise depletion or obstacle contact",
+          "anyOf": [
+            {
+              "metric": "realOpenings",
+              "op": ">=",
+              "value": 1,
+              "where": "至少打开一个真实空门：对应盾/定完成消费，或同一锁向冲撞实碰柱；完全未开也保持常规可伤。"
+            }
+          ]
+        },
+        "referenceMilestoneTick": 204
+      },
+      "manual": {
+        "action": "提前贴侧缝，以本来可出的这一击破最后一格；放弃正面较安全的位置。",
+        "predicate": "目标会受破定、楔区及原生武器范围同时成立；真盾/定力 before>0, after=0 并 actualOpenUntil>tick。不忽略剩余盾量/免疫窗。",
+        "fixture": "剩一次已有攻击可清的盾/定力，敌面向稳定；安全线等常规削定，贴侧缝可更早有效出手，非按键清满盾。",
+        "targetTicks": 132,
+        "followthroughTicks": 0,
+        "exampleContactTick": 132,
+        "savedTicks": 72,
+        "savedTicksMin": 13,
+        "savedTicksMax": 120
+      },
+      "observationType": "exam.shell.open",
+      "mastery": {
+        "metric": "sameOpeningTwoNativeHits",
+        "op": ">=",
+        "value": 1,
+        "where": "同一 openUID 里两次独立本体实击；不能重复点亮同一空门，也不奖励永久破防。",
+        "manualWitnessType": "exam.shell.open",
+        "witnessRule": "manualWitnessType 是可选的单窗事实，只有满足 C3 同型 predicate 才发；不以关终mastery倒推或补发。该层mastery聚合按本行where与真实来源判断，不强制手动。"
+      },
+      "rejection": "未见真命中/错施术代或活体/超时不记单窗后件；正作用后重复、空点、仅UI预警不得发票。",
+      "routeIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "diagnosisKey": "v15.F550.Q3.explain",
+      "noNewRewards": true,
+      "newFirstKillIds": [],
+      "family": "breach",
+      "sharedFamilyBudget": {
+        "hardLockTicks": 360,
+        "maxChargesPerBattle": 3,
+        "targetRecoveryTicks": 192
+      },
+      "effectIsNotWin": true
+    },
+    {
+      "floor": 595,
+      "domain": 12,
+      "role": "guest",
+      "bossId": "star_devourer",
+      "name": "噬星蜮皇",
+      "face": "两星择食",
+      "encounterMode": "tower",
+      "questionId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "telegraphTicks": 64,
+      "openTick": 64,
+      "windowTicks": 84,
+      "closeTick": 148,
+      "firstAbsoluteWindow": [
+        184,
+        268
+      ],
+      "cycle": {
+        "firstTellTick": 120,
+        "repeatEveryTicks": 960,
+        "telegraphTicks": 64,
+        "windowTicks": 84,
+        "closeOffsetTicks": 148,
+        "deadlineTicks": 5400,
+        "maxCycles": 6
+      },
+      "scene": "只标两颗可食星；清源或两星同收，普通虫自然退场不算；客座追加奖励始终为零。",
+      "targetBinding": {
+        "anchorWorld": [
+          [
+            -1.8,
+            0
+          ],
+          [
+            1.4,
+            1.2
+          ],
+          [
+            1.4,
+            -1.2
+          ]
+        ],
+        "mirrorX": true,
+        "params": {
+          "markedTargets": 2,
+          "deadlineToFeedOffsetTicks": 300,
+          "maxFeedsPerCast": 1
+        }
+      },
+      "auto": {
+        "path": "能碰源头则斩灯，离得远就压本批标记小体，普通清场也有效。",
+        "pass": {
+          "metric": "deniedSupplyRounds",
+          "op": ">=",
+          "value": 1,
+          "unit": "count",
+          "where": "断掉一轮续命/生产，或同轮两名标记对象均有真实击破终局；自然到期/转场清屏无效。",
+          "sourceRule": "two tagged targets OR true source cancelled before feed",
+          "anyOf": [
+            {
+              "metric": "deniedSupplyRounds",
+              "op": ">=",
+              "value": 1,
+              "where": "断掉一轮续命/生产，或同轮两名标记对象均有真实击破终局；自然到期/转场清屏无效。"
+            }
+          ]
+        },
+        "referenceMilestoneTick": 142
+      },
+      "manual": {
+        "action": "沿灯芯缺口优先处理明示可断的施法；没有真取消时保留普通攻击，不伪造清灯。",
+        "predicate": "已存在的灯死亡，或读条实际取消；且该灯本次绑定治疗/召唤未兑现。若先施放后杀，不回滚既成疗效。",
+        "fixture": "同一灯已开始可取消读条，尚未给治疗/召唤，本应有一次真出手；抢灯会放出杂兵，晚斩不追溯已成效果。",
+        "targetTicks": 106,
+        "followthroughTicks": 0,
+        "exampleContactTick": 106,
+        "savedTicks": 36,
+        "savedTicksMin": -5,
+        "savedTicksMax": 78
+      },
+      "observationType": "exam.lantern.cut",
+      "mastery": {
+        "metric": "twoStoppedFeeds",
+        "op": ">=",
+        "value": 1,
+        "where": "至少两轮、两种不同 castUID 的供给都被真正阻止；单轮抢杀只算击杀，不虚拟第二轮。",
+        "manualWitnessType": "exam.lantern.cut",
+        "witnessRule": "manualWitnessType 是可选的单窗事实，只有满足 C3 同型 predicate 才发；不以关终mastery倒推或补发。该层mastery聚合按本行where与真实来源判断，不强制手动。"
+      },
+      "rejection": "未见真命中/错施术代或活体/超时不记单窗后件；正作用后重复、空点、仅UI预警不得发票。",
+      "routeIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "diagnosisKey": "v15.F595.Q7.explain",
+      "noNewRewards": true,
+      "newFirstKillIds": [],
+      "family": "interrupt",
+      "sharedFamilyBudget": {
+        "hardLockTicks": 720,
+        "maxChargesPerBattle": 2,
+        "targetRecoveryTicks": 192
+      },
+      "effectIsNotWin": true
+    },
+    {
+      "floor": 600,
+      "domain": 12,
+      "role": "domainBoss",
+      "bossId": "ancient_emperor",
+      "name": "太古残帝",
+      "face": "残碑交相",
+      "encounterMode": "tower",
+      "questionId": "Q5",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "telegraphTicks": 96,
+      "openTick": 96,
+      "windowTicks": 144,
+      "closeTick": 240,
+      "firstAbsoluteWindow": [
+        336,
+        480
+      ],
+      "cycle": {
+        "firstTellTick": 240,
+        "repeatEveryTicks": 960,
+        "telegraphTicks": 96,
+        "windowTicks": 144,
+        "closeOffsetTicks": 240,
+        "deadlineTicks": 7200,
+        "maxCycles": 8
+      },
+      "scene": "残帝切收/放两相，不生小怪。先击真露面，再换边收第二相，不靠反复削定。",
+      "targetBinding": {
+        "anchorWorld": [
+          [
+            0,
+            0
+          ],
+          [
+            2.45,
+            0
+          ],
+          [
+            -2.45,
+            0
+          ]
+        ],
+        "mirrorX": true,
+        "params": {
+          "phaseIDs": [
+            "A",
+            "B"
+          ],
+          "phasePeriodTicks": 960,
+          "phaseEpoch": "each new exposure obtains its own immutable generation",
+          "repeatBreakNeeded": false,
+          "spawnsFromMechanic": 0,
+          "markedArrival": "可见、与露相不同的原生重击；合格陆墙仅处理这一下，否则横撤。",
+          "optionalHeavy": {
+            "root": "separateNativeHeavyCast",
+            "offsetTicks": 96,
+            "nominalReferenceEhpFraction": 0.28,
+            "otherCasterOrNativeAuto": true,
+            "gate": "Lu only if actual projected debit after other shields/mitigation reaches 0.25×hero maxHP; no paid wall in any native route"
+          }
+        }
+      },
+      "auto": {
+        "path": "在安全弧上用原兵形续击；下一相位再接触。裸卡与无护道人均可，不靠两轮破定。",
+        "pass": {
+          "metric": "distinctExposedPhasesHit",
+          "op": ">=",
+          "value": 2,
+          "unit": "count",
+          "where": "两个不同 phaseID 的暴露体各至少一次真实正伤；打壳、走位、护盾、首相重复均不能顶替第二相。",
+          "sourceRule": "two distinct exposed generations, positive actual hits",
+          "anyOf": [
+            {
+              "metric": "distinctExposedPhasesHit",
+              "op": ">=",
+              "value": 2,
+              "where": "两个不同 phaseID 的暴露体各至少一次真实正伤；打壳、走位、护盾、首相重复均不能顶替第二相。"
+            }
+          ]
+        },
+        "referenceMilestoneTick": 222
+      },
+      "manual": {
+        "action": "预先留住一次原生出手抢露侧：对准是真身而非相位残像，舍去提前打抗性面的一击。",
+        "predicate": "新暴露侧法线内有实际碰撞/正伤，登记当前真实 phaseID；同相重复不算第二相。",
+        "fixture": "孤王暴露侧翼覆盖两套参照命中刻且有下一相；普通侧攻也能命中。托管恰在有利侧可更早，本次与下一相分别计。",
+        "targetTicks": 148,
+        "followthroughTicks": 0,
+        "exampleContactTick": 148,
+        "savedTicks": 74,
+        "savedTicksMin": -17,
+        "savedTicksMax": 126
+      },
+      "observationType": "exam.phase.contact",
+      "mastery": {
+        "metric": "twoCleanPhaseHits",
+        "op": ">=",
+        "value": 1,
+        "where": "两相各实击且均未在封闭侧浪费主攻；二相不迟于首轮再开交替相位；提前真杀记胜/未见相记NA。",
+        "manualWitnessType": "exam.phase.contact",
+        "witnessRule": "manualWitnessType 是可选的单窗事实，只有满足 C3 同型 predicate 才发；不以关终mastery倒推或补发。该层mastery聚合按本行where与真实来源判断，不强制手动。"
+      },
+      "rejection": "未见真命中/错施术代或活体/超时不记单窗后件；正作用后重复、空点、仅UI预警不得发票。",
+      "routeIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff",
+        "R_Q5_wall"
+      ],
+      "diagnosisKey": "v15.F600.Q5.explain",
+      "noNewRewards": true,
+      "newFirstKillIds": [],
+      "family": "anchor",
+      "sharedFamilyBudget": {
+        "hardLockTicks": 1200,
+        "maxChargesPerBattle": 1,
+        "targetRecoveryTicks": 1200
+      },
+      "effectIsNotWin": true
+    }
+  ],
+  "evidence": {
+    "status": "frozen real engine, controlled inputs; not V15 paired improvement or player rates",
+    "sourceSHA": "75d20056dd02ad269729336f8475342de2c3379c",
+    "node": "v24.24.0",
+    "referencePreset": "createInitialState(7), realmIndex=4, makeWorldBossSetup, setup.player hp 1e6 attack 100; setup.enemy.attack 1; barBaseHp 3000; trueKillHp 1e7; auto true; encounter seed 7; empty manual tape. No ticket/payment/store/persistence.",
+    "fullRuns": [
+      {
+        "bossId": "red_furnace_lord",
+        "mode": "daily_raid",
+        "tick": 9000,
+        "status": "win",
+        "barsBroken": 7,
+        "shieldBreaks": 4,
+        "volleys": 0,
+        "interrupts": 0,
+        "starCoreBlasts": 0,
+        "remainingHpRatio": 0.961455
+      },
+      {
+        "bossId": "red_furnace_lord",
+        "mode": "true_kill",
+        "tick": 14400,
+        "status": "timeout",
+        "barsBroken": 0,
+        "shieldBreaks": 7,
+        "volleys": 0,
+        "interrupts": 0,
+        "starCoreBlasts": 0,
+        "remainingHpRatio": 0.994302
+      },
+      {
+        "bossId": "nether_bone_emperor",
+        "mode": "daily_raid",
+        "tick": 9000,
+        "status": "win",
+        "barsBroken": 11,
+        "shieldBreaks": 0,
+        "volleys": 57,
+        "interrupts": 0,
+        "starCoreBlasts": 0,
+        "remainingHpRatio": 0.919944
+      },
+      {
+        "bossId": "nether_bone_emperor",
+        "mode": "true_kill",
+        "tick": 14400,
+        "status": "timeout",
+        "barsBroken": 0,
+        "shieldBreaks": 0,
+        "volleys": 94,
+        "interrupts": 0,
+        "starCoreBlasts": 0,
+        "remainingHpRatio": 0.988553
+      },
+      {
+        "bossId": "vermilion_phoenix",
+        "mode": "daily_raid",
+        "tick": 9000,
+        "status": "win",
+        "barsBroken": 6,
+        "shieldBreaks": 0,
+        "volleys": 0,
+        "interrupts": 3,
+        "starCoreBlasts": 0,
+        "remainingHpRatio": 0.966694
+      },
+      {
+        "bossId": "vermilion_phoenix",
+        "mode": "true_kill",
+        "tick": 14400,
+        "status": "timeout",
+        "barsBroken": 0,
+        "shieldBreaks": 0,
+        "volleys": 0,
+        "interrupts": 5,
+        "starCoreBlasts": 0,
+        "remainingHpRatio": 0.995252
+      },
+      {
+        "bossId": "abyss_kun",
+        "mode": "daily_raid",
+        "tick": 9000,
+        "status": "win",
+        "barsBroken": 4,
+        "shieldBreaks": 0,
+        "volleys": 0,
+        "interrupts": 0,
+        "starCoreBlasts": 7,
+        "remainingHpRatio": 0.978338
+      },
+      {
+        "bossId": "abyss_kun",
+        "mode": "true_kill",
+        "tick": 14400,
+        "status": "timeout",
+        "barsBroken": 0,
+        "shieldBreaks": 0,
+        "volleys": 0,
+        "interrupts": 0,
+        "starCoreBlasts": 12,
+        "remainingHpRatio": 0.996767
+      },
+      {
+        "bossId": "chaos_sovereign",
+        "mode": "daily_raid",
+        "tick": 9000,
+        "status": "win",
+        "barsBroken": 6,
+        "shieldBreaks": 0,
+        "volleys": 0,
+        "interrupts": 3,
+        "starCoreBlasts": 7,
+        "remainingHpRatio": 0.96913
+      },
+      {
+        "bossId": "chaos_sovereign",
+        "mode": "true_kill",
+        "tick": 14400,
+        "status": "timeout",
+        "barsBroken": 0,
+        "shieldBreaks": 0,
+        "volleys": 0,
+        "interrupts": 5,
+        "starCoreBlasts": 12,
+        "remainingHpRatio": 0.995737
+      }
+    ],
+    "boundaryCases": [
+      {
+        "mode": "daily_raid",
+        "scenario": "idle_boundary",
+        "tick": 9000,
+        "status": "win",
+        "barsBroken": 0
+      },
+      {
+        "mode": "true_kill",
+        "scenario": "idle_boundary",
+        "tick": 14400,
+        "status": "timeout",
+        "barsBroken": 0
+      },
+      {
+        "mode": "true_kill",
+        "scenario": "same_tick_death",
+        "tick": 1,
+        "status": "lose",
+        "barsBroken": 0
+      },
+      {
+        "mode": "true_kill",
+        "scenario": "boss_dead",
+        "tick": 1,
+        "status": "win",
+        "barsBroken": 0
+      }
+    ],
+    "chaosPairsObserved": [
+      [
+        "horde_shield_shatter",
+        "bone_tide_snowball"
+      ],
+      [
+        "fire_pillars_nirvana",
+        "bullet_star_core"
+      ],
+      [
+        "horde_shield_shatter",
+        "fire_pillars_nirvana"
+      ],
+      [
+        "bone_tide_snowball",
+        "bullet_star_core"
+      ],
+      [
+        "horde_shield_shatter",
+        "bullet_star_core"
+      ],
+      [
+        "bone_tide_snowball",
+        "fire_pillars_nirvana"
+      ]
+    ],
+    "boundaryScope": "idle_boundary: jump isolated clock to limit-1 so no previous attacks/bars; same_tick_death/boss_dead are injected HP terminals, not naturally earned kills. All checks step actual engine once. Full runs above step all 117000 ticks."
+  },
+  "chaosArbitration": {
+    "resolveBeforeShowing": "Two authentic mechanics remain active as seeded; at most one actionable pin (only when full lead + window fit). Sort eligible threat first by nearest hard deadline then stable native cast UID; honor ongoing visible offer until closed or target invalidated. Never postpone native threat to rescue a second prompt. Both native safe paths remain available.",
+    "sharedBudget": "No combining/additive red-circle damage, stun, refunded charges or DPS bonus. A tied attack/projectile against two mechanics may pay only once on original native root. Re-evaluate independently paid hits and already scheduled native effects normally.",
+    "receipt": "If co-occurring legacy effects cannot be separated by source/part/cast, mark unknown; no doubling a witness.",
+    "clock": "use passed encounter seed; source comments propose natural week for caller, arena uses (seed >>> 0) % 6, does not read Date.now"
+  },
+  "observationBridge": {
+    "sourceObservationSHA": "4a612569ba40081e0611ea85f02bc8b771068287",
+    "existingWire": "Observation, observationWriter/observeImpact/finishAttempt; include exactly §3.2 envelope fields on runtime output, not the configuration row. Generic ticket/HP/status is not a red-circle event. Unrelated receipts must not satisfy below tests.",
+    "requiredRuntimeState": [
+      "typed stable projectile/part generation (Shot has only source/coordinates/expiry at the frozen SHA)",
+      "record actual native action with living target HP before hit; delayed follow-up uses saved root, not a root issued from a dead furnace or pillar",
+      "world-boss phase3, pendingCasts, shell generation and castUID distinguished (arenaPhase enraged boolean alone does not distinguish phases 2 and 3)",
+      "observe after worldBossArena progress and before external settlement; finalizer only for terminal status",
+      "field/mode/rules/source provenance; peer replay exact context and inputTapeHash"
+    ],
+    "energyBoundary": "Frozen fire pillar deaths yield six rage orbs, real pickup resets player/guardian charge in source. V15 red-circle response cannot issue extra orbs, auto-collect or create/refill energy. Before integration audit old native pot reward and provenance separately: derived hit/double processing/echo may not bootstrap a recursive burst. No configuration row here changes the frozen behavior or the economy.",
+    "rewardBoundary": "No extra raid ticket, chest, soul crystals, first kill, XP, practice consumption, or sweep change. Existing first-kill and bar ladder remain store-owned; a guest borrows its real floor settlement and creates no new king identity."
+  }
+}

@@ -1,0 +1,2807 @@
+{
+  "schemaVersion": "V15-DOT1-R15-ABYSS.1",
+  "status": "proposal_not_wired",
+  "sourceSHA": "51d7993656ea3dc5174e6cc88e0febb79cbb471f",
+  "srcTree": "93fc5a7866a4a99546632b511add0e28b537b74e",
+  "wave1DesignSHA": "75d20056dd02ad269729336f8475342de2c3379c",
+  "historicalTrackSHA": "52a33daaef041134ff3ff5bc217b0f213c8bc243",
+  "hz": 120,
+  "trackId": "T4",
+  "range": [
+    601,
+    800
+  ],
+  "layout": {
+    "requiredGrandTowerScale": 600,
+    "minFloor": 601,
+    "bandSize": 50,
+    "floorGroupSize": 5,
+    "roomsPerBand": 2,
+    "index": "band=floor((floor-601)/50); slot0=(floor-601)%50; roomIndex=floor(slot0/5)%2",
+    "domainLabels": [
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "negativeDomain": "floor 非安全整数、600 及以前、801 及以后、非600制任一成立，返回 NOT_IN_R15；不夹到最近有效关。"
+  },
+  "bands": [
+    {
+      "bandIndex": 0,
+      "minFloor": 601,
+      "maxFloor": 650,
+      "grandDomain": 13,
+      "ward": "净厄",
+      "threat": "流风",
+      "roomIds": [
+        "abyss.Q1",
+        "abyss.Q2"
+      ],
+      "baseScaleMultiplier": 1,
+      "baseScaleOwner": "grandAbyssMultiplier(stage) remains unchanged; not an extra multiplier",
+      "rotationPattern": "AAAAA BBBBB × 5，每题25层，逢50仍是原守关",
+      "renderPreview": "出战前同时列出本次与下一五层的形状、王警戒、无签解和可弃签。重进、换人、改种子、跨日均不换题。"
+    },
+    {
+      "bandIndex": 1,
+      "minFloor": 651,
+      "maxFloor": 700,
+      "grandDomain": 14,
+      "ward": "镇岳",
+      "threat": "流风",
+      "roomIds": [
+        "abyss.Q3",
+        "abyss.Q4"
+      ],
+      "baseScaleMultiplier": 3.4,
+      "baseScaleOwner": "grandAbyssMultiplier(stage) remains unchanged; not an extra multiplier",
+      "rotationPattern": "AAAAA BBBBB × 5，每题25层，逢50仍是原守关",
+      "renderPreview": "出战前同时列出本次与下一五层的形状、王警戒、无签解和可弃签。重进、换人、改种子、跨日均不换题。"
+    },
+    {
+      "bandIndex": 2,
+      "minFloor": 701,
+      "maxFloor": 750,
+      "grandDomain": 15,
+      "ward": "落星",
+      "threat": "玄潮",
+      "roomIds": [
+        "abyss.Q5",
+        "abyss.Q6"
+      ],
+      "baseScaleMultiplier": 11.56,
+      "baseScaleOwner": "grandAbyssMultiplier(stage) remains unchanged; not an extra multiplier",
+      "rotationPattern": "AAAAA BBBBB × 5，每题25层，逢50仍是原守关",
+      "renderPreview": "出战前同时列出本次与下一五层的形状、王警戒、无签解和可弃签。重进、换人、改种子、跨日均不换题。"
+    },
+    {
+      "bandIndex": 3,
+      "minFloor": 751,
+      "maxFloor": 800,
+      "grandDomain": 16,
+      "ward": "玄骨",
+      "threat": "玄潮",
+      "roomIds": [
+        "abyss.Q7",
+        "abyss.Q8"
+      ],
+      "baseScaleMultiplier": 39.304,
+      "baseScaleOwner": "grandAbyssMultiplier(stage) remains unchanged; not an extra multiplier",
+      "rotationPattern": "AAAAA BBBBB × 5，每题25层，逢50仍是原守关",
+      "renderPreview": "出战前同时列出本次与下一五层的形状、王警戒、无签解和可弃签。重进、换人、改种子、跨日均不换题。"
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "abyss.Q1",
+      "examId": "Q1",
+      "windowId": "WIN_Q1",
+      "cueId": "AV_Q1",
+      "name": "回风入墨",
+      "eventSceneRef": "sword_grave",
+      "templateExamId": "F015",
+      "visibleBeforeEntry": "羽状三线合至浅墨口，等后两名跟上。",
+      "roomChange": "六只可杀单位分三股，逼选择克制抢先手，保同批三体真命中。",
+      "hardCounter": "孤王/尸体不计，两个真牵不代表三人受击。",
+      "autoRouteIds": [
+        "R_Q1_rank",
+        "R_Q1_band",
+        "R_Q1_fuse"
+      ],
+      "autoPass": [
+        {
+          "metric": "cohortUniqueDefeats",
+          "op": ">=",
+          "value": 3,
+          "where": "首批开始后360刻内击破至少3个不同带标活体；下一波正常出，漏题不锁王。"
+        }
+      ],
+      "worldGeometry": {
+        "layoutId": "gate_cross",
+        "anchorWorld": [
+          [
+            -4,
+            2
+          ],
+          [
+            -4,
+            -2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            -2
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            -4
+          ]
+        ],
+        "mirrorX": false,
+        "rule": "coordinates local to arena center; rotate neither collider nor target after locking",
+        "stageNote": "六个可杀目标从三条斜线汇合。首轮各有同一批次 UID，不把王/尸体/第二批计入。"
+      },
+      "formationBudget": [
+        {
+          "kind": "mob",
+          "beastId": "mite",
+          "archetypeId": "swarm_mite",
+          "count": 3,
+          "placement": "cohortLane",
+          "hpShareBps": 5000
+        },
+        {
+          "kind": "mob",
+          "beastId": "wolf",
+          "archetypeId": "wolf_stalker",
+          "count": 2,
+          "placement": "cohortLane",
+          "hpShareBps": 3333
+        },
+        {
+          "kind": "mob",
+          "beastId": "brood",
+          "archetypeId": "bomber_spider",
+          "count": 1,
+          "placement": "cohortLane",
+          "hpShareBps": 1667
+        }
+      ],
+      "params": {
+        "batchSize": 6,
+        "finishDeadlineOffsetTicks": 360,
+        "cohortSpacingWorld": 1.4
+      },
+      "timing": {
+        "firstTellTick": 144,
+        "repeatEveryTicks": 720,
+        "openOffsetTicks": 72,
+        "closeOffsetTicks": 192,
+        "capOwner": "当前stage原时限；只在完整题周期可容纳时发题，不继承模板5400刻。"
+      },
+      "manualObservation": "exam.cluster.contact",
+      "masteryMetric": "cohortVolleyFinish",
+      "offers": [
+        "boon_formation_lines",
+        "boon_bamboo_rhythm",
+        "boon_toxic_seed"
+      ],
+      "boonRequired": false,
+      "allowPass": true
+    },
+    {
+      "roomId": "abyss.Q2",
+      "examId": "Q2",
+      "windowId": "WIN_Q2",
+      "cueId": "AV_Q2",
+      "name": "隔碑对照",
+      "eventSceneRef": "star_stele",
+      "templateExamId": "F030",
+      "visibleBeforeEntry": "双弩隔碑，柱侧留斜路；先选一线。",
+      "roomChange": "双开火点相距至少5wu，同轮两箭和可断巫祝分开记账。",
+      "hardCounter": "只敲前盾或一箭两次采样不算断两矢。",
+      "autoRouteIds": [
+        "R_Q2_flank",
+        "R_Q2_cover",
+        "R_Q2_windup"
+      ],
+      "autoPass": [
+        {
+          "metric": "remoteThreatsStopped",
+          "op": ">=",
+          "value": 1,
+          "where": "同一原生远点施术者在实际活动的读条/发射前被击破或正式中断"
+        },
+        {
+          "metric": "destroyedProjectileCount",
+          "op": ">=",
+          "value": 2,
+          "sameVolley": true,
+          "distinct": "projectileUID",
+          "where": "同源同轮两枚真实原生箭被已登记拦截者/活柱销毁，未触弹的躲避不算。"
+        }
+      ],
+      "worldGeometry": {
+        "layoutId": "split_sight",
+        "anchorWorld": [
+          [
+            -3.1,
+            1.8
+          ],
+          [
+            3.1,
+            -1.8
+          ],
+          [
+            -0.6,
+            0.4
+          ]
+        ],
+        "mirrorX": false,
+        "rule": "coordinates local to arena center; rotate neither collider nor target after locking",
+        "stageNote": "两端各一个独立活射源/施术点，距离≥5wu；中央有半宽0.45、高1.15wu的有限掩体，保留侧路。"
+      },
+      "formationBudget": [
+        {
+          "kind": "mob",
+          "beastId": "archer",
+          "archetypeId": "archer_spirit",
+          "count": 2,
+          "placement": "separatedFiringPoints",
+          "hpShareBps": 2857
+        },
+        {
+          "kind": "mob",
+          "beastId": "archer",
+          "archetypeId": "shaman_lantern",
+          "count": 1,
+          "placement": "visibleCaster",
+          "hpShareBps": 2857
+        },
+        {
+          "kind": "mob",
+          "beastId": "shield",
+          "archetypeId": "shield_guard",
+          "count": 1,
+          "placement": "escortOrThreatAnchor",
+          "hpShareBps": 4286
+        }
+      ],
+      "params": {
+        "minimumFiringPointSeparationWorld": 5,
+        "coverDurability": 2,
+        "minimumLiveProjectiles": 2
+      },
+      "timing": {
+        "firstTellTick": 144,
+        "repeatEveryTicks": 960,
+        "openOffsetTicks": 80,
+        "closeOffsetTicks": 176,
+        "capOwner": "当前stage原时限；只在完整题周期可容纳时发题，不继承模板5400刻。"
+      },
+      "manualObservation": "exam.backline.cut",
+      "masteryMetric": "twoSourcesStopped",
+      "offers": [
+        "boon_thunder_seed",
+        "boon_sword_ring",
+        "boon_crit_edge"
+      ],
+      "boonRequired": false,
+      "allowPass": true
+    },
+    {
+      "roomId": "abyss.Q3",
+      "examId": "Q3",
+      "windowId": "WIN_Q3",
+      "cueId": "AV_Q3",
+      "name": "照缝沉甲",
+      "eventSceneRef": "iron_coffin",
+      "templateExamId": "F045",
+      "visibleBeforeEntry": "纹亮偏侧，留重击给下一拍白缝。",
+      "roomChange": "原盾旁保留可诱撞柱，空门左右侧不同，不能一直在正面。",
+      "hardCounter": "擦伤和免疫期间受击不冒充真破定。",
+      "autoRouteIds": [
+        "R_Q3_pressure",
+        "R_Q3_column",
+        "R_Q3_hinge"
+      ],
+      "autoPass": [
+        {
+          "metric": "realOpenings",
+          "op": ">=",
+          "value": 1,
+          "where": "至少打开一个真实空门：对应盾/定完成消费，或同一锁向冲撞实碰柱；完全未开也保持常规可伤。"
+        }
+      ],
+      "worldGeometry": {
+        "layoutId": "shield_gate",
+        "anchorWorld": [
+          [
+            0,
+            0
+          ],
+          [
+            2.9,
+            0
+          ],
+          [
+            -2.9,
+            0
+          ]
+        ],
+        "mirrorX": false,
+        "rule": "coordinates local to arena center; rotate neither collider nor target after locking",
+        "stageNote": "前向一层盾或定力体在中央，保留可诱撞石柱及一面空门纹。盾与定力账不混。"
+      },
+      "formationBudget": [
+        {
+          "kind": "mob",
+          "beastId": "shield",
+          "archetypeId": "shield_guard",
+          "count": 1,
+          "placement": "escortOrThreatAnchor",
+          "hpShareBps": 5000
+        },
+        {
+          "kind": "mob",
+          "beastId": "shield",
+          "archetypeId": "juggernaut_ram",
+          "count": 1,
+          "placement": "escortOrThreatAnchor",
+          "hpShareBps": 5000
+        }
+      ],
+      "params": {
+        "seamRadiusWorld": 0.48,
+        "chargeRangeWorld": 4.2,
+        "minNaturalPillars": 1,
+        "maxOpeningsPerCast": 1
+      },
+      "timing": {
+        "firstTellTick": 144,
+        "repeatEveryTicks": 840,
+        "openOffsetTicks": 84,
+        "closeOffsetTicks": 192,
+        "capOwner": "当前stage原时限；只在完整题周期可容纳时发题，不继承模板5400刻。"
+      },
+      "manualObservation": "exam.shell.open",
+      "masteryMetric": "sameOpeningTwoNativeHits",
+      "offers": [
+        "boon_crit_edge",
+        "boon_melee_whirl",
+        "boon_formation_lines"
+      ],
+      "boonRequired": false,
+      "allowPass": true
+    },
+    {
+      "roomId": "abyss.Q4",
+      "examId": "Q4",
+      "windowId": "WIN_Q4",
+      "cueId": "AV_Q4",
+      "name": "错锋回步",
+      "eventSceneRef": "demon_mirror",
+      "templateExamId": "F065",
+      "visibleBeforeEntry": "两道墨痕错开，第二道照真正被点的身体。",
+      "roomChange": "两道锁各认自己真实目标。应给后排保留绕柱线，自己避让不替他脱线。",
+      "hardCounter": "残影不算施法者，进救援范围不等代承。",
+      "autoRouteIds": [
+        "R_Q4_walk",
+        "R_Q4_guard",
+        "R_Q4_body"
+      ],
+      "autoPass": [
+        {
+          "metric": "resolvedSurvivedAssaults",
+          "op": ">=",
+          "value": 1,
+          "where": "两次不同锁向中，真实躲避/化解/由合格者代承至少一次且主角仍存活；无第二根只记样本不全。"
+        }
+      ],
+      "worldGeometry": {
+        "layoutId": "sealed_cross",
+        "anchorWorld": [
+          [
+            -3.2,
+            0
+          ],
+          [
+            2.2,
+            1.6
+          ],
+          [
+            -2,
+            -1.2
+          ]
+        ],
+        "mirrorX": true,
+        "rule": "coordinates local to arena center; rotate neither collider nor target after locking",
+        "stageNote": "同轮两次独立锁向，相距360刻；至少一条无须冲刺也能侧穿的安全走廊。"
+      },
+      "formationBudget": [
+        {
+          "kind": "mob",
+          "beastId": "grunt",
+          "archetypeId": "blink_assassin",
+          "count": 2,
+          "placement": "lockedThreatLane",
+          "hpShareBps": 10000
+        }
+      ],
+      "params": {
+        "secondaryRootOffsetTicks": 360,
+        "resolveAtOffsetsTicks": [
+          168,
+          528
+        ],
+        "rollsPerRoot": 1,
+        "minimumNaturalPillars": 1,
+        "minimumSafeLateralOffsetWorld": 1.15,
+        "heroExitPolicy": "相应净距针对本次被点演员的身体中心；若点后排，玩家自身避让不算其脱线。应让真实后排在成段轨迹外，或让柱/合法代承者先成交。"
+      },
+      "timing": {
+        "firstTellTick": 168,
+        "repeatEveryTicks": 1020,
+        "openOffsetTicks": 72,
+        "closeOffsetTicks": 168,
+        "capOwner": "当前stage原时限；只在完整题周期可容纳时发题，不继承模板5400刻。"
+      },
+      "manualObservation": "exam.ambush.reversed",
+      "masteryMetric": "twoRootSurvived",
+      "offers": [
+        "boon_jade_skin",
+        "boon_iron_heart",
+        "boon_bamboo_rhythm"
+      ],
+      "boonRequired": false,
+      "allowPass": true
+    },
+    {
+      "roomId": "abyss.Q5",
+      "examId": "Q5",
+      "windowId": "WIN_Q5",
+      "cueId": "AV_Q5",
+      "name": "孤灯换面",
+      "eventSceneRef": "hidden_spring",
+      "templateExamId": "F095",
+      "visibleBeforeEntry": "孤王无援军；第一轮看已露侧，第二轮换另一面。",
+      "roomChange": "不用反复破定。两代各需正伤；另有分离原生重击可横撤、真会受压时才可守墙。",
+      "hardCounter": "重复打第一相、无危险摆墙均无分。",
+      "autoRouteIds": [
+        "R_Q5_rear",
+        "R_Q5_orbit",
+        "R_Q5_castoff"
+      ],
+      "autoPass": [
+        {
+          "metric": "distinctExposedPhasesHit",
+          "op": ">=",
+          "value": 2,
+          "where": "两个不同 phaseID 的暴露体各至少一次真实正伤；打壳、走位、护盾、首相重复均不能顶替第二相。"
+        }
+      ],
+      "worldGeometry": {
+        "layoutId": "two_faces",
+        "anchorWorld": [
+          [
+            0,
+            0
+          ],
+          [
+            2.45,
+            0
+          ],
+          [
+            -2.45,
+            0
+          ]
+        ],
+        "mirrorX": true,
+        "rule": "coordinates local to arena center; rotate neither collider nor target after locking",
+        "stageNote": "一具孤体，不派小怪供充能。两个相位朝向轮替，屏前显露偏侧与下一相位侧；露侧中心均可步行到。"
+      },
+      "formationBudget": [
+        {
+          "kind": "mob",
+          "beastId": "shield",
+          "archetypeId": "shield_guard",
+          "count": 1,
+          "placement": "centralPrincipal",
+          "hpShareBps": 10000
+        }
+      ],
+      "params": {
+        "phaseIDs": [
+          "A",
+          "B"
+        ],
+        "phasePeriodTicks": 960,
+        "phaseEpoch": "each new exposure obtains its own immutable generation",
+        "repeatBreakNeeded": false,
+        "spawnsFromMechanic": 0,
+        "markedArrival": "可见、与露相不同的原生重击；合格陆墙仅处理这一下，否则横撤。",
+        "optionalHeavy": {
+          "root": "separateNativeHeavyCast",
+          "offsetTicks": 96,
+          "nominalReferenceEhpFraction": 0.28,
+          "otherCasterOrNativeAuto": true,
+          "gate": "Lu only if actual projected debit after other shields/mitigation reaches 0.25×hero maxHP; no paid wall in any native route"
+        }
+      },
+      "timing": {
+        "firstTellTick": 240,
+        "repeatEveryTicks": 960,
+        "openOffsetTicks": 96,
+        "closeOffsetTicks": 240,
+        "capOwner": "当前stage原时限；只在完整题周期可容纳时发题，不继承模板5400刻。"
+      },
+      "manualObservation": "exam.phase.contact",
+      "masteryMetric": "twoCleanPhaseHits",
+      "offers": [
+        "boon_toxic_seed",
+        "boon_jade_skin",
+        "boon_venom_shell"
+      ],
+      "boonRequired": false,
+      "allowPass": true
+    },
+    {
+      "roomId": "abyss.Q6",
+      "examId": "Q6",
+      "windowId": "WIN_Q6",
+      "cueId": "AV_Q6",
+      "name": "双阙倒漏",
+      "eventSceneRef": "war_drum",
+      "templateExamId": "F145",
+      "visibleBeforeEntry": "近阀可站断，远阀露壳缝，截其一不算全断。",
+      "roomChange": "近印守72刻；远阀预留一段同HP预算薄壳，须先出真空门。也能截守阀者。",
+      "hardCounter": "无真实壳边不给K3化学联动。错代柱不受击。",
+      "autoRouteIds": [
+        "R_Q6_part",
+        "R_Q6_switchplate",
+        "R_Q6_agent"
+      ],
+      "autoPass": [
+        {
+          "metric": "componentOrCastStops",
+          "op": ">=",
+          "value": 1,
+          "where": "一枚有实体UID的部件被破/关闭，或可断副读条正式取消；只记部分阻断，绝不跳过剩余部件。"
+        }
+      ],
+      "worldGeometry": {
+        "layoutId": "part_cast",
+        "anchorWorld": [
+          [
+            -2,
+            0
+          ],
+          [
+            2.1,
+            0
+          ],
+          [
+            0,
+            1.2
+          ]
+        ],
+        "mirrorX": false,
+        "rule": "coordinates local to arena center; rotate neither collider nor target after locking",
+        "stageNote": "两枚可选部件 + 可取消的守部件者与可站断的近端开关；本体或免控的仪式不直接吃硬断。"
+      },
+      "formationBudget": [
+        {
+          "kind": "mob",
+          "beastId": "archer",
+          "archetypeId": "laser_obelisk",
+          "count": 2,
+          "placement": "pairedBreakableParts",
+          "hpShareBps": 6666
+        },
+        {
+          "kind": "mob",
+          "beastId": "archer",
+          "archetypeId": "shaman_lantern",
+          "count": 1,
+          "placement": "visibleCaster",
+          "hpShareBps": 3334
+        }
+      ],
+      "params": {
+        "targetableParts": 2,
+        "nativeInterruptibleCustodians": 1,
+        "nearSwitchHoldTicks": 72,
+        "switchRadiusWorld": 0.8,
+        "castDeadlineOffsetTicks": 300,
+        "fullMasteryCutoffOffsetTicks": 240,
+        "auxiliaryWriteRule": "站印达标：部件关闭且绑定次要cast由active转cancelled；只走原生及格，不伪报manual击破"
+      },
+      "timing": {
+        "firstTellTick": 120,
+        "repeatEveryTicks": 960,
+        "openOffsetTicks": 72,
+        "closeOffsetTicks": 168,
+        "capOwner": "当前stage原时限；只在完整题周期可容纳时发题，不继承模板5400刻。"
+      },
+      "manualObservation": "exam.part.denied",
+      "masteryMetric": "allPartsClosedEarly",
+      "offers": [
+        "boon_thunder_arc",
+        "boon_melee_whirl",
+        "boon_thunder_seed"
+      ],
+      "boonRequired": false,
+      "allowPass": true,
+      "shellPartition": {
+        "where": "远阀同一partUID已有HP，在总额内拆为壳面、内芯；不另加一层盾或第二奖励。",
+        "shellShareBps": 2500,
+        "coreShareBps": 7500,
+        "extraHpBps": 0,
+        "nativePlateUnaffected": true
+      }
+    },
+    {
+      "roomId": "abyss.Q7",
+      "examId": "Q7",
+      "windowId": "WIN_Q7",
+      "cueId": "AV_Q7",
+      "name": "残炉收火",
+      "eventSceneRef": "abandoned_furnace",
+      "templateExamId": "F080",
+      "visibleBeforeEntry": "两丝牵幼体，等截止刻才验灯有没有续上。",
+      "roomChange": "两标同轮；留下一名已在预算内的护灯单位真实进攻，可走开或挡实击后保站区。",
+      "hardCounter": "一体未死、兑现后击杀、消除光束特效均不算阻供。",
+      "autoRouteIds": [
+        "R_Q7_killcaster",
+        "R_Q7_cull",
+        "R_Q7_cut"
+      ],
+      "autoPass": [
+        {
+          "metric": "deniedSupplyRounds",
+          "op": ">=",
+          "value": 1,
+          "where": "断掉一轮续命/生产，或同轮两名标记对象均有真实击破终局；自然到期/转场清屏无效。"
+        }
+      ],
+      "worldGeometry": {
+        "layoutId": "two_lamps",
+        "anchorWorld": [
+          [
+            -1.8,
+            0
+          ],
+          [
+            1.4,
+            1.2
+          ],
+          [
+            1.4,
+            -1.2
+          ]
+        ],
+        "mirrorX": true,
+        "rule": "coordinates local to arena center; rotate neither collider nor target after locking",
+        "stageNote": "活施术者标两只可清除实体；根记录点名身份，生命链/孵化计时不按光束帧数重复触发。"
+      },
+      "formationBudget": [
+        {
+          "kind": "mob",
+          "beastId": "archer",
+          "archetypeId": "shaman_lantern",
+          "count": 1,
+          "placement": "visibleCaster",
+          "hpShareBps": 4000
+        },
+        {
+          "kind": "mob",
+          "beastId": "brood",
+          "archetypeId": "brood_mother",
+          "count": 1,
+          "placement": "escortOrThreatAnchor",
+          "hpShareBps": 2000
+        },
+        {
+          "kind": "mob",
+          "beastId": "mite",
+          "archetypeId": "swarm_mite",
+          "count": 2,
+          "placement": "markedPair",
+          "hpShareBps": 4000
+        }
+      ],
+      "params": {
+        "markedTargets": 2,
+        "deadlineToFeedOffsetTicks": 300,
+        "maxFeedsPerCast": 1
+      },
+      "timing": {
+        "firstTellTick": 168,
+        "repeatEveryTicks": 840,
+        "openOffsetTicks": 64,
+        "closeOffsetTicks": 148,
+        "capOwner": "当前stage原时限；只在完整题周期可容纳时发题，不继承模板5400刻。"
+      },
+      "manualObservation": "exam.lantern.cut",
+      "masteryMetric": "twoStoppedFeeds",
+      "offers": [
+        "boon_venom_shell",
+        "boon_formation_lines",
+        "boon_iron_heart"
+      ],
+      "boonRequired": false,
+      "allowPass": true
+    },
+    {
+      "roomId": "abyss.Q8",
+      "examId": "Q8",
+      "windowId": "WIN_Q8",
+      "cueId": "AV_Q8",
+      "name": "分潮照核",
+      "eventSceneRef": "wandering_swordsman",
+      "templateExamId": "F130",
+      "visibleBeforeEntry": "扇间留步行缺口，想借弹只看来路和活核。",
+      "roomChange": "扇间净宽不少于1.2wu；核是同一真实发射者的在场部件，不增血条。",
+      "hardCounter": "截住但返线空、换相、飞行超96刻均不叫返核成功。",
+      "autoRouteIds": [
+        "R_Q8_gap",
+        "R_Q8_graze",
+        "R_Q8_mirror"
+      ],
+      "autoPass": [
+        {
+          "metric": "liveVolleysAnswered",
+          "op": ">=",
+          "value": 1,
+          "where": "真弹列激活后穿出缺口、截住一枚真弹，或一次有记录的擦弹（射线之外原地站不计）。"
+        }
+      ],
+      "worldGeometry": {
+        "layoutId": "spaced_fan",
+        "anchorWorld": [
+          [
+            -2.8,
+            0
+          ],
+          [
+            2.8,
+            0
+          ],
+          [
+            0,
+            1.5
+          ]
+        ],
+        "mirrorX": false,
+        "rule": "coordinates local to arena center; rotate neither collider nor target after locking",
+        "stageNote": "弹列有真弹序号，永留一条≥1.2wu无冲刺安全扇；可拆场景挡片挡一发，地火/激光不计。"
+      },
+      "formationBudget": [
+        {
+          "kind": "mob",
+          "beastId": "archer",
+          "archetypeId": "archer_spirit",
+          "count": 2,
+          "placement": "separatedFiringPoints",
+          "hpShareBps": 10000
+        }
+      ],
+      "params": {
+        "minimumFreeGapWidthWorld": 1.2,
+        "maxNativeProjectileParentsPerVolley": 5,
+        "coverDurability": 1,
+        "returnCore": {
+          "kind": "live_emitter_part",
+          "entityBind": "以原生射手/在场域王作为已计入本关预算的活核；cast封存時将 emitterUID 与其可打的 originPartUID 和 phaseID 绑定，不额外生新血条。",
+          "validFromOffsetTicks": 60,
+          "launchWindowEndExclusiveTicks": 132,
+          "flightMaxTicks": 96,
+          "coreRadiusWorld": 0.45,
+          "accept": "由实际截到的那一枚可截原生弹消费一次根，保留parentID。派生返线与仍活、同相、未换代核的当刻身体真正相交，造成正作用才发exam.return.contact；最长飞行96刻，过期、错线、空屏或源死亡只保留原真实截弹。",
+          "score": "真实走隙/擦弹/截弹可过及格或按本关where达两轮汇总精通，但它们不能自行触发exam.return.contact。"
+        }
+      },
+      "timing": {
+        "firstTellTick": 120,
+        "repeatEveryTicks": 840,
+        "openOffsetTicks": 60,
+        "closeOffsetTicks": 132,
+        "capOwner": "当前stage原时限；只在完整题周期可容纳时发题，不继承模板5400刻。"
+      },
+      "manualObservation": "exam.return.contact",
+      "masteryMetric": "twoSafeVolleys",
+      "offers": [
+        "boon_orbit_aegis",
+        "boon_sword_ring",
+        "boon_thunder_arc"
+      ],
+      "boonRequired": false,
+      "allowPass": true
+    }
+  ],
+  "kitProfiles": [
+    {
+      "kitId": "K1",
+      "name": "青风合潮",
+      "guardianIds": [
+        "wu_yong",
+        "feng_jiuge"
+      ],
+      "signature": {
+        "weaponFormId": "star",
+        "stance": "A"
+      },
+      "corePrimitiveIds": [
+        "WY_GATHER",
+        "FJ_RELAY"
+      ],
+      "strongQuestions": [
+        "Q1",
+        "Q7"
+      ],
+      "counterQuestions": [
+        "Q2",
+        "Q5"
+      ],
+      "successGate": "非锚定多活体实际聚至同一刃窗",
+      "noGate": "远端分点或孤王无可牵群，不凭空补生小怪",
+      "requiresGu": 0,
+      "requiresVenerable": false
+    },
+    {
+      "kitId": "K2",
+      "name": "星枢截命",
+      "guardianIds": [
+        "dongfang_changfan",
+        "zi_shan"
+      ],
+      "signature": {
+        "weaponFormId": "thunder",
+        "stance": "A"
+      },
+      "corePrimitiveIds": [
+        "DF_ORB",
+        "ZS_INTERRUPT"
+      ],
+      "strongQuestions": [
+        "Q2",
+        "Q6"
+      ],
+      "counterQuestions": [
+        "Q4",
+        "Q8"
+      ],
+      "successGate": "先有真实转球或真截断，仍有下一可伤部件/读条",
+      "noGate": "已起飞的弹与不可断突袭不能充数",
+      "requiresGu": 0,
+      "requiresVenerable": false
+    },
+    {
+      "kitId": "K3",
+      "name": "一剑裂壳",
+      "guardianIds": [
+        "bo_qing",
+        "hei_loulan"
+      ],
+      "signature": {
+        "weaponFormId": "blade",
+        "stance": "B"
+      },
+      "corePrimitiveIds": [
+        "BQ_FRACTURE",
+        "HL_BREACH"
+      ],
+      "strongQuestions": [
+        "Q3",
+        "Q6"
+      ],
+      "counterQuestions": [
+        "Q1",
+        "Q8"
+      ],
+      "successGate": "同壳代有真实空门，后续原生重击实际入缝",
+      "noGate": "分散密群和多角弹水没有可破的壳",
+      "requiresGu": 0,
+      "requiresVenerable": false
+    },
+    {
+      "kitId": "K4",
+      "name": "归元借命",
+      "guardianIds": [
+        "chu_du",
+        "chen_yi"
+      ],
+      "signature": {
+        "weaponFormId": "blade",
+        "stance": "A"
+      },
+      "corePrimitiveIds": [
+        "CD_ANCHOR",
+        "CY_LANTERN"
+      ],
+      "strongQuestions": [
+        "Q4",
+        "Q5"
+      ],
+      "counterQuestions": [
+        "Q7",
+        "Q8"
+      ],
+      "successGate": "实有致死/救灯需求才可归因；守住一拍后接真实输出机会",
+      "noGate": "双灯分靶和多角弹流不是一处代承能答全的",
+      "requiresGu": 0,
+      "requiresVenerable": false
+    },
+    {
+      "kitId": "K5",
+      "name": "瘟鼎留痕",
+      "guardianIds": [
+        "bai_ningbing",
+        "lu_weiyin"
+      ],
+      "signature": {
+        "weaponFormId": "gu",
+        "stance": "B"
+      },
+      "corePrimitiveIds": [
+        "BN_FROST",
+        "LW_WALL"
+      ],
+      "strongQuestions": [
+        "Q5",
+        "Q7",
+        "Q8"
+      ],
+      "counterQuestions": [
+        "Q3",
+        "Q6"
+      ],
+      "successGate": "有实际承压站区，经有效墙/凝弹得以站住，由主角原生毒域后续真命中",
+      "noGate": "硬盾和分立远柱迫使离阵，不能虚记毒跳",
+      "requiresGu": 0,
+      "requiresVenerable": false
+    },
+    {
+      "kitId": "K6",
+      "name": "镜天还锋",
+      "guardianIds": [
+        "qihai_laozu",
+        "long_gong"
+      ],
+      "signature": {
+        "weaponFormId": "sword",
+        "stance": "B"
+      },
+      "corePrimitiveIds": [
+        "QH_RETURN",
+        "LG_INTERCEPT"
+      ],
+      "strongQuestions": [
+        "Q2",
+        "Q8"
+      ],
+      "counterQuestions": [
+        "Q1",
+        "Q5"
+      ],
+      "successGate": "真实入射弹实际被截；只有确实打到同代活核才另记返核",
+      "noGate": "无发射者的密群或孤王不可自造弹根",
+      "requiresGu": 0,
+      "requiresVenerable": false
+    }
+  ],
+  "kitMatchups": [
+    {
+      "roomId": "abyss.Q1",
+      "kitId": "K1",
+      "classification": "spotlight",
+      "requiredEvidence": "非锚定多活体实际聚至同一刃窗；六只可杀单位分三股，逼选择克制抢先手，保同批三体真命中。",
+      "fallbackRouteId": "R_Q1_rank",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q1",
+      "kitId": "K2",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。孤王/尸体不计，两个真牵不代表三人受击。",
+      "fallbackRouteId": "R_Q1_rank",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q1",
+      "kitId": "K3",
+      "classification": "counter",
+      "requiredEvidence": "分散密群和多角弹水没有可破的壳；孤王/尸体不计，两个真牵不代表三人受击。",
+      "fallbackRouteId": "R_Q1_rank",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q1",
+      "kitId": "K4",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。孤王/尸体不计，两个真牵不代表三人受击。",
+      "fallbackRouteId": "R_Q1_rank",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q1",
+      "kitId": "K5",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。孤王/尸体不计，两个真牵不代表三人受击。",
+      "fallbackRouteId": "R_Q1_rank",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q1",
+      "kitId": "K6",
+      "classification": "counter",
+      "requiredEvidence": "无发射者的密群或孤王不可自造弹根；孤王/尸体不计，两个真牵不代表三人受击。",
+      "fallbackRouteId": "R_Q1_rank",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q2",
+      "kitId": "K1",
+      "classification": "counter",
+      "requiredEvidence": "远端分点或孤王无可牵群，不凭空补生小怪；只敲前盾或一箭两次采样不算断两矢。",
+      "fallbackRouteId": "R_Q2_flank",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q2",
+      "kitId": "K2",
+      "classification": "spotlight",
+      "requiredEvidence": "先有真实转球或真截断，仍有下一可伤部件/读条；双开火点相距至少5wu，同轮两箭和可断巫祝分开记账。",
+      "fallbackRouteId": "R_Q2_flank",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q2",
+      "kitId": "K3",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。只敲前盾或一箭两次采样不算断两矢。",
+      "fallbackRouteId": "R_Q2_flank",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q2",
+      "kitId": "K4",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。只敲前盾或一箭两次采样不算断两矢。",
+      "fallbackRouteId": "R_Q2_flank",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q2",
+      "kitId": "K5",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。只敲前盾或一箭两次采样不算断两矢。",
+      "fallbackRouteId": "R_Q2_flank",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q2",
+      "kitId": "K6",
+      "classification": "spotlight",
+      "requiredEvidence": "真实入射弹实际被截；只有确实打到同代活核才另记返核；双开火点相距至少5wu，同轮两箭和可断巫祝分开记账。",
+      "fallbackRouteId": "R_Q2_flank",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q3",
+      "kitId": "K1",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。擦伤和免疫期间受击不冒充真破定。",
+      "fallbackRouteId": "R_Q3_pressure",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q3",
+      "kitId": "K2",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。擦伤和免疫期间受击不冒充真破定。",
+      "fallbackRouteId": "R_Q3_pressure",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q3",
+      "kitId": "K3",
+      "classification": "spotlight",
+      "requiredEvidence": "同壳代有真实空门，后续原生重击实际入缝；原盾旁保留可诱撞柱，空门左右侧不同，不能一直在正面。",
+      "fallbackRouteId": "R_Q3_pressure",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q3",
+      "kitId": "K4",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。擦伤和免疫期间受击不冒充真破定。",
+      "fallbackRouteId": "R_Q3_pressure",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q3",
+      "kitId": "K5",
+      "classification": "counter",
+      "requiredEvidence": "硬盾和分立远柱迫使离阵，不能虚记毒跳；擦伤和免疫期间受击不冒充真破定。",
+      "fallbackRouteId": "R_Q3_pressure",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q3",
+      "kitId": "K6",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。擦伤和免疫期间受击不冒充真破定。",
+      "fallbackRouteId": "R_Q3_pressure",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q4",
+      "kitId": "K1",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。残影不算施法者，进救援范围不等代承。",
+      "fallbackRouteId": "R_Q4_walk",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q4",
+      "kitId": "K2",
+      "classification": "counter",
+      "requiredEvidence": "已起飞的弹与不可断突袭不能充数；残影不算施法者，进救援范围不等代承。",
+      "fallbackRouteId": "R_Q4_walk",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q4",
+      "kitId": "K3",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。残影不算施法者，进救援范围不等代承。",
+      "fallbackRouteId": "R_Q4_walk",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q4",
+      "kitId": "K4",
+      "classification": "spotlight",
+      "requiredEvidence": "实有致死/救灯需求才可归因；守住一拍后接真实输出机会；两道锁各认自己真实目标。应给后排保留绕柱线，自己避让不替他脱线。",
+      "fallbackRouteId": "R_Q4_walk",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q4",
+      "kitId": "K5",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。残影不算施法者，进救援范围不等代承。",
+      "fallbackRouteId": "R_Q4_walk",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q4",
+      "kitId": "K6",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。残影不算施法者，进救援范围不等代承。",
+      "fallbackRouteId": "R_Q4_walk",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q5",
+      "kitId": "K1",
+      "classification": "counter",
+      "requiredEvidence": "远端分点或孤王无可牵群，不凭空补生小怪；重复打第一相、无危险摆墙均无分。",
+      "fallbackRouteId": "R_Q5_rear",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q5",
+      "kitId": "K2",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。重复打第一相、无危险摆墙均无分。",
+      "fallbackRouteId": "R_Q5_rear",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q5",
+      "kitId": "K3",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。重复打第一相、无危险摆墙均无分。",
+      "fallbackRouteId": "R_Q5_rear",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q5",
+      "kitId": "K4",
+      "classification": "spotlight",
+      "requiredEvidence": "实有致死/救灯需求才可归因；守住一拍后接真实输出机会；不用反复破定。两代各需正伤；另有分离原生重击可横撤、真会受压时才可守墙。",
+      "fallbackRouteId": "R_Q5_rear",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q5",
+      "kitId": "K5",
+      "classification": "spotlight",
+      "requiredEvidence": "有实际承压站区，经有效墙/凝弹得以站住，由主角原生毒域后续真命中；不用反复破定。两代各需正伤；另有分离原生重击可横撤、真会受压时才可守墙。",
+      "fallbackRouteId": "R_Q5_rear",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q5",
+      "kitId": "K6",
+      "classification": "counter",
+      "requiredEvidence": "无发射者的密群或孤王不可自造弹根；重复打第一相、无危险摆墙均无分。",
+      "fallbackRouteId": "R_Q5_rear",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q6",
+      "kitId": "K1",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。无真实壳边不给K3化学联动。错代柱不受击。",
+      "fallbackRouteId": "R_Q6_part",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q6",
+      "kitId": "K2",
+      "classification": "spotlight",
+      "requiredEvidence": "先有真实转球或真截断，仍有下一可伤部件/读条；近印守72刻；远阀预留一段同HP预算薄壳，须先出真空门。也能截守阀者。",
+      "fallbackRouteId": "R_Q6_part",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q6",
+      "kitId": "K3",
+      "classification": "spotlight",
+      "requiredEvidence": "同壳代有真实空门，后续原生重击实际入缝；近印守72刻；远阀预留一段同HP预算薄壳，须先出真空门。也能截守阀者。",
+      "fallbackRouteId": "R_Q6_part",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q6",
+      "kitId": "K4",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。无真实壳边不给K3化学联动。错代柱不受击。",
+      "fallbackRouteId": "R_Q6_part",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q6",
+      "kitId": "K5",
+      "classification": "counter",
+      "requiredEvidence": "硬盾和分立远柱迫使离阵，不能虚记毒跳；无真实壳边不给K3化学联动。错代柱不受击。",
+      "fallbackRouteId": "R_Q6_part",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q6",
+      "kitId": "K6",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。无真实壳边不给K3化学联动。错代柱不受击。",
+      "fallbackRouteId": "R_Q6_part",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q7",
+      "kitId": "K1",
+      "classification": "spotlight",
+      "requiredEvidence": "非锚定多活体实际聚至同一刃窗；两标同轮；留下一名已在预算内的护灯单位真实进攻，可走开或挡实击后保站区。",
+      "fallbackRouteId": "R_Q7_killcaster",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q7",
+      "kitId": "K2",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。一体未死、兑现后击杀、消除光束特效均不算阻供。",
+      "fallbackRouteId": "R_Q7_killcaster",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q7",
+      "kitId": "K3",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。一体未死、兑现后击杀、消除光束特效均不算阻供。",
+      "fallbackRouteId": "R_Q7_killcaster",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q7",
+      "kitId": "K4",
+      "classification": "counter",
+      "requiredEvidence": "双灯分靶和多角弹流不是一处代承能答全的；一体未死、兑现后击杀、消除光束特效均不算阻供。",
+      "fallbackRouteId": "R_Q7_killcaster",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q7",
+      "kitId": "K5",
+      "classification": "spotlight",
+      "requiredEvidence": "有实际承压站区，经有效墙/凝弹得以站住，由主角原生毒域后续真命中；两标同轮；留下一名已在预算内的护灯单位真实进攻，可走开或挡实击后保站区。",
+      "fallbackRouteId": "R_Q7_killcaster",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q7",
+      "kitId": "K6",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。一体未死、兑现后击杀、消除光束特效均不算阻供。",
+      "fallbackRouteId": "R_Q7_killcaster",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q8",
+      "kitId": "K1",
+      "classification": "neutral",
+      "requiredEvidence": "走本房普通路线；本队未因招牌动作额外获分。截住但返线空、换相、飞行超96刻均不叫返核成功。",
+      "fallbackRouteId": "R_Q8_gap",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q8",
+      "kitId": "K2",
+      "classification": "counter",
+      "requiredEvidence": "已起飞的弹与不可断突袭不能充数；截住但返线空、换相、飞行超96刻均不叫返核成功。",
+      "fallbackRouteId": "R_Q8_gap",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q8",
+      "kitId": "K3",
+      "classification": "counter",
+      "requiredEvidence": "分散密群和多角弹水没有可破的壳；截住但返线空、换相、飞行超96刻均不叫返核成功。",
+      "fallbackRouteId": "R_Q8_gap",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q8",
+      "kitId": "K4",
+      "classification": "counter",
+      "requiredEvidence": "双灯分靶和多角弹流不是一处代承能答全的；截住但返线空、换相、飞行超96刻均不叫返核成功。",
+      "fallbackRouteId": "R_Q8_gap",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q8",
+      "kitId": "K5",
+      "classification": "spotlight",
+      "requiredEvidence": "有实际承压站区，经有效墙/凝弹得以站住，由主角原生毒域后续真命中；扇间净宽不少于1.2wu；核是同一真实发射者的在场部件，不增血条。",
+      "fallbackRouteId": "R_Q8_gap",
+      "classScope": "结构性就业，不是禁配或胜率"
+    },
+    {
+      "roomId": "abyss.Q8",
+      "kitId": "K6",
+      "classification": "spotlight",
+      "requiredEvidence": "真实入射弹实际被截；只有确实打到同代活核才另记返核；扇间净宽不少于1.2wu；核是同一真实发射者的在场部件，不增血条。",
+      "fallbackRouteId": "R_Q8_gap",
+      "classScope": "结构性就业，不是禁配或胜率"
+    }
+  ],
+  "boons": [
+    {
+      "boonId": "boon_formation_lines",
+      "echoId": "t4.formation_lines",
+      "sourceName": "合纵灵枢",
+      "sourceRarity": "rare",
+      "sourceArchetype": "formation",
+      "echoName": "交汇落阵",
+      "op": "chooseWaypoint",
+      "selector": "最靠近交汇口的可走阵脚",
+      "tradeoff": "占用下一段既有移动，走完才可出招，不能移动敌人或拖拽阵盘",
+      "maxWaypointOffsetWorld": 0.8,
+      "maxTurnDegrees": 0,
+      "maxDelayTicks": 0,
+      "maxChangesPerAttempt": 1,
+      "sourceEffectImported": false,
+      "extraDamageBps": 0,
+      "extraTargets": 0,
+      "extraEnergy": 0,
+      "createsRoot": false,
+      "requiredForPass": false,
+      "activation": "first eligible native decision with genuine alternative; policy never drives from an Observation",
+      "positiveKitIds": [
+        "K1",
+        "K5"
+      ],
+      "counterKitIds": [
+        "K2",
+        "K3"
+      ],
+      "offeredRoomIds": [
+        "abyss.Q1",
+        "abyss.Q3",
+        "abyss.Q7"
+      ],
+      "selectorTag": "cohortChokeWalkable",
+      "boundsUnit": "offset of destination, not position traversed this tick, world units"
+    },
+    {
+      "boonId": "boon_bamboo_rhythm",
+      "echoId": "t4.bamboo_rhythm",
+      "sourceName": "竹间听风",
+      "sourceRarity": "common",
+      "sourceArchetype": "sword",
+      "echoName": "侧步归线",
+      "op": "chooseWaypoint",
+      "selector": "在可见来线外侧选择最近安全落点",
+      "tradeoff": "用原生步速走，少打一拍；不加攻速、闪避或无敌",
+      "maxWaypointOffsetWorld": 0.7,
+      "maxTurnDegrees": 0,
+      "maxDelayTicks": 0,
+      "maxChangesPerAttempt": 1,
+      "sourceEffectImported": false,
+      "extraDamageBps": 0,
+      "extraTargets": 0,
+      "extraEnergy": 0,
+      "createsRoot": false,
+      "requiredForPass": false,
+      "activation": "first eligible native decision with genuine alternative; policy never drives from an Observation",
+      "positiveKitIds": [
+        "K1",
+        "K4"
+      ],
+      "counterKitIds": [
+        "K5",
+        "K6"
+      ],
+      "offeredRoomIds": [
+        "abyss.Q1",
+        "abyss.Q4"
+      ],
+      "selectorTag": "outsideLockedTrack",
+      "boundsUnit": "offset of destination, not position traversed this tick, world units"
+    },
+    {
+      "boonId": "boon_toxic_seed",
+      "echoId": "t4.toxic_seed",
+      "sourceName": "一念生蛊",
+      "sourceRarity": "common",
+      "sourceArchetype": "poison",
+      "echoName": "圈心前置",
+      "op": "chooseAim",
+      "selector": "将本次已有地面/扇形动作的瞄点从首只前移到合法聚集点",
+      "tradeoff": "只可移动既有中心，不添毒、半径或目标数。首只跑出新圈会漏",
+      "maxWaypointOffsetWorld": 0.6,
+      "maxTurnDegrees": 0,
+      "maxDelayTicks": 0,
+      "maxChangesPerAttempt": 1,
+      "sourceEffectImported": false,
+      "extraDamageBps": 0,
+      "extraTargets": 0,
+      "extraEnergy": 0,
+      "createsRoot": false,
+      "requiredForPass": false,
+      "activation": "first eligible native decision with genuine alternative; policy never drives from an Observation",
+      "positiveKitIds": [
+        "K1",
+        "K5"
+      ],
+      "counterKitIds": [
+        "K2",
+        "K3"
+      ],
+      "offeredRoomIds": [
+        "abyss.Q1",
+        "abyss.Q5"
+      ],
+      "selectorTag": "liveCohortCentre",
+      "boundsUnit": "offset of aim point in world units; new point must still be inside old action geometry"
+    },
+    {
+      "boonId": "boon_thunder_seed",
+      "echoId": "t4.thunder_seed",
+      "sourceName": "雷火相召",
+      "sourceRarity": "common",
+      "sourceArchetype": "thunder",
+      "echoName": "候隙留招",
+      "op": "holdOne",
+      "selector": "在已公开的可断读条/裂缝到达前最多留住一次原生就绪动作",
+      "tradeoff": "最多迟18刻，超过上限按届时原AI合法方案处理，不补发或返能",
+      "maxWaypointOffsetWorld": 0,
+      "maxTurnDegrees": 0,
+      "maxDelayTicks": 18,
+      "maxChangesPerAttempt": 1,
+      "sourceEffectImported": false,
+      "extraDamageBps": 0,
+      "extraTargets": 0,
+      "extraEnergy": 0,
+      "createsRoot": false,
+      "requiredForPass": false,
+      "activation": "first eligible native decision with genuine alternative; policy never drives from an Observation",
+      "positiveKitIds": [
+        "K2",
+        "K3"
+      ],
+      "counterKitIds": [
+        "K1",
+        "K4"
+      ],
+      "offeredRoomIds": [
+        "abyss.Q2",
+        "abyss.Q6"
+      ],
+      "selectorTag": "visibleWindowOpensAfterReady",
+      "boundsUnit": "actual integer ticks delayed; do not execute on expired windows"
+    },
+    {
+      "boonId": "boon_sword_ring",
+      "echoId": "t4.sword_ring",
+      "sourceName": "远剑近斩",
+      "sourceRarity": "epic",
+      "sourceArchetype": "sword",
+      "echoName": "返线偏舵",
+      "op": "chooseHeading",
+      "selector": "给一次既有回程或贯穿直线选靠活来源的方位",
+      "tradeoff": "转向只在既有可瞄锥内；新线不兼旧线，不增飞剑、穿透、反弹或真核",
+      "maxWaypointOffsetWorld": 0,
+      "maxTurnDegrees": 22.5,
+      "maxDelayTicks": 0,
+      "maxChangesPerAttempt": 1,
+      "sourceEffectImported": false,
+      "extraDamageBps": 0,
+      "extraTargets": 0,
+      "extraEnergy": 0,
+      "createsRoot": false,
+      "requiredForPass": false,
+      "activation": "first eligible native decision with genuine alternative; policy never drives from an Observation",
+      "positiveKitIds": [
+        "K1",
+        "K6"
+      ],
+      "counterKitIds": [
+        "K3",
+        "K5"
+      ],
+      "offeredRoomIds": [
+        "abyss.Q2",
+        "abyss.Q8"
+      ],
+      "selectorTag": "liveEmitterFacing",
+      "boundsUnit": "signed turn in degrees inside native ability turn cone"
+    },
+    {
+      "boonId": "boon_crit_edge",
+      "echoId": "t4.crit_edge",
+      "sourceName": "太阿锋锐",
+      "sourceRarity": "common",
+      "sourceArchetype": "sword",
+      "echoName": "挑缝点名",
+      "op": "chooseTarget",
+      "selector": "同一原生可击候选集内优先正暴露的壳侧/目标施术者",
+      "tradeoff": "放弃最近的一名，保持原射程/视线与自然暴击结果，拒绝隔盾穿人",
+      "maxWaypointOffsetWorld": 0,
+      "maxTurnDegrees": 0,
+      "maxDelayTicks": 0,
+      "maxChangesPerAttempt": 1,
+      "sourceEffectImported": false,
+      "extraDamageBps": 0,
+      "extraTargets": 0,
+      "extraEnergy": 0,
+      "createsRoot": false,
+      "requiredForPass": false,
+      "activation": "first eligible native decision with genuine alternative; policy never drives from an Observation",
+      "positiveKitIds": [
+        "K2",
+        "K3"
+      ],
+      "counterKitIds": [
+        "K4",
+        "K5"
+      ],
+      "offeredRoomIds": [
+        "abyss.Q2",
+        "abyss.Q3"
+      ],
+      "selectorTag": "visibleExposedOrInterruptible",
+      "boundsUnit": "one uid out of legal native target set, no other target retained"
+    },
+    {
+      "boonId": "boon_melee_whirl",
+      "echoId": "t4.melee_whirl",
+      "sourceName": "巨刃横空",
+      "sourceRarity": "epic",
+      "sourceArchetype": "sword",
+      "echoName": "斜锋择角",
+      "op": "chooseHeading",
+      "selector": "已有可转劈/扇刃取更靠近裂口或窄口中轴的方向",
+      "tradeoff": "至多转30度且不增加原扇角、半径或段数。另一侧移出本次实击范围",
+      "maxWaypointOffsetWorld": 0,
+      "maxTurnDegrees": 30,
+      "maxDelayTicks": 0,
+      "maxChangesPerAttempt": 1,
+      "sourceEffectImported": false,
+      "extraDamageBps": 0,
+      "extraTargets": 0,
+      "extraEnergy": 0,
+      "createsRoot": false,
+      "requiredForPass": false,
+      "activation": "first eligible native decision with genuine alternative; policy never drives from an Observation",
+      "positiveKitIds": [
+        "K1",
+        "K3"
+      ],
+      "counterKitIds": [
+        "K2",
+        "K6"
+      ],
+      "offeredRoomIds": [
+        "abyss.Q3",
+        "abyss.Q6"
+      ],
+      "selectorTag": "seamOrChokeHeading",
+      "boundsUnit": "signed turn in degrees inside native ability turn cone"
+    },
+    {
+      "boonId": "boon_jade_skin",
+      "echoId": "t4.jade_skin",
+      "sourceName": "玉骨长生",
+      "sourceRarity": "common",
+      "sourceArchetype": "universal",
+      "echoName": "靠柱留身",
+      "op": "chooseWaypoint",
+      "selector": "选一个沿当前实体柱/墙保护侧的近落点",
+      "tradeoff": "用真实步速靠柱，缩短追击距离而非回血；所依赖墙毁即走开放路",
+      "maxWaypointOffsetWorld": 0.75,
+      "maxTurnDegrees": 0,
+      "maxDelayTicks": 0,
+      "maxChangesPerAttempt": 1,
+      "sourceEffectImported": false,
+      "extraDamageBps": 0,
+      "extraTargets": 0,
+      "extraEnergy": 0,
+      "createsRoot": false,
+      "requiredForPass": false,
+      "activation": "first eligible native decision with genuine alternative; policy never drives from an Observation",
+      "positiveKitIds": [
+        "K4",
+        "K5"
+      ],
+      "counterKitIds": [
+        "K1",
+        "K2"
+      ],
+      "offeredRoomIds": [
+        "abyss.Q4",
+        "abyss.Q5"
+      ],
+      "selectorTag": "actualCoverNearSide",
+      "boundsUnit": "offset of destination, not position traversed this tick, world units"
+    },
+    {
+      "boonId": "boon_iron_heart",
+      "echoId": "t4.iron_heart",
+      "sourceName": "铁衣壮胆",
+      "sourceRarity": "rare",
+      "sourceArchetype": "universal",
+      "echoName": "压步不追",
+      "op": "holdOne",
+      "selector": "将下一次前追留在当前合法落点，换一个晚些的追步",
+      "tradeoff": "最多停22刻，不能暂停敌方/免伤或回灯；窗口已错过则正常吃亏",
+      "maxWaypointOffsetWorld": 0,
+      "maxTurnDegrees": 0,
+      "maxDelayTicks": 22,
+      "maxChangesPerAttempt": 1,
+      "sourceEffectImported": false,
+      "extraDamageBps": 0,
+      "extraTargets": 0,
+      "extraEnergy": 0,
+      "createsRoot": false,
+      "requiredForPass": false,
+      "activation": "first eligible native decision with genuine alternative; policy never drives from an Observation",
+      "positiveKitIds": [
+        "K3",
+        "K4"
+      ],
+      "counterKitIds": [
+        "K2",
+        "K6"
+      ],
+      "offeredRoomIds": [
+        "abyss.Q4",
+        "abyss.Q7"
+      ],
+      "selectorTag": "pursuitWouldBreakAnchor",
+      "boundsUnit": "actual integer ticks delayed; do not execute on expired windows"
+    },
+    {
+      "boonId": "boon_venom_shell",
+      "echoId": "t4.venom_shell",
+      "sourceName": "蛊甲护体",
+      "sourceRarity": "epic",
+      "sourceArchetype": "poison",
+      "echoName": "贴壁绕步",
+      "op": "chooseWaypoint",
+      "selector": "将受威胁者下一段行动绕到已存在的活挡体侧边",
+      "tradeoff": "保留原生路径长度/步速；无障碍绕行合法证据不传送，不造毒盾",
+      "maxWaypointOffsetWorld": 0.9,
+      "maxTurnDegrees": 0,
+      "maxDelayTicks": 0,
+      "maxChangesPerAttempt": 1,
+      "sourceEffectImported": false,
+      "extraDamageBps": 0,
+      "extraTargets": 0,
+      "extraEnergy": 0,
+      "createsRoot": false,
+      "requiredForPass": false,
+      "activation": "first eligible native decision with genuine alternative; policy never drives from an Observation",
+      "positiveKitIds": [
+        "K4",
+        "K5"
+      ],
+      "counterKitIds": [
+        "K2",
+        "K3"
+      ],
+      "offeredRoomIds": [
+        "abyss.Q5",
+        "abyss.Q7"
+      ],
+      "selectorTag": "liveBarrierProtectedSide",
+      "boundsUnit": "offset of destination, not position traversed this tick, world units"
+    },
+    {
+      "boonId": "boon_thunder_arc",
+      "echoId": "t4.thunder_arc",
+      "sourceName": "九转雷种",
+      "sourceRarity": "rare",
+      "sourceArchetype": "thunder",
+      "echoName": "轮转次靶",
+      "op": "chooseTarget",
+      "selector": "依公开先后，从候选中把下一击让给另一枚当前可作用的次靶",
+      "tradeoff": "只重排一个原生目标；原首靶不再受这份金额，不产生额外跳数",
+      "maxWaypointOffsetWorld": 0,
+      "maxTurnDegrees": 0,
+      "maxDelayTicks": 0,
+      "maxChangesPerAttempt": 1,
+      "sourceEffectImported": false,
+      "extraDamageBps": 0,
+      "extraTargets": 0,
+      "extraEnergy": 0,
+      "createsRoot": false,
+      "requiredForPass": false,
+      "activation": "first eligible native decision with genuine alternative; policy never drives from an Observation",
+      "positiveKitIds": [
+        "K2",
+        "K6"
+      ],
+      "counterKitIds": [
+        "K1",
+        "K4"
+      ],
+      "offeredRoomIds": [
+        "abyss.Q6",
+        "abyss.Q8"
+      ],
+      "selectorTag": "secondIndependentLiveSource",
+      "boundsUnit": "one uid out of legal native target set, no other target retained"
+    },
+    {
+      "boonId": "boon_orbit_aegis",
+      "echoId": "t4.orbit_aegis",
+      "sourceName": "星壁截弹",
+      "sourceRarity": "epic",
+      "sourceArchetype": "formation",
+      "echoName": "截线定锚",
+      "op": "chooseWaypoint",
+      "selector": "预选距当前脚位最近、处在下一真弹扫掠线边的可走点",
+      "tradeoff": "不造拦截、星枢或充能；要以本来可用的防御动作真挡，失手则可能吃实弹",
+      "maxWaypointOffsetWorld": 0.65,
+      "maxTurnDegrees": 0,
+      "maxDelayTicks": 0,
+      "maxChangesPerAttempt": 1,
+      "sourceEffectImported": false,
+      "extraDamageBps": 0,
+      "extraTargets": 0,
+      "extraEnergy": 0,
+      "createsRoot": false,
+      "requiredForPass": false,
+      "activation": "first eligible native decision with genuine alternative; policy never drives from an Observation",
+      "positiveKitIds": [
+        "K5",
+        "K6"
+      ],
+      "counterKitIds": [
+        "K1",
+        "K3"
+      ],
+      "offeredRoomIds": [
+        "abyss.Q8"
+      ],
+      "selectorTag": "walkableLiveBoltEdge",
+      "boundsUnit": "offset of destination, not position traversed this tick, world units"
+    }
+  ],
+  "boonMatchups": [
+    {
+      "boonId": "boon_formation_lines",
+      "kitId": "K1",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q3",
+        "abyss.Q7"
+      ],
+      "evidence": "密群原刃/主角毒域能落在合流处",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_formation_lines",
+      "kitId": "K2",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q3",
+        "abyss.Q7"
+      ],
+      "evidence": "离远读条/盾缝更远，牺牲第一拍",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_formation_lines",
+      "kitId": "K3",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q3",
+        "abyss.Q7"
+      ],
+      "evidence": "离远读条/盾缝更远，牺牲第一拍",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_formation_lines",
+      "kitId": "K4",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q3",
+        "abyss.Q7"
+      ],
+      "evidence": "本签不额外触发归元借命核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_formation_lines",
+      "kitId": "K5",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q3",
+        "abyss.Q7"
+      ],
+      "evidence": "密群原刃/主角毒域能落在合流处",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_formation_lines",
+      "kitId": "K6",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q3",
+        "abyss.Q7"
+      ],
+      "evidence": "本签不额外触发镜天还锋核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_bamboo_rhythm",
+      "kitId": "K1",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q4"
+      ],
+      "evidence": "让正面合流或锁后横撤留出一条线",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_bamboo_rhythm",
+      "kitId": "K2",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q4"
+      ],
+      "evidence": "本签不额外触发星枢截命核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_bamboo_rhythm",
+      "kitId": "K3",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q4"
+      ],
+      "evidence": "本签不额外触发一剑裂壳核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_bamboo_rhythm",
+      "kitId": "K4",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q4"
+      ],
+      "evidence": "让正面合流或锁后横撤留出一条线",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_bamboo_rhythm",
+      "kitId": "K5",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q4"
+      ],
+      "evidence": "离开受护站区或拦弹轴，不能边离开边记留位",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_bamboo_rhythm",
+      "kitId": "K6",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q4"
+      ],
+      "evidence": "离开受护站区或拦弹轴，不能边离开边记留位",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_toxic_seed",
+      "kitId": "K1",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q5"
+      ],
+      "evidence": "聚怪后的中心或受护毒区覆盖真活体",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_toxic_seed",
+      "kitId": "K2",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q5"
+      ],
+      "evidence": "远点/盾缝偏离新中心，读条或真弱点仍在原处",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_toxic_seed",
+      "kitId": "K3",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q5"
+      ],
+      "evidence": "远点/盾缝偏离新中心，读条或真弱点仍在原处",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_toxic_seed",
+      "kitId": "K4",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q5"
+      ],
+      "evidence": "本签不额外触发归元借命核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_toxic_seed",
+      "kitId": "K5",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q5"
+      ],
+      "evidence": "聚怪后的中心或受护毒区覆盖真活体",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_toxic_seed",
+      "kitId": "K6",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q1",
+        "abyss.Q5"
+      ],
+      "evidence": "本签不额外触发镜天还锋核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_thunder_seed",
+      "kitId": "K1",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q6"
+      ],
+      "evidence": "等候可能失去密群夹口或既有保护行动时机",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_thunder_seed",
+      "kitId": "K2",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q6"
+      ],
+      "evidence": "读条与壳缝迟到少量刻时能将已就绪动作保到窗内",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_thunder_seed",
+      "kitId": "K3",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q6"
+      ],
+      "evidence": "读条与壳缝迟到少量刻时能将已就绪动作保到窗内",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_thunder_seed",
+      "kitId": "K4",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q6"
+      ],
+      "evidence": "等候可能失去密群夹口或既有保护行动时机",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_thunder_seed",
+      "kitId": "K5",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q6"
+      ],
+      "evidence": "本签不额外触发瘟鼎留痕核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_thunder_seed",
+      "kitId": "K6",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q6"
+      ],
+      "evidence": "本签不额外触发镜天还锋核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_sword_ring",
+      "kitId": "K1",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q8"
+      ],
+      "evidence": "调整回剑来路能扫到夹口活体或对准可打发射者",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_sword_ring",
+      "kitId": "K2",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q8"
+      ],
+      "evidence": "本签不额外触发星枢截命核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_sword_ring",
+      "kitId": "K3",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q8"
+      ],
+      "evidence": "转弯后错盾缝/离开毒域；没有可重瞄的线就不启用",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_sword_ring",
+      "kitId": "K4",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q8"
+      ],
+      "evidence": "本签不额外触发归元借命核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_sword_ring",
+      "kitId": "K5",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q8"
+      ],
+      "evidence": "转弯后错盾缝/离开毒域；没有可重瞄的线就不启用",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_sword_ring",
+      "kitId": "K6",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q8"
+      ],
+      "evidence": "调整回剑来路能扫到夹口活体或对准可打发射者",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_crit_edge",
+      "kitId": "K1",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q3"
+      ],
+      "evidence": "本签不额外触发青风合潮核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_crit_edge",
+      "kitId": "K2",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q3"
+      ],
+      "evidence": "把原有一击投给正暴露部件而非前方伪目标",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_crit_edge",
+      "kitId": "K3",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q3"
+      ],
+      "evidence": "把原有一击投给正暴露部件而非前方伪目标",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_crit_edge",
+      "kitId": "K4",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q3"
+      ],
+      "evidence": "改点远端可能错过救援线或舍弃已站稳的群点",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_crit_edge",
+      "kitId": "K5",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q3"
+      ],
+      "evidence": "改点远端可能错过救援线或舍弃已站稳的群点",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_crit_edge",
+      "kitId": "K6",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q2",
+        "abyss.Q3"
+      ],
+      "evidence": "本签不额外触发镜天还锋核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_melee_whirl",
+      "kitId": "K1",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q3",
+        "abyss.Q6"
+      ],
+      "evidence": "扇口对准开隙或三体快线，不同时保原扇",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_melee_whirl",
+      "kitId": "K2",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q3",
+        "abyss.Q6"
+      ],
+      "evidence": "转到内侧反而够不到分立部件或背后的返弹核",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_melee_whirl",
+      "kitId": "K3",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q3",
+        "abyss.Q6"
+      ],
+      "evidence": "扇口对准开隙或三体快线，不同时保原扇",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_melee_whirl",
+      "kitId": "K4",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q3",
+        "abyss.Q6"
+      ],
+      "evidence": "本签不额外触发归元借命核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_melee_whirl",
+      "kitId": "K5",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q3",
+        "abyss.Q6"
+      ],
+      "evidence": "本签不额外触发瘟鼎留痕核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_melee_whirl",
+      "kitId": "K6",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q3",
+        "abyss.Q6"
+      ],
+      "evidence": "转到内侧反而够不到分立部件或背后的返弹核",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_jade_skin",
+      "kitId": "K1",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q4",
+        "abyss.Q5"
+      ],
+      "evidence": "贴墙会放过远施术者或把夹口引散",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_jade_skin",
+      "kitId": "K2",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q4",
+        "abyss.Q5"
+      ],
+      "evidence": "贴墙会放过远施术者或把夹口引散",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_jade_skin",
+      "kitId": "K3",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q4",
+        "abyss.Q5"
+      ],
+      "evidence": "本签不额外触发一剑裂壳核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_jade_skin",
+      "kitId": "K4",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q4",
+        "abyss.Q5"
+      ],
+      "evidence": "真实威胁线/保护侧已在时更易守住下一既有动作",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_jade_skin",
+      "kitId": "K5",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q4",
+        "abyss.Q5"
+      ],
+      "evidence": "真实威胁线/保护侧已在时更易守住下一既有动作",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_jade_skin",
+      "kitId": "K6",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q4",
+        "abyss.Q5"
+      ],
+      "evidence": "本签不额外触发镜天还锋核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_iron_heart",
+      "kitId": "K1",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q4",
+        "abyss.Q7"
+      ],
+      "evidence": "本签不额外触发青风合潮核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_iron_heart",
+      "kitId": "K2",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q4",
+        "abyss.Q7"
+      ],
+      "evidence": "停步将错过远点抢断或原弹回线",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_iron_heart",
+      "kitId": "K3",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q4",
+        "abyss.Q7"
+      ],
+      "evidence": "守住盾缝或留阵中心，不追入下一次锁印",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_iron_heart",
+      "kitId": "K4",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q4",
+        "abyss.Q7"
+      ],
+      "evidence": "守住盾缝或留阵中心，不追入下一次锁印",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_iron_heart",
+      "kitId": "K5",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q4",
+        "abyss.Q7"
+      ],
+      "evidence": "本签不额外触发瘟鼎留痕核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_iron_heart",
+      "kitId": "K6",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q4",
+        "abyss.Q7"
+      ],
+      "evidence": "停步将错过远点抢断或原弹回线",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_venom_shell",
+      "kitId": "K1",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q5",
+        "abyss.Q7"
+      ],
+      "evidence": "本签不额外触发青风合潮核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_venom_shell",
+      "kitId": "K2",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q5",
+        "abyss.Q7"
+      ],
+      "evidence": "绕路可能赶不上远端柱或短露壳面",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_venom_shell",
+      "kitId": "K3",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q5",
+        "abyss.Q7"
+      ],
+      "evidence": "绕路可能赶不上远端柱或短露壳面",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_venom_shell",
+      "kitId": "K4",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q5",
+        "abyss.Q7"
+      ],
+      "evidence": "绕实际挡体保一次站区落点或避第二股冲锋",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_venom_shell",
+      "kitId": "K5",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q5",
+        "abyss.Q7"
+      ],
+      "evidence": "绕实际挡体保一次站区落点或避第二股冲锋",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_venom_shell",
+      "kitId": "K6",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q5",
+        "abyss.Q7"
+      ],
+      "evidence": "本签不额外触发镜天还锋核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_thunder_arc",
+      "kitId": "K1",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q6",
+        "abyss.Q8"
+      ],
+      "evidence": "密群提前换靶容易留残，救急中转靶浪费一拍",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_thunder_arc",
+      "kitId": "K2",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q6",
+        "abyss.Q8"
+      ],
+      "evidence": "有次源/部位才可把一次已就绪攻击给它；不重吃第一发来弹",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_thunder_arc",
+      "kitId": "K3",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q6",
+        "abyss.Q8"
+      ],
+      "evidence": "本签不额外触发一剑裂壳核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_thunder_arc",
+      "kitId": "K4",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q6",
+        "abyss.Q8"
+      ],
+      "evidence": "密群提前换靶容易留残，救急中转靶浪费一拍",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_thunder_arc",
+      "kitId": "K5",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q6",
+        "abyss.Q8"
+      ],
+      "evidence": "本签不额外触发瘟鼎留痕核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_thunder_arc",
+      "kitId": "K6",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q6",
+        "abyss.Q8"
+      ],
+      "evidence": "有次源/部位才可把一次已就绪攻击给它；不重吃第一发来弹",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_orbit_aegis",
+      "kitId": "K1",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q8"
+      ],
+      "evidence": "入弹线放弃夹口/空门，以身吃弹不能伪报拦截",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_orbit_aegis",
+      "kitId": "K2",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q8"
+      ],
+      "evidence": "本签不额外触发星枢截命核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_orbit_aegis",
+      "kitId": "K3",
+      "classification": "counter",
+      "applicability": [
+        "abyss.Q8"
+      ],
+      "evidence": "入弹线放弃夹口/空门，以身吃弹不能伪报拦截",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_orbit_aegis",
+      "kitId": "K4",
+      "classification": "neutral",
+      "applicability": [
+        "abyss.Q8"
+      ],
+      "evidence": "本签不额外触发归元借命核心：若不改变原动作的合法执行，仅作普通无签解，不计这张签就业。",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_orbit_aegis",
+      "kitId": "K5",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q8"
+      ],
+      "evidence": "实弹存在且本有合法防御；墙/冻结站位或同代发射者返线可利用",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    },
+    {
+      "boonId": "boon_orbit_aegis",
+      "kitId": "K6",
+      "classification": "synergy",
+      "applicability": [
+        "abyss.Q8"
+      ],
+      "evidence": "实弹存在且本有合法防御；墙/冻结站位或同代发射者返线可利用",
+      "noOpportunity": "不额外构造敌人、物件、读条、伤害、能量或保命条件；条件不成即未就业。"
+    }
+  ],
+  "sourceManifest": [
+    {
+      "path": "src/data/grandTowerContract.ts",
+      "symbols": [
+        "MORTAL_GRAND_CAP",
+        "GRAND_ABYSS_START",
+        "GRAND_ABYSS_BAND_SIZE",
+        "toGrandStageRef",
+        "grandStageTimeLimitSec"
+      ],
+      "verified": "600 + 4×50；15/30/45硬墙、逢50守关位置不动。"
+    },
+    {
+      "path": "src/data/abyss.ts",
+      "symbols": [
+        "abyssLayout",
+        "abyssBand",
+        "abyssAffixes",
+        "grandAbyssMultiplier"
+      ],
+      "verified": "必须传{grandTowerScale:600}，缺省是101起每15层。候选不覆写base ward/threat或原倍率。"
+    },
+    {
+      "path": "src/data/towerBoons.ts",
+      "symbols": [
+        "ROGUELIKE_BOONS",
+        "BOON_MAP"
+      ],
+      "verified": "44库签；选12个局内译签的出处，绝不搬旧effect。"
+    },
+    {
+      "path": "src/data/towerEvents.ts",
+      "symbols": [
+        "TOWER_EVENTS",
+        "rollTowerEvent",
+        "TOWER_EVENT_BOON_LABELS"
+      ],
+      "verified": "8旧事件各2选，3个内嵌附签event_*不计入44。这里只借场景索引，不调用rollTowerEvent、奖励或风险。"
+    },
+    {
+      "path": "src/engine/combat/runRules.ts",
+      "symbols": [
+        "rollBoonChoices",
+        "hasRerollChoice"
+      ],
+      "verified": "旧三选受稀有度、同形门槛等影响。T4候选固定且可弃，不改变旧抽样。"
+    },
+    {
+      "path": "src/engine/combat/CombatEngine.ts",
+      "symbols": [
+        "rollTowerEvent"
+      ],
+      "verified": "旧塔事件有实物、临时签和受伤，本案不动旧物权。"
+    },
+    {
+      "path": "src/engine/towerInk/geometry.ts",
+      "symbols": [
+        "WIDE_HALF_X",
+        "WIDE_HALF_Y",
+        "arenaHalfX",
+        "arenaHalfY"
+      ],
+      "verified": "场内用wu；横屏与触控px只作显示。"
+    }
+  ],
+  "entryPolicy": {
+    "live": "仅原深渊准入通过、实际关号及仙阶守关资格有效才叠此局内题。预览只读。",
+    "practice": "未飞升/未开带可看图；宿主正式无奖预置试演可用才实打，不写真实进度。",
+    "roomAllocation": "一题一场。用原关可分配的实体/部件和时间排题，不动该层总HP/攻击预算、王身份及守关结算；分配表只分配腾出的普通单位预算。不兼容的专用真身、仙阶试炼、活目标不足或安全路径不足时不添新怪，验题NOT_APPLICABLE、原关继续，绝不把不出题算答对。",
+    "choice": "房内固定三种T4译签取0或1；不从包或旧签池抽，默认无签，上次合法方案仅玩家预先授权才沿用。绝不发旧签本体，不变为新收藏。",
+    "noPaidRetry": true,
+    "noCalendar": true,
+    "rollsOnRefresh": 0,
+    "newRewardIds": [],
+    "newCurrencies": [],
+    "newProgressFlags": [],
+    "newDailyTasks": 0
+  },
+  "budget": {
+    "addedPermanentLog": 0,
+    "extraHpBudgetBps": 0,
+    "extraAttackBudgetBps": 0,
+    "extraOutgoingDamageBps": 0,
+    "extraRewardBps": 0,
+    "additionalTargets": 0,
+    "extraEnergy": 0,
+    "emitsRoot": false,
+    "maxEquippedEchoes": 1,
+    "maxConsumedEchoesPerAttempt": 1,
+    "cost": "只重排一个原本合法的动作或选一个可步行落点。CD、票数、耗时、伤害份额、硬锁与行动成本不变。签选放弃另一路，行动真兑现前不计就业。"
+  },
+  "semantics": {
+    "selectorOrder": "在同一可见预告和已实启的行动上先按本签谓词取候选；再按实际距原意向点升序、实体UID字典序或路点序号升序稳定破同。候选空、仅原点/原靶、原动作不能合法重瞄均退回无签路径；本签不凭空解锁任何技能。",
+    "movement": "chooseWaypoint只调整下一次原步行目标，偏移≤本签maxWaypointOffsetWorld。是要实际走到的点，不是位移脉冲；原步速/碰撞/导航障碍/时间照算。chooseHeading取原转角约束与本签最大角的交集，不扩扇形。chooseTarget仅在原动作发布时仍活、同相、视线射程内的旧候选中选一；holdOne只延后一项原动作，不延长窗，不储多个，不允许负延时。",
+    "onUse": "仅当新决策实际入队且不同于基线时，标记本次attempt该签已用。执行中目标死亡、换相、碰壁时不会返签；逐刻原生复验。弹、目标、技能原来就不存在则不发签动作，禁止读战报造根。",
+    "atomicity": "签是输入决策变体，不是一个新战斗原语。仅打断/聚怪等原有原语的消费者仍在原native根上独占核销。挂签绝不核销另一张根，也不绕过G0优先级或同队族锁；同一击不可兼旧签效果和译签收益。",
+    "scoring": "同setup同真实层、身份、阵容、种子、行动预算和输入约束；A无签，B持签（另有C持签但不同对象反例）。分别记录后件、受伤及终局；拿到签或改变了朝向，若没有不同的有效后件，不算化学联动。性价比不以面板/签稀有度/选择率编造。",
+    "freeze": "选项由floor和规则版本唯一决定；真正入场冻结attempt配置和phase代。重开同层保留题而绝不转移已消费根，读取同场重连不回补签；宿主无进行中账本则仅新开无奖试演，不允许恢复旧券冒领。",
+    "expiry": "同一尝试一次；换人/换波/同场回滚不补。正式下一层重新选择，最多仍1张；不持久化物权。无签不消耗任何余额。"
+  },
+  "negativeCases": [
+    {
+      "id": "N01",
+      "mutant": "floor=600/801/601.5/NaN",
+      "expected": "NOT_IN_R15；无签无写"
+    },
+    {
+      "id": "N02",
+      "mutant": "grandTowerScale!=600却传stage=601",
+      "expected": "NOT_IN_R15；不可把旧第101起15层转为此带"
+    },
+    {
+      "id": "N03",
+      "mutant": "重掷seed、跨日、换队或退回准备再入同层",
+      "expected": "roomId与三份候选不变"
+    },
+    {
+      "id": "N04",
+      "mutant": "拿了第二张译签或同场重复执行第一次改选",
+      "expected": "拒绝重复；最多1个有效替换"
+    },
+    {
+      "id": "N05",
+      "mutant": "原签毒伤乘1.4、灵泉过层回血或旧事件器魄奖励复制到T4",
+      "expected": "拒导入；账本不变"
+    },
+    {
+      "id": "N06",
+      "mutant": "选择后目标离开视线、已死、旧phase或不是同一原生动作候选",
+      "expected": "失去作用，不重造根，不补签"
+    },
+    {
+      "id": "N07",
+      "mutant": "仅射线图标/战报触发下一张票或 Observation 反向驱动技能",
+      "expected": "不发原生根，不退能，不结算"
+    },
+    {
+      "id": "N08",
+      "mutant": "Q7 在148刻只见灯熄光；300刻前已实际完成本轮治疗",
+      "expected": "不能补记阻供；窗口反馈不等终局"
+    },
+    {
+      "id": "N09",
+      "mutant": "Q8 拦下真弹但同代核已消失",
+      "expected": "只记真拦，不记返核精通"
+    },
+    {
+      "id": "N10",
+      "mutant": "Q4 第二锁定后排但只有主角避开",
+      "expected": "不算后排脱线，只记录实际命中的受击者"
+    },
+    {
+      "id": "N11",
+      "mutant": "无签/无尊者/0蛊，另禁1人和1主形",
+      "expected": "每房至少两条不同无护道战术仍可选；非生产胜率"
+    },
+    {
+      "id": "N12",
+      "mutant": "把签临时换位写回永久p/w/U/c/e或变为新日薪",
+      "expected": "禁入报价及经济结算；基线原资产原状"
+    },
+    {
+      "id": "N13",
+      "mutant": "附加试炼时限无法容纳两相或场上只余免疫王",
+      "expected": "不加时、不生单位；未观察题记NA不是自动通过"
+    },
+    {
+      "id": "N14",
+      "mutant": "不付真实走路时间、只改逻辑坐标或连续22刻暂停敌人",
+      "expected": "拒绝；仍按原生步速/同一时钟处理"
+    },
+    {
+      "id": "N15",
+      "mutant": "一张根先触G0后又尝试译签回灌或C2",
+      "expected": "原根已用，备择UI不是战斗根；两个独立native事件仍可分别合法处理"
+    }
+  ],
+  "decisionAdapter": {
+    "type": "reference input decision only; never an additional ticket family / damage effect",
+    "scope": "one attempt + actual native actionable intent (movement/attack/defense); source is visible, not future input, unrelated observer or an engine mutation",
+    "preconditions": [
+      "valid open attempt",
+      "equipped one offered echo",
+      "at least one visible native option carrying selectorTag and simultaneously legal for original input",
+      "different from same decision without echo",
+      "same attempt, phase, live legal owner/target; ordinary reach/LOS/navigation/action readiness are not widened",
+      "native time/angle/geometry constraints AND listed echo bounds"
+    ],
+    "stableSelection": "在原合法候选集中仅保留特定selectorTag；按偏离原意向的代价distanceToIntent升序，再按同一比较规约的稳定UID升序决胜。选目标顺序不修改实际根核销顺序。",
+    "transaction": "只有不同于原计划的新原生意向成功入队才将attempt的echoUsed置true。执行落空/换相不退；入队后原引擎继续按真实tick检查目标、路径、硬锁和命中。输出字段仅intentID、echoUsed，无伤害、额外票、所有权、经济或永久乘区。",
+    "unhandledSource": "若宿主无法给出可靠当前候选值、特定tag的真实几何或合法路径，直接保留原计划（不得凭UI文字、推测敌人/血量/未来种子构造备择）。"
+  }
+}
