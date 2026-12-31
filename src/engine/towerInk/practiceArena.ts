@@ -7,6 +7,7 @@ import { isFloor, isTowerPlan } from '../towerInkState'
 import { appendArenaTape, ARENA_HZ, ARENA_LIMIT, createArena, inkResult, stepArena, type RecordedInput } from './index'
 import { arenaPhase, attachAttempt, observationWriter, type Observation } from './observation'
 import { combatRules } from './combatArbiter'
+import { EXAM_PRODUCER } from './diagnoseCombatDefeat'
 import { configureCombat, type CombatPlan } from './tactics'
 import { TicketLedger } from './ticketLedger'
 
@@ -62,8 +63,10 @@ export function runPracticeEncounter(state: GameState, overrides: PracticeOverri
   const encounterMode = 'practice' as const
   const attemptID = options.attemptID ?? [encounterMode, setupFingerprint, inputTapeHash].join('/')
   const observations: Observation[] = []
+  const producer = options.sourceSHA === undefined && options.srcTree === undefined
+    ? EXAM_PRODUCER : {sourceSHA:options.sourceSHA??'unknown',srcTree:options.srcTree??'unknown'}
   const observe = observationWriter({
-    sourceSHA: options.sourceSHA ?? 'unknown', srcTree: options.srcTree ?? 'unknown',
+    ...producer,
     rulesVersion: COMBAT_BUDGET_RULES.version, saveEpoch: options.saveEpoch ?? String(state.schemaVersion),
     encounterMode, attemptID, seed: setup.eventSeed!, setupFingerprint, inputTapeHash,
   }, row => observations.push(row))

@@ -11,7 +11,6 @@ const frozen=JSON.parse(readFileSync(join(source,'c6-redteam-report.json')))
 const {sourceSHAs:_,...expected}=frozen
 const {sourceSHAs:__,...actual}=check
 deepStrictEqual(actual,expected)
-if (!source || !output) throw Error('usage: node generate-v15.mjs INPUT_DIR OUTPUT_DIR')
 const names = ['c1-guardians-105-nodes.json', 'c2-weapon-kit-synergies.json',
   'c3-interactive-windows.json', 'c4-48-exams-and-fixes.json','r15-defeat-diagnosis-rules.json','r15-worldboss-15kings.json']
 const bytes = names.map(n => readFileSync(join(source,n)))
@@ -63,5 +62,8 @@ if(process.argv[2]){
   writeFileSync(join(process.argv[2],'v15-audit.raw.ts'),Object.entries({PINS:pins,C1:c1,C2:c2,C3:c3,C4:c4,R15:r,KINGS:kings})
     .map(([k,v])=>'export const '+k+' = '+JSON.stringify(v)+' as const\n').join(''))
 }
-write('diagnosis.raw.ts',{DIAGNOSIS:pick(r,['rules','routes','floorTable','evidenceProfiles','contextKeys','rowKeys'])})
+write('diagnosis.raw.ts',{DIAGNOSIS:{
+  ...pick(r,['rules','routes','floorTable','evidenceProfiles','contextKeys','rowKeys','sourceProfiles','compareAction','metrics']),
+  quotePolicy:pick(r.quotePolicy,['unavailable','availableReasons'])
+}})
 write('v15-live.raw.ts',{PINS:pins,LIVE:live})

@@ -80,4 +80,3 @@ export function resolveAssault(s:ArenaState,a:Assault,e:ArenaEnemy,r:RedCircle,r
   else takeHit(s,e,'鬼影背刺',raw,'hazard',.30)
   return block?'intercepted':actor.hp<before?'hit':'absorbed'
 }
-

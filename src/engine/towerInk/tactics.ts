@@ -125,4 +125,3 @@ export function nativeRoot(s:ArenaState,kind:NativeEvent['kind'],source:string,h
   }
   return root
 }
-

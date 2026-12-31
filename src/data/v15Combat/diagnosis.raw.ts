@@ -1186,5 +1186,48 @@ export const DIAGNOSIS = {
   "accepted",
   "rejection",
   "terminal"
- ]
+ ],
+ "sourceProfiles": [
+  {
+   "sourceSHA": "4a612569ba40081e0611ea85f02bc8b771068287",
+   "srcTree": "d6e74c1f896b2f646e0f45dc638e7f111b0d106f",
+   "examFinals": false,
+   "status": "readonly export inspected; general M4 impact/ticket/encounter only"
+  }
+ ],
+ "compareAction": "只在同敌同种子试演可重开的情况下，保留配置，仅改变一次走位或出手，再对照双方终局和同种记录；不保证翻胜。",
+ "metrics": {
+  "producer": "proposed authoritative director, read-only aggregation; never from UI or ticket accepted",
+  "family": "exam.audit",
+  "sourceUID": "exam/director",
+  "typePrefix": "exam.final.",
+  "coverage": "opportunities",
+  "partSnapshot": "exam.part.deadlineHp",
+  "missingIsZero": false,
+  "summary": "At terminal tick: one immutable row per metric plus opportunities; accepted derived rows tied to one previously observed native anchor, all cycles eligible and fully evaluated, before=null, after nonnegative safe integer, unit=count. Partial samples do not seal. No root mint, ticket, reward or save.",
+  "deadlineHp": "Optional exact live part deadline sample, before=observed max HP, after=current HP; unit=hpOfMax; root/cast/part/target/phase bound to actual native cast + part, before>=after>0. Never infer labels such as right-hand from HP or array position."
+ },
+ "quotePolicy": {
+  "unavailable": [
+   "INVALID_FLOOR",
+   "UNSUPPORTED_MODE",
+   "AUTO_ONLY",
+   "GRAND_ONLY"
+  ],
+  "availableReasons": [
+   "NO_MAIN",
+   "EXCESS",
+   "DOMAIN",
+   "RESONANCE",
+   "OLD_STAGE",
+   "KING_AWE",
+   "BARRIER",
+   "EVEN",
+   "DOMINANCE",
+   "CROSS_ONE",
+   "CROSS_TWO_PLUS",
+   "PREPARED_DOSE",
+   "DOMAIN_CHANGE"
+  ]
+ }
 } as const

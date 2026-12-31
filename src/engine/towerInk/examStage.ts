@@ -91,4 +91,3 @@ export function musterExam(s:ArenaState,exam:Exam) {
   s.themeTitle=exam.encounterId+' · '+primary.name
   return batch
 }
-
