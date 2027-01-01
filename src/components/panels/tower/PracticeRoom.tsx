@@ -85,32 +85,42 @@ export default function PracticeRoom({floor,plan,prior,close}:PracticeProps & {c
   return <div className="practice-shade" data-practice-active="true" onClick={e=>{if(e.target===e.currentTarget)close()}}
     onKeyDown={e=>{if(e.key==='Escape' && !running){e.preventDefault();e.stopPropagation();close()}}}>
     <section className="practice-room" role="dialog" aria-modal="true" aria-label="免费同敌试演">
-      <header><strong>试演（零消耗·零首通·不落档）</strong>
+      <header>
+        <strong>演武试招<small>零消耗 · 零首通 · 不落档</small></strong>
         <button ref={exit} type="button" data-testid="practice-exit" onClick={close}>退出试演</button>
       </header>
       {!trial ? <div className="practice-page" data-local-scroll="" data-testid="practice-ready" data-encounter-id={encounterId(floor)}>
         <h2>第 {floor} 关 · 同敌试演</h2>
-        <p>只在此处换阵，不耗药，不得战利。挂机照常。{prior && '沿用败局种子，按当前整备重新开场。'}</p>
+        <p>只在此处换阵，不耗药，不得战利，挂机照常。{prior && '沿用败局种子，按当前整备重新开场。'}</p>
         {recommendation?.kind==='offerSameEnemyPractice' &&
           <button onClick={()=>{choose(recommendation.roster.form);edit(true);setSeats(['',''])}}>
             试用建议 · {ARTS[recommendation.roster.form].name}独战</button>}
-        <div className="practice-forms">{FORMS.map(id=><button type="button" key={id} aria-pressed={id===form}
-          onClick={()=>choose(id)}>{id==='star'?'周天':ARTS[id].name}</button>)}</div>
-        <div className="practice-pair">{(['A','B'] as const).map(id=><button key={id} aria-pressed={stance===id}
-          onClick={()=>switchStance(id)}>{STANCES[id]}式 · {ARTS[form][id]}</button>)}</div>
-        {seats.map((id,i)=><label key={i}>护道人{ i===0?'一':'二' }
-          <select disabled={i>=roster.slots} value={id}
-            onChange={e=>{edit(true);setSeats(seats.map((v,j)=>i===j ? e.target.value as GuardianId|'' : v))}}>
-            <option value="">{i>=roster.slots?'当世未开席':'不带护道人'}</option>
-            {STAR_GUARDIANS.map(g=><option key={g.id} value={g.id} disabled={seats[1-i]===g.id}>
-              {g.name} · {roster.sg.owned[g.id]?'已持有':'试借裸卡'}</option>)}
-          </select></label>)}
-        <div className="practice-pair">
-          <button data-testid="exam-manual" aria-pressed={!auto} onClick={()=>setAuto(false)}>亲控</button>
-          <button data-testid="exam-auto" aria-pressed={auto} onClick={()=>setAuto(true)}>托管</button>
-          <button data-testid="exam-local-mute" aria-pressed={muted} onClick={()=>mute(!muted)}>{muted?'已静音':'试演静音'}</button>
+        <div className="practice-section">
+          <span className="practice-section-label">兵形与招式</span>
+          <div className="practice-forms">{FORMS.map(id=><button type="button" key={id} aria-pressed={id===form}
+            onClick={()=>choose(id)}>{id==='star'?'周天':ARTS[id].name}</button>)}</div>
+          <div className="practice-pair">{(['A','B'] as const).map(id=><button key={id} aria-pressed={stance===id}
+            onClick={()=>switchStance(id)}>{STANCES[id]}式 · {ARTS[form][id]}</button>)}</div>
         </div>
-        <button type="button" data-testid="practice-change-one" onClick={()=>switchStance(stance==='A'?'B':'A')}>只换一式</button>
+        <div className="practice-section">
+          <span className="practice-section-label">护道阵位</span>
+          {seats.map((id,i)=><label key={i}>护道人{ i===0?'一':'二' }
+            <select disabled={i>=roster.slots} value={id}
+              onChange={e=>{edit(true);setSeats(seats.map((v,j)=>i===j ? e.target.value as GuardianId|'' : v))}}>
+              <option value="">{i>=roster.slots?'当世未开席':'不带护道人'}</option>
+              {STAR_GUARDIANS.map(g=><option key={g.id} value={g.id} disabled={seats[1-i]===g.id}>
+                {g.name} · {roster.sg.owned[g.id]?'已持有':'试借裸卡'}</option>)}
+            </select></label>)}
+        </div>
+        <div className="practice-section">
+          <span className="practice-section-label">操控与声效</span>
+          <div className="practice-pair">
+            <button data-testid="exam-manual" aria-pressed={!auto} onClick={()=>setAuto(false)}>亲控</button>
+            <button data-testid="exam-auto" aria-pressed={auto} onClick={()=>setAuto(true)}>托管</button>
+            <button data-testid="exam-local-mute" aria-pressed={muted} onClick={()=>mute(!muted)}>{muted?'已静音':'试演静音'}</button>
+          </div>
+          <button type="button" data-testid="practice-change-one" onClick={()=>switchStance(stance==='A'?'B':'A')}>只换一式</button>
+        </div>
         <details><summary data-testid="practice-diff">查看配装变化</summary>
           {ARTS[plan.form].name}{STANCES[plan.stance]} → {ARTS[form].name}{STANCES[stance]} · {edited ? originalNames+' → '+temporaryNames : originalNames}</details>
         <button className="practice-start" data-testid="practice-start" onClick={start}>开始试演 · 1 倍速</button>

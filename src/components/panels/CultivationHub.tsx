@@ -18,7 +18,7 @@ import { formatNumber } from '../../utils/format';
 import { emitJuiceFly } from '../gameUi/GameJuice';
 import { RedDotBadge } from '../gameUi';
 import { useHoldRepeat } from '../gameUi/useHoldRepeat';
-import { CloudSeat } from '../hub/CloudSeat';
+import { CloudSeat, MountainAir } from '../hub/CloudSeat';
 import type { SceneSheet } from '../layout/sceneRouting';
 import { SceneUiContext, useSceneUi } from '../layout/SceneUi';
 import { BreakthroughBoltIcon, TemperFlameIcon } from '../visuals/GameIcons';
@@ -173,17 +173,21 @@ export function CultivationHub({
       <div className="fd-domain-body">
         {subTab === 'zen' ? (
           <div className="fd-zen-stage" data-local-scroll>
+            <MountainAir rank={state.realmIndex} stage={state.realmSubStage} />
+            <div className="fd-zen-veil" aria-hidden="true" />
             <div className="fd-zen-hero">
-              <div style={{ textAlign: 'center' }}>
-                <strong style={{ fontSize: '1.15rem', color: '#ffeaad' }}>
+              <div className="fd-zen-title-plate">
+                <strong className="fd-zen-realm-title">
                   {realmDisplay.name}{realmDisplay.badge ? ` · ${realmDisplay.badge}` : ''}
                 </strong>
-                <div style={{ fontSize: '0.8rem', color: '#b8d7c5', marginTop: 3 }} className="num-tabular">
-                  吐纳 +{formatNumber(meditateGainVal)}/次 · 自动 +{formatNumber(qiRate)}/秒
+                <div className="fd-zen-rate num-tabular">
+                  <span>吐纳 +{formatNumber(meditateGainVal)}/次</span>
+                  <i aria-hidden="true">·</i>
+                  <span>自动 +{formatNumber(qiRate)}/秒</span>
                 </div>
               </div>
 
-              <div className="hub-dantian-core" style={{ position: 'relative' }}>
+              <div className="hub-dantian-core">
                 <CloudSeat
                   state={state}
                   breath={breath}
@@ -221,14 +225,16 @@ export function CultivationHub({
               <div className="fd-zen-gate-card">
                 <div className="fd-zen-gate-head">
                   <h3>{nextRealm ? `下一境 · ${goal.minor ? goal.title : nextRealm.name}` : '凡间圆满 · 上界仙途'}</h3>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div className="fd-zen-head-tools">
                     {rush.remaining > 0 && (
                       <span className="fd-rush-active-tag" data-v13="cultivation-rush-active">
                         蓄势余 {rush.remaining} 关
                       </span>
                     )}
-                    <button type="button" className="ink-action" style={{ padding: '4px 10px', fontSize: '0.76rem' }} onClick={overview}>
-                      破境总览
+                    <DewPreview compact />
+                    <SceneResources section="meridian" label="明细" compact />
+                    <button type="button" className="fd-util-pill" onClick={overview}>
+                      总览
                     </button>
                   </div>
                 </div>
@@ -254,15 +260,12 @@ export function CultivationHub({
                 )}
 
                 <div className="fd-zen-actions">
-                  <DewPreview />
-                  <SceneResources section="meridian" label="修行明细" />
                   {nextRealm && goal.ready ? (
                     <button
                       type="button"
                       data-tutorial="breakthrough" data-guide="breakthrough"
-                      className="ink-primary glow-gold-ready"
+                      className="ink-primary glow-gold-ready fd-zen-cta"
                       onClick={opensPaths && !goal.minor ? overview : onBreakthrough}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, width: '100%', justifyContent: 'center' }}
                     >
                       <BreakthroughBoltIcon size={17} />
                       <span>{riteLabel}</span>
@@ -270,7 +273,7 @@ export function CultivationHub({
                   ) : state.realmIndex === IMMORTAL_REALM_INDEX ? (
                     <button
                       type="button"
-                      className="ink-primary"
+                      className="ink-primary fd-zen-cta"
                       onClick={() => {
                         if (state.immortalRank < 5 && state.abyssBestWave >= rankGateWave(state.immortalRank + 1)) {
                           onOpenSheet('shell:rank-duel');
@@ -284,9 +287,8 @@ export function CultivationHub({
                   ) : (
                     <button
                       type="button"
-                      className="ink-action"
+                      className={acupoints.length > 0 ? 'afk-btn-gem fd-zen-cta' : 'ink-action fd-zen-cta'}
                       onClick={() => setSubTab('meridian')}
-                      style={{ width: '100%' }}
                     >
                       {acupoints.length > 0
                         ? `有 ${acupoints.length} 处穴位可冲 · 前往经脉`

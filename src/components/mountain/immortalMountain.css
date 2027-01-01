@@ -8,7 +8,7 @@
   min-height: 0;
   width: 100%;
   overflow: hidden;
-  background: #1c1610;
+  background: #0c1b1d;
   touch-action: none;
   user-select: none;
   cursor: grab;
@@ -128,13 +128,13 @@
   align-items: center;
   gap: 1px;
   padding: 5px 12px;
-  border-radius: 12px;
-  border: 1.5px solid #e3b560;
-  background: linear-gradient(180deg, rgba(48, 32, 18, 0.94), rgba(26, 17, 10, 0.96));
+  border-radius: 10px;
+  border: 1px solid rgba(232, 194, 114, 0.62);
+  background: linear-gradient(180deg, rgba(14, 34, 36, 0.92), rgba(8, 21, 24, 0.95));
   color: #fff2d1;
   box-shadow:
-    0 3px 0 #150b04,
-    0 6px 14px rgba(0, 0, 0, 0.48);
+    0 2px 0 #071416,
+    0 6px 16px rgba(0, 0, 0, 0.48);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -216,15 +216,16 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 11px;
+  padding: 5px 10px;
   border-radius: 999px;
-  border: 1.5px solid rgba(226, 184, 104, 0.56);
-  background: linear-gradient(180deg, rgba(46, 31, 18, 0.92), rgba(24, 16, 10, 0.94));
-  color: #f8e9c8;
-  font-size: 0.78rem;
+  border: 1px solid rgba(220, 188, 118, 0.44);
+  background: linear-gradient(180deg, rgba(14, 34, 36, 0.88), rgba(8, 21, 24, 0.92));
+  backdrop-filter: blur(6px);
+  color: #eef5ec;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.36);
 }
 
 .im-chip-btn:hover {
@@ -232,34 +233,35 @@
 }
 
 .im-chip-btn.is-gold {
-  border-color: #ffd877;
-  background: linear-gradient(180deg, #6d4919 0%, #3f280c 100%);
+  border-color: #f4cc72;
+  background: linear-gradient(180deg, rgba(78, 56, 20, 0.94) 0%, rgba(42, 28, 10, 0.96) 100%);
   color: #ffefba;
 }
 
 .im-controls-bottom {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
+  right: 10px;
+  bottom: 10px;
   z-index: 20;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .im-zoom-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  border: 1.5px solid rgba(226, 184, 104, 0.56);
-  background: linear-gradient(180deg, rgba(46, 31, 18, 0.92), rgba(24, 16, 10, 0.94));
-  color: #ffe9b4;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(220, 188, 118, 0.44);
+  background: linear-gradient(180deg, rgba(14, 34, 36, 0.88), rgba(8, 21, 24, 0.92));
+  backdrop-filter: blur(6px);
+  color: #fae6b4;
   display: grid;
   place-items: center;
   font-weight: 800;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
 }
 
 .im-zoom-btn:hover {

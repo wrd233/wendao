@@ -92,8 +92,10 @@ export function ActiveInvitation({ blocked }: { blocked: boolean }) {
     <section className="v15-invite" data-testid="active-invite" data-node-id={id}>
       <p>{detail}</p>
       {error && <p role="alert">{error}</p>}
-      <button type="button" className="ink-action" data-testid="invite-accept" onClick={() => answer(id, false)}>去看看</button>
-      <button type="button" className="ink-action" data-testid="invite-dismiss" onClick={skip}>略过，不再提醒</button>
+      <div className="v15-invite-actions">
+        <button type="button" className="ink-action" data-testid="invite-dismiss" onClick={skip}>略过，不再提醒</button>
+        <button type="button" className="ink-primary" data-testid="invite-accept" onClick={() => answer(id, false)}>去看看</button>
+      </div>
     </section>
   </InkDialog>;
 }

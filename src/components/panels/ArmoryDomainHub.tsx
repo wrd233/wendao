@@ -127,8 +127,8 @@ export function ArmoryDomainHub({
             <span>星宫护道</span>
             {starDisc.unlocked && starUrgent && <RedDotBadge show />}
           </button>
-          {section === 'stars' && <SceneResources section="talents" label="星盘灵资" />}
-          {section === 'gear' && gearTab === 'inscribe' && <SceneResources section="gear" label="洗练石" />}
+          {section === 'stars' && <SceneResources section="talents" label="星盘灵资" compact />}
+          {section === 'gear' && gearTab === 'inscribe' && <SceneResources section="gear" label="洗练石" compact />}
         </div>
 
         {fromMountain && onReturnMountain && (

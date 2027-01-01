@@ -1,5 +1,6 @@
 /* ==========================================================================
-   V12 五域恒定架构 UI 样式（AFK 级呼吸感 × 金石青绿暖宣绢质感）
+   V15 五域恒定架构 UI 样式
+   美学基调：清雅青绿水墨 × 鎏金器物 × AFK 级呼吸留白
    ========================================================================== */
 
 .app-shell.v5-shell.is-five-domain {
@@ -7,6 +8,7 @@
   flex-direction: column;
   height: 100dvh;
   overflow: hidden;
+  background: linear-gradient(180deg, #0c1b1d 0%, #091417 100%);
 }
 
 .app-shell.v5-shell.is-five-domain .app-stage.v5-stage {
@@ -18,105 +20,343 @@
   overflow: hidden;
 }
 
-/* Embedded scene inside a primary domain drops duplicate back button & top chrome */
-.game-scene.is-domain-embedded {
+/* ==========================================================================
+   0. 嵌入式场景瘦身（彻底根除二次刘海留白与旧棕木顶栏污染）
+   ========================================================================== */
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded {
   height: 100%;
   min-height: 0;
   flex: 1 1 auto;
 }
 
-.game-scene.is-domain-embedded .scene-topbar {
-  min-height: 40px;
-  padding: 4px 12px;
-  background: linear-gradient(180deg, rgba(28, 20, 14, 0.72), rgba(24, 17, 12, 0.42));
-  border-bottom: 1px solid rgba(215, 175, 102, 0.22);
-}
-
-.game-scene.is-domain-embedded .scene-topbar-title {
-  font-size: 0.92rem;
-}
-
-/* --------------------------------------------------------------------------
-   1. 全局精简顶栏（DomainTopHud）
-   -------------------------------------------------------------------------- */
-.fd-top-hud {
-  flex: 0 0 auto;
-  display: flex;
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .scene-topbar {
+  display: flex !important;
   align-items: center;
-  gap: 12px;
-  z-index: 30;
-  padding: max(8px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 8px max(20px, env(safe-area-inset-left));
-  background: linear-gradient(165deg, #192e2a, #14201f 55%, #2b211a);
-  border-bottom: 1px solid #987647;
-  box-shadow: 0 3px 14px #0006;
+  justify-content: space-between;
+  min-height: 30px !important;
+  padding: 2px 10px !important;
+  gap: 6px;
+  background: linear-gradient(180deg, rgba(10, 26, 28, 0.92), rgba(7, 19, 22, 0.78)) !important;
+  border-bottom: 1px solid rgba(196, 222, 206, 0.14) !important;
+  box-shadow: none !important;
 }
-.fd-balances { display: flex; gap: 12px; min-width: 0; }
-.fd-balance {
-  display: grid;
-  align-content: center;
-  gap: 2px;
-  min-width: 0;
-  min-height: 55px;
-  width: 172px;
-  padding: 4px 10px;
-  color: #fff0c9;
-  background: #203931;
-  border: 1px solid #91805e;
-  border-radius: 9px;
-  cursor: pointer;
-  font-size: .875rem;
-  line-height: 1.25;
-  text-align: start;
-  overflow-wrap: anywhere;
-}
-.fd-balance:hover { background: #304c40; border-color: #ffda91; }
-.fd-balance > span { display: flex; align-items: center; gap: 5px; font-weight: 700; }
-.fd-balance small { font-size: .75rem; color: #d0e4d9; font-weight: 400; }
-.fd-balance > span small { margin-left: auto; }
-.fd-cultivation { width: 248px; background: transparent; border-color: transparent; }
-.fd-cultivation i { display: block; height: 4px; border-radius: 3px; background: #4e655e; }
-.fd-cultivation i i { background: #8fdec3; transition: width 250ms ease; }
-.fd-balances .fd-balance:first-child { width: 184px; background: #382e22; }
-.fd-gap { max-width: 260px; width: auto; min-height: 44px; background: transparent; border-style: dashed; }
-.fd-hud-right { margin-left: auto; }
-.fd-top-hud button:focus-visible { outline: 2px solid #ffdf98; outline-offset: 2px; }
-dialog[data-sheet="wallet"] { max-width: min(420px, 100vw); }
-.resource-book { padding: 8px 12px; line-height: 1.55; overflow-wrap: anywhere; }
-dialog[data-surface="paper"] .resource-book { color: #3e301d; }
-.resource-book [data-account] button { color: inherit; text-align: left; width: 100%; background: none; border: 0; padding-block: 10px; min-height: 44px; cursor: pointer; border-bottom: 1px solid #aa8c575e; }
-.resource-book [data-account] b { float: right; margin-inline-start: .5em; }
-.resource-book input { width: 100%; color: #301f14; background: #fffbef; border: 1px solid #8c7555; padding: 10px; }
-.resource-trigger, .resource-book button { min-height: 44px; min-width: 44px; }
-.scene-resource-bar { display: flex; justify-content: end; padding-inline: 12px; background: #1a2e27; }
-.fd-subnav-tabs, .fd-gear-subbar { min-width: 0; scroll-padding: 8px; }
-.fd-subnav-tabs > *, .fd-gear-subbar > * { flex: 0 0 auto; }
-/* The desktop painting is portrait-width. Let just the wallet span the desk. */
-@media (min-width: 70rem) {
-  .app-shell.v5-shell.is-five-domain:has(> .fd-top-hud) { overflow: visible; }
-  .fd-top-hud { width: min(100vw, 1280px); align-self: center; }
-}
-@media (width < 70rem) {
-  .fd-top-hud {
-    display: grid;
-    grid-template-columns: minmax(0,1fr) auto;
-    gap: 5px 6px;
-    padding: max(4px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 5px max(12px, env(safe-area-inset-left));
-  }
-  .fd-top-hud .fd-hud-right { grid-column: 2; grid-row: 1; }
-  .fd-top-hud .fd-hud-seal, .fd-top-hud .fd-hud-right [data-ink-mute] { width: 48px; height: 48px; }
-  .fd-cultivation { width: 100%; min-height: 48px; padding: 2px 4px; }
-  .fd-balances, .fd-gap { grid-column: 1 / -1; gap: 10px; }
-  .fd-balances .fd-balance { flex: 1 1 0; min-height: 50px; }
-  .fd-gap { max-width: none; justify-content: center; }
-}
-@media (max-width: 360px) {
-  .fd-top-hud .fd-hud-right { gap: 2px; }
-  .fd-cultivation > span { flex-wrap: wrap; }
-}
-.fd-hud-right {
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .scene-topbar-left {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .scene-topbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .scene-topbar-title {
+  font-size: 0.78rem !important;
+  font-weight: 700;
+  color: #e9d7a7;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .scene-topbar .scene-status {
+  gap: 4px;
+  font-size: 0.7rem;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .scene-topbar .scene-status::-webkit-scrollbar {
+  display: none;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .scene-topbar .scene-info-btn {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  border-radius: 7px !important;
+  border: 1px solid rgba(222, 188, 114, 0.42) !important;
+  background: rgba(16, 38, 40, 0.85) !important;
+  box-shadow: none !important;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .scene-topbar .scene-info-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .scene-topbar .singularity-stamp {
+  min-width: 0 !important;
+  min-height: 22px !important;
+  padding: 1px 6px !important;
+  font-size: 0.68rem;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .scene-topbar .scene-status :is(button, .ink-tag, .workshop-currency-pill) {
+  min-height: 20px;
+  padding: 1px 6px;
+  font-size: 0.68rem;
+  line-height: 1.2;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .scene-stage {
+  padding: 2px 6px 4px;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .scene-tools {
+  padding: 5px 8px 6px;
+  gap: 5px 6px;
+  border-top: 1px solid rgba(212, 180, 112, 0.2);
+  background: linear-gradient(180deg, rgba(12, 26, 28, 0.94), rgba(8, 18, 21, 0.98));
+  box-shadow: none;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .scene-tools button {
+  min-height: 34px;
+  font-size: 0.78rem;
+}
+
+/* 轻量公用工具胶囊（替代笨重的大砖块按钮） */
+.fd-util-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 26px !important;
+  min-width: 0 !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(164, 212, 194, 0.34) !important;
+  background: rgba(12, 34, 36, 0.74) !important;
+  color: #d7efe5 !important;
+  font: 600 0.72rem/1.2 var(--font-ui) !important;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.fd-util-pill:hover {
+  border-color: rgba(238, 198, 118, 0.7) !important;
+  background: rgba(20, 48, 49, 0.9) !important;
+  color: #fff3d2 !important;
+}
+
+.fd-util-pill.is-dew {
+  border-color: rgba(112, 224, 188, 0.56) !important;
+  background: rgba(16, 56, 48, 0.82) !important;
+  color: #b7fbe2 !important;
+}
+
+/* ==========================================================================
+   1. 全局轻盈顶栏（DomainTopHud：紧凑手游条，零死黑空洞，零双框喇叭）
+   ========================================================================== */
+.fd-top-hud {
+  flex: 0 0 auto;
+  z-index: 30;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: max(4px, env(safe-area-inset-top)) 10px 5px;
+  background: linear-gradient(180deg, rgba(13, 28, 30, 0.98) 0%, rgba(9, 20, 22, 0.96) 100%);
+  border-bottom: 1px solid rgba(220, 182, 108, 0.3);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.38);
+}
+
+.fd-hud-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fd-hud-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fd-hud-row-res {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+
+.fd-hud-row-res::-webkit-scrollbar {
+  display: none;
+}
+
+.fd-balances {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+
+.fd-balance {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 25px;
+  padding: 2px 9px;
+  color: #f6ead0;
+  background: rgba(15, 36, 38, 0.78);
+  border: 1px solid rgba(176, 206, 190, 0.24);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-align: start;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.fd-balance:hover {
+  background: rgba(24, 52, 54, 0.92);
+  border-color: rgba(242, 206, 126, 0.64);
+}
+
+.fd-balance > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.fd-balance small {
+  font-size: 0.67rem;
+  color: #9bd6c2;
+  font-weight: 600;
+}
+
+.fd-balance.fd-res-stone {
+  border-color: rgba(226, 186, 108, 0.34);
+  background: linear-gradient(180deg, rgba(36, 32, 22, 0.82), rgba(20, 22, 18, 0.86));
+}
+
+.fd-balance.fd-res-stone small {
+  padding-left: 4px;
+  border-left: 1px solid rgba(226, 186, 108, 0.24);
+  color: #dfca9a;
+}
+
+.fd-balance.fd-res-essence {
+  border-color: rgba(124, 214, 188, 0.34);
+  background: linear-gradient(180deg, rgba(16, 44, 42, 0.84), rgba(10, 28, 30, 0.88));
+}
+
+/* 境界 + 战力 + 灵气光轨（无死板外框，轻盈融入顶栏） */
+.fd-balance.fd-cultivation {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-width: 0;
+  min-height: 34px;
+  padding: 2px 2px 1px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+}
+
+.fd-balance.fd-cultivation:hover {
+  background: rgba(255, 240, 200, 0.04);
+}
+
+.fd-cultivation-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+
+.fd-realm-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: #fae4aa;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.fd-realm-name strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fd-power-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 194, 108, 0.38);
+  background: rgba(44, 34, 18, 0.72);
+  color: #ffe08a !important;
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+}
+
+.fd-qi-ratio {
+  margin-left: auto;
+  color: #a8dccb !important;
+  font-size: 0.68rem !important;
+  font-weight: 600 !important;
+}
+
+.fd-qi-track {
+  display: block;
+  width: 100%;
+  height: 3.5px;
+  border-radius: 999px;
+  background: rgba(140, 194, 178, 0.2);
+  overflow: hidden;
+}
+
+.fd-qi-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #52c7a4 0%, #98f0cf 68%, #fae096 100%);
+  box-shadow: 0 0 8px rgba(132, 236, 198, 0.45);
+  transition: width 260ms ease;
+}
+
+.fd-balance.fd-gap {
+  flex: 0 0 auto;
+  border-style: dashed;
+  border-color: rgba(242, 196, 106, 0.48);
+  background: rgba(42, 30, 14, 0.56);
+  color: #fde4a4;
+  font-size: 0.7rem;
+}
+
+/* 右侧精雕印章工具钮（统一 34×34 视觉尺寸 + 清除 SoundSeal 内部双框！） */
+.fd-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   flex: 0 0 auto;
 }
 
@@ -124,18 +364,21 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  border: 1.5px solid rgba(217, 175, 103, 0.44);
-  background: linear-gradient(180deg, #3c2919 0%, #24170d 100%);
-  color: #f5dfb2;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 9px;
+  border: 1px solid rgba(220, 184, 112, 0.36);
+  background: linear-gradient(180deg, rgba(22, 44, 46, 0.9) 0%, rgba(12, 27, 30, 0.96) 100%);
+  color: #f3dfb4;
   cursor: pointer;
-  box-shadow: 0 2px 0 #140b05;
-  transition: transform 120ms ease, filter 120ms ease;
+  box-shadow: 0 1.5px 0 rgba(4, 10, 12, 0.75), inset 0 1px 0 rgba(255, 244, 212, 0.12);
+  transition: transform 110ms ease, filter 140ms ease, border-color 140ms ease;
 }
 
 .fd-hud-seal:hover {
+  border-color: rgba(244, 206, 124, 0.72);
   filter: brightness(1.1);
 }
 
@@ -143,31 +386,66 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   transform: translateY(1px);
 }
 
-.fd-hud-seal.is-gold {
-  border-color: #f4c96b;
-  background: linear-gradient(180deg, #6b481b 0%, #3d260b 100%);
-  color: #ffea9e;
+.fd-hud-seal .afk-red-dot {
+  top: -4px;
+  right: -4px;
+  min-width: 15px;
+  height: 15px;
+  border-width: 1.5px;
+  font-size: 9.5px;
 }
 
-.fd-hud-right [data-ink-mute] {
-  position: relative;
-  inset: auto;
-  right: auto;
-  top: auto;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  margin: 0;
-  border-radius: 10px;
-  border: 1.5px solid rgba(217, 175, 103, 0.44);
-  background: linear-gradient(180deg, #3c2919 0%, #24170d 100%);
-  color: #f5dfb2;
-  box-shadow: 0 2px 0 #140b05;
+/* 彻底中和 SoundSeal 在顶栏里的定位和内层 .hub-circle-seal，绝不再现双层边框 */
+.app-shell.v5-shell.is-five-domain .fd-top-hud .fd-hud-right [data-ink-mute] {
+  position: relative !important;
+  inset: auto !important;
+  right: auto !important;
+  top: auto !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 9px !important;
+  border: 1px solid rgba(220, 184, 112, 0.36) !important;
+  background: linear-gradient(180deg, rgba(22, 44, 46, 0.9) 0%, rgba(12, 27, 30, 0.96) 100%) !important;
+  color: #f3dfb4 !important;
+  box-shadow: 0 1.5px 0 rgba(4, 10, 12, 0.75), inset 0 1px 0 rgba(255, 244, 212, 0.12) !important;
 }
 
-/* --------------------------------------------------------------------------
-   2. 终生恒定五域底栏（FiveDomainDock）
-   -------------------------------------------------------------------------- */
+.app-shell.v5-shell.is-five-domain .fd-top-hud .fd-hud-right [data-ink-mute] svg {
+  width: 16px;
+  height: 16px;
+}
+
+.app-shell.v5-shell.is-five-domain .fd-top-hud .fd-hud-right [data-ink-mute] .hub-circle-seal {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: grid;
+  place-items: center;
+}
+
+.fd-top-hud button:focus-visible {
+  outline: 2px solid #ffd978;
+  outline-offset: 2px;
+}
+
+@media (max-width: 360px) {
+  .fd-qi-ratio {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   2. 终生恒定五域底栏（FiveDomainDock：青绿墨漆统一质感 + 前期双域对称）
+   ========================================================================== */
 .fd-dock-wrap {
   position: relative;
   flex: 0 0 auto;
@@ -181,15 +459,15 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   transform: translateX(-50%);
   z-index: 50;
   max-width: min(92vw, 380px);
-  padding: 8px 14px;
-  border-radius: 12px;
-  border: 1.5px solid #e4b663;
-  background: linear-gradient(180deg, #3a2617 0%, #22150c 100%);
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 194, 110, 0.65);
+  background: linear-gradient(180deg, rgba(16, 36, 38, 0.96), rgba(9, 21, 24, 0.98));
   color: #fff1d1;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 600;
   text-align: center;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.58);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
   pointer-events: none;
 }
 
@@ -198,13 +476,18 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   align-items: end;
-  gap: 4px;
-  padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, #322317 0%, #20150d 55%, #160e08 100%);
-  border-top: 2px solid #c99442;
+  gap: 6px;
+  padding: 5px 10px max(6px, calc(env(safe-area-inset-bottom) - 6px));
+  background: linear-gradient(180deg, rgba(14, 30, 32, 0.97) 0%, rgba(8, 19, 22, 0.99) 100%);
+  border-top: 1px solid rgba(224, 184, 108, 0.36);
   box-shadow:
-    0 -4px 18px rgba(0, 0, 0, 0.52),
-    inset 0 1px 0 rgba(255, 232, 178, 0.28);
+    0 -4px 16px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(255, 242, 206, 0.12);
+}
+
+.fd-dock[data-tab-count='2'] {
+  gap: 10px;
+  padding-inline: 14px;
 }
 
 .fd-dock-btn {
@@ -214,130 +497,144 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: 54px;
-  padding: 4px 2px 3px;
-  border-radius: 12px;
+  min-height: 48px;
+  padding: 4px 4px 3px;
+  border-radius: 11px;
   border: 1px solid transparent;
   background: transparent;
-  color: #d7c099;
+  color: #a8c4bc;
   cursor: pointer;
-  transition: transform 140ms ease, background 160ms ease, border-color 160ms ease;
+  transition: transform 130ms ease, background 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
 .fd-dock-btn:hover:not(.is-locked) {
-  background: rgba(255, 224, 158, 0.08);
-  color: #fff2d0;
+  background: rgba(176, 232, 212, 0.08);
+  color: #eef8f2;
 }
 
 .fd-dock-btn.is-active {
-  background: linear-gradient(180deg, rgba(226, 174, 82, 0.26) 0%, rgba(124, 78, 28, 0.28) 100%);
-  border-color: rgba(244, 198, 108, 0.72);
-  color: #ffe99c;
-  box-shadow: inset 0 1px 0 rgba(255, 240, 194, 0.36);
+  background: linear-gradient(180deg, rgba(34, 78, 72, 0.62) 0%, rgba(16, 40, 40, 0.72) 100%);
+  border-color: rgba(235, 196, 114, 0.56);
+  color: #fae29c;
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 244, 208, 0.22);
 }
 
-/* Center C-Position (演武) elevated medallion */
+/* 3/5 域时，中位「演武」保留精致轻盈的玉玺凸起 */
 .fd-dock-btn.is-center {
-  margin-top: -12px;
-  padding-top: 6px;
-  min-height: 64px;
-  border-radius: 16px;
-  border: 1.5px solid rgba(235, 186, 94, 0.6);
-  background: linear-gradient(180deg, #4f341b 0%, #2e1c0e 100%);
+  margin-top: -8px;
+  padding-top: 5px;
+  min-height: 54px;
+  border-radius: 13px;
+  border: 1px solid rgba(235, 194, 108, 0.54);
+  background: linear-gradient(180deg, rgba(28, 62, 58, 0.96) 0%, rgba(13, 32, 34, 0.98) 100%);
   box-shadow:
-    0 3px 0 #140a04,
-    0 6px 16px rgba(0, 0, 0, 0.5);
+    0 2px 0 #071416,
+    0 4px 14px rgba(0, 0, 0, 0.48);
 }
 
 .fd-dock-btn.is-center.is-active {
-  border-color: #ffd978;
-  background: linear-gradient(180deg, #754c1c 0%, #41270c 100%);
+  border-color: #f6cf76;
+  background: linear-gradient(180deg, rgba(46, 98, 86, 0.96) 0%, rgba(20, 48, 46, 0.98) 100%);
   box-shadow:
-    0 3px 0 #1b0e04,
-    0 0 18px rgba(244, 189, 77, 0.42);
+    0 2px 0 #071416,
+    0 0 14px rgba(114, 224, 186, 0.28),
+    inset 0 1px 0 rgba(255, 244, 208, 0.32);
 }
 
 .fd-dock-btn.is-locked {
-  opacity: 0.58;
-  color: #9e8c72;
+  opacity: 0.52;
+  color: #7c948e;
 }
 
 .fd-dock-icon-wrap {
   position: relative;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 26px;
+  height: 26px;
 }
 
 .fd-dock-btn.is-center .fd-dock-icon-wrap {
-  width: 40px;
-  height: 40px;
+  width: 30px;
+  height: 30px;
 }
 
 .fd-dock-icon {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 1.5px 3px rgba(0, 0, 0, 0.55));
   transition: transform 140ms ease;
 }
 
 .fd-dock-btn.is-active .fd-dock-icon {
-  transform: scale(1.08);
+  transform: scale(1.06);
 }
 
 .fd-dock-btn.is-locked .fd-dock-icon {
   filter: grayscale(0.95) brightness(0.62);
 }
 
+/* 红点紧贴图标右上角，绝不贴手机边框被裁切 */
+.fd-dock-icon-wrap .afk-red-dot {
+  top: -4px;
+  right: -8px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-width: 1.5px;
+  font-size: 9.5px;
+}
+
 .fd-dock-lock-badge {
   position: absolute;
-  right: -2px;
+  right: -3px;
   bottom: -2px;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
   display: grid;
   place-items: center;
-  background: #231810;
-  border: 1px solid #a98e62;
+  background: #102224;
+  border: 1px solid rgba(196, 174, 128, 0.55);
   color: #e4cfa2;
 }
 
 .fd-dock-label {
-  font-size: 0.76rem;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: 0.03em;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
 }
 
 .fd-dock-btn.is-center .fd-dock-label {
-  font-size: 0.82rem;
+  font-size: 0.75rem;
 }
 
 .fd-dock-sub {
-  font-size: 0.64rem;
-  color: #a8d9c0;
+  font-size: 0.6rem;
+  color: #8ee5c6;
   font-weight: 700;
   line-height: 1;
 }
 
 .fd-dock-jade-pip {
   position: absolute;
-  top: 4px;
-  right: 10px;
-  width: 8px;
-  height: 8px;
+  top: -2px;
+  right: -5px;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
   background: #48d5a4;
   border: 1.5px solid #eafff7;
   box-shadow: 0 0 6px rgba(72, 213, 164, 0.7);
 }
 
-/* --------------------------------------------------------------------------
-   3. 域内顶部切换栏（修行 / 器阵）
-   -------------------------------------------------------------------------- */
+/* ==========================================================================
+   3. 域内顶部切换栏（修行 / 器阵：清雅墨玉次导航）
+   ========================================================================== */
 .fd-domain-hub {
   display: flex;
   flex-direction: column;
@@ -354,9 +651,9 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 12px;
-  background: linear-gradient(180deg, rgba(44, 30, 19, 0.96), rgba(30, 20, 13, 0.94));
-  border-bottom: 1px solid rgba(217, 175, 103, 0.34);
+  padding: 5px 10px;
+  background: linear-gradient(180deg, rgba(14, 30, 32, 0.94), rgba(10, 22, 24, 0.92));
+  border-bottom: 1px solid rgba(196, 222, 206, 0.14);
 }
 
 .fd-subnav-tabs {
@@ -364,12 +661,20 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   align-items: center;
   gap: 6px;
   flex: 1 1 auto;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
+  scroll-padding: 8px;
+  padding-block: 2px;
 }
 
 .fd-subnav-tabs::-webkit-scrollbar {
   display: none;
+}
+
+.fd-subnav-tabs > *,
+.fd-gear-subbar > * {
+  flex: 0 0 auto;
 }
 
 .fd-subtab-btn {
@@ -377,43 +682,66 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 13px;
-  border-radius: 10px;
-  border: 1.5px solid rgba(212, 172, 106, 0.3);
-  background: rgba(20, 13, 8, 0.55);
-  color: #d6bf97;
-  font-size: 0.84rem;
+  min-height: 30px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(176, 206, 192, 0.24);
+  background: rgba(12, 28, 30, 0.72);
+  color: #b7d2c8;
+  font-size: 0.78rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
   transition: all 140ms ease;
 }
 
+.fd-subtab-btn:has(.afk-red-dot) {
+  padding-right: 18px;
+}
+
+.fd-subtab-btn .afk-red-dot {
+  min-width: 15px;
+  height: 15px;
+  font-size: 9.5px;
+  top: -3px;
+  right: -2px;
+  border-width: 1.5px;
+}
+
 .fd-subtab-btn.is-active {
-  border-color: #f3c463;
-  background: linear-gradient(180deg, #62411b 0%, #3b250e 100%);
-  color: #ffecaa;
-  box-shadow: 0 2px 0 #170d05;
+  border-color: rgba(238, 198, 114, 0.72);
+  background: linear-gradient(180deg, rgba(36, 78, 72, 0.88) 0%, rgba(18, 44, 44, 0.94) 100%);
+  color: #fae4a6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 245, 212, 0.22);
 }
 
 .fd-subtab-btn.is-locked {
-  opacity: 0.52;
-  color: #9b886e;
+  opacity: 0.5;
+  color: #829992;
 }
 
-.fd-subnav-return {
+.fd-subnav-return,
+.fd-subnav .im-chip-btn {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 5px 10px;
+  min-height: 28px;
+  padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(114, 214, 178, 0.55);
-  background: rgba(22, 68, 54, 0.72);
-  color: #d5fff0;
-  font-size: 0.76rem;
+  border: 1px solid rgba(176, 206, 192, 0.3);
+  background: rgba(14, 34, 36, 0.78);
+  color: #dfefe7;
+  font-size: 0.73rem;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: none;
+}
+
+.fd-subnav-return {
+  border-color: rgba(114, 214, 178, 0.5);
+  background: rgba(20, 62, 52, 0.76);
+  color: #d5fff0;
 }
 
 .fd-gear-subbar {
@@ -421,9 +749,11 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 12px;
-  background: rgba(24, 17, 11, 0.92);
-  border-bottom: 1px solid rgba(208, 168, 96, 0.22);
+  min-width: 0;
+  scroll-padding: 8px;
+  padding: 4px 10px;
+  background: rgba(10, 22, 24, 0.94);
+  border-bottom: 1px solid rgba(196, 222, 206, 0.12);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -437,21 +767,22 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
+  min-height: 26px;
+  padding: 2px 9px;
   border-radius: 999px;
-  border: 1px solid rgba(212, 174, 108, 0.28);
-  background: rgba(46, 33, 21, 0.65);
-  color: #d4bf9b;
-  font-size: 0.76rem;
+  border: 1px solid rgba(176, 206, 192, 0.22);
+  background: rgba(16, 36, 38, 0.68);
+  color: #b7d2c8;
+  font-size: 0.72rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .fd-gear-pill.is-active {
-  border-color: #e9b95c;
-  background: linear-gradient(180deg, #5e3f1b, #3a240e);
-  color: #ffe99f;
+  border-color: rgba(238, 198, 114, 0.68);
+  background: linear-gradient(180deg, rgba(44, 82, 74, 0.9), rgba(22, 48, 46, 0.94));
+  color: #fae4a6;
 }
 
 .fd-gear-pill.is-locked {
@@ -467,86 +798,255 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   overflow: hidden;
 }
 
-/* --------------------------------------------------------------------------
-   4. 演武默认首页升级元素（道压徽章 / 下一站细条 / 聚宝盆挂件）
-   -------------------------------------------------------------------------- */
+/* ==========================================================================
+   4. 演武 · 锁妖塔首页（清雅青绿水墨统一 + 释放主画卷呼吸感）
+   ========================================================================== */
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-stage:has(> .vt-ways) {
+  grid-template-rows: 34px minmax(0, 1fr);
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-stage[data-first-gate] {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-ways {
+  background: rgba(7, 19, 22, 0.76);
+  border-bottom: 1px solid rgba(180, 214, 200, 0.12);
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-ways button {
+  min-height: 32px;
+  font-size: 0.82rem;
+  letter-spacing: 0.05em;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-gate,
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-gate:has([data-tower=options][aria-expanded=false]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+/* 释放中央浮空古塔画幅，恢复“画卷呼吸感” */
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-scape {
+  flex: 1 1 auto;
+  min-height: clamp(195px, 42cqh, 290px);
+  height: auto;
+  width: 100%;
+  overflow: hidden;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-halo {
+  top: clamp(20px, 11%, 64px);
+  width: min(68cqw, clamp(178px, 50cqh, 286px));
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-gate[data-return='true'] .vt-report {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .gt-scape-top-pills {
+  padding: 6px 8px 0;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .gt-scape-top-pills .afk-power-badge {
+  display: none;
+}
+
+/* 彻底清除旧版暖棕木板盒，还原清雅墨玉悬签与金石关印 */
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-scape .vt-place,
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-scape .vt-level {
+  top: 10px;
+  border: 1px solid rgba(232, 194, 114, 0.38) !important;
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, rgba(10, 28, 31, 0.72), rgba(7, 19, 22, 0.86)) !important;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 245, 214, 0.14) !important;
+  color: #fae8be !important;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-scape .vt-place {
+  left: 10px;
+  gap: 0.25rem;
+  padding: 6px 7px !important;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-scape .vt-place img {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-scape .vt-place strong {
+  font-size: clamp(0.95rem, 2.8cqw, 1.32rem);
+  letter-spacing: 0.12em;
+  color: #fae8be;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-scape .vt-place i {
+  font-size: 0.68rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(138, 42, 32, 0.82);
+  border: 1px solid rgba(242, 174, 134, 0.56);
+  transform: none;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-scape .vt-level {
+  right: 10px;
+  padding: 6px 13px !important;
+  gap: 0.08rem;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-level b {
+  font-size: clamp(1.25rem, 3.2cqw, 1.85rem);
+  color: #ffe28c;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-foe {
+  bottom: 0.35rem;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-foe strong {
+  font-size: clamp(1.1rem, 2.8cqw, 1.48rem);
+  color: #fae4aa;
+  letter-spacing: 0.12em;
+}
+
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-foe span {
+  background: rgba(8, 22, 25, 0.68);
+  border: 1px solid rgba(176, 214, 200, 0.18);
+  color: #cde8dd;
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+
+@media (max-width: 480px) {
+  .app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-foe span {
+    display: none;
+  }
+}
+
+/* 塔前精炼停泊信息带（单行克制 + 居中贴合内容宽度，绝不空荡撑胖） */
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .gt-threshold-dock {
+  flex: 0 0 auto;
+  width: calc(100% - 16px);
+  max-width: 440px;
+  align-items: center;
+  gap: 5px;
+}
+
 .fd-tower-disclosure-strip {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  width: min(100%, 460px);
+  width: 100%;
   margin: 0 auto;
-  padding: 6px 12px;
+  padding: 5px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(235, 193, 107, 0.45);
-  background: linear-gradient(90deg, rgba(44, 30, 17, 0.88), rgba(29, 44, 38, 0.88));
-  color: #f7e6c0;
-  font-size: 0.76rem;
+  border: 1px solid rgba(226, 190, 114, 0.34);
+  background: linear-gradient(90deg, rgba(13, 34, 36, 0.84), rgba(16, 40, 38, 0.84));
+  color: #e6f2ec;
+  font-size: 0.73rem;
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.26);
+  transition: border-color 140ms ease, filter 140ms ease;
+}
+
+.fd-tower-disclosure-strip:hover {
+  border-color: rgba(242, 206, 126, 0.65);
+  filter: brightness(1.06);
+}
+
+.fd-tower-disclosure-strip > span {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .fd-tower-disclosure-strip strong {
-  color: #ffe082;
+  color: #fae094;
 }
 
 .fd-tower-disclosure-strip small {
-  color: #a9e5cb;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+  color: #9ce6cb;
+  font-size: 0.7rem;
+}
+
+.fd-tower-disclosure-strip em {
+  flex: 0 0 auto;
+  font-style: normal;
+  color: #f3d284;
+  font-size: 0.72rem;
 }
 
 .fd-suppression-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 4px 12px;
   border-radius: 999px;
-  border: 1.5px solid rgba(215, 176, 108, 0.42);
-  background: rgba(24, 17, 12, 0.84);
-  color: #f2e1be;
-  font-size: 0.78rem;
-  font-weight: 700;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(168, 214, 196, 0.28);
+  background: rgba(10, 27, 30, 0.8);
+  color: #dcefe6;
+  font-size: 0.73rem;
+  font-weight: 600;
+  flex-wrap: wrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .fd-suppression-pill.is-jade {
-  border-color: rgba(94, 214, 168, 0.65);
-  background: rgba(16, 48, 38, 0.86);
-  color: #befae2;
+  border-color: rgba(94, 214, 168, 0.56);
+  background: rgba(14, 48, 40, 0.82);
+  color: #c2fae5;
 }
 
 .fd-suppression-pill.is-amber {
-  border-color: rgba(242, 178, 72, 0.78);
-  background: rgba(62, 37, 12, 0.9);
-  color: #ffde95;
+  border-color: rgba(242, 186, 82, 0.68);
+  background: rgba(54, 34, 14, 0.86);
+  color: #ffe29e;
 }
 
 .fd-suppression-pill.is-crimson {
-  border-color: rgba(234, 96, 84, 0.82);
-  background: rgba(68, 18, 16, 0.92);
+  border-color: rgba(234, 96, 84, 0.76);
+  background: rgba(62, 18, 18, 0.88);
   color: #ffd0ca;
 }
 
 .fd-suppression-jump {
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 224, 146, 0.68);
-  background: rgba(236, 176, 67, 0.24);
+  border: 1px solid rgba(255, 224, 146, 0.64);
+  background: rgba(236, 176, 67, 0.22);
   color: #fff1bf;
-  font-size: 0.72rem;
-  font-weight: 800;
+  font-size: 0.7rem;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .fd-rush-active-tag {
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid rgba(102, 224, 178, 0.68);
-  background: rgba(20, 74, 56, 0.82);
+  border: 1px solid rgba(102, 224, 178, 0.58);
+  background: rgba(18, 66, 52, 0.82);
   color: #c2ffea;
-  font-size: 0.7rem;
-  font-weight: 800;
+  font-size: 0.68rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -558,9 +1058,9 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   padding: 3px 9px;
   border-radius: 999px;
   border: 1px solid #f4c86a;
-  background: linear-gradient(180deg, #6d4919, #3f270c);
+  background: linear-gradient(180deg, #5e4019, #36220c);
   color: #ffefba;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
@@ -571,20 +1071,27 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 5px 12px;
-  background: linear-gradient(90deg, rgba(22, 54, 45, 0.86), rgba(34, 26, 18, 0.92));
-  border-bottom: 1px solid rgba(114, 214, 178, 0.34);
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 10px;
+  background: linear-gradient(90deg, rgba(16, 48, 42, 0.88), rgba(12, 28, 30, 0.92));
+  border-bottom: 1px solid rgba(114, 214, 178, 0.28);
   color: #d6f7ea;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+}
+
+.fd-resonance-bar::-webkit-scrollbar {
+  display: none;
 }
 
 .fd-resonance-text {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .fd-resonance-text strong {
@@ -594,21 +1101,22 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
 .fd-resonance-picks {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .fd-resonance-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
+  gap: 3px;
+  padding: 2px 9px;
   border-radius: 999px;
-  border: 1px solid rgba(124, 224, 188, 0.62);
-  background: rgba(24, 78, 60, 0.78);
+  border: 1px solid rgba(124, 224, 188, 0.56);
+  background: rgba(20, 66, 54, 0.78);
   color: #e4fff5;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -628,20 +1136,20 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px 4px 4px;
-  border-radius: 14px;
-  border: 1.5px solid rgba(238, 192, 102, 0.62);
-  background: linear-gradient(180deg, rgba(64, 42, 20, 0.92), rgba(34, 21, 10, 0.94));
-  color: #ffebbb;
-  font-size: 0.76rem;
+  padding: 4px 10px 4px 5px;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 192, 110, 0.48);
+  background: linear-gradient(180deg, rgba(20, 44, 44, 0.92), rgba(10, 26, 28, 0.96));
+  color: #fae8be;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 3px 0 #160c05, 0 5px 14px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 2px 0 #071416, 0 4px 12px rgba(0, 0, 0, 0.36);
 }
 
 .fd-tower-coffer-btn img {
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
 }
@@ -654,110 +1162,140 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
 }
 
 .fd-tower-coffer-btn small {
-  color: #a6e6c8;
-  font-size: 0.68rem;
+  color: #9be8ca;
+  font-size: 0.66rem;
 }
 
-/* 演武嵌入五域外壳时，收紧上部域匾与关印高度，并把最小高度锁在 grid 行轨道上，绝不向下溢出叠压 */
-.game-scene.is-domain-embedded .vt-gate {
-  gap: 0.34rem;
-  grid-template-rows: minmax(215px, 1fr);
+/* 塔前操作坞：统一青绿墨玉次钮 + 单一主视觉青玉鎏金主钮 */
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-actions {
+  flex: 0 0 auto;
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  width: 100%;
+  max-width: 440px;
+  margin: 0;
+  padding: 6px 10px 8px;
+  background: linear-gradient(180deg, rgba(8, 20, 23, 0), rgba(8, 20, 23, 0.92) 28%);
 }
 
-.game-scene.is-domain-embedded .vt-scape {
-  min-height: 0;
-  overflow: hidden;
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-actions .vt-side {
+  min-height: 44px;
+  border-radius: 11px !important;
+  border: 1px solid rgba(212, 186, 128, 0.4) !important;
+  background: linear-gradient(180deg, rgba(18, 42, 44, 0.9), rgba(10, 25, 28, 0.95)) !important;
+  color: #e8f0e4 !important;
+  box-shadow: 0 2px 0 #061113, inset 0 1px 0 rgba(255, 245, 214, 0.12) !important;
 }
 
-.game-scene.is-domain-embedded .gt-scape-top-pills .afk-power-badge {
-  display: none;
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-actions .vt-enter {
+  min-height: 46px;
+  font-size: 0.94rem;
 }
 
-.game-scene.is-domain-embedded .vt-scape .vt-place,
-.game-scene.is-domain-embedded .vt-scape .vt-level {
-  top: 6px;
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-footer button,
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-dao-pill,
+.app-shell.v5-shell.is-five-domain .game-scene.is-domain-embedded .vt-shortcut {
+  border: 1px solid rgba(196, 180, 134, 0.34) !important;
+  border-radius: 9px !important;
+  background: linear-gradient(180deg, rgba(16, 38, 40, 0.88), rgba(10, 24, 27, 0.94)) !important;
+  color: #e6efe6 !important;
+  box-shadow: 0 2px 0 #061214 !important;
 }
 
-.game-scene.is-domain-embedded .vt-scape .vt-place {
-  left: 4%;
-  gap: 0.2rem;
-}
-
-.game-scene.is-domain-embedded .vt-scape .vt-place img {
-  width: 24px !important;
-  height: 24px !important;
-}
-
-.game-scene.is-domain-embedded .vt-scape .vt-place strong {
-  font-size: clamp(1.02rem, 2.8cqw, 1.48rem);
-  letter-spacing: 0.08em;
-}
-
-.game-scene.is-domain-embedded .vt-scape .vt-level {
-  right: 5%;
-}
-
-.game-scene.is-domain-embedded .vt-level b {
-  font-size: clamp(1.25rem, 3cqw, 1.95rem);
-}
-
-.game-scene.is-domain-embedded .vt-foe {
-  bottom: 0.15rem;
-}
-
-@media (max-width: 480px) {
-  .game-scene.is-domain-embedded .vt-foe span {
-    display: none;
-  }
-}
-
-.game-scene.is-domain-embedded .gt-threshold-dock {
-  gap: 4px;
-}
-
-.game-scene.is-domain-embedded .fd-tower-disclosure-strip {
-  padding: 4px 11px;
-}
-
-.game-scene.is-domain-embedded .fd-suppression-pill {
-  padding: 4px 10px;
-}
-
-/* --------------------------------------------------------------------------
-   5. 修行（坐禅 + 破境）专页舞台
-   -------------------------------------------------------------------------- */
+/* ==========================================================================
+   5. 修行 · 坐禅破境舞台（重迎仙山云海活景 + 磨砂墨玉破境卡 + 单一主 CTA）
+   ========================================================================== */
 .fd-zen-stage {
-  --seat: clamp(188px, 31vh, 236px);
+  --seat: clamp(168px, 28vh, 216px);
   --lift: 0px;
   --breathing: 4.8s;
   flex: 1 1 auto;
   min-height: 0;
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  padding: 16px 16px 20px;
+  justify-content: space-between;
+  padding: 12px 12px 14px;
   overflow-y: auto;
+  overflow-x: hidden;
+  background: linear-gradient(180deg, #102426 0%, #0a181b 100%);
+}
+
+/* 仙山流云远峰活景作为坐禅台底层呼吸背景 */
+.fd-zen-stage > .mountain-air {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.72;
+  filter: saturate(0.92) brightness(0.84);
+}
+
+.fd-zen-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
   background:
-    radial-gradient(circle at 50% 36%, rgba(88, 178, 146, 0.16), transparent 54%),
-    radial-gradient(circle at 50% 62%, rgba(234, 182, 92, 0.14), transparent 58%),
-    linear-gradient(180deg, #1f1914 0%, #17120e 100%);
+    radial-gradient(ellipse at 50% 42%, rgba(126, 224, 194, 0.14) 0%, transparent 56%),
+    linear-gradient(180deg, rgba(8, 20, 23, 0.52) 0%, rgba(8, 20, 23, 0.14) 36%, rgba(7, 17, 20, 0.78) 82%, rgba(7, 16, 19, 0.94) 100%);
 }
 
 .fd-zen-hero {
   position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 1 1 auto;
   width: min(100%, 420px);
 }
 
+.fd-zen-title-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.fd-zen-realm-title {
+  font: 700 1.24rem/1.2 var(--font-display);
+  letter-spacing: 0.1em;
+  color: #fce6ad;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.78);
+}
+
+.fd-zen-rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(164, 218, 200, 0.24);
+  background: rgba(8, 24, 27, 0.62);
+  backdrop-filter: blur(6px);
+  color: #bfead8;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.fd-zen-rate i {
+  font-style: normal;
+  opacity: 0.55;
+}
+
 .fd-zen-stage .hub-dantian-core {
+  position: relative;
   display: grid;
   place-items: center;
-  min-height: calc(var(--seat) * 0.9);
+  flex: 1 1 auto;
+  min-height: calc(var(--seat) * 0.96);
   width: 100%;
 }
 
@@ -767,13 +1305,39 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   height: calc(var(--seat) * 0.875);
 }
 
+.fd-zen-stage .cloud-seat > span {
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(168, 224, 204, 0.36);
+  background: linear-gradient(180deg, rgba(12, 34, 36, 0.84), rgba(8, 22, 25, 0.92));
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+}
+
+.app-shell.v5-shell.is-five-domain .fd-zen-stage .hub-temper-orb {
+  position: absolute !important;
+  left: auto !important;
+  top: auto !important;
+  right: 10px !important;
+  bottom: 14px !important;
+  transform: none !important;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(244, 202, 114, 0.68);
+  background: radial-gradient(circle at 35% 30%, rgba(72, 54, 24, 0.94), rgba(24, 20, 14, 0.96));
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.48), 0 0 14px rgba(242, 194, 96, 0.25);
+}
+
+/* 磨砂墨玉破境卡（透出仙山云海，彻底告别死黑棕块 + 4 砖堆叠） */
 .fd-zen-gate-card {
   width: 100%;
   padding: 12px 14px;
-  border-radius: 16px;
-  border: 1.5px solid rgba(226, 182, 102, 0.45);
-  background: linear-gradient(180deg, rgba(50, 35, 22, 0.92), rgba(31, 22, 14, 0.94));
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+  border-radius: 14px;
+  border: 1px solid rgba(226, 188, 110, 0.36);
+  background: linear-gradient(180deg, rgba(12, 29, 32, 0.84), rgba(8, 20, 23, 0.92));
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 245, 214, 0.12);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -784,12 +1348,22 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .fd-zen-gate-head h3 {
   margin: 0;
-  font-size: 0.98rem;
-  color: #ffe9b0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #fae4aa;
+  letter-spacing: 0.03em;
+}
+
+.fd-zen-head-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
 }
 
 .fd-zen-gate-list {
@@ -799,70 +1373,91 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
 }
 
 .fd-zen-gate-chip {
-  padding: 4px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.76rem;
-  border: 1px solid rgba(215, 176, 104, 0.3);
-  background: rgba(18, 12, 8, 0.56);
-  color: #e4cfa6;
+  font-size: 0.74rem;
+  font-weight: 600;
+  border: 1px solid rgba(176, 206, 192, 0.26);
+  background: rgba(8, 20, 23, 0.66);
+  color: #d4e8df;
   cursor: pointer;
+  transition: border-color 140ms ease, filter 140ms ease;
+}
+
+.fd-zen-gate-chip:hover {
+  border-color: rgba(238, 198, 114, 0.6);
+  filter: brightness(1.08);
 }
 
 .fd-zen-gate-chip.is-met {
-  border-color: rgba(102, 219, 171, 0.55);
-  background: rgba(20, 62, 48, 0.65);
-  color: #bdfae1;
+  border-color: rgba(102, 224, 178, 0.54);
+  background: rgba(16, 62, 50, 0.68);
+  color: #c2fae5;
 }
 
 .fd-zen-actions {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
   width: 100%;
 }
 
-/* --------------------------------------------------------------------------
-   6. 山河外战域（WorldDomainHub）
-   -------------------------------------------------------------------------- */
+.fd-zen-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+}
+
+/* ==========================================================================
+   6. 山河游历域（WorldJourneys：统一清雅墨玉质感 + 恢复解锁态视觉区分）
+   ========================================================================== */
 .fd-world-hub {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 14px 14px 20px;
+  padding: 12px 12px 18px;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(214, 152, 74, 0.16), transparent 55%),
-    linear-gradient(180deg, #211811 0%, #16100b 100%);
+    radial-gradient(ellipse at 50% 0%, rgba(92, 194, 166, 0.14), transparent 55%),
+    linear-gradient(180deg, #102426 0%, #091619 100%);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .fd-world-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
+}
+
+.fd-world-header > div:last-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .fd-world-header h2 {
   margin: 0;
-  font-size: 1.08rem;
-  color: #ffe5a6;
+  font: 700 1.06rem/1.2 var(--font-display);
+  letter-spacing: 0.06em;
+  color: #fae4aa;
 }
 
 .fd-world-header p {
   margin: 2px 0 0;
-  font-size: 0.78rem;
-  color: #cbb692;
+  font-size: 0.74rem;
+  color: #a8ccc0;
 }
 
 .fd-world-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
 }
 
 .fd-world-card {
@@ -870,39 +1465,40 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px;
-  border-radius: 16px;
-  border: 1.5px solid rgba(224, 180, 102, 0.42);
-  background: linear-gradient(180deg, rgba(54, 38, 24, 0.92), rgba(32, 22, 14, 0.95));
-  color: #f6e7c7;
+  padding: 11px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(220, 184, 112, 0.36);
+  background: linear-gradient(180deg, rgba(16, 38, 40, 0.9), rgba(10, 24, 27, 0.95));
+  color: #eef5ef;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.36);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 245, 214, 0.1);
   transition: transform 140ms ease, border-color 140ms ease, filter 140ms ease;
 }
 
 .fd-world-card:hover:not(.is-locked) {
   transform: translateY(-2px);
-  border-color: #f4c86c;
+  border-color: rgba(244, 206, 124, 0.75);
   filter: brightness(1.06);
 }
 
 .fd-world-card.is-locked {
-  opacity: 0.68;
+  opacity: 0.74;
   border-style: dashed;
-  border-color: rgba(182, 152, 106, 0.34);
+  border-color: rgba(154, 184, 174, 0.3);
+  background: linear-gradient(180deg, rgba(14, 28, 30, 0.76), rgba(9, 19, 22, 0.84));
 }
 
 .fd-world-card-art {
-  flex: 0 0 68px;
-  width: 68px;
-  height: 68px;
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
   object-fit: contain;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.52));
 }
 
 .fd-world-card.is-locked .fd-world-card-art {
-  filter: grayscale(0.95) brightness(0.62);
+  filter: grayscale(0.88) brightness(0.68);
 }
 
 .fd-world-card-meta {
@@ -914,49 +1510,136 @@ dialog[data-surface="paper"] .resource-book { color: #3e301d; }
 }
 
 .fd-world-card-meta strong {
-  font-size: 0.94rem;
-  color: #ffeab4;
+  font-size: 0.92rem;
+  color: #fae6b0;
 }
 
-.fd-world-card-meta p {
+.fd-world-card-meta p,
+.fd-world-card-meta > span:not(.fd-world-card-tag) {
   margin: 0;
   font-size: 0.76rem;
-  line-height: 1.4;
-  color: #d1bea0;
+  line-height: 1.42;
+  color: #bcd7cd;
 }
 
 .fd-world-card-tag {
   align-self: flex-start;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  background: rgba(238, 189, 92, 0.16);
-  color: #ffd87e;
-  border: 1px solid rgba(238, 189, 92, 0.38);
+  background: rgba(102, 218, 178, 0.14);
+  color: #a4f3d6;
+  border: 1px solid rgba(102, 218, 178, 0.38);
 }
 
 .fd-world-card.is-locked .fd-world-card-tag {
-  background: rgba(120, 106, 86, 0.22);
-  color: #c2b093;
-  border-color: rgba(160, 140, 110, 0.3);
+  background: rgba(148, 168, 162, 0.16);
+  color: #b7cbc4;
+  border-color: rgba(148, 168, 162, 0.3);
 }
 
-@media (max-width: 480px) {
-  .fd-dock-btn {
-    min-height: 50px;
-  }
-  .fd-dock-icon-wrap {
-    width: 30px;
-    height: 30px;
-  }
-  .fd-dock-btn.is-center .fd-dock-icon-wrap {
-    width: 36px;
-    height: 36px;
-  }
+/* ==========================================================================
+   7. V15 浮层器物化精修（灵资账本 / 托付契约 / 归山简报 / 来邀 / 初缘 / 镇世碑）
+   ========================================================================== */
+dialog[data-sheet="wallet"] {
+  max-width: min(420px, 94vw);
 }
 
-/* 一次托付只针对这张报价。 */
+.resource-book {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 8px 10px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+dialog[data-surface="paper"] .resource-book {
+  color: #3d2c1b;
+}
+
+.resource-book h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: #2c1c0e;
+}
+
+.resource-book p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.resource-book input[type="search"] {
+  width: 100%;
+  box-sizing: border-box;
+  color: #301f14;
+  background: #fffbef;
+  border: 1.5px solid rgba(154, 120, 74, 0.55);
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+
+.resource-book .rb-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+dialog.ink-dialog .resource-book [data-account] button,
+.resource-book [data-account] button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(170, 140, 87, 0.42);
+  background: rgba(246, 235, 212, 0.86);
+  color: #3f2c1b;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+dialog.ink-dialog .resource-book [data-account] button:is(:hover, [aria-expanded='true']),
+.resource-book [data-account] button:is(:hover, [aria-expanded='true']) {
+  color: #fff4d8;
+  background: linear-gradient(180deg, #1f5448, #153c34);
+  border-color: #13342b;
+}
+
+.resource-book .rb-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.resource-book [data-account] b {
+  max-width: 48%;
+  overflow-wrap: anywhere;
+  text-align: end;
+  font-weight: 800;
+}
+
+.resource-book .rb-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(182, 152, 98, 0.14);
+  color: #543d25;
+  font-size: 0.78rem;
+}
+
+/* 镇世碑底部操作坞：彻底解决批量扫荡与决战真身挤压错行 */
 dialog.wb-hall[open] {
   position: relative;
   inset: auto;
@@ -966,59 +1649,304 @@ dialog.wb-hall[open] {
   max-height: 100%;
   overflow: auto;
 }
-.wb-hall .wb-boss-rail { flex: none; }
-.wb-hall .wb-forge-dock { display: grid; grid-template-columns: 1fr 1fr; }
-.wb-hall .wb-forge-primary-row { grid-column: 1 / -1; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); }
-.wb-hall .wb-forge-dock > .wb-cta-btn { width: auto; min-width: 0; }
-.duty-paper, .first-bond, .study-ledger { color: #412e1d; padding: 10px; font-size: .94rem; line-height: 1.55; overflow-wrap: anywhere; }
-.duty-paper fieldset { min-width: 0; border: 1px solid #967648; border-radius: 10px; padding: 8px; }
-.duty-paper label, .duty-paper [role=group] { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 44px; }
-.duty-paper input[type=number] { width: 7em; margin-left: auto; padding: 5px; color: #312010; background: #fffbef; border: 1px solid #816442; }
-.duty-paper input[type=checkbox] { inline-size: 20px; block-size: 20px; }
-.duty-paper fieldset button, .bond-roster button { color: #442e1e; border: 1px solid #997954; background: #efe0be; border-radius: 8px; }
-.duty-paper button, .duty-paper input[type=number], .first-bond button, .duty-trigger, .cave-tools .duty-trigger { min-height: 44px; min-width: 44px; }
-.duty-paper button[aria-pressed=true], .bond-roster button[aria-pressed=true] {
-  color: #fff4d8; background: #214c40; border: 2px solid #214c40; font-weight: bold;
-}
-.duty-paper button:disabled, .first-bond button:disabled { opacity: .65; cursor: default; }
-.bond-roster { display: grid; grid-template-columns: repeat(auto-fit,minmax(84px,1fr)); gap: 6px; margin-block: 10px; }
-.study-ledger, .first-bond { background: #f8edd3; border: 1px solid #bba071; border-radius: 8px; }
-.study-ledger p, .duty-paper p, .first-bond p { margin: 5px 0; }
-.wd-income-note { display: block; font-size: .75rem; }
-.fd-world-card-meta > span:not(.fd-world-card-tag) { font-size: .83rem; color: #dfd0b5; }
-.fd-world-card.is-locked { opacity: 1; }
-.fd-top-hud .fd-hud-seal, .fd-top-hud [data-ink-mute], .fd-dock-btn { min-height: 44px; min-width: 44px; }
 
-.v15-invite, .v15-return { display:grid; gap:12px; min-width:0; overflow-wrap:anywhere; }
-.v15-invite { grid-template-columns:1fr 1.4fr; padding:10px 4px; }
-.v15-invite p { grid-column:1/-1; margin:0; }
-.v15-return footer { display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; }
-dialog.ink-dialog :is(.v15-invite,.v15-return,[data-testid="return-ledger"]) button { min-height:44px; min-width:44px; }
-.v15-return .return-verdict { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
-.v15-return .return-verdict :is(h3,p) { margin:0; line-height:1.55; }
-dialog.ink-dialog[data-surface=paper] .v15-return .letter-landscape { background:linear-gradient(110deg,#172b2a,#21433d); }
-dialog.ink-dialog[data-surface=paper] .v15-return .letter-landscape :is(h3,dt,dd) { color:#fff4d8; }
-dialog.ink-dialog[data-surface=paper] .v15-return .letter-landscape svg { opacity:.9; }
+.wb-hall .wb-boss-rail {
+  flex: none;
+}
+
+.wb-hall .wb-forge-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.wb-hall .wb-forge-primary-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 7px;
+}
+
+.wb-hall .wb-forge-dock > .wb-cta-btn {
+  width: 100%;
+  min-width: 0;
+}
+
+.wb-hall .wb-forge-dock .wb-cta-copy :is(strong, small) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.wb-hall .wb-forge-dock .wb-cta-btn {
+  min-width: 0;
+  padding: 7px 10px;
+  gap: 6px;
+}
+
+.wb-hall .wb-forge-dock .wb-cta-btn svg {
+  flex: none;
+}
+
+.wb-hall .wb-forge-dock .wb-cta-copy small {
+  font-size: 11px;
+}
+
+/* 托付契约、初缘与大道授业卡：精致宣纸卷轴样式 */
+.duty-paper,
+.first-bond,
+.study-ledger {
+  color: #3d2c1b;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.duty-paper fieldset {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  border: 1px solid rgba(154, 120, 74, 0.45);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: rgba(255, 250, 236, 0.6);
+}
+
+.duty-paper legend {
+  padding: 0 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #6b4820;
+}
+
+.duty-paper label,
+.duty-paper [role=group] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+}
+
+.duty-paper input[type=number] {
+  width: 6.5em;
+  margin-left: auto;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: #312010;
+  background: #fffbef;
+  border: 1.5px solid rgba(146, 114, 68, 0.62);
+  font-weight: 700;
+}
+
+.duty-paper input[type=checkbox] {
+  inline-size: 18px;
+  block-size: 18px;
+  accent-color: #1f5c4e;
+}
+
+.duty-paper fieldset button,
+.bond-roster button {
+  color: #442e1e;
+  border: 1px solid rgba(153, 121, 84, 0.65);
+  background: #f3e4c3;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.duty-paper button,
+.duty-paper input[type=number],
+.first-bond button,
+.duty-trigger,
+.cave-tools .duty-trigger {
+  min-height: 40px;
+  min-width: 44px;
+}
+
+.duty-paper button[aria-pressed=true],
+.bond-roster button[aria-pressed=true] {
+  color: #fff4d8;
+  background: linear-gradient(180deg, #1f5c4e, #154038);
+  border: 1.5px solid #13342b;
+  font-weight: 700;
+}
+
+.duty-paper button:disabled,
+.first-bond button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.duty-paper > p,
+.first-bond p,
+.study-ledger p {
+  margin: 6px 0;
+}
+
+.duty-paper .sheet-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.bond-roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 6px;
+  margin-block: 10px;
+}
+
+.first-bond,
+.study-ledger {
+  background: linear-gradient(180deg, rgba(248, 237, 211, 0.96), rgba(238, 222, 186, 0.96));
+  border: 1px solid rgba(187, 160, 113, 0.68);
+  border-radius: 10px;
+}
+
+.first-bond h3 {
+  margin: 0 0 4px;
+  font-size: 0.92rem;
+  color: #362211;
+}
+
+.wd-income-note {
+  display: block;
+  font-size: 0.74rem;
+}
+
+/* 山中来邀与归山简报：清晰主次层级 + 图标化开箱感 */
+.v15-invite,
+.v15-return {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.v15-invite {
+  padding: 6px 4px 4px;
+}
+
+.v15-invite p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.v15-invite-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 8px;
+}
+
+.v15-return footer {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+dialog.ink-dialog :is(.v15-invite, .v15-return, [data-testid="return-ledger"]) button {
+  min-height: 42px;
+  min-width: 44px;
+}
+
+.v15-return .return-verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(168, 136, 84, 0.34);
+  background: rgba(255, 250, 236, 0.66);
+}
+
+.v15-return .v15-verdict-kicker {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #7c5626;
+  letter-spacing: 0.04em;
+}
+
+.v15-return .return-verdict :is(h3, p) {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.v15-return .v15-gain-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(232, 198, 126, 0.32);
+  background: rgba(10, 28, 30, 0.52);
+}
+
+.v15-return .v15-gain-tile dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.76rem;
+}
+
+.v15-return .v15-gain-tile dd {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: #ffe28c !important;
+}
+
+.v15-return .v15-starter-note {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(196, 148, 56, 0.14);
+  color: #5e3d12;
+  font-weight: 600;
+}
+
+dialog.ink-dialog[data-surface=paper] .v15-return .letter-landscape {
+  background: linear-gradient(120deg, #132c2d 0%, #1c443e 65%, #163030 100%);
+  border-radius: 10px;
+}
+
+dialog.ink-dialog[data-surface=paper] .v15-return .letter-landscape :is(h3, dt, dd) {
+  color: #fff4d8;
+}
+
+dialog.ink-dialog[data-surface=paper] .v15-return .letter-landscape svg {
+  opacity: 0.85;
+}
 
 dialog.ink-dialog:has(.duty-paper, .v15-return, .growth-reading, .v15-invite, .first-bond, .resource-book) {
   --unroll-from: translateY(-6px);
 }
 
-/* Portal sheets have no portrait shell ancestor. Keep their plaque and close seal inside the paper. */
-dialog.ink-dialog:has(.duty-paper,.ui-jade .resource-book) .ink-dialog-heading { margin-top:12px; }
-dialog.ink-dialog:has(.duty-paper,.ui-jade .resource-book) .ink-close { top:0; right:4px; }
-dialog.ink-dialog .resource-book [data-account] button {
-  display:flex; justify-content:space-between; align-items:center; gap:6px;
-  color:#412e1d; background:#f6ebd4; border:1px solid #b7996c; padding:8px; transition:none;
+dialog.ink-dialog:has(.duty-paper, .ui-jade .resource-book) .ink-dialog-heading {
+  margin-top: 12px;
 }
-dialog.ink-dialog .resource-book [data-account] button:is(:hover,[aria-expanded=true]) {
-  color:#fff4d8; background:#214c40;
+
+dialog.ink-dialog:has(.duty-paper, .ui-jade .resource-book) .ink-close {
+  top: 0;
+  right: 4px;
 }
-dialog.ink-dialog .resource-book [data-account] b { max-width:58%; overflow-wrap:anywhere; text-align:end; }
-.duty-paper fieldset { display:grid; gap:6px; }
-.duty-paper > p { margin:8px 0; }
-.duty-paper .sheet-actions { display:flex; gap:8px; flex-wrap:wrap; }
-.wb-hall .wb-forge-dock .wb-cta-copy :is(strong,small) { white-space:normal; overflow-wrap:anywhere; }
-.wb-hall .wb-forge-dock .wb-cta-btn { min-width:0; padding:6px; gap:4px; }
-.wb-hall .wb-forge-dock .wb-cta-btn svg { flex:none; }
-.wb-hall .wb-forge-dock .wb-cta-copy small { font-size:11px; }
+
+@media (max-width: 480px) {
+  .fd-top-hud {
+    padding: max(4px, env(safe-area-inset-top)) 8px 4px;
+  }
+  .fd-dock-btn {
+    min-height: 46px;
+  }
+  .fd-dock-icon-wrap {
+    width: 24px;
+    height: 24px;
+  }
+  .fd-dock-btn.is-center .fd-dock-icon-wrap {
+    width: 28px;
+    height: 28px;
+  }
+}

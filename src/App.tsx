@@ -45,7 +45,6 @@ import { cultivationGoal, gameAttention, pathRealm } from './engine/attentionEng
 import { evaluateGameCave } from './engine/caveGrid';
 import { WalletProvider } from './components/shell/wallet';
 import { computeDerivedStats } from './engine/modifierEngine';
-import { SceneResources } from './components/shell/ResourceBook';
 import { fixedRewardReady, gateRoute, mainQuestView, type QuestRoute } from './engine/questEngine';
 import { firstSceneIntro } from './engine/sceneIntroProgress';
 import { nextHubMilestoneBeat, nextSceneMilestoneBeat, type MilestoneBeatTrigger } from './engine/milestoneDirector';
@@ -513,6 +512,7 @@ function GameApp() {
   }, [setActiveTab]);
 
   const selectPrimaryDomain = useCallback((domain: PrimaryDomainId) => {
+    forget();
     setSheet(null);
     setGuide(null);
     setTowerChallenge(false);
@@ -532,7 +532,7 @@ function GameApp() {
       setActiveTab(armorySection === 'stars' ? 'talents' : 'gear');
       setActiveView(armorySection === 'stars' ? 'talents' : 'gear');
     }
-  }, [armorySection, setActiveTab]);
+  }, [armorySection, forget, setActiveTab]);
 
   const clearTowerChallenge = useCallback(() => setTowerChallenge(false), []);
 
@@ -875,9 +875,6 @@ function GameApp() {
               />
             ) : (
               <>
-                {(activeView === 'clones' || activeView === 'codex' || activeView === 'laws' ||
-                  activeView === 'prestige' || activeView === 'sect') &&
-                  <div className="scene-resource-bar"><SceneResources section={activeView} /></div>}
                 {activeView === 'school' && <panels.school />}
                 {activeView === 'arena' && <panels.arena opponentId={visit?.system === 'arena' ? visit.opponentId : undefined} />}
                 {activeView === 'market' && <panels.market />}

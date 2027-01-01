@@ -33,7 +33,9 @@ export function useReturnPath(view: ActiveView, sheet: SceneSheet | null, go: (v
     const trigger = dialog?.querySelectorAll('button')[focus];
     setSource({ view, sheet, label, focus, control: trigger?.ariaLabel || trigger?.innerText, scroll: dialog?.querySelector('.ink-dialog-scroll')?.scrollTop ?? 0 });
   }, [view, sheet]);
-  const back = source && { label: source.label, restore() {
+  const currentKey = typeof view === 'string' ? view : view.system;
+  const sourceKey = source ? (typeof source.view === 'string' ? source.view : source.view.system) : null;
+  const back = source && (sourceKey !== currentKey || source.sheet !== sheet) ? { label: source.label, restore() {
     go(source.view, source.sheet);
     setSource(null);
     const restore = () => {
@@ -56,6 +58,6 @@ export function useReturnPath(view: ActiveView, sheet: SceneSheet | null, go: (v
       observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
       window.setTimeout(() => observer.disconnect(), 3000);
     });
-  } };
+  } } : null;
   return { remember, back, forget, memory };
 }

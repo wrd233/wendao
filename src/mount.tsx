@@ -1,10 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App';
-// Keep only the mountain, shell and always-live rituals on the first request.
-// Scene-specific sheets travel with their panels (layout/prefetch.ts).
+// Load base shell styles BEFORE App so fiveDomains.css always wins over legacy full-screen scene rules.
 import './styles/ink-theme.css';
 import './styles/game-shell.css';
+import App from './App';
 
 import { SAVE_KEY } from './engine/saveEngine';
 import { saveSession } from './store/saveSession';

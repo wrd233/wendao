@@ -332,35 +332,56 @@
 }
 
 .ti-exam {
-  position:absolute; inset:auto 0 112px; margin:auto; z-index:5; pointer-events:none;
-  width:min(100%,440px); height:56px; display:flex; align-items:center; gap:8px;
-  padding:4px 12px; background:#092023; color:#fff9de; border-block:1px solid #bba06c;
-  font: 14px/1.45 var(--ti-type); box-sizing:border-box;
+  position:absolute; inset:auto 8px 112px; margin:auto; z-index:5; pointer-events:none;
+  width:min(calc(100% - 16px),432px); min-height:54px; display:flex; align-items:center; gap:10px;
+  padding:6px 12px; border-radius:12px;
+  background:linear-gradient(180deg, rgba(12, 34, 36, 0.92), rgba(7, 20, 23, 0.95));
+  color:#f6efda; border:1px solid rgba(232, 194, 114, 0.45);
+  box-shadow:0 8px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 245, 214, 0.12);
+  backdrop-filter:blur(6px);
+  font:13.5px/1.4 var(--ti-type); box-sizing:border-box;
 }
-.ti-exam div { flex:1; display:grid }
-.ti-exam strong { color:#f1ca83; letter-spacing:.06em }
-.ti-exam small { font:13px system-ui; color:#93ffdf }
+.ti-exam div { flex:1; display:grid; gap:1px; min-width:0; }
+.ti-exam strong { color:#fae09c; letter-spacing:.05em; font-size:13px; }
+.ti-exam span { color:#d2ece2; font-size:12px; }
+.ti-exam small { font:600 12px/1.2 var(--font-ui); color:#8de8c8; white-space:nowrap; }
 .ti-exam button {
-  pointer-events:auto; touch-action:manipulation; width:86px; min-width:64px; min-height:48px;
-  border:2px dashed #f1ca83; border-radius:5px; font-weight:bold; cursor:pointer;
+  pointer-events:auto; touch-action:manipulation; min-width:78px; min-height:42px; padding:4px 12px;
+  border:1.5px solid rgba(232, 194, 114, 0.52); border-radius:10px;
+  background:linear-gradient(180deg, rgba(24, 52, 54, 0.92), rgba(13, 30, 34, 0.96));
+  color:#f8e8c2; font:700 13px/1.2 var(--font-ui); letter-spacing:.04em; cursor:pointer;
+  box-shadow:0 2px 0 rgba(4, 11, 14, 0.8), inset 0 1px 0 rgba(255, 246, 218, 0.14);
+  transition:transform 100ms ease, filter 130ms ease, box-shadow 140ms ease;
 }
-.ti-exam button[aria-disabled=false] { border:4px double #ff957b; background:#4a211d }
-.ti-exam button:focus-visible { outline:3px solid #93ffdf; outline-offset:-4px }
-.ti-exam kbd { font-size:11px; margin-left:4px }
-.ti-paper:has(.ti-exam) .ti-tactics-rail { bottom:176px }
+.ti-exam button[aria-disabled=false] {
+  border-color:#ffd782;
+  background:linear-gradient(180deg, #b83d2e 0%, #7d1f19 100%);
+  color:#fff6e2;
+  box-shadow:0 2px 0 #440e0a, 0 0 16px rgba(242, 110, 82, 0.6), inset 0 1px 0 rgba(255, 224, 196, 0.36);
+}
+.ti-exam button:focus-visible { outline:2.5px solid #93ffdf; outline-offset:2px }
+.ti-exam kbd {
+  display:inline-grid; place-items:center; min-width:16px; height:16px; margin-left:5px;
+  padding:0 3px; border-radius:4px; border:1px solid rgba(255, 240, 200, 0.36);
+  background:rgba(0, 0, 0, 0.28); font:700 10px/1 var(--font-ui);
+}
+@media (pointer:coarse) {
+  .ti-exam kbd { display:none; }
+}
+.ti-paper:has(.ti-exam) .ti-tactics-rail { bottom:174px }
 @container ink-stage (max-width:619px) {
-  .ti-exam { bottom:144px; font-size:13px }
-  .ti-paper:has(.ti-exam) .ti-tactics-rail { bottom:208px }
+  .ti-exam { bottom:144px; font-size:12.5px; padding:5px 10px; }
+  .ti-paper:has(.ti-exam) .ti-tactics-rail { bottom:206px }
 }
 @container ink-stage (max-width:360px) {
-  .ti-exam { padding-inline:5px; gap:4px; font-size:12px }
-  .ti-exam button { width:68px }
+  .ti-exam { padding-inline:8px; gap:6px; font-size:12px }
+  .ti-exam button { min-width:68px; padding-inline:8px; }
 }
 @container ink-stage (max-height:460px) and (max-width:549px) {
   .ti-exam { bottom:118px }
-  .ti-paper:has(.ti-exam) .ti-tactics-rail { bottom:182px }
+  .ti-paper:has(.ti-exam) .ti-tactics-rail { bottom:180px }
 }
 @container ink-stage (max-height:370px) and (min-width:550px) {
   .ti-exam { bottom:76px }
-  .ti-paper:has(.ti-exam) .ti-tactics-rail { bottom:140px }
+  .ti-paper:has(.ti-exam) .ti-tactics-rail { bottom:138px }
 }

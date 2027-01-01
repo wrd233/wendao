@@ -79,10 +79,10 @@ export function FiveDomainDock({ state, activeDomain, onSelectDomain }: FiveDoma
           {lockedToast}
         </div>
       )}
-      <nav className="fd-dock" data-surface="lacquer" aria-label="五域主导航">
+      <nav className="fd-dock" data-surface="lacquer" data-tab-count={tabs.length} aria-label="五域主导航">
         {tabs.map(({ spec, unlocked, lockedHint }) => {
           const isActive = activeDomain === spec.id;
-          const isCenter = spec.id === 'tower';
+          const isCenter = spec.id === 'tower' && tabs.length >= 3;
           const sig = signals[spec.id];
           return (
             <button
@@ -115,11 +115,11 @@ export function FiveDomainDock({ state, activeDomain, onSelectDomain }: FiveDoma
                     <Lock size={10} />
                   </span>
                 )}
+                {unlocked && sig.urgent && <RedDotBadge show />}
+                {unlocked && sig.soft && <span className="fd-dock-jade-pip" aria-hidden="true" />}
               </span>
               <span className="fd-dock-label">{spec.shortLabel}</span>
-              {isCenter && stageLabel && <small className="fd-dock-sub num-tabular">{stageLabel}</small>}
-              {unlocked && sig.urgent && <RedDotBadge show />}
-              {unlocked && sig.soft && <span className="fd-dock-jade-pip" aria-hidden="true" />}
+              {spec.id === 'tower' && stageLabel && <small className="fd-dock-sub num-tabular">{stageLabel}</small>}
             </button>
           );
         })}

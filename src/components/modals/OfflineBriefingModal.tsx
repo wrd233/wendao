@@ -11,7 +11,17 @@ import type { OfflineSummary, SystemId } from '../../types/game';
 import { formatDuration, formatNumber } from '../../utils/format';
 import { InkDialog } from './InkDialog';
 import { ItemMark } from '../ItemMark';
+import { BreakthroughBoltIcon, CuratedStarIcon, QiOrbIcon, SpiritStoneIcon, SwordIcon, TimeDewIcon } from '../visuals/GameIcons';
 import './offlineBriefing.css';
+
+function GainIcon({ field }: { field: keyof typeof names }) {
+  if (field === 'spiritStonesGained') return <SpiritStoneIcon size={16} />;
+  if (field === 'relicEssenceGained') return <SwordIcon size={16} />;
+  if (field === 'timeDewGained') return <TimeDewIcon size={15} />;
+  if (field === 'daoEssenceGained') return <BreakthroughBoltIcon size={15} />;
+  if (field === 'immortalSeekTokensGained' || field === 'starDustGained') return <CuratedStarIcon size={15} />;
+  return <QiOrbIcon size={16} />;
+}
 
 type Action = ReturnType<typeof buildHomecomingSingleAction>;
 const names = {qiGained:'灵气',spiritGained:'神识',spiritStonesGained:'灵石',relicEssenceGained:'器魄',
@@ -109,12 +119,15 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
             <h3>本次所得已入账</h3>
             <dl className="letter-gains num-tabular">
               {mainGains.map(({field, delta}) => (
-                <div key={field}><dt>{names[field]}</dt><dd>{delta > 0 && '+'}{formatNumber(delta)}</dd></div>
+                <div key={field} className="v15-gain-tile">
+                  <dt><GainIcon field={field} /><span>{names[field]}</span></dt>
+                  <dd>{delta > 0 && '+'}{formatNumber(delta)}</dd>
+                </div>
               ))}
             </dl>
           </div>
           {action && <section className="return-verdict">
-            <p>今日可亲手兑现的一件事</p>
+            <p className="v15-verdict-kicker">今日可亲手兑现的一件事</p>
             {revision > 0 && <p role="status">条件有变，请再看一眼。</p>}
             {action.kind === 'wait' ? <p data-testid="return-wait-reason">{action.reason}</p> : <>
               <h3>{action.title}</h3>
@@ -124,7 +137,7 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
               </button>
             </>}
           </section>}
-          {starter && (starter.starterEssence > 0 || starter.starterReforge > 0) && <small>
+          {starter && (starter.starterEssence > 0 || starter.starterReforge > 0) && <small className="v15-starter-note">
             器阵有开炉备料可领{starter.starterEssence > 0 && ' · 器魄 ' + starter.starterEssence}
             {starter.starterReforge > 0 && ' · 洗练石 ' + starter.starterReforge}，尚未领取。
           </small>}

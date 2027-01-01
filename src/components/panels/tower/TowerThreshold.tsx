@@ -253,7 +253,8 @@ export function TowerThreshold(props: ThresholdProps) {
               onClick={() => openSheet('shell:future-horizon')}
             >
               <span>下一解锁 · <strong>{nextUnlock.spec.name}</strong></span>
-              <small>{nextUnlock.progressHint} ▸</small>
+              <small>{nextUnlock.progressHint}</small>
+              <em aria-hidden="true">▸</em>
             </button>
           )}
           {suppression && (

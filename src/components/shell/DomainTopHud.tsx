@@ -53,41 +53,57 @@ export function DomainTopHud({ state, stats, ready, onToggleSound, lesson }: {
   return (
     <header className="fd-top-hud num-tabular" data-surface="lacquer" aria-label="修士状态与核心资源">
       <style href="ink-sound-seal" precedence="scene">{soundSealStyles}</style>
-      {!ready ? <p role="status">行囊尚未读出</p> : <>
-        <button type="button" className="fd-balance fd-cultivation" {...core('qi')} data-hud-target="qi"
-          onClick={open('qi')} aria-label={display + '，灵气 ' + exact(qi.current) + ' / ' + exact(qi.target) + '，道体与行囊'}>
-          <span><QiOrbIcon size={16} />{display} <small>战力 {formatNumber(battlePower(stats))}</small></span>
-          <small>灵气 {formatNumber(qi.current)} / {formatNumber(qi.target)}</small>
-          <i data-v15-motion="qi"><i style={{ width: qi.progress * 100 + '%' }} /></i>
-        </button>
-        <div className="fd-balances">
-          <button type="button" className="fd-balance" {...core('spiritStones')} data-hud-target="stones"
-            aria-label={'灵石 ' + exact(state.spiritStones) + (budget ? '，破境留款 ' + exact(budget.held) : '，' + noPrice)}
-            onClick={open('spiritStones')}>
-            <span><SpiritStoneIcon size={16} />灵石 {formatNumber(state.spiritStones)}</span>
-            <small>{budget ? '破境留款 ' + formatNumber(budget.held) : noPrice}</small>
-          </button>
-          {weapon && <button type="button" className="fd-balance" {...core('relicEssence')} data-hud-target="essence"
-            aria-label={'器魄 ' + exact(state.relicEssence) + '，' + weapon.name} onClick={open('relicEssence', weapon.id)}>
-            <span><SwordIcon size={16} />器魄 {formatNumber(state.relicEssence)}</span>
-            <small>{weapon.name} · {weapon.star ? '可看升星' : '先淬锋至 ' + weapon.cap + ' 级'}</small>
-          </button>}
+      {!ready ? <p role="status">行囊尚未读出</p> : (
+        <div className="fd-hud-main">
+          <div className="fd-hud-row-top">
+            <button type="button" className="fd-balance fd-cultivation" {...core('qi')} data-hud-target="qi"
+              onClick={open('qi')} aria-label={display + '，灵气 ' + exact(qi.current) + ' / ' + exact(qi.target) + '，道体与行囊'}>
+              <span className="fd-cultivation-line">
+                <span className="fd-realm-name"><QiOrbIcon size={15} /><strong>{display}</strong></span>
+                <small className="fd-power-pill">战力 {formatNumber(battlePower(stats))}</small>
+                <small className="fd-qi-ratio">{formatNumber(qi.current)}/{formatNumber(qi.target)}</small>
+              </span>
+              <i className="fd-qi-track" data-v15-motion="qi"><i style={{ width: Math.min(100, qi.progress * 100) + '%' }} /></i>
+            </button>
+            <div className="fd-hud-right">
+              <button type="button" className="fd-hud-seal" onClick={() => openSheet(picks ? 'shell:curated' : hasMail ? 'shell:letters' : 'shell:story')}
+                aria-label={picks ? '自选珍宝' : hasMail ? '来信与主线任务（有新来信）' : '主线卷轴与来信'}>
+                <DispatchSlipIcon size={16} />
+                <RedDotBadge show={ready && (picks || hasMail || questCount > 0)} />
+              </button>
+              <SoundSeal at="hub" enabled={state.soundEnabled} toggle={onToggleSound} />
+              <button type="button" className="fd-hud-seal" onClick={() => openSheet('shell:save')} aria-label="存档与设置">
+                <CompassSealIcon size={16} />
+              </button>
+            </div>
+          </div>
+
+          <div className="fd-hud-row-res">
+            <div className="fd-balances">
+              <button type="button" className="fd-balance fd-res-stone" {...core('spiritStones')} data-hud-target="stones"
+                aria-label={'灵石 ' + exact(state.spiritStones) + (budget ? '，破境留款 ' + exact(budget.held) : '，' + noPrice)}
+                onClick={open('spiritStones')}>
+                <span><SpiritStoneIcon size={14} />灵石 {formatNumber(state.spiritStones)}</span>
+                {budget && budget.price > 0 && <small>留 {formatNumber(budget.held)}</small>}
+              </button>
+              {weapon && <button type="button" className="fd-balance fd-res-essence" {...core('relicEssence')} data-hud-target="essence"
+                aria-label={'器魄 ' + exact(state.relicEssence) + '，' + weapon.name} onClick={open('relicEssence', weapon.id)}>
+                <span><SwordIcon size={14} />器魄 {formatNumber(state.relicEssence)}</span>
+                <small>{weapon.star ? '可升星' : `${weapon.level}/${weapon.cap}`}</small>
+              </button>}
+            </div>
+            {gap && gap.key !== hidden && <button type="button" data-testid="wallet-gap" className="fd-balance fd-gap"
+              aria-label={gap.action + '，还差 ' + exact(gap.need - gap.have) + gap.material}
+              onClick={open('gap', gap.key)}>缺 {exact(Math.ceil(gap.need - gap.have))} {gap.material}</button>}
+          </div>
         </div>
-        {gap && gap.key !== hidden && <button type="button" data-testid="wallet-gap" className="fd-balance fd-gap"
-          aria-label={gap.action + '，还差 ' + exact(gap.need - gap.have) + gap.material}
-          onClick={open('gap', gap.key)}>{gap.action} · 还差 {exact(Math.ceil(gap.need - gap.have))} {gap.material}</button>}
-      </>}
-      <div className="fd-hud-right">
-        <button type="button" className="fd-hud-seal" onClick={() => openSheet(picks ? 'shell:curated' : hasMail ? 'shell:letters' : 'shell:story')}
-          aria-label={picks ? '自选珍宝' : hasMail ? '来信与主线任务（有新来信）' : '主线卷轴与来信'}>
-          <DispatchSlipIcon size={18} />
-          <RedDotBadge show={ready && (picks || hasMail || questCount > 0)} />
-        </button>
+      )}
+      {!ready && <div className="fd-hud-right">
         <SoundSeal at="hub" enabled={state.soundEnabled} toggle={onToggleSound} />
         <button type="button" className="fd-hud-seal" onClick={() => openSheet('shell:save')} aria-label="存档与设置">
-          <CompassSealIcon size={18} />
+          <CompassSealIcon size={16} />
         </button>
-      </div>
+      </div>}
       {ready && detail && <InkDialog title={titles[detail.kind]} onClose={close} sheetId="wallet">
         <section className="resource-book" data-testid="wallet-detail">
           {detail.kind === 'spiritStones' && <>

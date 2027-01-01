@@ -4,6 +4,7 @@ import { isSceneIntroId } from '../../data/systems';
 import { SINGULARITIES } from '../../data/singularities';
 import type { QuestRoute } from '../../engine/questEngine';
 import type { SingularityId, SystemId, Tracking } from '../../types/game';
+import { SceneResources } from '../shell/ResourceBook';
 
 import type { SceneSheet } from './sceneRouting';
 import { SingularityEntry } from './SingularityEntry';
@@ -124,6 +125,9 @@ export function SceneFrame({ variant, title, status, children, tools, onBack, on
   const singularity = daoId ?? (Object.keys(SINGULARITIES) as SingularityId[]).find((id) => SINGULARITIES[id].system === variant);
   const infoSheetId: SceneSheet | null = isSceneIntroId(systemKey) ? `${systemKey}:intro` : null;
   const activeGuide = guide && guide.system === systemKey && (guide.stepHint || guide.hint) ? guide : null;
+  const hallResourceSection =
+    systemKey === 'clones' || systemKey === 'codex' || systemKey === 'laws' || systemKey === 'prestige' || systemKey === 'sect'
+      ? systemKey : null;
 
 
   return (
@@ -137,8 +141,9 @@ export function SceneFrame({ variant, title, status, children, tools, onBack, on
         </div>
 
         <div className="scene-topbar-right">
-          {(status || singularity) && <div className="scene-status">
+          {(status || singularity || hallResourceSection) && <div className="scene-status">
             {status}
+            {hallResourceSection && <SceneResources section={hallResourceSection} label="灵资" compact />}
             {singularity && <SingularityEntry id={singularity} />}
           </div>}
           {(infoSheetId || onInfo) && (
