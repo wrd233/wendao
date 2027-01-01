@@ -705,12 +705,13 @@ function GameApp() {
     useGameStore.getState().saveNow();
 
     let tickTimer: number, saveTimer: number;
+    const practiceActive = () => !!document.querySelector('[data-practice-active="true"]');
     const start = () => {
       tickTimer = window.setInterval(() => {
         if (hiddenAt !== null || document.hidden) return;
         const now = performance.now();
-        // 开场雪夜序幕播放期间暂停挂机读秒，避免落地时灵气已提前灌满而削弱“第一口吐纳”的正反馈。
-        if (prologueActiveRef.current) {
+        // 开场雪夜序幕或免费同敌试演期间暂停挂机读秒与自动写档，保证试演绝对零主档副作用。
+        if (prologueActiveRef.current || practiceActive()) {
           last = now;
           return;
         }
@@ -720,7 +721,7 @@ function GameApp() {
         last = now;
       }, 100);
       saveTimer = window.setInterval(() => {
-        if (hiddenAt === null && !document.hidden) useGameStore.getState().saveNow();
+        if (hiddenAt === null && !document.hidden && !practiceActive()) useGameStore.getState().saveNow();
       }, 15000);
     };
     const stop = () => {
@@ -734,7 +735,7 @@ function GameApp() {
       if (hiddenAt !== null) return;
       hiddenAt = Date.now();
       stop();
-      useGameStore.getState().saveNow();
+      if (!practiceActive()) useGameStore.getState().saveNow();
     };
     const resume = () => {
       if (document.hidden || hiddenAt === null) return;
