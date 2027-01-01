@@ -1,3 +1,4 @@
+import { PracticeEntry } from './PracticeEntry';
 import { TowerBadge } from '../../visuals/Badges';
 import { lazy, useState, memo, Suspense, useEffect, useRef } from 'react';
 import './towerThreshold.css';
@@ -313,6 +314,7 @@ export function TowerThreshold(props: ThresholdProps) {
           <small>点击切换</small>
         </button>
       )}
+      {grandScale && floor <= Math.min(best+1,limit) && <PracticeEntry floor={floor} plan={plan}/>}
       <div className="vt-actions">
         {!first && grandScale && best > 0 && !show && (
           <button

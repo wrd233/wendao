@@ -330,3 +330,37 @@
     bottom: 84px;
   }
 }
+
+.ti-exam {
+  position:absolute; inset:auto 0 112px; margin:auto; z-index:5; pointer-events:none;
+  width:min(100%,440px); height:56px; display:flex; align-items:center; gap:8px;
+  padding:4px 12px; background:#092023; color:#fff9de; border-block:1px solid #bba06c;
+  font: 14px/1.45 var(--ti-type); box-sizing:border-box;
+}
+.ti-exam div { flex:1; display:grid }
+.ti-exam strong { color:#f1ca83; letter-spacing:.06em }
+.ti-exam small { font:13px system-ui; color:#93ffdf }
+.ti-exam button {
+  pointer-events:auto; touch-action:manipulation; width:86px; min-width:64px; min-height:48px;
+  border:2px dashed #f1ca83; border-radius:5px; font-weight:bold; cursor:pointer;
+}
+.ti-exam button[aria-disabled=false] { border:4px double #ff957b; background:#4a211d }
+.ti-exam button:focus-visible { outline:3px solid #93ffdf; outline-offset:-4px }
+.ti-exam kbd { font-size:11px; margin-left:4px }
+.ti-paper:has(.ti-exam) .ti-tactics-rail { bottom:176px }
+@container ink-stage (max-width:619px) {
+  .ti-exam { bottom:144px; font-size:13px }
+  .ti-paper:has(.ti-exam) .ti-tactics-rail { bottom:208px }
+}
+@container ink-stage (max-width:360px) {
+  .ti-exam { padding-inline:5px; gap:4px; font-size:12px }
+  .ti-exam button { width:68px }
+}
+@container ink-stage (max-height:460px) and (max-width:549px) {
+  .ti-exam { bottom:118px }
+  .ti-paper:has(.ti-exam) .ti-tactics-rail { bottom:182px }
+}
+@container ink-stage (max-height:370px) and (min-width:550px) {
+  .ti-exam { bottom:76px }
+  .ti-paper:has(.ti-exam) .ti-tactics-rail { bottom:140px }
+}

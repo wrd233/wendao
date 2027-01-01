@@ -56,6 +56,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
   const plan = useGameStore(useShallow(({ towerInk: { form, stance, auto, attachedDao } }): TowerPlan => ({
     form, stance, auto, ...(attachedDao !== undefined ? { attachedDao } : {}),
   })));
+  const saveEpoch = useGameStore(s => s.saveEpoch);
   const grandScale = useGameStore(s => s.grandTowerScale === 600);
   const best = useGameStore(s => s.bestTowerWave);
   const limit = useGameStore(s => s.grandTowerScale === 600
@@ -269,7 +270,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
       {!firstGate && !duel && !isDream && <TowerWays current={route} onChoose={chooseRoute} />}
       <Suspense fallback={loading}>
         {grandChain && <InkDuel
-          setup={grandChain.setup}
+          setup={grandChain.setup} saveEpoch={saveEpoch}
           suspended={suspended || teaching || activeMilestone?.mode === 'modal'}
           stopped={!!chainReport}
           visualRank={weaponStars}
@@ -315,7 +316,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
               setSelected(res.nextSetup ? res.nextSetup.floor : topCleared);
               return res.nextSetup ?? null;
             },
-            onChainEnd: (reason, battle) => {
+            onChainEnd: (reason, battle, reading) => {
               if (reason === 'defeat') onTutorialDefeat?.(battle.setup.floor);
               const out = useGameStore.getState().finishGrandChain(reason);
               setBattleActive(grandBattleToken, false);
@@ -326,7 +327,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
                 if (prev) {
                   setChainReport({
                     reason,
-                    defeat: reason === 'defeat' ? { floor: battle.setup.floor, timeout: battle.status !== 'lose' } : undefined,
+                    defeat: reason === 'defeat' ? { floor: battle.setup.floor, timeout: battle.status !== 'lose', reading } : undefined,
                     startStage: prev.startStage,
                     lastCleared: prev.lastCleared,
                     clears: prev.clears,

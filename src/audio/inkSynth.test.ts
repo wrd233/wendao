@@ -376,3 +376,36 @@ describe('gesture-gated ink audio', () => {
     off();
   });
 });
+
+it('题音在手势前、设备连接中、后台、淡出和静音期直接丢弃，不覆盖旧 pending', async () => {
+  const { ink, emit, hide, create, resume, contexts } = await game(JSON.stringify(custom));
+  const off = ink.bind();
+  const strike = () => ink.playInk('v15:Q4:open', .12, [['brush',1325,409,.048,.021]]);
+  expect(strike()).toBeUndefined();
+  emit('click', {isTrusted:false});
+  expect(contexts).toHaveLength(0);
+  const waiting = gate();
+  resume.mockImplementationOnce(() => waiting.promise);
+  emit();
+  ink.playThunder();
+  strike();
+  waiting.finish();
+  await vi.dynamicImportSettled();
+  const first = create.mock.results[0].value;
+  expect(first.play.mock.calls).toEqual([[{kind:'thunder'}]]);
+  hide(true);
+  strike();
+  hide(false);
+  strike();
+  await vi.advanceTimersByTimeAsync(75);
+  await vi.dynamicImportSettled();
+  const graph = create.mock.results.at(-1)!.value;
+  ink.setMix({...custom,effects:0});
+  strike();
+  ink.setMix(custom);
+  expect(graph.play).not.toHaveBeenCalled();
+  graph.play.mockReturnValue(true);
+  expect(strike()).toMatchObject({effects:custom.effects,trustedGesture:true});
+  expect(graph.play).toHaveBeenCalledOnce();
+  off();
+});

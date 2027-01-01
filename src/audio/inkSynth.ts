@@ -208,7 +208,20 @@ class InkAudioSynth {
     finally { this.pressingPill = previous; }
   }
 
-  playInk(name: string, interval: number, notes: readonly InkNote[]) {
+  // A window is a transient edge. Never unlock, open or fill pending for it.
+  get examReady() {
+    return this.active() && this.getMix().effects > 0 && !!this.engine &&
+      !this.opening && this.fadeTimer === undefined && this.ctx?.state === 'running';
+  }
+
+  playInk(name: string, interval: number, notes: readonly InkNote[]): void | { audioSec: number; effects: number; trustedGesture: boolean } {
+    if (name.startsWith('v15:Q')) {
+      if (!this.examReady) return;
+      const audioSec = this.ctx!.currentTime;
+      if (this.engine!.play({ kind: 'ink', name, interval, notes }, audioSec))
+        return { audioSec, effects: this.getMix().effects, trustedGesture: this.granted };
+      return;
+    }
     this.play({ kind: 'ink', name, interval, notes });
   }
   playMaterial(kind: MaterialCue | 'seal') { this.play({ kind }); }

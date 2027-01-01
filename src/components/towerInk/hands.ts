@@ -10,6 +10,7 @@ type Hands = {
   send: (input: ArenaInput) => void
   blocked: () => boolean
   pause: () => void
+  respond?: () => void
   getCamera?: () => CameraView | undefined
 }
 
@@ -22,7 +23,11 @@ export function bindHands(canvas: HTMLCanvasElement, stick: HTMLButtonElement, h
     blocked: hands.blocked,
     move(x, y) { hands.send({ type: 'move', ...view.direction(x, y) }) },
     shortcut(event) {
-      if (event.code === 'Escape') {
+      if (event.code === 'Space' && event.target instanceof Element && event.target.closest('button')) return
+      if (event.code === 'KeyT' && hands.respond && !event.shiftKey) {
+        event.preventDefault()
+        if (!event.repeat) hands.respond()
+      } else if (event.code === 'Escape') {
         event.preventDefault()
         event.stopImmediatePropagation()
         if (!event.repeat) hands.pause()
@@ -76,7 +81,7 @@ export function bindHands(canvas: HTMLCanvasElement, stick: HTMLButtonElement, h
     if (event.pointerType === 'touch') {
       if (!event.isPrimary || drag || stick.dataset.active === 'true') return
       const { left, top, width, height } = canvas.getBoundingClientRect()
-      const field = layout(width, height)
+      const field = layout(width, height, undefined, canvas.hasAttribute('data-exam'))
       const y = event.clientY - top
       if (y < field.top || y > field.top + field.view.height * field.scale) return
       steering.release()
@@ -86,7 +91,7 @@ export function bindHands(canvas: HTMLCanvasElement, stick: HTMLButtonElement, h
     }
     const { left, top, width, height } = canvas.getBoundingClientRect()
     if (!width || !height) return
-    const { x, y } = layout(width, height, hands.getCamera?.()).ground(event.clientX - left, event.clientY - top)
+    const { x, y } = layout(width, height, hands.getCamera?.(), canvas.hasAttribute('data-exam')).ground(event.clientX - left, event.clientY - top)
     if (event.button === 0) steering.release()
     hands.send({ type: event.button === 2 ? 'aim' : 'point', x: Math.max(-16, Math.min(16, x)),
       y: Math.max(-10, Math.min(10, y)) })
