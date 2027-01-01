@@ -1,15 +1,15 @@
 # AGENTS.md · 《问鼎长生录》V15 开发与协作总指南
 
-> **真相源声明**：本文档对齐 **V15 重构架构**（600 关大塔 + 601–800 深渊、120Hz 水墨战斗、五域界面壳、清爽 V22 存档）。旧版 V6/V7/V19 描述与 `docs/design/14g*` 调研产物均为**历史只读归档**，禁止作为 V15 施工依据。
+> **真相源声明（V15 终版）**：本文档对齐已合拢验收的 **V15 重构架构**（凡间 1–600 关大塔 + 601 起深渊、120Hz 水墨战斗、五域界面壳、清爽 V22 存档）。旧版 V6/V7/V19 描述与 `docs/design/14g*` 调研产物均为**历史只读归档**，禁止作为施工依据。
 
 ## 1. 四份唯一真相源（必读）
 
 动代码前必须先核对以下四份活文档：
 
 1. **本文件 (`AGENTS.md`)**：工程环境、验证命令、模块边界与新增成长线登记规范。
-2. **[V15 决策宪章](docs/V15_DECISION_CHARTER.md)**：制作人已锁死的 9 项顶层铁律与明确暂缓项（严禁擅自回退或复辟）。
+2. **[V15 决策宪章](docs/V15_DECISION_CHARTER.md)**：制作人锁定的 9 项顶层铁律与明确暂缓项（严禁擅自回退或复辟）。
 3. **[V15 数值与战斗契约](docs/contracts/V15_NUMERICAL_COMBAT_CONTRACT.md)**：纯血 14G3 方案 I 乘区公式、`quoteCombatInvestment` 报价签名、单源有限票据与 `Observation` 旁路 Schema、48 关八题表、40 资源四分类与 6 次邀约表。
-4. **[V15 架构所有权与文件锁](docs/ARCHITECTURE_OWNERSHIP.md)**：多 Agent 分支/Worktree 拓扑、文件写入白名单、四张共享表按列切分规则与单点串行锁。
+4. **[V15 架构所有权与文件锁](docs/ARCHITECTURE_OWNERSHIP.md)**：分支/Worktree 拓扑、模块归属与四张共享表按符号切分规则。
 
 ---
 
@@ -47,29 +47,39 @@ npm run preview          # 生产构建预览（UI 验收必用）
   - 离线回归第一屏固定为“**今日可亲手兑现的一件事**”（只读真验，严禁代玩家自动扣款）。
 - **视觉与可访问性**：`src/styles/ink-theme.css`、`src/styles/game-shell.css`、`src/components/shell/fiveDomains.css` 维护水墨宣纸、鎏金、青玉、朱砂、幽紫配色；局部滚动容器必须标记 `data-local-scroll`；弹窗遵循 `InkSheet` / 结算模态规范，支持遮罩、`Esc` 与焦点归还。
 
-### 3.2 纯引擎层（`src/engine/` 保持无 UI 依赖）
+### 3.2 纯引擎层（`src/engine/` 数值核心保持无 UI 依赖；`src/engine/combat/InkRenderer.ts` 为唯一 Canvas 渲染特例）
 
 - **战斗内核与预算**：
-  - `src/engine/combatBudget/pricing.ts` & `quote.ts`：纯血 14G3 方案 I 乘区宪法与唯一只读报价入口 `quoteCombatInvestment(before, after, plan, floor)`。
-  - `src/engine/domainBudget.ts`、`towerFusion.ts`、`realmSuppression.ts`、`natalCraft/growth/battle.ts`：域预算装配、出战快照与两境道压。
-  - `src/engine/towerInk/**`：120Hz 独立水墨战斗仿真引擎、15 护道人 0 蛊裸卡机制、5 主兵形 × K1–K6 化学联动、0.6–1.2s 可交互红圈、单源有限票据底座、`Observation` 战报旁路与免费无奖同敌试演场。
+  - `src/engine/combatBudget/pricing.ts` & `quote.ts`：纯血 14G3 方案 I 乘区宪法（`compileClaims` / `domainBudget`）与唯一只读报价入口 `quoteCombatInvestment(before, after, plan, floor)`。
+  - `src/engine/domainBudget.ts`、`towerFusion.ts`、`realmSuppression.ts`、`natalCraft/growth/battle.ts`：域预算装配、出战快照与两境道压（已彻底移除旧迁移保底）。
+  - `src/data/v15Combat/**` & `src/engine/towerInk/**`：120Hz 独立水墨战斗仿真引擎、15 护道人 0 蛊裸卡原语（`primitives.ts`）、5 主兵形 × K1–K6 化学联动（`chemistry.ts`）、48 关八题导演与 0.6–1.2s 可交互红圈（`examDirector.ts` / `assault.ts`）、单源有限票据底座（`ticketLedger.ts` / `combatArbiter.ts`）、`Observation` 战报旁路（`observation.ts`）、战败诊断（`diagnoseCombatDefeat.ts`）与免费无奖同敌试演场（`practiceArena.ts`）。
 - **经济、结算与成长总账**：
-  - `src/engine/progressionEconomy/**`：投资试算（`investment.ts` 经 `quoteCombatInvestment` 读战斗增量）、蓄势边际定价、首领首档托底、战败/回归/轮回指引与结算一致性测试（`settlement.test.ts`）。
-  - `src/engine/bazaarEngine.ts`、`cloneEngine.ts`、`sectEngine.ts`、`alchemyEngine.ts`、`offlineEngine.ts`、`progressionEngine.ts`、`worldBossMetaEngine.ts`、`frontierRushEngine.ts`：真实产消与在线/离线一致结算。
-  - `src/engine/starGuardians/**`：护道人抽取（含新手自选双人初缘方案 A，不含长期定轨 B）、升阶、蛊窍铭与试演隔离。
-  - `src/engine/prestigeEngine.ts`、`ascensionEngine.ts`、`daoLadderEngine.ts`：兵解轮回（`resetMortalLife`）、四印与九霄飞升、七大道方案乙（40,000 顶、共享主动学额、后台递减、有限一次性首证）。
+  - `src/engine/progressionEconomy/**`：投资试算（`investment.ts` 已正式切换 `quoteCombatInvestment`）、蓄势边际定价、首领首档托底、七道共享学额引擎（`daoStudy.ts`）、6 次邀约时钟（`invitationClock.ts`）、离线回归“今日一件事”验真（`buildHomecomingSingleAction`）与结算一致性测试（`settlement.test.ts`）。
+  - `src/engine/bazaarEngine.ts`、`cloneEngine.ts`、`sectEngine.ts`、`alchemyEngine.ts`、`offlineEngine.ts`、`progressionEngine.ts`、`worldBossMetaEngine.ts`、`frontierRushEngine.ts`：真实产消与在线/离线守恒结算。
+  - `src/engine/starGuardians/**`：护道人抽取（含新手自选双人初缘方案 A `firstBond`，不含长期定轨 B）、升阶、蛊窍铭与满阶误购拦截。
+  - `src/engine/prestigeEngine.ts`、`ascensionEngine.ts`、`daoLadderEngine.ts`、`daoMasteryEngine.ts`：兵解轮回（`resetMortalLife`）、四印与九霄飞升、七大道方案乙（40,000 顶、共享主动学额、后台递减、账号一次性首证）。
 - **状态、存档与云恢复**：
-  - `src/store/worldStore.ts`：唯一 Zustand 状态与 UI 动作入口。
-  - `src/engine/saveEngine.ts`：唯一标准 **`SCHEMA_VERSION = 22`**，保存键 `wendao_changsheng_save_v1`。V15 已硬切清理 V19/V20→V21 迁移代码、`legacyV20Privileges` 与 `legacyMigrationFloorCap`；非 V22 存档读取返回 `null`。
-  - `src/cloud/recovery.ts`：**必须保留云存档恢复原子性**，严禁在清理旧迁移代码时误伤云恢复流程。
+  - `src/store/worldStore.ts`（`useGameStore.ts` 为其同源别名）：唯一 Zustand 状态与 UI 动作入口，含 `previewPractice`、`observeInvitation / presentInvitation / answerInvitation`、`previewDelegation / confirmDelegation / revokeWarmOrder / tendCave`、`setFirstBond`。
+  - `src/engine/saveEngine.ts`：唯一标准 **`SCHEMA_VERSION = 22`**，保存键 `wendao_changsheng_save_v1`（`src/saveKey.ts`）。已硬切清理 V19/V20→V21 迁移代码、`legacyV20Privileges` 与 `legacyMigrationFloorCap`；非 V22 存档读取返回 `null`。
+  - `src/cloud/recovery.ts`：**完整保留云存档恢复原子性**（全重构零改动）。
+- **宿主试演零写隔离**：`src/App.tsx` 检测 `[data-practice-active="true"]` 并在试演期间暂停挂机读秒与 15 秒自动保存，保障免费试演整页字节级零写档。
 
-### 3.3 数据与契约层（`src/data/`）
+### 3.3 数据与契约层（3 份 `src/data/` + 1 份 `src/engine/` 共享合同）
 
-四张核心共享契约表受 [ARCHITECTURE_OWNERSHIP.md](docs/ARCHITECTURE_OWNERSHIP.md) 按列切分保护：
-- `src/data/grandTowerContract.ts`（600 关结构、域预算、心魔、长生匣、连胜动量）
+四张核心共享契约表受 [ARCHITECTURE_OWNERSHIP.md](docs/ARCHITECTURE_OWNERSHIP.md) 按导出符号切分保护：
+- `src/data/grandTowerContract.ts`（凡间 600 关结构、601+ 深渊采样带、域预算、心魔、长生匣、连胜动量）
 - `src/data/fiveDomainsContract.ts`（五域导航、仙山建筑、43 项披露节点、境界/道压表）
-- `src/data/playerLoopContract.ts`（新手首礼、统一境界上限、七大道阈值与破限、五尊世界首领）
+- `src/data/playerLoopContract.ts`（新手首礼、统一境界上限、七大道 40,000 阈值与破限、五尊世界首领）
 - `src/engine/natalCraft/growth/training.ts`（主兵有效上限、强化曲线、锻造与养成价格）
+
+---
+
+## 5. V15 实测验收基线（`v15/integration`）
+
+- **类型检查**：`npm run typecheck` 0 错误。
+- **生产构建**：`npm run build` 通过，**0 条 Rollup `Circular chunk` 循环分块警告**（2,723 模块）。
+- **全量单测**：`npm run test` **380/380 文件、4,520 passed、0 failed、0 timeouts**（56.05s，Node v24.19.0）。
+- **双端生产预览实拍**：390×844（移动端 + `prefers-reduced-motion` 静态态）与 1280×800（桌面端）均 **0 px 横向溢出、0 控制台错误**；Lv78 选中态实测 **8.83:1** 对比度；免费同敌试演验证整页零写档与 `Esc` 退出焦点归还。
 
 ---
 

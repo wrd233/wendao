@@ -41,20 +41,14 @@
 |---|---|---|---|
 | `src/data/grandTowerContract.ts` | `GrandLootBox*`、`IdleChest*`、`HorizonMilestone` 与经济/器魄挂钩常量 | `grandDomShape`、`grandStageHpBudget`、`grandStageThreatMult`、`grandStageTimeLimitSec`、`DOMAIN_BUDGET_SPECS` / `domainBudgetFor`、`GrandStageRole`、心魔战斗限额 | 须先提接口变更单，由 Antigravity 在 `v15/integration` 串行合入 |
 | `src/data/fiveDomainsContract.ts` | `DISCLOSURE_REGISTRY` 经济/邀约元数据（Wave 3 合入，Wave 1 尽量不动） | `GRAND_DOMAIN_ENEMY_REALMS`、`REALM_SUPPRESSION_TUNING`、`majorRealmTierOf` | 同上 |
-| `src/data/playerLoopContract.ts` | `DAO_MASTERY_EXP_THRESHOLDS`（改 40,000 方案乙）、`DAO_CAP_OVERRIDE_TABLE`、`WORLD_BOSS_DAILY_TICKETS/TICKET_CAP/SWEEP_RATIO`、抽卡首礼常量 | `WORLD_BOSS_RAID_DURATION_SEC`、`WORLD_BOSS_KILL_DURATION_SEC`、`WORLD_BOSS_SPECS` 战斗机制字段 | **Wave 1 约定**：若两方都需改此文件，Codex 1 仅改 L1–L175 经济/七道段，Codex 2 仅改 L176+ 战斗机制段（或延迟到 Wave 2 动战斗段） |
+| `src/data/playerLoopContract.ts` | `DAO_MASTERY_EXP_THRESHOLDS`（40,000 方案乙）、`DAO_CAP_OVERRIDE_TABLE`、`WORLD_BOSS_DAILY_TICKETS/TICKET_CAP/TICKET_REGEN_MS/SWEEP_RATIO`、抽卡首礼常量（按符号归属，不按行号切分） | `WORLD_BOSS_RAID_DURATION_SEC`、`WORLD_BOSS_KILL_DURATION_SEC`、`WORLD_BOSS_MAX_BARS/BAR_MILESTONES`、`WORLD_BOSS_SPECS` 战斗机制字段 | 严格按导出符号归属修改，跨组改动经 `v15/integration` 串行合入 |
 | `src/engine/natalCraft/growth/training.ts` | `smithPrice24`、`trainingPrice24`、`enhanceCumulativeCost`、价格/消费校验 | `enhanceMultiplierFor`、`enhanceStepDelta`、`enhanceBonusFor`（战斗倍率段） | 若需同步改函数签名，提变更单走 Wave 2 串行 |
 
 ---
 
-## 4. 关键跨线协调约定（防 Wave 2 合拢编译失败）
+## 4. 已完成的跨线合拢里程碑（V15 收官归档）
 
-1. **`legacyMigrationFloorCap` 两段式硬切协议**：
-   - 经代码扫描，`legacyMigrationFloorCap` 在 `v15/base` 中同时被经济/存档线（`saveEngine.ts`、`grandMigration.ts`、`types/game.ts` 等）与战斗线（`domainBudget.ts`、`combatBudget/quote.ts`、`domainBudget.test.ts`）引用。
-   - **Wave 1 Codex 1**：彻底删除 `legacyV20Privileges`、`migrateV20ToV21`、`grandMigration.ts` 旧逻辑及对 `legacyMigrationFloorCap` 的全部读写/存档字段，**但暂在 `src/types/game.ts` 保留 `/** @deprecated Wave2删除 */ legacyMigrationFloorCap?: number;` 一行可选类型占位**（确保 Codex 1 在未触碰 `domainBudget.ts` 时独立通过 `typecheck`）。
-   - **Wave 1 Codex 2**：彻底删除 `domainBudget.ts`、`combatBudget/quote.ts` 与 `domainBudget.test.ts` 中对 `legacyMigrationFloorCap` 和 `migration` 的全部读取与测试。
-   - **Wave 2 Antigravity**：在 `v15/integration` 串行合拢后，删除 `src/types/game.ts` 中该 `@deprecated` 占位字段，并全局 grep 确认 0 残留。
-2. **`investment.ts` 切接正式 `quoteCombatInvestment`**：
-   - Wave 1 内 Codex 1 保持 `investment.ts` 的 `towerChange` 适配边界不变，不提前硬耦合未定型的 `pricing.ts` 内部字段。
-   - Wave 2 合拢 `codex-economy` + `codex-combat` 后，立即将 `investment.ts` 切换调用正式 `quoteCombatInvestment(before, after, plan, floor)`，核验单位仅乘 100 一次与冷/热耗时达标。
-3. **单点串行锁**：Wave 1 内 `src/store/worldStore.ts`、`src/engine/saveEngine.ts`、`scripts/research/v13IdlePacingSim.ts` 严格仅允许 **Codex 1** 写入。Codex 2 若需为试演场新增 Store Action，仅在 `src/engine/towerInk/` 导出纯函数入口并附 10 行接口接入清单，交由 Wave 2/3 接入 `worldStore.ts`。
-4. **遗留 UI 清理分工**：Dot 2 在 Wave 1 扫描输出《V22 可安全删减清单》；Codex 1 先清理确定性的老迁移代码与未挂载旧 `claimIdleChest`；其余 UI 死代码与 `InvestmentReading.tsx` Lv78 对比度修复统一在 Wave 2/3 串行落盘。
+1. **`legacyMigrationFloorCap` 两段式硬切**：已于 Wave 2 在 `v15/integration` 彻底清除全部读写与类型占位，当前全仓 `src/` 0 残留。
+2. **`investment.ts` 切接正式 `quoteCombatInvestment`**：已于 Wave 2 合拢落盘，展示层 `InvestmentReading.tsx` 仅乘 100 一次，Lv78 选中态实测 8.83:1 对比度。
+3. **宿主试演零写隔离**：已于 Wave 3 合拢时在 `src/App.tsx` 接入 `[data-practice-active="true"]` 暂停挂机读秒与 15 秒自动写档，实测试演期间整页主档字节级零写入。
+4. **云恢复原子性保护**：全三波重构期间 `src/cloud/recovery.ts` 对象哈希始终保持 `e702c838db8feeb9ff79a3e4d43e6fc6ce8740cb` 零改动。
