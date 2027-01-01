@@ -1,7 +1,8 @@
 # 派工任务书 · GPT Dot #2（6 路 6.2 Astra Max 子代理）
 ## 任务代号：V16-W1-DOT2 · 五强标杆放置/修仙手游深度资料收集与机制拆解
 
-> **工作目录**：`/Users/wangrundong/work/wendao-v16/research`（分支：`v16/experience-research`）  
+> **Git 协作起点**：先执行 `git fetch origin && git checkout -B v16/research-dot2-benchmarks origin/v16/experience-research`  
+> **交付与推送**：仅允许写入 `docs/v16-research/benchmarks/`，完成后提交并 `git push -u origin v16/research-dot2-benchmarks`  
 > **先读文件**：`docs/v16-research/00-MASTER-CHARTER.md`
 
 ---

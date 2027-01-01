@@ -1,7 +1,8 @@
 # 派工任务书 · GPT Dot #1（6 路 6.2 Astra Max 子代理）
 ## 任务代号：V16-W1-DOT1 ·《问鼎长生录》全站内部 X 光体检与资产考古
 
-> **工作目录**：`/Users/wangrundong/work/wendao-v16/research`（分支：`v16/experience-research`）  
+> **Git 协作起点**：先执行 `git fetch origin && git checkout -B v16/research-dot1-internal origin/v16/experience-research`  
+> **交付与推送**：仅允许写入 `docs/v16-research/internal/`，完成后提交并 `git push -u origin v16/research-dot1-internal`  
 > **先读文件**：`docs/v16-research/00-MASTER-CHARTER.md`、`docs/v16-research/01-VISUAL-BASELINE-EYEWITNESS.md`
 
 ---

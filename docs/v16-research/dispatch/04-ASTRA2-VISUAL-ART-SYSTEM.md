@@ -1,7 +1,8 @@
 # 派工任务书 · GPT 6.3 Astra #2
 ## 任务代号：V16-W2-ASTRA2 · 首席美术指导、视觉呼吸感与设计系统架构师
 
-> **工作目录**：`/Users/wangrundong/work/wendao-v16/research`（分支：`v16/experience-research`）  
+> **Git 协作起点**：先执行 `git fetch origin && git checkout -B v16/research-astra2-visual origin/v16/experience-research`  
+> **交付与推送**：仅写入 `docs/v16-research/constitution/03-VISUAL-AND-ART-DIRECTION-BIBLE.md`、`04-ASSET-REDRAW-MASTER-LIST.md` 与 `05-DESIGN-SYSTEM-AND-HERO-PROTOTYPES.md`，完成后提交并 `git push -u origin v16/research-astra2-visual`  
 > **前置输入（必须通读后再动笔）**：
 > 1. `docs/v16-research/00-MASTER-CHARTER.md`
 > 2. `docs/v16-research/01-VISUAL-BASELINE-EYEWITNESS.md`（重点读！包含 5 大冲突美术宇宙的目视诊断）

@@ -1,8 +1,12 @@
 # V16 游玩体验与美学大重塑 · 调研总宪章（Master Charter）
 
 > **当前阶段**：Phase 1 · 深度调研与证据收集（**严格禁改业务代码与界面样式**，先收齐外部标杆与内部病灶的全部一手资料，再汇聚立《V16 体验与美学宪法》，最后样板间定调施工）。  
-> **工作分支**：`v16/experience-research`（基于 V15 稳固数值底座 `fe26b23c` 切出）  
-> **工作树路径**：`/Users/wangrundong/work/wendao-v16/research`
+> **共享基线分支**：`origin/v16/experience-research`（基于 V15 稳固数值底座切出）  
+> **多机 Git 协作规则**：所有文档路径均为**仓库根目录相对路径**；每位 Agent 必须在各自专属分支上作业并推送到 `origin`，避免跨机并行冲突：
+> - **Dot #1（内部体检）**：从 `origin/v16/experience-research` 切出 `v16/research-dot1-internal`，仅写入 `docs/v16-research/internal/`，完成后 `git push -u origin v16/research-dot1-internal`
+> - **Dot #2（五强标杆）**：从 `origin/v16/experience-research` 切出 `v16/research-dot2-benchmarks`，仅写入 `docs/v16-research/benchmarks/`，完成后 `git push -u origin v16/research-dot2-benchmarks`
+> - **6.3 Astra #1（交互与叙事宪法）**：待 Wave 1 合并进 `origin/v16/experience-research` 后切出 `v16/research-astra1-experience`，仅写入 `constitution/01-*.md` 与 `02-*.md`，完成后推送
+> - **6.3 Astra #2（美术与设计系统宪法）**：待 Wave 1 合并进 `origin/v16/experience-research` 后切出 `v16/research-astra2-visual`，仅写入 `constitution/03-*.md`、`04-*.md`、`05-*.md`，完成后推送
 
 ---
 
