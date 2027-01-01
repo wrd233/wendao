@@ -2,7 +2,7 @@ import './components/shell/fiveDomains.css';
 import { VictoryStamp } from './components/gameUi/VictoryStamp';
 import { patchOpening, resetOpening } from './components/opening';
 import './cloud/recovery';
-import { getPowerMode, mountPower } from './utils/powerProfile';
+import { getPowerMode, mountPower, subscribePower } from './utils/powerProfile';
 import { useShallow } from 'zustand/react/shallow';
 import { questRewardLabel } from './data/mainQuest';
 import type { ArmorySectionId, GearSubTabId, MountainBuildingId, PrimaryDomainId } from './data/fiveDomainsContract';
@@ -12,14 +12,15 @@ import { DAO_IDS, DAO_LADDER, DAO_ORDINALS } from './data/daoLadder';
 import { daoSheetId } from './components/layout/SingularityEntry';
 import { readDaoMasteryView } from './components/layout/daoMasteryView';
 import { requestStarHallTab } from './components/panels/star/starTabIntent';
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { inkSynth } from './audio/inkSynth';
 import { useInkScene } from './audio/useInkScene';
 import { GlossaryProvider, useGlossary } from './components/glossary/GlossaryContext';
 import { DomainTopHud } from './components/shell/DomainTopHud';
 import { FiveDomainDock } from './components/shell/FiveDomainDock';
 import { ImmortalMountainMap } from './components/mountain/ImmortalMountainMap';
-import { WorldDomainHub } from './components/world/WorldDomainHub';
+import { WorldJourneys } from './components/shell/WorldJourneys';
+import { StudyLedger } from './components/shell/StudyLedger';
 import { CultivationHub } from './components/panels/CultivationHub';
 import { ArmoryDomainHub } from './components/panels/ArmoryDomainHub';
 import { preload } from 'react-dom';
@@ -42,21 +43,23 @@ import { InkSheet } from './components/modals/InkSheet';
 import type { StoryChapterId } from './data/mainQuest';
 import { cultivationGoal, gameAttention, pathRealm } from './engine/attentionEngine';
 import { evaluateGameCave } from './engine/caveGrid';
-import { totalLongevityChests } from './engine/glossaryCounters';
+import { WalletProvider } from './components/shell/wallet';
 import { computeDerivedStats } from './engine/modifierEngine';
-import { DEW_SECONDS, MAX_WARP_SECONDS } from './engine/progressionEngine';
+import { SceneResources } from './components/shell/ResourceBook';
 import { fixedRewardReady, gateRoute, mainQuestView, type QuestRoute } from './engine/questEngine';
 import { firstSceneIntro } from './engine/sceneIntroProgress';
 import { nextHubMilestoneBeat, nextSceneMilestoneBeat, type MilestoneBeatTrigger } from './engine/milestoneDirector';
 import { readFutureHorizonStations } from './engine/futureHorizonEngine';
-import { readDailyRoutineSummary, readWorldBossState } from './engine/worldBossMetaEngine';
+import { readWorldBossState } from './engine/worldBossMetaEngine';
 import { saveSession } from './store/saveSession';
 import { useWorldStore as useGameStore } from './store/worldStore';
 import { StrongTutorialOverlay, useTutorialDirector } from './components/onboarding/StrongTutorialOverlay';
 import { UnlockCeremonyBanner, type Ceremony } from './components/onboarding/UnlockCeremonyBanner';
-import { hasWeaponOffer, scriptFor } from './data/strongTutorials';
+import { ActiveInvitation } from './components/onboarding/ActiveInvitation';
+import { tutorialSeen } from './engine/tutorialDirector';
+import { hasWeaponOffer, scriptFor, type TutorialId } from './data/strongTutorials';
 import type { OpeningProps } from './components/chronicle/OpeningPrologue';
-import type { OfflineSummary, SceneIntroId, SystemId } from './types/game';
+import type { SceneIntroId, SystemId } from './types/game';
 import {
   anticipate, idleScenes, intent, panels, scenePaintings,
   OfflineBriefingModal, GlossaryPopover, BreakthroughGatesSheet, DaoLadderSheet, DaoBodySheet,
@@ -78,8 +81,6 @@ const ArtifactHallModal = lazy(() =>
   import('./components/artifacts/ArtifactHallModal').then(m => ({ default: m.ArtifactHallModal })));
 const FutureHorizonSheet = lazy(() =>
   import('./components/playerLoop/FutureHorizonSheet').then(m => ({ default: m.FutureHorizonSheet })));
-const DailyRoutineBar = lazy(() =>
-  import('./components/playerLoop/DailyRoutineBar').then(m => ({ default: m.DailyRoutineBar })));
 const V11ShowcaseHarness = lazy(() =>
   import('./components/playerLoop/V11ShowcaseHarness').then(m => ({ default: m.V11ShowcaseHarness })));
 
@@ -88,11 +89,6 @@ function SceneOpening({ label, fallback, children }: { label: string; fallback?:
 }
 
 const SectRtsStage = lazy(() => import('./components/sect/SectRtsStage'));
-
-function isQuietReturn(summary: OfflineSummary | null) {
-  return summary?.diagnosis.primaryAction.kind === 'steady_claim' && !summary.longevityChestsGained &&
-    !summary.diagnosis.highlights.length && !summary.refining;
-}
 
 function OpenGlossary() {
   return useGlossary()?.active ? <GlossaryPopover /> : null;
@@ -115,6 +111,7 @@ export default function App() {
 
 function GameApp() {
   useLayoutEffect(mountPower, []);
+  const motion = useSyncExternalStore(subscribePower, getPowerMode, getPowerMode);
   useEffect(() => {
     if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
     let closed = false;
@@ -199,22 +196,10 @@ function GameApp() {
   }, [unsafe, state.saveStatus]);
   const showSave = sheetRequest === 'shell:save';
   const [lastReturn, rememberReturn] = useState(state.pendingOfflineSummary);
-  const [showReceipt, setShowReceipt] = useState(false);
   useEffect(() => {
-    if (!lastReturn || !isQuietReturn(lastReturn)) return;
-    setShowReceipt(true);
-    const timer = window.setTimeout(() => setShowReceipt(false), 8000);
-    return () => window.clearTimeout(timer);
-  }, [lastReturn]);
-  const quiet = isQuietReturn(state.pendingOfflineSummary);
-  useEffect(() => {
-    const summary = state.pendingOfflineSummary;
-    if (summary) {
-      rememberReturn(summary);
-      if (quiet) useGameStore.getState().dismissOfflineSummary();
-    }
-  }, [state.pendingOfflineSummary, quiet]);
-  const briefing = sheetRequest === 'shell:recap' ? lastReturn : quiet ? null : state.pendingOfflineSummary;
+    if (state.pendingOfflineSummary) rememberReturn(state.pendingOfflineSummary);
+  }, [state.pendingOfflineSummary]);
+  const briefing = state.pendingOfflineSummary ?? (sheetRequest === 'shell:recap' ? lastReturn : null);
   const blocking = ritual || (!!briefing && !showSave);
   const inScene = activeView !== 'hub' && activeView !== 'world';
   // An actual keyboard, guide or touch navigation never relies on speculation.
@@ -239,7 +224,11 @@ function GameApp() {
   // 新场景不再全屏弹说明书打断心流；静默记录已访，右上角 (!) 随时可点开查看三步速查。
   const autoIntro: SceneIntroId | null = canArrive && arriving?.scene === activeView && arriving.epoch === state.saveEpoch
     ? arriving.scene : null;
-  const tutorial = useTutorialDirector(state.grandTowerScale === 600 && !unsafe, state.saveEpoch);
+  const lesson = useTutorialDirector(state.grandTowerScale === 600 && !unsafe, state.saveEpoch);
+  const [requested, requestLesson] = useState<TutorialId | null>(null);
+  const paid = useGameStore(s => !!lesson && tutorialSeen(s, 'tut_grant:' + lesson));
+  const tutorial = paid || lesson === requested ? lesson : null;
+  useEffect(() => { if (requested !== lesson) requestLesson(null); }, [requested, lesson]);
   const sheet = autoIntro ? `${autoIntro}:intro` as const
     : !blocking && sheetRequest && (
       (tutorial === 'gear_thunder_inscribe' && activeView === 'gear' && armoryGearTab === 'inscribe' &&
@@ -377,14 +366,22 @@ function GameApp() {
   });
   // Return cleanly to panoramic mountain whenever save epoch resets/imports
   const prevEpochRef = useRef(saveEpoch);
+  const hadBossHall = useRef(false);
   // A landmark and its dock shortcut lead to the same scene. Return to the
   // actual control, never an old DOM node or a stale delayed focus callback.
   useLayoutEffect(() => {
+    const leftBoss = hadBossHall.current && !worldBossOpen;
+    hadBossHall.current = worldBossOpen;
     if (prevEpochRef.current !== saveEpoch) {
       hubEntry.current = undefined;
       return;
     }
     if (document.querySelector('dialog[open]')) return;
+    if (leftBoss && activeView === 'world') {
+      const card = main.current?.querySelector<HTMLElement>('[data-world-card="world_boss"]');
+      (card ?? main.current)?.focus({ preventScroll: true });
+      return;
+    }
     if (activeView !== 'hub') {
       // Suspense hides the departing mountain before removing it. The
       // browser may still report its button here, then blur it next frame.
@@ -399,7 +396,7 @@ function GameApp() {
     if (!entry) return;
     const trigger = main.current?.querySelector<HTMLElement>(`[data-hub-entry="${CSS.escape(entry)}"]`);
     (trigger ?? main.current)?.focus({ preventScroll: true });
-  }, [activeView, inScene, introScene, saveEpoch]);
+  }, [activeView, inScene, introScene, saveEpoch, worldBossOpen]);
 
   useEffect(() => {
     if (prevEpochRef.current === saveEpoch) return;
@@ -409,6 +406,7 @@ function GameApp() {
     setReport(false);
     setDefeat(0);
     announce(null);
+    requestLesson(null);
     patchOpening({pendingConfirmation});
     forget();
     rememberReturn(useGameStore.getState().pendingOfflineSummary);
@@ -598,7 +596,7 @@ function GameApp() {
   useEffect(() => {
     const prev = prevCuratedRef.current;
     prevCuratedRef.current = state.pendingCuratedPick;
-    if (tutorial === 'gear_form_compare' && hasWeaponOffer(useGameStore.getState())) return;
+    if (hasWeaponOffer(useGameStore.getState())) return;
     if (!prev && state.pendingCuratedPick && !blocking && !showSave && !autoIntro && !sheetRequest) {
       setSheet('shell:curated');
     }
@@ -774,12 +772,17 @@ function GameApp() {
   return (
     <GlossaryProvider onNavigate={navigateToGoal} onOpenSheet={openSheet}>
       <SceneUiContext.Provider value={sceneUi}>
+        <WalletProvider>
         <div
           ref={shell}
           className="app-shell v5-shell is-five-domain"
+          data-testid="v15-motion-mode"
+          data-motion={motion === 'still' ? 'static' : motion}
+          data-v15-entry={battleFullscreen ? 'battle' : worldBossOpen ? 'world-boss' : worldScrollOpen ? 'world-scroll' : activeView}
+          data-v15-active="true"
           data-view={activeView}
           data-domain={activeDomain}
-          data-update-ready={onMountain && !sheet && !showSave && !guide && !showReceipt && !state.pendingCuratedPick ? '' : undefined}
+          data-update-ready={onMountain && !sheet && !showSave && !guide && !state.pendingCuratedPick ? '' : undefined}
           data-quest-ready={false}
           onLoad={event => {
             // HubMountain fades arriving layers via Web Animations, outside CSS.
@@ -789,11 +792,12 @@ function GameApp() {
             }
           }}
         >
-          {showDomainChrome && <DomainTopHudSlot onOpenSheet={openSheet} />}
+          {showDomainChrome && <DomainTopHudSlot key={'hud-' + saveEpoch} lesson={tutorial ? null : lesson} request={requestLesson} />}
           <main
             ref={main}
             tabIndex={-1}
             id="active-system"
+            data-testid={showDomainChrome ? 'v15-home' : undefined}
             className="app-stage v5-stage"
             data-system={activeView}
             onClickCapture={event => {
@@ -853,8 +857,12 @@ function GameApp() {
                 gearTab={armoryGearTab}
                 fromMountain={armoryFromMountain}
                 onChangeSection={(nextSection) => {
+                  const view = nextSection === 'stars' ? 'talents' : 'gear';
+                  setGuide(null);
+                  setSheet(null);
                   setArmorySection(nextSection);
-                  setActiveTab(nextSection === 'stars' ? 'talents' : 'gear');
+                  setActiveTab(view);
+                  setActiveView(view);
                 }}
                 onChangeGearTab={(nextTab) => {
                   setArmoryGearTab(nextTab);
@@ -866,6 +874,9 @@ function GameApp() {
               />
             ) : (
               <>
+                {(activeView === 'clones' || activeView === 'codex' || activeView === 'laws' ||
+                  activeView === 'prestige' || activeView === 'sect') &&
+                  <div className="scene-resource-bar"><SceneResources section={activeView} /></div>}
                 {activeView === 'school' && <panels.school />}
                 {activeView === 'arena' && <panels.arena opponentId={visit?.system === 'arena' ? visit.opponentId : undefined} />}
                 {activeView === 'market' && <panels.market />}
@@ -887,9 +898,11 @@ function GameApp() {
             />
           )}
 
-          <StrongTutorialOverlay key={saveEpoch} id={tutorial} blocked={tutorialBlocked}
+          {state.grandTowerScale === 600 && <ActiveInvitation key={'invite-' + saveEpoch}
+            blocked={tutorialBlocked || !!tutorial || battleFullscreen || !!sheet || !!announcement} />}
+          {tutorial && <StrongTutorialOverlay key={'lesson-' + saveEpoch} id={tutorial} blocked={tutorialBlocked}
             view={activeView} section={armorySection} gearTab={armoryGearTab} sheet={sheet}
-            battle={battleFullscreen} defeat={defeat} navigate={tutorialNavigate} open={openSheet} announce={announce} />
+            battle={battleFullscreen} defeat={defeat} navigate={tutorialNavigate} open={openSheet} announce={announce} />}
           <UnlockCeremonyBanner announcement={announcement} onExpire={announce} />
           <QuestReceipts />
           <GameJuiceLayer />
@@ -918,9 +931,9 @@ function GameApp() {
           )}
           {sheet === 'shell:dispatch' && <JadeDispatch logs={useGameStore.getState().logs}
             recap={lastReturn ? () => setSheet('shell:recap') : undefined} />}
-          {showReceipt && lastReturn && isQuietReturn(lastReturn) && !sheet && (activeView === 'combat' || activeView === 'hub') &&
-            <button className="ink-action quiet-return" onClick={() => setSheet('shell:recap')}>已到账 · 灵石 +{formatNumber(lastReturn.spiritStonesGained)} · 查看简报</button>}
-          {DAO_IDS.map((id) => sheet === daoSheetId(id) && <DaoLadderSheet key={id} id={id} />)}
+          {DAO_IDS.map((id) => sheet === daoSheetId(id) && <Suspense key={id} fallback={<p>展开阶碑…</p>}>
+            <DaoLadderSheet id={id} /><StudyLedger id={id} />
+          </Suspense>)}
           {sheet === 'shell:story' && (
             <QuestScrollSheet
               onStartStoryDuel={(chapterId) => setSheet(`shell:story-duel:${chapterId}`)}
@@ -943,24 +956,6 @@ function GameApp() {
                 }}
                 onClose={closeSheet}
               />
-            );
-          })()}
-          {sheet === 'shell:daily-routine' && (() => {
-            const live = useGameStore.getState();
-            return (
-              <InkSheet id="shell:daily-routine" title="每日 15 分钟四拍" eyebrow="四拍爽感循环 · 3日蓄积防焦虑" onClose={closeSheet}>
-                <DailyRoutineBar
-                  summary={readDailyRoutineSummary(live)}
-                  defaultExpanded
-                  onJump={(target) => {
-                    closeSheet();
-                    if (target === 'world_boss') setSheet('shell:world-boss');
-                    else if (target === 'hub') setSheet('shell:daobody');
-                    else navigateToGoal(target);
-                  }}
-                  onOpenHorizon={() => setSheet('shell:future-horizon')}
-                />
-              </InkSheet>
             );
           })()}
           {(sheet === 'shell:artifacts' || pendingArtifactCeremony) && (() => {
@@ -993,12 +988,8 @@ function GameApp() {
           )}
           {unsafe && !showSave && <button className="save-warning" onClick={() => openSheet('shell:save')}>暂停存档 · 导出或恢复</button>}
           {showSave && !ritual && <SaveModal onClose={closeSheet} />}
-          {briefing && !showSave && !ritual && <OfflineBriefingModal onGuide={followGuide} summary={briefing}
-            dismiss={closeSheet} onNavigate={(system, anchor, wave) => {
-            if (wave && !anchor) setTowerChallenge(wave);
-            if (anchor) followGuide({ system, anchor, hint: '' });
-            else navigateToGoal(system);
-          }} />}
+          {briefing && !showSave && !ritual && <OfflineBriefingModal key={'return-' + saveEpoch} summary={briefing}
+            dismiss={closeSheet} onNavigate={(system, anchor) => followGuide({ system, anchor, hint: '' })} />}
           <OpenGlossary />
           </SceneOpening>
           {state.realmCelebration && !state.ascensionResult && (() => {
@@ -1101,30 +1092,17 @@ function GameApp() {
             </Suspense>
           )}
         </div>
+        </WalletProvider>
       </SceneUiContext.Provider>
     </GlossaryProvider>
   );
 }
 
-function DomainTopHudSlot({ onOpenSheet }: { onOpenSheet: (sheet: SceneSheet) => void }) {
+function DomainTopHudSlot({ lesson, request }: { lesson: TutorialId | null; request: (id: TutorialId) => void }) {
   const state = useGameStore();
-  const cave = evaluateGameCave(state);
-  const stats = computeDerivedStats(state, cave);
-  const pendingChests = totalLongevityChests(state.longevityChests);
-  const pendingPicks = state.pendingCuratedPick ? 1 + state.queuedCuratedPicks.length : 0;
-  const canWarp = state.timeDew >= 1 && state.timeWarpRemainingSec <= MAX_WARP_SECONDS - DEW_SECONDS;
-  return (
-    <DomainTopHud
-      state={state}
-      stats={stats}
-      pendingChests={pendingChests}
-      pendingPicks={pendingPicks}
-      canWarp={canWarp}
-      onOpenSheet={onOpenSheet}
-      onUseDew={state.useTimeDewWarp}
-      onToggleSound={state.toggleSound}
-    />
-  );
+  const stats = computeDerivedStats(state, evaluateGameCave(state));
+  return <DomainTopHud lesson={lesson ? { title: scriptFor(lesson).title, start: () => request(lesson) } : undefined}
+    state={state} stats={stats} ready={state.saveStatus === 'ready'} onToggleSound={state.toggleSound} />;
 }
 
 function FiveDomainDockSlot({
@@ -1154,7 +1132,7 @@ function WorldDomainSlot(props: {
   onOpenSheet: (sheet: SceneSheet) => void;
 }) {
   const state = useGameStore();
-  return <WorldDomainHub state={state} {...props} />;
+  return <WorldJourneys state={state} {...props} />;
 }
 
 function Gates({ onGuide, onBreakthrough }: { onGuide: (target: QuestRoute) => void; onBreakthrough: (useDemonRite?: boolean) => void }) {

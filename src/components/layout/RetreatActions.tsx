@@ -138,7 +138,7 @@ export function RetreatSealCase({
               );
             })}
           </div>
-          <p className="retreat-readout">{state.saveStatus === 'ready' ? '可安心离开' : '存档异常，请先备份'} · 满效 {offlineEfficiencyCap(state) / 3600} 小时
+          <p className="retreat-readout">{state.saveStatus === 'ready' ? '离山前选定闭关所求' : '存档异常，请先备份'} · 归山时查看所得 · 满效 {offlineEfficiencyCap(state) / 3600} 小时
             {state.imprintedSweepWave > 0 && ` · 扫荡 ${state.imprintedSweepWave} 层`}</p>
           {readiness.targetSystem ? (
             <button

@@ -1,3 +1,4 @@
+import { useWallet } from '../shell/wallet';
 import { Lock, ScrollText, Swords, BookOpen } from 'lucide-react';
 import { mechanismSummary } from '../../engine/gearMechanisms';
 import { COMBAT_FORMS, resolveCombatForm } from '../../engine/combat/combatForm';
@@ -106,6 +107,7 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
   const { memory, navigateTo, guide, openSheet } = useSceneUi();
   useVisitedAssets();
   const state = useWorldStore();
+  const wallet = useWallet();
   const book = api.listOriginals23();
   const disclosure = equipmentDisclosure(state);
   const incoming = useOpening().inspectId;
@@ -143,7 +145,7 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
 
   const current = book.items.find((x) => x.id === book.slots.weapon);
   const o =
-    (guide?.anchor === 'gear-enhance' ? current : undefined) ??
+    (guide?.anchor === 'gear-enhance' || guide?.anchor === 'read-weapon-quote' ? current : undefined) ??
     book.items.find((x) => x.id === (choice ?? book.contract)) ??
     current ??
     book.items.find((x) => x.nativeSlot === 'weapon' && stateOf(x) === '真品') ??
@@ -312,7 +314,8 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
         if (i === 0) say(r.ok ? '已经办过了。' : explain(r.reason));
         break;
       }
-      const nextLv = r.receipt?.after ?? lastLevel + 1;
+      const nextLv = r.receipt?.after ?? api.listOriginals23().items.find(item => item.id === id)?.enhance;
+      if (nextLv == null || nextLv <= lastLevel) break;
       const jump = r.receipt?.critJump ?? Math.max(0, ...(r.receipt?.steps26 ?? []).map(row => row.critJump ?? 0));
       if (jump > maxCritJump) maxCritJump = jump;
       for (let lv = lastLevel + 1; lv <= nextLv; lv++) {
@@ -328,7 +331,7 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
       if (afterPower - beforePower >= 1) {
         emitPowerBanner({
           delta: afterPower - beforePower,
-          label: maxCritJump >= 2 ? '神匠顿悟 · 连跳 +2 级' : maxCritJump === 1 ? '剑鸣大成 · 免费 +1 级' : hitMilestone ? `淬锋跃迁 Lv.${hitMilestone}` : '强化道行',
+          label: maxCritJump >= 2 ? '神匠顿悟 · 连跳 +2 级' : maxCritJump === 1 ? '剑鸣大成 · 免费 +1 级' : hitMilestone ? `淬锋跃迁 ${hitMilestone} 级` : '强化道行',
         });
       }
       const now = performance.now();
@@ -339,7 +342,7 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
         shine(maxCritJump >= 2 ? `神匠顿悟！免费连跳 +2 级 · ${statLabel} +${totalGainPct.toFixed(1)}% ▲` : `剑鸣大成！免费多跳 +1 级 · ${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
       } else if (hitMilestone) {
         inkSynth.playForge();
-        shine(hitMilestone === 5 && weapon && !grandWeapon ? '剑锋初开 · 伤害翻倍' : `Lv.${hitMilestone} 淬锋跃迁 · ${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
+        shine(hitMilestone === 5 && weapon && !grandWeapon ? '剑锋初开 · 伤害翻倍' : `${hitMilestone} 级 淬锋跃迁 · ${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
       } else {
         if (!repeating) inkSynth.playChime(streak % 6);
         shine(`${statLabel} +${totalGainPct.toFixed(1)}% ▲`);
@@ -350,7 +353,7 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
         reachedCap && o.stars < 5 && starOpen
           ? `强化满 ${lastLevel} 级 · 可升星突破至 ${o.stars + 1}★`
           : hitMilestone
-            ? `达成 Lv.${hitMilestone} 小淬锋里程碑！${statLabel} 突飞猛进 +${totalGainPct.toFixed(1)}%`
+            ? `达成 ${hitMilestone} 级 淬锋 · ${statLabel} 突飞猛进 +${totalGainPct.toFixed(1)}%`
             : `强化至 ${lastLevel} / ${cap} 级 · ${statLabel} +${totalGainPct.toFixed(1)}%`,
       );
     }
@@ -539,6 +542,10 @@ export default function Stage({ inspect, library }: { inspect?: (id: string) => 
             <p>{starGlyphs(o.stars)} · 强化 {level} / {cap} 级</p>
             <p>{RELIC_MAP[species].description}</p>
             <p>{grandWeapon ? '星级和境界共同决定强化上限。剑道与神器可额外破限。' : '每星解锁 20 级强化。化神可破限至 150 级，大乘或飞升可至 200 级。'}</p>
+            {grandWeapon && owned && (!atCap || canStarUp) &&
+              <button type="button" className="ink-action" onClick={() => wallet.select({ kind: 'weapon', id })}>
+                {wallet.target?.kind === 'weapon' && wallet.target.id === id ? '已选此兵 · 缺料时在顶栏提示' : '在顶栏追踪这件兵器'}
+              </button>}
             <EvolutionStrip species={species} realmIndex={state.realmIndex}/>
           </JadePopover>
         </div>

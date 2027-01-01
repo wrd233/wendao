@@ -531,3 +531,6 @@ dialog.wfl::backdrop { background: #020c13; }
 .wfl button:focus-visible { outline: 2px solid #ffeeab; outline-offset: 2px; }
 .wfl button:disabled { cursor: default; }
 .wfl :where(p,h2,h3,ol) { margin: 0; padding: 0; }
+
+.cave-tools[data-local-scroll] { justify-content: safe center; overflow-x: auto; scroll-padding: 6px; }
+.cave-tools .duty-trigger { padding-inline: 8px; border: 1px solid #ac9769; border-radius: 20px; }

@@ -22,6 +22,8 @@ type Props = {
   game: Defense
   book?: CampaignBook
   suspended?: boolean
+  resumed?: boolean
+  onSuspend?: () => void
   cancel: RefObject<() => void>
   onAgain?: () => void
   onPractice?: () => void
@@ -45,13 +47,13 @@ const aimHint = {
 }
 const shortAim = { hero: '点路飞身', clone: '点路拦敌', meteor: '点路落火', rally: '圈内移旗' }
 
-export function ValleyBattle({ game: g, book, suspended, cancel, onAgain, onCampaign, onPractice, onClose }: Props) {
+export function ValleyBattle({ game: g, book, suspended, resumed, onSuspend, cancel, onAgain, onCampaign, onPractice, onClose }: Props) {
   const [speed, setSpeed] = useState<1 | 2>(1)
   const [lesson, teach] = useState<Lesson | undefined>(g.lesson ? { step: 1, until: 0 } : undefined)
   const [selected, select] = useState<number | null>(null)
   const [aim, setAim] = useState<Aim>()
   const [target, setTarget] = useState<Point | null>(null)
-  const [leaf, open] = useState<Leaf>()
+  const [leaf, open] = useState<Leaf | undefined>(resumed ? 'pause' : undefined)
   const [story, read] = useState<number>()
   const [receipt, note] = useState<CampaignSettlement>()
   const [notice, say] = useState('')
@@ -257,7 +259,7 @@ export function ValleyBattle({ game: g, book, suspended, cancel, onAgain, onCamp
       {lesson && <ValleyLesson lesson={lesson} view={view} waiting={waiting} open={openWheel} aiming={!!aim}
         summon={() => { if (lesson.catchAt) send({ type: 'clone', at: lesson.catchAt }) }} leave={onCampaign} />}
     </div>
-    {leaf && <ValleyRest leaf={leaf} game={g} result={receipt} onCampaign={onCampaign} onAgain={onAgain ?? onCampaign}
+    {leaf && <ValleyRest onSuspend={onSuspend} leaf={leaf} game={g} result={receipt} onCampaign={onCampaign} onAgain={onAgain ?? onCampaign}
       onBack={back} onPractice={onPractice ?? onCampaign} onWithdraw={() => rest('withdraw')} onClose={onClose} />}
     {story && <CampaignStory id={story} close={() => read(undefined)} />}
   </div>

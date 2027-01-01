@@ -97,7 +97,7 @@ export function StarReflectionHall() {
             <h3>战前星兆战术与「斗转星移」</h3>
             <p className="sg-sub">
               {starTier >= 5
-                ? '已解锁战场主动技【斗转星移 (F 键)】：一键把坦克瞬移挡在 Boss 前、拉回残血辅助并齐发大招！'
+                ? '已解锁战场主动技【斗转星移 (F 键)】：让护阵同伴移到首领身前，拉回气血见底的辅战同伴并齐发大招。'
                 : '星道 5 重（大宗师）解锁战中【斗转星移】与精细 AI 战术指令，当前可提前预设。'}
             </p>
           </div>
@@ -127,7 +127,7 @@ export function StarReflectionHall() {
         <div className="sg-card-head">
           <div>
             <h3>星穹棋局试炼（已破 {sg.chessCleared} / 6 关）</h3>
-            <p className="sg-sub">对标剑道古剑冢的 6 关短局试炼：每关验证小队配阵并送大量请星令与仙蛊精粹，全通即成星道五重实证！</p>
+            <p className="sg-sub">{sg.chessCleared < STAR_CHESS_STAGES.length ? '下次从第 ' + (sg.chessCleared + 1) + ' 关继续' : '棋局已通，可看旧阵'}。不下棋也照常吐纳。</p>
           </div>
         </div>
         <div className="sg-ladder-grid">

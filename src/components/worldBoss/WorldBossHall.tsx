@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { DutyButton } from '../shell/Delegation';
+import { SceneUiContext } from '../layout/SceneUi';
+import { SceneResources } from '../shell/ResourceBook';
+import { useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -178,6 +181,11 @@ export function WorldBossHall({
   initialShopOpen = false,
   className = '',
 }: WorldBossHallProps) {
+  const scene = useContext(SceneUiContext);
+  const hall = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (!document.querySelector('dialog:modal')) hall.current?.focus({ preventScroll: true });
+  }, []);
   const defaultBossId = useMemo<WorldBossId>(() => {
     const unlocked = [...WORLD_BOSS_SPECS].reverse().find((b) => bestTowerStage >= b.raidUnlockStage);
     return unlocked?.id ?? WORLD_BOSS_SPECS[0].id;
@@ -218,14 +226,20 @@ export function WorldBossHall({
   }
 
   return (
-    <section
+    <dialog ref={hall} open data-sheet="shell:world-boss" data-local-scroll
+      onKeyDown={event => {
+        if (event.key === 'Escape' && !document.querySelector('dialog:modal')) {
+          event.preventDefault();
+          (onClose ?? scene?.closeSheet)?.();
+        }
+      }}
       className={`wb-hall ${className}`}
-      aria-label="镇世碑 · 世界 BOSS 总殿"
+      aria-label="镇世碑 · 世界首领"
       style={{ '--wb-primary': activeSpec.color, '--wb-accent': activeSpec.accent } as CSSProperties}
     >
       {/* 极简顶部战令栏（单行紧凑：讨伐令槽 + 魂晶 + 珍宝阁） */}
       <header className="wb-hall-bar" data-surface="lacquer">
-        <div className="wb-ticket-gauge" aria-label={`讨伐令 ${tickets} 枚，上限 ${ticketCap} 枚`}>
+        <div className="wb-ticket-gauge" data-guide="read-first-raid" aria-label={`讨伐令 ${tickets} 枚，上限 ${ticketCap} 枚`}>
           <div className="wb-ticket-head">
             <Ticket size={13} aria-hidden="true" />
             <strong>讨伐令</strong>
@@ -409,9 +423,9 @@ export function WorldBossHall({
                     ? `过 ${formatStageAnchor(activeSpec.raidUnlockStage)} 解锁`
                     : tickets <= 0
                       ? '讨伐令不足'
-                      : `发起 ${WORLD_BOSS_RAID_DURATION_SEC} 秒割草讨伐`}
+                      : `发起 ${WORLD_BOSS_RAID_DURATION_SEC} 秒讨伐`}
                 </strong>
-                <small className="num-tabular">消耗 1 讨伐令 · 基准 {activeSpec.baseCrystalsPerRaid}+ 魂晶</small>
+                <small className="num-tabular">消耗 1 令 · 破条得魂晶</small>
               </span>
             </button>
 
@@ -433,13 +447,14 @@ export function WorldBossHall({
                 </strong>
                 <small className="num-tabular">
                   {activeRecord.bestBarsBroken > 0
-                    ? `90% 瞬结 · 约 +${sweepPreview.crystals} 魂晶`
-                    : '创纪录后 3 秒护肝收菜'}
+                    ? `一令 · 旧绩 90% · +${sweepPreview.crystals} 魂晶`
+                    : '有碎管纪录后可扫荡'}
                 </small>
               </span>
             </button>
           </div>
 
+          <DutyButton key={activeSpec.id} duty={{ kind: 'boss', bossId: activeSpec.id }} className="wb-cta-btn is-jade" />
           <button
             type="button"
             className="wb-cta-btn is-crimson wb-true-kill-btn"
@@ -457,7 +472,7 @@ export function WorldBossHall({
                     : '决战真身 · 点亮镇世印'}
               </strong>
               <small>
-                {WORLD_BOSS_KILL_DURATION_SEC}秒三阶大考 · 免费无限次
+                {WORLD_BOSS_KILL_DURATION_SEC} 秒 · 免费可重试
                 {!activeRecord.lifeSlain ? ` · 首杀 +${activeSpec.firstKillCrystals} 魂晶` : ''}
               </small>
             </span>
@@ -477,6 +492,7 @@ export function WorldBossHall({
             <p className="wb-shop-lead">
               魂晶和碎片跨世保留，轮回信物只算本世。等待按当前最高收益连续扫荡估算，真身首杀另计。
             </p>
+            <SceneResources section="boss" label="查魂晶与讨伐令来源" />
             <ul className="wb-shop-list" data-local-scroll>
               {resolvedShopItems.map((item) => {
                 const bought = item.purchasedCount ?? 0;
@@ -520,6 +536,6 @@ export function WorldBossHall({
           </div>
         </InkDialog>
       )}
-    </section>
+    </dialog>
   );
 }

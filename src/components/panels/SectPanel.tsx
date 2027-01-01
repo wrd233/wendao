@@ -315,6 +315,7 @@ export function SectPanel() {
         </div>
       </InkSheet>}
       {sheet === 'sect:contest' && <InkSheet id={sheet} title="演武堂" eyebrow={sect.name ?? undefined}>
+        <p>想亲征时再点兵。已守灵脉照常供奉，大比可接着打，离开演武则从本战起点再来。</p>
         <div className="sect-hall-doors">
           <button type="button" data-guide="sect-rivals-entry" onClick={() => openSheet('sect:rivals')}>敌宗演武<span>九州宗门录</span></button>
           <button type="button" data-guide="sect-rts-drills-entry" onClick={() => openSheet('sect:rts-drills')}>兵法五试<span>残局试手</span></button>

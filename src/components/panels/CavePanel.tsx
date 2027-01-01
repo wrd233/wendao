@@ -1,3 +1,6 @@
+import type { DefenseRun } from './cave/LivingFormation';
+import { DutyButton } from '../shell/Delegation';
+import { SceneResources } from '../shell/ResourceBook';
 import {witness} from '../layout/lessonBridge';
 import { SINK_CURVES } from '../../data/balance';
 import { caveOpportunities } from '../../engine/uxSignals';
@@ -222,9 +225,15 @@ function formationGuides(order: readonly ElementType[], multiplier: number, pock
 
 export function CavePanel() {
   const state = useGameStore();
-  const { sheet, guide, openSheet, closeSheet } = useSceneUi();
+  const { sheet, guide, openSheet, closeSheet, memory } = useSceneUi();
   const [formationOpen, setFormationOpen] = useState(false);
-  const closeFormation = useCallback(() => setFormationOpen(false), []);
+  const defenseKey = ['formation', state.saveEpoch, state.reincarnationCount, state.ascensionCount].join('/');
+  const retained = memory.current.get(defenseKey) as DefenseRun | undefined;
+  const closeFormation = useCallback((pause?: DefenseRun) => {
+    if (pause) memory.current.set(defenseKey, pause);
+    else memory.current.delete(defenseKey);
+    setFormationOpen(false);
+  }, [memory, defenseKey]);
   const [receipt, showReceipt] = useState('');
   useEffect(() => {
     if (!state.lastHarvest) return;
@@ -729,23 +738,24 @@ export function CavePanel() {
       })()}
     </>} tools={
       <div className="cave-toolset" ref={dockRef}>
-        <nav className="cave-tools" aria-label="洞府">
+        <nav data-local-scroll className="cave-tools" aria-label="洞府">
           <button type="button" style={{ position: 'relative' }} data-cave-tool="build" aria-pressed={!!buildSelection}
             onClick={() => resting ? chooseBuildingSilent(lastBuilding.current) : leaveTools()}>
             <Hammer size={16} aria-hidden="true" />{resting ? '建造' : '收起'}
             <RedDotBadge show={resting && !!opportunities.plans.length} />
           </button>
+          {canUseCaveBlueprint(state) && <DutyButton duty={{ kind: 'cave' }} />}
           <button type="button" data-cave-tool="study" aria-pressed={mode === 'study'}
             onClick={() => leaveTools(mode === 'study' ? 'garden' : 'study')}>
             <Eye size={16} aria-hidden="true" />相生线
           </button>
           {visible.defense && <button type="button" data-guide="cave-defense" className="wfl-entry" data-cave-entry="" aria-haspopup="dialog"
-            title="护山大阵 · 25 关战役、铁律/禁阵与五图无尽" aria-label="护山大阵 · 演阵御潮" onClick={() => { remember(true); setFormationOpen(true); }}>
+            title="护山大阵 · 25 关战役、铁律/禁阵与五图无尽" aria-label={retained ? '护山大阵 · 续守' + retained.game.map.name + '，已守过 ' + retained.game.cleared + ' 波' : '护山大阵 · 演阵御潮'} onClick={() => { remember(true); setFormationOpen(true); }}>
             <svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor">
               <circle cx="13" cy="13" r="11" strokeDasharray="11.5 2.3" />
               <path d="m13 4 8.5 6-3.2 10.2H7.7L4.5 10Z M13 4l5.3 16.2L4.5 10h17L7.7 20.2Z" />
             </svg>
-            护山大阵
+            {retained ? '续守 · ' + retained.game.map.name : '护山大阵'}
           </button>}
           <button type="button" data-cave-tool="layout" aria-haspopup="dialog"
             aria-label={`方案 · 阵法参谋，已成 ${cave.formations.length} 阵`} onClick={() => openSheet('cave:layout')}>
@@ -806,7 +816,7 @@ export function CavePanel() {
       </div>
     }>
       {formationOpen && <Suspense fallback={<p className="wfl-opening" role="status">雾开，阵台初现…</p>}>
-        <LivingFormation onClose={closeFormation} />
+        <LivingFormation retained={retained} onClose={closeFormation} />
       </Suspense>}
       <div className={`cave-stage ${resting ? 'garden-view' : 'garden-plan'}`}>
         <div className={`cave-mode-banner is-${stageBanner.tone}`}>
@@ -831,7 +841,7 @@ export function CavePanel() {
               </span>
               <button type="button" className="cave-home-action" data-v8-cave="auto" aria-pressed={care.autoGather}
                 onClick={() => state.tendCave({ type: 'auto' })}>
-                自动收草 <b>{care.autoGather ? '开' : '关'}</b>
+                普通田轮收（不采留养）<b>{care.autoGather ? '开' : '关'}</b>
               </button>
               {!care.autoGather && growth.length > 0 && <button type="button" className="cave-home-action" data-v8-cave="gather"
                 disabled={!ripe} title={ripe ? '采收成熟灵草' : '长得最快的一畦'} onClick={() => state.tendCave({ type: 'gather' })}>
@@ -1195,6 +1205,7 @@ export function CavePanel() {
 
       {sheet === 'cave:seeds' && (
         <InkSheet id={sheet} title="灵田选种与草仓" eyebrow={`生长 ×${caveEff.herbGrowthMultiplier.toFixed(2)} · 异变 ×${caveEff.mutationMultiplier.toFixed(2)}`}>
+          <SceneResources section="cave" label="玉兰与星莲仓藏" />
           <div className="tile-grid">
             {HERBS.filter((herb) => canPlantHerb(herb, state)).map((herb) => (
               <ItemTile key={herb.id} name={herb.name} glyph={herbGlyph(herb)} rank={herb.rarity}
@@ -1449,9 +1460,7 @@ export function CavePanel() {
           <div className="sheet-actions">
             <button className="ink-action" disabled={!captureCaveBlueprint(state)}
               onClick={state.saveCaveBlueprint}>{state.caveBlueprint ? '更新阵图' : '保存当前阵图'}</button>
-            <button className="ink-primary" disabled={!restoration.placements.length} onClick={state.rebuildCaveBlueprint}>
-              一键复原{restoration.placements.length > 0 && ` ${restoration.placements.length} 格 · ${formatNumber(restoration.cost)} 灵石`}
-            </button>
+            <DutyButton duty={{ kind: 'cave' }} secondary />
           </div>
         </> : <p>点亮道果「阵图铭心」或仙才「不灭阵图」后可保存。炼虚且阵道三阶也能用。</p>}
         {!visible.expansion && caveExpansionUnlocked(state) && <button type="button" className="ink-action"

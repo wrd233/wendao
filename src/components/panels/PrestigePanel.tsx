@@ -43,9 +43,9 @@ const CALAMITY_LABELS = ['无劫', '一重', '二重', '三重', '四重', '五�
 
 function doctrineNote(doctrine: LifeDoctrine) {
   if (doctrine === 'free') return '不绑死单一流派，先试新命格，爬塔前随时自由切换 7 条大道附身。';
-  if (doctrine === 'polymath') return '常规加算增益额外 +45%；极境席位多 1 格（上限 5 格），装满 2 印起副印池再 +0.15 点。';
+  if (doctrine === 'polymath') return '汇总前相加的增益额外 +45%；极境席位多 1 格（上限 5 格），装满 2 印起副印累计值再 +0.15 点。';
   const path = Object.values(SINGULARITIES).find(s => s.doctrine === doctrine);
-  return (path?.systemName ?? '本门') + '深养省 20% 消耗，该道担任爬塔主印时乘区再 ×1.15，提前越境门槛更低。';
+  return (path?.systemName ?? '本门') + '深养省 20% 消耗，该道担任入塔主印时，主印增益另乘 1.15，提前越境门槛更低。';
 }
 
 export function PrestigePanel() {

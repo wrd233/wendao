@@ -1,3 +1,4 @@
+import { SceneResources } from '../shell/ResourceBook';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, BookMarked, Flame, Gift, Lock, RotateCcw, Sparkles, Star, Swords, Zap } from 'lucide-react';
 import type { ArmorySectionId, GearSubTabId } from '../../data/fiveDomainsContract';
@@ -94,7 +95,7 @@ export function ArmoryDomainHub({
   return (
     <section className="fd-domain-hub" aria-label="器阵总台 · 藏剑阁与星宫护道">
       <div className="fd-subnav">
-        <div className="fd-subnav-tabs" role="tablist" aria-label="器阵分殿">
+        <div className="fd-subnav-tabs" data-local-scroll role="tablist" aria-label="器阵分殿">
           <button
             type="button"
             role="tab"
@@ -126,6 +127,8 @@ export function ArmoryDomainHub({
             <span>星宫护道</span>
             {starDisc.unlocked && starUrgent && <RedDotBadge show />}
           </button>
+          {section === 'stars' && <SceneResources section="talents" label="星盘灵资" />}
+          {section === 'gear' && gearTab === 'inscribe' && <SceneResources section="gear" label="洗练石" />}
         </div>
 
         {fromMountain && onReturnMountain && (
@@ -137,7 +140,7 @@ export function ArmoryDomainHub({
       </div>
 
       {section === 'gear' && (
-        <div className="fd-gear-subbar" role="tablist" aria-label="藏剑阁收束四脉">
+        <div className="fd-gear-subbar" data-local-scroll role="tablist" aria-label="藏剑阁收束四脉">
           {GEAR_TABS.map(({ id, label, Icon, disclosureId }) => {
             const unlocked = id === 'enhance' || isGearSubTabUnlocked(state, id);
             const disc = evaluateDisclosureNode(state, disclosureId);
@@ -195,7 +198,7 @@ export function ArmoryDomainHub({
             <>
               <span className="fd-resonance-text num-tabular">
                 <Sparkles size={12} aria-hidden="true" />
-                共鸣试剑生效：借<strong>{donorName ?? '闲置主兵'}</strong>九成锋芒（Lv.{resonance.level} → <strong>Lv.{resonance.effective}</strong>）
+                共鸣试剑生效：借<strong>{donorName ?? '闲置主兵'}</strong>九成锋芒（{resonance.level} 级 → <strong>{resonance.effective} 级</strong>）
               </span>
               <button
                 type="button"
@@ -232,7 +235,7 @@ export function ArmoryDomainHub({
       )}
 
       {section === 'stars' && lockedNote && (
-        <div className="fd-gear-subbar" role="status">
+        <div className="fd-gear-subbar" data-local-scroll role="status">
           <span style={{ fontSize: '0.74rem', color: '#f4ca73' }}>{lockedNote}</span>
         </div>
       )}

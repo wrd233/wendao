@@ -316,9 +316,8 @@ export function MeridianPanel({
     inkSynth.playChime(4);
     const dq = after.qiPower.value - before.qiPower.value;
     const dp = after.physique.value - before.physique.value;
-    flashTemper(
-      `灵力 +${dq < 10 ? dq.toFixed(1) : formatNumber(dq)} · 根骨 +${dp < 10 ? dp.toFixed(1) : formatNumber(dp)}`,
-    );
+    const gain = (name: string, n: number) => n >= .05 ? name + ' +' + (n < 10 ? n.toFixed(1) : formatNumber(n)) : '';
+    flashTemper([gain('灵力', dq), gain('根骨', dp)].filter(Boolean).join(' · ') || '溢灵已化为淬体经验');
   }
 
   function handleSelectRoute(routeId: GreaterMeridianRoute) {

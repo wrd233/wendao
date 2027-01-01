@@ -5,9 +5,15 @@ import { readInvestment } from '../../engine/progressionEconomy/investment'
 import { useWorldStore } from '../../store/worldStore'
 import { readLifetime } from '../../engine/natalCraft/lifetime/core'
 import { previewOriginalAction23, commitOriginalAction23 } from '../../store/natalCraft'
-import { JadePopover } from '../gameUi'
+import { JadeCard } from '../gameUi/JadePopover'
 import { formatNumber } from '../../utils/format'
 
+const reasons: Record<string, string> = {
+  AUTO_ONLY: '当前为手动出招，仅能估算自动出招的阵容。',
+  UNSUPPORTED_MODE: '当前出阵方式不支持同关比较。',
+  GRAND_ONLY: '仅能估算六百关的阵容。',
+  INVALID_FLOOR: '请回塔前确认要挑战的关卡。',
+}
 const pct = (gain: number) => (gain > 0 ? '+' : '') + (gain * 100).toFixed(2) + '%'
 function Reading({ floor }: { floor?: number }) {
   const refresh = () => readInvestment(useWorldStore.getState(), floor)
@@ -66,7 +72,7 @@ function Reading({ floor }: { floor?: number }) {
       {!!quote.choices.length && (
         <div className="growth-choices" role="group" aria-label="目标等级">
           {quote.choices.map((q) => (
-            <button type="button" key={q.to} aria-pressed={q.to === selected} onClick={() => setTarget(q.to)}>
+            <button type="button" key={q.to} data-testid={'investment-level-' + q.to} aria-pressed={q.to === selected} onClick={() => setTarget(q.to)}>
               {q.to} 级
             </button>
           ))}
@@ -85,15 +91,15 @@ function Reading({ floor }: { floor?: number }) {
                   {q.delay !== null && (q.delay === 0 ? ' · 不推迟冲关' : ' · 冲关约晚 ' + q.delay + ' 分钟')}
                 </p>
                 <p>
-                  主兵倍率 {pct(q.intrinsic)}
-                  {q.combat ? (
+                  主兵伤害变化 {pct(q.intrinsic)}
+                  {q.combatQuote.available ? (
                     <>
                       {' '}
-                      · 塔内秒伤预算 <b>{pct(q.combat.targetDpsGain)}</b> · 有效生命{' '}
-                      {pct(q.combat.targetEhpGain)}
+                      · 本关估计每秒伤害 <b>{pct(q.combatQuote.targetDpsGain)}</b> · 折合承伤能力{' '}
+                      {pct(q.combatQuote.targetEhpGain)}
                     </>
                   ) : (
-                    ' · 此关暂无战斗估算'
+                    ' · 暂不能估算本关战斗。' + (reasons[q.combatQuote.reason] ?? '本关缺少同阵对照。')
                   )}
                 </p>
                 {!floor && (
@@ -112,15 +118,19 @@ function Reading({ floor }: { floor?: number }) {
           </section>
         ))}
       <p>若提前一小时过这关，可多得约 {formatNumber(quote.extraPerHour)} 灵石。两条路线追平后不再多算。</p>
-      <small>开卷时试算，塔内预算受关位和阵容影响，实战还看道压与招式。合卷重开可刷新。</small>
+      <small>估算按此关与此阵容，实战还看道压与招式。合卷重开可刷新。</small>
     </div>
   )
 }
 
 export function InvestmentReading({ floor }: { floor?: number }) {
-  return (
-    <JadePopover title="淬锋试算" trigger="淬锋试算" className="investment-trigger">
+  const [open, setOpen] = useState(false)
+  return <>
+    <button type="button" className="ui-info investment-trigger" aria-haspopup="dialog"
+      data-testid="investment-open" data-guide="read-weapon-quote"
+      onClick={e => { e.currentTarget.focus({ preventScroll: true }); setOpen(true) }}>淬锋试算</button>
+    {open && <JadeCard title="淬锋试算" onClose={() => setOpen(false)}>
       <Reading floor={floor} />
-    </JadePopover>
-  )
+    </JadeCard>}
+  </>
 }

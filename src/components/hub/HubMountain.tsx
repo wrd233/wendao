@@ -620,7 +620,7 @@ export function HubMountain({
                     className={`hub-rail-btn is-seal-gold ${routineSummary.worldBossTickets > 0 ? 'is-ready-seal' : ''}`}
                     data-routine-tickets
                     onClick={() => onOpenSheet('shell:world-boss')}
-                    aria-label={`镇世碑世界 BOSS，讨伐令 ${routineSummary.worldBossTickets}/${routineSummary.worldBossTicketCap}`}
+                    aria-label={`镇世碑首领，讨伐令 ${routineSummary.worldBossTickets}/${routineSummary.worldBossTicketCap}`}
                   >
                     <Swords size={18} aria-hidden="true" />
                     <span>镇世碑</span>
@@ -632,11 +632,10 @@ export function HubMountain({
                     className="hub-rail-btn"
                     data-daily-routine
                     onClick={() => onOpenSheet('shell:daily-routine')}
-                    aria-label={`每日四拍，已完成 ${routineSummary.doneCount}/${routineSummary.unlockedCount}`}
+                    aria-label="今日可选去处"
                   >
                     <Compass size={18} aria-hidden="true" />
-                    <span>四拍</span>
-                    <em className="hub-rail-sub num-tabular">{routineSummary.doneCount}/{routineSummary.unlockedCount}</em>
+                    <span>去处</span>
                   </button>
                 </>
               )}
@@ -841,7 +840,7 @@ export function HubMountain({
                     data-hub-entry="world-boss"
                     onClick={() => onOpenSheet('shell:world-boss')}
                   >
-                    镇世碑 · 世界 BOSS
+                    镇世碑 · 镇世首领
                   </button>
                 )}
                 <button
@@ -884,8 +883,8 @@ export function HubMountain({
                 <Sparkles size={15} aria-hidden="true" />
                 <span>
                   {firstTenGiftPending
-                    ? '星盘裂隙初开 · 领 10 请星令赴请星台（首十连必出随机大能）'
-                    : '请星台首十连就绪 · 亲手召唤首位随机五转护道人！'}
+                    ? '初开请星台 · 十枚请星令待领'
+                    : '请星令已够十连 · 可先定下双人初缘'}
                 </span>
                 <ArrowRight size={14} aria-hidden="true" />
               </button>
