@@ -1,0 +1,163 @@
+/* V16 base typography, shell layout (390x844 mobile + 1280x800 3-column wide scroll), and focus baseline */
+
+:where([data-ui="v16"]) {
+  font-family: var(--wd-face-ui);
+  font-size: var(--wd-t3);
+  font-weight: var(--wd-weight-regular);
+  line-height: var(--wd-lh3);
+  color: var(--wd-on-surface);
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Shell container: single safe-area deduction, full-bleed background */
+:where([data-ui="v16"]).wd-shell {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: clip;
+  padding: var(--wd-safe-top) var(--wd-safe-right) var(--wd-safe-bottom) var(--wd-safe-left);
+  background:
+    radial-gradient(ellipse at 16% 10%, rgba(243, 233, 200, 0.85), transparent 52%),
+    linear-gradient(180deg, var(--wd-azure) 0%, var(--wd-sky) 46%, var(--wd-ridge) 100%);
+  color: var(--wd-on-surface);
+}
+
+:where([data-ui="v16"]).wd-shell[data-fullscreen="true"] {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+:where([data-ui="v16"]) .wd-shell-main {
+  position: relative;
+  z-index: var(--wd-z-view);
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  outline: none;
+}
+
+/* 3-column wide scroll grid on desktop >=1024px, single-column full-bleed stage on mobile */
+:where([data-ui="v16"]) .wd-scroll-layout {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: clip;
+}
+
+:where([data-ui="v16"]) .wd-scroll-backdrop {
+  position: absolute;
+  inset: calc(-1 * var(--wd-hud-h)) 0 calc(-1 * var(--wd-dock-h));
+  z-index: var(--wd-z-view);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+:where([data-ui="v16"]) .wd-scroll-center {
+  position: relative;
+  z-index: var(--wd-z-actor);
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+:where([data-ui="v16"]) .wd-scroll-left,
+:where([data-ui="v16"]) .wd-scroll-right {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  :where([data-ui="v16"]) .wd-scroll-layout {
+    grid-template-columns: var(--wd-rail-w) minmax(0, 1fr) var(--wd-desk-w);
+    gap: 0;
+  }
+
+  :where([data-ui="v16"]) .wd-scroll-layout[data-desk="empty"] {
+    grid-template-columns: var(--wd-rail-w) minmax(0, 1fr) 0px;
+  }
+
+  :where([data-ui="v16"]) .wd-scroll-left {
+    position: relative;
+    z-index: var(--wd-z-float);
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    min-width: 0;
+    min-height: 0;
+    padding: var(--wd-space-16) var(--wd-space-12) var(--wd-space-16) var(--wd-gutter);
+    overflow-y: auto;
+  }
+
+  :where([data-ui="v16"]) .wd-scroll-right {
+    position: relative;
+    z-index: var(--wd-z-float);
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    min-width: 0;
+    min-height: 0;
+    padding: var(--wd-space-16) var(--wd-gutter) var(--wd-space-16) var(--wd-space-12);
+    overflow-y: auto;
+  }
+
+  :where([data-ui="v16"]) .wd-scroll-layout[data-desk="empty"] .wd-scroll-right {
+    display: none;
+  }
+}
+
+/* Typography helpers */
+:where([data-ui="v16"]) .wd-t1 { font-size: var(--wd-t1); line-height: var(--wd-lh1); }
+:where([data-ui="v16"]) .wd-t2 { font-size: var(--wd-t2); line-height: var(--wd-lh2); }
+:where([data-ui="v16"]) .wd-t3 { font-size: var(--wd-t3); line-height: var(--wd-lh3); }
+:where([data-ui="v16"]) .wd-t4 { font-size: var(--wd-t4); line-height: var(--wd-lh4); font-family: var(--wd-face-title); letter-spacing: 0.04em; }
+:where([data-ui="v16"]) .wd-t5 { font-size: var(--wd-t5); line-height: var(--wd-lh5); font-family: var(--wd-face-title); letter-spacing: 0.04em; }
+
+:where([data-ui="v16"]) .wd-num {
+  font-family: var(--wd-face-number);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Scrollbar hygiene for local scroll regions */
+:where([data-ui="v16"]) [data-local-scroll] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(24, 54, 57, 0.28) transparent;
+}
+
+/* Visible double-ring focus baseline (03 §2.2: 2px inner + 2px outer, 2px offset) */
+:where([data-ui="v16"]) :where(button, a, input, textarea, [tabindex]):focus-visible {
+  outline: var(--wd-focus-ring) solid var(--wd-focus-out);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--wd-focus-in);
+}
+
+:where([data-ui="v16"]) [data-surface-mode="plinth"] :where(button, a, input, textarea, [tabindex]):focus-visible {
+  outline-color: var(--wd-focus-in);
+  box-shadow: 0 0 0 4px var(--wd-focus-out);
+}
+
+:where([data-ui="v16"]) .wd-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

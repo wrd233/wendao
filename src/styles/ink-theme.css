@@ -99,7 +99,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-h1, .ink-panel h2, .ink-dialog-heading h2, .realm-name {
+h1:not([data-ui="v16"] *), .ink-panel h2, .ink-dialog-heading h2, .realm-name {
   font-family: var(--font-ui);
   font-weight: 800;
 }
@@ -108,7 +108,7 @@ h1, .ink-panel h2, .ink-dialog-heading h2, .realm-name {
   font-family: var(--font-seal);
 }
 
-button, input, select, textarea, summary { font-family: var(--font-ui); font-weight: 500; }
+:is(button, input, select, textarea, summary):not([data-ui="v16"] *) { font-family: var(--font-ui); font-weight: 500; }
 .ink-caption { color: var(--ink-muted); font-size: .8125rem; line-height: 1.55; }
 .ink-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; min-width: 0; }
 .ink-tag {
@@ -131,7 +131,7 @@ button, input, select, textarea, summary { font-family: var(--font-ui); font-wei
 .ink-tag-violet { border-color: #b889e65c; background: #ba8ee821; color: #e4cbf5; }
 .ink-tag-danger { border-color: #e5534b80; background: #e5534b21; color: #ffc0b8; }
 
-button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible, canvas:focus-visible {
+:is(button, summary, input, textarea, canvas):not([data-ui="v16"] *):focus-visible {
   outline: 2px solid var(--ink-jade);
   outline-offset: 3px;
 }
@@ -252,7 +252,7 @@ button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus
 .ink-primary { background: var(--ink-gold); color: #17140d; }
 .ink-primary:not(:disabled):hover { background: #f2d089; }
 .ink-action { border: 1px solid #e5b95c69; background: #e5b95c12; color: #f5d992; }
-button:not([aria-pressed]):disabled, .ink-action:disabled, .ink-primary:disabled {
+button:not([aria-pressed]):not([data-ui="v16"] *):disabled, .ink-action:disabled, .ink-primary:disabled {
   opacity: 1;
   color: var(--ink-muted);
   background: #191d23;

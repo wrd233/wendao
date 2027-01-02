@@ -1,0 +1,69 @@
+/* V16 Accessibility, Reduced Motion, High Contrast & Forced Colors */
+
+@media (prefers-reduced-motion: reduce) {
+  :where([data-ui="v16"]),
+  :where([data-ui="v16"]) *,
+  :where([data-ui="v16"]) *::before,
+  :where([data-ui="v16"]) *::after {
+    animation-duration: 0ms;
+    animation-iteration-count: 1;
+    transition-duration: 0ms;
+    scroll-behavior: auto;
+  }
+
+  :where([data-ui="v16"]) .wd-action:active,
+  :where([data-ui="v16"]) .wd-hud-chip:active,
+  :where([data-ui="v16"]) .wd-dock-item:active {
+    transform: none;
+  }
+
+  :where([data-ui="v16"]) .wd-action[data-tone="rite"] {
+    outline: 2px solid var(--wd-ochre);
+    outline-offset: -3px;
+  }
+}
+
+html[data-ink-power="still"] :where([data-ui="v16"]),
+html[data-ink-power="still"] :where([data-ui="v16"]) *,
+html[data-ink-power="quiet"] :where([data-ui="v16"]) .wd-ambient-motion {
+  animation-duration: 0ms;
+  transition-duration: 0ms;
+}
+
+@media (prefers-contrast: more) {
+  :where([data-ui="v16"]) {
+    --wd-paper-veil: var(--wd-paper);
+    --wd-silk-float: var(--wd-silk);
+    --wd-plinth-veil: var(--wd-plinth);
+    --wd-plinth-soft: var(--wd-plinth);
+    --wd-line-soft: var(--wd-ink);
+    --wd-shadow: none;
+    --wd-blur: 0px;
+  }
+}
+
+@media (forced-colors: active) {
+  :where([data-ui="v16"]) .wd-hud-chip,
+  :where([data-ui="v16"]) .wd-hud-seal,
+  :where([data-ui="v16"]) .wd-dock-item,
+  :where([data-ui="v16"]) .wd-scene-seal,
+  :where([data-ui="v16"]) .wd-oneline,
+  :where([data-ui="v16"]) .wd-action,
+  :where([data-ui="v16"]).wd-scroll,
+  :where([data-ui="v16"]) .wd-ledger-card,
+  :where([data-ui="v16"]) .wd-slot-frame,
+  :where([data-ui="v16"]) .wd-choice-pill,
+  :where([data-ui="v16"]) .wd-rite-stamp {
+    border: 1px solid ButtonText;
+    background: Canvas;
+    color: CanvasText;
+    forced-color-adjust: auto;
+  }
+
+  :where([data-ui="v16"]) .wd-dock-item[aria-current="page"],
+  :where([data-ui="v16"]) .wd-choice-pill[aria-checked="true"],
+  :where([data-ui="v16"]) .wd-choice-pill[aria-pressed="true"],
+  :where([data-ui="v16"]) .wd-slot[data-selected="true"] .wd-slot-frame {
+    border: 2px solid Highlight;
+  }
+}

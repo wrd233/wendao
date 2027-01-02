@@ -1,0 +1,52 @@
+/* V16 structural reset — strictly scoped to [data-ui="v16"] */
+
+:where([data-ui="v16"]),
+:where([data-ui="v16"]) *,
+:where([data-ui="v16"]) *::before,
+:where([data-ui="v16"]) *::after {
+  box-sizing: border-box;
+}
+
+:where([data-ui="v16"]) :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, blockquote) {
+  margin: 0;
+}
+
+:where([data-ui="v16"]) :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+:where([data-ui="v16"]) :where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+:where([data-ui="v16"]) button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where([data-ui="v16"]) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:where([data-ui="v16"]) img,
+:where([data-ui="v16"]) svg {
+  display: block;
+  max-width: 100%;
+}
+
+:where([data-ui="v16"]) dialog {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  max-width: none;
+  max-height: none;
+}

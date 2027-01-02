@@ -1,0 +1,208 @@
+/* V16 Universe A "晨曦青绿绘本仙山" Semantic Tokens — single source of truth */
+
+:where([data-ui="v16"]) {
+  /* === Raw pigments (03 §2.2) === */
+  --wd-sky: #c7e6de;
+  --wd-azure: #d8ece9;
+  --wd-mist: #f3e9c8;
+  --wd-ridge: #78aaa1;
+  --wd-pine: #386b64;
+  --wd-grotto: #284b53;
+  --wd-moon: #93c3c4;
+  --wd-night-mist: #57818a;
+
+  --wd-paper: #f6edd7;
+  --wd-silk: #fff8e6;
+  --wd-ink: #183639;
+  --wd-quiet: #425c59;
+  --wd-plinth: #173438;
+  --wd-line: #8a8067;
+
+  --wd-gold: #eac16d;
+  --wd-ochre: #7a4c17;
+  --wd-jade: #156154;
+  --wd-jade-light: #87debe;
+  --wd-cinnabar: #983d32;
+  --wd-cinnabar-light: #ffad97;
+  --wd-aster: #65477f;
+  --wd-aster-light: #d5b9fa;
+
+  /* === Semantic roles === */
+  --wd-surface: var(--wd-paper);
+  --wd-surface-elevated: var(--wd-silk);
+  --wd-on-surface: var(--wd-ink);
+  --wd-on-surface-quiet: var(--wd-quiet);
+  --wd-surface-dark: var(--wd-plinth);
+  --wd-on-dark: var(--wd-silk);
+  --wd-on-dark-quiet: var(--wd-sky);
+
+  --wd-primary: var(--wd-jade);
+  --wd-on-primary: var(--wd-silk);
+  --wd-rite: var(--wd-gold);
+  --wd-on-rite: var(--wd-ink);
+  --wd-loss: var(--wd-cinnabar);
+  --wd-loss-dark: var(--wd-cinnabar-light);
+  --wd-forecast: var(--wd-aster);
+  --wd-forecast-dark: var(--wd-aster-light);
+  --wd-gain: var(--wd-jade);
+  --wd-gain-dark: var(--wd-jade-light);
+  --wd-ochre-dark: var(--wd-gold);
+
+  --wd-focus-in: var(--wd-silk);
+  --wd-focus-out: var(--wd-ink);
+
+  /* === Alpha & Material === */
+  --wd-a-paper: 0.96;
+  --wd-a-dark: 0.94;
+  --wd-a-float: 0.82;
+  --wd-a-mask: 0.24;
+  --wd-a-block: 0.36;
+
+  --wd-paper-veil: rgba(246, 237, 215, 0.96);
+  --wd-silk-float: rgba(255, 248, 230, 0.84);
+  --wd-plinth-veil: rgba(23, 52, 56, 0.94);
+  --wd-plinth-soft: rgba(23, 52, 56, 0.84);
+  --wd-mask-veil: rgba(23, 52, 56, 0.28);
+  --wd-block-veil: rgba(23, 52, 56, 0.42);
+  --wd-line-soft: rgba(138, 128, 103, 0.42);
+  --wd-line-dark: rgba(199, 230, 222, 0.28);
+
+  --wd-blur: 6px;
+  --wd-shadow: 0 4px 12px rgba(23, 52, 56, 0.14);
+  --wd-shadow-lift: 0 8px 24px rgba(23, 52, 56, 0.22);
+
+  /* === Typography (03 §4: 5 strict tiers only) === */
+  --wd-face-title: "WendaoDisplay", "Noto Serif SC", "Songti SC", serif;
+  --wd-face-ui: "WendaoUI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --wd-face-number: "WendaoUI", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --wd-t1: 0.75rem;
+  --wd-t2: 0.875rem;
+  --wd-t3: 1rem;
+  --wd-t4: 1.25rem;
+  --wd-t5: 1.75rem;
+
+  --wd-lh1: 1rem;
+  --wd-lh2: 1.25rem;
+  --wd-lh3: 1.5rem;
+  --wd-lh4: 1.75rem;
+  --wd-lh5: 2.25rem;
+
+  --wd-weight-regular: 500;
+  --wd-weight-strong: 700;
+
+  /* === Geometry (4px base grid) === */
+  --wd-space-0: 0px;
+  --wd-space-4: 4px;
+  --wd-space-8: 8px;
+  --wd-space-12: 12px;
+  --wd-space-16: 16px;
+  --wd-space-20: 20px;
+  --wd-space-24: 24px;
+  --wd-space-32: 32px;
+  --wd-space-40: 40px;
+  --wd-space-48: 48px;
+  --wd-space-64: 64px;
+
+  --wd-radius-flat: 0px;
+  --wd-radius-small: 8px;
+  --wd-radius-sheet: 16px;
+  --wd-radius-round: 9999px;
+
+  --wd-border: 1px;
+  --wd-focus-ring: 2px;
+  --wd-target-min: 44px;
+  --wd-target-std: 48px;
+  --wd-target-main: 56px;
+
+  /* === Z-layers (0..7) === */
+  --wd-z-view: 0;
+  --wd-z-air: 1;
+  --wd-z-actor: 2;
+  --wd-z-signal: 3;
+  --wd-z-float: 4;
+  --wd-z-hud: 5;
+  --wd-z-notice: 6;
+  --wd-z-reading: 7;
+
+  /* === Motion tokens (03 §5) === */
+  --wd-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --wd-ease-settle: cubic-bezier(0.2, 1.24, 0.36, 1);
+  --wd-ease-veil: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --wd-m-cloud: 24s;
+  --wd-m-mote: 8s;
+  --wd-m-breath: 4.8s;
+  --wd-m-press: 80ms;
+  --wd-m-release: 160ms;
+  --wd-m-lift: 220ms;
+  --wd-m-fold: 160ms;
+  --wd-m-glint: 320ms;
+  --wd-m-count: 160ms;
+  --wd-m-collect: 420ms;
+  --wd-m-dawn: 960ms;
+  --wd-m-unseal: 720ms;
+  --wd-m-stamp: 480ms;
+
+  --wd-press-scale: 0.97;
+  --wd-press-y: 1px;
+
+  /* === Responsive Shell Grid (05 §3) === */
+  --wd-safe-top: env(safe-area-inset-top, 0px);
+  --wd-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --wd-safe-left: env(safe-area-inset-left, 0px);
+  --wd-safe-right: env(safe-area-inset-right, 0px);
+
+  --wd-hud-h: 72px;
+  --wd-action-h: 80px;
+  --wd-dock-h: 64px;
+  --wd-gutter: 16px;
+  --wd-rail-w: 256px;
+  --wd-desk-w: 320px;
+}
+
+@media (max-width: 359px) {
+  :where([data-ui="v16"]) {
+    --wd-gutter: 12px;
+  }
+}
+
+@media (max-height: 799px) and (min-height: 772px) {
+  :where([data-ui="v16"]) {
+    --wd-hud-h: 68px;
+    --wd-action-h: 76px;
+    --wd-dock-h: 60px;
+  }
+}
+
+@media (max-height: 771px) and (min-height: 700px) {
+  :where([data-ui="v16"]) {
+    --wd-hud-h: 64px;
+    --wd-action-h: 72px;
+    --wd-dock-h: 56px;
+  }
+}
+
+@media (max-height: 699px) {
+  :where([data-ui="v16"]) {
+    --wd-hud-h: 56px;
+    --wd-action-h: 64px;
+    --wd-dock-h: 52px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :where([data-ui="v16"]) {
+    --wd-hud-h: 64px;
+    --wd-action-h: 72px;
+    --wd-dock-h: 64px;
+    --wd-gutter: 24px;
+    --wd-desk-w: 344px;
+  }
+}
+
+@media (min-width: 1360px) {
+  :where([data-ui="v16"]) {
+    --wd-desk-w: 384px;
+  }
+}
