@@ -265,6 +265,11 @@
     color: var(--wd-jade);
   }
 
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-rail-card [data-ui="v15"] button {
+    min-block-size: var(--wd-target-min);
+    padding-inline: var(--wd-space-12);
+  }
+
   /* ==========================================================================
      Meridian Inner Landscape Map (V16 Morning Celadon & Paper Ink)
      ========================================================================== */

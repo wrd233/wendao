@@ -154,13 +154,18 @@
   }
   :where([data-ui="v16"]) .wd-star-options { display: flex; gap: 8px; flex-wrap: wrap; }
   :where([data-ui="v16"]) .wd-altar :is(.wd-scroll-left,.wd-scroll-right) {
-    padding-top: 92px;
-    gap: 22px;
+    padding-top: 64px;
+    gap: 14px;
     font-size: 15px;
     text-shadow: 0 1px 5px #081523;
     background: linear-gradient(#0e263960,#0d2837bc);
   }
-  :where([data-ui="v16"]) .wd-altar .wd-scroll-left .wd-star-options { flex-direction: column; }
+  :where([data-ui="v16"]) .wd-altar .wd-scroll-left .wd-star-options { flex-direction: column; gap: 6px; }
+  :where([data-ui="v16"]) .wd-altar .wd-scroll-left .wd-star-factions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
   :where([data-ui="v16"]) .wd-altar button { text-shadow: none; }
   :where([data-ui="v16"]) .wd-arrival {
     position: relative;

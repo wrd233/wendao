@@ -234,7 +234,8 @@
   }
   @media (min-width: 800px) {
     :where([data-ui="v16"]).wd-homecoming-dialog {
-      --wd-panorama: linear-gradient(100deg,transparent 24%,#fff6ded9 65%,#fffaeaec),
+      --wd-panorama: radial-gradient(ellipse 36% 24% at 8% 7%, #fff8e7e8, transparent 74%),
+        linear-gradient(100deg,transparent 24%,#fff6ded9 65%,#fffaeaec),
         url("/art/summit/pine.webp") center / cover;
     }
   }

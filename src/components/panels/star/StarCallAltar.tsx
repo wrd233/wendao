@@ -182,7 +182,7 @@ export function StarCallAltar({ onOpenRoster }: StarCallAltarProps) {
         showDirectory(false);
       }} />)}
   </div>;
-  const factions = pool === 'faction' && <div className="wd-star-options" role="group" aria-label="选择阵营星池">
+  const factions = pool === 'faction' && <div className="wd-star-options wd-star-factions" role="group" aria-label="选择阵营星池">
     {REGULAR_FACTIONS.map(f => <Action key={f} tone="secondary" size="compact"
       verb={GUARDIAN_FACTIONS[f].short} pressed={sg.factionPool === f} onIntent={() => {
         const first = STAR_GUARDIANS.find(g => g.faction === f)?.id ?? null;

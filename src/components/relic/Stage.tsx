@@ -112,9 +112,12 @@ export default function Stage({
   const [pulse, bumpPulse] = useState(0);
   const [inheritEnhance, setInheritEnhance] = useState(true);
   const [rack, setRack] = useState(false);
-  const [wide, setWide] = useState(() => window.matchMedia?.('(min-width: 1024px)').matches ?? false);
+  const [wide, setWide] = useState(
+    () => (typeof window === 'undefined' ? true : window.matchMedia?.('(min-width: 1024px)').matches ?? false),
+  );
   const originRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    if (typeof window === 'undefined') return;
     const screen = window.matchMedia?.('(min-width: 1024px)');
     const layout = () => setWide(!!screen?.matches);
     screen?.addEventListener?.('change', layout);
@@ -605,7 +608,7 @@ export default function Stage({
 
   const directory = (
     <>
-        <div className="wd-armory-rail-card">
+        <div className="wd-armory-rail-card" role="group" aria-label="全身装备槽位">
           <span className="wd-t1" style={{ color: 'var(--wd-ochre)', fontWeight: 700 }}>
             全身槽位
           </span>
@@ -616,6 +619,7 @@ export default function Stage({
               (x) => x.nativeSlot === slot && stateOf(x) === '真品' && !Object.values(book.slots).includes(x.id),
             );
             const active = item ? item.id === id : slot === o.nativeSlot;
+            const lockLabel = { armor: '金丹启', ornament: '元婴启', natal: '剑道四阶', weapon: '', artifact: '' }[slot] || '未开';
             return (
               <button
                 key={slot}
@@ -635,7 +639,7 @@ export default function Stage({
                   <span>{SLOT_LABELS[slot]}</span>
                 </span>
                 <span className="wd-t1 wd-num" style={{ color: 'var(--wd-quiet)' }}>
-                  {locked ? '未开' : item ? `+${item.enhance ?? 0}` : spare ? '可佩' : '空位'}
+                  {locked ? lockLabel : item ? `+${item.enhance ?? 0}` : spare ? '可佩' : '空位'}
                 </span>
               </button>
             );
@@ -763,7 +767,7 @@ export default function Stage({
                 aria-label={`${identity(o)}，强化 ${level} 级，上限 ${cap}，查看详情`}
                 onClick={() => inspectItem(species)}>
                 <span className="wd-sword-name">{nameOf(o)}{bound ? ' · 本命' : ''}</span>
-                <strong className="wd-num">+{level} / {cap} ›</strong>
+                <strong className="wd-num">强化 {level} / {cap} ›</strong>
               </button>
               <div className="wd-sword-shelf" aria-label="同槽候选与初备">
                 {!wide && !rack && shelfPieces.map(x => (
@@ -908,6 +912,14 @@ export default function Stage({
                     </p>
                   )}
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--wd-space-8)', paddingTop: 'var(--wd-space-4)' }}>
+                    {nextGoalRelic && (
+                      <Action
+                        tone="link"
+                        size="compact"
+                        verb={`下一阶 · ${nextGoalRelic.name}`}
+                        onIntent={() => inspectItem(nextGoalRelic.id)}
+                      />
+                    )}
                     {grandWeapon && owned && (!atCap || canStarUp) && (
                       <Action
                         tone="secondary"

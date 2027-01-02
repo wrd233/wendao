@@ -186,6 +186,10 @@
   :where([data-ui="v16"]) .wd-sky-hud { padding-inline: 3px; }
   :where([data-ui="v16"]) .wd-sky-hud,
   :where([data-ui="v16"]) .wd-sky-hud-group { gap: 2px; }
+  :where([data-ui="v16"]) .wd-sky-hud-resources {
+    grid-template-columns: minmax(58px, 1.54fr) minmax(60px, 1.32fr);
+  }
+  :where([data-ui="v16"]) .wd-hud-chip-main { font-size: 11px; letter-spacing: -.045em; }
   :where([data-ui="v16"]) .wd-hud-chip-sub { font-size: 11px; }
 }
 
@@ -1041,6 +1045,7 @@
 
 :where([data-ui="v16"]) .wd-slot-count {
   position: absolute;
+  z-index: 2;
   right: 2px;
   bottom: 2px;
   padding: 0 var(--wd-space-4);
@@ -1053,6 +1058,7 @@
 
 :where([data-ui="v16"]) .wd-slot-state-tag {
   position: absolute;
+  z-index: 2;
   top: 2px;
   right: 2px;
   padding: 1px 4px;

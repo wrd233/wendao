@@ -60,7 +60,9 @@ export function StarCallRevealModal({
   const [position, setPosition] = useState(0);
   const [again, setAgain] = useState(false);
   const [notice, setNotice] = useState('');
-  const [fast, skip] = useState(false);
+  const [fast, skip] = useState(
+    () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   const surface = useRef<HTMLDivElement>(null);
   const heroes = arrivalsInOrder(outcomes);
   const hero = heroes[position];

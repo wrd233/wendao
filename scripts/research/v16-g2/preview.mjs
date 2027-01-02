@@ -181,13 +181,17 @@ async function tower(){
 }
 async function retry(){
   await defeat();
+  const runningFight = fight + ':not([data-stopped="true"])';
   if(mode==='switch'){
+    const modeBefore = await select('[data-rematch-mode]').getAttribute('data-rematch-mode');
     await hit('[data-rematch-mode]');
-    assert.equal(await p.locator(fight+':visible').count(),0);
+    assert.equal(await p.locator(runningFight+':visible').count(),0);
+    assert.equal(await p.locator(report+':visible').count(),1);
+    assert.notEqual(await select('[data-rematch-mode]').getAttribute('data-rematch-mode'), modeBefore);
     await snap('06-switch');
   }
   await hit(/再闯/);
-  await shown(fight);
+  await shown(runningFight);
   await snap('07-retry',920);
   await hit('[data-ink=pause]');
   await snap('08-pause');
